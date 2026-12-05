@@ -65,6 +65,7 @@ export async function createMapPlay(app, { progress = () => {} } = {}) {
       for (const e of ev) {
         if (e.k === 'day') app.newDay(e.day);
         else if (e.k === 'arrive') { waiting = false; app.enterTown(e.town); }
+        else if (e.k === 'dragon') { waiting = false; chaseId = null; app.dragonMeet(e.why); }
         else if (e.k === 'meet') { waiting = false; chaseId = null; st.player.tx = st.player.tz = null; st.player.sx = st.player.sz = 0; app.meet(e.party, e.chased); }
       }
       if (ignore != null) { const p = st.parties.find(q => q.id === ignore); if (!p || Math.hypot(p.x - st.player.x, p.z - st.player.z) > T.meetRange * 3) ignore = null; }

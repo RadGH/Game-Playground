@@ -44,7 +44,7 @@ export const CELL = 80;                       // overworld interest cell (map un
 export const JOIN_RANGE = 14;                 // friends this close (map units) are pulled into your battle
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ';   // no I, L, O (look-alikes of 1 and 0)
 export const CODE_LENGTH = 4;
-export const SPELLS = ['chain', 'nova', 'fire', 'dodge', 'heal'];
+export const SPELLS = ['chain', 'nova', 'fire', 'dodge', 'heal', 'strike'];   // strike (2026-12-05, the game page): the hero's basic swing
 export const ORDERS = ['follow', 'hold', 'charge', 'line', 'advance'];   // = js/sim/battle.js ORDERS
 
 export const cleanCode = s => { const c = String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, CODE_LENGTH); return c.length === CODE_LENGTH && [...c].every(ch => CODE_ALPHABET.includes(ch)) ? c : null; };
@@ -120,7 +120,8 @@ export function createBuckets(now = () => Date.now()) {
  * hero?: { name, mount } } → a clean copy with known troop ids, whole counts, at most `cap` soldiers in all; null if empty.
  */
 export function cleanCompany(c, troops, cap = 300) {
-  const out = { troops: {}, hero: { name: cleanName(c?.hero?.name) || null, mount: !!c?.hero?.mount } };
+  const word = v => (typeof v === 'string' && /^[a-z_]{1,20}$/.test(v) ? v : null);
+  const out = { troops: {}, hero: { name: cleanName(c?.hero?.name) || null, mount: !!c?.hero?.mount, cls: word(c?.hero?.cls), banner: word(c?.hero?.banner) } };   // cls + banner: how other pages draw this captain
   let left = cap;
   for (const [id, n] of Object.entries(c?.troops || {})) {
     if (!troops[id] || troops[id].side === 'foe' || !Number.isFinite(n)) continue;

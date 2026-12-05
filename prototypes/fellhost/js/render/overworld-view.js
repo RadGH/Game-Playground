@@ -53,7 +53,10 @@ export async function createOverworldView({ renderer, map, W = null, quality = '
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(OW_LOOK.fov, 1, 1, 3000);
   renderer.shadowMap.enabled = !phone;
-  if (!phone) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // PCF, not PCFSoft: this three.js removed PCFSoft and swaps it for PCF only when the shadow map is drawn, so shaders
+  // built before that (a second map view's warm-up) sampled the shadow map the wrong way and drew NOTHING — every
+  // town and road showed only its shadow (2026-12-05, 'GL_INVALID_OPERATION: Mismatch between texture format and sampler type')
+  if (!phone) renderer.shadowMap.type = THREE.PCFShadowMap;
 
   // ---------------------------------------------------------------- the ground the board is drawn on
   // the drawn height = the sim's height, except inside the lake (the sim says "lake" for d < r): pushed under the water
@@ -143,7 +146,8 @@ export async function createOverworldView({ renderer, map, W = null, quality = '
 
   // ---------------------------------------------------------------- towns (House Kit, built once each, shrunk to the map)
   progress('Building the towns', 0.6); await tick();
-  const hk = await createHouseKit({ quality: phone ? 'low' : 'medium' });
+  // one House Kit per page and quality (a second map view reuses it: no second set-up)
+  const hk = await (HK_BY_Q[phone ? 'low' : 'medium'] ||= createHouseKit({ quality: phone ? 'low' : 'medium' }));
   const towns = [];
   for (const [i, t] of map.towns.entries()) {
     progress(`Building ${t.name}`, 0.6 + 0.3 * i / map.towns.length); await tick();
@@ -321,6 +325,7 @@ export async function createOverworldView({ renderer, map, W = null, quality = '
     }
     function place(declutterNow) {
       for (const T of towns) { const L = get('t' + T.town.id, T.town.name, T.town.kind === 'town' ? 'town' : 'village', T.town.kind === 'town' ? 2 : 3); L.wx = T.town.x; L.wy = T.top; L.wz = T.town.z; }
+      if (map.dragonLair) { const D = map.dragonLair, L = get('dragon', `${D.name}'s lair`, 'party chase', 2, '#8a2a1a'); L.wx = D.x; L.wy = groundY(D.x, D.z) + 4; L.wz = D.z; }
       const sc = pieces.scale();
       for (const p of pieces.drawn()) {
         const L = p.player ? get('player', 'Your company', 'player', 0) : get('p' + p.id, p.label || '', 'party' + (p.mode === 'chase' ? ' chase' : ''), p.mode === 'chase' ? 1 : 4, p.color);
@@ -385,6 +390,7 @@ function declutter(list, screenW) {
 const over = (L, lift, p) => Math.abs(L.sx - p.x) < (L.w + p.w) / 2 + 2 && L.sy + lift - L.h < p.bot + 2 && L.sy + lift > p.top - 2;
 
 let CSS_DONE = false;
+const HK_BY_Q = {};
 function injectCss() {
   if (CSS_DONE || typeof document === 'undefined') return;
   CSS_DONE = true;
@@ -634,6 +640,12 @@ function propList(map, groundY, R, phone, inTown) {
       const x = l.x + Math.cos(a) * rr, z = l.z + Math.sin(a) * rr;
       if (!inTown(x, z, 4)) add(kind, x, z, kind === 'ruined_wall' || kind === 'ruined_arch' || kind === 'basalt_columns' ? 0.45 : 0.75, 'meadow');
     });
+  }
+  // the dragon's lair (M2): a ring of black basalt, bones and a great skull on scorched ground
+  if (map.dragonLair) {
+    const L = map.dragonLair;
+    add('ash_patch', L.x, L.z, 3.2, 'ash_plain'); add('beast_skull', L.x, L.z, 2.2, 'ash_plain');
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = 6 + (i % 3); add(['basalt_columns', 'obsidian_shard', 'bone_scatter'][i % 3], L.x + Math.cos(a) * rr, L.z + Math.sin(a) * rr, i % 3 === 0 ? 0.8 : 1.2, 'ash_plain'); }
   }
   return out;
 }

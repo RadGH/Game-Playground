@@ -10,7 +10,7 @@ export default {
   path: 'prototypes/fellhost/',
   strict: true,
   budgetSec: 2400,      // two battles a device, each baking its troop types (~10-20 s)
-  ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /rgs\.|games\.radgh\.com/],
+  ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /rgs\.|games\.radgh\.com/, /WebSocket connection to/],
   ready: async page => { await mode(page, 'title', 180000); await page.waitForTimeout(1500); },
   screens: [
     { name: 'title', live: true, input: async (page, ctx) => { await tapOr(page, ctx, '.wn-open'); await page.waitForTimeout(400); }, close: esc },
@@ -34,7 +34,14 @@ export default {
     { name: 'battle', open: async page => { await page.locator('[data-act=fight]').click(); await mode(page, 'battle', 300000); await page.waitForTimeout(2500); }, live: true,
       input: ['KeyW:900', 'Digit1', 'wait:400'], inputPhone: async page => { await page.locator('.uk-tb[data-a=ab0]').tap(); await page.waitForTimeout(500); } },
     { name: 'battle-menu', open: async page => { await page.locator('#hud [data-act=menu]').click(); await page.waitForSelector('.fh-menu-list'); }, close: esc },
+    // M2: the dragon met on the map, and his battle (boss bar floating over the field)
+    { name: 'dragon-meet', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.app.toMap()); await mode(page, 'map'); await page.evaluate(() => window.gameEye.app.dragonMeet('lair')); await page.waitForSelector('.fh-dragon-win'); } },
+    { name: 'dragon-battle', open: async page => { await page.locator('.fh-dragon-win [data-act=fight]').click(); await mode(page, 'battle', 300000); await page.waitForTimeout(2500); }, live: true,
+      input: ['KeyW:900', 'Digit1', 'wait:400'], inputPhone: async page => { await page.locator('.uk-tb[data-a=ab0]').tap(); await page.waitForTimeout(500); } },
     { name: 'results', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.battle().leave()); await mode(page, 'results', 30000); await page.waitForTimeout(500); },
       close: async page => { await page.locator('[data-act=go]').click(); await mode(page, 'map'); } },
+    // playing with friends: the room browser (the game server need not run: it shows "waiting for the server")
+    { name: 'online', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.app.online.open()); await mode(page, 'online'); await page.waitForTimeout(600); },
+      input: ['click:[data-pub="1"]', 'wait:300'], close: async page => { await page.evaluate(() => window.gameEye.app.toTitle()); await mode(page, 'title'); } },
   ],
 };

@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-12-05-dragon",
+      "date": "2026-12-05",
+      "title": "Ashfang wakes in the Cinderfells",
+      "items": [
+        "A dragon now lairs in the burnt north. Ride too close to the Cinderfells and Ashfang takes to the air; later in the game he may come looking for you.",
+        "Dragon battles: he marks a long line of ground before he breathes fire down it, so move your troops out of the mark. Burning soldiers panic and scatter.",
+        "Your archers shoot at him whenever he flies in reach, and your spells hit him when he comes low. Chain lightning can start on the dragon himself. At half health he lands: strike then.",
+        "Beat him for his hoard: a pile of silver and three good pieces of gear. He sleeps for a while afterwards."
+      ]
+    },
+    {
       "id": "2026-12-05-m1",
       "date": "2026-12-05",
       "title": "Fellhost opens: raise a company and lead it into battle",

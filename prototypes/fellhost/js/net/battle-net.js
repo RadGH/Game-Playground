@@ -28,6 +28,7 @@ export const SPELL = {
   fire: { cd: 7, dmg: 0.7, length: 16, angle: 0.4, burn: 3, panic: 1.5 },
   dodge: { cd: 1.1, time: 0.35 },
   heal: { cd: 12, amount: 90 },
+  strike: { cd: 0.5, dmg: 1.1, arc: 1.9, reach: 3 },      // the hero's basic swing (the game page's held attack)
 };
 
 /** A bot captain's company: about n soldiers, half spears, 30% bows, 20% riders. */
@@ -90,7 +91,7 @@ export function battleSetup({ seed = 1, troops, T = {}, captains = [], foes = {}
   slots.forEach((s, k) => {
     s.hero = groups.length + heroes.length;
     const mount = !!s.company.hero?.mount;
-    heroes.push({ side: SIDE_PLAYER, name: s.name, x: q((k - (slots.length - 1) / 2) * width, 1), z: -half - 8, yaw: 0, hp: T.heroHp || 420, atk: 14, def: T.heroArmor || 6, speed: mount ? (T.heroRideSpeed || 11) : (T.heroRunSpeed || 6.5), mount });
+    heroes.push({ side: SIDE_PLAYER, name: s.name, x: q((k - (slots.length - 1) / 2) * width, 1), z: -half - 8, yaw: 0, hp: T.heroHp || 420, atk: 14, def: T.heroArmor || 6, speed: mount ? (T.heroRideSpeed || 11) : (T.heroRunSpeed || 6.5), mount, cls: s.company.hero?.cls || null, banner: s.company.hero?.banner || null });   // cls + banner: how pages draw this captain
   });
   for (const s of slots) for (const gid of s.groups) groups[gid].leader = s.hero;
   return { seed: seed >>> 0, field, groups, heroes, slots: [...slots.map(s => ({ side: s.side, pid: s.pid, name: s.name, bot: s.bot, hero: s.hero, groups: s.groups })), foeSlot], power: T.heroPower || 28 };
@@ -117,6 +118,7 @@ export function applyInput(b, rec, power = 28) {
     else if (sp === 'fire') b.cone(h.x, h.z, dir ?? h.yaw, P.angle, P.length, { dmg: power * P.dmg, burn: P.burn, panic: P.panic, side: foe, by: h });
     else if (sp === 'dodge' && b.guard) b.guard(h.i, P.time);
     else if (sp === 'heal' && b.heal) b.heal(h.i, P.amount);
+    else if (sp === 'strike' && b.sweep) b.sweep(h.x, h.z, dir ?? h.yaw, P.arc, P.reach + (h.def.mount ? 0.4 : 0), side, { dmg: power * P.dmg, by: h, kind: 'melee', push: 0.4 });
   }
 }
 

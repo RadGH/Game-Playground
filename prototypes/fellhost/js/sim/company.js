@@ -126,7 +126,7 @@ export function heroStats(c, T) {
 
 /**
  * Apply a finished battle to the company.
- * report: { won, retreated, field: { troopId: n fielded }, fallen: { troopId: n who fell }, fled: { troopId: n }, foesBeaten,
+ * report: { won, retreated, bonusSilver, bonusFoes (a boss counts as this many foes for experience), field: { troopId: n fielded }, fallen: { troopId: n who fell }, fled: { troopId: n }, foesBeaten,
  *           foeTroops: { id: n } (the band), heroDown, loot: [items] }
  * Fallen troops are wounded (a share, T.woundedShare) or killed; the survivors share the experience; the hero gains
  * experience; a win brings silver + spoils; a defeat means captured: a share of the company and silver lost.
@@ -153,14 +153,14 @@ export function applyBattle(c, report, troops, T, rng) {
     if (g > 0) { stack(c, id).xp += g; out.xp[id] = g; }
   }
   const before = heroLevelFor(c.hero.xp, T);
-  out.heroXp = Math.round(report.foesBeaten * T.heroXpPerFoe * (report.won ? 1 : 0.5));
+  out.heroXp = Math.round((report.foesBeaten + (report.won ? report.bonusFoes || 0 : 0)) * T.heroXpPerFoe * (report.won ? 1 : 0.5));
   c.hero.xp += out.heroXp;
   out.levelUp = heroLevelFor(c.hero.xp, T) - before;
   c.stats.battles++; c.stats.foes += report.foesBeaten;
   c.stats.lostMen += Object.values(out.killed).reduce((a, b) => a + b, 0);
   if (report.won) {
     c.stats.won++;
-    out.silver = Math.round(report.foesBeaten * T.silverPerFoe * (0.8 + rng() * 0.4));
+    out.silver = Math.round(report.foesBeaten * T.silverPerFoe * (0.8 + rng() * 0.4)) + (report.bonusSilver || 0);   // a boss adds its hoard
     c.silver += out.silver;
     out.items = (report.loot || []).slice();
     c.spoils.push(...out.items);

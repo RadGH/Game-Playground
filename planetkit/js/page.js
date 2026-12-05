@@ -15,6 +15,8 @@ import { makePlanetPass } from './planetpass.js';
 import { makeEnv } from './sim/env.js';
 import { createNear } from './near.js';
 import { createForest } from './forest.js';
+import { createOnFoot } from './onfoot.js';
+import { createLakes } from './lakes.js';
 import { createCrossings } from './crossings.js';
 import { createLines } from './lines.js';
 import { nodeSize } from './sphere.js';
@@ -103,7 +105,7 @@ void spotFrame;
 const env = makeEnv(BODIES, planetGen, moonGen);         // ground + water (sea swell, rivers): the ship floats and bobs
 const sys = env.sys;
 const flight = createFlight({ env, site: spot });
-let mode = 'ship';                       // 'ship' (chase camera) or 'camera' (free flight)
+let mode = 'ship';                       // 'ship' (chase camera), 'camera' (free flight) or 'walk' (on foot, M4)
 let sunMoves = true;
 const DAY_SECONDS = 1800;                // a whole day in 30 real minutes (owner 2026-12-04)
 const moonNow = () => sys.moonState(flight.ship.t).pos;
@@ -111,6 +113,7 @@ const shipView = createShipView({ THREE, scene, quality: tierId });
 const seaSky = new THREE.Color();
 let lastSplash = null;
 const sea = createSea({ THREE, scene, gen: planetGen, pool, tier: tierId });
+const lakes = createLakes({ THREE, scene, gen: planetGen, tier: tierId });     // lakes near the camera (Water Kit)
 // the near ground: Biome Kit planting + crowns further out (js/near.js), rivers and roads (js/lines.js)
 const finest = nodeSize(P.radius, tier.maxLevel) / tier.N;
 const wind = createWind({ strength: 0.3 });
@@ -124,6 +127,14 @@ const lines = createLines({ THREE, scene, gen: planetGen, tier: tierId, spacing:
 let towns = null;
 const townsReady = import('./towns.js').then(m => { towns = m.createTowns({ THREE, scene, gen: planetGen, quality: tierId, finestSpacing: finest }); crossings = createCrossings({ THREE, scene, gen: planetGen, quality: tierId, finestSpacing: finest, houseKit: towns.ready }); return towns; })
   .catch(e => { errors.push('towns: ' + (e?.message || e)); console.error('planetkit towns', e); return null; });   // the Water Kit's sea goes here once it has landed (js/sea.js)
+// on foot (M4): the walker, its Tabard body (js/hero.js, loaded when there), a third-person camera
+let hero = null;
+const heroReady = import('./hero.js').then(async m => { const h = m.createHero({ THREE, scene, quality: tierId }); await h.ready; h.group.visible = false; hero = h; foot.hero = h; return h; })
+  .catch(e => { console.warn('planetkit hero', e?.message || e); return null; });
+const foot = createOnFoot({ THREE, scene, camera, fly, gen: planetGen, moonGen, BODIES, planet, moon, near, towns: () => towns, crossings: () => crossings, flight, quality: tierId, tier, hero: null });
+const footIn = { look: [0, 0], zoom: 1, jumpQueued: false, runHeld: false };
+let footAuto = null, footLog = null;
+const localAxesOf = p => { const l = Math.hypot(...p), up = p.map(v => v / l); let n = [-up[1] * up[0], 1 - up[1] * up[1], -up[1] * up[2]]; const nl = Math.hypot(...n) || 1; n = n.map(v => v / nl); return { up, north: n, east: [n[1] * up[2] - n[2] * up[1], n[2] * up[0] - n[0] * up[2], n[0] * up[1] - n[1] * up[0]] }; };
 const pathLine = (() => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(260 * 3), 3)); g.setDrawRange(0, 0);
   const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.75, depthWrite: false }));
@@ -148,11 +159,12 @@ canvas.addEventListener('pointermove', e => {
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     const [c, d] = [...pointers.values()];
     const d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
-    if (d0 > 0 && d1 > 0) { if (mode === 'ship') zoomShip((d0 / d1) ** 2.2); else fly.setAlt(S.alt * (d0 / d1) ** 2.2); }
+    if (d0 > 0 && d1 > 0) { if (mode === 'walk') footIn.zoom *= d0 / d1; else if (mode === 'ship') zoomShip((d0 / d1) ** 2.2); else fly.setAlt(S.alt * (d0 / d1) ** 2.2); }
     return;
   }
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   const k = 0.0042 * (55 / 60);
+  if (mode === 'walk') { footIn.look[0] += (e.clientX - prev[0]) * k; footIn.look[1] -= (e.clientY - prev[1]) * k; return; }
   if (mode === 'ship') {                                        // drag = look round the ship
     flight.cam.yaw += (e.clientX - prev[0]) * k;
     flight.cam.pitch = Math.max(-1.4, Math.min(1.5, flight.cam.pitch + (e.clientY - prev[1]) * k));
@@ -162,7 +174,7 @@ canvas.addEventListener('pointermove', e => {
   S.pitch = Math.max(-1.55, Math.min(1.45, S.pitch - (e.clientY - prev[1]) * k));
 });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e => { pointers.delete(e.pointerId); if (!pointers.size) drag = null; });
-canvas.addEventListener('wheel', e => { e.preventDefault(); stopAuto(); if (mode === 'ship') zoomShip(Math.pow(1.0018, e.deltaY)); else fly.setAlt(S.alt * Math.pow(1.0018, e.deltaY)); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); stopAuto(); if (mode === 'walk') { footIn.zoom *= Math.pow(1.0015, e.deltaY); return; } if (mode === 'ship') zoomShip(Math.pow(1.0018, e.deltaY)); else fly.setAlt(S.alt * Math.pow(1.0018, e.deltaY)); }, { passive: false });
 function zoomShip(f) { flight.cam.dist = Math.max(9, Math.min(2.5e7, flight.cam.dist * f)); }
 let stickV = [0, 0];
 const stickEl = $('stick');
@@ -204,6 +216,7 @@ function setMode(m) {
   for (const b of document.querySelectorAll('#mode button')) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(b.dataset.mode === m)); }
   $('shiphud').classList.toggle('off', m !== 'ship');
   $('shipctl').classList.toggle('on', m === 'ship');
+  $('walkctl').hidden = m !== 'walk';
   if (m === 'camera') {
     // the free camera starts where the chase camera was (over the planet); near the moon it starts above the launch site
     const l = Math.hypot(...S.pos);
@@ -213,6 +226,24 @@ function setMode(m) {
   }
 }
 for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+function footToggle() {
+  if (mode === 'walk' && foot.canBoard()) { foot.board(); setMode('ship'); }
+  else if (mode === 'ship' && foot.canLeave()) { foot.leave(clock.t); setMode('walk'); }
+}
+$('foot-btn').addEventListener('click', footToggle);
+addEventListener('keydown', e => { if (e.target.closest('input, select, textarea')) return; if (e.code === 'KeyF') footToggle(); if (e.code === 'Space' && mode === 'walk') footIn.jumpQueued = true; });
+$('w-jump').addEventListener('pointerdown', e => { e.preventDefault(); footIn.jumpQueued = true; });
+$('w-run').addEventListener('click', () => { footIn.runHeld = !footIn.runHeld; $('w-run').classList.toggle('on', footIn.runHeld); });
+/** A controller on foot: left stick walks, right stick looks, A jumps, B steps out / boards, a trigger runs. */
+let padPrev = {};
+function padFoot() {
+  const pad = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!pad) return null;
+  const dz = v => (Math.abs(v) < 0.18 ? 0 : v);
+  const btn = i => !!pad.buttons[i]?.pressed;
+  const out = { fwd: -dz(pad.axes[1] || 0), right: dz(pad.axes[0] || 0), lx: dz(pad.axes[2] || 0), ly: dz(pad.axes[3] || 0), run: btn(7) || btn(5) || btn(10), jump: btn(0) && !padPrev.a, toggle: btn(1) && !padPrev.b };
+  padPrev = { a: btn(0), b: btn(1) };
+  return out;
+}
 $('ap-orbit').addEventListener('click', () => { setMode('ship'); flight.startAutopilot('orbit'); });
 $('ap-moon').addEventListener('click', () => { setMode('ship'); flight.startAutopilot('moon'); });
 $('ap-land').addEventListener('click', () => { setMode('ship'); if (!flight.ship.landed) flight.startAutopilot('land'); });
@@ -302,6 +333,45 @@ function update(dt) {
   if (flight.autopilot && !si.any) si.throttle = undefined;
   if (si.any && flight.autopilot) { flight.stopAutopilot(); shipIn.throttle = 0; si.throttle = 0; }
   lastWarp = flight.update(dt, si);
+  if (mode === 'walk') {
+    const k = c => keys.has(c), pad = padFoot();
+    if (pad?.toggle) footToggle();
+    const turn = (k('ArrowRight') ? 1 : 0) - (k('ArrowLeft') ? 1 : 0), tilt = (k('ArrowUp') ? 1 : 0) - (k('ArrowDown') ? 1 : 0);
+    const look = [footIn.look[0] + (turn + (pad?.lx || 0) * 1.6) * dt * 1.8, footIn.look[1] + (tilt - (pad?.ly || 0) * 1.2) * dt * 1.2];
+    footIn.look = [0, 0];
+    const inp = {
+      fwd: Math.max(-1, Math.min(1, (k('KeyW') ? 1 : 0) - (k('KeyS') ? 1 : 0) - stickV[1] + (pad?.fwd || 0))),
+      right: Math.max(-1, Math.min(1, (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0) + stickV[0] + (pad?.right || 0))),
+      run: k('ShiftLeft') || k('ShiftRight') || footIn.runHeld || !!pad?.run || Math.hypot(stickV[0], stickV[1]) > 0.92,
+      jump: footIn.jumpQueued || !!pad?.jump, look, zoom: footIn.zoom,
+    };
+    footIn.jumpQueued = false; footIn.zoom = 1;
+    // a scripted walk (planetEye.foot.walkTo): steer towards a spot, the camera following behind
+    if (footAuto && foot.state) {
+      const s = foot.state, A = localAxesOf(s.pos), tgt = footAuto.to.map(v => v * Math.hypot(...s.pos));
+      const d = [tgt[0] - s.pos[0], tgt[1] - s.pos[1], tgt[2] - s.pos[2]], n = d[0] * A.north[0] + d[1] * A.north[1] + d[2] * A.north[2], e = d[0] * A.east[0] + d[1] * A.east[1] + d[2] * A.east[2];
+      const yaw = Math.atan2(e, n);
+      let dy = yaw - foot.cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); inp.look = [dy * Math.min(1, dt * 3), 0];
+      const far = Math.hypot(n, e);
+      inp.fwd = far > footAuto.near ? 1 : 0; inp.right = 0; inp.run = footAuto.run;
+      // keep it going: if stuck (no progress for 1.5 s), slide sideways a little
+      footAuto.t += dt; if (footAuto.t - footAuto.lastT > 1.5) { if (footAuto.lastFar - far < 0.5) inp.right = Math.sin(footAuto.t) > 0 ? 1 : -1; footAuto.lastT = footAuto.t; footAuto.lastFar = far; }
+      if (far <= footAuto.near || footAuto.t > footAuto.max) { const r = footAuto.res, ok = far <= footAuto.near; footAuto = null; r({ reached: ok, far }); }
+    }
+    if (mode === 'walk') foot.update(dt, clock.t, inp);
+    // the walk log for the tests: every metre, where the feet stand vs the drawn ground under them
+    if (footLog && foot.state) {
+      const s = foot.state, B = foot.bodies[foot.body];
+      if (!footLog.last || Math.hypot(s.pos[0] - footLog.last[0], s.pos[1] - footLog.last[1], s.pos[2] - footLog.last[2]) >= 1) {
+        const r = Math.hypot(...s.pos), d = s.pos.map(v => v / r);
+        footLog.rows.push({ h: r - B.R, ground: B.floor.heightAt(d), air: s.air, level: B.terrain.levelAt(d), finest: tier.maxLevel, on: s.on, swim: s.swim, wade: s.wade, speed: s.speed });
+        footLog.last = s.pos.slice();
+      }
+    }
+    const fs = foot.state; S.alt = fly.state.alt;
+    if (fs) S.ground = Math.hypot(...fs.pos) - foot.bodies[foot.body].R;
+    return;
+  }
   if (mode === 'ship') {
     const c = flight.camera();
     S.pos = c.pos;
@@ -338,7 +408,10 @@ function place(stream = true) {
   moonMat.depthWrite = Math.hypot(...cam) - P.radius > P.atmosphere.top;
   // the ship, drawn relative to the camera, and its path
   const sw = flight.shipWorld();
-  { const sp = flight.ship.p, sl = Math.hypot(...sp); shipView.place([sw[0] - cam[0], sw[1] - cam[1], sw[2] - cam[2]], flight.ship.q, flight.ctl, sunDir, [sp[0] / sl, sp[1] / sl, sp[2] / sl]); }
+  if (hero) { hero.group.visible = mode === 'walk'; if (hero.place) hero.group.position.set(hero.place[0] - cam[0], hero.place[1] - cam[1], hero.place[2] - cam[2]); }
+  // the scene's lights (they light the ship, the towns, the trees, the hero) follow the day where the CAMERA is: lit at the
+  // ship's spot they left everything black when the camera was on the day side and the ship on the night side
+  { const cl = Math.hypot(...cam); shipView.place([sw[0] - cam[0], sw[1] - cam[1], sw[2] - cam[2]], flight.ship.q, flight.ctl, sunDir, [cam[0] / cl, cam[1] / cl, cam[2] / cl]); }
   shipView.group.visible = mode === 'ship' || Math.hypot(sw[0] - cam[0], sw[1] - cam[1], sw[2] - cam[2]) < 20000;
   const hd = flight.ship;
   // the path round the current body, while it is an orbit or an escape (not when it ends in the ground: a fall or a landing)
@@ -362,6 +435,7 @@ function place(stream = true) {
     const cl = Math.hypot(...cam), du = (cam[0] * sunDir.x + cam[1] * sunDir.y + cam[2] * sunDir.z) / cl, day = Math.min(1, Math.max(0, (du + 0.2) / 0.6));
     seaSky.setRGB(0.02 + 0.45 * day, 0.035 + 0.58 * day, 0.07 + 0.72 * day);
     if (!starting) tm('sea', () => sea.update(cam, sunDir, t, { sky: seaSky }));
+    if (!starting) tm('lakes', () => lakes.update(cam, sunDir, t));
     const sh = flight.ship;
     if (sh.splashT != null && sh.splashT !== lastSplash) { lastSplash = sh.splashT; const l = Math.hypot(...sh.p); sea.splash(sh.p.map(v => v / l), Math.min(3, 0.6 + sh.splashV / 4)); }
   }
@@ -374,7 +448,7 @@ function place(stream = true) {
   }
   if (starting) return;                // the first view: only the ground (its patches get the whole machine)
   tm('lines', () => lines.update(cam, sunDir, t));
-  tm('towns', () => towns?.update(cam, sunDir, t));
+  tm('towns', () => towns?.update(cam, sunDir, t, { player: mode === 'walk' && foot.state && foot.body === 'planet' ? foot.state.pos : null }));
   if (stream) tm('crossings', () => crossings?.update(cam, sunDir, t));
   wind.update?.(1 / 60);
 }
@@ -405,6 +479,7 @@ const BODY_NAMES = { planet: P.name, moon: M.name };
 const speedText = v => (Math.abs(v) < 1000 ? `${fmt(Math.round(v), { decimals: 0 })} m/s` : `${fmt(v / 1000, { decimals: 2 })} km/s`);
 function hud(now) {
   if (now - lastHud < 200) return; lastHud = now;
+  { const fb = $('foot-btn'), can = mode === 'ship' ? foot.canLeave() : mode === 'walk' ? foot.canBoard() : false; fb.hidden = !can; fb.textContent = mode === 'walk' ? 'Board the ship' : 'Step out'; }
   $('alt').textContent = altText(S.alt);
   const ground = S.ground;
   if (mode === 'ship') {
@@ -479,6 +554,8 @@ async function start() {
   await townsReady;
   if (towns?.warm) await towns.warm(renderer, camera, scene);
   await sea.warm(renderer, camera, scene);
+  await lakes.warm(renderer, camera, scene);
+  { const h = await heroReady; if (h) { await h.warm(renderer, camera, scene); h.group.visible = false; } }
   if (crossings) await crossings.warm(renderer, camera, scene).catch(e => errors.push('crossings warm: ' + (e?.message || e)));
   // the ship with its engine flames lit (hidden flames are not built until shown: they would stall the first burn)
   shipView.model?.group.userData.setFlame?.(1, 1);
@@ -530,6 +607,21 @@ window.planetEye = {
   tier: tierId,
   town: () => spot.town && { ...spot.town, dir: spot.town.dir.slice() },
   nearDraws: () => near.draws(),
+  /** The ship's direction from its body's centre (unit). */
+  shipPos: () => { const q = flight.ship.p, l = Math.hypot(...q); return q.map(v => v / l); },
+  /** On foot (M4): step out / board, the walker's state, a scripted walk to a spot (unit dir), the per-metre log. */
+  foot: {
+    leave() { if (mode !== 'ship') setMode('ship'); if (!foot.canLeave()) return false; foot.leave(clock.t); setMode('walk'); return true; },
+    board() { if (!foot.canBoard()) return false; foot.board(); setMode('ship'); return true; },
+    state: () => foot.state && { ...foot.state, pos: foot.state.pos.slice(), body: foot.body, hero: !!hero, canBoard: foot.canBoard() },
+    walkTo(dir, { run = false, near = 2.5, max = 240 } = {}) { return new Promise(res => { footAuto = { to: dir, run, near, max, t: 0, lastT: 0, lastFar: Infinity, res }; }); },
+    log(on = true) { if (on) footLog = { rows: [], last: null }; const out = footLog; if (!on) footLog = null; return out?.rows; },
+    jump() { footIn.jumpQueued = true; },
+    /** Stand somewhere else (tests: skip the long walks). */
+    place(dir, heading = 0) { if (!foot.walker) return false; foot.walker.place(dir, heading, clock.t); return true; },
+    debug: () => { const s = foot.state; if (!s) return null; const near0 = near.colliders(s.pos, 3).length, tw = towns?.colliders ? towns.colliders(s.pos.map(v => v / Math.hypot(...s.pos)), 3).length : -1, cr = crossings?.colliders ? crossings.colliders(s.pos, 3).length : -1; return { near: near0, towns: tw, crossings: cr, auto: footAuto && { t: footAuto.t, far: footAuto.lastFar } }; },
+    hero: () => hero?.stats || null,
+  },
   /** The road × river crossings, nearest the launch site first (dir, river width, angle, id). */
   crossings: () => (crossings?.list || []).map(c => ({ id: c.id, dir: c.dir.slice(), width: c.width, angle: c.angle, roadDir: c.roadDir?.slice(), d: Math.acos(Math.min(1, c.dir[0] * spot.dir[0] + c.dir[1] * spot.dir[1] + c.dir[2] * spot.dir[2])) * P.radius })).sort((a, b) => a.d - b.d),
   /** Hide (or show) near meshes whose name starts with one of the prefixes (measuring what each kind costs). */

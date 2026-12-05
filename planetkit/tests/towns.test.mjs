@@ -7,7 +7,7 @@ import { BODIES } from '../js/data.js';
 import { makePlanetGen } from '../js/planetgen.js';
 import { makePlanetPass } from '../js/planetpass.js';
 import { makeFrame } from '../js/frame.js';
-import { planTown, townLights, townImpostors, townSegments, miniFeatures, lightsPerHouse, sunHour, nightAmount, lightsSchedule, planCastles, planCastle, CASTLE_RADIUS, FOLK, FOLK_RATE, FOLK_STRIDE, folkLook, folkRoster, planSeed, HK_STYLES, HK_PRESETS } from '../js/towns.js';
+import { planTown, townLights, townImpostors, townSegments, miniFeatures, lightsPerHouse, sunHour, nightAmount, lightsSchedule, planCastles, planCastle, CASTLE_RADIUS, FOLK, FOLK_RATE, FOLK_STRIDE, folkLook, folkRoster, siteColliders, planSeed, HK_STYLES, HK_PRESETS } from '../js/towns.js';
 import { launchSite } from '../js/spot.js';
 import { planSettlement } from '../../housekit/js/settlement.js';
 import { createTown, townFromSettlement, makeRoster, createTownLife } from '../../shared/schedule.js';
@@ -195,4 +195,42 @@ test('townsfolk: the nearest town day from the Schedule Kit, cheap enough for a 
     for (const p of out) assert.ok(Math.hypot(p.x, p.z) < t.radius * 1.3, 'a person far outside the town');
     console.log(`  ${q}: ${roster.length} people, ${out.length} out at 10:00, ${ms.toFixed(3)} ms a tick (in the folk worker), stride ${FOLK_STRIDE}`);
   }
+});
+
+// ---------------------------------------------------------------- colliders for the player on foot (M4)
+test('colliders are the House Kit own footprints, on the drawn spots, the same every time', () => {
+  const t = pass.towns.find(x => x.preset === 'market-town'), F = makeFrame(gen, t.dir, { spacing: 0.5 });
+  const flat = planOf(t);
+  const { plan, P } = planTown(t, { groundAt: F.groundAt, fit: { yaw: flat.yaw, off: flat.off, dropped: flat.dropped } });
+  const drop = new Set(plan.dropped);
+  const boxes = P.layout.boxes.filter(b => !(drop.has(b.id) && /^house/.test(b.kind || '')));
+  const all = siteColliders(plan, boxes, F, F.toWorld(0, 0, 0), 400);
+  assert.equal(all.length, boxes.length);
+  assert.deepEqual(siteColliders(plan, boxes, F, F.toWorld(0, 0, 0), 400), all);
+  // every house drawn has a box collider exactly on its footprint (centre, size, turn) and from its base to its roof
+  for (const H of plan.houses) {
+    const c = all.find(k => k.kind === 'box' && /^house/.test(k.source) && (() => { const L = F.toLocal(k.frame.O); return Math.hypot(L[0] - H.at[0], L[2] - H.at[1]) < 0.01; })());
+    assert.ok(c, `house ${H.id} has no collider`);
+    assert.ok(Math.abs(c.half[0] - H.w / 2) < 1e-6 && Math.abs(c.half[2] - H.d / 2) < 1e-6, `house ${H.id} collider size`);
+    const e = F.toLocal([F.O[0] + c.frame.E[0], F.O[1] + c.frame.E[1], F.O[2] + c.frame.E[2]]);
+    // the same footprint: its local x along the house's (a half turn is the same box), to the kit's rounding of the turn
+    assert.ok(Math.abs(Math.abs(e[0] * Math.cos(H.facing) - e[2] * Math.sin(H.facing)) - 1) < 2e-3, `house ${H.id} collider turn`);
+    const L = F.toLocal(c.frame.O);
+    assert.ok(L[1] - c.half[1] <= H.baseY + 1e-6 && L[1] + c.half[1] >= H.wallTop, `house ${H.id} collider height`);
+  }
+  // only what is near: everything returned reaches within the radius
+  const pt = F.toWorld(20, 0, -10), few = siteColliders(plan, boxes, F, pt, 12);
+  assert.ok(few.length > 0 && few.length < all.length);
+  for (const k of few) { const L = F.toLocal(k.kind === 'box' ? k.frame.O : k.centre), reach = k.kind === 'box' ? Math.hypot(k.half[0], k.half[2]) : k.r; assert.ok(Math.hypot(L[0] - 20, L[2] + 10) - reach <= 12 + 1e-6); }
+});
+
+test('castle colliders: walls and gates as boxes, the round keep as a circle', () => {
+  const c = castles[0], F = makeFrame(gen, c.dir, { spacing: 0.5 });
+  const { plan, P } = planCastle(c, { groundAt: F.groundAt });
+  const all = siteColliders(plan, P.layout.boxes, F, F.toWorld(0, 0, 0), 200);
+  assert.equal(all.length, P.layout.boxes.length);
+  assert.ok(all.filter(k => k.source === 'wall').length >= 6);
+  assert.equal(all.filter(k => k.kind === 'circle').length, P.layout.boxes.filter(b => b.r).length);
+  const keep = all.find(k => k.source === 'keep');
+  assert.ok(keep && (keep.kind === 'circle' ? keep.r > 3 : keep.half[0] > 3));
 });

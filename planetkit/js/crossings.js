@@ -25,6 +25,7 @@
 import { makeFrame } from './frame.js';
 import { planNetwork, NET } from '../../netkit/js/network.js';
 import { terrainFrom } from '../../netkit/js/terrain.js';
+import { drawnWidth } from './planetpass.js';
 
 const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node && typeof window === 'undefined' && typeof self === 'undefined';
 async function loadJSON(rel) {
@@ -38,12 +39,13 @@ const HK_PRESETS = await loadJSON('../../housekit/data/settlements.json');
 
 export const CROSSING = {
   size: 640,          // the region square (m): wide enough for the widest pass river, its banks and the ramps
-  cell: 4,            // its ground grid (m): the pass rivers are 28 m+ wide, banks are smooth (the generator's carve)
+  cell: 4,            // its ground grid (m): rivers are 28 m+ wide, banks are smooth (the generator's carve)
+  small: { under: 20, size: 320, cell: 2 },   // a brook or stream under 20 m: half the square, a 2 m grid (its banks are a few metres)
   reach: { low: 1500, medium: 2000, high: 2200 },   // bridges are built within this of the camera
   ahead: 600,         // ... and planned this much earlier
   fadeS: 0.6,         // seconds a bridge takes to fade in (dithered)
   maxSide: 400,       // the Net Kit looks this far along the road for the far bank (pass rivers are wide; roads meet some at a slant)
-  drawnMargin: 3,     // lines.js draws a river's water ribbon this much wider than the pass width: bridges span THAT water
+  drawnMargin: 3,     // (the most) lines.js draws a river's water wider than the pass width (drawnWidth): bridges span THAT water
 };
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -87,7 +89,7 @@ export function planCrossings(gen, { pass = gen.features } = {}) {
         const roadDir = tan(a, b), riverDir = tan(ra, rb);
         const base = `x${rd.id}-${r.id}-${k}`, twin = out.filter(o => o.id === base || o.id.startsWith(base + '.')).length;   // (a meander can cross one road segment twice)
         out.push({
-          id: twin ? `${base}.${twin}` : base, dir, road: rd.id, roadK: k + t, roadWidth: rd.width, tier: rd.width >= 7 ? 'highway' : 'road',
+          id: twin ? `${base}.${twin}` : base, dir, road: rd.id, roadK: k + t, roadWidth: rd.width, tier: rd.tier || (rd.width >= 7 ? 'highway' : 'road'),
           river: r.id, riverK: j + u, width: r2(lr(r.width)), depth: r2(lr(r.depth)), surface: r2(lr(r.surface)),
           angle: r2(Math.acos(Math.min(1, Math.abs(dot(roadDir, riverDir)))) * 180 / Math.PI), roadDir, riverDir,
         });
@@ -116,7 +118,9 @@ function cultureNear(pass, dir) {
  * Plan one crossing's region with the Net Kit (pinned: the pass rivers + the pass road; the Net Kit chooses and fits
  * the bridge). Pure; plain data out (structured-clone safe), so it runs in a worker.
  */
-export function planCrossingRegion(gen, crossing, { size = CROSSING.size, cell = CROSSING.cell, spacing = 0.5, S = HK_STYLES, pass = gen.features } = {}) {
+export function planCrossingRegion(gen, crossing, { size = null, cell = null, spacing = 0.5, S = HK_STYLES, pass = gen.features, grown = false } = {}) {
+  const small = crossing.width < CROSSING.small.under;
+  size ??= small ? CROSSING.small.size : CROSSING.size; cell ??= small ? CROSSING.small.cell : CROSSING.cell;
   const t0 = now(), R = gen.R, h = size / 2;
   const F = makeFrame(gen, crossing.dir, { spacing });
   const loc = d => { const l = F.toLocal([d[0] * R, d[1] * R, d[2] * R]); return [l[0], l[2]]; };
@@ -138,7 +142,7 @@ export function planCrossingRegion(gen, crossing, { size = CROSSING.size, cell =
         const li = arr => arr[k] + (arr[k + 1] - arr[k]) * t;
         run ||= { id: `pass-river-${r.id}-${rivers.length}`, name: null, kind: 'river', pts: [], surface: [], width: [], depth: [], s: [], mouth: 'edge', joins: null, flow: 0, passRiver: r.id };
         const level = li(r.surface);
-        run.pts.push([r2(p[0]), r2(p[1])]); run.width.push(r2(li(r.width) + CROSSING.drawnMargin)); run.depth.push(r2(li(r.depth)));   // (width: the water as drawn — lines.js draws it this much wider)
+        run.pts.push([r2(p[0]), r2(p[1])]); run.width.push(r2(drawnWidth(li(r.width)))); run.depth.push(r2(li(r.depth)));   // (width: the water as drawn — lines.js draws it this much wider)
         run.surface.push(levelY(F, p[0], p[1], level));
       }
     }
@@ -170,7 +174,10 @@ export function planCrossingRegion(gen, crossing, { size = CROSSING.size, cell =
   if (lo > 0) line.unshift(cutAt(dense[lo], dense[lo - 1]));
   if (hi < dense.length - 1) line.push(cutAt(dense[hi], dense[hi + 1]));
   const pts = line.map(p => [r2(p[0]), r2(p[1])]).filter((p, i, A) => i === 0 || Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) > 0.5);
-  const tier = crossing.tier || (rd.width >= 7 ? 'highway' : 'road');
+  // (a track or a footpath meets a river — 28 m and more — on a proper road bridge: the Net Kit would put a timber
+  // trestle 100+ m long over an estuary; brooks and streams keep the way's own tier: fords, stepping stones, footbridges)
+  const own = crossing.tier || (rd.width >= 7 ? 'highway' : 'road');
+  const tier = crossing.width >= 28 && (own === 'track' || own === 'path') ? 'road' : own;
   const exits = [pts[0], pts[pts.length - 1]].map((p, i) => ({ id: 'exit' + (i + 1), kind: 'exit', name: 'Edge ' + (i + 1), at: p, y: 0, radius: 0, river: null }));
   const culture = cultureNear(pass, crossing.dir);
   // ---- the ground: the frame's drawn ground (the generator's carved channel), sampled into the Net Kit's grids
@@ -182,7 +189,7 @@ export function planCrossingRegion(gen, crossing, { size = CROSSING.size, cell =
   const c = net.crossings.slice().sort((p, q) => Math.hypot(...p.at) - Math.hypot(...q.at))[0] || null;
   const road = net.roads[0];
   // a span that ran out of road at the square's edge (a road running along a river): again in a square twice the size
-  if (c && size < CROSSING.size * 2 && [c.spec.a, c.spec.b].some(p => [pts[0], pts[pts.length - 1]].some(e => Math.hypot(p[0] - e[0], p[1] - e[1]) < 15))) return planCrossingRegion(gen, crossing, { size: size * 2, cell, spacing, S, pass });
+  if (c && !grown && [c.spec.a, c.spec.b].some(p => [pts[0], pts[pts.length - 1]].some(e => Math.hypot(p[0] - e[0], p[1] - e[1]) < 15))) return planCrossingRegion(gen, crossing, { size: size * 2, cell, spacing, S, pass, grown: true });
   let approach = null;
   if (c && road) {
     // the graded road round the deck, out to where it settles back onto the drawn ground (y = the road's top)
@@ -264,7 +271,7 @@ export function createCrossings({ THREE, scene, gen, quality = 'medium', finestS
   const R = gen.R, reach = CROSSING.reach[quality] || CROSSING.reach.medium;
   const group = new THREE.Group(); group.name = 'crossings'; scene.add(group);
   const stats = { crossings: 0, planned: 0, built: 0, visible: 0, planMs: 0, buildMs: 0 };
-  const api = { update, warm, near, roadLevel, stats, group, dispose, version: 0, list: null, state: null };
+  const api = { update, warm, near, roadLevel, deckLevel, colliders, stats, group, dispose, version: 0, list: null, state: null };
   let list = null; const S = new Map(); api.state = S;
   let hk = null;
   const hkReady = (houseKit ? Promise.resolve(houseKit) : import('../../housekit/js/housekit.js').then(m => m.createHouseKit({ quality: quality === 'low' ? 'low' : 'medium' })))
@@ -361,6 +368,43 @@ export function createCrossings({ THREE, scene, gen, quality = 'medium', finestS
       if (Math.abs((l[0] - A[0]) * dz - (l[2] - A[1]) * dx) / Math.sqrt(L2) <= b.width / 2 + pad) return true;
     }
     return false;
+  }
+  /** The deck's walked height (m above sea) where a built bridge's deck is under a direction, else null — the walked
+   *  centre line describeBridge gives (the drawn walking surface), across its width. */
+  function deckLevel(dir) {
+    for (const s of S.values()) {
+      if (!s.built || s.fade <= 0) continue;
+      const b = s.data.bridge, D = b.deck;
+      if (!D || D.length < 2 || Math.acos(Math.min(1, dot(dir, s.c.dir))) * R > b.length / 2 + 60) continue;
+      const l = s.F.toLocal([dir[0] * R, dir[1] * R, dir[2] * R]);
+      let best = null;
+      for (let i = 0; i < D.length - 1; i++) { const q = segDist2(l[0], l[2], [D[i][0], D[i][2]], [D[i + 1][0], D[i + 1][2]]); if (!best || q.d < best.d) best = { d: q.d, t: q.t, i }; }
+      if (!best || best.d > b.width / 2 + 0.05) continue;
+      const A = D[best.i], B2 = D[best.i + 1];
+      if ((best.i === 0 && best.t <= 0) || (best.i === D.length - 2 && best.t >= 1)) continue;   // past an end: the road / ground
+      const y = A[1] + (B2[1] - A[1]) * best.t;
+      return levelOf(s.F, l[0], y, l[2]);
+    }
+    return null;
+  }
+  /** The built bridges' drawn parts to walk round (parapets, posts, piers) near a point, as boxes for js/walk.js. */
+  function colliders(p, r = 4) {
+    const out = [], dir = p.map(v => v / Math.hypot(p[0], p[1], p[2]));
+    for (const s of S.values()) {
+      if (!s.built || s.fade <= 0 || !s.built.res?.boxes) continue;
+      if (Math.acos(Math.min(1, dot(dir, s.c.dir))) * R > s.data.bridge.length / 2 + r + 40) continue;
+      const l = s.F.toLocal(p);
+      for (const bx of s.built.res.boxes) {
+        const ext = Math.max(bx.w, bx.d) / 2 + r;
+        if (Math.abs(bx.at[0] - l[0]) > ext || Math.abs(bx.at[1] - l[2]) > ext) continue;
+        // the box in the bridge frame: centre, turned by yaw about up; as planet-centred axes
+        const c = Math.cos(bx.yaw), sn = Math.sin(bx.yaw);
+        const ax = [c, 0, -sn], az = [sn, 0, c];
+        const W = v => [s.F.E[0] * v[0] + s.F.U[0] * v[1] + s.F.S[0] * v[2], s.F.E[1] * v[0] + s.F.U[1] * v[1] + s.F.S[1] * v[2], s.F.E[2] * v[0] + s.F.U[2] * v[1] + s.F.S[2] * v[2]];
+        out.push({ kind: 'box', c: s.F.toWorld(bx.at[0], (bx.y0 + bx.y1) / 2, bx.at[1]), E: W(ax), U: [...s.F.U], S: W(az), half: [bx.w / 2, (bx.y1 - bx.y0) / 2, bx.d / 2], of: bx.kind });
+      }
+    }
+    return out;
   }
   /** true where a built bridge's deck covers the road (so the road ribbon stops there). */
   function near(dir) { return hitDeck(dir, 0.3); }

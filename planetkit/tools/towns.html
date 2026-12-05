@@ -94,12 +94,15 @@
       // townsfolk in the street (the clock runs: people walk), and the castle near / as blocks / at night / from 5 km
       folk: { eye: [26, 9, 34], at: [0, 1.5, 0], hour: 10.5, live: true, look: [5, 18, 7] },
       'folk-street': { eye: [8, 2.2, 14], at: [-6, 1.4, -4], hour: 10.5, live: true, look: [6, 1.6, 7] },
+      // on foot (M4): the player stands by the busiest spot; the people round them wear real Tabard bodies
+      'folk-tabard': { eye: [0, 0, 0], at: [0, 0, 0], hour: 10.5, live: true, player: [3.5, 4.5, 2.2] },
+      'folk-tabard-wide': { eye: [0, 0, 0], at: [0, 0, 0], hour: 10.5, live: true, player: [3, 7, 11] },
       castle: { site: 'castle', eye: [95, 38, 120], at: [0, 8, 0], hour: 9 },
       'castle-mid': { site: 'castle', eye: [95, 38, 120], at: [0, 8, 0], hour: 9, force: 'mid' },
       'castle-night': { site: 'castle', eye: [900, 320, 1050], at: [0, 10, 0], hour: 20.4, fov: 25 },
       'castle-5k': { site: 'castle', eye: [3000, 1200, 3600], at: [0, 0, 0], hour: 15.5, fov: 10 },
     };
-    let cam = F.toWorld(...V.near.eye), cur = V.near, hour = 15.5;
+    let cam = F.toWorld(...V.near.eye), cur = V.near, hour = 15.5, player = null;
     const FR = () => frameOf(cur);
     const hud = document.getElementById('hud');
     function place() {
@@ -118,12 +121,12 @@
     }
     const frameTimes = [];
     let t = 0;
-    function frame(dt = 1 / 60) {
+    let frame = function (dt = 1 / 60) {
       t += dt; if (cur.live) hour += dt * FOLK_RATE / 60;
       const sun = place();
-      const t0 = performance.now(); towns.update(cam, sun, t); frameTimes.push(performance.now() - t0);
+      const t0 = performance.now(); towns.update(cam, sun, t, { player }); frameTimes.push(performance.now() - t0);
       renderer.render(scene, camera);
-      hud.textContent = `${siteOf(cur).preset} #${siteOf(cur).id} · near ${towns.stats.near} · mid ${towns.stats.mid} · lights ${towns.stats.lights} · folk ${towns.stats.folk} · castles ${towns.stats.castles} · building ${towns.stats.building ?? '-'} · update ${towns.stats.ms} ms`;
+      hud.textContent = `${siteOf(cur).preset} #${siteOf(cur).id} · near ${towns.stats.near} · mid ${towns.stats.mid} · lights ${towns.stats.lights} · folk ${towns.stats.folk} (Tabard ${towns.stats.folkTabard}) · castles ${towns.stats.castles} · building ${towns.stats.building ?? '-'} · update ${towns.stats.ms} ms`;
     }
     const wait = ms => new Promise(r => setTimeout(r, ms));
     window.townsLook = {
@@ -133,7 +136,7 @@
         cur = V[name]; hour = cur.hour; towns.debug.force = cur.force || null;
         camera.fov = cur.fov || 55; camera.updateProjectionMatrix();
         ball.visible = !!cur.orbit; ground.visible = groundC.visible = !cur.orbit;
-        cam = FR().toWorld(...cur.eye);
+        cam = FR().toWorld(...cur.eye); player = null;
         // let the bands settle: the town planned, grounded and (near) put together, fades done
         const t0 = performance.now();
         for (let i = 0; i < 2400; i++) {
@@ -149,15 +152,29 @@
           const P = towns.debug.folkAt();
           if (P.length) {
             const best = P.map(p => [p, P.filter(q => Math.hypot(q.x - p.x, q.z - p.z) < 15).length]).sort((a, b) => b[1] - a[1])[0][0];
-            const [ox, oy, oz] = cur.look || [10, 6, 12];
-            cur = { ...cur, at: [best.x, best.y + 1.2, best.z], eye: [best.x + ox, best.y + oy, best.z + oz] };
+            if (cur.player) {
+              // the player a step from the busiest spot; the camera over the player's shoulder, looking at the people
+              const [pd, back, up] = cur.player, Fr = FR(), px = best.x + pd, pz = best.z + pd * 0.6;
+              player = Fr.toWorld(px, Fr.groundAt(px, pz), pz);
+              const dx = px - best.x, dz = pz - best.z, l = Math.hypot(dx, dz) || 1;
+              cur = { ...cur, at: [best.x, best.y + 1.1, best.z], eye: [px + dx / l * back, Fr.groundAt(px, pz) + up, pz + dz / l * back] };
+            } else {
+              const [ox, oy, oz] = cur.look || [10, 6, 12];
+              cur = { ...cur, at: [best.x, best.y + 1.2, best.z], eye: [best.x + ox, best.y + oy, best.z + oz] };
+            }
             cam = FR().toWorld(...cur.eye);
           }
         }
+        if (cur.player) {                                  // until the bodies near the player are built and faded in
+          let calm = 0;
+          for (let i = 0; i < 3000 && calm < 90; i++) { frame(); await wait(0); calm = towns.stats.folkTabard > 0 && !towns.debug.tabardBusy() ? calm + 1 : 0; }
+        }
         for (let i = 0; i < (cur.live ? 120 : 40); i++) { frame(); await wait(0); }
-        return { ms: Math.round(performance.now() - t0), folkAt: cur.live ? towns.debug.folkAt().length : undefined, stats: { ...towns.stats }, near: (n => n ? { ms: Math.round(n.ms), wall: Math.round(n.wall), meshes: n.meshes.length, maxSlice: +n.maxSlice.toFixed(2), slices: n.slices, over4: n.over4 } : null)(towns.state.get(siteOf(cur).id)?.near) };
+        return { ms: Math.round(performance.now() - t0), folkAt: cur.live ? towns.debug.folkAt().length : undefined, tabard: cur.player ? towns.debug.tabard() : undefined, stats: { ...towns.stats }, near: (n => n ? { ms: Math.round(n.ms), wall: Math.round(n.wall), meshes: n.meshes.length, maxSlice: +n.maxSlice.toFixed(2), slices: n.slices, over4: n.over4 } : null)(towns.state.get(siteOf(cur).id)?.near) };
       },
-      measure(n = 240) { frameTimes.length = 0; for (let i = 0; i < n; i++) frame(); const s = frameTimes.slice().sort((a, b) => a - b); return { avg: s.reduce((a, b) => a + b, 0) / s.length, p95: s[Math.floor(s.length * 0.95)], max: s[s.length - 1] }; },
+      measure(n = 240) { frameTimes.length = 0; const tab = []; const f0 = frame; frame = dt => { f0(dt); tab.push(towns.stats.tabardMs); };
+        try { return this._measure(n, tab); } finally { frame = f0; } },
+      _measure(n, tab) { frameTimes.length = 0; for (let i = 0; i < n; i++) frame(); const s = frameTimes.slice().sort((a, b) => a - b); return { avg: s.reduce((a, b) => a + b, 0) / s.length, p95: s[Math.floor(s.length * 0.95)], max: s[s.length - 1], tabardAvg: tab.length ? tab.reduce((a, b) => a + b, 0) / tab.length : 0 }; },
       warm: () => towns.warm(renderer, camera, scene),
       plan: () => { const p = towns.plan(home); return { houses: p.houses.length, dropped: p.dropped, yaw: p.yaw, off: p.off, grounded: p.grounded }; },
       ready: false,

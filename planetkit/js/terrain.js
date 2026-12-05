@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { createLod, morphRange } from './lod.js';
 import { patchIndices } from './chunk.js';
+import { cubeToFace, sphereToCube } from './sphere.js';
 import { TERRAIN_VS, TERRAIN_FS } from './shaders.js';
 
 const DETAIL_PERIOD = 256;          // metres: the near-ground detail picture repeats this often (wraps seamlessly)
@@ -55,6 +56,7 @@ function freeArray() { this.array = null; }
 const LAST = { mat: null, frame: -1 };          // the last terrain draw (all bodies)
 
 export function createTerrain({ body, gen, tier, pool, material, scene, name, finest = null }) {
+  let drawnKeys = new Set();          // the keys drawn now (levelAt)
   const R = gen.R;
   const relief = body.relief;
   const planet = body.kind === 'planet';
@@ -141,6 +143,7 @@ export function createTerrain({ body, gen, tier, pool, material, scene, name, fi
     const fresh = !last.res || moved > h || frame - last.frame >= 90 || last.built !== stat.built || !stream;
     if (fresh) { last.res = lod.select(cam, { ready: key => ready.has(key) }); last.cam = cam.slice(); last.frame = frame; last.built = stat.built; }
     const res = last.res;
+    if (fresh) { drawnKeys = new Set(); for (const n of res.draw) drawnKeys.add(n.key); }
     lastWant = res.want;
     // urgent patches always; patches built ahead of need only while there is room (else they are evicted and built
     // again forever)
@@ -183,11 +186,17 @@ export function createTerrain({ body, gen, tier, pool, material, scene, name, fi
     stat.urgent = res.want.filter(w => w.pri < 100).length; stat.maxLevel = maxL;
     return res;
   }
+  /** The level of the patch drawn under a direction (the walker stands on exactly that mesh: js/drawnground.js). */
+  function levelAt(dir) {
+    const fu = cubeToFace(sphereToCube(dir));
+    for (let L = tier.maxLevel; L >= 0; L--) { const n = 2 ** L, i = Math.min(n - 1, Math.floor((fu.u + 1) / 2 * n)), j = Math.min(n - 1, Math.floor((fu.v + 1) / 2 * n)); if (drawnKeys.has(fu.f + '/' + L + '/' + i + '/' + j)) return L; }
+    return tier.maxLevel;
+  }
   /** Nothing urgent left to build (what the camera needs is all on screen). */
   const settled = () => pending.size === 0 && !lastWant.some(w => w.pri < 100);
   /** The ground within reach metres of the camera is finished (the first view can show; the rest streams in). */
   const nearSettled = (reach = 3000) => !lastWant.some(w => w.pri < 100 && w.dist < reach);
   /** Nothing urgent left at or below this level (the whole world in broad strokes). */
   const coarseSettled = (level = 9) => !lastWant.some(w => w.pri < 100 && w.level <= level);
-  return { update, settled, nearSettled, coarseSettled, stat, wants: () => lastWant.filter(w => w.pri < 100).map(w => `${w.key} ${w.pri.toFixed(2)}${pending.has(w.key) ? " (building)" : ""}`), group, lod, ready, material, warmMesh: () => { for (const e of ready.values()) return e.mesh; return null; } };
+  return { update, settled, nearSettled, coarseSettled, levelAt, stat, wants: () => lastWant.filter(w => w.pri < 100).map(w => `${w.key} ${w.pri.toFixed(2)}${pending.has(w.key) ? " (building)" : ""}`), group, lod, ready, material, warmMesh: () => { for (const e of ready.values()) return e.mesh; return null; } };
 }

@@ -64,6 +64,7 @@ export function launchSite(gen, pass, { maxLat = 0.1 } = {}) {
       if (h < 3) continue;
       const rv = pass.riverNear(d); if (rv && rv.d < rv.width / 2 + 80) continue;
       const rd = pass.roadNear(d); if (rd && rd.d < 20) continue;
+      const lk = pass.lakeNear?.(d); if (lk && lk.d < 60) continue;
       // fairly level: four points 12 m round it within 2.5 m of each other
       let lo = Infinity, hi = -Infinity;
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = [d[0] + (north[0] * dx + east[0] * dz) * 12 / R, d[1] + (north[1] * dx + east[1] * dz) * 12 / R, d[2] + (north[2] * dx + east[2] * dz) * 12 / R]; const ql = Math.hypot(...q); const hh = gen.heightAt(q.map(v => v / ql), 4); lo = Math.min(lo, hh); hi = Math.max(hi, hh); }

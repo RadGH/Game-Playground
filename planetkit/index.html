@@ -100,11 +100,17 @@
       <h2>Controls</h2>
       <p class="key-line pc-only">Ship: <b>W / S</b> nose down / up · <b>A / D</b> roll · <b>Q / E</b> turn · <b>Shift / Ctrl</b> engine up / down · <b>Z / X</b> full / off · <b>Space / C</b> lift up / down · <b>T</b> steady · <b>, .</b> time · drag to look round · wheel = zoom</p>
       <p class="key-line pc-only">Free camera: <b>W A S D</b> move · <b>Q / E</b> down / up · <b>Shift</b> faster · drag or arrows to look · wheel = height</p>
+      <p class="key-line pc-only">On foot: <b>W A S D</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> step out / board · drag or arrows to look · wheel = closer / further</p>
       <p class="key-line touch-only">Ship: stick to steer · Engine slider · hold Lift to rise · drag to look round · pinch to zoom</p>
     </section>
   </aside>
 
   <div id="stick" class="stick touch-only" aria-hidden="true"><i data-knob></i></div>
+  <button id="foot-btn" type="button" class="foot-btn" hidden>Step out</button>
+  <div id="walkctl" class="walkctl touch-only" hidden>
+    <button id="w-jump" type="button" class="round">Jump</button>
+    <button id="w-run" type="button" class="round">Run</button>
+  </div>
 
   <script type="module" src="js/page.js"></script>
 </body>

@@ -119,31 +119,47 @@ export function makePlanetGen(body) {
       }
       res[k] = H;
     }
-    if (features) { const q = [x, y, z]; const rv = features.riverNear(q), tw = features.townNear(q); if (rv || tw) { res[0] = carve(res[0], h, rv, tw); res[1] = carve(res[1], h2, rv, tw); } }
+    if (features) { const q = [x, y, z]; const rv = features.riverNear(q), tw = features.townNear(q), lk = features.lakeNear?.(q) ?? null; if (rv || tw || lk) { res[0] = carve(res[0], h, rv, tw, lk); res[1] = carve(res[1], h2, rv, tw, lk); } }
     out[0] = res[0]; out[1] = res[1]; out[2] = res[2];
     return out;
   }
 
-  // ---- the planet pass carved in (PLAN.md §2.3): river channels and their valleys, towns' ground eased level.
-  // A function of (direction, spacing) only, like everything above, so patches still morph exactly into their parents.
+  // ---- the planet pass carved in (PLAN.md §2.3): lake beds and shores, river channels and their valleys, towns'
+  // ground eased level. A function of (direction, spacing) only, like everything above, so patches still morph exactly
+  // into their parents.
   let features = null;
-  function carve(H, s, rv, tw) {
+  function carve(H, s, rv, tw, lk = null) {
+    let floor = -Infinity;
+    if (lk) {
+      const L = lk.level;
+      if (lk.d < 0) return Math.min(H, L - Math.max(0.15, lk.depth));     // the bed: never above the water (the lake's own deeper ground kept)
+      // the shore: the ground meets the water at the lake's level and rises to its own height over a short beach;
+      // where the land beside it lies lower, a low rim keeps the water in (applied after the rivers, below)
+      const bank = L + 0.5 * smooth(0, 12, lk.d), band = Math.min(320, 40 + Math.max(0, H - L) * 2);
+      if (lk.d < band) H = bank + (H - bank) * smooth(0, band, lk.d);
+      floor = bank - Math.max(0, lk.d - 90) * 0.25;
+    }
     if (tw && tw.d < tw.town.radius * 1.5) {
       // keep half the relief under a town (houses stand on plinths and steps for the rest — lessons rule 76c)
       const f = 0.5 * smooth(tw.town.radius * 1.5, tw.town.radius * 0.75, tw.d);
       H += (tw.town.base - H) * f;
     }
+    let open = 1;                                   // 0 in a river's channel (it cuts through a lake's rim), 1 well clear of it
     if (rv) {
       const half = rv.width / 2, eff = Math.max(half, s * 0.75), L = rv.surface;
-      const valley = Math.min(560, rv.width * 3 + 120 + Math.max(0, H - L) * 1.5);
+      const valley = Math.min(560, rv.width * 3 + 40 + 80 * Math.min(1, rv.width / 28) + Math.max(0, H - L) * 1.5);   // (a brook's valley is narrower)
       if (rv.d < valley) {
         const bank = L + 0.6, bed = L - rv.depth * (half / eff);
         const H0 = H;
         if (rv.d < eff) H = bed + (bank - bed) * smooth(0, eff, rv.d);
         else H = bank + (H - bank) * smooth(eff, valley, rv.d);
-        if (H0 < L) H = Math.min(H0, H);           // never raise ground that lies under the water (a river mouth in the sea: no sand ridges)
+        // never raise sea floor that lies under the water (a river mouth in the sea: no sand ridges); on land a dip
+        // beside the channel (between the river's points) gets its banks — the water never stands over the land
+        if (H0 < L && (H0 < 0.5 || L < 1)) H = Math.min(H0, H);
       }
+      open = smooth(eff, eff + 40, rv.d);
     }
+    if (H < floor) H += (floor - H) * open;
     return H;
   }
   /** Hand the generator the planet pass (rivers, towns, roads): from then on heights and colours include them. */
@@ -226,6 +242,12 @@ export function makePlanetGen(body) {
     }
     const rd = features.roadNear(q);
     if (rd) { const w = rd.width + 2; const cov = Math.min(1, w / spacing) * (1 - smooth(w / 2, w / 2 + spacing, rd.d)); if (cov > 0) { const f = cov * 0.75; out[0] += (0.55 - out[0]) * f; out[1] += (0.47 - out[1]) * f; out[2] += (0.35 - out[2]) * f; out[3] *= 1 - cov; } }
+    const lk = features.lakeNear?.(q);
+    if (lk && lk.d < spacing) {
+      // a lake: deeper water a little darker; its shore is soft by the vertex footprint, like a river's
+      const cov = 1 - smooth(-spacing / 2, spacing / 2, lk.d), deep = smooth(0, 12, lk.depth);
+      if (cov > 0) { const f = cov * 0.92; out[0] += (0.14 - 0.04 * deep - out[0]) * f; out[1] += (0.28 - 0.05 * deep - out[1]) * f; out[2] += (0.33 - 0.02 * deep - out[2]) * f; out[3] *= 1 - cov; }
+    }
     const rv = features.riverNear(q);
     if (rv) {
       const w = rv.width;

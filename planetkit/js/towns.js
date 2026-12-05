@@ -323,6 +323,28 @@ export function townImpostors(plan) {
   return { walls, roofs, blocks, rounds, cones };
 }
 
+// ---------------------------------------------------------------- colliders for the player on foot (M4)
+/**
+ * A built site's colliders near a planet-centred point, planet-centred, from the House Kit's own collider boxes (the
+ * same footprints it draws). plan = the site's plan (its turn + shift), boxes = the kit's boxes ({ kind, at, w, d, yaw,
+ * y0, y1, r? } in the plan frame: w across local x, d along local z, turned like a house), F = the site's frame.
+ *   → [{ kind: 'box', source, frame: { O (the box's middle), E (its local x), U (up), S (its local z) }, half: [w/2, h/2, d/2] }
+ *      | { kind: 'circle', source, centre (the foot of the column), up, r, top (height above the foot) }]
+ */
+export function siteColliders(plan, boxes, F, point, radius) {
+  const L = F.toLocal(point), px = L[0], pz = L[2], c = Math.cos(plan.yaw), sn = Math.sin(plan.yaw), out = [];
+  const W = (a, b) => [F.E[0] * a + F.S[0] * b, F.E[1] * a + F.S[1] * b, F.E[2] * a + F.S[2] * b];   // a frame-local direction (x, z) → planet-centred
+  for (const b of boxes) {
+    const X = b.at[0] * c + b.at[1] * sn + plan.off[0], Z = -b.at[0] * sn + b.at[1] * c + plan.off[1];
+    const reach = b.r || Math.hypot(b.w, b.d) / 2;
+    if (Math.hypot(X - px, Z - pz) - reach > radius) continue;
+    if (b.r) { out.push({ kind: 'circle', source: b.kind, centre: F.toWorld(X, b.y0, Z), up: F.U, r: b.r, top: b.y1 - b.y0 }); continue; }
+    const yw = (b.yaw || 0) + plan.yaw, cy = Math.cos(yw), sy = Math.sin(yw);
+    out.push({ kind: 'box', source: b.kind, frame: { O: F.toWorld(X, (b.y0 + b.y1) / 2, Z), E: W(cy, -sy), U: F.U, S: W(sy, cy) }, half: [b.w / 2, (b.y1 - b.y0) / 2, b.d / 2] });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- castles: a House Kit keep on a rise near the bigger towns
 const KEEP_LIGHTS = 6;
 export const CASTLE_RADIUS = 55;
@@ -455,7 +477,9 @@ if (IS_WORKER && !FOLK_WORKER) {
       });
       for (let k = 0; k < P.layout.world.length; k += 400) { flush(); batch.push({ world: P.layout.world.slice(k, k + 400) }); flush(); }
       flush();
-      self.postMessage({ type: 'built', id: job.town.id, plan, boxes: P.layout.boxes.length });
+      // the kit's own colliders (what the walking controller collides with: drawn == measured), less any house left out
+      const boxes = P.layout.boxes.filter(b => !(drop.has(b.id) && /^house/.test(b.kind || ''))).map(b => ({ kind: b.kind, at: b.at, w: b.w, d: b.d, yaw: b.yaw || 0, y0: b.y0, y1: b.y1, ...(b.r ? { r: b.r } : {}) }));
+      self.postMessage({ type: 'built', id: job.town.id, plan, boxes });
     }
   }
   self.onmessage = e => { const m = e.data; if (m.type === 'cancel') { for (let i = queue.length - 1; i >= 0; i--) if (queue[i].town.id === m.id && queue[i].type === m.what) queue.splice(i, 1); return; } queue.push(m); next(); };
@@ -489,7 +513,7 @@ if (FOLK_WORKER) {
         const roster = folkRoster(makeRoster(town, DATA, { seed: planSeed(m.town), count: m.count }), m.count, DATA);
         const life = createTownLife({ town, data: DATA, roster, rate: FOLK_RATE });
         cur = { id: m.town.id, life, buf: null };
-        self.postMessage({ type: 'folk-ready', id: m.town.id, ms: performance.now() - t0, people: roster.map(n => ({ id: n.id, role: n.role, job: n.job, seed: n.seed })) });
+        self.postMessage({ type: 'folk-ready', id: m.town.id, ms: performance.now() - t0, people: roster.map(n => ({ id: n.id, role: n.role, job: n.job, seed: n.seed, label: n.label, work: n.work ? { lot: n.work.lot } : null })) });
       } else if (m.type === 'folk-tick' && cur && cur.id === m.id) {
         const L = cur.life, n = L.people.length;
         L.update(m.dt, { day: m.day, minute: m.minute, focus: m.focus });
@@ -582,7 +606,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
   const R = gen.R;
   const group = new THREE.Group(); group.name = 'towns';
   scene.add(group);
-  const stats = { near: 0, mid: 0, lights: 0, building: null, planned: 0, ms: 0, buildMs: 0, folk: 0, castles: 0 };
+  const stats = { near: 0, mid: 0, lights: 0, building: null, planned: 0, ms: 0, buildMs: 0, folk: 0, folkTabard: 0, tabardMs: 0, castles: 0 };
   const debug = { force: null };                           // 'near' | 'mid' | null — the look harness pins a band
   const T = new Map();                                      // town id → state
   let pass = null, castles = [];
@@ -690,7 +714,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     if (m.type === 'plan') { pending.delete('plan:' + m.id); if (!s.plan) { s.plan = m.plan; s.lightsDirty = true; lightsDirty = true; } stats.planned++; }
     else if (m.type === 'ground') { pending.delete('ground:' + m.id); s.ground = m.plan; s.plan = m.plan; s.lightsDirty = true; lightsDirty = true; if (s.mid) { disposeMid(s); } }
     else if (m.type === 'parts') { if (s.build) s.build.queue.push(...m.items); }
-    else if (m.type === 'built') { pending.delete('build:' + m.id); if (s.build) { s.build.done = true; if (!s.ground) { s.ground = m.plan; s.plan = m.plan; s.lightsDirty = true; lightsDirty = true; } } }
+    else if (m.type === 'built') { pending.delete('build:' + m.id); if (s.build) { s.build.done = true; s.build.boxes = m.boxes; if (!s.ground) { s.ground = m.plan; s.plan = m.plan; s.lightsDirty = true; lightsDirty = true; } } }
   }
 
   // ---------------- night lights: every town, one Points draw
@@ -838,7 +862,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     const inner = new THREE.Group(); inner.position.set(P.off[0], 0, P.off[1]); inner.rotation.y = P.yaw; inner.updateMatrix();
     for (const m of job.meshes) inner.add(m);
     g.add(inner); g.visible = false; group.add(g);
-    s.near = { group: g, inner, meshes: job.meshes, ms: job.ms, maxSlice: job.max, slices: job.slices, over4: job.over4, wall: performance.now() - job.t0 };
+    s.near = { group: g, inner, meshes: job.meshes, boxes: job.boxes || [], ms: job.ms, maxSlice: job.max, slices: job.slices, over4: job.over4, wall: performance.now() - job.t0 };
     s.build = null; building = null; stats.building = null; stats.buildMs = Math.round(job.ms);
   }
   function disposeNear(s) {
@@ -877,8 +901,8 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     sh.uniforms.uTime = folkU.uTime;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-attribute float aRole; attribute float aLimb; attribute vec3 aCloth; attribute vec3 aSkin; attribute vec3 aHair; attribute vec2 aAnim;
-uniform float uTime; varying vec3 vFolkCol;
+attribute float aRole; attribute float aLimb; attribute vec3 aCloth; attribute vec3 aSkin; attribute vec3 aHair; attribute vec3 aAnim;
+uniform float uTime; varying vec3 vFolkCol; varying float vFolkFade;
 vec3 folkSwing(vec3 p, float a, float pivot) { float c = cos(a), s = sin(a); float y = p.y - pivot; return vec3(p.x, pivot + y * c - p.z * s, y * s + p.z * c); }
 float folkAngle() {
   float t = uTime * 6.5 + aAnim.x, w = sin(t) * 0.55 * aAnim.y + sin(uTime * 1.3 + aAnim.x) * 0.04 * (1.0 - aAnim.y);
@@ -888,15 +912,17 @@ float folkAngle() {
 float fa = folkAngle(); objectNormal = folkSwing(objectNormal, fa, 0.0);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 transformed = folkSwing(transformed, fa, aLimb < 2.5 ? 0.88 : 1.46);
+vFolkFade = aAnim.z;
 vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aRole < 3.5 ? aCloth * 0.45 + vec3(0.03) : vec3(0.09, 0.06, 0.04);`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vFolkCol;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFolkCol; varying float vFolkFade;')
+      .replace('#include <clipping_planes_fragment>', DITHER.split('uFade').join('vFolkFade') + '\n#include <clipping_planes_fragment>')   // fading under a Tabard body
       .replace('#include <color_fragment>', 'diffuseColor.rgb *= vFolkCol;');
   };
-  folkMat.customProgramCacheKey = () => 'planetkit-townsfolk-v1';
+  folkMat.customProgramCacheKey = () => 'planetkit-townsfolk-v2';
   function folkMesh(n) {
     const g = folkGeo.clone();
-    for (const [k, sz] of [['aCloth', 3], ['aSkin', 3], ['aHair', 3], ['aAnim', 2]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz));
+    for (const [k, sz] of [['aCloth', 3], ['aSkin', 3], ['aHair', 3], ['aAnim', 3]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz));
     const m = new THREE.InstancedMesh(g, folkMat, n); m.frustumCulled = false; m.name = 'townsfolk';
     return m;
   }
@@ -908,7 +934,7 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
       folk.looks = m.people.map(folkLook);
       // each person's three colours (linear), copied into whichever instance slot they get this frame
       folk.cols = folk.looks.map(L => [L.cloth, L.skin, L.hair].map(hex => { c.set(hex); return [c.r, c.g, c.b]; }));
-      folk.phase = m.people.map(p => (p.seed % 628) / 100);
+      folk.phase = m.people.map(p => (p.seed % 628) / 100); folk.people = m.people;
       mesh.count = 0;
       folk.inner.add(mesh); folk.mesh = mesh; folk.ready = true; folk.planMs = Math.round(m.ms);
     } else if (m.type === 'folk') { folk.data = m.data; folk.waiting = false; }
@@ -918,13 +944,15 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     const P = s.plan, g = new THREE.Group(); g.matrixAutoUpdate = false; g.name = 'townsfolk ' + s.town.id;
     const inner = new THREE.Group(); inner.position.set(P.off[0], 0, P.off[1]); inner.rotation.y = P.yaw; inner.updateMatrix();
     g.add(inner); group.add(g);
-    folk = { id: s.town.id, s, group: g, inner, mesh: null, ready: false, waiting: false, data: null, seq: 0, day: 2, lastMin: null, acc: 0, ground: new Map(), failed: false };
+    folk = { id: s.town.id, s, group: g, inner, mesh: null, ready: false, waiting: false, data: null, seq: 0, day: 2, lastMin: null, acc: 0, ground: new Map(), failed: false, tab: new Map() };
     FW.postMessage({ type: 'folk-town', town: plainTown(s.town), quality, count: FQ.count });
   }
   function stopFolk() {
     if (!folk) return;
     FW?.postMessage({ type: 'folk-stop' });
+    for (const e of folk.tab.values()) dropBody(e);
     group.remove(folk.group); if (folk.mesh) folk.mesh.geometry.dispose();
+    stats.folkTabard = 0;
     folk = null; stats.folk = 0;
   }
   /** Ground height under a plan-frame spot (2 m grid, cached, bilinear): the people's feet on the drawn ground. */
@@ -935,7 +963,105 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
   }
   const _fq = new THREE.Quaternion(), _fp = new THREE.Vector3(), _fs = new THREE.Vector3(), _fm = new THREE.Matrix4();
-  function updateFolk(cam, sun, dt, now) {
+  // ---------------- Tabard bodies for the townsfolk right by the player on foot (M4)
+  // Up to TAB.max of the people within TAB.in metres of the player wear a real Tabard body (dressed by their job from
+  // Tabard's town & trades wardrobe). It is built a slice a frame, its shaders warmed, and only then faded in (dithered)
+  // while the cheap figure fades out on the same pattern; past TAB.out metres it fades back. Bodies are kept for re-use.
+  const TAB = { low: { max: 3, in: 16, out: 20 }, medium: { max: 6, in: 20, out: 24 }, high: { max: 6, in: 20, out: 24 } }[quality] || { max: 6, in: 20, out: 24 };
+  const TAB_FADE = 0.45;                                      // seconds
+  let tabLast = null, tabKit = null, tabLoading = null, tabBuilding = 0, warmR = null, warmC = null;
+  const nextFrame = () => new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(() => r()));
+  function loadTabardKit() {
+    tabLoading ||= Promise.all([import('../../avatar-3d/tabard/js/tabard.js'), import('../../avatar-3d/tabard/js/trades.js')])
+      .then(async ([T, TR]) => { const [D, W] = await Promise.all([T.loadTabardData(), TR.loadTrades()]); tabKit = { T, TR, D, W }; return tabKit; })
+      .catch(e => { console.warn('planetkit towns: Tabard bodies not available —', e?.message || e); tabKit = false; return null; });
+    return tabLoading;
+  }
+  /** A dithered fade on every material of a Tabard body (one uniform per body; the same shader text for every body). */
+  function fadeMaterials(group, u) {
+    group.traverse(o => {
+      if (!o.isMesh) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!m || m.userData.pkFade) continue;
+        m.userData.pkFade = u;
+        const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+        m.onBeforeCompile = (sh, r) => {
+          prev?.call(m, sh, r);
+          sh.uniforms.uTabFade = u;
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTabFade;')
+            .replace('#include <clipping_planes_fragment>', 'if (uTabFade < 0.999 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= uTabFade) discard;\n#include <clipping_planes_fragment>');
+        };
+        const base = prevKey && prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '';
+        m.customProgramCacheKey = () => base + '|planetkit-tabfade-v1';
+        m.needsUpdate = true;
+      }
+    });
+  }
+  /** Build a person's Tabard body (dressed by job, sex by seed), warm its shaders, then hand it over. */
+  async function buildBody(e, p) {
+    tabBuilding++;
+    try {
+      const K = tabKit || await loadTabardKit(); if (!K) { e.failed = true; return; }
+      const sex = (p.seed >>> 3) % 2 ? 'female' : 'male';
+      const d = K.TR.dressFor({ id: p.id, seed: p.seed, role: p.role, job: p.job, label: p.label, work: p.work }, K.W, K.D.items, { sex, tools: false });
+      const t0 = performance.now();
+      const body = await K.T.createTabard({ body: sex, items: d.items, clip: 'idle', clothDetail: 'low', texSize: quality === 'high' ? 'auto' : 512, pace: nextFrame });
+      e.buildMs = performance.now() - t0;
+      const u = { value: 0 };
+      fadeMaterials(body.group, u);
+      body.group.visible = false;
+      if (warmR && warmC) { const { warmShaders } = await import('../../shared/shader-warm.js'); body.group.visible = true; await warmShaders(warmR, body.group, { camera: warmC, scene, into: ['screen'], shadows: false }); body.group.visible = false; }
+      if (e.dropped) { body.dispose?.(); return; }
+      e.body = body; e.u = u; e.clip = 'idle';
+      folk?.inner.add(body.group);
+    } catch (err) { console.warn('planetkit towns: a Tabard body failed —', err?.message || err); e.failed = true; }
+    finally { tabBuilding--; }
+  }
+  function dropBody(e) { e.dropped = true; if (e.body) { e.body.group.parent?.remove(e.body.group); e.body.dispose?.(); e.body = null; } }
+  function tabardFolk(D, player, dt) {
+    const t0 = performance.now();
+    let want = new Set();
+    if (player && TAB.max > 0) {
+      // the player in this town's plan frame
+      const P = folk.s.plan, L = folk.s.F.toLocal(player), c = Math.cos(P.yaw), sn = Math.sin(P.yaw), dx = L[0] - P.off[0], dz = L[2] - P.off[1];
+      const px = dx * c - dz * sn, pz = dx * sn + dz * c;
+      const near = [];
+      for (let i = 0; i < D.length / FOLK_STRIDE; i++) {
+        const o = i * FOLK_STRIDE; if (D[o + 3] & 2) continue;
+        const d = Math.hypot(D[o] - px, D[o + 1] - pz), e = folk.tab.get(i);
+        if (d < (e?.fade > 0 ? TAB.out : TAB.in)) near.push([d, i]);
+      }
+      near.sort((a, b) => a[0] - b[0]);
+      tabLast = { px: +px.toFixed(1), pz: +pz.toFixed(1), near: near.length, kit: !!tabKit, building: tabBuilding };
+      want = new Set(near.slice(0, TAB.max).map(n => n[1]));
+      if (want.size && !tabKit && tabKit !== false) loadTabardKit();
+    }
+    // bodies for the wanted (one being built at a time), fades, placing, animation
+    let shown = 0;
+    for (const i of want) if (!folk.tab.has(i) && !tabBuilding && tabKit) { const e = { fade: 0 }; folk.tab.set(i, e); buildBody(e, folk.people[i]); }
+    for (const [i, e] of folk.tab) {
+      const on = want.has(i) && !!e.body;
+      e.fade = Math.max(0, Math.min(1, e.fade + (on ? 1 : -1) * dt / TAB_FADE));
+      if (!e.body) { if (!want.has(i) && !tabBuilding) folk.tab.delete(i); continue; }
+      e.u.value = e.fade;
+      e.body.group.visible = e.fade > 0.002;
+      if (!e.body.group.visible) continue;
+      shown++;
+      const o = i * FOLK_STRIDE, x = D[o], z = D[o + 1], moving = !!(D[o + 3] & 1);
+      e.body.group.position.set(x, folkGround(x, z), z);
+      e.body.group.rotation.y = D[o + 2];
+      const clip = moving ? 'walk' : 'idle';
+      if (e.clip !== clip) { e.body.play(clip, 0.25); e.clip = clip; }
+      e.body.update(dt);
+    }
+    // keep a few spare bodies for people who come back; drop the oldest beyond that
+    const idle = [...folk.tab].filter(([i, e]) => e.body && e.fade === 0 && !want.has(i));
+    if (folk.tab.size > TAB.max + 3) for (const [i, e] of idle.slice(0, folk.tab.size - TAB.max - 3)) { dropBody(e); folk.tab.delete(i); }
+    stats.folkTabard = shown;
+    stats.tabardMs = Math.round((performance.now() - t0) * 100) / 100;
+  }
+
+  function updateFolk(cam, sun, dt, now, player = null) {
     if (!FW) return;
     // the nearest town (castles have no townsfolk yet), with its real town on screen
     let best = null;
@@ -946,7 +1072,7 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     if (!folk || !folk.ready || folk.failed) { stats.folk = 0; return; }
     const s = folk.s, show = best.s === s && best.d < FQ.reach + (folk.group.visible ? 100 : 0) && !!s.near?.group.visible;
     folk.group.visible = show;
-    if (!show) { stats.folk = 0; return; }
+    if (!show) { stats.folk = 0; stats.folkTabard = 0; for (const e of folk.tab.values()) { e.fade = 0; if (e.body) e.body.group.visible = false; } return; }
     // the clock: the sun's time at the town; a new day each time it passes midnight
     const minute = sunHour(s.up, sun) * 60;
     if (folk.lastMin != null) { if (minute < folk.lastMin - 720) folk.day++; else if (minute > folk.lastMin + 720) folk.day--; }
@@ -958,27 +1084,30 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     }
     folkU.uTime.value = now % 1000;
     const D = folk.data; if (!D) { stats.folk = 0; return; }
+    tabardFolk(D, player, dt);                               // who near the player wears a real Tabard body (and how far faded in)
     const mesh = folk.mesh, A = mesh.geometry.attributes;
     let k = 0;
     for (let i = 0; i < D.length / FOLK_STRIDE; i++) {
       const o = i * FOLK_STRIDE, fl = D[o + 3]; if (fl & 2) continue;
+      const cheap = 1 - (folk.tab.get(i)?.fade || 0); if (cheap <= 0.002) continue;   // fully handed to its Tabard body
       const x = D[o], z = D[o + 1], L = folk.looks[i], sc = L.small ? 0.72 : 1;
       _fm.compose(_fp.set(x, folkGround(x, z), z), _fq.setFromAxisAngle(UPV, D[o + 2]), _fs.set(sc, sc, sc));
       mesh.setMatrixAt(k, _fm);
       const C = folk.cols[i]; A.aCloth.setXYZ(k, ...C[0]); A.aSkin.setXYZ(k, ...C[1]); A.aHair.setXYZ(k, ...C[2]);
-      A.aAnim.setXY(k, folk.phase[i], fl & 1 ? 1 : 0);
+      A.aAnim.setXYZ(k, folk.phase[i], fl & 1 ? 1 : 0, cheap);
       k++;
     }
     mesh.count = k; mesh.instanceMatrix.needsUpdate = true;
     for (const key of ['aCloth', 'aSkin', 'aHair', 'aAnim']) A[key].needsUpdate = true;
     frameM(folk.group, s, cam);
-    stats.folk = k;
+    stats.folk = k + stats.folkTabard;
   }
 
   // ---------------- per frame
   const frameM = (obj, s, cam) => { obj.matrix.fromArray(s.F.matrixElements(cam)); obj.matrixWorldNeedsUpdate = true; };
   let lastNow = null;
-  function update(cam, sunDir, now = performance.now() / 1000) {
+  /** opts.player: the player's position on foot (planet-centred metres) or null (in the ship / free camera). */
+  function update(cam, sunDir, now = performance.now() / 1000, { player = null } = {}) {
     const t0 = performance.now();
     if (!pass && !start()) return;
     if (!planOrder || planNext < planOrder.length) queuePlans(cam);
@@ -1019,13 +1148,14 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
       else if (s.mid) s.mid.group.visible = false;
     }
     if (building) stepBuild(Q.budgetMs);
-    updateFolk(cam, sun, dt, now);
+    updateFolk(cam, sun, dt, now, player);
     stats.near = near; stats.mid = mid;
     stats.ms = Math.round((performance.now() - t0) * 100) / 100;
   }
 
   // ---------------- warm: every material the towns will show, compiled before anything is on screen
   async function warm(renderer, camera, sc = scene) {
+    warmR = renderer; warmC = camera;
     const k = await hkReady;
     const { warmShaders } = await import('../../shared/shader-warm.js');
     const tmp = new THREE.Group();
@@ -1041,7 +1171,39 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     sc.add(tmp); tmp.updateMatrixWorld(true);
     const res = await warmShaders(renderer, tmp, { camera, scene: sc, into: ['screen'], shadows: false });
     sc.remove(tmp); house.dispose(); pg.dispose(); mm.dispose(); fm.geometry.dispose();
+    // one Tabard townsperson with the fade: its programs (Lambert map, two-sided, cut-out hair) are the ones every body uses
+    if (TAB.max > 0) {
+      try {
+        const K = await loadTabardKit();
+        if (K) {
+          const d = K.TR.dressFor({ id: 'warm', seed: 7, role: 'villager' }, K.W, K.D.items, { sex: 'female', tools: false });
+          const body = await K.T.createTabard({ body: 'female', items: d.items, clip: 'walk', clothDetail: 'low' });
+          fadeMaterials(body.group, { value: 0.5 });
+          body.group.position.set(0, 0, -6); body.group.traverse(o => { o.frustumCulled = false; });
+          sc.add(body.group); body.group.updateMatrixWorld(true);
+          const r2 = await warmShaders(renderer, body.group, { camera, scene: sc, into: ['screen'], shadows: false });
+          sc.remove(body.group); body.dispose?.();
+          res.materials += r2.materials; res.ms += r2.ms;
+        }
+      } catch (err) { console.warn('planetkit towns: Tabard warm-up skipped —', err?.message || err); }
+    }
     return res;
+  }
+
+  /**
+   * The colliders of the built (near) towns and castles within radius metres of the planet-centred point dir · R
+   * (dir: a unit direction, or any planet-centred point). See siteColliders for the shapes. Houses, walls, towers,
+   * the keep, fences, wells, stalls, workyard pieces — everything the House Kit collides with.
+   */
+  function colliders(dir, radius = 30) {
+    const l = Math.hypot(dir[0], dir[1], dir[2]) || 1, p = l < 2 ? [dir[0] * R, dir[1] * R, dir[2] * R] : dir;
+    const out = [];
+    for (const s of T.values()) {
+      if (!s.near?.boxes?.length) continue;
+      const L = s.F.toLocal(p); if (Math.hypot(L[0], L[2]) > radius + s.town.radius * 1.5) continue;
+      out.push(...siteColliders(s.plan, s.near.boxes, s.F, p, radius));
+    }
+    return out;
   }
 
   function nearestTown(cam) {
@@ -1065,6 +1227,8 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
   }
 
   debug.lookAvg = lookAvg;
+  debug.tabardBusy = () => tabBuilding > 0 || [...(folk?.tab.values() || [])].some(e => e.body && e.fade > 0 && e.fade < 1);
+  debug.tabard = () => ({ bodies: [...(folk?.tab.values() || [])].filter(e => e.body).length, shown: stats.folkTabard, buildMs: [...(folk?.tab.values() || [])].filter(e => e.buildMs).map(e => Math.round(e.buildMs)), failed: [...(folk?.tab.values() || [])].filter(e => e.failed).length, last: tabLast, player: !!folk });
   /** where the drawn townsfolk stand, in their town's frame (for the look harness and tests) */
   debug.folkAt = () => {
     if (!folk?.data) return [];
@@ -1072,5 +1236,5 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     for (let i = 0; i < folk.data.length / FOLK_STRIDE; i++) { const o = i * FOLK_STRIDE; if (folk.data[o + 3] & 2) continue; const x = folk.data[o], z = folk.data[o + 1]; out.push({ x: x * c + z * sn + P.off[0], z: -x * sn + z * c + P.off[1], y: folkGround(x, z), moving: !!(folk.data[o + 3] & 1) }); }
     return out;
   };
-  return { update, warm, stats, group, nearestTown, plan, debug, dispose, ready: hkReady, state: T, lod: Q, get castles() { if (!pass) start(); return castles; } };
+  return { update, warm, stats, group, nearestTown, colliders, plan, debug, dispose, ready: hkReady, state: T, lod: Q, get castles() { if (!pass) start(); return castles; } };
 }

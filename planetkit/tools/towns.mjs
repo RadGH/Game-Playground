@@ -19,12 +19,12 @@ await page.goto(`${base}/planetkit/tools/towns.html?q=${qual}`);
 await page.waitForFunction(() => window.townsLook?.ready, null, { timeout: 120000 });
 console.log('home', JSON.stringify(await page.evaluate(() => window.townsLook.home)), 'castle', JSON.stringify(await page.evaluate(() => window.townsLook.castle())));
 const only = arg('views', '');
-const views = only ? only.split(',') : ['near', 'near-mid', 'close', 'close-mid', 'swap', 'swap-mid', 'mid5k', 'night-near', 'night-2k', 'night-8k', 'orbit', 'folk', 'folk-street', 'castle', 'castle-mid', 'castle-night', 'castle-5k'];
+const views = only ? only.split(',') : ['near', 'near-mid', 'close', 'close-mid', 'swap', 'swap-mid', 'mid5k', 'night-near', 'night-2k', 'night-8k', 'orbit', 'folk', 'folk-street', 'folk-tabard', 'folk-tabard-wide', 'castle', 'castle-mid', 'castle-night', 'castle-5k'];
 for (const v of views) {
   const res = await page.evaluate(n => window.townsLook.show(n), v);
   const cost = await page.evaluate(() => window.townsLook.measure(240));
   await page.screenshot({ path: `${out}towns-${qual === 'medium' ? '' : qual + '-'}${v}.png` });
-  console.log(v.padEnd(11), JSON.stringify(res.stats), res.near ? 'near ' + JSON.stringify(res.near) : '', 'update ms avg', cost.avg.toFixed(3), 'p95', cost.p95.toFixed(3), 'max', cost.max.toFixed(2));
+  console.log(v.padEnd(11), JSON.stringify(res.stats), res.near ? 'near ' + JSON.stringify(res.near) : '', 'update ms avg', cost.avg.toFixed(3), 'tabard ms', cost.tabardAvg.toFixed(3), res.tabard ? JSON.stringify(res.tabard) : '', 'p95', cost.p95.toFixed(3), 'max', cost.max.toFixed(2));
 }
 console.log('plan', JSON.stringify(await page.evaluate(() => window.townsLook.plan())));
 console.log('errors', errors.length, errors.slice(0, 8));

@@ -1,15 +1,16 @@
 # Planet Kit — one seamless planet, from your feet to orbit
 
-**Status:** experiment, M3.5 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
-skyship that flies to Ossel and lands (M2), the kits at ground level (M3), and the M3.5 polish: forests that stay
-forests from 1 km to orbit, a lighter near ground, stone bridges chosen by the Net Kit where roads cross rivers, the
-Water Kit's sea and rivers (the ship floats on the same waves), a castle on a hill by each market town, townsfolk in
-the nearest town, and a first view in ~8 s instead of ~18 s. Plan for all of it: [PLAN.md](PLAN.md).
+**Status:** experiment, M4 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
+skyship that flies to Ossel and lands (M2), the kits at ground level (M3, M3.5), and now **on foot**: land, step out as a
+Tabard traveller and walk anywhere — on exactly the ground that is drawn, round trees, rocks, houses, castle walls and
+bridge parapets, over Net Kit bridges, wading and swimming in rivers, lakes and the sea — then board and take off.
+Brooks, streams and lakes in the planet pass (fords, stepping stones, timber bridges); Tabard townsfolk near you.
+Plan for all of it: [PLAN.md](PLAN.md).
 **Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/).
-**Next:** M4 — step out of the ship as a Tabard character and walk (PLAN.md §3).
-**Parked:** M4–M6 (PLAN.md §3); open from M3.5: the desktop near-ground cost is ~11 ms (not under 9), every bridge is
-a stone viaduct (all planet rivers are ≥ 28 m wide), lakes (the pass has none yet), the Biome Kit's painted ground
-near the camera. Not a game yet: no ☰ menu, What's new or accounts on purpose.
+**Next:** M5 — multiplayer (PLAN.md §3).
+**Parked:** M5–M6 (PLAN.md §3); open: the desktop near-ground cost (~11 ms, not under 9), no climbing / board animation
+(Tabard has none), the Biome Kit's painted ground near the camera. Not a game yet: no ☰ menu, What's new or accounts
+on purpose.
 
 Owner, 2026-12-04: *"set up an experiment … a truly seamless transition from ground, atmosphere, low orbit, space. Like
 No Man's Sky and Kerbal Space Program. No current plan for a game using this system, but it's something I want to nail
@@ -80,6 +81,40 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
   a cool moonlight fill and a faint night sky instead of black.
 - **Water:** the ship splashes down, floats and bobs on a gentle swell, and takes off from the water (`js/sim/env.js`).
 
+## What M4 adds (on foot, 2026-12-05)
+
+- **Step out / board:** when the ship has landed, **Step out** (or **F**, controller **B**) puts you beside it as a
+  Tabard traveller (`js/hero.js`, helper: the dressing room's saved traveller if there is one, else a Trailwarden
+  explorer with a cape; the new walk and run clips played at exactly the walking speed, jump start / air / land, wading
+  with the arms out, swim and tread-water clips). Within 7 m of the ship, **Board the ship** takes you back in; take off
+  as before. On Ossel too (no water there).
+- **The ground you walk on is the ground that is drawn** (`js/drawnground.js`): the same grid points the ground mesh
+  is built from, at the level the terrain draws there, and the same flat triangle under your feet — within 2 mm of the
+  mesh (tested), where the smooth generator height was a few cm off. Under the sea the walker stands on the sea floor
+  (the drawn sea surface is flat).
+- **Walking** (`js/walk.js`, pure, tested): walk 1.6 m/s, run 5.2 m/s, jump 4.2 m/s up (~0.9 m), steps up to 0.55 m
+  climbed and anything higher stops you; it walks round tree trunks, rocks and props (the Biome Kit's own colliders, the
+  same plan the trees are drawn from), house walls, fences, wells, stalls and castle pieces (the House Kit's own collider
+  boxes, `towns.colliders`, helper) and bridge parapets and piers (`crossings.colliders`); on a bridge it walks the
+  deck's own walked line (`crossings.deckLevel`) and the Net Kit's graded ramps; water: wading 0.35–1.3 m deep (slower),
+  deeper it swims with the head out (1.4 m/s, no jumping) — rivers at their carved level, lakes, the sea with its waves.
+- **Camera and controls** (`js/onfoot.js`): a third-person camera behind and above the head that never goes under the
+  ground; keys **W A S D**, **Shift** run, **Space** jump, drag or arrows to look, wheel closer / further; on phones the
+  UI Kit stick walks (pushed all the way: run) with **Jump** and **Run** buttons; a controller: left stick walks, right
+  stick looks, **A** jumps, **B** steps out / boards, a trigger runs.
+- **Tabard townsfolk near you** (helper, `js/towns.js`): the townsfolk within 20 m (Low: 16 m) become real dressed
+  Tabard people — up to 6 (Low: 3), each dressed for their job, faded in over their cheap figure; ~1 ms for 5 on desktop.
+- **Brooks, streams and lakes** (helper; README "Brooks, streams and lakes" below): 684 channels instead of 152, 16 lakes,
+  road tiers — so the Net Kit now chooses fords, stepping stones, timber, covered and stone bridges as well as viaducts.
+- **The scene's lights follow the day where the camera is** (they followed the ship: trees went black when the camera was
+  in daylight and the ship in the night).
+- **Tried, not kept:** the outer near trees (100–210 m) as the painted crowns instead of Tree Kit trees (`?standins=1`):
+  25 % fewer triangles at the pad but no lower frame time.
+
+## M4 results (2026-12-05)
+
+M4_RESULTS
+
 ## What M3.5 adds (polish, 2026-12-05)
 
 - **Forests from altitude** (owner: "from ~1 km up the forest fades to flat green"):
@@ -123,6 +158,33 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
   for the page; the page shows once the ground within 4 km is final and the rest in broad strokes; the trees, towns
   and water stream in after (they fade in).
 
+## Brooks, streams and lakes (2026-12-05)
+
+- **Narrower water** (`js/planetpass.js`): the drainage now keeps every channel from ~600 km² of land (was ~2,500):
+  **brooks** 3–8 m wide (0.4–0.6 m deep), **streams** 8–28 m, **rivers** 28 m and up, all one list (`pass.rivers`, each
+  with a `kind`). Width and depth grow downstream; a tributary keeps its own width to the point where it joins (it
+  used to widen into the bigger river over its last 10 km); it never climbs and meets the bigger water at or under
+  its level. About 680 channels, ~42,600 km (was ~150, ~14,400 km).
+- **Lakes** (`pass.lakes`, `pass.lakeNear(dir)`): the 16 deepest basins the drainage filled, at least 40 km apart, each
+  get a lake in the bottom, on the river through it: from the river's lowest point there the land under a rising level
+  is taken (on a 100 m grid), lowest first, until 9, 3.5 or 1.4 km² (the biggest that closes before it spills over a
+  pass); its shore is that land's edge with a small wobble. Every river reaching it must arrive at its level, else the
+  lake is lowered (and shrinks) to the river. The rivers stop at the shore and a new river leaves from the outlet at
+  the lake's level. 1.4–9 km² each, ~80 km² in all, 35 m to 3,300 m up.
+- **Carved and tinted** (`js/planetgen.js`): the bed below the level inside (the land's own deeper ground kept), a beach
+  from the shore, a low rim where the land beside it lies lower (a river's channel cuts through it); the far ground
+  shows the lake as water colour (darker where deep) with no forest. Brooks carve narrower valleys. On land a dip
+  beside a channel now gets its banks (the water never stands over the land between a river's points).
+- **Near the camera** (`js/lakes.js`): each lake within ~3 km (Low 2 km) is a Water Kit surface in its lake style for
+  the biome there (clear mountain, glacial, lowland, peat tarn…) at the lake's level, fading into the far ground.
+- **The ship floats on lakes** (`js/sim/env.js`: the lake's level inside one); planting, forest clumps, towns, roads and
+  the pad keep off them.
+- **Ways get tiers**: market town ↔ market town a highway, a farmstead or outpost at either end a track, the link to a
+  town's second-nearest one step humbler (a road becomes a track, a track a footpath). Where a track or a footpath meets
+  a river (28 m+) the Net Kit plans a road bridge. So the 210 crossings (was 156) now get (all planned, `FULL=1`):
+  127 stone viaducts, 42 fords, 17 timber bridges, 14 stepping stones, 4 covered bridges, 4 stone bridges, 2 footbridges.
+- **Pass time** ~1.3 s (was ~0.75 s), in every worker and on the page.
+
 ## M3.5 results (2026-12-05)
 
 **Unit tests:** 65 in `node --test planetkit/tests/` (new: forest tiles and the canopy share, the sea surface = the
@@ -158,9 +220,7 @@ Pictures (`test-results/planetkit/`): `m35-desk-forest-1k.png`, `-3k`, `-12k`, `
   less to the GPU, but the rainforest pad still draws 4 M triangles in ~380 draws. The rest of the frame (ground shading,
   clouds, towns, ship) is spread thin; no single part is over ~2 ms. Phone-sized Low is 8 ms. Next levers: Tree Kit
   impostor cards for the outer near trees, fewer ground patches at Medium (64 × 64 patches), clouds at half size.
-- **Every bridge is a stone viaduct:** every planet river is ≥ 28 m wide, and the Net Kit picks a viaduct for that.
-  Narrower streams in the planet pass would give fords, humpbacks and footbridges.
-- **No lakes yet:** the planet pass makes none (the Water Kit is ready for them).
+- ~~Every bridge is a stone viaduct~~ and ~~no lakes yet~~: see "Brooks, streams and lakes".
 - **Far forest from 3 km** reads as forest but still a little regular (clumps of one shape); the painted canopy carries
   12 km and up.
 - **Sea foam** shows as small blocky white patches close up (the Water Kit's crest foam); a few 1-pixel bright
@@ -363,13 +423,21 @@ No fal.ai money was spent.
 | `js/forest.js` | forests from 1 to 20 km: canopy clumps per tile (planned in the workers) |
 | `js/treepool.js` | one shared set of Tree Kit draws for every near chunk |
 | `js/crossings.js`, `js/crossworker.js` | bridges: road × river crossings, the Net Kit's pinned plan per crossing (worker), House Kit bridges drawn |
-| `js/planetpass.js` | the planet pass: drainage → rivers, towns, roads; fast lookups (`riverNear`, `roadNear`, `townNear`) |
+| `js/planetpass.js` | the planet pass: drainage → rivers, streams and brooks, lakes, towns, roads (by tier); fast lookups (`riverNear`, `lakeNear`, `roadNear`, `townNear`) |
+| `js/lakes.js` | lakes near the camera: Water Kit surfaces at each lake's level |
 | `js/frame.js` | a flat local frame on the sphere (x east, y up, z south) with the drawn ground, biome, water, where not to plant |
 | `js/nearplan.js`, `js/near.js` | near chunks: Biome Kit planning in the workers; Tree Kit trees, rocks, props, grass, Fauna Kit animals; far crowns |
 | `js/lines.js` | river water ribbons and road ribbons near the camera |
 | `js/towns.js` | towns: House Kit near, painted blocks mid, night lights from orbit (also runs as its own worker) |
-| `js/sim/env.js` | the world as the flight sim sees it: ground, sea swell, rivers |
+| `js/sim/env.js` | the world as the flight sim sees it: ground, sea swell, rivers, lakes |
 | `js/tiers.js` | quality tiers |
+| `js/drawnground.js` | the ground exactly as drawn (the mesh's own triangles) for feet |
+| `js/walk.js` | walking (pure): speeds, steps, jumps, colliders, decks, wading, swimming |
+| `js/onfoot.js` | on foot on the page: step out / board, the hero, the third-person camera |
+| `js/hero.js` | the player's Tabard body and its clips by speed (helper) |
+| `js/lakes.js` | lakes near the camera, drawn by the Water Kit (helper) |
+| `tools/walk.mjs` | the on-foot run: step out → town → over a bridge → river → sea → back → board → take off |
+| `tools/hero.mjs` | the hero's clips on a flat ground (helper) |
 | `data/bodies.json` | planet and moon: radius, seed, relief, air, clouds, orbit |
 | `tools/sweep.mjs` | the altitude sweep (screenshots, frame times, cracks, pops) |
 | `tools/flight.mjs` | the scripted flight in a browser: pad → orbit → moon landing, a picture per stage, frame times |
@@ -402,7 +470,10 @@ The page itself: `window.planetEye.view({ alt: 5000, pitch: -0.2, hour: 18 })`, 
   lies exactly on its parent — planet and moon, coarse and fine; no gap next to a coarser neighbour, also across a
   cube-face seam; skirts deep enough), choosing (finest under the camera, neighbours within one level and marked,
   every child vertex fully morphed at the split distance, nothing behind the horizon, split only when built, patch
-  budgets per tier).
+  budgets per tier). `lakes.test.mjs`: brooks / streams / rivers sized right, never climbing, joining bigger water at or
+  under its level; each lake's bed under its level, its shore at it, an outflow from the water, inflows at its level, no
+  town / road / pad in it, the ship floats on it, the same lakes to the bit, a patch over a shore still morphs exactly.
+  `crossings.test.mjs` prints the bridge kinds (`FULL=1`: all 210 crossings, ~2.5 min).
 - `node planetkit/tools/sweep.mjs` — the browser sweep (takes the machine-wide browser lock): desktop 1280 × 720 and
   phone-sized 390 × 844 (Low): screenshots at 2 m, 200 m, 5 km, 50 km, 300 km, 2,000 km and a strip of all six
   (`test-results/planetkit/sweep-<device>-strip.png`), frame cost per height, the crack detector at six views, the pop

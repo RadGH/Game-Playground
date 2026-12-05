@@ -261,6 +261,15 @@ Oathwild; get back in and take off; the ground you walk on equals the drawn grou
 **Accept:** the player-path browser test (land → walk into a town → back → take off) on desktop and phone with 0
 errors; walk height == drawn height along paths every 1 m; smoothness (rule 28) measured.
 
+**Result (2026-12-05, BUILT — README "What M4 adds", "M4 results"):** step out / board on Tellmor and Ossel; a Tabard
+traveller (new walk / run clips by speed, jump, wade, swim); walking on exactly the drawn ground (the mesh's own
+triangles: 0 m off on every metre of the walk run), round Biome Kit trees / rocks, House Kit houses / walls / castles and
+bridge parapets, over Net Kit bridges, wading and swimming in rivers, lakes and the sea; third-person camera; keys, the
+UI Kit touch stick + buttons, a controller. Brooks, streams and 16 lakes in the pass (bridge kinds vary); Tabard
+townsfolk within ~20 m. The walk run (ship → town → over a bridge → river → sea → back → board → take off) passes on
+desktop and phone-sized with 0 errors. **Not done:** a climb / board animation (Tabard has none: you appear beside
+the ship), climbing onto things above 0.55 m.
+
 ### M5 — multiplayer
 
 Node server (Oathwild patterns) with ships and players, distance/height interest, prediction and interpolation, the

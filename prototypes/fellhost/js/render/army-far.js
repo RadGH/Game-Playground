@@ -56,8 +56,15 @@ export function bakeImpostors(renderer, vat, { cellW = 56, cellH = 96, light } =
   mid.mesh.material.userData.vatUniforms.uTeamOnly.value = 0;
   renderer.setScissorTest(prev.scissor); renderer.setRenderTarget(prev.target); renderer.setViewport(prev.viewport); renderer.setScissor(prev.scissorBox); renderer.setClearColor(prev.clear, prev.alpha);
   mid.dispose();
-  for (const t of [colour.texture, mask.texture]) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
-  return { colour, mask, cols, cellW, cellH, width: W, height: H, worldW: wide, worldH: h, columns };
+  // copy both atlases off the graphics card into plain data textures: a render target's picture is lost when a battle
+  // disposes its scene, a data texture is simply uploaded again (so a baked troop type can serve the next battle)
+  const copy = (rt, srgb) => {
+    const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px);
+    const t = new THREE.DataTexture(px, W, H, THREE.RGBAFormat); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+    rt.dispose(); return { texture: t };
+  };
+  return { colour: copy(colour, true), mask: copy(mask, false), cols, cellW, cellH, width: W, height: H, worldW: wide, worldH: h, columns };
 }
 
 /** One troop type's far soldiers: upright cards that face the camera. */

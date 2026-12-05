@@ -57,7 +57,7 @@ function kindsFor() {
   for (const side of ['player', 'foe']) for (const [troop] of MIX[side]) out.push({ key: `${troop}|${side}`, troop: TROOPS[troop], faction: LIVERY[side].faction, team: LIVERY[side].team, side, capacity: 1100 });
   return out;
 }
-const army = createArmyRenderer({ renderer, scene, camera, kinds: kindsFor(), quality });
+let army = createArmyRenderer({ renderer, scene, camera, kinds: kindsFor(), quality });
 const fx = createFx(scene, camera);
 let battle = null, acc = 0, seed = 1;
 function newBattle(n) {
@@ -211,6 +211,17 @@ window.techEye = {
   async measure(seconds = 6) { frames.length = 0; await new Promise(r => setTimeout(r, seconds * 1000)); return summary(); },
   chain, breath, charge, summonDragon, dragon: () => dragon && { state: dragon.state, hp: dragon.hp, x: dragon.x, y: dragon.y, z: dragon.z }, setTiers: on => { tiers = on; army.setDebugTint(on); },
   setFly: on => { fly = on; }, camera, battle: () => battle,
+  /** a second battle as the game does it: everything in the old army disposed, a new renderer prepared (bakes cached) */
+  async rebuildArmy() {
+    const old = army;
+    old.root.traverse(o => { if (o.geometry) o.geometry.dispose?.(); const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose?.(); } });
+    scene.remove(old.root);
+    const t0 = performance.now();
+    const next = createArmyRenderer({ renderer, scene, camera, kinds: kindsFor(), quality });
+    const r = await next.prepare(() => {});
+    army = next; army.setDebugTint(tiers);
+    return { ms: Math.round(performance.now() - t0), cached: r.bake.map(b => b.cached) };
+  },
   /** fixed views for screenshots: close (a soldier's-eye look along the line), wide (the whole field) */
   view(name) { fly = false; if (name === 'battle') { camera.position.set(-12, 7, -58); controls.target.set(6, 1, 0); } else if (name === 'close') { camera.position.set(-9, 2.6, -40); controls.target.set(4, 1.2, -26); } else { camera.position.set(-60, 45, -95); controls.target.set(0, 0, 0); } controls.update(); },
 };

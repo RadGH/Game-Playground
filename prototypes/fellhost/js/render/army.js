@@ -28,6 +28,12 @@ export const QUALITY = {
   desktop: { nearR: 17, near: 30, farR: 55, band: 9, budget: 2200, fullR: 9 },
 };
 
+// Bakes and near pools kept across battles (per renderer): only the first battle with a troop type pays for it.
+const CACHE = new WeakMap();
+function cacheFor(renderer) { let c = CACHE.get(renderer); if (!c) CACHE.set(renderer, c = { bakes: new Map(), pools: new Map() }); return c; }
+/** The look a troop falls back to when its own (a monster body) cannot be built or baked. */
+const FALLBACK_LOOK = { body: 'male', set: 'leather', weapon: 'sword_arming', faction: 'stonehollow' };
+
 export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null }) {
   const Q = { ...(QUALITY[quality] || QUALITY.desktop) };
   const time = { value: 0 };
@@ -42,19 +48,45 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   async function prepare(progress = () => {}) {
     const total = kinds.length;
     let done = 0;
+    const cache = cacheFor(renderer), used = new Set();
     for (const k of kinds) {
-      progress(`Baking ${k.troop.name}`, done / total);
-      const c = await troopCharacter(k.troop, { faction: k.faction, texSize: 512 });
-      const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget: k.troop.mount ? Q.budget * 1.6 : Q.budget });
-      c.tabard.dispose?.();
-      const imp = bakeImpostors(renderer, vat);
+      const budget = k.troop.mount ? Q.budget * 1.6 : Q.budget;
+      const bakeKey = `${k.troop.id}|${k.faction}|${budget}`;
+      let baked = cache.bakes.get(bakeKey), fresh = false;
+      if (!baked) {
+        progress(`Baking ${k.troop.name}`, done / total);
+        const bake = async troop => {
+          const c = await troopCharacter(troop, { faction: k.faction, texSize: 512 });
+          const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget });
+          c.tabard?.dispose?.();
+          return { vat, imp: bakeImpostors(renderer, vat), troop };
+        };
+        try { baked = await bake(k.troop); }
+        catch (err) {
+          // a monster body that will not build or bake: the band still fights, drawn as reavers (said in the console)
+          console.warn('fellhost: ' + k.troop.id + ' could not be baked, drawn as a reaver', err);
+          baked = await bake({ ...k.troop, look: { ...FALLBACK_LOOK }, monster: null });
+        }
+        cache.bakes.set(bakeKey, baked); fresh = true;
+      } else progress(`Ready: ${k.troop.name}`, done / total);
+      const { vat, imp } = baked;
       const cap = k.capacity || 600;
       const mid = createMidTier(vat, cap, time), far = createFarTier(imp, cap, time);
       root.add(mid.mesh); root.add(far.mesh);
+      // the near pool: reuse the characters built for an earlier battle, build only what is missing
       const nearN = nearPerKind ?? Math.max(2, Math.round(Q.near / total));
-      const pool = await createNearPool(k.troop, { faction: k.faction, size: nearN, scene: root });
+      const poolKey = `${k.troop.id}|${k.faction}`;
+      let pool = cache.pools.get(poolKey);
+      if (pool && pool.actors.length >= nearN && !used.has(pool)) {
+        for (const a of pool.actors) { a.soldier = -1; a.leaving = false; a.fade = 0; a.act = -1; a.actT = -1; a.c.group.visible = false; root.add(a.c.group); }
+      } else {
+        try { pool = await createNearPool(baked.troop, { faction: k.faction, size: nearN, scene: root }); }
+        catch (err) { console.warn('fellhost: near pool for ' + k.troop.id + ' failed, mid tier only', err); pool = { troop: k.troop, actors: [] }; }
+        cache.pools.set(poolKey, pool);
+      }
+      used.add(pool);
       byKey.set(k.key, { ...k, vat, imp, mid, far, pool, team: new THREE.Color(k.team) });
-      stat.bake.push({ troop: k.troop.name, ...vat.stats, impostor: `${imp.width}×${imp.height}` });
+      stat.bake.push({ troop: k.troop.name, ...vat.stats, cached: !fresh, impostor: `${imp.width}×${imp.height}` });
       done++;
     }
     progress('Warming shaders', 0.95);

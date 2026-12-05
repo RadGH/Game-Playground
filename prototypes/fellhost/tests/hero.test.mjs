@@ -38,13 +38,16 @@ test('every class: all three abilities land as areas on several soldiers, and co
 test('chain lightning forks from soldier to soldier, its damage from Oathwild’s row × the hero’s power, falling each jump', async () => {
   const { b, h, R, stats } = await arena('stormcaller', { foes: 120 });
   const a = R.byClass.stormcaller.abilities.find(x => x.id === 'chain_lightning');
+  // the cast winds up (the animation), then the bolt jumps soldier to soldier a moment apart (F1)
+  const looks = [], evs = [];
   h.step({ cast: 0, yaw: 0 });
-  const look = h.drain().find(l => l.k === 'chain');
-  assert.ok(look && look.arcs.length > 12, `forked into ${look?.arcs.length} arcs`);
+  for (let k = 0; k < 30; k++) { looks.push(...h.drain()); h.step({}); b.step(); evs.push(...b.drain()); }
+  const look = looks.find(l => l.k === 'chain');
+  assert.ok(look && look.arcs.length >= 8 && look.arcs.length <= a.chain.arcs, `forked into ${look?.arcs.length} arcs (cap ${a.chain.arcs})`);
   const gens = new Set(look.arcs.map(x => x.gen)); assert.ok(gens.size >= 3, 'several generations');
   const parents = new Map(); for (const x of look.arcs) { const k = x.a.join(','); parents.set(k, (parents.get(k) || 0) + 1); }
   assert.ok([...parents.values()].some(v => v >= 2), 'one soldier threw two arcs (a fork)');
-  const hits = b.drain().filter(e => e.k === 'hit' && e.kind === 'lightning');
+  const hits = evs.filter(e => e.k === 'hit' && e.kind === 'lightning');
   const first = hits.find(e => e.gen === 0), later = hits.find(e => e.gen >= 2);
   const expect = a.mult * a.repeats * stats.power;
   assert.ok(Math.abs(first.dmg - expect) <= 1, `first arc ${first.dmg} ≈ ${expect}`);

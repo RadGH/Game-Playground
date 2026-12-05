@@ -48,7 +48,8 @@ export function createNetHero(net, { cls, stats, T }) {
       const d = Math.hypot(dx, dz), m = me.r + s.r; if (d < m && d > 1e-4) { x = s.x + dx / d * m; z = s.z + dz / d * m; }
     }
     net.sendHero(Math.round(x * 100) / 100, Math.round(z * 100) / 100, Math.round(yaw * 1000) / 1000);
-    if (input.dodge && dodgeCd <= 0) {
+    if (input.dodge && mounted) looks.push({ k: 'refuse', why: 'mounted' });      // F1.8: no dodge on horseback
+    else if (input.dodge && dodgeCd <= 0) {
       let dx = input.mx || 0, dz = input.mz || 0; const l = Math.hypot(dx, dz);
       if (l < 0.1) { dx = -Math.sin(yaw); dz = -Math.cos(yaw); } else { dx /= l; dz /= l; }
       dodgeDir = [dx, dz]; dodgeLeft = T.dodgeTime; dodgeCd = Math.max(T.dodgeCooldown, SPELL.dodge.cd);
@@ -56,14 +57,14 @@ export function createNetHero(net, { cls, stats, T }) {
       looks.push({ k: 'dodge', x, z, dir: dodgeDir });
     }
     if (input.cast != null && cls.abilities[input.cast]) {
-      const k = input.cast, a = cls.abilities[k], kind = spellKind(a), cost = Math.round(a.mp * T.manaCostMult);
+      const k = input.cast, a = cls.abilities[k], kind = spellKind(a), cost = (a.mana != null ? a.mana : Math.round(a.mp * T.manaCostMult));
       if (cds[k] > 0) looks.push({ k: 'refuse', why: 'cooldown', slot: k });
       else if (mana < cost) looks.push({ k: 'refuse', why: 'mana', slot: k });
       else {
         mana -= cost; cds[k] = Math.max(a.cooldown, SPELL[kind].cd); casting = 0.35;
         const aim = input.aim || { x: x + Math.sin(yaw) * 14, z: z + Math.cos(yaw) * 14 };
         net.sendCast(kind, aim, yaw);
-        looks.push({ k: 'cast', slot: k, id: a.id, name: a.name, element: a.element, x, z, yaw });
+        looks.push({ k: 'cast', slot: k, id: a.id, name: a.name, element: a.element, kind: a.kind, wind: 0, x, z, yaw });
         const P = SPELL[kind];
         if (kind === 'nova') looks.push({ k: 'impact', shape: 'ring', x, z, radius: P.radius, element: a.element, hits: 0, explode: true });
         else if (kind === 'fire') looks.push({ k: 'impact', shape: 'line', x, z, yaw, length: P.length, width: Math.tan(P.angle) * P.length, element: a.element, hits: 0 });
@@ -78,7 +79,7 @@ export function createNetHero(net, { cls, stats, T }) {
   }
   return {
     step, me, get pos() { return { x, z, yaw, vx, vz }; },
-    state: () => ({ x, z, yaw, hp: me.hp, max: me.max, alive: me.alive, mana, maxMana: stats.mana, cds: cds.slice(), maxCds: cls.abilities.map((a) => Math.max(a.cooldown, SPELL[spellKind(a)].cd)), costs: cls.abilities.map(a => Math.round(a.mp * T.manaCostMult)), basicCd, dodgeCd, casting, mounted }),
+    state: () => ({ x, z, yaw, hp: me.hp, max: me.max, alive: me.alive, mana, maxMana: stats.mana, cds: cds.slice(), maxCds: cls.abilities.map((a) => Math.max(a.cooldown, SPELL[spellKind(a)].cd)), costs: cls.abilities.map(a => (a.mana != null ? a.mana : Math.round(a.mp * T.manaCostMult))), basicCd, dodgeCd, casting, mounted }),
     drain: () => looks.splice(0, looks.length),
   };
 }

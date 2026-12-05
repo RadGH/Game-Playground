@@ -203,7 +203,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
       else if (l.k === 'cast') { lastSlot = l.slot; look.act('cast'); app.sound(`spell.${l.element}.launch`); spells.cast(l, me); }
       else if (l.k === 'chain') { hitDragon(l, lastSlot); fx.chain({ x: l.from.x, z: l.from.z }, l.arcs); spells.chain(l); app.sound('spell.lightning.impact'); app.sound('thunder'); shake = Math.max(shake, 0.45); slowmo = 0.055; }
       else if (l.k === 'impact') { hitDragon(l, lastSlot); spells.impact(l); app.sound(l.explode ? 'explosion.small' : `spell.${l.element}.impact`); shake = Math.max(shake, l.explode || l.shape === 'ring' ? 0.4 : 0.28); if (l.hits >= 6) slowmo = 0.055; }
-      else if (l.k === 'shot') { if (l.basic && reachDragon(T.basicRange)) { dragon.hurt(T.basicMult * hs.power * 0.8, 'spell'); } spells.shot(l); if (!l.basic) app.sound(`spell.${l.element}.travel`); else { look.act('attack'); app.sound(l.element === 'physical' ? 'arrow.shot' : 'magic.missile'); } }
+      else if (l.k === 'shot') { if (l.basic && reachDragon(T.basicRange)) { dragon.hurt((T.basicShotMult ?? T.basicMult * 0.8) * hs.power, 'spell'); } spells.shot(l); if (!l.basic) app.sound(`spell.${l.element}.travel`); else { look.act('attack'); app.sound(l.element === 'physical' ? 'arrow.shot' : 'magic.missile'); } }
       else if (l.k === 'mark') spells.mark(l);
       else if (l.k === 'heal') { spells.heal(l); app.sound('heal'); }
       else if (l.k === 'dodge') { look.act('dodge'); app.sound('travel.step'); }

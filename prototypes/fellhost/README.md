@@ -131,6 +131,53 @@ culture, or a ford with stepping stones on a track over shallow water). Riding o
 for you and the bands. Data: `map.roads` / `map.rivers` / `map.crossings` (js/sim/overworld.js, pure + seeded, ~6 KB
 a map); tests `tests/roads.test.mjs`; pictures `shots/f1/`.
 
+**Abilities (F1.2 + F1.10):** every hero ability now plays its own Tabard clip (`data/overlay.json` `castClips`: staff
+casts, wand cast, bow, arc cut, lunge…; in the saddle only the upper body plays it over the riding pose), winds up for the
+sim's wind-up and is RELEASED after it, and is drawn by the Spell Lab with Oathwild's own recipe for it
+(`js/render/ability-fx.js`: hands light up, missiles, bursts over the true shape, lingering ground, chain lightning as one
+painted beam per jump); Fellhost's readable rings stay underneath. Chain lightning's jumps land one after another
+(`stagger` 0.06 s a jump, in the sim too). Rebalance (`data/overlay.json` `mass`, `js/sim/battle.js` `capped`): every area
+has a target cap (nearest first), damage falls to the rim (`edge`), the rest inside are scattered (pushed + 1.2 s panic,
+not hurt); chain lightning 10 arcs (was 34), ×0.7 a jump (was 0.88), 4.5 m jumps (was 7); Fellhost's own cooldowns
+(5–22 s) and mana (10–35; pool 100, 2 back a second — was 80 and 5); the basic shot is weaker (0.5 × power) and slows you
+a moment; AI riders hunt a captain within 70 m; AI archers walk into reach. Numbers on every ability card and button.
+Online (`js/net/battle-net.js` SPELL) capped the same way. Tests: `tests/balance.test.mjs` (caps, rim, line/cone caps,
+chain falloff + stagger, 300 v 300 ≤ 8 % a cast, mana, 8 v 40: chain spam loses, a skilled mix wins) +
+`tools/balance-probe.mjs` (the table below).
+
+| One cast into 300 reavers (worst of 3 spots, kills by the hero) | before L1 | before L10 | after L1 | after L10 |
+|---|---|---|---|---|
+| Chain Lightning | 14 (4.7 %) | 34 (11.3 %) | 3 (1 %) | 10 (3.3 %) |
+| Shock Nova / Thunderclap | 44 (14.7 %) | 44 (14.7 %) | ≤ 10 | 10 (3.3 %) |
+| Frost Nova | 0 | 44 (14.7 %) | 0 | 11 (3.7 %) |
+| Explosive Arrow | 32 (10.7 %) | 32 (10.7 %) | 8 | 8 (2.7 %) |
+| Lava Pool | 87 (29 %) | 66 + 36 wounded | 13 | 14 (4.7 %) |
+| Whirlwind | 24 (8 %) | 30 (10 %) | 11 | 11 (3.7 %) |
+| Chain Lightning, sustained | every 2.5 s, 10 mana of 80 (+5/s): endless | | every 7 s, 28 mana of 100 (+2/s): 3 quick, then one per 14 s | |
+
+**Troops look solid at every distance (F1.3) and the captain's horse stays (F1.7):** one cause — the near tier's dither
+fade was patched onto SHARED materials (Tabard soldiers of a troop type; every clone of the Fauna Kit horse, the
+captain's too) and three.js uploads a material's uniforms only when the material changes between draws, so soldiers drew
+with a neighbour's fade and a fading cavalryman dithered the captain's horse away. Each near character now owns copies
+(`js/render/army-near.js`, same textures + program); a freshly handed-over character starts its clip where the baked one
+is (no two-pose ghost). If a horse is ever gone anyway, the captain plays the stand-up clip and fights on foot
+(`hero-look.js` `horseOk` / `dismount`). Checks: `tools/check-tiers.mjs` (5 / 9 / 15 / 30 m, coverage of the formation vs
+all-baked, moving), `tools/check-f1.mjs` (the horse carries no fade patch; a hidden horse → dismount).
+
+**Sounds (F1.4, F1.5):** a win plays `victory.fanfare` (a rising trumpet call), a loss `defeat.horn`; bows twang
+(`arrow.shot`), arrows land with `arrow.hit.ground / flesh / armor` (new Sound Lab ids), the staff / wand basic attack
+zaps (`wand.bolt`), spells use Oathwild's own cues; all crowd sounds pooled and throttled (`js/play/battle-sounds.js`: one
+volley twang per 0.12 s, louder for more bows, panned, quieter with distance; one landing of each kind per 0.09 s).
+
+**Hire and train, camp, gear (F1.6, F1.8, F1.9):** towns open on **Hire and train**: the whole troop tree with every
+number, hire / train 1, 5, 10 or all; the first town says what it is for, and the map points to the nearest town until
+the first hire. **Set up camp** (map button, C / B on a pad): rest 8 h, until morning or until the wounded are fit (time
+×3, the wounded heal 60 % a day instead of 30 %; bands still roam and can break the camp), a camp window with Rest,
+Troops, Your gear and Spoils. Spoils are whole Oathwild items now: armour and weapons can be WORN (`js/sim/gear.js`:
+armour/health/power with numbers; Oathwild's own mapping draws the worn armour as Tabard pieces on the captain, the class
+keeps its weapon). Results list every piece of loot with its Icon Kit picture and a "Wear it now" button. No dodge on
+horseback (button greyed: "Dismount to dodge").
+
 ## Tests
 
 - `node --test prototypes/fellhost/tests/` — battle sim: rank slots, determinism (same seed + orders → same battle),

@@ -5,50 +5,46 @@ import * as THREE from 'three';
 import { DITHER_GLSL } from './army-mid.js';
 import { troopCharacter } from './troop-look.js';
 
-const patched = new WeakSet();
-const ownerOf = new WeakMap();      // material → the actor whose fade it carries
-const unpatched = new WeakMap();     // material → its own onBeforeCompile / cache key from before the dither patch
+const owned = new WeakMap();        // a material this file made → the actor it belongs to
 /** A copy of a material for one actor: same textures, same shader program (same cache key), its own uniforms. */
 function ownCopy(m) {
   const c = m.clone();
-  const b = unpatched.get(m);         // the copy is patched on its own (never twice)
-  c.onBeforeCompile = b ? b.prev : m.onBeforeCompile; c.customProgramCacheKey = b ? b.prevKey : m.customProgramCacheKey;
-  const { fhFade, ...rest } = m.userData; void fhFade; c.userData = rest;
+  c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.userData = { ...m.userData };
   return c;
 }
 /**
- * Give every material of a character the dither fade; the fade is set per character right before it is drawn.
- * F1.3 (owner 2026-12-05: "your own troops turn TRANSPARENT at about 30 ft"): Tabard soldiers of one troop type SHARE
- * their materials (shared body paint), and three.js uploads a material's uniforms only when the material changes
- * between two draws — so every near soldier drawn after the first used the FIRST one's fade. A soldier fading out
- * (0.3) made all its pool-mates draw 30 % of their pixels while their baked copies were already switched off: see-
- * through soldiers around the near / mid boundary. Each actor now owns its materials (clones: same textures and
- * program, no new shader compile).
+ * Give a character the dither fade; the fade is set per character right before it is drawn. Every material is first
+ * COPIED for this character, and only the copies are patched — two owner reports came from patching shared ones:
+ *  · F1.3 ("your own troops turn TRANSPARENT at about 30 ft"): Tabard soldiers of one troop type share materials, and
+ *    three.js uploads a material's uniforms only when the material changes between two draws — so the near soldiers
+ *    drawn after the first used the FIRST one's fade: see-through soldiers around the near / mid hand-over.
+ *  · F1.7 ("his HORSE disappeared but the character kept the riding animation, floating"): the Fauna Kit horse's
+ *    materials are shared by every clone of the model — the captain's horse too — so a near-tier rider fading out
+ *    (fade 0) dithered the CAPTAIN's horse away, leaving him sitting on air.
+ * The copies keep the same textures and the same shader program (same cache key): no new compile, no new texture.
+ * (globalThis.FH_SHARED_NEAR_MATS = the old patch-in-place behaviour, for tools/check-tiers.mjs --old.)
  */
 export function addDitherFade(group, fadeRef) {
   group.traverse(o => {
     if (!o.isMesh) return;
-    let mats = Array.isArray(o.material) ? o.material : [o.material];
-    // (globalThis.FH_SHARED_NEAR_MATS: the old shared-material behaviour, for tools/check-tiers.mjs --old)
-    if (!globalThis.FH_SHARED_NEAR_MATS && mats.some(m => ownerOf.has(m) && ownerOf.get(m) !== fadeRef)) {
-      mats = mats.map(m => (ownerOf.has(m) && ownerOf.get(m) !== fadeRef ? ownCopy(m) : m));
-      o.material = Array.isArray(o.material) ? mats : mats[0];
-    }
-    for (const m of mats) ownerOf.set(m, fadeRef);
+    const arr = Array.isArray(o.material) ? o.material : [o.material];
+    const mats = arr.map(m => (globalThis.FH_SHARED_NEAR_MATS || owned.get(m) === fadeRef ? m : ownCopy(m)));
+    o.material = Array.isArray(o.material) ? mats : mats[0];
     for (const m of mats) {
-      if (!patched.has(m)) {
-        patched.add(m);
-        const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
-        unpatched.set(m, { prev, prevKey });
-        m.userData.fhFade = { value: 1 };
-        m.onBeforeCompile = function (sh, r) {
-          if (prev) prev.call(this, sh, r);
-          sh.uniforms.uFhFade = m.userData.fhFade;
-          sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform float uFhFade;\n${DITHER_GLSL}\nvoid main() {\n  if (uFhFade < 0.999 && fhHash(gl_FragCoord.xy) < 1.0 - uFhFade) discard;`);
-        };
-        m.customProgramCacheKey = function () { return prevKey.call(this) + '|fh-near'; };
-        m.needsUpdate = true;
-      }
+      if (m.userData.fhFade && (owned.get(m) === fadeRef || globalThis.FH_SHARED_NEAR_MATS)) continue;   // already patched
+      owned.set(m, fadeRef);
+      const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+      m.userData.fhFade = { value: 1 };
+      m.onBeforeCompile = function (sh, r) {
+        if (prev) prev.call(this, sh, r);
+        sh.uniforms.uFhFade = m.userData.fhFade;
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform float uFhFade;
+${DITHER_GLSL}
+void main() {
+  if (uFhFade < 0.999 && fhHash(gl_FragCoord.xy) < 1.0 - uFhFade) discard;`);
+      };
+      m.customProgramCacheKey = function () { return prevKey.call(this) + '|fh-near'; };
+      m.needsUpdate = true;
     }
     const before = o.onBeforeRender;
     o.onBeforeRender = function (...a) {

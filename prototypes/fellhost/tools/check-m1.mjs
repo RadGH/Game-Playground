@@ -55,8 +55,8 @@ try {
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
       // a town
       await page.evaluate(() => { const a = window.gameEye.app; a.enterTown(a.map.towns[0].id); });
-      await page.waitForTimeout(600); await shot('07-town-hire');
-      await click('.uk-tab[data-tab=train]'); await page.waitForTimeout(400); await shot('08-town-train');
+      await page.waitForTimeout(600); await shot('07-town-troops');
+      await click('.uk-tab[data-tab=gear]'); await page.waitForTimeout(400); await shot('08-town-gear');
       await click('.uk-tab[data-tab=company]'); await page.waitForTimeout(400); await shot('09-town-company');
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
       // the menu

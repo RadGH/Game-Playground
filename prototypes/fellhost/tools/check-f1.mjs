@@ -62,7 +62,10 @@ try {
       const B = window.gameEye.battle(); let bad = 0;
       for (let k = 0; k < 120; k++) { await new Promise(r => requestAnimationFrame(r)); if (B.look.horse && !B.look.horseOk()) bad++; }
       B.input.dodge = true; await new Promise(r => setTimeout(r, 120));
-      return { mounted: B.look.mounted, framesWithoutHorse: bad, dodgeRefusedText: document.querySelector('.fh-ab-dodge .fh-dodge-tip')?.textContent || null, simMounted: !!B.battle.hero.def.mount };
+      // F1.7's cause: the near tier's dither fade patched the horse model's SHARED materials, so a fading cavalryman
+      // made the captain's horse vanish; his horse must carry no near-tier fade
+      let patched = 0; B.look.horse?.group.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.userData?.fhFade)) patched++; });
+      return { mounted: B.look.mounted, framesWithoutHorse: bad, horseMeshesWithNearFade: patched, dodgeRefusedText: document.querySelector('.fh-ab-dodge .fh-dodge-tip')?.textContent || null, simMounted: !!B.battle.hero.def.mount };
     });
     step('horse', horse);
     await shot('04-battle-mounted');

@@ -32,8 +32,9 @@ function collectMeshes(root) {
     if (o.parent && DROP_RX.test(o.parent.name)) return;
     const g = o.geometry; if (!g?.attributes.position) return;
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
-    let team = TEAM_RX.test(o.name);
-    for (let p = o.parent; p && p !== root && !team; p = p.parent) team = TEAM_RX.test(p.name);
+    // only the piece's own mesh name (cape_crimson, shield_round, tabard_stag…): Tabard's own wrapper group is called
+    // 'tabard…' too, and testing parents painted the whole soldier in the side's colour
+    const team = TEAM_RX.test(o.name);
     out.push({ mesh: o, mat, team, skinned: !!o.isSkinnedMesh });
   });
   return out;

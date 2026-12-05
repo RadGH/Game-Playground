@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-12-05-weapon-sounds",
+   "date": "2026-12-05",
+   "title": "Wands sound like magic",
+   "items": [
+    "Wand, tome and staff attacks no longer make a bow sound: every magic shot now has its own short magic zap, whatever style your wand fires (single bolts, fans, chains, cones, beams and the rest).",
+    "Bows and crossbows still twang, and their arrows now land with a proper thud on a body, or a metal clink when a shield stops them. A thrown javelin whooshes instead of twanging like a bow."
+   ]
+  },
+  {
    "id": "2026-12-04-mid-sets",
    "date": "2026-12-04",
    "title": "Four new armour sets from level 7",

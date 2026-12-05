@@ -14,7 +14,6 @@
 import { createTownLife } from '../../../../../shared/schedule.js';
 import { planTownsfolk, townClock, OATHWILD_SCHEDULE, OATHWILD_CLIP, TOWNSFOLK_RATE } from '../../world/townsfolk.js';
 import { loadTrades, dressFor } from '../../../../../avatar-3d/tabard/js/trades.js';
-import { loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 
 const DRAW_R = 75;                                    // bodies only near the camera
 const OUTFITS = [['cloth', 6], ['leather', 2], ['robe', 1]];
@@ -67,7 +66,7 @@ export function createVillagers({ plan, actors, heightAt, quality = 'medium', cl
       const [presets, townsData, W, D] = await Promise.all([
         fetch(new URL('../../../../../housekit/data/settlements.json', import.meta.url)).then(r => r.json()),
         fetch(new URL('../../../data/towns.json', import.meta.url)).then(r => r.json()),
-        loadTrades().catch(() => null), loadTabardData().catch(() => null),
+        loadTrades().catch(() => null), import('../../../../../avatar-3d/tabard/js/tabard.js').then(m => m.loadTabardData()).catch(() => null),   // loaded late: node tests import this file without three.js
       ]);
       // townsfolk dress by their Schedule Kit role from Tabard's town & trades wardrobe (labourers in work clothes, elders in
       // coats and robes, villagers in tunics and dresses), hands empty in town; without the table they keep the old outfits

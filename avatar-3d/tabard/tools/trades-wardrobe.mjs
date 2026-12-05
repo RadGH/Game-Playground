@@ -303,6 +303,8 @@ tool('tool_basket', 'Herb basket', "herbalist's basket", PR, held([
 const STYLE_TOWN = 'hand-painted stylized character texture style, the same painterly look as a classic hand-painted 2000s MMO: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases and under overlaps, warm earthy colours, bold readable shapes, clear soft cloth folds, chunky stitched seams, big simple buttons, laces and patches; everyday medieval-fantasy town clothes (no armour, no weapons, nothing modern: no zips, no denim, no plastic, no printed text); no photographic detail, no noise, no skin pores, no thin wrinkles, no muscle definition';
 const J = f => JSON.parse(readFileSync(BASE + f, 'utf8'));
 const outfits = J('data/outfits.json'), items = J('data/items.json'), props = J('data/props.json');
+// start clean: drop every entry of this round (a colour or piece taken out of the lists above must not linger)
+for (const tbl of [outfits.outfits, items.items, items.sets, props.props]) for (const [k, v] of Object.entries(tbl)) if (v?.round === ROUND) delete tbl[k];
 const DYE = JSON.parse(readFileSync(T + 'data/dye.json', 'utf8')).palette;
 outfits.styleTown = STYLE_TOWN;
 const MAT = { chest: 'cloth', legs: 'cloth', hands: 'cloth', feet: 'leather' };

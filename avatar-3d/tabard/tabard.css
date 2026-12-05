@@ -215,3 +215,13 @@
   .av-side { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .av-view.grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
+
+/* Pause / Play the characters' animation (owner #268 add-on 2026-12-05, a friend: "it kinda bounces a lot and distracting"):
+   a thumb-sized button on the stage, top right; Play while paused */
+.tb-stage-pause { position: absolute; right: 12px; top: 12px; min-width: 76px; min-height: 40px; padding: 8px 14px; border-radius: 20px; border: 1px solid #6b5630;
+  background: #0d0f13cc; color: var(--ink2); font: 600 14px/1 inherit; cursor: pointer; z-index: 2; }
+.tb-stage-pause::before { content: ''; display: inline-block; width: 10px; height: 12px; margin-right: 8px; vertical-align: -1px;
+  border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
+.tb-stage-pause[aria-pressed="true"] { color: var(--gold2); border-color: var(--gold2); }
+.tb-stage-pause[aria-pressed="true"]::before { width: 0; height: 0; border-left: 10px solid currentColor; border-right: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.tb-stage-pause:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }

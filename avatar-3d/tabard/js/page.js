@@ -650,5 +650,14 @@ function autoPicks() {
 let autoQueued = false;
 new MutationObserver(() => { if (!autoQueued) { autoQueued = true; requestAnimationFrame(() => { autoQueued = false; autoPicks(); }); } }).observe(document.querySelector('.tb-side'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 T.stats = () => T.actors.map(a => a.stats());
+// Pause / Play (owner #268 add-on): every character on the stage holds its pose (the same hold tests/look.mjs uses);
+// the camera still turns and zooms. ?pause=1 starts paused.
+{
+  const b = $('#stage-pause');
+  const show = () => { const on = !!T.__freeze; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Play' : 'Pause'; b.setAttribute('aria-label', on ? 'Play the animation' : 'Pause the animation'); };
+  b.addEventListener('click', () => { T.__freeze = !T.__freeze; show(); });
+  if (q.get('pause') === '1') T.__freeze = true;
+  show();
+}
 padNav({ root: document.querySelector('.tb-side'), tabs: document.querySelector('.tb-tabs') });
 await setTab(SHOW[q.get('tab')] ? q.get('tab') : 'dress');

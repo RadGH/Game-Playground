@@ -604,6 +604,11 @@ same panel in the map editor (`js/client/ui/look-panel.js`).
 - **Effects** (each shows its phone cost; the heavy ones are off on Low): light shafts, soft long shadows, contact
   shading, distance blur, water shine (reflections, shoreline foam, finer ripples — `render/water-look.js`), rich sky,
   wet look in rain. Waving grass and leaves are not a setting: the one wind moves them in every preset.
+- **Water (K9, 2026-12-04)**: rivers and marsh pools are drawn by the shared Water Kit (`waterkit/`) on the same grid
+  mesh as before (drawn = swum): rivers wear the kit's clear mountain stream style and run downhill (flow from the grid's
+  own surface slope, `gridWater`), marsh pools the marsh pool style; rain rings and choppier water come from the
+  weather (one line in render/weather.js), and the Look's water shine is the kit's extra shine. So Classic's water is
+  no longer exactly the old water. `?oldwater=1` keeps the old water (before / after: `tests/ui/water-look.mjs`).
 - **How it is wired**: `view.setLookFx(fx)` (render/view.js) — sky richness (`rich` uniform in the sky shader), the
   sun's shadow reach (+70%) and softness (wider filter), water shine (`WATER_LOOK` uniform; the water carries its depth
   per corner from the terrain's water grid), and `post.setLook(fx)` (render/post.js) — light shafts (High's faint rays,

@@ -1,0 +1,55 @@
+{
+ "tag": "before",
+ "when": "2026-12-04T19:00:34.956Z",
+ "runs": {
+  "desktop-forest_brook": {
+   "frames": 2113,
+   "median": 2.6,
+   "p95": 4,
+   "worst": 7.5,
+   "calls": 282,
+   "triangles": 1053478
+  },
+  "desktop-mountain_stream": {
+   "frames": 3235,
+   "median": 1.7,
+   "p95": 2.5,
+   "worst": 20.7,
+   "calls": 140,
+   "triangles": 1005370
+  },
+  "desktop-swamp": {
+   "frames": 2791,
+   "median": 2.1,
+   "p95": 2.7,
+   "worst": 3.7,
+   "calls": 224,
+   "triangles": 1186764
+  },
+  "phone-forest_brook": {
+   "frames": 2969,
+   "median": 2,
+   "p95": 2.5,
+   "worst": 3.8,
+   "calls": 193,
+   "triangles": 289562
+  },
+  "phone-mountain_stream": {
+   "frames": 3939,
+   "median": 1.5,
+   "p95": 1.8,
+   "worst": 3.3,
+   "calls": 118,
+   "triangles": 241341
+  },
+  "phone-swamp": {
+   "frames": 3332,
+   "median": 1.7,
+   "p95": 2.3,
+   "worst": 3.5,
+   "calls": 167,
+   "triangles": 389477
+  }
+ },
+ "errors": []
+}

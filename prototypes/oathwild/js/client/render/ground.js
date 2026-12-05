@@ -4,7 +4,11 @@
 //     painted surfaces) mixed by two splat maps (ground-plan.js paintGround: biomes, fields, worn roads, trodden towns,
 //     packed yards, cobbled streets and squares) plus rock wherever the slope is steep
 //   * roads are worn INTO the ground (no strips laid on top: no floating, no z-fighting, soft wandering edges)
-//   * water from the terrain's water grid (rivers, marsh pools)
+//   * water drawn by the shared Water Kit (waterkit/, K9 2026-12-04): each river is ONE continuous ribbon along the
+//     terrain's own river line and surface (T.rivers — the line the swim grid was made from), cut into 128 m pieces
+//     that share their cut rows (no gap, step or square at a tile border), flowing downstream; marsh pools stay on the
+//     terrain's water grid; rain rings, shore foam, the sky at a low angle. ?oldwater=1 = the old grid water for
+//     before / after pictures and frame-time checks
 //   * crops strip by strip in map.json's fields with a split-rail fence (ground-plan.js planFields; proctown's
 //     cropField + fenceLine, swaying sheaves from propkit-three.js)
 // Quality (fixed when the world is built, lessons rule 29): Low = 256 px layers, one sample per layer, fewer blades in
@@ -18,6 +22,7 @@ import * as THREE from 'three';
 import { wind, WIND_GLSL } from './wind.js';
 import { paintGround, planFields } from './ground-plan.js';
 import { hookWaterLook, addWaterDepth, WATER_LOOK } from './water-look.js';
+import { waterMaterial, waterAttributes, waterStyle, gridWater, tickWater, createWaterWorld, createWaterView, riverFromLine } from '../../../../../waterkit/js/kit.js';
 import { sheafGeometry, unitGeometry, partMatrix } from '../../../../../proctown/js/propkit-three.js';
 
 const IMG = new URL('../../../img/ground/', import.meta.url);
@@ -205,6 +210,16 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
     ? new THREE.MeshLambertMaterial({ color: '#5a7a58', map: waterTex, transparent: true, opacity: 0.78, depthWrite: false, emissive: '#18281a' })
     : new THREE.MeshStandardMaterial({ color: '#4f6e4c', map: waterTex, normalMap: rippleTex, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.32, envMapIntensity: 1.0, transparent: true, opacity: 0.82, depthWrite: false, emissive: '#152416' });
   hookWaterLook(waterMat); hookWaterLook(marshMat);   // the Look's water shine: built in from the start, strength 0 = today's water
+  // the Water Kit's water (the default): a style per kind of water, flow from the grid's own surface (downhill)
+  const kitWater = typeof location === 'undefined' || !new URLSearchParams(location.search).has('oldwater');
+  const GW = kitWater ? gridWater(G) : null;
+  const marshKit = kitWater ? waterMaterial(waterStyle('marsh_pool'), { quality }) : null;
+  if (kitWater) {
+    const rivers = createWaterWorld({ groundAt: (x, z) => T.heightAt(x, z) });
+    for (const r of T.rivers) rivers.add(riverFromLine(r, { style: 'mountain_stream', extra: 1 }));
+    const RV = createWaterView(rivers, { quality, chunk: 128 });
+    for (const { mesh } of RV.meshes) { const c = mesh.geometry.boundingSphere.center; tileGroup(c.x, c.z).add(mesh); }
+  }
   for (let k0 = 0; k0 < G.nz - 1; k0 += stepCells) for (let i0 = 0; i0 < G.nx - 1; i0 += stepCells) {
     const verts = [], uvs = [], vertsM = [], uvsM = [], deps = [], depsM = [];
     const i1 = Math.min(G.nx - 1, i0 + stepCells), k1 = Math.min(G.nz - 1, k0 + stepCells);
@@ -217,6 +232,7 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
       const y = ws.map(v => (Number.isNaN(v) ? fill : v));
       const x0 = G.minX + i * G.cell, z0 = G.minZ + k * G.cell, x1 = x0 + G.cell, z1 = z0 + G.cell;
       const marsh = T.biomeAt(x0 + 1, z0 + 1) === 'marsh';
+      if (kitWater && !marsh) continue;                  // rivers: the kit's ribbons above
       const V = marsh ? vertsM : verts, Uv = marsh ? uvsM : uvs;
       V.push(x0, y[0], z0, x0, y[2], z1, x1, y[1], z0, x1, y[1], z0, x0, y[2], z1, x1, y[3], z1);
       // metres of water under each corner (the Look's shoreline foam, render/water-look.js) — the terrain's own numbers
@@ -224,12 +240,20 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
       (marsh ? depsM : deps).push(...dp);
       Uv.push(x0 / 16, z0 / 16, x0 / 16, z1 / 16, x1 / 16, z0 / 16, x1 / 16, z0 / 16, x0 / 16, z1 / 16, x1 / 16, z1 / 16);
     }
-    for (const [V, Uv, mat, D] of [[verts, uvs, waterMat, deps], [vertsM, uvsM, marshMat, depsM]]) {
+    for (const [V, Uv, mat0, D] of [[verts, uvs, waterMat, deps], [vertsM, uvsM, marshMat, depsM]]) {
       if (!V.length) continue;
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(V, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(Uv, 2));
       addWaterDepth(geo, D);
+      let mat = mat0;
+      if (kitWater) {
+        // per corner: metres of water (the terrain's own numbers), metres from the shore, which way it runs (m/s)
+        const w4 = new Float32Array(D.length * 4);
+        for (let v = 0; v < D.length; v++) w4.set([D[v], GW.at(V[v * 3], V[v * 3 + 2]).shore, 0, 0], v * 4);   // marsh: still water
+        waterAttributes(geo, w4);
+        mat = marshKit;
+      }
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, mat); m.renderOrder = 2; m.name = 'water';
       tileGroup(G.minX + (i0 + stepCells / 2) * G.cell, G.minZ + (k0 + stepCells / 2) * G.cell).add(m);
@@ -347,6 +371,7 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
       waterTex.offset.set(wt * 0.012, wt * 0.02);
       WATER_LOOK.tick(wt);
       if (waterMat.normalMap) waterMat.normalMap.offset.set(wt * 0.018, -wt * 0.011);
+      if (kitWater) tickWater(wt, { shine: WATER_LOOK.uniforms.uOwShine.value, sky: view.scene?.fog?.color });
     },
   };
 }

@@ -197,7 +197,7 @@ export function createWorld(renderer) {
     skyU.uSunGlow.value = skyBase.sunGlow * S.sunGlow;
     if (S.flash > 0) { skyU.uTop.value.lerp(_c.set('#e8eeff'), S.flash * 0.6); skyU.uHorizon.value.lerp(_c.set('#e8eeff'), S.flash * 0.5); }
     tickGrass(wind, t);
-    W.river?.update(t);
+    W.river?.update(t, { rain: wx.cond?.rain ?? 0, wind: Math.min(1.2, wx.cond?.wind ?? 0.3), sky: skyU.uHorizon.value });
     W.group?.userData?.grass?.update(gcam.position);
     sky.position.copy(camera.position);
     skyU.uTime.value = t;

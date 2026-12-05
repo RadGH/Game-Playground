@@ -1,0 +1,121 @@
+{
+ "when": "2026-12-04T20:15:38.340Z",
+ "spots": [
+  {
+   "g": "fast",
+   "at": [
+    -250.12207890002338,
+    -359.21757293466703
+   ]
+  },
+  {
+   "g": "slow",
+   "at": [
+    -171,
+    -98
+   ]
+  }
+ ],
+ "runs": {
+  "old-desktop": {
+   "spots": [
+    {
+     "g": "fast",
+     "frames": 425,
+     "median": 11.9,
+     "p95": 17.8,
+     "worst": 144,
+     "calls": 1,
+     "triangles": 1
+    },
+    {
+     "g": "slow",
+     "frames": 191,
+     "median": 30.9,
+     "p95": 38.3,
+     "worst": 46,
+     "calls": 1,
+     "triangles": 1
+    }
+   ],
+   "newPrograms": 1,
+   "errors": [],
+   "median": 21.4
+  },
+  "kit-desktop": {
+   "spots": [
+    {
+     "g": "fast",
+     "frames": 328,
+     "median": 15.7,
+     "p95": 26.5,
+     "worst": 185,
+     "calls": 1,
+     "triangles": 1
+    },
+    {
+     "g": "slow",
+     "frames": 174,
+     "median": 31.2,
+     "p95": 55.2,
+     "worst": 174,
+     "calls": 1,
+     "triangles": 1
+    }
+   ],
+   "newPrograms": 0,
+   "errors": [],
+   "median": 23.4
+  },
+  "old-phone": {
+   "spots": [
+    {
+     "g": "fast",
+     "frames": 1716,
+     "median": 3.4,
+     "p95": 4.5,
+     "worst": 7,
+     "calls": 63,
+     "triangles": 268696
+    },
+    {
+     "g": "slow",
+     "frames": 565,
+     "median": 10.4,
+     "p95": 12.7,
+     "worst": 18,
+     "calls": 186,
+     "triangles": 663730
+    }
+   ],
+   "newPrograms": 0,
+   "errors": [],
+   "median": 6.9
+  },
+  "kit-phone": {
+   "spots": [
+    {
+     "g": "fast",
+     "frames": 987,
+     "median": 5.9,
+     "p95": 8.2,
+     "worst": 23,
+     "calls": 63,
+     "triangles": 287276
+    },
+    {
+     "g": "slow",
+     "frames": 486,
+     "median": 11.4,
+     "p95": 17.9,
+     "worst": 43,
+     "calls": 186,
+     "triangles": 662624
+    }
+   ],
+   "newPrograms": 0,
+   "errors": [],
+   "median": 8.7
+  }
+ }
+}

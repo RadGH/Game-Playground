@@ -74,18 +74,19 @@ if (only.includes('frames')) {
 // ---------------------------------------------------------------- the ring check on the screen
 if (only.includes('ring')) {
   for (const v of ['old', 'new']) for (const lod of [1, 2]) {
-    const url = `${base}/biomekit/?mode=biome&biome=meadow&cam=ground&lod=${lod}${v === 'old' ? '&cover=0' : ''}`;
+    // riparian: lush grass on the gentlest ground the page draws (relief 0.5), so crests hide as little as possible
+    const url = `${base}/biomekit/?mode=biome&biome=riparian&cam=ground&lod=${lod}${v === 'old' ? '&cover=0' : ''}`;
     const { ctx, page } = await open(DESK, url, () => window.__bk?.ready);
     await page.waitForTimeout(1500);
     const r = await page.evaluate(async () => {
       const THREE = await import('three');
       const { renderer, scene, camera, controls } = window.__bk.three, gl = renderer.getContext();
-      // a camera at head height (on the drawn ground) near the edge of the plot, looking across it; each row's distance
+      // a camera on a rise (9 m over the drawn ground) at the edge of the plot, looking across it; each row's distance
       // comes from a ray against the drawn ground itself (hidden while drawing, but rays still hit it)
       let groundMesh = null; scene.traverse(o => { if (o.name === 'biome ground') groundMesh = o; });
       const down = new THREE.Raycaster(new THREE.Vector3(0, 500, 60), new THREE.Vector3(0, -1, 0));
       const gy = down.intersectObject(groundMesh)[0]?.point.y ?? 0;
-      camera.position.set(0, gy + 1.7, 60); controls.target.set(0, gy + 1.2, -40); controls.update(); camera.updateMatrixWorld();
+      camera.position.set(0, gy + 9, 90); controls.target.set(0, gy, -60); controls.update(); camera.updateMatrixWorld();
       const keep = [];
       scene.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { keep.push([o, o.visible]); o.visible = /^ground cover|^grass$/.test(o.name) || o.parent?.name === 'grass field'; } });
       const bg = scene.background, fog = scene.fog; scene.background = new THREE.Color(0, 0, 0); scene.fog = null;
@@ -98,11 +99,20 @@ if (only.includes('ring')) {
       for (const [o, vis] of keep) o.visible = vis; scene.background = bg; scene.fog = fog;
       // each row → distance along the ground (flat plane at y0) → share of the row that is plant
       const bins = new Map(), ray = new THREE.Raycaster();
+      // the ground distance each row looks at (middle column); rows on a crest's silhouette (the next rows jump far
+      // beyond it, or to the sky) mix near plants with what is behind, so they are left out
+      const dist = new Float32Array(H).fill(NaN);
       for (let y = 0; y < H; y++) {
-        let n = 0; for (let x = 0; x < W; x++) { const k = (y * W + x) * 4; if (px[k] + px[k + 1] + px[k + 2] > 24) n++; }
         ray.setFromCamera(new THREE.Vector2(0, (y + 0.5) / H * 2 - 1), camera);
-        const hit = ray.intersectObject(groundMesh)[0]?.point; if (!hit) continue;
-        const d = Math.hypot(hit.x - camera.position.x, hit.z - camera.position.z), b = Math.round(d / 2) * 2;
+        const hit = ray.intersectObject(groundMesh)[0]?.point;
+        if (hit) dist[y] = Math.hypot(hit.x - camera.position.x, hit.z - camera.position.z);
+      }
+      for (let y = 0; y < H; y++) {
+        const d = dist[y]; if (!(d > 0)) continue;
+        let edge = false; for (let k = -6; k <= 6; k++) { const e = dist[y + k]; if (y + k >= 0 && y + k < H && !(Math.abs(e - d) < Math.max(3, d * 0.25))) edge = true; }
+        if (edge) continue;
+        let n = 0; for (let x = 0; x < W; x++) { const k = (y * W + x) * 4; if (px[k] + px[k + 1] + px[k + 2] > 24) n++; }
+        const b = Math.round(d / 2) * 2;
         if (b < 2 || b > 200) continue;
         const B = bins.get(b) || bins.set(b, [0, 0]).get(b); B[0] += n / W; B[1]++;
       }

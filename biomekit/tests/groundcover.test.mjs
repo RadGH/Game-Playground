@@ -71,11 +71,12 @@ test('distance tiers: tall plants reach furthest, phone budgets hold', () => {
 
 test('RING CHECK: cover falls off smoothly with distance for every mix and quality (no circle)', () => {
   const rows = [];
-  for (const q of ['low', 'medium', 'high']) for (const [name, mix] of Object.entries(GC.mixes)) {
-    const p = coverageProfile({ quality: q, mix }), r = ringCheck(p);
-    rows.push(`${q} ${name}: worst drop ${(r.worst * 100).toFixed(1)} %/m at ${r.at} m, thins at ${r.reach} m`);
-    assert.ok(r.ok, `${q} ${name}: a drop of ${(r.worst * 100).toFixed(1)} % of the cover in one metre at ${r.at} m`);
-    assert.ok(r.reach >= coverTiers(q)[2].radius * 0.6, `${q} ${name}: cover still there at ${Math.round(coverTiers(q)[2].radius * 0.6)} m (thins at ${r.reach})`);
+  // at head height (3 m: a third-person camera) and from a rise (9 m: the view sees more ground between the plants)
+  for (const [camHeight, maxStep] of [[3, 0.045], [9, 0.055]]) for (const q of ['low', 'medium', 'high']) for (const [name, mix] of Object.entries(GC.mixes)) {
+    const p = coverageProfile({ quality: q, mix, camHeight }), r = ringCheck(p, { maxStep });
+    rows.push(`${camHeight} m ${q} ${name}: worst drop ${(r.worst * 100).toFixed(1)} %/m at ${r.at} m, thins at ${r.reach} m`);
+    assert.ok(r.ok, `${camHeight} m ${q} ${name}: a drop of ${(r.worst * 100).toFixed(1)} % of the cover in one metre at ${r.at} m`);
+    assert.ok(r.reach >= coverTiers(q)[2].radius * (camHeight > 5 ? 0.4 : 0.6), `${camHeight} m ${q} ${name}: cover still there at ${Math.round(coverTiers(q)[2].radius * 0.6)} m (thins at ${r.reach})`);
   }
   // the old one-circle grass (Oathwild Medium: 27 m) fails the same check — that is the ring the owner saw
   const old = ringCheck(oldGrassProfile({ radius: 27, spacing: 0.8 }));

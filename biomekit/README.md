@@ -319,12 +319,13 @@ so walking moves you past the plants):
 
 | Quality | near (every plant) | mid (mid + tall plants) | far (tall plants, big clumps) | slots |
 |---|---|---|---|---|
-| High | 26 m, every 0.30 m | 75 m, every 0.70 m | 150 m, every 1.6 m | ~87,000 |
-| Medium | 22 m, every 0.36 m | 58 m, every 0.80 m | 115 m, every 1.8 m | ~42,000 |
-| Low (phones) | 18 m, every 0.50 m | 46 m, every 0.85 m | 85 m, every 1.8 m | ~20,000 |
+| High | 28 m, every 0.30 m | 80 m, every 0.72 m | 150 m, every 1.6 m | ~96,000 |
+| Medium | 24 m, every 0.36 m | 64 m, every 0.80 m | 115 m, every 1.7 m | ~50,000 |
+| Low (phones) | 19 m, every 0.50 m | 50 m, every 0.85 m | 85 m, every 1.7 m | ~24,000 |
 
-- each layer fades by **shrinking its plants into the ground** over its outer 55–75 % (no see-through pop), and the
-  layers overlap; the mid and far plants grow a little toward their edge (×1.2–1.9) so the view stays covered;
+- each layer fades by **shrinking its plants into the ground** over its outer 75–85 % (no see-through pop, and no line
+  where a layer ends), and the layers overlap; plants grow toward their layer's edge (near ×1.35, mid ×1.7, far ×2.2:
+  bigger clumps far away) so the view stays covered; `scale` shortens every plant (Oathwild 0.8: loot stays visible);
 - the **ground under the cover is painted** in the same plants' average colour with a clump pattern
   (`GC_GROUND_GLSL` → `gcGroundPaint`, more so with distance; the clump detail fades where a pixel covers more than a
   metre, so it never shimmers) — where the last far plant is gone, the ground already reads as grass;
@@ -340,8 +341,9 @@ builds the shader before it shows. Frame times: section "K11 numbers" below.
 
 **The ring check.** `coverageProfile` / `ringCheck` (`js/groundcover-plan.js`) work out, at every metre from the
 camera, the card area standing per m² and the share of the view's ground band it hides; a ring is a sudden **drop**.
-`tests/groundcover.test.mjs` requires every mix × quality to fall by no more than 4.5 % of its peak in any metre and to
-still have cover at 60 % of the far radius — and checks that the OLD one-circle grass fails the same rule (that is the
+`tests/groundcover.test.mjs` requires every mix × quality to fall by no more than 4.5 % of its peak in any metre seen from
+head height (3 m) and 5.5 % from a rise (9 m, where more ground shows between the plants), and to still have cover at
+60 % (40 % from the rise) of the far radius — and checks that the OLD one-circle grass fails the same rule (that is the
 ring the owner saw). `tests/groundcover-proof.mjs` does the same on the screen: everything hidden but the plants, each
 screen row mapped to the ground distance it looks at, the share of the row that is plant.
 

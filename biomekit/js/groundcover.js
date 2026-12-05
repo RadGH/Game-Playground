@@ -28,6 +28,7 @@
 //   scene.add(cover.group);  every frame: cover.update(cameraPosition, camera, playerPosition?)
 //   cover.stats = { slots, draws, triangles, layers }   cover.warm(renderer, camera, scene)   cover.dispose()
 //
+// scale: every plant's height × this (a game where loot lies in the grass may want 0.8).
 // A game's own site: { glsl, uniforms, rows } where glsl defines
 //   float gcHeight(vec2 xz)                                  the drawn ground's height
 //   float gcSite(vec2 xz, float rnd, out float dens, out float dry)   → row index (which plant mix) at xz; dens 0..1
@@ -71,8 +72,10 @@ export const GC_GROUND_GLSL = GC_NOISE_GLSL + /* glsl */`
     float detail = 1.0 - smoothstep(0.12, 0.8, fw);
     float cl = gcNoise(xz * 1.9) * 0.55 + gcNoise(xz * 0.61 + 7.0) * 0.45;
     float strokes = mix(0.5, cl, detail);
-    vec3 g = coverCol * gcPatch(xz) * (0.95 + 0.6 * strokes);   // lifted: the plants' sunlit tips are lighter than their average
-    float w = cover * mix(0.3, 0.82, smoothstep(nearR * 0.3, nearR * 1.5, dist));
+    // lifted to the plants as drawn (their sunlit tips are lighter and yellower than the painting's average: measured on
+    // the Biome Styles wide view, K11 — far plants vs painted hill = 1.24 / 1.12 / 1.12, then 1.14 / 1.07 / 1.04 after one step)
+    vec3 g = coverCol * gcPatch(xz) * (1.32 + 0.75 * strokes) * vec3(1.0, 0.92, 0.9);
+    float w = cover * mix(0.3, 0.9, smoothstep(nearR * 0.3, nearR * 1.5, dist));
     return mix(c, g, clamp(w, 0.0, 1.0));
   }`;
 
@@ -116,7 +119,7 @@ function cardGeometry() {
  * The plants round the camera. rows: coverRows(...); site: { glsl, uniforms } (siteFromGround or a game's own);
  * wind: the Tree Kit's ONE wind (null = still). → { group, update(cam, camera?, player?), stats, warm(), dispose() }
  */
-export function createGroundCover({ quality = 'medium', foliage = 1, wind = null, rows, site, name = 'ground cover', shadows = quality !== 'low', fogless = false } = {}) {
+export function createGroundCover({ quality = 'medium', foliage = 1, wind = null, rows, site, name = 'ground cover', shadows = quality !== 'low', fogless = false, scale = 1 } = {}) {
   const L = coverTiers(quality, foliage);
   const R = coverRows(rows && rows.length ? rows : [null]);
   // species tables: 64 bins per row × layer, bin 64 = how full that layer's slots are (its share of the mix)
@@ -145,7 +148,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
   const uniforms = {
     tGcAtlas: { value: coverAtlas(quality) }, tGcTable: { value: tTable },
     uGcLayer: { value: uLayer }, uGcFade: { value: uFade }, uGcRow: { value: rowU }, uGcRect: { value: rect }, uGcSize: { value: size }, uGcTintS: { value: stint },
-    uGcCam: { value: new THREE.Vector3() }, uGcPush: { value: new THREE.Vector4(0, 0, 1.1, 0) },
+    uGcCam: { value: new THREE.Vector3() }, uGcScale: { value: scale }, uGcPush: { value: new THREE.Vector4(0, 0, 1.1, 0) },
     ...(site.uniforms || {}),
   };
   const windU = wind?.uniforms || { uWind: { value: new THREE.Vector4(1, 0, 0, 0) }, uWindWave: { value: new THREE.Vector4(70, 11, 0, 1) }, uTreeSnow: { value: new THREE.Vector4(0, 0, 0, 0) } };
@@ -159,7 +162,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         attribute vec3 aSlot;
         uniform vec4 uGcLayer[3]; uniform vec4 uGcFade[3]; uniform vec4 uGcRow[${MAX_ROWS}];
         uniform vec4 uGcRect[${NS}]; uniform vec4 uGcSize[${NS}]; uniform vec3 uGcTintS[${NS}];
-        uniform sampler2D tGcTable; uniform vec3 uGcCam; uniform vec4 uGcPush;
+        uniform sampler2D tGcTable; uniform vec3 uGcCam; uniform vec4 uGcPush; uniform float uGcScale;
         varying vec2 vGcUv; varying vec3 vGcTint; varying float vGcH;
         ${WIND_GLSL}
         ${GC_NOISE_GLSL}
@@ -185,7 +188,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         float ft = clamp((dist - FF.x) / max(0.01, FF.y - FF.x), 0.0, 1.0);
         float shrink = 1.0 - ft * ft * (3.0 - 2.0 * ft);                // fade = shrink into the ground, no pop
         float grow = 1.0 + FF.z * clamp(dist / FF.y, 0.0, 1.0);
-        float h = mix(S.x, S.y, r2.y) * shrink * grow * show * (0.7 + 0.3 * sqrt(dens)) * (1.0 - 0.85 * uTreeSnow.x);
+        float h = uGcScale * mix(S.x, S.y, r2.y) * shrink * grow * show * (0.7 + 0.3 * sqrt(dens)) * (1.0 - 0.85 * uTreeSnow.x);
         vec3 transformed = vec3(0.0, -1e5, 0.0);                      // an empty slot: one point far below, no work
         vGcUv = vec2(0.0); vGcH = 0.0; vGcTint = vec3(0.0);
         if (h > 0.004) {
@@ -253,7 +256,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
   function wedgeIn(m, c) {
     const [a0, a1] = m.userData.wedge, pts = [];
     for (const y of [c.y - 60, c.y + 25]) {
-      pts.push([c.x, y, c.z]);
+      for (const a of [a0, (a0 + a1) / 2, a1]) pts.push([c.x + Math.cos(a) * 2, y, c.z + Math.sin(a) * 2]);   // (not the camera spot: it lies on every side plane)
       for (let t = 0; t <= 4; t++) { const a = a0 + (a1 - a0) * t / 4; pts.push([c.x + Math.cos(a) * reach, y, c.z + Math.sin(a) * reach]); }
     }
     for (const pl of frustum.planes) {

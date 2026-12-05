@@ -299,7 +299,7 @@ export function createBattle(opts) {
       }
       wave = next; gen++;
     }
-    events.push({ k: 'chain', arcs: out.length });
+    events.push({ k: 'chain', arcs: out.length, list: out, from: { x: from.x, z: from.z } });   // list: for drawing on pages that did not cast it
     return out;
   }
 

@@ -3,7 +3,7 @@
 // no materials made mid-battle — lessons rule 29).
 import * as THREE from 'three';
 
-const MAX_SEG = 4096, MAX_FLAME = 3000, MAX_ARROW = 600;
+const MAX_SEG = 4096, MAX_FLAME = 4000, MAX_ARROW = 600;
 
 function glowSprite() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
@@ -92,11 +92,11 @@ export function createFx(scene, camera) {
     breath(x, z, dir, angle, length) {
       // a sheet of flame that sweeps down the cone at ~45 m/s: each flame starts where the sweep reaches it, licks up
       // and fades, so the whole marked area burns once, front to back
-      for (let k = 0; k < 1100 && parts.length < MAX_FLAME; k++) {
+      for (let k = 0; k < 1600 && parts.length < MAX_FLAME; k++) {
         const t = Math.sqrt(rnd()), d = t * length, a = dir + (rnd() * 2 - 1) * angle * 0.95;
         const hot = rnd();
         parts.push({ x: x + Math.sin(a) * d, y: 0.4 + rnd() * 1.6, z: z + Math.cos(a) * d, vx: Math.sin(dir) * 3 + (rnd() - 0.5) * 2, vy: 2 + rnd() * 3.5, vz: Math.cos(dir) * 3 + (rnd() - 0.5) * 2,
-          life: 0.7 + rnd() * 0.9, age: -d / 45 - rnd() * 0.15, size: 1.4 + rnd() * 2.2 * (0.5 + t), c: hot < 0.2 ? [0.9, 0.75, 0.35] : [0.85, 0.32 + hot * 0.12, 0.06], grow: 1.2 });
+          life: 1.1 + rnd() * 1.1, age: -d / 45 - rnd() * 0.15, size: 2.6 + rnd() * 3.6 * (0.5 + t), c: hot < 0.2 ? [0.9, 0.75, 0.35] : [0.85, 0.32 + hot * 0.12, 0.06], grow: 1.2 });
       }
     },
     /** sim events → small effects */

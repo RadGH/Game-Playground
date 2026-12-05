@@ -13,7 +13,9 @@
 //   2. narrowed (or, for a job with no outfit, chosen) by a WORD in their work place's name ("Shopkeeper (Bakery)" → baker,
 //      "Trader (Fish stall)" → fisher) — so a shopkeeper at the tailor's dresses as a tailor,
 //   3. else their resident ROLE (villager, labourer, elder, child) — the regular town clothes and the labouring trades.
-// Then one of the matching outfits and one of its colours (or as painted) by the person's seed. Dresses and gowns go to
+// Then one of the matching outfits and one of its colours (or as painted) by the person's seed. Picks within a list are even,
+// except resident-role lists: an outfit listed for several roles (the everyday tunic, the linen shirt) counts 1 / (how many
+// role lists it is in), so the shared clothes don't crowd a town (P3e, 2026-12-04: the coif + tunic were over-picked). Dresses and gowns go to
 // female bodies only when `sex` is given (a player can still wear anything). Unfinished outfits (wip) are skipped.
 const ROOT = new URL('../', import.meta.url);
 let TRADES = null;
@@ -30,16 +32,36 @@ export function hashOf(...xs) {
   return h >>> 0;
 }
 const WORD = /[a-z]+/g;
-/** Words of a person's work place: the lot / anchor ids and the label's brackets ("Shopkeeper (Seed shop)"). */
-function placeWords(npc) {
-  const src = [npc.label, npc.work?.lot, npc.work?.anchor, npc.workplace].filter(Boolean).join(' ').toLowerCase();
-  return src.match(WORD) || [];
+/** Words of a person's work place: the label's brackets ("Shopkeeper (Seed shop)") and anchor id first; the lot id
+ *  (often only a street name: "market-strip-l4") only when those name no trade. */
+function placeWords(npc, W, general = false) {
+  const words = s => (s.filter(Boolean).join(' ').toLowerCase().match(WORD) || []);
+  const first = words([npc.label, npc.work?.anchor, npc.workplace]);
+  if (general || first.some(w => W.dress.words[w])) return first;   // a shop on 'market strip' is not a market stall
+  return [...first, ...words([npc.work?.lot])];
 }
 
-/** The outfits that fit a person, best first, and why. */
+const USES = new WeakMap();
+/** How many resident-role lists an outfit is in (cached per table). */
+function roleUses(W, id) {
+  let m = USES.get(W);
+  if (!m) { m = {}; for (const list of Object.values(W.dress.roles)) for (const x of list) m[x] = (m[x] || 0) + 1; USES.set(W, m); }
+  return m[id] || 1;
+}
+/** One of `list` by `weights` (even when none), chosen by the number h: same h → same pick. */
+export function pickWeighted(list, weights, h) {
+  if (!weights) return list[h % list.length];
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = (h % 1000003) / 1000003 * total;
+  for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r < 0) return list[i]; }
+  return list[list.length - 1];
+}
+
+/** The outfits that fit a person, best first, and why (weights: how likely each is, when not even). */
 export function outfitsFor(npc, W, { sex = null } = {}) {
   const ok = id => { const o = W.outfits[id]; return o && !o.wip && (!sex || sex === 'female' || !o.dress); };
-  const words = placeWords(npc);
+  const GEN = W.general || ['shopkeeper', 'trader', 'farmer', 'carpenter'];
+  const words = placeWords(npc, W, GEN.includes(npc.job));
   const byWord = [...new Set(words.flatMap(w => W.dress.words[w] || []))].filter(ok);
   const byJob = (npc.job && W.dress.jobs[npc.job] || []).filter(ok);
   const byRole = (W.dress.roles[npc.role] || []).filter(ok);
@@ -47,11 +69,11 @@ export function outfitsFor(npc, W, { sex = null } = {}) {
     const both = byJob.filter(id => byWord.includes(id));
     if (both.length) return { list: both, why: `job:${npc.job}+word` };
     // a general job (a shopkeeper, a trader) at a place with its own trade dresses for the place
-    if (byWord.length && (W.general || ['shopkeeper', 'trader', 'farmer', 'carpenter']).includes(npc.job)) return { list: byWord, why: `word (${npc.job})` };
+    if (byWord.length && GEN.includes(npc.job)) return { list: byWord, why: `word (${npc.job})` };
     return { list: byJob, why: `job:${npc.job}` };
   }
   if (npc.job && byWord.length) return { list: byWord, why: 'word' };
-  if (byRole.length) return { list: byRole, why: `role:${npc.role}` };
+  if (byRole.length) return { list: byRole, why: `role:${npc.role}`, weights: byRole.map(id => 1 / roleUses(W, id)) };
   const any = Object.keys(W.outfits).filter(id => W.outfits[id].category === 'town').filter(ok);
   return { list: any, why: 'any' };
 }
@@ -64,9 +86,9 @@ export function outfitsFor(npc, W, { sex = null } = {}) {
 export function dressFor(npc, W, I, opts = {}) {
   const items = I.items || I;
   const seed = npc.seed ?? hashOf(npc.id || npc.name || '');
-  const { list, why } = outfitsFor(npc, W, opts);
+  const { list, why, weights } = outfitsFor(npc, W, opts);
   if (!list.length) return { outfit: null, name: null, colour: null, items: [], why };
-  const id = list[hashOf(seed, 'outfit') % list.length], o = W.outfits[id];
+  const id = pickWeighted(list, weights, hashOf(seed, 'outfit')), o = W.outfits[id];
   const set = I.sets ? I.sets[id] : null;
   const pieces = set ? set.items : (o.items || []);
   const cols = opts.colour === false ? [] : (o.colours || []);

@@ -1,0 +1,108 @@
+[
+ {
+  "device": "phone",
+  "steps": [
+   [
+    "title",
+    5650
+   ],
+   [
+    "tap rides",
+    {
+     "p0": {
+      "day": 1,
+      "hour": 8,
+      "x": -65,
+      "z": 223,
+      "parties": 5
+     },
+     "p1": {
+      "day": 1,
+      "hour": 8.2,
+      "x": -65,
+      "z": 219,
+      "parties": 5
+     },
+     "ok": true
+    }
+   ],
+   [
+    "battle load ms",
+    8302
+   ],
+   [
+    "battle state",
+    {
+     "x": -0.014824014314010592,
+     "z": -35.829458300362624,
+     "yaw": 0,
+     "hp": 420,
+     "max": 420,
+     "alive": true,
+     "mana": 80,
+     "maxMana": 80,
+     "cds": [
+      0,
+      0,
+      0
+     ],
+     "maxCds": [
+      2.5,
+      10,
+      9
+     ],
+     "costs": [
+      10,
+      19,
+      16
+     ],
+     "basicCd": 0,
+     "dodgeCd": 0,
+     "casting": 0,
+     "mounted": true
+    }
+   ],
+   [
+    "big battle load ms",
+    8959
+   ],
+   [
+    "frames at 600",
+    {
+     "fps": 59.0554455774957,
+     "frameMs": 16.933239436619722,
+     "p95Ms": 33.20000000000073,
+     "cpuMs": 15.282253522016633,
+     "cpuP95": 22.5,
+     "draws": 103,
+     "triangles": 316577,
+     "near": 2,
+     "mid": 59,
+     "far": 208
+    }
+   ],
+   [
+    "goblins battle load ms",
+    31402
+   ],
+   [
+    "dead battle load ms",
+    31161
+   ]
+  ],
+  "frames": {
+   "fps": 59.0554455774957,
+   "frameMs": 16.933239436619722,
+   "p95Ms": 33.20000000000073,
+   "cpuMs": 15.282253522016633,
+   "cpuP95": 22.5,
+   "draws": 103,
+   "triangles": 316577,
+   "near": 2,
+   "mid": 59,
+   "far": 208
+  },
+  "soldiers": 301,
+  "errors": []
+ }
+]

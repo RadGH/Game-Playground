@@ -7,6 +7,8 @@ import { bindingTableHtml, wireBindingTable } from '../../../../uikit/js/rebind.
 import { troopPower, bandStrength, bandCount, clockText, isNight } from '../sim/overworld.js';
 import { companySize, woundedCount, dailyWages, recruitsLeft, recruit, upgradeQuote, upgrade, spoilPrice, sellSpoil, heroStats, heroLevelFor } from '../sim/company.js';
 import { ORDER_LIST, WHO } from '../play/battle-play.js';
+import { qrSvg } from '../../../../shared/rgs-signin.js';
+import { showCode } from '../../../../shared/dialog.js';
 
 const RARITY_NAME = { normal: 'Plain', magic: 'Magic', rare: 'Rare', set: 'Set', legendary: 'Legendary', unique: 'Unique' };
 const ELEMENT_NAME = { fire: 'Fire', lightning: 'Lightning', ice: 'Frost', holy: 'Holy', physical: 'Weapon', arcane: 'Arcane', nature: 'Nature' };
@@ -41,12 +43,13 @@ export function createScreens(app) {
         <div class="fh-title-btns">
           ${has ? `<button type="button" class="fh-btn fh-primary fh-big" data-act="continue" data-primary>Continue<small>${esc(app.saveLine())}</small></button>` : ''}
           <button type="button" class="fh-btn ${has ? '' : 'fh-primary fh-big'}" data-act="new" ${has ? '' : 'data-primary'}>New company</button>
+          <button type="button" class="fh-btn" data-act="friends">Play with friends</button>
           <div class="fh-row fh-title-small"><span class="fh-news-slot"></span><button type="button" class="fh-btn fh-small" data-act="credits">Credits</button></div>
         </div>
       </div>`);
     s.querySelector('.fh-news-slot').append(app.news.button({ label: "What's new" }));
     try { s.querySelector('.fh-acct-slot').append(app.accountButton()); } catch { /* accounts optional */ }
-    wire(s, { continue: () => app.continueGame(), new: () => app.newCompanyScreen(), credits: () => app.credits.open(), menu: () => menu() });
+    wire(s, { continue: () => app.continueGame(), new: () => app.newCompanyScreen(), friends: () => { const sv = app.saved(); if (!app.company && sv) { app.company = sv.company; app.world = sv.world; } app.online.open(); }, credits: () => app.credits.open(), menu: () => menu() });
   }
 
   // ------------------------------------------------------------------ new company
@@ -79,8 +82,8 @@ export function createScreens(app) {
   }
 
   // ------------------------------------------------------------------ the map bar
-  function mapHud() {
-    current = 'map';
+  function mapHud(opts = {}) {
+    current = opts.online ? 'netmap' : 'map';
     host.innerHTML = '';
     hud.className = 'fh-hud-map';
     hud.innerHTML = `
@@ -89,14 +92,14 @@ export function createScreens(app) {
       </div>
       <div class="fh-map-btns">
         <button type="button" class="fh-btn fh-hudbtn" data-act="company">Company ${kbd('company')}</button>
-        <button type="button" class="fh-btn fh-hudbtn fh-wait" data-act="wait" aria-pressed="false">Wait ${kbd('wait')}</button>
+        ${opts.online ? `<button type="button" class="fh-btn fh-hudbtn" data-act="invite">Room ${esc(app.online.net?.room?.code || '')}</button>` : `<button type="button" class="fh-btn fh-hudbtn fh-wait" data-act="wait" aria-pressed="false">Wait ${kbd('wait')}</button>`}
       </div>
       <div class="fh-band-card" hidden></div>`;
-    wire(hud, { menu: () => menu(), company: () => companyWin(), wait: () => app.map?.toggleWait() });
+    wire(hud, { menu: () => menu(), company: () => companyWin(), wait: () => app.mapPlayNow?.toggleWait(), invite: () => roomWin() });
     updateMapHud();
   }
   function updateMapHud() {
-    if (current !== 'map') return;
+    if (current !== 'map' && current !== 'netmap') return;
     const st = app.world, c = app.company;
     const q = s => hud.querySelector(s);
     if (!q('.fh-clock')) return;
@@ -142,6 +145,27 @@ export function createScreens(app) {
     });
   }
 
+  // ------------------------------------------------------------------ the dragon
+  function dragonMeet(D, why) {
+    const c = app.company;
+    return W.open({ id: 'dragon', title: D.name, sub: why === 'lair' ? `You rode into ${D.place}` : 'A dragon has found you', size: 'wide', cls: 'fh-enc fh-dragon-win',
+      render: () => `
+        <p class="fh-dragon-line">${why === 'lair' ? `Smoke rises from the burnt slopes. ${esc(D.name)} wakes and takes to the air.` : `A shadow sweeps over your column. ${esc(D.name)} circles once, then dives.`}</p>
+        <div class="fh-vs">
+          <div class="fh-side"><h3>Your company</h3><p class="fh-big-num">${fmt(companySize(c) - woundedCount(c))}</p><p class="fh-dim">ready to fight</p></div>
+          <div class="fh-vs-mid"><span>against</span><b class="bad">a dragon</b></div>
+          <div class="fh-side"><h3>${esc(D.name)}</h3><p class="fh-big-num">${fmt(D.hp)}</p><p class="fh-dim">health, and his brood</p>
+            <ul class="fh-troops">${Object.entries(D.troops).map(([id, n]) => `<li><span>${esc(app.R.troops[id].name)}</span><b>${fmt(n)}</b></li>`).join('')}</ul></div>
+        </div>
+        <ul class="fh-help"><li>He breathes fire along a line marked on the ground first: move your troops out of the mark.</li><li>Archers loose at him whenever he comes in reach; your spells hit him when he flies low.</li><li>At half health he lands. That is the moment to strike.</li></ul>`,
+      foot: (f, w) => {
+        f.innerHTML = `<button type="button" class="fh-btn" data-act="back">Ride away ${kbd('pullback')}</button><button type="button" class="fh-btn fh-primary" data-act="fight" data-primary>Fight ${esc(D.name)} ${kbd('fight')}</button>`;
+        wire(f, { back: () => { w.data.chosen = true; w.close(); app.rideFromDragon(); }, fight: () => { w.data.chosen = true; w.close(); app.fightDragon(D); } });
+      },
+      onClose: w => { if (!w.data.chosen) app.rideFromDragon(); },
+    });
+  }
+
   // ------------------------------------------------------------------ town
   function town(t) {
     const c = app.company;
@@ -151,7 +175,7 @@ export function createScreens(app) {
         win.data.sel ||= {};
         if (tab === 'hire') return hireTab(body, t, win);
         if (tab === 'train') return trainTab(body, win);
-        if (tab === 'company') return rosterHtml(true);
+        if (tab === 'company') { body.innerHTML = rosterHtml(true); wire(body, { mount: () => { app.company.hero.mount = app.company.hero.mount === false; app.saveNow(); win.render(); } }); return; }
         return spoilsTab(body, win);
       },
       foot: (f, win) => {
@@ -204,7 +228,7 @@ export function createScreens(app) {
         <div class="fh-compare">${troopCard(from, `${fmt(s.n)} in your company`)}<span class="fh-arrow" aria-hidden="true">→</span>${troopCard(to, '', compareLine(from, to))}</div>
         <p>Each one needs <b>${fmt(q.xpEach)}</b> experience and <b>${fmt(q.silverEach)}</b> silver. ${q0.max ? `You can train <b>${fmt(q0.max)}</b> now.` : ''}</p>
         <div class="fh-row fh-qty"><button type="button" class="fh-btn fh-small" data-q="-1">−1</button><b class="fh-qty-n">${fmt(n)}</b><button type="button" class="fh-btn fh-small" data-q="1">+1</button><button type="button" class="fh-btn fh-small fh-ghost" data-q="max">Most</button></div>
-        <button type="button" class="fh-btn fh-primary" data-act="train" ${q.ok ? '' : 'disabled'}>Train ${fmt(q.n || n)} for ${fmt(q.silver)} silver</button>
+        <button type="button" class="fh-btn fh-primary" data-act="train" ${q.ok ? '' : 'disabled'}>Train ${fmt(q.n || n)} for ${fmt((q.n || n) * q.silverEach)} silver</button>
         ${q.ok ? '' : `<p class="fh-bad">${esc(q.why || '')}</p>`}
       </div></div>`;
     body.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { win.data.from = b.dataset.from; win.data.to = null; win.data.n = null; win.render(); });
@@ -256,6 +280,7 @@ export function createScreens(app) {
         <button type="button" class="fh-chip fh-who" data-act="who">${esc(WHO[0].name)} ${kbd('who')}</button>
         ${ORDER_LIST.map(o => `<button type="button" class="fh-chip fh-order" data-order="${o.id}">${esc(o.name)} ${kbd(o.id)}</button>`).join('')}
       </div>
+      ${B.dragon ? `<div class="fh-boss" role="group" aria-label="${esc(B.dragon.name)}"><b>${esc(B.dragon.name)}</b><div class="fh-bar"><i></i><span></span></div></div>` : ''}
       <div class="fh-bars"><div class="fh-bar fh-hp"><i></i><span></span></div><div class="fh-bar fh-mana"><i></i><span></span></div></div>
       ${touch ? '' : `<div class="fh-abil">${cls.abilities.map((a, k) => `<button type="button" class="fh-ab" data-ab="${k}"><span class="fh-ab-name">${esc(a.name)}</span>${kbd('ab' + (k + 1))}<i class="fh-cd"></i></button>`).join('')}<button type="button" class="fh-ab fh-ab-dodge" data-act="dodge"><span class="fh-ab-name">Dodge</span>${kbd('dodge')}<i class="fh-cd"></i></button></div>`}
       <div class="fh-down" hidden><b>You are down</b><span>Your company fights on.</span><button type="button" class="fh-btn fh-small" data-act="leave">Leave the field</button></div>`;
@@ -274,6 +299,7 @@ export function createScreens(app) {
     hud.querySelectorAll('[data-ab]').forEach(b => { const k = +b.dataset.ab; b.querySelector('.fh-cd').style.height = `${h.cds[k] / h.maxCds[k] * 100}%`; b.classList.toggle('fh-nomana', h.mana < h.costs[k]); });
     const dg = q('.fh-ab-dodge .fh-cd'); if (dg) dg.style.height = `${h.dodgeCd / app.T.dodgeCooldown * 100}%`;
     q('.fh-down').hidden = h.alive;
+    if (s.dragon && q('.fh-boss')) { q('.fh-boss .fh-bar i').style.width = `${Math.max(0, s.dragon.hp) / s.dragon.max * 100}%`; q('.fh-boss .fh-bar span').textContent = s.dragon.state === 'dead' ? 'Beaten' : `${fmt(Math.ceil(Math.max(0, s.dragon.hp)))} / ${fmt(s.dragon.max)}${s.dragon.state === 'ground' ? ' · on the ground' : ''}`; }
     app.touchUpdate?.(h);
   }
 
@@ -284,7 +310,7 @@ export function createScreens(app) {
     const rows = new Set([...Object.keys(extra.field || {}), ...Object.keys(out.killed), ...Object.keys(out.wounded)]);
     const s = set('results', `
       <div class="fh-res ${out.won ? 'won' : 'lost'}">
-        <header><p class="fh-dim">${esc(extra.bandName)}</p><h1>${out.won ? 'Victory' : extra.retreated ? 'You left the field' : 'Defeat'}</h1>
+        <header><p class="fh-dim">${esc(extra.bandName)}</p><h1>${out.won ? (extra.dragon ? `${esc(extra.dragon.name)} is beaten` : 'Victory') : extra.retreated ? 'You left the field' : 'Defeat'}</h1>${out.won && extra.dragon ? `<p class="fh-good">His hoard is yours. He will not trouble the Fellmarches for a while.</p>` : ''}
           <p>${out.won ? `${fmt(out.foesBeaten)} foes beaten` : extra.retreated ? 'Your company pulls back to fight another day.' : 'Your company is overrun and taken. They let you go, poorer and fewer.'}</p></header>
         <div class="fh-res-grid">
           <section class="fh-sec"><h3>Your company</h3>
@@ -299,9 +325,9 @@ export function createScreens(app) {
               : out.captured ? `<p>Taken: <b>${fmt(Object.values(out.captured.troops).reduce((a, b) => a + b, 0))}</b> troops and <b>${fmt(out.captured.silver)}</b> silver.</p><p class="fh-dim">You wake near ${esc(extra.townName)}.</p>` : '<p>No spoils this time.</p>'}
             <p>You: +${fmt(out.heroXp)} experience${out.levelUp ? ` · <b class="fh-good">level ${fmt(heroLevelFor(c.hero.xp, app.T))}!</b>` : ''}</p></section>
         </div>
-        <div class="fh-res-go"><button type="button" class="fh-btn fh-primary fh-big" data-act="go" data-primary>Back to the map</button></div>
+        <div class="fh-res-go"><button type="button" class="fh-btn fh-primary fh-big" data-act="go" data-primary>${extra.online ? 'Back to your friends' : 'Back to the map'}</button></div>
       </div>`);
-    wire(s, { go: () => app.toMap() });
+    wire(s, { go: () => (extra.online ? app.online.back() : app.toMap()) });
   }
 
   // ------------------------------------------------------------------ the ☰ menu, settings, controls
@@ -313,7 +339,8 @@ export function createScreens(app) {
         body.innerHTML = `<div class="fh-menu-list">
           <button type="button" class="fh-btn fh-primary" data-act="resume" data-primary>${inGame ? 'Back to the game' : 'Close'}</button>
           ${app.mode === 'map' ? '<button type="button" class="fh-btn" data-act="company">Your company</button>' : ''}
-          ${app.mode === 'battle' ? '<button type="button" class="fh-btn" data-act="leave">Leave the field</button>' : ''}
+          ${app.mode === 'battle' && !app.online.net?.battle ? '<button type="button" class="fh-btn" data-act="leave">Leave the field</button>' : ''}
+          ${app.online.net?.room ? '<button type="button" class="fh-btn" data-act="leaveroom">Leave the room</button>' : ''}
           <button type="button" class="fh-btn" data-act="report">Report a bug</button>
           <button type="button" class="fh-btn" data-act="news">What's new</button>
           <button type="button" class="fh-btn" data-act="controls">Controls</button>
@@ -325,6 +352,7 @@ export function createScreens(app) {
         wire(body, {
           resume: () => W.find('menu')?.close(), company: () => { W.find('menu')?.close(); companyWin(); }, leave: () => { W.find('menu')?.close(); app.leaveField(); },
           report: () => app.report(), news: () => app.news.open(), controls: () => controls(), settings: () => settings(), credits: () => app.credits.open(),
+          leaveroom: () => { W.find('menu')?.close(); app.online.leave(); },
           account: () => app.toggleAccount(), quit: () => { W.find('menu')?.close(); app.saveAndQuit(); },
         });
       },
@@ -359,6 +387,68 @@ export function createScreens(app) {
     });
   }
 
+  // ------------------------------------------------------------------ playing with friends
+  const STATUS = { connecting: 'Connecting', online: 'Connected', reconnecting: 'Connection lost, trying again', offline: 'Offline', closed: 'Not connected' };
+  function statusPill() { const st = app.online.net?.status || 'closed'; return `<span class="fh-pill fh-net fh-net-${st}"><i></i>${esc(STATUS[st] || st)}</span>`; }
+  function onlineStatus() { const p = el?.querySelector('.fh-net'); if (p) p.outerHTML = statusPill(); }
+  function online() {
+    clearHud();
+    const rooms = app.online.rooms, busy = app.online.busy;
+    const s = set('online', `
+      <div class="fh-create-top">${menuBtn()}<h2>Play with friends</h2>${statusPill()}<button type="button" class="fh-btn fh-small fh-ghost" data-act="back">Back</button></div>
+      <div class="fh-online">
+        <section class="fh-sec fh-card"><h3>Start a room</h3>
+          <p class="fh-dim">Your company comes along: ${fmt(companySize(app.company) - woundedCount(app.company))} fit troops.</p>
+          <div class="fh-row"><button type="button" class="fh-chip ${app.online.pub ? '' : 'on'}" data-pub="0" aria-pressed="${!app.online.pub}">Invite only</button><button type="button" class="fh-chip ${app.online.pub ? 'on' : ''}" data-pub="1" aria-pressed="${!!app.online.pub}">Public</button></div>
+          <div class="fh-online-modes">
+            <button type="button" class="fh-btn fh-primary" data-act="world" ${busy ? 'disabled' : ''}>A shared map<small>ride together, fight the bands you meet</small></button>
+            <button type="button" class="fh-btn" data-act="skirmish" ${busy ? 'disabled' : ''}>A quick battle<small>friends and bot captains against a host</small></button>
+          </div></section>
+        <section class="fh-sec fh-card"><h3>Join a room</h3>
+          <div class="fh-row"><input class="fh-input fh-code" maxlength="4" placeholder="Code" aria-label="Room code" autocapitalize="characters" value="${esc(app.online.typed || '')}"><button type="button" class="fh-btn fh-primary" data-act="join" ${busy ? 'disabled' : ''}>Join</button></div>
+          <button type="button" class="fh-btn" data-act="quick" ${busy ? 'disabled' : ''}>Quick join</button></section>
+        <section class="fh-sec fh-card fh-rooms"><div class="fh-row"><h3>Public rooms</h3><span class="uk-spacer"></span><button type="button" class="fh-btn fh-small fh-ghost" data-act="refresh">Refresh</button></div>
+          ${rooms.length ? `<ul class="fh-room-list">${rooms.map(r => `<li><button type="button" class="fh-room" data-code="${esc(r.code)}"><b>${esc(r.name)}</b><span>${r.mode === 'world' ? 'Shared map' : 'Quick battle'} · ${fmt(r.players)} of ${fmt(r.seats)} seats${r.watchers ? ` · ${fmt(r.watchers)} watching` : ''}</span><em>${esc(r.code)}</em></button></li>`).join('')}</ul>` : `<p class="fh-empty">${app.online.net?.status === 'online' ? 'No public rooms right now. Start one!' : 'Waiting for the server…'}</p>`}</section>
+      </div>`);
+    const code = s.querySelector('.fh-code'); code.addEventListener('input', () => { code.value = code.value.toUpperCase().replace(/[^A-Z]/g, ''); app.online.typed = code.value; });
+    s.querySelectorAll('[data-pub]').forEach(b => b.onclick = () => { app.online.pub = b.dataset.pub === '1'; online(); });
+    s.querySelectorAll('[data-code]').forEach(b => b.onclick = () => app.online.join(b.dataset.code));
+    wire(s, { back: () => app.toTitle(), menu: () => menu(), world: () => app.online.create({ mode: 'world', pub: !!app.online.pub }), skirmish: () => app.online.create({ mode: 'skirmish', pub: !!app.online.pub }),
+      join: () => { if (code.value.length !== 4) { app.toast('A room code is four letters', 'bad'); return; } app.online.join(code.value); }, quick: () => app.online.quick(), refresh: () => app.online.net?.listRooms() });
+  }
+  /** The room card: its code big, a QR code and a link to send, who is in it. Used by the lobby and the map's Room button. */
+  function roomHtml(r) {
+    const host = r.seats.find(x => x.host);
+    return `<div class="fh-room-card">
+      <div class="fh-code-big" aria-label="Room code">${esc(r.code)}</div>
+      <div class="fh-qr" aria-hidden="true"></div>
+      <div class="fh-row"><button type="button" class="fh-btn fh-small" data-act="copy">Copy the invite link</button></div>
+      <dl class="fh-stats"><dt>Room</dt><dd>${esc(r.name)}</dd><dt>Kind</dt><dd>${r.mode === 'world' ? 'Shared map' : 'Quick battle'}</dd><dt>Who can join</dt><dd>${r.public ? 'Anyone (public)' : 'Invite only'}</dd>${r.mode === 'skirmish' ? `<dt>Soldiers a side</dt><dd>${fmt(r.perSide)}</dd>` : ''}<dt>Host</dt><dd>${esc(host?.name || '—')}${r.host === r.you ? ' (you)' : ''}</dd></dl>
+      ${r.host === r.you ? '' : '<p class="fh-dim">Only the host can change the room.</p>'}
+      <h3>Seats</h3><ul class="fh-troops fh-seats">${r.seats.map(x => `<li><span>${esc(x.name)}${x.pid === r.you ? ' (you)' : ''}${x.host ? ' · host' : ''}${x.away ? ' · away' : ''}</span><b>${x.battle != null ? 'fighting' : r.mode === 'skirmish' ? (x.ready ? 'ready' : 'not ready') : 'riding'}</b></li>`).join('')}</ul>
+      ${r.watchers ? `<p class="fh-dim">${fmt(r.watchers)} watching</p>` : ''}</div>`;
+  }
+  async function fillQr(root, r) { const box = root.querySelector('.fh-qr'); if (!box) return; try { box.innerHTML = await qrSvg(app.online.inviteLink(r.code)); } catch { box.remove(); } }
+  function wireRoom(root, r) {
+    wire(root, { copy: async () => { const link = app.online.inviteLink(r.code); try { await navigator.clipboard.writeText(link); app.toast('Invite link copied', 'good'); } catch { showCode({ title: 'Invite link', text: 'Send this to a friend:', code: link }); } } });
+    fillQr(root, r);
+  }
+  function lobby(r) {
+    clearHud();
+    const me = r.seats.find(x => x.pid === r.you);
+    const s = set('lobby', `
+      <div class="fh-create-top">${menuBtn()}<h2>${esc(r.name)}</h2>${statusPill()}<button type="button" class="fh-btn fh-small fh-ghost" data-act="leave">Leave the room</button></div>
+      <div class="fh-online">${roomHtml(r)}
+        <div class="fh-row fh-lobby-go">${r.host === r.you ? '<button type="button" class="fh-btn fh-primary fh-big" data-act="start" data-primary>Start the battle</button>' : `<button type="button" class="fh-btn fh-primary fh-big" data-act="ready" data-primary>${me?.ready ? 'Not ready' : 'Ready'}</button><p class="fh-dim">The battle starts when the host starts it or everyone is ready.</p>`}</div></div>`);
+    wire(s, { menu: () => menu(), leave: () => app.online.leave(), start: () => app.online.net.start(), ready: () => app.online.net.setReady(!me?.ready) });
+    wireRoom(s, r);
+  }
+  function roomWin() {
+    const r = app.online.net?.room; if (!r) return null;
+    return W.open({ id: 'room', title: 'Your room', size: 'narrow', render: body => { body.innerHTML = roomHtml(app.online.net.room); wireRoom(body, app.online.net.room); },
+      foot: f => { f.innerHTML = '<button type="button" class="fh-btn fh-ghost" data-act="leave">Leave the room</button><button type="button" class="fh-btn fh-primary" data-close>Close</button>'; wire(f, { leave: () => { W.find('room')?.close(); app.online.leave(); } }); } });
+  }
+
   function loading(text, p) {
     if (current !== 'loading') set('loading', `<div class="fh-load"><h2>Preparing the field</h2><p class="fh-load-text"></p><div class="fh-bar"><i></i></div><p class="fh-dim fh-load-tip">Spearmen stop riders. Riders run down archers. Archers thin out foot in the open.</p></div>`);
     clearHud();
@@ -369,7 +459,7 @@ export function createScreens(app) {
 
   return {
     get current() { return W.top() ? (W.top().id || current) : current; }, get base() { return current; },
-    title, create, mapHud, updateMapHud, bandCard, encounter, town, companyWin, battleHud, updateBattleHud, results, menu, settings, controls, loading,
+    title, create, mapHud, updateMapHud, bandCard, encounter, dragonMeet, online, lobby, onlineStatus, roomWin, town, companyWin, battleHud, updateBattleHud, results, menu, settings, controls, loading,
     clearHud,
   };
 }

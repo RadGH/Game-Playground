@@ -34,7 +34,7 @@ try {
     if (!skipFlow) {
       const t0 = Date.now();
       await page.goto(base);
-      await waitMode('title', 180000); await page.waitForTimeout(1500);
+      await waitMode('title', 180000); await page.waitForFunction(() => window.gameEye.state().map, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(1500);
       step('title', Date.now() - t0); await shot('01-title');
       await click('[data-act=new]'); await waitMode('create');
       await page.waitForTimeout(6000); await shot('02-create');
@@ -49,6 +49,7 @@ try {
         const p0 = (await eye()).world; await page.touchscreen.tap(d.viewport.width / 2, d.viewport.height * 0.3); await page.waitForTimeout(2500);
         const p1 = (await eye()).world; step('tap rides', { p0, p1, ok: p1.z < p0.z });
       }
+      for (let i = 0; i < 3 && await page.evaluate(() => !!document.querySelector('.uk-shade')); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
       await shot('05-map-moved');
       await click('[data-act=company]'); await page.waitForTimeout(500); await shot('06-company');
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -69,9 +70,7 @@ try {
       await click('[data-act=fight]');
       const tb = Date.now(); await waitMode('battle', 300000); step('battle load ms', Date.now() - tb);
       await page.waitForTimeout(2500); await shot('14-battle');
-      await page.evaluate(() => { const B = window.gameEye.battle(); B.input.fwd = 1; });
-      await page.waitForTimeout(2000);
-      await page.evaluate(() => { const B = window.gameEye.battle(); B.input.fwd = 0; B.input.cast = 0; });
+      if (d.mobile) { await page.evaluate(() => { const B = window.gameEye.battle(); B.input.cast = 0; }); } else { await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW'); await page.keyboard.press('Digit1'); }
       await page.waitForTimeout(350); await shot('15-battle-cast');
       await page.evaluate(() => window.gameEye.app.giveOrder('charge')); await page.waitForTimeout(3000); await shot('16-battle-charge');
       step('battle state', (await eye()).battle?.hero);
@@ -90,6 +89,13 @@ try {
     await shot('19-battle-' + N);
     await page.evaluate(() => { const B = window.gameEye.battle(); B.input.cast = 0; });
     await page.waitForTimeout(300); await shot('20-battle-' + N + '-chain');
+    // monster bands: Oathwild's own monster bodies baked into the army tiers
+    for (const band of (arg('bands', 'goblins,dead') || '').split(',').filter(Boolean)) {
+      await page.goto(`${base}?battle=300&band=${band}`);
+      const t1 = Date.now(); await waitMode('battle', 300000); step(`${band} battle load ms`, Date.now() - t1);
+      await page.evaluate(() => window.gameEye.app.giveOrder('charge')); await page.keyboard.down('KeyW').catch(() => {}); await page.waitForTimeout(3500); await page.keyboard.up('KeyW').catch(() => {});
+      await shot('21-battle-' + band);
+    }
     rec.frames = m; rec.soldiers = (await eye()).battle?.soldiers;
     rec.errors = errors; console.log(d.name, 'errors', errors.length, errors.slice(0, 8));
     out.push(rec);

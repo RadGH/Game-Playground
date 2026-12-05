@@ -5,7 +5,7 @@
 //     position  Float32 ×3  vertex − center (small numbers: precise on the GPU)
 //     morph     Float32 ×3  how far the vertex moves to sit on the PARENT patch's surface (geomorph target − position)
 //     normal / normalC  Int8 ×3  this patch's normal / the parent's normal at that spot
-//     color / colorC    Uint8 ×3 this patch's ground colour / the parent's
+//     color / colorC    Uint8 ×4 this patch's ground colour + forest canopy (alpha) / the parent's
 //     hh        Float32 ×2  true height above sea (not clamped at the sea) here / the parent's — the shader draws sea
 //                           where it is below 0, so the coast is sharp at any distance
 //     edge      Uint8       which patch sides a vertex lies on (1 = u-min, 2 = u-max, 4 = v-min, 8 = v-max; 16 = skirt)
@@ -60,8 +60,8 @@ export function buildPatch(gen, node, N) {
   const hs = nodeSize(R, level) / N;                           // nominal metres between vertices
   const G = N + 1 + 2 * B;
   const P = new Float64Array(G * G * 3), PC = new Float64Array(G * G * 3), D = new Float64Array(G * G * 3);
-  const HF = new Float64Array(G * G), HC = new Float64Array(G * G), COL = new Float32Array(G * G * 3), COL2 = new Float32Array(G * G * 3);
-  const d = [0, 0, 0], h3 = [0, 0, 0], c3 = [0, 0, 0];
+  const HF = new Float64Array(G * G), HC = new Float64Array(G * G), COL = new Float32Array(G * G * 4), COL2 = new Float32Array(G * G * 4);
+  const d = [0, 0, 0], h3 = [0, 0, 0], c3 = [0, 0, 0, 0];
   for (let b = -B; b <= N + B; b++) for (let a = -B; a <= N + B; a++) {
     const g = (b + B) * G + (a + B);
     faceDir(f, u0 + a * du, v0 + b * du, d);
@@ -75,10 +75,10 @@ export function buildPatch(gen, node, N) {
     // the colour as this patch shows it (rivers, roads, towns by how much of a spacing they cover) and as the parent
     // shows it (twice the spacing) — the parent's colours are read only at even points
     gen.colorAt(d[0], d[1], d[2], h3[2], c3, hs);
-    COL[g * 3] = c3[0]; COL[g * 3 + 1] = c3[1]; COL[g * 3 + 2] = c3[2];
+    COL[g * 4] = c3[0]; COL[g * 4 + 1] = c3[1]; COL[g * 4 + 2] = c3[2]; COL[g * 4 + 3] = c3[3] || 0;
     if (((a + B) & 1) === 0 && ((b + B) & 1) === 0) {
       gen.colorAt(d[0], d[1], d[2], h3[2], c3, hs * 2);
-      COL2[g * 3] = c3[0]; COL2[g * 3 + 1] = c3[1]; COL2[g * 3 + 2] = c3[2];
+      COL2[g * 4] = c3[0]; COL2[g * 4 + 1] = c3[1]; COL2[g * 4 + 2] = c3[2]; COL2[g * 4 + 3] = c3[3] || 0;
     }
   }
   const gi = (a, b) => (b + B) * G + (a + B);
@@ -87,7 +87,7 @@ export function buildPatch(gen, node, N) {
   const V = N + 1, nv = patchVertexCount(N);
   const position = new Float32Array(nv * 3), morph = new Float32Array(nv * 3);
   const normal = new Int8Array(nv * 3), normalC = new Int8Array(nv * 3);
-  const color = new Uint8Array(nv * 3), colorC = new Uint8Array(nv * 3);
+  const color = new Uint8Array(nv * 4), colorC = new Uint8Array(nv * 4);
   const hh = new Float32Array(nv * 2), edge = new Uint8Array(nv);
 
   const nrm = (arr, g1, g2, g3, g4, out) => {                 // (p[g2] − p[g1]) × (p[g4] − p[g3]), normalised
@@ -98,10 +98,10 @@ export function buildPatch(gen, node, N) {
     out[0] = x / l; out[1] = y / l; out[2] = z / l; return out;
   };
   const tent = (a, b, st, out, C = COL) => {                    // [1 2 1] × [1 2 1] / 16 colour filter at stride st
-    out[0] = out[1] = out[2] = 0;
+    out[0] = out[1] = out[2] = out[3] = 0;
     for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
       const w = (x === 0 ? 2 : 1) * (y === 0 ? 2 : 1) / 16, g = gi(a + x * st, b + y * st);
-      out[0] += C[g * 3] * w; out[1] += C[g * 3 + 1] * w; out[2] += C[g * 3 + 2] * w;
+      out[0] += C[g * 4] * w; out[1] += C[g * 4 + 1] * w; out[2] += C[g * 4 + 2] * w; out[3] += C[g * 4 + 3] * w;
     }
     return out;
   };
@@ -110,7 +110,7 @@ export function buildPatch(gen, node, N) {
   const cNrm = (a, b, out) => nrm(PC, gi(a - 2, b), gi(a + 2, b), gi(a, b - 2), gi(a, b + 2), out);
   const cCol = (a, b, out) => tent(a, b, 2, out, COL2);
   const cH = (a, b) => HC[gi(a, b)];
-  const n1 = [0, 0, 0], n2 = [0, 0, 0], p1 = [0, 0, 0], p2 = [0, 0, 0], k1 = [0, 0, 0], k2 = [0, 0, 0];
+  const n1 = [0, 0, 0], n2 = [0, 0, 0], p1 = [0, 0, 0], p2 = [0, 0, 0], k1 = [0, 0, 0, 0], k2 = [0, 0, 0, 0];
   let minH = Infinity, maxH = -Infinity, rad = 0;
 
   const put = (v, a, b) => {
@@ -121,7 +121,7 @@ export function buildPatch(gen, node, N) {
     nrm(P, gi(a - 1, b), gi(a + 1, b), gi(a, b - 1), gi(a, b + 1), n1);
     normal[v * 3] = Math.round(n1[0] * 127); normal[v * 3 + 1] = Math.round(n1[1] * 127); normal[v * 3 + 2] = Math.round(n1[2] * 127);
     tent(a, b, 1, k1);
-    color[v * 3] = Math.round(k1[0] * 255); color[v * 3 + 1] = Math.round(k1[1] * 255); color[v * 3 + 2] = Math.round(k1[2] * 255);
+    for (let c = 0; c < 4; c++) color[v * 4 + c] = Math.round(k1[c] * 255);
     hh[v * 2] = HF[g];
     // the parent's values at this spot
     const ea = (a & 1) === 0, eb = (b & 1) === 0;
@@ -132,12 +132,12 @@ export function buildPatch(gen, node, N) {
       cPos(a1, b1, p1); cPos(a2, b2, p2); p1[0] = (p1[0] + p2[0]) / 2; p1[1] = (p1[1] + p2[1]) / 2; p1[2] = (p1[2] + p2[2]) / 2;
       cNrm(a1, b1, n2); const nx = n2[0], ny = n2[1], nz = n2[2]; cNrm(a2, b2, n2); n2[0] += nx; n2[1] += ny; n2[2] += nz;
       const l = Math.hypot(n2[0], n2[1], n2[2]) || 1; n2[0] /= l; n2[1] /= l; n2[2] /= l;
-      cCol(a1, b1, k2); const r0 = k2[0], g0 = k2[1], b0 = k2[2]; cCol(a2, b2, k2); k2[0] = (k2[0] + r0) / 2; k2[1] = (k2[1] + g0) / 2; k2[2] = (k2[2] + b0) / 2;
+      cCol(a1, b1, k2); const r0 = k2[0], g0 = k2[1], b0 = k2[2], a0 = k2[3]; cCol(a2, b2, k2); k2[0] = (k2[0] + r0) / 2; k2[1] = (k2[1] + g0) / 2; k2[2] = (k2[2] + b0) / 2; k2[3] = (k2[3] + a0) / 2;
       hc = (cH(a1, b1) + cH(a2, b2)) / 2;
     }
     morph[v * 3] = p1[0] - center[0] - px; morph[v * 3 + 1] = p1[1] - center[1] - py; morph[v * 3 + 2] = p1[2] - center[2] - pz;
     normalC[v * 3] = Math.round(n2[0] * 127); normalC[v * 3 + 1] = Math.round(n2[1] * 127); normalC[v * 3 + 2] = Math.round(n2[2] * 127);
-    colorC[v * 3] = Math.round(k2[0] * 255); colorC[v * 3 + 1] = Math.round(k2[1] * 255); colorC[v * 3 + 2] = Math.round(k2[2] * 255);
+    for (let c = 0; c < 4; c++) colorC[v * 4 + c] = Math.round(k2[c] * 255);
     hh[v * 2 + 1] = hc;
     edge[v] = (a === 0 ? 1 : 0) | (a === N ? 2 : 0) | (b === 0 ? 4 : 0) | (b === N ? 8 : 0);
     const hv = seaClamp ? Math.max(HF[g], 0) : HF[g], hcv = seaClamp ? Math.max(hc, 0) : hc;
@@ -151,11 +151,12 @@ export function buildPatch(gen, node, N) {
   const ring = perimeter(N);
   for (let k = 0; k < ring.length; k++) {
     const [a, b] = ring[k], src = b * V + a, v = V * V + k, g = gi(a, b);
+    color[v * 4 + 3] = color[src * 4 + 3]; colorC[v * 4 + 3] = colorC[src * 4 + 3];
     for (let c = 0; c < 3; c++) {
       position[v * 3 + c] = position[src * 3 + c] - D[g * 3 + c] * depth;
       morph[v * 3 + c] = morph[src * 3 + c];
       normal[v * 3 + c] = normal[src * 3 + c]; normalC[v * 3 + c] = normalC[src * 3 + c];
-      color[v * 3 + c] = color[src * 3 + c]; colorC[v * 3 + c] = colorC[src * 3 + c];
+      color[v * 4 + c] = color[src * 4 + c]; colorC[v * 4 + c] = colorC[src * 4 + c];
     }
     hh[v * 2] = hh[src * 2]; hh[v * 2 + 1] = hh[src * 2 + 1];
     edge[v] = edge[src] | 16;

@@ -34,6 +34,8 @@
     "skeleton_archer": { "name": "Skeleton Archer",  "tier": 1, "side": "foe", "oathwild": "skeleton_archer",  "reach": 1.4, "aim": 0.45, "breakAt": 0.1,
                          "look": { "fal": "skeleton-warrior", "height": 1.8, "fallback": { "body": "male", "set": "cloth", "weapon": "wpn_bow_yew", "faction": "stonehollow" } } },
     "vale_wolf":       { "name": "Vale Wolf",        "tier": 1, "side": "foe", "oathwild": "vale_wolf",        "reach": 1.3, "breakAt": 0.45, "beast": true, "spacing": 1.7,
-                         "look": { "fal": "wolf", "height": 1.1, "fallback": { "body": "mixed", "set": "leather", "weapon": "sword_arming", "faction": "stonehollow" } } }
+                         "look": { "fal": "wolf", "height": 1.1, "fallback": { "body": "mixed", "set": "leather", "weapon": "sword_arming", "faction": "stonehollow" } } },
+    "drake_whelp":     { "name": "Drake Whelp",      "tier": 2, "side": "foe", "oathwild": "drake_whelp",      "reach": 1.6, "breakAt": 0.2, "beast": true, "spacing": 1.8,
+                         "look": { "fal": "drake", "height": 1.5, "fallback": { "body": "male", "set": "leather", "weapon": "sword_arming", "faction": "stonehollow" } } }
   }
 }

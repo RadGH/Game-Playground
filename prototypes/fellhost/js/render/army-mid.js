@@ -45,7 +45,10 @@ ${DITHER_GLSL}`)
       .replace('void main() {', `void main() {
   if (vFade < 0.999 && fhHash(gl_FragCoord.xy) >= vFade) discard;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vTint.rgb * 1.9, vTeam * 0.85);
+  // livery: Tabard paints a faction's colours on capes / tabards / shields in its own shader at draw time, which a
+  // bake cannot keep, so the side's colour is laid back on from the cloth's brightness (any base colour can become any side)
+  float fhL = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vTint.rgb * (0.45 + fhL * 2.1), vTeam * 0.9);
   float fhChar = clamp(vTint.a, 0.0, 1.0);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.055, 0.05), fhChar * 0.85);
   if (uTeamOnly > 0.5) diffuseColor.rgb = vec3(vTeam);`)

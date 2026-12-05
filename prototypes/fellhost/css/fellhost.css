@@ -143,7 +143,7 @@ section.fh-create > .fh-create { position: absolute; inset: calc(68px + var(--fh
 .fh-touch-battle .uk-tb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--cd, 0%); background: rgba(0, 0, 0, .6); }
 .fh-touch-battle .uk-tb-big { grid-column: 3; grid-row: 1 / span 2; width: 88px; height: 88px; font-size: 16px; }
 .fh-touch-battle .uk-tb.fh-nomana span { color: var(--fh-blue); }
-@media (pointer: coarse) { .fh-hud-battle .fh-bars { bottom: auto; top: calc(124px + var(--fh-safe-t)); width: min(260px, 60%); } }
+@media (pointer: coarse) { .fh-hud-battle .fh-bars { bottom: auto; top: calc(178px + var(--fh-safe-t)); width: min(260px, 60%); } .fh-orders .fh-chip { padding: 0 10px; font-size: 13px; } }
 
 /* ---------------------------------------------------------------- windows (kit windows in Fellhost's look) */
 .uk-win h2 { font-family: var(--fh-head); color: var(--fh-gold); }
@@ -211,3 +211,48 @@ section.fh-results { position: absolute; inset: 0; overflow-y: auto; overscroll-
 .fh-res-grid > .fh-sec { padding: 14px; border-radius: 14px; background: var(--fh-panel); border: 1px solid var(--fh-line); }
 .fh-res-go { display: flex; justify-content: center; }
 @media (min-width: 900px) { .fh-res-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+
+/* ---------------------------------------------------------------- fixes after the first browser look */
+[hidden] { display: none !important; }
+section.fh-create.fh-screen { background: transparent; }
+.fh-train-list { align-content: start; }
+.fh-create-view { background: transparent; }
+.fh-title-small .wn-open { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--fh-line); background: linear-gradient(#3a3022, #2c241a); color: var(--fh-ink); font: 700 15px var(--fh-font); cursor: pointer; }
+
+/* a window is open: what is behind it steps back (no text reads through it) */
+.fh-behind { visibility: hidden; }
+.uk-toasts { top: calc(64px + var(--fh-safe-t)) !important; }
+@media (pointer: coarse) { body[data-mode="battle"] .uk-toasts { top: calc(292px + var(--fh-safe-t)) !important; } }
+
+/* the dragon: a boss bar that floats over the field (lessons 68: it never pushes anything) */
+.fh-boss { position: absolute; top: calc(122px + var(--fh-safe-t)); left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); display: grid; gap: 4px; justify-items: center; pointer-events: none; }
+.fh-boss b { font: 700 20px var(--fh-head); color: #ffb36b; text-shadow: 0 2px 6px #000; letter-spacing: .06em; }
+.fh-boss .fh-bar { width: 100%; height: 18px; border: 1px solid #000; }
+.fh-boss .fh-bar > i { background: linear-gradient(90deg, #7a1d12, #e2542c) !important; }
+.fh-boss .fh-bar span { position: absolute; inset: 0; display: grid; place-items: center; font: 800 12px var(--fh-font); color: #fff; text-shadow: 0 1px 2px #000; }
+@media (pointer: coarse) { .fh-boss { top: calc(232px + var(--fh-safe-t)); } }
+.fh-dragon-line { margin: 0 0 12px; font-size: 17px; }
+.fh-dragon-win .uk-win-head h2 { color: #ffb36b; }
+
+/* ---------------------------------------------------------------- playing with friends */
+section.fh-online, section.fh-lobby { background: radial-gradient(circle at 50% 0%, #2c2318, #100d09 70%); }
+.fh-online { position: absolute; inset: calc(68px + var(--fh-safe-t)) 0 0 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 12px; align-content: start; padding: 12px calc(14px + var(--fh-safe-r)) calc(20px + var(--fh-safe-b)) calc(14px + var(--fh-safe-l)); max-width: 980px; margin: 0 auto; }
+.fh-card { padding: 14px; border-radius: 14px; background: var(--fh-panel); border: 1px solid var(--fh-line); }
+.fh-online-modes { display: grid; gap: 8px; }
+.fh-online-modes .fh-btn { flex-direction: column; min-height: 64px; }
+.fh-online-modes .fh-btn small { margin: 0; }
+.fh-code { max-width: 140px; text-transform: uppercase; letter-spacing: .3em; font-size: 22px; text-align: center; }
+.fh-room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fh-room { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--fh-line); background: var(--fh-panel2); color: var(--fh-ink); cursor: pointer; font: 500 14px var(--fh-font); }
+.fh-room b { font-size: 16px; } .fh-room span { color: var(--fh-dim); grid-column: 1; } .fh-room em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font: 700 18px var(--fh-head); color: #f0c66d; font-style: normal; letter-spacing: .15em; }
+.fh-net { gap: 6px; font-size: 13px; }
+.fh-net i { width: 10px; height: 10px; border-radius: 50%; background: #8a8070; }
+.fh-net-online i { background: var(--fh-good); } .fh-net-reconnecting i, .fh-net-connecting i { background: #f0c66d; } .fh-net-closed i { background: var(--fh-bad); }
+.fh-room-card { display: grid; gap: 10px; justify-items: start; padding: 14px; border-radius: 14px; background: var(--fh-panel); border: 1px solid var(--fh-line); }
+.fh-room-card h3 { margin: 6px 0 0; font: 700 15px var(--fh-head); color: var(--fh-gold); }
+.fh-code-big { font: 700 48px var(--fh-head); letter-spacing: .3em; color: #f0c66d; }
+.fh-qr { width: 168px; height: 168px; background: #fff; border-radius: 8px; overflow: hidden; }
+.fh-qr svg { width: 100%; height: 100%; display: block; }
+.fh-seats { width: 100%; }
+.fh-lobby-go { justify-content: center; }
+@media (min-width: 760px) { .fh-online-modes { grid-template-columns: 1fr 1fr; } }

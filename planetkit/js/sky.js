@@ -6,26 +6,57 @@ import { SKY_VS, SKY_FS, CLOUD_VS, CLOUD_FS, STAR_VS, STAR_FS } from './shaders.
 import { makeRng } from './noise.js';
 import { faceDir } from './sphere.js';
 
-export function createSky({ atmo, tier }) {
+export function createSky({ atmo, tier, half = false }) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+  const uniforms = { ...atmo, uInvProj: { value: new THREE.Matrix4() }, uCamRot: { value: new THREE.Matrix3() }, uMoon: { value: new THREE.Vector4(0, 0, 1e12, 1) }, uSunSize: { value: 0.0105 } };
   const mat = new THREE.ShaderMaterial({
     vertexShader: SKY_VS, fragmentShader: SKY_FS,
     defines: { ATMO_STEPS: tier.skySteps, ATMO_STEP_LEN: '1.0' },
-    uniforms: { ...atmo, uInvProj: { value: new THREE.Matrix4() }, uCamRot: { value: new THREE.Matrix3() }, uMoon: { value: new THREE.Vector4(0, 0, 1e12, 1) }, uSunSize: { value: 0.0105 } },
+    uniforms,
     // drawn with the solid things, AFTER the ground (renderOrder 5) on the far plane: only the pixels the ground left
     // empty pay for the air (on the ground that is most of the work saved); it blends over the stars and the moon
     depthTest: true, depthFunc: THREE.LessEqualDepth, depthWrite: false, transparent: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendEquation: THREE.AddEquation,
   });
-  const mesh = new THREE.Mesh(g, mat);
+  // half resolution (M3.5): the air is worked out on a picture half as wide and high (a quarter of the pixels) before
+  // the frame, and the far-plane pass only looks it up — the sky is smooth, so nobody sees the difference
+  let rt = null, rtScene = null, rtCam = null, comp = null;
+  if (half) {
+    const rmat = new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, defines: { ATMO_STEPS: tier.skySteps, ATMO_STEP_LEN: '1.0' }, uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false });
+    rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    rtScene = new THREE.Scene(); rtCam = new THREE.Camera();
+    const rm = new THREE.Mesh(g, rmat); rm.frustumCulled = false; rtScene.add(rm);
+    comp = new THREE.ShaderMaterial({
+      uniforms: { uSky: { value: rt.texture }, uPix: { value: new THREE.Vector2(1, 1) } },
+      vertexShader: 'void main() { vec2 p = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0); gl_Position = vec4(p, 1.0, 1.0); }',
+      fragmentShader: /* glsl */`
+uniform sampler2D uSky; uniform vec2 uPix;
+void main() {
+  gl_FragColor = texture2D(uSky, gl_FragCoord.xy * uPix);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`,
+      depthTest: true, depthFunc: THREE.LessEqualDepth, depthWrite: false, transparent: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendEquation: THREE.AddEquation,
+    });
+  }
+  const mesh = new THREE.Mesh(g, half ? comp : mat);
   mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.name = 'sky';
   return {
-    mesh,
+    mesh, material: mat,
     update(camera, moonRel, moonR) {
       mat.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse);
       mat.uniforms.uCamRot.value.setFromMatrix4(camera.matrixWorld);
       mat.uniforms.uMoon.value.set(moonRel[0], moonRel[1], moonRel[2], moonR);
+    },
+    /** Before the frame: the half-size sky picture (nothing to do at full size). */
+    prepare(renderer) {
+      if (!half || !mesh.visible) return;
+      const sz = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(1, Math.ceil(sz.x / 2)), h = Math.max(1, Math.ceil(sz.y / 2));
+      if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+      comp.uniforms.uPix.value.set(1 / sz.x, 1 / sz.y);
+      const prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(rtScene, rtCam); renderer.setRenderTarget(prev);
     },
   };
 }

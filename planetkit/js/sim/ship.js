@@ -154,6 +154,7 @@ export function step(s, ctl, h, env) {
     if (r2 < gr) {
       s.p = [dir[0] * gr, dir[1] * gr, dir[2] * gr];
       const vr = dot(s.v, dir);
+      if (vr < -1 && afloat) { s.splashT = s.t; s.splashV = -vr; }          // hit the water (the page rings it)
       if (vr < 0) { s.impact = -vr; if (-vr > C.crashSpeed) s.hardLandings++; s.v = [s.v[0] - dir[0] * vr, s.v[1] - dir[1] * vr, s.v[2] - dir[2] * vr]; }
       const k = Math.max(0, 1 - 3 * h);                                     // ground friction
       s.v = [s.v[0] * k, s.v[1] * k, s.v[2] * k];

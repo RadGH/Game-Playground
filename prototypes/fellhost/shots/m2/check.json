@@ -1,0 +1,158 @@
+[
+ {
+  "device": "desktop",
+  "load": 12738,
+  "afterBreath": {
+   "hero": {
+    "x": 0.21022967810191112,
+    "z": -35.356958040989234,
+    "yaw": 0,
+    "hp": 420,
+    "max": 420,
+    "alive": true,
+    "mana": 80,
+    "maxMana": 80,
+    "cds": [
+     0,
+     0,
+     0
+    ],
+    "maxCds": [
+     2.5,
+     10,
+     9
+    ],
+    "costs": [
+     10,
+     19,
+     16
+    ],
+    "basicCd": 0,
+    "dodgeCd": 0,
+    "casting": 0,
+    "mounted": true
+   },
+   "yours": 300,
+   "foes": 46,
+   "soldiers": 348,
+   "time": 15.10000000000008,
+   "ended": false,
+   "who": "all",
+   "frames": {
+    "fps": 104.02038799604725,
+    "frameMs": 9.613499999999998,
+    "p95Ms": 12.799999999999272,
+    "cpuMs": 9.142833332419395,
+    "cpuP95": 12.299999982118607,
+    "draws": 448,
+    "triangles": 818597,
+    "near": 17,
+    "mid": 75,
+    "far": 0
+   },
+   "dragon": {
+    "name": "Ashfang",
+    "state": "breathe",
+    "hp": 2308,
+    "max": 2400,
+    "x": -32,
+    "y": 13,
+    "z": -37
+   }
+  },
+  "chainOnDragon": {
+   "hp0": 416,
+   "hp1": 385,
+   "ok": true
+  },
+  "result": {
+   "won": true,
+   "foesBeaten": 47
+  },
+  "errors": []
+ },
+ {
+  "device": "phone",
+  "load": 8350,
+  "afterBreath": {
+   "hero": {
+    "x": -0.24459584786631056,
+    "z": -35.769570960857905,
+    "yaw": 0,
+    "hp": 420,
+    "max": 420,
+    "alive": true,
+    "mana": 80,
+    "maxMana": 80,
+    "cds": [
+     0,
+     0,
+     0
+    ],
+    "maxCds": [
+     2.5,
+     10,
+     9
+    ],
+    "costs": [
+     10,
+     19,
+     16
+    ],
+    "basicCd": 0,
+    "dodgeCd": 0,
+    "casting": 0,
+    "mounted": true
+   },
+   "yours": 300,
+   "foes": 46,
+   "soldiers": 348,
+   "time": 15.350000000000083,
+   "ended": false,
+   "who": "all",
+   "frames": {
+    "fps": 215.64892355245667,
+    "frameMs": 4.6371666666666655,
+    "p95Ms": 6.599999999998545,
+    "cpuMs": 4.262000000923872,
+    "cpuP95": 6.199999988079071,
+    "draws": 199,
+    "triangles": 298817,
+    "near": 6,
+    "mid": 37,
+    "far": 19
+   },
+   "dragon": {
+    "name": "Ashfang",
+    "state": "breathe",
+    "hp": 2312,
+    "max": 2400,
+    "x": -27,
+    "y": 13,
+    "z": -38
+   }
+  },
+  "chainOnDragon": {
+   "hp0": 602,
+   "hp1": 387,
+   "ok": true
+  },
+  "frames": {
+   "fps": 448.56459330143593,
+   "frameMs": 2.2293333333333307,
+   "p95Ms": 2.6000000000058208,
+   "cpuMs": 1.8588333330551783,
+   "cpuP95": 2.100000023841858,
+   "draws": 59,
+   "triangles": 100639,
+   "near": 0,
+   "mid": 0,
+   "far": 0
+  },
+  "result": {
+   "won": true,
+   "foesBeaten": 47
+  },
+  "errors": []
+ }
+]

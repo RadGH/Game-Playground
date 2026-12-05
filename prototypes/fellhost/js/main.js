@@ -20,7 +20,7 @@ import { createReporter, openReport } from '../../../uikit/js/report.js';
 import { createTouchControls, createStick } from '../../../uikit/js/touch.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { loadRules } from './rules.js';
-import { worldMap, newWorld, bandStrength, troopPower, removeParty, shrinkParty, pullBack as simPullBack, placeAtTown, terrainAt, rngNext } from './sim/overworld.js';
+import { worldMap, newWorld, bandStrength, troopPower, removeParty, shrinkParty, pullBack as simPullBack, placeAtTown, terrainAt, rngNext, dragonBattle, afterDragon } from './sim/overworld.js';
 import { newCompany, companySize as cSize, payDay, healDay, applyBattle } from './sim/company.js';
 import { SAVE_KEY, makeSave, loadSave, writeSave, describeSaves, loadSettings, writeSettings, clearSave } from './save.js';
 import { createScreens } from './ui/screens.js';
@@ -28,6 +28,7 @@ import { createMapPlay } from './play/map-play.js';
 import { createBattlePlay, ORDER_LIST, WHO } from './play/battle-play.js';
 import { heroCharacter } from './render/hero-look.js';
 import { BATTLE_KEYS, MAP_KEYS } from './keys.js';
+import { createOnline } from './play/online.js';
 
 const url = p => new URL(p, import.meta.url);
 const bootText = document.getElementById('boot-text'), bootFill = document.getElementById('boot-fill');
@@ -77,7 +78,7 @@ const app = {
   get quality() { return qualityNow(); },
   device: touchDevice ? 'touch' : 'keys',
   sound(id) { if (settings.sound) sfx?.cue(id); },
-  toast(text, kind = '', ms) { toasts.toast(text, kind, ms); },
+  toast(text, kind = "", ms) { toasts(text, kind, ms); },
   hint(id) { if (app.device === 'touch') return ''; let t = app.mode === 'battle' ? 'battle' : 'map'; if (!(id in keys[t])) t = t === 'map' ? 'battle' : 'map'; if (!(id in keys[t])) return ''; return bindings[t].hint(keys[t], id, app.device === 'pad' ? 'pad' : 'keys'); },
   pause(on) { app.paused = !!on || windows.count() > 0; },
   bannerColor: f => FACTIONS[f]?.colors?.primary || '#c22c33',
@@ -97,11 +98,14 @@ const app = {
 };
 const screens = createScreens(app);
 app.screens = screens;
+app.online = createOnline(app);
 
 // ------------------------------------------------------------------ saving
 app.saveNow = () => {
   if (!app.company || app.noSave) return;
-  writeSave(makeSave(app.company, app.world, Date.now()));
+  const w = app.world?.online ? (app.soloWorld ||= newWorld((Date.now() % 100000) + 1, R.world)) : app.world;   // lint-ok: a seed picked once for a company made for online play
+  if (!w) return;
+  writeSave(makeSave(app.company, w, Date.now()));
   lastSaveAt = performance.now();
   app.cloud?.saveSoon?.();
 };
@@ -110,12 +114,15 @@ function loadGame(s) { app.company = s.company; app.world = s.world; app.map = w
 
 // ------------------------------------------------------------------ modes
 function stopModes() { mapPlay?.dispose(); mapPlay = null; app.map3d = null; if (battle) { battle.dispose(); battle = null; } preview = null; touch.hide(); }
+app.goOnline = () => { stopModes(); if (app.world && !app.world.online) app.soloWorld = app.world; };
 app.toTitle = async () => {
+  app.online.closeAll();
+  if (app.world?.online) app.world = app.soloWorld || null;
   stopModes(); app.mode = 'title'; screens.title();
   // the painted map turning slowly behind the title
   const seed = loadSave()?.world?.seed || 1;
   if (!app.company) { app.world = newWorld(seed, R.world); app.map = worldMap(seed, R.world); }
-  try { mapPlay = await createMapPlay(app, { progress: bootSay }); mapPlay.backdrop = true; } catch (e) { console.warn('[fellhost] map backdrop', e); }
+  try { const mp = await createMapPlay(app, { progress: bootSay }); mp.backdrop = true; mp.seed = app.map.seed; if (app.mode === 'title' && !mapPlay) mapPlay = mp; else mp.dispose(); } catch (e) { console.warn('[fellhost] map backdrop', e); }
 };
 app.continueGame = async () => { const s = loadSave(); if (!s) return; loadGame(s); await app.toMap(); };
 app.newCompanyScreen = async () => {
@@ -129,11 +136,12 @@ app.beginCompany = async st => {
   app.company.hero.mount = st.mount;
   app.world = newWorld(seed, R.world); app.map = worldMap(seed, R.world);
   app.saveNow();
+  if (app.pendingOnline) { app.pendingOnline = false; app.online.open(); return; }
   await app.toMap();
   app.toast(`${app.company.name}'s company rides out from ${app.map.towns.find(t => t.id === app.world.lastTown)?.name}`, 'good', 3500);
 };
 app.toMap = async () => {
-  if (mapPlay?.backdrop) { mapPlay.backdrop = false; }
+  if (mapPlay?.backdrop && mapPlay.seed === app.map.seed) { mapPlay.backdrop = false; }
   else { stopModes(); screens.loading('Unrolling the map', 0.1); mapPlay = await createMapPlay(app, { progress: (t, p) => screens.loading(t, p) }); }
   if (battle) { battle.dispose(); battle = null; }
   app.mode = 'map'; app.map3d = mapPlay.view;
@@ -174,32 +182,47 @@ app.fight = async pid => {
   await startBattle({ band: { ...p.troops }, partyId: pid, kind: p.kind, terrain: terrainAt(app.map, app.world.player.x, app.world.player.z), seed: (rngNext(app.world) * 1e9) | 0 });
 };
 
+app.dragonMeet = why => { app.pause(true); app.sound('dragon.roar'); screens.dragonMeet({ ...dragonBattle(app.world, R.world), place: R.world.dragon.place }, why); };
+app.rideFromDragon = () => { afterDragon(app.world, app.map, R.world, false); app.pause(false); app.saveNow(); };
+app.fightDragon = async D => { await startBattle({ band: { ...D.troops }, kind: 'dragon', terrain: 'burnt', seed: (rngNext(app.world) * 1e9) | 0, dragon: { name: D.name, hp: D.hp } }); };
+
 // ------------------------------------------------------------------ battle
-async function startBattle({ band, partyId = null, kind = 'reavers', terrain = 'meadow', seed = 1 }) {
+async function startBattle({ band, partyId = null, kind = 'reavers', terrain = 'meadow', seed = 1, dragon = null, net = null }) {
   stopModes(); app.mode = 'loading'; app.pause(false);
+  renderer.shadowMap.enabled = false;   // the map view turns shadows on for desktop; the battle measured its 600 soldiers without them
   screens.loading('Laying out the field', 0);
-  battle = await createBattlePlay(app, { band, partyId, terrain, seed, progress: (t, p) => screens.loading(t, p) });
+  battle = await createBattlePlay(app, { band, partyId, terrain, seed, dragon, net, progress: (t, p) => screens.loading(t, p) });
   battle.kind = kind;
   battle.input.camYaw = 0;
   app.mode = 'battle';
   screens.battleHud(battle); touch.showBattle();
-  app.toast('Your troops hold. Give an order, or lead the way.', '', 3500);
-  battle.onEnd(r => endBattle(r));
+  app.toast(dragon ? `${dragon.name} circles above. Spread out when he marks the ground!` : 'Your troops hold. Give an order, or lead the way.', dragon ? 'bad' : '', 3500);
+  if (!net) battle.onEnd(r => endBattle(r));
   return battle;
 }
+app.showResults = (out, extra) => {
+  stopModes(); app.mode = 'results';
+  app.sound(out.won ? 'victory.horn' : 'crowd.groan');
+  screens.results(out, extra);
+  app.lastResult = { won: out.won, out, foesBeaten: out.foesBeaten };
+}
 app.startBattle = startBattle;
+Object.defineProperty(app, 'currentBattle', { get: () => battle });
+Object.defineProperty(app, 'mapPlayNow', { get: () => mapPlay });
 app.giveOrder = what => { if (!battle) return; const n = battle.order(what); const o = ORDER_LIST.find(x => x.id === what); const w = WHO.find(x => x.id === battle.who); app.toast(n ? `${w.name}: ${o.name}` : `No ${w.name.toLowerCase()} left to hear you`, n ? '' : 'bad', 1400); };
 app.cycleWho = () => { if (!battle) return; const k = WHO.findIndex(w => w.id === battle.who); battle.setWho(WHO[(k + 1) % WHO.length].id); app.sound('ui.tab'); screens.updateBattleHud(battle); };
 app.leaveField = async () => { if (!battle) return; if (await ask({ title: 'Leave the field?', text: 'Your company pulls back. Nobody is taken, but there are no spoils.', ok: 'Leave the field' })) battle.leave(); };
 app.refuse = l => { app.toast(l.why === 'mana' ? 'Not enough mana' : 'Not ready yet', 'bad', 900); };
-function endBattle({ won, retreated, battle: b, tally: t, F, partyId, band }) {
-  const bandName = R.world.bands[battle?.kind || 'reavers']?.name || 'The band';
+function endBattle({ won, retreated, battle: b, tally: t, F, partyId, band, dragon }) {
+  const bandName = dragon ? `${dragon.name}, the dragon of ${R.world.dragon.place}` : R.world.bands[battle?.kind || 'reavers']?.name || 'The band';
+  if (dragon && !won) retreated = true;        // a dragon takes no prisoners: a lost fight is a flight
   const c = app.company, rng = () => rngNext(app.world);
   const monsterIds = Object.keys(band).map(id => R.troops[id].oathwild || R.troops[id].monster).filter(Boolean);
   const level = Math.max(1, Math.round(app.world.day / 4) + 1);
-  const nItems = won ? (rng() < T.itemChance ? 1 : 0) + (t.foesBeaten > 80 && rng() < T.itemChance ? 1 : 0) : 0;
-  const loot = nItems ? R.rollLoot(rng, level, monsterIds.length ? monsterIds : ['road_thug'], nItems) : [];
-  const out = applyBattle(c, { won, retreated, field: F.field, fallen: t.fallen, foesBeaten: t.foesBeaten, loot }, R.troops, T, rng);
+  const nItems = won ? (dragon ? R.world.dragon.items : (rng() < T.itemChance ? 1 : 0) + (t.foesBeaten > 80 && rng() < T.itemChance ? 1 : 0)) : 0;
+  const loot = nItems ? R.rollLoot(rng, dragon ? level + 4 : level, monsterIds.length ? monsterIds : ['road_thug'], nItems) : [];
+  const out = applyBattle(c, { won, retreated, field: F.field, fallen: t.fallen, foesBeaten: t.foesBeaten, loot, bonusSilver: won && dragon ? R.world.dragon.silver : 0, bonusFoes: dragon ? 60 : 0 }, R.troops, T, rng);
+  if (dragon) afterDragon(app.world, app.map, R.world, won);
   // the band: gone when beaten, smaller when it won (the ones who fell are gone; the ones who ran come back)
   if (partyId != null) {
     if (won) removeParty(app.world, partyId);
@@ -211,7 +234,7 @@ function endBattle({ won, retreated, battle: b, tally: t, F, partyId, band }) {
   app.saveNow();
   stopModes(); app.mode = 'results';
   app.sound(won ? 'victory.horn' : 'crowd.groan');
-  screens.results(out, { field: F.field, foesFallen: t.foesFallen, foesFled: t.foesFled, retreated, bandName, townName });
+  screens.results(out, { field: F.field, foesFallen: t.foesFallen, foesFled: t.foesFled, retreated, bandName, townName, dragon });
   app.lastResult = { won, retreated, out, foesBeaten: t.foesBeaten };
 }
 app.saveAndQuit = () => { app.saveNow(); app.company = null; app.toTitle(); };
@@ -264,13 +287,13 @@ addEventListener('keydown', e => {
     for (let k = 0; k < 3; k++) if (is('battle', 'ab' + (k + 1))) { battle.input.cast = k; return; }
     if (is('battle', 'dodge')) { battle.input.dodge = true; return; }
     if (is('battle', 'attack')) e.preventDefault();
-  } else if (app.mode === 'map') {
+  } else if (app.mode === 'map' || app.mode === 'netmap') {
     if (is('map', 'menu')) { e.preventDefault(); screens.menu(); return; }
     if (is('map', 'company')) { screens.companyWin(); return; }
-    if (is('map', 'wait')) { e.preventDefault(); mapPlay?.toggleWait(); return; }
+    if (is('map', 'wait') && app.mode === 'map') { e.preventDefault(); mapPlay?.toggleWait(); return; }
     if (is('map', 'zoomIn')) app.map3d?.zoomBy(1 / 1.2);
     if (is('map', 'zoomOut')) app.map3d?.zoomBy(1.2);
-  } else if (e.code === 'Escape' && ['title', 'create', 'results'].includes(app.mode)) screens.menu();
+  } else if (e.code === 'Escape' && ['title', 'create', 'results', 'online', 'lobby'].includes(app.mode)) screens.menu();
 });
 addEventListener('keyup', e => held.delete(e.code));
 addEventListener('blur', () => held.clear());
@@ -317,6 +340,10 @@ function battleInput(dt) {
 const cv = renderer.domElement;
 let rdrag = null;
 cv.addEventListener('contextmenu', e => e.preventDefault());
+let netDown = null;
+cv.addEventListener('pointerdown', e => { if (app.mode === 'netmap') netDown = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointerup', e => { if (app.mode !== 'netmap' || !netDown || windows.count()) return; if (Math.hypot(e.clientX - netDown.x, e.clientY - netDown.y) < 12) app.online.tap(e.clientX, e.clientY); netDown = null; });
+cv.addEventListener('wheel', e => { if (app.mode !== 'netmap') return; e.preventDefault(); app.map3d?.zoomBy(e.deltaY > 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 cv.addEventListener('pointerdown', e => {
   if (app.mode !== 'battle' || e.pointerType === 'touch') return;
   app.device = 'keys';
@@ -355,17 +382,29 @@ const touch = (() => {
   };
 })();
 app.touchUpdate = h => touch.update(h);
+app.touch = touch;
 void createStick;
 
 // controller in menus: the d-pad walks the top window or the screen; in play the pad is the game's
 createPadNav({ layers: `${SHARED_LAYERS}, .uk-shade`, root: () => document.querySelector('#screens .fh-screen') || document.getElementById('hud'), keys: true,
-  busy: () => (app.mode === 'battle' || app.mode === 'map') && !windows.count() && !document.querySelector('.gdlg, .wn-modal, .cr-modal, .rgs-signin'),
+  busy: () => (app.mode === 'battle' || app.mode === 'map' || app.mode === 'netmap') && !windows.count() && !document.querySelector('.gdlg, .wn-modal, .cr-modal, .rgs-signin'),
   back: () => windows.back() });
+
+// While a window or a shared dialog is open, everything behind it is hidden from screen readers and can't take focus
+// (and the screen checks read only what is on top) — Overdrive Frame's way.
+const SHEETS = '.uk-shade, .wn-modal, .cr-modal, .gdlg-modal, .gdlg, .rgs-signin, .tune-panel';
+let sheetOpen = null;
+setInterval(() => {
+  const open = [...document.querySelectorAll(SHEETS)].some(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  if (open === sheetOpen) return; sheetOpen = open;
+  for (const id of ['screens', 'hud', 'labels']) { const el = document.getElementById(id); if (open) { el.setAttribute('aria-hidden', 'true'); el.inert = true; el.classList.add('fh-behind'); } else { el.removeAttribute('aria-hidden'); el.inert = false; el.classList.remove('fh-behind'); } }
+}, 120);
 
 // ------------------------------------------------------------------ the frame loop
 let last = performance.now(), hudT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (document.body.dataset.mode !== app.mode) document.body.dataset.mode = app.mode;   // (phone toasts sit lower in battle)
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const pad = readPad();
   if (app.mode === 'battle' && battle) {
@@ -375,9 +414,12 @@ function frame(now) {
   } else if ((app.mode === 'map' || app.mode === 'title') && mapPlay) {
     if (app.mode === 'title') { const w = app.world; w.player.sx = Math.sin(now / 9000) * 0.4; w.player.sz = -0.3; w.player.x += w.player.sx * dt * 3; w.player.z += w.player.sz * dt * 3; if (Math.abs(w.player.z) > app.map.size * 0.4) w.player.z = app.map.size * 0.3; mapPlay.view.update(dt, { player: { x: w.player.x, z: w.player.z, moving: false }, parties: [], hour: 9, day: 1 }); mapPlay.view.render(); }
     else mapPlay.frame(dt);
+  } else if (['netmap', 'lobby', 'online', 'results', 'loading'].includes(app.mode) && app.online.net) {
+    app.online.frame(dt);
+    if (app.mode === 'netmap') { hudT -= dt; if (hudT <= 0) { hudT = 0.25; screens.updateMapHud(); } }
   } else if (app.mode === 'create') { renderer.setClearColor('#14110d', 1); renderer.clear(); drawPreview(dt); }
   else if (app.mode === 'results' || app.mode === 'loading') { /* the screen covers the canvas */ }
-  if (pad && app.mode === 'map' && !windows.count()) { if (padEdge(pad, 'map', 'wait')) mapPlay?.toggleWait(); if (padEdge(pad, 'map', 'company')) screens.companyWin(); if (padEdge(pad, 'map', 'menu')) screens.menu(); }
+  if (pad && (app.mode === 'map' || app.mode === 'netmap') && !windows.count()) { if (padEdge(pad, 'map', 'wait')) mapPlay?.toggleWait(); if (padEdge(pad, 'map', 'company')) screens.companyWin(); if (padEdge(pad, 'map', 'menu')) screens.menu(); }
   if (pad) padPrev = pad.buttons.map(b => b.pressed);
 }
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); battle?.resize(innerWidth, innerHeight); mapPlay?.resize(innerWidth, innerHeight); });
@@ -407,11 +449,12 @@ window.gameEye = {
     screen: screens.current, mode: app.mode, paused: app.paused, quality: app.quality,
     company: app.company ? { name: app.company.name, cls: app.company.cls, silver: app.company.silver, troops: cSize(app.company), roster: app.company.roster } : null,
     world: app.world && app.mode !== 'title' ? { day: app.world.day, hour: Math.round(app.world.hour * 10) / 10, x: Math.round(app.world.player.x), z: Math.round(app.world.player.z), parties: app.world.parties.length } : null,
-    map: mapPlay?.state?.() || null, battle: battle?.state?.() || null, result: app.lastResult ? { won: app.lastResult.won, foesBeaten: app.lastResult.foesBeaten } : null,
+    map: mapPlay?.state?.() || null, battle: battle?.state?.() || null, online: app.online.state(), result: app.lastResult ? { won: app.lastResult.won, foesBeaten: app.lastResult.foesBeaten } : null,
   }),
   app, battle: () => battle,
   /** A test battle of n soldiers (n/2 a side): a mixed company against reavers. */
   async testBattle(n = 600, kind = 'reavers') {
+    if (kind === 'dragon') { if (!app.company) { app.company = newCompany({ name: 'Tester', cls: 'stormcaller', banner: 'redmarch', T }); app.world = newWorld(1, R.world); app.map = worldMap(1, R.world); } const per = Math.round(n / 2); app.company.roster = { spearman: { n: Math.round(per * 0.4), wounded: 0, xp: 0 }, bowman: { n: Math.round(per * 0.4), wounded: 0, xp: 0 }, rider: { n: per - 2 * Math.round(per * 0.4), wounded: 0, xp: 0 } }; app.noSave = true; const D = dragonBattle(app.world, R.world, () => 0.5); return startBattle({ band: D.troops, kind: 'dragon', terrain: 'burnt', seed: 7, dragon: { name: D.name, hp: D.hp } }); }
     const per = Math.round(n / 2);
     if (!app.company) { app.company = newCompany({ name: 'Tester', cls: 'stormcaller', banner: 'redmarch', T }); app.world = newWorld(1, R.world); app.map = worldMap(1, R.world); }
     app.company.roster = { spearman: { n: Math.round(per * 0.45), wounded: 0, xp: 0 }, bowman: { n: Math.round(per * 0.3), wounded: 0, xp: 0 }, rider: { n: per - Math.round(per * 0.45) - Math.round(per * 0.3), wounded: 0, xp: 0 } };
@@ -426,5 +469,5 @@ window.gameEye = {
 document.getElementById('boot')?.remove();
 requestAnimationFrame(frame);
 if (params.get('battle')) await window.gameEye.testBattle(+params.get('battle') || 600, params.get('band') || 'reavers');
-else await app.toTitle();
+else { await app.toTitle(); const code = params.get('code'); if (code && /^[A-Za-z]{4}$/.test(code)) app.online.openWithCode(code.toUpperCase()); }
 void clearSave; void bandStrength;

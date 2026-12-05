@@ -86,8 +86,14 @@ Shrinking: a dressed soldier of 16–23k triangles becomes 2.2k (riders with the
 - **Memory:** each troop type holds two vertex-animation textures (~1.7k vertices × ~130 frames × 8 bytes ≈ 1.8 MB
   each), a 1024² atlas (~5 MB with mipmaps) and two card atlases (1008×768, ~6 MB): **~15 MB a troop type**. Six on the
   field ≈ 90 MB of graphics memory — keep a battle to about 8–10 troop types on phones.
-- **Load time** on phones (bakes at load) is the weakest spot: ~17 s on the slowed page. Next step: keep baked troop
-  types in the browser's storage (IndexedDB) so only the first battle bakes, or bake offline to files.
+- **Load time** on phones (bakes at load) is the weakest spot: ~17 s on the slowed page for the first battle. Bakes and
+  near pools are now kept for the whole visit (per renderer; the card atlases are copied off the graphics card so a
+  finished battle can't lose them): a second battle with the same troop types prepares in **0.75 s instead of 7 s**
+  on the desktop (`tools/cache-check.mjs`). Still to do: keep bakes in the browser's storage (IndexedDB) so a new
+  visit doesn't bake again, or bake offline to files.
+- **Side colours:** Tabard paints faction colours on capes, tabards and shields in its shader at draw time, which a bake
+  can't keep; baked soldiers get the side's colour laid back on from the cloth's brightness (vertices marked at bake
+  time), so mid and far soldiers show their side.
 - **Verdict for the owner's target** (~300 a side on phones at 60 fps): met on this page with headroom (114 fps in the
   battle view, 166 fps whole field, processor slowed 4×). Not yet checked on a real phone.
 

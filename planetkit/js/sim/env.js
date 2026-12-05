@@ -2,13 +2,15 @@
 // at their carved level). One factory for the page, the tests and (M5) the server, so they all fly the same world.
 //   const env = makeEnv(BODIES, planetGen, moonGen)
 import { makeSystem } from './system.js';
-import { dsin } from './dmath.js';
+import { seaAt } from '../seawave.js';
 
 export function makeEnv(BODIES, planetGen, moonGen) {
   const sys = makeSystem(BODIES);
   const R = BODIES.planet.radius;
-  /** The sea's swell (m), the same everywhere for the same place and time: two long, slow waves. */
-  const swell = (d, t) => 0.32 * dsin((d[0] * 0.83 + d[2] * 0.55) * R / 46 - t * 0.8) + 0.18 * dsin((d[1] * 0.6 - d[0] * 0.8) * R / 23 - t * 1.3);
+  /** The sea's surface (m above sea level): the Water Kit's waves for that sea, the same numbers the water is drawn with
+   *  (js/seawave.js; M3.5 — was a home-made swell). */
+  const swell = (d, t) => seaAt(planetGen, d, t).level;
+  void R;
   return {
     sys, cfg: BODIES.ship,
     ground: { planet: d => planetGen.heightAt(d, 0.5), moon: d => moonGen.heightAt(d, 0.5) },

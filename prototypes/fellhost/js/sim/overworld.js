@@ -106,6 +106,8 @@ export function worldMap(seed, W) {
     return { x: rand(-H + M, H - M), z: rand(-H + M, -H + 120) };
   };
   for (const [kind, b] of Object.entries(W.bands)) for (let k = 0; k < b.lairs; k++) map.lairs.push({ id: `${kind}-${k}`, kind, ...zoneSpot(b.zone) });
+  // the dragon's lair: deep in the burnt north, from its own numbers (adding it moved nothing else on the map)
+  if (W.dragon) { const r2 = mulberry(seed * 104729 + 7); map.dragonLair = { x: Math.round((r2() - 0.5) * (S - 2 * M - 60) * 10) / 10, z: Math.round((-H + M + 20 + r2() * Math.max(10, burntZ + H - M - 60)) * 10) / 10, name: W.dragon.name, place: W.dragon.place }; }
   return map;
 }
 
@@ -189,7 +191,11 @@ export function advance(st, map, W, hours, { strength = 30, T, size = 30, troops
   while (left > 1e-6) {
     const dt = Math.min(STEP_H, left); left -= dt;
     st.hour += dt;
-    if (st.hour >= 24) { st.hour -= 24; st.day++; ev.push({ k: 'day', day: st.day }); }
+    if (st.hour >= 24) {
+      st.hour -= 24; st.day++; ev.push({ k: 'day', day: st.day });
+      // a dragon sighting: from some day on, now and then he finds a company in the northern half
+      if (W.dragon && st.day >= W.dragon.sightFrom && dragonAwake(st, W) && st.player.z < 0 && rngNext(st) < W.dragon.sightChance && !map.towns.some(t => dist(st.player.x, st.player.z, t.x, t.z) < t.r + 2)) { ev.push({ k: 'dragon', why: 'sighting' }); return ev; }
+    }
     // the token
     const P = st.player;
     let dx = 0, dz = 0;
@@ -205,6 +211,8 @@ export function advance(st, map, W, hours, { strength = 30, T, size = 30, troops
       P.x = Math.max(-H + 6, Math.min(H - 6, nx)); P.z = Math.max(-H + 6, Math.min(H - 6, nz));
       if (P.tx != null && dist(P.x, P.z, P.tx, P.tz) < 0.6) { P.tx = P.tz = null; }
     }
+    // the dragon: ride near his lair and he wakes (not while he is beaten and sleeping)
+    if (map.dragonLair && W.dragon && dragonAwake(st, W) && dist(P.x, P.z, map.dragonLair.x, map.dragonLair.z) < W.dragon.range) { P.tx = P.tz = null; P.sx = P.sz = 0; P.town = null; ev.push({ k: 'dragon', why: 'lair' }); return ev; }
     // reached a town?
     if (P.town) {
       const t = map.towns.find(q => q.id === P.town);
@@ -256,6 +264,23 @@ export function advance(st, map, W, hours, { strength = 30, T, size = 30, troops
   return ev;
 }
 
+/** Is the dragon about? (Beaten, he sleeps W.dragon.sleepDays days.) */
+export function dragonAwake(st, W) { const s = st.dragonSlain; return s == null || st.day - s >= (W.dragon?.sleepDays ?? 12); }
+/** The dragon's battle: his health today and his brood (a band). Pure. */
+export function dragonBattle(st, W, rnd = () => rngNext(st)) {
+  const D = W.dragon, n = Math.round(D.broodSize[0] + (D.broodSize[1] - D.broodSize[0]) * rnd()) + Math.min(80, st.day * 2);
+  const troops = {}; let left = n;
+  D.brood.forEach(([id, share], k) => { const c = k === D.brood.length - 1 ? left : Math.round(n * share); if (c > 0) troops[id] = c; left -= c; });
+  return { name: D.name, hp: D.hp + D.hpPerDay * (st.day - 1), troops };
+}
+/** After the dragon fight: beaten = he sleeps; the company is pushed back out of his reach either way. */
+export function afterDragon(st, map, W, won) {
+  if (won) st.dragonSlain = st.day;
+  const L = map.dragonLair, P = st.player; if (!L) return;
+  const d = dist(P.x, P.z, L.x, L.z) || 1, want = W.dragon.range + 12;
+  if (d < want) { P.x = L.x + (P.x - L.x) / d * want; P.z = L.z + (P.z - L.z) / d * want; }
+  P.tx = P.tz = null; P.sx = P.sz = 0;
+}
 export function removeParty(st, id) { const i = st.parties.findIndex(p => p.id === id); if (i >= 0) st.parties.splice(i, 1); }
 /** After a battle the band that won stays, smaller; it waits a while before it moves again. */
 export function shrinkParty(st, id, troopsLeft) {

@@ -17,6 +17,21 @@
 // parent (the parent's heights are out[1]).
 import { makeNoise3, subSeed, smooth, clamp01 } from './noise.js';
 import { pickBiome, getBiome } from '../../biomekit/js/plan.js';
+import { BIOMES as TREE_BIOMES } from '../../treekit/js/species.js';
+
+/** How much of a biome is under tree crowns (0 … 1), from its Tree Kit planting (trees per hectare; dead / bare share). */
+const canopyCache = new Map();
+export function canopyOf(id) {
+  if (!id) return 0;
+  let c = canopyCache.get(id); if (c !== undefined) return c;
+  const b = getBiome(id), t = b?.trees, TB = TREE_BIOMES.biomes || TREE_BIOMES;
+  const mix = typeof t === 'string' ? TB[t] : t;
+  const per = mix?.density ?? 0;
+  const ts = b?.treeState, gone = typeof ts === 'number' ? ts : ts ? (ts.dead || 0) + (ts.bare || 0) : 0;   // dead / bare share: thin crowns
+  c = Math.min(1, per / 70) * (1 - Math.min(1, gone) * 0.7);
+  canopyCache.set(id, c);
+  return c;
+}
 
 /** How much of an octave of wavelength `lam` a grid of spacing `h` keeps: 1 when lam ≥ 4h, 0 when lam ≤ 2h. */
 export const octaveWeight = (lam, h) => { const t = (lam / h - 2) * 0.5; return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); };
@@ -123,8 +138,10 @@ export function makePlanetGen(body) {
       const valley = Math.min(560, rv.width * 3 + 120 + Math.max(0, H - L) * 1.5);
       if (rv.d < valley) {
         const bank = L + 0.6, bed = L - rv.depth * (half / eff);
+        const H0 = H;
         if (rv.d < eff) H = bed + (bank - bed) * smooth(0, eff, rv.d);
         else H = bank + (H - bank) * smooth(eff, valley, rv.d);
+        if (H0 < L) H = Math.min(H0, H);           // never raise ground that lies under the water (a river mouth in the sea: no sand ridges)
       }
     }
     return H;
@@ -185,7 +202,7 @@ export function makePlanetGen(body) {
   }
   /** Ground colour at a direction, given its broad height (out[2] of heights). Sea floor gets a sand / silt colour. */
   function colorAt(x, y, z, broad, out = [0, 0, 0], spacing = 1) {
-    if (broad <= 0) { out[0] = 0.62; out[1] = 0.58; out[2] = 0.45; return out; }
+    if (broad <= 0) { out[0] = 0.62; out[1] = 0.58; out[2] = 0.45; out[3] = 0; return out; }
     const id = biomeOf(climate(x, y, z, broad));
     const c = biomeColour(id);
     // a soft painted variation inside a biome (≥ 25 km, so far views stay calm)
@@ -193,6 +210,7 @@ export function makePlanetGen(body) {
     const v = nTint(px / 60, py / 60, pz / 60) * 0.6 + nTint(px / 25, py / 25, pz / 25) * 0.4;
     const k = 1 + v * 0.11;
     out[0] = clamp01(c[0] * k * (1 + v * 0.03)); out[1] = clamp01(c[1] * k); out[2] = clamp01(c[2] * k * (1 - v * 0.03));
+    out[3] = canopyOf(id);                                  // the forest canopy share (alpha): the ground shader paints it
     if (features) tint(x, y, z, spacing, out);
     return out;
   }
@@ -204,15 +222,15 @@ export function makePlanetGen(body) {
     const tw = features.townNear(q);
     if (tw) {
       const r = tw.town.radius * 1.6;
-      if (tw.d < r) { const f = 0.62 * (1 - smooth(r * 0.55, r, tw.d)); out[0] += (0.56 - out[0]) * f; out[1] += (0.38 - out[1]) * f; out[2] += (0.3 - out[2]) * f; }
+      if (tw.d < r) { const f = 0.62 * (1 - smooth(r * 0.55, r, tw.d)); out[0] += (0.56 - out[0]) * f; out[1] += (0.38 - out[1]) * f; out[2] += (0.3 - out[2]) * f; out[3] *= 1 - f / 0.62; }
     }
     const rd = features.roadNear(q);
-    if (rd) { const w = rd.width + 2; const cov = Math.min(1, w / spacing) * (1 - smooth(w / 2, w / 2 + spacing, rd.d)); if (cov > 0) { const f = cov * 0.75; out[0] += (0.55 - out[0]) * f; out[1] += (0.47 - out[1]) * f; out[2] += (0.35 - out[2]) * f; } }
+    if (rd) { const w = rd.width + 2; const cov = Math.min(1, w / spacing) * (1 - smooth(w / 2, w / 2 + spacing, rd.d)); if (cov > 0) { const f = cov * 0.75; out[0] += (0.55 - out[0]) * f; out[1] += (0.47 - out[1]) * f; out[2] += (0.35 - out[2]) * f; out[3] *= 1 - cov; } }
     const rv = features.riverNear(q);
     if (rv) {
       const w = rv.width;
       const cov = Math.min(1, w / spacing) * (1 - smooth(w / 2, w / 2 + spacing, rv.d));
-      if (cov > 0) { const f = cov * 0.9; out[0] += (0.16 - out[0]) * f; out[1] += (0.3 - out[1]) * f; out[2] += (0.34 - out[2]) * f; }
+      if (cov > 0) { const f = cov * 0.9; out[0] += (0.16 - out[0]) * f; out[1] += (0.3 - out[1]) * f; out[2] += (0.34 - out[2]) * f; out[3] *= 1 - cov; }
     }
   }
   return { body, R, heights, heightAt, climate, biomeAt, biomeOf, colorAt, setFeatures, get features() { return features; }, kind: 'planet' };

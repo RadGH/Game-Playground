@@ -1,0 +1,170 @@
+[
+ {
+  "device": "desktop",
+  "steps": {
+   "first-ride hint": "Hire troops in Harrowfordnorth, 0.3 km · or tap the town on the mapRide there",
+   "hired": {
+    "militia": {
+     "n": 50,
+     "wounded": 0,
+     "xp": 0
+    }
+   },
+   "trained": {
+    "bowman": {
+     "n": 5,
+     "wounded": 0,
+     "xp": 0
+    },
+    "spearman": {
+     "n": 45,
+     "wounded": 0,
+     "xp": 0
+    }
+   },
+   "horse": {
+    "mounted": true,
+    "framesWithoutHorse": 0,
+    "horseMeshesWithNearFade": 0,
+    "dodgeRefusedText": "Dismount to dodge",
+    "simMounted": true
+   },
+   "after chain": {
+    "foes": 37,
+    "mana": 75,
+    "cd": [
+     5.6,
+     0,
+     0
+    ]
+   },
+   "horse gone → dismount": {
+    "mounted": false,
+    "riderY": 0,
+    "simMounted": false,
+    "dodgeTip": ""
+   },
+   "loot": {
+    "items": [
+     "Chain LegsPlain · item level 1 · Legs: +3 armour · +3 health"
+    ],
+    "icons": 1,
+    "silver": "+191 silver"
+   },
+   "worn": {
+    "legs": "Chain Legs",
+    "chest": "Reinforced Robes"
+   },
+   "camp rest": {
+    "wounded": [
+     24,
+     22
+    ],
+    "hours": 8,
+    "line": "Camped · 22 wounded"
+   },
+   "next battle": {
+    "field": {
+     "bowman": 5,
+     "spearman": 45
+    },
+    "wearing": [
+     "legs",
+     "chest"
+    ],
+    "tabardPieces": [
+     "robe_wanderer",
+     "chausses_ironlink"
+    ],
+    "onHero": [
+     "robe_wanderer",
+     "chausses_ironlink"
+    ]
+   }
+  },
+  "errors": []
+ },
+ {
+  "device": "phone",
+  "steps": {
+   "first-ride hint": "Hire troops in Harrowfordnorth, 0.3 km · or tap the town on the mapRide there",
+   "hired": {
+    "militia": {
+     "n": 50,
+     "wounded": 0,
+     "xp": 0
+    }
+   },
+   "trained": {
+    "bowman": {
+     "n": 5,
+     "wounded": 0,
+     "xp": 0
+    },
+    "spearman": {
+     "n": 45,
+     "wounded": 0,
+     "xp": 0
+    }
+   },
+   "horse": {
+    "mounted": true,
+    "framesWithoutHorse": 0,
+    "horseMeshesWithNearFade": 0,
+    "dodgeRefusedText": null,
+    "simMounted": true
+   },
+   "after chain": {
+    "foes": 37,
+    "mana": 77,
+    "cd": [
+     4.5,
+     0,
+     0
+    ]
+   },
+   "horse gone → dismount": {
+    "mounted": false,
+    "riderY": 0,
+    "simMounted": false,
+    "dodgeTip": ""
+   },
+   "loot": {
+    "items": [
+     "Iron MacePlain · item level 1 · Weapon: +1.5 % power"
+    ],
+    "icons": 1,
+    "silver": "+172 silver"
+   },
+   "worn": {
+    "weapon": "Iron Mace",
+    "chest": "Reinforced Robes"
+   },
+   "camp rest": {
+    "wounded": [
+     24,
+     22
+    ],
+    "hours": 8,
+    "line": "Camped · 22 wounded"
+   },
+   "next battle": {
+    "field": {
+     "bowman": 5,
+     "spearman": 45
+    },
+    "wearing": [
+     "weapon",
+     "chest"
+    ],
+    "tabardPieces": [
+     "robe_wanderer"
+    ],
+    "onHero": [
+     "robe_wanderer"
+    ]
+   }
+  },
+  "errors": []
+ }
+]

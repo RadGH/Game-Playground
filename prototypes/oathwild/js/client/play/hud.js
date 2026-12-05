@@ -9,7 +9,7 @@ import { fmt, hp as fmtHp, secs } from '../../../../../shared/format.js';
 import { castRow, spellSources, barFor } from '../../rules/classes.js';
 import { xpToReach } from '../../rules/levels.js';
 import { questLog } from '../../world/quests.js';
-import { esc } from '../ui/kit.js';
+import { esc, findWin } from '../ui/kit.js';
 import { tipAttrs, hideTip } from '../ui/tip.js';
 import { targetKind } from '../../rules/spells.js';
 import { foeLines } from '../../rules/foes.js';
@@ -36,7 +36,7 @@ export function createHud(app, play) {
   const root = document.getElementById('hud');
   root.innerHTML = `
   <div class="hud-me" data-hud="me">
-    <div class="hud-name"><b class="hud-me-name"></b><span class="hud-me-level"></span></div>
+    <div class="hud-name"><b class="hud-me-name"></b><span class="hud-me-level"></span><button type="button" class="hud-me-up" hidden aria-label="Level up waiting: open the level-up window"><i aria-hidden="true"></i></button></div>
     <div class="hud-bar hud-hp"><i class="hud-fill"></i><i class="hud-barrier"></i><span></span></div>
     <div class="hud-bar hud-mp"><i class="hud-fill"></i><span></span></div>
     <div class="hud-bar hud-st"><i class="hud-fill"></i><span></span><em class="hud-st-notches" aria-hidden="true"></em></div>
@@ -68,7 +68,7 @@ export function createHud(app, play) {
   <div class="hud-net" hidden></div>`;
   const $ = s => root.querySelector(s);
   const el = {
-    meName: $('.hud-me-name'), meLevel: $('.hud-me-level'), hp: $('.hud-me .hud-hp .hud-fill'), barrier: $('.hud-me .hud-barrier'), hpT: $('.hud-me .hud-hp span'),
+    meName: $('.hud-me-name'), meLevel: $('.hud-me-level'), meUp: $('.hud-me-up'), hp: $('.hud-me .hud-hp .hud-fill'), barrier: $('.hud-me .hud-barrier'), hpT: $('.hud-me .hud-hp span'),
     mp: $('.hud-me .hud-mp .hud-fill'), mpT: $('.hud-me .hud-mp span'), st: $('.hud-me .hud-st .hud-fill'), stT: $('.hud-me .hud-st span'),
     meAuras: $('[data-auras="me"]'), party: $('.hud-party'), target: $('.hud-target'), tgName: $('.hud-tg-name'), tgLevel: $('.hud-tg-level'),
     tgHp: $('.hud-target .hud-fill'), tgHpT: $('.hud-target .hud-hp span'), tgAuras: $('[data-auras="target"]'),
@@ -127,6 +127,8 @@ export function createHud(app, play) {
   // on the window's backdrop and closed it again (found 2026-11-27 by tests/ui/travel-shots.mjs --phone).
   const T0 = () => app.input?.touch;
   let downAt = -1e9, downOn = false;
+  // the waiting-level arrow opens the level-up window (tap, click or the pad's focus + A)
+  el.meUp.addEventListener('click', e => { e.stopPropagation(); if (!findWin('levelup')) app.openWindow('levelup'); });
   el.prompt.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); downAt = performance.now(); downOn = true; T0()?.held.add('interact'); });
   el.prompt.addEventListener('pointerup', e => { e.stopPropagation(); if (downOn) T0()?.presses.add('interact'); downOn = false; T0()?.held.delete('interact'); });
   for (const ev of ['pointercancel', 'pointerleave']) el.prompt.addEventListener(ev, () => { downOn = false; T0()?.held.delete('interact'); });
@@ -383,6 +385,8 @@ export function createHud(app, play) {
       if (!me || !c) return;
       set(el.meName, 'textContent', c.name);
       set(el.meLevel, 'textContent', `Level ${c.level}`);
+      // a level is waiting (owner #265): a small up-arrow beside "Level N" instead of a chat line on every kill
+      set(el.meUp, 'hidden', !((app.me?.pending || 0) > 0));
       width(el.hp, me.hp / Math.max(1, me.mh)); width(el.barrier, (S.barrier || 0) / Math.max(1, me.mh));
       set(el.hpT, 'textContent', `${fmtHp(me.hp)} / ${fmtHp(me.mh)}`);
       width(el.mp, me.mp / Math.max(1, me.mm)); set(el.mpT, 'textContent', `${fmtHp(me.mp)} / ${fmtHp(me.mm)}`);

@@ -43,12 +43,17 @@ export function pendingLevels(rules, char) {
   return Math.max(0, levelForXp(rules, char.xp || 0) - totalLevel(char));
 }
 
-/** Add XP (capped at what the level cap needs). Returns { added, ready } — ready = levels waiting for a class pick. */
+/**
+ * Add XP (capped at what the level cap needs). Returns { added, ready, earned } — ready = levels waiting for a class
+ * pick, earned = levels this XP just earned (0 when the waiting level was already there: owner #265, a hero at the XP
+ * cap was told "You can level up" on every kill).
+ */
 export function addXp(rules, char, n) {
   const cap = xpToReach(rules, levelCap(rules));
-  const before = char.xp || 0;
+  const before = char.xp || 0, waiting = pendingLevels(rules, char);
   char.xp = Math.min(cap, before + Math.max(0, Math.round(n)));
-  return { added: char.xp - before, ready: pendingLevels(rules, char) };
+  const ready = pendingLevels(rules, char);
+  return { added: char.xp - before, ready, earned: Math.max(0, ready - waiting) };
 }
 
 /** XP one player gets for a kill. */

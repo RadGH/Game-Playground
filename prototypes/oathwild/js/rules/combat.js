@@ -1287,7 +1287,7 @@ export function die(world, t, killer) {
     const xpK = 1 + gearPct(rules, p.char, 'xpFind') / 100;   // worn "more experience" gear (printed on cards, real since 2026-11-28)
     const xp = Math.round(killXp(rules, { monsterXp: t.xp, monsterLevel: t.level, playerLevel: p.char.level, helpers: helpers.length }) * xpK);
     const r = addXp(rules, p.char, xp);
-    emit(world, { t: 'xp', who: p.id, amount: r.added, ready: r.ready, from: t.id });
+    emit(world, { t: 'xp', who: p.id, amount: r.added, ready: r.ready, earned: r.earned, from: t.id });
   }
   // the corpse: separate contents for each helper, rolled when they open it. An arena match's monsters leave nothing to
   // search: the reward handed in at the Arena Master is the only loot (owner report #147, 2026-11-27; data/arena.json rewards)

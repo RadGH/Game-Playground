@@ -37,7 +37,7 @@ test('the book checks out: every giver, hand-in, step NPC, place, object and cam
   }
 });
 
-test('progress is shared, kills before accepting do not count, and each player collects the reward once', () => {
+test('progress is shared, kills of a pack before accepting do not count (named foes do: early-quests.test.mjs), and each player collects the reward once', () => {
   const ws = createWorldState({ seed: 4 });
   const a = hero('a'), b = hero('b'), late = hero('late');
   QS.notify(book, ws, { t: 'death', def: 'vale_wolf', by: ['a'] });

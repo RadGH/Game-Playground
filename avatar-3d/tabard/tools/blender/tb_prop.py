@@ -1404,10 +1404,18 @@ def build_mesh(pid):
         # spangenhelm), nasal (a guard down the nose), brim (a kettle hat), earflaps (a leather cap)
         H = head_fit(); top = H["top"]; brow = H["brow"]
         n = 16; pad = 0.012 if "earflaps" in parts else 0.014
-        zb = lambda a: brow + 0.004 - 0.03 * (1 + math.sin(a))
+        # O10 (2026-12-05, the Duskhound cap from behind): `nape` (m) lowers the back of the rim, `flare` (m) stands its
+        # lower back out from the head, so the nape skin (it bends out with the neck in the clips) stays inside
+        nape, flare = spec.get("nape", 0.0), spec.get("flare", 0.0)
+        zb = lambda a: brow + 0.004 - 0.03 * (1 + math.sin(a)) - nape * max(0.0, math.sin(a)) ** 2
         rings = []
         for t in (0.0, 0.3, 0.55, 0.75, 0.88):
-            rings.append(hug_ring(H, lambda a, t=t: zb(a) * (1 - t) + (top + 0.012) * t, n, pad + 0.004 * t, shrink=t))
+            ring_ = hug_ring(H, lambda a, t=t: zb(a) * (1 - t) + (top + 0.012) * t, n, pad + 0.004 * t, shrink=t)
+            if flare and t < 0.55:
+                for i, p in enumerate(ring_):
+                    a = -math.pi / 2 + 2 * math.pi * i / n; k = flare * max(0.0, math.sin(a)) ** 2 * (1 - t / 0.55)
+                    p += Vector((math.cos(a) * k, math.sin(a) * k, 0))
+            rings.append(ring_)
         cvs = loft(bm, rings, cap0=False, cap1=False)
         tipz = top + (0.07 if "point" in parts else 0.022)
         if CLEAN:   # G21: a grid of quads over the crown (was a ring + a fan of 16 thin triangles to one point)
@@ -2312,11 +2320,20 @@ elif cmd == "bake":
     bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILD, f"prop_{pid}.blend"))
     o = bpy.data.objects[pid]
     meta = json.load(open(os.path.join(BUILD, f"prop_{pid}_views.json")))
+    pics = {k: os.path.join(BUILD, f"prop_{pid}_paint_{k}.png") for k in TP.VIEWS}
+    # paint-sheet v2 (O8, 2026-12-05): a prop adopted from the zoomed, guided sheets (ref/prop_<id>/paint.v2.json, written
+    # by tools/paint2.py adopt) bakes from build/v2/prop_<id>/ (views.json + paint_<view>.png; a view the gates left out is
+    # not used). TB_V2=1 tries it without adopting, TB_V2=0 forces the old sheet.
+    if os.environ.get("TB_V2") == "1" or (os.environ.get("TB_V2") != "0" and os.path.exists(os.path.join(L.TABARD, "ref", f"prop_{pid}", "paint.v2.json"))):
+        meta = json.load(open(os.path.join(BUILD, "v2", f"prop_{pid}", "views.json")))
+        pics = {k: os.path.join(BUILD, "v2", f"prop_{pid}", f"paint_{k}.png") for k in meta["views"]}
+        pics = {k: p_ for k, p_ in pics.items() if os.path.exists(p_)}
+        print("RES v2 views", len(pics))
     bvh = BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons])
     size = PROPS[pid].get("texture", 512)
     png = os.path.join(BUILD, f"prop_{pid}_tex.png")
     see = bool(PROPS[pid].get("seeThrough"))
-    TP.project_bake(o, bvh, meta, {k: os.path.join(BUILD, f"prop_{pid}_paint_{k}.png") for k in TP.VIEWS}, png, size,
+    TP.project_bake(o, bvh, meta, pics, png, size,
                     alpha=see, spread=0.0, label=pid, sharp=PROPS[pid].get("bakeSharp", 12),
                     front_bias=PROPS[pid].get("bakeFront", 0.35 if PROPS[pid]["place"]["anchor"] == "head" else 0.0))   # G13: per-pixel view blend (tb_project.py)
     tone = PROPS[pid].get("tone")

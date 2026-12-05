@@ -1,0 +1,434 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O8, 2026-12-05) — our own layout for Highmoor plate, drawn on the clay of every view so all views are painted to the same plan. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back; foot: 0 = top), widths in metres. Zones are painted in order; later ones on top.",
+ "name": "Highmoor plate",
+ "colours": {
+  "steel": "#384257",
+  "steel_light": "#56627c",
+  "brass": "#c9962f",
+  "ivory": "#e3d7b8",
+  "dark": "#2a2420"
+ },
+ "legend": {
+  "steel": "dark blued-steel plate (smooth, polished, crisp highlights)",
+  "steel_light": "a raised steel ridge or a rounded knee cop (same blued steel, catching more light)",
+  "brass": "brass: rolled trims, rivets and bands",
+  "ivory": "ivory quilted arming cloth (diamond quilting)",
+  "dark": "a plain narrow dark leather waistband"
+ },
+ "zones": [
+  {
+   "fill": "steel",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower",
+    "hand",
+    "leg_upper",
+    "leg_lower",
+    "foot"
+   ]
+  },
+  {
+   "band": "ivory",
+   "part": "torso",
+   "t": [
+    0.95,
+    1.2
+   ]
+  },
+  {
+   "band": "brass",
+   "part": "torso",
+   "t": [
+    0.93,
+    0.95
+   ]
+  },
+  {
+   "line": "steel_light",
+   "part": "torso",
+   "points": [
+    [
+     0.5,
+     0
+    ],
+    [
+     0.92,
+     0
+    ]
+   ],
+   "width": 0.014
+  },
+  {
+   "line": "steel_light",
+   "part": "torso",
+   "points": [
+    [
+     0.5,
+     180
+    ],
+    [
+     0.92,
+     180
+    ]
+   ],
+   "width": 0.014
+  },
+  {
+   "band": "steel",
+   "part": "torso",
+   "t": [
+    0.3,
+    0.35
+   ],
+   "trim": {
+    "colour": "brass",
+    "width": 0.007,
+    "edges": "ends"
+   }
+  },
+  {
+   "band": "steel",
+   "part": "torso",
+   "t": [
+    0.35,
+    0.4
+   ],
+   "trim": {
+    "colour": "brass",
+    "width": 0.007,
+    "edges": "ends"
+   }
+  },
+  {
+   "band": "steel",
+   "part": "torso",
+   "t": [
+    0.4,
+    0.46
+   ],
+   "trim": {
+    "colour": "brass",
+    "width": 0.007,
+    "edges": "ends"
+   }
+  },
+  {
+   "rivets": "brass",
+   "part": "torso",
+   "points": [
+    [
+     0.43,
+     -150
+    ],
+    [
+     0.43,
+     150
+    ]
+   ],
+   "spacing": 0.06,
+   "r": 0.008
+  },
+  {
+   "band": "dark",
+   "part": "torso",
+   "t": [
+    0.26,
+    0.3
+   ]
+  },
+  {
+   "band": "steel",
+   "part": "torso",
+   "t": [
+    0.13,
+    0.26
+   ],
+   "trim": {
+    "colour": "brass",
+    "width": 0.01,
+    "edges": "ends"
+   }
+  },
+  {
+   "rivets": "brass",
+   "part": "torso",
+   "points": [
+    [
+     0.19,
+     -150
+    ],
+    [
+     0.19,
+     150
+    ]
+   ],
+   "spacing": 0.07,
+   "r": 0.008
+  },
+  {
+   "band": "dark",
+   "part": "torso",
+   "t": [
+    -0.2,
+    0.13
+   ]
+  },
+  {
+   "band": "ivory",
+   "part": "arm_upper",
+   "t": [
+    -0.1,
+    0.45
+   ],
+   "phi": [
+    -160,
+    -20
+   ]
+  },
+  {
+   "band": "ivory",
+   "part": "arm_upper",
+   "t": [
+    0.86,
+    1.1
+   ]
+  },
+  {
+   "band": "brass",
+   "part": "arm_upper",
+   "t": [
+    0.82,
+    0.86
+   ]
+  },
+  {
+   "band": "brass",
+   "part": "arm_upper",
+   "t": [
+    0.0,
+    0.05
+   ],
+   "phi": [
+    -20,
+    200
+   ]
+  },
+  {
+   "band": "ivory",
+   "part": "arm_lower",
+   "t": [
+    -0.1,
+    0.08
+   ]
+  },
+  {
+   "band": "brass",
+   "part": "arm_lower",
+   "t": [
+    0.08,
+    0.12
+   ]
+  },
+  {
+   "band": "brass",
+   "part": "arm_lower",
+   "t": [
+    0.4,
+    0.44
+   ]
+  },
+  {
+   "band": "brass",
+   "part": "arm_lower",
+   "t": [
+    0.9,
+    0.96
+   ]
+  },
+  {
+   "band": "brass",
+   "part": "hand",
+   "t": [
+    0.42,
+    0.52
+   ],
+   "phi": [
+    30,
+    150
+   ]
+  },
+  {
+   "band": "ivory",
+   "part": "leg_upper",
+   "t": [
+    -0.1,
+    1.1
+   ]
+  },
+  {
+   "band": "steel",
+   "part": "leg_upper",
+   "t": [
+    0.04,
+    0.84
+   ],
+   "phi": [
+    -55,
+    115
+   ],
+   "trim": {
+    "colour": "brass",
+    "width": 0.012
+   }
+  },
+  {
+   "rivets": "brass",
+   "part": "leg_upper",
+   "points": [
+    [
+     0.12,
+     100
+    ],
+    [
+     0.76,
+     100
+    ]
+   ],
+   "spacing": 0.05,
+   "r": 0.007
+  },
+  {
+   "rivets": "brass",
+   "part": "leg_upper",
+   "points": [
+    [
+     0.12,
+     -40
+    ],
+    [
+     0.76,
+     -40
+    ]
+   ],
+   "spacing": 0.05,
+   "r": 0.007
+  },
+  {
+   "band": "steel_light",
+   "part": "leg_upper",
+   "t": [
+    0.86,
+    1.1
+   ],
+   "phi": [
+    -80,
+    110
+   ]
+  },
+  {
+   "band": "steel_light",
+   "part": "leg_lower",
+   "t": [
+    -0.1,
+    0.1
+   ],
+   "phi": [
+    -80,
+    110
+   ]
+  },
+  {
+   "rivets": "brass",
+   "part": "leg_lower",
+   "points": [
+    [
+     0.02,
+     95
+    ],
+    [
+     0.02,
+     95
+    ]
+   ],
+   "spacing": 1,
+   "r": 0.022
+  },
+  {
+   "band": "brass",
+   "part": "leg_lower",
+   "t": [
+    0.12,
+    0.15
+   ]
+  },
+  {
+   "line": "brass",
+   "part": "leg_lower",
+   "points": [
+    [
+     0.15,
+     0
+    ],
+    [
+     0.92,
+     0
+    ]
+   ],
+   "width": 0.01
+  },
+  {
+   "band": "brass",
+   "part": "leg_lower",
+   "t": [
+    0.92,
+    0.96
+   ]
+  },
+  {
+   "line": "brass",
+   "part": "foot",
+   "points": [
+    [
+     0.35,
+     -110
+    ],
+    [
+     0.35,
+     110
+    ]
+   ],
+   "width": 0.01
+  },
+  {
+   "line": "brass",
+   "part": "foot",
+   "points": [
+    [
+     0.55,
+     -110
+    ],
+    [
+     0.55,
+     110
+    ]
+   ],
+   "width": 0.01
+  },
+  {
+   "line": "brass",
+   "part": "foot",
+   "points": [
+    [
+     0.75,
+     -110
+    ],
+    [
+     0.75,
+     110
+    ]
+   ],
+   "width": 0.01
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "_doc": "Paint-sheet v2 (O8): this painting is baked from the separated-part / zoomed views in build/v2/prop_belt_gryphonmark (tools/paint2.py). Delete this file to bake the old sheet again.",
+ "adopted": "2026-12-05",
+ "guide": "data/guides/prop_belt_gryphonmark.json",
+ "views": {
+  "front": 1,
+  "left": 1,
+  "back": 3,
+  "right": 3
+ },
+ "leftOut": [],
+ "check": {
+  "disagree_pct": 31.7,
+  "threshold_dE": 24.0
+ },
+ "note": "pilot: fal nano-banana edit, front then sides/back with the front as reference"
+}

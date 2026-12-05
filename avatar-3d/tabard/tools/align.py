@@ -17,6 +17,9 @@ from PIL import Image
 
 T = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 body, outfit = sys.argv[1], sys.argv[2]
+if os.path.exists(os.path.join(T, "ref", body, f"{outfit}.v2.json")) and "--old" not in sys.argv:
+    # paint-sheet v2 (O8): this painting is baked from its part views (tools/paint2.py align / pick already cut them)
+    print(body, outfit, "v2 painting: nothing to align here"); sys.exit(0)
 B = os.path.join(T, "build")
 meta = json.load(open(os.path.join(B, f"{body}_views.json")))
 paint = Image.open(os.path.join(T, "ref", body, f"{outfit}.png")).convert("RGB")

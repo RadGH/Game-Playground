@@ -19,6 +19,23 @@ model each, no custom gear. Keep this file current whenever a step changes (it i
 > 4. **qa.sh** — `tools/qa.sh` (key `meshClean` fails on ANY prop with a fault), then `npm run test:unit`
 >    (`tests/relayout.test.js` fails a prop without the relayout stamp or an opt-out reason). Details: §2s.
 
+> **Every new outfit (body painting) and every new band prop (belt, bracer, cuff) — paint-sheet v2 (O8, 2026-12-05; §2z):**
+> 1. **Views** — once per body: `tb_sheet2.py body <body>` (and `tb_sheet2.py classic <body>` for checking old
+>    paintings); per prop: `tb_sheet2.py prop <id>` after `tb_prop.py build`.
+> 2. **Guide first** — write `data/guides/<outfit>.json` (or `prop_<id>.json`): plates, straps, trims, rivet lines as
+>    zones; `$PY tools/paint2.py sheet <key> <outfit>` and LOOK at `ref/<key>/v2/<outfit>/guide_*.png` from every side
+>    before paying for paint. Our own designs only.
+> 3. **Paint** — `node tools/paint2.mjs <body> <outfit>` (`--codex` when Codex has credits; fal otherwise). It paints
+>    the front, then the back with the front as reference, then the sides and limbs, and keeps the best passing try of
+>    each view.
+> 4. **Check** — read `build/v2/<key>/<outfit>_check.png`: red where two views disagree. Repaint a sheet
+>    (`--stage=<sheet> --again`) or fix the guide if a part is red across views; `paint2.py hands` for body paintings.
+> 5. **Adopt + bake** — `paint2.py adopt <key> <outfit>`, then the usual `rebuild-body.sh` (`OUTFITS=<outfit>`) or
+>    `bake-props.sh <id>`, then in-game before / after shots (`tests/qa-paint-v2-shots.mjs`, `qa-belt-shots.mjs`) and
+>    `tools/qa.sh`. Commit the clay / guide / prompt files and the painted tries the `.v2.json` names (fal raw pictures
+>    and `job-*` folders are ignored).
+> The old path (`paint.mjs` + `align.py` + four whole-body views) still works for every existing painting.
+
 ## 0. Inputs
 - A base body: rigged on the 65-bone UE-style skeleton the CC0 animation library uses (Quaternius Universal Base
   Characters today). A new race (goblin, dwarf…) needs a body on the same skeleton, so every clip plays.
@@ -989,6 +1006,70 @@ as soon as its clay sheet exists) + `build/o7_paint_bodies.sh` → `STAGE=bake b
 `OUTFITS="glasswing glasswing_robe drakehide gryphonmark goldmane" tools/rebuild-body.sh male female` → `--done=all` →
 `tools/set-icons.mjs`.
 
+### 2z. Paint-sheet v2 — separated parts, a design guide, a view check (O8, artist feedback 2026-12-05)
+The artist saw two faults in our body paintings: the hanging hand painted onto the thigh as a dark "shadow" (in the old
+sheet's side views the arm hangs in front of the hip), and features that move between views (thigh guards on the front
+in one view, on the back in another), which the projection then blends into mush. Not an overhaul — a better way to
+paint from now on; the old path still works and every existing painting is unchanged.
+
+**What is new (all in `tools/`):**
+- **Separated-part views** — `blender/tb_sheet2.py body <body>`: the trunk (head, torso, legs) from the front, back and
+  both sides with the arms taken off; each arm alone from the front, back, outer and inner side (the camera rolled so the
+  arm stands upright); each leg alone from its inner side (the inner thigh no other view sees). Nothing overlaps another
+  part in any view. Four sheets, painted in turn: **front** (trunk + both arms, laid out like the old sheet), **back**,
+  **sides** (two side figures + the two inner legs), **limbs** (the four lone arm views). It also writes data passes per
+  view (where on the model each pixel is, its normal and texture spot) and a position map of the body texture. The inside
+  of an opening (the arm hole seen from the side) is background. `tb_sheet2.py prop <id>`: a prop's four views zoomed to
+  fill the sheet (a belt is 320 px tall instead of 90), front on its own sheet, the rest on another.
+- **Design guide** — `data/guides/<outfit>.json` (one file fits both bodies) or `data/guides/prop_<id>.json`: flat
+  colour zones written as data, drawn on the clay of every view so every view is painted to the same plan. Body zones
+  use limb coordinates: `t` 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one),
+  `phi` degrees round it (0 front, +90 the outer side / the torso's left, 180 back). Kinds: `fill` (whole parts), `band`
+  (a t range, optionally a phi range = a plate; `trim` = a rim of another colour), `line` (a strap or seam: a polyline of
+  [t, phi] points, `width` m, `mirror` for both sides), `rivets` (dots along a polyline). Prop zones pick loose pieces
+  (`main` band, `large` buckle / plates, `small` studs, or by angle) plus `band` (height) and `edge` (rim). `legend` says
+  what each colour means — it goes into the prompt. Bare skin shows the body's own skin painting. Our own sketches only:
+  never another game's textures. `$PY tools/paint2.py sheet <key> <outfit>` draws them
+  (`ref/<key>/v2/<outfit>/clay_<sheet>.png`, `guide_<sheet>.png` = the flat plan).
+- **Painting** — `node tools/paint2.mjs <body> <outfit>` / `prop <id>`: each sheet in turn; the **back** (props: the
+  rest) is painted with the finished front attached as reference (item O8 d). `--codex` uses Codex, the default is
+  fal.ai's nano-banana edit (US$0.039 a picture, tag `tabard-o8-paint`, cap US$5, key read at run time). Every try is
+  kept; **each view is scored on its own** (`paint2.py align`: share of the outline left unpainted ≤ 8 %, actually
+  painted, ≥ 45 % of guided pixels nearest their own zone colour) and the best passing try of each view is used
+  (`paint2.py pick`). A view no try passed is left out; the bake paints that spot from the other views, like before.
+- **View-consistency check** — `paint2.py check <key> <outfit>`: wherever two views see the same spot of the model, it
+  compares their colours; `build/v2/<key>/<outfit>_check.png` (red = the views disagree) + `_check.json` (share per pair
+  and per texture box). Works on old paintings too (`<body>_classic`, after `tb_sheet2.py classic <body>`).
+  `paint2.py hands <body> <atlas.png>`: the hand-shadow check — the thigh / hip behind the hanging hand (as the old side
+  views saw it) against the thigh round it.
+- **Bake** — `tb_project.py` takes any camera (`cam: {x, y, d, c}`) plus, per view, which part it may paint and what may
+  hide a spot from it; the same per-surface facing blend as before. Old sheets bake byte for byte as before.
+  `paint2.py adopt <key> <outfit>` writes `ref/<key>/<outfit>.v2.json`; from then on `tb_bake.py` / `tb_prop.py bake`
+  (so `rebuild-body.sh`, `bake-props.sh`) use the v2 views and `align.py` skips that outfit. Delete the file to go back.
+  `TB_V2=1` bakes the v2 views without adopting (to compare), `TB_V2=0` forces the old sheet.
+
+**Pilot (2026-12-05, fal.ai, US$1.72 for 44 pictures):**
+| | Old | v2 |
+|---|---|---|
+| Views disagree (Highmoor, woman / man) | 39.9 % / 17.0 % | 9.2 % / 8.1 % |
+| Hand shadow: thigh behind the hand vs the thigh round it (ΔE, woman / man) | 24.1 / 8.4 | 5.7 / 6.1 |
+| Texture points painted from a view (rest filled from neighbours) | 79 % | 85–86 % |
+Shots: `shots/paint-v2/` — `before_` / `pilot_highmoor_<body>.png` in the game, `check_*` heat maps, `hands_*` (the
+thigh boxes, the hand zone outlined), `sheets_*` (clay + painted sheets), `belts_before` / `belts_after.png`.
+- **Belts adopted:** Goldmane and Gryphonmark now have their own paintings on their own shapes (a lion buckle with an
+  amber gem; a gryphon buckle with a sky-blue eye), replacing the recoloured Ironoak stand-ins (`reskinOf` gone; their
+  set icons redone with `tools/set-icons.mjs 8401 goldmane,gryphonmark`).
+- **Highmoor not adopted:** the layout is right everywhere (plates in the same place from every side, no hand on the
+  hip), but the cheap model paints plainer and glossier than Codex did and drifts brighter blue than the pauldrons and
+  helm. Its sheets, guide and tries are kept (`ref/<body>/v2/highmoor/`); repaint it with `--codex` after Dec 10.
+- What the cheap model got wrong (and the rule that answers it): one sheet of 15 small pieces → it glued legs onto the
+  lone torso and skipped the arms (four sheets, the trunk sides as whole figures); with the front AND back attached it
+  re-laid the sheet out (one reference at most); with the front attached to the limbs it copied the front figure, and it
+  turned the inner-leg views into front views (limbs without a reference; inner legs on the sides sheet); it sometimes
+  returns pieces unpainted or adds arms to the side figures (the per-view scores catch both); it rims arm holes with a
+  trim (12 px round any hole are left out of the bake); it draws a buckle ornament bigger than the buckle (props are fitted
+  on their mostly-solid rows).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in
@@ -1191,8 +1272,26 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   Check: a deep-skin look on the Bare set keeps a cream top.
 - **Comb-teeth hairline**: a full band of pointed strand tips round the hair cap made a regular comb over the
   forehead. Rule: tips short over the forehead (`tipK` in hair.js buildCap), full length from the temples back, plus
-  a soft fuzz band on the front edge; the face layer also paints a fading hairline in the hair colour underneath.
+  a hairline strip on the edge; the face layer also paints the roots in the hair colour underneath.
   Check: forehead close-ups of short styles.
+- **"lol the hairline"** (O10, 2026-12-05: a curly man — the hair a helmet floating over a hard, jagged, darker stripe
+  across the forehead; from behind a dark jagged band under the afro, a seam, square tufts). Causes: (1) the painted
+  hairline followed ONE fixed landmark line, 1–2 cm off every style's real edge, and was painted solid up to the face
+  layer's own cut edge (its triangle border = the jagged top, straight cuts at the temples); (2) thick shells (curly,
+  afro) still stood ~1 cm off the scalp at their edge — a rim with bare scalp under it; (3) the last band was the
+  speckled `buzz` picture cut at alpha 0.5 — dark, jagged; (4) curl fins were 5 cm square cards with straight-cut
+  sides. Rules: the face paints its roots along the STYLE's own cap edge (`hair.js faceEdge`: the cap line ray-cast
+  onto the face layer), in the shell's own shading of the picked colour, solid under the shell and feathered at an
+  uneven depth below it with single short hairs, everything faded out ~3 mm inside the face layer's edges (an eroded
+  mask of its triangles); every shell rolls down onto the scalp at its edge; the last band is the `edge` picture
+  (solid, then single hairs of every length); curl volume pieces are round see-through `puff` clusters of mixed size
+  and angle, half sunk in the shell. Check: `node tests/qa-hairline-shots.mjs <dir>` (every style × body: front,
+  3/4, side, from above, back, 3/4 back, 4 colours) and the qa hair step.
+- **A painted prop that looks turned on the head** (O10 add-on: the Goldmane great helm looked toward its right): the
+  fal image edit painted the FRONT view as a three-quarter view (gem and slit off to one side, one wing), and the bake
+  projected it straight on. Rule: look at `build/prop_<id>_paint_front.png` next to `_view_front.png` before baking;
+  a symmetric piece's front painting must be symmetric (props.json `viewNote` says so for the Goldmane helm). Fixed
+  by mapping the one good front from a later try onto the clay part by part (body, crest, each wing).
 - **A partial look wipes the rest**: setting only `{ hair }` dropped the face back to nothing. Rule: start any
   partial change from `api.look || defaultLook(body)`.
 

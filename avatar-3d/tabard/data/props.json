@@ -25057,15 +25057,7 @@
     "val": 0.7,
     "colour": "#a8e4ff",
     "strength": 0.9
-   },
-   "reskinOf": "belt_ironoak",
-   "recolour": [
-    {
-     "pick": "#2e4a22",
-     "to": "#1f4c9e",
-     "spread": 0.7
-    }
-   ]
+   }
   },
   "bracers_gryphonmark": {
    "name": "Gryphonmark Bracers",
@@ -25158,6 +25150,7 @@
   "goldmane_head": {
    "name": "Goldmane Great Helm",
    "kind": "winged great helm",
+   "viewNote": "The FRONT view looks straight at the face, dead-on and left-right symmetric (it is NOT a three-quarter view): the eye slit runs straight across the middle, the sunburst gem sits exactly in the middle of the brow, the mane crest runs straight up the middle and both wings show equally, one each side. The BACK view is symmetric too; only the LEFT and RIGHT views show the helm from the side.",
    "texture": 512,
    "build": {
     "shape": "helm_bulwark",
@@ -25247,15 +25240,7 @@
     "val": 0.85,
     "colour": "#ffd27a",
     "strength": 0.9
-   },
-   "reskinOf": "belt_ironoak",
-   "recolour": [
-    {
-     "pick": "#2e4a22",
-     "to": "#8e1c26",
-     "spread": 0.7
-    }
-   ]
+   }
   },
   "bracers_goldmane": {
    "name": "Goldmane Vambraces",

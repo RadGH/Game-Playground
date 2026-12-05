@@ -2,3 +2,5 @@ build/
 ref/*/job-*/
 ref/*/*.rejected-*.png
 shots/qa/
+ref/*/v2/*/fal_*.png
+ref/*/v2/*/job-*/

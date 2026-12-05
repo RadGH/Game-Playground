@@ -1,0 +1,22 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O8, 2026-12-05) for a prop — our own layout; zone kinds as in prop_belt_goldmane.json.",
+ "name": "Gryphonmark belt",
+ "colours": {"blue": "#22427c", "edge": "#e4d8a8", "whitegold": "#efe4bd", "steel": "#9aa5b3"},
+ "legend": {
+  "blue": "sapphire-blue leather (the belt itself)",
+  "edge": "white-gold stud rows and trim along both edges of the belt",
+  "whitegold": "white gold: the big buckle shaped like a gryphon head with a glowing sky-blue gem eye, the round studs and the plates' rims",
+  "steel": "bright steel plates with a wing engraving"
+ },
+ "zones": [
+  {"fill": "blue", "pieces": "main"},
+  {"band": "edge", "pieces": "main", "z": [0, 0.1]},
+  {"band": "edge", "pieces": "main", "z": [0.9, 1]},
+  {"fill": "whitegold", "pieces": {"phi": [-10, 10]}},
+  {"fill": "steel", "pieces": {"phi": [15, 60]}},
+  {"fill": "steel", "pieces": {"phi": [-60, -15]}},
+  {"edge": "whitegold", "pieces": {"phi": [15, 60]}, "width": 0.007},
+  {"edge": "whitegold", "pieces": {"phi": [-60, -15]}, "width": 0.007},
+  {"fill": "whitegold", "pieces": "small"}
+ ]
+}

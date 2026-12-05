@@ -241,8 +241,8 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
 4. **Hair layer** (`js/hair.js`, round 4): its own mesh on the Head bone, separate from the face layer so each can be
    tuned alone. All 25 Chibi 2.6 hair ids (`data/hair.json`, one line of knobs per piece), any colour. Built for THIS
    body's head: rays from inside the skull measure the scalp, so every strand hugs the man's and the woman's head.
-   Pieces: a scalp shell with a ragged or fuzzy hairline (it covers the bald scalp itself), painted strand cards,
-   spikes, buns, curl fins, and SWINGING tails (ponytails, braids, locs, twin tails) and curtains (long hair) — small
+   Pieces: a scalp shell that rolls down onto the scalp at a hairline strip of single short hairs (it covers the bald
+   scalp itself; O10 2026-12-05), painted strand cards, spikes, buns, round see-through curl puffs, and SWINGING tails (ponytails, braids, locs, twin tails) and curtains (long hair) — small
    point-and-stick simulations that collide with the head, neck, shoulders and back. One shared 1024² strand picture
    painted in code (`js/hair-paint.js`, see-through tips, light/shade only — the material turns it into any colour).
    Cost: 0–1,420 triangles and one draw call per hairdo. Under headwear each head item's `hair` rule applies
@@ -274,6 +274,15 @@ Body + swap-in pieces share one material; each prop adds one draw call; the hair
    hand never lands on the thigh beside it) or outside the outline; spots no view sees take their neighbours' colour.
    The shared projection lives in `tools/blender/tb_project.py` (also used for props).
 5. `tools/publish.py` writes `models/<body>/<outfit>.webp`.
+
+**Paint-sheet v2 (O8, 2026-12-05 — the standard for new outfits; WORKFLOW §2z).** The artist found the hanging hand
+painted onto the thigh and features that changed place between views. New paintings are made from sheets of SEPARATED
+parts (the trunk with the arms taken off, each arm alone, the inner legs alone — nothing overlaps anything), with a
+design guide (flat colour zones from `data/guides/*.json`) drawn on the clay of every view, the back painted with the
+finished front as reference, every view scored on its own, and a view-consistency heat map before the bake
+(`tools/blender/tb_sheet2.py`, `tools/paint2.py`, `tools/paint2.mjs`). Pilot: views disagreeing on Highmoor 40 % → 9 %
+(woman), the hand shadow gone; the Goldmane and Gryphonmark belts now have their own paintings. Highmoor itself waits for
+a Codex repaint (the cheap model's paint was plainer than the old one).
 
 Props go the same way (`tools/blender/tb_prop.py build|bake|sockets`, `node tools/paint.mjs prop <id>`): a low-poly
 model built in code, four clay views, Codex paint-over, projection. A prop marked `seeThrough` (the cape) takes its
@@ -442,9 +451,11 @@ Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1
 | `js/anims-walk.js` | the new walk (P1b, `WALK`, `buildWalk`): feet planted, heel-toe roll, whole body |
 | `data/set-recolours.json`, `tools/set-recolour.mjs` | look-alike sets recoloured (P1d): `faction_tint.py recolours` makes the pictures, the .mjs points the sets at them |
 | `tests/qa-expression-shots.mjs`, `tests/qa-lookalike-shots.mjs`, `tests/walk-shots.mjs` | P1 pictures: faces, set line-ups, walk strips |
-| `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
+| `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie, the hairline strip `edge`, curl `puff`s — O10) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
 | `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
+| `tests/qa-hairline-shots.mjs` | hairline close-ups, every style × body: front, 3/4, side, from above, back, 3/4 back, 4 hair colours (`shots/hairline/`, O10) |
+| `tests/qa-hat-nape.mjs` | every head item × body in idle / walk / run / attack: skin points outside the item where it covers them (the nape through a cap's back rim, O10) → `build/qa_hat_nape.json` |
 | `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
 | `tools/build-props.sh`, `tools/bake-props.sh` | build props (model, clay views, head checks, paint-over sheet; `CLAY=1` a grey stand-in to look at first) / bake painted props + sockets, one locked Blender run each (armour pilot) |
 | `tests/qa-armour-shots.mjs` | the armour pilot pictures: per set views / turntable / motion / before-after, page desktop + phone → `shots/armour-pilot/` |
@@ -661,6 +672,9 @@ their long lists the same way (open on a wide screen, folded on a phone). A cont
 Links: `?mat=plate`, `?q=sallet`, `?open=outfit,head,motion`, `?helm=0&cape=0&face=1` (with every older parameter).
 Materials: an item's own `material`, else `data/item-traits.json` (rules in its `_doc`); every armour piece has one
 (`tests/preset.test.js`).
+**Pause / Play** (2026-12-05, Oathwild #268 add-on — a friend: "it kinda bounces a lot and distracting"): a round button
+at the stage's top right holds every character's pose (the `T.__freeze` hold tests use); turn and zoom still work;
+`?pause=1` starts paused. Oathwild's creator and wardrobe have the same toggle.
 
 ## Round G — face, hair, portraits (2026-12-03, owner feedback G8, G14, G12)
 

@@ -7,11 +7,13 @@
 //                                                            longer borrows its plain kind's picture
 //   avatar-3d/tabard/shots/set-icons/contact.png             a contact sheet: every icon, plain and in the item frame
 // Safe to run again (rows and files are replaced). No Codex, no fal: the models are the art.
-//   node avatar-3d/tabard/tools/set-icons.mjs [port]          (dev server 8401; takes the browser lock)
+//   node avatar-3d/tabard/tools/set-icons.mjs [port] [set,…]  (dev server 8401; takes the browser lock). With sets, only
+//                                                             those sets' icons are redone (sheet: contact_<sets>.png)
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const port = process.argv[2] || '8401';
+const ONLY = process.argv[3] ? new Set(process.argv[3].split(',')) : null;   // O8 2026-12-05: redo only some sets
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const SETS = JSON.parse(readFileSync(ROOT + 'prototypes/oathwild/data/armour-sets.json', 'utf8'));
 const KIT = ROOT + 'iconkit/data/items.json';
@@ -30,6 +32,7 @@ await page.waitForFunction(() => window.setIconsReady, null, { timeout: 60000 })
 const kit = JSON.parse(readFileSync(KIT, 'utf8'));
 const done = [];
 for (const [base, b] of Object.entries(SETS.bases)) {
+  if (ONLY && !ONLY.has(b.armourSet)) continue;
   const items = SETS.sets[b.armourSet]?.tabard?.[b.slot];
   if (!items?.length) { console.warn('no Tabard pieces for', base); continue; }
   const r = await page.evaluate(spec => window.renderSetIcon(spec), { slot: b.slot, items });
@@ -59,8 +62,9 @@ figcaption small{display:block;color:#9aa;font-weight:400}.pair{display:flex;gap
 ${Object.entries(bySet).map(([s, list]) => `<h2>${SETS.sets[s].name} (${SETS.sets[s].tier})</h2><div class="row">${list.map(cell).join('')}</div>`).join('')}`;
 const sheet = await browser.newPage({ viewport: { width: 1320, height: 400 } });
 await sheet.setContent(html); await sheet.waitForTimeout(400);
-await sheet.screenshot({ path: SHOTS + 'contact.png', fullPage: true }); await sheet.close();
-console.log('icons', done.length, '->', `iconkit/${LAYERS}`, '; sheet', SHOTS + 'contact.png');
+const SHEET = ONLY ? `contact_${[...ONLY].join('_')}.png` : 'contact.png';
+await sheet.screenshot({ path: SHOTS + SHEET, fullPage: true }); await sheet.close();
+console.log('icons', done.length, '->', `iconkit/${LAYERS}`, '; sheet', SHOTS + SHEET);
 console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no page errors');
 await browser.close();
 process.exit(errs.length || done.length !== Object.keys(SETS.bases).length ? 1 : 0);

@@ -104,7 +104,33 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
 
 ## M5 results (2026-12-05)
 
-M5_RESULTS
+**Unit tests:** `node --test planetkit/tests/*.test.mjs` — 98, all passing (new: 11 room tests — the codec, deltas over
+a 500-step flight exact to the cm, smoothing across the planet → moon boundary and through a jump, the four tiers, the
+server's checks, two real clients on a real server — and the cruise trip: across in 42.1 minutes, pad to Ossel 52).
+
+**Two players in one room** (`node planetkit/tools/together.mjs`: a desktop page makes the room, a phone-sized page joins
+by the invite link; B climbs to ~760 m and comes back down, both step out, A walks up to B): each saw the other's ship
+while flying and the other's Tabard traveller on foot, **0 errors** on both pages. Pictures:
+`test-results/planetkit/together-A-sees-B-walking.png`, `together-B-sees-A-walking.png` (B came down on the sea: both
+swimming beside B's floating ship), `together-A-sees-B-flying.png`.
+
+**Bandwidth per player:** in that run 0.4–0.7 KB/s down and 0.2–0.4 KB/s up (JSON before compression). The bot soak
+(`node planetkit/tools/netsoak.mjs`, 16 bots, `README` "Multiplayer (M5)" below): 1.5–3.3 KB/s down, 0.3–0.9 KB/s up
+before compression; on the wire 0.4–1.0 KB/s each way — ground 1.0, climbing 0.6, 50 km 0.7, orbit 0.6, at Ossel 0.4 KB/s down.
+
+**Flight with the cruise drive** (`tools/flight.mjs`, alone: time 25× on the way): pad → orbit → cruise → Ossel, landed on
+both devices at 0.02 m/s, 0 errors, 10 minutes of real time each. **Walk run:** unchanged (0 m feet vs drawn ground),
+and its bridge picture now stands on the deck (`m5walk-desktop-05-on-bridge.png`).
+
+**Honest list:**
+- **Local only:** the room server runs on this PC (`node planetkit/server/server.mjs`); not deployed (as asked). It borrows
+  Oathwild's copy of the `ws` package; it needs its own package.json before it goes anywhere.
+- **The server checks; it does not fly anyone's ship itself.** A changed page could still cheat within the speed limits.
+- **The browser test covered the ground and low flight**; orbit and the moon were covered by the bot soak, not by two
+  browsers.
+- **No reconnect by itself** (joining again with the same code within 60 s gets the same seat).
+- **In a room the trip to Ossel is ~42 minutes of real time** (no speed-up, by the owner's rule); a "shorter trips"
+  world setting (moon closer) is planned, not tried.
 
 ## What M4 adds (on foot, 2026-12-05)
 

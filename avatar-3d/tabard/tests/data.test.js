@@ -266,15 +266,15 @@ test('capes: every cape is worn on the back, banner-ready, and the new ones are 
 });
 
 // ---- armour pilot (2026-12-02): belt + bracers slots, the four new sets
-test('armour sets (pilot + item 2): belt and bracers are their own slots, every set is complete, before sets exist, 20 kinds of headpiece', () => {
+test('armour sets (pilot + item 2): belt and bracers are their own slots, every set is complete, before sets exist, 24 kinds of headpiece', () => {
   for (const s of ['belt', 'bracers']) assert.ok(I.slots[s], `no ${s} slot`);
   const page = readFileSync(join(T, 'js', 'page.js'), 'utf8');
   assert.ok(/SLOT_ORDER = \[[^\]]*'belt'[^\]]*'bracers'/.test(page), 'the dressing room does not list belt + bracers');
   const preset = readFileSync(join(T, 'js', 'preset.js'), 'utf8');
   assert.ok(/TABARD_SLOTS = \[[^\]]*'belt'[^\]]*'bracers'/.test(preset), 'preset.js TABARD_SLOTS lacks belt / bracers');
   const pilots = Object.entries(I.sets).filter(([, s]) => s.pilot);
-  assert.equal(pilots.length, 20, 'the four pilot sets + 12 more (item 2) + the four mid-game sets (O5)');
-  for (const t of ['cloth', 'leather', 'mail', 'plate']) assert.equal(pilots.filter(([, s]) => s.pilot === t).length, 5, `five ${t} sets`);
+  assert.equal(pilots.length, 24, 'the four pilot sets + 12 more (item 2) + the four mid-game sets (O5) + the four endgame sets (O7)');
+  for (const t of ['cloth', 'leather', 'mail', 'plate']) assert.equal(pilots.filter(([, s]) => s.pilot === t).length, 6, `six ${t} sets`);
   const kinds = new Set();
   for (const [id, s] of pilots) {
     kinds.add(s.pilot);
@@ -286,7 +286,7 @@ test('armour sets (pilot + item 2): belt and bracers are their own slots, every 
   assert.deepEqual([...kinds].sort(), ['cloth', 'leather', 'mail', 'plate']);
   // every set's helm is a different kind of headpiece (owner: "Don't generate 4 different hoods")
   const heads = pilots.map(([, s]) => P[I.items[s.items.find(x => I.items[x].slot === 'head')].attach]);
-  assert.equal(new Set(heads.map(h => `${h.build?.shape}/${(h.build?.parts || []).join('+')}`)).size, 20, 'two set heads share a shape');
+  assert.equal(new Set(heads.map(h => `${h.build?.shape}/${(h.build?.parts || []).join('+')}`)).size, 24, 'two set heads share a shape');
   assert.ok(heads.filter(h => h.build?.shape === 'hood').length <= 1, 'more than one hood');
   for (const [id, it] of Object.entries(I.items)) for (const g of it.hideWith || []) assert.ok(R.geosets[g], `${id}: hideWith names unknown piece ${g}`);
   for (const [id, p] of Object.entries(P)) assert.ok(['palm_r', 'forearm_l', 'head', 'head_back', 'shoulder', 'upper_back', 'belt', 'chest', 'waist', 'forearm', 'shin', 'grip'].includes(p.place.anchor), `${id}: unknown anchor ${p.place.anchor}`);

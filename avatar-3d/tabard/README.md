@@ -1,5 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Endgame armour sets (2026-12-05, owner O7):** four complete sets for Oathwild levels 9-10, one per material, flashier
+> than the mid-game ones — **Glasswing** (cloth: ivory, violet, gold, glowing aqua; gold circlet with glass butterfly
+> wings), **Drakehide** (leather: black-green drake scale, crimson, gold; horned cap with a burning drake-eye stone),
+> **Gryphonmark** (mail: bright steel, sapphire, white gold; winged helm with a sky-blue stone), **Goldmane** (plate:
+> crimson enamel, polished gold, ivory; winged great helm with a lion's-mane crest and an amber brow stone, the biggest
+> shoulder guards of any set). Same base shapes + ADDED parts (new: `gem`, wings on caps and circlets) and their own
+> Codex paintings; their stones GLOW (props.json `glow`, a cheap emissive mask from the painting). Look: tab **Armour
+> sets**, `shots/armour-sets-5/`. How: WORKFLOW §2y.
+>
 > **Mid-game armour sets (2026-12-04, owner O5):** four new complete sets for Oathwild levels 7+, one per material —
 > **Lanternwick** (cloth: teal, amber, cream; lanterns + moths; scholar's cap with a moth feather), **Duskhound** (leather:
 > oxblood, charcoal, bone; hound pelt cap with ears, claw-spiked fur pads), **Hawkridge** (mail: bright steel, wine red,
@@ -551,6 +560,23 @@ Oathwild: `prototypes/oathwild/data/armour-sets.json` (`fromLevel` 7, about a si
 same material; below item level 7 a piece comes out as that level-5 set, below 5 as the plain piece), item icons from the
 models (`tools/set-icons.mjs`). Seats: Lanternwick's bell mantle sits tipped well out (roll 48°), Hawkridge's 1 cm further
 out — both picked with `TRY` in qa-pauldron-gap (attack poke under 16 %).
+
+### Endgame sets (2026-12-05, owner O7)
+"Endgame armour: one set per material for Oathwild lv 9-10, flashier (glow trims, gems, wings / crests)". Data:
+`tools/armour-sets-5.mjs` (same writer and id pattern as the mid-game sets).
+
+| Set | Type | Colours · motif | Helmet | Base shapes reused (+ added parts) |
+|---|---|---|---|---|
+| Glasswing | cloth | ivory, violet, gold, glowing aqua · glass butterfly wings + stars | Glasswing Circlet (circlet + tiara + wings) | mantle: dome + topcap + flare + roll + gem; sash + buckle + studs; cuffs laces + studs; glove cuff studs; boot cuff fold + studs |
+| Drakehide | leather | black-green drake scale, crimson, gold, fire orange · scales, horns, burning eyes | Drakehide Horned Cap (cap + earflaps + horns + gem) | pad: dome + flare + three lames + spined ridge + gem; belt buckle + studs + plates; bracers ridge + studs |
+| Gryphonmark | mail | bright steel, sapphire, white gold, sky blue · gryphon wings + stars | Gryphonmark Winged Helm (cap + point + aventail + wings + gem) | pad: dome + three lames + flare + studs + gem (x1.04); belt buckle + plates + studs; bracers ridge + studs |
+| Goldmane | plate | crimson enamel, polished gold, ivory, sun amber · lions + sunbursts | Goldmane Great Helm (great helm + wings + mane plume + gem, closed face) | pad: dome + three lames + collar + comb + studs + gem (x1.14, the biggest); war belt buckle + plates + studs; vambraces ridge + studs |
+
+**Glow:** every piece carries the set's `glow` (props.json): the stones, glass wings and glowing beads of its painting
+shine (an emissive map made in the browser from the painting's own colours — js/tabard.js `glowMask`). Oathwild:
+`prototypes/oathwild/data/armour-sets.json` (`fromLevel` 9, about a sixth more armour than the level-7 set of the same
+material; below item level 9 a piece comes out as that level-7 set), `bossDrops` (Old Rootjaw in the Glowroot Caverns
+and the top three arena champions: 35 % a share for one endgame piece), item icons from the models.
 
 ## Banners (2026-12-03, checklist item 6)
 

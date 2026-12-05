@@ -961,6 +961,34 @@ content with `git update-index`).
   and traders also wear town clothes; lot ids (often street names) only count when the label names no trade.
   schedulekit/tests/dress.test.mjs: 4 presets x 3 seeds x 100 people, no outfit or hat over 15 %, no outfit + colour over 8 %.
 
+### 2y. Endgame sets + glow (owner O7, 2026-12-05)
+Four ENDGAME sets for Oathwild levels 9-10 (`tools/armour-sets-5.mjs`, same writer as §2v): Glasswing (cloth), Drakehide
+(leather), Gryphonmark (mail), Goldmane (plate). Same rule as O5 — existing base shapes, told apart by ADDED parts and
+paint — plus three things that make them read as top tier:
+- **New part `gem`** (`tb_prop.py gem()`: an oval cabochon in a raised ring, half sunk into what it sits on). Pauldron:
+  on the dome's outer face (`gem_h`, `gem_r`); cap: on the brow (`gem_z`, `gem_r`); helm_bulwark: on the face plate
+  above the eye slit (`gem_z`).
+- **Wings on more shapes:** `part_wings(bm, H, side_x, z, size)` now also on a `cap` (build `wings` = size, default
+  0.75) and a `circlet` (default 0.6): a winged helm / winged circlet without a new base.
+- **Glow** (props.json `glow: { hue, range, sat, val, colour, strength }`, `js/tabard.js glowMask / glowMaterial`): the
+  pixels of the prop's own painting with that hue (± range°), colourfulness ≥ sat and brightness ≥ val are copied into an
+  emissive map (soft edges, the rest black), so the painted stones, glass and glowing trim shine whatever the scene's
+  light. One canvas pass per painting, cached; no extra file, no shader, nothing to bake. The generator gives every piece
+  of a set the set's glow (a hand-tuned prop keeps its own). Pick a glow hue the rest of the painting does not use.
+- **Paint fallback when Codex is out** (it hit its image limit mid-round, 2026-12-05): `node tools/paint.mjs prop <id> --fal`
+  sends the same edit to fal.ai's nano-banana image edit (US$0.039 a picture; logged in avatar-3d/fal/data/spend.json, tag
+  `tabard-o7-paint`, refused past US$8; never Patina, never fal 3D). Image-edit models redraw the sheet a little bigger or
+  smaller and sometimes write captions, so `align.py --fit-box` fits each painted view box-to-box on both axes (a caption
+  is a separate band of rows and is left out) and the gate is the share of the clay outline left unpainted (≤ 8 % a view;
+  the bake fills those pixels from the other views) instead of the 3 % size rule. Tried and rejected: FLUX Kontext (laid the
+  four views out as a 2 x 2 grid), FLUX img2img (kept the layout but not the colours), Qwen edit (moved the views). Thin
+  belts never passed: Goldmane's and Gryphonmark's belts are recoloured copies of the Ironoak belt (`tools/o7_reskin.py`,
+  props.json `reskinOf` + `recolour` steps, the same base shape) — repaint them when Codex is back.
+Steps: `node tools/armour-sets-5.mjs` → `STAGE=clay bash build/o7_props.sh` → `build/o7_paint_follow.sh` (paints each prop
+as soon as its clay sheet exists) + `build/o7_paint_bodies.sh` → `STAGE=bake bash build/o7_props.sh` →
+`OUTFITS="glasswing glasswing_robe drakehide gryphonmark goldmane" tools/rebuild-body.sh male female` → `--done=all` →
+`tools/set-icons.mjs`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

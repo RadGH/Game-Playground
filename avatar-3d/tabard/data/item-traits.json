@@ -1,10 +1,10 @@
 {
  "_doc": "Item traits Tabard reads beside data/items.json (js/tabard.js loadTabardData merges them; an item's own `material` or `face` field in items.json wins). Kept in its own file so the armour-set generators (tools/armour-sets-2.mjs, faction-armour.mjs) can rewrite items.json without losing them. MATERIAL (dressing-room filter Cloth / Leather / Mail / Plate, owner F13 2026-12-03): an armour piece's material is, in order, its own `material`; `items` below; the item it is a reskin of (`reskinOf`); its painting's set (`paint` 'highmoor_redmarch' -> 'highmoor' in `sets`); its prop's `set` (props.json); a set name inside its id ('belt_copperwick'). Only the armour slots (head, shoulders, chest, belt, hands, bracers, legs, feet) have one. An outfit's materials are those of the armour it holds (a mixed outfit has two). FACE COVERS (owner F12 2026-12-03), keyed by PROP id (a reskin prop with `reskinOf` uses its source's entry: same shape). kind: 'visor' (tips up when the face cover is open), 'mask' (pulled down when open, or taken off with open.hide — the Nightjar masks, owner round G 2026-12-03: 'simply hide the mask'), 'fixed' (a closed face that cannot open; stays shut). part = which triangles move: { front: true } = the separate piece reaching furthest forward (file +Z), { all: true } = the whole prop, { below: y, within: degrees } = every triangle whose corners are all at or below y (file metres, +Y up) and within that many degrees of straight ahead. open: { hinge: [x,y,z], turn: degrees about the side-to-side axis through the hinge (negative = the front goes up), grow: scale about the hinge (keeps a raised visor just outside the skull), move: [x,y,z] metres, scale: [x,y,z] about the hinge } or { hide: true }. hole: { below, within } = the part of what stays (a bascinet's shell over the face) that is left off while the cover is open. All in the prop file's frame: +X the wearer's left, +Y up, +Z forward, metres from the head socket.",
  "sets": {
-  "cloth": "cloth", "sage": "cloth", "bellflower": "cloth", "moonquill": "cloth", "sunmantle": "cloth", "thornbloom": "cloth", "wanderer": "cloth", "starweaver": "cloth", "pilgrim": "cloth", "wayfarer": "cloth", "grove": "cloth", "lanternwick": "cloth",
-  "leather": "leather", "nightjar": "leather", "redfern": "leather", "saltwind": "leather", "copperwick": "leather", "trail": "leather", "trailwarden": "leather", "trailscout": "leather", "northwatch": "leather", "duskhound": "leather",
-  "mail": "mail", "stonereach": "mail", "ironhorn": "mail", "seawarden": "mail", "duneguard": "mail", "ironlink": "mail", "footman": "mail", "banneret": "mail", "ironjaw": "mail", "hawkridge": "mail",
-  "plate": "plate", "highmoor": "plate", "crownwall": "plate", "blackthorn": "plate", "stormvane": "plate", "bulwark": "plate", "ramhorn": "plate", "gullwing": "plate", "stagherald": "plate", "ironoak": "plate"
+  "cloth": "cloth", "sage": "cloth", "bellflower": "cloth", "moonquill": "cloth", "sunmantle": "cloth", "thornbloom": "cloth", "wanderer": "cloth", "starweaver": "cloth", "pilgrim": "cloth", "wayfarer": "cloth", "grove": "cloth", "lanternwick": "cloth", "glasswing": "cloth",
+  "leather": "leather", "nightjar": "leather", "redfern": "leather", "saltwind": "leather", "copperwick": "leather", "trail": "leather", "trailwarden": "leather", "trailscout": "leather", "northwatch": "leather", "duskhound": "leather", "drakehide": "leather",
+  "mail": "mail", "stonereach": "mail", "ironhorn": "mail", "seawarden": "mail", "duneguard": "mail", "ironlink": "mail", "footman": "mail", "banneret": "mail", "ironjaw": "mail", "hawkridge": "mail", "gryphonmark": "mail",
+  "plate": "plate", "highmoor": "plate", "crownwall": "plate", "blackthorn": "plate", "stormvane": "plate", "bulwark": "plate", "ramhorn": "plate", "gullwing": "plate", "stagherald": "plate", "ironoak": "plate", "goldmane": "plate"
  },
  "items": {
   "helm_bulwark": "plate", "pauldrons_bulwark": "plate", "helm_gullwing": "plate", "helm_ramhorn": "plate", "helm_ironjaw": "plate",
@@ -22,6 +22,7 @@
   "stagherald_head": { "kind": "fixed" },
   "helm_bulwark_horned": { "kind": "fixed" },
   "stormvane_head": { "kind": "fixed" },
-  "ironoak_head": { "kind": "fixed" }
+  "ironoak_head": { "kind": "fixed" },
+  "goldmane_head": { "kind": "fixed" }
  }
 }

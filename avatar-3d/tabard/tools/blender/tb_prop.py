@@ -457,6 +457,19 @@ def stud(bm, at, nrm, r=0.009):
         c = v.co.copy(); c.z *= 0.6; v.co = at + q @ c
 
 
+def gem(bm, at, nrm, r=0.024, depth=0.5, bezel=0.0045):
+    """O7 endgame sets (2026-12-05): a big oval cabochon set in a raised ring (bezel), at `at` (already sunk a few mm
+    into the surface it sits on), facing nrm. The painting gives it its colour; props.json `glow` makes it shine."""
+    nrm = nrm.normalized(); q = Vector((0, 0, 1)).rotation_difference(nrm)
+    s = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=7, radius=r)
+    for v in s["verts"]:
+        c = v.co.copy(); c.z *= depth; c.y *= 1.18; v.co = at + q @ c
+    if bezel:   # the setting: a closed ring round the stone's foot, half sunk too
+        path = [at + q @ Vector((r * 1.04 * math.cos(2 * math.pi * i / 16), r * 1.18 * 1.04 * math.sin(2 * math.pi * i / 16), 0.0)) for i in range(17)]
+        path[-1] = path[0].copy()
+        tube(bm, path, [bezel] * 17, n=6)
+
+
 def plate_on(bm, at, nrm, up, w, h, d, cuts=2, sink=None):
     """A flat box (buckle, pouch, plate) at `at`, facing nrm, its height along `up`; with inner points for the bake."""
     nrm = nrm.normalized(); up = (up - nrm * up.dot(nrm)).normalized(); side = up.cross(nrm)
@@ -660,11 +673,13 @@ def part_plume(bm, H, top):
     subdivided(bm, r["verts"], 3)
 
 
-def part_wings(bm, H, side_x):
-    """Two swept feathered wings on the temples: three flat feather blades each, fanned up and back."""
+def part_wings(bm, H, side_x, z=0.10, size=1.0):
+    """Two swept feathered wings on the temples: three flat feather blades each, fanned up and back. O7 (2026-12-05):
+    `z` the root height and `size` the length (a winged circlet or cap wears smaller ones lower down)."""
     for s in (1, -1):
-        root = Vector((s * (side_x - 0.004), H["cy"] + 0.01, 0.10))
+        root = Vector((s * (side_x - 0.004), H["cy"] + 0.01, z))
         for k, (ang, ln, w) in enumerate(((68, 0.22, 0.032), (48, 0.19, 0.030), (28, 0.15, 0.026))):
+            ln *= size; w *= 0.55 + 0.45 * size
             a = math.radians(ang); d = Vector((s * 0.28, math.cos(a), math.sin(a))).normalized()
             base = root + Vector((s * 0.003 * k if CLEAN else 0, 0.012 * k, -0.018 * k))   # G21: 3 mm apart sideways at the root (they lay on each other)
             path = [base + d * ln * t + Vector((s * 0.02 * t * t, 0, 0.02 * math.sin(math.pi * t))) for t in (0, 0.25, 0.5, 0.75, 1.0)]
@@ -1355,6 +1370,9 @@ def build_mesh(pid):
         if "wings" in parts: part_wings(bm, H, hx * 1.12 + 0.012)
         if "horns" in parts: part_horns(bm, H, hx * 1.12 + 0.012)
         if "crown" in parts: part_crown(bm, H, top - 0.02, 0.026, h=0.05)
+        if "gem" in parts:   # O7: a big stone on the brow of the face plate, above the eye slit
+            gz = spec.get("gem_z", 0.15); fr = min(r[0].y for r in rings[2:4])   # the face plate's front at brow height
+            gem(bm, Vector((0, flat if fr < flat else fr, gz)) + Vector((0, 0.004, 0)), Vector((0, -1, 0.15)), r=0.02)
         if "fin" in parts:   # armour sets 2: a tall flat crest along the top from brow to nape, highest in the middle
             path = [Vector((0, y0 + 0.02 + (y1 - y0 + 0.02) * t, top + 0.03 + 0.055 * math.sin(math.pi * t) - 0.03 * t)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0)]
             tube(bm, path, [0.02, 0.04, 0.055, 0.062, 0.058, 0.048, 0.032, 0.012], n=8, flat=(Vector((0, 0, 1)), 0.16), cap1=True)
@@ -1447,6 +1465,11 @@ def build_mesh(pid):
         if "tricorne" in parts: part_tricorne(bm, H, base, 0)
         if "goggles" in parts: part_goggles(bm, H, brow + 0.04, pad + 0.012)
         if "ears" in parts: part_ears(bm, H, top + spec.get("tall", 0.0), pad + 0.004)   # O5: pelt ears on a fur cap
+        if "wings" in parts: part_wings(bm, H, H["hx"] + pad + 0.006, z=brow + 0.035, size=spec.get("wings", 0.75))   # O7: a winged helm
+        if "gem" in parts:   # O7: a stone on the brow, set in the cap's front
+            ga = -math.pi / 2; gz = brow + spec.get("gem_z", 0.026)
+            g0 = hug_point(H, ga, gz, pad); g1 = hug_point(H, ga, gz, pad + 0.01)
+            gem(bm, g0 + (g1 - g0).normalized() * 0.002, g1 - g0, r=spec.get("gem_r", 0.017))
         if "turban" in parts: part_turban(bm, H, zb, pad)
         if "aventail" in parts: part_aventail(bm, H, zb(math.pi / 2) + 0.004, pad + 0.004)
         if "crown" in parts: part_crown(bm, H, brow + 0.022, pad + 0.012, h=0.05)
@@ -1539,6 +1562,7 @@ def build_mesh(pid):
         tube(bm, path, [0.013, 0.024, 0.026, 0.015, 0.003], n=6, flat=(Vector((1, 0, 0)), 0.3), cap1=True)
         if "rays" in parts: part_rays(bm, H, z0)
         if "antlers" in parts: part_antlers(bm, H, z0)
+        if "wings" in parts: part_wings(bm, H, H["hx"] + 0.01, z=z0 + 0.004, size=spec.get("wings", 0.6))   # O7: a winged circlet
         if "tiara" in parts:   # armour pilot: a tiara — four more pointed leaf peaks rising off the band across the brow
             for da, hgt, w in ((-26, 0.042, 0.018), (26, 0.042, 0.018), (-50, 0.028, 0.015), (50, 0.028, 0.015)):
                 a = -math.pi / 2 + math.radians(da)
@@ -1655,6 +1679,10 @@ def build_mesh(pid):
                 a = 2 * math.pi * i / 10 + math.pi / 10
                 at_ = on_dome(a, hst, -0.003); nrm = (on_dome(a, hst, 0.01) - at_).normalized()
                 stud(bm, at_, nrm, r=0.011)
+        if "gem" in parts:      # O7 endgame sets: one big stone on the dome's outer face, in a raised setting
+            hg = spec.get("gem_h", 0.03)
+            g0 = on_dome(0.0, hg, -0.004); g1 = on_dome(0.0, hg, 0.01)
+            gem(bm, g0, g1 - g0, r=spec.get("gem_r", 0.026))
         if "spikes" in parts:   # four iron spikes: crown, outer side, front, back
             part_spikes(bm, [(Vector((0.02, 0, 0.098)), Vector((0.1, 0, 1)), 0.024), (Vector((0.15, 0, 0.035)), Vector((1, 0, 0.45)), 0.026),
                              (Vector((0.06, -0.115, 0.045)), Vector((0.35, -1, 0.5)), 0.022), (Vector((0.06, 0.115, 0.045)), Vector((0.35, 1, 0.5)), 0.022)])

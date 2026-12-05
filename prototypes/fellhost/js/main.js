@@ -275,6 +275,23 @@ app.preview = async (st, box) => {
   cam.position.set(H * 1.25, H * 0.72, H * 2.1); cam.lookAt(0, H * 0.5, 0);
   Object.assign(mine, { scene, cam, h, loading: false, t: 0 });
 };
+/** The captain in a window (camp / town gear tab, F1.9): a window's panel covers the canvas, so the captain is drawn in
+ *  the canvas's bottom-left corner and copied into a small 2D canvas inside the window's box, every frame it shows. */
+function drawPreviewCopy(dt) {
+  const box = app.previewBox; if (!preview?.scene || !box?.isConnected || !box.classList.contains('fh-gear-preview')) return;
+  const r = box.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
+  let cv = box.querySelector('canvas'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'fh-preview-cv'; box.append(cv); }
+  const pr = renderer.getPixelRatio(), w = Math.round(r.width * pr), h = Math.round(r.height * pr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  preview.t += dt; preview.h.group.rotation.y = -0.5 + Math.sin(preview.t * 0.4) * 0.6; preview.h.update(dt);
+  preview.cam.aspect = r.width / r.height; preview.cam.updateProjectionMatrix();
+  renderer.setScissorTest(true); renderer.setScissor(0, 0, r.width, r.height); renderer.setViewport(0, 0, r.width, r.height);
+  renderer.setClearColor('#2b2318', 1); renderer.clear();
+  renderer.render(preview.scene, preview.cam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  const src = renderer.domElement;
+  cv.getContext('2d').drawImage(src, 0, src.height - h, w, h, 0, 0, w, h);
+}
 function drawPreview(dt) {
   const box = app.previewBox; if (!preview?.scene || !box?.isConnected) return;
   const r = box.getBoundingClientRect(); if (r.width < 4) return;
@@ -437,6 +454,7 @@ function frame(now) {
     if (app.mode === 'netmap') { hudT -= dt; if (hudT <= 0) { hudT = 0.25; screens.updateMapHud(); } }
   } else if (app.mode === 'create') { renderer.setClearColor('#14110d', 1); renderer.clear(); drawPreview(dt); }
   else if (app.mode === 'results' || app.mode === 'loading') { /* the screen covers the canvas */ }
+  if (app.mode !== 'create') drawPreviewCopy(dt);
   if (pad && (app.mode === 'map' || app.mode === 'netmap') && !windows.count()) { if (padEdge(pad, 'map', 'wait')) mapPlay?.toggleWait(); if (padEdge(pad, 'map', 'company')) screens.companyWin(); if (padEdge(pad, 'map', 'camp')) app.toggleCamp(); if (padEdge(pad, 'map', 'menu')) screens.menu(); }
   if (pad) padPrev = pad.buttons.map(b => b.pressed);
 }

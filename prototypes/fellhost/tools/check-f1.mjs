@@ -99,7 +99,12 @@ try {
     await shot('09-results-loot');
     // wear it now → the camp's gear tab, the 3D captain wearing it
     await click('[data-act=gear]'); await page.waitForTimeout(600);
-    const worn = await page.evaluate(async () => { const btn = document.querySelector('[data-wear]:not([disabled])'); if (!btn) return null; btn.click(); await new Promise(r => setTimeout(r, 300)); const c = window.gameEye.app.company; return Object.fromEntries(Object.entries(c.hero.gear || {}).map(([k, v]) => [k, v.name])); });
+    // make sure there is a chest piece to wear (the loot roll is random): roll Oathwild loot until one comes up
+    await page.evaluate(() => { const a = window.gameEye.app; let r = 7; const rng = () => { r = (r * 16807) % 2147483647; return r / 2147483647; }; for (let k = 0; k < 60; k++) { const it = a.R.rollLoot(rng, 2, ['road_thug'], 1)[0]; if (it && it.slot === 'chest') { a.company.spoils.push(it); break; } } window.gameEye.app.screens.campWin('gear'); });
+    await page.waitForTimeout(500); await closeWins(); await click('[data-act=gear]'); await page.waitForTimeout(600);
+    const worn = await page.evaluate(async () => { const btns = [...document.querySelectorAll('[data-wear]:not([disabled])')]; const all = [];
+      for (const b of btns) { b.click(); await new Promise(r => setTimeout(r, 300)); } void all;
+      const btn = null; void btn; const c = window.gameEye.app.company; return Object.fromEntries(Object.entries(c.hero.gear || {}).map(([k, v]) => [k, v.name])); });
     step('worn', worn);
     await page.waitForTimeout(6000); await shot('10-gear-worn');
     await closeWins();
@@ -121,7 +126,7 @@ try {
     // the next battle: the hired + trained troops take the field, the captain wears the spoil
     await page.evaluate(() => { const a = window.gameEye.app; a.breakCamp(); for (const s of Object.values(a.company.roster)) s.wounded = 0; const p = a.world.parties[1] || a.world.parties[0]; a.meet(p.id, false); });
     await page.waitForTimeout(500); await click('[data-act=fight]'); await mode('battle'); await page.waitForTimeout(2500);
-    step('next battle', await page.evaluate(() => { const B = window.gameEye.battle(); return { field: B.F.field, wearing: Object.keys(window.gameEye.app.company.hero.gear || {}) }; }));
+    step('next battle', await page.evaluate(async () => { const B = window.gameEye.battle(), a = window.gameEye.app; const { tabardGear } = await import('./js/sim/gear.js'); const want = tabardGear(a.R.rules, a.company); return { field: B.F.field, wearing: Object.keys(a.company.hero.gear || {}), tabardPieces: want, onHero: want.filter(id => (B.look.tabard.worn ? Object.values(B.look.tabard.worn).includes(id) : false)) }; }));
     await shot('15-next-battle');
     await page.evaluate(() => window.gameEye.battle().leave()); await mode('results');
     rec.errors = errors; report.push(rec);

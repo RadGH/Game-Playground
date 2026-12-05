@@ -318,3 +318,4 @@ section.fh-online, section.fh-lobby { background: radial-gradient(circle at 50% 
 .fh-ab-num { position: relative; z-index: 1; font: 600 11px/1.15 var(--fh-font); color: var(--fh-dim); text-align: center; padding: 0 3px; }
 .fh-ab.fh-off { opacity: .55; filter: grayscale(.8); cursor: not-allowed; }
 .fh-ab.fh-off .fh-ab-num { color: var(--fh-ink); }
+.fh-preview-cv { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; }

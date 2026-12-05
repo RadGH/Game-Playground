@@ -55,8 +55,9 @@ export async function createAbilityFx({ THREE, scene, camera, renderer, quality 
         for (const a of l.arcs) {
           const go = () => {
             const p0 = a.gen === 0 ? from : V(a.a[0], 1.2, a.a[1]), p1 = V(a.b[0], 1.1, a.b[1]);
-            kit.beam(p0, [p1], v, { seconds: 0.35, hop: 0.02 });
-            kit.impact(p1, v, { radius: 0.9 });
+            // drawn big: the battle camera sits 10-20 m back (first look: the default size read as a few sparkles)
+            kit.beam(p0, [p1], v, { seconds: 0.6, hop: 0.02, scale: 2.4 });
+            kit.impact(p1, v, { radius: 1.2, scale: 1.6 });
           };
           if (!a.gen) go(); else kit.wait(a.gen * st).then(go);
         }
@@ -84,7 +85,7 @@ export async function createAbilityFx({ THREE, scene, camera, renderer, quality 
     },
     mark(l) {
       safe(() => {
-        const tel = kit.indicator('circle', { at: V(l.x, 0.05, l.z), radius: l.radius, kind: 'hostile', fill: 0 });
+        const tel = kit.indicator('circle', { at: V(l.x, 0.05, l.z), radius: l.radius, kind: 'valid', fill: 0 });   // your own spell's mark (a foe's would be 'hostile')
         const t0 = kit.time, sec = Math.max(0.2, l.seconds);
         const tick = () => { const f = (kit.time - t0) / sec; if (f >= 1) { tel.flash(0.25); return; } tel.set({ fill: f }); kit.wait(1 / 30).then(tick); };
         tick();

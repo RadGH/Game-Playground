@@ -72,6 +72,13 @@ try {
       }
       out.fadingShare = Math.round(out.fading / Math.max(1, out.assigned) * 1000) / 1000;
       out.minRatio = out.ratios.length ? Math.min(...out.ratios) : null;
+      // the mechanism behind F1.3 / F1.7: one material object drawn by several near characters (its fade uniform is
+      // uploaded once for consecutive draws), and a fade patch on the captain's own horse
+      const users = new Map();
+      for (const v of B.army.kinds.values()) for (const a of v.pool.actors) a.c.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (!users.has(m)) users.set(m, new Set()); users.get(m).add(a); } });
+      out.sharedNearMaterials = [...users.values()].filter(u => u.size > 1).length;
+      let hp = 0; B.look.horse?.group.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.userData?.fhFade)) hp++; });
+      out.captainHorseMeshesWithFade = hp;
       app.paused = true;
       return out;
     });

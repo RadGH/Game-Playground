@@ -894,6 +894,7 @@ already, no faults; the transfer bake would drop their alpha).
 | 2 Helmets, hats, hoods, circlets, masks, glasses | 39 (+30) | 18 → 0 | 93 → 0 | 192 → 0 | 0 → 0 | 0 → 0 | 33.3 → 7.1 | 16700 → 16874 |
 | 3 Belts, bracers, glove + boot cuffs, scarf | 131 (+102) | 67 → 0 | 400 → 0 | 448 → 0 | 0 → 0 | 0 → 0 | 33.7 → 8.2 | 157264 → 149424 |
 | 4 Weapons, shields, off-hand blades, tomes, lanterns, quivers, farm tools | 108 + 12 trimmed two-handers (+18) | 75 → 0 | 1059 → 0 | 1381 → 0 | 27 → 0 | 401 → 0 (+30 repeated faces → 0) | 41.8 → 15.7 | 77349 → 72632 |
+| 5 Capes (mantle, split, hooded, two wayfarer cuts), tabard flaps + tops | 15 | 6 → 0 | 0 → 0 | 42 → 0 | 12 → 0 | 0 → 0 (+126 flipped neighbours → 0) | 14.2 → 3.7 | 8724 → 9534 |
 
 Phase 1 visible changes: the flat ledge that stuck out under many pads' rims is gone (it was the old squashed lame
 tops; the lames now tuck in under the dome and hang straighter); the lame skirt is 8° narrower at each end (70° each side
@@ -937,6 +938,20 @@ runs the mesh check's own test and moves any face still lying on another 2 mm ap
 the cleaned source (each point moved by its own piece's trim); the targe's and pavise's emblem-free copies (`plain`,
 shown under a banner) are moved onto the new layout with them (`tools/plain_emblem.py` now writes the projected-layout
 copy, `tb_relayout.py` moves it). Sheets: `shots/mesh-clean/held/`.
+
+Phase 5 (capes and tabards): the cloth faces used to be turned away from the neck one by one, which left the fur hem's
+tube with neighbours wound opposite ways (126 "flipped"); now each piece is made consistent and an open sheet as a whole
+faces away from the neck. The capes' banner fields are measured again on the new layout (`models/props/brands.json`
+`uv`; banners themselves are placed by position, `js/brand.js`, so they line up as before); cloth (`place.cloth`)
+reads the mesh by position through its own grid, so it is unchanged; the mantles' and hooded capes' rigid collar /
+cowl / hood keep their own node. The see-through wayfarer and crimson capes and the ponytail card stay as they were
+(`optOut`: already one UV piece, no faults, and a transfer bake would drop their alpha). Sheets: `shots/mesh-clean/capes/`.
+
+**Whole catalogue after the rollout** (`shots/mesh-clean/report.json`, 515 props, 238 different meshes; before → after):
+props with faces on each other 68 + 45 → 0 (flat 3050 → 0, stacked 998 → 0), slivers 1715 → 0, degenerate 185 → 0,
+broken edges 401 → 0, flipped 42 → 0, repeated faces 30 → 0; median UV pieces 33 → 10; triangles 169 049 → 164 322.
+Thin layers (0.5–1.5 mm, listed, not failed) 1736 → 302: the cuffs' shafts hugging the boot / glove and crossbow
+strings. `tools/qa.sh` key `meshClean` now fails any prop with a fault (512 checked; the 3 opted-out ones are skipped).
 
 ## Rebuild
 

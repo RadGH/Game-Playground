@@ -15,7 +15,7 @@
 //   node tests/qa-mesh.mjs                    every prop -> shots/mesh-clean/report.json + a table on stdout
 //   node tests/qa-mesh.mjs <id…>              just these props (stdout only)
 //   node tests/qa-mesh.mjs --json out.json [<id…>]   (tools/qa.sh: every prop -> build/qa_mesh.json, report key meshClean:
-//                                                 the props cleaned up by tb_relayout.py, data/relayout.json, have no fault)
+//                                                 EVERY prop has no fault, except data/relayout.json optOut ones)
 // Faction copies and other recoloured reskins share their source's mesh: grouped by mesh (sameMeshAs) so the worst list
 // names each mesh once.
 import fs from 'node:fs';

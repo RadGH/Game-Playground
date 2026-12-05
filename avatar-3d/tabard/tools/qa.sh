@@ -16,8 +16,8 @@
 #  10. held items (tests/qa-grip.mjs, tests/qa-held-poke.mjs) every held item's handle through the closed fist (both bodies,
 #                                                  idle + attack, ≤ 1.2 cm -> report key grip); lanterns + tomes clear of the body
 #                                                  (report key heldPoke)
-#  11. mesh faults (tests/qa-mesh.mjs)           faces on top of each other, slivers, broken edges in every prop; the props
-#                                                  cleaned up by tb_relayout.py (data/relayout.json) must have none -> meshClean
+#  11. mesh faults (tests/qa-mesh.mjs)           faces on top of each other, slivers, broken edges in every prop: any prop
+#                                                  with a fault fails (data/relayout.json optOut skipped) -> meshClean
 #   5. item close-ups (tests/qa-props.mjs)         every helm/hat/pauldron/cape/shield/weapon (fal ones too), 4 angles,
 #                                                  one sheet per slot per body -> shots/qa/props_<slot>_<body>.png
 # Writes data/qa/report.json with each model file's hash; tests/data.test.js fails when the report is missing, has a
@@ -43,8 +43,8 @@ for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --
 (cd "$P" && node avatar-3d/tabard/tests/qa-cape-cloth.mjs numbers | grep -E "^capes|ERRORS")
 (cd "$P" && GRIP_JSON=avatar-3d/tabard/build/qa_grip.json node avatar-3d/tabard/tests/qa-grip.mjs all | tail -1)
 (cd "$P" && HELD_JSON=avatar-3d/tabard/build/qa_held_poke.json node avatar-3d/tabard/tests/qa-held-poke.mjs | tail -1)
-# mesh faults (G21): every prop's .glb -> build/qa_mesh.json; the props cleaned up by tb_relayout.py (data/relayout.json)
-# must have none (report key meshClean); the rest are listed in it until the rollout reaches them
+# mesh faults (G21): every prop's .glb -> build/qa_mesh.json; EVERY prop must have none (data/relayout.json optOut ones are
+# skipped) since the 2026-12-04 rollout
 (cd "$T" && rm -f build/qa_mesh.json && node tests/qa-mesh.mjs --json build/qa_mesh.json | grep -E "^meshClean")
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-props.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" | tail -1 && echo "item close-ups -> shots/qa/props_*.png")
 "$PY" - "$T" <<'PY'

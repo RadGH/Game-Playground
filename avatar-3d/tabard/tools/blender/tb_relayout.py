@@ -85,8 +85,38 @@ def tidy(bm):
     bm.normal_update(); nb = butt_joints(bm); bm.normal_update(); nb += butt_joints(bm)
     ng = [f for f in bm.faces if len(f.verts) > 4]
     if ng: bmesh.ops.triangulate(bm, faces=ng, quad_method="BEAUTY", ngon_method="BEAUTY")
+    # a triangle that is almost a line (a cut met a 5-sided face): turn its longest edge over to the neighbour's far corner
+    flat_ = []
+    for _ in range(4):
+        bad = []
+        for f in bm.faces:
+            if len(f.verts) != 3: continue
+            vs = [v.co for v in f.verts]
+            if min_angle(*vs) < 3.0:
+                e = max(f.edges, key=lambda e: e.calc_length())
+                if len(e.link_faces) == 2 and e not in bad: bad.append(e)
+                elif len(e.link_faces) == 1:   # on the open edge: a sliver whose third corner is within 1.5 mm of that edge goes
+                    m_ = next(v.co for v in f.verts if v not in e.verts); a_, b_ = e.verts[0].co, e.verts[1].co
+                    if ((m_ - a_).cross(b_ - a_)).length / max((b_ - a_).length, 1e-9) < 0.0015: flat_.append(f)
+        if flat_: bmesh.ops.delete(bm, geom=flat_, context="FACES"); flat_ = []
+        if not bad: break
+        bmesh.ops.rotate_edges(bm, edges=bad, use_ccw=False)
     for _ in range(6):
         if not separate_layers(bm): break
+    fix_diagonals(bm)   # (the moves above can turn a quad's split into a needle)
+    # a corner lying on the line between the other two (a cut's point on an edge it could not turn): merged into the
+    # nearer of the two, so the face goes and the outline stays where it was
+    for _ in range(60):
+        done_ = False
+        bm.faces.ensure_lookup_table()
+        for f in list(bm.faces):
+            if not f.is_valid or len(f.verts) != 3 or min_angle(*[v.co for v in f.verts]) >= 3.0: continue
+            e = max(f.edges, key=lambda e: e.calc_length()); a_, b_ = e.verts
+            m_ = next(v for v in f.verts if v not in e.verts)
+            if ((m_.co - a_.co).cross(b_.co - a_.co)).length / max(e.calc_length(), 1e-9) < 0.004:
+                t_ = a_ if (m_.co - a_.co).length < (m_.co - b_.co).length else b_
+                bmesh.ops.pointmerge(bm, verts=[m_, t_], merge_co=t_.co.copy()); done_ = True; break
+        if not done_: break
     return len(dup), nb
 
 
@@ -143,8 +173,10 @@ def long_quads(bm, ratio=18.0):
             if len(f.verts) != 4: continue
             es = list(f.loops); ls = [l.edge.calc_length() for l in es]
             a, b = (ls[0] + ls[2]) / 2, (ls[1] + ls[3]) / 2
-            if min(a, b) < 3e-4 or max(a, b) / min(a, b) <= ratio: continue   # (a sub-0.3 mm side is a knife edge: left to the tidy)
-            k = min(8, math.ceil(max(a, b) / (ratio * 0.8 * min(a, b))) - 1)
+            sa, sb = min(ls[0], ls[2]), min(ls[1], ls[3])   # (a tapering quad: its short end counts)
+            short = sa if a < b else sb
+            if short < 3e-4 or max(a, b) / short <= ratio: continue   # (a sub-0.3 mm side is a knife edge: left to the tidy)
+            k = min(8, math.ceil(max(a, b) / (ratio * 0.8 * short)) - 1)
             long_ = [es[0].edge, es[2].edge] if a > b else [es[1].edge, es[3].edge]
             # the edge ring through these long edges (across quads, opposite edge to opposite edge)
             stack = list(long_)
@@ -318,6 +350,18 @@ def relayout(pid):
     # 2. tidy, face outward as the bake does (open shells, capes, tabard sheets)
     bm = bmesh.new(); bm.from_mesh(me); ndup, nbutt = tidy(bm); bm.to_mesh(me); bm.free()
     TP.unwrap(o)                                   # (its smart project is replaced below; it only sets the normals here)
+    if pr.get("build", {}).get("shape") in ("cape_mantle", "cape_split", "cape_hooded"):
+        # the bake turns every cloth face away from the neck one by one (tb_prop.unwrap), which left a fur hem's tube with
+        # neighbours wound opposite ways: here each piece is made consistent, a closed piece faces out, an open sheet faces
+        # away from the neck's line as a whole
+        ay = TP.back_fit()["ay"]
+        bm = bmesh.new(); bm.from_mesh(me)
+        for comp in components(list(bm.faces)):
+            bmesh.ops.recalc_face_normals(bm, faces=comp)
+            if any(len(e.link_faces) == 1 for f in comp for e in f.edges):
+                out = sum(f.normal.dot(Vector((f.calc_center_median().x, f.calc_center_median().y - ay, 0))) * f.calc_area() for f in comp)
+                if out < 0: bmesh.ops.reverse_faces(bm, faces=comp)
+        bm.to_mesh(me); bm.free(); me.update()
     # 3. halves for unseamed closed pieces, the face cover
     fc = TRAITS.get(pr.get("reskinOf", pid)) or {}
     part = fc.get("part") if fc.get("kind") in ("visor", "mask") else None

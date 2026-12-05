@@ -70,7 +70,7 @@ if [ "$FORCE" -eq 0 ]; then
   fi
   # node_modules (the repo's and every game's own, e.g. prototypes/oathwild's `ws`) are linked from this tree, not
   # installed twice; test-results/ is git-ignored, so the copy needs its own
-  for nm in node_modules */node_modules prototypes/*/node_modules; do
+  for nm in node_modules */node_modules */*/node_modules prototypes/*/node_modules; do   # */*: e.g. planetkit/server has its own ws
     [ -d "$nm" ] && [ -d "$CHECK/$(dirname "$nm")" ] && [ ! -e "$CHECK/$nm" ] || continue
     if [ "$WIN" = 1 ]; then   # Git Bash `ln -s` copies the folder; a junction is the Windows link (no admin needed)
       MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/$nm")" "$(cygpath -w "$PWD/$nm")" >/dev/null

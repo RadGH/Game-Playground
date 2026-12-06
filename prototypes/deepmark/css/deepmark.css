@@ -281,7 +281,7 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 .dm-tr-pot { background: radial-gradient(circle at 50% 60%, #d0473c 0 38%, #5a1612 40% 46%, transparent 48%), radial-gradient(circle at 50% 22%, #c8b090 0 14%, transparent 16%), #2b1214; }
 .dm-tr-crate { background: repeating-linear-gradient(90deg, #8a6440 0 9px, #6e4e32 9px 11px), #6e4e32; color: #ffe2a0; font: 900 20px 'Cinzel', serif; text-shadow: 0 2px 0 #000; border: 2px solid #4a3220; }
 .dm-tr-coin { background: radial-gradient(circle at 45% 40%, #ffe7a0, #d8a040 55%, #7a5418 70%, transparent 72%), #2a2016; }
-.dm-big { width: 56px; height: 56px; }
+.dm-icon-big { width: 56px; height: 56px; }
 .dm-tr-side { min-width: 0; }
 .dm-tradewin .uk-win-foot, .dm-rewardwin .uk-win-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 .dm-tr-gold { margin-right: auto; color: #f1cb83; } .dm-tr-gold b { font-size: 18px; }

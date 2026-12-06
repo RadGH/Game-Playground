@@ -349,7 +349,7 @@ function drawHair(a) {
     const chips = document.createElement('div'); chips.className = 'tb-chips tb-hair'; chips.dataset.group = g;
     chipsInto(chips, list, on, id => pick({ ...cur(), id }));
     return [h, chips];
-  }));
+  }), ...hairExtras(a));
   $('#d-hair-note').textContent = `Its own layer: ${Object.keys(H.styles).length} styles, any colour, on either body. Tails and long hair swing; under a hat the hair tucks in.`;
   pickLabel($('#d-hair-pick'), H.styles[H.id || 'bald']?.name || 'None', cur().color);
   $('#d-hair-color').replaceChildren(...HAIR_COLORS.map(([name, hex]) => {
@@ -359,6 +359,23 @@ function drawHair(a) {
     const label = document.createElement('span'); label.textContent = name;
     b.append(sw, label); b.addEventListener('click', () => pick({ ...cur(), color: hex })); return b;
   }));
+}
+/** O15c: Hair extras — ribbon, beads, flower, headband, braid rings — and their colour (look.hairExtra { id, color }). */
+function hairExtras(a) {
+  const L0 = () => a.look || defaultLook(a.body), curX = () => L0().hairExtra || { id: 'none', color: FACE_OPTIONS.hairExtraColor[0][0] };
+  const put = async x => { await a.setLook({ ...L0(), hairExtra: x }); drawHair(a); keepLook(); };
+  const h = document.createElement('h3'); h.className = 'tb-hair-h'; h.textContent = 'Hair extras';
+  const chips = document.createElement('div'); chips.className = 'tb-chips tb-hair-extra';
+  chipsInto(chips, FACE_OPTIONS.hairExtra, id => id === curX().id, id => put({ ...curX(), id }));
+  const sw = document.createElement('div'); sw.className = 'tb-swatches'; sw.setAttribute('role', 'radiogroup'); sw.setAttribute('aria-label', 'Hair extra colour');
+  sw.replaceChildren(...FACE_OPTIONS.hairExtraColor.map(([hex, name]) => {
+    const b = document.createElement('button'); b.className = 'tb-swatch' + (curX().color === hex ? ' on' : '');
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(curX().color === hex));
+    const i = document.createElement('i'); i.style.background = hex;   // dynamic colour: inline on purpose
+    const t = document.createElement('span'); t.textContent = name; b.append(i, t);
+    b.addEventListener('click', () => put({ ...curX(), color: hex })); return b;
+  }));
+  return curX().id === 'none' ? [h, chips] : [h, chips, sw];
 }
 /** Face: skin, eye shape + colour, brows, face marks, beard — each a row of chips (colours as swatches). */
 const FACE_ROWS = [['skin', 'Skin', 'color', true], ['eyes', 'Eyes', 'id'], ['eyeColor', 'Eye colour', null, true], ['brows', 'Brows', 'id'],
@@ -596,6 +613,10 @@ async function showCrowd() {
       items.push(...D.items.sets[REPEAT_SETS[Math.floor(i / 2) % REPEAT_SETS.length]].items);
       const f = REPEAT_FACE[Math.floor(i / 8) % REPEAT_FACE.length];
       look = { ...defaultLook(body), ...f, skin: { color: REPEAT_SKIN[Math.floor(i / 4) % 2] } };
+      if (q.get('beards')) {   // O15 crowd cost: men in beards with volume (three of them swinging), everyone in a hair extra
+        if (body === 'male') look.facialHair = { id: ['full', 'long_full', 'forked', 'short_boxed', 'braided', 'van_dyke'][Math.floor(i / 2) % 6] };
+        look.hairExtra = { id: ['ribbon', 'beads', 'flower', 'headband', 'rings'][i % 5], color: '#b8323a' };
+      }
     } else {
       // a random piece per slot (mixing sets is the point of the slot system)
       for (const slot of SLOT_ORDER) { const opts = pool.filter(([, it]) => it.slot === slot); if (Math.random() < 0.8) items.push(opts[Math.floor(Math.random() * opts.length)][0]); }

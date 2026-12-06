@@ -28,8 +28,9 @@
 //   surface); every hair point the hat covers is pressed 4 mm inside it (never below the scalp), crown pieces drop,
 //   'only' pieces appear, tails below the rim still swing. tests/qa-hair.mjs checks every style × head item × body.
 import { hairCanvas, REGIONS, SIZE } from './hair-paint.js';
-import { Verlet, bodyColliders } from './cloth.js';
+import { Verlet, bodyColliders, NECK_T } from './cloth.js';
 import { markPainted } from '../../../shared/texfilter.js';
+import { beardLandmarks, buildBeard, buildExtra, linRGB } from './beard.js';   // O15: beards with volume + hair extras
 
 const DEG = Math.PI / 180, TAU = Math.PI * 2;
 const NT = 37, NP = 72;                       // scalp grid: θ 0..180 step 5°, φ -180..175 step 5°
@@ -75,6 +76,17 @@ export function rigidSkull(mesh) {
 export async function hairStyles(at) {
   if (!STYLES) STYLES = fetch(at('data/hair.json')).then(r => r.json());
   return STYLES;
+}
+/** O15: the beard styles + hair extras (data/beards.json), loaded once. */
+let BEARD_DATA = null;
+export async function beardStyles(at) {
+  if (!BEARD_DATA) BEARD_DATA = fetch(at('data/beards.json')).then(r => r.json()).catch(() => ({ styles: {}, extras: {} }));
+  return BEARD_DATA;
+}
+const FACE_DATA = new Map();
+function faceData(at, body) {   // the face landmarks (models/<body>_face.json; js/face.js reads the same file)
+  if (!FACE_DATA.has(body)) FACE_DATA.set(body, fetch(at(`models/${body}_face.json`)).then(r => r.json()).catch(() => null));
+  return FACE_DATA.get(body);
 }
 
 // ------------------------------------------------------------------------------------------------ geometry helpers
@@ -343,6 +355,7 @@ function edgeAt(H, phD) {
 }
 const o13Off = () => !!globalThis.__tabardO13Off;
 const o14Off = () => !!globalThis.__tabardO14Off;
+const o15Off = () => !!globalThis.__tabardO15Off;   // O15: no beard volume / hair extras (before numbers: crowd-measure --o15)
 
 // ------------------------------------------------------------------------------------------------ trim (P2c, 2026-12-04)
 // Under a brimmed hat (straw, sun, wide-brim, Redfern, Seawarden) pressing hair inside the hat's 5° grid leaves a few
@@ -425,6 +438,49 @@ function material(THREE, color) {
     MATS.set(key, m);
   }
   return MATS.get(key);
+}
+
+/**
+ * O15: a worn head item's own triangles in a voxel grid (head space), for trimming the beard and the hair extras where
+ * they would poke through it. As worn when tabard.js can say (ctx.wornHead, with a face cover open or shut as it is
+ * now — `sig` says which), else the file. Cached per body + item + sig.
+ */
+async function itemVox(ctx, shape, propId, sig = '') {
+  const worn = ctx.wornHead?.(propId) || null;
+  const key = 'vox|' + ctx.body + '|' + propId + '|' + sig + (worn ? '|' + worn.map(w => w.geo.uuid).join(',') : '');
+  if (!hatCache.has(key)) {
+    if (hatCache.size > 400) hatCache.clear();
+    hatCache.set(key, (async () => {
+      const { THREE, D } = ctx, tri = [], v = new THREE.Vector3();
+      const add = (geo, mm) => { const pos = geo.attributes.position, idx = geo.index ? geo.index.array : [...Array(pos.count).keys()]; for (const i of idx) { v.fromBufferAttribute(pos, i).applyMatrix4(mm); tri.push(v.x, v.y, v.z); } };
+      if (worn) for (const w of worn) add(w.geo, shape.Minv.clone().multiply(w.toBone));
+      else {
+        const sock = D.sockets[ctx.body]?.[propId]?.[0]; if (!sock) return null;
+        const g = await gltf(THREE, ctx.at(`models/props/${propId}.glb`)); g.scene.updateMatrixWorld(true);
+        const toHead = shape.Minv.clone().multiply(new THREE.Matrix4().fromArray(sock.matrix).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+        g.scene.traverse(m => { if (m.isMesh) add(m.geometry, toHead.clone().multiply(m.matrixWorld)); });
+      }
+      return voxels(Float32Array.from(tri));
+    })());
+  }
+  return hatCache.get(key);
+}
+/** O15c: the hair's outside (head space radius per 5° cell, the farthest hair point in it and its neighbours), or the
+ *  scalp + 4 mm where there is no hair: extras sit on top of the hair. */
+function hairOuter(st, n, K) {
+  const g = new Float32Array(NT * NP);
+  for (let i = 0; i < n; i++) {
+    const x = st.pos[i * 3], y = st.pos[i * 3 + 1], z = st.pos[i * 3 + 2], r = Math.hypot(x, y, z); if (r < 1e-6) continue;
+    const ti = Math.min(NT - 1, Math.round(Math.acos(Math.max(-1, Math.min(1, y / r))) / DEG / 5)), pj = ((Math.round((Math.atan2(x, z) / DEG + 180) / 5) % NP) + NP) % NP;
+    if (r > g[ti * NP + pj]) g[ti * NP + pj] = r;
+  }
+  return (th, ph) => {
+    const ti = Math.min(NT - 1, Math.max(0, Math.round(th / 5))), pj = ((Math.round((ph + 180) / 5) % NP) + NP) % NP;
+    let m = 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ii = ti + a; if (ii < 0 || ii >= NT) continue; m = Math.max(m, g[ii * NP + (pj + b + NP) % NP]); }
+    const d = dirOf(th * DEG, ph * DEG);
+    return Math.max(m, K.Rs(d) + 0.004 * K.k);
+  };
 }
 
 // ------------------------------------------------------------------------------------------------ the builder
@@ -759,6 +815,7 @@ function buildTail(B, K, P, Ph, shape) {
     }
     const side0 = V3.norm(V3.cross([0, 1, 0], out).map((x, i) => x || [1, 0, 0][i]));
     const ci = addChain(Ph, rest, { pinned: 2, pull: P.pull || [0.008, 0.0004], rad: w0 * 0.35, side0, bend: P.bend ?? 0.4 });
+    Object.assign(Ph.chains[ci], { w0, root, seg, n: rest.length - 1 });   // O15c: hair extras (beads, rings, a ribbon) find it
     const kind = P.style || 'tail', b = B.dy, n = rest.length - 1, steps = n * 2;
     const prof = t => kind === 'braid' ? 0.75 - 0.25 * t : kind === 'loc' ? 1 - 0.3 * t
       : (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 1.25)) ** 0.6) * (1 - 0.85 * smooth((t - 0.6) / 0.4));
@@ -905,6 +962,8 @@ function buildStrip(B, K, P) {
   }
 }
 
+/** O15: the builder's own helpers, handed to js/beard.js (beards + hair extras are built with the hair's pieces). */
+const KIT = { V3, vert, quad, regUV, card, march, addChain, dvert, buildTail, smooth };
 const BUILD = { fringe: buildFringe, cap: buildCap, locks: buildLocks, spikes: buildSpikes, knot: buildKnot, fins: buildFins, strip: buildStrip };
 
 // ------------------------------------------------------------------------------------------------ the face's roots
@@ -966,10 +1025,14 @@ export async function faceEdge(ctx, styleId) {
 // ------------------------------------------------------------------------------------------------ the layer
 export async function createHair(ctx) {
   const { THREE, bones, bodyMesh, group, at } = ctx;
-  const S = await hairStyles(at);
+  const [S, BEARDS, F] = await Promise.all([hairStyles(at), beardStyles(at), faceData(at, ctx.body)]);
   const shape = headShape(ctx);
   const head = bones.Head;
   let mesh = null, cur = null, headId = null, headSig = "", hat = null, version = 0, dyn = null, trimmed = 0;
+  // O15: the look's beard (data/beards.json id), hair extra { id, color }, the colour the mesh is drawn in, and what the
+  // worn head item does to the beard ('keep' | 'trim' | 'hide', js/tabard.js beardRule)
+  let beardId = null, extra = null, color = '#4a3020', beardRule = 'keep', beardTrimmed = 0;
+  const LM = beardLandmarks(F, shape.Minv);
   const Mh = shape.M, MhInv = shape.Minv;
   const _w = new THREE.Matrix4(), _l = new THREE.Matrix4(), _v = new THREE.Vector3(), _hm = new THREE.Matrix4();
 
@@ -990,6 +1053,60 @@ export async function createHair(ctx) {
     // (hidden there by the skin and the hat alike; keeping it on the skin poked it through the rim, 2026-11-23)
     const f = lim / r; return [p[0] * f, p[1] * f, p[2] * f];
   }
+
+  /**
+   * O15 (lead review 2026-12-06): a beard strand's rest shape lies ON the chest. Built from the chin straight down it ran
+   * inside the neck / chest colliders, so the physics pushed the free points out and the strand kinked forward 60-80°
+   * where it met the chest. Here, at the pose of the moment: from its pinned points the strand goes down (world down,
+   * leaning 10% forward) a segment at a time, each point pushed out of the body's capsules (+ the strand's radius) and
+   * the direction carried on from there, so the rest is a smooth curve over the chest and the strand only sways.
+   */
+  function restOnChest(Ph, cols) {
+    group.updateWorldMatrix(true, true); head.updateWorldMatrix(true, false);
+    _hm.copy(head.matrixWorld).multiply(Mh); cols.update();
+    const toHead = _l.copy(_hm).invert(), caps = cols.list.filter(c => c.b && c.src?.bone !== 'neck_01').map(c => {
+      const a = _v.fromArray(c.a).applyMatrix4(toHead).toArray(), b = _v.fromArray(c.b).applyMatrix4(toHead).toArray();
+      return { a, b, r: c.r / _hm.getMaxScaleOnAxis(), tm: c.src?.bone === 'spine_03' ? NECK_T : 1 };
+    });
+    const down = V3.norm(_v.set(0, -1, 0).transformDirection(toHead).toArray());
+    const fwd = V3.norm([0, 0, 1]);
+    const out = (p, m) => {
+      for (let it = 0; it < 3; it++) for (const c of caps) {
+        const ab = V3.sub(c.b, c.a), t = Math.max(0, Math.min(c.tm, V3.dot(V3.sub(p, c.a), ab) / (V3.dot(ab, ab) || 1)));
+        const q = V3.add(c.a, V3.mul(ab, t)), d = V3.sub(p, q), L = V3.len(d), want = c.r + m;
+        if (L < want && L > 1e-6) p = V3.add(q, V3.mul(d, want / L));
+      }
+      return p;
+    };
+    for (const ch of Ph.chains) {
+      if (!ch.beard || ch.sheet) continue;
+      const ids = ch.ids, seg = ids.slice(1).map((id, i) => V3.len(V3.sub(Ph.rest[id], Ph.rest[ids[i]]))), m = Ph.rad[ids[0]] * 1.15;
+      // the strand keeps its own sideways spread (a forked beard's two points part)
+      const spread = V3.norm(V3.sub(Ph.rest[ids[ids.length - 1]], Ph.rest[ids[1]]))[0] * 1.6;
+      const base = V3.norm(V3.add(V3.add(down, V3.mul(fwd, 0.1)), [spread, 0, 0]));
+      let dir = base;
+      for (let i = 1; i < ids.length; i++) {
+        const prev = Ph.rest[ids[i - 1]];
+        let p = i === 1 ? Ph.rest[ids[1]] : V3.add(prev, V3.mul(dir, seg[i - 1]));
+        p = out(p, m);
+        p = V3.add(prev, V3.mul(V3.norm(V3.sub(p, prev)), seg[i - 1]));   // keep the strand's length
+        p = out(p, m);
+        if (i > 1) dir = V3.norm(V3.add(V3.mul(V3.norm(V3.sub(p, prev)), 0.6), V3.mul(base, 0.4)));
+        Ph.rest[ids[i]] = p;
+      }
+    }
+  }
+
+  /** O15: a beard point past the worn item (a ray from inside the skull crosses the item first) goes in to 3 mm under
+   *  the item, never into the skin (where the item lies on the skin it stays, and the trim cuts it). */
+  function tuckBeard(p) {
+    const r = Math.hypot(p[0], p[1], p[2]); if (r < 1e-6 || !p.length) return p;
+    const h = segHits(ivoxNow, 0, 0, 0, p[0], p[1], p[2]); if (!h.length) return p;
+    const want = r * h[0] - 0.003 * shape.k, skin = lookup(shape.R, p[0], p[1], p[2]) + 0.0012 * shape.k;
+    if (!(want > skin)) return p;
+    const f = want / r; return [p[0] * f, p[1] * f, p[2] * f];
+  }
+  let ivoxNow = null;
 
   /** O13: is a head-space point below the hat's real edge (by 1.5°, plus a swinging strand's width up to 4°)? */
   function below(p, r, extra = 0) {
@@ -1064,14 +1181,23 @@ export async function createHair(ctx) {
     const v = ++version;
     const style = cur && S.styles[cur.id];
     const r = rule(headId);
-    hat = null;
-    if (r === 'under') {
-      const it = ctx.D.items.items[headId];
+    // O15: the beard shows whatever the hair does (a hood hides the hair, not the beard); a closed face cover hides it
+    // (beardRule 'hide', js/tabard.js), any other head item trims what would poke through it. Extras go with the hair.
+    const hairOn = !!(style && r !== 'hide' && style.pieces?.length);
+    const bst = beardId && BEARDS?.styles[beardId], beardOn = !!(bst?.pieces?.length && LM && beardRule !== 'hide' && !o15Off());
+    const extraOn = !o15Off() && !!(extra && r !== 'hide' && (hairOn || extra.id === 'headband' || extra.id === 'flower'));
+    hat = null; let ivox = null;
+    const it = headId && ctx.D.items.items[headId];
+    if (r === 'under' && (hairOn || extraOn)) {
       if (it?.attach) hat = await hatShape(ctx, shape, it.attach);
       if (v !== version) return;
     }
+    if (it?.attach && ((beardOn && beardRule === 'trim') || extraOn)) {
+      ivox = await itemVox(ctx, shape, [].concat(it.attach)[0], headSig);
+      if (v !== version) return;
+    }
     if (mesh) { mesh.parent?.remove(mesh); mesh.geometry.dispose(); mesh = null; dyn = null; }
-    if (!style || r === 'hide' || !style.pieces?.length) return;
+    if (!hairOn && !beardOn && !extraOn) return;
     const K = makeKit(shape), B = makeBuilder();
     if (hat) {
       // how far down a root may go: the base of the skull (140°) at the sides (lower is under the jaw), but at the
@@ -1113,12 +1239,13 @@ export async function createHair(ctx) {
     }
     const Ph = { rest: [], pin: [], pull: [], rad: [], links: [], chains: [] };
     const covered = r === 'under';
+    const pieces = hairOn ? style.pieces : [];
     // the style's own hairline: under a hat a front lock pushed down below it would hang over the bare forehead and eyes
     // (armour pilot 2026-12-02: the short style's fringe locks under the kettle helm, circlet and tiara showed as dark
     // slashes across the face) — buildLocks drops those instead
-    const capP = style.pieces.find(p => p.kind === 'cap');
+    const capP = pieces.find(p => p.kind === 'cap');
     K.line = covered && capP ? hairline(capP.line || [56, 64, 92, 76, 118, 145], capP.skew || 0) : null;
-    for (const P0 of style.pieces) {
+    for (const P0 of pieces) {
       let P = covered && P0.under ? { ...P0, ...P0.under } : P0;   // `under`: this piece's knobs under a hat
       // O13: hair pressed down by a hat spills a little lower at the back and sides (2-8° past its own hairline, longer
       // ragged tips): short styles showed almost nothing under a brim. Strand caps only (a buzz or a curl cap stays).
@@ -1132,13 +1259,26 @@ export async function createHair(ctx) {
       else if (P.kind === 'sheet') buildSheet(B, K, P, Ph);
       else BUILD[P.kind]?.(B, K, P);
     }
+    // O15: the beard, then the extras, after the hair in both buckets: [hair | beard | extras] statics, the same swinging
+    const nsH = B.st.pos.length / 3, ndH = B.dy.pos.length / 3, nChH = Ph.chains.length;
+    if (beardOn) buildBeard(B, makeKit(shape), LM, bst, KIT, Ph, shape);
+    const nsB = B.st.pos.length / 3, ndB = B.dy.pos.length / 3;
+    if (extraOn) buildExtra(B, makeKit(shape), {
+      id: extra.id, rgb: linRGB(extra.color), outer: hairOuter(B.st, nsH, K),
+      tails: Ph.chains.slice(0, nChH).map((c, ci) => ({ ...c, ci })).filter(c => c.kind === 'tail' && c.w0),
+      covered: p => !!(hat?.vox && segCrossesHat(hat.vox, 0, 0, 0, p[0] * 1.6, p[1] * 1.6, p[2] * 1.6)),
+      line: capP ? hairline(capP.line || [56, 64, 92, 76, 118, 145], capP.skew || 0) : null,
+    }, KIT);
+    const beardTrim = beardOn && beardRule === 'trim' && ivox ? ivox : null; ivoxNow = beardTrim;
     // statics: pressed under the hat, then head space -> Head bone frame
     const st = B.st, dy = B.dy, ns = st.pos.length / 3, nd = dy.pos.length / 3, N = ns + nd;
     const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), uv = new Float32Array(N * 2), col = new Float32Array(N * 4), tint = new Float32Array(N);
     const P2 = [];
     for (let i = 0; i < ns; i++) {
       const q0 = [st.pos[i * 3], st.pos[i * 3 + 1], st.pos[i * 3 + 2]];
-      const p = st.tint[i] ? press(q0) : q0;   // a tie (not tinted) sits where its tail starts: never half-tucked
+      // a tie (not tinted) sits where its tail starts: never half-tucked; extras never pressed; the beard tucks under a
+      // hood / coif it would poke through (lead review: a straight cut edge where it was only trimmed)
+      const p = i < nsH ? (st.tint[i] ? press(q0) : q0) : i < nsB && beardTrim ? tuckBeard(q0) : q0;
       P2.push(p); P2[i].tucked = p !== q0;
     }
     if (hat) {
@@ -1150,7 +1290,7 @@ export async function createHair(ctx) {
       const done = new Set(ring);
       for (let pass = 0; pass < 2; pass++) {
         const next = new Set();
-        for (const i of ring) for (const j of nb[i]) if (!done.has(j) && st.tint[j]) { next.add(j); done.add(j); }
+        for (const i of ring) for (const j of nb[i]) if (!done.has(j) && j < nsH && st.tint[j]) { next.add(j); done.add(j); }
         for (const j of next) {
           const p = P2[j], r = Math.hypot(p[0], p[1], p[2]), rw = lookupMin(hat.Rw, p[0], p[1], p[2]);
           if (below(p, r)) continue;   // O13: below the real edge it stays where it grows (crossing triangles are trimmed)
@@ -1168,13 +1308,15 @@ export async function createHair(ctx) {
     }
     uv.set(st.uv); uv.set(dy.uv, ns * 2); col.set(st.col); col.set(dy.col, ns * 4); tint.set(st.tint); tint.set(dy.tint, ns);
     // trim (P2c): static triangles that still cross the hat's real surface are left out
-    let sIdx = st.idx; trimmed = 0;
-    if (hat?.vox) {
+    let sIdx = st.idx; trimmed = 0; beardTrimmed = 0;
+    if (hat?.vox || ivox) {
       const flat = new Float32Array(ns * 3); P2.forEach((p, i) => { flat[i * 3] = p[0]; flat[i * 3 + 1] = p[1]; flat[i * 3 + 2] = p[2]; });
       sIdx = [];
       for (let t = 0; t < st.idx.length; t += 3) {
         const a = st.idx[t], b2 = st.idx[t + 1], c = st.idx[t + 2];
-        if (triCrossesHat(hat.vox, flat, a * 3, b2 * 3, c * 3)) { trimmed++; continue; }
+        // O15: hair against the hat as before; the beard against the worn item (trim rule); extras against either
+        const vx = a < nsH ? hat?.vox : a < nsB ? beardTrim : (hat?.vox || ivox);
+        if (vx && triCrossesHat(vx, flat, a * 3, b2 * 3, c * 3)) { if (a < nsH) trimmed++; else beardTrimmed++; continue; }
         sIdx.push(a, b2, c);
       }
     }
@@ -1186,22 +1328,31 @@ export async function createHair(ctx) {
     g.setAttribute('color', new THREE.BufferAttribute(col, 4));
     g.setAttribute('tint', new THREE.BufferAttribute(tint, 1));
     g.setIndex(N > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-    mesh = new THREE.Mesh(g, material(THREE, cur.color || '#4a3020'));
-    mesh.name = 'hair:' + cur.id; mesh.frustumCulled = false;
+    mesh = new THREE.Mesh(g, material(THREE, color));
+    mesh.name = 'hair:' + (hairOn ? cur.id : 'none') + (beardOn ? '+' + beardId : ''); mesh.frustumCulled = false;
+    // O15c: the dyed extras' vertices (js/lod.js draws them in their own colour in the far mesh)
+    mesh.userData.dyed = extraOn ? [[nsB, ns], [ns + ndB, N]] : null;
+    mesh.userData.beard = beardOn ? beardId : null;
+    mesh.userData.beardRange = beardOn ? [[nsH, nsB], [ns + ndH, ns + ndB]] : null;   // tests/qa-beard.mjs
     head.add(mesh);
     if (nd) {
-      if (hat) Ph.rest = Ph.rest.map((p, i) => pressHanging(p, Ph.rth[i]));   // under a hat the tails start tucked too
+      const beardPt = new Uint8Array(Ph.rest.length);   // O15: the beard's own chain points (no hat press: it hangs from the chin)
+      for (const ch of Ph.chains) if (ch.beard) for (const i of ch.ids) beardPt[i] = 1;
+      if (hat) Ph.rest = Ph.rest.map((p, i) => beardPt[i] ? p : pressHanging(p, Ph.rth[i]));   // under a hat the tails start tucked too
       if (hat && !o14Off()) for (const ch of Ph.chains) if (ch.fall >= 0) fallChain(ch, Ph.rest, Math.tan(ch.fall * DEG));
       const V = new Verlet(Ph.rest.length);
       Ph.pin.forEach((x, i) => { V.pin[i] = x; V.pull[i] = Ph.pull[i]; V.rad[i] = Ph.rad[i]; });
       for (const [a, b2, s] of Ph.links) V.link(a, b2, s);
-      V.damping = style.damping ?? 0.05; V.jump = 0.5; V.iters = 6;   // 6 passes: a 9-point tail stays within ~5% of its length
+      V.damping = (hairOn ? style.damping : null) ?? 0.05; V.jump = 0.5; V.iters = 6;   // 6 passes: a 9-point tail stays within ~5% of its length
       const cols = bodyColliders(bodyMesh, bones, ['neck', 'torso', 'shoulders', 'arms'], [{ a: [0, 0, 0], r: shape.rHead, update(c) {
         _v.set(0, -0.004, -0.004).applyMatrix4(_hm); c.a[0] = _v.x; c.a[1] = _v.y; c.a[2] = _v.z; c.r = shape.rHead * _hm.getMaxScaleOnAxis();
       } }]);
-      dyn = { V, Ph, cols, ns, nd, bind: Float32Array.from(dy.bind), restW: new Float32Array(Ph.rest.length * 3),
+      if (Ph.chains.some(c => c.beard && !c.sheet)) { restOnChest(Ph, cols); V.noNeck = beardPt; }   // the chin's strands: no neck / head collider
+      // O15: which swinging triangles are beard (trimmed against the worn item, never lifted out from under a hat)
+      const kindT = new Uint8Array(dy.idx.length / 3); for (let t = 0; t < dy.idx.length; t += 3) kindT[t / 3] = dy.idx[t] >= ndH && dy.idx[t] < ndB ? 1 : 0;
+      dyn = { V, Ph, cols, ns, nd, ndH, ndB, beardPt, kindT, bvox: beardTrim, bind: Float32Array.from(dy.bind), restW: new Float32Array(Ph.rest.length * 3),
         // trim (P2c): the swinging triangles' place in the mesh index, their own corners, their head-space points
-        dI0: sIdx.length, dIdx: Uint32Array.from(dy.idx, i => i + ns), HS: hat?.vox ? new Float32Array(nd * 3) : null, cut: 0,
+        dI0: sIdx.length, dIdx: Uint32Array.from(dy.idx, i => i + ns), HS: hat?.vox || beardTrim ? new Float32Array(nd * 3) : null, cut: 0,
         P: new Float32Array(Ph.rest.length * 3), T: new Float32Array(Ph.rest.length * 3), Sd: new Float32Array(Ph.rest.length * 3), Nn: new Float32Array(Ph.rest.length * 3) };
       writeRest();
     }
@@ -1258,10 +1409,11 @@ export async function createHair(ctx) {
         if (c === 0) { x = val; nx = nv; } else if (c === 1) { y = val; ny = nv; } else { z = val; nz = nv; }
       }
       let X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14];
-      if (hat) {
+      if (hat || dyn.HS) {
         const he = (headSpace ? null : hm.elements);
         const hp = headSpace ? [x, y, z] : [he[0] * X + he[4] * Y + he[8] * Z + he[12], he[1] * X + he[5] * Y + he[9] * Z + he[13], he[2] * X + he[6] * Y + he[10] * Z + he[14]];
-        const q = clearBrim(press(hp, Math.abs(a) + Math.abs(bb), true), Math.abs(a) + Math.abs(bb));   // O14c: clear of a sloping brim
+        const isBeard = vi - ns >= dyn.ndH && vi - ns < dyn.ndB;   // O15: the beard is never pressed under a hat
+        const q = !hat || isBeard ? hp : clearBrim(press(hp, Math.abs(a) + Math.abs(bb), true), Math.abs(a) + Math.abs(bb));   // O14c: clear of a sloping brim
         if (q !== hp) { _v.set(q[0], q[1], q[2]).applyMatrix4(Mh); X = _v.x; Y = _v.y; Z = _v.z; }
         if (dyn.HS) { const o = (vi - ns) * 3; dyn.HS[o] = q[0]; dyn.HS[o + 1] = q[1]; dyn.HS[o + 2] = q[2]; }
       }
@@ -1270,7 +1422,7 @@ export async function createHair(ctx) {
       nor[vi * 3] = NX / nl; nor[vi * 3 + 1] = NY / nl; nor[vi * 3 + 2] = NZ / nl;
     }
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
-    if (dyn.HS && hat?.vox) trimDyn(g);   // (hat is null for a moment while a new head item is being measured)
+    if (dyn.HS && (hat?.vox || dyn.bvox)) trimDyn(g);   // (hat is null for a moment while a new head item is being measured)
   }
 
   /** Trim (P2c): a swinging triangle crossing the hat's real surface is blanked (all three corners on one vertex) for
@@ -1285,7 +1437,7 @@ export async function createHair(ctx) {
     const moved = dyn.moved || (dyn.moved = new Uint8Array(HS.length / 3)); moved.fill(0);
     const k = shape.k; let any = false;
     for (let t = 0; t < dIdx.length; t += 3) {
-      if (!x[t / 3]) continue;
+      if (!x[t / 3] || dyn.kindT[t / 3]) continue;   // O15: a beard triangle is only blanked
       for (let q = 0; q < 3; q++) {
         const vi = dIdx[t + q], o = (vi - ns) * 3; if (moved[o / 3]) continue;
         const px = HS[o], py = HS[o + 1], pz = HS[o + 2], r = Math.hypot(px, py, pz); if (r < 1e-6) continue;
@@ -1302,16 +1454,19 @@ export async function createHair(ctx) {
     g.attributes.position.needsUpdate = true;
     for (let t = 0; t < dIdx.length; t += 3) {                       // test again what the moves touched
       const a = dIdx[t] - ns, b = dIdx[t + 1] - ns, c = dIdx[t + 2] - ns;
-      if (x[t / 3] || moved[a] || moved[b] || moved[c]) x[t / 3] = triCrossesHat(H, HS, a * 3, b * 3, c * 3) ? 1 : 0;
+      if (!dyn.kindT[t / 3] && (x[t / 3] || moved[a] || moved[b] || moved[c])) x[t / 3] = triCrossesHat(H, HS, a * 3, b * 3, c * 3) ? 1 : 0;
     }
     void ns;
   }
   function trimDyn(g) {
-    const { dI0, dIdx, HS, ns } = dyn, out = g.index.array, H = hat.vox;
+    const { dI0, dIdx, HS, ns } = dyn, out = g.index.array, H = hat?.vox;
     let changed = false, cut = 0;
     const X = dyn.X || (dyn.X = new Uint8Array(dIdx.length / 3));
-    for (let t = 0; t < dIdx.length; t += 3) X[t / 3] = triCrossesHat(H, HS, (dIdx[t] - ns) * 3, (dIdx[t + 1] - ns) * 3, (dIdx[t + 2] - ns) * 3) ? 1 : 0;
-    if (!o14Off() && X.some(Boolean)) liftOut(g, X);
+    for (let t = 0; t < dIdx.length; t += 3) {
+      const vx = dyn.kindT[t / 3] ? dyn.bvox : H;   // O15: a beard triangle against the worn item (trim rule)
+      X[t / 3] = vx && triCrossesHat(vx, HS, (dIdx[t] - ns) * 3, (dIdx[t + 1] - ns) * 3, (dIdx[t + 2] - ns) * 3) ? 1 : 0;
+    }
+    if (H && !o14Off() && X.some(Boolean)) liftOut(g, X);
     for (let t = 0; t < dIdx.length; t += 3) {
       const a = dIdx[t], b = dIdx[t + 1], c = dIdx[t + 2];
       const x = X[t / 3];
@@ -1328,16 +1483,25 @@ export async function createHair(ctx) {
     get mesh() { return mesh; },
     get rule() { return rule(headId); },
     styles: S.styles,
-    /** { id, color } (a Chibi 2.6 look's hair) or null. Unknown ids fall back to 'short'. */
+    /** { id, color, beard?, extra? } (a Chibi 2.6 look's hair; O15: + the look's beard id and hair extra { id, color })
+     *  or null. Unknown hair ids fall back to 'short'; unknown beards / extras are none. */
     async set(h) {
       const next = h && h.id && h.id !== 'none' ? { id: S.styles[h.id] ? h.id : (S.aliases?.[h.id] || 'short'), color: h.color || '#4a3020' } : null;
-      if (next && cur && next.id === cur.id && next.color === cur.color && mesh) return;
-      if (next && cur && next.id === cur.id && mesh) { cur = next; mesh.material = material(THREE, next.color); return; }
-      cur = next; await build();
+      const nb = h?.beard && BEARDS.styles[h.beard]?.pieces?.length ? h.beard : null;
+      const nx = h?.extra?.id && h.extra.id !== 'none' && BEARDS.extras[h.extra.id] ? { id: h.extra.id, color: h.extra.color || '#b8323a' } : null;
+      const ncol = h?.color || '#4a3020';
+      const same = (next?.id || null) === (cur?.id || null) && nb === beardId && (nx?.id || null) === (extra?.id || null) && (nx?.color || null) === (extra?.color || null);
+      if (same && ncol === color && (mesh || (!next && !nb && !nx))) return;
+      if (same && mesh) { cur = next; color = ncol; mesh.material = material(THREE, ncol); return; }
+      cur = next; beardId = nb; extra = nx; color = ncol; await build();
     },
+    /** O15: the beard id shown (null: none / stubble, painted only) and the hair extra. */
+    get beard() { return beardId; },
+    get extra() { return extra; },
+    get beardRule() { return beardRule; },
     /** The head item now worn (or null): picks the hair's version under it (data/items.json `hair` rule). */
-    setHead(id, sig = '') {   // sig: the worn item's geometry (O12: a re-fit when its shape changes, e.g. the drape)
-      id = id || null; if (id === headId && sig === headSig) return api.ready; headId = id; headSig = sig;
+    setHead(id, sig = '', bRule = 'keep') {   // sig: the worn item's geometry (O12: a re-fit when its shape changes, e.g. the drape); bRule: O15 beard rule
+      id = id || null; if (id === headId && sig === headSig && bRule === beardRule) return api.ready; headId = id; headSig = sig; beardRule = bRule;
       api.ready = build(); return api.ready;
     },
     ready: Promise.resolve(),
@@ -1359,7 +1523,7 @@ export async function createHair(ctx) {
       if (hat) {   // the inside of the hat is a collider too: free points it covers go back under it
         _l.copy(_hm).invert(); const ie = _l.elements;
         for (let i = 0; i < Ph.rest.length; i++) {
-          if (V.pin[i]) continue;
+          if (V.pin[i] || dyn.beardPt[i]) continue;
           const k = i * 3, x = V.p[k], y = V.p[k + 1], z = V.p[k + 2];
           const hp = [ie[0] * x + ie[4] * y + ie[8] * z + ie[12], ie[1] * x + ie[5] * y + ie[9] * z + ie[13], ie[2] * x + ie[6] * y + ie[10] * z + ie[14]];
           const q = clearBrim(pressHanging(hp, Ph.rth?.[i], V.rad[i] * 1.6, true), V.rad[i] * 1.6); if (q === hp) continue;   // O14c: and clear of a sloping brim
@@ -1373,7 +1537,7 @@ export async function createHair(ctx) {
     },
     /** Settle the swinging parts at the current pose (screenshots, a character placed somewhere new). */
     settle() { if (dyn) dyn.V.ready = false; },
-    stats() { const g = mesh?.geometry; return g ? { triangles: g.index.count / 3, draws: 1, chains: dyn?.Ph.chains.length || 0, points: dyn?.Ph.rest.length || 0, trimmed, swingTrimmed: dyn?.cut || 0 } : { triangles: 0, draws: 0, chains: 0, points: 0, trimmed: 0, swingTrimmed: 0 }; },
+    stats() { const g = mesh?.geometry; return g ? { triangles: g.index.count / 3, draws: 1, chains: dyn?.Ph.chains.length || 0, points: dyn?.Ph.rest.length || 0, trimmed, beardTrimmed, swingTrimmed: dyn?.cut || 0 } : { triangles: 0, draws: 0, chains: 0, points: 0, trimmed: 0, beardTrimmed: 0, swingTrimmed: 0 }; },
     /** for tests: head space info */
     _shape: shape, _hat: () => hat, _dyn: () => dyn,
     dispose() { if (mesh) { mesh.parent?.remove(mesh); mesh.geometry.dispose(); mesh = null; } dyn = null; },

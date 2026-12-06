@@ -199,7 +199,6 @@ export function open(app, opts = {}) {
 
   function save() {
     const look = cleanLook(st.look); if (!look) return;
-    if (look.body === 'female') look.facialHair = { id: 'none' };
     const preset = withLook(charPreset(app.me?.char || char), charPreset({ name: char.name, look }));
     app.act('wardrobe', { look, preset });
     const me = app.me?.char; if (me) me.look = look;            // at once here; the server's copy comes back with the next update

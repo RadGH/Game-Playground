@@ -1,0 +1,284 @@
+{
+  "_doc": "Tabard beards with volume (O15a/b, 2026-12-06): js/beard.js builds them into the hair layer's one mesh (same picture, colour and shading as the head hair), fitted to THIS body's face from its landmarks (models/<body>_face.json head). The face layer still paints each beard's roots on the skin (js/face.js; BEARD_PAINT for the newer ids). Stubble has no pieces (painted only). Pieces: shell = the beard on the face (cheek 0..1 how high up the cheek, lift = thickness m, drop = how far it hangs below the jaw m, point = how pointed that drop is (0 flat / boxed), tips = ragged ends m, spanMc / innerMc = only out to / only from that share of the mouth corner's bearing, top 'jaw' + band deg = a strap along the jaw); stache = the moustache (thick m, droop 0..1 down round the mouth, span x the mouth corners, curl = handlebar ends m); chain = swinging strands from the chin (at = bearings deg, style tail | braid, length, width); curtain = a swinging sheet hanging from the jaw (span, length). Lengths are for a ~20 cm head (scaled to the head).",
+  "styles": {
+    "stubble": {
+      "name": "Stubble",
+      "pieces": []
+    },
+    "short_beard": {
+      "name": "Short beard",
+      "pieces": [
+        {
+          "kind": "shell",
+          "cheek": 0.55,
+          "lift": 0.005,
+          "drop": 0.004,
+          "point": 1,
+          "tips": 0.006
+        },
+        {
+          "kind": "stache",
+          "thick": 0.0045,
+          "droop": 0.35
+        }
+      ]
+    },
+    "full": {
+      "name": "Full beard",
+      "pieces": [
+        {
+          "kind": "shell",
+          "cheek": 1,
+          "lift": 0.013,
+          "drop": 0.032,
+          "point": 1.1,
+          "tips": 0.012,
+          "fwd": 0.35
+        },
+        {
+          "kind": "stache",
+          "thick": 0.006,
+          "droop": 0.55
+        }
+      ]
+    },
+    "goatee": {
+      "name": "Goatee",
+      "pieces": [
+        {
+          "kind": "shell",
+          "spanMc": 0.95,
+          "lift": 0.006,
+          "drop": 0.012,
+          "point": 1.5,
+          "tips": 0.008
+        },
+        {
+          "kind": "stache",
+          "thick": 0.0045,
+          "droop": 0.9,
+          "span": 1.02
+        }
+      ]
+    },
+    "mustache": {
+      "name": "Moustache",
+      "pieces": [
+        {
+          "kind": "stache",
+          "thick": 0.006,
+          "droop": 0.35,
+          "span": 1.15
+        }
+      ]
+    },
+    "mutton_chops": {
+      "name": "Mutton chops",
+      "pieces": [
+        {
+          "kind": "shell",
+          "innerMc": 1.1,
+          "cheek": 1,
+          "lift": 0.008,
+          "drop": 0.004,
+          "point": 0.5,
+          "tips": 0.008
+        },
+        {
+          "kind": "stache",
+          "thick": 0.0055,
+          "droop": 0.55,
+          "span": 1.3
+        }
+      ]
+    },
+    "short_boxed": {
+      "name": "Short boxed",
+      "pieces": [
+        {
+          "kind": "shell",
+          "cheek": 0.8,
+          "lift": 0.009,
+          "drop": 0.013,
+          "point": 0.25,
+          "tips": 0.005,
+          "fwd": 0.3
+        },
+        {
+          "kind": "stache",
+          "thick": 0.005,
+          "droop": 0.4
+        }
+      ]
+    },
+    "long_full": {
+      "name": "Long full beard",
+      "pieces": [
+        {
+          "kind": "shell",
+          "cheek": 1,
+          "lift": 0.013,
+          "drop": 0.03,
+          "point": 0.9,
+          "tips": 0.008,
+          "fwd": 0.3
+        },
+        {
+          "kind": "chain",
+          "at": [
+            -20,
+            -10,
+            0,
+            10,
+            20
+          ],
+          "style": "tail",
+          "length": 0.11,
+          "width": 0.055,
+          "dth": 2
+        },
+        {
+          "kind": "stache",
+          "thick": 0.0065,
+          "droop": 0.6
+        }
+      ]
+    },
+    "forked": {
+      "name": "Forked beard",
+      "pieces": [
+        {
+          "kind": "shell",
+          "cheek": 0.9,
+          "lift": 0.01,
+          "drop": 0.016,
+          "point": 1,
+          "tips": 0.008,
+          "fwd": 0.35
+        },
+        {
+          "kind": "chain",
+          "at": [
+            -12,
+            12
+          ],
+          "style": "tail",
+          "length": 0.12,
+          "width": 0.045
+        },
+        {
+          "kind": "stache",
+          "thick": 0.006,
+          "droop": 0.5
+        }
+      ]
+    },
+    "braided": {
+      "name": "Braided beard",
+      "pieces": [
+        {
+          "kind": "shell",
+          "cheek": 0.8,
+          "lift": 0.009,
+          "drop": 0.014,
+          "point": 1,
+          "tips": 0.007,
+          "fwd": 0.3
+        },
+        {
+          "kind": "chain",
+          "at": [
+            0
+          ],
+          "style": "braid",
+          "length": 0.15,
+          "width": 0.042,
+          "ring": true
+        },
+        {
+          "kind": "stache",
+          "thick": 0.005,
+          "droop": 0.5
+        }
+      ]
+    },
+    "chin_strap": {
+      "name": "Chin strap",
+      "pieces": [
+        {
+          "kind": "shell",
+          "top": "jaw",
+          "band": 6,
+          "lift": 0.004,
+          "drop": 0.002,
+          "point": 0.5,
+          "tips": 0.004
+        }
+      ]
+    },
+    "van_dyke": {
+      "name": "Pointed goatee",
+      "pieces": [
+        {
+          "kind": "shell",
+          "spanMc": 0.62,
+          "lift": 0.006,
+          "drop": 0.03,
+          "point": 2.4,
+          "tips": 0.01,
+          "fwd": 0.5
+        },
+        {
+          "kind": "stache",
+          "thick": 0.005,
+          "droop": 0.12,
+          "span": 1
+        }
+      ]
+    },
+    "handlebar": {
+      "name": "Handlebar moustache",
+      "pieces": [
+        {
+          "kind": "stache",
+          "thick": 0.007,
+          "droop": 0.1,
+          "span": 1.05,
+          "curl": 0.035
+        }
+      ]
+    },
+    "side_whiskers": {
+      "name": "Side whiskers",
+      "pieces": [
+        {
+          "kind": "shell",
+          "innerMc": 1.55,
+          "cheek": 1,
+          "lift": 0.008,
+          "drop": 0.003,
+          "point": 0.5,
+          "tips": 0.008
+        }
+      ]
+    }
+  },
+  "extras": {
+    "_doc": "Hair extras (O15c): built by js/beard.js buildExtra into the hair mesh, dyed with the look's hairExtra.color (vertex colour, tint 0). On tails / braids when the style has them, else at the temples (beads, rings) or the back of the head (ribbon). Hidden where a hat covers them.",
+    "ribbon": {
+      "name": "Ribbon"
+    },
+    "beads": {
+      "name": "Hair beads"
+    },
+    "flower": {
+      "name": "Flower"
+    },
+    "headband": {
+      "name": "Headband"
+    },
+    "rings": {
+      "name": "Braid rings"
+    }
+  }
+}

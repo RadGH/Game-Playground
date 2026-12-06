@@ -183,6 +183,7 @@ export class Verlet {
   }
 }
 
+export const NECK_T = 0.45;
 /** Push every free point out of every sphere / capsule (world space, from colliders.world()). */
 function collide(v, C) {
   const { p, q, pin, rad, n } = v, list = C.list, sd = v.side, fr = v.friction;   // sd: one-sided (a sheet that must stay on that side); fr: friction (v2)
@@ -191,10 +192,13 @@ function collide(v, C) {
     const k = i * 3;
     for (let j = 0; j < list.length; j++) {
       const c = list[j]; let cx, cy, cz;
+      if (v.noNeck && v.noNeck[i] && (!c.src || c.src.bone === 'neck_01')) continue;   // O15: a beard strand hangs from the chin, by the neck
       if (c.b) {   // capsule: nearest point on the segment
         const ax = c.a[0], ay = c.a[1], az = c.a[2], bx = c.b[0] - ax, by = c.b[1] - ay, bz = c.b[2] - az;
         const L2 = bx * bx + by * by + bz * bz || 1e-9;
-        let t = ((p[k] - ax) * bx + (p[k + 1] - ay) * by + (p[k + 2] - az) * bz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        // O15: for a beard strand the chest capsule ends short of the neck (its round end bulged up round the chin)
+        const tm = v.noNeck && v.noNeck[i] && c.src?.bone === 'spine_03' ? NECK_T : 1;
+        let t = ((p[k] - ax) * bx + (p[k + 1] - ay) * by + (p[k + 2] - az) * bz) / L2; t = t < 0 ? 0 : t > tm ? tm : t;
         cx = ax + bx * t; cy = ay + by * t; cz = az + bz * t;
       } else { cx = c.a[0]; cy = c.a[1]; cz = c.a[2]; }
       const dx = p[k] - cx, dy = p[k + 1] - cy, dz = p[k + 2] - cz, r = c.r + rad[i];

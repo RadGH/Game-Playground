@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Beards with volume + hair extras (2026-12-06, O15):** beards stand out from the face and hang below the chin, built
+> from the hair layer's own pieces in the hair's colour and shading, in the hair's one mesh (no extra draw); 8 new
+> beards and moustaches (14 in all; stubble stays painted); long, forked and braided beards swing. A closed face cover
+> hides the beard, any other head item trims what would poke through (`tests/qa-beard.mjs`, a qa.sh check). New look
+> field `hairExtra { id, color }`: ribbon, beads, flower, headband, braid rings, any colour; preset v4. Section "Beards
+> and hair extras"; WORKFLOW §2ae; sheets `shots/beards/`.
+
 > **Hair under hats while moving (2026-12-06, O14c):** long hair under the kettle helm (and other dipping brims) no longer
 > shows holes just under the brim while running — the swinging hair still inside the hat is brought out to the brim's
 > edge instead of whole triangles being dropped (47 → 6 dropped a frame); the wolf cut's ends fall instead of flaring out
@@ -481,6 +488,9 @@ Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1
 | `tests/qa-expression-shots.mjs`, `tests/qa-lookalike-shots.mjs`, `tests/walk-shots.mjs` | P1 pictures: faces, set line-ups, walk strips |
 | `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie, the hairline strip `edge`, curl `puff`s — O10) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
+| `js/beard.js`, `data/beards.json` | beards with volume and hair extras (O15), built into the hair layer's mesh by `js/hair.js` — section "Beards and hair extras" |
+| `tests/qa-beard.mjs` | every beard + hair extra under every head item, both bodies, idle / talk / attack / run: 0 mm through, none under a closed face cover (`build/qa_beard.json`, qa.sh key `beards`) |
+| `tests/beard-look.mjs` | beard / headwear / clip / extras sheets (`shots/beards/`) |
 | `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
 | `tests/qa-hairline-shots.mjs` | hairline close-ups, every style × body: front, 3/4, side, from above, back, 3/4 back, 4 hair colours (`shots/hairline/`, O10) |
 | `tests/qa-hat-nape.mjs` | every head item × body in idle / walk / run / attack: skin points outside the item where it covers them (the nape through a cap's back rim, O10) → `build/qa_hat_nape.json` |
@@ -1156,6 +1166,52 @@ Check renders: `tb_regions_look.py <body>` (boxes coloured on the body), `tb_loo
 
 Quaternius Universal Base Characters (Standard) and Universal Animation Library: CC0. Codex pictures: generated for
 this project. Blender runs only at build time.
+
+## Beards and hair extras (O15, 2026-12-06) — `js/beard.js`, `data/beards.json`
+
+The look's `facialHair.id` now has volume. The face layer still paints each beard's roots on the skin (`js/face.js`; the
+new ids paint like their nearest old one, `BEARD_PAINT`, chin strap and side whiskers have outlines of their own), and
+the hair layer builds the beard itself INTO its one mesh — the same strand picture, colour and shading as the head hair,
+no extra draw call, carried into the far mesh like the hair. Fitted to each body's own face from its landmarks
+(`models/<body>_face.json` `head`: jaw line, mouth corners, lips, under the nose, cheekbones, sideburns), so it sits on
+the man and the woman alike; the woman's default look has none (any beard can be picked).
+
+| Piece | What it is |
+|---|---|
+| `shell` | the beard on the face: top line under the lower lip, round the mouth corners and up the cheek (`cheek`) to the sideburn, down the skin thickening to `lift`, then hanging `drop` below the jaw (`point`: 0 boxed, 2+ pointed) with ragged tips, an underside back to the throat and single hairs at its top edge; `spanMc` / `innerMc` limit it to the chin (goatee) or the cheeks (whiskers); `top: 'jaw'` is a chin strap |
+| `stache` | the moustache under the nose, over the top of the upper lip (the painted talking mouth stays clear), `droop` round the mouth, `curl` = handlebar ends |
+| `chain` | swinging strands from under the beard (long full: five tapered strands, forked: two, braided: a braid) — the hair layer's tails. Their rest shape is laid ON the chest at build (`hair.js restOnChest`: down a segment at a time, pushed out of the chest capsules), they skip the neck / head colliders and the chest capsule's round top end round the chin (`cloth.js NECK_T`), a stiff bend: they rest on the chest and sway, no kink |
+| `curtain` | a swinging sheet (kept for data; no style uses it since the lead review — it read as a flat bib) |
+
+Beards (14): stubble (painted only), short beard, full, goatee, moustache, mutton chops, and new: short boxed, long full,
+forked, braided, chin strap, pointed goatee (`van_dyke`), handlebar moustache, side whiskers. Triangles 140–1,370 on top
+of the hair (sheet `shots/beards/beards_<body>.png`).
+
+**Headwear.** `js/tabard.js beardRuleOf`: a closed face cover (a visor down, a mask up, a closed great helm) hides the
+beard; any other head item (hoods, mail coifs, open helms, hats, a visor tipped up) trims the beard's triangles that
+would cross the item as worn (`js/hair.js itemVox`, its voxel grid; swinging ones each frame); first every still beard
+point past the item is tucked in to 3 mm under it (`tuckBeard`, never into the skin), so the beard goes in under a hood
+or coif instead of ending in a cut (hood 48 → 35 trimmed triangles, coif 63 → 38). An item may say
+`beard: 'hide' | 'trim' | 'keep'` (per body too). A hood hides the hair, not the beard.
+
+**Hair extras** — look field `hairExtra: { id, color }` (`FACE_OPTIONS.hairExtra` / `hairExtraColor`, preset v4):
+ribbon (a bow at the tail's tie, else at the back of the head), beads and braid rings (round each tail / braid, swinging
+with it; no tails: a thin braid at each temple carries them), flower (above the left ear), headband. Painted light grey
+in the hair picture (`ribbon`, `band`, `metal`, `bead`, `petal`, `leaf`) and dyed by the vertex colour (`tint` 0), so
+any colour costs nothing; the far mesh draws them in their own colour (`mesh.userData.dyed`). Under a hat that covers
+them they are left out; across one they are trimmed like the beard.
+
+Measured: `tests/qa-beard.mjs` 4,370 cases (every beard and extra × every head item × both bodies, idle / talk / drink / attack / run): 0 mm through, 546 hidden under closed covers (qa.sh runs 2,522 — the same model under another name once, no drink); crowd (`tests/crowd-measure.mjs --o15`, 48 people, phone-sized browser,
+men in beards, everyone with an extra, 2 runs): frame time 16.97 → 18.99 ms mean (95th 33.6 → 36.9), triangles 938k → 949k, draws 1,008 → 1,026 (the +18: men whose hair is hidden under a hood or helm now show a beard — still one mesh), browser memory 961 → 1,016 MB (the shared hair picture now on the page), dress 4.7 → 4.8 s. Far mesh: a long full beard + headband add 322 triangles to it, the headband in its own colour. Draw calls per character unchanged (the beard and the extras are
+in the hair's mesh). `window.__tabardO15Off = 1` turns the volume and the extras off (before numbers).
+
+Lead review (same day): strand bends, largest angle between neighbouring segments at idle (`tests/beard-kink.mjs`), before →
+after: man braided 78° → 31°, forked 78° → 41°, long full 79° (a flat sheet) → 63° (five strands, the bend spread over
+three joints); woman forked 174° → 9°, braided 81° → 37°, long full 179° → 36°.
+
+Weak spots: in an attack swing the strands lean out up to ~55° (they swing); the beard is rigid
+with the head (the face has no jaw bone — the talking mouth is painted), so it does not open with the mouth; a hood or
+coif cuts the beard where it crosses, which can leave a straight cut edge at the item's rim.
 
 ## Far-away people (P2, 2026-12-05) — `js/lod.js`
 

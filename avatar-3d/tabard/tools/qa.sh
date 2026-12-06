@@ -9,6 +9,9 @@
 #   7. hair (tests/qa-hair.mjs)                    every style x body, front/side/back -> shots/qa/hair_<body>.png;
 #                                                  hair through any 'under' head item (both bodies) -> report key hairHats;
 #                                                  swinging hair + capes stay sane (frame rates, hitch, teleport) -> hairPhysics
+#  14. beards + hair extras (tests/qa-beard.mjs, O15) every beard with volume + every hair extra under every head item,
+#                                                  both bodies, idle / talk / attack / run: 0 mm through the item; a closed
+#                                                  face cover shows no beard -> report key beards
 #   9. capes (tests/qa-cape-cloth.mjs)           cape cloth v2: points inside the body in run / turn / stop / attacks /
 #                                                  gale, old vs new cloth, both grids -> report key capes
 #   8. shoulder guards (tests/qa-pauldron-gap.mjs) every pad's inner edge on the shoulder, pads not sunk in the body
@@ -41,6 +44,8 @@ for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-shots.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" >/dev/null && echo "turntables -> shots/qa/")
 # hair: every style x both bodies front/side/back -> shots/qa/hair_<body>.png, and hair under every 'under' head item
 (cd "$P" && node avatar-3d/tabard/tests/qa-hair.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" "${NO_SHOTS:+hats,physics}${NO_SHOTS:-sheet,hats,physics}" | grep -E "^hair|ERRORS")
+# O15: beards + hair extras through head items (the same model under another name is checked once)
+(cd "$P" && rm -f avatar-3d/tabard/build/qa_beard.json && node avatar-3d/tabard/tests/qa-beard.mjs "${BODIES// /,}" idle,talk,attack,run | grep -E "^beards|ERRORS")
 (cd "$P" && PAULDRON_JSON=avatar-3d/tabard/build/qa_pauldron.json node avatar-3d/tabard/tests/qa-pauldron-gap.mjs | tail -1)
 # O11: belts on the painted waistline (both bodies, every set with a belt; js/waist-seat.js seats included)
 (cd "$P" && rm -f avatar-3d/tabard/build/qa_waist.json && WAIST_JSON=avatar-3d/tabard/build/qa_waist.json node avatar-3d/tabard/tests/qa-waist.mjs | tail -1)
@@ -71,6 +76,8 @@ for b in ("male", "female"):
     if os.path.exists(a): rep["anim"][b] = json.load(open(a)).get("ok", False)
 hh = os.path.join(B, "qa_hair_hats.json")
 if os.path.exists(hh): rep["hairHats"] = json.load(open(hh)).get("ok", False)
+bd = os.path.join(B, "qa_beard.json")
+if os.path.exists(bd): rep["beards"] = json.load(open(bd)).get("ok", False)
 hp = os.path.join(B, "qa_hair_physics.json")
 if os.path.exists(hp): rep["hairPhysics"] = json.load(open(hp)).get("ok", False)
 cc = os.path.join(B, "qa_capes.json")
@@ -96,6 +103,7 @@ bad = [f"mesh {b}/{k}" for b, d in rep["mesh"].items() for k, ok in d.items() if
       [f"animation {b}" for b, ok in rep["anim"].items() if not ok] + \
       (["hair through headwear (build/qa_hair_hats.json)"] if rep.get("hairHats") is False else []) + \
       (["hair/cloth physics (build/qa_hair_physics.json)"] if rep.get("hairPhysics") is False else []) + \
+      (["beard / hair extra through headwear (build/qa_beard.json)"] if rep.get("beards") is False else []) + \
       (["shoulder guards (build/qa_pauldron.json)"] if rep.get("pauldrons") is False else []) + \
       (["belts off the painted waistline (build/qa_waist.json)"] if rep.get("waist") is False else []) + \
       (["capes (build/qa_capes.json)"] if rep.get("capes") is False else []) + \

@@ -1217,6 +1217,24 @@ The two weak spots O13 left.
 - Left: hair hanging next to an ear flap (the trail cap) still loses a few triangles at the flap's back edge (a column
   under the flap beside one outside it; hidden mostly by the flap).
 
+### 2ae. Beards with volume + hair extras (O15, 2026-12-06) — code + data, no Blender, no paid painting
+- **Where:** `js/beard.js` (builders), `data/beards.json` (styles as pieces), `js/hair.js build` (calls them after the
+  hair: the builder buckets are [hair | beard | extras] for the still and the swinging vertices; only the hair is pressed
+  under a hat; the beard's chains are never pressed), `js/face.js` (the painted roots, `BEARD_PAINT`), `js/tabard.js`
+  (`hairLook` hands `beard` + `extra` to the hair layer, `beardRuleOf` the head item's rule; covers are applied before
+  the hair so the beard is fitted to the item with its cover as it is), `js/lod.js` (dyed extras in the white cell).
+- **Fitting:** landmarks from `models/<body>_face.json` `head` (Head bone frame) → head space (`shape.Minv`), as angles
+  (θ from up, φ toward the character's left); the skin under any angle is the scalp grid `R` (it reaches the jaw, the
+  chin and the throat), so the beard never sinks into the face. Normals lean up (a beard faces down: with its own
+  normals it read much darker than the head hair).
+- **New beard:** add a style of pieces to `data/beards.json`, the id + name to `FACE_OPTIONS.facialHair` (and Oathwild /
+  Wyrmroad lists: Oathwild reads Tabard's list, Wyrmroad's `js/ui/looks.js LOOK` repeats it), a painted base
+  (`BEARD_PAINT` or a `beardPath` outline), then `node avatar-3d/tabard/tests/beard-look.mjs` (sheets) and
+  `node avatar-3d/tabard/tests/qa-beard.mjs` (headwear).
+- **Checks:** `tests/qa-beard.mjs` (qa.sh, key `beards`), `tests/beard.test.js` (data, landmarks, preset v4),
+  `tests/beard-look.mjs` → `shots/beards/` (`beards_<body>`, `hats_<body>`, `clips_<body>`, `extras_<body>`),
+  `tests/crowd-measure.mjs --o15`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

@@ -210,6 +210,9 @@ export function createLod(ctx, opts0) {
       if (!p) continue;
       const cell = atlas.cells.get(pt.src) || atlas.cells.get('white'), fy = pt.src !== 'body' && srcs.get(pt.src)?.flipY;
       const ao = pt.hair ? g.attributes.color : null, cc = pt.colour || null, base = P.pos.length / 3;
+      // O15c: hair extras are dyed by their vertex colour (not the hair colour baked into the hair's cell): the white cell
+      const dyed = pt.hair ? m.userData.dyed : null, white = atlas.cells.get('white');
+      const isDyed = i => !!dyed && dyed.some(([a, b]) => i >= a && i < b);
       let T = null, N = null, bi = 0;
       if (pt.bone) {
         // rigid: skinned 100 % to its bone. Bind-space point v that lands where the mesh is now: v = B⁻¹ · boneInverse⁻¹ · (bone⁻¹ · mesh)
@@ -229,9 +232,12 @@ export function createLod(ctx, opts0) {
         else for (let k = 0; k < 4; k++) { const b = bones[a.getComponent(i, k)]; P.si.push(boneIx.get(b) ?? 0); P.sw.push(boneIx.has(b) ? w.getComponent(i, k) : 0); }
         let uu = u ? u.getX(i) : 0, vv = u ? u.getY(i) : 0;
         uu = Math.min(1, Math.max(0, uu)); vv = Math.min(1, Math.max(0, vv)); if (fy) vv = 1 - vv;
-        P.uv.push(cell[0] + uu * cell[2], cell[1] + vv * cell[2]);
         const s = ao ? ao.getX(i) : 1;
-        P.col.push((cc ? cc.r : 1) * s, (cc ? cc.g : 1) * s, (cc ? cc.b : 1) * s);
+        if (isDyed(i)) { P.uv.push(white[0], white[1]); P.col.push(ao.getX(i), ao.getY(i), ao.getZ(i)); }
+        else {
+          P.uv.push(cell[0] + uu * cell[2], cell[1] + vv * cell[2]);
+          P.col.push((cc ? cc.r : 1) * s, (cc ? cc.g : 1) * s, (cc ? cc.b : 1) * s);
+        }
         P.part.push(pi);
       }
       const ix = g.index ? g.index.array : null;

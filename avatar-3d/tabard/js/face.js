@@ -54,8 +54,17 @@ export const FACE_OPTIONS = {
   eyeColor: [['#5a3a22', 'Brown'], ['#3a6a9a', 'Blue'], ['#4a7a4a', 'Green'], ['#8a6a3a', 'Hazel'], ['#6a6a7a', 'Grey'], ['#9a5a2a', 'Amber']],
   brows: [['straight', 'Straight'], ['arched', 'Arched'], ['thick', 'Thick'], ['thin', 'Thin'], ['soft', 'Soft'], ['bushy', 'Bushy'], ['slanted', 'Slanted'], ['curved', 'High curve']],
   extras: [['none', 'None'], ['freckles', 'Freckles'], ['freckles_nose', 'Freckles over the nose'], ['blush_soft', 'Soft blush'], ['scar', 'Scar'], ['scar_brow', 'Scar through the brow'], ['beauty_mark', 'Beauty mark'], ['warpaint', 'War paint'], ['star_mark', 'Star mark']],
-  facialHair: [['none', 'None'], ['stubble', 'Stubble'], ['short_beard', 'Short beard'], ['full', 'Full beard'], ['goatee', 'Goatee'], ['mustache', 'Moustache'], ['mutton_chops', 'Mutton chops']],
+  facialHair: [['none', 'None'], ['stubble', 'Stubble'], ['short_beard', 'Short beard'], ['full', 'Full beard'], ['goatee', 'Goatee'], ['mustache', 'Moustache'], ['mutton_chops', 'Mutton chops'],
+    // O15b (2026-12-06): more beards and moustaches, built with volume like the ones above (data/beards.json)
+    ['short_boxed', 'Short boxed'], ['long_full', 'Long full beard'], ['forked', 'Forked beard'], ['braided', 'Braided beard'],
+    ['chin_strap', 'Chin strap'], ['van_dyke', 'Pointed goatee'], ['handlebar', 'Handlebar moustache'], ['side_whiskers', 'Side whiskers']],
+  // O15c (2026-12-06): hair extras — a look field of its own ({ hairExtra: { id, color } }), any colour; hair.js builds them
+  hairExtra: [['none', 'None'], ['ribbon', 'Ribbon'], ['beads', 'Hair beads'], ['flower', 'Flower'], ['headband', 'Headband'], ['rings', 'Braid rings']],
+  hairExtraColor: [['#b8323a', 'Red'], ['#d9a441', 'Gold'], ['#3d6fb6', 'Blue'], ['#4f8a4b', 'Green'], ['#7b4aa0', 'Purple'], ['#f2efe6', 'White'], ['#2a2a30', 'Black'], ['#b87333', 'Copper']],
 };
+/** O15b: the newer beards paint the face under their volume with the nearest older picture (or their own outline). */
+export const BEARD_PAINT = { short_boxed: 'short_beard', long_full: 'full', forked: 'full', braided: 'full', van_dyke: 'goatee', handlebar: 'mustache' };
+export const HAIR_EXTRAS = FACE_OPTIONS.hairExtra.map(o => o[0]);
 export const FACIAL_HAIR = FACE_OPTIONS.facialHair.map(o => o[0]);
 export const FACE_MARKS = FACE_OPTIONS.extras.map(o => o[0]);
 
@@ -320,7 +329,18 @@ export async function createFace(ctx) {
       top('r');
       pth.lineTo(cL[0] - (cR[0] - cL[0]) * 0.12, cL[1] + cm * 0.45); pth.lineTo(lipU[0], lipU[1] + cm * 0.02); pth.closePath();
     }
-    if (kind === 'mutton_chops') {
+    if (kind === 'chin_strap') {   // O15b: a band along the jaw, sideburn to sideburn under the chin
+      const up = q => [q[0], q[1] - cm * 0.75];
+      pth.moveTo(...P(U.sideburn_bottom_r));
+      for (let i = jawR.length - 1; i >= 0; i--) pth.lineTo(...up(jawR[i]));
+      for (const q of jawL) pth.lineTo(...up(q));
+      pth.lineTo(...P(U.sideburn_bottom_l));
+      for (let i = jawL.length - 1; i >= 0; i--) pth.lineTo(...under(jawL[i], 0.8));
+      pth.lineTo(chinB[0], chinB[1] + cm * 0.8);
+      for (const q of jawR) pth.lineTo(...under(q, 0.8));
+      pth.closePath();
+    }
+    if (kind === 'mutton_chops' || kind === 'side_whiskers') {
       for (const s of ['r', 'l']) {
         const sb = P(U['sideburn_top_' + s]), ch = cheek(s), jaw = J(s), mc = corner(s);
         pth.moveTo(...sb); pth.lineTo(...ch); pth.lineTo(mc[0] + (s === 'r' ? 1 : -1) * cm * 0.3, mc[1] + cm * 0.5);
@@ -332,8 +352,9 @@ export async function createFace(ctx) {
     return pth;
   }
 
-  function facialHair(id, hairC) {
-    if (!id || id === 'none') return;
+  function facialHair(id0, hairC) {
+    if (!id0 || id0 === 'none') return;
+    const id = BEARD_PAINT[id0] || id0;                   // O15b: the newer styles' painted roots
     const path = beardPath(id);
     const r = rng(id.length * 131 + 7);
     // fill the area with hair strokes pointing down the face (outward-down on the cheeks)

@@ -21,7 +21,13 @@ export const LOOK = {
   brows: [['straight', 'Straight'], ['arched', 'Arched'], ['thick', 'Thick'], ['thin', 'Thin'], ['soft', 'Soft'], ['bushy', 'Bushy'], ['slanted', 'Slanted'], ['curved', 'High curve']],
   extras: [['none', 'None'], ['freckles', 'Freckles'], ['freckles_nose', 'Freckles over the nose'], ['blush_soft', 'Soft blush'], ['scar', 'Scar'],
     ['scar_brow', 'Scar through the brow'], ['beauty_mark', 'Beauty mark'], ['warpaint', 'War paint'], ['star_mark', 'Star mark']],
-  facialHair: [['none', 'None'], ['stubble', 'Stubble'], ['short_beard', 'Short beard'], ['full', 'Full beard'], ['goatee', 'Goatee'], ['mustache', 'Moustache'], ['mutton_chops', 'Mutton chops']],
+  facialHair: [['none', 'None'], ['stubble', 'Stubble'], ['short_beard', 'Short beard'], ['full', 'Full beard'], ['goatee', 'Goatee'], ['mustache', 'Moustache'], ['mutton_chops', 'Mutton chops'],
+    // Tabard O15b: beards with volume (Tabard draws them; same ids as avatar-3d/tabard js/face.js FACE_OPTIONS)
+    ['short_boxed', 'Short boxed'], ['long_full', 'Long full beard'], ['forked', 'Forked beard'], ['braided', 'Braided beard'],
+    ['chin_strap', 'Chin strap'], ['van_dyke', 'Pointed goatee'], ['handlebar', 'Handlebar moustache'], ['side_whiskers', 'Side whiskers']],
+  // Tabard O15c: hair extras and their colours
+  hairExtra: [['none', 'None'], ['ribbon', 'Ribbon'], ['beads', 'Hair beads'], ['flower', 'Flower'], ['headband', 'Headband'], ['rings', 'Braid rings']],
+  hairExtraColor: [['#b8323a', 'Red'], ['#d9a441', 'Gold'], ['#3d6fb6', 'Blue'], ['#4f8a4b', 'Green'], ['#7b4aa0', 'Purple'], ['#f2efe6', 'White'], ['#2a2a30', 'Black'], ['#b87333', 'Copper']],
   form: [['masc', 'Masculine'], ['fem', 'Feminine']],
 };
 

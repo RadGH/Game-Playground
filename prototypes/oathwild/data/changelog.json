@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-12-06-beards-hair-extras",
+   "date": "2026-12-06",
+   "title": "Real beards and hair extras",
+   "items": [
+    "Beards now have real body: they stand out from the face, hang below the chin and follow the head while you talk, drink, fight and run, in the same colour as your hair.",
+    "Eight new beards and moustaches: short boxed, long full beard, forked beard, braided beard, chin strap, pointed goatee, handlebar moustache and side whiskers. Long, forked and braided beards swing as you move.",
+    "New hair extras in Change your look and in the hero creator (Hair tab): a ribbon, hair beads, a flower, a headband or braid rings, in eight colours. Everyone near you sees them.",
+    "A closed helmet or a mask hides the beard; a hood, mail coif or open helmet leaves it showing without poking through. Hair extras hide under hats that cover them.",
+    "Beards are no longer cleared when you save a woman's look in Change your look: anyone may wear one."
+   ]
+  },
+  {
    "id": "2026-12-06-town-clothes",
    "date": "2026-12-06",
    "title": "Town clothes, and townspeople dressed for their work",

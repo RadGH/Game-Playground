@@ -86,7 +86,7 @@ export const DISPLAY_DEFAULT = Object.freeze({ showHelm: true, showCape: true, f
 /** The look fields Tabard's face and hair layers read (Chibi 2.6 shape), nothing else — so gear changes don't touch it. */
 export function faceLook(look = {}) {
   const o = {};
-  for (const k of ['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair']) if (look[k]) o[k] = { ...look[k] };
+  for (const k of ['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair', 'hairExtra']) if (look[k]) o[k] = { ...look[k] };   // hairExtra: Tabard O15c
   if (!o.skin && look.body?.skin) o.skin = { color: look.body.skin };
   return o;
 }

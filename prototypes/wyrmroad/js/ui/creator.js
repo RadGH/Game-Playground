@@ -89,6 +89,8 @@ export function creatorScreen(app, opts = {}) {
     skin: { list: LOOK.skin, get: () => st.look.skin.color, set: v => { st.look.skin.color = v; st.look.body.skin = v; }, label: 'Skin' },
     eyeColor: { list: LOOK.eyeColor, get: () => st.look.eyes.color, set: v => { st.look.eyes.color = v; }, label: 'Eye colour' },
     hairColor: { list: LOOK.hairColor, get: () => st.look.hair.color, set: v => { st.look.hair.color = v; }, label: 'Colour' },
+    hairExtra: { list: LOOK.hairExtra, get: () => st.look.hairExtra?.id || 'none', set: v => { st.look.hairExtra = { color: LOOK.hairExtraColor[0][0], ...(st.look.hairExtra || {}), id: v }; }, label: 'Hair extras' },
+    hairExtraColor: { list: LOOK.hairExtraColor, get: () => st.look.hairExtra?.color, set: v => { st.look.hairExtra = { id: 'none', ...(st.look.hairExtra || {}), color: v }; }, label: 'Extras colour' },
     // the form alone shapes the body (masculine flat, feminine round — js/render/actors.js bodyShape): no separate chest row
     form: { list: LOOK.form, get: () => st.look.body.form, set: v => { st.look.body.form = v; delete st.look.body.chestSize; }, label: 'Body form' },
   };
@@ -116,7 +118,9 @@ export function creatorScreen(app, opts = {}) {
     else if (st.tab === 'face') body.innerHTML = swatches('skin', 'Skin', LOOK.skin, st.look.skin.color) + optRow('eyes', 'Eyes', LOOK.eyes, st.look.eyes.id)
       + swatches('eyeColor', 'Eye colour', LOOK.eyeColor, st.look.eyes.color) + optRow('brows', 'Brows', LOOK.brows, st.look.brows.id)
       + optRow('extras', 'Face marks', LOOK.extras, st.look.extras.id) + optRow('facialHair', 'Beard', LOOK.facialHair, st.look.facialHair.id);
-    else if (st.tab === 'hair') body.innerHTML = optRow('hair', 'Style', LOOK.hair, st.look.hair.id) + swatches('hairColor', 'Colour', LOOK.hairColor, st.look.hair.color);
+    else if (st.tab === 'hair') body.innerHTML = optRow('hair', 'Style', LOOK.hair, st.look.hair.id) + swatches('hairColor', 'Colour', LOOK.hairColor, st.look.hair.color)
+      + optRow('hairExtra', 'Hair extras', LOOK.hairExtra, st.look.hairExtra?.id || 'none')
+      + (st.look.hairExtra?.id && st.look.hairExtra.id !== 'none' ? swatches('hairExtraColor', 'Extras colour', LOOK.hairExtraColor, st.look.hairExtra.color) : '');
     else body.innerHTML = toggle('form', 'Body form', LOOK.form, st.look.body.form);
     sub();
   }

@@ -191,7 +191,7 @@
     ],
     "townsfolk": {
       "count": 12,
-      "countLow": 8,
+      "countLow": 6,
       "rate": 0.25,
       "dayFrom": 480,
       "dayTo": 1200

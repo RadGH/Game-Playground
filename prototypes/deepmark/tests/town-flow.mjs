@@ -76,6 +76,31 @@ for (const dev of devs) {
   await page.locator('[data-tdo="sell"]').click(); await page.waitForTimeout(250);
   check(r, await page.evaluate(g => window.deepmark.char.gold > g, g0), 'sells for gold');
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  // the bag (reports #281 / #282): one thin rarity border per piece, drag a piece onto its slot (mouse on desktop; on a
+  // phone hold then drag), and back to the bag
+  await page.evaluate(() => { const A = window.deepmark, it = A.rules.rpg.loot.generate('sword', 'magic', 'medium', { ilvl: 1, level: 1, rng: () => 0.42 }); it.id = 'test-sword'; A.char.bag.push(it); A.bag(); });
+  await page.waitForTimeout(500);
+  await shot('5b-bag');
+  {
+    const w = 'test-sword';
+    if (w) {
+      const from = await page.locator(`[data-bi="${w}"]`).boundingBox(), to = await page.locator('[data-gs="weapon"]').boundingBox();
+      if (dev === 'desktop') {
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await page.mouse.down();
+        await page.mouse.move(from.x + 30, from.y + 30, { steps: 4 }); await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 }); await page.mouse.up();
+      } else {
+        const cdp = await page.context().newCDPSession(page);
+        const pt = (b, dx = 0) => [{ x: b.x + b.width / 2 + dx, y: b.y + b.height / 2 }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(from) }); await page.waitForTimeout(500);
+        for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + from.width / 2 + (to.x - from.x) * i / 8, y: from.y + from.height / 2 + (to.y - from.y) * i / 8 }] }); await page.waitForTimeout(30); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      }
+      await page.waitForTimeout(400);
+      check(r, await page.evaluate(id => window.deepmark.char.gear.weapon?.id === id, w), 'a weapon dragged onto the main hand is worn');
+      await shot('5c-bag-dragged');
+    }
+  }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   // the healer
   await page.evaluate(() => { const P = window.deepmark.play; P.hero.hp = Math.round(P.hero.maxHp / 2); P.hero.potion.left = 0; window.deepmark.talk(P.npcs.find(n => n.id === 'healer')); });
   await page.waitForTimeout(500); await skipTalk();

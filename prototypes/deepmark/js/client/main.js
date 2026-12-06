@@ -267,8 +267,16 @@ async function go(char, { title: head, first, start }) {
   if (!app.lag) app.lag = createLagMeter({ ...app, play: { me: () => (app.play ? { x: app.play.hero.x, z: app.play.hero.z } : null) } }, view);
   await app.play.prepare(say);
   app.hud.update(0);
+  // the curtain fades over the still scene (the sim asleep): the browser's first full picture of the page with the game
+  // showing costs one long frame (~250 ms measured, round D2) — it lands here, before anything can move or hit you
+  say('Ready', 1);
+  document.body.classList.add('dm-hud-early');           // the HUD's first layout under the curtain too
+  for (let i = 0; i < 4; i++) { app.play.frame(0); app.hud.update(0); await new Promise(r => requestAnimationFrame(r)); }
+  screens.querySelector('.dm-loading')?.classList.add('dm-lifting');
+  for (let i = 0; i < 24; i++) { app.play.frame(0); app.hud.update(0); await new Promise(r => requestAnimationFrame(r)); }
   screens.innerHTML = '';
   setMode('play');
+  document.body.classList.remove('dm-hud-early');
   app.play.begin();
   saveHero();
   going = false;

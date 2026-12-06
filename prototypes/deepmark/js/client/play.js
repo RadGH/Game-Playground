@@ -46,7 +46,7 @@ async function renderKit(app) {
   if (app.rk) return app.rk;
   const view = app.view, rules = app.rules;
   const heightAt = (x, z) => app.walk ? app.walk.y(x, z) : 0;
-  const actors = createActors(view, { rules, art: app.art, quality: app.quality, maxTabards: app.quality === 'low' ? 6 : 12 });
+  const actors = createActors(view, { rules, art: app.art, quality: app.quality, maxTabards: app.quality === 'low' ? 10 : 16 });   // (round D2: Millbridge's people all keep a body: hero + 3 named + the townsfolk)
   const fx = await createFx(view, { heightAt, quality: app.quality });
   fx.looks = rules.data.casters?.look || {};
   const moves = createMoves(actors);
@@ -278,7 +278,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       case 'zone': if (e.hostile) pool(e); else fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, rowOf(e.spell, e.who)?.element, e.radius, e.seconds); break;
       case 'zoneEnd': { const p = pools.get(e.id); if (p) { p.h?.stop(); pools.delete(e.id); } break; }
       case 'death': {
-        S.dying.add(e.who); const u = S.units.get(e.who);
+        S.dying.add(e.who); endTell(e.who); const u = S.units.get(e.who);
         if (u) { u.hp = 0; sfx(/rat|bat|troll|wolf/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); }
         if (S.target === e.who) S.target = null;
         S.killed++;
@@ -570,8 +570,25 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     for (const [def, group] of kinds) app.portraits.of(`m:${def}`, { group }, { preset: 'party', background: ['#4a2a26', '#170d0c'] }, 'v1');
     lag?.note?.(`portraits ${Math.round(performance.now() - P0)} ms`);
     say('Opening the door', 0.94);
+    // every body in the shadow pass for the warm-up (actors.js lets only the near ones cast; a body walking into that
+    // circle would otherwise build its shadow shader in play)
+    // and every level of detail of every body shown for it too (a nearer level switched in later is a new shader)
+    const hidden = [];
+    for (const a of actors.actors.values()) a.root.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } if (o.isMesh) o.castShadow = true; });
     try { await view.warm(); } catch { /* a warm-up only */ }
-    for (let i = 0; i < 6; i++) { frame(1 / 60); await tick(); }   // a few real frames, the sim still asleep
+    for (const o of hidden) o.visible = false;
+    if (place.afterWarm) await place.afterWarm({ tick, say });
+    // every picture in the scene up on the graphics card now, hidden things too (a townsperson far away, a body not yet
+    // in view): an upload in play is a 100+ ms frame (round D2's first walk through Millbridge measured it)
+    const texs = new Set();
+    view.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) if (v?.isTexture) texs.add(v); });
+    let up = 0;
+    for (const t of texs) { try { view.renderer.initTexture(t); } catch { /* not ready */ } if (++up % 24 === 0) await tick(); }
+    lag?.note?.(`textures up ${texs.size}`);
+    // real frames, the sim still asleep, until the graphics card has caught up: ten smooth frames in a row (at most 4 s) —
+    // shaders still finishing on the card and pictures still uploading make their stall here, not in play (round D2)
+    { let calm = 0, last = performance.now(); const until = last + 4000;
+      for (let i = 0; calm < 10 && performance.now() < until; i++) { frame(1 / 60); await tick(); const n = performance.now(); calm = n - last < 40 && i > 5 ? calm + 1 : 0; last = n; } }
     S.prepareMs = Math.round(performance.now() - t0);
     lag?.note?.(`ready behind the curtain ${S.prepareMs} ms`);
     return S.prepareMs;

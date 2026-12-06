@@ -2,7 +2,7 @@
 // lagging" and "I started getting attacked when still loading"). A fresh browser context (no cache), straight into a
 // descent; records every frame for 20 s after the loading screen ends and the hero's health, and fails on any frame over
 // 250 ms (lessons: a stall a player sees) or on any hit taken in the first 4 s. Desktop 1707×791 (the report's screen)
-// and a phone.
+// and a phone. Round D2: `--start town` (default: a new hero in Millbridge) or `--start cellar` (straight down).
 //   node prototypes/deepmark/tests/first-play.mjs [--label before|after] [--base http://localhost:8401]
 // Takes the machine-wide heavy-job lock through the Playwright hook.
 import { chromium } from 'playwright';
@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const base = opt('--base', 'http://localhost:8401'), label = opt('--label', 'run');
+const base = opt('--base', 'http://localhost:8401'), label = opt('--label', 'run'), where = opt('--start', 'town');   // round D2: a new hero starts in Millbridge
 const OUT = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const DEV = {
   desktop: { viewport: { width: 1707, height: 791 }, deviceScaleFactor: 1 },
@@ -27,11 +27,13 @@ for (const dev of ['desktop', 'phone']) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource|favicon/.test(m.text())) errors.push(m.text()); });
   const t0 = Date.now();
-  await page.goto(`${base}/prototypes/deepmark/index.html?go=1&cls=mage&seed=59222`);
+  await page.goto(`${base}/prototypes/deepmark/index.html?go=${where === 'town' ? 'town' : 1}&cls=mage&seed=59222&town=7`);
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   const loadS = Math.round((Date.now() - t0) / 100) / 10;
   const r = await page.evaluate(() => new Promise(done => {
     const P = window.deepmark.play, gaps = [], hp0 = P.hero.hp;
+    // in town: walk the high street, over the bridge, to the cellar door (everything comes into view on the way)
+    if (P.S.kind === 'town') { const sp = P.place.spots.find(q => q.id === 'cellar'); P.input.moveTo = { x: sp.x, z: sp.z }; }
     let last = performance.now(), hitEarly = 0, start = last;
     const f = t => {
       gaps.push(t - last); last = t;
@@ -43,10 +45,11 @@ for (const dev of ['desktop', 'phone']) {
   }));
   r.loadSeconds = loadS; r.errors = errors;
   res.runs[dev] = r;
-  console.log(label, dev, JSON.stringify(r));
+  r.start = where;
+  console.log(label, where, dev, JSON.stringify(r));
   if (r.over250 > 0 || r.hitEarly > 0 || errors.length) bad = true;
-  await page.screenshot({ path: `${OUT}${dev}-first-play-${label}.png` });
+  await page.screenshot({ path: `${OUT}${dev}-first-play-${where}-${label}.png` });
   await browser.close();
 }
-writeFileSync(`${OUT}first-play-${label}.json`, JSON.stringify(res, null, 1));
+writeFileSync(`${OUT}first-play-${where}-${label}.json`, JSON.stringify(res, null, 1));
 process.exit(bad ? 1 : 0);

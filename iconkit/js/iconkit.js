@@ -190,7 +190,7 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
   /** Resolve frame 'class' and the line-frame colour. */
   function resolveFrame(spec) {
     const d = layers.defaults.frame;
-    let id = spec.kind === 'item' ? 'item' : spec.frame;
+    let id = spec.kind === 'item' && spec.frame !== 'none' ? 'item' : spec.frame;   // an item may opt out of its frame (Deepmark #282: the game draws one thin rarity border)
     if (id === 'class') id = themes.classes[alias(spec.cls)]?.frame || d;
     if (!layers.frames[id]) id = d;
     const style = layers.frames[id].style || 'painted';

@@ -28,7 +28,12 @@ import { createTownWalk } from '../rules/townwalk.js';
 import { startPlace } from './play.js';
 import { seeThrough } from './camera.js';
 
-const DRAW_R = 40;                         // townsfolk drawn within this of the hero
+// townsfolk are drawn only inside Tabard's near level of detail (LOD_TIERS far: 30 m, 25 m on Low, less its 3 m band):
+// a body fading between its near and far looks swaps in a dithered copy of its hair, and drawing that copy builds a
+// shader (100-370 ms frames, measured in round D2) — out here they fade while hidden. The top-down view shows ~15 m round
+// the hero, so nobody pops in on screen.
+// (measured from the CAMERA, as Tabard's LOD is: far − band − 1.5 m)
+const SHOW_CAM = { low: 20.5, medium: 25.5, high: 30.5 };
 let townData = null, presetsP = null;
 const url = p => new URL(p, import.meta.url);
 const lerpAngle = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
@@ -88,6 +93,9 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   // ---------------------------------------------------------------- the townsfolk's days (Schedule Kit)
   progress('Waking the townsfolk', 0.5);
   const folk = [];
+  const showCam = SHOW_CAM[app.quality] || SHOW_CAM.medium, cp = view.camera.position;
+  /** Drawn only while their body is at its near look (see SHOW_CAM). */
+  const near = (x, z) => Math.hypot(x - cp.x, z - cp.z, cp.y) < showCam;
   let life = null;
   try {
     const [presets, W, TD] = await Promise.all([presetsP, loadTrades().catch(() => null), loadTabardData().catch(() => null)]);
@@ -95,7 +103,7 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
     const town = createTown({ ...townFromSettlement(P), route: (a, b) => { const r = walk.path({ x: a[0], z: a[1] }, { x: b[0], z: b[1] }); return r ? [a, ...r.map(q => [q.x, q.z])] : null; } });
     const count = app.quality === 'low' ? plan.townsfolk.countLow : plan.townsfolk.count;
     const roster = makeRoster(town, OATHWILD_SCHEDULE, { seed, count, jobs: false });
-    life = createTownLife({ town, data: OATHWILD_SCHEDULE, roster, rate: plan.townsfolk.rate, near: DRAW_R, slices: 4, seed });
+    life = createTownLife({ town, data: OATHWILD_SCHEDULE, roster, rate: plan.townsfolk.rate, near: 32, slices: 4, seed });
     for (const p of life.people) {
       const h = p.npc.seed ?? 1, sex = (h % 2) ? 'female' : 'male';
       const body = { kind: 'tabard', sex, age: (h % 7) === 0 ? 'old' : 'middle', outfit: 'cloth' };
@@ -106,15 +114,19 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   const t0 = performance.now() / 1000 - 600;          // the town's clock opens at about half past nine
   const clock = () => townClock(performance.now() / 1000 - t0);
   if (life) { const c = clock(); life.update(0, { ...c }); }
-  function folkUpdate(dt, me, { actors, heightAt }) {
+  /** Everyone keeps their body for the whole visit (all built behind the loading screen: a body built in play costs
+   *  100+ ms frames); someone indoors or far away is only hidden. */
+  function folkUpdate(dt, me, { actors, heightAt }, all = false) {
     if (!life || !me) return;
     const c = clock();
     life.update(dt, { ...c, focus: [me.x, me.z], hero: { x: me.x, z: me.z, r: 0.45 } });
     for (const q of folk) {
-      const p = q.p, show = !p.inside && Math.hypot(p.x - me.x, p.z - me.z) < DRAW_R;
-      if (!show) { if (q.shown) { actors.drop('npc:' + q.npc.id); q.shown = false; } continue; }
+      const p = q.p, show = all || (!p.inside && near(p.x, p.z));
       const a = actors.npc(q.npc);
-      a.villager = true; q.shown = true;
+      a.villager = true;
+      if (a.root.visible !== show) a.root.visible = show;
+      q.shown = true;
+      if (!show) continue;
       q.facing = lerpAngle(q.facing, p.heading, Math.min(1, dt * 6));
       a.place(p.x, heightAt(p.x, p.z), p.z, q.facing);
       if (p.moving) actors.moveClip(a, Math.min(2.4, Math.max(0.6, p.speedNow ?? p.npc.speed)));
@@ -147,13 +159,25 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
       say('Lighting the town', 0.86);
       try { await water.warm(view.renderer, view.camera, { scene: view.scene, into: [view.post ? 'target' : 'screen'] }); } catch { /* a warm-up only */ }
       try { if (grass?.cover?.warm) grass.cover.warm(view.renderer, view.camera, view.scene); } catch { /* a warm-up only */ }
-      // the townsfolk near the way in: their bodies before the curtain lifts (a few frames each, budgeted by actors.js)
+      // every townsperson's body before the curtain lifts (they keep it for the whole visit)
       const me = { x: st.x, y: walk.y(st.x, st.z), z: st.z };
-      folkUpdate(0.016, me, { actors, heightAt: walk.y });
-      actors.budget(st.x, st.z);
-      const near = folk.filter(q => q.shown).map(q => 'npc:' + q.npc.id);
-      const until = performance.now() + 15000;
-      while (near.some(id => actors.get(id) && !actors.get(id).body) && performance.now() < until) { actors.update(1 / 60); await tick(); }
+      folkUpdate(0.016, me, { actors, heightAt: walk.y }, true);
+      const ids = folk.map(q => 'npc:' + q.npc.id), until = performance.now() + 30000;
+      for (;;) {
+        actors.budget(st.x, st.z); actors.update(1 / 60);
+        const ready = ids.filter(id => actors.get(id)?.body).length;
+        say(`Waking the townsfolk (${ready} of ${ids.length})`, 0.88 + 0.08 * ready / Math.max(1, ids.length));
+        if (ready >= ids.length || performance.now() > until) break;
+        await tick();
+      }
+      // (left standing where they are, all shown, so the scene's warm-up that follows builds every body's shaders;
+      // the first real frames hide whoever is indoors or far away)
+    },
+    /** The sun's shadow box round every corner of the town once (a thing first caught in it builds its shadow shader). */
+    async afterWarm({ tick }) {
+      const [x0, z0, x1, z1] = plan.walkBounds;
+      for (let z = z0 + 12; z <= z1; z += 24) for (let x = x0 + 12; x <= x1; x += 24) { view.follow(x, 0, z); view.render(); await tick(); }
+      view.follow(st.x, walk.y(st.x, st.z), st.z);
     },
     dispose() {
       for (const q of folk) if (q.shown) app.play?.actors?.drop?.('npc:' + q.npc.id);

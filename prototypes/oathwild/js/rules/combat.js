@@ -1313,6 +1313,12 @@ export function die(world, t, killer) {
     return;
   }
   t.alive = false; t.hp = 0;
+  // everything on the ground that warned of this unit's blows goes with it, in the same step as its death (Deepmark report
+  // #280, recurring: "if an enemy dies their area attack indicators should disappear immediately"): its tell, its cast,
+  // its own lingering pools (a dead elite's last burst is a ghost's and stays) — lessons rule 98
+  if (t.windup) { t.windup = null; emit(world, { t: 'windupEnd', who: t.id, cancelled: true, died: true }); }
+  if (isCasting(t)) stopCasting(world, t, 'died');
+  world.zones = world.zones.filter(z => { if (z.owner !== t.id || z.ghost) return true; emit(world, { t: 'zoneEnd', id: z.id, at: [round2(z.x), round2(z.z)] }); return false; });
   world.units.delete(t.id);
   emit(world, { t: 'death', who: t.id, by: killer?.id || null, def: t.defId, at: [t.x, t.z] });
   if (t.kind !== 'monster') return;

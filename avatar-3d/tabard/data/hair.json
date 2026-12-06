@@ -13,13 +13,13 @@
   ]},
   "bangs": { "name": "Bangs", "group": "feminine", "pieces": [
    {"kind": "cap", "line": [52, 60, 100, 96, 116, 134], "lift": [0.013, 0.01, 0.008, 0.009]},
-   {"kind": "fringe", "span": [-62, 62], "top": [50, 40], "length": 0.07, "lift": 0.01, "cols": 9, "rows": 3, "hang": 0.1},
+   {"kind": "fringe", "span": [-62, 62], "top": [50, 40], "length": 0.07, "lift": 0.01, "cols": 9, "rows": 3, "hang": 0.1, "hat": "drop"},
    {"kind": "sheet", "span": [62, 298], "top": 70, "length": 0.14, "lift": 0.009, "cols": 11, "rows": 5, "pinTheta": 96, "hang": 0.5, "flare": -0.3, "pull": [0.3, 0.04]}
   ]},
   "bob": { "name": "Bob", "group": "feminine", "pieces": [
    {"kind": "cap", "line": [52, 60, 100, 96, 116, 134], "lift": [0.015, 0.011, 0.01, 0.012], "part": 22},
    {"kind": "sheet", "span": [42, 318], "top": 64, "length": 0.16, "lift": 0.01, "cols": 13, "rows": 5, "pinTheta": 96, "hang": 0.5, "flare": -0.3, "taper": 0.2, "pull": [0.3, 0.04], "under": {"flare": -0.5, "length": 0.13}},
-   {"kind": "fringe", "span": [40, -50], "top": [44, 34], "length": 0.08, "lift": 0.011, "cols": 7, "rows": 3, "swing": -35, "hang": 0.15}
+   {"kind": "fringe", "span": [40, -50], "top": [44, 34], "length": 0.08, "lift": 0.011, "cols": 7, "rows": 3, "swing": -35, "hang": 0.15, "hat": "drop"}
   ]},
   "long": { "name": "Long", "group": "neutral", "pieces": [
    {"kind": "cap", "line": [54, 62, 100, 96, 116, 134], "lift": [0.013, 0.009, 0.008, 0.01], "part": 0},
@@ -99,7 +99,7 @@
   ]},
   "wolf_cut": { "name": "Wolf cut", "group": "neutral", "pieces": [
    {"kind": "cap", "line": [52, 60, 98, 94, 116, 134], "lift": [0.022, 0.014, 0.014, 0.016], "noise": 0.006, "fringe": 12, "under": {"line": [52, 60, 98, 94, 110, 124], "fringe": 5}},
-   {"kind": "fringe", "span": [-55, 55], "top": [48, 38], "length": 0.075, "lift": 0.014, "cols": 9, "rows": 3, "hang": 0.1, "jag": 0.4},
+   {"kind": "fringe", "span": [-55, 55], "top": [48, 38], "length": 0.075, "lift": 0.014, "cols": 9, "rows": 3, "hang": 0.1, "jag": 0.4, "hat": "drop"},
    {"kind": "sheet", "span": [70, 290], "top": 80, "length": 0.15, "lift": 0.013, "cols": 11, "rows": 5, "pinTheta": 100, "flare": 0.35, "pull": [0.3, 0.04], "under": {"flare": -0.2, "hang": 0.5}},
    {"kind": "locks", "row": {"from": 115, "to": 245, "count": 6, "theta": 95}, "length": 0.09, "width": 0.05, "lift": 0.016, "swing": 0, "hang": 0.6, "jitter": 1, "tex": "tuft", "segs": 3, "hat": "drop"}
   ]},

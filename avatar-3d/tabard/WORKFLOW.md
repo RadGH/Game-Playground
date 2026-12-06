@@ -1111,6 +1111,55 @@ character. Sandals, foot-wraps and bare feet keep the toes: items.json `toes: tr
 `BOOT_FOOT.on = false` shows the toes again (before shots). Checks: tests/o11.test.js (only toe points move, at most 5 mm in,
 sole down, clefts 38 → 0 mm man, 32 → 0 mm woman). Sheets: `o11-shots.mjs toes [sets|all]` → `shots/boot-toes/`.
 
+### 2ab. O12 leftovers: shaved crowns, head items on the shoulders, boot toes (2026-12-05) — code + data, no Blender, no repaint
+- **The woman's shaved styles showed a skin triangle at the back of the crown.** Not a missing body piece: the bind-pose
+  scalp grid was right (≤ 0.6 mm), but the skin at the back of her skull carries 3–6 % neck weight, and every clip moved it
+  up to 4.6 mm out of the head's frame — through the buzz shell (5 mm over the bind scalp), which rides the Head bone
+  rigidly. `js/hair.js rigidSkull(bodyMesh)` (called once per body geometry in js/tabard.js before the hair is made): in the
+  back half of the head, a vertex ≥ 60 % Head-weighted is ramped to 100 % Head (full from 90 %), the rest scaled down. The
+  face (front half, and the face layer) keeps its weights. Posed skin over the scalp grid 4.6 → 0.6 mm (woman).
+  Look: `tests/qa-hairline-shots.mjs` with `QA_STYLES=mohawk,undercut,buzz,…` → `shots/leftovers-1205/crown/`.
+- **Head items in the shoulders.** The O10 nape measure only looked 12 mm past an item, from the head's middle. With the
+  window opened up the real picture: hoods, mail coifs, great helms, many hats came down 1–5 cm INTO the shoulders and
+  upper back on both bodies (in the rest pose too, and 3–4 cm more for the woman in every clip). And its "attack" moments
+  never played (`attack_1h` is not a clip name: the test measured a leftover pose; now `attack`, and a missing clip throws).
+  `tests/qa-hat-nape.mjs` now measures below the skull (θ ≥ 115°) by the item's OWN points inside the posed body (nearest
+  skin point + its normal), and above it with the old rays, counting skin only when the last item surface before it faces
+  out (skin inside a thick brow roll is hidden: the Duskhound "10 mm at the temple" was that).
+  The fix — `js/hat-nape.js drapeHem`, run on every head prop when it is put on (`drapeOn` in js/tabard.js): the test bakes a
+  DEPTH FIELD per body (`ENVELOPE=1` → `data/hat-nape.json field`: 2 cm grid round neck + shoulders in head space, how deep
+  inside the skin each cell is in the worst of idle / walk / run / attack, played as the game plays them; 11 k cells,
+  base64 int8 mm). Item points below the skull deeper than −margin are pushed out along the field's slope, then the push is
+  spread to their neighbours so the hem stays one curve lying on the shoulders. Margin 3 mm + `hem[body][prop]` (24
+  directions, `WRITE=1` adds what is missing). Plus `crown[body][prop]` (mm, the item's top lifted; the Nightjar wrap on the
+  woman). What did not work: a body tuck (hides mm, not cm), lifting the hem (notched it), draping against the bind pose
+  (her clips are 3–4 cm off it), a radial envelope (cannot see the shoulder past the neck), a spare mixer for the poses
+  (the actor's play() goes through the extra clips and the calm pass).
+  **After a body rebuild or a new clip set:** `ENVELOPE=1 node tests/qa-hat-nape.mjs build/x.json x`, then the plain run;
+  `WRITE=1` on the items still over. Before pictures: `window.__tabardO12Off = 'neck,skull,crown,toes'`.
+- **Boot toes.** The O11 boot foot kept a step between the big toe's point and the smaller toes (the two-lobe toe from
+  above / the front). `js/boot-toes.js` `hull` option (per body: `BOOT_PARAMS`, on for the woman): per foot, the top-view
+  convex hull of the toe points; front-outline toe points inside it move onto it, alternating with smoothing, ending on it.
+  Notch in the toes' front outline from above (tests/o12.test.js): woman bare 12.0 / O11 5.2 / O12 0.0 mm. The man stays on
+  the O11 settings (his toes did not read as lobes; this measure gives him 9.5 mm — `hull` would take it to ~4).
+  Paintings: `tools/toe_paint.py` (+ `tools/toe-mask.mjs`): the toe faces the boot foot pulls out (the side walls between
+  the toes, hidden — so painted dark — when the boots were painted; moved ≥ 1.5 mm) are found per body; on every boot
+  painting, pixels there clearly darker than the leather round them (9 px median − 18) are filled from that leather, and on
+  the deepest walls (moved ≥ 3 mm) light highlights between the toes too. The woman only by default (on the man those faces
+  carry plate sabaton lame grooves — design; `--check male` before ever running it for him). Fixes the build atlas when there
+  is one and encodes the WebP from it. `data/toe-paint.json` keeps each cleaned file's hash: a rerun skips it (a second pass
+  would peel more), a fresh bake is cleaned once. Run by `tools/rebuild-body.sh` (`--only $body`). 168 woman paintings
+  cleaned on 2026-12-05. Left: the larger LIGHT V patches at the tip of a few (Ranch, Smith, Noble) — wider than the window.
+  Checks: `tests/o12.test.js`.
+- **Hair under headwear fits the item as worn.** `hair.js hatShape` measured the hat from its FILE, so the O10 nape flare,
+  the crown room and the drape were invisible to it. tabard.js now passes `ctx.wornHead(prop)` (the worn meshes + their
+  place on the Head bone) and `setHead(id, sig)` re-fits when the worn geometry changes. (qa.sh caught Bangs under the Felt
+  hat at 28.9 mm during this round; clear after.)
+- **Fringes under a cap.** Bangs, Bob and Wolf cut swung their fringe down across the mouth under every 'under' cap (older
+  than this round; both bodies). They now drop it under a hat (`"hat": "drop"`, as Twin braids already did). Not fixed:
+  the Bob's back curtain under a hat crumples into a flap at the cheek (hair.js sheet `under`; `shots/leftovers-1205/hair/`).
+- Sheets: `node tests/o12-shots.mjs head|feet <out.jpg> <items|sets> [bodies] [clips] [views]` (`O12_CLAY=1` plain clay).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

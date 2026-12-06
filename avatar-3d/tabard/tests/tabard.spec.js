@@ -83,6 +83,37 @@ test('hair: style chips and colour swatches change the hair layer; a hat tucks i
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
 
+test('face (O16): several marks at once, face paint + colour, lips, eye paint, age; saved in the look', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=bare&body=female&open=face');
+  await ready(page);
+  const face = page.locator('#d-face'), look = () => page.evaluate(() => window.__tabard.actors[0].look);
+  await face.getByRole('button', { name: 'Freckles', exact: true }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].look?.extras?.list?.includes('freckles'));
+  await face.getByRole('button', { name: 'Scar', exact: true }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].look?.extras?.list?.length === 2);
+  await face.getByRole('button', { name: 'Freckles over the nose', exact: true }).click();   // replaces the freckles
+  await page.waitForFunction(() => window.__tabard.actors[0].look?.extras?.list?.join() === 'scar,freckles_nose');
+  await face.getByRole('button', { name: 'Leaf', exact: true }).click();
+  await face.getByRole('radio', { name: 'Red clay' }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].look?.paint?.color === '#a3302a');
+  await face.getByRole('radio', { name: 'Crimson' }).click();
+  await face.getByRole('button', { name: 'Winged liner', exact: true }).click();
+  await face.getByRole('button', { name: 'Older', exact: true }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].look?.age?.id === 'older');
+  const L = await look();
+  expect(L.paint).toEqual({ id: 'leaf', color: '#a3302a' });
+  expect(L.lips).toEqual({ color: '#a8121e' });
+  expect(L.eyePaint?.id).toBe('winged');
+  // older: the hair layer greys (tint above 1 on some of its points), still one draw
+  await page.waitForFunction(() => { const m = window.__tabard.actors[0].layers.hair.mesh; return !!m && Array.from(m.geometry.attributes.tint.array).some(t => t > 1.3); });
+  expect((await page.evaluate(() => window.__tabard.actors[0].layers.hair.stats())).draws).toBe(1);
+  const p = await page.evaluate(() => window.__tabard.preset);
+  expect(p.v).toBe(5);
+  expect(p.face.marks).toEqual(['scar', 'freckles_nose']);
+  expect(p.face.age).toBe('older');
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
 test('comparison and crowd tabs load with no errors', async ({ page }) => {
   await page.goto(URL + '?tab=compare');
   await ready(page);

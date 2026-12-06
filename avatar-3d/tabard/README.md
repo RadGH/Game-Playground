@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Face variety + lighter crowds (2026-12-06, O16):** up to three face marks at once (one per kind: freckles OR freckles
+> over the nose), eight face paint / tattoo designs of our own in eight colours, lip colour, eye paint (liner, winged,
+> shadow, both), age (fine lines; older = deeper lines + grey at the temples and flecks in the beard) — all painted into
+> the face picture, no new draws; preset v5. Swinging hair and beards calm down and then hold still away from the camera
+> (`hair.js SWING`), and the hat trim got cheaper: crowd of 48 (worst case) ~21 → ~17.4 ms a frame. Long hair beside the
+> trail cap's ear flaps shows fewer gaps. Section "Face variety (O16)"; WORKFLOW §2af; sheets `shots/faces/`.
+
 > **Beards with volume + hair extras (2026-12-06, O15):** beards stand out from the face and hang below the chin, built
 > from the hair layer's own pieces in the hair's colour and shading, in the hair's one mesh (no extra draw); 8 new
 > beards and moustaches (14 in all; stubble stays painted); long, forked and braided beards swing. A closed face cover
@@ -1212,6 +1219,62 @@ three joints); woman forked 174° → 9°, braided 81° → 37°, long full 179�
 Weak spots: in an attack swing the strands lean out up to ~55° (they swing); the beard is rigid
 with the head (the face has no jaw bone — the talking mouth is painted), so it does not open with the mouth; a hood or
 coif cuts the beard where it crosses, which can leave a straight cut edge at the item's rim.
+
+## Face variety (O16, 2026-12-06) — `js/face.js`, `js/preset.js` v5, `js/hair.js` (grey, swing tiers)
+
+Everything new is painted into the face's own picture (same texture, same shared face pictures for look-alikes, no new
+draw); broad shapes that read at game distance, a soft edge and a fine dry-brush grain so the skin shows through up close.
+
+| Look field | Values | Painted |
+|---|---|---|
+| `extras { id, list }` | up to 3 of the 8 marks; one per KIND (`preset.js MARK_KIND`: freckles / freckles over the nose; war paint stripes / star mark) — the later one wins; `extras.id` stays the first (older readers) | after the beard, soft ones first, scars last (they cut through paint) |
+| `paint { id, color }` | `twin_stripes`, `dot_arc`, `eye_band`, `leaf`, `chin_lines`, `brow_sigil`, `half_mask`, `chevrons` × 8 colours (`FACE_OPTIONS.paint`, `paintColor`) — designs of our own | first, on the skin (brows, hairline, beard over it); an eye band / the half mask also tints the 3D lids |
+| `lips { color }` | Natural (none) + rose, nude, coral, berry (soft cover) and plum, crimson, black, blue (bold) | a hue over the painted lips + cover; the talking mouth (P1c) takes its colour |
+| `eyePaint { id, color }` | `liner`, `winged`, `shadow`, `smoky` (liner + shadow + a smudge under) × 8 colours | shadow under the lash line up to the crease (+ the lid tinted), liner over it; the 3D lid rim widens in the liner colour |
+| `age { id }` | `lines` (crow's feet, brow lines, smile lines) / `older` (deeper, bags under the eyes, lines between the brows) | before the hairline; `older` also greys the brows, the painted roots and beard (flecks) |
+
+**Grey hair (older).** The hair layer's `tint` attribute above 1 is that much grey (the material: `tabard-hair-2`), set at
+build (`hair.js greyTint`): strongest over the ears / at the temples, fading up and to the back, a little salt everywhere,
+flecks in the beard (seeded per point); one mesh, one draw, as before. The far mesh (P2) keeps the hair's own colour.
+
+**Preset v5** (`preset.js`): `face.marks` is a list (a v4 string becomes a one-item list), `face.paint`, `face.lips`,
+`face.eyePaint`, `face.age` (none when missing); `tabardLook` writes the new look fields only when chosen, so an old look
+keeps its face picture. Helpers: `cleanMarks`, `toggleMark` (preset.js), `marksOf`, `withMark`, `withMarks` (face.js).
+Games: the dressing room's Face card (marks toggle as chips), Oathwild creator + Change your look (Marks / Second mark /
+Third mark rows offer only marks that do not clash; the world server keeps the fields: protocol.js `cleanLook`),
+Wyrmroad's creator (its online look cleaner keeps the marks list).
+
+**Swinging hair near the camera only (O16b).** A game tells each person the camera distance (`t.setLodDistance(d)`, now
+also without `lod`); `hair.js SWING = { near: 6, mid: 9, far: 12, band: 1, ease: 2 }`: every frame up to 6 m, every second
+frame to 9 m, every third to 12 m (staggered between people; the physics runs on all the time that passed), the swing
+calmed down over the last 2 m, past 12 m the strands hold their last shape riding the head (no physics, mesh writes or
+trims); back inside 11 m they start from that shape at rest, so nothing jumps. No distance told = always full. Also
+cheaper for everyone: the hat / head-item trim test has no allocations and flat voxel cells, each swinging edge is
+tested once a frame, only the swinging part of the hair mesh is sent to the graphics card, and the calm step no longer
+recomputes every bone and prop's matrix (getWorldQuaternion brings each arm's chain up to date). `window.__tabardO16Off = 1`
+turns the tiers and the O16c flap move off.
+
+Crowd of 48, worst case (`tests/crowd-measure.mjs --o16`: men in beards with volume, everyone with a hair extra, shared
+textures, phone-sized browser, this PC; before = the O15 code on the stable server, after = dev, 3 fresh browsers each):
+frame time mean **21.45 → 17.54 ms** and **20.90 → 17.20 ms** (two sets; a third while other jobs loaded the PC: 23.50 → 19.19) — O15 had taken it from ~17.0 to ~20.9; the per-frame hair work 2.9 → 0.7 ms, the
+whole-crowd update 10.5 → ~7.5 ms. The 95th percentile reads 25.9 → 34.5 ms: below ~20 ms this browser's frames come
+in uneven pairs (short / long) whether the tiers are on or off — the mean is the number to compare. Triangles, draws and
+memory unchanged.
+
+**Ear flaps (O16c).** Long hair beside the trail cap's flaps: a point still under the flap in a crossing triangle first
+slides round the head (at its own height) toward the triangle's free corner to just past the flap's edge; only then the
+O14 move down under the edge. `tests/o14-hair.mjs` (`O14_ITEMS=cap_trail O14_ONLY=gaps`): visible blanked triangles a
+frame 16.98 → 9.8 (woman: long 29.8 → 6.7, wavy 19.6 → 2.7). Sheets `shots/hair-under-hats/o16_flap_<body>[_before].png`
+(`tests/o16-flap.mjs`).
+
+Sheets (`node avatar-3d/tabard/tests/o16-faces.mjs`): `shots/faces/{paint,lips,eyes,age,marks,combos,far}_<body>.png` —
+every design, colour row, eye paint, age, several marks at once, four combined looks a body, close and at ~3.6 m.
+
+Weak spots: the woman's flowing waves / elven long under the trail cap still lose ~40 triangles a frame at the flap's
+lower back corner (all their corners hang free there; the strand from the neck to the curtain wraps the flap's corner);
+gold and chalk-white paint read faintly on light skin; the far mesh drops the temple grey; eye paint lives mostly on the
+painted skin round the eye (the 3D lids carry only a tint and the rim); the swing tiers need the game to tell the
+distance (Oathwild does; Wyrmroad and Fellhost keep full rate).
 
 ## Far-away people (P2, 2026-12-05) — `js/lod.js`
 

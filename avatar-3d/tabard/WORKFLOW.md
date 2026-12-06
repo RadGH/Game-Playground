@@ -1235,6 +1235,24 @@ The two weak spots O13 left.
   `tests/beard-look.mjs` → `shots/beards/` (`beards_<body>`, `hats_<body>`, `clips_<body>`, `extras_<body>`),
   `tests/crowd-measure.mjs --o15`.
 
+### 2af. Face variety, grey hair, swing tiers, ear flaps (O16, 2026-12-06) — code only, no Blender, no paid painting
+- **A new face paint design:** add the id to `FACE_OPTIONS.paint` (js/face.js), `PAINT_IDS` (js/preset.js), Oathwild
+  `protocol.js FACE_PAINTS` and Wyrmroad `js/ui/looks.js LOOK.paint` (tests/face-o16.test.js and the two games' tests
+  compare the lists), then a branch in `facePaint()`: shapes from the landmarks (`P(U.…)`, `cm` = pixels per cm,
+  `outX(side)` = toward that ear) drawn through `paintLayer(points, colour, alpha, shapes)` (soft edge + dry-brush grain).
+  Our own designs only — never copy another game's markings. Check: `node avatar-3d/tabard/tests/o16-faces.mjs` →
+  `shots/faces/paint_<body>.png` + `far_<body>.png`.
+- **Painting order** (`paintLayers`): paint → eye shadow → lash line → liner → age lines → hairline → [brow picture kept]
+  → brows → lips → [mouth picture kept] → beard → marks. The expression patches (P1c) start from the kept pictures, so
+  anything painted before them needs no redraw; the beard and the marks are redrawn on the patches.
+- **Marks:** `preset.js MARK_KIND` says which marks clash (one per kind, the later wins, at most `MARKS_MAX`); look
+  `extras { id: first, list }`.
+- **Grey:** hair.js `greyTint` writes tint 1 + grey into the hair mesh (the material greys by it, shaded like the hair).
+- **Swing tiers:** `hair.js SWING`; a game passes the distance with `t.setLodDistance(d)`; `window.__tabardO16Off = 1`
+  for before numbers; measure `node avatar-3d/tabard/tests/crowd-measure.mjs --o16 [--before url] [--runs n]`.
+- **Ear flaps:** `liftOut` pass 0 (sideways toward the triangle's free corner), pass 1 the O14 move down;
+  `O14_ITEMS=cap_trail O14_ONLY=gaps node avatar-3d/tabard/tests/o14-hair.mjs`, sheets `tests/o16-flap.mjs`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

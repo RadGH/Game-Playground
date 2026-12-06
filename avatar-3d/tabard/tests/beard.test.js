@@ -48,7 +48,7 @@ test('beard landmarks: the mouth sits under the nose, the chin under the mouth, 
 });
 
 test('preset v4: older looks load with no hair extra; an extra survives every path a look takes', () => {
-  assert.equal(PRESET_VERSION, 4);
+  assert.ok(PRESET_VERSION >= 4);   // v5 (O16) adds face fields on top
   const old = migratePreset({ format: 'tabard-look', v: 3, body: 'male', hair: { id: 'short', color: '#3b2618' }, face: { beard: 'full' } });
   assert.deepEqual(old.hairExtra, { id: 'none', color: '#b8323a' });
   assert.equal(tabardLook(old).hairExtra, undefined, 'no extra: the look stays as it was');

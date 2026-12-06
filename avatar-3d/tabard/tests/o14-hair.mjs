@@ -6,7 +6,8 @@
 //  flare — the wolf cut under every hat family, settled at idle: how far its curtain's last segment points OUT from
 //          straight down (degrees; the bare cut flares on purpose, under a hat it should fall).
 //   node avatar-3d/tabard/tests/o14-hair.mjs [--json out.json]
-// Env O14_OFF=1: the O14c changes off (window.__tabardO14Off) for the "before" numbers.
+// Env O14_OFF=1: the O14c changes off (window.__tabardO14Off) for the "before" numbers. O14_ITEMS=a,b: only those head
+// items in the gaps check; O14_ONLY=gaps | flare: one of the two checks (O16c: O14_ITEMS=cap_trail O14_ONLY=gaps).
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
@@ -25,7 +26,7 @@ for (const body of ['female', 'male']) {
   await page.reload();
   await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
   // gaps: swinging triangles blanked per frame through a clip
-  for (const item of process.env.O14_ONLY === "flare" ? [] : GAP_ITEMS) for (const style of LONG) for (const clip of ["run", "walk"]) {
+  for (const item of process.env.O14_ONLY === "flare" ? [] : process.env.O14_ITEMS ? process.env.O14_ITEMS.split(",") : GAP_ITEMS) for (const style of LONG) for (const clip of ["run", "walk"]) {
     const r = await page.evaluate(async ([style, item, clip]) => {
       const T = window.__tabard, a = T.actors[0]; T.__freeze = true;
       await a.equip('head', item);
@@ -58,7 +59,7 @@ for (const body of ['female', 'male']) {
     out.gaps[`${body}|${item}|${style}|${clip}`] = r;
   }
   // flare: the wolf cut's curtain tips under each hat family (rest shape, head space: y up)
-  for (const item of [null, ...FAMILIES]) {
+  for (const item of process.env.O14_ONLY === "gaps" ? [] : [null, ...FAMILIES]) {
     const r = await page.evaluate(async ([item]) => {
       const T = window.__tabard, a = T.actors[0];
       await a.equip('head', item);

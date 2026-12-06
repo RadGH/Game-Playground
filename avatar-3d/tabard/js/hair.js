@@ -356,6 +356,17 @@ function edgeAt(H, phD) {
 const o13Off = () => !!globalThis.__tabardO13Off;
 const o14Off = () => !!globalThis.__tabardO14Off;
 const o15Off = () => !!globalThis.__tabardO15Off;   // O15: no beard volume / hair extras (before numbers: crowd-measure --o15)
+const o16Off = () => !!globalThis.__tabardO16Off;   // O16b: swinging hair at full rate at any distance (before numbers)
+/**
+ * O16b (2026-12-06): swinging hair, beard strands and the extras on them move only near the camera. The game tells the
+ * distance (t.setLodDistance, as for the far LOD). Up to `near` metres every frame; to `mid` every second frame, to `far` every third (the
+ * physics still runs on the whole time that passed, only the mesh is rewritten half as often), the swing calmed down
+ * over the last `ease` metres; past `far` it holds its last shape, riding the head like the still hair (no physics,
+ * no mesh writes, no trims). Coming back inside `far - band` it starts from that shape at rest, so nothing jumps.
+ * No distance told (the dressing room, a game's own hero) = always near.
+ */
+export const SWING = { near: 6, mid: 9, far: 12, band: 1, ease: 2 };
+
 
 // ------------------------------------------------------------------------------------------------ trim (P2c, 2026-12-04)
 // Under a brimmed hat (straw, sun, wide-brim, Redfern, Seawarden) pressing hair inside the hat's 5° grid leaves a few
@@ -377,27 +388,40 @@ function voxels(T) {
       const k = (x * dim[1] + y) * dim[2] + z; let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(t);
     }
   }
-  return { T, n, mn, dim, cells, stamp: new Uint32Array(n), mark: 0 };
+  // O16b: the cells also as two flat arrays (cell k's triangles = list[start[k] .. start[k + 1]]): no Map lookups per frame
+  const nc = dim[0] * dim[1] * dim[2], start = new Int32Array(nc + 1);
+  for (const [k, a] of cells) start[k + 1] = a.length;
+  for (let k = 0; k < nc; k++) start[k + 1] += start[k];
+  const list = new Int32Array(start[nc]);
+  for (const [k, a] of cells) list.set(a, start[k]);
+  return { T, n, mn, dim, cells, start, list, stamp: new Uint32Array(n), mark: 0 };
 }
 const _o = [0, 0, 0], _d = [0, 0, 0];
-/** Does the segment a→b pass through one of the hat's triangles? */
+/** Does the segment a→b pass through one of the hat's triangles?
+ *  O16b (2026-12-06): no allocation per call (it runs for every swinging hair / beard triangle every frame under a head
+ *  item: the old copy made 4 arrays + 3 typed-array views per test, ~2.2 ms a frame in the 48-person crowd). */
 function segCrossesHat(H, ax, ay, az, bx, by, bz) {
-  const { T, mn, dim, cells, stamp } = H;
-  const lo = [Math.min(ax, bx), Math.min(ay, by), Math.min(az, bz)], hi = [Math.max(ax, bx), Math.max(ay, by), Math.max(az, bz)];
-  const i0 = [], i1 = [];
-  for (let c = 0; c < 3; c++) {
-    i0[c] = Math.max(0, Math.floor((lo[c] - mn[c]) / VOX)); i1[c] = Math.min(dim[c] - 1, Math.floor((hi[c] - mn[c]) / VOX));
-    if (i0[c] > i1[c]) return false;
-  }
+  const { T, mn, dim, start, list, stamp } = H;
+  const x0 = Math.max(0, Math.floor(((ax < bx ? ax : bx) - mn[0]) / VOX)), x1 = Math.min(dim[0] - 1, Math.floor(((ax > bx ? ax : bx) - mn[0]) / VOX)); if (x0 > x1) return false;
+  const y0 = Math.max(0, Math.floor(((ay < by ? ay : by) - mn[1]) / VOX)), y1 = Math.min(dim[1] - 1, Math.floor(((ay > by ? ay : by) - mn[1]) / VOX)); if (y0 > y1) return false;
+  const z0 = Math.max(0, Math.floor(((az < bz ? az : bz) - mn[2]) / VOX)), z1 = Math.min(dim[2] - 1, Math.floor(((az > bz ? az : bz) - mn[2]) / VOX)); if (z0 > z1) return false;
   if (++H.mark >= 0xffffffff) { stamp.fill(0); H.mark = 1; }
-  const mark = H.mark;
-  _o[0] = ax; _o[1] = ay; _o[2] = az; _d[0] = bx - ax; _d[1] = by - ay; _d[2] = bz - az;
-  for (let x = i0[0]; x <= i1[0]; x++) for (let y = i0[1]; y <= i1[1]; y++) for (let z = i0[2]; z <= i1[2]; z++) {
-    const list = cells.get((x * dim[1] + y) * dim[2] + z); if (!list) continue;
-    for (const t of list) {
-      if (stamp[t] === mark) continue; stamp[t] = mark;
-      const s = rayTri(_o, _d, T.subarray(t * 9, t * 9 + 3), T.subarray(t * 9 + 3, t * 9 + 6), T.subarray(t * 9 + 6, t * 9 + 9));
-      if (s > 0 && s < 1) return true;
+  const mark = H.mark, dx = bx - ax, dy = by - ay, dz = bz - az;
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) {
+    const k = (x * dim[1] + y) * dim[2] + z, l1 = start[k + 1];
+    for (let li = start[k]; li < l1; li++) {
+      const t = list[li]; if (stamp[t] === mark) continue; stamp[t] = mark;
+      // Möller–Trumbore against triangle t (both faces), inline: hit when 0 < s < 1 along the segment
+      const o = t * 9, px0 = T[o], py0 = T[o + 1], pz0 = T[o + 2];
+      const e1x = T[o + 3] - px0, e1y = T[o + 4] - py0, e1z = T[o + 5] - pz0, e2x = T[o + 6] - px0, e2y = T[o + 7] - py0, e2z = T[o + 8] - pz0;
+      const qx0 = dy * e2z - dz * e2y, qy0 = dz * e2x - dx * e2z, qz0 = dx * e2y - dy * e2x;
+      const det = e1x * qx0 + e1y * qy0 + e1z * qz0; if (det > -1e-12 && det < 1e-12) continue;
+      const inv = 1 / det, tx = ax - px0, ty = ay - py0, tz = az - pz0;
+      const u = (tx * qx0 + ty * qy0 + tz * qz0) * inv; if (u < 0 || u > 1) continue;
+      const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
+      const v = (dx * qx + dy * qy + dz * qz) * inv; if (v < 0 || u + v > 1) continue;
+      const sv = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (sv > 0 && sv < 1) return true;
     }
   }
   return false;
@@ -428,13 +452,18 @@ function material(THREE, color) {
   float sh = pow( tx.r, 0.4545 );
   vec3 base = diffuseColor.rgb;
   vec3 hc = sh < 0.5 ? mix( base * 0.2, base, sh * 2.0 ) : mix( base, mix( base * 1.7 + 0.03, vec3( 1.0 ), 0.12 ), sh * 2.0 - 1.0 );
-  diffuseColor.rgb = mix( tx.rgb, hc, vTint );
+  // O16a: tint above 1 = that much grey (an older look: the temples, flecks in the beard), shaded like the hair
+  float gy = clamp( vTint - 1.0, 0.0, 1.0 );
+  vec3 gb = vec3( 0.5, 0.49, 0.47 ) * vColor.rgb;
+  vec3 gc = sh < 0.5 ? mix( gb * 0.25, gb, sh * 2.0 ) : mix( gb, vec3( 0.9 ), sh * 2.0 - 1.0 );
+  hc = mix( hc, gc, gy );
+  diffuseColor.rgb = mix( tx.rgb, hc, min( vTint, 1.0 ) );
   diffuseColor.a *= tx.a;
 #endif`)
         // hair normals point away from the head on BOTH faces of a card (no dark backs)
         .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
     };
-    m.customProgramCacheKey = () => 'tabard-hair-1';
+    m.customProgramCacheKey = () => 'tabard-hair-2';   // O16a: grey
     MATS.set(key, m);
   }
   return MATS.get(key);
@@ -1031,7 +1060,7 @@ export async function createHair(ctx) {
   let mesh = null, cur = null, headId = null, headSig = "", hat = null, version = 0, dyn = null, trimmed = 0;
   // O15: the look's beard (data/beards.json id), hair extra { id, color }, the colour the mesh is drawn in, and what the
   // worn head item does to the beard ('keep' | 'trim' | 'hide', js/tabard.js beardRule)
-  let beardId = null, extra = null, color = '#4a3020', beardRule = 'keep', beardTrimmed = 0;
+  let beardId = null, extra = null, color = '#4a3020', beardRule = 'keep', beardTrimmed = 0, grey = 0;   // grey (O16a): 1 = an older look
   const LM = beardLandmarks(F, shape.Minv);
   const Mh = shape.M, MhInv = shape.Minv;
   const _w = new THREE.Matrix4(), _l = new THREE.Matrix4(), _v = new THREE.Vector3(), _hm = new THREE.Matrix4();
@@ -1307,6 +1336,7 @@ export async function createHair(ctx) {
       _v.set(st.nor[i * 3], st.nor[i * 3 + 1], st.nor[i * 3 + 2]).transformDirection(Mh); nor.set([_v.x, _v.y, _v.z], i * 3);
     }
     uv.set(st.uv); uv.set(dy.uv, ns * 2); col.set(st.col); col.set(dy.col, ns * 4); tint.set(st.tint); tint.set(dy.tint, ns);
+    if (grey > 0) greyTint(tint, st, ns, nsH, nsB, ndH, ndB);
     // trim (P2c): static triangles that still cross the hat's real surface are left out
     let sIdx = st.idx; trimmed = 0; beardTrimmed = 0;
     if (hat?.vox || ivox) {
@@ -1343,14 +1373,15 @@ export async function createHair(ctx) {
       const V = new Verlet(Ph.rest.length);
       Ph.pin.forEach((x, i) => { V.pin[i] = x; V.pull[i] = Ph.pull[i]; V.rad[i] = Ph.rad[i]; });
       for (const [a, b2, s] of Ph.links) V.link(a, b2, s);
-      V.damping = (hairOn ? style.damping : null) ?? 0.05; V.jump = 0.5; V.iters = 6;   // 6 passes: a 9-point tail stays within ~5% of its length
+      V.damping = (hairOn ? style.damping : null) ?? 0.05; const damp0 = V.damping; V.jump = 0.5; V.iters = 6;   // 6 passes: a 9-point tail stays within ~5% of its length
       const cols = bodyColliders(bodyMesh, bones, ['neck', 'torso', 'shoulders', 'arms'], [{ a: [0, 0, 0], r: shape.rHead, update(c) {
         _v.set(0, -0.004, -0.004).applyMatrix4(_hm); c.a[0] = _v.x; c.a[1] = _v.y; c.a[2] = _v.z; c.r = shape.rHead * _hm.getMaxScaleOnAxis();
       } }]);
       if (Ph.chains.some(c => c.beard && !c.sheet)) { restOnChest(Ph, cols); V.noNeck = beardPt; }   // the chin's strands: no neck / head collider
       // O15: which swinging triangles are beard (trimmed against the worn item, never lifted out from under a hat)
       const kindT = new Uint8Array(dy.idx.length / 3); for (let t = 0; t < dy.idx.length; t += 3) kindT[t / 3] = dy.idx[t] >= ndH && dy.idx[t] < ndB ? 1 : 0;
-      dyn = { V, Ph, cols, ns, nd, ndH, ndB, beardPt, kindT, bvox: beardTrim, bind: Float32Array.from(dy.bind), restW: new Float32Array(Ph.rest.length * 3),
+      dyn = { V, Ph, cols, ns, nd, ndH, ndB, damp0, frozen: null, half: (Math.random() * 3) | 0, held: 0,   // half: O16b, staggered so people at a reduced rate do not all write on the same frame
+        beardPt, kindT, bvox: beardTrim, bind: Float32Array.from(dy.bind), restW: new Float32Array(Ph.rest.length * 3),
         // trim (P2c): the swinging triangles' place in the mesh index, their own corners, their head-space points
         dI0: sIdx.length, dIdx: Uint32Array.from(dy.idx, i => i + ns), HS: hat?.vox || beardTrim ? new Float32Array(nd * 3) : null, cut: 0,
         P: new Float32Array(Ph.rest.length * 3), T: new Float32Array(Ph.rest.length * 3), Sd: new Float32Array(Ph.rest.length * 3), Nn: new Float32Array(Ph.rest.length * 3) };
@@ -1421,6 +1452,8 @@ export async function createHair(ctx) {
       const NX = e[0] * nx + e[4] * ny + e[8] * nz, NY = e[1] * nx + e[5] * ny + e[9] * nz, NZ = e[2] * nx + e[6] * ny + e[10] * nz, nl = Math.hypot(NX, NY, NZ) || 1;
       nor[vi * 3] = NX / nl; nor[vi * 3 + 1] = NY / nl; nor[vi * 3 + 2] = NZ / nl;
     }
+    // O16b: only the swinging part goes up to the graphics card each frame (the still hair, beard and extras stay)
+    g.attributes.position.addUpdateRange(ns * 3, dyn.nd * 3); g.attributes.normal.addUpdateRange(ns * 3, dyn.nd * 3);
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
     if (dyn.HS && (hat?.vox || dyn.bvox)) trimDyn(g);   // (hat is null for a moment while a new head item is being measured)
   }
@@ -1432,17 +1465,61 @@ export async function createHair(ctx) {
    *  tucked under a brim that dips (the kettle helm, low at the back) or past an ear flap had a column inside the hat
    *  next to one hanging free: every triangle between them crossed the brim and the running curtain showed holes
    *  (25-120 blanked a frame). */
+  /** O16c: does a hair point (its offset in dyn.HS) hang out from under the hat (below its edge)? 2 = no (inside),
+   *  1 = yes, 3 = yes but within 8° under the edge. */
+  function hangsFree(o) {
+    const HS = dyn.HS, x = HS[o], y = HS[o + 1], z = HS[o + 2], r = Math.hypot(x, y, z); if (r < 1e-6) return false;
+    const th = Math.acos(Math.max(-1, Math.min(1, y / r))) / DEG, e = edgeAt(hat, Math.atan2(x, z) / DEG);
+    if (!(e === e && th > e + 1.5)) return 2;
+    return th < e + 8 ? 3 : 1;   // 3: free, but just under the edge (under an ear flap's bottom, on the neck)
+  }
+  /** O16c: how far (degrees) a hair point hangs below the hat's edge at its bearing (negative: inside the hat). */
+  function edgeMargin(o) {
+    const HS = dyn.HS, x = HS[o], y = HS[o + 1], z = HS[o + 2], r = Math.hypot(x, y, z) || 1, e = edgeAt(hat, Math.atan2(x, z) / DEG);
+    return e === e ? Math.acos(Math.max(-1, Math.min(1, y / r))) / DEG - e : 180;
+  }
   function liftOut(g, x) {
     const { dIdx, HS, ns } = dyn, pos = g.attributes.position.array, H = hat.vox;
     const moved = dyn.moved || (dyn.moved = new Uint8Array(HS.length / 3)); moved.fill(0);
     const k = shape.k; let any = false;
-    for (let t = 0; t < dIdx.length; t += 3) {
+    // O16c: which corners of the crossing triangles hang free, as they are before anything moves (a point moved below
+    // the edge must not count as free for its neighbours: the down moves cascaded along a column under an ear flap)
+    const free = dyn.free || (dyn.free = new Uint8Array(HS.length / 3)); free.fill(0);
+    if (!o16Off()) for (let t = 0; t < dIdx.length; t += 3) if (x[t / 3] && !dyn.kindT[t / 3]) for (let q = 0; q < 3; q++) { const o = (dIdx[t + q] - ns) * 3; free[o / 3] = hangsFree(o); }
+    for (let pass = o16Off() ? 1 : 0; pass < 2; pass++) for (let t = 0; t < dIdx.length; t += 3) {   // O16c: sideways moves first, then down
       if (!x[t / 3] || dyn.kindT[t / 3]) continue;   // O15: a beard triangle is only blanked
+      let fq = -1;
+      if (pass === 0) {   // the corner that hangs free farthest from under the edge: the others go round toward it
+        let best = -Infinity;
+        for (let q = 0; q < 3; q++) { const o = (dIdx[t + q] - ns) * 3; if (free[o / 3] !== 2) { const m = edgeMargin(o); if (m > best) { best = m; fq = q; } } }
+        if (fq < 0 || best < 1.5) continue;
+      }
       for (let q = 0; q < 3; q++) {
         const vi = dIdx[t + q], o = (vi - ns) * 3; if (moved[o / 3]) continue;
         const px = HS[o], py = HS[o + 1], pz = HS[o + 2], r = Math.hypot(px, py, pz); if (r < 1e-6) continue;
         const th = Math.acos(Math.max(-1, Math.min(1, py / r))) / DEG, ph = Math.atan2(px, pz) / DEG, e = edgeAt(hat, ph);
-        if (e !== e || th > e + 1.5) continue;                       // already out from under the hat
+        // already out from under the hat — O16c: in the sideways pass a point within 8° under the edge still goes when the
+        // edge at the free corner is 6°+ higher (an ear flap's bottom: the strand from there to the free corner wraps the
+        // flap's corner)
+        if (e !== e || (th > e + 1.5 && !(pass === 0 && th < e + 8 && e - edgeAt(hat, Math.atan2(HS[(dIdx[t + fq] - ns) * 3], HS[(dIdx[t + fq] - ns) * 3 + 2]) / DEG) > 6))) continue;
+        // O16c (2026-12-06): beside an ear flap (the trail cap) the hat's edge drops steeply at the flap's back: a column
+        // under the flap next to one hanging free behind it. Going DOWN to under the flap's bottom left the triangle still
+        // crossing the flap's back corner (20-55 blanked a frame). When a corner of the triangle hangs free, this point
+        // slides round the head toward it, at its own height, to just past the hat's edge (never into the skin).
+        const f = pass === 0 && q !== fq ? (dIdx[t + fq] - ns) * 3 : -1;
+        if (pass === 0 && f < 0) continue;
+        if (f >= 0) {
+          const fx = HS[f], fz = HS[f + 2], dp = ((Math.atan2(fx, fz) / DEG - ph + 540) % 360) - 180, dir = Math.sign(dp);
+          let p2 = NaN;
+          for (let s2 = 2.5; dir && s2 <= Math.min(45, Math.abs(dp) + 2.5); s2 += 2.5) { const e2 = edgeAt(hat, ph + dir * s2); if (e2 !== e2 || th > e2 + 2) { p2 = ph + dir * s2; break; } }
+          const dd = p2 === p2 ? dirOf(th * DEG, p2 * DEG) : null, rs = dd ? lookup(shape.R, dd[0], dd[1], dd[2]) : NaN;
+          if (rs === rs) {
+            const R = Math.max(r, rs + 0.003 * k);
+            HS[o] = dd[0] * R; HS[o + 1] = dd[1] * R; HS[o + 2] = dd[2] * R;
+            _v.set(HS[o], HS[o + 1], HS[o + 2]).applyMatrix4(Mh); pos[vi * 3] = _v.x; pos[vi * 3 + 1] = _v.y; pos[vi * 3 + 2] = _v.z;
+            moved[o / 3] = 1; any = true; continue;
+          }
+        }
         const d = dirOf((e + 2) * DEG, ph * DEG), rr = lookup(shape.R, d[0], d[1], d[2]); if (rr !== rr) continue;
         const R = rr + 0.003 * k;
         HS[o] = d[0] * R; HS[o + 1] = d[1] * R; HS[o + 2] = d[2] * R;
@@ -1458,13 +1535,38 @@ export async function createHair(ctx) {
     }
     void ns;
   }
+  /** O16b: the swinging triangles' edges, each once (per kind: hair / beard are tested against different items). */
+  function edgeTable(dIdx, ns, kindT) {
+    const key = new Map(), A = [], B = [], tri = new Int32Array(dIdx.length);
+    for (let t = 0; t < dIdx.length; t += 3) for (let q = 0; q < 3; q++) {
+      let a = dIdx[t + q] - ns, b = dIdx[t + (q + 1) % 3] - ns; if (a > b) { const x = a; a = b; b = x; }
+      const k = (kindT[t / 3] * 2 ** 21 + a) * 2 ** 21 + b;
+      let ei = key.get(k); if (ei === undefined) { ei = A.length; key.set(k, ei); A.push(a); B.push(b); }
+      tri[t + q] = ei;
+    }
+    return { tri, a: Int32Array.from(A), b: Int32Array.from(B), seen: new Uint32Array(A.length), hit: new Uint8Array(A.length), mark: 0 };
+  }
   function trimDyn(g) {
     const { dI0, dIdx, HS, ns } = dyn, out = g.index.array, H = hat?.vox;
     let changed = false, cut = 0;
     const X = dyn.X || (dyn.X = new Uint8Array(dIdx.length / 3));
-    for (let t = 0; t < dIdx.length; t += 3) {
-      const vx = dyn.kindT[t / 3] ? dyn.bvox : H;   // O15: a beard triangle against the worn item (trim rule)
-      X[t / 3] = vx && triCrossesHat(vx, HS, (dIdx[t] - ns) * 3, (dIdx[t + 1] - ns) * 3, (dIdx[t + 2] - ns) * 3) ? 1 : 0;
+    // O16b: each edge is tested once a frame (neighbouring triangles share them: about half the tests), asked only when
+    // a triangle needs it (the first crossing edge settles the triangle)
+    const E = dyn.edges || (dyn.edges = edgeTable(dIdx, ns, dyn.kindT));
+    E.mark = (E.mark + 1) & 0x3fffffff || 1;
+    for (let t = 0, ti = 0; t < dIdx.length; t += 3, ti++) {
+      const vx = dyn.kindT[ti] ? dyn.bvox : H;   // O15: a beard triangle against the worn item (trim rule)
+      if (!vx) { X[ti] = 0; continue; }
+      let hit = 0;
+      for (let q = 0; q < 3 && !hit; q++) {
+        const ei = E.tri[t + q];
+        if (E.seen[ei] !== E.mark) {
+          const a3 = E.a[ei] * 3, b3 = E.b[ei] * 3; E.seen[ei] = E.mark;
+          E.hit[ei] = segCrossesHat(vx, HS[a3], HS[a3 + 1], HS[a3 + 2], HS[b3], HS[b3 + 1], HS[b3 + 2]) ? 1 : 0;
+        }
+        hit = E.hit[ei];
+      }
+      X[ti] = hit;
     }
     if (H && !o14Off() && X.some(Boolean)) liftOut(g, X);
     for (let t = 0; t < dIdx.length; t += 3) {
@@ -1475,7 +1577,50 @@ export async function createHair(ctx) {
       if (out[k] !== a || out[k + 1] !== B || out[k + 2] !== C) { out[k] = a; out[k + 1] = B; out[k + 2] = C; changed = true; }
     }
     dyn.cut = cut;
-    if (changed) g.index.needsUpdate = true;
+    if (changed) { g.index.addUpdateRange(dI0, dIdx.length); g.index.needsUpdate = true; }   // O16b: the swinging part only
+  }
+
+  /**
+   * O16a: an older look's grey, written into the tint (1 + grey; the material greys by it). Hair: grey at the temples and
+   * over the ears (strongest just above the ear, fading up the side and toward the face and the back), a little salt
+   * everywhere else; the swinging hair has no head-space place at build, so it gets the salt only. Beard: flecks — a
+   * share of its points (seeded by the point, so the same beard greys the same way) in grey.
+   */
+  function greyTint(tint, st, ns, nsH, nsB, ndH, ndB) {
+    const hash = i => { let x = (i * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; return (x >>> 8) / 16777216; };
+    for (let i = 0; i < nsH; i++) {
+      if (!(tint[i] > 0)) continue;
+      const x = st.pos[i * 3], y = st.pos[i * 3 + 1], z = st.pos[i * 3 + 2], r = Math.hypot(x, y, z) || 1;
+      const th = Math.acos(Math.max(-1, Math.min(1, y / r))) / DEG, ph = Math.abs(Math.atan2(x, z) / DEG);
+      const side = Math.max(0, 1 - Math.abs(ph - 80) / 40), low = Math.max(0, Math.min(1, (th - 60) / 35));
+      tint[i] = 1 + Math.min(0.85, 0.12 + 0.7 * side * low + (hash(i) < 0.1 ? 0.3 : 0));
+    }
+    for (let i = nsH; i < nsB; i++) if (tint[i] > 0) tint[i] = 1 + (hash(i) < 0.38 ? 0.75 : 0.1);
+    for (let i = ns; i < ns + ndH; i++) if (tint[i] > 0) tint[i] = 1 + (hash(i) < 0.15 ? 0.45 : 0.14);
+    for (let i = ns + ndH; i < ns + ndB; i++) if (tint[i] > 0) tint[i] = 1 + (hash(i) < 0.38 ? 0.75 : 0.1);
+  }
+  /** O16b: past SWING.far the points are kept in the head's own frame (the mesh already holds their last shape) … */
+  function freeze() {
+    const V = dyn.V;
+    if (!V.ready) { dyn.frozen = { none: true }; return; }
+    _l.copy(head.matrixWorld).invert(); const e = _l.elements, P = new Float32Array(V.p.length);
+    for (let i = 0; i < P.length; i += 3) {
+      const x = V.p[i], y = V.p[i + 1], z = V.p[i + 2];
+      P[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+    }
+    dyn.frozen = { P }; dyn.held = 0;
+  }
+  /** … and come back where the head is now, standing still (no swing from the time away, no teleport reset). */
+  function thaw() {
+    const V = dyn.V, F = dyn.frozen; dyn.frozen = null;
+    if (F.none) return;
+    group.updateWorldMatrix(true, false); head.updateWorldMatrix(true, false);
+    const e = head.matrixWorld.elements, P = F.P;
+    for (let i = 0; i < P.length; i += 3) {
+      const x = P[i], y = P[i + 1], z = P[i + 2];
+      V.p[i] = V.q[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; V.p[i + 1] = V.q[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; V.p[i + 2] = V.q[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+    }
+    dyn.thawed = true; V.acc = 0;
   }
 
   const api = {
@@ -1486,14 +1631,15 @@ export async function createHair(ctx) {
     /** { id, color, beard?, extra? } (a Chibi 2.6 look's hair; O15: + the look's beard id and hair extra { id, color })
      *  or null. Unknown hair ids fall back to 'short'; unknown beards / extras are none. */
     async set(h) {
+      const ng = h?.grey > 0 ? 1 : 0;
       const next = h && h.id && h.id !== 'none' ? { id: S.styles[h.id] ? h.id : (S.aliases?.[h.id] || 'short'), color: h.color || '#4a3020' } : null;
       const nb = h?.beard && BEARDS.styles[h.beard]?.pieces?.length ? h.beard : null;
       const nx = h?.extra?.id && h.extra.id !== 'none' && BEARDS.extras[h.extra.id] ? { id: h.extra.id, color: h.extra.color || '#b8323a' } : null;
       const ncol = h?.color || '#4a3020';
-      const same = (next?.id || null) === (cur?.id || null) && nb === beardId && (nx?.id || null) === (extra?.id || null) && (nx?.color || null) === (extra?.color || null);
+      const same = (next?.id || null) === (cur?.id || null) && nb === beardId && (nx?.id || null) === (extra?.id || null) && (nx?.color || null) === (extra?.color || null) && ng === grey;
       if (same && ncol === color && (mesh || (!next && !nb && !nx))) return;
       if (same && mesh) { cur = next; color = ncol; mesh.material = material(THREE, ncol); return; }
-      cur = next; beardId = nb; extra = nx; color = ncol; await build();
+      cur = next; beardId = nb; extra = nx; color = ncol; grey = ng; await build();
     },
     /** O15: the beard id shown (null: none / stubble, painted only) and the hair extra. */
     get beard() { return beardId; },
@@ -1505,9 +1651,18 @@ export async function createHair(ctx) {
       api.ready = build(); return api.ready;
     },
     ready: Promise.resolve(),
-    update(dt) {
+    update(dt, dist = 0) {
       if (!dyn || !mesh) return;
       const { V, Ph, cols, P } = dyn;
+      if (!o16Off()) {   // O16b: the swing tiers (SWING)
+        if (dist > (dyn.frozen ? SWING.far - SWING.band : SWING.far)) { if (!dyn.frozen) freeze(); return; }
+        if (dyn.frozen) thaw();
+        const every = dist > SWING.mid ? 3 : dist > SWING.near ? 2 : 1;
+        if (every > 1) { dyn.held += dt; if (++dyn.half < every) return; dyn.half = 0; dt = dyn.held; dyn.held = 0; }
+        else if (dyn.held) { dt += dyn.held; dyn.held = 0; }
+        const k = Math.min(1, Math.max(0, (dist - (SWING.far - SWING.ease)) / SWING.ease));
+        V.damping = dyn.damp0 + (0.45 - dyn.damp0) * k * k;
+      }
       group.updateWorldMatrix(true, false); head.updateWorldMatrix(true, false);
       _hm.copy(head.matrixWorld).multiply(Mh);                     // head space -> world
       const e = _hm.elements;
@@ -1517,6 +1672,7 @@ export async function createHair(ctx) {
         V.t1[i * 3 + 1] = e[1] * p[0] + e[5] * p[1] + e[9] * p[2] + e[13];
         V.t1[i * 3 + 2] = e[2] * p[0] + e[6] * p[1] + e[10] * p[2] + e[14];
       }
+      if (dyn.thawed) { V.t0.set(V.t1); dyn.thawed = false; }   // O16b: back from a hold: the pins start where they are now
       for (const ch of Ph.chains) if (!ch.sheet) { _v.set(...ch.side0).transformDirection(_hm); ch.sideW = [_v.x, _v.y, _v.z]; }
       cols.update();
       V.step(dt, cols);

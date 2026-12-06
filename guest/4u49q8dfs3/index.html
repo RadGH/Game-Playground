@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script type="module" src="../../shared/touch-guard.js"></script>
+<meta name="robots" content="noindex, nofollow">
+<title>Guest model — character test</title>
+<link rel="stylesheet" href="guest.css">
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
+</head>
+<body>
+<!-- Unlisted guest page (not in data/experiments.json, linked from nowhere). window.__guest for tests/friend-model.mjs. -->
+<main class="gm">
+  <section class="gm-stage" id="stage">
+    <div class="gm-badge">
+      <h1>Guest character</h1>
+      <p>Model by ScottishStump</p>
+    </div>
+    <div class="gm-now" id="now">Loading…</div>
+    <div class="gm-loading" id="loading">Loading the model and the animation library…</div>
+  </section>
+
+  <aside class="gm-panel">
+    <section class="gm-card">
+      <div class="gm-row gm-play">
+        <button id="pause" class="gm-btn gm-btn-main">Pause</button>
+        <button id="again" class="gm-btn">From the start</button>
+      </div>
+      <label class="gm-slider"><span>Speed</span><input id="speed" type="range" min="0.1" max="1.5" step="0.05" value="1"><b id="speed-val">1×</b></label>
+    </section>
+
+    <section class="gm-card">
+      <h2>Motion</h2>
+      <div class="gm-chips gm-tabs" id="groups"></div>
+      <div class="gm-chips" id="clips"></div>
+    </section>
+
+    <section class="gm-card">
+      <h2>In his hands</h2>
+      <div class="gm-chips" id="weapons"></div>
+      <div class="gm-chips">
+        <button class="gm-chip gm-toggle" id="grip">Grip moved to his visible hand</button>
+      </div>
+    </section>
+
+    <section class="gm-card">
+      <h2>View</h2>
+      <div class="gm-chips">
+        <button class="gm-chip gm-toggle" id="beside">Our Tabard man beside him</button>
+        <button class="gm-chip gm-toggle" id="bones">Skeleton</button>
+        <button class="gm-chip gm-toggle" id="spin">Turntable</button>
+      </div>
+    </section>
+
+    <section class="gm-card gm-report">
+      <h2>Fit check</h2>
+      <dl class="gm-facts" id="facts"></dl>
+      <p class="gm-live" id="live"></p>
+    </section>
+
+    <section class="gm-card gm-notes">
+      <h2>Notes for the artist</h2>
+      <ol>
+        <li><b>Arms:</b> the skeleton matches ours exactly, but the mesh runs past the joints. The forearm ends 15 cm past the wrist joint and the hand starts 8 cm past it. In the T-pose the wrist joint is at x = ±0.706 m and the elbow is at ±0.463 m. Ending the forearm at the wrist and keeping the hand about 20 cm long (fingertips near ±0.90 m) shortens each arm by about 10 cm (to our reach) and puts weapons in the fist.</li>
+        <li><b>Joints:</b> every vertex follows one bone only, so elbows, knees and shoulders open little gaps when they bend. Sharing the ring of vertices at each joint 50/50 between the two bones closes them.</li>
+        <li><b>Chest:</b> the whole torso follows <code>spine_02</code>. Putting the chest on <code>spine_03</code> and the belly on <code>spine_01</code> lets the body twist in swings and runs.</li>
+        <li><b>Hands and feet:</b> there are no finger or toe weights. A modelled closed fist looks right around a handle, and the toes on <code>ball_l</code>/<code>ball_r</code> let the feet roll in the walk.</li>
+        <li><b>Bind pose:</b> keep it exactly as it is, on our T-pose skeleton. That is why every clip already plays on him.</li>
+      </ol>
+    </section>
+    <p class="gm-credit">Model, texture and rig by ScottishStump, shared with his OK. Animations and weapons from our Tabard library.</p>
+  </aside>
+</main>
+<script type="module" src="guest.js"></script>
+</body>
+</html>

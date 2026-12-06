@@ -257,10 +257,44 @@ async function hatShape(ctx, shape, propId) {
         if (m < Infinity) Rw[i * NP + j] = m;
       }
     }
-    return { R, Rw, vox: voxels(Float32Array.from(tri)) };
+    const vox = voxels(Float32Array.from(tri));
+    return { R, Rw, vox, edge: hatEdge(shape, vox) };
   })());
   return hatCache.get(key);
 }
+
+/**
+ * The hat's REAL lower edge (O13, 2026-12-05): per bearing φ (every 2.5°), the lowest θ whose ray from the middle of the
+ * skull to 3 cm over the scalp crosses one of the hat's own triangles. The 5° hat grid is grown 10–20° past the hat on
+ * purpose (a thin brim slips between its rays), and pressing every hair point it covered pushed the whole band of hair
+ * under a cap's edge into the skin: short styles showed bare nape skin under every hat, the Bob's curtain crumpled into
+ * a flap at the cheek. Below this edge hair is left where it grows (a crossing triangle is still trimmed). NaN = the hat
+ * does not reach down that side.
+ */
+const EDGE_N = 144;
+function hatEdge(shape, vox) {
+  const edge = new Float32Array(EDGE_N).fill(NaN);
+  if (!vox) return edge;
+  const k = shape.k;
+  for (let j = 0; j < EDGE_N; j++) {
+    const ph = -180 + j * 360 / EDGE_N;
+    for (let th = 178; th >= 20; th -= 1.5) {
+      const d = dirOf(th * DEG, ph * DEG), r = lookup(shape.R, d[0], d[1], d[2]) + 0.03 * k;
+      if (r === r && segCrossesHat(vox, 0, 0, 0, d[0] * r, d[1] * r, d[2] * r)) { edge[j] = th; break; }
+    }
+  }
+  return edge;
+}
+/** The hat's edge θ at bearing φ (degrees): the lowest of the samples within ±5° (a slanted rim never lets a point
+ *  between two samples count as below it). NaN where the hat has no edge on that side. */
+function edgeAt(H, phD) {
+  if (!H?.edge) return NaN;
+  const f = Math.floor(((phD + 180) % 360 + 360) % 360 / (360 / EDGE_N));
+  let m = -Infinity;
+  for (let o = -2; o <= 2; o++) { const v = H.edge[((f + o) % EDGE_N + EDGE_N) % EDGE_N]; if (v === v && v > m) m = v; }
+  return m === -Infinity ? NaN : m;
+}
+const o13Off = () => !!globalThis.__tabardO13Off;
 
 // ------------------------------------------------------------------------------------------------ trim (P2c, 2026-12-04)
 // Under a brimmed hat (straw, sun, wide-brim, Redfern, Seawarden) pressing hair inside the hat's 5° grid leaves a few
@@ -713,7 +747,11 @@ function buildTail(B, K, P, Ph, shape) {
 function buildSheet(B, K, P, Ph) {
   const [pa, pb] = P.span || [100, 260], cols = P.cols || 11, rows = P.rows || 8, top = P.top || 70;
   const len = (P.length || 0.3), lift = P.lift ?? 0.01, b = B.dy, inner = P.inner ?? 0.008;
-  if (K.below && !P._run) {
+  // O13 (2026-12-05): under a hat the curtain keeps its own roots, tucked inside the hat, and its full length: pressed
+  // under the hat (press) down to the hat's real edge, it comes out from under the brim and hangs as it does bare.
+  // (Rooted below the rim it began 5–20° down the neck and lost up to half its length: the Bob's back was a short flap.)
+  const tuck = K.below && K.tuck;
+  if (K.below && !P._run && !tuck) {
     // under a brim that lies on the neck (the woman's kettle helm) the middle columns have no room to come out: the
     // curtain splits into the runs that do (hair down either side, the nape's share stays tucked) (2026-12-01)
     const phOf = c => pa + (pb - pa) * c / (cols - 1), room = [];
@@ -732,17 +770,36 @@ function buildSheet(B, K, P, Ph) {
       return;
     }
   }
-  const first = Ph.chains.length;
+  const first = Ph.chains.length, hid = new Float32Array(cols);   // hid: share of each column inside the hat (O13)
   for (let c = 0; c < cols; c++) {
     const ph = pa + (pb - pa) * c / (cols - 1), phN = ((ph + 180) % 360 + 360) % 360 - 180;
     const edge = Math.min(1, Math.min(c, cols - 1 - c) / 1.5);
     const th0 = top + (P.topSides || 0) * (1 - Math.abs(Math.cos(phN * DEG)));
-    const th = K.below ? K.clamp(Math.max(th0, K.below(th0, phN, lift, 0.015 * K.k)), phN) : th0;   // under a hat: hangs from below the rim
+    const th = K.below && !tuck ? K.clamp(Math.max(th0, K.below(th0, phN, lift, 0.015 * K.k)), phN) : th0;   // under a hat: hangs from below the rim
     const root = K.S(th, phN, lift, true);
-    const pts = march(K, root, K.downT(th, phN), len * (P.taper ? 1 - P.taper * (1 - edge) : 1) * Math.max(0.45, 1 - (th - th0) / 110), rows - 1,
+    let cl = len * (P.taper ? 1 - P.taper * (1 - edge) : 1) * Math.max(0.45, 1 - (th - th0) / 110);
+    const mk = L => march(K, root, K.downT(th, phN), L, rows - 1,
       { lift: lift + 0.002, hang: P.hang ?? 0.9, outer: true, curl: P.flare || 0, wave: P.wave || 0, waveDir: V3.norm([root[0], 0, root[2]]), phase: c * 1.7 });
+    let pts = mk(cl);
+    // O13: tucked under a hat, at least 6 cm (on a 20 cm head) of the curtain hangs below the hat's real edge at the back,
+    // 2.5 cm at the sides (it is pushed down by the hat; the Bob showed 2-3 cm, a dark band, from behind). Never more
+    // than 1.4x the style's own length (longer side columns reached the shoulders and flared out as wings).
+    const e = tuck && K.edgeAt ? K.edgeAt(phN) : NaN, cl0 = cl;
+    for (let k = 0; k < 3 && e === e; k++) {
+      let out = 0; for (let i = 1; i < pts.length; i++) if (K.sph(pts[i]).th > e + 2) out += V3.len(V3.sub(pts[i], pts[i - 1]));
+      const backness = Math.max(0, -Math.cos(phN * DEG));
+      const want = (0.025 + 0.035 * backness) * K.k * (P.taper ? 1 - P.taper * (1 - edge) : 1); if (out >= want - 0.003) break;
+      const next = Math.min(cl0 * 1.4, cl + (want - out) / K.k); if (next <= cl + 1e-4) break;
+      cl = next; pts = mk(cl);
+    }
+    if (e === e) {   // the picture's full strands start where the curtain comes out from under the brim, not its ragged ends
+      let tot = 0, inn = 0;
+      for (let i = 1; i < pts.length; i++) { const l = V3.len(V3.sub(pts[i], pts[i - 1])); tot += l; if (K.sph(pts[i]).th <= e + 2) inn = tot; }
+      hid[c] = Math.min(0.7, inn / (tot || 1));
+    }
     let pinned = 0; for (const p of pts) { if (K.sph(p).th < (P.pinTheta || 100) && pinned < rows - 2) pinned++; else break; }
-    addChain(Ph, pts, { pinned: Math.max(1, pinned), pull: P.pull || [0.2, 0.01], rad: 0.012 * K.k, kind: 'col', side0: K.eastT(phN), bend: 0.3 });
+    addChain(Ph, pts, { pinned: Math.max(1, pinned), pull: tuck ? (([a, b]) => [Math.max(a, 0.5), Math.max(b, 0.15)])(P.pull || [0.2, 0.01]) : P.pull || [0.2, 0.01],   // O13: held by the hat, it swings less (a running curtain lifted off the brim's edge)
+      rad: 0.012 * K.k, kind: 'col', side0: K.eastT(phN), bend: 0.3 });
   }
   // neighbours in a row hold together (a curtain, not loose strings)
   for (let c = 0; c + 1 < cols; c++) {
@@ -759,8 +816,8 @@ function buildSheet(B, K, P, Ph) {
     for (let pn = 0; pn < panels; pn++) {
       const c0 = pn * per, c1 = Math.min(cols - 1, c0 + per), w = c1 - c0 + 1, base = b.pos.length / 3;
       for (let s = 0; s <= R; s++) for (let c = c0; c <= c1; c++) {
-        const t = s / R;
-        dvert(b, first + c, s / sub, 0, off * K.k, 0, 1, regUV(P.tex || 'cap', (c - c0) / per, 0.06 + 0.94 * t), ao * (0.72 + 0.28 * (1 - t)));
+        const t = s / R, tv = hid[c] ? Math.max(0, (t - hid[c]) / (1 - hid[c])) : t;
+        dvert(b, first + c, s / sub, 0, off * K.k, 0, 1, regUV(P.tex || 'cap', (c - c0) / per, 0.06 + 0.94 * tv), ao * (0.72 + 0.28 * (1 - tv)));
       }
       for (let s = 0; s < R; s++) for (let c = 0; c + 1 < w; c++) { const a = base + s * w + c; quad(b, a, a + 1, a + w, a + w + 1); }
     }
@@ -878,11 +935,32 @@ export async function createHair(ctx) {
   function press(p, extra = 0, wide = false) {   // extra: room (m) for a swinging strand's width; wide: the wide zone
     if (!hat) return p;
     const r = Math.hypot(p[0], p[1], p[2]); if (r < 1e-6) return p;
+    if (below(p, r, extra)) return easeUnder(p, r, extra);   // O13: under the hat's real edge the hair hangs free
     const rh = lookupMin(wide ? hat.Rw : hat.R, p[0], p[1], p[2]); if (rh !== rh) return p;
     const lim = rh - 0.004 * shape.k - extra; if (r <= lim) return p;
     // where a rim sits on the skin there is no room for hair: it goes under the rim even if that is under the skin
     // (hidden there by the skin and the hat alike; keeping it on the skin poked it through the rim, 2026-11-23)
     const f = lim / r; return [p[0] * f, p[1] * f, p[2] * f];
+  }
+
+  /** O13: is a head-space point below the hat's real edge (by 1.5°, plus a swinging strand's width up to 4°)? */
+  function below(p, r, extra = 0) {
+    if (!hat?.edge || o13Off()) return false;
+    const th = Math.acos(Math.max(-1, Math.min(1, p[1] / r))) / DEG, e = edgeAt(hat, Math.atan2(p[0], p[2]) / DEG);
+    if (e !== e) return th > 25;
+    return th > e + 1.5 + Math.min(4, extra / r / DEG);
+  }
+
+  /** O13: just below the hat's edge (within 9°) hair eases in under the rim — never into the skin — so the strip
+   *  coming out from under the brim does not cut through the brim's lower edge (those triangles are trimmed: notches). */
+  function easeUnder(p, r, extra) {
+    const th = Math.acos(Math.max(-1, Math.min(1, p[1] / r))) / DEG, e = edgeAt(hat, Math.atan2(p[0], p[2]) / DEG);
+    if (e !== e || th - e >= 9) return p;
+    const rw = lookupMin(hat.Rw, p[0], p[1], p[2]); if (rw !== rw) return p;
+    const tgt = Math.max(lookup(shape.R, p[0], p[1], p[2]) + 0.002 * shape.k, rw - 0.004 * shape.k - extra);
+    if (r <= tgt) return p;
+    const f = (r + (tgt - r) * (1 - smooth((th - e) / 9))) / r;
+    return [p[0] * f, p[1] * f, p[2] * f];
   }
 
   /** press() for a swinging point (th0: its chain's root θ; null = not a chain point): pressed only where there is
@@ -913,6 +991,8 @@ export async function createHair(ctx) {
       // back the neck: a brim resting close to the nape (the kettle helm, tipped back) leaves no room above it
       const floorAt = ph => { const b = Math.max(0, -Math.cos(ph * DEG)); return 140 + 16 * b * b; };
       K.clamp = (t, ph) => Math.min(t, floorAt(ph));
+      K.tuck = !o13Off();
+      K.edgeAt = ph => edgeAt(hat, ph);
       // is a piece rooted at θ clear of the hat? Its footprint (the root, out from it, up and to each side by its
       // half-width: a tie, the tube, a bun) must lie inside the hat by 4 mm or where the hat does not reach
       const FOOT = [[0, 0, 0], [1.1, 0, 0], [0.6, 0.6, 0], [0.6, 0, 0.8], [0.6, 0, -0.8], [0, 0.6, 0]];
@@ -952,7 +1032,13 @@ export async function createHair(ctx) {
     const capP = style.pieces.find(p => p.kind === 'cap');
     K.line = covered && capP ? hairline(capP.line || [56, 64, 92, 76, 118, 145], capP.skew || 0) : null;
     for (const P0 of style.pieces) {
-      const P = covered && P0.under ? { ...P0, ...P0.under } : P0;   // `under`: this piece's knobs under a hat
+      let P = covered && P0.under ? { ...P0, ...P0.under } : P0;   // `under`: this piece's knobs under a hat
+      // O13: hair pressed down by a hat spills a little lower at the back and sides (2-8° past its own hairline, longer
+      // ragged tips): short styles showed almost nothing under a brim. Strand caps only (a buzz or a curl cap stays).
+      if (K.tuck && P.kind === 'cap' && P.hat !== 'only' && ['cap', 'curl'].includes(P.tex || 'cap') && !(P0.under && P0.under.line)) {
+        const L = P.line || [56, 64, 92, 76, 118, 145];
+        P = { ...P, line: L.map((v, i) => v + [0, 0, 2, 4, 6, 8][i]), fringe: (P.fringe ?? 9) * 1.5 };
+      }
       if (covered && P.hat === 'drop') continue;
       if (!covered && P.hat === 'only') continue;
       if (P.kind === 'tail') buildTail(B, K, P, Ph, shape);
@@ -980,6 +1066,7 @@ export async function createHair(ctx) {
         for (const i of ring) for (const j of nb[i]) if (!done.has(j) && st.tint[j]) { next.add(j); done.add(j); }
         for (const j of next) {
           const p = P2[j], r = Math.hypot(p[0], p[1], p[2]), rw = lookupMin(hat.Rw, p[0], p[1], p[2]);
+          if (below(p, r)) continue;   // O13: below the real edge it stays where it grows (crossing triangles are trimmed)
           let floor = lookup(shape.R, p[0], p[1], p[2]) + 0.004;
           if (rw === rw) floor = Math.min(floor, rw - 0.004 * shape.k);   // a rim on the skin: under it, even under the skin
           if (r > floor) { const f = floor / r; P2[j] = [p[0] * f, p[1] * f, p[2] * f]; }

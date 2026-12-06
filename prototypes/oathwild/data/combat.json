@@ -280,6 +280,11 @@
    }
   }
  },
+ "dualWield": {
+  "_doc": "Report #270 (owner 2026-12-05: 'Dual wield rogue attacks way so fast lol'). Two blades take turns (js/rules/combat.js dualSwing): each hand swings every handPace x its weapon's own time between swings, never quicker than minHandSeconds (both divided by attack speed); the off hand swings half a hand-clock after the main hand. A hand slowed this way hits harder by the same factor, so each blade keeps its damage a second; the off hand deals Farhold's 60% share. Two daggers: from 3.9 swings and 7.8 hits a second to 2 swings a second, one blow each. Pinned by tests/rules/dual-wield.test.mjs (timing, one clip per blow, damage a second level with a two-hander).",
+  "handPace": 2,
+  "minHandSeconds": 1
+ },
  "swingContact": {
   "_doc": "Report #215 (owner 2026-12-01: 'This axe deals damage before it hits the target, feels wrong. Can we add a delay based on attack speed?'). A melee weapon swing (js/rules/combat.js basicAttack) deals its blow `seconds` after it starts (the measured contact moment of the hero swing clips, data/swing-visuals.json `contact`), but never later than `share` of the time between that weapon's swings (after attack speed): a dagger lands in under a tenth of a second, a great axe at 0.45 s. The server sends a `swing` event with that delay; the browser starts the clip on it and plays it fast enough that the blade meets the body then.",
   "seconds": 0.45,

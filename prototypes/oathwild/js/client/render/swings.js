@@ -70,7 +70,8 @@ export function createSwings({ fx, actors, moves, data, unitOf, meId }) {
     if (K.alt) { const L = last.get(a.id); if (L && now() - L.at < 1.6 && (L.kind === id)) { id = K.alt; K = data.kinds[id]; } }
     // a hero with Tabard's extra clips (render/hero-anims.js): the held weapon's own chain (slash -> backhand -> overhead,
     // chop -> hack -> smash, …), timed and trailed from each clip's measured stroke (Tabard data/anims/strokes.json)
-    const ex = nextAttack(a.body), S = ex ? strokeOf(ex) : null;
+    const ex = nextAttack(a.body, a.swingHand), S = ex ? strokeOf(ex) : null;
+    a.swingHand = null;
     if (ex && S) {
       const bow = ex === 'bow', contact = bow ? Math.max(0.05, S.contact - BOW_FROM) : S.contact;
       const want = a.swingContact > 0 ? contact / a.swingContact : 0;

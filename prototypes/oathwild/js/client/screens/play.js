@@ -423,7 +423,7 @@ export async function show(app, { enter = null } = {}) {
         const u = S.units.get(e.who), a = actors.get(e.who), t = performance.now() / 1000;
         if (!u) break;
         u.swingEvAt = t;
-        if (a) a.swingContact = e.hitIn || null;
+        if (a) { a.swingContact = e.hitIn || null; a.swingHand = e.hand || null; }   // report #270: two blades take turns, each blow its hand's clip
         if (t - (u.swungAt || 0) > 0.2) { u.swungAt = u.actedAt = t; a?.act('attack'); }
         break;
       }

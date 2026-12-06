@@ -4,8 +4,8 @@
  "_packDoc": "Pack fights (the genre's default: weak ones round a tougher one, an area spell through a pack scatters it). Oathwild tunes its monsters for one or two at a time; a Dungeon Kit pack is 2-4 on the first floor, so in Deepmark the ordinary members are lighter and the elites and the boss keep more of their weight. Applied on top of Oathwild's own numbers at spawn (js/client/play.js). Set with tests/pack-sim.mjs (2026-12-06, lead review: a level-1 hero of every class clears the first room's pack with a draught or two): at 0.45 / 0.6 a simple bot with no rolls wins 11-12 of 12 first packs per class, 0-0.5 draughts on average; tests/pack.test.mjs holds it there.",
  "packScale": {
   "normal": {
-   "hp": 0.45,
-   "dmg": 0.6
+   "hp": 0.35,
+   "dmg": 0.45
   },
   "champion": {
    "hp": 0.85,
@@ -172,5 +172,12 @@
    "ilvl": 1
   },
   "planned": true
+ },
+ "_spawnDoc": "The way in is safe (reports #277 / #278 / #279, 2026-12-06): no monster stands within clearMetres of the hero's arrival point, nor within sightMetres where it can see it (those members are left out: js/rules/spawns.js); monsters notice nobody for graceSeconds after the hero arrives; and in the act's first zone an elite or named foe is never more than eliteOverHero levels above the hero (the boss keeps its level). Named elites stand on the deepest floor, never in the first rooms (js/rules/briefs.js).",
+ "spawnSafety": {
+  "clearMetres": 20,
+  "sightMetres": 30,
+  "graceSeconds": 4,
+  "eliteOverHero": 1
  }
 }

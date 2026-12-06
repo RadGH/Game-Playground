@@ -26,6 +26,7 @@ import { bootDeepmark } from '../rules/boot.js';
 import { createHero, heroClasses } from '../rules/hero.js';
 import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 import { startDescent } from './play.js';
+import { createLagMeter } from '../../../oathwild/js/client/lagmeter.js';
 import { createHud } from './hud.js';
 import { createUi } from './ui.js';
 import { createPortraits } from './portraits.js';
@@ -88,6 +89,53 @@ const app = {
 };
 const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
+/**
+ * Send a lag report (Oathwild's lag reports: ui/win-lag.js + lagmeter.js). The recorder (Oathwild's own lagmeter.js) keeps
+ * the last two minutes of frame times and every stall with what was going on in it; this window shows the graph and the
+ * numbers and posts the whole record to the same report box as Report a bug, marked kind 'lag'.
+ */
+app.lagReport = () => {
+  const lag = app.lag;
+  windows.open({
+    id: 'lag', title: 'Send a lag report', size: 'narrow', cls: 'dm-lagwin', foot: ' ',
+    render(body, tab, w) {
+      if (!lag) { body.innerHTML = '<p class="dm-dim">The lag recorder starts with your first descent. Play for a minute, then open this again.</p>'; return; }
+      const S = lag.summary(), st = S.stalls, fm = S.frameMs;
+      const tile = (n, label, warn) => `<div class="dm-lag-tile${warn ? ' dm-warn' : ''}"><b>${esc(n)}</b><span>${esc(label)}</span></div>`;
+      body.innerHTML = `<p class="dm-dim">The last ${esc(fmt(S.seconds))} seconds of play</p>
+        <canvas class="dm-lag-graph" width="640" height="120" aria-label="Frame times over the last two minutes"></canvas>
+        <div class="dm-lag-tiles">${tile(S.fps != null ? fmt(S.fps) : '–', 'frames a second')}${tile(fm.p99 != null ? `${fmt(fm.p99)} ms` : '–', 'slowest 1 in 100 frames', fm.p99 > 50)}${tile(fmt(st.total), 'stalls (50 ms and more)', st.total > 0)}${tile(fm.worst != null ? `${fmt(fm.worst)} ms` : '–', 'worst frame', fm.worst > 250)}</div>
+        <label class="dm-field"><span>What were you doing when it stalled? (optional)</span><textarea class="dm-lag-text" rows="3" maxlength="2000"></textarea></label>
+        <p class="dm-dim dm-small-note">Sends the frame times, every stall with what the game was doing in it, your graphics settings and graphics card name. No picture.</p>
+        <p class="dm-lag-msg" role="status"></p>`;
+      drawLag(body.querySelector('canvas'), lag.frames());
+      if (w.footEl) {
+        w.footEl.innerHTML = '<button type="button" class="dm-btn" data-close>Close</button><button type="button" class="dm-btn dm-main" data-lag-send>Send</button>';
+        w.footEl.querySelector('[data-lag-send]').onclick = async e => {
+          const msg = body.querySelector('.dm-lag-msg'), text = body.querySelector('textarea').value.trim();
+          e.currentTarget.disabled = true; msg.textContent = 'Sending…';
+          const ok = await reporter.send(reporter.payload(text || '(lag report)', { kind: 'lag', ...lag.report() }));
+          msg.textContent = ok ? 'Thank you, your lag report was sent.' : 'Saved on this device. It will be sent when the game can reach the server.';
+          setTimeout(() => w.close(), 1500);
+        };
+      }
+    },
+  }).render();
+};
+/** Bars, newest on the right: one per frame (the worst of a few when there are more frames than pixels). */
+function drawLag(cv, frames) {
+  const g = cv?.getContext('2d'); if (!g) return;
+  const W = cv.width, H = cv.height, n = frames.length, per = Math.max(1, Math.ceil(n / W));
+  g.clearRect(0, 0, W, H);
+  const y = ms => H - Math.min(1, ms / 200) * (H - 4);
+  g.globalAlpha = 0.35; g.fillStyle = '#d8b04a'; g.fillRect(0, y(33), W, 1); g.fillStyle = '#d0503c'; g.fillRect(0, y(100), W, 1); g.globalAlpha = 1;
+  const cols = Math.ceil(n / per), x0 = W - cols;
+  for (let c = 0; c < cols; c++) {
+    let m = 0; for (let i = c * per; i < Math.min(n, (c + 1) * per); i++) m = Math.max(m, frames[i]);
+    g.fillStyle = m >= 100 ? '#d0503c' : m > 33 ? '#d8b04a' : '#6fae6a';
+    g.fillRect(x0 + c, y(m), 1, H - y(m));
+  }
+}
 app.hud = createHud(app);
 const ui = createUi(app);
 Object.assign(app, { bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n) });
@@ -196,10 +244,13 @@ async function descend(char) {
     title(); return;
   }
   app.hud.attach(app.play);
-  // a few frames behind the curtain (bodies, shaders), then in
-  for (let i = 0; i < 20; i++) { app.play.frame(1 / 60); await new Promise(r => requestAnimationFrame(r)); }
+  // everything that builds a shader, a body or a picture happens behind this screen; the sim waits (reports #277 / #278)
+  if (!app.lag) app.lag = createLagMeter({ ...app, play: { me: () => (app.play ? { x: app.play.hero.x, z: app.play.hero.z } : null) } }, view);
+  await app.play.prepare((t, p) => { lt.textContent = t; lf.style.width = `${Math.round(p * 100)}%`; });
+  app.hud.update(0);
   screens.innerHTML = '';
   setMode('play');
+  app.play.begin();
   saveHero();
   app.toast(`${app.play.S.name}`, 'place', 2600);
 }
@@ -219,6 +270,7 @@ function menu() {
         <button type="button" class="dm-btn" data-m="settings">Settings</button>
         <button type="button" class="dm-btn" data-m="controls">Controls</button>
         <button type="button" class="dm-btn" data-m="report">Report a bug</button>
+        ${inPlay ? '<button type="button" class="dm-btn" data-m="lag">Send a lag report</button>' : ''}
         <button type="button" class="dm-btn" data-m="credits">Credits</button>
         ${inPlay ? '<button type="button" class="dm-btn" data-m="again">A new dungeon</button><button type="button" class="dm-btn" data-m="leave">Leave to the title</button>' : ''}
       </div>`;
@@ -230,7 +282,9 @@ function settingsWin() {
     id: 'settings', title: 'Settings', size: 'narrow', cls: 'dm-setwin',
     render(body) {
       const row = (k, label, on) => `<button type="button" class="dm-toggle${on ? ' dm-on' : ''}" data-set="${k}" aria-pressed="${on}"><span>${esc(label)}</span><b>${on ? 'On' : 'Off'}</b></button>`;
-      body.innerHTML = `<div class="dm-set">${row('sound', 'Sound', settings.sound)}${row('shake', 'Camera shake', settings.shake)}${row('rolls', 'Show how good item rolls are', settings.rolls)}</div>`;
+      const sum = app.mode === 'play' ? app.lag?.summary?.() : null;
+      body.innerHTML = `<div class="dm-set">${row('sound', 'Sound', settings.sound)}${row('shake', 'Camera shake', settings.shake)}${row('rolls', 'Show how good item rolls are', settings.rolls)}
+        ${sum ? `<button type="button" class="dm-toggle" data-m="lag"><span>Lag report</span><b>${esc(fmt(sum.fps ?? 0))} a second · ${esc(fmt(sum.stalls.total))} stalls</b></button>` : ''}</div>`;
     },
   });
 }
@@ -253,6 +307,7 @@ document.addEventListener('click', async e => {
   else if (k === 'settings') settingsWin();
   else if (k === 'controls') controlsWin();
   else if (k === 'report') app.report();
+  else if (k === 'lag') { windows.closeAll(); app.lagReport(); }
   else if (k === 'credits') credits.open();
   else if (k === 'again') { windows.closeAll(); saveHero(); descend(app.char); }
   else if (k === 'leave') { windows.closeAll(); saveHero(); app.play?.dispose(); app.play = null; title(); }
@@ -369,8 +424,11 @@ function frame(now) {
       if (IN.mouseHeld && !IN.followTarget && !IN.stand && IN.cursor) IN.moveTo = { x: IN.cursor.x, z: IN.cursor.z };
       canvas.classList.toggle('dm-over-foe', !!P.S.hover);
     }
+    app.lag?.begin(now);
     P.frame(dt);
+    app.lag?.mid();
     app.hud.update(dt);
+    app.lag?.end();
   } else if (app.mode === 'create' || app.mode === 'title') {
     const r = view.renderer, st = screens.querySelector('.dm-stage');
     if (app.mode === 'create' && st && pv.body) {

@@ -231,3 +231,26 @@ test('rounded numbers: the card line and the rolled value are the same number (l
   }
   assert.ok(checked > 10, `only ${checked} lines checked`);
 });
+
+test('spawn safety (reports #277-#279): nobody at the way in or in its sight, elites capped in the first zone, named deep', async () => {
+  const { planSpawns } = await import('../js/rules/spawns.js');
+  const S = D.world.spawnSafety;
+  const packs = [
+    { id: 'a', kind: 'pack', home: [5, 0], members: [{ monster: 'road_thug', at: [5, 0], level: 1 }] },                       // at the door
+    { id: 'b', kind: 'pack', home: [25, 0], members: [{ monster: 'road_thug', at: [25, 0], level: 1 }] },                     // in sight, 25 m
+    { id: 'c', kind: 'named', home: [60, 0], members: [{ monster: 'road_thug', at: [60, 0], level: 3, rank: 'rare', name: 'X' }] },
+    { id: 'd', kind: 'boss', home: [90, 0], members: [{ monster: 'bandit_chief', at: [90, 0], level: 4, rank: 'boss' }] },
+  ];
+  const out = planSpawns(D, packs, { arrive: { x: 0, z: 0 }, heroLevel: 1, firstZone: true, sees: () => true });
+  assert.deepEqual(out.map(s => s.pack.id), ['c', 'd']);
+  assert.ok(out.every(s => Math.hypot(s.member.at[0], s.member.at[1]) >= S.clearMetres));
+  assert.equal(out.find(s => s.pack.id === 'c').level, 1 + S.eliteOverHero, 'the elite is capped');
+  assert.equal(out.find(s => s.pack.id === 'd').level, 4, 'the boss keeps its level');
+  assert.equal(planSpawns(D, packs, { arrive: { x: 0, z: 0 }, heroLevel: 1, firstZone: false, sees: () => false }).find(s => s.pack.id === 'c').level, 3, 'later zones keep the elite');
+  // a generated two-floor cellar puts its named elite on the deepest floor
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const b = generateBrief(D, 'cellars', { seed, floors: 2, rooms: 4 });
+    const room = b.named[0]?.room;
+    assert.ok(!room || b.levels.at(-1).rooms.some(r => r.id === room), `seed ${seed}: named in ${room}`);
+  }
+});

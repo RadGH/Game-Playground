@@ -44,8 +44,10 @@ export function generateBrief(D, templateId, { seed = 1, levels = [1, 3], floors
     }
     out.levels.push({ id, name: f === 0 ? 'The upper level' : last ? 'The deepest level' : `Level ${f + 1}`, monsterLevel: lv[f], y: -8 * f, rooms: roomsOut, branches });
   }
-  const namedRoom = out.levels[0].rooms[Math.min(2, out.levels[0].rooms.length - 1)];
-  if (namedRoom && !namedRoom.entrance) out.named.push({ room: namedRoom.id, name: `${pick(T.namedNames[0])} ${pick(T.namedNames[1])}`, lead: T.named });
+  // the named elite: on the deepest floor, never in the first rooms (report #279: 'a level 3 elite right at the start')
+  const deepest = out.levels[out.levels.length - 1];
+  const namedRoom = floors > 1 ? deepest.rooms.find(r => !r.boss && !r.entrance) : null;
+  if (namedRoom) out.named.push({ room: namedRoom.id, name: `${pick(T.namedNames[0])} ${pick(T.namedNames[1])}`, lead: T.named });
   out.patrols.push({ level: out.levels[0].id, roles: ['melee', 'ranged'], count: 1 });
   return out;
 }

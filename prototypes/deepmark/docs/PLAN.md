@@ -214,7 +214,14 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
 - **Lead review (2026-12-06, done)** — rounded roll numbers match the card lines; brighter top-down fill + a glow ring
   under the hero + a wider see-through circle; the first-room pack sim per class (`tests/pack-sim.mjs`); go-live prepared
   (games.json entry + in-game card, `deepmark` on the reports list), not published.
-- **D2** — the character sheet (attributes by hand), ranked passives in the trees, the item card's compare for both
+- **D1b (2026-12-06, owner reports #277-#279)** — everything built behind the loading screen (bodies, loot glows, spell
+  kit, portraits, every material: `prepare()`), the sim asleep until the hero is in, no monster at or in sight of the way
+  in, 4 s of arrival grace, the named elite on the deepest floor and capped at hero level + 1 in the first zone, packs
+  lighter (0.35 / 0.45), Send a lag report (Oathwild's lag recorder), the first-three-rooms sim per class.
+- **D2 — starting town outdoors first (owner 2026-12-06: "I would like to start outdoors in a town before diving into the
+  dungeon, but that can come later")**: a new hero wakes in Millbridge (House Kit town, outdoors, Biome Kit + Tree Kit round
+  it; a trader, a smith, a stash, the scout and a waypoint, people with portraits), walks out to the Mill Fields and down
+  into the first cellar; dying or leaving brings you back to town. Then the round's other items: the character sheet (attributes by hand), ranked passives in the trees, the item card's compare for both
   rings on touch + controller polish, hover cards on the floor, stash; the level-up card names new skills; sound pass.
 - **D3** — Millbridge (House Kit hub: a trader, a smith, a stash, a waypoint, people with portraits) and the first
   outdoor zone (World Build + Biome Kit + Tree Kit), a zone exit into its cellar, waypoints between zones; roofs and

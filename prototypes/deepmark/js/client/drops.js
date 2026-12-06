@@ -93,5 +93,16 @@ export function createDrops(scene, { art, heightAt, T }) {
       }
     },
     dispose() { for (const id of [...list.keys()]) take(id); root.removeFromParent(); },
+    /** Behind the loading screen: the sack model loaded and a glow of every rarity built, so the first drop of each
+     *  colour costs nothing mid-fight (reports #277 / #278). The pieces stay hidden under the floor. */
+    async warm(view) {
+      const g = new THREE.Group(); g.name = 'drop warm-up'; g.position.set(0, -400, 0);
+      for (const r of ['magic', 'rare', 'set', 'legendary', 'unique']) g.add(makeGlow(r, 0.9));
+      const m = await sack(); if (m) g.add(m.clone(true));
+      g.traverse(o => { o.frustumCulled = false; });
+      root.add(g);
+      try { await view.warm(g); } catch { /* a warm-up only */ }
+      g.visible = false;
+    },
   };
 }

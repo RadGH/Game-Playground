@@ -1,16 +1,17 @@
 # Deepmark
 
-**Status:** 2026-12-06 round 0 (D0 + D1): playable from the title — make a hero (8 classes, the real 3D hero in their
-starting gear), go down into a cellar dug fresh for each visit (Dungeon Kit, a new layout, name and boss every time),
-fight from above with Oathwild's own combat and spells, loot on the floor (slots by level, pools by level band, tiered
-affixes, +skills), the bag with the paper doll and full item cards, the skills screen (a point a level, ranks, gear
-ranks on top), portraits of the real models in the unit frames and the talk window, falling and rising again. Not
-listed on games.radgh.com yet (the lead decides). Not yet played by a person.
+**Status:** 2026-12-06 round D1b (owner played it live: "It plays well and I like the way loot drops"): reports #277-#279
+fixed — everything is built behind the loading screen, the sim waits for the hero, no monster at or in sight of the way
+in, 4 s of arrival grace, the named elite deep and capped in the first zone, lighter packs, Send a lag report. Round 0
+(D0 + D1): a hero creator (8 classes, the real 3D hero), a cellar dug fresh for each visit (Dungeon Kit), Oathwild's own
+combat and spells from above, loot on the floor (slots by level, pools by level band, tiered affixes, +skills), bag,
+skills (a point a level, ranks, gear ranks on top), portraits in the unit frames and the talk window. Listing prepared
+(the lead publishes).
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
-for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips
-straight in (tests).
-**Next:** round D2 — the character sheet, ranked passives, a balance sim per class against packs, the level-up card
-naming new skills, stash; then D3 Millbridge (the hub) and the first outdoor zone (`docs/PLAN.md` §9).
+for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
+depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight in (tests).
+**Next:** round D2 — the starting town outdoors (Millbridge) before the first cellar (owner 2026-12-06), then the
+character sheet, ranked passives and the rest of `docs/PLAN.md` §9.
 **Parked:** enchanting and item professions (owner); co-op (round D5, on Oathwild's server code); the endless depths
 (round D6, `docs/PLAN.md` §8).
 

@@ -72,12 +72,13 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   const water = createWaterView(waterWorld, { quality: app.quality === 'low' ? 'low' : 'medium' });
   root.add(water.group);
   // roofs, walls and crowns between the camera and the hero thin out (the dungeon's see-through circle)
+  biome.traverse(o => { if (o.name === 'biome ground') o.userData.dmNoSee = true; });
   seeThrough(built.group); seeThrough(biome);
   // ---------------------------------------------------------------- the walk
   const half = plan.stream.width / 2;
   const walk = createTownWalk({
     bounds: plan.walkBounds, boxes: plan.layout.boxes, circles: plan.biome.colliders, groundAt: plan.groundAt,
-    water: (x, z) => lineDist(plan.stream.pts, x, z) < half + 0.6, decks: plan.layout.bridges,
+    water: plan.wet, decks: plan.layout.bridges,
   });
   const where = plan.arrive[arrive] || plan.arrive.new;
   const st = walk.standAt(where.at[0], where.at[1]);

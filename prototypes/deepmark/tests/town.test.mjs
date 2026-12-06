@@ -24,7 +24,7 @@ const hero = (cls = 'warrior', level = 1, name = 'Tester') => {
   ensureTrip(c, TOWN);
   return c;
 };
-const walkOf = P => createTownWalk({ bounds: P.walkBounds, boxes: P.layout.boxes, circles: P.biome.colliders, groundAt: P.groundAt, water: (x, z) => lineDist(P.stream.pts, x, z) < P.stream.width / 2 + 0.6, decks: P.layout.bridges });
+const walkOf = P => createTownWalk({ bounds: P.walkBounds, boxes: P.layout.boxes, circles: P.biome.colliders, groundAt: P.groundAt, water: P.wet, decks: P.layout.bridges });
 
 test('the town: same world seed → the same Millbridge, another seed → another', () => {
   const a = planTown(TOWN, 7, STYLES), b = planTown(TOWN, 7, STYLES), c = planTown(TOWN, 8, STYLES);

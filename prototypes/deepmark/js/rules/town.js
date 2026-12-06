@@ -84,9 +84,11 @@ export function planTown(TOWN, seed, STYLES, { id = 'millbridge' } = {}) {
   const [bx0, bz0, bx1, bz1] = T.bounds;
   const size = Math.max(bx1 - bx0, bz1 - bz0);
   const biome = planBiome(T.biome, { size, seed: seed * 7 + 5, center: [(bx0 + bx1) / 2, (bz0 + bz1) / 2], groundAt, avoid, density: C.density });
+  /** Under the water (the Water Kit shows water wherever the bed is below its surface) or wading-deep at its edge. */
+  const wet = (x, z) => groundAt(x, z) < stream.surface + 0.2;
   /** Where no grass or flowers grow: the streets, the square, the stream, under the houses and the cellar's stones. */
   const bare = (x, z) => {
-    if (lineDist(stream.pts, x, z) < half + 0.4) return true;
+    if (wet(x, z)) return true;
     if (onSquare(x, z, 0.6)) return true;
     for (const r of roads) if (lineDist(r.pts, x, z) < r.w / 2 + 0.2) return true;
     for (const b of layout.boxes) if (/^(house|cellar|waystone|well|bridge)/.test(b.kind || '') && inBox(b, x, z, 0.3)) return true;
@@ -95,7 +97,7 @@ export function planTown(TOWN, seed, STYLES, { id = 'millbridge' } = {}) {
   // the big trees stand out of the walked town (crowns 10-15× a person: lessons, the see-through circle opens them)
   const people = T.people.map(p => ({ ...p, x: p.at[0], z: p.at[1] }));
   return {
-    id, name: T.name, seed, desc, layout, groundAt, stream, deck, biome, people, roads, bare,
+    id, name: T.name, seed, desc, layout, groundAt, stream, deck, biome, people, roads, bare, wet,
     bounds: T.bounds, walkBounds: T.walkBounds, arrive: T.arrive, cellar: { ...T.cellar }, waystone: { ...T.waystone },
     landmarks: L0, townsfolk: T.townsfolk, avoid,
   };

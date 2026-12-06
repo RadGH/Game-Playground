@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "2026-12-06-safe-start",
+      "date": "2026-12-06",
+      "title": "A smooth, safe way in",
+      "items": [
+        "The game now finishes getting everything ready while the loading screen is up, so the first minute of a descent no longer stutters.",
+        "Nothing can attack you while the dungeon is still loading, no monsters wait at the entrance, and they take a few seconds to notice you when you arrive or rise again.",
+        "The first rooms hold ordinary packs at your level; the named elite now waits on the deepest floor, and in the first zone it is never more than one level above you.",
+        "Monsters in packs hit a little softer and fall a little sooner.",
+        "Menu → Send a lag report: if the game stutters, send the last two minutes of frame times straight to the developer."
+      ]
+    },
+    {
       "id": "2026-12-06-first-descent",
       "date": "2026-12-06",
       "title": "The first descent",

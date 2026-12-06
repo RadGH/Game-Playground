@@ -29,6 +29,7 @@ import { makeDungeon } from '../rules/briefs.js';
 import { dungeonOf, zoneOf, depthScale } from '../rules/zones.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
+import { planSpawns } from '../rules/spawns.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
 import { createDrops } from './drops.js';
 
@@ -94,21 +95,32 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   const start = [arrive.x, arrive.z];
   char.id = HERO;
   const hero = addPlayer(world, char, { at: start, shrine: start });
-  hero.safeUntil = world.t + 3;
   let bossId = null, monsters = 0;
-  for (const pk of Dg.encounters.packs) {
-    for (const m of pk.members) {
-      const p = walk.standAt(m.at[0], m.at[1]);
-      const u = spawnMonster(world, m.monster, m.level, [p.x, p.z], { rank: m.rank === 'boss' ? 'boss' : m.rank === 'rare' ? 'champion' : 'normal', camp: pk.id, home: pk.home });
-      if (!u) continue;
-      if (m.name) u.name = m.name;
-      const K = D.world.packScale?.[u.rank] || D.world.packScale?.normal;   // pack fights: lighter members, weightier elites and boss
-      const hpK = (K?.hp ?? 1) * (deep?.hp ?? 1), dmgK = (K?.dmg ?? 1) * (deep?.dmg ?? 1);
-      u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * dmgK)));
-      u.facing = m.facing || 0;
-      if (pk.kind === 'boss' && m.rank === 'boss') bossId = u.id;
-      monsters++;
-    }
+  // who stands where (js/rules/spawns.js): nobody at the way in or in sight of it, elites never far over a new hero in the
+  // first zone, packScale shares; the sim does not run until the loading screen is gone (begin())
+  const firstZone = !deep && (Z?.index ?? 0) === 0;
+  for (const sp of planSpawns(D, Dg.encounters.packs, { arrive, heroLevel: char.level || 1, firstZone, sees: (p, q) => lineOfSight(walk, p, q), deep })) {
+    const { pack: pk, member: m } = sp;
+    const p = walk.standAt(m.at[0], m.at[1]);
+    const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
+    if (!u) continue;
+    if (m.name) u.name = m.name;
+    u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
+    u.facing = m.facing || 0;
+    if (pk.kind === 'boss' && m.rank === 'boss') bossId = u.id;
+    monsters++;
+  }
+  /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds. */
+  let graceUntil = -1;
+  function grace() {
+    graceUntil = world.t + D.world.spawnSafety.graceSeconds;
+    hero.safeUntil = Math.max(hero.safeUntil || 0, graceUntil);
+    for (const u of world.units.values()) if (u.kind === 'monster') { if (u.dmAggro == null) u.dmAggro = u.aggroRange; u.aggroRange = 0; }
+  }
+  function graceTick() {
+    if (graceUntil < 0 || world.t < graceUntil) return;
+    graceUntil = -1;
+    for (const u of world.units.values()) if (u.kind === 'monster' && u.dmAggro != null) { u.aggroRange = u.dmAggro; u.dmAggro = null; }
   }
   // the scout at the door (the talk window, with both portraits — round 0's one person)
   const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
@@ -368,7 +380,9 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   }
 
   // ------------------------------------------------------------------ one sim step
+  let started = false;
   function stepOnce() {
+    graceTick();
     const before = new Map();
     for (const u of world.units.values()) before.set(u.id, { x: u.x, z: u.z });
     const input = S.dead || app.paused ? {} : buildInput();
@@ -406,7 +420,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   const heroV = new THREE.Vector3();
   function frame(dt) {
     t += dt;
-    if (!app.paused) {
+    if (!app.paused && started) {
       acc += dt;
       let n = 0;
       while (acc >= STEP && n < 4) { acc -= STEP; stepOnce(); n++; }
@@ -455,6 +469,53 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     void heroV;
   }
 
+  // ------------------------------------------------------------------ behind the loading screen (reports #277 / #278)
+  // "Took about 45 seconds to stop lagging": every body, shader and picture was built in the first seconds of play. Now all
+  // of it is built here, while the loading screen is up and the sim is not running: every body of this dungeon (the hero
+  // first, monsters a few at a time — actors.js builds them off to the side and swaps them in once their shaders are
+  // ready), the loot sack and its glows, the spell kit, the portraits the frames and the talk window will ask for, and
+  // finally every material in the scene in the form the real frame draws it (view.warm: shared/shader-warm.js).
+  async function prepare(say = () => {}) {
+    const t0 = performance.now(), lag = app.lag;
+    const tick = () => new Promise(r => requestAnimationFrame(() => r()));
+    const ids = [HERO, ...[...S.units.keys()].filter(id => id !== HERO), 'npc:scout'];
+    const until = performance.now() + 40000;
+    for (;;) {
+      actors.budget(hero.x, hero.z);
+      actors.update(1 / 60);
+      const ready = ids.filter(id => actors.get(id)?.body).length;
+      say(`Raising the dead and the living (${ready} of ${ids.length})`, 0.62 + 0.18 * ready / ids.length);
+      if (ready >= ids.length || performance.now() > until) break;
+      await tick();
+    }
+    lag?.note?.(`bodies ready ${Math.round(performance.now() - t0)} ms`);
+    say('Lighting the torches', 0.82);
+    await drops.warm(app.view);
+    if (fx.kit?.root) { try { await view.warm(fx.kit.root); } catch { /* a warm-up only */ } }
+    say('Painting the portraits', 0.88);
+    for (let i = 0; i < 4; i++) { actors.update(1 / 30); await tick(); }   // posed at idle before the pictures
+    const P0 = performance.now();
+    const heroA = actors.get(HERO), npcA = actors.get('npc:scout');
+    if (heroA?.body) {
+      app.portraits.of('hero', heroA.body, { preset: 'party', expression: 'neutral' }, `${heroA.gearKey || ''}|true`);
+      for (const mood of ['neutral', 'smile']) for (const open of [0, 0.4, 0.8]) app.portraits.of(`talk:hero:${mood}:${open}`, heroA.body, { preset: 'dialog', expression: mood, mouthOpen: open }, heroA.gearKey || '');
+    }
+    if (npcA?.body) {
+      const moods = [...new Set(Object.values(app.talkData?.scout?.nodes || {}).flatMap(n => n.lines.map(l => l.mood || 'neutral')).concat('neutral'))];
+      for (const mood of moods) for (const open of [0, 0.4, 0.8]) app.portraits.of(`talk:scout:${mood}:${open}`, npcA.body, { preset: 'dialog', expression: mood, mouthOpen: open }, 'v1');
+    }
+    const kinds = new Map();
+    for (const u of S.units.values()) if (u.hostile && !kinds.has(u.info.def) && actors.get(u.id)?.body?.group) kinds.set(u.info.def, actors.get(u.id).body.group);
+    for (const [def, group] of kinds) app.portraits.of(`m:${def}`, { group }, { preset: 'party', background: ['#4a2a26', '#170d0c'] }, 'v1');
+    lag?.note?.(`portraits ${Math.round(performance.now() - P0)} ms`);
+    say('Opening the door', 0.94);
+    try { await view.warm(); } catch { /* a warm-up only */ }
+    for (let i = 0; i < 6; i++) { frame(1 / 60); await tick(); }   // a few real frames, the sim still asleep
+    S.prepareMs = Math.round(performance.now() - t0);
+    lag?.note?.(`ready behind the curtain ${S.prepareMs} ms`);
+    return S.prepareMs;
+  }
+
   // ------------------------------------------------------------------ the page's handles
   const P = {
     S, world, hero, char, npc, drops, cam, walk, input: IN, D: Dg, look, actors, fx,
@@ -471,7 +532,12 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       return best;
     },
     groundAt: (px, py) => cam.groundAt(px, py, heightAt),
-    respawn() { if (!S.dead) return; respawnPlayer(world, HERO, start); },
+    respawn() { if (!S.dead) return; respawnPlayer(world, HERO, start); grace(); },
+    /** The curtain is up: everything that builds a shader or a model, now (reports #277 / #278). */
+    prepare,
+    /** The curtain is down: the sim starts, with the arrival grace. */
+    begin() { started = true; grace(); acc = 0; },
+    started: () => started,
     canRespawn: () => !!S.dead && performance.now() / 1000 - S.dead.at >= T.respawnSeconds,
     drink() { IN.potion = true; },
     state() {
@@ -492,7 +558,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       app.walk = null;
     },
   };
-  progress('Ready', 1);
+  progress('Raising the dead and the living', 0.6);
   // the first frames: build the hero's body before the curtain lifts
   return P;
 }

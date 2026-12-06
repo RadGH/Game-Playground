@@ -1,0 +1,38 @@
+{
+ "label": "after",
+ "at": "2026-12-06T19:44:36.129Z",
+ "runs": {
+  "desktop": {
+   "frames": 1188,
+   "worst": 217,
+   "over250": 0,
+   "over100": 1,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 24,
+    "ms": 1552.9000000357628,
+    "last": 28.6,
+    "max": 501.1
+   },
+   "loadSeconds": 10.1,
+   "errors": []
+  },
+  "phone": {
+   "frames": 1187,
+   "worst": 233,
+   "over250": 0,
+   "over100": 1,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 24,
+    "ms": 1535.5999999642372,
+    "last": 30,
+    "max": 487.4
+   },
+   "loadSeconds": 8.7,
+   "errors": []
+  }
+ }
+}

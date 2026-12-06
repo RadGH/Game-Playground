@@ -1,0 +1,18 @@
+{
+  "_doc": "Who says what (round 0 has one person: the scout at the door of the first cellar). js/client/ui.js talk() reads it. A line: { who: 'npc' | 'hero', say, mood } — mood = the face for that line (Tabard face EXPRESSIONS: smile, angry, surprised, sad, closed, neutral); {boss}, {place}, {name} are filled in from the descent. `replies` end the talk; a reply's `then` names the next node.",
+  "scout": {
+    "name": "Tess the scout",
+    "start": "greet",
+    "nodes": {
+      "greet": { "lines": [
+        { "who": "npc", "mood": "surprised", "say": "Another one going down? Good. I lost two friends in {place} this morning." },
+        { "who": "npc", "mood": "angry", "say": "{boss} runs the place now. Kill him and the rest will scatter." }
+      ], "replies": [ { "text": "What should I watch for?", "then": "tips" }, { "text": "I'll deal with it.", "then": "bye" } ] },
+      "tips": { "lines": [
+        { "who": "npc", "mood": "neutral", "say": "Their marks on the floor fill before the blow lands. Step out of them." },
+        { "who": "npc", "mood": "smile", "say": "And pick up what they drop. Read it, though — not every shiny thing is better." }
+      ], "replies": [ { "text": "Thanks. I'm going in.", "then": "bye" } ] },
+      "bye": { "lines": [ { "who": "hero", "mood": "smile", "say": "Keep the door for me." }, { "who": "npc", "mood": "smile", "say": "Come back in one piece, {name}." } ], "replies": [ { "text": "Leave", "end": true } ] }
+    }
+  }
+}

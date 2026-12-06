@@ -1,0 +1,226 @@
+# Deepmark — plan
+
+A top-down action RPG in the classic style (fixed high camera, click to walk and fight, loot on the floor) that
+**plays like Oathwild**: Oathwild's classes, spells, combat, monsters, items, affixes and uniques, imported — never
+copied. Generated dungeons and zones, a mostly linear world that rises in level, gear slots that open as the hero
+grows, tiered affixes, ranked skills with +skills on gear, and an endless generated endgame later.
+Independent project by Radley Sustaire. Sandbox. Working name **Deepmark** (Guessed — see §0.4).
+
+## §0 Owner rulings (2026-12-06, verbatim; another game's name removed as "[another game]")
+
+### 0.1 The brief
+- "I still want a game that is top down like diablo 2 but plays like oathwild or thousand vale. Rogue loot was
+  ultimately a failed attempt. … I want all the items and spells in it."
+  *(Claude docs may name other games; nothing in the game does.)*
+- "Let's try that and no need to copy existing saves. I also want better item categorization where some slots only
+  appear at higher level so at level 1 you aren't getting literally everything in the game, only the good stuff for
+  low levels, and higher levels get more things. [Another game] does this like you don't get helmet or shoulders until
+  like level 20 but we should use our own numbers. I also think we should lean heavily into generated maps for
+  dungeons and environments, and have a mostly linear, level scaling world map. Eventually i would want enchanting
+  and other item professions but not yet."
+- "We should make use of the avatar system for dialogs and unit frames."
+- "Let's also add tiered and level restricted affixes like [another game], where you won't find + all skills until
+  later as an example. I would like plus skills system again so many we should rework skill trees so you can rank them
+  up traditionally which is not how oathwild currently builds. I'd like to eventually have endless play like the end
+  game of [another game] where you fight procedural dungeons."
+- "And you might find 5 attributes at level one and +10 attributes at level ten and so on, higher tier affixes. Lower
+  ones can still roll, so you have to look at them to see if the gear is good."
+- "Numbers are just theoretical not to be used exactly." — so the "+5 at level 1 / +10 at level 10" and "helmet and
+  shoulders at about 20" figures above are illustrations only. The real numbers (§3, §4) are ours, from Oathwild's
+  stat scale and level range, kept in data files so they are easy to tune.
+
+### 0.2 Lead's decisions (2026-12-06)
+- A separate game that IMPORTS Oathwild's rules and data (classes, spells, talents, combat, loot, affixes, uniques,
+  inventory, gear power). Where a rule assumes the third-person camera, it is fixed in the shared file in a way that
+  keeps Oathwild identical, or a small option is added. Deepmark-only rules (slot unlock, loot pools by level band,
+  zone scaling, tiered affixes, ranked skills) live in Deepmark's own `js/rules` + `data` and wrap Oathwild's.
+- Own top-down client: fixed high angle (Splat Town's feel; normal 3D models, Tabard heroes), click to move + skills on
+  a bar, WASD + cursor aim, controller + phone twin stick, ground-targeted area spells; walls between the camera and
+  the hero fade.
+- The world is generated: Dungeon Kit for dungeons; World Build / Biome Kit / Tree Kit / House Kit / Water Kit
+  outdoors; a mostly linear chain of zones with rising level; town hubs.
+- Co-op later through Oathwild's server code; no save carry-over.
+- Affixes: tiers + item level (each affix family has tiers, each with a minimum item level; some only exist from a
+  level). Deepmark's own data file reuses Oathwild's affix stats so combat maths stays shared; Oathwild unchanged.
+- Skills: traditional ranks (a point a level, rank 1-20, soft prerequisites by tree position + level gates); +skills
+  ("+N to a skill", "+N to a tree", "+N to all skills") add ranks on top and may pass the cap. The SPELLS themselves
+  (effects, visuals, sounds, Spell Lab recipes) come from Oathwild; Deepmark adds the rank/tree layer. Oathwild's talent
+  system stays as it is in Oathwild.
+- Endless endgame: generated rift-style dungeons that scale without a ceiling — a later round, but the generator and
+  scaling are general enough now to plug in.
+- Parked by the owner: enchanting and item professions.
+
+### 0.3 Rules carried from the house docs
+game-standards (phone first, every input, ☰ menu, What's new, Report a bug, credits, quality over MVP, §5b loot
+rules, §12 strict walk + tuning panel + round cards, §13-15 combat feel, spell looks, Crowd Kit) and every rule in
+lessons-from-games. Rogueloot's failures to avoid (owner: "a failed attempt"): a slow global-cooldown pace, a copied
+rules set that drifted from its source, borrowed quick looks for heroes, browser popups, jitter. Deepmark imports the
+rules (no drift), runs Oathwild's real combat pace, dresses heroes with Tabard from the item data, and draws between sim
+steps.
+
+### 0.4 Guessed (Claude's choices, overrule in one line)
+- **The name.** The working name "Delvemark" holds a banned word ("Delve", playground/docs/banned-names.md), so the
+  folder and the game are **Deepmark**.
+- One class per hero for life (no Oathwild multiclass): a classic top-down game's build is one tree set; Oathwild's
+  class levels still grow with the hero (health, mana, free trainings).
+- Loot lies on the floor (the classic way), not in Oathwild's corpse window; gold is picked up by walking over it.
+- Attribute points are spent on the class's main attribute automatically until the character sheet arrives (D2).
+- The rogue's first skill is Fan of Knives (an area skill, game-standards §13.1; the pack sim showed Eviscerate alone
+  losing half its first rooms).
+- Ranked passives wait for D2 (Oathwild's passives keep their own 5-rank system until then).
+- First zone and its dungeon names, the scout Tess, the hub names (Millbridge, Stonecross, Highmere).
+
+## §1 What is shared and what is Deepmark's own
+
+| Part | From | How |
+|---|---|---|
+| Classes, spells, combat, monsters, statuses, items, affixes, uniques, sets, gear power, proficiency, XP per kill | Oathwild `js/rules/*`, `data/*.json` (+ Emberveil / Farhold / Thousandvale tables it reads) | booted as is (`bootRules`), read in place |
+| The world sim | Oathwild `js/rules/combat.js` | `createWorld / addPlayer / spawnMonster / step` run in the page at 20 Hz (round 0, single player); co-op moves the same calls onto Oathwild's server code |
+| Walls, sight, paths | Oathwild `js/world/dungeon/` (walk, sight, path, kit) | the Dungeon Kit grid as Oathwild's walk; monsters see and path round walls (`dungeonAI`) |
+| Bodies, spell looks, hits, swings, loot glows | Oathwild `js/client/render/*` (actors, fx, spell-look, moves, swings, dungeon-draw, loot-bags) | imported; fed with the sim's events |
+| Heroes, townsfolk, portraits | Tabard (`createTabard`, `portrait.js`) | heroes dressed from their item data; portraits of the real models |
+| Dungeons | Dungeon Kit (`buildDungeon`, `validateDungeon`, `scene3d.js`) | a brief generated per descent (`js/rules/briefs.js`) |
+| Menus, controller, touch, reports, toasts | UI Kit | as is |
+| Slot unlock by level | Deepmark `data/slots.json`, `js/rules/slots.js` | own |
+| Loot pools by level band | Deepmark `data/loot-pools.json`, `js/rules/loot.js` | own, wraps Oathwild's `rollShare` |
+| Tiered, level-gated affixes, +skills lines | Deepmark `data/affix-tiers.json`, `js/rules/affixes.js` | own, same stat ids |
+| Ranked skill trees, +skills | Deepmark `data/skill-trees.json`, `data/ranks.json`, `js/rules/ranks.js` | own; Oathwild's `castRow` asks `rules.rankLayer` |
+| Level curve | Deepmark `data/levels.json` | laid over Oathwild's in memory (same XP for 1-10, cap 30) |
+| World map, zone scaling, endless depths | Deepmark `data/world.json`, `js/rules/zones.js` | own |
+| Dungeon templates | Deepmark `data/dungeon-themes.json` | own |
+
+**Small options added to shared code (Oathwild identical, its 650 rules + world tests green):** `spells.js` exports
+`scalePower`; `classes.js castRow` asks `rules.rankLayer` last (Oathwild never sets it); `dungeon-draw.js` takes
+`roof: false` (the kit's cutaway walls); `loot-bags.js` exports `makeGlow`; Tabard `portrait.js` takes any posed model
+(`{ group }`: monsters' fal bodies, critters) without changing its Tabard path.
+
+## §2 The top-down client
+
+- **Camera**: fixed, 45° turn (the classic diagonal over the dungeon grid), 56° down, 27 m (23 m on a phone), a narrow
+  34° lens; follows the drawn hero with `1 - exp(-k dt)`, leans a little toward the cursor; all in `data/tuning.json`.
+- **Walls**: the kit's cutaway walls (3.2 m) with the upper part left out of the picture, and a see-through circle:
+  fragments between the camera and the hero, above the hero's feet, are dithered away in a soft round window (one
+  shader patch, no transparency sorting). Roofs and trees get the same patch outdoors (D3).
+- **Controls**: mouse — left click walks / attacks what is under it (hold to keep going; Shift = attack in place),
+  right click = the chosen skill at the cursor; keys — WASD (W = up the screen), 1-6 skills at the cursor, Space attack,
+  Shift roll, Q draught, E pick up / talk, Alt every item name, I bag, K skills; controller — left stick walks, right
+  stick aims, RT attacks, X/Y/RB/LB/LT skills, B roll, A pick up, d-pad draught / bag / skills, Start menu; phone — left
+  stick walks, right stick aims and attacks (a tap swings at the nearest foe), the skill bar above, roll and pick-up
+  buttons, a tap on the floor walks there. Ground spells land at the cursor (mouse) or on the nearest foe ahead (pad,
+  phone). One key table (`js/client/keys.js`), rebindable on the Controls screen.
+- **Loot** on the floor: the loot sack with Oathwild's rarity glow and beam, the name in its colour (clickable /
+  tappable), labels pushed apart, gold picked up by walking over it.
+
+## §3 Gear slots by level (our numbers)
+
+| Level | Slot opens | Why then |
+|---|---|---|
+| 1 | Main hand, off hand, chest, legs, feet | a hero can fight and wear a body from the first kill |
+| 3 | Hands | the first new kind of drop in the first zone |
+| 5 | Ring | jewellery joins as the second zone opens |
+| 8 | Neck | the last act-1 zones bring a new hunt |
+| 11 | Head | act 2 begins with helmets |
+| 14 | Second ring | |
+| 18 | Shoulders (future) | when Oathwild's item bases and Tabard pieces for it exist (D4) |
+| 22 | Waist (future) | |
+| 26 | Wrists (future) | |
+| 30 | Back (future) | |
+| 36 / 45 | Trinket / second trinket (future) | past act 3, for the endless depths |
+
+A new kind of gear every 2-4 levels through act 1, so every zone has something new to hunt. When the cap rises, new
+rows go ABOVE the old cap; an opened slot never moves down. A slot that is not open never drops (and a unique or set
+piece for it is skipped); a "future" slot stays out of every roll until its bases exist. Data: `data/slots.json`.
+
+## §4 Loot pools by level band, tiered affixes
+
+**Bands** (`data/loot-pools.json`, by the level of whatever dropped it; each band adds to the ones before, so the pool
+only widens):
+- 1-4 "first steps": 7 weapon kinds, wand / staff / sceptre, cloth / light / medium body armour, boots, gloves,
+  buckler, quiver, ring — **75% of rolls steered to what the hero's class can use, 55% at least magic**.
+- 5-9: the rest of the common weapons, tome / orb / focus, heavy armour, shields, helmets, necklaces, the first named
+  armour sets (Oathwild's level-5 sets) — 60% steered, 40% magic+.
+- 10-17: warhammer, halberd, javelin, the rune aegis / spellguard orb, heavy helmets, kite shields, the amulets, the
+  level-7 and level-9 named sets — 50%, 35%.
+- 18+: everything — 45%, 30%.
+
+**Tiers** (`data/affix-tiers.json`): every affix family keyed by the stat it changes (Strength, Health, Armour,
+Critical chance, Spell power, Enhanced damage, Attack speed, …). A tier = [minimum item level, low, high]. Attributes:
+2-4 from item level 1, 4-7 from 6, 7-10 from 12, 10-14 from 18, 14-19 from 26, 19-25 from 36 — about 1.5x a tier,
+a new tier every 6-10 item levels, keeping pace with monster health. **At item level N every tier whose minimum is
+<= N can roll**, weighted 1, 1.5, 2, … from the lowest (`tierLift` 0.5) — a level-30 ring can still be a +3, so
+reading the card matters. The card shows each roll's tier and range ("Strength +6 · Tier 2 of 6 · 4-7", with a bar of
+where it fell), on by default, a Settings switch to hide it.
+
+**+skills** (Deepmark's own lines, level-gated): "+1 to a skill" from item level 4 (weapons, off hands, necklaces,
+gloves), "+1 to a skill tree" from 12, "+1 to all skills" only from 24 (weapons, necklaces, rings; rare or better).
+Each has its own tiers (+1, then +1-2, then +2-3). Oathwild's own "+1 rank to <class> spells" affix is replaced by these.
+
+## §5 Ranked skills and +skills
+
+- Three trees per class (`data/skill-trees.json`), every skill an Oathwild spell of that class; six tiers that open at
+  levels 1, 3, 6, 10, 15, 22; a skill above tier 1 needs a point in a lower skill of its tree. The class's starter skill
+  is free at rank 1; **one point every level**; rank 1-20 by points.
+- **Per rank** (`data/ranks.json`): power +14% a rank to 8, +10% to 16, +6% after (rank 8 = 1.98x, 16 = 2.78x,
+  20 = 3.02x); mana +6% a rank; area +2% a rank up to 1.4x; a ground spell's linger +3% a rank up to 1.6x; cooldowns
+  never change. Power goes through Oathwild's own `scalePower` (damage, heals, barriers, summons; buffs at half).
+- **+skills**: gear adds ranks on top of points (a rank-20 Fireball with "+2 to Fireball" casts at rank 22); they count
+  only on a skill with at least one point; "+N to a tree" counts on every skill of that tree; "+N to all skills" on all.
+- Oathwild's combat reads it through `castRow`: Deepmark's `rules.rankLayer` scales the row (`js/rules/ranks.js`).
+
+## §6 Portraits (owner 2026-12-06)
+
+Tabard's portrait rig (`avatar-3d/tabard/js/portrait.js`) renders the real 3D models to pictures with the game's own
+renderer (no second WebGL context) — the real models, so it is not a 2D avatar (lessons 19).
+- **Unit frames**: the hero's (round "party" crop, health, mana, name, level), the target's (a monster's own model —
+  the rig now takes any posed model — or an NPC's), and party frames waiting for co-op.
+- **Talk window**: the speaker's live portrait ("dialog" crop) with the face for each line (`data/talk.json` mood) and
+  the mouth opening and closing while the words type; the hero's portrait on the reply side; the speaker lit, the
+  listener dimmed.
+- **Cost**: a picture is made again only when the look or gear changes (hero), once per kind (monsters: every road thug
+  shares one), and every ~90 ms while words type. A hit flinch and the low-health tint are CSS on top, never a render.
+  Measured in the browser look (`tests/look.mjs`, `gameEye.state().portraits`), 2026-12-06 on this PC (RTX 3080 Ti):
+  the first picture of a session ~460 ms on a desktop page / ~140-260 ms on a 390 x 780 phone page (the portrait
+  scene's shaders being built — once), then 17-22 ms a picture on both; a talk of 2 lines made 6 pictures (each face
+  and mouth shape once, then reused while the words type). **Not measured: a real phone** (the owner's iPhone) — the
+  first-picture build is the risk; warm it behind the loading curtain if it shows.
+
+## §7 The world map (mostly linear, rising in level)
+
+`data/world.json`: acts in a row, each a chain of zones, a town hub at its start, one or two generated dungeons per
+zone. Monster levels come from where you are (never scaled down to the hero). Act 1 "The Greywater Reach" (levels
+1-10, hub Millbridge): The Mill Fields 1-2 (cellars 1-3) → Rookwood 3-4 (caves 4-5) → Bleakmoor 5-6 (cellars 6-7) →
+Cragpass 7-8 (caves 8-9) → The Broken Keep 9-10 (the act's boss). Act 2 "The Duskwater" 11-20 (hub Stonecross), act 3
+"The High Barrens" 21-30 (hub Highmere) — zones planned. Then **The Endless Deep** (§8).
+
+Dungeons are generated per visit (`js/rules/briefs.js`: template + seed + level range + size → a Dungeon Kit brief →
+`buildDungeon` → the kit's eight checks; a seed that fails is passed over). Outdoor zones come from World Build / Biome
+Kit / Tree Kit / Water Kit with the House Kit for the hubs (D3).
+
+## §8 The endless endgame (later round)
+
+Generated depths with no ceiling: the player picks a depth; `zones.js depthScale(depth)` gives the monster level
+(+1 a depth from level 30), health (+8% a depth) and damage (+5%) on top, and the loot's item level (+1 a depth, so
+tiers and +skills keep opening). Objectives: a kill count or a time limit, then a boss; the same brief generator with
+bigger floors and mixed templates. Plugs into the same `startDescent` (a depth instead of a zone).
+
+## §9 Rounds
+
+- **D0 (done 2026-12-06)** — this plan, README, docs, project rows.
+- **D1 / round 0 (done 2026-12-06)** — playable: the hero creator (class, name, body, face, the real 3D hero), a
+  generated cellar from above with every control, Oathwild's combat and spells, monster packs with their models, the
+  boss, loot on the floor obeying slots + bands + tiers + +skills, pick-up, the bag with the paper doll and full cards,
+  the skills screen (points, ranks, gear ranks), portraits in unit frames and the talk window, death and rising again,
+  ☰ menu, What's new, Report a bug, Credits, Settings, Controls; rules tests; a desktop + phone browser look.
+- **Lead review (2026-12-06, done)** — rounded roll numbers match the card lines; brighter top-down fill + a glow ring
+  under the hero + a wider see-through circle; the first-room pack sim per class (`tests/pack-sim.mjs`); go-live prepared
+  (games.json entry + in-game card, `deepmark` on the reports list), not published.
+- **D2** — the character sheet (attributes by hand), ranked passives in the trees, the item card's compare for both
+  rings on touch + controller polish, hover cards on the floor, stash; the level-up card names new skills; sound pass.
+- **D3** — Millbridge (House Kit hub: a trader, a smith, a stash, a waypoint, people with portraits) and the first
+  outdoor zone (World Build + Biome Kit + Tree Kit), a zone exit into its cellar, waypoints between zones; roofs and
+  trees fade like walls.
+- **D4** — act 1 complete (five zones, two dungeon templates more, the act boss), the shoulders / waist / wrists / back
+  bases and Tabard pieces so the future slots can open, quests in the classic style (kill X, find Y, auto-complete).
+- **D5** — co-op on Oathwild's server code (1-4 players), party frames live, loot per player.
+- **D6** — acts 2 and 3, then **the Endless Deep** (§8).
+- **Parked (owner)** — enchanting and item professions.

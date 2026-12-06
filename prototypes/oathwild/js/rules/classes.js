@@ -434,6 +434,8 @@ export function castRow(rules, char, spellId) {
   if (rank > src.rank) row.gearRanks = rank - src.rank;
   // a worn unique's change to this spell ("Fireball flies as 3 bolts", js/rules/item-powers.js spellPatch)
   row = spellPatch(rules, char, spellId, row);
+  // a game built on these rules may lay its own rank system over the row (Deepmark js/rules/ranks.js); Oathwild sets none
+  if (rules.rankLayer) row = rules.rankLayer(char, spellId, row) || row;
   return row;
 }
 

@@ -57,7 +57,7 @@ function kit() {
   return (glowKit = { disc, beam, mat });
 }
 /** A glow (ground disc + a beam for magic or better) in rarity `r`'s colour, `size` metres across. */
-function makeGlow(r, size) {
+export function makeGlow(r, size) {   // (exported for Deepmark's ground drops: prototypes/deepmark/js/client/drops.js)
   const K = kit(), g = new THREE.Group(); g.name = `loot-glow-${r}`;
   const d = new THREE.Mesh(K.disc, K.mat(r, 'disc')); d.scale.set(size, 1, size); d.position.y = 0.06; d.renderOrder = 2; g.add(d);
   const h = BEAM_H[r];

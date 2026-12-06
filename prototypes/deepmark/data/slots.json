@@ -1,0 +1,22 @@
+{
+  "_doc": "Which gear slots exist at which character level (owner 2026-12-06: 'some slots only appear at higher level so at level 1 you aren't getting literally everything in the game'). js/rules/slots.js is the one reader. A slot that is not open yet never drops (js/rules/loot.js) and shows as a locked frame with its level on the paper doll. `future: true` = a slot Oathwild's sheet does not have yet: it opens when its item bases exist (round D4) and stays out of every roll until then. Curve: a new kind of gear every 2-4 levels through act 1 (levels 1-10), so every zone brings something new to hunt; the head and the second ring open as act 2 starts; past the cap a slot opens every 4-8 levels. Raising the cap = new rows here above the old cap, never moving an old one down.",
+  "order": ["weapon", "offhand", "head", "shoulders", "chest", "hands", "wrists", "waist", "legs", "feet", "necklace", "ring", "ring2", "back", "trinket", "trinket2"],
+  "slots": {
+    "weapon":    { "name": "Main hand", "level": 1 },
+    "offhand":   { "name": "Off hand",  "level": 1 },
+    "chest":     { "name": "Chest",     "level": 1 },
+    "legs":      { "name": "Legs",      "level": 1 },
+    "feet":      { "name": "Feet",      "level": 1 },
+    "hands":     { "name": "Hands",     "level": 3 },
+    "ring":      { "name": "Ring",      "level": 5 },
+    "necklace":  { "name": "Neck",      "level": 8 },
+    "head":      { "name": "Head",      "level": 11 },
+    "ring2":     { "name": "Second ring", "level": 14 },
+    "shoulders": { "name": "Shoulders", "level": 18, "future": true },
+    "waist":     { "name": "Waist",     "level": 22, "future": true },
+    "wrists":    { "name": "Wrists",    "level": 26, "future": true },
+    "back":      { "name": "Back",      "level": 30, "future": true },
+    "trinket":   { "name": "Trinket",   "level": 36, "future": true },
+    "trinket2":  { "name": "Second trinket", "level": 45, "future": true }
+  }
+}

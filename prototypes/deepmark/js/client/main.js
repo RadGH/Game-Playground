@@ -1,0 +1,397 @@
+// Deepmark — the page: boots the rules (Oathwild's engine + Deepmark's data), owns the one WebGL renderer (Oathwild's
+// view), the screens (title → a new hero → the descent), every input (mouse, keys, controller, touch), the windows,
+// the menu, What's new, credits and Report a bug. A game from 2026-12-06 on: game-standards §12 (strict walk, tuning
+// panel, round cards).
+import * as THREE from 'three';
+import { stopPageZoom } from '../../../../shared/no-zoom.js';
+import { installTooltips } from '../../../../shared/tooltip.js';
+import { loadTuning, tunePanel } from '../../../../shared/tune.js';
+import { createWhatsNew } from '../../../../shared/whats-new.js';
+import { createCredits } from '../../../../shared/credits.js';
+import { ask } from '../../../../shared/dialog.js';
+import { fmt } from '../../../../shared/format.js';
+import { createWindows, esc } from '../../../../uikit/js/windows.js';
+import { createPadNav, SHARED_LAYERS } from '../../../../uikit/js/nav.js';
+import { createToasts } from '../../../../uikit/js/toast.js';
+import { createBindings } from '../../../../uikit/js/bindings.js';
+import { bindingTableHtml, wireBindingTable } from '../../../../uikit/js/rebind.js';
+import { createReporter, openReport } from '../../../../uikit/js/report.js';
+import { applyTheme } from '../../../../uikit/js/theme.js';
+import { createView } from '../../../oathwild/js/client/render/view.js';
+import { loadIconKit } from '../../../oathwild/js/client/ui/icons.js';
+import { npcLook } from '../../../oathwild/js/client/render/actors.js';
+import { tabardItems } from '../../../oathwild/js/game/gear.js';
+import { createTabard } from '../../../../avatar-3d/tabard/js/tabard.js';
+import { bootDeepmark } from '../rules/boot.js';
+import { createHero, heroClasses } from '../rules/hero.js';
+import { makeRng } from '../../../oathwild/js/rules/farhold.js';
+import { startDescent } from './play.js';
+import { createHud } from './hud.js';
+import { createUi } from './ui.js';
+import { createPortraits } from './portraits.js';
+import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
+
+stopPageZoom();
+installTooltips();
+const url = p => new URL(p, import.meta.url);
+const params = new URLSearchParams(location.search);
+const bootText = document.getElementById('boot-text'), bootFill = document.getElementById('boot-fill');
+const bootSay = (t, p) => { if (bootText) { bootText.textContent = t; bootFill.style.width = `${Math.round(p * 100)}%`; } };
+applyTheme({ bg: '#100e12', shade: 'rgba(8, 6, 10, .66)', panel: '#1f1a20', panel2: '#2a2329', line: '#4d3f44', ink: '#efe6da', dim: '#b3a596', accent: '#d8a04a', accentInk: '#1a1007', good: '#8fd18a', bad: '#ee7b66', focus: '#ffd27a', radius: '12px', font: "'Alegreya Sans', system-ui, sans-serif", head: "'Cinzel', Georgia, serif" });
+
+bootSay('Reading the rules', 0.1);
+const [{ rules, D }, T, art, talkData] = await Promise.all([
+  bootDeepmark({ seed: 7 }),
+  loadTuning(url('../../data/tuning.json'), { game: 'deepmark' }),
+  fetch(url('../../../oathwild/data/art.json')).then(r => r.json()),
+  fetch(url('../../data/talk.json')).then(r => r.json()),
+]);
+const critters = await fetch(url('../../../oathwild/data/critters.json')).then(r => r.json()).catch(() => ({ critters: {} }));
+art.critters = critters.critters;
+tunePanel({ game: 'deepmark', tuning: T });
+loadIconKit(rules);
+
+const SETTINGS_KEY = 'deepmark.settings', SAVE_KEY = 'deepmark.hero';
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
+const settings = { sound: true, shake: true, rolls: true, quality: 'auto', ...store.get(SETTINGS_KEY, {}) };
+const touchDevice = matchMedia('(pointer: coarse)').matches;
+const phone = Math.min(innerWidth, innerHeight) < 700 || touchDevice;
+
+// ------------------------------------------------------------------ the one renderer (Oathwild's view: lights, fog, after-effects)
+bootSay('Lighting the lamps', 0.3);
+const quality = params.get('q') || (settings.quality !== 'auto' ? settings.quality : phone ? 'low' : 'medium');
+const view = createView(document.getElementById('view'), { quality });
+const windows = createWindows({ closeIcon: '×' });
+const toasts = createToasts();
+const news = createWhatsNew({ url: url('../../data/changelog.json'), key: 'deepmark', title: "What's new" });
+const credits = createCredits({ game: 'deepmark', made: 'Deepmark by Radley Sustaire, built with Claude. Classes, spells, monsters and items from Oathwild; dungeons from the Dungeon Kit; people from Tabard.' });
+const B = createBindings({ game: 'deepmark', actions: PLAY_KEYS });
+let keys = B.load();
+
+let sfx = null, sfxLoading = null;
+function wakeSound() {
+  if (!settings.sound || sfx || sfxLoading) { sfx?.wake?.(); return; }
+  sfxLoading = import('../../../../sfx/js/sfx.js').then(m => m.Sfx.create({ volume: 0.8 })).then(s => { sfx = s; }).catch(() => {});
+}
+addEventListener('pointerdown', wakeSound, { passive: true }); addEventListener('keydown', wakeSound);
+
+// ------------------------------------------------------------------ app
+const app = {
+  rules, D, T, art, view, windows, settings, talkData, quality, phone,
+  mode: 'boot', play: null, char: null, paused: false,
+  device: touchDevice ? 'touch' : 'keys',
+  portraits: createPortraits({ renderer: view.renderer, THREE }),
+  toast(text, kind = '', ms) { toasts(text, kind, ms); },
+  sfx(id) { if (settings.sound) sfx?.cue?.(id); },
+  hint(id) { if (app.device === 'touch') return ''; return B.hint(keys, id, app.device === 'pad' ? 'pad' : 'keys'); },
+  setSetting(k, v) { settings[k] = v; store.set(SETTINGS_KEY, settings); if (k === 'sound' && v) wakeSound(); },
+};
+const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
+app.report = () => openReport({ reporter, open: o => windows.open(o) });
+app.hud = createHud(app);
+const ui = createUi(app);
+Object.assign(app, { bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n) });
+
+// ------------------------------------------------------------------ screens
+const screens = document.getElementById('screens');
+const saved = () => store.get(SAVE_KEY, null);
+function setMode(m) { app.mode = m; document.body.dataset.mode = m; }
+function title() {
+  setMode('title');
+  app.hud.detach();
+  const s = saved();
+  screens.innerHTML = `<section class="dm-screen dm-title">
+    <div class="dm-title-card">
+      <h1>Deepmark</h1>
+      <p class="dm-tag">Down through the cellars and the caves, one generated dungeon after another.</p>
+      <div class="dm-title-buttons">
+        ${s ? `<button type="button" class="dm-btn dm-main dm-big" data-act="continue">Continue <small>${esc(s.name)} · level ${fmt(s.level)}</small></button>` : ''}
+        <button type="button" class="dm-btn ${s ? '' : 'dm-main '}dm-big" data-act="new">New hero</button>
+      </div>
+      <div class="dm-title-small"><span data-slot="news"></span><button type="button" class="dm-btn dm-small" data-act="credits">Credits</button><button type="button" class="dm-btn dm-small" data-act="menu">☰ Menu</button></div>
+    </div></section>`;
+  screens.querySelector('[data-slot=news]').append(news.button({ label: "What's new" }));
+  screens.querySelector('.dm-title-buttons .dm-btn')?.focus({ preventScroll: true });
+}
+
+// the hero creator: a class, a name, a body, a face — and the real 3D hero in the starting gear beside it
+const pv = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(28, 1, 0.1, 50), body: null, building: 0 };
+pv.scene.add(new THREE.HemisphereLight('#d8e4ff', '#3a2f2a', 2.2));
+{ const k = new THREE.DirectionalLight('#ffe2c0', 2.6); k.position.set(2, 4, 3); pv.scene.add(k); const r = new THREE.DirectionalLight('#9fb8ff', 1.4); r.position.set(-3, 2, -2); pv.scene.add(r); }
+pv.scene.background = new THREE.Color('#141016');
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1.3, 40), new THREE.MeshStandardMaterial({ color: '#2b2427', roughness: 0.9 })); ground.rotation.x = -Math.PI / 2; pv.scene.add(ground);
+const pick = { cls: 'warrior', sex: 'male', face: 1, name: '' };
+const NAMES = { male: ['Aldric', 'Bram', 'Corin', 'Dunstan', 'Edric', 'Fenwick', 'Garran', 'Hollis'], female: ['Ada', 'Brenna', 'Cerys', 'Della', 'Elowen', 'Fira', 'Greta', 'Hale'] };
+function previewChar() {
+  const look = npcLook({ id: `hero-${pick.face}`, body: { sex: pick.sex } });
+  const c = createHero(rules, D, { cls: pick.cls, name: pick.name || 'Hero', look }, makeRng(pick.face));
+  return c;
+}
+async function buildPreview() {
+  const my = ++pv.building;
+  const c = previewChar();
+  const items = tabardItems(rules, c);
+  const t = await createTabard({ body: pick.sex, items, look: c.look, clip: 'idle', clothDetail: 'high' });
+  if (my !== pv.building) { t.dispose?.(); return; }
+  if (pv.body) { pv.scene.remove(pv.body.group); pv.body.dispose?.(); }
+  pv.body = t; pv.scene.add(t.group); t.group.rotation.y = 0.35;
+}
+function create() {
+  setMode('create');
+  if (!pick.name) pick.name = NAMES[pick.sex][pick.face % 8];
+  const classes = heroClasses(rules, D);
+  const draw = () => {
+    const c = classes.find(x => x.id === pick.cls);
+    screens.innerHTML = `<section class="dm-screen dm-create">
+      <header class="dm-create-head"><button type="button" class="dm-btn dm-small" data-act="back">‹ Back</button><h2>A new hero</h2></header>
+      <div class="dm-create-body">
+        <div class="dm-classes" role="list">${classes.map(k => `<button type="button" role="listitem" class="dm-class${k.id === pick.cls ? ' dm-sel' : ''}" data-cls="${k.id}"><b>${esc(k.name)}</b><span>${esc(k.role)}</span></button>`).join('')}</div>
+        <div class="dm-stage" aria-hidden="true"></div>
+        <aside class="dm-class-card"><h3>${esc(c.name)}</h3><p>${esc(c.blurb || c.role)}</p>
+          <p class="dm-dim">Starts with <b>${esc(rules.spells[c.starter]?.base?.name || c.starter)}</b> and one skill point.</p>
+          <label class="dm-field"><span>Name</span><input type="text" maxlength="18" value="${esc(pick.name)}" data-f="name" autocomplete="off"></label>
+          <div class="dm-row"><button type="button" class="dm-btn dm-small${pick.sex === 'male' ? ' dm-on' : ''}" data-sex="male">Man</button><button type="button" class="dm-btn dm-small${pick.sex === 'female' ? ' dm-on' : ''}" data-sex="female">Woman</button><button type="button" class="dm-btn dm-small" data-act="face">Another face</button></div>
+        </aside>
+      </div>
+      <footer class="dm-create-foot"><button type="button" class="dm-btn dm-main dm-big" data-act="go">Descend</button></footer></section>`;
+  };
+  draw();
+  buildPreview();
+  create.redraw = () => { draw(); buildPreview(); };
+}
+screens.addEventListener('input', e => { if (e.target.dataset.f === 'name') pick.name = e.target.value.slice(0, 18); });
+screens.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cls) { pick.cls = b.dataset.cls; create.redraw(); return; }
+  if (b.dataset.sex) { pick.sex = b.dataset.sex; pick.name = NAMES[pick.sex][pick.face % 8]; create.redraw(); return; }
+  const act = b.dataset.act;
+  if (act === 'new') create();
+  else if (act === 'continue') { const s = saved(); if (s) descend(s); }
+  else if (act === 'back') title();
+  else if (act === 'face') { pick.face++; create.redraw(); }
+  else if (act === 'credits') credits.open();
+  else if (act === 'menu') menu();
+  else if (act === 'go') {
+    if (saved() && !(await ask({ title: 'Start a new hero?', text: `${saved().name} stays saved only until this new hero is saved over it.`, ok: 'Start the new hero' }))) return;
+    const c = previewChar(); c.name = (pick.name || 'Hero').trim() || 'Hero';
+    descend(c);
+  }
+});
+
+// ------------------------------------------------------------------ the descent
+let descentN = 0;
+async function descend(char) {
+  setMode('loading');
+  screens.innerHTML = `<section class="dm-screen dm-loading"><div class="dm-load-card"><h2>Going down</h2><p data-f="lt">Digging the cellars</p><div class="dm-bar dm-loadbar"><i data-f="lf"></i></div></div></section>`;
+  const lt = screens.querySelector('[data-f=lt]'), lf = screens.querySelector('[data-f=lf]');
+  if (pv.body) { pv.scene.remove(pv.body.group); pv.body.dispose?.(); pv.body = null; }
+  app.play?.dispose(); app.play = null;
+  app.char = char;
+  try {
+    const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
+    app.play = await startDescent(app, { char, zone: 'mill-fields', n: 0, seed, depth: Number(params.get('depth')) || null, progress: (t, p) => { lt.textContent = t; lf.style.width = `${Math.round(p * 100)}%`; } });
+  } catch (err) {
+    console.error(err);
+    app.toast('The way down is blocked — try again.', 'bad', 4000);
+    title(); return;
+  }
+  app.hud.attach(app.play);
+  // a few frames behind the curtain (bodies, shaders), then in
+  for (let i = 0; i < 20; i++) { app.play.frame(1 / 60); await new Promise(r => requestAnimationFrame(r)); }
+  screens.innerHTML = '';
+  setMode('play');
+  saveHero();
+  app.toast(`${app.play.S.name}`, 'place', 2600);
+}
+function saveHero() { if (app.char) store.set(SAVE_KEY, app.char); }
+setInterval(() => { if (app.mode === 'play') saveHero(); }, 20000);
+addEventListener('pagehide', saveHero);
+
+// ------------------------------------------------------------------ the menu, settings, controls
+function menu() {
+  const inPlay = app.mode === 'play';
+  windows.open({
+    id: 'menu', title: 'Menu', size: 'narrow', cls: 'dm-menuwin',
+    render(body) {
+      body.innerHTML = `<div class="dm-menu-list">
+        ${inPlay ? '<button type="button" class="dm-btn dm-main" data-m="resume">Back to the fight</button>' : ''}
+        <button type="button" class="dm-btn" data-m="news">What's new</button>
+        <button type="button" class="dm-btn" data-m="settings">Settings</button>
+        <button type="button" class="dm-btn" data-m="controls">Controls</button>
+        <button type="button" class="dm-btn" data-m="report">Report a bug</button>
+        <button type="button" class="dm-btn" data-m="credits">Credits</button>
+        ${inPlay ? '<button type="button" class="dm-btn" data-m="again">A new dungeon</button><button type="button" class="dm-btn" data-m="leave">Leave to the title</button>' : ''}
+      </div>`;
+    },
+  });
+}
+function settingsWin() {
+  windows.open({
+    id: 'settings', title: 'Settings', size: 'narrow', cls: 'dm-setwin',
+    render(body) {
+      const row = (k, label, on) => `<button type="button" class="dm-toggle${on ? ' dm-on' : ''}" data-set="${k}" aria-pressed="${on}"><span>${esc(label)}</span><b>${on ? 'On' : 'Off'}</b></button>`;
+      body.innerHTML = `<div class="dm-set">${row('sound', 'Sound', settings.sound)}${row('shake', 'Camera shake', settings.shake)}${row('rolls', 'Show how good item rolls are', settings.rolls)}</div>`;
+    },
+  });
+}
+function controlsWin() {
+  windows.open({
+    id: 'controls', title: 'Controls', size: 'wide', cls: 'dm-ctlwin',
+    render(body, tab, w) {
+      body.innerHTML = `<p class="dm-dim">Mouse: left click walks and attacks what is under it (hold to keep going), right click uses the chosen skill at the cursor (Shift-click a skill on the bar to choose it). Controller: left stick walks, right stick aims, RT attacks.</p>${bindingTableHtml({ B, bindings: keys })}`;
+      wireBindingTable(body, { B, bindings: keys, onChange: b => { keys = b; B.save(b); app.hud.redrawKeys(); w.render(); } });
+    },
+  });
+}
+document.addEventListener('click', async e => {
+  const m = e.target.closest('[data-m]'), s = e.target.closest('[data-set]');
+  if (s) { app.setSetting(s.dataset.set, !settings[s.dataset.set]); windows.find('settings')?.render(); return; }
+  if (!m) return;
+  const k = m.dataset.m;
+  if (k === 'resume') windows.closeAll();
+  else if (k === 'news') news.open();
+  else if (k === 'settings') settingsWin();
+  else if (k === 'controls') controlsWin();
+  else if (k === 'report') app.report();
+  else if (k === 'credits') credits.open();
+  else if (k === 'again') { windows.closeAll(); saveHero(); descend(app.char); }
+  else if (k === 'leave') { windows.closeAll(); saveHero(); app.play?.dispose(); app.play = null; title(); }
+});
+app.menu = menu;
+
+// ------------------------------------------------------------------ input: keys + mouse (play), the controller, menus
+const codeOf = new Map();
+const rebuildCodes = () => { codeOf.clear(); for (const [id, b] of Object.entries(keys)) for (const c of b.keys || []) codeOf.set(c, id); };
+rebuildCodes();
+const held = new Set();
+const blocked = () => app.mode !== 'play' || windows.count() > 0 || !!document.querySelector('.gdlg, .wn-modal, .cr-modal, .rgs-signin');
+function moveKeys() {
+  const IN = app.play?.input; if (!IN) return;
+  const on = id => [...held].some(c => codeOf.get(c) === id);
+  IN.keys = { x: (on('east') ? 1 : 0) - (on('west') ? 1 : 0), z: (on('north') ? 1 : 0) - (on('south') ? 1 : 0) };
+  IN.stand = on('stand'); IN.showAll = on('labels');
+  IN.attackHeld = on('attack') || (IN.mouseHeld && IN.stand);
+}
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input, textarea')) return;
+  rebuildCodes();
+  const id = codeOf.get(e.code);
+  if (id === 'menu') { if (windows.count()) return; if (app.mode === 'play') { e.preventDefault(); menu(); } return; }
+  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); return; }
+  app.device = 'keys';
+  if (e.repeat) return;
+  held.add(e.code);
+  const IN = app.play.input;
+  if (SKILL_KEYS.includes(id)) { const i = SKILL_KEYS.indexOf(id); IN.casts.push(i); IN.held.add(i); IN.rightSlot = i; }
+  else if (id === 'dodge') IN.dodge = true;
+  else if (id === 'potion') IN.potion = true;
+  else if (id === 'pickup') IN.pickup = true;
+  else if (id === 'bag') { e.preventDefault(); app.bag(); }
+  else if (id === 'skills') { e.preventDefault(); app.skills(); }
+  if (id === 'labels' || id === 'stand') e.preventDefault();
+  moveKeys();
+});
+addEventListener('keyup', e => {
+  held.delete(e.code);
+  const id = codeOf.get(e.code), IN = app.play?.input;
+  if (IN && SKILL_KEYS.includes(id)) IN.held.delete(SKILL_KEYS.indexOf(id));
+  moveKeys();
+});
+addEventListener('blur', () => { held.clear(); moveKeys(); });
+const canvas = view.renderer.domElement;
+let mouseXY = null;
+canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouseXY = { x: e.clientX, y: e.clientY }; if (app.device !== 'keys') { app.device = 'keys'; app.hud.redrawKeys(); } });
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || blocked()) return;
+  const P = app.play, IN = P.input;
+  mouseXY = { x: e.clientX, y: e.clientY };
+  if (e.button === 2) { IN.casts.push(IN.rightSlot); IN.held.add(IN.rightSlot); return; }
+  if (e.button !== 0) return;
+  IN.mouseHeld = true;
+  const u = P.unitAt(e.clientX, e.clientY);
+  if (e.shiftKey) { IN.stand = true; IN.attackHeld = true; return; }
+  if (u) { IN.followTarget = u.id; P.S.target = u.id; IN.moveTo = null; }
+  else { const g = P.groundAt(e.clientX, e.clientY); if (g) { IN.moveTo = { x: g.x, z: g.z }; IN.followTarget = null; } }
+});
+addEventListener('pointerup', e => { const IN = app.play?.input; if (!IN || e.pointerType !== 'mouse') return; if (e.button === 0) { IN.mouseHeld = false; if (!held.size) { IN.stand = false; IN.attackHeld = false; } } if (e.button === 2) IN.held.delete(IN.rightSlot); });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+// a tap on the floor (phone): walk there; on a foe: go for it
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || blocked()) return;
+  app.device = 'touch';
+  const P = app.play, u = P.unitAt(e.clientX, e.clientY);
+  if (u) { P.input.followTarget = u.id; P.S.target = u.id; } else { const g = P.groundAt(e.clientX, e.clientY); if (g) P.input.moveTo = { x: g.x, z: g.z }; }
+});
+document.getElementById('labels').addEventListener('click', e => { const d = e.target.closest('[data-drop]'); if (d && app.play) app.play.pickUp(d.dataset.drop); });
+
+// the controller: menus by the UI Kit's navigation; in play the pad is the game's (sticks + buttons from the key table)
+createPadNav({ layers: `${SHARED_LAYERS}, .uk-shade`, root: () => screens.querySelector('.dm-screen') || document.getElementById('hud'), keys: true,
+  busy: () => app.mode === 'play' && !windows.count() && !document.querySelector('.gdlg, .wn-modal, .cr-modal, .rgs-signin'),
+  back: () => windows.back() });
+let padPrev = [];
+function readPad() {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  const pad = pads[0]; if (!pad) return;
+  const P = app.play, IN = P?.input;
+  const down = i => !!pad.buttons[i]?.pressed, edge = i => down(i) && !padPrev[i];
+  const any = pad.buttons.some(b => b.pressed) || pad.axes.some(a => Math.abs(a) > 0.3);
+  if (any && app.device !== 'pad') { app.device = 'pad'; app.hud.redrawKeys(); }
+  if (app.mode === 'play' && IN && !blocked() && app.device === 'pad') {
+    const dz = v => (Math.abs(v) < 0.2 ? 0 : v);
+    const lx = dz(pad.axes[0]), ly = dz(pad.axes[1]), rx = dz(pad.axes[2] || 0), ry = dz(pad.axes[3] || 0);
+    IN.stick = lx || ly ? { x: lx, z: -ly } : null;
+    if (rx || ry) { const d = P.cam.screenDirs(), wx = d.right.x * rx - d.up.x * ry, wz = d.right.z * rx - d.up.z * ry, l = Math.hypot(wx, wz) || 1; IN.aimStick = { x: wx / l, z: wz / l }; } else IN.aimStick = null;
+    const pb = id => (keys[id]?.pad || []);
+    IN.attackHeld = pb('attack').some(down);
+    SKILL_KEYS.forEach((id, i) => { if (pb(id).some(edge)) IN.casts.push(i); if (pb(id).some(down)) IN.held.add(i); else IN.held.delete(i); });
+    if (pb('dodge').some(edge)) IN.dodge = true;
+    if (pb('potion').some(edge)) IN.potion = true;
+    if (pb('pickup').some(edge)) IN.pickup = true;
+    if (pb('bag').some(edge)) app.bag();
+    if (pb('skills').some(edge)) app.skills();
+    if (pb('menu').some(edge)) menu();
+  }
+  padPrev = pad.buttons.map(b => b.pressed);
+}
+
+// ------------------------------------------------------------------ the frame loop
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  readPad();
+  if (app.mode === 'play' && app.play) {
+    const P = app.play, IN = P.input;
+    app.paused = windows.count() > 0 && !!windows.find('talk');
+    if (mouseXY && app.device === 'keys') {
+      IN.cursor = P.groundAt(mouseXY.x, mouseXY.y);
+      P.S.hover = windows.count() ? null : P.unitAt(mouseXY.x, mouseXY.y);
+      if (IN.mouseHeld && !IN.followTarget && !IN.stand && IN.cursor) IN.moveTo = { x: IN.cursor.x, z: IN.cursor.z };
+      canvas.classList.toggle('dm-over-foe', !!P.S.hover);
+    }
+    P.frame(dt);
+    app.hud.update(dt);
+  } else if (app.mode === 'create' || app.mode === 'title') {
+    const r = view.renderer, st = screens.querySelector('.dm-stage');
+    if (app.mode === 'create' && st && pv.body) {
+      const b = st.getBoundingClientRect();
+      pv.body.update(dt); pv.body.group.rotation.y += dt * 0.25;
+      pv.camera.aspect = b.width / Math.max(1, b.height); pv.camera.position.set(0, 1.25, 5.2); pv.camera.lookAt(0, 0.95, 0); pv.camera.updateProjectionMatrix();
+      r.setScissorTest(false); r.setClearColor('#141016', 1); r.clear();
+      const H = r.domElement.clientHeight;
+      r.setViewport(b.left, H - b.bottom, b.width, b.height); r.setScissor(b.left, H - b.bottom, b.width, b.height); r.setScissorTest(true);
+      r.render(pv.scene, pv.camera);
+      r.setScissorTest(false); r.setViewport(0, 0, r.domElement.clientWidth, H);
+    } else { r.setClearColor('#100e12', 1); r.clear(); }
+  }
+}
+requestAnimationFrame(frame);
+
+// ------------------------------------------------------------------ for tests and Claude's game eye
+window.deepmark = app;
+window.gameEye = {
+  state: () => ({ screen: app.mode, mode: app.mode, device: app.device, windows: [...document.querySelectorAll('.uk-win')].map(w => w.getAttribute('aria-label')), play: app.play?.state() || null, portraits: { ...app.portraits.stats } }),
+  app,
+};
+document.getElementById('boot').remove();
+if (params.get('go') && params.get('cls')) { pick.cls = params.get('cls'); const c = previewChar(); c.name = 'Tester'; descend(c); } else title();

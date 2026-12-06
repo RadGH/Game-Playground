@@ -777,6 +777,24 @@
       ]
     },
     {
+      "id": "deepmark",
+      "group": "prototypes",
+      "title": "Deepmark",
+      "href": "prototypes/deepmark/",
+      "folder": "prototypes/deepmark",
+      "summary": "A top-down action RPG on Oathwild's classes, spells and items: dive into a freshly generated dungeon every time, rank up skill trees one point a level, and find gear whose affixes roll in tiers that open as item level rises. Gear slots open as you level, so early drops are only what a new hero can use. Mouse, keyboard, controller or two thumb sticks on a phone.",
+      "status": "prototype",
+      "statusNote": "Round 0: first dungeon",
+      "date": "2026-12-06",
+      "isNew": true,
+      "tags": [
+        "rpg",
+        "action",
+        "3D",
+        "phone"
+      ]
+    },
+    {
       "id": "oathwild",
       "group": "prototypes",
       "title": "Oathwild",

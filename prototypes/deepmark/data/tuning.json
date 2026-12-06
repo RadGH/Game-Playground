@@ -1,0 +1,20 @@
+{
+  "camPitch": { "value": 56, "min": 35, "max": 80, "step": 1, "label": "Camera angle (degrees down)", "group": "Camera", "unit": "°", "note": "How steeply the camera looks down at the hero." },
+  "camYaw": { "value": 45, "min": 0, "max": 90, "step": 5, "label": "Camera turn", "group": "Camera", "unit": "°", "note": "45 = the classic diagonal view of the dungeon grid." },
+  "camDistance": { "value": 23, "min": 14, "max": 45, "step": 1, "label": "Camera distance", "group": "Camera", "unit": "m" },
+  "camDistancePhone": { "value": 20, "min": 12, "max": 40, "step": 1, "label": "Camera distance on a phone", "group": "Camera", "unit": "m" },
+  "camFov": { "value": 34, "min": 20, "max": 60, "step": 1, "label": "Lens (field of view)", "group": "Camera", "unit": "°", "note": "Narrow = flatter, closer to the classic look." },
+  "camFollow": { "value": 9, "min": 2, "max": 30, "step": 1, "label": "Camera follow speed", "group": "Camera", "unit": "/s", "note": "1 - exp(-k dt): higher = tighter." },
+  "camLead": { "value": 1.6, "min": 0, "max": 5, "step": 0.1, "label": "Camera leads the cursor", "group": "Camera", "unit": "m" },
+  "fadeRadius": { "value": 4.2, "min": 1, "max": 7, "step": 0.1, "label": "See-through wall circle", "group": "Camera", "unit": "m", "note": "Walls between the camera and the hero thin out inside this circle." },
+  "lookFill": { "value": 2.3, "min": 0.5, "max": 3, "step": 0.05, "label": "Dungeon fill light", "group": "Look", "unit": "x", "note": "Seen from above the dungeon needs more fill than Oathwild's indoor camera." },
+  "lookExposure": { "value": 1.4, "min": 0.8, "max": 2, "step": 0.05, "label": "Brightness", "group": "Look", "unit": "x" },
+  "heroRing": { "value": 0.55, "min": 0, "max": 1, "step": 0.05, "label": "Glow ring under the hero", "group": "Look", "unit": "", "note": "So the hero is never lost against the floor from above (0 = off)." },
+  "meleeReach": { "value": 2.3, "min": 1.2, "max": 4, "step": 0.1, "label": "Walk this close to swing", "group": "Controls", "unit": "m" },
+  "rangedReach": { "value": 13, "min": 6, "max": 30, "step": 1, "label": "Walk this close to shoot", "group": "Controls", "unit": "m" },
+  "pickupMetres": { "value": 2, "min": 1, "max": 4, "step": 0.1, "label": "Pick up from", "group": "Controls", "unit": "m" },
+  "labelMetres": { "value": 24, "min": 8, "max": 50, "step": 1, "label": "Show item names within", "group": "Loot", "unit": "m" },
+  "goldMetres": { "value": 1.6, "min": 0.5, "max": 4, "step": 0.1, "label": "Gold is picked up within", "group": "Loot", "unit": "m" },
+  "dropSpread": { "value": 1.4, "min": 0.3, "max": 3, "step": 0.1, "label": "How far loot scatters", "group": "Loot", "unit": "m" },
+  "respawnSeconds": { "value": 3, "min": 1, "max": 10, "step": 0.5, "label": "Wait before you may rise again", "group": "Death", "unit": "s" }
+}

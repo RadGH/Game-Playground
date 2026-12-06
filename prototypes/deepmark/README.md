@@ -1,0 +1,94 @@
+# Deepmark
+
+**Status:** 2026-12-06 round 0 (D0 + D1): playable from the title — make a hero (8 classes, the real 3D hero in their
+starting gear), go down into a cellar dug fresh for each visit (Dungeon Kit, a new layout, name and boss every time),
+fight from above with Oathwild's own combat and spells, loot on the floor (slots by level, pools by level band, tiered
+affixes, +skills), the bag with the paper doll and full item cards, the skills screen (a point a level, ranks, gear
+ranks on top), portraits of the real models in the unit frames and the talk window, falling and rising again. Not
+listed on games.radgh.com yet (the lead decides). Not yet played by a person.
+**Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
+for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips
+straight in (tests).
+**Next:** round D2 — the character sheet, ranked passives, a balance sim per class against packs, the level-up card
+naming new skills, stash; then D3 Millbridge (the hub) and the first outdoor zone (`docs/PLAN.md` §9).
+**Parked:** enchanting and item professions (owner); co-op (round D5, on Oathwild's server code); the endless depths
+(round D6, `docs/PLAN.md` §8).
+
+A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
+like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word for word.
+
+## How it is built
+
+| Part | Where | What |
+|---|---|---|
+| The rules | `js/rules/boot.js` | Oathwild's rules engine booted as is (classes, spells, combat, monsters, items, affixes, uniques — imported, never copied) + Deepmark's data beside it; Deepmark's level table and rank layer laid over it in memory |
+| Gear slots by level | `js/rules/slots.js`, `data/slots.json` | five slots at level 1, hands 3, ring 5, neck 8, head 11, second ring 14; shoulders / waist / wrists / back / trinkets later |
+| Loot | `js/rules/loot.js`, `data/loot-pools.json` | Oathwild's `rollShare` on a narrowed view: the band's pool (widens with level), only open slots, a share steered to what the class can use, a magic-or-better floor early |
+| Tiered affixes, +skills | `js/rules/affixes.js`, `data/affix-tiers.json` | every tier unlocked at the item level can roll (higher ones weighted up, lower ones still possible); "+1 to a skill" from item level 4, "+ to a tree" from 12, "+ to all skills" from 24 |
+| Ranked skills | `js/rules/ranks.js`, `data/skill-trees.json`, `data/ranks.json` | three trees a class, every skill an Oathwild spell, a point a level, rank 1-20, gear ranks on top; Oathwild's `castRow` asks `rules.rankLayer` |
+| A hero | `js/rules/hero.js` | Oathwild's `createCharacter` + one class for life + levels taken at once |
+| World map + scaling | `js/rules/zones.js`, `data/world.json` | acts → zones → generated dungeons, rising levels; the endless depths' scaling (no ceiling) |
+| Generated dungeons | `js/rules/briefs.js`, `data/dungeon-themes.json` | a template + seed + level range → a Dungeon Kit brief → `buildDungeon` → the kit's eight checks |
+| One descent | `js/client/play.js` | Oathwild's world sim in the page (20 Hz), the walk grid as the ground, Oathwild's actors / fx / spell looks fed by the sim's events, ground loot |
+| Camera, see-through walls | `js/client/camera.js` | fixed 45° / 56° view, follows the drawn hero; a dithered round window through walls between the camera and the hero |
+| Portraits | `js/client/portraits.js` + Tabard `portrait.js` | the real models as pictures with the game's renderer, cached; hit flinch and low health are CSS |
+| HUD | `js/client/hud.js` | unit frames, skill bar (keys, cooldowns, ranks), draught, experience, numbers, level card, fallen panel, the phone's two sticks |
+| Windows | `js/client/ui.js` | Bag and gear (paper doll, bag, full card with compare + rolls), Skills (trees, ranks), Talk (both portraits, mouth moving), menu |
+| Page | `js/client/main.js`, `index.html`, `css/deepmark.css` | title, hero creator, loading, every input, settings, controls, What's new, credits, Report a bug |
+
+Small options added to shared code, Oathwild unchanged (its rules + world tests: 650 pass): `oathwild/js/rules/spells.js`
+exports `scalePower`; `classes.js castRow` asks `rules.rankLayer`; `client/render/dungeon-draw.js` takes `roof: false`;
+`client/render/loot-bags.js` exports `makeGlow`; Tabard `js/portrait.js` takes any posed model (`{ group }`).
+
+## Controls
+
+Mouse: left click walks / attacks what is under it (hold to keep going, Shift = attack in place), right click = the
+chosen skill at the cursor (Shift-click a skill on the bar to choose it). Keys: WASD (W is up the screen), 1-6 skills,
+Space attack, Shift roll, Q draught, E pick up / talk, Alt every item name, I bag, K skills, Esc menu. Controller: left
+stick walks, right stick aims, RT attacks, X / Y / RB / LB / LT skills, B roll, A pick up, d-pad draught / bag /
+skills, Start menu. Phone: left stick walks, right stick aims and attacks (a tap swings at the nearest foe), skill bar
+above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu → Controls.
+
+## Tests
+
+- `node --test prototypes/deepmark/tests/*.test.mjs` — 19 (+ card line = rolled number, + the pack sim): slots (open by level, only ever open, future never), loot
+  (no drop for a closed slot in 400 kills, pools widen, a moved slot level is read, the first band steers to usable
+  gear), affix tiers (every tier up to the item level rolls and none above, the lowest still rolls at 40, higher weighted
+  but never only, retier keeps the stat), +skills (+all never below 24, +skill never below 4), ranks (power per rank,
+  a point raises the cast row combat uses, tiers / prerequisites / points, gear ranks stack past the cap and never teach),
+  Oathwild unchanged without the layer, zones (rising, floors, depths without a ceiling), generated dungeons
+  (same seed = same brief, the boss is the strongest, the kit's checks pass), every tree skill is a real spell of its class.
+- `node prototypes/deepmark/tests/look.mjs [--desktop|--phone]` — the browser look: title, creator, a descent, W walks up
+  the screen, a fight, loot, bag, skills, talk with both portraits, menu, frame pacing; fails on any console error;
+  shots in `shots/`, numbers in `shots/look-report.json`.
+- `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
+
+## History
+
+- **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
+  top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round 0 card (2026-12-06)
+
+- **Play:** http://localhost:8401/prototypes/deepmark/ (dev; not on stable or games.radgh.com yet — the lead decides).
+- **Checked:** rules 17/17 (`node --test prototypes/deepmark/tests/*.test.mjs`); Oathwild's rules + world suites 650
+  pass with the shared-code options in; browser look desktop 1366×820 + phone 390×780: 0 console errors on both, W
+  walks straight up the screen (100 % along "up"), a real fight with kills and drops, bag / skills / talk / menu
+  opened, frames median 16.7 ms worst 17 ms, no sideways scroll (shots in `shots/`); game-lint clean;
+  prepublish-check: all checks pass (16 modules, all reached).
+- **Not checked:** a real phone (touch sticks driven by script, not fingers; portrait build time on an iPhone), a
+  controller (pad code written, no pad attached), sound, the strict screen walk (`tests/walk.mjs` written, not run —
+  the heavy-job lock was busy with other helpers' runs most of the session), whether it is fun.
+- **Balance (lead review):** `tests/pack-sim.mjs` — a level-1 hero of every class against the first room's pack of 12
+  generated cellars, with a simple bot that never rolls: 11-12 of 12 won per class, 0-0.5 draughts on average
+  (`packScale` 0.45 health / 0.6 damage; ordinary packs led by a thug, the chief only as named or boss; the rogue starts
+  with Fan of Knives, an area skill). `tests/pack.test.mjs` holds it. **Still weak:** the scripted browser look drops a
+  mage beside several packs at once and it can fall there. Loot steering can still hand a mage leather (25 % of rolls
+  are open on purpose). The first portrait of a session costs ~0.15-0.5 s (shader build) — not yet warmed behind the
+  loading curtain. `Report a bug` saves on the device until `deepmark` is on the RGS API's report list (at go-live).
+- **Still to do:** rounds D2-D6 in `docs/PLAN.md` §9 (sheet, ranked passives, hub, outdoor zones, act 1, co-op,
+  endless deep). Nothing the lead asked for round 0 is left out: ranked skills, the rank-up screen and +skills drops are
+  in round 0.
+- **Guessed:** the name Deepmark ("Delve" is banned); every number in slots / bands / tiers / ranks / packScale /
+  camera; one class per hero; loot on the floor; auto attribute points; the scout Tess and the zone and hub names.
+- **Not yet played by a person.**

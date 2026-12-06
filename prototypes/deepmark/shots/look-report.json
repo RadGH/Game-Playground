@@ -1,0 +1,219 @@
+{
+ "at": "2026-12-06T18:41:14.017Z",
+ "runs": {
+  "desktop": {
+   "steps": [
+    {
+     "k": "descent",
+     "seconds": 5.5
+    },
+    {
+     "k": "start",
+     "name": "The Flooded Cellars",
+     "zone": "The Mill Fields",
+     "seed": 81154,
+     "level": 1,
+     "hp": 71,
+     "maxHp": 71,
+     "mp": 44,
+     "at": [
+      45.5,
+      32.8
+     ],
+     "monsters": 32,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "fireball"
+     ],
+     "cam": {
+      "x": 45.45751668864707,
+      "z": 32.798339868807076,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 23,
+      "lx": 0,
+      "lz": 0
+     }
+    },
+    {
+     "k": "W",
+     "before": {
+      "x": 682.9999999999999,
+      "y": 440.3279825029606,
+      "on": true
+     },
+     "after": {
+      "hero": {
+       "x": 683.0000000000006,
+       "y": 440.2152801493989,
+       "on": true
+      },
+      "moved": [
+       42.5,
+       29.9
+      ]
+     },
+     "cam": [
+      42.53957443271579,
+      29.880397612875793
+     ],
+     "metres": 4.2,
+     "alongUp": 1
+    },
+    {
+     "k": "fight",
+     "foe": "Road Thug",
+     "hp": 71,
+     "seen": true,
+     "mp": 44
+    },
+    {
+     "k": "after fight",
+     "mp": 37.57500000000029,
+     "killed": 1,
+     "drops": 1,
+     "hp": 12,
+     "level": 1,
+     "portraits": {
+      "renders": 2,
+      "ms": 489.69999998807907,
+      "last": 25.5,
+      "max": 464.2
+     }
+    },
+    {
+     "k": "talk",
+     "portraits": {
+      "renders": 6,
+      "ms": 895.7999999523163,
+      "last": 24.7,
+      "max": 464.2
+     }
+    },
+    {
+     "k": "frames",
+     "frames": 181,
+     "worst": 17,
+     "median": 16.7
+    },
+    {
+     "k": "sideways scroll",
+     "wide": false
+    }
+   ],
+   "errors": []
+  },
+  "phone": {
+   "steps": [
+    {
+     "k": "descent",
+     "seconds": 3.6
+    },
+    {
+     "k": "start",
+     "name": "The Old Undercroft",
+     "zone": "The Mill Fields",
+     "seed": 18083,
+     "level": 1,
+     "hp": 71,
+     "maxHp": 71,
+     "mp": 44,
+     "at": [
+      33,
+      117
+     ],
+     "monsters": 29,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "fireball"
+     ],
+     "cam": {
+      "x": 33,
+      "z": 117,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 20,
+      "lx": 0,
+      "lz": 0
+     }
+    },
+    {
+     "k": "W",
+     "before": {
+      "x": 195,
+      "y": 423.34354678734314,
+      "on": true
+     },
+     "after": {
+      "hero": {
+       "x": 194.99999999999955,
+       "y": 423.22710323808576,
+       "on": true
+      },
+      "moved": [
+       30,
+       114
+      ]
+     },
+     "cam": [
+      29.988808837679613,
+      113.98880883767961
+     ],
+     "metres": 4.2,
+     "alongUp": 1
+    },
+    {
+     "k": "fight",
+     "foe": "Road Thug",
+     "hp": 64,
+     "seen": true,
+     "mp": 44
+    },
+    {
+     "k": "after fight",
+     "mp": 41.125000000000156,
+     "killed": 1,
+     "drops": 1,
+     "hp": 0,
+     "level": 1,
+     "portraits": {
+      "renders": 2,
+      "ms": 153.69999998807907,
+      "last": 10.9,
+      "max": 142.8
+     }
+    },
+    {
+     "k": "talk",
+     "portraits": {
+      "renders": 6,
+      "ms": 319.5999999642372,
+      "last": 17.3,
+      "max": 142.8
+     }
+    },
+    {
+     "k": "frames",
+     "frames": 181,
+     "worst": 17,
+     "median": 16.7
+    },
+    {
+     "k": "sideways scroll",
+     "wide": false
+    }
+   ],
+   "errors": []
+  }
+ }
+}

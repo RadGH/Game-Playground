@@ -1180,16 +1180,18 @@ the man and the woman alike; the woman's default look has none (any beard can be
 |---|---|
 | `shell` | the beard on the face: top line under the lower lip, round the mouth corners and up the cheek (`cheek`) to the sideburn, down the skin thickening to `lift`, then hanging `drop` below the jaw (`point`: 0 boxed, 2+ pointed) with ragged tips, an underside back to the throat and single hairs at its top edge; `spanMc` / `innerMc` limit it to the chin (goatee) or the cheeks (whiskers); `top: 'jaw'` is a chin strap |
 | `stache` | the moustache under the nose, over the top of the upper lip (the painted talking mouth stays clear), `droop` round the mouth, `curl` = handlebar ends |
-| `chain` | swinging strands from the chin (forked: two tails, braided: a braid) — the hair layer's tails, neck + chest colliders |
-| `curtain` | a swinging sheet from inside the shell's hanging part over the chest (long full beard) |
+| `chain` | swinging strands from under the beard (long full: five tapered strands, forked: two, braided: a braid) — the hair layer's tails. Their rest shape is laid ON the chest at build (`hair.js restOnChest`: down a segment at a time, pushed out of the chest capsules), they skip the neck / head colliders and the chest capsule's round top end round the chin (`cloth.js NECK_T`), a stiff bend: they rest on the chest and sway, no kink |
+| `curtain` | a swinging sheet (kept for data; no style uses it since the lead review — it read as a flat bib) |
 
 Beards (14): stubble (painted only), short beard, full, goatee, moustache, mutton chops, and new: short boxed, long full,
-forked, braided, chin strap, pointed goatee (`van_dyke`), handlebar moustache, side whiskers. Triangles 140–860 on top
+forked, braided, chin strap, pointed goatee (`van_dyke`), handlebar moustache, side whiskers. Triangles 140–1,370 on top
 of the hair (sheet `shots/beards/beards_<body>.png`).
 
 **Headwear.** `js/tabard.js beardRuleOf`: a closed face cover (a visor down, a mask up, a closed great helm) hides the
 beard; any other head item (hoods, mail coifs, open helms, hats, a visor tipped up) trims the beard's triangles that
-would cross the item as worn (`js/hair.js itemVox`, its voxel grid; swinging ones each frame). An item may say
+would cross the item as worn (`js/hair.js itemVox`, its voxel grid; swinging ones each frame); first every still beard
+point past the item is tucked in to 3 mm under it (`tuckBeard`, never into the skin), so the beard goes in under a hood
+or coif instead of ending in a cut (hood 48 → 35 trimmed triangles, coif 63 → 38). An item may say
 `beard: 'hide' | 'trim' | 'keep'` (per body too). A hood hides the hair, not the beard.
 
 **Hair extras** — look field `hairExtra: { id, color }` (`FACE_OPTIONS.hairExtra` / `hairExtraColor`, preset v4):
@@ -1203,7 +1205,11 @@ Measured: `tests/qa-beard.mjs` 4,370 cases (every beard and extra × every head 
 men in beards, everyone with an extra, 2 runs): frame time 16.97 → 18.99 ms mean (95th 33.6 → 36.9), triangles 938k → 949k, draws 1,008 → 1,026 (the +18: men whose hair is hidden under a hood or helm now show a beard — still one mesh), browser memory 961 → 1,016 MB (the shared hair picture now on the page), dress 4.7 → 4.8 s. Far mesh: a long full beard + headband add 322 triangles to it, the headband in its own colour. Draw calls per character unchanged (the beard and the extras are
 in the hair's mesh). `window.__tabardO15Off = 1` turns the volume and the extras off (before numbers).
 
-Weak spots: a long beard's sheet bends forward over the chest a little when the character leans; the beard is rigid
+Lead review (same day): strand bends, largest angle between neighbouring segments at idle (`tests/beard-kink.mjs`), before →
+after: man braided 78° → 31°, forked 78° → 41°, long full 79° (a flat sheet) → 63° (five strands, the bend spread over
+three joints); woman forked 174° → 9°, braided 81° → 37°, long full 179° → 36°.
+
+Weak spots: in an attack swing the strands lean out up to ~55° (they swing); the beard is rigid
 with the head (the face has no jaw bone — the talking mouth is painted), so it does not open with the mouth; a hood or
 coif cuts the beard where it crosses, which can leave a straight cut edge at the item's rim.
 

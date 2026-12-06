@@ -165,9 +165,11 @@ function buildStache(B, K, L, S, kit) {
 function buildChains(B, K, L, S, kit, Ph, shape) {
   const jawTh = jawOf(L);
   for (const ph of S.at || [0]) {
-    const th = jawTh(ph) + 4, s = Math.sign(ph);
+    const th = jawTh(ph) + (S.dth ?? 4), s = Math.sign(ph), d = S.dir || [0.12, -1, 0.4];
+    // hangs down and a little forward along the chest from under the beard; a stiff bend (no kink where it meets the
+    // chest) and a weak pull to that shape, so it rests on the chest and only sways (lead review 2026-12-06)
     kit.buildTail(B, K, { kind: 'tail', at: [[th, ph]], style: S.style || 'tail', length: S.length || 0.12, width: S.width || 0.04, tie: false,
-      dir: [s * 0.18, -1, 0.55], droop: 0.1, lift: S.lift ?? 0.009, segs: S.segs || 6, pull: [0.25, 0.05], bend: 0.6 }, Ph, shape);
+      dir: [s * d[0], d[1], d[2]], droop: S.droop ?? 0.04, lift: S.lift ?? 0.009, segs: S.segs || 7, pull: S.pull || [0.06, 0.012], bend: S.bend ?? 1 }, Ph, shape);
     Ph.chains[Ph.chains.length - 1].beard = true;
   }
 }

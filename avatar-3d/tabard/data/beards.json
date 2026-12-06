@@ -118,17 +118,24 @@
           "kind": "shell",
           "cheek": 1,
           "lift": 0.013,
-          "drop": 0.026,
-          "point": 1,
+          "drop": 0.03,
+          "point": 0.9,
           "tips": 0.008,
-          "fwd": 0.35
+          "fwd": 0.3
         },
         {
-          "kind": "curtain",
-          "span": 0.5,
-          "length": 0.13,
-          "cols": 9,
-          "rows": 6
+          "kind": "chain",
+          "at": [
+            -20,
+            -10,
+            0,
+            10,
+            20
+          ],
+          "style": "tail",
+          "length": 0.11,
+          "width": 0.055,
+          "dth": 2
         },
         {
           "kind": "stache",

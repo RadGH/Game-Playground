@@ -76,7 +76,8 @@ import { weaponKind } from './anims-catalog.js';
 import { markPainted } from '../../../shared/texfilter.js';   // O9: painted pictures follow the Crisp / Smooth setting
 import { napeRoom, napeFrame, napeFlare, hemMargin, envelopeOf, drapeHem, crownRoom, crownLift } from './hat-nape.js';   // O10: room for the nape at the back of head items; O12: draped over the shoulders
 import { bootGeometry, coversToes } from './boot-toes.js';   // O11: boots and shoes smooth the body's toes into a boot toe
-import { beltSeat, seatHolder } from './waist-seat.js';         // O11: the belt sits on the painted waistline
+import { beltSeat, seatHolder } from './waist-seat.js';
+import { createLod, lodOptions } from './lod.js';                 // P2: far-away people cost less         // O11: the belt sits on the painted waistline
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -437,7 +438,10 @@ function sharedPaint(D, body, S, OUT, list, want, pkey, res) {
 /** The face fields face.js paints from (the same look → the same face picture). */
 const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false, assetOverrides = null, pace = null } = {}) {
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false, assetOverrides = null, pace = null, lod = null } = {}) {
+  // lod (P2, js/lod.js): far-away people drawn as two meshes — { far, band, fade, minProp, camera? } or a tier name
+  // ('low' | 'medium' | 'high' → LOD_TIERS). The game tells the distance each frame (setLodDistance) or passes its camera.
+  // Without it nothing changes (Wyrmroad, Fellhost, the dressing room).
   // pace (optional): an async function awaited between the build's heavy steps (clone, face + hair, paint + items) — a
   // game passes "wait for the next frame" so a crowd's bodies are built in small slices, not one long frame each
   // (Oathwild lag reports #261: 100-230 ms per body). Without it the build runs straight through as before.
@@ -1087,6 +1091,18 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   mixer.update(0);                                   // posed now: never drawn in the bind (T) pose for a frame
   for (const [b, q] of calmClean) q.copy(b.quaternion);
 
+  // ---- P2 far LOD: two meshes past lod.far (js/lod.js); every look / gear change rebuilds it when next needed
+  const lodO = lodOptions(lod), lodCam = lod && typeof lod === 'object' ? lod.camera || null : null;
+  const lodCtl = lodO ? createLod({ group, root, bodyMesh: () => bodyMesh, geosets, faceMesh: () => faceMesh, hairMesh: () => layers.hair?.mesh || null,
+    attached: () => attached, bodyMap: () => mat.map }, lodO) : null;
+  let lodDist = 0; const _lp = new THREE.Vector3();
+  const lw = f => !lodCtl ? f : (...a) => {
+    lodCtl.dirty(); const r = f(...a);
+    if (r && typeof r.then === 'function') return r.finally(() => { lodCtl.dirty(); lodCtl.warm(); });   // new gear: its kinds of material warmed too
+    lodCtl.dirty(); return r;
+  };
+  if (lodCtl) lodCtl.warm();
+
   // ---- calm: soften the library's athletic posture after the mixer has posed the bones
   const api = {
     group, root, bones, canvas, body, calm, _mixer: mixer, _flaps: flaps,   // _flaps: swing angles for tests
@@ -1094,18 +1110,20 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get worn() { return { ...worn }; },
     get clip() { return currentName; },
     duration() { return current ? current.getClip().duration : 0; },
-    play, equip, wearSet,
+    play, equip: lw(equip), wearSet: lw(wearSet),
+    /** P2 far LOD: the camera distance (m) this frame; 'near' | 'toFar' | 'far' | 'toNear'; the controller (tests). */
+    setLodDistance(d) { lodDist = d; }, get lodLevel() { return lodCtl ? lodCtl.level : 'near'; }, lod: lodCtl,
     /** Banners: setBanner(banner | code | null, [slots…]?) — the slots (BANNER_SLOTS) that show it; omitted = as before. */
-    setBanner, get banner() { return banner; }, get bannerOn() { return BANNER_SLOTS.filter(s => bannerOn[s]); },
+    setBanner: lw(setBanner), get banner() { return banner; }, get bannerOn() { return BANNER_SLOTS.filter(s => bannerOn[s]); },
     /** Oathwild #214: weapons to the hip / back (true) or in the hands (false); see sheathe() above */
-    sheathe, get sheathed() { return sheathed; },
+    sheathe: lw(sheathe), get sheathed() { return sheathed; },
     /** Display (F12): setDisplay({ showHelm, showCape, faceOpen }) — any of them; live, no rebuild. */
-    setDisplay, get display() { return { ...display }; },
+    setDisplay: lw(setDisplay), get display() { return { ...display }; },
     /** The worn helmet's face cover: { kind: 'visor' | 'mask' | 'fixed', canOpen } or null (an open face). */
     get faceCover() { return faceCoverOf(D, worn.head); },
     get look() { return curLook; },
     /** A Chibi 2.6 look (see above); null = the body's default look. */
-    async setLook(look) { curLook = look; await applyLook(); },
+    async setLook(look) { lodCtl?.dirty(); curLook = look; await applyLook(); lodCtl?.dirty(); lodCtl?.warm(); },
     /** Face expressions (P1c, js/face.js EXPRESSIONS): 'neutral' | 'smile' | 'angry' | 'surprised' | 'sad' | 'closed';
      *  { talk: true } opens and closes the mouth like speech until talk: false. Emotes set their own (anims-extra). */
     setExpression(name, opts = {}) { layers.face?.setExpression?.(name, opts); },
@@ -1114,6 +1132,12 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get talking() { return !!layers.face?.talking; },
     layers,
     update(dt) {
+      let far = false;
+      if (lodCtl) {   // P2: far: no hair / cloth / flaps, and the clip steps every second frame
+        if (lodCam) { group.getWorldPosition(_lp); lodDist = Math.hypot(_lp.x - lodCam.position.x, _lp.z - lodCam.position.z); }
+        far = !lodCtl.update(dt, lodDist);
+        if (far) { dt = lodCtl.mixerStep(dt); if (dt === 0) return; }
+      }
       // three.js only writes a bone when the blended clip value CHANGED since the last frame. A clip held on its last
       // frame (death, lying down) writes nothing, so the calm turn below landed on top of last frame's calm turn and the
       // arms spun round and round (owner 2026-11-23: "getting knocked down the character twirls their arms in
@@ -1145,6 +1169,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         if (w > 0.001) poseHold(Math.min(1, w));
       }
       { const gh = gripHands(); for (const n in FIST) if (gh[n.at(-1)] && bones[n]) bones[n].quaternion.copy(FIST[n]); }   // G5: fists round held items
+      if (far) return;
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
       if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);
@@ -1153,6 +1178,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     },
     /** Cape cloth grid (F4 2026-12-03): 'high' (≈12×16: the player's own character) or 'low' (crowds); rebuilds worn capes. */
     async setClothDetail(d = 'low') {
+      lodCtl?.dirty();
       clothDetail = d === 'high' ? 'high' : 'low';
       if (!cloths.length) return;
       const { createCloth } = await import('./cloth.js');
@@ -1173,6 +1199,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       releaseShared(paintRef); releaseShared(faceRef); paintRef = faceRef = null;
       mixer.stopAllAction(); tex.dispose(); mat.dispose(); matGeo.dispose(); faceTex.dispose(); matFace.dispose(); layers.hair?.dispose(); layers.face?.dispose();
       for (const c of cloths) c.cloth.dispose();
+      lodCtl?.dispose();
     },
   };
   return api;

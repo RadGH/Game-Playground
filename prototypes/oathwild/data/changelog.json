@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-05-far-people-hair-hats",
+   "date": "2026-12-05",
+   "title": "Busy towns run lighter, and hair shows under hats",
+   "items": [
+    "People farther than about 30 metres are now drawn in a lighter way: the whole person in one go instead of a dozen pieces. A busy town like Larkford takes about a tenth less work for the graphics card on Medium, and up close everyone looks exactly as before.",
+    "The change is a quick fade, not a jump, and it waits a few steps before switching back, so walking past someone never makes them flicker.",
+    "Hair under hats, helmets and hoods now looks like real hair: a bob or long hair hangs out from under the brim at the back and sides instead of folding into a flap at the cheek, and short haircuts show their hair at the nape."
+   ]
+  },
+  {
    "id": "2026-12-05-two-blades-knives",
    "date": "2026-12-05",
    "title": "Two blades at a sensible pace, and Fan of Knives throws real knives",

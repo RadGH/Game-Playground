@@ -386,6 +386,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     S.cooldowns = Object.fromEntries(Object.entries(hero.cooldowns || {}).map(([k, v]) => [k, Math.max(0, v - world.t)]));
   }
   function pickUp(id = null) {
+    if (S.dead) return;
     if (Math.hypot(npc.x - hero.x, npc.z - hero.z) < 3.2 && !id) { app.talk(npc); return; }
     const d = id ? drops.get(id) : drops.nearest(hero.x, hero.z, T.pickupMetres);
     if (!d) return;

@@ -1,0 +1,219 @@
+{
+ "at": "2026-12-06T18:32:12.328Z",
+ "runs": {
+  "desktop": {
+   "steps": [
+    {
+     "k": "descent",
+     "seconds": 4.1
+    },
+    {
+     "k": "start",
+     "name": "The Old Undercroft",
+     "zone": "The Mill Fields",
+     "seed": 39415,
+     "level": 1,
+     "hp": 71,
+     "maxHp": 71,
+     "mp": 44,
+     "at": [
+      140.6,
+      81.2
+     ],
+     "monsters": 29,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "fireball"
+     ],
+     "cam": {
+      "x": 140.55171609796668,
+      "z": 81.20412412561215,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 23,
+      "lx": 0,
+      "lz": 0
+     }
+    },
+    {
+     "k": "W",
+     "before": {
+      "x": 683,
+      "y": 440.3279825029593,
+      "on": true
+     },
+     "after": {
+      "hero": {
+       "x": 683,
+       "y": 440.2237391370256,
+       "on": true
+      },
+      "moved": [
+       137.6,
+       78.3
+      ]
+     },
+     "cam": [
+      137.60802927014808,
+      78.2604372977933
+     ],
+     "metres": 4.2,
+     "alongUp": 1
+    },
+    {
+     "k": "fight",
+     "foe": "Cutpurse",
+     "hp": 71,
+     "seen": true,
+     "mp": 44
+    },
+    {
+     "k": "after fight",
+     "mp": 37.42500000000028,
+     "killed": 2,
+     "drops": 4,
+     "hp": 71,
+     "level": 1,
+     "portraits": {
+      "renders": 2,
+      "ms": 481.4000000357628,
+      "last": 17.1,
+      "max": 464.3
+     }
+    },
+    {
+     "k": "talk",
+     "portraits": {
+      "renders": 6,
+      "ms": 864.6000000834465,
+      "last": 21.6,
+      "max": 464.3
+     }
+    },
+    {
+     "k": "frames",
+     "frames": 181,
+     "worst": 17,
+     "median": 16.7
+    },
+    {
+     "k": "sideways scroll",
+     "wide": false
+    }
+   ],
+   "errors": []
+  },
+  "phone": {
+   "steps": [
+    {
+     "k": "descent",
+     "seconds": 3.1
+    },
+    {
+     "k": "start",
+     "name": "The Flooded Cellars",
+     "zone": "The Mill Fields",
+     "seed": 72378,
+     "level": 1,
+     "hp": 71,
+     "maxHp": 71,
+     "mp": 44,
+     "at": [
+      121.6,
+      39.6
+     ],
+     "monsters": 33,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "fireball"
+     ],
+     "cam": {
+      "x": 121.57352686372704,
+      "z": 39.559958847580944,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 20,
+      "lx": 0,
+      "lz": 0
+     }
+    },
+    {
+     "k": "W",
+     "before": {
+      "x": 195.0000000000009,
+      "y": 423.34354678734314,
+      "on": true
+     },
+     "after": {
+      "hero": {
+       "x": 195.00000000000134,
+       "y": 423.22937562551215,
+       "on": true
+      },
+      "moved": [
+       118.3,
+       36.3
+      ]
+     },
+     "cam": [
+      118.30259597560011,
+      36.28902795945403
+     ],
+     "metres": 4.7,
+     "alongUp": 1
+    },
+    {
+     "k": "fight",
+     "foe": "Bandit Crossbowman",
+     "hp": 55,
+     "seen": true,
+     "mp": 44
+    },
+    {
+     "k": "after fight",
+     "mp": 43.15000000000023,
+     "killed": 4,
+     "drops": 6,
+     "hp": 0,
+     "level": 1,
+     "portraits": {
+      "renders": 2,
+      "ms": 162.30000001192093,
+      "last": 18.1,
+      "max": 144.2
+     }
+    },
+    {
+     "k": "talk",
+     "portraits": {
+      "renders": 6,
+      "ms": 465.4000000357628,
+      "last": 17.6,
+      "max": 259.1
+     }
+    },
+    {
+     "k": "frames",
+     "frames": 181,
+     "worst": 17,
+     "median": 16.7
+    },
+    {
+     "k": "sideways scroll",
+     "wide": false
+    }
+   ],
+   "errors": []
+  }
+ }
+}

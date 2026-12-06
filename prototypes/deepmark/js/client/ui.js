@@ -159,7 +159,7 @@ export function createUi(app) {
   // ---------------------------------------------------------------- Talk (both portraits; the speaker's mouth moves while the words type)
   async function talk(npc) {
     const p = P(); if (!p) return;
-    const T = app.talkData?.[npc.id]; if (!T) return;
+    const T = app.talkData?.[npc.id]; if (!T || p.S.dead) return;   // (never from the floor: the portrait is the body as it stands)
     app.paused = true;
     let node = T.nodes[T.start], li = 0, typed = 0, timer = 0, mouth = 0;
     const fill = s => s.replace('{boss}', p.S.bossName || bossName()).replace('{place}', p.S.name).replace('{name}', p.char.name);

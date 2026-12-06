@@ -176,7 +176,11 @@ renderer (no second WebGL context) — the real models, so it is not a 2D avatar
   listener dimmed.
 - **Cost**: a picture is made again only when the look or gear changes (hero), once per kind (monsters: every road thug
   shares one), and every ~90 ms while words type. A hit flinch and the low-health tint are CSS on top, never a render.
-  Measured in the browser look (`tests/look.mjs`, `gameEye.state().portraits`: renders, last / max ms).
+  Measured in the browser look (`tests/look.mjs`, `gameEye.state().portraits`), 2026-12-06 on this PC (RTX 3080 Ti):
+  the first picture of a session ~460 ms on a desktop page / ~140-260 ms on a 390 x 780 phone page (the portrait
+  scene's shaders being built — once), then 17-22 ms a picture on both; a talk of 2 lines made 6 pictures (each face
+  and mouth shape once, then reused while the words type). **Not measured: a real phone** (the owner's iPhone) — the
+  first-picture build is the risk; warm it behind the loading curtain if it shows.
 
 ## §7 The world map (mostly linear, rising in level)
 

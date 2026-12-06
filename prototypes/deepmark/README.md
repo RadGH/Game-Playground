@@ -67,3 +67,25 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round 0 card (2026-12-06)
+
+- **Play:** http://localhost:8401/prototypes/deepmark/ (dev; not on stable or games.radgh.com yet — the lead decides).
+- **Checked:** rules 17/17 (`node --test prototypes/deepmark/tests/*.test.mjs`); Oathwild's rules + world suites 650
+  pass with the shared-code options in; browser look desktop 1366×820 + phone 390×780: 0 console errors on both, W
+  walks straight up the screen (100 % along "up"), a real fight with kills and drops, bag / skills / talk / menu
+  opened, frames median 16.7 ms worst 17 ms, no sideways scroll (shots in `shots/`); game-lint clean;
+  prepublish-check: all checks pass (16 modules, all reached).
+- **Not checked:** a real phone (touch sticks driven by script, not fingers; portrait build time on an iPhone), a
+  controller (pad code written, no pad attached), sound, the strict screen walk (`tests/walk.mjs` written, not run —
+  the heavy-job lock was busy with other helpers' runs most of the session), whether it is fun.
+- **Still broken / weak:** pack balance is a first guess (`data/world.json packScale`): the phone look's mage died to a
+  bandit pack after killing four; a per-class pack sim is D2. Loot steering can still hand a mage leather (25 % of rolls
+  are open on purpose). The first portrait of a session costs ~0.15-0.5 s (shader build) — not yet warmed behind the
+  loading curtain. `Report a bug` saves on the device until `deepmark` is on the RGS API's report list (at go-live).
+- **Still to do:** rounds D2-D6 in `docs/PLAN.md` §9 (sheet, ranked passives, hub, outdoor zones, act 1, co-op,
+  endless deep). Nothing the lead asked for round 0 is left out: ranked skills, the rank-up screen and +skills drops are
+  in round 0.
+- **Guessed:** the name Deepmark ("Delve" is banned); every number in slots / bands / tiers / ranks / packScale /
+  camera; one class per hero; loot on the floor; auto attribute points; the scout Tess and the zone and hub names.
+- **Not yet played by a person.**

@@ -47,57 +47,57 @@ const job = (...a) => a.map(x => 'job:' + x), role = (...a) => a.map(x => 'role:
 add('smith', 'trade', 'Blacksmith', {
   paint: `a village blacksmith's work clothes: a coarse oatmeal linen shirt with the sleeves rolled up above the elbow ${BARE}; over it a heavy dark brown leather smith's apron from the chest to the knees, scorched and scuffed, with a neck strap, a riveted pocket and ties at the waist, painted tight to the body and legs; dark grey wool trousers below; heavy black leather work boots with laces and thick soles. ${TIGHT}`,
   pieces: { chest: ['trade_smith_apron', "Smith's leather apron"], legs: ['trade_smith_trousers', 'Grey work trousers'], feet: ['trade_smith_boots', 'Heavy work boots'] },
-  hat: 'hat_trade_smith', tool: 'tool_hammer', roles: [...job('smith', 'mechanic'), ...word('forge', 'smithy', 'anvil', 'armourer', 'armorer')], colours: ['brown', 'charcoal'],
+  hat: 'hat_trade_smith', tool: 'tool_hammer', roles: [...job('blacksmith'), ...job('smith', 'mechanic'), ...word('forge', 'smithy', 'anvil', 'armourer', 'armorer')], colours: ['brown', 'charcoal'],
 });
 add('baker', 'trade', 'Baker', {
   paint: `a village baker's clothes: a cream linen shirt with the sleeves rolled to the elbow ${BARE}, dusted with flour; a long white cotton apron from the chest to below the knees with a bib, a neck strap and ties at the waist, a few soft flour smudges, painted tight to the body and legs; soft brown wool trousers below; plain brown leather shoes. ${TIGHT}`,
   pieces: { chest: ['trade_baker_shirt', "Baker's apron"], legs: ['trade_baker_trousers', 'Brown wool trousers', { boxes: trousers }], feet: ['trade_baker_shoes', 'Brown leather shoes', { boxes: B.feet }] },
-  hat: 'hat_trade_baker', tool: 'tool_pin', roles: [...word('bake', 'baker', 'bakery', 'bread', 'mill')], colours: ['oat', 'sky'],
+  hat: 'hat_trade_baker', tool: 'tool_pin', roles: [...job('baker', 'miller'), ...word('bake', 'baker', 'bakery', 'bread', 'mill')], colours: ['oat', 'sky'],
 });
 add('cook', 'trade', 'Cook', {
   paint: `an inn cook's clothes: a short-sleeved russet red wool kirtle-tunic to the hips with the sleeves to just above the elbow ${BARE}; a cream canvas half apron from the waist to the knees with a big front pocket and food stains, painted tight to the legs; dark olive wool trousers; plain dark brown leather shoes. A plain cloth band at the waist.`,
   pieces: { chest: ['trade_cook_tunic', "Cook's tunic"], legs: ['trade_cook_apron', 'Half apron and trousers', { boxes: trousers }], feet: ['trade_cook_shoes', 'Kitchen shoes', { boxes: B.feet }] },
-  hat: 'hat_trade_cook', tool: 'tool_ladle', roles: [...job('innkeeper'), ...word('kitchen', 'cook', 'tavern')], colours: ['moss', 'teal'],
+  hat: 'hat_trade_cook', tool: 'tool_ladle', roles: [...job('cook'), ...job('innkeeper'), ...word('kitchen', 'cook', 'tavern')], colours: ['moss', 'teal'],
 });
 add('merchant', 'trade', 'Merchant', {
   paint: `a prosperous town merchant's clothes: a long-sleeved deep teal wool doublet to the hips, buttoned down the front with brass buttons, padded rolls at the shoulders and gold trim at the collar and cuffs, long sleeves to the wrist; a wide mustard-yellow silk sash round the waist with a leather coin purse painted at the hip; dark brown wool hose; soft tan leather ankle boots with turned-down tops. ${TIGHT}`,
   pieces: { chest: ['trade_merchant_doublet', "Merchant's doublet", { boxes: sleeves }], legs: ['trade_merchant_hose', 'Brown wool hose'], feet: ['trade_merchant_boots', 'Soft ankle boots'] },
-  hat: 'hat_trade_merchant', off: 'wpn_tome_folio', roles: [...job('trader', 'shopkeeper'), ...word('market', 'merchant')], colours: ['plum', 'red', 'forest'],
+  hat: 'hat_trade_merchant', off: 'wpn_tome_folio', roles: [...job('merchant'), ...job('trader', 'shopkeeper'), ...word('market', 'merchant')], colours: ['plum', 'red', 'forest'],
 });
 add('noble', 'trade', 'Noble (doublet)', {
   paint: `a wealthy noble's fine clothes (not armour): a rich crimson velvet doublet with gold embroidered vines down the front and round the collar, slashed puffed upper sleeves showing cream silk underneath, long fitted sleeves to the wrist with gold-trimmed cuffs; a narrow gold chain painted across the chest; fine black silk hose; polished black leather knee boots with gold buckles. ${TIGHT}`,
   pieces: { chest: ['trade_noble_doublet', "Noble's velvet doublet", { boxes: sleeves }], legs: ['trade_noble_hose', 'Fine silk hose'], feet: ['trade_noble_boots', 'Polished knee boots', { tall: true }] },
-  hat: 'hat_trade_noble', roles: [...word('manor', 'hall', 'keep', 'castle', 'noble'), ...role('elder')], colours: ['navy', 'forest'],
+  hat: 'hat_trade_noble', roles: [...job('noble'), ...word('manor', 'hall', 'keep', 'castle', 'noble'), ...role('elder')], colours: ['navy', 'forest'],
 });
 add('noblegown', 'trade', 'Noble (gown)', { dress: true,
   paint: `a wealthy noble's gown (not armour): a long deep blue velvet gown with a fitted bodice, a square neckline edged in gold braid, gold embroidered flowers down the front, long fitted sleeves to the wrist with gold-trimmed cuffs; a thin gold girdle painted at the waist; the gown's ${SKIRT}, with a gold hem band at the ankles; soft cream silk slippers.`,
   pieces: { chest: ['trade_noble_gown', "Noble's velvet gown", { ...ROBE, boxes: robeSleeves }], feet: ['trade_noble_slippers', 'Silk slippers', { boxes: B.feet }] },
-  hat: 'hat_trade_noble', robe: true, roles: [...word('manor', 'hall', 'keep', 'castle', 'noble'), ...role('elder')], colours: ['red', 'plum', 'forest'],
+  hat: 'hat_trade_noble', robe: true, roles: [...job('noble'), ...word('manor', 'hall', 'keep', 'castle', 'noble'), ...role('elder')], colours: ['red', 'plum', 'forest'],
 });
 add('scholar', 'trade', 'Scholar', {
   paint: `a town scholar's or scribe's clothes: a long charcoal-black wool scholar's gown, open at the front over a dark red waistcoat, wide sleeves to the wrist with ink-stained cuffs, a narrow white collar band; the gown's ${SKIRT}; plain black leather shoes.`,
   pieces: { chest: ['trade_scholar_gown', "Scholar's gown", { ...ROBE, boxes: robeSleeves }], feet: ['trade_scholar_shoes', 'Black shoes', { boxes: B.feet }] },
-  hat: 'hat_trade_scholar', tool: 'tool_quill', off: 'wpn_tome_codex', robe: true, roles: [...job('clerk'), ...word('library', 'school', 'archive', 'scribe', 'hall')], colours: ['navy', 'brown'],
+  hat: 'hat_trade_scholar', tool: 'tool_quill', off: 'wpn_tome_codex', robe: true, roles: [...job('scholar', 'mage'), ...job('clerk'), ...word('library', 'school', 'archive', 'scribe', 'hall')], colours: ['navy', 'brown'],
 });
 add('bard', 'trade', 'Bard', {
   paint: `a travelling minstrel's bright clothes: a parti-coloured doublet, the left half golden yellow and the right half scarlet red, with puffed upper sleeves, long sleeves to the wrist and a row of small brass buttons; parti-coloured hose, the left leg scarlet red and the right leg golden yellow; soft green suede boots to the ankle with pointed toes. ${TIGHT}`,
   pieces: { chest: ['trade_bard_doublet', "Minstrel's doublet", { boxes: sleeves }], legs: ['trade_bard_hose', 'Parti-coloured hose'], feet: ['trade_bard_boots', 'Pointed suede boots'] },
-  hat: 'hat_trade_bard', tool: 'tool_lute', roles: [...word('theatre', 'stage', 'bard', 'inn', 'saloon')], colours: ['teal', 'plum'],
+  hat: 'hat_trade_bard', tool: 'tool_lute', roles: [...job('bard', 'minstrel'), ...word('theatre', 'stage', 'bard', 'inn', 'saloon')], colours: ['teal', 'plum'],
 });
 add('sailor', 'trade', 'Sailor', {
   paint: `a dockhand's or sailor's clothes: a loose cream canvas shirt with a laced V neck and the sleeves rolled to the elbow ${BARE}, worn over a navy and white striped undershirt showing at the neck; wide tarred dark blue canvas breeches to below the knee, then bare shins; worn black leather shoes with brass buckles. A rope tied as a belt. ${TIGHT}`,
   pieces: { chest: ['trade_sailor_shirt', "Sailor's canvas shirt"], legs: ['trade_sailor_breeches', 'Tarred breeches'], feet: ['trade_sailor_shoes', 'Buckled shoes'] },
-  hat: 'hat_trade_sailor', roles: [...word('dock', 'harbour', 'harbor', 'pier', 'quay', 'ship', 'warehouse')], colours: ['red', 'slate'],
+  hat: 'hat_trade_sailor', roles: [...job('sailor'), ...word('dock', 'harbour', 'harbor', 'pier', 'quay', 'ship', 'warehouse')], colours: ['red', 'slate'],
 });
 add('miner', 'trade', 'Miner', {
   paint: `a miner's work clothes: a heavy rust-brown wool tunic to the hips with long sleeves to the wrist, smudged with coal dust and grey rock dust; thick leather knee pads painted on dark grey canvas trousers; sturdy dark leather work gloves; heavy hobnailed brown boots to mid-calf. ${NOBELT} ${TIGHT}`,
   pieces: { chest: ['trade_miner_tunic', "Miner's tunic", { boxes: sleeves }], hands: ['trade_miner_gloves', "Miner's gloves", { boxes: B.hands }], legs: ['trade_miner_trousers', 'Padded work trousers'], feet: ['trade_miner_boots', 'Hobnailed boots'] },
-  hat: 'hat_trade_miner', tool: 'tool_pick', off: 'wpn_lantern_tinwork', belt: 'belt_farm_tool', roles: [...role('labourer'), ...word('mine', 'quarry', 'pit')], colours: ['slate', 'mustard'],
+  hat: 'hat_trade_miner', tool: 'tool_pick', off: 'wpn_lantern_tinwork', belt: 'belt_farm_tool', roles: [...job('miner'), ...role('labourer'), ...word('mine', 'quarry', 'pit')], colours: ['slate', 'mustard'],
 });
 add('hunter', 'trade', 'Hunter', {
   paint: `a hunter's and trapper's clothes: a fitted forest-green wool tunic with long sleeves to the wrist, a brown leather jerkin laced over it, grey fur trim at the jerkin's collar and edges; brown leather bracers painted on the forearms; tan buckskin trousers; soft brown leather boots to just under the knee with fur at the tops. ${NOBELT} ${TIGHT}`,
   pieces: { chest: ['trade_hunter_jerkin', "Hunter's jerkin", { boxes: sleeves }], legs: ['trade_hunter_trousers', 'Buckskin trousers'], feet: ['trade_hunter_boots', 'Fur-topped boots', { tall: true }] },
-  hat: 'hat_trade_hunter', tool: 'wpn_bow_yew', off: 'wpn_quiver_hunt', belt: 'belt_farm_leather', roles: [...word('hunt', 'trap', 'lodge', 'tannery', 'furrier')], colours: ['brown', 'moss'],
+  hat: 'hat_trade_hunter', tool: 'wpn_bow_yew', off: 'wpn_quiver_hunt', belt: 'belt_farm_leather', roles: [...job('hunter'), ...word('hunt', 'trap', 'lodge', 'tannery', 'furrier')], colours: ['brown', 'moss'],
 });
 add('guard', 'trade', 'Town guard', {
   paint: `a town watchman's light uniform (no metal armour): a padded cream quilted gambeson with long sleeves to the wrist, and over it a short sleeveless surcoat in the town's colours — the left half royal blue, the right half golden yellow — with a simple white tower badge on the chest; brown leather gloves; dark blue wool trousers; black leather boots to the knee. ${NOBELT} ${TIGHT}`,
@@ -107,12 +107,12 @@ add('guard', 'trade', 'Town guard', {
 add('courier', 'trade', 'Courier', {
   paint: `a town courier's travelling clothes: a short sky-blue wool riding tunic to the hips with long sleeves to the wrist and a white courier's badge (a white feather) on the chest; a brown leather satchel strap painted diagonally across the chest from the right shoulder to the left hip; fawn wool trousers; tall tan leather riding boots to under the knee. ${NOBELT} ${TIGHT}`,
   pieces: { chest: ['trade_courier_tunic', "Courier's tunic", { boxes: sleeves }], legs: ['trade_courier_trousers', 'Fawn trousers'], feet: ['trade_courier_boots', 'Riding boots', { tall: true }] },
-  hat: 'hat_trade_courier', tool: 'tool_scroll', belt: 'belt_farm_leather', roles: [...word('post', 'mail', 'courier', 'notice')], colours: ['red', 'forest'],
+  hat: 'hat_trade_courier', tool: 'tool_scroll', belt: 'belt_farm_leather', roles: [...job('courier'), ...word('post', 'mail', 'courier', 'notice')], colours: ['red', 'forest'],
 });
 add('beggar', 'trade', 'Vagabond', {
   paint: `a poor vagabond's worn clothes: a ragged, much-patched greyish-brown wool tunic to the hips with frayed long sleeves to the wrist and mismatched square patches in faded green and rust; torn grey-brown trousers patched at the knees; dirty cloth foot-wraps tied with string over worn sandals. A frayed rope tied at the waist. ${TIGHT}`,
   pieces: { chest: ['trade_beggar_tunic', 'Patched tunic', { boxes: sleeves }], legs: ['trade_beggar_trousers', 'Torn trousers'], feet: ['trade_beggar_wraps', 'Foot-wraps', { toes: true }] },
-  hat: 'hood_trade_beggar', tool: 'tool_stick', roles: [...role('labourer'), ...word('alley', 'gate')], colours: ['slate'],
+  hat: 'hood_trade_beggar', tool: 'tool_stick', roles: [...job('vagabond'), ...role('labourer'), ...word('alley', 'gate')], colours: ['slate'],
 });
 
 // ---- professions: reskins of existing paintings (recoloured; no new painting)
@@ -121,19 +121,19 @@ add('innkeeper', 'trade', 'Innkeeper', { from: 'farm_apron', recolour: [{ pick: 
 add('priest', 'trade', 'Priest', { from: 'sunmantle_robe', recolour: [{ pick: [220, 120, 40], to: 'oat' }], pieces: { chest: ['trade_priest_robe', 'Priestly robe', { ...ROBE }], hands: ['trade_priest_hands', 'Priestly gloves'], legs: ['trade_priest_legs', 'Priestly leggings'], feet: ['trade_priest_shoes', 'Priestly shoes'] },
   legsFrom: 'sunmantle', hat: 'hat_trade_priest', off: 'wpn_tome_codex', robe: true, roles: [...job('priest'), ...word('chapel', 'shrine', 'temple', 'church')], colours: ['plum', 'sky'] });
 add('monk', 'trade', 'Monk', { from: 'pilgrim_robe_wool', recolour: [{ pick: [112, 100, 84], to: 'brown' }], pieces: { chest: ['trade_monk_robe', "Monk's habit", { ...ROBE }], hands: ['trade_monk_hands', 'Wool hand-wraps'], legs: ['trade_monk_legs', 'Wool leggings'], feet: ['trade_monk_shoes', 'Sandals', { toes: true }] },
-  legsFrom: 'pilgrim_wool', hat: 'hood_pilgrim', off: 'wpn_tome_folio', robe: true, roles: [...job('priest'), ...word('abbey', 'chapel', 'monastery')], colours: ['charcoal', 'oat'] });
+  legsFrom: 'pilgrim_wool', hat: 'hood_pilgrim', off: 'wpn_tome_folio', robe: true, roles: [...job('monk'), ...job('priest'), ...word('abbey', 'chapel', 'monastery')], colours: ['charcoal', 'oat'] });
 add('healer', 'trade', 'Herbalist', { from: 'farm_smock', recolour: [{ to: 'forest' }], pieces: { chest: ['trade_healer_smock', "Herbalist's smock", { boxes: sleeves }], hands: ['trade_healer_gloves', 'Gardening gloves', { boxes: B.hands }], legs: ['trade_healer_trousers', 'Trousers with knee pads'], feet: ['trade_healer_boots', 'Ankle boots'] },
-  hat: 'hat_town_headscarf', tool: 'tool_basket', roles: [...job('healer'), ...word('clinic', 'healer', 'herb', 'apothecary', 'garden', 'alchemist')], colours: ['teal', 'plum'] });
+  hat: 'hat_town_headscarf', tool: 'tool_basket', roles: [...job('herbalist'), ...job('healer'), ...word('clinic', 'healer', 'herb', 'apothecary', 'garden', 'alchemist')], colours: ['teal', 'plum'] });
 add('fisher', 'trade', 'Fisher', { from: 'farm_sweater', recolour: [{ pick: [222, 212, 188], to: 'navy', strict: true }], pieces: { chest: ['trade_fisher_sweater', "Fisher's knit sweater", { boxes: sleeves }], legs: ['trade_fisher_trousers', 'Canvas trousers'], feet: ['trade_fisher_boots', 'Pull-on boots'] },
-  hat: 'hat_trade_sailor_teal', tool: 'tool_net', roles: [...role('labourer'), ...word('fish', 'pond', 'river', 'dock', 'harbour')], colours: ['oat', 'forest'] });
+  hat: 'hat_trade_sailor_teal', tool: 'tool_net', roles: [...job('fisher'), ...role('labourer'), ...word('fish', 'pond', 'river', 'dock', 'harbour')], colours: ['oat', 'forest'] });
 add('woodcutter', 'trade', 'Woodcutter', { from: 'farm_flannel', recolour: [{ pick: [170, 40, 35], to: 'rust' }], pieces: { chest: ['trade_woodcutter_shirt', "Woodcutter's check shirt", { boxes: sleeves }], legs: ['trade_woodcutter_trousers', 'Work trousers'], feet: ['trade_woodcutter_boots', 'Work boots'] },
-  hat: 'hat_farm_beanie', tool: 'tool_axe', belt: 'belt_farm_leather', roles: [...job('carpenter'), ...role('labourer'), ...word('lumber', 'saw', 'wood', 'mill', 'cooper', 'charcoal')], colours: ['red', 'mustard'] });
+  hat: 'hat_farm_beanie', tool: 'tool_axe', belt: 'belt_farm_leather', roles: [...job('woodcutter'), ...job('carpenter'), ...role('labourer'), ...word('lumber', 'saw', 'wood', 'mill', 'cooper', 'charcoal')], colours: ['red', 'mustard'] });
 add('groom', 'trade', 'Stablehand', { from: 'farm_braces', recolour: [{ to: 'denim' }], pieces: { chest: ['trade_groom_shirt', 'Shirt and braces'], legs: ['trade_groom_trousers', 'Brown wool trousers'], feet: ['trade_groom_boots', 'Hobnail boots'] },
-  hat: 'hat_farm_flatcap', tool: 'tool_fork', roles: [...job('groom'), ...word('stable', 'barn', 'paddock')], colours: ['brown', 'slate'] });
+  hat: 'hat_farm_flatcap', tool: 'tool_fork', roles: [...job('stablemaster'), ...job('groom'), ...word('stable', 'barn', 'paddock')], colours: ['brown', 'slate'] });
 add('tailor', 'trade', 'Tailor', { from: 'farm_waistcoat', recolour: [{ pick: [120, 80, 50], to: 'plum' }], pieces: { chest: ['trade_tailor_waistcoat', "Tailor's waistcoat"], legs: ['trade_tailor_trousers', "Tailor's trousers", { boxes: trousers }], feet: ['trade_tailor_shoes', 'Polished shoes', { boxes: B.feet }] },
-  hat: 'glasses_half', tool: 'tool_shears', roles: [...word('tailor', 'cloth', 'weaver', 'draper', 'loom')], colours: ['teal', 'navy'] });
+  hat: 'glasses_half', tool: 'tool_shears', roles: [...job('tailor', 'weaver'), ...word('tailor', 'cloth', 'weaver', 'draper', 'loom')], colours: ['teal', 'navy'] });
 add('shepherd', 'trade', 'Shepherd', { from: 'farm_jerkin', recolour: [{ pick: [190, 160, 110], to: 'oat' }], pieces: { chest: ['trade_shepherd_jerkin', "Shepherd's jerkin", { boxes: sleeves }], hands: ['trade_shepherd_gloves', 'Leather gloves', { boxes: B.hands }], legs: ['trade_shepherd_trousers', 'Corduroy trousers'], feet: ['trade_shepherd_boots', 'Laced ankle boots'] },
-  hat: 'hat_farm_straw', tool: 'tool_crook', roles: [...job('farmer'), ...role('labourer'), ...word('farm', 'field', 'pasture', 'pen', 'fold')], colours: ['moss', 'rust'] });
+  hat: 'hat_farm_straw', tool: 'tool_crook', roles: [...job('shepherd'), ...job('farmer'), ...role('labourer'), ...word('farm', 'field', 'pasture', 'pen', 'fold')], colours: ['moss', 'rust'] });
 
 // ---- regular town clothes: new paintings
 add('tunic', 'town', 'Belted wool tunic', {

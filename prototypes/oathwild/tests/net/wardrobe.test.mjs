@@ -82,3 +82,41 @@ test("the innkeeper's mirror opens the wardrobe (talk option → service 'mirror
   const r = QS.choose(book, rules, ws, inn.id, opt.id, { ...ctx, pick: 0, rng: null });
   assert.equal(r.open?.kind, 'mirror');
 });
+
+test('O14b town clothes: picked in the wardrobe, switched with act display { town }, seen by others, the gear and sheet untouched', async () => {
+  const env = await setup();
+  const ann = env.client('Ann');
+  await ann.send({ t: 'hello', v: PROTOCOL, device: 'dev-ann-00000003' });
+  const def = classDef(env.rules, 'warrior');
+  const look0 = { body: 'male', hair: { id: 'short', color: '#3b2618' } };
+  await ann.send({ t: 'charNew', name: 'Ann', cls: 'warrior', background: 'farmhand', attributes: suggestedSpread(env.rules, def.primary.slice(0, 3)), look: look0 });
+  const made = ann.last('chars').made;
+  await ann.send({ t: 'worldNew', name: 'Town world', public: true });
+  const code = ann.last('worlds').made;
+  await ann.send({ t: 'join', code, char: made });
+  const bea = await env.player('Bea', { code });
+  env.run(0.5);
+  const annId = ann.last('enter').you;
+  const lookOf = c => { let L = null; for (const m of c.box) for (const u of [...(m.add || []), ...(m.units || [])]) if (u?.id === annId && u.look) L = u.look; return L; };
+  const gearBefore = JSON.stringify(ann.last('me').char.gear);
+  // the wardrobe: the bard's outfit in teal with a felt hat, worn
+  const look = { ...ann.last('me').char.look, town: { id: 'trade_bard', colour: 'teal', hat: 'hat_town_felt' }, townOn: true };
+  await ann.send({ t: 'act', a: 'wardrobe', look });
+  env.run(0.5);
+  assert.deepEqual(lookOf(bea).town, { id: 'trade_bard', colour: 'teal', hat: 'hat_town_felt' });
+  assert.equal(lookOf(bea).townOn, true, 'Bea sees the town clothes');
+  assert.equal(ann.last('me').char.look.townOn, true, 'saved on the character');
+  // the switch (Settings / the wardrobe's Show armour): off, then on again — the outfit stays picked
+  await ann.send({ t: 'act', a: 'display', town: false });
+  env.run(0.5);
+  assert.ok(!lookOf(bea).townOn, 'Bea sees the armour again'); assert.equal(lookOf(bea).town.id, 'trade_bard');
+  await ann.send({ t: 'act', a: 'display', town: true });
+  env.run(0.5);
+  assert.equal(lookOf(bea).townOn, true);
+  assert.equal(JSON.stringify(ann.last('me').char.gear), gearBefore, 'the armour stays as equipped');
+  // junk: an outfit id that is not an id is dropped with its switch
+  await ann.send({ t: 'act', a: 'wardrobe', look: { ...look, town: { id: '<script>' } } });
+  env.run(0.3);
+  const j = ann.last('me').char.look;
+  assert.ok(!('town' in j) && !('townOn' in j));
+});

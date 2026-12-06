@@ -7,6 +7,7 @@
    "category": "trade",
    "set": "trade_smith",
    "roles": [
+    "job:blacksmith",
     "job:smith",
     "job:mechanic",
     "word:forge",
@@ -26,6 +27,8 @@
    "category": "trade",
    "set": "trade_baker",
    "roles": [
+    "job:baker",
+    "job:miller",
     "word:bake",
     "word:baker",
     "word:bakery",
@@ -43,6 +46,7 @@
    "category": "trade",
    "set": "trade_cook",
    "roles": [
+    "job:cook",
     "job:innkeeper",
     "word:kitchen",
     "word:cook",
@@ -59,6 +63,7 @@
    "category": "trade",
    "set": "trade_merchant",
    "roles": [
+    "job:merchant",
     "job:trader",
     "job:shopkeeper",
     "word:market",
@@ -76,6 +81,7 @@
    "category": "trade",
    "set": "trade_noble",
    "roles": [
+    "job:noble",
     "word:manor",
     "word:hall",
     "word:keep",
@@ -94,6 +100,7 @@
    "category": "trade",
    "set": "trade_noblegown",
    "roles": [
+    "job:noble",
     "word:manor",
     "word:hall",
     "word:keep",
@@ -114,6 +121,8 @@
    "category": "trade",
    "set": "trade_scholar",
    "roles": [
+    "job:scholar",
+    "job:mage",
     "job:clerk",
     "word:library",
     "word:school",
@@ -132,6 +141,8 @@
    "category": "trade",
    "set": "trade_bard",
    "roles": [
+    "job:bard",
+    "job:minstrel",
     "word:theatre",
     "word:stage",
     "word:bard",
@@ -149,6 +160,7 @@
    "category": "trade",
    "set": "trade_sailor",
    "roles": [
+    "job:sailor",
     "word:dock",
     "word:harbour",
     "word:harbor",
@@ -168,6 +180,7 @@
    "category": "trade",
    "set": "trade_miner",
    "roles": [
+    "job:miner",
     "role:labourer",
     "word:mine",
     "word:quarry",
@@ -184,6 +197,7 @@
    "category": "trade",
    "set": "trade_hunter",
    "roles": [
+    "job:hunter",
     "word:hunt",
     "word:trap",
     "word:lodge",
@@ -219,6 +233,7 @@
    "category": "trade",
    "set": "trade_courier",
    "roles": [
+    "job:courier",
     "word:post",
     "word:mail",
     "word:courier",
@@ -235,6 +250,7 @@
    "category": "trade",
    "set": "trade_beggar",
    "roles": [
+    "job:vagabond",
     "role:labourer",
     "word:alley",
     "word:gate"
@@ -284,6 +300,7 @@
    "category": "trade",
    "set": "trade_monk",
    "roles": [
+    "job:monk",
     "job:priest",
     "word:abbey",
     "word:chapel",
@@ -301,6 +318,7 @@
    "category": "trade",
    "set": "trade_healer",
    "roles": [
+    "job:herbalist",
     "job:healer",
     "word:clinic",
     "word:healer",
@@ -321,6 +339,7 @@
    "category": "trade",
    "set": "trade_fisher",
    "roles": [
+    "job:fisher",
     "role:labourer",
     "word:fish",
     "word:pond",
@@ -340,6 +359,7 @@
    "category": "trade",
    "set": "trade_woodcutter",
    "roles": [
+    "job:woodcutter",
     "job:carpenter",
     "role:labourer",
     "word:lumber",
@@ -361,6 +381,7 @@
    "category": "trade",
    "set": "trade_groom",
    "roles": [
+    "job:stablemaster",
     "job:groom",
     "word:stable",
     "word:barn",
@@ -378,6 +399,8 @@
    "category": "trade",
    "set": "trade_tailor",
    "roles": [
+    "job:tailor",
+    "job:weaver",
     "word:tailor",
     "word:cloth",
     "word:weaver",
@@ -396,6 +419,7 @@
    "category": "trade",
    "set": "trade_shepherd",
    "roles": [
+    "job:shepherd",
     "job:farmer",
     "role:labourer",
     "word:farm",
@@ -636,15 +660,30 @@
  },
  "dress": {
   "jobs": {
+   "blacksmith": [
+    "trade_smith"
+   ],
    "smith": [
     "trade_smith"
    ],
    "mechanic": [
     "trade_smith"
    ],
+   "baker": [
+    "trade_baker"
+   ],
+   "miller": [
+    "trade_baker"
+   ],
+   "cook": [
+    "trade_cook"
+   ],
    "innkeeper": [
     "trade_cook",
     "trade_innkeeper"
+   ],
+   "merchant": [
+    "trade_merchant"
    ],
    "trader": [
     "trade_merchant",
@@ -658,8 +697,33 @@
     "town_longcoat",
     "town_laced"
    ],
+   "noble": [
+    "trade_noble",
+    "trade_noblegown"
+   ],
+   "scholar": [
+    "trade_scholar"
+   ],
+   "mage": [
+    "trade_scholar"
+   ],
    "clerk": [
     "trade_scholar"
+   ],
+   "bard": [
+    "trade_bard"
+   ],
+   "minstrel": [
+    "trade_bard"
+   ],
+   "sailor": [
+    "trade_sailor"
+   ],
+   "miner": [
+    "trade_miner"
+   ],
+   "hunter": [
+    "trade_hunter"
    ],
    "guard": [
     "trade_guard"
@@ -667,18 +731,48 @@
    "watch": [
     "trade_guard"
    ],
+   "courier": [
+    "trade_courier"
+   ],
+   "vagabond": [
+    "trade_beggar"
+   ],
    "priest": [
     "trade_priest",
     "trade_monk"
    ],
+   "monk": [
+    "trade_monk"
+   ],
+   "herbalist": [
+    "trade_healer"
+   ],
    "healer": [
     "trade_healer"
+   ],
+   "fisher": [
+    "trade_fisher"
+   ],
+   "woodcutter": [
+    "trade_woodcutter"
    ],
    "carpenter": [
     "trade_woodcutter"
    ],
+   "stablemaster": [
+    "trade_groom"
+   ],
    "groom": [
     "trade_groom"
+   ],
+   "tailor": [
+    "trade_tailor"
+   ],
+   "weaver": [
+    "trade_tailor"
+   ],
+   "shepherd": [
+    "trade_shepherd"
    ],
    "farmer": [
     "trade_shepherd"

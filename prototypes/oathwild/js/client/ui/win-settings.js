@@ -107,11 +107,12 @@ function heroHtml(app) {
     ${row('helm', 'Show helmet', 'Off: the helmet still counts, only your hair shows', d.showHelm)}
     ${row('cape', 'Show cape', 'Off: the cape still counts, it is just not drawn', d.showCape)}
     ${d.showHelm ? row('face', 'Face cover open', 'A visor tips up and a mask is pulled down to the neck. Closed great helms stay shut', d.faceOpen) : ''}
+    ${char.look?.town ? row('town', 'Town clothes', 'Wear the town clothes picked in Change your look over your armour. Your armour still counts', !!char.look.townOn) : ''}
   </section>`;
 }
 function heroDisplay(app, win, k, on) {
   const char = app.me?.char; if (!char) return;
-  const key = { helm: 'showHelm', cape: 'showCape', face: 'faceOpen' }[k];
+  const key = { helm: 'showHelm', cape: 'showCape', face: 'faceOpen', town: 'townOn' }[k];
   char.look = { ...(char.look || {}), [key]: on };      // shown at once here; the server's copy comes back with the next update
   app.act('display', { [k]: on });
   if (k === 'helm') win.render();                        // the face cover row shows only with a helmet

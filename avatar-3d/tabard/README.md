@@ -835,6 +835,12 @@ are adult only, so there are no child outfits — the Schedule Kit's children we
 crowd doesn't look cloned. **Dressing townsfolk** — `js/trades.js dressFor(npc, W, D.items, { sex })`: job → word in the work
 place → resident role, one outfit and colour by the person's seed (schedulekit/README "Clothes by job"). Splat Town and
 Oathwild's townsfolk use it; the crowd test has **Townsfolk by job** (`?tab=crowd&outfits=town&n=100`).
+**A job per trade** (O14a, 2026-12-06): besides the Schedule Kit jobs, every profession has its own job id a game can give a
+named person — blacksmith, baker, miller, cook, merchant, noble, scholar, mage, bard, minstrel, sailor, miner, hunter,
+courier, vagabond, monk, herbalist, fisher, woodcutter, stablemaster, tailor, weaver, shepherd (`data/trades.json`
+dress.jobs). `dressFor(npc, W, I, { outfit })` wears a hand-picked outfit (colour and hat still by seed);
+`outfitItems(id, W, I, { colour, hat, tools })` gives one outfit's pieces chosen by hand (a player's town clothes:
+hat `true` = its own, `false` = none, or any head item id). Oathwild uses both (its README "Town clothes").
 Sheets: `shots/trades/` — `trades_*.png` / `town_*.png` (both bodies, front and back), `colours_*.png`, `hats.png`,
 `tools.png`, `crowd_town.png` + `crowd.json`, `page_*.png`.
 

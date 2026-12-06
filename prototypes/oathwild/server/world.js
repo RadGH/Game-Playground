@@ -671,6 +671,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       case 'display': {   // F12: helmet / cape shown, face cover open. In the look (everyone near redraws) and the saved preset
         const L = { ...(c.look || {}) };
         for (const [k, f] of [['showHelm', 'helm'], ['showCape', 'cape'], ['faceOpen', 'face']]) if (typeof m[f] === 'boolean') L[k] = m[f];
+        if (typeof m.town === 'boolean') L.townOn = m.town;   // O14b: town clothes over the armour (needs town clothes picked: cleanLook)
         const clean = cleanLook(L); if (!clean) return;
         c.look = clean;
         if (c.preset && typeof c.preset === 'object') for (const k of Object.keys(DISPLAY_DEFAULT)) c.preset[k] = typeof clean[k] === 'boolean' ? clean[k] : DISPLAY_DEFAULT[k];

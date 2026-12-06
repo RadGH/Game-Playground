@@ -2,7 +2,8 @@
 // saves folder: into a world as a woman with long brown hair; ☰ Menu → "Change your look": Body → Build (the man), Hair
 // → next style + a copper colour, Banner → "Make one from my name", Helmet and cape → Show cape off; Save. The server's
 // look says so, the hero on the field is rebuilt as the man with that hair, the gear is the same, and closing with
-// nothing unsaved asks nothing. Screenshots shots/wardrobe/. Zero errors.
+// nothing unsaved asks nothing. O14b: Town clothes → on, the next outfit and a colour: the hero is drawn in them and the
+// look carries town + townOn. Screenshots shots/wardrobe/. Zero errors.
 //   node prototypes/oathwild/tests/ui/wardrobe.mjs [--base http://localhost:8401]   (page server 8401; own world server on 8661)
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -46,7 +47,7 @@ for (const phone of [false, true]) {
   page.on('requestfailed', r => { if (!/:8600\/api\//.test(r.url())) errors.push('request failed: ' + r.url()); });
   const screen = n => page.waitForFunction(x => window.gameEye?.state().screen === x, n, { timeout: 90000 });
   const tap = s => (phone ? page.locator(s).first().tap() : page.locator(s).first().click());
-  const hero = () => page.evaluate(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return { kind: a?.bodyKind, body: a?.body?.body, hair: a?.body?.look?.hair?.id, display: a?.body?.display, banner: !!a?.body?.banner, gear: JSON.stringify(window.app.me?.char?.gear), server: window.app.me?.char?.look }; });
+  const hero = () => page.evaluate(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return { kind: a?.bodyKind, body: a?.body?.body, hair: a?.body?.look?.hair?.id, display: a?.body?.display, banner: !!a?.body?.banner, gear: JSON.stringify(window.app.me?.char?.gear), server: window.app.me?.char?.look, worn: a?.gearKey }; });
   const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   try {
     await page.goto(`${base}/prototypes/oathwild/`);
@@ -81,9 +82,17 @@ for (const phone of [false, true]) {
     await page.locator('.ow-wardrobe [data-wd-show="showCape"]').first().uncheck();
     await page.waitForTimeout(600);
     await page.screenshot({ path: join(OUT, `${tag}-5-show.png`) });
+    // O14b town clothes: the tab, Town clothes on, the next outfit, its first colour
+    await tap('.ow-wardrobe [data-wd-tab="town"]');
+    await page.waitForSelector('.ow-wardrobe [data-wd-wear="town"]', { timeout: 30000 });
+    await tap('.ow-wardrobe [data-wd-wear="town"]');
+    await tap('.ow-wardrobe [data-row="townOutfit"] [data-step="1"]');
+    await tap('.ow-wardrobe [data-row="townColour"] [data-step="1"]');
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: join(OUT, `${tag}-5b-town.png`) });
     const wide2 = await sideways();
     await tap('.ow-wardrobe [data-wd="save"]');
-    await page.waitForFunction(() => window.app.me?.char?.look?.body === 'male' && window.app.me?.char?.look?.showCape === false && !!window.app.me?.char?.look?.banner, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.app.me?.char?.look?.body === 'male' && window.app.me?.char?.look?.showCape === false && !!window.app.me?.char?.look?.banner && window.app.me?.char?.look?.townOn === true, null, { timeout: 30000 });
     await tap('.ow-wardrobe [data-close]');
     await page.waitForFunction(() => !document.querySelector('.ow-wardrobe'), null, { timeout: 10000 });   // nothing unsaved: no question
     await page.waitForFunction(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return a?.bodyKind === 'male' && a?.body?.body === 'male'; }, null, { timeout: 60000 });
@@ -91,8 +100,9 @@ for (const phone of [false, true]) {
     const after = await hero();
     await page.screenshot({ path: join(OUT, `${tag}-6-after.png`) });
     const ok = before.kind === 'female' && after.kind === 'male' && after.body === 'male' && after.hair !== 'long' && after.server.hair.color === '#c4542a'
-      && after.display?.showCape === false && after.banner && after.gear === before.gear && wide1 <= 0 && wide2 <= 0;
-    lines.push(`${tag}: before ${before.kind}/${before.hair}; after ${after.kind}/${after.hair} hair colour ${after.server.hair.color}, cape shown ${after.display?.showCape}, banner ${after.banner}, gear same ${after.gear === before.gear}, sideways ${wide1}/${wide2}px → ${ok ? 'OK' : 'WRONG'}`);
+      && after.display?.showCape === false && after.banner && after.gear === before.gear
+      && after.server.town?.id && after.server.townOn === true && /trade_|town_/.test(after.worn || '') && !/trade_|town_/.test(before.worn || '') && wide1 <= 0 && wide2 <= 0;
+    lines.push(`${tag}: before ${before.kind}/${before.hair}; after ${after.kind}/${after.hair} hair colour ${after.server.hair.color}, cape shown ${after.display?.showCape}, banner ${after.banner}, town clothes ${after.server.town?.id}/${after.server.town?.colour} worn ${/trade_|town_/.test(after.worn || '')}, gear same ${after.gear === before.gear}, sideways ${wide1}/${wide2}px → ${ok ? 'OK' : 'WRONG'}`);
     if (!ok) errors.push('the wardrobe did not change the hero as expected');
   } catch (e) { errors.push('FAILED ' + e.message); await page.screenshot({ path: join(OUT, `${tag}-fail.png`) }).catch(() => {}); }
   lines.push(`${tag}: ${errors.length} console errors / failures`); for (const e of errors.slice(0, 8)) lines.push('   ' + e.slice(0, 300));

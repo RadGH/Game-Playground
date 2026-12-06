@@ -8,7 +8,7 @@ down the cellar door; dying wakes you in the chapel, a cleared cellar sends you 
 D1b (everything built behind the loading screen), round 0 (top-down descent on Oathwild's rules, loot, ranks, portraits).
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
-depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge (tests); `?town=N` picks the world seed.
+depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge (tests); `?town=N` picks the world seed; `?zone=rookwood` goes down that zone's dungeon (tests).
 **Next:** round D3 — the enchanter (disenchant, enchant: design in `data/enchanting.json`), the Mill Fields (first outdoor
 zone, moved from D2 for time), then the character sheet, ranked passives and the rest of `docs/PLAN.md` §9.
 **Parked:** item professions other than enchanting (owner); co-op (round D5, on Oathwild's server code); the endless depths
@@ -30,7 +30,8 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | World map + scaling | `js/rules/zones.js`, `data/world.json` | acts → zones → generated dungeons, rising levels; the endless depths' scaling (no ceiling) |
 | Generated dungeons | `js/rules/briefs.js`, `data/dungeon-themes.json` | a template + seed + level range → a Dungeon Kit brief → `buildDungeon` → the kit's eight checks |
 | One descent | `js/client/play.js` | Oathwild's world sim in the page (20 Hz), the walk grid as the ground, Oathwild's actors / fx / spell looks fed by the sim's events, ground loot |
-| Camera, see-through walls | `js/client/camera.js` | fixed 45° / 56° view, follows the drawn hero; a dithered round window through walls between the camera and the hero |
+| Camera, see-through walls | `js/client/camera.js` | fixed 45° / 56° view, follows the drawn hero; a dithered round window through walls between the camera and the hero; a portrait screen is fitted by width (≥ 16.5 m across) |
+| Reading foes and blows | `js/client/foes.js`, `hud.js`, `js/rules/spawns.js limitReach` | owner 2026-12-06 "can't see the rats … killed by something off screen": a light rim + own-colour glow on every monster, a red floor ring under each (one instanced draw), glowing shots in flight, health bars over hurt / chosen foes, a red screen-edge pulse on every blow and an edge arrow at an attacker off screen; notice ≤ 14 m, shots ≤ 10 m |
 | Portraits | `js/client/portraits.js` + Tabard `portrait.js` | the real models as pictures with the game's renderer, cached; hit flinch and low health are CSS |
 | HUD | `js/client/hud.js` | unit frames, skill bar (keys, cooldowns, ranks), draught, experience, numbers, level card, fallen panel, the phone's two sticks |
 | Windows | `js/client/ui.js` | Bag and gear (paper doll, bag, full card with compare + rolls), Skills (trees, ranks), Talk (both portraits, mouth moving), menu |
@@ -74,6 +75,13 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - `node prototypes/deepmark/tests/look.mjs [--desktop|--phone]` — the browser look: title, creator, a descent, W walks up
   the screen, a fight, loot, bag, skills, talk with both portraits, menu, frame pacing; fails on any console error;
   shots in `shots/`, numbers in `shots/look-report.json`.
+- `node --test prototypes/deepmark/tests/reach.test.mjs` — nothing notices or shoots from past the screen: every roster
+  monster after `limitReach` notices within `world.json foeReach.noticeMetres` (14 m), stands to shoot within a portrait
+  phone's half width (10 m shot × 0.8), aimed-shot lines ≤ 12 m and thrown pools ≤ 10 m; Oathwild's own rows unchanged.
+- `node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone]` — every roster monster on the cellar floor, the
+  cavern floor and Millbridge's streets at three spots, silhouette vs the floor round it with the rim off (before) and
+  on (the game), ≥ 3:1 at desktop 1366×820 and phone 390×844; the portrait camera ≥ 16 m across; a hit from off screen
+  shows the edge arrow on the right side (Millbridge streets: or the body 0.3 brighter). 2026-12-06: before 1.0-2.05:1 everywhere, after 3.6-9.8:1 in the cellars and caverns on both sizes, town 2.3-5.8 (all passing), 0 errors. Pictures + numbers in `shots/contrast/`.
 - `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
 
 ## History

@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-06-seen",
+      "date": "2026-12-06",
+      "title": "See every monster, and every blow",
+      "items": [
+        "Monsters have a light edge and their own colours even in the darkest cellar, and a red ring on the floor under each one, so a rat or a bat no longer melts into the stones. Rats and bats are also drawn a little bigger.",
+        "When something hits you from off the screen, a red arrow on the edge of the screen points straight at it, and the screen's edge flashes red with every blow.",
+        "Hurt monsters, and the one you are fighting, show a small health bar over their heads.",
+        "Crossbow bolts and spells thrown at you glow brightly so you can follow them and step aside.",
+        "Archers and casters now only start shooting from about as far as you can see, never from far off the screen.",
+        "Holding a phone upright now shows much more of the room side to side, and the cellars are a little brighter on phones."
+      ]
+    },
+    {
       "id": "2026-12-06-touch",
       "date": "2026-12-06",
       "title": "Steadier touch on phones",

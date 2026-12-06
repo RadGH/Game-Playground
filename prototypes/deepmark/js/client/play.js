@@ -29,9 +29,10 @@ import { makeDungeon } from '../rules/briefs.js';
 import { dungeonOf, zoneOf, depthScale } from '../rules/zones.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
-import { planSpawns } from '../rules/spawns.js';
+import { planSpawns, limitReach } from '../rules/spawns.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
 import { createDrops } from './drops.js';
+import { createFoeLook } from './foes.js';
 
 const STEP = 0.05;                     // Oathwild's sim step (js/net/protocol.js STEP: 20 a second)
 const HERO = 'hero';
@@ -84,7 +85,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const fogKeep = () => { view.scene.fog.near = 34; view.scene.fog.far = 95; };
   fogKeep();
   const baseAfter = view.afterWeather;
-  view.afterWeather = () => { baseAfter(); fogKeep(); view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = T.lookExposure; };
+  view.afterWeather = () => { baseAfter(); fogKeep(); view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = app.phone ? T.lookExposurePhone : T.lookExposure; };
   progress('Waking the monsters', 0.6);
   const main = Dg.plan.entrances.find(e => !e.collapsed) || Dg.plan.entrances[0];
   const arrive = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 6, main.at[1] + Math.cos(main.facing || 0) * 6);
@@ -112,6 +113,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
         const p = walk.standAt(m.at[0], m.at[1]);
         const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
         if (!u) continue;
+        limitReach(D, u);                         // notices and shoots only from about what the screen shows (owner 2026-12-06)
         if (m.name) u.name = m.name;
         u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
         u.facing = m.facing || 0;
@@ -185,6 +187,11 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const cam = createTopCamera(view, { tuning: T, phone: app.phone });
   // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
   const ring = heroRing(); view.scene.add(ring);
+  // every hostile reads against the floor: a light rim on its body, a red ring under it, its shots glowing (foes.js)
+  const foes = createFoeLook(view, { T });
+  // (again every half second: a body can swap in a part or a material after it arrived; patched ones are skipped)
+  let markT = 0;
+  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); } } };
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
@@ -264,7 +271,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
         const lk = look.hit(e) || { scale: 1 };
         if (p && e.spell) { const at = [p[0], p[1] + 1.1, p[2]]; fx.impact(at, e.spell, e.element, 1.2, lk); fx.noteHit(at, e.spell); }
         else if (p && e.vis) fx.impact([p[0], p[1] + 1.1, p[2]], fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);
-        if (e.to === HERO) { app.hud.flinch('me'); sfx(e.crit ? 'melee.crit' : 'melee.hit'); }
+        if (e.to === HERO) { app.hud.hurtBy(e.from, e.amount, hero.maxHp); app.hud.flinch('me'); sfx(e.crit ? 'melee.crit' : 'melee.hit'); }
         else if (e.from === HERO) { sfx(e.crit ? 'melee.crit' : e.spell ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit'); if (S.units.get(e.to)?.hostile) { S.target = S.target || e.to; app.hud.flinch('target'); } }
         break;
       }
@@ -508,6 +515,8 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       n.drawF = lerpAngle(n.drawF ?? f, f, Math.min(1, dt * 4)); na.place(n.x, heightAt(n.x, n.z), n.z, n.drawF); actors.moveClip(na, 0);
     }
     updateMarks();
+    markFoes(dt);
+    foes.update(dt, S.units, { heightAt, heightOf: id => { const a = actors.get(id); return a ? (a.height || 1.6) * (a.baseScale || 1) : 0; }, dying: S.dying, projectiles: world.projectiles, hostileId: id => !!S.units.get(id)?.hostile, ahead: acc });
     const me = S.units.get(HERO);
     if (me) {
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, IN.device === 'keys' ? IN.cursor : null);
@@ -548,6 +557,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       await tick();
     }
     lag?.note?.(`bodies ready ${Math.round(performance.now() - t0)} ms`);
+    markFoes();                                       // (the monsters' rim shader is built by the warm-up below, not in play)
     say('Lighting the torches', 0.82);
     await drops.warm(app.view);
     if (fx.kit?.root) { try { await view.warm(fx.kit.root); } catch { /* a warm-up only */ } }
@@ -596,7 +606,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
 
   // ------------------------------------------------------------------ the page's handles
   const P = {
-    S, world, hero, char, npc, npcs, place, drops, cam, walk, input: IN, D: place.D || null, look, actors, fx,
+    S, world, hero, char, npc, npcs, place, drops, cam, walk, input: IN, D: place.D || null, look, actors, fx, foes,
     npcNear, spotNear,
     /** The person under a screen point (their body, chest height), or null. */
     npcAt(px, py) {
@@ -611,7 +621,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       let best = null, bd = 46;
       for (const u of S.units.values()) {
         if (!u.hostile || u.downed || S.dying.has(u.id)) continue;
-        const h = actors.get(u.id)?.height || 1.8;
+        const A = actors.get(u.id), h = (A?.height || 1.8) * (A?.baseScale || 1);
         const p = cam.project(u.x, u.y + h * 0.55, u.z); if (!p.on) continue;
         const d = Math.hypot(p.x - px, p.y - py);
         if (d < bd) { bd = d; best = u; }
@@ -639,7 +649,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       for (const id of [...S.units.keys()]) actors.drop(id);
       for (const n of npcs) actors.drop('npc:' + n.id);
       for (const t of tells.values()) t.h?.stop(); for (const p of pools.values()) p.h?.stop(); for (const h of rings.values()) h?.stop();
-      drops.dispose(); ring.removeFromParent();
+      drops.dispose(); ring.removeFromParent(); foes.dispose();
       if (hero.potion && char.dm?.trip) char.dm.trip.flask = hero.potion.left;
       place.dispose();
       app.walk = null;

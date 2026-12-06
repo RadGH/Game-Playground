@@ -8,6 +8,11 @@
 //   cam.groundAt(px, py, yAt) → {x,y,z} | null        the floor under a screen point (yAt(x, z) = the walked height)
 //   cam.project(x, y, z) → {x, y, on}                 a world point on the screen (CSS px)
 //   cam.state → { x, z, yaw, pitch, distance }        (window.deepmark.cam, for the smoothness check)
+//   cam.span() → metres of floor seen side to side at the hero
+// Portrait screens (owner 2026-12-06, iPhone: "I was killed by something either off screen or invisible"): the 34° lens
+// on a 390 px wide portrait screen saw under 6 m side to side. A screen taller than wide is fitted by WIDTH: the camera
+// steps back to camPortraitDistance and the lens widens until camPortraitWidth metres fit across at the hero.
+// Landscape screens keep camDistance / camFov exactly.
 // See-through walls (owner brief: "roofs/walls/trees between camera and hero fade"): seeThrough(root) patches every
 // material under root once: fragments above the hero's feet, between the hero and the camera and inside `fadeRadius`
 // of that line are dithered away (a soft round window, no sorting, no transparency). One shared uniform set; the
@@ -19,16 +24,28 @@ const DEG = Math.PI / 180;
 export function createTopCamera(view, { tuning, phone = false }) {
   const T = k => tuning?.[k]?.value ?? tuning?.[k];
   const camera = view.camera;
-  const state = { x: 0, z: 0, y: 0, yaw: T('camYaw') * DEG, pitch: T('camPitch') * DEG, distance: T(phone ? 'camDistancePhone' : 'camDistance'), lx: 0, lz: 0 };
+  const portrait = () => camera.aspect > 0 && camera.aspect < 1;
+  const baseDistance = () => T(phone ? 'camDistancePhone' : 'camDistance');
+  const distanceOf = () => (portrait() ? Math.max(T('camPortraitDistance'), baseDistance()) : baseDistance());
+  const state = { x: 0, z: 0, y: 0, yaw: T('camYaw') * DEG, pitch: T('camPitch') * DEG, distance: distanceOf(), lx: 0, lz: 0 };
+  /** The lens: camFov, or on a portrait screen wide enough that camPortraitWidth metres fit across at the hero. */
+  function fovOf() {
+    const base = T('camFov');
+    if (!portrait()) return base;
+    const d = distanceOf(), want = T('camPortraitWidth') / 2;
+    if (Math.tan(base * DEG / 2) * camera.aspect * d >= want) return base;
+    return Math.min(72, 2 * Math.atan(want / d / camera.aspect) / DEG);
+  }
   // the view's own resize sets its lens for the third-person game: keep ours
-  const fit = () => { camera.fov = T('camFov'); camera.near = 1; camera.far = 200; camera.updateProjectionMatrix(); };
+  const fit = () => { camera.fov = fovOf(); camera.near = 1; camera.far = 200; camera.updateProjectionMatrix(); state.distance = distanceOf(); };
   const baseResize = view.resize.bind(view);
   view.resize = () => { baseResize(); fit(); };
   fit();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), v = new THREE.Vector3();
 
   function place() {
-    state.yaw = T('camYaw') * DEG; state.pitch = T('camPitch') * DEG; state.distance = T(phone ? 'camDistancePhone' : 'camDistance');
+    state.yaw = T('camYaw') * DEG; state.pitch = T('camPitch') * DEG; state.distance = distanceOf();
+    const f = fovOf(); if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
     const cx = state.x + state.lx, cz = state.z + state.lz;
     const h = Math.cos(state.pitch) * state.distance;
     camera.position.set(cx + Math.sin(state.yaw) * h, state.y + Math.sin(state.pitch) * state.distance, cz + Math.cos(state.yaw) * h);
@@ -48,6 +65,7 @@ export function createTopCamera(view, { tuning, phone = false }) {
       state.lx += (tx - state.lx) * k2; state.lz += (tz - state.lz) * k2;
       place();
     },
+    span() { return 2 * Math.tan(camera.fov * DEG / 2) * camera.aspect * state.distance; },
     screenDirs() {
       const y = T('camYaw') * DEG;
       return { up: { x: -Math.sin(y), z: -Math.cos(y) }, right: { x: Math.cos(y), z: -Math.sin(y) } };

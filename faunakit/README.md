@@ -17,7 +17,7 @@ the code-built pets before round 4 shows them; the owner looks at the geese V, t
 models: "Young farm animals"); Oathwild seats its rider with `attachRider`; the owner picks a camel.
 **Parked:** see "Not done" at the bottom.
 
-Owner, 2026-11-30: *"I noted in feedback on oathwild about animals having blocky look like minecraft characters and think
+Owner, 2026-11-30: *"I noted in feedback on oathwild about animals having blocky look like [block-built game] characters and think
 we need to locate existing or design our own animals matching all of the different biomes using another matrix. We
 should have a few bird varieties with their own variations. I'm not sure where best to place creatures as our other
 creature library was farhold-grade graphics and out dated."*
@@ -272,7 +272,7 @@ The must list covers every village and the most-seen wild animals for US$3.50.
 
 ## How Oathwild switches over
 
-**Hunted animals: done 2026-12-01 (Oathwild report #195, "block based like minecraft").** `prototypes/oathwild/data/critters.json` names a `fal` model (sheep, cow, bull, deer, wild horse, raccoon → `fa-*.glb`, loaded by `avatar-3d/fal` `createFalAnimal` on the four-leg gait) or a `kit` body (hen and bat → `makeBird`, rat → `makeCritterOne`); the Quaternius file is only the fallback if those fail to load (`js/client/render/critters.js`). Ambient life (step 1) is still to do.
+**Hunted animals: done 2026-12-01 (Oathwild report #195, "block based like [a block-built game]").** `prototypes/oathwild/data/critters.json` names a `fal` model (sheep, cow, bull, deer, wild horse, raccoon → `fa-*.glb`, loaded by `avatar-3d/fal` `createFalAnimal` on the four-leg gait) or a `kit` body (hen and bat → `makeBird`, rat → `makeCritterOne`); the Quaternius file is only the fallback if those fail to load (`js/client/render/critters.js`). Ambient life (step 1) is still to do.
 
 1. **Ambient life (client only, nothing on the server):** after the world's Biome Kit / World Build plan for an area is
    known, `planFauna(plan, { seed: areaSeed, time })` → `makeFlock` / `makeCritter` for every `bird` / `critter` spawn, and

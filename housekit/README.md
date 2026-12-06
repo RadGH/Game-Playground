@@ -75,7 +75,7 @@ Your own styles or a second atlas: `createHouseKit({ styles, atlas })` with your
 
 Owner, 2026-11-26: *"Can the modular building system be created and synced to an experiment page so that we can review
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
-world of warcraft type of style. Big wood regions, borders, panels."*
+[classic MMO painted] type of style. Big wood regions, borders, panels."*
 
 ## Era pieces, cutaway and night windows (2026-12-01, for Larkfield)
 
@@ -843,7 +843,7 @@ Owner, 2026-11-28: *"Continue improving the building kit … I would like to use
   culture too (`culture` on a house; the page's "Culture" row).
 - **Roofs:** hipped roofs (four slabs down to the eaves, rolls over the hips; a square house gets a pyramid), gablets
   (a little gable standing on the front eave over the door, with an attic window), chunky **bargeboards** along every
-  gable edge (WoW-style borders), weather vanes on ridge ends.
+  gable edge (chunky painted borders), weather vanes on ridge ends.
 - **Walls:** stone **lintels** with a keystone over plain windows on stone / plaster storeys, clay **door pots** with
   flowers at street level, fishing nets and oars on blank side walls.
 - **New props:** well (with winch, bucket and a little roof), haystack, net rack, fish rack, upturned boat on trestles,
@@ -1028,7 +1028,7 @@ Credits: Kenney Fantasy Town Kit and Survival Kit (CC0, already in `shared/credi
 The new pieces use the existing atlas squares; these would lift them further (add to `tools/textures.json`, then
 `tools/codex-textures.mjs` + `tools/build-atlas.mjs`):
 
-- **net** — knotted fishing net, diamond mesh of tan cord on transparent-looking dark gaps, a cork float row; WoW style, big
+- **net** — knotted fishing net, diamond mesh of tan cord on transparent-looking dark gaps, a cork float row; classic MMO painted style, big
   readable knots (nets on walls and racks use tinted `cloth` cords today).
 - **rope** — a coil seen from above and coiled rope along a band (rope coils use `cloth`).
 - **brick** — warm red brick courses with pale mortar and a few darker headers, for a brick-town culture.
@@ -1098,7 +1098,7 @@ on Net Kit's Bridge kinds tab (`netkit/`), which also picks the kind for every r
 - Open bays are closed by a rail or counter in every landmark that has one (so the footprint is one honest collider).
   Walk-in bays work in the kit (`houseBoxes` gives the bay's walls) but a game must then raise its walked floor to the
   bay floor (the plinth top); Oathwild's ground does not do that yet, so its bays keep their rails.
-- Kenney's wall pieces stay the base shapes (windows, doors, frames). If the owner wants chunkier WoW-style shapes
+- Kenney's wall pieces stay the base shapes (windows, doors, frames). If the owner wants chunkier classic-MMO-style shapes
   (thicker beams, bigger overhangs) the next step is our own wall pieces from data, replacing the `families` lists.
 
 ## History

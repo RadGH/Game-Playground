@@ -2,7 +2,7 @@
 // copy: Oathwild imports this file by path, like housekit and proctown). History: Thousandvale's storybook big-leaf
 // trees (2026-10-20, owner: "big interesting leaves", "more cartoony and mythical rather than realistic"), copied into
 // Oathwild 2026-11-24 with fluffy leaf tufts (js/tufts.js), built from PARTS in data/species.json (2026-11-26), and in
-// round 3 (2026-11-30, owner, with a WoW forest picture: "this is how trees should look … Fantasy") given forked trunks,
+// round 3 (2026-11-30, owner, with a picture of a painted fantasy forest: "this is how trees should look … Fantasy") given forked trunks,
 // pointed conifers, palms with a crown shaft, tree ferns with a shaggy trunk, bushes, bamboo, fruit you see in 3D,
 // states (sapling … ancient, bare, dead, stump, fallen, log) and seasons.
 //

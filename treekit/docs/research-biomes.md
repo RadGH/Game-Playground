@@ -1,6 +1,6 @@
 # Real-world biomes for the tree kit (research notes)
 
-Purpose: give the stylized (painted, WoW-like) tree kit real numbers to copy, so that a
+Purpose: give the stylized (painted, classic-MMO-like) tree kit real numbers to copy, so that a
 "boreal" or "savanna" scatter *reads* like the real place even though every tree is a
 cartoon. Written 2026-11-30.
 

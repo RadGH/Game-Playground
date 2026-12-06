@@ -28,7 +28,7 @@ are CC0 (public domain)**. You fill ONE slice of ids.
   leading silence; check the first 0.1 s is not quiet).
 - Quality: prefer close, clean, dry, game-ready recordings ("sfx", "foley", "game"), high downloads,
   rating >= 4. Avoid: music, speech/words, people screaming, anything naming another game/film/brand
-  (e.g. "Zelda", "Star Wars", "Minecraft"), 8-bit/chiptune, heavy hiss, clipping (max_volume 0 dB is
+  (e.g. sound-alikes of famous games or films), 8-bit/chiptune, heavy hiss, clipping (max_volume 0 dB is
   fine, a flat-topped wall of 0 dB for many frames is not), long reverb tails on short sounds.
 - The setting is medieval fantasy (magic, villages, monsters, dragons). Pick sounds that fit:
   a "spell" should sound magical, not sci-fi laser.

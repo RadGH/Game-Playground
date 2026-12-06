@@ -565,7 +565,7 @@ function gableRoof(R, top, roofK, st, L, add, { front, pitch, ends = [-1, 1], br
       beamAt(P(gg, top + 0.15, -span * 0.3), P(gg, top + rise * 0.62, -0.05), 'gable brace');
       beamAt(P(gg, top + 0.15, span * 0.3), P(gg, top + rise * 0.62, 0.05), 'gable brace');
     }
-    // bargeboards: chunky painted boards along the sloped gable edges, just outside the slab ends (WoW-style borders)
+    // bargeboards: chunky painted boards along the sloped gable edges, just outside the slab ends (chunky painted borders)
     if (roofK.barge && L.deco.bargeboards && ends.includes(end)) {
       const bb = roofK.barge, nY = Math.cos(ang);
       for (const side of [-1, 1]) {

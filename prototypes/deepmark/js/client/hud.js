@@ -53,7 +53,10 @@ export function createHud(app) {
     <div class="dm-level" data-f="levelcard" hidden></div>
     <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden>Return to Millbridge <kbd data-key="town"></kbd></button>
     <div class="dm-fallen" data-f="fallen" hidden><h2>You have fallen</h2><p data-f="fallenp"></p><button type="button" class="dm-btn dm-main" data-act="rise">Wake in Millbridge</button></div>
+    <div class="dm-vig" data-f="vig" aria-hidden="true"></div>
+    <div class="dm-hpbars" data-f="hpbars" aria-hidden="true"></div>
     <div class="dm-numbers" data-f="numbers" aria-hidden="true"></div>
+    <div class="dm-arrows" data-f="arrows" aria-hidden="true"></div>
     <div class="dm-names" data-f="names"></div>
     <div class="dm-touch" data-f="touch" hidden>
       <div class="dm-stick dm-stick-l" data-f="stickL"><i></i></div>
@@ -152,6 +155,78 @@ export function createHud(app) {
     }
   }
 
+  // ---------------------------------------------------------------- small health bars over hurt or chosen foes
+  // (owner 2026-12-06: "Can't see the rats"): a foe that has been hit, or is the target / under the cursor, carries a bar
+  const bars = [];
+  function moveBars() {
+    const S = P.S, me = P.hero, sel = S.hover?.id || S.target;
+    const list = [];
+    if (!S.dead) for (const u of S.units.values()) {
+      if (!u.hostile || u.downed || S.dying.has(u.id) || !(u.id === sel || u.id === S.target || u.hp < u.mh)) continue;
+      list.push(u);
+    }
+    if (list.length > 14) list.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)).length = 14;
+    let n = 0;
+    for (const u of list) {
+      const A = P.actors.get(u.id), h = (A?.height || 1.6) * (A?.baseScale || 1), p = P.cam.project(u.x, (u.y ?? 0) + h + 0.35, u.z);
+      if (!p.on) continue;
+      let b = bars[n];
+      if (!b) { b = bars[n] = { el: document.createElement('i') }; b.el.className = 'dm-hpb'; b.el.innerHTML = '<b></b>'; $('hpbars').append(b.el); }
+      n++;
+      if (b.el.hidden) b.el.hidden = false;
+      const w = `${Math.round(Math.max(0, Math.min(1, u.hp / Math.max(1, u.mh))) * 100)}%`;
+      if (b.w !== w) { b.w = w; b.el.firstChild.style.width = w; }
+      const on = u.id === sel || u.id === S.target; if (b.on !== on) { b.on = on; b.el.classList.toggle('dm-hpb-on', on); }
+      b.el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+    }
+    for (let i = n; i < bars.length; i++) if (!bars[i].el.hidden) bars[i].el.hidden = true;
+  }
+
+  // ---------------------------------------------------------------- where a hit came from (owner 2026-12-06: "I was killed by
+  // something either off screen or invisible … just kept taking damage with no indicator where"): every blow on the hero
+  // pulses a red edge round the screen; a blow from a foe outside the clear part of the screen puts a red arrow on the
+  // screen's edge pointing at it, following it, fading over ARROW_S after its last hit.
+  const ARROW_S = 1.3, threats = new Map(), arrows = new Map();
+  function hurtBy(from, amount, maxHp) {
+    const k = Math.max(0.35, Math.min(1, (amount || 0) / Math.max(1, maxHp || 1) * 6));
+    const v = $('vig'); v.style.setProperty('--k', k.toFixed(2)); v.classList.remove('dm-vig-on'); void v.offsetWidth; v.classList.add('dm-vig-on');
+    const u = from && from !== 'hero' && P?.S.units.get(from);
+    if (u) threats.set(from, { t0: performance.now(), x: u.x, y: u.y ?? 0, z: u.z });
+  }
+  /** The part of the screen where a foe counts as seen (the corner frames and the bottom bar cover the rest). */
+  function clearRect() {
+    const W = innerWidth, H = innerHeight, portrait = H > W;
+    return { l: 16, r: W - 16, t: portrait ? 96 : 70, b: H - (app.device === 'touch' ? (portrait ? 230 : 150) : 120) };
+  }
+  function moveArrows() {
+    const now = performance.now();
+    for (const [id, th] of threats) {
+      const age = (now - th.t0) / 1000;
+      let el = arrows.get(id);
+      if (age > ARROW_S || P.S.dead) { threats.delete(id); if (el) { el.remove(); arrows.delete(id); } continue; }
+      const u = P.S.units.get(id);
+      if (u && !u.downed) { th.x = u.x; th.y = u.y ?? th.y; th.z = u.z; }
+      const R = clearRect(), p = P.cam.project(th.x, th.y + 0.8, th.z);
+      const seen = p.on && p.x > R.l && p.x < R.r && p.y > R.t && p.y < R.b;
+      if (seen) { if (el && !el.hidden) el.hidden = true; th.seen = true; continue; }
+      if (!el) { el = document.createElement('i'); el.className = 'dm-arrow'; el.innerHTML = '<svg viewBox="0 0 64 64"><path d="M14 10 Q40 32 14 54" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M24 16 L52 32 L24 48 L31 32 Z" fill="currentColor"/></svg>'; $('arrows').append(el); arrows.set(id, el); }
+      if (el.hidden) el.hidden = false;
+      // the foe's direction on the screen from the hero, through the camera's screen directions (works behind the camera too)
+      const d = P.cam.screenDirs(), dx = th.x - P.hero.x, dz = th.z - P.hero.z;
+      let sx = dx * d.right.x + dz * d.right.z, sy = -(dx * d.up.x + dz * d.up.z);
+      const l = Math.hypot(sx, sy) || 1; sx /= l; sy /= l;
+      const h = P.cam.project(P.hero.x, (P.hero.y ?? 0) + 0.9, P.hero.z);
+      const cx = Math.min(R.r, Math.max(R.l, h.x)), cy = Math.min(R.b, Math.max(R.t, h.y));
+      const tx = sx > 0 ? (R.r - 34 - cx) / sx : sx < 0 ? (R.l + 34 - cx) / sx : 1e9;
+      const ty = sy > 0 ? (R.b - 34 - cy) / sy : sy < 0 ? (R.t + 34 - cy) / sy : 1e9;
+      const t = Math.max(0, Math.min(tx, ty));
+      const op = Math.min(1, age / 0.08) * Math.min(1, (ARROW_S - age) / 0.6);
+      el.style.opacity = op.toFixed(2);
+      el.style.transform = `translate(${Math.round(cx + sx * t)}px, ${Math.round(cy + sy * t)}px) translate(-50%, -50%) rotate(${Math.atan2(sy, sx).toFixed(3)}rad)`;
+    }
+  }
+  function clearThreats() { for (const el of arrows.values()) el.remove(); arrows.clear(); threats.clear(); for (const b of bars) b.el.hidden = true; }
+
   // ---------------------------------------------------------------- touch: two sticks + skill buttons on the bar
   let touchOn = false;
   function setupTouch() {
@@ -221,17 +296,20 @@ export function createHud(app) {
   let levelT = 0, deadShown = false;
   return {
     root,
-    attach(p) { P = p; deadShown = false; $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
+    attach(p) { P = p; deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
     detach() { P = null; },
     update(dt) {
       if (!P) return;
-      drawBar(); cooldowns(); frameMe(); frameTarget(); moveNumbers(); moveNames();
+      drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames();
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
       if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)); set('fallenp', w > 0 ? `You wake in Millbridge in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;
       if (document.body.dataset.dev !== app.device) document.body.dataset.dev = app.device;
     },
-    number,
+    number, hurtBy,
+    /** For the browser look: the edge arrows showing now ({ id, x, y, opacity }). */
+    arrowsShown: () => [...arrows].filter(([, el]) => !el.hidden).map(([id, el]) => { const r = el.getBoundingClientRect(); return { id, x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), opacity: Number(el.style.opacity) }; }),
+    barsShown: () => bars.filter(b => !b.el.hidden).length,
     flinch(which) { const f = frames[which]; if (!f) return; f.classList.remove('dm-flinch'); void f.offsetWidth; f.classList.add('dm-flinch'); },
     gearChanged() { barKey = ''; },
     xp() {},

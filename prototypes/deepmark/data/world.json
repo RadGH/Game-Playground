@@ -174,6 +174,11 @@
   "planned": true
  },
  "_spawnDoc": "The way in is safe (reports #277 / #278 / #279, 2026-12-06): no monster stands within clearMetres of the hero's arrival point, nor within sightMetres where it can see it (those members are left out: js/rules/spawns.js); monsters notice nobody for graceSeconds after the hero arrives; and in the act's first zone an elite or named foe is never more than eliteOverHero levels above the hero (the boss keeps its level). Named elites stand on the deepest floor, never in the first rooms (js/rules/briefs.js).",
+ "foeReach": {
+  "_doc": "Owner 2026-12-06 (iPhone, killed in a cellar): 'I was killed by something either off screen or invisible'. Oathwild's crossbowmen shoot from 34 m and its cultists from 28 m (they keep 80 % of that away) — far past the screen of a top-down camera. In Deepmark every monster notices a hero within noticeMetres at most and shoots from shotMetres at most, so a shooter stands about shotMetres x 0.8 away: on a portrait phone's 14 m across (lead 2026-12-06: 16 m made everyone tiny), or flagged by the red edge arrow when it hits from off screen.",
+  "noticeMetres": 14,
+  "shotMetres": 8.5
+ },
  "spawnSafety": {
   "clearMetres": 20,
   "sightMetres": 30,

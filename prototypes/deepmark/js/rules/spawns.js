@@ -26,3 +26,22 @@ export function planSpawns(D, packs, { arrive, heroLevel = 1, firstZone = false,
 
 /** The monster grace after an arrival: true while monsters notice nobody (world time). */
 export const inGrace = (D, world, arrivedAt) => world.t < arrivedAt + D.world.spawnSafety.graceSeconds;
+
+/**
+ * Within the screen (owner 2026-12-06: "I was killed by something either off screen or invisible"): a spawned monster
+ * notices a hero at most world.json foeReach.noticeMetres away and shoots from at most foeReach.shotMetres (its own
+ * `ranged` is copied first — Oathwild's monster rows are shared); its marked specials too: an aimed shot's line is at
+ * most shotMetres + 2 long, a thrown pool lands at most shotMetres away (Oathwild's are 26 m and 20 m). Returns the unit.
+ */
+export function limitReach(D, u) {
+  const R = D.world.foeReach;
+  if (!R || !u) return u;
+  if (u.aggroRange > R.noticeMetres) u.aggroRange = R.noticeMetres;
+  if (u.ranged && u.ranged.range > R.shotMetres) u.ranged = { ...u.ranged, range: R.shotMetres };
+  if (u.specials) u.specials = u.specials.map(sp => {
+    if (sp.shape === 'line' && sp.shot && sp.length > R.shotMetres + 2) return { ...sp, length: R.shotMetres + 2 };
+    if ((sp.shape === 'pool' || sp.shape === 'circle') && sp.range > R.shotMetres) return { ...sp, range: R.shotMetres };
+    return sp;
+  });
+  return u;
+}

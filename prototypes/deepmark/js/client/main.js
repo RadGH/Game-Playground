@@ -292,7 +292,7 @@ async function enterTown(char, how = 'new', lines = []) {
 /** Down the cellar door: a cellar dug fresh for this visit. */
 async function descend(char) {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
-  await go(char, { title: 'Going down', first: 'Digging the cellars', start: say => startDescent(app, { char, zone: 'mill-fields', n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
+  await go(char, { title: 'Going down', first: 'Digging the cellars', start: say => startDescent(app, { char, zone: params.get('zone') || 'mill-fields', n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
 app.enterCellar = () => { if (app.play?.S.kind === 'town') descend(app.char); };

@@ -128,6 +128,10 @@ now take a 4th element — the piece's own knobs: `["shop-sign", [2.4, -0.05], 0
   pictogram on both faces: `SIGN_ICONS`, 22 of them, never letters), `awning`, `window-display` (`WINDOW_GOODS`, 13);
   town extras — `glasshouse` (1 or 2 bays), `dye-shed`, `pier` (`len`, `deck` height so a game can walk it level with
   the shore), `lookout-tower`, `timber-pile`.
+  **2026-12-06 (Deepmark's Millbridge):** `cellar-door` — a fieldstone kerb round two sloping iron-banded plank doors
+  rising to a stone hump, ring handles, a lantern post; −z is the side you walk up to; `look: 'open'` flings the right leaf
+  back and shows the dark stair (2.8 × 3 m) — and `waystone`, a dressed standing stone with pale blue rune grooves on a
+  round step (2.4 m across, 2.6 m tall). Both on Trades & farm → Town & rooms; colliders = drawn (tests/trades.test.mjs).
 - **`js/project-pieces.js`** — what town projects leave and the build days: `scaffold` (`w`, `d`, `h` of what it wraps),
   `log-pile`, `road-mended`, `ferry-moored`, `halt-platform`, `square-lamps` (bare / lit; leaves the long sides' middles
   open for streets), `market-tables` (stacked / set), `kitchen-annex`, `animal-annex`, `valley-sign`, `bunting`.

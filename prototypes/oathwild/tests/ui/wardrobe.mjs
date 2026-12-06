@@ -70,6 +70,12 @@ for (const phone of [false, true]) {
     await tap('.ow-wardrobe [data-wd-tab="hair"]');
     await tap('.ow-wardrobe [data-row="hair"] [data-step="1"]');            // the next hair style
     await tap('.ow-wardrobe [data-row="hairColor"] [data-swatch="#c4542a"]');
+    // O15c: a hair extra (the flower) in gold; O15b: a beard with volume (two steps on: Short beard)
+    await tap('.ow-wardrobe [data-row="hairExtra"] [data-step="1"]'); await tap('.ow-wardrobe [data-row="hairExtra"] [data-step="1"]'); await tap('.ow-wardrobe [data-row="hairExtra"] [data-step="1"]');
+    await tap('.ow-wardrobe [data-row="hairExtraColor"] [data-swatch="#d9a441"]');
+    await tap('.ow-wardrobe [data-wd-tab="face"]');
+    await tap('.ow-wardrobe [data-row="facialHair"] [data-step="1"]'); await tap('.ow-wardrobe [data-row="facialHair"] [data-step="1"]');
+    await tap('.ow-wardrobe [data-wd-tab="hair"]');
     await page.waitForTimeout(1800);
     await page.screenshot({ path: join(OUT, `${tag}-3-hair.png`) });
     await tap('.ow-wardrobe [data-wd-tab="banner"]');
@@ -99,10 +105,12 @@ for (const phone of [false, true]) {
     await page.waitForTimeout(1500);
     const after = await hero();
     await page.screenshot({ path: join(OUT, `${tag}-6-after.png`) });
+    const extra = await page.evaluate(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return { look: a?.body?.look?.hairExtra, beard: a?.body?.layers?.hair?.beard, extra: a?.body?.layers?.hair?.extra?.id }; });
     const ok = before.kind === 'female' && after.kind === 'male' && after.body === 'male' && after.hair !== 'long' && after.server.hair.color === '#c4542a'
+      && after.server.hairExtra?.id === 'flower' && after.server.hairExtra?.color === '#d9a441' && after.server.facialHair?.id === 'short_beard' && extra.beard === 'short_beard' && extra.extra === 'flower'
       && after.display?.showCape === false && after.banner && after.gear === before.gear
       && after.server.town?.id && after.server.townOn === true && /trade_|town_/.test(after.worn || '') && !/trade_|town_/.test(before.worn || '') && wide1 <= 0 && wide2 <= 0;
-    lines.push(`${tag}: before ${before.kind}/${before.hair}; after ${after.kind}/${after.hair} hair colour ${after.server.hair.color}, cape shown ${after.display?.showCape}, banner ${after.banner}, town clothes ${after.server.town?.id}/${after.server.town?.colour} worn ${/trade_|town_/.test(after.worn || '')}, gear same ${after.gear === before.gear}, sideways ${wide1}/${wide2}px → ${ok ? 'OK' : 'WRONG'}`);
+    lines.push(`${tag}: before ${before.kind}/${before.hair}; after ${after.kind}/${after.hair} hair colour ${after.server.hair.color}, extra ${after.server.hairExtra?.id}/${after.server.hairExtra?.color} drawn ${extra.extra}, beard ${after.server.facialHair?.id} drawn ${extra.beard}, cape shown ${after.display?.showCape}, banner ${after.banner}, town clothes ${after.server.town?.id}/${after.server.town?.colour} worn ${/trade_|town_/.test(after.worn || '')}, gear same ${after.gear === before.gear}, sideways ${wide1}/${wide2}px → ${ok ? 'OK' : 'WRONG'}`);
     if (!ok) errors.push('the wardrobe did not change the hero as expected');
   } catch (e) { errors.push('FAILED ' + e.message); await page.screenshot({ path: join(OUT, `${tag}-fail.png`) }).catch(() => {}); }
   lines.push(`${tag}: ${errors.length} console errors / failures`); for (const e of errors.slice(0, 8)) lines.push('   ' + e.slice(0, 300));

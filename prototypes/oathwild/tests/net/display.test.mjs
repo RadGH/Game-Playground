@@ -56,3 +56,18 @@ test('a hero hides the helmet and opens the face cover: everyone near gets the n
   env.run(0.5);
   assert.ok(!('showHelm' in ann.last('me').char.look), 'back to the default: left out of the look');
 });
+
+test('O15 hair extras: the server keeps a worn extra (known id, colour), drops none / junk; Tabard and the server agree on the ids', async () => {
+  const { HAIR_EXTRAS } = await import('../../js/net/protocol.js');
+  const { HAIR_EXTRA_IDS } = await import('../../../../avatar-3d/tabard/js/preset.js');
+  assert.deepEqual(HAIR_EXTRAS, HAIR_EXTRA_IDS.filter(x => x !== 'none'));
+  const base = { body: 'female', hair: { id: 'long_braid', color: '#5a3a22' }, facialHair: { id: 'long_full' } };
+  assert.deepEqual(cleanLook({ ...base, hairExtra: { id: 'beads', color: '#d9a441' } }).hairExtra, { id: 'beads', color: '#d9a441' });
+  assert.equal(cleanLook({ ...base, hairExtra: { id: 'none', color: '#d9a441' } }).hairExtra, undefined);
+  assert.equal(cleanLook({ ...base, hairExtra: { id: 'crown<script>' } }).hairExtra, undefined);
+  assert.deepEqual(cleanLook({ ...base, hairExtra: { id: 'ribbon', color: 'red' } }).hairExtra, { id: 'ribbon', color: '#b8323a' });
+  assert.equal(cleanLook(base).facialHair.id, 'long_full', 'any beard id, any body');
+  // the preset round trip keeps it (the traveller other games offer)
+  const L = lookFromPreset(normalizePreset({ body: 'female', hairExtra: { id: 'flower', color: '#7b4aa0' } }));
+  assert.deepEqual(L.hairExtra, { id: 'flower', color: '#7b4aa0' });
+});

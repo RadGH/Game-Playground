@@ -167,6 +167,9 @@ export function lookRows(L, tab) {
   if (tab === 'hair') return [
     r('hair', 'Style', HAIR_STYLES, () => L.hair.id, v => { L.hair.id = v; }),
     r('hairColor', 'Colour', HAIR_COLOURS, () => L.hair.color, v => { L.hair.color = v; }, 'swatch'),
+    // hair extras (Tabard O15c): a ribbon, beads, a flower, a headband or braid rings, in any of the dye colours
+    r('hairExtra', 'Hair extras', FACE_OPTIONS.hairExtra, () => L.hairExtra?.id || 'none', v => { L.hairExtra = { color: FACE_OPTIONS.hairExtraColor[0][0], ...(L.hairExtra || {}), id: v }; }),
+    ...(L.hairExtra?.id && L.hairExtra.id !== 'none' ? [r('hairExtraColor', 'Extras colour', FACE_OPTIONS.hairExtraColor, () => L.hairExtra.color, v => { L.hairExtra = { ...L.hairExtra, color: v }; }, 'swatch')] : []),
   ];
   return [];
 }
@@ -462,6 +465,7 @@ export async function show(app, opts = {}) {
     try {
       if (app.net.state !== 'open') await app.net.connect();
       const look = { body: st.look.body, skin: { ...st.look.skin }, hair: { ...st.look.hair }, eyes: { ...st.look.eyes }, brows: { ...st.look.brows }, extras: { ...st.look.extras }, facialHair: { ...st.look.facialHair } };
+      if (st.look.hairExtra?.id && st.look.hairExtra.id !== 'none') look.hairExtra = { ...st.look.hairExtra };
       if (st.look.cloth) look.cloth = st.look.cloth;
       if (st.look.banner) { look.banner = st.look.banner; look.bannerOn = st.look.bannerOn || undefined; }
       // the hero's looks as a Tabard preset: saved with the hero, and handed back to the traveller other games offer

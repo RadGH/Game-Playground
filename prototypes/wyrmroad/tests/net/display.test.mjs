@@ -20,7 +20,7 @@ test('a saved hero: the toggles live in its look (non-defaults only) and its pre
   assert.deepEqual(DISPLAY_DEFAULT, TABARD_DEFAULT);
   const hero = { name: 'Wren', cls: 'vanguard', look: { hair: { id: 'short', color: '#3a2a1a' } } };
   hero.preset = heroPreset({ name: hero.name, look: hero.look });
-  assert.equal(hero.preset.v, 3);
+  assert.ok(hero.preset.v >= 3);   // v3 brought the toggles (v4: hair extras)
   assert.deepEqual(displayOfLook(hero.look), TABARD_DEFAULT, 'an old hero: everything shown');
   setDisplay(hero, 'showHelm', false); setDisplay(hero, 'faceOpen', true);
   assert.deepEqual([hero.look.showHelm, hero.look.faceOpen, 'showCape' in hero.look], [false, true, false]);

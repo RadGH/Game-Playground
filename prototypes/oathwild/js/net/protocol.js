@@ -162,6 +162,9 @@ export function cleanLook(look) {
     facialHair: { id: id(look.facialHair?.id) || 'none' },
     cloth: hex(look.cloth) || null,
   };
+  // hair extras (Tabard O15c): kept only when one is worn
+  const hx = id(look.hairExtra?.id);
+  if (hx && hx !== 'none' && HAIR_EXTRAS.includes(hx)) out.hairExtra = { id: hx, color: hex(look.hairExtra?.color) || '#b8323a' };
   // the traveller's banner (avatar-3d/tabard js/banner.js short code, ≤ ~200 characters) and the pieces that show it
   if (typeof look.banner === 'string' && BANNER.test(look.banner)) out.banner = look.banner;
   if (out.banner && Array.isArray(look.bannerOn)) out.bannerOn = BANNER_ON.filter(s => look.bannerOn.includes(s));
@@ -183,6 +186,8 @@ export function cleanTown(t) {
   if (id(t.hat) && t.hat !== 'own') out.hat = t.hat;
   return out;
 }
+/** Tabard's hair extras (avatar-3d/tabard preset.js HAIR_EXTRA_IDS; repeated here: the server release has no avatar-3d). */
+export const HAIR_EXTRAS = ['ribbon', 'beads', 'flower', 'headband', 'rings'];
 /** The display defaults (avatar-3d/tabard preset.js DISPLAY_DEFAULT; repeated here: the server release has no avatar-3d). */
 export const DISPLAY_DEFAULT = Object.freeze({ showHelm: true, showCape: true, faceOpen: false });
 const BANNER = /^[\x21-\x7e]{1,240}$/, BANNER_ON = ['offhand', 'back', 'tabard', 'chest'];

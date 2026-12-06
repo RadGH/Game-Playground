@@ -66,12 +66,19 @@ test('hair: style chips and colour swatches change the hair layer; a hat tucks i
   await page.waitForFunction(() => window.__tabard.actors[0].look?.hair?.color === '#b4602c');
   const st = await page.evaluate(() => window.__tabard.actors[0].layers.hair.stats());
   expect(st.draws).toBe(1);
-  expect(st.triangles).toBeLessThan(1600);
+  expect(st.triangles).toBeLessThan(1600 + 600);                       // O15: + the default short beard (in the hair's one mesh)
   expect(st.chains).toBeGreaterThan(5);                                 // the curtain swings
   const tucked = await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('head', 'helm_kettle'); await a.layers.hair.ready; return [a.layers.hair.rule, !!a.layers.hair.mesh]; });
   expect(tucked).toEqual(['under', true]);
   const hidden = await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('head', 'helm_bulwark'); await a.layers.hair.ready; return !!a.layers.hair.mesh; });
   expect(hidden).toBe(false);
+  // O15: a hair extra on the Hair card (dyed), the beard's chips on the Face card
+  await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('head', null); await a.layers.hair.ready; });
+  await page.locator('#d-hair').getByRole('button', { name: 'Flower', exact: true }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].layers.hair.extra?.id === 'flower');
+  await page.locator('#d-hair').getByRole('radio', { name: 'Gold' }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].look?.hairExtra?.color === '#d9a441' && !!window.__tabard.actors[0].layers.hair.mesh?.userData.dyed);
+  expect(await page.evaluate(() => window.__tabard.actors[0].layers.hair.beard)).toBe('short_beard');
   expect(new globalThis.URL(page.url()).searchParams.get('hair')).toBe('long');
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
@@ -240,7 +247,7 @@ test('show switches (F12): hide the helmet and cape, open a visor and a mask; ke
   await page.waitForFunction(() => !window.__tabard.actors[0].display.showHelm);
   s0 = await st();
   expect(s0.head).toBe(0); expect(s0.worn).toBe('sallet_highmoor');        // still worn, not shown
-  expect(s0.preset.showHelm).toBe(false); expect(s0.preset.v).toBe(3);
+  expect(s0.preset.showHelm).toBe(false); expect(s0.preset.v).toBeGreaterThanOrEqual(3);
   await expect(sw('Face cover open')).toHaveCount(0);                      // only while a helmet shows
   expect(new globalThis.URL(page.url()).searchParams.get('helm')).toBe('0');
   await sw('Show cape').click();

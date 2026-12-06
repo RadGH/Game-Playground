@@ -111,7 +111,7 @@ add('courier', 'trade', 'Courier', {
 });
 add('beggar', 'trade', 'Vagabond', {
   paint: `a poor vagabond's worn clothes: a ragged, much-patched greyish-brown wool tunic to the hips with frayed long sleeves to the wrist and mismatched square patches in faded green and rust; torn grey-brown trousers patched at the knees; dirty cloth foot-wraps tied with string over worn sandals. A frayed rope tied at the waist. ${TIGHT}`,
-  pieces: { chest: ['trade_beggar_tunic', 'Patched tunic', { boxes: sleeves }], legs: ['trade_beggar_trousers', 'Torn trousers'], feet: ['trade_beggar_wraps', 'Foot-wraps'] },
+  pieces: { chest: ['trade_beggar_tunic', 'Patched tunic', { boxes: sleeves }], legs: ['trade_beggar_trousers', 'Torn trousers'], feet: ['trade_beggar_wraps', 'Foot-wraps', { toes: true }] },
   hat: 'hood_trade_beggar', tool: 'tool_stick', roles: [...role('labourer'), ...word('alley', 'gate')], colours: ['slate'],
 });
 
@@ -120,7 +120,7 @@ add('innkeeper', 'trade', 'Innkeeper', { from: 'farm_apron', recolour: [{ pick: 
   hat: 'hat_trade_cook', roles: [...job('innkeeper'), ...word('inn', 'saloon', 'tavern')], colours: ['forest', 'navy'] });
 add('priest', 'trade', 'Priest', { from: 'sunmantle_robe', recolour: [{ pick: [220, 120, 40], to: 'oat' }], pieces: { chest: ['trade_priest_robe', 'Priestly robe', { ...ROBE }], hands: ['trade_priest_hands', 'Priestly gloves'], legs: ['trade_priest_legs', 'Priestly leggings'], feet: ['trade_priest_shoes', 'Priestly shoes'] },
   legsFrom: 'sunmantle', hat: 'hat_trade_priest', off: 'wpn_tome_codex', robe: true, roles: [...job('priest'), ...word('chapel', 'shrine', 'temple', 'church')], colours: ['plum', 'sky'] });
-add('monk', 'trade', 'Monk', { from: 'pilgrim_robe_wool', recolour: [{ pick: [112, 100, 84], to: 'brown' }], pieces: { chest: ['trade_monk_robe', "Monk's habit", { ...ROBE }], hands: ['trade_monk_hands', 'Wool hand-wraps'], legs: ['trade_monk_legs', 'Wool leggings'], feet: ['trade_monk_shoes', 'Sandals'] },
+add('monk', 'trade', 'Monk', { from: 'pilgrim_robe_wool', recolour: [{ pick: [112, 100, 84], to: 'brown' }], pieces: { chest: ['trade_monk_robe', "Monk's habit", { ...ROBE }], hands: ['trade_monk_hands', 'Wool hand-wraps'], legs: ['trade_monk_legs', 'Wool leggings'], feet: ['trade_monk_shoes', 'Sandals', { toes: true }] },
   legsFrom: 'pilgrim_wool', hat: 'hood_pilgrim', off: 'wpn_tome_folio', robe: true, roles: [...job('priest'), ...word('abbey', 'chapel', 'monastery')], colours: ['charcoal', 'oat'] });
 add('healer', 'trade', 'Herbalist', { from: 'farm_smock', recolour: [{ to: 'forest' }], pieces: { chest: ['trade_healer_smock', "Herbalist's smock", { boxes: sleeves }], hands: ['trade_healer_gloves', 'Gardening gloves', { boxes: B.hands }], legs: ['trade_healer_trousers', 'Trousers with knee pads'], feet: ['trade_healer_boots', 'Ankle boots'] },
   hat: 'hat_town_headscarf', tool: 'tool_basket', roles: [...job('healer'), ...word('clinic', 'healer', 'herb', 'apothecary', 'garden', 'alchemist')], colours: ['teal', 'plum'] });
@@ -163,7 +163,7 @@ add('longcoat', 'town', 'Travelling coat', {
 });
 add('smockdress', 'town', 'Linen smock dress', { dress: true,
   paint: `a summer villager's dress: a loose pale oatmeal linen smock dress with gathered smocking across the chest, short sleeves to just above the elbow ${BARE}; a pale green linen apron tied at the waist; the dress's ${SKIRT}; plain tan leather sandals.`,
-  pieces: { chest: ['town_smockdress', 'Linen smock dress', { ...ROBE, boxes: robeBoxes }], feet: ['town_sandals', 'Leather sandals', { boxes: B.feet }] },
+  pieces: { chest: ['town_smockdress', 'Linen smock dress', { ...ROBE, boxes: robeBoxes }], feet: ['town_sandals', 'Leather sandals', { boxes: B.feet, toes: true }] },
   robe: true, hat: 'hat_town_headscarf', roles: [...role('villager', 'child')], colours: ['sky', 'rose', 'sunflower'],
 });
 add('laced', 'town', 'Laced shirt and vest', {

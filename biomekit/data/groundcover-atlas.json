@@ -1,0 +1,229 @@
+{
+ "_doc": "Made by tools/groundcover-atlas.py from the picked paintings in ref/groundcover/ \u2014 do not edit. rect = [u0, v0, u1, v1] of the plant inside textures/groundcover.webp (v up, three.js flipY), aspect = plant width / height, color = its average colour (sRGB), cover = share of the rect the plant covers.",
+ "size": [
+  2048,
+  2560
+ ],
+ "species": {
+  "grass_short": {
+   "rect": [
+    0.00488,
+    0.80391,
+    0.24512,
+    0.93984
+   ],
+   "aspect": 1.414,
+   "color": "#65894c",
+   "cover": 0.562
+  },
+  "grass_tall": {
+   "rect": [
+    0.25488,
+    0.80391,
+    0.49512,
+    0.98789
+   ],
+   "aspect": 1.045,
+   "color": "#547847",
+   "cover": 0.444
+  },
+  "grass_wispy": {
+   "rect": [
+    0.50488,
+    0.80391,
+    0.74512,
+    0.96406
+   ],
+   "aspect": 1.2,
+   "color": "#8c9049",
+   "cover": 0.318
+  },
+  "grass_seed": {
+   "rect": [
+    0.75488,
+    0.80391,
+    0.99512,
+    0.9668
+   ],
+   "aspect": 1.18,
+   "color": "#bf983a",
+   "cover": 0.23
+  },
+  "grass_dry": {
+   "rect": [
+    0.00488,
+    0.60391,
+    0.24512,
+    0.72969
+   ],
+   "aspect": 1.528,
+   "color": "#f0d393",
+   "cover": 0.178
+  },
+  "flower_white": {
+   "rect": [
+    0.25488,
+    0.60391,
+    0.49512,
+    0.78281
+   ],
+   "aspect": 1.074,
+   "color": "#6e8560",
+   "cover": 0.364
+  },
+  "flower_yellow": {
+   "rect": [
+    0.50488,
+    0.60391,
+    0.74512,
+    0.79297
+   ],
+   "aspect": 1.017,
+   "color": "#757d36",
+   "cover": 0.453
+  },
+  "flower_purple": {
+   "rect": [
+    0.77588,
+    0.60391,
+    0.97363,
+    0.79609
+   ],
+   "aspect": 0.823,
+   "color": "#4f5a62",
+   "cover": 0.272
+  },
+  "flower_red": {
+   "rect": [
+    0.03125,
+    0.40391,
+    0.21875,
+    0.59609
+   ],
+   "aspect": 0.78,
+   "color": "#7c3827",
+   "cover": 0.356
+  },
+  "fern": {
+   "rect": [
+    0.25488,
+    0.40391,
+    0.49512,
+    0.56055
+   ],
+   "aspect": 1.227,
+   "color": "#447944",
+   "cover": 0.363
+  },
+  "reeds": {
+   "rect": [
+    0.521,
+    0.40391,
+    0.729,
+    0.59609
+   ],
+   "aspect": 0.866,
+   "color": "#41573b",
+   "cover": 0.436
+  },
+  "heather": {
+   "rect": [
+    0.75488,
+    0.40391,
+    0.99512,
+    0.5332
+   ],
+   "aspect": 1.486,
+   "color": "#995d88",
+   "cover": 0.262
+  },
+  "scrub": {
+   "rect": [
+    0.00488,
+    0.20391,
+    0.24512,
+    0.33242
+   ],
+   "aspect": 1.495,
+   "color": "#7c8073",
+   "cover": 0.214
+  },
+  "snow_tuft": {
+   "rect": [
+    0.25488,
+    0.20391,
+    0.49512,
+    0.32148
+   ],
+   "aspect": 1.635,
+   "color": "#adcbd9",
+   "cover": 0.344
+  },
+  "clover": {
+   "rect": [
+    0.50488,
+    0.20391,
+    0.74512,
+    0.35352
+   ],
+   "aspect": 1.285,
+   "color": "#5e7f54",
+   "cover": 0.423
+  },
+  "flower_blue": {
+   "rect": [
+    0.76318,
+    0.20391,
+    0.98682,
+    0.39609
+   ],
+   "aspect": 0.931,
+   "color": "#45697f",
+   "cover": 0.46
+  },
+  "cotton_grass": {
+   "rect": [
+    0.02832,
+    0.00391,
+    0.22119,
+    0.19609
+   ],
+   "aspect": 0.803,
+   "color": "#798c72",
+   "cover": 0.358
+  },
+  "sedge": {
+   "rect": [
+    0.25488,
+    0.00391,
+    0.49512,
+    0.16719
+   ],
+   "aspect": 1.177,
+   "color": "#365541",
+   "cover": 0.394
+  },
+  "flower_pink": {
+   "rect": [
+    0.54443,
+    0.00391,
+    0.70508,
+    0.19609
+   ],
+   "aspect": 0.669,
+   "color": "#7f5e53",
+   "cover": 0.337
+  },
+  "leafy": {
+   "rect": [
+    0.75488,
+    0.00391,
+    0.99512,
+    0.17461
+   ],
+   "aspect": 1.126,
+   "color": "#50713b",
+   "cover": 0.373
+  }
+ }
+}

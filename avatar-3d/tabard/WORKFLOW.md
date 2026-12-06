@@ -1070,6 +1070,47 @@ thigh boxes, the hand zone outlined), `sheets_*` (clay + painted sheets), `belts
   trim (12 px round any hole are left out of the bake); it draws a buckle ornament bigger than the buckle (props are fitted
   on their mostly-solid rows).
 
+### 2aa. Belts on the painted waistline + boot feet (owner O11, 2026-12-05) — code + data, no Blender, no repaint
+Owner (ref `agent/refs/owner-female-belt-2026-12-05.png`, the woman in the Ranch shirt + jeans): "Several of the women's
+farm & town clothes have pants too high for the belt while the male is generally OK" — and the boots showed bare toes.
+- **Belt vs waistline — the cause:** belts are built for the hips (shape `belt`, 11.5 cm over the pelvis bone, the same
+  on both bodies). Codex paints the woman's trousers up to her natural waist, 3–6 cm higher than the man's, so the jeans'
+  top showed above a belt riding low on the hips. The paintings are fine; the belt was in the wrong place for them.
+- **The fix — a per-body, per-outfit belt seat** (`js/waist-seat.js`, `data/waist-seat.json`): `seat[body][item]` =
+  `{ dz, kx, ky, dy }` for the item that paints the hips (the `torso_lower` box: the trousers, or a dress); colour copies
+  use their source's row (`reskinOf`). js/tabard.js `seatBelts()` puts every waist-anchored prop (whatever slot) on its
+  socket × up `dz` × narrowed `kx` / `ky` + `dy` back, on every attach and every repaint (so changing trousers moves the
+  belt). Only UP, never down (the hips below are wider). The narrowing keeps it as snug at the waist as it was on the
+  hips: the body's radius at the new height over the old one, per side and front + back (rays from the band's own frame),
+  keeping a quarter of the narrowing at the sides and 60 % at the back (`ROOM_SIDE` / `ROOM_BACK`): fitted exactly to the
+  rest pose, the run's bending lower back came through the belt's back (qa-poke 9–23 % on Stonereach, Moonquill,
+  Flannel, the Bellflower sash; 0 % with the room).
+- **The check + the fit — `tests/qa-waist.mjs`** (qa.sh key `waist`, tests/data.test.js): every set with a belt, both
+  bodies, rest pose: rays from the front 10–30° either side of the middle sample the composed body paint up the hips;
+  `waistline()` (js/waist-seat.js) takes the paint UNDER the belt as the trousers (it must match the paint just under the
+  belt, else the belt is worn over another garment — a tunic, a gambeson, plate legs under a coat — and there is nothing
+  to line up) and follows it up from the belt's middle to the first clear change (jeans -> shirt). It fails when that
+  line is more than 2 cm over the belt's top. `--fit` measures without seats and rewrites data/waist-seat.json (line
+  1.2 cm under the belt's top; only where it shows 0.5 cm over it; at most 8 cm up). **Re-run `--fit` after a repaint or
+  a new outfit with a belt**, then the plain run. `WAIST_PROFILE=1` keeps the colour profiles in the JSON.
+- What did not work: the strongest colour change anywhere over the belt (first try) found shirt stripes, a robe's
+  bodice and breastplate edges and lifted belts onto chests (Stormvane, Summer clothes on the man). Following the
+  trousers' own colour up fixed it: 25 seats on the woman, 3 on the man (all small but Thornbloom's robe).
+- Poke: qa-poke has the raised belts (`farm_ranch`, `farm_flannel`, `moonquill`) at the usual belt ceilings; the
+  Bellflower sash and Stonereach belt cases now run raised on the woman too.
+- Sheets: `node avatar-3d/tabard/tests/o11-shots.mjs waist [sets|affected]` → `shots/belt-waist/<set>.jpg` (woman top row,
+  man bottom row: before front / side, after front / side).
+
+**Boot feet.** The body mesh has five modelled toes; painted-only boots and shoes followed them (a scalloped toe, clefts).
+`js/boot-toes.js`: while a feet item that covers the toes is worn, the body shows a boot-foot copy of its geometry —
+the toe vertices (weighted to `ball_*` / `ball_leaf_*`) welded and Taubin-smoothed into one toe box, at most 5 mm
+into the foot (kept strictly outside, the big toe's point and the step at the little toes stayed), at most 2 cm from
+where they were, weighted by the toe weight (no seam at the instep), the sole kept down; UVs
+untouched, so the painted boot lies on it as before. One copy per body (positions + normals, ~15 ms), shared by every
+character. Sandals, foot-wraps and bare feet keep the toes: items.json `toes: true` (also in tools/trades-wardrobe.mjs).
+`BOOT_FOOT.on = false` shows the toes again (before shots). Checks: tests/o11.test.js (only toe points move, at most 5 mm in,
+sole down, clefts 38 → 0 mm man, 32 → 0 mm woman). Sheets: `o11-shots.mjs toes [sets|all]` → `shots/boot-toes/`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in
@@ -1292,6 +1333,14 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   projected it straight on. Rule: look at `build/prop_<id>_paint_front.png` next to `_view_front.png` before baking;
   a symmetric piece's front painting must be symmetric (props.json `viewNote` says so for the Goldmane helm). Fixed
   by mapping the one good front from a later try onto the clay part by part (body, crest, each wing).
+- **The nape through a cap's back rim** (O10 add-on, the Duskhound pelt cap from behind on the woman: skin over a notch
+  in the rim). Head props are built and checked (`tb_prop.py` POKE) round the BIND-pose head; in idle / walk / run /
+  attacks the nape skin follows the neck and comes out past the lower back of ~60 item × body pairs (caps, brimmed
+  hats, hoods, coifs, great helms). Rule: `tests/qa-hat-nape.mjs` checks every head item × body in those clips (skin
+  outside the item where the item also covers 2.5° further down, ≤ 12 mm out); `WRITE=1` adds the room still missing
+  to `data/hat-nape.json`, and `js/hat-nape.js` flares that prop's lower back out by it (≤ 8 mm) when it is put on — a
+  cached geometry copy, the painting untouched; the cap builder also has `build.nape` / `build.flare` for new caps.
+  Check: `shots/hat-nape/` back + 3/4-back sheets and `build/qa_hat_nape.json`.
 - **A partial look wipes the rest**: setting only `{ hair }` dropped the face back to nothing. Rule: start any
   partial change from `api.look || defaultLook(body)`.
 

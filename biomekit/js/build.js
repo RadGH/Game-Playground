@@ -12,6 +12,9 @@
 //   buildProps(items, { quality, wind, biomeOf }) → { group, stats, dispose() }   instanced: one draw per kind × look
 //   makeGround({ size, center, groundAt, biomeAt | biome, res, blend }) → THREE.Mesh, the painted, blended ground
 //   buildBiome(plan, { quality, wind, groundAt, ground, biomeAt }) → THREE.Group  (userData: { stats, dispose() })
+//   makeCover({ size, center, groundAt, biome | biomeAt, avoid, quality, wind }) (K11) the ground cover: painted plant
+//                                           cards in near / mid / far layers out to 80–150 m (js/groundcover.js); buildBiome
+//                                           grows it by default (cover: false = the old blade field, for before / after)
 import * as THREE from 'three';
 import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
@@ -22,7 +25,8 @@ import { propGeometry } from './props/index.js';
 import { PROPS, BIOMES, ROCKS } from './data.js';
 import { BIOMES as TK_BIOMES } from '../../treekit/js/species.js';
 import { PUDDLE_GLSL } from '../../treekit/js/weather.js';
-import { SURFACES, groundBlend, grassAt } from './plan.js';
+import { SURFACES, groundBlend, grassAt, grassOf } from './plan.js';
+import { createGroundCover, siteFromGround, coverOf, coverColor, coverTiers, GC_GROUND_GLSL } from './groundcover.js';
 
 export const QUALITY_LOD = { high: 0, medium: 1, low: 2 };
 const lodOf = q => QUALITY_LOD[q] ?? (typeof q === 'number' ? q : 1);
@@ -309,6 +313,8 @@ export function buildProps(items, { quality = 'medium', wind = null, biomeOf = n
 
 // ------------------------------------------------------------------ the ground
 let GROUND_MAT = null;
+/** K11: x = paint the ground under the cover (1 while a cover is drawn), y = its near layer's radius (metres). */
+const GC_GROUND = { value: new THREE.Vector2(0, 20) };
 const srgbToLinear = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 /** Average luminance of a painted surface, in the same (linear) space the shader samples it in. */
 function meanLum(tex) { const m = meanOf(tex); return Math.max(0.03, Math.pow(m, 2.2)); }
@@ -316,16 +322,16 @@ function groundMaterial() {
   if (GROUND_MAT) return GROUND_MAT;
   const maps = SURFACES.map((s, i) => { const t = makeSurface(s, { size: 512, seed: 5 + i }).map; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; });
   const cliff = makeSurface('cliff', { size: 512, seed: 9 }).map; cliff.wrapS = cliff.wrapT = THREE.RepeatWrapping;
-  const uniforms = { uScale: { value: 0.22 }, tCliff: { value: cliff }, uMean0: { value: new THREE.Vector4(...maps.slice(0, 4).map(meanLum)) }, uMean1: { value: new THREE.Vector4(...maps.slice(4, 8).map(meanLum)) }, uBkWx: BK_WEATHER };
+  const uniforms = { uGcGround: GC_GROUND, uScale: { value: 0.22 }, tCliff: { value: cliff }, uMean0: { value: new THREE.Vector4(...maps.slice(0, 4).map(meanLum)) }, uMean1: { value: new THREE.Vector4(...maps.slice(4, 8).map(meanLum)) }, uBkWx: BK_WEATHER };
   maps.forEach((t, i) => { uniforms['tS' + i] = { value: t }; });
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aW0; attribute vec4 aW1; attribute vec3 aTint; varying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN;')
-      .replace('#include <project_vertex>', 'vW0 = aW0; vW1 = aW1; vTint = aTint; vGW = (modelMatrix * vec4(transformed, 1.0)).xyz; vGN = normalize(mat3(modelMatrix) * objectNormal);\n#include <project_vertex>');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aW0; attribute vec4 aW1; attribute vec3 aTint; attribute vec4 aGc; varying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN; varying vec4 vGc;')
+      .replace('#include <project_vertex>', 'vW0 = aW0; vW1 = aW1; vTint = aTint; vGc = aGc; vGW = (modelMatrix * vec4(transformed, 1.0)).xyz; vGN = normalize(mat3(modelMatrix) * objectNormal);\n#include <project_vertex>');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN; uniform float uScale; uniform sampler2D tCliff; uniform vec4 uMean0; uniform vec4 uMean1; uniform vec4 uBkWx;\n' + PUDDLE_GLSL + SURFACES.map((_, i) => `uniform sampler2D tS${i};`).join('\n'))
+      .replace('#include <common>', '#include <common>\nvarying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN; varying vec4 vGc; uniform vec2 uGcGround; uniform float uScale; uniform sampler2D tCliff; uniform vec4 uMean0; uniform vec4 uMean1; uniform vec4 uBkWx;\n' + PUDDLE_GLSL + GC_GROUND_GLSL + SURFACES.map((_, i) => `uniform sampler2D tS${i};`).join('\n'))
       .replace('#include <map_fragment>', `
         {
           vec2 uv = vGW.xz * uScale;
@@ -342,6 +348,8 @@ function groundMaterial() {
           vec3 n = normalize(vGN);
           vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z);
           vec3 rk = texture2D(tCliff, vGW.zy * uScale).rgb * b.x + texture2D(tCliff, vGW.xz * uScale).rgb * b.y + texture2D(tCliff, vGW.xy * uScale).rgb * b.z;
+          // K11: under the ground cover the ground is painted in the plants' own colours and clumps (no ring where they end)
+          c = mix(c, gcGroundPaint(c, vGW.xz, vGc.rgb, vGc.a * smoothstep(0.62, 0.8, n.y), uGcGround.y), uGcGround.x);
           c = mix(c, rk * 1.1, 1.0 - smoothstep(0.62, 0.8, n.y));
           // the weather (BK_WEATHER): drought browns green ground, wet darkens it, snow lies on the level parts first
           float wxG = clamp((c.g - max(c.r, c.b)) * 6.0, 0.0, 1.0);
@@ -370,15 +378,20 @@ function groundMaterial() {
 export function makeGround({ size = 140, center = [0, 0], groundAt = () => 0, biome = null, biomeAt = null, res = 1.5, blend = 10 } = {}) {
   const n = Math.max(8, Math.round(size / res)), g = new THREE.PlaneGeometry(size, size, n, n).rotateX(-Math.PI / 2);
   const pos = g.getAttribute('position'), cnt = pos.count;
-  const w0 = new Float32Array(cnt * 4), w1 = new Float32Array(cnt * 4), tint = new Float32Array(cnt * 3);
-  const at = biomeAt || (() => biome);
+  const w0 = new Float32Array(cnt * 4), w1 = new Float32Array(cnt * 4), tint = new Float32Array(cnt * 3), gc = new Float32Array(cnt * 4);
+  const at = biomeAt || (() => biome), gcOf = new Map();
   for (let i = 0; i < cnt; i++) {
     const x = pos.getX(i) + center[0], z = pos.getZ(i) + center[1];
     pos.setXYZ(i, x, groundAt(x, z), z);
     const gb = groundBlend(at, x, z, biomeAt ? blend : 0.001);
     for (let k = 0; k < 4; k++) { w0[i * 4 + k] = gb.weights[k] || 0; w1[i * 4 + k] = gb.weights[k + 4] || 0; }
     for (let k = 0; k < 3; k++) tint[i * 3 + k] = srgbToLinear(gb.color[k]);
+    // K11: the ground cover's colour (linear) and how much of it grows here — the ground is painted toward it
+    const b = at(x, z);
+    if (!gcOf.has(b)) { const C = coverOf(b); gcOf.set(b, [...coverColor(C.mix, C.tone).map(srgbToLinear), Math.min(1, grassOf(b).density * C.dens)]); }
+    gc.set(gcOf.get(b), i * 4);
   }
+  g.setAttribute('aGc', new THREE.BufferAttribute(gc, 4));
   g.setAttribute('aW0', new THREE.BufferAttribute(w0, 4)); g.setAttribute('aW1', new THREE.BufferAttribute(w1, 4)); g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   g.computeVertexNormals(); g.computeBoundingSphere();
   const mesh = new THREE.Mesh(g, groundMaterial()); mesh.receiveShadow = true; mesh.name = 'biome ground';
@@ -422,6 +435,17 @@ export function makeGrass({ size = 180, center = [0, 0], groundAt = () => 0, bio
   const base = { tip: g.uniforms.uTipColor.value.clone(), root: g.uniforms.uBaseColor.value.clone(), blade: g.uniforms.uBlade.value.y };
   return { mesh: group, count: g.count, uniforms: g.uniforms, base, update(c) { g.update({ x: c.x - cx, z: c.z - cz }); }, dispose() { g.dispose(); group.removeFromParent(); } };
 }
+/**
+ * K11: the ground cover (js/groundcover.js) over this kit's ground — the same arguments as makeGrass, the same answer
+ * shape: { mesh, count, update(cameraPosition, camera?), cover, dispose() }. Paints the kit's ground under it.
+ */
+export function makeCover({ size = 220, center = [0, 0], groundAt = () => 0, biome = null, biomeAt = null, avoid = null, quality = 'medium', wind = null, foliage = 1 } = {}) {
+  const site = siteFromGround({ size, center, groundAt, biome, biomeAt, avoid, res: quality === 'low' ? 1.5 : 1, grassOf });
+  if (!site.ids.some(b => grassOf(b).density > 0.01)) { site.dispose(); return { mesh: null, count: 0, update() {}, dispose() {} }; }
+  const cover = createGroundCover({ quality, foliage, wind, rows: site.rows, site, name: 'ground cover' });
+  GC_GROUND.value.set(1, coverTiers(quality, foliage)[0].radius);
+  return { mesh: cover.group, count: cover.stats.slots, cover, update(c, camera = null, player = null) { cover.update(c, camera, player); }, dispose() { cover.dispose(); GC_GROUND.value.x = 0; } };
+}
 const DRY_TIP = new THREE.Color('#d8c27c'), DRY_ROOT = new THREE.Color('#9a8448'), SNOW_TIP = new THREE.Color('#e9eff7'), SNOW_ROOT = new THREE.Color('#aab6c4');
 /**
  * The weather on a built biome (buildBiome's group; null = only the shared uniform): { wet, snow, dry } 0..1 on the
@@ -452,7 +476,7 @@ function seasonOfBiome(id) { const B = BIOMES.biomes[id]; if (!B) return null; r
  * Draw a plan (planBiome or planRegion): trees and deadwood through the Tree Kit, leaf piles, rocks, props and,
  * unless ground: false, the painted ground. → THREE.Group, userData = { stats, dispose() }.
  */
-export async function buildBiome(plan, { quality = 'medium', wind = null, groundAt = () => 0, ground = true, grass = ground, biomeAt = null, avoid = null, groundSize = null, res = null } = {}) {
+export async function buildBiome(plan, { quality = 'medium', wind = null, groundAt = () => 0, ground = true, grass = ground, cover = true, coverQuality = null, biomeAt = null, avoid = null, groundSize = null, res = null, foliage = 1 } = {}) {
   await loadKitTextures();   // the painted stones and moss, so the first frame already wears them
   const group = new THREE.Group(); group.name = 'biome ' + (plan.id || 'region');
   const lod = lodOf(quality), parts = [];
@@ -475,12 +499,14 @@ export async function buildBiome(plan, { quality = 'medium', wind = null, ground
   if (grass) {
     const size = Math.min(420, groundSize || (plan.bounds ? Math.max(plan.bounds[2] - plan.bounds[0], plan.bounds[3] - plan.bounds[1]) : plan.size) + 40);
     const center = plan.bounds ? [(plan.bounds[0] + plan.bounds[2]) / 2, (plan.bounds[1] + plan.bounds[3]) / 2] : plan.center || [0, 0];
-    field = makeGrass({ size, center, groundAt, biome: plan.id, biomeAt, avoid, quality: ['high', 'medium', 'low'][lod] });
+    const q = ['high', 'medium', 'low'][lod];
+    GC_GROUND.value.x = 0;
+    field = cover ? makeCover({ size, center, groundAt, biome: plan.id, biomeAt, avoid, quality: coverQuality || q, wind, foliage }) : makeGrass({ size, center, groundAt, biome: plan.id, biomeAt, avoid, quality: q });
     if (field.mesh) group.add(field.mesh);
   }
   const stats = { trees: plan.trees.length, shrubs: plan.shrubs.length, deadwood: plan.deadwood.length, rocks: plan.rocks.length, props: plan.props.length,
     meshes: parts.reduce((s, p) => s + (p.stats?.meshes || 0), 0) + (gmesh ? 1 : 0), triangles: Math.round(parts.reduce((s, p) => s + (p.stats?.triangles || 0), 0)) };
-  if (field) stats.grassBlades = field.count || 0;
+  if (field) { stats.grassBlades = field.count || 0; if (field.cover) stats.cover = field.cover.stats; }
   group.userData = { stats, grass: field, dispose() { for (const p of parts) p.dispose(); field?.dispose(); if (gmesh) { gmesh.geometry.dispose(); gmesh.removeFromParent(); } group.removeFromParent(); } };
   return group;
 }

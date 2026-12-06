@@ -193,14 +193,15 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
 
   async function buildChunk(key, ch, q = quality) {
     const groundAt = gridGround(ch);
-    // grass on the full-detail chunks (the Biome Kit's field: thick round the camera, thinner further out)
+    // ground cover on the full-detail chunks (K11: the Biome Kit's painted plants in near / mid / far layers; one tier
+    // lighter than the chunk, since up to four chunks round the camera each grow their own part of it)
     const grass = q !== 'low';
     const main = ch.plan.biomes?.[0]?.id || null;
     const avoid = (x, z) => { const i = Math.round((x + ch.half) / ch.cell), j = Math.round((z + ch.half) / ch.cell); return i < 0 || j < 0 || i >= ch.n || j >= ch.n || ch.blocked?.[j * ch.n + i] === 1; };
     // the trees go to the shared pool; the Biome Kit builds the rest (rocks, props, leaf piles, grass)
-    const g = await buildBiome({ ...ch.plan, id: main, trees: [], shrubs: [], deadwood: [] }, { quality: q, wind, groundAt, ground: false, grass, biomeAt: () => main, avoid });
+    const g = await buildBiome({ ...ch.plan, id: main, trees: [], shrubs: [], deadwood: [] }, { quality: q, coverQuality: q === 'high' ? 'medium' : 'low', wind, groundAt, ground: false, grass, biomeAt: () => main, avoid });
     const holder = new THREE.Group(); holder.matrixAutoUpdate = false; holder.add(g);
-    holder.userData.fade = 0;
+    holder.userData.fade = 0; holder.userData.half = ch.half; holder.userData.groundAt = groundAt;
     const F0 = ch.frame || (ch.frame = frameOf(ch));
     // outer (light) chunks: with STANDINS their trees stay the painted crowns (the ground's rocks, props and grass still
     // come); only the chunks round the camera plant real Tree Kit trees — the pad's biggest single cost (M4 trial)
@@ -283,11 +284,19 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       const F = best.b.F, dd = [cam[0] - F.O[0], cam[1] - F.O[1], cam[2] - F.O[2]];
       faunaCam.position.set(dd[0] * F.E[0] + dd[1] * F.E[1] + dd[2] * F.E[2], dd[0] * F.U[0] + dd[1] * F.U[1] + dd[2] * F.U[2], dd[0] * F.S[0] + dd[1] * F.S[1] + dd[2] * F.S[2]);
       try { faunaUpdate(Math.min(0.1, now - (lastNow ?? now)), faunaCam); } catch { /* a creature without its model yet */ }
-      // grass thickens round the camera: each chunk's field is told where the camera is in its own frame
+      // the ground cover grows round the camera: each chunk's is told where the camera is in its own frame, and a chunk
+      // further than the cover reaches draws none (K11: plants out to 85 m on Medium, 115 m on High; wedges out of view skipped)
       for (const b of built.values()) {
         const fld = b.group.children[0]?.userData?.grass; if (!fld) continue;
         const G = b.F, gd = [cam[0] - G.O[0], cam[1] - G.O[1], cam[2] - G.O[2]];
-        fld.update({ x: gd[0] * G.E[0] + gd[1] * G.E[1] + gd[2] * G.E[2], y: gd[0] * G.U[0] + gd[1] * G.U[1] + gd[2] * G.U[2], z: gd[0] * G.S[0] + gd[1] * G.S[1] + gd[2] * G.S[2] });
+        const lc = { x: gd[0] * G.E[0] + gd[1] * G.E[1] + gd[2] * G.E[2], y: gd[0] * G.U[0] + gd[1] * G.U[1] + gd[2] * G.U[2], z: gd[0] * G.S[0] + gd[1] * G.S[1] + gd[2] * G.S[2] };
+        const reach = (fld.cover?.layers?.[2]?.radius ?? 70) + 5, half = b.group.userData.half ?? 120;
+        const on = Math.max(Math.abs(lc.x), Math.abs(lc.z)) < half + reach && api.grassShown !== false;
+        // (from more than 60 m over the ground the plants are too small to see: none drawn)
+        const gAt = b.group.userData.groundAt, over = gAt ? lc.y - gAt(Math.max(-half, Math.min(half, lc.x)), Math.max(-half, Math.min(half, lc.z))) : lc.y;
+        const near = on && over < 60;
+        if (fld.mesh) fld.mesh.visible = near;
+        if (near) fld.update(lc, fld.cover ? camera : undefined);
       }
       if (wind) tickGrass(wind, now);
     }
@@ -373,9 +382,10 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   function showParts(o = {}) {
     if (o.trees != null) pool2.group.visible = o.trees;
     if (o.crowns != null) crowns.visible = trunks.visible = o.crowns;
+    if (o.grass != null) api.grassShown = o.grass;   // the ground cover's own culling asks this every frame
     for (const b of built.values()) b.group.children[0]?.traverse(c => {
       if (!c.isMesh && !c.isPoints) return;
-      const isGrass = /grass/.test(c.name || '') && !/tuft/.test(c.name || '');
+      const isGrass = (/grass/.test(c.name || '') && !/tuft/.test(c.name || '')) || /^ground cover/.test(c.name || '');
       if (isGrass && o.grass != null) c.visible = o.grass; else if (!isGrass && o.props != null) c.visible = o.props;
     });
   }

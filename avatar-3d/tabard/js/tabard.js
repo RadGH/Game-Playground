@@ -74,6 +74,9 @@ import { applyTraits, faceCoverOf } from './traits.js';
 import { overrideResolver, overrideTag } from './asset-overrides.js';
 import { weaponKind } from './anims-catalog.js';
 import { markPainted } from '../../../shared/texfilter.js';   // O9: painted pictures follow the Crisp / Smooth setting
+import { napeRoom, napeFrame, napeFlare } from './hat-nape.js';   // O10: room for the nape at the back of head items
+import { bootGeometry, coversToes } from './boot-toes.js';   // O11: boots and shoes smooth the body's toes into a boot toe
+import { beltSeat, seatHolder } from './waist-seat.js';         // O11: the belt sits on the painted waistline
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -89,9 +92,10 @@ const GRIP_SLOT = { palm_r: 'mainhand', palm_l: 'mainhand', forearm_l: 'offhand'
 
 export async function loadTabardData() {
   if (!DATA) DATA = (async () => {
-    const [regions, items, props, sockets, brands, traits, gripFit] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
+    const [regions, items, props, sockets, brands, traits, gripFit, waistSeat] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
       .map(p => fetch(at(p)).then(r => r.json())).concat(loadBrandAreas().catch(() => ({ props: {}, chest: {} })),
-        fetch(at('data/item-traits.json')).then(r => r.json()).catch(() => ({})), fetch(at('data/grip-fit.json')).then(r => r.json()).catch(() => ({}))));
+        fetch(at('data/item-traits.json')).then(r => r.json()).catch(() => ({})), fetch(at('data/grip-fit.json')).then(r => r.json()).catch(() => ({})),
+        fetch(at('data/waist-seat.json')).then(r => r.json()).catch(() => ({}))));
     applyTraits(items, props.props, traits);
     // every held fal item becomes a Tabard item 'fal:<id>' (new fal weapons show up with no change here); an item in
     // data/items.json with `fal: '<id>'` names one explicitly (its own name / slot win). A missing catalog is fine.
@@ -105,7 +109,7 @@ export async function loadTabardData() {
       if (!named.has(id)) items.items['fal:' + id] = { slot: GRIP_SLOT[f.grip], name: f.name, fal: id, auto: true };
     }
     addOffhandItems(items.items);
-    return { regions, items, props: props.props, sockets, fal, brands, gripFit };
+    return { regions, items, props: props.props, sockets, fal, brands, gripFit, waistSeat };
   })();
   return DATA;
 }
@@ -459,7 +463,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; markPainted(tex);
   const mat = new THREE.MeshLambertMaterial({ map: tex });
   const matGeo = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
-  const geosets = {}; const bones = {}; let bodyMesh = null, faceMesh = null;
+  const geosets = {}; const bones = {}; let bodyMesh = null, faceMesh = null, bareGeo = null;
   // face layer (tools/blender/tb_face.py): its own mesh over the face with its own texture layout. Its canvas starts as
   // the clean painted face (models/<body>/face.webp); js/face.js draws eyes, brows, beards on top (ctxLayer.faceMesh,
   // .faceCanvas, .faceTex). polygonOffset keeps it drawn over the skin it sits 0.4 mm above.
@@ -473,7 +477,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       o.frustumCulled = false;
       if (o.name.startsWith('geo_')) { o.material = matGeo; geosets[o.name.slice(4)] = o; o.visible = false; }
       else if (o.name === 'face_layer') { o.material = matFace; faceMesh = o; }
-      else { o.material = mat; bodyMesh = o; }
+      else { o.material = mat; bodyMesh = o; bareGeo = o.geometry; }
     }
   });
 
@@ -603,6 +607,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         crest();
       }
       for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule(); hideRule();
+      seatBelts();
+      if (bodyMesh) { const shod = coversToes(shown('feet') && D.items.items[worn.feet]); bodyMesh.geometry = shod ? bootGeometry(THREE, bodyMesh, bareGeo) : bareGeo; }   // O11 boot foot
     };
     if (keepCanvas || !TEXTURE_SHARING.on) {         // its own paint: the dressing room (live canvas) or sharing switched off
       wake(canvas, S);                               // (freed after the last paint: settle)
@@ -619,6 +625,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     finish(e.tex.image);
   }
 
+  // O11: every belt (a prop on the waist anchor, whatever slot wears it) on the waistline the worn clothes paint (js/waist-seat.js)
+  function seatBelts() { const st = beltSeat(D, body, worn); for (const l of Object.values(attached)) for (const h of l) if (h.userData.socket) seatHolder(THREE, h, st); }
   const attachTurn = {};   // the latest attach per slot wins (a quick hide / show while a model loads)
   async function attach(slot, id) {
     const turn = attachTurn[slot] = (attachTurn[slot] || 0) + 1;
@@ -667,6 +675,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         // in Blender and here). The prop file itself is Y-up, so it turns +90° about X back into its modelled frame.
         const holder = new THREE.Group(); holder.name = `${pid || 'fal:' + it.fal}@${s.bone}`;
         holder.matrixAutoUpdate = false; holder.matrix.fromArray(s.matrix);
+        if (pr?.place?.anchor === 'waist') holder.userData.socket = holder.matrix.clone();   // O11: seatBelts() raises it to the painted waistline
         const inner = pg.scene.clone(true); inner.position.z = shift;   // up the weapon: its pommel end comes to the fist
         // a socket may carry one named node of the model (pauldron lames ride the upper arm: s.node = 'lames', 2026-12-03);
         // the sockets without one keep the rest
@@ -682,8 +691,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           const drop = []; inner.traverse(o => { if (o !== inner && o.name && /^(front|back)$/.test(o.name) && !it.only.includes(o.name)) drop.push(o); });
           for (const o of drop) o.parent.remove(o);
         }
+        const nape = slot === 'head' && pid ? napeRoom(body, pid) : 0, napeAt = nape ? napeFrame((() => { const ms = []; inner.traverse(o => { if (o.isMesh) ms.push(o); }); return ms; })()) : null;
         inner.traverse(m => { if (m.isMesh) {
           m.frustumCulled = false;
+          if (nape) m.geometry = napeFlare(m.geometry, nape, napeAt);   // O10: the nape's room at the item's lower back (js/hat-nape.js)
           const src = m.material;
           // fal files may keep their painting in the emissive slot (Rodin) and have no cut-out parts
           m.material = fi ? new THREE.MeshLambertMaterial({ map: src.map || src.emissiveMap || null, color: (src.map || src.emissiveMap) ? 0xffffff : src.color, side: THREE.DoubleSide })
@@ -723,7 +734,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
     }
     if (slot === 'mainhand' && !list.length) holdPole = false;
-    attached[slot] = list; hairRule(); hideRule(); capeRule();
+    attached[slot] = list; hairRule(); hideRule(); capeRule(); seatBelts();
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
   }
 

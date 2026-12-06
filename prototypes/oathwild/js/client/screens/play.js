@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
 import { dungeonAmbient } from '../render/dungeon-draw.js';
 import { createView } from '../render/view.js';
+import { createPacer, createTierWatch, ladderDown, upCostFrom } from '../render/frame-pace.js';
+import { createGpuTimer } from '../render/pace-live.js';
 import { makeWorldView, dropWorldView } from '../live-edits.js';
 import { createZones } from '../render/zones.js';
 import { createWeatherView } from '../render/weather.js';
@@ -56,7 +58,7 @@ export async function show(app, { enter = null } = {}) {
   const heightAt = (x, z) => app.ground.y(x, z);
   // ---------------------------------------------------------------- the 3D view (made once per page)
   if (!app.view) {
-    app.view = createView(document.getElementById('view'), { quality: app.settings.quality });
+    app.view = createView(document.getElementById('view'), { quality: app.settings.quality, renderScale: app.settings.renderScale ?? 'auto', autoScale: app.settings.autoScale ?? 1 });
     app.worldView = makeWorldView(app);                // (live-edits.js: the dev map editor can swap it for a new one)
     app.actors = createActors(app.view, { rules: app.rules, art: app.art, quality: app.settings.quality, maxTabards: app.settings.quality === 'low' ? 6 : 16 });
     app.fx = await createFx(app.view, { heightAt, quality: app.settings.quality });
@@ -78,6 +80,8 @@ export async function show(app, { enter = null } = {}) {
     }
   }
   const view = app.view, actors = app.actors, fx = app.fx;
+  // an automatic step UP waits for a loading screen (P1 2026-12-05): the new tier's shaders are built behind it (preparePlace)
+  if (view.quality !== app.settings.quality) view.setQuality(app.settings.quality);
   app.lootBags.clear();     // a new place: the last place's sacks go
   const IDLES = W.data.towns?.idles || {};                 // townspeople's work routines (data/towns.json)
   // villagers live a day on the Schedule Kit (js/world/townsfolk.js); heavy rain or a storm sends them indoors
@@ -889,10 +893,23 @@ export async function show(app, { enter = null } = {}) {
     return { x: (ndc.x + 1) / 2 * view.size.w, y: (1 - ndc.y) / 2 * view.size.h };
   }
   let npcTick = 0, slowTick = 0, bodyTick = 0;
-  let watchT = 0, watchN = 0, watchSum = 0, slowChecked = !!navigator.webdriver;   // (automated checks run slow on purpose)
+  // frame pacing (P1 2026-12-05, a GTX 1070 "kicked into overdrive"): Settings → Graphics → Frame rate limit (60 by
+  // default), lower while the tab is hidden / the window is not focused / a full window covers the world
+  // (render/pace-live.js, frame-pace.js); the world still steps on time (fixed steps from the real clock)
+  const pacer = createPacer({ fps: app.pace?.cap() ?? 60 });
+  // an automatic graphics pick is watched: down a step while frames stay slow, up once (at the next loading screen)
+  // when the graphics chip has lots of room (GPU timer only). Automated checks run slow on purpose: not watched.
+  const watching = () => app.settings.qualityAuto !== false && !navigator.webdriver;
+  const tierWatch = app.tierWatch || (app.tierWatch = createTierWatch());   // one a session (once up, never up after a down)
+  tierWatch.changed(performance.now() / 1000);                                // a new place: settle again
+  if (watching() && !app.gpuTimer) app.gpuTimer = createGpuTimer(view.renderer);
   function frame(t) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
+    const cap = app.pace?.cap() ?? 60;
+    pacer.set(cap);
+    if (!pacer.due(t)) return;
+    if (lag) lag.capMs = cap ? 1000 / cap : 0;
     lag?.begin(t);
     const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
     input.poll(dt);
@@ -1056,24 +1073,40 @@ export async function show(app, { enter = null } = {}) {
     ambient.wet = wxN.rain;
     ambient.update(dt, { x: pred.state.x, z: pred.state.z });
     app.zones?.update(dt, { x: pred.state.x, z: pred.state.z });
-    // an automatic graphics pick that runs slow steps down once (from 8 s in, over 6 s: under ~24 frames a second)
-    if (app.settings.qualityAuto !== false && !slowChecked && app.settings.quality !== 'low') {
-      watchT += dt;
-      if (watchT > 8) { watchN++; watchSum += dt; }
-      if (watchT > 14) {
-        slowChecked = true;
-        if (watchSum / Math.max(1, watchN) > 1 / 24) {
-          const next = app.settings.quality === 'high' ? 'medium' : 'low';
-          app.settings.quality = next; app.saveSettings(); view.setQuality(next);
-          app.toast(`Graphics set to ${next === 'medium' ? 'Medium' : 'Low'} for smoother play. Change it in Settings.`, 'info', 5000);
-        }
-      }
-    }
+    if (watching()) watchTier(dt, cap);
     app.play.hud.update(dt, { ...S, meUnit: me, cooldowns: S.cooldowns }, project);
     drawCastBar();
     lag?.mid();
+    const gt = watching() ? app.gpuTimer : null;
+    gt?.begin();
     view.render();
+    gt?.end();
     lag?.end();
+  }
+  /** The automatic graphics pick's watch (render/frame-pace.js createTierWatch): a step down at once (render scale
+   *  first costs nothing to change; a tier change rebuilds the after-effects), a step up saved for the next loading screen. */
+  function watchTier(dt, cap) {
+    const nowS = performance.now() / 1000;
+    if (document.hidden || !app.pace?.focused || app.pace?.covered()) return;      // throttled on purpose: not a slow frame
+    tierWatch.sample(dt * 1000, app.gpuTimer?.ms ?? null, cap, nowS);
+    const d = tierWatch.decide(nowS, (app.settings.autoScale ?? 1) < 1 ? 1.3 : upCostFrom(app.settings.quality));
+    if (!d) return;
+    tierWatch.changed(nowS, d);
+    const S0 = app.settings;
+    if (d === 'down') {
+      const next = ladderDown({ quality: S0.quality, autoScale: S0.autoScale ?? 1, touch: view.touch, scale: S0.renderScale ?? 'auto' });
+      if (!next) return;
+      const tierChanged = next.quality !== S0.quality;
+      S0.quality = next.quality; S0.autoScale = next.autoScale; app.saveSettings();
+      if (tierChanged) view.setQuality(next.quality); else view.setRenderScale(view.renderScale, next.autoScale);
+      app.toast(tierChanged ? `Graphics lowered to ${next.quality === 'medium' ? 'Medium' : 'Low'} to keep the game smooth. Change it in Settings → Graphics.` : 'Drawing at a lower resolution to keep the game smooth. Change it in Settings → Graphics → Render scale.', 'info', 6000);
+    } else if (d === 'up') {
+      const up = S0.quality === 'low' ? 'medium' : S0.quality === 'medium' ? 'high' : null;
+      if (up && (S0.autoScale ?? 1) < 1) { S0.autoScale = 1; app.saveSettings(); view.setRenderScale(view.renderScale, 1); return; }
+      if (!up) return;
+      S0.quality = up; app.saveSettings();                                         // applied at the next loading screen
+      app.toast(`Your graphics card has room to spare: graphics go up to ${up === 'medium' ? 'Medium' : 'High'} at the next loading screen.`, 'info', 6000);
+    }
   }
   function syncNpcs() {
     const ws = wsLike();

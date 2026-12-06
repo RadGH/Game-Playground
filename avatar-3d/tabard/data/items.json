@@ -359,7 +359,8 @@
   "sandals_mossgrove": {
    "slot": "feet",
    "name": "Mossgrove Sandals",
-   "paint": "sage"
+   "paint": "sage",
+   "toes": true
   },
   "axe_halfmoon": {
    "slot": "mainhand",
@@ -7388,7 +7389,8 @@
    "paint": "trade_beggar",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "toes": true
   },
   "trade_beggar_tunic_slate": {
    "slot": "chest",
@@ -7425,7 +7427,8 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_beggar_wraps",
-   "colour": "slate"
+   "colour": "slate",
+   "toes": true
   },
   "trade_innkeeper_apron": {
    "slot": "chest",
@@ -7681,7 +7684,8 @@
    "paint": "trade_monk_legs",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "toes": true
   },
   "trade_monk_robe_charcoal": {
    "slot": "chest",
@@ -7728,7 +7732,8 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_shoes",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "toes": true
   },
   "trade_monk_robe_oat": {
    "slot": "chest",
@@ -7775,7 +7780,8 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_shoes",
-   "colour": "oat"
+   "colour": "oat",
+   "toes": true
   },
   "trade_healer_smock": {
    "slot": "chest",
@@ -9328,7 +9334,8 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "toes": true
   },
   "town_smockdress_sky": {
    "slot": "chest",
@@ -9369,7 +9376,8 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_sandals",
-   "colour": "sky"
+   "colour": "sky",
+   "toes": true
   },
   "town_smockdress_rose": {
    "slot": "chest",
@@ -9410,7 +9418,8 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_sandals",
-   "colour": "rose"
+   "colour": "rose",
+   "toes": true
   },
   "town_smockdress_sunflower": {
    "slot": "chest",
@@ -9451,7 +9460,8 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_sandals",
-   "colour": "sunflower"
+   "colour": "sunflower",
+   "toes": true
   },
   "town_laced_shirt": {
    "slot": "chest",

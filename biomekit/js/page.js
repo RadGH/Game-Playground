@@ -12,6 +12,8 @@ import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS, rockSets, rockSetOf, rockLook, loadKitTextures } from './kit.js';
+// K11: the ground cover (painted plants in near / mid / far layers); ?cover=0 = the old blade field (before / after)
+const COVER = new URLSearchParams(location.search).get('cover') !== '0';
 import { ROCKS } from './data.js';
 import { PROPS, BIOMES } from './data.js';
 
@@ -149,7 +151,7 @@ async function viewBiome() {
   const plan = planBiome(state.biome, { size: 140, seed: state.seed, groundAt });
   paintMood(plan.mood);
   wind.setSnow(plan.snow || 0, { now: true });
-  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt, groundSize: 220 });
+  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt, groundSize: 220, cover: COVER });
   const extra = new THREE.Group(); group.add(extra);
   const py = groundAt(1, 58);
   for (const [x, z] of [[-2, 56], [2, 59]]) { const p = person(x, groundAt(x, z), z, Math.PI); if (p) extra.add(p); }
@@ -399,7 +401,7 @@ async function viewRegion() {
   const plan = planRegion({ biomeAt: M.biomeAt, bounds: [-REGION / 2, -REGION / 2, REGION / 2, REGION / 2], seed: state.rseed, groundAt: M.groundAt, avoid: M.avoid, density: 0.8, blend: 12 });
   paintMood('clear'); scene.fog.near = 520; scene.fog.far = 1500;   // a map seen from above: no haze over it (lessons rule 75)
   wind.setSnow(Math.max(0, ...plan.biomes.map(b => (BIOMES.biomes[b.id].ground.snow || 0) * (b.share > 0.25 ? 1 : 0.4))), { now: true });
-  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt: M.groundAt, biomeAt: M.biomeAt, avoid: M.avoid, groundSize: REGION + 60, res: [2, 2.6, 3.4][state.lod] });
+  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt: M.groundAt, biomeAt: M.biomeAt, avoid: M.avoid, groundSize: REGION + 60, res: [2, 2.6, 3.4][state.lod], cover: COVER });
   for (const m of roadMesh(M)) group.add(m);
   const tx = M.town.x, tz = M.town.z;
   for (const [dx, dz] of [[0, 0], [2.2, 1.2]]) { const p = person(tx + dx, M.groundAt(tx + dx, tz + dz), tz + dz, 2.4); if (p) group.add(p); }
@@ -521,7 +523,7 @@ let hudT = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
   wind.update(dt); controls.update();
-  tickGrass(wind, clock.elapsedTime); view?.group?.userData?.grass?.update(camera.position);   // the grass field grows round the camera
+  tickGrass(wind, clock.elapsedTime); view?.group?.userData?.grass?.update(camera.position, camera);   // the grass field grows round the camera
   renderer.info.reset(); renderer.render(scene, camera); placeLabels();
   if ((hudT -= dt) < 0 && view) {
     hudT = 0.5;
@@ -530,4 +532,5 @@ renderer.setAnimationLoop(() => {
 });
 
 window.__bk = { ready: false, state, set: async (o) => { Object.assign(state, o); window.__bk.ready = false; if (o.mode) return setMode(o.mode); if (state.mode === 'biome') panelBiome(); else if (state.mode === 'gallery') panelGallery(); else if (state.mode === 'rocks') panelRocks(); else panelRegion(); return rebuild(); }, stats: () => view?.stats, calls: () => renderer.info.render.calls };
+window.__bk.three = { renderer, scene, camera, controls };   // K11 frame-time and ring checks (tests/groundcover-proof.mjs)
 setMode(state.mode);

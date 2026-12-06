@@ -14,6 +14,7 @@
 // Look fields (Chibi 2.6 shape, avatar-3d/js/chibi25-options.js ids): skin.color, hair.color, eyes.{id,color},
 // brows.id, extras.id, facialHair.id.
 import { tintSkin, PAINTED_SKIN } from './tabard.js';
+import { faceEdge } from './hair.js';   // O10: the painted hairline follows the style's own shell edge
 
 export function defaultLook(body) {
   return body === 'female'
@@ -58,7 +59,7 @@ export const FACE_OPTIONS = {
 export const FACIAL_HAIR = FACE_OPTIONS.facialHair.map(o => o[0]);
 export const FACE_MARKS = FACE_OPTIONS.extras.map(o => o[0]);
 
-const DATA = new Map(), BASES = new Map();
+const DATA = new Map(), BASES = new Map(), MASKS = new Map();   // MASKS: the face layer's eroded outline per body (hairline)
 // The clean face picture's pixels, read back from a canvas once per body + size and shared: each new character recolours a
 // copy in memory (a town builds dozens of people; a draw + read-back of the whole face for each one stalled the first
 // steps into town for seconds on slow devices). One copy per body (4 MB at 1024²), not one per skin tone.
@@ -388,32 +389,77 @@ export async function createFace(ctx) {
     g.save(); g.filter = `blur(${cm * 0.03}px)`; g.drawImage(layer, ox, oy); g.restore();
   }
 
-  /** Painted hairline on the skin under the hair layer's edge: short hairs in the hair colour along the landmark
-   *  hairline, solid above it and fading down the forehead, so the gaps between the hair shell's strand tips show hair,
-   *  not bare skin (the 'comb teeth' fringe, owner review 2026-11-23). density 0 = none (bald), < 1 = shaved / short. */
-  function hairline(hairC, density) {
-    if (!(density > 0)) return;
-    const line = list('hairline').map(P), col = mix(hairC, [0, 0, 0], 0.12), r = rng(977);
-    if (line.length < 2) return;
-    const at = t => { const f = t * (line.length - 1), i = Math.min(line.length - 2, Math.floor(f)); return lerp2(line[i], line[i + 1], f - i); };
-    const drop = cm * 0.55, up = cm * 2.2;
-    // soft band: hair colour above the line, fading out just below it
-    // (61 strips, ONE blur: see soft())
-    const strips = []; for (let i = 0; i <= 60; i++) strips.push(at(i / 60));
-    soft(boxOf(strips.flatMap(q => [[q[0] - cm * 0.35, q[1] - up], [q[0] + cm * 0.35, q[1] + drop]])), cm * 0.18, l => {
-      for (const q of strips) {
-        const gr = l.createLinearGradient(q[0], q[1] - up, q[0], q[1] + drop);
-        gr.addColorStop(0, css(col, 0.9 * density)); gr.addColorStop(up / (up + drop), css(col, 0.55 * density)); gr.addColorStop(1, css(col, 0));
-        l.fillStyle = gr; l.fillRect(q[0] - cm * 0.35, q[1] - up, cm * 0.7, up + drop);
-      }
-    });
-    // single hairs crossing the line, pointing down and out from the middle of the forehead
-    const mid = P(U.nose_bridge)[0];
-    strokes(Math.round(1400 * density), r, u => {
-      const q = at(u), side = Math.sign(q[0] - mid) || 1, y = q[1] - r() * up * 0.6;
-      const ang = Math.PI / 2 - side * (0.25 + r() * 0.35), len = cm * (0.25 + r() * 0.45);
-      return [q[0] + (r() - 0.5) * cm * 0.2, y, q[0] + Math.cos(ang) * len, y + Math.sin(ang) * len];
-    }, col, 0.55 * density, Math.max(1, cm * 0.05));
+  /** Painted hairline: the roots under the hair layer's edge (O10, 2026-12-05 — "lol the hairline").
+   *  It follows the STYLE's own shell edge where that crosses the face layer (hair.js faceEdge): solid hair colour from
+   *  6° up under the shell to the edge, then a feathered fade of uneven depth down the brow with short single hairs
+   *  growing out of it. The colour is the shell's own shading of the picked hair colour (hair.js material: the strip's
+   *  grey ≈ 0.37 → 0.79 × the colour in linear light). Everything is faded out ~3 mm inside the face layer's own cut
+   *  edges, so the layer's triangle border never shows as a hard straight edge (it did: a jagged stripe at the top and
+   *  straight cuts at the temples). density 0 = none (bald), < 1 = shaved / short. */
+  function hairline(hairC, density, edge) {
+    if (!(density > 0) || !edge || edge.length < 2) return;
+    const lin = c => (c / 255) ** 2.2, srgb = x => 255 * Math.min(1, x) ** (1 / 2.2);
+    const tone = k => hairC.map(c => srgb(lin(c) * k));
+    const pts = edge.map(e => ({ a: P(e.at), u: P(e.up), d: P(e.down) })), r = rng(977);
+    const box = boxOf(pts.flatMap(q => [q.a, q.u, q.d]), cm * 1.2);
+    const ox = Math.max(0, Math.floor(box[0])), oy = Math.max(0, Math.floor(box[1]));
+    const w = Math.min(S, Math.ceil(box[2])) - ox, h = Math.min(S, Math.ceil(box[3])) - oy;
+    if (w <= 0 || h <= 0) return;
+    const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const l = c.getContext('2d', { willReadFrequently: true }); l.translate(-ox, -oy); return [c, l]; };
+    const [c1, l1] = mk();
+    // 1. the band: solid under the shell (up → edge), then a fade to nothing at an uneven depth (35–90% of the way
+    //    to `down`), one strip per edge step
+    const root = tone(0.79), feather = pts.map((q, i) => 0.5 + 0.45 * (0.5 + 0.5 * Math.sin(i * 1.7 + 0.6) * Math.cos(i * 0.63)));
+    for (let i = 0; i < pts.length - 1; i++) {
+      const A = pts[i], B = pts[i + 1];
+      l1.fillStyle = css(root, 0.96 * Math.min(1, density + 0.2));
+      l1.beginPath(); l1.moveTo(...A.u); l1.lineTo(...B.u); l1.lineTo(...B.a); l1.lineTo(...A.a); l1.closePath(); l1.fill();
+      const dA = lerp2(A.a, A.d, feather[i]), dB = lerp2(B.a, B.d, feather[i + 1]), m0 = lerp2(A.a, B.a, 0.5), m1 = lerp2(dA, dB, 0.5);
+      const gr = l1.createLinearGradient(m0[0], m0[1], m1[0], m1[1]);
+      gr.addColorStop(0, css(root, 0.85 * density)); gr.addColorStop(0.45, css(root, 0.4 * density)); gr.addColorStop(1, css(root, 0));
+      l1.fillStyle = gr; l1.beginPath(); l1.moveTo(...A.a); l1.lineTo(...B.a); l1.lineTo(...dB); l1.lineTo(...dA); l1.closePath(); l1.fill();
+    }
+    const [c2, l2] = mk();
+    l2.save(); l2.filter = `blur(${cm * 0.12}px)`; l2.drawImage(c1, ox, oy); l2.restore();
+    // 2. single short hairs: rooted between under the shell and just past the edge, growing down/out of the hairline
+    l2.lineCap = 'round';
+    const n = Math.round(1100 * density);
+    for (let k = 0; k < n; k++) {
+      const f = r() * (pts.length - 1), i = Math.floor(f), t = f - i, A = pts[i], B = pts[i + 1];
+      const a = lerp2(A.a, B.a, t), u = lerp2(A.u, B.u, t), d = lerp2(A.d, B.d, t);
+      const s = 0.35 + r() * 1.2, at0 = s <= 1 ? lerp2(u, a, s) : lerp2(a, d, (s - 1) * 0.75);
+      let dx = d[0] - u[0], dy = d[1] - u[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const ang = (r() - 0.5) * 0.7, cs = Math.cos(ang), sn = Math.sin(ang), len = cm * (0.12 + r() * 0.38);
+      const ex = at0[0] + (dx * cs - dy * sn) * len, ey = at0[1] + (dx * sn + dy * cs) * len;
+      l2.strokeStyle = css(tone(0.55 + r() * 0.5), (0.45 + r() * 0.45) * Math.min(1, density + 0.2));
+      l2.lineWidth = Math.max(1, cm * (0.03 + r() * 0.03));
+      l2.beginPath(); l2.moveTo(...at0); l2.quadraticCurveTo((at0[0] + ex) / 2 + (r() - 0.5) * cm * 0.06, (at0[1] + ey) / 2, ex, ey); l2.stroke();
+    }
+    // 3. faded out just inside the face layer's own edges
+    l2.setTransform(1, 0, 0, 1, 0, 0); l2.globalCompositeOperation = 'destination-in'; l2.drawImage(faceMask(), -ox, -oy);
+    g.drawImage(c2, ox, oy);
+  }
+  /** The face layer's triangles drawn into its own texture, eroded ~3 mm with a soft ramp (cached per body). */
+  function faceMask() {
+    const key = `${body}|${S}`;
+    if (MASKS.has(key)) return MASKS.get(key);
+    const c = document.createElement('canvas'); c.width = c.height = S;
+    const l = c.getContext('2d', { willReadFrequently: true }), geo = faceMesh.geometry, uv = geo.attributes.uv;
+    const idx = geo.index ? geo.index.array : [...Array(uv.count).keys()];
+    l.fillStyle = '#fff'; l.strokeStyle = '#fff'; l.lineWidth = 1.5;
+    for (let k = 0; k < idx.length; k += 3) {
+      l.beginPath();
+      for (let m = 0; m < 3; m++) { const q = idx[k + m]; (m ? l.lineTo : l.moveTo).call(l, uv.getX(q) * S, uv.getY(q) * S); }
+      l.closePath(); l.fill(); l.stroke();
+    }
+    const c2 = document.createElement('canvas'); c2.width = c2.height = S;
+    const l2 = c2.getContext('2d', { willReadFrequently: true });
+    l2.save(); l2.filter = `blur(${cm * 0.2}px)`; l2.drawImage(c, 0, 0); l2.restore();
+    const im = l2.getImageData(0, 0, S, S), d = im.data;
+    for (let i = 3; i < d.length; i += 4) d[i] = Math.max(0, Math.min(255, (d[i] - 150) * 2.4));
+    l2.putImageData(im, 0, 0);
+    MASKS.set(key, c2);
+    return c2;
   }
   /** How much painted hairline a hair style wants (shaved sides and buzz cuts get a lighter one). */
   const HAIRLINE = { bald: 0, buzz: 0.55, undercut: 0.6, mohawk: 0.35 };
@@ -465,12 +511,12 @@ export async function createFace(ctx) {
 
   // ------------------------------------------------------------------------------------------------ apply a look
   let shape = EYE_SHAPES.round, blinkT = 2 + Math.random() * 3, blink = 0, version = 0;
-  let lastLook = null, lastHair = null;
+  let lastLook = null, lastHair = null, edgeNow = null;
   /** The painting passes after the clean face. `cap` = keep the small pictures the expressions are redrawn from
    *  (the brow area before brows, the mouth area before the beard, the mouth area finished). */
   function paintLayers(L, hairC, cap) {
     eyeLines(L.eyes?.id || 'round', hairC);
-    hairline(hairC, HAIRLINE[L.hair?.id] ?? (L.hair?.id ? 1 : 0));
+    hairline(hairC, HAIRLINE[L.hair?.id] ?? (L.hair?.id ? 1 : 0), edgeNow);
     if (cap) snaps = { browBg: grab(BOX.brow) };
     brows(L.brows?.id || 'straight', hairC);
     if (cap) { snaps.mouthBg = grab(BOX.mouth); snaps.skinUp = pix(snaps.mouthBg, BOX.mouth, [P(U.mouth)[0], P(U.lip_upper)[1] - cm * 0.4]); snaps.skinDown = pix(snaps.mouthBg, BOX.mouth, [P(U.mouth)[0], P(U.lip_lower)[1] + cm * 0.45]); snaps.lip = pix(snaps.mouthBg, BOX.mouth, lerp2(P(U.mouth), P(U.lip_lower), 0.55)); }
@@ -482,6 +528,9 @@ export async function createFace(ctx) {
     const v = ++version;
     const L = look || defaultLook(body);
     const skin = L.skin?.color || PAINTED_SKIN, hairC = rgb(L.hair?.color || '#3b2618');
+    let edge = null; try { edge = await faceEdge(ctx, L.hair?.id); } catch (e) { console.warn('Tabard: hairline edge —', e.message); }
+    if (v !== version) return;
+    edgeNow = edge;
     base(skin);
     if (v !== version) return;
     shape = EYE_SHAPES[L.eyes?.id] || EYE_SHAPES.round;

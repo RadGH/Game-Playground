@@ -145,6 +145,18 @@ function headShape(ctx) {
   };
   const b1 = blur(raw, 1), R = new Float32Array(raw.length);
   for (let i = 0; i < R.length; i++) R[i] = Math.max(raw[i], b1[i]);
+  // every head skin point lies under the scalp grid, not only the ones a 5° ray happens to hit (O10: a point between
+  // rays on the woman's crown came out through the near-flat buzz shell as a small hole): raise the 4 grid corners
+  // round each point by what it sticks out above their blend
+  { const T = local(tri);
+    for (let k = 0; k < T.length; k += 3) {
+      const x = T[k], y = T[k + 1], z = T[k + 2], r = Math.hypot(x, y, z); if (r < 1e-6) continue;
+      const th = Math.acos(Math.max(-1, Math.min(1, y / r))) / DEG / 5, ph = (Math.atan2(x, z) / DEG + 180) / 5;
+      if (th > 23) continue;                                   // the skull only (below it the neck rules above hold)
+      const v = lookup(R, x, y, z); if (!(r > v)) continue;
+      const i0 = Math.min(NT - 2, Math.floor(th)), j0 = Math.floor(ph) % NP, j1 = (j0 + 1) % NP, d = r - v;
+      for (const q of [i0 * NP + j0, i0 * NP + j1, (i0 + 1) * NP + j0, (i0 + 1) * NP + j1]) R[q] += d;
+    } }
   const dil = new Float32Array(raw.length);       // outer: the ears smoothed over (max over ±15°, then blurred)
   for (let i = 0; i < NT; i++) for (let j = 0; j < NP; j++) {
     let m = 0; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const ii = Math.min(NT - 1, Math.max(0, i + a)); if (ii > 23) continue; m = Math.max(m, R[ii * NP + (j + b + NP) % NP]); }
@@ -349,10 +361,16 @@ function around(v, phD) {
 }
 
 // -------------------------------------------------------------------- static pieces
+/** A cap piece's hairline θ (degrees) at bearing φ: its 6 knots plus ±`wobble`° of smooth noise round the head (a
+ *  hairline is never a ruler line). The face layer paints its roots along the SAME line (faceEdge, O10). */
+function capLine(P) {
+  const line0 = hairline(P.line || [56, 64, 92, 76, 118, 145], P.skew || 0);
+  // noise read on a circle (O10: read along φ it differed at -180° and +180°, so the shell's last and first panels
+  // did not meet: a crack down the back of the afro, at -135° on curly hair)
+  return ph => line0(ph) + (P.wobble ?? 2.5) * (vnoise(3.7 + 5.2 * Math.cos(ph * DEG), 5.2 * Math.sin(ph * DEG)) * 2 - 1);
+}
 function buildCap(B, K, P) {
-  const line0 = hairline(P.line || [56, 64, 92, 76, 118, 145], P.skew || 0), lift = P.lift || [0.008, 0.005, 0.004, 0.005];
-  // a hairline is never a ruler line: ±`wobble`° of smooth noise round the head
-  const line = ph => line0(ph) + (P.wobble ?? 2.5) * (vnoise((ph + 180) / 11, 3.7) * 2 - 1);
+  const lift = P.lift || [0.008, 0.005, 0.004, 0.005], line = capLine(P);
   const cols = P.cols || 24, rows = P.rows || 8, rep = P.rep || 3, tex = P.tex || 'cap', fr = P.fringe ?? 9;
   const tiled = tex === 'cap';                // cap: strands; curl/buzz: tiles, ragged edge by vertex alpha
   const soft = P.edge === 'soft' || !tiled;   // soft: the last band is short fuzz (buzz picture) fading out
@@ -361,10 +379,12 @@ function buildCap(B, K, P) {
   const seamOff = rep % 2 === 0 ? 180 / rep : 0;   // where the picture repeats: never down the middle of the forehead
   const liftAt = (t, ph, th) => {
     let L = around(lift, ph) + (lift[0] - around(lift, ph)) * (1 - t) ** 2;
-    L *= 1 - 0.75 * smooth((t - 0.7) / 0.3);
+    // the volume rolls down onto the scalp at the hairline (O10 2026-12-05: a curly shell ended 1 cm off the forehead —
+    // a floating rim with bare scalp under it); thick shells start rolling sooner so the slope stays rounded
+    L *= 1 - smooth((t - (L > 0.015 ? 0.5 : 0.62)) / (L > 0.015 ? 0.5 : 0.38));
     if (P.part != null) { const dp = ((ph - P.part + 540) % 360) - 180; L *= 1 - 0.8 * Math.exp(-((dp / 9) ** 2)) * (1 - smooth((t - 0.6) / 0.3)); }
-    if (P.noise) L += P.noise * (vnoise(th / 14, (ph + 180) / 14) - 0.3) * (1 - smooth((t - 0.75) / 0.25));
-    return L;
+    if (P.noise) L += P.noise * (vnoise(th / 14 + 4.1 * Math.cos(ph * DEG), 4.1 * Math.sin(ph * DEG)) - 0.3) * (1 - smooth((t - 0.75) / 0.25));   // periodic round the head
+    return L + 0.0008;   // always just over the hairline strip (its solid top showed through as a dashed line)
   };
   const partAO = (ph, t) => { if (P.part == null) return 1; const dp = ((ph - P.part + 540) % 360) - 180; return 1 - 0.45 * Math.exp(-((dp / 6) ** 2)) * (1 - t); };
   /** one grid of panels; at(j, ph) -> [θ, lift, v, alpha, ao] */
@@ -383,6 +403,13 @@ function buildCap(B, K, P) {
     }
   };
   const b = B.st;
+  /** The hairline strip (O10): from 3° under the shell's edge to `len(φ)`° past it, lying on the scalp, painted as
+   *  single short hairs (hair-paint.js `edge`) — the old speckled buzz band read as a hard jagged stripe, darker than
+   *  the hair. Shorter over the forehead (no comb of teeth), longer at the temples and the nape. */
+  const edgeBand = (len, lift0) => grid(2, (j, ph) => {
+    const edge = line(ph), th = edge - 3 + (len(ph) + 3) * j / 2;
+    return [th, lift0 * (2 - j) / 2, [0, 0.3, 1][j], 1, 0.92];
+  }, 'edge');
   if (!soft) {       // strands down to the hairline, then a band of ragged tips past it
     // over the forehead the tips stay short (a full band of tips there read as a comb of teeth — owner review
     // 2026-11-23); they grow to full length by the temples, where hair hangs. A soft fuzz band covers the front edge.
@@ -391,21 +418,14 @@ function buildCap(B, K, P) {
       const edge = line(ph), t = Math.min(1, j / rows), th = j <= rows ? edge * t : edge + fr * tipK(ph);
       return [th, j > rows ? 0 : liftAt(t, ph, th), j <= rows ? 0.8 * t : 1, 1, partAO(ph, t) * (j > rows ? 0.85 : 1)];
     }, tex);
-    grid(2, (j, ph) => {
-      const edge = line(ph), k = 1 - tipK(ph) + 0.3, th = edge - 3 + (fr * 0.55 + 3) * j / 2;
-      return [th, 0.0012 * (2 - j), 0.3 + j * 0.3, [1, 0.6, 0.45 * Math.min(1, k)][j], 0.9];
-    }, 'buzz');
+    edgeBand(ph => fr * (0.45 + 0.25 * tipK(ph)), 0);
   } else {
     grid(rows, (j, ph) => {
       const edge = line(ph), t = j / rows, th = edge * t;
       const v = tiled ? (back ? 0.03 + 0.74 * (1 - t) : 0.78 * t) : t * 0.97;
       return [th, liftAt(t, ph, th), v, tiled ? 1 : 1 - 0.25 * smooth((t - 0.9) / 0.1), partAO(ph, t)];
     }, tex);
-    // the fuzz band: from just inside the edge to `fringe`° past it, alpha fading to nothing (speckled = ragged)
-    grid(2, (j, ph) => {
-      const edge = line(ph), th = edge - 2 + (fr + 2) * j / 2;
-      return [th, 0.0004 * (2 - j), 0.3 + j * 0.3, [1, 0.62, 0.52][j], 0.9];
-    }, 'buzz');
+    edgeBand(ph => fr * (0.6 + 0.4 * smooth((Math.abs(((ph + 540) % 360) - 180) - 30) / 60)), 0);
   }
 }
 
@@ -528,28 +548,31 @@ function ring(b, c, axis, side, r, h) {
 }
 
 function buildFins(B, K, P) {
+  // O10 (2026-12-05): the old fins were 5 cm square cards standing straight out along the meridian with a straight-cut
+  // picture — from behind they read as flat tiles hanging off the volume (and crossed cards standing straight out are
+  // edge-on, thin crosses, from straight behind). Now: half again as many, ~60% the size, each ONE loose curl cluster
+  // (hair-paint.js `puff`: round ragged outline, see-through round it) of its own size, turned to its own angle, laid
+  // like a shingle — leaning 35° out of the shell and down it from a root sunk in the shell — so it faces the viewer
+  // from outside and still bumps the outline at the edges of the head.
   const b = B.st, line = P.line ? hairline(P.line) : null;
   for (const th of P.rings) {
-    const n = Math.max(4, Math.round((P.count || 14) * Math.sin(th * DEG)));
+    const n = Math.max(5, Math.round((P.count || 14) * 1.5 * Math.sin(th * DEG)));
     for (let i = 0; i < n; i++) {
-      const ph = -180 + 360 * (i + (hash(th, i) - 0.5) * 0.4) / n + (th % 10);
-      if (line && th > line(ph) - (P.inset ?? 10)) continue;          // never on the face / below the hairline
-      const p0 = K.S(th, ph, (P.lift || 0.03) - 0.012, !!P.outer), out = V3.norm(p0), tan = K.downT(th, ph);
-      const h = (P.height || 0.025) * K.k * (0.8 + hash(i, th) * 0.4), w = (P.width || 0.05) * K.k / 2;
-      const base = b.pos.length / 3, east = V3.norm(V3.cross(out, tan));
-      // a fin stands out of the shell, square to it, along the meridian (it shows on the outline)
+      const ph = -180 + 360 * (i + (hash(th, i) - 0.5) * 0.6) / n + (th % 10), thj = th + (hash(i, th + 7) - 0.5) * 6;
+      if (line && thj > line(ph) - (P.inset ?? 10)) continue;          // never on the face / below the hairline
+      const p0 = K.S(thj, ph, (P.lift || 0.03) - 0.008, !!P.outer), out = V3.norm(p0), tan = K.downT(thj, ph);
+      const s = Math.max(P.height || 0.025, (P.width || 0.05) * 0.62) * K.k * (0.7 + hash(i, th) * 0.6);
+      const east0 = V3.norm(V3.cross(out, tan)), a = (hash(th, i + 3) - 0.5) * 1.2;
+      const down = V3.add(V3.mul(tan, Math.cos(a)), V3.mul(east0, Math.sin(a)));     // down the shell, turned a little
+      const across = V3.norm(V3.cross(out, down));
+      const lean = 0.45 + 0.25 * hash(i + 5, th);                                   // 25–40° out of the shell
+      const up = V3.norm(V3.add(V3.mul(down, -Math.cos(lean)), V3.mul(out, Math.sin(lean))));   // from the root up and out
+      const base = b.pos.length / 3, half = (i + (th | 0)) % 2 * 0.5;
       for (let j = 0; j < 2; j++) for (let c = 0; c < 2; c++) {
-        const q = V3.add(V3.add(p0, V3.mul(tan, (c * 2 - 1) * w)), V3.mul(out, j * h));
-        vert(b, q, out, regUV('fin', c * 0.5 + (i % 2) * 0.5, 1 - j * 0.98), 0.9);
+        const q = V3.add(V3.add(p0, V3.mul(across, (c - 0.5) * s)), V3.mul(up, (j - 0.2) * s));
+        vert(b, q, out, regUV('puff', half + c * 0.5, 1 - j), 0.92);
       }
       quad(b, base + 2, base + 3, base, base + 1);
-      // and one across (so it reads from the front too)
-      const base2 = b.pos.length / 3;
-      for (let j = 0; j < 2; j++) for (let c = 0; c < 2; c++) {
-        const q = V3.add(V3.add(p0, V3.mul(east, (c * 2 - 1) * w * 0.8)), V3.mul(out, j * h * 0.9));
-        vert(b, q, out, regUV('fin', c * 0.5, 1 - j * 0.98), 0.9);
-      }
-      quad(b, base2 + 2, base2 + 3, base2, base2 + 1);
     }
   }
 }
@@ -739,6 +762,62 @@ function buildStrip(B, K, P) {
 }
 
 const BUILD = { fringe: buildFringe, cap: buildCap, locks: buildLocks, spikes: buildSpikes, knot: buildKnot, fins: buildFins, strip: buildStrip };
+
+// ------------------------------------------------------------------------------------------------ the face's roots
+const edgeCache = new Map(), faceTriCache = new Map();
+/**
+ * Where a style's hairline crosses the face layer (O10, 2026-12-05): js/face.js paints the roots along THIS line, so
+ * the painted hairline sits right under the shell's edge on every style (it used to follow one fixed landmark line,
+ * 1–2 cm off the hair, and ran out at the face layer's own cut edges: a hard jagged stripe).
+ * Returns [{ at: [u, v], up: [u, v], down: [u, v] }] in the face texture (0..1, v down), φ from the right temple
+ * round the front to the left one, only where the line lies on the face layer; `up` is 6° up into the hair, `down`
+ * 12° down the brow (past the hairline strip's longest hairs, 5–9°). null: bald / no cap / no face layer.
+ */
+export async function faceEdge(ctx, styleId) {
+  const { faceMesh, at } = ctx;
+  if (!faceMesh || !styleId) return null;
+  const S = await hairStyles(at), st = (S.styles || S)[styleId];
+  const cap = st?.pieces?.find(p => p.kind === 'cap' && p.hat !== 'only');
+  if (!cap) return null;
+  const shape = headShape(ctx), key = `${faceMesh.geometry.uuid}|${styleId}`;
+  if (edgeCache.has(key)) return edgeCache.get(key);
+  let F = faceTriCache.get(faceMesh.geometry.uuid);
+  if (!F) {   // the face layer's triangles in head space + their texture points
+    const g = faceMesh.geometry, pos = g.attributes.position, uv = g.attributes.uv, v = new ctx.THREE.Vector3();
+    const idx = g.index ? g.index.array : [...Array(pos.count).keys()], C = shape.C;
+    const P = new Float32Array(idx.length * 3), U = new Float32Array(idx.length * 2);
+    idx.forEach((q, n) => {
+      v.fromBufferAttribute(pos, q); if (faceMesh.isSkinnedMesh) v.applyMatrix4(faceMesh.bindMatrix);
+      P[n * 3] = v.x - C[0]; P[n * 3 + 1] = v.y - C[1]; P[n * 3 + 2] = v.z - C[2]; U[n * 2] = uv.getX(q); U[n * 2 + 1] = uv.getY(q);
+    });
+    faceTriCache.set(faceMesh.geometry.uuid, F = { P, U });
+  }
+  const o = [0, 0, 0];
+  const hit = (thD, phD) => {   // the face texture point straight out from the skull's middle, or null
+    const d = dirOf(thD * DEG, phD * DEG); let best = Infinity, bu = null;
+    for (let k = 0; k < F.P.length; k += 9) {
+      const A = F.P.subarray(k, k + 3), B2 = F.P.subarray(k + 3, k + 6), C2 = F.P.subarray(k + 6, k + 9);
+      const t = rayTri(o, d, A, B2, C2);
+      if (t > 0 && t < best) {
+        // barycentric weights of the hit for the texture point
+        const p = [d[0] * t, d[1] * t, d[2] * t], e1 = V3.sub(B2, A), e2 = V3.sub(C2, A), ep = V3.sub(p, A);
+        const d11 = V3.dot(e1, e1), d12 = V3.dot(e1, e2), d22 = V3.dot(e2, e2), dp1 = V3.dot(ep, e1), dp2 = V3.dot(ep, e2), den = d11 * d22 - d12 * d12 || 1e-12;
+        const wb = (d22 * dp1 - d12 * dp2) / den, wc = (d11 * dp2 - d12 * dp1) / den, wa = 1 - wb - wc, n = k / 9 * 3;
+        best = t; bu = [F.U[n * 2] * wa + F.U[n * 2 + 2] * wb + F.U[n * 2 + 4] * wc, F.U[n * 2 + 1] * wa + F.U[n * 2 + 3] * wb + F.U[n * 2 + 5] * wc];
+      }
+    }
+    return bu;
+  };
+  const line = capLine(cap), out = [];
+  for (let ph = -110; ph <= 110; ph += 2.5) {
+    const th = line(ph), p = hit(th, ph);
+    if (!p) continue;
+    out.push({ at: p, up: hit(th - 6, ph) || p, down: hit(th + 12, ph) || hit(th + 6, ph) || p, ph });
+  }
+  const res = out.length > 1 ? out : null;
+  edgeCache.set(key, res);
+  return res;
+}
 
 // ------------------------------------------------------------------------------------------------ the layer
 export async function createHair(ctx) {

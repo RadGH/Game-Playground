@@ -1,0 +1,177 @@
+{
+ "_doc": "Tabard O11 belt seats: seat[body][item that paints the hips] = { dz (up, the holder's own units = metres), kx / ky (narrower across / front-to-back), dy (shift back) } — the belt raised onto the painted waistline. Written by tests/qa-waist.mjs --fit; read by js/waist-seat.js.",
+ "seat": {
+  "male": {
+   "legs_ironlink": {
+    "dz": 0.0176,
+    "kx": 0.981,
+    "ky": 0.988,
+    "dy": -0.0033
+   },
+   "legs_moonquill_frostpine": {
+    "dz": 0.0205,
+    "kx": 0.967,
+    "ky": 0.966,
+    "dy": -0.0002
+   },
+   "legs_thornbloom": {
+    "dz": 0.0785,
+    "kx": 0.871,
+    "ky": 0.875,
+    "dy": -0.0023
+   }
+  },
+  "female": {
+   "chausses_stonereach": {
+    "dz": 0.0181,
+    "kx": 0.945,
+    "ky": 0.978,
+    "dy": -0.0038
+   },
+   "chausses_stonereach_ashford": {
+    "dz": 0.0181,
+    "kx": 0.945,
+    "ky": 0.978,
+    "dy": -0.0038
+   },
+   "chausses_stonereach_brightwater": {
+    "dz": 0.0271,
+    "kx": 0.916,
+    "ky": 0.968,
+    "dy": -0.0054
+   },
+   "chausses_stonereach_calder": {
+    "dz": 0.0271,
+    "kx": 0.916,
+    "ky": 0.968,
+    "dy": -0.0054
+   },
+   "chausses_stonereach_frostpine": {
+    "dz": 0.0271,
+    "kx": 0.916,
+    "ky": 0.968,
+    "dy": -0.0054
+   },
+   "chausses_stonereach_redmarch": {
+    "dz": 0.0181,
+    "kx": 0.945,
+    "ky": 0.978,
+    "dy": -0.0038
+   },
+   "chausses_stonereach_stonehollow": {
+    "dz": 0.0181,
+    "kx": 0.945,
+    "ky": 0.978,
+    "dy": -0.0038
+   },
+   "farm_canvas_trousers": {
+    "dz": 0.0554,
+    "kx": 0.822,
+    "ky": 0.936,
+    "dy": -0.0102
+   },
+   "farm_jeans": {
+    "dz": 0.0434,
+    "kx": 0.861,
+    "ky": 0.945,
+    "dy": -0.0084
+   },
+   "farm_ranch_jeans": {
+    "dz": 0.0565,
+    "kx": 0.818,
+    "ky": 0.935,
+    "dy": -0.0104
+   },
+   "leggings_bellflower": {
+    "dz": 0.0512,
+    "kx": 0.796,
+    "ky": 0.881,
+    "dy": -0.0091
+   },
+   "legs_lanternwick": {
+    "dz": 0.0194,
+    "kx": 0.921,
+    "ky": 0.948,
+    "dy": -0.0029
+   },
+   "legs_moonquill": {
+    "dz": 0.0392,
+    "kx": 0.839,
+    "ky": 0.905,
+    "dy": -0.0061
+   },
+   "legs_moonquill_ashford": {
+    "dz": 0.0392,
+    "kx": 0.839,
+    "ky": 0.905,
+    "dy": -0.0061
+   },
+   "legs_moonquill_brightwater": {
+    "dz": 0.0392,
+    "kx": 0.839,
+    "ky": 0.905,
+    "dy": -0.0061
+   },
+   "legs_moonquill_calder": {
+    "dz": 0.0452,
+    "kx": 0.815,
+    "ky": 0.886,
+    "dy": -0.0085
+   },
+   "legs_moonquill_redmarch": {
+    "dz": 0.0452,
+    "kx": 0.815,
+    "ky": 0.886,
+    "dy": -0.0085
+   },
+   "legs_moonquill_stonehollow": {
+    "dz": 0.0362,
+    "kx": 0.852,
+    "ky": 0.909,
+    "dy": -0.0058
+   },
+   "legs_starweaver": {
+    "dz": 0.0302,
+    "kx": 0.876,
+    "ky": 0.917,
+    "dy": -0.0054
+   },
+   "legs_trailwarden": {
+    "dz": 0.0301,
+    "kx": 0.906,
+    "ky": 0.964,
+    "dy": -0.006
+   },
+   "town_breeches": {
+    "dz": 0.0374,
+    "kx": 0.881,
+    "ky": 0.951,
+    "dy": -0.0074
+   },
+   "town_linen_trousers": {
+    "dz": 0.0584,
+    "kx": 0.813,
+    "ky": 0.934,
+    "dy": -0.0106
+   },
+   "trade_courier_trousers": {
+    "dz": 0.0284,
+    "kx": 0.911,
+    "ky": 0.961,
+    "dy": -0.0058
+   },
+   "trade_guard_trousers": {
+    "dz": 0.0194,
+    "kx": 0.941,
+    "ky": 0.973,
+    "dy": -0.0041
+   },
+   "trade_woodcutter_trousers": {
+    "dz": 0.0434,
+    "kx": 0.861,
+    "ky": 0.945,
+    "dy": -0.0084
+   }
+  }
+ }
+}

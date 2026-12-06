@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 82.76,
+ "total": 82.877,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -61,7 +61,7 @@
   {
    "tag": "tabard-o7-paint",
    "name": "Tabard O7: endgame armour set paintings (2026-12-05)",
-   "added": 1.543,
+   "added": 1.66,
    "cap": 8,
    "before": 81.217,
    "rule": "O7: paintings by Codex, or a cheap fal.ai IMAGE model when Codex is out (it hit its usage limit until Dec 10); never Patina, never fal 3D; under about US$8."
@@ -16935,6 +16935,69 @@
    "submitted": "2026-12-05T16:00:42.616Z",
    "done": "2026-12-05T16:00:52.830Z",
    "seconds": 10
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2479b-2779-77e0-bbf7-df145eceec80",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-1.png",
+     "bytes": 952878
+    }
+   ],
+   "submitted": "2026-12-05T19:07:59.578Z",
+   "done": "2026-12-05T19:08:10.966Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2479b-5839-77f0-a19e-e66cd3ae8caf",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-2.png",
+     "bytes": 992582
+    }
+   ],
+   "submitted": "2026-12-05T19:08:12.054Z",
+   "done": "2026-12-05T19:08:23.119Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-3",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2479b-866d-7f10-93da-3b4e12c42ab0",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-3.png",
+     "bytes": 929746
+    }
+   ],
+   "submitted": "2026-12-05T19:08:24.270Z",
+   "done": "2026-12-05T19:08:35.166Z",
+   "seconds": 11
   }
  ]
 }

@@ -294,6 +294,96 @@ the shallows, rain rings; `view.water` answers `waterAt` / `inWater`). Biome Sty
 with a river the page gets a **River** view (above the water, looking down and along it). Pictures in `shots/rivers/`
 (`tests/river-shots.mjs`: River view + overlook on desktop, River view on a phone, every style).
 
+## Ground cover (K11, 2026-12-05)
+
+Owner (a screenshot of another game, for STYLE only — nothing of it is copied, traced or reused; every card here is our
+own painting from a written description): *"The grass is so detailed, not just plain grass but various plants. And the
+render distance on the grass is wonderful. In our games it's much too short; it looks like you are running in a circle
+of grass only."*
+
+**What grows.** 20 hand-painted plants (`data/groundcover.json` `species`), one atlas
+(`textures/groundcover.webp`, 4 × 5 cells of 512 px; `groundcover-half.webp` for Low): short, tall, wispy, seed-head
+and dry grass; white, yellow (buttercup), purple (lavender / bellflower), red (poppy), blue (cornflower) and pink
+(foxglove) wildflowers; fern; reeds and cattails; heather; desert scrub; frosted grass; clover; cotton grass; marsh
+sedge; broad-leaved weeds. Each has a height range, a `reach` (how far out it is still drawn: tall stalks furthest) and
+how loose it is in the wind. 17 plant `mixes` (meadow, wild grass, lush, woodland, conifer, wet, dry, scrubland,
+desert, moor, alpine, tundra, snow, fey, sky, gloom, default) and every one of the 46 biomes names its mix, tone and
+thickness (`biomes`). Cards: `tools/paint-groundcover.mjs` (FLUX [dev] on fal.ai, US$0.025 a picture, two
+variants each, logged under `biomekit-k11-groundcover`; total US$1.10) → `--pick` → `tools/groundcover-atlas.py`
+(cut from the flat key colour, the painter's dirt mound removed, edges un-blended, colours bled under the clear parts so
+small mip levels don't fringe) → the atlas + `data/groundcover-atlas.json` (rect, aspect, average colour, coverage).
+
+**How far, without a circle.** Three layers round the camera (`tiers`), all placed on the graphics card (a slot
+lattice that snaps a whole square at a time; a plant's spot, species, height and turn are hashed from its own square,
+so walking moves you past the plants):
+
+| Quality | near (every plant) | mid (mid + tall plants) | far (tall plants, big clumps) | slots |
+|---|---|---|---|---|
+| High | 28 m, every 0.30 m | 80 m, every 0.72 m | 150 m, every 1.6 m | ~96,000 |
+| Medium | 24 m, every 0.36 m | 64 m, every 0.80 m | 115 m, every 1.7 m | ~50,000 |
+| Low (phones) | 19 m, every 0.50 m | 50 m, every 0.85 m | 85 m, every 1.7 m | ~24,000 |
+
+- each layer fades by **shrinking its plants into the ground** over its outer 75–85 % (no see-through pop, and no line
+  where a layer ends), and the layers overlap; plants grow toward their layer's edge (near ×1.35, mid ×1.7, far ×2.2:
+  bigger clumps far away) so the view stays covered; `scale` shortens every plant (Oathwild 0.8: loot stays visible);
+- the **ground under the cover is painted** in the same plants' average colour with a clump pattern
+  (`GC_GROUND_GLSL` → `gcGroundPaint`, more so with distance; the clump detail fades where a pixel covers more than a
+  metre, so it never shimmers) — where the last far plant is gone, the ground already reads as grass;
+- **colour patches in world space** (`gcPatch`: straw-yellow, fresh green, deep green, light / dark), the same
+  function on the plants and the ground; plants also gather in drifts;
+- the **ONE wind** (Tree Kit `owGrassLean`), plants bend away from the player (`update(cam, camera, player)`), snow
+  buries them and drought straw-yellows them (the wind's `uTreeSnow`); thin stalks keep their shape far away (alpha is
+  lifted with the mip level); both faces of a card are lit the same.
+
+**Cost.** 8 wedges (one draw each); wedges outside the view are skipped (`update(cam, camera)`), so ~3–4 draws are
+drawn; 6 triangles a slot; one atlas; no shadows cast (received on Medium / High); `cover.warm(renderer, camera, scene)`
+builds the shader before it shows. Frame times: section "K11 numbers" below.
+
+**The ring check.** `coverageProfile` / `ringCheck` (`js/groundcover-plan.js`) work out, at every metre from the
+camera, the card area standing per m² and the share of the view's ground band it hides; a ring is a sudden **drop**.
+`tests/groundcover.test.mjs` requires every mix × quality to fall by no more than 4.5 % of its peak in any metre seen from
+head height (3 m) and 5.5 % from a rise (9 m, where more ground shows between the plants), and to still have cover at
+60 % (40 % from the rise) of the far radius — and checks that the OLD one-circle grass fails the same rule (that is the
+ring the owner saw). `tests/groundcover-proof.mjs` does the same on the screen: everything hidden but the plants, each
+screen row mapped to the ground distance it looks at, the share of the row that is plant.
+
+```js
+import { buildBiome, makeCover, createGroundCover, siteFromGround, coverRows, GC_GROUND_GLSL } from '<playground>/biomekit/js/kit.js';
+const group = await buildBiome(plan, { quality, wind, groundAt });   // grows the cover by default (cover: false = old field)
+// every frame: group.userData.grass.update(camera.position, camera)   (+ tickGrass(wind, t) as before)
+// a game's own ground: createGroundCover({ quality, foliage, wind, rows: coverRows([...mixes]), site: { glsl, uniforms } })
+//   where site.glsl defines gcHeight(xz) and gcSite(xz, rnd, out dens, out dry) → row — Oathwild's render/grass.js
+```
+
+**Adopted:** Biome Kit page and Biome Styles (`?cover=0` = the old blade field for before / after), Planet Kit's near
+chunks (one tier lighter than the chunk: up to four chunks round the camera each grow their own part; a chunk further
+than the cover reaches draws none), Oathwild (`render/grass.js` on its splat maps and height grid, its ground painted
+under the plants; `?oldgrass=1` = the old tuft circle).
+
+**K11 numbers** (2026-12-05, this PC's RTX 3080 Ti, shared with other helpers; `tests/groundcover-proof.mjs` →
+`shots/groundcover/` + `proof.json`; Oathwild: `prototypes/oathwild/tests/ui/grass-look.mjs` → its `shots/groundcover/`).
+Time to draw one frame, the graphics card waited for (old blade field / tuft circle → ground cover):
+
+| Where | High | Medium | Low | Phone-sized Low |
+|---|---|---|---|---|
+| Biome Kit page, meadow from the ground | 6.9 → 5.8 ms | 5.5 → 5.4 | 4.6 → 4.5 | 4.2 → 4.3 |
+| Oathwild open meadow at the game camera (world pass) | 10.4 → 11.0 | — | — | 8.1 → 8.5 |
+| Oathwild forest edge / wide view | 9.2 → 9.9 / 11.3 → 11.2 | — | — | 5.4 → 5.9 / 8.7 → 8.3 |
+| Planet Kit on foot (desktop Medium, into town) | — | 11.5 → 12.8 | — | no cover on Low (as before) |
+
+Draws: +2 to +3 (3–4 of the 8 wedges in view). The ring check on the screen (plants only, from a 9 m rise, fall over
+6 m spans as a share of the peak): old field Medium 9.2 %/m (gone by 48 m), Low 12.9 % (gone by 28 m); ground cover
+Medium 4.8 % (thins at 66 m), Low 5.1 % (thins at 46 m) — and the ground under it is painted, so nothing ends in a line.
+Not measured: a physical phone (the phone-sized page runs on this PC's card) — measure on an iPhone before trusting Low.
+
+**Larkfield (on hold — not touched).** Its steps when it is picked up again: (1) in its 3D ground view, replace its grass
+with `createGroundCover` and a site from its own height grid and field mask (`gcSite` returns 0 on tilled soil, paths,
+yards and buildings; rows = `coverRows(['meadow', 'lush', 'wet'])` for pasture, garden edges and the pond); (2) call
+`gcGroundPaint` in its ground shader with the row colours (`coverColor`) so the valley reads as grass to the hills;
+(3) its pixel-art look: draw the cover at Low (half atlas) into the same low-resolution target as the rest, Crisp on;
+(4) the weather drives it already through the Tree Kit wind's `uTreeSnow` (snow buries, drought yellows); (5) mowing or
+grazing = a mask texture multiplied into `dens`.
+
 ## Weather (2026-12-01)
 
 For the coming top-down pixel-art farming game (weather and forecasts) and any 3D scene the kits draw. Two halves:
@@ -392,6 +482,10 @@ farming game would draw its own rain sprites and tint from the same `sceneTarget
 | `tests/plan.test.mjs`, `tests/props.test.mjs`, `tests/weather.test.mjs`, `tests/rocks.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
 | `tests/river-shots.mjs` | river style pictures on Biome Styles → `shots/rivers/` |
 | `tests/shots.mjs` | screenshots desktop + phone → `shots/` (not committed); `--jobs "name~query;…"` for any view |
+| `data/groundcover.json`, `data/groundcover-atlas.json`, `textures/groundcover*.webp` | (K11) ground-cover plants, mixes per biome, distance tiers; the painted atlas and its rects |
+| `js/groundcover-plan.js`, `js/groundcover.js` | (K11) the pure half (mixes, tiers, species tables, coverage model + ring check) and the drawing half (createGroundCover, siteFromGround, the ground paint GLSL) |
+| `tools/paint-groundcover.mjs`, `tools/groundcover-atlas.py` | (K11) paint the plant cards (fal FLUX, under US$6), cut and pack the atlas |
+| `tests/groundcover.test.mjs`, `tests/groundcover-proof.mjs` | (K11) data + budgets + the ring check (node); pictures, frame times and the on-screen ring check → `shots/groundcover/` |
 
 ## Round 2 (2026-11-30, the lead's quality list)
 

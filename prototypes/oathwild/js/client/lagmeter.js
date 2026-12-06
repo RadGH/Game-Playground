@@ -75,6 +75,7 @@ export function createLagMeter(app, view) {
   }
 
   const lag = {
+    capMs: 0,                                           // the frame interval the frame-rate limit draws at now (play.js)
     begin(t) { t0 = performance.now(); },
     mid() { tMid = performance.now(); },
     note(what) { notes.push({ at: performance.now(), what: String(what).slice(0, 80) }); if (notes.length > 400) notes.shift(); },
@@ -86,7 +87,8 @@ export function createLagMeter(app, view) {
       ms[head] = frame; up[head] = update; head = (head + 1) % CAP; n = Math.min(CAP, n + 1);
       const info = snapInfo();
       if (frame >= STALL_MS && now - started > 1500) {
-        const gap = document.hidden || (hiddenAt && now - hiddenAt < frame + 50);
+        // (a frame held back on purpose — the frame-rate limit while hidden / unfocused / under a window, P1 — is a gap too)
+        const gap = document.hidden || (hiddenAt && now - hiddenAt < frame + 50) || (lag.capMs >= 30 && frame < lag.capMs + 50);
         const ri = renderer?.info?.render || {};
         const me = app.play?.me?.() ?? null;
         const row = {

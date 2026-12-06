@@ -25,6 +25,7 @@ import { spellRow } from '../../rules/spells.js';
 import { openWin, esc } from '../ui/kit.js';
 import { glyph, uiIcon, spellIcon } from '../ui/icons.js';
 import { fmt, sign, hp, range, pctOf } from '../../../../../shared/format.js';
+import { createPacer } from '../render/frame-pace.js';
 
 // ---------------------------------------------------------------- the 3D stage (shared with the character select)
 /** A small three.js stage on `canvas` showing one Tabard hero. → { show(look, items), setFocus('body'|'face'), dispose() } */
@@ -43,6 +44,8 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
   const holder = new THREE.Group(); scene.add(holder);
   const st = { yaw: 0.35, focus: 'body', dist: 4.2, ty: 0.95, wantDist: 4.2, wantTy: 0.95, drag: null, spin: true, paused: false, hero: null, version: 0, disposed: false, idleT: 0 };
   let raf = 0, last = performance.now();
+  // the frame-rate limit (Settings → Graphics, P1 2026-12-05): a 144 Hz screen drew this stage 144 times a second
+  const pacer = createPacer({ fps: window.app?.pace?.cap() ?? 60 });
 
   function resize() {
     const r = canvas.getBoundingClientRect();
@@ -59,6 +62,8 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
 
   function frame(t) {
     raf = requestAnimationFrame(frame);
+    pacer.set(window.app?.pace?.cap() ?? 60);
+    if (!pacer.due(t)) return;
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     const pad = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected);
     if (pad && Math.abs(pad.axes[2] || 0) > 0.2) { st.yaw += (pad.axes[2] || 0) * dt * 2.4; st.spin = false; }

@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Belts on the waistline + boot toes (2026-12-05, owner O11):** the woman's farm, town and trade trousers are painted
+> up to her natural waist, so belts built for the hips rode under the jeans' top. Each outfit now carries the belt up
+> onto its painted waistline, narrowed to stay snug there (`data/waist-seat.json`, measured by `tests/qa-waist.mjs`, a
+> new qa.sh check: every belted set, both bodies, the trousers' top within 2 cm of the belt). Boots and shoes no longer
+> show the body's five toes: the toes are smoothed into one toe box while a shoe is worn (`js/boot-toes.js`; sandals,
+> foot-wraps and bare feet keep them). Shots `shots/belt-waist/`, `shots/boot-toes/`. How: WORKFLOW §2aa.
+>
 > **Endgame armour sets (2026-12-05, owner O7):** four complete sets for Oathwild levels 9-10, one per material, flashier
 > than the mid-game ones — **Glasswing** (cloth: ivory, violet, gold, glowing aqua; gold circlet with glass butterfly
 > wings), **Drakehide** (leather: black-green drake scale, crimson, gold; horned cap with a burning drake-eye stone),

@@ -2,6 +2,15 @@
  "_doc": "Player-facing changelog for Tumblefair, newest first (shared/whats-new.js reads it). Append one entry at EVERY publish: plain language, what players will notice, no file names. `id` is stable and unique (date, plus a letter for a second publish that day).",
  "entries": [
   {
+    "id": "2026-12-06-touch",
+    "date": "2026-12-06",
+    "title": "Steadier touch on phones",
+    "items": [
+      "On an iPhone, a long press no longer turns the screen blue or opens the copy menu, so your hero keeps moving while you hold the stick.",
+      "A quick double tap no longer zooms the page in, and if the page ever ends up zoomed it springs back on its own."
+    ]
+  },
+  {
    "id": "2026-12-04",
    "date": "2026-12-04",
    "title": "Joining a friend who is practising, and the catwalk results on phones",

@@ -74,6 +74,7 @@ import { applyTraits, faceCoverOf } from './traits.js';
 import { overrideResolver, overrideTag } from './asset-overrides.js';
 import { weaponKind } from './anims-catalog.js';
 import { markPainted } from '../../../shared/texfilter.js';   // O9: painted pictures follow the Crisp / Smooth setting
+import { napeRoom, napeFrame, napeFlare } from './hat-nape.js';   // O10: room for the nape at the back of head items
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -682,8 +683,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           const drop = []; inner.traverse(o => { if (o !== inner && o.name && /^(front|back)$/.test(o.name) && !it.only.includes(o.name)) drop.push(o); });
           for (const o of drop) o.parent.remove(o);
         }
+        const nape = slot === 'head' && pid ? napeRoom(body, pid) : 0, napeAt = nape ? napeFrame((() => { const ms = []; inner.traverse(o => { if (o.isMesh) ms.push(o); }); return ms; })()) : null;
         inner.traverse(m => { if (m.isMesh) {
           m.frustumCulled = false;
+          if (nape) m.geometry = napeFlare(m.geometry, nape, napeAt);   // O10: the nape's room at the item's lower back (js/hat-nape.js)
           const src = m.material;
           // fal files may keep their painting in the emissive slot (Rodin) and have no cut-out parts
           m.material = fi ? new THREE.MeshLambertMaterial({ map: src.map || src.emissiveMap || null, color: (src.map || src.emissiveMap) ? 0xffffff : src.color, side: THREE.DoubleSide })

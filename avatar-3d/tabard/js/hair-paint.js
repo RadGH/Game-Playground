@@ -14,11 +14,18 @@
 //   buzz   stubble, solid (tiles both ways): buzz cut, shaved sides
 //   fin    curl fringe: solid at the bottom, bumpy curly top edge: the fuzzy outline of curly hair
 //   tie    a leather hair tie (real colours, not tinted)
+//   edge   a hairline strip (O10, 2026-12-05): solid at the top, then single short hairs of every length ending in
+//          see-through (tiles left↔right): the last band of every scalp shell, so its edge is hairs, not a speckled cut
+//   puff   two loose curl clusters, round ragged outline on every side (see-through round them): curly volume fins
 export const SIZE = 1024;
+// Tiling pictures (curl, buzz, edge) sit inside an 8 px border that repeats the picture round them (O10 2026-12-05: with
+// the tiles edge to edge, the texture filter mixed the NEXT tile into each repeat's edge — a light seam line where a
+// shell's picture repeats, e.g. straight down the back of the afro). REGIONS is the inner (used) box.
+const OLD = { curl: [0, 512, 256, 256], buzz: [256, 512, 256, 256] };   // still painted (same random numbers for the rest)
 export const REGIONS = {
   cap: [0, 0, 512, 512], lock: [512, 0, 128, 512], wave: [640, 0, 128, 512], braid: [768, 0, 128, 512], tuft: [896, 0, 128, 256],
-  loc: [896, 256, 64, 256], curl: [0, 512, 256, 256], buzz: [256, 512, 256, 256], fin: [512, 512, 256, 128],
-  tie: [768, 512, 128, 64],
+  loc: [896, 256, 64, 256], curl: [8, 776, 240, 240], buzz: [264, 776, 240, 240], fin: [512, 512, 256, 128],
+  tie: [768, 512, 128, 64], edge: [520, 768, 496, 128], puff: [512, 896, 256, 128],
 };
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -37,11 +44,17 @@ export function hairCanvas() {
   paintTuft(g, REGIONS.tuft, R);
   paintBraid(g, REGIONS.braid, R);
   paintLoc(g, REGIONS.loc, R);
-  paintCurls(g, REGIONS.curl, R);
-  paintBuzz(g, REGIONS.buzz, R);
+  paintCurls(g, OLD.curl, R);
+  paintBuzz(g, OLD.buzz, R);
   paintFin(g, REGIONS.fin, R);
   paintTie(g, REGIONS.tie, R);
-  speckle(g, REGIONS.curl, R); speckle(g, REGIONS.buzz, R);
+  speckle(g, OLD.curl, R); speckle(g, OLD.buzz, R);
+  // painted after the rest with their own random numbers: every older region stays the same picture
+  const R2 = rng(1010);
+  bordered(g, REGIONS.curl, 8, 8, (t, b) => { paintCurls(t, b, R2); speckle(t, b, R2); });
+  bordered(g, REGIONS.buzz, 8, 8, (t, b) => { paintBuzz(t, b, R2); speckle(t, b, R2); });
+  bordered(g, REGIONS.edge, 8, 0, (t, b) => paintEdge(t, b, R2));
+  paintPuff(g, REGIONS.puff, R2);
   cached = cv; return cv;
 }
 
@@ -214,5 +227,63 @@ function paintTie(g, [X, Y, W, H], R) {
   g.fillStyle = '#3a2412'; g.fillRect(X, Y + H * 0.75, W, H * 0.25);
   g.strokeStyle = '#c9a46a'; g.lineWidth = 2; g.setLineDash([6, 5]);
   g.beginPath(); g.moveTo(X, Y + H * 0.6); g.lineTo(X + W, Y + H * 0.6); g.stroke();
+  g.restore();
+}
+
+/** The hairline strip: solid hair at the top (under the shell's last row), then hairs of every length — the cut-out
+ *  (alphaTest 0.5) leaves single short hairs, longest in loose clumps, so the edge reads as roots growing out of the
+ *  scalp, not a jagged speckled band. Mid tone (≈ the cap and curl pictures' average) so it shows no darker stripe. */
+function paintEdge(g, [X, Y, W, H], R) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip();
+  g.clearRect(X, Y, W, H);
+  const gr = g.createLinearGradient(0, Y, 0, Y + H * 0.2);
+  gr.addColorStop(0, grey(0.4)); gr.addColorStop(1, grey(0.34));
+  g.fillStyle = gr; g.fillRect(X, Y, W, H * 0.2);
+  g.lineCap = 'round';
+  for (let i = 0; i < 2600; i++) {
+    const x = X + R() * W, clump = 0.5 + 0.5 * Math.sin((x - X) / W * Math.PI * 2 * 7 + 1.3) * Math.sin((x - X) / W * Math.PI * 2 * 3);
+    const y0 = Y + H * (0.04 + R() * 0.16), len = H * (0.12 + R() * (0.3 + 0.45 * clump)), lean = (R() - 0.5) * 0.5;
+    const sh = R() < 0.75 ? 0.24 + R() * 0.16 : 0.45 + R() * 0.15;
+    for (const d of [-W, 0, W]) {
+      g.strokeStyle = grey(sh); g.lineWidth = 1.2 + R() * 1.3;
+      g.beginPath(); g.moveTo(x + d, y0); g.quadraticCurveTo(x + d + lean * len * 0.3, y0 + len * 0.5, x + d + lean * len, y0 + len); g.stroke();
+    }
+  }
+  g.restore();
+}
+
+/** Two loose curl clusters (each 128 px square): a lumpy round outline (see-through round it) filled exactly like the
+ *  curl picture (same base grey, same curl strokes), so a puff blends into the curly shell it stands on. */
+function paintPuff(g, [X, Y, W, H], R) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip();
+  g.clearRect(X, Y, W, H);
+  for (let k = 0; k < 2; k++) {
+    const cx = X + W / 4 + k * W / 2, cy = Y + H * 0.55, rad = H * 0.34;
+    // the outline: overlapping round lumps
+    g.fillStyle = grey(0.3);
+    for (let i = 0; i < 26; i++) {
+      const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad * 0.75, r = rad * (0.25 + R() * 0.2);
+      g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.9, r, 0, Math.PI * 2); g.fill();
+    }
+    // curls painted on top only where the outline is (source-atop)
+    g.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < 60; i++) {
+      const x = cx + (R() - 0.5) * rad * 2.4, y = cy + (R() - 0.5) * rad * 2.2, r = 5 + R() * 7, a0 = R() * 6.28, sh = 0.45 + R() * 0.4;
+      g.strokeStyle = grey(sh * 0.55); g.lineWidth = 3.4; g.beginPath(); g.arc(x, y, r, a0, a0 + 4.4); g.stroke();
+      g.strokeStyle = grey(sh); g.lineWidth = 1.6; g.beginPath(); g.arc(x, y - 0.8, r, a0 + 0.4, a0 + 3.2); g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  g.restore();
+}
+
+/** Paints a tiling picture on its own small canvas, then repeats it into `box` plus a border of bx / by pixels round it. */
+function bordered(g, [X, Y, W, H], bx, by, paint) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const t = c.getContext('2d', { willReadFrequently: true });
+  paint(t, [0, 0, W, H]);
+  g.save(); g.beginPath(); g.rect(X - bx, Y - by, W + 2 * bx, H + 2 * by); g.clip();
+  g.clearRect(X - bx, Y - by, W + 2 * bx, H + 2 * by);
+  for (const dx of bx ? [-W, 0, W] : [0]) for (const dy of by ? [-H, 0, H] : [0]) g.drawImage(c, X + dx, Y + dy);
   g.restore();
 }

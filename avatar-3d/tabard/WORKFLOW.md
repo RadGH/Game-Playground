@@ -1292,6 +1292,14 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   projected it straight on. Rule: look at `build/prop_<id>_paint_front.png` next to `_view_front.png` before baking;
   a symmetric piece's front painting must be symmetric (props.json `viewNote` says so for the Goldmane helm). Fixed
   by mapping the one good front from a later try onto the clay part by part (body, crest, each wing).
+- **The nape through a cap's back rim** (O10 add-on, the Duskhound pelt cap from behind on the woman: skin over a notch
+  in the rim). Head props are built and checked (`tb_prop.py` POKE) round the BIND-pose head; in idle / walk / run /
+  attacks the nape skin follows the neck and comes out past the lower back of ~60 item × body pairs (caps, brimmed
+  hats, hoods, coifs, great helms). Rule: `tests/qa-hat-nape.mjs` checks every head item × body in those clips (skin
+  outside the item where the item also covers 2.5° further down, ≤ 12 mm out); `WRITE=1` adds the room still missing
+  to `data/hat-nape.json`, and `js/hat-nape.js` flares that prop's lower back out by it (≤ 8 mm) when it is put on — a
+  cached geometry copy, the painting untouched; the cap builder also has `build.nape` / `build.flare` for new caps.
+  Check: `shots/hat-nape/` back + 3/4-back sheets and `build/qa_hat_nape.json`.
 - **A partial look wipes the rest**: setting only `{ hair }` dropped the face back to nothing. Rule: start any
   partial change from `api.look || defaultLook(body)`.
 

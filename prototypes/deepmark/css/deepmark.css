@@ -72,7 +72,7 @@ body:not([data-mode=play]):not(.dm-hud-early) #hud, body:not([data-mode=play]):n
   .dm-classes { display: grid; grid-template-columns: repeat(4, 1fr); }
   .dm-class { min-height: 48px; padding: 6px 8px; } .dm-class span { display: none; } .dm-class b { font-size: 14px; }
   .dm-stage { min-height: 230px; order: -1; }
-  .dm-create-foot { position: sticky; bottom: 0; padding: 10px 0 calc(4px + var(--safe-b)); background: linear-gradient(transparent, #100e12 35%); }
+  .dm-create-foot { padding: 6px 0 calc(12px + var(--safe-b)); }
   .dm-create-foot .dm-btn { width: 100%; }
 }
 

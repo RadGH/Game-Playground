@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-12-05-runs-cooler",
+   "date": "2026-12-05",
+   "title": "Runs cooler: frame-rate limit, render scale, smarter default graphics",
+   "items": [
+    "A new Frame rate limit in Settings, Graphics: 30, 60 (the default), 120 or Unlimited. Fast 144 Hz and 240 Hz screens no longer make the graphics card draw as fast as it can, so fans stay quiet.",
+    "The game draws far fewer frames while its tab is hidden, while you are in another window, and while a full window (bag, map, settings) covers the world.",
+    "A new Render scale setting: Auto, or 100% down to 50% of the screen's pixels. On Auto, Low and Medium no longer draw extra pixels on high-resolution computer screens.",
+    "On your first visit the game measures your graphics card for a moment and starts at a setting it can run comfortably. If the game keeps running slowly it lowers the graphics by itself and tells you; if your card has lots of room it raises them at the next loading screen. Your own choice in Settings is never changed.",
+    "Lighter on every setting: people and monsters cost far less to draw (dungeons now take about half the work), and High draws its soft shading where things meet the ground without drawing the whole world twice, so High costs about half as much as before with the same look."
+   ]
+  },
+  {
    "id": "2026-12-05-ground-cover",
    "date": "2026-12-05",
    "title": "Meadows that go on to the horizon",

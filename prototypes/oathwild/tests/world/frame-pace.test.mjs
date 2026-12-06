@@ -72,7 +72,7 @@ test('tierFromBench: the reference chip (RTX 3080 Ti) gets High; ~3x slower (a G
   assert.equal(tierFromBench({ benchMs: 5.5, hint: 'high' }).tier, 'high');
   const r = tierFromBench({ benchMs: 16.5, hint: 'medium' });
   assert.equal(r.tier, 'low', JSON.stringify(r.predicted));
-  assert.ok(r.predicted.medium > 30, 'Medium on a 1070-class chip ~29 ms: as the friend found ("terrible frames")');
+  assert.ok(r.predicted.medium > 24, 'Medium on a 1070-class chip ~29 ms: as the friend found ("terrible frames")');
   assert.equal(tierFromBench({ benchMs: 6.6, hint: 'medium' }).tier, 'medium');          // a little slower than the reference
   assert.equal(tierFromBench({ benchMs: 6.6, hint: 'medium', pixels: 3840 * 2160 }).tier, 'low');   // the same chip at 4K
   assert.equal(tierFromBench({ benchMs: 60, hint: 'medium' }).tier, 'low');
@@ -80,9 +80,9 @@ test('tierFromBench: the reference chip (RTX 3080 Ti) gets High; ~3x slower (a G
   assert.equal(tierFromBench({ benchMs: 2, hint: 'low' }).tier, 'medium');
   assert.equal(tierFromBench({ benchMs: null, hint: 'high' }).tier, 'medium');
 });
-test('upCostFrom: Medium costs ~3.4x Low, High ~1.15x Medium (measured), nothing above High', () => {
-  assert.ok(Math.abs(upCostFrom('low') - 3.44) < 0.05);
-  assert.ok(Math.abs(upCostFrom('medium') - 1.15) < 0.05);
+test('upCostFrom: Medium costs ~2.5x Low, High ~1.35x Medium (measured), nothing above High', () => {
+  assert.ok(Math.abs(upCostFrom('low') - 2.49) < 0.05);
+  assert.ok(Math.abs(upCostFrom('medium') - 1.34) < 0.05);
   assert.equal(upCostFrom('high'), Infinity);
 });
 test('the ladder: High → Medium → Low → Low at 75% (desktop, Auto scale only)', () => {
@@ -122,7 +122,7 @@ test('the watch steps up once, only with a GPU timer, only with lots of room, ne
   assert.equal(blind.decide(t), null, 'no GPU timer: never up');
   const busy = createTierWatch();
   t = feed(busy, 0, 30, 16.7, 6);
-  assert.equal(busy.decide(t), null, '6 ms × 3.4 = 20 ms would not fit: stays');
+  assert.equal(busy.decide(t), null, '6 ms × 2.5 = 15 ms would not fit: stays');
   const nearTop = createTierWatch();
   t = feed(nearTop, 0, 30, 16.7, 2.5);
   assert.equal(nearTop.decide(t, Infinity), null, 'already High: never up');

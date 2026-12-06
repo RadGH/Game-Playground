@@ -35,33 +35,41 @@ import { stopPageZoom } from '../../../../shared/no-zoom.js';
 import { account } from '../../../../shared/rgs-account.js';
 import { createWhatsNew } from '../../../../shared/whats-new.js';
 import { loadTuning, tunePanel } from '../../../../shared/tune.js';
+import { gpuHint, tierFromBench, pixelRatioFor, FPS_DEFAULT } from './render/frame-pace.js';
+import { gpuName, runGpuBench } from './render/gpu-bench.js';
+import { installPacing } from './render/pace-live.js';
 
 const SETTINGS_KEY = 'oathwild.settings';
 const LITE = navigator.webdriver || new URLSearchParams(location.search).has('lite');   // automated checks draw the cheapest world
 // first visit: a graphics tier from the device (environment round 2026-11-24). The player's own pick in Settings always
-// wins (qualityAuto: false); an automatic pick may step down once if the game runs slow (play.js frame watch).
+// wins (qualityAuto: false). P1 2026-12-05 (a friend's GTX 1070 "kicked into overdrive" on the old High pick): the name
+// only gives a cautious start (render/frame-pace.js gpuHint: any GeForce with 6 cores used to get High); the first
+// visit then measures the chip (boot → firstVisitBench) and an automatic pick steps down while frames stay slow, or up
+// once at a loading screen when the chip has lots of room (play.js tier watch).
+const TOUCH = matchMedia('(pointer: coarse)').matches;
 function autoQuality() {
   if (LITE) return 'low';
-  let gpu = '';
-  try { const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl'); const ext = gl?.getExtension('WEBGL_debug_renderer_info'); gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER) || ''); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* no WebGL info */ }
-  if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) return 'low';
-  const cores = navigator.hardwareConcurrency || 4;
-  if (matchMedia('(pointer: coarse)').matches) {
-    const big = Math.min(screen.width, screen.height) >= 744;
-    if (/apple/i.test(gpu) && cores >= 6 && big) return 'medium';                           // a recent iPad
-    if (/adreno \(tm\) [7-9]\d\d|mali-g7[1-9]|mali-g[89]\d|immortalis|xclipse/i.test(gpu) && big) return 'medium';
-    return 'low';
-  }
-  if (/nvidia|geforce|rtx|gtx|radeon rx|radeon pro|apple m[1-9]/i.test(gpu) && cores >= 6) return 'high';
-  return 'medium';
+  return gpuHint(gpuName(), { touch: TOUCH, cores: navigator.hardwareConcurrency || 4, bigScreen: Math.min(screen.width, screen.height) >= 744 }).tier;
 }
-const DEFAULTS = { quality: autoQuality(), qualityAuto: true, foliage: 'normal', volume: 0.8, sfxOn: true, musicOn: true, musicVolume: 0.6, sens: 1, invertY: false, quickCast: false, names: true, numbers: true, shake: true, fov: 62, cameraDist: 4.6, hand: 'right' };
+/** First visit (and once for an older automatic pick): a ~0.1 s chip test sets the starting tier; kept in settings.bench. */
+function firstVisitBench(settings, stored) {
+  if (LITE || stored.bench || settings.qualityAuto === false || URL_QUALITY) return;   // (an old automatic pick is measured once too)
+  const hint = settings.quality;
+  const b = runGpuBench();
+  const pr = pixelRatioFor({ quality: 'medium', dpr: devicePixelRatio || 1, touch: TOUCH });
+  const pick = TOUCH ? { tier: hint, predicted: null } : tierFromBench({ benchMs: b.benchMs, pixels: innerWidth * innerHeight * pr * pr, hint });
+  settings.quality = pick.tier;
+  settings.bench = { ms: b.benchMs, gpu: String(b.gpu || '').slice(0, 120), hint, tier: pick.tier, at: new Date().toISOString().slice(0, 10) };
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private window */ }
+}
+const DEFAULTS = { quality: autoQuality(), qualityAuto: true, fpsCap: FPS_DEFAULT, renderScale: 'auto', autoScale: 1, foliage: 'normal', volume: 0.8, sfxOn: true, musicOn: true, musicVolume: 0.6, sens: 1, invertY: false, quickCast: false, names: true, numbers: true, shake: true, fov: 62, cameraDist: 4.6, hand: 'right' };
 const URL_QUALITY = new URLSearchParams(location.search).get('quality');   // ?quality=low|medium|high: this visit only (tests, comparisons)
 const loadSettings = () => {
   let s = {}; try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { s = {}; }
   const out = { ...DEFAULTS, ...s };
   if (out.qualityAuto !== false && !s.quality) out.quality = DEFAULTS.quality;
   if (['low', 'medium', 'high'].includes(URL_QUALITY)) { out.quality = URL_QUALITY; out.qualityAuto = false; }
+  try { firstVisitBench(out, s); } catch (e) { console.warn('[bench]', e); }
   return out;
 };
 
@@ -182,6 +190,7 @@ async function boot() {
   app.on('outdated', () => toast('A newer version of Oathwild is out. Reload the page.', 'bad', 8000));
   installLiveEdits(app);                                   // dev map editor: its changes redraw here without a reload
   installArena(app);                                       // the arena: match panel, edge markers, the board and its windows (arena-ui.js)
+  installPacing(app);                                      // app.pace: the frame-rate limit + lower rates while hidden / unfocused / under a window (render/pace-live.js)
   app.net.connect().catch(() => {});
   // the controller walks every menu (lessons rule 27); in the world the hero has it unless a window is open
   app.padnav = createPadNav({ layers: `${SHARED_LAYERS}, .ow-win`, busy: () => app.screenName === 'play' && !windowsOpen(), back: () => { const w = topWin(); if (w) { w.close(); return true; } document.querySelector('#ui [data-back]')?.click(); return true; } });

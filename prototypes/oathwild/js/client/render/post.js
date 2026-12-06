@@ -115,11 +115,17 @@ export function createPost(view, quality) {
   const w = Math.max(1, view.size.w), h = Math.max(1, view.size.h);
   const target = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: high ? 4 : 0 });
   const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
+  // High: the scene is drawn ONCE into a target that keeps its depth, and the ground-contact shade (GTAO) reads that
+  // depth (P1 2026-12-05: GTAO's own normal pass drew the whole scene a second time — every tree, house and person —
+  // 1,700 more draw calls and ~10 M more triangles a frame; its stand-in material also saw leaf cards as solid squares).
+  const pr0 = renderer.getPixelRatio();
+  const sceneDepth = high ? new SceneDepthPass(scene, camera, Math.max(1, w * pr0), Math.max(1, h * pr0), 4) : null;
+  composer.addPass(sceneDepth || new RenderPass(scene, camera));
   if (high) composer.addPass(new ShaderPass(SafeShader));   // also before the shade and light-ray passes, which sample and blur too
   let gtao = null;
   if (high) {
     gtao = new GTAOPass(scene, camera, w, h);
+    gtao.setGBuffer(sceneDepth.depthTexture);   // normals worked out from the depth (no second scene pass)
     gtao.blendIntensity = 0.35;   // 0.55 left the shade under a wood near black
     gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.6, thickness: 1.2, scale: 1, samples: 12 });
     composer.addPass(gtao);
@@ -166,10 +172,10 @@ export function createPost(view, quality) {
       // distance blur: needs the scene's depth, so the scene target gains a depth texture the first time
       if (fx.depth > 0 && !depth) {
         const pr = renderer.getPixelRatio();
-        const sceneDepth = new SceneDepthPass(scene, camera, Math.max(1, view.size.w * pr), Math.max(1, view.size.h * pr), high ? 4 : 0);
-        composer.passes[0].dispose?.(); composer.passes[0] = sceneDepth;
+        let sd = composer.passes[0];
+        if (!(sd instanceof SceneDepthPass)) { sd = new SceneDepthPass(scene, camera, Math.max(1, view.size.w * pr), Math.max(1, view.size.h * pr), high ? 4 : 0); composer.passes[0].dispose?.(); composer.passes[0] = sd; }
         depth = new ShaderPass(DepthBlurShader);
-        depth.uniforms.tDepth.value = sceneDepth.depthTexture;
+        depth.uniforms.tDepth.value = sd.depthTexture;
         composer.insertPass(depth, before(safe)); built = true;
         post.setSize(view.size.w, view.size.h);
       }

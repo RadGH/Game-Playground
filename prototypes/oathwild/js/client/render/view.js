@@ -8,6 +8,7 @@ import { createPost } from './post.js';
 import { warmShaders } from '../../../../../shared/shader-warm.js';
 import { WATER_LOOK } from './water-look.js';
 import { trackTextureFilter } from '../../../../../shared/texfilter.js';
+import { pixelRatioFor } from './frame-pace.js';
 
 installAtmos();   // height mist + cloud shadows on every fogged material (before any of them compiles)
 // ?envoff: this round's look switched off (old sun, no sky light, no after-effects, no mist / cloud shade / hills) — for
@@ -15,6 +16,7 @@ installAtmos();   // height mist + cloud shadows on every fogged material (befor
 export const ENV_OFF = new URLSearchParams(location.search).has('envoff');
 
 export const QUALITY = {
+  // pixel: phones' pixel ratio (× 1.4 on a sharp screen); desktops are capped lower — render/frame-pace.js pixelRatioFor
   low: { pixel: 0.75, shadows: false, far: 220, shadowSize: 0, shadowBox: 40, soft: false, trees: 0.55, decor: 0.4 },
   medium: { pixel: 1, shadows: true, far: 300, shadowSize: 1024, shadowBox: 42, soft: false, trees: 0.85, decor: 0.75 },
   high: { pixel: 1.5, shadows: true, far: 380, shadowSize: 4096, shadowBox: 80, soft: true, trees: 1, decor: 1 },   // wider shadow reach instead of cascades (CSM replaces material hooks + one pass per cascade)
@@ -29,7 +31,7 @@ export const SKY = {
 /** Exposure and the image-based light's share (checked on screenshots: enough to round shapes, never milky). */
 export const TONE = ENV_OFF ? { exposure: 1.0, envLight: 0, hemi: 1.15, sun: 2.7 } : { exposure: 1.0, envLight: 0.3, hemi: 1.0, sun: 2.9 };
 
-export function createView(canvas, { quality = 'medium' } = {}) {
+export function createView(canvas, { quality = 'medium', renderScale = 'auto', autoScale = 1 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const tone = new URLSearchParams(location.search).get('tone');
@@ -135,10 +137,19 @@ export function createView(canvas, { quality = 'medium' } = {}) {
 
   const view = {
     renderer, scene, camera, sun, hemi, sky, hills, sunDir, quality: null, size: { w: 1, h: 1 },
+    // Settings → Graphics → Render scale ('auto' | 50-100) and an automatic step-down's extra cut (P1 2026-12-05)
+    renderScale, autoScale, touch: matchMedia('(pointer: coarse)').matches,
+    pixelRatio() { return pixelRatioFor({ quality: view.quality, dpr: devicePixelRatio || 1, touch: view.touch, scale: view.renderScale, autoScale: view.autoScale }); },
+    /** A new render scale: only the drawing size changes (no shader is rebuilt), so it is safe mid-game. */
+    setRenderScale(scale = view.renderScale, auto = view.autoScale) {
+      view.renderScale = scale; view.autoScale = auto;
+      renderer.setPixelRatio(view.pixelRatio());
+      view.resize();
+    },
     setQuality(q) {
       const Q = QUALITY[q] || QUALITY.medium;
       view.quality = q in QUALITY ? q : 'medium';
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pixel * (devicePixelRatio > 1 ? 1.4 : 1)));
+      renderer.setPixelRatio(view.pixelRatio());     // desktop Low / Medium at most 1 picture pixel per screen pixel (frame-pace.js)
       renderer.shadowMap.enabled = Q.shadows;
       sun.castShadow = Q.shadows;
       if (Q.shadows) { sun.shadow.mapSize.set(Q.shadowSize, Q.shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; }
@@ -158,6 +169,7 @@ export function createView(canvas, { quality = 'medium' } = {}) {
     resize() {
       const w = innerWidth, h = innerHeight;
       view.size = { w, h };
+      if (view.quality) { const pr = view.pixelRatio(); if (Math.abs(renderer.getPixelRatio() - pr) > 1e-3) renderer.setPixelRatio(pr); }   // dragged to a sharper / softer screen
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(1, h);
       camera.fov = w < h ? 72 : 62;                    // portrait phones see a little wider

@@ -25,6 +25,7 @@ import { attachRider } from '../../../../../faunakit/js/rider.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
 import { giveExtras, rewarm, setDual, hitClip, blockClip, rideClip, runRate, walkRate, gaitFor, strokeOf, BOW_FROM } from './hero-anims.js';
+import { shareSkeletons } from './share-skeletons.js';
 
 const HAIRS = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk', 'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
 const HAIR_COLOURS = ['#2a1d14', '#3b2618', '#5a3a22', '#7a4f2a', '#a8733c', '#d2a35c', '#e8d29a', '#9a3a22', '#c8c3ba', '#6a6a72'];
@@ -446,7 +447,15 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       for (const c of statics) c.update?.(dt);
       const now = performance.now();
       const cam = view.camera?.position;
+      // P1 2026-12-05 (measured, the Catacombs on Low: 6.8 of 7.4 ms GPU): each body's parts share one skeleton (a few
+      // bodies a frame; new parts after a gear change join too), and nobody past the fog is drawn, posed or shadowed
+      const fogFar = (scene.fog?.far || 900) + 4;
+      skelTick++;
+      let k = 0;
       for (const a of actors.values()) {
+        if (((k++ + skelTick) % 20) === 0) shareSkeletons(a.root);
+        if (cam && !a.isMe) a.root.visible = Math.hypot(a.root.position.x - cam.x, a.root.position.z - cam.z) < fogFar;
+        if (!a.root.visible) continue;
         (a.formBody || null)?.update(dt);
         if (a.body?.isLibrary && cam) libraryTick(a, dt, cam); else a.body?.update(dt);
         if (a.mounted) { a.mountBody?.update(dt); a.seat?.update(); }   // the rider after the horse's stride (Fauna Kit attachRider)
@@ -465,6 +474,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   return A;
 }
 const corpses = [];
+let skelTick = 0;
 // a Model Library monster far from the camera poses less often (every 2nd frame past 22 m, every 4th past 40 m), with
 // the time it skipped, so it keeps the same pace; close ones every frame
 function libraryTick(a, dt, cam) {

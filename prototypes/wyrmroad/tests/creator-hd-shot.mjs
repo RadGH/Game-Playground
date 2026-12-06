@@ -17,7 +17,8 @@ for (const [label, vp, mobile] of [['desktop', { width: 1280, height: 800 }, fal
   await page.waitForTimeout(6000);                       // the Tabard hero builds
   await page.screenshot({ path: `${out}${label}-class.png` });
   await page.locator('[data-tab="face"]').click(); await page.waitForTimeout(600);
-  for (const row of ['eyes', 'brows', 'facialHair', 'extras']) { await page.locator(`[data-row="${row}"] [data-step="1"]`).click(); await page.waitForTimeout(900); }
+  // mark0 / mark1, paint, lips, eyePaint, age: Tabard O16a
+  for (const row of ['eyes', 'brows', 'facialHair', 'mark0', 'mark1', 'paint', 'lips', 'eyePaint', 'age']) { await page.locator(`[data-row="${row}"] [data-step="1"]`).click(); await page.waitForTimeout(900); }
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}${label}-face.png` });
   await page.locator('[data-tab="hair"]').click(); await page.waitForTimeout(600);

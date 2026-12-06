@@ -88,3 +88,13 @@ test('old saves: a hero without a preset loads and gets one from its Chibi look;
   const s3 = S.upgradeSave(data, { ...old, heroes: [{ ...old.heroes[0], preset: { format: 'nope' } }] });
   assert.equal(s3.heroes[0].preset.body, 'male');
 });
+
+test('O16 face variety: marks list, face paint, lips, eye paint and age reach the high-detail face, also online, and the saved preset', () => {
+  const T2 = P.normalizePreset({ ...TRAVELLER, face: { ...TRAVELLER.face, marks: ['freckles', 'scar'], paint: { id: 'dot_arc', color: '#a3302a' }, lips: '#b5605e', eyePaint: { id: 'liner', color: '#1d1a1f' }, age: 'lines' } });
+  const look = WR.lookFromPreset(T2, randomLook(data.classes, 'vanguard'));
+  const net = cleanLook(dressedLook(data.classes, data.items, { cls: 'vanguard', look, gear: {} }));
+  assert.deepEqual(net.extras, { id: 'freckles', list: ['freckles', 'scar'] }, 'the online cleaner keeps the list');
+  const spec = tabardFromLook(H, net);
+  for (const k of ['extras', 'paint', 'lips', 'eyePaint', 'age']) assert.deepEqual(spec.look[k], P.tabardLook(T2)[k], k);
+  assert.deepEqual(WR.presetFromLook(H, look, TD).face, T2.face, 'the hero\'s saved preset keeps them');
+});

@@ -3,7 +3,8 @@
 // → next style + a copper colour, Banner → "Make one from my name", Helmet and cape → Show cape off; Save. The server's
 // look says so, the hero on the field is rebuilt as the man with that hair, the gear is the same, and closing with
 // nothing unsaved asks nothing. O14b: Town clothes → on, the next outfit and a colour: the hero is drawn in them and the
-// look carries town + townOn. Screenshots shots/wardrobe/. Zero errors.
+// look carries town + townOn. O16a: Face → two marks, face paint + colour, lips, age: the server keeps them, the hero shows
+// them. Screenshots shots/wardrobe/. Zero errors.
 //   node prototypes/oathwild/tests/ui/wardrobe.mjs [--base http://localhost:8401]   (page server 8401; own world server on 8661)
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -46,7 +47,9 @@ for (const phone of [false, true]) {
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('requestfailed', r => { if (!/:8600\/api\//.test(r.url())) errors.push('request failed: ' + r.url()); });
   const screen = n => page.waitForFunction(x => window.gameEye?.state().screen === x, n, { timeout: 90000 });
-  const tap = s => (phone ? page.locator(s).first().tap() : page.locator(s).first().click());
+  // O16: a short settle after each tap — the rows redraw (and rows appear / go) as the look changes; on a busy machine a
+  // quick next tap on a phone could land on the row that moved under it
+  const tap = async s => { await (phone ? page.locator(s).first().tap() : page.locator(s).first().click()); await page.waitForTimeout(phone ? 250 : 60); };
   const hero = () => page.evaluate(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return { kind: a?.bodyKind, body: a?.body?.body, hair: a?.body?.look?.hair?.id, display: a?.body?.display, banner: !!a?.body?.banner, gear: JSON.stringify(window.app.me?.char?.gear), server: window.app.me?.char?.look, worn: a?.gearKey }; });
   const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   try {
@@ -75,6 +78,14 @@ for (const phone of [false, true]) {
     await tap('.ow-wardrobe [data-row="hairExtraColor"] [data-swatch="#d9a441"]');
     await tap('.ow-wardrobe [data-wd-tab="face"]');
     await tap('.ow-wardrobe [data-row="facialHair"] [data-step="1"]'); await tap('.ow-wardrobe [data-row="facialHair"] [data-step="1"]');
+    // O16a: two marks (Freckles, then Scar on the second row), face paint (Twin stripes) in red clay, crimson lips, older
+    const step = async (row, n) => { for (let i = 0; i < n; i++) await tap(`.ow-wardrobe [data-row="${row}"] [data-step="1"]`); };
+    await step('mark0', 1); await step('mark1', 2);
+    await step('paint', 1); await tap('.ow-wardrobe [data-row="paintColor"] [data-swatch="#a3302a"]');
+    await step('lips', 6); await step('age', 2);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(OUT, `${tag}-3b-face.png`) });
+    const wideF = await sideways();
     await tap('.ow-wardrobe [data-wd-tab="hair"]');
     await page.waitForTimeout(1800);
     await page.screenshot({ path: join(OUT, `${tag}-3-hair.png`) });
@@ -105,12 +116,13 @@ for (const phone of [false, true]) {
     await page.waitForTimeout(1500);
     const after = await hero();
     await page.screenshot({ path: join(OUT, `${tag}-6-after.png`) });
-    const extra = await page.evaluate(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return { look: a?.body?.look?.hairExtra, beard: a?.body?.layers?.hair?.beard, extra: a?.body?.layers?.hair?.extra?.id }; });
+    const extra = await page.evaluate(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return { look: a?.body?.look?.hairExtra, beard: a?.body?.layers?.hair?.beard, extra: a?.body?.layers?.hair?.extra?.id, paint: a?.body?.look?.paint?.id, age: a?.body?.look?.age?.id }; });
+    const sv = after.server, faceOk = sv.extras?.list?.join() === 'freckles,scar' && sv.paint?.id === 'twin_stripes' && sv.paint?.color === '#a3302a' && sv.lips?.color === '#a8121e' && sv.age?.id === 'older' && extra.paint === 'twin_stripes' && extra.age === 'older' && wideF <= 0;
     const ok = before.kind === 'female' && after.kind === 'male' && after.body === 'male' && after.hair !== 'long' && after.server.hair.color === '#c4542a'
       && after.server.hairExtra?.id === 'flower' && after.server.hairExtra?.color === '#d9a441' && after.server.facialHair?.id === 'short_beard' && extra.beard === 'short_beard' && extra.extra === 'flower'
-      && after.display?.showCape === false && after.banner && after.gear === before.gear
+      && faceOk && after.display?.showCape === false && after.banner && after.gear === before.gear
       && after.server.town?.id && after.server.townOn === true && /trade_|town_/.test(after.worn || '') && !/trade_|town_/.test(before.worn || '') && wide1 <= 0 && wide2 <= 0;
-    lines.push(`${tag}: before ${before.kind}/${before.hair}; after ${after.kind}/${after.hair} hair colour ${after.server.hair.color}, extra ${after.server.hairExtra?.id}/${after.server.hairExtra?.color} drawn ${extra.extra}, beard ${after.server.facialHair?.id} drawn ${extra.beard}, cape shown ${after.display?.showCape}, banner ${after.banner}, town clothes ${after.server.town?.id}/${after.server.town?.colour} worn ${/trade_|town_/.test(after.worn || '')}, gear same ${after.gear === before.gear}, sideways ${wide1}/${wide2}px → ${ok ? 'OK' : 'WRONG'}`);
+    lines.push(`${tag}: before ${before.kind}/${before.hair}; after ${after.kind}/${after.hair} hair colour ${after.server.hair.color}, extra ${after.server.hairExtra?.id}/${after.server.hairExtra?.color} drawn ${extra.extra}, beard ${after.server.facialHair?.id} drawn ${extra.beard}, marks ${sv.extras?.list} paint ${sv.paint?.id}/${sv.paint?.color} lips ${sv.lips?.color} age ${sv.age?.id} drawn ${extra.paint}/${extra.age}, cape shown ${after.display?.showCape}, banner ${after.banner}, town clothes ${after.server.town?.id}/${after.server.town?.colour} worn ${/trade_|town_/.test(after.worn || '')}, gear same ${after.gear === before.gear}, sideways ${wide1}/${wide2}px → ${ok ? 'OK' : 'WRONG'}`);
     if (!ok) errors.push('the wardrobe did not change the hero as expected');
   } catch (e) { errors.push('FAILED ' + e.message); await page.screenshot({ path: join(OUT, `${tag}-fail.png`) }).catch(() => {}); }
   lines.push(`${tag}: ${errors.length} console errors / failures`); for (const e of errors.slice(0, 8)) lines.push('   ' + e.slice(0, 300));

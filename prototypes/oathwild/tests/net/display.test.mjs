@@ -71,3 +71,25 @@ test('O15 hair extras: the server keeps a worn extra (known id, colour), drops n
   const L = lookFromPreset(normalizePreset({ body: 'female', hairExtra: { id: 'flower', color: '#7b4aa0' } }));
   assert.deepEqual(L.hairExtra, { id: 'flower', color: '#7b4aa0' });
 });
+
+test('O16 face variety: the server keeps several marks, face paint, lips, eye paint and age; drops junk; ids agree with Tabard', async () => {
+  const P = await import('../../js/net/protocol.js'), T = await import('../../../../avatar-3d/tabard/js/preset.js');
+  assert.deepEqual(P.FACE_MARKS, T.MARK_IDS); assert.deepEqual(P.MARK_KIND, T.MARK_KIND);
+  assert.deepEqual(P.FACE_PAINTS, T.PAINT_IDS.filter(x => x !== 'none'));
+  assert.deepEqual(P.EYE_PAINTS, T.EYE_PAINT_IDS.filter(x => x !== 'none'));
+  assert.deepEqual(P.AGES, T.AGE_IDS.filter(x => x !== 'none'));
+  const base = { body: 'male', hair: { id: 'short', color: '#3b2618' } };
+  const L = cleanLook({ ...base, extras: { id: 'freckles', list: ['freckles', 'scar', 'freckles_nose', 'nope'] }, paint: { id: 'leaf', color: '#3d6b3a' },
+    lips: { color: '#a8121e' }, eyePaint: { id: 'winged', color: '#2a6a6a' }, age: { id: 'older' } });
+  assert.deepEqual(L.extras, { id: 'scar', list: ['scar', 'freckles_nose'] }, 'one per kind, the later wins');
+  assert.deepEqual(L.paint, { id: 'leaf', color: '#3d6b3a' });
+  assert.deepEqual(L.lips, { color: '#a8121e' });
+  assert.deepEqual(L.eyePaint, { id: 'winged', color: '#2a6a6a' });
+  assert.deepEqual(L.age, { id: 'older' });
+  const junk = cleanLook({ ...base, extras: { id: 'scar' }, paint: { id: 'skull' }, lips: { color: 'red' }, eyePaint: { id: 'none' }, age: { id: 'ancient' } });
+  assert.deepEqual(junk.extras, { id: 'scar' }, 'an old single mark stays');
+  for (const k of ['paint', 'lips', 'eyePaint', 'age']) assert.equal(junk[k], undefined, k);
+  // the hero's look ↔ its Tabard preset (v5) keeps them
+  const back = lookFromPreset(charPreset({ name: 'Ann', look: L }));
+  for (const k of ['extras', 'paint', 'lips', 'eyePaint', 'age']) assert.deepEqual(back[k], L[k], k);
+});

@@ -28,6 +28,14 @@ export const LOOK = {
   // Tabard O15c: hair extras and their colours
   hairExtra: [['none', 'None'], ['ribbon', 'Ribbon'], ['beads', 'Hair beads'], ['flower', 'Flower'], ['headband', 'Headband'], ['rings', 'Braid rings']],
   hairExtraColor: [['#b8323a', 'Red'], ['#d9a441', 'Gold'], ['#3d6fb6', 'Blue'], ['#4f8a4b', 'Green'], ['#7b4aa0', 'Purple'], ['#f2efe6', 'White'], ['#2a2a30', 'Black'], ['#b87333', 'Copper']],
+  // Tabard O16a: face paint / tattoo designs, lips, eye paint, age (Tabard paints them; same ids as js/face.js FACE_OPTIONS)
+  paint: [['none', 'None'], ['twin_stripes', 'Twin stripes'], ['dot_arc', 'Dot arcs'], ['eye_band', 'Eye band'], ['leaf', 'Leaf'],
+    ['chin_lines', 'Chin lines'], ['brow_sigil', 'Brow sigil'], ['half_mask', 'Half mask'], ['chevrons', 'Chevrons']],
+  paintColor: [['#2a4a8a', 'Woad blue'], ['#a3302a', 'Red clay'], ['#c58a2e', 'Ochre'], ['#1f1c20', 'Charcoal'], ['#ece6da', 'Chalk white'], ['#3d6b3a', 'Moss green'], ['#5a3a7a', 'Violet'], ['#c9a13a', 'Gold']],
+  lips: [['none', 'Natural'], ['#b5605e', 'Rose'], ['#c08a76', 'Nude'], ['#d06a52', 'Coral'], ['#8a3048', 'Berry'], ['#5e2a42', 'Plum'], ['#a8121e', 'Crimson'], ['#241c22', 'Black'], ['#2d4f8f', 'Blue']],
+  eyePaint: [['none', 'None'], ['liner', 'Liner'], ['winged', 'Winged liner'], ['shadow', 'Shadow'], ['smoky', 'Liner and shadow']],
+  eyePaintColor: [['#1d1a1f', 'Black'], ['#4a2e1e', 'Brown'], ['#5e2a5a', 'Plum'], ['#2a6a6a', 'Teal'], ['#c9a13a', 'Gold'], ['#2d4f8f', 'Blue'], ['#3d6b3a', 'Green'], ['#a8a8b4', 'Silver']],
+  age: [['none', 'None'], ['lines', 'Fine lines'], ['older', 'Older']],
   form: [['masc', 'Masculine'], ['fem', 'Feminine']],
 };
 

@@ -51,8 +51,8 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `avatar-2d/` | DEPRECATED (owner 2026-11-30) — SVG paper-doll builder; `js/parts/chibi2-parts.js` still registers every Chibi 2 part id (Chibi 2.6 uses it) |
 | `avatar-3d/` | Three.js characters (Chibi 2.6 — read `CHIBI2.md`). Its creatures, mounts, vehicles and old spell-effects pages are DEPRECATED (owner 2026-11-30) |
 | `avatar-3d/chibi3`, `chibi4/`, `kestrel/` | DEPRECATED (owner 2026-11-30: only Chibi 2.6 and Tabard are maintained) — character-system trials — `CHIBI3.md`, `chibi4/README.md`, `kestrel/README.md`. Kestrel's Meshy male/female are NOT for games (owner 2026-11-11) |
-| `avatar-3d/tabard/` | Tabard: WoW-style low-poly painted characters, armour swappable per slot (painted boxes + swap-in pieces + props); free path |
-| `avatar-3d/spellkit/` | Spell Lab: layered WoW-style spell visuals (wind-up hands, ground indicators, missiles, impacts, lingering ground spells, auras) from JSON; Codex-painted textures; pooled, budgeted |
+| `avatar-3d/tabard/` | Tabard: low-poly painted characters, armour swappable per slot (painted boxes + swap-in pieces + props); free path |
+| `avatar-3d/spellkit/` | Spell Lab: layered, painted spell visuals (wind-up hands, ground indicators, missiles, impacts, lingering ground spells, auras) from JSON; Codex-painted textures; pooled, budgeted |
 | `avatar-3d/pixelsplat/` | Pixel Splats: a model as square splats carrying material, lit live on a fixed pixel grid (from a Reddit post); vs baked splats / pixel filter / smooth |
 | `splat-town/` | Splat Town: a walkable isometric town (House Kit, Tree Kit, Tabard villagers) drawn entirely in Pixel Splats — skinned splats, sun shadows, live light; temporary experiment |
 | `biome-styles/` | Biome Styles (2026-11-30): one Biome Kit place drawn 8 ways, switchable live — cel/toon, ink & wash, watercolour, low-poly flat, pixel art (palettes, steady pixels), retro PS1, storybook, moonlit ink |

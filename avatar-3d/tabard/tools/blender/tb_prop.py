@@ -1750,7 +1750,7 @@ def build_mesh(pid):
     elif shape in ("cape_mantle", "cape_split", "cape_hooded"):
         cape_shape(bm, shape, spec, rigid)
     elif shape == "tabard_flap":
-        # WoW-style tabard flaps hanging from the belt (anchor "belt" = the pelvis bone): build.parts front / back, each
+        # Tabard flaps hanging from the belt (anchor "belt" = the pelvis bone): build.parts front / back, each
         # one flat cloth sheet (straight across, sides bent a little toward the body), hung straight down from the belt
         # in front of (behind) whatever bulges below it on either body. js/tabard.js swings each one about its top
         # edge so a lifted thigh or heel never comes through (props.json place.hang.clear).

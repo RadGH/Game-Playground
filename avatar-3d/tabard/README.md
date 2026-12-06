@@ -1,5 +1,10 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Hair under hats while moving (2026-12-06, O14c):** long hair under the kettle helm (and other dipping brims) no longer
+> shows holes just under the brim while running — the swinging hair still inside the hat is brought out to the brim's
+> edge instead of whole triangles being dropped (47 → 6 dropped a frame); the wolf cut's ends fall instead of flaring out
+> under hats (worst 28° → 6° out from straight down). WORKFLOW §2ad, sheets `shots/hair-under-hats/o14_*`.
+
 > **Hair under hats + far-away people (2026-12-05, O13 + P2):** under every hat, helm and cloth hood the hair now hangs
 > out from under the brim at the back and sides (the Bob's curtain no longer crumples into a flap at the cheek; short
 > styles show their nape hair): the hat's real lower edge is measured from its own triangles, hair below it is no longer
@@ -835,6 +840,12 @@ are adult only, so there are no child outfits — the Schedule Kit's children we
 crowd doesn't look cloned. **Dressing townsfolk** — `js/trades.js dressFor(npc, W, D.items, { sex })`: job → word in the work
 place → resident role, one outfit and colour by the person's seed (schedulekit/README "Clothes by job"). Splat Town and
 Oathwild's townsfolk use it; the crowd test has **Townsfolk by job** (`?tab=crowd&outfits=town&n=100`).
+**A job per trade** (O14a, 2026-12-06): besides the Schedule Kit jobs, every profession has its own job id a game can give a
+named person — blacksmith, baker, miller, cook, merchant, noble, scholar, mage, bard, minstrel, sailor, miner, hunter,
+courier, vagabond, monk, herbalist, fisher, woodcutter, stablemaster, tailor, weaver, shepherd (`data/trades.json`
+dress.jobs). `dressFor(npc, W, I, { outfit })` wears a hand-picked outfit (colour and hat still by seed);
+`outfitItems(id, W, I, { colour, hat, tools })` gives one outfit's pieces chosen by hand (a player's town clothes:
+hat `true` = its own, `false` = none, or any head item id). Oathwild uses both (its README "Town clothes").
 Sheets: `shots/trades/` — `trades_*.png` / `town_*.png` (both bodies, front and back), `colours_*.png`, `hats.png`,
 `tools.png`, `crowd_town.png` + `crowd.json`, `page_*.png`.
 

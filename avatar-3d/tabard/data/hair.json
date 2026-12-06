@@ -100,7 +100,7 @@
   "wolf_cut": { "name": "Wolf cut", "group": "neutral", "pieces": [
    {"kind": "cap", "line": [52, 60, 98, 94, 116, 134], "lift": [0.022, 0.014, 0.014, 0.016], "noise": 0.006, "fringe": 12, "under": {"line": [52, 60, 98, 94, 110, 124], "fringe": 5}},
    {"kind": "fringe", "span": [-55, 55], "top": [48, 38], "length": 0.075, "lift": 0.014, "cols": 9, "rows": 3, "hang": 0.1, "jag": 0.4, "hat": "drop"},
-   {"kind": "sheet", "span": [70, 290], "top": 80, "length": 0.15, "lift": 0.013, "cols": 11, "rows": 5, "pinTheta": 100, "flare": 0.35, "pull": [0.3, 0.04], "under": {"flare": -0.2, "hang": 0.5}},
+   {"kind": "sheet", "span": [70, 290], "top": 80, "length": 0.15, "lift": 0.013, "cols": 11, "rows": 5, "pinTheta": 100, "flare": 0.35, "pull": [0.3, 0.04], "under": {"flare": -0.2, "hang": 0.5, "fall": 6}},
    {"kind": "locks", "row": {"from": 115, "to": 245, "count": 6, "theta": 95}, "length": 0.09, "width": 0.05, "lift": 0.016, "swing": 0, "hang": 0.6, "jitter": 1, "tex": "tuft", "segs": 3, "hat": "drop"}
   ]},
   "curly_bob": { "name": "Curly bob", "group": "feminine", "pieces": [

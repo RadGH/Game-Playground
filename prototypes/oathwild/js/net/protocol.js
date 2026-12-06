@@ -69,7 +69,7 @@ export const ACTS = {
   emote: [['e', S, 16]],                     // js/game/emotes.js id: the server relays it to everyone as { t: 'emote', who, e }
   // Tabard display (owner F12 2026-12-03): show the helmet / the cape, the face cover (visor, mask) open — part of the look
   // everyone sees (server: char.look + char.preset; unitInfo resends the look)
-  display: [['helm', B], ['cape', B], ['face', B]],
+  display: [['helm', B], ['cape', B], ['face', B], ['town', B]],   // town: the town clothes switch (O14b)
   // the wardrobe (P2a 2026-12-04): a hero changes their looks — face, hair, colours, body, banner and the display toggles
   // (cleanLook) — and the Tabard preset that goes with it (cleanPreset); the armour stays as equipped
   wardrobe: [['look', O], ['preset', O]],
@@ -167,6 +167,20 @@ export function cleanLook(look) {
   if (out.banner && Array.isArray(look.bannerOn)) out.bannerOn = BANNER_ON.filter(s => look.bannerOn.includes(s));
   // display toggles (Tabard preset v3): kept only when they differ from the default (helmet + cape shown, face covered)
   for (const [k, d] of Object.entries(DISPLAY_DEFAULT)) if (typeof look[k] === 'boolean' && look[k] !== d) out[k] = look[k];
+  // town clothes (O14b): the outfit, colour and hat picked in the wardrobe (Tabard town & trades ids; a page that does not
+  // know an id simply shows the armour), and the "Town clothes" switch. Looks only: stats never read them.
+  const town = cleanTown(look.town);
+  if (town) out.town = town;
+  if (town && look.townOn === true) out.townOn = true;
+  return out;
+}
+/** A hero's town clothes { id, colour?, hat? } made safe (hat: 'own' when missing, 'none' or a head item id), or null. */
+export function cleanTown(t) {
+  const id = v => (typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(v) ? v : null);
+  if (!t || typeof t !== 'object' || !id(t.id)) return null;
+  const out = { id: t.id };
+  if (id(t.colour)) out.colour = t.colour;
+  if (id(t.hat) && t.hat !== 'own') out.hat = t.hat;
   return out;
 }
 /** The display defaults (avatar-3d/tabard preset.js DISPLAY_DEFAULT; repeated here: the server release has no avatar-3d). */

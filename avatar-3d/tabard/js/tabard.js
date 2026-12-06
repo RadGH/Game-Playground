@@ -1,4 +1,4 @@
-// Tabard runtime — WoW-style equippable characters in three.js.
+// Tabard runtime — low-poly painted characters with armour swappable per slot, in three.js.
 //
 //   const t = await createTabard({ body: 'male', items: ['jerkin_trail', 'sword_arming'] });
 //   scene.add(t.group); t.play('Walk_Loop'); ... t.update(dt);

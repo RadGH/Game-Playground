@@ -12469,6 +12469,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:blacksmith",
     "job:smith",
     "job:mechanic",
     "word:forge",
@@ -12491,6 +12492,8 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:baker",
+    "job:miller",
     "word:bake",
     "word:baker",
     "word:bakery",
@@ -12511,6 +12514,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:cook",
     "job:innkeeper",
     "word:kitchen",
     "word:cook",
@@ -12530,6 +12534,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:merchant",
     "job:trader",
     "job:shopkeeper",
     "word:market",
@@ -12549,6 +12554,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:noble",
     "word:manor",
     "word:hall",
     "word:keep",
@@ -12569,6 +12575,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:noble",
     "word:manor",
     "word:hall",
     "word:keep",
@@ -12588,6 +12595,8 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:scholar",
+    "job:mage",
     "job:clerk",
     "word:library",
     "word:school",
@@ -12609,6 +12618,8 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:bard",
+    "job:minstrel",
     "word:theatre",
     "word:stage",
     "word:bard",
@@ -12629,6 +12640,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:sailor",
     "word:dock",
     "word:harbour",
     "word:harbor",
@@ -12650,6 +12662,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:miner",
     "role:labourer",
     "word:mine",
     "word:quarry",
@@ -12672,6 +12685,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:hunter",
     "word:hunt",
     "word:trap",
     "word:lodge",
@@ -12717,6 +12731,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:courier",
     "word:post",
     "word:mail",
     "word:courier",
@@ -12737,6 +12752,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:vagabond",
     "role:labourer",
     "word:alley",
     "word:gate"
@@ -12796,6 +12812,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:monk",
     "job:priest",
     "word:abbey",
     "word:chapel",
@@ -12817,6 +12834,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:herbalist",
     "job:healer",
     "word:clinic",
     "word:healer",
@@ -12841,6 +12859,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:fisher",
     "role:labourer",
     "word:fish",
     "word:pond",
@@ -12863,6 +12882,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:woodcutter",
     "job:carpenter",
     "role:labourer",
     "word:lumber",
@@ -12888,6 +12908,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:stablemaster",
     "job:groom",
     "word:stable",
     "word:barn",
@@ -12908,6 +12929,8 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:tailor",
+    "job:weaver",
     "word:tailor",
     "word:cloth",
     "word:weaver",
@@ -12929,6 +12952,7 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
+    "job:shepherd",
     "job:farmer",
     "role:labourer",
     "word:farm",

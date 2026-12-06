@@ -885,7 +885,7 @@ function burst(world, owner, p) {
 }
 
 /**
- * A shield's block (data/combat.json `block`; owner 2026-11-25: "block should be auto chance, more like WoW"): a
+ * A shield's block (data/combat.json `block`; owner 2026-11-25: "block should be auto chance, more like classic MMOs"): a
  * player with a shield in the off hand (sheet.blockChance > 0) blocks a blow of a blocking element from the front
  * half at that chance. Returns the share of the blow stopped (sheet.blockStops) or 0. One roll of the world rng.
  */

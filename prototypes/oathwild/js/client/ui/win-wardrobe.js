@@ -4,6 +4,9 @@
 // "Change your look" anywhere in a world, and from the inn's mirror (the Innkeeper: "May I use the mirror upstairs?").
 // Save sends act 'wardrobe' (the clean look + the Tabard preset); the server keeps both and everyone near redraws the hero.
 // Reuses the creator's pieces: its 3D stage (createPreview), its look rows (lookRows / lookRowHtml) and their CSS.
+// Town clothes (O14b, 2026-12-06): tab "Town clothes" — any profession or town outfit from Tabard's town & trades wardrobe,
+// one of its colours and a hat, worn OVER the armour look with the "Show armour" / "Town clothes" switch (look.town +
+// look.townOn, saved with the look; the switch is also in Settings like the helmet and cape). Looks only: stats unchanged.
 // Mouse, touch, keys and controller (the pad walks the buttons; the right stick turns the hero; B closes).
 import { openWin, esc, ask } from './kit.js';
 import { glyph } from './icons.js';
@@ -12,10 +15,13 @@ import { createPreview, lookRows, lookRowHtml, pauseButton } from '../screens/cr
 import { tabardItems } from '../../game/gear.js';
 import { charPreset, bannerOf, displayOfLook } from '../../game/tabard-look.js';
 import { cleanLook } from '../../net/protocol.js';
+import { heroItems, townOutfits, townHats } from '../../game/npc-dress.js';
+import { loadTrades } from '../../../../../avatar-3d/tabard/js/trades.js';
+import { loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { readTraveller, writeTraveller, withLook } from '../../../../../avatar-3d/tabard/js/preset.js';
 import { PALETTE, DIVISIONS, CHARGES, BANNER_SHAPES, isOrdinary, normalizeBanner, encodeBanner, generateBanner, randomBanner, paintBanner } from '../../../../../avatar-3d/tabard/js/banner.js';
 
-const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['banner', 'Banner'], ['show', 'Helmet and cape']];
+const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['banner', 'Banner'], ['town', 'Town clothes'], ['show', 'Helmet and cape']];
 const SHOWS_ON = [['offhand', 'Shield'], ['back', 'Cape'], ['tabard', 'Tabard'], ['chest', 'Chest crest']];
 const SWATCHES = Object.values(PALETTE).map(c => [c.hex, c.name]);
 const EMBLEMS = [['none', 'None'], ...Object.entries(CHARGES).filter(([id]) => !isOrdinary(id)).map(([id, c]) => [id, c.name])];
@@ -31,7 +37,11 @@ export function open(app, opts = {}) {
   const st = { look: clone(saved), tab: 'body', variant: 0, preview: null };
   const keyOf = L => JSON.stringify(cleanLook(L));
   const dirty = () => keyOf(st.look) !== keyOf(saved);
-  const items = () => tabardItems(app.rules, app.me?.char || char);
+  const gearItems = () => tabardItems(app.rules, app.me?.char || char);
+  // Tabard's town & trades table (loaded once; until then the town tab says so and the hero shows the armour)
+  let T = null;
+  Promise.all([loadTrades(), loadTabardData()]).then(([W, D]) => { T = { W, I: D.items }; if (!w?.open) return; redress(); if (st.tab === 'town') panel(); }).catch(e => console.warn('town clothes', e?.message || e));
+  const items = () => (T ? heroItems(gearItems(), st.look, T.W, T.I) : gearItems());
 
   let w = null;
   w = openWin({
@@ -98,6 +108,7 @@ export function open(app, opts = {}) {
 
   function rowsNow() {
     if (st.tab === 'banner') { const b = banner(); return b ? bannerRows(b) : []; }
+    if (st.tab === 'town') return townRows();
     return lookRows(st.look, st.tab);
   }
 
@@ -108,6 +119,7 @@ export function open(app, opts = {}) {
     let html = '';
     if (st.tab === 'banner') html = bannerHtml();
     else if (st.tab === 'show') html = showHtml();
+    else if (st.tab === 'town') html = townHtml();
     else html = `<div class="scr-creator-rows">${lookRows(st.look, st.tab).map(lookRowHtml).join('')}</div>`;
     p.innerHTML = tabs + html;
     st.preview?.setFocus(st.tab === 'face' || st.tab === 'hair' ? 'face' : 'body');   // close on the face for face and hair
@@ -132,6 +144,31 @@ export function open(app, opts = {}) {
     const b = banner(); if (!c || !b) return;
     const dpr = Math.min(2, devicePixelRatio || 1); c.width = 120 * dpr; c.height = 144 * dpr;
     const g = c.getContext('2d'); g.scale(dpr, dpr); paintBanner(g, b, { w: 120, h: 144, shape: b.shape || 'heater', shade: true });
+  }
+
+  // ---- town clothes: the outfit, its colour, a hat, and the switch
+  function townRows() {
+    if (!T) return [];
+    const outfits = townOutfits(T.W);
+    const trade = outfits.filter(o => o.category === 'trade'), town = outfits.filter(o => o.category === 'town');
+    const t = st.look.town || { id: (town[0] || outfits[0]).id };
+    const o = outfits.find(x => x.id === t.id) || outfits[0];
+    const r = (key, label, list, get, set) => ({ key, label, list, get, set, kind: 'step' });
+    const put = patch => { st.look.town = { ...t, ...patch }; if (!st.look.town.colour) delete st.look.town.colour; st.look.townOn = true; };
+    const colourName = c => T.W.palette?.[c]?.name || c;
+    return [
+      r('townOutfit', 'Outfit', [...town, ...trade].map(x => [x.id, x.name]), () => o.id, v => put({ id: v, colour: null })),
+      r('townColour', 'Colour', [['', 'As made'], ...o.colours.map(c => [c, colourName(c)])], () => t.colour || '', v => put({ colour: v || null })),
+      r('townHat', 'Hat', [['own', "The outfit's own"], ['none', 'No hat'], ...townHats(T.W, T.I).map(h => [h.id, h.name])], () => t.hat || 'own', v => put({ hat: v === 'own' ? undefined : v })),
+    ];
+  }
+  function townHtml() {
+    if (!T) return `<p class="ow-wd-hint">The town clothes are still loading…</p>`;
+    const on = !!(st.look.townOn && st.look.town);
+    const pick = (v, label, icon) => `<button type="button" class="ow-btn ow-wd-wear" data-wd-wear="${v}" aria-pressed="${on === (v === 'town')}">${glyph(icon, 18)}<span>${esc(label)}</span></button>`;
+    return `<div class="ow-wd-wears" role="group" aria-label="What you wear">${pick('armour', 'Show armour', 'plate')}${pick('town', 'Town clothes', 'people')}</div>
+      <div class="scr-creator-rows">${townRows().map(lookRowHtml).join('')}</div>
+      <p class="ow-wd-hint">Town clothes are only a look: your armour still counts, and your weapons stay in your hands. Everyone near you sees what you wear. The same switch is in Settings.</p>`;
   }
 
   function showHtml() {
@@ -183,6 +220,11 @@ export function open(app, opts = {}) {
     if (a === 'bname') { const b = generateBanner(char.name || 'Hero', { variant: st.variant++, name: '' }); const old = banner(); if (old?.shape) b.shape = old.shape; setBanner(b); return changed(); }
     if (a === 'brandom') { const b = randomBanner(); const old = banner(); if (old?.shape) b.shape = old.shape; setBanner(b); return changed(); }
     if (a === 'bnone') { setBanner(null); return changed(); }
+    if (t.dataset.wdWear) {                          // Show armour / Town clothes
+      if (t.dataset.wdWear === 'town') { if (!st.look.town) { const r = townRows()[0]; r?.set(r.get()); } st.look.townOn = true; }
+      else delete st.look.townOn;
+      return changed();
+    }
     if (t.dataset.swatch) { const r = rowsNow().find(x => x.key === t.closest('[data-row]').dataset.row); if (r) apply(r, t.dataset.swatch); return; }
     if (t.dataset.list) { const r = rowsNow().find(x => x.key === t.dataset.list); if (r) openList(r); return; }
     if (t.dataset.step) {

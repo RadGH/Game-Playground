@@ -25,7 +25,7 @@ const TREE_KINDS = {
   shore: [['willow', 2], ['poplar', 0.6]],
 };
 export const TREE_STEP = 9.5;
-// TREES ARE BIG (owner 2026-11-24: "Think Skyrim or WoW, trees 10-15 times taller than you. That's a tree. Trees aren't
+// TREES ARE BIG (owner 2026-11-24: "Think big fantasy RPGs, trees 10-15 times taller than you. That's a tree. Trees aren't
 // just 3x taller than a person. Big trees better" — lessons rule on tree scale). A person is 1.8 m, so a grown tree is
 // 18-27 m and an old giant in the deep woods 35-45 m. The kinds and their sizes are DATA in the Tree Kit
 // (treekit/data/species.json, "oathwild" block — one file for the drawing and the colliders, lessons rule 22):

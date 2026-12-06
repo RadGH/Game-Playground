@@ -81,31 +81,47 @@ export function outfitsFor(npc, W, { sex = null } = {}) {
 /**
  * The clothes for one person: the outfit's pieces (in the chosen colour), its hat, tool and belt.
  * opts: sex ('male' | 'female'), colour: false (always as painted), tools: false (leave the hands empty: crowds that walk a
- * lot), hat: 0..1 chance to keep a town outfit's hat (professions always keep theirs; default 0.6).
+ * lot), hat: 0..1 chance to keep a town outfit's hat (professions always keep theirs; default 0.6), outfit: an outfit id
+ * to wear whatever the job says (a game's named person dressed by hand; O14a 2026-12-06) — its colour and hat still by seed.
  */
 export function dressFor(npc, W, I, opts = {}) {
-  const items = I.items || I;
   const seed = npc.seed ?? hashOf(npc.id || npc.name || '');
-  const { list, why, weights } = outfitsFor(npc, W, opts);
+  const forced = opts.outfit && W.outfits[opts.outfit] && !W.outfits[opts.outfit].wip ? opts.outfit : null;
+  const { list, why, weights } = forced ? { list: [forced], why: 'outfit' } : outfitsFor(npc, W, opts);
   if (!list.length) return { outfit: null, name: null, colour: null, items: [], why };
   const id = pickWeighted(list, weights, hashOf(seed, 'outfit')), o = W.outfits[id];
-  const set = I.sets ? I.sets[id] : null;
-  const pieces = set ? set.items : (o.items || []);
   const cols = opts.colour === false ? [] : (o.colours || []);
   const ci = hashOf(seed, 'colour') % (cols.length + 1);
   const colour = ci < cols.length ? cols[ci] : null;
   const keepHat = o.category === 'trade' || (hashOf(seed, 'hat') % 1000) / 1000 < (opts.hat ?? 0.6);
+  const { items, tool } = outfitItems(id, W, I, { colour, hat: keepHat, tools: opts.tools !== false });
+  return { outfit: id, name: o.name, colour, items, why, tool };
+}
+
+/**
+ * One outfit's worn items, chosen by hand (a player's town clothes in a game's wardrobe; dressFor uses it too).
+ * colour: one of the outfit's colours or null (as painted); hat: true (the outfit's own), false / 'none' (no hat) or a
+ * head item id (any hat); tools: false leaves the hands empty. → { items: [...], tool } (unknown or unfinished: items []).
+ */
+export function outfitItems(id, W, I, { colour = null, hat = true, tools = true } = {}) {
+  const items = I.items || I, o = W.outfits[id];
+  if (!o || o.wip) return { items: [], tool: null };
+  const set = I.sets ? I.sets[id] : null;
+  const pieces = set ? set.items : (o.items || []);
+  const col = colour && (o.colours || []).includes(colour) ? colour : null;
+  const own = hat === true, other = typeof hat === 'string' && hat !== 'none' && items[hat] && !items[hat].wip && items[hat].slot === 'head' ? hat : null;
   const out = [];
   for (const pid of pieces) {
     const it = items[pid]; if (!it || it.wip) continue;
-    if (it.slot === 'head' && !keepHat) continue;
-    if ((it.slot === 'mainhand' || it.slot === 'offhand') && opts.tools === false) continue;
-    const c = colour && items[pid + '_' + colour];
-    out.push(c && !c.wip ? pid + '_' + colour : pid);
+    if (it.slot === 'head' && !own) continue;
+    if ((it.slot === 'mainhand' || it.slot === 'offhand') && !tools) continue;
+    const c = col && items[pid + '_' + col];
+    out.push(c && !c.wip ? pid + '_' + col : pid);
   }
+  if (other) out.push(other);
   // the trade's hand tool (its work clip: js/anims-catalog.js TOOL_CLIPS[tool] — a bard's lute → lutePlay)
   const tool = pieces.map(pid => items[pid]?.tool).find(Boolean) || null;
-  return { outfit: id, name: o.name, colour, items: out, why, tool };
+  return { items: out, tool };
 }
 
 /** Every Schedule Kit job / role → the outfits it can wear (for the review page and the tests). */

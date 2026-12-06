@@ -13,7 +13,9 @@
 //   A.npc(npc) — a person from data/npcs.json (drawn while near)
 // Bodies load in the background; until then a simple 3D figure of the right size stands in (no 2D anything).
 import * as THREE from 'three';
-import { createTabard, CLIPS } from '../../../../../avatar-3d/tabard/js/tabard.js';
+import { createTabard, CLIPS, loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
+import { loadTrades } from '../../../../../avatar-3d/tabard/js/trades.js';
+import { npcClothes, heroItems } from '../../game/npc-dress.js';   // O14: named people by their job, heroes' town clothes
 import { LOD_TIERS } from '../../../../../avatar-3d/tabard/js/lod.js';   // P2: far-away people as two meshes (Low 25 m, Medium 30 m, High 35 m)
 import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js/fal.js';
 import { createCritter } from './critters.js';
@@ -21,7 +23,7 @@ import { libraryMob, createLibraryBody } from './library-mobs.js';
 import { tabardItems } from '../../game/gear.js';
 import { bannerOf, displayOfLook } from '../../game/tabard-look.js';
 /** A look's key for a repaint: everything but the display toggles (those switch live: setDisplay). */
-const lookKeyOf = look => { if (!look) return 'null'; const { showHelm, showCape, faceOpen, ...rest } = look; return JSON.stringify(rest); };
+const lookKeyOf = look => { if (!look) return 'null'; const { showHelm, showCape, faceOpen, town, townOn, ...rest } = look; return JSON.stringify(rest); };   // (town clothes change the worn items, not the painting)
 import { attachRider } from '../../../../../faunakit/js/rider.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
@@ -87,6 +89,12 @@ function standin(height = 1.8, colour = '#8a7a64') {
 }
 
 export function createActors(view, { rules, art, quality = 'medium', maxTabards = 16 }) {
+  // Tabard's town & trades table + the item table (O14): named people dress by their job, heroes may wear town clothes
+  let DRESS = null;
+  const dressReady = Promise.all([loadTrades(), loadTabardData()]).then(([W, D]) => (DRESS = { W, I: D.items })).catch(e => { console.warn('town clothes', e?.message || e); return null; });
+  /** What a person shows: a named person's job clothes (or their old outfit), a hero's armour or their town clothes. */
+  const wornOf = (a, info, look) => a.npc ? (a.npc.body?.items || npcClothes(a.npc, DRESS?.W, DRESS?.I) || OUTFIT[a.npc.body?.outfit] || OUTFIT.cloth)
+    : heroItems(tabardItems(rules, { gear: pseudoGear(info.gear) }), look, DRESS?.W, DRESS?.I);
   const scene = view.scene;
   const actors = new Map();
   const falCache = new Map();         // body -> native height (measured once)
@@ -248,10 +256,13 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     const info = a.info;
     a.tabardPending = true;
     const look = a.npc ? npcLook(a.npc) : (info.look || { body: 'male' });
-    const items = a.npc ? (a.npc.body?.items || OUTFIT[a.npc.body?.outfit] || OUTFIT.cloth) : tabardItems(rules, { gear: pseudoGear(info.gear) });   // body.items: townsfolk dressed by job (Tabard js/trades.js)
-    a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.gearKey = JSON.stringify(items); a.bodyKind = look.body === 'female' ? 'female' : 'male';
+    a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.bodyKind = look.body === 'female' ? 'female' : 'male';
     later(async () => {
       try {
+        if (!DRESS) await dressReady;                        // (once: the town & trades table is small and loads with the first body)
+        // body.items: townsfolk dressed by job (Tabard js/trades.js); named people by npcs.json body.job; heroes: armour or town clothes
+        const items = wornOf(a, a.info, a.npc ? null : (a.info.look || look));
+        a.gearKey = JSON.stringify(items);
         // my own cape on the fine cloth grid; everyone else's on the crowd grid (Tabard cloth v2)
         const make = () => createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', pace: a.isMe ? null : nextFrame, lod: a.isMe ? null : (quality in LOD_TIERS ? quality : 'medium'), ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });
         const t = await (a.isMe ? make() : oneAtATime(make));   // a hero's banner + helmet / cape / face cover (saved look preset)
@@ -305,7 +316,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   function refresh(a, info) {
     const old = a.info; a.info = info;
     if (info.k !== 'player') return;
-    const items = tabardItems(rules, { gear: pseudoGear(info.gear) });
+    const items = wornOf(a, info, info.look);
     const gk = JSON.stringify(items), lk = lookKeyOf(info.look || null), dk = JSON.stringify(displayOfLook(info.look));
     // the wardrobe (P2a) changed the body itself: a new Tabard body built with the new look and the same gear
     if (a.body?.isTabard && info.look && (info.look.body === 'female' ? 'female' : 'male') !== a.bodyKind) { takeTabard(a); giveTabard(a); }

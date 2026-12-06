@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-12-06-town-clothes",
+   "date": "2026-12-06",
+   "title": "Town clothes, and townspeople dressed for their work",
+   "items": [
+    "The people you know in town now dress for their job: the Blacksmith in a leather apron and skullcap, the Innkeeper in an apron, the Minstrel in a bard's doublet, the Fisher in a knitted sweater, the Tower Mage in a scholar's gown, and so on. Each one always wears the same clothes, for you and for everyone else in your world.",
+    "The Watch, the rangers and the fighting teachers keep their armour.",
+    "New in Change your look (Menu, or the mirror at the inn): a Town clothes tab. Pick any of 37 outfits, from a gardener's smock to a noble's gown, choose a colour and a hat, then switch between Show armour and Town clothes whenever you like.",
+    "Town clothes are only a look: your armour still protects you, your weapons stay in your hands, and everyone near you sees what you wear. The switch is also in Settings, next to Show helmet and Show cape.",
+    "Long hair under a helmet with a low brim no longer shows holes just under the brim while you run, and a wolf cut under a hat falls straight instead of flaring out at the ends."
+   ]
+  },
+  {
    "id": "2026-12-05-far-people-hair-hats",
    "date": "2026-12-05",
    "title": "Busy towns run lighter, and hair shows under hats",

@@ -15,6 +15,9 @@
 .ow-wd-panel { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 20px; min-width: 0; }
 .ow-wd-tabs { flex-wrap: wrap; }
 .ow-wd-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* town clothes (O14b): the Show armour / Town clothes switch, two halves of one control */
+.ow-wd-wears { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ow-wd-wear[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 .ow-wd-banner { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .ow-wd-flag { width: 120px; height: 144px; flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
 .ow-wd-banner-empty { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 10px; border: 1px dashed var(--edge-soft); background: rgba(0, 0, 0, .18); }

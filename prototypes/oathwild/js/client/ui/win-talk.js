@@ -2,7 +2,7 @@
 // quests in gold (offers, hand-ins, rewards, story choices), services plain, goodbye as a ghost button. Every choice
 // goes to the server (act 'choose'); its reply comes back as a new 'talk' and redraws this window in place.
 // A hand-in whose reward lets you choose one item shows the choices first, then sends the pick with the answer: one card
-// per choice like a WoW quest reward (#216) — the item's picture, name, kind and slot, its stats, who it is made for,
+// per choice like a classic MMO quest reward (#216) — the item's picture, name, kind and slot, its stats, who it is made for,
 // and whether you can wear it (js/game/reward-pick.js); the ones you can wear come first.
 // kind 'close' (the server's "goodbye") closes it.
 import { openWin, esc, findWin } from './kit.js';

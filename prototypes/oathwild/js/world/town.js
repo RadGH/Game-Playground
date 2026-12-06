@@ -118,7 +118,7 @@ function planFarms(T, out, { placements, kit }) {
   const inAnyBox = (x, z, pad) => out.boxes.some(b => toLocalIn(b, x, z, pad));
   const nearRoad = (x, z, pad) => { const r = T.roadAt(x, z, 20); return r && r.d < r.half + pad; };
   const wet = (x, z) => { const w = T.waterAt(x, z); return w && w.depth > -0.15; };
-  for (const f of T.map.fields || []) {
+  for (const f of T.map?.fields || []) {        // (a terrain with no map — World Build's generated world — has no farm fields here)
     const skip = (x, z) => nearRoad(x, z, 1.2) || wet(x, z) || hitPlaced(x, z, 0.6) || inAnyBox(x, z, 0.4);
     const clear = (at, facing, w, d) => {
       for (const [x, z] of boxSamples({ x: at[0], z: at[1], hw: w / 2, hd: d / 2, facing }, 1, 0.5)) if (!T.walkable(x, z) || wet(x, z) || nearRoad(x, z, 1.5) || T.fieldAt?.(x, z) || hitPlaced(x, z, 0.5) || inAnyBox(x, z, 0.5) || out.yards.some(y => toLocalIn({ x: y.at[0], z: y.at[1], hw: y.w / 2, hd: y.d / 2, facing: y.facing }, x, z, 0.3))) return false;

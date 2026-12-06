@@ -67,17 +67,19 @@ export function detailWorld(W, T) {
     const th = THEMES[t.theme], S = TOWN_SIZE[t.size || 'village'];
     const st = W.townStreets[t.id] || { main: [], lanes: [] };
     defs[t.id] = {
-      seed: hashStr(`${W.seed}:${t.id}`) % 100000, radius: t.radius, streets: [...st.main, ...st.lanes], styles: th.houses, fences: th.fences,
+      seed: hashStr(`${W.seed}:${t.id}`) % 100000, radius: t.radius, streets: [...st.main, ...st.lanes], culture: th.culture,
       villagers: S.villagers, lampEvery: t.size === 'town' ? 16 : 20,
       ...(t.size === 'town' ? {} : { rules: { widths: [[2, 4], [3, 2]], depths: [[2, 2], [3, 1]], storeys: [[1, 3], [2, 3]], gapEvery: [2, 3], outskirts: 0.8 } }),
       generated: true,
     };
   }
   W.townDefs = defs;
-  const plan = planTowns(T, defs, {});
+  const kit = W.kit?.styles, castle = W.kit?.castle;
+  if (!kit) throw new Error('detailWorld needs W.kit (the House Kit styles + castle, runPipeline loads them).');
+  const plan = planTowns(T, defs, { kit });
   // the pinned towns: Oathwild's own plan on its own terrain (exactly what the game builds)
   let pinPlan = null;
-  if (pin && pin.at[0] === 0 && pin.at[1] === 0) pinPlan = planTowns(pin.T, pin.data.towns, { placements: pin.data.placements });
+  if (pin && pin.at[0] === 0 && pin.at[1] === 0) pinPlan = planTowns(pin.T, pin.data.towns, { placements: pin.data.placements, kit, castle });
   W.townPlan = plan;
   W.pinTownPlan = pinPlan;
 

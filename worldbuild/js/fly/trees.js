@@ -1,4 +1,4 @@
-// World Build fly view — trees for a streamed tile: Oathwild's BIG storybook trees (story-trees.js + tufts.js, sizes
+// World Build fly view — trees for a streamed tile: Oathwild's BIG storybook trees (the Tree Kit: treekit/js/build.js + tufts.js, sizes
 // from scatter.js TREE_SPECIES; lessons rules 74 and 77), instanced per tile and species. Two detail levels of the
 // SAME textured tree: near tiles use the near build, far tiles the far build and only the grown trees (a cheaper view
 // draws fewer or simpler copies, never a stand-in). Geometry per species and level is built once and shared.
@@ -8,8 +8,8 @@
 //   g.userData.stats = { trees, meshes, triangles, bytes }
 
 import * as THREE from 'three';
-import { buildStoryTree } from '../../../prototypes/oathwild/js/client/render/story-trees.js';
-import { tuftAtlas, tuftMaterials } from '../../../prototypes/oathwild/js/client/render/tufts.js';
+import { buildStoryTree } from '../../../treekit/js/build.js';
+import { tuftAtlas, tuftMaterials } from '../../../treekit/js/tufts.js';
 import { STORY_TREES } from '../../../prototypes/oathwild/js/client/render/story-trees-data.js';
 import { TREE_SPECIES } from '../../../prototypes/oathwild/js/world/scatter.js';
 import { loadFoliageAtlas, makeSurface } from '../../../highdef-3d/js/kit/textures.js';

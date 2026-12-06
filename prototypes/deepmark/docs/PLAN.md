@@ -65,6 +65,8 @@ steps.
   class levels still grow with the hero (health, mana, free trainings).
 - Loot lies on the floor (the classic way), not in Oathwild's corpse window; gold is picked up by walking over it.
 - Attribute points are spent on the class's main attribute automatically until the character sheet arrives (D2).
+- The rogue's first skill is Fan of Knives (an area skill, game-standards §13.1; the pack sim showed Eviscerate alone
+  losing half its first rooms).
 - Ranked passives wait for D2 (Oathwild's passives keep their own 5-rank system until then).
 - First zone and its dungeon names, the scout Tess, the hub names (Millbridge, Stonecross, Highmere).
 
@@ -209,6 +211,9 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
   boss, loot on the floor obeying slots + bands + tiers + +skills, pick-up, the bag with the paper doll and full cards,
   the skills screen (points, ranks, gear ranks), portraits in unit frames and the talk window, death and rising again,
   ☰ menu, What's new, Report a bug, Credits, Settings, Controls; rules tests; a desktop + phone browser look.
+- **Lead review (2026-12-06, done)** — rounded roll numbers match the card lines; brighter top-down fill + a glow ring
+  under the hero + a wider see-through circle; the first-room pack sim per class (`tests/pack-sim.mjs`); go-live prepared
+  (games.json entry + in-game card, `deepmark` on the reports list), not published.
 - **D2** — the character sheet (attributes by hand), ranked passives in the trees, the item card's compare for both
   rings on touch + controller polish, hover cards on the floor, stash; the level-up card names new skills; sound pass.
 - **D3** — Millbridge (House Kit hub: a trader, a smith, a stash, a waypoint, people with portraits) and the first

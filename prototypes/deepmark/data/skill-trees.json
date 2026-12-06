@@ -10,7 +10,7 @@
       { "id": "bow", "name": "Bow", "skills": [["multi_shot", 1], ["piercing_shot", 1], ["volley", 4], ["rain_of_arrows", 6]] },
       { "id": "traps", "name": "Traps", "skills": [["explosive_arrow", 2], ["snare_trap", 3], ["siege_arrow", 6]] },
       { "id": "wild", "name": "Wild", "skills": [["hunters_leap", 2], ["eagle_eye", 4]] } ] },
-    "rogue": { "starter": "eviscerate", "trees": [
+    "rogue": { "starter": "fan_of_knives", "trees": [
       { "id": "blades", "name": "Blades", "skills": [["eviscerate", 1], ["blade_rush", 3], ["assassinate", 6]] },
       { "id": "shadow", "name": "Shadow", "skills": [["shadow_step", 2], ["smoke_bomb", 4]] },
       { "id": "poison", "name": "Knives and poison", "skills": [["fan_of_knives", 1], ["poison_cloud", 2], ["knife_storm", 6]] } ] },

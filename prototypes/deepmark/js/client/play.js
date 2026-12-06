@@ -129,6 +129,8 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId: () => HERO, shakeOn: () => app.settings.shake !== false, swings,
     unitsNear: (at, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - at.x, u.z - at.z) < r).map(([id]) => id) });
   const cam = createTopCamera(view, { tuning: T, phone: app.phone });
+  // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
+  const ring = heroRing(); view.scene.add(ring);
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
@@ -437,6 +439,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     if (me) {
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, IN.device === 'keys' ? IN.cursor : null);
       view.follow(me.x, me.y, me.z);
+      ring.position.set(me.x, me.y + 0.05, me.z); ring.material.opacity = S.dead ? 0 : T.heroRing; ring.rotation.z += dt * 0.4;
       SEE.uHero.value.set(me.x, me.y, me.z); SEE.uCam.value.copy(view.camera.position); SEE.uR.value = T.fadeRadius;
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
@@ -483,7 +486,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       for (const id of [...S.units.keys()]) actors.drop(id);
       actors.drop('npc:scout');
       for (const t of tells.values()) t.h?.stop(); for (const p of pools.values()) p.h?.stop(); for (const h of rings.values()) h?.stop();
-      drops.dispose();
+      drops.dispose(); ring.removeFromParent();
       dv.dispose(); dv.root.removeFromParent();
       view.afterWeather = null;
       app.walk = null;
@@ -492,4 +495,20 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   progress('Ready', 1);
   // the first frames: build the hero's body before the curtain lifts
   return P;
+}
+
+/** The hero's floor ring: a soft gold glow with a brighter rim (one additive quad; its material is made once). */
+let ringMat = null;
+function heroRing() {
+  if (!ringMat) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 20, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(255,214,140,0.10)'); gr.addColorStop(0.72, 'rgba(255,214,140,0.30)'); gr.addColorStop(0.86, 'rgba(255,232,180,0.95)'); gr.addColorStop(1, 'rgba(255,214,140,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    ringMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.55 });
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), ringMat);
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.name = 'hero ring';
+  return m;
 }

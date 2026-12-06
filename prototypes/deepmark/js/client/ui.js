@@ -11,6 +11,7 @@ import { equip, unequip, SLOT_NAME } from '../../../oathwild/js/game/gear.js';
 import { itemIcon, spellIcon } from '../../../oathwild/js/client/ui/icons.js';
 import { treesOf, skillSpot, hardRank, plusRanks, effectiveRank, rankRefusal, rankUp, pointsLeft, powerAt, mpAt, radiusAt, plusLines } from '../rules/ranks.js';
 import { slotOpen, slotLevel, itemSlot, nextSlot } from '../rules/slots.js';
+import { roundAffix } from '../rules/affixes.js';
 import { paint } from './portraits.js';
 
 const plain = s => String(s ?? '').replace(/\[\[[^|\]]*\|([^\]]*)\]\]/g, '$1');      // Oathwild's linked words, as plain words
@@ -39,7 +40,8 @@ export function createUi(app) {
   function rollValue(a) {
     const u = D.tiers.families[a.stat]?.unit;
     if (a.stat === 'spellPower') return `${sign(Math.round(a.value * 100), { decimals: 0 })}%`;
-    return u === 'pct' ? `${sign(a.value, { decimals: 1 })}%` : sign(a.value, { decimals: a.value >= 10 ? 0 : 1 });
+    const v = roundAffix(a.stat, u, a.value);       // the same rounding as the card's own line
+    return u === 'pct' ? `${sign(v, { decimals: 1 })}%` : sign(v, { decimals: 1 });
   }
   function rangeText(a) {
     const u = D.tiers.families[a.stat]?.unit, k = a.stat === 'spellPower' ? 100 : 1, suf = a.stat === 'spellPower' || u === 'pct' ? '%' : '';

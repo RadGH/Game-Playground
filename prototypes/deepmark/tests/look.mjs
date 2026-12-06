@@ -88,6 +88,9 @@ for (const dev of which) {
     await page.keyboard.press('Escape');
     await page.evaluate(() => window.deepmark.skills()); await page.waitForTimeout(700); await shot('7-skills');
     await page.keyboard.press('Escape');
+    // a fallen hero rises first (talking is refused from the floor)
+    await page.evaluate(async () => { const P = window.deepmark.play; if (P.S.dead) { await new Promise(r => setTimeout(r, window.deepmark.T.respawnSeconds * 1000 + 200)); P.respawn(); } });
+    await page.waitForTimeout(600);
     await page.evaluate(() => { const P = window.deepmark.play; P.hero.x = P.npc.x + 1.5; P.hero.z = P.npc.z; });
     await page.waitForTimeout(800);
     await page.evaluate(() => window.deepmark.talk(window.deepmark.play.npc));

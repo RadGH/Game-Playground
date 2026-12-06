@@ -213,3 +213,21 @@ test('skill trees: every skill is an Oathwild spell of that class, each class ha
     assert.deepEqual(h.bar, [row.starter]);
   }
 });
+
+test('rounded numbers: the card line and the rolled value are the same number (lead review 2026-12-06)', async () => {
+  const { describeItem } = await import('../../oathwild/js/rules/describe.js');
+  const h = hero('ranger', 6), rng = makeRng(21);
+  let checked = 0;
+  for (let i = 0; i < 300 && checked < 40; i++) for (const it of rollDrops(rules, D, { table: 'humanoid', level: 6, char: h, rng }).items) {
+    for (const a of it.affixes || []) {
+      if (!a.dm || !['str', 'dex', 'int', 'con', 'wis', 'hp'].includes(a.stat)) continue;
+      assert.equal(a.value, Math.round(a.value), `${a.stat} ${a.value} is not whole`);
+      if ((it.affixes || []).filter(b => b.stat === a.stat).length > 1) continue;      // two rolls of one stat print as one summed line
+      const name = { str: 'Strength', dex: 'Dexterity', int: 'Intelligence', con: 'Constitution', wis: 'Wisdom', hp: 'maximum health' }[a.stat];
+      const lines = describeItem(rules, h, it).lines.join(' | ');
+      assert.ok(lines.includes(`+${a.value} ${name}`), `card says "${lines}" for ${a.stat} ${a.value}`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 10, `only ${checked} lines checked`);
+});

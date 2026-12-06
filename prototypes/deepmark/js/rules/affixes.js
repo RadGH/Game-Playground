@@ -14,7 +14,10 @@ import { itemSlot } from './slots.js';
 
 const TI = D => D.tiers;
 const fam = (D, stat) => TI(D).families[stat] || TI(D).plus[stat] || null;
-const roundFor = (unit, v) => unit === 'frac' ? Math.round(v * 100) / 100 : unit === 'flat' && v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+// the number a card prints IS the number rolled (lessons 1: rounded numbers): attributes whole, anything from 3 up whole,
+// smaller ones to one place, shares (spell power) to two
+const WHOLE = new Set(['str', 'dex', 'int', 'con', 'wis', 'cha']);
+export const roundAffix = (stat, unit, v) => unit === 'frac' ? Math.round(v * 100) / 100 : WHOLE.has(stat) || Math.abs(v) >= 3 ? Math.round(v) : Math.round(v * 10) / 10;
 
 export function tiersOpen(D, stat, ilvl) {
   const f = fam(D, stat);
@@ -39,7 +42,7 @@ export function rollTier(D, stat, ilvl, rng) {
   const f = fam(D, stat);
   const unit = f.unit || 'flat';
   // a +skills line is a whole number of ranks (lo..hi inclusive); a stat rolls inside its tier's range
-  const value = TI(D).plus[stat] ? t.lo + Math.floor(rng() * (t.hi - t.lo + 1)) : roundFor(unit, t.lo + rng() * (t.hi - t.lo));
+  const value = TI(D).plus[stat] ? t.lo + Math.floor(rng() * (t.hi - t.lo + 1)) : roundAffix(stat, unit, t.lo + rng() * (t.hi - t.lo));
   return { tier: t.n, of: f.tiers.length, lo: t.lo, hi: t.hi, value, unit };
 }
 

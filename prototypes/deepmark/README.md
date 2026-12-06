@@ -51,7 +51,7 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 
 ## Tests
 
-- `node --test prototypes/deepmark/tests/*.test.mjs` — 17: slots (open by level, only ever open, future never), loot
+- `node --test prototypes/deepmark/tests/*.test.mjs` — 19 (+ card line = rolled number, + the pack sim): slots (open by level, only ever open, future never), loot
   (no drop for a closed slot in 400 kills, pools widen, a moved slot level is read, the first band steers to usable
   gear), affix tiers (every tier up to the item level rolls and none above, the lowest still rolls at 40, higher weighted
   but never only, retier keeps the stat), +skills (+all never below 24, +skill never below 4), ranks (power per rank,
@@ -79,8 +79,11 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **Not checked:** a real phone (touch sticks driven by script, not fingers; portrait build time on an iPhone), a
   controller (pad code written, no pad attached), sound, the strict screen walk (`tests/walk.mjs` written, not run —
   the heavy-job lock was busy with other helpers' runs most of the session), whether it is fun.
-- **Still broken / weak:** pack balance is a first guess (`data/world.json packScale`): the phone look's mage died to a
-  bandit pack after killing four; a per-class pack sim is D2. Loot steering can still hand a mage leather (25 % of rolls
+- **Balance (lead review):** `tests/pack-sim.mjs` — a level-1 hero of every class against the first room's pack of 12
+  generated cellars, with a simple bot that never rolls: 11-12 of 12 won per class, 0-0.5 draughts on average
+  (`packScale` 0.45 health / 0.6 damage; ordinary packs led by a thug, the chief only as named or boss; the rogue starts
+  with Fan of Knives, an area skill). `tests/pack.test.mjs` holds it. **Still weak:** the scripted browser look drops a
+  mage beside several packs at once and it can fall there. Loot steering can still hand a mage leather (25 % of rolls
   are open on purpose). The first portrait of a session costs ~0.15-0.5 s (shader build) — not yet warmed behind the
   loading curtain. `Report a bug` saves on the device until `deepmark` is on the RGS API's report list (at go-live).
 - **Still to do:** rounds D2-D6 in `docs/PLAN.md` §9 (sheet, ranked passives, hub, outdoor zones, act 1, co-op,

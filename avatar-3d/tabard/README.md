@@ -1199,8 +1199,8 @@ in the hair picture (`ribbon`, `band`, `metal`, `bead`, `petal`, `leaf`) and dye
 any colour costs nothing; the far mesh draws them in their own colour (`mesh.userData.dyed`). Under a hat that covers
 them they are left out; across one they are trimmed like the beard.
 
-Measured: `tests/qa-beard.mjs` QA_RESULT; crowd (`tests/crowd-measure.mjs --o15`, 48 people, phone-sized browser,
-men in beards, everyone with an extra) CROWD_RESULT. Draw calls per character unchanged (the beard and the extras are
+Measured: `tests/qa-beard.mjs` 4,370 cases (every beard and extra × every head item × both bodies, idle / talk / drink / attack / run): 0 mm through, 546 hidden under closed covers (qa.sh runs 2,522 — the same model under another name once, no drink); crowd (`tests/crowd-measure.mjs --o15`, 48 people, phone-sized browser,
+men in beards, everyone with an extra, 2 runs): frame time 16.97 → 18.99 ms mean (95th 33.6 → 36.9), triangles 938k → 949k, draws 1,008 → 1,026 (the +18: men whose hair is hidden under a hood or helm now show a beard — still one mesh), browser memory 961 → 1,016 MB (the shared hair picture now on the page), dress 4.7 → 4.8 s. Far mesh: a long full beard + headband add 322 triangles to it, the headband in its own colour. Draw calls per character unchanged (the beard and the extras are
 in the hair's mesh). `window.__tabardO15Off = 1` turns the volume and the extras off (before numbers).
 
 Weak spots: a long beard's sheet bends forward over the chest a little when the character leans; the beard is rigid

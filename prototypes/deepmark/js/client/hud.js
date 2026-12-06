@@ -175,7 +175,7 @@ export function createHud(app) {
     else if (act === 'bag') app.bag();
     else if (act === 'skills') app.skills();
     else if (act === 'potion') P?.drink();
-    else if (act === 'rise') { if (P?.canRespawn()) app.toTown('died'); }
+    else if (act === 'rise') { if (P?.S.kind !== 'dungeon' || !P.S.dead) { deadShown = false; $('fallen').hidden = true; } else if (P.canRespawn()) app.toTown('died'); }
     else if (act === 'gotown') app.toTown('cleared');
   });
   $('skills').addEventListener('pointerdown', e => {
@@ -221,7 +221,7 @@ export function createHud(app) {
   let levelT = 0, deadShown = false;
   return {
     root,
-    attach(p) { P = p; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
+    attach(p) { P = p; deadShown = false; $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
     detach() { P = null; },
     update(dt) {
       if (!P) return;

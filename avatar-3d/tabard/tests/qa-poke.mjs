@@ -34,6 +34,11 @@ const CASES = [
       : /glovecuff/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.05 } : { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.01 };
     return P.map(id => [set, 'prop:' + id, lim(id)]);
   }),
+// O11 (owner 2026-12-05): belts RAISED onto the painted waistline (js/waist-seat.js, the woman's farm / town clothes and
+// the robes): higher on the waist and narrowed there, so the bending waist above the hips is the risk — same ceilings.
+  ['farm_ranch', 'prop:belt_farm_ranch', { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.15 }],
+  ['farm_flannel', 'prop:belt_farm_leather', { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.15 }],
+  ['moonquill', 'prop:belt_moonquill', { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.15 }],
 // animation round (2026-12-03): the extra clips (js/anims-extra.js; the dressing room adds them, so a.play knows them).
 // 'run' above is now the NEW run. A sample per kind of motion: robe (long skirt) and a rigid belt, through strikes, a
 // kick, kneeling / sitting / falling, a two-handed staff and an emote. MEASURE=1 prints numbers with no ceiling.

@@ -16,6 +16,8 @@
 #  10. held items (tests/qa-grip.mjs, tests/qa-held-poke.mjs) every held item's handle through the closed fist (both bodies,
 #                                                  idle + attack, ≤ 1.2 cm -> report key grip); lanterns + tomes clear of the body
 #                                                  (report key heldPoke)
+#  13. belts on the waistline (tests/qa-waist.mjs) every set with a belt, both bodies: the painted waistline (shirt -> trousers)
+#                                                  under the belt's top or within 2 cm over it (O11) -> report key waist
 #  11. mesh faults (tests/qa-mesh.mjs)           faces on top of each other, slivers, broken edges in every prop: any prop
 #                                                  with a fault fails (data/relayout.json optOut skipped) -> meshClean
 #  12. rebuild (tests/qa-rebuild.mjs)            the strap props built again from data (no bake) are as clean -> rebuildClean
@@ -40,6 +42,8 @@ for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --
 # hair: every style x both bodies front/side/back -> shots/qa/hair_<body>.png, and hair under every 'under' head item
 (cd "$P" && node avatar-3d/tabard/tests/qa-hair.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" "${NO_SHOTS:+hats,physics}${NO_SHOTS:-sheet,hats,physics}" | grep -E "^hair|ERRORS")
 (cd "$P" && PAULDRON_JSON=avatar-3d/tabard/build/qa_pauldron.json node avatar-3d/tabard/tests/qa-pauldron-gap.mjs | tail -1)
+# O11: belts on the painted waistline (both bodies, every set with a belt; js/waist-seat.js seats included)
+(cd "$P" && rm -f avatar-3d/tabard/build/qa_waist.json && WAIST_JSON=avatar-3d/tabard/build/qa_waist.json node avatar-3d/tabard/tests/qa-waist.mjs | tail -1)
 # capes (F4 cloth v2): cape points inside the body through the new run, a turn, a stop, spin / two-hand / bow attacks and a gale
 (cd "$P" && node avatar-3d/tabard/tests/qa-cape-cloth.mjs numbers | grep -E "^capes|ERRORS")
 (cd "$P" && GRIP_JSON=avatar-3d/tabard/build/qa_grip.json node avatar-3d/tabard/tests/qa-grip.mjs all | tail -1)
@@ -78,6 +82,8 @@ if os.path.exists(rb): rep["rebuildClean"] = json.load(open(rb)).get("ok", False
 for key, fn in (("grip", "qa_grip.json"), ("heldPoke", "qa_held_poke.json")):
     f_ = os.path.join(B, fn)
     if os.path.exists(f_): rep[key] = json.load(open(f_)).get("ok", False)
+qw = os.path.join(B, "qa_waist.json")
+if os.path.exists(qw): rep["waist"] = json.load(open(qw)).get("ok", False)
 pp = os.path.join(B, "qa_pauldron.json")
 if os.path.exists(pp): rep["pauldrons"] = json.load(open(pp)).get("ok", False)
 pk = os.path.join(B, "qa_poke.json")
@@ -91,6 +97,7 @@ bad = [f"mesh {b}/{k}" for b, d in rep["mesh"].items() for k, ok in d.items() if
       (["hair through headwear (build/qa_hair_hats.json)"] if rep.get("hairHats") is False else []) + \
       (["hair/cloth physics (build/qa_hair_physics.json)"] if rep.get("hairPhysics") is False else []) + \
       (["shoulder guards (build/qa_pauldron.json)"] if rep.get("pauldrons") is False else []) + \
+      (["belts off the painted waistline (build/qa_waist.json)"] if rep.get("waist") is False else []) + \
       (["capes (build/qa_capes.json)"] if rep.get("capes") is False else []) + \
       (["held items: handle off the fist (build/qa_grip.json)"] if rep.get("grip") is False else []) + \
       (["held items in the body (build/qa_held_poke.json)"] if rep.get("heldPoke") is False else []) +       (["mesh faults on a cleaned prop (build/qa_mesh.json clean)"] if rep.get("meshClean") is False else []) + \

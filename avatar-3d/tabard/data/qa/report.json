@@ -4271,9 +4271,9 @@
  "hairPhysics": true,
  "capes": true,
  "meshClean": true,
+ "rebuildClean": true,
  "grip": true,
  "heldPoke": true,
  "waist": true,
- "pauldrons": true,
- "rebuildClean": true
+ "pauldrons": true
 }

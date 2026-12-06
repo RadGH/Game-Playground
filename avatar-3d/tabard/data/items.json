@@ -11028,7 +11028,7 @@
     "legs_wayfarer",
     "feet_wayfarer",
     "staff_oak",
-    "cape_wanderer"
+    "cape_hooded_hollowlight"
    ]
   },
   "leather": {
@@ -11053,7 +11053,8 @@
     "hands_trailwarden",
     "legs_trailwarden",
     "feet_trailwarden",
-    "sword_arming"
+    "sword_arming",
+    "cape_wanderer"
    ]
   },
   "plate": {

@@ -1,0 +1,113 @@
+// Deepmark — the top-down camera (fixed high angle, Splat Town's feel with normal 3D models) and the see-through walls.
+// The camera never turns: W is always up the screen (game-standards §1). It follows the DRAWN hero (lessons 51) with
+// 1 - exp(-k dt) (lessons H3 c), moved after everything else in the frame. It leans a little toward the cursor.
+//
+//   const cam = createTopCamera(view, { tuning, phone })
+//   cam.update(dt, hero {x,y,z}, lead {x,z} | null)   cam.snap(hero)
+//   cam.screenDirs() → { up: {x,z}, right: {x,z} }    world directions of screen up / right (move input turns by these)
+//   cam.groundAt(px, py, yAt) → {x,y,z} | null        the floor under a screen point (yAt(x, z) = the walked height)
+//   cam.project(x, y, z) → {x, y, on}                 a world point on the screen (CSS px)
+//   cam.state → { x, z, yaw, pitch, distance }        (window.deepmark.cam, for the smoothness check)
+// See-through walls (owner brief: "roofs/walls/trees between camera and hero fade"): seeThrough(root) patches every
+// material under root once: fragments above the hero's feet, between the hero and the camera and inside `fadeRadius`
+// of that line are dithered away (a soft round window, no sorting, no transparency). One shared uniform set; the
+// program cache key carries the patch, so a patched and an unpatched copy never share a program.
+import * as THREE from 'three';
+
+const DEG = Math.PI / 180;
+
+export function createTopCamera(view, { tuning, phone = false }) {
+  const T = k => tuning?.[k]?.value ?? tuning?.[k];
+  const camera = view.camera;
+  const state = { x: 0, z: 0, y: 0, yaw: T('camYaw') * DEG, pitch: T('camPitch') * DEG, distance: T(phone ? 'camDistancePhone' : 'camDistance'), lx: 0, lz: 0 };
+  // the view's own resize sets its lens for the third-person game: keep ours
+  const fit = () => { camera.fov = T('camFov'); camera.near = 1; camera.far = 200; camera.updateProjectionMatrix(); };
+  const baseResize = view.resize.bind(view);
+  view.resize = () => { baseResize(); fit(); };
+  fit();
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), v = new THREE.Vector3();
+
+  function place() {
+    state.yaw = T('camYaw') * DEG; state.pitch = T('camPitch') * DEG; state.distance = T(phone ? 'camDistancePhone' : 'camDistance');
+    const cx = state.x + state.lx, cz = state.z + state.lz;
+    const h = Math.cos(state.pitch) * state.distance;
+    camera.position.set(cx + Math.sin(state.yaw) * h, state.y + Math.sin(state.pitch) * state.distance, cz + Math.cos(state.yaw) * h);
+    camera.lookAt(cx, state.y + 0.9, cz);
+    camera.updateMatrixWorld();
+  }
+  return {
+    state, camera,
+    snap(p) { state.x = p.x; state.z = p.z; state.y = p.y; state.lx = state.lz = 0; place(); },
+    update(dt, p, lead = null) {
+      const k = 1 - Math.exp(-T('camFollow') * dt);
+      state.x += (p.x - state.x) * k; state.z += (p.z - state.z) * k; state.y += (p.y - state.y) * k;
+      // a small lean toward where the player points (never more than camLead metres)
+      let tx = 0, tz = 0;
+      if (lead) { const dx = lead.x - p.x, dz = lead.z - p.z, l = Math.hypot(dx, dz); if (l > 0.5) { const m = Math.min(T('camLead'), l * 0.12); tx = dx / l * m; tz = dz / l * m; } }
+      const k2 = 1 - Math.exp(-3 * dt);
+      state.lx += (tx - state.lx) * k2; state.lz += (tz - state.lz) * k2;
+      place();
+    },
+    screenDirs() {
+      const y = T('camYaw') * DEG;
+      return { up: { x: -Math.sin(y), z: -Math.cos(y) }, right: { x: Math.cos(y), z: -Math.sin(y) } };
+    },
+    groundAt(px, py, yAt) {
+      const r = view.renderer.domElement.getBoundingClientRect();
+      ndc.set(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      let y = state.y, out = null;
+      for (let i = 0; i < 3; i++) {                   // the floor's height where the ray lands, twice more for ramps
+        plane.constant = -y;
+        if (!ray.ray.intersectPlane(plane, hit)) return out;
+        out = { x: hit.x, y, z: hit.z };
+        const ny = yAt ? yAt(hit.x, hit.z) : y;
+        if (!Number.isFinite(ny) || Math.abs(ny - y) < 0.05) break;
+        y = ny;
+      }
+      return out;
+    },
+    project(x, y, z) {
+      v.set(x, y, z).project(camera);
+      return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, on: v.z < 1 && v.z > -1 };
+    },
+  };
+}
+
+// ---------------------------------------------------------------- see-through walls
+export const SEE = { uHero: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() }, uR: { value: 3 } };
+const patched = new WeakSet();
+export function seeThrough(root) {
+  let n = 0;
+  root.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (patched.has(m) || m.isShaderMaterial || m.transparent || m.blending === THREE.AdditiveBlending) continue;
+      patched.add(m); n++;
+      const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.bind(m);
+      m.onBeforeCompile = (s, r) => {
+        prev?.call(m, s, r);
+        Object.assign(s.uniforms, { dmHero: SEE.uHero, dmCam: SEE.uCam, dmR: SEE.uR });
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW;')
+          .replace('#include <project_vertex>', `#include <project_vertex>
+  { vec4 dmw = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      dmw = instanceMatrix * dmw;
+    #endif
+    vDmW = (modelMatrix * dmw).xyz; }`);
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW; uniform vec3 dmHero; uniform vec3 dmCam; uniform float dmR;')
+          .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  { vec3 toC = dmCam - dmHero; vec3 p = vDmW - dmHero; float t = dot(p, toC) / max(dot(toC, toC), 1e-3);
+    if (t > 0.015 && vDmW.y > dmHero.y + 0.35) {
+      float d = length(p - toC * t);
+      float k = 1.0 - smoothstep(dmR * 0.7, dmR, d);
+      float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+      if (k > n * 0.96 + 0.02) discard;
+    } }`);
+      };
+      m.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|dmSee`;
+      m.needsUpdate = true;
+    }
+  });
+  return n;
+}

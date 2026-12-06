@@ -1,0 +1,217 @@
+// Deepmark — what sits over the play area: the unit frames (the hero's and the target's, each with a portrait of the real
+// model — owner 2026-12-06), party frames waiting for co-op, the boss bar, the skill bar with keys / cooldowns / ranks,
+// the healing draught, the experience bar, numbers that fly off hits, the level card, the fallen panel and the phone's
+// two sticks. HTML over the canvas; the corner buttons own their corners (lessons 15). Every number through
+// shared/format.js (lessons 1). The frames redraw only what changed (no per-frame DOM churn: lessons H3).
+import { fmt, hp as fmtHp } from '../../../../shared/format.js';
+import { esc } from '../../../../uikit/js/windows.js';
+import { createStick, bindButtons, freshTouchReset } from '../../../../uikit/js/touch.js';
+import { barFor } from '../../../oathwild/js/rules/classes.js';
+import { spellIcon } from '../../../oathwild/js/client/ui/icons.js';
+import { xpToReach } from '../../../oathwild/js/rules/levels.js';
+import { effectiveRank, hardRank, pointsLeft } from '../rules/ranks.js';
+import { paint } from './portraits.js';
+
+const SVG = {
+  menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V7a5 5 0 0 1 10 0v1h2.2l1 12.5H3.8L4.8 8H7zm2 0h6V7a3 3 0 0 0-6 0v1z" fill="currentColor"/></svg>',
+  skills: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.4L21 9l-5 4.3L17.6 20 12 16.6 6.4 20 8 13.3 3 9l6.4-.6z" fill="currentColor"/></svg>',
+  potion: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v2h-1v4.2a7 7 0 1 1-4 0V4H9zM7 15a5 5 0 0 0 10 0z" fill="currentColor"/></svg>',
+  roll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-2.5A5.5 5.5 0 1 1 12 6.5V9l4-3.75L12 1.5z" fill="currentColor"/></svg>',
+  grab: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10h.5V4a1.5 1.5 0 0 1 3 0v6h.5V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5.3-3.2L2.5 13a1.5 1.5 0 0 1 2.6-1.5L8 15z" fill="currentColor"/></svg>',
+};
+const RANK_NAME = { boss: 'Boss', champion: 'Elite', rare: 'Elite', normal: '' };
+
+export function createHud(app) {
+  const root = document.getElementById('hud');
+  root.innerHTML = `
+    <div class="dm-frames">
+      <section class="dm-frame dm-me" data-frame="me" aria-label="You">
+        <canvas class="dm-pic" width="128" height="128"></canvas><i class="dm-hurt" aria-hidden="true"></i>
+        <div class="dm-fbody"><div class="dm-fname"><b data-f="name"></b><span data-f="lvl"></span></div>
+          <div class="dm-bar dm-hp"><i data-f="hpf"></i><span data-f="hp"></span></div>
+          <div class="dm-bar dm-mp"><i data-f="mpf"></i><span data-f="mp"></span></div></div>
+      </section>
+      <div class="dm-party" data-f="party" hidden></div>
+    </div>
+    <section class="dm-frame dm-target" data-frame="target" aria-label="Target" hidden>
+      <canvas class="dm-pic" width="128" height="128"></canvas><i class="dm-hurt" aria-hidden="true"></i>
+      <div class="dm-fbody"><div class="dm-fname"><b data-f="tname"></b><span data-f="tlvl"></span></div>
+        <div class="dm-bar dm-hp dm-foe"><i data-f="thpf"></i><span data-f="thp"></span></div><div class="dm-tags" data-f="ttags"></div></div>
+    </section>
+    <div class="dm-corner">
+      <button type="button" class="dm-round" data-act="skills" aria-label="Skills">${SVG.skills}<i class="dm-dot" data-f="skdot" hidden></i><kbd data-key="skills"></kbd></button>
+      <button type="button" class="dm-round" data-act="bag" aria-label="Bag and gear">${SVG.bag}<i class="dm-dot" data-f="bagdot" hidden></i><kbd data-key="bag"></kbd></button>
+      <button type="button" class="dm-round" data-act="menu" aria-label="Menu">${SVG.menu}</button>
+    </div>
+    <div class="dm-place" data-f="place"></div>
+    <div class="dm-bottom">
+      <button type="button" class="dm-potion" data-act="potion" aria-label="Healing draught">${SVG.potion}<span data-f="pot"></span><kbd data-key="potion"></kbd></button>
+      <div class="dm-skills" data-f="skills"></div>
+      <div class="dm-xp" aria-label="Experience"><i data-f="xpf"></i><span data-f="xp"></span></div>
+    </div>
+    <div class="dm-level" data-f="levelcard" hidden></div>
+    <div class="dm-fallen" data-f="fallen" hidden><h2>You have fallen</h2><p data-f="fallenp"></p><button type="button" class="dm-btn dm-main" data-act="rise">Rise at the entrance</button></div>
+    <div class="dm-numbers" data-f="numbers" aria-hidden="true"></div>
+    <div class="dm-touch" data-f="touch" hidden>
+      <div class="dm-stick dm-stick-l" data-f="stickL"><i></i></div>
+      <div class="dm-stick dm-stick-r" data-f="stickR"><i></i><span>Attack</span></div>
+      <div class="dm-tbtns" data-f="tbtns">
+        <button type="button" class="dm-tb" data-a="roll" aria-label="Roll">${SVG.roll}</button>
+        <button type="button" class="dm-tb" data-a="grab" aria-label="Pick up or talk">${SVG.grab}</button>
+      </div>
+    </div>`;
+  const $ = k => root.querySelector(`[data-f="${k}"]`);
+  const frames = { me: root.querySelector('[data-frame=me]'), target: root.querySelector('[data-frame=target]') };
+  const last = {};
+  const set = (k, v, prop = 'textContent') => { if (last[k + prop] === v) return; last[k + prop] = v; $(k)[prop] = v; };
+  const width = (k, f) => { const v = `${Math.max(0, Math.min(1, f)) * 100}%`; if (last[k] === v) return; last[k] = v; $(k).style.width = v; };
+  let P = null, barKey = '', myPic = '', tgtPic = '';
+
+  // ---------------------------------------------------------------- the skill bar
+  function drawBar() {
+    const c = P.char, bar = barFor(app.rules, c);
+    const key = JSON.stringify([bar, c.dm.ranks, Object.keys(c.gear || {}).map(s => c.gear[s]?.id), app.device, P.input.rightSlot]);
+    if (key === barKey) return;
+    barKey = key;
+    const slots = [];
+    for (let i = 0; i < 6; i++) {
+      const id = bar[i];
+      if (!id) { slots.push(`<button type="button" class="dm-slot dm-empty" data-slot="${i}" aria-label="Empty skill slot ${i + 1}" disabled><kbd>${esc(app.hint('s' + (i + 1)))}</kbd></button>`); continue; }
+      const row = P.rowOf(id, 'hero'), r = effectiveRank(app.D, c, id), plus = r - hardRank(c, id);
+      slots.push(`<button type="button" class="dm-slot${i === P.input.rightSlot && app.device === 'keys' ? ' dm-right' : ''}" data-slot="${i}" data-tip-render="skill" data-skill="${esc(id)}" aria-label="${esc(row?.name || id)}">${spellIcon(id, 48, { cls: c.dm.cls })}<i class="dm-cd" data-cd="${esc(id)}"></i><b class="dm-rk${plus ? ' dm-plus' : ''}">${fmt(r)}</b><kbd>${esc(app.hint('s' + (i + 1)))}</kbd></button>`);
+    }
+    $('skills').innerHTML = slots.join('');
+    for (const k of root.querySelectorAll('kbd[data-key]')) k.textContent = app.hint(k.dataset.key);
+  }
+  function cooldowns() {
+    for (const el of $('skills').querySelectorAll('[data-cd]')) {
+      const id = el.dataset.cd, left = P.S.cooldowns[id] || 0, row = P.rowOf(id, 'hero'), cd = row?.cooldown || 1;
+      const f = left > 0 ? Math.min(1, left / cd) : 0, v = `${Math.round(f * 100)}%`;
+      if (el.dataset.v !== v) { el.dataset.v = v; el.style.setProperty('--cd', v); el.textContent = left > 0.95 ? fmt(Math.ceil(left)) : ''; }
+      const no = (P.hero.mp ?? 0) < (row?.mp || 0);
+      el.parentElement.classList.toggle('dm-nomana', no);
+    }
+  }
+
+  // ---------------------------------------------------------------- frames
+  function frameMe() {
+    const h = P.hero, c = P.char;
+    set('name', c.name); set('lvl', `Level ${fmt(c.level)}`);
+    width('hpf', h.hp / Math.max(1, h.maxHp)); set('hp', `${fmtHp(h.hp)} / ${fmtHp(h.maxHp)}`);
+    width('mpf', h.mp / Math.max(1, h.maxMp)); set('mp', `${fmtHp(h.mp)} / ${fmtHp(h.maxMp)}`);
+    const low = h.hp / Math.max(1, h.maxHp) < 0.3;
+    frames.me.classList.toggle('dm-low', low && !P.S.dead);
+    // the portrait: drawn again only when the look or the worn gear changed, once the body is there
+    const a = P.actors.get('hero'), stamp = `${a?.gearKey || ''}|${!!a?.body}`;
+    if (a?.body && stamp !== myPic) { const cv = app.portraits.of('hero', a.body, { preset: 'party', expression: 'neutral' }, stamp); if (cv) { paint(frames.me.querySelector('canvas'), cv); myPic = stamp; } }
+    const cur = c.xp || 0, lo = xpToReach(app.rules, c.level), hi = xpToReach(app.rules, c.level + 1);
+    width('xpf', hi > lo ? (cur - lo) / (hi - lo) : 1); set('xp', `${fmt(cur - lo)} / ${fmt(hi - lo)} to level ${fmt(c.level + 1)}`);
+    const pot = h.potion; set('pot', pot ? fmt(pot.left) : '');
+    $('skdot').hidden = pointsLeft(app.D, c) <= 0;
+  }
+  function frameTarget() {
+    const id = P.S.hover?.id || P.S.target, u = id && P.S.units.get(id);
+    frames.target.hidden = !u;
+    if (!u) return;
+    set('tname', u.u?.name || u.info.n);
+    set('tlvl', `Level ${fmt(u.info.lv)}${RANK_NAME[u.info.rank] ? ` · ${RANK_NAME[u.info.rank]}` : ''}`);
+    width('thpf', u.hp / Math.max(1, u.mh)); set('thp', `${fmtHp(u.hp)} / ${fmtHp(u.mh)}`);
+    frames.target.classList.toggle('dm-boss', u.info.rank === 'boss');
+    // a monster's picture: its own model (Tabard's portrait rig, any posed model), one per kind of monster
+    const a = P.actors.get(id), model = a?.body?.group ? { group: a.body.group } : null;
+    const key = `m:${u.info.def}`;
+    if (model && tgtPic !== key) {
+      const cv = app.portraits.of(key, model, { preset: 'party', background: ['#4a2a26', '#170d0c'] }, 'v1');
+      if (cv) { paint(frames.target.querySelector('canvas'), cv); tgtPic = key; }
+    } else if (!model && tgtPic !== key + ':none') { const g = frames.target.querySelector('canvas').getContext('2d'); g.clearRect(0, 0, 999, 999); tgtPic = key + ':none'; }
+  }
+
+  // ---------------------------------------------------------------- numbers off hits (pooled, at most 40)
+  const numbers = [];
+  function number(x, y, z, text, kind) {
+    if (!P) return;
+    let n = numbers.find(m => !m.live);
+    if (!n) { if (numbers.length >= 40) n = numbers.reduce((a, b) => (a.t0 < b.t0 ? a : b)); else { n = { el: document.createElement('b') }; $('numbers').append(n.el); numbers.push(n); } }
+    Object.assign(n, { live: true, x, y: y + 1.9, z, t0: performance.now(), dx: (Math.random() - 0.5) * 24 });   // lint-ok: a few pixels of drift, drawing only
+    n.el.className = `dm-num dm-n-${kind}`; n.el.textContent = text; n.el.hidden = false;
+  }
+  function moveNumbers() {
+    const now = performance.now();
+    for (const n of numbers) {
+      if (!n.live) continue;
+      const k = (now - n.t0) / 900;
+      if (k >= 1) { n.live = false; n.el.hidden = true; continue; }
+      const p = P.cam.project(n.x, n.y, n.z);
+      n.el.style.transform = `translate(${Math.round(p.x + n.dx * k)}px, ${Math.round(p.y - 46 * k)}px) translate(-50%, -50%)`;
+      n.el.style.opacity = String(Math.min(1, 2.4 - 2.4 * k));
+    }
+  }
+
+  // ---------------------------------------------------------------- touch: two sticks + skill buttons on the bar
+  let touchOn = false;
+  function setupTouch() {
+    const L = createStick($('stickL'), { radius: 52, dead: [0.15, 0.15], onMove: (x, y) => { P && (P.input.stick = x || y ? { x, z: -y } : null); } });
+    const R = createStick($('stickR'), { radius: 52, dead: [0.2, 0.2], onMove: (x, y) => {
+      if (!P) return;
+      if (x || y) { const d = P.cam.screenDirs(), wx = d.right.x * x - d.up.x * y, wz = d.right.z * x - d.up.z * y, l = Math.hypot(wx, wz) || 1; P.input.aimStick = { x: wx / l, z: wz / l }; P.input.attackHeld = true; }
+      else { P.input.aimStick = null; P.input.attackHeld = false; }
+    } });
+    const B = bindButtons($('tbtns'), { attr: 'data-a', onDown: id => { if (!P) return; if (id === 'roll') P.input.dodge = true; if (id === 'grab') P.input.pickup = true; } });
+    freshTouchReset(root, () => { L.reset?.(); R.reset?.(); B.reset?.(); });
+    // a tap on the right stick with no drag: swing at the nearest foe
+    $('stickR').addEventListener('pointerup', () => { if (P && !P.input.aimStick) { P.input.attackHeld = true; setTimeout(() => { if (P && !P.input.aimStick) P.input.attackHeld = false; }, 350); } });
+  }
+
+  // ---------------------------------------------------------------- the buttons
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'menu') app.menu();
+    else if (act === 'bag') app.bag();
+    else if (act === 'skills') app.skills();
+    else if (act === 'potion') P?.drink();
+    else if (act === 'rise') { if (P?.canRespawn()) P.respawn(); }
+  });
+  $('skills').addEventListener('pointerdown', e => {
+    const s = e.target.closest('[data-slot]'); if (!s || !P) return;
+    e.preventDefault(); e.stopPropagation();
+    const i = Number(s.dataset.slot);
+    if (e.button === 2 || (app.device === 'keys' && e.shiftKey)) { P.input.rightSlot = i; barKey = ''; return; }   // the mouse's right-button skill
+    P.input.casts.push(i); P.input.held.add(i);
+    const up = () => { P?.input.held.delete(i); removeEventListener('pointerup', up); };
+    addEventListener('pointerup', up);
+  });
+  $('skills').addEventListener('contextmenu', e => e.preventDefault());
+
+  let levelT = 0, deadShown = false;
+  return {
+    root,
+    attach(p) { P = p; barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
+    detach() { P = null; },
+    update(dt) {
+      if (!P) return;
+      drawBar(); cooldowns(); frameMe(); frameTarget(); moveNumbers();
+      if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
+      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)); set('fallenp', w > 0 ? `You can rise in ${fmt(Math.ceil(w))}` : 'Nothing is lost but a little wear on your gear.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
+      $('touch').hidden = app.device !== 'touch' || !!P.S.dead;
+      if (document.body.dataset.dev !== app.device) document.body.dataset.dev = app.device;
+    },
+    number,
+    flinch(which) { const f = frames[which]; if (!f) return; f.classList.remove('dm-flinch'); void f.offsetWidth; f.classList.add('dm-flinch'); },
+    gearChanged() { barKey = ''; },
+    xp() {},
+    gold(n) { number(P.hero.x, P.hero.y ?? 0, P.hero.z, `+${fmt(n)} gold`, 'gold'); },
+    picked(it) { app.toast(`${it.name}`, `r-${it.setId ? 'set' : it.isUnique ? 'unique' : it.rarity || 'normal'}`, 2200); $('bagdot').hidden = false; },
+    seenBag() { $('bagdot').hidden = true; },
+    flashPotion() { const b = root.querySelector('.dm-potion'); b.classList.remove('dm-flash'); void b.offsetWidth; b.classList.add('dm-flash'); },
+    levelCard(level, opened) {
+      const el = $('levelcard');
+      el.innerHTML = `<b>Level ${fmt(level)}</b><span>A skill point to spend${opened.length ? ` · now found: ${esc(opened.join(', '))}` : ''}</span>`;
+      el.hidden = false; levelT = 3.2;
+    },
+    dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) root.querySelector('[data-act=rise]').disabled = true; },
+    boss() {},
+    redrawKeys() { barKey = ''; },
+  };
+}

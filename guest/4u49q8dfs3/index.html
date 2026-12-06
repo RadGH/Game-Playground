@@ -53,6 +53,29 @@
       </div>
     </section>
 
+    <section class="gm-card gm-send" id="feedback-card">
+      <h2>Tell Radley what you see</h2>
+      <p class="gm-hint">Describe what looks wrong. The motion, the moment in it, what he holds and the view are sent with it.</p>
+      <form id="fb-form" novalidate>
+        <textarea id="fb-text" rows="4" maxlength="4000" placeholder="e.g. In Slash the right elbow bends backwards near the end." aria-label="Your message"></textarea>
+        <div class="gm-attached" id="fb-state" aria-live="polite"></div>
+        <label class="gm-check"><input type="checkbox" id="fb-shot" checked> <span>Add a picture of what I see</span></label>
+        <div class="gm-who" id="fb-who">
+          <label class="gm-field"><span>Your name</span><input id="fb-name" type="text" maxlength="60" autocomplete="nickname"></label>
+          <label class="gm-field"><span>How to reach you (optional)</span><input id="fb-contact" type="text" maxlength="120" autocomplete="off"></label>
+        </div>
+        <input class="gm-trap" id="fb-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="gm-btn gm-btn-main" id="fb-send" type="submit">Send</button>
+        <p class="gm-msg" id="fb-msg" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="gm-card gm-send" id="upload-card">
+      <h2>Send a new version</h2>
+      <p class="gm-hint">Please zip it as a <b>.zip</b> (not .7z or .rar). Put your <b>.glb</b> in it; the .blend, .fbx and texture can come along. Up to 10 MB.</p>
+      <div id="up-body"></div>
+    </section>
+
     <section class="gm-card gm-report">
       <h2>Fit check</h2>
       <dl class="gm-facts" id="facts"></dl>

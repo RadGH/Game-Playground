@@ -2,9 +2,11 @@
 // Tabard clip on his model. Dev server 8401. Results stay on this machine: test-results/friend-model/.
 //   node tests/friend-model.mjs shots     — page pictures (desktop + phone), 0 console errors
 //   node tests/friend-model.mjs report    — every clip × the held item it fits: biggest vertex move per 1/60 s (his vs ours), closest fists
-//   node tests/friend-model.mjs           — both
+//   node tests/friend-model.mjs send      — the feedback + "Send a new version" cards against a mocked games.radgh.com API
+//   node tests/friend-model.mjs           — shots + report + send
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import zlib from 'node:zlib';
 
 const OUT = new URL('../test-results/friend-model/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -12,10 +14,11 @@ const URL0 = 'http://localhost:8401/guest/4u49q8dfs3/';
 const mode = process.argv[2] || 'all';
 const browser = await chromium.launch();
 const errors = [];
-async function open(viewport) {
+async function open(viewport, mock = null) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: viewport.width < 500 ? 2 : 1, isMobile: viewport.width < 500, hasTouch: viewport.width < 500 });
   page.on('pageerror', e => errors.push('pageerror ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console ' + m.text()); });
+  if (mock) await page.route('http://localhost:8600/api/**', mock);
   await page.goto(URL0);
   await page.waitForFunction(() => window.__guest?.ready, null, { timeout: 180000 });
   return page;
@@ -97,6 +100,70 @@ if (mode === 'all' || mode === 'report') {
   console.log('hands-meet clips, closest fists his/ours cm:', c.filter(r => r.reach || /clap|pray|crossArms|twohand|thrust2h|reload/.test(r.name)).map(r => `${r.name}:${r.closestFistsHisCm}/${r.closestFistsOursCm}`).join(' '));
   console.log('facts', JSON.stringify({ ...res.facts, fists: undefined }));
   await page.close();
+}
+if (mode === 'all' || mode === 'send') {
+  // a tiny stored zip holding the real .glb
+  const glb = readFileSync(new URL('../guest/4u49q8dfs3/other-character.glb', import.meta.url));
+  const zipOf = (name, data) => {
+    const n = Buffer.from(name), crc = zlib.crc32(data);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(n.length, 26);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(data.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(n.length, 28);
+    const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(46 + n.length, 12); end.writeUInt32LE(30 + n.length + data.length, 16);
+    return Buffer.concat([lh, n, data, ch, n, end]);
+  };
+  const results = {};
+  for (const [label, vp] of [['desktop', { width: 1366, height: 860 }], ['phone', { width: 390, height: 844 }]]) {
+    const posts = [];
+    let signedIn = false;
+    const user = { id: 'u1', username: 'ScottishStump', name: 'ScottishStump' };
+    const mock = async route => {
+      const req = route.request(), url = new URL(req.url()), p = url.pathname.replace(/^\/api/, '');
+      const json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+      if (p === '/auth/session' || p === '/auth/user') return json(200, { user: signedIn ? user : null });
+      if (p === '/report/general' && req.method() === 'POST') { posts.push(['report', req.postDataJSON()]); return json(200, { ok: true, id: '101' }); }
+      if (p === '/art/submissions' && req.method() === 'POST') { const b = req.postDataJSON(); posts.push(['art', { ...b, zip: b.zip.length }]); return json(200, { id: '7', status: 'pending', files: [{ path: 'OtherCharacter.glb', kind: 'model', bytes: glb.length }], skipped: { ignored: [] } }); }
+      return json(404, { error: { code: 'not_found', message: 'No such endpoint' } });
+    };
+    const page = await open(vp, mock);
+    await page.waitForFunction(() => window.__guest.send?.ready, null, { timeout: 30000 });
+    // feedback, signed out, with a picture
+    await page.evaluate(() => window.__guest.play('slash', 0));
+    await page.fill('#fb-text', 'Test: the slash pops at the end');
+    await page.fill('#fb-name', 'Stump');
+    await page.locator('#feedback-card').scrollIntoViewIfNeeded();
+    await page.click('#fb-send');
+    await page.waitForFunction(() => /Slash/.test(document.querySelector('#fb-state').textContent), null, { timeout: 5000 });
+    await page.waitForFunction(() => /Thanks/.test(document.querySelector('#fb-msg').textContent), null, { timeout: 15000 });
+    await page.locator('#feedback-card').screenshot({ path: new URL(`${label}_feedback_sent.png`, OUT).pathname.replace(/^\/([A-Z]:)/, '$1') });
+    await page.locator('#upload-card').screenshot({ path: new URL(`${label}_upload_signed_out.png`, OUT).pathname.replace(/^\/([A-Z]:)/, '$1') });
+    const fbPost = posts.find(x => x[0] === 'report')?.[1];
+    // sign in (the mock says yes), then a .7z is refused here and a .zip is sent
+    signedIn = true;
+    await page.evaluate(async () => { const { account } = await import('../../shared/rgs-account.js'); await account.user({ fresh: true }); });
+    await page.waitForSelector('#up-file', { state: 'attached', timeout: 15000 });
+    await page.setInputFiles('#up-file', { name: 'Other Character Test.7z', mimeType: 'application/x-7z-compressed', buffer: Buffer.from([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4]) });
+    await page.waitForFunction(() => /zip it as a \.zip/.test(document.querySelector('#up-msg').textContent));
+    const sevenMsg = await page.textContent('#up-msg');
+    await page.locator('#up-msg').scrollIntoViewIfNeeded();
+    await page.locator('#upload-card').screenshot({ path: new URL(`${label}_upload_7z_refused.png`, OUT).pathname.replace(/^\/([A-Z]:)/, '$1') });
+    await page.setInputFiles('#up-file', { name: 'Other Character Test.zip', mimeType: 'application/zip', buffer: zipOf('Other Character Test/OtherCharacter.glb', glb) });
+    await page.fill('#up-note', 'arms shorter');
+    await page.click('#up-send');
+    await page.waitForFunction(() => /Radley will load it in/.test(document.querySelector('#up-msg').textContent), null, { timeout: 15000 });
+    await page.locator('#up-msg').scrollIntoViewIfNeeded();
+    await page.locator('#upload-card').screenshot({ path: new URL(`${label}_upload_sent.png`, OUT).pathname.replace(/^\/([A-Z]:)/, '$1') });
+    const artPost = posts.find(x => x[0] === 'art')?.[1];
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 0) errors.push(`${label}: page scrolls sideways by ${over}px`);
+    results[label] = { feedback: fbPost && { page: fbPost.page, kind: fbPost.kind, who: fbPost.who, state: fbPost.state, shotKB: fbPost.shot ? Math.round(fbPost.shot.length / 1024) : null, shotType: fbPost.shot?.slice(0, 15) },
+      sevenMsg, upload: artPost && { project: artPost.project, page: artPost.page, note: artPost.note, zipChars: artPost.zip } };
+    if (!fbPost || fbPost.page !== 'guest-4u49q8dfs3' || fbPost.kind !== 'feedback' || fbPost.state?.clip !== 'slash' || !fbPost.shot || fbPost.shot.length > 400000) errors.push(label + ': feedback post wrong ' + JSON.stringify(results[label].feedback));
+    if (!artPost || artPost.project !== 'guest' || artPost.page !== 'guest-4u49q8dfs3') errors.push(label + ': upload post wrong');
+    if (posts.filter(x => x[0] === 'art').length !== 1) errors.push(label + ': the .7z was sent');
+    await page.close();
+  }
+  writeFileSync(new URL('send.json', OUT), JSON.stringify(results, null, 1));
+  console.log(JSON.stringify(results, null, 1));
 }
 await browser.close();
 writeFileSync(new URL('errors.json', OUT), JSON.stringify(errors, null, 1));

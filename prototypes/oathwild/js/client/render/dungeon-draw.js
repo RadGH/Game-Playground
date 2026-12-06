@@ -155,7 +155,7 @@ function fireTexture() {
 }
 
 // ---------------------------------------------------------------- the view
-export function createDungeonView(view, { W, quality = 'medium' }) {
+export function createDungeonView(view, { W, quality = 'medium', roof = true }) {   // roof: false = the kit's cutaway walls, no ceiling (a top-down game: Deepmark)
   const D = W.dungeon, P = D.plan, walk = D.walk;
   const Q = DUNGEON_GFX[quality] || DUNGEON_GFX.medium;
   const scene = view.scene, renderer = view.renderer;
@@ -1218,7 +1218,7 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
     const t0 = performance.now();
     const kit = await loadHouseKit({ quality });
     const { buildDungeonScene } = await import('../../../../../dungeonkit/js/scene3d.js');
-    const S = await buildDungeonScene(D.kit, { quality, roof: true, kit });
+    const S = await buildDungeonScene(D.kit, { quality, roof, kit });
     if (disposed) { S.dispose(); return; }
     kitScene = S;
     for (const l of S.lights) {

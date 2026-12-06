@@ -1,0 +1,51 @@
+// Deepmark — the rules: Oathwild's rules engine booted as it is (classes, spells, combat, monsters, items, affixes,
+// uniques — imported, never copied), with Deepmark's own data laid beside it and two small overlays in memory:
+//   * the level table (data/levels.json: Oathwild's XP for 1-10, a higher cap)
+//   * the rank layer (js/rules/ranks.js): Oathwild's castRow asks `rules.rankLayer` for the final row of every cast
+// Pure apart from reading files (fetch in a browser, fs under Node), like Oathwild's js/rules/boot.js.
+//
+//   const R = await bootDeepmark({ seed })   → { rules, D }   rules = Oathwild's engine, D = Deepmark's data by key
+import { bootRules } from '../../../oathwild/js/rules/boot.js';
+import { installRankLayer } from './ranks.js';
+
+export const DEEPMARK_FILES = {
+  slots: '../../data/slots.json',
+  pools: '../../data/loot-pools.json',
+  tiers: '../../data/affix-tiers.json',
+  trees: '../../data/skill-trees.json',
+  ranks: '../../data/ranks.json',
+  world: '../../data/world.json',
+  themes: '../../data/dungeon-themes.json',
+  levels: '../../data/levels.json',
+};
+
+export async function readJson(url) {
+  if (typeof process !== 'undefined' && process.versions?.node && url.protocol === 'file:') {
+    const { readFile } = await import('node:fs/promises');
+    return JSON.parse(await readFile(url, 'utf8'));
+  }
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`deepmark data ${url} -> HTTP ${r.status}`);
+  return r.json();
+}
+
+/** Deepmark's own data files by key (fresh objects every call). */
+export async function loadDeepmarkData(read = readJson) {
+  const out = {};
+  await Promise.all(Object.entries(DEEPMARK_FILES).map(async ([k, p]) => { out[k] = await read(new URL(p, import.meta.url)); }));
+  return out;
+}
+
+/** Lay Deepmark's overlays on a freshly booted Oathwild engine (exported for tests that boot their own). */
+export function wrapRules(rules, D) {
+  // the level table: Oathwild's row keeps every other field (kill XP, level gap, group share, respec prices)
+  rules.data.levels = { ...rules.data.levels, cap: D.levels.cap, xpToReach: [...D.levels.xpToReach] };
+  installRankLayer(rules, D);
+  rules.deepmark = D;
+  return rules;
+}
+
+export async function bootDeepmark({ seed = 7 } = {}) {
+  const [rules, D] = await Promise.all([bootRules({ seed }), loadDeepmarkData()]);
+  return { rules: wrapRules(rules, D), D };
+}

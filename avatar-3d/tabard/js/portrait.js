@@ -15,6 +15,9 @@
 //   expression: 'smile' | 'angry' | 'surprised' | 'sad' | 'closed' | 'neutral' (js/face.js EXPRESSIONS; the face shows
 //   it for this picture only), mouthOpen: 0–1 (a talking frame).
 //   rig.measure(tabard, opts) → the frame it uses ({ top, bottom, height, width, centre }, metres) — tests check helmets fit.
+//   Any posed model (2026-12-06, Deepmark's monster frames): pass { group } — a monster's fal body, a critter, a library
+//   model. With no Tabard Head bone the frame is measured from the model's drawn box: 'face' / 'head' = the top 22 / 30 %
+//   of its height (a beast's head is at the front: the front-top of the box), 'bust' = the top 55 %. Same options, same frames.
 //
 // The character is drawn where it stands (its own scene for the moment of the picture: the group is lent to it and put
 // back), at the pose it has now; call it after tabard.update(). Taken from Larkfield's talk portrait (key + fill + rim
@@ -72,7 +75,25 @@ export function createPortraitRig({ THREE, renderer = null } = {}) {
   /** Points that must be in the picture, in world space: the head (the body's vertices the Head bone moves, as
    *  posed), what is worn on the head (helmets, hair) and on the shoulders (guards, collars, quivers) — up to 400 of
    *  each piece's vertices — and the shoulders themselves. */
+  /** A model without Tabard's bones: points from its drawn box (the top share of it; a long, low body's front end). */
+  function boxPoints(t) {
+    const g = t.group; g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
+    g.getWorldQuaternion(q);
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize();
+    const long = Math.max(sz.x, sz.z) > sz.y * 1.15;                       // a beast: the head is at the front, not the top
+    const c = box.getCenter(new THREE.Vector3());
+    const top = box.max.y, h = sz.y, w = Math.max(sz.x, sz.z);
+    const head = [], sh = [];
+    const hc = long ? c.clone().addScaledVector(fwd, w * 0.32).setY(top - h * 0.22) : c.clone().setY(top - h * 0.14);
+    const hr = long ? Math.min(w, h) * 0.24 : Math.min(h * 0.14, w * 0.3);
+    for (const d of [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) head.push(hc.clone().add(new THREE.Vector3(...d).multiplyScalar(hr)));
+    const sy = top - h * 0.32, half = w * 0.32;
+    for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) sh.push(new THREE.Vector3(c.x + d[0] * half, sy, c.z + d[1] * half));
+    return { head, headGear: [], gear: [], sh };
+  }
   function points(t) {
+    if (!t.bones?.Head) return boxPoints(t);
     const g = t.group; g.updateMatrixWorld(true);
     const bm = bodyOf(t), head = [], headGear = [], gear = [], sh = [];
     if (bm) {
@@ -221,7 +242,7 @@ let shared = null;
 export async function renderPortrait(src, o = {}) {
   const THREE = o.THREE || await import('three');
   if (!shared || (o.renderer && shared.renderer !== o.renderer)) shared = { rig: createPortraitRig({ THREE, renderer: o.renderer || null }), renderer: o.renderer || null };
-  if (src && src.group && src.bones) return shared.rig.render(src, o);
+  if (src && src.group) return shared.rig.render(src, o);   // a tabard, or any posed model ({ group })
   const [{ createTabard, loadTabardData }, { resolvePreset, migratePreset }] = await Promise.all([import('./tabard.js'), import('./preset.js')]);
   const D = await loadTabardData();
   const r = resolvePreset(migratePreset(src, D), { data: D });

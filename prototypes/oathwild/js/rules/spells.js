@@ -157,7 +157,7 @@ export function buildCatalog(rules) {
 export const maxRankOf = (rules, id) => rules.spells[id]?.ranks.length || 0;
 
 /** Scale everything a spell does by `p` (damage, heals, barriers, summons) — buffs grow by half as much. */
-function scalePower(row, p) {
+export function scalePower(row, p) {   // (exported for Deepmark's ranked skills: prototypes/deepmark/js/rules/ranks.js)
   if (!(p > 0) || p === 1) return;
   const half = 1 + (p - 1) / 2;
   for (const k of ['mult', 'heal', 'healPower', 'leech']) if (typeof row[k] === 'number') row[k] *= p;

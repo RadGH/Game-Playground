@@ -1,0 +1,178 @@
+// Deepmark — ranked skill trees and +skills (owner 2026-12-06). Pure. The ONE reader of data/skill-trees.json and
+// data/ranks.json. Every skill is an Oathwild spell; this file decides how it is learned (a point a rank, tiers that
+// open with the character's level, a soft prerequisite by tree position) and how strong each rank is. Oathwild's own
+// rank nodes, talents and class points are left as they are in Oathwild; Deepmark heroes don't use them.
+//
+// The hero's record: char.dm = { cls, ranks: { spellId: hard points }, free: spellId (the starter, rank 1 free) }.
+// Oathwild's combat finds a known spell through char.nodes (its rank-1 node of the class) — syncKnown keeps that in
+// step — and every cast row passes through rules.rankLayer (js/rules/classes.js castRow), which this file installs.
+//
+//   treesOf(D, cls) / skillSpot(D, cls, id) → { tree, tier, level }      the class's trees; where a skill sits
+//   hardRank(char, id) / plusRanks(D, char, id) / effectiveRank(D, char, id)
+//   pointsEarned(D, char) / pointsSpent(char) / pointsLeft(D, char)
+//   rankRefusal(D, char, id) → why not, or null        rankUp(rules, D, char, id) → { ok, why, rank }
+//   powerAt(D, r) / mpAt(D, r) / radiusAt(D, r) / secondsAt(D, r)          the per-rank numbers
+//   startSkills(rules, D, char, cls)      a new hero: the class, the starter skill at rank 1
+//   syncKnown(rules, D, char)             char.nodes + the action bar follow the ranks
+//   plusLines(D, item)                    the +skills an item carries ([{ kind, skill?, tree?, value }])
+import { classDef, addToBar, nodeKey } from '../../../oathwild/js/rules/classes.js';
+import { scalePower } from '../../../oathwild/js/rules/spells.js';
+
+const R = D => D.ranks;
+const T = D => D.trees;
+
+export const treesOf = (D, cls) => T(D).classes[cls]?.trees || [];
+export const starterOf = (D, cls) => T(D).classes[cls]?.starter || null;
+export const tierLevel = (D, tier) => T(D).tierLevels[Math.max(0, Math.min(T(D).tierLevels.length - 1, tier - 1))];
+
+/** Where a skill sits in its class: { tree, tier, level } (level = the character level its tier opens at), or null. */
+export function skillSpot(D, cls, id) {
+  for (const tree of treesOf(D, cls)) {
+    const row = tree.skills.find(([s]) => s === id);
+    if (row) return { tree: tree.id, treeName: tree.name, tier: row[1], level: tierLevel(D, row[1]) };
+  }
+  return null;
+}
+/** Every skill id of a class, tree by tree. */
+export const classSkills = (D, cls) => treesOf(D, cls).flatMap(t => t.skills.map(([s]) => s));
+
+// ---------------------------------------------------------------- the per-rank numbers
+
+/** Power multiplier at rank r (1 = rank 1): soft breakpoints from data/ranks.json `power`. */
+export function powerAt(D, r) {
+  const P = R(D).power, n = Math.max(1, r);
+  return 1 + P.early * (Math.min(n, P.earlyTo) - 1) + P.mid * Math.max(0, Math.min(n, P.midTo) - P.earlyTo) + P.late * Math.max(0, n - P.midTo);
+}
+export const mpAt = (D, r) => 1 + R(D).mp * (Math.max(1, r) - 1);
+export const radiusAt = (D, r) => Math.min(R(D).radiusCap, 1 + R(D).radius * (Math.max(1, r) - 1));
+export const secondsAt = (D, r) => Math.min(R(D).secondsCap, 1 + R(D).seconds * (Math.max(1, r) - 1));
+
+// ---------------------------------------------------------------- ranks a hero has
+
+const dmOf = char => (char.dm = char.dm || { cls: null, ranks: {}, free: null });
+export const hardRank = (char, id) => char?.dm?.ranks?.[id] || 0;
+
+/** The +skills an item carries, as plain rows (Deepmark's own affix lines: js/rules/affixes.js). */
+export function plusLines(D, item) {
+  const out = [];
+  for (const a of item?.affixes || []) {
+    if (a.stat === 'dmSkill') out.push({ kind: 'skill', skill: a.skill, value: a.value });
+    else if (a.stat === 'dmTree') out.push({ kind: 'tree', cls: a.cls, tree: a.tree, value: a.value });
+    else if (a.stat === 'dmAll') out.push({ kind: 'all', value: a.value });
+  }
+  return out;
+}
+
+/** Ranks worn gear adds to one skill: '+N to <skill>', '+N to <tree>' (that class's tree), '+N to all skills'. */
+export function plusRanks(D, char, id) {
+  const cls = char?.dm?.cls, spot = cls ? skillSpot(D, cls, id) : null;
+  let n = 0;
+  for (const it of Object.values(char?.gear || {})) {
+    for (const p of plusLines(D, it)) {
+      if (p.kind === 'skill' && p.skill === id) n += p.value;
+      else if (p.kind === 'tree' && spot && p.cls === cls && p.tree === spot.tree) n += p.value;
+      else if (p.kind === 'all') n += p.value;
+    }
+  }
+  return n;
+}
+
+/** Hard points + gear (gear counts only on a skill you have a point in, when plusNeedsPoint). May pass the hard cap. */
+export function effectiveRank(D, char, id) {
+  const hard = hardRank(char, id);
+  if (hard < 1 && R(D).plusNeedsPoint) return 0;
+  return hard + plusRanks(D, char, id);
+}
+
+export const pointsEarned = (D, char) => R(D).pointsPerLevel * Math.max(1, char.level || 1);
+export function pointsSpent(char) {
+  const dm = char?.dm; if (!dm) return 0;
+  let n = 0;
+  for (const [id, r] of Object.entries(dm.ranks || {})) n += id === dm.free ? Math.max(0, r - 1) : r;
+  return n;
+}
+export const pointsLeft = (D, char) => pointsEarned(D, char) - pointsSpent(char);
+
+/** Why `id` cannot take a point now, in plain words (null = it can). */
+export function rankRefusal(D, char, id) {
+  const cls = char?.dm?.cls;
+  const spot = cls && skillSpot(D, cls, id);
+  if (!spot) return 'That is not one of your skills.';
+  if (hardRank(char, id) >= R(D).hardCap) return `Rank ${R(D).hardCap} is the most points a skill can take (gear can add more).`;
+  if ((char.level || 1) < spot.level) return `Opens at level ${spot.level}.`;
+  if (spot.tier > 1) {
+    const tree = treesOf(D, cls).find(t => t.id === spot.tree);
+    const lower = tree.skills.filter(([s, tier]) => tier < spot.tier).map(([s]) => s);
+    if (lower.length && !lower.some(s => hardRank(char, s) > 0)) return `Needs a point in an earlier ${spot.treeName} skill first.`;
+  }
+  if (pointsLeft(D, char) < 1) return 'No skill points left — one comes with every level.';
+  return null;
+}
+
+export function rankUp(rules, D, char, id) {
+  const why = rankRefusal(D, char, id);
+  if (why) return { ok: false, why };
+  const dm = dmOf(char);
+  dm.ranks[id] = (dm.ranks[id] || 0) + 1;
+  syncKnown(rules, D, char);
+  return { ok: true, why: null, rank: dm.ranks[id] };
+}
+
+/** A new hero of `cls`: the class's skills, the starter at rank 1 (free), on the bar. */
+export function startSkills(rules, D, char, cls) {
+  const dm = dmOf(char);
+  dm.cls = cls; dm.ranks = dm.ranks || {};
+  const s = starterOf(D, cls);
+  if (s) { dm.free = s; dm.ranks[s] = Math.max(1, dm.ranks[s] || 0); }
+  syncKnown(rules, D, char);
+  return char;
+}
+
+/**
+ * Oathwild's combat knows a spell through its rank-1 class node (char.nodes) and casts from char.bar: every skill with a
+ * point gets its node and a bar button; a skill with none loses its node (Deepmark's points are the only way to learn).
+ * Oathwild's own spell nodes of the class are cleared first, so its free rank nodes never stack with Deepmark's.
+ */
+export function syncKnown(rules, D, char) {
+  const dm = dmOf(char), cls = dm.cls, def = classDef(rules, cls);
+  if (!def) return char;
+  char.nodes = char.nodes || {};
+  for (const n of def.nodes) if (n.kind === 'spell') delete char.nodes[nodeKey(cls, n.id)];
+  for (const id of classSkills(D, cls)) {
+    if (hardRank(char, id) < 1) { char.bar = (char.bar || []).filter(s => s !== id); continue; }
+    const node = def.nodes.find(n => n.kind === 'spell' && n.spell === id && !(n.rank > 1));
+    if (!node) continue;
+    char.nodes[nodeKey(cls, node.id)] = 1;
+    if (!(char.bar || []).includes(id)) addToBar(rules, char, id);
+  }
+  return char;
+}
+
+// ---------------------------------------------------------------- the rank layer over every cast
+
+/** Scale one Oathwild cast row to Deepmark rank `r` (power, mana, area, linger). Exported for the skill cards. */
+export function rankRow(D, row, r) {
+  if (!row || !(r >= 1)) return row;
+  scalePower(row, powerAt(D, r));
+  if (row.mp) row.mp = Math.round(row.mp * mpAt(D, r));
+  const k = radiusAt(D, r), round2 = v => Math.round(v * 100) / 100;
+  if (typeof row.radius === 'number') row.radius = round2(row.radius * k);
+  if (typeof row.splash === 'number') row.splash = round2(row.splash * k);
+  if (row.explode?.radius) row.explode.radius = round2(row.explode.radius * k);
+  if (row.place?.radius) row.place.radius = round2(row.place.radius * k);
+  if (row.place?.seconds) row.place.seconds = round2(row.place.seconds * secondsAt(D, r));
+  return row;
+}
+
+/** rules.rankLayer: Oathwild's castRow hands every row here last (a no-op for spells Deepmark does not rank). */
+export function installRankLayer(rules, D) {
+  rules.rankLayer = (char, spellId, row) => {
+    if (!char?.dm?.cls) return row;
+    const hard = hardRank(char, spellId);
+    if (hard < 1) return row;                       // a shape's own ability, a summon's: Oathwild's numbers
+    const plus = effectiveRank(D, char, spellId) - hard;
+    rankRow(D, row, hard + plus);
+    row.dmRank = { hard, plus, rank: hard + plus };
+    return row;
+  };
+}

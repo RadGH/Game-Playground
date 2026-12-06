@@ -1,0 +1,38 @@
+{
+  "_doc": "What can drop, by the level of whatever dropped it (owner 2026-12-06: 'only the good stuff for low levels, and higher levels get more things'). js/rules/loot.js is the one reader: it lays these lists over Oathwild's loot-tables.json `kinds` for one roll, then drops anything for a slot the hero has not opened (data/slots.json). A band adds to every band before it (`adds`), so the pool only ever widens. Base keys are Oathwild's / Emberveil's item bases (shared stats, shared models). `usable`: share of item rolls steered to gear the hero's class can wear and use right now (the rest stays a surprise worth selling or keeping) — high at the start, where a useless drop is a wasted kill, lower later. `rarityFloorChance`: share of drops that are at least magic (plain white items stay rare early on: the first finds should matter). `named` (Oathwild's named armour sets) join from the set's own fromLevel.",
+  "bands": [
+    {
+      "id": "first-steps", "from": 1, "to": 4, "usable": 0.75, "rarityFloorChance": 0.55,
+      "adds": {
+        "weapon": ["dagger", "sword", "iron_mace", "quarterstaff", "shortbow", "axe2h", "spear"],
+        "magic": ["wand", "staff", "scepter"],
+        "armour": ["cloth_chest", "light_chest", "medium_chest", "cloth_legs", "light_legs", "medium_legs", "light_boots", "medium_boots", "light_gauntlets", "medium_gauntlets", "buckler", "quiver"],
+        "jewellery": ["ring"]
+      }
+    },
+    {
+      "id": "proving", "from": 5, "to": 9, "usable": 0.6, "rarityFloorChance": 0.4,
+      "adds": {
+        "weapon": ["longsword", "rapier", "hammer", "battleaxe", "bow", "crossbow", "sword2h"],
+        "magic": ["tome", "orb", "warded_focus"],
+        "armour": ["heavy_chest", "heavy_legs", "heavy_boots", "heavy_gauntlets", "shield", "cloth_helm", "light_helm", "medium_helm"],
+        "jewellery": ["necklace"]
+      },
+      "named": ["bellflower", "nightjar", "stonereach", "highmoor"]
+    },
+    {
+      "id": "seasoned", "from": 10, "to": 17, "usable": 0.5, "rarityFloorChance": 0.35,
+      "adds": {
+        "weapon": ["warhammer", "halberd", "javelin"],
+        "magic": ["rune_aegis", "spellguard_orb"],
+        "armour": ["heavy_helm", "kite_shield"],
+        "jewellery": ["silver_amulet", "gold_signet"]
+      },
+      "named": ["lanternwick", "duskhound", "hawkridge", "ironoak", "glasswing", "drakehide", "gryphonmark", "goldmane"]
+    },
+    {
+      "id": "deep", "from": 18, "to": 999, "usable": 0.45, "rarityFloorChance": 0.3,
+      "adds": { "magic": ["arcane_bulwark"] }
+    }
+  ]
+}

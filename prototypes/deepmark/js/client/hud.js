@@ -46,13 +46,15 @@ export function createHud(app) {
     </div>
     <div class="dm-place" data-f="place"></div>
     <div class="dm-bottom">
-      <button type="button" class="dm-potion" data-act="potion" aria-label="Healing draught">${SVG.potion}<span data-f="pot"></span><kbd data-key="potion"></kbd></button>
+      <button type="button" class="dm-potion" data-act="potion" aria-label="Healing draught">${SVG.potion}<span data-f="pot"></span><small class="dm-spare" data-f="spare"></small><kbd data-key="potion"></kbd></button>
       <div class="dm-skills" data-f="skills"></div>
       <div class="dm-xp" aria-label="Experience"><i data-f="xpf"></i><span data-f="xp"></span></div>
     </div>
     <div class="dm-level" data-f="levelcard" hidden></div>
-    <div class="dm-fallen" data-f="fallen" hidden><h2>You have fallen</h2><p data-f="fallenp"></p><button type="button" class="dm-btn dm-main" data-act="rise">Rise at the entrance</button></div>
+    <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden>Return to Millbridge <kbd data-key="town"></kbd></button>
+    <div class="dm-fallen" data-f="fallen" hidden><h2>You have fallen</h2><p data-f="fallenp"></p><button type="button" class="dm-btn dm-main" data-act="rise">Wake in Millbridge</button></div>
     <div class="dm-numbers" data-f="numbers" aria-hidden="true"></div>
+    <div class="dm-names" data-f="names"></div>
     <div class="dm-touch" data-f="touch" hidden>
       <div class="dm-stick dm-stick-l" data-f="stickL"><i></i></div>
       <div class="dm-stick dm-stick-r" data-f="stickR"><i></i><span>Attack</span></div>
@@ -108,6 +110,8 @@ export function createHud(app) {
     const cur = c.xp || 0, lo = xpToReach(app.rules, c.level), hi = xpToReach(app.rules, c.level + 1);
     width('xpf', hi > lo ? (cur - lo) / (hi - lo) : 1); set('xp', `${fmt(cur - lo)} / ${fmt(hi - lo)} to level ${fmt(c.level + 1)}`);
     const pot = h.potion; set('pot', pot ? fmt(pot.left) : '');
+    const spare = c.dm?.trip?.draughts ?? 0; set('spare', `+${fmt(spare)}`);
+    $('gotown').hidden = !(P.S.kind === 'dungeon' && P.S.cleared && !P.S.dead);
     $('skdot').hidden = pointsLeft(app.D, c) <= 0;
   }
   function frameTarget() {
@@ -171,7 +175,8 @@ export function createHud(app) {
     else if (act === 'bag') app.bag();
     else if (act === 'skills') app.skills();
     else if (act === 'potion') P?.drink();
-    else if (act === 'rise') { if (P?.canRespawn()) P.respawn(); }
+    else if (act === 'rise') { if (P?.canRespawn()) app.toTown('died'); }
+    else if (act === 'gotown') app.toTown('cleared');
   });
   $('skills').addEventListener('pointerdown', e => {
     const s = e.target.closest('[data-slot]'); if (!s || !P) return;
@@ -184,16 +189,45 @@ export function createHud(app) {
   });
   $('skills').addEventListener('contextmenu', e => e.preventDefault());
 
+  // ---------------------------------------------------------------- names over the people who talk and the places you use
+  // (a tap on a name walks there, like a tap on the person: lessons 10)
+  let names = [];
+  function buildNames() {
+    $('names').innerHTML = '';
+    names = [];
+    if (!P) return;
+    for (const n of P.npcs || []) names.push({ el: tag(n.name, n.job, 'dm-nm-npc'), at: () => [n.x, (P.walk.y(n.x, n.z) || 0) + 2.25, n.z], mark: () => app.questMark?.(n) || '', go: { x: n.x, z: n.z, talk: n.id } });
+    for (const sp of P.place?.spots || []) names.push({ el: tag(sp.name, '', 'dm-nm-spot'), at: () => sp.mark, mark: () => '', go: { x: sp.x, z: sp.z, spot: sp } });
+    for (const q of names) q.el.addEventListener('click', () => { if (P) { P.input.moveTo = { ...q.go }; P.input.followTarget = null; } });
+  }
+  function tag(name, job, cls) {
+    const el = document.createElement('button'); el.type = 'button'; el.className = `dm-nm ${cls}`;
+    el.innerHTML = `<i class="dm-qm" aria-hidden="true"></i><b>${esc(name)}</b>${job ? `<span>${esc(job)}</span>` : ''}`;
+    $('names').append(el); return el;
+  }
+  function moveNames() {
+    if (!names.length) return;
+    const me = P.hero;
+    for (const q of names) {
+      const [x, y, z] = q.at(), p = P.cam.project(x, y, z), d = Math.hypot(x - me.x, z - me.z);
+      const show = p.on && d < 34 && !P.S.dead && !app.windows.count();
+      if (q.el.hidden === show) q.el.hidden = !show;
+      if (!show) continue;
+      q.el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+      const m = q.mark(); if (q.m !== m) { q.m = m; q.el.querySelector('.dm-qm').textContent = m; q.el.classList.toggle('dm-has-mark', !!m); }
+    }
+  }
+
   let levelT = 0, deadShown = false;
   return {
     root,
-    attach(p) { P = p; barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
+    attach(p) { P = p; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
     detach() { P = null; },
     update(dt) {
       if (!P) return;
-      drawBar(); cooldowns(); frameMe(); frameTarget(); moveNumbers();
+      drawBar(); cooldowns(); frameMe(); frameTarget(); moveNumbers(); moveNames();
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
-      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)); set('fallenp', w > 0 ? `You can rise in ${fmt(Math.ceil(w))}` : 'Nothing is lost but a little wear on your gear.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
+      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)); set('fallenp', w > 0 ? `You wake in Millbridge in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;
       if (document.body.dataset.dev !== app.device) document.body.dataset.dev = app.device;
     },

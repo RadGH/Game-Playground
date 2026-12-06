@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-06-millbridge",
+      "date": "2026-12-06",
+      "title": "Millbridge",
+      "items": [
+        "Your adventure now starts outdoors in the town of Millbridge: streets, a market square, a mill on a stream and people going about their day.",
+        "Reeve Aldous by the well has a task for you. When it is done, pick one reward from several — every piece offered is made for your class and a slot you can use.",
+        "Brannoc the smith buys what you bring up, sells gear and spare healing draughts, and has unopened crates for anyone who feels lucky.",
+        "Sister Maelis at the chapel heals you and fills your flask for nothing. Out of a fight, your flask now refills only from spare draughts you carry.",
+        "Go down through the cellar door past the mill. Fall below and you wake at the chapel; clear a cellar and step back out by the waystone (R, or Menu → Return to Millbridge).",
+        "Drag pieces from your bag onto their slot to wear them (on a phone, hold then drag). One-handed weapons can go in your off hand.",
+        "Items in the bag have a single, thinner border in their rarity colour; empty slots show a faint picture of what goes there.",
+        "When a monster dies, the warning marks on the ground under its attacks vanish at once."
+      ]
+    },
+    {
       "id": "2026-12-06-safe-start",
       "date": "2026-12-06",
       "title": "A smooth, safe way in",

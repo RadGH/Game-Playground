@@ -48,7 +48,13 @@ Independent project by Radley Sustaire. Sandbox. Working name **Deepmark** (Gues
   system stays as it is in Oathwild.
 - Endless endgame: generated rift-style dungeons that scale without a ceiling — a later round, but the generator and
   scaling are general enough now to plug in.
-- Parked by the owner: enchanting and item professions.
+- Parked by the owner: enchanting and item professions. *(Enchanting and disenchanting un-parked 2026-12-06, below; the
+  other item professions stay parked.)*
+
+### 0.2b Owner, 2026-12-06 (round D2, verbatim)
+- "I would like to start outdoors in a town before diving into the dungeon, but that can come later"
+- "Add: Gambling system, disenchant, and enchanting. Quests should give multiple rewards to choose from to help encourage
+  getting correct gear, not stuff for other classes."
 
 ### 0.3 Rules carried from the house docs
 game-standards (phone first, every input, ☰ menu, What's new, Report a bug, credits, quality over MVP, §5b loot
@@ -218,14 +224,49 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
   kit, portraits, every material: `prepare()`), the sim asleep until the hero is in, no monster at or in sight of the way
   in, 4 s of arrival grace, the named elite on the deepest floor and capped at hero level + 1 in the first zone, packs
   lighter (0.35 / 0.45), Send a lag report (Oathwild's lag recorder), the first-three-rooms sim per class.
-- **D2 — starting town outdoors first (owner 2026-12-06: "I would like to start outdoors in a town before diving into the
-  dungeon, but that can come later")**: a new hero wakes in Millbridge (House Kit town, outdoors, Biome Kit + Tree Kit round
-  it; a trader, a smith, a stash, the scout and a waypoint, people with portraits), walks out to the Mill Fields and down
-  into the first cellar; dying or leaving brings you back to town. Then the round's other items: the character sheet (attributes by hand), ranked passives in the trees, the item card's compare for both
-  rings on touch + controller polish, hover cards on the floor, stash; the level-up card names new skills; sound pass.
-- **D3** — Millbridge (House Kit hub: a trader, a smith, a stash, a waypoint, people with portraits) and the first
-  outdoor zone (World Build + Biome Kit + Tree Kit), a zone exit into its cellar, waypoints between zones; roofs and
-  trees fade like walls.
+- **D2 (done 2026-12-06) — Millbridge, the starting town, outdoors** (owner: "I would like to start outdoors in a town
+  before diving into the dungeon"; then "Add: Gambling system, disenchant, and enchanting. Quests should give multiple
+  rewards to choose from"). What landed:
+  - **The town** (`js/rules/town.js` reads `data/town.json`; `js/client/town.js` draws it): a House Kit description —
+    the kit's street planner lines the high street and the chapel lane from the world seed; the inn, smithy, chapel and
+    water mill; the market square with its well and stalls; a stone bridge over a stream (its bed carved into the ground,
+    the Water Kit's water on it); two new **House Kit pieces**, `cellar-door` (look open) and `waystone`. The Biome
+    Kit's temperate wood round the town (Tree Kit trees, rocks, flowers, its ground cover), kept off every street, house,
+    the stream and the named people's spots. Same world seed (saved with the hero) = the same Millbridge every visit.
+  - **Walking in the open** (`js/rules/townwalk.js`): a 0.5 m grid over every collider, the stream blocked except on the
+    bridge's deck (walked at its height); paths round houses (A*, pulled straight). The play code is now one place runner
+    (`play.js startPlace`) for a town or a cellar: same hero, sim, camera, windows.
+  - **People**: Reeve Aldous (the task: clear the granary cellar), Brannoc the smith (Buy / Sell / Gamble), Sister Maelis
+    (heals you and fills your flask for nothing), name tags (tap to walk there and talk), "!" / "?" over the reeve; 12
+    townsfolk (6 on Low) on Schedule Kit days, dressed by Tabard's town & trades wardrobe. A safe town: no monsters,
+    weapons stay sheathed.
+  - **The way down and back**: the cellar door across the bridge → the cellar (behind the loading screen); dying → you
+    wake at the chapel; a cleared cellar → a "Return to Millbridge" button (R / Back on a pad, also in the menu any time,
+    with a question if the cellar is not cleared) → you step out by the waystone. Hero, bag, gear, gold, spare draughts
+    and the task are saved; Continue starts in town.
+  - **Draughts**: Oathwild's flask (2 sips) — out of a fight a sip only comes back from a spare draught you carry (start
+    with 4, buy more at 12 gold + 2 a level, carry 10); the healer fills the flask.
+  - **Quest rewards to choose from** (owner): `questRewards` offers 3 pieces the hero's class WANTS
+    (`data/class-wants.json`: armour tiers, weapon kinds, off-hands) and can wear now, each for a different open slot, at
+    the task's level (one rare, two magic), plus one plain option (gold or draughts); full cards with compare. On top: the
+    task's 60 gold and 120 experience.
+  - **Gambling** (owner): at the smith, pick a kind of piece your level has opened; price = (40 + 9 × (level − 1)) × the
+    slot's factor (rings 1.5, necklaces 1.6, weapons 1.2…); item level = yours −1 … +2; odds shown in words: magic 8 in
+    10, rare about 1 in 6, legendary 1 in 50 — never a plain piece; 70 % of crates hold a kind your class wants
+    (`data/town.json gamble`).
+  - **Reports #280-#282** fixed: a dying monster's warnings vanish in the same step (Oathwild's sim, both clients, a test,
+    lessons rule 92 sharpened); bag drag and drop + Wear in off hand; one thin rarity border per piece.
+  - **First play**: everyone's body, every picture and shader built behind the loading screen, the HUD laid out under it;
+    cold browser, 20 s walking from the inn to the cellar door: worst frame 117 ms desktop (1707×791), 100 ms phone;
+    straight into a cellar: 17 ms both.
+- **D3** — first, **the enchanter** in Millbridge (owner 2026-12-06, moved from D2 for time): disenchant pieces into
+  dust / shards / hearts, then enchant — add a line, roll a line's number again, replace a line — never past what the
+  item's level could roll; every cost and outcome shown before paying. The full design, tables and the tests to write
+  are in `data/enchanting.json` (read by nothing yet). Then **the Mill Fields** (moved from D2 for time): the first
+  outdoor zone past the town's west end (World Build + Biome Kit + Tree Kit, monster packs at levels 1-2, the cellar's
+  door in the fields), waypoints between zones. Then D2's leftovers from the old list: the character sheet (attributes
+  by hand), ranked passives, the ring compare on touch + controller polish, hover cards on the floor, a stash, the
+  level-up card naming new skills, a sound pass.
 - **D4** — act 1 complete (five zones, two dungeon templates more, the act boss), the shoulders / waist / wrists / back
   bases and Tabard pieces so the future slots can open, quests in the classic style (kill X, find Y, auto-complete).
 - **D5** — co-op on Oathwild's server code (1-4 players), party frames live, loot per player.

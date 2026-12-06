@@ -15,7 +15,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #100e12; col
 #labels, #hud { position: fixed; inset: 0; pointer-events: none; }
 #screens { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
 #screens > * { pointer-events: auto; }
-body:not([data-mode=play]) #hud, body:not([data-mode=play]) #labels { display: none; }
+body:not([data-mode=play]):not(.dm-hud-early) #hud, body:not([data-mode=play]):not(.dm-hud-early) #labels { display: none; }
 .uk-toasts { top: calc(118px + var(--safe-t)); }
 .uk-toast.r-magic { border-color: var(--magic); color: var(--magic); } .uk-toast.r-rare { border-color: var(--rare); color: var(--rare); }
 .uk-toast.r-legendary { border-color: var(--legendary); color: var(--legendary); } .uk-toast.r-unique { border-color: var(--unique); color: var(--unique); } .uk-toast.r-set { border-color: var(--set); color: var(--set); }
@@ -193,15 +193,26 @@ body:not([data-mode=play]) #hud, body:not([data-mode=play]) #labels { display: n
 .dm-bag h3 { margin: 0 0 8px; font: 700 15px 'Cinzel', Georgia, serif; color: #d9c39a; display: flex; justify-content: space-between; }
 .dm-bag h3 span { color: var(--uk-dim, #b3a596); font-family: 'Alegreya Sans', sans-serif; }
 .dm-dollgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.dm-gslot { position: relative; min-height: 74px; border-radius: 10px; border: 1px solid #4d3f44; background: radial-gradient(circle at 50% 38%, #2a2228, #151115); color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; cursor: pointer; font: inherit; }
+.dm-gslot { position: relative; min-height: 74px; border-radius: 10px; border: 0; background: transparent; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; cursor: pointer; font: inherit; }
 .dm-gslot .dm-gname { font-size: 12px; color: var(--uk-dim, #b3a596); }
 .dm-gslot.dm-locked { cursor: default; opacity: .55; border-style: dashed; } .dm-glock { font-size: 12px; font-weight: 800; color: #d9a86a; }
-.dm-gslot.dm-r-magic { border-color: var(--magic); } .dm-gslot.dm-r-rare { border-color: var(--rare); } .dm-gslot.dm-r-legendary { border-color: var(--legendary); } .dm-gslot.dm-r-unique { border-color: var(--unique); }
+
 .dm-sel { outline: 2px solid #f1cb83; outline-offset: 1px; }
 .dm-next { font-size: 13px; color: var(--uk-dim, #b3a596); margin: 8px 0 0; } .dm-gold { margin: 6px 0 0; color: #f1cb83; }
 .dm-packgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
-.dm-bslot { aspect-ratio: 1; min-height: 56px; border-radius: 9px; border: 1px solid #4d3f44; background: radial-gradient(circle at 50% 38%, #2a2228, #151115); display: grid; place-items: center; cursor: pointer; padding: 2px; color: inherit; }
-.dm-bslot.dm-r-magic { border-color: var(--magic); } .dm-bslot.dm-r-rare { border-color: var(--rare); } .dm-bslot.dm-r-legendary { border-color: var(--legendary); } .dm-bslot.dm-r-unique { border-color: var(--unique); }
+.dm-bslot { aspect-ratio: 1; min-height: 56px; border-radius: 9px; border: 0; background: rgba(255, 255, 255, .035); display: grid; place-items: center; cursor: pointer; padding: 2px; color: inherit; }
+/* report #282 (owner 2026-12-06): no border on a slot; a piece in it gets ONE thin border in its rarity's colour (the
+   picture itself carries no frame: ui.js iconBare); an empty slot is a faint picture of what goes there */
+.dm-has { --rc: #9a9088; } .dm-has.dm-r-magic { --rc: var(--magic); } .dm-has.dm-r-rare { --rc: var(--rare); } .dm-has.dm-r-legendary { --rc: var(--legendary); } .dm-has.dm-r-unique { --rc: var(--unique); } .dm-has.dm-r-set { --rc: var(--set); }
+.dm-bslot.dm-has .ow-ik, .dm-gslot.dm-has .ow-ik { border-radius: 8px; box-shadow: 0 0 0 1.5px var(--rc), 0 0 10px -2px var(--rc); background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .07), rgba(0, 0, 0, .25)); }
+.dm-bslot.dm-empty { cursor: default; }
+.dm-ghost { opacity: .16; filter: grayscale(1); display: block; line-height: 0; }
+.dm-gslot.dm-sel .ow-ik, .dm-bslot.dm-sel .ow-ik { box-shadow: 0 0 0 2px #ffd27a, 0 0 14px -2px #ffd27a; }
+.dm-drag { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: .9; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select: none; }
+.dm-drop-ok .ow-ik, .dm-drop-ok .dm-ghost { box-shadow: 0 0 0 2px #8fd18a, 0 0 14px #8fd18a; opacity: 1; filter: none; border-radius: 8px; }
+.dm-drop-no { outline: 2px dashed #ee7b66; outline-offset: -2px; border-radius: 10px; }
+.dm-bslot.dm-has, .dm-gslot.dm-has { touch-action: none; -webkit-touch-callout: none; user-select: none; }   /* a held piece drags; the bag still scrolls from its empty cells and the card */
 .dm-sel-card { padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, .22); border: 1px solid #3b3035; }
 .dm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .dm-empty-note { color: var(--uk-dim, #b3a596); margin: 0; }
@@ -245,3 +256,52 @@ body:not([data-mode=play]) #hud, body:not([data-mode=play]) #labels { display: n
 .dm-lag-tile b { font-size: 20px; } .dm-lag-tile span { font-size: 13px; color: var(--uk-dim, #b3a596); } .dm-lag-tile.dm-warn b { color: #ee7b66; }
 .dm-field textarea { min-height: 72px; padding: 8px 12px; border-radius: 10px; border: 1px solid #5d4b42; background: #171317; color: inherit; font: inherit; user-select: text; }
 .dm-small-note { font-size: 13px; margin: 0; } .dm-lag-msg { margin: 0; color: #8fd18a; }
+
+/* ---------------------------------------------------------------- Millbridge (round D2): names, the smith, the reeve's rewards */
+.dm-spare { position: absolute; left: -6px; bottom: -4px; min-width: 22px; padding: 0 4px; border-radius: 8px; background: #2a1210; border: 1px solid #7d1d18; font: 700 11px/16px 'Alegreya Sans', sans-serif; color: #ffcfc8; }
+.dm-gotown { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); pointer-events: auto; box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 200, 110, .45); }
+.dm-gotown kbd { margin-left: 8px; padding: 0 5px; border-radius: 5px; background: rgba(0, 0, 0, .35); font: 700 12px/18px 'Alegreya Sans', sans-serif; }
+.dm-gotown kbd:empty { display: none; }
+.dm-names { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.dm-nm { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 0; padding: 2px 8px 3px; border: 0; border-radius: 8px; background: rgba(16, 12, 14, .62); color: #f4e6cc; pointer-events: auto; cursor: pointer; will-change: transform; font: 700 14px/1.15 'Alegreya Sans', sans-serif; text-shadow: 0 1px 0 #000; }
+.dm-nm span { font-weight: 500; font-size: 12px; color: #cdb898; }
+.dm-nm-spot b { color: #ffd890; }
+.dm-qm { font-style: normal; font: 900 24px/1 'Cinzel', serif; color: #ffd24a; text-shadow: 0 0 8px rgba(255, 200, 60, .8), 0 2px 0 #000; }
+.dm-qm:empty { display: none; }
+.dm-trade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; }
+.dm-tr-list { display: grid; gap: 6px; align-content: start; }
+.dm-tr-row { font: inherit; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 10px; min-height: 52px; border-radius: 10px; border: 1px solid var(--line, #4d3f44); background: #241d22; color: inherit; text-align: left; cursor: pointer; }
+.dm-tr-row.dm-sel { border-color: #d8a04a; background: #33262a; box-shadow: inset 0 0 0 1px #d8a04a; }
+.dm-tr-name { display: grid; font-weight: 700; color: #f1e4cf; min-width: 0; }
+.dm-tr-row.dm-r-magic .dm-tr-name { color: var(--magic); } .dm-tr-row.dm-r-rare .dm-tr-name { color: var(--rare); } .dm-tr-row.dm-r-legendary .dm-tr-name { color: var(--legendary); }
+.dm-tr-name small { font-weight: 500; color: #b3a596; }
+.dm-tr-price { font: 800 15px 'Alegreya Sans', sans-serif; color: #f1cb83; white-space: nowrap; }
+.dm-tr-price::after { content: ' gold'; font-weight: 500; font-size: 12px; color: #c8ad7c; }
+.dm-tr-pot, .dm-tr-crate, .dm-tr-coin { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
+.dm-tr-pot { background: radial-gradient(circle at 50% 60%, #d0473c 0 38%, #5a1612 40% 46%, transparent 48%), radial-gradient(circle at 50% 22%, #c8b090 0 14%, transparent 16%), #2b1214; }
+.dm-tr-crate { background: repeating-linear-gradient(90deg, #8a6440 0 9px, #6e4e32 9px 11px), #6e4e32; color: #ffe2a0; font: 900 20px 'Cinzel', serif; text-shadow: 0 2px 0 #000; border: 2px solid #4a3220; }
+.dm-tr-coin { background: radial-gradient(circle at 45% 40%, #ffe7a0, #d8a040 55%, #7a5418 70%, transparent 72%), #2a2016; }
+.dm-big { width: 56px; height: 56px; }
+.dm-tr-side { min-width: 0; }
+.dm-tradewin .uk-win-foot, .dm-rewardwin .uk-win-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.dm-tr-gold { margin-right: auto; color: #f1cb83; } .dm-tr-gold b { font-size: 18px; }
+.dm-odds { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }
+.dm-gamble-got { margin: 0 0 6px; font-weight: 700; color: #ffd890; }
+.dm-rw-intro { margin: 0 0 12px; }
+.dm-rw-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.dm-rw { font: inherit; display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border-radius: 12px; border: 1px solid var(--line, #4d3f44); background: #241d22; color: inherit; cursor: pointer; text-align: center; }
+.dm-rw b { color: #f1e4cf; } .dm-rw.dm-r-magic b { color: var(--magic); } .dm-rw.dm-r-rare b { color: var(--rare); }
+.dm-rw small { color: #b3a596; }
+.dm-rw.dm-sel { border-color: #d8a04a; box-shadow: inset 0 0 0 2px #d8a04a; background: #33262a; }
+@media (max-width: 700px) {
+  .dm-trade { grid-template-columns: minmax(0, 1fr); }
+  .dm-tr-side { order: -1; }
+  .dm-gotown { bottom: 220px; }
+  .dm-nm { font-size: 12px; } .dm-nm span { font-size: 11px; }
+}
+.dm-loading.dm-lifting { opacity: 0; transition: opacity .38s ease; pointer-events: none; }
+.dm-gslot.dm-sel, .dm-bslot.dm-sel { outline: none; }
+.dm-card { --rc: #9a9088; } .dm-card.dm-r-magic { --rc: var(--magic); } .dm-card.dm-r-rare { --rc: var(--rare); } .dm-card.dm-r-legendary { --rc: var(--legendary); } .dm-card.dm-r-unique { --rc: var(--unique); } .dm-card.dm-r-set { --rc: var(--set); }
+.dm-card header .ow-ik, .dm-tr-row .ow-ik, .dm-rw .ow-ik { border-radius: 8px; box-shadow: 0 0 0 1.5px var(--rc, #9a9088); }
+.dm-tr-row.dm-r-magic { --rc: var(--magic); } .dm-tr-row.dm-r-rare { --rc: var(--rare); } .dm-tr-row.dm-r-legendary { --rc: var(--legendary); }
+.dm-rw.dm-r-magic { --rc: var(--magic); } .dm-rw.dm-r-rare { --rc: var(--rare); } .dm-rw.dm-r-legendary { --rc: var(--legendary); }

@@ -28,6 +28,10 @@ export const LOD_BUDGET = { perFrame: 1, frame: -1, used: 0 };   // far meshes b
 // three.js frees a shader program as soon as no live material uses it, and a fade swaps a material between its plain and
 // dithered program — without a keeper each swap would build the program again (a stall)
 const WARMED = new Set(), KEEP = [];
+// The dithered copy of a body's hair material is kept for the next fade instead of thrown away (Deepmark D2, 2026-12-06):
+// disposing it freed its shader program (no other live material used that exact program), and the next fade — or
+// another body's — built it again: 120-370 ms frames as Millbridge's people walked in and out of the near look.
+const HAIR_COPY = new WeakMap();
 
 // ---------------------------------------------------------------------------------------------------- the dither
 // Keeps a fragment when lo <= noise < hi (tbDither = (lo, hi)). Near parts fade out with (0, 1 - t), far ones in with
@@ -267,7 +271,7 @@ export function createLod(ctx, opts0) {
   /** The fade starts: the near materials get the dither (the hair's shared material: this person's own copy). */
   function startDither() {
     const hm = ctx.hairMesh();
-    if (hm && !shared && hm.material?.name === 'tabard-hair') { shared = { mesh: hm, mat: hm.material, copy: ownCopy(hm.material) }; hm.material = shared.copy; }
+    if (hm && !shared && hm.material?.name === 'tabard-hair') { shared = { mesh: hm, mat: hm.material, copy: HAIR_COPY.get(hm.material) || HAIR_COPY.set(hm.material, ownCopy(hm.material)).get(hm.material) }; hm.material = shared.copy; }
     for (const o of hidden.length ? hidden : nearParts()) o.traverse(m => {
       if (!m.isMesh || m.name.startsWith('tabard-far')) return;
       for (const mat of [].concat(m.material)) { ditherable(mat); dithered.add(mat); }
@@ -281,7 +285,7 @@ export function createLod(ctx, opts0) {
   function showFar(on) { if (far) far.mesh.visible = on; }
   function resetDither() {
     for (const mat of dithered) undither(mat); dithered.clear(); UF.value.set(0, 2);
-    if (shared) { if (shared.mesh.material === shared.copy) shared.mesh.material = shared.mat; shared.copy.dispose(); shared = null; }
+    if (shared) { if (shared.mesh.material === shared.copy) shared.mesh.material = shared.mat; shared = null; }   // the copy stays in HAIR_COPY
   }
   /** A one-triangle mesh with this material, drawn once (its shader compiled with the rest of the character), then gone. */
   function warmMesh(mat, skinTo, parent, colours = 0) {

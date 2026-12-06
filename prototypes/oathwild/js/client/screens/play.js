@@ -434,7 +434,7 @@ export async function show(app, { enter = null } = {}) {
       }
       case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? snd.cue(e.spell, 'travel', rowFor(e.spell, me)?.element) : shotSound(e)); break; }   // e.cast: a caster monster's bolt (report #180)
       case 'zone': if (e.hostile) { pool(e); break; } { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); const lg = snd.cue(e.spell, 'linger'); if (lg && posOf(me) && Math.hypot(posOf(me)[0] - e.at[0], posOf(me)[2] - e.at[1]) < 25) app.sfx(lg); break; }
-      case 'death': { dying.add(e.who); const u = S.units.get(e.who); if (u?.info.k === 'monster') app.sfx(/wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); break; }
+      case 'death': { dying.add(e.who); endTell(e.who); const u = S.units.get(e.who); if (u?.info.k === 'monster') app.sfx(/wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); break; }
       case 'downed': actors.get(e.who)?.act('death'); if (e.who === me) { app.toast('You have fallen.', 'bad'); input.unlock(); } break;
       case 'revived': case 'respawned': actors.get(e.who)?.revive(); if (e.who === me) app.sfx('revive'); break;
       case 'xp': if (e.who === me) app.play.hud.log(`+${fmt(e.amount)} experience`, 'xp'); break;

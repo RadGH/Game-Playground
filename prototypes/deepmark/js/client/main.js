@@ -26,6 +26,8 @@ import { bootDeepmark } from '../rules/boot.js';
 import { createHero, heroClasses } from '../rules/hero.js';
 import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 import { startDescent } from './play.js';
+import { startTown } from './town.js';
+import { ensureTrip, afterDescent, questState } from '../rules/journey.js';
 import { createLagMeter } from '../../../oathwild/js/client/lagmeter.js';
 import { createHud } from './hud.js';
 import { createUi } from './ui.js';
@@ -41,11 +43,12 @@ const bootSay = (t, p) => { if (bootText) { bootText.textContent = t; bootFill.s
 applyTheme({ bg: '#100e12', shade: 'rgba(8, 6, 10, .66)', panel: '#1f1a20', panel2: '#2a2329', line: '#4d3f44', ink: '#efe6da', dim: '#b3a596', accent: '#d8a04a', accentInk: '#1a1007', good: '#8fd18a', bad: '#ee7b66', focus: '#ffd27a', radius: '12px', font: "'Alegreya Sans', system-ui, sans-serif", head: "'Cinzel', Georgia, serif" });
 
 bootSay('Reading the rules', 0.1);
-const [{ rules, D }, T, art, talkData] = await Promise.all([
+const [{ rules, D }, T, art, talkData, TOWN] = await Promise.all([
   bootDeepmark({ seed: 7 }),
   loadTuning(url('../../data/tuning.json'), { game: 'deepmark' }),
   fetch(url('../../../oathwild/data/art.json')).then(r => r.json()),
   fetch(url('../../data/talk.json')).then(r => r.json()),
+  fetch(url('../../data/town.json')).then(r => r.json()),
 ]);
 const critters = await fetch(url('../../../oathwild/data/critters.json')).then(r => r.json()).catch(() => ({ critters: {} }));
 art.critters = critters.critters;
@@ -78,7 +81,7 @@ addEventListener('pointerdown', wakeSound, { passive: true }); addEventListener(
 
 // ------------------------------------------------------------------ app
 const app = {
-  rules, D, T, art, view, windows, settings, talkData, quality, phone,
+  rules, D, T, art, view, windows, settings, talkData, quality, phone, TOWN,
   mode: 'boot', play: null, char: null, paused: false,
   device: touchDevice ? 'touch' : 'keys',
   portraits: createPortraits({ renderer: view.renderer, THREE }),
@@ -97,7 +100,7 @@ app.report = () => openReport({ reporter, open: o => windows.open(o) });
 app.lagReport = () => {
   const lag = app.lag;
   windows.open({
-    id: 'lag', title: 'Send a lag report', size: 'narrow', cls: 'dm-lagwin', foot: ' ',
+    id: 'lag', title: 'Send a lag report', size: 'narrow', cls: 'dm-lagwin', foot: () => {},
     render(body, tab, w) {
       if (!lag) { body.innerHTML = '<p class="dm-dim">The lag recorder starts with your first descent. Play for a minute, then open this again.</p>'; return; }
       const S = lag.summary(), st = S.stalls, fm = S.frameMs;
@@ -214,7 +217,7 @@ screens.addEventListener('click', async e => {
   if (b.dataset.sex) { pick.sex = b.dataset.sex; pick.name = NAMES[pick.sex][pick.face % 8]; create.redraw(); return; }
   const act = b.dataset.act;
   if (act === 'new') create();
-  else if (act === 'continue') { const s = saved(); if (s) descend(s); }
+  else if (act === 'continue') { const s = saved(); if (s) enterTown(s, 'new'); }
   else if (act === 'back') title();
   else if (act === 'face') { pick.face++; create.redraw(); }
   else if (act === 'credits') credits.open();
@@ -222,39 +225,87 @@ screens.addEventListener('click', async e => {
   else if (act === 'go') {
     if (saved() && !(await ask({ title: 'Start a new hero?', text: `${saved().name} stays saved only until this new hero is saved over it.`, ok: 'Start the new hero' }))) return;
     const c = previewChar(); c.name = (pick.name || 'Hero').trim() || 'Hero';
-    descend(c);
+    newHero(c);
+    enterTown(c, 'new');
   }
 });
 
-// ------------------------------------------------------------------ the descent
-let descentN = 0;
-async function descend(char) {
+// ------------------------------------------------------------------ places: the town (Millbridge) and the cellars below it
+/** A new hero's world: the seed their town is built from (same seed = the same Millbridge every visit), the flask, spare draughts. */
+function newHero(c) {
+  c.dm.worldSeed = Number(params.get('town')) || 1 + Math.floor(Math.random() * 99991);   // lint-ok: a new hero's own world seed, saved with the hero
+  ensureTrip(c, TOWN);
+}
+let descentN = 0, going = false;
+/**
+ * Leave wherever the hero is and arrive somewhere new behind the loading screen: everything that builds a shader, a
+ * body or a picture happens behind it; the sim waits (reports #277 / #278).
+ */
+async function go(char, { title: head, first, start }) {
+  if (going) return;
+  going = true;
   setMode('loading');
-  screens.innerHTML = `<section class="dm-screen dm-loading"><div class="dm-load-card"><h2>Going down</h2><p data-f="lt">Digging the cellars</p><div class="dm-bar dm-loadbar"><i data-f="lf"></i></div></div></section>`;
+  screens.innerHTML = `<section class="dm-screen dm-loading"><div class="dm-load-card"><h2>${esc(head)}</h2><p data-f="lt">${esc(first)}</p><div class="dm-bar dm-loadbar"><i data-f="lf"></i></div></div></section>`;
   const lt = screens.querySelector('[data-f=lt]'), lf = screens.querySelector('[data-f=lf]');
+  const say = (t, p) => { lt.textContent = t; lf.style.width = `${Math.round(p * 100)}%`; };
+  windows.closeAll();
   if (pv.body) { pv.scene.remove(pv.body.group); pv.body.dispose?.(); pv.body = null; }
+  app.hud.detach();
   app.play?.dispose(); app.play = null;
   app.char = char;
+  ensureTrip(char, TOWN);
+  app.worldSeed = char.dm.worldSeed || 1;
   try {
-    const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
-    app.play = await startDescent(app, { char, zone: 'mill-fields', n: 0, seed, depth: Number(params.get('depth')) || null, progress: (t, p) => { lt.textContent = t; lf.style.width = `${Math.round(p * 100)}%`; } });
+    app.play = await start(say);
   } catch (err) {
     console.error(err);
-    app.toast('The way down is blocked — try again.', 'bad', 4000);
+    going = false;
+    app.toast('The way is blocked — try again.', 'bad', 4000);
     title(); return;
   }
   app.hud.attach(app.play);
-  // everything that builds a shader, a body or a picture happens behind this screen; the sim waits (reports #277 / #278)
   if (!app.lag) app.lag = createLagMeter({ ...app, play: { me: () => (app.play ? { x: app.play.hero.x, z: app.play.hero.z } : null) } }, view);
-  await app.play.prepare((t, p) => { lt.textContent = t; lf.style.width = `${Math.round(p * 100)}%`; });
+  await app.play.prepare(say);
   app.hud.update(0);
+  // the curtain fades over the still scene (the sim asleep): the browser's first full picture of the page with the game
+  // showing costs one long frame (~250 ms measured, round D2) — it lands here, before anything can move or hit you
+  say('Ready', 1);
+  document.body.classList.add('dm-hud-early');           // the HUD's first layout under the curtain too
+  for (let i = 0; i < 4; i++) { app.play.frame(0); app.hud.update(0); await new Promise(r => requestAnimationFrame(r)); }
+  screens.querySelector('.dm-loading')?.classList.add('dm-lifting');
+  for (let i = 0; i < 24; i++) { app.play.frame(0); app.hud.update(0); await new Promise(r => requestAnimationFrame(r)); }
   screens.innerHTML = '';
   setMode('play');
+  document.body.classList.remove('dm-hud-early');
   app.play.begin();
   saveHero();
-  app.toast(`${app.play.S.name}`, 'place', 2600);
+  going = false;
 }
+/** Into Millbridge: a new hero wakes at the inn, a fallen one in the chapel, everyone else steps out by the waystone. */
+async function enterTown(char, how = 'new', lines = []) {
+  await go(char, { title: 'Millbridge', first: 'Walking into Millbridge', start: say => startTown(app, { char, arrive: how, progress: say }) });
+  if (!app.play) return;
+  app.toast(app.play.place.arriveWhy || 'Millbridge', 'place', 2600);
+  for (const l of lines) app.toast(l, 'good', 4200);
+  if (how === 'new' && questState(char, TOWN.quest.id) === 'none') setTimeout(() => app.toast('Reeve Aldous by the well has work for you.', '', 4200), 1800);
+}
+/** Down the cellar door: a cellar dug fresh for this visit. */
+async function descend(char) {
+  const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
+  await go(char, { title: 'Going down', first: 'Digging the cellars', start: say => startDescent(app, { char, zone: 'mill-fields', n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
+  if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
+}
+app.enterCellar = () => { if (app.play?.S.kind === 'town') descend(app.char); };
+/** Back up to Millbridge: how = 'died' | 'cleared' | 'left'. */
+app.toTown = async (how = 'left') => {
+  const P = app.play; if (!P || P.S.kind !== 'dungeon' || going) return;
+  if (how === 'left' && !P.S.cleared && !(await ask({ title: 'Return to Millbridge?', text: 'This cellar will be dug anew the next time you go down. You keep everything you carry.', ok: 'Return to Millbridge' }))) return;
+  const r = afterDescent(app.char, TOWN, { cleared: P.S.cleared, died: how === 'died' });
+  if (how === 'died' && app.char.dm.trip) app.char.dm.trip.flask = null;
+  await enterTown(app.char, r.arrive, r.lines);
+};
 function saveHero() { if (app.char) store.set(SAVE_KEY, app.char); }
+app.save = saveHero;
 setInterval(() => { if (app.mode === 'play') saveHero(); }, 20000);
 addEventListener('pagehide', saveHero);
 
@@ -265,14 +316,15 @@ function menu() {
     id: 'menu', title: 'Menu', size: 'narrow', cls: 'dm-menuwin',
     render(body) {
       body.innerHTML = `<div class="dm-menu-list">
-        ${inPlay ? '<button type="button" class="dm-btn dm-main" data-m="resume">Back to the fight</button>' : ''}
+        ${inPlay ? `<button type="button" class="dm-btn dm-main" data-m="resume">${app.play?.S.kind === 'town' ? 'Back to town' : 'Back to the fight'}</button>` : ''}
         <button type="button" class="dm-btn" data-m="news">What's new</button>
         <button type="button" class="dm-btn" data-m="settings">Settings</button>
         <button type="button" class="dm-btn" data-m="controls">Controls</button>
         <button type="button" class="dm-btn" data-m="report">Report a bug</button>
         ${inPlay ? '<button type="button" class="dm-btn" data-m="lag">Send a lag report</button>' : ''}
         <button type="button" class="dm-btn" data-m="credits">Credits</button>
-        ${inPlay ? '<button type="button" class="dm-btn" data-m="again">A new dungeon</button><button type="button" class="dm-btn" data-m="leave">Leave to the title</button>' : ''}
+        ${inPlay && app.play?.S.kind === 'dungeon' ? `<button type="button" class="dm-btn" data-m="town">Return to Millbridge <kbd>${esc(app.hint('town'))}</kbd></button>` : ''}
+        ${inPlay ? '<button type="button" class="dm-btn" data-m="leave">Leave to the title</button>' : ''}
       </div>`;
     },
   });
@@ -309,7 +361,7 @@ document.addEventListener('click', async e => {
   else if (k === 'report') app.report();
   else if (k === 'lag') { windows.closeAll(); app.lagReport(); }
   else if (k === 'credits') credits.open();
-  else if (k === 'again') { windows.closeAll(); saveHero(); descend(app.char); }
+  else if (k === 'town') { windows.closeAll(); app.toTown('left'); }
   else if (k === 'leave') { windows.closeAll(); saveHero(); app.play?.dispose(); app.play = null; title(); }
 });
 app.menu = menu;
@@ -341,6 +393,7 @@ addEventListener('keydown', e => {
   else if (id === 'dodge') IN.dodge = true;
   else if (id === 'potion') IN.potion = true;
   else if (id === 'pickup') IN.pickup = true;
+  else if (id === 'town') { e.preventDefault(); app.toTown('left'); }
   else if (id === 'bag') { e.preventDefault(); app.bag(); }
   else if (id === 'skills') { e.preventDefault(); app.skills(); }
   if (id === 'labels' || id === 'stand') e.preventDefault();
@@ -365,8 +418,12 @@ canvas.addEventListener('pointerdown', e => {
   IN.mouseHeld = true;
   const u = P.unitAt(e.clientX, e.clientY);
   if (e.shiftKey) { IN.stand = true; IN.attackHeld = true; return; }
-  if (u) { IN.followTarget = u.id; P.S.target = u.id; IN.moveTo = null; }
-  else { const g = P.groundAt(e.clientX, e.clientY); if (g) { IN.moveTo = { x: g.x, z: g.z }; IN.followTarget = null; } }
+  if (u) { IN.followTarget = u.id; P.S.target = u.id; IN.moveTo = null; return; }
+  const n = P.npcAt(e.clientX, e.clientY);
+  if (n) { IN.moveTo = { x: n.x, z: n.z, talk: n.id }; IN.followTarget = null; IN.mouseHeld = false; return; }
+  const g = P.groundAt(e.clientX, e.clientY), sp = P.spotAt(g);
+  if (sp) { IN.moveTo = { x: sp.x, z: sp.z, spot: sp }; IN.followTarget = null; IN.mouseHeld = false; return; }
+  if (g) { IN.moveTo = { x: g.x, z: g.z }; IN.followTarget = null; }
 });
 addEventListener('pointerup', e => { const IN = app.play?.input; if (!IN || e.pointerType !== 'mouse') return; if (e.button === 0) { IN.mouseHeld = false; if (!held.size) { IN.stand = false; IN.attackHeld = false; } } if (e.button === 2) IN.held.delete(IN.rightSlot); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -375,7 +432,10 @@ canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' || blocked()) return;
   app.device = 'touch';
   const P = app.play, u = P.unitAt(e.clientX, e.clientY);
-  if (u) { P.input.followTarget = u.id; P.S.target = u.id; } else { const g = P.groundAt(e.clientX, e.clientY); if (g) P.input.moveTo = { x: g.x, z: g.z }; }
+  if (u) { P.input.followTarget = u.id; P.S.target = u.id; return; }
+  const n = P.npcAt(e.clientX, e.clientY); if (n) { P.input.moveTo = { x: n.x, z: n.z, talk: n.id }; return; }
+  const g = P.groundAt(e.clientX, e.clientY), sp = P.spotAt(g);
+  if (sp) P.input.moveTo = { x: sp.x, z: sp.z, spot: sp }; else if (g) P.input.moveTo = { x: g.x, z: g.z };
 });
 document.getElementById('labels').addEventListener('click', e => { const d = e.target.closest('[data-drop]'); if (d && app.play) app.play.pickUp(d.dataset.drop); });
 
@@ -405,6 +465,7 @@ function readPad() {
     if (pb('bag').some(edge)) app.bag();
     if (pb('skills').some(edge)) app.skills();
     if (pb('menu').some(edge)) menu();
+    if (pb('town').some(edge)) app.toTown('left');
   }
   padPrev = pad.buttons.map(b => b.pressed);
 }
@@ -452,4 +513,7 @@ window.gameEye = {
   app,
 };
 document.getElementById('boot').remove();
-if (params.get('go') && params.get('cls')) { pick.cls = params.get('cls'); const c = previewChar(); c.name = 'Tester'; descend(c); } else title();
+if (params.get('go') && params.get('cls')) {
+  pick.cls = params.get('cls'); const c = previewChar(); c.name = 'Tester'; newHero(c);
+  if (params.get('go') === 'town') enterTown(c, 'new'); else descend(c);
+} else title();

@@ -80,7 +80,7 @@ const patched = new WeakSet();
 export function seeThrough(root) {
   let n = 0;
   root.traverse(o => {
-    if (!o.isMesh || !o.material) return;
+    if (!o.isMesh || !o.material || o.userData?.dmNoSee) return;   // (the ground itself never thins: Millbridge's stream banks)
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (patched.has(m) || m.isShaderMaterial || m.transparent || m.blending === THREE.AdditiveBlending) continue;
       patched.add(m); n++;

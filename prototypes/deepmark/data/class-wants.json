@@ -1,0 +1,11 @@
+{
+  "_doc": "What each class actually WANTS (owner 2026-12-06: quest rewards should be 'correct gear, not stuff for other classes'). Oathwild lets anyone wear cloth, so 'can wear' is not enough: a quest reward, and the steered share of the smith's rack and of gambling, must also be wanted. armour = the armour tiers the class fights in (its own first); weapons = weapon subtypes (Oathwild weaponBases subtype); offhand = off-hand bases; jewellery is wanted by everyone. js/rules/shop.js wantsBase is the reader.",
+  "warrior": { "armour": ["heavy", "medium"], "weapons": ["sword", "sword2h", "axe2h", "axe", "hammer", "mace", "polearm"], "offhand": ["shield", "kite_shield", "tower_shield", "buckler", "aegis_shield"] },
+  "ranger": { "armour": ["light", "medium"], "weapons": ["bow", "crossbow", "javelin", "spear"], "offhand": ["quiver"] },
+  "rogue": { "armour": ["light"], "weapons": ["dagger", "sword"], "offhand": ["buckler"] },
+  "mage": { "armour": ["cloth"], "weapons": ["staff", "wand"], "offhand": ["orb", "tome", "warded_focus", "spellguard_orb", "rune_aegis", "arcane_bulwark"] },
+  "cleric": { "armour": ["medium", "heavy", "cloth"], "weapons": ["scepter", "mace", "hammer", "staff"], "offhand": ["shield", "kite_shield", "warded_focus", "rune_aegis"] },
+  "druid": { "armour": ["light", "cloth"], "weapons": ["staff", "scepter", "spear"], "offhand": ["orb", "tome", "warded_focus"] },
+  "bard": { "armour": ["light", "cloth"], "weapons": ["sword", "dagger", "scepter", "wand"], "offhand": ["buckler", "tome", "orb"] },
+  "shaman": { "armour": ["medium", "light"], "weapons": ["hammer", "axe", "scepter", "staff", "spear"], "offhand": ["shield", "buckler", "orb", "warded_focus"] }
+}

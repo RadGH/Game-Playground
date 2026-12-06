@@ -46,7 +46,7 @@ async function renderKit(app) {
   if (app.rk) return app.rk;
   const view = app.view, rules = app.rules;
   const heightAt = (x, z) => app.walk ? app.walk.y(x, z) : 0;
-  const actors = createActors(view, { rules, art: app.art, quality: app.quality, maxTabards: app.quality === 'low' ? 6 : 12 });
+  const actors = createActors(view, { rules, art: app.art, quality: app.quality, maxTabards: app.quality === 'low' ? 10 : 16 });   // (round D2: Millbridge's people all keep a body: hero + 3 named + the townsfolk)
   const fx = await createFx(view, { heightAt, quality: app.quality });
   fx.looks = rules.data.casters?.look || {};
   const moves = createMoves(actors);
@@ -54,8 +54,12 @@ async function renderKit(app) {
   return app.rk;
 }
 
-export async function startDescent(app, { char, zone = 'mill-fields', n = 0, seed = 1, depth = null, progress = () => {} }) {
-  const { rules, D, view, T } = app;
+/**
+ * A dungeon as a place (round 0's descent): the generated cellar (Dungeon Kit → Oathwild's kit grid as the walk), its
+ * view with the cutaway walls, monsters by planSpawns, the scout at the door.
+ */
+async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, depth = null, progress = () => {} }) {
+  const { D, view, T } = app;
   // a depth of the endless deep (PLAN §8, a later round): the same generator, levels from depthScale, no ceiling
   const deep = depth ? depthScale(D, depth) : null;
   const tpls = Object.keys(D.themes.templates);
@@ -67,12 +71,9 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   const walk = Dg.walk;
   app.walk = walk;
   const W = { dungeon: Dg };
-  const heightAt = (x, z) => walk.y(x, z);
   progress('Lighting the torches', 0.35);
-  const rk = await renderKit(app);
-  const { actors, fx, moves } = rk;
-
-  // ------------------------------------------------------------------ the dungeon, seen from above
+  await renderKit(app);
+  // the dungeon, seen from above
   const dv = createDungeonView(view, { W, quality: app.quality === 'low' ? 'low' : 'medium', roof: false });
   view.afterWeather = () => dv.afterWeather();
   await dv.ready();
@@ -80,36 +81,77 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   dv.root.traverse(o => { if (o.userData?.kind === 'upper') o.layers.set(1); });
   seeThrough(dv.root);
   // a top-down dungeon needs to be seen further than Oathwild's indoor fog
-  view.scene.fog.near = 34; view.scene.fog.far = 95;
   const fogKeep = () => { view.scene.fog.near = 34; view.scene.fog.far = 95; };
+  fogKeep();
   const baseAfter = view.afterWeather;
   view.afterWeather = () => { baseAfter(); fogKeep(); view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = T.lookExposure; };
   progress('Waking the monsters', 0.6);
-
-  // ------------------------------------------------------------------ the sim
-  const world = createWorld(rules, { seed: (seed * 7919) >>> 0 });
-  Object.assign(world, dungeonAI(W));
-  world.walkable = (x, z) => walk.walkable(x, z);
   const main = Dg.plan.entrances.find(e => !e.collapsed) || Dg.plan.entrances[0];
   const arrive = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 6, main.at[1] + Math.cos(main.facing || 0) * 6);
-  const start = [arrive.x, arrive.z];
+  const firstZone = !deep && (Z?.index ?? 0) === 0;
+  const sees = (p, q) => lineOfSight(walk, p, q);
+  // the scout at the door (the talk window, with both portraits)
+  const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
+  return {
+    kind: 'dungeon', name: made.plan.name, zone: Z, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
+    walk, sees, safe: false, start: { x: arrive.x, z: arrive.z },
+    towards(u, p) {
+      if (sees(u, p)) return p;
+      const f = Dg.pather.flowTo(p);
+      return (f && Dg.pather.nextStep(f, u)) || p;
+    },
+    npcs: [{ id: 'scout', talk: 'scout', name: 'Tess the scout', x: scoutAt.x, z: scoutAt.z, face: (main.facing || 0) + Math.PI, body: { kind: 'tabard', job: 'hunter', sex: 'female', age: 'middle', outfit: 'leather' } }],
+    /** Who stands where (js/rules/spawns.js): nobody at the way in or in sight of it, elites never far over a new hero in
+     *  the first zone, packScale shares; the sim does not run until the loading screen is gone (begin()). */
+    populate(world) {
+      Object.assign(world, dungeonAI(W));
+      world.walkable = (x, z) => walk.walkable(x, z);
+      let bossId = null, monsters = 0;
+      for (const sp of planSpawns(D, Dg.encounters.packs, { arrive, heroLevel: char.level || 1, firstZone, sees, deep })) {
+        const { pack: pk, member: m } = sp;
+        const p = walk.standAt(m.at[0], m.at[1]);
+        const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
+        if (!u) continue;
+        if (m.name) u.name = m.name;
+        u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
+        u.facing = m.facing || 0;
+        if (pk.kind === 'boss' && m.rank === 'boss') bossId = u.id;
+        monsters++;
+      }
+      return { bossId, monsters };
+    },
+    update(dt, me) { dv.update(dt, me ? { x: me.x, z: me.z } : null); },
+    dispose() { dv.dispose(); dv.root.removeFromParent(); view.afterWeather = null; app.walk = null; },
+  };
+}
+
+export async function startDescent(app, opts) {
+  const place = await dungeonPlace(app, opts);
+  return startPlace(app, { char: opts.char, place, progress: opts.progress || (() => {}) });
+}
+
+/**
+ * One place with the hero in it — a dungeon or a town (round D2). The place gives the ground (walk: y, walkable, settle,
+ * standAt), sight and paths (sees, towards), where the hero starts, its people (npcs: talk to them), its monsters
+ * (populate) and its spots (a cellar door: walk up and use it); everything else — the sim, the hero's input, the bodies,
+ * the spells, loot, the camera — is the same code everywhere.
+ */
+export async function startPlace(app, { char, place, progress = () => {} }) {
+  const { rules, D, view, T } = app;
+  const walk = place.walk;
+  app.walk = walk;
+  const heightAt = (x, z) => walk.y(x, z);
+  const rk = await renderKit(app);
+  const { actors, fx, moves } = rk;
+  const world = createWorld(rules, { seed: ((place.seed || 1) * 7919) >>> 0 });
+  if (place.safe) world.walkable = (x, z) => walk.walkable(x, z);
+  const start = [place.start.x, place.start.z];
   char.id = HERO;
   const hero = addPlayer(world, char, { at: start, shrine: start });
-  let bossId = null, monsters = 0;
-  // who stands where (js/rules/spawns.js): nobody at the way in or in sight of it, elites never far over a new hero in the
-  // first zone, packScale shares; the sim does not run until the loading screen is gone (begin())
-  const firstZone = !deep && (Z?.index ?? 0) === 0;
-  for (const sp of planSpawns(D, Dg.encounters.packs, { arrive, heroLevel: char.level || 1, firstZone, sees: (p, q) => lineOfSight(walk, p, q), deep })) {
-    const { pack: pk, member: m } = sp;
-    const p = walk.standAt(m.at[0], m.at[1]);
-    const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
-    if (!u) continue;
-    if (m.name) u.name = m.name;
-    u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
-    u.facing = m.facing || 0;
-    if (pk.kind === 'boss' && m.rank === 'boss') bossId = u.id;
-    monsters++;
-  }
+  if (place.start.facing != null) hero.facing = place.start.facing;
+  // the flask (round D2): the sips it held when you last stood somewhere
+  if (hero.potion && char.dm?.trip?.flask != null) hero.potion.left = Math.max(0, Math.min(hero.potion.max, char.dm.trip.flask));
+  const { bossId = null, monsters = 0 } = place.populate?.(world, hero) || {};
   /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds. */
   let graceUntil = -1;
   function grace() {
@@ -122,15 +164,15 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     graceUntil = -1;
     for (const u of world.units.values()) if (u.kind === 'monster' && u.dmAggro != null) { u.aggroRange = u.dmAggro; u.dmAggro = null; }
   }
-  // the scout at the door (the talk window, with both portraits — round 0's one person)
-  const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
-  const npc = { id: 'scout', name: 'Tess the scout', x: scoutAt.x, z: scoutAt.z, face: (main.facing || 0) + Math.PI, body: { kind: 'tabard', job: 'hunter', sex: 'female', age: 'middle', outfit: 'leather' } };
-  actors.npc(npc);
+  const npcs = place.npcs || [];
+  for (const n of npcs) actors.npc(n);
+  const npc = npcs[0] || null;
 
   // ------------------------------------------------------------------ what is drawn
   const S = {
     units: new Map(), target: null, hover: null, cooldowns: {}, dead: null, alpha: 0, boss: bossId, bossName: null, killed: 0, monsters,
-    plan: made.plan, brief: made.brief, name: made.plan.name, zone: Z, seed: made.seed, cleared: false, dying: new Set(), shown: 0,
+    plan: place.plan || null, brief: place.brief || null, name: place.name, zone: place.zone, seed: place.seed, cleared: false, dying: new Set(), shown: 0,
+    kind: place.kind, safe: !!place.safe,
   };
   const drops = createDrops(view.scene, { art: app.art, heightAt, T });
   const unitOf = id => S.units.get(id) || null;
@@ -236,7 +278,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       case 'zone': if (e.hostile) pool(e); else fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, rowOf(e.spell, e.who)?.element, e.radius, e.seconds); break;
       case 'zoneEnd': { const p = pools.get(e.id); if (p) { p.h?.stop(); pools.delete(e.id); } break; }
       case 'death': {
-        S.dying.add(e.who); const u = S.units.get(e.who);
+        S.dying.add(e.who); endTell(e.who); const u = S.units.get(e.who);
         if (u) { u.hp = 0; sfx(/rat|bat|troll|wolf/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); }
         if (S.target === e.who) S.target = null;
         S.killed++;
@@ -306,18 +348,14 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       const dx = u.x - x, dz = u.z - z, d = Math.hypot(dx, dz);
       if (d > bd) continue;
       if (cone < Math.PI && (fx0 || fz0) && Math.acos(Math.max(-1, Math.min(1, (dx * fx0 + dz * fz0) / (d || 1)))) > cone) continue;
-      if (!lineOfSight(walk, { x, z }, { x: u.x, z: u.z })) continue;
+      if (!place.sees({ x, z }, { x: u.x, z: u.z })) continue;
       best = u; bd = d;
     }
     return best;
   }
   const reachOf = () => { const w = char.gear?.weapon; const ranged = w?.ranged || w?.weaponCategory === 'magic'; return ranged ? T.rangedReach : T.meleeReach; };
   /** The next point toward `p` round walls (the tile path when the straight line is blocked). */
-  function towards(u, p) {
-    if (lineOfSight(walk, u, p)) return p;
-    const f = Dg.pather.flowTo(p);
-    return (f && Dg.pather.nextStep(f, u)) || p;
-  }
+  const towards = (u, p) => place.towards(u, p);
   function buildInput() {
     const inp = {};
     const hx = hero.x, hz = hero.z;
@@ -338,13 +376,17 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       const d = Math.hypot(tgt.x - hx, tgt.z - hz);
       const dx = (tgt.x - hx) / (d || 1), dz = (tgt.z - hz) / (d || 1);
       inp.aim.dir = [dx, 0, dz];
-      if (d > reachOf() || !lineOfSight(walk, hero, tgt)) { const p = towards(hero, { x: tgt.x, z: tgt.z }); mv = { x: p.x - hx, z: p.z - hz }; }
+      if (d > reachOf() || !place.sees(hero, tgt)) { const p = towards(hero, { x: tgt.x, z: tgt.z }); mv = { x: p.x - hx, z: p.z - hz }; }
       else inp.attack = true;
     } else if (!mv && IN.moveTo) {
       const d = Math.hypot(IN.moveTo.x - hx, IN.moveTo.z - hz);
       if (d < 0.35) IN.moveTo = null;
-      else { const p = towards(hero, IN.moveTo); mv = { x: p.x - hx, z: p.z - hz }; if (IN.moveTo.pickup && d < T.pickupMetres) { IN.pickup = IN.moveTo.pickup; IN.moveTo = null; mv = null; } }
+      else { const p = towards(hero, IN.moveTo); mv = { x: p.x - hx, z: p.z - hz }; if (IN.moveTo.pickup && d < T.pickupMetres) { IN.pickup = IN.moveTo.pickup; IN.moveTo = null; mv = null; }
+        else if (IN.moveTo?.talk && d < 2.6) { const n = npcs.find(q => q.id === IN.moveTo.talk); IN.moveTo = null; mv = null; if (n) later(0.01, () => app.talk(n)); }
+        else if (IN.moveTo?.spot && d < IN.moveTo.spot.r + 0.6) { const sp = IN.moveTo.spot; IN.moveTo = null; mv = null; later(0.01, () => sp.use()); } }
     }
+    // a safe place (Millbridge): weapons stay sheathed
+    if (S.safe && (IN.attackHeld || IN.casts.length)) { if (IN.casts.length && performance.now() - (S.sheathT || 0) > 2500) { S.sheathT = performance.now(); app.toast(`Weapons stay sheathed in ${S.name}.`, '', 1800); } IN.casts.length = 0; IN.attackHeld = false; }
     if (IN.attackHeld) {
       inp.attack = true;
       // sure strike: a foe in reach a little off the aim is turned to
@@ -386,6 +428,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     const before = new Map();
     for (const u of world.units.values()) before.set(u.id, { x: u.x, z: u.z });
     const input = S.dead || app.paused ? {} : buildInput();
+    const sips = hero.potion?.left ?? 0;
     const events = simStep(world, STEP, { [HERO]: input });
     for (const u of world.units.values()) {
       const b = before.get(u.id);
@@ -393,6 +436,13 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       const s = walk.settle(b, { x: u.x, z: u.z }, { solid: u.kind !== 'monster' || !u.returning });
       u.x = s.x; u.z = s.z;
     }
+    // the flask (round D2): out of a fight a sip comes back only from a spare draught you carry
+    if (hero.potion && hero.potion.left > sips) {
+      const trip = char.dm?.trip;
+      if (trip && trip.draughts > 0) { trip.draughts -= hero.potion.left - sips; app.hud.flashPotion(); }
+      else { hero.potion.left = sips; hero.potion.refillAt = world.t + 5; }
+    }
+    if (trip0()) char.dm.trip.flask = hero.potion?.left ?? null;
     syncUnits();
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[deepmark] event', e.t, err); } }
     // gold underfoot is picked up; a pressed pick-up takes the nearest item in reach
@@ -401,9 +451,14 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     if (IN.pickup) { pickUp(IN.pickup === true ? null : IN.pickup); IN.pickup = false; }
     S.cooldowns = Object.fromEntries(Object.entries(hero.cooldowns || {}).map(([k, v]) => [k, Math.max(0, v - world.t)]));
   }
+  function trip0() { return !!(char.dm?.trip && hero.potion); }
+  /** The nearest person who talks, within r metres of the hero. */
+  function npcNear(r = 3.2) { let best = null, bd = r; for (const n of npcs) { const d = Math.hypot(n.x - hero.x, n.z - hero.z); if (d < bd) { bd = d; best = n; } } return best; }
+  /** A spot (the cellar door) the hero stands at. */
+  function spotNear() { return (place.spots || []).find(sp => Math.hypot(sp.x - hero.x, sp.z - hero.z) < sp.r + 0.6) || null; }
   function pickUp(id = null) {
     if (S.dead) return;
-    if (Math.hypot(npc.x - hero.x, npc.z - hero.z) < 3.2 && !id) { app.talk(npc); return; }
+    if (!id) { const n = npcNear(3.2); if (n) { app.talk(n); return; } const sp = spotNear(); if (sp) { sp.use(); return; } }
     const d = id ? drops.get(id) : drops.nearest(hero.x, hero.z, T.pickupMetres);
     if (!d) return;
     if (Math.hypot(d.x - hero.x, d.z - hero.z) > T.pickupMetres + 0.3) { IN.moveTo = { x: d.x, z: d.z, pickup: d.id }; return; }
@@ -446,8 +501,12 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       actors.moveClip(a, u.speed);
     }
     // the scout: turns to the hero when near
-    const na = actors.get('npc:scout');
-    if (na) { const me = S.units.get(HERO); const close = me && Math.hypot(me.x - npc.x, me.z - npc.z) < 5; const f = close ? Math.atan2(me.x - npc.x, me.z - npc.z) : npc.face; npc.drawF = lerpAngle(npc.drawF ?? f, f, Math.min(1, dt * 4)); na.place(npc.x, heightAt(npc.x, npc.z), npc.z, npc.drawF); actors.moveClip(na, 0); }
+    // the people who talk: each turns to the hero when near
+    for (const n of npcs) {
+      const na = actors.get('npc:' + n.id); if (!na) continue;
+      const me = S.units.get(HERO); const close = me && Math.hypot(me.x - n.x, me.z - n.z) < 5; const f = close ? Math.atan2(me.x - n.x, me.z - n.z) : n.face;
+      n.drawF = lerpAngle(n.drawF ?? f, f, Math.min(1, dt * 4)); na.place(n.x, heightAt(n.x, n.z), n.z, n.drawF); actors.moveClip(na, 0);
+    }
     updateMarks();
     const me = S.units.get(HERO);
     if (me) {
@@ -461,7 +520,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     actors.update(wdt); moves.update(wdt);
     if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false; view.shakeOffset = fx.kit.shakeOffset; }
     fx.update(wdt);
-    dv.update(dt, me ? { x: me.x, z: me.z } : null);
+    place.update?.(dt, me, { actors, heightAt, S });
     drops.update(dt, me, { project: cam.project, showAll: IN.showAll });
     if (S.target && !S.units.has(S.target)) S.target = null;
     S.shown++;
@@ -478,7 +537,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
   async function prepare(say = () => {}) {
     const t0 = performance.now(), lag = app.lag;
     const tick = () => new Promise(r => requestAnimationFrame(() => r()));
-    const ids = [HERO, ...[...S.units.keys()].filter(id => id !== HERO), 'npc:scout'];
+    const ids = [HERO, ...[...S.units.keys()].filter(id => id !== HERO), ...npcs.map(n => 'npc:' + n.id), ...(place.bodyIds?.() || [])];
     const until = performance.now() + 40000;
     for (;;) {
       actors.budget(hero.x, hero.z);
@@ -495,22 +554,41 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     say('Painting the portraits', 0.88);
     for (let i = 0; i < 4; i++) { actors.update(1 / 30); await tick(); }   // posed at idle before the pictures
     const P0 = performance.now();
-    const heroA = actors.get(HERO), npcA = actors.get('npc:scout');
+    const heroA = actors.get(HERO);
     if (heroA?.body) {
       app.portraits.of('hero', heroA.body, { preset: 'party', expression: 'neutral' }, `${heroA.gearKey || ''}|true`);
       for (const mood of ['neutral', 'smile']) for (const open of [0, 0.4, 0.8]) app.portraits.of(`talk:hero:${mood}:${open}`, heroA.body, { preset: 'dialog', expression: mood, mouthOpen: open }, heroA.gearKey || '');
     }
-    if (npcA?.body) {
-      const moods = [...new Set(Object.values(app.talkData?.scout?.nodes || {}).flatMap(n => n.lines.map(l => l.mood || 'neutral')).concat('neutral'))];
-      for (const mood of moods) for (const open of [0, 0.4, 0.8]) app.portraits.of(`talk:scout:${mood}:${open}`, npcA.body, { preset: 'dialog', expression: mood, mouthOpen: open }, 'v1');
+    for (const n of npcs) {
+      const npcA = actors.get('npc:' + n.id); if (!npcA?.body) continue;
+      const moods = [...new Set(Object.values(app.talkData?.[n.talk]?.nodes || {}).flatMap(q => q.lines.map(l => l.mood || 'neutral')).concat('neutral'))];
+      for (const mood of moods) for (const open of [0, 0.4, 0.8]) app.portraits.of(`talk:${n.id}:${mood}:${open}`, npcA.body, { preset: 'dialog', expression: mood, mouthOpen: open }, 'v1');
     }
+    if (place.prepare) await place.prepare(say, { actors, tick });
     const kinds = new Map();
     for (const u of S.units.values()) if (u.hostile && !kinds.has(u.info.def) && actors.get(u.id)?.body?.group) kinds.set(u.info.def, actors.get(u.id).body.group);
     for (const [def, group] of kinds) app.portraits.of(`m:${def}`, { group }, { preset: 'party', background: ['#4a2a26', '#170d0c'] }, 'v1');
     lag?.note?.(`portraits ${Math.round(performance.now() - P0)} ms`);
     say('Opening the door', 0.94);
+    // every body in the shadow pass for the warm-up (actors.js lets only the near ones cast; a body walking into that
+    // circle would otherwise build its shadow shader in play)
+    // and every level of detail of every body shown for it too (a nearer level switched in later is a new shader)
+    const hidden = [];
+    for (const a of actors.actors.values()) a.root.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } if (o.isMesh) o.castShadow = true; });
     try { await view.warm(); } catch { /* a warm-up only */ }
-    for (let i = 0; i < 6; i++) { frame(1 / 60); await tick(); }   // a few real frames, the sim still asleep
+    for (const o of hidden) o.visible = false;
+    if (place.afterWarm) await place.afterWarm({ tick, say });
+    // every picture in the scene up on the graphics card now, hidden things too (a townsperson far away, a body not yet
+    // in view): an upload in play is a 100+ ms frame (round D2's first walk through Millbridge measured it)
+    const texs = new Set();
+    view.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) if (v?.isTexture) texs.add(v); });
+    let up = 0;
+    for (const t of texs) { try { view.renderer.initTexture(t); } catch { /* not ready */ } if (++up % 24 === 0) await tick(); }
+    lag?.note?.(`textures up ${texs.size}`);
+    // real frames, the sim still asleep, until the graphics card has caught up: ten smooth frames in a row (at most 4 s) —
+    // shaders still finishing on the card and pictures still uploading make their stall here, not in play (round D2)
+    { let calm = 0, last = performance.now(); const until = last + 4000;
+      for (let i = 0; calm < 10 && performance.now() < until; i++) { frame(1 / 60); await tick(); const n = performance.now(); calm = n - last < 40 && i > 5 ? calm + 1 : 0; last = n; } }
     S.prepareMs = Math.round(performance.now() - t0);
     lag?.note?.(`ready behind the curtain ${S.prepareMs} ms`);
     return S.prepareMs;
@@ -518,7 +596,16 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
 
   // ------------------------------------------------------------------ the page's handles
   const P = {
-    S, world, hero, char, npc, drops, cam, walk, input: IN, D: Dg, look, actors, fx,
+    S, world, hero, char, npc, npcs, place, drops, cam, walk, input: IN, D: place.D || null, look, actors, fx,
+    npcNear, spotNear,
+    /** The person under a screen point (their body, chest height), or null. */
+    npcAt(px, py) {
+      let best = null, bd = 46;
+      for (const n of npcs) { const p = cam.project(n.x, heightAt(n.x, n.z) + 1.1, n.z); if (!p.on) continue; const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = n; } }
+      return best;
+    },
+    /** A spot (the cellar door) under a ground point, or null. */
+    spotAt(g) { return g ? (place.spots || []).find(sp => Math.hypot(sp.x - g.x, sp.z - g.z) < sp.r + 0.5) || null : null; },
     frame, gearChanged, pickUp, rowOf,
     unitAt(px, py) {                                // the foe under a screen point (its body, chest height), or null
       let best = null, bd = 46;
@@ -542,7 +629,7 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     drink() { IN.potion = true; },
     state() {
       return {
-        name: S.name, zone: Z?.name, seed: S.seed, level: char.level, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x * 10) / 10, Math.round(hero.z * 10) / 10],
+        kind: S.kind, name: S.name, zone: S.zone?.name, seed: S.seed, level: char.level, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x * 10) / 10, Math.round(hero.z * 10) / 10],
         monsters: [...world.units.values()].filter(u => u.kind === 'monster' && u.alive).length, killed: S.killed, cleared: S.cleared, drops: drops.count(), dead: !!S.dead,
         target: S.target, bar: barFor(rules, char), cam: { ...cam.state },
       };
@@ -550,11 +637,11 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
     sheet: () => sheetOf(rules, char),
     dispose() {
       for (const id of [...S.units.keys()]) actors.drop(id);
-      actors.drop('npc:scout');
+      for (const n of npcs) actors.drop('npc:' + n.id);
       for (const t of tells.values()) t.h?.stop(); for (const p of pools.values()) p.h?.stop(); for (const h of rings.values()) h?.stop();
       drops.dispose(); ring.removeFromParent();
-      dv.dispose(); dv.root.removeFromParent();
-      view.afterWeather = null;
+      if (hero.potion && char.dm?.trip) char.dm.trip.flask = hero.potion.left;
+      place.dispose();
       app.walk = null;
     },
   };

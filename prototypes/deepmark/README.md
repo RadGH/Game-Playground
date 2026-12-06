@@ -1,18 +1,17 @@
 # Deepmark
 
-**Status:** 2026-12-06 round D1b (owner played it live: "It plays well and I like the way loot drops"): reports #277-#279
-fixed — everything is built behind the loading screen, the sim waits for the hero, no monster at or in sight of the way
-in, 4 s of arrival grace, the named elite deep and capped in the first zone, lighter packs, Send a lag report. Round 0
-(D0 + D1): a hero creator (8 classes, the real 3D hero), a cellar dug fresh for each visit (Dungeon Kit), Oathwild's own
-combat and spells from above, loot on the floor (slots by level, pools by level band, tiered affixes, +skills), bag,
-skills (a point a level, ranks, gear ranks on top), portraits in the unit frames and the talk window. Listing prepared
-(the lead publishes).
+**Status:** 2026-12-06 round D2 — **a new hero starts outdoors in Millbridge** (House Kit town from the world seed, a
+stream with a stone bridge, the Biome Kit's wood, townsfolk living their days), talks to the reeve (a task with **rewards
+to choose from**, all for your class), the smith (buy, sell, **gamble**), the healer (flask filled for nothing), and goes
+down the cellar door; dying wakes you in the chapel, a cleared cellar sends you back out by the waystone. Reports
+#280-#282 fixed (warnings vanish with a dead monster, bag drag and drop + off hand, single thin rarity borders). Earlier:
+D1b (everything built behind the loading screen), round 0 (top-down descent on Oathwild's rules, loot, ranks, portraits).
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
-depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight in (tests).
-**Next:** round D2 — the starting town outdoors (Millbridge) before the first cellar (owner 2026-12-06), then the
-character sheet, ranked passives and the rest of `docs/PLAN.md` §9.
-**Parked:** enchanting and item professions (owner); co-op (round D5, on Oathwild's server code); the endless depths
+depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge (tests); `?town=N` picks the world seed.
+**Next:** round D3 — the enchanter (disenchant, enchant: design in `data/enchanting.json`), the Mill Fields (first outdoor
+zone, moved from D2 for time), then the character sheet, ranked passives and the rest of `docs/PLAN.md` §9.
+**Parked:** item professions other than enchanting (owner); co-op (round D5, on Oathwild's server code); the endless depths
 (round D6, `docs/PLAN.md` §8).
 
 A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
@@ -35,6 +34,10 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | Portraits | `js/client/portraits.js` + Tabard `portrait.js` | the real models as pictures with the game's renderer, cached; hit flinch and low health are CSS |
 | HUD | `js/client/hud.js` | unit frames, skill bar (keys, cooldowns, ranks), draught, experience, numbers, level card, fallen panel, the phone's two sticks |
 | Windows | `js/client/ui.js` | Bag and gear (paper doll, bag, full card with compare + rolls), Skills (trees, ranks), Talk (both portraits, mouth moving), menu |
+| Millbridge (D2) | `js/rules/town.js`, `data/town.json`, `js/client/town.js` | the starting town from the world seed: House Kit streets, landmarks, square, bridge, cellar door + waystone (new kit pieces), stream (Water Kit), wood (Biome Kit + Tree Kit), named people, Schedule Kit townsfolk dressed by job |
+| Walking in the open | `js/rules/townwalk.js` | a 0.5 m grid over every collider, water blocked except the bridge deck (walked at its height), A* paths |
+| Trade, task, flask | `js/rules/shop.js`, `js/rules/journey.js`, `data/class-wants.json` | the smith's rack, Oathwild's prices, gambling (odds in data), the reeve's reward choice (class-wanted gear only), spare draughts, the healer; the trip on the save (task, draughts, world seed) |
+| One place runner | `js/client/play.js startPlace` | a cellar or a town: the same hero, sim, input, camera, bodies, loot; the place gives ground, sight, paths, people, spots |
 | Page | `js/client/main.js`, `index.html`, `css/deepmark.css` | title, hero creator, loading, every input, settings, controls, What's new, credits, Report a bug |
 
 Small options added to shared code, Oathwild unchanged (its rules + world tests: 650 pass): `oathwild/js/rules/spells.js`
@@ -45,7 +48,7 @@ exports `scalePower`; `classes.js castRow` asks `rules.rankLayer`; `client/rende
 
 Mouse: left click walks / attacks what is under it (hold to keep going, Shift = attack in place), right click = the
 chosen skill at the cursor (Shift-click a skill on the bar to choose it). Keys: WASD (W is up the screen), 1-6 skills,
-Space attack, Shift roll, Q draught, E pick up / talk, Alt every item name, I bag, K skills, Esc menu. Controller: left
+Space attack, Shift roll, Q draught, E pick up / talk / use (the cellar door), Alt every item name, I bag, K skills, R return to Millbridge from a cellar, Esc menu. Click (or tap) a person or their name to walk over and talk. Controller: left
 stick walks, right stick aims, RT attacks, X / Y / RB / LB / LT skills, B roll, A pick up, d-pad draught / bag /
 skills, Start menu. Phone: left stick walks, right stick aims and attacks (a tap swings at the nearest foe), skill bar
 above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu → Controls.
@@ -59,6 +62,15 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
   a point raises the cast row combat uses, tiers / prerequisites / points, gear ranks stack past the cap and never teach),
   Oathwild unchanged without the layer, zones (rising, floors, depths without a ceiling), generated dungeons
   (same seed = same brief, the boss is the strongest, the kit's checks pass), every tree skill is a real spell of its class.
+- `node --test prototypes/deepmark/tests/town.test.mjs` (D2, 9): same seed = same town; nothing grows on streets / water / spots;
+  every arrival reaches the cellar door and every named person (3 seeds), the bridge carries you; the smith's prices are
+  Oathwild's, gold in and out, a new rack each trip; draughts and the healer; quest rewards wanted + wearable for all 8
+  classes at levels 1 / 3 / 6 / 12; the task once; gambling (kinds by level, price by level, never plain, 300 crates);
+  the save round trip. `tests/telegraphs.test.mjs` (#280).
+- `node prototypes/deepmark/tests/town-flow.mjs [--desktop|--phone]` — the whole D2 loop in a browser (13 checks, 0
+  errors): reeve, smith (draught, buy card, gamble, sell), bag drag and drop, healer, cellar door → cellar → cleared →
+  waystone → reward, die → chapel, reload → Continue in town. Pictures in `shots/town/`.
+- `node prototypes/deepmark/tests/first-play.mjs [--start town|cellar]` — cold browser, 20 s, fails on a frame over 250 ms.
 - `node prototypes/deepmark/tests/look.mjs [--desktop|--phone]` — the browser look: title, creator, a descent, W walks up
   the screen, a fight, loot, bag, skills, talk with both portraits, menu, frame pacing; fails on any console error;
   shots in `shots/`, numbers in `shots/look-report.json`.

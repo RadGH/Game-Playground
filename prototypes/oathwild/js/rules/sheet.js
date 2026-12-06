@@ -256,7 +256,7 @@ export function sheetOf(rules, char, { form = null } = {}) {
     // D9: a full bar in combat.json stamina.refillSeconds at base, whatever its size (gear stamina regen makes it faster)
     staminaRegen: r2((base.staminaRegen + m('staminaRegen')) / Math.max(1, base.staminaRegen) * (rules.data.combat?.stamina?.refillSeconds > 0 ? maxStamina / rules.data.combat.stamina.refillSeconds : base.staminaRegen)),
     armor, magicResist, dodge, critChance, critDamage,
-    // block: only with a shield in the off hand (owner 2026-11-25: a passive chance like WoW, no button); gear and
+    // block: only with a shield in the off hand (owner 2026-11-25: a passive chance like classic MMOs, no button); gear and
     // passives add to the shield's own chance. blockBonus = what would add if a shield were held (for the sheet).
     // (Farhold's own weapon parry, `guard`, is not a block here: only a shield blocks)
     blockChance: shield ? Math.min(rules.data.combat.block.maxChance ?? 75, r2(shield.chance + blockBonus)) : 0,

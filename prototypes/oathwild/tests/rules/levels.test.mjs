@@ -115,7 +115,7 @@ test('respec at a shrine: points are cheaper than classes and attributes; both r
   assert.ok(classDef(rules, 'warrior'));
 });
 
-// owner 2026-11-27: XP like WoW but our own — 5+ levels below = nothing, 3+ above = capped at +25%, low levels get more,
+// owner 2026-11-27: XP like classic MMOs but our own — 5+ levels below = nothing, 3+ above = capped at +25%, low levels get more,
 // and a party is forgiving (every helper gets the full kill XP; a high friend may boost a low one)
 test('kill XP by level gap: grey 5 below, falling below, +25% cap from 3 above; low levels boosted; parties share nothing', async () => {
   const { killXp, levelGapFactor } = await import('../../js/rules/levels.js');

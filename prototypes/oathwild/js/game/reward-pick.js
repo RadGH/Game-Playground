@@ -1,4 +1,4 @@
-// Choose-your-reward rows (owner #216, 2026-12-01: "For these quests you pick a reward, just like WoW"). Pure: the talk
+// Choose-your-reward rows (owner #216, 2026-12-01: "For these quests you pick a reward, just like classic MMOs"). Pure: the talk
 // window draws one card per choice from this — the very item the quest will make (js/world/quests.js designed(), with
 // a fixed roll so the card is steady), its kind and slot, its stats, who it is made for, and whether YOU can wear it.
 //

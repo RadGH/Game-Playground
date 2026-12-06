@@ -26,7 +26,7 @@ test('every spell has 1-3 ranks and each rank is strictly stronger than the one 
   assert.deepEqual(bad, []);
 });
 
-test('some ranks add a new effect (WoW-style), not only bigger numbers', () => {
+test('some ranks add a new effect (classic MMO style), not only bigger numbers', () => {
   const withNew = Object.keys(rules.spells).filter(id => rules.spells[id].ranks.some(r => r.add));
   assert.ok(withNew.length >= 8, withNew.join(', '));
 });

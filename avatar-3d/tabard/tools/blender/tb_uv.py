@@ -1,4 +1,4 @@
-# Tabard step 2 — lay the body's texture out in WoW-style boxes (data/regions.json).
+# Tabard step 2 — lay the body's texture out in one box per body part (data/regions.json).
 #
 #   blender -b --python tb_uv.py -- <male|female>
 #

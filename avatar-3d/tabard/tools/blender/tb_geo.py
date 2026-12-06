@@ -1,11 +1,11 @@
-# Tabard step 2b — swap-in mesh pieces (WoW "geosets"): robe skirt, boot cuffs, gauntlet cuffs.
+# Tabard step 2b — swap-in mesh pieces ("geosets": a piece of the body swapped whole): robe skirt, boot cuffs, gauntlet cuffs.
 #
 #   blender -b --python tb_geo.py -- <male|female>        (edits build/<body>_uv.blend in place; safe to run again)
 #
 # Each piece is a ring of rings fitted to the body at rest (T-pose): at each height the body's own cross-section is
 # measured, and the ring sits a little outside it (the robe flares toward the hem). UVs unroll the ring into the
 # piece's box (data/regions.json "geosets"); bone weights: the robe blends from the pelvis at the waist to the
-# nearer thigh lower down (so it stretches with the stride, as WoW robes do); cuffs follow their calf / forearm.
+# nearer thigh lower down (so it stretches with the stride, as low-poly game robes usually do); cuffs follow their calf / forearm.
 import bpy, bmesh, json, math, os, sys
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

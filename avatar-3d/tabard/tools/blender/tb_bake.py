@@ -1,4 +1,4 @@
-# Tabard step 3d — project an aligned painting onto the posed body and bake it into the WoW-style atlas.
+# Tabard step 3d — project an aligned painting onto the posed body and bake it into the body's box atlas.
 #
 #   blender -b --python tb_bake.py -- <male|female> <outfit>
 #

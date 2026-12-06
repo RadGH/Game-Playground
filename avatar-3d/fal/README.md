@@ -21,7 +21,7 @@ metres; every model file is 1 m tall, scale the group by it), `weapon`, `offhand
 
 ## What this tests
 
-The owner wants WoW-style characters: very low poly, rich hand-painted textures, and above all **armour and weapons
+The owner wants classic low-poly MMO characters: very low poly, rich hand-painted textures, and above all **armour and weapons
 that can be swapped**. Meshy alone came out too realistic, and per-model prices add up. This folder checks whether
 the fal.ai model marketplace can make that look cheaply, end to end:
 redrawn reference picture → 3D model → rig → free animation clips → fitted, swappable armour → review page.
@@ -86,7 +86,7 @@ The Tripo rogue's hood has a thin stray strand along its rim (a Tripo glitch). E
 
 Owner: Tripo P1 is THE maker for enemies; models were ~4x too many triangles (target ≈3,000 per body, bosses and big
 ones ≈4,500, weapons 300–600); goblin heads tilt down while animating; the rogue's hood is see-through from inside;
-"NO MORE WISPS — make them elementals"; D&D / WoW-themed creatures for Wyrmroad first, then other games.
+"NO MORE WISPS — make them elementals"; classic fantasy creatures for Wyrmroad first, then other games.
 
 **Pipeline per enemy** (`tools/run-body.sh make <id> [triangles]` then `tools/run-body.sh rig <id>`):
 Codex front drawing (`refdraw.mjs`, new kind `enemy` = one front view, portrait; free) → Tripo P1 asked for the target
@@ -396,7 +396,7 @@ along Y first. `--tail-floor` ignores ground points in the last 20 % (a tail tip
 ## Honest notes
 
 - **Look:** Rodin's bodies are close to the redrawn pictures and read as stylized, painted game characters (big
-  hands and feet, painted shading baked into one texture), not photoreal. They are not WoW-low: ~7.7k triangles at
+  hands and feet, painted shading baked into one texture), not photoreal. They are not classic low-poly: ~7.7k triangles at
   the lowest useful Rodin setting (`4K Quad`). The armour and weapons (Trellis-2) look clearly hand-painted and chunky,
   close to the Codex pictures; texture detail is soft (each item gets about a quarter of a 1024 texture).
 - **Comparison (same picture, man):** Rodin $0.40, 7,746 triangles, clean A-pose, closest to the picture — picked.
@@ -408,12 +408,12 @@ along Y first. `--tail-floor` ignores ground points in the last 20 % (a tail tip
   hands stay open around a grip.
 - **Swappable armour worked on the two humans:** each piece is its own skinned mesh that follows the body's skeleton
   and hides what it covers; pieces mix freely (plate helm + leather chest + cloth legs …). Weak spots: robe and mail
-  skirts are weighted to the thighs, so they split between the legs when walking (WoW used separate skirt meshes);
+  skirts are weighted to the thighs, so they split between the legs when walking (classic low-poly games use separate skirt meshes);
   sleeves are rigid in the drawn A-pose angle, so arms can poke out of wide sleeves; some gloves sit a little
   crooked; plate legs are bulky.
 - **Goblin:** body, rig and clips are good. The armour was drawn for humans: on the goblin chest pieces reach the
   floor and the helms are huge. Goblin gear needs goblin-shaped pictures (one $0.30 sheet per four pieces).
-- **Not the WoW texture-paint approach:** this test uses separate meshes for every piece (one draw call each); the
+- **Not the painted-texture-boxes approach (Tabard's):** this test uses separate meshes for every piece (one draw call each); the
   painted-on-body approach is what the free Tabard trial (`avatar-3d/tabard/`) explores.
 
 ## Files

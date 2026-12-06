@@ -9,7 +9,7 @@
 //
 // Why the scaling (Guessed, world builder 2026-11-23, owner may overrule): the rules core tunes camp bosses for
 // groups (champion numbers x1.5); a lone hero at the boss's level loses every boss fight in the bot runs. Owner
-// ruling "1-10 players" + "a lot like Skyrim" → a boss scales with the heroes near it: one hero meets a smaller
+// ruling "1-10 players" + "a lot like big single-player RPGs" → a boss scales with the heroes near it: one hero meets a smaller
 // boss, five or more meet the full one. Normal monsters are already beatable alone and are left alone.
 // This is the ONE place the factor is applied (lessons rule 33). The Barrow King also weakens when the group has
 // lit the three seal-stones (main quest), `encounters.weaken`.

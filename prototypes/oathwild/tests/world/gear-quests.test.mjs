@@ -2,7 +2,7 @@
 // Owner #216 (2026-12-01): "Redesign starting side quests and add new ones where necessary, so that by act 3 you could
 // have taken enough quests to get a full set of gear. … they each reward a type of gear (head: plate, mail, leather,
 // cloth versions). They should be pre-designated to fit common character builds … There should be a weapon quest early
-// on, and another one at the end of act 3 to get a stronger weapon. For these quests you pick a reward, just like WoW."
+// on, and another one at the end of act 3 to get a stronger weapon. For these quests you pick a reward, just like classic MMOs."
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

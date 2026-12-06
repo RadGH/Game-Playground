@@ -476,7 +476,7 @@ Throne with the Deep King). Shrines are waypoints across regions (found once, tr
 | `js/world/regions/books.js`, `boot-all.js` | ONE quest book for the world (every room and the page know every quest; people/objects stay in their region; markers carry the region); the server boots every region at start |
 | `server/hub.js` | One room per region per world (`code` = home, `code~region`), sharing quests, flags, shrines and found places by reference; travel moves the player's seat; a rejoin returns to the region; region rooms save their own record + write the shared parts into the world record |
 | `js/client/place.js`, `loading.js`, `css/loading.css`, `img/loading/*.webp` | The page swaps to any region's place behind the loading screen (built once, kept); the play screen restarts on a region change |
-| XP (`data/levels.json`) | WoW-like but ours: 5+ levels below = no XP, −20% a level below, +8.3% a level above up to +25%; levels 1-6 ×2.2…1.15; every party helper gets the full XP |
+| XP (`data/levels.json`) | Like classic MMOs but ours: 5+ levels below = no XP, −20% a level below, +8.3% a level above up to +25%; levels 1-6 ×2.2…1.15; every party helper gets the full XP |
 
 Tests: `tests/net/regions.test.mjs` (travel core with a stand-in region), `tests/net/ashfield.test.mjs` (Vale → Ashfield →
 Catacombs → back, the blocked shortcut, open graves), `tests/world/graveyard.test.mjs`, `tests/world/dungeon.test.mjs`.

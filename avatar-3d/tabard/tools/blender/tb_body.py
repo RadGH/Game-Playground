@@ -1,4 +1,4 @@
-# Tabard step 1 — reshape a Quaternius CC0 base body into a softer, low-poly, WoW-proportioned body.
+# Tabard step 1 — reshape a Quaternius CC0 base body into a softer, low-poly body with heroic proportions.
 #
 #   blender -b --python tb_body.py -- <male|female>
 #

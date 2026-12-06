@@ -1,4 +1,4 @@
-// A shield blocks by itself (owner 2026-11-25, live report #126: "block should be auto chance, more like WoW"): with a
+// A shield blocks by itself (owner 2026-11-25, live report #126: "block should be auto chance, more like classic MMOs"): with a
 // shield in the off hand, physical blows from the front are blocked at about the sheet's chance and lose the shield's
 // share; from behind, without a shield, or with a quiver, never. No block button exists any more.
 import { test } from 'node:test';

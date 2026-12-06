@@ -1,4 +1,4 @@
-// Trees are BIG (owner 2026-11-24: "Think Skyrim or WoW, trees 10-15 times taller than you. That's a tree. Trees aren't
+// Trees are BIG (owner 2026-11-24: "Think big fantasy RPGs, trees 10-15 times taller than you. That's a tree. Trees aren't
 // just 3x taller than a person. Big trees better." — lessons rule 76) and drawn with big leaf clumps, never tiny leaves
 // ("no small leaves — see Thousandvale": the storybook trees). Checked on the scatter every machine builds.
 import { test } from 'node:test';

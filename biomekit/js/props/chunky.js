@@ -1,6 +1,6 @@
 // Biome Kit — CHUNKY rocks (round 2, 2026-11-30, lead: "the big boulders/outcrops/arch read as smooth blobs … facets/
 // strata, cracks or ledges, a colour variation between faces, a darker base and moss/lichen patches by normal, so they
-// look like the chunky stylised rocks in a WoW-like game").
+// look like the chunky stylised rocks in a classic MMO-style game").
 //
 // How: highdef-3d's rockCore makes the noisy lump (and its darker base and crevices); then it is CHISELLED — a few big
 // planes slice off its sides and top, so it gets broad flat faces and hard edges instead of a potato's skin; a couple of

@@ -487,6 +487,9 @@ function basicAttack(world, u, input) {
     fireBolt(world, u, row, dir, { powerRange: s.ranged, speed: C.projectile.arrow, basic: true, shot: weapon.subtype || weapon.baseKey || 'bow' });
     return;
   }
+  const off = u.char.gear?.offhand;
+  const dual = !!(off?.type === 'weapon' && off.weaponCategory !== 'magic' && s.offhand);
+  if (dual) { dualSwing(world, u, input, { weapon, off, haste, power, dir }); return; }
   const t = swingTiming(weapon || null, u.swingStep, 1 / haste);   // (a time factor, as above)
   const st = strikeAt(weapon || null, u.swingStep);
   u.swingStep = (u.swingStep + 1) % Math.max(1, st.of || 1);
@@ -504,13 +507,48 @@ function basicAttack(world, u, input) {
   emit(world, { t: 'swing', who: u.id, hitIn: contact });
   if (contact > 0) schedule(world, contact, { type: 'cone', caster: u.id, row, dir, powerRange: s.melee, basic: true });
   else coneHit(world, u, row, dir, { powerRange: s.melee, basic: true });
-  // a weapon in the off hand strikes right after, for Farhold's off-hand share of its own dice
-  const off = u.char.gear?.offhand;
-  if (off?.type === 'weapon' && off.weaponCategory !== 'magic' && s.offhand) {
-    const os = strikeAt(off, 0);
-    schedule(world, contact + 0.15, { type: 'cone', caster: u.id, row: { ...row, mult: (os.damage || 1) * OFFHAND_DAMAGE * power, reach: Math.max(os.reach, row.reach) }, dir, powerRange: s.offhand, basic: true });
-  }
   offWand(world, u, dir, input.attackAt || null, power, contact + 0.15);
+}
+
+/**
+ * Report #270 (owner 2026-12-05: "Dual wield rogue attacks way so fast lol"): two blades no longer strike twice on
+ * every main-hand swing (two daggers were 3.9 swings and 7.8 hits a second). The hands TAKE TURNS, classic-MMO style:
+ * each hand swings on its own clock — its weapon's time × combat.json dualWield.handPace, never quicker than
+ * dualWield.minHandSeconds (both ÷ attack speed) — and the off hand comes half a swing after the main hand. A slower
+ * hand hits harder by the same factor (its time ÷ the weapon's own time), so each hand keeps its weapon's damage a
+ * second; the off hand deals Farhold's OFFHAND_DAMAGE share. Two blades therefore stay about level with a two-hander
+ * (tests/rules/dual-wield.test.mjs pins it), with one clip per blow: the 'swing' event names the hand.
+ */
+export function dualHandTime(world, weapon, step, haste) {
+  const D = CF(world.rules).dualWield || {};
+  const t = swingTiming(weapon, step, 1 / haste);
+  const own = Math.max(0.2, t.every);
+  const hand = Math.max(own * (D.handPace ?? 2), (D.minHandSeconds ?? 1) / haste);
+  return { own, hand, heavy: hand / own };
+}
+
+function dualSwing(world, u, input, { weapon, off, haste, power, dir }) {
+  const C = CF(world.rules), s = u.sheet;
+  const isOff = !!u.dualOff;
+  const item = isOff ? off : weapon;
+  const step = isOff ? (u.offStep || 0) : u.swingStep;
+  const ht = dualHandTime(world, item, step, haste);
+  const st = strikeAt(item, step);
+  if (isOff) u.offStep = (step + 1) % Math.max(1, st.of || 1); else u.swingStep = (step + 1) % Math.max(1, st.of || 1);
+  u.dualOff = !isOff;
+  // half this hand's clock until the other hand swings: each hand's own swing comes round every `hand` seconds
+  const gap = ht.hand / 2;
+  u.swingAt = world.t + gap;
+  const front = (C.kite?.meleeFrontDegrees ?? 180) * Math.PI / 180;
+  const share = isOff ? OFFHAND_DAMAGE : 1;
+  const row = { mult: (st.damage || 1) * ht.heavy * share * power, element: 'physical', reach: st.reach + (s.reachBonus || 0), arc: Math.min(Math.max(st.arc, 0.6), front) * 2, pen: st.pen || 0, applies: [], front: true };
+  if (isOff) row.reach = Math.max(row.reach, strikeAt(weapon, 0).reach + (s.reachBonus || 0));   // the off blade fights at the main blade's reach
+  const SC = C.swingContact || {};
+  const contact = round2(Math.max(0, Math.min(SC.seconds ?? 0, (SC.share ?? 0.5) * gap)));
+  emit(world, { t: 'swing', who: u.id, hitIn: contact, hand: isOff ? 'off' : 'main' });
+  const powerRange = isOff ? s.offhand : s.melee;
+  if (contact > 0) schedule(world, contact, { type: 'cone', caster: u.id, row, dir, powerRange, basic: true });
+  else coneHit(world, u, row, dir, { powerRange, basic: true });
 }
 
 /** Report #238: a wand in the off hand fires its own style `after` s after the main hand's attack, for the off hand's

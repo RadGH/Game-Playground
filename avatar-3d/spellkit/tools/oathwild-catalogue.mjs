@@ -44,6 +44,8 @@ function soundsOf(id, row, delivery) {
   // weapons: the swing, the blow, a crit-heavy thud for the big ones
   if (weapon) { s.windup = 'melee.swing'; s.cast = /shot|arrow|volley|bolt/.test(name) ? 'arrow.shot' : 'melee.swing'; s.impact = (row.knock?.down || 0) >= 1.5 ? 'melee.crit' : 'melee.hit'; if (s.travel) s.travel = 'arrow.shot'; }
   if (/whirl|spin|blade dance|knife storm|sword storm|flurry|steel/.test(name)) s.cast = 'blade.whirl';
+  // report #271: thrown knives whirl off the body, fly, and thud into what they meet
+  if (/fan of knives/.test(name)) { s.cast = 'blade.whirl'; s.travel = 'arrow.shot'; s.impact = 'arrow.hit.flesh'; }
   if (delivery === 'charge') { s.cast = 'fire.whoosh'; s.travel = 'travel.step'; }
   if (delivery === 'leap') { s.cast = 'travel.step'; s.impact = (row.radius || 0) >= 5 ? 'quake.rumble' : weapon ? 'melee.crit' : s.impact; }
   if (delivery === 'summon') { s.impact = /wolf|wolves|pack/.test(name) ? 'wolf.howl' : /bear|imp|demon|beast|spirit/.test(name) ? 'beast.growl' : s.impact; }

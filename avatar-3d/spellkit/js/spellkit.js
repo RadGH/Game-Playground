@@ -1,5 +1,5 @@
 // Spell Kit — layered, phased spell visuals for three.js games (owner 2026-11-23: "more elaborate spell effects like
-// in WoW": hands that light up while you aim, ground spells with a projected rune, a rising see-through wall and many
+// in [a classic MMO]": hands that light up while you aim, ground spells with a projected rune, a rising see-through wall and many
 // textured emitters, and real impacts).
 //
 //   import { createSpellKit } from '../../avatar-3d/spellkit/js/spellkit.js';

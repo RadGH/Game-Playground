@@ -175,6 +175,9 @@ export function createBattle(opts) {
     // enemy group nearest this group's centre
     let foe = null, fd = Infinity;
     for (const o of groups) { if (o.side === g.side || o.order === 'rout') continue; const oc = o.hero ? (o.heroS.alive ? { x: o.heroS.x, z: o.heroS.z } : null) : groupCentre(o); if (!oc) continue; const d = Math.hypot(oc.x - c.x, oc.z - c.z); if (d < fd) { fd = d; foe = oc; } }
+    // report #276 (owner 2026-12-05: "4 foes ran away. My troops set to charge stand still"): with every foe group
+    // running, a charge (or an advance) rides down the nearest fleeing one instead of standing where it is
+    if (!foe && (g.order === 'charge' || g.order === 'advance')) for (const o of groups) { if (o.side === g.side || o.hero) continue; const oc = groupCentre(o); if (!oc) continue; const d = Math.hypot(oc.x - c.x, oc.z - c.z); if (d < fd) { fd = d; foe = oc; } }
     // AI riders hunt an enemy captain in reach (a hero picking a band apart from horseback is ridden down: F1.10)
     if (g.ai && g.def.mount && g.order !== 'rout') { let hd = 70, hz = null; for (const h of heroes) { if (h.side === g.side || !h.alive) continue; const d = Math.hypot(h.x - c.x, h.z - c.z); if (d < hd) { hd = d; hz = h; } } if (hz) { foe = { x: hz.x, z: hz.z }; fd = hd; g.hunt = hz.i; } else g.hunt = -1; }
     if (g.ai && g.order === 'hold' && foe && fd < (g.def.range ? g.def.range * 0.9 : 30)) g.order = g.def.range ? 'hold' : 'charge';
@@ -458,9 +461,12 @@ export function createBattle(opts) {
       for (const s of soldiers) if (s.side === side) { if (s.fled) f++; else if (s.alive) a++; else d++; }
       return { alive: a, dead: d, fled: f };
     });
-    const heroDown = hero && !hero.alive;
-    if (sides[1].alive === 0) return { winner: SIDE_PLAYER, sides };
-    if (sides[0].alive === 0 || (heroDown && sides[0].alive - 0 === 0)) return { winner: SIDE_FOE, sides };
+    // report #276 (owner 2026-12-05: "4 foes ran away … The round should have ended"): the classic army-game rule — a
+    // side whose every remaining soldier is running (its groups routed) has lost the field; the runners just escape.
+    // A hero never routs: a side with its captain still up fights on.
+    const fighting = side => soldiers.some(s => s.side === side && s.alive && !s.fled && (s.hero || groups[s.g].order !== 'rout'));
+    if (sides[1].alive === 0 || !fighting(SIDE_FOE)) return { winner: SIDE_PLAYER, sides, ...(sides[1].alive ? { routed: sides[1].alive } : {}) };
+    if (sides[0].alive === 0 || !fighting(SIDE_PLAYER)) return { winner: SIDE_FOE, sides, ...(sides[0].alive ? { routed: sides[0].alive } : {}) };
     return null;
   }
   /** A fingerprint of the whole battle (determinism tests, server ↔ client drift checks). */

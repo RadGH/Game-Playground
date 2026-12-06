@@ -8,7 +8,7 @@
   "specialtyMaxLevel": 5,
   "barSlots": 8,
   "_starterDoc": "`starter` on a base class: Emberveil base keys a new character of that class starts wearing (normal, medium quality, item level 1).",
-  "_dualDoc": "`dualWield: true` on a class: its characters may hold a second one-handed weapon in the off hand (game-standards §5b — which classes may is data). The Two-Weapon Fighting talent grants it to anyone. The off-hand weapon strikes right after each main-hand swing for Farhold's OFFHAND_DAMAGE share of its own dice (js/rules/combat.js)."
+  "_dualDoc": "`dualWield: true` on a class: its characters may hold a second one-handed weapon in the off hand (game-standards §5b — which classes may is data). The Two-Weapon Fighting talent grants it to anyone. The two hands take turns (report #270, js/rules/combat.js dualSwing, combat.json dualWield): each on its own clock, the off hand half a swing behind, for Farhold's OFFHAND_DAMAGE share of its own dice."
  },
  "classes": {
   "warrior": {

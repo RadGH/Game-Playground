@@ -6,7 +6,7 @@
 **Next (recipes):** a recipe per Oathwild / Wyrmroad starter spell so a game swaps its hand-wired cast code for `playRecipe`; line and cone deliveries. **Parked:** server-driven bolts (`missile(…, { track })`, every Oathwild bolt) fly the server's path, so a volley's own curves show in the Lab and `kit.cast` only; soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
 
 Layered, phased spell visuals for three.js games, after the owner's brief (2026-11-23, "more elaborate spell effects
-like in WoW"):
+like in [a classic MMO]"):
 
 1. **Wind-up** — while you aim, the caster's hands light up in the element: flames licking round the hand bones,
    motes gathering in, a glow, a flickering light. A targeting indicator shows where the spell will land.
@@ -348,8 +348,8 @@ paintings (warped frame by frame) by `cut-sheets.py`. `procedural.py` keeps a dr
 
 ## 2026-11-30 round — owner feedback
 
-> "Spell Lab: We are missing a section for area effect spells like Blizzard and Flamestrike (wow) equivalents, and
-> particle emitters like frost orb from diablo 2. Also for the Breath / spray cone, there is a circular effect that
+> "Spell Lab: We are missing a section for area effect spells like [a falling blizzard and a flame strike], and
+> particle emitters like [a spinning frost orb that sheds shards]. Also for the Breath / spray cone, there is a circular effect that
 > doesn't make sense because it goes behind the character. Can you make it so it automatically casts a spell when you
 > click on it? Because I have to scroll down to click to cast, adds extra delay. Chain Lightning causes little spheres
 > along the line it draws each with its own circle, can you remove that and just keep the lightning effect except for

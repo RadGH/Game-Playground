@@ -1,6 +1,6 @@
 # Tree Kit — Oathwild's trees, built from parts, in one wind
 
-**Status:** prototype, in the game and ready for other games. Round 3 (2026-11-30, owner, with a WoW forest picture:
+**Status:** prototype, in the game and ready for other games. Round 3 (2026-11-30, owner, with a picture of a painted fantasy forest:
 *"this is how trees should look … Fantasy"*): 57 species (fruit trees, bushes, giants, biome trees), every species its own
 painted leaf, forked fantasy crowns, pointed conifers, states (sapling … ancient, bare, dead, stump, fallen, log), seasons and
 snow, falling leaves and leaf piles, 17 real-world biomes, and a Matrix view of all of it. **Round 4 (2026-11-30): softer
@@ -365,7 +365,7 @@ like made of jello … Spruce … 17k triangles … why so dense"*; then *"there
 
 Owner: *"for our trees the shadows are a bit too strong and I'm not sure why. There are too many shadows even at the tops
 of the trees sometimes and that's not realistic … The shadows seem to be flat images rather than boxes of flat planes that
-form spheres like in the World of Warcraft screenshot."*
+form spheres like in the [reference] screenshot."*
 
 **Why it happened (two causes, one made worse by a third).**
 1. *A tuft looked up its shadow at one point — its middle.* A leaf tuft is a picture turned to face the camera; three.js

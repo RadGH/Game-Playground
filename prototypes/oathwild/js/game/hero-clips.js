@@ -18,6 +18,25 @@ export const CAST = { orb: 'orbCast', tome: 'castBook', wand: 'castPoint', staff
 /** The bow clip starts here (s): near full draw, so its loose (1.7 s) comes 0.12 s after the server fires the arrow. */
 export const BOW_FROM = 1.58;
 
+/** Two blades (report #270): the clip of each hand's blow — the server's hands take turns ('swing' event `hand`). */
+export const DUAL_HAND = { dual: ['dualR', 'dualL'], daggers: ['dualStabR', 'dualStabL'] };
+
+/**
+ * The basic-attack clip for the next blow of `chain`: a two-blade chain plays the named hand's blow (with no hand named
+ * the two alternate); any other chain rotates through its clips. `st` = { n } (the hero's counter, moved on).
+ */
+export function handClip(chain, hand, st) {
+  const list = CHAINS[chain]; if (!list) return null;
+  if (DUAL_HAND[chain]) {
+    const i = hand === 'off' ? 1 : hand === 'main' ? 0 : (st.n || 0) % 2;
+    st.n = i + 1;
+    return DUAL_HAND[chain][i];
+  }
+  const c = list[(st.n || 0) % list.length];
+  st.n = (st.n || 0) + 1;
+  return c;
+}
+
 /** { main, off, chain } for worn item ids (items = Tabard data items: their names help weaponKind). */
 export function heldKinds(mainId, offId, items = {}) {
   const main = mainId ? weaponKind(mainId, items[mainId]?.name) : null, off = offId ? weaponKind(offId, items[offId]?.name) : null;

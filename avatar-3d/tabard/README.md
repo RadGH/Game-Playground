@@ -221,7 +221,7 @@
 > draw call; compressing the animation file.
 
 The owner's brief (2026-11-22): "I especially emphatically do require models be able to equip armor and weapons. I
-would prefer World of Warcraft style, extremely low poly with rich textures and transparency and projected textures."
+would prefer [classic MMO] style, extremely low poly with rich textures and transparency and projected textures."
 Then: "Let's regrettably try quaternius again. I just don't like those models or animations, they are too muscular.
 Give it a shot and see what you can do for free. Create it as a new model page with comparisons."
 
@@ -237,14 +237,14 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    chest = torso upper + upper arms, legs = torso lower + upper legs, hands = forearms + hands, feet = shins + feet.
    `js/tabard.js` paints the texture on a canvas: the bare skin, then each worn item's boxes copied from its outfit
    painting. Swapping gloves re-copies four boxes; the mesh never changes.
-2. **Swap-in pieces** (WoW calls them geosets) inside the body file: a robe skirt, fold-down boot cuffs, flared
+2. **Swap-in pieces** (classic MMOs call them geosets) inside the body file: a robe skirt, fold-down boot cuffs, flared
    gauntlet cuffs. Items turn them on (`geosets`) or force them off (`hides`: a robe hides boot cuffs). They have
    their own boxes in the same texture and borrow their paint from the nearest painted body point (cuffs from a
    little further down the limb, where the painted boot top or glove is; the robe hem from higher up the shin).
 3. **Props on bones** (built from a variant table — `WORKFLOW.md` §2b): greathelm (plain / winged / horned), visored
    bascinet, nasal helm, kettle helm, leather cap, hood, mail coif, circlet, wizard hat, pauldrons (plate / spiked /
    leather), capes, round / kite / tower / heater shields, tabards (slot `tabard`: a front flap only — the footman's
-   "bottom tabard" over pure mail legs —, front + back flaps, or a full WoW-style tabard: chest + back panels on the
+   "bottom tabard" over pure mail legs —, front + back flaps, or a full classic MMO-style tabard: chest + back panels on the
    chest bone plus the belt flaps; Tower (blue, white tower) and Stag (crimson, golden stag) designs; the flaps swing
    out of the legs' way), plus every fal.ai weapon (`fal:<id>`, §2c; staffs / spears / two-handers held at a right
    angle to the forearm with the elbow bent to carry them, oversized heads shrunk above the fist). The first ones:

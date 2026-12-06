@@ -1,6 +1,10 @@
 {
   "_doc": "Oathwild's spell LOOKS: which Spell Kit visual each spell uses (`spells`: id -> visual id or { visual, school, scale }; `fallback` by '<kind>:<element>' for spells added later). The visuals themselves live in the kit (avatar-3d/spellkit/data/visuals.json, K10 2026-12-04): \"kitVisuals\": true merges them in (avatar-3d/spellkit/js/visuals-data.js). `visuals` here = Oathwild-only visuals (none today; data/swing-visuals.json's swing looks join them at load, render/fx.js). Mapping written by avatar-3d/spellkit/tools/map-spells.mjs.",
   "kitVisuals": true,
+  "knifeFans": {
+    "_doc": "Report #271 (owner 2026-12-05: 'Fan of Knives should actually create knives that shoot outward'): spells drawn as a ring of real thrown knives (js/client/render/knife-fan.js) flying out to the spell's true radius in `seconds`, tumbling `spin` radians a second, `size` x a 0.36 m throwing knife. The spell's own visual still adds the sparks where they stop.",
+    "fan_of_knives": { "knives": 12, "seconds": 0.28, "spin": 26, "size": 1.6 }
+  },
   "visuals": {},
   "spells": {
     "arcane_blast": {"visual": "breath_cone", "school": "arcane", "scale": 1.3},

@@ -84,7 +84,7 @@ existing shape is **one props.json entry + one items.json entry, no code**:
 
 **Tabards (round 4, 2026-11-23).** Slot `tabard` (between chest and hands in the dressing room). Three kinds of item:
 front flap only (`only: ["front"]` — the footman's "bottom tabard", a reverse cloak), front + back flaps, and the
-full WoW-style tabard (`attach: [<top>, <flaps>]` — chest + back panels on spine_03, flaps on the pelvis, so the chest
+full classic MMO-style tabard (`attach: [<top>, <flaps>]` — chest + back panels on spine_03, flaps on the pelvis, so the chest
 panel follows the torso). Shapes come from `torso_fit()` in tb_prop.py: rays from the front and the back of BOTH
 bodies (the woman scaled by torso length, as her socket scales the prop) and `drape()` hangs each row straight down
 from whatever bulges above it (chest, bust, belly, seat) — cloth never dips back in under a bulge, and each row spans
@@ -378,7 +378,7 @@ townsfolk, Wyrmroad's high-detail heroes) and `avatar-3d/fal/js/fal.js` (monster
   (`tests/qa-held-shots.mjs`: both bodies, idle + attack; an item that names the fal id — `bow_horn`, `mace_thornhead` —
   is worn by that name).
 - Rules learned (2026-12-03, first round, all 43): **build them chunky** — the code-built pieces came out slimmer than
-  the fal originals at the same length (bows, bone club, warhammer head, totem skull, crossbow stock); a WoW-style weapon
+  the fal originals at the same length (bows, bone club, warhammer head, totem skull, crossbow stock); a classic MMO-style weapon
   reads by its head and its thickness, so start heads ~1.3× and shafts 2.5–3 cm across. Check the clay sheet
   (`ref/prop_<id>/base.png`) before painting: a reshape after painting means a repaint (the bake refuses a painting made
   for another shape: "expected sequence size"). Codex paints one prop in ~5 min; two painters in parallel are fine (not a
@@ -1189,7 +1189,7 @@ Write each finding into the round's checklist, fix, rebuild, re-run. Send the ow
 - Alone, with a check: holes, see-through, poke-through, paint on the wrong part, props floating or inside the body,
   proportions against a written target.
 - With a hint: whether proportions/posture *look* right — needs the owner's reference turned into numbers.
-- Only the owner: taste ("too muscular", "WoW enough"). That is what the page's feedback button is for.
+- Only the owner: taste ("too muscular", "[classic MMO] enough"). That is what the page's feedback button is for.
 
 ## Known limits (round 2, 2026-11-22; round 5 status 2026-12-01)
 - One-piece robe: a running heel kick / deep lunge still shows the ankle through the back (ceilings in qa-poke.mjs).

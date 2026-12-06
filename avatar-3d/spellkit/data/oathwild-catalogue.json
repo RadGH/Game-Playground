@@ -135,7 +135,7 @@
   },
   "explosive_arrow": { "name": "Explosive Arrow", "element": "fire", "kind": "ground", "delivery": "ground", "visual": "fireball", "shape": { "radius": 4, "range": 28, "delay": 0.4 }, "windup": { "seconds": 0.3 }, "icon": { "glyph": "spell-explosive-arrow", "element": "fire" }, "sounds": { "windup": "fire.crackle", "cast": "spell.fire.launch", "impact": "explosion.small", "travel": "spell.fire.travel" }, "classes": [{ "cls": "ranger", "level": 2 }]
   },
-  "fan_of_knives": { "name": "Fan of Knives", "element": "physical", "kind": "self", "delivery": "nova", "visual": "whirlwind", "scale": 1.1, "shape": { "radius": 6 }, "windup": { "seconds": 0.25 }, "icon": { "glyph": "dagger", "element": "physical" }, "sounds": { "windup": "melee.swing", "cast": "melee.swing", "impact": "melee.hit" }, "classes": [{ "cls": "rogue", "level": 1 }]
+  "fan_of_knives": { "name": "Fan of Knives", "element": "physical", "kind": "self", "delivery": "nova", "visual": "whirlwind", "scale": 1.1, "shape": { "radius": 6 }, "windup": { "seconds": 0.25 }, "icon": { "glyph": "dagger", "element": "physical" }, "sounds": { "windup": "melee.swing", "cast": "blade.whirl", "impact": "arrow.hit.flesh", "travel": "arrow.shot" }, "classes": [{ "cls": "rogue", "level": 1 }]
   },
   "final_blow": { "name": "Final Blow", "element": "physical", "kind": "ground", "delivery": "leap", "visual": "leap_slam", "school": "physical", "shape": { "radius": 6, "range": 16 }, "windup": { "seconds": 0.3 }, "icon": { "glyph": "physical-leap", "element": "physical" }, "sounds": { "windup": "melee.swing", "cast": "travel.step", "impact": "quake.rumble" }, "classes": [{ "cls": "bladesworn", "level": 5 }]
   },

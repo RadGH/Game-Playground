@@ -15,7 +15,7 @@
 import { addAnims } from '../../../../../avatar-3d/tabard/js/anims-extra.js';
 import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
 import { loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
-import { CHAINS, heldKinds as kindsOf, wantedClips, styleFor, BOW_FROM } from '../../game/hero-clips.js';
+import { CHAINS, heldKinds as kindsOf, wantedClips, styleFor, handClip, BOW_FROM } from '../../game/hero-clips.js';
 export { BOW_FROM };
 
 let STROKES = null, STROKES_NOW = {};
@@ -57,11 +57,16 @@ export async function giveExtras(t) {
 /** After a gear change: build the new chain ahead. */
 export function rewarm(t) { if (t?._extra) t._extra.warm(wanted(t)).catch(() => {}); }
 
-/** The next basic-attack clip for this hero (rotates through its chain), or null (keep the game's own). */
-export function nextAttack(t) {
+/**
+ * The next basic-attack clip for this hero (rotates through its chain), or null (keep the game's own). Two blades
+ * (report #270): the server's hands take turns and each 'swing' names its hand — the main hand plays the chain's
+ * right-hand blow, the off hand the left-hand one (hero-clips DUAL_HAND); with no hand named (my own key press) they
+ * alternate.
+ */
+export function nextAttack(t, hand = null) {
   const x = t?._extra; if (!x) return null;
-  const list = CHAINS[heldKinds(t).chain]; if (!list) return null;
-  const c = list[t._ow.n++ % list.length];
+  const chain = heldKinds(t).chain, list = CHAINS[chain]; if (!list) return null;
+  const c = handClip(chain, hand, t._ow);
   return x.clipFor(c) ? c : list.find(n => x.clipFor(n)) || null;   // a clip not built yet: one that is
 }
 /** The clip for one of moves.js's styles on this hero, or null (keep the library clip). */

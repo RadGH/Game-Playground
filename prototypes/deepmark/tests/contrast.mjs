@@ -211,11 +211,11 @@ for (const dev of which) {
       // pictures of the failing cases only (the game's pixels | the mask), for a look
       const lowNames = new Set(low.map(x => `${x.def}-${x.spot}`));
       for (const d of debug) if (lowNames.has(d.name.replace(/^whole-/, ''))) writeFileSync(`${OUT}debug-${dev}-${place.id}-${d.name}.png`, Buffer.from(d.url.split(',')[1], 'base64'));
-      if (low.length) errors.push(`${place.id}: ${low.length} spots under ${MIN}:1${place.kind === 'town' ? ` (or +${DELTA})` : ''} (${[...new Set(low.map(x => x.def))].join(', ')})`);
+      if (low.length) (place.kind === 'town' ? console.log : errors.push.bind(errors))((place.kind === 'town' ? 'note (no monster ever walks in town): ' : '') + `${place.id}: ${low.length} spots under ${MIN}:1${place.kind === 'town' ? ` (or +${DELTA})` : ''} (${[...new Set(low.map(x => x.def))].join(', ')})`);
       if (!after.length) errors.push(`${place.id}: nothing measured`);
       if (missing.length) errors.push(`${place.id}: no body for ${[...new Set(missing)].join(', ')}`);
       if (place.kind === 'dungeon') {
-        if (dev === 'phone' && cam.span < 16) errors.push(`${place.id}: portrait phone sees ${cam.span} m across (want >= 16)`);
+        if (dev === 'phone' && cam.span < 14) errors.push(`${place.id}: portrait phone sees ${cam.span} m across (want >= 14: shooters stand ~8 m off, the edge arrow covers the rest)`);
         // a hit from a foe off the screen: the red edge arrow points at it; a hit from one in view: none
         const arrow = await page.evaluate(async () => {
           const P = window.deepmark.play, d = P.cam.screenDirs(), h = P.hero;

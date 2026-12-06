@@ -11,6 +11,9 @@ import { execFileSync } from 'node:child_process';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), N = +arg('n', 48), RUNS = +arg('runs', 2);
+// O15: --o15 compares beards with volume + hair extras off (before) and on (after), textures shared both times, with the
+// men in beards and everyone in a hair extra (&beards=1)
+const O15 = process.argv.includes('--o15');
 
 /** Chrome-family processes now: pid → private bytes (Windows). The browser's own are the ones that appear after launch. */
 function chromeProcs() {
@@ -22,16 +25,17 @@ function chromeProcs() {
 }
 const treeMB = before => { const now = chromeProcs(); let b = 0, any = false; for (const [pid, bytes] of now) if (!before.has(pid)) { b += bytes; any = true; } return any ? Math.round(b / 1048576) : null; };
 
-async function run(share) {
+async function run(share, o15off = false) {
   const before = chromeProcs();
   // uncapped frames (no vsync, no 60 fps limit), so the frame time shows the real cost, not the screen's refresh
   const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
   const page = await ctx.newPage();
+  if (o15off) await page.addInitScript(() => { globalThis.__tabardO15Off = 1; });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${base}/avatar-3d/tabard/index.html?tab=crowd&n=${N}&outfits=repeat&share=${share ? 1 : 0}`);
+  await page.goto(`${base}/avatar-3d/tabard/index.html?tab=crowd&n=${N}&outfits=repeat&share=${share ? 1 : 0}${O15 ? '&beards=1' : ''}`);
   await page.waitForFunction(() => window.__tabard?.ready && window.__tabard.tab === 'crowd' && window.__tabard.crowdMs > 0 && window.__tabard.actors.length > 0, null, { timeout: 240000 });
   await page.waitForTimeout(3000);
   const m = await page.evaluate(async () => {
@@ -57,9 +61,10 @@ async function run(share) {
 }
 
 const rows = [];
-for (let r = 0; r < RUNS; r++) for (const share of [false, true]) { const m = await run(share); rows.push({ share, ...m }); console.log(JSON.stringify({ share, run: r + 1, dressS: +(m.dressMs / 1000).toFixed(1), meanMs: +m.meanMs.toFixed(2), p95Ms: +m.p95Ms.toFixed(2), gpuTextures: m.gpuTextures, distinctMaps: m.distinctMaps, mapMB: +m.mapMB.toFixed(1), bigMaps: m.bigMaps, bigMapMB: +m.bigMapMB.toFixed(1), bigSizes: m.bigSizes, shared: m.shared, browserMB: m.browserMB, heapMB: m.heapMB && +m.heapMB.toFixed(0), errors: m.errors })); }
+for (let r = 0; r < RUNS; r++) for (const share of [false, true]) { const m = O15 ? await run(true, !share) : await run(share); rows.push({ share, ...m }); console.log(JSON.stringify({ share, run: r + 1, dressS: +(m.dressMs / 1000).toFixed(1), meanMs: +m.meanMs.toFixed(2), p95Ms: +m.p95Ms.toFixed(2), gpuTextures: m.gpuTextures, distinctMaps: m.distinctMaps, mapMB: +m.mapMB.toFixed(1), bigMaps: m.bigMaps, bigMapMB: +m.bigMapMB.toFixed(1), bigSizes: m.bigSizes, shared: m.shared, browserMB: m.browserMB, heapMB: m.heapMB && +m.heapMB.toFixed(0), errors: m.errors })); }
 const avg = (share, k) => { const xs = rows.filter(x => x.share === share).map(x => x[k]).filter(v => v != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
-console.log('\nsummary (mean of runs)          before (one each)   after (shared)');
+console.log(O15 ? '\nsummary (mean of runs)          before (no beards)  after (beards + extras)' : '\nsummary (mean of runs)          before (one each)   after (shared)');
+for (const [k, label] of [['triangles', 'triangles in the crowd'], ['draws', 'draw calls']]) { const b = avg(false, k), a = avg(true, k); console.log(label.padEnd(33) + String(b ?? '-').padStart(12) + String(a ?? '-').padStart(18)); }
 for (const [k, label, d] of [['gpuTextures', 'textures on the graphics card', 0], ['bigMaps', 'body + face pictures (≥256 px)', 0], ['bigMapMB', 'their size, MB (with mipmaps)', 1], ['mapMB', 'all crowd textures, MB', 1], ['browserMB', 'browser memory, MB (private)', 0], ['heapMB', 'JS heap, MB', 0], ['dressMs', 'time to dress, ms', 0], ['meanMs', 'frame time mean, ms', 2], ['p95Ms', 'frame time 95th pct, ms', 2]]) {
   const b = avg(false, k), a = avg(true, k);
   console.log(`${label.padEnd(33)}${String(b == null ? '-' : b.toFixed(d)).padStart(12)}${String(a == null ? '-' : a.toFixed(d)).padStart(18)}`);

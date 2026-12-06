@@ -17,6 +17,10 @@
 //   edge   a hairline strip (O10, 2026-12-05): solid at the top, then single short hairs of every length ending in
 //          see-through (tiles left↔right): the last band of every scalp shell, so its edge is hairs, not a speckled cut
 //   puff   two loose curl clusters, round ragged outline on every side (see-through round them): curly volume fins
+// Hair extras (O15c, 2026-12-06) — painted light grey, NOT turned into the hair colour (hair.js gives them tint 0 and
+// dyes them with the vertex colour):
+//   ribbon satin strip with folds and a sheen   band  a woven headband (tiles left↔right)   metal a ring's bright metal
+//   bead   a glossy bead                        petal a flower petal (see-through round it)  leaf  a leaf (see-through)
 export const SIZE = 1024;
 // Tiling pictures (curl, buzz, edge) sit inside an 8 px border that repeats the picture round them (O10 2026-12-05: with
 // the tiles edge to edge, the texture filter mixed the NEXT tile into each repeat's edge — a light seam line where a
@@ -26,6 +30,9 @@ export const REGIONS = {
   cap: [0, 0, 512, 512], lock: [512, 0, 128, 512], wave: [640, 0, 128, 512], braid: [768, 0, 128, 512], tuft: [896, 0, 128, 256],
   loc: [896, 256, 64, 256], curl: [8, 776, 240, 240], buzz: [264, 776, 240, 240], fin: [512, 512, 256, 128],
   tie: [768, 512, 128, 64], edge: [520, 768, 496, 128], puff: [512, 896, 256, 128],
+  // O15c hair extras (the free corner right of the tie)
+  ribbon: [772, 580, 56, 184], band: [836, 580, 180, 40], metal: [836, 628, 92, 36], bead: [936, 628, 36, 36],
+  petal: [836, 672, 92, 92], leaf: [936, 672, 80, 92],
 };
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -55,6 +62,10 @@ export function hairCanvas() {
   bordered(g, REGIONS.buzz, 8, 8, (t, b) => { paintBuzz(t, b, R2); speckle(t, b, R2); });
   bordered(g, REGIONS.edge, 8, 0, (t, b) => paintEdge(t, b, R2));
   paintPuff(g, REGIONS.puff, R2);
+  // O15c: the extras, after everything else with their own numbers (every older region stays the same picture)
+  const R3 = rng(1506);
+  paintRibbon(g, REGIONS.ribbon, R3); paintBand(g, REGIONS.band); paintMetal(g, REGIONS.metal);
+  paintBead(g, REGIONS.bead); paintPetal(g, REGIONS.petal); paintLeaf(g, REGIONS.leaf, R3);
   cached = cv; return cv;
 }
 
@@ -285,5 +296,70 @@ function bordered(g, [X, Y, W, H], bx, by, paint) {
   g.save(); g.beginPath(); g.rect(X - bx, Y - by, W + 2 * bx, H + 2 * by); g.clip();
   g.clearRect(X - bx, Y - by, W + 2 * bx, H + 2 * by);
   for (const dx of bx ? [-W, 0, W] : [0]) for (const dy of by ? [-H, 0, H] : [0]) g.drawImage(c, X + dx, Y + dy);
+  g.restore();
+}
+
+// ------------------------------------------------------------------------------------------------ hair extras (O15c)
+// Light greys: the vertex colour dyes them (hair.js extras have tint 0), so a 0.85 grey ≈ the dye, darker = folds / shade.
+/** Satin ribbon along v: soft folds across, a sheen down the middle, darker edges. */
+function paintRibbon(g, [X, Y, W, H], R) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip();
+  for (let x = 0; x < W; x++) {
+    const u = x / (W - 1), sheen = Math.exp(-(((u - 0.42) / 0.16) ** 2)), edge = Math.min(u, 1 - u) < 0.08 ? 0.72 : 1;
+    g.fillStyle = grey((0.72 + 0.26 * sheen) * edge); g.fillRect(X + x, Y, 1, H);
+  }
+  g.globalAlpha = 0.18;
+  for (let i = 0; i < 9; i++) { const y = Y + R() * H, h = 4 + R() * 10; g.fillStyle = grey(R() < 0.5 ? 0.35 : 1); g.fillRect(X, y, W, h); }
+  g.restore();
+}
+/** A woven band (tiles left↔right): a diagonal weave, darker rims top and bottom. */
+function paintBand(g, [X, Y, W, H]) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip();
+  g.fillStyle = grey(0.8); g.fillRect(X, Y, W, H);
+  g.strokeStyle = grey(0.62); g.lineWidth = 2;
+  for (let x = -H; x < W + H; x += 6) { g.beginPath(); g.moveTo(X + x, Y + 4); g.lineTo(X + x + H - 8, Y + H - 4); g.stroke(); }
+  g.strokeStyle = grey(0.95); g.lineWidth = 1;
+  for (let x = -H; x < W + H; x += 6) { g.beginPath(); g.moveTo(X + x + 2, Y + 4); g.lineTo(X + x + H - 6, Y + H - 4); g.stroke(); }
+  g.fillStyle = grey(0.5); g.fillRect(X, Y, W, 4); g.fillRect(X, Y + H - 4, W, 4);
+  g.fillStyle = grey(0.9); g.fillRect(X, Y + 4, W, 1);
+  g.restore();
+}
+/** Bright metal across v (a ring's profile): dark rims, a hot highlight. */
+function paintMetal(g, [X, Y, W, H]) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip();
+  for (let y = 0; y < H; y++) { const v = y / (H - 1), s = 0.55 + 0.4 * Math.sin(v * Math.PI) ** 2 + 0.25 * Math.exp(-(((v - 0.35) / 0.08) ** 2)); g.fillStyle = grey(Math.min(1, s)); g.fillRect(X, Y + y, W, 1); }
+  g.fillStyle = grey(0.45); for (let x = 0; x < W; x += 12) g.fillRect(X + x, Y, 1, H);   // faint engraved lines
+  g.restore();
+}
+/** A glossy bead: lit from above, a small white spot. */
+function paintBead(g, [X, Y, W, H]) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip();
+  for (let y = 0; y < H; y++) { const v = y / (H - 1); g.fillStyle = grey(0.95 - 0.45 * v); g.fillRect(X, Y + y, W, 1); }
+  g.fillStyle = grey(1); g.fillRect(X, Y + H * 0.12, W, H * 0.1);
+  g.restore();
+}
+/** A petal: a rounded teardrop (see-through round it), veins from the base, lighter tip. */
+function paintPetal(g, [X, Y, W, H]) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.clearRect(X, Y, W, H);
+  const cx = X + W / 2, path = new Path2D();
+  path.moveTo(cx, Y + H * 0.98);
+  path.bezierCurveTo(X + W * 0.02, Y + H * 0.7, X + W * 0.05, Y + H * 0.05, cx, Y + H * 0.04);
+  path.bezierCurveTo(X + W * 0.95, Y + H * 0.05, X + W * 0.98, Y + H * 0.7, cx, Y + H * 0.98);
+  const gr = g.createLinearGradient(0, Y + H, 0, Y); gr.addColorStop(0, grey(0.55)); gr.addColorStop(0.4, grey(0.85)); gr.addColorStop(1, grey(0.98));
+  g.fillStyle = gr; g.fill(path);
+  g.clip(path); g.strokeStyle = grey(0.62); g.lineWidth = 1.2;
+  for (const k of [-0.28, -0.12, 0, 0.12, 0.28]) { g.beginPath(); g.moveTo(cx, Y + H * 0.95); g.quadraticCurveTo(cx + k * W * 0.6, Y + H * 0.5, cx + k * W, Y + H * 0.15); g.stroke(); }
+  g.restore();
+}
+/** A leaf: pointed, a mid rib, side veins (see-through round it). */
+function paintLeaf(g, [X, Y, W, H], R) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.clearRect(X, Y, W, H);
+  const cx = X + W / 2, path = new Path2D();
+  path.moveTo(cx, Y + H * 0.98);
+  path.quadraticCurveTo(X + W * 0.0, Y + H * 0.45, cx, Y + H * 0.02);
+  path.quadraticCurveTo(X + W * 1.0, Y + H * 0.45, cx, Y + H * 0.98);
+  g.fillStyle = grey(0.7); g.fill(path); g.clip(path);
+  g.strokeStyle = grey(0.88); g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, Y + H); g.lineTo(cx, Y); g.stroke();
+  g.lineWidth = 1; for (let i = 1; i < 6; i++) { const y = Y + H * (0.92 - i * 0.14); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + s * W * 0.4, y - H * 0.1 - R() * 3); g.stroke(); } }
   g.restore();
 }

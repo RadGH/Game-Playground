@@ -537,7 +537,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (was.showHelm !== display.showHelm) { jobs.push(attach('head', worn.head || null)); if (paints('head')) jobs.push(paint()); }
     if (was.showCape !== display.showCape) { jobs.push(attach('back', worn.back || null)); if (paints('back')) jobs.push(paint()); }
     await Promise.all(jobs);
-    hairRule(); applyCovers(); capeRule();
+    applyCovers(); hairRule(); capeRule();   // O15: covers first (the beard is fitted to the item with its cover as it is)
   }
 
   // ---- animation
@@ -995,13 +995,25 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     for (const o of attached.hair || []) o.visible = !hide;
     // the hair layer picks its own version under that headwear (hair.js), fitted to the item as worn (O12: the signature
     // re-fits it once the meshes are on, with their nape flare / crown room / shoulder drape)
-    const sig = head ? (attached.head || []).flatMap(hh => { const a = []; hh.traverse(o => { if (o.isMesh) a.push(o.geometry.uuid); }); return a; }).join(',') : '';
-    layers.hair?.setHead(head || null, sig);
+    const sig = head ? (attached.head || []).flatMap(hh => { const a = []; hh.traverse(o => { if (o.isMesh) a.push(o.geometry.uuid); }); return a; }).join(',') + (display.faceOpen ? '|open' : '') : '';
+    layers.hair?.setHead(head || null, sig, beardRuleOf(head));
+  }
+  /** O15: what the worn head item does to a beard with volume: 'hide' under a closed face cover (a visor down, a mask up,
+   *  a closed helm), else 'trim' (whatever would poke through the item is left out); an item may say `beard` itself
+   *  (data/items.json, may be per body). No item: 'keep'. */
+  function beardRuleOf(head) {
+    const it = head && D.items.items[head]; if (!it) return 'keep';
+    const own = it.beard && typeof it.beard === 'object' ? it.beard[body] : it.beard;
+    if (own) return own;
+    const c = faceCoverOf(D, head);
+    return c && (c.kind === 'fixed' || !c.canOpen || !display.faceOpen) ? 'hide' : 'trim';
   }
   /** The hair the layer shows: the look's, unless the Hair slot wears a style item (items.json `hairStyle`). */
   function hairLook() {
     const L = curLook || faceMod.defaultLook(body), st = D.items.items[worn.hair]?.hairStyle;
-    return st ? { id: st, color: L.hair?.color || '#4a3020' } : (L.hair || null);
+    // O15: the beard (with volume) and the hair extra are built into the hair layer's one mesh
+    const add = { beard: L.facialHair?.id || null, extra: L.hairExtra?.id && L.hairExtra.id !== 'none' ? L.hairExtra : null };
+    return st ? { id: st, color: L.hair?.color || '#4a3020', ...add } : { ...(L.hair || { id: 'none', color: L.hair?.color || '#4a3020' }), ...add };
   }
 
   async function equip(slot, id) {

@@ -198,6 +198,8 @@ test('QA report is current and clean (tools/qa.sh after every model change)', ()
   assert.equal(rep.rebuildClean, true, 'a rebuilt strap prop (boot cuff / bracer) has mesh faults, or qa-rebuild did not run — build/qa_rebuild.json');
   // O11: every belt on its outfit's painted waistline (tests/qa-waist.mjs)
   assert.equal(rep.waist, true, 'a belt sits off its painted waistline, or qa-waist did not run — build/qa_waist.json');
+  // O15: no beard or hair extra through any head item, none under a closed face cover (tests/qa-beard.mjs)
+  assert.equal(rep.beards, true, 'a beard / hair extra pokes through a head item, or qa-beard did not run — build/qa_beard.json');
 });
 
 // ---- hair layer (js/hair.js, data/hair.json) — round 4

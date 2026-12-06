@@ -184,10 +184,10 @@ test('a Wyrmroad hero in Chibi parts: its own mapping draws it, other games use 
 });
 
 test('v3 display toggles: old looks load shown and closed; the toggles survive every path a look takes', () => {
-  assert.equal(PRESET_VERSION, 3);
+  assert.ok(PRESET_VERSION >= 3);
   for (const old of [{ ...TRAVELLER, v: 1 }, { ...TRAVELLER, v: 2, banner: null }]) {
     const p = migratePreset(JSON.parse(JSON.stringify(old)), DATA);
-    assert.equal(p.v, 3); assert.deepEqual(displayOf(p), DISPLAY_DEFAULT);
+    assert.equal(p.v, PRESET_VERSION); assert.deepEqual(displayOf(p), DISPLAY_DEFAULT);
     assert.equal(p.slots.head.item, 'helm_kettle');                          // gear untouched
   }
   const hid = normalizePreset({ ...TRAVELLER, showHelm: false, showCape: false, faceOpen: true });

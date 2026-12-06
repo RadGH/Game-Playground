@@ -8,6 +8,7 @@
 //     "skin": "#e7b48f",
 //     "face": { "eyes": "round", "eyeColor": "#5a3a22", "brows": "straight", "marks": "none", "beard": "none" },
 //     "hair": { "id": "short", "color": "#3b2618" },          // data/hair.json style id (Chibi 2.6 ids + aliases)
+//     "hairExtra": { "id": "none", "color": "#b8323a" },      // v4: ribbon | beads | flower | headband | rings | none (dyeable)
 //     "colors": { "primary": "#8c5a2a" },                     // cloth colours a game may tint with (primary, secondary,
 //                                                             // accent); Tabard paints are fixed today, so it is kept, not drawn
 //     "slots": {                                              // any slot name; Tabard knows head, shoulders, back, chest,
@@ -22,6 +23,8 @@
 // v2 (2026-12-03, banners): adds banner + bannerOn. A v1 look loads as v2 with no banner.
 // v3 (2026-12-03, F12 display toggles): adds showHelm, showCape (default true) and faceOpen (default false: visors down,
 // masks up). Hidden gear stays worn. A v1 / v2 look loads as v3 with everything shown and covers closed.
+// v4 (2026-12-06, O15): adds hairExtra { id, color } (js/face.js FACE_OPTIONS.hairExtra) and the new beard ids (face.beard:
+// short_boxed, long_full, forked, braided, chin_strap, van_dyke, handlebar, side_whiskers). Older looks load with no extra.
 //
 // A slot says what is worn as a Tabard item id (`item`), as the game's OWN item id (`ref`), or both. Each game keeps
 // its own mapping from its ids to Tabard ids and hands it in when the look is drawn (resolvePreset `maps`): its own
@@ -39,7 +42,15 @@
 import { normalizeBanner } from './banner.js';
 
 export const PRESET_FORMAT = 'tabard-look';
-export const PRESET_VERSION = 3;
+export const PRESET_VERSION = 4;
+/** v4: the hair extras a look may wear and the colour a new one starts in (js/face.js FACE_OPTIONS.hairExtra). */
+export const HAIR_EXTRA_IDS = ['none', 'ribbon', 'beads', 'flower', 'headband', 'rings'];
+export const HAIR_EXTRA_COLOR = '#b8323a';
+/** A clean { id, color } hair extra from anything (unknown → none). */
+export function hairExtraOf(x) {
+  const idv = x && typeof x === 'object' ? x.id : x;
+  return { id: HAIR_EXTRA_IDS.includes(idv) ? idv : 'none', color: typeof x?.color === 'string' && /^#[0-9a-f]{6}$/i.test(x.color) ? x.color.toLowerCase() : HAIR_EXTRA_COLOR };
+}
 /** Display defaults (v3): helmet and cape shown, face covers closed. */
 export const DISPLAY_DEFAULT = Object.freeze({ showHelm: true, showCape: true, faceOpen: false });
 /** { showHelm, showCape, faceOpen } from anything that carries them (a preset, a game's look); missing = the default. */
@@ -89,6 +100,7 @@ export function normalizePreset(p = {}) {
     face: { eyes: id(f.eyes, D.face.eyes), eyeColor: hex(f.eyeColor, D.face.eyeColor), brows: id(f.brows, D.face.brows),
       marks: id(f.marks, 'none'), beard: id(f.beard, body === 'female' ? 'none' : D.face.beard) },
     hair: p.hair === null ? null : { id: id(p.hair?.id, D.hair.id), color: hex(p.hair?.color, D.hair.color) },
+    hairExtra: hairExtraOf(p.hairExtra),
     colors: {},
     slots: {},
     banner: normalizeBanner(p.banner ?? null),
@@ -137,6 +149,7 @@ export function migratePreset(raw, data = null) {
     skin: L.skin?.color || (typeof L.skin === 'string' ? L.skin : null) || L.body?.skin,
     face: { eyes: L.eyes?.id, eyeColor: L.eyes?.color, brows: L.brows?.id, marks: L.extras?.id, beard: L.facialHair?.id },
     hair: L.hair === null ? null : L.hair ? { id: L.hair.id === 'none' ? 'bald' : L.hair.id, color: L.hair.color } : undefined,
+    hairExtra: L.hairExtra ?? raw.hairExtra,
     colors: { primary: L.cloth || raw.colour || L.top?.color, secondary: L.bottom?.color, accent: L.top?.color2 },
     slots,
     banner: raw.banner ?? L.banner ?? null,
@@ -201,6 +214,7 @@ export function tabardLook(preset) {
     skin: { color: p.skin },
     hair: p.hair ? { id: p.hair.id, color: p.hair.color } : { id: 'bald', color: DEFAULT[p.body].hair.color },
     eyes: { id: p.face.eyes, color: p.face.eyeColor }, brows: { id: p.face.brows }, extras: { id: p.face.marks }, facialHair: { id: p.face.beard },
+    ...(p.hairExtra && p.hairExtra.id !== 'none' ? { hairExtra: hairExtraOf(p.hairExtra) } : {}),   // v4: only when worn
   };
 }
 
@@ -249,6 +263,6 @@ export function writeTraveller(preset, store = globalThis.localStorage) {
  *  back to the traveller this way, so the dressing room keeps its outfit and only the looks change. */
 export function withLook(base, from) {
   const b = normalizePreset(base || migratePreset(null)), f = normalizePreset(from);
-  return normalizePreset({ ...b, body: f.body, skin: f.skin, face: f.face, hair: f.hair, colors: { ...b.colors, ...f.colors },
+  return normalizePreset({ ...b, body: f.body, skin: f.skin, face: f.face, hair: f.hair, hairExtra: f.hairExtra, colors: { ...b.colors, ...f.colors },
     banner: f.banner, bannerOn: f.bannerOn, ...displayOf(f), ...(f.name ? { name: f.name } : {}) });
 }

@@ -63,14 +63,18 @@ for (const dev of which) {
       const foes = [...P.world.units.values()].filter(u => u.kind === 'monster' && u.alive);
       foes.sort((a, b) => Math.hypot(a.x - P.hero.x, a.z - P.hero.z) - Math.hypot(b.x - P.hero.x, b.z - P.hero.z));
       const f = foes[0]; if (!f) return { none: true };
-      P.hero.x = f.x - 10; P.hero.z = f.z; const p = P.walk.standAt(P.hero.x, P.hero.z); P.hero.x = p.x; P.hero.z = p.z;   // (test shortcut: stand near it)
+      // (test shortcut: stand 8 m from it, where it can be seen)
+      const { lineOfSight } = await import(new URL('../oathwild/js/world/dungeon/sight.js', location.href).href);
+      let spot = null;
+      for (let k = 0; k < 16 && !spot; k++) { const a = k * Math.PI / 8, p = P.walk.standAt(f.x + Math.sin(a) * 8, f.z + Math.cos(a) * 8); if (Math.hypot(p.x - f.x, p.z - f.z) > 5 && lineOfSight(P.walk, p, f)) spot = p; }
+      if (spot) { P.hero.x = spot.x; P.hero.z = spot.z; }
       P.input.followTarget = f.id; P.S.target = f.id;
-      return { foe: f.name, hp: f.hp };
+      return { foe: f.name, hp: f.hp, seen: !!spot, mp: P.hero.mp };
     });
     step('fight', fight);
     for (let i = 0; i < 6; i++) { await page.evaluate(() => window.deepmark.play.input.casts.push(0)); await page.waitForTimeout(700); }
     await page.waitForTimeout(1500); await shot('4-fight');
-    s = await state(); step('after fight', { killed: s.play.killed, drops: s.play.drops, hp: s.play.hp, level: s.play.level, portraits: s.portraits });
+    s = await state(); if (!s.play.killed) errors.push('the fight killed nothing'); step('after fight', { mp: await page.evaluate(() => window.deepmark.play.hero.mp), killed: s.play.killed, drops: s.play.drops, hp: s.play.hp, level: s.play.level, portraits: s.portraits });
     // put a guaranteed drop on the floor next to the hero, so the label and the bag are seen
     await page.evaluate(() => {
       const P = window.deepmark.play, app = window.deepmark;

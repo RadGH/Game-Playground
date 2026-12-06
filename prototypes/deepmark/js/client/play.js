@@ -26,7 +26,7 @@ import { createSwings } from '../../../oathwild/js/client/render/swings.js';
 import { buildDungeon, compactPlan } from '../../../../dungeonkit/js/dungeon.js';
 import { validateDungeon } from '../../../../dungeonkit/js/validate.js';
 import { makeDungeon } from '../rules/briefs.js';
-import { dungeonOf, zoneOf } from '../rules/zones.js';
+import { dungeonOf, zoneOf, depthScale } from '../rules/zones.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
@@ -53,9 +53,13 @@ async function renderKit(app) {
   return app.rk;
 }
 
-export async function startDescent(app, { char, zone = 'mill-fields', n = 0, seed = 1, progress = () => {} }) {
+export async function startDescent(app, { char, zone = 'mill-fields', n = 0, seed = 1, depth = null, progress = () => {} }) {
   const { rules, D, view, T } = app;
-  const row = dungeonOf(D, zone, n), Z = zoneOf(D, zone);
+  // a depth of the endless deep (PLAN §8, a later round): the same generator, levels from depthScale, no ceiling
+  const deep = depth ? depthScale(D, depth) : null;
+  const tpls = Object.keys(D.themes.templates);
+  const row = deep ? { template: tpls[depth % tpls.length], levels: [deep.level, deep.level + 1], floors: 3, rooms: 5 } : dungeonOf(D, zone, n);
+  const Z = deep ? { id: 'deep', name: `${D.world.endless.name}, depth ${depth}` } : zoneOf(D, zone);
   progress('Digging the cellars', 0.15);
   const made = makeDungeon(D, { buildDungeon, validateDungeon, purposes: await purposes() }, row.template, { seed, levels: row.levels, floors: row.floors, rooms: row.rooms, bossStep: D.world.bossStep, actBoss: !!row.actBoss });
   const Dg = buildKitDungeon(compactPlan(made.plan));
@@ -99,7 +103,8 @@ export async function startDescent(app, { char, zone = 'mill-fields', n = 0, see
       if (!u) continue;
       if (m.name) u.name = m.name;
       const K = D.world.packScale?.[u.rank] || D.world.packScale?.normal;   // pack fights: lighter members, weightier elites and boss
-      if (K) { u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * K.hp)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * K.dmg))); }
+      const hpK = (K?.hp ?? 1) * (deep?.hp ?? 1), dmgK = (K?.dmg ?? 1) * (deep?.dmg ?? 1);
+      u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * dmgK)));
       u.facing = m.facing || 0;
       if (pk.kind === 'boss' && m.rank === 'boss') bossId = u.id;
       monsters++;

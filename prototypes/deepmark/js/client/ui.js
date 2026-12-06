@@ -132,7 +132,7 @@ export function createUi(app) {
     const p = P(); if (!p) return;
     const c = p.char;
     if (!skillSel) skillSel = c.dm.free;
-    W.open({
+    const win = W.open({
       id: 'skills', title: 'Skills', size: 'wide', cls: 'dm-skillwin',
       render(body, tab, w) {
         const left = pointsLeft(D, c);
@@ -149,10 +149,11 @@ export function createUi(app) {
         }).join('');
         const why = skillSel ? rankRefusal(D, c, skillSel) : null;
         body.innerHTML = `<div class="dm-skills-wrap"><div class="dm-trees">${cols}</div><aside class="dm-skill-side">${skillSel ? skillCard(skillSel) : ''}</aside></div>`;
-        w.footEl.innerHTML = `<span class="dm-points"><b>${fmt(left)}</b> skill ${left === 1 ? 'point' : 'points'} to spend</span>${why ? `<span class="dm-why">${esc(why)}</span>` : ''}<button type="button" class="dm-btn dm-main" data-do="rank" ${why ? 'disabled' : ''}>Add a point</button>`;
+        if (w.footEl) w.footEl.innerHTML = `<span class="dm-points"><b>${fmt(left)}</b> skill ${left === 1 ? 'point' : 'points'} to spend</span>${why ? `<span class="dm-why">${esc(why)}</span>` : ''}<button type="button" class="dm-btn dm-main" data-do="rank" ${why ? 'disabled' : ''}>Add a point</button>`;
       },
       foot: ' ',
     });
+    win.render();                                    // (the footer exists once the window is open: draw it now)
   }
 
   // ---------------------------------------------------------------- Talk (both portraits; the speaker's mouth moves while the words type)

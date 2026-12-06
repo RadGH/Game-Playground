@@ -7,7 +7,7 @@ affixes, +skills), the bag with the paper doll and full item cards, the skills s
 ranks on top), portraits of the real models in the unit frames and the talk window, falling and rising again. Not
 listed on games.radgh.com yet (the lead decides). Not yet played by a person.
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
-for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?go=1&cls=mage` skips
+for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips
 straight in (tests).
 **Next:** round D2 — the character sheet, ranked passives, a balance sim per class against packs, the level-up card
 naming new skills, stash; then D3 Millbridge (the hub) and the first outdoor zone (`docs/PLAN.md` §9).

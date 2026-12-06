@@ -189,7 +189,7 @@ async function descend(char) {
   app.char = char;
   try {
     const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
-    app.play = await startDescent(app, { char, zone: 'mill-fields', n: 0, seed, progress: (t, p) => { lt.textContent = t; lf.style.width = `${Math.round(p * 100)}%`; } });
+    app.play = await startDescent(app, { char, zone: 'mill-fields', n: 0, seed, depth: Number(params.get('depth')) || null, progress: (t, p) => { lt.textContent = t; lf.style.width = `${Math.round(p * 100)}%`; } });
   } catch (err) {
     console.error(err);
     app.toast('The way down is blocked — try again.', 'bad', 4000);

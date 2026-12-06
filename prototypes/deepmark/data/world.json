@@ -2,7 +2,7 @@
   "_doc": "Deepmark's world map (owner 2026-12-06: 'a mostly linear, level scaling world map'). js/rules/zones.js is the one reader. Acts run one after another; each act is a chain of zones with rising levels, one town hub at its start, and one or two generated dungeons per zone (data/dungeon-themes.json templates, a new seed per dungeon). A zone's `levels` is the monster level at its near end and at its far end; a dungeon's floors climb from its `levels[0]` to its boss at `levels[1]` (+ the boss's own step, `bossStep`). Monsters never fall below the zone's floor level whatever the hero's level (no scaling down: an old zone is easy, as in the classic games); `endless` (PLAN §5) scales without a ceiling. Round 0 plays the first dungeon only.",
   "bossStep": 1,
   "_packDoc": "Pack fights (the genre's default: weak ones round a tougher one, an area spell through a pack scatters it). Oathwild tunes its monsters for one or two at a time; a Dungeon Kit pack is 3-6, so in Deepmark the ordinary members are lighter and the elites and the boss keep more of their weight. Applied on top of Oathwild's own numbers at spawn (js/client/play.js). A per-class 1v1 / 1v3 / pack sim to set these properly is round D2.",
-  "packScale": { "normal": { "hp": 0.45, "dmg": 0.6 }, "champion": { "hp": 0.75, "dmg": 0.8 }, "boss": { "hp": 0.9, "dmg": 0.85 } },
+  "packScale": { "normal": { "hp": 0.6, "dmg": 0.8 }, "champion": { "hp": 0.85, "dmg": 0.9 }, "boss": { "hp": 0.9, "dmg": 0.85 } },
   "acts": [
     { "id": "act1", "name": "The Greywater Reach", "levels": [1, 10], "hub": { "id": "millbridge", "name": "Millbridge" },
       "zones": [

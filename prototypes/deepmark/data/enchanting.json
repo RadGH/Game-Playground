@@ -1,0 +1,35 @@
+{
+  "_doc": "Disenchanting and enchanting (owner 2026-12-06: 'Add: Gambling system, disenchant, and enchanting.'). DESIGN for round D3 (first item): the enchanter in Millbridge and js/rules/enchant.js will read this file; nothing reads it yet. Every number is a first guess to tune with the sims. Materials are dust (from anything magic or better), shards (rare or better) and a heart (legendary, unique, set). Costs rise with item level and rarity; an enchant can never give what the item's level could not roll (data/affix-tiers.json: tiers up to the item level only; +skills lines only from their own first item level and only on the slots their `on` list names).",
+  "materials": {
+    "dust": { "name": "Arcane dust", "about": "From any magic piece or better" },
+    "shard": { "name": "Glimmer shard", "about": "From rare pieces or better" },
+    "heart": { "name": "Starheart", "about": "From legendary, unique and set pieces" }
+  },
+  "disenchant": {
+    "_doc": "What one piece breaks into: base by rarity, plus `perIlvl` × item level (rounded down) of the first material. Common pieces cannot be broken (sell them). A rare or better piece asks 'Break <name>? This cannot be undone.' first.",
+    "normal": null,
+    "magic": { "dust": [2, 3], "perIlvl": 0.2 },
+    "rare": { "dust": [3, 5], "shard": [1, 1], "perIlvl": 0.25 },
+    "legendary": { "dust": [5, 8], "shard": [2, 3], "heart": [1, 1], "perIlvl": 0.3 },
+    "unique": { "dust": [5, 8], "shard": [2, 3], "heart": [1, 1], "perIlvl": 0.3 },
+    "set": { "dust": [4, 6], "shard": [2, 2], "heart": [1, 1], "perIlvl": 0.3 },
+    "confirmFrom": "rare"
+  },
+  "enchant": {
+    "_doc": "Three services. cost = base × (1 + ilvlK × item level) × rarityK, rounded; gold the same way. `slots`: how many affix lines a rarity may carry (an add needs a free one). Before paying, the window lists every affix that can come out with its range at this item level (and the chance of each tier), or, for a re-roll, the line's tier range.",
+    "ilvlK": 0.08,
+    "rarityK": { "magic": 1, "rare": 1.6, "legendary": 2.5, "set": 2.5, "unique": null },
+    "slots": { "normal": 0, "magic": 2, "rare": 4, "legendary": 5, "set": 0, "unique": 0 },
+    "add": { "name": "Add a line", "about": "A new affix the item could have rolled at its level, in a free line; never one it already has.", "dust": 6, "shard": 1, "gold": 40 },
+    "reroll": { "name": "Roll a line's number again", "about": "The same affix and tier; a new number inside that tier's range.", "dust": 3, "gold": 15 },
+    "replace": { "name": "Replace a line", "about": "A line becomes a different affix the item could have rolled at its level (its tier rolled again, lower tiers still possible).", "dust": 8, "shard": 2, "gold": 60 },
+    "plusSkills": { "_doc": "+skills lines (dmSkill / dmTree / dmAll) can come out of add / replace only where affix-tiers.json allows them for this slot and item level, at the same chance as a drop's; adding or replacing one costs a heart on top.", "heart": 1 },
+    "never": ["unique", "set", "normal"]
+  },
+  "tests": [
+    "disenchant gives the table's materials for each rarity and level; a common piece is refused; a rare piece asks first",
+    "add never adds a stat the item has, never above the item level's open tiers, never a +skills line below its own item level or on a slot it does not go on",
+    "reroll keeps stat and tier and lands inside the tier's range; replace keeps the line count",
+    "costs rise with item level and rarity; unique and set pieces are refused; the shown outcomes are exactly what can roll (1000 rolls, every result in the shown list)"
+  ]
+}

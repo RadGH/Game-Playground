@@ -129,7 +129,18 @@ export function lintGame(dir, { strict = false } = {}) {
   if (existsSync(join(dir, 'index.html')) && !existsSync(join(dir, '.lint-no-touch')) && !existsSync(join(dir, '.lint-page-zoom-ok'))) {
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     if (!/<script[^>]+src="[^"]*shared\/touch-guard\.js"/.test(html)) {
-      push('touch-guard', 'index.html', 0, 'no touch guard', 'add <script type="module" src="../../shared/touch-guard.js"></script> after the viewport meta (no text selection, callout or page zoom on phones)');
+      push('touch-guard', 'index.html', 0, 'no touch guard', 'add <script type="module" src="../../shared/touch-guard.js"></script> right AFTER the import map (no text selection, callout or page zoom on phones)');
+    }
+  }
+  // game-wide: no module script before the import map. Safari ignores an import map that comes after any module
+  // script, so bare imports ('three') fail and the page never loads — the touch guard was first put above the map in
+  // 18 pages (2026-12-06: a friend's guest page and the games stuck on their loading screen on iPhone; desktop Chrome
+  // merges late maps, so every desktop check passed).
+  if (existsSync(join(dir, 'index.html'))) {
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    const mapAt = html.indexOf('type="importmap"'), modAt = html.search(/<script[^>]*type="module"/);
+    if (mapAt >= 0 && modAt >= 0 && modAt < mapAt) {
+      push('module-before-importmap', 'index.html', html.slice(0, modAt).split('\n').length, 'a module script comes before the import map', 'move every <script type="module"> below the <script type="importmap"> (Safari ignores a late import map: the game never loads on iPhone)');
     }
   }
   // game-wide: a What's new button (shared/whats-new.js + data/changelog.json, or the game's own)

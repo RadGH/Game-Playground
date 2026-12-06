@@ -1,4 +1,4 @@
-**Status:** M1 + M2 + friends, and round F1 (owner feedback 2026-12-05, not yet published): roads with bridges and fords, abilities capped against armies with real cast animations and Spell Lab looks, troops solid at every distance, the captain's horse fixed, victory fanfare, bow and arrow sounds, a Hire-and-train troop tree, Set up camp, wearable spoils shown on the captain, loot with pictures, no dodge on horseback.
+**Status:** 2026-12-05 night, reports #272-#276 (not yet published): the dragon really flies and lands to be fought (~1-2 min fights), far soldiers whole and lit, the dead lie down and sink away, an all-routed enemy ends the battle — section "Reports 272-276". Before that: M1 + M2 + friends, and round F1 (owner feedback 2026-12-05, not yet published): roads with bridges and fords, abilities capped against armies with real cast animations and Spell Lab looks, troops solid at every distance, the captain's horse fixed, victory fanfare, bow and arrow sounds, a Hire-and-train troop tree, Set up camp, wearable spoils shown on the captain, loot with pictures, no dodge on horseback.
 **Play:** LAN dev http://localhost:8401/prototypes/fellhost/ · army tech page `tech.html` · test battles `?battle=600` (`&band=goblins|orcs|dead|wolves|dragon`) · with friends: start the game server (`cd prototypes/fellhost && npm start`, ws 8690 / wss 8691), then title → Play with friends · stable 8400 once published · public: ready to publish (games.json entry + card committed locally in rads-game-server, not pushed; the online server is not deployed yet, so live it is solo-only).
 **Next:** owner plays round F1 (feel of the caps, the fanfare, the camp); the room server needs a redeploy (battle sim, overworld roads, battle-net caps — rgs release list widened locally); hire / train online sent to the server.
 **Parked:** dragons on the shared map (solo only), sieges / castles (M3), fog of war, a story campaign, routing a tapped town along the roads, signposts (a House Kit piece first).
@@ -198,6 +198,48 @@ horseback (button greyed: "Dismount to dodge").
 - **Weak spots:** a perfectly kiting script still beats 8 v 40 at ~80–90 % health with ranged classes (spam alone loses); the
   coverage check never dropped even on the old build, so the see-through bug is fixed from its cause, not shown by a number;
   sounds picked by measurement, not by ear (the fanfare is a herald trumpet call — may read as cartoony); bridges are code-built.
+
+## Reports 272-276 (owner 2026-12-05)
+
+- **#272 the dragon "runs around in the air"; spells too weak, no mana, hits seem to do nothing.** Causes: the sim snapped
+  its heading and slid at 24 m/s while the view played the drake's RUN gait (legs galloping in the sky); it circled
+  95 m out at 26 m up (out of every reach), landed once at half health; the hero's hits counted only in a page-side
+  helper, a caster's basic shot never aimed at it (no soldier in front = no shot), and nothing showed a hit. Now
+  (`js/sim/dragon.js`): heading + air speed + a turn rate of 1 rad/s, banking into turns (d.bank), climb / sink
+  limits, wing beat d.flap (hard climbing or slow, gliding when it dives), a circle of 45 m round the fight that rises
+  and dips, strafing passes lined up from 60 m back (pure pursuit down the line, the mark down for the whole run-in).
+  The view (`js/render/dragon-view.js`) plays the new 'fly' pose (`avatar-3d/fal/js/beast.js`: legs tucked, wings beating
+  with motion.flap) and 'rear', banks and pitches the body, flinches and flashes on its own material copies.
+  The hero's attacks are in the pure sim now (`js/sim/hero.js` setBoss): aimed spells, bolts, beams and basic shots
+  reach it in the air (×0.65), swings and areas when it is down (×1.35 there); basic hits on it give 4 mana
+  (`data/tuning.json` manaOnBossHit). Archers (≤ 30 a second) and foot beside a grounded dragon (≤ 24) chip at it
+  (×0.4 of a blow on a man). Numbers float off every hit (`js/render/floaters.js`). Health 2,400 → 2,100 base, armour
+  6 → 1; breath 26 + 4 s burn → 22 + 2 s burn. Found on the way: every area query used a 96-slot neighbour buffer, so
+  the 64 m breath "saw" only the first 96 soldiers the hash met — often nobody inside the cone (`battle.js` `wide`
+  buffer; the breath now really burns the marked cone, hit 0 → 63 in the test pass).
+  Measured (`tools/dragon-sim.mjs`, day 8, hero level 4, 84 troops, 2 seeds × 6 classes): killed every time in 85-183 s
+  (median ~120 s; casters 85-120 s, warrior / shaman 137-183 s), the hero never down, no mana for any ability 0-9 % of
+  the fight, 2-4 landings, first at 31-37 s.
+- **#273 "no viable way to attack the dragon. It should land …".** It lands every 16-22 s of flight, or sooner once it
+  has lost 14 % of its health since take-off, 16 m out from your densest block; stays down 10-12 s (tail swipes warned,
+  one warned ground breath); 1.6 s before it takes off it rears up with its wings raised ('rise' event + toast).
+  Troops told to Charge go at a grounded dragon (`battle.js` setBoss). Toasts for "coming down", "lands — order a
+  Charge", "rears up".
+- **#274 far soldiers unrecognizable.** `js/render/army-far.js` (whole write-up at its top): cards framed from the
+  ground (the old bake cut the feet and shins off and sank every far soldier), for each soldier's highest / widest reach
+  in any frame (spears), an empty border so mips never bleed; plain colour + a normal atlas lit in the card shader by the
+  battle's own sun / sky / ground (`readLights`); our own coverage-keeping mips (`js/render/cutout-mips.js`); cells
+  72 × 112 on computers. The baked (mid) tier now reaches 80 m on computers (was 55; band 12) and 38 m on phones (was 34).
+  Frame time, 600 soldiers looking across both armies (desktop page): 5.48 → 5.39 ms; phone page 2.34 → 2.45 ms.
+  Before / after at 20 / 50 / 100 / 200 m: `shots/lod/` (`tools/check-lod.mjs`, crops at the real pixel size).
+- **#275 far corpses standing.** A dead far soldier was an upright card of a lying body; now the lying body is baked from
+  above and laid flat on the ground the way he fell; every dead soldier lies 24 s (phones 14 s), sinks 0.6 m over 4 s
+  fading out, and is gone (`army.js` corpseLinger / corpseSink, corpseCheck for tests).
+- **#276 "4 foes ran away … troops set to charge stand still. The round should have ended."** `battle.js` result(): a
+  side whose every remaining soldier is in a routed group (or gone) has lost; a hero still standing keeps his side in it;
+  a Charge with nobody standing chases the nearest fleeing group. Toast "The last of them break and run".
+- Checks: node tests (rout 5, dragon 9 incl. the fight goal, far-tier 4; all 97 in tests/ + tests/net/ green), `tools/check-reports-1205.mjs`
+  (dragon flight / landing / rise / hits / rout on desktop + phone), `tools/check-lod.mjs` before / after.
 
 ## Tests
 

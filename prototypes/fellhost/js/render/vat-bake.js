@@ -226,6 +226,18 @@ export async function bakeTroop(character, { clips, fps = 15, budget = 2400, pre
     }
     if (c.after) c.after();
   }
+  // #274/#275: how far the soldier reaches in every frame (the far cards are framed to hold spear tips and sword arcs),
+  // and where the body lies at the end of its death (the far tier draws a dead soldier as a card lying on the ground)
+  const reach = { top: 0, side: 0 }, deadBox = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+  for (let fr = 0; fr < frames; fr++) for (let o = 0, b = fr * W * rows * 4; o < verts; o++) {
+    const x = P[b + o * 4], y = P[b + o * 4 + 1], z = P[b + o * 4 + 2];
+    if (y > reach.top) reach.top = y;
+    const sd = Math.max(Math.abs(x), Math.abs(z)); if (sd > reach.side) reach.side = sd;
+  }
+  if (table.die) for (let o = 0, b = (table.die.start + table.die.frames - 1) * W * rows * 4; o < verts; o++) {
+    const x = P[b + o * 4], z = P[b + o * 4 + 2];
+    if (x < deadBox.x0) deadBox.x0 = x; if (x > deadBox.x1) deadBox.x1 = x; if (z < deadBox.z0) deadBox.z0 = z; if (z > deadBox.z1) deadBox.z1 = z;
+  }
   const pos = new THREE.DataTexture(toHalf(P), W, rows * frames, THREE.RGBAFormat, THREE.HalfFloatType);
   const nrm = new THREE.DataTexture(toHalf(N), W, rows * frames, THREE.RGBAFormat, THREE.HalfFloatType);
   for (const t of [pos, nrm]) { t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; }
@@ -246,7 +258,7 @@ export async function bakeTroop(character, { clips, fps = 15, budget = 2400, pre
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 3.5);
 
   return {
-    geometry, pos, nrm, atlas, clips: table, frames, width: W, rows, height: top,
+    geometry, pos, nrm, atlas, clips: table, frames, width: W, rows, height: top, reach, deadBox: Number.isFinite(deadBox.x0) ? deadBox : null,
     stats: { verts, tris, rawTris, meshes: meshes.length, frames, texBytes: W * rows * frames * 8 * 2, atlas: `${AW}×${AH}`, ms: Math.round(performance.now() - t0) },
   };
 }

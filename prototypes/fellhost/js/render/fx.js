@@ -74,9 +74,9 @@ export function createFx(scene, camera) {
     chain(from, arcs, stagger = 0.05) {
       // jump by jump at the sim's own pace (each generation lands `stagger` s after the one before: F1.2)
       for (const a of arcs) {
-        const pts = jag([a.a[0], a.gen ? 1.2 : 2.2, a.a[1]], [a.b[0], 1.1, a.b[1]], [], 0.7);
+        const pts = jag([a.a[0], a.gen ? 1.2 : 2.2, a.a[1]], [a.b[0], a.h ?? 1.1, a.b[1]], [], 0.7);
         bolts.push({ pts, age: -a.gen * stagger, life: 0.42 });
-        bolts.push({ pts: jag([a.a[0], a.gen ? 1.2 : 2.2, a.a[1]], [a.b[0], 1.1, a.b[1]], [], 1.1), age: -a.gen * stagger - 0.04, life: 0.3, dim: true });
+        bolts.push({ pts: jag([a.a[0], a.gen ? 1.2 : 2.2, a.a[1]], [a.b[0], a.h ?? 1.1, a.b[1]], [], 1.1), age: -a.gen * stagger - 0.04, life: 0.3, dim: true });
       }
       if (arcs[0]) spark(from.x, 2.2, from.z, 26, [0.6, 0.8, 1.6], 1.4, 5);
     },
@@ -87,6 +87,16 @@ export function createFx(scene, camera) {
       const idx = []; for (let k = 1; k <= N; k++) idx.push(0, k, k + 1);
       g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); g.setIndex(idx);
       warn.geometry.dispose(); warn.geometry = g; warnT = 0; warnLife = seconds; void P;
+    },
+    /** #272: a volley at the dragon (js/sim/dragon.js 'volley'): a dozen arrows from archers in reach up to its body */
+    volley(battle, e, side) {
+      let n = 0;
+      for (const s of battle.soldiers) {
+        if (n >= 14 || arrows.length >= MAX_ARROW) break;
+        if (!s.alive || s.fled || s.side !== side || !s.def.range || (s.i + battle.tick) % 3) continue;
+        if (Math.hypot(s.x - e.x, s.z - e.z) > s.def.range + 6) continue;
+        arrows.push({ a: [s.x, 1.5, s.z], b: [e.x + (rnd() - 0.5) * 4, e.y + 2.5 + rnd() * 2, e.z + (rnd() - 0.5) * 4], age: -rnd() * 0.3, life: 0.55 }); n++;
+      }
     },
     ringWarn(x, z, r, seconds) { ring.position.x = x; ring.position.z = z; ring.scale.set(r, r, 1); ringT = 0; ringLife = seconds; },
     dust(x, z, r) { for (let k = 0; k < 60; k++) { const a = rnd() * 6.283, q = rnd() * r; spark(x + Math.cos(a) * q, 0.4, z + Math.sin(a) * q, 1, [0.5, 0.42, 0.3], 2.6, 3, 1.2); } },
@@ -139,6 +149,7 @@ export function createFx(scene, camera) {
       let a = 0;
       for (let k = arrows.length - 1; k >= 0; k--) { arrows[k].age += dt; if (arrows[k].age > arrows[k].life) { arrows[k] = arrows[arrows.length - 1]; arrows.pop(); } }
       for (const r of arrows) {
+        if (r.age < 0) continue;            // a volley looses over a moment
         const t = r.age / r.life, t2 = Math.min(1, t + 0.04);
         const at = u => [r.a[0] + (r.b[0] - r.a[0]) * u, r.a[1] + (r.b[1] - r.a[1]) * u + Math.sin(u * Math.PI) * 6, r.a[2] + (r.b[2] - r.a[2]) * u];
         arPos.set(at(t), a * 6); arPos.set(at(t2), a * 6 + 3); a++;

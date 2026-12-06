@@ -12,7 +12,7 @@ float fhHash(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(0.0671
 /** Patch a lit three.js material to play the VAT. Returns the uniforms (uTime is shared by every troop). */
 export function vatMaterial(vat, time) {
   const mat = new THREE.MeshLambertMaterial({ map: vat.atlas, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
-  const U = { uPos: { value: vat.pos }, uNrm: { value: vat.nrm }, uTime: time, uFps: { value: vat.clips.idle?.fps || 15 }, uVat: { value: new THREE.Vector2(vat.width, vat.rows) }, uTeamOnly: { value: 0 } };
+  const U = { uPos: { value: vat.pos }, uNrm: { value: vat.nrm }, uTime: time, uFps: { value: vat.clips.idle?.fps || 15 }, uVat: { value: new THREE.Vector2(vat.width, vat.rows) }, uTeamOnly: { value: 0 }, uAlbedoOut: { value: 0 }, uNormalOut: { value: 0 } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
@@ -40,7 +40,7 @@ vec3 vatAt(highp sampler2D t, float frame) {
   vTeam = team; vTint = iTint; vFade = iFade;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-varying float vTeam; varying vec4 vTint; varying float vFade; uniform float uTeamOnly; uniform float uTime;
+varying float vTeam; varying vec4 vTint; varying float vFade; uniform float uTeamOnly; uniform float uTime; uniform float uAlbedoOut; uniform float uNormalOut;
 ${DITHER_GLSL}`)
       .replace('void main() {', `void main() {
   if (vFade < 0.999 && fhHash(gl_FragCoord.xy) >= vFade) discard;`)
@@ -56,7 +56,12 @@ ${DITHER_GLSL}`)
   if (vTint.a > 1.0) {
     float fl = 0.55 + 0.45 * sin(uTime * 23.0 + gl_FragCoord.x * 0.05) * sin(uTime * 17.0 + gl_FragCoord.y * 0.07);
     totalEmissiveRadiance += vec3(1.0, 0.42, 0.08) * (vTint.a - 1.0) * fl * 1.6;
-  }`);
+  }`)
+      // the far cards' bake (#274): the plain colour (no light) and the facing of each pixel, so the cards are lit by the
+      // battle's own sun and sky the way the baked soldiers are
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+  if (uAlbedoOut > 0.5) gl_FragColor.rgb = diffuseColor.rgb;
+  if (uNormalOut > 0.5) gl_FragColor.rgb = normalize(normal) * 0.5 + 0.5;`);
   };
   mat.customProgramCacheKey = () => 'fellhost-vat';
   mat.userData.vatUniforms = U;

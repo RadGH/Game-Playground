@@ -259,7 +259,7 @@ async function createFalBeast(def) {
   }
   motion.play('idle', 0);
   return {
-    group, bones, regions, def, worn: {}, stats, gait,
+    group, bones, regions, def, worn: {}, stats, gait, motion,   // motion.flap: a winged body's wing beat in 'fly' (beast.js)
     play(key, fade) { clip = key; if (!LOCO.has(key)) motion.play(key, fade); },
     async equip(slot, itemId) { if (itemId) throw new Error(def.id + ' cannot hold ' + itemId); },
     get clip() { return clip; },

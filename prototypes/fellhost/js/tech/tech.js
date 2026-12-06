@@ -120,7 +120,7 @@ function breath() {
   setTimeout(() => { const hit = battle.cone(x, z, dir, 0.32, 75, { dmg: 22, burn: 4 }); fx.breath(x, z, dir, 0.32, 75); stat.lastBreath = hit.length; }, 1100);
 }
 const stat = { lastBreath: 0 };
-let dragon = null, dragonView = null, volley = 0;
+let dragon = null, dragonView = null;
 async function summonDragon() {
   if (dragon && dragon.state !== 'dead') return;
   if (!dragonView) dragonView = await createDragonView(scene, fx);
@@ -128,9 +128,7 @@ async function summonDragon() {
 }
 function dragonStep() {
   if (!dragon) return;
-  dragon.step();
-  // the player's bowmen loose at it once a second when it is in reach (most glance off while it flies)
-  if ((volley += STEP) >= 1) { volley = 0; for (const s of battle.soldiers) if (s.alive && s.side === SIDE_PLAYER && s.def.range && dragon.inBowRange(s.x, s.z, s.def.range)) dragon.hurt(s.def.atk, 'arrow'); }
+  dragon.step();   // the bowmen's volleys (and foot at a grounded dragon) are inside its own step now (#272)
 }
 function charge() { for (const g of battle.groups) if (g.side === SIDE_PLAYER) battle.order(g.id, 'charge'); }
 

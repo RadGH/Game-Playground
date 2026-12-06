@@ -85,7 +85,7 @@ export function createSpellLooks(scene, camera, { quality = 'desktop' } = {}) {
     /** a missile from the hands to `to` over `flight` seconds: core + halo + a trail of sparks */
     shot(l) {
       const [a, b] = col(l.element), big = !l.basic;
-      const from = new THREE.Vector3(l.from.x, 1.6, l.from.z), to = new THREE.Vector3(l.to.x, 1.0, l.to.z);
+      const from = new THREE.Vector3(l.from.x, 1.6, l.from.z), to = new THREE.Vector3(l.to.x, l.to.y ?? 1.0, l.to.z);   // to.y: a shot at the dragon in the air
       const vel = to.clone().sub(from).divideScalar(Math.max(0.05, l.flight));
       sprite(a, big ? 2.4 : 1.1, from.x, from.y, from.z, l.flight, vel).trail = l.element;
       sprite(b, big ? 1.1 : 0.55, from.x, from.y, from.z, l.flight, vel);
@@ -125,7 +125,7 @@ export function createSpellLooks(scene, camera, { quality = 'desktop' } = {}) {
       put(discGeo, a, { x: l.x, z: l.z, s: 0.01, life: l.seconds, opacity: 0.4, fade: false, fill: l.radius });
     },
     chain(l) {
-      for (const arc of l.arcs) sparks(arc.b[0], 1.2, arc.b[1], 5, 'lightning', 4, 0.5);
+      for (const arc of l.arcs) sparks(arc.b[0], arc.h ?? 1.2, arc.b[1], 5, 'lightning', 4, 0.5);
       sprite(col('lightning')[1], 3, l.from.x, 2, l.from.z, 0.3).grow = 0.8;
       if (l.arcs[0]) lightUp(l.arcs[0].b[0], l.arcs[0].b[1], 'lightning', 80);
     },

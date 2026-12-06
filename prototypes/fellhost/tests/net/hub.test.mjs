@@ -65,6 +65,8 @@ test('a sleeping phone keeps its seat: 5 minutes in a lobby, 90 s in a match; re
   // in a match: 90 s
   a.send({ t: 'start' });
   assert.ok(a.last('start') && b2.last('start'));
+  // keep the match on for the whole wait (since #276 a skirmish can end by rout at ~80 s, before the 90 s seat rule)
+  for (const B of w.hub.rooms.get(code).battles.values()) B.host.b.result = () => null;
   b2.conn.close();
   w.advance(MATCH_AWAY_MS - 2000);
   assert.equal(a.last('room').seats.length, 2);

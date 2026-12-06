@@ -56,7 +56,11 @@ export function createBattle(opts) {
   const rand = (a, b) => a + (b - a) * rng();
   const soldiers = [], groups = [], events = [], pending = [];
   const grid = new SpatialHash(3), near = new Int32Array(96);
+  // areas (a dragon's 64 m breath, a 7 m nova in a packed block) can hold far more than 96: their own big buffer —
+  // with 96 a long cone saw only the first 96 soldiers the hash met, often none inside it (found with #272)
+  const wide = new Int32Array(8192);
   let tick = 0, time = 0, alive = [];
+  let boss = null;                  // a dragon (js/sim/dragon.js): a grounded one is something to charge at (#273)
 
   function addSoldier(g, def, x, z, yaw, extra = {}) {
     const s = {
@@ -177,6 +181,12 @@ export function createBattle(opts) {
     for (const o of groups) { if (o.side === g.side || o.order === 'rout') continue; const oc = o.hero ? (o.heroS.alive ? { x: o.heroS.x, z: o.heroS.z } : null) : groupCentre(o); if (!oc) continue; const d = Math.hypot(oc.x - c.x, oc.z - c.z); if (d < fd) { fd = d; foe = oc; } }
     // report #276 (owner 2026-12-05: "4 foes ran away. My troops set to charge stand still"): with every foe group
     // running, a charge (or an advance) rides down the nearest fleeing one instead of standing where it is
+    // report #273: a dragon on the ground is a target too — foot and riders told to charge (or advance) go at it, to
+    // the edge of its body (js/sim/dragon.js strikes it for every soldier standing there)
+    if (boss && boss.grounded && boss.side !== g.side && !g.def.range && (g.order === 'charge' || g.order === 'advance')) {
+      const bd = Math.hypot(boss.x - c.x, boss.z - c.z);
+      if (!foe || bd < fd + 15) { const k = Math.max(0, bd - boss.bodyR - 1) / (bd || 1); foe = { x: c.x + (boss.x - c.x) * k, z: c.z + (boss.z - c.z) * k }; fd = bd; }
+    }
     if (!foe && (g.order === 'charge' || g.order === 'advance')) for (const o of groups) { if (o.side === g.side || o.hero) continue; const oc = groupCentre(o); if (!oc) continue; const d = Math.hypot(oc.x - c.x, oc.z - c.z); if (d < fd) { fd = d; foe = oc; } }
     // AI riders hunt an enemy captain in reach (a hero picking a band apart from horseback is ridden down: F1.10)
     if (g.ai && g.def.mount && g.order !== 'rout') { let hd = 70, hz = null; for (const h of heroes) { if (h.side === g.side || !h.alive) continue; const d = Math.hypot(h.x - c.x, h.z - c.z); if (d < hd) { hd = d; hz = h; } } if (hz) { foe = { x: hz.x, z: hz.z }; fd = hd; g.hunt = hz.i; } else g.hunt = -1; }
@@ -324,14 +334,14 @@ export function createBattle(opts) {
   function cone(x, z, dir, angle, length, { dmg = 30, burn = 4, panic = 2.5, side = null, by = null, max = Infinity } = {}) {
     alive.length = 0; for (const s of soldiers) if (s.alive && !s.fled) alive.push(s);
     grid.build(alive);
-    const n = grid.near(x, z, length + 4, near, -1), out = [];
+    const n = grid.near(x, z, length + 4, wide, -1), out = [];
     const ca = Math.cos(angle);
     // a hero's flame wave burns the `max` nearest (F1); a dragon's breath has no cap
     let order = null;
-    if (max < Infinity) { order = []; for (let q = 0; q < n; q++) order.push(near[q]); order.sort((a, b) => Math.hypot(alive[a].x - x, alive[a].z - z) - Math.hypot(alive[b].x - x, alive[b].z - z) || alive[a].i - alive[b].i); }
+    if (max < Infinity) { order = []; for (let q = 0; q < n; q++) order.push(wide[q]); order.sort((a, b) => Math.hypot(alive[a].x - x, alive[a].z - z) - Math.hypot(alive[b].x - x, alive[b].z - z) || alive[a].i - alive[b].i); }
     let burnt = 0;
     for (let q = 0; q < n; q++) {
-      const s = alive[order ? order[q] : near[q]];
+      const s = alive[order ? order[q] : wide[q]];
       if (side != null && s.side !== side) continue;
       if (s.fixed && side == null && by && s.side === by.side) continue;
       const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz); if (d < 0.01) continue;
@@ -389,8 +399,8 @@ export function createBattle(opts) {
   function within(x, z, r, side) {
     alive.length = 0; for (const s of soldiers) if (s.alive && !s.fled) alive.push(s);
     grid.build(alive);
-    const n = grid.near(x, z, r, near, -1), out = [];
-    for (let q = 0; q < n; q++) { const s = alive[near[q]]; if (s.side !== side) out.push(s); }
+    const n = grid.near(x, z, r, wide, -1), out = [];
+    for (let q = 0; q < n; q++) { const s = alive[wide[q]]; if (s.side !== side) out.push(s); }
     out.sort((a, b) => a.i - b.i);
     return out;
   }
@@ -511,6 +521,7 @@ export function createBattle(opts) {
 
   return {
     soldiers, groups, get hero() { return hero; }, get heroes() { return heroes; }, get time() { return time; }, get tick() { return tick; },
+    setBoss: b => { boss = b; }, get boss() { return boss; },
     step, order, moveHero, chain, cone, burst, sweep, line, nearestTo, guard, heal, groupState, result, hash, drain,
     damage: (i, n, kind, by = null) => damage(soldiers[i], n, by == null ? null : soldiers[by], kind),
     exportState, importState,

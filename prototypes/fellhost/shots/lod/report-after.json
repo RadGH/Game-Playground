@@ -1,0 +1,542 @@
+[
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 20,
+  "near": 5,
+  "mid": 218,
+  "far": 0,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 496.66886988978035,
+   "y": 375.656094871541,
+   "width": 360,
+   "height": 128.13154339795489
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 50,
+  "near": 0,
+  "mid": 228,
+  "far": 0,
+  "blend": 3,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 500.1286859593623,
+   "y": 310.9660104292451,
+   "width": 360,
+   "height": 60.996452359433874
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 100,
+  "near": 0,
+  "mid": 201,
+  "far": 300,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 506.77843990857525,
+   "y": 284.4184153792579,
+   "width": 349.44969619948563,
+   "height": 41.443364495813455
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 200,
+  "near": 5,
+  "mid": 0,
+  "far": 600,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 588.4002270728787,
+   "y": 269.95982814469966,
+   "width": 187.7039773975473,
+   "height": 32.42429232844137
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 20,
+  "near": 0,
+  "mid": 206,
+  "far": 0,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 505.51098152693885,
+   "y": 364.81382258521137,
+   "width": 360,
+   "height": 138.9738156842845
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 50,
+  "near": 0,
+  "mid": 241,
+  "far": 0,
+  "blend": 1,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 504.3571297953424,
+   "y": 308.49788512442126,
+   "width": 360,
+   "height": 63.46457766425772
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 100,
+  "near": 5,
+  "mid": 218,
+  "far": 300,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 503.74119246466057,
+   "y": 283.71346638235696,
+   "width": 360,
+   "height": 42.14831349271435
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 200,
+  "near": 5,
+  "mid": 0,
+  "far": 600,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 80,
+   "band": 12,
+   "budget": 2200,
+   "fullR": 9,
+   "cellW": 72,
+   "cellH": 112,
+   "corpseLinger": 24,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 564.8115549604252,
+   "y": 269.77077859243695,
+   "width": 237.06948793938489,
+   "height": 32.61334188070407
+  }
+ },
+ {
+  "device": "desktop",
+  "dead": 46,
+  "lying": [
+   {
+    "dist": 30,
+    "dead": 46,
+    "flat": 0,
+    "sinking": 0,
+    "gone": 0
+   },
+   {
+    "dist": 50,
+    "dead": 46,
+    "flat": 0,
+    "sinking": 0,
+    "gone": 0
+   },
+   {
+    "dist": 100,
+    "dead": 46,
+    "flat": 46,
+    "sinking": 0,
+    "gone": 0
+   }
+  ],
+  "later": {
+   "sinking": {
+    "dead": 46,
+    "flat": 0,
+    "sinking": 46,
+    "gone": 0
+   },
+   "gone": {
+    "dead": 0,
+    "flat": 0,
+    "sinking": 0,
+    "gone": 46
+   }
+  },
+  "frames": {
+   "fps": 185.64356435643563,
+   "frameMs": 5.386666666666667,
+   "p95Ms": 6.399999999997817,
+   "cpuMs": 5.129666665097077,
+   "cpuP95": 5.800000011920929,
+   "draws": 172,
+   "triangles": 1345554,
+   "near": 4,
+   "mid": 210,
+   "far": 0
+  },
+  "errors": []
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 20,
+  "near": 0,
+  "mid": 124,
+  "far": 0,
+  "blend": 5,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 15.257812225614828,
+   "y": 339.5950627904674,
+   "width": 360,
+   "height": 118.44488819814507
+  }
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 50,
+  "near": 0,
+  "mid": 0,
+  "far": 191,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 18.395784939886653,
+   "y": 280.92266062187343,
+   "width": 360,
+   "height": 57.55492190739358
+  }
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 100,
+  "near": 0,
+  "mid": 62,
+  "far": 225,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 40.05486410312633,
+   "y": 256.8446092974665,
+   "width": 319.1753058553475,
+   "height": 39.82072593806339
+  }
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 200,
+  "near": 2,
+  "mid": 0,
+  "far": 477,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 114.08392688005277,
+   "y": 243.7310069219369,
+   "width": 172.47570043033352,
+   "height": 31.64063722812125
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 20,
+  "near": 0,
+  "mid": 120,
+  "far": 0,
+  "blend": 14,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 23.37432811969302,
+   "y": 329.54974269480135,
+   "width": 360,
+   "height": 128.49020829381112
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 50,
+  "near": 0,
+  "mid": 0,
+  "far": 170,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 22.23762361417306,
+   "y": 278.6334757426488,
+   "width": 360,
+   "height": 59.84410678661823
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 100,
+  "near": 0,
+  "mid": 74,
+  "far": 240,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 21.669897261860967,
+   "y": 256.1904576304982,
+   "width": 360,
+   "height": 40.47487760503162
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 200,
+  "near": 2,
+  "mid": 0,
+  "far": 475,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 38,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6,
+   "cellW": 56,
+   "cellH": 88,
+   "corpseLinger": 14,
+   "corpseSink": 4
+  },
+  "clip": {
+   "x": 92.78896249580657,
+   "y": 243.55553285035057,
+   "width": 217.0520473624074,
+   "height": 31.816111299707643
+  }
+ },
+ {
+  "device": "phone",
+  "dead": 46,
+  "lying": [
+   {
+    "dist": 30,
+    "dead": 46,
+    "flat": 0,
+    "sinking": 0,
+    "gone": 0
+   },
+   {
+    "dist": 50,
+    "dead": 46,
+    "flat": 7,
+    "sinking": 0,
+    "gone": 0
+   },
+   {
+    "dist": 100,
+    "dead": 46,
+    "flat": 46,
+    "sinking": 0,
+    "gone": 0
+   }
+  ],
+  "later": {
+   "sinking": {
+    "dead": 46,
+    "flat": 7,
+    "sinking": 46,
+    "gone": 0
+   },
+   "gone": {
+    "dead": 0,
+    "flat": 0,
+    "sinking": 0,
+    "gone": 46
+   }
+  },
+  "frames": {
+   "fps": 407.49796251018705,
+   "frameMs": 2.4540000000000024,
+   "p95Ms": 3.2999999999992724,
+   "cpuMs": 2.223999999364217,
+   "cpuP95": 2.899999976158142,
+   "draws": 59,
+   "triangles": 186081,
+   "near": 0,
+   "mid": 0,
+   "far": 185
+  },
+  "errors": []
+ }
+]

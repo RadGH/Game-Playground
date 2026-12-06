@@ -258,7 +258,8 @@ async function hatShape(ctx, shape, propId) {
       }
     }
     const vox = voxels(Float32Array.from(tri));
-    return { R, Rw, vox, edge: hatEdge(shape, vox) };
+    const edge = hatEdge(shape, vox);
+    return { R, Rw, vox, edge, brim: hatBrim(shape, vox, edge) };
   })());
   return hatCache.get(key);
 }
@@ -285,6 +286,52 @@ function hatEdge(shape, vox) {
   }
   return edge;
 }
+/** Every place (0..1 along a→b) the segment passes through one of the hat's triangles, nearest first. */
+function segHits(H, ax, ay, az, bx, by, bz) {
+  const { T, mn, dim, cells, stamp } = H, hits = [];
+  const lo = [Math.min(ax, bx), Math.min(ay, by), Math.min(az, bz)], hi = [Math.max(ax, bx), Math.max(ay, by), Math.max(az, bz)];
+  const i0 = [], i1 = [];
+  for (let c = 0; c < 3; c++) {
+    i0[c] = Math.max(0, Math.floor((lo[c] - mn[c]) / VOX)); i1[c] = Math.min(dim[c] - 1, Math.floor((hi[c] - mn[c]) / VOX));
+    if (i0[c] > i1[c]) return hits;
+  }
+  if (++H.mark >= 0xffffffff) { stamp.fill(0); H.mark = 1; }
+  const mark = H.mark;
+  _o[0] = ax; _o[1] = ay; _o[2] = az; _d[0] = bx - ax; _d[1] = by - ay; _d[2] = bz - az;
+  for (let x = i0[0]; x <= i1[0]; x++) for (let y = i0[1]; y <= i1[1]; y++) for (let z = i0[2]; z <= i1[2]; z++) {
+    const list = cells.get((x * dim[1] + y) * dim[2] + z); if (!list) continue;
+    for (const t of list) {
+      if (stamp[t] === mark) continue; stamp[t] = mark;
+      const u = rayTri(_o, _d, T.subarray(t * 9, t * 9 + 3), T.subarray(t * 9 + 3, t * 9 + 6), T.subarray(t * 9 + 6, t * 9 + 9));
+      if (u > 0 && u < 1) hits.push(u);
+    }
+  }
+  return hits.sort((p, q) => p - q);
+}
+/**
+ * The brim below the edge (O14c, 2026-12-06): the hat's edge is measured by rays only to 3 cm over the scalp, but a
+ * brim that slopes down and out (the kettle helm, a straw hat) reaches lower further out. Per bearing (as hatEdge) and
+ * per 1.5° below the edge (BRIM_ROWS rows), the hat's nearest and farthest distance from the skull's middle along that
+ * ray (NaN: nothing there). Swinging hair below the edge keeps inside the nearest one (under the brim) or, where the
+ * brim lies on the skin, outside the farthest one — it no longer swings THROUGH the brim, where its triangles were
+ * blanked (holes in a running curtain).
+ */
+const BRIM_ROWS = 30, BRIM_STEP = 1.5;
+function hatBrim(shape, vox, edge) {
+  const rin = new Float32Array(EDGE_N * BRIM_ROWS).fill(NaN), rout = rin.slice();
+  if (!vox) return { rin, rout };
+  const far = 0.3 * shape.k;
+  for (let j = 0; j < EDGE_N; j++) {
+    const e = edge[j]; if (e !== e) continue;
+    const ph = -180 + j * 360 / EDGE_N;
+    for (let i = 0; i < BRIM_ROWS; i++) {
+      const d = dirOf((e + i * BRIM_STEP) * DEG, ph * DEG);
+      const h = segHits(vox, 0, 0, 0, d[0] * far, d[1] * far, d[2] * far);
+      if (h.length) { rin[j * BRIM_ROWS + i] = h[0] * far; rout[j * BRIM_ROWS + i] = h[h.length - 1] * far; }
+    }
+  }
+  return { rin, rout };
+}
 /** The hat's edge θ at bearing φ (degrees): the lowest of the samples within ±5° (a slanted rim never lets a point
  *  between two samples count as below it). NaN where the hat has no edge on that side. */
 function edgeAt(H, phD) {
@@ -295,6 +342,7 @@ function edgeAt(H, phD) {
   return m === -Infinity ? NaN : m;
 }
 const o13Off = () => !!globalThis.__tabardO13Off;
+const o14Off = () => !!globalThis.__tabardO14Off;
 
 // ------------------------------------------------------------------------------------------------ trim (P2c, 2026-12-04)
 // Under a brimmed hat (straw, sun, wide-brim, Redfern, Seawarden) pressing hair inside the hat's 5° grid leaves a few
@@ -806,7 +854,7 @@ function buildSheet(B, K, P, Ph) {
     const A = Ph.chains[first + c].ids, Bc = Ph.chains[first + c + 1].ids;
     for (let r = 0; r < rows; r++) Ph.links.push([A[r], Bc[r], 0.6]);
   }
-  for (let c = 0; c < cols; c++) Ph.chains[first + c].sheet = { first, cols, c };
+  for (let c = 0; c < cols; c++) { Ph.chains[first + c].sheet = { first, cols, c }; if (tuck && P.fall >= 0) Ph.chains[first + c].fall = P.fall; }
   // mesh: outer + inner layer, 2 sub-rows per physics row (smooth bends); the picture repeats every `per` columns
   // (each repeat has its own column of vertices at the seam, so the strands never squeeze backwards)
   const per = P.per || 4, panels = Math.ceil((cols - 1) / per);
@@ -963,6 +1011,45 @@ export async function createHair(ctx) {
     return [p[0] * f, p[1] * f, p[2] * f];
   }
 
+  /** O14c: a swinging point below the hat's edge stays clear of a brim that slopes down past it: inside the brim's
+   *  nearest surface (with room for the strand's width), or — where that leaves no room over the skin (a brim lying on
+   *  the neck) — outside its farthest one. Above the edge and past the measured rows: unchanged. */
+  function clearBrim(p, extra = 0) {
+    const B = hat?.brim; if (!B || o14Off()) return p;
+    const r = Math.hypot(p[0], p[1], p[2]); if (r < 1e-6) return p;
+    const th = Math.acos(Math.max(-1, Math.min(1, p[1] / r))) / DEG, ph = Math.atan2(p[0], p[2]) / DEG;
+    const j = Math.round(((ph + 180) % 360 + 360) % 360 / (360 / EDGE_N)) % EDGE_N, e = hat.edge[j];
+    if (e !== e) return p;
+    const i = Math.round((th - e) / BRIM_STEP); if (i < 0 || i >= BRIM_ROWS) return p;
+    const rin = B.rin[j * BRIM_ROWS + i]; if (rin !== rin) return p;
+    const m = 0.004 * shape.k + extra, skin = lookup(shape.R, p[0], p[1], p[2]);
+    let want = r;
+    if (r > rin - m) {
+      if (skin !== skin || rin - m > skin + 0.002 * shape.k) want = rin - m;            // under the brim
+      else { const ro = B.rout[j * BRIM_ROWS + i]; if (r < ro + m) want = ro + m; }    // no room under it: round it
+    }
+    if (want === r) return p;
+    const f = want / r; return [p[0] * f, p[1] * f, p[2] * f];
+  }
+
+  /** O14c (2026-12-06): a curtain's `fall` (degrees; a style's `under` knob): under a hat, below the part the hat
+   *  presses in, no segment points more than `fall` out from straight down — the rest of the column follows. Pressed
+   *  under the hat its upper points sit close to the head and the free ends kinked out from there (the wolf cut's
+   *  ends flared out like wings under every hat: 20-28° past straight down, bare it is 15°). */
+  function fallChain(ch, rest, t) {
+    const ids = ch.ids;
+    for (let i = 1; i < ids.length; i++) {
+      const a0 = rest[ids[i - 1]], p = rest[ids[i]], d = V3.sub(p, a0), len = V3.len(d), h = Math.hypot(a0[0], a0[2]) || 1, o = [a0[0] / h, 0, a0[2] / h];
+      const out = V3.dot(d, o), down = -d[1]; if (out <= Math.max(0, down) * t || len < 1e-6) continue;
+      const dn = V3.add(V3.sub(d, V3.mul(o, out)), V3.mul(o, Math.max(0, down) * t));
+      const np = V3.add(a0, V3.mul(V3.norm(dn), len));
+      const sk = lookup(shape.R, np[0], np[1], np[2]), r = V3.len(np);
+      const q = sk === sk && r < sk + 0.003 * shape.k ? V3.mul(np, (sk + 0.003 * shape.k) / r) : np;   // never into the skin
+      const sh = V3.sub(q, p);
+      for (let j = i; j < ids.length; j++) rest[ids[j]] = V3.add(rest[ids[j]], sh);
+    }
+  }
+
   /** press() for a swinging point (th0: its chain's root θ; null = not a chain point): pressed only where there is
    *  room under the hat. Where pressing would push it into the scalp it is out from under the hat (hanging below a
    *  brim that rests on the neck, or swinging past a wide brim's edge): the widened hat grid's cover there is not
@@ -1104,6 +1191,7 @@ export async function createHair(ctx) {
     head.add(mesh);
     if (nd) {
       if (hat) Ph.rest = Ph.rest.map((p, i) => pressHanging(p, Ph.rth[i]));   // under a hat the tails start tucked too
+      if (hat && !o14Off()) for (const ch of Ph.chains) if (ch.fall >= 0) fallChain(ch, Ph.rest, Math.tan(ch.fall * DEG));
       const V = new Verlet(Ph.rest.length);
       Ph.pin.forEach((x, i) => { V.pin[i] = x; V.pull[i] = Ph.pull[i]; V.rad[i] = Ph.rad[i]; });
       for (const [a, b2, s] of Ph.links) V.link(a, b2, s);
@@ -1173,7 +1261,7 @@ export async function createHair(ctx) {
       if (hat) {
         const he = (headSpace ? null : hm.elements);
         const hp = headSpace ? [x, y, z] : [he[0] * X + he[4] * Y + he[8] * Z + he[12], he[1] * X + he[5] * Y + he[9] * Z + he[13], he[2] * X + he[6] * Y + he[10] * Z + he[14]];
-        const q = press(hp, Math.abs(a) + Math.abs(bb), true);
+        const q = clearBrim(press(hp, Math.abs(a) + Math.abs(bb), true), Math.abs(a) + Math.abs(bb));   // O14c: clear of a sloping brim
         if (q !== hp) { _v.set(q[0], q[1], q[2]).applyMatrix4(Mh); X = _v.x; Y = _v.y; Z = _v.z; }
         if (dyn.HS) { const o = (vi - ns) * 3; dyn.HS[o] = q[0]; dyn.HS[o + 1] = q[1]; dyn.HS[o + 2] = q[2]; }
       }
@@ -1186,13 +1274,47 @@ export async function createHair(ctx) {
   }
 
   /** Trim (P2c): a swinging triangle crossing the hat's real surface is blanked (all three corners on one vertex) for
-   *  this frame; it comes back as soon as it swings clear. */
+   *  this frame; it comes back as soon as it swings clear.
+   *  O14c (2026-12-06): first its corners still inside the hat are brought out to just under the hat's real edge, on
+   *  the skin (hidden under the hat either way); only a triangle that still crosses after that is blanked. A curtain
+   *  tucked under a brim that dips (the kettle helm, low at the back) or past an ear flap had a column inside the hat
+   *  next to one hanging free: every triangle between them crossed the brim and the running curtain showed holes
+   *  (25-120 blanked a frame). */
+  function liftOut(g, x) {
+    const { dIdx, HS, ns } = dyn, pos = g.attributes.position.array, H = hat.vox;
+    const moved = dyn.moved || (dyn.moved = new Uint8Array(HS.length / 3)); moved.fill(0);
+    const k = shape.k; let any = false;
+    for (let t = 0; t < dIdx.length; t += 3) {
+      if (!x[t / 3]) continue;
+      for (let q = 0; q < 3; q++) {
+        const vi = dIdx[t + q], o = (vi - ns) * 3; if (moved[o / 3]) continue;
+        const px = HS[o], py = HS[o + 1], pz = HS[o + 2], r = Math.hypot(px, py, pz); if (r < 1e-6) continue;
+        const th = Math.acos(Math.max(-1, Math.min(1, py / r))) / DEG, ph = Math.atan2(px, pz) / DEG, e = edgeAt(hat, ph);
+        if (e !== e || th > e + 1.5) continue;                       // already out from under the hat
+        const d = dirOf((e + 2) * DEG, ph * DEG), rr = lookup(shape.R, d[0], d[1], d[2]); if (rr !== rr) continue;
+        const R = rr + 0.003 * k;
+        HS[o] = d[0] * R; HS[o + 1] = d[1] * R; HS[o + 2] = d[2] * R;
+        _v.set(HS[o], HS[o + 1], HS[o + 2]).applyMatrix4(Mh); pos[vi * 3] = _v.x; pos[vi * 3 + 1] = _v.y; pos[vi * 3 + 2] = _v.z;
+        moved[o / 3] = 1; any = true;
+      }
+    }
+    if (!any) return;
+    g.attributes.position.needsUpdate = true;
+    for (let t = 0; t < dIdx.length; t += 3) {                       // test again what the moves touched
+      const a = dIdx[t] - ns, b = dIdx[t + 1] - ns, c = dIdx[t + 2] - ns;
+      if (x[t / 3] || moved[a] || moved[b] || moved[c]) x[t / 3] = triCrossesHat(H, HS, a * 3, b * 3, c * 3) ? 1 : 0;
+    }
+    void ns;
+  }
   function trimDyn(g) {
     const { dI0, dIdx, HS, ns } = dyn, out = g.index.array, H = hat.vox;
     let changed = false, cut = 0;
+    const X = dyn.X || (dyn.X = new Uint8Array(dIdx.length / 3));
+    for (let t = 0; t < dIdx.length; t += 3) X[t / 3] = triCrossesHat(H, HS, (dIdx[t] - ns) * 3, (dIdx[t + 1] - ns) * 3, (dIdx[t + 2] - ns) * 3) ? 1 : 0;
+    if (!o14Off() && X.some(Boolean)) liftOut(g, X);
     for (let t = 0; t < dIdx.length; t += 3) {
       const a = dIdx[t], b = dIdx[t + 1], c = dIdx[t + 2];
-      const x = triCrossesHat(H, HS, (a - ns) * 3, (b - ns) * 3, (c - ns) * 3);
+      const x = X[t / 3];
       const k = dI0 + t, B = x ? a : b, C = x ? a : c;
       if (x) cut++;
       if (out[k] !== a || out[k + 1] !== B || out[k + 2] !== C) { out[k] = a; out[k + 1] = B; out[k + 2] = C; changed = true; }
@@ -1240,7 +1362,7 @@ export async function createHair(ctx) {
           if (V.pin[i]) continue;
           const k = i * 3, x = V.p[k], y = V.p[k + 1], z = V.p[k + 2];
           const hp = [ie[0] * x + ie[4] * y + ie[8] * z + ie[12], ie[1] * x + ie[5] * y + ie[9] * z + ie[13], ie[2] * x + ie[6] * y + ie[10] * z + ie[14]];
-          const q = pressHanging(hp, Ph.rth?.[i], V.rad[i] * 1.6, true); if (q === hp) continue;
+          const q = clearBrim(pressHanging(hp, Ph.rth?.[i], V.rad[i] * 1.6, true), V.rad[i] * 1.6); if (q === hp) continue;   // O14c: and clear of a sloping brim
           const wx = e[0] * q[0] + e[4] * q[1] + e[8] * q[2] + e[12], wy = e[1] * q[0] + e[5] * q[1] + e[9] * q[2] + e[13], wz = e[2] * q[0] + e[6] * q[1] + e[10] * q[2] + e[14];
           V.q[k] += wx - x; V.q[k + 1] += wy - y; V.q[k + 2] += wz - z; V.p[k] = wx; V.p[k + 1] = wy; V.p[k + 2] = wz;
         }

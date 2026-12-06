@@ -1,5 +1,10 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Hair under hats while moving (2026-12-06, O14c):** long hair under the kettle helm (and other dipping brims) no longer
+> shows holes just under the brim while running — the swinging hair still inside the hat is brought out to the brim's
+> edge instead of whole triangles being dropped (47 → 6 dropped a frame); the wolf cut's ends fall instead of flaring out
+> under hats (worst 28° → 6° out from straight down). WORKFLOW §2ad, sheets `shots/hair-under-hats/o14_*`.
+
 > **Hair under hats + far-away people (2026-12-05, O13 + P2):** under every hat, helm and cloth hood the hair now hangs
 > out from under the brim at the back and sides (the Bob's curtain no longer crumples into a flap at the cheek; short
 > styles show their nape hair): the hat's real lower edge is measured from its own triangles, hair below it is no longer

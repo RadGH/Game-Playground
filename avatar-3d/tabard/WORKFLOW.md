@@ -1194,6 +1194,29 @@ little hair at the back.
   cross the brim (they are blanked for that frame: the P2c trim); the wolf cut's under-hat curtain flares out at its
   ends as it does bare; full hoods and great helms ('hide') still hide all hair.
 
+### 2ad. Hair under hats while moving + the wolf cut's ends (O14c, 2026-12-06) — code + one data knob
+The two weak spots O13 left.
+- **Holes in a running curtain under a brim.** A curtain tucked under a brim that dips (the kettle helm, low at the
+  back on the woman) or past an ear flap had a column still inside the hat next to one already hanging free: every
+  triangle between them crossed the brim and the P2c trim blanked it — long hair under the kettle helm lost about a
+  tenth of its triangles every frame, all of them just under the brim. Now `trimDyn` first brings the corners of a
+  crossing triangle that are still inside the hat out to just under the hat's real edge, on the skin (`liftOut`; hidden
+  by the hat either way), tests what that touched again, and blanks only what still crosses. Also `clearBrim`: a
+  swinging point below the edge stays inside a brim that slopes down past it (or outside it where the brim lies on the
+  skin) — `hatBrim` measures, per bearing and per 1.5° below the edge, the hat's nearest and farthest distance (the
+  edge rays only reach 3 cm over the scalp).
+- **The wolf cut's ends flared out under hats** (20–28° out from straight down; bare it is 15°): pressed under the hat
+  its curtain's upper points sit close to the head and the free ends kinked out from there. New `under` knob
+  `fall` (degrees): under a hat no segment of the curtain points more than that out from straight down, the rest of
+  the column follows (`fallChain`, never into the skin). Wolf cut: `under.fall: 6`.
+- `window.__tabardO14Off = 1` turns both off (before numbers). Measure: `node avatar-3d/tabard/tests/o14-hair.mjs` (gaps =
+  blanked triangles that show, i.e. with a corner below the hat's edge, per frame through run + walk, 5 long styles ×
+  6 head items × both bodies; flare = the wolf cut's curtain ends under 15 head items). Before → after: gaps 47.0 → 5.8
+  a frame (kettle helm, woman, long styles 58.6 → 5.5); wolf cut ends worst 28.3° → 6°. Sheets
+  `shots/hair-under-hats/o14_{run,wolf}_{before,after}_*.jpg`.
+- Left: hair hanging next to an ear flap (the trail cap) still loses a few triangles at the flap's back edge (a column
+  under the flap beside one outside it; hidden mostly by the flap).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

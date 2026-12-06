@@ -450,11 +450,20 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       // P1 2026-12-05 (measured, the Catacombs on Low: 6.8 of 7.4 ms GPU): each body's parts share one skeleton (a few
       // bodies a frame; new parts after a gear change join too), and nobody past the fog is drawn, posed or shadowed
       const fogFar = (scene.fog?.far || 900) + 4;
+      // people cast shadows only near the camera (a 11-part body is 11 shadow draws; at 25+ m on Medium the shadow is a
+      // few pixels): 60 % of the sun's shadow box (Medium ~25 m, High ~48 m). castShadow only picks who goes in the shadow
+      // pass — no shader changes (rule 29)
+      const shadowNear = view.sun?.castShadow ? Math.max(12, (view.sun.shadow.camera.right || 40) * 0.6) : 0;
       skelTick++;
       let k = 0;
       for (const a of actors.values()) {
-        if (((k++ + skelTick) % 20) === 0) shareSkeletons(a.root);
-        if (cam && !a.isMe) a.root.visible = Math.hypot(a.root.position.x - cam.x, a.root.position.z - cam.z) < fogFar;
+        const d = cam ? Math.hypot(a.root.position.x - cam.x, a.root.position.z - cam.z) : 0;
+        if (((k++ + skelTick) % 20) === 0) {
+          shareSkeletons(a.root);
+          const cast = a.isMe || d < shadowNear;
+          a.root.traverse(o => { if (!o.isMesh) return; if (o.userData.owCast == null) o.userData.owCast = o.castShadow; o.castShadow = cast && o.userData.owCast; });
+        }
+        if (cam && !a.isMe) a.root.visible = d < fogFar;
         if (!a.root.visible) continue;
         (a.formBody || null)?.update(dt);
         if (a.body?.isLibrary && cam) libraryTick(a, dt, cam); else a.body?.update(dt);

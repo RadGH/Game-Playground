@@ -206,7 +206,7 @@ function drawWeapons() { chips($('#weapons'), WEAPONS.map(w => [w[0], w[1]]), id
 function drawToggles() { for (const k of ['beside', 'bones', 'spin', 'grip']) $('#' + k).classList.toggle('on', state[k]); $('#pause').textContent = state.paused ? 'Play' : 'Pause'; }
 
 function play(name, fade = 0.25) {
-  state.clip = name; state.since = 0;
+  state.clip = name; state.since = 0; state.clipTime = 0;
   if (name === 'own') { ownMixer.stopAllAction(); ownMixer.clipAction(ownClip).reset().play(); }
   else { ownMixer.stopAllAction(); t.play(name, fade); }
   $('#now').textContent = clipLabel(name);
@@ -245,6 +245,7 @@ let frame = 0;
 /** One step of the whole page (the test calls it with fixed steps). */
 function step(dt) {
   const d = state.paused ? 0 : dt * state.speed;
+  state.clipTime = (state.clipTime || 0) + d;
   t.update(d);
   if (state.clip === 'own') ownMixer.update(d);
   else for (const [n, b] of Object.entries(gBones)) { const s = t.bones[n]; if (s) { b.quaternion.copy(s.quaternion); b.position.copy(s.position); b.scale.copy(s.scale); } }
@@ -261,6 +262,16 @@ function step(dt) {
 G.step = step;
 G.measure = () => ({ fists: fistGap(), pieces, sharedTris, tris, tTris, tex: [texW, texH], used: [...usedBones], gripShift, wristX,
   gHand: { reach: gHand.reach, centre: gHand.centre.toArray() }, tHand: { reach: tHand.reach, centre: tHand.centre.toArray() } });
+/** What the feedback panel attaches to a message: the clip, where in it, what is held, the toggles. */
+G.pageState = () => {
+  const dur = state.clip === 'own' ? ownClip.duration : t.duration();
+  const w = WEAPONS.find(x => x[0] === state.weapon);
+  return { clip: state.clip, clipLabel: clipLabel(state.clip), time: dur ? state.clipTime % dur : state.clipTime, clipSeconds: dur || 0,
+    weapon: w ? w[1] : state.weapon, gripMoved: state.grip, besideTabard: state.beside, skeleton: state.bones, turntable: state.spin,
+    speed: state.speed, paused: state.paused, view: innerWidth < 700 ? 'phone' : 'desktop' };
+};
+/** The stage as drawn right now (drawn again first, so the picture is never blank). */
+G.capture = () => { controls.update(); renderer.render(scene, camera); return renderer.domElement; };
 G.bones = gBones; G.tabard = t; G.tabardBody = tBody; G.extras = x; G.guestMesh = gMesh; G.mirrors = mirrors;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
@@ -271,3 +282,4 @@ renderer.setAnimationLoop(() => {
 setBeside(false); drawMotion(); drawWeapons(); drawToggles(); play('idle', 0);
 $('#loading').hidden = true;
 G.ready = true;
+import('./send.js').then(m => m.setupSend(G)).catch(e => errors.push('send panel: ' + e.message));

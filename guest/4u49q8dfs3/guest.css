@@ -50,3 +50,30 @@ button { font: inherit; color: inherit; }
   .gm-stage { flex: 1 1 auto; height: 100dvh; }
   .gm-panel { flex: 0 0 380px; height: 100dvh; border-top: 0; border-left: 1px solid var(--line); }
 }
+
+/* feedback + "Send a new version" (send.js) */
+.gm-hint { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+.gm-send textarea, .gm-send input[type=text], .gm-send input[type=file] { width: 100%; font: inherit; color: var(--ink); background: #1a1e27; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.gm-send textarea { resize: vertical; min-height: 96px; }
+.gm-send textarea:focus, .gm-send input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.gm-attached { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #1a1e27; color: var(--dim); font-size: 13px; }
+.gm-attached b { color: var(--ink); font-weight: 600; }
+.gm-check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.gm-check input { width: 20px; height: 20px; accent-color: var(--gold); }
+.gm-who { display: grid; gap: 8px; margin: 4px 0 12px; }
+.gm-who[hidden] { display: none; }
+.gm-field { display: grid; gap: 4px; font-size: 13px; color: var(--dim); }
+.gm-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.gm-send .gm-btn { width: 100%; }
+.gm-btn[disabled] { opacity: .55; cursor: default; }
+.gm-msg { margin: 10px 0 0; font-size: 14px; min-height: 1em; }
+.gm-msg.ok { color: #9fd89a; }
+.gm-msg.bad { color: #f0a08a; }
+.gm-drop { position: relative; overflow: hidden; display: grid; gap: 6px; place-items: center; padding: 18px 12px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; cursor: pointer; color: var(--dim); }
+.gm-drop.over { border-color: var(--gold); color: var(--ink); }
+.gm-drop b { color: var(--ink); }
+.gm-drop input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+.gm-file { margin: 8px 0; font-size: 14px; word-break: break-all; }
+.gm-signed { margin: 0 0 10px; font-size: 13px; color: var(--dim); }
+.gm-row2 { display: flex; gap: 8px; }
+.gm-row2 .gm-btn { flex: 1; }

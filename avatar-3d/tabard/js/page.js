@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createScene } from '../../js/scene.js';
 import { createTabard, loadTabardData, CLIPS, CLIP_NAMES, TEXTURE_SHARING, sharedTextureStats, MATERIALS, ARMOUR_SLOTS, setMaterials, faceCoverOf } from './tabard.js';
-import { FACE_OPTIONS, defaultLook } from './face.js';
+import { FACE_OPTIONS, defaultLook, marksOf, withMark } from './face.js';
 import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY, displayOf } from './preset.js';
 import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
@@ -378,24 +378,42 @@ function hairExtras(a) {
   return curX().id === 'none' ? [h, chips] : [h, chips, sw];
 }
 /** Face: skin, eye shape + colour, brows, face marks, beard — each a row of chips (colours as swatches). */
+// O16a: face marks are several at once (chips toggle; kinds that clash replace each other), and the new rows: face paint
+// + its colour, lips, eye paint + its colour, age. A colour row shows only while its paint is on.
 const FACE_ROWS = [['skin', 'Skin', 'color', true], ['eyes', 'Eyes', 'id'], ['eyeColor', 'Eye colour', null, true], ['brows', 'Brows', 'id'],
-  ['extras', 'Face marks', 'id'], ['facialHair', 'Beard', 'id']];
+  ['extras', 'Face marks (up to 3)', 'marks'], ['facialHair', 'Beard', 'id'], ['paint', 'Face paint', 'id'], ['paintColor', 'Paint colour', null, true],
+  ['lips', 'Lips', null, true], ['eyePaint', 'Eye paint', 'id'], ['eyePaintColor', 'Eye paint colour', null, true], ['age', 'Age', 'id']];
 function drawFace(a) {
   const look = () => a.look || defaultLook(a.body);
-  const get = key => key === 'eyeColor' ? look().eyes?.color : key === 'skin' ? look().skin?.color : look()[key]?.id;
+  const get = key => key === 'eyeColor' ? look().eyes?.color : key === 'skin' ? look().skin?.color : key === 'paintColor' ? (look().paint?.color || FACE_OPTIONS.paintColor[0][0])
+    : key === 'eyePaintColor' ? (look().eyePaint?.color || FACE_OPTIONS.eyePaintColor[0][0]) : key === 'lips' ? (look().lips?.color || 'none') : (look()[key]?.id || 'none');
   const set = async (key, v) => {
-    const L = structuredClone(look());
+    let L = structuredClone(look());
     if (key === 'eyeColor') L.eyes = { ...(L.eyes || {}), color: v };
     else if (key === 'skin') L.skin = { color: v };
     else if (key === 'eyes') L.eyes = { ...(L.eyes || {}), id: v };
+    else if (key === 'extras') L = withMark(L, v);
+    else if (key === 'paint') { if (v === 'none') delete L.paint; else L.paint = { color: get('paintColor'), ...(L.paint || {}), id: v }; }
+    else if (key === 'paintColor') L.paint = { ...(L.paint || { id: 'none' }), color: v };
+    else if (key === 'eyePaint') { if (v === 'none') delete L.eyePaint; else L.eyePaint = { color: get('eyePaintColor'), ...(L.eyePaint || {}), id: v }; }
+    else if (key === 'eyePaintColor') L.eyePaint = { ...(L.eyePaint || { id: 'none' }), color: v };
+    else if (key === 'lips') { if (v === 'none') delete L.lips; else L.lips = { color: v }; }
+    else if (key === 'age') { if (v === 'none') delete L.age; else L.age = { id: v }; }
     else L[key] = { id: v };
     await a.setLook(L); drawFace(a); keepLook();
   };
-  $('#d-face').replaceChildren(...FACE_ROWS.map(([key, label, , swatch]) => {
+  const marksOn = marksOf(look());
+  const rows = FACE_ROWS.filter(([key]) => !(key === 'paintColor' && get('paint') === 'none') && !(key === 'eyePaintColor' && get('eyePaint') === 'none'));
+  $('#d-face').replaceChildren(...rows.map(([key, label, kind, swatch]) => {
     const row = document.createElement('div'); row.className = 'tb-slot';
     const name = document.createElement('span'); name.textContent = label;
     const box = document.createElement('div'); box.className = swatch ? 'tb-swatches' : 'tb-chips';
+    if (kind === 'marks') {   // several at once: each chip toggles; None clears them
+      for (const [v, n] of FACE_OPTIONS.extras) box.append(chip(n, v === 'none' ? !marksOn.length : marksOn.includes(v), () => set('extras', v)));
+      row.append(name, box); return row;
+    }
     for (const [v, n] of FACE_OPTIONS[key]) {
+      if (swatch && v === 'none') { box.append(chip(n, get(key) === v, () => set(key, v))); continue; }   // Lips: Natural
       if (swatch) {
         const b = document.createElement('button'); b.className = 'tb-swatch' + (get(key) === v ? ' on' : '');
         b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(get(key) === v));
@@ -628,7 +646,8 @@ async function showCrowd() {
   actors.forEach((a, i) => { const r = Math.floor(i / cols), c = i % cols; a.group.position.set((c - (cols - 1) / 2) * 0.9, 0, (r - n / cols / 2) * 1.1); view.scene.add(a.group); T.actors.push(a); });
   view.controls.target.set(0, 0.8, 0); view.camera.position.set(0, 4.2, 7.2); view.controls.update(); loading(false);
   let frames = 0, time = 0, fps = 0;
-  tick = dt => { frames++; time += dt; if (time >= 1) { fps = frames / time; frames = 0; time = 0; drawCrowd(fps); } };
+  // O16b: like a game, each person is told how far the camera is (swinging hair calms / holds past hair.js SWING)
+  tick = dt => { for (const a of T.actors) a.setLodDistance?.(view.camera.position.distanceTo(a.group.position)); frames++; time += dt; if (time >= 1) { fps = frames / time; frames = 0; time = 0; drawCrowd(fps); } };
   drawCrowd(0);
 }
 function drawCrowd(fps) {

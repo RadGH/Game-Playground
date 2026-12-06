@@ -436,7 +436,7 @@ function sharedPaint(D, body, S, OUT, list, want, pkey, res) {
   return e;
 }
 /** The face fields face.js paints from (the same look → the same face picture). */
-const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
+const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair', 'paint', 'lips', 'eyePaint', 'age'].map(k => L?.[k] ?? null));   // O16a: + paint, lips, eye paint, age
 
 export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false, assetOverrides = null, pace = null, lod = null } = {}) {
   // lod (P2, js/lod.js): far-away people drawn as two meshes — { far, band, fade, minProp, camera? } or a tier name
@@ -1012,7 +1012,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   function hairLook() {
     const L = curLook || faceMod.defaultLook(body), st = D.items.items[worn.hair]?.hairStyle;
     // O15: the beard (with volume) and the hair extra are built into the hair layer's one mesh
-    const add = { beard: L.facialHair?.id || null, extra: L.hairExtra?.id && L.hairExtra.id !== 'none' ? L.hairExtra : null };
+    const add = { beard: L.facialHair?.id || null, extra: L.hairExtra?.id && L.hairExtra.id !== 'none' ? L.hairExtra : null,
+      grey: (L.age?.id ?? L.age) === 'older' ? 1 : 0 };   // O16a: an older look greys at the temples and in the beard
     return st ? { id: st, color: L.hair?.color || '#4a3020', ...add } : { ...(L.hair || { id: 'none', color: L.hair?.color || '#4a3020' }), ...add };
   }
 
@@ -1123,7 +1124,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get clip() { return currentName; },
     duration() { return current ? current.getClip().duration : 0; },
     play, equip: lw(equip), wearSet: lw(wearSet),
-    /** P2 far LOD: the camera distance (m) this frame; 'near' | 'toFar' | 'far' | 'toNear'; the controller (tests). */
+    /** P2 far LOD: the camera distance (m) this frame; 'near' | 'toFar' | 'far' | 'toNear'; the controller (tests).
+     *  O16b: also without `lod`, the distance calms / holds the swinging hair past hair.js SWING.near / .far. */
     setLodDistance(d) { lodDist = d; }, get lodLevel() { return lodCtl ? lodCtl.level : 'near'; }, lod: lodCtl,
     /** Banners: setBanner(banner | code | null, [slots…]?) — the slots (BANNER_SLOTS) that show it; omitted = as before. */
     setBanner: lw(setBanner), get banner() { return banner; }, get bannerOn() { return BANNER_SLOTS.filter(s => bannerOn[s]); },
@@ -1164,7 +1166,9 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         }
         // relaxed hands: fingers ease toward their rest (open, slightly curled by the blend), so no clenched fists
         for (const b of fingers) b.quaternion.slerp(_id, 0.7 * k);
-        group.updateMatrixWorld(true);
+        // O16b: no whole-character matrix pass here — getWorldQuaternion below brings each arm's own chain of parents up
+        // to date (the full pass, every bone and prop, was a third of the crowd's matrix work: it runs again below and in
+        // the renderer)
         for (const [n, sgn] of [['upperarm_l', 1], ['upperarm_r', -1]]) {
           const b = bones[n]; if (!b) continue;
           // the body's forward axis (+Z in the file), expressed in this bone's own frame
@@ -1186,7 +1190,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);
       if (cloths.length) { const ex = shoulderSpheres(); for (const c of cloths) c.cloth.update(dt, ex); }
-      layers.hair?.update(dt); layers.face?.update?.(dt);
+      layers.hair?.update(dt, lodDist); layers.face?.update?.(dt);   // O16b: the hair swings fully only near the camera (hair.js SWING)
     },
     /** Cape cloth grid (F4 2026-12-03): 'high' (≈12×16: the player's own character) or 'low' (crowds); rebuilds worn capes. */
     async setClothDetail(d = 'low') {

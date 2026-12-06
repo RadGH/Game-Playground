@@ -15,6 +15,7 @@
 // brows.id, extras.id, facialHair.id.
 import { tintSkin, PAINTED_SKIN } from './tabard.js';
 import { faceEdge } from './hair.js';   // O10: the painted hairline follows the style's own shell edge
+import { cleanMarks, toggleMark, paintOf, eyePaintOf, ageOf, lipsOf } from './preset.js';   // O16: the new face fields, cleaned
 
 export function defaultLook(body) {
   return body === 'female'
@@ -61,7 +62,25 @@ export const FACE_OPTIONS = {
   // O15c (2026-12-06): hair extras — a look field of its own ({ hairExtra: { id, color } }), any colour; hair.js builds them
   hairExtra: [['none', 'None'], ['ribbon', 'Ribbon'], ['beads', 'Hair beads'], ['flower', 'Flower'], ['headband', 'Headband'], ['rings', 'Braid rings']],
   hairExtraColor: [['#b8323a', 'Red'], ['#d9a441', 'Gold'], ['#3d6fb6', 'Blue'], ['#4f8a4b', 'Green'], ['#7b4aa0', 'Purple'], ['#f2efe6', 'White'], ['#2a2a30', 'Black'], ['#b87333', 'Copper']],
+  // O16a (2026-12-06): face paint / tattoo designs of our own (look.paint { id, color }), lip colour (look.lips { color }),
+  // eye paint (look.eyePaint { id, color }) and age (look.age { id }) — all painted into the face picture
+  paint: [['none', 'None'], ['twin_stripes', 'Twin stripes'], ['dot_arc', 'Dot arcs'], ['eye_band', 'Eye band'], ['leaf', 'Leaf'],
+    ['chin_lines', 'Chin lines'], ['brow_sigil', 'Brow sigil'], ['half_mask', 'Half mask'], ['chevrons', 'Chevrons']],
+  paintColor: [['#2a4a8a', 'Woad blue'], ['#a3302a', 'Red clay'], ['#c58a2e', 'Ochre'], ['#1f1c20', 'Charcoal'], ['#ece6da', 'Chalk white'], ['#3d6b3a', 'Moss green'], ['#5a3a7a', 'Violet'], ['#c9a13a', 'Gold']],
+  lips: [['none', 'Natural'], ['#b5605e', 'Rose'], ['#c08a76', 'Nude'], ['#d06a52', 'Coral'], ['#8a3048', 'Berry'], ['#5e2a42', 'Plum'], ['#a8121e', 'Crimson'], ['#241c22', 'Black'], ['#2d4f8f', 'Blue']],
+  eyePaint: [['none', 'None'], ['liner', 'Liner'], ['winged', 'Winged liner'], ['shadow', 'Shadow'], ['smoky', 'Liner and shadow']],
+  eyePaintColor: [['#1d1a1f', 'Black'], ['#4a2e1e', 'Brown'], ['#5e2a5a', 'Plum'], ['#2a6a6a', 'Teal'], ['#c9a13a', 'Gold'], ['#2d4f8f', 'Blue'], ['#3d6b3a', 'Green'], ['#a8a8b4', 'Silver']],
+  age: [['none', 'None'], ['lines', 'Fine lines'], ['older', 'Older']],
 };
+/** O16a: the look's face marks as a clean list (look.extras.list, or the one look.extras.id of older looks). */
+export function marksOf(L) { return cleanMarks(Array.isArray(L?.extras?.list) ? L.extras.list : L?.extras?.id); }
+/** O16a: the look with this mark switched on / off (extras { id: first, list }); kinds that clash replace each other. */
+export function withMark(L, id) {
+  const list = id === 'none' ? [] : toggleMark(marksOf(L), id);
+  return { ...L, extras: { ...(L?.extras || {}), id: list[0] || 'none', list } };
+}
+/** O16a: the look's marks set to a list (cleaned). */
+export function withMarks(L, list) { const m = cleanMarks(list); return { ...L, extras: { ...(L?.extras || {}), id: m[0] || 'none', list: m } }; }
 /** O15b: the newer beards paint the face under their volume with the nearest older picture (or their own outline). */
 export const BEARD_PAINT = { short_boxed: 'short_beard', long_full: 'full', forked: 'full', braided: 'full', van_dyke: 'goatee', handlebar: 'mustache' };
 export const HAIR_EXTRAS = FACE_OPTIONS.hairExtra.map(o => o[0]);
@@ -215,7 +234,7 @@ export async function createFace(ctx) {
 
   /** `off` (expressions): { inner, peak, outer } extra lift in uv (v down = +), and `knit` (uv) pulls the inner ends in. */
   function brows(id, hairC, off = null) {
-    const B = BROW_STYLES[id] || BROW_STYLES.straight, col = mix(hairC, [0, 0, 0], 0.15);
+    const B = BROW_STYLES[id] || BROW_STYLES.straight, col = mix(mix(hairC, [0, 0, 0], 0.15), GREY, greyNow * 0.35);   // O16a: older brows grey a little
     for (const side of ['l', 'r']) {
       const a = P(U['brow_inner_' + side]), p = P(U['brow_peak_' + side]), b = P(U['brow_outer_' + side]);
       a[1] += B.inner * S; p[1] += (B.peak) * S; b[1] += B.outer * S;
@@ -379,7 +398,7 @@ export async function createFace(ctx) {
       for (let i = 0; i < 9000; i++) {
         const x = box.x0 + r() * (box.x1 - box.x0), y = box.y0 + r() * (box.y1 - box.y0);
         if (!inside(x, y)) continue;
-        L.fillStyle = css(mix(col, [0, 0, 0], r() * 0.3), 0.35 + r() * 0.25); L.fillRect(x, y, 1.6, 1.6);
+        L.fillStyle = css(greyNow && r() < 0.4 ? mix(col, GREY, 0.85) : mix(col, [0, 0, 0], r() * 0.3), 0.35 + r() * 0.25); L.fillRect(x, y, 1.6, 1.6);   // O16a: grey flecks when older
       }
       L.fillStyle = css(col, 0.12); L.fill(path);
     } else {
@@ -391,7 +410,7 @@ export async function createFace(ctx) {
         const side = Math.sign(x - mid) || 1, spread = Math.min(1, Math.abs(x - mid) / (box.x1 - mid + 1));
         const ang = Math.PI / 2 - side * (0.15 + spread * 0.55) + (r() - 0.5) * 0.5;
         const len = cm * (id === 'full' ? 0.5 : 0.32) * (0.6 + r() * 0.8);
-        L.strokeStyle = css(r() < 0.25 ? mix(col, [255, 255, 255], 0.18) : mix(col, [0, 0, 0], r() * 0.35), 0.6 + r() * 0.35);
+        L.strokeStyle = css(greyNow && r() < 0.35 ? mix(col, GREY, 0.8) : r() < 0.25 ? mix(col, [255, 255, 255], 0.18) : mix(col, [0, 0, 0], r() * 0.35), 0.6 + r() * 0.35);   // O16a: grey flecks when older
         L.lineWidth = Math.max(1.1, cm * 0.06);
         L.beginPath(); L.moveTo(x, y); L.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); L.stroke();
       }
@@ -530,19 +549,210 @@ export async function createFace(ctx) {
     }
   }
 
+  // ------------------------------------------------------------------------------------------------ O16a: paint, lips, eyes, age
+  // Everything below is painted into the face picture (no new draws): broad shapes that read from game distance, a soft
+  // edge and a fine dry-brush grain so up close the skin shows through like paint on skin.
+  const MARK_ORDER = ['blush_soft', 'freckles', 'freckles_nose', 'beauty_mark', 'warpaint', 'star_mark', 'scar', 'scar_brow'];
+  /** Every face mark of the look, soft ones first, scars last (they cut through paint). */
+  function marksAll(L) { const m = marksOf(L); for (const id of MARK_ORDER) if (m.includes(id)) marks(id, L); }
+  const outX = s => Math.sign(P(U['eye_outer_' + s])[0] - P(U['eye_inner_' + s])[0]) || (s === 'l' ? 1 : -1);   // +x toward this side's ear
+  const browY = () => (P(U.brow_peak_l)[1] + P(U.brow_peak_r)[1]) / 2;
+  const hairY = () => P(Array.isArray(U.hairline?.[0]) ? U.hairline[Math.floor(U.hairline.length / 2)] : [0.5, 0.22])[1];
+  /** A point `t` (0–1) along a polyline. */
+  const along = (pts, t) => { const f = Math.max(0, Math.min(1, t)) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)); return lerp2(pts[i], pts[i + 1], f - i); };
+  /** A tapered stroke a → b (widths in px) with rounded ends, filled on `c`. */
+  function taper(c, a, b, w0, w1) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    c.beginPath(); c.moveTo(a[0] + nx * w0 / 2, a[1] + ny * w0 / 2); c.lineTo(b[0] + nx * w1 / 2, b[1] + ny * w1 / 2);
+    c.quadraticCurveTo(b[0] + ux * w1, b[1] + uy * w1, b[0] - nx * w1 / 2, b[1] - ny * w1 / 2);
+    c.lineTo(a[0] - nx * w0 / 2, a[1] - ny * w0 / 2);
+    c.quadraticCurveTo(a[0] - ux * w0 * 0.7, a[1] - uy * w0 * 0.7, a[0] + nx * w0 / 2, a[1] + ny * w0 / 2); c.fill();
+  }
+  /** Shapes drawn opaque on a small layer (`shapes(l, colour)`), dry-brush grain taken out of them, softened and laid on
+   *  the face at `alpha` (`op`: how it mixes with the skin). `pts` bound the shapes. */
+  function paintLayer(pts, colour, alpha, shapes, { blur = 0.05, grain = 1, op = 'source-over', seed = 7 } = {}) {
+    const box = boxOf(pts, cm * 0.9), r = rng(seed);
+    g.save(); g.globalAlpha = alpha; g.globalCompositeOperation = op;
+    soft(box, Math.max(0.6, cm * blur), l => {
+      l.fillStyle = css(colour); l.strokeStyle = css(colour); l.lineCap = 'round'; l.lineJoin = 'round';
+      shapes(l, colour);
+      if (grain > 0) {   // dry brush: tiny specks lifted out, more toward nothing at the edges than in the middle
+        l.globalCompositeOperation = 'destination-out';
+        const w = box[2] - box[0], h = box[3] - box[1], n = Math.round(w * h / (cm * cm) * 26 * grain);
+        for (let i = 0; i < n; i++) { l.fillStyle = `rgba(0,0,0,${(0.08 + r() * 0.32).toFixed(3)})`; const sz = 1 + r() * cm * 0.05; l.fillRect(box[0] + r() * w, box[1] + r() * h, sz, sz * (0.6 + r())); }
+        l.globalCompositeOperation = 'source-over';
+      }
+    });
+    g.restore();
+  }
+  /** War paint / tattoo designs (O16a) — our own: stripes, dots, a band, a leaf, lines, a sigil, a half mask, chevrons. */
+  function facePaint(P0) {
+    const id = P0?.id; if (!id || id === 'none') return;
+    const col = rgb(P0.color || '#2a4a8a'), A = 0.84;
+    const bridge = P(U.nose_bridge), bY = browY(), hY = hairY();
+    if (id === 'twin_stripes') {           // two tapering stripes under each eye, sweeping back toward the ear
+      const pts = [];
+      const strokes2 = [];
+      for (const s of ['l', 'r']) {
+        const o = outX(s), lo = list('lid_lower_' + s).map(P), mid = along(lo.sort((p, q) => p[0] - q[0]), 0.5);
+        for (const k of [0, 1]) {
+          const a = [mid[0] + o * cm * (0.1 + k * 0.55), mid[1] + cm * (0.6 + k * 0.62)], b = [a[0] + o * cm * 2.6, a[1] + cm * (1.05 + k * 0.15)];
+          strokes2.push([a, b]); pts.push(a, b);
+        }
+      }
+      paintLayer(pts, col, A, l => { for (const [a, b] of strokes2) taper(l, a, b, cm * 0.5, cm * 0.12); }, { seed: 11 });
+    } else if (id === 'dot_arc') {         // an arc of dots along each cheekbone, a dot at the temple
+      const dots = [];
+      for (const s of ['l', 'r']) {
+        const lo = list('lid_lower_' + s).map(P).sort((p, q) => p[0] - q[0]);
+        for (let i = 0; i < 5; i++) { const t = i / 4, q = along(lo, 0.08 + t * 0.92); dots.push([q[0] + outX(s) * cm * t * 0.6, q[1] + cm * (0.8 + 0.25 * Math.sin(Math.PI * t)), cm * (0.19 + 0.09 * Math.sin(Math.PI * t))]); }
+        const tp = lerp2(P(U['temple_' + s]), P(U['eye_outer_' + s]), 0.5); dots.push([tp[0], tp[1] - cm * 0.15, cm * 0.17]);
+      }
+      paintLayer(dots.map(d => [d[0], d[1]]), col, A, l => { for (const [x, y, rr] of dots) { l.beginPath(); l.arc(x, y, rr, 0, Math.PI * 2); l.fill(); } }, { seed: 13, grain: 0.6 });
+    } else if (id === 'eye_band') {        // a band across both eyes, temple to temple
+      const top = [], bot = [];
+      for (const s of ['r', 'l']) {
+        for (const q of list('brow_line_' + s).map(P)) top.push([q[0], q[1] + cm * 0.22]);
+        for (const q of list('lid_lower_' + s).map(P)) bot.push([q[0], q[1] + cm * 0.85]);
+        const tp = P(U['temple_' + s]), e = P(U['eye_' + s]);
+        top.push([tp[0] - outX(s) * cm * 0.3, tp[1] + cm * 0.25]); bot.push([tp[0] - outX(s) * cm * 0.3, e[1] + cm * 1.15]);
+      }
+      top.push([bridge[0], bridge[1] - cm * 0.15]); bot.push([bridge[0], bridge[1] + cm * 1.25]);
+      top.sort((p, q) => p[0] - q[0]); bot.sort((p, q) => q[0] - p[0]);
+      paintLayer([...top, ...bot], col, A, l => { l.beginPath(); for (const q of [...top, ...bot]) l.lineTo(q[0], q[1]); l.closePath(); l.fill(); }, { seed: 17, blur: 0.09 });
+    } else if (id === 'leaf') {            // one leaf on the left cheek, its veins left as skin
+      const o = outX('l'), cb = P(U.cheekbone_l), a = [cb[0] - o * cm * 0.5, cb[1] - cm * 0.9], b = [cb[0] + o * cm * 0.75, cb[1] + cm * 2.5];
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, m = lerp2(a, b, 0.5), W = cm * 0.9;
+      paintLayer([a, b, [m[0] + nx * W, m[1] + ny * W], [m[0] - nx * W, m[1] - ny * W]], col, A, l => {
+        l.beginPath(); l.moveTo(...a); l.quadraticCurveTo(m[0] + nx * W * 1.3, m[1] + ny * W * 1.3, ...b); l.quadraticCurveTo(m[0] - nx * W * 1.3, m[1] - ny * W * 1.3, ...a); l.fill();
+        l.lineWidth = cm * 0.08; l.beginPath(); l.moveTo(...b); l.quadraticCurveTo(b[0] + o * cm * 0.35, b[1] + cm * 0.35, b[0] + o * cm * 0.1, b[1] + cm * 0.7); l.stroke();   // stem
+        l.globalCompositeOperation = 'destination-out'; l.strokeStyle = 'rgba(0,0,0,0.8)'; l.lineWidth = cm * 0.065;
+        l.beginPath(); l.moveTo(...lerp2(a, b, 0.1)); l.lineTo(...lerp2(a, b, 0.92)); l.stroke();
+        for (const t of [0.3, 0.5, 0.7]) for (const sd of [1, -1]) { const q = lerp2(a, b, t); l.beginPath(); l.moveTo(...q); l.lineTo(q[0] - dx / L * cm * 0.32 + sd * nx * W * 0.62, q[1] - dy / L * cm * 0.32 + sd * ny * W * 0.62); l.stroke(); }
+        l.globalCompositeOperation = 'source-over';
+      }, { seed: 19 });
+    } else if (id === 'chin_lines') {      // three lines down the chin
+      const ll = P(U.lip_lower), cbm = P(U.chin_bottom), mm = P(U.mouth), segs = [-1, 0, 1].map(k => [[mm[0] + k * cm * 0.66, ll[1] + cm * 0.6], [mm[0] + k * cm * 0.8, cbm[1] - cm * (k ? 0.45 : 0.1)]]);
+      paintLayer(segs.flat(), col, A, l => { for (const [a, b] of segs) taper(l, a, b, cm * 0.34, cm * 0.12); }, { seed: 23 });
+    } else if (id === 'brow_sigil') {      // a sigil of our own in the middle of the brow: a diamond, a stem, three dots
+      const c = [bridge[0], bY - (bY - hY) * 0.42], h = cm * 1.35, w = cm * 0.92;
+      paintLayer([[c[0] - cm * 1.3, c[1] - h], [c[0] + cm * 1.3, c[1] + h]], col, A, l => {
+        l.lineWidth = cm * 0.2; l.beginPath(); l.moveTo(c[0], c[1] - h / 2); l.lineTo(c[0] + w / 2, c[1]); l.lineTo(c[0], c[1] + h / 2); l.lineTo(c[0] - w / 2, c[1]); l.closePath(); l.stroke();
+        l.beginPath(); l.moveTo(c[0], c[1] - h / 2); l.lineTo(c[0], c[1] - h / 2 - cm * 0.5); l.stroke();
+        for (const [x, y] of [[c[0], c[1]], [c[0] - cm * 0.95, c[1]], [c[0] + cm * 0.95, c[1]]]) { l.beginPath(); l.arc(x, y, cm * 0.15, 0, Math.PI * 2); l.fill(); }
+      }, { seed: 29, grain: 0.5 });
+    } else if (id === 'half_mask') {       // the right half of the face from the brow to under the cheekbone, a jagged lower edge
+      const o = outX('r'), top = bY - (bY - hY) * 0.55, tp = P(U.temple_r), cb = P(U.cheekbone_r), ns = P(U.nostril_r), tip = P(U.nose_tip);
+      const pts = [[bridge[0], top], [tp[0] - o * cm * 0.2, top + cm * 0.35], [tp[0] - o * cm * 0.25, tp[1] + cm * 0.6], [cb[0] + o * cm * 0.7, cb[1] + cm * 0.35]];
+      const z0 = [cb[0] + o * cm * 0.7, cb[1] + cm * 0.35], z1 = [tip[0], ns[1] - cm * 0.2];
+      for (let i = 1; i < 6; i++) { const q = lerp2(z0, z1, i / 6); pts.push([q[0], q[1] + (i % 2 ? cm * 0.38 : -cm * 0.05)]); }
+      pts.push(z1);
+      paintLayer(pts, col, A * 0.92, l => { l.beginPath(); for (const q of pts) l.lineTo(q[0], q[1]); l.closePath(); l.fill(); }, { seed: 31, blur: 0.07 });
+    } else if (id === 'chevrons') {        // three chevrons stacked up the brow from between the eyebrows
+      const vs = [0, 1, 2].map(k => { const y = bridge[1] - cm * (0.9 + k * 0.78); return [[bridge[0] - cm * 0.78, y - cm * 0.42], [bridge[0], y + cm * 0.14], [bridge[0] + cm * 0.78, y - cm * 0.42]]; });
+      paintLayer(vs.flat(), col, A, l => { l.lineWidth = cm * 0.25; for (const v of vs) { l.beginPath(); v.forEach((q, i) => (i ? l.lineTo : l.moveTo).call(l, q[0], q[1])); l.stroke(); } }, { seed: 37 });
+    }
+  }
+  /** Lip colour (O16a): a hue over the painted lips, more cover for the bold colours, a soft light on the lower lip. */
+  const BOLD_LIPS = new Set(['#5e2a42', '#a8121e', '#241c22', '#2d4f8f']);
+  function lipColour(hex) {
+    if (!hex || hex === 'none') return;
+    const c = rgb(hex), cR = P(U.mouth_corner_r), cL = P(U.mouth_corner_l), lu = P(U.lip_upper), ll = P(U.lip_lower);
+    const k = 0.03, a0 = lerp2(cR, cL, k), a1 = lerp2(cL, cR, k), m = lerp2(a0, a1, 0.5), ctl = q => [2 * q[0] - m[0], 2 * q[1] - m[1]];
+    const shape = l => { l.beginPath(); l.moveTo(...a0); l.quadraticCurveTo(...ctl([lu[0], lu[1] - cm * 0.04]), ...a1); l.quadraticCurveTo(...ctl([ll[0], ll[1] + cm * 0.04]), ...a0); l.fill(); };
+    const pts = [cR, cL, lu, ll], bold = BOLD_LIPS.has(hex.toLowerCase());
+    paintLayer(pts, c, 0.7, shape, { op: 'color', grain: 0, blur: 0.04 });
+    paintLayer(pts, c, bold ? 0.72 : 0.32, shape, { grain: 0.25, blur: 0.04, seed: 41 });
+    const q = [ll[0], ll[1] - cm * 0.18], gl = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], cm * 0.45);
+    gl.addColorStop(0, 'rgba(255,245,240,0.22)'); gl.addColorStop(1, 'rgba(255,245,240,0)'); g.fillStyle = gl; g.fillRect(q[0] - cm, q[1] - cm, cm * 2, cm * 2);
+  }
+  /** Eye paint (O16a): shadow on the lid up to the crease (before the lash line), liner along the lashes (after it). */
+  const LIGHT_SHADOW = new Set(['#c9a13a', '#a8a8b4']);
+  function eyeShadow(E) {
+    if (!E || (E.id !== 'shadow' && E.id !== 'smoky')) return;
+    const c = rgb(E.color), light = LIGHT_SHADOW.has(E.color.toLowerCase());
+    for (const s of ['l', 'r']) {
+      const up = list('lid_upper_' + s).map(P).sort((p, q) => (p[0] - q[0]) * outX(s));   // inner → outer
+      const lo = up.map(q => [q[0], q[1] - cm * 0.04]), hi = up.map((q, i) => [q[0], q[1] - cm * (0.62 + 0.33 * i / (up.length - 1))]);
+      const o = up.at(-1), wing = [o[0] + outX(s) * cm * 0.45, o[1] - cm * 0.45];
+      const poly = [...lo, wing, ...hi.reverse()];
+      const fill = l => { l.beginPath(); for (const q of poly) l.lineTo(q[0], q[1]); l.closePath(); l.fill(); };
+      if (!light) paintLayer(poly, c, E.id === 'smoky' ? 0.8 : 0.68, fill, { blur: 0.18, grain: 0.3, op: 'multiply', seed: 43 });
+      paintLayer(poly, c, light ? 0.6 : 0.3, fill, { blur: 0.16, grain: 0.3, seed: 44 });   // its hue (a multiply alone only darkens)
+      if (E.id === 'smoky') {
+        const lw = list('lid_lower_' + s).map(P);
+        paintLayer(lw, c, 0.4, l => { l.lineWidth = cm * 0.22; l.beginPath(); lw.forEach((q, i) => (i ? l.lineTo : l.moveTo).call(l, q[0], q[1] + cm * 0.08)); l.stroke(); }, { blur: 0.12, grain: 0.2, op: 'multiply', seed: 47 });
+      }
+    }
+  }
+  function eyeLiner(E) {
+    if (!E || E.id === 'none' || E.id === 'shadow') return;
+    const c = rgb(E.color);
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const s of ['l', 'r']) {
+      const up = list('lid_upper_' + s).map(P).sort((p, q) => (p[0] - q[0]) * outX(s));
+      for (let i = 1; i < up.length; i++) { const k = i / (up.length - 1); g.strokeStyle = css(c, 0.92); g.lineWidth = cm * (0.08 + 0.12 * k); g.beginPath(); g.moveTo(...up[i - 1]); g.lineTo(...up[i]); g.stroke(); }
+      const lo = list('lid_lower_' + s).map(P).sort((p, q) => (p[0] - q[0]) * outX(s));
+      g.strokeStyle = css(c, 0.6); g.lineWidth = cm * 0.05; g.beginPath(); lo.slice(Math.floor(lo.length / 2)).forEach((q, i) => (i ? g.lineTo : g.moveTo).call(g, q[0], q[1])); g.stroke();
+      if (E.id === 'winged' || E.id === 'smoky') {
+        const o = up.at(-1), pr = up.at(-2), dx = o[0] - pr[0], dy = o[1] - pr[1], L = Math.hypot(dx, dy) || 1, tip = [o[0] + dx / L * cm * 0.55, o[1] + dy / L * cm * 0.55 - cm * 0.3];
+        g.fillStyle = css(c, 0.92); taper(g, [o[0] - dx / L * cm * 0.1, o[1] - dy / L * cm * 0.1], tip, cm * 0.2, cm * 0.03);
+      }
+    }
+    g.restore();
+  }
+  /** Age (O16a): fine lines (crow's feet, brow, smile lines), and for `older` deeper ones + soft bags under the eyes. */
+  function ageLines(level, skinHex) {
+    if (!(level > 0)) return;
+    const sk = rgb(skinHex || PAINTED_SKIN), dark = mix(sk, [55, 28, 22], 0.55), lite = mix(sk, [255, 244, 236], 0.45);
+    const a = level > 1 ? 0.42 : 0.3, bridge = P(U.nose_bridge), bY = browY(), hY = hairY();
+    const lines = [];   // [points, width (cm)]
+    for (const s of ['l', 'r']) {
+      const o = outX(s), e = P(U['eye_outer_' + s]);
+      for (const ang of [-0.45, -0.05, 0.38]) {   // crow's feet: a fan out from the outer corner
+        const a0 = [e[0] + o * cm * 0.3 * Math.cos(ang), e[1] + cm * 0.3 * Math.sin(ang)], len = cm * (0.55 + (ang > 0 ? 0.1 : 0.2));
+        lines.push([[a0, [a0[0] + o * len * Math.cos(ang) * 0.55, a0[1] + len * Math.sin(ang) * 0.55 - cm * 0.04], [a0[0] + o * len * Math.cos(ang), a0[1] + len * Math.sin(ang)]], 0.055]);
+      }
+      const n = P(U['nostril_' + s]), mc = P(U['mouth_corner_' + s]);   // smile line: beside the nose round past the mouth corner
+      lines.push([[[n[0] + o * cm * 0.5, n[1] + cm * 0.05], [mc[0] + o * cm * 0.78, mc[1] - cm * 0.55], [mc[0] + o * cm * 0.5, mc[1] + cm * 0.5]], level > 1 ? 0.09 : 0.07]);
+      if (level > 1) { const lo = list('lid_lower_' + s).map(P).sort((p, q) => p[0] - q[0]); lines.push([[along(lo, 0.15), along(lo, 0.5), along(lo, 0.9)].map(q => [q[0], q[1] + cm * 0.42]), 0.12]); }
+    }
+    for (const f of level > 1 ? [0.28, 0.45, 0.62] : [0.33, 0.52]) {   // the brow: gentle lines across the forehead
+      const y = bY - (bY - hY) * f, w = cm * (2.2 - f * 0.8);
+      lines.push([[[bridge[0] - w, y + cm * 0.12], [bridge[0], y - cm * 0.08], [bridge[0] + w, y + cm * 0.12]], 0.06]);
+    }
+    if (level > 1) for (const sd of [-1, 1]) lines.push([[[bridge[0] + sd * cm * 0.22, bY - cm * 0.05], [bridge[0] + sd * cm * 0.28, bY - cm * 0.7]], 0.05]);   // between the brows
+    const pts = lines.flatMap(([q]) => q);
+    const draw = (l, dy, k) => { for (const [q, w] of lines) { l.lineWidth = cm * w * k; l.beginPath(); l.moveTo(q[0][0], q[0][1] + dy); if (q.length === 3) l.quadraticCurveTo(q[1][0], q[1][1] + dy, q[2][0], q[2][1] + dy); else l.lineTo(q[1][0], q[1][1] + dy); l.stroke(); } };
+    paintLayer(pts, lite, a * 0.6, l => draw(l, cm * 0.06, 1.1), { blur: 0.05, grain: 0, seed: 53 });   // the light edge of each crease
+    paintLayer(pts, dark, a, l => draw(l, 0, 1), { blur: 0.035, grain: 0.3, seed: 59 });
+  }
+  const GREY = [206, 203, 196];
+  /** The grey of age: hair roots and brows lean to grey for `older` (the 3D hair is greyed at the temples by hair.js). */
+  const ageGrey = L => (ageOf(L?.age) === 'older' ? 1 : 0);
+
   // ------------------------------------------------------------------------------------------------ apply a look
   let shape = EYE_SHAPES.round, blinkT = 2 + Math.random() * 3, blink = 0, version = 0;
-  let lastLook = null, lastHair = null, edgeNow = null;
+  let lastLook = null, lastHair = null, edgeNow = null, greyNow = 0;   // greyNow (O16a): an older look's grey in the brows / beard
   /** The painting passes after the clean face. `cap` = keep the small pictures the expressions are redrawn from
    *  (the brow area before brows, the mouth area before the beard, the mouth area finished). */
   function paintLayers(L, hairC, cap) {
+    // O16a order: face paint on the skin first, eye shadow under the lash line, liner over it, the lines of age, then the
+    // hairline over all of them; lips before the mouth's picture is kept (the talking mouth then uses their colour)
+    greyNow = ageGrey(L);
+    const eyeP = L.eyePaint ? eyePaintOf(L.eyePaint) : null;
+    facePaint(L.paint ? paintOf(L.paint) : null);
+    eyeShadow(eyeP);
     eyeLines(L.eyes?.id || 'round', hairC);
-    hairline(hairC, HAIRLINE[L.hair?.id] ?? (L.hair?.id ? 1 : 0), edgeNow);
+    eyeLiner(eyeP);
+    ageLines({ lines: 1, older: 2 }[ageOf(L.age)] || 0, L.skin?.color);
+    hairline(greyNow ? mix(hairC, GREY, 0.3) : hairC, HAIRLINE[L.hair?.id] ?? (L.hair?.id ? 1 : 0), edgeNow);
     if (cap) snaps = { browBg: grab(BOX.brow) };
     brows(L.brows?.id || 'straight', hairC);
+    lipColour(lipsOf(L.lips));
     if (cap) { snaps.mouthBg = grab(BOX.mouth); snaps.skinUp = pix(snaps.mouthBg, BOX.mouth, [P(U.mouth)[0], P(U.lip_upper)[1] - cm * 0.4]); snaps.skinDown = pix(snaps.mouthBg, BOX.mouth, [P(U.mouth)[0], P(U.lip_lower)[1] + cm * 0.45]); snaps.lip = pix(snaps.mouthBg, BOX.mouth, lerp2(P(U.mouth), P(U.lip_lower), 0.55)); }
     facialHair(L.facialHair?.id, hairC);
-    marks(L.extras?.id, L);
+    marksAll(L);
     if (cap) snaps.mouthFull = grab(BOX.mouth);
   }
   async function set(look) {
@@ -557,13 +767,21 @@ export async function createFace(ctx) {
     shape = EYE_SHAPES[L.eyes?.id] || EYE_SHAPES.round;
     // lids take the skin just above each eye (after tinting), a darker lash rim along the edge
     for (const e of eyes) {
-      const sk = sample(U['eye_' + e.side], -0.035), rim = mix(hairC, [12, 10, 10], 0.7);
-      for (const [m, edge] of [[e.up, rim], [e.low, mix(sk, rim, 0.35)]]) {
+      let sk = sample(U['eye_' + e.side], -0.035), rim = mix(hairC, [12, 10, 10], 0.7), skLow = sk;
+      // O16a: the 3D lids wear the look's paint too — an eye band (or the half mask on the right) over both lids, eye
+      // shadow on the upper one, liner on the lash rim
+      const fp = L.paint ? paintOf(L.paint) : null, ep = L.eyePaint ? eyePaintOf(L.eyePaint) : null;
+      if (fp && (fp.id === 'eye_band' || (fp.id === 'half_mask' && e.side === 'r'))) { sk = mix(sk, rgb(fp.color), 0.8); skLow = sk; }
+      if (ep && (ep.id === 'shadow' || ep.id === 'smoky')) sk = mix(sk, rgb(ep.color), LIGHT_SHADOW.has(ep.color) ? 0.45 : 0.5);
+      const liner = !!(ep && ep.id !== 'none' && ep.id !== 'shadow');
+      if (liner) rim = mix(rgb(ep.color), [0, 0, 0], 0.2);
+      for (const [m, edge, lidSk] of [[e.up, rim, sk], [e.low, mix(skLow, rim, 0.35), skLow]]) {
         const pos = m.geometry.attributes.position, col = m.geometry.attributes.color, R = e.radius;
         for (let i = 0; i < pos.count; i++) {
           // how close this vertex is to the cap's rim (the lid edge): 0 at the pole, 1 at the rim
           const yy = m === e.low ? -pos.getY(i) : pos.getY(i), th = Math.acos(Math.max(-1, Math.min(1, yy / (R * (m === e.up ? 1.07 : 1.05)))));
-          const k = th / LID_T, c = k > 0.93 ? edge : k > 0.86 ? mix(sk, edge, (k - 0.86) / 0.07) : mix(sk, mix(sk, [0, 0, 0], 0.12), 1 - k);
+          const e0 = liner ? (m === e.up ? 0.8 : 0.88) : 0.93, k = th / LID_T;   // O16a: liner = a wider rim in its colour
+          const c = k > e0 ? edge : k > e0 - 0.07 ? mix(lidSk, edge, (k - e0 + 0.07) / 0.07) : mix(lidSk, mix(lidSk, [0, 0, 0], 0.12), 1 - k);
           col.setXYZ(i, ...c.map(x => (x / 255) ** 2.2));
         }
         col.needsUpdate = true;
@@ -662,7 +880,7 @@ export async function createFace(ctx) {
     tx.quadraticCurveTo(ll[0], ll[1] + cm * 0.75, cR[0] - dx, cR[1]); tx.fill();
     cx.save(); cx.filter = `blur(${cm * 0.12}px)`; cx.drawImage(t, 0, 0); cx.restore();
     const p = { cx, cv, box: b };
-    onPatch(p, () => { facialHair(lastLook.facialHair?.id, lastHair); marks(lastLook.extras?.id, lastLook); });
+    onPatch(p, () => { greyNow = ageGrey(lastLook); facialHair(lastLook.facialHair?.id, lastHair); marksAll(lastLook); });
     return cv;
   }
   /** The mouth, drawn on `c` (face pixels): `kind` = neutral | smile | frown | sad | o, `open` 0–1 (talking). */
@@ -736,7 +954,7 @@ export async function createFace(ctx) {
     const E = exprNow(), p = patch('brow');
     if (!E.brow) { p.mesh.visible = false; return; }
     p.cx.putImageData(snaps.browBg, 0, 0);
-    onPatch(p, () => { brows(lastLook.brows?.id || 'straight', lastHair, E.brow); marks(lastLook.extras?.id, lastLook); });
+    onPatch(p, () => { greyNow = ageGrey(lastLook); brows(lastLook.brows?.id || 'straight', lastHair, E.brow); marksAll(lastLook); });
     feather(p); p.tex.needsUpdate = true; p.mesh.visible = true;
   }
   function redrawExpression() {

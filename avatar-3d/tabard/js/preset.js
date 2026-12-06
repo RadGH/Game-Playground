@@ -6,7 +6,9 @@
 //     "format": "tabard-look", "v": 1,
 //     "body": "male" | "female",                             // the Tabard body
 //     "skin": "#e7b48f",
-//     "face": { "eyes": "round", "eyeColor": "#5a3a22", "brows": "straight", "marks": "none", "beard": "none" },
+//     "face": { "eyes": "round", "eyeColor": "#5a3a22", "brows": "straight", "marks": ["freckles", "scar"], "beard": "none",
+//               "paint": { "id": "twin_stripes", "color": "#2a4a8a" }, "lips": "#b5605e", "eyePaint": { "id": "liner", "color": "#1d1a1f" },
+//               "age": "lines" },                         // v5: marks a list; paint, lips, eyePaint, age (each "none" / absent = none)
 //     "hair": { "id": "short", "color": "#3b2618" },          // data/hair.json style id (Chibi 2.6 ids + aliases)
 //     "hairExtra": { "id": "none", "color": "#b8323a" },      // v4: ribbon | beads | flower | headband | rings | none (dyeable)
 //     "colors": { "primary": "#8c5a2a" },                     // cloth colours a game may tint with (primary, secondary,
@@ -25,6 +27,10 @@
 // masks up). Hidden gear stays worn. A v1 / v2 look loads as v3 with everything shown and covers closed.
 // v4 (2026-12-06, O15): adds hairExtra { id, color } (js/face.js FACE_OPTIONS.hairExtra) and the new beard ids (face.beard:
 // short_boxed, long_full, forked, braided, chin_strap, van_dyke, handlebar, side_whiskers). Older looks load with no extra.
+// v5 (2026-12-06, O16): face.marks is a LIST (up to 3, one per kind: freckles OR freckles over the nose, …); new face fields
+// paint { id, color } (war paint / tattoo designs), lips (a colour or 'none'), eyePaint { id, color } (liner / shadow), age
+// ('none' | 'lines' | 'older': grey at the temples and in the beard). A v4 look's single mark becomes a one-item list,
+// everything new is none.
 //
 // A slot says what is worn as a Tabard item id (`item`), as the game's OWN item id (`ref`), or both. Each game keeps
 // its own mapping from its ids to Tabard ids and hands it in when the look is drawn (resolvePreset `maps`): its own
@@ -42,7 +48,39 @@
 import { normalizeBanner } from './banner.js';
 
 export const PRESET_FORMAT = 'tabard-look';
-export const PRESET_VERSION = 4;
+export const PRESET_VERSION = 5;
+/** v5 (O16): the face marks a look may wear, several at once. Marks of the same KIND replace each other (the later one
+ *  wins): freckles / freckles over the nose; war paint stripes / star mark (both cheek paint). At most MARKS_MAX. */
+export const MARK_IDS = ['freckles', 'freckles_nose', 'blush_soft', 'scar', 'scar_brow', 'beauty_mark', 'warpaint', 'star_mark'];
+export const MARK_KIND = { freckles: 'freckles', freckles_nose: 'freckles', warpaint: 'cheekpaint', star_mark: 'cheekpaint' };
+export const MARKS_MAX = 3;
+/** A clean list of marks from a list, one id, or nothing: known ids, no 'none', one per kind (later wins), ≤ MARKS_MAX. */
+export function cleanMarks(x) {
+  const list = (Array.isArray(x) ? x : x == null ? [] : [x]).filter(v => MARK_IDS.includes(v));
+  const out = [];
+  for (const v of list) {
+    const k = MARK_KIND[v] || v, i = out.findIndex(o => (MARK_KIND[o] || o) === k);
+    if (i >= 0) out.splice(i, 1);
+    out.push(v);
+  }
+  return out.slice(-MARKS_MAX);
+}
+/** Toggle one mark on / off a list (the creators' and the dressing room's mark chips): adding drops its kind's other id. */
+export function toggleMark(list, id) {
+  const cur = cleanMarks(list);
+  return cur.includes(id) ? cur.filter(v => v !== id) : cleanMarks([...cur, id]);
+}
+/** v5 (O16): war paint / tattoo designs, eye paint, ages (js/face.js draws them; FACE_OPTIONS has the names + colours). */
+export const PAINT_IDS = ['none', 'twin_stripes', 'dot_arc', 'eye_band', 'leaf', 'chin_lines', 'brow_sigil', 'half_mask', 'chevrons'];
+export const EYE_PAINT_IDS = ['none', 'liner', 'winged', 'shadow', 'smoky'];
+export const AGE_IDS = ['none', 'lines', 'older'];
+export const PAINT_COLOR = '#2a4a8a', EYE_PAINT_COLOR = '#1d1a1f';
+const pick = (ids, x, dflt) => { const v = x && typeof x === 'object' ? x.id : x; return { id: ids.includes(v) ? v : 'none', color: typeof x?.color === 'string' && /^#[0-9a-f]{6}$/i.test(x.color) ? x.color.toLowerCase() : dflt }; };
+/** Clean { id, color } face paint / eye paint, an age id, a lip colour ('none' = the painted lips as they are). */
+export const paintOf = x => pick(PAINT_IDS, x, PAINT_COLOR);
+export const eyePaintOf = x => pick(EYE_PAINT_IDS, x, EYE_PAINT_COLOR);
+export const ageOf = x => { const v = x && typeof x === 'object' ? x.id : x; return AGE_IDS.includes(v) ? v : 'none'; };
+export const lipsOf = x => { const v = x && typeof x === 'object' ? x.color : x; return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : 'none'; };
 /** v4: the hair extras a look may wear and the colour a new one starts in (js/face.js FACE_OPTIONS.hairExtra). */
 export const HAIR_EXTRA_IDS = ['none', 'ribbon', 'beads', 'flower', 'headband', 'rings'];
 export const HAIR_EXTRA_COLOR = '#b8323a';
@@ -77,8 +115,8 @@ export const SLOT_FALLBACK = {
   back: 'cape_wanderer', mainhand: 'staff_oak', offhand: 'shield_oakring', shoulders: null, tabard: null, hair: null, belt: null, bracers: null,
 };
 const DEFAULT = {
-  male: { skin: '#e7b48f', face: { eyes: 'round', eyeColor: '#5a3a22', brows: 'straight', marks: 'none', beard: 'short_beard' }, hair: { id: 'short', color: '#3b2618' } },
-  female: { skin: '#e7b48f', face: { eyes: 'almond', eyeColor: '#5a3a22', brows: 'soft', marks: 'none', beard: 'none' }, hair: { id: 'ponytail', color: '#5a3a22' } },
+  male: { skin: '#e7b48f', face: { eyes: 'round', eyeColor: '#5a3a22', brows: 'straight', marks: [], beard: 'short_beard' }, hair: { id: 'short', color: '#3b2618' } },
+  female: { skin: '#e7b48f', face: { eyes: 'almond', eyeColor: '#5a3a22', brows: 'soft', marks: [], beard: 'none' }, hair: { id: 'ponytail', color: '#5a3a22' } },
 };
 // the plain clothes under everything (Oathwild's rule: nobody is bare) — a brand-new preset starts in them
 const UNDERWEAR = { chest: 'tunic_wanderer', legs: 'leggings_wanderer', feet: 'shoes_wanderer' };
@@ -98,7 +136,8 @@ export function normalizePreset(p = {}) {
     format: PRESET_FORMAT, v: PRESET_VERSION, body,
     skin: hex(p.skin, D.skin),
     face: { eyes: id(f.eyes, D.face.eyes), eyeColor: hex(f.eyeColor, D.face.eyeColor), brows: id(f.brows, D.face.brows),
-      marks: id(f.marks, 'none'), beard: id(f.beard, body === 'female' ? 'none' : D.face.beard) },
+      marks: cleanMarks(f.marks), beard: id(f.beard, body === 'female' ? 'none' : D.face.beard),
+      paint: paintOf(f.paint), lips: lipsOf(f.lips), eyePaint: eyePaintOf(f.eyePaint), age: ageOf(f.age) },
     hair: p.hair === null ? null : { id: id(p.hair?.id, D.hair.id), color: hex(p.hair?.color, D.hair.color) },
     hairExtra: hairExtraOf(p.hairExtra),
     colors: {},
@@ -147,7 +186,8 @@ export function migratePreset(raw, data = null) {
   const p = {
     body,
     skin: L.skin?.color || (typeof L.skin === 'string' ? L.skin : null) || L.body?.skin,
-    face: { eyes: L.eyes?.id, eyeColor: L.eyes?.color, brows: L.brows?.id, marks: L.extras?.id, beard: L.facialHair?.id },
+    face: { eyes: L.eyes?.id, eyeColor: L.eyes?.color, brows: L.brows?.id, marks: Array.isArray(L.extras?.list) ? L.extras.list : L.extras?.id, beard: L.facialHair?.id,
+      paint: L.paint, lips: L.lips?.color ?? L.lips, eyePaint: L.eyePaint, age: L.age },   // v5 face fields (O16)
     hair: L.hair === null ? null : L.hair ? { id: L.hair.id === 'none' ? 'bald' : L.hair.id, color: L.hair.color } : undefined,
     hairExtra: L.hairExtra ?? raw.hairExtra,
     colors: { primary: L.cloth || raw.colour || L.top?.color, secondary: L.bottom?.color, accent: L.top?.color2 },
@@ -213,8 +253,15 @@ export function tabardLook(preset) {
   return {
     skin: { color: p.skin },
     hair: p.hair ? { id: p.hair.id, color: p.hair.color } : { id: 'bald', color: DEFAULT[p.body].hair.color },
-    eyes: { id: p.face.eyes, color: p.face.eyeColor }, brows: { id: p.face.brows }, extras: { id: p.face.marks }, facialHair: { id: p.face.beard },
+    eyes: { id: p.face.eyes, color: p.face.eyeColor }, brows: { id: p.face.brows }, facialHair: { id: p.face.beard },
+    // v5: the marks as a list (extras.id = the first, for readers that know one)
+    extras: { id: p.face.marks[0] || 'none', ...(p.face.marks.length > 1 ? { list: p.face.marks.slice() } : {}) },
     ...(p.hairExtra && p.hairExtra.id !== 'none' ? { hairExtra: hairExtraOf(p.hairExtra) } : {}),   // v4: only when worn
+    // v5 (O16): each only when chosen, so an older look keeps the same face picture key
+    ...(p.face.paint.id !== 'none' ? { paint: { ...p.face.paint } } : {}),
+    ...(p.face.lips !== 'none' ? { lips: { color: p.face.lips } } : {}),
+    ...(p.face.eyePaint.id !== 'none' ? { eyePaint: { ...p.face.eyePaint } } : {}),
+    ...(p.face.age !== 'none' ? { age: { id: p.face.age } } : {}),
   };
 }
 

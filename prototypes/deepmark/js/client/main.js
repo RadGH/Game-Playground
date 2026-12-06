@@ -110,7 +110,7 @@ function title() {
       </div>
       <div class="dm-title-small"><span data-slot="news"></span><button type="button" class="dm-btn dm-small" data-act="credits">Credits</button><button type="button" class="dm-btn dm-small" data-act="menu">☰ Menu</button></div>
     </div></section>`;
-  screens.querySelector('[data-slot=news]').append(news.button({ label: "What's new" }));
+  screens.querySelector('[data-slot=news]').append(news.button({ label: "What's new", className: 'dm-btn' }));
   screens.querySelector('.dm-title-buttons .dm-btn')?.focus({ preventScroll: true });
 }
 

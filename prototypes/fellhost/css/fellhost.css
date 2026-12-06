@@ -319,3 +319,11 @@ section.fh-online, section.fh-lobby { background: radial-gradient(circle at 50% 
 .fh-ab.fh-off { opacity: .55; filter: grayscale(.8); cursor: not-allowed; }
 .fh-ab.fh-off .fh-ab-num { color: var(--fh-ink); }
 .fh-preview-cv { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; }
+
+/* #272: numbers off what you hit (js/render/floaters.js) — above the field, never in the way */
+.fh-floats { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.fh-float { position: absolute; left: 0; top: 0; font: 800 18px var(--fh-font); color: #ffd27a; text-shadow: 0 2px 3px #000, 0 0 6px rgba(0, 0, 0, .6); white-space: nowrap; will-change: transform, opacity; }
+.fh-float-hero { font-size: 22px; color: #ffcf6b; }
+.fh-float-air { font-size: 18px; color: #ffe2a8; }
+.fh-float-troops { font-size: 13px; color: #e8e2d4; font-weight: 700; }
+@media (pointer: coarse) { .fh-float-hero { font-size: 19px; } .fh-float-troops { font-size: 12px; } }

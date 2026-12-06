@@ -1,0 +1,434 @@
+[
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 20,
+  "near": 5,
+  "mid": 218,
+  "far": 0,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 496.66886988978035,
+   "y": 375.656094871541,
+   "width": 360,
+   "height": 128.13154339795489
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 50,
+  "near": 0,
+  "mid": 167,
+  "far": 61,
+  "blend": 85,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 500.1286859593623,
+   "y": 310.9660104292451,
+   "width": 360,
+   "height": 60.996452359433874
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 100,
+  "near": 0,
+  "mid": 201,
+  "far": 300,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 506.77843990857525,
+   "y": 284.4184153792579,
+   "width": 349.44969619948563,
+   "height": 41.443364495813455
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 0,
+  "dist": 200,
+  "near": 5,
+  "mid": 0,
+  "far": 600,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 588.4002270728787,
+   "y": 269.95982814469966,
+   "width": 187.7039773975473,
+   "height": 32.42429232844137
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 20,
+  "near": 0,
+  "mid": 206,
+  "far": 0,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 505.51098152693885,
+   "y": 364.81382258521137,
+   "width": 360,
+   "height": 138.9738156842845
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 50,
+  "near": 0,
+  "mid": 170,
+  "far": 71,
+  "blend": 138,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 504.3571297953424,
+   "y": 308.49788512442126,
+   "width": 360,
+   "height": 63.46457766425772
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 100,
+  "near": 5,
+  "mid": 218,
+  "far": 300,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 503.74119246466057,
+   "y": 283.71346638235696,
+   "width": 360,
+   "height": 42.14831349271435
+  }
+ },
+ {
+  "device": "desktop",
+  "side": 1,
+  "dist": 200,
+  "near": 5,
+  "mid": 0,
+  "far": 600,
+  "blend": 0,
+  "quality": {
+   "nearR": 17,
+   "near": 30,
+   "farR": 55,
+   "band": 9,
+   "budget": 2200,
+   "fullR": 9
+  },
+  "clip": {
+   "x": 564.8115549604252,
+   "y": 269.77077859243695,
+   "width": 237.06948793938489,
+   "height": 32.61334188070407
+  }
+ },
+ {
+  "device": "desktop",
+  "dead": 46,
+  "lying": [
+   {
+    "dist": 30
+   },
+   {
+    "dist": 50
+   },
+   {
+    "dist": 100
+   }
+  ],
+  "later": {
+   "sinking": null,
+   "gone": null
+  },
+  "frames": {
+   "fps": 182.370820668693,
+   "frameMs": 5.483333333333333,
+   "p95Ms": 6.799999999999272,
+   "cpuMs": 5.21966666718324,
+   "cpuP95": 6.399999976158142,
+   "draws": 192,
+   "triangles": 917101,
+   "near": 5,
+   "mid": 9,
+   "far": 247
+  },
+  "errors": []
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 20,
+  "near": 0,
+  "mid": 124,
+  "far": 0,
+  "blend": 62,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 15.256861447188868,
+   "y": 339.53447106177526,
+   "width": 360,
+   "height": 118.50547992683721
+  }
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 50,
+  "near": 0,
+  "mid": 0,
+  "far": 191,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 18.394726722264437,
+   "y": 280.90952401086105,
+   "width": 360,
+   "height": 57.56805851840596
+  }
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 100,
+  "near": 0,
+  "mid": 58,
+  "far": 225,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 40.07521810272045,
+   "y": 256.84093417773295,
+   "width": 319.1332058484727,
+   "height": 39.82440105779688
+  }
+ },
+ {
+  "device": "phone",
+  "side": 0,
+  "dist": 200,
+  "near": 2,
+  "mid": 0,
+  "far": 477,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 114.08885565325446,
+   "y": 243.7300325922492,
+   "width": 172.4650855839985,
+   "height": 31.64161155780897
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 20,
+  "near": 0,
+  "mid": 114,
+  "far": 0,
+  "blend": 65,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 23.545472798735886,
+   "y": 331.847410432767,
+   "width": 360,
+   "height": 126.19254055584548
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 50,
+  "near": 0,
+  "mid": 0,
+  "far": 170,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 22.338689517486387,
+   "y": 279.17760453516684,
+   "width": 360,
+   "height": 59.299977994100175
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 100,
+  "near": 0,
+  "mid": 65,
+  "far": 240,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 21.72674091460172,
+   "y": 256.3484884567026,
+   "width": 360,
+   "height": 40.3168467788272
+  }
+ },
+ {
+  "device": "phone",
+  "side": 1,
+  "dist": 200,
+  "near": 2,
+  "mid": 0,
+  "far": 476,
+  "blend": 0,
+  "quality": {
+   "nearR": 12,
+   "near": 10,
+   "farR": 34,
+   "band": 7,
+   "budget": 1500,
+   "fullR": 6
+  },
+  "clip": {
+   "x": 91.9286181362353,
+   "y": 243.59830493878312,
+   "width": 218.7430117729765,
+   "height": 31.7733392112751
+  }
+ },
+ {
+  "device": "phone",
+  "dead": 55,
+  "lying": [
+   {
+    "dist": 30
+   },
+   {
+    "dist": 50
+   },
+   {
+    "dist": 100
+   }
+  ],
+  "later": {
+   "sinking": null,
+   "gone": null
+  },
+  "frames": {
+   "fps": 428.1127363539065,
+   "frameMs": 2.3358333333333334,
+   "p95Ms": 2.900000000001455,
+   "cpuMs": 2.1228333338101706,
+   "cpuP95": 2.600000023841858,
+   "draws": 59,
+   "triangles": 186161,
+   "near": 0,
+   "mid": 0,
+   "far": 225
+  },
+  "errors": []
+ }
+]

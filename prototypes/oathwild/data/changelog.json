@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-05-two-blades-knives",
+   "date": "2026-12-05",
+   "title": "Two blades at a sensible pace, and Fan of Knives throws real knives",
+   "items": [
+    "Fighting with a weapon in each hand no longer whirls at a blur. Your hands now take turns: right, then left, about two blows a second with two daggers, each blow with its own swing.",
+    "Each hand still swings at its own weapon's speed and the off hand hits for 60% of its weapon, like classic adventure games. A slower blow hits harder, so two blades deal about the same damage a second as a two-handed weapon.",
+    "Fan of Knives now throws a ring of twelve spinning knives out from your rogue. They fly to the edge of the ability's reach, hit what is inside it, and you hear them whirl off and thud home."
+   ]
+  },
+  {
    "id": "2026-12-05-runs-cooler",
    "date": "2026-12-05",
    "title": "Runs cooler: frame-rate limit, render scale, smarter default graphics",

@@ -54,7 +54,7 @@ export async function createAbilityFx({ THREE, scene, camera, renderer, quality 
         const from = handPos(hl);
         for (const a of l.arcs) {
           const go = () => {
-            const p0 = a.gen === 0 ? from : V(a.a[0], 1.2, a.a[1]), p1 = V(a.b[0], 1.1, a.b[1]);
+            const p0 = a.gen === 0 ? from : V(a.a[0], 1.2, a.a[1]), p1 = V(a.b[0], a.h ?? 1.1, a.b[1]);
             // drawn big: the battle camera sits 10-20 m back (first look: the default size read as a few sparkles)
             kit.beam(p0, [p1], v, { seconds: 0.6, hop: 0.02, scale: 2.4 });
             kit.impact(p1, v, { radius: 1.2, scale: 1.6 });
@@ -81,7 +81,7 @@ export async function createAbilityFx({ THREE, scene, camera, renderer, quality 
     },
     shot(l, hl) {
       if (l.basic) return;
-      safe(() => { const to = V(l.to.x, 1, l.to.z), from = handPos(hl), d = from.distanceTo(to); kit.missile(from, to, vis(lastId), { speed: Math.max(10, d / Math.max(0.1, l.flight)) }); });
+      safe(() => { const to = V(l.to.x, l.to.y ?? 1, l.to.z), from = handPos(hl), d = from.distanceTo(to); kit.missile(from, to, vis(lastId), { speed: Math.max(10, d / Math.max(0.1, l.flight)) }); });
     },
     mark(l) {
       safe(() => {

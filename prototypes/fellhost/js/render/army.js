@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { bakeTroop } from './vat-bake.js';
 import { createMidTier } from './army-mid.js';
-import { bakeImpostors, createFarTier } from './army-far.js';
+import { bakeImpostors, createFarTier, lightUniforms, readLights } from './army-far.js';
 import { createNearPool, NEAR_ACT } from './army-near.js';
 import { troopCharacter } from './troop-look.js';
 import { warmShaders } from '../../../../shared/shader-warm.js';
@@ -22,10 +22,15 @@ import { STEP, ACT } from '../sim/battle.js';
 const MID_CLIP = ['idle', 'walk', 'run', 'attack', 'hit', 'die', 'attack'];   // ACT index → baked clip
 const FAR_CLIP = ['idle', 'walk', 'run', 'attack', 'idle', 'die', 'attack'];
 
-/** Tier distances and pool sizes per quality. Phones keep a smaller near pool and bring impostors in sooner. */
+/**
+ * Tier distances and pool sizes per quality. Phones keep a smaller near pool and bring impostors in sooner.
+ * #274 (2026-12-05): the baked (mid) soldiers reach further on computers (farR 55 → 80 m: 600 soldiers cost ~0.3 ms
+ * more, README "Far soldiers"), the far cards are bigger there (cell 72 × 112), and phones hand over at 38 m.
+ * #275: the dead lie on the field corpseLinger s, then sink into the ground over corpseSink s and are gone.
+ */
 export const QUALITY = {
-  phone:   { nearR: 12, near: 10, farR: 34, band: 7, budget: 1500, fullR: 6 },
-  desktop: { nearR: 17, near: 30, farR: 55, band: 9, budget: 2200, fullR: 9 },
+  phone:   { nearR: 12, near: 10, farR: 38, band: 7, budget: 1500, fullR: 6, cellW: 56, cellH: 88, corpseLinger: 14, corpseSink: 4 },
+  desktop: { nearR: 17, near: 30, farR: 80, band: 12, budget: 2200, fullR: 9, cellW: 72, cellH: 112, corpseLinger: 24, corpseSink: 4 },
 };
 
 // Bakes and near pools kept across battles (per renderer): only the first battle with a troop type pays for it.
@@ -37,11 +42,13 @@ const FALLBACK_LOOK = { body: 'male', set: 'leather', weapon: 'sword_arming', fa
 export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null }) {
   const Q = { ...(QUALITY[quality] || QUALITY.desktop) };
   const time = { value: 0 };
+  const lights = lightUniforms();       // the far cards are lit by the battle's own sun and sky (#274)
+  let lightsAt = -1;
   const byKey = new Map();
   const root = new THREE.Group(); root.name = 'army'; scene.add(root);
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere(new THREE.Vector3(), 1.6);
   let ry = new Float32Array(0), charred = new Uint8Array(0), seenN = 0;
-  const stat = { near: 0, mid: 0, far: 0, culled: 0, blend: 0, bake: [], draws: 0, nearMs: 0, tierMs: 0 };
+  const stat = { near: 0, mid: 0, far: 0, culled: 0, blend: 0, bake: [], draws: 0, nearMs: 0, tierMs: 0, dead: 0, deadFlat: 0, sinking: 0, gone: 0 };
   let debugTint = false, onlySide = null, force = null;   // checks: one side only; force = 'mid' draws everyone baked (tools/check-tiers.mjs)
   const tierCol = [new THREE.Color('#3fd17a'), new THREE.Color('#ffd23a'), new THREE.Color('#ff5a7a')];
 
@@ -51,7 +58,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     const cache = cacheFor(renderer), used = new Set();
     for (const k of kinds) {
       const budget = k.troop.mount ? Q.budget * 1.6 : Q.budget;
-      const bakeKey = `${k.troop.id}|${k.faction}|${budget}`;
+      const bakeKey = `${k.troop.id}|${k.faction}|${budget}|${Q.cellW}`;
       let baked = cache.bakes.get(bakeKey), fresh = false;
       if (!baked) {
         progress(`Baking ${k.troop.name}`, done / total);
@@ -59,7 +66,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
           const c = await troopCharacter(troop, { faction: k.faction, texSize: 512 });
           const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget });
           c.tabard?.dispose?.();
-          return { vat, imp: bakeImpostors(renderer, vat), troop };
+          return { vat, imp: bakeImpostors(renderer, vat, { cellW: Q.cellW, cellH: Q.cellH }), troop };
         };
         try { baked = await bake(k.troop); }
         catch (err) {
@@ -71,7 +78,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       } else progress(`Ready: ${k.troop.name}`, done / total);
       const { vat, imp } = baked;
       const cap = k.capacity || 600;
-      const mid = createMidTier(vat, cap, time), far = createFarTier(imp, cap, time);
+      const mid = createMidTier(vat, cap, time), far = createFarTier(imp, cap, time, lights);
       root.add(mid.mesh); root.add(far.mesh);
       // the near pool: reuse the characters built for an earlier battle, build only what is missing
       const nearN = nearPerKind ?? Math.max(2, Math.round(Q.near / total));
@@ -89,6 +96,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       stat.bake.push({ troop: k.troop.name, ...vat.stats, cached: !fresh, impostor: `${imp.width}×${imp.height}` });
       done++;
     }
+    readLights(scene, lights);
     progress('Warming shaders', 0.95);
     // every tier drawn once so each shader is built before the battle shows (lessons rule 29)
     for (const v of byKey.values()) {
@@ -114,7 +122,8 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     time.value = now;
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
     const cx = camera.position.x, cz = camera.position.z;
-    stat.near = stat.mid = stat.far = stat.culled = stat.blend = 0;
+    stat.near = stat.mid = stat.far = stat.culled = stat.blend = stat.dead = stat.deadFlat = stat.sinking = stat.gone = 0;
+    if (battle.time - lightsAt > 2 || lightsAt < 0) { lightsAt = battle.time; readLights(scene, lights); }
 
     // ---- near: hand the closest soldiers in view to the pooled characters (every 0.2 s, with hysteresis)
     nextAssign -= dt;
@@ -190,6 +199,14 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       if (s.fled || s.hero || (onlySide != null && s.side !== onlySide)) continue;
       const v = kindOf(battle, s); if (!v) continue;
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
+      // #275: the dead lie a while, then sink into the ground and are gone
+      let y = 0, sinkK = 0;
+      if (!s.alive) {
+        const age = battle.time - s.deadAt;
+        if (age > Q.corpseLinger + Q.corpseSink) { stat.gone++; continue; }
+        if (age > Q.corpseLinger) { sinkK = (age - Q.corpseLinger) / Q.corpseSink; y = -0.6 * sinkK; stat.sinking++; }
+        stat.dead++;
+      }
       sphere.center.set(x, 1, z);
       if (!frustum.intersectsSphere(sphere)) { stat.culled++; continue; }
       // facing: turned smoothly toward the sim's facing
@@ -200,15 +217,18 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       const d = Math.hypot(x - cx, z - cz);
       const nf = nearFade.get(i) ?? 0;
       const tFar = force ? 0 : Math.min(1, Math.max(0, (d - farR) / band));
-      const midFade = (1 - nf) * (1 - tFar);
+      const midFade = (1 - nf) * (1 - tFar) * (1 - sinkK);
       const loopPhase = (s.act <= ACT.run) ? (s.look / 65536) * 2.4 : 0;
       if (midFade > 0.001) {
         const row = v.vat.clips[MID_CLIP[s.act]] || v.vat.clips.idle;
-        v.mid.add(x, 0, z, ry[i], row, s.actT - loopPhase, debugTint ? (nf > 0 ? tierCol[0] : tierCol[1]) : team, char, midFade);
+        v.mid.add(x, y, z, ry[i], row, s.actT - loopPhase, debugTint ? (nf > 0 ? tierCol[0] : tierCol[1]) : team, char, midFade);
         if (nf <= 0) stat.mid++;
       }
-      if (tFar > 0.001) {
-        v.far.add(x, 0, z, ry[i], v.imp.columns[FAR_CLIP[s.act]] || v.imp.columns.idle, s.actT - loopPhase, debugTint ? tierCol[2] : team, Math.min(1, char), tFar);
+      if (tFar > 0.001 && sinkK < 0.999) {
+        // a dead far soldier lies FLAT on the ground (the top-down picture), not an upright card of a lying body (#275)
+        const flat = !s.alive && v.imp.columns.dead;
+        if (flat) stat.deadFlat++;
+        v.far.add(x, y, z, ry[i], flat ? v.imp.columns.dead : v.imp.columns[FAR_CLIP[s.act]] || v.imp.columns.idle, s.actT - loopPhase, debugTint ? tierCol[2] : team, Math.min(1, char), tFar * (1 - sinkK));
         if (tFar >= 0.999) stat.far++; else stat.blend++;
       }
     }
@@ -223,6 +243,9 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     setOnlySide(side) { onlySide = side; },
     setForce(f) { force = f; },
     stats: () => ({ ...stat, kinds: byKey.size, quality: Q }),
+    /** checks (tools/check-lod.mjs): the dead as drawn — lying flat far away, sinking, gone */
+    corpseCheck: () => ({ dead: stat.dead, flat: stat.deadFlat, sinking: stat.sinking, gone: stat.gone }),
+    lights,
     get quality() { return Q; },
     kinds: byKey,
   };

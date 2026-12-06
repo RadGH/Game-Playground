@@ -20,6 +20,7 @@ import { createBattleSounds } from './battle-sounds.js';
 import { planBiome, buildBiome } from '../../../../biomekit/js/kit.js';
 import { createDragon } from '../sim/dragon.js';
 import { createDragonView } from '../render/dragon-view.js';
+import { createFloaters } from '../render/floaters.js';
 import { createNetHero } from './net-hero.js';
 import { trackTextureFilter } from '../../../../shared/texfilter.js';   // O9: Settings → Textures, crisp or smooth, live
 
@@ -110,11 +111,14 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
   }
   renderer.compile(scene, camera);
   // a dragon (M2): the boss flies over the field, warns and breathes fire down your formations, lands at half health
-  let dragon = null, dragonView = null, volley = 0;
+  let dragon = null, dragonView = null, floats = null;
   if (dragonSpec) {
     progress(`${dragonSpec.name} stirs`, 0.94);
     dragonView = await createDragonView(scene, fx);
     dragon = createDragon(battle, { seed: seed + 11, x: 0, z: 150, hp: dragonSpec.hp, name: dragonSpec.name });
+    // #272/#273: the hero's every attack can reach it (js/sim/hero.js setBoss); numbers float off it
+    hero?.setBoss?.(dragon);
+    floats = createFloaters(document.body, camera);
   }
   progress('Ready', 1);
   // bows, arrows landing, spell cues: pooled and throttled so 100 archers never blast (F1.5)
@@ -161,22 +165,6 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
 
   const cls = R.byClass[company.cls];
   const abDmg = slot => { const a = cls.abilities[slot]; return a ? a.mult * a.repeats * hs.power : 0; };
-  /** Can the hero's spell reach the dragon? Close enough on the ground, or low enough over the field. */
-  function reachDragon(range, x = me.x, z = me.z) { return dragon && dragon.state !== 'dead' && dragon.y < 18 && Math.hypot(dragon.x - x, dragon.z - z) <= range + 6; }
-  /** The hero's areas hurt the dragon too when its body is inside them (it is big: 5 m of slack). */
-  function hitDragon(l, slot) {
-    if (!dragon || dragon.state === 'dead') return;
-    const dmg = slot != null ? abDmg(slot) : T.basicMult * hs.power;
-    if (l.k === 'chain') { if (reachDragon(cls.abilities[slot]?.range || 22)) { dragon.hurt(dmg, 'lightning'); fx.chain({ x: me.x, z: me.z }, [{ a: [me.x, me.z], b: [dragon.x, dragon.z], gen: 0 }]); } return; }
-    if (dragon.y > 16) return;
-    const dx = dragon.x - l.x, dz = dragon.z - l.z, d = Math.hypot(dx, dz);
-    let inside = false;
-    if (l.shape === 'ring') inside = d <= l.radius + 5;
-    else if (l.shape === 'arc') inside = d <= l.reach + 5;
-    else if (l.shape === 'line') { const fx2 = Math.sin(l.yaw), fz2 = Math.cos(l.yaw), along = dx * fx2 + dz * fz2, aside = Math.abs(dx * fz2 - dz * fx2); inside = along > -2 && along < l.length + 5 && aside < l.width / 2 + 5; }
-    else if (l.k === 'swing') inside = d <= T.basicReach + 6;
-    if (inside) dragon.hurt(dmg * (l.k === 'impact' && cls.abilities[slot]?.repeats > 1 ? 1 / cls.abilities[slot].repeats : 1), l.element || 'melee');
-  }
   let lastSlot = null, lastId = null;
   let actPending = null;
   /** Camera-relative movement: W = away from the camera (the way you look). */
@@ -190,15 +178,12 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
     const yawWanted = input.attack || input.cast != null ? input.camYaw : null;
     const { mx, mz } = moveInput();
     px = me.x; pz = me.z;
-    if (dragon && input.cast != null && dragon.state !== 'dead') { const a = cls.abilities[input.cast]; if (a && (a.kind === 'chain' || a.kind === 'bolt' || a.kind === 'ground') && reachDragon(a.range || 24)) input.aim = { x: dragon.x, z: dragon.z }; }
     hero.step({ mx, mz, yaw: yawWanted ?? (Math.hypot(mx, mz) > 0.1 ? Math.atan2(mx, mz) : null), attack: input.attack, cast: input.cast, dodge: input.dodge, aim: input.aim });
     input.cast = null; input.dodge = false;
     battle.step();
-    if (dragon) {
-      dragon.step();
-      // your archers loose at it once a second when it is in reach (most glance off while it flies)
-      if ((volley += STEP) >= 1) { volley = 0; for (const s of battle.soldiers) if (s.alive && !s.fled && s.side === SIDE_PLAYER && s.def.range && dragon.inBowRange(s.x, s.z, s.def.range)) dragon.hurt(s.def.atk, 'arrow'); }
-    }
+    // the dragon flies, lands, and takes its hits from the hero (js/sim/hero.js) and the troops (archers, and foot at
+    // its side when it is down) inside its own step (js/sim/dragon.js)
+    if (dragon) dragon.step();
   }
   function handleLooks() {
     for (const e of net ? netEvents.splice(0, netEvents.length) : battle.drain()) {
@@ -211,7 +196,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
       if (e.k === 'rout') { const g = battle.groups[e.g]; app.toast(g.side === SIDE_FOE ? `${R.troops[g.troop]?.name || 'Foes'} break and run` : `Your ${(R.troops[g.troop]?.name || 'troops').toLowerCase()} break and run`, g.side === SIDE_FOE ? 'good' : 'bad'); }
     }
     for (const l of hero ? hero.drain() : []) {
-      if (l.k === 'swing') { hitDragon(l, null); look.act('attack'); if (l.hits) { app.sound('melee.hit'); shake = Math.max(shake, 0.18); } else app.sound('melee.swing'); }
+      if (l.k === 'swing') { look.act('attack'); if (l.hits) { app.sound('melee.hit'); shake = Math.max(shake, 0.18); } else app.sound('melee.swing'); }
       else if (l.k === 'cast') {
         // the cast animation (a real Tabard clip per ability; upper body only in the saddle) + the Spell Lab wind-up at the
         // hands, then Oathwild's own cast cue when the spell is released (F1.2)
@@ -220,10 +205,9 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
         app.sound(cue?.windup || 'cast.start'); snd.later(Math.max(0, l.wind || 0), cue?.cast || `spell.${l.element}.launch`);
         spells.cast(l, me); abil?.cast(l, look);
       }
-      else if (l.k === 'chain') { hitDragon(l, lastSlot); fx.chain({ x: l.from.x, z: l.from.z }, l.arcs, l.stagger); spells.chain(l); abil?.chain(l, look); snd.chain(l); shake = Math.max(shake, 0.45); slowmo = 0.055; }
-      else if (l.k === 'impact') { hitDragon(l, lastSlot); spells.impact(l); abil?.impact(l); const cue = abil?.sounds(lastId); if (!l.linger || l.explode) app.sound(l.explode && !cue ? 'explosion.small' : cue?.impact || `spell.${l.element}.impact`); shake = Math.max(shake, l.explode || l.shape === 'ring' ? 0.4 : 0.28); if (l.hits >= 6) slowmo = 0.055; }
+      else if (l.k === 'chain') { fx.chain({ x: l.from.x, z: l.from.z }, l.arcs, l.stagger); spells.chain(l); abil?.chain(l, look); snd.chain(l); shake = Math.max(shake, 0.45); slowmo = 0.055; }
+      else if (l.k === 'impact') { spells.impact(l); abil?.impact(l); const cue = abil?.sounds(lastId); if (!l.linger || l.explode) app.sound(l.explode && !cue ? 'explosion.small' : cue?.impact || `spell.${l.element}.impact`); shake = Math.max(shake, l.explode || l.shape === 'ring' ? 0.4 : 0.28); if (l.hits >= 6) slowmo = 0.055; }
       else if (l.k === 'shot') {
-        if (l.basic && reachDragon(T.basicRange)) { dragon.hurt((T.basicShotMult ?? T.basicMult * 0.8) * hs.power, 'spell'); }
         spells.shot(l); abil?.shot(l, look);
         if (!l.basic) app.sound(abil?.sounds(lastId)?.travel || `spell.${l.element}.travel`);
         else { look.act('attack'); snd.heroShot(l, l.element === 'physical'); }     // a bow twangs; a staff / wand zaps (F1.5)
@@ -279,12 +263,18 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
       for (const e of dev) {
         if (e.k === 'warn') { app.toast(`${dragon.name} turns to breathe fire. Get clear of the mark!`, 'bad', 2200); app.sound('dragon.roar'); }
         else if (e.k === 'breath') { app.sound('fire.whoosh'); shake = Math.max(shake, 0.5); }
-        else if (e.k === 'land') { app.toast(`${dragon.name} lands. Strike now!`, 'good', 2600); app.sound('quake.rumble'); shake = Math.max(shake, 0.6); }
+        else if (e.k === 'land') { app.toast(`${dragon.name} lands. Strike now — order a Charge to send your troops at him`, 'good', 3200); app.sound('quake.rumble'); shake = Math.max(shake, 0.6); }
+        else if (e.k === 'descend') { app.toast(`${dragon.name} is coming down!`, '', 2000); }
+        else if (e.k === 'rise') { app.toast(`${dragon.name} rears up — he is about to take off`, 'bad', 1800); app.sound('dragon.roar'); }
+        else if (e.k === 'takeoff') { app.sound('fire.whoosh'); shake = Math.max(shake, 0.35); }
+        else if (e.k === 'volley') { fx.volley?.(battle, e, SIDE_PLAYER); }
+        else if (e.k === 'dragon-hit') { const kind = e.by === 'troops' ? 'troops' : e.air ? 'air' : 'hero'; floats?.add([dragonView.group.position.x + (Math.random() - 0.5) * 3, dragonView.group.position.y + (e.by === 'troops' ? 5 : 7), dragonView.group.position.z], e.dmg, kind); if (e.by === 'hero' && !e.air) shake = Math.max(shake, 0.15); }   // lint-ok: the spread of a number on screen is a look
         else if (e.k === 'roar') app.sound('dragon.roar');
         else if (e.k === 'swipe') { app.sound('blade.whirl'); shake = Math.max(shake, 0.3); }
         else if (e.k === 'dragon-down') { app.toast(`${dragon.name} falls!`, 'good', 4000); app.sound('explosion.large'); shake = 0.8; slowmo = 0.3; }
       }
     }
+    floats?.update(dt);
     fx.update(dt); spells.update(dt); abil?.update(app.paused && !net ? 0 : dt); snd.update(dtRaw);
     // F1.7: the horse is gone (or never drew): the rider gets down instead of sitting on air
     if (look.horse && !look.horseOk()) look.dismount();
@@ -297,7 +287,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
       const res = battle.result();
       const dragonUp = dragon && dragon.state !== 'dead';
       if (res && res.winner === SIDE_PLAYER && dragonUp) { /* the brood is beaten; the dragon is not: fight on */ }
-      else if (res || (dragon && !dragonUp && !battle.soldiers.some(s => s.side === SIDE_FOE && s.alive && !s.fled))) { const won = res ? res.winner === SIDE_PLAYER : true; ended = true; endAt = performance.now(); setTimeout(() => finish(won, false), 1800); }
+      else if (res || (dragon && !dragonUp && !battle.soldiers.some(s => s.side === SIDE_FOE && s.alive && !s.fled))) { const won = res ? res.winner === SIDE_PLAYER : true; ended = true; if (res?.routed) app.toast(won ? 'The last of them break and run. The field is yours!' : 'Your company breaks and runs. The field is lost.', won ? 'good' : 'bad', 3000); endAt = performance.now(); setTimeout(() => finish(won, false), 1800); }
     }
   }
   function finish(won, retreated) {
@@ -339,7 +329,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
   function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
   function dispose() {
     scene.traverse(o => { if (o.geometry) o.geometry.dispose?.(); const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose?.(); } });
-    look.dispose?.(); dragonView?.dispose(); for (const o of others) o.look.dispose?.(); net?.offBattleEvents?.();
+    look.dispose?.(); dragonView?.dispose(); floats?.dispose(); for (const o of others) o.look.dispose?.(); net?.offBattleEvents?.();
   }
   return {
     battle, hero, F, input, order, net, pose, armyCoverage, look, abil, army, get dragon() { return dragon; }, setWho, get who() { return who; }, frame, resize, dispose, leave, stats, scene, camera,
@@ -348,7 +338,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
     state() {
       const h = hero ? hero.state() : { x: 0, z: 0, yaw: 0, hp: 1, max: 1, alive: true, mana: 0, maxMana: 1, cds: [0, 0, 0], maxCds: [1, 1, 1], costs: [0, 0, 0], basicCd: 0, dodgeCd: 0, casting: 0, watching: true };
       let mine2 = 0, foes = 0; for (const s of battle.soldiers) { if (s.hero || !s.alive || s.fled) continue; if (s.side === SIDE_PLAYER) mine2++; else foes++; }
-      return { hero: h, yours: mine2, foes, soldiers: battle.soldiers.length, time: battle.time, ended, who, frames: stats(), dragon: dragon ? { name: dragon.name, state: dragon.state, hp: Math.round(dragon.hp), max: dragon.max, x: Math.round(dragon.x), y: Math.round(dragon.y), z: Math.round(dragon.z) } : null };
+      return { hero: h, yours: mine2, foes, soldiers: battle.soldiers.length, time: battle.time, ended, who, frames: stats(), dragon: dragon ? { name: dragon.name, state: dragon.state, hp: Math.round(dragon.hp), max: dragon.max, x: Math.round(dragon.x), y: Math.round(dragon.y * 10) / 10, z: Math.round(dragon.z), v: Math.round(dragon.v * 10) / 10, bank: Math.round(dragon.bank * 100) / 100, flap: Math.round(dragon.flap * 100) / 100, landings: dragon.landings, pose: dragonView?.pose || null } : null };
     },
   };
 }

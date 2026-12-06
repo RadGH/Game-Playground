@@ -397,7 +397,7 @@ export function createScreens(app) {
     const dg = q('.fh-ab-dodge .fh-cd'); if (dg) dg.style.height = `${h.mounted ? 0 : h.dodgeCd / app.T.dodgeCooldown * 100}%`;
     const db = q('.fh-ab-dodge'); if (db) { db.classList.toggle('fh-off', !!h.mounted); db.setAttribute('aria-disabled', String(!!h.mounted)); const tip = db.querySelector('.fh-dodge-tip'); if (tip) tip.textContent = h.mounted ? 'Dismount to dodge' : ''; }   // F1.8
     q('.fh-down').hidden = h.alive;
-    if (s.dragon && q('.fh-boss')) { q('.fh-boss .fh-bar i').style.width = `${Math.max(0, s.dragon.hp) / s.dragon.max * 100}%`; q('.fh-boss .fh-bar span').textContent = s.dragon.state === 'dead' ? 'Beaten' : `${fmt(Math.ceil(Math.max(0, s.dragon.hp)))} / ${fmt(s.dragon.max)}${s.dragon.state === 'ground' ? ' · on the ground' : ''}`; }
+    if (s.dragon && q('.fh-boss')) { q('.fh-boss .fh-bar i').style.width = `${Math.max(0, s.dragon.hp) / s.dragon.max * 100}%`; q('.fh-boss .fh-bar span').textContent = s.dragon.state === 'dead' ? 'Beaten' : `${fmt(Math.ceil(Math.max(0, s.dragon.hp)))} / ${fmt(s.dragon.max)}${s.dragon.state === 'ground' ? ' · on the ground: strike now' : s.dragon.state === 'rise' ? ' · taking off' : ' · in the air'}`; }
     app.touchUpdate?.(h);
   }
 

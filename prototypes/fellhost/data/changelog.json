@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-05-dragon-flight",
+      "date": "2026-12-05",
+      "title": "The dragon really flies, lands to fight, and far soldiers look like soldiers",
+      "items": [
+        "Ashfang now flies like a dragon: he banks into his turns, beats his wings hard to climb and glides down on his strafing runs, instead of running through the air.",
+        "Every 20 to 30 seconds, or sooner once you have hurt him badly, he comes down near your army and fights on the ground for about 10 seconds. That is the moment to strike: he takes more damage on the ground, and troops you order to Charge go straight at him. He rears up with his wings raised just before he takes off again.",
+        "In the air your archers, bolts and aimed spells still reach him, for a bit less. Numbers float up off him with every hit and he flinches, so you can see your attacks land.",
+        "A dragon fight with an army behind you now takes about one to two minutes. Basic hits on the dragon give you back 4 mana, so your spells don't run dry.",
+        "His fire breath now really catches everyone inside the marked cone (it used to miss many of them), but it burns a little less.",
+        "Far-away soldiers are clearer: whole figures from head to boots with their spears, helmets and shields, lit by the same sun as everything else and in their side's colours. Your baked soldiers now reach about 80 metres out on computers before the picture stand-ins take over.",
+        "The fallen now lie on the ground at every distance (no more corpses standing in the far ranks). After a while they sink into the field and are gone.",
+        "When every enemy left on the field is running away, the battle is won. Troops you have ordered to Charge chase down a fleeing enemy instead of standing still."
+      ]
+    },
+    {
       "id": "2026-12-05-crisp-textures",
       "date": "2026-12-05",
       "title": "Crisp painted textures",

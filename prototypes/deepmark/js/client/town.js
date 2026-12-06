@@ -32,7 +32,7 @@ import { seeThrough } from './camera.js';
 // a body fading between its near and far looks swaps in a dithered copy of its hair, and drawing that copy builds a
 // shader (100-370 ms frames, measured in round D2) — out here they fade while hidden. The top-down view shows ~15 m round
 // the hero, so nobody pops in on screen.
-// (measured from the CAMERA, as Tabard's LOD is: far − band − 1.5 m)
+// (measured from the CAMERA along the ground, as actors.js feeds Tabard's LOD: far − band − 1.5 m)
 const SHOW_CAM = { low: 20.5, medium: 25.5, high: 30.5 };
 let townData = null, presetsP = null;
 const url = p => new URL(p, import.meta.url);
@@ -96,7 +96,7 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   const folk = [];
   const showCam = SHOW_CAM[app.quality] || SHOW_CAM.medium, cp = view.camera.position;
   /** Drawn only while their body is at its near look (see SHOW_CAM). */
-  const near = (x, z) => Math.hypot(x - cp.x, z - cp.z, cp.y) < showCam;
+  const near = (x, z) => Math.hypot(x - cp.x, z - cp.z) < showCam;   // (along the ground, as actors.js measures Tabard's LOD; round D3: the camera stands further back outdoors)
   let life = null;
   try {
     const [presets, W, TD] = await Promise.all([presetsP, loadTrades().catch(() => null), loadTabardData().catch(() => null)]);
@@ -139,8 +139,12 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   const cellarFront = walk.standAt(plan.cellar.at[0] + cdx * 2.6, plan.cellar.at[1] + cdz * 2.6);
   const spots = [
     { id: 'cellar', name: plan.cellar.name, x: cellarFront.x, z: cellarFront.z, r: 1.6, mark: [plan.cellar.at[0], 1.4, plan.cellar.at[1]], use: () => app.enterCellar?.() },
-    { id: 'waystone', name: 'Waystone', x: plan.waystone.at[0], z: plan.waystone.at[1] + 1.8, r: 1.6, mark: [plan.waystone.at[0], 2.9, plan.waystone.at[1]], use: () => app.toast('The waystone hums. Whenever you come back up from a cellar, you step out here.', 'place', 3200) },
+    { id: 'waystone', name: 'Waystone', x: plan.waystone.at[0], z: plan.waystone.at[1] + 1.8, r: 1.6, mark: [plan.waystone.at[0], 2.9, plan.waystone.at[1]], use: () => app.useWaystone?.('millbridge') },
   ];
+  // the hero's strongbox by the inn's door (round D3): stand at its front (its −z side, turned by the inn's facing)
+  if (plan.stash) { const f = plan.stash.facing || 0, front = walk.standAt(plan.stash.at[0] - Math.sin(f) * 1.3, plan.stash.at[1] - Math.cos(f) * 1.3); spots.push({ id: 'stash', name: plan.stash.name, x: front.x, z: front.z, r: 1.3, mark: [plan.stash.at[0], 1.2, plan.stash.at[1]], use: () => app.stash?.() }); }
+  // the road out to the Mill Fields (round D3): the east end of the mill lane
+  if (plan.road) spots.push({ id: 'road', name: plan.road.name, x: plan.road.at[0], z: plan.road.at[1], r: 2.2, mark: [plan.road.at[0], 2.2, plan.road.at[1]], use: () => app.toFields?.('road') });
   let wt = 0;
   return {
     kind: 'town', name: plan.name, zone: { id: 'millbridge', name: 'The Greywater Reach' }, seed, safe: true, plan, built,

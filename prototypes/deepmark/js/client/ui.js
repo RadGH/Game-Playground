@@ -20,7 +20,7 @@ import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 
 const plain = s => String(s ?? '').replace(/\[\[[^|\]]*\|([^\]]*)\]\]/g, '$1');      // Oathwild's linked words, as plain words
 const rarityOf = it => (it?.setId ? 'set' : it?.isUnique ? 'unique' : it?.rarity || 'normal');
-const RAR = { normal: 'Common', magic: 'Magic', rare: 'Rare', legendary: 'Legendary', set: 'Set piece', unique: 'Unique' };
+export const RAR = { normal: 'Common', magic: 'Magic', rare: 'Rare', legendary: 'Legendary', set: 'Set piece', unique: 'Unique' };
 const STAT_NAME = {
   str: 'Strength', dex: 'Dexterity', int: 'Intelligence', con: 'Constitution', wis: 'Wisdom', hp: 'Health', mp: 'Mana', armor: 'Armour', dmg: 'Weapon damage',
   critChance: 'Critical chance', critDamage: 'Critical damage', spellPower: 'Spell power', lifeSteal: 'Life steal', manaSteal: 'Mana steal', dodge: 'Dodge',
@@ -30,7 +30,7 @@ const STAT_NAME = {
 // report #282 (owner 2026-12-06): one border per item, thin and in its rarity's colour (the slot draws it, see the CSS) — so the
 // item's picture comes without the Icon Kit's silver frame; an empty slot shows a faint picture of what goes there
 const iconBare = (it, size, o = {}) => { const k = iconKit(); if (!k || !it) return null; try { return k.iconHtml({ ...k.itemIconFor(it, o).spec, frame: 'none', size }, { cls: 'ow-ik dm-ik' }); } catch { return null; } };
-const icon = (it, size = 48, o = {}) => iconBare(it, size, o) || itemIcon(it, size, o) || `<span class="dm-ico-fallback dm-r-${rarityOf(it)}" style="--s:${size}px">${esc((it?.name || '?')[0])}</span>`;   // lint-ok: the icon's size is data, set as a CSS variable
+export const icon = (it, size = 48, o = {}) => iconBare(it, size, o) || itemIcon(it, size, o) || `<span class="dm-ico-fallback dm-r-${rarityOf(it)}" style="--s:${size}px">${esc((it?.name || '?')[0])}</span>`;   // lint-ok: the icon's size is data, set as a CSS variable
 const SLOT_SHAPE = { weapon: 'sword', offhand: 'buckler', chest: 'cloth_chest', legs: 'cloth_legs', feet: 'light_boots', hands: 'light_gauntlets', ring: 'ring', ring2: 'ring', necklace: 'necklace', head: 'cloth_helm' };
 const slotGhost = (slot, size = 44) => { const b = SLOT_SHAPE[slot]; if (!b) return ''; const it = { baseKey: b, slot, type: slot === 'weapon' ? 'weapon' : 'armor', rarity: 'normal' }; return `<span class="dm-ghost" aria-hidden="true">${iconBare(it, size) || ''}</span>`; };
 const BAG_CELLS = 24;
@@ -103,7 +103,7 @@ export function createUi(app) {
         const ring2 = sel && itemSlot(sel) === 'ring' && slotOpen(D, 'ring2', c.level);
         body.innerHTML = `<div class="dm-bag">
           <section class="dm-doll"><h3>Worn</h3><div class="dm-dollgrid">${doll}</div>${nx && !nx.future ? `<p class="dm-next">Next slot: ${esc(nx.name.toLowerCase())} at level ${fmt(nx.level)}</p>` : ''}<p class="dm-gold"><b>${fmt(c.gold || 0)}</b> gold</p></section>
-          <section class="dm-pack"><h3>Bag <span>${fmt((c.bag || []).length)}</span></h3><div class="dm-packgrid" data-bagdrop>${items}</div><p class="dm-dim dm-small-note">Drag a piece onto its slot to wear it (on a phone: hold it, then drag). Drag a worn piece back to the bag to take it off.</p></section>
+          <section class="dm-pack"><h3>Bag <span>${fmt((c.bag || []).length)}</span></h3><div class="dm-packgrid" data-bagdrop>${items}</div>${app.crafts ? `<h3 class="dm-mats-h">Materials</h3>${app.crafts.matsStrip(c)}` : ''}<p class="dm-dim dm-small-note">Drag a piece onto its slot to wear it (on a phone: hold it, then drag). Drag a worn piece back to the bag to take it off.</p></section>
           <section class="dm-sel-card">${sel ? itemCard(sel, { slot: pick.slot || (ring2 && pick.alt ? 'ring2' : null) }) + `<div class="dm-actions">${pick.from === 'bag' ? `<button type="button" class="dm-btn dm-main" data-do="wear">Wear</button>${offOk(sel) ? '<button type="button" class="dm-btn" data-do="off-hand">Wear in off hand</button>' : ''}${ring2 ? `<button type="button" class="dm-btn" data-do="alt">Compare: ${pick.alt ? 'Ring 2' : 'Ring 1'}</button>` : ''}<button type="button" class="dm-btn" data-do="drop">Leave it here</button>` : `<button type="button" class="dm-btn" data-do="off">Take off</button>`}</div>` : `<p class="dm-empty-note">Choose a piece to see everything it does.</p>`}</section>
         </div>`;
       },
@@ -265,6 +265,7 @@ export function createUi(app) {
   function afterTalk(what) {
     if (what === 'shop:buy') trade('buy'); else if (what === 'shop:sell') trade('sell'); else if (what === 'shop:gamble') trade('gamble');
     else if (what === 'quest:rewards') rewards();
+    else if (what === 'ench:disenchant') app.crafts?.enchanter('disenchant'); else if (what === 'ench:enchant') app.crafts?.enchanter('enchant');
   }
   /** "!" over someone with a task for you, "?" when one is ready to hand in. */
   app.questMark = n => {
@@ -439,5 +440,5 @@ export function createUi(app) {
   // tooltips: a skill on the bar shows its card; an item in the bag shows its card on hover (desktop)
   registerTip('skill', el => (P() ? skillCard(el.dataset.skill) : null));
 
-  return { bag, skills, talk, itemCard, trade, rewards, slotName: s => SLOT_NAME[s] || s };
+  return { bag, skills, talk, itemCard, trade, rewards, slotName: s => SLOT_NAME[s] || s, plusText, plain, rollValue, rangeText, statName: s => STAT_NAME[s] || s };
 }

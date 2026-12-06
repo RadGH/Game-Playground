@@ -275,5 +275,75 @@
     ]
    }
   }
+ },
+ "enchanter": {
+  "name": "Odile the enchanter",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Ah, {name}. Every blade and ring that comes up out of those cellars hums with something. I can hear it from here."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Bring me what you will not wear and I will break it down to dust and shards. Bring me what you will, and I will make it sing a little louder."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Break pieces into materials",
+      "do": "ench:disenchant",
+      "end": true
+     },
+     {
+      "text": "Enchant a piece",
+      "do": "ench:enchant",
+      "end": true
+     },
+     {
+      "text": "How does it work?",
+      "then": "how"
+     },
+     {
+      "text": "Not now.",
+      "end": true
+     }
+    ]
+   },
+   "how": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Magic pieces give dust. Rare ones give shards as well, and the finest give up a starheart."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "I can add a line, roll a line again or change it for another — but only to what the piece could have carried at its level. I will show you every way it can turn out before you pay."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Break pieces into materials",
+      "do": "ench:disenchant",
+      "end": true
+     },
+     {
+      "text": "Enchant a piece",
+      "do": "ench:enchant",
+      "end": true
+     },
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
  }
 }

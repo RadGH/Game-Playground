@@ -11,6 +11,7 @@
 //
 //   const P = planTown(TOWN, worldSeed, STYLES)     TOWN = data/town.json, STYLES = housekit/data/styles.json
 //   P.desc  P.layout  P.groundAt(x, z)  P.stream  P.biome  P.people  P.arrive  P.cellar  P.waystone  P.bounds
+//   P.stash (round D3: the strongbox on the inn's side of the street)  P.road (the way out to the Mill Fields)
 import { describeLayout } from '../../../../housekit/js/layout.js';
 import { planBiome } from '../../../../biomekit/js/plan.js';
 
@@ -50,6 +51,8 @@ export function planTown(TOWN, seed, STYLES, { id = 'millbridge' } = {}) {
     return -stream.depth * (t * t * (3 - 2 * t));
   };
   const L0 = T.landmarks;
+  // the hero's stash (round D3): a strongbox at the high street's edge by the inn (data stash)
+  const stash = T.stash ? { ...T.stash, at: [...T.stash.at], facing: T.stash.facing || 0 } : null;
   const desc = {
     seed, culture: T.culture,
     streets: T.streets.map((s, i) => ({ from: s.from, to: s.to, width: s.width, sides: s.sides, seed: seed + 11 * (i + 1) })),
@@ -61,6 +64,7 @@ export function planTown(TOWN, seed, STYLES, { id = 'millbridge' } = {}) {
       ...T.props.map(p => ({ ...p })),
       { kind: 'cellar-door', at: T.cellar.at, facing: T.cellar.facing },
       { kind: 'waystone', at: T.waystone.at, facing: 0 },
+      ...(stash ? [{ kind: 'strongbox', at: stash.at, facing: stash.facing }] : []),
     ],
   };
   const layout = describeLayout(desc, STYLES);
@@ -99,7 +103,7 @@ export function planTown(TOWN, seed, STYLES, { id = 'millbridge' } = {}) {
   return {
     id, name: T.name, seed, desc, layout, groundAt, stream, deck, biome, people, roads, bare, wet,
     bounds: T.bounds, walkBounds: T.walkBounds, arrive: T.arrive, cellar: { ...T.cellar }, waystone: { ...T.waystone },
-    landmarks: L0, townsfolk: T.townsfolk, avoid,
+    landmarks: L0, townsfolk: T.townsfolk, avoid, stash, road: T.road ? { ...T.road } : null,
   };
 }
 

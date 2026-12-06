@@ -31,6 +31,7 @@ import { ensureTrip, afterDescent, questState } from '../rules/journey.js';
 import { createLagMeter } from '../../../oathwild/js/client/lagmeter.js';
 import { createHud } from './hud.js';
 import { createUi } from './ui.js';
+import { createCrafts } from './crafts.js';
 import { createPortraits } from './portraits.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
 
@@ -85,11 +86,45 @@ const app = {
   mode: 'boot', play: null, char: null, paused: false,
   device: touchDevice ? 'touch' : 'keys',
   portraits: createPortraits({ renderer: view.renderer, THREE }),
-  toast(text, kind = '', ms) { toasts(text, kind, ms); },
+  toast(text, kind = '', ms) {
+    // a toast never sits over an open window (lead 2026-12-06: "The granary cellar: done. Tell the reeve." covered the
+    // reward window's cards): above or below the window when there is room, else it waits until the window closes
+    if (windows.count() > 0 && !toastRoom()) { if (!toastWait.some(t => t[0] === text)) toastWait.push([text, kind, ms]); return; }
+    toasts(text, kind, ms); placeToasts();
+  },
   sfx(id) { if (settings.sound) sfx?.cue?.(id); },
   hint(id) { if (app.device === 'touch') return ''; return B.hint(keys, id, app.device === 'pad' ? 'pad' : 'keys'); },
   setSetting(k, v) { settings[k] = v; store.set(SETTINGS_KEY, settings); if (k === 'sound' && v) wakeSound(); },
 };
+// ------------------------------------------------------------------ toasts and windows never overlap
+const toastWait = [];
+const TOAST_H = 48;
+/** The open windows' panel, as one box (null when none is open). */
+function winBox() {
+  let r = null;
+  for (const el of document.querySelectorAll('.uk-win')) { const b = el.getBoundingClientRect(); if (!b.width) continue; r = r ? { top: Math.min(r.top, b.top), bottom: Math.max(r.bottom, b.bottom) } : { top: b.top, bottom: b.bottom }; }
+  return r;
+}
+/** Room for a toast row above or below the open window: 'above' | 'below' | null. */
+function toastRoom() {
+  const r = winBox(); if (!r) return 'free';
+  const n = Math.max(1, document.querySelector('.uk-toasts')?.children.length || 1), h = TOAST_H * n;
+  if (r.top >= h + 12) return 'above';
+  if (innerHeight - r.bottom >= h + 12) return 'below';
+  return null;
+}
+/** Put the toast box where it covers nothing; hide it while a window fills the screen; let waiting toasts out after. */
+function placeToasts() {
+  const box = document.querySelector('.uk-toasts');
+  const where = toastRoom();
+  if (box) {
+    const r = winBox(), n = Math.max(1, box.children.length);
+    box.style.top = where === 'above' ? `${Math.max(4, r.top - TOAST_H * n - 6)}px` : where === 'below' ? `${r.bottom + 8}px` : '';
+    box.style.visibility = where ? '' : 'hidden';
+  }
+  if (!windows.count() && toastWait.length) for (const [t, k, ms] of toastWait.splice(0)) toasts(t, k, ms);
+}
+setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility) placeToasts(); }, 120);
 const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 /**
@@ -141,7 +176,8 @@ function drawLag(cv, frames) {
 }
 app.hud = createHud(app);
 const ui = createUi(app);
-Object.assign(app, { bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n) });
+app.crafts = createCrafts(app, ui);
+Object.assign(app, { bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash() });
 
 // ------------------------------------------------------------------ screens
 const screens = document.getElementById('screens');

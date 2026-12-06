@@ -184,7 +184,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   if (swings) actors.swingHook = swings.hook;
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId: () => HERO, shakeOn: () => app.settings.shake !== false, swings,
     unitsNear: (at, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - at.x, u.z - at.z) < r).map(([id]) => id) });
-  const cam = createTopCamera(view, { tuning: T, phone: app.phone });
+  const cam = createTopCamera(view, { tuning: T, phone: app.phone, outdoor: place.kind !== 'dungeon' });
   // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
   const ring = heroRing(); view.scene.add(ring);
   // every hostile reads against the floor: a light rim on its body, a red ring under it, its shots glowing (foes.js)

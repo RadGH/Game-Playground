@@ -2,7 +2,7 @@
 // The camera never turns: W is always up the screen (game-standards §1). It follows the DRAWN hero (lessons 51) with
 // 1 - exp(-k dt) (lessons H3 c), moved after everything else in the frame. It leans a little toward the cursor.
 //
-//   const cam = createTopCamera(view, { tuning, phone })
+//   const cam = createTopCamera(view, { tuning, phone, outdoor })   outdoor: x camOutdoor further back (town, fields)
 //   cam.update(dt, hero {x,y,z}, lead {x,z} | null)   cam.snap(hero)
 //   cam.screenDirs() → { up: {x,z}, right: {x,z} }    world directions of screen up / right (move input turns by these)
 //   cam.groundAt(px, py, yAt) → {x,y,z} | null        the floor under a screen point (yAt(x, z) = the walked height)
@@ -21,18 +21,20 @@ import * as THREE from 'three';
 
 const DEG = Math.PI / 180;
 
-export function createTopCamera(view, { tuning, phone = false }) {
+export function createTopCamera(view, { tuning, phone = false, outdoor = false }) {
   const T = k => tuning?.[k]?.value ?? tuning?.[k];
   const camera = view.camera;
   const portrait = () => camera.aspect > 0 && camera.aspect < 1;
-  const baseDistance = () => T(phone ? 'camDistancePhone' : 'camDistance');
-  const distanceOf = () => (portrait() ? Math.max(T('camPortraitDistance'), baseDistance()) : baseDistance());
+  // outdoors (Millbridge, the Mill Fields) the camera stands further back (lead 2026-12-06: the town felt cramped); cellars keep theirs
+  const baseDistance = () => T(phone ? 'camDistancePhone' : 'camDistance') * (outdoor ? T('camOutdoor') ?? 1 : 1);
+  const portraitDistance = () => T('camPortraitDistance') * (outdoor ? T('camOutdoor') ?? 1 : 1);
+  const distanceOf = () => (portrait() ? Math.max(portraitDistance(), baseDistance()) : baseDistance());
   const state = { x: 0, z: 0, y: 0, yaw: T('camYaw') * DEG, pitch: T('camPitch') * DEG, distance: distanceOf(), lx: 0, lz: 0 };
   /** The lens: camFov, or on a portrait screen wide enough that camPortraitWidth metres fit across at the hero. */
   function fovOf() {
     const base = T('camFov');
     if (!portrait()) return base;
-    const d = distanceOf(), want = T('camPortraitWidth') / 2;
+    const d = distanceOf(), want = T('camPortraitWidth') * (outdoor ? T('camOutdoor') ?? 1 : 1) / 2;
     if (Math.tan(base * DEG / 2) * camera.aspect * d >= want) return base;
     return Math.min(72, 2 * Math.atan(want / d / camera.aspect) / DEG);
   }

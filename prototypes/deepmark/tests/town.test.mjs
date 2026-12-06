@@ -12,6 +12,7 @@ import { ensureTrip, acceptQuest, afterDescent, claimQuest, questState } from '.
 import { buyPrice, sellPrice } from '../../oathwild/js/game/gear.js';
 import { makeRng } from '../../oathwild/js/rules/farhold.js';
 import { itemSlot, slotOpen } from '../js/rules/slots.js';
+import { boxesOverlap } from '../../../housekit/js/layout.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const TOWN = J('../data/town.json'), STYLES = J('../../../housekit/data/styles.json');
@@ -59,6 +60,28 @@ test('the walk: every way in reaches the cellar door, the bridge carries you ove
     const midStream = [P.stream.x, 0];
     assert.ok(W.walkable(midStream[0], 0) && W.y(midStream[0], 0) > 0.5, 'on the bridge, above the water');
     assert.ok(!W.walkable(midStream[0], 8), 'the stream itself is not walked');
+  }
+});
+
+test('round D3: the strongbox by the inn, the enchanter\'s table and the road out stand clear of every fence and house, and every way in reaches them', () => {
+  const clash = (a, b) => boxesOverlap(a, b, 0.05);
+  for (const seed of [1, 7, 8, 99, 123, 4242, 31337]) {
+    const P = planTown(TOWN, seed, STYLES), W = walkOf(P);
+    const box = P.layout.boxes.find(b => b.kind === 'strongbox'), table = P.layout.boxes.find(b => b.kind === 'enchanting-table');
+    assert.ok(box && table, `${seed}: both pieces are built`);
+    for (const piece of [box, table]) for (const b of P.layout.boxes) {
+      if (b === piece || !/^(house|fence|yard|lantern|well|marketstall|farmgate)/.test(b.kind || '')) continue;
+      assert.ok(!clash(piece, b), `${seed}: ${piece.kind} runs into ${b.kind} at ${b.at}`);
+    }
+    const f = P.stash.facing, front = W.standAt(P.stash.at[0] - Math.sin(f) * 1.3, P.stash.at[1] - Math.cos(f) * 1.3);
+    assert.ok(Math.hypot(front.x - P.stash.at[0], front.z - P.stash.at[1]) < 2.2, `${seed}: the strongbox's front is open ground`);
+    const odile = P.people.find(n => n.id === 'enchanter');
+    for (const [k, a] of Object.entries(P.arrive)) {
+      const s = W.standAt(a.at[0], a.at[1]);
+      assert.ok(W.path(s, front), `${seed}: ${k} → the strongbox`);
+      assert.ok(W.path(s, W.standAt(odile.x, odile.z)), `${seed}: ${k} → Odile`);
+      assert.ok(W.path(s, W.standAt(P.road.at[0], P.road.at[1])), `${seed}: ${k} → the road to the Mill Fields`);
+    }
   }
 });
 

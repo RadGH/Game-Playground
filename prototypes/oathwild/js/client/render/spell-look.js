@@ -132,6 +132,16 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       // drawn where the caster stands NOW (the server hits round the caster's current spot, combat.js stepPending), and
       // its spin ribbon and swirling shells keep moving with the body while they play (follow() below)
       const R = row.radius || 4;
+      const KF = fx.knifeFans?.[spell];
+      if (KF && fx.knives) {
+        // report #271: a ring of real knives flies out from the waist to the true radius, then sparks where they stop
+        for (let i = 0; i < reps; i++) later(i * every + 0.04, () => {
+          const c = feetOf(e.who, u), facing = Math.atan2(d.x, d.z) + i * 0.26;
+          const sec = fx.knives.fan([c.x, c.y + 1.05, c.z], { knives: KF.knives || 12, radius: R, facing, seconds: KF.seconds || 0.28, spin: KF.spin || 26, size: KF.size || 1.5 });
+          later(sec, () => kit.spread(vis, { shape: 'ring', at: c, dir: d, radius: R, n: KF.knives || 12, every: 0, area: false, scale: 0.45 }));
+        });
+        return;
+      }
       ghost(reps > 1 ? feet : ground(feet.x + d.x * 1.4, feet.z + d.z * 1.4), 0.2);
       for (let i = 0; i < reps; i++) later(i * every, () => {
         const c = feetOf(e.who, u);

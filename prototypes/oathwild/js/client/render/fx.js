@@ -13,12 +13,13 @@
 //   visual, sized by data/casters.json `look` (fx.looks, set by the play screen); js/client/render/caster-fx.js draws
 //   the other styles (cones, beams, rings, lobs, runes, chains).
 import * as THREE from 'three';
+import { createKnifeFan } from './knife-fan.js';
 
 export const ELEMENT_COLOUR = { physical: '#e8dcc0', fire: '#ff8a3a', ice: '#8fd8ff', lightning: '#b8b0ff', arcane: '#c58aff', shadow: '#8a5ab0', holy: '#ffe48a', nature: '#8fe07a', poison: '#a8e05a' };
 
 export async function createFx(view, { heightAt, quality = 'medium', spells = null }) {
   const scene = view.scene;
-  let kit = null, swingData = null;
+  let kit = null, swingData = null, knifeFans = {};
   try {
     const [{ createSpellKit }, visuals, swings] = await Promise.all([
       import('../../../../../avatar-3d/spellkit/js/spellkit.js'),
@@ -26,6 +27,7 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
       fetch(new URL('../../../data/swing-visuals.json', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     // basic-attack swing looks (render/swings.js): their visuals join the spell visuals in the one kit
+    knifeFans = visuals?.knifeFans || {};
     if (visuals && swings) { Object.assign(visuals.visuals, swings.visuals); swingData = swings; }
     if (visuals) {
       kit = await createSpellKit({ THREE, scene, camera: view.camera, renderer: view.renderer, visuals, heightAt, quality: quality === 'low' ? 'low' : 'high' });
@@ -212,8 +214,12 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     // the Spell Kit's own pooled pieces only (kit.warm() would compile the whole scene in one frame)
     try { if (kit?.root) { if (view.warm) view.warm(kit.root); else r.compile(kit.root, view.camera, scene); } } catch { /* a warm-up only */ }
   }
+  // report #271: Fan of Knives throws real knives (render/knife-fan.js; data/spell-visuals.json knifeFans)
+  const knives = createKnifeFan(scene, { heightAt });
   const api = {
-    flash,
+    flash, knives,
+    /** spell id -> { knives, seconds, spin, size } for spells drawn as a ring of thrown knives */
+    get knifeFans() { return knifeFans; },
     kit, looks: null, ELEMENT_COLOUR, burst, groundRing,
     /** data/swing-visuals.json (render/swings.js), or null without the kit */
     get swingData() { return swingData; },
@@ -242,6 +248,7 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     update(dt) {
       if (!warmed) warmFx();
       kit?.update(dt);
+      knives.update(dt);
       if (kit && ends.length) settleEnds();
       for (const p of sprites) {
         if (!p.busy || p.max > 50) continue;

@@ -26,6 +26,8 @@ export const cleanName = s => { const n = String(s ?? '').replace(/[\u0000-\u001
 
 // ------------------------------------------------------------------------------------------------ the hero a player brings
 const ID = /^[A-Za-z0-9_-]{1,48}$/, HEX = /^#[0-9a-fA-F]{3,8}$/;
+/** A short list of short words (Tabard O16a: the face marks, extras.list). */
+const LOOK_LIST = v => Array.isArray(v) && v.length <= 4 && v.every(x => typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x));
 const LOOK_VAL = v => (typeof v === 'string' && v.length <= 40) || (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 100) || typeof v === 'boolean';
 /** A Chibi look: { part: { id, color, color2, … } | value }. Bounded in size; anything odd is dropped. */
 export function cleanLook(look) {
@@ -36,7 +38,7 @@ export function cleanLook(look) {
     if (k === 'banner') { if (typeof v === 'string' && /^[\x21-\x7e]{1,240}$/.test(v)) out.banner = v; continue; }   // the hero's banner short code (Tabard js/banner.js)
     if (LOOK_VAL(v)) { out[k] = v; continue; }
     if (v && typeof v === 'object' && !Array.isArray(v)) {
-      const o = {}; for (const [kk, vv] of Object.entries(v).slice(0, 10)) if (/^[A-Za-z0-9_]{1,24}$/.test(kk) && LOOK_VAL(vv)) o[kk] = vv;
+      const o = {}; for (const [kk, vv] of Object.entries(v).slice(0, 10)) if (/^[A-Za-z0-9_]{1,24}$/.test(kk) && (LOOK_VAL(vv) || LOOK_LIST(vv))) o[kk] = vv;
       out[k] = o;
     }
   }

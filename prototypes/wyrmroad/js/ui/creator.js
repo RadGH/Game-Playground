@@ -8,7 +8,7 @@ import { icon } from './icons.js';
 import { esc, CLASS_NAMES, spellText, spellCost, itemName, holdLine } from './text.js';
 import { LOOK, randomLook, randomName, classLook } from './looks.js';
 import { newHero } from '../save.js';
-import { readTraveller, writeTraveller, withLook } from '../../../../avatar-3d/tabard/js/preset.js';
+import { readTraveller, writeTraveller, withLook, cleanMarks, MARK_KIND } from '../../../../avatar-3d/tabard/js/preset.js';
 import { lookFromPreset, presetFromLook } from '../render/tabard-look.js';
 import { soloParty } from './party.js';
 import { openSheet } from './kit.js';
@@ -80,10 +80,22 @@ export function creatorScreen(app, opts = {}) {
   const toggle = (key, label, list, cur, { note = '', disabled = false } = {}) => `<div class="wr-row${disabled ? ' wr-row-off' : ''}" data-row="${key}"><span class="wr-row-label">${esc(label)}</span>
     <div class="wr-toggle">${list.map(([v, n]) => `<button type="button" class="${v === cur ? 'on' : ''}" data-toggle="${key}" data-v="${v}" aria-pressed="${v === cur}" ${disabled ? 'disabled' : ''}>${esc(n)}</button>`).join('')}</div>${disabled && note ? `<span class="wr-row-note">${esc(note)}</span>` : ''}</div>`;
 
+  const marksNow = () => cleanMarks(Array.isArray(st.look.extras?.list) ? st.look.extras.list : st.look.extras?.id);
+  const markChoices = (m, i) => { const kind = v => MARK_KIND[v] || v, others = m.filter((_, j) => j !== i).map(kind); return LOOK.extras.filter(([v]) => v === 'none' || v === m[i] || !others.includes(kind(v))); };
   const FIELDS = {
     eyes: { list: LOOK.eyes, get: () => st.look.eyes.id, set: v => { st.look.eyes.id = v; }, label: 'Eyes' },
     brows: { list: LOOK.brows, get: () => st.look.brows.id, set: v => { st.look.brows.id = v; }, label: 'Brows' },
-    extras: { list: LOOK.extras, get: () => st.look.extras.id, set: v => { st.look.extras.id = v; }, label: 'Face marks' },
+    // Tabard O16a: up to three face marks (a second / third row once the one before is set; a row offers only marks whose
+    // kind the others don't wear), face paint + colour, lips, eye paint + colour, age
+    ...Object.fromEntries([0, 1, 2].map(i => ['mark' + i, { get list() { return markChoices(marksNow(), i); }, get: () => marksNow()[i] || 'none',
+      set: v => { const m = marksNow(); if (v === 'none') m.splice(i, 1); else m[i] = v; const c = cleanMarks(m); st.look.extras = { id: c[0] || 'none', ...(c.length > 1 ? { list: c } : {}) }; },
+      label: ['Face marks', 'Second mark', 'Third mark'][i] }])),
+    paint: { list: LOOK.paint, get: () => st.look.paint?.id || 'none', set: v => { if (v === 'none') delete st.look.paint; else st.look.paint = { color: LOOK.paintColor[0][0], ...(st.look.paint || {}), id: v }; }, label: 'Face paint' },
+    paintColor: { list: LOOK.paintColor, get: () => st.look.paint?.color, set: v => { st.look.paint = { ...st.look.paint, color: v }; }, label: 'Paint colour' },
+    lips: { list: LOOK.lips, get: () => st.look.lips?.color || 'none', set: v => { if (v === 'none') delete st.look.lips; else st.look.lips = { color: v }; }, label: 'Lips' },
+    eyePaint: { list: LOOK.eyePaint, get: () => st.look.eyePaint?.id || 'none', set: v => { if (v === 'none') delete st.look.eyePaint; else st.look.eyePaint = { color: LOOK.eyePaintColor[0][0], ...(st.look.eyePaint || {}), id: v }; }, label: 'Eye paint' },
+    eyePaintColor: { list: LOOK.eyePaintColor, get: () => st.look.eyePaint?.color, set: v => { st.look.eyePaint = { ...st.look.eyePaint, color: v }; }, label: 'Eye paint colour' },
+    age: { list: LOOK.age, get: () => st.look.age?.id || 'none', set: v => { if (v === 'none') delete st.look.age; else st.look.age = { id: v }; }, label: 'Age' },
     facialHair: { list: LOOK.facialHair, get: () => st.look.facialHair.id, set: v => { st.look.facialHair.id = v; }, label: 'Beard' },
     hair: { list: LOOK.hair, get: () => st.look.hair.id, set: v => { st.look.hair.id = v; }, label: 'Style' },
     skin: { list: LOOK.skin, get: () => st.look.skin.color, set: v => { st.look.skin.color = v; st.look.body.skin = v; }, label: 'Skin' },
@@ -117,7 +129,12 @@ export function creatorScreen(app, opts = {}) {
     if (st.tab === 'class') body.innerHTML = classTab();
     else if (st.tab === 'face') body.innerHTML = swatches('skin', 'Skin', LOOK.skin, st.look.skin.color) + optRow('eyes', 'Eyes', LOOK.eyes, st.look.eyes.id)
       + swatches('eyeColor', 'Eye colour', LOOK.eyeColor, st.look.eyes.color) + optRow('brows', 'Brows', LOOK.brows, st.look.brows.id)
-      + optRow('extras', 'Face marks', LOOK.extras, st.look.extras.id) + optRow('facialHair', 'Beard', LOOK.facialHair, st.look.facialHair.id);
+      + [0, 1, 2].filter(i => i <= marksNow().length).map(i => optRow('mark' + i, FIELDS['mark' + i].label, FIELDS['mark' + i].list, FIELDS['mark' + i].get())).join('')
+      + optRow('facialHair', 'Beard', LOOK.facialHair, st.look.facialHair.id)
+      + optRow('paint', 'Face paint', LOOK.paint, FIELDS.paint.get()) + (st.look.paint?.id ? swatches('paintColor', 'Paint colour', LOOK.paintColor, st.look.paint.color) : '')
+      + optRow('lips', 'Lips', LOOK.lips, FIELDS.lips.get())
+      + optRow('eyePaint', 'Eye paint', LOOK.eyePaint, FIELDS.eyePaint.get()) + (st.look.eyePaint?.id ? swatches('eyePaintColor', 'Eye paint colour', LOOK.eyePaintColor, st.look.eyePaint.color) : '')
+      + optRow('age', 'Age', LOOK.age, FIELDS.age.get());
     else if (st.tab === 'hair') body.innerHTML = optRow('hair', 'Style', LOOK.hair, st.look.hair.id) + swatches('hairColor', 'Colour', LOOK.hairColor, st.look.hair.color)
       + optRow('hairExtra', 'Hair extras', LOOK.hairExtra, st.look.hairExtra?.id || 'none')
       + (st.look.hairExtra?.id && st.look.hairExtra.id !== 'none' ? swatches('hairExtraColor', 'Extras colour', LOOK.hairExtraColor, st.look.hairExtra.color) : '');

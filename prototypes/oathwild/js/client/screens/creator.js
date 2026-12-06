@@ -10,10 +10,10 @@
 import { focusQuiet } from '../../../../../shared/tooltip.js';
 import * as THREE from 'three';
 import { createTabard } from '../../../../../avatar-3d/tabard/js/tabard.js';
-import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
+import { FACE_OPTIONS, marksOf, withMarks } from '../../../../../avatar-3d/tabard/js/face.js';
 import { tabardItems } from '../../game/gear.js';
 import { bannerOf, lookFromPreset, displayOfLook } from '../../game/tabard-look.js';
-import { readTraveller, writeTraveller, withLook, migratePreset, normalizePreset } from '../../../../../avatar-3d/tabard/js/preset.js';
+import { readTraveller, writeTraveller, withLook, migratePreset, normalizePreset, MARK_KIND } from '../../../../../avatar-3d/tabard/js/preset.js';
 import { ATTRS, pointBuyCost, pointBuyRefusal, suggestedSpread } from '../../rules/attributes.js';
 import { classDef, classIds } from '../../rules/classes.js';
 import { createCharacter } from '../../rules/levels.js';
@@ -150,6 +150,11 @@ const STEPS = [['look', 'Look'], ['class', 'Class'], ['background', 'Background'
 const LOOK_TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair']];
 const BASE_ORDER = ['warrior', 'ranger', 'rogue', 'mage', 'cleric', 'druid', 'bard', 'shaman'];
 
+/** The marks one mark row may pick: none, its own, and every mark whose kind the other rows don't already wear. */
+function markChoices(marks, i) {
+  const kind = v => MARK_KIND[v] || v, others = marks.filter((_, j) => j !== i).map(kind);
+  return FACE_OPTIONS.extras.filter(([v]) => v === 'none' || v === marks[i] || !others.includes(kind(v)));
+}
 // a row: [key, label, list, get, set] — list = [[value, name]]. Shared with the wardrobe (ui/win-wardrobe.js).
 export function lookRows(L, tab) {
   const r = (key, label, list, get, set, kind = 'step') => ({ key, label, list, get, set, kind });
@@ -161,8 +166,18 @@ export function lookRows(L, tab) {
     r('eyes', 'Eyes', FACE_OPTIONS.eyes, () => L.eyes.id, v => { L.eyes.id = v; }),
     r('eyeColor', 'Eye colour', FACE_OPTIONS.eyeColor, () => L.eyes.color, v => { L.eyes.color = v; }, 'swatch'),
     r('brows', 'Brows', FACE_OPTIONS.brows, () => L.brows.id, v => { L.brows.id = v; }),
-    r('extras', 'Marks', FACE_OPTIONS.extras, () => L.extras.id, v => { L.extras.id = v; }),
+    // marks (Tabard O16a): up to three at once — a second / third row appears once the one before is set; kinds that
+    // clash replace each other (freckles or freckles over the nose)
+    ...[0, 1, 2].filter(i => i <= marksOf(L).length).map(i => r('mark' + i, ['Marks', 'Second mark', 'Third mark'][i], markChoices(marksOf(L), i),
+      () => marksOf(L)[i] || 'none', v => { const m = marksOf(L); if (v === 'none') m.splice(i, 1); else m[i] = v; L.extras = withMarks(L, m).extras; })),
     r('facialHair', 'Beard', FACE_OPTIONS.facialHair, () => L.facialHair.id, v => { L.facialHair.id = v; }),
+    // face paint / tattoo designs, lips, eye paint, age (Tabard O16a): each kept only when chosen
+    r('paint', 'Face paint', FACE_OPTIONS.paint, () => L.paint?.id || 'none', v => { if (v === 'none') delete L.paint; else L.paint = { color: FACE_OPTIONS.paintColor[0][0], ...(L.paint || {}), id: v }; }),
+    ...(L.paint?.id ? [r('paintColor', 'Paint colour', FACE_OPTIONS.paintColor, () => L.paint.color, v => { L.paint = { ...L.paint, color: v }; }, 'swatch')] : []),
+    r('lips', 'Lips', FACE_OPTIONS.lips, () => L.lips?.color || 'none', v => { if (v === 'none') delete L.lips; else L.lips = { color: v }; }),
+    r('eyePaint', 'Eye paint', FACE_OPTIONS.eyePaint, () => L.eyePaint?.id || 'none', v => { if (v === 'none') delete L.eyePaint; else L.eyePaint = { color: FACE_OPTIONS.eyePaintColor[0][0], ...(L.eyePaint || {}), id: v }; }),
+    ...(L.eyePaint?.id ? [r('eyePaintColor', 'Eye paint colour', FACE_OPTIONS.eyePaintColor, () => L.eyePaint.color, v => { L.eyePaint = { ...L.eyePaint, color: v }; }, 'swatch')] : []),
+    r('age', 'Age', FACE_OPTIONS.age, () => L.age?.id || 'none', v => { if (v === 'none') delete L.age; else L.age = { id: v }; }),
   ];
   if (tab === 'hair') return [
     r('hair', 'Style', HAIR_STYLES, () => L.hair.id, v => { L.hair.id = v; }),
@@ -466,6 +481,8 @@ export async function show(app, opts = {}) {
       if (app.net.state !== 'open') await app.net.connect();
       const look = { body: st.look.body, skin: { ...st.look.skin }, hair: { ...st.look.hair }, eyes: { ...st.look.eyes }, brows: { ...st.look.brows }, extras: { ...st.look.extras }, facialHair: { ...st.look.facialHair } };
       if (st.look.hairExtra?.id && st.look.hairExtra.id !== 'none') look.hairExtra = { ...st.look.hairExtra };
+      for (const k of ['paint', 'lips', 'eyePaint', 'age']) if (st.look[k]) look[k] = { ...st.look[k] };   // Tabard O16a (extras carries its list)
+      if (st.look.extras?.list) look.extras.list = st.look.extras.list.slice();
       if (st.look.cloth) look.cloth = st.look.cloth;
       if (st.look.banner) { look.banner = st.look.banner; look.bannerOn = st.look.bannerOn || undefined; }
       // the hero's looks as a Tabard preset: saved with the hero, and handed back to the traveller other games offer

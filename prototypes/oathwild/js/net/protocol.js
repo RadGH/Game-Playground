@@ -162,6 +162,18 @@ export function cleanLook(look) {
     facialHair: { id: id(look.facialHair?.id) || 'none' },
     cloth: hex(look.cloth) || null,
   };
+  // face marks as a list (Tabard O16a, preset v5): several at once, one per kind, at most three; extras.id stays the first
+  const marks = [];
+  for (const m of Array.isArray(look.extras?.list) ? look.extras.list : []) {
+    if (!FACE_MARKS.includes(m)) continue;
+    const k = MARK_KIND[m] || m, i = marks.findIndex(o => (MARK_KIND[o] || o) === k); if (i >= 0) marks.splice(i, 1); marks.push(m);
+  }
+  if (marks.length) { const list = marks.slice(-3); out.extras = { id: list[0], ...(list.length > 1 ? { list } : {}) }; }
+  // face paint, lips, eye paint, age (Tabard O16a): kept only when chosen, so everyone sees them
+  const fp = id(look.paint?.id); if (fp && FACE_PAINTS.includes(fp)) out.paint = { id: fp, color: hex(look.paint?.color) || '#2a4a8a' };
+  const lc = hex(look.lips?.color); if (lc) out.lips = { color: lc };
+  const ep = id(look.eyePaint?.id); if (ep && EYE_PAINTS.includes(ep)) out.eyePaint = { id: ep, color: hex(look.eyePaint?.color) || '#1d1a1f' };
+  const ag = id(look.age?.id); if (ag && AGES.includes(ag)) out.age = { id: ag };
   // hair extras (Tabard O15c): kept only when one is worn
   const hx = id(look.hairExtra?.id);
   if (hx && hx !== 'none' && HAIR_EXTRAS.includes(hx)) out.hairExtra = { id: hx, color: hex(look.hairExtra?.color) || '#b8323a' };
@@ -186,6 +198,13 @@ export function cleanTown(t) {
   if (id(t.hat) && t.hat !== 'own') out.hat = t.hat;
   return out;
 }
+/** Tabard's face marks, paint designs, eye paint and ages (avatar-3d/tabard preset.js MARK_IDS / MARK_KIND / PAINT_IDS /
+ *  EYE_PAINT_IDS / AGE_IDS, O16a; repeated here: the server release has no avatar-3d). */
+export const FACE_MARKS = ['freckles', 'freckles_nose', 'blush_soft', 'scar', 'scar_brow', 'beauty_mark', 'warpaint', 'star_mark'];
+export const MARK_KIND = { freckles: 'freckles', freckles_nose: 'freckles', warpaint: 'cheekpaint', star_mark: 'cheekpaint' };
+export const FACE_PAINTS = ['twin_stripes', 'dot_arc', 'eye_band', 'leaf', 'chin_lines', 'brow_sigil', 'half_mask', 'chevrons'];
+export const EYE_PAINTS = ['liner', 'winged', 'shadow', 'smoky'];
+export const AGES = ['lines', 'older'];
 /** Tabard's hair extras (avatar-3d/tabard preset.js HAIR_EXTRA_IDS; repeated here: the server release has no avatar-3d). */
 export const HAIR_EXTRAS = ['ribbon', 'beads', 'flower', 'headband', 'rings'];
 /** The display defaults (avatar-3d/tabard preset.js DISPLAY_DEFAULT; repeated here: the server release has no avatar-3d). */

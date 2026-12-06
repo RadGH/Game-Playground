@@ -9,7 +9,8 @@
 //               chair-row · stage · cream-vat · printing-press (look old | new) · plant-bench · sofa · waiting-bench
 //               (size [along x, along z] and h from a game's interior rows, like trades.js FURNITURE; −z = the side you use)
 //   shop fronts shop-sign (icon: SIGN_ICONS) · awning (colour, w) · window-display (goods: WINDOW_GOODS, w)
-//   town        glasshouse (bays 1 | 2) · dye-shed · pier (len) · lookout-tower · timber-pile
+//   town        glasshouse (bays 1 | 2) · dye-shed · pier (len) · lookout-tower · timber-pile · cellar-door (look open) ·
+//               waystone (2026-12-06, Deepmark's town)
 // Sizes against a 1.8 m person: a desk 0.76 m, a pew 0.9, a shop sign hangs at 2.4–2.9 m (walk under it).
 import { r3, W_TINT, W_DARK, STONE, pen, fsize, FW, FD, shelfGoods } from './pen.js';
 
@@ -518,6 +519,54 @@ export const TOWN_PIECES = {
     for (const [x, z, ry] of [[0, -1.65, 0], [0, 1.65, 0], [-1.65, 0, Math.PI / 2], [1.65, 0, Math.PI / 2]]) k.box('timber', W_TINT, 3.3, 0.06, 0.06, x, H + 0.95, z, 'tower rail', { r: [0, ry, 0] });
     for (let i = 0; i < 5; i++) k.box('timber', W_DARK, 0.6, 0.15, 0.15, -0.2 + i * 0.1, 0.08 + (i % 2) * 0.15, -B - 1.2, 'timber offcut', { r: [0, i * 0.4, 0] });
     k.solid(0, -B - 1.15, 1.3, 0.9, 0.3); k.solid(0, -B - 0.2, 0.62, 0.5, 2.0);
+    return k;
+  },
+  /** A cellar's way down (2026-12-06, for Deepmark's town): a fieldstone kerb round a sloping pair of iron-banded plank
+   *  doors that rise toward a stone hump at the back (+z), ring handles, a lantern on a post beside it. −z = the side
+   *  you walk up to. p.look 'open': the right leaf lies flung back on the ground and the dark stair shows. 2.8 × 3 m. */
+  'cellar-door'(r, p = {}) {
+    const k = pen(), W = 2.8, D = 3.0, kh = 0.45, bh = 1.1, open = p.look === 'open';
+    for (const sx of [-1, 1]) k.box('fieldstone', STONE, 0.4, kh, D - 0.6, sx * (W / 2 - 0.2), kh / 2, -0.3, 'cellar kerb');
+    k.box('fieldstone', STONE, W, kh, 0.4, 0, kh / 2, -D / 2 + 0.2, 'cellar kerb');
+    k.box('fieldstone', '#c4baa8', W, bh, 0.6, 0, bh / 2, D / 2 - 0.3, 'cellar hump');
+    k.box('stone', '#bdb3a2', W, 0.12, 0.6, 0, bh + 0.06, D / 2 - 0.3, 'cellar hump cap');
+    // the leaves: from the front kerb (kh, z = −D/2 + 0.4) up to the hump (bh − 0.05, z = D/2 − 0.6)
+    const z0 = -D / 2 + 0.4, z1 = D / 2 - 0.6, y0 = kh, y1 = bh - 0.05, L = Math.hypot(z1 - z0, y1 - y0), a = Math.atan2(y1 - y0, z1 - z0), lw = (W - 0.8) / 2 - 0.02;
+    k.box('charcoal', '#1a1612', W - 0.8, 0.05, z1 - z0, 0, 0.08, (z0 + z1) / 2, 'cellar dark');
+    for (let i = 0; i < 4; i++) k.box('stone', '#a89e8e', W - 0.9, 0.18, 0.4, 0, 0.12 + i * 0.12, z0 + 0.25 + i * 0.42, 'cellar step');
+    for (const sx of [-1, 1]) {
+      const cx = sx * (lw / 2 + 0.01);
+      if (open && sx > 0) {
+        // flung back over the right kerb onto the ground: lying flat, outside the opening
+        k.box('planks', '#9a7a5a', lw, 0.07, L, W / 2 + lw / 2 + 0.05, 0.04, (z0 + z1) / 2, 'cellar leaf');
+        for (const t of [0.2, 0.8]) k.box('iron', '#4a4a4e', lw + 0.02, 0.03, 0.08, W / 2 + lw / 2 + 0.05, 0.09, z0 + (z1 - z0) * t, 'cellar band');
+        continue;
+      }
+      k.box('planks', '#a8845e', lw, 0.07, L, cx, (y0 + y1) / 2, (z0 + z1) / 2, 'cellar leaf', { r: [r3(-a), 0, 0] });
+      for (const t of [0.18, 0.82]) k.box('iron', '#4a4a4e', lw + 0.02, 0.03, 0.08, cx, y0 + (y1 - y0) * t + 0.05, z0 + (z1 - z0) * t, 'cellar band', { r: [r3(-a), 0, 0] });
+      k.cyl('iron', '#3a3a3e', 0.07, 0.07, 0.02, cx - sx * lw * 0.3, y0 + (y1 - y0) * 0.5 + 0.06, (z0 + z1) / 2, 'cellar ring', { n: 8, r: [r3(-a), 0, 0] });
+    }
+    // the lantern post at the front left corner
+    const lx = -W / 2 - 0.35, lz = -D / 2 + 0.3;
+    k.box('timber', W_DARK, 0.14, 1.9, 0.14, lx, 0.95, lz, 'lantern post');
+    k.box('timber', W_DARK, 0.4, 0.08, 0.08, lx + 0.17, 1.85, lz, 'lantern arm');
+    k.box('glass', '#ffd890', 0.2, 0.26, 0.2, lx + 0.32, 1.66, lz, 'cellar lantern');
+    k.box('iron', '#3a3a3e', 0.24, 0.05, 0.24, lx + 0.32, 1.82, lz, 'cellar lantern');
+    k.solid(0, 0, W, D, bh + 0.12);
+    k.solid(lx + 0.18, lz, 0.6, 0.3, 1.9);
+    if (open) k.solid(W / 2 + lw / 2 + 0.05, (z0 + z1) / 2, lw, L, 0.11);
+    return k;
+  },
+  /** A waystone (2026-12-06, for Deepmark's town): a tall dressed standing stone on a round stone step, rune grooves
+   *  painted pale blue down both faces, a ring of small stones. Travellers come back to it. 2.4 m across, 2.6 m tall. */
+  waystone(r) {
+    const k = pen(), R = 1.2, H = 2.35;
+    k.cyl('stone', '#b8b0a2', R, R + 0.05, 0.25, 0, 0.125, 0, 'waystone step', { n: 14 });
+    k.box('stone', '#a49c90', 0.72, H, 0.5, 0, 0.25 + H / 2, 0, 'waystone', { r: [0, 0.12, 0.03] });
+    k.box('stone', '#9a9286', 0.6, 0.18, 0.42, 0, 0.25 + H + 0.06, 0, 'waystone cap', { r: [0, 0.12, 0.08] });
+    for (const sz of [-1, 1]) for (let i = 0; i < 4; i++) k.box('paint', '#9fd8ff', i % 2 ? 0.34 : 0.06, i % 2 ? 0.05 : 0.38, 0.02, (i % 2 ? 0 : (i === 0 ? -0.12 : 0.12)), 0.7 + i * 0.42, sz * 0.26, 'waystone rune', { r: [0, 0.12, 0] });
+    for (let i = 0; i < 7; i++) { const t = i / 7 * Math.PI * 2 + 0.3; k.blob('stone', '#b0a898', 0.14 + (i % 3) * 0.03, Math.sin(t) * (R - 0.2), 0.3, Math.cos(t) * (R - 0.2), 'waystone pebble'); }
+    k.solid(0, 0, R * 2 + 0.1, R * 2 + 0.1, 0.25 + H + 0.15);
     return k;
   },
   /** A stacked pile of sawn timber under a tarpaulin (a project's "before": the materials waiting). 4 × 1.6 m. */

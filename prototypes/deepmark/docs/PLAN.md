@@ -48,7 +48,13 @@ Independent project by Radley Sustaire. Sandbox. Working name **Deepmark** (Gues
   system stays as it is in Oathwild.
 - Endless endgame: generated rift-style dungeons that scale without a ceiling — a later round, but the generator and
   scaling are general enough now to plug in.
-- Parked by the owner: enchanting and item professions.
+- Parked by the owner: enchanting and item professions. *(Enchanting and disenchanting un-parked 2026-12-06, below; the
+  other item professions stay parked.)*
+
+### 0.2b Owner, 2026-12-06 (round D2, verbatim)
+- "I would like to start outdoors in a town before diving into the dungeon, but that can come later"
+- "Add: Gambling system, disenchant, and enchanting. Quests should give multiple rewards to choose from to help encourage
+  getting correct gear, not stuff for other classes."
 
 ### 0.3 Rules carried from the house docs
 game-standards (phone first, every input, ☰ menu, What's new, Report a bug, credits, quality over MVP, §5b loot

@@ -17,6 +17,7 @@ export const DEEPMARK_FILES = {
   world: '../../data/world.json',
   themes: '../../data/dungeon-themes.json',
   levels: '../../data/levels.json',
+  wants: '../../data/class-wants.json',
 };
 
 export async function readJson(url) {

@@ -1,18 +1,279 @@
 {
-  "_doc": "Who says what (round 0 has one person: the scout at the door of the first cellar). js/client/ui.js talk() reads it. A line: { who: 'npc' | 'hero', say, mood } — mood = the face for that line (Tabard face EXPRESSIONS: smile, angry, surprised, sad, closed, neutral); {boss}, {place}, {name} are filled in from the descent. `replies` end the talk; a reply's `then` names the next node.",
-  "scout": {
-    "name": "Tess the scout",
-    "start": "greet",
-    "nodes": {
-      "greet": { "lines": [
-        { "who": "npc", "mood": "surprised", "say": "Another one going down? Good. I lost two friends in {place} this morning." },
-        { "who": "npc", "mood": "angry", "say": "{boss} runs the place now. Kill him and the rest will scatter." }
-      ], "replies": [ { "text": "What should I watch for?", "then": "tips" }, { "text": "I'll deal with it.", "then": "bye" } ] },
-      "tips": { "lines": [
-        { "who": "npc", "mood": "neutral", "say": "Their marks on the floor fill before the blow lands. Step out of them." },
-        { "who": "npc", "mood": "smile", "say": "And pick up what they drop. Read it, though — not every shiny thing is better." }
-      ], "replies": [ { "text": "Thanks. I'm going in.", "then": "bye" } ] },
-      "bye": { "lines": [ { "who": "hero", "mood": "smile", "say": "Keep the door for me." }, { "who": "npc", "mood": "smile", "say": "Come back in one piece, {name}." } ], "replies": [ { "text": "Leave", "end": true } ] }
-    }
+ "_doc": "Who says what (round 0 has one person: the scout at the door of the first cellar). js/client/ui.js talk() reads it. A line: { who: 'npc' | 'hero', say, mood } — mood = the face for that line (Tabard face EXPRESSIONS: smile, angry, surprised, sad, closed, neutral); {boss}, {place}, {name} are filled in from the descent. `replies` end the talk; a reply's `then` names the next node. Round D2: `starts` picks the first node by a quest's state ({ quest, state, node }, first match; else `start`); a reply's `do` runs a town action after the talk closes (quest:accept, quest:rewards, shop:buy, shop:sell, shop:gamble, heal) — `then` still names the next node when the talk goes on.",
+ "scout": {
+  "name": "Tess the scout",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Another one going down? Good. I lost two friends in {place} this morning."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "{boss} runs the place now. Kill him and the rest will scatter."
+     }
+    ],
+    "replies": [
+     {
+      "text": "What should I watch for?",
+      "then": "tips"
+     },
+     {
+      "text": "I'll deal with it.",
+      "then": "bye"
+     }
+    ]
+   },
+   "tips": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Their marks on the floor fill before the blow lands. Step out of them."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "And pick up what they drop. Read it, though — not every shiny thing is better."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Thanks. I'm going in.",
+      "then": "bye"
+     }
+    ]
+   },
+   "bye": {
+    "lines": [
+     {
+      "who": "hero",
+      "mood": "smile",
+      "say": "Keep the door for me."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Come back in one piece, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
   }
+ },
+ "reeve": {
+  "name": "Reeve Aldous",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "cellar",
+    "state": "active",
+    "node": "remind"
+   },
+   {
+    "quest": "cellar",
+    "state": "done",
+    "node": "turnin"
+   },
+   {
+    "quest": "cellar",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "You have the look of someone who can swing a blade. Good. Millbridge has need of one, {name}."
+     },
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Something has nested in the cellar under the old granary, across the bridge. Our grain is gone and the miller's boy went down after it."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Clear it out and I will see you rewarded. Pick what you need from the reeve's store — I will not hand you a robe if you fight in mail."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will clear the cellar.",
+      "do": "quest:accept",
+      "then": "accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Brannoc at the smithy sells what you might lack, and Sister Maelis at the chapel will fill your flask for nothing."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The cellar door is past the mill. Come back to the waystone when it is done."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The granary cellar, across the bridge and past the mill. Come back when the thing down there is dead."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "You came back up! And the cellar is quiet. The whole town owes you, {name}."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Here is your pay — and take one thing from the store, whatever suits you best."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The granary is ours again, thanks to you. Word is the cellars run deeper than anyone knew. Mind yourself down there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "smith": {
+  "name": "Brannoc the smith",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Steel, leather, a bit of cloth for the clever ones. I buy what you drag up from below, too."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "And if you feel lucky, I have crates from the traders I have not opened. Pay first, see after."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me your wares.",
+      "do": "shop:buy",
+      "end": true
+     },
+     {
+      "text": "I have things to sell.",
+      "do": "shop:sell",
+      "end": true
+     },
+     {
+      "text": "I will try my luck.",
+      "do": "shop:gamble",
+      "end": true
+     },
+     {
+      "text": "Goodbye.",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "healer": {
+  "name": "Sister Maelis",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Peace, traveller. Let me see your wounds — and your flask. Nobody goes into the dark half-healed while I keep this door."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Please tend me.",
+      "do": "heal",
+      "then": "healed"
+     },
+     {
+      "text": "I am well, thank you.",
+      "end": true
+     }
+    ]
+   },
+   "healed": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "There. Your flask is full again. Brannoc sells spare draughts if you want more for the road."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Thank you, Sister.",
+      "end": true
+     }
+    ]
+   }
+  }
+ }
 }

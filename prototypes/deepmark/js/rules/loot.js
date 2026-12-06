@@ -45,7 +45,7 @@ export function baseSlot(rules, key) {
 
 const usableCache = new Map();
 /** Can this hero wear a base at all (training + attributes; a probe item at the drop's level)? Cached per hero state. */
-function usableBase(rules, char, key, level) {
+export function usableBase(rules, char, key, level) {
   const ck = `${char.dm?.cls}|${char.level}|${key}|${Math.min(level, char.level + 2)}`;
   if (usableCache.has(ck)) return usableCache.get(ck);
   let ok = false;

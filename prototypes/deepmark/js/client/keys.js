@@ -20,6 +20,7 @@ export const PLAY_KEYS = [
   { group: 'Loot', id: 'labels', name: 'Show every item name (hold)', keys: ['AltLeft'], pad: [] },
   { group: 'Windows', id: 'bag', name: 'Bag and gear', keys: ['KeyI', 'KeyB'], pad: [13] },
   { group: 'Windows', id: 'skills', name: 'Skills', keys: ['KeyK', 'KeyT'], pad: [14] },
+  { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a cellar)', keys: ['KeyR'], pad: [8] },
   { group: 'Windows', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];
 export const SKILL_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];

@@ -14,6 +14,8 @@
 //   chain    swinging strands from the chin (forked, braided): the hair layer's tails (physics, neck + chest colliders)
 //   curtain  a swinging sheet from the jaw over the chest (long full beard)
 // The lips stay clear (the painted talking mouth shows), and a beard never covers the eyes or the nose.
+// O17 (2026-12-06): drawn with the beard picture (js/hair-paint.js `beard`: matte, no head-hair shine band — that lay
+// across the cheeks as pale streaks under an open visor), the top edge's single hairs lifted to the beard's tone.
 //
 // EXTRAS (look.hairExtra { id, color }): ribbon, beads, flower, headband, braid rings — dyed by the vertex colour (tint 0:
 // the picture's own light grey × the dye), placed on the style's tails when it has them, else at the temples / on the
@@ -76,14 +78,14 @@ function buildShell(B, K, L, S, kit) {
     const pts = [], v = [], ao = [];
     for (let j = 0; j <= NS; j++) {
       const t = j / NS, th = top + (jaw - top) * t;
-      pts.push(K.S(th, ph, lift * smooth(t / 0.55) + 0.0009 + 0.003 * smooth((th - 110) / 30))); v.push(0.12 + 0.42 * t); ao.push(0.95 + 0.05 * t);
+      pts.push(K.S(th, ph, lift * smooth(t / 0.55) + 0.0009 + 0.003 * smooth((th - 110) / 30))); v.push(0.04 + 0.56 * t); ao.push(0.95 + 0.05 * t);
     }
     const J = pts[NS], hz = V3.norm([J[0], 0, J[2]]), dir = V3.norm(V3.add([0, -1, 0], V3.mul(hz, S.fwd ?? 0.3)));
     for (let s = 1; s <= NH; s++) {
       const t = s / NH;
       let p = V3.add(V3.add(J, V3.mul(dir, dr * t)), V3.mul(hz, dr * 0.12 * Math.sin(Math.PI * t)));
       p = K.outside(p, lift * 0.6 + 0.002);
-      pts.push(p); v.push(0.54 + 0.26 * t); ao.push(1 - 0.08 * t);
+      pts.push(p); v.push(0.6 + 0.2 * t); ao.push(1 - 0.08 * t);
     }
     const bot = pts[pts.length - 1];
     const tip = K.outside(V3.add(bot, V3.mul(dir, (S.tips ?? 0.008) * K.k)), 0.0015);
@@ -101,12 +103,12 @@ function buildShell(B, K, L, S, kit) {
       let base = b.pos.length / 3;
       // normals lean up (a beard faces down and away from the key light: drawn with its own normals it read far darker
       // than the head hair of the same colour)
-      for (let r = 0; r < R; r++) for (let c = c0; c <= c1; c++) { const q = C[c]; vert(b, q.pts[r], V3.norm(V3.add(V3.norm(q.pts[r]), [0, 0.7, 0])), regUV(S.tex || 'cap', (c - c0) / per, q.v[r]), q.ao[r] * (S.ao ?? 1)); }
+      for (let r = 0; r < R; r++) for (let c = c0; c <= c1; c++) { const q = C[c]; vert(b, q.pts[r], V3.norm(V3.add(V3.norm(q.pts[r]), [0, 0.7, 0])), regUV(S.tex || 'beard', (c - c0) / per, q.v[r]), q.ao[r] * (S.ao ?? 1)); }
       for (let r = 0; r < R - 1; r++) for (let c = 0; c + 1 < w; c++) { const a = base + r * w + c; quad(b, a, a + 1, a + w, a + w + 1); }
       // the underside (dark, under the hanging part)
       if (C.some(q => q.hang > 0.004)) {
         base = b.pos.length / 3;
-        for (let r = 0; r < 3; r++) for (let c = c0; c <= c1; c++) { const p = C[c].under[r]; vert(b, p, V3.norm(V3.add(p, [0, -0.5, 0])), regUV('cap', (c - c0) / per, 0.45 + 0.12 * r), 0.55); }
+        for (let r = 0; r < 3; r++) for (let c = c0; c <= c1; c++) { const p = C[c].under[r]; vert(b, p, V3.norm(V3.add(p, [0, -0.5, 0])), regUV('beard', (c - c0) / per, 0.3 + 0.12 * r), 0.55); }
         for (let r = 0; r < 2; r++) for (let c = 0; c + 1 < w; c++) { const a = base + r * w + c; quad(b, a, a + 1, a + w, a + w + 1); }
       }
       // single hairs at the top edge, up onto the cheek (short under the lip)
@@ -115,7 +117,8 @@ function buildShell(B, K, L, S, kit) {
         const ph = ph0 + (ph1 - ph0) * c / (nCols - 1), a = Math.abs(ph), q = C[c];
         const len = S.top === 'jaw' ? 3 : a < phMc * 1.15 ? 1.2 : (S.edge ?? 5);
         const th = r === 0 ? q.top + 3 : q.top - len;
-        vert(b, K.S(th, ph, 0.0005), V3.norm(K.S(th, ph, 0)), regUV('edge', (c - c0) / per, r), 0.92);
+        // O17: lifted to the beard's own tone (the edge picture is the head hairline's dark roots: a near-black ragged band)
+        vert(b, K.S(th, ph, 0.0005), V3.norm(K.S(th, ph, 0)), regUV('edge', (c - c0) / per, r), 1.3);
       }
       for (let c = 0; c + 1 < w; c++) { const a = base + c; quad(b, a, a + 1, a + w, a + w + 1); }
     }
@@ -141,7 +144,7 @@ function buildStache(B, K, L, S, kit) {
       const ph = -phW + 2 * phW * c / (cols - 1), a = Math.abs(ph), t0 = top(a), t1 = bot(a);
       const th = t === 'tip' ? t1 + 2.4 : t0 + (t1 - t0) * t, lift = t === 0 ? lk : thick * lk * w(a) + 0.0008;
       const p = K.S(th, ph, lift + 0.0008);
-      vert(b, p, V3.norm(V3.add(V3.norm(p), [0, 0.35, 0])), regUV('cap', (c - c0) / per, v), t === 'tip' ? 0.85 : 1);
+      vert(b, p, V3.norm(V3.add(V3.norm(p), [0, 0.35, 0])), regUV('beard', (c - c0) / per, v), t === 'tip' ? 0.85 : 1);
     }
     for (let r = 0; r < rows.length - 1; r++) for (let c = 0; c + 1 < n; c++) { const a = base + r * n + c; quad(b, a, a + 1, a + n, a + n + 1); }
   }
@@ -202,7 +205,7 @@ function buildCurtain(B, K, L, S, kit, Ph) {
     const c0 = pn * per, c1 = Math.min(cols - 1, c0 + per), w = c1 - c0 + 1, base = b.pos.length / 3;
     for (let s = 0; s <= R; s++) for (let c = c0; c <= c1; c++) {
       const t = s / R;
-      dvert(b, first + c, s / sub, 0, off * K.k, 0, 1, regUV('cap', (c - c0) / per, 0.3 + 0.7 * t), ao * (1 - 0.12 * t));
+      dvert(b, first + c, s / sub, 0, off * K.k, 0, 1, regUV('beard', (c - c0) / per, 0.1 + 0.9 * t), ao * (1 - 0.12 * t));
     }
     for (let s = 0; s < R; s++) for (let c = 0; c + 1 < w; c++) { const a = base + s * w + c; quad(b, a, a + 1, a + w, a + w + 1); }
   }

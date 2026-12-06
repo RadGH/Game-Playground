@@ -3,6 +3,8 @@
 //   drink, attack and run: each beard / extra point is checked against the item's REAL model the way qa-hair checks hair
 //   (a ray from inside the skull to the point: past the item's surface, and a beard edge through an item triangle =
 //   poking through). Items whose rule hides the beard (closed face covers) must show no beard at all.
+//   O17 (2026-12-06): an item whose face cover opens is checked a second time with it open (item@open): the beard shows
+//   then and must clear the raised visor / the bandana, and never be trimmed against a mask that is taken off.
 //   -> build/qa_beard.json { ok, limitMm, rows, worst }; tools/qa.sh puts `ok` in the report (key beards).
 // Usage: node avatar-3d/tabard/tests/qa-beard.mjs [bodies] [clips] [port]   (QA_ITEMS=a,b / QA_BEARDS=a,b: only those)
 import { chromium } from 'playwright';
@@ -28,16 +30,19 @@ for (const body of bodies.split(',')) {
   const looks = [...beards.filter(b => !process.env.QA_BEARDS || process.env.QA_BEARDS.split(',').includes(b)).map(b => ({ kind: 'beard', id: b, look: { facialHair: { id: b }, hairExtra: { id: 'none' } } })),
     ...(process.env.QA_BEARDS ? [] : ['ribbon', 'beads', 'flower', 'headband', 'rings'].flatMap(x => ['long_braid', 'short'].map(h => ({ kind: 'extra', id: `${x}@${h}`, look: { facialHair: { id: 'none' }, hair: { id: h, color: '#5a3a22' }, hairExtra: { id: x, color: '#d9a441' } } }))))];
   const seen = new Map();   // the same model under another name (faction recolours): checked once
-  for (const item of heads) {
+  const canOpen = await page.evaluate(async () => { const { faceCoverOf } = await import('/avatar-3d/tabard/js/tabard.js'); const D = window.__tabard.data;
+    return Object.keys(D.items.items).filter(id => faceCoverOf(D, id)?.canOpen); });
+  for (const [item, open] of heads.flatMap(h => canOpen.includes(h) ? [[h, false], [h, true]] : [[h, false]])) {
     if (process.env.QA_ITEMS && !process.env.QA_ITEMS.split(',').includes(item)) continue;
+    await page.evaluate(open => window.__tabard.actors[0].setDisplay({ faceOpen: open }), open);
     const sig = await page.evaluate(async item => {
       const a = window.__tabard.actors[0]; await a.equip('head', item);
       let n = 0, s = 0; const hs = []; a.group.traverse(o => { if (o.name.endsWith('@Head')) hs.push(o); });
       for (const h of hs) h.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; n += p.count; for (let i = 0; i < p.count; i += 97) s += p.getX(i) * 3 + p.getY(i) * 7 + p.getZ(i) * 11; });
-      return n + ':' + s.toFixed(3) + ':' + (window.__tabard.data.items.items[item].face ? 'f' : '');
+      return n + ':' + s.toFixed(3) + ':' + (window.__tabard.data.items.items[item].face ? 'f' : '') + (window.__tabard.actors[0].display.faceOpen ? 'o' : '');
     }, item);
-    if (seen.has(sig) && !process.env.QA_ALL) { rows.push({ body, item, sameAs: seen.get(sig), worstMm: 0 }); continue; }
-    seen.set(sig, item);
+    if (seen.has(sig) && !process.env.QA_ALL) { rows.push({ body, item: item + (open ? '@open' : ''), sameAs: seen.get(sig), worstMm: 0 }); continue; }
+    seen.set(sig, item + (open ? '@open' : ''));
     for (const L of looks) {
       const r = await page.evaluate(async ([item, L, clips]) => {
         const THREE = await import('three');
@@ -47,6 +52,8 @@ for (const body of bodies.split(',')) {
         await a.layers.hair.ready;
         const H = a.layers.hair;
         let hat = null; a.group.traverse(o => { if (!hat && o.name.endsWith('@Head')) hat = o; });
+        // O17: only what shows (a mask taken off with its cover open is hidden, as is a bascinet's face shell)
+        const vis = []; hat?.traverse(o => { if (!o.isMesh) return; for (let p = o; p; p = p.parent) { if (!p.visible) return; if (p === hat) break; } vis.push(o); });
         let worst = 0, n = 0, at = null, pts = 0;
         const rule = H.beardRule;
         for (const clip of clips) {
@@ -65,7 +72,7 @@ for (const body of bodies.split(',')) {
             if (!inR(i)) continue; pts++;
             v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); P[i] = v.clone();
             const dist = d.subVectors(v, C).length(); d.normalize(); ray.set(C, d); ray.far = dist;
-            const hit = ray.intersectObject(hat, true)[0]; if (hit) past[i] = (dist - hit.distance) * 1000;
+            const hit = ray.intersectObjects(vis, false)[0]; if (hit) past[i] = (dist - hit.distance) * 1000;
           }
           const idx = m.geometry.index.array, seen = new Set();
           for (let t = 0; t < idx.length; t += 3) {
@@ -76,13 +83,13 @@ for (const body of bodies.split(',')) {
               const key = i < j ? i * 1e6 + j : j * 1e6 + i; if (seen.has(key)) continue; seen.add(key);
               const Lh = d.subVectors(P[j], P[i]).length(); if (Lh < 1e-6) continue; d.normalize();
               ray.set(P[i], d); ray.far = Lh;
-              if (ray.intersectObject(hat, true).length) { n++; const mm = Math.max(past[i], past[j]); if (mm > worst) { worst = mm; at = clip; } }
+              if (ray.intersectObjects(vis, false).length) { n++; const mm = Math.max(past[i], past[j]); if (mm > worst) { worst = mm; at = clip; } }
             }
           }
         }
         return { rule, worstMm: +worst.toFixed(1), edges: n, points: pts, clip: at };
       }, [item, L, clips]);
-      rows.push({ body, item, kind: L.kind, look: L.id, ...r });
+      rows.push({ body, item: item + (open ? '@open' : ''), kind: L.kind, look: L.id, ...r });
     }
     if (rows.length % 200 < looks.length) console.log('…', body, item, rows.length);
   }

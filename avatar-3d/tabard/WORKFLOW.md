@@ -1253,6 +1253,18 @@ The two weak spots O13 left.
 - **Ear flaps:** `liftOut` pass 0 (sideways toward the triangle's free corner), pass 1 the O14 move down;
   `O14_ITEMS=cap_trail O14_ONLY=gaps node avatar-3d/tabard/tests/o14-hair.mjs`, sheets `tests/o16-flap.mjs`.
 
+### 2ag. Beard under an open visor, collars up the throat (O17, 2026-12-06) — code only
+- **Beard picture:** `js/hair-paint.js paintBeard` → region `beard` (512, 640, 256 × 128); `js/beard.js` shell / underside /
+  moustache / long sheet use it (`S.tex` in data/beards.json still picks another region). Never the head's `cap`: its
+  shine band reads as pale streaks on a face. Look: `node avatar-3d/tabard/tests/beard-visor.mjs after`.
+- **What a beard is fitted to:** `tabard.js wornHead` hands hair.js only the head item's VISIBLE meshes (a mask taken off,
+  a bascinet's face shell with the visor up are hidden).
+- **Face-cover holes:** `hole` in data/item-traits.json may be a list; `by: 'centre'` judges a triangle by its middle.
+- **Throat:** `js/throat.js` (map once per body, `paintThroat` in `composePaint` when a chest item is worn). A new body or a
+  new texture layout needs nothing (the map is made from the mesh); a collar that should NOT climb: its painting must
+  show skin at the front of the neck (the probes). `window.__tabardO17Off = 1` = before.
+- **Checks:** `tests/qa-beard.mjs` (open covers as `item@open`), `tests/throat.test.js`, `tests/beard-visor.mjs`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

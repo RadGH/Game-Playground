@@ -11,7 +11,8 @@ test('dressing room: a chest piece repaints the chest boxes and nothing else', a
   const sample = () => page.evaluate(() => {
     const c = document.querySelector('#d-atlas canvas'), g = c.getContext('2d');
     const sum = (x, y, w, h) => { const d = g.getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s; };
-    return { chest: sum(0, 0, 512, 288), head: sum(512, 0, 512, 448), legs: sum(0, 608, 512, 192) };
+    // the head box above the neck (O17: a high collar may carry on up the throat, rows ~300-440 of the head box)
+    return { chest: sum(0, 0, 512, 288), head: sum(512, 0, 512, 290), legs: sum(0, 608, 512, 192) };
   });
   const before = await sample();
   await page.getByRole('button', { name: 'Bulwark Cuirass' }).click();

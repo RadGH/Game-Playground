@@ -1,0 +1,58 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "starts in Millbridge with no monsters",
+   "ok": true
+  },
+  {
+   "what": "the reeve gives the task",
+   "ok": true
+  },
+  {
+   "what": "buys a spare draught",
+   "ok": true
+  },
+  {
+   "what": "a gamble gives a magic-or-better piece",
+   "ok": true
+  },
+  {
+   "what": "sells for gold",
+   "ok": true
+  },
+  {
+   "what": "a weapon dragged onto the main hand is worn",
+   "ok": true
+  },
+  {
+   "what": "the healer heals and fills the flask",
+   "ok": true
+  },
+  {
+   "what": "the cellar door leads down into a cellar",
+   "ok": true
+  },
+  {
+   "what": "a cleared cellar shows Return to Millbridge",
+   "ok": true
+  },
+  {
+   "what": "back by the waystone, task done",
+   "ok": true
+  },
+  {
+   "what": "a reward chosen and in the bag",
+   "ok": true
+  },
+  {
+   "what": "dying below wakes you at the chapel",
+   "ok": true
+  },
+  {
+   "what": "Continue starts in town with the bag, gold and task kept",
+   "ok": true
+  }
+ ],
+ "errors": []
+}

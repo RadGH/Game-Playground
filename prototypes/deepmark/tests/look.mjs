@@ -39,6 +39,11 @@ for (const dev of which) {
     const t0 = Date.now();
     await page.locator('[data-act=go]').click();
     await page.waitForFunction(() => window.gameEye.state().mode === 'play', null, { timeout: 180000 });
+    step('town', { seconds: Math.round((Date.now() - t0) / 100) / 10 });
+    // round D2: a new hero wakes in Millbridge; down the cellar door for the rest of the look
+    await page.waitForTimeout(2000); await shot('2b-town');
+    await page.evaluate(() => window.deepmark.enterCellar());
+    await page.waitForFunction(() => window.gameEye.state().play?.kind === 'dungeon' && window.gameEye.state().mode === 'play', null, { timeout: 180000 });
     step('descent', { seconds: Math.round((Date.now() - t0) / 100) / 10 });
     await page.waitForTimeout(3500);
     let s = await state();

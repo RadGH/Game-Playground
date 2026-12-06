@@ -35,7 +35,7 @@ export function resolveStatic(root, urlPath, allowAll = false) {
   const clean = parts.filter(Boolean).join('/');
   if (!allowAll && !ALLOW.some(a => clean === a || clean.startsWith(a + '/'))) return null;
   if (DENY.some(d => clean === d || clean.startsWith(d + '/'))) return null;
-  const abs = resolve(root, clean);
+  root = resolve(root); const abs = resolve(root, clean);   // Windows: '/srv/play' resolves to a drive path — compare like with like
   if (abs !== root && !abs.startsWith(root + sep)) return null;
   return abs;
 }

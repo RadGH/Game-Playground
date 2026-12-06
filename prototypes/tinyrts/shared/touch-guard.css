@@ -1,0 +1,35 @@
+/* COPY of the playground's shared/touch-guard.css — keep in sync with shared/touch-guard.js beside it. */
+/* Touch guard — the page-wide half of shared/touch-guard.js (loaded by it; a page may also <link> it).
+ *
+ * iPhone Safari treats a long press anywhere on a game as "select this text": the whole page turns blue, handles
+ * appear on the HUD, the copy / look-up bubble opens, and the touch is taken from the game, so the hero stops
+ * (Deepmark 2026-12-06, lessons rule 30). A game is not a document: nothing in it is selectable, no callout, no
+ * grey tap flash — except where the player types (inputs, text areas, editable text) or a page marks text as
+ * worth copying with class="selectable" or data-selectable.
+ */
+html, body, body * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img, canvas, svg, video { -webkit-user-drag: none; }
+
+/* Where the player types or copies, text works as normal. */
+input, textarea, select,
+[contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *,
+.selectable, .selectable *, [data-selectable], [data-selectable] * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* No double-tap zoom on anything pressable; taps fire straight away. */
+html { touch-action: manipulation; }
+button, a, input, select, textarea, label, [role="button"] { touch-action: manipulation; }
+
+/* No pull-to-refresh / rubber band dragging the game around (menus still scroll). */
+html, body { overscroll-behavior: none; }
+
+/* A play surface a game marks (optional): every gesture belongs to the game. */
+.tg-surface { touch-action: none; }

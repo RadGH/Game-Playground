@@ -122,6 +122,16 @@ export function lintGame(dir, { strict = false } = {}) {
     })(dir);
     if (!stops) push('ios-zoom', 'index.html', 0, 'page zoom on', 'every game stops iPhone page zoom: call stopPageZoom() from shared/no-zoom.js at start-up');
   }
+  // game-wide: the touch guard on the game page. On an iPhone a long press started a text selection over the whole
+  // game (blue tint, handles on the XP bar), opened the copy bubble and took the finger off the stick; a double tap
+  // zoomed and stuck (Deepmark 2026-12-06, lessons rule 30). The game's own `user-select: none` didn't help: Safari
+  // only reads `-webkit-user-select`. A game without touch play puts a `.lint-no-touch` file in its folder.
+  if (existsSync(join(dir, 'index.html')) && !existsSync(join(dir, '.lint-no-touch')) && !existsSync(join(dir, '.lint-page-zoom-ok'))) {
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    if (!/<script[^>]+src="[^"]*shared\/touch-guard\.js"/.test(html)) {
+      push('touch-guard', 'index.html', 0, 'no touch guard', 'add <script type="module" src="../../shared/touch-guard.js"></script> after the viewport meta (no text selection, callout or page zoom on phones)');
+    }
+  }
   // game-wide: a What's new button (shared/whats-new.js + data/changelog.json, or the game's own)
   const hasNews = existsSync(join(dir, 'data', 'changelog.json')) || existsSync(join(dir, '.lint-has-whats-new'));
   if (!hasNews) push('no-whats-new', '(game)', 0, basename(dir), "every published game has a What's new button: shared/whats-new.js + data/changelog.json");

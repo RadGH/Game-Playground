@@ -33,6 +33,8 @@ export const REGIONS = {
   // O15c hair extras (the free corner right of the tie)
   ribbon: [772, 580, 56, 184], band: [836, 580, 180, 40], metal: [836, 628, 92, 36], bead: [936, 628, 36, 36],
   petal: [836, 672, 92, 92], leaf: [936, 672, 80, 92],
+  // O17 beards: matte short strands, no head-hair shine band (the free block under the fin)
+  beard: [512, 640, 256, 128],
 };
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -66,6 +68,7 @@ export function hairCanvas() {
   const R3 = rng(1506);
   paintRibbon(g, REGIONS.ribbon, R3); paintBand(g, REGIONS.band); paintMetal(g, REGIONS.metal);
   paintBead(g, REGIONS.bead); paintPetal(g, REGIONS.petal); paintLeaf(g, REGIONS.leaf, R3);
+  paintBeard(g, REGIONS.beard, rng(1717));   // O17: own numbers, every older region stays the same picture
   cached = cv; return cv;
 }
 
@@ -296,6 +299,42 @@ function bordered(g, [X, Y, W, H], bx, by, paint) {
   g.save(); g.beginPath(); g.rect(X - bx, Y - by, W + 2 * bx, H + 2 * by); g.clip();
   g.clearRect(X - bx, Y - by, W + 2 * bx, H + 2 * by);
   for (const dx of bx ? [-W, 0, W] : [0]) for (const dy of by ? [-H, 0, H] : [0]) g.drawImage(c, X + dx, Y + dy);
+  g.restore();
+}
+
+/**
+ * O17 (2026-12-06): the beard picture. The beards used the head hair's picture (cap): its shine band (light 0.6–0.8 at a
+ * third of the way down) lay across the cheeks as pale grey streaks (owner: "puts stuff in his beard"). This one is
+ * matte: short, slightly wavy hairs round the hair colour (0.36–0.62), roots a touch darker, solid down to
+ * 0.8, then ragged clumps that end between 0.84 and 1 (see-through below). Wraps sideways (beard.js lays one picture
+ * across each 4-column panel, so the panels meet seamlessly).
+ */
+function paintBeard(g, [X, Y, W, H], R) {
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip();
+  g.clearRect(X, Y, W, H);
+  const gr = g.createLinearGradient(0, Y, 0, Y + H * 0.8);
+  gr.addColorStop(0, grey(0.42)); gr.addColorStop(0.35, grey(0.5)); gr.addColorStop(1, grey(0.45));
+  g.fillStyle = gr; g.fillRect(X, Y, W, H * 0.8);
+  g.lineCap = 'round';
+  const dx = [-W, 0, W];
+  // the ragged ends: clumps of hairs gathering to a point
+  const clumps = 30, cw = W / clumps;
+  for (let c = 0; c < clumps; c++) {
+    const cx = X + (c + 0.5 + (R() - 0.5) * 0.5) * cw, end = 0.84 + R() * 0.15, tipX = cx + (R() - 0.5) * cw * 0.8;
+    for (let s = 0; s < 9; s++) {
+      const x0 = cx + (R() - 0.5) * cw * 1.3, e = end * (0.95 + R() * 0.05), y0 = 0.62 + R() * 0.1, pts = [];
+      for (let k = 0; k <= 8; k++) { const t = k / 8, y = y0 + (e - y0) * t; pts.push([x0 + (tipX - x0) * t * t * 0.8, Y + H * y]); }
+      const sh = 0.36 + R() * 0.14;
+      for (const d of dx) strand(g, pts.map(([x, y]) => [x + d, y]), 2.6 + R() * 1.6, 0.8, t => sh - 0.06 * t);
+    }
+  }
+  // the body: short wavy hairs, mostly a little darker than the colour, a few a little lighter
+  for (let i = 0; i < 1400; i++) {
+    const x = X + R() * W, y0 = Y + H * R() * 0.64, len = H * (0.08 + R() * 0.16), lean = (R() - 0.5) * 0.7;
+    const sh = R() < 0.6 ? 0.36 + R() * 0.12 : 0.52 + R() * 0.1;
+    g.strokeStyle = grey(sh); g.lineWidth = 1 + R() * 1.4;
+    for (const d of dx) { g.beginPath(); g.moveTo(x + d, y0); g.quadraticCurveTo(x + d + lean * len * 0.6, y0 + len * 0.5, x + d + lean * len * 0.2, y0 + len); g.stroke(); }
+  }
   g.restore();
 }
 

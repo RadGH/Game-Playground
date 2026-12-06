@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Beard under an open visor, collars up the throat (2026-12-06, O17, owner report):** beards with volume have their own
+> matte picture (the head hair's shine band lay across the cheeks as pale streaks) and a lighter top edge (it was a
+> near-black ragged band); a mask taken off no longer trims the beard (it was cut against the hidden mask: 31–34
+> triangles gone); the bascinet's lower side ends (painted with the face) are left off with the visor up; a high collar
+> painted on the chest now carries on up the throat (the neck is in the always-skin head box: a skin rectangle showed
+> under the chin). Section "Beard under an open visor (O17)"; WORKFLOW §2ag; shots `shots/beard-visor/`.
+
 > **Face variety + lighter crowds (2026-12-06, O16):** up to three face marks at once (one per kind: freckles OR freckles
 > over the nose), eight face paint / tattoo designs of our own in eight colours, lip colour, eye paint (liner, winged,
 > shadow, both), age (fine lines; older = deeper lines + grey at the temples and flecks in the beard) — all painted into
@@ -493,7 +500,8 @@ Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1
 | `js/anims-walk.js` | the new walk (P1b, `WALK`, `buildWalk`): feet planted, heel-toe roll, whole body |
 | `data/set-recolours.json`, `tools/set-recolour.mjs` | look-alike sets recoloured (P1d): `faction_tint.py recolours` makes the pictures, the .mjs points the sets at them |
 | `tests/qa-expression-shots.mjs`, `tests/qa-lookalike-shots.mjs`, `tests/walk-shots.mjs` | P1 pictures: faces, set line-ups, walk strips |
-| `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie, the hairline strip `edge`, curl `puff`s — O10) |
+| `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie, the hairline strip `edge`, curl `puff`s — O10; the matte `beard` picture — O17) |
+| `js/throat.js` | O17: a high collar painted on the chest carried up the throat (the neck lies in the always-skin head box) — section "Beard under an open visor (O17)" |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
 | `js/beard.js`, `data/beards.json` | beards with volume and hair extras (O15), built into the hair layer's mesh by `js/hair.js` — section "Beards and hair extras" |
 | `tests/qa-beard.mjs` | every beard + hair extra under every head item, both bodies, idle / talk / attack / run: 0 mm through, none under a closed face cover (`build/qa_beard.json`, qa.sh key `beards`) |
@@ -1219,6 +1227,37 @@ three joints); woman forked 174° → 9°, braided 81° → 37°, long full 179�
 Weak spots: in an attack swing the strands lean out up to ~55° (they swing); the beard is rigid
 with the head (the face has no jaw bone — the talking mouth is painted), so it does not open with the mouth; a hood or
 coif cuts the beard where it crosses, which can leave a straight cut edge at the item's rim.
+
+## Beard under an open visor (O17, 2026-12-06) — `js/beard.js`, `js/hair-paint.js`, `js/throat.js`
+
+Owner (phone, Highmoor set, sallet): "How come when the visor is open it puts stuff in his beard?" — and a flat skin block
+under the chin in both shots. What it was (looked at triangle by triangle): with the visor up the beard is the very same
+mesh as bare-headed (0 points moved, 0 trimmed under the sallet, the bascinet or the Ironjaw helm), so nothing was cut
+or pushed — the beard itself read badly next to the steel (with the visor down only the painted beard shows):
+
+- **Pale streaks:** the beard used the head hair's strand picture (`cap`), whose shine band (0.6–0.8 light, a third of
+  the way down) lay across the cheeks. Beards now have their own matte picture (`beard`, 256×128 in the free block under
+  `fin`: short wavy hairs 0.36–0.62 round the hair colour, ragged clumps at the bottom, wraps sideways) for the shell,
+  its underside, the moustache and the long beard's sheet.
+- **Dark ragged band** along the cheek: the top edge's single hairs (the head hairline's dark `edge` picture) drawn at
+  0.92; now at 1.3 (the beard's own tone).
+- **Masks:** a mask pulled down / taken off is hidden, but the beard was still fitted to it (`wornHead` handed hair.js
+  every mesh): 31–34 beard triangles trimmed and 76 points pushed up to 43 mm in. Now only what shows.
+- **Bascinet / Ironjaw open:** big skin-painted squares at the jaw (the lower side ends of the shell, painted with the
+  face behind them) stayed when the visor rose; the cover's `hole` is a list now and leaves them off
+  (`{ below: 0.005, within: 95, by: 'centre' }`, data/item-traits.json).
+- **The throat rectangle:** the neck belongs to the head box (Head + neck_01), always drawn from the plain skin painting,
+  so a high collar (the Highmoor gambeson, the Blackthorn arming collar) stopped at the torso box's straight top edge.
+  `js/throat.js` maps, once per body (~50 ms), every head-box texel on the front and sides of the neck (to 3.5 cm above
+  the seam, soft top edge; the nape keeps its painting) to the torso texel mirrored under the seam (inside the 1.2 cm
+  band there, so the collar's own pattern repeats, never the armour under it). At paint time a texel takes it only when
+  the clothing closes round the front of the neck (80% of the probes across ±30° differ from the skin painting by the
+  skin tint's own tolerance): bare necks, shirts open at the neck and low necklines stay exactly as painted. Every
+  outfit and every recolour, no repainting. `window.__tabardO17Off = 1` turns it off.
+
+Checks: `tests/qa-beard.mjs` now also runs every item whose face cover opens with it open (`item@open`, only the
+visible meshes count), `tests/throat.test.js`, `tests/beard-visor.mjs` → `shots/beard-visor/` (before / after
+phone-size close-ups of the owner's case and the other openable items; sheets of 8 beards × 5 items per body).
 
 ## Face variety (O16, 2026-12-06) — `js/face.js`, `js/preset.js` v5, `js/hair.js` (grey, swing tiers)
 

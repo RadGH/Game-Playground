@@ -77,6 +77,7 @@ import { markPainted } from '../../../shared/texfilter.js';   // O9: painted pic
 import { napeRoom, napeFrame, napeFlare, hemMargin, envelopeOf, drapeHem, crownRoom, crownLift } from './hat-nape.js';   // O10: room for the nape at the back of head items; O12: draped over the shoulders
 import { bootGeometry, coversToes } from './boot-toes.js';   // O11: boots and shoes smooth the body's toes into a boot toe
 import { beltSeat, seatHolder } from './waist-seat.js';
+import { throatMap, paintThroat } from './throat.js';   // O17: the worn collar carried up the throat (the neck is in the always-skin head box)
 import { createLod, lodOptions } from './lod.js';                 // P2: far-away people cost less         // O11: the belt sits on the painted waistline
 const DEG = Math.PI / 180;
 
@@ -157,10 +158,17 @@ function splitCover(geo, part, hole = null) {
     for (let t = 0; t < nt; t++) take[t] = find(id[idx[3 * t]]) === best ? 1 : 0;
   }
   // { below, within }: every triangle with all corners at or below y and within that many degrees of straight ahead
-  const inCut = (c, t) => { const lim = (c.within ?? 90) * DEG; for (let k = 0; k < 3; k++) { const v = idx[3 * t + k]; if (pos.getY(v) > c.below + 1e-4 || Math.abs(Math.atan2(pos.getX(v), pos.getZ(v))) > lim + 1e-3) return false; } return true; };
+  const inCut = (c, t) => {
+    const lim = (c.within ?? 90) * DEG;
+    if (c.by === 'centre') {   // O17: by the triangle's middle (big end pieces that reach past the cut)
+      let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const v = idx[3 * t + k]; x += pos.getX(v); y += pos.getY(v); z += pos.getZ(v); }
+      return y / 3 <= c.below + 1e-4 && Math.abs(Math.atan2(x, z)) <= lim + 1e-3;
+    }
+    for (let k = 0; k < 3; k++) { const v = idx[3 * t + k]; if (pos.getY(v) > c.below + 1e-4 || Math.abs(Math.atan2(pos.getX(v), pos.getZ(v))) > lim + 1e-3) return false; } return true; };
   if (part.below != null) for (let t = 0; t < nt; t++) take[t] = inCut(part, t) ? 1 : 0;
   // hole: the part of what stays that is left off while the cover is open (a bascinet's shell over the face, 2 = hole)
-  if (hole) for (let t = 0; t < nt; t++) if (!take[t] && inCut(hole, t)) take[t] = 2;
+  // (O17: a list of cuts — the bascinet's lower side ends, painted with the face they lay on, showed as skin squares)
+  if (hole) for (let t = 0; t < nt; t++) if (!take[t] && [].concat(hole).some(c => inCut(c, t))) take[t] = 2;
   const pick = want => { const out = []; for (let t = 0; t < nt; t++) if (take[t] === want) out.push(idx[3 * t], idx[3 * t + 1], idx[3 * t + 2]); return out; };
   const made = n => { const g = geo.clone(); g.setIndex(n); g.computeBoundingSphere(); return g; };
   const r = take.some(x => x === 1) ? { rest: made(pick(0)), cover: made(pick(1)), hole: take.some(x => x === 2) ? made(pick(2)) : null } : null;
@@ -270,6 +278,7 @@ export const CLIP_NAMES = {
 const skinCache = new Map();
 // A finished body paint (skin + painted gear, recoloured) per body + outfit + skin tone: villagers dressed alike share it
 // instead of each reading its canvas back and recolouring a million pixels (seconds of stall walking into a town).
+const THROAT = new Map();   // O17: body -> throat map (js/throat.js), set when a body loads
 const paintCache = new Map(), PAINT_MAX = 4;     // 4 MB each at 1024²: a few, for the outfits a town repeats most
 /** The skin painting's pixels and its average tone (bare torso box), measured once per body. */
 export async function skinInfo(body, img) {
@@ -409,11 +418,16 @@ async function composePaint(D, body, S, list, want, pkey, g, isCurrent, res = p 
       .concat(pass === own ? (it.geosets || []).map(gs => D.regions.geosets[gs].rect) : []);
     for (const [x, y, w, h] of boxes) g.drawImage(pics[it.paint], x, y, w, h, x, y, w, h);
   }
-  if (want) {                                      // skin colour: recolour only the bare-skin pixels (skinTint)
+  // O17: a collar painted on the chest carries on up the throat (js/throat.js); window.__tabardO17Off = 1: before
+  const tm = !globalThis.__tabardO17Off && list.some(([sl]) => sl === 'chest') ? THROAT.get(body) : null;
+  if (want || tm) {                                // skin colour: recolour only the bare-skin pixels (skinTint)
     const sk = await skinInfo(body, pics.skin);
     if (!isCurrent()) return false;
     const im = g.getImageData(0, 0, S, S);
-    if (tintSkin(im.data, sk.data, sk.tone, want)) g.putImageData(im, 0, 0);
+    const same = sk.data.length === im.data.length;
+    let dirty = !!(tm && same && paintThroat(im.data, sk.data, S, tm));
+    if (want && tintSkin(im.data, sk.data, sk.tone, want)) dirty = true;
+    if (dirty) g.putImageData(im, 0, 0);
     if (paintCache.size >= PAINT_MAX) paintCache.delete(paintCache.keys().next().value);
     paintCache.set(pkey, im);
   }
@@ -484,6 +498,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       else { o.material = mat; bodyMesh = o; bareGeo = o.geometry; }
     }
   });
+  // O17: where the throat takes the worn collar (once per body; js/throat.js)
+  if (bodyMesh && !THROAT.has(body)) THROAT.set(body, throatMap(bareGeo, bodyMesh.skeleton.bones.findIndex(b => b.name === 'neck_01'), D.regions));
 
   // ---- banners (js/banner.js + js/brand.js): heraldry painted only over branded areas — shields, capes, tabards, a crest
   // on some chest armour. setBanner(b) repaints nothing; it swaps a small banner picture and a few shader numbers.
@@ -1045,7 +1061,9 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const hs = (attached.head || []).filter(h => h.name === `${pid}@Head`); if (!hs.length) return null;
     group.updateMatrixWorld(true);
     const inv = bones.Head.matrixWorld.clone().invert(), out = [];
-    for (const h of hs) h.traverse(o => { if (o.isMesh) out.push({ geo: o.geometry, toBone: inv.clone().multiply(o.matrixWorld) }); });
+    // O17: only what shows (a mask taken off with the face cover open is hidden, and the beard was trimmed against it)
+    const shows = o => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === hs[0].parent) return true; } return true; };
+    for (const h of hs) h.traverse(o => { if (o.isMesh && shows(o)) out.push({ geo: o.geometry, toBone: inv.clone().multiply(o.matrixWorld) }); });
     return out.length ? out : null;
   };
   const ctxLayer = { THREE, D, body, bones, root, group, bodyMesh, faceMesh, faceCanvas, faceTex, geosets, at, wornHead };

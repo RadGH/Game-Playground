@@ -14,6 +14,7 @@
 // Bodies load in the background; until then a simple 3D figure of the right size stands in (no 2D anything).
 import * as THREE from 'three';
 import { createTabard, CLIPS } from '../../../../../avatar-3d/tabard/js/tabard.js';
+import { LOD_TIERS } from '../../../../../avatar-3d/tabard/js/lod.js';   // P2: far-away people as two meshes (Low 25 m, Medium 30 m, High 35 m)
 import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js/fal.js';
 import { createCritter } from './critters.js';
 import { libraryMob, createLibraryBody } from './library-mobs.js';
@@ -252,7 +253,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     later(async () => {
       try {
         // my own cape on the fine cloth grid; everyone else's on the crowd grid (Tabard cloth v2)
-        const make = () => createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', pace: a.isMe ? null : nextFrame, ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });
+        const make = () => createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', pace: a.isMe ? null : nextFrame, lod: a.isMe ? null : (quality in LOD_TIERS ? quality : 'medium'), ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });
         const t = await (a.isMe ? make() : oneAtATime(make));   // a hero's banner + helmet / cape / face cover (saved look preset)
         t.isTabard = true;
         if (!a.npc) { await giveExtras(t).catch(e => console.warn('hero clips', e?.message || e)); setDual(t, dualOf(info)); }   // heroes: Tabard's extra clips (render/hero-anims.js)
@@ -466,6 +467,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         if (cam && !a.isMe) a.root.visible = d < fogFar;
         if (!a.root.visible) continue;
         (a.formBody || null)?.update(dt);
+        if (a.body?.isTabard && !a.isMe) a.body.setLodDistance?.(d);   // P2: Tabard's far LOD (the camera distance)
         if (a.body?.isLibrary && cam) libraryTick(a, dt, cam); else a.body?.update(dt);
         if (a.mounted) { a.mountBody?.update(dt); a.seat?.update(); }   // the rider after the horse's stride (Fauna Kit attachRider)
         if (a.standin && !a.standin.visible && now - a.bornAt > 2000) a.standin.visible = true;   // a slow monster model

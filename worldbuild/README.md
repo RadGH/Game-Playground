@@ -45,7 +45,7 @@ grids. Inside the pinned map it answers exactly what Oathwild answers (`tests/pi
 | reach | a place you cannot walk to from the start (a 2 m walk with Oathwild's step rules along the roads and round the places, plus Oathwild's own 4 m flood for the walkable area) |
 | brief | a place the brief asked for that found no spot |
 | bridges | a road line meeting a river line with no bridge/ford there; a road point in deep water off a deck (whole line, every 2 m; rules 23-24); a deck lower than its bank by over 25 cm |
-| clear | a tree trunk, solid decor, a building's whole footprint, a set-piece part or a field on a road (rule 25) |
+| clear | a tree trunk, solid decor, a building's whole footprint, a set-piece part or a field on a road (rule 25); a street lamp or front-yard fence more than 0.5 m into the road (the House Kit puts them on the lane's edge) |
 | grades | a road or town lane climbing over 14% (paths to camps, dungeons and landmarks: 20%); a place on ground you cannot stand on |
 | levels | a band jump of more than 6 along any road; levels that fall as you walk further in (per region) or do not follow the walk overall |
 | pinned | any pinned ground or water point changed outside the gate roads (fingerprints compared) |
@@ -221,6 +221,8 @@ The 4 km and 2 km briefs read the game's own layer (`pin.edits`); `build.mjs --e
 - Bridge decks meet the LOWER bank; the road leaves the deck in a short cutting where the far bank is higher.
 - New regions' levels ease up by at most 1 per 70 m where they meet, so a region's edge can sit under its band.
 - Where a river crosses a hollow to reach a lake or a bigger river, its bed and banks are built up (a levee).
+
+Towns are planned by Oathwild's planner on the **House Kit** (`housekit/data/styles.json` + `castle.json`, loaded by `runPipeline` through `read`, `W.kit`); each theme names a kit culture (`themes.js` `culture`). Fixed 2026-12-05: since Oathwild's towns moved onto the kit (2026-11-30) World Build still called the planner without the kit, and every build crashed in `housekit/js/layout.js` planStreet.
 
 ## Limits
 

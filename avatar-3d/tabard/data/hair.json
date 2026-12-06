@@ -18,7 +18,7 @@
   ]},
   "bob": { "name": "Bob", "group": "feminine", "pieces": [
    {"kind": "cap", "line": [52, 60, 100, 96, 116, 134], "lift": [0.015, 0.011, 0.01, 0.012], "part": 22},
-   {"kind": "sheet", "span": [42, 318], "top": 64, "length": 0.16, "lift": 0.01, "cols": 13, "rows": 5, "pinTheta": 96, "hang": 0.5, "flare": -0.3, "taper": 0.2, "pull": [0.3, 0.04], "under": {"flare": -0.5, "length": 0.13}},
+   {"kind": "sheet", "span": [42, 318], "top": 64, "length": 0.16, "lift": 0.01, "cols": 13, "rows": 5, "pinTheta": 96, "hang": 0.5, "flare": -0.3, "taper": 0.2, "pull": [0.3, 0.04], "under": {"flare": -0.4}},
    {"kind": "fringe", "span": [40, -50], "top": [44, 34], "length": 0.08, "lift": 0.011, "cols": 7, "rows": 3, "swing": -35, "hang": 0.15, "hat": "drop"}
   ]},
   "long": { "name": "Long", "group": "neutral", "pieces": [
@@ -104,7 +104,7 @@
    {"kind": "locks", "row": {"from": 115, "to": 245, "count": 6, "theta": 95}, "length": 0.09, "width": 0.05, "lift": 0.016, "swing": 0, "hang": 0.6, "jitter": 1, "tex": "tuft", "segs": 3, "hat": "drop"}
   ]},
   "curly_bob": { "name": "Curly bob", "group": "feminine", "pieces": [
-   {"kind": "cap", "tex": "curl", "line": [52, 60, 106, 104, 114, 128], "lift": [0.032, 0.022, 0.03, 0.03], "noise": 0.012, "outer": true, "rep": 4, "under": {"outer": false, "line": [52, 60, 98, 90, 110, 124]}},
+   {"kind": "cap", "tex": "curl", "line": [52, 60, 106, 104, 114, 128], "lift": [0.032, 0.022, 0.03, 0.03], "noise": 0.012, "outer": true, "rep": 4, "under": {"outer": false}},
    {"kind": "fins", "rings": [24, 50, 74, 96, 112], "count": 16, "height": 0.022, "width": 0.05, "lift": 0.028, "outer": true, "line": [52, 60, 106, 104, 114, 128], "hat": "drop"}
   ]},
   "warrior_braids": { "name": "Warrior braids", "group": "masculine", "pieces": [

@@ -1156,9 +1156,43 @@ sole down, clefts 38 → 0 mm man, 32 → 0 mm woman). Sheets: `o11-shots.mjs to
   place on the Head bone) and `setHead(id, sig)` re-fits when the worn geometry changes. (qa.sh caught Bangs under the Felt
   hat at 28.9 mm during this round; clear after.)
 - **Fringes under a cap.** Bangs, Bob and Wolf cut swung their fringe down across the mouth under every 'under' cap (older
-  than this round; both bodies). They now drop it under a hat (`"hat": "drop"`, as Twin braids already did). Not fixed:
-  the Bob's back curtain under a hat crumples into a flap at the cheek (hair.js sheet `under`; `shots/leftovers-1205/hair/`).
+  than this round; both bodies). They now drop it under a hat (`"hat": "drop"`, as Twin braids already did). The Bob's
+  back curtain crumpling into a flap at the cheek under a hat: fixed in O13 (§2ac).
 - Sheets: `node tests/o12-shots.mjs head|feet <out.jpg> <items|sets> [bodies] [clips] [views]` (`O12_CLAY=1` plain clay).
+
+### 2ac. Hair under hats, back and sides (O13, 2026-12-05) — code + data, no Blender
+Owner (older than O12): under hats the Bob's back hair crumpled into a flap at the cheek, and short styles showed very
+little hair at the back.
+- **The cause.** `hair.js` pressed every hair point the hat's 5° grid covered 4 mm inside the hat. That grid is grown
+  10° (and 20° for the "wide" grid swinging points used) past the real hat on purpose — a thin brim slips between its
+  rays — so the whole band of hair just under a cap's edge was pressed into the skin: short styles showed bare nape
+  skin under every hat. Curtains (`sheet`) were moved to root BELOW the rim (5–20° down the neck) and shortened by up to
+  half for every 110° they moved; the Bob's own under-hat knobs cut it to 13 cm on top. What was left hung from the neck
+  as a 2–3 cm strip, two clumps at the cheeks.
+- **The hat's real edge** (`hatEdge` / `edgeAt`, cached with the hat shape): per bearing (every 2.5°) the lowest θ whose
+  ray from the skull's middle to 3 cm over the scalp crosses one of the hat's OWN triangles; a point counts as below
+  it when it is 1.5° (plus a swinging strand's width, at most 4°) past the lowest edge within ±5°. Below the edge
+  `press()` leaves hair where it grows; within 9° of the edge it eases it in under the rim (never closer than 2 mm over
+  the skin), so the strip coming out from under a brim does not cut the brim's lower edge (trimmed triangles = notches).
+  The neighbour pass (points next to tucked ones dive) skips points below the edge.
+- **Curtains under a hat** keep their own roots, tucked inside the hat, and their own length; at least 6 cm hangs below
+  the real edge at the back, 2.5 cm at the sides (never more than 1.4× the style's length: longer side columns reached
+  the shoulders and flared out like wings), and the picture is remapped so its full strands start at the brim (the
+  part inside the hat would otherwise show only the ragged ends below it). The split into runs for a brim lying on the
+  neck is no longer needed. Held by the hat, a curtain also swings less (its pull to rest ≥ 0.5 / 0.15): running, a
+  free curtain lifted back off the brim's edge and only its tips showed.
+- **Strand and curl caps spill a little** under a hat: hairline knots +2° sideburn … +8° nape, ragged tips ×1.5 (hair
+  pushed down by a hat). Buzz caps and caps with their own `under.line` (wolf cut, wild mane, locs) stay as they are.
+- Data: the Bob's `under` is `{ flare: -0.4 }` (no 13 cm cut); the curly bob no longer shortens its line under a hat.
+- `window.__tabardO13Off = 1` turns it all off (before pictures; the data changes stay).
+- Checks: `qa-hair.mjs hats` 0 mm on all 3,780 under-hat cases (limit 2 mm). Sheets:
+  `node avatar-3d/tabard/tests/o13-shots.mjs <dir> [styles|all] [items|families] [bodies] [views] [clip@t] [tag]`
+  (`O13_BASE=http://localhost:8400` = the stable copy for "before"; the clip is pre-rolled so swinging hair arrives at
+  the moment instead of jumping to it) → `shots/hair-under-hats/` (`before_*` / `after_*`: every style × 16 families,
+  back + three-quarter back, idle; `clip-walk|run|attack_*`: 6 styles × 8 items).
+- Left: the woman's long hair against the kettle helm's low brim in the run shows small gaps where swinging triangles
+  cross the brim (they are blanked for that frame: the P2c trim); the wolf cut's under-hat curtain flares out at its
+  ends as it does bare; full hoods and great helms ('hide') still hide all hair.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the

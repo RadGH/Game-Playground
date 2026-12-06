@@ -25,6 +25,9 @@ import { checkWorld } from './checks.js';
 import { readEdits, applyMoves, leftovers } from './edits.js';
 import { timer, fingerprint } from './core.js';
 
+/** House Kit files (paths from the playground folder, read through the caller's `read`). */
+export const KIT_FILES = Object.freeze({ styles: 'housekit/data/styles.json', castle: 'housekit/data/castle.json' });
+
 export const STAGES = Object.freeze([
   { id: 'brief', label: 'Brief', n: 1 },
   { id: 'shape', label: 'Shape', n: 2 },
@@ -46,9 +49,11 @@ export async function runPipeline(raw, { read, seed = null, edits = null, onStag
   // piece through Oathwild's createTerrain and the new ground through shape.js
   const E = readEdits(edits ?? brief.pin?.data?.edits ?? null);
   const pin = buildPin(brief, E);
-  let W = { brief, seed: brief.seed, pin, stages };
+  // the House Kit data Oathwild's town planner builds every town from (its cultures, house styles, street plan, walls)
+  const kit = { styles: await read(KIT_FILES.styles), castle: await read(KIT_FILES.castle) };
+  let W = { brief, seed: brief.seed, pin, kit, stages };
   await done('brief', W);
-  W = shapeWorld(brief, pin, { edits: E }); W.stages = stages;
+  W = shapeWorld(brief, pin, { edits: E }); W.stages = stages; W.kit = kit;
   await done('shape', W);
   regionWorld(W);
   await done('regions', W);

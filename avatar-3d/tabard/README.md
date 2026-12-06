@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Hair under hats + far-away people (2026-12-05, O13 + P2):** under every hat, helm and cloth hood the hair now hangs
+> out from under the brim at the back and sides (the Bob's curtain no longer crumples into a flap at the cheek; short
+> styles show their nape hair): the hat's real lower edge is measured from its own triangles, hair below it is no longer
+> pushed into the skin, curtains keep their roots tucked in the hat and their length (`js/hair.js`; WORKFLOW §2ac; sheets
+> `shots/hair-under-hats/`). New option `lod` (`js/lod.js`): past 25 / 30 / 35 m a character is one mesh with one
+> material and ~40 % of the triangles, with a short fade (section "Far-away people"; Oathwild passes its tier).
+
 > **O12 leftovers (2026-12-05):** the woman's shaved styles no longer show a skin triangle at the back of the crown (the
 > back of the skull now follows the head bone like the hair: `js/hair.js rigidSkull`). Hoods, mail coifs, great helms and
 > many hats sat 1–5 cm inside the shoulders and upper back (the old check could not see it); every head item's lower part
@@ -1138,6 +1145,47 @@ Check renders: `tb_regions_look.py <body>` (boxes coloured on the body), `tb_loo
 
 Quaternius Universal Base Characters (Standard) and Universal Animation Library: CC0. Codex pictures: generated for
 this project. Blender runs only at build time.
+
+## Far-away people (P2, 2026-12-05) — `js/lod.js`
+
+A game passes `lod` to `createTabard` and tells the camera distance each frame; past `far` metres the character is ONE
+skinned mesh with ONE material (one draw instead of 11–25), and it costs no hair / cloth physics and half the clip steps.
+
+```js
+const t = await createTabard({ body, items, look, lod: 'medium' });   // or { far: 30, band: 3, fade: 0.3, minProp: 0.05, cell: 0.025, camera? }
+// every frame:
+t.setLodDistance(distanceToCamera); t.update(dt);                       // t.lodLevel: 'near' | 'toFar' | 'far' | 'toNear'
+```
+
+| | |
+|---|---|
+| Tiers (`LOD_TIERS`) | Low 25 m, Medium 30 m, High 35 m (Oathwild passes its graphics tier; its own hero never) |
+| The far mesh | body + shown body pieces + face layer (3 mm out) + hair as it lies + every worn prop + anything on a bone, skinned to the body's one skeleton (rigid pieces 100 % to their bone); props under 5 cm (studs, buckles, eyeballs) left out; points of the same part within 2.5 cm and the same atlas patch merged (vertex clustering: −55–65 % triangles) |
+| The picture | a 512² atlas: the body's painting in one quarter, every other picture in a 128 px cell (64 px past 12), the hair colour baked into its cell, cut-outs kept (alphaTest); shared between people wearing the same pictures (`ATLAS.cache`, counted, freed with the last user) |
+| No pop | a 0.3 s screen-door crossfade (near and far each keep the pixels the other drops: no pixel drawn twice) + a 3 m band (far from 30 m out, near again inside 27 m) |
+| Rebuilds | any gear / look / display / banner / cloth change goes back to near at once and rebuilds the far mesh when next needed; one far mesh built per frame page-wide (`LOD_BUDGET`); 7–13 ms each on this PC (the first on a page ~22 ms) |
+| Shaders | with `lod`, every near material gets the dither (one noise sum; `|tbd` program key); the far material is drawn once at creation (`warm()`), so a game warming its shaders behind a loading screen never compiles one at a switch. Without `lod` nothing changes (Wyrmroad, Fellhost, the dressing room) |
+
+Measured (`tests/lod-check.mjs` → `shots/tabard-lod/`, Medium, both bodies):
+
+| Set · body | draws near → far | triangles near → far | far build |
+|---|---|---|---|
+| goldmane · male | 22 → 1 | 26932 → 9511 | 22.5 ms |
+| goldmane · female | 22 → 1 | 26852 → 8936 | 10 ms |
+| trade_merchant · male | 11 → 1 | 11232 → 4129 | 8.2 ms |
+| trade_merchant · female | 11 → 1 | 11130 → 4037 | 7 ms |
+| moonquill · male | 19 → 1 | 17944 → 7442 | 12.6 ms |
+| moonquill · female | 19 → 1 | 17848 → 6865 | 9.1 ms |
+| farm_ranch · male | 11 → 1 | 12094 → 4359 | 7.8 ms |
+| farm_ranch · female | 11 → 1 | 11989 → 4163 | 7.6 ms |
+| duskhound · male | 22 → 1 | 23682 → 9349 | 11.6 ms |
+| duskhound · female | 22 → 1 | 23586 → 8589 | 9.9 ms |
+
+The fade takes 17 frames at 60 a second; no shader is built during any fade (lod-check counts the programs); a gear change while far goes back to near at once and the far mesh is rebuilt. Low tier (25 m): same checks pass. Oathwild numbers: prototypes/oathwild/README.md "Far-away people".
+
+Weak spots: the far mesh is a still copy (a cape or long hair does not swing past 30 m; the clip still plays); up close
+the clustering leaves rough edges and the eyes are gone (never seen at 25-35 m); a far mesh is built in one go
+(7-13 ms here, the first ~22 ms; maybe 2-3x on a slow PC; once per person when they first pass the line, then kept).
 
 ## Memory on phones (2026-11-30)
 

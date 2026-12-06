@@ -102,12 +102,15 @@ export function checkWorld(W, T, detail) {
       for (const d of s.decor) { if (d.pinned || !d.solid) continue; const hit = onRoad(d.x, d.z, d.r); if (hit) bad.push({ at: [d.x, d.z], text: `a ${d.art} sits on ${hit.road}` }); }
     }
     const plan = W.townPlan;
+    // the House Kit puts a street's lamps and front-yard fences ON the lane's edge (housekit/js/layout.js planStreet:
+    // "a lamp stands on its lane's edge", the front fence along it), so those may reach half a metre over the edge
+    // (a curved lane's chord); a house, a stall or anything else keeps off the road entirely
     for (const h of plan.boxes) {
-      const c = Math.cos(h.facing), s = Math.sin(h.facing);
+      const c = Math.cos(h.facing), s = Math.sin(h.facing), edge = h.fence || h.prop === 'lantern' ? -0.5 : 0;
       for (const [u, v] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
-        const lx = u * (h.hw - 0.3), lz = v * (h.hd - 0.3), x = h.x + lx * c + lz * s, z = h.z - lx * s + lz * c;
-        const hit = onRoad(x, z, 0);
-        if (hit) { bad.push({ at: [Math.round(h.x), Math.round(h.z)], text: `a building stands on ${hit.road}` }); break; }
+        const lx = u * Math.max(0, h.hw - 0.3), lz = v * Math.max(0, h.hd - 0.3), x = h.x + lx * c + lz * s, z = h.z - lx * s + lz * c;
+        const hit = onRoad(x, z, edge);
+        if (hit) { bad.push({ at: [Math.round(h.x), Math.round(h.z)], text: `${h.fence ? `a ${h.fence} fence` : h.prop ? `a ${h.prop}` : 'a building'} stands on ${hit.road}` }); break; }
       }
     }
     for (const sp of W.setPieces) for (const q of sp.parts) { const hit = onRoad(q.at[0], q.at[1], Math.min(q.size[0], q.size[2]) / 2); if (hit) { bad.push({ at: q.at, text: `the ${q.shape} at ${W.places[sp.place].name} stands on ${hit.road}` }); break; } }

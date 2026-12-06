@@ -103,7 +103,8 @@ export function gpuHint(name = '', { touch = false, cores = 4, bigScreen = false
  * Larkford / the Vale / a fight; tests/ui/perf-desktop.mjs, README "Runs cooler"), and the reference chip's bench time
  * (render/gpu-bench.js). `pixelShare` = the part of a frame that grows with the pixels drawn (from the 3× pixel runs).
  */
-export const BENCH_REF = { benchMs: 5.5, tierMs: { low: 3.5, medium: 8.7, high: 11.7 }, pixelShare: 0.4 };
+// P2 2026-12-05 (Tabard far LOD): Medium 8.7 -> 7.7, High 11.7 -> 10.4 ms in Larkford (median of the clean runs); Low unchanged
+export const BENCH_REF = { benchMs: 5.5, tierMs: { low: 3.5, medium: 7.7, high: 10.4 }, pixelShare: 0.4 };
 /** Aim: the busiest outdoor place at most ~85 % of a 60-a-second frame on the chip (room left for fights and spells). */
 export const BENCH_BUDGET_MS = 14;
 
@@ -147,7 +148,7 @@ export function ladderDown({ quality, autoScale = 1, touch = false, scale = 'aut
  * for a 6 s window after 8 s to settle, or the graphics chip busy over 85 % of the limit's frame. Repeats down the
  * ladder with a fresh settle each time.
  * Up (once a session, never after a step down, only with a GPU timer): the next tier's frame — this one's GPU time × upCost
- * (≈ what the next tier costs: Medium ≈ 2.5× Low, High ≈ 1.35× Medium on BENCH_REF) — would still fit in 75 % of the
+ * (≈ what the next tier costs: Medium ≈ 2.2× Low, High ≈ 1.35× Medium on BENCH_REF) — would still fit in 75 % of the
  * limit's frame, over 20 s (p90).
  */
 export function createTierWatch({ settle = 8, window = 6, upWindow = 20, upShare = 0.75, downShare = 0.85, upCost = 2.5 } = {}) {

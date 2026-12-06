@@ -74,7 +74,7 @@ import { applyTraits, faceCoverOf } from './traits.js';
 import { overrideResolver, overrideTag } from './asset-overrides.js';
 import { weaponKind } from './anims-catalog.js';
 import { markPainted } from '../../../shared/texfilter.js';   // O9: painted pictures follow the Crisp / Smooth setting
-import { napeRoom, napeFrame, napeFlare } from './hat-nape.js';   // O10: room for the nape at the back of head items
+import { napeRoom, napeFrame, napeFlare, hemMargin, envelopeOf, drapeHem, crownRoom, crownLift } from './hat-nape.js';   // O10: room for the nape at the back of head items; O12: draped over the shoulders
 import { bootGeometry, coversToes } from './boot-toes.js';   // O11: boots and shoes smooth the body's toes into a boot toe
 import { beltSeat, seatHolder } from './waist-seat.js';         // O11: the belt sits on the painted waistline
 const DEG = Math.PI / 180;
@@ -608,7 +608,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
       for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule(); hideRule();
       seatBelts();
-      if (bodyMesh) { const shod = coversToes(shown('feet') && D.items.items[worn.feet]); bodyMesh.geometry = shod ? bootGeometry(THREE, bodyMesh, bareGeo) : bareGeo; }   // O11 boot foot
+      if (bodyMesh) { const shod = coversToes(shown('feet') && D.items.items[worn.feet]); bodyMesh.geometry = shod ? bootGeometry(THREE, bodyMesh, bareGeo, body) : bareGeo; }   // O11 boot foot (O12: per body)
     };
     if (keepCanvas || !TEXTURE_SHARING.on) {         // its own paint: the dressing room (live canvas) or sharing switched off
       wake(canvas, S);                               // (freed after the last paint: settle)
@@ -691,10 +691,12 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           const drop = []; inner.traverse(o => { if (o !== inner && o.name && /^(front|back)$/.test(o.name) && !it.only.includes(o.name)) drop.push(o); });
           for (const o of drop) o.parent.remove(o);
         }
-        const nape = slot === 'head' && pid ? napeRoom(body, pid) : 0, napeAt = nape ? napeFrame((() => { const ms = []; inner.traverse(o => { if (o.isMesh) ms.push(o); }); return ms; })()) : null;
+        const nape = slot === 'head' && pid ? napeRoom(body, pid) : 0, crown = slot === 'head' && pid && !String(globalThis.__tabardO12Off || '').includes('crown') ? crownRoom(body, pid) : 0;
+        const headMeshes = nape || crown ? (() => { const ms = []; inner.traverse(o => { if (o.isMesh) ms.push(o); }); return ms; })() : null, napeAt = nape ? napeFrame(headMeshes) : null;
         inner.traverse(m => { if (m.isMesh) {
           m.frustumCulled = false;
           if (nape) m.geometry = napeFlare(m.geometry, nape, napeAt);   // O10: the nape's room at the item's lower back (js/hat-nape.js)
+          if (crown) m.geometry = crownLift(m.geometry, crown, headMeshes);   // O12: room at the crown
           const src = m.material;
           // fal files may keep their painting in the emissive slot (Rodin) and have no cut-out parts
           m.material = fi ? new THREE.MeshLambertMaterial({ map: src.map || src.emissiveMap || null, color: (src.map || src.emissiveMap) ? 0xffffff : src.color, side: THREE.DoubleSide })
@@ -731,11 +733,23 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           hangers.push({ holder, swing, min: hang.min * DEG, max: hang.max * DEG });
         } else holder.add(inner);
         bone.add(holder); list.push(holder);
+        if (slot === 'head' && pid && bodyMesh && !String(globalThis.__tabardO12Off || '').includes('neck')) drapeOn(holder, bone, pid, covers.at(-1));   // O12: the lower part draped over the shoulders
       }
     }
     if (slot === 'mainhand' && !list.length) holdPole = false;
     attached[slot] = list; hairRule(); hideRule(); capeRule(); seatBelts();
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
+  }
+
+  // O12: a head item's lower part draped over the shoulders (js/hat-nape.js drapeHem: the body's baked clip envelope),
+  // measured with its face cover closed; per mesh, from its place on the Head bone
+  function drapeOn(holder, bone, pid, cov) {
+    const E = envelopeOf(body); if (!E || bone.name !== 'Head') return;
+    const reopen = cov && cov.holder === holder && display.faceOpen; if (reopen) cov.cover.set(false);
+    holder.updateMatrixWorld(true);
+    const boneInv = bone.matrixWorld.clone().invert(), extra = hemMargin(body, pid);
+    holder.traverse(m => { if (m.isMesh) m.geometry = drapeHem(m.geometry, boneInv.clone().multiply(m.matrixWorld), E, extra, body); });
+    if (reopen) cov.cover.set(true);
   }
 
   // ---- P1a: a one-handed weapon in the off hand. Its right-hand socket S (in hand_r's frame) mirrored into hand_l:
@@ -975,7 +989,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const h = D.items.items[head], rule = h?.hair && typeof h.hair === 'object' ? h.hair[body] : h?.hair;   // may be per body
     const hide = h ? (rule ? rule === 'hide' : !!h.hidesHair) : false;
     for (const o of attached.hair || []) o.visible = !hide;
-    layers.hair?.setHead(head || null);       // the hair layer picks its own version under that headwear (hair.js)
+    // the hair layer picks its own version under that headwear (hair.js), fitted to the item as worn (O12: the signature
+    // re-fits it once the meshes are on, with their nape flare / crown room / shoulder drape)
+    const sig = head ? (attached.head || []).flatMap(hh => { const a = []; hh.traverse(o => { if (o.isMesh) a.push(o.geometry.uuid); }); return a; }).join(',') : '';
+    layers.hair?.setHead(head || null, sig);
   }
   /** The hair the layer shows: the look's, unless the Hair slot wears a style item (items.json `hairStyle`). */
   function hairLook() {
@@ -1006,8 +1023,17 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     try { const im = await image(`models/${body}/face.webp`); faceCanvas.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, 1024, 1024); faceTex.needsUpdate = true; }   // the first getContext fixes the canvas's options: face.js reads it back, so keep it in memory
     catch (e) { console.warn('Tabard: no face painting —', e.message); }
   }
-  const ctxLayer = { THREE, D, body, bones, root, group, bodyMesh, faceMesh, faceCanvas, faceTex, geosets, at };
+  // O12: the worn head prop's meshes and their place on the Head bone (hair.js fits hair under the item as worn)
+  const wornHead = pid => {
+    const hs = (attached.head || []).filter(h => h.name === `${pid}@Head`); if (!hs.length) return null;
+    group.updateMatrixWorld(true);
+    const inv = bones.Head.matrixWorld.clone().invert(), out = [];
+    for (const h of hs) h.traverse(o => { if (o.isMesh) out.push({ geo: o.geometry, toBone: inv.clone().multiply(o.matrixWorld) }); });
+    return out.length ? out : null;
+  };
+  const ctxLayer = { THREE, D, body, bones, root, group, bodyMesh, faceMesh, faceCanvas, faceTex, geosets, at, wornHead };
   const [faceMod, hairMod] = await Promise.all([import('./face.js'), import('./hair.js')]);
+  if (!String(globalThis.__tabardO12Off || '').includes('skull')) hairMod.rigidSkull(bodyMesh);   // O12: the back of the skull rides the Head bone like the hair shell and head items
   await step();
   [layers.face, layers.hair] = await Promise.all([faceMod.createFace(ctxLayer), hairMod.createHair(ctxLayer)]);
   let faceVersion = 0;

@@ -38,6 +38,40 @@ const shapeCache = new Map(), hatCache = new Map(), MATS = new Map();
 let TEX = null, loaderP = null;
 
 /** The style table (data/hair.json), loaded once. */
+/**
+ * The back of the skull follows the head only (O12, 2026-12-05: on the woman's shaved styles a small triangle of skin
+ * showed at the back of the crown). The hair shell and every head item ride the Head bone rigidly, but the skin at the
+ * back of the skull carries a few % neck weight (the woman's 3–6 %), and in every clip that moved it up to 4.6 mm out
+ * of the head's frame — through a buzz shell lying 5 mm over the bind-pose scalp. Here, once per body geometry: every
+ * vertex in the back half of the head that is at least 60 % Head-weighted is ramped toward 100 % Head (full from 90 %),
+ * the other weights scaled down to match. The face (front half, and the face layer over it) keeps its weights, so the
+ * face layer can never part from the face. Safe to run more than once (a weight already at 1 stays 1).
+ */
+const rigidDone = new WeakSet();
+export function rigidSkull(mesh) {
+  const g = mesh?.geometry, si = g?.attributes.skinIndex, sw = g?.attributes.skinWeight;
+  if (!si || !sw || rigidDone.has(g)) return 0;
+  rigidDone.add(g);
+  const hb = mesh.skeleton.bones.findIndex(b => b.name === 'Head'); if (hb < 0) return 0;
+  const pos = g.attributes.position, W = new Float32Array(pos.count);
+  let z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < pos.count; i++) {
+    for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hb) W[i] += sw.getComponent(i, k);
+    if (W[i] > 0.5) { const z = pos.getZ(i); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  }
+  // the mesh's own frame is the bind pose (Y up, the face toward +Z): the back half of the head lies behind its middle
+  const zc = (z0 + z1) / 2, smooth = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  let n = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const w = W[i]; if (w < 0.6 || w >= 0.9999 || pos.getZ(i) > zc) continue;
+    const w2 = w + (1 - w) * smooth((w - 0.6) / 0.3), f = (1 - w2) / (1 - w);
+    for (let k = 0; k < 4; k++) sw.setComponent(i, k, si.getComponent(i, k) === hb ? sw.getComponent(i, k) / w * w2 : sw.getComponent(i, k) * f);
+    n++;
+  }
+  sw.needsUpdate = true;
+  return n;
+}
+
 export async function hairStyles(at) {
   if (!STYLES) STYLES = fetch(at('data/hair.json')).then(r => r.json());
   return STYLES;
@@ -178,22 +212,27 @@ async function gltf(THREE, url) {
 }
 /** A head item's inner surface as seen from inside the skull (same grid as the scalp). Cached per body + prop. */
 async function hatShape(ctx, shape, propId) {
-  const key = ctx.body + '|' + propId;
+  // O12: the hat AS WORN when tabard.js can say (ctx.wornHead: its nape flare, crown room and shoulder drape change the
+  // file's shape — the Bangs' nape hair went 29 mm through the draped back of the Felt hat); else the file
+  const worn = ctx.wornHead?.(propId) || null;
+  const key = ctx.body + '|' + propId + (worn ? '|' + worn.map(w => w.geo.uuid).join(',') : '');
   if (!hatCache.has(key)) hatCache.set(key, (async () => {
     const { THREE, D } = ctx;
-    const sock = D.sockets[ctx.body]?.[propId]?.[0]; if (!sock) return null;
-    const g = await gltf(THREE, ctx.at(`models/props/${propId}.glb`));
-    g.scene.updateMatrixWorld(true);
-    // prop -> Head bone frame: socket matrix · (+90° about X, the Y-up undo tabard.js applies) · node matrix
-    const toBone = new THREE.Matrix4().fromArray(sock.matrix).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
-    const toHead = shape.Minv.clone().multiply(toBone);
     const tri = [], v = new THREE.Vector3();
-    g.scene.traverse(m => {
-      if (!m.isMesh) return;
-      const mm = toHead.clone().multiply(m.matrixWorld), pos = m.geometry.attributes.position;
-      const idx = m.geometry.index ? m.geometry.index.array : [...Array(pos.count).keys()];
+    const add = (geo, mm) => {
+      const pos = geo.attributes.position, idx = geo.index ? geo.index.array : [...Array(pos.count).keys()];
       for (const i of idx) { v.fromBufferAttribute(pos, i).applyMatrix4(mm); tri.push(v.x, v.y, v.z); }
-    });
+    };
+    if (worn) for (const w of worn) add(w.geo, shape.Minv.clone().multiply(w.toBone));   // mesh -> Head bone -> head space
+    else {
+      const sock = D.sockets[ctx.body]?.[propId]?.[0]; if (!sock) return null;
+      const g = await gltf(THREE, ctx.at(`models/props/${propId}.glb`));
+      g.scene.updateMatrixWorld(true);
+      // prop -> Head bone frame: socket matrix · (+90° about X, the Y-up undo tabard.js applies) · node matrix
+      const toBone = new THREE.Matrix4().fromArray(sock.matrix).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+      const toHead = shape.Minv.clone().multiply(toBone);
+      g.scene.traverse(m => { if (m.isMesh) add(m.geometry, toHead.clone().multiply(m.matrixWorld)); });
+    }
     const R = radialGrid(Float32Array.from(tri), false);
     // err on the safe side at the hat's edges (a brim, an ear flap is thinner than the 5° grid): grow the covered
     // area by two grid steps (10°), each new cell taking its nearest known neighbour's distance
@@ -825,7 +864,7 @@ export async function createHair(ctx) {
   const S = await hairStyles(at);
   const shape = headShape(ctx);
   const head = bones.Head;
-  let mesh = null, cur = null, headId = null, hat = null, version = 0, dyn = null, trimmed = 0;
+  let mesh = null, cur = null, headId = null, headSig = "", hat = null, version = 0, dyn = null, trimmed = 0;
   const Mh = shape.M, MhInv = shape.Minv;
   const _w = new THREE.Matrix4(), _l = new THREE.Matrix4(), _v = new THREE.Vector3(), _hm = new THREE.Matrix4();
 
@@ -1088,8 +1127,8 @@ export async function createHair(ctx) {
       cur = next; await build();
     },
     /** The head item now worn (or null): picks the hair's version under it (data/items.json `hair` rule). */
-    setHead(id) {
-      id = id || null; if (id === headId) return api.ready; headId = id;
+    setHead(id, sig = '') {   // sig: the worn item's geometry (O12: a re-fit when its shape changes, e.g. the drape)
+      id = id || null; if (id === headId && sig === headSig) return api.ready; headId = id; headSig = sig;
       api.ready = build(); return api.ready;
     },
     ready: Promise.resolve(),

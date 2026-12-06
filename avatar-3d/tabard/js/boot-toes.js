@@ -27,7 +27,7 @@ export function coversToes(item) {
  * pos: Float32Array (xyz), index: Uint16/32Array, toeW: Float32Array (0..1, the toe bones' summed weight per vertex),
  * up: the up axis index (1 = y up, the three.js / glTF frame). Returns { pos, moved } (moved = vertex count changed).
  */
-export function bootFootPositions(pos, index, toeW, { up = 1, rounds = 40, lambda = 0.55, mu = -0.58, maxMove = 0.02, maxIn = 0.005, normal = null } = {}) {
+export function bootFootPositions(pos, index, toeW, { up = 1, rounds = 40, lambda = 0.55, mu = -0.58, maxMove = 0.02, maxIn = 0.005, normal = null, hull = 0 } = {}) {
   const n = pos.length / 3;
   // weld by position (UV seams split vertices; they must move together)
   const key = new Map(), weld = new Int32Array(n), reps = [];
@@ -88,6 +88,43 @@ export function bootFootPositions(pos, index, toeW, { up = 1, rounds = 40, lambd
     if (l > maxMove) for (let c = 0; c < 3; c++) P[3 * w + c] = P0[3 * w + c] + (P[3 * w + c] - P0[3 * w + c]) * maxMove / l;
   } };
   for (let r = 0; r < rounds; r++) { step(lambda); if (mu) step(mu); outward(); }
+  // O12 (owner 2026-12-05: the woman's boots still showed a faint two-lobe toe from some angles): seen from above, a boot's
+  // toe box is the CONVEX outline of the toes, but the smoothed toes kept a step between the big toe's point and the
+  // smaller toes. `hull` (metres): per foot, the top-view convex hull of the toe points; a toe point on the outline (its
+  // normal facing the hull edge) that lies inside the hull by up to `hull` moves out onto it, then a few smoothing rounds.
+  const fw = up === 1 ? 2 : 1, sd = 0;                      // forward = z (the glTF / three.js frame), side = x
+  const toHull = () => {
+    for (const side of [-1, 1]) {
+      const ws = live.filter(w => Math.sign(P[3 * w + sd]) === side && k[w] > 0.3);
+      if (ws.length < 4) continue;
+      const pts = ws.map(w => [P[3 * w + sd], P[3 * w + fw]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo = [], hi = [];
+      for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+      for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+      const H = lo.slice(0, -1).concat(hi.slice(0, -1));   // counter-clockwise
+      for (const w of live) {
+        if (Math.sign(P[3 * w + sd]) !== side || !(k[w] > 0)) continue;
+        const x = P[3 * w + sd], z = P[3 * w + fw];
+        let best = Infinity, qx = 0, qz = 0, inside = true;
+        for (let i = 0; i < H.length; i++) {
+          const a = H[i], b = H[(i + 1) % H.length], ex = b[0] - a[0], ez = b[1] - a[1], L2 = ex * ex + ez * ez || 1e-12;
+          if (ex * (z - a[1]) - ez * (x - a[0]) < 0) inside = false;
+          const t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / L2)), px = a[0] + ex * t, pz = a[1] + ez * t, d = Math.hypot(x - px, z - pz);
+          if (d < best) { best = d; qx = px; qz = pz; }
+        }
+        if (!inside || best > hull || best < 1e-5) continue;
+        const nx = N0[3 * w + sd], nz = N0[3 * w + fw], nl = Math.hypot(nx, nz) || 1, face = (nx * (qx - x) + nz * (qz - z)) / (nl * best);
+        if (face < 0.3 || nz / nl < 0.25) continue;          // not on the front outline facing that edge (the top, the sole, the inner side)
+        const f = k[w] * Math.min(1, (face - 0.3) / 0.4);
+        P[3 * w + sd] += (qx - x) * f; P[3 * w + fw] += (qz - z) * f;
+      }
+    }
+  };
+  if (hull > 0) {   // a few rounds of: onto the hull, then smooth; the last step is onto the hull (a convex line stays smooth)
+    for (let r = 0; r < 4; r++) { toHull(); for (let q = 0; q < 4; q++) { step(lambda * 0.6); if (mu) step(mu * 0.6); } }
+    toHull();
+  }
   // the sole stays on the ground: nothing drops below the lowest point it had
   let floor = Infinity; for (const w of live) floor = Math.min(floor, P0[3 * w + up]);
   for (const w of live) if (P[3 * w + up] < Math.min(P0[3 * w + up], floor + 0.002)) P[3 * w + up] = Math.min(P0[3 * w + up], Math.max(P[3 * w + up], floor));
@@ -109,12 +146,17 @@ export function toeWeights(mesh) {
   return out;
 }
 
-const CACHE = new WeakMap();   // the body's own geometry -> its boot-foot copy
+const CACHE = new WeakMap();   // the body's own geometry -> Map(params -> its boot-foot copy)
+/** O12: per body, extra boot-foot settings (bootFootPositions options): the woman's toe box is made convex from above.
+ *  BOOT_FOOT.off = true uses the O11 settings for every body (before shots). */
+export const BOOT_PARAMS = { female: { hull: 0.012 } };
 /** The boot-foot copy of a skinned body mesh's geometry (THREE passed in: games bring their own three). */
-export function bootGeometry(THREE, mesh, base = mesh.geometry) {
-  let g = CACHE.get(base);
+export function bootGeometry(THREE, mesh, base = mesh.geometry, body = '') {
+  const opts = BOOT_FOOT.off ? {} : (BOOT_PARAMS[body] || {}), ck = JSON.stringify(opts);
+  let per = CACHE.get(base); if (!per) CACHE.set(base, per = new Map());
+  let g = per.get(ck);
   if (g) return g;
-  const { pos } = bootFootPositions(base.attributes.position.array, base.index?.array, toeWeights({ geometry: base, skeleton: mesh.skeleton }), { normal: base.attributes.normal?.array });
+  const { pos } = bootFootPositions(base.attributes.position.array, base.index?.array, toeWeights({ geometry: base, skeleton: mesh.skeleton }), { normal: base.attributes.normal?.array, ...opts });
   g = new THREE.BufferGeometry();
   for (const [name, attr] of Object.entries(base.attributes)) g.setAttribute(name, attr);   // shared: uv, skin, colours, brand
   g.setIndex(base.index);
@@ -141,6 +183,6 @@ export function bootGeometry(THREE, mesh, base = mesh.geometry) {
   if (base.boundingSphere) g.boundingSphere = base.boundingSphere.clone();
   if (base.boundingBox) g.boundingBox = base.boundingBox.clone();
   g.userData = { ...base.userData, bootFoot: true };
-  CACHE.set(base, g);
+  per.set(ck, g);
   return g;
 }

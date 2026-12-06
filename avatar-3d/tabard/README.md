@@ -1,5 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **O12 leftovers (2026-12-05):** the woman's shaved styles no longer show a skin triangle at the back of the crown (the
+> back of the skull now follows the head bone like the hair: `js/hair.js rigidSkull`). Hoods, mail coifs, great helms and
+> many hats sat 1–5 cm inside the shoulders and upper back (the old check could not see it); every head item's lower part
+> is now draped over the shoulders as they stand in the clips (`js/hat-nape.js drapeHem`, a baked depth field per body in
+> `data/hat-nape.json`): 88 → 8 item × body over 1.5 mm, worst 49.7 → 4.5 mm. The Nightjar wrap got room at the woman's
+> crown. Bangs, Bob and Wolf cut no longer drop their fringe across the face under a cap. The woman's boot toe box is one
+> convex shape from above (toe-front notch 5.2 → 0 mm), and the dark lines painted between the toes are filled from the leather
+> round them on 168 of her boot paintings (`tools/toe_paint.py`). Shots `shots/leftovers-1205/`. How: WORKFLOW §2ab.
+
 > **Belts on the waistline + boot toes (2026-12-05, owner O11):** the woman's farm, town and trade trousers are painted
 > up to her natural waist, so belts built for the hips rode under the jeans' top. Each outfit now carries the belt up
 > onto its painted waistline, narrowed to stay snug there (`data/waist-seat.json`, measured by `tests/qa-waist.mjs`, a

@@ -1,0 +1,16 @@
+{
+  "name": "deepmark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deepmark: top-down action RPG on Oathwild's rules. The page is served by the playground; this package is the co-op room server (authoritative Node + WebSocket: rooms of 1-4 heroes, Oathwild's sim per place — js/net/hub.js, js/net/room.js).",
+  "author": "Radley Sustaire",
+  "scripts": {
+    "start": "node server/main.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:net": "node --test tests/net.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

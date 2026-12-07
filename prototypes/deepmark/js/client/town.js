@@ -23,8 +23,8 @@ import { createTown, townFromSettlement, makeRoster, createTownLife } from '../.
 import { loadTrades, dressFor } from '../../../../avatar-3d/tabard/js/trades.js';
 import { loadTabardData } from '../../../../avatar-3d/tabard/js/tabard.js';
 import { OATHWILD_SCHEDULE, OATHWILD_CLIP, townClock } from '../../../oathwild/js/world/townsfolk.js';
-import { planTown, lineDist } from '../rules/town.js';
-import { createTownWalk } from '../rules/townwalk.js';
+import { lineDist } from '../rules/town.js';
+import { simTown } from '../rules/sim-place.js';
 import { startPlace } from './play.js';
 import { seeThrough } from './camera.js';
 
@@ -52,7 +52,8 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   progress('Walking into Millbridge', 0.12);
   const { hk, TOWN } = await townKit(app);
   const seed = app.worldSeed || 1;
-  const plan = planTown(TOWN, seed, hk.styles);
+  const S0 = simTown(TOWN, hk.styles, { worldSeed: seed, arrive });
+  const plan = S0.plan;
   const root = new THREE.Group(); root.name = 'millbridge';
   view.scene.add(root);
   // ---------------------------------------------------------------- the houses, streets, bridge (House Kit)
@@ -75,13 +76,7 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   biome.traverse(o => { if (o.name === 'biome ground') o.userData.dmNoSee = true; });
   seeThrough(built.group); seeThrough(biome);
   // ---------------------------------------------------------------- the walk
-  const half = plan.stream.width / 2;
-  const walk = createTownWalk({
-    bounds: plan.walkBounds, boxes: plan.layout.boxes, circles: plan.biome.colliders, groundAt: plan.groundAt,
-    water: plan.wet, decks: plan.layout.bridges,
-  });
-  const where = plan.arrive[arrive] || plan.arrive.new;
-  const st = walk.standAt(where.at[0], where.at[1]);
+  const { walk, where, st } = S0;
   // ---------------------------------------------------------------- the view's air: a clear late morning
   const fog = view.scene.fog, keepFog = { near: fog.near, far: fog.far };
   fog.near = 70; fog.far = 190;
@@ -149,7 +144,7 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   return {
     kind: 'town', name: plan.name, zone: { id: 'millbridge', name: 'The Greywater Reach' }, seed, safe: true, plan, built,
     walk, sees: (p, q) => walk.sees(p, q), towards: (u, p) => walk.towards(u, p),
-    start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why,
+    start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why, sim: S0,
     npcs, spots, folk,
     /** The ground under a point, for footsteps (round D4): the bridge's stones, the stream, a street or the square, else grass. */
     groundKind(x, z) { if (walk.y(x, z) > plan.groundAt(x, z) + 0.15) return 'stone'; if (plan.wet(x, z)) return 'water'; return plan.bare(x, z) ? 'gravel' : 'grass'; },

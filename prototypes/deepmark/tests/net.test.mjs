@@ -1,0 +1,185 @@
+// Deepmark round D6 — co-op: the room server through real sockets (join / leave, the leader, sync, reconnect) and the room
+// itself (party scaling, personal loot, shared XP, the same place as the page builds).
+//   node --test prototypes/deepmark/tests/net.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import WebSocket from 'ws';
+import { startServer } from '../server/main.mjs';
+import { bootDeepmark } from '../js/rules/boot.js';
+import { createHero } from '../js/rules/hero.js';
+import { ensureTrip } from '../js/rules/journey.js';
+import { createRoom, cleanChar } from '../js/net/room.js';
+import { partyScale, simDungeon } from '../js/rules/sim-place.js';
+import { parseFrame, inputOf } from '../js/net/protocol.js';
+import { makeRng } from '../../oathwild/js/rules/farhold.js';
+import { die } from '../../oathwild/js/rules/combat.js';
+
+const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const { rules, D } = await bootDeepmark({ seed: 7 });
+const data = { purposes: J('../../../dungeonkit/data/purposes.json'), fields: J('../data/fields.json'), styles: J('../../../housekit/data/styles.json'), TOWN: J('../data/town.json') };
+const hero = (cls, name, seed = 1) => { const c = createHero(rules, D, { cls, name }, makeRng(seed)); c.dm.worldSeed = 4242; ensureTrip(c, data.TOWN); return c; };
+const seeded = s => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+
+/** A room with every message kept per member. */
+function roomOf(seed = 9) {
+  const box = new Map();
+  const R = createRoom({ rules, D, data, code: 'TEST', worldSeed: 4242, rand: seeded(seed), send: (id, m) => { if (!box.has(id)) box.set(id, []); box.get(id).push(m); } });
+  return { R, box, of: (id, t) => (box.get(id) || []).filter(m => m.t === t) };
+}
+
+test('party scaling is data: a party of n gives monsters 1 + 0.7(n-1) health and 1 + 0.15(n-1) damage; one hero is exactly x1', () => {
+  assert.deepEqual(partyScale(D, 1), { hp: 1, dmg: 1 });
+  const p2 = partyScale(D, 2), p4 = partyScale(D, 4), p9 = partyScale(D, 9);
+  assert.equal(p2.hp, 1 + D.world.party.hpPerPlayer); assert.equal(p4.dmg, 1 + 3 * D.world.party.dmgPerPlayer);
+  assert.deepEqual(p9, p4, 'capped at the party size');
+  // the same dungeon (same seed) filled for one hero and for three: every monster stronger by the share
+  const solo = roomOf(5), trio = roomOf(5);
+  solo.R.add({ char: hero('warrior', 'Solo') });
+  for (const [c, n] of [['warrior', 'A'], ['mage', 'B'], ['cleric', 'C']]) trio.R.add({ char: hero(c, n) });
+  solo.R.go(solo.R.leader(), { kind: 'dungeon', zone: 'millbridge' }); trio.R.go(trio.R.leader(), { kind: 'dungeon', zone: 'millbridge' });
+  assert.equal(solo.R.place().spec.seed, trio.R.place().spec.seed, 'same seed (same rand)');
+  const hp = R => [...R.place().world.units.values()].filter(u => u.kind === 'monster').map(u => u.maxHp);
+  const a = hp(solo.R), b = hp(trio.R);
+  assert.equal(a.length, b.length); assert.ok(a.length > 5);
+  const k = partyScale(D, 3).hp;
+  for (let i = 0; i < a.length; i++) assert.ok(Math.abs(b[i] - a[i] * k) <= k + 1, `monster ${i}: ${a[i]} → ${b[i]}`);
+});
+
+test('the server builds the same dungeon the page builds from the place message (same tiles, same way in)', () => {
+  const { R, of } = roomOf(3);
+  const a = R.add({ char: hero('rogue', 'Ash') });
+  R.go(a, { kind: 'dungeon', zone: 'millbridge' });
+  const pm = of(a, 'place').at(-1);
+  const page = simDungeon(D, data.purposes, { zone: pm.spec.zone, n: 0, seed: pm.spec.seed });
+  const S = R.place().S;
+  assert.equal(page.Dg.plan.name, S.Dg.plan.name);
+  assert.deepEqual([page.arrive.x, page.arrive.z], [S.arrive.x, S.arrive.z]);
+  assert.equal(JSON.stringify(page.Dg.plan.grid?.cells ?? page.Dg.walk.cols), JSON.stringify(S.Dg.plan.grid?.cells ?? S.Dg.walk.cols));
+});
+
+test('only the leader chooses where the party goes; the next in line leads when the leader leaves; a full party says so', () => {
+  const { R, of } = roomOf();
+  const a = R.add({ char: hero('warrior', 'A') }), b = R.add({ char: hero('mage', 'B') });
+  assert.equal(R.leader(), a);
+  assert.deepEqual(R.go(b, { kind: 'dungeon', zone: 'millbridge' }), { err: 'leader' });
+  assert.equal(R.place().spec.kind, 'town');
+  assert.deepEqual(R.go(a, { kind: 'dungeon', zone: 'nowhere' }), { err: 'zone' });
+  assert.ok(R.go(a, { kind: 'fields', zone: 'mill-fields', arrive: 'town' }).ok);
+  assert.equal(of(b, 'place').at(-1).spec.zone, 'mill-fields', 'everyone is told');
+  R.remove(a);
+  assert.equal(R.leader(), b);
+  R.add({ char: hero('druid', 'C') }); R.add({ char: hero('bard', 'D') }); R.add({ char: hero('shaman', 'E') });
+  assert.deepEqual(R.add({ char: hero('ranger', 'F') }), { err: 'full' });
+  assert.equal(cleanChar(rules, D, { name: 'x' }), null, 'a hero with no class is refused');
+});
+
+test('personal loot: each hero who helped gets their own drops (sent only to them), the gold of one roll split; XP goes to everyone near', () => {
+  const { R, box, of } = roomOf(11);
+  const a = R.add({ char: hero('warrior', 'A', 1) }), b = R.add({ char: hero('mage', 'B', 2) });
+  R.go(a, { kind: 'dungeon', zone: 'millbridge' });
+  const p = R.place();
+  R.ready(a, p.no); R.ready(b, p.no);
+  assert.ok(p.started, 'the sim starts when both pages have built the place');
+  const W = p.world, ha = W.units.get(a), hb = W.units.get(b);
+  let gotA = 0, gotB = 0, kills = 0;
+  for (const m of [...W.units.values()].filter(u => u.kind === 'monster').slice(0, 12)) {
+    // both heroes stand by it, only A hits it
+    ha.x = m.x + 1; ha.z = m.z; hb.x = m.x - 1.5; hb.z = m.z;
+    m.tappers.add(a);
+    R.step();                                   // (a step of the fight: the room adds everyone near to its helpers)
+    if (!m.alive) continue;
+    ha.x = m.x + 1; ha.z = m.z; hb.x = m.x - 1.5; hb.z = m.z;
+    box.get(a).length = 0; box.get(b).length = 0;
+    die(W, m, ha); kills++;
+    R.step();
+    const da = of(a, 'drops'), db = of(b, 'drops');
+    if (da.length) gotA++;
+    if (db.length) gotB++;
+    if (da.length && db.length) {
+      assert.equal(da[0].gold, db[0].gold, 'the gold is split evenly');
+      const ia = da[0].items.map(i => i.id), ib = db[0].items.map(i => i.id);
+      assert.ok(!ia.some(id => ib.includes(id)), 'nobody gets the other hero\'s items');
+    }
+    assert.ok(of(b, 'ev').some(e => e.e.some(x => x.t === 'xp' && x.who === b)), `B (never hit it) shares the XP of kill ${kills}`);
+    assert.ok(!of(b, 'ev').some(e => e.e.some(x => x.t === 'xp' && x.who === a)), 'A\'s XP is told to A only');
+    assert.ok(!of(a, 'ev').some(e => e.e.some(x => x.t === 'loot')), 'no shared corpse window');
+  }
+  assert.ok(gotA >= 3 && gotB >= 3, `both heroes find loot (${gotA}, ${gotB} of ${kills})`);
+});
+
+test('the protocol refuses strange frames and keeps inputs bounded', () => {
+  assert.ok(parseFrame('{"t":"in","q":1,"mx":1,"evil":2}').bad);
+  assert.ok(parseFrame('{"t":"go","kind":"town","zone":"' + 'x'.repeat(50) + '"}').bad);
+  assert.ok(parseFrame('nope').bad);
+  const i = inputOf({ mx: 3, mz: 4, ax: 0, az: 2, atk: true, cs: 1, cat: [1, 0, 2] });
+  assert.deepEqual(i.move, { x: 0.6, z: 0.8 }); assert.deepEqual(i.aim.dir, [0, 0, 1]); assert.equal(i.cast.slot, 1);
+});
+
+// ------------------------------------------------------------------ through a real server
+function client(port) {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
+  const msgs = [], waiters = [];
+  ws.on('message', d => { const m = JSON.parse(d.toString()); msgs.push(m); for (const w of [...waiters]) if (w.f(m)) { waiters.splice(waiters.indexOf(w), 1); w.res(m); } });
+  const C = {
+    ws, msgs,
+    open: () => new Promise((res, rej) => { ws.once('open', res); ws.once('error', rej); }),
+    send: m => ws.send(JSON.stringify(m)),
+    wait: (f, ms = 8000) => { const hit = msgs.find(f); if (hit) return Promise.resolve(hit); return new Promise((res, rej) => { const w = { f, res }; waiters.push(w); setTimeout(() => rej(new Error('timed out waiting')), ms); }); },
+    next: (f, ms = 8000) => new Promise((res, rej) => { const w = { f, res }; waiters.push(w); setTimeout(() => rej(new Error('timed out waiting')), ms); }),
+    close: () => new Promise(res => { ws.once('close', res); ws.close(); }),
+  };
+  return C;
+}
+
+test('real server: create, join by code, both in Millbridge, inputs move the hero for both, leave, reconnect with the same hero', async () => {
+  const srv = await startServer({ port: 0, quiet: true, redeem: null });
+  try {
+    const A = client(srv.port); await A.open();
+    A.send({ t: 'hello', v: 1 });
+    const wa = await A.wait(m => m.t === 'welcome');
+    A.send({ t: 'create', char: hero('warrior', 'Aldric') });
+    const ra = await A.wait(m => m.t === 'room');
+    const pa = await A.wait(m => m.t === 'place');
+    assert.equal(pa.spec.kind, 'town'); assert.match(ra.code, /^[A-Z]{4}$/);
+    const B = client(srv.port); await B.open();
+    B.send({ t: 'hello', v: 1 }); await B.wait(m => m.t === 'welcome');
+    B.send({ t: 'join', code: ra.code.toLowerCase(), char: hero('mage', 'Brenna', 2) });
+    const pb = await B.wait(m => m.t === 'place');
+    assert.equal(pb.no, pa.no, 'the same place');
+    await A.wait(m => m.t === 'room' && m.members.length === 2);
+    A.send({ t: 'ready', no: pa.no }); B.send({ t: 'ready', no: pb.no });
+    const s0 = await A.next(m => m.t === 's' && m.run === 1);
+    const me0 = s0.u.find(r => r[0] === pa.you);
+    for (let q = 1; q <= 20; q++) A.send({ t: 'in', q, mx: 1, mz: 0, ax: 1, az: 0 });
+    await new Promise(r => setTimeout(r, 700));
+    const sB = await B.next(m => m.t === 's' && m.ack >= 0);
+    const seenByB = sB.u.find(r => r[0] === pa.you);
+    assert.ok(seenByB, 'B sees A');
+    assert.ok(Math.hypot(seenByB[1] - me0[1], seenByB[2] - me0[2]) > 0.5, `A moved and B saw it (${me0[1]} → ${seenByB[1]})`);
+    const sA = await A.next(m => m.t === 's');
+    assert.equal(sA.ack, 20, 'A\'s inputs acknowledged');
+    assert.ok(sA.i == null || !sA.i[pa.you] || sA.i[pa.you].k === 'player');
+    // A's line drops; A comes back with the same token and takes the same hero back
+    await A.close();
+    await B.wait(m => m.t === 'room' && m.members.some(x => x.away));
+    const A2 = client(srv.port); await A2.open();
+    A2.send({ t: 'hello', v: 1, token: wa.token });
+    const w2 = await A2.wait(m => m.t === 'welcome');
+    assert.equal(w2.back, ra.code, 'the server says which party still holds my seat');
+    A2.send({ t: 'join', code: w2.back, char: hero('warrior', 'Aldric') });
+    const p2 = await A2.wait(m => m.t === 'place');
+    assert.equal(p2.you, pa.you, 'the same hero');
+    await B.wait(m => m.t === 'room' && m.members.length === 2 && !m.members.some(x => x.away));
+    // B leaves: A is alone and still leads
+    B.send({ t: 'leave' });
+    await B.wait(m => m.t === 'left');
+    const r3 = await A2.wait(m => m.t === 'room' && m.members.length === 1);
+    assert.equal(r3.leader, pa.you);
+    // a wrong code is said plainly
+    B.send({ t: 'join', code: 'ZZZZ', char: hero('mage', 'Brenna', 2) });
+    const e = await B.wait(m => m.t === 'err');
+    assert.match(e.msg, /No party with the code ZZZZ/);
+    await A2.close(); await B.close();
+  } finally { await srv.stop(); }
+});

@@ -22,11 +22,8 @@ import { buildBiome, tickGrass } from '../../../../biomekit/js/kit.js';
 import { createCropField } from '../../../../biomekit/js/crops.js';
 import { createWind } from '../../../../treekit/js/kit.js';
 import { createWaterWorld, createWaterView } from '../../../../waterkit/js/kit.js';
-import { spawnMonster } from '../../../oathwild/js/rules/combat.js';
-import { planFields } from '../rules/fields.js';
 import { lineDist } from '../rules/town.js';
-import { createTownWalk } from '../rules/townwalk.js';
-import { planSpawns, limitReach } from '../rules/spawns.js';
+import { simFields, populateFields } from '../rules/sim-place.js';
 import { zoneOf, zoneState, dungeonOf } from '../rules/zones.js';
 import { startPlace } from './play.js';
 import { seeThrough, SEE } from './camera.js';
@@ -35,6 +32,10 @@ const url = p => new URL(p, import.meta.url);
 let fieldsData = null, stylesP = null, mouthP = null;
 /** How each zone's loading screen starts (round D5: every act-1 zone). */
 const WALK_IN = { 'mill-fields': 'Walking out into the fields', rookwood: 'Walking into Rookwood', bleakmoor: 'Climbing onto the moor', cragpass: 'Climbing to the pass', 'broken-keep': 'Coming down to the Broken Keep' };
+/** Which act-1 zones are open for this hero (the props that change when a way opens). */
+export const fieldsOpen = (D, char, fieldsData) => Object.fromEntries(Object.keys(fieldsData).filter(k => !k.startsWith('_')).map(k => [k, zoneState(D, char, k).state === 'open']));
+/** The fields' data (data/fields.json), loaded once. */
+export const loadFieldsData = async () => (fieldsData ??= await fetch(url('../../data/fields.json')).then(r => r.json()));
 export const walkInText = zone => WALK_IN[zone] || 'Walking on';
 /** The ground's own name for footsteps (round D5): the forest floor in Rookwood, gravel and rock in the pass, else grass. */
 const GROUND = { rookwood: 'forest', cragpass: 'gravel' };
@@ -68,10 +69,11 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   stylesP ??= fetch(url('../../../../housekit/data/styles.json')).then(r => r.json());
   const hk = app.hk, STYLES = await stylesP;
   // the same fields every visit for this hero (their world seed); the packs come back each visit
-  const seed = ((app.worldSeed || 1) * 31 + 7) >>> 0;
-  // what is open decides a prop or two (the fallen trees on the Mill Fields' east road give way once Rookwood opens)
-  const open = Object.fromEntries(Object.keys(fieldsData).filter(k => !k.startsWith('_')).map(k => [k, zoneState(D, char, k).state === 'open']));
-  const F = planFields(fieldsData, D, zone, seed, STYLES, { open });
+  // what is open decides a prop or two (the fallen trees on the Mill Fields' east road give way once Rookwood opens) — in
+  // a co-op room the leader's (app.net.open), so every client plans the same fields as the room server
+  const open = app.netOpen || fieldsOpen(D, char, fieldsData);
+  const S0 = simFields(D, { fields: fieldsData, styles: STYLES }, { zone, worldSeed: app.worldSeed || 1, open, arrive });
+  const { F, seed } = S0;
   const root = new THREE.Group(); root.name = 'fields';
   view.scene.add(root);
   progress('Mending the fences', 0.2);
@@ -111,9 +113,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   seeThrough(built.group); seeThrough(biome); seeThrough(wood);
   if (camp) seeThrough(camp.group);
   // ---------------------------------------------------------------- the walk
-  const walk = createTownWalk({ bounds: F.walkBounds, boxes: F.layout.boxes, circles: [...F.biome.colliders, ...F.wood.colliders], groundAt: F.groundAt, water: F.wet, decks: F.layout.bridges });
-  const where = F.arrive[arrive] || F.arrive.town;
-  const st = walk.standAt(where.at[0], where.at[1]);
+  const { walk, where, st } = S0;
   const fog = view.scene.fog, keepFog = { near: fog.near, far: fog.far };
   const air = F.air, keepAir = { fog: fog.color.clone(), hemi: view.hemi.color.clone(), hemiG: view.hemi.groundColor.clone(), sun: view.sun.intensity, hemiK: view.hemi.intensity, exp: view.renderer.toneMappingExposure, bg: view.scene.background?.isColor ? view.scene.background.clone() : null };
   fog.near = air?.near ?? 70; fog.far = air?.far ?? 190;
@@ -154,7 +154,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   return {
     kind: 'fields', name: F.name, zone: { id: zone, name: Z?.actName || F.name, index: Z?.index ?? 0 }, zoneId: zone, seed, safe: false, plan: F, built,
     walk, sees: (p, q2) => walk.sees(p, q2), towards: (u, p) => walk.towards(u, p),
-    start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why,
+    start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why, sim: S0,
     named: new Map(),                                         // (round D5) the named elites' unit ids → their names
     npcs: F.camp ? [{ id: F.camp.npc.id, talk: F.camp.npc.talk, name: F.camp.npc.name, job: F.camp.npc.job, x: walk.standAt(F.camp.npc.x, F.camp.npc.z).x, z: walk.standAt(F.camp.npc.x, F.camp.npc.z).z, face: F.camp.npc.face, body: { kind: 'tabard', ...F.camp.npc.body } }] : [], spots,
     /** The ground under a point, for footsteps (round D4): the brook, a bridge's planks, the road / path, else grass or forest floor. */
@@ -165,25 +165,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
       return GROUND[zone] || 'grass';
     },
     /** The packs along the road (spawns.js: nobody at or in sight of the way in; elites capped over a new hero). */
-    populate(world) {
-      world.walkable = (x, z) => walk.walkable(x, z);
-      world.sight = (m, t, r) => Math.hypot(t.x - m.x, t.z - m.z) <= r && walk.sees(m, t);
-      world.steer = (u, p) => walk.towards(u, p);
-      let monsters = 0;
-      const at = { x: st.x, z: st.z };
-      for (const sp of planSpawns(D, F.packs, { arrive: at, heroLevel: char.level || 1, firstZone: (Z?.index ?? 0) === 0, sees: (p, q2) => walk.sees(p, q2) })) {
-        const { pack: pk, member: m } = sp;
-        const p = walk.standAt(m.at[0], m.at[1]);
-        const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
-        if (!u) continue;
-        limitReach(D, u);
-        if (m.name) { u.name = m.name; u.dmNamed = true; this.named.set(u.id, m.name); }       // (round D5: its fall is noted on the hero — the next zone, a quest)
-        u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
-        u.facing = Math.atan2(at.x - p.x, at.z - p.z);
-        monsters++;
-      }
-      return { bossId: null, monsters };
-    },
+    populate(world, { party = 1 } = {}) { return populateFields(world, D, S0, { heroLevel: char.level || 1, party, named: this.named }); },
     update(dt, me) {
       wt += dt;
       // a wood's roof of leaves opens round the hero (round D4); the open fields need none

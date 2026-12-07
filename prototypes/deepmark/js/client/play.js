@@ -9,27 +9,20 @@
 //   const P = await startDescent(app, { char, zone, n, seed, progress })
 //   P.frame(dt)   P.input   P.state()   P.dispose()
 import * as THREE from 'three';
-import { createWorld, addPlayer, spawnMonster, step as simStep, refreshPlayer, respawnPlayer } from '../../../oathwild/js/rules/combat.js';
+import { createWorld, addPlayer, step as simStep, refreshPlayer, respawnPlayer } from '../../../oathwild/js/rules/combat.js';
 import { castRow, barFor } from '../../../oathwild/js/rules/classes.js';
 import { spellRow, targetKind } from '../../../oathwild/js/rules/spells.js';
 import { sheetOf } from '../../../oathwild/js/rules/sheet.js';
 import { telegraphFill } from '../../../oathwild/js/rules/telegraphs.js';
-import { buildKitDungeon } from '../../../oathwild/js/world/dungeon/kit.js';
-import { dungeonAI } from '../../../oathwild/js/world/dungeon/place.js';
-import { lineOfSight } from '../../../oathwild/js/world/dungeon/sight.js';
 import { createDungeonView } from '../../../oathwild/js/client/render/dungeon-draw.js';
 import { createActors } from '../../../oathwild/js/client/render/actors.js';
 import { createFx } from '../../../oathwild/js/client/render/fx.js';
 import { createSpellLook } from '../../../oathwild/js/client/render/spell-look.js';
 import { createMoves } from '../../../oathwild/js/client/render/moves.js';
 import { createSwings } from '../../../oathwild/js/client/render/swings.js';
-import { buildDungeon, compactPlan } from '../../../../dungeonkit/js/dungeon.js';
-import { validateDungeon } from '../../../../dungeonkit/js/validate.js';
-import { makeDungeon } from '../rules/briefs.js';
-import { dungeonOf, placeOf, depthScale } from '../rules/zones.js';
+import { simDungeon, populateDungeon } from '../rules/sim-place.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
-import { planSpawns, limitReach } from '../rules/spawns.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
 import { createDrops } from './drops.js';
 import { createFoeLook } from './foes.js';
@@ -65,15 +58,10 @@ async function renderKit(app) {
  */
 async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, depth = null, progress = () => {} }) {
   const { D, view, T } = app;
-  // a depth of the endless deep (PLAN §8, a later round): the same generator, levels from depthScale, no ceiling
-  const deep = depth ? depthScale(D, depth) : null;
-  const tpls = Object.keys(D.themes.templates);
-  const row = deep ? { template: tpls[depth % tpls.length], levels: [deep.level, deep.level + 1], floors: 3, rooms: 5 } : dungeonOf(D, zone, n);
-  const Z = deep ? { id: 'deep', name: `${D.world.endless.name}, depth ${depth}` } : placeOf(D, zone);
+  // the plan, the walk, the way in: js/rules/sim-place.js (the co-op room server builds the same one from the same seed)
+  const S0 = simDungeon(D, await purposes(), { zone, n, seed, depth });
+  const { made, row, Z, Dg, walk } = S0;
   progress(row.template === 'barrow' ? 'Opening the barrow' : row.template === 'caverns' ? 'Finding the way into the caves' : 'Digging the cellars', 0.15);
-  const made = makeDungeon(D, { buildDungeon, validateDungeon, purposes: await purposes() }, row.template, { seed, levels: row.levels, floors: row.floors, rooms: row.rooms, bossStep: D.world.bossStep, actBoss: !!row.actBoss });
-  const Dg = buildKitDungeon(compactPlan(made.plan));
-  const walk = Dg.walk;
   app.walk = walk;
   const W = { dungeon: Dg };
   progress('Lighting the torches', 0.35);
@@ -93,10 +81,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const air = made.brief.air;
   view.afterWeather = () => { baseAfter(); fogKeep(); if (air) { if (air.fog) { view.scene.fog.color.set(air.fog); if (view.scene.background?.isColor) view.scene.background.set(air.fog); } if (air.fill) view.hemi.color.set(air.fill); if (air.fillGround) view.hemi.groundColor.set(air.fillGround); } view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = app.phone ? T.lookExposurePhone : T.lookExposure; };
   progress('Waking the monsters', 0.6);
-  const main = Dg.plan.entrances.find(e => !e.collapsed) || Dg.plan.entrances[0];
-  const arrive = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 6, main.at[1] + Math.cos(main.facing || 0) * 6);
-  const firstZone = !deep && (Z?.index ?? 0) === 0;
-  const sees = (p, q) => lineOfSight(walk, p, q);
+  const main = S0.main, sees = S0.sees, deep = S0.deep;
   // the scout at the door (the talk window, with both portraits)
   // a captive a quest asks you to free (round D5, data/quests.json `free`): bound beside the strongest pack below the
   // first floor (never by the boss), freed by walking up to her (E / a tap)
@@ -111,33 +96,12 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
   return {
     kind: 'dungeon', name: made.plan.name, zone: Z, owner: zone, template: row.template, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
-    walk, sees, safe: false, start: { x: arrive.x, z: arrive.z },
-    towards(u, p) {
-      if (sees(u, p)) return p;
-      const f = Dg.pather.flowTo(p);
-      return (f && Dg.pather.nextStep(f, u)) || p;
-    },
+    walk, sees, safe: false, start: { x: S0.arrive.x, z: S0.arrive.z }, sim: S0,
+    towards: S0.towards,
     npcs: [{ id: 'scout', talk: 'scout', name: 'Tess the scout', x: scoutAt.x, z: scoutAt.z, face: (main.facing || 0) + Math.PI, body: { kind: 'tabard', job: 'hunter', sex: 'female', age: 'middle', outfit: 'leather' } }, ...captiveOf()],
     /** Who stands where (js/rules/spawns.js): nobody at the way in or in sight of it, elites never far over a new hero in
      *  the first zone, packScale shares; the sim does not run until the loading screen is gone (begin()). */
-    populate(world) {
-      Object.assign(world, dungeonAI(W));
-      world.walkable = (x, z) => walk.walkable(x, z);
-      let bossId = null, monsters = 0;
-      for (const sp of planSpawns(D, Dg.encounters.packs, { arrive, heroLevel: char.level || 1, firstZone, sees, deep })) {
-        const { pack: pk, member: m } = sp;
-        const p = walk.standAt(m.at[0], m.at[1]);
-        const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
-        if (!u) continue;
-        limitReach(D, u);                         // notices and shoots only from about what the screen shows (owner 2026-12-06)
-        if (m.name) u.name = m.name;
-        u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
-        u.facing = m.facing || 0;
-        if (pk.kind === 'boss' && m.rank === 'boss') bossId = u.id;
-        monsters++;
-      }
-      return { bossId, monsters };
-    },
+    populate(world, { party = 1 } = {}) { return populateDungeon(world, D, S0, { heroLevel: char.level || 1, party }); },
     update(dt, me) { dv.update(dt, me ? { x: me.x, z: me.z } : null); },
     dispose() { dv.dispose(); dv.root.removeFromParent(); view.afterWeather = null; app.walk = null; },
   };

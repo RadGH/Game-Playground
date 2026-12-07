@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+    "id": "2026-12-06-lighter-forests",
+    "date": "2026-12-06",
+    "title": "Smoother woods on Medium and Low",
+    "items": [
+      "Trees behind you or out of sight are no longer drawn, and trees far away are drawn as a lighter copy of themselves — the same shape and colour, with fewer leaf bunches. Up close nothing changes.",
+      "Small bushes and saplings far in the distance drop out of the picture sooner; big trees still reach the horizon.",
+      "Only trees whose shadows you can actually see cast them, and the fallen leaves under the trees are drawn only near you.",
+      "Medium graphics take about a fifth less work from your graphics card in Larkford and the Vale, High about a sixth to a quarter less, and Low is lighter too, so mid-range PCs run cooler and steadier."
+    ]
+  },
+  {
     "id": "2026-12-06-touch",
     "date": "2026-12-06",
     "title": "Steadier touch on phones",

@@ -244,5 +244,12 @@ export async function makeLeafPiles(list, { season = 'autumn', quality = 'medium
     m.receiveShadow = true; m.castShadow = false; m.computeBoundingSphere(); m.name = 'leaf piles ' + k; group.add(m);
     triangles += geo.index.count / 3 * items.length;
   }
-  return { group, stats: { piles: list.length, meshes: group.children.length, triangles }, dispose() { group.removeFromParent(); for (const g of geos.values()) g.dispose(); } };
+  // the leaf-by-leaf litter carpets (64 m pieces, one draw each) only near the camera: a 0.2 m leaf is a few pixels at
+  // 80 m, and 150 pieces are 150 draws (Oathwild P3 2026-12-06). update(cameraPosition, far): pieces past far are hidden
+  const chunks = group.children.filter(m => m.name.startsWith('leaf litter'));
+  const update = (at, far = 0) => {
+    if (!far || !at) return;
+    for (const m of chunks) { const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - at.x, b.center.z - at.z) - b.radius < far; }
+  };
+  return { group, update, stats: { piles: list.length, meshes: group.children.length, triangles }, dispose() { group.removeFromParent(); for (const g of geos.values()) g.dispose(); } };
 }

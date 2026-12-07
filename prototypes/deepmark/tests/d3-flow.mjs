@@ -154,17 +154,17 @@ for (const dev of devs) {
   await page.waitForTimeout(400);
   check(r, await page.evaluate(() => (window.deepmark.play.char.dm.trip.waystones || []).includes('mill-fields')), 'the fields waystone is found');
   await shot('13-fields-waystone');
-  // back to Millbridge by the waystone (the game's own question)
+  // back to Millbridge by the waystone (round D4: the waystone opens the world map as the travel screen)
   page.evaluate(() => window.deepmark.useWaystone('mill-fields')).catch(() => {});
-  await page.waitForSelector('.gdlg', { timeout: 5000 }); await page.waitForTimeout(700);   // (the dialog's tap guard: lessons 86)
-  await page.locator('.gdlg button', { hasText: 'Travel to Millbridge' }).click();
+  await page.waitForSelector('.dm-mapwin [data-travel="millbridge"]', { timeout: 8000 }); await page.waitForTimeout(500);
+  await page.locator('.dm-mapwin [data-travel="millbridge"]').click();
   await page.waitForFunction(() => window.gameEye.state().play?.kind === 'town' && window.deepmark.play.started(), null, { timeout: 300000 });
   check(r, true, 'the fields waystone brought the hero to Millbridge');
   await page.waitForTimeout(1200);
   await shot('14-town-by-waystone');
   page.evaluate(() => window.deepmark.useWaystone('millbridge')).catch(() => {});
-  await page.waitForSelector('.gdlg', { timeout: 5000 }); await page.waitForTimeout(700);   // (the dialog's tap guard: lessons 86)
-  await page.locator('.gdlg button', { hasText: 'Travel to the Mill Fields' }).click();
+  await page.waitForSelector('.dm-mapwin [data-travel="mill-fields"]', { timeout: 8000 }); await page.waitForTimeout(500);
+  await page.locator('.dm-mapwin [data-travel="mill-fields"]').click();
   await page.waitForFunction(() => window.gameEye.state().play?.kind === 'fields' && window.deepmark.play.started(), null, { timeout: 300000 });
   const P2 = await page.evaluate(() => { const P = window.deepmark.play, w = P.place.spots.find(s => s.id === 'waystone'); return Math.round(Math.hypot(P.hero.x - w.x, P.hero.z - w.z)); });
   check(r, P2 < 8, `Millbridge's waystone brought the hero to the fields waystone (${P2} m)`);

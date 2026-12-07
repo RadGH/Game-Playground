@@ -1,0 +1,15 @@
+{
+ "device": "iPhone 13 (WebKit)",
+ "steps": [
+  {
+   "step": "title",
+   "ms": 2574
+  },
+  {
+   "step": "Millbridge in play",
+   "ms": 59770
+  }
+ ],
+ "importMapFirst": true,
+ "errors": []
+}

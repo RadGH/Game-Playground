@@ -1,0 +1,84 @@
+=== d4-flow.mjs
+ok   desktop the Mill Fields has a barrow mound with a door
+ok   desktop walked up to the barrow (1.1 m)
+ok   desktop down into the barrow (The Hollow Mound)
+ok   desktop the way out says where it goes (Climb out to The Mill Fields)
+ok   desktop climbed out by the mound (81.8,-7.2)
+ok   desktop the fallen trees are cut and stacked by the road
+ok   desktop Rookwood: worst frame 20 ms in 4 s (4014 ms)
+ok   desktop Rookwood packs at levels 4, 5 (14 monsters, 241 trees)
+ok   desktop an elite in Rookwood (Root Caller, Brown Bear, Mother Bramble)
+ok   desktop the Rookwood waystone is found
+ok   desktop the map: 6 stops, here = Rookwood, 3 later
+ok   desktop travel by waystone: 2 places to go
+ok   desktop travelled to Millbridge from the map
+ok   desktop the level-up card names what opened (Level 3 A skill point to spend · attribute points on your sheet NEW SKILLS Shield Bash Charge Shield Wall (passive) NEW )
+ok   desktop the skills window shows 6 passives
+ok   desktop a point in a passive; its card shows rank 1 and the rank-2 preview
+ok   desktop the ring card compares both rings and asks which to replace (Replace ring Swift Enchanted Ring of Regeneration | Replace second ring Enchanted Ring of Vitality)
+ok   desktop ring 2 replaced, ring 1 kept
+ok   desktop a card over the floor piece (Sharp Masterwork Sword of Vitality Rare Sword · item level 14 +48% enhanced damage Sword: +15% criti)
+ok   desktop four volume sliders, surroundings set to 0.3
+ok   desktop footsteps by ground (step:gravel)
+ok   desktop pick-up by rarity, gold, windows (gold, pickup.magic, window.open, ui.click, window.close)
+ok   desktop no console errors (0)
+ok   phone the Mill Fields has a barrow mound with a door
+ok   phone walked up to the barrow (1.1 m)
+ok   phone down into the barrow (The Hollow Mound)
+ok   phone the way out says where it goes (Climb out to The Mill Fields)
+ok   phone climbed out by the mound (81.8,-7.2)
+ok   phone the fallen trees are cut and stacked by the road
+ok   phone Rookwood: worst frame 19 ms in 4 s (4016 ms)
+ok   phone Rookwood packs at levels 4, 5 (14 monsters, 241 trees)
+ok   phone an elite in Rookwood (Root Caller, Brown Bear, Mother Bramble)
+ok   phone the Rookwood waystone is found
+ok   phone the map: 6 stops, here = Rookwood, 3 later
+ok   phone travel by waystone: 2 places to go
+ok   phone travelled to Millbridge from the map
+ok   phone the level-up card names what opened (Level 3 A skill point to spend · attribute points on your sheet NEW SKILLS Shield Bash Charge Shield Wall (passive) NEW )
+ok   phone the skills window shows 6 passives
+ok   phone a point in a passive; its card shows rank 1 and the rank-2 preview
+ok   phone the ring card compares both rings and asks which to replace (Replace ring Swift Enchanted Ring of Regeneration | Replace second ring Enchanted Ring of Vitality)
+ok   phone ring 2 replaced, ring 1 kept
+ok   phone a card over the floor piece (Sharp Masterwork Sword of Vitality Rare Sword · item level 14 +48% enhanced damage Sword: +15% criti)
+ok   phone four volume sliders, surroundings set to 0.3
+ok   phone footsteps by ground (step:gravel)
+ok   phone pick-up by rarity, gold, windows (gold, pickup.magic, window.open, ui.click, window.close)
+ok   phone no console errors (0)
+exit 0
+=== d3-flow.mjs
+ok   desktop Odile the enchanter stands in Millbridge
+ok   desktop a magic dagger broke into dust (0 → 2)
+ok   desktop breaking a rare piece asks first
+ok   desktop no answer, nothing broken
+ok   desktop a line added to the wand (3 → 4 lines)
+ok   desktop the ring went into the strongbox
+ok   desktop the character sheet opens
+ok   desktop a toast beside an open window: waits
+ok   desktop the waiting toast shows once the window closes
+ok   desktop in the Mill Fields with 18 monsters
+ok   desktop a fight in the fields: {"killed":3,"dead":false,"hp":71}
+ok   desktop the fields waystone is found
+exit 1
+=== town-flow.mjs
+desktop 13 / 13 checks errors 0 []
+phone 13 / 13 checks errors 0 []
+exit 0
+=== look.mjs
+desktop frames {"frames":181,"worst":17,"median":16.7}
+desktop 0 errors
+phone frames {"frames":181,"worst":17,"median":16.7}
+phone 0 errors
+exit 0
+=== webkit-load.mjs
+ok   {"device":"iPhone 13 (WebKit)","steps":[{"step":"title","ms":2574},{"step":"Millbridge in play","ms":59770}],"importMapFirst":true,"errors":[]}
+exit 0
+=== first-play.mjs --start rookwood --label d4
+d4 rookwood desktop {"frames":1201,"worst":17,"over250":0,"over100":0,"median":16.7,"hitEarly":0,"portraits":{"renders":14,"ms":1240.3999999165535,"last":28.3,"max":513.9},"loadSeconds":14.8,"errors":[],"start":"rookwood"}
+d4 rookwood phone {"frames":1201,"worst":17,"over250":0,"over100":0,"median":16.7,"hitEarly":0,"portraits":{"renders":14,"ms":1218.9999999403954,"last":34.7,"max":493},"loadSeconds":12,"errors":[],"start":"rookwood"}
+exit 0
+=== first-play.mjs --start barrow --label d4
+d4 barrow desktop {"frames":1201,"worst":17,"over250":0,"over100":0,"median":16.7,"hitEarly":0,"portraits":{"renders":25,"ms":1771.6000000238419,"last":24,"max":490.2},"loadSeconds":12.2,"errors":[],"start":"barrow"}
+d4 barrow phone {"frames":1201,"worst":17,"over250":0,"over100":0,"median":16.7,"hitEarly":0,"portraits":{"renders":25,"ms":1805.1000000238419,"last":20.7,"max":493.2},"loadSeconds":10.6,"errors":[],"start":"barrow"}
+exit 0
+ALLDONE

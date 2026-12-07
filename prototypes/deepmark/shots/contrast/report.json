@@ -1,111 +1,7 @@
 {
- "at": "2026-12-07T00:21:02.043Z",
+ "at": "2026-12-07T04:53:56.263Z",
  "min": 3,
  "runs": {
-  "desktop": {
-   "places": {
-    "fields": {
-     "cam": {
-      "span": 28.6,
-      "fov": 34,
-      "distance": 28.06,
-      "exposure": 1
-     },
-     "measured": 45,
-     "worst": {
-      "def": "cave_bat",
-      "mode": "after",
-      "spot": 0,
-      "at": [
-       8.8,
-       -3.2
-      ],
-      "px": 400,
-      "body": 0.6699,
-      "floor": 0.3242,
-      "contrast": 1.92
-     },
-     "worstBefore": {
-      "def": "bandit_chief",
-      "mode": "before",
-      "spot": 0,
-      "at": [
-       8.8,
-       -3.2
-      ],
-      "px": 2402,
-      "body": 0.1661,
-      "floor": 0.1771,
-      "contrast": 1.05
-     },
-     "low": [],
-     "missing": [],
-     "kinds": {
-      "road_thug": {
-       "before": 1.24,
-       "after": 2.28
-      },
-      "bandit_crossbow": {
-       "before": 1.92,
-       "after": 2.17
-      },
-      "shrine_cultist": {
-       "before": 2.85,
-       "after": 1.97
-      },
-      "cutpurse": {
-       "before": 2.24,
-       "after": 2.22
-      },
-      "barn_rat": {
-       "before": 2.02,
-       "after": 2.22
-      },
-      "bandit_chief": {
-       "before": 1.05,
-       "after": 2.25
-      },
-      "goblin_warrior": {
-       "before": 1.2,
-       "after": 2.35
-      },
-      "goblin_sneak": {
-       "before": 1.84,
-       "after": 2.29
-      },
-      "goblin_shaman": {
-       "before": 1.49,
-       "after": 2.3
-      },
-      "earth_elemental": {
-       "before": 1.7,
-       "after": 2.29
-      },
-      "cave_bat": {
-       "before": 4.73,
-       "after": 1.92
-      },
-      "bridge_troll": {
-       "before": 1.15,
-       "after": 2.32
-      },
-      "goblin_warchief": {
-       "before": 1.23,
-       "after": 2.28
-      },
-      "vale_wolf": {
-       "before": 3.16,
-       "after": 2.22
-      },
-      "field_scarecrow": {
-       "before": 1.67,
-       "after": 2.15
-      }
-     }
-    }
-   },
-   "errors": []
-  },
   "phone": {
    "places": {
     "fields": {
@@ -115,95 +11,67 @@
       "distance": 32.94,
       "exposure": 1
      },
-     "measured": 45,
+     "measured": 21,
      "worst": {
-      "def": "shrine_cultist",
+      "def": "barn_rat",
       "mode": "after",
-      "spot": 2,
+      "spot": 1,
       "at": [
-       4.3,
-       3.3
+       3.3,
+       -3.7
       ],
-      "px": 247,
-      "body": 0.6188,
-      "floor": 0.2843,
-      "contrast": 2
+      "px": 135,
+      "body": 0.2642,
+      "floor": 0.2796,
+      "contrast": 1.05,
+      "edge": 0.0038,
+      "edgeC": 6.12
      },
      "worstBefore": {
-      "def": "goblin_warrior",
+      "def": "field_scarecrow",
       "mode": "before",
       "spot": 0,
       "at": [
        8.8,
        -3.2
       ],
-      "px": 67,
-      "body": 0.0768,
-      "floor": 0.1153,
-      "contrast": 1.3
+      "px": 423,
+      "body": 0.1099,
+      "floor": 0.2696,
+      "contrast": 2,
+      "edge": 0.0583,
+      "edgeC": 2.95
      },
      "low": [],
      "missing": [],
      "kinds": {
-      "road_thug": {
-       "before": 2.18,
-       "after": 2.22
+      "barn_rat": {
+       "before": 2.04,
+       "after": 1.05
       },
-      "bandit_crossbow": {
-       "before": 2.76,
-       "after": 2.15
-      },
-      "shrine_cultist": {
-       "before": 3.14,
-       "after": 2
+      "vale_wolf": {
+       "before": 3.43,
+       "after": 1.22
       },
       "cutpurse": {
        "before": 2.96,
-       "after": 2.19
+       "after": 1.51
       },
-      "barn_rat": {
-       "before": 2.04,
-       "after": 2.19
+      "road_thug": {
+       "before": 2.27,
+       "after": 1.23
       },
-      "bandit_chief": {
-       "before": 1.66,
-       "after": 2.24
-      },
-      "goblin_warrior": {
-       "before": 1.3,
-       "after": 2.26
-      },
-      "goblin_sneak": {
-       "before": 2.84,
-       "after": 2.21
-      },
-      "goblin_shaman": {
-       "before": 2.1,
-       "after": 2.27
-      },
-      "earth_elemental": {
-       "before": 2.12,
-       "after": 2.25
-      },
-      "cave_bat": {
-       "before": 1.3,
-       "after": 2.1
-      },
-      "bridge_troll": {
-       "before": 1.51,
-       "after": 2.3
-      },
-      "goblin_warchief": {
-       "before": 2.34,
-       "after": 2.21
-      },
-      "vale_wolf": {
-       "before": 3.49,
-       "after": 2.16
+      "bristleback": {
+       "before": 3.85,
+       "after": 1.37
       },
       "field_scarecrow": {
-       "before": 1.93,
-       "after": 2.17
+       "before": 2,
+       "after": 1.22
+      },
+      "bandit_crossbow": {
+       "before": 2.97,
+       "after": 1.38
       }
      }
     }

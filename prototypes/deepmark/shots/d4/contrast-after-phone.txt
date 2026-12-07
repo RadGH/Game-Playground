@@ -1,0 +1,19 @@
+phone cellar {"cam":{"span":14,"fov":58.6,"distance":27,"exposure":1.65},"measured":57,"worst":["shrine_cultist",3.21],"worstBefore":["shrine_cultist",1.01],"low":0,"missing":[]}
+phone cellar arrow {"arrows":[{"id":"m1","x":340,"y":439,"opacity":1}],"foeOnScreen":false,"bars":0}
+phone cavern {"cam":{"span":14,"fov":58.6,"distance":27,"exposure":1.65},"measured":57,"worst":["shrine_cultist",3.71],"worstBefore":["cave_bat",1.01],"low":0,"missing":[]}
+phone cavern arrow {"arrows":[{"id":"m1","x":340,"y":411,"opacity":1}],"foeOnScreen":false,"bars":0}
+phone town outline vs ground (worst, median): 1.59 4.49 · body minus ground (worst, median): -0.154 -0.015
+phone town {"cam":{"span":17.1,"fov":58.6,"distance":32.94,"exposure":1},"measured":57,"worst":["bandit_chief",1.01],"worstBefore":["shrine_cultist",1.04],"low":17,"missing":[]}
+note (no monster ever walks in town): town: 17 spots under 3:1 (or +0.3) (road_thug, bandit_crossbow, shrine_cultist, cutpurse, bandit_chief, goblin_warrior, goblin_sneak, goblin_shaman, earth_elemental, cave_bat, bridge_troll, goblin_warchief, skeleton_warrior, barrow_ghoul, the_sexton, named_dead)
+phone fields outline vs ground (worst, median): 2.57 6.05 · body minus ground (worst, median): -0.226 -0.141
+phone fields {"cam":{"span":17.1,"fov":58.6,"distance":32.94,"exposure":1},"measured":60,"worst":["cave_bat",1.07],"worstBefore":["named_dead",1.32],"low":1,"missing":[]}
+phone rookwood outline vs ground (worst, median): 2.73 3.44 · body minus ground (worst, median): 0.235 0.356
+phone rookwood {"cam":{"span":17.1,"fov":58.6,"distance":32.94,"exposure":1.22},"measured":72,"worst":["thornmere_wolf",2.04],"worstBefore":["bridge_troll",1],"low":1,"missing":[]}
+phone barrow {"cam":{"span":14,"fov":58.6,"distance":27,"exposure":1.65},"measured":57,"worst":["shrine_cultist",2.62],"worstBefore":["cutpurse",1.01],"low":14,"missing":[]}
+phone barrow arrow {"arrows":[{"id":"m1","x":340,"y":440,"opacity":1}],"foeOnScreen":false,"bars":0}
+phone ERRORS [
+  'fields: 1 spots under 3:1 (or +0.3) (cave_bat)',
+  'rookwood: 1 spots under 3:1 (or +0.3) (skeleton_archer)',
+  'barrow: 14 spots under 3:1 (bandit_crossbow, shrine_cultist, cutpurse, goblin_warrior, goblin_sneak, goblin_shaman, crypt_zombie, the_sexton)'
+]
+exit 1

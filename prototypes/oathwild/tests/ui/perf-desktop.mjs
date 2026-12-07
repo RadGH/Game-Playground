@@ -73,7 +73,7 @@ async function measure(page) {
     const direct = () => { r.setRenderTarget(null); r.render(scene, view.camera); };
     const variants = {
       full: { draw: orig },
-      noShadow: { draw: orig, pre() { r.shadowMap.autoUpdate = false; }, post() { r.shadowMap.autoUpdate = true; } },
+      noShadow: { draw: orig, pre() { this.se = view.shadowEvery; view.shadowEvery = 1; this.au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; }, post() { view.shadowEvery = this.se ?? 1; r.shadowMap.autoUpdate = this.au; } },
       noPost: { draw: direct },
       noGrass: { draw: orig, h: 'grass' }, noTrees: { draw: orig, h: 'trees' }, noActors: { draw: orig, h: 'actors' }, noKit: { draw: orig, h: 'kit' },
       // the shadow map at 3/4 of its size (what a smaller High map would save)
@@ -102,6 +102,33 @@ async function measure(page) {
         noTreeFar: hideW('trees', o => !!o.userData.far), noTreeNear: hideW('trees', o => !o.userData.far), noFarBark: hideW('trees', o => !!o.userData.far && o.userData.part === 'bark'), noFarTufts: hideW('trees', o => !!o.userData.far && o.userData.part === 'tuft'),
         // the forest's live numbers (treekit/js/forest-lod.js options): what a nearer cut-off / no ordering would give
         ...Object.fromEntries([['treesOff', { off: true }], ['farMax220', { farMax: 220 }], ['farMax160', { farMax: 160 }], ['farMax120', { farMax: 120 }], ['size0', { sizeCull: 0 }], ['size20', { sizeCull: 20 }], ['near40', { near: 40 }]].map(([n, set]) => [n, { draw: orig, async: true, pre() { const f = app.worldView?.trees?.forest; if (!f) return; this.old = { ...f.options }; Object.assign(f.options, set); f.update({ camera: view.camera, shadowCamera: r.shadowMap.enabled ? view.sun.shadow.camera : null, shadowBox: r.shadowMap.enabled ? view.sun.shadow.camera.right : 0, force: true }); }, post() { const f = app.worldView?.trees?.forest; if (!f || !this.old) return; Object.assign(f.options, this.old); f.update({ camera: view.camera, shadowCamera: r.shadowMap.enabled ? view.sun.shadow.camera : null, shadowBox: r.shadowMap.enabled ? view.sun.shadow.camera.right : 0, force: true }); } }])),
+        // P3b: the near-detail budget (render/near-budget.js) at other sizes, people's shadow reach, the shadow map drawn
+        // every second frame. Each waits for the Tabard fades (0.3 s) with the game drawing before it is timed.
+        ...Object.fromEntries([2, 4, 6, 99].map(n => ['near' + n, { draw: orig, async pre() { const t = app.actors?.tune; if (!t) return; this.old = t.max; this.oa = t.always; t.max = n; if (n === 99) t.always = 99; for (let i = 0; i < 40; i++) await raf(); }, async post() { const t = app.actors?.tune; if (!t || this.old == null) return; t.max = this.old; t.always = this.oa; for (let i = 0; i < 40; i++) await raf(); } }])),
+        ...Object.fromEntries([['shadowShare6', 0.6], ['shadowShare4', 0.4], ['shadowShare25', 0.25]].map(([n, v]) => [n, { draw: orig, async pre() { const t = app.actors?.tune; if (!t) return; this.old = t.shadowShare; t.shadowShare = v; for (let i = 0; i < 24; i++) await raf(); }, async post() { const t = app.actors?.tune; if (!t) return; t.shadowShare = this.old; for (let i = 0; i < 24; i++) await raf(); } }])),
+        // P3b: whose bodies cost what — my own hero, the far meshes, the other near bodies
+        ...(() => {
+          const bodies = () => { const me = app.play.meState(), out = { me: null, far: [], near: [] }; let best = 1e9; const p = new THREE.Vector3();
+            scene.traverse(o => { if (!/^tabard-(male|female)$/.test(o.name) || !visible(o)) return; o.getWorldPosition(p); const d = Math.hypot(p.x - me.x, p.z - me.z); let far = false; o.traverse(m => { if (m.name === 'tabard-far' && m.visible) far = true; }); if (d < best) { if (out.me) (out.meFar ? out.far : out.near).push(out.me); best = d; out.me = o; out.meFar = far; } else (far ? out.far : out.near).push(o); });
+            return out; };
+          const hideL = pick => ({ draw: orig, pre() { this.l = [].concat(pick(bodies())).filter(Boolean); this.l.forEach(o => { o.visible = false; }); }, post() { this.l.forEach(o => { o.visible = true; }); } });
+          return { noMe: hideL(b => b.me), noFarPeople: hideL(b => b.far), noNearPeople: hideL(b => b.near) };
+        })(),
+        // P3b: far people's bones sent every frame (no hold on the frames their clip does not step)
+        noHold: { draw: orig, async pre() { this.L = (await import('../../avatar-3d/tabard/js/lod.js')).LOD_HOLD; if (this.L) this.L.on = false; for (let i = 0; i < 3; i++) await raf(); }, post() { if (this.L) this.L.on = true; } },
+        // P3b probes: what a far person costs — its bones (skeleton never re-sent), its own material + atlas (all far
+        // people drawn with the first one's), being drawn while behind the camera (culled by a 1.5 m sphere)
+        ...(() => {
+          const farList = () => { const l = []; scene.traverse(o => { if (o.isSkinnedMesh && o.name === 'tabard-far' && visible(o)) l.push(o); }); return l; };
+          return {
+            farSkelFrozen: { draw: orig, pre() { this.l = farList().map(o => [o.skeleton, o.skeleton.update]); this.l.forEach(([sk]) => { sk.update = () => {}; }); }, post() { this.l.forEach(([sk, u]) => { sk.update = u; }); } },
+            farOneMat: { draw: orig, pre() { const l = farList(); this.l = l.map(o => [o, o.material]); l.forEach(o => { o.material = l[0].material; }); }, post() { this.l.forEach(([o, m]) => { o.material = m; }); } },
+            farCull: { draw: orig, pre() { this.l = farList(); this.l.forEach(o => { o.frustumCulled = true; o.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.5); }); this.n = 0; }, post() { this.l.forEach(o => { o.frustumCulled = false; }); } },
+          };
+        })(),
+        // the game's shadow cadence (view.shadowEvery, P3b) set to 2 / 1 for the time of the variant (older builds: by hand)
+        shadowEvery2: { draw() { if (!('shadowEvery' in view)) r.shadowMap.needsUpdate = (this.n = (this.n || 0) + 1) % 2 === 1; orig(); }, pre() { this.se = view.shadowEvery; this.au = r.shadowMap.autoUpdate; if ('shadowEvery' in view) view.shadowEvery = 2; else r.shadowMap.autoUpdate = false; }, post() { if ('shadowEvery' in view) view.shadowEvery = this.se; r.shadowMap.autoUpdate = this.au; } },
+        shadowEvery1: { draw: orig, pre() { this.se = view.shadowEvery; this.au = r.shadowMap.autoUpdate; if ('shadowEvery' in view) view.shadowEvery = 1; r.shadowMap.autoUpdate = true; }, post() { if ('shadowEvery' in view) view.shadowEvery = this.se; r.shadowMap.autoUpdate = this.au; } },
         noTreeShadow: noCast('trees'), noActorShadow: noCast('actors'), noKitShadow: noCast('kit'), noOtherShadow: noCast('other'), noGroundShadow: noCast('ground'),
       });
     }
@@ -109,7 +136,7 @@ async function measure(page) {
     const FR = ROUNDS > 1 ? 18 : 28, SKIP = ROUNDS > 1 ? 4 : 6;
     for (let round = 0; round < ROUNDS; round++) for (const [name, v] of Object.entries(variants)) {
       const hd = v.h ? hide(v.h) : null;
-      hd?.on(); v.pre?.();
+      hd?.on(); await v.pre?.();
       const qs = [], cpu = [];
       let calls = null, tris = null;
       view.render = () => {
@@ -125,7 +152,7 @@ async function measure(page) {
       };
       for (let i = 0; i < FR; i++) await raf();
       view.render = orig;
-      hd?.off(); v.post?.();
+      hd?.off(); await v.post?.();
       for (let i = 0; i < 4; i++) await raf();   // results land a frame or two later
       const ms = [];
       if (ext) {
@@ -149,7 +176,7 @@ async function measure(page) {
       grass: app.worldView?.grass?.stats ? { slots: app.worldView.grass.stats.slots, triangles: app.worldView.grass.stats.triangles } : null,
       meshes: by, raf: sum(iv), gpu: res,
       fpsCap: app.settings.fpsCap ?? null, renderScale: app.settings.renderScale ?? null, programs: r.info.programs?.length,
-      treeLod: app.worldView?.treeStats?.lod || null,
+      treeLod: app.worldView?.treeStats?.lod || null, people: app.actors?.stats?.() || null,
       // DETAIL: what the meshes no group claims are (top names, with their nearest named parent), drawn ones only
       otherNames: DETAIL ? (() => { const c = {}; scene.traverse(o => { if (!o.isMesh || !visible(o) || !['other', 'actors'].includes(groupOf(o))) return; let n = o.name || ''; for (let p = o; p && !n; p = p.parent) n = p.name || ''; const k = groupOf(o)[0] + ':' + (n || '?').replace(/[0-9.-]+/g, '#').slice(0, 40) + (o.isInstancedMesh ? ' [inst]' : ''); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 30); })() : null,
       // trees drawn now by size (tree height ≈ r / 0.6) and state: [near, far] per class
@@ -230,7 +257,7 @@ async function runDevice(tag, ctxOpts, tiers) {
       const row = { device: tag, tier, scene, ...m };
       results.push(row);
       log(`${tag} ${tier} ${scene}: ${m.calls} calls (${m.shadowCalls} shadow) ${(m.tris / 1000).toFixed(0)}k tris, ${m.render.join('x')} @${m.pixelRatio}, shadow ${m.shadow}, [${m.passes.join(' ')}], GPU ${m.gpu.full} ms (no shadow ${m.gpu.noShadow}, no post ${m.gpu.noPost}, no grass ${m.gpu.noGrass}, no trees ${m.gpu.noTrees}, no actors ${m.gpu.noActors}, no kit ${m.gpu.noKit}, shadow 3/4 ${m.gpu.shadow75}, 3x px ${m.gpu.x3pixels}), rAF p50 ${m.raf.p50}`);
-      if (DETAIL) log(`   detail: ${['treesOff', 'plus300', 'farCheap', 'farNoRecv', 'farMax220', 'farMax160', 'farMax120', 'size0', 'size20', 'near40', 'noTufts', 'noBark', 'noLeaf', 'noTreeFar', 'noFarBark', 'noFarTufts', 'noTreeNear', 'noTreeShadow', 'noActorShadow', 'noKitShadow', 'noOtherShadow', 'noGroundShadow'].map(k => `${k} ${(m.gpu.full - m.gpu[k]).toFixed(2)}`).join(', ')} | shadow ${m.shadowTrisK}k tris, by group [calls, k tris] ${JSON.stringify(m.shadowCallsBy)} | trees ${JSON.stringify(m.treeLod)} mix ${JSON.stringify(m.treeMix)}`);
+      if (DETAIL) log(`   detail: ${['treesOff', 'plus300', 'farCheap', 'farNoRecv', 'farMax220', 'farMax160', 'farMax120', 'size0', 'size20', 'near40', 'noTufts', 'noBark', 'noLeaf', 'noTreeFar', 'noFarBark', 'noFarTufts', 'noTreeNear', 'noTreeShadow', 'noActorShadow', 'noKitShadow', 'noOtherShadow', 'noGroundShadow', 'near2', 'near4', 'near6', 'near99', 'shadowShare6', 'shadowShare4', 'shadowShare25', 'shadowEvery2', 'shadowEvery1', 'noMe', 'noFarPeople', 'noNearPeople', 'noHold', 'farSkelFrozen', 'farOneMat', 'farCull'].map(k => `${k} ${(m.gpu.full - m.gpu[k]).toFixed(2)}`).join(', ')} | shadow ${m.shadowTrisK}k tris, by group [calls, k tris] ${JSON.stringify(m.shadowCallsBy)} | people ${JSON.stringify(m.people)} | trees ${JSON.stringify(m.treeLod)} mix ${JSON.stringify(m.treeMix)}`);
       if (DETAIL) log(`   other: ${JSON.stringify(m.otherNames)}`);
     }
     await page.close();

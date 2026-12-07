@@ -72,19 +72,19 @@ test('tierFromBench: the reference chip (RTX 3080 Ti) gets High; ~3x slower (a G
   assert.equal(tierFromBench({ benchMs: 5.5, hint: 'high' }).tier, 'high');
   const r = tierFromBench({ benchMs: 16.5, hint: 'medium' });
   assert.equal(r.tier, 'low', JSON.stringify(r.predicted));
-  assert.ok(r.predicted.medium > 16, 'Medium on a 1070-class chip ~18 ms after the P3 forest LOD (P2 ~23, was ~29): still over a 60-a-second frame');
+  assert.ok(r.predicted.medium > 14 && r.predicted.medium < 16.5, 'Medium on a 1070-class chip ~15.6 ms after P3b (P3 ~18, P2 ~23, was ~29): fits a 60-a-second frame, still over the 14 ms budget: the watch may step up');
   assert.equal(tierFromBench({ benchMs: 6.6, hint: 'medium' }).tier, 'high');            // a little slower than the reference: High fits (9.4 ms since P3)
   assert.equal(tierFromBench({ benchMs: 8.5, hint: 'medium' }).tier, 'high');            // ~1.5x slower: High fits since P3 (12.1 ms; was Medium)
   assert.equal(tierFromBench({ benchMs: 11, hint: 'medium' }).tier, 'medium');           // 2x slower: Medium (12 ms), High would be 15.6
-  assert.equal(tierFromBench({ benchMs: 6.6, hint: 'medium', pixels: 3840 * 2160 }).tier, 'low');   // the same chip at 4K
+  assert.equal(tierFromBench({ benchMs: 6.6, hint: 'medium', pixels: 3840 * 2160 }).tier, 'medium');   // the same chip at 4K: a step lower (Medium 13.7 ms since P3b; was Low)
   assert.equal(tierFromBench({ benchMs: 60, hint: 'medium' }).tier, 'low');
   // the bench lifts the hint at most one step; no bench = a step under the hint
   assert.equal(tierFromBench({ benchMs: 2, hint: 'low' }).tier, 'medium');
   assert.equal(tierFromBench({ benchMs: null, hint: 'high' }).tier, 'medium');
 });
-test('upCostFrom: Medium costs ~1.9x Low, High ~1.3x Medium (measured), nothing above High', () => {
-  assert.ok(Math.abs(upCostFrom('low') - 1.94) < 0.05);    // P3: Medium 6.0 / Low 3.1 (P2 2.2, before 2.49)
-  assert.ok(Math.abs(upCostFrom('medium') - 1.3) < 0.05);   // High 7.8 / Medium 6.0 (P2 1.35)
+test('upCostFrom: Medium costs ~1.7x Low, High ~1.5x Medium (measured), nothing above High', () => {
+  assert.ok(Math.abs(upCostFrom('low') - 1.68) < 0.05);    // P3b: Medium 5.2 / Low 3.1 (P3 1.94, P2 2.2, before 2.49)
+  assert.ok(Math.abs(upCostFrom('medium') - 1.5) < 0.05);   // High 7.8 / Medium 5.2 (P3 1.3, P2 1.35)
   assert.equal(upCostFrom('high'), Infinity);
 });
 test('the ladder: High → Medium → Low → Low at 75% (desktop, Auto scale only)', () => {

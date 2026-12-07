@@ -1,6 +1,7 @@
 // Tabard far LOD in the game (P2 2026-12-05): Larkford's square from the north road on desktop Medium + High and a
 // phone-sized page. Counts every Tabard body by its LOD level and camera distance (far ones must be past the tier's
-// line, near ones inside it + the band), their draws, and checks 0 page errors. Screenshots → shots/perf/lod-<device>-<tier>.png
+// line, near ones inside it + the band — P3b: or past the near budget, render/near-budget.js: at most max + slack near
+// beyond `always` m), their draws, and checks 0 page errors. Screenshots → shots/perf/lod-<device>-<tier>.png
 //   node prototypes/oathwild/tests/ui/lod-look.mjs [--base http://localhost:8401]
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, rmSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { chromium } from 'playwright';
+import { NEAR_BUDGET } from '../../js/client/render/near-budget.js';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), PORT = 8694;
@@ -41,7 +43,9 @@ for (const [device, ctxOpts, tier] of [['desktop', { viewport: { width: 1600, he
   await page.waitForTimeout(9000);   // townsfolk get their bodies (one a frame) and the far ones their far mesh (one a frame)
   await page.evaluate(() => { window.app.play.cam.setYaw(Math.PI); window.app.play.cam.setPitch(0.22); });
   await page.waitForTimeout(2500);
-  const r = await page.evaluate(() => {
+  // P3b: a body just (re)given by the town's body budget stays near ~0.4 s while its cloth settles, so a misplaced body
+  // counts only when it is still misplaced 1.5 s later (two looks, matched by actor)
+  const look = () => page.evaluate(() => {
     const cam = window.app.view.camera.position, out = [];
     window.app.view.scene.traverse(o => {
       if (!o.name?.startsWith('tabard-')) return;
@@ -53,16 +57,24 @@ for (const [device, ctxOpts, tier] of [['desktop', { viewport: { width: 1600, he
       const p = new o.position.constructor(); o.getWorldPosition(p);
       let level = 'near', draws = 0;
       o.traverse(m => { if (!m.isMesh) return; for (let q = m; q; q = q.parent) if (!q.visible) return; draws++; if (m.name === 'tabard-far') level = 'far'; });
-      out.push({ d: +Math.hypot(p.x - cam.x, p.z - cam.z).toFixed(1), level, draws, visible: (() => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; })() });
+      out.push({ id: o.parent?.name || '', d: +Math.hypot(p.x - cam.x, p.z - cam.z).toFixed(1), level, draws, visible: (() => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; })() });
     });
     return out.filter(x => x.visible).sort((a, b) => a.d - b.d);
   });
+  const r0 = await look();
+  await page.waitForTimeout(1500);
+  const r = await look();
   const far = { low: 25, medium: 30, high: 35 }[tier];
-  const wrongFar = r.filter(x => x.level === 'far' && x.d < far - 3 - 1), wrongNear = r.filter(x => x.level === 'near' && x.d > far + 2);
+  // P3b: a far body inside the line is right when it is past `always` m (the near budget sent it far early)
+  const B = NEAR_BUDGET[tier];
+  const was = (x, bad) => { const y = r0.find(q => q.id === x.id); return y && bad(y); };
+  const farBad = x => x.level === 'far' && x.d < Math.min(far - 3, B.always) - 1, nearBad = x => x.level === 'near' && x.d > far + 2;
+  const wrongFar = r.filter(x => farBad(x) && was(x, farBad)), wrongNear = r.filter(x => nearBad(x) && was(x, nearBad));
+  const overBudget = Math.max(0, r.filter(x => x.level === 'near' && x.d >= B.always + 1).length - (B.max + B.slack));
   const nearDraws = r.filter(x => x.level === 'near'), farDraws = r.filter(x => x.level === 'far');
-  const line = `${device} ${tier}: ${r.length} people drawn, ${nearDraws.length} near (${nearDraws.reduce((s, x) => s + x.draws, 0)} draws), ${farDraws.length} far (${farDraws.reduce((s, x) => s + x.draws, 0)} draws); far ones at ${farDraws.map(x => x.d).join(', ') || '-'} m; misplaced ${wrongFar.length + wrongNear.length}`;
+  const line = `${device} ${tier}: ${r.length} people drawn, ${nearDraws.length} near (${nearDraws.reduce((s, x) => s + x.draws, 0)} draws), ${farDraws.length} far (${farDraws.reduce((s, x) => s + x.draws, 0)} draws); far ones at ${farDraws.map(x => x.d).join(', ') || '-'} m; near ones at ${nearDraws.map(x => x.d).join(', ') || '-'} m; misplaced ${wrongFar.length + wrongNear.length}, over the near budget ${overBudget}`;
   console.log(line); rows.push(line);
-  if (wrongFar.length || wrongNear.length || farDraws.some(x => x.draws !== 1)) ok = false;
+  if (wrongFar.length || wrongNear.length || overBudget || farDraws.some(x => x.draws !== 1)) ok = false;
   await page.screenshot({ path: join(OUT, `lod-${device}-${tier}.png`) });
   await ctx.close();
 }

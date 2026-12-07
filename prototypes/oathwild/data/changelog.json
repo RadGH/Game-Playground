@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+    "id": "2026-12-07-lighter-town",
+    "date": "2026-12-07",
+    "title": "Lighter towns on Medium, and capes that flutter far away",
+    "items": [
+      "On Medium graphics only the few people nearest you are drawn in full detail at once; the rest of a busy square use their lighter faraway look a little sooner. Anyone standing close to you always keeps their full look.",
+      "On Medium the sun's shadows are redrawn every other frame, which takes noticeably less work from your graphics card. Buildings, trees and fields look the same; a running person's shadow moves a touch less smoothly.",
+      "People in the distance no longer look frozen: their capes, cloaks and long hair trail behind them as they run and swing when they stop or turn."
+    ]
+  },
+  {
     "id": "2026-12-06-lighter-forests",
     "date": "2026-12-06",
     "title": "Smoother woods on Medium and Low",

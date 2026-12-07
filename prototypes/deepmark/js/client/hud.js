@@ -1,5 +1,5 @@
 // Deepmark — what sits over the play area: the unit frames (the hero's and the target's, each with a portrait of the real
-// model — owner 2026-12-06), party frames waiting for co-op, the boss bar, the skill bar with keys / cooldowns / ranks,
+// model — owner 2026-12-06), the party frames' slot (filled by party.js in co-op, round D6), the boss bar, the skill bar with keys / cooldowns / ranks,
 // the healing draught, the experience bar, numbers that fly off hits, the level card, the fallen panel and the phone's
 // two sticks. HTML over the canvas; the corner buttons own their corners (lessons 15). Every number through
 // shared/format.js (lessons 1). The frames redraw only what changed (no per-frame DOM churn: lessons H3).
@@ -311,7 +311,7 @@ export function createHud(app) {
       if (!P) return;
       drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames();
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
-      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)); set('fallenp', w > 0 ? `You wake in Millbridge in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
+      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in Millbridge in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;
       if (document.body.dataset.dev !== app.device) document.body.dataset.dev = app.device;
     },
@@ -340,7 +340,7 @@ export function createHud(app) {
         ${slotNames.length ? `<p class="dm-lv-new"><em>New gear</em>${slotNames.map(n => `<i>${esc(n)}</i>`).join('')}<small>now drops and can be worn</small></p>` : ''}`;
       el.hidden = false; levelT = fresh.length || slotNames.length ? 5 : 3.2;
     },
-    dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) root.querySelector('[data-act=rise]').disabled = true; },
+    dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) { const b = root.querySelector('[data-act=rise]'); b.disabled = true; b.textContent = P?.remote ? 'Rise at the way in' : 'Wake in Millbridge'; } },
     /** The boss bar (round D5): name, health, a mark where each later phase starts, the phase's name; null hides it. */
     boss(b) {
       const el = $('bossbar');

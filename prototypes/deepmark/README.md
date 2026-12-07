@@ -1,19 +1,19 @@
 # Deepmark
 
-**Status:** 2026-12-07 round D5 — **act 1 to its end.** Rookwood's caves (a cave mouth off the path, mossy caverns, levels
-5-6), **Bleakmoor** (heather moor, 5-7), **Cragpass** (a gravel pass between the mountain's rocks, 7-8) and **the Broken Keep**
-(a ruined keep on the gloom hills, 8-9; its cellar door leads down to the keep below, 8-10) with **the act boss, Lord Hadric the
-Oathless** (three phases on Oathwild's marked specials, adds, a boss bar, his own loot with a guaranteed piece for your class);
-camps with quest givers; **classic quests** across the act (kill a named elite, recover the old reeve's seal, free a captive,
-end the lord) with the 3-4 reward choice, a **quest log** (J) and quest marks over people and on the world map; **gear for the
-later slots** (shoulders 18, waist 22, wrists 26, back 30, trinkets 36) worn on the hero, icons drawn from the Tabard pieces.
-Earlier: D4 (barrow, Rookwood, the map, passives, sound), D3 (enchanter, the Mill Fields, the sheet), D2 (Millbridge), round 0.
+**Status:** 2026-12-07 round D6 — **co-op, 1 to 4 heroes.** "Play with friends" on the title: start a party or join one
+by its 4-letter code, the invite link (`?party=CODE`), its QR code or the parties you were in lately (a games.radgh.com
+account is optional). The party shares one place at a time — the leader's door, road, waystone or map choice takes everyone —
+run by the **co-op room server** (`server/main.mjs`, Oathwild's sim per place, the same place every page builds from the same
+seed). **Personal loot** (each hero's own drops, seen only by them; gold split), XP shared by everyone near a fight, quest
+kills counted for all, monsters tougher per hero (`world.json party`). Party frames with live portraits, names over friends,
+a connection pill, reconnect after a drop or a reload. Solo play unchanged.
+Earlier: D5 (act 1 to its end: caves, Bleakmoor, Cragpass, the Broken Keep + Lord Hadric, quests, later slots), D4, D3, D2, round 0.
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
 depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` goes down that zone's dungeon (tests).
-**Next:** co-op (round D6, on Oathwild's server code); then acts 2 and 3 and the Endless Deep (D7) — `docs/PLAN.md` §9. Bleakmoor's and
+**Next:** go live with the room server (lead: see "Going live with co-op" below); then acts 2 and 3 and the Endless Deep (D7) — `docs/PLAN.md` §9. Bleakmoor's and
 Cragpass's own dungeons are on the map as later parts (D7, with act 2's zones).
-**Parked:** item professions other than enchanting (owner); co-op (round D6, on Oathwild's server code); the endless depths
+**Parked:** item professions other than enchanting (owner); public party lists (invite only for now); the endless depths
 (round D7, `docs/PLAN.md` §8).
 
 A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
@@ -52,6 +52,9 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | Floor cards, ring choice (D4) | `js/client/lootcard.js`, `js/client/ui.js` | a card over floor loot (hover / hold / the pad's nearest); a ring compared with both worn rings, two buttons |
 | Sound (D4) | `data/sounds.json`, `app.cue` / `app.step` in `js/client/main.js` | every cue by meaning → Sound Lab id; footsteps by ground (`place.groundKind`); a bed per place; four volume sliders |
 | Character sheet (D3) | `js/client/sheet.js` | Oathwild's sheetOf: attributes (points by hand, where each point comes from), body, defence, attack, magic; Deepmark's ranks and +skills |
+| Places the sim stands on (D6) | `js/rules/sim-place.js` | one module plans every place's ground, way in and monsters (`simDungeon` / `simFields` / `simTown`, `populateDungeon` / `populateFields`, `partyScale`, `arrivalSpots`): the page's places are built on it and the room server builds the very same ones from the same seed |
+| Co-op room server (D6) | `server/main.mjs`, `js/net/hub.js`, `js/net/room.js`, `js/net/protocol.js` | Node + WebSockets (ports 8710 ws / 8711 wss dev, 8712 / 8713 stable; live 127.0.0.1:8712 behind `/ws/deepmark`); rooms of 1-4 by a 4-letter code; the leader picks the place; per room Oathwild's sim with every hero in it, the boss fight (`js/rules/bossfight.js`), XP for all within 40 m of a fight, personal loot (each hero's own roll, sent only to them; gold split), party scaling (`world.json party`); a dropped hero keeps the seat 120 s; signed-in players' tickets redeemed with Oathwild's `server/rgs.mjs` |
+| Co-op in the page (D6) | `js/client/net.js`, `js/client/netplay.js`, `js/client/party.js` | the line (tab token, reconnect, ping); a mirror of the room's world in the shape play.js reads (snapshots on the page's own 50 ms clock, your hero predicted and corrected by the acknowledged input); the lobby (start / join by code / recent parties / account), the Party window (code, link, QR, big QR, Remove, Leave), party frames with live portraits, names over friends, the connection pill |
 | One place runner | `js/client/play.js startPlace` | a cellar or a town: the same hero, sim, input, camera, bodies, loot; the place gives ground, sight, paths, people, spots |
 | Page | `js/client/main.js`, `index.html`, `css/deepmark.css` | title, hero creator, loading, every input, settings, controls, What's new, credits, Report a bug |
 
@@ -103,10 +106,24 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - `node prototypes/deepmark/tests/webkit-load.mjs` — the page in WebKit with an iPhone 13 profile (lessons 105): the title, then Millbridge in play, the import map before every module script.
 - `node --test prototypes/deepmark/tests/d5.test.mjs` (D5, 11): act 1 rises to the act boss; every new zone planned end to end (a waystone, one named elite, packs at its levels, everything reached on foot); the way on (caves → Bleakmoor, named elites → Cragpass, the Keep); the caves and the keep generate (5 seeds, the act boss strongest); the boss's three phases and their specials; his loot for all eight classes; later-slot gear only from its level (1500 drops each side); a worn later piece counts on the sheet and shows on the hero; the quest chain and its talk; the quest flow (early credit, the reward choice, the next opens); the last quest's four pieces for every class.
 - `node prototypes/deepmark/tests/d5-flow.mjs [--desktop|--phone] [--only camp|caves|zones|boss|gear]` — round D5 in a browser: the camp's "!", a quest taken in talk, the quest log (J), the map's quest marks, the named beast → "?", the cave mouth → the Rook Caves → Elsie freed, the three new zones, the keep's cellar door, Lord Hadric's three phases and his loot, plate pauldrons on a level-20 hero. Pictures in `shots/d5/`.
+- `node --test prototypes/deepmark/tests/net.test.mjs` (D6, 6): party scaling is data (one hero exactly x1, the same dungeon
+  filled for one and for three heroes); the server builds the same dungeon the page builds from the place message; only the
+  leader moves the party, the next leads when the leader leaves, a full party says so, a hero with no class is refused;
+  personal loot (each helper their own drops, gold split, nobody gets the other's items) and XP for everyone near; strange
+  frames refused; a REAL server through sockets: create, join by code, both in Millbridge, A's inputs move A and B sees it,
+  inputs acknowledged, A's line drops and comes back with its tab token into the same hero, B leaves, a wrong code said plainly.
+- `node prototypes/deepmark/tests/coop-flow.mjs` — two pages at once (desktop + phone) against the room server (started on
+  8710 when none runs): the lobby, start a party, the phone joins with the invite link, both in Millbridge seeing each other
+  (party frame with a portrait, the pill), the Party window with its QR, a non-leader's door refused, the leader's cellar door
+  takes both into the same cellar, each kills a monster with the other near and finds their own drops, XP for both, the phone
+  reloads mid-dungeon and walks back into the party's cellar, the leader takes everyone home, the phone leaves; 0 errors on
+  both. Shots in `shots/d6/`.
 - `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
 
 ## History
 
+- **2026-12-07 — D6.** Co-op: 1-4 heroes per party on its own room server, personal loot, party scaling, the lobby,
+  party frames, reconnect. Card below.
 - **2026-12-07 — D5.** Act 1 to its end: Rookwood's caves, Bleakmoor, Cragpass, the Broken Keep and its lord, camps and quests,
   the quest log, gear for the later slots. Card below.
 - **2026-12-07 — D4.** The barrow, Rookwood, the world map, ranked passives, the ring choice, floor cards, the level-up
@@ -116,6 +133,43 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D6 card (2026-12-07)
+
+- **Play:** two tabs (or a desktop and a phone): http://localhost:8401/prototypes/deepmark/ → Play with friends → Start a
+  party; the other joins with the code or the invite link. The room server must run: `node prototypes/deepmark/server/main.mjs`
+  (8710; `--https-port 8711` for the https pages). On games.radgh.com once the lead has deployed it (below).
+- **Checked:** unit tests 77/77 (`net.test` 6: scaling, the same dungeon as the page, the leader, personal loot + shared XP,
+  frames, a real server through sockets with join / sync / leave / reconnect); Oathwild rules + world 653 pass (nothing in
+  Oathwild changed). Browser: `coop-flow` desktop 1600×860 + phone 390×780 at once, 21/21, 0 console errors on both (lobby,
+  start, join by link, the same Millbridge, each sees the other walk 6.5 m, party frame portrait, the pill, the Party window
+  QR, a non-leader's door refused, the same cellar and seed, each kills next to the other, each page sent only its own drops
+  (desktop 3 drops / 1 item, phone 4 / 4, no item to both), B's XP, B reloads mid-cellar and is back in the same cellar, the
+  leader leads home, B leaves). Solo unchanged: `town-flow` 13/13, `d5-flow --only boss` (the boss fight now on
+  `js/rules/bossfight.js`) 5/5, `d3-flow --fields` 6/6, all 0 errors; WebKit iPhone 13: title + Millbridge in play, import map
+  first. game-lint clean, prepublish-check pass (44 modules, all reached), `go-live --check deepmark` pass (listing + every
+  file the server imports is in its droplet release). Server: boots in ~50 ms, ~90 MB with two parties, 20 steps a second.
+  Pictures: `shots/d6/`.
+- **Not checked:** a real phone over the internet (ping was 1 ms on this PC: the prediction's corrections at 80-150 ms are
+  untested by hand), a real controller in the lobby (it is plain buttons + the UI Kit's pad navigation; typing a code needs a
+  keyboard — the recent list and the invite link / QR are the pad's ways in), four heroes at once, the act boss with a party.
+- **Weak spots:** your own roll, leap or charge is shown on the server's clock (a ping late) rather than predicted; casting
+  slows the predicted walk by a guess (0.55) until the server's correction; monsters and friends are drawn on the snapshot
+  clock with a small queue (no extra delay buffer), so a jittery connection shows small hitches; the hero record is trusted from
+  the page (fine for friends, not a ladder); the leader alone moves the party (a friend at another door is told so); a party
+  restart (server deploy) ends every party; party scaling is set when a place fills (a friend who joins mid-cellar does not
+  toughen it). In the headless desktop shots the warrior's dark armour reads faint in town (the same in the D2 shots).
+
+## Going live with co-op (for the lead)
+
+1. RGS repo (committed, NOT pushed): `server/units/deepmark.service`, `update_deepmark` in `server/rgs`, bootstrap, status
+   lines, `games.json` deepmark `"server": { unit: deepmark, port: 8712, ws: /ws/deepmark }`. Push it.
+2. `cd /d/playground/playground && tools/go-live.sh deepmark` — publishes the page and, because games.json now has a
+   `server`, runs `rgs update deepmark` on the droplet (builds the release from the snapshot, `npm ci`, starts the unit on
+   127.0.0.1:8712, health check, rolls back if it does not come up).
+3. First time only: `cd /d/playground/rads-game-server && tools/deploy.sh` (the site step) so Caddy gets the `/ws/deepmark`
+   route; then `tools/deploy.sh status` shows `deepmark: ok`.
+4. Check: two browsers on https://games.radgh.com/deepmark/ → Play with friends.
 
 ## Round D5 card (2026-12-07)
 

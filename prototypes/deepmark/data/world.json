@@ -218,5 +218,13 @@
   "graceSeconds": 4,
   "eliteOverHero": 1
  },
+ "_partyDoc": "Co-op (round D6, 1-4 heroes in one room): every monster of a place gets 1 + hpPerPlayer x (heroes - 1) of its health and 1 + dmgPerPlayer x (heroes - 1) of its damage when the place is filled (a solo hero: exactly x1). XP of a kill goes to every hero within xpMetres of it (Oathwild shares it by the helpers' count); loot is personal (each hero rolls their own drops, seen only by them); a drop's gold is rolled once and split between the heroes within xpMetres. awaySeconds: a dropped player keeps their hero in the room this long; a reload or a new connection within it takes the same hero back.",
+ "party": {
+  "max": 4,
+  "hpPerPlayer": 0.7,
+  "dmgPerPlayer": 0.15,
+  "xpMetres": 40,
+  "awaySeconds": 120
+ },
  "_zoneDoc": "A zone may carry `opens` ({ cleared: zoneId, why }: closed until that zone's dungeon has been cleared once; { slain: zoneId, why }: closed until that zone's named elite has fallen — round D5) (js/rules/zones.js zoneState). `planned`: a zone of a later round (the world map shows it, nobody goes there yet). A dungeon row with `next: true` belongs to a later round (shown on the map, no way in yet). The hub's `dungeons` are the town's own (Millbridge: the granary cellar)."
 }

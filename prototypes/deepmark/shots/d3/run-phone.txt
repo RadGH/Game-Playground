@@ -1,0 +1,16 @@
+ok   phone Odile the enchanter stands in Millbridge
+ok   phone a magic dagger broke into dust (0 → 2)
+ok   phone breaking a rare piece asks first
+ok   phone no answer, nothing broken
+ok   phone a line added to the wand (3 → 4 lines)
+ok   phone the ring went into the strongbox
+ok   phone the character sheet opens
+ok   phone a toast beside an open window: waits
+ok   phone the waiting toast shows once the window closes
+ok   phone in the Mill Fields with 16 monsters
+ok   phone a fight in the fields: {"killed":3,"dead":false,"hp":71}
+ok   phone the fields waystone is found
+ok   phone the fields waystone brought the hero to Millbridge
+ok   phone Millbridge's waystone brought the hero to the fields waystone (0 m)
+ok   phone no console errors (0)
+exit 0

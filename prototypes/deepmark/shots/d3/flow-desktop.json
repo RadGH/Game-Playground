@@ -1,0 +1,67 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "Odile the enchanter stands in Millbridge",
+   "ok": true
+  },
+  {
+   "what": "a magic dagger broke into dust (0 → 2)",
+   "ok": true
+  },
+  {
+   "what": "breaking a rare piece asks first",
+   "ok": true
+  },
+  {
+   "what": "no answer, nothing broken",
+   "ok": true
+  },
+  {
+   "what": "a line added to the wand (3 → 4 lines)",
+   "ok": true
+  },
+  {
+   "what": "the ring went into the strongbox",
+   "ok": true
+  },
+  {
+   "what": "the character sheet opens",
+   "ok": true
+  },
+  {
+   "what": "a toast beside an open window: waits",
+   "ok": true
+  },
+  {
+   "what": "the waiting toast shows once the window closes",
+   "ok": true
+  },
+  {
+   "what": "in the Mill Fields with 16 monsters",
+   "ok": true
+  },
+  {
+   "what": "a fight in the fields: {\"killed\":3,\"dead\":false,\"hp\":71}",
+   "ok": true
+  },
+  {
+   "what": "the fields waystone is found",
+   "ok": true
+  },
+  {
+   "what": "the fields waystone brought the hero to Millbridge",
+   "ok": true
+  },
+  {
+   "what": "Millbridge's waystone brought the hero to the fields waystone (0 m)",
+   "ok": true
+  },
+  {
+   "what": "no console errors (0)",
+   "ok": true
+  }
+ ],
+ "fieldsSpan": 37,
+ "errors": []
+}

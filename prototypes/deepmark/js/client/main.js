@@ -543,6 +543,9 @@ function frame(now) {
   if (app.mode === 'play' && app.play) {
     const P = app.play, IN = P.input;
     app.paused = windows.count() > 0 && !!windows.find('talk');
+    // a window owns the screen: the HUD steps back while one is open (round D3: the fourth corner button reached a wide
+    // window's close button; on a phone the frames sat over a full-screen window's title)
+    document.body.classList.toggle('dm-winopen', windows.count() > 0);
     if (mouseXY && app.device === 'keys') {
       IN.cursor = P.groundAt(mouseXY.x, mouseXY.y);
       P.S.hover = windows.count() ? null : P.unitAt(mouseXY.x, mouseXY.y);
@@ -555,6 +558,7 @@ function frame(now) {
     app.hud.update(dt);
     app.lag?.end();
   } else if (app.mode === 'create' || app.mode === 'title') {
+    document.body.classList.remove('dm-winopen');
     const r = view.renderer, st = screens.querySelector('.dm-stage');
     if (app.mode === 'create' && st && pv.body) {
       const b = st.getBoundingClientRect();

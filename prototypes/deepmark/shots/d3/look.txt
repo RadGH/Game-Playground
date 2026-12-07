@@ -1,0 +1,21 @@
+desktop town {"seconds":46.4}
+desktop descent {"seconds":53.9}
+desktop start {"kind":"dungeon","name":"The Drowned Storerooms","zone":"The Mill Fields","seed":55687,"level":1,"hp":71,"maxHp":71,"mp":44,"at":[48.6,201.2],"monsters":24,"killed":0,"cleared":false,"drops":0,"dead":false,"target":null,"bar":["fireball"],"cam":{"x":48.55171609796666,"z":201.20412412561214,"y":0,"yaw":0.7853981633974483,"pitch":0.9773843811168246,"distance":23,"lx":0,"lz":0}}
+desktop W {"before":{"x":683.0000000000017,"y":440.3279825029618,"on":true},"after":{"hero":{"x":683.0000000000017,"y":440.2236137702362,"on":true},"moved":[45.6,198.3]},"cam":[45.608031103311774,198.2604391309575],"metres":4.2,"alongUp":1}
+desktop fight {"foe":"Barn Rat","hp":19,"seen":true,"mp":44}
+desktop after fight {"mp":37.800000000000296,"killed":3,"drops":5,"hp":71,"level":1,"portraits":{"renders":57,"ms":2593.4999998807907,"last":29,"max":479.9}}
+desktop talk {"portraits":{"renders":57,"ms":2593.4999998807907,"last":29,"max":479.9}}
+desktop frames {"frames":181,"worst":17,"median":16.7}
+desktop sideways scroll {"wide":false}
+desktop 0 errors
+phone town {"seconds":41.4}
+phone descent {"seconds":47.9}
+phone start {"kind":"dungeon","name":"The Smugglers' Cellars","zone":"The Mill Fields","seed":32041,"level":1,"hp":71,"maxHp":71,"mp":44,"at":[119,107.4],"monsters":28,"killed":0,"cleared":false,"drops":0,"dead":false,"target":null,"bar":["fireball"],"cam":{"x":118.9889148349853,"z":107.36455328731631,"y":0,"yaw":0.7853981633974483,"pitch":0.9773843811168246,"distance":27,"lx":0,"lz":0}}
+phone W {"before":{"x":194.99999999999977,"y":404.41820608958653,"on":true},"after":{"hero":{"x":194.99999999999994,"y":404.3509857718805,"on":true},"moved":[115.9,104.3]},"cam":[115.88213847674459,104.2577769290756],"metres":4.4,"alongUp":1}
+phone fight {"foe":"Barn Rat","hp":48,"seen":true,"mp":44}
+phone after fight {"mp":37.72500000000029,"killed":2,"drops":4,"hp":42,"level":1,"portraits":{"renders":58,"ms":1440.900000154972,"last":30.1,"max":151}}
+phone talk {"portraits":{"renders":58,"ms":1440.900000154972,"last":30.1,"max":151}}
+phone frames {"frames":181,"worst":17,"median":16.7}
+phone sideways scroll {"wide":false}
+phone 0 errors
+exit 0

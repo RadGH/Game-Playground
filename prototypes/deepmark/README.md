@@ -111,13 +111,17 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
   and phone (load 15 / 12 s), town: 150 ms desktop / 117 ms phone (D2: 117 / 100; the townsfolk now show further out with
   the roomier camera); contrast in the fields: every monster kind at 3 spots on both sizes at least 0.3 brighter than
   the meadow (before the outdoor glow: 1.6-2.5:1, every spot failing); game-lint clean, every module reached,
-  prepublish-check pass, go-live --check pass. Pictures: `shots/d3/`.
+  prepublish-check pass, go-live --check pass. Strict screen walk (`node tools/walk-screens.mjs deepmark --strict`, its
+  first full run): the new sheet, enchanter (both tabs) and strongbox pass on desktop and phone, and so do the bag and
+  talk now that the HUD steps back while a window is open (156 problems → 48). Pictures: `shots/d3/`.
 - **Not checked:** a real phone and a real controller (d-pad right opens the sheet; driven only by script), sound,
   whether the enchanting costs feel right over a real hour of play (numbers are first guesses in `data/enchanting.json`).
 - **Still broken / weak:** in the sunny fields the monsters' glow makes them read as pale, almost white shapes on their
   red rings (it is what lifts them off the bright meadow; `foeLiftOutdoor` / `foeRimOutdoor` on the tuning panel);
   small ground-cover plants still lean over the road's edge in places; the road is the House Kit's dark cobble look
-  (same as the town's lane); the town's first walk is a little heavier than in D2 (150 ms worst on desktop).
+  (same as the town's lane); the town's first walk is a little heavier than in D2 (150 ms worst on desktop). The
+  strict walk's 48 left are older: 11 px key badges on the HUD buttons and skill slots, the title text counted under
+  the What's new / credits / report boxes, and the walk's own menu step timing out on the title (round 0 never ran it).
 - **Still to do:** ranked passives, ring compare on touch + pad polish, hover cards on the floor, the level-up card naming
   new skills, a sound pass, the fields' own dungeon and Rookwood (D4).
 - **Guessed:** Odile's name, look (scholar's clothes) and table spot; materials' names (arcane dust, glimmer shard,

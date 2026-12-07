@@ -405,3 +405,6 @@ button.dm-matcell { cursor: pointer; } button.dm-matcell:hover { border-color: #
 .dm-pic-me { cursor: pointer; }
 .dm-medot { position: absolute; left: 58px; top: 2px; z-index: 4; }
 @media (max-width: 520px) { .dm-corner [data-act=sheet] { display: none; } }
+/* a window owns the screen: the HUD steps back while one is open (round D3) */
+body.dm-winopen .dm-corner, body.dm-winopen .dm-frames, body.dm-winopen .dm-target, body.dm-winopen .dm-bottom, body.dm-winopen .dm-place,
+body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns, body.dm-winopen #labels { visibility: hidden; }

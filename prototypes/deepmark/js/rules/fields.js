@@ -28,38 +28,54 @@ export function rngOf(seed) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-export function planFields(FIELDS, D, id, seed, STYLES) {
+export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
   const Fd = FIELDS[id];
   if (!Fd) throw new Error(`deepmark: no outdoor zone ${id}`);
   seed = (seed >>> 0) || 1;
   const rnd = rngOf(seed * 2654435761 + 17);
   const L = Fd.length, R = Fd.road;
   // ---------------------------------------------------------------- the road: knots every `every` m, straight over the brook
-  const sx = Fd.stream.at * L;
+  const S = Fd.stream || null;
+  const sx = S ? S.at * L : -1e6;
+  const B = Fd.bridge || { half: 0 };
   const knots = [];
   for (let x = 0; x <= L + 1e-6; x += R.every) {
-    const nearBrook = Math.abs(x - sx) < Fd.bridge.half + R.every * 0.6, end = x < 1 || x > L - 1;
+    const nearBrook = !!S && Math.abs(x - sx) < B.half + R.every * 0.6, end = x < 1 || x > L - 1;
     knots.push([x, end || nearBrook ? 0 : r2((rnd() - 0.5) * 2 * R.wiggle)]);
   }
   // the bridge's straight run: a knot at each end of the deck, on the line
-  const bA = sx - Fd.bridge.half, bB = sx + Fd.bridge.half;
-  const pts = [...knots.filter(([x]) => x < bA - 4 || x > bB + 4), [r2(bA - 3), 0], [r2(bA), 0], [r2(bB), 0], [r2(bB + 3), 0]].sort((a, b) => a[0] - b[0]);
+  const bA = sx - B.half, bB = sx + B.half;
+  const pts = S ? [...knots.filter(([x]) => x < bA - 4 || x > bB + 4), [r2(bA - 3), 0], [r2(bA), 0], [r2(bB), 0], [r2(bB + 3), 0]].sort((a, b) => a[0] - b[0]) : knots;
   const roadZ = x => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, z0] = pts[i - 1], [x1, z1] = pts[i]; return z0 + (z1 - z0) * (x - x0) / Math.max(1e-6, x1 - x0); } return pts[pts.length - 1][1]; };
   const along = (share, side = 0, off = 0) => { const x = share * L, z = roadZ(x); const dz = roadZ(x + 1) - roadZ(x - 1), n = Math.hypot(2, dz); return [r2(x + side * off * -dz / n), r2(z + side * off * 2 / n)]; };
   // ---------------------------------------------------------------- the brook: north to south across the road
-  const S = Fd.stream, half = S.width / 2, ph = (seed % 89) * 0.41;
+  const half = S ? S.width / 2 : 0, ph = (seed % 89) * 0.41;
   const spts = [];
-  for (let z = S.z0; z <= S.z1 + 1e-6; z += S.every / 2) { const k = Math.min(1, Math.abs(z) / 14); spts.push([r2(sx + Math.sin(z / S.every + ph) * S.wiggle * k), r2(z)]); }
-  const stream = { ...S, x: sx, pts: spts };
-  const groundAt = (x, z) => {
-    if (Math.abs(x - sx) > half + S.wiggle + 4) return 0;
+  if (S) for (let z = S.z0; z <= S.z1 + 1e-6; z += S.every / 2) { const k = Math.min(1, Math.abs(z) / 14); spts.push([r2(sx + Math.sin(z / S.every + ph) * S.wiggle * k), r2(z)]); }
+  const stream = S ? { ...S, x: sx, pts: spts } : null;
+  // a barrow mound out in the fields (round D4): a grassy hump with its door on the side toward the road
+  const mound = Fd.barrow ? (() => {
+    const Bw = Fd.barrow, c = along(Bw.at, Bw.side, Bw.off), rz = roadZ(c[0]);
+    const u = [0, Math.sign(rz - c[1]) || 1], door = [r2(c[0] + u[0] * Bw.radius * 0.92), r2(c[1] + u[1] * Bw.radius * 0.92)];
+    return { ...Bw, c, u, door, facing: r2(Math.atan2(-u[0], -u[1])), front: [r2(door[0] + u[0] * 2.6), r2(door[1] + u[1] * 2.6)] };
+  })() : null;
+  const moundAt = (x, z) => {
+    if (!mound) return 0;
+    const d = Math.hypot(x - mound.c[0], z - mound.c[1]); if (d >= mound.radius) return 0;
+    const t = 1 - d / mound.radius, h = mound.height * t * t * (3 - 2 * t);
+    const dd = Math.hypot(x - mound.door[0], z - mound.door[1]);      // the doorway stays level (the door piece stands on it)
+    return h * Math.min(1, Math.max(0, (dd - 1.6) / 2.4));
+  };
+  const brookAt = (x, z) => {
+    if (!S || Math.abs(x - sx) > half + S.wiggle + 4) return 0;
     const d = lineDist(spts, x, z);
     if (d >= half + 2.5) return 0;
     if (d <= half - 1) return -S.depth;
     const t = (half + 2.5 - d) / 3.5;
     return -S.depth * (t * t * (3 - 2 * t));
   };
-  const wet = (x, z) => groundAt(x, z) < S.surface + 0.2;
+  const groundAt = (x, z) => brookAt(x, z) + moundAt(x, z);
+  const wet = S ? (x, z) => brookAt(x, z) < S.surface + 0.2 : () => false;
   // ---------------------------------------------------------------- the House Kit description
   const roadLine = { pts, width: R.width };
   const drives = [];
@@ -87,12 +103,17 @@ export function planFields(FIELDS, D, id, seed, STYLES) {
     farms.push({ ...field, crop: fm.crop, stage: fm.stage, gate: Fp.gate || null });
     void z;
   }
-  for (const p of Fd.props) { const at = along(p.at, p.side || 0, p.off || 0); props.push({ kind: p.kind, at, facing: p.facing ?? 0 }); }
+  for (const p of Fd.props) {
+    if (p.unless && open[p.unless]) continue;                // the fallen trees, once the way on is cut through
+    if (p.when && !open[p.when]) continue;                   // … and the cut logs stacked by the road instead
+    const at = along(p.at, p.side || 0, p.off || 0); props.push({ kind: p.kind, at, facing: p.facing ?? 0, ...(p.look ? { look: p.look } : {}) });
+  }
+  if (mound) props.push({ kind: 'cellar-door', at: mound.door, facing: mound.facing, look: 'open' });
   const wsAt = along(Fd.waystone.at, Fd.waystone.side, Fd.waystone.off);
   props.push({ kind: 'waystone', at: wsAt, facing: 0 });
   const desc = {
     seed, culture: 'vale-town', drives, fences, props, houses,
-    bridges: [{ a: [r2(bA), 0], b: [r2(bB), 0], kind: Fd.bridge.kind, width: Fd.bridge.width, y: Fd.bridge.y, base: -S.depth }],
+    bridges: S ? [{ a: [r2(bA), 0], b: [r2(bB), 0], kind: B.kind, width: B.width, y: B.y, base: -S.depth }] : [],
     bounds: Fd.bounds,
   };
   const layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds });
@@ -117,28 +138,43 @@ export function planFields(FIELDS, D, id, seed, STYLES) {
     if (inFarm(x, z, M.clearFarm)) return true;
     for (const b of layout.boxes) if (inBox(b, x, z, 1.2)) return true;
     if (Math.hypot(x - wsAt[0], z - wsAt[1]) < 4) return true;
+    if (mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 2.5) return true;
     return false;
   };
   const [bx0, bz0, bx1, bz1] = Fd.bounds, size = Math.max(bx1 - bx0, bz1 - bz0), center = [(bx0 + bx1) / 2, (bz0 + bz1) / 2];
   const biome = planBiome(Fd.biome, { size, seed: seed * 7 + 5, center, groundAt, avoid: keepOff, density: M.density, keep: (x, z) => z >= bz0 && z <= bz1 });
   const W0 = Fd.wood;
   const wood = planBiome(Fd.woodBiome, { size, seed: seed * 13 + 9, center, groundAt, density: W0.density, avoid: keepOff, keep: (x, z) => Math.abs(z - roadZ(Math.max(0, Math.min(L, x)))) > W0.from && z >= bz0 && z <= bz1 });
+  // the barrow's ring of standing stones (Biome Kit standing_stone), the door's side left open
+  if (mound) {
+    const n = mound.stones || 7, R0 = mound.radius + 1.2, a0 = Math.atan2(mound.u[1], mound.u[0]);
+    for (let i = 0; i < n; i++) {
+      const a = a0 + Math.PI / n + (i / n) * Math.PI * 2;
+      if (Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) < 0.45) continue;     // not in front of the door
+      const x = r2(mound.c[0] + Math.cos(a) * R0), z = r2(mound.c[1] + Math.sin(a) * R0), size = r2(2.6 + rnd() * 1.4);
+      biome.rocks.push({ kind: 'standing_stone', x, z, y: groundAt(x, z) - 0.05, rot: r2(rnd() * Math.PI * 2), size, scale: r2(size / 3.5), look: i % 3, normal: [0, 1, 0], tone: '#8e8a82', b: Fd.biome, solid: true, stone: 'granite', moss: 0.35, snow: 0 });
+      biome.colliders.push({ x, z, r: 0.7, h: size, kind: 'standing_stone', of: 'standing_stone' });
+    }
+    biome.colliders.push({ x: mound.c[0], z: mound.c[1], r: r2(mound.radius * 0.72), h: mound.height, kind: 'mound', of: 'mound' });
+  }
   // the wood is trees only (its own ground, cover and rocks would double the meadow's)
   const woodTrees = { ...wood, shrubs: [], deadwood: wood.deadwood.filter(t => t.state !== 'fallen' && t.state !== 'log'), piles: [], rocks: [], props: [], colliders: wood.colliders };
   // (ground cover grows in 1 m cells and spreads a little: a metre more off every road and track)
-  const bare = (x, z) => wet(x, z) || tracks.some(r => lineDist(r.pts, x, z) < r.w / 2 + 1.2) || inFarm(x, z, 0.6) || layout.boxes.some(b => /^(house|waystone|bridge|haystack|fallen)/.test(b.kind || '') && inBox(b, x, z, 0.3));
+  const bare = (x, z) => wet(x, z) || tracks.some(r => lineDist(r.pts, x, z) < r.w / 2 + 1.2) || inFarm(x, z, 0.6) || layout.boxes.some(b => /^(house|waystone|bridge|haystack|fallen|cellar)/.test(b.kind || '') && inBox(b, x, z, 0.3));
   // ---------------------------------------------------------------- arrivals, ends
   const A = Fd.arrive;
   const arrive = {
     town: { at: along(A.town.at), facing: A.town.facing, why: A.town.why },
     waystone: { at: [r2(wsAt[0]), r2(wsAt[1] - Math.sign(wsAt[1] - roadZ(wsAt[0]) || 1) * 2.6)], facing: A.waystone.facing, why: A.waystone.why },
+    ...(A.east ? { east: { at: along(A.east.at), facing: A.east.facing, why: A.east.why } } : {}),
+    ...(mound ? { barrow: { at: mound.front, facing: r2(Math.atan2(mound.u[0], mound.u[1])), why: Fd.name } } : {}),
   };
   const ends = Object.fromEntries(Object.entries(Fd.ends).map(([k, e]) => [k, { ...e, at: along(e.at) }]));
   // ---------------------------------------------------------------- the packs
-  const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) });
+  const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) || (!!mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 3 + g) });
   return {
     id, name: Fd.name, zone: Fd.zone, seed, desc, layout, groundAt, wet, bare, stream, road: roadLine, roadZ, drives, farms, crops, biome, wood: woodTrees,
-    packs, arrive, ends, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L,
+    packs, arrive, ends, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, air: Fd.air || null,
   };
 }
 

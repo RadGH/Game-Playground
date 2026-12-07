@@ -21,7 +21,8 @@ export const PLAY_KEYS = [
   { group: 'Windows', id: 'bag', name: 'Bag and gear', keys: ['KeyI', 'KeyB'], pad: [13] },
   { group: 'Windows', id: 'sheet', name: 'Character', keys: ['KeyC'], pad: [15] },
   { group: 'Windows', id: 'skills', name: 'Skills', keys: ['KeyK', 'KeyT'], pad: [14] },
-  { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a cellar or the fields)', keys: ['KeyR'], pad: [8] },
+  { group: 'Windows', id: 'map', name: 'World map', keys: ['KeyM'], pad: [] },
+  { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a dungeon or the wilds)', keys: ['KeyR'], pad: [8] },
   { group: 'Windows', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];
 export const SKILL_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];

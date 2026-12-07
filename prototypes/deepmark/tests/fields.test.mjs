@@ -81,12 +81,13 @@ test('the packs: levels 1-2 rising along the road, elites only from eliteFrom, o
     assert.ok(F.packs.every(p => p.members.length >= 1));
     // the same safety rule as the cellars (spawns.js), for both arrivals; a new level-1 hero meets elites at most level 2
     const W = walkOf(F);
-    for (const a of Object.values(F.arrive)) {
+    for (const [k, a] of Object.entries(F.arrive)) {
       const at = { x: a.at[0], z: a.at[1] };
       const out = planSpawns(D, F.packs, { arrive: at, heroLevel: 1, firstZone: true, sees: (p, q) => W.sees(p, q) });
       for (const s of out) assert.ok(Math.hypot(s.member.at[0] - at.x, s.member.at[1] - at.z) >= D.world.spawnSafety.clearMetres, `${seed}: a ${s.member.monster} at the arrival`);
       for (const s of out) if (s.rank === 'champion') assert.ok(s.level <= 1 + D.world.spawnSafety.eliteOverHero);
-      assert.ok(out.length >= F.packs.reduce((n, p) => n + p.members.length, 0) * 0.7, `${seed}: most of the packs stand`);
+      // (from the road's ends and the waystone most packs stand; climbing out of the barrow mid-road leaves out the ones in sight)
+      assert.ok(out.length >= F.packs.reduce((n, p) => n + p.members.length, 0) * (k === 'town' ? 0.7 : k === 'waystone' ? 0.55 : 0.4), `${seed}: most of the packs stand (${k})`);
     }
     // every roster monster is a real Oathwild monster
     for (const p of F.packs) for (const m of p.members) assert.ok(J('../../oathwild/data/monsters.json').monsters[m.monster], m.monster);
@@ -102,5 +103,57 @@ test('nothing a farm builds stands on the road or in the brook (round D3 first l
         for (let k = 0; k <= n; k++) { const x = a[0] + (c[0] - a[0]) * k / n, z = a[1] + (c[1] - a[1]) * k / n; assert.ok(!inBox(b, x, z, 0.2), `${seed}: ${b.kind} at ${b.at} stands on the road at ${x.toFixed(1)},${z.toFixed(1)}`); }
       }
     }
+  }
+});
+
+// ---------------------------------------------------------------- round D4: the barrow out in the fields, Rookwood past the fallen trees
+const rook = new Map(SEEDS.map(s => [s, planFields(FIELDS, D, 'rookwood', s, STYLES)]));
+test('the barrow: a mound off the road with its door toward the road, a ring of stones, reached from both ends; nothing grows on it', () => {
+  for (const [seed, F] of plans) {
+    const M = F.mound;
+    assert.ok(M && F.groundAt(M.c[0], M.c[1]) > 2, `${seed}: a raised mound`);
+    assert.ok(F.layout.boxes.some(b => b.kind === 'cellar-door' || /cellar/.test(b.kind || '')), `${seed}: its door`);
+    assert.ok(Math.abs(F.roadZ(M.front[0]) - M.front[1]) < Math.abs(F.roadZ(M.c[0]) - M.c[1]), `${seed}: the door faces the road`);
+    assert.ok(F.biome.rocks.filter(r => r.kind === 'standing_stone').length >= 5, `${seed}: standing stones`);
+    for (const t of [...F.biome.trees, ...F.wood.trees]) assert.ok(Math.hypot(t.x - M.c[0], t.z - M.c[1]) > M.radius, `${seed}: a tree on the mound`);
+    const W = walkOf(F), door = W.standAt(...F.arrive.barrow.at);
+    assert.ok(Math.hypot(door.x - M.front[0], door.z - M.front[1]) < 1.5, `${seed}: the doorstep is open ground`);
+    assert.ok(W.path(W.standAt(...F.arrive.town.at), door) && W.path(W.standAt(...F.arrive.east.at), door), `${seed}: the barrow is reached from both ends`);
+  }
+});
+test('the fallen trees on the road east give way to a log pile once Rookwood is open (the barrow cleared)', () => {
+  const shut = planFields(FIELDS, D, 'mill-fields', 7, STYLES), open = planFields(FIELDS, D, 'mill-fields', 7, STYLES, { open: { rookwood: true } });
+  assert.ok(shut.layout.boxes.some(b => b.kind === 'fallen-trees') && !shut.layout.boxes.some(b => b.kind === 'log-pile'));
+  assert.ok(!open.layout.boxes.some(b => b.kind === 'fallen-trees') && open.layout.boxes.some(b => b.kind === 'log-pile'));
+  assert.equal(JSON.stringify(shut.packs), JSON.stringify(open.packs), 'the same packs either way');
+  assert.equal(shut.ends.east.to, 'rookwood');
+  assert.equal(zoneOf(D, 'rookwood').opens.cleared, 'mill-fields');
+});
+test('Rookwood: a wood (trees close to the path), no farms, a brook and bridge, its own light; walkable end to end, every pack reached', () => {
+  for (const [seed, F] of rook) {
+    assert.equal(F.farms.length, 0);
+    assert.ok(F.biome.trees.length + F.wood.trees.length > 150, `${seed}: a wood (${F.biome.trees.length + F.wood.trees.length} trees)`);
+    assert.ok(F.air?.fog && F.air.canopy, 'its own air');
+    for (const t of [...F.biome.trees, ...F.wood.trees]) for (const d of F.drives) assert.ok(lineDist(d.pts, t.x, t.z) > d.width / 2, `${seed}: tree on the path`);
+    const W = walkOf(F), from = W.standAt(...F.arrive.town.at);
+    assert.ok(W.path(from, W.standAt(...F.ends.east.at)) && W.path(from, W.standAt(...F.arrive.waystone.at)), `${seed}: end to end, the waystone`);
+    for (const p of F.packs) for (const m of p.members) assert.ok(W.path(from, W.standAt(m.at[0], m.at[1])), `${seed}: ${p.id} reached`);
+  }
+});
+test('Rookwood packs: levels 3-5 rising, elites only late, one named; forest monsters only', () => {
+  const Z = zoneOf(D, 'rookwood'), Pk = FIELDS.rookwood.packs, M = J('../../oathwild/data/monsters.json').monsters;
+  assert.deepEqual(Z.levels, [3, 5]);
+  for (const [seed, F] of rook) {
+    let prev = 0, named = 0;
+    for (const p of F.packs) {
+      for (const m of p.members) {
+        assert.ok(m.level >= 3 && m.level <= 5 && m.level >= prev, `${seed}: level ${m.level}`);
+        if (m.rank === 'rare') assert.ok(p.share >= Pk.eliteFrom);
+        if (m.name) named++;
+        assert.ok(M[m.monster], m.monster);
+      }
+      prev = Math.max(prev, ...p.members.map(m => m.level));
+    }
+    assert.equal(named, 1, `${seed}: one named elite`);
   }
 });

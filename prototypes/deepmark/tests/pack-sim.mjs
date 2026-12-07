@@ -25,7 +25,7 @@ const purposes = JSON.parse(readFileSync(new URL('../../../dungeonkit/data/purpo
 
 /** The spawns of the first `n` rooms with monsters on the main line of floor 1 (as the game spawns them). */
 export function firstRooms(D, seed, n = 3) {
-  const row = dungeonOf(D, 'mill-fields', 0);
+  const row = dungeonOf(D, 'millbridge', 0);          // the granary cellar (round D4: the town's own dungeon)
   const { plan, brief } = makeDungeon(D, { buildDungeon, validateDungeon, purposes }, row.template, { seed, levels: row.levels, floors: row.floors, rooms: row.rooms, bossStep: D.world.bossStep });
   const e = plan.grid.entrances[0], arrive = { x: e.at[0] + Math.sin(e.facing || 0) * 6, z: e.at[1] + Math.cos(e.facing || 0) * 6 };
   const spawns = planSpawns(D, kitPacks(plan), { arrive, heroLevel: 1, firstZone: true, sees: () => false });

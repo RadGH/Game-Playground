@@ -35,6 +35,8 @@ import { createUi } from './ui.js';
 import { createCrafts } from './crafts.js';
 import { createSheet } from './sheet.js';
 import { createPortraits } from './portraits.js';
+import { createWorldMap } from './worldmap.js';
+import { placeOf, zoneOf } from '../rules/zones.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
 
 stopPageZoom();
@@ -180,7 +182,8 @@ app.hud = createHud(app);
 const ui = createUi(app);
 app.crafts = createCrafts(app, ui);
 const sheetWin = createSheet(app, ui);
-Object.assign(app, { bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
+const worldMap = createWorldMap(app);
+Object.assign(app, { map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
 
 // ------------------------------------------------------------------ screens
 const screens = document.getElementById('screens');
@@ -328,29 +331,42 @@ async function enterTown(char, how = 'new', lines = []) {
   for (const l of lines) app.toast(l, 'good', 4200);
   if (how === 'new' && questState(char, TOWN.quest.id) === 'none') setTimeout(() => app.toast('Reeve Aldous by the well has work for you.', '', 4200), 1800);
 }
-/** Down the cellar door: a cellar dug fresh for this visit. */
-async function descend(char) {
+/** Down into a dungeon: the town's cellar (owner 'millbridge') or a zone's own (the Mill Fields' barrow), dug fresh each visit. */
+async function descend(char, owner = 'millbridge') {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
-  await go(char, { title: 'Going down', first: 'Digging the cellars', start: say => startDescent(app, { char, zone: params.get('zone') || 'mill-fields', n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
+  const zone = params.get('zone') || owner;
+  const first = zone === 'mill-fields' ? 'Opening the barrow' : zone === 'millbridge' ? 'Digging the cellars' : 'Finding the way in';
+  await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
-app.enterCellar = () => { if (app.play?.S.kind === 'town') descend(app.char); };
-/** Out to the Mill Fields (round D3): along the road from the town's east end, or by the waystone once it is found. */
-app.toFields = async (how = 'road') => {
-  if (app.play?.S.kind !== 'town' || going) return;
-  await go(app.char, { title: 'The Mill Fields', first: 'Walking out into the fields', start: say => startFields(app, { char: app.char, arrive: how === 'waystone' ? 'waystone' : 'town', progress: say }) });
-  if (app.play) app.toast(app.play.place.arriveWhy || 'The Mill Fields', 'place', 2600);
+app.enterCellar = () => { if (app.play?.S.kind === 'town') descend(app.char, 'millbridge'); };
+/** A zone's own dungeon from out in the open (round D4: the barrow mound in the Mill Fields). */
+app.enterDungeon = owner => { if (app.play?.S.kind === 'fields' && !going) descend(app.char, owner); };
+/**
+ * Out to an outdoor zone (round D3 the Mill Fields, D4 Rookwood): arrive = 'town' (its near end, walking on from the place
+ * before), 'east' (its far end, walking back from the place after), 'waystone', 'barrow' (climbing out of its dungeon).
+ */
+app.toZone = async (zone = 'mill-fields', arrive = 'town') => {
+  if (!app.play || going) return;
+  const name = zoneOf(D, zone)?.name || 'The wilds';
+  await go(app.char, { title: name, first: zone === 'rookwood' ? 'Walking into Rookwood' : 'Walking out into the fields', start: say => startFields(app, { char: app.char, zone, arrive, progress: say }) });
+  if (app.play) app.toast(app.play.place.arriveWhy || name, 'place', 2600);
 };
-/** A waystone: Millbridge's takes you to every waystone you have found, a found one takes you back to Millbridge. */
-app.useWaystone = async (at = 'millbridge') => {
-  const P = app.play; if (!P || going) return;
+app.toFields = (how = 'road') => { if (app.play?.S.kind === 'town') app.toZone('mill-fields', how === 'waystone' ? 'waystone' : 'town'); };
+/** A waystone: the world map opens as the travel screen (every waystone you have found, round D4). */
+app.useWaystone = () => {
+  if (!app.play || going) return;
   const known = app.char?.dm?.trip?.waystones || ['millbridge'];
-  if (at === 'millbridge') {
-    if (!known.includes('mill-fields')) { app.toast('The waystone hums. Find the waystone out in the Mill Fields and it can take you there.', 'place', 3600); return; }
-    if (await ask({ title: 'Travel by waystone?', text: 'Step out by the waystone near the far end of the Mill Fields.', ok: 'Travel to the Mill Fields' })) app.toFields('waystone');
-    return;
-  }
-  if (await ask({ title: 'Travel by waystone?', text: 'Step out by the waystone in Millbridge. The packs out here will be back next time.', ok: 'Travel to Millbridge' })) app.toTown('waystone', { asked: true });
+  if (known.length < 2) { app.toast('The waystone hums. Find another waystone out on the road and this one can take you there.', 'place', 3600); return; }
+  app.sfx('ui.open');
+  app.map({ travel: true });
+};
+/** Travel from the map: to Millbridge or to a found zone waystone. */
+app.travelTo = id => {
+  if (!app.play || going) return;
+  app.sfx('ui.open');
+  if (id === 'millbridge') { if (app.play.S.kind === 'town') return; app.toTown('waystone', { asked: true }); return; }
+  app.toZone(id, 'waystone');
 };
 /** Back up to Millbridge: how = 'died' | 'cleared' | 'left' (a cellar or the fields), 'fields' (walked back), 'waystone'. */
 app.toTown = async (how = 'left', { asked = false } = {}) => {
@@ -358,11 +374,20 @@ app.toTown = async (how = 'left', { asked = false } = {}) => {
   if (P.S.kind === 'fields') {
     if (how === 'left' && !asked && !(await ask({ title: 'Return to Millbridge?', text: 'You walk back along the road. The packs out here will be back next time. You keep everything you carry.', ok: 'Return to Millbridge' }))) return;
     if (how === 'died') { const r = afterDescent(app.char, TOWN, { died: true }); if (app.char.dm.trip) app.char.dm.trip.flask = null; await enterTown(app.char, r.arrive, r.lines); return; }
-    await enterTown(app.char, how === 'waystone' ? 'back' : 'fields');
+    await enterTown(app.char, how === 'waystone' ? 'back' : P.place.zoneId === 'mill-fields' ? 'fields' : 'back');
     return;
   }
-  if (how === 'left' && !P.S.cleared && !(await ask({ title: 'Return to Millbridge?', text: 'This cellar will be dug anew the next time you go down. You keep everything you carry.', ok: 'Return to Millbridge' }))) return;
-  const r = afterDescent(app.char, TOWN, { cleared: P.S.cleared, died: how === 'died' });
+  // a zone's own dungeon (the barrow): you climb out where you went in; dying still wakes you in the chapel
+  const out = P.S.owner && P.S.owner !== 'millbridge' && zoneOf(D, P.S.owner) ? P.S.owner : null;
+  const outName = out ? zoneOf(D, out).name : 'Millbridge';
+  if (how === 'left' && !P.S.cleared && !(await ask({ title: `Return to ${outName}?`, text: `This ${out ? 'place' : 'cellar'} will be dug anew the next time you go down. You keep everything you carry.`, ok: `Return to ${outName}` }))) return;
+  const r = afterDescent(app.char, TOWN, { cleared: P.S.cleared, died: how === 'died', owner: P.S.owner });
+  if (out && how !== 'died') {
+    await app.toZone(out, 'barrow');
+    for (const l of r.lines) app.toast(l, 'good', 4200);
+    if (P.S.cleared && out === 'mill-fields') app.toast('The barrow is quiet. The farmers can cut a way through the fallen trees to Rookwood now.', 'good', 5200);
+    return;
+  }
   if (how === 'died' && app.char.dm.trip) app.char.dm.trip.flask = null;
   await enterTown(app.char, r.arrive, r.lines);
 };
@@ -379,13 +404,14 @@ function menu() {
     render(body) {
       body.innerHTML = `<div class="dm-menu-list">
         ${inPlay ? `<button type="button" class="dm-btn dm-main" data-m="resume">${app.play?.S.kind === 'town' ? 'Back to town' : 'Back to the fight'}</button>` : ''}
+        ${inPlay ? `<button type="button" class="dm-btn" data-m="map">World map <kbd>${esc(app.hint('map'))}</kbd></button>` : ''}
         <button type="button" class="dm-btn" data-m="news">What's new</button>
         <button type="button" class="dm-btn" data-m="settings">Settings</button>
         <button type="button" class="dm-btn" data-m="controls">Controls</button>
         <button type="button" class="dm-btn" data-m="report">Report a bug</button>
         ${inPlay ? '<button type="button" class="dm-btn" data-m="lag">Send a lag report</button>' : ''}
         <button type="button" class="dm-btn" data-m="credits">Credits</button>
-        ${inPlay && (app.play?.S.kind === 'dungeon' || app.play?.S.kind === 'fields') ? `<button type="button" class="dm-btn" data-m="town">Return to Millbridge <kbd>${esc(app.hint('town'))}</kbd></button>` : ''}
+        ${inPlay && (app.play?.S.kind === 'dungeon' || app.play?.S.kind === 'fields') ? `<button type="button" class="dm-btn" data-m="town">${esc(app.play.S.owner && app.play.S.owner !== 'millbridge' ? `Climb out to ${placeOf(D, app.play.S.owner)?.name}` : 'Return to Millbridge')} <kbd>${esc(app.hint('town'))}</kbd></button>` : ''}
         ${inPlay ? '<button type="button" class="dm-btn" data-m="leave">Leave to the title</button>' : ''}
       </div>`;
     },
@@ -418,6 +444,7 @@ document.addEventListener('click', async e => {
   const k = m.dataset.m;
   if (k === 'resume') windows.closeAll();
   else if (k === 'news') news.open();
+  else if (k === 'map') { windows.closeAll(); app.map(); }
   else if (k === 'settings') settingsWin();
   else if (k === 'controls') controlsWin();
   else if (k === 'report') app.report();
@@ -446,7 +473,7 @@ addEventListener('keydown', e => {
   rebuildCodes();
   const id = codeOf.get(e.code);
   if (id === 'menu') { if (windows.count()) return; if (app.mode === 'play') { e.preventDefault(); menu(); } return; }
-  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); else if (id === 'sheet' && windows.find('sheet')) windows.find('sheet').close(); return; }
+  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); else if (id === 'sheet' && windows.find('sheet')) windows.find('sheet').close(); else if (id === 'map' && windows.find('map')) windows.find('map').close(); return; }
   app.device = 'keys';
   if (e.repeat) return;
   held.add(e.code);
@@ -459,6 +486,7 @@ addEventListener('keydown', e => {
   else if (id === 'bag') { e.preventDefault(); app.bag(); }
   else if (id === 'skills') { e.preventDefault(); app.skills(); }
   else if (id === 'sheet') { e.preventDefault(); app.sheet(); }
+  else if (id === 'map') { e.preventDefault(); app.map(); }
   if (id === 'labels' || id === 'stand') e.preventDefault();
   moveKeys();
 });
@@ -584,6 +612,10 @@ document.getElementById('boot').remove();
 if (params.get('go') && params.get('cls')) {
   pick.cls = params.get('cls'); const c = previewChar(); c.name = 'Tester'; newHero(c);
   if (params.get('go') === 'town') enterTown(c, 'new');
-  else if (params.get('go') === 'fields') { app.char = c; go(c, { title: 'The Mill Fields', first: 'Walking out into the fields', start: say => startFields(app, { char: c, arrive: params.get('at') === 'waystone' ? 'waystone' : 'town', progress: say }) }); }
+  else if (params.get('go') === 'fields' || params.get('go') === 'rookwood') {
+    const zone = params.get('go') === 'rookwood' ? 'rookwood' : 'mill-fields';
+    if (params.get('open')) (c.dm.trip.cleared ||= {})['mill-fields'] = true;   // (tests: the barrow already cleared, so Rookwood is open)
+    app.char = c; go(c, { title: zoneOf(D, zone).name, first: 'Walking out', start: say => startFields(app, { char: c, zone, arrive: params.get('at') || 'town', progress: say }) });
+  }
   else descend(c);
 } else title();

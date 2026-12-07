@@ -95,7 +95,10 @@ export function createTopCamera(view, { tuning, phone = false, outdoor = false }
 }
 
 // ---------------------------------------------------------------- see-through walls
-export const SEE = { uHero: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() }, uR: { value: 3 } };
+// canopy window (round D4, Rookwood: a wood seen from above is a roof of leaves): leaves higher than 2.4 m (anything else
+// higher than uCanH) over the hero's feet are dithered away inside an ellipse on the SCREEN round the hero (uScr: hero NDC x, y;
+// uCanR: the ellipse's half-width as a share of the screen, 0 = off) — the leaves still frame the edges of the picture
+export const SEE = { uHero: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() }, uR: { value: 3 }, uCanH: { value: 6 }, uCanR: { value: 0 }, uScr: { value: new THREE.Vector2() }, uViewInv: { value: new THREE.Matrix4() } };
 const patched = new WeakSet();
 export function seeThrough(root) {
   let n = 0;
@@ -104,18 +107,16 @@ export function seeThrough(root) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (patched.has(m) || m.isShaderMaterial || m.transparent || m.blending === THREE.AdditiveBlending) continue;
       patched.add(m); n++;
+      const leaf = m.alphaTest > 0;                  // leaves (Tree Kit cut-outs): the canopy cut starts lower than for bark and stone
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.bind(m);
       m.onBeforeCompile = (s, r) => {
         prev?.call(m, s, r);
-        Object.assign(s.uniforms, { dmHero: SEE.uHero, dmCam: SEE.uCam, dmR: SEE.uR });
-        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW;')
-          .replace('#include <project_vertex>', `#include <project_vertex>
-  { vec4 dmw = vec4(transformed, 1.0);
-    #ifdef USE_INSTANCING
-      dmw = instanceMatrix * dmw;
-    #endif
-    vDmW = (modelMatrix * dmw).xyz; }`);
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW; uniform vec3 dmHero; uniform vec3 dmCam; uniform float dmR;')
+        Object.assign(s.uniforms, { dmHero: SEE.uHero, dmCam: SEE.uCam, dmR: SEE.uR, dmCanH: SEE.uCanH, dmCanR: SEE.uCanR, dmScr: SEE.uScr, dmViewInv: SEE.uViewInv });
+        // the world position from the view-space one at the end of the vertex step: right for materials whose own patch
+        // replaces three's projection too (Tree Kit's leaf tufts are billboards built in view space — round D4, Rookwood)
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW; varying vec4 vDmClip; uniform mat4 dmViewInv;')
+          .replace('#include <fog_vertex>', '#include <fog_vertex>\n  vDmW = (dmViewInv * vec4(mvPosition.xyz, 1.0)).xyz; vDmClip = gl_Position;');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW; varying vec4 vDmClip; uniform vec2 dmScr; uniform vec3 dmHero; uniform vec3 dmCam; uniform float dmR; uniform float dmCanH; uniform float dmCanR;')
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
   { vec3 toC = dmCam - dmHero; vec3 p = vDmW - dmHero; float t = dot(p, toC) / max(dot(toC, toC), 1e-3);
     if (t > 0.015 && vDmW.y > dmHero.y + 0.35) {
@@ -123,9 +124,16 @@ export function seeThrough(root) {
       float k = 1.0 - smoothstep(dmR * 0.7, dmR, d);
       float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
       if (k > n * 0.96 + 0.02) discard;
+    }
+    if (dmCanR > 0.0 && vDmW.y > dmHero.y + (${leaf ? "min(dmCanH, 2.4)" : "dmCanH"})) {
+      vec2 q = (vDmClip.xy / max(vDmClip.w, 1e-3) - dmScr) / (vec2(dmCanR, dmCanR * 1.15) * ${leaf ? "1.0" : "1.8"});
+      float d = length(q);
+      float k = 1.0 - smoothstep(0.7, 1.0, d);
+      float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(41.32, 17.71))) * 24634.6345);
+      if (k > n * 0.96 + 0.02) discard;
     } }`);
       };
-      m.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|dmSee`;
+      m.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|dmSee${leaf ? 'L' : ''}`;
       m.needsUpdate = true;
     }
   });

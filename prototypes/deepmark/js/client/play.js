@@ -26,7 +26,7 @@ import { createSwings } from '../../../oathwild/js/client/render/swings.js';
 import { buildDungeon, compactPlan } from '../../../../dungeonkit/js/dungeon.js';
 import { validateDungeon } from '../../../../dungeonkit/js/validate.js';
 import { makeDungeon } from '../rules/briefs.js';
-import { dungeonOf, zoneOf, depthScale } from '../rules/zones.js';
+import { dungeonOf, placeOf, depthScale } from '../rules/zones.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
 import { planSpawns, limitReach } from '../rules/spawns.js';
@@ -65,8 +65,8 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const deep = depth ? depthScale(D, depth) : null;
   const tpls = Object.keys(D.themes.templates);
   const row = deep ? { template: tpls[depth % tpls.length], levels: [deep.level, deep.level + 1], floors: 3, rooms: 5 } : dungeonOf(D, zone, n);
-  const Z = deep ? { id: 'deep', name: `${D.world.endless.name}, depth ${depth}` } : zoneOf(D, zone);
-  progress('Digging the cellars', 0.15);
+  const Z = deep ? { id: 'deep', name: `${D.world.endless.name}, depth ${depth}` } : placeOf(D, zone);
+  progress(row.template === 'barrow' ? 'Opening the barrow' : row.template === 'caverns' ? 'Finding the way into the caves' : 'Digging the cellars', 0.15);
   const made = makeDungeon(D, { buildDungeon, validateDungeon, purposes: await purposes() }, row.template, { seed, levels: row.levels, floors: row.floors, rooms: row.rooms, bossStep: D.world.bossStep, actBoss: !!row.actBoss });
   const Dg = buildKitDungeon(compactPlan(made.plan));
   const walk = Dg.walk;
@@ -85,7 +85,9 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const fogKeep = () => { view.scene.fog.near = 34; view.scene.fog.far = 95; };
   fogKeep();
   const baseAfter = view.afterWeather;
-  view.afterWeather = () => { baseAfter(); fogKeep(); view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = app.phone ? T.lookExposurePhone : T.lookExposure; };
+  // a template's own air (round D4: the barrow's grey-green over Oathwild's cold blue cellar light)
+  const air = made.brief.air;
+  view.afterWeather = () => { baseAfter(); fogKeep(); if (air) { if (air.fog) { view.scene.fog.color.set(air.fog); if (view.scene.background?.isColor) view.scene.background.set(air.fog); } if (air.fill) view.hemi.color.set(air.fill); if (air.fillGround) view.hemi.groundColor.set(air.fillGround); } view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = app.phone ? T.lookExposurePhone : T.lookExposure; };
   progress('Waking the monsters', 0.6);
   const main = Dg.plan.entrances.find(e => !e.collapsed) || Dg.plan.entrances[0];
   const arrive = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 6, main.at[1] + Math.cos(main.facing || 0) * 6);
@@ -94,7 +96,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   // the scout at the door (the talk window, with both portraits)
   const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
   return {
-    kind: 'dungeon', name: made.plan.name, zone: Z, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
+    kind: 'dungeon', name: made.plan.name, zone: Z, owner: zone, template: row.template, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
     walk, sees, safe: false, start: { x: arrive.x, z: arrive.z },
     towards(u, p) {
       if (sees(u, p)) return p;
@@ -174,7 +176,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const S = {
     units: new Map(), target: null, hover: null, cooldowns: {}, dead: null, alpha: 0, boss: bossId, bossName: null, killed: 0, monsters,
     plan: place.plan || null, brief: place.brief || null, name: place.name, zone: place.zone, seed: place.seed, cleared: false, dying: new Set(), shown: 0,
-    kind: place.kind, safe: !!place.safe,
+    kind: place.kind, safe: !!place.safe, owner: place.owner || null, template: place.template || null,
   };
   const drops = createDrops(view.scene, { art: app.art, heightAt, T });
   const unitOf = id => S.units.get(id) || null;
@@ -324,6 +326,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   }
   function bossDown(u) {
     S.cleared = true;
+    if (S.owner) { const tr = (char.dm.trip ||= {}); (tr.cleared ||= {})[S.owner] = true; app.save?.(); }
     app.toast(`${u?.info.n || 'The boss'} is beaten. The way out is open.`, 'good', 4000);
     sfx('quest.complete');
     app.hud.boss(null);
@@ -522,7 +525,8 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, IN.device === 'keys' ? IN.cursor : null);
       view.follow(me.x, me.y, me.z);
       ring.position.set(me.x, me.y + 0.05, me.z); ring.material.opacity = S.dead ? 0 : T.heroRing; ring.rotation.z += dt * 0.4;
-      SEE.uHero.value.set(me.x, me.y, me.z); SEE.uCam.value.copy(view.camera.position); SEE.uR.value = T.fadeRadius;
+      SEE.uHero.value.set(me.x, me.y, me.z); SEE.uCam.value.copy(view.camera.position); SEE.uViewInv.value = view.camera.matrixWorld;
+      heroV.set(me.x, me.y + 1, me.z).project(view.camera); SEE.uScr.value.set(heroV.x, heroV.y); SEE.uR.value = T.fadeRadius;
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
     const wdt = look.update(dt);
@@ -639,7 +643,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     drink() { IN.potion = true; },
     state() {
       return {
-        kind: S.kind, name: S.name, zone: S.zone?.name, seed: S.seed, level: char.level, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x * 10) / 10, Math.round(hero.z * 10) / 10],
+        kind: S.kind, name: S.name, zone: S.zone?.name, owner: S.owner, template: S.template, seed: S.seed, level: char.level, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x * 10) / 10, Math.round(hero.z * 10) / 10],
         monsters: [...world.units.values()].filter(u => u.kind === 'monster' && u.alive).length, killed: S.killed, cleared: S.cleared, drops: drops.count(), dead: !!S.dead,
         target: S.target, bar: barFor(rules, char), cam: { ...cam.state },
       };

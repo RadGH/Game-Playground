@@ -54,7 +54,7 @@ export function createHud(app) {
       <div class="dm-xp" aria-label="Experience"><i data-f="xpf"></i><span data-f="xp"></span></div>
     </div>
     <div class="dm-level" data-f="levelcard" hidden></div>
-    <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden>Return to Millbridge <kbd data-key="town"></kbd></button>
+    <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden><span data-f="gotownt">Return to Millbridge</span> <kbd data-key="town"></kbd></button>
     <div class="dm-fallen" data-f="fallen" hidden><h2>You have fallen</h2><p data-f="fallenp"></p><button type="button" class="dm-btn dm-main" data-act="rise">Wake in Millbridge</button></div>
     <div class="dm-vig" data-f="vig" aria-hidden="true"></div>
     <div class="dm-hpbars" data-f="hpbars" aria-hidden="true"></div>
@@ -301,7 +301,7 @@ export function createHud(app) {
   let levelT = 0, deadShown = false;
   return {
     root,
-    attach(p) { P = p; deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
+    attach(p) { P = p; deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
     detach() { P = null; },
     update(dt) {
       if (!P) return;

@@ -26,7 +26,20 @@
    ],
    "hub": {
     "id": "millbridge",
-    "name": "Millbridge"
+    "name": "Millbridge",
+    "dungeons": [
+     {
+      "template": "cellars",
+      "levels": [
+       1,
+       3
+      ],
+      "floors": 2,
+      "rooms": 4,
+      "name": "The granary cellar"
+     }
+    ],
+    "_doc": "The hub's own dungeon: the cellar under the old granary across the bridge (the reeve's first task, D2). Its levels are the act's first."
    },
    "zones": [
     {
@@ -39,9 +52,9 @@
      ],
      "dungeons": [
       {
-       "template": "cellars",
+       "template": "barrow",
        "levels": [
-        1,
+        2,
         3
        ],
        "floors": 2,
@@ -52,22 +65,27 @@
     {
      "id": "rookwood",
      "name": "Rookwood",
-     "biome": "temperate_forest",
+     "biome": "autumn_deciduous",
      "levels": [
       3,
-      4
+      5
      ],
      "dungeons": [
       {
        "template": "caverns",
        "levels": [
-        4,
-        5
+        5,
+        6
        ],
        "floors": 2,
-       "rooms": 4
+       "rooms": 4,
+       "next": true
       }
-     ]
+     ],
+     "opens": {
+      "cleared": "mill-fields",
+      "why": "Fallen trees block the road. The farmers will cut a way through once the barrow in the Mill Fields is quiet."
+     }
     },
     {
      "id": "bleakmoor",
@@ -75,19 +93,20 @@
      "biome": "moor",
      "levels": [
       5,
-      6
+      7
      ],
      "dungeons": [
       {
        "template": "cellars",
        "levels": [
-        6,
-        7
+        7,
+        8
        ],
        "floors": 2,
        "rooms": 5
       }
-     ]
+     ],
+     "planned": true
     },
     {
      "id": "cragpass",
@@ -107,7 +126,8 @@
        "floors": 3,
        "rooms": 4
       }
-     ]
+     ],
+     "planned": true
     },
     {
      "id": "broken-keep",
@@ -128,7 +148,8 @@
        "rooms": 5,
        "actBoss": true
       }
-     ]
+     ],
+     "planned": true
     }
    ]
   },
@@ -184,5 +205,6 @@
   "sightMetres": 30,
   "graceSeconds": 4,
   "eliteOverHero": 1
- }
+ },
+ "_zoneDoc": "A zone may carry `opens` ({ cleared: zoneId, why }): it is closed until that zone's dungeon has been cleared once (js/rules/zones.js zoneState). `planned`: a zone of a later round (the world map shows it, nobody goes there yet). A dungeon row with `next: true` belongs to a later round (shown on the map, no way in yet). The hub's `dungeons` are the town's own (Millbridge: the granary cellar)."
 }

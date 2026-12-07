@@ -6,10 +6,10 @@
 import { fmt, sign } from '../../../../shared/format.js';
 import { esc } from '../../../../uikit/js/windows.js';
 import { registerTip } from '../../../../shared/tooltip.js';
-import { describeItem, describeSpell } from '../../../oathwild/js/rules/describe.js';
+import { describeItem, describeSpell, modLine } from '../../../oathwild/js/rules/describe.js';
 import { equip, unequip, equipRefusal, SLOT_NAME } from '../../../oathwild/js/game/gear.js';
-import { itemIcon, spellIcon, iconKit } from '../../../oathwild/js/client/ui/icons.js';
-import { treesOf, skillSpot, hardRank, plusRanks, effectiveRank, rankRefusal, rankUp, pointsLeft, powerAt, mpAt, radiusAt, plusLines } from '../rules/ranks.js';
+import { itemIcon, spellIcon, passiveIcon, iconKit } from '../../../oathwild/js/client/ui/icons.js';
+import { treesOf, treeRows, skillName, passiveMods, skillSpot, hardRank, plusRanks, effectiveRank, rankRefusal, rankUp, pointsLeft, powerAt, mpAt, radiusAt, plusLines } from '../rules/ranks.js';
 import { slotOpen, slotLevel, itemSlot, nextSlot } from '../rules/slots.js';
 import { roundAffix } from '../rules/affixes.js';
 import { paint } from './portraits.js';
@@ -41,7 +41,9 @@ export function createUi(app) {
   const rules = app.rules, D = app.D;
 
   // ---------------------------------------------------------------- the item card
-  function spellName(id) { return rules.spells[id]?.base?.name || id; }
+  function spellName(id) { const c = P()?.char || app.char; return skillName(rules, D, c?.dm?.cls, id); }
+  /** A skill's picture: its spell icon, or the Icon Kit's passive look for a ranked passive (round D4). */
+  function skillIcon(id, size, cls) { return skillSpot(D, cls, id)?.passive ? (passiveIcon({ name: skillName(rules, D, cls, id), cls, size }) || `<span class="dm-ico-fallback" style="--s:${size}px">${esc(skillName(rules, D, cls, id)[0])}</span>`) : spellIcon(id, size, { cls }); }   // lint-ok: the icon's size is data, set as a CSS variable
   function plusText(p) {
     if (p.kind === 'skill') return `+${fmt(p.value)} to ${spellName(p.skill)}`;
     if (p.kind === 'tree') { const t = treesOf(D, p.cls).find(x => x.id === p.tree); return `+${fmt(p.value)} to ${t?.name || 'one'} skills`; }
@@ -145,9 +147,23 @@ export function createUi(app) {
 
   // ---------------------------------------------------------------- Skills
   let skillSel = null;
+  /** A ranked passive's card: what it gives now, what the next point gives (round D4: the next-rank preview). */
+  function passiveCard(id) {
+    const p = P(), c = p.char, cls = c.dm.cls, spot = skillSpot(D, cls, id);
+    const hard = hardRank(c, id), plus = plusRanks(D, c, id), r = effectiveRank(D, c, id), nextR = hard + 1 + (hard ? plus : 0);
+    const lines = rr => Object.entries(passiveMods(rules, D, cls, id, rr)).map(([k, v]) => modLine(rules, k, v)).filter(Boolean);
+    return `<article class="dm-card dm-skillcard dm-passivecard">
+      <header>${skillIcon(id, 56, cls)}<div><h3>${esc(skillName(rules, D, cls, id))}</h3><p>Passive · ${esc(spot.treeName)} · opens at level ${fmt(spot.level)}</p></div></header>
+      <p class="dm-rankline">${hard ? `Rank <b>${fmt(r)}</b>${plus ? ` <span class="dm-plus">(${fmt(hard)} + ${fmt(plus)} from gear)</span>` : ''}` : 'Not learned yet'}</p>
+      ${hard ? `<ul class="dm-lines">${lines(r).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+      <h4>${hard ? `With rank ${fmt(nextR)}` : 'At rank 1'}</h4><ul class="dm-lines dm-next">${lines(nextR).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      <p class="dm-dim">Always on — never on the skill bar. Each point adds less after ranks 5 and 10; gear with "+ to skills" adds ranks once it has a point.</p>
+    </article>`;
+  }
   function skillCard(id) {
     const p = P(), c = p.char;
     const spot = skillSpot(D, c.dm.cls, id);
+    if (spot?.passive) return passiveCard(id);
     const hard = hardRank(c, id), plus = plusRanks(D, c, id), r = effectiveRank(D, c, id);
     const row = rules.spells[id]?.base;
     const d = hard > 0 ? describeSpell(rules, c, id) : null;
@@ -155,7 +171,7 @@ export function createUi(app) {
     const why = rankRefusal(D, c, id);
     const nums = rr => [`Power ×${fmt(powerAt(D, rr), { decimals: 2 })}`, `Mana ×${fmt(mpAt(D, rr), { decimals: 2 })}`, radiusAt(D, rr) > 1 ? `Area ×${fmt(radiusAt(D, rr), { decimals: 2 })}` : null].filter(Boolean).join(' · ');
     return `<article class="dm-card dm-skillcard">
-      <header>${spellIcon(id, 56, { cls: c.dm.cls })}<div><h3>${esc(row?.name || id)}</h3><p>${esc(spot.treeName)} · opens at level ${fmt(spot.level)}</p></div></header>
+      <header>${skillIcon(id, 56, c.dm.cls)}<div><h3>${esc(row?.name || id)}</h3><p>${esc(spot.treeName)} · opens at level ${fmt(spot.level)}</p></div></header>
       <p class="dm-rankline">${hard ? `Rank <b>${fmt(r)}</b>${plus && hard ? ` <span class="dm-plus">(${fmt(hard)} + ${fmt(plus)} from gear)</span>` : ''}` : 'Not learned yet'}</p>
       ${d ? `<ul class="dm-lines">${d.lines.map(l => `<li>${esc(plain(l))}</li>`).join('')}</ul><p class="dm-dim">${esc(nums(r))}</p>` : ''}
       ${next ? `<h4>${hard ? `With rank ${fmt(hard + 1 + (hard ? plus : 0))}` : 'At rank 1'}</h4><ul class="dm-lines dm-next">${next.lines.slice(0, 3).map(l => `<li>${esc(plain(l))}</li>`).join('')}</ul><p class="dm-dim">${esc(nums(hard + 1 + (hard ? plus : 0)))}</p>` : ''}
@@ -172,10 +188,10 @@ export function createUi(app) {
         const trees = treesOf(D, c.dm.cls);
         const cols = trees.map(t => {
           const rowsHtml = D.trees.tierLevels.map((lvl, i) => {
-            const here = t.skills.filter(([, tier]) => tier === i + 1);
-            return `<div class="dm-tier-row"><span class="dm-tlvl">${fmt(lvl)}</span>${here.map(([id]) => {
+            const here = treeRows(t).filter(([, tier]) => tier === i + 1);
+            return `<div class="dm-tier-row"><span class="dm-tlvl">${fmt(lvl)}</span>${here.map(([id, , passive]) => {
               const hard = hardRank(c, id), r = effectiveRank(D, c, id), why = rankRefusal(D, c, id), lockedLvl = c.level < lvl;
-              return `<button type="button" class="dm-node${hard ? ' dm-known' : ''}${lockedLvl ? ' dm-lockedn' : ''}${skillSel === id ? ' dm-sel' : ''}" data-sk="${esc(id)}" aria-label="${esc(rules.spells[id]?.base?.name || id)}">${spellIcon(id, 48, { cls: c.dm.cls })}<b class="dm-rk${r > hard ? ' dm-plus' : ''}">${hard ? fmt(r) : ''}</b>${!why ? '<i class="dm-can" aria-hidden="true">+</i>' : ''}</button>`;
+              return `<button type="button" class="dm-node${passive ? ' dm-pnode' : ''}${hard ? ' dm-known' : ''}${lockedLvl ? ' dm-lockedn' : ''}${skillSel === id ? ' dm-sel' : ''}" data-sk="${esc(id)}" aria-label="${esc(skillName(rules, D, c.dm.cls, id))}${passive ? ' (passive)' : ''}">${skillIcon(id, 48, c.dm.cls)}<b class="dm-rk${r > hard ? ' dm-plus' : ''}">${hard ? fmt(r) : ''}</b>${!why ? '<i class="dm-can" aria-hidden="true">+</i>' : ''}</button>`;
             }).join('')}</div>`;
           }).join('');
           return `<section class="dm-tree"><h3>${esc(t.name)}</h3>${rowsHtml}</section>`;
@@ -440,5 +456,5 @@ export function createUi(app) {
   // tooltips: a skill on the bar shows its card; an item in the bag shows its card on hover (desktop)
   registerTip('skill', el => (P() ? skillCard(el.dataset.skill) : null));
 
-  return { bag, skills, talk, itemCard, trade, rewards, slotName: s => SLOT_NAME[s] || s, plusText, plain, rollValue, rangeText, statName: s => STAT_NAME[s] || s };
+  return { skillIcon, bag, skills, talk, itemCard, trade, rewards, slotName: s => SLOT_NAME[s] || s, plusText, plain, rollValue, rangeText, statName: s => STAT_NAME[s] || s };
 }

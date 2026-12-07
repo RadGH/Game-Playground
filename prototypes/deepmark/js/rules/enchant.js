@@ -23,7 +23,7 @@
 //   enchant(rules, D, char, item, service, { line, plus, rng }) → { ok, why, line?, before? }   service = 'add' | 'reroll' | 'replace'
 import { tiersOpen, tierWeights, rollTier, roundAffix } from './affixes.js';
 import { itemSlot } from './slots.js';
-import { treesOf } from './ranks.js';
+import { treesOf, allSkills } from './ranks.js';
 import { gearClass, makeAffix, isRetired } from '../../../oathwild/js/rules/item-affixes.js';
 
 const E = D => D.enchanting;
@@ -165,7 +165,7 @@ function makeLine(rules, D, item, stat, rng, cls) {
   const dm = { tier: r.tier, of: r.of, lo: r.lo, hi: r.hi };
   if (plusFams(D)[stat]) {
     const line = { id: `dm:${stat}`, stat, value: r.value, dm, own: true, ench: true };
-    if (stat === 'dmSkill') { const all = treesOf(D, cls).flatMap(t => t.skills.map(([s]) => s)); line.skill = all[Math.floor(rng() * all.length)]; line.cls = cls; }
+    if (stat === 'dmSkill') { const all = allSkills(D, cls); line.skill = all[Math.floor(rng() * all.length)]; line.cls = cls; }
     if (stat === 'dmTree') { const tr = treesOf(D, cls); line.tree = tr[Math.floor(rng() * tr.length)].id; line.cls = cls; }
     return line;
   }

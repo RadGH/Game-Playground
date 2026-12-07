@@ -1,38 +1,741 @@
 {
-  "_doc": "Deepmark's ranked skill trees (owner 2026-12-06: 'plus skills system again … rework skill trees so you can rank them up traditionally'). js/rules/ranks.js is the one reader. Every skill IS an Oathwild spell (its effect, look, sound and Spell Lab recipe come from Oathwild unchanged); Deepmark only decides how it is learned and how strong each rank is (data/ranks.json). Each class has three trees; a skill sits in a tier (1-6), and a tier opens at a character level (`tierLevels`). A skill above tier 1 needs one point in any skill of a lower tier of the same tree (the soft prerequisite of tree position). `starter`: the skill a new hero knows at rank 1 for free. Passives stay in Oathwild's own system for now; ranked passives join these trees in round D2.",
-  "tierLevels": [1, 3, 6, 10, 15, 22],
-  "classes": {
-    "warrior": { "starter": "cleave", "trees": [
-      { "id": "weapons", "name": "Weapons", "skills": [["cleave", 1], ["whirlwind", 3], ["leap_strike", 4]] },
-      { "id": "shield", "name": "Shield", "skills": [["shield_bash", 2], ["charge", 2], ["ground_slam", 4], ["earthquake", 6]] },
-      { "id": "battle", "name": "Battle", "skills": [["war_cry", 4], ["berserk", 6]] } ] },
-    "ranger": { "starter": "multi_shot", "trees": [
-      { "id": "bow", "name": "Bow", "skills": [["multi_shot", 1], ["piercing_shot", 1], ["volley", 4], ["rain_of_arrows", 6]] },
-      { "id": "traps", "name": "Traps", "skills": [["explosive_arrow", 2], ["snare_trap", 3], ["siege_arrow", 6]] },
-      { "id": "wild", "name": "Wild", "skills": [["hunters_leap", 2], ["eagle_eye", 4]] } ] },
-    "rogue": { "starter": "fan_of_knives", "trees": [
-      { "id": "blades", "name": "Blades", "skills": [["eviscerate", 1], ["blade_rush", 3], ["assassinate", 6]] },
-      { "id": "shadow", "name": "Shadow", "skills": [["shadow_step", 2], ["smoke_bomb", 4]] },
-      { "id": "poison", "name": "Knives and poison", "skills": [["fan_of_knives", 1], ["poison_cloud", 2], ["knife_storm", 6]] } ] },
-    "mage": { "starter": "fireball", "trees": [
-      { "id": "fire", "name": "Fire", "skills": [["fireball", 1], ["meteor", 6]] },
-      { "id": "frost", "name": "Frost", "skills": [["ice_spikes", 1], ["frost_nova", 2], ["blizzard", 4], ["deep_freeze", 6]] },
-      { "id": "storm", "name": "Storm and arcane", "skills": [["teleport", 2], ["arcane_blast", 3], ["lightning_strike", 4]] } ] },
-    "cleric": { "starter": "sunlance", "trees": [
-      { "id": "light", "name": "Light", "skills": [["sunlance", 1], ["smite", 2], ["holy_nova", 3], ["judgement", 6]] },
-      { "id": "mercy", "name": "Mercy", "skills": [["heal", 1], ["revive", 2], ["holy_ground", 4]] },
-      { "id": "wrath", "name": "Hammer", "skills": [["divine_hammer", 4], ["wrath", 6]] } ] },
-    "druid": { "starter": "thorn_blast", "trees": [
-      { "id": "shapes", "name": "Shapes", "skills": [["wolf_shape", 1], ["bear_shape", 1], ["cat_shape", 1], ["pounce", 2], ["roar", 2], ["stampede", 6]] },
-      { "id": "growth", "name": "Growth", "skills": [["thorn_blast", 1], ["grasping_roots", 2], ["healing_bloom", 4]] },
-      { "id": "storm", "name": "Storm and pack", "skills": [["tornado", 3], ["call_wolf", 3], ["call_bear", 4], ["great_storm", 6]] } ] },
-    "bard": { "starter": "sound_blast", "trees": [
-      { "id": "songs", "name": "Songs", "skills": [["sound_blast", 1], ["sour_note", 1], ["power_chord", 2], ["crescendo", 6]] },
-      { "id": "mending", "name": "Mending", "skills": [["healing_song", 1], ["lullaby", 3], ["battle_hymn", 3]] },
-      { "id": "blades", "name": "Blades", "skills": [["dancing_blade", 2], ["grand_finale", 6]] } ] },
-    "shaman": { "starter": "shock_strike", "trees": [
-      { "id": "storm", "name": "Storm", "skills": [["shock_strike", 1], ["thunderclap", 1], ["rolling_thunder", 3], ["thunder_leap", 4], ["lightning_storm", 6]] },
-      { "id": "earth", "name": "Fire and earth", "skills": [["lava_pool", 2], ["stone_skin", 4], ["volcano", 6]] },
-      { "id": "spirits", "name": "Spirits", "skills": [["healing_totem", 2], ["call_spirit", 3]] } ] }
+ "_doc": "Deepmark's ranked skill trees (owner 2026-12-06: 'plus skills system again … rework skill trees so you can rank them up traditionally'). js/rules/ranks.js is the one reader. Every skill IS an Oathwild spell (its effect, look, sound and Spell Lab recipe come from Oathwild unchanged); Deepmark only decides how it is learned and how strong each rank is (data/ranks.json). Each class has three trees; a skill sits in a tier (1-6), and a tier opens at a character level (`tierLevels`). A skill above tier 1 needs one point in any skill of a lower tier of the same tree (the soft prerequisite of tree position). `starter`: the skill a new hero knows at rank 1 for free. Ranked passives (round D4): each tree also lists `passives` — [Oathwild passive node id, tier] of the class; they take points like skills (same tiers, the same soft prerequisite, rank 1-20, +skills from gear add ranks), and their `mods` (Oathwild's numbers for ONE rank) are multiplied by data/ranks.json `passive` for the rank reached. They are never on the skill bar.",
+ "tierLevels": [
+  1,
+  3,
+  6,
+  10,
+  15,
+  22
+ ],
+ "classes": {
+  "warrior": {
+   "starter": "cleave",
+   "trees": [
+    {
+     "id": "weapons",
+     "name": "Weapons",
+     "skills": [
+      [
+       "cleave",
+       1
+      ],
+      [
+       "whirlwind",
+       3
+      ],
+      [
+       "leap_strike",
+       4
+      ]
+     ],
+     "passives": [
+      [
+       "hard_strikes",
+       1
+      ],
+      [
+       "heavy_blows",
+       3
+      ]
+     ]
+    },
+    {
+     "id": "shield",
+     "name": "Shield",
+     "skills": [
+      [
+       "shield_bash",
+       2
+      ],
+      [
+       "charge",
+       2
+      ],
+      [
+       "ground_slam",
+       4
+      ],
+      [
+       "earthquake",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "iron_body",
+       1
+      ],
+      [
+       "shield_wall",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "battle",
+     "name": "Battle",
+     "skills": [
+      [
+       "war_cry",
+       4
+      ],
+      [
+       "berserk",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "killer_instinct",
+       3
+      ],
+      [
+       "relentless",
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  "ranger": {
+   "starter": "multi_shot",
+   "trees": [
+    {
+     "id": "bow",
+     "name": "Bow",
+     "skills": [
+      [
+       "multi_shot",
+       1
+      ],
+      [
+       "piercing_shot",
+       1
+      ],
+      [
+       "volley",
+       4
+      ],
+      [
+       "rain_of_arrows",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "steady_aim",
+       1
+      ],
+      [
+       "deadly_aim",
+       4
+      ]
+     ]
+    },
+    {
+     "id": "traps",
+     "name": "Traps",
+     "skills": [
+      [
+       "explosive_arrow",
+       2
+      ],
+      [
+       "snare_trap",
+       3
+      ],
+      [
+       "siege_arrow",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "sharp_eyes",
+       2
+      ],
+      [
+       "quick_draw",
+       4
+      ]
+     ]
+    },
+    {
+     "id": "wild",
+     "name": "Wild",
+     "skills": [
+      [
+       "hunters_leap",
+       2
+      ],
+      [
+       "eagle_eye",
+       4
+      ]
+     ],
+     "passives": [
+      [
+       "quick_step",
+       1
+      ],
+      [
+       "tough_hide",
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  "rogue": {
+   "starter": "fan_of_knives",
+   "trees": [
+    {
+     "id": "blades",
+     "name": "Blades",
+     "skills": [
+      [
+       "eviscerate",
+       1
+      ],
+      [
+       "blade_rush",
+       3
+      ],
+      [
+       "assassinate",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "sharp_knives",
+       1
+      ],
+      [
+       "vital_spots",
+       4
+      ]
+     ]
+    },
+    {
+     "id": "shadow",
+     "name": "Shadow",
+     "skills": [
+      [
+       "shadow_step",
+       2
+      ],
+      [
+       "smoke_bomb",
+       4
+      ]
+     ],
+     "passives": [
+      [
+       "nimble",
+       1
+      ],
+      [
+       "light_feet",
+       3
+      ]
+     ]
+    },
+    {
+     "id": "poison",
+     "name": "Knives and poison",
+     "skills": [
+      [
+       "fan_of_knives",
+       1
+      ],
+      [
+       "poison_cloud",
+       2
+      ],
+      [
+       "knife_storm",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "poisoner",
+       2
+      ],
+      [
+       "quick_recovery",
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  "mage": {
+   "starter": "fireball",
+   "trees": [
+    {
+     "id": "fire",
+     "name": "Fire",
+     "skills": [
+      [
+       "fireball",
+       1
+      ],
+      [
+       "meteor",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "fire_study",
+       1
+      ],
+      [
+       "spell_focus",
+       3
+      ]
+     ]
+    },
+    {
+     "id": "frost",
+     "name": "Frost",
+     "skills": [
+      [
+       "ice_spikes",
+       1
+      ],
+      [
+       "frost_nova",
+       2
+      ],
+      [
+       "blizzard",
+       4
+      ],
+      [
+       "deep_freeze",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "frost_study",
+       1
+      ],
+      [
+       "deep_mana",
+       3
+      ]
+     ]
+    },
+    {
+     "id": "storm",
+     "name": "Storm and arcane",
+     "skills": [
+      [
+       "teleport",
+       2
+      ],
+      [
+       "arcane_blast",
+       3
+      ],
+      [
+       "lightning_strike",
+       4
+      ]
+     ],
+     "passives": [
+      [
+       "arcane_mind",
+       1
+      ],
+      [
+       "quick_casting",
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  "cleric": {
+   "starter": "sunlance",
+   "trees": [
+    {
+     "id": "light",
+     "name": "Light",
+     "skills": [
+      [
+       "sunlance",
+       1
+      ],
+      [
+       "smite",
+       2
+      ],
+      [
+       "holy_nova",
+       3
+      ],
+      [
+       "judgement",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "holy_light",
+       1
+      ],
+      [
+       "righteous",
+       4
+      ]
+     ]
+    },
+    {
+     "id": "mercy",
+     "name": "Mercy",
+     "skills": [
+      [
+       "heal",
+       1
+      ],
+      [
+       "revive",
+       2
+      ],
+      [
+       "holy_ground",
+       4
+      ]
+     ],
+     "passives": [
+      [
+       "gentle_hands",
+       1
+      ],
+      [
+       "devotion",
+       3
+      ]
+     ]
+    },
+    {
+     "id": "wrath",
+     "name": "Hammer",
+     "skills": [
+      [
+       "divine_hammer",
+       4
+      ],
+      [
+       "wrath",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "zeal",
+       3
+      ],
+      [
+       "light_unbound",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  "druid": {
+   "starter": "thorn_blast",
+   "trees": [
+    {
+     "id": "shapes",
+     "name": "Shapes",
+     "skills": [
+      [
+       "wolf_shape",
+       1
+      ],
+      [
+       "bear_shape",
+       1
+      ],
+      [
+       "cat_shape",
+       1
+      ],
+      [
+       "pounce",
+       2
+      ],
+      [
+       "roar",
+       2
+      ],
+      [
+       "stampede",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "thick_fur",
+       1
+      ],
+      [
+       "feral_strength",
+       3
+      ]
+     ]
+    },
+    {
+     "id": "growth",
+     "name": "Growth",
+     "skills": [
+      [
+       "thorn_blast",
+       1
+      ],
+      [
+       "grasping_roots",
+       2
+      ],
+      [
+       "healing_bloom",
+       4
+      ]
+     ],
+     "passives": [
+      [
+       "wild_growth",
+       1
+      ],
+      [
+       "wild_power",
+       3
+      ]
+     ]
+    },
+    {
+     "id": "storm",
+     "name": "Storm and pack",
+     "skills": [
+      [
+       "tornado",
+       3
+      ],
+      [
+       "call_wolf",
+       3
+      ],
+      [
+       "call_bear",
+       4
+      ],
+      [
+       "great_storm",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "predator",
+       3
+      ],
+      [
+       "alpha",
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  "bard": {
+   "starter": "sound_blast",
+   "trees": [
+    {
+     "id": "songs",
+     "name": "Songs",
+     "skills": [
+      [
+       "sound_blast",
+       1
+      ],
+      [
+       "sour_note",
+       1
+      ],
+      [
+       "power_chord",
+       2
+      ],
+      [
+       "crescendo",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "stage_presence",
+       1
+      ],
+      [
+       "big_finish",
+       4
+      ]
+     ]
+    },
+    {
+     "id": "mending",
+     "name": "Mending",
+     "skills": [
+      [
+       "healing_song",
+       1
+      ],
+      [
+       "lullaby",
+       3
+      ],
+      [
+       "battle_hymn",
+       3
+      ]
+     ],
+     "passives": [
+      [
+       "quick_rhythm",
+       1
+      ],
+      [
+       "quick_tempo",
+       4
+      ]
+     ]
+    },
+    {
+     "id": "blades",
+     "name": "Blades",
+     "skills": [
+      [
+       "dancing_blade",
+       2
+      ],
+      [
+       "grand_finale",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "duelling_song",
+       2
+      ],
+      [
+       "showman",
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  "shaman": {
+   "starter": "shock_strike",
+   "trees": [
+    {
+     "id": "storm",
+     "name": "Storm",
+     "skills": [
+      [
+       "shock_strike",
+       1
+      ],
+      [
+       "thunderclap",
+       1
+      ],
+      [
+       "rolling_thunder",
+       3
+      ],
+      [
+       "thunder_leap",
+       4
+      ],
+      [
+       "lightning_storm",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "storm_power",
+       1
+      ],
+      [
+       "overcharge",
+       4
+      ]
+     ]
+    },
+    {
+     "id": "earth",
+     "name": "Fire and earth",
+     "skills": [
+      [
+       "lava_pool",
+       2
+      ],
+      [
+       "stone_skin",
+       4
+      ],
+      [
+       "volcano",
+       6
+      ]
+     ],
+     "passives": [
+      [
+       "earth_skin",
+       1
+      ],
+      [
+       "molten_power",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "spirits",
+     "name": "Spirits",
+     "skills": [
+      [
+       "healing_totem",
+       2
+      ],
+      [
+       "call_spirit",
+       3
+      ]
+     ],
+     "passives": [
+      [
+       "spirit_voice",
+       1
+      ],
+      [
+       "spirit_bond",
+       3
+      ]
+     ]
+    }
+   ]
   }
+ }
 }

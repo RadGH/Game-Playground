@@ -1,10 +1,26 @@
 {
-  "_doc": "How strong each rank of a skill is, and the +skills rules (owner 2026-12-06). js/rules/ranks.js is the one reader. Points: one skill point per level (`pointsPerLevel`), the class's starter skill free at rank 1. A point raises a skill one rank up to `hardCap`; +skills from gear add on top and may pass the cap (`+1 to Fireball` on a rank-20 Fireball = rank 21). +skills count only on skills you have at least one point in (`plusNeedsPoint`), the way the classic system works for '+ to all skills'. Power per rank (damage, healing, barriers, summons — Oathwild's scalePower, buffs at half): +`power.early` a rank to rank `power.earlyTo`, then +`power.mid` to `power.midTo`, then +`power.late` (soft breakpoints: the first points feel big, later ones still count). Rank 1 = 1.0x, 8 = 1.98x, 16 = 2.78x, 20 = 3.02x. Mana cost grows by `mp` a rank (slower than power, so a higher rank is always worth its mana). Area (radius) grows by `radius` a rank up to `radiusCap`; how long a ground spell lingers by `seconds` a rank up to `secondsCap`. Cooldowns never change with rank.",
-  "pointsPerLevel": 1,
-  "hardCap": 20,
-  "plusNeedsPoint": true,
-  "power": { "early": 0.14, "earlyTo": 8, "mid": 0.10, "midTo": 16, "late": 0.06 },
-  "mp": 0.06,
-  "radius": 0.02, "radiusCap": 1.4,
-  "seconds": 0.03, "secondsCap": 1.6
+ "_doc": "How strong each rank of a skill is, and the +skills rules (owner 2026-12-06). js/rules/ranks.js is the one reader. Points: one skill point per level (`pointsPerLevel`), the class's starter skill free at rank 1. A point raises a skill one rank up to `hardCap`; +skills from gear add on top and may pass the cap (`+1 to Fireball` on a rank-20 Fireball = rank 21). +skills count only on skills you have at least one point in (`plusNeedsPoint`), the way the classic system works for '+ to all skills'. Power per rank (damage, healing, barriers, summons — Oathwild's scalePower, buffs at half): +`power.early` a rank to rank `power.earlyTo`, then +`power.mid` to `power.midTo`, then +`power.late` (soft breakpoints: the first points feel big, later ones still count). Rank 1 = 1.0x, 8 = 1.98x, 16 = 2.78x, 20 = 3.02x. Mana cost grows by `mp` a rank (slower than power, so a higher rank is always worth its mana). Area (radius) grows by `radius` a rank up to `radiusCap`; how long a ground spell lingers by `seconds` a rank up to `secondsCap`. Cooldowns never change with rank.",
+ "pointsPerLevel": 1,
+ "hardCap": 20,
+ "plusNeedsPoint": true,
+ "power": {
+  "early": 0.14,
+  "earlyTo": 8,
+  "mid": 0.1,
+  "midTo": 16,
+  "late": 0.06
+ },
+ "mp": 0.06,
+ "radius": 0.02,
+ "radiusCap": 1.4,
+ "seconds": 0.03,
+ "secondsCap": 1.6,
+ "passive": {
+  "early": 1,
+  "earlyTo": 5,
+  "mid": 0.6,
+  "midTo": 10,
+  "late": 0.35,
+  "_doc": "A ranked passive at rank r gives its Oathwild mods (one rank's worth) x passiveAt(r): +early a rank to earlyTo, then +mid a rank to midTo, then +late (rank 1 = 1x, 5 = 5x, 10 = 8x, 20 = 11.5x: Hard Strikes, 6% melee a rank in Oathwild, is 6% / 30% / 48% / 69%). Oathwild caps its own at 5 ranks; Deepmark lets points and gear go on, each rank worth less."
+ }
 }

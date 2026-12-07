@@ -94,6 +94,8 @@ function collectMods(rules, char, extra = []) {
     ...talentMods(rules, char),
     ...(bg?.mods && Object.keys(bg.mods).length ? [{ source: `${bg.name} (background)`, mods: bg.mods }] : []),
     ...extra,
+    // a game built on these rules may add its own sources (Deepmark's ranked passives, js/rules/ranks.js); Oathwild sets none
+    ...(rules.modsLayer?.(char) || []),
   ];
   const total = {}, from = {}, unknown = [];
   for (const s of sources) {

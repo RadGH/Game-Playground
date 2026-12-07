@@ -1,0 +1,43 @@
+{
+ "_doc": "Deepmark's sound cues (round D4 sound pass): what the game means → a Sound Lab id (sfx/data/catalog.json; real CC0 recordings, one loudness) with an optional pitch and gain. js/client/main.js app.cue(name) is the one reader; a missing cue is silent, never an error. `footsteps`: one cue per kind of ground (the place says which ground is under the hero: js/client/play.js groundKind), a step every `every` seconds at walking speed (faster when running). `ambience`: the looping bed of each kind of place (only beds loop: game-standards §4). Volumes are the player's (Settings: overall, effects, interface, surroundings).",
+ "cues": {
+  "window.open": { "id": "ui.open", "gain": 0.7 },
+  "window.close": { "id": "ui.close", "gain": 0.6 },
+  "ui.click": { "id": "ui.click" },
+  "ui.error": { "id": "ui.error" },
+  "equip": { "id": "equip" },
+  "pickup.normal": { "id": "loot.normal" },
+  "pickup.magic": { "id": "loot.magic" },
+  "pickup.rare": { "id": "loot.rare" },
+  "pickup.legendary": { "id": "loot.legendary" },
+  "pickup.set": { "id": "loot.epic" },
+  "pickup.unique": { "id": "loot.epic" },
+  "gold": { "id": "coin" },
+  "sell": { "id": "coin", "pitch": 0.9 },
+  "gamble": { "id": "crate.break", "gain": 0.8 },
+  "enchant": { "id": "status.enchant.apply" },
+  "enchant.fail": { "id": "ui.error" },
+  "disenchant": { "id": "fragment.crash.small" },
+  "skill.point": { "id": "status.rally.apply", "gain": 0.8 },
+  "levelup": { "id": "levelup" },
+  "waystone.found": { "id": "rekindle" },
+  "waystone.travel": { "id": "ward.pull" },
+  "door.down": { "id": "door.grind", "gain": 0.8 },
+  "kill.elite": { "id": "death.construct", "pitch": 0.85 },
+  "quest.accept": { "id": "quest.complete", "pitch": 1.18, "gain": 0.6 },
+  "quest.done": { "id": "quest.complete" }
+ },
+ "footsteps": {
+  "every": 0.42,
+  "ground": {
+   "stone": { "id": "travel.step", "gain": 0.5, "pitch": 0.95 },
+   "gravel": { "id": "travel.step", "gain": 0.55, "pitch": 0.82 },
+   "grass": { "id": "travel.step.soft", "gain": 0.55 },
+   "forest": { "id": "travel.step.soft", "gain": 0.6, "pitch": 0.88 },
+   "dirt": { "id": "travel.step.soft", "gain": 0.6, "pitch": 0.78 },
+   "wood": { "id": "travel.step", "gain": 0.6, "pitch": 1.22 },
+   "water": { "id": "water.splash.small", "gain": 0.5 }
+  }
+ },
+ "ambience": { "town": "ambience.town", "fields": "ambience.wind", "rookwood": "ambience.forest", "dungeon": "ambience.cave" }
+}

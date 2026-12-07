@@ -49,12 +49,13 @@ const bootSay = (t, p) => { if (bootText) { bootText.textContent = t; bootFill.s
 applyTheme({ bg: '#100e12', shade: 'rgba(8, 6, 10, .66)', panel: '#1f1a20', panel2: '#2a2329', line: '#4d3f44', ink: '#efe6da', dim: '#b3a596', accent: '#d8a04a', accentInk: '#1a1007', good: '#8fd18a', bad: '#ee7b66', focus: '#ffd27a', radius: '12px', font: "'Alegreya Sans', system-ui, sans-serif", head: "'Cinzel', Georgia, serif" });
 
 bootSay('Reading the rules', 0.1);
-const [{ rules, D }, T, art, talkData, TOWN] = await Promise.all([
+const [{ rules, D }, T, art, talkData, TOWN, SOUNDS] = await Promise.all([
   bootDeepmark({ seed: 7 }),
   loadTuning(url('../../data/tuning.json'), { game: 'deepmark' }),
   fetch(url('../../../oathwild/data/art.json')).then(r => r.json()),
   fetch(url('../../data/talk.json')).then(r => r.json()),
   fetch(url('../../data/town.json')).then(r => r.json()),
+  fetch(url('../../data/sounds.json')).then(r => r.json()).catch(() => ({ cues: {}, footsteps: { ground: {} }, ambience: {} })),
 ]);
 const critters = await fetch(url('../../../oathwild/data/critters.json')).then(r => r.json()).catch(() => ({ critters: {} }));
 art.critters = critters.critters;
@@ -63,7 +64,7 @@ loadIconKit(rules);
 
 const SETTINGS_KEY = 'deepmark.settings', SAVE_KEY = 'deepmark.hero';
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
-const settings = { sound: true, shake: true, rolls: true, quality: 'auto', ...store.get(SETTINGS_KEY, {}) };
+const settings = { sound: true, shake: true, rolls: true, quality: 'auto', volume: 0.8, volSfx: 1, volUi: 0.8, volAmb: 0.6, ...store.get(SETTINGS_KEY, {}) };
 const touchDevice = matchMedia('(pointer: coarse)').matches;
 const phone = Math.min(innerWidth, innerHeight) < 700 || touchDevice;
 
@@ -81,7 +82,18 @@ let keys = B.load();
 let sfx = null, sfxLoading = null;
 function wakeSound() {
   if (!settings.sound || sfx || sfxLoading) { sfx?.wake?.(); return; }
-  sfxLoading = import('../../../../sfx/js/sfx.js').then(m => m.Sfx.create({ volume: 0.8 })).then(s => { sfx = s; }).catch(() => {});
+  sfxLoading = import('../../../../sfx/js/sfx.js').then(m => m.Sfx.create({ volume: settings.volume })).then(s => { sfx = s; mix(); if (ambBed) sfx.ambience(ambBed); }).catch(() => {});
+}
+/** The player's volumes on the Sound Lab's buses (Settings: overall, effects, interface, surroundings). */
+function mix() { if (!sfx) return; sfx.setVolume(settings.volume); sfx.setBusVolume('sfx', settings.volSfx); sfx.setBusVolume('ui', settings.volUi); sfx.setBusVolume('ambience', settings.volAmb); }
+let ambBed = null;
+/** The looping bed of the place you are in (data/sounds.json ambience); null stops it. */
+function ambience(kind) {
+  const id = kind ? SOUNDS.ambience?.[kind] || null : null;
+  if (id === ambBed) return;
+  ambBed = id;
+  if (!sfx || !settings.sound) return;
+  if (id) sfx.ambience(id); else sfx.stopLoops();
 }
 addEventListener('pointerdown', wakeSound, { passive: true }); addEventListener('keydown', wakeSound);
 
@@ -97,9 +109,14 @@ const app = {
     if (windows.count() > 0 && !toastRoom()) { if (!toastWait.some(t => t[0] === text)) toastWait.push([text, kind, ms]); return; }
     toasts(text, kind, ms); placeToasts();
   },
-  sfx(id) { if (settings.sound) sfx?.cue?.(id); },
+  sfx(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
+  /** A meaning → its sound (data/sounds.json cues); a cue with no row is silent. */
+  cue(name, o = {}) { const c = SOUNDS.cues?.[name]; if (c && settings.sound) sfx?.cue?.(c.id, { pitch: c.pitch, gain: c.gain, ...o }); },
+  /** A footstep on this kind of ground (data/sounds.json footsteps). */
+  step(ground, o = {}) { const c = SOUNDS.footsteps?.ground?.[ground] || SOUNDS.footsteps?.ground?.stone; if (c && settings.sound) sfx?.cue?.(c.id, { pitch: (c.pitch || 1) * (0.94 + Math.random() * 0.12), gain: c.gain, ...o }); },   // lint-ok: a step's pitch wobble, sound only
+  SOUNDS, ambience: k => ambience(k),
   hint(id) { if (app.device === 'touch') return ''; return B.hint(keys, id, app.device === 'pad' ? 'pad' : 'keys'); },
-  setSetting(k, v) { settings[k] = v; store.set(SETTINGS_KEY, settings); if (k === 'sound' && v) wakeSound(); },
+  setSetting(k, v) { settings[k] = v; store.set(SETTINGS_KEY, settings); if (k === 'sound') { if (v) { wakeSound(); if (ambBed && sfx) sfx.ambience(ambBed); } else sfx?.stopLoops?.(); } if (/^vol/.test(k)) mix(); },
 };
 // ------------------------------------------------------------------ toasts and windows never overlap
 const toastWait = [];
@@ -322,6 +339,7 @@ async function go(char, { title: head, first, start }) {
   setMode('play');
   document.body.classList.remove('dm-hud-early');
   app.play.begin();
+  ambience(app.play.S.kind === 'fields' ? (app.play.place.zoneId === 'rookwood' ? 'rookwood' : 'fields') : app.play.S.kind);
   saveHero();
   going = false;
 }
@@ -360,13 +378,13 @@ app.useWaystone = () => {
   if (!app.play || going) return;
   const known = app.char?.dm?.trip?.waystones || ['millbridge'];
   if (known.length < 2) { app.toast('The waystone hums. Find another waystone out on the road and this one can take you there.', 'place', 3600); return; }
-  app.sfx('ui.open');
+  app.cue('waystone.travel', { gain: 0.5 });
   app.map({ travel: true });
 };
 /** Travel from the map: to Millbridge or to a found zone waystone. */
 app.travelTo = id => {
   if (!app.play || going) return;
-  app.sfx('ui.open');
+  app.cue('waystone.travel');
   if (id === 'millbridge') { if (app.play.S.kind === 'town') return; app.toTown('waystone', { asked: true }); return; }
   app.toZone(id, 'waystone');
 };
@@ -425,7 +443,8 @@ function settingsWin() {
     render(body) {
       const row = (k, label, on) => `<button type="button" class="dm-toggle${on ? ' dm-on' : ''}" data-set="${k}" aria-pressed="${on}"><span>${esc(label)}</span><b>${on ? 'On' : 'Off'}</b></button>`;
       const sum = app.mode === 'play' ? app.lag?.summary?.() : null;
-      body.innerHTML = `<div class="dm-set">${row('sound', 'Sound', settings.sound)}${row('shake', 'Camera shake', settings.shake)}${row('rolls', 'Show how good item rolls are', settings.rolls)}
+      const vol = (k, label) => `<label class="dm-vol"><span>${esc(label)}</span><input type="range" min="0" max="100" step="5" value="${Math.round((settings[k] ?? 1) * 100)}" data-vol="${k}" aria-label="${esc(label)}"${settings.sound ? '' : ' disabled'}><b>${fmt(Math.round((settings[k] ?? 1) * 100))}%</b></label>`;
+      body.innerHTML = `<div class="dm-set">${row('sound', 'Sound', settings.sound)}<div class="dm-vols">${vol('volume', 'Overall')}${vol('volSfx', 'Fighting and the world')}${vol('volUi', 'Windows and loot')}${vol('volAmb', 'Surroundings')}</div>${row('shake', 'Camera shake', settings.shake)}${row('rolls', 'Show how good item rolls are', settings.rolls)}
         ${sum ? `<button type="button" class="dm-toggle" data-m="lag"><span>Lag report</span><b>${esc(fmt(sum.fps ?? 0))} a second · ${esc(fmt(sum.stalls.total))} stalls</b></button>` : ''}</div>`;
     },
   });
@@ -439,6 +458,12 @@ function controlsWin() {
     },
   });
 }
+document.addEventListener('input', e => {
+  const v = e.target.closest?.('[data-vol]'); if (!v) return;
+  app.setSetting(v.dataset.vol, Number(v.value) / 100);
+  const b = v.parentElement.querySelector('b'); if (b) b.textContent = `${fmt(Number(v.value))}%`;
+});
+addEventListener('change', e => { if (e.target.closest?.('[data-vol]')) app.cue(e.target.dataset.vol === 'volAmb' ? 'ui.click' : e.target.dataset.vol === 'volUi' ? 'pickup.magic' : 'equip'); });
 document.addEventListener('click', async e => {
   const m = e.target.closest('[data-m]'), s = e.target.closest('[data-set]');
   if (s) { app.setSetting(s.dataset.set, !settings[s.dataset.set]); windows.find('settings')?.render(); return; }
@@ -453,7 +478,7 @@ document.addEventListener('click', async e => {
   else if (k === 'lag') { windows.closeAll(); app.lagReport(); }
   else if (k === 'credits') credits.open();
   else if (k === 'town') { windows.closeAll(); app.toTown('left'); }
-  else if (k === 'leave') { windows.closeAll(); saveHero(); app.play?.dispose(); app.play = null; title(); }
+  else if (k === 'leave') { windows.closeAll(); ambience(null); saveHero(); app.play?.dispose(); app.play = null; title(); }
 });
 app.menu = menu;
 
@@ -561,11 +586,14 @@ function readPad() {
     if (pb('menu').some(edge)) menu();
     if (pb('town').some(edge)) app.toTown('left');
   }
+  // a volume slider with the controller's focus: d-pad left / right moves it (the UI Kit's menu navigation leaves sliders alone)
+  const rng = document.activeElement?.matches?.('.uk-win input[type=range]') ? document.activeElement : null;
+  if (rng && (edge(14) || edge(15))) { rng.value = String(Math.max(0, Math.min(100, Number(rng.value) + (edge(15) ? 5 : -5)))); rng.dispatchEvent(new Event('input', { bubbles: true })); rng.dispatchEvent(new Event('change', { bubbles: true })); }
   padPrev = pad.buttons.map(b => b.pressed);
 }
 
 // ------------------------------------------------------------------ the frame loop
-let last = performance.now();
+let last = performance.now(), lastWins = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -576,6 +604,7 @@ function frame(now) {
     // a window owns the screen: the HUD steps back while one is open (round D3: the fourth corner button reached a wide
     // window's close button; on a phone the frames sat over a full-screen window's title)
     document.body.classList.toggle('dm-winopen', windows.count() > 0);
+    const wc = windows.count(); if (wc !== lastWins) { app.cue(wc > lastWins ? 'window.open' : 'window.close'); lastWins = wc; }
     if (mouseXY && app.device === 'keys') {
       IN.cursor = P.groundAt(mouseXY.x, mouseXY.y);
       P.S.hover = windows.count() ? null : P.unitAt(mouseXY.x, mouseXY.y);

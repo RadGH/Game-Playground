@@ -95,7 +95,7 @@ export function createSheet(app, ui) {
       const p = P(); if (!p) return;
       const r = spendAttrPoint(rules, p.char, a.dataset.shattr);
       if (!r.ok) { app.toast(r.why, 'bad', 2200); return; }
-      refreshPlayer(p.world, 'hero'); p.gearChanged(); app.sfx('equip'); app.save?.();
+      refreshPlayer(p.world, 'hero'); p.gearChanged(); app.cue('skill.point'); app.save?.();
       W.find('sheet')?.render();
     } else if (g) { W.find('sheet')?.close(); if (g.dataset.shgo === 'bag') app.bag(); else app.skills(); }
   });

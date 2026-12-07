@@ -22,6 +22,7 @@ import { createWind } from '../../../../treekit/js/kit.js';
 import { createWaterWorld, createWaterView } from '../../../../waterkit/js/kit.js';
 import { spawnMonster } from '../../../oathwild/js/rules/combat.js';
 import { planFields } from '../rules/fields.js';
+import { lineDist } from '../rules/town.js';
 import { createTownWalk } from '../rules/townwalk.js';
 import { planSpawns, limitReach } from '../rules/spawns.js';
 import { zoneOf, zoneState, dungeonOf } from '../rules/zones.js';
@@ -110,6 +111,13 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     walk, sees: (p, q2) => walk.sees(p, q2), towards: (u, p) => walk.towards(u, p),
     start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why,
     npcs: [], spots,
+    /** The ground under a point, for footsteps (round D4): the brook, a bridge's planks, the road / path, else grass or forest floor. */
+    groundKind(x, z) {
+      if (F.layout.bridges.some(b => walk.y(x, z) > F.groundAt(x, z) + 0.15)) return 'wood';
+      if (F.wet(x, z)) return 'water';
+      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' ? 'dirt' : 'gravel';
+      return zone === 'rookwood' ? 'forest' : 'grass';
+    },
     /** The packs along the road (spawns.js: nobody at or in sight of the way in; elites capped over a new hero). */
     populate(world) {
       world.walkable = (x, z) => walk.walkable(x, z);
@@ -141,7 +149,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
       // the waystone is found by walking up to it
       if (!found && me && Math.hypot(me.x - ws[0], me.z - ws[1]) < 7) {
         found = true; known().push(zone); app.save?.();
-        app.sfx('quest.accept');
+        app.cue('waystone.found');
         app.toast(`Waystone found: ${F.name}. Any waystone you have found can bring you here.`, 'good', 4200);
       }
     },

@@ -186,6 +186,39 @@ for (const dev of devs) {
     await shot('11-floor-card');
   }
 
+  if (want('sound')) {
+    await page.goto(`${BASE}?go=fields&cls=warrior&town=7`);
+    await play();
+    await safe();
+    // every cue the game asks for, recorded (headless Chrome plays nothing we can hear; the cue names are the check)
+    await page.evaluate(() => { const app = window.deepmark, log = window.__cues = []; const c0 = app.cue, s0 = app.step; app.cue = (n, o) => { log.push(n); return c0(n, o); }; app.step = (g, o) => { log.push('step:' + g); return s0(g, o); }; });
+    await page.mouse.click(5, 400).catch(() => {});                          // a first touch wakes the sound
+    const at = await page.evaluate(() => { const P = window.deepmark.play; return [P.hero.x + 10, P.place.plan.roadZ(P.hero.x + 10)]; });
+    await walkTo(at[0], at[1], 20000);
+    await page.evaluate(async () => {
+      const app = window.deepmark, P = app.play, { makePiece } = await import('./js/rules/shop.js'), { makeRng } = await import('../oathwild/js/rules/farhold.js');
+      P.drops.add({ item: makePiece(app.rules, app.D, P.char, 'dagger', 'magic', 2, makeRng(9), 's-dag') }, { x: P.hero.x, z: P.hero.z }, P.walk, 0.2);
+      P.drops.add({ gold: 7 }, { x: P.hero.x, z: P.hero.z }, P.walk, 0.2);
+    });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => window.deepmark.play.pickUp('s-dag'.replace('s-dag', [...window.deepmark.play.drops.list()].find(d => d.item)?.id || '')));
+    await page.waitForTimeout(400);
+    await page.evaluate(() => window.deepmark.menu());
+    await win('dm-menuwin');
+    await page.locator('.dm-menuwin [data-m=settings]').click();
+    await win('dm-setwin');
+    const vols = await page.locator('.dm-setwin [data-vol]').count();
+    await page.evaluate(() => { const i = document.querySelector('.dm-setwin [data-vol=volAmb]'); i.value = '30'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
+    await shot('12-settings-sound');
+    await closeAll();
+    await page.waitForTimeout(300);
+    const got = await page.evaluate(() => ({ cues: [...new Set(window.__cues)], amb: window.deepmark.settings.volAmb, bus: window.deepmark.sfxBus?.() }));
+    r.numbers.cues = got.cues;
+    check(r, vols === 4 && got.amb === 0.3, `four volume sliders, surroundings set to ${got.amb}`);
+    check(r, got.cues.some(c => c.startsWith('step:grass') || c.startsWith('step:gravel')), `footsteps by ground (${got.cues.filter(c => c.startsWith('step:')).join(', ')})`);
+    check(r, ['pickup.magic', 'gold', 'window.open', 'window.close'].every(c => got.cues.includes(c)), `pick-up by rarity, gold, windows (${got.cues.filter(c => !c.startsWith('step:')).join(', ')})`);
+  }
+
   r.errors = errors;
   check(r, errors.length === 0, `no console errors (${errors.length}${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''})`);
   writeFileSync(`${OUT}flow-${dev}.json`, JSON.stringify(r, null, 1));

@@ -66,7 +66,7 @@ export function createWorldMap(app) {
     const b = e.target.closest('.dm-mapwin [data-travel]'); if (!b) return;
     const id = b.dataset.travel;
     app.windows.find('map')?.close();
-    app.sfx('ui.click');
+    
     app.travelTo?.(id);
   });
   return { open };

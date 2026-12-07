@@ -151,6 +151,8 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
     walk, sees: (p, q) => walk.sees(p, q), towards: (u, p) => walk.towards(u, p),
     start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why,
     npcs, spots, folk,
+    /** The ground under a point, for footsteps (round D4): the bridge's stones, the stream, a street or the square, else grass. */
+    groundKind(x, z) { if (walk.y(x, z) > plan.groundAt(x, z) + 0.15) return 'stone'; if (plan.wet(x, z)) return 'water'; return plan.bare(x, z) ? 'gravel' : 'grass'; },
     bodyIds: () => [],
     update(dt, me, ctx) {
       wt += dt;

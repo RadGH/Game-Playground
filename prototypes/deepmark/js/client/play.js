@@ -288,7 +288,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       case 'zoneEnd': { const p = pools.get(e.id); if (p) { p.h?.stop(); pools.delete(e.id); } break; }
       case 'death': {
         S.dying.add(e.who); endTell(e.who); const u = S.units.get(e.who);
-        if (u) { u.hp = 0; sfx(/rat|bat|troll|wolf/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); }
+        if (u) { u.hp = 0; sfx(/rat|bat|troll|wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); if (u.info.rank === 'champion' || u.info.rank === 'boss') app.cue('kill.elite'); }
         if (S.target === e.who) S.target = null;
         S.killed++;
         if (e.who === S.boss) bossDown(u);
@@ -328,11 +328,11 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     S.cleared = true;
     if (S.owner) { const tr = (char.dm.trip ||= {}); (tr.cleared ||= {})[S.owner] = true; app.save?.(); }
     app.toast(`${u?.info.n || 'The boss'} is beaten. The way out is open.`, 'good', 4000);
-    sfx('quest.complete');
+    app.cue('quest.done');
     app.hud.boss(null);
   }
   function levelGained(L) {
-    sfx('levelup');
+    app.cue('levelup');
     app.hud.levelCard(L.level, L.slots);
     gearChanged();
   }
@@ -456,7 +456,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[deepmark] event', e.t, err); } }
     // gold underfoot is picked up; a pressed pick-up takes the nearest item in reach
     const got = drops.collect(hero.x, hero.z, T.goldMetres);
-    if (got > 0) { char.gold = (char.gold || 0) + got; app.hud.gold(got); sfx('loot.common'); }
+    if (got > 0) { char.gold = (char.gold || 0) + got; app.hud.gold(got); app.cue('gold'); }
     if (IN.pickup) { pickUp(IN.pickup === true ? null : IN.pickup); IN.pickup = false; }
     S.cooldowns = Object.fromEntries(Object.entries(hero.cooldowns || {}).map(([k, v]) => [k, Math.max(0, v - world.t)]));
   }
@@ -475,7 +475,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     char.bag = char.bag || [];
     char.bag.push(d.item);
     app.hud.picked(d.item);
-    sfx(d.item.rarity === 'rare' || d.item.rarity === 'legendary' || d.item.isUnique ? 'loot.rare' : 'loot.common');
+    app.cue(`pickup.${d.item.setId ? 'set' : d.item.isUnique ? 'unique' : d.item.rarity || 'normal'}`);   // (round D4: a sound per rarity)
     app.onBagChange?.();
   }
 
@@ -520,6 +520,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     markFoes(dt);
     foes.update(dt, S.units, { heightAt, heightOf: id => { const a = actors.get(id); return a ? (a.height || 1.6) * (a.baseScale || 1) : 0; }, dying: S.dying, projectiles: world.projectiles, hostileId: id => !!S.units.get(id)?.hostile, ahead: acc });
     const me = S.units.get(HERO);
+    footsteps(dt, me);
     if (me) {
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, IN.device === 'keys' ? IN.cursor : null);
       view.follow(me.x, me.y, me.z);
@@ -538,6 +539,20 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     S.shown++;
     view.render();
     void heroV;
+  }
+
+  // ------------------------------------------------------------------ footsteps (round D4 sound pass): the ground under the hero
+  // decides the sound (place.groundKind: stone in a dungeon; the road, grass, a bridge's planks or the brook outdoors)
+  let stepT = 0;
+  function footsteps(dt, me) {
+    if (!me || S.dead || !started || app.paused) { stepT = 0; return; }
+    const v = me.speed || 0;
+    if (v < 0.8) { stepT = Math.min(stepT, 0.6); return; }
+    stepT += dt * Math.min(1.6, v / 4.2);
+    const every = app.SOUNDS?.footsteps?.every || 0.42;
+    if (stepT < every) return;
+    stepT -= every;
+    app.step(place.groundKind?.(me.x, me.z) || (place.kind === 'dungeon' ? 'stone' : 'grass'), { gain: undefined });
   }
 
   // ------------------------------------------------------------------ behind the loading screen (reports #277 / #278)

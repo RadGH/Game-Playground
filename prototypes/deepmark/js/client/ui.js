@@ -137,7 +137,7 @@ export function createUi(app) {
     const r = equip(rules, c, it.id, slot);
     if (!r.ok) { app.toast(plain(r.why), 'bad', 2600); return false; }
     pick = { from: 'gear', slot: r.slot };
-    p.gearChanged(); app.sfx('equip'); app.save?.();
+    p.gearChanged(); app.cue('equip'); app.save?.();
     W.find('bag')?.render();
     return true;
   }
@@ -150,7 +150,7 @@ export function createUi(app) {
     const r = equip(rules, c, it.id, s);
     if (!r.ok) { app.toast(plain(r.why), 'bad', 2600); return; }
     pick = { from: 'gear', slot: r.slot };
-    p.gearChanged(); app.sfx('equip');
+    p.gearChanged(); app.cue('equip');
     W.find('bag')?.render();
   }
 
@@ -282,7 +282,7 @@ export function createUi(app) {
   /** A reply's action that happens inside the talk (the talk goes on after it). */
   function townAction(what, npc) {
     const p = P(), c = p.char;
-    if (what === 'quest:accept') { acceptQuest(c, TOWN.quest.id); app.sfx('quest.accept'); app.toast(`New task: ${TOWN.quest.name}. ${TOWN.quest.goal}`, 'good', 4200); app.save?.(); }
+    if (what === 'quest:accept') { acceptQuest(c, TOWN.quest.id); app.cue('quest.accept'); app.toast(`New task: ${TOWN.quest.name}. ${TOWN.quest.goal}`, 'good', 4200); app.save?.(); }
     else if (what === 'heal') { const r = heal(c, TOWN, { hero: p.hero }); app.sfx('heal'); app.toast(r.healed > 0 ? `Healed ${fmt(r.healed)} and your flask is full.` : 'Your flask is full.', 'good', 2600); app.save?.(); }
     return true;
   }
@@ -350,7 +350,7 @@ export function createUi(app) {
     else if (what === 'gamble') { const g = ensureTrip(c, TOWN); r = gamble(rules, D, TOWN, c, tradeSel, makeRng((Date.now() ^ (g.gambles || 0) * 7919) >>> 0)); if (r.ok) { gambled = r.item; app.hud.picked(r.item); } }   // lint-ok: a gamble is luck, not a seeded rack
     if (!r) return;
     if (!r.ok) { app.toast(r.why, 'bad', 2200); return; }
-    app.sfx(what === 'sell' ? 'loot.common' : what === 'gamble' ? 'loot.rare' : 'equip');
+    app.cue(what === 'sell' ? 'sell' : what === 'gamble' ? 'gamble' : what === 'buy' && r.item ? `pickup.${r.item.rarity || 'normal'}` : 'gold');
     app.onBagChange?.(); app.save?.();
     w.render();
   }
@@ -379,7 +379,7 @@ export function createUi(app) {
       const r = claimQuest(p.char, TOWN, offers, rewardSel, (ch, n) => gainXp(rules, D, ch, n));
       if (!r.ok) { app.toast(r.why, 'bad'); return; }
       W.find('reward')?.close();
-      app.sfx('quest.complete');
+      app.cue('quest.done');
       app.toast(`${TOWN.quest.name}: +${fmt(r.gold)} gold, +${fmt(r.xp)} experience`, 'good', 3600);
       if (r.pick.kind === 'item') app.hud.picked(r.pick.item);
       for (const L of r.levels) { app.hud.levelCard(L.level, L.slots); p.gearChanged(); }
@@ -408,7 +408,7 @@ export function createUi(app) {
       else if (d === 'wear-ring' || d === 'wear-ring2') wearIn(pick.id, d.slice(5));
       else if (d === 'off') { const r = unequip(p.char, pick.slot); if (r.ok) { pick = null; p.gearChanged(); W.find('bag')?.render(); } else app.toast(plain(r.why), 'bad'); }
       else if (d === 'drop') { const c = p.char, i = c.bag.findIndex(x => x.id === pick.id); if (i >= 0) { const [it] = c.bag.splice(i, 1); p.drops.add({ item: it }, { x: p.hero.x, z: p.hero.z }, p.walk, 0.8); pick = null; W.find('bag')?.render(); } }
-      else if (d === 'rank') { const r = rankUp(rules, D, p.char, skillSel); if (r.ok) { app.sfx('levelup'); p.gearChanged(); } else app.toast(r.why, 'bad'); W.find('skills')?.render(); }
+      else if (d === 'rank') { const r = rankUp(rules, D, p.char, skillSel); if (r.ok) { app.cue('skill.point'); p.gearChanged(); } else app.toast(r.why, 'bad'); W.find('skills')?.render(); }
     }
   });
   // ---------------------------------------------------------------- drag and drop (report #281): bag → its slot, worn → bag

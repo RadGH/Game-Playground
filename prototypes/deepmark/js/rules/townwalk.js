@@ -14,8 +14,9 @@ function deckAt(decks, x, z) {
     const pts = b.deck;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], c = pts[i], dx = c[0] - a[0], dz = c[2] - a[2], L2 = dx * dx + dz * dz || 1;
-      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[2]) * dz) / L2));
-      if (Math.hypot(x - a[0] - dx * t, z - a[2] - dz * t) <= b.width / 2 && (t > 0 || i === 1) && (t < 1 || i === pts.length - 1)) return a[1] + (c[1] - a[1]) * t;
+      const raw = ((x - a[0]) * dx + (z - a[2]) * dz) / L2, t = Math.max(0, Math.min(1, raw));
+      // (a point exactly on an inner joint belongs to the segment it ends: round D3 found the deck's middle knot walked as water)
+      if (Math.hypot(x - a[0] - dx * t, z - a[2] - dz * t) <= b.width / 2 && (t > 0 || i === 1) && (t < 1 || i === pts.length - 1 || raw <= 1 + 1e-9)) return a[1] + (c[1] - a[1]) * t;
     }
   }
   return null;

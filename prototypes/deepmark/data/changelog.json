@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-06-fields",
+      "date": "2026-12-06",
+      "title": "The Mill Fields and the enchanter",
+      "items": [
+        "The road east out of Millbridge now leads into the Mill Fields: fenced fields of wheat and corn, a brook with a wooden bridge, and packs of rats, wolves, boars, scarecrows and road thugs along the way. The tougher ones wait further down the road.",
+        "A waystone stands near the far end of the fields. Walk up to it once and the waystone in Millbridge can take you straight back there.",
+        "Odile the enchanter has set up her table in Millbridge. She breaks magic pieces you do not need into arcane dust, glimmer shards and the rare starheart, and uses them to add a line to a piece, roll a line's number again or swap a line for another. She shows every way it can turn out, and what it costs, before you pay, and never makes a piece better than its level could ever roll.",
+        "Your own strongbox stands by the inn: keep spare pieces and materials in it between trips.",
+        "A character sheet (C, or the new button in the corner): your attributes with where every point comes from, health, defence, attack, magic and every skill's rank. Attribute points from levelling up now wait for you to spend them there.",
+        "The camera stands a little further back in town and out in the fields, so the streets feel less cramped.",
+        "Messages no longer pop up on top of an open window: they sit above or below it, or wait until it closes."
+      ]
+    },
+    {
       "id": "2026-12-06-seen",
       "date": "2026-12-06",
       "title": "See every monster, and every blow",

@@ -2,7 +2,8 @@
 // lagging" and "I started getting attacked when still loading"). A fresh browser context (no cache), straight into a
 // descent; records every frame for 20 s after the loading screen ends and the hero's health, and fails on any frame over
 // 250 ms (lessons: a stall a player sees) or on any hit taken in the first 4 s. Desktop 1707×791 (the report's screen)
-// and a phone. Round D2: `--start town` (default: a new hero in Millbridge) or `--start cellar` (straight down).
+// and a phone. Round D2: `--start town` (default: a new hero in Millbridge) or `--start cellar` (straight down); round D3:
+// `--start fields` (the Mill Fields, walking the road east).
 //   node prototypes/deepmark/tests/first-play.mjs [--label before|after] [--base http://localhost:8401]
 // Takes the machine-wide heavy-job lock through the Playwright hook.
 import { chromium } from 'playwright';
@@ -27,13 +28,16 @@ for (const dev of ['desktop', 'phone']) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource|favicon/.test(m.text())) errors.push(m.text()); });
   const t0 = Date.now();
-  await page.goto(`${base}/prototypes/deepmark/index.html?go=${where === 'town' ? 'town' : 1}&cls=mage&seed=59222&town=7`);
+  await page.goto(`${base}/prototypes/deepmark/index.html?go=${where === 'town' ? 'town' : where === 'fields' ? 'fields' : 1}&cls=mage&seed=59222&town=7`);
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   const loadS = Math.round((Date.now() - t0) / 100) / 10;
   const r = await page.evaluate(() => new Promise(done => {
     const P = window.deepmark.play, gaps = [], hp0 = P.hero.hp;
     // in town: walk the high street, over the bridge, to the cellar door (everything comes into view on the way)
     if (P.S.kind === 'town') { const sp = P.place.spots.find(q => q.id === 'cellar'); P.input.moveTo = { x: sp.x, z: sp.z }; }
+    // in the Mill Fields (round D3): walk the road east (fields, farms, the brook and its bridge come into view; packs
+    // may notice: the hero keeps walking, a warm-up check, not a fight)
+    if (P.S.kind === 'fields') { P.hero.safeUntil = 1e9; const w = P.place.spots.find(q => q.id === 'waystone'); P.input.moveTo = { x: w.x, z: w.z }; }
     let last = performance.now(), hitEarly = 0, start = last;
     const f = t => {
       gaps.push(t - last); last = t;

@@ -3,15 +3,15 @@
 // browser look for the off-screen-hit fix ("I was killed by something either off screen or invisible … no indicator
 // where"): the portrait camera's width, the edge arrow, the health bars and pictures of rats / bats in the dark.
 //
-// For each place — a cellar (flagstones), a cavern (fieldstone; ?zone=rookwood, the caverns zone) and Millbridge's
-// streets — every monster kind of every Deepmark roster is stood on the floor at three spots round the hero, drawn by
+// For each place — a cellar (flagstones), a cavern (fieldstone; ?zone=rookwood, the caverns zone), Millbridge's
+// streets and the Mill Fields' meadow (round D3) — every monster kind of every Deepmark roster is stood on the floor at three spots round the hero, drawn by
 // the game's own renderer and light, and measured: its silhouette (the monster alone, drawn white into a mask) against
 // the ring of floor round it (WCAG relative luminance: the body's mean, the floor ring's median — a white bone or a
 // spark in the ring is not "the ground"; contrast = (lighter + 0.05) / (darker +
 // 0.05)). Measured twice: with the rim + lift off (before) and on (the game). The floor ring is measured with the
 // monster's own shadow but without its red floor ring (the strict case).
 // Pass: contrast >= MIN at every spot (town: or the body DELTA brighter than the street), desktop (1366x820) and phone portrait (390x844); 0 console errors.
-//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town] [--base http://localhost:8401]
+//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields] [--base http://localhost:8401]
 // Pictures: shots/contrast/. Numbers: shots/contrast/report.json.
 // Takes the machine-wide heavy-job lock through the Playwright hook (tools/browser-guard.cjs): wait, never bypass.
 import { chromium } from 'playwright';
@@ -36,6 +36,7 @@ const PLACES = [
   { id: 'cellar', q: 'go=1&cls=mage&seed=3', kind: 'dungeon' },
   { id: 'cavern', q: 'go=1&cls=mage&seed=5&zone=rookwood', kind: 'dungeon' },
   { id: 'town', q: 'go=town&cls=mage', kind: 'town' },
+  { id: 'fields', q: 'go=fields&cls=mage&town=7', kind: 'fields' },   // round D3: the Mill Fields' meadow and road (monsters DO walk here: the strict rule)
 ];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const report = { at: new Date().toISOString(), min: MIN, runs: {} };
@@ -51,6 +52,7 @@ async function measure(page, setting) {
       for (const ro of [t.roster, ...Object.values(t.deeper || {})]) if (ro) for (const v of Object.values(ro)) for (const id of [].concat(v)) if (typeof id === 'string') kinds.add(id);
       for (const k of ['boss', 'named']) if (t[k]) kinds.add(t[k]);
     }
+    for (const pk of P.place?.plan?.packs || []) for (const m of pk.members) kinds.add(m.monster);   // the fields' own roster (round D3)
     // the sim keeps running: nobody notices the hero, nothing hits him
     for (const u of P.world.units.values()) if (u.kind === 'monster') { u.aggroRange = 0; }
     P.hero.safeUntil = 1e9;

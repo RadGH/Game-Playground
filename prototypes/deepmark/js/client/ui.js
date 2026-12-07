@@ -15,6 +15,7 @@ import { roundAffix } from '../rules/affixes.js';
 import { paint } from './portraits.js';
 import { stockFor, priceToBuy, priceToSell, buy, sell, draughtPrice, buyDraught, heal, gambleKinds, gambleOdds, gamble, questRewards } from '../rules/shop.js';
 import { ensureTrip, acceptQuest, claimQuest, questState } from '../rules/journey.js';
+import { stateOf, takeQuest, questOf, markOf, refreshQuests } from '../rules/quests.js';
 import { gainXp } from '../rules/hero.js';
 import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 
@@ -226,7 +227,7 @@ export function createUi(app) {
     const p = P(); if (!p) return;
     const T = app.talkData?.[npc.id]; if (!T || p.S.dead) return;   // (never from the floor: the portrait is the body as it stands)
     app.paused = true;
-    const st = (T.starts || []).find(x => questState(p.char, x.quest) === x.state);
+    const st = (T.starts || []).find(x => stateOf(app.D, app.TOWN, p.char, x.quest) === x.state);   // (round D5: available / active / done / rewarded)
     let node = T.nodes[st?.node || T.start], li = 0, typed = 0, timer = 0, mouth = 0;
     const fill = s => s.replace('{boss}', p.S.bossName || bossName()).replace('{place}', p.S.name).replace('{name}', p.char.name);
     function bossName() { const b = p.world.units.get(p.S.boss); p.S.bossName = b?.name || 'their leader'; return p.S.bossName; }
@@ -290,6 +291,11 @@ export function createUi(app) {
   function townAction(what, npc) {
     const p = P(), c = p.char;
     if (what === 'quest:accept') { acceptQuest(c, TOWN.quest.id); app.cue('quest.accept'); app.toast(`New task: ${TOWN.quest.name}. ${TOWN.quest.goal}`, 'good', 4200); app.save?.(); }
+    else if (what.startsWith('quest:accept:')) {
+      // round D5: any quest of the chain (data/quests.json); a goal already met counts at once (lessons rule 41)
+      const r = takeQuest(app.D, TOWN, c, what.slice(13));
+      if (r.ok) { app.cue('quest.accept'); app.toast(r.done ? `${r.quest.name}: already done! Tell ${npcName(r.quest.turnIn || r.quest.giver)}.` : `New quest: ${r.quest.name}. ${r.quest.goal}`, 'good', 4600); app.save?.(); app.onQuestEvent?.(); }
+    }
     else if (what === 'heal') { const r = heal(c, TOWN, { hero: p.hero }); app.sfx('heal'); app.toast(r.healed > 0 ? `Healed ${fmt(r.healed)} and your flask is full.` : 'Your flask is full.', 'good', 2600); app.save?.(); }
     return true;
   }
@@ -297,14 +303,13 @@ export function createUi(app) {
   function afterTalk(what) {
     if (what === 'shop:buy') trade('buy'); else if (what === 'shop:sell') trade('sell'); else if (what === 'shop:gamble') trade('gamble');
     else if (what === 'quest:rewards') rewards();
+    else if (what.startsWith('quest:rewards:')) rewards(what.slice(14));
     else if (what === 'ench:disenchant') app.crafts?.enchanter('disenchant'); else if (what === 'ench:enchant') app.crafts?.enchanter('enchant');
   }
   /** "!" over someone with a task for you, "?" when one is ready to hand in. */
-  app.questMark = n => {
-    if (n.id !== 'reeve' || !P()) return '';
-    const s = questState(P().char, TOWN.quest.id);
-    return s === 'none' ? '!' : s === 'done' ? '?' : '';
-  };
+  app.questMark = n => (P() ? markOf(app.D, TOWN, P().char, n.id) : '');   // (round D5: every quest giver, in town and at the camps)
+  const npcName = id => app.talkData?.[id]?.name || id;
+  app.npcName = npcName;
 
   // the smith's window: Buy (the rack + spare draughts), Sell (your bag), Gamble (pay first, see after)
   let tradeSel = null, gambled = null;
@@ -364,15 +369,17 @@ export function createUi(app) {
 
   // the reeve's reward: pick ONE (gear your class wears, in a slot you have open), on top of the task's gold and experience
   let rewardSel = null;
-  function rewards() {
+  function rewards(qid = TOWN.quest.id) {
     const p = P(); if (!p) return;
-    if (questState(p.char, TOWN.quest.id) !== 'done') return;
-    const offers = questRewards(rules, D, TOWN, p.char);
+    const Q = questOf(app.D, TOWN, qid) || TOWN.quest;
+    refreshQuests(app.D, TOWN, p.char);
+    if (questState(p.char, Q.id) !== 'done') return;
+    const offers = questRewards(rules, D, TOWN, p.char, Q);
     rewardSel = null;
     W.open({
-      id: 'reward', title: `${TOWN.quest.name}: your reward`, size: 'wide', cls: 'dm-rewardwin', foot: () => {},
+      id: 'reward', title: `${Q.name}: your reward`, size: 'wide', cls: 'dm-rewardwin', foot: () => {},
       render(body, t, w) {
-        const R = TOWN.quest.reward, sel = offers.find(o => o.id === rewardSel);
+        const R = Q.reward, sel = offers.find(o => o.id === rewardSel);
         const tile = o => o.kind === 'item'
           ? `<button type="button" class="dm-rw dm-r-${rarityOf(o.item)}${rewardSel === o.id ? ' dm-sel' : ''}" data-rw="${esc(o.id)}">${icon(o.item, 56)}<b>${esc(o.item.name)}</b><small>${esc(RAR[rarityOf(o.item)])} · ${esc(app.D.slots.slots[itemSlot(o.item)]?.name || '')}</small></button>`
           : `<button type="button" class="dm-rw dm-rw-plain${rewardSel === o.id ? ' dm-sel' : ''}" data-rw="${esc(o.id)}"><span class="${o.kind === 'gold' ? 'dm-tr-coin' : 'dm-tr-pot'} dm-icon-big" aria-hidden="true"></span><b>${o.kind === 'gold' ? `${fmt(o.gold)} more gold` : `${fmt(o.draughts)} spare draughts`}</b><small>Not gear</small></button>`;
@@ -383,11 +390,12 @@ export function createUi(app) {
       },
     }).render();
     function take() {
-      const r = claimQuest(p.char, TOWN, offers, rewardSel, (ch, n) => gainXp(rules, D, ch, n));
+      const r = claimQuest(p.char, TOWN, offers, rewardSel, (ch, n) => gainXp(rules, D, ch, n), Q);
       if (!r.ok) { app.toast(r.why, 'bad'); return; }
       W.find('reward')?.close();
       app.cue('quest.done');
-      app.toast(`${TOWN.quest.name}: +${fmt(r.gold)} gold, +${fmt(r.xp)} experience`, 'good', 3600);
+      app.toast(`${Q.name}: +${fmt(r.gold)} gold, +${fmt(r.xp)} experience`, 'good', 3600);
+      app.onQuestEvent?.();
       if (r.pick.kind === 'item') app.hud.picked(r.pick.item);
       for (const L of r.levels) { app.hud.levelCard(L.level, L.slots); p.gearChanged(); }
       app.save?.();

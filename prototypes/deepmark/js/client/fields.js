@@ -155,6 +155,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     kind: 'fields', name: F.name, zone: { id: zone, name: Z?.actName || F.name, index: Z?.index ?? 0 }, zoneId: zone, seed, safe: false, plan: F, built,
     walk, sees: (p, q2) => walk.sees(p, q2), towards: (u, p) => walk.towards(u, p),
     start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why,
+    named: new Map(),                                         // (round D5) the named elites' unit ids → their names
     npcs: F.camp ? [{ id: F.camp.npc.id, talk: F.camp.npc.talk, name: F.camp.npc.name, job: F.camp.npc.job, x: walk.standAt(F.camp.npc.x, F.camp.npc.z).x, z: walk.standAt(F.camp.npc.x, F.camp.npc.z).z, face: F.camp.npc.face, body: { kind: 'tabard', ...F.camp.npc.body } }] : [], spots,
     /** The ground under a point, for footsteps (round D4): the brook, a bridge's planks, the road / path, else grass or forest floor. */
     groundKind(x, z) {
@@ -176,7 +177,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
         const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
         if (!u) continue;
         limitReach(D, u);
-        if (m.name) { u.name = m.name; u.dmNamed = true; }       // (round D5: its fall is noted on the hero — the next zone, a quest)
+        if (m.name) { u.name = m.name; u.dmNamed = true; this.named.set(u.id, m.name); }       // (round D5: its fall is noted on the hero — the next zone, a quest)
         u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
         u.facing = Math.atan2(at.x - p.x, at.z - p.z);
         monsters++;

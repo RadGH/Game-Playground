@@ -8,9 +8,10 @@
 import { fmt } from '../../../../shared/format.js';
 import { esc } from '../../../../uikit/js/windows.js';
 import { actMap } from '../rules/zones.js';
+import { placeMarks } from '../rules/quests.js';
 
-const TEMPLATE_NAME = { cellars: 'Cellars', caverns: 'Caves', barrow: 'Barrow' };
-const BIOME_WORD = { meadow: 'Farmland and meadow', autumn_deciduous: 'Autumn wood', temperate_forest: 'Old wood', moor: 'Open moor', mountain: 'Mountain pass', ruins: 'Ruined keep' };
+const TEMPLATE_NAME = { cellars: 'Cellars', caverns: 'Caves', barrow: 'Barrow', rootcaves: 'The Rook Caves', brokenkeep: 'The keep below' };
+const BIOME_WORD = { meadow: 'Farmland and meadow', autumn_deciduous: 'Autumn wood', temperate_forest: 'Old wood', moor: 'Open moor', mountain: 'Mountain pass', mountain_rock: 'Mountain pass', ruins: 'Ruined keep', gloom_hills: 'Ruined keep' };
 const lv = l => (l[0] === l[1] ? `Level ${fmt(l[0])}` : `Levels ${fmt(l[0])}-${fmt(l[1])}`);
 
 export function createWorldMap(app) {
@@ -42,9 +43,19 @@ export function createWorldMap(app) {
         <p class="dm-map-lv">${hub ? 'Safe, no monsters' : esc(lv(s.levels))}</p>
         <p class="dm-map-state"><b>${esc(state)}</b>${s.why && !open && !planned ? `<span>${esc(s.why)}</span>` : ''}</p>
         ${planned ? '' : `<p class="dm-map-way">${s.waystone ? 'Waystone found' : 'Waystone not found yet'}</p>`}
+        ${questMarks(s.id)}
         ${planned ? '' : dungeonRows(s.dungeons)}
         ${canGo ? `<button type="button" class="dm-btn dm-main dm-map-go" data-travel="${esc(s.id)}">Travel</button>` : ''}
       </div></li>`;
+  }
+  /** The quest marks on a stop (round D5): a quest to take there, one to hand in there, a quest's goal there. */
+  function questMarks(id) {
+    const c = app.play?.char || app.char; if (!c || !app.TOWN) return '';
+    const m = placeMarks(app.D, app.TOWN, c, id), out = [];
+    if (m.hand) out.push(`<li class="dm-mq-hand"><i aria-hidden="true">?</i>${m.hand > 1 ? `${fmt(m.hand)} quests` : 'A quest'} to hand in</li>`);
+    if (m.give) out.push(`<li class="dm-mq-give"><i aria-hidden="true">!</i>${m.give > 1 ? `${fmt(m.give)} quests` : 'A quest'} to take</li>`);
+    if (m.goal) out.push(`<li class="dm-mq-goal"><i aria-hidden="true"></i>${m.goal > 1 ? `${fmt(m.goal)} quest goals` : 'Your quest leads here'}</li>`);
+    return out.length ? `<ul class="dm-map-quests">${out.join('')}</ul>` : '';
   }
   function open(o = {}) {
     travel = !!o.travel;

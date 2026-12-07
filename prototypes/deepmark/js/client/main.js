@@ -37,6 +37,8 @@ import { createCrafts } from './crafts.js';
 import { createSheet } from './sheet.js';
 import { createPortraits } from './portraits.js';
 import { createWorldMap } from './worldmap.js';
+import { createQuestLog } from './questlog.js';
+import { refreshQuests } from '../rules/quests.js';
 import { createLootCard } from './lootcard.js';
 import { placeOf, zoneOf, zoneList } from '../rules/zones.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
@@ -202,6 +204,17 @@ const ui = createUi(app);
 app.crafts = createCrafts(app, ui);
 const sheetWin = createSheet(app, ui);
 const worldMap = createWorldMap(app);
+const questLogWin = createQuestLog(app);
+app.quests = id => questLogWin.open(id);
+/** Something a quest counts happened (a named elite fell, a dungeon cleared, an item found, a captive freed, a quest taken
+ *  or handed in — round D5): every quest whose goal is now met says so, and the marks over people and on the map follow. */
+app.onQuestEvent = () => {
+  const c = app.play?.char || app.char; if (!c) return;
+  for (const q of refreshQuests(D, TOWN, c)) { app.cue('quest.done'); app.toast(`${q.name}: done. Go back to ${app.npcName?.(q.turnIn || q.giver) || 'the one who asked'}.`, 'good', 5200); }
+  app.save?.();
+  app.windows.find('quests')?.render();
+};
+app.onSlain = (zone, name) => { app.toast(`${name || 'The named foe'} has fallen.`, 'good', 3600); app.onQuestEvent(); };
 app.lootCard = createLootCard(app, ui);
 Object.assign(app, { map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
 
@@ -432,6 +445,7 @@ function menu() {
       body.innerHTML = `<div class="dm-menu-list">
         ${inPlay ? `<button type="button" class="dm-btn dm-main" data-m="resume">${app.play?.S.kind === 'town' ? 'Back to town' : 'Back to the fight'}</button>` : ''}
         ${inPlay ? `<button type="button" class="dm-btn" data-m="map">World map <kbd>${esc(app.hint('map'))}</kbd></button>` : ''}
+        ${inPlay ? `<button type="button" class="dm-btn" data-m="quests">Quests <kbd>${esc(app.hint('quests'))}</kbd></button>` : ''}
         <button type="button" class="dm-btn" data-m="news">What's new</button>
         <button type="button" class="dm-btn" data-m="settings">Settings</button>
         <button type="button" class="dm-btn" data-m="controls">Controls</button>
@@ -479,6 +493,7 @@ document.addEventListener('click', async e => {
   if (k === 'resume') windows.closeAll();
   else if (k === 'news') news.open();
   else if (k === 'map') { windows.closeAll(); app.map(); }
+  else if (k === 'quests') { windows.closeAll(); app.quests(); }
   else if (k === 'settings') settingsWin();
   else if (k === 'controls') controlsWin();
   else if (k === 'report') app.report();
@@ -507,7 +522,7 @@ addEventListener('keydown', e => {
   rebuildCodes();
   const id = codeOf.get(e.code);
   if (id === 'menu') { if (windows.count()) return; if (app.mode === 'play') { e.preventDefault(); menu(); } return; }
-  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); else if (id === 'sheet' && windows.find('sheet')) windows.find('sheet').close(); else if (id === 'map' && windows.find('map')) windows.find('map').close(); return; }
+  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); else if (id === 'sheet' && windows.find('sheet')) windows.find('sheet').close(); else if (id === 'map' && windows.find('map')) windows.find('map').close(); else if (id === 'quests' && windows.find('quests')) windows.find('quests').close(); return; }
   app.device = 'keys';
   if (e.repeat) return;
   held.add(e.code);
@@ -521,6 +536,7 @@ addEventListener('keydown', e => {
   else if (id === 'skills') { e.preventDefault(); app.skills(); }
   else if (id === 'sheet') { e.preventDefault(); app.sheet(); }
   else if (id === 'map') { e.preventDefault(); app.map(); }
+  else if (id === 'quests') { e.preventDefault(); app.quests(); }
   if (id === 'labels' || id === 'stand') e.preventDefault();
   moveKeys();
 });

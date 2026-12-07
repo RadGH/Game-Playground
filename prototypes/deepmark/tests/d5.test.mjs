@@ -166,3 +166,95 @@ test('a later-slot piece is worn, counts on the sheet (armour and its lines) and
   const tab = read('../../../avatar-3d/tabard/data/items.json'), ids = tab.items || tab;
   for (const [k, b] of Object.entries(D.lateGear.bases)) if (b.tabard) assert.ok(ids[b.tabard], `${k}: Tabard has ${b.tabard}`);
 });
+
+// ---------------------------------------------------------------- quests
+import { questList, stateOf, takeQuest, refreshQuests, markOf, placeMarks, wantsItem, wantsCaptive, noteFound, noteFreed, questLog } from '../js/rules/quests.js';
+import { claimQuest, acceptQuest, afterDescent } from '../js/rules/journey.js';
+import { questRewards } from '../js/rules/shop.js';
+const TOWN = read('../data/town.json');
+const TALK = read('../data/talk.json');
+
+test('quests: a chain across act 1 from Millbridge and the camps — each offered once the one before is handed in, every giver has words for every state', () => {
+  const Q = questList(D, TOWN);
+  assert.deepEqual(Q.map(q => q.id), ['cellar', 'reeve-seal', 'rook-beast', 'lost-forager', 'moor-beast', 'pass-rockfall', 'oathless-lord']);
+  assert.deepEqual([...new Set(Q.map(q => q.kind))].sort(), ['clear', 'free', 'item', 'slay']);
+  const c = heroAt('cleric', 2);
+  assert.equal(stateOf(D, TOWN, c, 'cellar'), 'available');
+  assert.equal(stateOf(D, TOWN, c, 'reeve-seal'), 'locked');
+  assert.equal(stateOf(D, TOWN, c, 'lost-forager'), 'locked');
+  assert.equal(stateOf(D, TOWN, c, 'rook-beast'), 'available', 'a camp\'s first quest waits at the camp');
+  // every quest's giver and hand-in person has talk nodes for taking it and for handing it in, and those nodes exist
+  for (const q of Q) {
+    for (const [npc, states] of [[q.giver, ['available', 'active']], [q.turnIn || q.giver, ['done']]]) {
+      const T = TALK[npc]; assert.ok(T, `${q.id}: ${npc} talks`);
+      for (const st of states) {
+        const s = T.starts.find(x => x.quest === q.id && x.state === st) || (q.id === 'cellar' && st === 'available' ? { node: T.start } : null);
+        assert.ok(s && T.nodes[s.node], `${q.id}: ${npc} has words when it is ${st}`);
+      }
+    }
+    for (const T of Object.values(TALK)) for (const n of Object.values(T.nodes || {})) for (const r of n.replies || []) { if (r.then) assert.ok(T.nodes[r.then], `${T.name}: ${r.then}`); if (r.do?.startsWith('quest:')) { const id = r.do.split(':')[2]; if (id) assert.ok(Q.some(q => q.id === id), r.do); } }
+  }
+});
+
+test('quests: the flow — take, the goal happens (or had already: it counts early), hand in, choose one reward made for the class; the next opens', () => {
+  const c = heroAt('ranger', 3);
+  // the cellar (town.json, the D2 path) still works the old way
+  acceptQuest(c, 'cellar'); afterDescent(c, TOWN, { cleared: true, owner: 'mill-fields' });
+  assert.equal(stateOf(D, TOWN, c, 'cellar'), 'active');
+  c.dm.trip.cleared = { ...(c.dm.trip.cleared || {}), millbridge: true }; afterDescent(c, TOWN, { cleared: true, owner: 'millbridge' });
+  assert.equal(stateOf(D, TOWN, c, 'cellar'), 'done');
+  assert.equal(markOf(D, TOWN, c, 'reeve'), '?');
+  let offers = questRewards(rules, D, TOWN, c, TOWN.quest);
+  assert.ok(claimQuest(c, TOWN, offers, offers[0].id, (ch, n) => gainXp(rules, D, ch, n)).ok);
+  // the seal: offered now ('!'), its item lies in the barrow for this hero, found → done
+  assert.equal(stateOf(D, TOWN, c, 'reeve-seal'), 'available'); assert.equal(markOf(D, TOWN, c, 'reeve'), '!');
+  assert.equal(placeMarks(D, TOWN, c, 'millbridge').give, 1);
+  assert.ok(takeQuest(D, TOWN, c, 'reeve-seal').ok);
+  assert.equal(placeMarks(D, TOWN, c, 'mill-fields').goal, 1, 'the map marks where the quest leads');
+  assert.equal(wantsItem(D, TOWN, c, 'mill-fields').item.id, 'reeve-seal');
+  noteFound(c, 'reeve-seal');
+  assert.deepEqual(refreshQuests(D, TOWN, c).map(q => q.id), ['reeve-seal']);
+  assert.equal(wantsItem(D, TOWN, c, 'mill-fields'), null, 'found once, never again');
+  // the hand-in: 3 pieces the class wants and can wear, each a different slot, + one plain option
+  const Q = questList(D, TOWN).find(q => q.id === 'reeve-seal');
+  offers = questRewards(rules, D, TOWN, c, Q);
+  const items = offers.filter(o => o.kind === 'item');
+  assert.equal(items.length, 3); assert.equal(offers.length, 4);
+  assert.equal(new Set(items.map(o => o.item.slot)).size, 3);
+  for (const o of items) { assert.ok(wantsBase(rules, D, c, o.item.baseKey)); assert.ok(fitsHero(rules, D, c, o.item)); }
+  const gold = c.gold || 0, r = claimQuest(c, TOWN, offers, items[1].id, (ch, n) => gainXp(rules, D, ch, n), Q);
+  assert.ok(r.ok); assert.ok(c.bag.includes(items[1].item)); assert.ok(c.gold >= gold + Q.reward.gold);
+  assert.equal(stateOf(D, TOWN, c, 'reeve-seal'), 'rewarded');
+  // a named elite slain BEFORE its quest was taken counts at once (lessons rule 41)
+  c.dm.trip.slain = { rookwood: 'Greymaw' };
+  const t = takeQuest(D, TOWN, c, 'rook-beast');
+  assert.ok(t.ok && t.done); assert.equal(markOf(D, TOWN, c, 'woodcutter'), '?');
+  // the captive waits in the caves until freed — before her quest too
+  assert.equal(wantsCaptive(D, TOWN, c, 'rookwood'), null, 'not before her quest can be offered');
+  offers = questRewards(rules, D, TOWN, c, questList(D, TOWN).find(q => q.id === 'rook-beast'));
+  claimQuest(c, TOWN, offers, offers[0].id, null, questList(D, TOWN).find(q => q.id === 'rook-beast'));
+  assert.equal(wantsCaptive(D, TOWN, c, 'rookwood').captive.name, 'Elsie Brand');
+  noteFreed(c, 'forager');
+  assert.equal(wantsCaptive(D, TOWN, c, 'rookwood'), null);
+  assert.ok(takeQuest(D, TOWN, c, 'lost-forager').done);
+  // the log lists what the hero can see, not the locked ones
+  const log = questLog(D, TOWN, c);
+  assert.ok(log.some(r => r.q.id === 'lost-forager' && r.state === 'done'));
+  assert.ok(!log.some(r => r.q.id === 'oathless-lord'), 'the last quest is hidden until the warden offers it');
+});
+
+test('quests: the act boss\'s quest is given at the pass and handed in to the reeve; the last reward offers four pieces for every class', () => {
+  const Q = questList(D, TOWN).find(q => q.id === 'oathless-lord');
+  assert.equal(Q.giver, 'warden'); assert.equal(Q.turnIn, 'reeve'); assert.equal(Q.reward.choices, 4);
+  for (const cls of CLASSES) {
+    const c = heroAt(cls, 10);
+    const offers = questRewards(rules, D, TOWN, c, Q), items = offers.filter(o => o.kind === 'item');
+    assert.equal(items.length, 4, `${cls}: four pieces`);
+    for (const o of items) assert.ok(wantsBase(rules, D, c, o.item.baseKey) && fitsHero(rules, D, c, o.item), `${cls}: ${o.item.name}`);
+  }
+  const c = heroAt('mage', 10);
+  c.dm.trip ||= {}; c.dm.trip.quests = { 'pass-rockfall': { state: 'rewarded' }, 'oathless-lord': { state: 'active' } };
+  c.dm.trip.cleared = { 'broken-keep': true };
+  assert.equal(markOf(D, TOWN, c, 'reeve'), '?'); assert.equal(markOf(D, TOWN, c, 'warden'), '');
+  assert.equal(placeMarks(D, TOWN, c, 'millbridge').hand, 1);
+});

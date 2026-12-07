@@ -22,6 +22,7 @@ export const DEEPMARK_FILES = {
   wants: '../../data/class-wants.json',
   enchanting: '../../data/enchanting.json',
   bosses: '../../data/bosses.json',
+  quests: '../../data/quests.json',
   lateGear: '../../data/late-gear.json',
 };
 

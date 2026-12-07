@@ -1,0 +1,97 @@
+{
+ "dev": "phone",
+ "checks": [
+  {
+   "what": "Hob Ashby at the woodcutters' camp with a quest to take (!)",
+   "ok": true
+  },
+  {
+   "what": "took \"The beast of Rookwood\" in the talk window",
+   "ok": true
+  },
+  {
+   "what": "the quest is under way (active)",
+   "ok": true
+  },
+  {
+   "what": "the quest log lists it (4 rows)",
+   "ok": true
+  },
+  {
+   "what": "the world map marks where the quest leads (!A quest to take / Your quest leads here / !A quest to take / !A quest to take)",
+   "ok": true
+  },
+  {
+   "what": "the named beast slain: \"?\" over Hob Ashby (?)",
+   "ok": true
+  },
+  {
+   "what": "Rookwood has a cave mouth",
+   "ok": true
+  },
+  {
+   "what": "down into the Rook Caves (The Mossback Caves)",
+   "ok": true
+  },
+  {
+   "what": "Elsie Brand waits in the caves",
+   "ok": true
+  },
+  {
+   "what": "Elsie freed, the quest done (done)",
+   "ok": true
+  },
+  {
+   "what": "Bleakmoor: a waystone, 14 monsters, one named elite, Wenna Cray",
+   "ok": true
+  },
+  {
+   "what": "Cragpass: a waystone, 12 monsters, one named elite, Warden Osk",
+   "ok": true
+  },
+  {
+   "what": "The Broken Keep: a waystone, 14 monsters, one named elite, no camp",
+   "ok": true
+  },
+  {
+   "what": "the Broken Keep: a cellar door in the ruined keep's bailey",
+   "ok": true
+  },
+  {
+   "what": "Lord Hadric the Oathless: the boss bar comes up when he sees you",
+   "ok": true
+  },
+  {
+   "what": "two thirds down: The dead answer · phase 2 of 3",
+   "ok": true
+  },
+  {
+   "what": "one third left: The last stand · phase 3 of 3",
+   "ok": true
+  },
+  {
+   "what": "he falls: the keep cleared, 5 drops, the bar gone",
+   "ok": true
+  },
+  {
+   "what": "plate pauldrons worn at level 20 show on the hero",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "bleakmoor": {
+   "worstFrameMs": 20
+  },
+  "cragpass": {
+   "worstFrameMs": 20
+  },
+  "broken-keep": {
+   "worstFrameMs": 19
+  }
+ },
+ "errors": []
+}

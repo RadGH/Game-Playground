@@ -1,17 +1,18 @@
 # Deepmark
 
-**Status:** 2026-12-07 round D4 — **the Mill Fields' barrow** (its own dungeon: a mound with standing stones off the road,
-crypts of the dead at levels 2-3), **Rookwood** past the fallen trees once the barrow is cleared (an autumn wood, levels 3-5,
-a named beast, a waystone; the leaves open round the hero), **the world map** (M: where you are, what is open, waystones,
-dungeons; waystones travel from it), **ranked passives** in every tree (rank 1-20, +skills apply), the ring choice, cards on
-floor loot, a level-up card that names what opened, **a sound pass** (cues, footsteps by ground, beds, four volume sliders),
-and **monsters outlined instead of brightened** in the sun. Earlier: D3 (enchanter, the Mill Fields, the sheet), D2
-(Millbridge, trade, gambling, reward choice), D1b, round 0.
+**Status:** 2026-12-07 round D5 — **act 1 to its end.** Rookwood's caves (a cave mouth off the path, mossy caverns, levels
+5-6), **Bleakmoor** (heather moor, 5-7), **Cragpass** (a gravel pass between the mountain's rocks, 7-8) and **the Broken Keep**
+(a ruined keep on the gloom hills, 8-9; its cellar door leads down to the keep below, 8-10) with **the act boss, Lord Hadric the
+Oathless** (three phases on Oathwild's marked specials, adds, a boss bar, his own loot with a guaranteed piece for your class);
+camps with quest givers; **classic quests** across the act (kill a named elite, recover the old reeve's seal, free a captive,
+end the lord) with the 3-4 reward choice, a **quest log** (J) and quest marks over people and on the world map; **gear for the
+later slots** (shoulders 18, waist 22, wrists 26, back 30, trinkets 36) worn on the hero, icons drawn from the Tabard pieces.
+Earlier: D4 (barrow, Rookwood, the map, passives, sound), D3 (enchanter, the Mill Fields, the sheet), D2 (Millbridge), round 0.
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
-depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=rookwood&cls=mage&open=1` into Rookwood (`open=1`: the barrow counts as cleared) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` goes down that zone's dungeon (tests).
-**Next:** round D5 — Rookwood's caves, act 1's last zones (Bleakmoor, Cragpass, the Broken Keep and the act boss), the
-shoulders / waist / wrists / back pieces, classic quests; then co-op (D6) — `docs/PLAN.md` §9.
+depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` goes down that zone's dungeon (tests).
+**Next:** co-op (round D6, on Oathwild's server code); then acts 2 and 3 and the Endless Deep (D7) — `docs/PLAN.md` §9. Bleakmoor's and
+Cragpass's own dungeons are on the map as later parts (D7, with act 2's zones).
 **Parked:** item professions other than enchanting (owner); co-op (round D6, on Oathwild's server code); the endless depths
 (round D7, `docs/PLAN.md` §8).
 
@@ -42,6 +43,10 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | The enchanter (D3) | `js/rules/enchant.js`, `data/enchanting.json`, `js/client/crafts.js` | disenchant (yields by rarity + item level, a question before a rare piece breaks), enchant (add / roll again / replace a line, a skill line for a starheart) — the outcomes are exactly what the piece's own maker can roll at its level (Farhold's pool + Oathwild's rows, Deepmark's tiers), each with its chance and range before you pay; materials as stacks (bag + strongbox) |
 | The Mill Fields (D3) | `js/rules/fields.js`, `data/fields.json`, `js/client/fields.js` | a 200 m country road east of town: House Kit farms (planFarm), crops (Biome Kit), a brook (Water Kit) and wooden bridge, the meadow + a Tree Kit wood belt, six packs at levels 1-2 (elites late, the cellars' spawn safety), a waystone linked to town, fallen trees closing the road on |
 | The barrow, Rookwood (D4) | `data/dungeon-themes.json barrow`, `data/fields.json` (`barrow`, `rookwood`), `js/rules/fields.js` | a barrow template (crypts, the dead, its own air) behind a mound with standing stones in the Mill Fields; Rookwood on the same zone planner (farms and brook optional, its own light), opening once the barrow is cleared; a screen-space window in the canopy (`camera.js` canopy cut) |
+| Act 1's end (D5) | `data/fields.json` (`bleakmoor`, `cragpass`, `broken-keep`, Rookwood's `cave` + `camp`), `js/rules/fields.js`, `js/client/fields.js`, `data/dungeon-themes.json` (`rootcaves`, `brokenkeep`) | the same zone planner: a cave entrance (Dungeon Kit's painted cave mouth on a rocky hump), a ruined keep where the road ends (House Kit `describeCastle` style ruin, a cellar door in its bailey), camps (Dungeon Kit tent + fire pieces, a quest giver), cliffs kept in a belt (`wood.rocks`), no brook where there is none; zones open on a cleared dungeon or a slain named elite (`world.json opens.slain`, `trip.slain`) |
+| The act boss (D5) | `data/bosses.json`, `js/rules/bosses.js`, `js/client/bossfight.js` | Lord Hadric's row laid into Oathwild's monster table in memory; phases by health (Oathwild's marked specials per phase, speed / damage steps, adds on a ring, a pause and his words), the boss bar (`hud.boss`), his loot (a guaranteed rare / legendary piece the class wants and can wear, extra rolls, gold) |
+| Quests (D5) | `data/quests.json`, `js/rules/quests.js`, `js/client/questlog.js`, `data/talk.json` | a chain from the reeve and three camps: clear / slay / item / free, counted whenever they happened (lessons 41); offered once the one before is handed in; talk for every state; the quest log (J); "!" / "?" over givers; the map's quest marks; the quest item where its keeper falls; the captive in her dungeon |
+| Later slots (D5) | `data/late-gear.json`, `js/rules/late-gear.js`, `tools/late-icons.mjs` | shoulders / waist / wrists / back / trinket bases laid over the item table; Oathwild's sheet + equip read `rules.gearSlots`, its `tabardItems` asks `rules.tabardLayer` (both unset in Oathwild); icons rendered from the Tabard pieces into the Icon Kit |
 | World map (D4) | `js/rules/zones.js` (`placeOf`, `zoneState`, `actMap`), `js/client/worldmap.js` | the act's road town → zones: levels, open / closed (and why) / later, waystones, dungeons cleared; the waystone travel screen |
 | Ranked passives (D4) | `data/skill-trees.json passives`, `data/ranks.json passive`, `js/rules/ranks.js` | two Oathwild passives per tree, a point a rank to 20, +skills on top; Oathwild's sheet asks `rules.modsLayer` |
 | Floor cards, ring choice (D4) | `js/client/lootcard.js`, `js/client/ui.js` | a card over floor loot (hover / hold / the pad's nearest); a ring compared with both worn rings, two buttons |
@@ -96,10 +101,14 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - `node --test prototypes/deepmark/tests/world.test.mjs` (D4, 5): the town's cellar and the fields' barrow (a different theme, the dead, ten seeds pass the kit's checks, floors 2 then 3, the boss strongest, its own air); Rookwood opens only on the barrow; the map's data; the reeve's task is the cellar only. `tests/fields.test.mjs` (9): + the barrow mound (door toward the road, standing stones, reached from both ends), fallen trees → log pile, Rookwood (a wood, no farms, end to end, every pack reached; levels 3-5 rising, one named). `tests/passives.test.mjs` (5): passives are real Oathwild passives of the class, per-rank scaling, a point raises the sheet and the world sim, +skills on passives, Oathwild unchanged.
 - `node prototypes/deepmark/tests/d4-flow.mjs [--desktop|--phone] [--only barrow|rookwood|map|ui|sound]` — round D4 in a browser: the barrow (down, the climb-out label, out by the mound), the road on to Rookwood, its packs and frames, its waystone, the world map and waystone travel, the level-up card, passives in the skills window, the ring choice, a floor card, sound cues and volume sliders. Pictures in `shots/d4/`.
 - `node prototypes/deepmark/tests/webkit-load.mjs` — the page in WebKit with an iPhone 13 profile (lessons 105): the title, then Millbridge in play, the import map before every module script.
+- `node --test prototypes/deepmark/tests/d5.test.mjs` (D5, 11): act 1 rises to the act boss; every new zone planned end to end (a waystone, one named elite, packs at its levels, everything reached on foot); the way on (caves → Bleakmoor, named elites → Cragpass, the Keep); the caves and the keep generate (5 seeds, the act boss strongest); the boss's three phases and their specials; his loot for all eight classes; later-slot gear only from its level (1500 drops each side); a worn later piece counts on the sheet and shows on the hero; the quest chain and its talk; the quest flow (early credit, the reward choice, the next opens); the last quest's four pieces for every class.
+- `node prototypes/deepmark/tests/d5-flow.mjs [--desktop|--phone] [--only camp|caves|zones|boss|gear]` — round D5 in a browser: the camp's "!", a quest taken in talk, the quest log (J), the map's quest marks, the named beast → "?", the cave mouth → the Rook Caves → Elsie freed, the three new zones, the keep's cellar door, Lord Hadric's three phases and his loot, plate pauldrons on a level-20 hero. Pictures in `shots/d5/`.
 - `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
 
 ## History
 
+- **2026-12-07 — D5.** Act 1 to its end: Rookwood's caves, Bleakmoor, Cragpass, the Broken Keep and its lord, camps and quests,
+  the quest log, gear for the later slots. Card below.
 - **2026-12-07 — D4.** The barrow, Rookwood, the world map, ranked passives, the ring choice, floor cards, the level-up
   card, a sound pass, outlined monsters outdoors. Card below.
 - **2026-12-06 — D3.** Odile the enchanter (disenchant, enchant), the strongbox, the Mill Fields, the character sheet,
@@ -107,6 +116,42 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D5 card (2026-12-07)
+
+- **Play:** http://localhost:8401/prototypes/deepmark/ (dev; the lead publishes). Straight to a zone for a look:
+  `?go=bleakmoor&cls=warrior&open=1&lvl=6` (also `rookwood`, `cragpass`, `broken-keep`); the act boss:
+  `?go=1&zone=broken-keep&cls=warrior&lvl=10`. J opens the quest log.
+- **Checked:** unit tests 71/71 (`d5.test` 11 + the earlier ones); Oathwild rules + world 653 pass (the `gearSlots` /
+  `tabardLayer` hooks and the extra-slot armour line; Oathwild sets none); Icon Kit 37 pass. Browser, desktop 1707×791 +
+  phone 390×780, 0 console errors: `d5-flow` 20/20 each (the camp's "!", a quest taken in talk, the quest log, the map's
+  marks, the beast → "?", the cave mouth → the Rook Caves → Elsie freed, the three zones, the keep's cellar door, Lord
+  Hadric's three phases and loot, pauldrons on a level-20 hero), `d4-flow`, `d3-flow` and `town-flow` 13/13 on both, `look`
+  0 errors both. WebKit (iPhone 13 profile): title + Millbridge in play, import map first. First play in a cold browser
+  (20 s walking in, no frame over 250 ms after the curtain): the Rook Caves 17 / 17 ms (desktop / phone), Rookwood 17 / 17,
+  Bleakmoor 33-183 / 33-100 (two runs), Cragpass 17 / 17, the Broken Keep 17 / 17, the keep below 17 / 17, Millbridge 133 / 100 (as in D3).
+  Contrast (`tests/contrast.mjs`, every new ground, both sizes, 0 errors): the Rook Caves dungeon floor 6.7:1 desktop / 3.6:1
+  phone worst; Bleakmoor (pale outline) 3.35 / 3.31:1; Cragpass 3.04 / 4.28:1; the Broken Keep's hills (pale outline)
+  4.56 / 3.49:1; the keep below 6.0 / 3.3:1. game-lint clean, prepublish-check pass (35 modules, all reached), go-live --check
+  pass. Pictures: `shots/d5/` (+ `late-icons.png`), contrast in `shots/contrast/`.
+- **Fixed on the way:** the first time a person (a camp's quest giver) went far from the camera, Tabard built their far body
+  (its P3b far mesh) in play — one 870-880 ms frame in Rookwood, Bleakmoor and Cragpass; now built behind the loading curtain
+  (`play.js`, not in town: its first walk measured as before). The paper doll shows only the next locked slots (the next two
+  or those within 8 levels): with seven later slots open to drop, a new hero's doll pushed the bag off a phone's screen
+  (`town-flow` drag check).
+- **Not checked:** a real phone, a real controller (J has no pad button: the quest log is on Start → Quests); sound by ear;
+  the boss fight's balance — no per-class boss sim yet (his numbers: the Deep King's health scale, the phases' steps are
+  first guesses); the quests' rewards over a real play-through.
+- **Weak spots:** the cave mouth model reads blue-grey against the mossy hump (it is the Dungeon Kit's painted piece as is);
+  Bleakmoor's road and Rookwood's path are the House Kit's dark red cobbles ("earth"); a camp's fire is two flickering cones
+  (no light, so no new shader); the ruined keep is shrunk (0.62, two storeys) so it does not fill the screen from above —
+  its walls between the camera and the hero still use the round see-through window, not a clean cut; Bleakmoor's and
+  Cragpass's own dungeons are later parts; trinkets show a ring / necklace picture (they have no Tabard piece); first loads
+  of Rookwood are ~7 s longer (the camp and the far bodies built behind the curtain).
+- **Guessed:** every name (the Rook Caves, Hob Ashby, Elsie Brand, Wenna Cray, Warden Osk, Lord Hadric the Oathless, the
+  named beasts), the zones' layouts, packs and air, which zone opens on what, the boss's phases / thresholds / adds / loot
+  weights, the quest chain and its rewards, the later slots' bases, armour numbers and Tabard looks.
+- **Not yet played by a person.**
 
 ## Round D4 card (2026-12-07)
 

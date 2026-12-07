@@ -647,7 +647,12 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     // and every level of detail of every body shown for it too (a nearer level switched in later is a new shader)
     const hidden = [];
     for (const a of actors.actors.values()) a.root.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } if (o.isMesh) o.castShadow = true; });
+    // round D5: a person's far body (Tabard's P3b far mesh + its atlas) is built the first time they are far — a camp's
+    // giver left behind on the road cost one 880 ms frame. Build each one now, behind the curtain, then back to near.
+    const lods = place.kind === 'town' ? [] : [...actors.actors.values()].map(a => a.body?.lod).filter(L => L?.update);   // (the town's people walk near and far all day: its first walk measured fine, 117-150 ms, and building ~16 far bodies cost 30 s of loading)
+    for (let i = 0; i < 90 && lods.some(L => L.level !== 'far'); i++) { for (const L of lods) if (L.level !== 'far') L.update(0.05, 1e4); await tick(); }
     try { await view.warm(); } catch { /* a warm-up only */ }
+    for (let i = 0; i < 90 && lods.some(L => L.level !== 'near'); i++) { for (const L of lods) if (L.level !== 'near') L.update(0.05, 0); await tick(); }
     for (const o of hidden) o.visible = false;
     if (place.afterWarm) await place.afterWarm({ tick, say });
     // every picture in the scene up on the graphics card now, hidden things too (a townsperson far away, a body not yet

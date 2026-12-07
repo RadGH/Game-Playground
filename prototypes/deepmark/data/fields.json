@@ -944,8 +944,9 @@
    "hemiGround": "#4a4438",
    "hemiK": 1.05,
    "exposure": 1.02,
-   "outline": "#2c2118",
-   "_doc": "an overcast moor: grey low cloud, a weaker sun, heather browns"
+   "outline": "#fff1cc",
+   "_doc": "an overcast moor: grey low cloud, a weaker sun, heather browns — the heather is mid-dark: a pale outline and a little glow (as Rookwood) read better than a dark one (contrast D5: dark 2.0:1 worst)",
+   "foeLift": 0.9
   }
  },
  "cragpass": {
@@ -975,7 +976,8 @@
    "every": 20,
    "wiggle": 7,
    "width": 4.4,
-   "surface": "gravel"
+   "surface": "concrete",
+   "_doc": "an old road of pale dressed stone up the pass (House Kit paving \"concrete\" = its stone look: the dark cobbles and slate flagstones let a goblin's outline sink, contrast D5)"
   },
   "wood": {
    "from": 7,
@@ -1212,7 +1214,7 @@
    "hemiGround": "#5a5650",
    "hemiK": 1,
    "exposure": 0.98,
-   "outline": "#241c16",
+   "outline": "#120c08",
    "_doc": "high cold air: a blue-white haze, a hard sun"
   }
  },
@@ -1443,8 +1445,9 @@
    "hemiGround": "#3a3242",
    "hemiK": 1.05,
    "exposure": 1.05,
-   "outline": "#241a14",
-   "_doc": "gloom under a low violet sky: the keep's hills"
+   "outline": "#fff1cc",
+   "_doc": "gloom under a low violet sky: the keep's hills — dim violet ground: a pale outline and a little glow (contrast D5: a dark outline 2.3:1 worst)",
+   "foeLift": 0.6
   }
  }
 }

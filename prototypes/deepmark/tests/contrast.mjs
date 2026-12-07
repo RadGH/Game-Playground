@@ -11,7 +11,7 @@
 // 0.05)). Measured twice: with the rim + lift off (before) and on (the game). The floor ring is measured with the
 // monster's own shadow but without its red floor ring (the strict case).
 // Pass: contrast >= MIN at every spot (town and fields: or the body DELTA brighter than the ground, or its dark outline >= MIN:1 darker — round D4), desktop (1366x820) and phone portrait (390x844); 0 console errors.
-//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow] [--base http://localhost:8401]
+//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow|bleakmoor|cragpass|broken-keep|keep] [--base http://localhost:8401]
 // Pictures: shots/contrast/. Numbers: shots/contrast/report.json.
 // Takes the machine-wide heavy-job lock through the Playwright hook (tools/browser-guard.cjs): wait, never bypass.
 import { chromium } from 'playwright';
@@ -44,6 +44,11 @@ const PLACES = [
   { id: 'fields', q: 'go=fields&cls=mage&town=7', kind: 'fields' },   // round D3: the Mill Fields' meadow and road (monsters DO walk here: the strict rule)
   { id: 'rookwood', q: 'go=rookwood&cls=mage&town=7&open=1', kind: 'fields' },   // round D4: the autumn wood's floor
   { id: 'barrow', q: 'go=1&cls=mage&seed=4&zone=mill-fields', kind: 'dungeon' },   // round D4: the barrow's grey-green crypts
+  // round D5: (the 'cavern' row above is now the Rook Caves — Rookwood's own dungeon, mossy fieldstone in a green-gold air)
+  { id: 'bleakmoor', q: 'go=bleakmoor&cls=mage&town=7&open=1', kind: 'fields' },   // the heather moor
+  { id: 'cragpass', q: 'go=cragpass&cls=mage&town=7&open=1', kind: 'fields' },     // the gravel pass
+  { id: 'broken-keep', q: 'go=broken-keep&cls=mage&town=7&open=1', kind: 'fields' },   // the gloom hills and the bailey
+  { id: 'keep', q: 'go=1&cls=mage&seed=3&zone=broken-keep&lvl=9', kind: 'dungeon' },   // the keep below: mossy stone, violet air
 ];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const report = { at: new Date().toISOString(), min: MIN, runs: {} };

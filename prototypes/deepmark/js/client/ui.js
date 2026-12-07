@@ -101,7 +101,11 @@ export function createUi(app) {
       id: 'bag', title: 'Bag and gear', size: 'wide', cls: 'dm-bagwin',
       render(body) {
         const c = p.char;
-        const order = D.slots.order.filter(s => !D.slots.slots[s].future);
+        // (round D5: the later slots have bases now — a locked slot shows only while it is the next two to open or within 8 levels, so a
+        // level-2 hero's doll is not seven locked frames long and the bag stays in reach on a phone)
+        const locked = D.slots.order.filter(s => !slotOpen(D, s, c.level) && !D.slots.slots[s].future).sort((a, b) => D.slots.slots[a].level - D.slots.slots[b].level);
+        const soon = new Set(locked.filter((s, i) => i < 2 || D.slots.slots[s].level <= c.level + 8));
+        const order = D.slots.order.filter(s => !D.slots.slots[s].future && (slotOpen(D, s, c.level) || soon.has(s)));
         const nx = nextSlot(D, c.level);
         const doll = order.map(s => {
           const open = slotOpen(D, s, c.level), it = c.gear?.[s];

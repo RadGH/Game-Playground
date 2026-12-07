@@ -26,15 +26,15 @@
    "ok": true
   },
   {
-   "what": "Rookwood: worst frame 21 ms in 4 s (4018 ms)",
+   "what": "Rookwood: worst frame 22 ms in 4 s (4014 ms)",
    "ok": true
   },
   {
-   "what": "Rookwood packs at levels 4, 5 (14 monsters, 241 trees)",
+   "what": "Rookwood packs at levels 3, 4, 5 (16 monsters, 237 trees)",
    "ok": true
   },
   {
-   "what": "an elite in Rookwood (Root Caller, Brown Bear, Mother Bramble)",
+   "what": "an elite in Rookwood (Root Caller, Brown Bear, Greymaw)",
    "ok": true
   },
   {
@@ -42,7 +42,7 @@
    "ok": true
   },
   {
-   "what": "the map: 6 stops, here = Rookwood, 3 later",
+   "what": "the map: 6 stops, here = Rookwood, 0 later",
    "ok": true
   },
   {
@@ -96,18 +96,19 @@
  ],
  "numbers": {
   "rookwoodFrames": {
-   "worst": 21,
+   "worst": 22,
    "over100": 0
   },
   "rookwood": {
-   "trees": 241,
-   "monsters": 14,
+   "trees": 237,
+   "monsters": 16,
    "named": [
     "Root Caller",
     "Brown Bear",
-    "Mother Bramble"
+    "Greymaw"
    ],
    "levels": [
+    3,
     4,
     5
    ]

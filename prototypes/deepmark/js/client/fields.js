@@ -161,7 +161,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     groundKind(x, z) {
       if (F.layout.bridges.some(b => walk.y(x, z) > F.groundAt(x, z) + 0.15)) return 'wood';
       if (F.wet(x, z)) return 'water';
-      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' ? 'dirt' : 'gravel';
+      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' ? 'dirt' : d.surface === 'flagstone' || d.surface === 'concrete' ? 'stone' : 'gravel';
       return GROUND[zone] || 'grass';
     },
     /** The packs along the road (spawns.js: nobody at or in sight of the way in; elites capped over a new hero). */

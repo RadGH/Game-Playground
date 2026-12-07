@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 register('../../tests/three-loader.mjs', import.meta.url);
 const THREE = await import('three');
-const { fitShapes, placeShapes, stackOf, pushOutMesh, unstack } = await import('../js/worn-fit.js');
+const { fitShapes, placeShapes, stackOf, planStack, mayClash, pushOutMesh, unstack } = await import('../js/worn-fit.js');
 
 const scene = new THREE.Scene();   // worn holders hang on a bone (a holder taken off has no parent and is skipped)
 const holderWith = geo => { const h = new THREE.Group(), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); h.add(m); scene.add(h); h.updateMatrixWorld(true); return h; };
@@ -37,6 +37,8 @@ test('rigid stacking: an outer sheet through an inner dome is lifted over it; fa
   const dome = holderWith(new THREE.SphereGeometry(0.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2));
   const sheet = holderWith(new THREE.PlaneGeometry(0.6, 0.6, 30, 30).rotateX(-Math.PI / 2).translate(0, 0.05, 0));
   const e = stackOf(sheet), m = e.meshes[0], pos = m.geometry.attributes.position;
+  assert.ok(mayClash(sheet, [dome], null), 'the sheet near the dome may clash');
+  planStack(e, true, [dome], null);
   pushOutMesh(e, [dome], [[-0.5, -1, 0], [-0.5, 1, 0]]);   // the body's middle line off to one side
   let worstInside = 0, farMoved = 0;
   for (let i = 0; i < pos.count; i++) {
@@ -50,4 +52,17 @@ test('rigid stacking: an outer sheet through an inner dome is lifted over it; fa
   pushOutMesh(e, [], []);
   for (let i = 0; i < pos.count; i++) assert.ok(Math.abs(pos.getY(i) - 0.05) < 1e-6, 'restored when nothing is under it');
   unstack(e); assert.ok(!m.userData.o18base);
+});
+
+test('the plan: a rigid (not soft) piece never bends; points above the skull never bend; far pieces cost nothing', () => {
+  const dome = holderWith(new THREE.SphereGeometry(0.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2));
+  const brim = holderWith(new THREE.PlaneGeometry(0.6, 0.6, 30, 30).rotateX(-Math.PI / 2).translate(0, 0.05, 0));
+  const e = stackOf(brim); planStack(e, false, [dome], null);
+  assert.equal(e.plan.any, false, 'a brim (not soft) gets no plan');
+  // head frame with the skull's middle far above, pointing up: every sheet point is within 100° of up -> none may bend
+  planStack(e, true, [dome], { C: [0, -2, 0], U: [0, 1, 0] });
+  assert.equal(e.plan.any, false, 'points above the skull line stay rigid');
+  const far = holderWith(new THREE.SphereGeometry(0.1, 12, 8).translate(3, 0, 0));
+  assert.equal(mayClash(brim, [far], null), false, 'a piece 3 m away: no clash, no copy, no work');
+  unstack(e);
 });

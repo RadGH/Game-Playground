@@ -1295,17 +1295,33 @@ pieces WORN TOGETHER.
   256, and up into the helm 131 → 176), the scarf (its sewn-on collar shoved: stretch, standing off the back), pushing its
   pinned top off the shoulder guards (no change to mantles × guards, 291 → 290). Fixing cape × back gear and mantle ×
   guards needs a different cloth (finer near the top, two-way coupling) — left for a cloth round.
-  4. *Rigid stacking*: a head item is pushed out of the shoulder guards, the scarf and a cowl under it; the scarf out of
-     the guards — every frame, on the INNER piece's own triangles (rays outward from its middle, or from the body line for
-     points within 2 cm of that middle; its farthest surface within 15 cm beyond the point) plus its round fit, the pushes
-     spread to the neighbouring points so the outer piece wraps over the inner one. Cost ~0.4 ms (hood over the biggest
-     guards) to ~1.2 ms (coif over scarf + guards) a frame near: every frame within 6 m, every 2nd to 12 m, held beyond.
+  4. *Rigid stacking, soft hems only* (O18b, lead review): a SOFT head item (data/item-traits.json `softHems`: cloth
+     hoods, coifs, mail curtains, the turban, bandanas, headscarves, the chaperon) is pushed out of the shoulder guards, the
+     scarf and a cowl under it; the scarf out of the guards — on the INNER piece's own triangles (rays outward from its
+     middle, or from the body line within 2 cm of that middle; its farthest surface within 15 cm) plus its round fit, the
+     pushes spread to neighbouring soft points. Only points below the skull (θ ≥ 100° from the head's up) may move.
+     **Brims, metal shells and sallet tails never bend**: the first version folded a wide sun-hat brim into a skewed wedge
+     (`shots/combos` combo_01, "looks broken, worse than the clip") — the guard hides a rigid piece's lower edge instead.
+     **Planned once per outfit** (`planStack` / `mayClash`, when the head / neck / shoulders / back pieces change —
+     `o18.ver`): an item that is not soft, or has no soft point within its inner piece's round fit + 12 cm, gets no copy
+     and no per-frame work. Per frame: only the candidate points; nothing while the pieces have not moved against each
+     other (3 mm); rays (the cost) for a quarter of the candidates per solve, round robin, the rest reuse their last ray push
+     (kept in the item's frame); only moved points written. Solved every 2nd frame within 5 m; past 5 m every 8th AND
+     everyone shares ONE solve a frame (a crowd costs about what one person does); held past 12 m (Deepmark's camera is
+     33 m off: planned, never solved). Hair shapes only within 6 m (hair.js SWING.near).
+     **Measured** (lead review): one character near the camera, desktop, running — hood over the biggest guards +0.08 ms,
+     coif + scarf + the biggest guards +0.17 ms, brims / helms / every other outfit +0 (`build/_o18_cost*.mjs`); 48-person
+     repeated-armour crowd, phone size (`tests/crowd-measure.mjs --o16`, stable = before O18 vs dev): frame mean 19.37 →
+     19.59 ms, p95 36.75 → 36.85; Oathwild Larkford Medium (`perf-desktop.mjs --tiers medium --scenes larkford`): GPU 4.74
+     → 4.48 ms desktop, 2.06 → 2.02 ms phone (noise); Deepmark town, four heroes in clashing armour together, phone
+     (`tests/o18-party.mjs`): frame 16.65 → 16.65 ms, the four's update 0.91 → 0.91 ms.
   `window.__tabardO18Off = 1` = before (pictures, numbers).
-- **Numbers** (both bodies, 5,042 combos, before → after): combos with any piece > 3 mm through another 3,180 → 1,729
-  (crossings 5,312 → 3,473); head item × guards 2,174 → 765, head × scarf 125 → 67, scarf × guards 218 → 133, sheathed
-  weapon × guards 84 → 18, cape / cowl × head 362 → 280, hair × guards 115 → 74, extras × guards 23 → 10, hair × back gear
-  11 → 4. Unchanged: cape × guards 563 (mantles), cape × back gear 489 → 487, body through a cape / hair alone. A little
-  worse: beard × guards 18 → 23, gear × head 9 → 12, stretched cape triangles 253 → 264, hair holes 45 → 49.
+- **Numbers** (both bodies, 5,042 combos, before → after O18b): combos with any piece > 3 mm through another 3,180 → 2,995
+  (crossings 5,312 → 4,901); head item × guards 2,174 → 2,013 (soft hems 68 → 44–51 each, bandana 41 → 9; brims / helms
+  unchanged by rule), head × scarf 125 → 112, scarf × guards 218 → 145, sheathed weapon × guards 84 → 18, hair × guards
+  115 → 76, extras × guards 23 → 10, hair × back gear 11 → 5. Unchanged: cape × guards 563 (mantles), cape × back gear
+  489 → 487, body through a cape / hair alone. A little worse: gear × head 9 → 12, stretched cape triangles 253 → 264,
+  hair holes 45 → 48. (The first O18 commit bent brims and helms too: head × guards 765, all 1,729 — not shipped.)
 - **Sheets**: `node avatar-3d/tabard/tests/combo-shots.mjs <report> 20 avatar-3d/tabard/shots/combos` (the report's
   `picks` or `worst`, before + after, phone-size close-up at the worst crossing + game distance).
 - **After a new piece**: run `qa-combos.mjs` (full: `male,female mix,rigid 160`); if a class goes over, look at its sheet;

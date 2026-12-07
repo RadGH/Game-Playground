@@ -24,8 +24,8 @@ function pointsOf(holder) {
   const inv = holder.matrixWorld.clone().invert(), pts = [];
   holder.traverse(m => {
     if (!m.isMesh || m.userData.clothSrc && m.name !== 'rigid' && m.parent?.name !== 'rigid') return;   // a cape's cloth is not rigid
-    const rel = inv.clone().multiply(m.matrixWorld), pos = m.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 600));
-    for (let i = 0; i < pos.count; i += step) pts.push(_v.fromBufferAttribute(pos, i).applyMatrix4(rel).clone());
+    const rel = inv.clone().multiply(m.matrixWorld), base = m.userData.o18base, pos = m.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 600));
+    for (let i = 0; i < pos.count; i += step) pts.push((base ? _v.fromArray(base, i * 3) : _v.fromBufferAttribute(pos, i)).applyMatrix4(rel).clone());   // a stacked copy: its base
   });
   return pts;
 }
@@ -51,10 +51,13 @@ const pct = (a, f) => { const s = [...a].sort((x, y) => x - y); return s[Math.mi
  */
 export function fitShapes(holder, kind = 'auto', opts = {}) {
   const key = kind + (opts.k || '');
-  let rec = cache.get(holder);
-  const sig = []; holder.traverse(m => { if (m.isMesh) sig.push(m.geometry.uuid); });
-  const s = sig.join(',') + key;
-  if (rec && rec.sig === s) return rec.shapes;
+  // one record per holder AND kind (the scarf is fitted with 8 spheres for hair and 1 for stacking: a single record
+  // re-fitted it twice a frame); the holder's own geometry ids are its signature (a re-drape / re-attach refits)
+  // fitted once per holder: a holder's pieces never change shape after it is put on (a re-attach is a new holder; a
+  // stacked copy is read from its base)
+  let all = cache.get(holder); if (!all) cache.set(holder, all = new Map());
+  const rec = all.get(key);
+  if (rec) return rec.shapes;
   const pts = pointsOf(holder); let shapes = [];
   if (pts.length >= 8) {
     const ax = axisOf(pts), long = ax.along > 6 * ax.across;
@@ -76,14 +79,14 @@ export function fitShapes(holder, kind = 'auto', opts = {}) {
       shapes = cs.map((c, j) => { const ds = []; pts.forEach((p, i) => { if (grp[i] === j) ds.push(p.distanceTo(c)); }); return ds.length > 3 ? { a: c, r: pct(ds, 0.85) * (opts.shrink ?? 1) } : null; }).filter(Boolean);
     }
   }
-  cache.set(holder, { sig: s, shapes });
+  all.set(key, { shapes });
   return shapes;
 }
 
 /** Place a holder's shapes in the world (this frame) onto `out` as cloth.js colliders { a, b?, r }. */
 export function placeShapes(holder, shapes, out, grow = 0) {
   const M = holder.matrixWorld, sc = M.getMaxScaleOnAxis();
-  const rec = cache.get(holder), placed = rec ? (rec.placed ||= []) : [];   // reused every frame (no garbage in a crowd)
+  const placed = shapes.placed ||= [];   // reused every frame (no garbage in a crowd)
   shapes.forEach((s, i) => {
     const c = placed[i] || (placed[i] = { a: [0, 0, 0], r: 0, o18: true, tight: true, owner: holder });   // tight: cloth.js keeps only a small margin off it
     _v.copy(s.a).applyMatrix4(M); c.a[0] = _v.x; c.a[1] = _v.y; c.a[2] = _v.z; c.r = s.r * sc + grow;
@@ -155,7 +158,9 @@ export function unstack(entry) {
 // outer surface. The pushes are then spread to the neighbouring points (fading), so the outer piece wraps smoothly over
 // the inner one instead of growing spikes at its rim. Each inner piece's triangles are kept in its own frame (cached),
 // so a guard riding the arm costs only a change of frame per ray.
-const REACH = 0.15, GRID = 0.03, SPREAD = +(globalThis.__o18spread ?? 8);
+const REACH = 0.15, GRID = 0.03;
+/** tuning (tests): spread passes; planMargin (m) — read per call */
+export const O18_TUNE = { spread: 8, planMargin: 0.12, rays: true, still: 0.003, rr: 4 };
 const _r0 = new THREE.Vector3(), _r1 = new THREE.Vector3(), _hm = new THREE.Matrix4();
 function innerGrid(holder) {
   const sig = []; holder.traverse(m => { if (m.isMesh && !(m.userData.clothSrc && m.name !== 'rigid' && m.parent?.name !== 'rigid')) sig.push(m.geometry.uuid); });
@@ -228,62 +233,113 @@ function welded(m) {
   const nb = Array.from({ length: G }, () => new Set()), idx = m.geometry.index?.array, tc = idx ? idx.length : n;
   for (let t = 0; t + 2 < tc; t += 3) { const a = grp[idx ? idx[t] : t], b = grp[idx ? idx[t + 1] : t + 1], c = grp[idx ? idx[t + 2] : t + 2]; nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); }
   const off = new Int32Array(G + 1), flat = []; for (let g = 0; g < G; g++) { off[g] = flat.length; for (const q of nb[g]) if (q !== g) flat.push(q); } off[G] = flat.length;
-  return (m.userData.o18weld = { grp, first, G, off, nbr: Int32Array.from(flat), D: new Float32Array(G * 3), D2: new Float32Array(G * 3), need: new Float32Array(G * 3) });
+  // each group's own vertices (a group = the points welded at one place): writes touch only the groups that moved
+  const voff = new Int32Array(G + 1), vl = new Int32Array(n); for (let i = 0; i < n; i++) voff[grp[i] + 1]++; for (let g = 0; g < G; g++) voff[g + 1] += voff[g];
+  const fill = voff.slice(0, G); for (let i = 0; i < n; i++) vl[fill[grp[i]]++] = i;
+  return (m.userData.o18weld = { grp, first, G, off, nbr: Int32Array.from(flat), voff, vl, D: new Float32Array(G * 3), D2: new Float32Array(G * 3), need: new Float32Array(G * 3), act: new Uint8Array(G), prev: [] });
 }
-/** Push the stack's meshes out of the inner holders' own surfaces (rays from each inner piece's middle). */
-export function pushOutMesh(entry, inners, line, margin = 0.004) {
-  const live = inners.filter(h => h.parent);
+
+// ---- the plan (once per outfit, O18b): which points of the outer piece may move at all, and which are near enough an
+// inner piece to be tested. Only SOFT lower parts bend (a hood's or coif's drape, a mail curtain, a turban's tail, a
+// bandana, the scarf) and only below the skull (θ ≥ SOFT_THETA from the head's up); hat brims and metal shells never
+// bend — the guard simply hides a brim's lower edge (lead review: a sheared brim read as broken, worse than the clip).
+// Candidates: soft points within the inner piece's round fit + PLAN_MARGIN (the guard rides the arm) of it now.
+// An outfit with no candidate costs nothing per frame (most outfits).
+// which items are soft: data/item-traits.json softHems (tabard.js softItem)
+const SOFT_THETA = 100, PLAN_MARGIN = 0.12;
+/** entry: stackOf(holder); soft: may this item bend; inners: holders under it; head: { C: [x,y,z], U: [x,y,z] } (skull
+ *  middle + up, world, this pose) or null (every soft point may bend: the scarf). Sets entry.plan. */
+export function planStack(entry, soft, inners, head) {
+  const plan = { cand: new Map(), soft: new Map(), any: false, key: inners.map(h => h.uuid).join(',') };
+  entry.plan = plan;
+  if (!soft || !inners.length) return plan;
+  const spheres = inners.map(h => placeShapes(h, fitShapes(h, 'spheres', { k: 1 }), [])[0]).filter(Boolean).map(s => ({ a: [...s.a], r: s.r }));
   for (const m of entry.meshes) {
-    const base = m.userData.o18base, pos = m.geometry.attributes.position, arr = pos.array;
-    if (!live.length) { if (m.userData.o18moved) { arr.set(base); pos.needsUpdate = true; m.userData.o18moved = false; } continue; }
-    const W = welded(m), { grp, first, G, off, nbr, D, D2, need } = W, me = m.matrixWorld.elements;
-    need.fill(0); let any = false;
+    const W = welded(m), base = m.userData.o18base, me = m.matrixWorld.elements;
+    W.rel = null; W.fresh = true; if (W.ray) W.ray.fill(0); if (W.prev.length) { restoreGroups(m, W, W.prev); W.prev = []; m.geometry.attributes.position.needsUpdate = true; }   // a new plan: solve again from the base
+    const softG = new Uint8Array(W.G), cand = new Uint8Array(W.G); let nc = 0;
+    for (let q = 0; q < W.G; q++) {
+      const i = W.first[q] * 3, lx = base[i], ly = base[i + 1], lz = base[i + 2];
+      const x = me[0] * lx + me[4] * ly + me[8] * lz + me[12], y = me[1] * lx + me[5] * ly + me[9] * lz + me[13], z = me[2] * lx + me[6] * ly + me[10] * lz + me[14];
+      if (head) { const dx = x - head.C[0], dy = y - head.C[1], dz = z - head.C[2], d = Math.hypot(dx, dy, dz) || 1; if (Math.acos(Math.max(-1, Math.min(1, (dx * head.U[0] + dy * head.U[1] + dz * head.U[2]) / d))) * 57.2958 < SOFT_THETA) continue; }
+      softG[q] = 1;
+      for (const s of spheres) if (Math.hypot(x - s.a[0], y - s.a[1], z - s.a[2]) < s.r + O18_TUNE.planMargin) { cand[q] = 1; nc++; break; }
+    }
+    if (nc) { plan.cand.set(m, cand); plan.soft.set(m, softG); plan.any = true; }
+  }
+  return plan;
+}
+function restoreGroups(m, W, list) {
+  const base = m.userData.o18base, arr = m.geometry.attributes.position.array;
+  for (const q of list) for (let j = W.voff[q]; j < W.voff[q + 1]; j++) { const k = W.vl[j] * 3; arr[k] = base[k]; arr[k + 1] = base[k + 1]; arr[k + 2] = base[k + 2]; }
+}
+/** Push the stack's planned points out of the inner holders' own surfaces (rays from each inner piece's middle). Only the
+ *  candidate points are tested, nothing is done while the inner pieces have not moved against this one, and only the
+ *  points that move (or moved last time) are written. */
+export function pushOutMesh(entry, inners, line, margin = 0.004) {
+  const live = inners.filter(h => h.parent), plan = entry.plan;
+  for (const m of entry.meshes) {
+    const pos = m.geometry.attributes.position, W = m.userData.o18weld;
+    const cand = plan?.cand.get(m);
+    if (!live.length || !cand) { if (W?.prev.length) { restoreGroups(m, W, W.prev); W.prev = []; pos.needsUpdate = true; } continue; }
+    // the inner pieces against this one: unchanged since the last solve (≤ 3 mm / ~0.6°) -> keep what is drawn
+    _i.copy(m.matrixWorld).invert();
+    const rel = live.map(h => _hm.multiplyMatrices(_i, h.matrixWorld).elements.slice());
+    if (W.rel && W.rel.length === rel.length && rel.every((r, k) => { const o = W.rel[k]; const st = O18_TUNE.still; for (let e = 0; e < 12; e++) if (Math.abs(r[e] - o[e]) > st * 3) return false; return Math.abs(r[12] - o[12]) < st && Math.abs(r[13] - o[13]) < st && Math.abs(r[14] - o[14]) < st; })) continue;
+    W.rel = rel;
+    const base = m.userData.o18base, arr = pos.array, softG = plan.soft.get(m);
+    const { first, off, nbr, D, D2, need, act } = W, me = m.matrixWorld.elements;
     const grids = live.map(h => {
       const g = innerGrid(h); _hm.copy(h.matrixWorld).invert();
-      const sc = h.matrixWorld.getMaxScaleOnAxis();
-      // the inner piece's box in the world (its local box's corners), grown by REACH
-      const b = g.box, wb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
-      for (let c = 0; c < 8; c++) { _v.set(c & 1 ? b[3] : b[0], c & 2 ? b[4] : b[1], c & 4 ? b[5] : b[2]).applyMatrix4(h.matrixWorld); wb[0] = Math.min(wb[0], _v.x); wb[1] = Math.min(wb[1], _v.y); wb[2] = Math.min(wb[2], _v.z); wb[3] = Math.max(wb[3], _v.x); wb[4] = Math.max(wb[4], _v.y); wb[5] = Math.max(wb[5], _v.z); }
       _v.set(...g.mid).applyMatrix4(h.matrixWorld);
-      const sp = placeShapes(h, fitShapes(h, 'spheres', { k: 1 }), [])[0];   // + the round fit: deep points the rays miss
-      return { g, inv: _hm.clone(), sc, wb, mid: [_v.x, _v.y, _v.z], sp };
+      const sp = placeShapes(h, fitShapes(h, 'spheres', { k: 1 }), [])[0];
+      return { g, inv: _hm.clone(), sc: h.matrixWorld.getMaxScaleOnAxis(), mid: [_v.x, _v.y, _v.z], sp };
     });
-    const C = [0, 0, 0];
-    for (let q = 0; q < G; q++) {
+    const C = [0, 0, 0]; let list = [];
+    // rays are the cost: each solve casts them for a quarter of the candidates (round robin) and reuses the others' last
+    // ray push, kept in this mesh's own frame (the pieces move a few mm between solves); the round fit runs for all
+    const RR = O18_TUNE.rr, rr = W.rr = ((W.rr ?? -1) + 1) % RR, ray = W.ray ||= new Float32Array(W.G * 3), ie0 = _i.elements;
+    for (let q = 0; q < W.G; q++) {
+      if (!cand[q]) continue;
+      const castNow = q % RR === rr || W.fresh;
       const i = first[q] * 3, lx = base[i], ly = base[i + 1], lz = base[i + 2];
       const x = me[0] * lx + me[4] * ly + me[8] * lz + me[12], y = me[1] * lx + me[5] * ly + me[9] * lz + me[13], z = me[2] * lx + me[6] * ly + me[10] * lz + me[14];
-      let push = 0, dxw = 0, dyw = 0, dzw = 0;
+      let push = 0, dxw = 0, dyw = 0, dzw = 0, rayPush = 0, rx = 0, ry = 0, rz = 0;
       for (const G_ of grids) {
-        const wb = G_.wb; if (x < wb[0] - REACH || x > wb[3] + REACH || y < wb[1] - REACH || y > wb[4] + REACH || z < wb[2] - REACH || z > wb[5] + REACH) continue;
-        // outward from the inner piece's middle; a point within 2 cm of that middle goes outward from the body line
+        const sp = G_.sp; if (sp && Math.hypot(x - sp.a[0], y - sp.a[1], z - sp.a[2]) > sp.r + REACH) continue;   // far from this piece
         let ux = x - G_.mid[0], uy = y - G_.mid[1], uz = z - G_.mid[2], ul = Math.hypot(ux, uy, uz);
         if (ul < 0.02) { nearestOnLine(line, x, y, z, C); ux = x - C[0]; uy = y - C[1]; uz = z - C[2]; ul = Math.hypot(ux, uy, uz); }
         if (ul < 1e-5) continue;
         ux /= ul; uy /= ul; uz /= ul;
-        // the inner piece's farthest surface beyond the point on that ray (within REACH): the point is under it
         _r0.set(x, y, z).applyMatrix4(G_.inv); _r1.set(x + ux * REACH, y + uy * REACH, z + uz * REACH).applyMatrix4(G_.inv);
         const ddx = _r1.x - _r0.x, ddy = _r1.y - _r0.y, ddz = _r1.z - _r0.z, Ll = Math.hypot(ddx, ddy, ddz); if (Ll < 1e-6) continue;
-        const t = farHit(G_.g, _r0.x, _r0.y, _r0.z, ddx / Ll, ddy / Ll, ddz / Ll, Ll);
-        if (t * G_.sc > 0.0005) { const want = t * G_.sc + margin; if (want > push) { push = want; dxw = ux; dyw = uy; dzw = uz; } }
-        // + the round fit (its surface along the same ray): points the shell's triangles miss
-        const sp = G_.sp; if (sp) {
+        const t = O18_TUNE.rays && castNow ? farHit(G_.g, _r0.x, _r0.y, _r0.z, ddx / Ll, ddy / Ll, ddz / Ll, Ll) : -1;
+        if (t * G_.sc > 0.0005) { const want = t * G_.sc + margin; if (want > rayPush) { rayPush = want; rx = ux; ry = uy; rz = uz; } }
+        if (sp) {
           const sx = x - sp.a[0], sy = y - sp.a[1], sz = z - sp.a[2], d2 = sx * sx + sy * sy + sz * sz, R = sp.r + margin;
           if (d2 < R * R) { const b = sx * ux + sy * uy + sz * uz, want = Math.min(-b + Math.sqrt(b * b - (d2 - R * R)), MAX_PUSH); if (want > push) { push = want; dxw = ux; dyw = uy; dzw = uz; } }
         }
       }
-      if (push > 0) { need[q * 3] = dxw * push; need[q * 3 + 1] = dyw * push; need[q * 3 + 2] = dzw * push; any = true; }
+      if (castNow) {   // keep this ray push in the mesh's frame for the next solves
+        const wx = rx * rayPush, wy = ry * rayPush, wz = rz * rayPush;
+        ray[q * 3] = ie0[0] * wx + ie0[4] * wy + ie0[8] * wz; ray[q * 3 + 1] = ie0[1] * wx + ie0[5] * wy + ie0[9] * wz; ray[q * 3 + 2] = ie0[2] * wx + ie0[6] * wy + ie0[10] * wz;
+      } else if (ray[q * 3] || ray[q * 3 + 1] || ray[q * 3 + 2]) {
+        const lx2 = ray[q * 3], ly2 = ray[q * 3 + 1], lz2 = ray[q * 3 + 2];
+        const wx = me[0] * lx2 + me[4] * ly2 + me[8] * lz2, wy = me[1] * lx2 + me[5] * ly2 + me[9] * lz2, wz = me[2] * lx2 + me[6] * ly2 + me[10] * lz2;
+        rayPush = Math.hypot(wx, wy, wz); if (rayPush > 0) { rx = wx / rayPush; ry = wy / rayPush; rz = wz / rayPush; }
+      }
+      if (rayPush > push) { push = rayPush; dxw = rx; dyw = ry; dzw = rz; }
+      if (push > 0) { need[q * 3] = dxw * push; need[q * 3 + 1] = dyw * push; need[q * 3 + 2] = dzw * push; act[q] = 1; list.push(q); }
     }
-    if (!any) { if (m.userData.o18moved) { arr.set(base); pos.needsUpdate = true; m.userData.o18moved = false; } continue; }
-    // spread: each point takes its neighbours' mean push (fading), never less than its own — only round the pushed points
-    D.set(need);
-    const act = W.act ||= new Uint8Array(G); act.fill(0); let list = [];
-    for (let q = 0; q < G; q++) if (need[q * 3] || need[q * 3 + 1] || need[q * 3 + 2]) { act[q] = 1; list.push(q); }
-    for (let it = 0; it < SPREAD; it++) {
-      const grow = []; for (const q of list) for (let j = off[q]; j < off[q + 1]; j++) { const r = nbr[j]; if (!act[r]) { act[r] = 1; grow.push(r); } }
+    // spread round the pushed points, over soft points only (a brim / shell never moves)
+    for (const q of list) { D[q * 3] = need[q * 3]; D[q * 3 + 1] = need[q * 3 + 1]; D[q * 3 + 2] = need[q * 3 + 2]; }
+    const pushed = list.length;
+    for (let it = 0; it < O18_TUNE.spread && pushed; it++) {
+      const grow = []; for (const q of list) for (let j = off[q]; j < off[q + 1]; j++) { const r = nbr[j]; if (!act[r] && softG[r]) { act[r] = 1; grow.push(r); D[r * 3] = D[r * 3 + 1] = D[r * 3 + 2] = 0; } }
       list = list.concat(grow);
       for (const q of list) {
         let sx = 0, sy = 0, sz = 0; const a = off[q], b = off[q + 1];
-        for (let j = a; j < b; j++) { const r = nbr[j] * 3; sx += D[r]; sy += D[r + 1]; sz += D[r + 2]; }
+        for (let j = a; j < b; j++) { const r = nbr[j]; if (!act[r]) continue; sx += D[r * 3]; sy += D[r * 3 + 1]; sz += D[r * 3 + 2]; }
         const k = b > a ? 0.85 / (b - a) : 0; let x = sx * k, y = sy * k, z = sz * k;
         const nx = need[q * 3], ny = need[q * 3 + 1], nz = need[q * 3 + 2], nl = Math.hypot(nx, ny, nz);
         if (nl > 0) { const along = (x * nx + y * ny + z * nz) / nl; if (along < nl) { const f = (nl - along) / nl; x += nx * f; y += ny * f; z += nz * f; } }
@@ -291,13 +347,33 @@ export function pushOutMesh(entry, inners, line, margin = 0.004) {
       }
       for (const q of list) { D[q * 3] = D2[q * 3]; D[q * 3 + 1] = D2[q * 3 + 1]; D[q * 3 + 2] = D2[q * 3 + 2]; }
     }
-    // world push -> the mesh's own frame (its linear part inverted)
-    _i.copy(m.matrixWorld).invert(); const ie = _i.elements;
-    const n = base.length / 3;
-    for (let v = 0; v < n; v++) {
-      const q = grp[v] * 3, px = D[q], py = D[q + 1], pz = D[q + 2], k = v * 3;
-      arr[k] = base[k] + ie[0] * px + ie[4] * py + ie[8] * pz; arr[k + 1] = base[k + 1] + ie[1] * px + ie[5] * py + ie[9] * pz; arr[k + 2] = base[k + 2] + ie[2] * px + ie[6] * py + ie[10] * pz;
+    // write: groups that moved last time but not now go back to base; the moved ones take base + push (mesh frame)
+    const stale = W.prev.filter(q => !act[q]); if (stale.length) restoreGroups(m, W, stale);
+    const ie = _i.elements;
+    for (const q of list) {
+      const px = D[q * 3], py = D[q * 3 + 1], pz = D[q * 3 + 2];
+      for (let j = W.voff[q]; j < W.voff[q + 1]; j++) { const k = W.vl[j] * 3; arr[k] = base[k] + ie[0] * px + ie[4] * py + ie[8] * pz; arr[k + 1] = base[k + 1] + ie[1] * px + ie[5] * py + ie[9] * pz; arr[k + 2] = base[k + 2] + ie[2] * px + ie[6] * py + ie[10] * pz; }
     }
-    pos.needsUpdate = true; m.userData.o18moved = true;
+    for (const q of list) { act[q] = 0; need[q * 3] = need[q * 3 + 1] = need[q * 3 + 2] = 0; }
+    if (list.length || stale.length) pos.needsUpdate = true;
+    W.prev = list; W.fresh = false;
   }
+}
+/** Can this outer holder clash with the inner ones at all (the plan's rule, on the item's own points — no copy made)? */
+export function mayClash(holder, inners, head) {
+  const spheres = inners.map(h => placeShapes(h, fitShapes(h, 'spheres', { k: 1 }), [])[0]).filter(Boolean).map(s => ({ a: [...s.a], r: s.r }));
+  if (!spheres.length) return false;
+  let hit = false;
+  holder.updateWorldMatrix(true, true);
+  holder.traverse(m => {
+    if (hit || !m.isMesh || m.isSkinnedMesh || m.userData.clothSrc) return;
+    const pos = (m.userData.o18src || m.geometry).attributes.position, me = m.matrixWorld.elements;
+    for (let i = 0; i < pos.count && !hit; i++) {
+      const lx = pos.getX(i), ly = pos.getY(i), lz = pos.getZ(i);
+      const x = me[0] * lx + me[4] * ly + me[8] * lz + me[12], y = me[1] * lx + me[5] * ly + me[9] * lz + me[13], z = me[2] * lx + me[6] * ly + me[10] * lz + me[14];
+      if (head) { const dx = x - head.C[0], dy = y - head.C[1], dz = z - head.C[2], d = Math.hypot(dx, dy, dz) || 1; if (Math.acos(Math.max(-1, Math.min(1, (dx * head.U[0] + dy * head.U[1] + dz * head.U[2]) / d))) * 57.2958 < SOFT_THETA) continue; }
+      for (const s of spheres) if (Math.hypot(x - s.a[0], y - s.a[1], z - s.a[2]) < s.r + O18_TUNE.planMargin) { hit = true; break; }
+    }
+  });
+  return hit;
 }

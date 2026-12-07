@@ -15,6 +15,8 @@
 //
 //   const P = await startFields(app, { char, arrive: 'town' | 'waystone', progress })
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { propParts, place as placeParts } from '../../../../dungeonkit/js/props.js';
 import { createHouseKit } from '../../../../housekit/js/housekit.js';
 import { buildBiome, tickGrass } from '../../../../biomekit/js/kit.js';
 import { createCropField } from '../../../../biomekit/js/crops.js';
@@ -30,11 +32,37 @@ import { startPlace } from './play.js';
 import { seeThrough, SEE } from './camera.js';
 
 const url = p => new URL(p, import.meta.url);
-let fieldsData = null, stylesP = null;
+let fieldsData = null, stylesP = null, mouthP = null;
+/** How each zone's loading screen starts (round D5: every act-1 zone). */
+const WALK_IN = { 'mill-fields': 'Walking out into the fields', rookwood: 'Walking into Rookwood', bleakmoor: 'Climbing onto the moor', cragpass: 'Climbing to the pass', 'broken-keep': 'Coming down to the Broken Keep' };
+export const walkInText = zone => WALK_IN[zone] || 'Walking on';
+/** The ground's own name for footsteps (round D5): the forest floor in Rookwood, gravel and rock in the pass, else grass. */
+const GROUND = { rookwood: 'forest', cragpass: 'gravel' };
+
+/** A camp by the road (round D5): Dungeon Kit tents + a ring-of-stones fire on the House Kit atlas, and the fire's flames
+ *  (two additive cones flickering on the CPU — no light added, so no shader is rebuilt; lessons 29). */
+const CAMP_LOOK = { trim: 'fieldstone', trimTint: '#9a958c', wall: 'fieldstone', wallTint: '#9a958c' };
+function buildCamp(hk, camp, groundAt) {
+  const g = new THREE.Group(); g.name = 'camp';
+  const sink = hk.kit.sink();
+  const parts = [];
+  for (const t of camp.tents) parts.push(...placeParts(propParts('tent', { look: CAMP_LOOK, rng: () => 0.5, S: hk.styles }), [t.at[0], groundAt(t.at[0], t.at[1]), t.at[1]], t.facing));
+  parts.push(...placeParts(propParts('campfire', { look: CAMP_LOOK, rng: () => 0.5, S: hk.styles }), [camp.fire[0], groundAt(camp.fire[0], camp.fire[1]), camp.fire[1]], 0));
+  hk.kit.addParts(sink, parts);
+  const mesh = new THREE.Mesh(sink.geometry(), hk.material); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
+  const flames = [];
+  for (const [c, h, r] of [['#ffb347', 1.1, 0.42], ['#ffe08a', 0.7, 0.24]]) {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.set(camp.fire[0], groundAt(camp.fire[0], camp.fire[1]) + 0.18 + h / 2, camp.fire[1]); m.userData.h = h;
+    g.add(m); flames.push(m);
+  }
+  return { group: g, tick(t) { flames.forEach((m, i) => { const k = 0.85 + 0.15 * Math.sin(t * (9 + i * 4) + i) + 0.08 * Math.sin(t * 23 + i * 2); m.scale.set(1, k, 1); m.rotation.y = t * (0.6 + i); }); },
+    dispose() { mesh.geometry.dispose(); flames.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); g.removeFromParent(); } };
+}
 
 async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', progress = () => {} }) {
   const { view, D } = app;
-  progress(zone === 'rookwood' ? 'Walking into Rookwood' : 'Walking out into the fields', 0.12);
+  progress(walkInText(zone), 0.12);
   app.hk ??= await createHouseKit({ quality: app.quality === 'low' ? 'low' : 'medium' });
   fieldsData ??= await fetch(url('../../data/fields.json')).then(r => r.json());
   stylesP ??= fetch(url('../../../../housekit/data/styles.json')).then(r => r.json());
@@ -57,17 +85,31 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   const wood = await buildBiome(F.wood, { quality: q, wind, groundAt: F.groundAt, ground: false, grass: false, cover: false });
   root.add(wood);
   const grass = biome.userData.grass;
+  // a camp by the road and a cave mouth (round D5)
+  const camp = F.camp ? buildCamp(hk, F.camp, F.groundAt) : null;
+  if (camp) root.add(camp.group);
+  let mouth = null;
+  if (F.mound?.kind === 'cave') {
+    mouthP ??= new GLTFLoader().loadAsync(url('../../../../dungeonkit/models/cave-mouth.glb').href);
+    const gl = await mouthP;
+    mouth = gl.scene.clone(true);
+    const dx = F.mound.door[0] - F.mound.u[0] * 1.6, dz = F.mound.door[1] - F.mound.u[1] * 1.6;   // backed into the hump
+    mouth.position.set(dx, F.groundAt(dx, dz) - 0.15, dz); mouth.rotation.y = F.mound.facing;
+    mouth.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+    root.add(mouth);
+  }
   progress('Sowing the crops', 0.34);
   const crops = createCropField({ max: 4096 });
   crops.set(F.crops.map(c => ({ ...c, y: F.groundAt(c.x, c.z) })));
   root.add(crops.group);
   progress('Filling the brook', 0.4);
   const waterWorld = createWaterWorld({ groundAt: F.groundAt });
-  waterWorld.add({ kind: 'river', style: F.stream.style, path: F.stream.pts, surface: F.stream.pts.map(() => F.stream.surface), width: F.stream.width });
-  const water = createWaterView(waterWorld, { quality: q });
-  root.add(water.group);
+  if (F.stream) waterWorld.add({ kind: 'river', style: F.stream.style, path: F.stream.pts, surface: F.stream.pts.map(() => F.stream.surface), width: F.stream.width });   // (Cragpass and the Broken Keep have no brook)
+  const water = F.stream ? createWaterView(waterWorld, { quality: q }) : null;
+  if (water) root.add(water.group);
   biome.traverse(o => { if (o.name === 'biome ground') o.userData.dmNoSee = true; });
   seeThrough(built.group); seeThrough(biome); seeThrough(wood);
+  if (camp) seeThrough(camp.group);
   // ---------------------------------------------------------------- the walk
   const walk = createTownWalk({ bounds: F.walkBounds, boxes: F.layout.boxes, circles: [...F.biome.colliders, ...F.wood.colliders], groundAt: F.groundAt, water: F.wet, decks: F.layout.bridges });
   const where = F.arrive[arrive] || F.arrive.town;
@@ -100,23 +142,27 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   const spots = [
     { id: 'west', name: F.ends.west.name, x: F.ends.west.at[0] + 1, z: F.ends.west.at[1], r: 2.4, mark: [F.ends.west.at[0] + 1, 2.2, F.ends.west.at[1]], use: endUse(F.ends.west, 'west') },
     { id: 'waystone', name: 'Waystone', x: wsSpot.x, z: wsSpot.z, r: 1.6, mark: [ws[0], 2.9, ws[1]], use: () => app.useWaystone?.(zone) },
-    { id: 'east', name: F.ends.east.name, x: F.ends.east.at[0] - 3, z: F.ends.east.at[1], r: 2.6, mark: [F.ends.east.at[0] - 3, 2.4, F.ends.east.at[1]], use: endUse(F.ends.east, 'east') },
+    ...(F.ends.east ? [{ id: 'east', name: F.ends.east.name, x: F.ends.east.at[0] - 3, z: F.ends.east.at[1], r: 2.6, mark: [F.ends.east.at[0] - 3, 2.4, F.ends.east.at[1]], use: endUse(F.ends.east, 'east') }] : []),
   ];
   // the zone's own dungeon out in the fields (round D4: the barrow mound's door)
-  if (F.mound && dungeonOf(D, zone, 0)) spots.push({ id: 'barrow', name: F.mound.name || 'The barrow', x: F.mound.front[0], z: F.mound.front[1], r: 1.7, mark: [F.mound.door[0], 2.4, F.mound.door[1]], use: () => app.enterDungeon?.(zone) });
+  const D0 = dungeonOf(D, zone, 0), canDown = !!D0 && !D0.next;
+  if (F.mound && canDown) spots.push({ id: F.mound.kind || 'barrow', name: F.mound.name || 'The barrow', x: F.mound.front[0], z: F.mound.front[1], r: F.mound.kind === 'cave' ? 2.2 : 1.7, mark: [F.mound.door[0], F.mound.kind === 'cave' ? 4.6 : 2.4, F.mound.door[1]], use: () => app.enterDungeon?.(zone) });
+  // the ruined keep's cellar door in its bailey (round D5): the way down to the act's boss
+  if (F.keep && canDown) spots.push({ id: 'keep', name: F.keep.name || 'The keep', x: F.keep.front[0], z: F.keep.front[1], r: 1.8, mark: [F.keep.foot[0], 2.4, F.keep.foot[1]], use: () => app.enterDungeon?.(zone) });
   const Z = zoneOf(D, zone);
   let wt = 0, found = known().includes(zone);
   return {
     kind: 'fields', name: F.name, zone: { id: zone, name: Z?.actName || F.name, index: Z?.index ?? 0 }, zoneId: zone, seed, safe: false, plan: F, built,
     walk, sees: (p, q2) => walk.sees(p, q2), towards: (u, p) => walk.towards(u, p),
     start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why,
-    npcs: [], spots,
+    named: new Map(),                                         // (round D5) the named elites' unit ids → their names
+    npcs: F.camp ? [{ id: F.camp.npc.id, talk: F.camp.npc.talk, name: F.camp.npc.name, job: F.camp.npc.job, x: walk.standAt(F.camp.npc.x, F.camp.npc.z).x, z: walk.standAt(F.camp.npc.x, F.camp.npc.z).z, face: F.camp.npc.face, body: { kind: 'tabard', ...F.camp.npc.body } }] : [], spots,
     /** The ground under a point, for footsteps (round D4): the brook, a bridge's planks, the road / path, else grass or forest floor. */
     groundKind(x, z) {
       if (F.layout.bridges.some(b => walk.y(x, z) > F.groundAt(x, z) + 0.15)) return 'wood';
       if (F.wet(x, z)) return 'water';
-      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' ? 'dirt' : 'gravel';
-      return zone === 'rookwood' ? 'forest' : 'grass';
+      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' ? 'dirt' : d.surface === 'flagstone' || d.surface === 'concrete' ? 'stone' : 'gravel';
+      return GROUND[zone] || 'grass';
     },
     /** The packs along the road (spawns.js: nobody at or in sight of the way in; elites capped over a new hero). */
     populate(world) {
@@ -131,7 +177,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
         const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
         if (!u) continue;
         limitReach(D, u);
-        if (m.name) u.name = m.name;
+        if (m.name) { u.name = m.name; u.dmNamed = true; this.named.set(u.id, m.name); }       // (round D5: its fall is noted on the hero — the next zone, a quest)
         u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * sp.hpK)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * sp.dmgK)));
         u.facing = Math.atan2(at.x - p.x, at.z - p.z);
         monsters++;
@@ -143,9 +189,10 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
       // a wood's roof of leaves opens round the hero (round D4); the open fields need none
       SEE.uCanR.value = air?.canopy ? (app.T.canopyCut?.value ?? app.T.canopyCut ?? 0.6) : 0; SEE.uCanH.value = app.T.canopyHeight?.value ?? app.T.canopyHeight ?? 5;
       wind.update(dt);
+      camp?.tick(wt);
       tickGrass(wind, wt);
       grass?.update?.(view.camera.position, view.camera, me ? { x: me.x, y: me.y, z: me.z } : null);
-      water.update(dt, { sky: view.scene.fog.color });
+      water?.update(dt, { sky: view.scene.fog.color });
       // the waystone is found by walking up to it
       if (!found && me && Math.hypot(me.x - ws[0], me.z - ws[1]) < 7) {
         found = true; known().push(zone); app.save?.();
@@ -155,7 +202,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     },
     async prepare(say) {
       say('Lighting the fields', 0.86);
-      try { await water.warm(view.renderer, view.camera, { scene: view.scene, into: [view.post ? 'target' : 'screen'] }); } catch { /* a warm-up only */ }
+      if (water) try { await water.warm(view.renderer, view.camera, { scene: view.scene, into: [view.post ? 'target' : 'screen'] }); } catch { /* a warm-up only */ }
       try { if (grass?.cover?.warm) grass.cover.warm(view.renderer, view.camera, view.scene); } catch { /* a warm-up only */ }
     },
     /** The sun's shadow box along the whole road once (a thing first caught in it builds its shadow shader). */
@@ -164,7 +211,8 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
       view.follow(st.x, walk.y(st.x, st.z), st.z);
     },
     dispose() {
-      built.dispose(); biome.userData.dispose?.(); wood.userData.dispose?.(); crops.dispose(); water.dispose?.(); root.removeFromParent();
+      camp?.dispose(); mouth?.removeFromParent();
+      built.dispose(); biome.userData.dispose?.(); wood.userData.dispose?.(); crops.dispose(); water?.dispose?.(); root.removeFromParent();
       fog.near = keepFog.near; fog.far = keepFog.far;
       fog.color.copy(keepAir.fog); view.hemi.color.copy(keepAir.hemi); view.hemi.groundColor.copy(keepAir.hemiG); view.afterWeather = null;
       SEE.uCanR.value = 0;

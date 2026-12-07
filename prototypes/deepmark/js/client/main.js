@@ -23,11 +23,12 @@ import { npcLook } from '../../../oathwild/js/client/render/actors.js';
 import { tabardItems } from '../../../oathwild/js/game/gear.js';
 import { createTabard } from '../../../../avatar-3d/tabard/js/tabard.js';
 import { bootDeepmark } from '../rules/boot.js';
-import { createHero, heroClasses } from '../rules/hero.js';
+import { createHero, heroClasses, gainXp } from '../rules/hero.js';
+import { xpToReach } from '../../../oathwild/js/rules/levels.js';
 import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 import { startDescent } from './play.js';
 import { startTown } from './town.js';
-import { startFields } from './fields.js';
+import { startFields, walkInText } from './fields.js';
 import { ensureTrip, afterDescent, questState } from '../rules/journey.js';
 import { createLagMeter } from '../../../oathwild/js/client/lagmeter.js';
 import { createHud } from './hud.js';
@@ -36,8 +37,10 @@ import { createCrafts } from './crafts.js';
 import { createSheet } from './sheet.js';
 import { createPortraits } from './portraits.js';
 import { createWorldMap } from './worldmap.js';
+import { createQuestLog } from './questlog.js';
+import { refreshQuests } from '../rules/quests.js';
 import { createLootCard } from './lootcard.js';
-import { placeOf, zoneOf } from '../rules/zones.js';
+import { placeOf, zoneOf, zoneList } from '../rules/zones.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
 
 stopPageZoom();
@@ -201,6 +204,17 @@ const ui = createUi(app);
 app.crafts = createCrafts(app, ui);
 const sheetWin = createSheet(app, ui);
 const worldMap = createWorldMap(app);
+const questLogWin = createQuestLog(app);
+app.quests = id => questLogWin.open(id);
+/** Something a quest counts happened (a named elite fell, a dungeon cleared, an item found, a captive freed, a quest taken
+ *  or handed in — round D5): every quest whose goal is now met says so, and the marks over people and on the map follow. */
+app.onQuestEvent = () => {
+  const c = app.play?.char || app.char; if (!c) return;
+  for (const q of refreshQuests(D, TOWN, c)) { app.cue('quest.done'); app.toast(`${q.name}: done. Go back to ${app.npcName?.(q.turnIn || q.giver) || 'the one who asked'}.`, 'good', 5200); }
+  app.save?.();
+  app.windows.find('quests')?.render();
+};
+app.onSlain = (zone, name) => { app.toast(`${name || 'The named foe'} has fallen.`, 'good', 3600); app.onQuestEvent(); };
 app.lootCard = createLootCard(app, ui);
 Object.assign(app, { map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
 
@@ -355,7 +369,7 @@ async function enterTown(char, how = 'new', lines = []) {
 async function descend(char, owner = 'millbridge') {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
   const zone = params.get('zone') || owner;
-  const first = zone === 'mill-fields' ? 'Opening the barrow' : zone === 'millbridge' ? 'Digging the cellars' : 'Finding the way in';
+  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', 'broken-keep': "Climbing the keep's stair" }[zone] || 'Finding the way in';
   await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
@@ -369,7 +383,7 @@ app.enterDungeon = owner => { if (app.play?.S.kind === 'fields' && !going) desce
 app.toZone = async (zone = 'mill-fields', arrive = 'town') => {
   if (!app.play || going) return;
   const name = zoneOf(D, zone)?.name || 'The wilds';
-  await go(app.char, { title: name, first: zone === 'rookwood' ? 'Walking into Rookwood' : 'Walking out into the fields', start: say => startFields(app, { char: app.char, zone, arrive, progress: say }) });
+  await go(app.char, { title: name, first: walkInText(zone), start: say => startFields(app, { char: app.char, zone, arrive, progress: say }) });
   if (app.play) app.toast(app.play.place.arriveWhy || name, 'place', 2600);
 };
 app.toFields = (how = 'road') => { if (app.play?.S.kind === 'town') app.toZone('mill-fields', how === 'waystone' ? 'waystone' : 'town'); };
@@ -405,11 +419,17 @@ app.toTown = async (how = 'left', { asked = false } = {}) => {
   if (out && how !== 'died') {
     await app.toZone(out, 'barrow');
     for (const l of r.lines) app.toast(l, 'good', 4200);
-    if (P.S.cleared && out === 'mill-fields') app.toast('The barrow is quiet. The farmers can cut a way through the fallen trees to Rookwood now.', 'good', 5200);
+    if (P.S.cleared && CLEARED_SAYS[out]) app.toast(CLEARED_SAYS[out], 'good', 5200);
     return;
   }
   if (how === 'died' && app.char.dm.trip) app.char.dm.trip.flask = null;
   await enterTown(app.char, r.arrive, r.lines);
+};
+/** What a zone's cleared dungeon opens, said as you climb out (round D4 the barrow, D5 the caves and the keep). */
+const CLEARED_SAYS = {
+  'mill-fields': 'The barrow is quiet. The farmers can cut a way through the fallen trees to Rookwood now.',
+  rookwood: 'The caves are quiet. The woodcutters can clear the oaks from the path onto Bleakmoor now.',
+  'broken-keep': 'The Broken Keep is quiet at last. The Greywater Reach is free of its lord.',
 };
 function saveHero() { if (app.char) store.set(SAVE_KEY, app.char); }
 app.save = saveHero;
@@ -425,6 +445,7 @@ function menu() {
       body.innerHTML = `<div class="dm-menu-list">
         ${inPlay ? `<button type="button" class="dm-btn dm-main" data-m="resume">${app.play?.S.kind === 'town' ? 'Back to town' : 'Back to the fight'}</button>` : ''}
         ${inPlay ? `<button type="button" class="dm-btn" data-m="map">World map <kbd>${esc(app.hint('map'))}</kbd></button>` : ''}
+        ${inPlay ? `<button type="button" class="dm-btn" data-m="quests">Quests <kbd>${esc(app.hint('quests'))}</kbd></button>` : ''}
         <button type="button" class="dm-btn" data-m="news">What's new</button>
         <button type="button" class="dm-btn" data-m="settings">Settings</button>
         <button type="button" class="dm-btn" data-m="controls">Controls</button>
@@ -472,6 +493,7 @@ document.addEventListener('click', async e => {
   if (k === 'resume') windows.closeAll();
   else if (k === 'news') news.open();
   else if (k === 'map') { windows.closeAll(); app.map(); }
+  else if (k === 'quests') { windows.closeAll(); app.quests(); }
   else if (k === 'settings') settingsWin();
   else if (k === 'controls') controlsWin();
   else if (k === 'report') app.report();
@@ -500,7 +522,7 @@ addEventListener('keydown', e => {
   rebuildCodes();
   const id = codeOf.get(e.code);
   if (id === 'menu') { if (windows.count()) return; if (app.mode === 'play') { e.preventDefault(); menu(); } return; }
-  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); else if (id === 'sheet' && windows.find('sheet')) windows.find('sheet').close(); else if (id === 'map' && windows.find('map')) windows.find('map').close(); return; }
+  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); else if (id === 'sheet' && windows.find('sheet')) windows.find('sheet').close(); else if (id === 'map' && windows.find('map')) windows.find('map').close(); else if (id === 'quests' && windows.find('quests')) windows.find('quests').close(); return; }
   app.device = 'keys';
   if (e.repeat) return;
   held.add(e.code);
@@ -514,6 +536,7 @@ addEventListener('keydown', e => {
   else if (id === 'skills') { e.preventDefault(); app.skills(); }
   else if (id === 'sheet') { e.preventDefault(); app.sheet(); }
   else if (id === 'map') { e.preventDefault(); app.map(); }
+  else if (id === 'quests') { e.preventDefault(); app.quests(); }
   if (id === 'labels' || id === 'stand') e.preventDefault();
   moveKeys();
 });
@@ -643,10 +666,12 @@ window.gameEye = {
 document.getElementById('boot').remove();
 if (params.get('go') && params.get('cls')) {
   pick.cls = params.get('cls'); const c = previewChar(); c.name = 'Tester'; newHero(c);
+  if (Number(params.get('lvl')) > 1) gainXp(rules, D, c, xpToReach(rules, Math.min(30, Number(params.get('lvl')))) - (c.xp || 0));   // (tests: a hero of that level)
   if (params.get('go') === 'town') enterTown(c, 'new');
-  else if (params.get('go') === 'fields' || params.get('go') === 'rookwood') {
-    const zone = params.get('go') === 'rookwood' ? 'rookwood' : 'mill-fields';
-    if (params.get('open')) (c.dm.trip.cleared ||= {})['mill-fields'] = true;   // (tests: the barrow already cleared, so Rookwood is open)
+  else if (params.get('go') === 'fields' || zoneOf(D, params.get('go'))) {
+    const zone = params.get('go') === 'fields' ? 'mill-fields' : params.get('go');
+    // (tests: open=1 — every zone before this one counts as cleared and its named elite as slain, so the way is open)
+    if (params.get('open')) for (const z of zoneList(D)) { if (z.id === zone) break; (c.dm.trip.cleared ||= {})[z.id] = true; (c.dm.trip.slain ||= {})[z.id] = true; }
     app.char = c; go(c, { title: zoneOf(D, zone).name, first: 'Walking out', start: say => startFields(app, { char: c, zone, arrive: params.get('at') || 'town', progress: say }) });
   }
   else descend(c);

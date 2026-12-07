@@ -22,6 +22,7 @@ export const PLAY_KEYS = [
   { group: 'Windows', id: 'sheet', name: 'Character', keys: ['KeyC'], pad: [15] },
   { group: 'Windows', id: 'skills', name: 'Skills', keys: ['KeyK', 'KeyT'], pad: [14] },
   { group: 'Windows', id: 'map', name: 'World map', keys: ['KeyM'], pad: [] },
+  { group: 'Windows', id: 'quests', name: 'Quests', keys: ['KeyJ', 'KeyL'], pad: [] },
   { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a dungeon or the wilds)', keys: ['KeyR'], pad: [8] },
   { group: 'Windows', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];

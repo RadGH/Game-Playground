@@ -1,0 +1,40 @@
+{
+ "label": "d5",
+ "at": "2026-12-07T09:41:55.771Z",
+ "runs": {
+  "desktop": {
+   "frames": 1191,
+   "worst": 183,
+   "over250": 0,
+   "over100": 1,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 26,
+    "ms": 1870.300000011921,
+    "last": 32.8,
+    "max": 491.5
+   },
+   "loadSeconds": 17.7,
+   "errors": [],
+   "start": "bleakmoor"
+  },
+  "phone": {
+   "frames": 1195,
+   "worst": 100,
+   "over250": 0,
+   "over100": 1,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 26,
+    "ms": 1880.0000000596046,
+    "last": 30.7,
+    "max": 488.9
+   },
+   "loadSeconds": 15.2,
+   "errors": [],
+   "start": "bleakmoor"
+  }
+ }
+}

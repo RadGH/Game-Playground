@@ -1,0 +1,28 @@
+{
+  "_doc": "Gear for the slots that open later (round D5; PLAN §3: shoulders 18, waist 22, wrists 26, back 30, trinkets 36 / 45). Oathwild has no item bases for these slots, so Deepmark lays its own into the item table IN MEMORY at boot (js/rules/late-gear.js; Emberveil's and Oathwild's files are never written): the same fields as Emberveil's armour bases (name, type, slot, tier, armor, dodgeBonus), so Oathwild's item maker, prices, wear rules (cloth / light / medium / heavy training) and Farhold's affix pools treat them like any armour piece. Armour per slot is a share of the same tier's gloves (shoulders ~ gloves, waist and wrists a little less, a back piece small) so a full set of the new slots adds about a body piece's worth. `tabard`: the Tabard piece the hero wears for it (avatar-3d/tabard data/items.json), picked to match the tier's outfit (cloth: the pilgrim's, leather: the wayfarer's, mail: the northwatch, plate: the bulwark); when a named set's chest already brings its own shoulders, belt or bracers (Oathwild's folding, armour-sets.json `tabard`), a worn piece in that slot replaces them. Item pictures: rendered from the Tabard piece (tools/late-icons.mjs → Icon Kit rows item-<base>); trinkets wear nothing (`tabard` null), so `icon` names the picture they show. Loot: data/loot-pools.json band `deep` adds them (drops from level 18); a slot that is not open never drops (data/slots.json).",
+  "bases": {
+    "cloth_mantle":     { "name": "Cloth Mantle",      "type": "armor", "slot": "shoulders", "tier": "cloth",  "armor": 1, "dodgeBonus": 0,  "tabard": "shoulders_pilgrim" },
+    "leather_spaulders":{ "name": "Leather Spaulders", "type": "armor", "slot": "shoulders", "tier": "light",  "armor": 3, "dodgeBonus": 0,  "tabard": "shoulders_wayfarer" },
+    "chain_pauldrons":  { "name": "Chain Pauldrons",   "type": "armor", "slot": "shoulders", "tier": "medium", "armor": 5, "dodgeBonus": -1, "tabard": "shoulders_northwatch" },
+    "plate_pauldrons":  { "name": "Plate Pauldrons",   "type": "armor", "slot": "shoulders", "tier": "heavy",  "armor": 6, "dodgeBonus": -1, "tabard": "pauldrons_bulwark" },
+    "cloth_sash":       { "name": "Cloth Sash",        "type": "armor", "slot": "waist",     "tier": "cloth",  "armor": 1, "dodgeBonus": 0,  "tabard": "belt_pilgrim" },
+    "leather_belt":     { "name": "Leather Belt",      "type": "armor", "slot": "waist",     "tier": "light",  "armor": 2, "dodgeBonus": 0,  "tabard": "belt_wayfarer" },
+    "chain_girdle":     { "name": "Chain Girdle",      "type": "armor", "slot": "waist",     "tier": "medium", "armor": 4, "dodgeBonus": 0,  "tabard": "belt_northwatch" },
+    "plate_girdle":     { "name": "Plate Girdle",      "type": "armor", "slot": "waist",     "tier": "heavy",  "armor": 5, "dodgeBonus": -1, "tabard": "belt_bulwark" },
+    "cloth_cuffs":      { "name": "Cloth Cuffs",       "type": "armor", "slot": "wrists",    "tier": "cloth",  "armor": 1, "dodgeBonus": 0,  "tabard": "bracers_pilgrim" },
+    "leather_bracers":  { "name": "Leather Bracers",   "type": "armor", "slot": "wrists",    "tier": "light",  "armor": 2, "dodgeBonus": 0,  "tabard": "bracers_wayfarer" },
+    "chain_bracers":    { "name": "Chain Bracers",     "type": "armor", "slot": "wrists",    "tier": "medium", "armor": 3, "dodgeBonus": 0,  "tabard": "bracers_northwatch" },
+    "plate_vambraces":  { "name": "Plate Vambraces",   "type": "armor", "slot": "wrists",    "tier": "heavy",  "armor": 4, "dodgeBonus": -1, "tabard": "bracers_bulwark" },
+    "travel_cloak":     { "name": "Travelling Cloak",  "type": "armor", "slot": "back",      "tier": "cloth",  "armor": 1, "dodgeBonus": 1,  "tabard": "cape_hooded_greywatch" },
+    "war_cape":         { "name": "War Cape",          "type": "armor", "slot": "back",      "tier": "cloth",  "armor": 2, "dodgeBonus": 0,  "tabard": "cape_herald" },
+    "charm":            { "name": "Charm",             "type": "accessory", "slot": "trinket", "tier": "any", "armor": 0, "dodgeBonus": 0, "tabard": null, "icon": "necklace" },
+    "idol":             { "name": "Idol",              "type": "accessory", "slot": "trinket", "tier": "any", "armor": 0, "dodgeBonus": 0, "tabard": null, "icon": "ring" }
+  },
+  "_foldDoc": "Tabard pieces a named set's chest or gloves bring for these slots (Oathwild's tabardItems folds them in): a worn late-slot piece replaces the folded ones with the same Tabard slot, recognised by these name starts.",
+  "fold": {
+    "shoulders": ["pauldrons_", "shoulders_", "mantle_"],
+    "waist": ["belt_", "sash_"],
+    "wrists": ["bracers_", "vambraces_", "cuffs_"],
+    "back": ["cape_", "cloak_"]
+  }
+}

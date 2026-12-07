@@ -1,0 +1,40 @@
+{
+ "label": "d5",
+ "at": "2026-12-07T08:45:39.769Z",
+ "runs": {
+  "desktop": {
+   "frames": 1201,
+   "worst": 17,
+   "over250": 0,
+   "over100": 0,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 12,
+    "ms": 1320.6000000238419,
+    "last": 87.2,
+    "max": 497
+   },
+   "loadSeconds": 14.4,
+   "errors": [],
+   "start": "broken-keep"
+  },
+  "phone": {
+   "frames": 1201,
+   "worst": 17,
+   "over250": 0,
+   "over100": 0,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 12,
+    "ms": 1380.0999999642372,
+    "last": 89,
+    "max": 497.7
+   },
+   "loadSeconds": 12.3,
+   "errors": [],
+   "start": "broken-keep"
+  }
+ }
+}

@@ -1,5 +1,5 @@
 {
- "_doc": "Who says what (round 0 has one person: the scout at the door of the first cellar). js/client/ui.js talk() reads it. A line: { who: 'npc' | 'hero', say, mood } — mood = the face for that line (Tabard face EXPRESSIONS: smile, angry, surprised, sad, closed, neutral); {boss}, {place}, {name} are filled in from the descent. `replies` end the talk; a reply's `then` names the next node. Round D2: `starts` picks the first node by a quest's state ({ quest, state, node }, first match; else `start`); a reply's `do` runs a town action after the talk closes (quest:accept, quest:rewards, shop:buy, shop:sell, shop:gamble, heal) — `then` still names the next node when the talk goes on.",
+ "_doc": "Who says what (round 0 has one person: the scout at the door of the first cellar). js/client/ui.js talk() reads it. A line: { who: 'npc' | 'hero', say, mood } — mood = the face for that line (Tabard face EXPRESSIONS: smile, angry, surprised, sad, closed, neutral); {boss}, {place}, {name} are filled in from the descent. `replies` end the talk; a reply's `then` names the next node. Round D2: `starts` picks the first node by a quest's state ({ quest, state, node }, first match; else `start`); a reply's `do` runs a town action after the talk closes (quest:accept, quest:rewards, shop:buy, shop:sell, shop:gamble, heal) — `then` still names the next node when the talk goes on. Round D5: `starts` match a quest's shown state (js/rules/quests.js stateOf: available / active / done / rewarded); replies `do: quest:accept:<id>` and `quest:rewards:<id>` take and hand in any quest of data/quests.json.",
  "scout": {
   "name": "Tess the scout",
   "start": "greet",
@@ -75,14 +75,44 @@
   "start": "greet",
   "starts": [
    {
-    "quest": "cellar",
-    "state": "active",
-    "node": "remind"
+    "quest": "oathless-lord",
+    "state": "done",
+    "node": "lord-turnin"
+   },
+   {
+    "quest": "reeve-seal",
+    "state": "done",
+    "node": "seal-turnin"
    },
    {
     "quest": "cellar",
     "state": "done",
     "node": "turnin"
+   },
+   {
+    "quest": "cellar",
+    "state": "active",
+    "node": "remind"
+   },
+   {
+    "quest": "reeve-seal",
+    "state": "available",
+    "node": "seal-offer"
+   },
+   {
+    "quest": "reeve-seal",
+    "state": "active",
+    "node": "seal-remind"
+   },
+   {
+    "quest": "oathless-lord",
+    "state": "rewarded",
+    "node": "lord-after"
+   },
+   {
+    "quest": "reeve-seal",
+    "state": "rewarded",
+    "node": "seal-after"
    },
    {
     "quest": "cellar",
@@ -183,6 +213,138 @@
       "who": "npc",
       "mood": "smile",
       "say": "The granary is ours again, thanks to you. Word is the cellars run deeper than anyone knew. Mind yourself down there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "seal-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "There is something else, {name}. The barrow out in the Mill Fields — it was sealed in my grandfather's day with the reeve's own seal."
+     },
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Something has broken the barrow open, and whatever keeps it now has the seal. Without it, no reeve of Millbridge can bind the dead there again."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Bring it back to me. The farmers say the mound is off the road, a little before the brook."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will bring back the seal.",
+      "do": "quest:accept:reeve-seal",
+      "then": "reeve-seal-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "reeve-seal-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Good. Mind the stones round the mound — the door faces the road."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "seal-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The seal, {name}. Whoever keeps the barrow in the Mill Fields carries it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "seal-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The old seal! I never thought to hold it again."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Take your pick from the store again — you have earned it twice over. And the woodcutters in Rookwood could use a blade like yours."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:reeve-seal",
+      "end": true
+     }
+    ]
+   },
+   "seal-after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The road runs on east through Rookwood and up onto the moor. Hob Ashby's woodcutters camp by the path — they will have work for you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "lord-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The Oathless Lord, gone? The watch sent a rider ahead of you, but I hardly dared believe it."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The whole Reach is in your debt, {name}. Choose whatever you like — and the town's purse is yours besides."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:oathless-lord",
+      "end": true
+     }
+    ]
+   },
+   "lord-after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "They are singing about you in the inn already. The Greywater Reach is free — rest a while before the road takes you on."
      }
     ],
     "replies": [
@@ -338,6 +500,579 @@
       "do": "ench:enchant",
       "end": true
      },
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "woodcutter": {
+  "name": "Hob Ashby",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "lost-forager",
+    "state": "done",
+    "node": "forager-turnin"
+   },
+   {
+    "quest": "rook-beast",
+    "state": "done",
+    "node": "beast-turnin"
+   },
+   {
+    "quest": "rook-beast",
+    "state": "available",
+    "node": "beast-offer"
+   },
+   {
+    "quest": "rook-beast",
+    "state": "active",
+    "node": "beast-remind"
+   },
+   {
+    "quest": "lost-forager",
+    "state": "available",
+    "node": "forager-offer"
+   },
+   {
+    "quest": "lost-forager",
+    "state": "active",
+    "node": "forager-remind"
+   },
+   {
+    "quest": "lost-forager",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Mind the path, stranger. The wood has teeth this year."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "beast-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something big hunts this path. It has taken two of my dogs and it watches us work."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it and I will see you paid — and I can find you better than these old axes, made for the way you fight."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will hunt it down.",
+      "do": "quest:accept:rook-beast",
+      "then": "rook-beast-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "rook-beast-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It runs with the others further along the path. You will know it when you see it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "beast-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The beast still hunts the path, east of here."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "beast-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "You killed it? Then we can work in peace again."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Here — take what suits you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:rook-beast",
+      "end": true
+     }
+    ]
+   },
+   "forager-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "There is one more thing. Elsie Brand went foraging by the caves a week ago and did not come back."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Goblins dig under this wood. If they took her, she is down there still. The cave mouth is off the path, past the brook."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will find her.",
+      "do": "quest:accept:lost-forager",
+      "then": "lost-forager-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "lost-forager-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Bring her home, if she lives."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "forager-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Elsie is still somewhere in the caves. Past the brook, off the path."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "forager-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Elsie came up this morning, filthy and furious, and told us everything."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Clear the caves and the path to the moor can be cut through. Take something for your trouble."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:lost-forager",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The drovers on Bleakmoor are a stubborn lot, but they will deal fairly with you. Tell them Hob sent you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "drover": {
+  "name": "Wenna Cray",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "moor-beast",
+    "state": "done",
+    "node": "turnin"
+   },
+   {
+    "quest": "moor-beast",
+    "state": "available",
+    "node": "offer"
+   },
+   {
+    "quest": "moor-beast",
+    "state": "active",
+    "node": "remind"
+   },
+   {
+    "quest": "moor-beast",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Out of the wood at last? Keep to the road. The moor swallows the careless."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something on this moor scatters our herds every night. We have lost a dozen head this month."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it and we will take you up to the pass ourselves. Until then nobody drives that road."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will kill it.",
+      "do": "quest:accept:moor-beast",
+      "then": "moor-beast-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "moor-beast-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It runs with the worst of them, far along the road. Good hunting."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The beast still hunts the far end of the moor."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "It is dead? Then the road to Cragpass is open — I will have the boys clear the tree."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Take your pick. You have earned it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:moor-beast",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The pass watch is a hard man, but honest. They say the old keep beyond the pass has woken."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "warden": {
+  "name": "Warden Osk",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "pass-rockfall",
+    "state": "done",
+    "node": "rock-turnin"
+   },
+   {
+    "quest": "oathless-lord",
+    "state": "done",
+    "node": "lord-done"
+   },
+   {
+    "quest": "pass-rockfall",
+    "state": "available",
+    "node": "rock-offer"
+   },
+   {
+    "quest": "pass-rockfall",
+    "state": "active",
+    "node": "rock-remind"
+   },
+   {
+    "quest": "oathless-lord",
+    "state": "available",
+    "node": "lord-offer"
+   },
+   {
+    "quest": "oathless-lord",
+    "state": "active",
+    "node": "lord-remind"
+   },
+   {
+    "quest": "oathless-lord",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Halt. This is the pass watch. Few come up from the moor these days."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "rock-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "The road down to the keep is shut by a rockfall — and the brute that brought it down guards it."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it and my men will clear the road. That is the only way on."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will deal with it.",
+      "do": "quest:accept:pass-rockfall",
+      "then": "pass-rockfall-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "pass-rockfall-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It lairs at the top of the pass, with the worst of the hill folk round it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "rock-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The brute at the rockfall still lives."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "rock-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Dead? My men are already digging. Take this — the watch pays its debts."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:pass-rockfall",
+      "end": true
+     }
+    ]
+   },
+   "lord-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Now hear the rest. The keep beyond the pass was Lord Hadric's. He broke his oath to the vale, and death did not end him."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "His dead walk the hills again. Go down into the keep and end him for good — then ride back and tell Reeve Aldous it is done."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will end him.",
+      "do": "quest:accept:oathless-lord",
+      "then": "oathless-lord-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "oathless-lord-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The keep's cellar door is in the yard, before the tower. Go with care."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "lord-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Lord Hadric still holds the keep. End him, then tell the reeve."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "lord-done": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "You did it. Ride back to Millbridge — Reeve Aldous will want to thank you himself."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The pass is quiet for the first time in years. Safe roads, {name}."
+     }
+    ],
+    "replies": [
      {
       "text": "Leave",
       "end": true

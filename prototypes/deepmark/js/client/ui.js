@@ -15,6 +15,7 @@ import { roundAffix } from '../rules/affixes.js';
 import { paint } from './portraits.js';
 import { stockFor, priceToBuy, priceToSell, buy, sell, draughtPrice, buyDraught, heal, gambleKinds, gambleOdds, gamble, questRewards } from '../rules/shop.js';
 import { ensureTrip, acceptQuest, claimQuest, questState } from '../rules/journey.js';
+import { stateOf, takeQuest, questOf, markOf, refreshQuests } from '../rules/quests.js';
 import { gainXp } from '../rules/hero.js';
 import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 
@@ -29,13 +30,19 @@ const STAT_NAME = {
 };
 // report #282 (owner 2026-12-06): one border per item, thin and in its rarity's colour (the slot draws it, see the CSS) — so the
 // item's picture comes without the Icon Kit's silver frame; an empty slot shows a faint picture of what goes there
-const iconBare = (it, size, o = {}) => { const k = iconKit(); if (!k || !it) return null; try { return k.iconHtml({ ...k.itemIconFor(it, o).spec, frame: 'none', size }, { cls: 'ow-ik dm-ik' }); } catch { return null; } };
+// round D5: the later slots' pieces (data/late-gear.json) show the picture their row names (setLateIcons, at boot)
+let LATE_ICON = {};
+export const setLateIcons = bases => { LATE_ICON = Object.fromEntries(Object.entries(bases || {}).filter(([, b]) => b.icon).map(([k, b]) => [k, b.icon])); };
+const lateLook = it => (it && LATE_ICON[it.baseKey] ? { ...it, baseKey: LATE_ICON[it.baseKey], subtype: null } : it);
+const iconBare = (it, size, o = {}) => { const k = iconKit(); if (!k || !it) return null; try { return k.iconHtml({ ...k.itemIconFor(lateLook(it), o).spec, frame: 'none', size }, { cls: 'ow-ik dm-ik' }); } catch { return null; } };
 export const icon = (it, size = 48, o = {}) => iconBare(it, size, o) || itemIcon(it, size, o) || `<span class="dm-ico-fallback dm-r-${rarityOf(it)}" style="--s:${size}px">${esc((it?.name || '?')[0])}</span>`;   // lint-ok: the icon's size is data, set as a CSS variable
-const SLOT_SHAPE = { weapon: 'sword', offhand: 'buckler', chest: 'cloth_chest', legs: 'cloth_legs', feet: 'light_boots', hands: 'light_gauntlets', ring: 'ring', ring2: 'ring', necklace: 'necklace', head: 'cloth_helm' };
+const SLOT_SHAPE = { weapon: 'sword', offhand: 'buckler', chest: 'cloth_chest', legs: 'cloth_legs', feet: 'light_boots', hands: 'light_gauntlets', ring: 'ring', ring2: 'ring', necklace: 'necklace', head: 'cloth_helm',
+  shoulders: 'cloth_mantle', waist: 'leather_belt', wrists: 'leather_bracers', back: 'travel_cloak', trinket: 'charm', trinket2: 'idol' };
 const slotGhost = (slot, size = 44) => { const b = SLOT_SHAPE[slot]; if (!b) return ''; const it = { baseKey: b, slot, type: slot === 'weapon' ? 'weapon' : 'armor', rarity: 'normal' }; return `<span class="dm-ghost" aria-hidden="true">${iconBare(it, size) || ''}</span>`; };
 const BAG_CELLS = 24;
 
 export function createUi(app) {
+  setLateIcons(app.D.lateGear?.bases);
   const W = app.windows;
   const P = () => app.play;
   const rules = app.rules, D = app.D;
@@ -94,7 +101,11 @@ export function createUi(app) {
       id: 'bag', title: 'Bag and gear', size: 'wide', cls: 'dm-bagwin',
       render(body) {
         const c = p.char;
-        const order = D.slots.order.filter(s => !D.slots.slots[s].future);
+        // (round D5: the later slots have bases now — a locked slot shows only while it is the next two to open or within 8 levels, so a
+        // level-2 hero's doll is not seven locked frames long and the bag stays in reach on a phone)
+        const locked = D.slots.order.filter(s => !slotOpen(D, s, c.level) && !D.slots.slots[s].future).sort((a, b) => D.slots.slots[a].level - D.slots.slots[b].level);
+        const soon = new Set(locked.filter((s, i) => i < 2 || D.slots.slots[s].level <= c.level + 8));
+        const order = D.slots.order.filter(s => !D.slots.slots[s].future && (slotOpen(D, s, c.level) || soon.has(s)));
         const nx = nextSlot(D, c.level);
         const doll = order.map(s => {
           const open = slotOpen(D, s, c.level), it = c.gear?.[s];
@@ -146,6 +157,7 @@ export function createUi(app) {
     if (!it) return;
     let s = itemSlot(it);
     if (s === 'ring') s = alt && slotOpen(D, 'ring2', c.level) ? 'ring2' : (!c.gear?.ring || !slotOpen(D, 'ring2', c.level) ? 'ring' : c.gear?.ring2 ? 'ring' : 'ring2');
+    if (s === 'trinket') s = c.gear?.trinket && !c.gear?.trinket2 && slotOpen(D, 'trinket2', c.level) ? 'trinket2' : 'trinket';
     if (!slotOpen(D, s, c.level)) { app.toast(`Your ${(D.slots.slots[s]?.name || s).toLowerCase()} slot opens at level ${fmt(slotLevel(D, s))}.`, 'bad'); return; }
     const r = equip(rules, c, it.id, s);
     if (!r.ok) { app.toast(plain(r.why), 'bad', 2600); return; }
@@ -219,7 +231,7 @@ export function createUi(app) {
     const p = P(); if (!p) return;
     const T = app.talkData?.[npc.id]; if (!T || p.S.dead) return;   // (never from the floor: the portrait is the body as it stands)
     app.paused = true;
-    const st = (T.starts || []).find(x => questState(p.char, x.quest) === x.state);
+    const st = (T.starts || []).find(x => stateOf(app.D, app.TOWN, p.char, x.quest) === x.state);   // (round D5: available / active / done / rewarded)
     let node = T.nodes[st?.node || T.start], li = 0, typed = 0, timer = 0, mouth = 0;
     const fill = s => s.replace('{boss}', p.S.bossName || bossName()).replace('{place}', p.S.name).replace('{name}', p.char.name);
     function bossName() { const b = p.world.units.get(p.S.boss); p.S.bossName = b?.name || 'their leader'; return p.S.bossName; }
@@ -283,6 +295,11 @@ export function createUi(app) {
   function townAction(what, npc) {
     const p = P(), c = p.char;
     if (what === 'quest:accept') { acceptQuest(c, TOWN.quest.id); app.cue('quest.accept'); app.toast(`New task: ${TOWN.quest.name}. ${TOWN.quest.goal}`, 'good', 4200); app.save?.(); }
+    else if (what.startsWith('quest:accept:')) {
+      // round D5: any quest of the chain (data/quests.json); a goal already met counts at once (lessons rule 41)
+      const r = takeQuest(app.D, TOWN, c, what.slice(13));
+      if (r.ok) { app.cue('quest.accept'); app.toast(r.done ? `${r.quest.name}: already done! Tell ${npcName(r.quest.turnIn || r.quest.giver)}.` : `New quest: ${r.quest.name}. ${r.quest.goal}`, 'good', 4600); app.save?.(); app.onQuestEvent?.(); }
+    }
     else if (what === 'heal') { const r = heal(c, TOWN, { hero: p.hero }); app.sfx('heal'); app.toast(r.healed > 0 ? `Healed ${fmt(r.healed)} and your flask is full.` : 'Your flask is full.', 'good', 2600); app.save?.(); }
     return true;
   }
@@ -290,14 +307,13 @@ export function createUi(app) {
   function afterTalk(what) {
     if (what === 'shop:buy') trade('buy'); else if (what === 'shop:sell') trade('sell'); else if (what === 'shop:gamble') trade('gamble');
     else if (what === 'quest:rewards') rewards();
+    else if (what.startsWith('quest:rewards:')) rewards(what.slice(14));
     else if (what === 'ench:disenchant') app.crafts?.enchanter('disenchant'); else if (what === 'ench:enchant') app.crafts?.enchanter('enchant');
   }
   /** "!" over someone with a task for you, "?" when one is ready to hand in. */
-  app.questMark = n => {
-    if (n.id !== 'reeve' || !P()) return '';
-    const s = questState(P().char, TOWN.quest.id);
-    return s === 'none' ? '!' : s === 'done' ? '?' : '';
-  };
+  app.questMark = n => (P() ? markOf(app.D, TOWN, P().char, n.id) : '');   // (round D5: every quest giver, in town and at the camps)
+  const npcName = id => app.talkData?.[id]?.name || id;
+  app.npcName = npcName;
 
   // the smith's window: Buy (the rack + spare draughts), Sell (your bag), Gamble (pay first, see after)
   let tradeSel = null, gambled = null;
@@ -357,15 +373,17 @@ export function createUi(app) {
 
   // the reeve's reward: pick ONE (gear your class wears, in a slot you have open), on top of the task's gold and experience
   let rewardSel = null;
-  function rewards() {
+  function rewards(qid = TOWN.quest.id) {
     const p = P(); if (!p) return;
-    if (questState(p.char, TOWN.quest.id) !== 'done') return;
-    const offers = questRewards(rules, D, TOWN, p.char);
+    const Q = questOf(app.D, TOWN, qid) || TOWN.quest;
+    refreshQuests(app.D, TOWN, p.char);
+    if (questState(p.char, Q.id) !== 'done') return;
+    const offers = questRewards(rules, D, TOWN, p.char, Q);
     rewardSel = null;
     W.open({
-      id: 'reward', title: `${TOWN.quest.name}: your reward`, size: 'wide', cls: 'dm-rewardwin', foot: () => {},
+      id: 'reward', title: `${Q.name}: your reward`, size: 'wide', cls: 'dm-rewardwin', foot: () => {},
       render(body, t, w) {
-        const R = TOWN.quest.reward, sel = offers.find(o => o.id === rewardSel);
+        const R = Q.reward, sel = offers.find(o => o.id === rewardSel);
         const tile = o => o.kind === 'item'
           ? `<button type="button" class="dm-rw dm-r-${rarityOf(o.item)}${rewardSel === o.id ? ' dm-sel' : ''}" data-rw="${esc(o.id)}">${icon(o.item, 56)}<b>${esc(o.item.name)}</b><small>${esc(RAR[rarityOf(o.item)])} · ${esc(app.D.slots.slots[itemSlot(o.item)]?.name || '')}</small></button>`
           : `<button type="button" class="dm-rw dm-rw-plain${rewardSel === o.id ? ' dm-sel' : ''}" data-rw="${esc(o.id)}"><span class="${o.kind === 'gold' ? 'dm-tr-coin' : 'dm-tr-pot'} dm-icon-big" aria-hidden="true"></span><b>${o.kind === 'gold' ? `${fmt(o.gold)} more gold` : `${fmt(o.draughts)} spare draughts`}</b><small>Not gear</small></button>`;
@@ -376,11 +394,12 @@ export function createUi(app) {
       },
     }).render();
     function take() {
-      const r = claimQuest(p.char, TOWN, offers, rewardSel, (ch, n) => gainXp(rules, D, ch, n));
+      const r = claimQuest(p.char, TOWN, offers, rewardSel, (ch, n) => gainXp(rules, D, ch, n), Q);
       if (!r.ok) { app.toast(r.why, 'bad'); return; }
       W.find('reward')?.close();
       app.cue('quest.done');
-      app.toast(`${TOWN.quest.name}: +${fmt(r.gold)} gold, +${fmt(r.xp)} experience`, 'good', 3600);
+      app.toast(`${Q.name}: +${fmt(r.gold)} gold, +${fmt(r.xp)} experience`, 'good', 3600);
+      app.onQuestEvent?.();
       if (r.pick.kind === 'item') app.hud.picked(r.pick.item);
       for (const L of r.levels) { app.hud.levelCard(L.level, L.slots); p.gearChanged(); }
       app.save?.();

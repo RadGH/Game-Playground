@@ -48,6 +48,10 @@ export function createHud(app) {
       <button type="button" class="dm-round" data-act="menu" aria-label="Menu">${SVG.menu}</button>
     </div>
     <div class="dm-place" data-f="place"></div>
+    <section class="dm-bossbar" data-f="bossbar" aria-label="Boss" hidden>
+      <header><b data-f="bbname"></b><span data-f="bbphase"></span></header>
+      <div class="dm-bar dm-hp dm-foe"><i data-f="bbf"></i><span data-f="bbhp"></span><div class="dm-bb-notches" data-f="bbn"></div></div>
+    </section>
     <div class="dm-bottom">
       <button type="button" class="dm-potion" data-act="potion" aria-label="Healing draught">${SVG.potion}<span data-f="pot"></span><small class="dm-spare" data-f="spare"></small><kbd data-key="potion"></kbd></button>
       <div class="dm-skills" data-f="skills"></div>
@@ -298,7 +302,7 @@ export function createHud(app) {
     }
   }
 
-  let levelT = 0, deadShown = false;
+  let levelT = 0, deadShown = false, bossKey = '';
   return {
     root,
     attach(p) { P = p; deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
@@ -337,7 +341,19 @@ export function createHud(app) {
       el.hidden = false; levelT = fresh.length || slotNames.length ? 5 : 3.2;
     },
     dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) root.querySelector('[data-act=rise]').disabled = true; },
-    boss() {},
+    /** The boss bar (round D5): name, health, a mark where each later phase starts, the phase's name; null hides it. */
+    boss(b) {
+      const el = $('bossbar');
+      if (!b) { el.hidden = true; bossKey = ''; return; }
+      el.hidden = false;
+      const key = `${b.name}|${b.n}|${b.notches.join()}`;
+      if (key !== bossKey) {
+        bossKey = key;
+        set('bbname', b.name); set('bbphase', `${b.phase} · phase ${fmt(b.n)} of ${fmt(b.of)}`);
+        $('bbn').innerHTML = b.notches.map(s => `<i style="--at:${Math.round(s * 1000) / 10}%"></i>`).join('');   // lint-ok: a notch's place is data (a CSS variable)
+      }
+      width('bbf', b.hp / Math.max(1, b.max)); set('bbhp', `${fmtHp(b.hp)} / ${fmtHp(b.max)}`);
+    },
     redrawKeys() { barKey = ''; },
   };
 }

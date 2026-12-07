@@ -1,5 +1,5 @@
 {
- "_doc": "The outdoor zones (round D3: the Mill Fields, the first zone past Millbridge; data/world.json lists the zone and its levels). js/rules/fields.js is the ONE reader: from this and a seed it lays out a long, mostly straight country road from the town's end (west, x = 0) to the next zone (east), the meadow round it (Biome Kit) with a wood belt further out (Tree Kit trees), fenced fields of crops along the road (House Kit planFarm: fences, a gate, a track, a hay store; Biome Kit crops), a brook across the road with a bridge (Water Kit + House Kit), farm props, a waystone near the far end, and the monster packs. Metres, x east, z south. Packs: `count` packs at `at` shares of the road (left or right of it by the seed, `off` metres out), each picks a group from the band its share falls in; members' levels come from world.json's zone levels at that share (never scaled to the hero); only packs at or past `eliteFrom` may carry an elite (a member raised to champion rank, never more than world.json spawnSafety.eliteOverHero over a new hero in the first zone), the last one a named elite. Nobody stands within spawnSafety.clearMetres of an arrival nor where it can see one within sightMetres (js/rules/spawns.js planSpawns, the same rule as the cellars). Round D4: `barrow` puts the zone's dungeon entrance out in the fields (a mound with its door); `ends.*.to` = the place that end leads to (an end whose zone is not open says `blocked`); a prop with `unless: zoneId` stands only while that zone is closed, `when: zoneId` only once it is open (the fallen trees give way to a log pile); `stream` and `farms` are optional (Rookwood has neither farms nor bridge-less fords); `air` = the zone's own light (fog colour and distance, sun and sky strength, fill colour, exposure).",
+ "_doc": "The outdoor zones (round D3: the Mill Fields, the first zone past Millbridge; data/world.json lists the zone and its levels). js/rules/fields.js is the ONE reader: from this and a seed it lays out a long, mostly straight country road from the town's end (west, x = 0) to the next zone (east), the meadow round it (Biome Kit) with a wood belt further out (Tree Kit trees), fenced fields of crops along the road (House Kit planFarm: fences, a gate, a track, a hay store; Biome Kit crops), a brook across the road with a bridge (Water Kit + House Kit), farm props, a waystone near the far end, and the monster packs. Metres, x east, z south. Packs: `count` packs at `at` shares of the road (left or right of it by the seed, `off` metres out), each picks a group from the band its share falls in; members' levels come from world.json's zone levels at that share (never scaled to the hero); only packs at or past `eliteFrom` may carry an elite (a member raised to champion rank, never more than world.json spawnSafety.eliteOverHero over a new hero in the first zone), the last one a named elite. Nobody stands within spawnSafety.clearMetres of an arrival nor where it can see one within sightMetres (js/rules/spawns.js planSpawns, the same rule as the cellars). Round D4: `barrow` puts the zone's dungeon entrance out in the fields (a mound with its door); `ends.*.to` = the place that end leads to (an end whose zone is not open says `blocked`); a prop with `unless: zoneId` stands only while that zone is closed, `when: zoneId` only once it is open (the fallen trees give way to a log pile); `stream` and `farms` are optional (Rookwood has neither farms nor bridge-less fords); `air` = the zone's own light (fog colour and distance, sun and sky strength, fill colour, exposure). Round D5: `cave` (a rocky hump with the Dungeon Kit cave mouth) and `keep` (a House Kit ruined keep at the road's end: its door stair leads down) are the other two ways into a zone's dungeon; `camp` puts a camp (tents, a fire, a quest giver) by the road; `wood.rocks: true` keeps the belt biome's rocks (Cragpass: the mountain's cliffs either side of the pass).",
  "mill-fields": {
   "name": "The Mill Fields",
   "zone": "mill-fields",
@@ -399,7 +399,16 @@
     "at": 1,
     "side": 0,
     "off": 0,
-    "facing": 1.5708
+    "facing": 1.5708,
+    "unless": "bleakmoor"
+   },
+   {
+    "kind": "log-pile",
+    "at": 0.985,
+    "side": -1,
+    "off": 5.5,
+    "when": "bleakmoor",
+    "facing": 0
    }
   ],
   "waystone": {
@@ -416,7 +425,8 @@
    "east": {
     "name": "The path to Bleakmoor",
     "at": 0.985,
-    "blocked": "Storm-felled oaks lie across the path to Bleakmoor. The woodcutters have not reached them yet."
+    "blocked": "Storm-felled oaks lie across the path to Bleakmoor. The woodcutters have not reached them yet.",
+    "to": "bleakmoor"
    }
   },
   "arrive": {
@@ -428,6 +438,11 @@
    "waystone": {
     "facing": -1.5708,
     "why": "The Rookwood waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "Rookwood"
    }
   },
   "air": {
@@ -591,6 +606,848 @@
      ]
     }
    ]
+  },
+  "cave": {
+   "at": 0.86,
+   "side": 1,
+   "off": 17,
+   "radius": 8,
+   "height": 5,
+   "name": "The Rook Caves",
+   "_doc": "Round D5: the way down to Rookwood's caves — a rocky hump off the path, the Dungeon Kit's painted cave mouth (models/cave-mouth.glb) facing the path, mossy boulders round its back."
+  },
+  "camp": {
+   "at": 0.1,
+   "side": -1,
+   "off": 10,
+   "name": "The woodcutters' camp",
+   "tents": 2,
+   "npc": {
+    "id": "woodcutter",
+    "name": "Hob Ashby",
+    "job": "woodcutter",
+    "talk": "woodcutter",
+    "body": {
+     "sex": "male",
+     "age": "old",
+     "job": "woodcutter"
+    }
+   },
+   "_doc": "Round D5: a camp by the path (Dungeon Kit tent + campfire pieces on the House Kit atlas): its foreman gives the act's second quests (data/quests.json)."
+  }
+ },
+ "bleakmoor": {
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "farms": [],
+  "name": "Bleakmoor",
+  "zone": "bleakmoor",
+  "biome": "moor",
+  "woodBiome": "hills",
+  "length": 230,
+  "bounds": [
+   -16,
+   -64,
+   246,
+   64
+  ],
+  "walkBounds": [
+   -2,
+   -42,
+   236,
+   42
+  ],
+  "road": {
+   "every": 24,
+   "wiggle": 9,
+   "width": 4,
+   "surface": "earth"
+  },
+  "wood": {
+   "from": 26,
+   "density": 0.35,
+   "_doc": "a few copses on the rises: the moor stays open"
+  },
+  "meadow": {
+   "density": 0.85,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "stream": {
+   "at": 0.46,
+   "wiggle": 5,
+   "every": 13,
+   "z0": -80,
+   "z1": 80,
+   "width": 5,
+   "depth": 1,
+   "surface": -0.4,
+   "style": "mountain_stream"
+  },
+  "bridge": {
+   "kind": "wood",
+   "width": 3.6,
+   "y": 0.26,
+   "half": 6.5
+  },
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.3,
+    "side": -1,
+    "off": 5,
+    "facing": 2.6
+   },
+   {
+    "kind": "hay-bales",
+    "at": 0.62,
+    "side": 1,
+    "off": 6
+   },
+   {
+    "kind": "fallen-trees",
+    "at": 1,
+    "side": 0,
+    "off": 0,
+    "facing": 1.5708,
+    "unless": "cragpass"
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.985,
+    "side": 1,
+    "off": 5.5,
+    "when": "cragpass",
+    "facing": 0
+   }
+  ],
+  "waystone": {
+   "at": 0.7,
+   "side": 1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "Rookwood",
+    "at": 0.005,
+    "to": "rookwood"
+   },
+   "east": {
+    "name": "The road up to Cragpass",
+    "at": 0.985,
+    "blocked": "The drovers have blocked the road up to the pass with a fallen tree.",
+    "to": "cragpass"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "Bleakmoor"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Bleakmoor waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "Bleakmoor"
+   }
+  },
+  "camp": {
+   "at": 0.12,
+   "side": 1,
+   "off": 11,
+   "name": "The drovers' camp",
+   "tents": 2,
+   "npc": {
+    "id": "drover",
+    "name": "Wenna Cray",
+    "job": "drover",
+    "talk": "drover",
+    "body": {
+     "sex": "female",
+     "age": "middle",
+     "job": "farmer"
+    }
+   }
+  },
+  "packs": {
+   "count": 7,
+   "at": [
+    0.18,
+    0.3,
+    0.42,
+    0.55,
+    0.66,
+    0.78,
+    0.9
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Gorse-Fang",
+     "Old Peat",
+     "Blackmire",
+     "the Grey Drover"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "vale_wolf",
+        2,
+        3
+       ],
+       [
+        "thornmere_wolf",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "bristleback",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "road_thug",
+        1,
+        1
+       ],
+       [
+        "bounty_hunter",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "orc_grunt",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "water_elemental",
+        1,
+        1
+       ],
+       [
+        "thornmere_wolf",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "hill_ogre",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "bounty_hunter",
+        1,
+        1
+       ],
+       [
+        "bandit_crossbow",
+        1,
+        1
+       ],
+       [
+        "road_thug",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "hill_ogre",
+        1,
+        1
+       ],
+       [
+        "thornmere_wolf",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "orc_grunt",
+        2,
+        2
+       ],
+       [
+        "goblin_shaman",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "drowned_brute",
+        1,
+        1
+       ],
+       [
+        "water_elemental",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "air": {
+   "fog": "#8a8f93",
+   "near": 52,
+   "far": 165,
+   "sun": 0.7,
+   "hemi": "#b4b8b2",
+   "hemiGround": "#4a4438",
+   "hemiK": 1.05,
+   "exposure": 1.02,
+   "outline": "#fff1cc",
+   "_doc": "an overcast moor: grey low cloud, a weaker sun, heather browns — the heather is mid-dark: a pale outline and a little glow (as Rookwood) read better than a dark one (contrast D5: dark 2.0:1 worst)",
+   "foeLift": 0.9
+  }
+ },
+ "cragpass": {
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "farms": [],
+  "name": "Cragpass",
+  "zone": "cragpass",
+  "biome": "mountain_rock",
+  "woodBiome": "mountain_rock",
+  "length": 210,
+  "bounds": [
+   -16,
+   -50,
+   226,
+   50
+  ],
+  "walkBounds": [
+   -2,
+   -24,
+   216,
+   24
+  ],
+  "road": {
+   "every": 20,
+   "wiggle": 7,
+   "width": 4.4,
+   "surface": "concrete",
+   "_doc": "an old road of pale dressed stone up the pass (House Kit paving \"concrete\" = its stone look: the dark cobbles and slate flagstones let a goblin's outline sink, contrast D5)"
+  },
+  "wood": {
+   "from": 7,
+   "density": 2.4,
+   "rocks": true,
+   "_doc": "the pass: the mountain's own cliffs and spires stand from 11 m off the road (Biome Kit mountain_rock rocks kept, solid) — a narrow way between rock walls"
+  },
+  "meadow": {
+   "density": 0.9,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": -1,
+    "off": 3.8
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.4,
+    "side": 1,
+    "off": 5
+   },
+   {
+    "kind": "cart",
+    "at": 0.52,
+    "side": -1,
+    "off": 5,
+    "facing": 1.2
+   },
+   {
+    "kind": "road-washout",
+    "at": 1,
+    "side": 0,
+    "off": 0,
+    "facing": 1.5708,
+    "unless": "broken-keep"
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.985,
+    "side": -1,
+    "off": 5.5,
+    "when": "broken-keep",
+    "facing": 0
+   }
+  ],
+  "waystone": {
+   "at": 0.66,
+   "side": -1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "Bleakmoor",
+    "at": 0.005,
+    "to": "bleakmoor"
+   },
+   "east": {
+    "name": "The road down to the Broken Keep",
+    "at": 0.985,
+    "blocked": "A rockfall closes the road down to the Broken Keep.",
+    "to": "broken-keep"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "Cragpass"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Cragpass waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "Cragpass"
+   }
+  },
+  "camp": {
+   "at": 0.1,
+   "side": 1,
+   "off": 8,
+   "name": "The pass watch",
+   "tents": 2,
+   "npc": {
+    "id": "warden",
+    "name": "Warden Osk",
+    "job": "the pass watch",
+    "talk": "warden",
+    "body": {
+     "sex": "male",
+     "age": "middle",
+     "job": "guard"
+    }
+   }
+  },
+  "packs": {
+   "count": 6,
+   "at": [
+    0.2,
+    0.33,
+    0.46,
+    0.6,
+    0.74,
+    0.88
+   ],
+   "off": [
+    4,
+    8
+   ],
+   "spread": 2.6,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Stonejaw",
+     "Cragmother",
+     "Old Rockfall",
+     "Grimtusk"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.4,
+     "groups": [
+      [
+       [
+        "mountain_lion",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "goblin_warrior",
+        1,
+        2
+       ],
+       [
+        "goblin_sneak",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "bristleback",
+        1,
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "earth_elemental",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "orc_grunt",
+        1,
+        1
+       ],
+       [
+        "goblin_shaman",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "hill_ogre",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "hill_ogre",
+        1,
+        1
+       ],
+       [
+        "goblin_warrior",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "earth_elemental",
+        1,
+        1
+       ],
+       [
+        "mountain_lion",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "orc_grunt",
+        2,
+        2
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "air": {
+   "fog": "#a9b7c6",
+   "near": 60,
+   "far": 180,
+   "sun": 1.1,
+   "hemi": "#c6d2e0",
+   "hemiGround": "#5a5650",
+   "hemiK": 1,
+   "exposure": 0.98,
+   "outline": "#120c08",
+   "_doc": "high cold air: a blue-white haze, a hard sun"
+  }
+ },
+ "broken-keep": {
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "farms": [],
+  "name": "The Broken Keep",
+  "zone": "broken-keep",
+  "biome": "gloom_hills",
+  "woodBiome": "blighted_wood",
+  "length": 180,
+  "bounds": [
+   -16,
+   -60,
+   276,
+   60
+  ],
+  "walkBounds": [
+   -2,
+   -40,
+   262,
+   40
+  ],
+  "road": {
+   "every": 22,
+   "wiggle": 6,
+   "width": 4.4,
+   "surface": "gravel"
+  },
+  "wood": {
+   "from": 22,
+   "density": 0.5
+  },
+  "meadow": {
+   "density": 0.8,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.35,
+    "side": -1,
+    "off": 5,
+    "facing": 2.2
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.6,
+    "side": 1,
+    "off": 5.5
+   }
+  ],
+  "waystone": {
+   "at": 0.5,
+   "side": -1,
+   "off": 5
+  },
+  "keep": {
+   "off": 40,
+   "seed": 11,
+   "style": "ruin",
+   "name": "The Broken Keep",
+   "_doc": "Round D5: a ruined keep and its bailey (House Kit describeCastle, style ruin: breaches, broken tops, the gate leaves gone) where the road ends, `off` metres past it; a cellar door in the bailey, `door` metres out from the keep's stair toward the gate, is the way down into its undercroft and dungeon; `scale` shrinks the keep (from above a full-size keep covers half the screen) (data/world.json, template brokenkeep: the act boss).",
+   "scale": 0.62,
+   "door": 9
+  },
+  "ends": {
+   "west": {
+    "name": "Cragpass",
+    "at": 0.005,
+    "to": "cragpass"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Broken Keep"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The waystone below the keep"
+   }
+  },
+  "packs": {
+   "count": 6,
+   "at": [
+    0.2,
+    0.36,
+    0.52,
+    0.68,
+    0.84,
+    1.18
+   ],
+   "off": [
+    5,
+    12
+   ],
+   "spread": 2.8,
+   "eliteFrom": 0.5,
+   "named": {
+    "names": [
+     "Sir Ivo the Pale",
+     "the Gate-Warden",
+     "Old Grimsel",
+     "the Last Sentry"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.45,
+     "groups": [
+      [
+       [
+        "skeleton_warrior",
+        2,
+        2
+       ],
+       [
+        "skeleton_archer",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "crypt_zombie",
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        "shrine_cultist",
+        1,
+        1
+       ],
+       [
+        "hollowborn",
+        1,
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.9,
+     "groups": [
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "skeleton_warrior",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "barrow_ghoul",
+        1,
+        1
+       ],
+       [
+        "crypt_zombie",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "skeleton_archer",
+        2,
+        2
+       ],
+       [
+        "skeleton_warrior",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 2,
+     "groups": [
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "skeleton_archer",
+        1,
+        1
+       ],
+       [
+        "skeleton_warrior",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "air": {
+   "fog": "#5b5466",
+   "near": 44,
+   "far": 150,
+   "sun": 0.6,
+   "hemi": "#a49cb4",
+   "hemiGround": "#3a3242",
+   "hemiK": 1.05,
+   "exposure": 1.05,
+   "outline": "#fff1cc",
+   "_doc": "gloom under a low violet sky: the keep's hills — dim violet ground: a pale outline and a little glow (contrast D5: a dark outline 2.3:1 worst)",
+   "foeLift": 0.6
   }
  }
 }

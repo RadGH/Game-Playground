@@ -46,8 +46,8 @@ export function afterDescent(char, TOWN, { cleared = false, died = false, owner 
  * Hand the task in and take ONE of the offered rewards (shop.js questRewards), plus the task's own gold and experience.
  * `offers` = questRewards(…) (passed in so this file needs no item maker), `gainXp(char, n)` = hero.js gainXp bound.
  */
-export function claimQuest(char, TOWN, offers, choiceId, gainXp = null) {
-  const q = TOWN.quest, t = ensureTrip(char, TOWN);
+export function claimQuest(char, TOWN, offers, choiceId, gainXp = null, quest = null) {
+  const q = quest || TOWN.quest, t = ensureTrip(char, TOWN);   // (round D5: any quest of the chain, data/quests.json)
   if (questState(char, q.id) !== 'done') return { ok: false, why: 'The task is not finished yet.' };
   const pick = offers.find(o => o.id === choiceId);
   if (!pick) return { ok: false, why: 'Choose one of the rewards.' };

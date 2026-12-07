@@ -56,7 +56,7 @@ export function wantsBase(rules, D, char, key) {
   return Wn.armour.includes(a.tier);
 }
 /** The bases worth offering this hero: wanted by the class and wearable now. */
-const goodBases = (rules, D, char, list, lv) => list.filter(k => wantsBase(rules, D, char, k) && usableBase(rules, char, k, lv));
+export const goodBases = (rules, D, char, list, lv) => list.filter(k => wantsBase(rules, D, char, k) && usableBase(rules, char, k, lv));
 
 /** Can this hero wear this piece, in a slot open at their level? (the quest rewards' rule) */
 export function fitsHero(rules, D, char, item) {

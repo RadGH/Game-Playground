@@ -72,14 +72,13 @@
      ],
      "dungeons": [
       {
-       "template": "caverns",
+       "template": "rootcaves",
        "levels": [
         5,
         6
        ],
        "floors": 2,
-       "rooms": 4,
-       "next": true
+       "rooms": 4
       }
      ],
      "opens": {
@@ -97,21 +96,25 @@
      ],
      "dungeons": [
       {
-       "template": "cellars",
+       "template": "barrow",
        "levels": [
         7,
         8
        ],
        "floors": 2,
-       "rooms": 5
+       "rooms": 5,
+       "next": true
       }
      ],
-     "planned": true
+     "opens": {
+      "cleared": "rookwood",
+      "why": "The way out of Rookwood runs under the hill. Clear the caves beneath the wood and the path onto the moor is yours."
+     }
     },
     {
      "id": "cragpass",
      "name": "Cragpass",
-     "biome": "mountain",
+     "biome": "mountain_rock",
      "levels": [
       7,
       8
@@ -123,33 +126,42 @@
         8,
         9
        ],
-       "floors": 3,
-       "rooms": 4
+       "floors": 2,
+       "rooms": 4,
+       "next": true
       }
      ],
-     "planned": true
+     "opens": {
+      "slain": "bleakmoor",
+      "why": "The drovers will not take you up to the pass while the beast of the moor still hunts the road."
+     }
     },
     {
      "id": "broken-keep",
      "name": "The Broken Keep",
-     "biome": "ruins",
+     "biome": "gloom_hills",
      "levels": [
-      9,
-      10
+      8,
+      9
      ],
      "dungeons": [
       {
-       "template": "cellars",
+       "template": "brokenkeep",
        "levels": [
-        9,
+        8,
         10
        ],
        "floors": 3,
-       "rooms": 5,
-       "actBoss": true
+       "rooms": 4,
+       "actBoss": true,
+       "name": "The Broken Keep"
       }
      ],
-     "planned": true
+     "opens": {
+      "slain": "cragpass",
+      "why": "A rockfall and the thing that guards it close the road down from the pass. The watch says it must be dealt with first."
+     },
+     "_doc": "The act's end (round D5): a ruined keep on the gloom hills; its own dungeon (template brokenkeep, three floors) holds the act boss (data/bosses.json). Its outdoor levels are 8-9, the keep below 8-10 on three floors and its lord at 12 (the boss step + the act boss's own)."
     }
    ]
   },
@@ -206,5 +218,5 @@
   "graceSeconds": 4,
   "eliteOverHero": 1
  },
- "_zoneDoc": "A zone may carry `opens` ({ cleared: zoneId, why }): it is closed until that zone's dungeon has been cleared once (js/rules/zones.js zoneState). `planned`: a zone of a later round (the world map shows it, nobody goes there yet). A dungeon row with `next: true` belongs to a later round (shown on the map, no way in yet). The hub's `dungeons` are the town's own (Millbridge: the granary cellar)."
+ "_zoneDoc": "A zone may carry `opens` ({ cleared: zoneId, why }: closed until that zone's dungeon has been cleared once; { slain: zoneId, why }: closed until that zone's named elite has fallen — round D5) (js/rules/zones.js zoneState). `planned`: a zone of a later round (the world map shows it, nobody goes there yet). A dungeon row with `next: true` belongs to a later round (shown on the map, no way in yet). The hub's `dungeons` are the town's own (Millbridge: the granary cellar)."
 }

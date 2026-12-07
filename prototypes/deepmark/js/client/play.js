@@ -33,6 +33,10 @@ import { planSpawns, limitReach } from '../rules/spawns.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
 import { createDrops } from './drops.js';
 import { createFoeLook } from './foes.js';
+import { createBossFight } from './bossfight.js';
+import { bossLoot, fightOf } from '../rules/bosses.js';
+import { noteSlain } from '../rules/zones.js';
+import { wantsItem, wantsCaptive, noteFound, noteFreed } from '../rules/quests.js';
 
 const STEP = 0.05;                     // Oathwild's sim step (js/net/protocol.js STEP: 20 a second)
 const HERO = 'hero';
@@ -94,6 +98,16 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const firstZone = !deep && (Z?.index ?? 0) === 0;
   const sees = (p, q) => lineOfSight(walk, p, q);
   // the scout at the door (the talk window, with both portraits)
+  // a captive a quest asks you to free (round D5, data/quests.json `free`): bound beside the strongest pack below the
+  // first floor (never by the boss), freed by walking up to her (E / a tap)
+  function captiveOf() {
+    const want = !deep && app.TOWN ? wantsCaptive(D, app.TOWN, char, zone) : null; if (!want) return [];
+    const packs = Dg.encounters.packs.filter(p => p.kind !== 'boss' && p.home);
+    const pk = packs.sort((a, b) => (b.members?.[0]?.level || 0) - (a.members?.[0]?.level || 0) || b.home[0] - a.home[0])[0];
+    if (!pk) return [];
+    const st = walk.standAt(pk.home[0] + 2.4, pk.home[1] + 1.2), C = want.captive;
+    return [{ id: C.id, name: C.name, job: 'captive', captive: want.quest.id, words: C.words, x: st.x, z: st.z, face: 0, body: { kind: 'tabard', ...C.body } }];
+  }
   const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
   return {
     kind: 'dungeon', name: made.plan.name, zone: Z, owner: zone, template: row.template, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
@@ -103,7 +117,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
       const f = Dg.pather.flowTo(p);
       return (f && Dg.pather.nextStep(f, u)) || p;
     },
-    npcs: [{ id: 'scout', talk: 'scout', name: 'Tess the scout', x: scoutAt.x, z: scoutAt.z, face: (main.facing || 0) + Math.PI, body: { kind: 'tabard', job: 'hunter', sex: 'female', age: 'middle', outfit: 'leather' } }],
+    npcs: [{ id: 'scout', talk: 'scout', name: 'Tess the scout', x: scoutAt.x, z: scoutAt.z, face: (main.facing || 0) + Math.PI, body: { kind: 'tabard', job: 'hunter', sex: 'female', age: 'middle', outfit: 'leather' } }, ...captiveOf()],
     /** Who stands where (js/rules/spawns.js): nobody at the way in or in sight of it, elites never far over a new hero in
      *  the first zone, packScale shares; the sim does not run until the loading screen is gone (begin()). */
     populate(world) {
@@ -156,6 +170,8 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // the flask (round D2): the sips it held when you last stood somewhere
   if (hero.potion && char.dm?.trip?.flask != null) hero.potion.left = Math.max(0, Math.min(hero.potion.max, char.dm.trip.flask));
   const { bossId = null, monsters = 0 } = place.populate?.(world, hero) || {};
+  // a designed boss fight (round D5: phases, adds, the boss bar) when the boss has one (data/bosses.json)
+  const fight = bossId ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal }) : null;
   /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds. */
   let graceUntil = -1;
   function grace() {
@@ -292,6 +308,9 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
         if (S.target === e.who) S.target = null;
         S.killed++;
         if (e.who === S.boss) bossDown(u);
+        // a zone's named elite (round D5): noted on the hero — it opens the next zone and counts for a quest
+        const nm = place.named?.get(e.who);
+        if (nm && place.zoneId) { noteSlain(char, place.zoneId, nm); app.save?.(); app.onSlain?.(place.zoneId, nm); }
         break;
       }
       case 'loot': lootFrom(e); break;
@@ -324,10 +343,31 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     if (share.gold > 0) drops.add({ gold: share.gold }, at, walk, T.dropSpread);
     for (const it of share.items) drops.add({ item: it }, at, walk, T.dropSpread);
   }
+  /** Free a quest's captive (round D5): she thanks you and is gone (up the way you came). */
+  function freeCaptive(n) {
+    noteFreed(char, n.id);
+    app.toast(`${n.name}: "${n.words}"`, 'good', 5200); app.cue('quest.accept');
+    actors.drop('npc:' + n.id); const i = npcs.indexOf(n); if (i >= 0) npcs.splice(i, 1);
+    app.onQuestEvent?.(); app.save?.();
+  }
   function bossDown(u) {
     S.cleared = true;
+    // a quest item its keeper carries (round D5, data/quests.json `item`): it falls where the boss does
+    const qi = place.kind === 'dungeon' && app.TOWN ? wantsItem(D, app.TOWN, char, S.owner) : null;
+    const wq = world.units.get(S.boss);
+    if (qi && wq) drops.add({ item: { id: `quest-${qi.item.id}`, type: 'quest', quest: true, questItem: qi.item.id, name: qi.item.name, words: qi.item.words, rarity: 'unique', isUnique: true, baseKey: 'quest' } }, { x: wq.x, z: wq.z }, walk, T.dropSpread);
+    // a boss with its own loot table (round D5, the act boss): a guaranteed piece for the hero's class + extra rolls + gold
+    const wb = world.units.get(S.boss);
+    if (wb && fightOf(D, wb.defId)) {
+      const bl = bossLoot(rules, D, char, wb.defId, wb.level, world.rng);
+      const at = { x: wb.x, z: wb.z };
+      if (bl.gold > 0) drops.add({ gold: bl.gold }, at, walk, T.dropSpread);
+      for (const it of bl.items) drops.add({ item: it }, at, walk, T.dropSpread * 1.4);
+      if (bl.guaranteed) app.toast(`${wb.name} dropped ${bl.guaranteed.name}.`, `r-${bl.guaranteed.rarity || 'rare'}`, 4600);
+    }
     if (S.owner) { const tr = (char.dm.trip ||= {}); (tr.cleared ||= {})[S.owner] = true; app.save?.(); }
     app.toast(`${u?.info.n || 'The boss'} is beaten. The way out is open.`, 'good', 4000);
+    app.onQuestEvent?.();
     app.cue('quest.done');
     app.hud.boss(null);
   }
@@ -391,7 +431,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       const d = Math.hypot(IN.moveTo.x - hx, IN.moveTo.z - hz);
       if (d < 0.35) IN.moveTo = null;
       else { const p = towards(hero, IN.moveTo); mv = { x: p.x - hx, z: p.z - hz }; if (IN.moveTo.pickup && d < T.pickupMetres) { IN.pickup = IN.moveTo.pickup; IN.moveTo = null; mv = null; }
-        else if (IN.moveTo?.talk && d < 2.6) { const n = npcs.find(q => q.id === IN.moveTo.talk); IN.moveTo = null; mv = null; if (n) later(0.01, () => app.talk(n)); }
+        else if (IN.moveTo?.talk && d < 2.6) { const n = npcs.find(q => q.id === IN.moveTo.talk); IN.moveTo = null; mv = null; if (n) later(0.01, () => (n.captive ? freeCaptive(n) : app.talk(n))); }
         else if (IN.moveTo?.spot && d < IN.moveTo.spot.r + 0.6) { const sp = IN.moveTo.spot; IN.moveTo = null; mv = null; later(0.01, () => sp.use()); } }
     }
     // a safe place (Millbridge): weapons stay sheathed
@@ -452,6 +492,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       else { hero.potion.left = sips; hero.potion.refillAt = world.t + 5; }
     }
     if (trip0()) char.dm.trip.flask = hero.potion?.left ?? null;
+    fight?.tick();
     syncUnits();
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[deepmark] event', e.t, err); } }
     // gold underfoot is picked up; a pressed pick-up takes the nearest item in reach
@@ -467,11 +508,13 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   function spotNear() { return (place.spots || []).find(sp => Math.hypot(sp.x - hero.x, sp.z - hero.z) < sp.r + 0.6) || null; }
   function pickUp(id = null) {
     if (S.dead) return;
-    if (!id) { const n = npcNear(3.2); if (n) { app.talk(n); return; } const sp = spotNear(); if (sp) { sp.use(); return; } }
+    if (!id) { const n = npcNear(3.2); if (n) { if (n.captive) freeCaptive(n); else app.talk(n); return; } const sp = spotNear(); if (sp) { sp.use(); return; } }
     const d = id ? drops.get(id) : drops.nearest(hero.x, hero.z, T.pickupMetres);
     if (!d) return;
     if (Math.hypot(d.x - hero.x, d.z - hero.z) > T.pickupMetres + 0.3) { IN.moveTo = { x: d.x, z: d.z, pickup: d.id }; return; }
     drops.take(d.id);
+    // a quest item (round D5): noted on the hero, not carried
+    if (d.item.questItem) { noteFound(char, d.item.questItem); app.cue('quest.accept'); app.toast(`Found: ${d.item.name}. ${d.item.words || ''}`, 'r-unique', 4200); app.onQuestEvent?.(); app.save?.(); return; }
     char.bag = char.bag || [];
     char.bag.push(d.item);
     app.hud.picked(d.item);
@@ -604,7 +647,12 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     // and every level of detail of every body shown for it too (a nearer level switched in later is a new shader)
     const hidden = [];
     for (const a of actors.actors.values()) a.root.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } if (o.isMesh) o.castShadow = true; });
+    // round D5: a person's far body (Tabard's P3b far mesh + its atlas) is built the first time they are far — a camp's
+    // giver left behind on the road cost one 880 ms frame. Build each one now, behind the curtain, then back to near.
+    const lods = place.kind === 'town' ? [] : [...actors.actors.values()].map(a => a.body?.lod).filter(L => L?.update);   // (the town's people walk near and far all day: its first walk measured fine, 117-150 ms, and building ~16 far bodies cost 30 s of loading)
+    for (let i = 0; i < 90 && lods.some(L => L.level !== 'far'); i++) { for (const L of lods) if (L.level !== 'far') L.update(0.05, 1e4); await tick(); }
     try { await view.warm(); } catch { /* a warm-up only */ }
+    for (let i = 0; i < 90 && lods.some(L => L.level !== 'near'); i++) { for (const L of lods) if (L.level !== 'near') L.update(0.05, 0); await tick(); }
     for (const o of hidden) o.visible = false;
     if (place.afterWarm) await place.afterWarm({ tick, say });
     // every picture in the scene up on the graphics card now, hidden things too (a townsperson far away, a body not yet
@@ -665,6 +713,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     },
     sheet: () => sheetOf(rules, char),
     dispose() {
+      fight?.dispose();
       for (const id of [...S.units.keys()]) actors.drop(id);
       for (const n of npcs) actors.drop('npc:' + n.id);
       for (const t of tells.values()) t.h?.stop(); for (const p of pools.values()) p.h?.stop(); for (const h of rings.values()) h?.stop();

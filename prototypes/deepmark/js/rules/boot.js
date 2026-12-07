@@ -7,6 +7,8 @@
 //   const R = await bootDeepmark({ seed })   → { rules, D }   rules = Oathwild's engine, D = Deepmark's data by key
 import { bootRules } from '../../../oathwild/js/rules/boot.js';
 import { installRankLayer } from './ranks.js';
+import { installBossMonsters } from './bosses.js';
+import { installLateGear } from './late-gear.js';
 
 export const DEEPMARK_FILES = {
   slots: '../../data/slots.json',
@@ -19,6 +21,9 @@ export const DEEPMARK_FILES = {
   levels: '../../data/levels.json',
   wants: '../../data/class-wants.json',
   enchanting: '../../data/enchanting.json',
+  bosses: '../../data/bosses.json',
+  quests: '../../data/quests.json',
+  lateGear: '../../data/late-gear.json',
 };
 
 export async function readJson(url) {
@@ -43,6 +48,8 @@ export function wrapRules(rules, D) {
   // the level table: Oathwild's row keeps every other field (kill XP, level gap, group share, respec prices)
   rules.data.levels = { ...rules.data.levels, cap: D.levels.cap, xpToReach: [...D.levels.xpToReach] };
   installRankLayer(rules, D);
+  installLateGear(rules, D);                     // round D5: shoulders / waist / wrists / back / trinket bases + Oathwild's slot and Tabard hooks
+  installBossMonsters(rules, D);                 // round D5: the act boss's row + its first phase's specials, in memory
   rules.deepmark = D;
   return rules;
 }

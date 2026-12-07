@@ -127,13 +127,16 @@ steps.
 | 8 | Neck | the last act-1 zones bring a new hunt |
 | 11 | Head | act 2 begins with helmets |
 | 14 | Second ring | |
-| 18 | Shoulders (future) | when Oathwild's item bases and Tabard pieces for it exist (D4) |
-| 22 | Waist (future) | |
-| 26 | Wrists (future) | |
-| 30 | Back (future) | |
-| 36 / 45 | Trinket / second trinket (future) | past act 3, for the endless depths |
+| 18 | Shoulders | round D5: mantles, spaulders, pauldrons by tier (`data/late-gear.json`), each with its Tabard piece |
+| 22 | Waist | sashes, belts, girdles |
+| 26 | Wrists | cuffs, bracers, vambraces |
+| 30 | Back | a travelling cloak, a war cape (cloth: anyone) |
+| 36 / 45 | Trinket / second trinket | charms and idols (no Tabard piece); past the level cap until it rises, for the endless depths |
 
-A new kind of gear every 2-4 levels through act 1, so every zone has something new to hunt. When the cap rises, new
+**Round D5:** the later slots have real bases now (Deepmark's own, laid over the item table in memory: `js/rules/late-gear.js`),
+in the 18+ loot band; Oathwild's sheet and equip read `rules.gearSlots` and its `tabardItems` asks `rules.tabardLayer` (Oathwild sets
+neither) so the pieces count and show (a worn piece replaces what a named set's chest or gloves fold in); item icons rendered
+from the Tabard pieces (`tools/late-icons.mjs`). A new kind of gear every 2-4 levels through act 1, so every zone has something new to hunt. When the cap rises, new
 rows go ABOVE the old cap; an opened slot never moves down. A slot that is not open never drops (and a unique or set
 piece for it is skipped); a "future" slot stays out of every roll until its bases exist. Data: `data/slots.json`.
 
@@ -201,8 +204,9 @@ renderer (no second WebGL context) — the real models, so it is not a 2D avatar
 `data/world.json`: acts in a row, each a chain of zones, a town hub at its start, one or two generated dungeons per
 zone. Monster levels come from where you are (never scaled down to the hero). Act 1 "The Greywater Reach" (levels
 1-10, hub Millbridge with its granary cellar 1-3): The Mill Fields 1-2 (its barrow 2-3, D4) → Rookwood 3-5 (opens once
-the barrow is cleared; its caves 5-6 next round) → Bleakmoor 5-7 → Cragpass 7-8 → The Broken Keep 9-10 (the act's boss)
-— the last three are shown on the map as later parts.
+the barrow is cleared; its caves 5-6) → Bleakmoor 5-7 (opens once the caves are cleared) → Cragpass 7-8 (opens on
+Bleakmoor's named elite) → The Broken Keep 8-9, the keep below 8-10 and its lord (opens on Cragpass's named elite) — all
+open in round D5; Bleakmoor's and Cragpass's own dungeons are shown as later parts.
 **The world map window (D4, M / menu / any waystone):** the act's road from the town through every zone in order, each
 stop with its levels, open / closed (and what opens it) / later, its waystone found or not, its dungeons cleared or not;
 from a waystone it is the travel screen (a Travel button on every found waystone). Data: `zones.js actMap` /
@@ -345,9 +349,32 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
   - **Outdoor monsters**: no pale glow; one outline per character (each mesh's child pushed a few pixels out from the
     character's middle and back from the camera), 3 px desktop / 2.5 px phone, dark warm brown (pale gold on Rookwood's
     dark floor, which keeps a little glow); `tests/contrast.mjs` passes an outdoor body on its outline 3:1 against the ground.
-- **D5** — Rookwood's caves; act 1's last zones (Bleakmoor, Cragpass, the Broken Keep and the act boss); the shoulders /
-  waist / wrists / back bases and Tabard pieces so the future slots can open; quests in the classic style (kill X, find Y,
-  auto-complete).
+- **D5 (2026-12-07) — act 1 to its end.** What landed:
+  - **Rookwood's caves**: template `rootcaves` (thornlings, root callers, bears, goblins and bats round a deep troll; a mossy
+    green-gold air) behind a cave mouth off the path (the Dungeon Kit's painted `cave-mouth.glb`, backed into a rocky hump of
+    mossy boulders; `fields.json rookwood.cave`). The woodcutters' camp (Hob Ashby) near the start of the path.
+  - **Bleakmoor** (`moor` ground, a few copses, a moor stream and bridge, a grey overcast air; boars, wolves, ogres, orcs,
+    water spirits and bandits at 5-7; the drovers' camp, Wenna Cray), **Cragpass** (`mountain_rock` gravel, the mountain's own
+    cliffs and spires kept in the belt from 7 m — `wood.rocks`; lions, goblins, ogres, earth spirits at 7-8; the pass watch,
+    Warden Osk), **the Broken Keep** (`gloom_hills` + a blighted wood belt, a violet air; the dead at 8-9; a House Kit ruined
+    keep where the road ends — `describeCastle` style ruin, the keep shrunk to 0.62 and two storeys so from above it does not
+    cover the screen — and a cellar door in its bailey). Each: a waystone, one named elite (the last elite pack's leader), the
+    D4 rules (spawn safety at every arrival, reach capped to the screen, outlines; the zone's own outline colour and air).
+    Zones open on a cleared dungeon (`opens.cleared`) or a slain named elite (`opens.slain`, noted on `trip.slain`).
+  - **The act boss** (`data/bosses.json`): Lord Hadric the Oathless (the Barrow King's body; `keep_lord` laid into Oathwild's
+    monster table in memory) at the bottom of template `brokenkeep` (three floors, 8-10; he is 12). Phase 1 cleave + charge;
+    at two thirds "The dead answer" (dirge ring, grave cleave, charge; two skeleton warriors and an archer rise round him);
+    at one third "The last stand" (whirling blades, quake, grave cleave, 20 % faster, 15 % harder; two zombies). Every blow is
+    an Oathwild special with its warning shape; each phase starts with a 1.6 s pause and his words. A boss bar at the top
+    (desktop: centre; phone: under the frames, the target frame steps aside) with the phase marks. His loot: a guaranteed rare
+    (65 %) or legendary (35 %) piece the hero's class wants and can wear now (item level = his, capped at the hero's + 1),
+    two extra rolls and 140-220 gold.
+  - **Quests** (`data/quests.json`): after the cellar the reeve's old seal (the barrow's keeper drops it), the beast of
+    Rookwood and the lost forager (Hob Ashby; Elsie Brand bound beside the strongest pack in the caves, freed with E / a tap),
+    the moor's beast (Wenna Cray), the guardian of the rockfall and the Oathless Lord (Warden Osk; told to the reeve). 3 pieces
+    to choose from (4 for the last) + a plain option, gold and experience; goals count whenever they happened (lessons 41).
+    The quest log (J / L / the menu), "!" / "?" over givers, quest marks on the world map.
+  - **Later slots** (§3) and their icons.
 - **D6** — co-op on Oathwild's server code (1-4 players), party frames live, loot per player.
 - **D7** — acts 2 and 3, then **the Endless Deep** (§8).
 - **Parked (owner)** — item professions other than enchanting.

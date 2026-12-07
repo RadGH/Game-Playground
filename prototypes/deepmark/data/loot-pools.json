@@ -32,7 +32,7 @@
     },
     {
       "id": "deep", "from": 18, "to": 999, "usable": 0.45, "rarityFloorChance": 0.3,
-      "adds": { "magic": ["arcane_bulwark"] }
+      "adds": { "magic": ["arcane_bulwark"], "armour": ["cloth_mantle", "leather_spaulders", "chain_pauldrons", "plate_pauldrons", "cloth_sash", "leather_belt", "chain_girdle", "plate_girdle", "cloth_cuffs", "leather_bracers", "chain_bracers", "plate_vambraces", "travel_cloak", "war_cape"], "jewellery": ["charm", "idol"] }
     }
   ]
 }

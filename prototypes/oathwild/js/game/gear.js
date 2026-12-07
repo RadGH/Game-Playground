@@ -31,9 +31,9 @@ export function slotFor(item, char, want = null) {
 
 export function equipRefusal(rules, char, item, slot) {
   if (!item) return 'That item is not in your bag.';
-  if (!slot || !SLOTS.includes(slot)) return 'That does not go anywhere you can wear it.';
+  if (!slot || !(rules.gearSlots || SLOTS).includes(slot)) return 'That does not go anywhere you can wear it.';
   const fits = item.type === 'weapon' ? (slot === 'weapon' || slot === 'offhand')
-    : item.slot === 'ring' ? (slot === 'ring' || slot === 'ring2') : item.slot === slot;
+    : item.slot === 'ring' ? (slot === 'ring' || slot === 'ring2') : item.slot === slot || (!!rules.gearSlots && slot === `${item.slot}2`);
   if (!fits) return `${item.name} does not go there.`;
   if (slot === 'weapon' && casterKind(item) === 'orb') return `${item.name} is an off-hand implement — it has no attack of its own. Hold it in your off hand beside a wand, tome or sceptre.`;
   // (level, training and attributes: proficiency.js canWear — owner 2026-11-25: gear mostly by attributes and training)
@@ -53,7 +53,8 @@ export function equip(rules, char, itemId, want = null) {
   const i = bag.findIndex(it => it.id === itemId);
   if (i < 0) return { ok: false, why: 'That item is not in your bag.' };
   const item = bag[i];
-  const slot = slotFor(item, char, want);
+  // (a game built on these rules may wear more slots: rules.gearSlots, Deepmark's shoulders, waist, wrists, back; Oathwild sets none)
+  const slot = want && rules.gearSlots?.includes(want) ? want : slotFor(item, char, want);
   const why = equipRefusal(rules, char, item, slot);
   if (why) return { ok: false, why };
   bag.splice(i, 1);
@@ -217,5 +218,6 @@ export function tabardItems(rules, char) {
   else if (o?.baseKey === 'quiver') out.push('wpn_quiver_fletcher');          // worn on the back, arrows over the shoulder
   else if (o && !o.isShield && o.weaponCategory && o.weaponCategory !== 'magic' && !o.twoHanded && OFF_WEAPON[o.subtype]) out.push(OFF_WEAPON[o.subtype]);   // a blade in the off hand (Tabard P1a)
   if (g.chest && !setShoulders && tierOf(rules, g.chest) === 'plate') out.push('pauldrons_bulwark');
-  return out;
+  // a game built on these rules may dress more slots (Deepmark's shoulders, waist, wrists, back: rules.tabardLayer); Oathwild sets none
+  return rules?.tabardLayer ? rules.tabardLayer(g, out) : out;
 }

@@ -291,6 +291,203 @@
           "Wulfric"
         ]
       ]
+    },
+    "rootcaves": {
+      "name": [
+        "The Rook Caves",
+        "The Rootdeep Hollows",
+        "The Mossback Caves",
+        "The Under-Rook"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "mossy-stone",
+        "floor": "fieldstone",
+        "trim": "granite",
+        "column": "basalt-block",
+        "wallTint": "#8f8a72",
+        "floorTint": "#7c7a62",
+        "fog": "#0d120a",
+        "fill": "#7c8a52",
+        "cave": true
+      },
+      "air": {
+        "fog": "#0e1409",
+        "fill": "#86905a",
+        "fillGround": "#3e3a24",
+        "_doc": "round D5: under Rookwood the roots come through the roof — a mossy green-gold air (warmer and greener than the goblin caverns' blue), the roots' own creatures and the goblins who dig under the wood"
+      },
+      "roster": {
+        "melee": [
+          "thornling"
+        ],
+        "ranged": [
+          "goblin_sneak"
+        ],
+        "caster": [
+          "root_caller"
+        ],
+        "brute": [
+          "brown_bear"
+        ],
+        "skirmisher": [
+          "vale_wolf"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "goblin_warrior"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "cavern",
+        "fungus",
+        "den",
+        "grotto",
+        "roost",
+        "pool",
+        "den"
+      ],
+      "branches": [
+        "den",
+        "nest",
+        "roost",
+        "grotto",
+        "mine"
+      ],
+      "bossRoom": "cavern",
+      "bossSize": [
+        38,
+        34
+      ],
+      "boss": "deep_troll",
+      "bossNames": [
+        [
+          "Old",
+          "Mossy",
+          "Grey",
+          "Rotten"
+        ],
+        [
+          "Mossback",
+          "Rootgnaw",
+          "Stonebelly",
+          "Barkhide"
+        ]
+      ],
+      "named": "goblin_warchief",
+      "namedNames": [
+        [
+          "Gritch",
+          "Mogg",
+          "Skab",
+          "Narl"
+        ],
+        [
+          "Rootdigger",
+          "the Lantern-Thief",
+          "Mosseye",
+          "Bad-Tooth"
+        ]
+      ]
+    },
+    "brokenkeep": {
+      "name": [
+        "The Broken Keep",
+        "The Keep Below",
+        "The Fallen Hold"
+      ],
+      "theme": "keep",
+      "environment": "keep",
+      "style": {
+        "wall": "mossy-stone",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#a49c90",
+        "floorTint": "#7c766c",
+        "fog": "#0c0b10",
+        "fill": "#7a7290"
+      },
+      "air": {
+        "fog": "#0d0b12",
+        "fill": "#7e7594",
+        "fillGround": "#3a3242",
+        "_doc": "round D5: the ruined keep's halls and cellars — a cold grey-violet air, torchlight in the halls"
+      },
+      "roster": {
+        "melee": [
+          "skeleton_warrior"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "shrine_cultist"
+        ],
+        "brute": [
+          "wraith_knight"
+        ],
+        "skirmisher": [
+          "hollowborn"
+        ],
+        "minion": [
+          "crypt_zombie"
+        ],
+        "leader": [
+          "wraith_knight"
+        ]
+      },
+      "entrance": "entrance",
+      "pool": [
+        "guard",
+        "barracks",
+        "armory",
+        "hall",
+        "kitchen",
+        "library",
+        "shrine",
+        "crypt"
+      ],
+      "branches": [
+        "vault",
+        "prison",
+        "storeroom",
+        "armory",
+        "crypt"
+      ],
+      "bossRoom": "hall",
+      "bossSize": [
+        36,
+        32
+      ],
+      "boss": "keep_lord",
+      "actBoss": "broken-keep",
+      "bossNames": [
+        [
+          "Lord"
+        ],
+        [
+          "Hadric the Oathless"
+        ]
+      ],
+      "named": "wraith_knight",
+      "namedNames": [
+        [
+          "Captain",
+          "Marshal",
+          "Sergeant"
+        ],
+        [
+          "Ulfgar",
+          "Brannick",
+          "Mordaunt",
+          "Selwyn"
+        ]
+      ]
     }
   }
 }

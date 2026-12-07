@@ -17,6 +17,7 @@
 //   const F = planFields(FIELDS, D, 'mill-fields', seed, STYLES)
 //   F.desc  F.layout  F.groundAt  F.road  F.roadZ(x)  F.stream  F.biome  F.wood  F.crops  F.packs  F.arrive  F.ends  F.waystone
 import { describeLayout, planFarm, toWorld } from '../../../../housekit/js/layout.js';
+import { describeWalls, insidePoly } from '../../../../housekit/js/castle.js';
 import { planBiome } from '../../../../biomekit/js/plan.js';
 import { lineDist, inBox } from './town.js';
 import { levelAt } from './zones.js';
@@ -53,9 +54,11 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
   const spts = [];
   if (S) for (let z = S.z0; z <= S.z1 + 1e-6; z += S.every / 2) { const k = Math.min(1, Math.abs(z) / 14); spts.push([r2(sx + Math.sin(z / S.every + ph) * S.wiggle * k), r2(z)]); }
   const stream = S ? { ...S, x: sx, pts: spts } : null;
-  // a barrow mound out in the fields (round D4): a grassy hump with its door on the side toward the road
-  const mound = Fd.barrow ? (() => {
-    const Bw = Fd.barrow, c = along(Bw.at, Bw.side, Bw.off), rz = roadZ(c[0]);
+  // a barrow mound out in the fields (round D4): a grassy hump with its door on the side toward the road; round D5: a
+  // cave (Rookwood) — a rocky hump with the Dungeon Kit's cave mouth on the road side
+  const ENT = Fd.barrow ? { ...Fd.barrow, kind: 'barrow' } : Fd.cave ? { ...Fd.cave, kind: 'cave' } : null;
+  const mound = ENT ? (() => {
+    const Bw = ENT, c = along(Bw.at, Bw.side, Bw.off), rz = roadZ(c[0]);
     const u = [0, Math.sign(rz - c[1]) || 1], door = [r2(c[0] + u[0] * Bw.radius * 0.92), r2(c[1] + u[1] * Bw.radius * 0.92)];
     return { ...Bw, c, u, door, facing: r2(Math.atan2(-u[0], -u[1])), front: [r2(door[0] + u[0] * 2.6), r2(door[1] + u[1] * 2.6)] };
   })() : null;
@@ -108,7 +111,14 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     if (p.when && !open[p.when]) continue;                   // … and the cut logs stacked by the road instead
     const at = along(p.at, p.side || 0, p.off || 0); props.push({ kind: p.kind, at, facing: p.facing ?? 0, ...(p.look ? { look: p.look } : {}) });
   }
-  if (mound) props.push({ kind: 'cellar-door', at: mound.door, facing: mound.facing, look: 'open' });
+  if (mound?.kind === 'barrow') props.push({ kind: 'cellar-door', at: mound.door, facing: mound.facing, look: 'open' });
+  // a camp by the road (round D5): tents and a fire (Dungeon Kit pieces on the House Kit atlas), the quest giver by the fire
+  const camp = Fd.camp ? (() => {
+    const C = Fd.camp, at = along(C.at, C.side, C.off), rz = roadZ(at[0]), toRoad = Math.atan2(0, rz - at[1]) || (rz > at[1] ? 0 : Math.PI);
+    const tents = Array.from({ length: C.tents || 2 }, (_, i) => { const a = toRoad + Math.PI + (i - ((C.tents || 2) - 1) / 2) * 0.9; return { at: [r2(at[0] + Math.sin(a) * 4.6), r2(at[1] + Math.cos(a) * 4.6)], facing: r2(a + Math.PI) }; });
+    const npcAt = [r2(at[0] + Math.sin(toRoad) * 2.2 + 1.2), r2(at[1] + Math.cos(toRoad) * 2.2)];
+    return { ...C, at, fire: at, tents, facing: r2(toRoad), npc: { ...C.npc, x: npcAt[0], z: npcAt[1], face: r2(toRoad) } };
+  })() : null;
   const wsAt = along(Fd.waystone.at, Fd.waystone.side, Fd.waystone.off);
   props.push({ kind: 'waystone', at: wsAt, facing: 0 });
   const desc = {
@@ -116,7 +126,27 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     bridges: S ? [{ a: [r2(bA), 0], b: [r2(bB), 0], kind: B.kind, width: B.width, y: B.y, base: -S.depth }] : [],
     bounds: Fd.bounds,
   };
-  const layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds });
+  // a ruined keep where the road ends (round D5, the Broken Keep): House Kit describeCastle (style ruin), its colliders on the walk
+  if (Fd.keep) { const kz = roadZ(L); desc.castles = [{ style: Fd.keep.style || 'ruin', seed: Fd.keep.seed ?? seed, keep: { at: [r2(L + Fd.keep.off), r2(kz)], scale: Fd.keep.scale ?? 1, knobs: { storeys: Fd.keep.storeys ?? 2 } }, roads: [{ pts: [[r2(L - 30), r2(roadZ(L - 30))], [r2(L), r2(kz)]], width: R.width }] }]; }
+  let layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds });
+  const walls = desc.castles ? describeWalls(desc, layout, STYLES, { groundAt }) : [];
+  // the keep's way down: a cellar door in the bailey, `door` metres out from the keep's stair toward the gate (from
+  // above a hero at the keep's own raised door would stand under the keep); laid out again with the door in it
+  const K0 = walls[0]?.keep;
+  const keepDoor = K0 ? (() => {
+    const foot = K0.stairs?.[0]?.pts?.[0] ? [K0.stairs[0].pts[0][0], K0.stairs[0].pts[0][2]] : K0.door.at, gate = walls[0].gates?.[0]?.centre || K0.approach?.to || [L, roadZ(L)];
+    const ux = gate[0] - foot[0], uz = gate[1] - foot[1], n = Math.hypot(ux, uz) || 1, d = Math.min(Fd.keep.door ?? 9, n * 0.6);
+    const at = [r2(foot[0] + ux / n * d), r2(foot[1] + uz / n * d)], facing = r2(Math.atan2(-ux / n, -uz / n));
+    return { at, facing, u: [ux / n, uz / n], front: [r2(at[0] + ux / n * 2.6), r2(at[1] + uz / n * 2.6)] };
+  })() : null;
+  if (keepDoor) { desc.props.push({ kind: 'cellar-door', at: keepDoor.at, facing: keepDoor.facing, look: 'open' }); layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds }); }
+  for (const w of walls) layout.boxes.push(...w.boxes);
+  if (camp) {
+    for (const t of camp.tents) layout.boxes.push({ kind: 'tent', at: t.at, w: 3.1, d: 2.6, yaw: t.facing, y0: 0, y1: 2.3 });
+    layout.boxes.push({ kind: 'campfire', at: camp.fire, w: 1.7, d: 1.7, yaw: 0, y0: 0, y1: 0.5 });
+  }
+  const castle = walls[0] || null;
+  const keep = castle?.keep && keepDoor ? { ...castle.keep, name: Fd.keep.name, cellar: keepDoor.at, foot: keepDoor.at, front: keepDoor.front, gates: castle.gates } : null;
   // ---------------------------------------------------------------- crops in rows inside each field
   const crops = [];
   const [sp0, sp1] = Fd.cropSpacing;
@@ -139,14 +169,26 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     for (const b of layout.boxes) if (inBox(b, x, z, 1.2)) return true;
     if (Math.hypot(x - wsAt[0], z - wsAt[1]) < 4) return true;
     if (mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 2.5) return true;
+    if (camp && Math.hypot(x - camp.at[0], z - camp.at[1]) < 8.5) return true;
+    if (keep?.bailey && (insidePoly(keep.bailey, x, z) || Math.hypot(x - keep.at[0], z - keep.at[1]) < keep.radius + 4)) return true;
     return false;
   };
   const [bx0, bz0, bx1, bz1] = Fd.bounds, size = Math.max(bx1 - bx0, bz1 - bz0), center = [(bx0 + bx1) / 2, (bz0 + bz1) / 2];
   const biome = planBiome(Fd.biome, { size, seed: seed * 7 + 5, center, groundAt, avoid: keepOff, density: M.density, keep: (x, z) => z >= bz0 && z <= bz1 });
   const W0 = Fd.wood;
   const wood = planBiome(Fd.woodBiome, { size, seed: seed * 13 + 9, center, groundAt, density: W0.density, avoid: keepOff, keep: (x, z) => Math.abs(z - roadZ(Math.max(0, Math.min(L, x)))) > W0.from && z >= bz0 && z <= bz1 });
+  // the cave's boulders (round D5): mossy boulders heaped on the hump's back half, the mouth's side left open
+  if (mound?.kind === 'cave') {
+    const n = mound.stones || 9, a0 = Math.atan2(mound.u[1], mound.u[0]);
+    for (let i = 0; i < n; i++) {
+      const a = a0 + Math.PI * 0.45 + (i / (n - 1)) * Math.PI * 1.1, rr = mound.radius * (0.35 + 0.5 * rnd());
+      const x = r2(mound.c[0] - Math.cos(a) * rr * -1), z = r2(mound.c[1] - Math.sin(a) * rr * -1), size = r2(2.4 + rnd() * 2.2);
+      biome.rocks.push({ kind: 'mossy_boulder', x, z, y: groundAt(x, z) - 0.4, rot: r2(rnd() * Math.PI * 2), size, scale: r2(size / 2), look: i % 3, normal: [0, 1, 0], tone: '#7d7a6c', b: Fd.biome, solid: true, stone: 'granite', moss: 0.55, snow: 0 });
+    }
+    biome.colliders.push({ x: mound.c[0], z: mound.c[1], r: r2(mound.radius * 0.72), h: mound.height, kind: 'mound', of: 'mound' });
+  }
   // the barrow's ring of standing stones (Biome Kit standing_stone), the door's side left open
-  if (mound) {
+  if (mound?.kind === 'barrow') {
     const n = mound.stones || 7, R0 = mound.radius + 1.2, a0 = Math.atan2(mound.u[1], mound.u[0]);
     for (let i = 0; i < n; i++) {
       const a = a0 + Math.PI / n + (i / n) * Math.PI * 2;
@@ -158,7 +200,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     biome.colliders.push({ x: mound.c[0], z: mound.c[1], r: r2(mound.radius * 0.72), h: mound.height, kind: 'mound', of: 'mound' });
   }
   // the wood is trees only (its own ground, cover and rocks would double the meadow's)
-  const woodTrees = { ...wood, shrubs: [], deadwood: wood.deadwood.filter(t => t.state !== 'fallen' && t.state !== 'log'), piles: [], rocks: [], props: [], colliders: wood.colliders };
+  const woodTrees = { ...wood, shrubs: [], deadwood: wood.deadwood.filter(t => t.state !== 'fallen' && t.state !== 'log'), piles: [], rocks: W0.rocks ? wood.rocks : [], props: [], colliders: W0.rocks ? wood.colliders : wood.colliders.filter(c => !wood.rocks.some(r => r.x === c.x && r.z === c.z)) };
   // (ground cover grows in 1 m cells and spreads a little: a metre more off every road and track)
   const bare = (x, z) => wet(x, z) || tracks.some(r => lineDist(r.pts, x, z) < r.w / 2 + 1.2) || inFarm(x, z, 0.6) || layout.boxes.some(b => /^(house|waystone|bridge|haystack|fallen|cellar)/.test(b.kind || '') && inBox(b, x, z, 0.3));
   // ---------------------------------------------------------------- arrivals, ends
@@ -168,13 +210,14 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     waystone: { at: [r2(wsAt[0]), r2(wsAt[1] - Math.sign(wsAt[1] - roadZ(wsAt[0]) || 1) * 2.6)], facing: A.waystone.facing, why: A.waystone.why },
     ...(A.east ? { east: { at: along(A.east.at), facing: A.east.facing, why: A.east.why } } : {}),
     ...(mound ? { barrow: { at: mound.front, facing: r2(Math.atan2(mound.u[0], mound.u[1])), why: Fd.name } } : {}),
+    ...(keep ? { barrow: { at: keep.front, facing: r2(Math.atan2(keep.front[0] - keep.foot[0], keep.front[1] - keep.foot[1])), why: Fd.name } } : {}),
   };
   const ends = Object.fromEntries(Object.entries(Fd.ends).map(([k, e]) => [k, { ...e, at: along(e.at) }]));
   // ---------------------------------------------------------------- the packs
-  const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) || (!!mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 3 + g) });
+  const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) || (!!mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 3 + g) || (!!camp && Math.hypot(x - camp.at[0], z - camp.at[1]) < 14 + g) || (!!keep && Math.hypot(x - keep.at[0], z - keep.at[1]) < keep.radius + 1 + g) });
   return {
     id, name: Fd.name, zone: Fd.zone, seed, desc, layout, groundAt, wet, bare, stream, road: roadLine, roadZ, drives, farms, crops, biome, wood: woodTrees,
-    packs, arrive, ends, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, air: Fd.air || null,
+    packs, arrive, ends, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, camp, keep, castle, air: Fd.air || null,
   };
 }
 

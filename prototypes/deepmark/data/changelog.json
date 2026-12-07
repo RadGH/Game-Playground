@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-07-act-one",
+      "date": "2026-12-07",
+      "title": "The rest of the Greywater Reach",
+      "items": [
+        "Rookwood's caves: a cave mouth in the rocks off the path leads down into mossy caverns of thorn creatures, root callers, bears and goblins (levels 5-6), with an old cave troll at the bottom. Clear them and the woodcutters cut the oaks off the path onto the moor.",
+        "Bleakmoor: an open heather moor under a grey sky (levels 5-7) with wolves, boars, ogres, orcs and the drovers' camp. Kill the beast that scatters their herds and they take you up the road to Cragpass.",
+        "Cragpass: a gravel road up between the mountain's rocks (levels 7-8), mountain lions, goblins, ogres and earth spirits, and the pass watch. The brute at the rockfall at the top keeps the road down shut until it falls.",
+        "The Broken Keep: a ruined keep on the grey hills (levels 8-9 outside, 8-10 below), its yard full of the dead. A cellar door in the yard leads down into its halls, where Lord Hadric the Oathless waits: a three-part fight — he calls his dead to him at two thirds and again at one third, and his blows change each time (every one shows its shape on the floor first). A bar at the top shows his health and where each part begins. He always drops a rare or legendary piece made for your class.",
+        "Quests along the whole road: the reeve, the woodcutters, the drovers and the pass watch each have work — kill a named beast, bring back what a barrow's keeper carries, free a forager the goblins took, end the Oathless Lord. Every quest lets you choose your reward from three or four pieces made for your class. Something you did before you were asked still counts.",
+        "A quest log (J, or Quests in the menu): what you can hand in, what is under way and what is on offer, with who asked, where to go and what you get. Marks over people (! to take, ? to hand in) and on the world map show where quests are and where they lead.",
+        "New kinds of gear for later levels: shoulders from level 18, belts from 22, bracers from 26, cloaks and capes from 30 (and charms from 36). Each one shows on your hero, and their pictures are drawn from the real pieces."
+      ]
+    },
+    {
       "id": "2026-12-07-rookwood",
       "date": "2026-12-07",
       "title": "The barrow, Rookwood and the world map",

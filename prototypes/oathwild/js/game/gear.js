@@ -219,5 +219,5 @@ export function tabardItems(rules, char) {
   else if (o && !o.isShield && o.weaponCategory && o.weaponCategory !== 'magic' && !o.twoHanded && OFF_WEAPON[o.subtype]) out.push(OFF_WEAPON[o.subtype]);   // a blade in the off hand (Tabard P1a)
   if (g.chest && !setShoulders && tierOf(rules, g.chest) === 'plate') out.push('pauldrons_bulwark');
   // a game built on these rules may dress more slots (Deepmark's shoulders, waist, wrists, back: rules.tabardLayer); Oathwild sets none
-  return rules.tabardLayer ? rules.tabardLayer(g, out) : out;
+  return rules?.tabardLayer ? rules.tabardLayer(g, out) : out;
 }

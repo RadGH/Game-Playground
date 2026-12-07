@@ -16,7 +16,8 @@ import * as THREE from 'three';
 import { createTabard, CLIPS, loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { loadTrades } from '../../../../../avatar-3d/tabard/js/trades.js';
 import { npcClothes, heroItems } from '../../game/npc-dress.js';   // O14: named people by their job, heroes' town clothes
-import { LOD_TIERS } from '../../../../../avatar-3d/tabard/js/lod.js';   // P2: far-away people as two meshes (Low 25 m, Medium 30 m, High 35 m)
+import { LOD_TIERS } from '../../../../../avatar-3d/tabard/js/lod.js';
+import { nearBudgetOf, pickNear } from './near-budget.js';   // P3b: only the nearest few people in full detail   // P2: far-away people as two meshes (Low 25 m, Medium 30 m, High 35 m)
 import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js/fal.js';
 import { createCritter } from './critters.js';
 import { libraryMob, createLibraryBody } from './library-mobs.js';
@@ -101,6 +102,12 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   const statics = [];                 // standing animals (quest objects): drawn and animated, not units
   let tabardsLive = 0, loading = 0;
   const queue = [];
+  // P3b: the near-detail budget (near-budget.js) and how far people cast shadows (share of the sun's shadow box);
+  // live numbers so tests/ui/perf-desktop.mjs can measure other values in the same moment
+  const lodFar = (LOD_TIERS[quality] || LOD_TIERS.medium).far;
+  const tune = { ...nearBudgetOf(quality), shadowShare: quality === 'medium' ? 0.4 : 0.6 };
+  const nearList = [];
+  let nearTick = 0;
   const pump = () => { while (loading < 3 && queue.length) { const job = queue.shift(); loading++; job().finally(() => { loading--; pump(); }); } };
   const later = job => { queue.push(job); pump(); };
   // Tabard bodies are built one at a time, each starting on a fresh frame and yielding a frame between its heavy steps
@@ -465,7 +472,15 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       // people cast shadows only near the camera (a 11-part body is 11 shadow draws; at 25+ m on Medium the shadow is a
       // few pixels): 60 % of the sun's shadow box (Medium ~25 m, High ~48 m). castShadow only picks who goes in the shadow
       // pass — no shader changes (rule 29)
-      const shadowNear = view.sun?.castShadow ? Math.max(12, (view.sun.shadow.camera.right || 40) * 0.6) : 0;
+      // P3b: Medium 40 % (~17 m: a person's shadow past that is a smudge a few pixels long), Low / High 60 %
+      const shadowNear = view.sun?.castShadow ? Math.max(12, (view.sun.shadow.camera.right || 40) * tune.shadowShare) : 0;
+      // P3b: who keeps full detail — the nearest tune.max people (and anyone within tune.always m); the rest are told a
+      // distance past the LOD line, so Tabard draws them as the far mesh (with its short fade). Re-sorted 4 times a second.
+      if (cam && (nearTick++ % 15) === 0) {
+        nearList.length = 0;
+        for (const a of actors.values()) if (a.body?.isTabard && !a.isMe) { a.nearPick ||= { a, d: 0, near: true }; a.nearPick.d = Math.hypot(a.root.position.x - cam.x, a.root.position.z - cam.z); nearList.push(a.nearPick); }
+        pickNear(nearList, tune);
+      }
       skelTick++;
       let k = 0;
       for (const a of actors.values()) {
@@ -478,7 +493,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         if (cam && !a.isMe) a.root.visible = d < fogFar;
         if (!a.root.visible) continue;
         (a.formBody || null)?.update(dt);
-        if (a.body?.isTabard && !a.isMe) a.body.setLodDistance?.(d);   // P2: Tabard's far LOD (the camera distance)
+        if (a.body?.isTabard && !a.isMe) a.body.setLodDistance?.(a.nearPick && !a.nearPick.near && d < lodFar + 1 ? lodFar + 1 : d);   // P2: Tabard's far LOD (the camera distance); P3b: past the near budget = far
         if (a.body?.isLibrary && cam) libraryTick(a, dt, cam); else a.body?.update(dt);
         if (a.mounted) { a.mountBody?.update(dt); a.seat?.update(); }   // the rider after the horse's stride (Fauna Kit attachRider)
         if (a.standin && !a.standin.visible && now - a.bornAt > 2000) a.standin.visible = true;   // a slow monster model
@@ -491,7 +506,8 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         if (a.fade <= 0) { a.dispose(); corpses.splice(i, 1); }
       }
     },
-    stats: () => ({ actors: actors.size, tabards: tabardsLive, loading, queued: queue.length }),
+    stats: () => { let near = 0, far = 0; for (const a of actors.values()) if (a.body?.isTabard && !a.isMe) { if (a.body.lodLevel === 'near') near++; else far++; } return { actors: actors.size, tabards: tabardsLive, loading, queued: queue.length, near, far }; },
+    tune,   // P3b: live near budget + shadow share (perf tests)
   };
   return A;
 }

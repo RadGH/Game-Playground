@@ -18,7 +18,9 @@ export const ENV_OFF = new URLSearchParams(location.search).has('envoff');
 export const QUALITY = {
   // pixel: phones' pixel ratio (× 1.4 on a sharp screen); desktops are capped lower — render/frame-pace.js pixelRatioFor
   low: { pixel: 0.75, shadows: false, far: 220, shadowSize: 0, shadowBox: 40, soft: false, trees: 0.55, decor: 0.4 },
-  medium: { pixel: 1, shadows: true, far: 300, shadowSize: 1024, shadowBox: 42, soft: false, trees: 0.85, decor: 0.75 },
+  // shadowEvery (P3b 2026-12-06): the sun's shadow map drawn every Nth frame (Medium: every second frame = 30 a second at
+  // the default limit; it cost ~0.4-0.8 ms of a ~5.5 ms Medium frame here, whatever cast into it)
+  medium: { pixel: 1, shadows: true, far: 300, shadowSize: 1024, shadowBox: 42, soft: false, trees: 0.85, decor: 0.75, shadowEvery: 2 },
   high: { pixel: 1.5, shadows: true, far: 380, shadowSize: 4096, shadowBox: 80, soft: true, trees: 1, decor: 1 },   // wider shadow reach instead of cascades (CSM replaces material hooks + one pass per cascade)
 };
 // a warm late-morning: the sun's direction (towards it), its colour, and the sky's three bands; fog = the horizon band
@@ -132,7 +134,7 @@ export function createView(canvas, { quality = 'medium', renderScale = 'auto', a
     scene.environment = rt.texture; scene.environmentIntensity = TONE.envLight;
     pm.dispose();
   }
-  let shadowBox = 42, clock = 0, post = null;
+  let shadowBox = 42, clock = 0, post = null, shadowN = 0;
   const ORIGIN = new THREE.Vector3(), snap = new THREE.Vector3(), lightSpace = new THREE.Matrix4(), inv = new THREE.Matrix4();
 
   const view = {
@@ -151,6 +153,7 @@ export function createView(canvas, { quality = 'medium', renderScale = 'auto', a
       view.quality = q in QUALITY ? q : 'medium';
       renderer.setPixelRatio(view.pixelRatio());     // desktop Low / Medium at most 1 picture pixel per screen pixel (frame-pace.js)
       renderer.shadowMap.enabled = Q.shadows;
+      view.shadowEvery = Q.shadowEvery || 1; renderer.shadowMap.autoUpdate = view.shadowEvery <= 1; renderer.shadowMap.needsUpdate = true;
       sun.castShadow = Q.shadows;
       if (Q.shadows) { sun.shadow.mapSize.set(Q.shadowSize, Q.shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; }
       shadowBox = Q.shadowBox * (1 + 0.7 * (view.lookFx.shadows || 0));   // the Look's soft long shadows reach further …
@@ -226,11 +229,16 @@ export function createView(canvas, { quality = 'medium', renderScale = 'auto', a
      * (shared/shader-warm.js; lag reports #245 / #261). → Promise of { materials, depth, ms }
      */
     warm(obj = scene, opts = {}) { return warmShaders(renderer, obj, { camera, scene, into: [post ? 'target' : 'screen'], ...opts }); },
+    /** P3b: the shadow map is drawn every this-many frames (QUALITY.shadowEvery; 1 = every frame, three.js's own way). */
+    shadowEvery: 1,
     shakeOffset: null,                                // the spell kit's camera shake (play.js sets it; zero when Settings → Camera shake is off)
     render() {
       clock += 1 / 60; skyU.time.value = clock; ATMOS.tick(clock); view.applyLook(view.tuning); view.afterLook?.(); view.afterWeather?.();   // afterLook: region looks + effect zones (render/zones.js) on top of the tuning numbers; afterWeather: the weather's gloom / fog / lightning (render/weather.js) last
       texKeep.tick();
       const sh = view.shakeOffset; if (sh) camera.position.addScaledVector(sh, 1.4);
+      // P3b: a held shadow map keeps the light's matrix of the frame it was drawn, so still things stay put; a moving
+      // person's shadow steps at half the frame rate
+      if (view.shadowEvery > 1) { renderer.shadowMap.autoUpdate = false; if (++shadowN >= view.shadowEvery) { shadowN = 0; renderer.shadowMap.needsUpdate = true; } }
       if (post) { post.sun(sunDir); post.render(); } else renderer.render(scene, camera);
       if (sh) camera.position.addScaledVector(sh, -1.4);
     },

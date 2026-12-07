@@ -1352,7 +1352,30 @@ Measured (`tests/lod-check.mjs` → `shots/tabard-lod/`, Medium, both bodies):
 
 The fade takes 17 frames at 60 a second; no shader is built during any fade (lod-check counts the programs); a gear change while far goes back to near at once and the far mesh is rebuilt. Low tier (25 m): same checks pass. Oathwild numbers: prototypes/oathwild/README.md "Far-away people".
 
-Weak spots: the far mesh is a still copy (a cape or long hair does not swing past 30 m; the clip still plays); up close
+**Far capes and hair sway (P3b, 2026-12-06)** — the far mesh was a still copy, so a cape or long hair froze in shape past
+the line. Now each far point carries a sway weight (vertex attribute `tbSway`, worked out when the far mesh is built: 0 on
+the body; down a cape / cloak / hanging piece — anything under a cloth or `hang` holder — from 0 at its top to 1 at its
+hem, `swayWeight`; hair from 4 cm under the Head bone in proportion to how far it hangs, `hairSwayWeight`, so a
+shoulder-length cut and a long braid swing through the same angle; carried through the clustering as the mean). The far
+material's vertex shader moves weighted points by one offset a person (`createSway` in `lod-core.js`, once a frame on
+the CPU while far or fading): the hem trails behind the body's speed on a damped spring (0.09 m per m/s, at most 0.38 m,
+lifted by a third), swings on past the body when the person stops or turns, settles, and flutters sideways a little
+faster the faster they go; walking backwards drops most of the trail (no cape through the legs); a teleport or a gap
+restarts it. Same draw, one float a point, a few shader lines (the far shader is still one program, warmed as before).
+Also in P3b: the far mesh is built only after ~0.4 s (24 frames) of near updates since the last change, so the cloth and
+hair have settled (a body made far away or re-dressed while far froze a cape in its flat drawn shape, sticking out
+behind); far meshes are culled when out of view (a sphere round the bind pose + 0.8 m; they were always drawn); and on
+the frames a far person's clip does not step (every second frame) its bones are not sent to the graphics card again —
+the far mesh keeps the bind inverse of the last upload, so the body still moves and turns smoothly (`LOD_HOLD`).
+Checks: `tests/lod.test.js` (weights, the spring: still / trail / swing past / settle / backwards / teleport / 20 vs 60
+frames a second, clustering keeps the weight); `tests/lod-check.mjs` now adds the ranger (cape) set and checks the
+swaying points (cape 150-194, long hair 59-81, none under a helm), 0.41 m of trail after a second at 5 m/s, 0.002 m once
+standing, and side pictures standing / running (`shots/tabard-lod/lod_<set>_<body>.png`). Cost: the crowd page with the
+far LOD from 8 m (`?tab=crowd&n=48&outfits=repeat&lod=8`, `&sway=0` = still copies; `tests/crowd-measure.mjs --p3b`,
+3 runs each): 297 draws both, frame 8.56 → 8.61 ms (noise), the whole far update per person 0.03-0.06 ms CPU.
+
+Weak spots: the far mesh's sway is one offset per person (no wind gusts, no per-strand motion), and its shadow (High
+casts people's shadows to ~48 m) does not sway; up close
 the clustering leaves rough edges and the eyes are gone (never seen at 25-35 m); a far mesh is built in one go
 (7-13 ms here, the first ~22 ms; maybe 2-3x on a slow PC; once per person when they first pass the line, then kept).
 

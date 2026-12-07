@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-07-together",
+      "date": "2026-12-07",
+      "title": "Play with friends",
+      "items": [
+        "Play with friends: up to four heroes in one party. Choose Play with friends on the title screen, start a party and share its four-letter code, the invite link or the QR code (there is a big one for a friend across the room). Friends join with the code, the link, or a party they were in lately.",
+        "Everyone in a party shares one world: the same town, the same fields and the same dungeons, built the same for all of you. The party's leader chooses where it goes — the cellar door, a road, a waystone or the world map take the whole party at once.",
+        "Your loot is your own: what drops for you is rolled for your hero and only you see it, so nobody fights over an item. The gold of a kill is split between the heroes near it, and everyone near a fight shares its experience. Quest kills count for the whole party.",
+        "Monsters grow tougher for each friend in the party (more health, a little more damage), so a full party still has a fight on its hands.",
+        "Party frames show each friend's face (their real hero, in the gear they wear), their health and mana, and their name over their head. A small badge shows the party code and your connection; tap it for the party window.",
+        "If your connection drops, or you reload the page, you walk straight back into your party with your hero. Fall in a party and you rise at the way in after a moment, so the party stays together.",
+        "Playing alone is exactly as before."
+      ]
+    },
+    {
       "id": "2026-12-07-act-one",
       "date": "2026-12-07",
       "title": "The rest of the Greywater Reach",

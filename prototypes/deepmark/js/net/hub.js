@@ -97,6 +97,7 @@ export function createHub({ rules, D, data, now = () => Date.now(), rand = Math.
           case 'ready': R.ready(P.mid, m.no); break;
           case 'respawn': R.respawn(P.mid); break;
           case 'kick': R.kick(P.mid, m.id); break;
+          case 'dev': if (build === 'dev' || build === 'test') R.dev(P.mid, m.a); break;
           default: break;
         }
       },

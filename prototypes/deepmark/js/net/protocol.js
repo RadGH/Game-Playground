@@ -53,6 +53,7 @@ const MSGS = {
   respawn: [],
   kick: [['id', S, 16]],
   ping: [['at', N]],
+  dev: [['a', S, 12]],                       // dev / test servers only (browser checks): 'near' = next to a monster at 1 health, 'safe'
 };
 
 /** Parse and check one frame from a page → { msg } or { bad: reason }. */
@@ -79,7 +80,7 @@ export function parseFrame(text) {
 }
 
 /** Per-type rate limits: tokens a second and a burst. Inputs come 20 a second (+ slack for a catch-up burst). */
-const RATES = { in: [30, 60], char: [2, 6], go: [1, 3], ready: [2, 4], ping: [2, 4], hello: [1, 3], create: [0.5, 3], join: [1, 4], leave: [1, 3], respawn: [1, 3], kick: [1, 3] };
+const RATES = { in: [30, 60], char: [2, 6], go: [1, 3], ready: [2, 4], ping: [2, 4], hello: [1, 3], create: [0.5, 3], join: [1, 4], leave: [1, 3], respawn: [1, 3], kick: [1, 3], dev: [2, 6] };
 export function createBuckets(now = () => Date.now()) {
   const Bk = new Map();
   return {

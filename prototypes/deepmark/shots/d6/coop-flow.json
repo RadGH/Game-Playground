@@ -1,0 +1,166 @@
+{
+ "checks": [
+  {
+   "what": "the room server answers on 8710",
+   "ok": true
+  },
+  {
+   "what": "A started a party (FRFD)",
+   "ok": true
+  },
+  {
+   "what": "B is in A's party; A leads",
+   "ok": true
+  },
+  {
+   "what": "both in the same town (Millbridge — A's world, not B's own)",
+   "ok": true
+  },
+  {
+   "what": "each sees the other hero",
+   "ok": true
+  },
+  {
+   "what": "A's party frame for B with a portrait (Tester)",
+   "ok": true
+  },
+  {
+   "what": "the connection pill shows the code and the ping",
+   "ok": true
+  },
+  {
+   "what": "A saw B walk (6.5 m)",
+   "ok": true
+  },
+  {
+   "what": "B at the cellar door: told the leader chooses",
+   "ok": true
+  },
+  {
+   "what": "both in the same cellar (The Flooded Cellars, seed 13915)",
+   "ok": true
+  },
+  {
+   "what": "both heroes killed monsters next to each other (desktop 1, phone 1)",
+   "ok": true
+  },
+  {
+   "what": "each page was sent its own drops (desktop 3 drops / 1 items, phone 4 / 4)",
+   "ok": true
+  },
+  {
+   "what": "no item was sent to both (personal loot)",
+   "ok": true
+  },
+  {
+   "what": "the desktop's floor holds only its own items (1 on the floor)",
+   "ok": true
+  },
+  {
+   "what": "B earned experience in the party (445)",
+   "ok": true
+  },
+  {
+   "what": "B reloaded and walked back into the party's cellar (The Flooded Cellars)",
+   "ok": true
+  },
+  {
+   "what": "A still has B in the party",
+   "ok": true
+  },
+  {
+   "what": "the leader took everyone back to Millbridge",
+   "ok": true
+  },
+  {
+   "what": "B left; A sees the party of one",
+   "ok": true
+  },
+  {
+   "what": "desktop: 0 errors",
+   "ok": true
+  },
+  {
+   "what": "phone: 0 errors",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "bMovedSeenByA": 6.5,
+  "monstersSeen": [
+   11,
+   11
+  ],
+  "drops": {
+   "desktop": [
+    {
+     "gold": 5,
+     "items": [],
+     "at": [
+      148.96,
+      49.95
+     ]
+    },
+    {
+     "gold": 6,
+     "items": [
+      "idj6qpx"
+     ],
+     "at": [
+      151.47,
+      49.92
+     ]
+    },
+    {
+     "gold": 5,
+     "items": [],
+     "at": [
+      150,
+      48.94
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "gold": 5,
+     "items": [],
+     "at": [
+      148.96,
+      49.95
+     ]
+    },
+    {
+     "gold": 6,
+     "items": [
+      "t7xiz3v"
+     ],
+     "at": [
+      151.47,
+      49.92
+     ]
+    },
+    {
+     "gold": 5,
+     "items": [
+      "idem9ac"
+     ],
+     "at": [
+      150,
+      48.94
+     ]
+    },
+    {
+     "gold": 9,
+     "items": [
+      "i32dnf6",
+      "t9pyoh9"
+     ],
+     "at": [
+      151.94,
+      46.72
+     ]
+    }
+   ]
+  }
+ }
+}

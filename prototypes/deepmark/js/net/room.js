@@ -68,7 +68,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     const heroLevel = Math.max(1, ...[...members.values()].map(m => m.char.level || 1));
     if (spec.kind !== 'town') {
       const r = spec.kind === 'dungeon' ? populateDungeon(world, D, S, { heroLevel, party: members.size }) : populateFields(world, D, S, { heroLevel, party: members.size, named: p.named });
-      p.bossId = r.bossId; p.monsters = r.monsters; p.bossLevel = r.bossId ? world.units.get(r.bossId)?.level || 1 : 1;
+      p.bossId = r.bossId; p.monsters = r.monsters; p.bossLevel = r.bossId ? world.units.get(r.bossId)?.level || 1 : 1; p.bossName = r.bossId ? world.units.get(r.bossId)?.name || null : null;
       if (p.bossId) p.fight = runBossFight({ world, rules, D, walk: S.walk, bossId: p.bossId, heroes: () => [...members.keys()].map(id => world.units.get(id)), scale: D.world.packScale.normal, on: bossTell(p) });
     }
     return p;
@@ -191,6 +191,18 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     respawnPlayer(place.world, id, [at.x, at.z]);
     u.safeUntil = place.world.t + D.world.spawnSafety.graceSeconds;
   }
+  /** Dev / test servers only (the browser checks): stand next to the nearest live monster and leave it at 1 health; or be safe. */
+  function dev(id, a) {
+    const W = place?.world, u = W?.units.get(id); if (!u) return;
+    if (a === 'safe') { u.safeUntil = 1e9; return; }
+    if (a === 'near') {
+      let best = null, bd = 1e9;
+      for (const m of W.units.values()) { if (m.kind !== 'monster' || !m.alive || m.id === place.bossId) continue; const d = Math.hypot(m.x - u.x, m.z - u.z); if (d < bd) { bd = d; best = m; } }
+      if (!best) return;
+      const s = place.S.walk.standAt(best.x + 1.4, best.z + 0.6);
+      u.x = s.x; u.z = s.z; best.hp = 1; u.safeUntil = W.t + 8;
+    }
+  }
   function kick(id, who) { if (id !== leader || who === id || !members.has(who)) return false; send(who, { t: 'left', why: 'kicked' }); remove(who, 'kicked'); return true; }
 
   // ------------------------------------------------------------------ the step
@@ -275,7 +287,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     for (const m of members.values()) {
       const bl = bossLoot(rules, D, m.char, e.def, place.bossLevel || 1, W.rng);
       if (!bl || (!bl.items?.length && !bl.gold)) continue;
-      send(m.id, { t: 'drops', at: [r2(e.at[0]), r2(e.at[1])], gold: bl.gold || 0, items: bl.items || [], boss: true, guaranteed: bl.guaranteed ? { name: bl.guaranteed.name, rarity: bl.guaranteed.rarity || 'rare' } : null, spread: 1.4 });
+      send(m.id, { t: 'drops', at: [r2(e.at[0]), r2(e.at[1])], gold: bl.gold || 0, items: bl.items || [], boss: true, from: place.bossName, guaranteed: bl.guaranteed ? { name: bl.guaranteed.name, rarity: bl.guaranteed.rarity || 'rare' } : null, spread: 1.4 });
     }
   }
 
@@ -315,6 +327,8 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
   }
   function near(e, cx, cz, id) {
     if (e.t === 'xp') return e.who === id;
+    // a boss's or a named elite's fall is told to the whole party wherever they stand (quest credit is shared)
+    if (e.t === 'death' && (e.who === place.bossId || place.named.has(e.who))) return true;
     for (const k of ID_KEYS) if (e[k] === id) return true;
     const W = place.world;
     const at = Array.isArray(e.at) ? e.at : null;
@@ -332,7 +346,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
   }
 
   return {
-    code, info, add, remove, away, back, setChar, go, ready, input, respawn, kick, step,
+    code, info, add, remove, away, back, setChar, go, ready, input, respawn, kick, dev, step,
     size: () => members.size, has: id => members.has(id), leader: () => leader, place: () => place,
     status: () => ({ code, players: members.size, place: place ? { no: place.no, kind: place.spec.kind, zone: place.spec.zone, started: place.started, monsters: [...place.world.units.values()].filter(u => u.kind === 'monster' && u.alive).length } : null }),
     member: id => members.get(id) || null,

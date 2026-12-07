@@ -28,7 +28,8 @@ import { xpToReach } from '../../../oathwild/js/rules/levels.js';
 import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 import { startDescent } from './play.js';
 import { startTown } from './town.js';
-import { startFields, walkInText } from './fields.js';
+import { startFields, walkInText, fieldsOpen, loadFieldsData } from './fields.js';
+import { createParty } from './party.js';
 import { ensureTrip, afterDescent, questState } from '../rules/journey.js';
 import { createLagMeter } from '../../../oathwild/js/client/lagmeter.js';
 import { createHud } from './hud.js';
@@ -233,6 +234,7 @@ function title() {
       <div class="dm-title-buttons">
         ${s ? `<button type="button" class="dm-btn dm-main dm-big" data-act="continue">Continue <small>${esc(s.name)} · level ${fmt(s.level)}</small></button>` : ''}
         <button type="button" class="dm-btn ${s ? '' : 'dm-main '}dm-big" data-act="new">New hero</button>
+        <button type="button" class="dm-btn dm-big" data-act="together">Play with friends <small>a party of up to four</small></button>
       </div>
       <div class="dm-title-small"><span data-slot="news"></span><button type="button" class="dm-btn dm-small" data-act="credits">Credits</button><button type="button" class="dm-btn dm-small" data-act="menu">☰ Menu</button></div>
     </div></section>`;
@@ -292,6 +294,7 @@ screens.addEventListener('click', async e => {
   if (b.dataset.sex) { pick.sex = b.dataset.sex; pick.name = NAMES[pick.sex][pick.face % 8]; create.redraw(); return; }
   const act = b.dataset.act;
   if (act === 'new') create();
+  else if (act === 'together') app.party.lobby();
   else if (act === 'continue') { const s = saved(); if (s) enterTown(s, 'new'); }
   else if (act === 'back') title();
   else if (act === 'face') { pick.face++; create.redraw(); }
@@ -301,6 +304,8 @@ screens.addEventListener('click', async e => {
     if (saved() && !(await ask({ title: 'Start a new hero?', text: `${saved().name} stays saved only until this new hero is saved over it.`, ok: 'Start the new hero' }))) return;
     const c = previewChar(); c.name = (pick.name || 'Hero').trim() || 'Hero';
     newHero(c);
+    // (an invite link opened before there was a hero: the new hero goes straight into that party)
+    if (params.get('party')) { app.char = c; saveHero(); if (app.party.resume(c)) return; }
     enterTown(c, 'new');
   }
 });
@@ -316,7 +321,7 @@ let descentN = 0, going = false;
  * Leave wherever the hero is and arrive somewhere new behind the loading screen: everything that builds a shader, a
  * body or a picture happens behind it; the sim waits (reports #277 / #278).
  */
-async function go(char, { title: head, first, start }) {
+async function go(char, { title: head, first, start, worldSeed = null, net = null, open = null }) {
   if (going) return;
   going = true;
   setMode('loading');
@@ -329,7 +334,9 @@ async function go(char, { title: head, first, start }) {
   app.play?.dispose(); app.play = null;
   app.char = char;
   ensureTrip(char, TOWN);
-  app.worldSeed = char.dm.worldSeed || 1;
+  app.worldSeed = worldSeed || char.dm.worldSeed || 1;   // (a party: the room's world — its leader's town and roads)
+  app.netPlace = net;                                     // (a party: the room's place message + the line; null alone)
+  app.netOpen = open;
   try {
     app.play = await start(say);
   } catch (err) {
@@ -373,15 +380,16 @@ async function descend(char, owner = 'millbridge') {
   await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
-app.enterCellar = () => { if (app.play?.S.kind === 'town') descend(app.char, 'millbridge'); };
+app.enterCellar = () => { if (app.play?.S.kind !== 'town') return; if (app.party.route({ kind: 'dungeon', zone: 'millbridge' })) return; descend(app.char, 'millbridge'); };
 /** A zone's own dungeon from out in the open (round D4: the barrow mound in the Mill Fields). */
-app.enterDungeon = owner => { if (app.play?.S.kind === 'fields' && !going) descend(app.char, owner); };
+app.enterDungeon = owner => { if (app.play?.S.kind !== 'fields' || going) return; if (app.party.route({ kind: 'dungeon', zone: owner })) return; descend(app.char, owner); };
 /**
  * Out to an outdoor zone (round D3 the Mill Fields, D4 Rookwood): arrive = 'town' (its near end, walking on from the place
  * before), 'east' (its far end, walking back from the place after), 'waystone', 'barrow' (climbing out of its dungeon).
  */
 app.toZone = async (zone = 'mill-fields', arrive = 'town') => {
   if (!app.play || going) return;
+  if (app.party.inRoom()) { const F = await loadFieldsData(); app.party.route({ kind: 'fields', zone, arrive, open: fieldsOpen(D, app.char, F) }); return; }
   const name = zoneOf(D, zone)?.name || 'The wilds';
   await go(app.char, { title: name, first: walkInText(zone), start: say => startFields(app, { char: app.char, zone, arrive, progress: say }) });
   if (app.play) app.toast(app.play.place.arriveWhy || name, 'place', 2600);
@@ -399,12 +407,13 @@ app.useWaystone = () => {
 app.travelTo = id => {
   if (!app.play || going) return;
   app.cue('waystone.travel');
-  if (id === 'millbridge') { if (app.play.S.kind === 'town') return; app.toTown('waystone', { asked: true }); return; }
+  if (id === 'millbridge') { if (app.play.S.kind === 'town') return; if (app.party.inRoom()) { app.party.route({ kind: 'town', arrive: 'back' }); return; } app.toTown('waystone', { asked: true }); return; }
   app.toZone(id, 'waystone');
 };
 /** Back up to Millbridge: how = 'died' | 'cleared' | 'left' (a cellar or the fields), 'fields' (walked back), 'waystone'. */
 app.toTown = async (how = 'left', { asked = false } = {}) => {
   const P = app.play; if (!P || (P.S.kind !== 'dungeon' && P.S.kind !== 'fields') || going) return;
+  if (app.party.inRoom()) return partyHome(P, how, asked);
   if (P.S.kind === 'fields') {
     if (how === 'left' && !asked && !(await ask({ title: 'Return to Millbridge?', text: 'You walk back along the road. The packs out here will be back next time. You keep everything you carry.', ok: 'Return to Millbridge' }))) return;
     if (how === 'died') { const r = afterDescent(app.char, TOWN, { died: true }); if (app.char.dm.trip) app.char.dm.trip.flask = null; await enterTown(app.char, r.arrive, r.lines); return; }
@@ -425,6 +434,18 @@ app.toTown = async (how = 'left', { asked = false } = {}) => {
   if (how === 'died' && app.char.dm.trip) app.char.dm.trip.flask = null;
   await enterTown(app.char, r.arrive, r.lines);
 };
+/**
+ * In a party (round D6): rising after a fall is at the place's way in (the party stays together); the way back is the
+ * leader's choice like every other way — out of a zone's dungeon to that zone, otherwise to Millbridge.
+ */
+async function partyHome(P, how, asked) {
+  if (how === 'died') { app.party.respawn(); return; }
+  if (!app.party.isLeader()) { app.party.route({}); return; }
+  const out = P.S.kind === 'dungeon' && P.S.owner && P.S.owner !== 'millbridge' && zoneOf(D, P.S.owner) ? P.S.owner : null;
+  if (how === 'left' && !asked && !(P.S.kind === 'dungeon' && P.S.cleared) && !(await ask({ title: `Take the party back to ${out ? zoneOf(D, out).name : 'Millbridge'}?`, text: 'Everyone in the party comes with you. You all keep everything you carry.', ok: 'Lead them back' }))) return;
+  if (out) { const F = await loadFieldsData(); app.party.route({ kind: 'fields', zone: out, arrive: 'barrow', open: fieldsOpen(D, app.char, F) }); return; }
+  app.party.route({ kind: 'town', arrive: P.S.kind === 'fields' && P.place.zoneId === 'mill-fields' && how !== 'waystone' ? 'fields' : 'back' });
+}
 /** What a zone's cleared dungeon opens, said as you climb out (round D4 the barrow, D5 the caves and the keep). */
 const CLEARED_SAYS = {
   'mill-fields': 'The barrow is quiet. The farmers can cut a way through the fallen trees to Rookwood now.',
@@ -446,6 +467,7 @@ function menu() {
         ${inPlay ? `<button type="button" class="dm-btn dm-main" data-m="resume">${app.play?.S.kind === 'town' ? 'Back to town' : 'Back to the fight'}</button>` : ''}
         ${inPlay ? `<button type="button" class="dm-btn" data-m="map">World map <kbd>${esc(app.hint('map'))}</kbd></button>` : ''}
         ${inPlay ? `<button type="button" class="dm-btn" data-m="quests">Quests <kbd>${esc(app.hint('quests'))}</kbd></button>` : ''}
+        ${inPlay && app.party.inRoom() ? `<button type="button" class="dm-btn" data-m="party">Party · ${esc(app.party.room.code)}</button>` : ''}
         <button type="button" class="dm-btn" data-m="news">What's new</button>
         <button type="button" class="dm-btn" data-m="settings">Settings</button>
         <button type="button" class="dm-btn" data-m="controls">Controls</button>
@@ -492,6 +514,7 @@ document.addEventListener('click', async e => {
   const k = m.dataset.m;
   if (k === 'resume') windows.closeAll();
   else if (k === 'news') news.open();
+  else if (k === 'party') { windows.closeAll(); app.party.open(); }
   else if (k === 'map') { windows.closeAll(); app.map(); }
   else if (k === 'quests') { windows.closeAll(); app.quests(); }
   else if (k === 'settings') settingsWin();
@@ -500,7 +523,7 @@ document.addEventListener('click', async e => {
   else if (k === 'lag') { windows.closeAll(); app.lagReport(); }
   else if (k === 'credits') credits.open();
   else if (k === 'town') { windows.closeAll(); app.toTown('left'); }
-  else if (k === 'leave') { windows.closeAll(); ambience(null); saveHero(); app.play?.dispose(); app.play = null; title(); }
+  else if (k === 'leave') { windows.closeAll(); ambience(null); saveHero(); if (app.party.inRoom()) app.party.net.leave(); app.play?.dispose(); app.play = null; app.netPlace = null; title(); }
 });
 app.menu = menu;
 
@@ -638,6 +661,7 @@ function frame(now) {
     P.frame(dt);
     app.lag?.mid();
     app.hud.update(dt);
+    app.party.update(dt);
     app.lootCard.update();
     app.lag?.end();
   } else if (app.mode === 'create' || app.mode === 'title') {
@@ -657,10 +681,22 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
+// ------------------------------------------------------------------ playing together (round D6)
+app.saved = saved;
+app.party = createParty(app, {
+  screens, windows, setMode, title, create, go, saveHero, TOWN, D,
+  starts: {
+    town: (char, spec, say) => startTown(app, { char, arrive: spec.arrive || 'back', progress: say }),
+    fields: (char, spec, say) => startFields(app, { char, zone: spec.zone, arrive: spec.arrive || 'town', progress: say }),
+    dungeon: (char, spec, say) => startDescent(app, { char, zone: spec.zone, n: 0, seed: spec.seed, progress: say }),
+    home: () => { app.netPlace = null; going = false; enterTown(app.char || saved(), 'back'); },
+  },
+});
+
 // ------------------------------------------------------------------ for tests and Claude's game eye
 window.deepmark = app;
 window.gameEye = {
-  state: () => ({ screen: app.mode, mode: app.mode, device: app.device, windows: [...document.querySelectorAll('.uk-win')].map(w => w.getAttribute('aria-label')), play: app.play?.state() || null, portraits: { ...app.portraits.stats } }),
+  state: () => ({ screen: app.mode, mode: app.mode, device: app.device, party: app.party.state(), windows: [...document.querySelectorAll('.uk-win')].map(w => w.getAttribute('aria-label')), play: app.play?.state() || null, portraits: { ...app.portraits.stats } }),
   app,
 };
 document.getElementById('boot').remove();
@@ -675,4 +711,6 @@ if (params.get('go') && params.get('cls')) {
     app.char = c; go(c, { title: zoneOf(D, zone).name, first: 'Walking out', start: say => startFields(app, { char: c, zone, arrive: params.get('at') || 'town', progress: say }) });
   }
   else descend(c);
-} else title();
+} else if (!(saved() && app.party.resume(saved()))) {
+  if (params.get('party') && !saved()) { create(); app.toast('Make a hero, then you join your friends\' party.', 'place', 4200); } else title();
+}

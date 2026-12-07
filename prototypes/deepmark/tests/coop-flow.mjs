@@ -1,0 +1,162 @@
+// Deepmark round D6 in two browsers at once: a desktop page starts a party from the lobby, a phone page joins it with the
+// invite link (?party=CODE); both stand in Millbridge and see each other (party frames with portraits, names, the pill);
+// the leader uses the cellar door and both go down into the SAME cellar; each kills a monster next to the other and each
+// finds their OWN drops; the phone reloads mid-dungeon and walks straight back into the party and the same cellar; a
+// non-leader's door is refused politely; the leader leads everyone back up. Fails on any console error on either page.
+// Starts the room server itself on 8710 when none is running (and stops it). Pictures in shots/d6/.
+//   node prototypes/deepmark/tests/coop-flow.mjs
+// Takes the machine-wide heavy-job lock through the Playwright hook (one browser, two pages).
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const OUT = fileURLToPath(new URL('../shots/d6/', import.meta.url)); mkdirSync(OUT, { recursive: true });
+const BASE = 'http://localhost:8401/prototypes/deepmark/index.html';
+const results = { checks: [], numbers: {} };
+let bad = false;
+const check = (ok, what) => { results.checks.push({ what, ok: !!ok }); console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) bad = true; };
+
+// the room server (a dev build, so the test's 'dev' helper works)
+let server = null;
+const up = async () => { try { return (await fetch('http://127.0.0.1:8710/healthz')).ok; } catch { return false; } };
+if (!(await up())) {
+  server = spawn(process.execPath, [fileURLToPath(new URL('../server/main.mjs', import.meta.url)), '--port', '8710', '--build', 'test'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  server.stdout.on('data', d => { if (/step-failed/.test(String(d))) console.log('[server]', String(d).trim()); });
+  server.stderr.on('data', d => console.log('[server!]', String(d).trim()));
+  for (let i = 0; i < 80 && !(await up()); i++) await new Promise(r => setTimeout(r, 250));
+}
+check(await up(), 'the room server answers on 8710');
+
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
+const DEV = {
+  desktop: { viewport: { width: 1600, height: 860 }, deviceScaleFactor: 1 },
+  phone: { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+};
+async function pageOf(dev) {
+  const ctx = await browser.newContext(DEV[dev]);
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource|favicon|games\.radgh\.com\/api/.test(m.text())) page.errors.push(m.text()); });
+  page.dev = dev;
+  return page;
+}
+const play = (p, kind) => p.waitForFunction(k => { const s = window.gameEye?.state(); return s?.mode === 'play' && window.deepmark.play?.started() && (!k || s.play?.kind === k); }, kind, { timeout: 300000 });
+const st = p => p.evaluate(() => window.gameEye.state());
+const shot = (p, n) => p.screenshot({ path: `${OUT}${p.dev}-${n}.png` });
+const devAct = (p, a) => p.evaluate(a => window.deepmark.party.net.send({ t: 'dev', a }), a);
+
+try {
+  const A = await pageOf('desktop'), B = await pageOf('phone');
+  // each makes a hero (solo into Millbridge once: the hero is saved), then A goes to the title → Play with friends
+  await A.goto(`${BASE}?go=town&cls=warrior&town=7&lvl=3`); await play(A, 'town');
+  await B.goto(`${BASE}?go=town&cls=mage&town=11&lvl=3`); await play(B, 'town');
+  await A.goto(BASE);
+  await A.waitForSelector('[data-act=together]');
+  await A.click('[data-act=together]');
+  await A.waitForSelector('.dm-lobby [data-pa=create]:not([disabled])', { timeout: 20000 });
+  await shot(A, '01-lobby');
+  await A.click('[data-pa=create]');
+  await play(A, 'town');
+  const code = (await st(A)).party.code;
+  check(/^[A-Z]{4}$/.test(code || ''), `A started a party (${code})`);
+  // B joins with the invite link
+  await B.goto(`${BASE}?party=${code}`);
+  await play(B, 'town');
+  await A.waitForFunction(() => window.gameEye.state().party.members.length === 2, null, { timeout: 20000 });
+  const sa = await st(A), sb = await st(B);
+  check(sb.party.code === code && !sb.party.leader && sa.party.leader, 'B is in A\'s party; A leads');
+  check(sa.play.name === sb.play.name, `both in the same town (${sa.play.name} — A's world, not B's own)`);
+  await A.waitForTimeout(1500);
+  const seen = await A.evaluate(() => [...window.deepmark.play.S.units.values()].filter(u => u.info.k === 'player' && u.id !== 'hero').length);
+  const seenB = await B.evaluate(() => [...window.deepmark.play.S.units.values()].filter(u => u.info.k === 'player' && u.id !== 'hero').length);
+  check(seen === 1 && seenB === 1, 'each sees the other hero');
+  const frameA = await A.evaluate(() => { const f = document.querySelector('.dm-pframe'); const c = f?.querySelector('canvas'); return f && { name: f.querySelector('b').textContent, pic: c.width > 8 && !!c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] }; });
+  check(frameA?.pic, `A's party frame for B with a portrait (${frameA?.name})`);
+  check(await A.$eval('.dm-netpill', e => !e.hidden && /\d+ ms/.test(e.textContent)), 'the connection pill shows the code and the ping');
+  // B walks a little (keys on the phone: the stick is tested by the solo flows) — A sees B move
+  const bx0 = await A.evaluate(() => { const u = [...window.deepmark.play.S.units.values()].find(u => u.info.k === 'player' && u.id !== 'hero'); return [u.x, u.z]; });
+  await B.evaluate(() => { window.deepmark.play.input.stick = { x: 1, z: 0 }; });
+  await B.waitForTimeout(1200);
+  await B.evaluate(() => { window.deepmark.play.input.stick = null; });
+  await A.waitForTimeout(700);
+  const bx1 = await A.evaluate(() => { const u = [...window.deepmark.play.S.units.values()].find(u => u.info.k === 'player' && u.id !== 'hero'); return [u.x, u.z]; });
+  const moved = Math.hypot(bx1[0] - bx0[0], bx1[1] - bx0[1]);
+  results.numbers.bMovedSeenByA = Math.round(moved * 10) / 10;
+  check(moved > 1.5, `A saw B walk (${results.numbers.bMovedSeenByA} m)`);
+  await shot(A, '02-town-together'); await shot(B, '02-town-together');
+  // the Party window: code, QR, link
+  await A.evaluate(() => window.deepmark.party.open());
+  await A.waitForSelector('.uk-win.dm-partywin .dm-pw-qr svg', { timeout: 15000 });
+  await shot(A, '03-party-window');
+  await A.evaluate(() => window.deepmark.windows.closeAll());
+  // B tries the cellar door: refused (A leads)
+  await B.evaluate(() => window.deepmark.enterCellar());
+  await B.waitForTimeout(600);
+  check((await st(B)).play.kind === 'town', 'B at the cellar door: told the leader chooses');
+  // A uses the cellar door: both go down into the same cellar
+  await A.evaluate(() => window.deepmark.enterCellar());
+  await play(A, 'dungeon'); await play(B, 'dungeon');
+  const da = await st(A), db = await st(B);
+  check(da.play.name === db.play.name && da.play.seed === db.play.seed, `both in the same cellar (${da.play.name}, seed ${da.play.seed})`);
+  const mA = await A.evaluate(() => window.deepmark.play.state().monsters), mB = await B.evaluate(() => window.deepmark.play.state().monsters);
+  results.numbers.monstersSeen = [mA, mB];
+  await shot(A, '04-cellar'); await shot(B, '04-cellar');
+  // a fight: each in turn stands by a monster at 1 health (dev helper) with the other close, and strikes it — until both
+  // pages have been sent drops (personal loot: every page records the drops the server sends it, only to it)
+  for (const p of [A, B]) await p.evaluate(() => { window.__drops = []; window.deepmark.party.net.on('drops', m => window.__drops.push({ gold: m.gold, items: (m.items || []).map(i => i.id), at: m.at })); });
+  const kills = { desktop: 0, phone: 0 };
+  for (let round = 0; round < 10; round++) {
+    const [P, O] = round % 2 ? [B, A] : [A, B];
+    await devAct(P, 'near'); await P.waitForTimeout(500);
+    await devAct(O, 'safe'); await devAct(P, 'safe');
+    // the other hero comes close too (it shares the kill)
+    const k0 = await P.evaluate(() => window.deepmark.play.S.killed);
+    await P.evaluate(() => { const Pl = window.deepmark.play; let best = null, bd = 9; for (const u of Pl.world.units.values()) { if (u.kind !== 'monster' || !u.alive) continue; const d = Math.hypot(u.x - Pl.hero.x, u.z - Pl.hero.z); if (d < bd) { bd = d; best = u; } } if (best) { Pl.input.followTarget = best.id; Pl.S.target = best.id; } });
+    const ok = await P.waitForFunction(k0 => window.deepmark.play.S.killed > k0, k0, { timeout: 8000 }).then(() => true).catch(() => false);
+    if (ok) kills[P.dev]++;
+    await P.waitForTimeout(700);
+    const got = await Promise.all([A, B].map(p => p.evaluate(() => window.__drops.length)));
+    if (kills.desktop && kills.phone && got[0] && got[1]) break;
+  }
+  check(kills.desktop > 0 && kills.phone > 0, `both heroes killed monsters next to each other (desktop ${kills.desktop}, phone ${kills.phone})`);
+  const dA = await A.evaluate(() => window.__drops), dB = await B.evaluate(() => window.__drops);
+  results.numbers.drops = { desktop: dA, phone: dB };
+  const idsA = dA.flatMap(d => d.items), idsB = dB.flatMap(d => d.items);
+  check(dA.length > 0 && dB.length > 0, `each page was sent its own drops (desktop ${dA.length} drops / ${idsA.length} items, phone ${dB.length} / ${idsB.length})`);
+  check(!idsA.some(id => idsB.includes(id)), 'no item was sent to both (personal loot)');
+  const floorA = await A.evaluate(() => window.deepmark.play.drops.list().filter(d => d.item).map(d => d.item.id));
+  check(floorA.every(id => !idsB.includes(id)), `the desktop's floor holds only its own items (${floorA.length} on the floor)`);
+  const xp = await B.evaluate(() => window.deepmark.play.char.xp);
+  check(xp > 0, `B earned experience in the party (${xp})`);
+  await shot(A, '05-fight'); await shot(B, '05-fight');
+  // B's page reloads mid-dungeon: straight back into the party and the same cellar
+  const before = (await st(B)).play.name;
+  await B.reload();
+  await play(B, 'dungeon');
+  const after = await st(B);
+  check(after.party.code === code && after.play.name === before, `B reloaded and walked back into the party's cellar (${after.play.name})`);
+  await A.waitForFunction(() => window.gameEye.state().party.members.every(m => !m.away), null, { timeout: 20000 }).catch(() => {});
+  check((await st(A)).party.members.length === 2, 'A still has B in the party');
+  await shot(B, '06-back-after-reload');
+  // A leads the party back up
+  await A.evaluate(() => window.deepmark.toTown('left', { asked: true }));
+  await play(A, 'town'); await play(B, 'town');
+  check((await st(B)).play.kind === 'town', 'the leader took everyone back to Millbridge');
+  // B leaves the party: back to their own Millbridge, alone
+  await B.evaluate(() => { window.deepmark.party.net.leave(); });
+  await B.waitForTimeout(300);
+  await A.waitForFunction(() => window.gameEye.state().party.members.length === 1, null, { timeout: 15000 });
+  check(true, 'B left; A sees the party of one');
+  for (const p of [A, B]) check(!p.errors.length, `${p.dev}: 0 errors${p.errors.length ? ' — ' + p.errors.slice(0, 4).join(' | ') : ''}`);
+} catch (e) {
+  console.log('FAIL', e.message);
+  bad = true;
+} finally {
+  writeFileSync(`${OUT}coop-flow.json`, JSON.stringify(results, null, 1));
+  await browser.close();
+  if (server) server.kill();
+}
+console.log(bad ? 'coop-flow: FAILED' : 'coop-flow: all ok');
+process.exit(bad ? 1 : 0);

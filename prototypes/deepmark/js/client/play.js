@@ -27,6 +27,7 @@ import { createTopCamera, seeThrough, SEE } from './camera.js';
 import { createDrops } from './drops.js';
 import { createFoeLook } from './foes.js';
 import { createBossFight } from './bossfight.js';
+import { createRemote } from './netplay.js';
 import { bossLoot, fightOf } from '../rules/bosses.js';
 import { noteSlain } from '../rules/zones.js';
 import { wantsItem, wantsCaptive, noteFound, noteFreed } from '../rules/quests.js';
@@ -125,20 +126,28 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const heightAt = (x, z) => walk.y(x, z);
   const rk = await renderKit(app);
   const { actors, fx, moves } = rk;
-  const world = createWorld(rules, { seed: ((place.seed || 1) * 7919) >>> 0 });
-  if (place.safe) world.walkable = (x, z) => walk.walkable(x, z);
-  const start = [place.start.x, place.start.z];
+  // co-op (round D6): in a party the room server runs the place; the page keeps a mirror of its world (js/client/netplay.js)
+  // in the same shape, so everything below draws, aims and targets the same way solo and online
+  const NET = app.netPlace || null;
+  const remote = NET ? createRemote({ net: NET.net, walk, place: NET.msg, rules, char }) : null;
+  if (remote) await remote.first();
+  const world = remote ? remote.world : createWorld(rules, { seed: ((place.seed || 1) * 7919) >>> 0 });
+  if (place.safe && !remote) world.walkable = (x, z) => walk.walkable(x, z);
+  const start = remote?.hero ? [remote.hero.x, remote.hero.z] : [place.start.x, place.start.z];
   char.id = HERO;
-  const hero = addPlayer(world, char, { at: start, shrine: start });
+  const hero = remote ? remote.hero : addPlayer(world, char, { at: start, shrine: start });
   if (place.start.facing != null) hero.facing = place.start.facing;
   // the flask (round D2): the sips it held when you last stood somewhere
-  if (hero.potion && char.dm?.trip?.flask != null) hero.potion.left = Math.max(0, Math.min(hero.potion.max, char.dm.trip.flask));
-  const { bossId = null, monsters = 0 } = place.populate?.(world, hero) || {};
-  // a designed boss fight (round D5: phases, adds, the boss bar) when the boss has one (data/bosses.json)
-  const fight = bossId ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal }) : null;
-  /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds. */
+  if (!remote && hero.potion && char.dm?.trip?.flask != null) hero.potion.left = Math.max(0, Math.min(hero.potion.max, char.dm.trip.flask));
+  if (remote) place.named = remote.named;
+  const { bossId = null, monsters = 0 } = remote ? { bossId: NET.msg.bossId || null, monsters: [...world.units.values()].filter(u => u.kind === 'monster').length } : place.populate?.(world, hero) || {};
+  // a designed boss fight (round D5: phases, adds, the boss bar) when the boss has one (data/bosses.json) — in a party the
+  // room server runs it and sends its moments (main.js → bossLook)
+  const fight = bossId && !remote ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal }) : null;
+  /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds (the server's in a party). */
   let graceUntil = -1;
   function grace() {
+    if (remote) return;
     graceUntil = world.t + D.world.spawnSafety.graceSeconds;
     hero.safeUntil = Math.max(hero.safeUntil || 0, graceUntil);
     for (const u of world.units.values()) if (u.kind === 'monster') { if (u.dmAggro == null) u.dmAggro = u.aggroRange; u.aggroRange = 0; }
@@ -185,7 +194,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     for (const u of world.units.values()) {
       let s = S.units.get(u.id);
       if (!s) {
-        s = { id: u.id, info: infoOf(u), x: u.x, z: u.z, y: heightAt(u.x, u.z), ox: u.x, oz: u.z, sx: u.x, sz: u.z, facing: u.facing || 0, hostile: u.side === 'monsters', speed: 0, actedAt: -9, mh: u.maxHp, hp: u.hp, rank: u.rank };
+        s = { id: u.id, info: remote && u.id !== HERO ? u.info : infoOf(u), x: u.x, z: u.z, y: heightAt(u.x, u.z), ox: u.x, oz: u.z, sx: u.x, sz: u.z, facing: u.facing || 0, hostile: u.side === 'monsters', speed: 0, actedAt: -9, mh: u.maxHp, hp: u.hp, rank: u.rank };
         S.units.set(u.id, s);
         actors.unit(u.id, s.info, { me: u.id === HERO });
       }
@@ -196,8 +205,14 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   }
   syncUnits(true);
   /** Gear or look changed: the sheet again, the body's worn pieces again (actors.refresh), the portrait again. */
+  let charSent = 0, charT = 0;
   function gearChanged() {
-    refreshPlayer(world, HERO);
+    if (remote) {
+      // the room's copy of the hero follows (its sheet decides the blows): at most every 0.4 s, the last change always sent
+      clearTimeout(charT);
+      const send = () => { charSent = performance.now(); NET.net.send({ t: 'char', char }); };
+      if (performance.now() - charSent > 400) send(); else charT = setTimeout(send, 420);
+    } else refreshPlayer(world, HERO);
     const s = S.units.get(HERO); if (s) { s.info = infoOf(hero); actors.unit(HERO, s.info, { me: true }); }
     app.hud?.gearChanged?.();
   }
@@ -277,10 +292,10 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
         if (nm && place.zoneId) { noteSlain(char, place.zoneId, nm); app.save?.(); app.onSlain?.(place.zoneId, nm); }
         break;
       }
-      case 'loot': lootFrom(e); break;
+      case 'loot': if (!remote) lootFrom(e); break;
       case 'downed': if (e.who === HERO) { actors.get(HERO)?.act('death'); S.dead = { at: performance.now() / 1000 }; app.hud.dead(true); } break;
       case 'respawned': if (e.who === HERO) { actors.get(HERO)?.revive(); S.dead = null; app.hud.dead(false); cam.snap({ x: e.at[0], y: heightAt(e.at[0], e.at[1]), z: e.at[1] }); sfx('revive'); } break;
-      case 'xp': if (e.who === HERO) { const r = gainXp(rules, D, char, 0); app.hud.xp(e.amount); for (const L of r.levels) levelGained(L); } break;
+      case 'xp': if (e.who === HERO) { const r = gainXp(rules, D, char, remote ? e.amount || 0 : 0); app.hud.xp(e.amount); for (const L of r.levels) levelGained(L); } break;
       case 'dodge': if (e.who === HERO) actors.get(HERO)?.roll(e.seconds || 0.3); else actors.get(e.who)?.roll(e.seconds || 0.3); break;
       case 'knock': actors.get(e.who)?.knock(e, 0); look.knock(e); break;
       case 'leap': actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: 0 }); look.leap(e); break;
@@ -322,7 +337,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     if (qi && wq) drops.add({ item: { id: `quest-${qi.item.id}`, type: 'quest', quest: true, questItem: qi.item.id, name: qi.item.name, words: qi.item.words, rarity: 'unique', isUnique: true, baseKey: 'quest' } }, { x: wq.x, z: wq.z }, walk, T.dropSpread);
     // a boss with its own loot table (round D5, the act boss): a guaranteed piece for the hero's class + extra rolls + gold
     const wb = world.units.get(S.boss);
-    if (wb && fightOf(D, wb.defId)) {
+    if (wb && !remote && fightOf(D, wb.defId)) {
       const bl = bossLoot(rules, D, char, wb.defId, wb.level, world.rng);
       const at = { x: wb.x, z: wb.z };
       if (bl.gold > 0) drops.add({ gold: bl.gold }, at, walk, T.dropSpread);
@@ -436,7 +451,20 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
 
   // ------------------------------------------------------------------ one sim step
   let started = false;
+  /** A step in a party: this step's input to the server, my hero moved ahead, the room's next snapshot and events in. */
+  function stepRemote() {
+    const input = S.dead || app.paused ? {} : buildInput();
+    const events = remote.step(input);
+    if (events.bossBar && !S.cleared) app.hud.boss(events.bossBar);
+    syncUnits();
+    for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[deepmark] event', e.t, err); } }
+    const got = drops.collect(hero.x, hero.z, T.goldMetres);
+    if (got > 0) { char.gold = (char.gold || 0) + got; app.hud.gold(got); app.cue('gold'); }
+    if (IN.pickup) { pickUp(IN.pickup === true ? null : IN.pickup); IN.pickup = false; }
+    S.cooldowns = Object.fromEntries(Object.entries(hero.cooldowns || {}).map(([k, v]) => [k, Math.max(0, v - world.t)]));
+  }
   function stepOnce() {
+    if (remote) return stepRemote();
     graceTick();
     const before = new Map();
     for (const u of world.units.values()) before.set(u.id, { x: u.x, z: u.z });
@@ -595,6 +623,11 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       app.portraits.of('hero', heroA.body, { preset: 'party', expression: 'neutral' }, `${heroA.gearKey || ''}|true`);
       for (const mood of ['neutral', 'smile']) for (const open of [0, 0.4, 0.8]) app.portraits.of(`talk:hero:${mood}:${open}`, heroA.body, { preset: 'dialog', expression: mood, mouthOpen: open }, heroA.gearKey || '');
     }
+    // the party's faces (round D6): each friend's frame portrait before the curtain lifts
+    for (const u of S.units.values()) {
+      if (u.id === HERO || u.info.k !== 'player') continue;
+      const a = actors.get(u.id); if (a?.body) app.portraits.of(`party:${u.id}`, a.body, { preset: 'party', expression: 'neutral' }, `${a.gearKey || ''}|true`);
+    }
     for (const n of npcs) {
       const npcA = actors.get('npc:' + n.id); if (!npcA?.body) continue;
       const moods = [...new Set(Object.values(app.talkData?.[n.talk]?.nodes || {}).flatMap(q => q.lines.map(l => l.mood || 'neutral')).concat('neutral'))];
@@ -660,11 +693,19 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       return best;
     },
     groundAt: (px, py) => cam.groundAt(px, py, heightAt),
-    respawn() { if (!S.dead) return; respawnPlayer(world, HERO, start); grace(); },
+    respawn() { if (!S.dead) return; if (remote) { NET.net.send({ t: 'respawn' }); return; } respawnPlayer(world, HERO, start); grace(); },
+    remote, net: NET?.net || null, placeNo: NET?.msg.no ?? null,
+    /** YOUR drops from the room (personal loot, round D6): gold and items on the floor where the monster fell. */
+    netDrops(m) {
+      const at = { x: m.at[0], z: m.at[1] };
+      if (m.gold > 0) drops.add({ gold: m.gold }, at, walk, T.dropSpread);
+      for (const it of m.items || []) drops.add({ item: it }, at, walk, T.dropSpread * (m.spread || 1));
+      if (m.guaranteed) app.toast(`${m.from || 'The boss'} dropped ${m.guaranteed.name}.`, `r-${m.guaranteed.rarity || 'rare'}`, 4600);
+    },
     /** The curtain is up: everything that builds a shader or a model, now (reports #277 / #278). */
     prepare,
     /** The curtain is down: the sim starts, with the arrival grace. */
-    begin() { started = true; grace(); acc = 0; },
+    begin() { started = true; grace(); acc = 0; if (remote) NET.net.send({ t: 'ready', no: NET.msg.no }); },
     started: () => started,
     canRespawn: () => !!S.dead && performance.now() / 1000 - S.dead.at >= T.respawnSeconds,
     drink() { IN.potion = true; },
@@ -677,7 +718,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     },
     sheet: () => sheetOf(rules, char),
     dispose() {
-      fight?.dispose();
+      fight?.dispose(); remote?.dispose();
       for (const id of [...S.units.keys()]) actors.drop(id);
       for (const n of npcs) actors.drop('npc:' + n.id);
       for (const t of tells.values()) t.h?.stop(); for (const p of pools.values()) p.h?.stop(); for (const h of rings.values()) h?.stop();

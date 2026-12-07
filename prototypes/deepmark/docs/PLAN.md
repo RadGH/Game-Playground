@@ -375,6 +375,31 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
     to choose from (4 for the last) + a plain option, gold and experience; goals count whenever they happened (lessons 41).
     The quest log (J / L / the menu), "!" / "?" over givers, quest marks on the world map.
   - **Later slots** (§3) and their icons.
-- **D6** — co-op on Oathwild's server code (1-4 players), party frames live, loot per player.
-- **D7** — acts 2 and 3, then **the Endless Deep** (§8).
+- **D6 (2026-12-07) — co-op, 1 to 4 heroes in one shared place per party.** What landed:
+  - **The room server** (`server/main.mjs`, Fellhost's pattern; `js/net/hub.js` + `room.js` + `protocol.js`, pure): parties by a
+    4-letter code (Oathwild's code + name helpers), invite only (code, link `?party=CODE`, QR); the first hero leads, the next by
+    join order when the leader goes; the leader's door / road / waystone / map choice moves everyone (`go`), anyone else is
+    told who decides. Each place is planned by `js/rules/sim-place.js` — the same module the page's places now use, so the
+    room and every page stand on the same tiles from the same seed — and run with **Oathwild's sim** (`createWorld` /
+    `addPlayer` per hero / `spawnMonster` / `step`, the walk's settle, the arrival grace, the flask rule) and the boss fight
+    (`js/rules/bossfight.js`, split out of the page's). Oathwild's own world server is not reused whole (it runs one big
+    persistent world with saves, regions and an editor); its sim, rules, protocol helpers and account redeemer are.
+  - **Personal loot**: a corpse's helpers each roll their own drops (`rollDrops` with their own hero: their class, their open
+    slots) and only they are sent them; the gold of one roll is split between them; a boss with a loot table gives every hero in
+    the place their own guaranteed piece. **XP**: everyone within `party.xpMetres` (40 m) of a monster in a fight becomes one
+    of its helpers, so the kill's XP is shared by range (Oathwild's `killXp` divides it by the helpers). **Quest credit**: a
+    boss's or a named elite's fall is told to every page; each notes it on its own hero.
+  - **Scaling** (`world.json party`): monsters' health x(1 + 0.7 per extra hero), damage x(1 + 0.15 per extra hero), set when a
+    place is filled (one hero: exactly x1).
+  - **The page**: a mirror of the room's world in the shape play.js reads (`js/client/netplay.js`: snapshots applied on the page's
+    50 ms clock, your hero predicted with the server's walking speed and corrected by the acknowledged input), the lobby
+    (start, join by code, recent parties, the games.radgh.com account pill; guests welcome), the Party window (code, link, QR,
+    big QR, Remove, Leave), party frames with live Tabard portraits, names over friends, the connection pill (ping /
+    Reconnecting), reconnect (tab token: a dropped line or a reload walks back into the party with the same hero within 120 s).
+    A fallen hero in a party rises at the place's way in. Heroes stay saved on each player's device (no server saves); the room
+    keeps a checked copy (class, level, size) that the page refreshes when gear or level change.
+  - **Guessed (overrule in one line)**: invite-only parties (no public list); the leader decides every move; the scaling numbers;
+    XP range 40 m; a fallen hero rises at the way in instead of the town; the hero record is trusted from the page (friends'
+    co-op, not a ladder).
+- **D7** — acts 2 and 3, Bleakmoor's and Cragpass's own dungeons, then **the Endless Deep** (§8).
 - **Parked (owner)** — item professions other than enchanting.

@@ -122,6 +122,8 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 
 ## History
 
+- **2026-12-07 — D6.** Co-op: 1-4 heroes per party on its own room server, personal loot, party scaling, the lobby,
+  party frames, reconnect. Card below.
 - **2026-12-07 — D5.** Act 1 to its end: Rookwood's caves, Bleakmoor, Cragpass, the Broken Keep and its lord, camps and quests,
   the quest log, gear for the later slots. Card below.
 - **2026-12-07 — D4.** The barrow, Rookwood, the world map, ranked passives, the ring choice, floor cards, the level-up
@@ -131,6 +133,43 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D6 card (2026-12-07)
+
+- **Play:** two tabs (or a desktop and a phone): http://localhost:8401/prototypes/deepmark/ → Play with friends → Start a
+  party; the other joins with the code or the invite link. The room server must run: `node prototypes/deepmark/server/main.mjs`
+  (8710; `--https-port 8711` for the https pages). On games.radgh.com once the lead has deployed it (below).
+- **Checked:** unit tests 77/77 (`net.test` 6: scaling, the same dungeon as the page, the leader, personal loot + shared XP,
+  frames, a real server through sockets with join / sync / leave / reconnect); Oathwild rules + world 653 pass (nothing in
+  Oathwild changed). Browser: `coop-flow` desktop 1600×860 + phone 390×780 at once, 21/21, 0 console errors on both (lobby,
+  start, join by link, the same Millbridge, each sees the other walk 6.5 m, party frame portrait, the pill, the Party window
+  QR, a non-leader's door refused, the same cellar and seed, each kills next to the other, each page sent only its own drops
+  (desktop 3 drops / 1 item, phone 4 / 4, no item to both), B's XP, B reloads mid-cellar and is back in the same cellar, the
+  leader leads home, B leaves). Solo unchanged: `town-flow` 13/13, `d5-flow --only boss` (the boss fight now on
+  `js/rules/bossfight.js`) 5/5, `d3-flow --fields` 6/6, all 0 errors; WebKit iPhone 13: title + Millbridge in play, import map
+  first. game-lint clean, prepublish-check pass (44 modules, all reached), `go-live --check deepmark` pass (listing + every
+  file the server imports is in its droplet release). Server: boots in ~50 ms, ~90 MB with two parties, 20 steps a second.
+  Pictures: `shots/d6/`.
+- **Not checked:** a real phone over the internet (ping was 1 ms on this PC: the prediction's corrections at 80-150 ms are
+  untested by hand), a real controller in the lobby (it is plain buttons + the UI Kit's pad navigation; typing a code needs a
+  keyboard — the recent list and the invite link / QR are the pad's ways in), four heroes at once, the act boss with a party.
+- **Weak spots:** your own roll, leap or charge is shown on the server's clock (a ping late) rather than predicted; casting
+  slows the predicted walk by a guess (0.55) until the server's correction; monsters and friends are drawn on the snapshot
+  clock with a small queue (no extra delay buffer), so a jittery connection shows small hitches; the hero record is trusted from
+  the page (fine for friends, not a ladder); the leader alone moves the party (a friend at another door is told so); a party
+  restart (server deploy) ends every party; party scaling is set when a place fills (a friend who joins mid-cellar does not
+  toughen it). In the headless desktop shots the warrior's dark armour reads faint in town (the same in the D2 shots).
+
+## Going live with co-op (for the lead)
+
+1. RGS repo (committed, NOT pushed): `server/units/deepmark.service`, `update_deepmark` in `server/rgs`, bootstrap, status
+   lines, `games.json` deepmark `"server": { unit: deepmark, port: 8712, ws: /ws/deepmark }`. Push it.
+2. `cd /d/playground/playground && tools/go-live.sh deepmark` — publishes the page and, because games.json now has a
+   `server`, runs `rgs update deepmark` on the droplet (builds the release from the snapshot, `npm ci`, starts the unit on
+   127.0.0.1:8712, health check, rolls back if it does not come up).
+3. First time only: `cd /d/playground/rads-game-server && tools/deploy.sh` (the site step) so Caddy gets the `/ws/deepmark`
+   route; then `tools/deploy.sh status` shows `deepmark: ok`.
+4. Check: two browsers on https://games.radgh.com/deepmark/ → Play with friends.
 
 ## Round D5 card (2026-12-07)
 

@@ -56,7 +56,8 @@ const farholdSees = (rules, a) => !a.oathwild && !farholdShieldBlock(a) && !OATH
  */
 export function farholdGear(rules, char) {
   const eq = {};
-  for (const slot of GEAR_SLOTS) {
+  // a game built on these rules may wear more slots (Deepmark's shoulders, waist, wrists, back: rules.gearSlots); Oathwild sets none
+  for (const slot of rules.gearSlots || GEAR_SLOTS) {
     const it = char.gear?.[slot];
     if (!it || isBroken(rules, it)) continue;
     // a shield's built-in Farhold block ("Base Block" / "Base Block Power") is replaced by Oathwild's own shield numbers

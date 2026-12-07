@@ -39,7 +39,7 @@ test('the barrow builds, passes the kit\'s eight checks for many seeds, its floo
   }
 });
 
-test('the road is linear and rising: Rookwood opens only once the barrow is cleared; later zones are shown, not open', () => {
+test('the road is linear and rising: each zone opens only on the one before (a cleared dungeon or a slain named elite)', () => {
   const hero = { dm: { trip: {} } };
   assert.equal(zoneState(D, hero, 'mill-fields').state, 'open');
   const r = zoneState(D, hero, 'rookwood');
@@ -49,7 +49,16 @@ test('the road is linear and rising: Rookwood opens only once the barrow is clea
   assert.equal(zoneState(D, hero, 'rookwood').state, 'closed');
   hero.dm.trip.cleared['mill-fields'] = true;
   assert.equal(zoneState(D, hero, 'rookwood').state, 'open');
-  assert.equal(zoneState(D, hero, 'bleakmoor').state, 'planned');
+  // round D5: Bleakmoor on Rookwood's caves, Cragpass on Bleakmoor's named elite, the Broken Keep on Cragpass's
+  assert.equal(zoneState(D, hero, 'bleakmoor').state, 'closed');
+  hero.dm.trip.cleared.rookwood = true;
+  assert.equal(zoneState(D, hero, 'bleakmoor').state, 'open');
+  assert.equal(zoneState(D, hero, 'cragpass').state, 'closed');
+  hero.dm.trip.slain = { bleakmoor: 'Old Peat' };
+  assert.equal(zoneState(D, hero, 'cragpass').state, 'open');
+  assert.match(zoneState(D, hero, 'broken-keep').why, /rockfall/);
+  hero.dm.trip.slain.cragpass = true;
+  assert.equal(zoneState(D, hero, 'broken-keep').state, 'open');
   const L = zoneList(D);
   for (let i = 1; i < L.length; i++) assert.ok(L[i].levels[0] >= L[i - 1].levels[1] && L[i].levels[1] > L[i - 1].levels[1], `${L[i].id} rises`);
 });
@@ -62,7 +71,9 @@ test('the world map: the town then every zone in order, each with its state, way
   assert.ok(m.zones[0].waystone && !m.zones[1].waystone);
   assert.ok(m.zones[0].dungeons[0].cleared && !m.hub.dungeons[0].cleared);
   assert.equal(m.zones[1].state, 'open');
-  assert.ok(m.zones[1].dungeons[0].later, 'Rookwood\'s caves are a later round');
+  assert.ok(!m.zones[1].dungeons[0].later, 'Rookwood\'s caves are open to go down (round D5)');
+  assert.equal(m.zones[4].dungeons[0].template, 'brokenkeep');
+  assert.ok(m.zones[4].dungeons[0].actBoss);
 });
 
 test('the reeve\'s task is the town\'s cellar only: clearing the barrow does not finish it', () => {

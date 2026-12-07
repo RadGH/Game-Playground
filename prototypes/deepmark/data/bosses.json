@@ -1,0 +1,57 @@
+{
+  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
+  "monsters": {
+    "keep_lord": {
+      "name": "Lord Hadric the Oathless",
+      "base": "cursed_knight",
+      "art": "barrow-king",
+      "scale": { "hp": 0.36, "dmg": 0.4, "xp": 1.6, "gold": 3 },
+      "set": { "armor": 6, "family": "undead" },
+      "_doc": "The Greywater Reach's last lord, who broke his oath to the vale and kept his keep after death (act 1's boss). The Barrow King's armoured body (its model), heavier."
+    }
+  },
+  "fights": {
+    "keep_lord": {
+      "act": "act1",
+      "addRing": 7,
+      "pause": 1.6,
+      "phases": [
+        {
+          "from": 1,
+          "name": "The oath-breaker",
+          "specials": ["cleave", "charge"],
+          "every": 6,
+          "speed": 1,
+          "dmg": 1,
+          "say": "Another oath-taker at my gate? Kneel, or be broken.",
+          "adds": []
+        },
+        {
+          "from": 0.66,
+          "name": "The dead answer",
+          "specials": ["dirge", "shadow_cleave", "charge"],
+          "every": 5,
+          "speed": 1.05,
+          "dmg": 1.05,
+          "say": "Rise! Your oaths to me are not done!",
+          "adds": [["skeleton_warrior", 2], ["skeleton_archer", 1]]
+        },
+        {
+          "from": 0.33,
+          "name": "The last stand",
+          "specials": ["whirl", "quake", "shadow_cleave"],
+          "every": 4,
+          "speed": 1.2,
+          "dmg": 1.15,
+          "say": "This keep is mine. I will not yield it twice!",
+          "adds": [["crypt_zombie", 2]]
+        }
+      ],
+      "loot": {
+        "guaranteed": { "rarity": { "rare": 0.65, "legendary": 0.35 } },
+        "extra": 2,
+        "gold": [140, 220]
+      }
+    }
+  }
+}

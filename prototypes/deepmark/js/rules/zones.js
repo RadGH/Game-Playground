@@ -58,6 +58,13 @@ export function placeOf(D, id) {
 }
 /** The zones / hubs whose dungeon this hero has cleared at least once (char.dm.trip.cleared). */
 export const clearedOf = char => char?.dm?.trip?.cleared || {};
+/** The zones whose named elite this hero has slain (char.dm.trip.slain, round D5). */
+export const slainOf = char => char?.dm?.trip?.slain || {};
+/** Note a named elite's fall in a zone (round D5: it opens the next zone and counts for a quest, early or not). */
+export function noteSlain(char, zoneId, name = null) {
+  const t = (char.dm ||= {}).trip ||= {};
+  (t.slain ||= {})[zoneId] = name || true;
+}
 /**
  * A zone's state for this hero: 'open' | 'closed' (its `opens` rule not met yet: `why` says what opens it) |
  * 'planned' (a later round). Hubs and zones without a rule are open.
@@ -67,6 +74,7 @@ export function zoneState(D, char, id) {
   if (!z) return { state: hubOf(D, id) ? 'open' : 'planned', why: null };
   if (z.planned) return { state: 'planned', why: 'Not open yet: a later part of the journey.' };
   if (z.opens?.cleared && !clearedOf(char)[z.opens.cleared]) return { state: 'closed', why: z.opens.why || 'Not open yet.' };
+  if (z.opens?.slain && !slainOf(char)[z.opens.slain]) return { state: 'closed', why: z.opens.why || 'Not open yet.' };
   return { state: 'open', why: null };
 }
 /** The act's map for this hero: its hub and zones in order, each with its state and dungeons (the world map window). */

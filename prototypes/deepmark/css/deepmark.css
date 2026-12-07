@@ -477,3 +477,18 @@ body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns,
 .dm-vol input { width: 100%; height: 44px; accent-color: #e2ad58; touch-action: pan-x; }
 .dm-vol input:disabled { opacity: .4; }
 @media (max-width: 520px) { .dm-vol { grid-template-columns: 1fr 48px; } .dm-vol input { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ---------------------------------------------------------------- the boss bar (round D5: a designed boss fight) */
+.dm-bossbar { position: absolute; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%); width: min(560px, 46vw); padding: 8px 14px 10px;
+  border-radius: 12px; border: 1px solid #7a3a30; background: linear-gradient(rgba(42, 20, 20, .92), rgba(22, 12, 14, .92)); box-shadow: 0 4px 18px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 200, 170, .08); }
+.dm-bossbar header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.dm-bossbar header b { font: 700 18px 'Cinzel', Georgia, serif; color: #f2d7b8; letter-spacing: .02em; text-shadow: 0 1px 3px #000; }
+.dm-bossbar header span { font: 600 13px 'Alegreya Sans', system-ui, sans-serif; color: #e6a28c; white-space: nowrap; }
+.dm-bossbar .dm-bar { position: relative; height: 16px; }
+.dm-bb-notches i { position: absolute; top: -3px; bottom: -3px; left: var(--at); width: 2px; background: #f4e2c4; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); opacity: .85; }
+body.dm-bossfight .dm-target { top: calc(84px + var(--safe-t)); }
+@media (max-width: 700px) {
+  .dm-bossbar { top: calc(78px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); width: auto; transform: none; padding: 6px 10px 8px; }
+  .dm-bossbar header b { font-size: 15px; } .dm-bossbar header span { font-size: 12px; }
+  body.dm-bossfight .dm-target { display: none; }
+}

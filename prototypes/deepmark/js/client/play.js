@@ -33,6 +33,9 @@ import { planSpawns, limitReach } from '../rules/spawns.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
 import { createDrops } from './drops.js';
 import { createFoeLook } from './foes.js';
+import { createBossFight } from './bossfight.js';
+import { bossLoot, fightOf } from '../rules/bosses.js';
+import { noteSlain } from '../rules/zones.js';
 
 const STEP = 0.05;                     // Oathwild's sim step (js/net/protocol.js STEP: 20 a second)
 const HERO = 'hero';
@@ -156,6 +159,8 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // the flask (round D2): the sips it held when you last stood somewhere
   if (hero.potion && char.dm?.trip?.flask != null) hero.potion.left = Math.max(0, Math.min(hero.potion.max, char.dm.trip.flask));
   const { bossId = null, monsters = 0 } = place.populate?.(world, hero) || {};
+  // a designed boss fight (round D5: phases, adds, the boss bar) when the boss has one (data/bosses.json)
+  const fight = bossId ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal }) : null;
   /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds. */
   let graceUntil = -1;
   function grace() {
@@ -292,6 +297,9 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
         if (S.target === e.who) S.target = null;
         S.killed++;
         if (e.who === S.boss) bossDown(u);
+        // a zone's named elite (round D5): noted on the hero — it opens the next zone and counts for a quest
+        const wu = world.units.get(e.who);
+        if (wu?.dmNamed && place.zoneId) { noteSlain(char, place.zoneId, wu.name); app.save?.(); app.onSlain?.(place.zoneId, wu.name); }
         break;
       }
       case 'loot': lootFrom(e); break;
@@ -326,6 +334,15 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   }
   function bossDown(u) {
     S.cleared = true;
+    // a boss with its own loot table (round D5, the act boss): a guaranteed piece for the hero's class + extra rolls + gold
+    const wb = world.units.get(S.boss);
+    if (wb && fightOf(D, wb.defId)) {
+      const bl = bossLoot(rules, D, char, wb.defId, wb.level, world.rng);
+      const at = { x: wb.x, z: wb.z };
+      if (bl.gold > 0) drops.add({ gold: bl.gold }, at, walk, T.dropSpread);
+      for (const it of bl.items) drops.add({ item: it }, at, walk, T.dropSpread * 1.4);
+      if (bl.guaranteed) app.toast(`${wb.name} dropped ${bl.guaranteed.name}.`, `r-${bl.guaranteed.rarity || 'rare'}`, 4600);
+    }
     if (S.owner) { const tr = (char.dm.trip ||= {}); (tr.cleared ||= {})[S.owner] = true; app.save?.(); }
     app.toast(`${u?.info.n || 'The boss'} is beaten. The way out is open.`, 'good', 4000);
     app.cue('quest.done');
@@ -452,6 +469,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       else { hero.potion.left = sips; hero.potion.refillAt = world.t + 5; }
     }
     if (trip0()) char.dm.trip.flask = hero.potion?.left ?? null;
+    fight?.tick();
     syncUnits();
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[deepmark] event', e.t, err); } }
     // gold underfoot is picked up; a pressed pick-up takes the nearest item in reach
@@ -665,6 +683,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     },
     sheet: () => sheetOf(rules, char),
     dispose() {
+      fight?.dispose();
       for (const id of [...S.units.keys()]) actors.drop(id);
       for (const n of npcs) actors.drop('npc:' + n.id);
       for (const t of tells.values()) t.h?.stop(); for (const p of pools.values()) p.h?.stop(); for (const h of rings.values()) h?.stop();

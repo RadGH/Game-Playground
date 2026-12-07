@@ -200,6 +200,8 @@ test('QA report is current and clean (tools/qa.sh after every model change)', ()
   assert.equal(rep.waist, true, 'a belt sits off its painted waistline, or qa-waist did not run — build/qa_waist.json');
   // O15: no beard or hair extra through any head item, none under a closed face cover (tests/qa-beard.mjs)
   assert.equal(rep.beards, true, 'a beard / hair extra pokes through a head item, or qa-beard did not run — build/qa_beard.json');
+  // O18: pieces worn together (capes, long hair, extras, quivers, head items, beards, scarf, shoulder pieces) within their ceilings
+  assert.equal(rep.combos, true, 'pieces worn together cross each other more than data/qa/combo-ceilings.json allows, or qa-combos did not run — build/qa_combos.json');
 });
 
 // ---- hair layer (js/hair.js, data/hair.json) — round 4

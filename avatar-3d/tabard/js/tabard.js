@@ -78,6 +78,7 @@ import { napeRoom, napeFrame, napeFlare, hemMargin, envelopeOf, drapeHem, crownR
 import { bootGeometry, coversToes } from './boot-toes.js';   // O11: boots and shoes smooth the body's toes into a boot toe
 import { beltSeat, seatHolder } from './waist-seat.js';
 import { throatMap, paintThroat } from './throat.js';   // O17: the worn collar carried up the throat (the neck is in the always-skin head box)
+import { fitShapes, placeShapes, stackOf, pushOutMesh, o18Off } from './worn-fit.js';   // O18: worn pieces as shapes the swinging layers keep out of; rigid stacking
 import { createLod, lodOptions } from './lod.js';                 // P2: far-away people cost less         // O11: the belt sits on the painted waistline
 const DEG = Math.PI / 180;
 
@@ -658,7 +659,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (slot === 'mainhand') holdPole = false;
     for (let i = flaps.length - 1; i >= 0; i--) if (!flaps[i].holder.parent) flaps.splice(i, 1);
     const it = id && shown(slot) && D.items.items[id];   // a hidden helmet / cape: nothing attached (and no cloth)
-    if (!it?.attach && !it?.fal) { if (slot === 'head') hairRule(); if (slot === 'back') capeRule(); return; }
+    if (!it?.attach && !it?.fal) { if (slot === 'head') hairRule(); if (slot === 'back') { capeRule(); if (sheathed) for (const h of attached.mainhand || []) if (h.userData.held) { drawOne(h); stowOne(h, 'mainhand'); } } return; }
     const fi = it.fal && D.fal.items[it.fal];
     if (it.fal && !fi) { console.warn('Tabard: no fal item', it.fal); return; }
     // one item may wear several props (the full tabard: chest panels + belt flaps): each is loaded and seated the same way
@@ -758,6 +759,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
     if (slot === 'mainhand' && !list.length) holdPole = false;
     attached[slot] = list; hairRule(); hideRule(); capeRule(); seatBelts();
+    if (slot === 'back' && sheathed) for (const h of attached.mainhand || []) if (h.userData.held) { drawOne(h); stowOne(h, 'mainhand'); }   // O18: re-seated over / off the cape
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
   }
 
@@ -828,9 +830,57 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         const sz = box.getSize(_pk); sp = { c: box.getCenter(new THREE.Vector3()), r: 0.9 * (sz.x + sz.y + sz.z) / 6 }; pSphere.set(h, sp);
       }
       _ps.copy(sp.c).applyMatrix4(h.matrixWorld);
-      out.push({ a: [_ps.x, _ps.y, _ps.z], r: sp.r * h.matrixWorld.getMaxScaleOnAxis() });
+      out.push({ a: [_ps.x, _ps.y, _ps.z], r: sp.r * h.matrixWorld.getMaxScaleOnAxis(), o18: true });   // o18: beard strands keep out of it too
     }
     return out;
+  }
+
+  // O18 (combo sweep, 2026-12-07; js/worn-fit.js, tests/qa-combos.mjs): the RIGID pieces worn together with the swinging
+  // layers, as simple shapes, every frame — a quiver or a weapon sheathed on the back (a capsule), the scarf, a cloak's
+  // rigid cowl / lowered hood and the shoulder guards (spheres). The cape cloth keeps out of the gear and the scarf, and
+  // its sewn-on top rides over shoulder guards (a mantle crumpled through them); the hair, beard and hair extras keep out
+  // of all of them. Then rigid stacking: a head item is pushed out of the shoulder guards, the scarf and a cowl under it,
+  // the scarf out of the shoulder guards (a hood's drape, a coif, a helm's tail or a hat's brim was cut by them).
+  const o18 = { cloth: [], hair: [], stacks: new Map(), line: [] };
+  const LINE = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'];
+  const hasRigid = h => { let r = false; h.traverse(o => { if (o.name === 'rigid') r = true; }); return r; };
+  function o18Shapes() {
+    for (const k of ['cloth', 'hair']) o18[k].length = 0;
+    if (o18Off()) return o18;
+    const sh = shoulderSpheres(), gear = [], neck = [], cowl = [], pads = [];
+    for (const slot of ['mainhand', 'offhand']) for (const h of attached[slot] || []) if (/^(spine|pelvis)/.test(h.parent?.name || '')) {
+      const n0 = gear.length; placeShapes(h, fitShapes(h, 'auto', { k: 3 }), gear);
+      for (let i = n0; i < gear.length; i++) {   // one-sided: the cape and hair stay on the body's side of it (cloth.js collide)
+        const c = gear[i], b = bones.spine_02 || bones.spine_01; b.getWorldPosition(_v);
+        const mx = c.b ? (c.a[0] + c.b[0]) / 2 : c.a[0], my = c.b ? (c.a[1] + c.b[1]) / 2 : c.a[1], mz = c.b ? (c.a[2] + c.b[2]) / 2 : c.a[2];
+        const ux = _v.x - mx, uz = _v.z - mz, l = Math.hypot(ux, uz) || 1; c.under ||= [0, 0, 0]; c.under[0] = ux / l; c.under[1] = 0; c.under[2] = uz / l; void my;
+      }
+    }
+    for (const h of attached.neck || []) placeShapes(h, fitShapes(h, 'spheres', { k: 8, shrink: 0.9 }), neck);
+    for (const h of attached.back || []) if (hasRigid(h)) placeShapes(h, fitShapes(h, 'spheres', { k: 4 }), cowl);
+    for (const h of attached.shoulders || []) if (!h.name.includes('@upperarm')) placeShapes(h, fitShapes(h, 'spheres', { k: 1 }), pads);
+    // the cape keeps exactly the colliders it was tuned on: giving it the back gear (two- or one-sided) or the scarf, or
+    // pushing its sewn-on edge off the guards, made it worse in the sweep (pressed into the back and the helm, stretched)
+    o18.cloth.push(...sh);
+    o18.hair.push(...pads, ...gear, ...neck, ...cowl);
+    return o18;
+  }
+  // cost (tests: ~0.8 ms a frame for a hood over the biggest guards, ~2 ms a coif over a scarf + guards): every frame
+  // within 6 m, every 2nd frame to 12 m, held as last drawn past that (O16b's swing tiers)
+  let o18n = 0;
+  function o18Stack(dist = 0) {
+    const off = o18Off();
+    if (!off && o18.stacks.size && (dist > 12 || (dist > 6 && (++o18n & 1)))) return;
+    const live = new Set();
+    for (let i = 0; i < LINE.length; i++) { const b = bones[LINE[i]]; if (!b) continue; b.getWorldPosition(_v); (o18.line[i] ||= [0, 0, 0]); o18.line[i][0] = _v.x; o18.line[i][1] = _v.y; o18.line[i][2] = _v.z; }
+    const cowls = (attached.back || []).filter(hasRigid);
+    const under = { head: off ? [] : [...(attached.shoulders || []), ...(attached.neck || []), ...cowls], neck: off ? [] : [...(attached.shoulders || [])] };
+    for (const slot of ['head', 'neck']) for (const h of attached[slot] || []) {
+      if (!under[slot].length && !o18.stacks.has(h)) continue;
+      let e = o18.stacks.get(h); if (!e) o18.stacks.set(h, e = stackOf(h));
+      live.add(h); pushOutMesh(e, under[slot], o18.line);
+    }
+    for (const h of o18.stacks.keys()) if (!live.has(h)) o18.stacks.delete(h);
   }
 
   // Pauldron lames (2026-12-03): built hanging from the dome's rim over the arm as it hangs in idle. Fixed to the
@@ -962,7 +1012,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const ws = _ss.x;                                                      // keep the weapon its own size
     bone.getWorldPosition(_sp);
     if (back) {
-      _sp.addScaledVector(fw, -0.17).addScaledVector(left, 0.1).addScaledVector(up, -0.12);
+      // O18: over a worn cape it sits further out (the combo sweep: a cape through a sheathed staff / sword / bow, and the
+      // cape squeezed into the back between them)
+      const overCape = !o18Off() && display.showCape && !!worn.back ? 0.045 : 0;
+      _sp.addScaledVector(fw, -0.17 - overCape).addScaledVector(left, 0.1).addScaledVector(up, -0.12);
       _sz.copy(up).addScaledVector(left, -0.55).normalize();               // grip low left, head over the right shoulder
     } else {
       const side = slot === 'offhand' ? -1 : 1;                            // the main hand's weapon on the LEFT hip
@@ -1208,8 +1261,9 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
       if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);
-      if (cloths.length) { const ex = shoulderSpheres(); for (const c of cloths) c.cloth.update(dt, ex); }
-      layers.hair?.update(dt, lodDist); layers.face?.update?.(dt);   // O16b: the hair swings fully only near the camera (hair.js SWING)
+      o18Shapes(); o18Stack(lodDist);
+      if (cloths.length) { const ex = o18Off() ? shoulderSpheres() : o18.cloth; for (const c of cloths) c.cloth.update(dt, ex); }
+      layers.hair?.update(dt, lodDist, o18.hair); layers.face?.update?.(dt);   // O16b: the hair swings fully only near the camera (hair.js SWING)
     },
     /** Cape cloth grid (F4 2026-12-03): 'high' (≈12×16: the player's own character) or 'low' (crowds); rebuilds worn capes. */
     async setClothDetail(d = 'low') {

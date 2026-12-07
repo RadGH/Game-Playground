@@ -1,0 +1,29 @@
+{
+ "_doc": "tests/qa-combos.mjs (O18): per class, combos (both bodies, mix 160 + rigid) with a crossing over 3 mm, and counts of stretched / floating; a run may be at most 10 % (+3) over",
+ "crossings": {
+  "back×shoulders": 563,
+  "back×hair": 125,
+  "back×body": 708,
+  "back×backgear": 487,
+  "back×beard": 58,
+  "body×hair": 209,
+  "hair×shoulders": 74,
+  "beard×neck": 70,
+  "neck×shoulders": 133,
+  "back×neck": 80,
+  "hair×neck": 64,
+  "head×shoulders": 765,
+  "head×neck": 67,
+  "back×head": 280,
+  "backgear×shoulders": 18,
+  "beard×shoulders": 23,
+  "back×extra": 21,
+  "extra×shoulders": 10,
+  "backgear×head": 12,
+  "extra×neck": 8,
+  "backgear×hair": 4
+ },
+ "stretch": 264,
+ "gapUp": 0,
+ "extraGap": 76
+}

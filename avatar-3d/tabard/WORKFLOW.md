@@ -1265,6 +1265,52 @@ The two weak spots O13 left.
   show skin at the front of the neck (the probes). `window.__tabardO17Off = 1` = before.
 - **Checks:** `tests/qa-beard.mjs` (open covers as `item@open`), `tests/throat.test.js`, `tests/beard-visor.mjs`.
 
+### 2ah. Pieces worn together — the combo sweep (O18, 2026-12-07) — code only, no Blender, no paid painting
+Every per-item check passed alone (qa-hair, qa-beard, qa-cape-cloth, qa-pauldron-gap, qa-hat-nape…); nothing checked
+pieces WORN TOGETHER.
+- **The sweep** — `tests/qa-combos.mjs` (qa.sh, report key `combos`), measures in `tests/combo-probe.js`. Both bodies.
+  *mix*: 160 combos a body of everything at once (cape / cloak, long hair, hair extra, quiver or a weapon sheathed on the
+  back, head item open or closed, beard, scarf, shoulder piece), picked greedily so every pair of values of the factors
+  that touch is worn together as far as 160 reach (~31 % of all such pairs), through idle / walk / run / attack / cast /
+  sit, two moments each; *rigid*: the rigid neighbours in full (every distinct head item × every distinct shoulder piece,
+  × the scarf, every cape × every back item, the four cape shapes × every head item and shoulder piece), idle / run /
+  attack. 5,042 combos, ~12 min. Seeded and repeatable (O18 switched off reproduces the before-run exactly).
+  Per pair of parts (hair / beard / extras split out of the hair mesh; each prop; a cape's cloth and its rigid cowl):
+  **crossing** = the qa-hair rule generalised (a ray from inside the character — the skull's middle near the head, else
+  the spine line — to each point; past the other part's last surface + an edge of it through a triangle of the other =
+  through), both ways, the smaller depth (what pokes through the one lying over it); **flicker** (points within 0.6 mm of
+  a same-facing surface), **standoff** (a cape held off the back vs the same cape alone), **stretch** (swinging edge /
+  rest), **holes** (blanked hair triangles), hair-extra gap. The gate: per class, combos with a crossing over 3 mm within
+  `data/qa/combo-ceilings.json` (+10 % +3); `WRITE_CEIL=1` rewrites it after a deliberate improvement.
+- **The rules** (`js/worn-fit.js`, `js/tabard.js` o18Shapes / o18Stack, `js/cloth.js`, `js/hair.js update(dt, dist, extra)`):
+  1. *Rigid pieces as shapes for the swinging layers*: a quiver or a weapon on the back = a capsule along it (PCA of its
+     points), the scarf = 8 spheres, a cloak's rigid cowl / lowered hood = 4, a shoulder guard = 1 (k-means on its points,
+     85th percentile radius), fitted once per holder in its own frame, placed every frame. Hair, beards (they now count
+     for beard strands too) and hair extras keep out of all of them.
+  2. *Back gear is one-sided* (`under`): strands are pushed to the BODY's side of a quiver / sheathed weapon, never wrapped
+     over it; worn-piece shapes keep a tight 1.2 cm margin (`tight`, cloth.js collide).
+  3. *A weapon sheathed across the back sits 4.5 cm further out over a worn cape*, re-seated when the cape changes.
+  **What did not work — the cape cloth keeps exactly its old colliders** (numbers from the sweep's first measure): giving it the back gear (two-sided: it wrapped
+  over and stretched, 158 → 223 stretched combos; one-sided: it was pressed into the back, body through the cape 200 →
+  256, and up into the helm 131 → 176), the scarf (its sewn-on collar shoved: stretch, standing off the back), pushing its
+  pinned top off the shoulder guards (no change to mantles × guards, 291 → 290). Fixing cape × back gear and mantle ×
+  guards needs a different cloth (finer near the top, two-way coupling) — left for a cloth round.
+  4. *Rigid stacking*: a head item is pushed out of the shoulder guards, the scarf and a cowl under it; the scarf out of
+     the guards — every frame, on the INNER piece's own triangles (rays outward from its middle, or from the body line for
+     points within 2 cm of that middle; its farthest surface within 15 cm beyond the point) plus its round fit, the pushes
+     spread to the neighbouring points so the outer piece wraps over the inner one. Cost ~0.4 ms (hood over the biggest
+     guards) to ~1.2 ms (coif over scarf + guards) a frame near: every frame within 6 m, every 2nd to 12 m, held beyond.
+  `window.__tabardO18Off = 1` = before (pictures, numbers).
+- **Numbers** (both bodies, 5,042 combos, before → after): combos with any piece > 3 mm through another 3,180 → 1,729
+  (crossings 5,312 → 3,473); head item × guards 2,174 → 765, head × scarf 125 → 67, scarf × guards 218 → 133, sheathed
+  weapon × guards 84 → 18, cape / cowl × head 362 → 280, hair × guards 115 → 74, extras × guards 23 → 10, hair × back gear
+  11 → 4. Unchanged: cape × guards 563 (mantles), cape × back gear 489 → 487, body through a cape / hair alone. A little
+  worse: beard × guards 18 → 23, gear × head 9 → 12, stretched cape triangles 253 → 264, hair holes 45 → 49.
+- **Sheets**: `node avatar-3d/tabard/tests/combo-shots.mjs <report> 20 avatar-3d/tabard/shots/combos` (the report's
+  `picks` or `worst`, before + after, phone-size close-up at the worst crossing + game distance).
+- **After a new piece**: run `qa-combos.mjs` (full: `male,female mix,rigid 160`); if a class goes over, look at its sheet;
+  a deliberate improvement → `WRITE_CEIL=1`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

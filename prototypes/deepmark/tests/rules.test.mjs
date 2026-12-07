@@ -28,11 +28,14 @@ const hero = (cls = 'mage', level = 1, seed = 3) => {
 const slotOfItem = it => it.type === 'weapon' ? baseSlot(rules, it.baseKey) : it.slot;
 
 // ---------------------------------------------------------------- slots
-test('slots: level 1 has the five starting slots; head opens at 11; a future slot never opens', () => {
+test('slots: level 1 has the five starting slots; head opens at 11; a future slot never opens; the later slots open at their levels (D5)', () => {
   assert.deepEqual(openSlots(D, 1).sort(), ['chest', 'feet', 'legs', 'offhand', 'weapon']);
   assert.equal(slotOpen(D, 'head', 10), false);
   assert.equal(slotOpen(D, 'head', 11), true);
-  assert.equal(slotOpen(D, 'shoulders', 99), false);
+  assert.equal(slotOpen(D, 'shoulders', 17), false); assert.equal(slotOpen(D, 'shoulders', 18), true);   // round D5: its bases exist now
+  assert.equal(slotOpen(D, 'waist', 21), false); assert.equal(slotOpen(D, 'back', 30), true);
+  const fut = { ...D, slots: { ...D.slots, slots: { ...D.slots.slots, shoulders: { ...D.slots.slots.shoulders, future: true } } } };
+  assert.equal(slotOpen(fut, 'shoulders', 99), false);
   assert.equal(nextSlot(D, 1).slot, 'hands');
   assert.deepEqual(openedAt(D, 5), ['ring']);
   // slots only ever open: each level has every slot the level before had

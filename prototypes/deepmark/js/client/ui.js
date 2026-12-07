@@ -29,13 +29,19 @@ const STAT_NAME = {
 };
 // report #282 (owner 2026-12-06): one border per item, thin and in its rarity's colour (the slot draws it, see the CSS) — so the
 // item's picture comes without the Icon Kit's silver frame; an empty slot shows a faint picture of what goes there
-const iconBare = (it, size, o = {}) => { const k = iconKit(); if (!k || !it) return null; try { return k.iconHtml({ ...k.itemIconFor(it, o).spec, frame: 'none', size }, { cls: 'ow-ik dm-ik' }); } catch { return null; } };
+// round D5: the later slots' pieces (data/late-gear.json) show the picture their row names (setLateIcons, at boot)
+let LATE_ICON = {};
+export const setLateIcons = bases => { LATE_ICON = Object.fromEntries(Object.entries(bases || {}).filter(([, b]) => b.icon).map(([k, b]) => [k, b.icon])); };
+const lateLook = it => (it && LATE_ICON[it.baseKey] ? { ...it, baseKey: LATE_ICON[it.baseKey], subtype: null } : it);
+const iconBare = (it, size, o = {}) => { const k = iconKit(); if (!k || !it) return null; try { return k.iconHtml({ ...k.itemIconFor(lateLook(it), o).spec, frame: 'none', size }, { cls: 'ow-ik dm-ik' }); } catch { return null; } };
 export const icon = (it, size = 48, o = {}) => iconBare(it, size, o) || itemIcon(it, size, o) || `<span class="dm-ico-fallback dm-r-${rarityOf(it)}" style="--s:${size}px">${esc((it?.name || '?')[0])}</span>`;   // lint-ok: the icon's size is data, set as a CSS variable
-const SLOT_SHAPE = { weapon: 'sword', offhand: 'buckler', chest: 'cloth_chest', legs: 'cloth_legs', feet: 'light_boots', hands: 'light_gauntlets', ring: 'ring', ring2: 'ring', necklace: 'necklace', head: 'cloth_helm' };
+const SLOT_SHAPE = { weapon: 'sword', offhand: 'buckler', chest: 'cloth_chest', legs: 'cloth_legs', feet: 'light_boots', hands: 'light_gauntlets', ring: 'ring', ring2: 'ring', necklace: 'necklace', head: 'cloth_helm',
+  shoulders: 'cloth_mantle', waist: 'leather_belt', wrists: 'leather_bracers', back: 'travel_cloak', trinket: 'charm', trinket2: 'idol' };
 const slotGhost = (slot, size = 44) => { const b = SLOT_SHAPE[slot]; if (!b) return ''; const it = { baseKey: b, slot, type: slot === 'weapon' ? 'weapon' : 'armor', rarity: 'normal' }; return `<span class="dm-ghost" aria-hidden="true">${iconBare(it, size) || ''}</span>`; };
 const BAG_CELLS = 24;
 
 export function createUi(app) {
+  setLateIcons(app.D.lateGear?.bases);
   const W = app.windows;
   const P = () => app.play;
   const rules = app.rules, D = app.D;
@@ -146,6 +152,7 @@ export function createUi(app) {
     if (!it) return;
     let s = itemSlot(it);
     if (s === 'ring') s = alt && slotOpen(D, 'ring2', c.level) ? 'ring2' : (!c.gear?.ring || !slotOpen(D, 'ring2', c.level) ? 'ring' : c.gear?.ring2 ? 'ring' : 'ring2');
+    if (s === 'trinket') s = c.gear?.trinket && !c.gear?.trinket2 && slotOpen(D, 'trinket2', c.level) ? 'trinket2' : 'trinket';
     if (!slotOpen(D, s, c.level)) { app.toast(`Your ${(D.slots.slots[s]?.name || s).toLowerCase()} slot opens at level ${fmt(slotLevel(D, s))}.`, 'bad'); return; }
     const r = equip(rules, c, it.id, s);
     if (!r.ok) { app.toast(plain(r.why), 'bad', 2600); return; }

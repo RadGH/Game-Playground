@@ -140,6 +140,8 @@ export function sheetOf(rules, char, { form = null } = {}) {
   // 1) Farhold's sheet for the gear, with its own attribute weights at zero
   const unit = { level, attrs: { str: 0, dex: 0, int: 0, con: 0 }, equipment: farholdGear(rules, char), statuses: {}, talents: [], passiveRanks: {} };
   const d = rules.rpg.derive(unit);
+  // Farhold sums the base armour of its own slots only: a game's extra slots (rules.gearSlots, Deepmark) add theirs here
+  if (rules.gearSlots) for (const s of rules.gearSlots) if (!GEAR_SLOTS.includes(s) && unit.equipment[s]?.armor) d.armor += unit.equipment[s].armor;
   const gearAttr = { str: Math.round(d.str || 0), dex: Math.round(d.dex || 0), int: Math.round(d.int || 0), con: Math.round(d.con || 0), wis: 0, cha: 0 };
 
   // 2) every mods source, then attributes

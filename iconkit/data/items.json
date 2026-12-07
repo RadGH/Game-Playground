@@ -2030,6 +2030,286 @@
    },
    "file": "layers/tabard/item-goldmane-boots-256.webp",
    "small": "layers/tabard/item-goldmane-boots-64.webp"
+  },
+  {
+   "id": "item-cloth-mantle",
+   "base": "cloth_mantle",
+   "name": "Cloth Mantle",
+   "slot": "shoulders",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "shoulders_pilgrim"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-cloth-mantle-256.webp",
+   "small": "layers/tabard/item-cloth-mantle-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-leather-spaulders",
+   "base": "leather_spaulders",
+   "name": "Leather Spaulders",
+   "slot": "shoulders",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "shoulders_wayfarer"
+   ],
+   "placeholder": "layers/placeholder/item-light-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-leather-spaulders-256.webp",
+   "small": "layers/tabard/item-leather-spaulders-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-chain-pauldrons",
+   "base": "chain_pauldrons",
+   "name": "Chain Pauldrons",
+   "slot": "shoulders",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "shoulders_northwatch"
+   ],
+   "placeholder": "layers/placeholder/item-medium-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-chain-pauldrons-256.webp",
+   "small": "layers/tabard/item-chain-pauldrons-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-plate-pauldrons",
+   "base": "plate_pauldrons",
+   "name": "Plate Pauldrons",
+   "slot": "shoulders",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "pauldrons_bulwark"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-plate-pauldrons-256.webp",
+   "small": "layers/tabard/item-plate-pauldrons-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-cloth-sash",
+   "base": "cloth_sash",
+   "name": "Cloth Sash",
+   "slot": "waist",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "belt_pilgrim"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-cloth-sash-256.webp",
+   "small": "layers/tabard/item-cloth-sash-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-leather-belt",
+   "base": "leather_belt",
+   "name": "Leather Belt",
+   "slot": "waist",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "belt_wayfarer"
+   ],
+   "placeholder": "layers/placeholder/item-light-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-leather-belt-256.webp",
+   "small": "layers/tabard/item-leather-belt-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-chain-girdle",
+   "base": "chain_girdle",
+   "name": "Chain Girdle",
+   "slot": "waist",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "belt_northwatch"
+   ],
+   "placeholder": "layers/placeholder/item-medium-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-chain-girdle-256.webp",
+   "small": "layers/tabard/item-chain-girdle-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-plate-girdle",
+   "base": "plate_girdle",
+   "name": "Plate Girdle",
+   "slot": "waist",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "belt_bulwark"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-plate-girdle-256.webp",
+   "small": "layers/tabard/item-plate-girdle-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-cloth-cuffs",
+   "base": "cloth_cuffs",
+   "name": "Cloth Cuffs",
+   "slot": "wrists",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "bracers_pilgrim"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-cloth-cuffs-256.webp",
+   "small": "layers/tabard/item-cloth-cuffs-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-leather-bracers",
+   "base": "leather_bracers",
+   "name": "Leather Bracers",
+   "slot": "wrists",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "bracers_wayfarer"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-leather-bracers-256.webp",
+   "small": "layers/tabard/item-leather-bracers-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-chain-bracers",
+   "base": "chain_bracers",
+   "name": "Chain Bracers",
+   "slot": "wrists",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "bracers_northwatch"
+   ],
+   "placeholder": "layers/placeholder/item-medium-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-chain-bracers-256.webp",
+   "small": "layers/tabard/item-chain-bracers-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-plate-vambraces",
+   "base": "plate_vambraces",
+   "name": "Plate Vambraces",
+   "slot": "wrists",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "bracers_bulwark"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-plate-vambraces-256.webp",
+   "small": "layers/tabard/item-plate-vambraces-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-travel-cloak",
+   "base": "travel_cloak",
+   "name": "Travelling Cloak",
+   "slot": "back",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "cape_hooded_greywatch"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-travel-cloak-256.webp",
+   "small": "layers/tabard/item-travel-cloak-64.webp",
+   "game": "deepmark"
+  },
+  {
+   "id": "item-war-cape",
+   "base": "war_cape",
+   "name": "War Cape",
+   "slot": "back",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "cape_herald"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-war-cape-256.webp",
+   "small": "layers/tabard/item-war-cape-64.webp",
+   "game": "deepmark"
   }
  ]
 }

@@ -4,6 +4,8 @@
 // the body is cut to that part with a box of clipping planes, so nothing else shows. One light set for every icon, one
 // camera direction per slot; the picture is cropped to what was drawn and centred with the same margin.
 //   window.renderSetIcon({ slot: 'head'|'chest'|'hands'|'legs'|'feet', items: [tabard ids] })
+//   (2026-12-07, Deepmark D5: also 'shoulders'|'waist'|'wrists'|'back' — a piece worn as a prop shows alone, like a helmet;
+//   one painted on the body is cut to its own band of the body; the five old slots draw exactly as before)
 //     → { png: 256 px PNG data URL, webp: 256 px WebP, webpSmall: 64 px WebP }
 import * as THREE from 'three';
 import { createTabard } from '../js/tabard.js';
@@ -11,7 +13,9 @@ import { createTabard } from '../js/tabard.js';
 const PX = 512, OUT = 256, MARGIN = 0.88;                  // render size, icon size, share of the icon the art fills
 const MANNEQUIN = { skin: { color: '#b9b2a6' }, hair: { id: 'bald', color: '#3b2618' }, facialHair: { id: 'none' }, extras: { id: 'none' }, brows: { id: 'straight' }, eyes: { id: 'round', color: '#5a3a22' } };
 // where the camera looks from (yaw round the character from its front, toward its left; pitch up) per slot
-const VIEW = { head: [0.55, 0.16], chest: [0.42, 0.1], legs: [0.18, 0.06], hands: [-1.15, 0.12], feet: [0.5, 0.3] };
+const VIEW = { head: [0.55, 0.16], chest: [0.42, 0.1], legs: [0.18, 0.06], hands: [-1.15, 0.12], feet: [0.5, 0.3],
+  shoulders: [0.5, 0.35], waist: [0.3, 0.12], wrists: [-1.15, 0.12], back: [Math.PI - 0.35, 0.12] };
+const ALONE = new Set(['shoulders', 'waist', 'wrists', 'back']);   // the later slots: a prop piece is drawn alone
 
 const canvas = document.createElement('canvas'); canvas.width = canvas.height = PX; document.body.append(canvas);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -39,6 +43,17 @@ function partBox(slot, B) {
   } else if (slot === 'hands') {
     const el = wp(B.lowerarm_r), ha = wp(B.hand_r), dir = ha.clone().sub(el);
     add(el.clone().lerp(ha, 0.35), 0.075); add(ha, 0.08); add(ha.clone().addScaledVector(dir, 0.5), 0.085);
+  } else if (slot === 'shoulders') {
+    const ua = wp(B.upperarm_l), ub = wp(B.upperarm_r);
+    box.set(new THREE.Vector3(Math.min(ua.x, ub.x) - 0.16, Math.min(ua.y, ub.y) - 0.2, -0.28), new THREE.Vector3(Math.max(ua.x, ub.x) + 0.16, neck.y + 0.1, 0.28));
+  } else if (slot === 'waist') {
+    box.set(new THREE.Vector3(-0.27, pel.y - 0.1, -0.24), new THREE.Vector3(0.27, pel.y + 0.2, 0.24));
+  } else if (slot === 'wrists') {
+    const el = wp(B.lowerarm_r), ha = wp(B.hand_r);
+    add(el.clone().lerp(ha, 0.3), 0.08); add(el.clone().lerp(ha, 0.9), 0.08);
+  } else if (slot === 'back') {
+    const foot = wp(B.foot_l);
+    box.set(new THREE.Vector3(-0.5, foot.y + 0.25, -0.5), new THREE.Vector3(0.5, neck.y + 0.15, 0.32));
   } else if (slot === 'feet') {
     for (const s of ['l', 'r']) { const f = wp(B['foot_' + s]), c = wp(B['calf_' + s]); add(f, 0.1); add(B['ball_' + s] ? wp(B['ball_' + s]) : f, 0.08); add(c.clone().lerp(f, 0.55), 0.08); }
     box.min.y = Math.min(box.min.y, -0.05);
@@ -78,7 +93,9 @@ window.renderSetIcon = async ({ slot, items, body = 'male' }) => {
     for (let i = 0; i < 30; i++) t.update(1 / 60);
     t.group.updateMatrixWorld(true);
     let box;
-    if (slot === 'head') {
+    // a later slot's piece worn as a prop (a holder named '<prop>@<bone>'): drawn alone, as a helmet is
+    const asProp = ALONE.has(slot) && (() => { let n = 0; t.group.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) { let p = o; while (p && p !== t.group) { if (p.name.includes('@')) { n++; break; } p = p.parent; } } }); return n > 0; })();
+    if (slot === 'head' || asProp) {
       box = new THREE.Box3();
       t.group.traverse(o => {
         if (!o.isMesh) return;

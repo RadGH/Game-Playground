@@ -434,14 +434,15 @@
    "fog": "#4c5844",
    "near": 46,
    "far": 150,
-   "sun": 0.9,
-   "hemi": "#c9b98e",
-   "hemiGround": "#3d3a26",
+   "sun": 0.85,
+   "hemi": "#adb08f",
+   "hemiGround": "#3a3a2a",
    "hemiK": 1.1,
-   "exposure": 1.22,
+   "exposure": 1.1,
    "_doc": "under the trees: a greener, nearer fog, a weaker sun, a warm leaf-lit fill",
    "canopy": true,
-   "outline": "#fff1cc"
+   "outline": "#fff1cc",
+   "foeLift": 0.95
   },
   "packs": {
    "count": 7,

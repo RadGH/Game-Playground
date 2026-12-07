@@ -1,6 +1,6 @@
 {
  "label": "d4",
- "at": "2026-12-07T05:12:00.778Z",
+ "at": "2026-12-07T05:49:25.621Z",
  "runs": {
   "desktop": {
    "frames": 1201,
@@ -11,11 +11,11 @@
    "hitEarly": 0,
    "portraits": {
     "renders": 14,
-    "ms": 1240.3999999165535,
-    "last": 28.3,
-    "max": 513.9
+    "ms": 1228.7000000476837,
+    "last": 27.3,
+    "max": 502.4
    },
-   "loadSeconds": 14.8,
+   "loadSeconds": 15.1,
    "errors": [],
    "start": "rookwood"
   },
@@ -28,11 +28,11 @@
    "hitEarly": 0,
    "portraits": {
     "renders": 14,
-    "ms": 1218.9999999403954,
-    "last": 34.7,
-    "max": 493
+    "ms": 1238.6000000238419,
+    "last": 28.9,
+    "max": 504.9
    },
-   "loadSeconds": 12,
+   "loadSeconds": 12.1,
    "errors": [],
    "start": "rookwood"
   }

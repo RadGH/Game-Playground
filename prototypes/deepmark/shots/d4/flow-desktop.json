@@ -26,7 +26,7 @@
    "ok": true
   },
   {
-   "what": "Rookwood: worst frame 20 ms in 4 s (4014 ms)",
+   "what": "Rookwood: worst frame 21 ms in 4 s (4018 ms)",
    "ok": true
   },
   {
@@ -96,7 +96,7 @@
  ],
  "numbers": {
   "rookwoodFrames": {
-   "worst": 20,
+   "worst": 21,
    "over100": 0
   },
   "rookwood": {

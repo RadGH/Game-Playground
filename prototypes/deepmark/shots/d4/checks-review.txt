@@ -1,0 +1,39 @@
+=== contrast.mjs
+desktop cellar {"cam":{"span":23.4,"fov":34,"distance":23,"exposure":1.4},"measured":57,"worst":["shrine_cultist",6.2],"worstBefore":["the_sexton",1.02],"low":0,"missing":[]}
+desktop cavern {"cam":{"span":23.4,"fov":34,"distance":23,"exposure":1.4},"measured":57,"worst":["shrine_cultist",6.8],"worstBefore":["cave_bat",1],"low":0,"missing":[]}
+desktop town outline vs ground (worst, median): 1.28 2.14 · body minus ground (worst, median): -0.078 0.033
+desktop town {"cam":{"span":28.6,"fov":34,"distance":28.06,"exposure":1},"measured":57,"worst":["bandit_crossbow",1.01],"worstBefore":["bandit_crossbow",1.01],"low":54,"missing":[]}
+desktop fields outline vs ground (worst, median): 3.01 5.41 · body minus ground (worst, median): -0.272 -0.228
+desktop fields {"cam":{"span":28.6,"fov":34,"distance":28.06,"exposure":1},"measured":21,"worst":["road_thug",1.5],"worstBefore":["road_thug",1.31],"low":0,"missing":[]}
+desktop rookwood outline vs ground (worst, median): 3.18 7.48 · body minus ground (worst, median): 0.384 0.479
+desktop rookwood {"cam":{"span":28.6,"fov":34,"distance":28.06,"exposure":1.1},"measured":27,"worst":["goblin_sneak",3.05],"worstBefore":["brown_bear",1.06],"low":0,"missing":[]}
+desktop barrow {"cam":{"span":23.4,"fov":34,"distance":23,"exposure":1.4},"measured":57,"worst":["shrine_cultist",6.22],"worstBefore":["the_sexton",1.02],"low":0,"missing":[]}
+desktop 0 errors
+phone cellar {"cam":{"span":14,"fov":58.6,"distance":27,"exposure":1.65},"measured":57,"worst":["shrine_cultist",3.21],"worstBefore":["shrine_cultist",1.02],"low":0,"missing":[]}
+phone cavern {"cam":{"span":14,"fov":58.6,"distance":27,"exposure":1.65},"measured":57,"worst":["shrine_cultist",3.71],"worstBefore":["cave_bat",1.01],"low":0,"missing":[]}
+phone town outline vs ground (worst, median): 1.29 1.7 · body minus ground (worst, median): -0.212 0.014
+phone town {"cam":{"span":17.1,"fov":58.6,"distance":32.94,"exposure":1},"measured":57,"worst":["road_thug",1.02],"worstBefore":["shrine_cultist",1.01],"low":56,"missing":[]}
+phone fields outline vs ground (worst, median): 3.01 5.02 · body minus ground (worst, median): -0.253 -0.226
+phone fields {"cam":{"span":17.1,"fov":58.6,"distance":32.94,"exposure":1},"measured":21,"worst":["barn_rat",2.16],"worstBefore":["barn_rat",2.01],"low":0,"missing":[]}
+phone rookwood outline vs ground (worst, median): 2.87 4.66 · body minus ground (worst, median): 0.333 0.383
+phone rookwood {"cam":{"span":17.1,"fov":58.6,"distance":32.94,"exposure":1.1},"measured":27,"worst":["thornling",2.66],"worstBefore":["thornling",1.1],"low":0,"missing":[]}
+phone barrow {"cam":{"span":14,"fov":58.6,"distance":27,"exposure":1.65},"measured":57,"worst":["shrine_cultist",3.14],"worstBefore":["road_thug",1],"low":0,"missing":[]}
+phone 0 errors
+exit 0
+=== d4-flow.mjs
+ok   desktop Rookwood: worst frame 21 ms in 4 s (4018 ms)
+ok   desktop no console errors (0)
+ok   phone Rookwood: worst frame 19 ms in 4 s (4015 ms)
+ok   phone no console errors (0)
+exit 0
+=== look.mjs
+desktop frames {"frames":181,"worst":17,"median":16.7}
+desktop 0 errors
+phone frames {"frames":181,"worst":17,"median":16.7}
+phone 0 errors
+exit 0
+=== first-play.mjs --start rookwood --label d4
+d4 rookwood desktop {"frames":1201,"worst":17,"over250":0,"over100":0,"median":16.7,"hitEarly":0,"portraits":{"renders":14,"ms":1228.7000000476837,"last":27.3,"max":502.4},"loadSeconds":15.1,"errors":[],"start":"rookwood"}
+d4 rookwood phone {"frames":1201,"worst":17,"over250":0,"over100":0,"median":16.7,"hitEarly":0,"portraits":{"renders":14,"ms":1238.6000000238419,"last":28.9,"max":504.9},"loadSeconds":12.1,"errors":[],"start":"rookwood"}
+exit 0
+ALLDONE

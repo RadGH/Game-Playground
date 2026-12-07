@@ -329,9 +329,10 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
     warm fill); seven packs at levels 3-5 (wolves, thornlings, root callers, a bear, goblins, mountain lions), elites from
     55 %, one named; a waystone at 72 %; storm-felled oaks close the path on to Bleakmoor. It opens once the barrow is
     cleared (the fallen trees on the Mill Fields' road become a log pile). **A wood from above is a roof of leaves**: the
-    see-through shader got a screen-space window — leaves higher than 2.4 m (bark and stone higher than 5 m) round the
-    hero are dithered away inside an oval 0.6 of the screen wide, the rest of the canopy frames the picture
-    (`canopyCut` / `canopyHeight` on the tuning panel). (The patch now takes the world position from the view-space one,
+    see-through shader cuts a tree's crown WHOLE (by where the tree stands: its instance base) and cleanly when the tree
+    stands nearer the camera than the hero (+ `canopyBand`) or its base is inside an oval round the hero (`canopyCut`);
+    leaves above 2.4 m, bark above 5 m (`canopyHeight`); the crowns beyond frame the picture (lead review: no giant
+    leaves, no dither). (The patch now takes the world position from the view-space one,
     so it works on Tree Kit's billboard leaf tufts too.) Rookwood's caves are next round's.
   - **The world map** (§7) and **ranked passives** (§5).
   - **Small gaps**: a ring with both ring slots open compares against each worn ring and offers "Replace ring" /
@@ -341,7 +342,9 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
   - **Sound pass** (`data/sounds.json`): windows, equip, pick-up by rarity, gold, sell, gamble, enchant (and a failed one),
     disenchant, a skill point, level up, waystones found / travelled, an elite's fall; footsteps by the ground (stone,
     gravel, earth path, grass, forest floor, planks, water); a bed per place; four volume sliders.
-  - **Outdoor monsters**: see the round card in the README for before / after.
+  - **Outdoor monsters**: no pale glow; one outline per character (each mesh's child pushed a few pixels out from the
+    character's middle and back from the camera), 3 px desktop / 2.5 px phone, dark warm brown (pale gold on Rookwood's
+    dark floor, which keeps a little glow); `tests/contrast.mjs` passes an outdoor body on its outline 3:1 against the ground.
 - **D5** — Rookwood's caves; act 1's last zones (Bleakmoor, Cragpass, the Broken Keep and the act boss); the shoulders /
   waist / wrists / back bases and Tabard pieces so the future slots can open; quests in the classic style (kill X, find Y,
   auto-complete).

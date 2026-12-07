@@ -79,7 +79,7 @@ async function measure(page, setting) {
       probes.push({ def, id, a });
     }
     for (let i = 0; i < 1800 && probes.some(p => !p.a.body); i++) { P.actors.update(1 / 60); await tick(); }
-    for (const p of probes) if (p.a.body) { P.foes.mark(p.a.body.group); P.foes.grow(p.a); P.foes.outline(p.a.body.group); }
+    for (const p of probes) if (p.a.body) { P.foes.mark(p.a.body.group); P.foes.grow(p.a); P.foes.outline(p.a.body.group, p.a); }
     const d = P.cam.screenDirs(), h = P.hero;
     for (const p of probes) p.a.place(h.x, -500, h.z, 0);
     // three spots round the hero, each at least 3 m from him (clear of his gold ring) and from the others

@@ -126,10 +126,15 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **Not checked:** a real phone and a real controller (the ring buttons, sliders and the pad's floor card driven by script
   only); sound by ear (headless browsers play nothing: the test checks which cues fire); whether the passives' numbers
   feel right over an hour (first guesses in `data/ranks.json passive`).
+- **Lead review fixes (2026-12-07):** Rookwood from above — a tree standing nearer the camera than the hero, or with its base
+  in an oval round the hero, now loses its crown WHOLE and cleanly (no dither speckle, no giant leaves in front); the
+  crowns beyond frame the edges; the wood's light calmer (less yellow). Outlines — one silhouette per character (every
+  part pushed out from the character's middle), 3 px desktop / 2.5 px phone, dark warm brown, bodies in their own colours
+  (no glow in the fields; Rookwood's dark floor keeps a little glow and a pale outline). Before / after: `shots/d4/before/`,
+  `shots/d4/review/`.
 - **Weak spots:** the barrow mound reads only faintly from the high camera (a 4 m hump on matte grass; the standing stones
   and the door carry it); in Rookwood the canopy window is a soft oval — big trunks just outside it can still sit at the
-  screen's edge; the outline is drawn per body part, so a Tabard monster's arm in front of its chest shows a thin line
-  there too; Rookwood's caves, Bleakmoor and beyond are on the map as later parts.
+  screen's edge; trunks nearer the camera than the hero are cut at 5 m (stumps with branch ends); Rookwood's caves, Bleakmoor and beyond are on the map as later parts.
 - **Guessed:** the barrow template (rooms, roster, boss and names), the mound's place (40 % along, 15 m off), Rookwood's
   layout and packs, the named beasts' names, that the barrow opens Rookwood, two passives a tree and which ones, the
   passive rank curve (1x / 5x / 8x / 11.5x), the sound cue choices, a 4.5 px outline (dark in the fields, pale gold in

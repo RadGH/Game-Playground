@@ -190,10 +190,10 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
   const ring = heroRing(); view.scene.add(ring);
   // every hostile reads against the floor: a light rim on its body, a red ring under it, its shots glowing (foes.js)
-  const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town', outline: place.plan?.air?.outline || null, phone: app.phone });   // (round D4: a wood's dark floor takes a pale outline)
+  const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town', outline: place.plan?.air?.outline || null, lift: place.plan?.air?.foeLift ?? null, phone: app.phone });   // (round D4: a wood's dark floor takes a pale outline)
   // (again every half second: a body can swap in a part or a material after it arrived; patched ones are skipped)
   let markT = 0;
-  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); foes.outline(a.body.group); } } };
+  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); foes.outline(a.body.group, a); } } };
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
@@ -526,7 +526,8 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       view.follow(me.x, me.y, me.z);
       ring.position.set(me.x, me.y + 0.05, me.z); ring.material.opacity = S.dead ? 0 : T.heroRing; ring.rotation.z += dt * 0.4;
       SEE.uHero.value.set(me.x, me.y, me.z); SEE.uCam.value.copy(view.camera.position); SEE.uViewInv.value = view.camera.matrixWorld;
-      heroV.set(me.x, me.y + 1, me.z).project(view.camera); SEE.uScr.value.set(heroV.x, heroV.y); SEE.uR.value = T.fadeRadius;
+      heroV.set(me.x, me.y + 1, me.z).project(view.camera); SEE.uScr.value.set(heroV.x, heroV.y);
+      view.camera.getWorldDirection(SEE.uFwd.value); SEE.uHeroDepth.value = SEE.uFwd.value.dot(heroV.set(me.x - view.camera.position.x, me.y - view.camera.position.y, me.z - view.camera.position.z)); SEE.uViewProj.value.multiplyMatrices(view.camera.projectionMatrix, view.camera.matrixWorldInverse); SEE.uBand.value = T.canopyBand ?? 6; SEE.uR.value = T.fadeRadius;
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
     const wdt = look.update(dt);

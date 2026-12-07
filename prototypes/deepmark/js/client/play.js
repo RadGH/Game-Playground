@@ -188,7 +188,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
   const ring = heroRing(); view.scene.add(ring);
   // every hostile reads against the floor: a light rim on its body, a red ring under it, its shots glowing (foes.js)
-  const foes = createFoeLook(view, { T });
+  const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town' });
   // (again every half second: a body can swap in a part or a material after it arrived; patched ones are skipped)
   let markT = 0;
   const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); } } };

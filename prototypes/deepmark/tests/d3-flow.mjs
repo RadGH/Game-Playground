@@ -75,7 +75,7 @@ for (const dev of devs) {
     check(r, await page.evaluate(() => window.deepmark.play.char.bag.some(i => i.id === 't-ring')), 'no answer, nothing broken');
     // Enchant: give materials, add a line to the magic wand
     await page.evaluate(() => { const c = window.deepmark.play.char; c.dm.mats = { dust: 60, shard: 6, heart: 1 }; });
-    await page.locator('.uk-win.dm-enchwin button', { hasText: /^\s*Enchant\s*$/ }).first().click();
+    await page.locator('.uk-win.dm-enchwin [data-tab="enchant"]').click();
     await page.waitForTimeout(300);
     await page.locator('.dm-enchwin [data-en="t-wand"]').click(); await page.waitForTimeout(300);
     await shot('05-enchant-options');

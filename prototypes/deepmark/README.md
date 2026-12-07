@@ -72,7 +72,7 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
   Oathwild's, gold in and out, a new rack each trip; draughts and the healer; quest rewards wanted + wearable for all 8
   classes at levels 1 / 3 / 6 / 12; the task once; gambling (kinds by level, price by level, never plain, 300 crates);
   the save round trip. `tests/telegraphs.test.mjs` (#280).
-- `node --test prototypes/deepmark/tests/enchant.test.mjs` (D3, 6): disenchant yields by rarity and item level (common refused, rare asks), add never a stat the piece has nor past its item level's tiers nor a +skills line below its own level or on a slot it does not go on, reroll keeps stat and tier inside the range, replace keeps the line count and changes the stat, costs rise with item level and rarity (unique / set / common refused, paid from the bag then the strongbox), 1000 adds all inside the shown list (every listed stat seen), the save. `tests/fields.test.mjs` (4): same seed = same fields, nothing grows on the road / fields / brook, the walk end to end over the bridge with every pack reachable, levels 1-2 rising, elites late and one named, nobody at or in sight of an arrival. `tests/sheet.test.mjs` (3): attribute points wait for the sheet, spending raises what they power and survives the save, the rank summary adds up.
+- `node --test prototypes/deepmark/tests/enchant.test.mjs` (D3, 6): disenchant yields by rarity and item level (common refused, rare asks), add never a stat the piece has nor past its item level's tiers nor a +skills line below its own level or on a slot it does not go on, reroll keeps stat and tier inside the range, replace keeps the line count and changes the stat, costs rise with item level and rarity (unique / set / common refused, paid from the bag then the strongbox), 1000 adds all inside the shown list (every listed stat seen), the save. `tests/fields.test.mjs` (5): same seed = same fields, nothing grows on the road / fields / brook, nothing a farm builds stands on the road, the walk end to end over the bridge with every pack reachable, levels 1-2 rising, elites late and one named, nobody at or in sight of an arrival. `tests/sheet.test.mjs` (3): attribute points wait for the sheet, spending raises what they power and survives the save, the rank summary adds up.
 - `node prototypes/deepmark/tests/d3-flow.mjs [--desktop|--phone] [--fields]` — round D3 in a browser: Odile (disenchant, the rare-piece question, add a line), the strongbox, the sheet, a toast beside a window, the road out, a fight in the fields, the waystone found, waystone to town and back. Pictures in `shots/d3/`.
 - `node prototypes/deepmark/tests/town-flow.mjs [--desktop|--phone]` — the whole D2 loop in a browser (13 checks, 0
   errors): reeve, smith (draught, buy card, gamble, sell), bag drag and drop, healer, cellar door → cellar → cleared →
@@ -92,8 +92,42 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 
 ## History
 
+- **2026-12-06 — D3.** Odile the enchanter (disenchant, enchant), the strongbox, the Mill Fields, the character sheet,
+  a roomier outdoor camera, toasts beside windows. Card below.
+- **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D3 card (2026-12-06)
+
+- **Play:** http://localhost:8401/prototypes/deepmark/ (dev; the lead publishes). Odile stands by her table east of the
+  square; the strongbox at the street's edge by the inn; the road to the Mill Fields leaves past the waystone and the
+  cart (east end).
+- **Checked:** unit tests 46/46 (`node --test prototypes/deepmark/tests/*.test.mjs`: enchant 6, fields 5, sheet 3, town 10
+  + the earlier ones); Oathwild rules + world 650 pass; House Kit 91 pass. Browser: `tests/d3-flow.mjs` desktop + phone
+  15/15 each, 0 console errors (disenchant, the rare-piece question, add a line, strongbox, sheet, a toast beside a
+  window, the road out, a fight, the waystone found, waystone to town and back); `tests/town-flow.mjs` 13/13 both;
+  `tests/look.mjs` 0 errors both (frames worst 17 ms); first play in a cold browser — fields: worst frame 17 ms desktop
+  and phone (load 15 / 12 s), town: 150 ms desktop / 117 ms phone (D2: 117 / 100; the townsfolk now show further out with
+  the roomier camera); contrast in the fields: every monster kind at 3 spots on both sizes at least 0.3 brighter than
+  the meadow (before the outdoor glow: 1.6-2.5:1, every spot failing); game-lint clean, every module reached,
+  prepublish-check pass, go-live --check pass. Pictures: `shots/d3/`.
+- **Not checked:** a real phone and a real controller (d-pad right opens the sheet; driven only by script), sound,
+  whether the enchanting costs feel right over a real hour of play (numbers are first guesses in `data/enchanting.json`).
+- **Still broken / weak:** in the sunny fields the monsters' glow makes them read as pale, almost white shapes on their
+  red rings (it is what lifts them off the bright meadow; `foeLiftOutdoor` / `foeRimOutdoor` on the tuning panel);
+  small ground-cover plants still lean over the road's edge in places; the road is the House Kit's dark cobble look
+  (same as the town's lane); the town's first walk is a little heavier than in D2 (150 ms worst on desktop).
+- **Still to do:** ranked passives, ring compare on touch + pad polish, hover cards on the floor, the level-up card naming
+  new skills, a sound pass, the fields' own dungeon and Rookwood (D4).
+- **Guessed:** Odile's name, look (scholar's clothes) and table spot; materials' names (arcane dust, glimmer shard,
+  starheart); lines a rarity may carry (3 / 5 / 7); add / replace pick evenly among the possible affixes; a skill line
+  is its own switch for a starheart more; the strongbox by the street's edge (not the inn's door: street houses stand
+  in front of it on most seeds), 40 pieces; the fields' layout (200 m road, four fields, the brook at 52 %), the six
+  packs and their groups, elites from 60 %, the named elite's names; the cellar kept at the town's edge; waystones link
+  only once found; the camera 22 % further back outdoors; attribute points spent by hand from now on (old saves too);
+  C / d-pad right for the sheet, and on a phone the hero's own portrait opens it (three corner buttons stay).
+- **Not yet played by a person.**
 
 ## Round 0 card (2026-12-06)
 

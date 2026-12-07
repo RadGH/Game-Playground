@@ -290,10 +290,14 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
     dying there wakes you in the chapel. **The cellar stays at the town's edge** (Guessed): the reeve's task says "the
     cellar under the old granary across the bridge", the first trip down stays a short walk from where you wake, and the
     D2 loop (and its browser test) keeps working; the fields are the next step out, with their own dungeon in D4.
-    Tests: `tests/fields.test.mjs` (4: same seed = same fields, nothing grows on the road / fields / brook, the walk from
+    Tests: `tests/fields.test.mjs` (5: same seed = same fields, nothing grows on the road / fields / brook, no farm building on the road, the walk from
     end to end over the bridge with every pack reachable, levels / elites / spawn safety).
   - **Camera**: `camOutdoor` 1.22 — the town and the fields 22 % further back (a portrait phone 22 % wider); cellars as
     they were. Townsfolk are shown by distance along the ground (as actors.js measures Tabard's LOD).
+  - **Monsters on sunlit ground**: the meadow is bright (luminance ~0.3), so 3:1 cannot hold there; outdoors the monsters'
+    glow is raised (`foeLiftOutdoor` 1.7, `foeRimOutdoor` 1.3) until every kind is at least 0.3 brighter than the meadow
+    (`tests/contrast.mjs --only fields`, lessons 104 sharpened). Portraits are drawn without the in-play glow (a rat's
+    frame picture had washed out white).
   - **Toasts never over a window**: above or below the open window, else they wait until it closes (lessons 15 sharpened).
   - **The character sheet** (C, d-pad right, the corner button): portrait, level and experience, the six attributes with
     where every point comes from and **attribute points spent by hand** (no longer automatic; a dot on the button while

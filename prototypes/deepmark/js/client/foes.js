@@ -6,7 +6,7 @@
 //   * a red ring on the floor under every living hostile (the hero's is gold) — ONE instanced mesh, one draw
 //   * a bright glowing head on every monster's shot in flight — ONE instanced mesh, one draw
 //
-//   const F = createFoeLook(view, { T })
+//   const F = createFoeLook(view, { T, outdoor })   outdoor (round D3, the sunlit fields): rim and glow × foeRimOutdoor / foeLiftOutdoor
 //   F.mark(group) → materials patched (a monster's body; safe to call again)
 //   F.grow(actor)  → a small monster (a rat, a bat) drawn up to foeMinHeight tall (at most foeMaxGrow x): seen from
 //                    a top-down camera on a phone, a 0.4 m rat was 20 px long. Drawing only; the rules are unchanged.
@@ -55,7 +55,7 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function createFoeLook(view, { T }) {
+export function createFoeLook(view, { T, outdoor = false }) {
   const MAX = 96, MAXB = 48;
   const discMat = new THREE.MeshBasicMaterial({ map: ringTexture(), transparent: true, depthWrite: false, toneMapped: false, opacity: T.foeDisc ?? 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
   const plane = new THREE.PlaneGeometry(1, 1); plane.rotateX(-Math.PI / 2);
@@ -67,7 +67,7 @@ export function createFoeLook(view, { T }) {
   view.scene.add(discs, bolts);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3();
   // (the glow is set against the picture's brightness: a sunlit town at exposure 1 gets as bright a monster as a cellar at 1.4)
-  const sync = () => { const ex = Math.max(1, 1.4 / Math.max(0.5, view.renderer.toneMappingExposure || 1)); FOE.dmRimK.value = (T.foeRim ?? 0.8) * ex; FOE.dmLift.value = (T.foeLift ?? 0.8) * ex; FOE.dmMin.value = T.foeFloor ?? 0.22; discMat.opacity = T.foeDisc ?? 0.85; };
+  const sync = () => { const ex = Math.max(1, 1.4 / Math.max(0.5, view.renderer.toneMappingExposure || 1)); const o = outdoor ? { rim: T.foeRimOutdoor ?? 1, lift: T.foeLiftOutdoor ?? 1 } : { rim: 1, lift: 1 }; FOE.dmRimK.value = (T.foeRim ?? 0.8) * ex * o.rim; FOE.dmLift.value = (T.foeLift ?? 0.8) * ex * o.lift; FOE.dmMin.value = T.foeFloor ?? 0.22; discMat.opacity = T.foeDisc ?? 0.85; };
   sync();
   let t = 0;
   return {

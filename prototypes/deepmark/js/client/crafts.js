@@ -54,8 +54,10 @@ export function createCrafts(app, ui) {
       const mine = describeItem(rules, c, { ...item, affixes: [...item.affixes.filter(x => x.baseIntrinsic || x.intrinsic), a] }).lines.filter(l => !none.has(l));
       if (mine.length) return ui.plain(mine.join(' · '));
     } catch { /* the card's words below */ }
-    return `${STAT[a.stat]?.name || ui.statName(a.stat)} ${ui.rollValue(a)}`;
+    return `${nameOf(a.stat)} ${ui.rollValue(a)}`;
   }
+  /** A stat's name as the item card says it ("Dexterity", "Intelligence"), else the tier family's. */
+  const nameOf = stat => (PLUS[stat] ? PLUS[stat].name : ui.statName(stat) !== stat ? ui.statName(stat) : STAT[stat]?.name || stat);
   const tierNote = a => (a.dm ? `Tier ${fmt(a.dm.tier)} of ${fmt(a.dm.of)} · ${ui.rangeText(a)}` : 'No tiers: replace only');
   const rangeOf = (stat, lo, hi) => ui.rangeText({ stat, dm: { lo, hi } });
 
@@ -123,9 +125,9 @@ export function createCrafts(app, ui) {
     let outcome;
     if (service === 'reroll') {
       const R = line != null ? rerollRange(D, it, line) : null, a = it.affixes[line];
-      outcome = R ? `<p class="dm-en-out1">${esc(STAT[a.stat]?.name || PLUS[a.stat]?.name || '')} stays at tier ${fmt(R.tier)} of ${fmt(R.of)}: a new number from <b>${esc(rangeOf(a.stat, R.lo, R.hi))}</b> (now ${esc(ui.rollValue(a))}).</p>` : '<p class="dm-dim">That line has no tiers to roll in. Replace it instead.</p>';
+      outcome = R ? `<p class="dm-en-out1">${esc(nameOf(a.stat))} stays at tier ${fmt(R.tier)} of ${fmt(R.of)}: a new number from <b>${esc(rangeOf(a.stat, R.lo, R.hi))}</b> (now ${esc(ui.rollValue(a))}).</p>` : '<p class="dm-dim">That line has no tiers to roll in. Replace it instead.</p>';
     } else if (!opts?.length) outcome = `<p class="dm-dim">${plus ? 'No skill line can go on this piece at its level.' : 'Nothing else could go on this piece at its level.'}</p>`;
-    else outcome = `<ul class="dm-en-opts">${opts.map(o => `<li><span class="dm-en-oname">${esc(o.name)}</span><span class="dm-en-ochance">${esc(pct(o.chance))}</span><span class="dm-en-tiers">${o.tiers.map(t => `<i class="dm-en-tier">T${fmt(t.n)} ${esc(PLUS[o.stat] ? `+${fmt(t.lo)}${t.hi > t.lo ? `–${fmt(t.hi)}` : ''}` : rangeOf(o.stat, t.lo, t.hi))} <em>${esc(pct(t.chance))}</em></i>`).join('')}</span></li>`).join('')}</ul>`;
+    else outcome = `<ul class="dm-en-opts">${opts.map(o => `<li><span class="dm-en-oname">${esc(nameOf(o.stat))}</span><span class="dm-en-ochance">${esc(pct(o.chance))}</span><span class="dm-en-tiers">${o.tiers.map(t => `<i class="dm-en-tier">T${fmt(t.n)} ${esc(PLUS[o.stat] ? `+${fmt(t.lo)}${t.hi > t.lo ? `–${fmt(t.hi)}` : ''}` : rangeOf(o.stat, t.lo, t.hi))} <em>${esc(pct(t.chance))}</em></i>`).join('')}</span></li>`).join('')}</ul>`;
     const got = last?.line ? `<div class="dm-en-new"><b>${last.service === 'reroll' ? 'Rolled again' : last.service === 'add' ? 'New line' : 'Replaced'}:</b> ${esc(last.words)} <small>${esc(last.tier)}</small></div>` : '';
     return `<div class="dm-trade dm-ench"><section class="dm-tr-list">${list}</section><section class="dm-tr-side">
       <article class="dm-card dm-r-${rarityOf(it)} dm-en-piece"><header>${icon(it, 56)}<div><h3>${esc(it.name)}</h3><p>${esc(RAR[rarityOf(it)])} · item level ${fmt(it.ilvl || 1)} · ${fmt(L.length)} of ${fmt(lineSlots(D, it))} lines${pick.worn ? ' · worn' : ''}</p></div></header></article>

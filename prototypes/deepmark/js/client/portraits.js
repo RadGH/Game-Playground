@@ -9,6 +9,7 @@
 //   P.of(key, model, opts) → canvas | null      model = a Tabard body or any posed model ({ group }); opts = rig options
 //   P.forget(key)          P.stats → { renders, ms, last }   (the cost, measured: gameEye shows it)
 import { createPortraitRig } from '../../../../avatar-3d/tabard/js/portrait.js';
+import { FOE } from './foes.js';
 
 export function createPortraits({ renderer, THREE }) {
   const rig = createPortraitRig({ THREE, renderer });
@@ -23,8 +24,13 @@ export function createPortraits({ renderer, THREE }) {
       if (!model?.group) return c?.canvas || null;
       const t0 = performance.now();
       let canvas = null;
+      // a monster's picture shows its own colours, not the in-play glow (its rim + lift are for reading it on the floor;
+      // in a portrait's studio light they washed a rat out to a white blob, round D3)
+      const keep = [FOE.dmRimK.value, FOE.dmLift.value];
+      FOE.dmRimK.value = 0; FOE.dmLift.value = 0;
       try { canvas = rig.render(model, { ...opts, out: c?.canvas || null }); }
       catch (e) { console.warn('[deepmark] portrait', key, e?.message || e); return c?.canvas || null; }
+      finally { FOE.dmRimK.value = keep[0]; FOE.dmLift.value = keep[1]; }
       const ms = performance.now() - t0;
       stats.renders++; stats.ms += ms; stats.last = Math.round(ms * 10) / 10; stats.max = Math.max(stats.max, stats.last);
       cache.set(key, { canvas, stamp });

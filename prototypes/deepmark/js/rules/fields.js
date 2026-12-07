@@ -68,11 +68,19 @@ export function planFields(FIELDS, D, id, seed, STYLES) {
   drives.push({ pts: west, width: R.width, surface: R.surface }, { pts: east, width: R.width, surface: R.surface });
   const fences = [], props = [], houses = [], farms = [];
   const roadsForFarm = [{ pts, width: R.width }];
+  // the road sampled every metre: a hay store (or anything a farm places) never stands on it, nor in the brook
+  const roadSamples = [];
+  for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k <= n; k++) roadSamples.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+  const fieldBoxes = [];
+  const clearOf = (at, yaw, w, d) => { const box = { at, w, d, yaw }; return !roadSamples.some(([x, z]) => inBox(box, x, z, R.width / 2 + 1)) && !spts.some(([x, z]) => inBox(box, x, z, half + 2.5)) && !fieldBoxes.some(f => inBox(f, at[0], at[1], Math.max(w, d) / 2 + 1)); };
   for (const [i, fm] of Fd.farms.entries()) {
     const [w, d] = fm.size, x = fm.at * L, z = roadZ(x), dz = roadZ(x + 1) - roadZ(x - 1), yaw = r2(Math.atan2(dz, 2));
-    const at = along(fm.at, fm.side, R.width / 2 + 5 + d / 2);
+    // out from the road until its fence (and the gate's bay) keeps 2.5 m clear of the road's edge all along (the road wiggles)
+    let off = R.width / 2 + 5 + d / 2, at = along(fm.at, fm.side, off);
+    for (let t = 0; t < 20 && roadSamples.some(([px, pz]) => inBox({ at, w, d, yaw }, px, pz, R.width / 2 + 2.5)); t++) { off += 1; at = along(fm.at, fm.side, off); }
     const field = { at, size: [w, d], yaw };
-    const Fp = planFarm(field, { roads: roadsForFarm, fence: 'wood', store: { kind: 'haystore' }, skip: (px, pz) => wet(px, pz) }, STYLES);
+    fieldBoxes.push({ at, w, d, yaw });
+    const Fp = planFarm(field, { roads: roadsForFarm, fence: 'wood', store: { kind: 'haystore' }, skip: (px, pz) => wet(px, pz), clear: clearOf }, STYLES);
     fences.push(...Fp.fences);
     if (Fp.gate) { props.push({ kind: 'farmgate', at: Fp.gate.at, facing: Fp.gate.facing }); if (Fp.track?.pts?.length > 1) drives.push({ pts: Fp.track.pts, width: Fp.track.width, surface: 'earth' }); }
     if (Fp.store?.ok) houses.push({ ...Fp.store.spec, seed: seed + 41 * (i + 1) });

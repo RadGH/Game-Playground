@@ -400,3 +400,8 @@ button.dm-matcell { cursor: pointer; } button.dm-matcell:hover { border-color: #
 .dm-sh-rank { font: 800 20px 'Alegreya Sans', sans-serif; color: #f1cb83; grid-row: 1; grid-column: 3; text-align: right; } .dm-sh-rank.dm-plus { color: #8fd4ff; }
 .dm-sh-rk { grid-column: 2 / 4; font-size: 12px; color: var(--uk-dim, #b3a596); }
 @media (max-width: 760px) { .dm-sheet { grid-template-columns: 1fr; } .dm-sh-head canvas { width: 72px; height: 72px; } }
+/* the hero's own portrait opens the character sheet (round D3); a phone keeps three corner buttons (the frame's level
+   text stays clear of them) and reaches the sheet by the portrait */
+.dm-pic-me { cursor: pointer; }
+.dm-medot { position: absolute; left: 58px; top: 2px; z-index: 4; }
+@media (max-width: 520px) { .dm-corner [data-act=sheet] { display: none; } }

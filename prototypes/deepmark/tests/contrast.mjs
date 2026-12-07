@@ -23,7 +23,9 @@ const MIN = 3;
 // a body at least DELTA brighter than the street passes as well (the "set delta" of the brief) — a bright 0.5 body on a
 // 0.19 street is 2.5:1 by the ratio yet plainly seen.
 const DELTA = 0.3;
-const passes = (x, place) => x.contrast >= MIN || (place.kind === 'town' && x.body - x.floor >= DELTA);
+// the sunlit fields (round D3): monsters DO walk there and the meadow is bright (a luminance near 0.3), where 3:1 needs a
+// near-white or near-black body — so outdoors a body at least DELTA brighter than the ground passes, and that is required
+const passes = (x, place) => x.contrast >= MIN || ((place.kind === 'town' || place.kind === 'fields') && x.body - x.floor >= DELTA);
 const args = process.argv.slice(2);
 const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : 'http://localhost:8401';
 const OUT = fileURLToPath(new URL('../shots/contrast/', import.meta.url)); mkdirSync(OUT, { recursive: true });
@@ -213,7 +215,7 @@ for (const dev of which) {
       // pictures of the failing cases only (the game's pixels | the mask), for a look
       const lowNames = new Set(low.map(x => `${x.def}-${x.spot}`));
       for (const d of debug) if (lowNames.has(d.name.replace(/^whole-/, ''))) writeFileSync(`${OUT}debug-${dev}-${place.id}-${d.name}.png`, Buffer.from(d.url.split(',')[1], 'base64'));
-      if (low.length) (place.kind === 'town' ? console.log : errors.push.bind(errors))((place.kind === 'town' ? 'note (no monster ever walks in town): ' : '') + `${place.id}: ${low.length} spots under ${MIN}:1${place.kind === 'town' ? ` (or +${DELTA})` : ''} (${[...new Set(low.map(x => x.def))].join(', ')})`);
+      if (low.length) (place.kind === 'town' ? console.log : errors.push.bind(errors))((place.kind === 'town' ? 'note (no monster ever walks in town): ' : '') + `${place.id}: ${low.length} spots under ${MIN}:1${place.kind !== 'dungeon' ? ` (or +${DELTA})` : ''} (${[...new Set(low.map(x => x.def))].join(', ')})`);
       if (!after.length) errors.push(`${place.id}: nothing measured`);
       if (missing.length) errors.push(`${place.id}: no body for ${[...new Set(missing)].join(', ')}`);
       if (place.kind === 'dungeon') {

@@ -29,7 +29,7 @@ export function createHud(app) {
   root.innerHTML = `
     <div class="dm-frames">
       <section class="dm-frame dm-me" data-frame="me" aria-label="You">
-        <canvas class="dm-pic" width="128" height="128"></canvas><i class="dm-hurt" aria-hidden="true"></i>
+        <canvas class="dm-pic dm-pic-me" width="128" height="128" data-act="sheet" role="button" aria-label="Character"></canvas><i class="dm-dot dm-medot" data-f="medot" hidden></i><i class="dm-hurt" aria-hidden="true"></i>
         <div class="dm-fbody"><div class="dm-fname"><b data-f="name"></b><span data-f="lvl"></span></div>
           <div class="dm-bar dm-hp"><i data-f="hpf"></i><span data-f="hp"></span></div>
           <div class="dm-bar dm-mp"><i data-f="mpf"></i><span data-f="mp"></span></div></div>
@@ -119,7 +119,7 @@ export function createHud(app) {
     const spare = c.dm?.trip?.draughts ?? 0; set('spare', `+${fmt(spare)}`);
     $('gotown').hidden = !(P.S.kind === 'dungeon' && P.S.cleared && !P.S.dead);
     $('skdot').hidden = pointsLeft(app.D, c) <= 0;
-    $('shdot').hidden = attrPointsLeft(app.rules, c) <= 0;
+    $('shdot').hidden = $('medot').hidden = attrPointsLeft(app.rules, c) <= 0;
   }
   function frameTarget() {
     const id = P.S.hover?.id || P.S.target, u = id && P.S.units.get(id);

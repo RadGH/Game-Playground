@@ -92,3 +92,15 @@ test('the packs: levels 1-2 rising along the road, elites only from eliteFrom, o
     for (const p of F.packs) for (const m of p.members) assert.ok(J('../../oathwild/data/monsters.json').monsters[m.monster], m.monster);
   }
 });
+
+test('nothing a farm builds stands on the road or in the brook (round D3 first look: a hay store across the road)', () => {
+  for (const [seed, F] of plans) {
+    const solid = F.layout.boxes.filter(b => /^(house|haystore|fence|farmgate|haystack|cart|signpost|waystone)/.test(b.kind || ''));
+    for (const b of solid) {
+      for (let i = 1; i < F.road.pts.length; i++) {
+        const [a, c] = [F.road.pts[i - 1], F.road.pts[i]], n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]));
+        for (let k = 0; k <= n; k++) { const x = a[0] + (c[0] - a[0]) * k / n, z = a[1] + (c[1] - a[1]) * k / n; assert.ok(!inBox(b, x, z, 0.2), `${seed}: ${b.kind} at ${b.at} stands on the road at ${x.toFixed(1)},${z.toFixed(1)}`); }
+      }
+    }
+  }
+});

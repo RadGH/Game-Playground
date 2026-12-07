@@ -128,6 +128,64 @@ for (const dev of devs) {
     check(r, true, 'travelled to Millbridge from the map');
   }
 
+  if (want('ui')) {
+    await page.goto(`${BASE}?go=fields&cls=warrior&town=7`);
+    await play();
+    await safe();
+    // the level-up card names the skills (and passives) that just opened, and the new gear slot
+    await page.evaluate(async () => {
+      const app = window.deepmark, P = app.play, { gainXp } = await import('./js/rules/hero.js');
+      const r = gainXp(app.rules, app.D, P.char, app.rules.data.levels.xpToReach[2] - (P.char.xp || 0));
+      for (const L of r.levels) app.hud.levelCard(L.level, L.slots);
+      P.gearChanged();
+    });
+    const lv = await page.evaluate(() => document.querySelector('[data-f=levelcard]')?.innerText || '');
+    check(r, /Level 3/.test(lv) && /New skills/i.test(lv) && /New gear/i.test(lv), `the level-up card names what opened (${lv.replace(/\s+/g, ' ').slice(0, 120)})`);
+    await shot('08-levelup-card');
+    // ranked passives in the skills window: a point in one, the next-rank preview
+    await page.evaluate(() => window.deepmark.skills());
+    await win('dm-skillwin');
+    const pn = await page.locator('.dm-skillwin .dm-pnode').count();
+    check(r, pn >= 6, `the skills window shows ${pn} passives`);
+    await page.locator('.dm-skillwin .dm-pnode').first().click();
+    await page.locator('.dm-skillwin [data-do=rank]').click();
+    const pc = await page.evaluate(() => ({ card: document.querySelector('.dm-passivecard')?.innerText || '', known: document.querySelectorAll('.dm-skillwin .dm-pnode.dm-known').length }));
+    check(r, pc.known === 1 && /Rank 1/.test(pc.card) && /With rank 2/.test(pc.card), 'a point in a passive; its card shows rank 1 and the rank-2 preview');
+    await shot('09-skills-passive');
+    await closeAll();
+    // the ring choice: level 14 (two ring slots), two rings worn, a third in the bag → compare against both, pick ring 2
+    await page.evaluate(async () => {
+      const app = window.deepmark, P = app.play, c = P.char, { gainXp } = await import('./js/rules/hero.js'), { makePiece } = await import('./js/rules/shop.js'), { makeRng } = await import('../oathwild/js/rules/farhold.js');
+      gainXp(app.rules, app.D, c, app.rules.data.levels.xpToReach[13] - (c.xp || 0));
+      const rng = makeRng(11);
+      c.gear.ring = makePiece(app.rules, app.D, c, 'ring', 'magic', 12, rng, 'r-one'); c.gear.ring2 = makePiece(app.rules, app.D, c, 'ring', 'magic', 12, rng, 'r-two');
+      c.bag.push(makePiece(app.rules, app.D, c, 'ring', 'rare', 14, rng, 'r-new'));
+      P.gearChanged();
+    });
+    await page.evaluate(() => window.deepmark.bag());
+    await win('dm-bagwin');
+    await page.locator('.dm-bagwin [data-bi="r-new"]').click();
+    const rc = await page.evaluate(() => ({ heads: [...document.querySelectorAll('.dm-bagwin .dm-sel-card h4')].map(h => h.textContent), btn: [...document.querySelectorAll('.dm-bagwin [data-do^=wear-ring]')].map(b => b.innerText) }));
+    check(r, rc.heads.filter(h => /^Against .*ring/i.test(h)).length === 2 && rc.btn.length === 2, `the ring card compares both rings and asks which to replace (${rc.btn.map(b => b.replace(/\s+/g, ' ')).join(' | ')})`);
+    await shot('10-ring-choice');
+    await page.locator('.dm-bagwin [data-do="wear-ring2"]').click();
+    check(r, await page.evaluate(() => window.deepmark.play.char.gear.ring2?.id === 'r-new' && window.deepmark.play.char.gear.ring?.id === 'r-one'), 'ring 2 replaced, ring 1 kept');
+    await closeAll();
+    // a card over a piece on the floor: hover (mouse) / press and hold (touch)
+    await page.evaluate(async () => {
+      const app = window.deepmark, P = app.play, { makePiece } = await import('./js/rules/shop.js'), { makeRng } = await import('../oathwild/js/rules/farhold.js');
+      P.drops.add({ item: makePiece(app.rules, app.D, P.char, 'sword', 'rare', 14, makeRng(4), 'f-sword') }, { x: P.hero.x + 2, z: P.hero.z + 1 }, P.walk, 0.3);
+    });
+    await page.waitForTimeout(400);
+    const lab = page.locator('#labels [data-drop]').last();
+    if (dev === 'desktop') await lab.hover();
+    else { await page.evaluate(() => { const el = [...document.querySelectorAll('#labels [data-drop]')].pop(); const o = { pointerType: 'touch', bubbles: true, pointerId: 7 }; el.dispatchEvent(new PointerEvent('pointerdown', o)); }); await page.waitForTimeout(500); }
+    await page.waitForTimeout(250);
+    const lc = await page.evaluate(() => { const el = document.querySelector('.dm-lootcard'); return { on: !!el && !el.hidden, text: el?.innerText || '' }; });
+    check(r, lc.on && /item level/.test(lc.text) && /against what you wear|Nothing worn/.test(lc.text), `a card over the floor piece (${lc.text.replace(/\s+/g, ' ').slice(0, 100)})`);
+    await shot('11-floor-card');
+  }
+
   r.errors = errors;
   check(r, errors.length === 0, `no console errors (${errors.length}${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''})`);
   writeFileSync(`${OUT}flow-${dev}.json`, JSON.stringify(r, null, 1));

@@ -36,6 +36,7 @@ import { createCrafts } from './crafts.js';
 import { createSheet } from './sheet.js';
 import { createPortraits } from './portraits.js';
 import { createWorldMap } from './worldmap.js';
+import { createLootCard } from './lootcard.js';
 import { placeOf, zoneOf } from '../rules/zones.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
 
@@ -183,6 +184,7 @@ const ui = createUi(app);
 app.crafts = createCrafts(app, ui);
 const sheetWin = createSheet(app, ui);
 const worldMap = createWorldMap(app);
+app.lootCard = createLootCard(app, ui);
 Object.assign(app, { map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
 
 // ------------------------------------------------------------------ screens
@@ -528,7 +530,7 @@ canvas.addEventListener('pointerdown', e => {
   const g = P.groundAt(e.clientX, e.clientY), sp = P.spotAt(g);
   if (sp) P.input.moveTo = { x: sp.x, z: sp.z, spot: sp }; else if (g) P.input.moveTo = { x: g.x, z: g.z };
 });
-document.getElementById('labels').addEventListener('click', e => { const d = e.target.closest('[data-drop]'); if (d && app.play) app.play.pickUp(d.dataset.drop); });
+document.getElementById('labels').addEventListener('click', e => { const d = e.target.closest('[data-drop]'); if (d && app.play && !app.lootCard.heldJustNow(d.dataset.drop)) app.play.pickUp(d.dataset.drop); });
 
 // the controller: menus by the UI Kit's navigation; in play the pad is the game's (sticks + buttons from the key table)
 createPadNav({ layers: `${SHARED_LAYERS}, .uk-shade`, root: () => screens.querySelector('.dm-screen') || document.getElementById('hud'), keys: true,
@@ -584,6 +586,7 @@ function frame(now) {
     P.frame(dt);
     app.lag?.mid();
     app.hud.update(dt);
+    app.lootCard.update();
     app.lag?.end();
   } else if (app.mode === 'create' || app.mode === 'title') {
     document.body.classList.remove('dm-winopen');

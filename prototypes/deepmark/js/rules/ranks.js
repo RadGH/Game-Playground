@@ -35,6 +35,12 @@ export function skillName(rules, D, cls, id) {
   if (isPassive(D, cls, id)) return classDef(rules, cls)?.nodes.find(n => n.id === id)?.name || id;
   return rules.spells[id]?.base?.name || id;
 }
+/** The skills and passives whose tier opens exactly at character level `level` (the level-up card names them): [{ id, name, passive, tree }]. */
+export function opensAt(rules, D, cls, level) {
+  const tier = T(D).tierLevels.indexOf(level) + 1;
+  if (tier < 1) return [];
+  return treesOf(D, cls).flatMap(t => treeRows(t).filter(([, ti]) => ti === tier).map(([id, , passive]) => ({ id, name: skillName(rules, D, cls, id), passive, tree: t.name })));
+}
 /** The Oathwild passive node behind a ranked passive (its `mods` are one rank's worth). */
 export const passiveNode = (rules, cls, id) => classDef(rules, cls)?.nodes.find(n => n.id === id && n.kind === 'passive') || null;
 export const starterOf = (D, cls) => T(D).classes[cls]?.starter || null;

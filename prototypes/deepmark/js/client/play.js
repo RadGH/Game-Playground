@@ -333,8 +333,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   }
   function levelGained(L) {
     sfx('levelup');
-    const opened = L.slots.map(s => D.slots.slots[s].name.toLowerCase());
-    app.hud.levelCard(L.level, opened);
+    app.hud.levelCard(L.level, L.slots);
     gearChanged();
   }
 

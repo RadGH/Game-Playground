@@ -255,8 +255,10 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   // come from? Unacceptable." — the trees Low / Medium used to thin out were drawn as the flat kit pine / oak instead).
   // Every tree is solid on the server (#132), so none is left out; extra trees join their block's existing groups
   // (same draw calls, more instances). tests/world/textured.test.mjs fails if a world tree goes through instance() again.
-  pending.push(createTrees({ trees: [...(scattered.trees || []), ...placedTrees, ...under], tileGroup: quality === 'low' ? () => root : tileGroup, cell: TILE * (quality === 'low' ? 4 : 2), quality, root, foliage, heightAt: (x, z) => T.heightAt(x, z) }).then(v => { treeView = v; }));
-  // (Low: 512 m blocks hang on the root — a far tile's hiding must not take a block whose near edge is beside you)
+  pending.push(createTrees({ trees: [...(scattered.trees || []), ...placedTrees, ...under], tileGroup: () => root, cell: TILE * 8, quality, root, foliage, heightAt: (x, z) => T.heightAt(x, z) }).then(v => { treeView = v; }));
+  // (P3: 1 km blocks on the root on every tier — the Tree Kit's forest sort drops the unseen trees one by one, so big
+  // blocks cost no drawing and save draw calls: ~2.5 µs of GPU time each here; a far tile's hiding must not take a block
+  // whose near edge is beside you)
   // (anything solid is always drawn: a rock you bump into is never thinned away)
   // the scattered rocks are the Biome Kit's (K8: painted stone, moss, snow by region; scatter-rocks.js), shaders warmed first
   const kitRocks = useKitRocks(), isRock = d => kitRocks && ROCK_SHAPE[d.art];
@@ -272,6 +274,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
     get arena() { return arenaView; },
     get graveyard() { return graveyardView; },
     lamps,
+    get trees() { return treeView; },
     root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, sharedStats: shared.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, get rockStats() { return rockStats; }, get townStats() { return townView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
@@ -280,7 +283,9 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
       arenaView?.update(dt, wt);
       graveyardView?.update(dt, wt, at);
       lamps.update(dt, at, view.darkness ?? 0);     // (view.darkness: render/weather.js apply() — the storm's gloom)
-      treeView?.update(wt, at);
+      // (the camera + the sun's shadow box: trees out of both are not drawn, far ones are the light tree — trees.js TREE_LOD)
+      const sh = view.renderer.shadowMap.enabled && view.sun?.castShadow ? view.sun.shadow.camera : null;
+      treeView?.update(wt, at, { camera: view.camera, shadowCamera: sh, shadowBox: sh ? sh.right : 0, far: view.camera.far });
       ground.update(dt, at);
       grass.update(view.camera.position);
       const far = (view.camera.far || 300) + TILE * 0.75;

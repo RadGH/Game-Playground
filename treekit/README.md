@@ -65,11 +65,42 @@ wind.update(dt);
 | `preloadTrees(quality, wind)` | loads the pictures before the first tree (optional) |
 | `createWind`, `WIND_PRESETS`, `WEATHER_WIND`, `applyTreeWind`, `WIND_GLSL` | the ONE wind (below) — grass and rain can lean with it |
 | `buildStoryTree`, `tuftAtlas`, `treeMaterials`, `storyPlan`, `groupTrees`, `SPECIES`, `gameKinds` | the lower level, for a game that groups its trees its own way |
+| `createForestLod({ near, band, sizeCull, farMax })` | (P3 2026-12-06) near / far / unseen trees for a game's OWN instanced forest — section "Forest LOD" below |
+| `makeLeafPiles(…).update(cameraPosition, far)` | (P3) the leaf-by-leaf litter pieces (64 m, one draw each) only within `far` metres |
 
 The running example is `example.html` (`js/example.js`, only `kit.js`): three trees, a 200-tree wood round a glade,
 High / Medium / Low buttons with the draw calls and triangles. **A new tree for your game** = a new row in
 `data/species.json` (copy the nearest one, or change knobs on the page and Save); a game's own sizes/colliders go in a
 block like `"oathwild"` (read with `gameKinds('<game>')`, measured by `tools/measure.mjs`).
+
+## Forest LOD (P3 2026-12-06, Oathwild Medium on a GTX 1070)
+
+`js/forest-lod.js`. A game that instances its trees per block, species and look (Oathwild's `render/trees.js`) used to
+draw EVERY tree of a block whenever any part of the block was on screen or in the sun's shadow box — at full detail, in
+the shadow map too. `createForestLod()` sorts the trees every few frames (after a 2 m move, a 3° turn or 0.5 s):
+
+| Sort | What happens |
+|---|---|
+| near | in view (a frustum ~15° wider than the camera's, so a quick turn shows no gap) within `near` m (± `band`, so a tree on the line does not flip): the detailed meshes, which keep their shadow |
+| caster | out of view but in the sun's shadow box AND its shadow on the ground (foot → where its top's shadow lands, along the light) reaches the view: the near meshes too (`options.shadowInView`) |
+| far | in view past `near`: the far meshes — the same tree one detail level lower (same plan and seed, so the outline holds), no shadow (the box ends long before) |
+| unseen | the rest, and anything past `sizeCull` × its height (a 3 m bush to 90 m at 30; a 25 m oak to the view's end) or `farMax` |
+
+```js
+import { createForestLod } from '../../treekit/js/kit.js';
+const lod = createForestLod({ near: 55, band: 6, sizeCull: 30 });
+lod.add({ items: [{ x, cy, z, r, h, matrix, color }], near: [bark, leaf, tuft], far: [bark2, leaf2, tuft2] });  // per block
+// every frame (it decides itself when to sort; only changed blocks are uploaded):
+lod.update({ camera, shadowCamera: sun.shadow.camera, shadowBox: sun.shadow.camera.right, far: camera.far, dt });
+// lod.stats → { near, far, gone, changed, sorts, ms } · lod.options (live: near, band, sizeCull, farMax, off, shadowInView)
+```
+
+Meshes need room for every item; the far ones should start empty (`count = 0`) and share the near ones' materials, so no
+new shader is built mid-game. `options.off = true` draws every tree near (the pre-P3 look, for side-by-side pictures).
+Blocks can be big (Oathwild: 1 km on every tier): a block wholly out of view and out of the shadow box is skipped without
+a per-tree test, and fewer blocks are fewer draw calls (~2.5 µs of GPU time each on this PC's timer). Test:
+`tests/forest-lod.test.mjs` (the band, near / far / unseen, a caster whose shadow falls into view and one whose does not,
+sizeCull, sorting only after a move). Oathwild's numbers: its README "Lighter forests".
 
 ## One copy, three users
 
@@ -262,6 +293,7 @@ view should be handed it (`createWeatherView(view, { wind })` or `weatherView.se
 - `node treekit/tests/shadow-shots.mjs [--tag after] [--trees oak,maple] [--lod 0]` — (round 4) on the real graphics card: oak,
   maple, beech, apple, pine, spruce, willow under a high and a low side sun, the forest view and the example page →
   `shots/round4-<tag>-*.png`. `game-shots.mjs --gpu 1` uses the graphics card too.
+  - `forest-lod.test.mjs` — (P3) the near / far / unseen sort (above).
 - Oathwild's own tree tests still run on this data (`tests/world/trees.test.mjs`, `tufts.test.mjs`, `textured.test.mjs`).
 
 Run browser checks under `flock /tmp/oathwild-browser.lock` on the VM (one browser at a time).

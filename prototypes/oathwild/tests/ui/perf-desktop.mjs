@@ -12,6 +12,7 @@
 //   throughput is nearer 5x, so read it as the optimistic end).
 //   node prototypes/oathwild/tests/ui/perf-desktop.mjs [--base http://localhost:8401] [--label before|after]
 //        [--tiers low,medium,high] [--scenes larkford,vale,fight,glowroot,catacombs] [--size 1920x1080] [--no-phone]
+//        [--detail]   (P3: also the trees' parts — tufts, bark, leaf cards, the far light trees — and each group's shadow)
 //   (page server 8401; starts its own world server on 8693 with throw-away saves) → shots/perf/perf-<label>.json + a table
 // One browser at a time (the machine-wide lock is taken by Playwright itself, tools/browser-guard.cjs).
 import { fileURLToPath } from 'node:url';
@@ -26,6 +27,10 @@ const base = arg('base', 'http://localhost:8401'), LABEL = arg('label', 'now'), 
 const TIERS = arg('tiers', 'low,medium,high').split(','), SCENES = arg('scenes', 'larkford,vale,fight,glowroot,catacombs').split(',');
 const [W, H] = arg('size', '1920x1080').split('x').map(Number);
 const PHONE = !process.argv.includes('--no-phone');
+const DETAIL = process.argv.includes('--detail');
+// --rounds N: every variant measured N times in turn (full, a, b, …, full, a, b, …) and each part's cost taken as the median
+// of (full − variant) within the same round — the card's clock drifts over a long run, so one block per variant misleads
+const ROUNDS = Number(arg('rounds', DETAIL ? 3 : 1));
 const GAME = arg('game', fileURLToPath(new URL('../../', import.meta.url)));
 const OUT = fileURLToPath(new URL('../../shots/perf/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const SAVES = join(tmpdir(), 'oathwild-perf-desktop'); rmSync(SAVES, { recursive: true, force: true }); mkdirSync(join(SAVES, 'players'), { recursive: true });
@@ -44,7 +49,7 @@ const SPOTS = {
 
 /** In the page: measure the frame now (rAF times with the game's own drawing, then the part-by-part GPU times). */
 async function measure(page) {
-  return page.evaluate(async () => {
+  return page.evaluate(async ([DETAIL, ROUNDS]) => {
     const app = window.app, view = app.view, r = view.renderer, gl = r.getContext(), scene = view.scene;
     const raf = () => new Promise(res => requestAnimationFrame(res));
     const sum = a => { const s = [...a].sort((x, y) => x - y); const q = k => s.length ? s[Math.min(s.length - 1, Math.floor(s.length * k))] : null; return { n: a.length, p50: q(0.5) == null ? null : +q(0.5).toFixed(2), p90: q(0.9) == null ? null : +q(0.9).toFixed(2) }; };
@@ -75,8 +80,34 @@ async function measure(page) {
       shadow75: { draw: orig, pre() { const s = view.sun.shadow; this.size = s.mapSize.x; if (!r.shadowMap.enabled || !this.size) return; s.mapSize.set(this.size * 0.75, this.size * 0.75); s.map?.dispose(); s.map = null; }, post() { const s = view.sun.shadow; if (!this.size) return; s.mapSize.set(this.size, this.size); s.map?.dispose(); s.map = null; } },
       x3pixels: { draw: orig, pre() { r.setPixelRatio(pr0 * Math.sqrt(3)); view.post?.setSize(view.size.w, view.size.h); }, post() { r.setPixelRatio(pr0); view.post?.setSize(view.size.w, view.size.h); } },
     };
-    const res = {}, info = {};
-    for (const [name, v] of Object.entries(variants)) {
+    if (DETAIL) {
+      // the far trees with the Low tier's lighter materials (Lambert), or without taking shadows
+      const cheap = await (await import('../../treekit/js/kit.js')).treeMaterials({ cheap: true, wind: (await import('./js/client/render/wind.js')).wind });
+      const farMeshes = () => { const l = []; scene.traverse(o => { if (o.isMesh && o.userData.far) l.push(o); }); return l; };
+      const cheapOf = o => (o.userData.part === 'bark' ? cheap.barkFor('pine') : o.userData.part === 'tuft' ? cheap.tuft.color : cheap.card);
+      variants.farCheapWarm = { draw: orig, pre() { this.l = farMeshes().map(o => [o, o.material]); this.l.forEach(([o]) => { o.material = cheapOf(o); }); }, post() { this.l.forEach(([o, m]) => { o.material = m; }); } };
+      variants.farCheap = { draw: orig, pre() { this.l = farMeshes().map(o => [o, o.material]); this.l.forEach(([o]) => { o.material = cheapOf(o); }); }, post() { this.l.forEach(([o, m]) => { o.material = m; }); } };
+      // what one draw call costs on the GPU timer here: 300 one-triangle meshes in front of the camera (tiny, fogged)
+      const THREE = await import('three');
+      const tiny = new THREE.Group(); { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.01, 0, 0, 0, 0.01, 0], 3)); const mt = new THREE.MeshLambertMaterial({ color: 0x808080 }); for (let i = 0; i < 300; i++) { const m = new THREE.Mesh(g, mt); m.frustumCulled = false; tiny.add(m); } }
+      variants.plus300warm = { draw: orig, pre() { tiny.position.copy(view.camera.position).add(view.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5)); scene.add(tiny); }, post() { scene.remove(tiny); } };
+      variants.plus300 = { draw: orig, pre() { tiny.position.copy(view.camera.position).add(view.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5)); scene.add(tiny); }, post() { scene.remove(tiny); } };
+      variants.farNoRecv = { draw: orig, pre() { this.l = farMeshes(); this.l.forEach(o => { o.receiveShadow = false; }); }, post() { this.l.forEach(o => { o.receiveShadow = true; }); } };
+      // P3: one tree part hidden (tree meshes carry userData.part / far, render/trees.js), or one group's shadow off
+      const where = (k, test) => { const list = []; scene.traverse(o => { if ((o.isMesh || o.isPoints) && groupOf(o) === k && test(o)) list.push(o); }); return list; };
+      const hideW = (k, test) => ({ draw: orig, pre() { this.l = where(k, o => o.visible && test(o)); this.l.forEach(o => { o.visible = false; }); }, post() { this.l.forEach(o => { o.visible = true; }); } });
+      const noCast = k => ({ draw: orig, pre() { this.l = where(k, o => o.castShadow); this.l.forEach(o => { o.castShadow = false; }); }, post() { this.l.forEach(o => { o.castShadow = true; }); } });
+      Object.assign(variants, {
+        noTufts: hideW('trees', o => o.userData.part === 'tuft'), noBark: hideW('trees', o => o.userData.part === 'bark'), noLeaf: hideW('trees', o => o.userData.part === 'leaf'),
+        noTreeFar: hideW('trees', o => !!o.userData.far), noTreeNear: hideW('trees', o => !o.userData.far), noFarBark: hideW('trees', o => !!o.userData.far && o.userData.part === 'bark'), noFarTufts: hideW('trees', o => !!o.userData.far && o.userData.part === 'tuft'),
+        // the forest's live numbers (treekit/js/forest-lod.js options): what a nearer cut-off / no ordering would give
+        ...Object.fromEntries([['treesOff', { off: true }], ['farMax220', { farMax: 220 }], ['farMax160', { farMax: 160 }], ['farMax120', { farMax: 120 }], ['size0', { sizeCull: 0 }], ['size20', { sizeCull: 20 }], ['near40', { near: 40 }]].map(([n, set]) => [n, { draw: orig, async: true, pre() { const f = app.worldView?.trees?.forest; if (!f) return; this.old = { ...f.options }; Object.assign(f.options, set); f.update({ camera: view.camera, shadowCamera: r.shadowMap.enabled ? view.sun.shadow.camera : null, shadowBox: r.shadowMap.enabled ? view.sun.shadow.camera.right : 0, force: true }); }, post() { const f = app.worldView?.trees?.forest; if (!f || !this.old) return; Object.assign(f.options, this.old); f.update({ camera: view.camera, shadowCamera: r.shadowMap.enabled ? view.sun.shadow.camera : null, shadowBox: r.shadowMap.enabled ? view.sun.shadow.camera.right : 0, force: true }); } }])),
+        noTreeShadow: noCast('trees'), noActorShadow: noCast('actors'), noKitShadow: noCast('kit'), noOtherShadow: noCast('other'), noGroundShadow: noCast('ground'),
+      });
+    }
+    const res = {}, info = {}, per = {};
+    const FR = ROUNDS > 1 ? 18 : 28, SKIP = ROUNDS > 1 ? 4 : 6;
+    for (let round = 0; round < ROUNDS; round++) for (const [name, v] of Object.entries(variants)) {
       const hd = v.h ? hide(v.h) : null;
       hd?.on(); v.pre?.();
       const qs = [], cpu = [];
@@ -92,18 +123,22 @@ async function measure(page) {
         if (q) { gl.endQuery(ext.TIME_ELAPSED_EXT); qs.push(q); }
         else { const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); cpu.push((performance.now() - t) / BURST); }
       };
-      for (let i = 0; i < 28; i++) await raf();
+      for (let i = 0; i < FR; i++) await raf();
       view.render = orig;
       hd?.off(); v.post?.();
       for (let i = 0; i < 4; i++) await raf();   // results land a frame or two later
       const ms = [];
       if (ext) {
         const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
-        qs.forEach((q, i) => { if (i >= 6 && !disjoint && gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6 / BURST); gl.deleteQuery(q); });
-      } else ms.push(...cpu.slice(6));
-      res[name] = sum(ms).p50;
+        qs.forEach((q, i) => { if (i >= SKIP && !disjoint && gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6 / BURST); gl.deleteQuery(q); });
+      } else ms.push(...cpu.slice(SKIP));
+      (per[name] ||= []).push(sum(ms).p50);
       info[name] = { calls, tris };
     }
+    const med = a => { const b = a.filter(x => x != null).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : null; };
+    // res = the median full time; each variant = full minus the median of its same-round savings
+    res.full = med(per.full);
+    for (const name of Object.keys(variants)) if (name !== 'full') { const d = med(per[name].map((x, k) => (per.full[k] != null && x != null ? per.full[k] - x : null))); res[name] = d == null ? null : +(res.full - d).toFixed(2); }
     const post = view.post;
     return {
       quality: view.quality, place: app.place || 'world', gpuTimer: !!ext,
@@ -114,8 +149,13 @@ async function measure(page) {
       grass: app.worldView?.grass?.stats ? { slots: app.worldView.grass.stats.slots, triangles: app.worldView.grass.stats.triangles } : null,
       meshes: by, raf: sum(iv), gpu: res,
       fpsCap: app.settings.fpsCap ?? null, renderScale: app.settings.renderScale ?? null, programs: r.info.programs?.length,
+      treeLod: app.worldView?.treeStats?.lod || null,
+      // DETAIL: what the meshes no group claims are (top names, with their nearest named parent), drawn ones only
+      otherNames: DETAIL ? (() => { const c = {}; scene.traverse(o => { if (!o.isMesh || !visible(o) || !['other', 'actors'].includes(groupOf(o))) return; let n = o.name || ''; for (let p = o; p && !n; p = p.parent) n = p.name || ''; const k = groupOf(o)[0] + ':' + (n || '?').replace(/[0-9.-]+/g, '#').slice(0, 40) + (o.isInstancedMesh ? ' [inst]' : ''); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 30); })() : null,
+      // trees drawn now by size (tree height ≈ r / 0.6) and state: [near, far] per class
+      treeMix: (() => { const f = app.worldView?.trees?.forest; if (!f) return null; const out = {}; for (const g of f.groups) g.items.forEach((t, i) => { const s = g.state[i]; if (!s) return; const h = t.r / 0.6, c = h < 4 ? 'lt4m' : h < 8 ? 'lt8m' : h < 14 ? 'lt14m' : 'big'; (out[c] ||= [0, 0])[s - 1]++; }); return out; })(), shadowCallsBy: DETAIL ? (Object.fromEntries(['noTreeShadow', 'noActorShadow', 'noKitShadow', 'noOtherShadow', 'noGroundShadow'].map(k => [k, [info.full.calls - info[k].calls, Math.round((info.full.tris - info[k].tris) / 1000)]]))) : null, shadowTrisK: Math.round((info.full.tris - info.noShadow.tris) / 1000),
     };
-  });
+  }, [DETAIL, ROUNDS]);
 }
 
 const results = [], benchDone = {};
@@ -190,6 +230,8 @@ async function runDevice(tag, ctxOpts, tiers) {
       const row = { device: tag, tier, scene, ...m };
       results.push(row);
       log(`${tag} ${tier} ${scene}: ${m.calls} calls (${m.shadowCalls} shadow) ${(m.tris / 1000).toFixed(0)}k tris, ${m.render.join('x')} @${m.pixelRatio}, shadow ${m.shadow}, [${m.passes.join(' ')}], GPU ${m.gpu.full} ms (no shadow ${m.gpu.noShadow}, no post ${m.gpu.noPost}, no grass ${m.gpu.noGrass}, no trees ${m.gpu.noTrees}, no actors ${m.gpu.noActors}, no kit ${m.gpu.noKit}, shadow 3/4 ${m.gpu.shadow75}, 3x px ${m.gpu.x3pixels}), rAF p50 ${m.raf.p50}`);
+      if (DETAIL) log(`   detail: ${['treesOff', 'plus300', 'farCheap', 'farNoRecv', 'farMax220', 'farMax160', 'farMax120', 'size0', 'size20', 'near40', 'noTufts', 'noBark', 'noLeaf', 'noTreeFar', 'noFarBark', 'noFarTufts', 'noTreeNear', 'noTreeShadow', 'noActorShadow', 'noKitShadow', 'noOtherShadow', 'noGroundShadow'].map(k => `${k} ${(m.gpu.full - m.gpu[k]).toFixed(2)}`).join(', ')} | shadow ${m.shadowTrisK}k tris, by group [calls, k tris] ${JSON.stringify(m.shadowCallsBy)} | trees ${JSON.stringify(m.treeLod)} mix ${JSON.stringify(m.treeMix)}`);
+      if (DETAIL) log(`   other: ${JSON.stringify(m.otherNames)}`);
     }
     await page.close();
   }

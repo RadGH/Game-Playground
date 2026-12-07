@@ -26,6 +26,7 @@
 //                      wind, splashes and crowns, veils, mist, spray, wet ground, puddles with reflections, drips, wet trees
 //   weatherNumbers, easeWetness, puddleMask, WEATHER_QUALITY, qualityTier, createLightning   its pure side (js/weather.js)
 //   buildStoryTree, tuftAtlas, treeMaterials   the lower level, for a game that groups trees its own way (Oathwild)
+//   createForestLod, treeBand   near / far / unseen trees for a game's own instanced forest (js/forest-lod.js, Oathwild P3)
 import * as THREE from 'three';
 import { SPECIES } from './species.js';
 import { buildStoryTree } from './build.js';
@@ -44,6 +45,7 @@ export { createWind, WIND_PRESETS, WEATHER_WIND, applyTreeWind, WIND_GLSL } from
 export { createWeather, createPrecipitation, wetGroundMaterial, DEBRIS } from './weather-fx.js';
 export { weatherNumbers, easeWetness, wetTarget, puddleMask, WEATHER_KINDS, WEATHER_QUALITY, QUALITY_NAMES, qualityTier, createLightning, flashAt, bumpAt, rainVelocity, snowDrift, debrisVelocity } from './weather.js';
 export { buildStoryTree, storyPlan } from './build.js';
+export { createForestLod, treeBand } from './forest-lod.js';
 export { tuftAtlas } from './tufts.js';
 export { treeMaterials } from './materials.js';
 export { SPECIES, gameKinds } from './species.js';

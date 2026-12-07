@@ -104,7 +104,9 @@ export function gpuHint(name = '', { touch = false, cores = 4, bigScreen = false
  * (render/gpu-bench.js). `pixelShare` = the part of a frame that grows with the pixels drawn (from the 3× pixel runs).
  */
 // P2 2026-12-05 (Tabard far LOD): Medium 8.7 -> 7.7, High 11.7 -> 10.4 ms in Larkford (median of the clean runs); Low unchanged
-export const BENCH_REF = { benchMs: 5.5, tierMs: { low: 3.5, medium: 7.7, high: 10.4 }, pixelShare: 0.4 };
+// P3 2026-12-06 (Tree Kit forest LOD, README "Lighter forests"): stable vs now, two runs each, Larkford — Low 3.1 -> 2.7,
+// Medium 7.4 -> 5.3-6.2 (townsfolk in view vary), High 9.5 -> 7.1; tierMs scaled by the same factors
+export const BENCH_REF = { benchMs: 5.5, tierMs: { low: 3.1, medium: 6.0, high: 7.8 }, pixelShare: 0.4 };
 /** Aim: the busiest outdoor place at most ~85 % of a 60-a-second frame on the chip (room left for fights and spells). */
 export const BENCH_BUDGET_MS = 14;
 

@@ -190,10 +190,10 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
   const ring = heroRing(); view.scene.add(ring);
   // every hostile reads against the floor: a light rim on its body, a red ring under it, its shots glowing (foes.js)
-  const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town' });
+  const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town', outline: place.plan?.air?.outline || null, phone: app.phone });   // (round D4: a wood's dark floor takes a pale outline)
   // (again every half second: a body can swap in a part or a material after it arrived; patched ones are skipped)
   let markT = 0;
-  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); } } };
+  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); foes.outline(a.body.group); } } };
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };

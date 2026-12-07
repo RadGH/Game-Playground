@@ -10,8 +10,8 @@
 // spark in the ring is not "the ground"; contrast = (lighter + 0.05) / (darker +
 // 0.05)). Measured twice: with the rim + lift off (before) and on (the game). The floor ring is measured with the
 // monster's own shadow but without its red floor ring (the strict case).
-// Pass: contrast >= MIN at every spot (town: or the body DELTA brighter than the street), desktop (1366x820) and phone portrait (390x844); 0 console errors.
-//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields] [--base http://localhost:8401]
+// Pass: contrast >= MIN at every spot (town and fields: or the body DELTA brighter than the ground, or its dark outline >= MIN:1 darker — round D4), desktop (1366x820) and phone portrait (390x844); 0 console errors.
+//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow] [--base http://localhost:8401]
 // Pictures: shots/contrast/. Numbers: shots/contrast/report.json.
 // Takes the machine-wide heavy-job lock through the Playwright hook (tools/browser-guard.cjs): wait, never bypass.
 import { chromium } from 'playwright';
@@ -25,7 +25,10 @@ const MIN = 3;
 const DELTA = 0.3;
 // the sunlit fields (round D3): monsters DO walk there and the meadow is bright (a luminance near 0.3), where 3:1 needs a
 // near-white or near-black body — so outdoors a body at least DELTA brighter than the ground passes, and that is required
-const passes = (x, place) => x.contrast >= MIN || ((place.kind === 'town' || place.kind === 'fields') && x.body - x.floor >= DELTA);
+// round D4 ("monsters look pale / ghostly on the sunny meadow"): outdoors the glow is turned down and the body's edge is
+// darkened instead — the OUTLINE (the band of the silhouette's outer 2 px) at least MIN:1 against the ground passes too
+// (dark on sunlit grass; Rookwood's dark forest floor takes a pale outline: its lighter quarter vs the ground)
+const passes = (x, place) => x.contrast >= MIN || ((place.kind === 'town' || place.kind === 'fields') && (x.body - x.floor >= DELTA || x.edgeC >= MIN));
 const args = process.argv.slice(2);
 const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : 'http://localhost:8401';
 const OUT = fileURLToPath(new URL('../shots/contrast/', import.meta.url)); mkdirSync(OUT, { recursive: true });
@@ -39,6 +42,8 @@ const PLACES = [
   { id: 'cavern', q: 'go=1&cls=mage&seed=5&zone=rookwood', kind: 'dungeon' },
   { id: 'town', q: 'go=town&cls=mage', kind: 'town' },
   { id: 'fields', q: 'go=fields&cls=mage&town=7', kind: 'fields' },   // round D3: the Mill Fields' meadow and road (monsters DO walk here: the strict rule)
+  { id: 'rookwood', q: 'go=rookwood&cls=mage&town=7&open=1', kind: 'fields' },   // round D4: the autumn wood's floor
+  { id: 'barrow', q: 'go=1&cls=mage&seed=4&zone=mill-fields', kind: 'dungeon' },   // round D4: the barrow's grey-green crypts
 ];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const report = { at: new Date().toISOString(), min: MIN, runs: {} };
@@ -48,13 +53,17 @@ let failed = false;
 async function measure(page, setting) {
   return page.evaluate(async ({ setting }) => {
     const app = window.deepmark, P = app.play, view = app.view, r = view.renderer, THREE = await import('three');
-    const T = app.T, keep = { rim: T.foeRim, lift: T.foeLift, floor: T.foeFloor };
+    const T = app.T, keep = { rim: T.foeRim, lift: T.foeLift, floor: T.foeFloor, outline: T.foeOutline, outlineP: T.foeOutlinePhone };
     const kinds = new Set();
     for (const t of Object.values(app.D.themes.templates)) {
       for (const ro of [t.roster, ...Object.values(t.deeper || {})]) if (ro) for (const v of Object.values(ro)) for (const id of [].concat(v)) if (typeof id === 'string') kinds.add(id);
       for (const k of ['boss', 'named']) if (t[k]) kinds.add(t[k]);
     }
     for (const pk of P.place?.plan?.packs || []) for (const m of pk.members) kinds.add(m.monster);   // the fields' own roster (round D3)
+    // round D4: an outdoor zone is held to the monsters that walk there (its own packs); every dungeon kind is still measured
+    // on every dungeon floor, and in town as a note. (A cave bat's flapping wings and a barrow skeleton's thin bones never
+    // walk the meadow: on it they measured 2.0-2.3:1 against the outline's 3:1 on a phone.)
+    if (P.S.kind === 'fields') { kinds.clear(); const FD = await fetch(new URL('data/fields.json', location.href)).then(r => r.json()); for (const b of FD[P.place.zoneId].packs.bands) for (const g of b.groups) for (const [id] of g) kinds.add(id); }
     // the sim keeps running: nobody notices the hero, nothing hits him
     for (const u of P.world.units.values()) if (u.kind === 'monster') { u.aggroRange = 0; }
     P.hero.safeUntil = 1e9;
@@ -70,7 +79,7 @@ async function measure(page, setting) {
       probes.push({ def, id, a });
     }
     for (let i = 0; i < 1800 && probes.some(p => !p.a.body); i++) { P.actors.update(1 / 60); await tick(); }
-    for (const p of probes) if (p.a.body) { P.foes.mark(p.a.body.group); P.foes.grow(p.a); }
+    for (const p of probes) if (p.a.body) { P.foes.mark(p.a.body.group); P.foes.grow(p.a); P.foes.outline(p.a.body.group); }
     const d = P.cam.screenDirs(), h = P.hero;
     for (const p of probes) p.a.place(h.x, -500, h.z, 0);
     // three spots round the hero, each at least 3 m from him (clear of his gold ring) and from the others
@@ -103,7 +112,7 @@ async function measure(page, setting) {
     const lum = (b, i) => 0.2126 * lin(b[i]) + 0.7152 * lin(b[i + 1]) + 0.0722 * lin(b[i + 2]);
     const out = [];
     for (const mode of setting === 'both' ? ['before', 'after'] : [setting]) {
-      T.foeRim = mode === 'before' ? 0 : keep.rim; T.foeLift = mode === 'before' ? 0 : keep.lift; T.foeFloor = mode === 'before' ? 0 : keep.floor;
+      T.foeRim = mode === 'before' ? 0 : keep.rim; T.foeLift = mode === 'before' ? 0 : keep.lift; T.foeFloor = mode === 'before' ? 0 : keep.floor; T.foeOutline = mode === 'before' ? 0 : keep.outline; T.foeOutlinePhone = mode === 'before' ? 0 : keep.outlineP; P.foes.sync?.();
       for (const p of probes) {
         if (!p.a.body) { out.push({ def: p.def, mode, missing: true }); continue; }
         for (let si = 0; si < spots.length; si++) {
@@ -148,6 +157,10 @@ async function measure(page, setting) {
           const inMask = (x, y) => x >= 0 && y >= 0 && x < W && y < H && mask[(y * W + x) * 4] > 127;
           let ni = 0, sIn = 0;
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (mask[i] > 127) { n++; const L = lum(img, i); sum += L; if (inMask(x - 1, y) && inMask(x + 1, y) && inMask(x, y - 1) && inMask(x, y + 1)) { ni++; sIn += L; } if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+          // the outline band: body pixels with floor within 2 px (round D4: the dark outline outdoors)
+          const band = [];
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inMask(x, y) && (!inMask(x - 2, y) || !inMask(x + 2, y) || !inMask(x, y - 2) || !inMask(x, y + 2))) band.push(lum(img, (y * W + x) * 4));
+          band.sort((a, b) => a - b);
           if (ni >= n * 0.3) { sum = sIn; n = ni; }
           if (!n) { out.push({ def: p.def, mode, spot: si, offscreen: true }); continue; }
           const pad = Math.max(6, Math.round(Math.max(x1 - x0, y1 - y0) * 0.35)), gap = Math.max(4, Math.round(pad / 3));   // (gap: the glow's bloom halo is not floor)
@@ -160,6 +173,8 @@ async function measure(page, setting) {
           }
           fl.sort((a, b) => a - b);
           const Ls = sum / n, Lf = fl[fl.length >> 1] ?? 0, c = (Math.max(Ls, Lf) + 0.05) / (Math.min(Ls, Lf) + 0.05);
+          const Lbr = band[Math.floor(band.length * 0.75)] ?? Ls, Ldk = band[Math.floor(band.length * 0.25)] ?? Ls, Le = Ldk < Lf ? Ldk : Lbr,   // (the darker quarter of the rim band: the outline runs round most, not all, of a body seen from above)
+          edgeC = Math.max((Lf + 0.05) / (Ldk + 0.05), (Lbr + 0.05) / (Lf + 0.05));   // a dark outline on bright ground or a pale one on dark ground
           if (c < 3 && mode === 'after' && debug.length < 12) {
             // a picture of the failing case: the game's pixels and the mask side by side
             const cw = x1 - x0 + 2 * pad + 1, ch = y1 - y0 + 2 * pad + 1, cv = document.createElement('canvas'); cv.width = cw * 2; cv.height = ch;
@@ -172,11 +187,11 @@ async function measure(page, setting) {
               fg.putImageData(fd, 0, 0); debug.push({ name: `whole-${p.def}-${si}`, url: fc.toDataURL('image/png') });
             }
           }
-          out.push({ def: p.def, mode, spot: si, at: [Math.round(s.x * 10) / 10, Math.round(s.z * 10) / 10], px: n, body: +Ls.toFixed(4), floor: +Lf.toFixed(4), contrast: +c.toFixed(2) });
+          out.push({ def: p.def, mode, spot: si, at: [Math.round(s.x * 10) / 10, Math.round(s.z * 10) / 10], px: n, body: +Ls.toFixed(4), floor: +Lf.toFixed(4), contrast: +c.toFixed(2), edge: +Le.toFixed(4), edgeC: +edgeC.toFixed(2) });
         }
       }
     }
-    T.foeRim = keep.rim; T.foeLift = keep.lift; T.foeFloor = keep.floor;
+    T.foeRim = keep.rim; T.foeLift = keep.lift; T.foeFloor = keep.floor; T.foeOutline = keep.outline; T.foeOutlinePhone = keep.outlineP;
     rt.dispose();
     // leave every probe standing round the hero for the picture (rings on)
     probes.forEach((p, i) => { const a = i / probes.length * Math.PI * 2, s = P.walk.standAt(h.x + Math.sin(a) * 4.5, h.z + Math.cos(a) * 4.5); p.a.root.visible = true; p.a.place(s.x, P.walk.y(s.x, s.z), s.z, a + Math.PI); });
@@ -210,6 +225,8 @@ for (const dev of which) {
       const byKind = {};
       for (const x of rows) if (x.contrast) { const k = byKind[x.def] ||= { before: [], after: [] }; k[x.mode].push(x.contrast); }
       const kinds = Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, { before: Math.min(...v.before), after: Math.min(...v.after) }]));
+      const edges = after.map(x => x.edgeC).sort((a, b) => a - b), bodies = after.map(x => +(x.body - x.floor).toFixed(3)).sort((a, b) => a - b);
+      if (place.kind !== 'dungeon') console.log(dev, place.id, 'outline vs ground (worst, median):', edges[0], edges[edges.length >> 1], '· body minus ground (worst, median):', bodies[0], bodies[bodies.length >> 1]);
       R.places[place.id] = { cam, measured: after.length, worst, worstBefore, low, missing: [...new Set(missing)], kinds };
       console.log(dev, place.id, JSON.stringify({ cam, measured: after.length, worst: [worst.def, worst.contrast], worstBefore: [worstBefore.def, worstBefore.contrast], low: low.length, missing: R.places[place.id].missing }));
       // pictures of the failing cases only (the game's pixels | the mask), for a look

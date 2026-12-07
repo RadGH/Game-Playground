@@ -440,7 +440,8 @@
    "hemiK": 1.1,
    "exposure": 1.22,
    "_doc": "under the trees: a greener, nearer fog, a weaker sun, a warm leaf-lit fill",
-   "canopy": true
+   "canopy": true,
+   "outline": "#fff1cc"
   },
   "packs": {
    "count": 7,

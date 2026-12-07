@@ -210,8 +210,8 @@
       },
       "air": {
         "fog": "#0a100c",
-        "fill": "#7a9a82",
-        "fillGround": "#4f5c4c",
+        "fill": "#5a7262",
+        "fillGround": "#3c463a",
         "_doc": "the barrow air (dungeon-draw sets Oathwild's cold blue; this template lays its own grey-green over it, js/client/play.js dungeonPlace)"
       },
       "roster": {

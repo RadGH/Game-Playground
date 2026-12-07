@@ -3,7 +3,7 @@
 // descent; records every frame for 20 s after the loading screen ends and the hero's health, and fails on any frame over
 // 250 ms (lessons: a stall a player sees) or on any hit taken in the first 4 s. Desktop 1707×791 (the report's screen)
 // and a phone. Round D2: `--start town` (default: a new hero in Millbridge) or `--start cellar` (straight down); round D3:
-// `--start fields` (the Mill Fields, walking the road east).
+// `--start fields` (the Mill Fields, walking the road east); round D4: `--start rookwood`, `--start barrow`.
 //   node prototypes/deepmark/tests/first-play.mjs [--label before|after] [--base http://localhost:8401]
 // Takes the machine-wide heavy-job lock through the Playwright hook.
 import { chromium } from 'playwright';
@@ -28,7 +28,9 @@ for (const dev of ['desktop', 'phone']) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource|favicon/.test(m.text())) errors.push(m.text()); });
   const t0 = Date.now();
-  await page.goto(`${base}/prototypes/deepmark/index.html?go=${where === 'town' ? 'town' : where === 'fields' ? 'fields' : 1}&cls=mage&seed=59222&town=7`);
+  // round D4: `--start rookwood` (the wood, walking the path east) and `--start barrow` (straight down the Mill Fields' barrow)
+  const go = { town: 'go=town', fields: 'go=fields', rookwood: 'go=rookwood&open=1', barrow: 'go=1&zone=mill-fields' }[where] || 'go=1';
+  await page.goto(`${base}/prototypes/deepmark/index.html?${go}&cls=mage&seed=59222&town=7`);
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   const loadS = Math.round((Date.now() - t0) / 100) / 10;
   const r = await page.evaluate(() => new Promise(done => {

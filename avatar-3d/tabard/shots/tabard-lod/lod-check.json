@@ -3,6 +3,13 @@
  "tier": "medium",
  "rows": [
   {
+   "sway": {
+    "swaying": 0,
+    "run": 0,
+    "speed": 0,
+    "still": 0,
+    "updMs": 0.043
+   },
    "set": "goldmane",
    "body": "male",
    "far": 30,
@@ -28,7 +35,7 @@
     "bones": 65,
     "texture": "1024×1024"
    },
-   "buildMs": 22.5,
+   "buildMs": 29.9,
    "fade": [
     "toFar",
     "toFar",
@@ -56,7 +63,16 @@
     "level": "far",
     "far": true,
     "triangles": 9511,
-    "atlases": 1
+    "atlases": 1,
+    "swaying": 0,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",
@@ -66,6 +82,13 @@
    "after": "far"
   },
   {
+   "sway": {
+    "swaying": 0,
+    "run": 0,
+    "speed": 0,
+    "still": 0,
+    "updMs": 0.037
+   },
    "set": "goldmane",
    "body": "female",
    "far": 30,
@@ -84,7 +107,7 @@
     "bones": 65,
     "texture": "1024×1024"
    },
-   "buildMs": 10,
+   "buildMs": 11.8,
    "fade": [
     "toFar",
     "toFar",
@@ -112,7 +135,16 @@
     "level": "far",
     "far": true,
     "triangles": 8936,
-    "atlases": 1
+    "atlases": 1,
+    "swaying": 0,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",
@@ -122,13 +154,20 @@
    "after": "far"
   },
   {
+   "sway": {
+    "swaying": 37,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.055
+   },
    "set": "trade_merchant",
    "body": "male",
    "far": 30,
    "newPrograms": 0,
    "farList": [
     ":64",
-    "tabard-far:4129"
+    "tabard-far:4178"
    ],
    "near": {
     "calls": 11,
@@ -140,7 +179,7 @@
     "bones": 65,
     "texture": "1024×1024"
    },
-   "buildMs": 8.2,
+   "buildMs": 7.1,
    "fade": [
     "toFar",
     "toFar",
@@ -162,13 +201,22 @@
    ],
    "farC": {
     "calls": 1,
-    "tris": 4129
+    "tris": 4178
    },
    "farStats": {
     "level": "far",
     "far": true,
-    "triangles": 4129,
-    "atlases": 1
+    "triangles": 4178,
+    "atlases": 1,
+    "swaying": 37,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",
@@ -178,13 +226,20 @@
    "after": "far"
   },
   {
+   "sway": {
+    "swaying": 80,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.028
+   },
    "set": "trade_merchant",
    "body": "female",
    "far": 30,
    "newPrograms": 0,
    "farList": [
     ":64",
-    "tabard-far:4037"
+    "tabard-far:4067"
    ],
    "near": {
     "calls": 11,
@@ -196,7 +251,7 @@
     "bones": 65,
     "texture": "1024×1024"
    },
-   "buildMs": 7,
+   "buildMs": 6.2,
    "fade": [
     "toFar",
     "toFar",
@@ -218,13 +273,22 @@
    ],
    "farC": {
     "calls": 1,
-    "tris": 4037
+    "tris": 4067
    },
    "farStats": {
     "level": "far",
     "far": true,
-    "triangles": 4037,
-    "atlases": 1
+    "triangles": 4067,
+    "atlases": 1,
+    "swaying": 80,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",
@@ -234,6 +298,13 @@
    "after": "far"
   },
   {
+   "sway": {
+    "swaying": 37,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.057
+   },
    "set": "moonquill",
    "body": "male",
    "far": 30,
@@ -242,7 +313,7 @@
     ":64",
     "tabard-far-warm:1",
     "tabard-far-warm:1",
-    "tabard-far:7442"
+    "tabard-far:7451"
    ],
    "near": {
     "calls": 19,
@@ -254,7 +325,7 @@
     "bones": 65,
     "texture": "1024×1024"
    },
-   "buildMs": 12.6,
+   "buildMs": 11.5,
    "fade": [
     "toFar",
     "toFar",
@@ -276,13 +347,22 @@
    ],
    "farC": {
     "calls": 1,
-    "tris": 7442
+    "tris": 7451
    },
    "farStats": {
     "level": "far",
     "far": true,
-    "triangles": 7442,
-    "atlases": 1
+    "triangles": 7451,
+    "atlases": 1,
+    "swaying": 37,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",
@@ -292,13 +372,20 @@
    "after": "far"
   },
   {
+   "sway": {
+    "swaying": 80,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.053
+   },
    "set": "moonquill",
    "body": "female",
    "far": 30,
    "newPrograms": 0,
    "farList": [
     ":64",
-    "tabard-far:6865"
+    "tabard-far:6903"
    ],
    "near": {
     "calls": 19,
@@ -310,7 +397,7 @@
     "bones": 65,
     "texture": "1024×1024"
    },
-   "buildMs": 9.1,
+   "buildMs": 10.2,
    "fade": [
     "toFar",
     "toFar",
@@ -332,13 +419,22 @@
    ],
    "farC": {
     "calls": 1,
-    "tris": 6865
+    "tris": 6903
    },
    "farStats": {
     "level": "far",
     "far": true,
-    "triangles": 6865,
-    "atlases": 1
+    "triangles": 6903,
+    "atlases": 1,
+    "swaying": 80,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",
@@ -348,13 +444,20 @@
    "after": "far"
   },
   {
+   "sway": {
+    "swaying": 37,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.028
+   },
    "set": "farm_ranch",
    "body": "male",
    "far": 30,
    "newPrograms": 0,
    "farList": [
     ":64",
-    "tabard-far:4359"
+    "tabard-far:4403"
    ],
    "near": {
     "calls": 11,
@@ -366,7 +469,7 @@
     "bones": 65,
     "texture": "1024×1024"
    },
-   "buildMs": 7.8,
+   "buildMs": 6.9,
    "fade": [
     "toFar",
     "toFar",
@@ -388,13 +491,22 @@
    ],
    "farC": {
     "calls": 1,
-    "tris": 4359
+    "tris": 4403
    },
    "farStats": {
     "level": "far",
     "far": true,
-    "triangles": 4359,
-    "atlases": 1
+    "triangles": 4403,
+    "atlases": 1,
+    "swaying": 37,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",
@@ -404,13 +516,20 @@
    "after": "far"
   },
   {
+   "sway": {
+    "swaying": 81,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.03
+   },
    "set": "farm_ranch",
    "body": "female",
    "far": 30,
    "newPrograms": 0,
    "farList": [
     ":64",
-    "tabard-far:4163"
+    "tabard-far:4191"
    ],
    "near": {
     "calls": 11,
@@ -419,6 +538,294 @@
    "nearStats": {
     "triangles": 11989,
     "draws": 11,
+    "bones": 65,
+    "texture": "1024×1024"
+   },
+   "buildMs": 5.8,
+   "fade": [
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "far"
+   ],
+   "farC": {
+    "calls": 1,
+    "tris": 4191
+   },
+   "farStats": {
+    "level": "far",
+    "far": true,
+    "triangles": 4191,
+    "atlases": 1,
+    "swaying": 81,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
+   },
+   "inBand": "far",
+   "backIn": "toNear",
+   "near2": "near",
+   "wasFar": "far",
+   "atOnce": "near",
+   "after": "far"
+  },
+  {
+   "sway": {
+    "swaying": 15,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.033
+   },
+   "set": "duskhound",
+   "body": "male",
+   "far": 30,
+   "newPrograms": 0,
+   "farList": [
+    ":64",
+    "tabard-far:9400"
+   ],
+   "near": {
+    "calls": 22,
+    "tris": 23682
+   },
+   "nearStats": {
+    "triangles": 23682,
+    "draws": 22,
+    "bones": 65,
+    "texture": "1024×1024"
+   },
+   "buildMs": 9.8,
+   "fade": [
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "far"
+   ],
+   "farC": {
+    "calls": 1,
+    "tris": 9400
+   },
+   "farStats": {
+    "level": "far",
+    "far": true,
+    "triangles": 9400,
+    "atlases": 1,
+    "swaying": 15,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
+   },
+   "inBand": "far",
+   "backIn": "toNear",
+   "near2": "near",
+   "wasFar": "far",
+   "atOnce": "near",
+   "after": "far"
+  },
+  {
+   "sway": {
+    "swaying": 59,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.035
+   },
+   "set": "duskhound",
+   "body": "female",
+   "far": 30,
+   "newPrograms": 0,
+   "farList": [
+    ":64",
+    "tabard-far:8625"
+   ],
+   "near": {
+    "calls": 22,
+    "tris": 23586
+   },
+   "nearStats": {
+    "triangles": 23586,
+    "draws": 22,
+    "bones": 65,
+    "texture": "1024×1024"
+   },
+   "buildMs": 8.1,
+   "fade": [
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "far"
+   ],
+   "farC": {
+    "calls": 1,
+    "tris": 8625
+   },
+   "farStats": {
+    "level": "far",
+    "far": true,
+    "triangles": 8625,
+    "atlases": 1,
+    "swaying": 59,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
+   },
+   "inBand": "far",
+   "backIn": "toNear",
+   "near2": "near",
+   "wasFar": "far",
+   "atOnce": "near",
+   "after": "far"
+  },
+  {
+   "sway": {
+    "swaying": 150,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.035
+   },
+   "set": "ranger",
+   "body": "male",
+   "far": 30,
+   "newPrograms": 0,
+   "farList": [
+    ":64",
+    "tabard-far:8696"
+   ],
+   "near": {
+    "calls": 21,
+    "tris": 21742
+   },
+   "nearStats": {
+    "triangles": 21744,
+    "draws": 23,
+    "bones": 65,
+    "texture": "1024×1024"
+   },
+   "buildMs": 10.2,
+   "fade": [
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "toFar",
+    "far"
+   ],
+   "farC": {
+    "calls": 1,
+    "tris": 8696
+   },
+   "farStats": {
+    "level": "far",
+    "far": true,
+    "triangles": 8696,
+    "atlases": 1,
+    "swaying": 150,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
+   },
+   "inBand": "far",
+   "backIn": "toNear",
+   "near2": "near",
+   "wasFar": "far",
+   "atOnce": "near",
+   "after": "far"
+  },
+  {
+   "sway": {
+    "swaying": 194,
+    "run": 0.41,
+    "speed": 5,
+    "still": 0.002,
+    "updMs": 0.038
+   },
+   "set": "ranger",
+   "body": "female",
+   "far": 30,
+   "newPrograms": 0,
+   "farList": [
+    ":64",
+    "tabard-far:8071"
+   ],
+   "near": {
+    "calls": 21,
+    "tris": 21646
+   },
+   "nearStats": {
+    "triangles": 21646,
+    "draws": 21,
     "bones": 65,
     "texture": "1024×1024"
    },
@@ -444,125 +851,22 @@
    ],
    "farC": {
     "calls": 1,
-    "tris": 4163
+    "tris": 8071
    },
    "farStats": {
     "level": "far",
     "far": true,
-    "triangles": 4163,
-    "atlases": 1
-   },
-   "inBand": "far",
-   "backIn": "toNear",
-   "near2": "near",
-   "wasFar": "far",
-   "atOnce": "near",
-   "after": "far"
-  },
-  {
-   "set": "duskhound",
-   "body": "male",
-   "far": 30,
-   "newPrograms": 0,
-   "farList": [
-    ":64",
-    "tabard-far:9349"
-   ],
-   "near": {
-    "calls": 22,
-    "tris": 23682
-   },
-   "nearStats": {
-    "triangles": 23682,
-    "draws": 22,
-    "bones": 65,
-    "texture": "1024×1024"
-   },
-   "buildMs": 11.6,
-   "fade": [
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "far"
-   ],
-   "farC": {
-    "calls": 1,
-    "tris": 9349
-   },
-   "farStats": {
-    "level": "far",
-    "far": true,
-    "triangles": 9349,
-    "atlases": 1
-   },
-   "inBand": "far",
-   "backIn": "toNear",
-   "near2": "near",
-   "wasFar": "far",
-   "atOnce": "near",
-   "after": "far"
-  },
-  {
-   "set": "duskhound",
-   "body": "female",
-   "far": 30,
-   "newPrograms": 0,
-   "farList": [
-    ":64",
-    "tabard-far:8589"
-   ],
-   "near": {
-    "calls": 22,
-    "tris": 23586
-   },
-   "nearStats": {
-    "triangles": 23586,
-    "draws": 22,
-    "bones": 65,
-    "texture": "1024×1024"
-   },
-   "buildMs": 9.9,
-   "fade": [
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "toFar",
-    "far"
-   ],
-   "farC": {
-    "calls": 1,
-    "tris": 8589
-   },
-   "farStats": {
-    "level": "far",
-    "far": true,
-    "triangles": 8589,
-    "atlases": 1
+    "triangles": 8071,
+    "atlases": 1,
+    "swaying": 194,
+    "sway": {
+     "off": [
+      0,
+      0,
+      0
+     ],
+     "speed": 0
+    }
    },
    "inBand": "far",
    "backIn": "toNear",

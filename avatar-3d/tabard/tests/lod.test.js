@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LOD_TIERS, lodOptions, simplify } from '../js/lod-core.js';
+import { LOD_TIERS, lodOptions, simplify, createSway, swayWeight, hairSwayWeight, SWAY } from '../js/lod-core.js';
 
 test('tiers: Low 25 m, Medium 30 m, High 35 m; options fill in the defaults; null / unknown = no LOD', () => {
   assert.deepEqual([LOD_TIERS.low.far, LOD_TIERS.medium.far, LOD_TIERS.high.far], [25, 30, 35]);
@@ -58,5 +58,44 @@ test('clustering: a sparse mesh (nothing within a cell) is left as it is', () =>
 test('Oathwild passes its tier to every Tabard body but its own hero, and the camera distance each frame', () => {
   const src = readFileSync(new URL('../../../prototypes/oathwild/js/client/render/actors.js', import.meta.url), 'utf8');
   assert.match(src, /lod: a\.isMe \? null : \(quality in LOD_TIERS \? quality : 'medium'\)/);
-  assert.match(src, /setLodDistance\?\.\(d\)/);
+  assert.match(src, /setLodDistance\?\.\([^;]*\bd\)/);   // the camera distance (P3b: or a forced far one past the near budget)
+});
+
+// P3b: far capes and long hair sway (lod-core createSway + weights; the shader and the browser look: tests/lod-check.mjs)
+test('sway weights: 0 at a cape top, 1 at its hem, rising; hair still above the jaw, by its length, below a cape', () => {
+  assert.equal(swayWeight(0, 1), 0); assert.ok(Math.abs(swayWeight(1, 1) - 1) < 1e-9);
+  let prev = -1; for (let d = 0; d <= 1.0001; d += 0.05) { const w = swayWeight(d, 1); assert.ok(w >= prev); prev = w; }
+  assert.equal(swayWeight(0.5, 0), 0, 'a flat piece never sways');
+  assert.equal(hairSwayWeight(0.03), 0); assert.ok(hairSwayWeight(0.17) > 0.2 && hairSwayWeight(0.17) < 0.3, 'shoulder length');
+  assert.ok(hairSwayWeight(0.8) <= 0.85 + 1e-9 && hairSwayWeight(0.8) > 0.84, 'a long braid, capped below a cape hem');
+});
+test('sway: still when standing, trails behind a runner (never forward), swings on past a stop, settles, restarts after a jump', () => {
+  const s = createSway(), dt = 1 / 60;
+  for (let i = 0; i < 60; i++) s.step(dt, 0, 0, 1, 0);
+  assert.ok(Math.hypot(...s.off) < 1e-6, 'standing: no trail');
+  let x = 0; for (let i = 0; i < 120; i++) { x += 5 * dt; s.step(dt, x, 0, 1, 0); }
+  assert.ok(s.off[0] < -0.3 && Math.abs(s.off[2]) < 1e-6, 'running +x: the hem trails toward -x ' + s.off);
+  assert.ok(s.off[0] >= -SWAY.max * 1.2 && s.off[1] > 0, 'capped (a little spring overshoot), lifted ' + s.off);
+  assert.ok(s.amp > SWAY.flutter, 'flutters more while running');
+  let minX = 0; for (let i = 0; i < 60; i++) { s.step(dt, x, 0, 1, 0); minX = Math.max(minX, s.off[0]); }
+  assert.ok(minX > 0.005, 'swings on past the body when it stops: ' + minX);
+  for (let i = 0; i < 300; i++) s.step(dt, x, 0, 1, 0);
+  assert.ok(Math.hypot(...s.off) < 0.01, 'settles');
+  // backing up (facing +x, moving -x): the trail toward +x (through the legs) is mostly dropped
+  const b = createSway(); let bx = 0; for (let i = 0; i < 120; i++) { bx -= 3 * dt; b.step(dt, bx, 0, 1, 0); }
+  assert.ok(b.off[0] < 0.06, 'backwards: small forward trail ' + b.off[0]);
+  // a teleport, a long gap, a reset: no swing from the jump
+  s.step(dt, x + 50, 0, 1, 0); assert.equal(Math.hypot(...s.off), 0);
+  s.reset(); s.step(dt, x + 52, 0, 1, 0); assert.equal(Math.hypot(...s.off), 0);
+  // 20 frames a second ends near where 60 a second does
+  const a = createSway(), c = createSway(); let ax = 0, cx = 0;
+  for (let i = 0; i < 180; i++) { ax += 4 / 60; a.step(1 / 60, ax, 0, 1, 0); }
+  for (let i = 0; i < 60; i++) { cx += 4 / 20; c.step(1 / 20, cx, 0, 1, 0); }
+  assert.ok(Math.abs(a.off[0] - c.off[0]) < 0.02, a.off[0] + ' vs ' + c.off[0]);
+});
+test('clustering carries the sway weight (the mean of the merged points)', () => {
+  const P = grid(21); P.sway = P.part.map((_, i) => (i % 21) / 20);
+  simplify(P, 0.025);
+  assert.equal(P.sway.length, P.pos.length / 3);
+  assert.ok(P.sway.every(w => w >= 0 && w <= 1)); assert.ok(Math.max(...P.sway) > 0.8 && Math.min(...P.sway) < 0.2);
 });

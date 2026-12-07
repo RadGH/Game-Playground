@@ -6,12 +6,14 @@
 //   - pictures: each character at the switch distance near and far side by side (same camera), and a 6-frame strip of
 //     the crossfade, at 1920×1080 (what a player sees at 25-35 m) and cropped -> <outDir>/lod_<set>_<body>.png;
 //   - gear / look change while far: back to near at once, far rebuilt.
+//   - P3b sway: the far mesh's swaying points (cape, long hair), the trail while running 5 m/s and after stopping; a
+//     close-up of the far mesh standing and running (the cape / hair trailing), the far update's CPU time.
 // Writes <outDir>/lod-check.json. Dev server 8401.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const [out = 'avatar-3d/tabard/shots/tabard-lod', tier = 'medium'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const SETS = (process.env.LOD_SETS || 'goldmane,trade_merchant,moonquill,farm_ranch,duskhound').split(',');
+const SETS = (process.env.LOD_SETS || 'goldmane,trade_merchant,moonquill,farm_ranch,duskhound,ranger').split(',');   // ranger: a cape (P3b sway)
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -56,10 +58,21 @@ for (const set of SETS) for (const body of ['male', 'female']) {
     // a gear change while far: near at once, far rebuilt after
     step(far + 1, 30);
     const wasFar = t.lodLevel;
-    const pr = t.equip('head', null); const atOnce = t.lodLevel; await pr; step(far + 1, 40); const after = t.lodLevel;
+    const pr = t.equip('head', null); const atOnce = t.lodLevel; await pr; step(far + 1, 60); const after = t.lodLevel;   // P3b: ~0.4 s near first (cloth settles), then the fade
     await t.wearSet(set).catch(() => {});
+    // P3b: far, then run forward (+Z, the way the body faces) at 5 m/s for a second
+    step(far + 1, 40);
+    const swaying = t.lod.stats().swaying;
+    const tu0 = performance.now();
+    for (let i = 0; i < 60; i++) { t.group.position.z += 5 / 60; t.group.updateMatrixWorld(); step(far + 1, 1); }
+    const updMs = +((performance.now() - tu0) / 60).toFixed(3);
+    const run = t.lod.stats().sway;
+    for (let i = 0; i < 90; i++) step(far + 1, 1);
+    const still = t.lod.stats().sway;
+    t.group.position.set(0, 0, 0); t.group.updateMatrixWorld(); step(far + 1, 2);
+    const sway = { swaying, run: +Math.hypot(...run.off).toFixed(3), speed: +run.speed.toFixed(2), still: +Math.hypot(...still.off).toFixed(3), updMs };
     window.__lod = t;
-    return { set, body, far, newPrograms, farList, near, nearStats, buildMs: +buildMs.toFixed(1), fade, farC, farStats, inBand, backIn, near2, wasFar, atOnce, after };
+    return { sway, set, body, far, newPrograms, farList, near, nearStats, buildMs: +buildMs.toFixed(1), fade, farC, farStats, inBand, backIn, near2, wasFar, atOnce, after };
   }, [set, body, tier]);
   // pictures: near / far at the switch distance, then the crossfade strip; crop round the character
   const shots = [];
@@ -78,14 +91,25 @@ for (const set of SETS) for (const body of ['male', 'female']) {
   };
   await close(r.far - 6, 'near, close');
   await close(r.far + 2, 'far, close');
+  // P3b: the far mesh after a second's run (drawn back at the same spot, the sway kept)
+  await page.evaluate(([lodD]) => { const t = window.__lod; for (let i = 0; i < 40; i++) { t.setLodDistance(lodD); t.update(1 / 60); }
+    for (let i = 0; i < 60; i++) { t.group.position.z += 5 / 60; t.group.updateMatrixWorld(); t.setLodDistance(lodD); t.update(1 / 60); }
+    t.group.position.set(0, 0, 0); t.group.updateMatrixWorld(true);
+    const v = window.__tabard.view; v.controls.target.set(0, 1.0, 0); v.camera.position.set(Math.sin(1.4) * 3.2, 1.4, Math.cos(1.4) * 3.2); v.controls.update(); v.renderer.render(v.scene, v.camera); }, [r.far + 2]);
+  shots.push({ label: 'far, running (side)', img: (await page.screenshot({ type: 'png', clip: { x: 960 - 260, y: 540 - 420, width: 520, height: 840 } })).toString('base64'), big: true });
+  await page.evaluate(([lodD]) => { const t = window.__lod; for (let i = 0; i < 120; i++) { t.setLodDistance(lodD); t.update(1 / 60); } const v = window.__tabard.view; v.controls.target.set(0, 1.0, 0); v.camera.position.set(Math.sin(1.4) * 3.2, 1.4, Math.cos(1.4) * 3.2); v.controls.update(); v.renderer.render(v.scene, v.camera); }, [r.far + 2]);
+  shots.push({ label: 'far, standing (side)', img: (await page.screenshot({ type: 'png', clip: { x: 960 - 260, y: 540 - 420, width: 520, height: 840 } })).toString('base64'), big: true });
   const html = `<body style="margin:0;background:#111;color:#fff;font:13px sans-serif;display:flex;gap:4px;align-items:flex-start">${shots.map(s => `<div style="position:relative"><img src="data:image/png;base64,${s.img}" width=${s.big ? 260 : 140} height=${s.big ? 420 : 200}><span style="position:absolute;left:3px;bottom:3px;background:#000b;padding:0 4px">${s.label}</span></div>`).join('')}<span style="position:absolute;left:4px;top:3px;background:#000b;padding:1px 6px">${body} · ${set} · ${tier}: ${r.near.calls} → ${r.farC.calls} draws, ${r.near.tris} → ${r.farC.tris} tris</span></body>`;
   const sheet = await browser.newPage({ viewport: { width: 4 + shots.reduce((s, x) => s + (x.big ? 264 : 144), 0), height: 424 } });
   await sheet.setContent(html); await sheet.screenshot({ path: `${out}/lod_${set}_${body}.png` }); await sheet.close();
   await page.evaluate(() => { const t = window.__lod; t.group.parent.remove(t.group); t.dispose(); });
   rows.push(r);
-  console.log(`${body} ${set}: new shaders in fades ${r.newPrograms}, draws ${r.near.calls} -> ${r.farC.calls}, tris ${r.near.tris} -> ${r.farC.tris}, build ${r.buildMs} ms, fade ${r.fade.length} frames, band ${r.inBand}/${r.backIn}/${r.near2}, change ${r.wasFar}->${r.atOnce}->${r.after}`);
+  console.log(`${body} ${set}: new shaders in fades ${r.newPrograms}, draws ${r.near.calls} -> ${r.farC.calls}, tris ${r.near.tris} -> ${r.farC.tris}, build ${r.buildMs} ms, fade ${r.fade.length} frames, band ${r.inBand}/${r.backIn}/${r.near2}, change ${r.wasFar}->${r.atOnce}->${r.after}, sway ${r.sway.swaying} pts, run ${r.sway.run} m at ${r.sway.speed} m/s, still ${r.sway.still}, far update ${r.sway.updMs} ms`);
 }
-const ok = rows.every(r => r.farC.calls < r.near.calls && r.newPrograms === 0 && r.inBand === 'far' && r.near2 === 'near' && r.atOnce === 'near' && r.after === 'far') && !errs.length;
+const ok = rows.every(r => r.farC.calls < r.near.calls && r.newPrograms === 0 && r.inBand === 'far' && r.near2 === 'near' && r.atOnce === 'near' && r.after === 'far'
+  && (!r.sway.swaying || (r.sway.run > 0.1 && r.sway.still < 0.02)))
+  // P3b: the ranger's cape sways on both bodies, and a woman's long hair under a hat (trade_merchant); helms hide hair
+  && rows.filter(r => r.set === 'ranger' || (r.set === 'trade_merchant' && r.body === 'female')).every(r => r.sway.swaying > 0) && !errs.length;
 writeFileSync(`${out}/lod-check.json`, JSON.stringify({ ok, tier, rows, errors: errs.slice(0, 10), sets }, null, 1));
 console.log(ok ? 'lod OK' : 'lod FAIL', errs.length ? 'ERRORS ' + errs.slice(0, 3).join(' | ') : 'no page errors');
 await browser.close();

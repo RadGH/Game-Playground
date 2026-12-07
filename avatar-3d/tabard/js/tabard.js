@@ -1125,7 +1125,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   // ---- P2 far LOD: two meshes past lod.far (js/lod.js); every look / gear change rebuilds it when next needed
   const lodO = lodOptions(lod), lodCam = lod && typeof lod === 'object' ? lod.camera || null : null;
   const lodCtl = lodO ? createLod({ group, root, bodyMesh: () => bodyMesh, geosets, faceMesh: () => faceMesh, hairMesh: () => layers.hair?.mesh || null,
-    attached: () => attached, bodyMap: () => mat.map }, lodO) : null;
+    attached: () => attached, bodyMap: () => mat.map,
+    swingers: () => [...cloths.map(c => c.holder), ...hangers.map(h => h.holder)] }, lodO) : null;   // P3b: capes and hanging pieces sway on the far mesh
   let lodDist = 0; const _lp = new THREE.Vector3();
   const lw = f => !lodCtl ? f : (...a) => {
     lodCtl.dirty(); const r = f(...a);

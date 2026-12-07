@@ -603,6 +603,10 @@ function drawCompare(actors) {
 // ?n=12|24|48  ?outfits=mixed|repeat  ?share=0 (one texture per character, as before 2026-12-03)
 const crowd = { n: +q.get('n') >= 1 && +q.get('n') <= 200 ? Math.round(+q.get('n')) : 24, outfits: ['repeat', 'town'].includes(q.get('outfits')) ? q.get('outfits') : 'mixed' };   // n: any 1-200 by address (the chips offer 12 / 24 / 48; O6 measured 100)
 TEXTURE_SHARING.on = q.get('share') !== '0';
+// P3b: the crowd with Tabard's far LOD (&lod=low|medium|high or a distance in m, e.g. &lod=8 makes most of it far) and the
+// far capes / hair sway off (&sway=0: still copies, as before) — tests/crowd-measure.mjs --p3b
+const crowdLod = q.get('lod') ? (Number(q.get('lod')) > 0 ? { far: Number(q.get('lod')) } : q.get('lod')) : null;
+if (q.get('sway') === '0') import('./lod.js').then(m => { m.LOD_SWAY.on = false; });
 // Repeated outfits (a town's guards and villagers): four outfits, two skin tones, three faces, the same every run
 const REPEAT_SETS = ['plate', 'leather', 'cloth', 'mail'];
 const REPEAT_SKIN = ['#e7b48f', '#a9714c'];
@@ -639,7 +643,7 @@ async function showCrowd() {
       // a random piece per slot (mixing sets is the point of the slot system)
       for (const slot of SLOT_ORDER) { const opts = pool.filter(([, it]) => it.slot === slot); if (Math.random() < 0.8) items.push(opts[Math.floor(Math.random() * opts.length)][0]); }
     }
-    made.push(createTabard({ body, items, look, clip: i % 3 ? 'walk' : 'idle', calm: 0.6 }));
+    made.push(createTabard({ body, items, look, clip: i % 3 ? 'walk' : 'idle', calm: 0.6, lod: crowdLod }));
   }
   const actors = await Promise.all(made);
   T.crowdMs = performance.now() - t0;

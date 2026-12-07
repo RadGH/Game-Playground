@@ -192,7 +192,7 @@ function collide(v, C) {
     const k = i * 3;
     for (let j = 0; j < list.length; j++) {
       const c = list[j]; let cx, cy, cz;
-      if (v.noNeck && v.noNeck[i] && (!c.src || c.src.bone === 'neck_01')) continue;   // O15: a beard strand hangs from the chin, by the neck
+      if (v.noNeck && v.noNeck[i] && ((!c.src && !c.o18) || c.src?.bone === 'neck_01')) continue;   // O15: a beard strand hangs from the chin, by the neck
       if (c.b) {   // capsule: nearest point on the segment
         const ax = c.a[0], ay = c.a[1], az = c.a[2], bx = c.b[0] - ax, by = c.b[1] - ay, bz = c.b[2] - az;
         const L2 = bx * bx + by * by + bz * bz || 1e-9;
@@ -201,7 +201,7 @@ function collide(v, C) {
         let t = ((p[k] - ax) * bx + (p[k + 1] - ay) * by + (p[k + 2] - az) * bz) / L2; t = t < 0 ? 0 : t > tm ? tm : t;
         cx = ax + bx * t; cy = ay + by * t; cz = az + bz * t;
       } else { cx = c.a[0]; cy = c.a[1]; cz = c.a[2]; }
-      const dx = p[k] - cx, dy = p[k + 1] - cy, dz = p[k + 2] - cz, r = c.r + rad[i];
+      const dx = p[k] - cx, dy = p[k + 1] - cy, dz = p[k + 2] - cz, r = c.r + (c.tight ? Math.min(rad[i], 0.012) : rad[i]);   // O18: a worn piece's shape is tight already (the coarse cape's 4.5 cm margin pushed it into the body)
       if (sd) {
         // one-sided: everything inside the limb OR in its shadow behind it (seen from the sheet's side) goes back out
         // to the front, along the side direction. A fast thigh can then never carry a point through to its back.
@@ -212,7 +212,11 @@ function collide(v, C) {
       const d2 = dx * dx + dy * dy + dz * dz;
       if (d2 < r * r) {
         const d = Math.sqrt(d2) || 1e-6, f = r / d;
-        p[k] = cx + dx * f; p[k + 1] = cy + dy * f; p[k + 2] = cz + dz * f;
+        if (c.under) {   // O18: one-sided (a quiver / a weapon on the back): always out on the body's side, never wrapped over it
+          let nx = dx / d, ny = dy / d, nz = dz / d; const u = c.under, s = nx * u[0] + ny * u[1] + nz * u[2];
+          if (s < 0) { nx -= 2 * s * u[0]; ny -= 2 * s * u[1]; nz -= 2 * s * u[2]; }
+          p[k] = cx + nx * r; p[k + 1] = cy + ny * r; p[k + 2] = cz + nz * r;
+        } else { p[k] = cx + dx * f; p[k + 1] = cy + dy * f; p[k + 2] = cz + dz * f; }
         if (fr) { const kk = 1 - fr; q[k] = p[k] - (p[k] - q[k]) * kk; q[k + 1] = p[k + 1] - (p[k + 1] - q[k + 1]) * kk; q[k + 2] = p[k + 2] - (p[k + 2] - q[k + 2]) * kk; }   // bunches on the leg
       }
     }

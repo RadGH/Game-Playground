@@ -11,6 +11,10 @@
   "pauldrons_ironspike": "plate", "helm_northwatch": "mail", "helm_kettle": "mail", "coif_ironlink": "mail",
   "cap_trail": "leather", "pauldrons_trail": "leather", "hood_wanderer": "cloth", "circlet_moon": "cloth", "hat_starweaver": "cloth"
  },
+ "softHems": {
+  "_doc": "O18b (lead review 2026-12-07): PROP ids whose part below the skull is soft — a cloth hood's or coif's drape, a mail coif or mail curtain, a turban, a bandana, a headscarf, a chaperon's tail; and the scarf. Only these bend over shoulder guards / the scarf / a cloak's cowl worn under them (js/worn-fit.js planStack: points below the skull, near the piece under them). Everything else — brims, metal shells, sallet tails — never bends: the guard hides its lower edge. A reskin prop (reskinOf) follows its source.",
+  "props": ["hood_wanderer", "trailwarden_head", "coif_mail", "coifhelm_stonereach", "hawkridge_head", "gryphonmark_head", "duneguard_head", "mask_nightjar", "hat_trade_cook", "hat_town_coif", "hat_town_headscarf", "hat_town_chaperon", "scarf_farm_knit"]
+ },
  "faceCovers": {
   "sallet_highmoor": { "kind": "visor", "part": { "below": 0.155, "within": 62 }, "open": { "hinge": [0, 0.15, -0.01], "turn": -54, "grow": 1.07 } },
   "helm_visor": { "kind": "visor", "part": { "front": true }, "hole": [{ "below": 0.161, "within": 58 }, { "below": 0.005, "within": 95, "by": "centre" }], "open": { "hinge": [0, 0.125, 0.031], "turn": -78, "grow": 1.02 } },

@@ -1,0 +1,872 @@
+[
+ {
+  "k": 1,
+  "body": "female",
+  "combo": {
+   "head": "hat_farm_sun",
+   "shoulders": "shoulders_stormvane"
+  },
+  "clip": "run",
+  "pair": "pauldrons_stormvane×hat_farm_sun",
+  "before": {
+   "mm": 180.8,
+   "over3mm": [
+    "pauldrons_stormvane×hat_farm_sun 180.8",
+    "pauldrons_stormvane×hat_farm_sun 179.2"
+   ]
+  },
+  "after": {
+   "mm": 180.8,
+   "over3mm": [
+    "pauldrons_stormvane×hat_farm_sun 180.8",
+    "pauldrons_stormvane×hat_farm_sun 179.2"
+   ]
+  }
+ },
+ {
+  "k": 2,
+  "body": "female",
+  "combo": {
+   "back": "cape_mantle_marigold",
+   "hair": "long",
+   "extra": "headband",
+   "gear": "wpn_quiver_fletcher",
+   "head": "hat_farm_straw",
+   "open": false,
+   "beard": "full",
+   "neck": null,
+   "shoulders": "shoulders_banneret"
+  },
+  "clip": "run",
+  "pair": "hat_farm_straw×cape_mantle_marigold:cloth",
+  "before": {
+   "mm": 139.4,
+   "over3mm": [
+    "hair×pauldrons_banneret 58",
+    "hair×pauldrons_banneret 72.4",
+    "hair×cape_mantle_marigold:cloth 27.7",
+    "hair×cape_mantle_marigold:rigid 38.4",
+    "pauldrons_banneret×hat_farm_straw 138.8",
+    "pauldrons_banneret×cape_mantle_marigold:cloth 102.8",
+    "pauldrons_banneret×cape_mantle_marigold:rigid 56.5",
+    "pauldrons_banneret×hat_farm_straw 134.4",
+    "pauldrons_banneret×cape_mantle_marigold:cloth 101.9",
+    "pauldrons_banneret×cape_mantle_marigold:rigid 55.5",
+    "hat_farm_straw×cape_mantle_marigold:cloth 139.4",
+    "hat_farm_straw×cape_mantle_marigold:rigid 50.3",
+    "body×hair 30.1"
+   ]
+  },
+  "after": {
+   "mm": 139.4,
+   "over3mm": [
+    "hair×cape_mantle_marigold:rigid 20.9",
+    "pauldrons_banneret×hat_farm_straw 138.8",
+    "pauldrons_banneret×cape_mantle_marigold:cloth 102.8",
+    "pauldrons_banneret×cape_mantle_marigold:rigid 56.5",
+    "pauldrons_banneret×hat_farm_straw 134.4",
+    "pauldrons_banneret×cape_mantle_marigold:cloth 101.9",
+    "pauldrons_banneret×cape_mantle_marigold:rigid 55.5",
+    "hat_farm_straw×cape_mantle_marigold:cloth 139.4",
+    "hat_farm_straw×cape_mantle_marigold:rigid 50.3",
+    "body×hair 84.2"
+   ]
+  }
+ },
+ {
+  "k": 3,
+  "body": "female",
+  "combo": {
+   "back": "cape_harrowfield",
+   "hair": "high_ponytail",
+   "extra": "ribbon",
+   "gear": "wpn_quiver_wicker",
+   "head": "goldmane_head",
+   "open": false,
+   "beard": "chin_strap",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_redfern"
+  },
+  "clip": "run",
+  "pair": "pauldrons_redfern×scarf_farm_knit",
+  "before": {
+   "mm": 70.7,
+   "over3mm": [
+    "pauldrons_redfern×goldmane_head 34.8",
+    "pauldrons_redfern×cape_harrowfield:cloth 160",
+    "pauldrons_redfern×scarf_farm_knit 70.1",
+    "pauldrons_redfern×goldmane_head 35",
+    "pauldrons_redfern×cape_harrowfield:cloth 145.7",
+    "pauldrons_redfern×scarf_farm_knit 70.7",
+    "goldmane_head×scarf_farm_knit 29.9"
+   ]
+  },
+  "after": {
+   "mm": 41.4,
+   "over3mm": [
+    "pauldrons_redfern×goldmane_head 34.8",
+    "pauldrons_redfern×cape_harrowfield:cloth 160",
+    "pauldrons_redfern×scarf_farm_knit 21.6",
+    "pauldrons_redfern×goldmane_head 35",
+    "pauldrons_redfern×cape_harrowfield:cloth 145.7",
+    "pauldrons_redfern×scarf_farm_knit 41.4",
+    "goldmane_head×scarf_farm_knit 23.5"
+   ]
+  }
+ },
+ {
+  "k": 4,
+  "body": "female",
+  "combo": {
+   "back": "cloak_town_brown",
+   "hair": "flowing_waves",
+   "extra": "ribbon",
+   "gear": "sheathe:staff_oak",
+   "head": "tiara_bellflower",
+   "open": false,
+   "beard": "forked",
+   "neck": "scarf_farm_knit",
+   "shoulders": "pauldrons_nightjar"
+  },
+  "clip": "cast",
+  "pair": "cloak_town_brown:cloth×scarf_farm_knit",
+  "before": {
+   "mm": 0,
+   "over3mm": [
+    "hair×pauldrons_nightjar 136.7",
+    "hair×pauldrons_nightjar 127.1",
+    "hair×cloak_town_brown:cloth 53.2",
+    "hair×cloak_town_brown:rigid 69.9",
+    "hair×scarf_farm_knit 90.2",
+    "beard×cloak_town_brown:rigid 17.3",
+    "beard×scarf_farm_knit 29.9",
+    "pauldrons_nightjar×cloak_town_brown:cloth 158.3",
+    "pauldrons_nightjar×cloak_town_brown:rigid 64.1",
+    "pauldrons_nightjar×scarf_farm_knit 40.2",
+    "pauldrons_nightjar×cloak_town_brown:cloth 145",
+    "pauldrons_nightjar×cloak_town_brown:rigid 65.7",
+    "pauldrons_nightjar×scarf_farm_knit 37.8",
+    "cloak_town_brown:cloth×staff_oak 24.6",
+    "cloak_town_brown:rigid×scarf_farm_knit 55.6",
+    "body×hair 52.7"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "hair×pauldrons_nightjar 45.4",
+    "hair×pauldrons_nightjar 219.4",
+    "hair×cloak_town_brown:cloth 64.9",
+    "hair×cloak_town_brown:rigid 137.4",
+    "hair×scarf_farm_knit 99.7",
+    "beard×cloak_town_brown:rigid 34.4",
+    "beard×scarf_farm_knit 41.2",
+    "pauldrons_nightjar×cloak_town_brown:cloth 158.3",
+    "pauldrons_nightjar×cloak_town_brown:rigid 64.1",
+    "pauldrons_nightjar×cloak_town_brown:cloth 145",
+    "pauldrons_nightjar×cloak_town_brown:rigid 65.7",
+    "cloak_town_brown:cloth×staff_oak 30.9",
+    "cloak_town_brown:rigid×scarf_farm_knit 55.7",
+    "body×hair 58.4"
+   ]
+  }
+ },
+ {
+  "k": 5,
+  "body": "female",
+  "combo": {
+   "back": "cape_mantle_marigold",
+   "hair": "high_ponytail",
+   "extra": "ribbon",
+   "gear": "sheathe:wpn_spear_partisan",
+   "head": "coif_ironlink",
+   "open": false,
+   "beard": "chin_strap",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_copperwick"
+  },
+  "clip": "walk",
+  "pair": "coif_mail×scarf_farm_knit",
+  "before": {
+   "mm": 67.4,
+   "over3mm": [
+    "beard×scarf_farm_knit 9.6",
+    "pauldrons_copperwick×coif_mail 47.6",
+    "pauldrons_copperwick×cape_mantle_marigold:cloth 95.5",
+    "pauldrons_copperwick×cape_mantle_marigold:rigid 47",
+    "pauldrons_copperwick×scarf_farm_knit 36.6",
+    "pauldrons_copperwick×coif_mail 52.5",
+    "pauldrons_copperwick×cape_mantle_marigold:cloth 98.6",
+    "pauldrons_copperwick×cape_mantle_marigold:rigid 54",
+    "pauldrons_copperwick×scarf_farm_knit 39.1",
+    "coif_mail×cape_mantle_marigold:cloth 16.2",
+    "coif_mail×cape_mantle_marigold:rigid 35.8",
+    "coif_mail×scarf_farm_knit 67.4",
+    "cape_mantle_marigold:cloth×scarf_farm_knit 19.1",
+    "cape_mantle_marigold:cloth×wpn_spear_partisan 31.9",
+    "cape_mantle_marigold:rigid×scarf_farm_knit 32.5"
+   ]
+  },
+  "after": {
+   "mm": 16.2,
+   "over3mm": [
+    "beard×scarf_farm_knit 8.9",
+    "pauldrons_copperwick×coif_mail 160.9",
+    "pauldrons_copperwick×cape_mantle_marigold:cloth 95.5",
+    "pauldrons_copperwick×cape_mantle_marigold:rigid 47",
+    "pauldrons_copperwick×coif_mail 103.5",
+    "pauldrons_copperwick×cape_mantle_marigold:cloth 98.6",
+    "pauldrons_copperwick×cape_mantle_marigold:rigid 54",
+    "pauldrons_copperwick×scarf_farm_knit 9.8",
+    "coif_mail×cape_mantle_marigold:cloth 73.3",
+    "coif_mail×cape_mantle_marigold:rigid 24.7",
+    "coif_mail×scarf_farm_knit 16.2",
+    "cape_mantle_marigold:cloth×scarf_farm_knit 13.8",
+    "cape_mantle_marigold:cloth×wpn_spear_partisan 28.7",
+    "cape_mantle_marigold:rigid×scarf_farm_knit 32.1"
+   ]
+  }
+ },
+ {
+  "k": 6,
+  "body": "female",
+  "combo": {
+   "back": "cape_hooded_hollowlight",
+   "hair": "locs",
+   "extra": "beads",
+   "gear": "sheathe:bow_horn",
+   "head": "circlet_moon",
+   "open": false,
+   "beard": "short_boxed",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_drakehide"
+  },
+  "clip": "cast",
+  "pair": "hair×pauldrons_drakehide",
+  "before": {
+   "mm": 56.3,
+   "over3mm": [
+    "hair×pauldrons_drakehide 56.3",
+    "hair×pauldrons_drakehide 53.2",
+    "hair×cape_hooded_hollowlight:rigid 77.7",
+    "hair×scarf_farm_knit 22.4",
+    "extra×pauldrons_drakehide 20.1",
+    "extra×cape_hooded_hollowlight:rigid 34.3",
+    "pauldrons_drakehide×cape_hooded_hollowlight:cloth 164.4",
+    "pauldrons_drakehide×cape_hooded_hollowlight:rigid 66.2",
+    "pauldrons_drakehide×scarf_farm_knit 36.8",
+    "pauldrons_drakehide×fal:bow 13.2",
+    "pauldrons_drakehide×cape_hooded_hollowlight:cloth 199.1",
+    "pauldrons_drakehide×cape_hooded_hollowlight:rigid 138.6",
+    "pauldrons_drakehide×scarf_farm_knit 40.4",
+    "cape_hooded_hollowlight:cloth×fal:bow 53.1",
+    "cape_hooded_hollowlight:rigid×scarf_farm_knit 55.5",
+    "body×hair 31.5"
+   ]
+  },
+  "after": {
+   "mm": 73.5,
+   "over3mm": [
+    "hair×pauldrons_drakehide 42",
+    "hair×pauldrons_drakehide 73.5",
+    "hair×cape_hooded_hollowlight:rigid 72.3",
+    "extra×cape_hooded_hollowlight:rigid 49.6",
+    "pauldrons_drakehide×cape_hooded_hollowlight:cloth 164.4",
+    "pauldrons_drakehide×cape_hooded_hollowlight:rigid 66.2",
+    "pauldrons_drakehide×cape_hooded_hollowlight:cloth 199.1",
+    "pauldrons_drakehide×cape_hooded_hollowlight:rigid 138.6",
+    "cape_hooded_hollowlight:cloth×fal:bow 62.5",
+    "cape_hooded_hollowlight:rigid×scarf_farm_knit 55.4",
+    "body×hair 11.3"
+   ]
+  }
+ },
+ {
+  "k": 7,
+  "body": "female",
+  "combo": {
+   "back": "cape_hooded_sandstride",
+   "hair": "curly",
+   "extra": null,
+   "gear": "wpn_quiver_wicker",
+   "head": "hat_farm_straw",
+   "open": false,
+   "beard": "forked",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_seawarden"
+  },
+  "clip": "run",
+  "pair": "beard×scarf_farm_knit",
+  "before": {
+   "mm": 92.8,
+   "over3mm": [
+    "hair×scarf_farm_knit 7",
+    "beard×scarf_farm_knit 92.8",
+    "pauldrons_seawarden×hat_farm_straw 140.6",
+    "pauldrons_seawarden×cape_hooded_sandstride:cloth 174.2",
+    "pauldrons_seawarden×cape_hooded_sandstride:rigid 74.4",
+    "pauldrons_seawarden×scarf_farm_knit 50.2",
+    "pauldrons_seawarden×hat_farm_straw 135.7",
+    "pauldrons_seawarden×cape_hooded_sandstride:cloth 134.9",
+    "pauldrons_seawarden×cape_hooded_sandstride:rigid 78.3",
+    "pauldrons_seawarden×scarf_farm_knit 32.6",
+    "hat_farm_straw×cape_hooded_sandstride:rigid 42.1",
+    "hat_farm_straw×scarf_farm_knit 36.5",
+    "wpn_quiver_wicker×cape_hooded_sandstride:rigid 70.5",
+    "cape_hooded_sandstride:rigid×scarf_farm_knit 56.5",
+    "body×hair 4.6"
+   ]
+  },
+  "after": {
+   "mm": 55.6,
+   "over3mm": [
+    "beard×scarf_farm_knit 55.6",
+    "pauldrons_seawarden×hat_farm_straw 140.6",
+    "pauldrons_seawarden×cape_hooded_sandstride:cloth 174.2",
+    "pauldrons_seawarden×cape_hooded_sandstride:rigid 74.4",
+    "pauldrons_seawarden×hat_farm_straw 135.7",
+    "pauldrons_seawarden×cape_hooded_sandstride:cloth 134.9",
+    "pauldrons_seawarden×cape_hooded_sandstride:rigid 78.3",
+    "hat_farm_straw×cape_hooded_sandstride:rigid 42.1",
+    "hat_farm_straw×scarf_farm_knit 51.5",
+    "wpn_quiver_wicker×cape_hooded_sandstride:rigid 70.5",
+    "cape_hooded_sandstride:rigid×scarf_farm_knit 56.8",
+    "body×hair 4.6"
+   ]
+  }
+ },
+ {
+  "k": 8,
+  "body": "female",
+  "combo": {
+   "back": "cloak_town_brown",
+   "hair": "topknot",
+   "extra": "beads",
+   "gear": "wpn_quiver_hunt",
+   "head": "hat_trade_bard",
+   "open": false,
+   "beard": "long_full",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_blackthorn"
+  },
+  "clip": "run",
+  "pair": "beard×cloak_town_brown:rigid",
+  "before": {
+   "mm": 61.7,
+   "over3mm": [
+    "hair×cloak_town_brown:rigid 54.4",
+    "hair×scarf_farm_knit 58.5",
+    "beard×cloak_town_brown:rigid 61.7",
+    "beard×scarf_farm_knit 60.1",
+    "pauldrons_blackthorn×cloak_town_brown:cloth 167",
+    "pauldrons_blackthorn×cloak_town_brown:rigid 136.2",
+    "pauldrons_blackthorn×scarf_farm_knit 48.9",
+    "pauldrons_blackthorn×cloak_town_brown:cloth 135.8",
+    "pauldrons_blackthorn×cloak_town_brown:rigid 78.3",
+    "pauldrons_blackthorn×scarf_farm_knit 43",
+    "wpn_quiver_hunt×cloak_town_brown:cloth 4.5",
+    "wpn_quiver_hunt×cloak_town_brown:rigid 79.7",
+    "cloak_town_brown:rigid×scarf_farm_knit 56.5",
+    "body×hair 49.9"
+   ]
+  },
+  "after": {
+   "mm": 58.3,
+   "over3mm": [
+    "hair×cloak_town_brown:rigid 54.4",
+    "hair×scarf_farm_knit 55.1",
+    "beard×cloak_town_brown:rigid 58.3",
+    "beard×scarf_farm_knit 55.3",
+    "pauldrons_blackthorn×cloak_town_brown:cloth 167",
+    "pauldrons_blackthorn×cloak_town_brown:rigid 136.2",
+    "pauldrons_blackthorn×cloak_town_brown:cloth 135.8",
+    "pauldrons_blackthorn×cloak_town_brown:rigid 78.3",
+    "wpn_quiver_hunt×cloak_town_brown:cloth 4.5",
+    "wpn_quiver_hunt×cloak_town_brown:rigid 79.7",
+    "cloak_town_brown:rigid×scarf_farm_knit 57.7",
+    "body×hair 49.9"
+   ]
+  }
+ },
+ {
+  "k": 9,
+  "body": "female",
+  "combo": {
+   "back": "cape_herald",
+   "hair": "side_shave_braid",
+   "extra": "rings",
+   "gear": "sheathe:staff_oak",
+   "head": "thornbloom_head",
+   "open": false,
+   "beard": "goatee",
+   "neck": null,
+   "shoulders": "shoulders_duskhound"
+  },
+  "clip": "walk",
+  "pair": "extra×pauldrons_duskhound",
+  "before": {
+   "mm": 112.2,
+   "over3mm": [
+    "hair×pauldrons_duskhound 100",
+    "extra×pauldrons_duskhound 112.2",
+    "pauldrons_duskhound×cape_crimson:cloth 172.3",
+    "pauldrons_duskhound×cape_crimson:cloth 171.8",
+    "cape_crimson:cloth×staff_oak 22.8",
+    "body×hair 10.5"
+   ]
+  },
+  "after": {
+   "mm": 91.4,
+   "over3mm": [
+    "hair×pauldrons_duskhound 87.8",
+    "extra×pauldrons_duskhound 91.4",
+    "pauldrons_duskhound×cape_crimson:cloth 172.3",
+    "pauldrons_duskhound×cape_crimson:cloth 171.8",
+    "cape_crimson:cloth×staff_oak 21.7",
+    "body×hair 10.5"
+   ]
+  }
+ },
+ {
+  "k": 10,
+  "body": "female",
+  "combo": {
+   "back": "cape_stormcrest",
+   "hair": "long",
+   "extra": "ribbon",
+   "gear": "sheathe:wpn_gsword_highland",
+   "head": "hat_farm_widebrim",
+   "open": false,
+   "beard": "forked",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_blackthorn"
+  },
+  "clip": "attack",
+  "pair": "beard×pauldrons_blackthorn",
+  "before": {
+   "mm": 51,
+   "over3mm": [
+    "hair×pauldrons_blackthorn 96.3",
+    "hair×pauldrons_blackthorn 60.5",
+    "hair×scarf_farm_knit 35",
+    "beard×pauldrons_blackthorn 51",
+    "beard×scarf_farm_knit 28",
+    "pauldrons_blackthorn×cape_stormcrest:cloth 11.7",
+    "pauldrons_blackthorn×wpn_gsword_highland 26.8",
+    "pauldrons_blackthorn×hat_farm_widebrim 89.4",
+    "pauldrons_blackthorn×scarf_farm_knit 45.8",
+    "pauldrons_blackthorn×cape_stormcrest:cloth 146.2",
+    "pauldrons_blackthorn×scarf_farm_knit 44.3",
+    "hat_farm_widebrim×cape_stormcrest:cloth 21.3",
+    "cape_stormcrest:cloth×wpn_gsword_highland 26.2",
+    "body×hair 28.7"
+   ]
+  },
+  "after": {
+   "mm": 31.9,
+   "over3mm": [
+    "hair×pauldrons_blackthorn 25.5",
+    "hair×cape_stormcrest:cloth 47.5",
+    "hair×scarf_farm_knit 26.6",
+    "beard×pauldrons_blackthorn 31.9",
+    "beard×scarf_farm_knit 64.5",
+    "pauldrons_blackthorn×cape_stormcrest:cloth 11.7",
+    "pauldrons_blackthorn×hat_farm_widebrim 89.4",
+    "pauldrons_blackthorn×cape_stormcrest:cloth 146.2",
+    "hat_farm_widebrim×cape_stormcrest:cloth 21.3",
+    "cape_stormcrest:cloth×wpn_gsword_highland 24.3",
+    "body×hair 49"
+   ]
+  }
+ },
+ {
+  "k": 11,
+  "body": "female",
+  "combo": {
+   "back": "cape_mantle_bramble",
+   "hair": "flowing_waves",
+   "extra": "rings",
+   "gear": "wpn_quiver_hunt",
+   "head": "drakehide_head",
+   "open": false,
+   "beard": "chin_strap",
+   "neck": null,
+   "shoulders": "shoulders_redfern"
+  },
+  "clip": "attack",
+  "pair": "hair×wpn_quiver_hunt",
+  "before": {
+   "mm": 45.6,
+   "over3mm": [
+    "hair×pauldrons_redfern 107.1",
+    "hair×pauldrons_redfern 48.2",
+    "hair×wpn_quiver_hunt 45.6",
+    "hair×cape_mantle_bramble:cloth 89.5",
+    "hair×cape_mantle_bramble:rigid 62",
+    "beard×cape_mantle_bramble:rigid 11.7",
+    "pauldrons_redfern×cape_mantle_bramble:cloth 99.1",
+    "pauldrons_redfern×cape_mantle_bramble:rigid 41.3",
+    "pauldrons_redfern×cape_mantle_bramble:cloth 135",
+    "pauldrons_redfern×cape_mantle_bramble:rigid 46.4",
+    "drakehide_head×cape_mantle_bramble:cloth 48",
+    "drakehide_head×cape_mantle_bramble:rigid 47.6",
+    "body×hair 34.3"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "hair×pauldrons_redfern 131.2",
+    "hair×pauldrons_redfern 48.2",
+    "hair×cape_mantle_bramble:cloth 44.8",
+    "hair×cape_mantle_bramble:rigid 81.9",
+    "beard×cape_mantle_bramble:rigid 11.7",
+    "pauldrons_redfern×cape_mantle_bramble:cloth 99.1",
+    "pauldrons_redfern×cape_mantle_bramble:rigid 41.3",
+    "pauldrons_redfern×cape_mantle_bramble:cloth 135",
+    "pauldrons_redfern×cape_mantle_bramble:rigid 46.4",
+    "drakehide_head×cape_mantle_bramble:cloth 48",
+    "drakehide_head×cape_mantle_bramble:rigid 47.6",
+    "body×hair 60.5"
+   ]
+  }
+ },
+ {
+  "k": 12,
+  "body": "female",
+  "combo": {
+   "back": "cape_split_tidewatch",
+   "hair": "short",
+   "extra": "ribbon",
+   "gear": "wpn_quiver_fletcher",
+   "head": "hat_town_felt",
+   "open": false,
+   "beard": "chin_strap",
+   "neck": null,
+   "shoulders": "pauldrons_nightjar"
+  },
+  "clip": "attack",
+  "pair": "hat_town_felt×wpn_quiver_fletcher",
+  "before": {
+   "mm": 47.8,
+   "over3mm": [
+    "pauldrons_nightjar×hat_town_felt 73.8",
+    "pauldrons_nightjar×cape_split_tidewatch:cloth 131.6",
+    "pauldrons_nightjar×cape_split_tidewatch:cloth 140.3",
+    "hat_town_felt×wpn_quiver_fletcher 47.8",
+    "hat_town_felt×cape_split_tidewatch:cloth 9.3",
+    "body×hair 13.1"
+   ]
+  },
+  "after": {
+   "mm": 47.8,
+   "over3mm": [
+    "pauldrons_nightjar×hat_town_felt 73.8",
+    "pauldrons_nightjar×cape_split_tidewatch:cloth 131.6",
+    "pauldrons_nightjar×cape_split_tidewatch:cloth 140.3",
+    "hat_town_felt×wpn_quiver_fletcher 47.8",
+    "hat_town_felt×cape_split_tidewatch:cloth 9.3",
+    "body×hair 13.1"
+   ]
+  }
+ },
+ {
+  "k": 13,
+  "body": "female",
+  "combo": {
+   "back": "cape_hooded_sandstride",
+   "hair": "ponytail",
+   "extra": "beads",
+   "gear": "wpn_quiver_hunt",
+   "head": "hat_farm_flatcap",
+   "open": false,
+   "beard": "short_beard",
+   "neck": "scarf_farm_knit",
+   "shoulders": null
+  },
+  "clip": "idle",
+  "pair": "extra×scarf_farm_knit",
+  "before": {
+   "mm": 39.7,
+   "over3mm": [
+    "hair×cape_hooded_sandstride:cloth 42.5",
+    "hair×cape_hooded_sandstride:rigid 63.7",
+    "hair×scarf_farm_knit 59.5",
+    "extra×cape_hooded_sandstride:cloth 29",
+    "extra×cape_hooded_sandstride:rigid 65.3",
+    "extra×scarf_farm_knit 39.7",
+    "wpn_quiver_hunt×cape_hooded_sandstride:rigid 82.4",
+    "cape_hooded_sandstride:rigid×scarf_farm_knit 55.5",
+    "body×hair 17.1"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "hair×cape_hooded_sandstride:cloth 33",
+    "hair×cape_hooded_sandstride:rigid 50.7",
+    "hair×scarf_farm_knit 45.6",
+    "extra×cape_hooded_sandstride:cloth 34.3",
+    "extra×cape_hooded_sandstride:rigid 26.8",
+    "wpn_quiver_hunt×cape_hooded_sandstride:rigid 82.4",
+    "cape_hooded_sandstride:rigid×scarf_farm_knit 55.5",
+    "body×hair 13"
+   ]
+  }
+ },
+ {
+  "k": 14,
+  "body": "female",
+  "combo": {
+   "head": "hat_farm_sun",
+   "shoulders": "pauldrons_trail"
+  },
+  "clip": "run",
+  "pair": "pauldron_leather×hat_farm_sun",
+  "before": {
+   "mm": 178.6,
+   "over3mm": [
+    "pauldron_leather×hat_farm_sun 178.6",
+    "pauldron_leather×hat_farm_sun 177.2"
+   ]
+  },
+  "after": {
+   "mm": 178.6,
+   "over3mm": [
+    "pauldron_leather×hat_farm_sun 178.6",
+    "pauldron_leather×hat_farm_sun 177.2"
+   ]
+  }
+ },
+ {
+  "k": 15,
+  "body": "male",
+  "combo": {
+   "back": "cape_mantle_bramble",
+   "shoulders": "shoulders_stormvane"
+  },
+  "clip": "idle",
+  "pair": "pauldrons_stormvane×cape_mantle_bramble:cloth",
+  "before": {
+   "mm": 280.8,
+   "over3mm": [
+    "pauldrons_stormvane×cape_mantle_bramble:cloth 155.5",
+    "pauldrons_stormvane×cape_mantle_bramble:cloth 27.3",
+    "pauldrons_stormvane×cape_mantle_bramble:cloth 280.8",
+    "pauldrons_stormvane×cape_mantle_bramble:rigid 47.4"
+   ]
+  },
+  "after": {
+   "mm": 280.8,
+   "over3mm": [
+    "pauldrons_stormvane×cape_mantle_bramble:cloth 155.5",
+    "pauldrons_stormvane×cape_mantle_bramble:cloth 27.3",
+    "pauldrons_stormvane×cape_mantle_bramble:cloth 280.8",
+    "pauldrons_stormvane×cape_mantle_bramble:rigid 47.4"
+   ]
+  }
+ },
+ {
+  "k": 16,
+  "body": "male",
+  "combo": {
+   "back": "cape_split_kestrel",
+   "gear": "sheathe:wpn_xbow_stirrup"
+  },
+  "clip": "run",
+  "pair": "cape_split_kestrel:cloth×wpn_xbow_stirrup",
+  "before": {
+   "mm": 139.4,
+   "over3mm": [
+    "cape_split_kestrel:cloth×wpn_xbow_stirrup 139.4"
+   ]
+  },
+  "after": {
+   "mm": 139.4,
+   "over3mm": [
+    "cape_split_kestrel:cloth×wpn_xbow_stirrup 139.4"
+   ]
+  }
+ },
+ {
+  "k": 17,
+  "body": "male",
+  "combo": {
+   "back": "cape_wanderer",
+   "hair": "war_braid",
+   "extra": "flower",
+   "gear": "sheathe:wpn_spear_partisan",
+   "head": "saltwind_head",
+   "open": false,
+   "beard": "mustache",
+   "neck": null,
+   "shoulders": "pauldrons_highmoor"
+  },
+  "clip": "attack",
+  "pair": "hair×cape_wayfarer:cloth",
+  "before": {
+   "mm": 115.9,
+   "over3mm": [
+    "hair×cape_wayfarer:cloth 115.9",
+    "pauldrons_highmoor×cape_wayfarer:cloth 141.7",
+    "cape_wayfarer:cloth×wpn_spear_partisan 170",
+    "body×hair 11.8"
+   ]
+  },
+  "after": {
+   "mm": 116.9,
+   "over3mm": [
+    "hair×cape_wayfarer:cloth 116.9",
+    "pauldrons_highmoor×cape_wayfarer:cloth 141.7",
+    "cape_wayfarer:cloth×wpn_spear_partisan 197.8",
+    "body×hair 11.8"
+   ]
+  }
+ },
+ {
+  "k": 18,
+  "body": "male",
+  "combo": {
+   "back": "cloak_town_brown",
+   "hair": "wolf_cut",
+   "extra": "flower",
+   "gear": "sheathe:bow_horn",
+   "head": "hat_trade_hunter",
+   "open": false,
+   "beard": null,
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_stormvane"
+  },
+  "clip": "walk",
+  "pair": "pauldrons_stormvane×fal:bow",
+  "before": {
+   "mm": 0,
+   "over3mm": [
+    "pauldrons_stormvane×cloak_town_brown:cloth 154.9",
+    "pauldrons_stormvane×cloak_town_brown:rigid 134.7",
+    "pauldrons_stormvane×scarf_farm_knit 32.3",
+    "pauldrons_stormvane×cloak_town_brown:rigid 65.4",
+    "pauldrons_stormvane×scarf_farm_knit 25.2",
+    "cloak_town_brown:rigid×scarf_farm_knit 28.5",
+    "body×hair 8.6",
+    "body×cloak_town_brown:cloth 15.7"
+   ]
+  },
+  "after": {
+   "mm": 282.3,
+   "over3mm": [
+    "pauldrons_stormvane×cloak_town_brown:cloth 154.9",
+    "pauldrons_stormvane×cloak_town_brown:rigid 134.7",
+    "pauldrons_stormvane×scarf_farm_knit 14.3",
+    "pauldrons_stormvane×cloak_town_brown:rigid 65.4",
+    "pauldrons_stormvane×fal:bow 282.3",
+    "cloak_town_brown:cloth×fal:bow 51.7",
+    "cloak_town_brown:rigid×scarf_farm_knit 28",
+    "body×hair 7.4",
+    "body×cloak_town_brown:cloth 15.7"
+   ]
+  }
+ },
+ {
+  "k": 19,
+  "body": "male",
+  "combo": {
+   "back": "cape_mantle_marigold",
+   "hair": "flowing_waves",
+   "extra": "beads",
+   "gear": "wpn_quiver_hunt",
+   "head": "tiara_bellflower",
+   "open": false,
+   "beard": "forked",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_grove"
+  },
+  "clip": "cast",
+  "pair": "hair×scarf_farm_knit",
+  "before": {
+   "mm": 0,
+   "over3mm": [
+    "hair×pauldrons_grove 130.2",
+    "hair×pauldrons_grove 103",
+    "hair×cape_mantle_marigold:cloth 92.8",
+    "hair×cape_mantle_marigold:rigid 64.1",
+    "beard×scarf_farm_knit 26.1",
+    "pauldrons_grove×cape_mantle_marigold:cloth 89.6",
+    "pauldrons_grove×scarf_farm_knit 13.4",
+    "pauldrons_grove×cape_mantle_marigold:cloth 132.2",
+    "pauldrons_grove×scarf_farm_knit 45.7",
+    "cape_mantle_marigold:cloth×scarf_farm_knit 14.5",
+    "cape_mantle_marigold:rigid×scarf_farm_knit 25.3",
+    "body×hair 35.8",
+    "body×cape_mantle_marigold:cloth 18.4"
+   ]
+  },
+  "after": {
+   "mm": 93.6,
+   "over3mm": [
+    "hair×pauldrons_grove 9.2",
+    "hair×pauldrons_grove 14.9",
+    "hair×cape_mantle_marigold:cloth 54.5",
+    "hair×cape_mantle_marigold:rigid 64.7",
+    "hair×scarf_farm_knit 93.6",
+    "beard×scarf_farm_knit 21.2",
+    "pauldrons_grove×cape_mantle_marigold:cloth 89.6",
+    "pauldrons_grove×cape_mantle_marigold:cloth 132.2",
+    "pauldrons_grove×scarf_farm_knit 16.8",
+    "cape_mantle_marigold:cloth×scarf_farm_knit 12.7",
+    "cape_mantle_marigold:rigid×scarf_farm_knit 25.1",
+    "body×hair 58.2",
+    "body×cape_mantle_marigold:cloth 18.4"
+   ]
+  }
+ },
+ {
+  "k": 20,
+  "body": "male",
+  "combo": {
+   "back": "cape_hooded_greywatch",
+   "hair": "long_braid",
+   "extra": "rings",
+   "gear": "sheathe:staff_oak",
+   "head": "mask_nightjar_face",
+   "open": false,
+   "beard": "goatee",
+   "neck": "scarf_farm_knit",
+   "shoulders": "mantle_bellflower"
+  },
+  "clip": "attack",
+  "pair": "extra×cape_hooded_greywatch:rigid",
+  "before": {
+   "mm": 80.8,
+   "over3mm": [
+    "hair×mantle_bellflower 87.6",
+    "hair×cape_hooded_greywatch:rigid 80.2",
+    "extra×mantle_bellflower 93.5",
+    "extra×cape_hooded_greywatch:rigid 80.8",
+    "mantle_bellflower×cape_hooded_greywatch:rigid 62.3",
+    "mantle_bellflower×scarf_farm_knit 17.7",
+    "mantle_bellflower×cape_hooded_greywatch:cloth 136",
+    "mantle_bellflower×cape_hooded_greywatch:rigid 69.4",
+    "mantle_bellflower×scarf_farm_knit 39.9",
+    "cape_hooded_greywatch:cloth×staff_oak 35",
+    "cape_hooded_greywatch:rigid×scarf_farm_knit 34.5",
+    "cape_hooded_greywatch:rigid×staff_oak 47.4",
+    "body×hair 12.7"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "hair×mantle_bellflower 12.5",
+    "hair×cape_hooded_greywatch:rigid 66.3",
+    "mantle_bellflower×cape_hooded_greywatch:rigid 62.3",
+    "mantle_bellflower×scarf_farm_knit 18.4",
+    "mantle_bellflower×cape_hooded_greywatch:cloth 136",
+    "mantle_bellflower×cape_hooded_greywatch:rigid 69.4",
+    "cape_hooded_greywatch:cloth×staff_oak 67.9",
+    "cape_hooded_greywatch:rigid×scarf_farm_knit 34.2",
+    "cape_hooded_greywatch:rigid×staff_oak 51.4"
+   ]
+  }
+ }
+]

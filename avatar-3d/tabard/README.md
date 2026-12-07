@@ -1,5 +1,15 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Pieces worn together (2026-12-07, O18):** a new check wears capes, long hair, hair extras, quivers and sheathed
+> weapons, head items (open and closed), beards, the scarf and shoulder pieces together on both bodies in motion (5,042
+> combos, `tests/qa-combos.mjs`, in qa.sh). Soft hems — hoods, coifs, mail curtains, turbans, bandanas — now lie over
+> shoulder guards instead of being cut by them (68 → 44–51 combos each; brims and metal helms stay rigid: the guard hides
+> their lower edge); the scarf lies over the guards (218 → 145); hair, beards and hair extras keep out of guards, quivers,
+> the scarf and a cloak's cowl (hair × guards 115 → 76); a weapon sheathed on the back sits over a cape (guards 84 → 18).
+> Only an outfit that can clash does any work (+0.08–0.17 ms a frame near the camera; crowds share one solve a frame). Capes against quivers and mantles
+> against guards are not fixed yet (a cloth round).
+> Section "Pieces worn together (O18)"; WORKFLOW §2ah; sheets `shots/combos/`.
+
 > **Beard under an open visor, collars up the throat (2026-12-06, O17, owner report):** beards with volume have their own
 > matte picture (the head hair's shine band lay across the cheeks as pale streaks) and a lighter top edge (it was a
 > near-black ragged band); a mask taken off no longer trims the beard (it was cut against the hidden mask: 31–34
@@ -1227,6 +1237,43 @@ three joints); woman forked 174° → 9°, braided 81° → 37°, long full 179�
 Weak spots: in an attack swing the strands lean out up to ~55° (they swing); the beard is rigid
 with the head (the face has no jaw bone — the talking mouth is painted), so it does not open with the mouth; a hood or
 coif cuts the beard where it crosses, which can leave a straight cut edge at the item's rim.
+
+## Pieces worn together (O18, 2026-12-07) — `js/worn-fit.js`, `tests/qa-combos.mjs`
+
+Every per-item check passed alone; nothing checked pieces worn together. `tests/qa-combos.mjs` (qa.sh key `combos`) wears
+capes / cloaks × long hair × hair extras × quivers and weapons sheathed on the back × head items (face covers open and
+closed) × beards × the scarf × shoulder pieces on both bodies — 160 mixed combos a body (chosen so the values of pieces
+that touch meet each other) through idle / walk / run / attack / cast / sit, plus every head item × every shoulder piece,
+the scarf, every cape × every back item in full: 5,042 combos, ~12 min, repeatable. It measures one piece through another
+(mm), z-fighting, capes held off the back, stretched swinging triangles, holes in the hair (WORKFLOW §2ah).
+
+Combos with a piece more than 3 mm through another, before → after (both bodies): **3,180 → 2,995** in all
+(5,312 → 4,901 crossings), by kind:
+
+| Where | Before | After | What did it |
+|---|---:|---:|---|
+| Head item × shoulder guards | 2174 | 2013 | soft hems wrap over the guard (hood, coif, mail curtain, turban 68 → 44–51 each, bandana 41 → 9); brims and metal helms stay rigid — the guard hides their lower edge (O18b, lead: a bent brim read as broken) |
+| Head item × scarf | 125 | 112 | the same, over the scarf |
+| Scarf × shoulder guards | 218 | 145 | the scarf wraps over the guards |
+| Sheathed weapon × shoulder guards | 84 | 18 | a weapon on the back sits 4.5 cm further out over a cape |
+| Long hair × shoulder guards | 115 | 76 | hair, beards and extras keep out of the worn rigid pieces' shapes |
+| Hair extras × shoulder guards | 23 | 10 | 〃 |
+| Hair × quiver / sheathed weapon | 11 | 5 | 〃 (one-sided: hair stays on the body's side) |
+| Cape × shoulder guards (mostly the short mantles crumpling) | 563 | 563 | not fixed — see below |
+| Cape × quiver / sheathed weapon | 489 | 487 | not fixed — see below |
+| A little worse (a few combos) | | | gear × head 9 → 12, stretched cape triangles 253 → 264 (the weapon seat), hair holes 45 → 48 |
+| Body through a cape / long hair (sit, cast; one piece alone) | 708 / 213 | 708 / 209 | single-piece, not a combo — left |
+
+Not fixed, and why: the cape cloth keeps exactly its old colliders. Giving it the back gear made it wrap over and stretch,
+or (one-sided) pressed it into the back (body through the cape 200 → 256) and up into the helm; pushing its sewn-on top off
+the shoulder guards did nothing for the mantles. Both need a different cloth (finer near the top, two-way with the gear) —
+a cloth round. Cost (O18b, lead review): only an outfit with a soft hem near a piece under it does any work (planned
+once per outfit, `data/item-traits.json` softHems); within 5 m it is solved every 2nd frame, past that everyone shares one
+solve a frame, held past 12 m. Measured: one character near the camera +0.08 ms (hood over the biggest guards) to +0.17 ms
+(coif + scarf + the biggest guards), everything else +0; the 48-person armour crowd on a phone-sized screen 19.37 → 19.59
+ms a frame; Oathwild Larkford Medium GPU 4.74 → 4.48 ms (noise); a Deepmark town with four armoured heroes together on a
+phone 16.65 → 16.65 ms. Sheets: `shots/combos/` (the worst
+combo of each kind before → after, phone-size close-up + game distance). `window.__tabardO18Off = 1` = before.
 
 ## Beard under an open visor (O17, 2026-12-06) — `js/beard.js`, `js/hair-paint.js`, `js/throat.js`
 

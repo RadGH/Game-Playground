@@ -1,0 +1,26 @@
+{
+ "device": "iPhone 13 (WebKit)",
+ "steps": [
+  {
+   "step": "dressing room ready",
+   "ms": 2814
+  },
+  {
+   "step": "combo worn, run + attack",
+   "ms": 4539
+  }
+ ],
+ "importMapFirst": true,
+ "combo": {
+  "msPerFrame": 3.12,
+  "stackedMeshes": 2,
+  "worn": {
+   "head": "hood_wanderer",
+   "shoulders": "shoulders_goldmane",
+   "neck": "scarf_farm_knit",
+   "back": "cape_wanderer",
+   "offhand": "wpn_quiver_fletcher"
+  }
+ },
+ "errors": []
+}

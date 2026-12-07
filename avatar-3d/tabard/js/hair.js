@@ -1651,7 +1651,7 @@ export async function createHair(ctx) {
       api.ready = build(); return api.ready;
     },
     ready: Promise.resolve(),
-    update(dt, dist = 0) {
+    update(dt, dist = 0, extra = null) {   // extra (O18): the worn rigid pieces' shapes (js/worn-fit.js) the strands keep out of
       if (!dyn || !mesh) return;
       const { V, Ph, cols, P } = dyn;
       if (!o16Off()) {   // O16b: the swing tiers (SWING)
@@ -1675,7 +1675,9 @@ export async function createHair(ctx) {
       if (dyn.thawed) { V.t0.set(V.t1); dyn.thawed = false; }   // O16b: back from a hold: the pins start where they are now
       for (const ch of Ph.chains) if (!ch.sheet) { _v.set(...ch.side0).transformDirection(_hm); ch.sideW = [_v.x, _v.y, _v.z]; }
       cols.update();
-      V.step(dt, cols);
+      let C_ = cols;
+      if (extra?.length) { const all = dyn.all ||= { list: [] }; all.list.length = 0; for (const c of cols.list) all.list.push(c); for (const c of extra) all.list.push(c); C_ = all; }
+      V.step(dt, C_);
       if (hat) {   // the inside of the hat is a collider too: free points it covers go back under it
         _l.copy(_hm).invert(); const ie = _l.elements;
         for (let i = 0; i < Ph.rest.length; i++) {

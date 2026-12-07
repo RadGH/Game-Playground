@@ -18,6 +18,7 @@ export const DEEPMARK_FILES = {
   themes: '../../data/dungeon-themes.json',
   levels: '../../data/levels.json',
   wants: '../../data/class-wants.json',
+  enchanting: '../../data/enchanting.json',
 };
 
 export async function readJson(url) {

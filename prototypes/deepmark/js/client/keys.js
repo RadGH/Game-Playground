@@ -1,5 +1,5 @@
 // Deepmark — the one key table (lessons rule 34: every key has one owner; uikit/js/bindings.js loads, saves, rebinds).
-// Pad buttons: 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 6 LT · 7 RT · 8 Back · 9 Start · 12-15 d-pad.
+// Pad buttons: 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 6 LT · 7 RT · 8 Back · 9 Start · 12-15 d-pad (up draught, down bag, left skills, right character).
 // The mouse: left = walk / attack what is under it (held: keep going), right = the chosen skill at the cursor.
 export const PLAY_KEYS = [
   { group: 'Move', id: 'north', name: 'Up the screen', keys: ['KeyW', 'ArrowUp'], pad: [] },
@@ -19,8 +19,9 @@ export const PLAY_KEYS = [
   { group: 'Loot', id: 'pickup', name: 'Pick up / talk / use', keys: ['KeyE'], pad: [0] },
   { group: 'Loot', id: 'labels', name: 'Show every item name (hold)', keys: ['AltLeft'], pad: [] },
   { group: 'Windows', id: 'bag', name: 'Bag and gear', keys: ['KeyI', 'KeyB'], pad: [13] },
+  { group: 'Windows', id: 'sheet', name: 'Character', keys: ['KeyC'], pad: [15] },
   { group: 'Windows', id: 'skills', name: 'Skills', keys: ['KeyK', 'KeyT'], pad: [14] },
-  { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a cellar)', keys: ['KeyR'], pad: [8] },
+  { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a cellar or the fields)', keys: ['KeyR'], pad: [8] },
   { group: 'Windows', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];
 export const SKILL_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];

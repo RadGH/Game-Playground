@@ -1,0 +1,180 @@
+// Deepmark — an outdoor zone (round D3: the Mill Fields, the first zone past Millbridge's east road). Pure: no DOM, no
+// three.js. The ONE reader of data/fields.json. A zone's data + a seed → everything the browser draws and the walk needs,
+// the same every visit for the same seed:
+//   * a country road from the town's end (west, x = 0) to the next zone (east), wiggling gently, straight over the brook
+//   * a House Kit description: the road (a drive), fenced fields along it (planFarm: fences, a gate facing the road, a
+//     track to it, a hay store), the brook's wooden bridge, farm props, a signpost, the waystone, fallen trees across the
+//     road at the far end (the way on to Rookwood, closed this round)
+//   * the brook (a wiggling line, its bed carved into the ground, its water surface for the Water Kit)
+//   * the meadow (Biome Kit: grass, flowers, rocks, a few lone trees) kept off the road, the fields and the brook, and a
+//     wood belt of Tree Kit trees further out (a second plan, trees only)
+//   * crops in rows inside each field (Biome Kit crops)
+//   * the monster packs (levels from world.json by how far along the road; elites only from `eliteFrom`, a named one in
+//     the last elite pack), each { id, kind, home, members: [{ monster, at, level, rank?, name? }] } as planSpawns reads
+//   * where you arrive (from the town: the west end; by the waystone) and the spots (the way back, the waystone, the
+//     blocked road on)
+//
+//   const F = planFields(FIELDS, D, 'mill-fields', seed, STYLES)
+//   F.desc  F.layout  F.groundAt  F.road  F.roadZ(x)  F.stream  F.biome  F.wood  F.crops  F.packs  F.arrive  F.ends  F.waystone
+import { describeLayout, planFarm, toWorld } from '../../../../housekit/js/layout.js';
+import { planBiome } from '../../../../biomekit/js/plan.js';
+import { lineDist, inBox } from './town.js';
+import { levelAt } from './zones.js';
+
+const r2 = v => Math.round(v * 100) / 100;
+/** A small seeded random (mulberry32). */
+export function rngOf(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+export function planFields(FIELDS, D, id, seed, STYLES) {
+  const Fd = FIELDS[id];
+  if (!Fd) throw new Error(`deepmark: no outdoor zone ${id}`);
+  seed = (seed >>> 0) || 1;
+  const rnd = rngOf(seed * 2654435761 + 17);
+  const L = Fd.length, R = Fd.road;
+  // ---------------------------------------------------------------- the road: knots every `every` m, straight over the brook
+  const sx = Fd.stream.at * L;
+  const knots = [];
+  for (let x = 0; x <= L + 1e-6; x += R.every) {
+    const nearBrook = Math.abs(x - sx) < Fd.bridge.half + R.every * 0.6, end = x < 1 || x > L - 1;
+    knots.push([x, end || nearBrook ? 0 : r2((rnd() - 0.5) * 2 * R.wiggle)]);
+  }
+  // the bridge's straight run: a knot at each end of the deck, on the line
+  const bA = sx - Fd.bridge.half, bB = sx + Fd.bridge.half;
+  const pts = [...knots.filter(([x]) => x < bA - 4 || x > bB + 4), [r2(bA - 3), 0], [r2(bA), 0], [r2(bB), 0], [r2(bB + 3), 0]].sort((a, b) => a[0] - b[0]);
+  const roadZ = x => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, z0] = pts[i - 1], [x1, z1] = pts[i]; return z0 + (z1 - z0) * (x - x0) / Math.max(1e-6, x1 - x0); } return pts[pts.length - 1][1]; };
+  const along = (share, side = 0, off = 0) => { const x = share * L, z = roadZ(x); const dz = roadZ(x + 1) - roadZ(x - 1), n = Math.hypot(2, dz); return [r2(x + side * off * -dz / n), r2(z + side * off * 2 / n)]; };
+  // ---------------------------------------------------------------- the brook: north to south across the road
+  const S = Fd.stream, half = S.width / 2, ph = (seed % 89) * 0.41;
+  const spts = [];
+  for (let z = S.z0; z <= S.z1 + 1e-6; z += S.every / 2) { const k = Math.min(1, Math.abs(z) / 14); spts.push([r2(sx + Math.sin(z / S.every + ph) * S.wiggle * k), r2(z)]); }
+  const stream = { ...S, x: sx, pts: spts };
+  const groundAt = (x, z) => {
+    if (Math.abs(x - sx) > half + S.wiggle + 4) return 0;
+    const d = lineDist(spts, x, z);
+    if (d >= half + 2.5) return 0;
+    if (d <= half - 1) return -S.depth;
+    const t = (half + 2.5 - d) / 3.5;
+    return -S.depth * (t * t * (3 - 2 * t));
+  };
+  const wet = (x, z) => groundAt(x, z) < S.surface + 0.2;
+  // ---------------------------------------------------------------- the House Kit description
+  const roadLine = { pts, width: R.width };
+  const drives = [];
+  // the road as drives, broken at the bridge (the deck is the bridge's own)
+  const west = pts.filter(([x]) => x <= bA + 1e-6), east = pts.filter(([x]) => x >= bB - 1e-6);
+  drives.push({ pts: west, width: R.width, surface: R.surface }, { pts: east, width: R.width, surface: R.surface });
+  const fences = [], props = [], houses = [], farms = [];
+  const roadsForFarm = [{ pts, width: R.width }];
+  // the road sampled every metre: a hay store (or anything a farm places) never stands on it, nor in the brook
+  const roadSamples = [];
+  for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k <= n; k++) roadSamples.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+  const fieldBoxes = [];
+  const clearOf = (at, yaw, w, d) => { const box = { at, w, d, yaw }; return !roadSamples.some(([x, z]) => inBox(box, x, z, R.width / 2 + 1)) && !spts.some(([x, z]) => inBox(box, x, z, half + 2.5)) && !fieldBoxes.some(f => inBox(f, at[0], at[1], Math.max(w, d) / 2 + 1)); };
+  for (const [i, fm] of Fd.farms.entries()) {
+    const [w, d] = fm.size, x = fm.at * L, z = roadZ(x), dz = roadZ(x + 1) - roadZ(x - 1), yaw = r2(Math.atan2(dz, 2));
+    // out from the road until its fence (and the gate's bay) keeps 2.5 m clear of the road's edge all along (the road wiggles)
+    let off = R.width / 2 + 5 + d / 2, at = along(fm.at, fm.side, off);
+    for (let t = 0; t < 20 && roadSamples.some(([px, pz]) => inBox({ at, w, d, yaw }, px, pz, R.width / 2 + 2.5)); t++) { off += 1; at = along(fm.at, fm.side, off); }
+    const field = { at, size: [w, d], yaw };
+    fieldBoxes.push({ at, w, d, yaw });
+    const Fp = planFarm(field, { roads: roadsForFarm, fence: 'wood', store: { kind: 'haystore' }, skip: (px, pz) => wet(px, pz), clear: clearOf }, STYLES);
+    fences.push(...Fp.fences);
+    if (Fp.gate) { props.push({ kind: 'farmgate', at: Fp.gate.at, facing: Fp.gate.facing }); if (Fp.track?.pts?.length > 1) drives.push({ pts: Fp.track.pts, width: Fp.track.width, surface: 'earth' }); }
+    if (Fp.store?.ok) houses.push({ ...Fp.store.spec, seed: seed + 41 * (i + 1) });
+    farms.push({ ...field, crop: fm.crop, stage: fm.stage, gate: Fp.gate || null });
+    void z;
+  }
+  for (const p of Fd.props) { const at = along(p.at, p.side || 0, p.off || 0); props.push({ kind: p.kind, at, facing: p.facing ?? 0 }); }
+  const wsAt = along(Fd.waystone.at, Fd.waystone.side, Fd.waystone.off);
+  props.push({ kind: 'waystone', at: wsAt, facing: 0 });
+  const desc = {
+    seed, culture: 'vale-town', drives, fences, props, houses,
+    bridges: [{ a: [r2(bA), 0], b: [r2(bB), 0], kind: Fd.bridge.kind, width: Fd.bridge.width, y: Fd.bridge.y, base: -S.depth }],
+    bounds: Fd.bounds,
+  };
+  const layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds });
+  // ---------------------------------------------------------------- crops in rows inside each field
+  const crops = [];
+  const [sp0, sp1] = Fd.cropSpacing;
+  for (const f of farms) {
+    const [w, d] = f.size;
+    for (let lz = -d / 2 + 1.2; lz <= d / 2 - 1.2; lz += sp1) for (let lx = -w / 2 + 1.2; lx <= w / 2 - 1.2; lx += sp0) {
+      const [x, z] = toWorld(f.at, f.yaw, lx + (rnd() - 0.5) * 0.25, lz + (rnd() - 0.5) * 0.2);
+      if (wet(x, z)) continue;
+      crops.push({ crop: f.crop, stage: f.stage, x: r2(x), z: r2(z), rot: r2(rnd() * Math.PI * 2), scale: r2(0.9 + rnd() * 0.2) });
+    }
+  }
+  const inFarm = (x, z, g) => farms.some(f => inBox({ at: f.at, w: f.size[0], d: f.size[1], yaw: f.yaw }, x, z, g));
+  // ---------------------------------------------------------------- the meadow and the wood belt (Biome Kit, Tree Kit)
+  const M = Fd.meadow;
+  const tracks = drives.map(d => ({ pts: d.pts, w: d.width }));
+  const keepOff = (x, z) => {
+    if (lineDist(spts, x, z) < half + M.clearStream) return true;
+    for (const r of tracks) if (lineDist(r.pts, x, z) < r.w / 2 + M.clearRoad) return true;
+    if (inFarm(x, z, M.clearFarm)) return true;
+    for (const b of layout.boxes) if (inBox(b, x, z, 1.2)) return true;
+    if (Math.hypot(x - wsAt[0], z - wsAt[1]) < 4) return true;
+    return false;
+  };
+  const [bx0, bz0, bx1, bz1] = Fd.bounds, size = Math.max(bx1 - bx0, bz1 - bz0), center = [(bx0 + bx1) / 2, (bz0 + bz1) / 2];
+  const biome = planBiome(Fd.biome, { size, seed: seed * 7 + 5, center, groundAt, avoid: keepOff, density: M.density, keep: (x, z) => z >= bz0 && z <= bz1 });
+  const W0 = Fd.wood;
+  const wood = planBiome(Fd.woodBiome, { size, seed: seed * 13 + 9, center, groundAt, density: W0.density, avoid: keepOff, keep: (x, z) => Math.abs(z - roadZ(Math.max(0, Math.min(L, x)))) > W0.from && z >= bz0 && z <= bz1 });
+  // the wood is trees only (its own ground, cover and rocks would double the meadow's)
+  const woodTrees = { ...wood, shrubs: [], deadwood: wood.deadwood.filter(t => t.state !== 'fallen' && t.state !== 'log'), piles: [], rocks: [], props: [], colliders: wood.colliders };
+  // (ground cover grows in 1 m cells and spreads a little: a metre more off every road and track)
+  const bare = (x, z) => wet(x, z) || tracks.some(r => lineDist(r.pts, x, z) < r.w / 2 + 1.2) || inFarm(x, z, 0.6) || layout.boxes.some(b => /^(house|waystone|bridge|haystack|fallen)/.test(b.kind || '') && inBox(b, x, z, 0.3));
+  // ---------------------------------------------------------------- arrivals, ends
+  const A = Fd.arrive;
+  const arrive = {
+    town: { at: along(A.town.at), facing: A.town.facing, why: A.town.why },
+    waystone: { at: [r2(wsAt[0]), r2(wsAt[1] - Math.sign(wsAt[1] - roadZ(wsAt[0]) || 1) * 2.6)], facing: A.waystone.facing, why: A.waystone.why },
+  };
+  const ends = Object.fromEntries(Object.entries(Fd.ends).map(([k, e]) => [k, { ...e, at: along(e.at) }]));
+  // ---------------------------------------------------------------- the packs
+  const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) });
+  return {
+    id, name: Fd.name, zone: Fd.zone, seed, desc, layout, groundAt, wet, bare, stream, road: roadLine, roadZ, drives, farms, crops, biome, wood: woodTrees,
+    packs, arrive, ends, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L,
+  };
+}
+
+/** The packs along the road: where (share, side, offset), what (a group from the band), levels by the share, elites late. */
+export function planPacks(Fd, D, { along, rnd, roadZ, L, avoid = () => false }) {
+  const Pk = Fd.packs, out = [];
+  const lastElite = Pk.at.filter(s => s >= Pk.eliteFrom).pop();
+  Pk.at.forEach((share, i) => {
+    const band = Pk.bands.find(b => share <= b.to) || Pk.bands[Pk.bands.length - 1];
+    const group = band.groups[Math.floor(rnd() * band.groups.length)];
+    const side = rnd() < 0.5 ? -1 : 1, off = Pk.off[0] + rnd() * (Pk.off[1] - Pk.off[0]);
+    let home = along(share, side, off);
+    const clear = Pk.spread + 1.2;                           // the whole pack off the fields (fenced), the brook and every building
+    for (let t = 0; t < 12 && avoid(home[0], home[1], clear); t++) home = along(share + (t + 1) * 0.012 * (t % 2 ? -1 : 1), t >= 6 ? -side : side, off * (0.55 + 0.08 * (t % 6)));
+    const level = levelAt(D, Fd.zone, share);
+    const members = [];
+    for (const [monster, lo, hi] of group) {
+      const n = lo + Math.floor(rnd() * (hi - lo + 1));
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * Math.PI * 2, r = Pk.spread * (0.35 + rnd() * 0.65);
+        const at = [r2(home[0] + Math.cos(a) * r), r2(home[1] + Math.sin(a) * r)];
+        members.push({ monster, at: avoid(at[0], at[1]) ? [r2(home[0]), r2(home[1])] : at, level });
+      }
+    }
+    if (share >= Pk.eliteFrom && members.length) {
+      // the first member leads: an elite (champion rank); the last elite pack's leader has a name
+      members[0].rank = 'rare';
+      if (share === lastElite) { const N = Pk.named.names; members[0].name = N[Math.floor(rnd() * N.length)]; }
+    }
+    out.push({ id: `${Fd.zone}-pack${i + 1}`, kind: 'pack', share, home: [r2(home[0]), r2(home[1])], members });
+  });
+  void roadZ; void L;
+  return out;
+}
+
+/** A JSON-safe fingerprint of a plan (tests: same seed → same fields, another seed → another). */
+export function fieldsPrint(F) {
+  return JSON.stringify({ road: F.road.pts, farms: F.farms.map(f => [f.at, f.yaw]), packs: F.packs.map(p => [p.home, p.members.map(m => [m.monster, m.at, m.level, m.rank || ''])]), trees: F.biome.trees.length + F.wood.trees.length, crops: F.crops.length });
+}

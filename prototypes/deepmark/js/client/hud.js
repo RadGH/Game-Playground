@@ -4,6 +4,7 @@
 // two sticks. HTML over the canvas; the corner buttons own their corners (lessons 15). Every number through
 // shared/format.js (lessons 1). The frames redraw only what changed (no per-frame DOM churn: lessons H3).
 import { fmt, hp as fmtHp } from '../../../../shared/format.js';
+import { attrPointsLeft } from '../../../oathwild/js/rules/attributes.js';
 import { esc } from '../../../../uikit/js/windows.js';
 import { createStick, bindButtons, freshTouchReset } from '../../../../uikit/js/touch.js';
 import { barFor } from '../../../oathwild/js/rules/classes.js';
@@ -15,6 +16,7 @@ import { paint } from './portraits.js';
 const SVG = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V7a5 5 0 0 1 10 0v1h2.2l1 12.5H3.8L4.8 8H7zm2 0h6V7a3 3 0 0 0-6 0v1z" fill="currentColor"/></svg>',
+  sheet: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" fill="currentColor"/></svg>',
   skills: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.4L21 9l-5 4.3L17.6 20 12 16.6 6.4 20 8 13.3 3 9l6.4-.6z" fill="currentColor"/></svg>',
   potion: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v2h-1v4.2a7 7 0 1 1-4 0V4H9zM7 15a5 5 0 0 0 10 0z" fill="currentColor"/></svg>',
   roll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-2.5A5.5 5.5 0 1 1 12 6.5V9l4-3.75L12 1.5z" fill="currentColor"/></svg>',
@@ -27,7 +29,7 @@ export function createHud(app) {
   root.innerHTML = `
     <div class="dm-frames">
       <section class="dm-frame dm-me" data-frame="me" aria-label="You">
-        <canvas class="dm-pic" width="128" height="128"></canvas><i class="dm-hurt" aria-hidden="true"></i>
+        <canvas class="dm-pic dm-pic-me" width="128" height="128" data-act="sheet" role="button" aria-label="Character"></canvas><i class="dm-dot dm-medot" data-f="medot" hidden></i><i class="dm-hurt" aria-hidden="true"></i>
         <div class="dm-fbody"><div class="dm-fname"><b data-f="name"></b><span data-f="lvl"></span></div>
           <div class="dm-bar dm-hp"><i data-f="hpf"></i><span data-f="hp"></span></div>
           <div class="dm-bar dm-mp"><i data-f="mpf"></i><span data-f="mp"></span></div></div>
@@ -40,6 +42,7 @@ export function createHud(app) {
         <div class="dm-bar dm-hp dm-foe"><i data-f="thpf"></i><span data-f="thp"></span></div><div class="dm-tags" data-f="ttags"></div></div>
     </section>
     <div class="dm-corner">
+      <button type="button" class="dm-round" data-act="sheet" aria-label="Character">${SVG.sheet}<i class="dm-dot" data-f="shdot" hidden></i><kbd data-key="sheet"></kbd></button>
       <button type="button" class="dm-round" data-act="skills" aria-label="Skills">${SVG.skills}<i class="dm-dot" data-f="skdot" hidden></i><kbd data-key="skills"></kbd></button>
       <button type="button" class="dm-round" data-act="bag" aria-label="Bag and gear">${SVG.bag}<i class="dm-dot" data-f="bagdot" hidden></i><kbd data-key="bag"></kbd></button>
       <button type="button" class="dm-round" data-act="menu" aria-label="Menu">${SVG.menu}</button>
@@ -116,6 +119,7 @@ export function createHud(app) {
     const spare = c.dm?.trip?.draughts ?? 0; set('spare', `+${fmt(spare)}`);
     $('gotown').hidden = !(P.S.kind === 'dungeon' && P.S.cleared && !P.S.dead);
     $('skdot').hidden = pointsLeft(app.D, c) <= 0;
+    $('shdot').hidden = $('medot').hidden = attrPointsLeft(app.rules, c) <= 0;
   }
   function frameTarget() {
     const id = P.S.hover?.id || P.S.target, u = id && P.S.units.get(id);
@@ -249,8 +253,9 @@ export function createHud(app) {
     if (act === 'menu') app.menu();
     else if (act === 'bag') app.bag();
     else if (act === 'skills') app.skills();
+    else if (act === 'sheet') app.sheet();
     else if (act === 'potion') P?.drink();
-    else if (act === 'rise') { if (P?.S.kind !== 'dungeon' || !P.S.dead) { deadShown = false; $('fallen').hidden = true; } else if (P.canRespawn()) app.toTown('died'); }
+    else if (act === 'rise') { if (P?.S.kind === 'town' || !P?.S.dead) { deadShown = false; $('fallen').hidden = true; } else if (P.canRespawn()) app.toTown('died'); }
     else if (act === 'gotown') app.toTown('cleared');
   });
   $('skills').addEventListener('pointerdown', e => {

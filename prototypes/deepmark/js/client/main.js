@@ -27,10 +27,13 @@ import { createHero, heroClasses } from '../rules/hero.js';
 import { makeRng } from '../../../oathwild/js/rules/farhold.js';
 import { startDescent } from './play.js';
 import { startTown } from './town.js';
+import { startFields } from './fields.js';
 import { ensureTrip, afterDescent, questState } from '../rules/journey.js';
 import { createLagMeter } from '../../../oathwild/js/client/lagmeter.js';
 import { createHud } from './hud.js';
 import { createUi } from './ui.js';
+import { createCrafts } from './crafts.js';
+import { createSheet } from './sheet.js';
 import { createPortraits } from './portraits.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
 
@@ -85,11 +88,45 @@ const app = {
   mode: 'boot', play: null, char: null, paused: false,
   device: touchDevice ? 'touch' : 'keys',
   portraits: createPortraits({ renderer: view.renderer, THREE }),
-  toast(text, kind = '', ms) { toasts(text, kind, ms); },
+  toast(text, kind = '', ms) {
+    // a toast never sits over an open window (lead 2026-12-06: "The granary cellar: done. Tell the reeve." covered the
+    // reward window's cards): above or below the window when there is room, else it waits until the window closes
+    if (windows.count() > 0 && !toastRoom()) { if (!toastWait.some(t => t[0] === text)) toastWait.push([text, kind, ms]); return; }
+    toasts(text, kind, ms); placeToasts();
+  },
   sfx(id) { if (settings.sound) sfx?.cue?.(id); },
   hint(id) { if (app.device === 'touch') return ''; return B.hint(keys, id, app.device === 'pad' ? 'pad' : 'keys'); },
   setSetting(k, v) { settings[k] = v; store.set(SETTINGS_KEY, settings); if (k === 'sound' && v) wakeSound(); },
 };
+// ------------------------------------------------------------------ toasts and windows never overlap
+const toastWait = [];
+const TOAST_H = 48;
+/** The open windows' panel, as one box (null when none is open). */
+function winBox() {
+  let r = null;
+  for (const el of document.querySelectorAll('.uk-win')) { const b = el.getBoundingClientRect(); if (!b.width) continue; r = r ? { top: Math.min(r.top, b.top), bottom: Math.max(r.bottom, b.bottom) } : { top: b.top, bottom: b.bottom }; }
+  return r;
+}
+/** Room for a toast row above or below the open window: 'above' | 'below' | null. */
+function toastRoom() {
+  const r = winBox(); if (!r) return 'free';
+  const n = Math.max(1, document.querySelector('.uk-toasts')?.children.length || 1), h = TOAST_H * n;
+  if (r.top >= h + 12) return 'above';
+  if (innerHeight - r.bottom >= h + 12) return 'below';
+  return null;
+}
+/** Put the toast box where it covers nothing; hide it while a window fills the screen; let waiting toasts out after. */
+function placeToasts() {
+  const box = document.querySelector('.uk-toasts');
+  const where = toastRoom();
+  if (box) {
+    const r = winBox(), n = Math.max(1, box.children.length);
+    box.style.top = where === 'above' ? `${Math.max(4, r.top - TOAST_H * n - 6)}px` : where === 'below' ? `${r.bottom + 8}px` : '';
+    box.style.visibility = where ? '' : 'hidden';
+  }
+  if (!windows.count() && toastWait.length) for (const [t, k, ms] of toastWait.splice(0)) toasts(t, k, ms);
+}
+setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility) placeToasts(); }, 120);
 const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 /**
@@ -141,7 +178,9 @@ function drawLag(cv, frames) {
 }
 app.hud = createHud(app);
 const ui = createUi(app);
-Object.assign(app, { bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n) });
+app.crafts = createCrafts(app, ui);
+const sheetWin = createSheet(app, ui);
+Object.assign(app, { bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
 
 // ------------------------------------------------------------------ screens
 const screens = document.getElementById('screens');
@@ -296,9 +335,32 @@ async function descend(char) {
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
 app.enterCellar = () => { if (app.play?.S.kind === 'town') descend(app.char); };
-/** Back up to Millbridge: how = 'died' | 'cleared' | 'left'. */
-app.toTown = async (how = 'left') => {
-  const P = app.play; if (!P || P.S.kind !== 'dungeon' || going) return;
+/** Out to the Mill Fields (round D3): along the road from the town's east end, or by the waystone once it is found. */
+app.toFields = async (how = 'road') => {
+  if (app.play?.S.kind !== 'town' || going) return;
+  await go(app.char, { title: 'The Mill Fields', first: 'Walking out into the fields', start: say => startFields(app, { char: app.char, arrive: how === 'waystone' ? 'waystone' : 'town', progress: say }) });
+  if (app.play) app.toast(app.play.place.arriveWhy || 'The Mill Fields', 'place', 2600);
+};
+/** A waystone: Millbridge's takes you to every waystone you have found, a found one takes you back to Millbridge. */
+app.useWaystone = async (at = 'millbridge') => {
+  const P = app.play; if (!P || going) return;
+  const known = app.char?.dm?.trip?.waystones || ['millbridge'];
+  if (at === 'millbridge') {
+    if (!known.includes('mill-fields')) { app.toast('The waystone hums. Find the waystone out in the Mill Fields and it can take you there.', 'place', 3600); return; }
+    if (await ask({ title: 'Travel by waystone?', text: 'Step out by the waystone near the far end of the Mill Fields.', ok: 'Travel to the Mill Fields' })) app.toFields('waystone');
+    return;
+  }
+  if (await ask({ title: 'Travel by waystone?', text: 'Step out by the waystone in Millbridge. The packs out here will be back next time.', ok: 'Travel to Millbridge' })) app.toTown('waystone', { asked: true });
+};
+/** Back up to Millbridge: how = 'died' | 'cleared' | 'left' (a cellar or the fields), 'fields' (walked back), 'waystone'. */
+app.toTown = async (how = 'left', { asked = false } = {}) => {
+  const P = app.play; if (!P || (P.S.kind !== 'dungeon' && P.S.kind !== 'fields') || going) return;
+  if (P.S.kind === 'fields') {
+    if (how === 'left' && !asked && !(await ask({ title: 'Return to Millbridge?', text: 'You walk back along the road. The packs out here will be back next time. You keep everything you carry.', ok: 'Return to Millbridge' }))) return;
+    if (how === 'died') { const r = afterDescent(app.char, TOWN, { died: true }); if (app.char.dm.trip) app.char.dm.trip.flask = null; await enterTown(app.char, r.arrive, r.lines); return; }
+    await enterTown(app.char, how === 'waystone' ? 'back' : 'fields');
+    return;
+  }
   if (how === 'left' && !P.S.cleared && !(await ask({ title: 'Return to Millbridge?', text: 'This cellar will be dug anew the next time you go down. You keep everything you carry.', ok: 'Return to Millbridge' }))) return;
   const r = afterDescent(app.char, TOWN, { cleared: P.S.cleared, died: how === 'died' });
   if (how === 'died' && app.char.dm.trip) app.char.dm.trip.flask = null;
@@ -323,7 +385,7 @@ function menu() {
         <button type="button" class="dm-btn" data-m="report">Report a bug</button>
         ${inPlay ? '<button type="button" class="dm-btn" data-m="lag">Send a lag report</button>' : ''}
         <button type="button" class="dm-btn" data-m="credits">Credits</button>
-        ${inPlay && app.play?.S.kind === 'dungeon' ? `<button type="button" class="dm-btn" data-m="town">Return to Millbridge <kbd>${esc(app.hint('town'))}</kbd></button>` : ''}
+        ${inPlay && (app.play?.S.kind === 'dungeon' || app.play?.S.kind === 'fields') ? `<button type="button" class="dm-btn" data-m="town">Return to Millbridge <kbd>${esc(app.hint('town'))}</kbd></button>` : ''}
         ${inPlay ? '<button type="button" class="dm-btn" data-m="leave">Leave to the title</button>' : ''}
       </div>`;
     },
@@ -384,7 +446,7 @@ addEventListener('keydown', e => {
   rebuildCodes();
   const id = codeOf.get(e.code);
   if (id === 'menu') { if (windows.count()) return; if (app.mode === 'play') { e.preventDefault(); menu(); } return; }
-  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); return; }
+  if (blocked()) { if (id === 'bag' && windows.find('bag')) windows.find('bag').close(); else if (id === 'skills' && windows.find('skills')) windows.find('skills').close(); else if (id === 'sheet' && windows.find('sheet')) windows.find('sheet').close(); return; }
   app.device = 'keys';
   if (e.repeat) return;
   held.add(e.code);
@@ -396,6 +458,7 @@ addEventListener('keydown', e => {
   else if (id === 'town') { e.preventDefault(); app.toTown('left'); }
   else if (id === 'bag') { e.preventDefault(); app.bag(); }
   else if (id === 'skills') { e.preventDefault(); app.skills(); }
+  else if (id === 'sheet') { e.preventDefault(); app.sheet(); }
   if (id === 'labels' || id === 'stand') e.preventDefault();
   moveKeys();
 });
@@ -464,6 +527,7 @@ function readPad() {
     if (pb('pickup').some(edge)) IN.pickup = true;
     if (pb('bag').some(edge)) app.bag();
     if (pb('skills').some(edge)) app.skills();
+    if (pb('sheet').some(edge)) app.sheet();
     if (pb('menu').some(edge)) menu();
     if (pb('town').some(edge)) app.toTown('left');
   }
@@ -479,6 +543,9 @@ function frame(now) {
   if (app.mode === 'play' && app.play) {
     const P = app.play, IN = P.input;
     app.paused = windows.count() > 0 && !!windows.find('talk');
+    // a window owns the screen: the HUD steps back while one is open (round D3: the fourth corner button reached a wide
+    // window's close button; on a phone the frames sat over a full-screen window's title)
+    document.body.classList.toggle('dm-winopen', windows.count() > 0);
     if (mouseXY && app.device === 'keys') {
       IN.cursor = P.groundAt(mouseXY.x, mouseXY.y);
       P.S.hover = windows.count() ? null : P.unitAt(mouseXY.x, mouseXY.y);
@@ -491,6 +558,7 @@ function frame(now) {
     app.hud.update(dt);
     app.lag?.end();
   } else if (app.mode === 'create' || app.mode === 'title') {
+    document.body.classList.remove('dm-winopen');
     const r = view.renderer, st = screens.querySelector('.dm-stage');
     if (app.mode === 'create' && st && pv.body) {
       const b = st.getBoundingClientRect();
@@ -515,5 +583,7 @@ window.gameEye = {
 document.getElementById('boot').remove();
 if (params.get('go') && params.get('cls')) {
   pick.cls = params.get('cls'); const c = previewChar(); c.name = 'Tester'; newHero(c);
-  if (params.get('go') === 'town') enterTown(c, 'new'); else descend(c);
+  if (params.get('go') === 'town') enterTown(c, 'new');
+  else if (params.get('go') === 'fields') { app.char = c; go(c, { title: 'The Mill Fields', first: 'Walking out into the fields', start: say => startFields(app, { char: c, arrive: params.get('at') === 'waystone' ? 'waystone' : 'town', progress: say }) }); }
+  else descend(c);
 } else title();

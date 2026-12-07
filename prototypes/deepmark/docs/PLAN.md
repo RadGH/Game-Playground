@@ -259,16 +259,54 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
   - **First play**: everyone's body, every picture and shader built behind the loading screen, the HUD laid out under it;
     cold browser, 20 s walking from the inn to the cellar door: worst frame 117 ms desktop (1707×791), 100 ms phone;
     straight into a cellar: 17 ms both.
-- **D3** — first, **the enchanter** in Millbridge (owner 2026-12-06, moved from D2 for time): disenchant pieces into
-  dust / shards / hearts, then enchant — add a line, roll a line's number again, replace a line — never past what the
-  item's level could roll; every cost and outcome shown before paying. The full design, tables and the tests to write
-  are in `data/enchanting.json` (read by nothing yet). Then **the Mill Fields** (moved from D2 for time): the first
-  outdoor zone past the town's west end (World Build + Biome Kit + Tree Kit, monster packs at levels 1-2, the cellar's
-  door in the fields), waypoints between zones. Then D2's leftovers from the old list: the character sheet (attributes
-  by hand), ranked passives, the ring compare on touch + controller polish, hover cards on the floor, a stash, the
-  level-up card naming new skills, a sound pass.
+- **D3 (2026-12-06) — the enchanter, the Mill Fields, the sheet** (owner: "Add: … disenchant, and enchanting"; lead: the
+  first outdoor zone, a roomier town camera, no toast over a window, the character sheet, a stash). What landed:
+  - **Odile the enchanter** (`js/rules/enchant.js` reads `data/enchanting.json`; `js/client/crafts.js` draws it): her table
+    in the square (a new House Kit piece, `enchanting-table`), the portrait talk, then one window with two tabs.
+    *Disenchant*: a magic piece or better from the bag breaks into **arcane dust** (magic+), **glimmer shards** (rare+) and
+    a **starheart** (legendary, unique, set) — base by rarity + 0.2-0.3 dust per item level; the window shows the range
+    first and a rare or better piece asks (the game's own question). *Enchant* (magic, rare, legendary; worn or carried):
+    **add a line** (a free line only: magic 3, rare 5, legendary 7 — set from 1,700 made pieces), **roll a line's number
+    again** (same affix, same tier, a new number in the tier's range), **replace a line** (a different affix the piece
+    could carry, never one it has); a "skill line" switch makes the outcome a +skills line where affix-tiers.json allows it
+    (slot, item level, rarity) for a starheart more. The one promise: the possible affixes are exactly those the piece's
+    own maker can roll (Farhold's pool for that base + rarity + item level, Oathwild's own rows for that kind of piece),
+    each from Deepmark's tiers open at the item level — the window lists every outcome with its chance and every tier with
+    its range and chance before you pay. Cost = base × (1 + 0.08 × item level) × rarity (1 / 1.6 / 2.5) in dust, shards and
+    gold. Materials are stacks on the hero (`char.dm.mats`), shown in the bag; the enchanter spends the bag's, then the
+    strongbox's. Tests: `tests/enchant.test.mjs` (6: yields, the gates, reroll / replace, costs, 1000 adds = the shown list,
+    the save).
+  - **The strongbox** (a new House Kit piece, `strongbox`) at the high street's edge on the inn's side (the street houses
+    stand in front of the inn's own door on most seeds): your stash, 40 pieces and the material stacks, a tap to move.
+  - **The Mill Fields** (`js/rules/fields.js` reads `data/fields.json`; `js/client/fields.js` draws it): out of
+    Millbridge's east end (a gravel road on from the mill lane, the "The Mill Fields" spot), a 200 m country road west to
+    east, fenced fields of wheat, cabbage and sweetcorn along it (House Kit planFarm: fences, gate, track, hay store; Biome
+    Kit crops in rows), a brook (Water Kit) under a wooden bridge, the Biome Kit's meadow with a Tree Kit wood belt from
+    24 m off the road, a signpost, carts, haystacks, a **waystone** near the far end and fallen trees closing the road on
+    to Rookwood. Six packs at levels 1-2 rising along the road (rats, wolves, cutpurses first; thugs, boars, scarecrows;
+    then thugs with a crossbowman), elites only from 60 % of the way (one named); the cellars' spawn safety and reach rules
+    for both arrivals; monsters see and walk round fences and trees on the walk grid. The waystone is found by walking up
+    to it; then Millbridge's waystone travels there (and it back). R / the menu returns to Millbridge from the fields;
+    dying there wakes you in the chapel. **The cellar stays at the town's edge** (Guessed): the reeve's task says "the
+    cellar under the old granary across the bridge", the first trip down stays a short walk from where you wake, and the
+    D2 loop (and its browser test) keeps working; the fields are the next step out, with their own dungeon in D4.
+    Tests: `tests/fields.test.mjs` (5: same seed = same fields, nothing grows on the road / fields / brook, no farm building on the road, the walk from
+    end to end over the bridge with every pack reachable, levels / elites / spawn safety).
+  - **Camera**: `camOutdoor` 1.22 — the town and the fields 22 % further back (a portrait phone 22 % wider); cellars as
+    they were. Townsfolk are shown by distance along the ground (as actors.js measures Tabard's LOD).
+  - **Monsters on sunlit ground**: the meadow is bright (luminance ~0.3), so 3:1 cannot hold there; outdoors the monsters'
+    glow is raised (`foeLiftOutdoor` 1.7, `foeRimOutdoor` 1.3) until every kind is at least 0.3 brighter than the meadow
+    (`tests/contrast.mjs --only fields`, lessons 104 sharpened). Portraits are drawn without the in-play glow (a rat's
+    frame picture had washed out white).
+  - **Toasts never over a window**: above or below the open window, else they wait until it closes (lessons 15 sharpened).
+  - **The character sheet** (C, d-pad right, the corner button): portrait, level and experience, the six attributes with
+    where every point comes from and **attribute points spent by hand** (no longer automatic; a dot on the button while
+    points wait), body, defence and resistances, attack, magic (Oathwild's sheetOf), the rank layer (points, every learned
+    skill's rank as points + gear, every +skills line worn). Tests: `tests/sheet.test.mjs` (3).
+  - Still to do from D2's old list: ranked passives, the ring compare on touch + controller polish, hover cards on the
+    floor, the level-up card naming new skills, a sound pass (→ D4).
 - **D4** — act 1 complete (five zones, two dungeon templates more, the act boss), the shoulders / waist / wrists / back
   bases and Tabard pieces so the future slots can open, quests in the classic style (kill X, find Y, auto-complete).
 - **D5** — co-op on Oathwild's server code (1-4 players), party frames live, loot per player.
 - **D6** — acts 2 and 3, then **the Endless Deep** (§8).
-- **Parked (owner)** — enchanting and item professions.
+- **Parked (owner)** — item professions other than enchanting.

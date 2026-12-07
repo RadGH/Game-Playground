@@ -10,6 +10,7 @@
 //               (size [along x, along z] and h from a game's interior rows, like trades.js FURNITURE; −z = the side you use)
 //   shop fronts shop-sign (icon: SIGN_ICONS) · awning (colour, w) · window-display (goods: WINDOW_GOODS, w)
 //   town        glasshouse (bays 1 | 2) · dye-shed · pier (len) · lookout-tower · timber-pile · cellar-door (look open) ·
+//               strongbox · enchanting-table (2026-12-06, Deepmark: the inn's stash, the enchanter) ·
 //               waystone (2026-12-06, Deepmark's town)
 // Sizes against a 1.8 m person: a desk 0.76 m, a pew 0.9, a shop sign hangs at 2.4–2.9 m (walk under it).
 import { r3, W_TINT, W_DARK, STONE, pen, fsize, FW, FD, shelfGoods } from './pen.js';
@@ -567,6 +568,41 @@ export const TOWN_PIECES = {
     for (const sz of [-1, 1]) for (let i = 0; i < 4; i++) k.box('paint', '#9fd8ff', i % 2 ? 0.34 : 0.06, i % 2 ? 0.05 : 0.38, 0.02, (i % 2 ? 0 : (i === 0 ? -0.12 : 0.12)), 0.7 + i * 0.42, sz * 0.26, 'waystone rune', { r: [0, 0.12, 0] });
     for (let i = 0; i < 7; i++) { const t = i / 7 * Math.PI * 2 + 0.3; k.blob('stone', '#b0a898', 0.14 + (i % 3) * 0.03, Math.sin(t) * (R - 0.2), 0.3, Math.cos(t) * (R - 0.2), 'waystone pebble'); }
     k.solid(0, 0, R * 2 + 0.1, R * 2 + 0.1, 0.25 + H + 0.15);
+    return k;
+  },
+  /** A strongbox (2026-12-06, for Deepmark's inn: the hero's stash): a heavy plank chest with a rounded lid, iron bands
+   *  and corner caps, a big hasp and padlock on the front (−z), standing on two low skids. 1.2 × 0.75 m, 0.9 m tall. */
+  strongbox(r) {
+    const k = pen(), W = 1.2, D = 0.75, H = 0.58;
+    for (const sx of [-1, 1]) k.box('timber', W_DARK, 0.12, 0.08, D, sx * (W / 2 - 0.15), 0.04, 0, 'strongbox skid');
+    k.box('planks', '#8a6040', W, H, D, 0, 0.08 + H / 2, 0, 'strongbox');
+    k.cyl('planks', '#94683f', D / 2, D / 2, W, 0, 0.08 + H, 0, 'strongbox lid', { n: 12, r: [0, 0, Math.PI / 2], sc: [0.55, 1, 1] });
+    for (const t of [-0.38, 0, 0.38]) {
+      k.box('iron', '#3e3e44', 0.06, H + 0.02, D + 0.03, t * W, 0.08 + H / 2, 0, 'strongbox band');
+      k.cyl('iron', '#3e3e44', D / 2 + 0.015, D / 2 + 0.015, 0.06, t * W, 0.08 + H, 0, 'strongbox band', { n: 12, r: [0, 0, Math.PI / 2], sc: [0.55, 1, 1] });
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('iron', '#4a4a50', 0.1, 0.1, 0.1, sx * (W / 2 - 0.03), 0.13, sz * (D / 2 - 0.03), 'strongbox cap');
+    k.box('iron', '#2e2e32', 0.16, 0.24, 0.04, 0, 0.08 + H - 0.1, -D / 2 - 0.02, 'strongbox hasp');
+    k.box('paint', '#c8a048', 0.14, 0.14, 0.06, 0, 0.08 + H - 0.28, -D / 2 - 0.05, 'strongbox padlock');
+    k.solid(0, 0, W + 0.04, D + 0.06, 0.08 + H + 0.22);
+    return k;
+  },
+  /** An enchanter's table (2026-12-06, for Deepmark's enchanter): a dark cloth-draped table, a stone bowl with a pale
+   *  glowing core, an open book, three candles and a stand of small jars at the back (+z). The one who works it stands
+   *  behind (+z); you come up to the front (−z). 1.6 × 0.9 m. */
+  'enchanting-table'(r) {
+    const k = pen(), W = 1.6, D = 0.9, T = 0.82;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', W_DARK, 0.08, T, 0.08, sx * (W / 2 - 0.08), T / 2, sz * (D / 2 - 0.08), 'table leg');
+    k.box('planks', '#6a4a36', W, 0.06, D, 0, T, 0, 'table top');
+    k.box('cloth', '#3a2a5a', W + 0.04, 0.02, D * 0.6, 0, T + 0.04, 0, 'table cloth');
+    k.box('cloth', '#3a2a5a', W * 0.7, 0.5, 0.02, 0, T - 0.24, -D / 2 - 0.01, 'table cloth');
+    k.cyl('stone', '#8a8478', 0.2, 0.14, 0.14, -0.1, T + 0.12, -0.05, 'enchant bowl', { n: 12 });
+    k.blob('glass', '#bfe4ff', 0.12, -0.1, T + 0.2, -0.05, 'enchant glow');
+    k.box('paint', '#efe4c8', 0.42, 0.03, 0.3, 0.45, T + 0.06, 0.02, 'open book', { r: [0, -0.2, 0] });
+    k.box('paint', '#5a2a2a', 0.44, 0.02, 0.32, 0.45, T + 0.045, 0.02, 'book cover', { r: [0, -0.2, 0] });
+    for (const [x, z, h] of [[-0.6, 0.25, 0.22], [-0.5, 0.3, 0.16], [0.68, 0.28, 0.19]]) { k.cyl('paint', '#efe8d6', 0.03, 0.03, h, x, T + 0.05 + h / 2, z, 'candle', { n: 6 }); k.blob('glass', '#ffd27a', 0.035, x, T + 0.08 + h, z, 'candle flame'); }
+    for (let i = 0; i < 4; i++) k.cyl('glass', ['#9ad87a', '#d88ab8', '#8ab8e8', '#e8c86a'][i], 0.045, 0.05, 0.14, -0.15 + i * 0.12, T + 0.12, 0.33, 'jar', { n: 8 });
+    k.solid(0, 0, W + 0.04, D + 0.04, T + 0.3);
     return k;
   },
   /** A stacked pile of sawn timber under a tarpaulin (a project's "before": the materials waiting). 4 × 1.6 m. */

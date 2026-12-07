@@ -32,7 +32,8 @@ export function createHero(rules, D, { cls, name = 'Hero', look = null, id = 'he
   return char;
 }
 
-/** Spend a waiting attribute point on the class's first primary attribute (the sheet screen comes in round D2). */
+/** Spend a waiting attribute point on the class's first primary attribute — only for a hero saved with attrsByHand false
+ *  (round D3: the character sheet spends them by hand; a new hero and every old save keep their points for the sheet). */
 function autoAttr(rules, char) {
   const prim = classDef(rules, char.dm.cls)?.primary || ['str'];
   for (let g = 0; g < 10 && attrPointsLeft(rules, char) > 0; g++) {
@@ -55,7 +56,7 @@ export function gainXp(rules, D, char, n) {
     char.level = Object.values(char.classLevels).reduce((s, v) => s + v, 0);
     grantFree(rules, char, cls);
     syncKnown(rules, D, char);
-    autoAttr(rules, char);
+    if (char.dm.attrsByHand === false) autoAttr(rules, char);
     levels.push({ level: char.level, slots: openedAt(D, char.level), points: D.ranks.pointsPerLevel });
   }
   return { added: res.added, levels };

@@ -1,0 +1,164 @@
+desktop title          ok
+desktop whats-new      PROBLEMS
+          - text overlap: "Deepmark" over "The road east out of Millbridge now leads into the"
+          - text overlap: "Deepmark" over "A waystone stands near the far end of the fields. "
+          - text overlap: "Down through the cellars and the caves, one genera" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "New hero" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "What's new" over "A character sheet (C, or the new button in the cor"
+          - text overlap: "Credits" over "A character sheet (C, or the new button in the cor"
+          - text overlap: "☰ Menu" over "A character sheet (C, or the new button in the cor"
+desktop credits        ok
+desktop menu           PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+desktop settings       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+desktop controls       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+desktop report         PROBLEMS
+          - text overlap: "Deepmark" over "What went wrong, or what would you like?"
+desktop create         ok
+desktop play           PROBLEMS
+          - text too small: 11px "C"
+          - text too small: 11px "K"
+          - text too small: 11px "I"
+          - text too small: 11px "+4"
+          - text too small: 11px "Q"
+          - text too small: 11px "1"
+          - text too small: 11px "2"
+          - text too small: 11px "3"
+          - text too small: 11px "4"
+          - text too small: 11px "5"
+          - text too small: 11px "6"
+          - text off screen: "Reeve Aldous"
+          - text off screen: "the reeve"
+desktop bag            ok
+desktop skills         PROBLEMS
+          - text too small: 11px "1"
+desktop sheet          ok
+desktop enchanter      ok
+desktop disenchant     ok
+desktop stash          ok
+desktop talk           ok
+phone   title          ok
+phone   whats-new      PROBLEMS
+          - text overlap: "Deepmark" over "The road east out of Millbridge now leads into the"
+          - text overlap: "Down through the cellars and the caves, one genera" over "The road east out of Millbridge now leads into the"
+          - text overlap: "New hero" over "A waystone stands near the far end of the fields. "
+          - text overlap: "What's new" over "A waystone stands near the far end of the fields. "
+          - text overlap: "What's new" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "Credits" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "☰ Menu" over "Odile the enchanter has set up her table in Millbr"
+phone   credits        PROBLEMS
+          - text overlap: "Deepmark" over "Deepmark by Radley Sustaire, built with Claude. Cl"
+          - text overlap: "Deepmark" over "Sound effects"
+          - text overlap: "Down through the cellars and the caves, one genera" over "Recordings from freesound.org and Kenney, all publ"
+phone   menu           PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+phone   settings       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+phone   controls       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+phone   report         PROBLEMS
+          - text overlap: "Deepmark" over "What went wrong, or what would you like?"
+phone   create         ok
+phone   play           PROBLEMS
+          - text too small: 10px "75 / 75"
+          - text too small: 10px "38 / 38"
+          - text too small: 11px "+4"
+          - text too small: 11px "1"
+          - text off screen: "Reeve Aldous"
+          - text too small: 11px "the reeve"
+          - text off screen: "the reeve"
+          - text too small: 11px "healer"
+phone   bag            ok
+phone   skills         PROBLEMS
+          - text too small: 11px "1"
+phone   sheet          ok
+phone   enchanter      ok
+phone   disenchant     ok
+phone   stash          ok
+phone   talk           ok
+walk deepmark @ http://localhost:8401 (strict)
+desktop title          ok
+desktop whats-new      PROBLEMS
+          - text overlap: "Deepmark" over "The road east out of Millbridge now leads into the"
+          - text overlap: "Deepmark" over "A waystone stands near the far end of the fields. "
+          - text overlap: "Down through the cellars and the caves, one genera" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "New hero" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "What's new" over "A character sheet (C, or the new button in the cor"
+          - text overlap: "Credits" over "A character sheet (C, or the new button in the cor"
+          - text overlap: "☰ Menu" over "A character sheet (C, or the new button in the cor"
+desktop credits        ok
+desktop menu           PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+desktop settings       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+desktop controls       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+desktop report         PROBLEMS
+          - text overlap: "Deepmark" over "What went wrong, or what would you like?"
+desktop create         ok
+desktop play           PROBLEMS
+          - text too small: 11px "C"
+          - text too small: 11px "K"
+          - text too small: 11px "I"
+          - text too small: 11px "+4"
+          - text too small: 11px "Q"
+          - text too small: 11px "1"
+          - text too small: 11px "2"
+          - text too small: 11px "3"
+          - text too small: 11px "4"
+          - text too small: 11px "5"
+          - text too small: 11px "6"
+          - text off screen: "Reeve Aldous"
+          - text off screen: "the reeve"
+desktop bag            ok
+desktop skills         PROBLEMS
+          - text too small: 11px "1"
+desktop sheet          ok
+desktop enchanter      ok
+desktop disenchant     ok
+desktop stash          ok
+desktop talk           ok
+phone   title          ok
+phone   whats-new      PROBLEMS
+          - text overlap: "Deepmark" over "The road east out of Millbridge now leads into the"
+          - text overlap: "Down through the cellars and the caves, one genera" over "The road east out of Millbridge now leads into the"
+          - text overlap: "New hero" over "A waystone stands near the far end of the fields. "
+          - text overlap: "What's new" over "A waystone stands near the far end of the fields. "
+          - text overlap: "What's new" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "Credits" over "Odile the enchanter has set up her table in Millbr"
+          - text overlap: "☰ Menu" over "Odile the enchanter has set up her table in Millbr"
+phone   credits        PROBLEMS
+          - text overlap: "Deepmark" over "Deepmark by Radley Sustaire, built with Claude. Cl"
+          - text overlap: "Deepmark" over "Sound effects"
+          - text overlap: "Down through the cellars and the caves, one genera" over "Recordings from freesound.org and Kenney, all publ"
+phone   menu           PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+phone   settings       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+phone   controls       PROBLEMS
+          - step failed: locator.click: Timeout 30000ms exceeded.
+phone   report         PROBLEMS
+          - text overlap: "Deepmark" over "What went wrong, or what would you like?"
+phone   create         ok
+phone   play           PROBLEMS
+          - text too small: 10px "75 / 75"
+          - text too small: 10px "38 / 38"
+          - text too small: 11px "+4"
+          - text too small: 11px "1"
+          - text off screen: "Reeve Aldous"
+          - text too small: 11px "the reeve"
+          - text off screen: "the reeve"
+          - text too small: 11px "healer"
+phone   bag            ok
+phone   skills         PROBLEMS
+          - text too small: 11px "1"
+phone   sheet          ok
+phone   enchanter      ok
+phone   disenchant     ok
+phone   stash          ok
+phone   talk           ok
+screenshots: D:\playground\playground\test-results\walk\deepmark
+48 problem(s)
+exit 1

@@ -1,0 +1,125 @@
+{
+ "dev": "phone",
+ "checks": [
+  {
+   "what": "the Mill Fields has a barrow mound with a door",
+   "ok": true
+  },
+  {
+   "what": "walked up to the barrow (1.1 m)",
+   "ok": true
+  },
+  {
+   "what": "down into the barrow (The Old Barrow)",
+   "ok": true
+  },
+  {
+   "what": "the way out says where it goes (Climb out to The Mill Fields)",
+   "ok": true
+  },
+  {
+   "what": "climbed out by the mound (81.8,-7.2)",
+   "ok": true
+  },
+  {
+   "what": "the fallen trees are cut and stacked by the road",
+   "ok": true
+  },
+  {
+   "what": "Rookwood: worst frame 19 ms in 4 s (4015 ms)",
+   "ok": true
+  },
+  {
+   "what": "Rookwood packs at levels 4, 5 (14 monsters, 241 trees)",
+   "ok": true
+  },
+  {
+   "what": "an elite in Rookwood (Root Caller, Brown Bear, Mother Bramble)",
+   "ok": true
+  },
+  {
+   "what": "the Rookwood waystone is found",
+   "ok": true
+  },
+  {
+   "what": "the map: 6 stops, here = Rookwood, 3 later",
+   "ok": true
+  },
+  {
+   "what": "travel by waystone: 2 places to go",
+   "ok": true
+  },
+  {
+   "what": "travelled to Millbridge from the map",
+   "ok": true
+  },
+  {
+   "what": "the level-up card names what opened (Level 3 A skill point to spend · attribute points on your sheet NEW SKILLS Shield Bash Charge Shield Wall (passive) NEW )",
+   "ok": true
+  },
+  {
+   "what": "the skills window shows 6 passives",
+   "ok": true
+  },
+  {
+   "what": "a point in a passive; its card shows rank 1 and the rank-2 preview",
+   "ok": true
+  },
+  {
+   "what": "the ring card compares both rings and asks which to replace (Replace ring Swift Enchanted Ring of Regeneration | Replace second ring Enchanted Ring of Vitality)",
+   "ok": true
+  },
+  {
+   "what": "ring 2 replaced, ring 1 kept",
+   "ok": true
+  },
+  {
+   "what": "a card over the floor piece (Sharp Masterwork Sword of Vitality Rare Sword · item level 14 +48% enhanced damage Sword: +15% criti)",
+   "ok": true
+  },
+  {
+   "what": "four volume sliders, surroundings set to 0.3",
+   "ok": true
+  },
+  {
+   "what": "footsteps by ground (step:gravel)",
+   "ok": true
+  },
+  {
+   "what": "pick-up by rarity, gold, windows (gold, pickup.magic, window.open, ui.click, window.close)",
+   "ok": true
+  },
+  {
+   "what": "no console errors (0)",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "rookwoodFrames": {
+   "worst": 19,
+   "over100": 0
+  },
+  "rookwood": {
+   "trees": 241,
+   "monsters": 14,
+   "named": [
+    "Root Caller",
+    "Brown Bear",
+    "Mother Bramble"
+   ],
+   "levels": [
+    4,
+    5
+   ]
+  },
+  "cues": [
+   "step:gravel",
+   "gold",
+   "pickup.magic",
+   "window.open",
+   "ui.click",
+   "window.close"
+  ]
+ },
+ "errors": []
+}

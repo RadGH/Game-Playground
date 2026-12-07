@@ -2,28 +2,295 @@
   "_doc": "Templates Deepmark turns into a fresh Dungeon Kit brief every time (js/rules/briefs.js generateBrief: template + seed + level range + size → the same brief shape as dungeonkit/data/themes/*.json → dungeonkit buildDungeon). Owner 2026-12-06: 'lean heavily into generated maps for dungeons'. Each floor picks its rooms from `pool` (the first room of floor 1 is `entrance`, the last room of the last floor is the boss room), a branch or two off the main line from `branches`, one gate (lever or key) and one hidden room when the dungeon is big enough. Rosters are Oathwild monster ids (their models, their rules); `deeper` swaps the roster on lower floors. Boss names are built from `bossNames` (first + second part), never a fixed name, so two runs of the same template meet different bosses. The same generator makes the endless depths later (PLAN §5).",
   "templates": {
     "cellars": {
-      "name": ["The Flooded Cellars", "The Old Undercroft", "The Drowned Storerooms", "The Smugglers' Cellars"],
-      "theme": "keep", "environment": "keep",
-      "style": { "wall": "ashlar-grey", "floor": "flagstones", "trim": "dressed", "column": "limestone", "wallTint": "#b3ada2", "floorTint": "#a39d92", "fog": "#0d0f13", "fill": "#6c7690" },
-      "roster": { "melee": ["road_thug"], "ranged": ["bandit_crossbow"], "caster": ["shrine_cultist"], "brute": ["road_thug"], "skirmisher": ["cutpurse"], "minion": ["barn_rat"], "leader": ["road_thug"] },
+      "name": [
+        "The Flooded Cellars",
+        "The Old Undercroft",
+        "The Drowned Storerooms",
+        "The Smugglers' Cellars"
+      ],
+      "theme": "keep",
+      "environment": "keep",
+      "style": {
+        "wall": "ashlar-grey",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#b3ada2",
+        "floorTint": "#a39d92",
+        "fog": "#0d0f13",
+        "fill": "#6c7690"
+      },
+      "roster": {
+        "melee": [
+          "road_thug"
+        ],
+        "ranged": [
+          "bandit_crossbow"
+        ],
+        "caster": [
+          "shrine_cultist"
+        ],
+        "brute": [
+          "road_thug"
+        ],
+        "skirmisher": [
+          "cutpurse"
+        ],
+        "minion": [
+          "barn_rat"
+        ],
+        "leader": [
+          "road_thug"
+        ]
+      },
       "entrance": "entrance",
-      "pool": ["guard", "storeroom", "kitchen", "barracks", "well", "prison", "library", "armory"],
-      "branches": ["storeroom", "vault", "armory", "guard", "prison"],
-      "bossRoom": "hall", "boss": "bandit_chief",
-      "bossNames": [["Mag", "Old Tam", "Wenna", "Black Hob", "Crake", "Big Nell"], ["the Hammer", "the Rat King", "of the Cellars", "Two-Knives", "the Smuggler", "the Collector"]],
-      "named": "road_thug", "namedNames": [["Warden", "Fat", "Quick", "Sour"], ["Ossel", "Brand", "Jory", "Pell"]]
+      "pool": [
+        "guard",
+        "storeroom",
+        "kitchen",
+        "barracks",
+        "well",
+        "prison",
+        "library",
+        "armory"
+      ],
+      "branches": [
+        "storeroom",
+        "vault",
+        "armory",
+        "guard",
+        "prison"
+      ],
+      "bossRoom": "hall",
+      "boss": "bandit_chief",
+      "bossNames": [
+        [
+          "Mag",
+          "Old Tam",
+          "Wenna",
+          "Black Hob",
+          "Crake",
+          "Big Nell"
+        ],
+        [
+          "the Hammer",
+          "the Rat King",
+          "of the Cellars",
+          "Two-Knives",
+          "the Smuggler",
+          "the Collector"
+        ]
+      ],
+      "named": "road_thug",
+      "namedNames": [
+        [
+          "Warden",
+          "Fat",
+          "Quick",
+          "Sour"
+        ],
+        [
+          "Ossel",
+          "Brand",
+          "Jory",
+          "Pell"
+        ]
+      ]
     },
     "caverns": {
-      "name": ["The Glowroot Hollows", "The Dripping Caves", "The Digger Tunnels", "The Lantern Caves"],
-      "theme": "cavern", "environment": "cavern",
-      "style": { "wall": "fieldstone", "floor": "fieldstone", "trim": "granite", "column": "basalt-block", "wallTint": "#8d939b", "floorTint": "#80878c", "fog": "#081113", "fill": "#4f7d88", "cave": true },
-      "roster": { "melee": ["goblin_warrior"], "ranged": ["goblin_sneak"], "caster": ["goblin_shaman"], "brute": ["earth_elemental"], "skirmisher": ["goblin_sneak"], "minion": ["cave_bat"], "leader": ["goblin_warrior"] },
+      "name": [
+        "The Glowroot Hollows",
+        "The Dripping Caves",
+        "The Digger Tunnels",
+        "The Lantern Caves"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "fieldstone",
+        "floor": "fieldstone",
+        "trim": "granite",
+        "column": "basalt-block",
+        "wallTint": "#8d939b",
+        "floorTint": "#80878c",
+        "fog": "#081113",
+        "fill": "#4f7d88",
+        "cave": true
+      },
+      "roster": {
+        "melee": [
+          "goblin_warrior"
+        ],
+        "ranged": [
+          "goblin_sneak"
+        ],
+        "caster": [
+          "goblin_shaman"
+        ],
+        "brute": [
+          "earth_elemental"
+        ],
+        "skirmisher": [
+          "goblin_sneak"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "goblin_warrior"
+        ]
+      },
       "entrance": "mouth",
-      "pool": ["cavern", "fungus", "den", "grotto", "pool", "mine", "roost"],
-      "branches": ["mine", "roost", "den", "nest", "grotto"],
-      "bossRoom": "cavern", "boss": "bridge_troll",
-      "bossNames": [["Old", "Grey", "Mossy", "Big"], ["Rootjaw", "Stonegut", "Gnasher", "Dripback"]],
-      "named": "goblin_warchief", "namedNames": [["Gritch", "Nab", "Skrit", "Mogg"], ["the Digger", "Lampeater", "the Sly", "Two-Teeth"]]
+      "pool": [
+        "cavern",
+        "fungus",
+        "den",
+        "grotto",
+        "pool",
+        "mine",
+        "roost"
+      ],
+      "branches": [
+        "mine",
+        "roost",
+        "den",
+        "nest",
+        "grotto"
+      ],
+      "bossRoom": "cavern",
+      "boss": "bridge_troll",
+      "bossNames": [
+        [
+          "Old",
+          "Grey",
+          "Mossy",
+          "Big"
+        ],
+        [
+          "Rootjaw",
+          "Stonegut",
+          "Gnasher",
+          "Dripback"
+        ]
+      ],
+      "named": "goblin_warchief",
+      "namedNames": [
+        [
+          "Gritch",
+          "Nab",
+          "Skrit",
+          "Mogg"
+        ],
+        [
+          "the Digger",
+          "Lampeater",
+          "the Sly",
+          "Two-Teeth"
+        ]
+      ]
+    },
+    "barrow": {
+      "name": [
+        "The Old Barrow",
+        "The Barrow of the Nine",
+        "The Hollow Mound",
+        "The Grey Barrow"
+      ],
+      "theme": "catacombs",
+      "environment": "keep",
+      "style": {
+        "wall": "ashlar-grey",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#9ea596",
+        "floorTint": "#8f9585",
+        "fog": "#0a0f0c",
+        "fill": "#6f8c76"
+      },
+      "air": {
+        "fog": "#0a100c",
+        "fill": "#5a7262",
+        "fillGround": "#3c463a",
+        "_doc": "the barrow air (dungeon-draw sets Oathwild's cold blue; this template lays its own grey-green over it, js/client/play.js dungeonPlace)"
+      },
+      "roster": {
+        "melee": [
+          "skeleton_warrior"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "shrine_cultist"
+        ],
+        "brute": [
+          "barrow_ghoul"
+        ],
+        "skirmisher": [
+          "cutpurse"
+        ],
+        "minion": [
+          "crypt_zombie"
+        ],
+        "leader": [
+          "skeleton_warrior"
+        ]
+      },
+      "entrance": "entrance",
+      "pool": [
+        "crypt",
+        "ossuary",
+        "shrine",
+        "prison",
+        "storeroom",
+        "crypt"
+      ],
+      "branches": [
+        "crypt",
+        "vault",
+        "ossuary",
+        "shrine"
+      ],
+      "bossRoom": "shrine",
+      "bossSize": [
+        30,
+        28
+      ],
+      "boss": "the_sexton",
+      "bossNames": [
+        [
+          "Old",
+          "Mother",
+          "Grey",
+          "Hollow",
+          "Pale",
+          "Bent"
+        ],
+        [
+          "Sexton",
+          "Gravewarden",
+          "Barrow-Keeper",
+          "Bone-Reeve",
+          "Candlewight",
+          "Lantern-Jack"
+        ]
+      ],
+      "named": "named_dead",
+      "namedNames": [
+        [
+          "Sir",
+          "Old",
+          "Cold",
+          "Thin"
+        ],
+        [
+          "Aldwin",
+          "Hereward",
+          "Osric",
+          "Wulfric"
+        ]
+      ]
     }
   }
 }

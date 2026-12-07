@@ -12,8 +12,7 @@ import { ATTRS, attrPointsLeft, spendAttrPoint } from '../../../oathwild/js/rule
 import { refreshPlayer } from '../../../oathwild/js/rules/combat.js';
 import { xpToReach } from '../../../oathwild/js/rules/levels.js';
 import { classDef } from '../../../oathwild/js/rules/classes.js';
-import { spellIcon } from '../../../oathwild/js/client/ui/icons.js';
-import { treesOf, hardRank, plusRanks, effectiveRank, pointsLeft, pointsSpent, plusLines } from '../rules/ranks.js';
+import { treesOf, treeRows, skillName, hardRank, plusRanks, effectiveRank, pointsLeft, pointsSpent, plusLines } from '../rules/ranks.js';
 import { paint } from './portraits.js';
 
 const SCHOOL = { fire: 'Fire', ice: 'Frost', lightning: 'Lightning', arcane: 'Arcane', shadow: 'Shadow', holy: 'Holy', nature: 'Nature', poison: 'Poison', physical: 'Physical' };
@@ -62,8 +61,8 @@ export function createSheet(app, ui) {
         const spellRows = [['int', 'Arcane, fire, frost, storm and shadow'], ['wis', 'Holy and nature'], ['cha', 'Songs and companions']].map(([k, what]) => row(`Spell power (${AD.names[k]})`, range(s.spell[k][0], s.spell[k][1]), `${what} spells roll from this range before their own power.`));
         const schools = Object.entries(s.school || {}).filter(([, v]) => v).map(([k, v]) => row(`${SCHOOL[k]} damage`, `${sign(v, { decimals: 1 })}%`));
         // the rank layer: points, every learned skill's rank, the gear's +skills
-        const known = treesOf(D, c.dm.cls).flatMap(tr => tr.skills.map(([id]) => ({ id, tree: tr.name }))).filter(x => hardRank(c, x.id) > 0);
-        const skills = known.map(({ id, tree }) => { const h = hardRank(c, id), pl = plusRanks(D, c, id), r = effectiveRank(D, c, id); return `<div class="dm-sh-skill">${spellIcon(id, 36, { cls: c.dm.cls })}<span><b>${esc(rules.spells[id]?.base?.name || id)}</b><small>${esc(tree)}</small></span><b class="dm-sh-rank${pl ? ' dm-plus' : ''}">${fmt(r)}</b><small class="dm-sh-rk">${id === c.dm.free && h === 1 ? 'Your starting skill' : `${fmt(h)} ${h === 1 ? 'rank' : 'ranks'}`}${pl ? ` + ${fmt(pl)} from gear` : ''}</small></div>`; }).join('');
+        const known = treesOf(D, c.dm.cls).flatMap(tr => treeRows(tr).map(([id, , passive]) => ({ id, tree: passive ? `${tr.name} · passive` : tr.name }))).filter(x => hardRank(c, x.id) > 0);
+        const skills = known.map(({ id, tree }) => { const h = hardRank(c, id), pl = plusRanks(D, c, id), r = effectiveRank(D, c, id); return `<div class="dm-sh-skill">${ui.skillIcon(id, 36, c.dm.cls)}<span><b>${esc(skillName(rules, D, c.dm.cls, id))}</b><small>${esc(tree)}</small></span><b class="dm-sh-rank${pl ? ' dm-plus' : ''}">${fmt(r)}</b><small class="dm-sh-rk">${id === c.dm.free && h === 1 ? 'Your starting skill' : `${fmt(h)} ${h === 1 ? 'rank' : 'ranks'}`}${pl ? ` + ${fmt(pl)} from gear` : ''}</small></div>`; }).join('');
         const gearPlus = Object.values(c.gear || {}).filter(Boolean).flatMap(it => plusLines(D, it).map(pq => ({ pq, it })));
         const plusList = gearPlus.length ? `<ul class="dm-lines">${gearPlus.map(({ pq, it }) => `<li class="dm-plus">${esc(ui.plusText(pq))} <span class="dm-dim">· ${esc(it.name)}</span></li>`).join('')}</ul>` : '<p class="dm-dim">No +skills on your gear yet. "+1 to one skill" appears on pieces from item level 4.</p>';
         body.innerHTML = `<div class="dm-sheet">
@@ -96,7 +95,7 @@ export function createSheet(app, ui) {
       const p = P(); if (!p) return;
       const r = spendAttrPoint(rules, p.char, a.dataset.shattr);
       if (!r.ok) { app.toast(r.why, 'bad', 2200); return; }
-      refreshPlayer(p.world, 'hero'); p.gearChanged(); app.sfx('equip'); app.save?.();
+      refreshPlayer(p.world, 'hero'); p.gearChanged(); app.cue('skill.point'); app.save?.();
       W.find('sheet')?.render();
     } else if (g) { W.find('sheet')?.close(); if (g.dataset.shgo === 'bag') app.bag(); else app.skills(); }
   });

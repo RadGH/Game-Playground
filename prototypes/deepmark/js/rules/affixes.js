@@ -9,7 +9,7 @@
 //   retier(D, item, rng)                 → the item, its affixes re-rolled from Deepmark's tiers (`dm` on each line)
 //   addPlusSkill(rules, D, item, cls, rng) → the item, maybe with one '+N to …' line (level-gated)
 //   tierWeights(D, n)                    → the weights of n open tiers (lowest first)
-import { treesOf } from './ranks.js';
+import { treesOf, allSkills } from './ranks.js';
 import { itemSlot } from './slots.js';
 
 const TI = D => D.tiers;
@@ -77,7 +77,7 @@ export function addPlusSkill(rules, D, item, cls, rng) {
     if (!r) continue;                                    // not at this item level yet
     const line = { id: `dm:${stat}`, stat, value: r.value, dm: { tier: r.tier, of: r.of, lo: r.lo, hi: r.hi }, own: true };
     if (stat === 'dmSkill') {
-      const all = treesOf(D, cls).flatMap(t => t.skills.map(([s]) => s));
+      const all = allSkills(D, cls);
       line.skill = all[Math.floor(rng() * all.length)];
       line.cls = cls;
     } else if (stat === 'dmTree') {

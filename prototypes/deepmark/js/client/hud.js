@@ -10,7 +10,7 @@ import { createStick, bindButtons, freshTouchReset } from '../../../../uikit/js/
 import { barFor } from '../../../oathwild/js/rules/classes.js';
 import { spellIcon } from '../../../oathwild/js/client/ui/icons.js';
 import { xpToReach } from '../../../oathwild/js/rules/levels.js';
-import { effectiveRank, hardRank, pointsLeft } from '../rules/ranks.js';
+import { effectiveRank, hardRank, pointsLeft, opensAt } from '../rules/ranks.js';
 import { paint } from './portraits.js';
 
 const SVG = {
@@ -54,7 +54,7 @@ export function createHud(app) {
       <div class="dm-xp" aria-label="Experience"><i data-f="xpf"></i><span data-f="xp"></span></div>
     </div>
     <div class="dm-level" data-f="levelcard" hidden></div>
-    <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden>Return to Millbridge <kbd data-key="town"></kbd></button>
+    <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden><span data-f="gotownt">Return to Millbridge</span> <kbd data-key="town"></kbd></button>
     <div class="dm-fallen" data-f="fallen" hidden><h2>You have fallen</h2><p data-f="fallenp"></p><button type="button" class="dm-btn dm-main" data-act="rise">Wake in Millbridge</button></div>
     <div class="dm-vig" data-f="vig" aria-hidden="true"></div>
     <div class="dm-hpbars" data-f="hpbars" aria-hidden="true"></div>
@@ -301,7 +301,7 @@ export function createHud(app) {
   let levelT = 0, deadShown = false;
   return {
     root,
-    attach(p) { P = p; deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); },
+    attach(p) { P = p; deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
     detach() { P = null; },
     update(dt) {
       if (!P) return;
@@ -322,10 +322,19 @@ export function createHud(app) {
     picked(it) { app.toast(`${it.name}`, `r-${it.setId ? 'set' : it.isUnique ? 'unique' : it.rarity || 'normal'}`, 2200); $('bagdot').hidden = false; },
     seenBag() { $('bagdot').hidden = true; },
     flashPotion() { const b = root.querySelector('.dm-potion'); b.classList.remove('dm-flash'); void b.offsetWidth; b.classList.add('dm-flash'); },
-    levelCard(level, opened) {
-      const el = $('levelcard');
-      el.innerHTML = `<b>Level ${fmt(level)}</b><span>A skill point to spend${opened.length ? ` · now found: ${esc(opened.join(', '))}` : ''}</span>`;
-      el.hidden = false; levelT = 3.2;
+    /**
+     * The level-up card (round D4: it names what just opened): the level, the skill point (and an attribute point when one
+     * came), the skills and passives whose tier opens at this level, the gear slots that open (a new kind of drop).
+     */
+    levelCard(level, slots = []) {
+      const el = $('levelcard'), c = P?.char || app.char;
+      const fresh = c ? opensAt(app.rules, app.D, c.dm.cls, level) : [];
+      const attr = c && attrPointsLeft(app.rules, c) > 0;
+      const slotNames = slots.map(s => app.D.slots.slots[s]?.name || s);
+      el.innerHTML = `<b>Level ${fmt(level)}</b><span>A skill point to spend${attr ? ' · attribute points on your sheet' : ''}</span>
+        ${fresh.length ? `<p class="dm-lv-new"><em>New skills</em>${fresh.map(f => `<i class="${f.passive ? 'dm-lv-pas' : ''}">${esc(f.name)}${f.passive ? ' (passive)' : ''}</i>`).join('')}</p>` : ''}
+        ${slotNames.length ? `<p class="dm-lv-new"><em>New gear</em>${slotNames.map(n => `<i>${esc(n)}</i>`).join('')}<small>now drops and can be worn</small></p>` : ''}`;
+      el.hidden = false; levelT = fresh.length || slotNames.length ? 5 : 3.2;
     },
     dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) root.querySelector('[data-act=rise]').disabled = true; },
     boss() {},

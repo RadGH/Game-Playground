@@ -1,0 +1,4 @@
+desktop fields {"cam":{"span":28.6,"fov":34,"distance":28.06,"exposure":1},"measured":60,"worst":["cave_bat",1.93],"worstBefore":["bandit_chief",1.06],"low":0,"missing":[]}
+desktop 0 errors
+phone fields {"cam":{"span":17.1,"fov":58.6,"distance":32.94,"exposure":1},"measured":60,"worst":["shrine_cultist",2.01],"worstBefore":["cave_bat",1.48],"low":0,"missing":[]}
+phone 0 errors

@@ -73,7 +73,7 @@ steps.
 - Attribute points are spent on the class's main attribute automatically until the character sheet arrives (D2).
 - The rogue's first skill is Fan of Knives (an area skill, game-standards §13.1; the pack sim showed Eviscerate alone
   losing half its first rooms).
-- Ranked passives wait for D2 (Oathwild's passives keep their own 5-rank system until then).
+- Ranked passives (D4): two of the class's own Oathwild passives in each tree, ranked 1-20 (§5).
 - First zone and its dungeon names, the scout Tess, the hub names (Millbridge, Stonecross, Highmere).
 
 ## §1 What is shared and what is Deepmark's own
@@ -172,6 +172,12 @@ Each has its own tiers (+1, then +1-2, then +2-3). Oathwild's own "+1 rank to <c
 - **+skills**: gear adds ranks on top of points (a rank-20 Fireball with "+2 to Fireball" casts at rank 22); they count
   only on a skill with at least one point; "+N to a tree" counts on every skill of that tree; "+N to all skills" on all.
 - Oathwild's combat reads it through `castRow`: Deepmark's `rules.rankLayer` scales the row (`js/rules/ranks.js`).
+- **Ranked passives (round D4)**: each tree also lists `passives` — two of the class's own Oathwild passive nodes (Hard
+  Strikes, Iron Body, Fire Study…), on the same tiers with the same soft prerequisite, a point a rank to 20, +skills from
+  gear on top (a "+1 to Hard Strikes" line can roll). A rank is worth Oathwild's one-rank numbers × `ranks.json passive`:
+  1x, 5x at rank 5, 8x at 10, 11.5x at 20 (Hard Strikes: +6 / +30 / +48 / +69 % melee). They reach combat through
+  Oathwild's sheet: `sheet.js collectMods` asks `rules.modsLayer` (Deepmark's passive sources; Oathwild sets none).
+  Never on the skill bar; the skills window draws them as round nodes with the next rank's numbers.
 
 ## §6 Portraits (owner 2026-12-06)
 
@@ -194,8 +200,13 @@ renderer (no second WebGL context) — the real models, so it is not a 2D avatar
 
 `data/world.json`: acts in a row, each a chain of zones, a town hub at its start, one or two generated dungeons per
 zone. Monster levels come from where you are (never scaled down to the hero). Act 1 "The Greywater Reach" (levels
-1-10, hub Millbridge): The Mill Fields 1-2 (cellars 1-3) → Rookwood 3-4 (caves 4-5) → Bleakmoor 5-6 (cellars 6-7) →
-Cragpass 7-8 (caves 8-9) → The Broken Keep 9-10 (the act's boss). Act 2 "The Duskwater" 11-20 (hub Stonecross), act 3
+1-10, hub Millbridge with its granary cellar 1-3): The Mill Fields 1-2 (its barrow 2-3, D4) → Rookwood 3-5 (opens once
+the barrow is cleared; its caves 5-6 next round) → Bleakmoor 5-7 → Cragpass 7-8 → The Broken Keep 9-10 (the act's boss)
+— the last three are shown on the map as later parts.
+**The world map window (D4, M / menu / any waystone):** the act's road from the town through every zone in order, each
+stop with its levels, open / closed (and what opens it) / later, its waystone found or not, its dungeons cleared or not;
+from a waystone it is the travel screen (a Travel button on every found waystone). Data: `zones.js actMap` /
+`zoneState` (a zone's `opens: { cleared: zoneId }` rule in world.json). Act 2 "The Duskwater" 11-20 (hub Stonecross), act 3
 "The High Barrens" 21-30 (hub Highmere) — zones planned. Then **The Endless Deep** (§8).
 
 Dungeons are generated per visit (`js/rules/briefs.js`: template + seed + level range + size → a Dungeon Kit brief →
@@ -304,9 +315,39 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
     points wait), body, defence and resistances, attack, magic (Oathwild's sheetOf), the rank layer (points, every learned
     skill's rank as points + gear, every +skills line worn). Tests: `tests/sheet.test.mjs` (3).
   - Still to do from D2's old list: ranked passives, the ring compare on touch + controller polish, hover cards on the
-    floor, the level-up card naming new skills, a sound pass (→ D4).
-- **D4** — act 1 complete (five zones, two dungeon templates more, the act boss), the shoulders / waist / wrists / back
-  bases and Tabard pieces so the future slots can open, quests in the classic style (kill X, find Y, auto-complete).
-- **D5** — co-op on Oathwild's server code (1-4 players), party frames live, loot per player.
-- **D6** — acts 2 and 3, then **the Endless Deep** (§8).
+    floor, the level-up card naming new skills, a sound pass (→ D4, done).
+- **D4 (2026-12-07) — the barrow, Rookwood, the map, ranked passives, the small gaps, sound, outdoor monsters.** What landed:
+  - **The Mill Fields' own dungeon**: a new template, `barrow` (Dungeon Kit theme catacombs: crypts, ossuaries, shrines,
+    prisons; skeleton warriors and archers, crypt zombies, a barrow ghoul brute, cultists and grave robbers; a keeper of
+    the dead for a boss, a restless named knight; levels 2-3 on two floors; its own grey-green air over Oathwild's cold
+    cellar light). Its door is out in the fields: a grassy mound off the road (`fields.json barrow`, the House Kit
+    cellar door, open) ringed by Biome Kit standing stones; you climb out where you went in. The granary cellar is now
+    Millbridge's own dungeon (`world.json hub.dungeons`); the reeve's task counts only it.
+  - **Rookwood** (`fields.json rookwood`, the same planner as the fields made general: farms and brook optional): a 220 m
+    earth path through an autumn wood (Biome Kit autumn_deciduous floor and trees, a temperate_mixed belt from 14 m off
+    the path), a forest brook and wooden bridge, log piles and a cart, its own light (nearer greener fog, weaker sun,
+    warm fill); seven packs at levels 3-5 (wolves, thornlings, root callers, a bear, goblins, mountain lions), elites from
+    55 %, one named; a waystone at 72 %; storm-felled oaks close the path on to Bleakmoor. It opens once the barrow is
+    cleared (the fallen trees on the Mill Fields' road become a log pile). **A wood from above is a roof of leaves**: the
+    see-through shader cuts a tree's crown WHOLE (by where the tree stands: its instance base) and cleanly when the tree
+    stands nearer the camera than the hero (+ `canopyBand`) or its base is inside an oval round the hero (`canopyCut`);
+    leaves above 2.4 m, bark above 5 m (`canopyHeight`); the crowns beyond frame the picture (lead review: no giant
+    leaves, no dither). (The patch now takes the world position from the view-space one,
+    so it works on Tree Kit's billboard leaf tufts too.) Rookwood's caves are next round's.
+  - **The world map** (§7) and **ranked passives** (§5).
+  - **Small gaps**: a ring with both ring slots open compares against each worn ring and offers "Replace ring" /
+    "Replace second ring" (touch and pad: real buttons, no toggle); a card over a piece on the floor (mouse hover, press
+    and hold on touch, the controller's nearest piece in reach); the level-up card names the skills, passives and gear
+    slots that just opened.
+  - **Sound pass** (`data/sounds.json`): windows, equip, pick-up by rarity, gold, sell, gamble, enchant (and a failed one),
+    disenchant, a skill point, level up, waystones found / travelled, an elite's fall; footsteps by the ground (stone,
+    gravel, earth path, grass, forest floor, planks, water); a bed per place; four volume sliders.
+  - **Outdoor monsters**: no pale glow; one outline per character (each mesh's child pushed a few pixels out from the
+    character's middle and back from the camera), 3 px desktop / 2.5 px phone, dark warm brown (pale gold on Rookwood's
+    dark floor, which keeps a little glow); `tests/contrast.mjs` passes an outdoor body on its outline 3:1 against the ground.
+- **D5** — Rookwood's caves; act 1's last zones (Bleakmoor, Cragpass, the Broken Keep and the act boss); the shoulders /
+  waist / wrists / back bases and Tabard pieces so the future slots can open; quests in the classic style (kill X, find Y,
+  auto-complete).
+- **D6** — co-op on Oathwild's server code (1-4 players), party frames live, loot per player.
+- **D7** — acts 2 and 3, then **the Endless Deep** (§8).
 - **Parked (owner)** — item professions other than enchanting.

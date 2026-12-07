@@ -153,17 +153,17 @@ export function createCrafts(app, ui) {
     const r = disenchant(rules, D, c, it.id, makeRng((Date.now() ^ 0x5bd1) >>> 0), { confirmed: true });   // lint-ok: breaking a piece is luck, not a seeded rack
     if (!r.ok) { app.toast(r.why, 'bad', 2400); return; }
     last = { got: r.got, name: it.name }; sel = null;
-    app.sfx('loot.rare'); app.onBagChange?.(); app.save?.();
+    app.cue('disenchant'); app.onBagChange?.(); app.save?.();
     W.find('enchanter')?.render();
   }
   function doEnchant() {
     const p = P(), c = p.char, it = pieces(c).map(x => x.it).find(x => x.id === sel); if (!it) return;
     const r = enchant(rules, D, c, it, service, { line, plus, rng: makeRng((Date.now() ^ 0x2f6a) >>> 0) });   // lint-ok: an enchantment is luck
-    if (!r.ok) { app.toast(r.why, 'bad', 2600); return; }
+    if (!r.ok) { app.cue('enchant.fail'); app.toast(r.why, 'bad', 2600); return; }
     const i = it.affixes.indexOf(r.line);
     last = { line: r.line, service, words: i >= 0 ? lineWords(it, i) : '', tier: r.line.dm ? `Tier ${r.line.dm.tier} of ${r.line.dm.of} · ${ui.rangeText(r.line)}` : '' };
     if (service !== 'add' && i >= 0) line = i;
-    app.sfx('loot.rare');
+    app.cue('enchant');
     if (Object.values(c.gear || {}).includes(it)) p.gearChanged();
     app.save?.();
     W.find('enchanter')?.render();
@@ -200,7 +200,7 @@ export function createCrafts(app, ui) {
     if (stSel.from === 'bag' && S.items.length >= size) { app.toast(`The strongbox holds ${size} pieces.`, 'bad', 2200); return; }
     const i = from.findIndex(x => x.id === stSel.id); if (i < 0) return;
     to.push(...from.splice(i, 1));
-    stSel = null; app.sfx('equip'); app.onBagChange?.(); app.save?.();
+    stSel = null; app.cue('equip'); app.onBagChange?.(); app.save?.();
     W.find('stash')?.render();
   }
   function moveMats(where, k) {

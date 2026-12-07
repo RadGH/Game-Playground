@@ -25,7 +25,7 @@ export function generateBrief(D, templateId, { seed = 1, levels = [1, 3], floors
   const out = {
     id: `${templateId}-${seed}`, name: pick(T.name), theme: T.theme, environment: T.environment,
     summary: `A ${T.theme} for levels ${levels[0]}-${levels[1]}.`,
-    style: { ...T.style }, loops: floors > 1 ? 1 : 0, shortcut: floors > 1, roster: structuredClone(T.roster),
+    style: { ...T.style }, ...(T.air ? { air: { ...T.air } } : {}), loops: floors > 1 ? 1 : 0, shortcut: floors > 1, roster: structuredClone(T.roster),
     levels: [], named: [], patrols: [],
   };
   for (let f = 0; f < floors; f++) {
@@ -37,7 +37,8 @@ export function generateBrief(D, templateId, { seed = 1, levels = [1, 3], floors
     const branches = [{ id: `${id}-side`, purpose: pick(T.branches), after: roomsOut[Math.min(1, roomsOut.length - 1)].id }];
     if (last) {
       const boss = { id: 'boss-room', purpose: T.bossRoom, boss: { id: T.boss, name: bossName, level: lv[f] + bossStep + (actBoss ? 1 : 0) }, exit: 'out', events: ['entry-seal', 'reinforcements', 'phase-two'] };
-      if (T.bossRoom === 'cavern') boss.size = [40, 36];
+      if (T.bossSize) boss.size = [...T.bossSize];
+      else if (T.bossRoom === 'cavern') boss.size = [40, 36];
       if (floors > 1) { boss.gate = { lever: 'lever-room' }; branches.push({ id: 'lever-room', purpose: pick(T.branches), after: roomsOut[roomsOut.length - 1].id }); }
       roomsOut.push(boss);
       if (rooms >= 4) branches.push({ id: `${id}-hidden`, purpose: pick(T.branches), secret: true, hoard: true });

@@ -17,7 +17,7 @@ export function zoneList(D) {
 }
 export const zoneOf = (D, id) => zoneList(D).find(z => z.id === id) || null;
 export function nextZone(D, id) { const L = zoneList(D), i = L.findIndex(z => z.id === id); return i >= 0 ? L[i + 1] || null : null; }
-export function dungeonOf(D, zoneId, n = 0) { return zoneOf(D, zoneId)?.dungeons?.[n] || null; }
+export function dungeonOf(D, zoneId, n = 0) { return (zoneOf(D, zoneId) || hubOf(D, zoneId))?.dungeons?.[n] || null; }
 
 export function floorLevels([lo, hi], floors) {
   if (floors <= 1) return [hi];
@@ -39,5 +39,44 @@ export function depthScale(D, depth) {
     hp: 1 + E.perDepth.hp * (d - 1),
     dmg: 1 + E.perDepth.dmg * (d - 1),
     ilvl: E.baseLevel + E.perDepth.ilvl * (d - 1),
+  };
+}
+
+// ---------------------------------------------------------------- hubs, places and what is open (round D4)
+
+/** A hub (a town) by id: { id, name, dungeons, act, actName } or null. */
+export function hubOf(D, id) {
+  for (const act of D.world.acts) if (act.hub?.id === id) return { ...act.hub, act: act.id, actName: act.name };
+  return null;
+}
+/** A zone, or a hub seen as a place (its own dungeons; index = its act's first zone), or null. */
+export function placeOf(D, id) {
+  const z = zoneOf(D, id); if (z) return z;
+  const h = hubOf(D, id); if (!h) return null;
+  const first = zoneList(D).find(q => q.act === h.act);
+  return { id: h.id, name: h.name, levels: h.dungeons?.[0]?.levels || first?.levels || [1, 1], dungeons: h.dungeons || [], act: h.act, actName: h.actName, index: first?.index ?? 0, hub: true };
+}
+/** The zones / hubs whose dungeon this hero has cleared at least once (char.dm.trip.cleared). */
+export const clearedOf = char => char?.dm?.trip?.cleared || {};
+/**
+ * A zone's state for this hero: 'open' | 'closed' (its `opens` rule not met yet: `why` says what opens it) |
+ * 'planned' (a later round). Hubs and zones without a rule are open.
+ */
+export function zoneState(D, char, id) {
+  const z = zoneOf(D, id);
+  if (!z) return { state: hubOf(D, id) ? 'open' : 'planned', why: null };
+  if (z.planned) return { state: 'planned', why: 'Not open yet: a later part of the journey.' };
+  if (z.opens?.cleared && !clearedOf(char)[z.opens.cleared]) return { state: 'closed', why: z.opens.why || 'Not open yet.' };
+  return { state: 'open', why: null };
+}
+/** The act's map for this hero: its hub and zones in order, each with its state and dungeons (the world map window). */
+export function actMap(D, char, actId = D.world.acts[0].id) {
+  const act = D.world.acts.find(a => a.id === actId);
+  const cleared = clearedOf(char), ways = char?.dm?.trip?.waystones || [];
+  const dung = (ownerId, rows) => (rows || []).map((d, n) => ({ ...d, n, cleared: !!cleared[ownerId] && n === 0, later: !!d.next }));
+  return {
+    id: act.id, name: act.name, levels: act.levels,
+    hub: { id: act.hub.id, name: act.hub.name, state: 'open', waystone: true, dungeons: dung(act.hub.id, act.hub.dungeons) },
+    zones: (act.zones || []).map(z => ({ id: z.id, name: z.name, levels: z.levels, biome: z.biome, ...zoneState(D, char, z.id), waystone: ways.includes(z.id), dungeons: dung(z.id, z.dungeons) })),
   };
 }

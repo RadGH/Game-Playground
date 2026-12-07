@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-07-rookwood",
+      "date": "2026-12-07",
+      "title": "The barrow, Rookwood and the world map",
+      "items": [
+        "Out in the Mill Fields, off the road, a grassy barrow ringed with standing stones: go down its door into crypts and bone halls full of skeletons, ghouls and grave robbers (levels 2-3), with a keeper of the dead waiting at the bottom. Climb back out right where you went in.",
+        "Clear the barrow once and the farmers cut through the fallen trees at the end of the road: Rookwood lies beyond, an autumn wood of wolves, bears, thorn creatures and goblins (levels 3-5), with a named beast to hunt and a waystone of its own. The leaves overhead open up round you so the fight is always in view.",
+        "A world map (M, or World map in the menu): Millbridge and every place down the road in order, their levels, which ones are open and what opens the next, the waystones you have found and the dungeons you have cleared. Using a waystone now opens the map: pick where to go.",
+        "Passives join the skill trees: two in each tree for every class (more melee damage, more health, faster casting and so on). They take skill points like skills, up to rank 20, each point shown before you spend it, and gear with \"+ to skills\" raises them too.",
+        "A ring now shows how it compares with BOTH rings you wear, with a button for each: replace the first or the second.",
+        "Point at a piece lying on the floor (or press and hold it on a phone, or walk up to it with a controller) to see its card: what it is, its best lines, and whether it beats what you wear.",
+        "Levelling up tells you which new skills and passives just opened, and which new kind of gear starts dropping.",
+        "Sounds: footsteps that change with the ground (stone, road, grass, planks, water), a sound for each rarity you pick up, coins, windows opening and closing, enchanting and breaking pieces, waystones, and the background sounds of each place. Settings has four volume sliders.",
+        "Monsters out in the sun no longer look pale and ghostly: they keep their own colours with a thin dark outline round them. In Rookwood the trees between you and the fight drop their crowns, so you always see the forest floor, the path and what is coming."
+      ]
+    },
+    {
       "id": "2026-12-06-fields",
       "date": "2026-12-06",
       "title": "The Mill Fields and the enchanter",

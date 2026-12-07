@@ -1,0 +1,73 @@
+// Deepmark — the world map (round D4; owner 2026-12-06: "a mostly linear, level scaling world map"). One window: the act's
+// road from its town through every zone in order, each stop with its levels, whether it is open (and what opens it), its
+// waystone, and its dungeons (cleared or not, a later round's shown as such). Where you stand is marked. Opened from a
+// waystone it is also the travel screen: every found waystone has a Travel button (the old yes / no question is gone).
+// Data: js/rules/zones.js actMap (world.json + the hero's trip). Words only — no icons (owner: designed pictures or none).
+//
+//   const M = createWorldMap(app)   M.open({ travel: false })
+import { fmt } from '../../../../shared/format.js';
+import { esc } from '../../../../uikit/js/windows.js';
+import { actMap } from '../rules/zones.js';
+
+const TEMPLATE_NAME = { cellars: 'Cellars', caverns: 'Caves', barrow: 'Barrow' };
+const BIOME_WORD = { meadow: 'Farmland and meadow', autumn_deciduous: 'Autumn wood', temperate_forest: 'Old wood', moor: 'Open moor', mountain: 'Mountain pass', ruins: 'Ruined keep' };
+const lv = l => (l[0] === l[1] ? `Level ${fmt(l[0])}` : `Levels ${fmt(l[0])}-${fmt(l[1])}`);
+
+export function createWorldMap(app) {
+  let travel = false;
+  /** Where the hero is now: the hub, a zone, or the zone / hub that owns the dungeon they are in. */
+  function hereId() {
+    const S = app.play?.S; if (!S) return null;
+    if (S.kind === 'town') return 'millbridge';
+    if (S.kind === 'fields') return app.play.place.zoneId;
+    return S.owner || null;
+  }
+  function dungeonRows(list) {
+    if (!list.length) return '';
+    return `<ul class="dm-map-dungeons">${list.map(d => {
+      const name = d.name || `${TEMPLATE_NAME[d.template] || 'Dungeon'}`;
+      const st = d.later ? 'Found in a later part' : d.cleared ? 'Cleared' : 'Not cleared yet';
+      return `<li class="${d.later ? 'dm-later' : d.cleared ? 'dm-done' : ''}"><b>${esc(name)}</b><span>${esc(lv(d.levels))} · ${esc(st)}</span></li>`;
+    }).join('')}</ul>`;
+  }
+  function stop(s, { hub = false, here, index }) {
+    const open = s.state === 'open', planned = s.state === 'planned';
+    const canGo = travel && open && s.waystone && !here;
+    const state = here ? 'You are here' : planned ? 'Later' : open ? 'Open' : 'Closed';
+    return `<li class="dm-map-stop dm-bio-${esc(hub ? 'town' : s.biome || 'meadow')}${here ? ' dm-here' : ''}${planned ? ' dm-planned' : ''}${s.state === 'closed' ? ' dm-closed' : ''}" data-stop="${esc(s.id)}">
+      <span class="dm-map-step" aria-hidden="true">${hub ? '' : fmt(index)}</span>
+      <div class="dm-map-card">
+        <p class="dm-map-kind">${esc(hub ? 'Town' : BIOME_WORD[s.biome] || 'Wilds')}</p>
+        <h3>${esc(s.name)}</h3>
+        <p class="dm-map-lv">${hub ? 'Safe, no monsters' : esc(lv(s.levels))}</p>
+        <p class="dm-map-state"><b>${esc(state)}</b>${s.why && !open && !planned ? `<span>${esc(s.why)}</span>` : ''}</p>
+        ${planned ? '' : `<p class="dm-map-way">${s.waystone ? 'Waystone found' : 'Waystone not found yet'}</p>`}
+        ${planned ? '' : dungeonRows(s.dungeons)}
+        ${canGo ? `<button type="button" class="dm-btn dm-main dm-map-go" data-travel="${esc(s.id)}">Travel</button>` : ''}
+      </div></li>`;
+  }
+  function open(o = {}) {
+    travel = !!o.travel;
+    app.windows.open({
+      id: 'map', title: travel ? 'Travel by waystone' : 'World map', size: 'wide', cls: 'dm-mapwin',
+      render(body) {
+        const M = actMap(app.D, app.play?.char || app.char), here = hereId();
+        const zones = M.zones.map((z, i) => stop(z, { here: here === z.id, index: i + 1 })).join('');
+        body.innerHTML = `<div class="dm-map">
+          <header class="dm-map-head"><h2>${esc(M.name)}</h2><p>${esc(lv(M.levels))} · the road east from ${esc(M.hub.name)}. Monsters keep their place's level: a place you have outgrown stays easy.</p></header>
+          <ol class="dm-map-path">${stop(M.hub, { hub: true, here: here === M.hub.id, index: 0 })}${zones}</ol>
+          ${travel ? '<p class="dm-dim dm-map-note">A waystone takes you to any waystone you have found. Walk up to a new one to add it.</p>' : '<p class="dm-dim dm-map-note">Waystones are found by walking up to them; any waystone then takes you to the others.</p>'}
+        </div>`;
+        const h = body.querySelector('.dm-here'); h?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+      },
+    });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.dm-mapwin [data-travel]'); if (!b) return;
+    const id = b.dataset.travel;
+    app.windows.find('map')?.close();
+    
+    app.travelTo?.(id);
+  });
+  return { open };
+}

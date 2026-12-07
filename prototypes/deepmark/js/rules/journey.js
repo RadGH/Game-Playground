@@ -5,7 +5,7 @@
 //   ensureTrip(char, TOWN)            → char.dm.trip { worldSeed, draughts, flask, restock, bought, quests, trips }
 //   questState(char, id)              → 'none' | 'active' | 'done' | 'rewarded'
 //   acceptQuest(char, id) / claimQuest(rules, D, char, TOWN, choice, gainXp) → { ok, why, gold, xp, … }
-//   afterDescent(char, TOWN, { cleared, died, left }) → { arrive: 'back' | 'died', lines: [] }   (a new rack each trip)
+//   afterDescent(char, TOWN, { cleared, died, owner }) (owner = whose dungeon: the reeve's task is the town's cellar only) → { arrive: 'back' | 'died', lines: [] }   (a new rack each trip)
 //   arriveFor(how)                    → the town spot a hero walks in at: 'new' (the inn), 'died' (the chapel), 'back' (the waystone)
 
 export function ensureTrip(char, TOWN = null) {
@@ -31,14 +31,14 @@ export function acceptQuest(char, id) {
 }
 
 /** The hero came back up. A cleared cellar finishes the reeve's task (handed in at the reeve); the smith restocks. */
-export function afterDescent(char, TOWN, { cleared = false, died = false } = {}) {
+export function afterDescent(char, TOWN, { cleared = false, died = false, owner = null } = {}) {
   const t = ensureTrip(char, TOWN), lines = [];
   t.trips++;
   t.restock++;
   t.bought = [];
   const q = TOWN?.quest?.id;
-  if (cleared && q && questState(char, q) === 'active') { t.quests[q].state = 'done'; lines.push(`${TOWN.quest.name}: done. Tell the reeve.`); }
-  if (died) lines.push('You wake in the chapel, your wounds tended. The cellar will be dug anew.');
+  if (cleared && q && questState(char, q) === 'active' && (!owner || owner === (TOWN.quest.dungeon || 'millbridge'))) { t.quests[q].state = 'done'; lines.push(`${TOWN.quest.name}: done. Tell the reeve.`); }
+  if (died) lines.push(`You wake in the chapel, your wounds tended. ${owner && owner !== 'millbridge' ? 'The way down will be new next time.' : 'The cellar will be dug anew.'}`);
   return { arrive: died ? 'died' : 'back', lines };
 }
 

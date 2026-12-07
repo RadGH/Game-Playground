@@ -1,19 +1,19 @@
 # Deepmark
 
-**Status:** 2026-12-06 round D3 — **Odile the enchanter** in Millbridge (break magic pieces into arcane dust, glimmer
-shards and starhearts; add a line, roll a line's number again or replace a line — only ever what the piece's level could
-roll, every outcome and cost shown first), **the Mill Fields** (the first outdoor zone out of the town's east road:
-fenced fields, a brook and bridge, six packs at levels 1-2, a waystone that links back to town), **a character sheet**
-(attribute points by hand), **a strongbox** by the inn, a roomier camera outdoors and no toast over a window. Earlier: D2
-(Millbridge, trade, gambling, reward choice), D1b (built behind the loading screen), round 0 (the top-down descent).
+**Status:** 2026-12-07 round D4 — **the Mill Fields' barrow** (its own dungeon: a mound with standing stones off the road,
+crypts of the dead at levels 2-3), **Rookwood** past the fallen trees once the barrow is cleared (an autumn wood, levels 3-5,
+a named beast, a waystone; the leaves open round the hero), **the world map** (M: where you are, what is open, waystones,
+dungeons; waystones travel from it), **ranked passives** in every tree (rank 1-20, +skills apply), the ring choice, cards on
+floor loot, a level-up card that names what opened, **a sound pass** (cues, footsteps by ground, beds, four volume sliders),
+and **monsters outlined instead of brightened** in the sun. Earlier: D3 (enchanter, the Mill Fields, the sheet), D2
+(Millbridge, trade, gambling, reward choice), D1b, round 0.
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
-depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone` by its waystone) (tests); `?town=N` picks the world seed; `?zone=rookwood` goes down that zone's dungeon (tests).
-**Next:** round D4 — the Mill Fields' own dungeon and Rookwood past the fallen trees (act 1's zones), ranked passives,
-the ring compare on touch + controller polish, hover cards on the floor, the level-up card naming new skills, a sound
-pass; the rest of `docs/PLAN.md` §9.
-**Parked:** item professions other than enchanting (owner); co-op (round D5, on Oathwild's server code); the endless depths
-(round D6, `docs/PLAN.md` §8).
+depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=rookwood&cls=mage&open=1` into Rookwood (`open=1`: the barrow counts as cleared) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` goes down that zone's dungeon (tests).
+**Next:** round D5 — Rookwood's caves, act 1's last zones (Bleakmoor, Cragpass, the Broken Keep and the act boss), the
+shoulders / waist / wrists / back pieces, classic quests; then co-op (D6) — `docs/PLAN.md` §9.
+**Parked:** item professions other than enchanting (owner); co-op (round D6, on Oathwild's server code); the endless depths
+(round D7, `docs/PLAN.md` §8).
 
 A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
 like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word for word.
@@ -41,11 +41,16 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | Trade, task, flask | `js/rules/shop.js`, `js/rules/journey.js`, `data/class-wants.json` | the smith's rack, Oathwild's prices, gambling (odds in data), the reeve's reward choice (class-wanted gear only), spare draughts, the healer; the trip on the save (task, draughts, world seed) |
 | The enchanter (D3) | `js/rules/enchant.js`, `data/enchanting.json`, `js/client/crafts.js` | disenchant (yields by rarity + item level, a question before a rare piece breaks), enchant (add / roll again / replace a line, a skill line for a starheart) — the outcomes are exactly what the piece's own maker can roll at its level (Farhold's pool + Oathwild's rows, Deepmark's tiers), each with its chance and range before you pay; materials as stacks (bag + strongbox) |
 | The Mill Fields (D3) | `js/rules/fields.js`, `data/fields.json`, `js/client/fields.js` | a 200 m country road east of town: House Kit farms (planFarm), crops (Biome Kit), a brook (Water Kit) and wooden bridge, the meadow + a Tree Kit wood belt, six packs at levels 1-2 (elites late, the cellars' spawn safety), a waystone linked to town, fallen trees closing the road on |
+| The barrow, Rookwood (D4) | `data/dungeon-themes.json barrow`, `data/fields.json` (`barrow`, `rookwood`), `js/rules/fields.js` | a barrow template (crypts, the dead, its own air) behind a mound with standing stones in the Mill Fields; Rookwood on the same zone planner (farms and brook optional, its own light), opening once the barrow is cleared; a screen-space window in the canopy (`camera.js` canopy cut) |
+| World map (D4) | `js/rules/zones.js` (`placeOf`, `zoneState`, `actMap`), `js/client/worldmap.js` | the act's road town → zones: levels, open / closed (and why) / later, waystones, dungeons cleared; the waystone travel screen |
+| Ranked passives (D4) | `data/skill-trees.json passives`, `data/ranks.json passive`, `js/rules/ranks.js` | two Oathwild passives per tree, a point a rank to 20, +skills on top; Oathwild's sheet asks `rules.modsLayer` |
+| Floor cards, ring choice (D4) | `js/client/lootcard.js`, `js/client/ui.js` | a card over floor loot (hover / hold / the pad's nearest); a ring compared with both worn rings, two buttons |
+| Sound (D4) | `data/sounds.json`, `app.cue` / `app.step` in `js/client/main.js` | every cue by meaning → Sound Lab id; footsteps by ground (`place.groundKind`); a bed per place; four volume sliders |
 | Character sheet (D3) | `js/client/sheet.js` | Oathwild's sheetOf: attributes (points by hand, where each point comes from), body, defence, attack, magic; Deepmark's ranks and +skills |
 | One place runner | `js/client/play.js startPlace` | a cellar or a town: the same hero, sim, input, camera, bodies, loot; the place gives ground, sight, paths, people, spots |
 | Page | `js/client/main.js`, `index.html`, `css/deepmark.css` | title, hero creator, loading, every input, settings, controls, What's new, credits, Report a bug |
 
-Small options added to shared code, Oathwild unchanged (its rules + world tests: 650 pass; round D3 added the House Kit's `strongbox` and `enchanting-table` pieces, nothing else shared): `oathwild/js/rules/spells.js`
+Small options added to shared code, Oathwild unchanged (its rules + world tests: 650 pass; round D3 added the House Kit's `strongbox` and `enchanting-table` pieces; round D4: `oathwild/js/rules/sheet.js collectMods` asks `rules.modsLayer`, which Oathwild never sets): `oathwild/js/rules/spells.js`
 exports `scalePower`; `classes.js castRow` asks `rules.rankLayer`; `client/render/dungeon-draw.js` takes `roof: false`;
 `client/render/loot-bags.js` exports `makeGlow`; Tabard `js/portrait.js` takes any posed model (`{ group }`).
 
@@ -53,7 +58,7 @@ exports `scalePower`; `classes.js castRow` asks `rules.rankLayer`; `client/rende
 
 Mouse: left click walks / attacks what is under it (hold to keep going, Shift = attack in place), right click = the
 chosen skill at the cursor (Shift-click a skill on the bar to choose it). Keys: WASD (W is up the screen), 1-6 skills,
-Space attack, Shift roll, Q draught, E pick up / talk / use (the cellar door), Alt every item name, I bag, K skills, C character, R return to Millbridge from a cellar or the fields, Esc menu. Click (or tap) a person or their name to walk over and talk. Controller: left
+Space attack, Shift roll, Q draught, E pick up / talk / use (the cellar door, the barrow), Alt every item name, I bag, K skills, C character, M world map, R return to Millbridge (from the barrow: climb out to the fields), Esc menu. Point at a piece on the floor for its card (phone: press and hold it; controller: walk up to it). Click (or tap) a person or their name to walk over and talk. Controller: left
 stick walks, right stick aims, RT attacks, X / Y / RB / LB / LT skills, B roll, A pick up, d-pad draught / bag /
 skills / character, Start menu. Phone: left stick walks, right stick aims and attacks (a tap swings at the nearest foe), skill bar
 above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu → Controls.
@@ -88,15 +93,53 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
   cavern floor and Millbridge's streets at three spots, silhouette vs the floor round it with the rim off (before) and
   on (the game), ≥ 3:1 at desktop 1366×820 and phone 390×844; the portrait camera ≥ 16 m across; a hit from off screen
   shows the edge arrow on the right side (Millbridge streets: or the body 0.3 brighter). 2026-12-06: before 1.0-2.05:1 everywhere, after 3.6-9.8:1 in the cellars and caverns on both sizes, town 2.3-5.8 (all passing), 0 errors. Pictures + numbers in `shots/contrast/`.
+- `node --test prototypes/deepmark/tests/world.test.mjs` (D4, 5): the town's cellar and the fields' barrow (a different theme, the dead, ten seeds pass the kit's checks, floors 2 then 3, the boss strongest, its own air); Rookwood opens only on the barrow; the map's data; the reeve's task is the cellar only. `tests/fields.test.mjs` (9): + the barrow mound (door toward the road, standing stones, reached from both ends), fallen trees → log pile, Rookwood (a wood, no farms, end to end, every pack reached; levels 3-5 rising, one named). `tests/passives.test.mjs` (5): passives are real Oathwild passives of the class, per-rank scaling, a point raises the sheet and the world sim, +skills on passives, Oathwild unchanged.
+- `node prototypes/deepmark/tests/d4-flow.mjs [--desktop|--phone] [--only barrow|rookwood|map|ui|sound]` — round D4 in a browser: the barrow (down, the climb-out label, out by the mound), the road on to Rookwood, its packs and frames, its waystone, the world map and waystone travel, the level-up card, passives in the skills window, the ring choice, a floor card, sound cues and volume sliders. Pictures in `shots/d4/`.
+- `node prototypes/deepmark/tests/webkit-load.mjs` — the page in WebKit with an iPhone 13 profile (lessons 105): the title, then Millbridge in play, the import map before every module script.
 - `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
 
 ## History
 
+- **2026-12-07 — D4.** The barrow, Rookwood, the world map, ranked passives, the ring choice, floor cards, the level-up
+  card, a sound pass, outlined monsters outdoors. Card below.
 - **2026-12-06 — D3.** Odile the enchanter (disenchant, enchant), the strongbox, the Mill Fields, the character sheet,
   a roomier outdoor camera, toasts beside windows. Card below.
 - **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D4 card (2026-12-07)
+
+- **Play:** http://localhost:8401/prototypes/deepmark/ (dev; the lead publishes). The barrow mound is off the road in the
+  Mill Fields a little before the brook; clear it and the road east opens to Rookwood. M opens the world map.
+- **Checked:** unit tests 60/60 (world 5, passives 5, fields 9 + the earlier ones); Oathwild rules + world 650 pass (the
+  `modsLayer` hook). Browser, desktop 1707×791 + phone 390×780, 0 console errors: `d4-flow` (barrow down and out, the
+  road to Rookwood, its packs at levels 4-5 with a named elite, its waystone, the map and waystone travel, the level-up
+  card, passives, the ring choice, a floor card, sound cues + sliders), `d3-flow` 15/15 each (now travelling by the map),
+  `town-flow` 13/13 each, `look` (frames worst 17 ms). WebKit with an iPhone 13 profile: title and Millbridge in play,
+  import map first. First play in a cold browser: Rookwood worst frame 17 ms desktop and phone (load 15 / 12 s, ~250 trees),
+  the barrow 17 ms both (12 / 11 s); no frame over 100 ms after the curtain. Contrast (`tests/contrast.mjs`): cellars,
+  caverns and the barrow ≥ 3:1 on both sizes (barrow worst 5.4 desktop); the Mill Fields before: bodies only 1.9-2.0:1
+  (passing by being 0.3 brighter — the pale ghosts), after: the outline 3.7-7:1 desktop / 5.9-6:1 phone; Rookwood 3.2-8.4:1.
+  game-lint clean, prepublish-check pass (30 modules, all reached), go-live --check pass. Pictures: `shots/d4/` (before /
+  after monsters in `shots/d4/before/` and `after-*`).
+- **Not checked:** a real phone and a real controller (the ring buttons, sliders and the pad's floor card driven by script
+  only); sound by ear (headless browsers play nothing: the test checks which cues fire); whether the passives' numbers
+  feel right over an hour (first guesses in `data/ranks.json passive`).
+- **Lead review fixes (2026-12-07):** Rookwood from above — a tree standing nearer the camera than the hero, or with its base
+  in an oval round the hero, now loses its crown WHOLE and cleanly (no dither speckle, no giant leaves in front); the
+  crowns beyond frame the edges; the wood's light calmer (less yellow). Outlines — one silhouette per character (every
+  part pushed out from the character's middle), 3 px desktop / 2.5 px phone, dark warm brown, bodies in their own colours
+  (no glow in the fields; Rookwood's dark floor keeps a little glow and a pale outline). Before / after: `shots/d4/before/`,
+  `shots/d4/review/`.
+- **Weak spots:** the barrow mound reads only faintly from the high camera (a 4 m hump on matte grass; the standing stones
+  and the door carry it); in Rookwood the canopy window is a soft oval — big trunks just outside it can still sit at the
+  screen's edge; trunks nearer the camera than the hero are cut at 5 m (stumps with branch ends); Rookwood's caves, Bleakmoor and beyond are on the map as later parts.
+- **Guessed:** the barrow template (rooms, roster, boss and names), the mound's place (40 % along, 15 m off), Rookwood's
+  layout and packs, the named beasts' names, that the barrow opens Rookwood, two passives a tree and which ones, the
+  passive rank curve (1x / 5x / 8x / 11.5x), the sound cue choices, a 4.5 px outline (dark in the fields, pale gold in
+  the wood).
+- **Not yet played by a person.**
 
 ## Round D3 card (2026-12-06)
 

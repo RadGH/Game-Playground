@@ -15,6 +15,9 @@
 //   startSkills(rules, D, char, cls)      a new hero: the class, the starter skill at rank 1
 //   syncKnown(rules, D, char)             char.nodes + the action bar follow the ranks
 //   plusLines(D, item)                    the +skills an item carries ([{ kind, skill?, tree?, value }])
+//   treeRows(tree) / allSkills / isPassive / skillName / passiveAt / passiveMods / passiveSources   ranked passives (round D4):
+//                                         Oathwild's passive nodes of the class in the trees, ranked 1-20; rules.modsLayer
+//                                         hands their mods to Oathwild's sheet (and so to combat)
 import { classDef, addToBar, nodeKey } from '../../../oathwild/js/rules/classes.js';
 import { scalePower } from '../../../oathwild/js/rules/spells.js';
 
@@ -22,14 +25,32 @@ const R = D => D.ranks;
 const T = D => D.trees;
 
 export const treesOf = (D, cls) => T(D).classes[cls]?.trees || [];
+/** A tree's rows, skills then ranked passives (round D4): [[id, tier, passive]]. */
+export const treeRows = tree => [...tree.skills.map(([s, t]) => [s, t, false]), ...(tree.passives || []).map(([s, t]) => [s, t, true])];
+/** Every id that takes points in a class — skills and ranked passives (a "+1 to <skill>" line may name either). */
+export const allSkills = (D, cls) => treesOf(D, cls).flatMap(t => treeRows(t).map(([s]) => s));
+export const isPassive = (D, cls, id) => treesOf(D, cls).some(t => (t.passives || []).some(([s]) => s === id));
+/** A skill's or passive's name for the player (Oathwild's spell name, or its passive node's name). */
+export function skillName(rules, D, cls, id) {
+  if (isPassive(D, cls, id)) return classDef(rules, cls)?.nodes.find(n => n.id === id)?.name || id;
+  return rules.spells[id]?.base?.name || id;
+}
+/** The skills and passives whose tier opens exactly at character level `level` (the level-up card names them): [{ id, name, passive, tree }]. */
+export function opensAt(rules, D, cls, level) {
+  const tier = T(D).tierLevels.indexOf(level) + 1;
+  if (tier < 1) return [];
+  return treesOf(D, cls).flatMap(t => treeRows(t).filter(([, ti]) => ti === tier).map(([id, , passive]) => ({ id, name: skillName(rules, D, cls, id), passive, tree: t.name })));
+}
+/** The Oathwild passive node behind a ranked passive (its `mods` are one rank's worth). */
+export const passiveNode = (rules, cls, id) => classDef(rules, cls)?.nodes.find(n => n.id === id && n.kind === 'passive') || null;
 export const starterOf = (D, cls) => T(D).classes[cls]?.starter || null;
 export const tierLevel = (D, tier) => T(D).tierLevels[Math.max(0, Math.min(T(D).tierLevels.length - 1, tier - 1))];
 
 /** Where a skill sits in its class: { tree, tier, level } (level = the character level its tier opens at), or null. */
 export function skillSpot(D, cls, id) {
   for (const tree of treesOf(D, cls)) {
-    const row = tree.skills.find(([s]) => s === id);
-    if (row) return { tree: tree.id, treeName: tree.name, tier: row[1], level: tierLevel(D, row[1]) };
+    const row = treeRows(tree).find(([s]) => s === id);
+    if (row) return { tree: tree.id, treeName: tree.name, tier: row[1], level: tierLevel(D, row[1]), passive: row[2] };
   }
   return null;
 }
@@ -46,6 +67,27 @@ export function powerAt(D, r) {
 export const mpAt = (D, r) => 1 + R(D).mp * (Math.max(1, r) - 1);
 export const radiusAt = (D, r) => Math.min(R(D).radiusCap, 1 + R(D).radius * (Math.max(1, r) - 1));
 export const secondsAt = (D, r) => Math.min(R(D).secondsCap, 1 + R(D).seconds * (Math.max(1, r) - 1));
+/** A ranked passive's multiplier at rank r (data/ranks.json `passive`; 0 at rank 0): rank 1 = 1x, 5 = 5x, 10 = 8x, 20 = 11.5x. */
+export function passiveAt(D, r) {
+  const P = R(D).passive, n = Math.max(0, r);
+  return P.early * Math.min(n, P.earlyTo) + P.mid * Math.max(0, Math.min(n, P.midTo) - P.earlyTo) + P.late * Math.max(0, n - P.midTo);
+}
+/** A passive's mods at rank r ({ stat: value }, Oathwild's per-rank numbers × passiveAt). */
+export function passiveMods(rules, D, cls, id, r) {
+  const node = passiveNode(rules, cls, id), k = passiveAt(D, r), out = {};
+  for (const [s, v] of Object.entries(node?.mods || {})) out[s] = Math.round(v * k * 100) / 100;
+  return out;
+}
+/** Every learned ranked passive as a sheet source ([{ source, mods }]) — Oathwild's sheet asks rules.modsLayer for these. */
+export function passiveSources(rules, D, char) {
+  const cls = char?.dm?.cls; if (!cls) return [];
+  const out = [];
+  for (const t of treesOf(D, cls)) for (const [id] of t.passives || []) {
+    const r = effectiveRank(D, char, id); if (r < 1) continue;
+    out.push({ source: `${skillName(rules, D, cls, id)} rank ${r}`, mods: passiveMods(rules, D, cls, id, r) });
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------- ranks a hero has
 
@@ -102,7 +144,7 @@ export function rankRefusal(D, char, id) {
   if ((char.level || 1) < spot.level) return `Opens at level ${spot.level}.`;
   if (spot.tier > 1) {
     const tree = treesOf(D, cls).find(t => t.id === spot.tree);
-    const lower = tree.skills.filter(([s, tier]) => tier < spot.tier).map(([s]) => s);
+    const lower = treeRows(tree).filter(([s, tier]) => tier < spot.tier).map(([s]) => s);
     if (lower.length && !lower.some(s => hardRank(char, s) > 0)) return `Needs a point in an earlier ${spot.treeName} skill first.`;
   }
   if (pointsLeft(D, char) < 1) return 'No skill points left — one comes with every level.';
@@ -166,6 +208,7 @@ export function rankRow(D, row, r) {
 
 /** rules.rankLayer: Oathwild's castRow hands every row here last (a no-op for spells Deepmark does not rank). */
 export function installRankLayer(rules, D) {
+  rules.modsLayer = char => passiveSources(rules, D, char);
   rules.rankLayer = (char, spellId, row) => {
     if (!char?.dm?.cls) return row;
     const hard = hardRank(char, spellId);

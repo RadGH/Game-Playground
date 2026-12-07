@@ -1,9 +1,1194 @@
 {
- "at": "2026-12-07T00:21:02.043Z",
+ "at": "2026-12-07T05:35:58.481Z",
  "min": 3,
  "runs": {
   "desktop": {
    "places": {
+    "cellar": {
+     "cam": {
+      "span": 23.4,
+      "fov": 34,
+      "distance": 23,
+      "exposure": 1.4
+     },
+     "measured": 57,
+     "worst": {
+      "def": "shrine_cultist",
+      "mode": "after",
+      "spot": 1,
+      "at": [
+       59.4,
+       108.1
+      ],
+      "px": 1874,
+      "body": 0.3061,
+      "floor": 0.0074,
+      "contrast": 6.2,
+      "edge": 0.4611,
+      "edgeC": 8.9
+     },
+     "worstBefore": {
+      "def": "the_sexton",
+      "mode": "before",
+      "spot": 2,
+      "at": [
+       60.8,
+       115.2
+      ],
+      "px": 2300,
+      "body": 0.0088,
+      "floor": 0.0075,
+      "contrast": 1.02,
+      "edge": 0.0004,
+      "edgeC": 1.14
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "road_thug": {
+       "before": 1.16,
+       "after": 7.77
+      },
+      "bandit_crossbow": {
+       "before": 1.08,
+       "after": 7.11
+      },
+      "shrine_cultist": {
+       "before": 1.06,
+       "after": 6.2
+      },
+      "cutpurse": {
+       "before": 1.11,
+       "after": 7.22
+      },
+      "barn_rat": {
+       "before": 1.28,
+       "after": 7.33
+      },
+      "bandit_chief": {
+       "before": 1.61,
+       "after": 7.87
+      },
+      "goblin_warrior": {
+       "before": 1.22,
+       "after": 7.56
+      },
+      "goblin_sneak": {
+       "before": 1.15,
+       "after": 7.05
+      },
+      "goblin_shaman": {
+       "before": 1.33,
+       "after": 7.66
+      },
+      "earth_elemental": {
+       "before": 1.3,
+       "after": 7.69
+      },
+      "cave_bat": {
+       "before": 1.07,
+       "after": 7.31
+      },
+      "bridge_troll": {
+       "before": 2.03,
+       "after": 8.66
+      },
+      "goblin_warchief": {
+       "before": 1.22,
+       "after": 7.48
+      },
+      "skeleton_warrior": {
+       "before": 1.7,
+       "after": 8.36
+      },
+      "skeleton_archer": {
+       "before": 1.46,
+       "after": 7.89
+      },
+      "barrow_ghoul": {
+       "before": 1.41,
+       "after": 7.76
+      },
+      "crypt_zombie": {
+       "before": 1.52,
+       "after": 8.12
+      },
+      "the_sexton": {
+       "before": 1.02,
+       "after": 6.2
+      },
+      "named_dead": {
+       "before": 1.47,
+       "after": 7.78
+      }
+     },
+     "arrow": {
+      "arrows": [
+       {
+        "id": "m1",
+        "x": 1316,
+        "y": 483,
+        "opacity": 1
+       }
+      ],
+      "foeOnScreen": false,
+      "bars": 0
+     }
+    },
+    "cavern": {
+     "cam": {
+      "span": 23.4,
+      "fov": 34,
+      "distance": 23,
+      "exposure": 1.4
+     },
+     "measured": 57,
+     "worst": {
+      "def": "shrine_cultist",
+      "mode": "after",
+      "spot": 1,
+      "at": [
+       30.9,
+       17.7
+      ],
+      "px": 1875,
+      "body": 0.3038,
+      "floor": 0.002,
+      "contrast": 6.8,
+      "edge": 0.4455,
+      "edgeC": 9.52
+     },
+     "worstBefore": {
+      "def": "cave_bat",
+      "mode": "before",
+      "spot": 1,
+      "at": [
+       30.9,
+       17.7
+      ],
+      "px": 532,
+      "body": 0.0016,
+      "floor": 0.0016,
+      "contrast": 1,
+      "edge": 0,
+      "edgeC": 1.03
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "road_thug": {
+       "before": 1.29,
+       "after": 8.46
+      },
+      "bandit_crossbow": {
+       "before": 1.19,
+       "after": 7.97
+      },
+      "shrine_cultist": {
+       "before": 1.15,
+       "after": 6.8
+      },
+      "cutpurse": {
+       "before": 1.21,
+       "after": 7.81
+      },
+      "barn_rat": {
+       "before": 1.4,
+       "after": 7.99
+      },
+      "bandit_chief": {
+       "before": 1.74,
+       "after": 8.85
+      },
+      "goblin_warrior": {
+       "before": 1.36,
+       "after": 8.26
+      },
+      "goblin_sneak": {
+       "before": 1.3,
+       "after": 7.75
+      },
+      "goblin_shaman": {
+       "before": 1.46,
+       "after": 8.54
+      },
+      "earth_elemental": {
+       "before": 1.42,
+       "after": 8.68
+      },
+      "cave_bat": {
+       "before": 1,
+       "after": 7.11
+      },
+      "bridge_troll": {
+       "before": 2.23,
+       "after": 9.6
+      },
+      "goblin_warchief": {
+       "before": 1.36,
+       "after": 8.3
+      },
+      "skeleton_warrior": {
+       "before": 1.83,
+       "after": 9.17
+      },
+      "skeleton_archer": {
+       "before": 1.6,
+       "after": 8.73
+      },
+      "barrow_ghoul": {
+       "before": 1.55,
+       "after": 8.53
+      },
+      "crypt_zombie": {
+       "before": 1.62,
+       "after": 8.75
+      },
+      "the_sexton": {
+       "before": 1.13,
+       "after": 6.98
+      },
+      "named_dead": {
+       "before": 1.63,
+       "after": 8.88
+      }
+     },
+     "arrow": {
+      "arrows": [],
+      "foeOnScreen": true,
+      "bars": 0
+     }
+    },
+    "town": {
+     "cam": {
+      "span": 28.6,
+      "fov": 34,
+      "distance": 28.06,
+      "exposure": 1
+     },
+     "measured": 57,
+     "worst": {
+      "def": "bandit_crossbow",
+      "mode": "after",
+      "spot": 0,
+      "at": [
+       -36.7,
+       -3.7
+      ],
+      "px": 1429,
+      "body": 0.075,
+      "floor": 0.0761,
+      "contrast": 1.01,
+      "edge": 0.0125,
+      "edgeC": 2.02
+     },
+     "worstBefore": {
+      "def": "bandit_crossbow",
+      "mode": "before",
+      "spot": 0,
+      "at": [
+       -36.7,
+       -3.7
+      ],
+      "px": 1348,
+      "body": 0.0775,
+      "floor": 0.0761,
+      "contrast": 1.01,
+      "edge": 0.0151,
+      "edgeC": 1.94
+     },
+     "low": [
+      {
+       "def": "road_thug",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1699,
+       "body": 0.1048,
+       "floor": 0.076,
+       "contrast": 1.23,
+       "edge": 0.0104,
+       "edgeC": 2.09
+      },
+      {
+       "def": "road_thug",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 1277,
+       "body": 0.1013,
+       "floor": 0.092,
+       "contrast": 1.07,
+       "edge": 0.0132,
+       "edgeC": 2.25
+      },
+      {
+       "def": "road_thug",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 1697,
+       "body": 0.0598,
+       "floor": 0.0155,
+       "contrast": 1.68,
+       "edge": 0.0011,
+       "edgeC": 1.36
+      },
+      {
+       "def": "bandit_crossbow",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1429,
+       "body": 0.075,
+       "floor": 0.0761,
+       "contrast": 1.01,
+       "edge": 0.0125,
+       "edgeC": 2.02
+      },
+      {
+       "def": "bandit_crossbow",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 1127,
+       "body": 0.0761,
+       "floor": 0.0921,
+       "contrast": 1.13,
+       "edge": 0.0049,
+       "edgeC": 2.59
+      },
+      {
+       "def": "bandit_crossbow",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 1422,
+       "body": 0.0471,
+       "floor": 0.0156,
+       "contrast": 1.48,
+       "edge": 0.0011,
+       "edgeC": 1.28
+      },
+      {
+       "def": "shrine_cultist",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1553,
+       "body": 0.0587,
+       "floor": 0.0761,
+       "contrast": 1.16,
+       "edge": 0.0166,
+       "edgeC": 1.89
+      },
+      {
+       "def": "shrine_cultist",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 1127,
+       "body": 0.0673,
+       "floor": 0.092,
+       "contrast": 1.21,
+       "edge": 0.0111,
+       "edgeC": 2.32
+      },
+      {
+       "def": "shrine_cultist",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 1443,
+       "body": 0.0452,
+       "floor": 0.0158,
+       "contrast": 1.45,
+       "edge": 0.0011,
+       "edgeC": 1.29
+      },
+      {
+       "def": "cutpurse",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1018,
+       "body": 0.0641,
+       "floor": 0.0764,
+       "contrast": 1.11,
+       "edge": 0.0176,
+       "edgeC": 1.87
+      },
+      {
+       "def": "cutpurse",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 789,
+       "body": 0.076,
+       "floor": 0.0939,
+       "contrast": 1.14,
+       "edge": 0.0095,
+       "edgeC": 2.42
+      },
+      {
+       "def": "cutpurse",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 970,
+       "body": 0.056,
+       "floor": 0.0158,
+       "contrast": 1.61,
+       "edge": 0.0011,
+       "edgeC": 1.44
+      },
+      {
+       "def": "barn_rat",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 551,
+       "body": 0.0915,
+       "floor": 0.0785,
+       "contrast": 1.1,
+       "edge": 0.0294,
+       "edgeC": 1.62
+      },
+      {
+       "def": "barn_rat",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 238,
+       "body": 0.1235,
+       "floor": 0.0879,
+       "contrast": 1.26,
+       "edge": 0.0734,
+       "edgeC": 1.74
+      },
+      {
+       "def": "barn_rat",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 618,
+       "body": 0.09,
+       "floor": 0.0154,
+       "contrast": 2.14,
+       "edge": 0.0098,
+       "edgeC": 2.86
+      },
+      {
+       "def": "bandit_chief",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 2668,
+       "body": 0.1554,
+       "floor": 0.0796,
+       "contrast": 1.58,
+       "edge": 0.0107,
+       "edgeC": 2.14
+      },
+      {
+       "def": "bandit_chief",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 2049,
+       "body": 0.1348,
+       "floor": 0.0906,
+       "contrast": 1.31,
+       "edge": 0.0074,
+       "edgeC": 2.45
+      },
+      {
+       "def": "bandit_chief",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 2488,
+       "body": 0.1112,
+       "floor": 0.016,
+       "contrast": 2.44,
+       "edge": 0.0011,
+       "edgeC": 1.65
+      },
+      {
+       "def": "goblin_warrior",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 530,
+       "body": 0.0902,
+       "floor": 0.0799,
+       "contrast": 1.08,
+       "edge": 0.0137,
+       "edgeC": 2.04
+      },
+      {
+       "def": "goblin_warrior",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 270,
+       "body": 0.0857,
+       "floor": 0.1012,
+       "contrast": 1.11,
+       "edge": 0.0144,
+       "edgeC": 2.35
+      },
+      {
+       "def": "goblin_warrior",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 490,
+       "body": 0.0681,
+       "floor": 0.0158,
+       "contrast": 1.79,
+       "edge": 0.0011,
+       "edgeC": 2.14
+      },
+      {
+       "def": "goblin_sneak",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 475,
+       "body": 0.0672,
+       "floor": 0.0799,
+       "contrast": 1.11,
+       "edge": 0.0107,
+       "edgeC": 2.14
+      },
+      {
+       "def": "goblin_sneak",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 300,
+       "body": 0.0738,
+       "floor": 0.106,
+       "contrast": 1.26,
+       "edge": 0.0131,
+       "edgeC": 2.47
+      },
+      {
+       "def": "goblin_sneak",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 467,
+       "body": 0.0551,
+       "floor": 0.0157,
+       "contrast": 1.6,
+       "edge": 0.0011,
+       "edgeC": 2.12
+      },
+      {
+       "def": "goblin_shaman",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 467,
+       "body": 0.0918,
+       "floor": 0.0797,
+       "contrast": 1.09,
+       "edge": 0.0036,
+       "edgeC": 2.42
+      },
+      {
+       "def": "goblin_shaman",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 237,
+       "body": 0.1051,
+       "floor": 0.0939,
+       "contrast": 1.08,
+       "edge": 0.0201,
+       "edgeC": 2.05
+      },
+      {
+       "def": "goblin_shaman",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 435,
+       "body": 0.0837,
+       "floor": 0.0158,
+       "contrast": 2.03,
+       "edge": 0.0011,
+       "edgeC": 2.27
+      },
+      {
+       "def": "earth_elemental",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 3792,
+       "body": 0.1053,
+       "floor": 0.0813,
+       "contrast": 1.18,
+       "edge": 0.0235,
+       "edgeC": 1.79
+      },
+      {
+       "def": "earth_elemental",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 2781,
+       "body": 0.1107,
+       "floor": 0.0776,
+       "contrast": 1.26,
+       "edge": 0.0175,
+       "edgeC": 1.89
+      },
+      {
+       "def": "earth_elemental",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 3304,
+       "body": 0.0832,
+       "floor": 0.0156,
+       "contrast": 2.03,
+       "edge": 0.0011,
+       "edgeC": 1.85
+      },
+      {
+       "def": "cave_bat",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 624,
+       "body": 0.0071,
+       "floor": 0.0854,
+       "contrast": 2.37,
+       "edge": 0.0011,
+       "edgeC": 2.65
+      },
+      {
+       "def": "cave_bat",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 584,
+       "body": 0.0134,
+       "floor": 0.09,
+       "contrast": 2.21,
+       "edge": 0.0013,
+       "edgeC": 2.73
+      },
+      {
+       "def": "cave_bat",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 985,
+       "body": 0.0131,
+       "floor": 0.017,
+       "contrast": 1.06,
+       "edge": 0.0011,
+       "edgeC": 1.31
+      },
+      {
+       "def": "bridge_troll",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1586,
+       "body": 0.1503,
+       "floor": 0.0777,
+       "contrast": 1.57,
+       "edge": 0.0236,
+       "edgeC": 1.74
+      },
+      {
+       "def": "bridge_troll",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 1519,
+       "body": 0.168,
+       "floor": 0.0939,
+       "contrast": 1.51,
+       "edge": 0.007,
+       "edgeC": 2.53
+      },
+      {
+       "def": "goblin_warchief",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1048,
+       "body": 0.1097,
+       "floor": 0.0796,
+       "contrast": 1.23,
+       "edge": 0.0253,
+       "edgeC": 1.72
+      },
+      {
+       "def": "goblin_warchief",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 766,
+       "body": 0.1005,
+       "floor": 0.0938,
+       "contrast": 1.05,
+       "edge": 0.0102,
+       "edgeC": 2.39
+      },
+      {
+       "def": "goblin_warchief",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 1063,
+       "body": 0.0689,
+       "floor": 0.0159,
+       "contrast": 1.8,
+       "edge": 0.0011,
+       "edgeC": 1.81
+      },
+      {
+       "def": "skeleton_warrior",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1434,
+       "body": 0.1229,
+       "floor": 0.0757,
+       "contrast": 1.38,
+       "edge": 0.0254,
+       "edgeC": 1.67
+      },
+      {
+       "def": "skeleton_warrior",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 1005,
+       "body": 0.1571,
+       "floor": 0.0923,
+       "contrast": 1.46,
+       "edge": 0.0105,
+       "edgeC": 2.35
+      },
+      {
+       "def": "skeleton_archer",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 928,
+       "body": 0.1117,
+       "floor": 0.0796,
+       "contrast": 1.25,
+       "edge": 0.0067,
+       "edgeC": 2.29
+      },
+      {
+       "def": "skeleton_archer",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 722,
+       "body": 0.1261,
+       "floor": 0.0939,
+       "contrast": 1.22,
+       "edge": 0.015,
+       "edgeC": 2.21
+      },
+      {
+       "def": "skeleton_archer",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 829,
+       "body": 0.0731,
+       "floor": 0.0158,
+       "contrast": 1.87,
+       "edge": 0.0011,
+       "edgeC": 1.93
+      },
+      {
+       "def": "barrow_ghoul",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 957,
+       "body": 0.1386,
+       "floor": 0.076,
+       "contrast": 1.5,
+       "edge": 0.0256,
+       "edgeC": 1.68
+      },
+      {
+       "def": "barrow_ghoul",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 754,
+       "body": 0.1309,
+       "floor": 0.0939,
+       "contrast": 1.26,
+       "edge": 0.015,
+       "edgeC": 2.21
+      },
+      {
+       "def": "barrow_ghoul",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 940,
+       "body": 0.0872,
+       "floor": 0.0156,
+       "contrast": 2.09,
+       "edge": 0.0011,
+       "edgeC": 2.54
+      },
+      {
+       "def": "crypt_zombie",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 862,
+       "body": 0.1271,
+       "floor": 0.078,
+       "contrast": 1.38,
+       "edge": 0.0243,
+       "edgeC": 1.8
+      },
+      {
+       "def": "crypt_zombie",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 681,
+       "body": 0.1395,
+       "floor": 0.096,
+       "contrast": 1.3,
+       "edge": 0.016,
+       "edgeC": 2.21
+      },
+      {
+       "def": "crypt_zombie",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 1011,
+       "body": 0.134,
+       "floor": 0.0157,
+       "contrast": 2.8,
+       "edge": 0.0011,
+       "edgeC": 2.4
+      },
+      {
+       "def": "the_sexton",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 1554,
+       "body": 0.0352,
+       "floor": 0.0742,
+       "contrast": 1.46,
+       "edge": 0.0025,
+       "edgeC": 2.37
+      },
+      {
+       "def": "the_sexton",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 1248,
+       "body": 0.0415,
+       "floor": 0.0926,
+       "contrast": 1.56,
+       "edge": 0.011,
+       "edgeC": 2.34
+      },
+      {
+       "def": "the_sexton",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 1695,
+       "body": 0.0338,
+       "floor": 0.0162,
+       "contrast": 1.27,
+       "edge": 0.0011,
+       "edgeC": 1.3
+      },
+      {
+       "def": "named_dead",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -36.7,
+        -3.7
+       ],
+       "px": 950,
+       "body": 0.1109,
+       "floor": 0.0674,
+       "contrast": 1.37,
+       "edge": 0.0137,
+       "edgeC": 2.15
+      },
+      {
+       "def": "named_dead",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 747,
+       "body": 0.1304,
+       "floor": 0.0892,
+       "contrast": 1.3,
+       "edge": 0.0156,
+       "edgeC": 2.12
+      }
+     ],
+     "missing": [],
+     "kinds": {
+      "road_thug": {
+       "before": 1.13,
+       "after": 1.07
+      },
+      "bandit_crossbow": {
+       "before": 1.01,
+       "after": 1.01
+      },
+      "shrine_cultist": {
+       "before": 1.14,
+       "after": 1.16
+      },
+      "cutpurse": {
+       "before": 1.02,
+       "after": 1.11
+      },
+      "barn_rat": {
+       "before": 1.19,
+       "after": 1.1
+      },
+      "bandit_chief": {
+       "before": 1.38,
+       "after": 1.31
+      },
+      "goblin_warrior": {
+       "before": 1.04,
+       "after": 1.08
+      },
+      "goblin_sneak": {
+       "before": 1.04,
+       "after": 1.11
+      },
+      "goblin_shaman": {
+       "before": 1.21,
+       "after": 1.08
+      },
+      "earth_elemental": {
+       "before": 1.23,
+       "after": 1.18
+      },
+      "cave_bat": {
+       "before": 1.07,
+       "after": 1.06
+      },
+      "bridge_troll": {
+       "before": 1.62,
+       "after": 1.51
+      },
+      "goblin_warchief": {
+       "before": 1.1,
+       "after": 1.05
+      },
+      "skeleton_warrior": {
+       "before": 1.5,
+       "after": 1.38
+      },
+      "skeleton_archer": {
+       "before": 1.26,
+       "after": 1.22
+      },
+      "barrow_ghoul": {
+       "before": 1.42,
+       "after": 1.26
+      },
+      "crypt_zombie": {
+       "before": 1.43,
+       "after": 1.3
+      },
+      "the_sexton": {
+       "before": 1.31,
+       "after": 1.27
+      },
+      "named_dead": {
+       "before": 1.37,
+       "after": 1.3
+      }
+     }
+    },
     "fields": {
      "cam": {
       "span": 28.6,
@@ -11,96 +1196,278 @@
       "distance": 28.06,
       "exposure": 1
      },
-     "measured": 45,
+     "measured": 21,
      "worst": {
-      "def": "cave_bat",
+      "def": "road_thug",
       "mode": "after",
       "spot": 0,
       "at": [
        8.8,
        -3.2
       ],
-      "px": 400,
-      "body": 0.6699,
-      "floor": 0.3242,
-      "contrast": 1.92
+      "px": 1863,
+      "body": 0.0972,
+      "floor": 0.1702,
+      "contrast": 1.5,
+      "edge": 0.0018,
+      "edgeC": 4.25
      },
      "worstBefore": {
-      "def": "bandit_chief",
+      "def": "road_thug",
       "mode": "before",
       "spot": 0,
       "at": [
        8.8,
        -3.2
       ],
-      "px": 2402,
-      "body": 0.1661,
-      "floor": 0.1771,
-      "contrast": 1.05
+      "px": 1668,
+      "body": 0.1093,
+      "floor": 0.1583,
+      "contrast": 1.31,
+      "edge": 0.0192,
+      "edgeC": 3.01
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "barn_rat": {
+       "before": 2.03,
+       "after": 2.05
+      },
+      "vale_wolf": {
+       "before": 2.92,
+       "after": 3.44
+      },
+      "cutpurse": {
+       "before": 2.47,
+       "after": 2.61
+      },
+      "road_thug": {
+       "before": 1.31,
+       "after": 1.5
+      },
+      "bristleback": {
+       "before": 3.69,
+       "after": 3.89
+      },
+      "field_scarecrow": {
+       "before": 1.76,
+       "after": 1.88
+      },
+      "bandit_crossbow": {
+       "before": 2.01,
+       "after": 2.22
+      }
+     }
+    },
+    "rookwood": {
+     "cam": {
+      "span": 28.6,
+      "fov": 34,
+      "distance": 28.06,
+      "exposure": 1.1
+     },
+     "measured": 27,
+     "worst": {
+      "def": "goblin_sneak",
+      "mode": "after",
+      "spot": 2,
+      "at": [
+       4.8,
+       3.3
+      ],
+      "px": 257,
+      "body": 0.5277,
+      "floor": 0.1392,
+      "contrast": 3.05,
+      "edge": 0.6585,
+      "edgeC": 3.75
+     },
+     "worstBefore": {
+      "def": "brown_bear",
+      "mode": "before",
+      "spot": 1,
+      "at": [
+       3.8,
+       -3.7
+      ],
+      "px": 2942,
+      "body": 0.1149,
+      "floor": 0.125,
+      "contrast": 1.06,
+      "edge": 0.0196,
+      "edgeC": 2.51
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "vale_wolf": {
+       "before": 1.16,
+       "after": 3.19
+      },
+      "thornling": {
+       "before": 1.28,
+       "after": 3.07
+      },
+      "thornmere_wolf": {
+       "before": 1.21,
+       "after": 3.24
+      },
+      "brown_bear": {
+       "before": 1.06,
+       "after": 3.35
+      },
+      "root_caller": {
+       "before": 1.35,
+       "after": 3.1
+      },
+      "goblin_warrior": {
+       "before": 1.25,
+       "after": 3.25
+      },
+      "goblin_sneak": {
+       "before": 1.49,
+       "after": 3.05
+      },
+      "mountain_lion": {
+       "before": 1.74,
+       "after": 3.71
+      },
+      "goblin_shaman": {
+       "before": 1.09,
+       "after": 3.37
+      }
+     }
+    },
+    "barrow": {
+     "cam": {
+      "span": 23.4,
+      "fov": 34,
+      "distance": 23,
+      "exposure": 1.4
+     },
+     "measured": 57,
+     "worst": {
+      "def": "shrine_cultist",
+      "mode": "after",
+      "spot": 1,
+      "at": [
+       159.9,
+       33.5
+      ],
+      "px": 1868,
+      "body": 0.2987,
+      "floor": 0.006,
+      "contrast": 6.22,
+      "edge": 0.4424,
+      "edgeC": 8.79
+     },
+     "worstBefore": {
+      "def": "the_sexton",
+      "mode": "before",
+      "spot": 2,
+      "at": [
+       161.3,
+       40.6
+      ],
+      "px": 2250,
+      "body": 0.0075,
+      "floor": 0.0066,
+      "contrast": 1.02,
+      "edge": 0,
+      "edgeC": 1.13
      },
      "low": [],
      "missing": [],
      "kinds": {
       "road_thug": {
-       "before": 1.24,
-       "after": 2.28
+       "before": 1.12,
+       "after": 7.81
       },
       "bandit_crossbow": {
-       "before": 1.92,
-       "after": 2.17
+       "before": 1.06,
+       "after": 7.27
       },
       "shrine_cultist": {
-       "before": 2.85,
-       "after": 1.97
+       "before": 1.03,
+       "after": 6.22
       },
       "cutpurse": {
-       "before": 2.24,
-       "after": 2.22
+       "before": 1.06,
+       "after": 7.11
       },
       "barn_rat": {
-       "before": 2.02,
-       "after": 2.22
+       "before": 1.23,
+       "after": 7.35
       },
       "bandit_chief": {
-       "before": 1.05,
-       "after": 2.25
+       "before": 1.44,
+       "after": 8.02
       },
       "goblin_warrior": {
-       "before": 1.2,
-       "after": 2.35
+       "before": 1.18,
+       "after": 7.5
       },
       "goblin_sneak": {
-       "before": 1.84,
-       "after": 2.29
+       "before": 1.09,
+       "after": 6.98
       },
       "goblin_shaman": {
-       "before": 1.49,
-       "after": 2.3
+       "before": 1.27,
+       "after": 7.71
       },
       "earth_elemental": {
-       "before": 1.7,
-       "after": 2.29
+       "before": 1.2,
+       "after": 7.94
       },
       "cave_bat": {
-       "before": 4.73,
-       "after": 1.92
+       "before": 1.06,
+       "after": 6.49
       },
       "bridge_troll": {
-       "before": 1.15,
-       "after": 2.32
+       "before": 1.77,
+       "after": 8.62
       },
       "goblin_warchief": {
-       "before": 1.23,
-       "after": 2.28
+       "before": 1.18,
+       "after": 7.54
       },
-      "vale_wolf": {
-       "before": 3.16,
-       "after": 2.22
+      "skeleton_warrior": {
+       "before": 1.54,
+       "after": 8.19
       },
-      "field_scarecrow": {
-       "before": 1.67,
-       "after": 2.15
+      "skeleton_archer": {
+       "before": 1.29,
+       "after": 7.85
+      },
+      "barrow_ghoul": {
+       "before": 1.31,
+       "after": 7.76
+      },
+      "crypt_zombie": {
+       "before": 1.34,
+       "after": 7.75
+      },
+      "the_sexton": {
+       "before": 1.02,
+       "after": 6.28
+      },
+      "named_dead": {
+       "before": 1.38,
+       "after": 7.77
       }
+     },
+     "arrow": {
+      "arrows": [
+       {
+        "id": "m1",
+        "x": 1316,
+        "y": 489,
+        "opacity": 1
+       }
+      ],
+      "foeOnScreen": false,
+      "bars": 0
      }
     }
    },
@@ -108,6 +1475,1228 @@
   },
   "phone": {
    "places": {
+    "cellar": {
+     "cam": {
+      "span": 14,
+      "fov": 58.6,
+      "distance": 27,
+      "exposure": 1.65
+     },
+     "measured": 57,
+     "worst": {
+      "def": "shrine_cultist",
+      "mode": "after",
+      "spot": 0,
+      "at": [
+       65,
+       108.8
+      ],
+      "px": 507,
+      "body": 0.1721,
+      "floor": 0.0191,
+      "contrast": 3.21,
+      "edge": 0.2047,
+      "edgeC": 3.68
+     },
+     "worstBefore": {
+      "def": "shrine_cultist",
+      "mode": "before",
+      "spot": 1,
+      "at": [
+       59.4,
+       108.1
+      ],
+      "px": 413,
+      "body": 0.0164,
+      "floor": 0.0175,
+      "contrast": 1.02,
+      "edge": 0.0086,
+      "edgeC": 1.15
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "road_thug": {
+       "before": 1.04,
+       "after": 3.58
+      },
+      "bandit_crossbow": {
+       "before": 1.04,
+       "after": 3.46
+      },
+      "shrine_cultist": {
+       "before": 1.02,
+       "after": 3.21
+      },
+      "cutpurse": {
+       "before": 1.02,
+       "after": 3.52
+      },
+      "barn_rat": {
+       "before": 1.23,
+       "after": 3.56
+      },
+      "bandit_chief": {
+       "before": 1.26,
+       "after": 3.66
+      },
+      "goblin_warrior": {
+       "before": 1.09,
+       "after": 3.52
+      },
+      "goblin_sneak": {
+       "before": 1.04,
+       "after": 3.41
+      },
+      "goblin_shaman": {
+       "before": 1.18,
+       "after": 3.62
+      },
+      "earth_elemental": {
+       "before": 1.17,
+       "after": 3.62
+      },
+      "cave_bat": {
+       "before": 1.16,
+       "after": 4.11
+      },
+      "bridge_troll": {
+       "before": 1.56,
+       "after": 3.82
+      },
+      "goblin_warchief": {
+       "before": 1.1,
+       "after": 3.56
+      },
+      "skeleton_warrior": {
+       "before": 1.35,
+       "after": 3.68
+      },
+      "skeleton_archer": {
+       "before": 1.16,
+       "after": 3.59
+      },
+      "barrow_ghoul": {
+       "before": 1.25,
+       "after": 3.64
+      },
+      "crypt_zombie": {
+       "before": 1.4,
+       "after": 3.72
+      },
+      "the_sexton": {
+       "before": 1.12,
+       "after": 3.26
+      },
+      "named_dead": {
+       "before": 1.29,
+       "after": 3.51
+      }
+     },
+     "arrow": {
+      "arrows": [
+       {
+        "id": "m1",
+        "x": 340,
+        "y": 439,
+        "opacity": 1
+       }
+      ],
+      "foeOnScreen": false,
+      "bars": 0
+     }
+    },
+    "cavern": {
+     "cam": {
+      "span": 14,
+      "fov": 58.6,
+      "distance": 27,
+      "exposure": 1.65
+     },
+     "measured": 57,
+     "worst": {
+      "def": "shrine_cultist",
+      "mode": "after",
+      "spot": 1,
+      "at": [
+       30.9,
+       17.7
+      ],
+      "px": 420,
+      "body": 0.1669,
+      "floor": 0.0085,
+      "contrast": 3.71,
+      "edge": 0.1986,
+      "edgeC": 4.25
+     },
+     "worstBefore": {
+      "def": "cave_bat",
+      "mode": "before",
+      "spot": 1,
+      "at": [
+       30.9,
+       17.7
+      ],
+      "px": 80,
+      "body": 0.0074,
+      "floor": 0.008,
+      "contrast": 1.01,
+      "edge": 0.0042,
+      "edgeC": 1.07
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "road_thug": {
+       "before": 1.22,
+       "after": 4.19
+      },
+      "bandit_crossbow": {
+       "before": 1.12,
+       "after": 4.07
+      },
+      "shrine_cultist": {
+       "before": 1.08,
+       "after": 3.71
+      },
+      "cutpurse": {
+       "before": 1.18,
+       "after": 4.05
+      },
+      "barn_rat": {
+       "before": 1.42,
+       "after": 4.13
+      },
+      "bandit_chief": {
+       "before": 1.46,
+       "after": 4.31
+      },
+      "goblin_warrior": {
+       "before": 1.29,
+       "after": 4.12
+      },
+      "goblin_sneak": {
+       "before": 1.22,
+       "after": 3.99
+      },
+      "goblin_shaman": {
+       "before": 1.39,
+       "after": 4.1
+      },
+      "earth_elemental": {
+       "before": 1.37,
+       "after": 4.32
+      },
+      "cave_bat": {
+       "before": 1.01,
+       "after": 4.9
+      },
+      "bridge_troll": {
+       "before": 1.77,
+       "after": 4.51
+      },
+      "goblin_warchief": {
+       "before": 1.27,
+       "after": 4.21
+      },
+      "skeleton_warrior": {
+       "before": 1.56,
+       "after": 4.26
+      },
+      "skeleton_archer": {
+       "before": 1.32,
+       "after": 4.13
+      },
+      "barrow_ghoul": {
+       "before": 1.44,
+       "after": 4.22
+      },
+      "crypt_zombie": {
+       "before": 1.57,
+       "after": 4.29
+      },
+      "the_sexton": {
+       "before": 1.01,
+       "after": 3.78
+      },
+      "named_dead": {
+       "before": 1.5,
+       "after": 4.11
+      }
+     },
+     "arrow": {
+      "arrows": [
+       {
+        "id": "m1",
+        "x": 340,
+        "y": 411,
+        "opacity": 1
+       }
+      ],
+      "foeOnScreen": false,
+      "bars": 0
+     }
+    },
+    "town": {
+     "cam": {
+      "span": 17.1,
+      "fov": 58.6,
+      "distance": 32.94,
+      "exposure": 1
+     },
+     "measured": 57,
+     "worst": {
+      "def": "road_thug",
+      "mode": "after",
+      "spot": 1,
+      "at": [
+       -42.7,
+       -4.2
+      ],
+      "px": 394,
+      "body": 0.0665,
+      "floor": 0.0691,
+      "contrast": 1.02,
+      "edge": 0.0145,
+      "edgeC": 1.85
+     },
+     "worstBefore": {
+      "def": "shrine_cultist",
+      "mode": "before",
+      "spot": 0,
+      "at": [
+       -37.7,
+       -4.2
+      ],
+      "px": 294,
+      "body": 0.048,
+      "floor": 0.0485,
+      "contrast": 1.01,
+      "edge": 0.0174,
+      "edgeC": 1.46
+     },
+     "low": [
+      {
+       "def": "road_thug",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 397,
+       "body": 0.079,
+       "floor": 0.0583,
+       "contrast": 1.19,
+       "edge": 0.0145,
+       "edgeC": 1.68
+      },
+      {
+       "def": "road_thug",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 394,
+       "body": 0.0665,
+       "floor": 0.0691,
+       "contrast": 1.02,
+       "edge": 0.0145,
+       "edgeC": 1.85
+      },
+      {
+       "def": "road_thug",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 353,
+       "body": 0.0446,
+       "floor": 0.038,
+       "contrast": 1.08,
+       "edge": 0.0145,
+       "edgeC": 1.36
+      },
+      {
+       "def": "bandit_crossbow",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 327,
+       "body": 0.0541,
+       "floor": 0.0557,
+       "contrast": 1.02,
+       "edge": 0.0145,
+       "edgeC": 1.64
+      },
+      {
+       "def": "bandit_crossbow",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 342,
+       "body": 0.0465,
+       "floor": 0.0697,
+       "contrast": 1.24,
+       "edge": 0.0145,
+       "edgeC": 1.86
+      },
+      {
+       "def": "bandit_crossbow",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 307,
+       "body": 0.0336,
+       "floor": 0.0377,
+       "contrast": 1.05,
+       "edge": 0.0145,
+       "edgeC": 1.36
+      },
+      {
+       "def": "shrine_cultist",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 358,
+       "body": 0.0425,
+       "floor": 0.0621,
+       "contrast": 1.21,
+       "edge": 0.0145,
+       "edgeC": 1.74
+      },
+      {
+       "def": "shrine_cultist",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 357,
+       "body": 0.0453,
+       "floor": 0.0681,
+       "contrast": 1.24,
+       "edge": 0.0145,
+       "edgeC": 1.83
+      },
+      {
+       "def": "shrine_cultist",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 285,
+       "body": 0.0349,
+       "floor": 0.0379,
+       "contrast": 1.04,
+       "edge": 0.0145,
+       "edgeC": 1.36
+      },
+      {
+       "def": "cutpurse",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 204,
+       "body": 0.0496,
+       "floor": 0.0547,
+       "contrast": 1.05,
+       "edge": 0.0145,
+       "edgeC": 1.62
+      },
+      {
+       "def": "cutpurse",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 228,
+       "body": 0.049,
+       "floor": 0.0686,
+       "contrast": 1.2,
+       "edge": 0.0145,
+       "edgeC": 1.84
+      },
+      {
+       "def": "cutpurse",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 216,
+       "body": 0.0448,
+       "floor": 0.0377,
+       "contrast": 1.08,
+       "edge": 0.0145,
+       "edgeC": 1.36
+      },
+      {
+       "def": "barn_rat",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 28,
+       "body": 0.0956,
+       "floor": 0.0395,
+       "contrast": 1.63,
+       "edge": 0.103,
+       "edgeC": 1.71
+      },
+      {
+       "def": "barn_rat",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 65,
+       "body": 0.1073,
+       "floor": 0.1142,
+       "contrast": 1.04,
+       "edge": 0.071,
+       "edgeC": 1.36
+      },
+      {
+       "def": "barn_rat",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 109,
+       "body": 0.0665,
+       "floor": 0.0359,
+       "contrast": 1.36,
+       "edge": 0.0145,
+       "edgeC": 1.79
+      },
+      {
+       "def": "bandit_chief",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 662,
+       "body": 0.1172,
+       "floor": 0.0709,
+       "contrast": 1.38,
+       "edge": 0.0145,
+       "edgeC": 1.88
+      },
+      {
+       "def": "bandit_chief",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 562,
+       "body": 0.0943,
+       "floor": 0.0721,
+       "contrast": 1.18,
+       "edge": 0.0145,
+       "edgeC": 1.89
+      },
+      {
+       "def": "bandit_chief",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 509,
+       "body": 0.0937,
+       "floor": 0.0389,
+       "contrast": 1.62,
+       "edge": 0.0145,
+       "edgeC": 1.38
+      },
+      {
+       "def": "goblin_warrior",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 81,
+       "body": 0.059,
+       "floor": 0.0496,
+       "contrast": 1.1,
+       "edge": 0.0145,
+       "edgeC": 1.54
+      },
+      {
+       "def": "goblin_warrior",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 98,
+       "body": 0.0619,
+       "floor": 0.091,
+       "contrast": 1.26,
+       "edge": 0.0145,
+       "edgeC": 2.19
+      },
+      {
+       "def": "goblin_warrior",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 121,
+       "body": 0.0479,
+       "floor": 0.0364,
+       "contrast": 1.13,
+       "edge": 0.0145,
+       "edgeC": 1.34
+      },
+      {
+       "def": "goblin_sneak",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 74,
+       "body": 0.0413,
+       "floor": 0.0199,
+       "contrast": 1.31,
+       "edge": 0.0145,
+       "edgeC": 1.43
+      },
+      {
+       "def": "goblin_sneak",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 102,
+       "body": 0.0475,
+       "floor": 0.1077,
+       "contrast": 1.62,
+       "edge": 0.0145,
+       "edgeC": 2.45
+      },
+      {
+       "def": "goblin_sneak",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 113,
+       "body": 0.0405,
+       "floor": 0.0334,
+       "contrast": 1.09,
+       "edge": 0.0145,
+       "edgeC": 1.29
+      },
+      {
+       "def": "goblin_shaman",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 54,
+       "body": 0.0778,
+       "floor": 0.0304,
+       "contrast": 1.59,
+       "edge": 0.0145,
+       "edgeC": 1.65
+      },
+      {
+       "def": "goblin_shaman",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 85,
+       "body": 0.0761,
+       "floor": 0.1254,
+       "contrast": 1.39,
+       "edge": 0.0184,
+       "edgeC": 2.56
+      },
+      {
+       "def": "goblin_shaman",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 114,
+       "body": 0.0556,
+       "floor": 0.0365,
+       "contrast": 1.22,
+       "edge": 0.0145,
+       "edgeC": 1.34
+      },
+      {
+       "def": "earth_elemental",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 882,
+       "body": 0.0778,
+       "floor": 0.0668,
+       "contrast": 1.09,
+       "edge": 0.0145,
+       "edgeC": 1.81
+      },
+      {
+       "def": "earth_elemental",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 808,
+       "body": 0.0838,
+       "floor": 0.06,
+       "contrast": 1.22,
+       "edge": 0.0145,
+       "edgeC": 1.71
+      },
+      {
+       "def": "earth_elemental",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 629,
+       "body": 0.0658,
+       "floor": 0.0397,
+       "contrast": 1.29,
+       "edge": 0.0145,
+       "edgeC": 1.39
+      },
+      {
+       "def": "cave_bat",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 92,
+       "body": 0.0159,
+       "floor": 0.0599,
+       "contrast": 1.67,
+       "edge": 0.0131,
+       "edgeC": 1.74
+      },
+      {
+       "def": "cave_bat",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 162,
+       "body": 0.0177,
+       "floor": 0.0359,
+       "contrast": 1.27,
+       "edge": 0.0145,
+       "edgeC": 1.33
+      },
+      {
+       "def": "bridge_troll",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 389,
+       "body": 0.0989,
+       "floor": 0.0868,
+       "contrast": 1.09,
+       "edge": 0.0145,
+       "edgeC": 2.12
+      },
+      {
+       "def": "bridge_troll",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 460,
+       "body": 0.1131,
+       "floor": 0.0674,
+       "contrast": 1.39,
+       "edge": 0.0145,
+       "edgeC": 1.82
+      },
+      {
+       "def": "bridge_troll",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 431,
+       "body": 0.1114,
+       "floor": 0.0388,
+       "contrast": 1.82,
+       "edge": 0.0145,
+       "edgeC": 1.62
+      },
+      {
+       "def": "goblin_warchief",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 226,
+       "body": 0.0699,
+       "floor": 0.0254,
+       "contrast": 1.59,
+       "edge": 0.0145,
+       "edgeC": 1.46
+      },
+      {
+       "def": "goblin_warchief",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 239,
+       "body": 0.0634,
+       "floor": 0.071,
+       "contrast": 1.07,
+       "edge": 0.0145,
+       "edgeC": 1.88
+      },
+      {
+       "def": "goblin_warchief",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 236,
+       "body": 0.0448,
+       "floor": 0.0379,
+       "contrast": 1.08,
+       "edge": 0.0145,
+       "edgeC": 1.36
+      },
+      {
+       "def": "skeleton_warrior",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 309,
+       "body": 0.0848,
+       "floor": 0.0621,
+       "contrast": 1.2,
+       "edge": 0.0145,
+       "edgeC": 1.74
+      },
+      {
+       "def": "skeleton_warrior",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 287,
+       "body": 0.1091,
+       "floor": 0.0699,
+       "contrast": 1.33,
+       "edge": 0.0145,
+       "edgeC": 1.86
+      },
+      {
+       "def": "skeleton_warrior",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 308,
+       "body": 0.0989,
+       "floor": 0.0384,
+       "contrast": 1.69,
+       "edge": 0.0145,
+       "edgeC": 1.37
+      },
+      {
+       "def": "skeleton_archer",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 180,
+       "body": 0.072,
+       "floor": 0.0554,
+       "contrast": 1.16,
+       "edge": 0.0145,
+       "edgeC": 1.64
+      },
+      {
+       "def": "skeleton_archer",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 201,
+       "body": 0.0817,
+       "floor": 0.068,
+       "contrast": 1.12,
+       "edge": 0.0145,
+       "edgeC": 1.83
+      },
+      {
+       "def": "skeleton_archer",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 238,
+       "body": 0.0801,
+       "floor": 0.036,
+       "contrast": 1.51,
+       "edge": 0.0145,
+       "edgeC": 1.33
+      },
+      {
+       "def": "barrow_ghoul",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 194,
+       "body": 0.0915,
+       "floor": 0.0596,
+       "contrast": 1.29,
+       "edge": 0.0145,
+       "edgeC": 1.7
+      },
+      {
+       "def": "barrow_ghoul",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 222,
+       "body": 0.0845,
+       "floor": 0.0703,
+       "contrast": 1.12,
+       "edge": 0.0145,
+       "edgeC": 1.87
+      },
+      {
+       "def": "barrow_ghoul",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 216,
+       "body": 0.0643,
+       "floor": 0.0384,
+       "contrast": 1.29,
+       "edge": 0.0145,
+       "edgeC": 1.37
+      },
+      {
+       "def": "crypt_zombie",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 169,
+       "body": 0.1088,
+       "floor": 0.0422,
+       "contrast": 1.72,
+       "edge": 0.0145,
+       "edgeC": 1.79
+      },
+      {
+       "def": "crypt_zombie",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 192,
+       "body": 0.1073,
+       "floor": 0.0739,
+       "contrast": 1.27,
+       "edge": 0.0145,
+       "edgeC": 1.92
+      },
+      {
+       "def": "crypt_zombie",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 199,
+       "body": 0.0974,
+       "floor": 0.036,
+       "contrast": 1.71,
+       "edge": 0.0145,
+       "edgeC": 1.46
+      },
+      {
+       "def": "the_sexton",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 344,
+       "body": 0.0241,
+       "floor": 0.0645,
+       "contrast": 1.55,
+       "edge": 0.0145,
+       "edgeC": 1.78
+      },
+      {
+       "def": "the_sexton",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 374,
+       "body": 0.0266,
+       "floor": 0.068,
+       "contrast": 1.54,
+       "edge": 0.0134,
+       "edgeC": 1.86
+      },
+      {
+       "def": "the_sexton",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 391,
+       "body": 0.0225,
+       "floor": 0.0377,
+       "contrast": 1.21,
+       "edge": 0.0139,
+       "edgeC": 1.37
+      },
+      {
+       "def": "named_dead",
+       "mode": "after",
+       "spot": 0,
+       "at": [
+        -37.7,
+        -4.2
+       ],
+       "px": 213,
+       "body": 0.0827,
+       "floor": 0.0579,
+       "contrast": 1.23,
+       "edge": 0.0145,
+       "edgeC": 1.67
+      },
+      {
+       "def": "named_dead",
+       "mode": "after",
+       "spot": 1,
+       "at": [
+        -42.7,
+        -4.2
+       ],
+       "px": 230,
+       "body": 0.096,
+       "floor": 0.0687,
+       "contrast": 1.23,
+       "edge": 0.0145,
+       "edgeC": 1.84
+      },
+      {
+       "def": "named_dead",
+       "mode": "after",
+       "spot": 2,
+       "at": [
+        -41.7,
+        2.3
+       ],
+       "px": 236,
+       "body": 0.0788,
+       "floor": 0.0416,
+       "contrast": 1.41,
+       "edge": 0.0145,
+       "edgeC": 1.42
+      }
+     ],
+     "missing": [],
+     "kinds": {
+      "road_thug": {
+       "before": 1.12,
+       "after": 1.02
+      },
+      "bandit_crossbow": {
+       "before": 1.03,
+       "after": 1.02
+      },
+      "shrine_cultist": {
+       "before": 1.01,
+       "after": 1.04
+      },
+      "cutpurse": {
+       "before": 1.1,
+       "after": 1.05
+      },
+      "barn_rat": {
+       "before": 1.02,
+       "after": 1.04
+      },
+      "bandit_chief": {
+       "before": 1.34,
+       "after": 1.18
+      },
+      "goblin_warrior": {
+       "before": 1.25,
+       "after": 1.1
+      },
+      "goblin_sneak": {
+       "before": 1.22,
+       "after": 1.09
+      },
+      "goblin_shaman": {
+       "before": 1.3,
+       "after": 1.22
+      },
+      "earth_elemental": {
+       "before": 1.17,
+       "after": 1.09
+      },
+      "cave_bat": {
+       "before": 1.26,
+       "after": 1.27
+      },
+      "bridge_troll": {
+       "before": 1.5,
+       "after": 1.09
+      },
+      "goblin_warchief": {
+       "before": 1.04,
+       "after": 1.07
+      },
+      "skeleton_warrior": {
+       "before": 1.58,
+       "after": 1.2
+      },
+      "skeleton_archer": {
+       "before": 1.13,
+       "after": 1.12
+      },
+      "barrow_ghoul": {
+       "before": 1.34,
+       "after": 1.12
+      },
+      "crypt_zombie": {
+       "before": 1.61,
+       "after": 1.27
+      },
+      "the_sexton": {
+       "before": 1.18,
+       "after": 1.21
+      },
+      "named_dead": {
+       "before": 1.5,
+       "after": 1.23
+      }
+     }
+    },
     "fields": {
      "cam": {
       "span": 17.1,
@@ -115,96 +2704,278 @@
       "distance": 32.94,
       "exposure": 1
      },
-     "measured": 45,
+     "measured": 21,
      "worst": {
-      "def": "shrine_cultist",
+      "def": "barn_rat",
+      "mode": "after",
+      "spot": 1,
+      "at": [
+       3.3,
+       -3.7
+      ],
+      "px": 89,
+      "body": 0.1023,
+      "floor": 0.2796,
+      "contrast": 2.16,
+      "edge": 0.0597,
+      "edgeC": 3.01
+     },
+     "worstBefore": {
+      "def": "barn_rat",
+      "mode": "before",
+      "spot": 1,
+      "at": [
+       3.3,
+       -3.7
+      ],
+      "px": 74,
+      "body": 0.1142,
+      "floor": 0.2796,
+      "contrast": 2.01,
+      "edge": 0.079,
+      "edgeC": 2.55
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "barn_rat": {
+       "before": 2.01,
+       "after": 2.16
+      },
+      "vale_wolf": {
+       "before": 3.47,
+       "after": 3.73
+      },
+      "cutpurse": {
+       "before": 2.94,
+       "after": 3.24
+      },
+      "road_thug": {
+       "before": 2.27,
+       "after": 2.61
+      },
+      "bristleback": {
+       "before": 3.89,
+       "after": 4.08
+      },
+      "field_scarecrow": {
+       "before": 2.01,
+       "after": 2.24
+      },
+      "bandit_crossbow": {
+       "before": 2.93,
+       "after": 3.1
+      }
+     }
+    },
+    "rookwood": {
+     "cam": {
+      "span": 17.1,
+      "fov": 58.6,
+      "distance": 32.94,
+      "exposure": 1.1
+     },
+     "measured": 27,
+     "worst": {
+      "def": "thornling",
       "mode": "after",
       "spot": 2,
       "at": [
-       4.3,
+       4.8,
        3.3
       ],
-      "px": 247,
-      "body": 0.6188,
-      "floor": 0.2843,
-      "contrast": 2
+      "px": 53,
+      "body": 0.4934,
+      "floor": 0.1544,
+      "contrast": 2.66,
+      "edge": 0.536,
+      "edgeC": 2.87
      },
      "worstBefore": {
-      "def": "goblin_warrior",
+      "def": "thornling",
       "mode": "before",
       "spot": 0,
       "at": [
-       8.8,
+       9.3,
        -3.2
       ],
-      "px": 67,
-      "body": 0.0768,
-      "floor": 0.1153,
-      "contrast": 1.3
+      "px": 65,
+      "body": 0.1223,
+      "floor": 0.1403,
+      "contrast": 1.1,
+      "edge": 0.0464,
+      "edgeC": 1.97
+     },
+     "low": [],
+     "missing": [],
+     "kinds": {
+      "vale_wolf": {
+       "before": 2.02,
+       "after": 2.82
+      },
+      "thornling": {
+       "before": 1.1,
+       "after": 2.66
+      },
+      "thornmere_wolf": {
+       "before": 2.1,
+       "after": 2.86
+      },
+      "brown_bear": {
+       "before": 1.27,
+       "after": 2.77
+      },
+      "root_caller": {
+       "before": 1.64,
+       "after": 2.69
+      },
+      "goblin_warrior": {
+       "before": 1.51,
+       "after": 2.78
+      },
+      "goblin_sneak": {
+       "before": 1.57,
+       "after": 2.66
+      },
+      "mountain_lion": {
+       "before": 1.2,
+       "after": 3.19
+      },
+      "goblin_shaman": {
+       "before": 1.2,
+       "after": 2.84
+      }
+     }
+    },
+    "barrow": {
+     "cam": {
+      "span": 14,
+      "fov": 58.6,
+      "distance": 27,
+      "exposure": 1.65
+     },
+     "measured": 57,
+     "worst": {
+      "def": "shrine_cultist",
+      "mode": "after",
+      "spot": 0,
+      "at": [
+       165.6,
+       34.2
+      ],
+      "px": 512,
+      "body": 0.1744,
+      "floor": 0.0215,
+      "contrast": 3.14,
+      "edge": 0.2068,
+      "edgeC": 3.59
+     },
+     "worstBefore": {
+      "def": "road_thug",
+      "mode": "before",
+      "spot": 2,
+      "at": [
+       161.3,
+       40.6
+      ],
+      "px": 488,
+      "body": 0.018,
+      "floor": 0.0179,
+      "contrast": 1,
+      "edge": 0.0105,
+      "edgeC": 1.12
      },
      "low": [],
      "missing": [],
      "kinds": {
       "road_thug": {
-       "before": 2.18,
-       "after": 2.22
+       "before": 1,
+       "after": 3.57
       },
       "bandit_crossbow": {
-       "before": 2.76,
-       "after": 2.15
+       "before": 1.02,
+       "after": 3.44
       },
       "shrine_cultist": {
-       "before": 3.14,
-       "after": 2
+       "before": 1.03,
+       "after": 3.14
       },
       "cutpurse": {
-       "before": 2.96,
-       "after": 2.19
+       "before": 1.02,
+       "after": 3.48
       },
       "barn_rat": {
-       "before": 2.04,
-       "after": 2.19
+       "before": 1.17,
+       "after": 3.53
       },
       "bandit_chief": {
-       "before": 1.66,
-       "after": 2.24
+       "before": 1.15,
+       "after": 3.72
       },
       "goblin_warrior": {
-       "before": 1.3,
-       "after": 2.26
+       "before": 1.05,
+       "after": 3.42
       },
       "goblin_sneak": {
-       "before": 2.84,
-       "after": 2.21
+       "before": 1.01,
+       "after": 3.35
       },
       "goblin_shaman": {
-       "before": 2.1,
-       "after": 2.27
+       "before": 1.13,
+       "after": 3.44
       },
       "earth_elemental": {
-       "before": 2.12,
-       "after": 2.25
+       "before": 1.08,
+       "after": 3.78
       },
       "cave_bat": {
-       "before": 1.3,
-       "after": 2.1
+       "before": 1.12,
+       "after": 3.93
       },
       "bridge_troll": {
-       "before": 1.51,
-       "after": 2.3
+       "before": 1.39,
+       "after": 3.9
       },
       "goblin_warchief": {
-       "before": 2.34,
-       "after": 2.21
+       "before": 1.04,
+       "after": 3.56
       },
-      "vale_wolf": {
-       "before": 3.49,
-       "after": 2.16
+      "skeleton_warrior": {
+       "before": 1.25,
+       "after": 3.66
       },
-      "field_scarecrow": {
-       "before": 1.93,
-       "after": 2.17
+      "skeleton_archer": {
+       "before": 1.1,
+       "after": 3.56
+      },
+      "barrow_ghoul": {
+       "before": 1.18,
+       "after": 3.66
+      },
+      "crypt_zombie": {
+       "before": 1.27,
+       "after": 3.55
+      },
+      "the_sexton": {
+       "before": 1.12,
+       "after": 3.21
+      },
+      "named_dead": {
+       "before": 1.21,
+       "after": 3.54
       }
+     },
+     "arrow": {
+      "arrows": [
+       {
+        "id": "m1",
+        "x": 340,
+        "y": 440,
+        "opacity": 1
+       }
+      ],
+      "foeOnScreen": false,
+      "bars": 0
      }
     }
    },

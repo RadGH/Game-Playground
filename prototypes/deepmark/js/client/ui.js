@@ -6,10 +6,10 @@
 import { fmt, sign } from '../../../../shared/format.js';
 import { esc } from '../../../../uikit/js/windows.js';
 import { registerTip } from '../../../../shared/tooltip.js';
-import { describeItem, describeSpell } from '../../../oathwild/js/rules/describe.js';
+import { describeItem, describeSpell, modLine } from '../../../oathwild/js/rules/describe.js';
 import { equip, unequip, equipRefusal, SLOT_NAME } from '../../../oathwild/js/game/gear.js';
-import { itemIcon, spellIcon, iconKit } from '../../../oathwild/js/client/ui/icons.js';
-import { treesOf, skillSpot, hardRank, plusRanks, effectiveRank, rankRefusal, rankUp, pointsLeft, powerAt, mpAt, radiusAt, plusLines } from '../rules/ranks.js';
+import { itemIcon, spellIcon, passiveIcon, iconKit } from '../../../oathwild/js/client/ui/icons.js';
+import { treesOf, treeRows, skillName, passiveMods, skillSpot, hardRank, plusRanks, effectiveRank, rankRefusal, rankUp, pointsLeft, powerAt, mpAt, radiusAt, plusLines } from '../rules/ranks.js';
 import { slotOpen, slotLevel, itemSlot, nextSlot } from '../rules/slots.js';
 import { roundAffix } from '../rules/affixes.js';
 import { paint } from './portraits.js';
@@ -41,7 +41,9 @@ export function createUi(app) {
   const rules = app.rules, D = app.D;
 
   // ---------------------------------------------------------------- the item card
-  function spellName(id) { return rules.spells[id]?.base?.name || id; }
+  function spellName(id) { const c = P()?.char || app.char; return skillName(rules, D, c?.dm?.cls, id); }
+  /** A skill's picture: its spell icon, or the Icon Kit's passive look for a ranked passive (round D4). */
+  function skillIcon(id, size, cls) { return skillSpot(D, cls, id)?.passive ? (passiveIcon({ name: skillName(rules, D, cls, id), cls, size }) || `<span class="dm-ico-fallback" style="--s:${size}px">${esc(skillName(rules, D, cls, id)[0])}</span>`) : spellIcon(id, size, { cls }); }   // lint-ok: the icon's size is data, set as a CSS variable
   function plusText(p) {
     if (p.kind === 'skill') return `+${fmt(p.value)} to ${spellName(p.skill)}`;
     if (p.kind === 'tree') { const t = treesOf(D, p.cls).find(x => x.id === p.tree); return `+${fmt(p.value)} to ${t?.name || 'one'} skills`; }
@@ -58,7 +60,7 @@ export function createUi(app) {
     return `${fmt(a.dm.lo * k, { decimals: 1 })}–${fmt(a.dm.hi * k, { decimals: 1 })}${suf}`;
   }
   /** The full card: what it is, what it does (Oathwild's words), its +skills, every requirement, the compare, the rolls. */
-  function itemCard(item, { slot = null, rolls = app.settings.rolls !== false } = {}) {
+  function itemCard(item, { slot = null, rolls = app.settings.rolls !== false, compareSlots = null } = {}) {
     const c = P()?.char || app.char, d = describeItem(rules, c, item, { slot });
     const r = rarityOf(item), s = itemSlot(item);
     const lines = d.lines.map(plain);
@@ -66,13 +68,16 @@ export function createUi(app) {
     const reqs = d.reqs.map(q => `<li class="${q.ok ? '' : 'dm-bad'}">${esc(plain(q.text))}</li>`);
     if (s && !slotOpen(D, s === 'ring2' ? 'ring' : s, c.level)) reqs.push(`<li class="dm-bad">Your ${esc((D.slots.slots[s]?.name || s).toLowerCase())} slot opens at level ${fmt(slotLevel(D, s))}</li>`);
     const tiers = (item.affixes || []).filter(a => a.dm && STAT_NAME[a.stat]);
-    const cmp = d.compare.length ? `<table class="dm-cmp"><tbody>${d.compare.map(x => `<tr class="${x.better ? 'dm-up' : 'dm-down'}"><th>${esc(x.label)}</th><td>${esc(x.now)}</td><td aria-hidden="true">→</td><td>${esc(x.then)}</td><td class="dm-diff">${esc(x.diff)}</td></tr>`).join('')}</tbody></table>` : '';
+    const table = rows => `<table class="dm-cmp"><tbody>${rows.map(x => `<tr class="${x.better ? 'dm-up' : 'dm-down'}"><th>${esc(x.label)}</th><td>${esc(x.now)}</td><td aria-hidden="true">→</td><td>${esc(x.then)}</td><td class="dm-diff">${esc(x.diff)}</td></tr>`).join('')}</tbody></table>`;
+    // two ring slots (round D4: pick which ring to replace on touch and controller): the piece against each worn ring
+    const cmps = compareSlots ? compareSlots.map(s2 => { const worn = c.gear?.[s2]; const rows = describeItem(rules, c, item, { slot: s2 }).compare; return `<h4>Against ${esc((D.slots.slots[s2]?.name || s2).toLowerCase())}: ${worn ? esc(worn.name) : 'nothing worn'}</h4>${rows.length ? table(rows) : `<p class="dm-dim">${worn ? 'No change in the numbers.' : 'An empty slot: every line here is a gain.'}</p>`}`; }).join('') : '';
+    const cmp = !compareSlots && d.compare.length ? table(d.compare) : '';
     return `<article class="dm-card dm-r-${r}">
       <header>${icon(item, 56)}<div><h3>${esc(item.name)}</h3><p>${esc(plain(d.kind))}${item.type === 'weapon' || item.isShield ? '' : ''}</p></div></header>
       ${d.rows.length ? `<dl class="dm-rows">${d.rows.map(x => `<div><dt>${esc(plain(x.label))}</dt><dd>${esc(plain(x.value))}</dd></div>`).join('')}</dl>` : ''}
       ${lines.length || plus.length ? `<ul class="dm-lines">${plus.map(t => `<li class="dm-plus">${esc(t)}</li>`).join('')}${lines.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${reqs.length ? `<ul class="dm-reqs">${reqs.join('')}</ul>` : ''}
-      ${cmp ? `<h4>Against what you wear</h4>${cmp}` : ''}
+      ${cmps || (cmp ? `<h4>Against what you wear</h4>${cmp}` : '')}
       ${tiers.length ? `<details class="dm-rolls"${rolls ? ' open' : ''}><summary>How good are the rolls?</summary><ul>${tiers.map(a => {
         const f = a.dm.hi > a.dm.lo ? (a.value - a.dm.lo) / (a.dm.hi - a.dm.lo) : 1;
         return `<li><span>${esc(STAT_NAME[a.stat])} ${esc(rollValue(a))}</span><span class="dm-tier">Tier ${fmt(a.dm.tier)} of ${fmt(a.dm.of)} · ${esc(rangeText(a))}</span><i class="dm-roll" style="--f:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"></i></li>`;   // lint-ok: the roll's place in its range is data, set as a CSS variable
@@ -104,11 +109,17 @@ export function createUi(app) {
         body.innerHTML = `<div class="dm-bag">
           <section class="dm-doll"><h3>Worn</h3><div class="dm-dollgrid">${doll}</div>${nx && !nx.future ? `<p class="dm-next">Next slot: ${esc(nx.name.toLowerCase())} at level ${fmt(nx.level)}</p>` : ''}<p class="dm-gold"><b>${fmt(c.gold || 0)}</b> gold</p></section>
           <section class="dm-pack"><h3>Bag <span>${fmt((c.bag || []).length)}</span></h3><div class="dm-packgrid" data-bagdrop>${items}</div>${app.crafts ? `<h3 class="dm-mats-h">Materials</h3>${app.crafts.matsStrip(c)}` : ''}<p class="dm-dim dm-small-note">Drag a piece onto its slot to wear it (on a phone: hold it, then drag). Drag a worn piece back to the bag to take it off.</p></section>
-          <section class="dm-sel-card">${sel ? itemCard(sel, { slot: pick.slot || (ring2 && pick.alt ? 'ring2' : null) }) + `<div class="dm-actions">${pick.from === 'bag' ? `<button type="button" class="dm-btn dm-main" data-do="wear">Wear</button>${offOk(sel) ? '<button type="button" class="dm-btn" data-do="off-hand">Wear in off hand</button>' : ''}${ring2 ? `<button type="button" class="dm-btn" data-do="alt">Compare: ${pick.alt ? 'Ring 2' : 'Ring 1'}</button>` : ''}<button type="button" class="dm-btn" data-do="drop">Leave it here</button>` : `<button type="button" class="dm-btn" data-do="off">Take off</button>`}</div>` : `<p class="dm-empty-note">Choose a piece to see everything it does.</p>`}</section>
+          <section class="dm-sel-card">${sel ? itemCard(sel, { slot: pick.slot || null, compareSlots: ring2 && pick.from === 'bag' ? ['ring', 'ring2'] : null }) + `<div class="dm-actions">${pick.from === 'bag' ? `${ring2 ? ringButtons(c) : '<button type="button" class="dm-btn dm-main" data-do="wear">Wear</button>'}${offOk(sel) ? '<button type="button" class="dm-btn" data-do="off-hand">Wear in off hand</button>' : ''}<button type="button" class="dm-btn" data-do="drop">Leave it here</button>` : `<button type="button" class="dm-btn" data-do="off">Take off</button>`}</div>` : `<p class="dm-empty-note">Choose a piece to see everything it does.</p>`}</section>
         </div>`;
       },
       onClose() { pick = null; },
     });
+  }
+  /** Two buttons for a ring when both ring slots are open: which one it replaces (or fills), named (round D4). */
+  function ringButtons(c) {
+    const b = (s, main) => { const w = c.gear?.[s], n = (D.slots.slots[s]?.name || s).toLowerCase(); return `<button type="button" class="dm-btn${main ? ' dm-main' : ''}" data-do="wear-${s}">${w ? `Replace ${esc(n)}<small>${esc(w.name)}</small>` : `Wear as ${esc(n)}`}</button>`; };
+    const empty2 = !c.gear?.ring2 && !!c.gear?.ring;
+    return b('ring', !empty2) + b('ring2', empty2);
   }
   /** Can this one-handed weapon go in the off hand for this hero right now (report #281)? */
   function offOk(it) {
@@ -126,7 +137,7 @@ export function createUi(app) {
     const r = equip(rules, c, it.id, slot);
     if (!r.ok) { app.toast(plain(r.why), 'bad', 2600); return false; }
     pick = { from: 'gear', slot: r.slot };
-    p.gearChanged(); app.sfx('equip'); app.save?.();
+    p.gearChanged(); app.cue('equip'); app.save?.();
     W.find('bag')?.render();
     return true;
   }
@@ -139,15 +150,29 @@ export function createUi(app) {
     const r = equip(rules, c, it.id, s);
     if (!r.ok) { app.toast(plain(r.why), 'bad', 2600); return; }
     pick = { from: 'gear', slot: r.slot };
-    p.gearChanged(); app.sfx('equip');
+    p.gearChanged(); app.cue('equip');
     W.find('bag')?.render();
   }
 
   // ---------------------------------------------------------------- Skills
   let skillSel = null;
+  /** A ranked passive's card: what it gives now, what the next point gives (round D4: the next-rank preview). */
+  function passiveCard(id) {
+    const p = P(), c = p.char, cls = c.dm.cls, spot = skillSpot(D, cls, id);
+    const hard = hardRank(c, id), plus = plusRanks(D, c, id), r = effectiveRank(D, c, id), nextR = hard + 1 + (hard ? plus : 0);
+    const lines = rr => Object.entries(passiveMods(rules, D, cls, id, rr)).map(([k, v]) => modLine(rules, k, v)).filter(Boolean);
+    return `<article class="dm-card dm-skillcard dm-passivecard">
+      <header>${skillIcon(id, 56, cls)}<div><h3>${esc(skillName(rules, D, cls, id))}</h3><p>Passive · ${esc(spot.treeName)} · opens at level ${fmt(spot.level)}</p></div></header>
+      <p class="dm-rankline">${hard ? `Rank <b>${fmt(r)}</b>${plus ? ` <span class="dm-plus">(${fmt(hard)} + ${fmt(plus)} from gear)</span>` : ''}` : 'Not learned yet'}</p>
+      ${hard ? `<ul class="dm-lines">${lines(r).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+      <h4>${hard ? `With rank ${fmt(nextR)}` : 'At rank 1'}</h4><ul class="dm-lines dm-next">${lines(nextR).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      <p class="dm-dim">Always on — never on the skill bar. Each point adds less after ranks 5 and 10; gear with "+ to skills" adds ranks once it has a point.</p>
+    </article>`;
+  }
   function skillCard(id) {
     const p = P(), c = p.char;
     const spot = skillSpot(D, c.dm.cls, id);
+    if (spot?.passive) return passiveCard(id);
     const hard = hardRank(c, id), plus = plusRanks(D, c, id), r = effectiveRank(D, c, id);
     const row = rules.spells[id]?.base;
     const d = hard > 0 ? describeSpell(rules, c, id) : null;
@@ -155,7 +180,7 @@ export function createUi(app) {
     const why = rankRefusal(D, c, id);
     const nums = rr => [`Power ×${fmt(powerAt(D, rr), { decimals: 2 })}`, `Mana ×${fmt(mpAt(D, rr), { decimals: 2 })}`, radiusAt(D, rr) > 1 ? `Area ×${fmt(radiusAt(D, rr), { decimals: 2 })}` : null].filter(Boolean).join(' · ');
     return `<article class="dm-card dm-skillcard">
-      <header>${spellIcon(id, 56, { cls: c.dm.cls })}<div><h3>${esc(row?.name || id)}</h3><p>${esc(spot.treeName)} · opens at level ${fmt(spot.level)}</p></div></header>
+      <header>${skillIcon(id, 56, c.dm.cls)}<div><h3>${esc(row?.name || id)}</h3><p>${esc(spot.treeName)} · opens at level ${fmt(spot.level)}</p></div></header>
       <p class="dm-rankline">${hard ? `Rank <b>${fmt(r)}</b>${plus && hard ? ` <span class="dm-plus">(${fmt(hard)} + ${fmt(plus)} from gear)</span>` : ''}` : 'Not learned yet'}</p>
       ${d ? `<ul class="dm-lines">${d.lines.map(l => `<li>${esc(plain(l))}</li>`).join('')}</ul><p class="dm-dim">${esc(nums(r))}</p>` : ''}
       ${next ? `<h4>${hard ? `With rank ${fmt(hard + 1 + (hard ? plus : 0))}` : 'At rank 1'}</h4><ul class="dm-lines dm-next">${next.lines.slice(0, 3).map(l => `<li>${esc(plain(l))}</li>`).join('')}</ul><p class="dm-dim">${esc(nums(hard + 1 + (hard ? plus : 0)))}</p>` : ''}
@@ -172,10 +197,10 @@ export function createUi(app) {
         const trees = treesOf(D, c.dm.cls);
         const cols = trees.map(t => {
           const rowsHtml = D.trees.tierLevels.map((lvl, i) => {
-            const here = t.skills.filter(([, tier]) => tier === i + 1);
-            return `<div class="dm-tier-row"><span class="dm-tlvl">${fmt(lvl)}</span>${here.map(([id]) => {
+            const here = treeRows(t).filter(([, tier]) => tier === i + 1);
+            return `<div class="dm-tier-row"><span class="dm-tlvl">${fmt(lvl)}</span>${here.map(([id, , passive]) => {
               const hard = hardRank(c, id), r = effectiveRank(D, c, id), why = rankRefusal(D, c, id), lockedLvl = c.level < lvl;
-              return `<button type="button" class="dm-node${hard ? ' dm-known' : ''}${lockedLvl ? ' dm-lockedn' : ''}${skillSel === id ? ' dm-sel' : ''}" data-sk="${esc(id)}" aria-label="${esc(rules.spells[id]?.base?.name || id)}">${spellIcon(id, 48, { cls: c.dm.cls })}<b class="dm-rk${r > hard ? ' dm-plus' : ''}">${hard ? fmt(r) : ''}</b>${!why ? '<i class="dm-can" aria-hidden="true">+</i>' : ''}</button>`;
+              return `<button type="button" class="dm-node${passive ? ' dm-pnode' : ''}${hard ? ' dm-known' : ''}${lockedLvl ? ' dm-lockedn' : ''}${skillSel === id ? ' dm-sel' : ''}" data-sk="${esc(id)}" aria-label="${esc(skillName(rules, D, c.dm.cls, id))}${passive ? ' (passive)' : ''}">${skillIcon(id, app.phone ? 44 : 48, c.dm.cls)}<b class="dm-rk${r > hard ? ' dm-plus' : ''}">${hard ? fmt(r) : ''}</b>${!why ? '<i class="dm-can" aria-hidden="true">+</i>' : ''}</button>`;
             }).join('')}</div>`;
           }).join('');
           return `<section class="dm-tree"><h3>${esc(t.name)}</h3>${rowsHtml}</section>`;
@@ -257,7 +282,7 @@ export function createUi(app) {
   /** A reply's action that happens inside the talk (the talk goes on after it). */
   function townAction(what, npc) {
     const p = P(), c = p.char;
-    if (what === 'quest:accept') { acceptQuest(c, TOWN.quest.id); app.sfx('quest.accept'); app.toast(`New task: ${TOWN.quest.name}. ${TOWN.quest.goal}`, 'good', 4200); app.save?.(); }
+    if (what === 'quest:accept') { acceptQuest(c, TOWN.quest.id); app.cue('quest.accept'); app.toast(`New task: ${TOWN.quest.name}. ${TOWN.quest.goal}`, 'good', 4200); app.save?.(); }
     else if (what === 'heal') { const r = heal(c, TOWN, { hero: p.hero }); app.sfx('heal'); app.toast(r.healed > 0 ? `Healed ${fmt(r.healed)} and your flask is full.` : 'Your flask is full.', 'good', 2600); app.save?.(); }
     return true;
   }
@@ -325,7 +350,7 @@ export function createUi(app) {
     else if (what === 'gamble') { const g = ensureTrip(c, TOWN); r = gamble(rules, D, TOWN, c, tradeSel, makeRng((Date.now() ^ (g.gambles || 0) * 7919) >>> 0)); if (r.ok) { gambled = r.item; app.hud.picked(r.item); } }   // lint-ok: a gamble is luck, not a seeded rack
     if (!r) return;
     if (!r.ok) { app.toast(r.why, 'bad', 2200); return; }
-    app.sfx(what === 'sell' ? 'loot.common' : what === 'gamble' ? 'loot.rare' : 'equip');
+    app.cue(what === 'sell' ? 'sell' : what === 'gamble' ? 'gamble' : what === 'buy' && r.item ? `pickup.${r.item.rarity || 'normal'}` : 'gold');
     app.onBagChange?.(); app.save?.();
     w.render();
   }
@@ -354,10 +379,10 @@ export function createUi(app) {
       const r = claimQuest(p.char, TOWN, offers, rewardSel, (ch, n) => gainXp(rules, D, ch, n));
       if (!r.ok) { app.toast(r.why, 'bad'); return; }
       W.find('reward')?.close();
-      app.sfx('quest.complete');
+      app.cue('quest.done');
       app.toast(`${TOWN.quest.name}: +${fmt(r.gold)} gold, +${fmt(r.xp)} experience`, 'good', 3600);
       if (r.pick.kind === 'item') app.hud.picked(r.pick.item);
-      for (const L of r.levels) { app.hud.levelCard(L.level, L.slots.map(s => D.slots.slots[s].name.toLowerCase())); p.gearChanged(); }
+      for (const L of r.levels) { app.hud.levelCard(L.level, L.slots); p.gearChanged(); }
       app.save?.();
     }
     rewards.take = take;
@@ -378,12 +403,12 @@ export function createUi(app) {
     else if (sk) { skillSel = sk.dataset.sk; W.find('skills')?.render(); }
     else if (dodo) {
       const d = dodo.dataset.do;
-      if (d === 'wear') wear(!!pick?.alt);
+      if (d === 'wear') wear();
       else if (d === 'off-hand') wearIn(pick.id, 'offhand');
-      else if (d === 'alt') { pick.alt = !pick.alt; W.find('bag')?.render(); }
+      else if (d === 'wear-ring' || d === 'wear-ring2') wearIn(pick.id, d.slice(5));
       else if (d === 'off') { const r = unequip(p.char, pick.slot); if (r.ok) { pick = null; p.gearChanged(); W.find('bag')?.render(); } else app.toast(plain(r.why), 'bad'); }
       else if (d === 'drop') { const c = p.char, i = c.bag.findIndex(x => x.id === pick.id); if (i >= 0) { const [it] = c.bag.splice(i, 1); p.drops.add({ item: it }, { x: p.hero.x, z: p.hero.z }, p.walk, 0.8); pick = null; W.find('bag')?.render(); } }
-      else if (d === 'rank') { const r = rankUp(rules, D, p.char, skillSel); if (r.ok) { app.sfx('levelup'); p.gearChanged(); } else app.toast(r.why, 'bad'); W.find('skills')?.render(); }
+      else if (d === 'rank') { const r = rankUp(rules, D, p.char, skillSel); if (r.ok) { app.cue('skill.point'); p.gearChanged(); } else app.toast(r.why, 'bad'); W.find('skills')?.render(); }
     }
   });
   // ---------------------------------------------------------------- drag and drop (report #281): bag → its slot, worn → bag
@@ -440,5 +465,5 @@ export function createUi(app) {
   // tooltips: a skill on the bar shows its card; an item in the bag shows its card on hover (desktop)
   registerTip('skill', el => (P() ? skillCard(el.dataset.skill) : null));
 
-  return { bag, skills, talk, itemCard, trade, rewards, slotName: s => SLOT_NAME[s] || s, plusText, plain, rollValue, rangeText, statName: s => STAT_NAME[s] || s };
+  return { skillIcon, bag, skills, talk, itemCard, trade, rewards, slotName: s => SLOT_NAME[s] || s, plusText, plain, rollValue, rangeText, statName: s => STAT_NAME[s] || s };
 }

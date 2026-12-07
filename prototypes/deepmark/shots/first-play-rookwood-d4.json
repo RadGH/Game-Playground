@@ -1,0 +1,40 @@
+{
+ "label": "d4",
+ "at": "2026-12-07T05:49:25.621Z",
+ "runs": {
+  "desktop": {
+   "frames": 1201,
+   "worst": 17,
+   "over250": 0,
+   "over100": 0,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 14,
+    "ms": 1228.7000000476837,
+    "last": 27.3,
+    "max": 502.4
+   },
+   "loadSeconds": 15.1,
+   "errors": [],
+   "start": "rookwood"
+  },
+  "phone": {
+   "frames": 1201,
+   "worst": 17,
+   "over250": 0,
+   "over100": 0,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 14,
+    "ms": 1238.6000000238419,
+    "last": 28.9,
+    "max": 504.9
+   },
+   "loadSeconds": 12.1,
+   "errors": [],
+   "start": "rookwood"
+  }
+ }
+}

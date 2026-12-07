@@ -227,24 +227,28 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 .dm-bslot.dm-has, .dm-gslot.dm-has { touch-action: none; -webkit-touch-callout: none; user-select: none; }   /* a held piece drags; the bag still scrolls from its empty cells and the card */
 .dm-sel-card { padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, .22); border: 1px solid #3b3035; }
 .dm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.dm-actions .dm-btn small { display: block; font-weight: 400; font-size: 13px; opacity: .8; }
 .dm-empty-note { color: var(--uk-dim, #b3a596); margin: 0; }
 @media (max-width: 860px) { .dm-bag { grid-template-columns: 1fr; } .dm-sel-card { order: -1; } }
 
-.dm-skills-wrap { display: grid; grid-template-columns: 1fr minmax(260px, 320px); gap: 16px; align-items: start; }
-.dm-trees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dm-skills-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 16px; align-items: start; }
+.dm-trees { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .dm-tree { padding: 10px 8px; border-radius: 12px; background: rgba(0, 0, 0, .2); border: 1px solid #3b3035; }
 .dm-tree h3 { margin: 0 0 8px; text-align: center; font: 700 15px 'Cinzel', Georgia, serif; color: #d9c39a; }
-.dm-tier-row { display: flex; align-items: center; gap: 8px; min-height: 64px; border-top: 1px solid rgba(77, 63, 68, .5); padding: 4px 0; }
+.dm-tier-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px; border-top: 1px solid rgba(77, 63, 68, .5); padding: 4px 0; }
 .dm-tlvl { width: 22px; flex: none; font-size: 12px; color: var(--uk-dim, #b3a596); text-align: center; }
 .dm-node { position: relative; width: 56px; height: 56px; padding: 0; border-radius: 10px; border: none; background: radial-gradient(circle at 50% 40%, #2a2118, #120e0a 75%); cursor: pointer; display: grid; place-items: center; box-shadow: 0 0 0 1px #000, 0 0 0 2px #4d3f44; filter: grayscale(.65) brightness(.75); }
 .dm-node.dm-known { filter: none; box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--bronze), 0 0 0 3px var(--bronze-d); }
 .dm-node.dm-lockedn { opacity: .45; }
 .dm-node .dm-can { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; background: #e2ad58; color: #1d1206; font: 900 15px/20px 'Alegreya Sans', sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 6px #f1cb83; }
+.dm-node.dm-pnode { border-radius: 50%; background: radial-gradient(circle at 50% 40%, #1d2a22, #0b120e 75%); }
+.dm-node.dm-pnode.dm-known { box-shadow: 0 0 0 1px #000, 0 0 0 2px #8fbf8a, 0 0 0 3px #36553a; }
+.dm-passivecard h4 { color: #b9dcb4; }
 .dm-node > .ik-picture, .dm-node > .ow-ik { pointer-events: none; }
 .dm-rankline { margin: 0; } .dm-points { margin-right: auto; align-self: center; } .dm-points b { color: #f1cb83; font-size: 20px; }
 .dm-why { align-self: center; color: var(--uk-dim, #b3a596); font-size: 14px; }
 .dm-lines.dm-next li { color: #c9d9b8; }
-@media (max-width: 860px) { .dm-skills-wrap { grid-template-columns: 1fr; } .dm-skill-side { order: -1; } .dm-trees { gap: 6px; } .dm-node { width: 48px; height: 48px; } .dm-tier-row { min-height: 56px; gap: 4px; } .dm-tlvl { width: 16px; } }
+@media (max-width: 860px) { .dm-skills-wrap { grid-template-columns: minmax(0, 1fr); } .dm-tree { padding: 8px 4px; } .dm-skill-side { order: -1; } .dm-trees { gap: 6px; } .dm-node { width: 44px; height: 44px; } .dm-tier-row { min-height: 56px; gap: 4px; } .dm-tlvl { width: 100%; font-size: 12px; line-height: 1; } .dm-node > * { max-width: 44px; max-height: 44px; } }
 
 .dm-talk { display: grid; grid-template-columns: minmax(120px, 230px) 1fr minmax(120px, 230px); gap: 16px; align-items: center; }
 .dm-tp { margin: 0; text-align: center; opacity: .7; transition: opacity .2s, transform .2s; }
@@ -408,3 +412,68 @@ button.dm-matcell { cursor: pointer; } button.dm-matcell:hover { border-color: #
 /* a window owns the screen: the HUD steps back while one is open (round D3) */
 body.dm-winopen .dm-corner, body.dm-winopen .dm-frames, body.dm-winopen .dm-target, body.dm-winopen .dm-bottom, body.dm-winopen .dm-place,
 body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns, body.dm-winopen #labels { visibility: hidden; }
+
+/* ---------------------------------------------------------------- the world map (round D4): the act's road, town → zones */
+.dm-map { display: flex; flex-direction: column; gap: 14px; }
+.dm-map-head h2 { margin: 0; font: 700 24px 'Cinzel', Georgia, serif; color: #f0d9a8; letter-spacing: .03em; }
+.dm-map-head p { margin: 4px 0 0; color: var(--uk-dim, #b3a596); }
+.dm-map-path { list-style: none; margin: 0; padding: 18px 4px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 14px; position: relative; overflow-x: auto; }
+.dm-map-path::before { content: ''; position: absolute; left: 30px; right: 30px; top: 33px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #8a6c42 0 14px, transparent 14px 22px); opacity: .8; }
+.dm-map-stop { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.dm-map-step { position: relative; z-index: 1; width: 34px; height: 34px; margin-left: 10px; border-radius: 50%; display: grid; place-items: center; font: 700 15px 'Cinzel', Georgia, serif;
+  background: radial-gradient(circle at 35% 30%, #e9c98a, #8f6833); color: #22160a; border: 2px solid #f3dcaa; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.dm-map-card { flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 12px 12px 14px; border-radius: 12px; border: 1px solid #5a4838;
+  background: linear-gradient(180deg, var(--bio, #3b4a2c) 0 7px, #2a2226 7px, #1f1a1e); box-shadow: inset 0 1px 0 rgba(255, 230, 190, .08); }
+.dm-map-card h3 { margin: 0; font: 700 18px 'Cinzel', Georgia, serif; color: #f2e4c4; line-height: 1.15; }
+.dm-map-kind { margin: 2px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #c8b28a; }
+.dm-map-lv { margin: 0; font-weight: 700; color: var(--xp); }
+.dm-map-state { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.dm-map-state span { font-size: 14px; color: var(--uk-dim, #b3a596); }
+.dm-map-way { margin: 0; font-size: 14px; color: #9fc6e8; }
+.dm-map-dungeons { list-style: none; margin: 4px 0 0; padding: 8px 0 0; border-top: 1px solid #4a3c33; display: flex; flex-direction: column; gap: 6px; }
+.dm-map-dungeons li { display: flex; flex-direction: column; font-size: 14px; }
+.dm-map-dungeons li b { color: #e8dcc4; } .dm-map-dungeons li span { color: var(--uk-dim, #b3a596); }
+.dm-map-dungeons li.dm-done span { color: var(--uk-good, #8fd18a); } .dm-map-dungeons li.dm-later { opacity: .6; }
+.dm-map-go { margin-top: auto; }
+.dm-map-stop.dm-here .dm-map-card { border-color: #f1cb83; box-shadow: 0 0 0 2px rgba(241, 203, 131, .35), 0 0 22px rgba(241, 203, 131, .18); }
+.dm-map-stop.dm-here .dm-map-step { animation: dm-here 1.6s ease-in-out infinite; }
+.dm-map-stop.dm-here .dm-map-state b { color: #f1cb83; }
+@keyframes dm-here { 50% { box-shadow: 0 0 0 7px rgba(241, 203, 131, .25), 0 2px 6px rgba(0, 0, 0, .5); } }
+.dm-map-stop.dm-closed .dm-map-card { filter: saturate(.6); } .dm-map-stop.dm-closed .dm-map-state b { color: #e39a7c; }
+.dm-map-stop.dm-planned .dm-map-card { opacity: .55; } .dm-map-stop.dm-planned .dm-map-step { filter: grayscale(.8); }
+.dm-bio-town { --bio: linear-gradient(90deg, #b58a4c, #e2be7c); } .dm-bio-meadow { --bio: linear-gradient(90deg, #7a9a3e, #c2b75a); }
+.dm-bio-autumn_deciduous { --bio: linear-gradient(90deg, #a0502a, #d9a03c); } .dm-bio-moor { --bio: linear-gradient(90deg, #6a5a72, #9a8a6a); }
+.dm-bio-mountain { --bio: linear-gradient(90deg, #6f7a86, #b9c2c8); } .dm-bio-ruins { --bio: linear-gradient(90deg, #5a4a44, #8f7a6a); }
+.dm-map-note { margin: 0; }
+@media (max-width: 760px) {
+  .dm-map-path { grid-auto-flow: row; grid-auto-columns: auto; padding: 4px 0; overflow: visible; }
+  .dm-map-path::before { left: 26px; right: auto; top: 20px; bottom: 20px; width: 4px; height: auto; background: repeating-linear-gradient(180deg, #8a6c42 0 14px, transparent 14px 22px); }
+  .dm-map-stop { flex-direction: row; align-items: flex-start; }
+  .dm-map-step { margin: 10px 0 0 9px; flex: none; }
+}
+/* the level-up card names what opened (round D4) */
+.dm-level { max-width: min(92vw, 560px); }
+.dm-lv-new { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.dm-lv-new em { width: 100%; font: 700 13px 'Alegreya Sans', sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: #c8b28a; }
+.dm-lv-new i { font-style: normal; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(241, 203, 131, .14); border: 1px solid rgba(241, 203, 131, .45); color: #f6dca0; }
+.dm-lv-new i.dm-lv-pas { background: rgba(143, 191, 138, .14); border-color: rgba(143, 191, 138, .5); color: #cfe8c9; }
+.dm-lv-new small { width: 100%; color: var(--uk-dim, #b3a596); }
+/* a card over a piece on the floor (round D4): hover, press and hold, or the controller's nearest */
+.dm-lootcard { position: fixed; left: 0; top: 0; z-index: 12; width: min(270px, 78vw); padding: 10px 12px; border-radius: 10px; pointer-events: none;
+  background: linear-gradient(#2a2226, #1a1519); border: 1px solid var(--rc, #9a9088); box-shadow: 0 8px 22px rgba(0, 0, 0, .55); display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.dm-lootcard.dm-r-magic { --rc: var(--magic); } .dm-lootcard.dm-r-rare { --rc: var(--rare); } .dm-lootcard.dm-r-legendary { --rc: var(--legendary); } .dm-lootcard.dm-r-unique { --rc: var(--unique); } .dm-lootcard.dm-r-set { --rc: var(--set); }
+.dm-lc-name { font: 700 16px 'Cinzel', Georgia, serif; color: var(--rc, var(--common)); }
+.dm-lootcard small { color: var(--uk-dim, #b3a596); }
+.dm-lootcard ul { margin: 2px 0 0; padding: 0 0 0 16px; } .dm-lootcard li.dm-plus { color: #f1cb83; font-weight: 700; }
+.dm-lc-bad { margin: 0; color: #ee7b66; }
+.dm-lc-cmp { margin: 2px 0 0; display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.dm-lc-cmp i { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; }
+.dm-lc-cmp.dm-up { color: #8fd18a; } .dm-lc-cmp.dm-up i { border-bottom: 9px solid currentColor; }
+.dm-lc-cmp.dm-down { color: #ee7b66; } .dm-lc-cmp.dm-down i { border-top: 9px solid currentColor; }
+/* volume sliders (round D4 sound pass) */
+.dm-vols { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px 10px; }
+.dm-vol { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 2fr) 48px; align-items: center; gap: 10px; min-height: 44px; }
+.dm-vol span { color: var(--uk-ink, #efe6da); } .dm-vol b { text-align: right; color: var(--xp); font-variant-numeric: tabular-nums; }
+.dm-vol input { width: 100%; height: 44px; accent-color: #e2ad58; touch-action: pan-x; }
+.dm-vol input:disabled { opacity: .4; }
+@media (max-width: 520px) { .dm-vol { grid-template-columns: 1fr 48px; } .dm-vol input { grid-column: 1 / -1; grid-row: 2; } }

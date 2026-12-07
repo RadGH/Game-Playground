@@ -26,7 +26,7 @@ import { createSwings } from '../../../oathwild/js/client/render/swings.js';
 import { buildDungeon, compactPlan } from '../../../../dungeonkit/js/dungeon.js';
 import { validateDungeon } from '../../../../dungeonkit/js/validate.js';
 import { makeDungeon } from '../rules/briefs.js';
-import { dungeonOf, zoneOf, depthScale } from '../rules/zones.js';
+import { dungeonOf, placeOf, depthScale } from '../rules/zones.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
 import { planSpawns, limitReach } from '../rules/spawns.js';
@@ -65,8 +65,8 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const deep = depth ? depthScale(D, depth) : null;
   const tpls = Object.keys(D.themes.templates);
   const row = deep ? { template: tpls[depth % tpls.length], levels: [deep.level, deep.level + 1], floors: 3, rooms: 5 } : dungeonOf(D, zone, n);
-  const Z = deep ? { id: 'deep', name: `${D.world.endless.name}, depth ${depth}` } : zoneOf(D, zone);
-  progress('Digging the cellars', 0.15);
+  const Z = deep ? { id: 'deep', name: `${D.world.endless.name}, depth ${depth}` } : placeOf(D, zone);
+  progress(row.template === 'barrow' ? 'Opening the barrow' : row.template === 'caverns' ? 'Finding the way into the caves' : 'Digging the cellars', 0.15);
   const made = makeDungeon(D, { buildDungeon, validateDungeon, purposes: await purposes() }, row.template, { seed, levels: row.levels, floors: row.floors, rooms: row.rooms, bossStep: D.world.bossStep, actBoss: !!row.actBoss });
   const Dg = buildKitDungeon(compactPlan(made.plan));
   const walk = Dg.walk;
@@ -85,7 +85,9 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   const fogKeep = () => { view.scene.fog.near = 34; view.scene.fog.far = 95; };
   fogKeep();
   const baseAfter = view.afterWeather;
-  view.afterWeather = () => { baseAfter(); fogKeep(); view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = app.phone ? T.lookExposurePhone : T.lookExposure; };
+  // a template's own air (round D4: the barrow's grey-green over Oathwild's cold blue cellar light)
+  const air = made.brief.air;
+  view.afterWeather = () => { baseAfter(); fogKeep(); if (air) { if (air.fog) { view.scene.fog.color.set(air.fog); if (view.scene.background?.isColor) view.scene.background.set(air.fog); } if (air.fill) view.hemi.color.set(air.fill); if (air.fillGround) view.hemi.groundColor.set(air.fillGround); } view.hemi.intensity *= T.lookFill; view.renderer.toneMappingExposure = app.phone ? T.lookExposurePhone : T.lookExposure; };
   progress('Waking the monsters', 0.6);
   const main = Dg.plan.entrances.find(e => !e.collapsed) || Dg.plan.entrances[0];
   const arrive = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 6, main.at[1] + Math.cos(main.facing || 0) * 6);
@@ -94,7 +96,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   // the scout at the door (the talk window, with both portraits)
   const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
   return {
-    kind: 'dungeon', name: made.plan.name, zone: Z, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
+    kind: 'dungeon', name: made.plan.name, zone: Z, owner: zone, template: row.template, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
     walk, sees, safe: false, start: { x: arrive.x, z: arrive.z },
     towards(u, p) {
       if (sees(u, p)) return p;
@@ -174,7 +176,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const S = {
     units: new Map(), target: null, hover: null, cooldowns: {}, dead: null, alpha: 0, boss: bossId, bossName: null, killed: 0, monsters,
     plan: place.plan || null, brief: place.brief || null, name: place.name, zone: place.zone, seed: place.seed, cleared: false, dying: new Set(), shown: 0,
-    kind: place.kind, safe: !!place.safe,
+    kind: place.kind, safe: !!place.safe, owner: place.owner || null, template: place.template || null,
   };
   const drops = createDrops(view.scene, { art: app.art, heightAt, T });
   const unitOf = id => S.units.get(id) || null;
@@ -188,10 +190,10 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
   const ring = heroRing(); view.scene.add(ring);
   // every hostile reads against the floor: a light rim on its body, a red ring under it, its shots glowing (foes.js)
-  const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town' });
+  const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town', outline: place.plan?.air?.outline || null, lift: place.plan?.air?.foeLift ?? null, phone: app.phone });   // (round D4: a wood's dark floor takes a pale outline)
   // (again every half second: a body can swap in a part or a material after it arrived; patched ones are skipped)
   let markT = 0;
-  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); } } };
+  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); foes.outline(a.body.group, a); } } };
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
@@ -286,7 +288,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       case 'zoneEnd': { const p = pools.get(e.id); if (p) { p.h?.stop(); pools.delete(e.id); } break; }
       case 'death': {
         S.dying.add(e.who); endTell(e.who); const u = S.units.get(e.who);
-        if (u) { u.hp = 0; sfx(/rat|bat|troll|wolf/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); }
+        if (u) { u.hp = 0; sfx(/rat|bat|troll|wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); if (u.info.rank === 'champion' || u.info.rank === 'boss') app.cue('kill.elite'); }
         if (S.target === e.who) S.target = null;
         S.killed++;
         if (e.who === S.boss) bossDown(u);
@@ -324,14 +326,14 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   }
   function bossDown(u) {
     S.cleared = true;
+    if (S.owner) { const tr = (char.dm.trip ||= {}); (tr.cleared ||= {})[S.owner] = true; app.save?.(); }
     app.toast(`${u?.info.n || 'The boss'} is beaten. The way out is open.`, 'good', 4000);
-    sfx('quest.complete');
+    app.cue('quest.done');
     app.hud.boss(null);
   }
   function levelGained(L) {
-    sfx('levelup');
-    const opened = L.slots.map(s => D.slots.slots[s].name.toLowerCase());
-    app.hud.levelCard(L.level, opened);
+    app.cue('levelup');
+    app.hud.levelCard(L.level, L.slots);
     gearChanged();
   }
 
@@ -454,7 +456,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[deepmark] event', e.t, err); } }
     // gold underfoot is picked up; a pressed pick-up takes the nearest item in reach
     const got = drops.collect(hero.x, hero.z, T.goldMetres);
-    if (got > 0) { char.gold = (char.gold || 0) + got; app.hud.gold(got); sfx('loot.common'); }
+    if (got > 0) { char.gold = (char.gold || 0) + got; app.hud.gold(got); app.cue('gold'); }
     if (IN.pickup) { pickUp(IN.pickup === true ? null : IN.pickup); IN.pickup = false; }
     S.cooldowns = Object.fromEntries(Object.entries(hero.cooldowns || {}).map(([k, v]) => [k, Math.max(0, v - world.t)]));
   }
@@ -473,7 +475,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     char.bag = char.bag || [];
     char.bag.push(d.item);
     app.hud.picked(d.item);
-    sfx(d.item.rarity === 'rare' || d.item.rarity === 'legendary' || d.item.isUnique ? 'loot.rare' : 'loot.common');
+    app.cue(`pickup.${d.item.setId ? 'set' : d.item.isUnique ? 'unique' : d.item.rarity || 'normal'}`);   // (round D4: a sound per rarity)
     app.onBagChange?.();
   }
 
@@ -518,11 +520,14 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     markFoes(dt);
     foes.update(dt, S.units, { heightAt, heightOf: id => { const a = actors.get(id); return a ? (a.height || 1.6) * (a.baseScale || 1) : 0; }, dying: S.dying, projectiles: world.projectiles, hostileId: id => !!S.units.get(id)?.hostile, ahead: acc });
     const me = S.units.get(HERO);
+    footsteps(dt, me);
     if (me) {
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, IN.device === 'keys' ? IN.cursor : null);
       view.follow(me.x, me.y, me.z);
       ring.position.set(me.x, me.y + 0.05, me.z); ring.material.opacity = S.dead ? 0 : T.heroRing; ring.rotation.z += dt * 0.4;
-      SEE.uHero.value.set(me.x, me.y, me.z); SEE.uCam.value.copy(view.camera.position); SEE.uR.value = T.fadeRadius;
+      SEE.uHero.value.set(me.x, me.y, me.z); SEE.uCam.value.copy(view.camera.position); SEE.uViewInv.value = view.camera.matrixWorld;
+      heroV.set(me.x, me.y + 1, me.z).project(view.camera); SEE.uScr.value.set(heroV.x, heroV.y);
+      view.camera.getWorldDirection(SEE.uFwd.value); SEE.uHeroDepth.value = SEE.uFwd.value.dot(heroV.set(me.x - view.camera.position.x, me.y - view.camera.position.y, me.z - view.camera.position.z)); SEE.uViewProj.value.multiplyMatrices(view.camera.projectionMatrix, view.camera.matrixWorldInverse); SEE.uBand.value = T.canopyBand ?? 6; SEE.uR.value = T.fadeRadius;
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
     const wdt = look.update(dt);
@@ -535,6 +540,20 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     S.shown++;
     view.render();
     void heroV;
+  }
+
+  // ------------------------------------------------------------------ footsteps (round D4 sound pass): the ground under the hero
+  // decides the sound (place.groundKind: stone in a dungeon; the road, grass, a bridge's planks or the brook outdoors)
+  let stepT = 0;
+  function footsteps(dt, me) {
+    if (!me || S.dead || !started || app.paused) { stepT = 0; return; }
+    const v = me.speed || 0;
+    if (v < 0.8) { stepT = Math.min(stepT, 0.6); return; }
+    stepT += dt * Math.min(1.6, v / 4.2);
+    const every = app.SOUNDS?.footsteps?.every || 0.42;
+    if (stepT < every) return;
+    stepT -= every;
+    app.step(place.groundKind?.(me.x, me.z) || (place.kind === 'dungeon' ? 'stone' : 'grass'), { gain: undefined });
   }
 
   // ------------------------------------------------------------------ behind the loading screen (reports #277 / #278)
@@ -639,7 +658,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     drink() { IN.potion = true; },
     state() {
       return {
-        kind: S.kind, name: S.name, zone: S.zone?.name, seed: S.seed, level: char.level, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x * 10) / 10, Math.round(hero.z * 10) / 10],
+        kind: S.kind, name: S.name, zone: S.zone?.name, owner: S.owner, template: S.template, seed: S.seed, level: char.level, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x * 10) / 10, Math.round(hero.z * 10) / 10],
         monsters: [...world.units.values()].filter(u => u.kind === 'monster' && u.alive).length, killed: S.killed, cleared: S.cleared, drops: drops.count(), dead: !!S.dead,
         target: S.target, bar: barFor(rules, char), cam: { ...cam.state },
       };

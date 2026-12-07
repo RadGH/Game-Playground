@@ -22,25 +22,28 @@ import { createWind } from '../../../../treekit/js/kit.js';
 import { createWaterWorld, createWaterView } from '../../../../waterkit/js/kit.js';
 import { spawnMonster } from '../../../oathwild/js/rules/combat.js';
 import { planFields } from '../rules/fields.js';
+import { lineDist } from '../rules/town.js';
 import { createTownWalk } from '../rules/townwalk.js';
 import { planSpawns, limitReach } from '../rules/spawns.js';
-import { zoneOf } from '../rules/zones.js';
+import { zoneOf, zoneState, dungeonOf } from '../rules/zones.js';
 import { startPlace } from './play.js';
-import { seeThrough } from './camera.js';
+import { seeThrough, SEE } from './camera.js';
 
 const url = p => new URL(p, import.meta.url);
 let fieldsData = null, stylesP = null;
 
 async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', progress = () => {} }) {
   const { view, D } = app;
-  progress('Walking out into the fields', 0.12);
+  progress(zone === 'rookwood' ? 'Walking into Rookwood' : 'Walking out into the fields', 0.12);
   app.hk ??= await createHouseKit({ quality: app.quality === 'low' ? 'low' : 'medium' });
   fieldsData ??= await fetch(url('../../data/fields.json')).then(r => r.json());
   stylesP ??= fetch(url('../../../../housekit/data/styles.json')).then(r => r.json());
   const hk = app.hk, STYLES = await stylesP;
   // the same fields every visit for this hero (their world seed); the packs come back each visit
   const seed = ((app.worldSeed || 1) * 31 + 7) >>> 0;
-  const F = planFields(fieldsData, D, zone, seed, STYLES);
+  // what is open decides a prop or two (the fallen trees on the Mill Fields' east road give way once Rookwood opens)
+  const open = Object.fromEntries(Object.keys(fieldsData).filter(k => !k.startsWith('_')).map(k => [k, zoneState(D, char, k).state === 'open']));
+  const F = planFields(fieldsData, D, zone, seed, STYLES, { open });
   const root = new THREE.Group(); root.name = 'fields';
   view.scene.add(root);
   progress('Mending the fences', 0.2);
@@ -70,24 +73,51 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   const where = F.arrive[arrive] || F.arrive.town;
   const st = walk.standAt(where.at[0], where.at[1]);
   const fog = view.scene.fog, keepFog = { near: fog.near, far: fog.far };
-  fog.near = 70; fog.far = 190;
-  view.afterWeather = null;
+  const air = F.air, keepAir = { fog: fog.color.clone(), hemi: view.hemi.color.clone(), hemiG: view.hemi.groundColor.clone(), sun: view.sun.intensity, hemiK: view.hemi.intensity, exp: view.renderer.toneMappingExposure, bg: view.scene.background?.isColor ? view.scene.background.clone() : null };
+  fog.near = air?.near ?? 70; fog.far = air?.far ?? 190;
+  // a zone's own light (round D4, Rookwood: a greener, nearer fog, a weaker sun under the leaves, a warm fill) — laid over
+  // the weather's every frame; the Mill Fields keep the open sky
+  view.afterWeather = air ? () => {
+    fog.color.set(air.fog); fog.near = air.near ?? 70; fog.far = air.far ?? 190;
+    if (view.scene.background?.isColor) view.scene.background.set(air.fog);
+    view.sun.intensity = keepAir.sun * (air.sun ?? 1);
+    if (air.hemi) view.hemi.color.set(air.hemi);
+    if (air.hemiGround) view.hemi.groundColor.set(air.hemiGround);
+    view.hemi.intensity = keepAir.hemiK * (air.hemiK ?? 1);
+    view.renderer.toneMappingExposure = keepAir.exp * (air.exposure ?? 1);
+  } : null;
   // ---------------------------------------------------------------- the spots
   const ws = F.waystone.at, trip = char.dm.trip ||= {};
   const known = () => (trip.waystones ||= ['millbridge']);
   const wsSpot = walk.standAt(ws[0], ws[1] + Math.sign(ws[1] - F.roadZ(ws[0]) || 1) * -2.6);
+  /** An end of the road: back the way you came, or on to the next zone when it is open (else why not). */
+  const endUse = (e, side) => () => {
+    if (e.to === 'millbridge') return app.toTown?.('fields');
+    const st2 = e.to ? zoneState(D, char, e.to) : { state: 'closed', why: e.blocked };
+    if (st2.state === 'open') return app.toZone?.(e.to, side === 'east' ? 'town' : 'east');
+    app.toast(st2.why || e.blocked, 'place', 3400);
+  };
   const spots = [
-    { id: 'west', name: F.ends.west.name, x: F.ends.west.at[0] + 1, z: F.ends.west.at[1], r: 2.4, mark: [F.ends.west.at[0] + 1, 2.2, F.ends.west.at[1]], use: () => app.toTown?.('fields') },
+    { id: 'west', name: F.ends.west.name, x: F.ends.west.at[0] + 1, z: F.ends.west.at[1], r: 2.4, mark: [F.ends.west.at[0] + 1, 2.2, F.ends.west.at[1]], use: endUse(F.ends.west, 'west') },
     { id: 'waystone', name: 'Waystone', x: wsSpot.x, z: wsSpot.z, r: 1.6, mark: [ws[0], 2.9, ws[1]], use: () => app.useWaystone?.(zone) },
-    { id: 'east', name: F.ends.east.name, x: F.ends.east.at[0] - 3, z: F.ends.east.at[1], r: 2.6, mark: [F.ends.east.at[0] - 3, 2.4, F.ends.east.at[1]], use: () => app.toast(F.ends.east.blocked, 'place', 2800) },
+    { id: 'east', name: F.ends.east.name, x: F.ends.east.at[0] - 3, z: F.ends.east.at[1], r: 2.6, mark: [F.ends.east.at[0] - 3, 2.4, F.ends.east.at[1]], use: endUse(F.ends.east, 'east') },
   ];
+  // the zone's own dungeon out in the fields (round D4: the barrow mound's door)
+  if (F.mound && dungeonOf(D, zone, 0)) spots.push({ id: 'barrow', name: F.mound.name || 'The barrow', x: F.mound.front[0], z: F.mound.front[1], r: 1.7, mark: [F.mound.door[0], 2.4, F.mound.door[1]], use: () => app.enterDungeon?.(zone) });
   const Z = zoneOf(D, zone);
   let wt = 0, found = known().includes(zone);
   return {
-    kind: 'fields', name: F.name, zone: { id: zone, name: Z?.actName || F.name, index: Z?.index ?? 0 }, seed, safe: false, plan: F, built,
+    kind: 'fields', name: F.name, zone: { id: zone, name: Z?.actName || F.name, index: Z?.index ?? 0 }, zoneId: zone, seed, safe: false, plan: F, built,
     walk, sees: (p, q2) => walk.sees(p, q2), towards: (u, p) => walk.towards(u, p),
     start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why,
     npcs: [], spots,
+    /** The ground under a point, for footsteps (round D4): the brook, a bridge's planks, the road / path, else grass or forest floor. */
+    groundKind(x, z) {
+      if (F.layout.bridges.some(b => walk.y(x, z) > F.groundAt(x, z) + 0.15)) return 'wood';
+      if (F.wet(x, z)) return 'water';
+      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' ? 'dirt' : 'gravel';
+      return zone === 'rookwood' ? 'forest' : 'grass';
+    },
     /** The packs along the road (spawns.js: nobody at or in sight of the way in; elites capped over a new hero). */
     populate(world) {
       world.walkable = (x, z) => walk.walkable(x, z);
@@ -110,6 +140,8 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     },
     update(dt, me) {
       wt += dt;
+      // a wood's roof of leaves opens round the hero (round D4); the open fields need none
+      SEE.uCanR.value = air?.canopy ? (app.T.canopyCut?.value ?? app.T.canopyCut ?? 0.6) : 0; SEE.uCanH.value = app.T.canopyHeight?.value ?? app.T.canopyHeight ?? 5;
       wind.update(dt);
       tickGrass(wind, wt);
       grass?.update?.(view.camera.position, view.camera, me ? { x: me.x, y: me.y, z: me.z } : null);
@@ -117,8 +149,8 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
       // the waystone is found by walking up to it
       if (!found && me && Math.hypot(me.x - ws[0], me.z - ws[1]) < 7) {
         found = true; known().push(zone); app.save?.();
-        app.sfx('quest.accept');
-        app.toast(`Waystone found: ${F.name}. The waystone in Millbridge can bring you here.`, 'good', 4200);
+        app.cue('waystone.found');
+        app.toast(`Waystone found: ${F.name}. Any waystone you have found can bring you here.`, 'good', 4200);
       }
     },
     async prepare(say) {
@@ -134,6 +166,10 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     dispose() {
       built.dispose(); biome.userData.dispose?.(); wood.userData.dispose?.(); crops.dispose(); water.dispose?.(); root.removeFromParent();
       fog.near = keepFog.near; fog.far = keepFog.far;
+      fog.color.copy(keepAir.fog); view.hemi.color.copy(keepAir.hemi); view.hemi.groundColor.copy(keepAir.hemiG); view.afterWeather = null;
+      SEE.uCanR.value = 0;
+      view.sun.intensity = keepAir.sun; view.hemi.intensity = keepAir.hemiK; view.renderer.toneMappingExposure = keepAir.exp;
+      if (keepAir.bg && view.scene.background?.isColor) view.scene.background.copy(keepAir.bg);
     },
   };
 }

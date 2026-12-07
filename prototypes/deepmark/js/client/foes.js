@@ -6,7 +6,8 @@
 //   * a red ring on the floor under every living hostile (the hero's is gold) — ONE instanced mesh, one draw
 //   * a bright glowing head on every monster's shot in flight — ONE instanced mesh, one draw
 //
-//   const F = createFoeLook(view, { T, outdoor })   outdoor (round D3, the sunlit fields): rim and glow × foeRimOutdoor / foeLiftOutdoor
+//   const F = createFoeLook(view, { T, outdoor })   outdoor (round D3, the sunlit fields): rim and glow × foeRimOutdoor / foeLiftOutdoor;
+//                                                   round D4: those turned down, a dark outline (foeOutline px) instead
 //   F.mark(group) → materials patched (a monster's body; safe to call again)
 //   F.grow(actor)  → a small monster (a rat, a bat) drawn up to foeMinHeight tall (at most foeMaxGrow x): seen from
 //                    a top-down camera on a phone, a 0.4 m rat was 20 px long. Drawing only; the rules are unchanged.
@@ -55,7 +56,56 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function createFoeLook(view, { T, outdoor = false }) {
+// ---------------------------------------------------------------- the dark outline (round D4, outdoors only)
+// Owner brief (D4): monsters looked pale and ghostly on the sunny meadow because they were brightened to stand off it. An
+// outline does it instead: every mesh of a monster's body gets a child (it follows the skinning, level-of-detail switches
+// and visibility for free) drawn a few PIXELS bigger on the screen, in a dark warm brown. Lead review (D4): ONE silhouette
+// per character, not one blob per body part — every part is pushed out from the same point, the CHARACTER's middle
+// (updated each frame), thin (2.5 px desktop, 2 px phone), and pushed back from the camera so only the rim round the whole
+// body shows.
+export const OUTLINE = { dmOutPx: { value: 2 }, dmRes: { value: new THREE.Vector2(1280, 720) }, dmBack: { value: 0.45 }, dmOutCol: { value: new THREE.Color('#2e1c0f') } };
+// One program for every outline; each outline mesh has its own small material only to carry its mesh's centre (a
+// per-object value never rides on a shared material: lessons 96). Each vertex is pushed AWAY from that centre on the
+// SCREEN by dmOutPx pixels (no normals needed: some bodies' normals point inward) and dmBack metres back from the
+// camera, both faces drawn: the body's own front hides the inner part, the 2 px rim round it stays.
+const OUTLINE_VS = `#include <project_vertex>
+  { vec4 mv = mvPosition; mv.z -= dmBack; gl_Position = projectionMatrix * mv;
+    vec4 cc = projectionMatrix * (viewMatrix * vec4(dmCenter, 1.0));   // (dmCenter: the character's middle, in the world)
+    vec2 d = (gl_Position.xy / gl_Position.w - cc.xy / cc.w) * dmRes; float l = length(d);
+    if (l > 1e-3) gl_Position.xy += d / l * dmOutPx * dmK * 2.0 / dmRes * gl_Position.w; }`;
+function outlineMaterial(center, k) {
+  const m = new THREE.MeshBasicMaterial({ color: '#3b2616', side: THREE.DoubleSide, fog: false, toneMapped: false });
+  const own = { dmCenter: { value: center }, dmK: k };   // (dmK: a small body — a rat — gets a bolder line)          // (the character's shared centre vector: every part of one body agrees)
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, OUTLINE, own);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float dmOutPx; uniform vec2 dmRes; uniform float dmBack; uniform vec3 dmCenter; uniform float dmK;')
+      .replace('#include <project_vertex>', OUTLINE_VS);
+    // the outline's colour is the place's (dark on sunlit grass, pale on a dark forest floor)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 dmOutCol;').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = dmOutCol;');
+  };
+  m.customProgramCacheKey = () => 'dmOutline3';
+  m.userData.dmPrev = m.onBeforeCompile;           // (tests/contrast.mjs draws its mask with the same shape: the rim is part of the body)
+  return m;
+}
+const outlined = new WeakSet();
+/** Give every mesh under `group` its outline child (once per mesh). → how many were added. */
+function addOutline(group, centre, k) {
+  let n = 0;
+  const meshes = [];
+  group?.traverse(o => { if (o.isMesh && o.visible !== undefined && !o.userData.dmOutline && !outlined.has(o) && o.geometry?.attributes?.position && !o.material?.transparent) meshes.push(o); });
+  for (const m of meshes) {
+    outlined.add(m);
+    const mat = outlineMaterial(centre, k);
+    const o = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, mat) : new THREE.Mesh(m.geometry, mat);
+    if (m.isSkinnedMesh) { o.bindMode = m.bindMode; o.bind(m.skeleton, m.bindMatrix); }
+    o.userData.dmOutline = true; o.name = 'dm outline'; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = m.frustumCulled; o.renderOrder = m.renderOrder;
+    m.add(o); n++;
+  }
+  return n;
+}
+
+export function createFoeLook(view, { T, outdoor = false, outline = null, phone = false, lift = null }) {
+  OUTLINE.dmOutCol.value.set(outline || '#2e1c0f');
   const MAX = 96, MAXB = 48;
   const discMat = new THREE.MeshBasicMaterial({ map: ringTexture(), transparent: true, depthWrite: false, toneMapped: false, opacity: T.foeDisc ?? 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
   const plane = new THREE.PlaneGeometry(1, 1); plane.rotateX(-Math.PI / 2);
@@ -66,9 +116,12 @@ export function createFoeLook(view, { T, outdoor = false }) {
   bolts.count = 0; bolts.frustumCulled = false; bolts.renderOrder = 4; bolts.name = 'foe shots';
   view.scene.add(discs, bolts);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3();
-  // (the glow is set against the picture's brightness: a sunlit town at exposure 1 gets as bright a monster as a cellar at 1.4)
-  const sync = () => { const ex = Math.max(1, 1.4 / Math.max(0.5, view.renderer.toneMappingExposure || 1)); const o = outdoor ? { rim: T.foeRimOutdoor ?? 1, lift: T.foeLiftOutdoor ?? 1 } : { rim: 1, lift: 1 }; FOE.dmRimK.value = (T.foeRim ?? 0.8) * ex * o.rim; FOE.dmLift.value = (T.foeLift ?? 0.8) * ex * o.lift; FOE.dmMin.value = T.foeFloor ?? 0.22; discMat.opacity = T.foeDisc ?? 0.85; };
+  // (the glow is set against the picture's brightness: a sunlit town at exposure 1 gets as bright a monster as a cellar at 1.4) — a zone may set its own outdoor glow (Rookwood's dark forest floor)
+  const sync = () => { const ex = Math.max(1, 1.4 / Math.max(0.5, view.renderer.toneMappingExposure || 1)); const o = outdoor ? { rim: T.foeRimOutdoor ?? 1, lift: lift ?? T.foeLiftOutdoor ?? 1 } : { rim: 1, lift: 1 }; FOE.dmRimK.value = (T.foeRim ?? 0.8) * ex * o.rim; FOE.dmLift.value = (T.foeLift ?? 0.8) * ex * o.lift; FOE.dmMin.value = T.foeFloor ?? 0.22; OUTLINE.dmOutPx.value = ((phone ? T.foeOutlinePhone : T.foeOutline) ?? 2) * (view.renderer.getPixelRatio?.() || 1); view.renderer.getDrawingBufferSize(OUTLINE.dmRes.value); discMat.opacity = T.foeDisc ?? 0.85; };
   sync();
+  // every outlined body's middle, kept up to date (its feet + half its drawn height)
+  const bodies = new Map();
+  const place = (g, b) => { g.getWorldPosition(b.c); b.c.y += ((b.a?.height || 1.6) * (b.a?.baseScale || 1)) * 0.5; };
   let t = 0;
   return {
     discs, bolts,
@@ -78,9 +131,18 @@ export function createFoeLook(view, { T, outdoor = false }) {
       const h = a.height || 1.6, want = T.foeMinHeight ?? 0.9;
       a.baseScale = h < want ? Math.min(T.foeMaxGrow ?? 1.7, want / h) : 1;
     },
-    mark(group) { let n = 0; group?.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (patch(m)) n++; }); return n; },
+    /** The dark outline on a monster's body (outdoors only; safe to call again: new meshes get theirs). */
+    outline(group, a = null) {
+      if (!outdoor || !((phone ? T.foeOutlinePhone : T.foeOutline) > 0) || !group) return 0;
+      let b = bodies.get(group);
+      if (!b) { b = { c: new THREE.Vector3(), a, k: { value: 1 } }; bodies.set(group, b); place(group, b); }
+      b.k.value = (a?.height || 1.6) < 0.6 ? (phone ? 2 : 3) : 1;         // (a rat or a bat, drawn grown: its thin tail and wings need a bolder line)
+      return addOutline(group, b.c, b.k);
+    },
+    mark(group) { let n = 0; group?.traverse(o => { if (!o.isMesh || !o.material || o.userData.dmOutline) return; for (const m of [].concat(o.material)) if (patch(m)) n++; }); return n; },
     update(dt, units, { heightAt, heightOf, dying, projectiles, hostileId, ahead = 0 }) {
       sync(); t += dt;
+      for (const [g, b] of bodies) { if (!g.parent) bodies.delete(g); else place(g, b); }
       let n = 0;
       if (discMat.opacity > 0) for (const u of units.values()) {
         if (!u.hostile || u.downed || dying.has(u.id) || n >= MAX) continue;

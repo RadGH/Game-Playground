@@ -60,7 +60,43 @@ export const BRIDGE_KINDS = {
     body: ['fieldstone', '#c8c0b4'], top: ['cobbles', '#c8bca8'], kerb: ['stone', '#aeaaa2'], ring: ['stone', '#b8b2a8'],
     width: 4.6, hole: 1.6, crown: 0.35, kerbH: 0.45, kerbW: 0.35, wing: 0.3, depth: 1.6, arch: 0,
   },
+  // ---- flat-deck (rectangular) bridges and wide-span bridges (owner 2026-12-08: "a few more bridge styles: rectangular,
+  // and wider styles for wide spans"). Every size follows the span (piers / arches per metre) and the road's width.
+  'flat-timber': {
+    label: 'Flat timber bridge',
+    about: 'A plain level plank deck on square timber bents (two posts and a cap beam every few metres), square-sawn rails with a mid rail.',
+    deck: ['timber', '#e2caa8'], top: ['planks', '#eedabe'], beam: ['timber', '#d2b696'], post: ['timber', '#c6a684'], sill: ['fieldstone', '#c4bcb0'],
+    width: 3.2, thick: 0.18, stringer: 0.32, spacing: 3.6, rail: 1.0, railEvery: 1.6, postW: 0.28, railW: 0.14, depth: 2, arch: 0,
+  },
+  'flat-stone': {
+    label: 'Flat stone bridge',
+    about: 'Level stone slabs laid pier to pier on square stone piers with flat caps, a straight parapet with a cap stone and square end pillars.',
+    slab: ['dressed', '#d0cabe'], top: ['flagstones', '#d8d2c6'], pier: ['ashlar-grey', '#c8c2b8'], cap: ['stone', '#b4aea4'], parapet: ['dressed', '#ccc6ba'], abut: ['stone', '#c4c0b8'],
+    width: 4.2, thick: 0.55, spacing: 5, pierD: 1.1, pthick: 0.38, rail: 0.85, pillar: 0.55, pillarUp: 0.3, depth: 2.4, arch: 0,
+  },
+  'multi-arch': {
+    label: 'Multi-arch stone bridge',
+    about: 'Three to five round arches (more on a longer span) with a ring of dressed stones on both faces, pointed cutwaters on every pier, a gentle hump and parapets.',
+    body: ['fieldstone', '#cbc4b8'], top: ['cobbles', '#d2cabc'], parapet: ['fieldstone', '#c6beb2'], cap: ['stone', '#b0aaa2'], ring: ['ashlar-grey', '#c2bcb2'], cutwater: ['stone', '#bcb6ac'],
+    width: 5.2, pthick: 0.4, rail: 0.9, ringW: 0.4, span: 6.5, pier: 1.5, abut: 1.6, crown: 0.6, cut: 1.3, cutTop: 0.5, minArch: 2.2, arches: [3, 5], depth: 3, arch: 0.6,
+  },
+  'long-trestle': {
+    label: 'Long timber bridge',
+    about: 'A long, level trestle-and-beam bridge: heavy side girders on pile piers of four square posts with cross braces and knee braces, square rails.',
+    deck: ['timber', '#dcc4a2'], top: ['planks', '#e8d4b6'], beam: ['timber', '#cdb090'], girder: ['timber', '#c09e7c'], post: ['timber', '#bc9c7a'], pad: ['fieldstone', '#c6beb2'], abut: ['stone', '#c4c0b8'],
+    width: 4.2, thick: 0.2, girderH: 0.62, spacing: 6, posts: 4, postW: 0.32, knee: 1.5, rail: 1.05, railEvery: 2, railW: 0.14, depth: 3, arch: 0,
+  },
+  'wide-road': {
+    label: 'Wide road bridge',
+    about: 'A two-cart-wide stone road bridge for main roads: low segmental arches (more on a longer span), cutwaters, raised footways inside broad parapets, lamps at the ends and over the piers.',
+    body: ['ashlar-grey', '#ccc6bc'], top: ['cobbles', '#cfc6b6'], parapet: ['dressed', '#c8c2b6'], cap: ['stone', '#aca69e'], ring: ['dressed', '#bdb7ac'], cutwater: ['stone', '#b8b2a8'],
+    walk: ['flagstones', '#d6d0c4'], kerb: ['stone', '#b4aea4'], lamp: ['iron', '#8a8a8a'], light: ['window', '#ffe2a0'],
+    width: 8, pthick: 0.5, rail: 0.95, ringW: 0.45, span: 11, pier: 1.8, abut: 1.8, crown: 0.7, riseK: 0.55, cut: 1.5, cutTop: 0.5, footway: 1.1, footH: 0.18, arches: [1, 4], depth: 3, arch: 0.3,
+  },
 };
+
+/** Small parts a far-away bridge may leave out (describeBridge({ …, lod: 1 })): none of them has a collider. */
+export const BRIDGE_DETAIL = ['brace', 'knee brace', 'tie', 'arch ring', 'cutwater cap', 'lamp', 'lamp light', 'mid rail', 'footing', 'pillar cap'];
 
 /** The kinds describeBridge draws itself (data/styles.json `bridges`) + the ones above. */
 export const BRIDGE_KIND_IDS = ['wood', 'stone', ...Object.keys(BRIDGE_KINDS)];

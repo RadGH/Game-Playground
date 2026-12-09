@@ -27,7 +27,10 @@ const key = n => JSON.stringify({ roads: n.roads.map(r => [r.tier, r.pts, r.y]),
 test('without `pinned` the network is byte-for-byte what it was before the hook', () => {
   // recorded from the code before the pinned hook was added (2026-12-04): ground + water grids, then every river, place,
   // exit, road, crossing (spec, deck, reasons), issue and town house count as JSON
-  const before = { 7: '92012fcf:f9352ec9:122428', 22: 'd7bd51c7:e53cee68:122589' };
+  // re-recorded 2026-12-08 when the chooser learnt the wide-span kinds: the only change is each seed's highway bridge
+  // (stone -> wide-road, its deck ends + the graded road round it); with the old chooser the old prints still matched
+  // (7: '92012fcf:f9352ec9:122428', 22: 'd7bd51c7:e53cee68:122589')
+  const before = { 7: '98660f31:bdcd660e:122595', 22: 'b9a18564:e2aac6a5:122652' };
   const strip = (k, v) => (typeof v === 'function' ? undefined : v);
   for (const seed of [7, 22]) {
     const n = planNetwork({ seed, size: 768, towns: 4 });

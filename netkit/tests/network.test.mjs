@@ -99,11 +99,17 @@ test('the crossing chooser: every kind, from the water, the tier and the culture
     ford: { width: 6, depth: 0.5, tier: 'track' },
     culvert: { width: 2.6, depth: 0.5, tier: 'road' },
     trestle: { width: 9, depth: 1.5, tier: 'track', rise: 6 },
-    wood: { width: 10, depth: 1.4, tier: 'track', rise: 1.5 },
+    wood: { width: 10, depth: 1.4, tier: 'track', rise: 1.5, span: 20 },
     covered: { width: 9, depth: 1.2, tier: 'road', culture: 'timber-village', span: 20 },
     humpback: { width: 6, depth: 1, tier: 'road', culture: 'stone-town', span: 14 },
-    stone: { width: 9, depth: 1.3, tier: 'highway', culture: 'market-town', span: 20 },
-    viaduct: { width: 18, depth: 2, tier: 'highway', span: 40 },
+    stone: { width: 9, depth: 1.3, tier: 'road', culture: 'market-town', span: 20 },
+    viaduct: { width: 18, depth: 2, tier: 'highway', span: 70 },
+    // the flat-deck and wide-span kinds (2026-12-08)
+    'flat-timber': { width: 7, depth: 1.4, tier: 'track', span: 10 },
+    'flat-stone': { width: 6, depth: 1, tier: 'road', culture: 'stone-town', span: 12, rise: 1.8 },
+    'multi-arch': { width: 24, depth: 2, tier: 'road', culture: 'market-town', span: 30 },
+    'long-trestle': { width: 30, depth: 1.8, tier: 'road', culture: 'timber-village', span: 40 },
+    'wide-road': { width: 9, depth: 1.3, tier: 'highway', culture: 'market-town', span: 20 },
   };
   for (const [kind, ctx] of Object.entries(want)) assert.equal(chooseCrossing(ctx).kind, kind, `${kind} ← ${JSON.stringify(ctx)}`);
   for (const k of Object.keys(BRIDGE_KINDS)) assert.ok(k in want, `the chooser can pick ${k}`);
@@ -118,4 +124,26 @@ test("any game's ground: terrainFrom samples a groundAt into the same grids", ()
   const n = planNetwork({ seed: 3, terrain: T, towns: 3, rivers: 1, tributaries: 0, layouts: false });
   assert.ok(n.roads.length >= 1);
   assert.ok(!n.issues.some(i => ['crossing', 'deck', 'downhill'].includes(i.rule)), show(n));
+});
+
+test('the chooser by span and tier (2026-12-08): flat short spans, wide spans get the wide kinds, viaducts only past them', () => {
+  const k = ctx => chooseCrossing({ width: 10, depth: 1.5, rise: 0.5, ...ctx }).kind;
+  // highways: a wide road bridge from a short span up to the wide-span reach, then a viaduct; in timber country too
+  for (const span of [12, 30, 60]) assert.equal(k({ tier: 'highway', culture: 'market-town', span }), 'wide-road', `highway ${span} m`);
+  assert.equal(k({ tier: 'highway', culture: 'timber-village', span: 20 }), 'wide-road', 'highways are built in stone');
+  assert.equal(k({ tier: 'highway', span: 80 }), 'viaduct');
+  // roads near a stone town: humpback (low banks) or flat stone (high banks) on a short span, one arch, then several
+  assert.equal(k({ tier: 'road', culture: 'stone-town', span: 14, rise: 0.4 }), 'humpback');
+  assert.equal(k({ tier: 'road', culture: 'stone-town', span: 14, rise: 2 }), 'flat-stone');
+  assert.equal(k({ tier: 'road', culture: 'stone-town', span: 19 }), 'stone');
+  for (const span of [24, 40, 64]) assert.equal(k({ tier: 'road', culture: 'stone-town', span }), 'multi-arch', `road ${span} m`);
+  // roads near a timber town: covered up to 30 m, then a long timber bridge
+  assert.equal(k({ tier: 'road', culture: 'timber-village', span: 26 }), 'covered');
+  assert.equal(k({ tier: 'road', culture: 'timber-village', span: 45 }), 'long-trestle');
+  // tracks: flat plank bridge on a short span, the trestle-bent bridge in between, a long timber bridge past 30 m
+  assert.equal(k({ tier: 'track', span: 11 }), 'flat-timber');
+  assert.equal(k({ tier: 'track', span: 20 }), 'wood');
+  assert.equal(k({ tier: 'track', span: 40 }), 'long-trestle');
+  // every pick says why
+  for (const kind of ['wide-road', 'multi-arch', 'long-trestle', 'flat-stone', 'flat-timber']) assert.ok(chooseCrossing({ width: 10, depth: 1.5, ...{ 'wide-road': { tier: 'highway', span: 20 }, 'multi-arch': { tier: 'road', culture: 'stone-town', span: 30 }, 'long-trestle': { tier: 'track', span: 40 }, 'flat-stone': { tier: 'road', culture: 'stone-town', span: 12, rise: 2 }, 'flat-timber': { tier: 'track', span: 10 } }[kind] }).reasons.length >= 3, kind);
 });

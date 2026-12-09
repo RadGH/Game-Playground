@@ -757,7 +757,7 @@ function crossingsGeometry(map, groundY, deckY) {
       }
       continue;
     }
-    const stone = ['stone', 'humpback', 'viaduct', 'culvert'].includes(c.style), y = deckY(c), W = c.w;
+    const stone = ['stone', 'humpback', 'viaduct', 'culvert', 'flat-stone', 'multi-arch', 'wide-road'].includes(c.style), y = deckY(c), W = c.w;
     const light = stone ? C.stone : C.wood, dark = stone ? C.stoneDark : C.woodDark;
     // the deck (its top is the road ribbon's height)
     put(new THREE.BoxGeometry(W, 0.45, L + 0.6), light, mx, y - 0.24, mz, yaw);

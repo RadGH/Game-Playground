@@ -24,7 +24,7 @@ const lenOf = b => Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]);
 
 /** the drawn walking surface's top edge, as [u, y] pairs (prism outlines in the bridge's (u, y) frame) */
 function walkTop(d) {
-  const tags = { stepping: null, ford: ['ford bed'], drawbridge: ['landing', 'leaf'], viaduct: ['bridge'], humpback: ['bridge'], culvert: ['bridge'] }[d.kind] ?? ['bridge deck'];
+  const tags = { stepping: null, ford: ['ford bed'], drawbridge: ['landing', 'leaf'], viaduct: ['bridge'], humpback: ['bridge'], culvert: ['bridge'], 'multi-arch': ['bridge'], 'wide-road': ['bridge'] }[d.kind] ?? ['bridge deck'];
   const edges = [];
   for (const p of d.parts) if (p.s === 'prism' && tags?.includes(p.tag) && p.r?.[0] === -Math.PI / 2) {
     // the top edge: the outline points before the first drop back toward the start
@@ -72,7 +72,7 @@ for (const kind of NEW) test(`bridge kind ${kind}: deck continuous, on the banks
     }
     // rails / parapets / kerbs reach both ends (the approaches meet them at the banks)
     const rails = d.boxes.filter(x => x.kind === 'bridge rail');
-    if (['covered', 'trestle', 'viaduct', 'humpback', 'culvert'].includes(kind)) {
+    if (['covered', 'trestle', 'viaduct', 'humpback', 'culvert', 'flat-timber', 'flat-stone', 'multi-arch', 'long-trestle', 'wide-road'].includes(kind)) {
       assert.ok(rails.length, `${kind}: has rail colliders`);
       const us = rails.map(r => along(b, [r.at[0], 0, r.at[1]]));
       assert.ok(Math.min(...us.map((u, i) => u - rails[i].d / 2)) < 0.2 && Math.max(...us.map((u, i) => u + rails[i].d / 2)) > L - 0.2, `${kind}: rails run end to end`);
@@ -123,4 +123,58 @@ test('kind list: every new kind has a label + about, and the old kinds still dra
   // a game override in styles.json bridges.<kind> wins over the data module
   const S2 = { ...S, bridges: { ...S.bridges, covered: { width: 6 } } };
   assert.equal(describeBridge({ a: [0, 0], b: [10, 0], y: 1, kind: 'covered' }, S2).width, 6);
+});
+
+// ---- flat-deck and wide-span kinds (owner 2026-12-08: "a few more bridge styles: rectangular, and wider styles for wide
+// spans"): every one builds for spans 6-60 m at several road widths; the deck's ends sit on the road at both banks
+// (rule 24: ± 2 cm of ya / yb, at a and b); the deck is walkable all the way (points at most 1 m
+// apart, never steeper than 1 in 6 between them); the flat kinds stay flat; piers / arches follow the span; far-away detail (lod 1)
+// drops only small parts and keeps every collider.
+const WIDE = ['flat-timber', 'flat-stone', 'multi-arch', 'long-trestle', 'wide-road'];
+const RANGE = [6, 9, 14, 20, 28, 36, 48, 60];
+test('flat and wide-span kinds: build for spans 6-60 m and road widths, ends on the road, deck walkable', () => {
+  for (const kind of WIDE) for (const L of RANGE) for (const width of [undefined, 3.5, 5.6, 7.6]) {
+    if (kind === 'wide-road' && width && width < 5) continue;                         // a two-cart bridge is never narrow
+    const ya = 2.1, yb = 2.1 + L * 0.03, b = { a: [5, -3], b: [5 + L * 0.8, -3 + L * 0.6], ya, yb, base: -2.6, water: -0.6, kind, width };
+    const d = describeBridge(b, S), D = d.deck;
+    assert.equal(d.kind, kind);
+    if (width) assert.equal(d.width, width, `${kind} ${L} m: width follows the road`);
+    assert.ok(Math.abs(D[0][1] - ya) < 0.02 && Math.abs(D.at(-1)[1] - yb) < 0.02, `${kind} ${L} m: deck ends at the road (${D[0][1]}, ${D.at(-1)[1]})`);
+    assert.ok(Math.hypot(D[0][0] - b.a[0], D[0][2] - b.a[1]) < 0.02 && Math.hypot(D.at(-1)[0] - b.b[0], D.at(-1)[2] - b.b[1]) < 0.02, `${kind} ${L} m: deck from a to b`);
+    for (let i = 1; i < D.length; i++) {
+      const run = Math.hypot(D[i][0] - D[i - 1][0], D[i][2] - D[i - 1][2]), rise = Math.abs(D[i][1] - D[i - 1][1]);
+      assert.ok(run <= 1.05 && rise / run <= 1 / 6, `${kind} ${L} m: deck walkable at point ${i} (run ${run.toFixed(2)}, rise ${rise.toFixed(3)})`);
+    }
+    if (kind.startsWith('flat') || kind === 'long-trestle') for (const p of D) { const t = along(b, p) / lenOf(b); assert.ok(Math.abs(p[1] - (ya + (yb - ya) * t)) < 0.01, `${kind}: level deck`); }
+    for (const p of d.parts) { assert.ok(LOOKS.has(p.m) || p.m === 'iron', `${kind}: look ${p.m}`); assert.ok(!JSON.stringify(p).match(/null|NaN/), `${kind} ${L} m: ${p.tag} numbers`); }
+    for (const x of d.boxes) assert.ok(x.y1 > x.y0 && Number.isFinite(x.at[0]), `${kind}: collider ${x.kind}`);
+    assert.ok(d.boxes.some(x => x.kind === 'bridge rail'), `${kind} ${L} m: rail / parapet colliders`);
+  }
+});
+
+test('piers and arches follow the span; the wide road is two carts wide with footways and lamps; lod 1 keeps colliders', () => {
+  const at = (kind, L, more = {}) => describeBridge({ a: [0, 0], b: [L, 0], y: 2, base: -3, kind, ...more }, S);
+  // multi-arch: 3 to 5 arches, more on a longer span
+  const ma = RANGE.filter(L => L >= 14).map(L => at('multi-arch', L).arches.length);
+  assert.ok(ma.every(n => n >= 3 && n <= 5) && ma.at(-1) === 5 && ma[0] === 3, `multi-arch arches by span: ${ma}`);
+  for (let i = 1; i < ma.length; i++) assert.ok(ma[i] >= ma[i - 1], 'never fewer arches on a longer span');
+  // wide road: more arches on a longer span, lower (segmental) arches than half-round
+  const wr = [12, 24, 36, 48].map(L => at('wide-road', L));
+  assert.ok(wr[0].arches.length < wr.at(-1).arches.length, `wide road arches: ${wr.map(d => d.arches.length)}`);
+  for (const d of wr) for (const a of d.arches) assert.ok(a.rise < (a.ur - a.ul) / 2 * 0.75, 'segmental (flatter than half-round)');
+  assert.ok(wr[1].width >= 7.5, 'two carts wide by default');
+  assert.equal(wr[1].parts.filter(p => p.tag === 'footway').length, 2, 'a footway each side');
+  assert.ok(wr[1].parts.filter(p => p.tag === 'lamp light').length >= 4, 'lamps at both ends');
+  // pier rows of the flat and long timber kinds grow with the span
+  for (const [kind, tag] of [['flat-timber', 'cap beam'], ['flat-stone', 'pier'], ['long-trestle', 'cap beam']]) {
+    const n = [12, 30, 60].map(L => at(kind, L).parts.filter(p => p.tag === tag).length);
+    assert.ok(n[0] < n[1] && n[1] < n[2], `${kind}: ${tag}s by span ${n}`);
+  }
+  // far-away detail: fewer parts, the same colliders and the same deck
+  for (const kind of WIDE) {
+    const full = at(kind, 30), far = at(kind, 30, { lod: 1 });
+    assert.ok(far.parts.length < full.parts.length, `${kind}: lod 1 leaves out small parts (${full.parts.length} → ${far.parts.length})`);
+    assert.deepEqual(far.boxes, full.boxes, `${kind}: lod 1 keeps every collider`);
+    assert.deepEqual(far.deck, full.deck, `${kind}: lod 1 keeps the deck`);
+  }
 });

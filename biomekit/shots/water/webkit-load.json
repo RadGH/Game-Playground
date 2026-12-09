@@ -5,7 +5,7 @@
    "name": "biome-styles-lake",
    "path": "/biome-styles/?style=plain&biome=temperate_deciduous&water=lake&view=shore&creatures=0",
    "importMapFirst": true,
-   "ms": 10836,
+   "ms": 11207,
    "errors": [],
    "ok": true
   },
@@ -13,7 +13,7 @@
    "name": "biomekit-sea",
    "path": "/biomekit/?mode=biome&biome=meadow&water=sea&wview=shore",
    "importMapFirst": true,
-   "ms": 5459,
+   "ms": 5268,
    "errors": [],
    "ok": true
   },
@@ -21,7 +21,7 @@
    "name": "housekit-bridges",
    "path": "/housekit/?mode=bridges&bspan=30&btier=road",
    "importMapFirst": true,
-   "ms": 1420,
+   "ms": 1311,
    "errors": [],
    "ok": true
   },
@@ -29,7 +29,7 @@
    "name": "netkit-kinds",
    "path": "/netkit/?view=kinds",
    "importMapFirst": true,
-   "ms": 411,
+   "ms": 2225,
    "errors": [],
    "ok": true
   }

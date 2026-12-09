@@ -15,7 +15,7 @@ const PAGES = [
   ['biome-styles-lake', '/biome-styles/?style=plain&biome=temperate_deciduous&water=lake&view=shore&creatures=0', () => window.__bs?.ready && window.__bs.W.built?.water === 'lake'],
   ['biomekit-sea', '/biomekit/?mode=biome&biome=meadow&water=sea&wview=shore', () => window.__bk?.ready && window.__bk.water?.()?.scene?.id === 'sea'],
   ['housekit-bridges', '/housekit/?mode=bridges&bspan=30&btier=road', () => window.__hk?.ready && window.__hk.bridges?.length >= 16],
-  ['netkit-kinds', '/netkit/?view=kinds', () => !!document.querySelector('#kinds button')],
+  ['netkit-kinds', '/netkit/?view=kinds', () => !!document.querySelector('#kinds button') && document.getElementById('loading')?.classList.contains('gone')],
 ];
 const browser = await webkit.launch();
 const ctx = await browser.newContext({ ...devices['iPhone 13'] });

@@ -79,7 +79,7 @@ Hard rules (the painting is projected back onto the 3D model, so alignment matte
 }
 
 // ---------------------------------------------------------------- painters
-const FAL_TAG = 'tabard-o8-paint', FAL_CAP = 5, FAL_EP = 'fal-ai/nano-banana/edit', FAL_PRICE = 0.039;
+const FAL_TAG = process.env.FAL_TAG || 'tabard-o8-paint', FAL_CAP = Number(process.env.FAL_CAP || 5), FAL_EP = 'fal-ai/nano-banana/edit', FAL_PRICE = 0.039;
 const FAL_DIR = join(ROOT, '..', 'fal', 'data');
 function falKey() {
   if (process.env.FALAI_API_KEY) return process.env.FALAI_API_KEY;
@@ -93,7 +93,7 @@ async function falLog(row) {
   for (let i = 0; ; i++) { try { mkdirSync(lock); break; } catch { if (i > 400) throw new Error('spend.json is locked'); await new Promise(r => setTimeout(r, 50)); } }
   try {
     const f = join(FAL_DIR, 'spend.json'), s = JSON.parse(readFileSync(f, 'utf8'));
-    if (!s.rounds.some(r => r.tag === FAL_TAG)) s.rounds.push({ tag: FAL_TAG, name: 'Tabard O8: paint-sheet v2 pilot (separated parts + design guide, 2026-12-05)', added: 0, cap: FAL_CAP, before: s.total, rule: 'O8: a cheap fal.ai IMAGE model while Codex is out (until Dec 10); never Patina, never fal 3D; under about US$5.' });
+    if (!s.rounds.some(r => r.tag === FAL_TAG)) s.rounds.push({ tag: FAL_TAG, name: process.env.FAL_ROUND_NAME || 'Tabard O8: paint-sheet v2 pilot (separated parts + design guide, 2026-12-05)', added: 0, cap: FAL_CAP, before: s.total, rule: process.env.FAL_ROUND_RULE || 'O8: a cheap fal.ai IMAGE model while Codex is out (until Dec 10); never Patina, never fal 3D; under about US$5.' });
     s.jobs.push(row);
     s.total = Math.round(s.jobs.reduce((a, j) => a + j.price, 0) * 1000) / 1000;
     const r = s.rounds.find(x => x.tag === FAL_TAG); r.added = Math.round(s.jobs.filter(j => j.tag === FAL_TAG).reduce((a, j) => a + j.price, 0) * 1000) / 1000;
@@ -122,7 +122,7 @@ async function paintFal(stage, inputs, text, attempt, out) {
   const raw = join(dir, `fal_${stage}_${attempt}.png`); writeFileSync(raw, buf);
   const rel = p => p.replace(/\\/g, '/').replace(/^.*?avatar-3d\//, 'avatar-3d/');
   await falLog({ id: `tabard-v2-${key}-${outfit}-${stage}-${attempt}`, endpoint: FAL_EP, request_id: q.request_id || null, price: FAL_PRICE, tag: FAL_TAG,
-    input: { image_urls: inputs.map(rel), prompt: rel(join(dir, `prompt_${stage}.txt`)) }, note: `Tabard O8 v2 painting ${key}/${outfit} ${stage} (try ${attempt})`,
+    input: { image_urls: inputs.map(rel), prompt: rel(join(dir, `prompt_${stage}.txt`)) }, note: `Tabard ${process.env.FAL_ROUND_LABEL || 'O8 v2'} v2 painting ${key}/${outfit} ${stage} (try ${attempt})`,
     files: [{ file: rel(raw), bytes: buf.length }], submitted: new Date(t0).toISOString(), done: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 1000) });
   const z = spawnSync(PY, ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").resize((1536,1024),Image.LANCZOS).save(sys.argv[2])', raw, out], { encoding: 'utf8' });
   return !z.status;

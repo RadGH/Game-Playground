@@ -1,0 +1,28 @@
+{
+ "_doc": "Paint-sheet v2 design guide for a prop (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it) — our own layout. Zones pick the prop’s loose pieces (main = the biggest, the band; large = the other big pieces; small = studs; {phi: [a, b]} = big pieces whose middle sits in that angle, 0 = front, + = the wearer’s left). band: z [0..1] of the main piece’s height. edge: a rim of `width` metres round each picked piece.",
+ "name": "Fur collar",
+ "colours": {
+  "fur": "#f2efe8",
+  "tip": "#1c1a1a",
+  "gold": "#d4a640"
+ },
+ "legend": {
+  "fur": "thick soft white fur",
+  "tip": "small black tail-tips dotted through the fur",
+  "gold": "a gold clasp at the front"
+ },
+ "zones": [
+  {
+   "fill": "fur",
+   "pieces": "main"
+  },
+  {
+   "band": "tip",
+   "pieces": "main",
+   "z": [
+    0.48,
+    0.52
+   ]
+  }
+ ]
+}

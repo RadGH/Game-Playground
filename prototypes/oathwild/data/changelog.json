@@ -1,932 +1,941 @@
 {
- "entries": [
-  {
-    "id": "2026-12-07-lighter-town",
-    "date": "2026-12-07",
-    "title": "Lighter towns on Medium, and capes that flutter far away",
-    "items": [
-      "On Medium graphics only the few people nearest you are drawn in full detail at once; the rest of a busy square use their lighter faraway look a little sooner. Anyone standing close to you always keeps their full look.",
-      "On Medium the sun's shadows are redrawn every other frame, which takes noticeably less work from your graphics card. Buildings, trees and fields look the same; a running person's shadow moves a touch less smoothly.",
-      "People in the distance no longer look frozen: their capes, cloaks and long hair trail behind them as they run and swing when they stop or turn."
-    ]
-  },
-  {
-    "id": "2026-12-06-lighter-forests",
-    "date": "2026-12-06",
-    "title": "Smoother woods on Medium and Low",
-    "items": [
-      "Trees behind you or out of sight are no longer drawn, and trees far away are drawn as a lighter copy of themselves — the same shape and colour, with fewer leaf bunches. Up close nothing changes.",
-      "Small bushes and saplings far in the distance drop out of the picture sooner; big trees still reach the horizon.",
-      "Only trees whose shadows you can actually see cast them, and the fallen leaves under the trees are drawn only near you.",
-      "Medium graphics take about a fifth less work from your graphics card in Larkford and the Vale, High about a sixth to a quarter less, and Low is lighter too, so mid-range PCs run cooler and steadier."
-    ]
-  },
-  {
-    "id": "2026-12-06-touch",
-    "date": "2026-12-06",
-    "title": "Steadier touch on phones",
-    "items": [
-      "On an iPhone, a long press no longer turns the screen blue or opens the copy menu, so your hero keeps moving while you hold the stick.",
-      "A quick double tap no longer zooms the page in, and if the page ever ends up zoomed it springs back on its own."
-    ]
-  },
-  {
-   "id": "2026-12-06-face-variety",
-   "date": "2026-12-06",
-   "title": "More faces: paint, marks, lips, eyes and age",
-   "items": [
-    "Wear up to three face marks at once — freckles with a scar and a beauty mark, say. Marks that would clash (freckles and freckles over the nose) swap for each other.",
-    "Eight face paint and tattoo designs — twin stripes, dot arcs, an eye band, a leaf, chin lines, a brow sigil, a half mask and chevrons — in eight colours.",
-    "Lip colour, from natural shades to bold crimson, black or blue, and eye paint: liner, winged liner, shadow, or liner and shadow, in eight colours.",
-    "Age: fine lines, or older — deeper lines, grey at the temples and grey flecks in the beard.",
-    "All of it is in the hero creator's Face tab and in Change your look, and everyone near you sees it.",
-    "Faraway heroes' long hair and beards now settle down instead of swinging, which keeps busy towns smoother on phones; up close they swing as before.",
-    "Long hair beside the trail cap's ear flaps shows fewer gaps while you walk."
-   ]
-  },
-  {
-   "id": "2026-12-06-beards-hair-extras",
-   "date": "2026-12-06",
-   "title": "Real beards and hair extras",
-   "items": [
-    "Beards now have real body: they stand out from the face, hang below the chin and follow the head while you talk, drink, fight and run, in the same colour as your hair.",
-    "Eight new beards and moustaches: short boxed, long full beard, forked beard, braided beard, chin strap, pointed goatee, handlebar moustache and side whiskers. Long, forked and braided beards swing as you move.",
-    "New hair extras in Change your look and in the hero creator (Hair tab): a ribbon, hair beads, a flower, a headband or braid rings, in eight colours. Everyone near you sees them.",
-    "A closed helmet or a mask hides the beard; a hood, mail coif or open helmet leaves it showing without poking through. Hair extras hide under hats that cover them.",
-    "Beards are no longer cleared when you save a woman's look in Change your look: anyone may wear one."
-   ]
-  },
-  {
-   "id": "2026-12-06-town-clothes",
-   "date": "2026-12-06",
-   "title": "Town clothes, and townspeople dressed for their work",
-   "items": [
-    "The people you know in town now dress for their job: the Blacksmith in a leather apron and skullcap, the Innkeeper in an apron, the Minstrel in a bard's doublet, the Fisher in a knitted sweater, the Tower Mage in a scholar's gown, and so on. Each one always wears the same clothes, for you and for everyone else in your world.",
-    "The Watch, the rangers and the fighting teachers keep their armour.",
-    "New in Change your look (Menu, or the mirror at the inn): a Town clothes tab. Pick any of 37 outfits, from a gardener's smock to a noble's gown, choose a colour and a hat, then switch between Show armour and Town clothes whenever you like.",
-    "Town clothes are only a look: your armour still protects you, your weapons stay in your hands, and everyone near you sees what you wear. The switch is also in Settings, next to Show helmet and Show cape.",
-    "Long hair under a helmet with a low brim no longer shows holes just under the brim while you run, and a wolf cut under a hat falls straight instead of flaring out at the ends."
-   ]
-  },
-  {
-   "id": "2026-12-05-far-people-hair-hats",
-   "date": "2026-12-05",
-   "title": "Busy towns run lighter, and hair shows under hats",
-   "items": [
-    "People farther than about 30 metres are now drawn in a lighter way: the whole person in one go instead of a dozen pieces. A busy town like Larkford takes about a tenth less work for the graphics card on Medium, and up close everyone looks exactly as before.",
-    "The change is a quick fade, not a jump, and it waits a few steps before switching back, so walking past someone never makes them flicker.",
-    "Hair under hats, helmets and hoods now looks like real hair: a bob or long hair hangs out from under the brim at the back and sides instead of folding into a flap at the cheek, and short haircuts show their hair at the nape."
-   ]
-  },
-  {
-   "id": "2026-12-05-two-blades-knives",
-   "date": "2026-12-05",
-   "title": "Two blades at a sensible pace, and Fan of Knives throws real knives",
-   "items": [
-    "Fighting with a weapon in each hand no longer whirls at a blur. Your hands now take turns: right, then left, about two blows a second with two daggers, each blow with its own swing.",
-    "Each hand still swings at its own weapon's speed and the off hand hits for 60% of its weapon, like classic adventure games. A slower blow hits harder, so two blades deal about the same damage a second as a two-handed weapon.",
-    "Fan of Knives now throws a ring of twelve spinning knives out from your rogue. They fly to the edge of the ability's reach, hit what is inside it, and you hear them whirl off and thud home."
-   ]
-  },
-  {
-   "id": "2026-12-05-runs-cooler",
-   "date": "2026-12-05",
-   "title": "Runs cooler: frame-rate limit, render scale, smarter default graphics",
-   "items": [
-    "A new Frame rate limit in Settings, Graphics: 30, 60 (the default), 120 or Unlimited. Fast 144 Hz and 240 Hz screens no longer make the graphics card draw as fast as it can, so fans stay quiet.",
-    "The game draws far fewer frames while its tab is hidden, while you are in another window, and while a full window (bag, map, settings) covers the world.",
-    "A new Render scale setting: Auto, or 100% down to 50% of the screen's pixels. On Auto, Low and Medium no longer draw extra pixels on high-resolution computer screens.",
-    "On your first visit the game measures your graphics card for a moment and starts at a setting it can run comfortably. If the game keeps running slowly it lowers the graphics by itself and tells you; if your card has lots of room it raises them at the next loading screen. Your own choice in Settings is never changed.",
-    "Lighter on every setting: people and monsters cost far less to draw (dungeons now take about half the work), and High draws its soft shading where things meet the ground without drawing the whole world twice, so High costs about half as much as before with the same look."
-   ]
-  },
-  {
-   "id": "2026-12-05-ground-cover",
-   "date": "2026-12-05",
-   "title": "Meadows that go on to the horizon",
-   "items": [
-    "The grass is now a mix of hand-painted plants: short and tall grass, wispy grass, seed heads, white, yellow, purple and red wildflowers, clover and broad leaves in the meadows, ferns in the woods, reeds and sedge in the marsh.",
-    "Grass no longer stops in a circle round you. It is thick close by, then thins out gradually, with tall stalks and big clumps still standing far away, and the ground beneath is painted in the same colours, so meadows run on to the hills.",
-    "Patches of the land are greener or more golden, the plants and the ground alike. Everything sways in the same wind, and turns straw-yellow in a drought.",
-    "Settings, Graphics, Grass and foliage still sets how thick it grows; phones draw a lighter version."
-   ]
-  },
-  {
-   "id": "2026-12-05-reports-263-269",
-   "date": "2026-12-05",
-   "title": "Quests you already did, real pictures and calmer menus",
-   "items": [
-    "Quests now work like the classics: if you already beat a named foe, found the place or picked up the item before taking the quest, it counts the moment you take it. The Bandit Chief you already beat stays beaten.",
-    "Quest items can be picked up before anyone asks for them; they count when the quest reaches that step.",
-    "No more \"You can level up\" in the chat on every kill. A small gold arrow next to your level shows a level is waiting; tap it to open the level-up window.",
-    "A new chapter's title card now waits until you close the talk, reward or other window you are in.",
-    "Loading screens and the map's region pictures are real pictures from the game now.",
-    "Action bar and spellbook pictures have their frame back.",
-    "The character creator and Change your look keep the view where you turned it while you pick face details, and a Pause button holds your hero still.",
-    "Removed a lonely fence piece standing in the Miller's Field and the loose rails at the shepherd's fold; trees no longer grow in the middle of the crops."
-   ]
-  },
-  {
-   "id": "2026-12-05-crisp-textures",
-   "date": "2026-12-05",
-   "title": "Crisp painted textures",
-   "items": [
-    "Painted clothes, armour, buildings and rocks now show their pixels as sharp little squares up close, like classic games, instead of a soft blur. Far away they still blend, so walls and stones don't sparkle as the camera moves.",
-    "Prefer the old soft look? Settings → Graphics → Textures has Crisp and Smooth. It changes at once, and your pick carries over to the other games on this device."
-   ]
-  },
-  {
-   "id": "2026-12-05-weapon-sounds",
-   "date": "2026-12-05",
-   "title": "Wands sound like magic",
-   "items": [
-    "Wand, tome and staff attacks no longer make a bow sound: every magic shot now has its own short magic zap, whatever style your wand fires (single bolts, fans, chains, cones, beams and the rest).",
-    "Bows and crossbows still twang, and their arrows now land with a proper thud on a body, or a metal clink when a shield stops them. A thrown javelin whooshes instead of twanging like a bow."
-   ]
-  },
-  {
-   "id": "2026-12-05-endgame-sets",
-   "date": "2026-12-05",
-   "title": "Four endgame armour sets from level 9",
-   "items": [
-    "From level 9, four new top-tier sets drop from monsters and chests and show up at armourers: Glasswing (cloth), Drakehide (leather), Gryphonmark (mail) and Goldmane (plate). Each piece has a bit more armour than the level-7 set of the same kind.",
-    "They look the part: Glasswing's gold circlet with glass butterfly wings, Drakehide's horned cap with a burning drake-eye stone, Gryphonmark's winged helm, and Goldmane's crimson-and-gold great helm with golden wings and a lion's-mane crest. Their gems glow softly, even in the dark.",
-    "Old Rootjaw, deep in the Glowroot Caverns, has a chance to drop a piece of one of these sets, and so do the top three arena champions (Grenna, Corvin and Aldis) every time you beat them."
-   ]
-  },
-  {
-   "id": "2026-12-04-mid-sets",
-   "date": "2026-12-04",
-   "title": "Four new armour sets from level 7",
-   "items": [
-    "From level 7, four new named sets drop from monsters and chests and show up at armourers: Lanternwick (cloth), Duskhound (leather), Hawkridge (mail) and Ironoak (plate). Each piece has a bit more armour than the level-5 set of the same kind.",
-    "Each set has its own look on your hero: Lanternwick's teal scholar's cap with a moth feather and a gem-studded mantle, Duskhound's fur cap with hound ears and claw-spiked shoulders, Hawkridge's pointed helm with a mail curtain and a hawk feather, and Ironoak's great helm crowned with bronze oak leaves.",
-    "Shoulder mantles: the cloth tabs now hang from the edge of the mantle instead of floating below it, and the neck plates on plate shoulder guards now lie flat against the guard."
-   ]
-  },
-  {
-   "id": "2026-12-04-tap-chest",
-   "date": "2026-12-04",
-   "title": "Tapping things on a phone",
-   "items": [
-    "Tapping a chest next to a monster now opens the chest: whatever is under your finger is what you get, and a monster is only picked when you tap the monster itself.",
-    "When you tap something across a fence or round a corner, your hero now walks round it instead of stopping with \"You can't reach it from here\".",
-    "The chapter title card no longer swallows your first tap or click: it fades away and the tap still does what you meant."
-   ]
-  },
-  {
-   "id": "2026-12-04-townsfolk",
-   "date": "2026-12-04",
-   "title": "The townsfolk live whole days",
-   "items": [
-    "Villagers in Larkford, Thornwatch, Crossbrook and Fernstead now keep a daily routine instead of walking the same loop: they leave their own front door in the morning, run errands at the shops, browse the market, chat on the square, eat at the inn and head home in the evening.",
-    "Sundays bring people to the chapel, market days fill the stalls, and heavy rain or a storm sends everyone indoors.",
-    "When you walk through a crowd, villagers step round you and round each other."
-   ]
-  },
-  {
-   "id": "2026-12-04-glowroot",
-   "date": "2026-12-04",
-   "title": "A new dungeon: the Glowroot Caverns",
-   "items": [
-    "Under Ogre Hill, goblin diggers have broken into caves lit by glowing fungus. The cave mouth is on the hill's south side, below the ogres' camp. Levels 5-7, two floors deep.",
-    "The Herbalist (once she is safe at the Mire Shrine) gives a new quest, The Glowroot Diggers, that leads you down to Old Rootjaw, the troll of the drowned deep.",
-    "Pull the lever in the ore gallery to raise the troll's gate, lift the bar off an old door for a way back, and search a cracked wall for a hidden grotto. Levers and gates move for everyone in your group.",
-    "Watch the ground: falling rock, gas vents, tripwires and snares all show themselves before you step on them, and go off as a marked circle you can dodge.",
-    "Guards walk the tunnels, bats wait in the dark, and when the boss wakes the gate drops behind you. At half health he calls in more goblins and the roof starts coming down.",
-    "Chests, urns and the troll's hoard down there are filled with loot; some caches only show when you stand right at them."
-   ]
-  },
-  {
-   "id": "2026-12-04-music",
-   "date": "2026-12-04",
-   "title": "Oathwild has music",
-   "items": [
-    "Music now plays and changes with what you are doing: a feast tune on the menus, market music in towns, lute and flute out in the wilds, a dark, quiet piece in dungeons, drums when a fight starts and a full orchestra when a boss joins it. Fights come in on the beat; when it is over the walking music picks up where it left off.",
-    "Short pieces mark the big moments: a level up, a finished quest, a beaten boss and going down.",
-    "The music dips while someone is talking to you.",
-    "Settings, Sound: turn the music on or off and set its own volume. It starts the first time you tap or press a key (phones and browsers ask for that)."
-   ]
-  },
-  {
-   "id": "2026-12-04-spell-sounds",
-   "date": "2026-12-04",
-   "title": "Every spell sounds like itself, and more storms from the sky",
-   "items": [
-    "Every spell now has its own sounds: its wind-up, the moment it is cast, what flies, where it lands, and what stays on the ground. Frost forms in your hands before a Blizzard, meteors whistle down before they crash, a Thunderstorm thunders, a heal chimes and a war cry rallies.",
-    "Thunderstorm, Lightning Storm, Storm Volley and Great Storm now strike out of a dark storm cloud; Fire Storm rains burning rocks, Ice Storm hail, Plague Cloud and Curse Cloud roll as thick fog, Holy Ground glows with a ring of light, Flame Pillar slams down after its warning circle fills, and Volcano splits the ground. Static Field stands as a crackling totem that zaps the foes nearest to it."
-   ]
-  },
-  {
-   "id": "2026-12-04-smooth-and-fixes",
-   "date": "2026-12-04",
-   "title": "Fewer freezes, a better shop and a tidier Larkford",
-   "items": [
-    "Far fewer freezes: the game now gets the look of everything in a place ready while the loading screen is up, so walking from the arena back to Larkford, standing about in town or running into a crowd no longer stops the game for seconds at a time.",
-    "Townsfolk and other heroes appear a little at a time instead of each one stopping the game for a moment.",
-    "Selling something after the \"Sell it?\" question now really sells it.",
-    "The shop sorts its goods and your bag by newest, rarity, price, kind or name, and can sell all your common, magic or rare items at once. Upgrades and rare finds always stay in your bag.",
-    "A chest you have emptied is gone until it fills again, instead of telling you how long to wait.",
-    "The farm fields round Larkford no longer run onto the roads, and their fences now meet the field gates.",
-    "Fences and street lamps are solid: you walk round them, not through them.",
-    "The village banner's tail now hangs from the banner, the anvil's horn is joined on, and tall houses no longer have a door to nowhere on their top floor.",
-    "The Weapons Master's training yard moved off the street, about fifteen steps back.",
-    "The Silent Bell: the cracked bell now hangs by Lark Bridge at the east edge of town, and the Fisher there can give you the quest and hear what you found, so you are never sent back into town to start the story.",
-    "After an arena match you come out beside the Arena Master, where you collect your reward.",
-    "Real birds at last: crows wheel high overhead and little songbirds swoop down and land near you."
-   ]
-  },
-  {
-   "id": "2026-12-04-sky-storms",
-   "date": "2026-12-04",
-   "title": "Storms from the sky, and a handful of fixes",
-   "items": [
-    "Blizzard now gathers a dark, swirling storm cloud over the spot you aim at. Snow and ice shards pour down out of it for the whole spell, bursting into frost and powder where they land, with only a faint frosty ring on the ground. Its numbers are the same as before.",
-    "New for the Warlock at level 7: Meteor Storm. A burning rift tears open in the sky and 14 flaming stones fall over 3.5 seconds, each on its own spot inside a 7 m circle. A red circle marks every stone's spot just before it lands; each stone hits everything within 3 m, knocks foes down and sets them burning. 26 mana, 28 second cooldown.",
-    "Lightning Strike goes off the moment you press it and the bolt lands a quarter of a second later, and it hits harder to make up for it.",
-    "A wand in your off hand now shoots too: it fires its own attack from your left hand right after each of your attacks, for 60% of its usual damage. Its card says how much.",
-    "Fireball flies further when your camera looks down: it now reaches out to where you are looking instead of bursting a few steps in front of you.",
-    "Training talents you already have from your class (like Wand Training for a Mage) are now closed, and say where you already have that training, so you never spend a talent point on nothing.",
-    "Rings and amulets no longer show a pointless \"enhanced armour\" bonus.",
-    "If your device is set to reduce motion, spells no longer shake the camera."
-   ]
-  },
-  {
-   "id": "2026-12-04-wardrobe",
-   "date": "2026-12-04",
-   "title": "Change your look, set icons and hats over your hair",
-   "items": [
-    "Change your look any time: open the menu and pick Change your look, or ask the Innkeeper at the Fiddler's Rest to use the mirror upstairs. Change your build, skin, face, hair and its colour, your banner and whether your helmet and cape show. Your armour stays as it is, and everyone near you sees the new look straight away.",
-    "Make a banner right there: one from your name, a random design, or your own pattern, colours, emblem, border and outline, and pick whether it shows on your shield, cape, tabard and chest.",
-    "Ten more hair styles to pick from, in the new-hero screen and the mirror.",
-    "The Bellflower, Nightjar, Stonereach and Highmoor armour pieces have their own pictures in your bag, drawn from the armour itself.",
-    "Straw hats, sun hats, wide-brim hats and the Redfern and Seawarden hats no longer hide all your hair: your fringe, side locks and braids show under the brim."
-   ]
-  },
-  {
-   "id": "2026-12-03-two-blades-walk",
-   "date": "2026-12-03",
-   "title": "Two real blades, a new walk and faces that react",
-   "items": [
-    "A sword, dagger, axe or mace in your off hand now shows as that weapon in your left hand, instead of a copy of your main weapon, and two-blade attacks swing both.",
-    "Heroes walk with planted feet: the heel lands, the foot rolls through and pushes off the toes, with the hips, shoulders and arms moving naturally. At a brisk pace they break into a jog.",
-    "Faces react: cheering, waving and dancing bring a smile, laughing shows an open laughing mouth, and sleeping or praying closes the eyes."
-   ]
-  },
-  {
-   "id": "2026-12-03-smoother-swings",
-   "date": "2026-12-03",
-   "title": "Smoother swings and a steadier run",
-   "items": [
-    "Sword slashes now wind up over the shoulder, step in and follow through with the whole body, then settle back into your stance instead of freezing.",
-    "Great swords, axes and hammers: the two-handed swing now comes from over your left shoulder down past your right leg, the overhead cleave lifts in front before it comes down, and both hands stay on the grip through sweeps and spins, with the blade held further out.",
-    "Wand and orb casts are made with your weapon hand, so a shield stays where it is.",
-    "Running is calmer: longer, slower strides at the same speed, arms carried out from the body and knees over the feet.",
-    "A cape worn over a tabard no longer has the tabard’s back flap poking through it, and an open bandit mask is taken off instead of hanging at the neck."
-   ]
-  },
-  {
-   "id": "2026-12-03-no-attack-marks",
-   "date": "2026-12-03",
-   "title": "No ground marks on plain attacks",
-   "items": [
-    "Hitting a shield bearer no longer draws a pale cone on the ground in front of it; the shield still sparks and says Blocked.",
-    "Wand blasts and beams no longer flash a shape on the ground either; the spell itself shows where it goes."
-   ]
-  },
-  {
-   "id": "2026-12-03-helmet-cape-switches",
-   "date": "2026-12-03",
-   "title": "Show or hide your helmet and cape",
-   "items": [
-    "Settings → Game now has your hero's look: Show helmet, Show cape and, while the helmet shows, Face cover open. A hidden helmet or cape still counts for your armour; only your hair shows instead.",
-    "Face cover open raises a visor (the Highmoor sallet, the Ironjaw and Blackthorn helms) or takes a bandit's mask off. Closed great helms stay shut.",
-    "Everyone near you sees the change at once, and your hero keeps it next time."
-   ]
-  },
-  {
-   "id": "2026-12-03-weapon-idles",
-   "date": "2026-12-03",
-   "title": "Standing ready with your weapon",
-   "items": [
-    "With a weapon out, your hero now stands the way that weapon is held: a bow angled across the body with the other hand by the string, ready to draw; a crossbow in both hands, pointing down; a great sword, axe or hammer held low across the body in both hands; a staff or spear planted upright at the side. The bow no longer pokes through your shoulder guards while you stand."
-   ]
-  },
-  {
-   "id": "2026-12-03-hero-moves",
-   "date": "2026-12-03",
-   "title": "New attack moves, a new run, emotes",
-   "items": [
-    "Heroes now swing the way their weapon asks: swords slash, cut back and come down overhead; axes and maces chop, hack and smash; spears thrust and sweep; great weapons swing with both hands; two blades strike one after the other and then together.",
-    "Bows are drawn side-on and loosed; crossbows are fired from the shoulder. Wands flick, staffs, orbs and tomes each cast in their own way.",
-    "A new run: your hero leans in and runs with the whole body, and the feet keep pace with the ground.",
-    "Riders sit the horse properly at a walk and at a gallop. A fallen hero now gets back up when revived.",
-    "Emotes: press G (or open the menu and choose Emotes) to wave, bow, cheer, clap, sit down, dance and more. Everyone nearby sees it. Sitting, kneeling and dancing last until you move.",
-    "Capes swing and trail behind you as you run, and move in the wind."
-   ]
-  },
-  {
-   "id": "2026-12-03-armour-sets",
-   "date": "2026-12-03",
-   "title": "Four new armour sets from level 5",
-   "items": [
-    "Four new armour sets now drop from level 5 monsters and up, and the Arena Smith sells them once you reach level 5: Bellflower (cloth), Nightjar (leather), Stonereach (mail) and Highmoor (plate). Each has a headpiece, chest, gloves, legs and boots.",
-    "Every set has its own look: Bellflower a tiara and a plum robe, Nightjar a bandit mask and black leather, Stonereach a mail coif under a nasal helm, Highmoor a sallet and blued plate.",
-    "A set chest also puts on the set's shoulder guards and belt, and set gloves add its bracers.",
-    "They are a little tougher than plain pieces of the same kind and ask for level 5. The old armour stays the look of lower-level gear.",
-    "A quiver now shows on your back beside your bow."
-   ]
-  },
-  {
-   "id": "2026-12-03-saved-look-saddle",
-   "date": "2026-12-03",
-   "title": "Your saved look, and riders sit in the saddle",
-   "items": [
-    "The new hero screen has a My saved look button when you have made a look in the dressing room or another game on this site: it brings back your body, face, hair, name and banner.",
-    "Your hero keeps their look with them, banner included, and your banner shows on your shield, cape and tabard in the world for everyone to see.",
-    "Making a hero hands their face, hair and banner back as your saved look, so the next game can use it.",
-    "Riders now sit down in the saddle and move with the horse, instead of floating above its back."
-   ]
-  },
-  {
-   "id": "2026-12-02-arena-fixes",
-   "date": "2026-12-02",
-   "title": "Arena fixes and easier camera turning on phones",
-   "items": [
-    "Starting an arena match always closes the Bracket Board, even when a friend starts it while you are reading.",
-    "Monsters from the far gates always come for you now, so no more waiting on one standing still across the sand. Any that get stuck are brought back into the fight.",
-    "When only a few enemies are left, each gets a marker showing how far away it is, and they show as red dots on the edge of the minimap.",
-    "On phones you can drag anywhere on the screen to turn the camera, including right beside and above the movement stick."
-   ]
-  },
-  {
-   "id": "2026-12-01-big-round",
-   "date": "2026-12-01",
-   "title": "Harder-hitting abilities, gear quests, smoother fights",
-   "items": [
-    "Abilities now hit much harder than a plain weapon swing: Cleave, Whirlwind and the rest are clearly worth pressing, Fireball does twice its old damage, and better weapons hit harder all round.",
-    "Pressing an ability while you're attacking fires it straight away. A spell that's at least three-quarters cast keeps going if you start moving.",
-    "Weapons deal damage when the blade actually lands, the killing blow shows its number, and Whirlwind's spin stays with you.",
-    "Holy damage hurts the undead 50% more. Every monster has its own weaknesses and resistances, shown on its target frame, and nothing is ever fully immune. Water elementals resist ice and burn easily.",
-    "Paladin spells call down glowing hammers and swords, and warriors slam with a ghostly axe.",
-    "Out of combat your weapons rest at your hip or on your back and come out when a fight starts. Press Z to draw or stow them on desktop.",
-    "Paladins find more sceptres, including holy Hallowed ones, and every weaponsmith keeps one in stock. Gear you don't have the training for goes back to your bag.",
-    "Rejoining a world no longer leaves your hero standing off to one side.",
-    "Quest givers' ! and ? marks now sit over their heads in the world, bolder and brighter, and walls and trees hide them.",
-    "The main story stands out with a crimson seal over the giver, in your tracker, quest log and on the map.",
-    "A closed road now tells you exactly what to do next, and new guards and scouts at the edge of each area can give you the next story quest and take it back.",
-    "Early side quests now give a full set of armour: pick plate, mail, leather or cloth for each piece. There's an early weapon choice too, and a new end-of-Act-3 quest with a pick of rare weapons.",
-    "Your action bar keeps its layout: your skills never move.",
-    "A defeated enemy's health frame clears right away.",
-    "Selling only asks before you part with something rare or better than what you wear, and you can turn the question off until you leave the shop.",
-    "The world map zooms and pans.",
-    "The Grand Arena is no longer hidden behind mist.",
-    "Camera tuning moved to Settings, under a new Developer mode.",
-    "Fights no longer freeze for a few seconds when you start casting or when monsters come into view.",
-    "Sheep, cows, bulls, deer, wild horses and raccoons are hand-painted now, and hens, rats and bats got a new, smoother look.",
-    "Town lamps glow and light the street around them when a storm darkens the sky.",
-    "Fallen leaves lie on the ground, even on hillsides, and rain no longer makes distant mountains shine like plastic.",
-    "Signposts are properly nailed together, the woodpile shelter has a real wooden roof, and cherry trees in bloom are all pink.",
-    "A house that showed up covered in leaves on some phones is back to stone.",
-    "The Locksmith is now the Shadow Tutor, and druid forms no longer explain that a bear is a real bear."
-   ]
-  },
-  {
-   "id": "2026-12-01-arena-chests",
-   "date": "2026-12-01",
-   "title": "Arena ladder fixed, chests open freely",
-   "items": [
-    "Beating an arena champion now marks them Beaten and opens the next rank straight away.",
-    "No more Revive button after you beat a champion.",
-    "A champion's first win lets you pick one of four rewards, with different kinds of weapon to choose from.",
-    "Locked chests are gone: every chest opens freely."
-   ]
-  },
-  {
-   "id": "2026-11-30-roads-roofs",
-   "date": "2026-11-30",
-   "title": "Town lanes that lead somewhere, roofs that fit together",
-   "items": [
-    "Three village lanes that used to stop in the grass now join up: Brook Lane in Crossbrook loops back to the Lark Road, Crossbrook's back lane runs on to the hideout trail, and Sawyer's Lane in Fernstead loops back to the Lark Road.",
-    "Houses built in a row share their side walls cleanly: the same height and roof line along the row, and no roof corner poking into the house next door.",
-    "Houses round a bend or across a lane keep enough room that their eaves, signs and awnings never touch."
-   ]
-  },
-  {
-   "id": "2026-11-30-scenery",
-   "date": "2026-11-30",
-   "title": "Camps, ruins, graves and village props redrawn",
-   "items": [
-    "The old bumpy scenery models are gone. Barrels, carts, street lamps, fences, fish racks, the upturned boat, sack piles and weapon racks now match the painted look of the village houses.",
-    "The ruins in the Thornmere Mire, the old graves and the standing stones are carved, weathered stone with moss on them.",
-    "Bandit and goblin camps (tents, banners, bedrolls, fires, barricades, cages, totems), the road markers, waystones and shrines are drawn with wood grain, weathered stone and woven canvas instead of flat colour.",
-    "Everything stands exactly where it stood before, so paths, fights and quests are unchanged. The chests, loot bags, stolen goods and respawn shrines keep their look for now."
-   ]
-  },
-  {
-   "id": "2026-11-30-spells",
-   "date": "2026-11-30",
-   "title": "Cleaner spell effects",
-   "items": [
-    "Chain Lightning and Storm Beam no longer leave a row of little glowing balls and rings along the bolt: you see the lightning itself, a flash at your hand and a hit on each target.",
-    "Whirlwind, Blade Dance, Fan of Knives, Knife Storm, Blood Storm, Rampage and Whirling Steel are now a real spin around you: blade trails circle you at waist height and dust and leaves are pulled in toward you, with far fewer sparks flying out.",
-    "Flame Wave, Wyrm's Breath and Arcane Blast only scorch the ground in front of you, no more ring of fire behind your back."
-   ]
-  },
-  {
-   "id": "2026-11-30-crowds",
-   "date": "2026-11-30",
-   "title": "No more walking through each other",
-   "items": [
-    "Boars, wolves and every other creature step round each other now instead of walking straight through, and a pack never piles into one spot.",
-    "Your called companions run ahead of you in a wedge while you travel, catch up quickly after a fight, and drop in behind you where the way is too narrow."
-   ]
-  },
-  {
-   "id": "2026-11-30-horse",
-   "date": "2026-11-30",
-   "title": "Riding the right way round",
-   "items": [
-    "Your horse faces forward now, and you sit in the saddle instead of floating above it facing its tail."
-   ]
-  },
-  {
-   "id": "2026-11-30-animal-walk",
-   "date": "2026-11-30",
-   "title": "Animals walk and run naturally",
-   "items": [
-    "Wolves, boars, bears, Old Scarback and mountain lions walk and run naturally now: each foot lands in the right order and stays planted on the ground, front legs no longer move together, and the back stays level instead of bending.",
-    "They trot, canter and gallop as they speed up, their heads nod with their steps, and they lean into turns.",
-    "The riding horse now faces the way it walks (it was built back to front), and you sit facing its head."
-   ]
-  },
-  {
-   "id": "2026-11-30-rain",
-   "date": "2026-11-30",
-   "title": "Better rain and storms",
-   "items": [
-    "Rain leans and gusts with the wind: you can see a gust sweep through the rain, and storms fall in heavier sheets with a curtain of rain blowing past and low mist on the ground.",
-    "Drops splash on the ground with little bursts of water, and rings ripple across the puddles.",
-    "The ground gets darker and shinier the longer it rains, and puddles fill the flat, low spots. On High graphics the puddles mirror the trees, houses and people round them; on Medium they show the sky; on Low (phones) the ground is wet and glossy with no mirror.",
-    "Trees drip under their crowns while they are wet, and their bark and leaves look darker and wet until they dry after the rain."
-   ]
-  },
-  {
-   "id": "2026-11-30-towns",
-   "date": "2026-11-30",
-   "title": "Roomier towns, a market square and Thornwatch's wall",
-   "items": [
-    "Every home now has a front garden: a picket fence, hedge or low stone wall along the lane, an open garden gate and a stone path up to the door, with flower beds and benches. Houses stand back from the road, with a fenced back yard behind them.",
-    "Alleys between houses are wide enough for a cart, and toward the edge of town the houses stand apart.",
-    "Larkford's square is a proper market square: paved with a stone kerb round it, the fountain in the middle, rows of striped market stalls and shops facing in. The Shopkeeper, the Weaver and the Locksmith now trade from stalls there.",
-    "The streets either side of Larkford's square are shopping streets, with counters, goods and striped awnings on the shop fronts.",
-    "Thornwatch is walled in stone, with towers along the wall and a gatehouse on every road in and out."
-   ]
-  },
-  {
-   "id": "2026-11-30-phone-memory",
-   "date": "2026-11-30",
-   "title": "Lighter on phones",
-   "items": [
-    "Phones use much less memory per character, so busy scenes with lots of people no longer risk closing the page."
-   ]
-  },
-  {
-   "id": "2026-11-30-trees-signs",
-   "date": "2026-11-30",
-   "title": "Brighter treetops and shop signs you can spot",
-   "items": [
-    "Tree crowns are lit like soft round leaf masses now: sunny tops stay bright and green, and shade falls underneath instead of dark blotches across the top. Woods are a lit green instead of a dark ceiling.",
-    "Shop signs hang well out from the wall on long iron brackets, each trade with its own board shape and colour, so you can find the baker or the alchemist from down the street."
-   ]
-  },
-  {
-   "id": "2026-11-30-chapters",
-   "date": "2026-11-30",
-   "title": "One clear road through the Vale, and a world map",
-   "items": [
-    "Brightwater Vale now opens one chapter at a time, like the chapters of a book: Larkford first, then the River Road, the Ford, the Old Hill, the Thornmere Gate, Thornmere and the Barrow Downs. Each new chapter opens when you finish the main quest that leads into it.",
-    "Land the story has not reached yet is closed. A wall of mist marks its edge, and the watch or the rangers turn you back with a word about what opens it.",
-    "A title card shows the chapter you are in when you arrive and each new one as it opens, with where to go next.",
-    "Side quests only appear once their part of the Vale is open, so nothing sends you somewhere you cannot go yet.",
-    "The road to Ashfield opens once the Barrow King is dealt with. The Grand Arena by Larkford is open at any time.",
-    "New World tab on the map (M): the whole road of the story on an inked parchment map, with every chapter, where you are and what to do next.",
-    "The map of the region you are in is now painted as an inked map too, with the closed chapters under fog."
-   ]
-  },
-  {
-   "id": "2026-11-30-trees",
-   "date": "2026-11-30",
-   "title": "New trees everywhere, and a Grass and foliage setting",
-   "items": [
-    "Every kind of tree now has its own leaves: oak leaves are lobed, birch leaves toothed, maples star-shaped, and pines, firs and spruces each have their own needles.",
-    "Oaks and other broadleaf trees split into thick limbs with separate masses of leaves, and old oaks have big roots. Firs and spruces end in a proper point.",
-    "More trees in the woods (about a third more), and more kinds: maple, beech, aspen, silver birch, gnarled oak, fir, larch and cedar. Ashfield finally has its own trees, with yews and grey old oaks round the graveyard.",
-    "Look for the elder oak at the heart of the Hartwood: a tree almost 60 m tall that stands over the whole wood.",
-    "Larkford and the other villages have more trees, blossom trees by the squares, apple, pear and plum trees in back yards, and roses, lilacs and hydrangeas by the fences.",
-    "Flowering and berry bushes, ferns, holly, heather and gorse grow through the countryside.",
-    "Trees now sway from the trunk in the wind instead of just their leaves wobbling. Leaves drift down from the trees around you, and old leaves carpet the ground under them.",
-    "Snow settles on the trees while it snows and melts away after.",
-    "New in Settings, Graphics: Grass and foliage (Sparse, Normal, Dense, Lush) sets how thick the grass, bushes and fallen leaves are."
-   ]
-  },
-  {
-   "id": "2026-11-29-classes",
-   "date": "2026-11-29",
-   "title": "Class points that are worth spending",
-   "items": [
-    "Every class point you had spent has come back, once, for free. The class trees were rebuilt, so choose again: a message on the Classes window says how many points came back.",
-    "Weapon and armour trainings no longer cost a point. Each one unlocks by itself when your class reaches its level (the tree says \"Unlocks at level 4\").",
-    "Passives now have ranks, like a classic skill tree: up to 5 ranks, one point a rank, a small step each (+6% fire damage, +4% critical chance, +12% critical damage a rank and so on). A new rank opens each class level. Every class has new passives from level 1 that match it, so there is always something to put a point into.",
-    "Spells have synergies: each one names one or two other parts of its tree that make it stronger for every point in them, such as Fireball growing with Fire Study and Ice Spikes. The spell's card shows the synergy with your own numbers.",
-    "Attack speed now really makes you swing faster. Until now, attack speed from passives, gear and songs was slowing weapon and bow attacks down."
-   ]
-  },
-  {
-   "id": "2026-11-29-casting",
-   "date": "2026-11-29",
-   "title": "Spells take time to cast",
-   "items": [
-    "Spells now take a moment to cast instead of going off at once: small ones like Fireball about half a second to most of a second, big ones like Meteor up to two seconds. A cast bar over your action bar fills as you cast, with the seconds left.",
-    "Because you stood still for it, a spell with a cast time hits harder: about +80% for a Fireball, double or more for the big ones. The spell's card shows the cast time and the extra in its numbers.",
-    "Moving or rolling stops a cast, and nothing is spent. Each hit you take while casting pushes the cast back a fifth of a second (up to 0.8 seconds a cast). Weapon blows, charges, leaps, shapes and battle cries stay instant.",
-    "Some spells are channelled: Chain Lightning, Drain Life and Blizzard keep striking, and the cleric's Heal keeps healing, only while you stand and keep channelling. Step away and the rest never comes. A channelled beam follows where you aim.",
-    "New passive for casters: Walking Cast. You can walk while casting and channelling at half your speed; its higher ranks (on the Mage tree) raise that to 70% and 90%. Mage, Pyromancer, Stormcaller, Warlock, Necromancer, Cleric, Shaman and Druid can learn it.",
-    "New gear roll \"of the Wanderer\" on staves, wands, boots and necklaces: walk while casting at a share of your speed, adding to Walking Cast."
-   ]
-  },
-  {
-   "id": "2026-11-29-enemies",
-   "date": "2026-11-29",
-   "title": "Tougher foes, fewer free rolls",
-   "items": [
-    "Dodging costs stamina: a full bar is three rolls. Use all three and you are winded (the bar turns red) until it fills right up again, so save a roll for the blow that matters.",
-    "Health no longer comes back by itself in a fight. Every hero now carries a Healing Draught: press Q (or the red flask by your action bar, above Attack on a phone) for a quarter of your health at once; then it needs half a minute before the next sip. Sips come back slowly once the fight is over, and all of them at a shrine.",
-    "Elite monsters: now and then a monster comes out bigger and tougher with one to three powers in its name, like a Fast Vampiric Bristleback Boar. Fast, Extra Strong, Fire Enchanted (burns you up close and bursts when it dies), Teleporting (blinks to you when you keep away), Shielded (a ward that soaks blows and comes back) and Vampiric (heals from what it hits). Pick one as your target to see what each power does, with its numbers. Elites drop better loot.",
-    "Goblin shamans, cultists and other casters now take a moment to cast their bolts. Hit them while they cast to stop the spell.",
-    "Skeleton warriors carry their shields for real: they block most of a weapon blow from the front. Step round them or roll past and hit them from the side or behind.",
-    "Skeleton archers keep their distance, backing off when you close in — but only for a moment, so stay on them.",
-    "Each region brings its own new trick: Brightwater Vale's casters, Thornmere's shield bearers, Ashfield's archers, and the Catacombs' elites, which come more often there with more powers."
-   ]
-  },
-  {
-   "id": "2026-11-29-combat",
-   "date": "2026-11-29",
-   "title": "No more running backwards",
-   "items": [
-    "Swinging a weapon or starting an ability slows you to half speed for half a second, and walking backwards is slower than walking forwards. Backing away while you swing no longer keeps a monster from ever reaching you.",
-    "Weapon swings only land on what is in front of you, and monsters now lunge forward a step as they strike, so hovering just past their reach does not work any more.",
-    "Ordinary monster blows no longer put a mark on the ground. Only the blows worth getting out of do: a heavy cleave, a charge down a line, a slam on the spot you stand on, a ring you are safe inside (step in close), arrows raining on a circle, and pools left on the ground that hurt every second. Each mark fills from the middle out and the blow lands the moment it reaches the edge, with a bright flash.",
-    "Each kind of monster has its own move: boars and orcs charge, road thugs cleave, crossbowmen take an aimed shot, bounty hunters throw a bola that holds you in place, goblin shamans and shrine cultists leave pools, hill ogres slam, earth elementals quake, skeleton archers loose a volley. Bosses mix two.",
-    "The arena brackets open one after another: win each bracket to open the next. Brackets you have already won stay open."
-   ]
-  },
-  {
-   "id": "2026-11-29-loot2",
-   "date": "2026-11-29",
-   "title": "Loot worth chasing",
-   "items": [
-    "Weapons roll real damage now: \"+35% enhanced damage\", \"Adds 3–7 fire damage\" (or frost that chills, lightning that swings wide, poison that eats over 3 seconds), attack speed, cast speed for wands and staves, armour piercing, crushing blows that take a fifth of a monster's health, open wounds that bleed, health and mana on every hit, knockback, slowing hits, and +1 rank to one class's spells. Rare and legendary weapons roll more of these, and bigger, and they grow with the item's level.",
-    "Weapon kinds feel different: daggers attack faster and crit more, maces can stun, axes make things bleed, spears reach further, swords crit harder, two-handers knock foes back, crossbows pierce armour and staves add spell damage. The card says what each one does.",
-    "18 unique items and 3 sets to find, with powers that change how you fight: a wand that splits Fireball into three, a greatsword whose Whirlwind and Charge leave burning ground, a hammer whose every 5th hit leaps as lightning, a crown that makes kills explode, a tome that sometimes casts your spell twice, and more. Elites, bosses and boss chests can drop them.",
-    "Every effect printed on an item now works in a fight. Health on a kill (\"of the Glutton\"), thorns, damage against the undead, bonus damage on low-health foes, mana on attack, bleed on a crit, faster cooldowns, \"of Haste\" attack speed and the rest used to do nothing. Two that could never work here (damage to fiends, fewer levels to wear) no longer appear, and old items no longer show them.",
-    "When you compare an item, the first line is now how much it changes your weapon damage per second, worked out from a short fight against a monster of your level, so you can see at a glance whether it is an upgrade."
-   ]
-  },
-  {
-   "id": "2026-11-29-trees",
-   "date": "2026-11-29",
-   "title": "Every tree its own bark",
-   "items": [
-    "Trees wear their own bark now: birches are white with dark marks, oaks have rough, furrowed bark, and dead trees are bare, silvered wood. Pines keep their own dark bark."
-   ]
-  },
-  {
-   "id": "2026-11-29-early",
-   "date": "2026-11-29",
-   "title": "A fairer early game",
-   "items": [
-    "Monsters above your level are fair now: one two levels up takes about a sixth less from your hits (it used to shrug off most of each blow), and hits you a little harder, not far harder. The Wraith Knight is a tough fight instead of a wall.",
-    "Mausoleum Hill in Ashfield moved back to the crypt gate and is levels 5-7, so the chapel yard and the other early quests no longer walk you past a level 8 wraith.",
-    "The Grand Arena is a building now, just south of Larkford by the road to the ford, in every world. Walk through its gate to fight; the road by the court's shrine brings you back. There is no separate arena world to make any more (old ones still open).",
-    "Questing levels you faster than the arena: more experience from quests (far more from the first ones), more from monsters out in the world, a bit more quest gold, and three new early quests on the roads round Larkford. Arena kills give less experience.",
-    "On a phone, the menu's Talents (and every other) button now opens its window before the menu closes; if a window ever fails to open, the menu stays and tells you instead of just closing."
-   ]
-  },
-  {
-   "id": "2026-11-29-towns",
-   "date": "2026-11-29",
-   "title": "Towns rebuilt",
-   "items": [
-    "Larkford's inn, smithy, stable, watch tower and the Elder's house are rebuilt from the town's own stone and timber, with no holes or lopsided walls. Larkford also has a chapel behind the shrine and a water mill with a turning wheel on the river bank. Thornwatch, Ashfield and the lone huts and towers out in the country are rebuilt the same way.",
-    "Every town has its own look now. Crossbrook is a thatched farming village, Thornwatch a stone outpost with slate roofs, and Fernstead a hamlet of dark log cabins. Larkford looks as it did.",
-    "About a third of the houses are now single-storey cottages, workshops and long houses.",
-    "Every farm has an open gate where its fence comes nearest the road, a worn track out to that road, and a hay store by the gate. The roadside camp that had ended up inside the north fields has moved out.",
-    "Fixed the flickering patches at the ends of every bridge: the ground no longer shows through the planks and paving."
-   ]
-  },
-  {
-   "id": "2026-11-29-monsters",
-   "date": "2026-11-29",
-   "title": "New monster models",
-   "items": [
-    "Ashfield and the Catacombs have their own monsters now: real skeleton archers with bows, shambling zombies, armed skeletons for the named dead, a robed Sexton, and new looks for the grave robber and Rook Varrow. Before, they borrowed other monsters' bodies.",
-    "The hill ogre is a real ogre at last: a full metre taller than you, swinging a spiked club. Redtusk is a proper orc with an axe.",
-    "Goblin shamans, cultists, root callers, the marsh hag and other spellcasters now throw glowing spell bolts in their magic's colour (green for nature, purple for shadow…) and play a casting move. They no longer shoot arrows."
-   ]
-  },
-  {
-   "id": "2026-11-28-loot",
-   "date": "2026-11-28",
-   "title": "Better loot",
-   "items": [
-    "Monsters drop much more: a level 1 bandit now carries about 10 gold (it was 2-7), more at higher levels, and about one kill in three drops a piece of gear. Named monsters and bosses always drop gear.",
-    "Each kind of monster has its own loot. Animals leave pelts, tusks, claws and meat, goblins leave ears, the dead leave bone dust and grave trinkets, spirits leave shards. Sell them at any shop for their full value. They stack in your bag.",
-    "Bodies and chests glow in the colour of the best item inside (white, blue, yellow, orange), and the rarer finds send up a beam. The Search / Open prompt takes the same colour. Bodies with only gold or goods do not glow.",
-    "Chests hold more gold too.",
-    "Gear \"of Fortune\" and \"of the Plunderer\" now really gives more gold from every kill.",
-    "Magic-find gear now really finds rarer items, and more-experience gear now really gives more experience per kill.",
-    "Dying no longer costs any gold. Waking at a shrine only wears your gear a little, which a smith repairs.",
-    "Sold something by mistake? Shops now keep what you sold under \"Sold this visit\". Buy it back for exactly what they paid you, until you close the shop or walk away.",
-    "Arena rewards show each item's rarity colour, with a count over the icons, like \"2 magic · 1 rare\".",
-    "Item cards are shorter: a piece you cannot wear now just says \"Requires Plate armour training\" or \"Requires 15 Strength\", without repeating its name.",
-    "Underlined words in cards (Plate armour, Strength, Fire, Rare, Block chance and more) open a small card of their own: hover them with the mouse, tap them, or press A on a controller. A training's card says where to learn it and whether you have it.",
-    "The \"How it's worked out\" sums on spell and item cards are now hidden unless you turn on Settings → Game → Advanced tooltips.",
-    "Hold an action bar button for half a second to open the spellbook on that spell with its full card. A quick tap still casts it."
-   ]
-  },
-  {
-   "id": "2026-11-28-run",
-   "date": "2026-11-28",
-   "title": "Monsters run",
-   "items": [
-    "Every monster now runs after you when it gives chase, and runs when it flees, instead of walking. It is still a little slower than you, so you can pull away.",
-    "The arena's start sound is now a single heavy drum hit: no horn, no fanfare. A win gets the crowd's roar.",
-    "Arena monsters hit a little softer to make up for catching you sooner."
-   ]
-  },
-  {
-   "id": "2026-11-28-arena",
-   "date": "2026-11-28",
-   "title": "A faster, louder arena",
-   "items": [
-    "Every wave now bursts out of the gates all at once, with about twice as many monsters, each a little weaker. Breathers are 5 seconds and wash off poison and bleeding and make your abilities ready again. A whole match takes about 2 to 3 minutes.",
-    "The arena has four gates: yours, the West and East Gates, and the Champions' Gate. Gold arrows no longer point at the gates. They only point at enemies you can't see.",
-    "No more reward chests. Win, then hand in to the Arena Master. A ? over his head and a line in your quest list show you where. Every reward still waiting opens in one window.",
-    "Rewards look like the shop: your items as icons. Tap one to read its card, then take it, or press Take all.",
-    "Press E (your use key) in a loot window or the reward window to take everything.",
-    "New arena sounds: a war horn and rattling portcullis chains for each wave, a drum as a breather ends, the crowd roaring for bosses and wins and groaning when you fall, and a crowd murmuring all around you. The old fanfare is gone from every game.",
-    "The dark marks on the ground by the board, left where the old chests stood, are gone.",
-    "Fuller trees: oaks spread into broad domes with branches showing under the crown, every tree and every leaf clump has its own shade of green, and pines and firs are full cones of soft needle pads right to the tip.",
-    "Bridges are rebuilt from painted wood and stone, with railings and trestles, and wooden cabins no longer show big dark door-plank walls."
-   ]
-  },
-  {
-   "id": "2026-11-28-reports",
-   "date": "2026-11-28",
-   "title": "Your arena reports: smoother, fairer, clearer",
-   "items": [
-    "No more freezing when people appear: a second-long hitch every time a townsperson came into view (worst in the arena court) is gone.",
-    "Arena: 10 seconds between waves, and monsters drop nothing mid-match. The reward chest at the end holds it all instead, with more gold and one more item.",
-    "Enemies play their full death fall before fading, and a body that still holds loot leaves a small sack you can search.",
-    "Armed monsters carry their weapons: the Bandit Chief has his axe and shield back.",
-    "Charge stops at the first enemy in your path and keeps it in front of you. Teleport is a real blink that lands exactly on your marker. Attacking or casting something else cancels a spell you were aiming.",
-    "Druid shapes come with their own abilities. Wolf: Rend and Howl. Bear: Maul and Stomp. Cat: Rake and Spring. Wolf bleeds stack up to 5. Grove wolves spread round their target and face what they bite.",
-    "The starting staff swings slower but each hit is stronger, so it does the same damage over time.",
-    "Firefox: the screen no longer goes black when you attack on High graphics.",
-    "Levelling up is just the class pick now. Attribute points wait on your Character sheet until you spend them, and a red count on the menu button shows what you can spend.",
-    "Respeccing no longer blocks your next class pick, and a weapon training you already have from another class shows as known so you don't pay for it twice.",
-    "Class cards show every future ability, weapon and armour with the level it opens at, and you can see which classes can use sceptres.",
-    "No more repeated lines in tooltips and the Level up window.",
-    "House walls, porches and overhangs no longer flicker where pieces meet."
-   ]
-  },
-  {
-   "id": "2026-11-27-icons",
-   "date": "2026-11-27",
-   "title": "New painted icons",
-   "items": [
-    "Every spell has a new hand-painted icon in a thin frame in your class's colour, so a mage's spells and a warrior's look different at a glance. Fireball is a fireball now, not a snowflake.",
-    "Passive abilities look like soft badges with no frame, so you can tell them apart from things you press.",
-    "Items in your bag, the shops and the loot windows have their own painted pictures in square frames coloured by rarity: grey, blue, yellow, orange. Things you cannot use yet carry a small red badge.",
-    "Icons sit centred in their slots on phones too."
-   ]
-  },
-  {
-   "id": "2026-11-27-regions",
-   "date": "2026-11-27",
-   "title": "Ashfield, the Catacombs, and a world of regions",
-   "items": [
-    "The world now has regions, each with its own level range. Walk to the end of the Lark Road east of the Vale and you can travel to Ashfield. A loading screen shows where you are going.",
-    "Ashfield (levels 3-8): a lantern-lit hamlet at a crossroads with six new quests, and a huge walled cemetery in the fog. Every gravestone has a name. Some graves are open: dig in for coins and rings, but sometimes a skeleton, or someone with a name, climbs out.",
-    "The Catacombs (levels 6-8), under the Mausoleum Hill: ossuaries, enormous halls of columns where goblins have dug in, a troll, and the Deep King on his throne. Monsters only notice you when they can see you, so walls and pillars hide you.",
-    "Brightwater Vale is now levels 1-5 from end to end, and you level up faster early on. The whole Vale story takes you to about level 6, ready for Ashfield.",
-    "XP works like other online RPGs: monsters 5 or more levels below you give nothing, ones above you give up to 25% more. In a group everyone gets the full XP, so a high-level friend can help you along.",
-    "Shrines you find work as waypoints between regions: travel from any shrine to any shrine your world has found.",
-    "The map (M) opens on Places: every region, town and waypoint, sorted by level, with how to get there if you have not found it yet. The region map is the second tab.",
-    "Quest waypoints: the quest you mark gets a gold diamond on the minimap and the map, and a marker in the world with its distance. If it is in another region, it points to the road that leads there.",
-    "The quest tracker shows up to three quests with their region, step and distance, on phones too. Tap one to mark it.",
-    "Goblins, boars, wolves, bears and other monsters that looked tiny are now the size they should be.",
-    "On phones the Use button is now a small round button above Dodge with one word (Talk, Open, Travel…), only when something is in reach.",
-    "The arena panel is see-through, and the waves show as symbols: a tick for waves beaten, a skull for the brute wave and a crown for the boss.",
-    "The place name under the minimap fits on one line on phones.",
-    "Menus that cover nearly the whole screen now open full screen, and spell pictures in lists are round and centred again."
-   ]
-  },
-  {
-   "id": "2026-11-27-gear",
-   "date": "2026-11-27",
-   "title": "Gear that is worth finding",
-   "items": [
-    "Better gear is much better now. A weapon or armour piece from tougher monsters has a stronger base: about 12% more damage (10% more armour) for every item level.",
-    "Blue, yellow and orange items roll extra power on top: Magic +20-40%, Rare +45-75%, Legendary +80-120% damage or armour, shown as its own line on the card (\"+38% enhanced damage\").",
-    "A rare is never weaker than the same plain item any more.",
-    "Names show the step up: Steel, Tempered and Masterwork weapons and mail; Tanned and Hardened leather; Woven and Silk cloth.",
-    "Your starting weapon no longer grows with your level, so finding and buying upgrades is how you get stronger. Blues and yellows also drop a little more often.",
-    "Plate armour no longer drops before item level 4 (the mail version of the piece drops instead), so early finds are gear you can wear.",
-    "The Take button in a loot window works again.",
-    "The arena shows only your own reward chests by the board, and each one opens.",
-    "The points-left bubble in the Classes window counts down the moment you learn something.",
-    "Spears look like spears.",
-    "The flickering walls by the arena's Heroes' Gate are fixed."
-   ]
-  },
-  {
-   "id": "2026-11-26-world-feel",
-   "date": "2026-11-26",
-   "title": "Weather, a fairer start, dodging that works, and a camera you can tune",
-   "items": [
-    "Weather: clear skies, clouds, rain, fog and thunderstorms with lightning that lights the ground and thunder that rolls in late. Everyone in a world sees the same sky; the Thornmere Wilds are wetter and stormier than the Vale. Puddles grow in the rain.",
-    "Trees, grass and rain sway together in one wind, from a calm breeze to a storm that bends the forest.",
-    "A Look setting in Settings → Graphics: Classic (as before), Vivid, Cinematic, Moody or your own. Light shafts, softer longer shadows, shining water with foam at the shore, a richer sky and a wet look in the rain. Each effect says what it costs on a phone.",
-    "Dodging works: a monster's big blow now shows a red mark and lands exactly where the mark is, so a roll out of it is safe. Ordinary blows are quick, softer and have no mark.",
-    "A gentler start: monsters of levels 1-4 have less health and hit a little softer, and a new hero starts with more health.",
-    "\"Miss\" only shows when a blow was aimed at someone, not every time you swing at the air.",
-    "Weapon swings leave a trail along the blade: a bright steel streak with sparks for swords and daggers, a heavier trail with dust for axes and maces. Arrows fly as real arrows, and a monster's big blow cracks the ground.",
-    "Towns look better: painted walls, timber, stone and roofs, window boxes, shutters, shop signs, balconies, porches, ivy, lanterns and chimneys.",
-    "The stone bridges stand higher over the water and the Troll Bridge reaches further onto the banks.",
-    "Tune camera in the ☰ menu: move the camera's height, side offset, how far ahead it looks and more while you play, and send your numbers to us.",
-    "Send a lag report in the ☰ menu: if the game stutters, it shows what the last two minutes looked like and sends the details so we can fix it."
-   ]
-  },
-  {
-   "id": "2026-11-26-arena",
-   "date": "2026-11-26",
-   "title": "The Arena: waves, reward chests and champions",
-   "items": [
-    "New arena on the world list: a great arena of its own, with a court of shops outside its gates. Share its code like a world; up to 10 heroes.",
-    "Pick a bracket on the board by your level (1-2 up to 9-10) and fight five waves through four gates: a brute in wave 3, a boss in wave 5, a short breather between them. A level-1 hero can start; brackets above you are marked hard, never locked.",
-    "Win and a reward chest waits for each of you in the court: gear of the bracket's level and gold. The first win of a bracket adds a piece and a magic one for sure.",
-    "Ten champions, rank 10 to the Grand Champion, fight like heroes: their own abilities, rolls and a red mark before every big blow. Beat one for their unique item and a title shown with your name.",
-    "Your hero is the same everywhere: levels, gold, gear and titles from the arena come with you into your worlds."
-   ]
-  },
-  {
-   "id": "2026-11-26-combat",
-   "date": "2026-11-26",
-   "title": "Combat rebuilt: big spells, knockdowns, new class trees",
-   "items": [
-    "Every class tree is new: no more paths, several choices at every level, and every icon is one pick. Stronger ranks of a spell (Cleave II, Cleave III) are their own icons further down the tree.",
-    "Each weapon and armour kind is its own training (Sword, Axe, Mace, Two-Handed, Wand, Plate…), and a weapon Mastery gives +25% damage with that weapon. Passives and talents give big numbers now: +25%, not +2%.",
-    "Abilities are areas: novas round you, cones, lines, circles on the ground, leaps and charges. Big ones throw enemies through the air and knock them flat. Warrior Ground Slam flattens everything round you.",
-    "The Mage starts with Fireball: a huge spinning ball trailing embers that explodes and throws everything near it.",
-    "Every spell and attack looks about three times bigger, at its real size, with a swing or cast the moment you press the key — and phones now get the full effects.",
-    "Wands never fire a plain single bolt any more: every wand fans, chains, bursts, sprays a cone, rings or leaves burning ground.",
-    "Enemies wind up before every blow (a red mark on the ground) so you can roll out of the way. The dodge roll is longer and snappier.",
-    "Monsters come alone or in twos now, not packs of five, and fights are rebalanced so one-on-one is a fair fight.",
-    "Trees are drawn properly on every setting, and their lowest branches sit above the camera so they no longer hide enemies.",
-    "The phone Use button is gone (the prompt on screen does the same), and menus no longer open a tooltip on their own.",
-    "Your character keeps their levels: old class points come back to spend on the new trees."
-   ]
-  },
-  {
-   "id": "2026-11-25-smooth",
-   "date": "2026-11-25",
-   "title": "Smoother towns",
-   "items": [
-    "Walking into a busy town no longer freezes the game for a moment: townsfolk are dressed and given their faces far faster (most noticeable on phones and older computers)."
-   ]
-  },
-  {
-   "id": "2026-11-25-roomier",
-   "date": "2026-11-25",
-   "title": "Room to breathe",
-   "items": [
-    "Towns have wider streets, houses stand back a little from the road, every house outside the very middle has its own fenced yard, and the edge of town spreads out. No more houses standing in the corn.",
-    "Peaceful animals (deer, sheep, cows, horses, hens, raccoons) show no name or health bar until you target or hurt them.",
-    "Shields block by themselves: a chance to stop part of a blow from the front, shown on your sheet and on the shield. The block button is gone.",
-    "No more run button: everyone walks about 15% faster. On phones the Attack, Dodge and Use buttons are bigger.",
-    "Levelling up: tap a skill to read everything about it first; a separate button spends the point.",
-    "Bridges are built properly now, and the invisible wall at the end of the Lark Bridge is gone.",
-    "Fixed: trees and rocks that blocked you but were not drawn on lower graphics settings; dark patches on the sides of timber houses.",
-    "The \"Rate this game\" option is gone."
-   ]
-  },
-  {
-   "id": "2026-11-25-wildlife",
-   "date": "2026-11-25",
-   "title": "A wilder world",
-   "items": [
-    "Wildlife everywhere: deer herds in the meadows and woods, wild horses on the downs, raccoons on the riverbanks, bats round the haunted places, more wolves and boars, and cows, a bull, sheep and hens round Larkford.",
-    "Animals and monsters no longer stand still: they wander and graze round their home until something catches their eye. Deer, horses, sheep, hens and raccoons run from you; cows and the bull only fight if you hit them.",
-    "Rats in the mill and the corn fields, for a first easy fight.",
-    "Big camps are split into small groups you can take one at a time; the Goblin Warren now has two outer pickets, the shamans' fire and the warchief at the back, and they notice you from closer.",
-    "Two new hamlets on the Lark Road, Crossbrook in the vale and Fernstead in the Wilds, and travellers walking the roads between them.",
-    "Looting: opening one body opens every body of yours close by in the same window; Take all and Take gold sweep them all, and the window closes itself when everything is taken.",
-    "Rings and amulets never ask for a level.",
-    "Animals that will not start a fight (deer, horses, sheep, hens, raccoons, cows, the bull) have a yellow name and bar; enemies stay red."
-   ]
-  },
-  {
-   "id": "2026-11-25-towns",
-   "date": "2026-11-25",
-   "title": "Living towns",
-   "items": [
-    "Larkford is a real town now: tall timber, stone and plaster houses packed shoulder to shoulder along a high street, a ring lane, West Street up the hill and narrow alleys, every house its own colours.",
-    "The town follows its hill: houses stand on stone footings with steps up to their doors, and the square, the shrine yard and the tower terrace are level terraces with walls round them.",
-    "Back yards behind the houses, with fences, hedges and low walls, woodpiles, crates and vegetable beds. Big trees stand in the open ground between the houses.",
-    "A market square with stalls, a fountain and benches; lamps along every street; shops with awnings, banners and goods at the door; smoke from the chimneys.",
-    "Villagers walk the streets, stop at the stalls and the fountain and go in and out of doors. They are just villagers: you cannot talk to them.",
-    "Townspeople work at their own spot: the shopkeeper behind the stall, the blacksmith at the anvil, the innkeeper at the inn door, trainers drilling at the training yard. They turn to you when you come close.",
-    "People are called by their job (the Blacksmith, the Shopkeeper, the Innkeeper…); only the people of the main story keep their names.",
-    "Thornwatch has log cabins along its lanes, yards and trees.",
-    "Shops: tapping or clicking an item shows its details first; a separate Buy or Sell button does the trade.",
-    "Enchanting moved to your own Trade skills window (K, or the ☰ menu): break items to learn enchantments and put them on your gear anywhere outside a fight. Shrines no longer do it. Repairs also show the item first, then a Repair button.",
-    "Phones: your first ability button works again (an invisible camera-drag area was covering it).",
-    "Picking an item in your bag shows everything about it: what it does with its numbers, each requirement next to what you have, and how it compares with what you wear.",
-    "Gear now asks mostly for attributes and training instead of level: leather wants Dexterity or Wisdom, mail Strength or Constitution, plate Strength, swords Strength or Dexterity, staves and tomes Intelligence or Wisdom, a little more on better pieces. Only rare and better items still ask for a level, and well below their own."
-   ]
-  },
-  {
-   "id": "2026-11-24-environment",
-   "date": "2026-11-24",
-   "title": "Air, light and life",
-   "items": [
-    "A warm late-afternoon sun with long shadows, and the sky itself now lights the world, so armour and water pick up its blue.",
-    "Soft cloud shadows drift across the land, a thin mist gathers in the river bottoms, and far hills rise beyond the haze.",
-    "Woods have an understory: bushes at the feet of trees, and saplings and shrubs where a wood thins into meadow. Leaves glow when the sun shines through them.",
-    "Leaf litter darkens the ground under trees, and the grass has yellower and deeper-green patches.",
-    "Smoke rises from chimneys, leaves drift down from the trees near you, dust floats in the light, birds wheel overhead and butterflies flit over the meadows.",
-    "You can hear where you are: birdsong in the woods, bustle in town, frogs by the marsh, wind in the open.",
-    "Rivers ripple and catch the sky. Buildings and props sit into the ground instead of floating on it.",
-    "On computers, a light colour grade and a soft glow on the brightest things; High graphics adds soft shade where things meet the ground and longer shadows.",
-    "Graphics quality is picked for your device on your first visit, and steps down once by itself if the game runs slowly (your own choice in Settings always stays)."
-   ]
-  },
-  {
-   "id": "2026-11-24-tap-trees",
-   "date": "2026-11-24",
-   "title": "Tap the world, fuller forests",
-   "items": [
-    "On a phone, tap a person to talk, tap a fallen enemy's remains to search them, tap a chest or a shrine to open it. If it's too far, your hero walks over first.",
-    "With a free mouse on a computer, clicking a person, remains, a chest or a shrine does the same.",
-    "\"Wake at the shrine\" works on phones when you fall (the button was hidden under the screen's look area).",
-    "The \"Talk to…\" / \"Search…\" prompt is a button you can tap. On phones it sits above your action buttons, out of the way of what's in front of you.",
-    "Making a hero is now four pages: your look, then your class with its whole skill tree to explore, then your background, then your attributes with the health, mana and damage you'll start with.",
-    "Trees have full, round crowns of big leaves, and pines are soft needle tiers, near and far and on every graphics setting. They used to be a few huge flat leaves on low graphics.",
-    "Phones: the Attack button looks like one, empty spell slots no longer fill two rows, and button hints say Tap instead of keyboard keys."
-   ]
-  },
-  {
-   "id": "2026-11-24-world",
-   "date": "2026-11-24",
-   "title": "A world worth walking",
-   "items": [
-    "The trees are giants now: oaks, birches and pines tower 20 to 30 metres over you, and the old ancient oaks and great spruces deep in the woods reach past 40.",
-    "Every camp, shrine, ruin, grave, wall and chest is a real piece of the world: tents and banners, glowing shrines, carved standing stones, iron-banded chests that look as rich as what's inside.",
-    "Towns have cobbled squares and streets, worn dirt roads lead between them, and the fields are planted in strips of wheat, cabbage, pumpkins and more behind split-rail fences.",
-    "The ground has grass that sways, the sky has a sun and drifting clouds, and the light is warmer.",
-    "You can swim: wade into a river and swim across, then climb out on the far bank. (Your horse won't follow you in.)",
-    "Dodging is a quick dash the way you're moving, or toward your crosshair when you stand still, with no jump back.",
-    "The townsfolk are all properly dressed people now, and the camera stays in front of walls and trees.",
-    "Windows keep their place: the class tree, your bag and your talents no longer jump back to the start while open."
-   ]
-  },
-  {
-   "id": "2026-11-24-casters",
-   "date": "2026-11-24",
-   "title": "Wands with a will of their own",
-   "items": [
-    "Every wand now has its own attack: a straight bolt, a bursting one, a fan of three, a bolt that jumps between enemies, one that turns to follow, a slow heavy one, a cone, a beam, a ring around you, a lobbed blast, a forking bolt, a shielding bolt, or one that leaves the ground burning.",
-    "Tomes attack too, slower and harder: a Rune drawn on the ground, a Column of light, a Gale, or a Brand that scorches where it lands.",
-    "Staves cast their element's spell (a cone, a ring, a wave, a lobbed flask, a chain, or burning ground), or a Lance, or an Aegis Ring that shields you and your friends.",
-    "Sceptres swing in melee and hit with their element instead of steel.",
-    "An orb or focus in your off hand adds to a wand, tome or sceptre: an echo of every fourth attack, a burst round the enemy you hit, a shield, or mana back. A tome in the off hand echoes too.",
-    "Each item's card says exactly what its attack does, with your own damage numbers. Look out for the Wand of the Ninth Star and other named pieces from bosses, and the tome from The Lost Tome."
-   ]
-  },
-  {
-   "id": "2026-11-23",
-   "date": "2026-11-23",
-   "title": "The first oath",
-   "items": [
-    "Brightwater Vale and Thornmere Wilds are open: two regions, two towns, camps, shrines and 23 quests.",
-    "Make a hero, then pick a class every time you level up — mix as many as you like.",
-    "Play alone or with up to 10 friends in a world that remembers what you did together.",
-    "Every corpse and chest has its own loot for each player, and gold has to be picked up.",
-    "Aim attacks and spells from over the shoulder; ground spells show where they will land.",
-    "Works with mouse and keyboard, a controller, or a phone."
-   ]
-  }
- ]
+  "entries": [
+    {
+      "id": "2026-12-09-clothing-tiers",
+      "date": "2026-12-09",
+      "title": "Clothes from plain to splendid",
+      "items": [
+        "Townsfolk now dress to match how well off they are: beggars in patched homespun, traders in dyed wool, merchants in buttoned coats, nobles in velvet, brocade and gold.",
+        "The wardrobe lists everyday clothes by quality, from Plain to Splendid, with new hats, belts and capes that get fancier at each step."
+      ]
+    },
+    {
+      "id": "2026-12-07-lighter-town",
+      "date": "2026-12-07",
+      "title": "Lighter towns on Medium, and capes that flutter far away",
+      "items": [
+        "On Medium graphics only the few people nearest you are drawn in full detail at once; the rest of a busy square use their lighter faraway look a little sooner. Anyone standing close to you always keeps their full look.",
+        "On Medium the sun's shadows are redrawn every other frame, which takes noticeably less work from your graphics card. Buildings, trees and fields look the same; a running person's shadow moves a touch less smoothly.",
+        "People in the distance no longer look frozen: their capes, cloaks and long hair trail behind them as they run and swing when they stop or turn."
+      ]
+    },
+    {
+      "id": "2026-12-06-lighter-forests",
+      "date": "2026-12-06",
+      "title": "Smoother woods on Medium and Low",
+      "items": [
+        "Trees behind you or out of sight are no longer drawn, and trees far away are drawn as a lighter copy of themselves — the same shape and colour, with fewer leaf bunches. Up close nothing changes.",
+        "Small bushes and saplings far in the distance drop out of the picture sooner; big trees still reach the horizon.",
+        "Only trees whose shadows you can actually see cast them, and the fallen leaves under the trees are drawn only near you.",
+        "Medium graphics take about a fifth less work from your graphics card in Larkford and the Vale, High about a sixth to a quarter less, and Low is lighter too, so mid-range PCs run cooler and steadier."
+      ]
+    },
+    {
+      "id": "2026-12-06-touch",
+      "date": "2026-12-06",
+      "title": "Steadier touch on phones",
+      "items": [
+        "On an iPhone, a long press no longer turns the screen blue or opens the copy menu, so your hero keeps moving while you hold the stick.",
+        "A quick double tap no longer zooms the page in, and if the page ever ends up zoomed it springs back on its own."
+      ]
+    },
+    {
+      "id": "2026-12-06-face-variety",
+      "date": "2026-12-06",
+      "title": "More faces: paint, marks, lips, eyes and age",
+      "items": [
+        "Wear up to three face marks at once — freckles with a scar and a beauty mark, say. Marks that would clash (freckles and freckles over the nose) swap for each other.",
+        "Eight face paint and tattoo designs — twin stripes, dot arcs, an eye band, a leaf, chin lines, a brow sigil, a half mask and chevrons — in eight colours.",
+        "Lip colour, from natural shades to bold crimson, black or blue, and eye paint: liner, winged liner, shadow, or liner and shadow, in eight colours.",
+        "Age: fine lines, or older — deeper lines, grey at the temples and grey flecks in the beard.",
+        "All of it is in the hero creator's Face tab and in Change your look, and everyone near you sees it.",
+        "Faraway heroes' long hair and beards now settle down instead of swinging, which keeps busy towns smoother on phones; up close they swing as before.",
+        "Long hair beside the trail cap's ear flaps shows fewer gaps while you walk."
+      ]
+    },
+    {
+      "id": "2026-12-06-beards-hair-extras",
+      "date": "2026-12-06",
+      "title": "Real beards and hair extras",
+      "items": [
+        "Beards now have real body: they stand out from the face, hang below the chin and follow the head while you talk, drink, fight and run, in the same colour as your hair.",
+        "Eight new beards and moustaches: short boxed, long full beard, forked beard, braided beard, chin strap, pointed goatee, handlebar moustache and side whiskers. Long, forked and braided beards swing as you move.",
+        "New hair extras in Change your look and in the hero creator (Hair tab): a ribbon, hair beads, a flower, a headband or braid rings, in eight colours. Everyone near you sees them.",
+        "A closed helmet or a mask hides the beard; a hood, mail coif or open helmet leaves it showing without poking through. Hair extras hide under hats that cover them.",
+        "Beards are no longer cleared when you save a woman's look in Change your look: anyone may wear one."
+      ]
+    },
+    {
+      "id": "2026-12-06-town-clothes",
+      "date": "2026-12-06",
+      "title": "Town clothes, and townspeople dressed for their work",
+      "items": [
+        "The people you know in town now dress for their job: the Blacksmith in a leather apron and skullcap, the Innkeeper in an apron, the Minstrel in a bard's doublet, the Fisher in a knitted sweater, the Tower Mage in a scholar's gown, and so on. Each one always wears the same clothes, for you and for everyone else in your world.",
+        "The Watch, the rangers and the fighting teachers keep their armour.",
+        "New in Change your look (Menu, or the mirror at the inn): a Town clothes tab. Pick any of 37 outfits, from a gardener's smock to a noble's gown, choose a colour and a hat, then switch between Show armour and Town clothes whenever you like.",
+        "Town clothes are only a look: your armour still protects you, your weapons stay in your hands, and everyone near you sees what you wear. The switch is also in Settings, next to Show helmet and Show cape.",
+        "Long hair under a helmet with a low brim no longer shows holes just under the brim while you run, and a wolf cut under a hat falls straight instead of flaring out at the ends."
+      ]
+    },
+    {
+      "id": "2026-12-05-far-people-hair-hats",
+      "date": "2026-12-05",
+      "title": "Busy towns run lighter, and hair shows under hats",
+      "items": [
+        "People farther than about 30 metres are now drawn in a lighter way: the whole person in one go instead of a dozen pieces. A busy town like Larkford takes about a tenth less work for the graphics card on Medium, and up close everyone looks exactly as before.",
+        "The change is a quick fade, not a jump, and it waits a few steps before switching back, so walking past someone never makes them flicker.",
+        "Hair under hats, helmets and hoods now looks like real hair: a bob or long hair hangs out from under the brim at the back and sides instead of folding into a flap at the cheek, and short haircuts show their hair at the nape."
+      ]
+    },
+    {
+      "id": "2026-12-05-two-blades-knives",
+      "date": "2026-12-05",
+      "title": "Two blades at a sensible pace, and Fan of Knives throws real knives",
+      "items": [
+        "Fighting with a weapon in each hand no longer whirls at a blur. Your hands now take turns: right, then left, about two blows a second with two daggers, each blow with its own swing.",
+        "Each hand still swings at its own weapon's speed and the off hand hits for 60% of its weapon, like classic adventure games. A slower blow hits harder, so two blades deal about the same damage a second as a two-handed weapon.",
+        "Fan of Knives now throws a ring of twelve spinning knives out from your rogue. They fly to the edge of the ability's reach, hit what is inside it, and you hear them whirl off and thud home."
+      ]
+    },
+    {
+      "id": "2026-12-05-runs-cooler",
+      "date": "2026-12-05",
+      "title": "Runs cooler: frame-rate limit, render scale, smarter default graphics",
+      "items": [
+        "A new Frame rate limit in Settings, Graphics: 30, 60 (the default), 120 or Unlimited. Fast 144 Hz and 240 Hz screens no longer make the graphics card draw as fast as it can, so fans stay quiet.",
+        "The game draws far fewer frames while its tab is hidden, while you are in another window, and while a full window (bag, map, settings) covers the world.",
+        "A new Render scale setting: Auto, or 100% down to 50% of the screen's pixels. On Auto, Low and Medium no longer draw extra pixels on high-resolution computer screens.",
+        "On your first visit the game measures your graphics card for a moment and starts at a setting it can run comfortably. If the game keeps running slowly it lowers the graphics by itself and tells you; if your card has lots of room it raises them at the next loading screen. Your own choice in Settings is never changed.",
+        "Lighter on every setting: people and monsters cost far less to draw (dungeons now take about half the work), and High draws its soft shading where things meet the ground without drawing the whole world twice, so High costs about half as much as before with the same look."
+      ]
+    },
+    {
+      "id": "2026-12-05-ground-cover",
+      "date": "2026-12-05",
+      "title": "Meadows that go on to the horizon",
+      "items": [
+        "The grass is now a mix of hand-painted plants: short and tall grass, wispy grass, seed heads, white, yellow, purple and red wildflowers, clover and broad leaves in the meadows, ferns in the woods, reeds and sedge in the marsh.",
+        "Grass no longer stops in a circle round you. It is thick close by, then thins out gradually, with tall stalks and big clumps still standing far away, and the ground beneath is painted in the same colours, so meadows run on to the hills.",
+        "Patches of the land are greener or more golden, the plants and the ground alike. Everything sways in the same wind, and turns straw-yellow in a drought.",
+        "Settings, Graphics, Grass and foliage still sets how thick it grows; phones draw a lighter version."
+      ]
+    },
+    {
+      "id": "2026-12-05-reports-263-269",
+      "date": "2026-12-05",
+      "title": "Quests you already did, real pictures and calmer menus",
+      "items": [
+        "Quests now work like the classics: if you already beat a named foe, found the place or picked up the item before taking the quest, it counts the moment you take it. The Bandit Chief you already beat stays beaten.",
+        "Quest items can be picked up before anyone asks for them; they count when the quest reaches that step.",
+        "No more \"You can level up\" in the chat on every kill. A small gold arrow next to your level shows a level is waiting; tap it to open the level-up window.",
+        "A new chapter's title card now waits until you close the talk, reward or other window you are in.",
+        "Loading screens and the map's region pictures are real pictures from the game now.",
+        "Action bar and spellbook pictures have their frame back.",
+        "The character creator and Change your look keep the view where you turned it while you pick face details, and a Pause button holds your hero still.",
+        "Removed a lonely fence piece standing in the Miller's Field and the loose rails at the shepherd's fold; trees no longer grow in the middle of the crops."
+      ]
+    },
+    {
+      "id": "2026-12-05-crisp-textures",
+      "date": "2026-12-05",
+      "title": "Crisp painted textures",
+      "items": [
+        "Painted clothes, armour, buildings and rocks now show their pixels as sharp little squares up close, like classic games, instead of a soft blur. Far away they still blend, so walls and stones don't sparkle as the camera moves.",
+        "Prefer the old soft look? Settings → Graphics → Textures has Crisp and Smooth. It changes at once, and your pick carries over to the other games on this device."
+      ]
+    },
+    {
+      "id": "2026-12-05-weapon-sounds",
+      "date": "2026-12-05",
+      "title": "Wands sound like magic",
+      "items": [
+        "Wand, tome and staff attacks no longer make a bow sound: every magic shot now has its own short magic zap, whatever style your wand fires (single bolts, fans, chains, cones, beams and the rest).",
+        "Bows and crossbows still twang, and their arrows now land with a proper thud on a body, or a metal clink when a shield stops them. A thrown javelin whooshes instead of twanging like a bow."
+      ]
+    },
+    {
+      "id": "2026-12-05-endgame-sets",
+      "date": "2026-12-05",
+      "title": "Four endgame armour sets from level 9",
+      "items": [
+        "From level 9, four new top-tier sets drop from monsters and chests and show up at armourers: Glasswing (cloth), Drakehide (leather), Gryphonmark (mail) and Goldmane (plate). Each piece has a bit more armour than the level-7 set of the same kind.",
+        "They look the part: Glasswing's gold circlet with glass butterfly wings, Drakehide's horned cap with a burning drake-eye stone, Gryphonmark's winged helm, and Goldmane's crimson-and-gold great helm with golden wings and a lion's-mane crest. Their gems glow softly, even in the dark.",
+        "Old Rootjaw, deep in the Glowroot Caverns, has a chance to drop a piece of one of these sets, and so do the top three arena champions (Grenna, Corvin and Aldis) every time you beat them."
+      ]
+    },
+    {
+      "id": "2026-12-04-mid-sets",
+      "date": "2026-12-04",
+      "title": "Four new armour sets from level 7",
+      "items": [
+        "From level 7, four new named sets drop from monsters and chests and show up at armourers: Lanternwick (cloth), Duskhound (leather), Hawkridge (mail) and Ironoak (plate). Each piece has a bit more armour than the level-5 set of the same kind.",
+        "Each set has its own look on your hero: Lanternwick's teal scholar's cap with a moth feather and a gem-studded mantle, Duskhound's fur cap with hound ears and claw-spiked shoulders, Hawkridge's pointed helm with a mail curtain and a hawk feather, and Ironoak's great helm crowned with bronze oak leaves.",
+        "Shoulder mantles: the cloth tabs now hang from the edge of the mantle instead of floating below it, and the neck plates on plate shoulder guards now lie flat against the guard."
+      ]
+    },
+    {
+      "id": "2026-12-04-tap-chest",
+      "date": "2026-12-04",
+      "title": "Tapping things on a phone",
+      "items": [
+        "Tapping a chest next to a monster now opens the chest: whatever is under your finger is what you get, and a monster is only picked when you tap the monster itself.",
+        "When you tap something across a fence or round a corner, your hero now walks round it instead of stopping with \"You can't reach it from here\".",
+        "The chapter title card no longer swallows your first tap or click: it fades away and the tap still does what you meant."
+      ]
+    },
+    {
+      "id": "2026-12-04-townsfolk",
+      "date": "2026-12-04",
+      "title": "The townsfolk live whole days",
+      "items": [
+        "Villagers in Larkford, Thornwatch, Crossbrook and Fernstead now keep a daily routine instead of walking the same loop: they leave their own front door in the morning, run errands at the shops, browse the market, chat on the square, eat at the inn and head home in the evening.",
+        "Sundays bring people to the chapel, market days fill the stalls, and heavy rain or a storm sends everyone indoors.",
+        "When you walk through a crowd, villagers step round you and round each other."
+      ]
+    },
+    {
+      "id": "2026-12-04-glowroot",
+      "date": "2026-12-04",
+      "title": "A new dungeon: the Glowroot Caverns",
+      "items": [
+        "Under Ogre Hill, goblin diggers have broken into caves lit by glowing fungus. The cave mouth is on the hill's south side, below the ogres' camp. Levels 5-7, two floors deep.",
+        "The Herbalist (once she is safe at the Mire Shrine) gives a new quest, The Glowroot Diggers, that leads you down to Old Rootjaw, the troll of the drowned deep.",
+        "Pull the lever in the ore gallery to raise the troll's gate, lift the bar off an old door for a way back, and search a cracked wall for a hidden grotto. Levers and gates move for everyone in your group.",
+        "Watch the ground: falling rock, gas vents, tripwires and snares all show themselves before you step on them, and go off as a marked circle you can dodge.",
+        "Guards walk the tunnels, bats wait in the dark, and when the boss wakes the gate drops behind you. At half health he calls in more goblins and the roof starts coming down.",
+        "Chests, urns and the troll's hoard down there are filled with loot; some caches only show when you stand right at them."
+      ]
+    },
+    {
+      "id": "2026-12-04-music",
+      "date": "2026-12-04",
+      "title": "Oathwild has music",
+      "items": [
+        "Music now plays and changes with what you are doing: a feast tune on the menus, market music in towns, lute and flute out in the wilds, a dark, quiet piece in dungeons, drums when a fight starts and a full orchestra when a boss joins it. Fights come in on the beat; when it is over the walking music picks up where it left off.",
+        "Short pieces mark the big moments: a level up, a finished quest, a beaten boss and going down.",
+        "The music dips while someone is talking to you.",
+        "Settings, Sound: turn the music on or off and set its own volume. It starts the first time you tap or press a key (phones and browsers ask for that)."
+      ]
+    },
+    {
+      "id": "2026-12-04-spell-sounds",
+      "date": "2026-12-04",
+      "title": "Every spell sounds like itself, and more storms from the sky",
+      "items": [
+        "Every spell now has its own sounds: its wind-up, the moment it is cast, what flies, where it lands, and what stays on the ground. Frost forms in your hands before a Blizzard, meteors whistle down before they crash, a Thunderstorm thunders, a heal chimes and a war cry rallies.",
+        "Thunderstorm, Lightning Storm, Storm Volley and Great Storm now strike out of a dark storm cloud; Fire Storm rains burning rocks, Ice Storm hail, Plague Cloud and Curse Cloud roll as thick fog, Holy Ground glows with a ring of light, Flame Pillar slams down after its warning circle fills, and Volcano splits the ground. Static Field stands as a crackling totem that zaps the foes nearest to it."
+      ]
+    },
+    {
+      "id": "2026-12-04-smooth-and-fixes",
+      "date": "2026-12-04",
+      "title": "Fewer freezes, a better shop and a tidier Larkford",
+      "items": [
+        "Far fewer freezes: the game now gets the look of everything in a place ready while the loading screen is up, so walking from the arena back to Larkford, standing about in town or running into a crowd no longer stops the game for seconds at a time.",
+        "Townsfolk and other heroes appear a little at a time instead of each one stopping the game for a moment.",
+        "Selling something after the \"Sell it?\" question now really sells it.",
+        "The shop sorts its goods and your bag by newest, rarity, price, kind or name, and can sell all your common, magic or rare items at once. Upgrades and rare finds always stay in your bag.",
+        "A chest you have emptied is gone until it fills again, instead of telling you how long to wait.",
+        "The farm fields round Larkford no longer run onto the roads, and their fences now meet the field gates.",
+        "Fences and street lamps are solid: you walk round them, not through them.",
+        "The village banner's tail now hangs from the banner, the anvil's horn is joined on, and tall houses no longer have a door to nowhere on their top floor.",
+        "The Weapons Master's training yard moved off the street, about fifteen steps back.",
+        "The Silent Bell: the cracked bell now hangs by Lark Bridge at the east edge of town, and the Fisher there can give you the quest and hear what you found, so you are never sent back into town to start the story.",
+        "After an arena match you come out beside the Arena Master, where you collect your reward.",
+        "Real birds at last: crows wheel high overhead and little songbirds swoop down and land near you."
+      ]
+    },
+    {
+      "id": "2026-12-04-sky-storms",
+      "date": "2026-12-04",
+      "title": "Storms from the sky, and a handful of fixes",
+      "items": [
+        "Blizzard now gathers a dark, swirling storm cloud over the spot you aim at. Snow and ice shards pour down out of it for the whole spell, bursting into frost and powder where they land, with only a faint frosty ring on the ground. Its numbers are the same as before.",
+        "New for the Warlock at level 7: Meteor Storm. A burning rift tears open in the sky and 14 flaming stones fall over 3.5 seconds, each on its own spot inside a 7 m circle. A red circle marks every stone's spot just before it lands; each stone hits everything within 3 m, knocks foes down and sets them burning. 26 mana, 28 second cooldown.",
+        "Lightning Strike goes off the moment you press it and the bolt lands a quarter of a second later, and it hits harder to make up for it.",
+        "A wand in your off hand now shoots too: it fires its own attack from your left hand right after each of your attacks, for 60% of its usual damage. Its card says how much.",
+        "Fireball flies further when your camera looks down: it now reaches out to where you are looking instead of bursting a few steps in front of you.",
+        "Training talents you already have from your class (like Wand Training for a Mage) are now closed, and say where you already have that training, so you never spend a talent point on nothing.",
+        "Rings and amulets no longer show a pointless \"enhanced armour\" bonus.",
+        "If your device is set to reduce motion, spells no longer shake the camera."
+      ]
+    },
+    {
+      "id": "2026-12-04-wardrobe",
+      "date": "2026-12-04",
+      "title": "Change your look, set icons and hats over your hair",
+      "items": [
+        "Change your look any time: open the menu and pick Change your look, or ask the Innkeeper at the Fiddler's Rest to use the mirror upstairs. Change your build, skin, face, hair and its colour, your banner and whether your helmet and cape show. Your armour stays as it is, and everyone near you sees the new look straight away.",
+        "Make a banner right there: one from your name, a random design, or your own pattern, colours, emblem, border and outline, and pick whether it shows on your shield, cape, tabard and chest.",
+        "Ten more hair styles to pick from, in the new-hero screen and the mirror.",
+        "The Bellflower, Nightjar, Stonereach and Highmoor armour pieces have their own pictures in your bag, drawn from the armour itself.",
+        "Straw hats, sun hats, wide-brim hats and the Redfern and Seawarden hats no longer hide all your hair: your fringe, side locks and braids show under the brim."
+      ]
+    },
+    {
+      "id": "2026-12-03-two-blades-walk",
+      "date": "2026-12-03",
+      "title": "Two real blades, a new walk and faces that react",
+      "items": [
+        "A sword, dagger, axe or mace in your off hand now shows as that weapon in your left hand, instead of a copy of your main weapon, and two-blade attacks swing both.",
+        "Heroes walk with planted feet: the heel lands, the foot rolls through and pushes off the toes, with the hips, shoulders and arms moving naturally. At a brisk pace they break into a jog.",
+        "Faces react: cheering, waving and dancing bring a smile, laughing shows an open laughing mouth, and sleeping or praying closes the eyes."
+      ]
+    },
+    {
+      "id": "2026-12-03-smoother-swings",
+      "date": "2026-12-03",
+      "title": "Smoother swings and a steadier run",
+      "items": [
+        "Sword slashes now wind up over the shoulder, step in and follow through with the whole body, then settle back into your stance instead of freezing.",
+        "Great swords, axes and hammers: the two-handed swing now comes from over your left shoulder down past your right leg, the overhead cleave lifts in front before it comes down, and both hands stay on the grip through sweeps and spins, with the blade held further out.",
+        "Wand and orb casts are made with your weapon hand, so a shield stays where it is.",
+        "Running is calmer: longer, slower strides at the same speed, arms carried out from the body and knees over the feet.",
+        "A cape worn over a tabard no longer has the tabard’s back flap poking through it, and an open bandit mask is taken off instead of hanging at the neck."
+      ]
+    },
+    {
+      "id": "2026-12-03-no-attack-marks",
+      "date": "2026-12-03",
+      "title": "No ground marks on plain attacks",
+      "items": [
+        "Hitting a shield bearer no longer draws a pale cone on the ground in front of it; the shield still sparks and says Blocked.",
+        "Wand blasts and beams no longer flash a shape on the ground either; the spell itself shows where it goes."
+      ]
+    },
+    {
+      "id": "2026-12-03-helmet-cape-switches",
+      "date": "2026-12-03",
+      "title": "Show or hide your helmet and cape",
+      "items": [
+        "Settings → Game now has your hero's look: Show helmet, Show cape and, while the helmet shows, Face cover open. A hidden helmet or cape still counts for your armour; only your hair shows instead.",
+        "Face cover open raises a visor (the Highmoor sallet, the Ironjaw and Blackthorn helms) or takes a bandit's mask off. Closed great helms stay shut.",
+        "Everyone near you sees the change at once, and your hero keeps it next time."
+      ]
+    },
+    {
+      "id": "2026-12-03-weapon-idles",
+      "date": "2026-12-03",
+      "title": "Standing ready with your weapon",
+      "items": [
+        "With a weapon out, your hero now stands the way that weapon is held: a bow angled across the body with the other hand by the string, ready to draw; a crossbow in both hands, pointing down; a great sword, axe or hammer held low across the body in both hands; a staff or spear planted upright at the side. The bow no longer pokes through your shoulder guards while you stand."
+      ]
+    },
+    {
+      "id": "2026-12-03-hero-moves",
+      "date": "2026-12-03",
+      "title": "New attack moves, a new run, emotes",
+      "items": [
+        "Heroes now swing the way their weapon asks: swords slash, cut back and come down overhead; axes and maces chop, hack and smash; spears thrust and sweep; great weapons swing with both hands; two blades strike one after the other and then together.",
+        "Bows are drawn side-on and loosed; crossbows are fired from the shoulder. Wands flick, staffs, orbs and tomes each cast in their own way.",
+        "A new run: your hero leans in and runs with the whole body, and the feet keep pace with the ground.",
+        "Riders sit the horse properly at a walk and at a gallop. A fallen hero now gets back up when revived.",
+        "Emotes: press G (or open the menu and choose Emotes) to wave, bow, cheer, clap, sit down, dance and more. Everyone nearby sees it. Sitting, kneeling and dancing last until you move.",
+        "Capes swing and trail behind you as you run, and move in the wind."
+      ]
+    },
+    {
+      "id": "2026-12-03-armour-sets",
+      "date": "2026-12-03",
+      "title": "Four new armour sets from level 5",
+      "items": [
+        "Four new armour sets now drop from level 5 monsters and up, and the Arena Smith sells them once you reach level 5: Bellflower (cloth), Nightjar (leather), Stonereach (mail) and Highmoor (plate). Each has a headpiece, chest, gloves, legs and boots.",
+        "Every set has its own look: Bellflower a tiara and a plum robe, Nightjar a bandit mask and black leather, Stonereach a mail coif under a nasal helm, Highmoor a sallet and blued plate.",
+        "A set chest also puts on the set's shoulder guards and belt, and set gloves add its bracers.",
+        "They are a little tougher than plain pieces of the same kind and ask for level 5. The old armour stays the look of lower-level gear.",
+        "A quiver now shows on your back beside your bow."
+      ]
+    },
+    {
+      "id": "2026-12-03-saved-look-saddle",
+      "date": "2026-12-03",
+      "title": "Your saved look, and riders sit in the saddle",
+      "items": [
+        "The new hero screen has a My saved look button when you have made a look in the dressing room or another game on this site: it brings back your body, face, hair, name and banner.",
+        "Your hero keeps their look with them, banner included, and your banner shows on your shield, cape and tabard in the world for everyone to see.",
+        "Making a hero hands their face, hair and banner back as your saved look, so the next game can use it.",
+        "Riders now sit down in the saddle and move with the horse, instead of floating above its back."
+      ]
+    },
+    {
+      "id": "2026-12-02-arena-fixes",
+      "date": "2026-12-02",
+      "title": "Arena fixes and easier camera turning on phones",
+      "items": [
+        "Starting an arena match always closes the Bracket Board, even when a friend starts it while you are reading.",
+        "Monsters from the far gates always come for you now, so no more waiting on one standing still across the sand. Any that get stuck are brought back into the fight.",
+        "When only a few enemies are left, each gets a marker showing how far away it is, and they show as red dots on the edge of the minimap.",
+        "On phones you can drag anywhere on the screen to turn the camera, including right beside and above the movement stick."
+      ]
+    },
+    {
+      "id": "2026-12-01-big-round",
+      "date": "2026-12-01",
+      "title": "Harder-hitting abilities, gear quests, smoother fights",
+      "items": [
+        "Abilities now hit much harder than a plain weapon swing: Cleave, Whirlwind and the rest are clearly worth pressing, Fireball does twice its old damage, and better weapons hit harder all round.",
+        "Pressing an ability while you're attacking fires it straight away. A spell that's at least three-quarters cast keeps going if you start moving.",
+        "Weapons deal damage when the blade actually lands, the killing blow shows its number, and Whirlwind's spin stays with you.",
+        "Holy damage hurts the undead 50% more. Every monster has its own weaknesses and resistances, shown on its target frame, and nothing is ever fully immune. Water elementals resist ice and burn easily.",
+        "Paladin spells call down glowing hammers and swords, and warriors slam with a ghostly axe.",
+        "Out of combat your weapons rest at your hip or on your back and come out when a fight starts. Press Z to draw or stow them on desktop.",
+        "Paladins find more sceptres, including holy Hallowed ones, and every weaponsmith keeps one in stock. Gear you don't have the training for goes back to your bag.",
+        "Rejoining a world no longer leaves your hero standing off to one side.",
+        "Quest givers' ! and ? marks now sit over their heads in the world, bolder and brighter, and walls and trees hide them.",
+        "The main story stands out with a crimson seal over the giver, in your tracker, quest log and on the map.",
+        "A closed road now tells you exactly what to do next, and new guards and scouts at the edge of each area can give you the next story quest and take it back.",
+        "Early side quests now give a full set of armour: pick plate, mail, leather or cloth for each piece. There's an early weapon choice too, and a new end-of-Act-3 quest with a pick of rare weapons.",
+        "Your action bar keeps its layout: your skills never move.",
+        "A defeated enemy's health frame clears right away.",
+        "Selling only asks before you part with something rare or better than what you wear, and you can turn the question off until you leave the shop.",
+        "The world map zooms and pans.",
+        "The Grand Arena is no longer hidden behind mist.",
+        "Camera tuning moved to Settings, under a new Developer mode.",
+        "Fights no longer freeze for a few seconds when you start casting or when monsters come into view.",
+        "Sheep, cows, bulls, deer, wild horses and raccoons are hand-painted now, and hens, rats and bats got a new, smoother look.",
+        "Town lamps glow and light the street around them when a storm darkens the sky.",
+        "Fallen leaves lie on the ground, even on hillsides, and rain no longer makes distant mountains shine like plastic.",
+        "Signposts are properly nailed together, the woodpile shelter has a real wooden roof, and cherry trees in bloom are all pink.",
+        "A house that showed up covered in leaves on some phones is back to stone.",
+        "The Locksmith is now the Shadow Tutor, and druid forms no longer explain that a bear is a real bear."
+      ]
+    },
+    {
+      "id": "2026-12-01-arena-chests",
+      "date": "2026-12-01",
+      "title": "Arena ladder fixed, chests open freely",
+      "items": [
+        "Beating an arena champion now marks them Beaten and opens the next rank straight away.",
+        "No more Revive button after you beat a champion.",
+        "A champion's first win lets you pick one of four rewards, with different kinds of weapon to choose from.",
+        "Locked chests are gone: every chest opens freely."
+      ]
+    },
+    {
+      "id": "2026-11-30-roads-roofs",
+      "date": "2026-11-30",
+      "title": "Town lanes that lead somewhere, roofs that fit together",
+      "items": [
+        "Three village lanes that used to stop in the grass now join up: Brook Lane in Crossbrook loops back to the Lark Road, Crossbrook's back lane runs on to the hideout trail, and Sawyer's Lane in Fernstead loops back to the Lark Road.",
+        "Houses built in a row share their side walls cleanly: the same height and roof line along the row, and no roof corner poking into the house next door.",
+        "Houses round a bend or across a lane keep enough room that their eaves, signs and awnings never touch."
+      ]
+    },
+    {
+      "id": "2026-11-30-scenery",
+      "date": "2026-11-30",
+      "title": "Camps, ruins, graves and village props redrawn",
+      "items": [
+        "The old bumpy scenery models are gone. Barrels, carts, street lamps, fences, fish racks, the upturned boat, sack piles and weapon racks now match the painted look of the village houses.",
+        "The ruins in the Thornmere Mire, the old graves and the standing stones are carved, weathered stone with moss on them.",
+        "Bandit and goblin camps (tents, banners, bedrolls, fires, barricades, cages, totems), the road markers, waystones and shrines are drawn with wood grain, weathered stone and woven canvas instead of flat colour.",
+        "Everything stands exactly where it stood before, so paths, fights and quests are unchanged. The chests, loot bags, stolen goods and respawn shrines keep their look for now."
+      ]
+    },
+    {
+      "id": "2026-11-30-spells",
+      "date": "2026-11-30",
+      "title": "Cleaner spell effects",
+      "items": [
+        "Chain Lightning and Storm Beam no longer leave a row of little glowing balls and rings along the bolt: you see the lightning itself, a flash at your hand and a hit on each target.",
+        "Whirlwind, Blade Dance, Fan of Knives, Knife Storm, Blood Storm, Rampage and Whirling Steel are now a real spin around you: blade trails circle you at waist height and dust and leaves are pulled in toward you, with far fewer sparks flying out.",
+        "Flame Wave, Wyrm's Breath and Arcane Blast only scorch the ground in front of you, no more ring of fire behind your back."
+      ]
+    },
+    {
+      "id": "2026-11-30-crowds",
+      "date": "2026-11-30",
+      "title": "No more walking through each other",
+      "items": [
+        "Boars, wolves and every other creature step round each other now instead of walking straight through, and a pack never piles into one spot.",
+        "Your called companions run ahead of you in a wedge while you travel, catch up quickly after a fight, and drop in behind you where the way is too narrow."
+      ]
+    },
+    {
+      "id": "2026-11-30-horse",
+      "date": "2026-11-30",
+      "title": "Riding the right way round",
+      "items": [
+        "Your horse faces forward now, and you sit in the saddle instead of floating above it facing its tail."
+      ]
+    },
+    {
+      "id": "2026-11-30-animal-walk",
+      "date": "2026-11-30",
+      "title": "Animals walk and run naturally",
+      "items": [
+        "Wolves, boars, bears, Old Scarback and mountain lions walk and run naturally now: each foot lands in the right order and stays planted on the ground, front legs no longer move together, and the back stays level instead of bending.",
+        "They trot, canter and gallop as they speed up, their heads nod with their steps, and they lean into turns.",
+        "The riding horse now faces the way it walks (it was built back to front), and you sit facing its head."
+      ]
+    },
+    {
+      "id": "2026-11-30-rain",
+      "date": "2026-11-30",
+      "title": "Better rain and storms",
+      "items": [
+        "Rain leans and gusts with the wind: you can see a gust sweep through the rain, and storms fall in heavier sheets with a curtain of rain blowing past and low mist on the ground.",
+        "Drops splash on the ground with little bursts of water, and rings ripple across the puddles.",
+        "The ground gets darker and shinier the longer it rains, and puddles fill the flat, low spots. On High graphics the puddles mirror the trees, houses and people round them; on Medium they show the sky; on Low (phones) the ground is wet and glossy with no mirror.",
+        "Trees drip under their crowns while they are wet, and their bark and leaves look darker and wet until they dry after the rain."
+      ]
+    },
+    {
+      "id": "2026-11-30-towns",
+      "date": "2026-11-30",
+      "title": "Roomier towns, a market square and Thornwatch's wall",
+      "items": [
+        "Every home now has a front garden: a picket fence, hedge or low stone wall along the lane, an open garden gate and a stone path up to the door, with flower beds and benches. Houses stand back from the road, with a fenced back yard behind them.",
+        "Alleys between houses are wide enough for a cart, and toward the edge of town the houses stand apart.",
+        "Larkford's square is a proper market square: paved with a stone kerb round it, the fountain in the middle, rows of striped market stalls and shops facing in. The Shopkeeper, the Weaver and the Locksmith now trade from stalls there.",
+        "The streets either side of Larkford's square are shopping streets, with counters, goods and striped awnings on the shop fronts.",
+        "Thornwatch is walled in stone, with towers along the wall and a gatehouse on every road in and out."
+      ]
+    },
+    {
+      "id": "2026-11-30-phone-memory",
+      "date": "2026-11-30",
+      "title": "Lighter on phones",
+      "items": [
+        "Phones use much less memory per character, so busy scenes with lots of people no longer risk closing the page."
+      ]
+    },
+    {
+      "id": "2026-11-30-trees-signs",
+      "date": "2026-11-30",
+      "title": "Brighter treetops and shop signs you can spot",
+      "items": [
+        "Tree crowns are lit like soft round leaf masses now: sunny tops stay bright and green, and shade falls underneath instead of dark blotches across the top. Woods are a lit green instead of a dark ceiling.",
+        "Shop signs hang well out from the wall on long iron brackets, each trade with its own board shape and colour, so you can find the baker or the alchemist from down the street."
+      ]
+    },
+    {
+      "id": "2026-11-30-chapters",
+      "date": "2026-11-30",
+      "title": "One clear road through the Vale, and a world map",
+      "items": [
+        "Brightwater Vale now opens one chapter at a time, like the chapters of a book: Larkford first, then the River Road, the Ford, the Old Hill, the Thornmere Gate, Thornmere and the Barrow Downs. Each new chapter opens when you finish the main quest that leads into it.",
+        "Land the story has not reached yet is closed. A wall of mist marks its edge, and the watch or the rangers turn you back with a word about what opens it.",
+        "A title card shows the chapter you are in when you arrive and each new one as it opens, with where to go next.",
+        "Side quests only appear once their part of the Vale is open, so nothing sends you somewhere you cannot go yet.",
+        "The road to Ashfield opens once the Barrow King is dealt with. The Grand Arena by Larkford is open at any time.",
+        "New World tab on the map (M): the whole road of the story on an inked parchment map, with every chapter, where you are and what to do next.",
+        "The map of the region you are in is now painted as an inked map too, with the closed chapters under fog."
+      ]
+    },
+    {
+      "id": "2026-11-30-trees",
+      "date": "2026-11-30",
+      "title": "New trees everywhere, and a Grass and foliage setting",
+      "items": [
+        "Every kind of tree now has its own leaves: oak leaves are lobed, birch leaves toothed, maples star-shaped, and pines, firs and spruces each have their own needles.",
+        "Oaks and other broadleaf trees split into thick limbs with separate masses of leaves, and old oaks have big roots. Firs and spruces end in a proper point.",
+        "More trees in the woods (about a third more), and more kinds: maple, beech, aspen, silver birch, gnarled oak, fir, larch and cedar. Ashfield finally has its own trees, with yews and grey old oaks round the graveyard.",
+        "Look for the elder oak at the heart of the Hartwood: a tree almost 60 m tall that stands over the whole wood.",
+        "Larkford and the other villages have more trees, blossom trees by the squares, apple, pear and plum trees in back yards, and roses, lilacs and hydrangeas by the fences.",
+        "Flowering and berry bushes, ferns, holly, heather and gorse grow through the countryside.",
+        "Trees now sway from the trunk in the wind instead of just their leaves wobbling. Leaves drift down from the trees around you, and old leaves carpet the ground under them.",
+        "Snow settles on the trees while it snows and melts away after.",
+        "New in Settings, Graphics: Grass and foliage (Sparse, Normal, Dense, Lush) sets how thick the grass, bushes and fallen leaves are."
+      ]
+    },
+    {
+      "id": "2026-11-29-classes",
+      "date": "2026-11-29",
+      "title": "Class points that are worth spending",
+      "items": [
+        "Every class point you had spent has come back, once, for free. The class trees were rebuilt, so choose again: a message on the Classes window says how many points came back.",
+        "Weapon and armour trainings no longer cost a point. Each one unlocks by itself when your class reaches its level (the tree says \"Unlocks at level 4\").",
+        "Passives now have ranks, like a classic skill tree: up to 5 ranks, one point a rank, a small step each (+6% fire damage, +4% critical chance, +12% critical damage a rank and so on). A new rank opens each class level. Every class has new passives from level 1 that match it, so there is always something to put a point into.",
+        "Spells have synergies: each one names one or two other parts of its tree that make it stronger for every point in them, such as Fireball growing with Fire Study and Ice Spikes. The spell's card shows the synergy with your own numbers.",
+        "Attack speed now really makes you swing faster. Until now, attack speed from passives, gear and songs was slowing weapon and bow attacks down."
+      ]
+    },
+    {
+      "id": "2026-11-29-casting",
+      "date": "2026-11-29",
+      "title": "Spells take time to cast",
+      "items": [
+        "Spells now take a moment to cast instead of going off at once: small ones like Fireball about half a second to most of a second, big ones like Meteor up to two seconds. A cast bar over your action bar fills as you cast, with the seconds left.",
+        "Because you stood still for it, a spell with a cast time hits harder: about +80% for a Fireball, double or more for the big ones. The spell's card shows the cast time and the extra in its numbers.",
+        "Moving or rolling stops a cast, and nothing is spent. Each hit you take while casting pushes the cast back a fifth of a second (up to 0.8 seconds a cast). Weapon blows, charges, leaps, shapes and battle cries stay instant.",
+        "Some spells are channelled: Chain Lightning, Drain Life and Blizzard keep striking, and the cleric's Heal keeps healing, only while you stand and keep channelling. Step away and the rest never comes. A channelled beam follows where you aim.",
+        "New passive for casters: Walking Cast. You can walk while casting and channelling at half your speed; its higher ranks (on the Mage tree) raise that to 70% and 90%. Mage, Pyromancer, Stormcaller, Warlock, Necromancer, Cleric, Shaman and Druid can learn it.",
+        "New gear roll \"of the Wanderer\" on staves, wands, boots and necklaces: walk while casting at a share of your speed, adding to Walking Cast."
+      ]
+    },
+    {
+      "id": "2026-11-29-enemies",
+      "date": "2026-11-29",
+      "title": "Tougher foes, fewer free rolls",
+      "items": [
+        "Dodging costs stamina: a full bar is three rolls. Use all three and you are winded (the bar turns red) until it fills right up again, so save a roll for the blow that matters.",
+        "Health no longer comes back by itself in a fight. Every hero now carries a Healing Draught: press Q (or the red flask by your action bar, above Attack on a phone) for a quarter of your health at once; then it needs half a minute before the next sip. Sips come back slowly once the fight is over, and all of them at a shrine.",
+        "Elite monsters: now and then a monster comes out bigger and tougher with one to three powers in its name, like a Fast Vampiric Bristleback Boar. Fast, Extra Strong, Fire Enchanted (burns you up close and bursts when it dies), Teleporting (blinks to you when you keep away), Shielded (a ward that soaks blows and comes back) and Vampiric (heals from what it hits). Pick one as your target to see what each power does, with its numbers. Elites drop better loot.",
+        "Goblin shamans, cultists and other casters now take a moment to cast their bolts. Hit them while they cast to stop the spell.",
+        "Skeleton warriors carry their shields for real: they block most of a weapon blow from the front. Step round them or roll past and hit them from the side or behind.",
+        "Skeleton archers keep their distance, backing off when you close in — but only for a moment, so stay on them.",
+        "Each region brings its own new trick: Brightwater Vale's casters, Thornmere's shield bearers, Ashfield's archers, and the Catacombs' elites, which come more often there with more powers."
+      ]
+    },
+    {
+      "id": "2026-11-29-combat",
+      "date": "2026-11-29",
+      "title": "No more running backwards",
+      "items": [
+        "Swinging a weapon or starting an ability slows you to half speed for half a second, and walking backwards is slower than walking forwards. Backing away while you swing no longer keeps a monster from ever reaching you.",
+        "Weapon swings only land on what is in front of you, and monsters now lunge forward a step as they strike, so hovering just past their reach does not work any more.",
+        "Ordinary monster blows no longer put a mark on the ground. Only the blows worth getting out of do: a heavy cleave, a charge down a line, a slam on the spot you stand on, a ring you are safe inside (step in close), arrows raining on a circle, and pools left on the ground that hurt every second. Each mark fills from the middle out and the blow lands the moment it reaches the edge, with a bright flash.",
+        "Each kind of monster has its own move: boars and orcs charge, road thugs cleave, crossbowmen take an aimed shot, bounty hunters throw a bola that holds you in place, goblin shamans and shrine cultists leave pools, hill ogres slam, earth elementals quake, skeleton archers loose a volley. Bosses mix two.",
+        "The arena brackets open one after another: win each bracket to open the next. Brackets you have already won stay open."
+      ]
+    },
+    {
+      "id": "2026-11-29-loot2",
+      "date": "2026-11-29",
+      "title": "Loot worth chasing",
+      "items": [
+        "Weapons roll real damage now: \"+35% enhanced damage\", \"Adds 3–7 fire damage\" (or frost that chills, lightning that swings wide, poison that eats over 3 seconds), attack speed, cast speed for wands and staves, armour piercing, crushing blows that take a fifth of a monster's health, open wounds that bleed, health and mana on every hit, knockback, slowing hits, and +1 rank to one class's spells. Rare and legendary weapons roll more of these, and bigger, and they grow with the item's level.",
+        "Weapon kinds feel different: daggers attack faster and crit more, maces can stun, axes make things bleed, spears reach further, swords crit harder, two-handers knock foes back, crossbows pierce armour and staves add spell damage. The card says what each one does.",
+        "18 unique items and 3 sets to find, with powers that change how you fight: a wand that splits Fireball into three, a greatsword whose Whirlwind and Charge leave burning ground, a hammer whose every 5th hit leaps as lightning, a crown that makes kills explode, a tome that sometimes casts your spell twice, and more. Elites, bosses and boss chests can drop them.",
+        "Every effect printed on an item now works in a fight. Health on a kill (\"of the Glutton\"), thorns, damage against the undead, bonus damage on low-health foes, mana on attack, bleed on a crit, faster cooldowns, \"of Haste\" attack speed and the rest used to do nothing. Two that could never work here (damage to fiends, fewer levels to wear) no longer appear, and old items no longer show them.",
+        "When you compare an item, the first line is now how much it changes your weapon damage per second, worked out from a short fight against a monster of your level, so you can see at a glance whether it is an upgrade."
+      ]
+    },
+    {
+      "id": "2026-11-29-trees",
+      "date": "2026-11-29",
+      "title": "Every tree its own bark",
+      "items": [
+        "Trees wear their own bark now: birches are white with dark marks, oaks have rough, furrowed bark, and dead trees are bare, silvered wood. Pines keep their own dark bark."
+      ]
+    },
+    {
+      "id": "2026-11-29-early",
+      "date": "2026-11-29",
+      "title": "A fairer early game",
+      "items": [
+        "Monsters above your level are fair now: one two levels up takes about a sixth less from your hits (it used to shrug off most of each blow), and hits you a little harder, not far harder. The Wraith Knight is a tough fight instead of a wall.",
+        "Mausoleum Hill in Ashfield moved back to the crypt gate and is levels 5-7, so the chapel yard and the other early quests no longer walk you past a level 8 wraith.",
+        "The Grand Arena is a building now, just south of Larkford by the road to the ford, in every world. Walk through its gate to fight; the road by the court's shrine brings you back. There is no separate arena world to make any more (old ones still open).",
+        "Questing levels you faster than the arena: more experience from quests (far more from the first ones), more from monsters out in the world, a bit more quest gold, and three new early quests on the roads round Larkford. Arena kills give less experience.",
+        "On a phone, the menu's Talents (and every other) button now opens its window before the menu closes; if a window ever fails to open, the menu stays and tells you instead of just closing."
+      ]
+    },
+    {
+      "id": "2026-11-29-towns",
+      "date": "2026-11-29",
+      "title": "Towns rebuilt",
+      "items": [
+        "Larkford's inn, smithy, stable, watch tower and the Elder's house are rebuilt from the town's own stone and timber, with no holes or lopsided walls. Larkford also has a chapel behind the shrine and a water mill with a turning wheel on the river bank. Thornwatch, Ashfield and the lone huts and towers out in the country are rebuilt the same way.",
+        "Every town has its own look now. Crossbrook is a thatched farming village, Thornwatch a stone outpost with slate roofs, and Fernstead a hamlet of dark log cabins. Larkford looks as it did.",
+        "About a third of the houses are now single-storey cottages, workshops and long houses.",
+        "Every farm has an open gate where its fence comes nearest the road, a worn track out to that road, and a hay store by the gate. The roadside camp that had ended up inside the north fields has moved out.",
+        "Fixed the flickering patches at the ends of every bridge: the ground no longer shows through the planks and paving."
+      ]
+    },
+    {
+      "id": "2026-11-29-monsters",
+      "date": "2026-11-29",
+      "title": "New monster models",
+      "items": [
+        "Ashfield and the Catacombs have their own monsters now: real skeleton archers with bows, shambling zombies, armed skeletons for the named dead, a robed Sexton, and new looks for the grave robber and Rook Varrow. Before, they borrowed other monsters' bodies.",
+        "The hill ogre is a real ogre at last: a full metre taller than you, swinging a spiked club. Redtusk is a proper orc with an axe.",
+        "Goblin shamans, cultists, root callers, the marsh hag and other spellcasters now throw glowing spell bolts in their magic's colour (green for nature, purple for shadow…) and play a casting move. They no longer shoot arrows."
+      ]
+    },
+    {
+      "id": "2026-11-28-loot",
+      "date": "2026-11-28",
+      "title": "Better loot",
+      "items": [
+        "Monsters drop much more: a level 1 bandit now carries about 10 gold (it was 2-7), more at higher levels, and about one kill in three drops a piece of gear. Named monsters and bosses always drop gear.",
+        "Each kind of monster has its own loot. Animals leave pelts, tusks, claws and meat, goblins leave ears, the dead leave bone dust and grave trinkets, spirits leave shards. Sell them at any shop for their full value. They stack in your bag.",
+        "Bodies and chests glow in the colour of the best item inside (white, blue, yellow, orange), and the rarer finds send up a beam. The Search / Open prompt takes the same colour. Bodies with only gold or goods do not glow.",
+        "Chests hold more gold too.",
+        "Gear \"of Fortune\" and \"of the Plunderer\" now really gives more gold from every kill.",
+        "Magic-find gear now really finds rarer items, and more-experience gear now really gives more experience per kill.",
+        "Dying no longer costs any gold. Waking at a shrine only wears your gear a little, which a smith repairs.",
+        "Sold something by mistake? Shops now keep what you sold under \"Sold this visit\". Buy it back for exactly what they paid you, until you close the shop or walk away.",
+        "Arena rewards show each item's rarity colour, with a count over the icons, like \"2 magic · 1 rare\".",
+        "Item cards are shorter: a piece you cannot wear now just says \"Requires Plate armour training\" or \"Requires 15 Strength\", without repeating its name.",
+        "Underlined words in cards (Plate armour, Strength, Fire, Rare, Block chance and more) open a small card of their own: hover them with the mouse, tap them, or press A on a controller. A training's card says where to learn it and whether you have it.",
+        "The \"How it's worked out\" sums on spell and item cards are now hidden unless you turn on Settings → Game → Advanced tooltips.",
+        "Hold an action bar button for half a second to open the spellbook on that spell with its full card. A quick tap still casts it."
+      ]
+    },
+    {
+      "id": "2026-11-28-run",
+      "date": "2026-11-28",
+      "title": "Monsters run",
+      "items": [
+        "Every monster now runs after you when it gives chase, and runs when it flees, instead of walking. It is still a little slower than you, so you can pull away.",
+        "The arena's start sound is now a single heavy drum hit: no horn, no fanfare. A win gets the crowd's roar.",
+        "Arena monsters hit a little softer to make up for catching you sooner."
+      ]
+    },
+    {
+      "id": "2026-11-28-arena",
+      "date": "2026-11-28",
+      "title": "A faster, louder arena",
+      "items": [
+        "Every wave now bursts out of the gates all at once, with about twice as many monsters, each a little weaker. Breathers are 5 seconds and wash off poison and bleeding and make your abilities ready again. A whole match takes about 2 to 3 minutes.",
+        "The arena has four gates: yours, the West and East Gates, and the Champions' Gate. Gold arrows no longer point at the gates. They only point at enemies you can't see.",
+        "No more reward chests. Win, then hand in to the Arena Master. A ? over his head and a line in your quest list show you where. Every reward still waiting opens in one window.",
+        "Rewards look like the shop: your items as icons. Tap one to read its card, then take it, or press Take all.",
+        "Press E (your use key) in a loot window or the reward window to take everything.",
+        "New arena sounds: a war horn and rattling portcullis chains for each wave, a drum as a breather ends, the crowd roaring for bosses and wins and groaning when you fall, and a crowd murmuring all around you. The old fanfare is gone from every game.",
+        "The dark marks on the ground by the board, left where the old chests stood, are gone.",
+        "Fuller trees: oaks spread into broad domes with branches showing under the crown, every tree and every leaf clump has its own shade of green, and pines and firs are full cones of soft needle pads right to the tip.",
+        "Bridges are rebuilt from painted wood and stone, with railings and trestles, and wooden cabins no longer show big dark door-plank walls."
+      ]
+    },
+    {
+      "id": "2026-11-28-reports",
+      "date": "2026-11-28",
+      "title": "Your arena reports: smoother, fairer, clearer",
+      "items": [
+        "No more freezing when people appear: a second-long hitch every time a townsperson came into view (worst in the arena court) is gone.",
+        "Arena: 10 seconds between waves, and monsters drop nothing mid-match. The reward chest at the end holds it all instead, with more gold and one more item.",
+        "Enemies play their full death fall before fading, and a body that still holds loot leaves a small sack you can search.",
+        "Armed monsters carry their weapons: the Bandit Chief has his axe and shield back.",
+        "Charge stops at the first enemy in your path and keeps it in front of you. Teleport is a real blink that lands exactly on your marker. Attacking or casting something else cancels a spell you were aiming.",
+        "Druid shapes come with their own abilities. Wolf: Rend and Howl. Bear: Maul and Stomp. Cat: Rake and Spring. Wolf bleeds stack up to 5. Grove wolves spread round their target and face what they bite.",
+        "The starting staff swings slower but each hit is stronger, so it does the same damage over time.",
+        "Firefox: the screen no longer goes black when you attack on High graphics.",
+        "Levelling up is just the class pick now. Attribute points wait on your Character sheet until you spend them, and a red count on the menu button shows what you can spend.",
+        "Respeccing no longer blocks your next class pick, and a weapon training you already have from another class shows as known so you don't pay for it twice.",
+        "Class cards show every future ability, weapon and armour with the level it opens at, and you can see which classes can use sceptres.",
+        "No more repeated lines in tooltips and the Level up window.",
+        "House walls, porches and overhangs no longer flicker where pieces meet."
+      ]
+    },
+    {
+      "id": "2026-11-27-icons",
+      "date": "2026-11-27",
+      "title": "New painted icons",
+      "items": [
+        "Every spell has a new hand-painted icon in a thin frame in your class's colour, so a mage's spells and a warrior's look different at a glance. Fireball is a fireball now, not a snowflake.",
+        "Passive abilities look like soft badges with no frame, so you can tell them apart from things you press.",
+        "Items in your bag, the shops and the loot windows have their own painted pictures in square frames coloured by rarity: grey, blue, yellow, orange. Things you cannot use yet carry a small red badge.",
+        "Icons sit centred in their slots on phones too."
+      ]
+    },
+    {
+      "id": "2026-11-27-regions",
+      "date": "2026-11-27",
+      "title": "Ashfield, the Catacombs, and a world of regions",
+      "items": [
+        "The world now has regions, each with its own level range. Walk to the end of the Lark Road east of the Vale and you can travel to Ashfield. A loading screen shows where you are going.",
+        "Ashfield (levels 3-8): a lantern-lit hamlet at a crossroads with six new quests, and a huge walled cemetery in the fog. Every gravestone has a name. Some graves are open: dig in for coins and rings, but sometimes a skeleton, or someone with a name, climbs out.",
+        "The Catacombs (levels 6-8), under the Mausoleum Hill: ossuaries, enormous halls of columns where goblins have dug in, a troll, and the Deep King on his throne. Monsters only notice you when they can see you, so walls and pillars hide you.",
+        "Brightwater Vale is now levels 1-5 from end to end, and you level up faster early on. The whole Vale story takes you to about level 6, ready for Ashfield.",
+        "XP works like other online RPGs: monsters 5 or more levels below you give nothing, ones above you give up to 25% more. In a group everyone gets the full XP, so a high-level friend can help you along.",
+        "Shrines you find work as waypoints between regions: travel from any shrine to any shrine your world has found.",
+        "The map (M) opens on Places: every region, town and waypoint, sorted by level, with how to get there if you have not found it yet. The region map is the second tab.",
+        "Quest waypoints: the quest you mark gets a gold diamond on the minimap and the map, and a marker in the world with its distance. If it is in another region, it points to the road that leads there.",
+        "The quest tracker shows up to three quests with their region, step and distance, on phones too. Tap one to mark it.",
+        "Goblins, boars, wolves, bears and other monsters that looked tiny are now the size they should be.",
+        "On phones the Use button is now a small round button above Dodge with one word (Talk, Open, Travel…), only when something is in reach.",
+        "The arena panel is see-through, and the waves show as symbols: a tick for waves beaten, a skull for the brute wave and a crown for the boss.",
+        "The place name under the minimap fits on one line on phones.",
+        "Menus that cover nearly the whole screen now open full screen, and spell pictures in lists are round and centred again."
+      ]
+    },
+    {
+      "id": "2026-11-27-gear",
+      "date": "2026-11-27",
+      "title": "Gear that is worth finding",
+      "items": [
+        "Better gear is much better now. A weapon or armour piece from tougher monsters has a stronger base: about 12% more damage (10% more armour) for every item level.",
+        "Blue, yellow and orange items roll extra power on top: Magic +20-40%, Rare +45-75%, Legendary +80-120% damage or armour, shown as its own line on the card (\"+38% enhanced damage\").",
+        "A rare is never weaker than the same plain item any more.",
+        "Names show the step up: Steel, Tempered and Masterwork weapons and mail; Tanned and Hardened leather; Woven and Silk cloth.",
+        "Your starting weapon no longer grows with your level, so finding and buying upgrades is how you get stronger. Blues and yellows also drop a little more often.",
+        "Plate armour no longer drops before item level 4 (the mail version of the piece drops instead), so early finds are gear you can wear.",
+        "The Take button in a loot window works again.",
+        "The arena shows only your own reward chests by the board, and each one opens.",
+        "The points-left bubble in the Classes window counts down the moment you learn something.",
+        "Spears look like spears.",
+        "The flickering walls by the arena's Heroes' Gate are fixed."
+      ]
+    },
+    {
+      "id": "2026-11-26-world-feel",
+      "date": "2026-11-26",
+      "title": "Weather, a fairer start, dodging that works, and a camera you can tune",
+      "items": [
+        "Weather: clear skies, clouds, rain, fog and thunderstorms with lightning that lights the ground and thunder that rolls in late. Everyone in a world sees the same sky; the Thornmere Wilds are wetter and stormier than the Vale. Puddles grow in the rain.",
+        "Trees, grass and rain sway together in one wind, from a calm breeze to a storm that bends the forest.",
+        "A Look setting in Settings → Graphics: Classic (as before), Vivid, Cinematic, Moody or your own. Light shafts, softer longer shadows, shining water with foam at the shore, a richer sky and a wet look in the rain. Each effect says what it costs on a phone.",
+        "Dodging works: a monster's big blow now shows a red mark and lands exactly where the mark is, so a roll out of it is safe. Ordinary blows are quick, softer and have no mark.",
+        "A gentler start: monsters of levels 1-4 have less health and hit a little softer, and a new hero starts with more health.",
+        "\"Miss\" only shows when a blow was aimed at someone, not every time you swing at the air.",
+        "Weapon swings leave a trail along the blade: a bright steel streak with sparks for swords and daggers, a heavier trail with dust for axes and maces. Arrows fly as real arrows, and a monster's big blow cracks the ground.",
+        "Towns look better: painted walls, timber, stone and roofs, window boxes, shutters, shop signs, balconies, porches, ivy, lanterns and chimneys.",
+        "The stone bridges stand higher over the water and the Troll Bridge reaches further onto the banks.",
+        "Tune camera in the ☰ menu: move the camera's height, side offset, how far ahead it looks and more while you play, and send your numbers to us.",
+        "Send a lag report in the ☰ menu: if the game stutters, it shows what the last two minutes looked like and sends the details so we can fix it."
+      ]
+    },
+    {
+      "id": "2026-11-26-arena",
+      "date": "2026-11-26",
+      "title": "The Arena: waves, reward chests and champions",
+      "items": [
+        "New arena on the world list: a great arena of its own, with a court of shops outside its gates. Share its code like a world; up to 10 heroes.",
+        "Pick a bracket on the board by your level (1-2 up to 9-10) and fight five waves through four gates: a brute in wave 3, a boss in wave 5, a short breather between them. A level-1 hero can start; brackets above you are marked hard, never locked.",
+        "Win and a reward chest waits for each of you in the court: gear of the bracket's level and gold. The first win of a bracket adds a piece and a magic one for sure.",
+        "Ten champions, rank 10 to the Grand Champion, fight like heroes: their own abilities, rolls and a red mark before every big blow. Beat one for their unique item and a title shown with your name.",
+        "Your hero is the same everywhere: levels, gold, gear and titles from the arena come with you into your worlds."
+      ]
+    },
+    {
+      "id": "2026-11-26-combat",
+      "date": "2026-11-26",
+      "title": "Combat rebuilt: big spells, knockdowns, new class trees",
+      "items": [
+        "Every class tree is new: no more paths, several choices at every level, and every icon is one pick. Stronger ranks of a spell (Cleave II, Cleave III) are their own icons further down the tree.",
+        "Each weapon and armour kind is its own training (Sword, Axe, Mace, Two-Handed, Wand, Plate…), and a weapon Mastery gives +25% damage with that weapon. Passives and talents give big numbers now: +25%, not +2%.",
+        "Abilities are areas: novas round you, cones, lines, circles on the ground, leaps and charges. Big ones throw enemies through the air and knock them flat. Warrior Ground Slam flattens everything round you.",
+        "The Mage starts with Fireball: a huge spinning ball trailing embers that explodes and throws everything near it.",
+        "Every spell and attack looks about three times bigger, at its real size, with a swing or cast the moment you press the key — and phones now get the full effects.",
+        "Wands never fire a plain single bolt any more: every wand fans, chains, bursts, sprays a cone, rings or leaves burning ground.",
+        "Enemies wind up before every blow (a red mark on the ground) so you can roll out of the way. The dodge roll is longer and snappier.",
+        "Monsters come alone or in twos now, not packs of five, and fights are rebalanced so one-on-one is a fair fight.",
+        "Trees are drawn properly on every setting, and their lowest branches sit above the camera so they no longer hide enemies.",
+        "The phone Use button is gone (the prompt on screen does the same), and menus no longer open a tooltip on their own.",
+        "Your character keeps their levels: old class points come back to spend on the new trees."
+      ]
+    },
+    {
+      "id": "2026-11-25-smooth",
+      "date": "2026-11-25",
+      "title": "Smoother towns",
+      "items": [
+        "Walking into a busy town no longer freezes the game for a moment: townsfolk are dressed and given their faces far faster (most noticeable on phones and older computers)."
+      ]
+    },
+    {
+      "id": "2026-11-25-roomier",
+      "date": "2026-11-25",
+      "title": "Room to breathe",
+      "items": [
+        "Towns have wider streets, houses stand back a little from the road, every house outside the very middle has its own fenced yard, and the edge of town spreads out. No more houses standing in the corn.",
+        "Peaceful animals (deer, sheep, cows, horses, hens, raccoons) show no name or health bar until you target or hurt them.",
+        "Shields block by themselves: a chance to stop part of a blow from the front, shown on your sheet and on the shield. The block button is gone.",
+        "No more run button: everyone walks about 15% faster. On phones the Attack, Dodge and Use buttons are bigger.",
+        "Levelling up: tap a skill to read everything about it first; a separate button spends the point.",
+        "Bridges are built properly now, and the invisible wall at the end of the Lark Bridge is gone.",
+        "Fixed: trees and rocks that blocked you but were not drawn on lower graphics settings; dark patches on the sides of timber houses.",
+        "The \"Rate this game\" option is gone."
+      ]
+    },
+    {
+      "id": "2026-11-25-wildlife",
+      "date": "2026-11-25",
+      "title": "A wilder world",
+      "items": [
+        "Wildlife everywhere: deer herds in the meadows and woods, wild horses on the downs, raccoons on the riverbanks, bats round the haunted places, more wolves and boars, and cows, a bull, sheep and hens round Larkford.",
+        "Animals and monsters no longer stand still: they wander and graze round their home until something catches their eye. Deer, horses, sheep, hens and raccoons run from you; cows and the bull only fight if you hit them.",
+        "Rats in the mill and the corn fields, for a first easy fight.",
+        "Big camps are split into small groups you can take one at a time; the Goblin Warren now has two outer pickets, the shamans' fire and the warchief at the back, and they notice you from closer.",
+        "Two new hamlets on the Lark Road, Crossbrook in the vale and Fernstead in the Wilds, and travellers walking the roads between them.",
+        "Looting: opening one body opens every body of yours close by in the same window; Take all and Take gold sweep them all, and the window closes itself when everything is taken.",
+        "Rings and amulets never ask for a level.",
+        "Animals that will not start a fight (deer, horses, sheep, hens, raccoons, cows, the bull) have a yellow name and bar; enemies stay red."
+      ]
+    },
+    {
+      "id": "2026-11-25-towns",
+      "date": "2026-11-25",
+      "title": "Living towns",
+      "items": [
+        "Larkford is a real town now: tall timber, stone and plaster houses packed shoulder to shoulder along a high street, a ring lane, West Street up the hill and narrow alleys, every house its own colours.",
+        "The town follows its hill: houses stand on stone footings with steps up to their doors, and the square, the shrine yard and the tower terrace are level terraces with walls round them.",
+        "Back yards behind the houses, with fences, hedges and low walls, woodpiles, crates and vegetable beds. Big trees stand in the open ground between the houses.",
+        "A market square with stalls, a fountain and benches; lamps along every street; shops with awnings, banners and goods at the door; smoke from the chimneys.",
+        "Villagers walk the streets, stop at the stalls and the fountain and go in and out of doors. They are just villagers: you cannot talk to them.",
+        "Townspeople work at their own spot: the shopkeeper behind the stall, the blacksmith at the anvil, the innkeeper at the inn door, trainers drilling at the training yard. They turn to you when you come close.",
+        "People are called by their job (the Blacksmith, the Shopkeeper, the Innkeeper…); only the people of the main story keep their names.",
+        "Thornwatch has log cabins along its lanes, yards and trees.",
+        "Shops: tapping or clicking an item shows its details first; a separate Buy or Sell button does the trade.",
+        "Enchanting moved to your own Trade skills window (K, or the ☰ menu): break items to learn enchantments and put them on your gear anywhere outside a fight. Shrines no longer do it. Repairs also show the item first, then a Repair button.",
+        "Phones: your first ability button works again (an invisible camera-drag area was covering it).",
+        "Picking an item in your bag shows everything about it: what it does with its numbers, each requirement next to what you have, and how it compares with what you wear.",
+        "Gear now asks mostly for attributes and training instead of level: leather wants Dexterity or Wisdom, mail Strength or Constitution, plate Strength, swords Strength or Dexterity, staves and tomes Intelligence or Wisdom, a little more on better pieces. Only rare and better items still ask for a level, and well below their own."
+      ]
+    },
+    {
+      "id": "2026-11-24-environment",
+      "date": "2026-11-24",
+      "title": "Air, light and life",
+      "items": [
+        "A warm late-afternoon sun with long shadows, and the sky itself now lights the world, so armour and water pick up its blue.",
+        "Soft cloud shadows drift across the land, a thin mist gathers in the river bottoms, and far hills rise beyond the haze.",
+        "Woods have an understory: bushes at the feet of trees, and saplings and shrubs where a wood thins into meadow. Leaves glow when the sun shines through them.",
+        "Leaf litter darkens the ground under trees, and the grass has yellower and deeper-green patches.",
+        "Smoke rises from chimneys, leaves drift down from the trees near you, dust floats in the light, birds wheel overhead and butterflies flit over the meadows.",
+        "You can hear where you are: birdsong in the woods, bustle in town, frogs by the marsh, wind in the open.",
+        "Rivers ripple and catch the sky. Buildings and props sit into the ground instead of floating on it.",
+        "On computers, a light colour grade and a soft glow on the brightest things; High graphics adds soft shade where things meet the ground and longer shadows.",
+        "Graphics quality is picked for your device on your first visit, and steps down once by itself if the game runs slowly (your own choice in Settings always stays)."
+      ]
+    },
+    {
+      "id": "2026-11-24-tap-trees",
+      "date": "2026-11-24",
+      "title": "Tap the world, fuller forests",
+      "items": [
+        "On a phone, tap a person to talk, tap a fallen enemy's remains to search them, tap a chest or a shrine to open it. If it's too far, your hero walks over first.",
+        "With a free mouse on a computer, clicking a person, remains, a chest or a shrine does the same.",
+        "\"Wake at the shrine\" works on phones when you fall (the button was hidden under the screen's look area).",
+        "The \"Talk to…\" / \"Search…\" prompt is a button you can tap. On phones it sits above your action buttons, out of the way of what's in front of you.",
+        "Making a hero is now four pages: your look, then your class with its whole skill tree to explore, then your background, then your attributes with the health, mana and damage you'll start with.",
+        "Trees have full, round crowns of big leaves, and pines are soft needle tiers, near and far and on every graphics setting. They used to be a few huge flat leaves on low graphics.",
+        "Phones: the Attack button looks like one, empty spell slots no longer fill two rows, and button hints say Tap instead of keyboard keys."
+      ]
+    },
+    {
+      "id": "2026-11-24-world",
+      "date": "2026-11-24",
+      "title": "A world worth walking",
+      "items": [
+        "The trees are giants now: oaks, birches and pines tower 20 to 30 metres over you, and the old ancient oaks and great spruces deep in the woods reach past 40.",
+        "Every camp, shrine, ruin, grave, wall and chest is a real piece of the world: tents and banners, glowing shrines, carved standing stones, iron-banded chests that look as rich as what's inside.",
+        "Towns have cobbled squares and streets, worn dirt roads lead between them, and the fields are planted in strips of wheat, cabbage, pumpkins and more behind split-rail fences.",
+        "The ground has grass that sways, the sky has a sun and drifting clouds, and the light is warmer.",
+        "You can swim: wade into a river and swim across, then climb out on the far bank. (Your horse won't follow you in.)",
+        "Dodging is a quick dash the way you're moving, or toward your crosshair when you stand still, with no jump back.",
+        "The townsfolk are all properly dressed people now, and the camera stays in front of walls and trees.",
+        "Windows keep their place: the class tree, your bag and your talents no longer jump back to the start while open."
+      ]
+    },
+    {
+      "id": "2026-11-24-casters",
+      "date": "2026-11-24",
+      "title": "Wands with a will of their own",
+      "items": [
+        "Every wand now has its own attack: a straight bolt, a bursting one, a fan of three, a bolt that jumps between enemies, one that turns to follow, a slow heavy one, a cone, a beam, a ring around you, a lobbed blast, a forking bolt, a shielding bolt, or one that leaves the ground burning.",
+        "Tomes attack too, slower and harder: a Rune drawn on the ground, a Column of light, a Gale, or a Brand that scorches where it lands.",
+        "Staves cast their element's spell (a cone, a ring, a wave, a lobbed flask, a chain, or burning ground), or a Lance, or an Aegis Ring that shields you and your friends.",
+        "Sceptres swing in melee and hit with their element instead of steel.",
+        "An orb or focus in your off hand adds to a wand, tome or sceptre: an echo of every fourth attack, a burst round the enemy you hit, a shield, or mana back. A tome in the off hand echoes too.",
+        "Each item's card says exactly what its attack does, with your own damage numbers. Look out for the Wand of the Ninth Star and other named pieces from bosses, and the tome from The Lost Tome."
+      ]
+    },
+    {
+      "id": "2026-11-23",
+      "date": "2026-11-23",
+      "title": "The first oath",
+      "items": [
+        "Brightwater Vale and Thornmere Wilds are open: two regions, two towns, camps, shrines and 23 quests.",
+        "Make a hero, then pick a class every time you level up — mix as many as you like.",
+        "Play alone or with up to 10 friends in a world that remembers what you did together.",
+        "Every corpse and chest has its own loot for each player, and gold has to be picked up.",
+        "Aim attacks and spells from over the shoulder; ground spells show where they will land.",
+        "Works with mouse and keyboard, a controller, or a phone."
+      ]
+    }
+  ]
 }

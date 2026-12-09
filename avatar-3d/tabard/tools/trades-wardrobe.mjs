@@ -311,6 +311,10 @@ tool('tool_basket', 'Herb basket', "herbalist's basket", PR, held([
 const STYLE_TOWN = 'hand-painted stylized character texture style, the same painterly look as a classic hand-painted 2000s MMO: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases and under overlaps, warm earthy colours, bold readable shapes, clear soft cloth folds, chunky stitched seams, big simple buttons, laces and patches; everyday medieval-fantasy town clothes (no armour, no weapons, nothing modern: no zips, no denim, no plastic, no printed text); no photographic detail, no noise, no skin pores, no thin wrinkles, no muscle definition';
 const J = f => JSON.parse(readFileSync(BASE + f, 'utf8'));
 const outfits = J('data/outfits.json'), items = J('data/items.json'), props = J('data/props.json');
+// O20 (2026-12-08): the civil-tier round (tools/civil-wardrobe.mjs) stamps `tier` / `value` on this round's pieces and keeps
+// its own outfits + `tiers` in trades.json — carried over here so a re-run of this file never drops them
+const OLDT = existsSync(BASE + 'data/trades.json') ? J('data/trades.json') : null;
+const KEEP = {}; for (const [k, v] of Object.entries(items.items)) if (v?.round === ROUND && (v.tier != null || v.value != null) && typeof v.tier !== 'string') KEEP[k] = { tier: v.tier, value: v.value };
 // start clean: drop every entry of this round (a colour or piece taken out of the lists above must not linger)
 for (const tbl of [outfits.outfits, items.items, items.sets, props.props]) for (const [k, v] of Object.entries(tbl)) if (v?.round === ROUND) delete tbl[k];
 const DYE = JSON.parse(readFileSync(T + 'data/dye.json', 'utf8')).palette;
@@ -361,6 +365,17 @@ const ready = it => (!it.paint || (have(`models/male/${it.paint}.webp`) && have(
 for (const [, it] of Object.entries(items.items)) if (it.round === ROUND) { if (ready(it)) delete it.wip; else it.wip = true; }
 for (const [, st] of Object.entries(items.sets)) if (st.round === ROUND) { if (st.items.every(x => !wearOf(x)?.wip)) delete st.wip; else st.wip = true; }
 for (const [id, o] of Object.entries(table.outfits)) { o.wip = !!items.sets[id].wip || undefined; o.colours = o.colours.filter(c => items.sets[id].items.every(x => items.items[x]?.round !== ROUND || !items.items[x].paint || items.items[x + '_' + c] && !items.items[x + '_' + c].wip)); }
+// O20: keep the other rounds' outfits (civil tiers), the tiers table and the tier stamps (dress lists rebuilt from all)
+for (const [id, it] of Object.entries(KEEP)) if (items.items[id]) Object.assign(items.items[id], it);
+if (OLDT) {
+  for (const [id, o] of Object.entries(OLDT.outfits || {})) {
+    if (o.round && o.round !== ROUND) table.outfits[id] = o;
+    else if (table.outfits[id] && o.tier != null) { table.outfits[id].tier = o.tier; table.outfits[id].value = o.value; }
+  }
+  if (OLDT.tiers) table.tiers = OLDT.tiers;
+  table.dress = { jobs: {}, words: {}, roles: {} };
+  for (const [id, o] of Object.entries(table.outfits)) for (const r of o.roles || []) { const [k, v] = r.split(':'), key = { job: 'jobs', role: 'roles', word: 'words' }[k]; (table.dress[key][v] ||= []).push(id); }
+}
 if (process.argv.includes('--list-paint')) { console.log(O.filter(o => o.paint).map(o => o.id).join(' ')); process.exit(0); }
 if (process.argv.includes('--list-props')) { console.log(Object.keys(P).filter(k => !P[k].reskinOf).join(' ')); process.exit(0); }
 if (process.argv.includes('--list-reskin-props')) { console.log(Object.keys(P).filter(k => P[k].reskinOf).join(' ')); process.exit(0); }

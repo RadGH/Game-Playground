@@ -1,0 +1,182 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Splendid tier: Gold-embroidered silk doublet. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Gold-embroidered silk doublet",
+ "colours": {
+  "silk": "#efe6d2",
+  "gold": "#d4a640",
+  "purple": "#5a2d6e",
+  "gem": "#b02a3a",
+  "boot": "#e8e0cc"
+ },
+ "legend": {
+  "silk": "ivory-white silk",
+  "gold": "heavy raised gold-thread embroidery of scrolling leaves",
+  "purple": "royal purple silk",
+  "gem": "small round ruby-red gem buttons",
+  "boot": "white soft leather boots"
+ },
+ "zones": [
+  {
+   "fill": "purple",
+   "parts": [
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "fill": "silk",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower"
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "torso",
+   "t": [
+    0.28,
+    0.36
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "torso",
+   "t": [
+    0.9,
+    1
+   ]
+  },
+  {
+   "line": "gold",
+   "part": "torso",
+   "points": [
+    [
+     0.36,
+     -40
+    ],
+    [
+     0.9,
+     -40
+    ]
+   ],
+   "width": 0.03,
+   "mirror": true
+  },
+  {
+   "line": "gold",
+   "part": "torso",
+   "points": [
+    [
+     0.36,
+     140
+    ],
+    [
+     0.9,
+     140
+    ]
+   ],
+   "width": 0.03,
+   "mirror": true
+  },
+  {
+   "rivets": "gem",
+   "part": "torso",
+   "points": [
+    [
+     0.34,
+     0
+    ],
+    [
+     0.9,
+     0
+    ]
+   ],
+   "spacing": 0.045,
+   "r": 0.009
+  },
+  {
+   "line": "purple",
+   "part": "arm_upper",
+   "points": [
+    [
+     0.12,
+     90
+    ],
+    [
+     0.8,
+     90
+    ]
+   ],
+   "width": 0.016
+  },
+  {
+   "line": "purple",
+   "part": "arm_upper",
+   "points": [
+    [
+     0.12,
+     0
+    ],
+    [
+     0.8,
+     0
+    ]
+   ],
+   "width": 0.016
+  },
+  {
+   "line": "purple",
+   "part": "arm_upper",
+   "points": [
+    [
+     0.12,
+     180
+    ],
+    [
+     0.8,
+     180
+    ]
+   ],
+   "width": 0.016
+  },
+  {
+   "band": "gold",
+   "part": "arm_upper",
+   "t": [
+    -0.1,
+    0.1
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "arm_lower",
+   "t": [
+    0.7,
+    0.95
+   ]
+  },
+  {
+   "band": "boot",
+   "part": "leg_lower",
+   "t": [
+    0.05,
+    1.1
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "leg_lower",
+   "t": [
+    0.05,
+    0.16
+   ]
+  },
+  {
+   "fill": "boot",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

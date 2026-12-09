@@ -1,0 +1,102 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Fine tier: Embroidered gown. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Embroidered gown",
+ "colours": {
+  "wool": "#2f7a76",
+  "chemise": "#f1ece0",
+  "gold": "#c9962f",
+  "embro": "#e2d2a6",
+  "shoe": "#d8c8a8"
+ },
+ "legend": {
+  "wool": "teal fine wool gown (smooth, soft sheen)",
+  "chemise": "a white linen chemise at the neckline",
+  "gold": "gold cord lacing and small gilt buttons",
+  "embro": "cream-and-gold embroidered flower bands",
+  "shoe": "cream leather shoes"
+ },
+ "zones": [
+  {
+   "fill": "wool",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower",
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "band": "chemise",
+   "part": "torso",
+   "t": [
+    0.93,
+    1.2
+   ],
+   "phi": [
+    -60,
+    60
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "torso",
+   "t": [
+    0.905,
+    0.93
+   ],
+   "phi": [
+    -62,
+    62
+   ]
+  },
+  {
+   "rivets": "gold",
+   "part": "torso",
+   "points": [
+    [
+     0.45,
+     0
+    ],
+    [
+     0.88,
+     0
+    ]
+   ],
+   "spacing": 0.045,
+   "r": 0.007
+  },
+  {
+   "band": "embro",
+   "part": "arm_lower",
+   "t": [
+    0.8,
+    0.95
+   ],
+   "trim": {
+    "colour": "gold",
+    "width": 0.004,
+    "edges": "ends"
+   }
+  },
+  {
+   "band": "embro",
+   "part": "leg_lower",
+   "t": [
+    0.72,
+    0.92
+   ],
+   "trim": {
+    "colour": "gold",
+    "width": 0.005,
+    "edges": "ends"
+   }
+  },
+  {
+   "fill": "shoe",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

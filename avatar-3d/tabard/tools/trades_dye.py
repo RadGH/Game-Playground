@@ -24,6 +24,8 @@ from faction_tint import glb_read, glb_write, glb_images
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 J = lambda f: json.load(open(os.path.join(T, f), encoding="utf-8"))
 ROUND = "trades-2026-12-04"
+# O20 (2026-12-08): the civilian clothing tiers' reskins, colours and recoloured capes too (tools/civil-wardrobe.mjs)
+ROUNDS = {ROUND, "civil-2026-12-08"}
 REG = J("data/regions.json"); ITEMS = J("data/items.json"); OUT = J("data/outfits.json")["outfits"]; PROPS = J("data/props.json")["props"]
 PAL = {d["id"]: d["hex"] for d in J("data/dye.json")["palette"]}
 
@@ -134,7 +136,7 @@ def save(im, body, name):
 
 
 def cmd_outfits(ids=None):
-    mine = {k: v for k, v in OUT.items() if v.get("round") == ROUND}
+    mine = {k: v for k, v in OUT.items() if v.get("round") in ROUNDS}
     # 1. reskins: a source painting recoloured (in order, so a variant of a reskin finds its painting made)
     for oid, o in mine.items():
         if ids and oid not in ids: continue
@@ -174,7 +176,7 @@ def cmd_outfits(ids=None):
 def cmd_props(ids=None):
     sp = os.path.join(T, "models", "props", "sockets.json"); S = json.load(open(sp))
     for pid, p in PROPS.items():
-        if p.get("round") != ROUND or not p.get("reskinOf") or not p.get("tint"): continue
+        if p.get("round") not in ROUNDS or not p.get("reskinOf") or not p.get("tint"): continue
         if ids and pid not in ids: continue
         src = os.path.join(T, "models", "props", p["reskinOf"] + ".glb")
         if not os.path.exists(src): print("WAIT", pid, "(no", p["reskinOf"], "model yet)"); continue
@@ -187,9 +189,12 @@ def cmd_props(ids=None):
             C, _ = D.kmeans(sub, 6)
             share = np.array([((((sub[:, None, :] - C[None]) ** 2).sum(2)).argmin(1) == k).mean() for k in range(6)])
             chroma = np.hypot(C[:, 1], C[:, 2]); di = int(np.argmax(share * (chroma > 0.025) + 1e-3 * share))
+            if p.get("pick"):   # O20: the cloth nearest this rgb (a mantle whose fur is the biggest colourful patch)
+                di = int(np.argmin(((C - D.oklab(np.array(p["pick"], np.float64))) ** 2).sum(1)))
             A = C[di]; ca = max(0.02, np.hypot(A[1], A[2])); cp = np.hypot(X[:, 1], X[:, 2])
             dh = np.abs(np.angle(np.exp(1j * (np.arctan2(X[:, 2], X[:, 1]) - np.arctan2(A[2], A[1])))))
-            w = np.exp(-(dh / 0.5) ** 2) * np.clip((cp - 0.4 * ca) / (0.2 * ca), 0, 1)
+            fl = p.get("floor", 0.4)   # O20: share of the cloth's colourfulness a pixel needs (a cream fur trim next to gold cloth: 0.75)
+            w = np.exp(-(dh / 0.5) ** 2) * np.clip((cp - fl * ca) / (0.2 * ca), 0, 1)
             tgt = D.oklab(np.array(D.hex_rgb(PAL[p["tint"]]), np.float64))
             px = rgb[opaque]; sel = w > 0.004; new = px.copy(); new[sel] = tame(D.recolour(px[sel], w[sel], A, tgt), w[sel], tgt, p.get("cap")); rgb[opaque] = new
             a[..., :3] = rgb

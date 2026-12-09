@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 82.877,
+ "total": 85.802,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -65,6 +65,14 @@
    "cap": 8,
    "before": 81.217,
    "rule": "O7: paintings by Codex, or a cheap fal.ai IMAGE model when Codex is out (it hit its usage limit until Dec 10); never Patina, never fal 3D; under about US$8."
+  },
+  {
+   "tag": "tabard-o20-paint",
+   "name": "Tabard O20: civilian clothing tier paintings (2026-12-08)",
+   "added": 2.925,
+   "cap": 3,
+   "before": 85.693,
+   "rule": "O20: a cheap fal.ai IMAGE model (nano-banana edit) while Codex is out (until Dec 10); never Patina, never fal 3D; cap US$3.00; the rest queued for Codex."
   }
  ],
  "jobs": [
@@ -16998,6 +17006,1601 @@
    "submitted": "2026-12-05T19:08:24.270Z",
    "done": "2026-12-05T19:08:35.166Z",
    "seconds": 11
+  },
+  {
+   "id": "tabard-v2-male-civ_homespun-front-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258db-e3b3-7262-8b3b-d15dc592272f",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/male/v2/civ_homespun/clay_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/male/v2/civ_homespun/prompt_front.txt"
+   },
+   "note": "Tabard O20 v2 painting male/civ_homespun front (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/v2/civ_homespun/fal_front_1.png",
+     "bytes": 870103
+    }
+   ],
+   "submitted": "2026-12-09T03:32:14.890Z",
+   "done": "2026-12-09T03:32:26.074Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-v2-male-civ_homespun-front-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258dc-1b7c-7772-8ee5-6761548acb43",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/male/v2/civ_homespun/clay_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/male/v2/civ_homespun/prompt_front.txt"
+   },
+   "note": "Tabard O20 v2 painting male/civ_homespun front (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/v2/civ_homespun/fal_front_2.png",
+     "bytes": 840425
+    }
+   ],
+   "submitted": "2026-12-09T03:32:29.618Z",
+   "done": "2026-12-09T03:32:40.335Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-male-civ_homespun-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258dc-897b-7eb1-9ffa-96acec1ae8c3",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_homespun/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_homespun.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_homespun (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_homespun/fal-1.png",
+     "bytes": 1306357
+    }
+   ],
+   "submitted": "2026-12-09T03:32:55.062Z",
+   "done": "2026-12-09T03:33:08.610Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-female-civ_homespun-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258dd-5634-79c1-b834-b7f0a578209d",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_homespun/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_homespun.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_homespun (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_homespun/fal-1.png",
+     "bytes": 1214261
+    }
+   ],
+   "submitted": "2026-12-09T03:33:47.836Z",
+   "done": "2026-12-09T03:34:00.725Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-male-civ_trimtunic-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258dd-bbc5-7dd2-89cc-88a414def878",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_trimtunic/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_trimtunic.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_trimtunic (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_trimtunic/fal-1.png",
+     "bytes": 1099097
+    }
+   ],
+   "submitted": "2026-12-09T03:34:11.549Z",
+   "done": "2026-12-09T03:34:30.023Z",
+   "seconds": 18
+  },
+  {
+   "id": "tabard-female-civ_trimtunic-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258de-2366-7242-9395-697916b2a579",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_trimtunic/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_trimtunic.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_trimtunic (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_trimtunic/fal-1.png",
+     "bytes": 1078503
+    }
+   ],
+   "submitted": "2026-12-09T03:34:40.290Z",
+   "done": "2026-12-09T03:34:56.819Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-male-civ_finecoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258de-6735-7350-9411-c45f0792b5a7",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_finecoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_finecoat/fal-1.png",
+     "bytes": 1144849
+    }
+   ],
+   "submitted": "2026-12-09T03:34:58.211Z",
+   "done": "2026-12-09T03:35:13.825Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-male-civ_finecoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258de-aa00-7113-a89f-a357c045841c",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_finecoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_finecoat/fal-2.png",
+     "bytes": 1118534
+    }
+   ],
+   "submitted": "2026-12-09T03:35:15.097Z",
+   "done": "2026-12-09T03:35:28.012Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-female-civ_finecoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258de-e04d-7ed2-bbce-20136480d6d9",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_finecoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_finecoat/fal-1.png",
+     "bytes": 1108169
+    }
+   ],
+   "submitted": "2026-12-09T03:35:29.594Z",
+   "done": "2026-12-09T03:35:44.737Z",
+   "seconds": 15
+  },
+  {
+   "id": "tabard-female-civ_finecoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258df-26e6-7da2-bc9c-2a9cc83d6f55",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_finecoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_finecoat/fal-2.png",
+     "bytes": 1105387
+    }
+   ],
+   "submitted": "2026-12-09T03:35:46.006Z",
+   "done": "2026-12-09T03:35:59.733Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-male-civ_brocade-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258df-5e62-7bd1-bd92-39f20e9534e9",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_brocade/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_brocade.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_brocade (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_brocade/fal-1.png",
+     "bytes": 1196116
+    }
+   ],
+   "submitted": "2026-12-09T03:36:01.124Z",
+   "done": "2026-12-09T03:36:15.068Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-female-civ_brocade-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258df-99ba-7ed2-990d-4e1ca8a0560d",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_brocade/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_brocade.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_brocade (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_brocade/fal-1.png",
+     "bytes": 1069938
+    }
+   ],
+   "submitted": "2026-12-09T03:36:16.535Z",
+   "done": "2026-12-09T03:36:33.763Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-male-civ_silkdoublet-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e0-2cec-7c93-b85e-30dc37b290a8",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_silkdoublet/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_silkdoublet.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_silkdoublet (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_silkdoublet/fal-2.png",
+     "bytes": 1271042
+    }
+   ],
+   "submitted": "2026-12-09T03:36:49.526Z",
+   "done": "2026-12-09T03:37:06.744Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-female-civ_silkdoublet-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e0-6ad8-7da1-9a55-0767ceb37c29",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_silkdoublet/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_silkdoublet.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_silkdoublet (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_silkdoublet/fal-1.png",
+     "bytes": 1180919
+    }
+   ],
+   "submitted": "2026-12-09T03:37:09.775Z",
+   "done": "2026-12-09T03:37:23.157Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-male-civ_brocade-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e2-4aa1-79c1-b93e-5680532788ed",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_brocade/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_brocade.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_brocade (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_brocade/fal-1.png",
+     "bytes": 1211615
+    }
+   ],
+   "submitted": "2026-12-09T03:39:13.219Z",
+   "done": "2026-12-09T03:39:29.084Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-female-civ_brocade-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e2-95bb-78a3-a197-2b0886ab8683",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_brocade/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_brocade.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_brocade (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_brocade/fal-1.png",
+     "bytes": 1142343
+    }
+   ],
+   "submitted": "2026-12-09T03:39:31.562Z",
+   "done": "2026-12-09T03:39:44.762Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-male-civ_silkdoublet-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e2-d5cd-76c0-a56b-fcaecf284271",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_silkdoublet/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_silkdoublet.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_silkdoublet (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_silkdoublet/fal-1.png",
+     "bytes": 1284945
+    }
+   ],
+   "submitted": "2026-12-09T03:39:47.167Z",
+   "done": "2026-12-09T03:40:01.291Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-male-civ_finecoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e3-109a-7391-a05f-26701891f46c",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_finecoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_finecoat/fal-1.png",
+     "bytes": 1161272
+    }
+   ],
+   "submitted": "2026-12-09T03:40:03.688Z",
+   "done": "2026-12-09T03:40:16.345Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-male-civ_finecoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e3-4edc-7cf1-b178-f5784692ee5b",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_finecoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_finecoat/fal-2.png",
+     "bytes": 1133885
+    }
+   ],
+   "submitted": "2026-12-09T03:40:18.837Z",
+   "done": "2026-12-09T03:40:35.385Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-female-civ_finecoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e3-9757-7020-a5b7-b07e23acc5d3",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_finecoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_finecoat/fal-1.png",
+     "bytes": 1081835
+    }
+   ],
+   "submitted": "2026-12-09T03:40:38.001Z",
+   "done": "2026-12-09T03:40:50.757Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-prop_hat_civ_fine-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e4-fa45-7630-8d21-d53d4fde3b03",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_fine/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_fine/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_fine/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_fine/job-paint/fal-1.png",
+     "bytes": 813547
+    }
+   ],
+   "submitted": "2026-12-09T03:42:10.520Z",
+   "done": "2026-12-09T03:42:21.531Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_hat_civ_fine-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e5-28d8-7422-ab4d-461fbde8ceaf",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_fine/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_fine/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_fine/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_fine/job-paint/fal-2.png",
+     "bytes": 813337
+    }
+   ],
+   "submitted": "2026-12-09T03:42:22.892Z",
+   "done": "2026-12-09T03:42:33.232Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_hat_civ_rich-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e5-5784-7fd3-bf1b-ff56e9abdee4",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_rich/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_rich/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_rich/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_rich/job-paint/fal-1.png",
+     "bytes": 831451
+    }
+   ],
+   "submitted": "2026-12-09T03:42:34.404Z",
+   "done": "2026-12-09T03:42:45.335Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_hat_civ_rich-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e5-84d0-7ea3-bd75-700477ae919c",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_rich/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_rich/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_rich/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_rich/job-paint/fal-2.png",
+     "bytes": 812336
+    }
+   ],
+   "submitted": "2026-12-09T03:42:46.438Z",
+   "done": "2026-12-09T03:42:56.819Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_hat_civ_splendid-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e5-b471-7e00-a7ed-91776f0914aa",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_splendid/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_splendid/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/fal-1.png",
+     "bytes": 949568
+    }
+   ],
+   "submitted": "2026-12-09T03:42:58.085Z",
+   "done": "2026-12-09T03:43:12.330Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_hat_civ_splendid-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e5-ef2d-7520-8408-ec7a7a3a52eb",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_splendid/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_splendid/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/fal-2.png",
+     "bytes": 932679
+    }
+   ],
+   "submitted": "2026-12-09T03:43:13.412Z",
+   "done": "2026-12-09T03:43:24.258Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_hat_civ_turban-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e6-2115-74b1-8ad8-e0f770676240",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_turban/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_turban/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_turban/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_turban/job-paint/fal-1.png",
+     "bytes": 852300
+    }
+   ],
+   "submitted": "2026-12-09T03:43:25.502Z",
+   "done": "2026-12-09T03:43:40.025Z",
+   "seconds": 15
+  },
+  {
+   "id": "tabard-prop_hat_civ_turban-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e6-5b29-7ee2-9623-3a47e9681c0c",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_turban/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_turban/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_turban/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_turban/job-paint/fal-2.png",
+     "bytes": 859271
+    }
+   ],
+   "submitted": "2026-12-09T03:43:41.058Z",
+   "done": "2026-12-09T03:43:51.738Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_hat_civ_fine-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e6-e68e-7952-8da9-dc690b941960",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_fine/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_fine/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_fine/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_fine/job-paint/fal-1.png",
+     "bytes": 776979
+    }
+   ],
+   "submitted": "2026-12-09T03:44:16.541Z",
+   "done": "2026-12-09T03:44:27.520Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_hat_civ_rich-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e7-1605-79b3-901e-48fee686ad3b",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_rich/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_rich/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_rich/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_rich/job-paint/fal-1.png",
+     "bytes": 816816
+    }
+   ],
+   "submitted": "2026-12-09T03:44:28.708Z",
+   "done": "2026-12-09T03:44:42.704Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_hat_civ_splendid-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e7-5334-7601-81e8-d0439f8ef593",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_splendid/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_splendid/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/fal-1.png",
+     "bytes": 894726
+    }
+   ],
+   "submitted": "2026-12-09T03:44:43.915Z",
+   "done": "2026-12-09T03:44:55.522Z",
+   "seconds": 12
+  },
+  {
+   "id": "tabard-prop_hat_civ_turban-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258e7-840e-77f1-b359-95260a66a0f4",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_turban/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_turban/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_turban/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_turban/job-paint/fal-1.png",
+     "bytes": 809223
+    }
+   ],
+   "submitted": "2026-12-09T03:44:56.723Z",
+   "done": "2026-12-09T03:45:07.975Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-male-civ_finecoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ed-635a-7f02-a6db-95cdf1b69402",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_finecoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_finecoat/fal-1.png",
+     "bytes": 1104906
+    }
+   ],
+   "submitted": "2026-12-09T03:51:19.744Z",
+   "done": "2026-12-09T03:51:35.855Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-male-civ_finecoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ed-a9d3-78f2-a5d5-8b769cf5866e",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_finecoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_finecoat/fal-2.png",
+     "bytes": 1117370
+    }
+   ],
+   "submitted": "2026-12-09T03:51:38.021Z",
+   "done": "2026-12-09T03:51:50.770Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-female-civ_finecoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ed-e792-7ec3-b6d6-82df48ded4ea",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_finecoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_finecoat/fal-1.png",
+     "bytes": 1100222
+    }
+   ],
+   "submitted": "2026-12-09T03:51:53.062Z",
+   "done": "2026-12-09T03:52:06.598Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-female-civ_finecoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ee-212b-73b1-8a47-3715a7c5cfc7",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_finecoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_finecoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_finecoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_finecoat/fal-2.png",
+     "bytes": 1081666
+    }
+   ],
+   "submitted": "2026-12-09T03:52:08.875Z",
+   "done": "2026-12-09T03:52:21.336Z",
+   "seconds": 12
+  },
+  {
+   "id": "tabard-male-civ_goldcloth-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ee-5b15-7fa3-aede-46e744ae94a2",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_goldcloth/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_goldcloth.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_goldcloth (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_goldcloth/fal-1.png",
+     "bytes": 1242921
+    }
+   ],
+   "submitted": "2026-12-09T03:52:23.634Z",
+   "done": "2026-12-09T03:52:36.333Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-female-civ_goldcloth-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ee-960d-7cb0-a107-5bb19002cd90",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_goldcloth/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_goldcloth.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_goldcloth (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_goldcloth/fal-1.png",
+     "bytes": 1202389
+    }
+   ],
+   "submitted": "2026-12-09T03:52:38.606Z",
+   "done": "2026-12-09T03:52:51.418Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-male-civ_velvetcoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ee-cfe0-70b0-94fd-745ab7f69963",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_velvetcoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/fal-1.png",
+     "bytes": 1188420
+    }
+   ],
+   "submitted": "2026-12-09T03:52:53.662Z",
+   "done": "2026-12-09T03:53:09.241Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-male-civ_velvetcoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ef-194e-70c0-bb6d-858faaa88c1b",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_velvetcoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/fal-2.png",
+     "bytes": 1154110
+    }
+   ],
+   "submitted": "2026-12-09T03:53:11.433Z",
+   "done": "2026-12-09T03:53:28.229Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ef-656e-73e2-b6d6-58885fb0f45f",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-1.png",
+     "bytes": 1127868
+    }
+   ],
+   "submitted": "2026-12-09T03:53:30.698Z",
+   "done": "2026-12-09T03:53:44.845Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ef-a64d-75e0-8235-557383b83db2",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-2.png",
+     "bytes": 1081385
+    }
+   ],
+   "submitted": "2026-12-09T03:53:47.022Z",
+   "done": "2026-12-09T03:54:01.045Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-male-civ_staterobe-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258ef-e472-7a53-972f-4582d15389bf",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_staterobe (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_staterobe/fal-1.png",
+     "bytes": 1255961
+    }
+   ],
+   "submitted": "2026-12-09T03:54:03.218Z",
+   "done": "2026-12-09T03:54:19.958Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-male-civ_staterobe-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f0-2ad2-7ae1-ae37-b8e914bd7d75",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_staterobe (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_staterobe/fal-2.png",
+     "bytes": 1233025
+    }
+   ],
+   "submitted": "2026-12-09T03:54:22.175Z",
+   "done": "2026-12-09T03:54:35.011Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-female-civ_staterobe-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f0-6429-7211-a185-219dc5106ed4",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_staterobe (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_staterobe/fal-1.png",
+     "bytes": 1206636
+    }
+   ],
+   "submitted": "2026-12-09T03:54:37.296Z",
+   "done": "2026-12-09T03:54:52.746Z",
+   "seconds": 15
+  },
+  {
+   "id": "tabard-male-civ_goldcloth-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f2-029c-7a30-a9f2-cffc378854d1",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_goldcloth/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_goldcloth.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_goldcloth (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_goldcloth/fal-1.png",
+     "bytes": 1259703
+    }
+   ],
+   "submitted": "2026-12-09T03:56:21.549Z",
+   "done": "2026-12-09T03:56:38.749Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-male-civ_goldcloth-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f2-57eb-7e92-9704-b64a4d4a9c17",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_goldcloth/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_goldcloth.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_goldcloth (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_goldcloth/fal-2.png",
+     "bytes": 1269581
+    }
+   ],
+   "submitted": "2026-12-09T03:56:41.056Z",
+   "done": "2026-12-09T03:57:00.669Z",
+   "seconds": 20
+  },
+  {
+   "id": "tabard-female-civ_staterobe-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f2-a426-7ac1-8752-0ed0b6ebd2a5",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_staterobe (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_staterobe/fal-1.png",
+     "bytes": 1274901
+    }
+   ],
+   "submitted": "2026-12-09T03:57:02.973Z",
+   "done": "2026-12-09T03:57:20.111Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-female-civ_staterobe-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f2-f1ed-7c50-89d6-36dbba2cd820",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_staterobe (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_staterobe/fal-2.png",
+     "bytes": 1205647
+    }
+   ],
+   "submitted": "2026-12-09T03:57:22.279Z",
+   "done": "2026-12-09T03:57:36.977Z",
+   "seconds": 15
+  },
+  {
+   "id": "tabard-male-civ_goldcloth-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f3-8872-7840-9b24-06fbacf3695b",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_goldcloth/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_goldcloth.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_goldcloth (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_goldcloth/fal-1.png",
+     "bytes": 1289235
+    }
+   ],
+   "submitted": "2026-12-09T03:58:02.487Z",
+   "done": "2026-12-09T03:58:15.879Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-female-civ_staterobe-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f3-c695-7582-a11a-99242285b368",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_staterobe (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_staterobe/fal-1.png",
+     "bytes": 1192563
+    }
+   ],
+   "submitted": "2026-12-09T03:58:18.239Z",
+   "done": "2026-12-09T03:58:31.541Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-female-civ_staterobe-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f4-0298-76a0-9eb7-c217be12b0f2",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_staterobe (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_staterobe/fal-2.png",
+     "bytes": 1203069
+    }
+   ],
+   "submitted": "2026-12-09T03:58:33.608Z",
+   "done": "2026-12-09T03:58:46.771Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-prop_neck_civ_fur-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f6-79bc-7a41-a2d8-d00bb3023e7f",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_neck_civ_fur/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_neck_civ_fur/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_neck_civ_fur/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_neck_civ_fur/job-paint/fal-1.png",
+     "bytes": 894251
+    }
+   ],
+   "submitted": "2026-12-09T04:01:17.263Z",
+   "done": "2026-12-09T04:01:31.678Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_neck_civ_fur-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f6-b469-7750-aeb9-ae3692ffb988",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_neck_civ_fur/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_neck_civ_fur/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_neck_civ_fur/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_neck_civ_fur/job-paint/fal-2.png",
+     "bytes": 807436
+    }
+   ],
+   "submitted": "2026-12-09T04:01:32.703Z",
+   "done": "2026-12-09T04:01:46.260Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_hat_civ_splendid-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a258f7-61fa-7c93-88b9-93c0aca4a79b",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_hat_civ_splendid/paint.prompt.txt"
+   },
+   "note": "Tabard O20 painting prop_hat_civ_splendid/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_hat_civ_splendid/job-paint/fal-1.png",
+     "bytes": 868848
+    }
+   ],
+   "submitted": "2026-12-09T04:02:16.662Z",
+   "done": "2026-12-09T04:02:30.829Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-v2-prop_belt_civ_rope-paint-front-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25900-a29a-7b92-a6a5-1409e1e6f594",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/prop_belt_civ_rope/v2/paint/clay_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/prop_belt_civ_rope/v2/paint/prompt_front.txt"
+   },
+   "note": "Tabard O20 v2 painting prop_belt_civ_rope/paint front (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_civ_rope/v2/paint/fal_front_1.png",
+     "bytes": 750799
+    }
+   ],
+   "submitted": "2026-12-09T04:12:23.149Z",
+   "done": "2026-12-09T04:12:34.051Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-v2-prop_belt_civ_rope-paint-front-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25900-d52e-77e3-8b7d-f5dd7d2878fa",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/prop_belt_civ_rope/v2/paint/clay_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/prop_belt_civ_rope/v2/paint/prompt_front.txt"
+   },
+   "note": "Tabard O20 v2 painting prop_belt_civ_rope/paint front (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_civ_rope/v2/paint/fal_front_2.png",
+     "bytes": 752119
+    }
+   ],
+   "submitted": "2026-12-09T04:12:36.393Z",
+   "done": "2026-12-09T04:12:46.938Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-v2-prop_neck_civ_chain-paint-front-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25917-ae28-7161-bb1c-5fa5fff65d9c",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/prop_neck_civ_chain/v2/paint/clay_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/prop_neck_civ_chain/v2/paint/prompt_front.txt"
+   },
+   "note": "Tabard O20 v2 painting prop_neck_civ_chain/paint front (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_neck_civ_chain/v2/paint/fal_front_1.png",
+     "bytes": 778272
+    }
+   ],
+   "submitted": "2026-12-09T04:37:33.505Z",
+   "done": "2026-12-09T04:37:44.627Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-v2-prop_neck_civ_chain-paint-front-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25917-dd86-7f52-97e9-f72f3a845f58",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/prop_neck_civ_chain/v2/paint/clay_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/prop_neck_civ_chain/v2/paint/prompt_front.txt"
+   },
+   "note": "Tabard O20 v2 painting prop_neck_civ_chain/paint front (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_neck_civ_chain/v2/paint/fal_front_2.png",
+     "bytes": 793466
+    }
+   ],
+   "submitted": "2026-12-09T04:37:45.987Z",
+   "done": "2026-12-09T04:37:56.378Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-v2-prop_neck_civ_jewel-paint-front-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25918-1164-7442-8f40-1af76e7f474e",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/clay_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/prompt_front.txt"
+   },
+   "note": "Tabard O20 v2 painting prop_neck_civ_jewel/paint front (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/fal_front_1.png",
+     "bytes": 753510
+    }
+   ],
+   "submitted": "2026-12-09T04:37:58.951Z",
+   "done": "2026-12-09T04:38:09.659Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-v2-prop_neck_civ_jewel-paint-rest-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25918-456e-76c0-92f0-3ec980b534c9",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/clay_rest.png",
+     "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/painted_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/prompt_rest.txt"
+   },
+   "note": "Tabard O20 v2 painting prop_neck_civ_jewel/paint rest (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/fal_rest_1.png",
+     "bytes": 838176
+    }
+   ],
+   "submitted": "2026-12-09T04:38:11.455Z",
+   "done": "2026-12-09T04:38:26.283Z",
+   "seconds": 15
+  },
+  {
+   "id": "tabard-v2-prop_neck_civ_jewel-paint-rest-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25918-86d7-7ab3-8240-db3d5d8a3b43",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_urls": [
+     "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/clay_rest.png",
+     "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/painted_front.png"
+    ],
+    "prompt": "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/prompt_rest.txt"
+   },
+   "note": "Tabard O20 v2 painting prop_neck_civ_jewel/paint rest (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_neck_civ_jewel/v2/paint/fal_rest_2.png",
+     "bytes": 803392
+    }
+   ],
+   "submitted": "2026-12-09T04:38:28.396Z",
+   "done": "2026-12-09T04:38:46.146Z",
+   "seconds": 18
+  },
+  {
+   "id": "tabard-male-civ_velvetcoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25919-28a5-71b0-a2bc-b861c2a35cbe",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_velvetcoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/fal-1.png",
+     "bytes": 1213368
+    }
+   ],
+   "submitted": "2026-12-09T04:39:07.960Z",
+   "done": "2026-12-09T04:39:24.582Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-male-civ_velvetcoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25919-6f5a-7de0-8d35-9f5e0d9ea7f1",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_velvetcoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_velvetcoat/fal-2.png",
+     "bytes": 1146180
+    }
+   ],
+   "submitted": "2026-12-09T04:39:26.891Z",
+   "done": "2026-12-09T04:39:42.740Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25919-b827-7582-9694-abfcf2a0135b",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-1.png",
+     "bytes": 1161254
+    }
+   ],
+   "submitted": "2026-12-09T04:39:45.224Z",
+   "done": "2026-12-09T04:40:01.228Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a25919-fd74-7730-a127-1b3a275b40ab",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-2.png",
+     "bytes": 1128762
+    }
+   ],
+   "submitted": "2026-12-09T04:40:03.496Z",
+   "done": "2026-12-09T04:40:15.831Z",
+   "seconds": 12
+  },
+  {
+   "id": "tabard-female-civ_staterobe-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591a-39d5-7843-be5c-f439ac8e61f1",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_staterobe (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_staterobe/fal-1.png",
+     "bytes": 1209082
+    }
+   ],
+   "submitted": "2026-12-09T04:40:18.204Z",
+   "done": "2026-12-09T04:40:34.378Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-female-civ_staterobe-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591a-870f-7df0-b987-fc1d72270124",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_staterobe/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_staterobe.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_staterobe (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_staterobe/fal-2.png",
+     "bytes": 1232073
+    }
+   ],
+   "submitted": "2026-12-09T04:40:36.751Z",
+   "done": "2026-12-09T04:40:50.971Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591b-a4c2-7da2-b05b-37c2d6722c8c",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-1.png",
+     "bytes": 1130414
+    }
+   ],
+   "submitted": "2026-12-09T04:41:49.202Z",
+   "done": "2026-12-09T04:42:07.451Z",
+   "seconds": 18
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591b-f22d-7092-8a3b-6591e3273828",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-2.png",
+     "bytes": 1156287
+    }
+   ],
+   "submitted": "2026-12-09T04:42:09.951Z",
+   "done": "2026-12-09T04:42:27.011Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-male-civ_embroidered-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591c-7a56-71b0-82d7-09586b0fe712",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/male/job-civ_embroidered/base.png",
+    "prompt": "avatar-3d/tabard/ref/male/civ_embroidered.prompt.txt"
+   },
+   "note": "Tabard O20 painting male/civ_embroidered (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/male/job-civ_embroidered/fal-2.png",
+     "bytes": 1112295
+    }
+   ],
+   "submitted": "2026-12-09T04:42:44.200Z",
+   "done": "2026-12-09T04:43:02.159Z",
+   "seconds": 18
+  },
+  {
+   "id": "tabard-female-civ_embroidered-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591c-c2b8-7be2-af06-4976821abb5e",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_embroidered/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_embroidered.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_embroidered (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_embroidered/fal-1.png",
+     "bytes": 1136837
+    }
+   ],
+   "submitted": "2026-12-09T04:43:04.758Z",
+   "done": "2026-12-09T04:43:20.605Z",
+   "seconds": 16
+  },
+  {
+   "id": "tabard-female-civ_embroidered-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591d-0bf5-7073-89cd-4b9dbcdd639f",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_embroidered/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_embroidered.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_embroidered (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_embroidered/fal-2.png",
+     "bytes": 1092293
+    }
+   ],
+   "submitted": "2026-12-09T04:43:22.932Z",
+   "done": "2026-12-09T04:43:42.406Z",
+   "seconds": 19
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591d-bce7-7bb0-b11c-338c1eb0d3b6",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-1.png",
+     "bytes": 1075460
+    }
+   ],
+   "submitted": "2026-12-09T04:44:09.058Z",
+   "done": "2026-12-09T04:44:24.517Z",
+   "seconds": 15
+  },
+  {
+   "id": "tabard-female-civ_velvetcoat-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a2591e-07e9-7102-8d1b-12afc8a72299",
+   "price": 0.039,
+   "tag": "tabard-o20-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/base.png",
+    "prompt": "avatar-3d/tabard/ref/female/civ_velvetcoat.prompt.txt"
+   },
+   "note": "Tabard O20 painting female/civ_velvetcoat (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/female/job-civ_velvetcoat/fal-2.png",
+     "bytes": 1152074
+    }
+   ],
+   "submitted": "2026-12-09T04:44:27.667Z",
+   "done": "2026-12-09T04:44:40.641Z",
+   "seconds": 13
   }
  ]
 }

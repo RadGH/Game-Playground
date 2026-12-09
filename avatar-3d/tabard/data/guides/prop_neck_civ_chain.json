@@ -1,0 +1,38 @@
+{
+ "_doc": "Paint-sheet v2 design guide for a prop (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it) — our own layout. Zones pick the prop’s loose pieces (main = the biggest, the band; large = the other big pieces; small = studs; {phi: [a, b]} = big pieces whose middle sits in that angle, 0 = front, + = the wearer’s left). band: z [0..1] of the main piece’s height. edge: a rim of `width` metres round each picked piece.",
+ "name": "Gold chain",
+ "colours": {
+  "gold": "#d4a640",
+  "dark": "#8a6420"
+ },
+ "legend": {
+  "gold": "polished gold: big flat oval chain links all round, and a round medallion with an embossed oak tree at the bottom of the hanging end",
+  "dark": "the dark gaps between the links"
+ },
+ "zones": [
+  {
+   "fill": "gold",
+   "pieces": "main"
+  },
+  {
+   "band": "dark",
+   "pieces": "main",
+   "z": [
+    0,
+    0.15
+   ]
+  },
+  {
+   "band": "dark",
+   "pieces": "main",
+   "z": [
+    0.85,
+    1
+   ]
+  },
+  {
+   "fill": "gold",
+   "pieces": "large"
+  }
+ ]
+}

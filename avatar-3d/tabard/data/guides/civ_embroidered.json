@@ -1,0 +1,157 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Fine tier: Embroidered shirt and waistcoat. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Embroidered shirt and waistcoat",
+ "colours": {
+  "shirt": "#f1ece0",
+  "vest": "#2f5a3a",
+  "embro": "#d8c9a0",
+  "red": "#a8322a",
+  "blue": "#3d5f8c",
+  "breeches": "#b49a72",
+  "boot": "#5a3d26",
+  "button": "#8d9196"
+ },
+ "legend": {
+  "shirt": "fine white linen shirt (full sleeves, soft folds)",
+  "vest": "forest-green wool waistcoat",
+  "embro": "cream flower embroidery along the waistcoat edges",
+  "red": "small red embroidered flowers in the border",
+  "blue": "blue embroidered flowers on the shirt cuffs",
+  "breeches": "fawn wool breeches",
+  "boot": "tall soft brown leather riding boots",
+  "button": "small pewter buttons"
+ },
+ "zones": [
+  {
+   "fill": "breeches",
+   "parts": [
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "fill": "shirt",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower"
+   ]
+  },
+  {
+   "band": "vest",
+   "part": "torso",
+   "t": [
+    0.2,
+    0.93
+   ],
+   "phi": [
+    -160,
+    160
+   ]
+  },
+  {
+   "band": "vest",
+   "part": "torso",
+   "t": [
+    0.2,
+    0.93
+   ],
+   "phi": [
+    160,
+    200
+   ]
+  },
+  {
+   "line": "embro",
+   "part": "torso",
+   "points": [
+    [
+     0.22,
+     -10
+    ],
+    [
+     0.92,
+     -10
+    ]
+   ],
+   "width": 0.014
+  },
+  {
+   "line": "embro",
+   "part": "torso",
+   "points": [
+    [
+     0.22,
+     10
+    ],
+    [
+     0.92,
+     10
+    ]
+   ],
+   "width": 0.014
+  },
+  {
+   "band": "embro",
+   "part": "torso",
+   "t": [
+    0.2,
+    0.235
+   ]
+  },
+  {
+   "rivets": "red",
+   "part": "torso",
+   "points": [
+    [
+     0.25,
+     -10
+    ],
+    [
+     0.9,
+     -10
+    ]
+   ],
+   "spacing": 0.07,
+   "r": 0.006
+  },
+  {
+   "rivets": "button",
+   "part": "torso",
+   "points": [
+    [
+     0.3,
+     0
+    ],
+    [
+     0.88,
+     0
+    ]
+   ],
+   "spacing": 0.05,
+   "r": 0.007
+  },
+  {
+   "band": "blue",
+   "part": "arm_lower",
+   "t": [
+    0.84,
+    0.95
+   ]
+  },
+  {
+   "band": "boot",
+   "part": "leg_lower",
+   "t": [
+    0.05,
+    1.1
+   ]
+  },
+  {
+   "fill": "boot",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

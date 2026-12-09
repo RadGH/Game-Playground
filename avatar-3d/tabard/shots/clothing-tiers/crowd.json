@@ -1,0 +1,24 @@
+{
+ "meanMs": 17.64,
+ "p95Ms": 20,
+ "dressS": 9.1,
+ "tiers": {
+  "1": 12,
+  "2": 12,
+  "3": 12,
+  "4": 12,
+  "5": 12
+ },
+ "fps": 59.594755657268024,
+ "characters": 60,
+ "triangles": 714981,
+ "draws": 703,
+ "gpuTextures": 292,
+ "shared": {
+  "paints": 56,
+  "faces": 12,
+  "users": 120
+ },
+ "dressMs": 9076.5,
+ "sharing": true
+}

@@ -205,6 +205,21 @@ void main() {
     }
   }
   // steep ground shows rock
+  // (M7b) relief that reads from the air: dry flats mottled with scrub and warmer, scree on the slopes under cliffs, and
+  // the steeper the ground the darker (the shade of its own folds)
+  if (uAtmo > 0.5 && vH > 0.0) {
+    float dryG = smoothstep(0.02, 0.12, albedo.r - albedo.b);
+    float flat = 1.0 - smoothstep(0.06, 0.2, slope), mott = 1.0 - smoothstep(1500.0, 9000.0, vDist);
+    if (mott > 0.0 && dryG > 0.0) {
+      vec3 wq = abs(up); wq /= (wq.x + wq.y + wq.z); vec3 qq = vDet / uDetailPeriod;
+      float sc = texture(uDetail, qq.yz * 48.0).r * wq.x + texture(uDetail, qq.xz * 48.0).r * wq.y + texture(uDetail, qq.xy * 48.0).r * wq.z;
+      albedo *= mix(1.0, 0.62 + 0.55 * smoothstep(0.35, 0.7, sc), dryG * flat * mott);
+    }
+    albedo *= mix(vec3(1.0), vec3(1.06, 0.94, 0.8), dryG * 0.8);
+    float scree = smoothstep(0.1, 0.24, slope) * (1.0 - smoothstep(0.3, 0.42, slope));
+    albedo = mix(albedo, albedo * 0.62 + vec3(0.05, 0.045, 0.04), scree * 0.7);
+    albedo *= 1.0 - 0.22 * smoothstep(0.15, 0.65, slope);
+  }
   vec3 rock = uAtmo > 0.5 ? vec3(0.21, 0.19, 0.17) : albedo * 0.8;
   float steep = smoothstep(0.28, 0.55, slope);
   if (uAtmo > 0.5 && steep > 0.0) {
@@ -223,7 +238,7 @@ void main() {
     float layer = fract(vH / 23.0 + rb * 0.7);
     float band = smoothstep(0.15, 0.25, layer) * (1.0 - smoothstep(0.7, 0.85, layer));
     vec3 grey = mix(vec3(0.17, 0.16, 0.15), vec3(0.31, 0.29, 0.27), band * 0.6 + rt * 0.4);
-    vec3 sand = mix(vec3(0.36, 0.17, 0.09), vec3(0.62, 0.42, 0.26), band * 0.75 + rt * 0.25);
+    vec3 sand = mix(vec3(0.3, 0.13, 0.07), vec3(0.62, 0.4, 0.24), band * 0.85 + rt * 0.15);
     rock = mix(grey, sand, dry) * (0.82 + 0.36 * rt);
   }
   albedo = mix(albedo, rock, steep * 0.9);

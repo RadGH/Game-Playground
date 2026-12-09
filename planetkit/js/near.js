@@ -275,7 +275,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     ownership(cam, now ?? 0);
     if (crownsDirty && !active) rebuildCrowns(cam);
     group.visible = (active || impState.size > 0) && !api.hidden;
-    if (!active) { if (anchor) crowns.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]); lastNow = now; return; }
+    // (M7b: the probe looks every frame, also while the ring is off — it used to keep the last owned set, so a camera that
+    // climbed past the ring's reach counted the far forest as drawn over chunks nobody drew any more)
+    if (!active) { if (anchor) crowns.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]); if (probe.on) probeStep(cam, Math.min(0.1, now - (lastNow ?? now))); lastNow = now; return; }
     // placing what is built (every frame)
     for (const [key, b] of built) {
       if (b.leaving) {
@@ -411,7 +413,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   }
   /** A one-tree copy of the impostor draw for warming its shader before the first view (an empty instanced draw compiles nothing). */
   function warmMesh() { const g = imp.geometry(1); g.instanceCount = 1; g.attributes.aOff.setXYZ(0, 0, -1e5, 0); g.attributes.aS.setXYZW(0, 1, 0, 0, 0.5); const m = new THREE.Mesh(g, imp.material); m.frustumCulled = false; return m; }
-  const api = { warmMesh, imp, ownership: { map: own, changed: ownChanged, get version() { return ownVersion; } }, reach: 0, probe, probeReport, probeReset, update, light, stats, group, settled, crowns, debug, draws, colliders, showParts, trees: pool2.stats, hidden: false, fauna: true };
+  /** (probe) why a chunk counts as drawn by the per-tree tiers: its tier state, ownership, build. */
+  const ownDebug = () => [...probe.owned].slice(0, 12).map(key => { const ch = plans.get(key), b = built.get(key), w = centreOf(key), c = lastCam || [0, 0, 0]; return { key, d: Math.round(Math.hypot(w[0] - c[0], w[1] - c[1], w[2] - c[2])), tier: ch && ch !== 'pending' ? tierState(key, ch, c) : null, imp: impState.get(key) || null, own: own.get(key) || null, built: b ? { fade: b.group.userData.fade, leaving: !!b.leaving, q: b.q } : null, active, now: lastNow }; });
+  const api = { ownDebug, warmMesh, imp, ownership: { map: own, changed: ownChanged, get version() { return ownVersion; } }, reach: 0, probe, probeReport, probeReset, update, light, stats, group, settled, crowns, debug, draws, colliders, showParts, trees: pool2.stats, hidden: false, fauna: true };
   if (typeof window !== 'undefined') window.planetNear = api;     // (measuring: tools and the console reach showParts / draws)
   return api;
 }

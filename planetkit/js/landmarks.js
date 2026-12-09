@@ -120,7 +120,8 @@ export function placeLandmarks(gen) {
       const foot = (m) => nrm([land[0] + dir[0] * m / R, land[1] + dir[1] * m / R, land[2] + dir[2] * m / R]);
       const f1 = foot(-40), f2 = foot(span - 40);
       const b1 = Math.max(0, H(f1, 60)), b2 = H(f2, 60);
-      for (const [f, b] of [[f1, b1], [f2, b2]]) { const top = Math.max(b, 0) + h * 0.55, r = 55 + rng() * 25; plan.spikes.push({ c: f, r, h: top - b, base: b, cosR: 1 - 0.5 * ((r * 2.6) / R) ** 2 }); }
+      // (M7b) massive feet the arch grows out of: the shore rock and its sea stack
+      for (const [f, b] of [[f1, b1], [f2, b2]]) { const top = Math.max(b, 0) + h * 0.5, r = span * (0.26 + 0.06 * rng()); plan.spikes.push({ c: f, r, h: top - b, base: b, cosR: 1 - 0.5 * ((r * 2.6) / R) ** 2 }); }
       add({ id: 'arch', kind: 'arch', dir: foot(span / 2 - 40), feet: [f1, f2], span, h: Math.round(h + Math.max(b1, 0)), top: Math.max(b1, 0) + h, terrain: plan.terrainAt(land) });
     }
   }

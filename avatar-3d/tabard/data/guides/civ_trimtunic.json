@@ -1,0 +1,106 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Common tier: Dyed tunic with a woven trim. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Dyed tunic with a woven trim",
+ "colours": {
+  "wool": "#3d5f8c",
+  "trim": "#a8322a",
+  "cream": "#e4d8b8",
+  "linen": "#cbb894",
+  "shoe": "#6e4428",
+  "waist": "#4a3424"
+ },
+ "legend": {
+  "wool": "woad-blue dyed wool (soft folds)",
+  "trim": "a woven trim band: red with a cream zig-zag",
+  "cream": "the cream of the trim edges",
+  "linen": "undyed cream linen trousers",
+  "shoe": "plain brown leather turn-shoes",
+  "waist": "a plain narrow waistband"
+ },
+ "zones": [
+  {
+   "fill": "linen",
+   "parts": [
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "fill": "wool",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower"
+   ]
+  },
+  {
+   "band": "wool",
+   "part": "leg_upper",
+   "t": [
+    -0.1,
+    0.96
+   ]
+  },
+  {
+   "band": "trim",
+   "part": "torso",
+   "t": [
+    0.94,
+    0.985
+   ],
+   "trim": {
+    "colour": "cream",
+    "width": 0.004,
+    "edges": "ends"
+   }
+  },
+  {
+   "band": "trim",
+   "part": "arm_lower",
+   "t": [
+    0.86,
+    0.95
+   ],
+   "trim": {
+    "colour": "cream",
+    "width": 0.004,
+    "edges": "ends"
+   }
+  },
+  {
+   "band": "trim",
+   "part": "leg_upper",
+   "t": [
+    0.86,
+    0.96
+   ],
+   "trim": {
+    "colour": "cream",
+    "width": 0.004,
+    "edges": "ends"
+   }
+  },
+  {
+   "band": "waist",
+   "part": "torso",
+   "t": [
+    0.28,
+    0.31
+   ]
+  },
+  {
+   "fill": "shoe",
+   "parts": [
+    "foot"
+   ]
+  },
+  {
+   "band": "shoe",
+   "part": "leg_lower",
+   "t": [
+    0.9,
+    1.1
+   ]
+  }
+ ]
+}

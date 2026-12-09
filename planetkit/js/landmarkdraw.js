@@ -7,6 +7,7 @@
 //   const lm = createLandmarkDraw({ THREE, scene, gen })     (gen.plan.landmarks, after the planet pass)
 //   lm.update(cam, sunDir, t, lights)    every frame
 import { makeFrame } from './frame.js';
+import { makeNoise3 } from './noise.js';
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -16,35 +17,44 @@ export function createLandmarkDraw({ THREE, scene, gen }) {
   const lms = gen.plan?.landmarks || [];
   const R = gen.R;
   // rock: the same layered stone as the ground's cliffs (vertex colours in bands by height), lit by the scene's lights
-  const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: false });
+  const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, flatShading: true });   // (chiselled faces)
   for (const l of lms) {
     if (l.kind === 'arch') items.push(buildArch(l));
     else if (l.kind === 'waterfall') items.push(buildFall(l));
   }
   function buildArch(l) {
     const F = makeFrame(gen, l.dir, { spacing: 2 });
-    const [a, b] = l.feet.map(f => { const r = R + Math.max(0, gen.heightAt(f, 2)); return F.toLocal([f[0] * r, f[1] * r, f[2] * r]); });
+    const [a, b] = l.feet.map(f => { const r = R + gen.heightAt(f, 2); return F.toLocal([f[0] * r, f[1] * r, f[2] * r]); });
     const top = l.top - (F.O ? Math.hypot(...F.O) - R : 0);
-    const r0 = rng(gen.plan.seed ^ 0xa5c1);
-    // the arch's spine: from foot a up and over to foot b (a lopsided bow, thicker at the feet)
+    const nz = makeNoise3((gen.plan.seed ^ 0xa5c1) >>> 0);
+    const span = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    // (M7b) a solid bow of rock ROOTED in the shore rock and in its sea stack: the spine starts and ends well under the
+    // ground / sea floor, the feet are massive (a third of the span) and taper to a thick lintel; lumps and ledges from
+    // noise in the rock's own space; layered colour by height (the same strata as the ground's cliffs)
     const pts = [];
-    for (let k = 0; k <= 24; k++) {
-      const t = k / 24, s = Math.sin(Math.PI * t);
-      pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + (top - Math.max(a[1], b[1]) * 0.3) * Math.pow(s, 0.7), a[2] + (b[2] - a[2]) * t + Math.sin(t * 7.1) * 6));
+    for (let k = 0; k <= 32; k++) {
+      const t = k / 32, s = Math.sin(Math.PI * t), sink = (1 - s) * 40;
+      pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sink + (top - Math.max(a[1], b[1]) * 0.25) * Math.pow(s, 0.6), a[2] + (b[2] - a[2]) * t));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
-    const geo = new THREE.TubeGeometry(curve, 96, 1, 14, false);
-    // the tube's thickness: wide feet, a slim span; lumpy (a weathered bow of rock, not a pipe)
+    const RS = 24, TS = 160, geo = new THREE.TubeGeometry(curve, TS, 1, RS, false);
     const p = geo.attributes.position, nrm = geo.attributes.normal, col = [];
-    const span = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    const up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
-      const ring = Math.floor(i / 15), t = ring / 96, c = curve.getPointAt(Math.min(1, t));
+      const ring = Math.floor(i / (RS + 1)), t = ring / TS, c = curve.getPointAt(Math.min(1, t));
       const n = new THREE.Vector3(nrm.getX(i), nrm.getY(i), nrm.getZ(i));
-      const thick = span * (0.055 + 0.13 * Math.pow(Math.abs(t - 0.5) * 2, 3)) * (0.85 + 0.3 * r0());
-      const v = c.clone().addScaledVector(n, thick * (1 + 0.18 * Math.sin(i * 1.7) * Math.sin(ring * 0.9)));
+      const e = Math.abs(t - 0.5) * 2;
+      let thick = span * (0.11 + 0.26 * e * e * e);
+      // taller than wide in the span (a lintel), wider at the feet
+      const vert = Math.abs(n.dot(up));
+      thick *= 1 + 0.35 * vert * (1 - e);
+      tmp.copy(c).addScaledVector(n, thick);
+      const lump = nz(tmp.x / 28, tmp.y / 28, tmp.z / 28) * 0.22 + nz(tmp.x / 9 + 7, tmp.y / 9, tmp.z / 9) * 0.08;
+      const v = c.clone().addScaledVector(n, thick * (1 + lump));
       p.setXYZ(i, v.x, v.y, v.z);
-      const band = (Math.sin(v.y / 9) * 0.5 + 0.5);
-      col.push(0.42 + 0.22 * band, 0.3 + 0.14 * band, 0.22 + 0.08 * band);
+      const layer = (v.y / 11 + nz(v.x / 40, v.y / 60, v.z / 40) * 0.8) % 1, band = layer < 0 ? layer + 1 : layer;
+      const lit = band > 0.2 && band < 0.75 ? 1 : 0.7, dk = 0.85 + 0.3 * (nz(v.x / 6, v.y / 6, v.z / 6) * 0.5 + 0.5);
+      col.push((0.5 * lit + 0.08) * dk, (0.4 * lit + 0.05) * dk, (0.31 * lit + 0.04) * dk);
     }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.computeVertexNormals();

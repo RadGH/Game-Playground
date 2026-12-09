@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-09-endless-deep",
+      "date": "2026-12-09",
+      "title": "The Endless Deep",
+      "items": [
+        "Once Lord Hadric falls, Ione the stone-reader waits by Millbridge's waystone. The stone sings downward now: under it is a stair with no bottom, the Endless Deep.",
+        "Talk to Ione to choose a depth. Her window shows your best depth, the level to be, the item level of the loot down there, how much tougher the monsters are, the depth's modifiers and your best time. You can go down to one depth past your best.",
+        "Every depth is dug anew each time you go down, and the deeper floors mix the cellars, caves, barrows and keeps you know. Slay its monsters to fill the bar at the top of the screen (elites count more). When it is full, the depth's guardian rises near you.",
+        "Beat the guardian for a piece made for your class at the depth's item level, more loot and gold, and a deep sigil: the next depth opens. Beat it within the swift time for an extra piece. Then go deeper straight away, or climb back up.",
+        "There is no bottom: every depth is a little harder than the last, and the loot keeps getting better with it, so better affixes and more +skills keep turning up. Gear from the deep never asks for more than the level cap.",
+        "From depth 3 each depth has modifiers, like Stonehide (tougher monsters) or Gilded depth (more gold). The same depth always has the same modifiers.",
+        "Parties can go down together: the leader chooses the depth (up to their own best + 1), everyone's kills fill the same bar, and each hero gets their own reward from the guardian.",
+        "Fixed: some depths never finished digging and sent you back to the title."
+      ]
+    },
+    {
       "id": "2026-12-09-moor-and-pass",
       "date": "2026-12-09",
       "title": "Under the moor and the pass",

@@ -1,25 +1,22 @@
 # Deepmark
 
-**Status:** 2026-12-09 — round D7: **Bleakmoor and Cragpass get their own dungeons.** The Drowned Hold (template
-`mirehold`, levels 6-7: the drowned dead, marsh witches, water spirits in a bog-green air) under a sunken mound ringed with
-standing stones off the moor road, its boss **Sir Corvin the Drowned** (two phases, the dead rise at half); the Old Pass Mine
-(template `cragdeep`, 7-8: goblins, mountain lions, stone spirits in a cold grey-blue air) behind a gallery mouth in the rocks
-off the pass road, its boss **Grummoch the Quarry King** (two phases, his diggers at half). Each boss drops a piece the class
-wants (data/bosses.json), each has a quest with class-usable reward choices (Wenna Cray: the Cray herd-horn; Warden Osk: the
-missing watchman Tobin Pell), both are on the world map and the corner map. **The boss balance sim** (`tests/boss-sim.mjs`,
-held by `boss-sim.test.mjs`): every act-1 dungeon boss against every class at the expected level and gear; bosses tuned so
-every class can win and none is a walkover. Fixed: a boss's own loot and its quest item never fell (since D5: the sim drops a
-dead unit before its death is read); the roads in each zone's own look (grey gravel, packed earth, peat, pale dressed stone — no
-more red cobbles everywhere; new House Kit pavings); the Broken Keep's walls are cut low round you inside its grounds
-(no speckled window through 10 m walls). Co-op unchanged (the room builds the new dungeons the same way).
-Earlier: D6 (co-op 1-4, room server), #285/#286 (bridges, the map), D5 (act 1 to its end), D4, D3, D2, round 0.
+**Status:** 2026-12-09 — round D8: **the Endless Deep**, the endgame with no bottom. Once Lord Hadric falls, **Ione the
+stone-reader** waits by Millbridge's waystone; her window lets you pick a depth (up to your best + 1) and shows your record,
+the level to be, the loot's item level, how much tougher its monsters are, its modifiers and your best time. Every depth is a
+fresh Dungeon Kit dungeon whose floors mix the act's templates; kills fill a bar at the top (elites count more), then a
+**guardian** (three designed two-phase fights on existing bodies) rises near you; beating it drops a piece your class wants at
+the depth's item level, more pieces (one more when swift) and gold, opens the next depth, and offers **Go deeper**. Monster
+level rises a level a depth to the hero cap + 2, health and damage climb with no ceiling, loot item level +1 a depth with no
+ceiling (gear never asks past the cap). Above level 10 monsters follow the hero's measured growth instead of Oathwild's 32 %
+a level (a straight level-30 monster had 719 k health). Parties go down together through the room server. Fixed: `?depth=odd`
+never built (two floors at the same level failed the kit's curve check). Earlier: D7 (the moor's and the pass's dungeons, boss
+balance), D6 (co-op), D5 (act 1 to its end), D4, D3, D2, round 0.
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
-for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
-depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` / `?zone=bleakmoor` / `?zone=cragpass` goes down that zone's dungeon (tests).
-**Next:** acts 2 and 3 (Stonecross, Highmere: zones planned in `data/world.json`) and the Endless Deep — `docs/PLAN.md` §9; the boss sim
-(`tests/boss-sim.mjs`) runs on each new boss before it ships.
-**Parked:** item professions other than enchanting (owner); public party lists (invite only for now); the endless depths
-(a later round, `docs/PLAN.md` §8).
+for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` goes straight down a
+depth of the Endless Deep (`?go=deep&cls=mage&depth=N&lvl=N`; `?go=town&cls=warrior&lvl=14&open=1&best=4` = Millbridge after the act with depths 1-4 behind you, Ione by the waystone); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` / `?zone=bleakmoor` / `?zone=cragpass` goes down that zone's dungeon (tests).
+**Next:** acts 2 and 3 (Stonecross, Highmere: zones planned in `data/world.json`) — the depths' first levels may move with them; a
+real-phone look at the Endless Deep's window; `tests/boss-sim.mjs` / `tests/deep-sim.mjs` on each new boss or guardian.
+**Parked:** item professions other than enchanting (owner); public party lists (invite only for now); depth leaderboards.
 
 A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
 like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word for word.
@@ -34,7 +31,8 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | Tiered affixes, +skills | `js/rules/affixes.js`, `data/affix-tiers.json` | every tier unlocked at the item level can roll (higher ones weighted up, lower ones still possible); "+1 to a skill" from item level 4, "+ to a tree" from 12, "+ to all skills" from 24 |
 | Ranked skills | `js/rules/ranks.js`, `data/skill-trees.json`, `data/ranks.json` | three trees a class, every skill an Oathwild spell, a point a level, rank 1-20, gear ranks on top; Oathwild's `castRow` asks `rules.rankLayer` |
 | A hero | `js/rules/hero.js` | Oathwild's `createCharacter` + one class for life + levels taken at once |
-| World map + scaling | `js/rules/zones.js`, `data/world.json` | acts → zones → generated dungeons, rising levels; the endless depths' scaling (no ceiling) |
+| World map + scaling | `js/rules/zones.js`, `data/world.json` | acts → zones → generated dungeons, rising levels |
+| The Endless Deep (D8) | `js/rules/deep.js`, `data/world.json endless`, `data/bosses.json deep_*`, `js/client/deepwin.js` | depthScale (no ceiling), stat-level scaling, mixed templates, modifiers, the kill bar, guardians, rewards, the record; Ione's window, the depth bar, Go deeper; the room's `deep` kind |
 | Generated dungeons | `js/rules/briefs.js`, `data/dungeon-themes.json` | a template + seed + level range → a Dungeon Kit brief → `buildDungeon` → the kit's eight checks |
 | One descent | `js/client/play.js` | Oathwild's world sim in the page (20 Hz), the walk grid as the ground, Oathwild's actors / fx / spell looks fed by the sim's events, ground loot |
 | Camera, see-through walls | `js/client/camera.js` | fixed 45° / 56° view, follows the drawn hero; a dithered round window through walls between the camera and the hero; a portrait screen is fitted by width (≥ 16.5 m across) |
@@ -139,10 +137,22 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
   every zone's look, Bleakmoor's mound → the Drowned Hold (its air, Sir Corvin's bar and phase two, the herd-horn and his piece
   where he falls), Cragpass's mine mouth → the Old Pass Mine (Grummoch, Tobin Pell bound inside), the Broken Keep's low walls,
   the world map; 0 console errors. Shots in `shots/d7/`.
+- `node --test prototypes/deepmark/tests/deep.test.mjs` (D8, 8): depthScale (a level a depth to cap + 2, then health / damage
+  only, item level +1 a depth, never asking past the cap, 400 depths + 1000); stat-level scaling; the old odd-floor bug; every depth
+  1-50 + 75 / 120 / 333 / 1000 / 5000 builds and passes the kit's checks, mixes templates, same seed + depth = same place; modifiers;
+  a filled depth (no boss waiting, the bar, the guardian near the hero, its designed fight); loot at the depth's item level and the
+  guardian's reward (wearable now); the record and the reeve's task untouched. `net.test` D8: the leader's sigils, the room's depth =
+  the page's, one bar for the party, the guardian's fight in the room, each hero's own reward, the time to every page.
+- `node prototypes/deepmark/tests/deep-sim.mjs [fights=4] [--depth N]` (D8) — every class at depths 1 / 11 / 21 / 30 against the depth's
+  strongest pack and its guardian at the recommended level and expected gear; `deep-sim.test.mjs` (~60 s) holds the bounds.
+- `node prototypes/deepmark/tests/d8-flow.mjs [--desktop|--phone] [--only town|depth|odd]` (D8) — Ione, her talk, the window, a
+  depth, the bar to the guardian, its bar, its reward, the record, Go deeper, back to town; `?depth=3/7` build. Shots in `shots/d8/`.
 - `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
 
 ## History
 
+- **2026-12-09 — D8.** The Endless Deep: Ione's window, depths with no ceiling, the kill bar and guardians, rewards and
+  sigils, Go deeper, co-op depths; the odd-depth bug fixed. Card below.
 - **2026-12-09 — D7.** Bleakmoor's Drowned Hold and Cragpass's Old Pass Mine with their bosses and quests, the boss
   balance sim and tuning, boss loot that really falls, roads in each zone's look, the Broken Keep's low walls. Card below.
 - **2026-12-07 — D6.** Co-op: 1-4 heroes per party on its own room server, personal loot, party scaling, the lobby,
@@ -156,6 +166,29 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D8 card (2026-12-09)
+
+- **Play:** after the act: `?go=town&cls=warrior&town=7&lvl=14&open=1&best=4` — Ione the stone-reader by the waystone, her talk,
+  "Show me the way down"; straight down: `?go=deep&cls=mage&lvl=13&depth=3` (or `?go=1&cls=mage&depth=N`, any depth).
+- **The numbers** (`data/world.json endless`, illustrative): depth 1 = levels 10-11, 2 floors × 5 rooms; depth 21 = 30-32; from there the
+  level stays and health / damage climb +10 % / +8 % a depth; item level 10 + depth − 1 with no ceiling. Bar goal 60 % of the
+  depth's worth (~25-65 kills' worth). Swift = 4 min + 2 a floor.
+- **The depth sim** (`node tests/deep-sim.mjs 4`, 4 packs + 4 guardians per class; wins of 4 guardian fights, warrior ranger
+  rogue mage cleric druid bard shaman): depth 1 (heroes 11) 4 4 4 2 4 4 4 4; depth 11 (21) 4 4 3 1 4 4 4 3; depth 21 (30)
+  4 4 3 0 4 4 2 3; depth 30 (30, rare gear) 4 4 4 2 4 4 4 4. Guardians take 10-225 s; packs 8-100 s.
+  Before the stat-level scaling a straight level-30 skeleton had 719 k health (hero 1.6-6.3 k damage a second): unbeatable.
+- **Checked:** unit tests 92/92 (`deep.test` 8, `deep-sim.test` ~60 s, `net.test` 8 with the D8 room test, `boss-sim.test` and
+  every act-1 test unchanged); Oathwild rules + world 656 pass, 0 fail (its `proficiency.js` `reqIlvl` option); game-lint clean.
+  Browser: `d8-flow` desktop 1707×791 + phone 390×780, 17/17 each, 0 console errors (Ione, her talk, the window, the stepper's
+  limit, depth 3, the bar, the guardian and its boss bar, its loot, the record, Go deeper, back to town, `?depth=3/7`); worst
+  frame in depth 3: 53 ms desktop, 72 ms phone. Pictures: `shots/d8/`.
+- **Not checked:** a real phone; a real controller in the window (every control is a button the UI Kit's navigation reaches;
+  only keys were tried); two real people in a depth over the internet (the room test drives the room; `coop-flow` not rerun).
+- **Weak spots:** the sim's mage is fragile at every depth (0 of 4 guardians at depth 21, as against Lord Hadric); past the cap
+  the sim's rare gear makes depth 30 easier than depth 21 — the pastCap shares may want to be steeper; the guardian rises where
+  the last kill was made, so a hero who runs on may meet it a few metres off; the guardians' words are the same each depth (only
+  the names change); acts 2-3 do not exist yet, so depths 1-20 are also the levelling road from 12 to 30.
 
 ## Round D7 card (2026-12-09)
 

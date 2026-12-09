@@ -373,7 +373,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     app.cue('quest.done');
     app.hud.boss(null);
     const t = `${Math.floor(done.seconds / 60)}:${String(done.seconds % 60).padStart(2, '0')}`;
-    app.toast(`Depth ${place.deep.depth} beaten in ${t}${done.swift ? ' — swift!' : ''}. ${rec.newBest ? `A deep sigil glows: depth ${rec.opens} is open.` : 'Go deeper, or climb back up.'}`, 'good', 5600);
+    app.toast(`Depth ${place.deep.depth} beaten in ${t}${done.swift ? ', swift!' : '.'} ${rec.newBest ? `A deep sigil glows: depth ${rec.opens} is open.` : 'Go deeper, or climb back up.'}`, 'good', 5600);
   }
   function bossDown(u) {
     if (place.deep) { const wb = world.units.get(S.boss) || S.bossUnit; if (!remote && wb) deepDown(wb); return; }

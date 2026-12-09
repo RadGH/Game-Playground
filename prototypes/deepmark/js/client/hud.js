@@ -323,6 +323,7 @@ export function createHud(app) {
     // the boss bar takes the top while the guardian fights (the depth's line stays as its time only on a phone: lessons 15)
     const show = !!st && $('bossbar').hidden;
     if (el.hidden === show) el.hidden = !show;
+    if (document.body.classList.contains('dm-indeep') !== show) document.body.classList.toggle('dm-indeep', show);   // (a phone's target frame steps below it)
     if (!st) return;
     const secs = st.phase === 'done' ? st.seconds : Math.max(0, Math.round((P.world.t ?? 0) - (st.t0 ?? 0)));
     set('dbname', `Depth ${fmt(st.depth)}`);
@@ -339,8 +340,8 @@ export function createHud(app) {
   return {
     root,
     map,
-    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
-    detach() { P = null; map.detach(); },
+    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', p.S.deep ? p.S.name : `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
+    detach() { P = null; map.detach(); document.body.classList.remove('dm-indeep'); },
     update(dt) {
       if (!P) return;
       drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); deepBar(); map.update(dt);

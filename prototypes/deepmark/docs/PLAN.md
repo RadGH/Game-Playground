@@ -46,8 +46,7 @@ Independent project by Radley Sustaire. Sandbox. Working name **Deepmark** (Gues
   ("+N to a skill", "+N to a tree", "+N to all skills") add ranks on top and may pass the cap. The SPELLS themselves
   (effects, visuals, sounds, Spell Lab recipes) come from Oathwild; Deepmark adds the rank/tree layer. Oathwild's talent
   system stays as it is in Oathwild.
-- Endless endgame: generated rift-style dungeons that scale without a ceiling — a later round, but the generator and
-  scaling are general enough now to plug in.
+- Endless endgame: generated dungeons that scale without a ceiling — built in round D8 (§8).
 - Parked by the owner: enchanting and item professions. *(Enchanting and disenchanting un-parked 2026-12-06, below; the
   other item professions stay parked.)*
 
@@ -92,7 +91,8 @@ steps.
 | Tiered, level-gated affixes, +skills lines | Deepmark `data/affix-tiers.json`, `js/rules/affixes.js` | own, same stat ids |
 | Ranked skill trees, +skills | Deepmark `data/skill-trees.json`, `data/ranks.json`, `js/rules/ranks.js` | own; Oathwild's `castRow` asks `rules.rankLayer` |
 | Level curve | Deepmark `data/levels.json` | laid over Oathwild's in memory (same XP for 1-10, cap 30) |
-| World map, zone scaling, endless depths | Deepmark `data/world.json`, `js/rules/zones.js` | own |
+| World map, zone scaling | Deepmark `data/world.json`, `js/rules/zones.js` | own |
+| The Endless Deep (D8) | Deepmark `data/world.json endless`, `js/rules/deep.js`, `data/bosses.json deep_*` | own; Oathwild's `proficiency.js` reads `reqIlvl` |
 | Dungeon templates | Deepmark `data/dungeon-themes.json` | own |
 
 **Small options added to shared code (Oathwild identical, its 650 rules + world tests green):** `spells.js` exports
@@ -217,12 +217,44 @@ Dungeons are generated per visit (`js/rules/briefs.js`: template + seed + level 
 `buildDungeon` → the kit's eight checks; a seed that fails is passed over). Outdoor zones come from World Build / Biome
 Kit / Tree Kit / Water Kit with the House Kit for the hubs (D3).
 
-## §8 The endless endgame (later round)
+## §8 The Endless Deep (round D8)
 
-Generated depths with no ceiling: the player picks a depth; `zones.js depthScale(depth)` gives the monster level
-(+1 a depth from level 30), health (+8% a depth) and damage (+5%) on top, and the loot's item level (+1 a depth, so
-tiers and +skills keep opening). Objectives: a kill count or a time limit, then a boss; the same brief generator with
-bigger floors and mixed templates. Plugs into the same `startDescent` (a depth instead of a zone).
+Owner (2026-12-06): "I'd like to eventually have endless play like the end game of [another game] where you fight procedural
+dungeons" — our own words and numbers (illustrative, in `data/world.json endless`, set with `tests/deep-sim.mjs`).
+`js/rules/deep.js` is the one reader; the page and the co-op room run the same calls.
+
+- **Opens** once Lord Hadric falls (`endless.opens.cleared`: the Broken Keep). **Ione the stone-reader** then stands by
+  Millbridge's waystone; her talk opens the Endless Deep's window (record, a depth stepper + quick picks, recommended level,
+  item level, health / damage shares, floors, swift time, best time, the modifiers). You may choose any depth up to your
+  best + 1 (the "deep sigil" of your best).
+- **Scaling** (`depthScale`): depth 1 = monster level 10 (a hero fresh from the act, 10-12); +1 level a depth until the hero cap
+  + 2 (the floors climb a level each, the last at cap + 2), then the level stays; health +1.5 % / damage +1 % a depth on the
+  way, +10 % / +8 % a depth past it, **no ceiling**; loot item level 10 + 1 a depth, no ceiling (affix tiers to 40 and +skills keep
+  opening), and what a piece asks (level, attributes) is read at most at the cap (Oathwild's `reqIlvl` option). **Oathwild's
+  monster curve** grows 31.6 % health a level while a hero grows ~12 % (measured: `tests/deep-sim.mjs`); a straight level 30
+  skeleton has 719 k health against a hero's 2-6 k damage a second. So above `statLevel` (10) a monster keeps Oathwild's numbers of
+  that level and grows by the hero's measured growth instead (`heroGrowth` 1.12 health / 1.12 damage / 1.09 experience a level;
+  `unitScale`); it is still shown, rewarded and looted at its real level. Act 1 (levels 1-12) is untouched.
+- **A depth**: the same brief generator (`briefs.js`, `deepRow`): the first floor's template gives the look, every later floor
+  borrows another template's monsters (and its rooms when both are dug the same way); 2 floors × 5 rooms from depth 1, 3 × 5
+  from 5, 3 × 6 from 15. Same seed + depth = the same layout and modifiers on every page and the room. **Modifiers** from depth
+  3 (one, two from 12, three from 25), seeded by the depth: Stonehide, Sharp claws, Proud elites, Gilded depth, Rich seam,
+  Swarming, Iron guardian.
+- **Objective**: kills fill a bar (ordinary 1, elite 4, named 8; Proud elites doubles the elites, Swarming takes a quarter off
+  the ordinary); the goal is 60 % of the depth's whole worth (no need to clear everything). Full → the **guardian** rises 7-10 m
+  from the hero who made the kill, in sight (`guardianSpot`): one of three designed fights (`bosses.json deep_gaoler` — the
+  Wraith Knight's body, `deep_maw` — the Deep Troll's, `deep_herald` — the Drowned Brute's; two phases, adds at half, adds
+  spawned the depth's way), named anew each depth. No boss waits in the plan's boss room. **Swift**: beaten within 4 min + 2 a
+  floor → one more piece.
+- **Reward** (`deepReward`): a rare or legendary piece the class wants and can wear now at the depth's item level (legendary 30 %
+  + 1 % a depth, at most 60 %), 2 more pieces (+1 swift, +1 Rich seam), gold growing 8 % a depth; the record
+  (`char.dm.deep`: best, runs, best time per depth); the next depth opens. Then **Go deeper** (straight to the next depth) or
+  Return to Millbridge.
+- **Co-op**: the room's `go { kind: 'deep', depth }` (the leader's own best + 1 at most, the act done for them); the room builds the
+  same depth, runs one bar for the party (`deep` messages: bar / guardian / done), the guardian's fight with the party's
+  shares, each hero's own reward; every page notes the record on its own hero.
+- **Guessed (overrule in one line)**: Ione and the waystone as the way in; depth 1 = level 10; the level stops at cap + 2;
+  the shares; the bar at 60 %; the swift time; the three guardians; a depth rerolled every visit (only its modifiers are fixed).
 
 ## §9 Rounds
 
@@ -427,5 +459,18 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
     (and a castle's `track` top) so a country road reads as gravel or earth from above, not warm red cobbles; Cragpass on pale
     dressed stone (limestone: 3.35:1 worst outline contrast, was 3.18). The Broken Keep: inside its grounds everything over 3 m above the hero within 12 m is cut cleanly (rising
     further off), back faces hidden, no dither window (the round window had left speckled 10 m walls in the way).
-- **D8** — acts 2 and 3, then **the Endless Deep** (§8).
+- **D8 (2026-12-09) — the Endless Deep** (§8, owner: "endless play … where you fight procedural dungeons"). What landed:
+  - **The old ?depth bug fixed**: a depth with three floors never built (`floorLevels([L, L+1], 3)` gave two floors the same
+    level; the Dungeon Kit puts a floor's deeper rooms a level up, so the next floor's first room "dropped" and failed the
+    curve check). Floors now climb at least a level each (`zones.js floorLevels`; act 1's dungeons unchanged).
+  - **`js/rules/deep.js`**: depthScale, the stat-level scaling, mixed templates, modifiers, the kill bar, the guardian and its
+    spot, the reward, the record; `sim-place.js` builds a depth (`simDungeon({ depth, seed })`) and fills it (`spawnDeep`);
+    `bossfight.js` takes `spawnAdd` (a guardian's adds the depth's way); Oathwild's `proficiency.js` reads an item's needs at
+    `reqIlvl` when set (Oathwild never sets it).
+  - **The way in**: Ione the stone-reader by the waystone after Lord Hadric, her talk, **the Endless Deep's window**
+    (`js/client/deepwin.js`); the depth's bar + time at the top of the play (the boss bar takes its place while the guardian
+    fights); **Go deeper** beside Return to Millbridge.
+  - **Co-op**: room kind `deep` (protocol `go.depth`, `deep` messages), `net.test` + a depth test.
+  - **Tests**: `deep.test.mjs` (8), `deep-sim.mjs` + `deep-sim.test.mjs`, `d8-flow.mjs` (browser), `net.test` D8.
+- **Next** — acts 2 and 3 (Stonecross, Highmere: zones planned in `data/world.json`); with them the depths' first levels may move.
 - **Parked (owner)** — item professions other than enchanting.

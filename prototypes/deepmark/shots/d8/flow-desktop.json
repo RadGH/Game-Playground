@@ -1,0 +1,80 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "Ione stands by the waystone once the act is done (Ione the stone-reader)",
+   "ok": true
+  },
+  {
+   "what": "the window: best depth, open to, recommended level, modifiers",
+   "ok": true
+  },
+  {
+   "what": "it starts at the newest open depth (5); every control a button (controller / keys); no sideways scroll",
+   "ok": true
+  },
+  {
+   "what": "best + 1 is as deep as you may choose (5)",
+   "ok": true
+  },
+  {
+   "what": "depth 3: one modifier (SwarmingOrdinary monsters have less health but count a quarter less towards the bar.)",
+   "ok": true
+  },
+  {
+   "what": "down at The Endless Deep, depth 3: the bar 0 of 27",
+   "ok": true
+  },
+  {
+   "what": "the depth's bar and time over the play",
+   "ok": true
+  },
+  {
+   "what": "the bar is full: Vorm the Patient (level 14) rises 3.3 m away",
+   "ok": true
+  },
+  {
+   "what": "its boss bar takes the top",
+   "ok": true
+  },
+  {
+   "what": "beaten in 9 s: 9 drops on the floor",
+   "ok": true
+  },
+  {
+   "what": "the record: best still 4, depth 3's time kept (9 s)",
+   "ok": true
+  },
+  {
+   "what": "Go deeper and Return to Millbridge",
+   "ok": true
+  },
+  {
+   "what": "Go deeper: depth 4",
+   "ok": true
+  },
+  {
+   "what": "back in Millbridge",
+   "ok": true
+  },
+  {
+   "what": "?depth=3 builds (The Endless Deep)",
+   "ok": true
+  },
+  {
+   "what": "?depth=7 builds (The Endless Deep)",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "depth3": {
+   "worstFrameMs": 53,
+   "monsters": 50
+  }
+ },
+ "errors": []
+}

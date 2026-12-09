@@ -103,7 +103,7 @@ for (const dev of devs) {
     check(r, (await deep()).depth === 4, 'Go deeper: depth 4');
     await safe(); await page.waitForTimeout(600); await shot('08-depth-4');
     // back up: Ione is still there and the window remembers
-    await page.evaluate(() => window.deepmark.toTown('left', { asked: true }));
+    await page.evaluate(() => window.deepmark.toTown('cleared'));
     await page.waitForFunction(() => window.gameEye.state().play?.kind === 'town' && window.deepmark.play?.started(), null, { timeout: 300000 });
     check(r, await page.evaluate(() => !!window.deepmark.play.npcs.find(q => q.id === 'deepkeeper')), 'back in Millbridge');
   }

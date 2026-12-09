@@ -137,3 +137,31 @@ test('walls: every gate has its road through the passage, the keep a track from 
     }
   }
 });
+
+test('a street that stops short of a bridge runs onto the deck (Deepmark #285): its end sits on the bridge end, along the deck', () => {
+  // the high street stopped 1.5 m short of the stone bridge, a strip of grass between road and deck
+  const desc = { seed: 3, culture: 'vale-town', streets: [{ from: [-40, 0], to: [12, 0], width: 6 }, { from: [46, 0], to: [70, 0] }],
+    bridges: [{ a: [13.5, 0], b: [30.5, 0], kind: 'stone', width: 5.5 }, { a: [44.4, 0.3], b: [32, 0.3], kind: 'wood' }] };
+  const net = connectRoads(desc, S);
+  const j = (id, e) => net.joins.find(x => x.street === id && x.end === e);
+  assert.equal(j('street1', 1).kind, 'bridge');
+  assert.equal(j('street1', 1).snapped, 1.5, 'the 1.5 m gap closed');
+  assert.deepEqual(net.streets.find(s => s.id === 'street1').pts.at(-1), [13.5, 0]);
+  assert.deepEqual(net.streets.find(s => s.id === 'street2').pts[0], [44.4, 0.3], 'the other end too (b end of the second bridge)');
+  // a street that only passes the bridge end sideways is not bent onto it
+  const side = connectRoads({ seed: 3, streets: [{ from: [12.5, -30], to: [12.5, 0.4] }], bridges: [{ a: [13.5, 0], b: [30.5, 0], kind: 'stone' }] }, S);
+  assert.deepEqual(side.streets[0].pts.at(-1), [12.5, 0.4], 'a side-on end is left alone');
+  // an end already on the bridge end is untouched (no `snapped`)
+  const on = connectRoads({ seed: 3, streets: [{ from: [-40, 0], to: [13.5, 0] }], bridges: [{ a: [13.5, 0], b: [30.5, 0], kind: 'stone' }] }, S);
+  assert.equal(on.joins.find(x => x.street === 'street1' && x.end === 1).snapped, undefined);
+});
+
+test('a drive laid up to a bridge end is its road: no lane is laid over it, and a road on never turns back across its own deck (Deepmark #285)', () => {
+  const bridges = [{ a: [96, 0], b: [112, 0], kind: 'wood', width: 4.6 }];
+  const net = connectRoads({ seed: 1, bounds: [-16, -60, 216, 60], drives: [{ pts: [[0, 0], [93, 0], [96, 0]], width: 5 }, { pts: [[112, 0], [115, 0], [200, 4]], width: 5 }], bridges }, S);
+  assert.equal(net.streets.length, 0, `no lane over the drives: ${JSON.stringify(net.streets.map(s => s.pts))}`);
+  assert.deepEqual(roadIssues(net), [], 'the drives count as the bridge\'s roads');
+  // only the west end has a road: the east end's road on runs east to the edge, never back over the deck to the west lane
+  const half = connectRoads({ seed: 1, bounds: [-16, -60, 216, 60], streets: [{ from: [0, 0], to: [96, 0] }], bridges }, S);
+  for (const s of half.streets.filter(x => x.connector)) assert.ok(s.pts.every(p => p[0] >= 112 - 1e-6), `a road on back across the deck: ${JSON.stringify(s.pts)}`);
+});

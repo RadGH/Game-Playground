@@ -12,6 +12,7 @@ import { spellIcon } from '../../../oathwild/js/client/ui/icons.js';
 import { xpToReach } from '../../../oathwild/js/rules/levels.js';
 import { effectiveRank, hardRank, pointsLeft, opensAt } from '../rules/ranks.js';
 import { paint } from './portraits.js';
+import { createMinimap } from './minimap.js';
 
 const SVG = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -74,6 +75,7 @@ export function createHud(app) {
       </div>
     </div>`;
   const $ = k => root.querySelector(`[data-f="${k}"]`);
+  const map = createMinimap(app, root);                // the place's map (#286): the corner map + the large one
   const frames = { me: root.querySelector('[data-frame=me]'), target: root.querySelector('[data-frame=target]') };
   const last = {};
   const set = (k, v, prop = 'textContent') => { if (last[k + prop] === v) return; last[k + prop] = v; $(k)[prop] = v; };
@@ -305,11 +307,12 @@ export function createHud(app) {
   let levelT = 0, deadShown = false, bossKey = '';
   return {
     root,
-    attach(p) { P = p; deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
-    detach() { P = null; },
+    map,
+    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
+    detach() { P = null; map.detach(); },
     update(dt) {
       if (!P) return;
-      drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames();
+      drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); map.update(dt);
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
       if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in Millbridge in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;

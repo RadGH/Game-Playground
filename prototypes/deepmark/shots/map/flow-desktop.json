@@ -1,0 +1,145 @@
+{
+  "dev": "desktop",
+  "checks": [
+    {
+      "what": "the cellar has a corner map",
+      "ok": true
+    },
+    {
+      "what": "you and the way in are on it (you, person, exit)",
+      "ok": true
+    },
+    {
+      "what": "only what you have seen (110 of 1730 tiles)",
+      "ok": true
+    },
+    {
+      "what": "the corner map sits under the corner buttons, clear of the frames",
+      "ok": true
+    },
+    {
+      "what": "the map grows as you walk (110 → 357 tiles)",
+      "ok": true
+    },
+    {
+      "what": "Tab / a tap opens the large map",
+      "ok": true
+    },
+    {
+      "what": "cellar: the large map opens",
+      "ok": true
+    },
+    {
+      "what": "cellar: the large map fits the screen (726×632)",
+      "ok": true
+    },
+    {
+      "what": "cellar: the large map keeps off .dm-frame.dm-me",
+      "ok": true
+    },
+    {
+      "what": "cellar: the large map keeps off .dm-corner",
+      "ok": true
+    },
+    {
+      "what": "cellar: the large map keeps off .dm-skills",
+      "ok": true
+    },
+    {
+      "what": "cellar: the large map keeps off .dm-potion",
+      "ok": true
+    },
+    {
+      "what": "cellar: the large map keeps off .dm-mm-btn",
+      "ok": true
+    },
+    {
+      "what": "Tab / a tap closes it again",
+      "ok": true
+    },
+    {
+      "what": "Millbridge has a corner map",
+      "ok": true
+    },
+    {
+      "what": "the cellar door, the waystone and you on it (you, quest, person, person, person, door, stone, chest, exit)",
+      "ok": true
+    },
+    {
+      "what": "stood where the owner stood (14.9,0.8,0.34)",
+      "ok": true
+    },
+    {
+      "what": "Millbridge: the large map opens",
+      "ok": true
+    },
+    {
+      "what": "Millbridge: the large map fits the screen (726×632)",
+      "ok": true
+    },
+    {
+      "what": "Millbridge: the large map keeps off .dm-frame.dm-me",
+      "ok": true
+    },
+    {
+      "what": "Millbridge: the large map keeps off .dm-corner",
+      "ok": true
+    },
+    {
+      "what": "Millbridge: the large map keeps off .dm-skills",
+      "ok": true
+    },
+    {
+      "what": "Millbridge: the large map keeps off .dm-potion",
+      "ok": true
+    },
+    {
+      "what": "Millbridge: the large map keeps off .dm-mm-btn",
+      "ok": true
+    },
+    {
+      "what": "the fields' map: the way back and the waystone (you, exit, stone, exit, door)",
+      "ok": true
+    },
+    {
+      "what": "the Mill Fields: the large map opens",
+      "ok": true
+    },
+    {
+      "what": "the Mill Fields: the large map fits the screen (726×632)",
+      "ok": true
+    },
+    {
+      "what": "the Mill Fields: the large map keeps off .dm-frame.dm-me",
+      "ok": true
+    },
+    {
+      "what": "the Mill Fields: the large map keeps off .dm-corner",
+      "ok": true
+    },
+    {
+      "what": "the Mill Fields: the large map keeps off .dm-skills",
+      "ok": true
+    },
+    {
+      "what": "the Mill Fields: the large map keeps off .dm-potion",
+      "ok": true
+    },
+    {
+      "what": "the Mill Fields: the large map keeps off .dm-mm-btn",
+      "ok": true
+    },
+    {
+      "what": "no console errors",
+      "ok": true
+    }
+  ],
+  "numbers": {
+    "bridgeHero": [
+      14.9,
+      0.8,
+      0.34
+    ]
+  },
+  "errors": []
+}

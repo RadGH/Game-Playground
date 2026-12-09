@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-08-maps",
+      "date": "2026-12-08",
+      "title": "A map of where you are",
+      "items": [
+        "A round map now sits in the top right corner, under the buttons. It turns with the view, so up on the map is up on your screen. It shows you (the arrow points the way you face), your party, people with a task for you, the way in and out, doors that lead down, the waystone and your strongbox. Monsters show on it only when they are close.",
+        "In the dungeons the map fills in as you explore: a room appears whole the moment you step into it, and a corridor as far as you can see along it. The boss's room is marked once you have found it. Places you have not seen stay dark.",
+        "Outdoors the map shows the roads, the water, the houses, the fields, the bridges and the woods.",
+        "Press Tab (or click the left stick on a controller, or tap the small map on a phone) for a large map of the whole place. It sits between your portrait and the skill bar, never over your buttons or the phone's sticks, and you can keep walking and fighting while it is open. Press Tab or tap the small map again to close it.",
+        "The bridges now meet their roads: Millbridge's high street runs right onto the stone bridge, and every bridge's ends sit level with the road instead of a step above it. A stray stretch of cobbled lane that ran over the country roads (and across the bridge decks) in the Mill Fields, Rookwood and Bleakmoor is gone.",
+        "Standing on a humped bridge no longer cuts a hole through the bridge in front of you."
+      ]
+    },
+    {
       "id": "2026-12-07-together",
       "date": "2026-12-07",
       "title": "Play with friends",

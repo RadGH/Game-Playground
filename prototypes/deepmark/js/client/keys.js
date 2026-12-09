@@ -1,5 +1,5 @@
 // Deepmark — the one key table (lessons rule 34: every key has one owner; uikit/js/bindings.js loads, saves, rebinds).
-// Pad buttons: 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 6 LT · 7 RT · 8 Back · 9 Start · 12-15 d-pad (up draught, down bag, left skills, right character).
+// Pad buttons: 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 6 LT · 7 RT · 8 Back · 9 Start · 10 left stick click (the place's map) · 12-15 d-pad (up draught, down bag, left skills, right character).
 // The mouse: left = walk / attack what is under it (held: keep going), right = the chosen skill at the cursor.
 export const PLAY_KEYS = [
   { group: 'Move', id: 'north', name: 'Up the screen', keys: ['KeyW', 'ArrowUp'], pad: [] },
@@ -22,6 +22,7 @@ export const PLAY_KEYS = [
   { group: 'Windows', id: 'sheet', name: 'Character', keys: ['KeyC'], pad: [15] },
   { group: 'Windows', id: 'skills', name: 'Skills', keys: ['KeyK', 'KeyT'], pad: [14] },
   { group: 'Windows', id: 'map', name: 'World map', keys: ['KeyM'], pad: [] },
+  { group: 'Windows', id: 'automap', name: 'Map of this place (large / small)', keys: ['Tab'], pad: [10] },
   { group: 'Windows', id: 'quests', name: 'Quests', keys: ['KeyJ', 'KeyL'], pad: [] },
   { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a dungeon or the wilds)', keys: ['KeyR'], pad: [8] },
   { group: 'Windows', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },

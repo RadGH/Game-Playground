@@ -58,6 +58,28 @@ test('the server builds the same dungeon the page builds from the place message 
   assert.equal(JSON.stringify(page.Dg.plan.grid?.cells ?? page.Dg.walk.cols), JSON.stringify(S.Dg.plan.grid?.cells ?? S.Dg.walk.cols));
 });
 
+test("round D7: the moor's and the pass's dungeons sync like the rest — the room builds the page's plan, its designed boss fight runs, and the party climbs out by the zone's door", () => {
+  for (const [zone, tpl, boss] of [['bleakmoor', 'mirehold', 'mire_lord'], ['cragpass', 'cragdeep', 'quarry_king']]) {
+    const { R, of } = roomOf(7);
+    const a = R.add({ char: hero('ranger', 'Ash') }), b = R.add({ char: hero('cleric', 'Bea') });
+    assert.ok(R.go(a, { kind: 'dungeon', zone }).ok, `${zone}: the leader takes the party down`);
+    const pa = of(a, 'place').at(-1), pb = of(b, 'place').at(-1);
+    assert.deepEqual(pa.spec, pb.spec, `${zone}: both pages are told the same place`);
+    const page = simDungeon(D, data.purposes, { zone: pa.spec.zone, n: 0, seed: pa.spec.seed });
+    const P = R.place(), S = P.S;
+    assert.equal(page.row.template, tpl); assert.equal(S.row.template, tpl);
+    assert.equal(page.Dg.plan.name, S.Dg.plan.name);
+    assert.deepEqual([page.arrive.x, page.arrive.z], [S.arrive.x, S.arrive.z]);
+    assert.equal(JSON.stringify(page.Dg.plan.grid?.cells ?? page.Dg.walk.cols), JSON.stringify(S.Dg.plan.grid?.cells ?? S.Dg.walk.cols));
+    const bossU = [...P.world.units.values()].find(u => u.rank === 'boss');
+    assert.equal(bossU?.defId, boss, `${zone}: the designed boss stands in the room's world`);
+    assert.ok(P.fight, `${zone}: the room runs his designed fight`);
+    // and out again: the zone, at its dungeon's door
+    assert.ok(R.go(a, { kind: 'fields', zone, arrive: 'barrow' }).ok);
+    assert.equal(of(b, 'place').at(-1).spec.zone, zone);
+  }
+});
+
 test('only the leader chooses where the party goes; the next in line leads when the leader leaves; a full party says so', () => {
   const { R, of } = roomOf();
   const a = R.add({ char: hero('warrior', 'A') }), b = R.add({ char: hero('mage', 'B') });

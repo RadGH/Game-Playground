@@ -101,7 +101,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     fieldBoxes.push({ at, w, d, yaw });
     const Fp = planFarm(field, { roads: roadsForFarm, fence: 'wood', store: { kind: 'haystore' }, skip: (px, pz) => wet(px, pz), clear: clearOf }, STYLES);
     fences.push(...Fp.fences);
-    if (Fp.gate) { props.push({ kind: 'farmgate', at: Fp.gate.at, facing: Fp.gate.facing }); if (Fp.track?.pts?.length > 1) drives.push({ pts: Fp.track.pts, width: Fp.track.width, surface: 'earth' }); }
+    if (Fp.gate) { props.push({ kind: 'farmgate', at: Fp.gate.at, facing: Fp.gate.facing }); if (Fp.track?.pts?.length > 1) drives.push({ pts: Fp.track.pts, width: Fp.track.width, surface: 'dirt' }); }
     if (Fp.store?.ok) houses.push({ ...Fp.store.spec, seed: seed + 41 * (i + 1) });
     farms.push({ ...field, crop: fm.crop, stage: fm.stage, gate: Fp.gate || null });
     void z;
@@ -127,7 +127,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     bounds: Fd.bounds,
   };
   // a ruined keep where the road ends (round D5, the Broken Keep): House Kit describeCastle (style ruin), its colliders on the walk
-  if (Fd.keep) { const kz = roadZ(L); desc.castles = [{ style: Fd.keep.style || 'ruin', seed: Fd.keep.seed ?? seed, keep: { at: [r2(L + Fd.keep.off), r2(kz)], scale: Fd.keep.scale ?? 1, knobs: { storeys: Fd.keep.storeys ?? 2 } }, roads: [{ pts: [[r2(L - 30), r2(roadZ(L - 30))], [r2(L), r2(kz)]], width: R.width }] }]; }
+  if (Fd.keep) { const kz = roadZ(L); desc.castles = [{ style: Fd.keep.style || 'ruin', seed: Fd.keep.seed ?? seed, ...(Fd.keep.track ? { track: Fd.keep.track } : {}), keep: { at: [r2(L + Fd.keep.off), r2(kz)], scale: Fd.keep.scale ?? 1, knobs: { storeys: Fd.keep.storeys ?? 2 } }, roads: [{ pts: [[r2(L - 30), r2(roadZ(L - 30))], [r2(L), r2(kz)]], width: R.width }] }]; }
   let layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds });
   const walls = desc.castles ? describeWalls(desc, layout, STYLES, { groundAt }) : [];
   // the keep's way down: a cellar door in the bailey, `door` metres out from the keep's stair toward the gate (from

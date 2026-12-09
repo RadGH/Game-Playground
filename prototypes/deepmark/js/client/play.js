@@ -166,6 +166,9 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     units: new Map(), target: null, hover: null, cooldowns: {}, dead: null, alpha: 0, boss: bossId, bossName: null, killed: 0, monsters,
     plan: place.plan || null, brief: place.brief || null, name: place.name, zone: place.zone, seed: place.seed, cleared: false, dying: new Set(), shown: 0,
     kind: place.kind, safe: !!place.safe, owner: place.owner || null, template: place.template || null,
+    // (round D7) the boss's own unit, kept: Oathwild's sim takes a dead monster out of world.units in the step it dies, so
+    // by the time its death is read the quest item and the boss's own loot had nowhere to fall (none fell since D5)
+    bossUnit: bossId != null ? world.units.get(bossId) || null : null,
   };
   const drops = createDrops(view.scene, { art: app.art, heightAt, T });
   const unitOf = id => S.units.get(id) || null;
@@ -333,10 +336,10 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     S.cleared = true;
     // a quest item its keeper carries (round D5, data/quests.json `item`): it falls where the boss does
     const qi = place.kind === 'dungeon' && app.TOWN ? wantsItem(D, app.TOWN, char, S.owner) : null;
-    const wq = world.units.get(S.boss);
+    const wq = world.units.get(S.boss) || S.bossUnit;
     if (qi && wq) drops.add({ item: { id: `quest-${qi.item.id}`, type: 'quest', quest: true, questItem: qi.item.id, name: qi.item.name, words: qi.item.words, rarity: 'unique', isUnique: true, baseKey: 'quest' } }, { x: wq.x, z: wq.z }, walk, T.dropSpread);
     // a boss with its own loot table (round D5, the act boss): a guaranteed piece for the hero's class + extra rolls + gold
-    const wb = world.units.get(S.boss);
+    const wb = world.units.get(S.boss) || S.bossUnit;
     if (wb && !remote && fightOf(D, wb.defId)) {
       const bl = bossLoot(rules, D, char, wb.defId, wb.level, world.rng);
       const at = { x: wb.x, z: wb.z };

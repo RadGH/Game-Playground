@@ -161,7 +161,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     groundKind(x, z) {
       if (F.layout.bridges.some(b => walk.y(x, z) > F.groundAt(x, z) + 0.15)) return 'wood';
       if (F.wet(x, z)) return 'water';
-      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' ? 'dirt' : d.surface === 'flagstone' || d.surface === 'concrete' ? 'stone' : 'gravel';
+      for (const d of F.drives) if (lineDist(d.pts, x, z) < d.width / 2 + 0.3) return d.surface === 'earth' || d.surface === 'dirt' || d.surface === 'peat' ? 'dirt' : d.surface === 'flagstone' || d.surface === 'concrete' ? 'stone' : 'gravel';
       return GROUND[zone] || 'grass';
     },
     /** The packs along the road (spawns.js: nobody at or in sight of the way in; elites capped over a new hero). */
@@ -169,6 +169,8 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
     update(dt, me) {
       wt += dt;
       // a wood's roof of leaves opens round the hero (round D4); the open fields need none
+      // a ruined keep's cutaway (round D7): low walls round the hero inside the keep's ground, tall further off
+      if (F.keep) { const C = F.keep.cut || {}; SEE.uCutZone.value.set(F.keep.at[0], F.keep.at[1], C.zone ?? 46); SEE.uCutH.value = C.height ?? 3; SEE.uCutR.value = C.radius ?? 12; SEE.uCutRise.value = C.rise ?? 1.2; }
       SEE.uCanR.value = air?.canopy ? (app.T.canopyCut?.value ?? app.T.canopyCut ?? 0.6) : 0; SEE.uCanH.value = app.T.canopyHeight?.value ?? app.T.canopyHeight ?? 5;
       wind.update(dt);
       camp?.tick(wt);
@@ -197,7 +199,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
       built.dispose(); biome.userData.dispose?.(); wood.userData.dispose?.(); crops.dispose(); water?.dispose?.(); root.removeFromParent();
       fog.near = keepFog.near; fog.far = keepFog.far;
       fog.color.copy(keepAir.fog); view.hemi.color.copy(keepAir.hemi); view.hemi.groundColor.copy(keepAir.hemiG); view.afterWeather = null;
-      SEE.uCanR.value = 0;
+      SEE.uCanR.value = 0; SEE.uCutZone.value.set(0, 0, 0);
       view.sun.intensity = keepAir.sun; view.hemi.intensity = keepAir.hemiK; view.renderer.toneMappingExposure = keepAir.exp;
       if (keepAir.bg && view.scene.background?.isColor) view.scene.background.copy(keepAir.bg);
     },

@@ -12,6 +12,7 @@
 //     keep: { at, shape, roof, buildings } | true | false,  // an inner bailey with a keep (at: omitted = the highest clear spot)
 //     wall: true,                                  // false: just the keep and its bailey (a lone castle)
 //     stone: 'ashlar-grey',                        // data/styles.json stones (else culture's stone, else the style's)
+//     track: ['mud', '#8e7c66'],                   // the approach / road tracks' top [atlas look, tint] (default warm cobbles)
 //   }, CASTLE, styles, { groundAt });
 //   c.parts    kit parts in the WORLD frame — kit.addParts(sink, c.parts)
 //   c.houses   inner bailey buildings [{ house, ctx, parts, look, smoke }] (house frame, like describeLayout's houses)
@@ -812,13 +813,14 @@ function describeKeep(ctx, K, at, f, shape, roofKind) {
   return res;
 }
 
-/** A packed-earth track along a polyline, following the ground (one piece per straight). */
-function track(P, pts, width, g, tint = '#a89880') {
+/** A packed-earth track along a polyline, following the ground (one piece per straight); top = [atlas look, tint]
+ *  (the spec's `track`, 2026-12-09: a ruin's approach laid like the road it leaves, not the town's warm cobbles). */
+function track(P, pts, width, g, tint = '#a89880', top = ['cobbles', '#b09c80']) {
   for (let k = 0; k < pts.length - 1; k++) {
     const a = pts[k], b = pts[k + 1], L = dist(a, b); if (L < 0.3) continue;
     const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, n = Math.max(2, Math.ceil(L / 2)), us = Array.from({ length: n + 1 }, (_, i) => L * i / n);
     const prof = [...us.map(u => [u, g(a[0] + ux * u, a[1] + uz * u) + 0.04]), ...us.slice().reverse().map(u => [u, g(a[0] + ux * u, a[1] + uz * u) - 0.4])];
-    P.prism(prof, width, a, yawOf(ux, uz), 'fieldstone', tint, 'track', { top: ['cobbles', '#b09c80'] });
+    P.prism(prof, width, a, yawOf(ux, uz), 'fieldstone', tint, 'track', { top });
   }
 }
 
@@ -972,7 +974,7 @@ export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundA
       }
       if (!path) path = { pts: [door, inner, gB.centre, gB.at], width: AW, clear: false };
       path.pts = path.pts.map(p => [r3(p[0]), r3(p[1])]);
-      track(P, path.pts, path.width, g);
+      track(P, path.pts, path.width, g, undefined, spec.track);
       keepRes.approach = path;
     }
     out.keep = { ...keepRes, bailey: line, centre: [r3(bc[0]), r3(bc[1])], style: ks.id, buildings: out.houses.map(h => h.name) };
@@ -1008,7 +1010,7 @@ export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundA
       const gd = out.gates.find(o => dist(o.centre, G.at) < 0.01);
       const startAt = gd ? toW(G.at, G.f, 0, -(st.gate.depth / 2)) : G.at;
       const tail = fwd ? pts2.slice(k + 1) : pts2.slice(0, k + 1).reverse();
-      track(P, [startAt, ...tail], Math.min(rd.width, st.gate.width), g);
+      track(P, [startAt, ...tail], Math.min(rd.width, st.gate.width), g, undefined, spec.track);
     }
   } else if (keepRing) {
     const W = ks.wall, half = W.thick / 2 + (W.base?.out ?? W.rails?.d ?? 0);

@@ -151,6 +151,8 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 
 ## History
 
+- **2026-12-09 — D8b.** Polish: guardian ahead of the hero, varied words, compounding past-cap scaling, the sim plays fragile
+  classes like a player, mage level power, phone buttons above the bar, co-op depth in the two-page flow. Card below.
 - **2026-12-09 — D8.** The Endless Deep: Ione's window, depths with no ceiling, the kill bar and guardians, rewards and
   sigils, Go deeper, co-op depths; the odd-depth bug fixed. Card below.
 - **2026-12-09 — D7.** Bleakmoor's Drowned Hold and Cragpass's Old Pass Mine with their bosses and quests, the boss
@@ -166,6 +168,37 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D8b card (2026-12-09, polish)
+
+- **Phone buttons:** Return / Go deeper (and the old return button) sit above the skill bar in touch play (254 px up; 104 px
+  on a narrow mouse screen); `d8-flow` checks they touch none of the skill bar, draught, experience bar or sticks.
+- **Guardian spot** (`deep.js guardianSpot`): in front of the hero (its facing first, then wider), 7-10 m, walkable, in sight,
+  never closer than 6.5 m (a narrow place: the farthest clear spot in sight, 4-6 m); always a hero (in a party the one who made
+  the kill when that was a hero, not a pet). `deep.test`: 7 depths × room hearts × 4 facings, all in sight on the walk, 80 %+
+  within 60° of straight ahead.
+- **Past the cap** the health / damage shares compound (+8 % / +6 % a depth, was added) and the depths 1-21 shares are steeper
+  (monsters above level 10 grow 16 % / 14 % a level, +3 % / +2 % a depth): the sim's expected gear is now one steady model (magic at
+  your level to depth 5, then rare two item levels under the depth's) and the old one's jump at the cap made depth 30 look easy.
+  Toughness against the expected hero (seconds to bring a guardian down × the share of your health one blow takes, every class and
+  guardian): depth 1 4.0, 11 7.2, 21 16.8, 25 24.4, 30 31.7, 35 53.3, 40 90.5, 50 276 — `deep-sim.test` holds 21 < 25 < 30 < 35 < 40.
+- **Why the mage, rogue and bard lost:** the sim played them badly. It put every attribute point into the main attribute (health is
+  mostly Constitution, ~45 a point at level 30; a level-30 mage had 264-1,001 health on gear luck), never ranked a passive, and cast
+  nothing while backing off. Now it alternates main / Constitution, ranks passives from starter rank 8, and fires instant skills
+  (nova, blast, blink) while backing off. Then a real gap was left: deep rare gear's added damage, attack speed and on-hit lines
+  pay per hit, so at depth 30 a mage did 4.4 k damage a second to a rogue's 39 k (even at level 10). Deepmark's own fix
+  (`ranks.json levelPower`, Oathwild unchanged): a mage's damaging spells +10 % a level from 10 (11 k at depth 30).
+- **Results** (`deep-sim`, 2 fights per guardian per depth): every class beats every guardian at least 2 of 6 over depths 1 / 11 / 21
+  (mage: gaoler 3, maw 4-5, herald 3-4; everyone else 6/6 or close). Past the cap the mage falls off first (depth 30: 1 of 6, 40: 0) —
+  the depths are meant to stop somewhere. Act 1 (`boss-sim 6`): every class 2+/6 against every boss; Lord Hadric still the hardest
+  (36 of 48); rogue 3, mage 2, bard 3, shaman 4 of 6 against him.
+- **Guardian words:** four lines per phase per guardian, picked by its name (named anew each depth), the same on every page.
+- **Checked:** unit tests 95/95 (`deep.test` 10, `deep-sim.test` ~4 min, `boss-sim.test`); Oathwild untouched this round; game-lint clean;
+  `d8-flow` phone 18/18 + desktop 18/18, 0 console errors (the new no-overlap check; the guardian rose 7.9 m from the hero);
+  `coop-flow` all ok, 0 errors on both pages, with the new depth leg (same depth and seed, one bar of 30, B's kills raise the
+  guardian on both pages, its bar, it falls, each hero notes the depth, B's own reward on its floor, Go deeper, back up). Shots:
+  `shots/d8/`, `shots/d6/` (07-09 the depth).
+- **Not checked:** a real phone or controller; two real people over the internet.
 
 ## Round D8 card (2026-12-09)
 

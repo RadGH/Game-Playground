@@ -22,7 +22,7 @@
    "ok": true
   },
   {
-   "what": "down at The Endless Deep, depth 3: the bar 0 of 28",
+   "what": "down at The Endless Deep, depth 3: the bar 0 of 18",
    "ok": true
   },
   {
@@ -30,7 +30,7 @@
    "ok": true
   },
   {
-   "what": "the bar is full: Grell Stonegrip (level 14) rises 3.3 m away",
+   "what": "the bar is full: Ostra of the Long Stair (level 14) rises 3.8 m away",
    "ok": true
   },
   {
@@ -38,15 +38,19 @@
    "ok": true
   },
   {
-   "what": "beaten in 8 s: 11 drops on the floor",
+   "what": "beaten in 7 s: 8 drops on the floor",
    "ok": true
   },
   {
-   "what": "the record: best still 4, depth 3's time kept (8 s)",
+   "what": "the record: best still 4, depth 3's time kept (7 s)",
    "ok": true
   },
   {
    "what": "Go deeper and Return to Millbridge",
+   "ok": true
+  },
+  {
+   "what": "the buttons keep off the skill bar, the draught, the experience bar and the sticks",
    "ok": true
   },
   {
@@ -58,14 +62,22 @@
    "ok": true
   },
   {
+   "what": "?depth=3 builds (The Endless Deep)",
+   "ok": true
+  },
+  {
+   "what": "?depth=7 builds (The Endless Deep)",
+   "ok": true
+  },
+  {
    "what": "no console errors ()",
    "ok": true
   }
  ],
  "numbers": {
   "depth3": {
-   "worstFrameMs": 73,
-   "monsters": 52
+   "worstFrameMs": 54,
+   "monsters": 31
   }
  },
  "errors": []

@@ -83,8 +83,8 @@ for (const dev of devs) {
       await page.waitForTimeout(90);
     }
     await page.waitForTimeout(1200);
-    const g = await page.evaluate(() => { const P = window.deepmark.play, b = P.world.units.get(P.S.boss); return b && { name: b.name, level: b.level, d: Math.hypot(b.x - P.hero.x, b.z - P.hero.z) }; });
-    check(r, (await deep()).phase === 'guardian' && g && g.d < 14, `the bar is full: ${g?.name} (level ${g?.level}) rises ${g ? g.d.toFixed(1) : '?'} m away`);
+    const g = await page.evaluate(() => { const P = window.deepmark.play, b = P.world.units.get(P.S.boss); const h = Array.isArray(b?.home) ? { x: b.home[0], z: b.home[1] } : Number.isFinite(b?.home?.x) ? b.home : b; return b && { name: b.name, level: b.level, d: Math.hypot(h.x - P.hero.x, h.z - P.hero.z) }; });   // (D8b: where it rose — its home — not where it has walked to since)
+    check(r, (await deep()).phase === 'guardian' && g && g.d >= 3.9 && g.d <= 10.6, `the bar is full: ${g?.name} (level ${g?.level}) rises ${g ? g.d.toFixed(1) : '?'} m from the hero`);
     await page.evaluate(() => { const P = window.deepmark.play, b = P.world.units.get(P.S.boss); b.aggroRange = 30; P.hero.safeUntil = 0; P.input.followTarget = b.id; });
     await page.waitForFunction(() => !document.querySelector('.dm-bossbar').hidden, null, { timeout: 20000 }).catch(() => {});
     check(r, await page.evaluate(() => !document.querySelector('.dm-bossbar').hidden && document.querySelector('.dm-deepbar').hidden), 'its boss bar takes the top');

@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "2026-12-09-deep-polish",
+      "date": "2026-12-09",
+      "title": "The Endless Deep, smoothed",
+      "items": [
+        "A depth's guardian now rises in front of you, a few steps away where you can see it, not wherever the last monster fell.",
+        "Guardians have more to say: each one greets you differently from depth to depth.",
+        "Past the level cap the depths now get harder every time you go deeper, instead of easing off around depth 30.",
+        "Mages hit harder as they level: their damaging spells grow with every level from 10 on, so they keep up with the quicker fighters deeper down.",
+        "On a phone, the Return to Millbridge and Go deeper buttons no longer sit on top of your skill bar."
+      ]
+    },
+    {
       "id": "2026-12-09-endless-deep",
       "date": "2026-12-09",
       "title": "The Endless Deep",

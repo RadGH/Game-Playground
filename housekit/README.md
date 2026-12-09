@@ -1071,6 +1071,36 @@ Every kind returns what `describeBridge` always returned (`parts`, `boxes`, `dec
 IS the drawn top (no gap or seam), rails / parapets / kerbs end to end, colliders round drawn parts. Seen side by side
 on Net Kit's Bridge kinds tab (`netkit/`), which also picks the kind for every road / water crossing by itself.
 
+## Flat-deck and wide-span bridges (2026-12-08)
+
+Owner: *"I also want to create a few more bridge styles: rectangular, and wider styles for wide spans."* Five more kinds,
+same atlas, same call (`describeBridge(b, S)` → `js/bridges.js`, numbers in `js/bridge-data.js`). Sizes follow the
+span (piers / arches per metre) and `width` (a game passes its road's width + a margin; Net Kit passes tier width + 0.6 m).
+The deck's ends are exactly `ya` / `yb` at `a` / `b` (rule 24), the deck line is the drawn top, rails / parapets
+run end to end, every collider is round something drawn. `lod: 1` leaves out small parts (braces, knee braces, ties,
+arch rings, cutwater caps, lamps, mid rails, footings, pillar caps — `BRIDGE_DETAIL`); colliders and the deck never
+change, so a far-away copy can use it.
+
+| `kind` | What is drawn | Sizes |
+|---|---|---|
+| `flat-timber` | level plank deck on two stringers, square timber bents (two posts + cap beam, a brace when tall), stone sills at the ends, square-sawn rails with a mid rail | a bent every 3.6 m; 3.2 m wide by default |
+| `flat-stone` | level slab deck (flagstone top) on square ashlar piers with flat caps, abutments, a straight parapet with a cap, square end pillars a little taller | a pier every 5 m; 4.2 m |
+| `multi-arch` | 3-5 round arches (more on a longer span, never an opening under 2.2 m), voussoir rings both faces, pointed cutwaters with caps on every pier, a gentle hump (≤ 0.6 m, 2.5 % of the span), parapets | `archCount(L, B)`; 5.2 m |
+| `long-trestle` | level deck on two heavy side girders + a middle stringer, pile piers of four square posts with a cap beam, X braces across, knee braces up to the girders, a tie when tall, stone footings and abutments, square rails | a pier every 6 m; 4.2 m |
+| `wide-road` | two carts wide: low segmental arches (1-4 by span), rings, cutwaters, broad parapets, raised flagstone footways inside them, lamps at both ends and over every pier, cobbled middle | an arch per ~11 m; 8 m |
+
+Triangles (one mesh, one material each), measured on the page at a 30 m span, 7.6 m wide (the flat kinds at their
+longest: flat timber 16 m, flat stone 24 m): flat timber 1,356, flat stone 1,196, multi-arch 2,240, long timber 3,080,
+wide road 2,400; with `lod: 1` 1,056 / 1,148 / 1,392 / 2,112 / 1,712.
+**Tests** (`tests/bridges.test.mjs`, 19 in all): the nine-kind checks now cover these five too; every new kind builds
+for spans 6-60 m at road widths 3.5-7.6 m with the deck's ends on the road (± 2 cm), points ≤ 1 m apart and never
+steeper than 1 in 6, flat kinds level; multi-arch 3 → 5 arches as the span grows, wide road more arches and segmental
+(rise under ¾ of the half opening), footways + lamps; pier rows grow with the span; `lod: 1` keeps every collider and
+the deck. **Page:** the **All bridges** tab — every kind (16) side by side over its own water at one span (slider
+6-60 m; each kind keeps to the spans it is built for), Road (track / road / highway → width), Detail (near / far), a road
+strip on both banks at the deck's ends, tap a kind to fly to it (its size, arches, triangles and when the Net Kit picks
+it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/bridges/` (`node housekit/tests/bridges-shots.mjs`).
+
 ## Parked / not done
 
 - **Settlements (2026-12-01):** the presets are fixed maps (the seed changes the looks, not the layout; the market town's

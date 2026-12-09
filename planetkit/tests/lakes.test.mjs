@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BODIES } from '../js/data.js';
-import { makePlanetGen } from '../js/planetgen.js';
+import { makePlanetGen, waterLook } from '../js/planetgen.js';
 import { makeMoonGen } from '../js/moongen.js';
 import { makePlanetPass, kindOf, LAKE } from '../js/planetpass.js';
 import { makeFrame } from '../js/frame.js';
@@ -166,5 +166,8 @@ test('the far ground shows a lake as water colour, without forest', () => {
   const l = pass.lakes[1], o = [0, 0, 0, 0], h = [0, 0, 0];
   gen.heights(l.dir[0], l.dir[1], l.dir[2], 30, h);
   gen.colorAt(l.dir[0], l.dir[1], l.dir[2], h[2], o, 30);
-  assert.ok(o[2] > o[0] && o[3] === 0, `lake colour ${o.map(v => v.toFixed(2))}`);
+  // (M7) the lake's own Water Kit style for the biome there (clear mountain blue, peat brown, …), shallow → deep
+  const L = waterLook('lake', gen.biomeAt(l.dir[0], l.dir[1], l.dir[2]));
+  const near = [0, 1, 2].every(c => o[c] >= Math.min(L.shallow[c], L.deep[c]) - 0.08 && o[c] <= Math.max(L.shallow[c], L.deep[c]) + 0.08);
+  assert.ok(near && o[3] === 0, `lake colour ${o.map(v => v.toFixed(2))} vs its style ${L.id}`);
 });

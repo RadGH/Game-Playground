@@ -28,7 +28,9 @@ test('the ground colour carries the canopy in its alpha; the sea and towns have 
     const q = d.map(v => v / l);
     gen.heights(q[0], q[1], q[2], 200, h); gen.colorAt(q[0], q[1], q[2], h[2], out, 200);
     assert.ok(out[3] >= 0 && out[3] <= 1);
-    if (h[2] <= 0) assert.equal(out[3], 0, 'no canopy on the sea');
+    // (M7) under the sea the alpha is the sea's warmth (its Water Kit style: 0 northern, 0.5 temperate, 1 lagoon) — the
+    // ground shader paints canopy only on land
+    if (h[2] <= 0) assert.ok([0, 0.5, 1].includes(out[3]), 'the sea carries its Water Kit warmth, not canopy');
     else { n++; if (out[3] > 0.5) forest++; }
   }
   assert.ok(n > 50 && forest > 3, `some land is forest (${forest} of ${n})`);

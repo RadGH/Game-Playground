@@ -26,6 +26,7 @@ import { OATHWILD_SCHEDULE, OATHWILD_CLIP, townClock } from '../../../oathwild/j
 import { lineDist } from '../rules/town.js';
 import { simTown } from '../rules/sim-place.js';
 import { startPlace } from './play.js';
+import { deepUnlocked } from '../rules/deep.js';
 import { seeThrough } from './camera.js';
 
 // townsfolk are drawn only inside Tabard's near level of detail (LOD_TIERS far: 30 m, 25 m on Low, less its 3 m band):
@@ -82,7 +83,8 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   fog.near = 70; fog.far = 190;
   view.afterWeather = null;
   // ---------------------------------------------------------------- the people who talk
-  const npcs = plan.people.map(p => {
+  // (round D8) someone who comes only later: Ione at the waystone once Lord Hadric has fallen (unlock 'deep')
+  const npcs = plan.people.filter(p => !p.unlock || (p.unlock === 'deep' && deepUnlocked(app.D, char))).map(p => {
     const s = walk.standAt(p.x, p.z);
     return { id: p.id, talk: p.talk, name: p.name, job: p.job, x: s.x, z: s.z, face: p.face, body: { kind: 'tabard', ...p.body } };
   });

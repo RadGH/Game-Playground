@@ -309,6 +309,7 @@ export function createUi(app) {
     else if (what === 'quest:rewards') rewards();
     else if (what.startsWith('quest:rewards:')) rewards(what.slice(14));
     else if (what === 'ench:disenchant') app.crafts?.enchanter('disenchant'); else if (what === 'ench:enchant') app.crafts?.enchanter('enchant');
+    else if (what === 'deep:open') app.deep?.();   // (round D8: Ione opens the Endless Deep's window)
   }
   /** "!" over someone with a task for you, "?" when one is ready to hand in. */
   app.questMark = n => (P() ? markOf(app.D, TOWN, P().char, n.id) : '');   // (round D5: every quest giver, in town and at the camps)

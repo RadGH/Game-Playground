@@ -6,14 +6,15 @@
 // hero; at the boss's level + the fight's `addLevel`, round D7: the deepest floor's level), steps its speed and damage, pauses it for a
 // breath while it shouts.
 //
-//   const F = runBossFight({ world, rules, D, walk, bossId, heroes: () => [units], scale, on })   → null when no designed fight
+//   const F = runBossFight({ world, rules, D, walk, bossId, heroes: () => [units], scale, on, spawnAdd })   → null when no designed fight
+//   spawnAdd(monster, level, at, opts) → a unit already scaled (round D8: a depth's guardian), else spawnMonster × scale
 //   on = { start(fight), phase({ n, P, say }), bar({ name, hp, max, notches, phase, n, of }), over() }
 //   F.tick()  after every sim step     F.state() → { phase, of, name, adds, seen, over }
 import { spawnMonster } from '../../../oathwild/js/rules/combat.js';
 import { fightOf, phaseIndex, phaseSpecials, addSpots } from './bosses.js';
 import { limitReach } from './spawns.js';
 
-export function runBossFight({ world, rules, D, walk, bossId, heroes = () => [], scale = { hp: 0.35, dmg: 0.45 }, on = {} }) {
+export function runBossFight({ world, rules, D, walk, bossId, heroes = () => [], scale = { hp: 0.35, dmg: 0.45 }, on = {}, spawnAdd = null }) {
   const boss = world.units.get(bossId);
   const fight = boss && fightOf(D, boss.defId);
   if (!fight) return null;
@@ -42,10 +43,11 @@ export function runBossFight({ world, rules, D, walk, bossId, heroes = () => [],
         let [x, z] = at;
         if (hs.some(h => Math.hypot(x - h.x, z - h.z) < 3.5)) { x = boss.x * 2 - x; z = boss.z * 2 - z; }
         const p = walk.standAt(x, z);
-        const u = spawnMonster(world, monster, Math.max(1, boss.level + (fight.addLevel ?? 0)), [p.x, p.z], { rank: 'normal', camp: boss.camp, home: [boss.x, boss.z] });
+        const lv = Math.max(1, boss.level + (fight.addLevel ?? 0)), o = { rank: 'normal', camp: boss.camp, home: [boss.x, boss.z] };
+        // (round D8) a depth's guardian calls its adds in the depth's own way (deep.js spawnDeep: stat level, the depth's shares)
+        const u = spawnAdd ? spawnAdd(monster, lv, [p.x, p.z], o) : spawnMonster(world, monster, lv, [p.x, p.z], o);
         if (!u) continue;
-        limitReach(D, u);
-        u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * scale.hp)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * scale.dmg)));
+        if (!spawnAdd) { limitReach(D, u); u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * scale.hp)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * scale.dmg))); }
         u.facing = Math.atan2(near.x - p.x, near.z - p.z);
         u.swingAt = world.t + 1.2;               // they get up first (a moment to see them)
       }

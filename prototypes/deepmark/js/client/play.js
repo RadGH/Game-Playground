@@ -31,6 +31,7 @@ import { createRemote } from './netplay.js';
 import { bossLoot, fightOf } from '../rules/bosses.js';
 import { noteSlain } from '../rules/zones.js';
 import { wantsItem, wantsCaptive, noteFound, noteFreed } from '../rules/quests.js';
+import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, noteDepth } from '../rules/deep.js';
 
 const STEP = 0.05;                     // Oathwild's sim step (js/net/protocol.js STEP: 20 a second)
 const HERO = 'hero';
@@ -62,7 +63,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   // the plan, the walk, the way in: js/rules/sim-place.js (the co-op room server builds the same one from the same seed)
   const S0 = simDungeon(D, await purposes(), { zone, n, seed, depth });
   const { made, row, Z, Dg, walk } = S0;
-  progress({ barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep' }[row.template] || 'Digging the cellars', 0.15);
+  progress(depth ? `Lighting a lamp at depth ${depth}` : { barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep' }[row.template] || 'Digging the cellars', 0.15);   // (round D8: a depth says its number)
   app.walk = walk;
   const W = { dungeon: Dg };
   progress('Lighting the torches', 0.35);
@@ -96,10 +97,11 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   }
   const scoutAt = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 3 + Math.cos(main.facing || 0) * 2.5, main.at[1] + Math.cos(main.facing || 0) * 3 - Math.sin(main.facing || 0) * 2.5);
   return {
-    kind: 'dungeon', name: made.plan.name, zone: Z, owner: zone, template: row.template, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg,
+    kind: 'dungeon', name: made.plan.name, zone: Z, owner: deep ? null : zone, template: row.template, seed: made.seed, plan: made.plan, brief: made.brief, D: Dg, deep, mods: S0.mods,
     walk, sees, safe: false, start: { x: S0.arrive.x, z: S0.arrive.z }, sim: S0,
     towards: S0.towards,
-    npcs: [{ id: 'scout', talk: 'scout', name: 'Tess the scout', x: scoutAt.x, z: scoutAt.z, face: (main.facing || 0) + Math.PI, body: { kind: 'tabard', job: 'hunter', sex: 'female', age: 'middle', outfit: 'leather' } }, ...captiveOf()],
+    // (a depth of the Endless Deep has nobody at its door: the scout knows the cellars and the act's dungeons, not the deep)
+    npcs: deep ? [] : [{ id: 'scout', talk: 'scout', name: 'Tess the scout', x: scoutAt.x, z: scoutAt.z, face: (main.facing || 0) + Math.PI, body: { kind: 'tabard', job: 'hunter', sex: 'female', age: 'middle', outfit: 'leather' } }, ...captiveOf()],
     /** Who stands where (js/rules/spawns.js): nobody at the way in or in sight of it, elites never far over a new hero in
      *  the first zone, packScale shares; the sim does not run until the loading screen is gone (begin()). */
     populate(world, { party = 1 } = {}) { return populateDungeon(world, D, S0, { heroLevel: char.level || 1, party }); },
@@ -143,7 +145,11 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const { bossId = null, monsters = 0 } = remote ? { bossId: NET.msg.bossId || null, monsters: [...world.units.values()].filter(u => u.kind === 'monster').length } : place.populate?.(world, hero) || {};
   // a designed boss fight (round D5: phases, adds, the boss bar) when the boss has one (data/bosses.json) — in a party the
   // room server runs it and sends its moments (main.js → bossLook)
-  const fight = bossId && !remote ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal }) : null;
+  let fight = bossId && !remote ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal }) : null;
+  // a depth of the Endless Deep (round D8, js/rules/deep.js): kills fill the bar, then its guardian rises by the hero; in a
+  // party the room runs the same run and sends its moments (deepNet)
+  const deepRun = place.deep && !remote ? createDeepRun({ D, world, S: place.sim, heroes: () => [hero],
+    spawn: near => spawnGuardian(world, D, place.sim, { x: near.x, z: near.z }, { seed: place.seed }) }) : null;
   /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds (the server's in a party). */
   let graceUntil = -1;
   function grace() {
@@ -169,6 +175,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     // (round D7) the boss's own unit, kept: Oathwild's sim takes a dead monster out of world.units in the step it dies, so
     // by the time its death is read the quest item and the boss's own loot had nowhere to fall (none fell since D5)
     bossUnit: bossId != null ? world.units.get(bossId) || null : null,
+    deep: place.deep || null, deepState: deepRun ? deepRun.state() : (NET?.msg.deep || null), deepDone: null,
   };
   const drops = createDrops(view.scene, { art: app.art, heightAt, T });
   const unitOf = id => S.units.get(id) || null;
@@ -289,6 +296,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
         if (u) { u.hp = 0; sfx(/rat|bat|troll|wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); if (u.info.rank === 'champion' || u.info.rank === 'boss') app.cue('kill.elite'); }
         if (S.target === e.who) S.target = null;
         S.killed++;
+        if (deepRun) deepDeath(e.who);
         if (e.who === S.boss) bossDown(u);
         // a zone's named elite (round D5): noted on the hero — it opens the next zone and counts for a quest
         const nm = place.named?.get(e.who);
@@ -320,7 +328,8 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     const c = world.containers.get(e.container);
     world.containers.delete(e.container);       // Deepmark drops on the ground instead (the corpse window is Oathwild's)
     if (!c) return;
-    const share = rollDrops(rules, D, { table: c.table, level: c.level, char, rng: world.rng, family: c.family, monster: c.monster, name: c.name });
+    const args = { table: c.table, level: c.level, char, rng: world.rng, family: c.family, monster: c.monster, name: c.name };
+    const share = place.deep ? deepDrops(rules, D, place.sim, args) : rollDrops(rules, D, args);   // (a depth: its item level, round D8)
     const at = { x: e.at[0], z: e.at[1] };
     if (share.gold > 0) drops.add({ gold: share.gold }, at, walk, T.dropSpread);
     for (const it of share.items) drops.add({ item: it }, at, walk, T.dropSpread);
@@ -332,7 +341,42 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     actors.drop('npc:' + n.id); const i = npcs.indexOf(n); if (i >= 0) npcs.splice(i, 1);
     app.onQuestEvent?.(); app.save?.();
   }
+  /** A depth's kill: its worth on the bar; the bar full → the guardian rises by the hero (round D8). */
+  function deepDeath(id) {
+    const r = deepRun.onDeath(id, hero);
+    S.deepState = deepRun.state();
+    if (!r?.guardian) return;
+    const g = r.guardian;
+    S.boss = g.id; S.bossUnit = g;
+    fight = createBossFight({ app, world, rules, D, walk, bossId: g.id, hero, scale: D.world.packScale.normal, spawnAdd: addSpawner(world, D, place.sim) });
+    syncUnits();
+    app.cue('kill.elite', { gain: 0.8 });
+    app.toast(`The deep stirs. ${g.name} rises!`, 'bad', 4200);
+  }
+  /** The depth's guardian fell (solo): its reward, the record, the next depth's sigil (round D8). */
+  function deepDown(wb) {
+    const done = deepRun.guardianDown() || { seconds: 0, swift: false };
+    S.deepState = deepRun.state();
+    S.deepDone = done;
+    const bl = deepReward(rules, D, char, place.deep, { swift: done.swift, mods: place.mods, rng: world.rng });
+    const at = { x: wb.x, z: wb.z };
+    if (bl.gold > 0) drops.add({ gold: bl.gold }, at, walk, T.dropSpread);
+    for (const it of bl.items) drops.add({ item: it }, at, walk, T.dropSpread * 1.4);
+    if (bl.guaranteed) app.toast(`${wb.name} dropped ${bl.guaranteed.name}.`, `r-${bl.guaranteed.rarity || 'rare'}`, 4600);
+    deepNoted(done);
+  }
+  /** The hero's record and the words (solo and in a party, from the room's 'done'). */
+  function deepNoted(done) {
+    const rec = noteDepth(char, place.deep.depth, done.seconds, done.swift);
+    S.cleared = true; S.deepDone = done;
+    app.save?.();
+    app.cue('quest.done');
+    app.hud.boss(null);
+    const t = `${Math.floor(done.seconds / 60)}:${String(done.seconds % 60).padStart(2, '0')}`;
+    app.toast(`Depth ${place.deep.depth} beaten in ${t}${done.swift ? ', swift!' : '.'} ${rec.newBest ? `A deep sigil glows: depth ${rec.opens} is open.` : 'Go deeper, or climb back up.'}`, 'good', 5600);
+  }
   function bossDown(u) {
+    if (place.deep) { const wb = world.units.get(S.boss) || S.bossUnit; if (!remote && wb) deepDown(wb); return; }
     S.cleared = true;
     // a quest item its keeper carries (round D5, data/quests.json `item`): it falls where the boss does
     const qi = place.kind === 'dungeon' && app.TOWN ? wantsItem(D, app.TOWN, char, S.owner) : null;
@@ -708,7 +752,16 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     /** The curtain is up: everything that builds a shader or a model, now (reports #277 / #278). */
     prepare,
     /** The curtain is down: the sim starts, with the arrival grace. */
-    begin() { started = true; grace(); acc = 0; if (remote) NET.net.send({ t: 'ready', no: NET.msg.no }); },
+    begin() { started = true; grace(); acc = 0; deepRun?.begin(world.t); if (remote) NET.net.send({ t: 'ready', no: NET.msg.no }); },
+    /** The depth's bar now (round D8): the page's own run, or the room's last word. */
+    deepNow() { return deepRun ? deepRun.state() : S.deepState; },
+    /** The room's depth moments (round D8): the bar, the guardian rising, the guardian beaten. */
+    deepNet(m) {
+      if (!place.deep || m.no !== NET?.msg.no) return;
+      if (m.st) S.deepState = m.st;
+      if (m.k === 'guardian') { app.cue('kill.elite', { gain: 0.8 }); app.toast(`The deep stirs. ${m.name} rises!`, 'bad', 4200); }
+      if (m.k === 'done' && !S.deepDone) deepNoted({ seconds: m.seconds, swift: !!m.swift });
+    },
     started: () => started,
     canRespawn: () => !!S.dead && performance.now() / 1000 - S.dead.at >= T.respawnSeconds,
     drink() { IN.potion = true; },
@@ -716,7 +769,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       return {
         kind: S.kind, name: S.name, zone: S.zone?.name, owner: S.owner, template: S.template, seed: S.seed, level: char.level, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x * 10) / 10, Math.round(hero.z * 10) / 10],
         monsters: [...world.units.values()].filter(u => u.kind === 'monster' && u.alive).length, killed: S.killed, cleared: S.cleared, drops: drops.count(), dead: !!S.dead,
-        target: S.target, bar: barFor(rules, char), cam: { ...cam.state },
+        target: S.target, bar: barFor(rules, char), cam: { ...cam.state }, deep: S.deepState ? { ...S.deepState, done: S.deepDone } : null,
       };
     },
     sheet: () => sheetOf(rules, char),

@@ -275,7 +275,9 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 
 /* ---------------------------------------------------------------- Millbridge (round D2): names, the smith, the reeve's rewards */
 .dm-spare { position: absolute; left: -6px; bottom: -4px; min-width: 22px; padding: 0 4px; border-radius: 8px; background: #2a1210; border: 1px solid #7d1d18; font: 700 11px/16px 'Alegreya Sans', sans-serif; color: #ffcfc8; }
-.dm-gotown { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); pointer-events: auto; box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 200, 110, .45); }
+.dm-leave { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
+.dm-gotown, .dm-deeper { pointer-events: auto; box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 200, 110, .45); }
+.dm-deeper small { margin-left: 6px; font-weight: 600; opacity: .8; }
 .dm-gotown kbd { margin-left: 8px; padding: 0 5px; border-radius: 5px; background: rgba(0, 0, 0, .35); font: 700 12px/18px 'Alegreya Sans', sans-serif; }
 .dm-gotown kbd:empty { display: none; }
 .dm-names { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -312,7 +314,7 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 @media (max-width: 700px) {
   .dm-trade { grid-template-columns: minmax(0, 1fr); }
   .dm-tr-side { order: -1; }
-  .dm-gotown { bottom: 220px; }
+  .dm-leave { bottom: 220px; }
   .dm-nm { font-size: 12px; } .dm-nm span { font-size: 11px; }
 }
 .dm-loading.dm-lifting { opacity: 0; transition: opacity .38s ease; pointer-events: none; }
@@ -630,6 +632,7 @@ body.dm-bossfight .dm-target { top: calc(84px + var(--safe-t)); }
   .dm-target { top: calc(176px + var(--safe-t)); }
   body.dm-bossfight .dm-target { top: calc(236px + var(--safe-t)); }
   .dm-bossbar { top: calc(176px + var(--safe-t)); right: calc(10px + var(--safe-r)); }
+  body.dm-indeep .dm-target { top: calc(236px + var(--safe-t)); }
   .uk-toasts { top: calc(240px + var(--safe-t)); }
   .dm-am { top: calc(176px + var(--safe-t)); bottom: calc(124px + var(--safe-b)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); width: auto; transform: none; }
   body[data-dev=touch] .dm-am { bottom: calc(250px + var(--safe-b)); }
@@ -637,4 +640,56 @@ body.dm-bossfight .dm-target { top: calc(84px + var(--safe-t)); }
 }
 @media (max-height: 520px) and (min-width: 701px) {
   .dm-am { top: calc(60px + var(--safe-t)); bottom: calc(96px + var(--safe-b)); left: calc(260px + var(--safe-l)); right: calc(130px + var(--safe-r)); }
+}
+
+/* ---------------------------------------------------------------- the Endless Deep (round D8): the depth's bar, the window */
+.dm-deepbar { position: absolute; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%); width: min(520px, 44vw); padding: 7px 14px 8px;
+  border-radius: 12px; border: 1px solid #4e4170; background: linear-gradient(rgba(24, 20, 40, .9), rgba(14, 12, 24, .9)); box-shadow: 0 4px 18px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(200, 190, 255, .08); pointer-events: none; }
+.dm-deepbar header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
+.dm-deepbar header b { font: 700 17px 'Cinzel', Georgia, serif; color: #e4dcff; letter-spacing: .03em; text-shadow: 0 1px 3px #000; }
+.dm-db-time { font: 700 13px 'Alegreya Sans', system-ui, sans-serif; color: #c8bde8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-deepbar .dm-bar { height: 18px; border-color: #3e3460; }
+.dm-db > i { background: linear-gradient(90deg, #5a3fb0, #9c7bff 70%, #d7c8ff); box-shadow: 0 0 10px rgba(156, 123, 255, .55); }
+.dm-db > span { color: #f4efff; }
+.dm-db-done .dm-db > i { background: linear-gradient(90deg, #8a6a24, #e0b04a 70%, #ffe2a0); box-shadow: 0 0 10px rgba(224, 176, 74, .55); }
+.dm-db-mods { margin: 4px 0 0; font: 600 12px 'Alegreya Sans', system-ui, sans-serif; color: #b6a8de; text-align: center; }
+.dm-db-mods:empty { display: none; }
+@media (max-width: 700px) {
+  .dm-deepbar { top: calc(176px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); width: auto; transform: none; padding: 5px 10px 6px; }   /* under the corner map, like the boss bar */
+  .dm-deepbar header b { font-size: 14px; } .dm-db-time { font-size: 12px; }
+  .dm-db-mods { display: none; }
+}
+
+.dm-deepwin .uk-win-body { padding-top: 6px; }
+.dm-dp { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 18px; }
+.dm-dp-pick { display: grid; gap: 12px; align-content: start; }
+.dm-dp-record { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dm-dp-record div { padding: 8px 10px; border-radius: 10px; background: #1b1626; border: 1px solid #3a3150; text-align: center; }
+.dm-dp-record b { display: block; font: 700 22px 'Cinzel', Georgia, serif; color: #e4dcff; }
+.dm-dp-record span { font: 600 12px 'Alegreya Sans', sans-serif; color: #a99cc8; }
+.dm-dp-step { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; gap: 10px; padding: 12px; border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, #2a2146, #140f22 75%); border: 1px solid #4e4170; }
+.dm-dp-step button { height: 56px; font: 700 26px 'Cinzel', Georgia, serif; }
+.dm-dp-num { text-align: center; }
+.dm-dp-num b { display: block; font: 700 44px/1 'Cinzel', Georgia, serif; color: #f1ecff; text-shadow: 0 0 18px rgba(156, 123, 255, .6); }
+.dm-dp-num span { font: 600 13px 'Alegreya Sans', sans-serif; color: #b6a8de; }
+.dm-dp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dm-dp-chips .dm-btn { min-height: 44px; }
+.dm-dp-chips .dm-on { border-color: #9c7bff; box-shadow: inset 0 0 0 1px #9c7bff; }
+.dm-dp-card { padding: 14px 16px; border-radius: 14px; background: #1a1524; border: 1px solid #3a3150; display: grid; gap: 10px; align-content: start; }
+.dm-dp-card h3 { margin: 0; font: 700 20px 'Cinzel', Georgia, serif; color: #efe6da; }
+.dm-dp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0; }
+.dm-dp-facts div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #2d263b; font: 500 14px 'Alegreya Sans', sans-serif; }
+.dm-dp-facts dt { color: #a99cc8; } .dm-dp-facts dd { margin: 0; font-weight: 700; color: #efe6da; font-variant-numeric: tabular-nums; }
+.dm-dp-warn dd { color: #ee9b7b; }
+.dm-dp-sub { margin: 4px 0 0; font: 700 12px 'Alegreya Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #b9a58a; }
+.dm-dp-mods { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dm-dp-mods li { padding: 7px 10px; border-radius: 9px; background: #231c33; border-left: 3px solid #9c7bff; font: 500 14px 'Alegreya Sans', sans-serif; }
+.dm-dp-mods li b { color: #d7c8ff; margin-right: 6px; }
+.dm-dp-none { color: #a99cc8; font: italic 500 14px 'Alegreya Sans', sans-serif; margin: 0; }
+.dm-dp-how { margin: 0; color: #b3a596; font: 500 14px/1.4 'Alegreya Sans', sans-serif; }
+@media (max-width: 700px) {
+  .dm-dp { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .dm-dp-num b { font-size: 38px; }
+  .dm-dp-facts { grid-template-columns: minmax(0, 1fr); }
 }

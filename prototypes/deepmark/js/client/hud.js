@@ -53,13 +53,21 @@ export function createHud(app) {
       <header><b data-f="bbname"></b><span data-f="bbphase"></span></header>
       <div class="dm-bar dm-hp dm-foe"><i data-f="bbf"></i><span data-f="bbhp"></span><div class="dm-bb-notches" data-f="bbn"></div></div>
     </section>
+    <section class="dm-deepbar" data-f="deepbar" aria-label="The depth" hidden>
+      <header><b data-f="dbname"></b><span class="dm-db-time" data-f="dbtime"></span></header>
+      <div class="dm-bar dm-db"><i data-f="dbf"></i><span data-f="dbtext"></span></div>
+      <p class="dm-db-mods" data-f="dbmods"></p>
+    </section>
     <div class="dm-bottom">
       <button type="button" class="dm-potion" data-act="potion" aria-label="Healing draught">${SVG.potion}<span data-f="pot"></span><small class="dm-spare" data-f="spare"></small><kbd data-key="potion"></kbd></button>
       <div class="dm-skills" data-f="skills"></div>
       <div class="dm-xp" aria-label="Experience"><i data-f="xpf"></i><span data-f="xp"></span></div>
     </div>
     <div class="dm-level" data-f="levelcard" hidden></div>
-    <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden><span data-f="gotownt">Return to Millbridge</span> <kbd data-key="town"></kbd></button>
+    <div class="dm-leave" data-f="leave" hidden>
+      <button type="button" class="dm-btn dm-main dm-gotown" data-act="gotown" data-f="gotown" hidden><span data-f="gotownt">Return to Millbridge</span> <kbd data-key="town"></kbd></button>
+      <button type="button" class="dm-btn dm-main dm-deeper" data-act="deeper" data-f="deeper" hidden>Go deeper <small data-f="deepert"></small></button>
+    </div>
     <div class="dm-fallen" data-f="fallen" hidden><h2>You have fallen</h2><p data-f="fallenp"></p><button type="button" class="dm-btn dm-main" data-act="rise">Wake in Millbridge</button></div>
     <div class="dm-vig" data-f="vig" aria-hidden="true"></div>
     <div class="dm-hpbars" data-f="hpbars" aria-hidden="true"></div>
@@ -123,7 +131,9 @@ export function createHud(app) {
     width('xpf', hi > lo ? (cur - lo) / (hi - lo) : 1); set('xp', `${fmt(cur - lo)} / ${fmt(hi - lo)} to level ${fmt(c.level + 1)}`);
     const pot = h.potion; set('pot', pot ? fmt(pot.left) : '');
     const spare = c.dm?.trip?.draughts ?? 0; set('spare', `+${fmt(spare)}`);
-    $('gotown').hidden = !(P.S.kind === 'dungeon' && P.S.cleared && !P.S.dead);
+    const out = P.S.kind === 'dungeon' && P.S.cleared && !P.S.dead;
+    $('gotown').hidden = !out; $('leave').hidden = !out;
+    $('deeper').hidden = !(out && P.S.deep);
     $('skdot').hidden = pointsLeft(app.D, c) <= 0;
     $('shdot').hidden = $('medot').hidden = attrPointsLeft(app.rules, c) <= 0;
   }
@@ -263,6 +273,7 @@ export function createHud(app) {
     else if (act === 'potion') P?.drink();
     else if (act === 'rise') { if (P?.S.kind === 'town' || !P?.S.dead) { deadShown = false; $('fallen').hidden = true; } else if (P.canRespawn()) app.toTown('died'); }
     else if (act === 'gotown') app.toTown('cleared');
+    else if (act === 'deeper' && P?.S.deep) app.enterDeep?.(P.S.deep.depth + 1);
   });
   $('skills').addEventListener('pointerdown', e => {
     const s = e.target.closest('[data-slot]'); if (!s || !P) return;
@@ -304,15 +315,36 @@ export function createHud(app) {
     }
   }
 
+  // ---------------------------------------------------------------- a depth's bar (round D8): kills fill it, then the guardian
+  const mmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+  function deepBar() {
+    const st = P.S.deep ? P.deepNow?.() : null;
+    const el = $('deepbar');
+    // the boss bar takes the top while the guardian fights (the depth's line stays as its time only on a phone: lessons 15)
+    const show = !!st && $('bossbar').hidden;
+    if (el.hidden === show) el.hidden = !show;
+    if (document.body.classList.contains('dm-indeep') !== show) document.body.classList.toggle('dm-indeep', show);   // (a phone's target frame steps below it)
+    if (!st) return;
+    const secs = st.phase === 'done' ? st.seconds : Math.max(0, Math.round((P.world.t ?? 0) - (st.t0 ?? 0)));
+    set('dbname', `Depth ${fmt(st.depth)}`);
+    set('dbtime', `${mmss(secs)}${secs <= st.par ? ` · swift under ${mmss(st.par)}` : ''}`);
+    width('dbf', st.phase === 'hunt' ? st.have / Math.max(1, st.goal) : 1);
+    set('dbtext', st.phase === 'hunt' ? `Slay monsters to wake the guardian · ${fmt(Math.round(st.have / Math.max(1, st.goal) * 100))}%` : st.phase === 'guardian' ? `${st.guardian?.name || 'The guardian'} has risen` : `Beaten in ${mmss(st.seconds)}${st.swift ? ' · swift' : ''}`);
+    el.classList.toggle('dm-db-done', st.phase === 'done');
+    const mods = (P.place?.mods || []).map(m => m.name).join(' · ');
+    set('dbmods', mods);
+    set('deepert', `depth ${fmt(st.depth + 1)}`);
+  }
+
   let levelT = 0, deadShown = false, bossKey = '';
   return {
     root,
     map,
-    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
-    detach() { P = null; map.detach(); },
+    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', p.S.deep ? p.S.name : `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
+    detach() { P = null; map.detach(); document.body.classList.remove('dm-indeep'); },
     update(dt) {
       if (!P) return;
-      drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); map.update(dt);
+      drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); deepBar(); map.update(dt);
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
       if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in Millbridge in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;

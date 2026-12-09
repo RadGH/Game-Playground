@@ -18,6 +18,7 @@ import { rollDrops } from '../rules/loot.js';
 import { bossLoot } from '../rules/bosses.js';
 import { gainXp } from '../rules/hero.js';
 import { dungeonOf, zoneOf } from '../rules/zones.js';
+import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, deepUnlocked, openTo } from '../rules/deep.js';
 import { STEP, MAX_PLAYERS, MAX_CHAR, VIEW_METRES, EVENT_METRES, READY_WAIT_MS, UF, inputOf, gearLook, cleanName } from './protocol.js';
 
 const ID_KEYS = ['who', 'to', 'from', 'by', 'owner'];
@@ -57,6 +58,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
   function build(spec) {
     let S;
     if (spec.kind === 'dungeon') S = simDungeon(D, data.purposes, { zone: spec.zone, n: 0, seed: spec.seed });
+    else if (spec.kind === 'deep') S = simDungeon(D, data.purposes, { depth: spec.depth, seed: spec.seed });   // (round D8: a depth, the same place every page builds)
     else if (spec.kind === 'fields') S = simFields(D, { fields: data.fields, styles: data.styles }, { zone: spec.zone, worldSeed, open: spec.open || {}, arrive: spec.arrive });
     else S = simTown(data.TOWN, data.styles, { worldSeed, arrive: spec.arrive || 'back' });
     const world = createWorld(rules, { seed: ((spec.seed || S.seed || 1) * 7919) >>> 0 });
@@ -67,9 +69,16 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     for (const m of [...members.values()].sort((a, b) => a.n - b.n)) enter(p, m, i++);
     const heroLevel = Math.max(1, ...[...members.values()].map(m => m.char.level || 1));
     if (spec.kind !== 'town') {
-      const r = spec.kind === 'dungeon' ? populateDungeon(world, D, S, { heroLevel, party: members.size }) : populateFields(world, D, S, { heroLevel, party: members.size, named: p.named });
+      const r = spec.kind !== 'fields' ? populateDungeon(world, D, S, { heroLevel, party: members.size }) : populateFields(world, D, S, { heroLevel, party: members.size, named: p.named });
       p.bossId = r.bossId; p.monsters = r.monsters; p.bossLevel = r.bossId ? world.units.get(r.bossId)?.level || 1 : 1; p.bossName = r.bossId ? world.units.get(r.bossId)?.name || null : null;
       if (p.bossId) p.fight = runBossFight({ world, rules, D, walk: S.walk, bossId: p.bossId, heroes: () => [...members.keys()].map(id => world.units.get(id)), scale: D.world.packScale.normal, on: bossTell(p) });
+      // a depth (round D8): kills fill the bar, then the guardian rises by the hero who made the last kill
+      if (spec.kind === 'deep') {
+        const PK = partyScale(D, members.size);
+        p.deep = createDeepRun({ D, world, S, heroes: () => [...members.keys()].map(id => world.units.get(id)),
+          spawn: near => spawnGuardian(world, D, S, { x: near.x, z: near.z }, { party: PK, seed: spec.seed }) });
+        p.deepAdd = addSpawner(world, D, S, PK);
+      }
     }
     return p;
   }
@@ -93,7 +102,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     return u;
   }
   function placeMsg(p, m) {
-    return { t: 'place', no: p.no, spec: p.spec, you: m.id, worldSeed, at: (() => { const u = p.world.units.get(m.id); return u ? [r2(u.x), r2(u.z)] : null; })(), bossId: p.bossId, named: Object.fromEntries(p.named) };
+    return { t: 'place', no: p.no, spec: p.spec, you: m.id, worldSeed, ...(p.deep ? { deep: p.deep.state() } : {}), at: (() => { const u = p.world.units.get(m.id); return u ? [r2(u.x), r2(u.z)] : null; })(), bossId: p.bossId, named: Object.fromEntries(p.named) };
   }
   function moveTo(spec) {
     // what each hero carried in the old place (the flask) goes with them
@@ -106,6 +115,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
   function begin() {
     const W = place.world, G = D.world.spawnSafety.graceSeconds;
     place.started = true; place.graceUntil = W.t + G;
+    place.deep?.begin(W.t);
     for (const u of W.units.values()) if (u.kind === 'monster') { if (u.dmAggro == null) u.dmAggro = u.aggroRange; u.aggroRange = 0; }
     for (const m of members.values()) if (m.ready) { const u = W.units.get(m.id); if (u) u.safeUntil = W.t + G; }
   }
@@ -164,7 +174,14 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     const zone = String(spec?.zone || '');
     if (kind === 'dungeon' && !dungeonOf(D, zone, 0)) return { err: 'zone' };
     if (kind === 'fields' && !zoneOf(D, zone)) return { err: 'zone' };
-    if (!['town', 'fields', 'dungeon'].includes(kind)) return { err: 'zone' };
+    if (!['town', 'fields', 'dungeon', 'deep'].includes(kind)) return { err: 'zone' };
+    if (kind === 'deep') {
+      // the leader's own sigils decide how deep (their best + 1), once the act's lord has fallen for them
+      const L = members.get(id)?.char, depth = Math.floor(Number(spec.depth) || 0);
+      if (!L || !deepUnlocked(D, L) || depth < 1 || depth > openTo(L)) return { err: 'zone' };
+      moveTo({ kind, zone: 'deep', depth, arrive: 'town', open: {}, seed: 1 + Math.floor(rand() * 99999) });
+      return { ok: true };
+    }
     const open = {};
     for (const [k, v] of Object.entries(spec.open || {})) if (zoneOf(D, k)) open[k] = !!v;
     const arrive = /^[a-z]{1,12}$/.test(spec.arrive || '') ? spec.arrive : kind === 'town' ? 'back' : 'town';
@@ -260,6 +277,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     for (const e of events) {
       if (e.t === 'loot') { loot(e); continue; }
       if (e.t === 'xp') { const m = members.get(e.who); if (m) { try { gainXp(rules, D, m.char, 0); } catch { /* the page levels its own copy */ } } }
+      if (e.t === 'death' && place.deep) deepDeath(e);
       if (e.t === 'death' && e.who === place.bossId) bossDown(e);
       out.push(e);
     }
@@ -275,15 +293,38 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     let gold = 0;
     who.forEach((id, i) => {
       const m = members.get(id);
-      const share = rollDrops(rules, D, { table: c.table, level: c.level, char: m.char, rng: W.rng, family: c.family, monster: c.monster, name: c.name });
+      const args = { table: c.table, level: c.level, char: m.char, rng: W.rng, family: c.family, monster: c.monster, name: c.name };
+      const share = place.deep ? deepDrops(rules, D, place.S, args) : rollDrops(rules, D, args);   // (a depth: its item level, D8)
       if (i === 0) gold = share.gold || 0;
       const g = gold > 0 ? Math.max(1, Math.round(gold / who.length)) : 0;
       if (g || share.items.length) send(id, { t: 'drops', at: [r2(e.at[0]), r2(e.at[1])], gold: g, items: share.items });
     });
   }
-  /** A boss with its own loot table (the act boss): every hero in the place gets their own guaranteed piece + rolls + gold. */
+  /** A depth's kill (round D8): the bar to everyone; the bar full → the guardian rises with its designed fight. */
+  function deepDeath(e) {
+    const W = place.world, killer = W.units.get(e.by) || [...members.keys()].map(id => W.units.get(id)).find(u => u && !u.downed);
+    const r = place.deep.onDeath(e.who, killer || null);
+    if (!r) return;
+    const g = r.guardian;
+    if (g) {
+      place.bossId = g.id; place.bossLevel = g.level; place.bossName = g.name;
+      place.fight = runBossFight({ world: W, rules, D, walk: place.S.walk, bossId: g.id, heroes: () => [...members.keys()].map(id => W.units.get(id)), scale: D.world.packScale.normal, on: bossTell(place), spawnAdd: place.deepAdd });
+    }
+    all({ t: 'deep', no: place.no, k: g ? 'guardian' : 'bar', st: place.deep.state(), ...(g ? { name: g.name } : {}) });
+  }
+  /** A boss with its own loot table (the act boss): every hero in the place gets their own guaranteed piece + rolls + gold.
+   *  A depth's guardian (round D8): each hero's own reward at the depth's item level, the time, a sigil on every page. */
   function bossDown(e) {
     const W = place.world;
+    if (place.deep) {
+      const done = place.deep.guardianDown(); if (!done) return;
+      for (const m of members.values()) {
+        const bl = deepReward(rules, D, m.char, place.S.deep, { swift: done.swift, mods: place.S.mods, rng: W.rng });
+        send(m.id, { t: 'drops', at: [r2(e.at[0]), r2(e.at[1])], gold: bl.gold || 0, items: bl.items || [], boss: true, from: place.bossName, guaranteed: bl.guaranteed ? { name: bl.guaranteed.name, rarity: bl.guaranteed.rarity || 'rare' } : null, spread: 1.4 });
+      }
+      all({ t: 'deep', no: place.no, k: 'done', st: place.deep.state(), seconds: done.seconds, swift: done.swift });
+      return;
+    }
     for (const m of members.values()) {
       const bl = bossLoot(rules, D, m.char, e.def, place.bossLevel || 1, W.rng);
       if (!bl || (!bl.items?.length && !bl.gold)) continue;
@@ -348,7 +389,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
   return {
     code, info, add, remove, away, back, setChar, go, ready, input, respawn, kick, dev, step,
     size: () => members.size, has: id => members.has(id), leader: () => leader, place: () => place,
-    status: () => ({ code, players: members.size, place: place ? { no: place.no, kind: place.spec.kind, zone: place.spec.zone, started: place.started, monsters: [...place.world.units.values()].filter(u => u.kind === 'monster' && u.alive).length } : null }),
+    status: () => ({ code, players: members.size, place: place ? { no: place.no, kind: place.spec.kind, zone: place.spec.zone, depth: place.spec.depth ?? null, deep: place.deep?.state() || null, started: place.started, monsters: [...place.world.units.values()].filter(u => u.kind === 'monster' && u.alive).length } : null }),
     member: id => members.get(id) || null,
   };
 }

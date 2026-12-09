@@ -41,6 +41,8 @@ import { createWorldMap } from './worldmap.js';
 import { createQuestLog } from './questlog.js';
 import { refreshQuests } from '../rules/quests.js';
 import { createLootCard } from './lootcard.js';
+import { createDeepWindow } from './deepwin.js';
+import { deepUnlocked, openTo } from '../rules/deep.js';
 import { placeOf, zoneOf, zoneList } from '../rules/zones.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
 
@@ -217,7 +219,8 @@ app.onQuestEvent = () => {
 };
 app.onSlain = (zone, name) => { app.toast(`${name || 'The named foe'} has fallen.`, 'good', 3600); app.onQuestEvent(); };
 app.lootCard = createLootCard(app, ui);
-Object.assign(app, { map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
+const deepWin = createDeepWindow(app);
+Object.assign(app, { deep: () => deepWin.open(), map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
 
 // ------------------------------------------------------------------ screens
 const screens = document.getElementById('screens');
@@ -375,11 +378,28 @@ async function enterTown(char, how = 'new', lines = []) {
 /** Down into a dungeon: the town's cellar (owner 'millbridge') or a zone's own (the Mill Fields' barrow), dug fresh each visit. */
 async function descend(char, owner = 'millbridge') {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
+  if (Number(params.get('depth')) > 0) { deepDown(char, Number(params.get('depth')), { free: true }); return; }   // (tests: ?depth=N, a depth of the Endless Deep)
   const zone = params.get('zone') || owner;
   const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair" }[zone] || 'Finding the way in';
-  await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
+  await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
+/**
+ * Down into the Endless Deep (round D8): a depth up to the hero's best + 1, dug anew from a fresh seed (?seed= repeats one);
+ * from Ione at the waystone, or "Go deeper" after a guardian. In a party the leader's choice moves everyone.
+ */
+async function deepDown(char, depth, { free = false } = {}) {
+  const d = Math.max(1, free ? Math.floor(depth) : Math.min(Math.floor(depth), openTo(char)));   // (free: the tests' ?depth=N)
+  const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new depth each time down; ?seed= repeats one
+  await go(char, { title: `Depth ${d}`, first: 'Following the stair down', start: say => startDescent(app, { char, zone: 'deep', n: 0, seed, depth: d, progress: say }) });
+  if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
+}
+app.enterDeep = depth => {
+  const c = app.char; if (!c || going || !app.play) return;
+  if (!deepUnlocked(D, c) && !(Number(params.get('depth')) > 0)) { app.toast('The deep is not open to you yet.', 'bad', 3000); return; }
+  if (app.party.route({ kind: 'deep', depth: Math.min(Math.floor(depth), openTo(c)) })) return;
+  deepDown(c, depth, { free: Number(params.get('depth')) > 0 });
+};
 app.enterCellar = () => { if (app.play?.S.kind !== 'town') return; if (app.party.route({ kind: 'dungeon', zone: 'millbridge' })) return; descend(app.char, 'millbridge'); };
 /** A zone's own dungeon from out in the open (round D4: the barrow mound in the Mill Fields). */
 app.enterDungeon = owner => { if (app.play?.S.kind !== 'fields' || going) return; if (app.party.route({ kind: 'dungeon', zone: owner })) return; descend(app.char, owner); };
@@ -424,7 +444,7 @@ app.toTown = async (how = 'left', { asked = false } = {}) => {
   const out = P.S.owner && P.S.owner !== 'millbridge' && zoneOf(D, P.S.owner) ? P.S.owner : null;
   const outName = out ? zoneOf(D, out).name : 'Millbridge';
   if (how === 'left' && !P.S.cleared && !(await ask({ title: `Return to ${outName}?`, text: `This ${out ? 'place' : 'cellar'} will be dug anew the next time you go down. You keep everything you carry.`, ok: `Return to ${outName}` }))) return;
-  const r = afterDescent(app.char, TOWN, { cleared: P.S.cleared, died: how === 'died', owner: P.S.owner });
+  const r = afterDescent(app.char, TOWN, { cleared: P.S.cleared, died: how === 'died', owner: P.S.deep ? 'deep' : P.S.owner });   // (a depth never counts as the reeve's cellar)
   if (out && how !== 'died') {
     await app.toZone(out, 'barrow');
     for (const l of r.lines) app.toast(l, 'good', 4200);
@@ -693,6 +713,7 @@ app.party = createParty(app, {
     town: (char, spec, say) => startTown(app, { char, arrive: spec.arrive || 'back', progress: say }),
     fields: (char, spec, say) => startFields(app, { char, zone: spec.zone, arrive: spec.arrive || 'town', progress: say }),
     dungeon: (char, spec, say) => startDescent(app, { char, zone: spec.zone, n: 0, seed: spec.seed, progress: say }),
+    deep: (char, spec, say) => startDescent(app, { char, zone: 'deep', n: 0, seed: spec.seed, depth: spec.depth, progress: say }),
     home: () => { app.netPlace = null; going = false; enterTown(app.char || saved(), 'back'); },
   },
 });
@@ -707,7 +728,11 @@ document.getElementById('boot').remove();
 if (params.get('go') && params.get('cls')) {
   pick.cls = params.get('cls'); const c = previewChar(); c.name = 'Tester'; newHero(c);
   if (Number(params.get('lvl')) > 1) gainXp(rules, D, c, xpToReach(rules, Math.min(30, Number(params.get('lvl')))) - (c.xp || 0));   // (tests: a hero of that level)
+  // (tests: open=1 with go=town — the whole act counts as done, Lord Hadric fallen: the Endless Deep is open)
+  if (params.get('open') && (params.get('go') === 'town' || params.get('go') === 'deep')) for (const z of zoneList(D)) { (c.dm.trip.cleared ||= {})[z.id] = true; (c.dm.trip.slain ||= {})[z.id] = true; }
+  if (Number(params.get('best')) > 0) c.dm.deep = { best: Number(params.get('best')), runs: Number(params.get('best')), times: {} };
   if (params.get('go') === 'town') enterTown(c, 'new');
+  else if (params.get('go') === 'deep') { app.char = c; deepDown(c, Number(params.get('depth')) || 1, { free: true }); }
   else if (params.get('go') === 'fields' || zoneOf(D, params.get('go'))) {
     const zone = params.get('go') === 'fields' ? 'mill-fields' : params.get('go');
     // (tests: open=1 — every zone before this one counts as cleared and its named elite as slain, so the way is open)

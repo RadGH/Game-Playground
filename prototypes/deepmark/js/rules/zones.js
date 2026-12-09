@@ -7,7 +7,7 @@
 //   zoneOf(D, id) / nextZone(D, id)
 //   dungeonOf(D, zoneId, n)      → the zone's n-th dungeon row { template, levels, floors, rooms, actBoss }
 //   floorLevels([lo, hi], floors) → the monster level of each floor (rising, first = lo, last = hi)
-//   depthScale(D, depth)         → { level, hp, dmg, ilvl } for the endless depths (depth 1, 2, 3 … without end)
+//   depthScale(D, depth)         → the endless depths' scaling (js/rules/deep.js, round D8)
 //   levelAt(D, zoneId, share)    → a zone's monster level part of the way (0..1) through it
 
 export function zoneList(D) {
@@ -21,7 +21,11 @@ export function dungeonOf(D, zoneId, n = 0) { return (zoneOf(D, zoneId) || hubOf
 
 export function floorLevels([lo, hi], floors) {
   if (floors <= 1) return [hi];
-  return Array.from({ length: floors }, (_, i) => Math.round(lo + (hi - lo) * i / (floors - 1)));
+  // each floor at least a level over the one above (round D8: the Dungeon Kit puts a floor's deeper rooms one level up, so
+  // a next floor at the same level dipped and failed the kit's curve check — ?depth=odd never built)
+  const out = [];
+  for (let i = 0; i < floors; i++) out.push(Math.max(i ? out[i - 1] + 1 : lo, Math.round(lo + (hi - lo) * i / (floors - 1))));
+  return out;
 }
 
 export function levelAt(D, zoneId, share = 0) {
@@ -31,16 +35,8 @@ export function levelAt(D, zoneId, share = 0) {
   return Math.round(z.levels[0] + (z.levels[1] - z.levels[0]) * k);
 }
 
-/** The endless depths: each depth one level deeper, health and damage a share higher on top, loot one item level up. */
-export function depthScale(D, depth) {
-  const E = D.world.endless, d = Math.max(1, Math.floor(depth));
-  return {
-    level: E.baseLevel + E.perDepth.level * (d - 1),
-    hp: 1 + E.perDepth.hp * (d - 1),
-    dmg: 1 + E.perDepth.dmg * (d - 1),
-    ilvl: E.baseLevel + E.perDepth.ilvl * (d - 1),
-  };
-}
+/** The endless depths (round D8: js/rules/deep.js). */
+export { depthScale } from './deep.js';
 
 // ---------------------------------------------------------------- hubs, places and what is open (round D4)
 

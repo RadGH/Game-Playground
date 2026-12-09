@@ -29,14 +29,15 @@ export function levelGate(rules, item) {
   const rarity = item?.setId ? 'set' : item?.isUnique ? 'unique' : item?.rarity || 'normal';
   const floor = baseOf(rules, item)?.minLevel || 1;            // a named set piece asks for its set's level (data/armour-sets.json)
   if (g[rarity] == null) return floor;
-  return Math.max(floor, (item.ilvl || item.levelReq || 1) - g[rarity]);
+  // (Deepmark's endless depths: `reqIlvl` = the item level its needs are read at, below its real one; Oathwild never sets it)
+  return Math.max(floor, (item.reqIlvl || item.ilvl || item.levelReq || 1) - g[rarity]);
 }
 /** The attribute an item asks for: { stat, value, name } or null. need = base + floor(item level / perLevels). */
 function attrNeed(rules, item, row) {
   if (!row || !row.base) return null;
   const A = P(rules).attrNeeds;
   const stats = [].concat(row.stat);
-  return { stats, stat: stats[0], value: row.base + Math.floor((item.ilvl || 1) / (A.perLevels || 4)), name: stats.map(k => ATTR_NAME[k] || k).join(' or ') };
+  return { stats, stat: stats[0], value: row.base + Math.floor((item.reqIlvl || item.ilvl || 1) / (A.perLevels || 4)), name: stats.map(k => ATTR_NAME[k] || k).join(' or ') };
 }
 /** The attribute you meet a need with: the highest of the ones it accepts. */
 export const attrHave = (need, totals) => Math.max(...need.stats.map(k => totals[k] || 0));

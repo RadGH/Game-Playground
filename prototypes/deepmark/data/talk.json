@@ -1262,5 +1262,65 @@
     ]
    }
   }
+ },
+ "deepkeeper": {
+  "name": "Ione the stone-reader",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "You felt it too, when the lord of the keep fell. The waystone stopped humming and started singing — downward."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "There is a stair under this stone that has no bottom. Every time you go down it is dug anew, and every step down is harder than the last."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the way down.",
+      "do": "deep:open",
+      "end": true
+     },
+     {
+      "text": "What waits down there?",
+      "then": "what"
+     },
+     {
+      "text": "Not today.",
+      "end": true
+     }
+    ]
+   },
+   "what": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Monsters, more than any cellar holds. Slay enough of them and the depth's guardian wakes to see who is making the noise."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Beat the guardian and the stone gives you a sigil for the next depth down. The deeper you go, the better what you bring back up."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the way down.",
+      "do": "deep:open",
+      "end": true
+     },
+     {
+      "text": "Another time.",
+      "end": true
+     }
+    ]
+   }
+  }
  }
 }

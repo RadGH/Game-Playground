@@ -146,6 +146,9 @@ uniform vec3 uSun;
 uniform float uSunLight, uAtmo, uAmbL, uWater, uHaze, uSat, uNightL, uHazeFar, uAlb;
 uniform sampler2D uDetail;
 uniform float uDetailPeriod;
+uniform vec2 uCanopyFrom;
+// (M7) the three Water Kit sea styles (northern, temperate, lagoon: waterkit/data/styles.json), linear colours
+uniform vec3 uSeaShallow[3], uSeaDeep[3]; uniform vec3 uSeaFoam, uSeaClarity;
 uniform float uCamAlt;     // the camera's height above sea level (m)
 varying vec3 vNormal, vUp, vIns, vTrans, vSunL, vDet, vDet2, vW;
 varying vec4 vColor;
@@ -170,7 +173,11 @@ void main() {
   // the forest canopy, painted on the ground where the trees themselves are not drawn (beyond ~1 km): lit crowns
   // and dark gaps from the tiling picture at two sizes (32 m and 128 m clumps), a little greener than the floor;
   // from orbit the picture blurs to its average — a textured green, never flat
-  float canopy = vColor.a * smoothstep(450.0, 1050.0, vDist);
+  // (M7) only past the trees drawn one by one (js/near.js: real + impostors own whole chunks out to uCanopyFrom); under
+  // them the floor is the forest's shade, not a painted crown under every drawn crown
+  float land = step(0.0, vH);                                       // (under the sea the alpha is its warmth, not canopy)
+  float canopy = land * vColor.a * smoothstep(uCanopyFrom.x, uCanopyFrom.y, vDist);
+  albedo *= 1.0 - 0.35 * land * vColor.a * (1.0 - smoothstep(uCanopyFrom.x, uCanopyFrom.y, vDist));
   if (canopy > 0.01) {
     vec3 w2 = abs(up); w2 /= (w2.x + w2.y + w2.z);
     vec3 q2 = vDet / uDetailPeriod;
@@ -183,6 +190,9 @@ void main() {
     crown = mix(0.5, smoothstep(0.3, 0.72, b1 * 0.65 + b2 * 0.35), wc);
     }
     vec3 leaf = albedo * vec3(0.78, 1.0, 0.72) * (0.45 + 0.85 * crown);
+    // (M7) where the far forest's own trees stand (out to ~20 km) the paint is the shade under their crowns, not a second
+    // set of lit crowns; past them it carries the forest's colour alone
+    leaf *= mix(0.5, 1.0, smoothstep(9000.0, 20000.0, vDist));
     albedo = mix(albedo, leaf, canopy);
     // from km up the crowns are below a pixel: big soft patches of lighter and darker wood (600 m and 2.5 km) keep a
     // forest textured from high up and from orbit, never one flat green
@@ -201,8 +211,17 @@ void main() {
   float spec = 0.0;
   if (uWater > 0.5 && vH < 0.0) {
     float depth = -vH;
-    albedo = mix(vec3(0.10, 0.36, 0.38), vec3(0.012, 0.06, 0.13), smoothstep(0.0, 90.0, depth));
+    // (M7) the Water Kit's sea style there (by its warmth: northern … temperate … lagoon), shallow → deep over its clarity
+    float wm = clamp(vColor.a, 0.0, 1.0), w2 = wm * 2.0;
+    vec3 sh = wm < 0.5 ? mix(uSeaShallow[0], uSeaShallow[1], w2) : mix(uSeaShallow[1], uSeaShallow[2], w2 - 1.0);
+    vec3 dp = wm < 0.5 ? mix(uSeaDeep[0], uSeaDeep[1], w2) : mix(uSeaDeep[1], uSeaDeep[2], w2 - 1.0);
+    float clar = wm < 0.5 ? mix(uSeaClarity.x, uSeaClarity.y, w2) : mix(uSeaClarity.y, uSeaClarity.z, w2 - 1.0);
+    float sfoam = wm < 0.5 ? mix(uSeaFoam.x, uSeaFoam.y, w2) : mix(uSeaFoam.y, uSeaFoam.z, w2 - 1.0);
+    albedo = mix(sh, dp, smoothstep(0.0, max(clar * 9.0, 25.0), depth));
     albedo = mix(vec3(0.55, 0.62, 0.5), albedo, smoothstep(0.0, 1.2, depth) * 0.9 + 0.1);   // wet sand at the very edge
+    // the surf: the kit's shore foam as a white band along the coast (strong where the style says so), fading by ~60 km
+    float surf = sfoam * (1.0 - smoothstep(0.4, 3.0, depth)) * smoothstep(0.05, 0.4, depth) * (1.0 - smoothstep(20000.0, 60000.0, vDist));
+    albedo = mix(albedo, vec3(0.85, 0.88, 0.86), surf * 0.75);
     N = up;
     spec = 1.0;
   }

@@ -8,6 +8,18 @@ week's forecast for the place and season (tap a day to see its real weather and 
 **River card (K8, 2026-12-04):** a river across the place in any of the Biome Kit's seven river styles (or the place's
 own): its bank ground, plants and stones, shallows, and the water itself, drawn by the shared Water Kit (`waterkit/`, K9
 2026-12-04: flowing, white water round stones, rain rings from the Weather card). `?river=auto|<style>`; pictures in `biomekit/shots/rivers/`.
+**Water card (2026-12-08):** the River card became **Water**: None · River · Pond · Lake · Sea shore · Rain puddles —
+the Water Kit's water in the place, in the style its biome's water wears (Biome Kit `planWaterScene`), with its shore
+ground, plants and stones; the river styles still pick the river's look. **View** gains **Shore** and **Over the water**.
+In every style the water keeps its own material (it is skipped by the style's material patch, so its see-through edge
+survives) and takes the Water Kit look that suits the style — Plain, Watercolour, PS1, Moonlit: Realistic; Cel, Ink,
+Low-poly, Storybook: Cartoon; Pixel art: Pixel — then the style's whole-picture pass (outlines, paint, pixels, dither,
+grade) covers it like everything else. What does NOT follow the style (shown on the card for the style picked): Cel's
+light bands (the Cartoon bands stand in), Ink's cross-hatching on the surface itself, Low-poly's facets, PS1's corner
+jitter, and in Pixel art the water's cells are finer than the picture's pixels far away. Picking Rain puddles in clear
+weather turns on rain (the rings show). `?water=river|pond|lake|sea|puddles&view=shore|over`; `?river=<style>` alone
+still means a river (old links work, `view=river` = Over the water). A link opens the full Water Kit page on the same kind,
+style and look. Pictures: `biomekit/shots/water/`.
 **Play:** http://localhost:8401/biome-styles/ (dev) · on a phone on the LAN http://192.168.1.111:8401/biome-styles/
 **Next:** the owner walks the ranger through a few styles and picks which are worth keeping. **Pixel art is kept** (owner ruling for
 Larkfield, 2026-12-01): it now lives in the shared module `js/shared-style/` that games import (see "Using a style in a game").

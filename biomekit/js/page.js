@@ -1,5 +1,6 @@
 // Biome Kit review page. Three views, all through the kit's one door (kit.js) and the Tree Kit's:
-//   Biomes          one biome as a 140 m square of rolling land: its ground, trees, rocks, props (and their colliders)
+//   Biomes          one biome as a 140 m square of rolling land: its ground, trees, rocks, props (and their colliders);
+//                   + Water (2026-12-08): a Water Kit river / pond / lake / sea shore / rain puddles in it (?water=, ?wview=shore|over)
 //   Rocks & props   every prop kind in three looks, a 1.8 m person for scale, bare / moss / snow on the rocks
 //   Rock sets       (K8) every rock family (data/rocks.json) in a row: the generic shapes and its own, in its painted stone
 //   Region          a 360 m map of climate cells → pickBiome → planRegion, soft borders, a road and a town square kept clear
@@ -11,7 +12,8 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
-import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS, rockSets, rockSetOf, rockLook, loadKitTextures } from './kit.js';
+import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS, rockSets, rockSetOf, rockLook, loadKitTextures, WATER_SCENES, planWaterScene, buildWaterScene, riverStyleOf } from './kit.js';
+import { styleFor } from '../../waterkit/js/styles.js';
 // K11: the ground cover (painted plants in near / mid / far layers); ?cover=0 = the old blade field (before / after)
 const COVER = new URLSearchParams(location.search).get('cover') !== '0';
 import { ROCKS } from './data.js';
@@ -36,6 +38,8 @@ const state = {
   rcam: pick(q.get('cam'), ['ground', 'above'], 'above'),
   seed: +(q.get('seed') || 1) || 1, rseed: +(q.get('seed') || 3) || 3,
   cols: 'off', cover: pick(q.get('cover'), ['bare', 'moss', 'snow'], 'bare'), focus: q.get('focus') || null, fantasy: q.get('fantasy') === '0' ? 0 : 1,
+  water: WATER_SCENES.some(w => w.id === q.get('water')) ? q.get('water') : null,          // a water scene in the biome (2026-12-08)
+  wview: pick(q.get('wview'), ['shore', 'over'], null),                                    // its cameras: on the shore / above the water
 };
 
 // ---------------------------------------------------------------- renderer + scene
@@ -147,18 +151,28 @@ function clearView() {
 
 async function viewBiome() {
   labelReach = 90;
-  const B = getBiome(state.biome), amp = B.relief ?? 1, groundAt = groundFn(amp);
-  const plan = planBiome(state.biome, { size: 140, seed: state.seed, groundAt });
+  const B = getBiome(state.biome), amp = B.relief ?? 1;
+  let groundAt = groundFn(amp), avoid = null;
+  // the water scene (Biome Kit planWaterScene): cut into the land, the planting kept off it and its shore
+  const P = state.water ? planWaterScene(state.water, { biome: state.biome, groundAt, seed: state.seed }) : null;
+  if (P) { groundAt = P.groundAt; avoid = P.avoid; }
+  const plan = planBiome(state.biome, { size: 140, seed: state.seed, groundAt, avoid });
   paintMood(plan.mood);
   wind.setSnow(plan.snow || 0, { now: true });
-  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt, groundSize: 220, cover: COVER });
+  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt, groundSize: 220, avoid, cover: COVER });
   const extra = new THREE.Group(); group.add(extra);
   const py = groundAt(1, 58);
-  for (const [x, z] of [[-2, 56], [2, 59]]) { const p = person(x, groundAt(x, z), z, Math.PI); if (p) extra.add(p); }
+  let water = null;
+  if (P) { water = await buildWaterScene(P, { quality: LODQ[state.lod], wind, seed: state.seed }); group.add(water.group); }
+  // two people for scale: by the walk-in view, or (with water) just in front of the shore camera, looking at the water
+  const spots = P ? (() => { const [c, t] = P.views.shore, dx = t[0] - c[0], dz = t[2] - c[2], l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; return [[c[0] + ux * 2.5 - uz, c[2] + uz * 2.5 + ux, Math.atan2(ux, uz)], [c[0] + ux * 2.2 + uz * 1.2, c[2] + uz * 2.2 - ux * 1.2, Math.atan2(ux, uz) + 0.4]]; })() : [[-2, 56, Math.PI], [2, 59, Math.PI]];
+  for (const [x, z, rot] of spots) { const p = person(x, groundAt(x, z), z, rot); if (p) extra.add(p); }
   if (state.cols === 'on') extra.add(colliderRings(plan.colliders, groundAt));
   scene.add(group);
-  view = { group, stats: group.userData.stats, dispose: () => group.userData.dispose() };
-  if (state.cam === 'above') { camera.position.set(0, py + 150, 120); controls.target.set(0, 0, 0); }
+  view = { group, stats: group.userData.stats, water, dispose: () => { water?.dispose(); group.userData.dispose(); } };
+  const wv = P && (state.wview || (state.cam === 'ground' ? 'shore' : null));
+  if (wv) { const [c, t] = P.views[wv]; camera.position.set(...c); controls.target.set(...t); }
+  else if (state.cam === 'above') { camera.position.set(0, py + 150, 120); controls.target.set(0, 0, 0); }
   else { const lift = Math.max(0, (B.relief ?? 1) - 1) * 9; camera.position.set(-3, py + 6.5 + lift, 82); controls.target.set(0, py + 6 + lift * 0.4, 20); }   // hilly biomes: look over the next rise
   controls.update(); frameSun(controls.target, 110);
   // the side panel
@@ -166,7 +180,8 @@ async function viewBiome() {
   $('b-about').textContent = B.about;
   facts($('b-facts'), [['Trees', n0(plan.counts.trees)], ['Bushes', n0(plan.counts.shrubs)], ['Fallen trees and stumps', n0(plan.counts.deadwood)],
     ['Rocks', n0(plan.counts.rocks)], ['Other props', n0(plan.counts.props)], ['Things you bump into', n0(plan.counts.colliders)],
-    ['Climate', `${climateWord(B.climate)}`], ['Came from', B.sources]]);
+    ['Climate', `${climateWord(B.climate)}`], ['Came from', B.sources], ...(P ? [['Water', `${P.label}: ${P.styleLabel}`], ['On its shore', n0(water.plan.items.length + water.plan.shrubs.length) + ' plants, stones and things']] : [])]);
+  waterNote(P);
   $('b-seed-v').textContent = `Planting ${n0(state.seed)}`;
 }
 function climateWord(c) {
@@ -466,9 +481,32 @@ function panelBiome() {
     const box = document.createElement('div'); box.className = 'bk-chips'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', ORIGIN[o]); el.appendChild(box);
     for (const b of biomeList()) { const B = BIOMES.biomes[b.id]; if (originOf(B) !== o) continue; chip(box, b.label, b.id === state.biome, () => { state.biome = b.id; url(); panelBiome(); rebuild(); }, B.ground.color, b.kind === 'fantasy'); }
   }
-  seg($('b-cam'), state.cam, v => { state.cam = v; panelBiome(); rebuild(); });
+  seg($('b-cam'), state.wview ? '' : state.cam, v => { state.cam = v; state.wview = null; url(); panelBiome(); rebuild(); });
   seg($('b-lod'), state.lod, v => { state.lod = +v; panelBiome(); rebuild(); });
   seg($('b-cols'), state.cols, v => { state.cols = v; panelBiome(); rebuild(); });
+  // the water card
+  const wc = $('b-water'); wc.textContent = '';
+  for (const [id, label] of [[null, 'None'], ...WATER_SCENES.map(w => [w.id, w.label])]) {
+    const b = chip(wc, label, id === state.water, () => { state.water = id; state.wview = id ? 'shore' : null; url(); panelBiome(); rebuild(); });
+    b.dataset.water = id || 'none';
+  }
+  $('b-wview-row').hidden = !state.water;
+  seg($('b-wview'), state.wview || '', v => { state.wview = v; url(); panelBiome(); frameWater(); });
+}
+/** The water card's words: what the scene is, the style it wears in this biome, a link to the Water Kit page. */
+const KIND_OF = { river: 'river', pond: 'pond', lake: 'lake', sea: 'sea', puddles: 'puddle' };
+function waterNote(P) {
+  const sc = state.water ? WATER_SCENES.find(w => w.id === state.water) : null;
+  $('b-water-about').textContent = sc ? sc.about + (sc.id === 'puddles' ? ' (Light rain rings on this page; Biome Styles has real rain.)' : '') : 'No water. Pick a kind to drop the Water Kit\'s water into this biome, in the style its water wears.';
+  const k = sc && KIND_OF[sc.id], st = k ? (k === 'river' ? riverStyleOf(state.biome) : styleFor(k, state.biome)) : null;
+  $('b-water-style').textContent = st ? `Style here: ${st.label} (the Water Kit's choice for this biome's ${k === 'puddle' ? 'puddles' : k + 's'}).` : '';
+  $('b-water-link').href = '../waterkit/' + (st ? `?view=${sc.id === 'puddles' ? 'puddles' : sc.id}&${k}=${st.id}` : '');
+  $('b-water-styles').href = '../biome-styles/?biome=' + state.biome + (sc ? `&water=${sc.id}&view=shore` : '');
+}
+/** Fly to the water scene's chosen camera without rebuilding. */
+function frameWater() {
+  const P = view?.water?.scene; if (!P || !state.wview) return;
+  const [c, t] = P.views[state.wview]; camera.position.set(...c); controls.target.set(...t); controls.update();
 }
 function panelGallery() {
   const el = $('g-group'); el.textContent = '';
@@ -500,6 +538,8 @@ $('r-seed').onclick = () => { state.rseed++; rebuild(); };
 function url() {
   const u = new URL(location.href); u.searchParams.set('mode', state.mode);
   if (state.mode === 'biome') u.searchParams.set('biome', state.biome); else u.searchParams.delete('biome');
+  if (state.mode === 'biome' && state.water) u.searchParams.set('water', state.water); else u.searchParams.delete('water');
+  if (state.mode === 'biome' && state.water && state.wview) u.searchParams.set('wview', state.wview); else u.searchParams.delete('wview');
   if (state.mode === 'gallery') u.searchParams.set('group', state.group); else u.searchParams.delete('group');
   if (state.mode === 'rocks' && state.set) u.searchParams.set('set', state.set); else u.searchParams.delete('set');
   history.replaceState(null, '', u);
@@ -524,6 +564,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
   wind.update(dt); controls.update();
   tickGrass(wind, clock.elapsedTime); view?.group?.userData?.grass?.update(camera.position, camera);   // the grass field grows round the camera
+  view?.water?.update(clock.elapsedTime, { rain: state.water === 'puddles' ? 0.35 : 0, wind: 0.3, sky: scene.fog.color });
   renderer.info.reset(); renderer.render(scene, camera); placeLabels();
   if ((hudT -= dt) < 0 && view) {
     hudT = 0.5;
@@ -532,5 +573,6 @@ renderer.setAnimationLoop(() => {
 });
 
 window.__bk = { ready: false, state, set: async (o) => { Object.assign(state, o); window.__bk.ready = false; if (o.mode) return setMode(o.mode); if (state.mode === 'biome') panelBiome(); else if (state.mode === 'gallery') panelGallery(); else if (state.mode === 'rocks') panelRocks(); else panelRegion(); return rebuild(); }, stats: () => view?.stats, calls: () => renderer.info.render.calls };
-window.__bk.three = { renderer, scene, camera, controls };   // K11 frame-time and ring checks (tests/groundcover-proof.mjs)
+window.__bk.three = { renderer, scene, camera, controls };
+window.__bk.water = () => view?.water || null;   // the water scene (its .scene = the plan, .water = the Water Kit view)   // K11 frame-time and ring checks (tests/groundcover-proof.mjs)
 setMode(state.mode);

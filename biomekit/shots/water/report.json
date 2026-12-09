@@ -1,0 +1,123 @@
+{
+ "errors": [],
+ "report": {
+  "styles-desktop-puddles-meadow-plain-shore": {
+   "built": "puddles",
+   "style": "rain_puddle",
+   "look": "realistic",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Rain puddle (this biome's puddles, from the Water Kit's table). In Plain: the Realistic water look — the Water Kit's own look, nothing changed.",
+   "fps": 60.05424254997173,
+   "docW": 1400
+  },
+  "styles-desktop-puddles-meadow-plain-over": {
+   "built": "puddles",
+   "style": "rain_puddle",
+   "look": "realistic",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Rain puddle (this biome's puddles, from the Water Kit's table). In Plain: the Realistic water look — the Water Kit's own look, nothing changed.",
+   "fps": 59.97600959044405,
+   "docW": 1400
+  },
+  "styles-desktop-puddles-temperate_deciduous-pixel-shore": {
+   "built": "puddles",
+   "style": "rain_puddle",
+   "look": "pixel",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Rain puddle (this biome's puddles, from the Water Kit's table). In Pixel art: the Pixel water look — chunky cells and stepped motion; its cells are finer than the picture's pixels far away.",
+   "fps": 60.13579049466535,
+   "docW": 1400
+  },
+  "styles-desktop-puddles-temperate_deciduous-pixel-over": {
+   "built": "puddles",
+   "style": "rain_puddle",
+   "look": "pixel",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Rain puddle (this biome's puddles, from the Water Kit's table). In Pixel art: the Pixel water look — chunky cells and stepped motion; its cells are finer than the picture's pixels far away.",
+   "fps": 59.999999999999986,
+   "docW": 1400
+  },
+  "styles-desktop-puddles-mountain_rock-ink-shore": {
+   "built": "puddles",
+   "style": "clear_puddle",
+   "look": "cartoon",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Clear puddle (this biome's puddles, from the Water Kit's table). In Ink & wash: the Cartoon water look — it is washed and hatched with the rest of the page; the surface itself is not cross-hatched.",
+   "fps": 59.98452012937359,
+   "docW": 1400
+  },
+  "styles-desktop-puddles-mountain_rock-ink-over": {
+   "built": "puddles",
+   "style": "clear_puddle",
+   "look": "cartoon",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Clear puddle (this biome's puddles, from the Water Kit's table). In Ink & wash: the Cartoon water look — it is washed and hatched with the rest of the page; the surface itself is not cross-hatched.",
+   "fps": 59.97291546030153,
+   "docW": 1400
+  },
+  "styles-desktop-puddles-haunted_marsh-moonlit-shore": {
+   "built": "puddles",
+   "style": "rain_puddle",
+   "look": "realistic",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Rain puddle (this biome's puddles, from the Water Kit's table). In Moonlit ink: the Realistic water look — the dark sky in it, the moon and lines from the night pass.",
+   "fps": 59.98452011553708,
+   "docW": 1400
+  },
+  "styles-desktop-puddles-haunted_marsh-moonlit-over": {
+   "built": "puddles",
+   "style": "rain_puddle",
+   "look": "realistic",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Rain puddle (this biome's puddles, from the Water Kit's table). In Moonlit ink: the Realistic water look — the dark sky in it, the moon and lines from the night pass.",
+   "fps": 59.96402157847497,
+   "docW": 1400
+  },
+  "kit-desktop-puddles-mountain_rock-shore": {
+   "water": "puddles",
+   "built": "puddles",
+   "docW": 1400
+  },
+  "styles-phone-puddles-meadow-plain-shore": {
+   "built": "puddles",
+   "style": "rain_puddle",
+   "look": "realistic",
+   "dressing": {
+    "stone": 34,
+    "pebble": 107
+   },
+   "note": "Water: Rain puddle (this biome's puddles, from the Water Kit's table). In Plain: the Realistic water look — the Water Kit's own look, nothing changed.",
+   "fps": 58.06077026752747,
+   "docW": 390
+  },
+  "kit-phone-puddles-meadow-shore": {
+   "water": "puddles",
+   "built": "puddles",
+   "docW": 390
+  }
+ }
+}

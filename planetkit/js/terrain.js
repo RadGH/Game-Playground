@@ -2,6 +2,13 @@
 // keeps them on the GPU, and places each one relative to the camera every frame (the camera never leaves 0,0,0 —
 // "floating origin": every number on the GPU is small, so the ground is steady at 2 m and at 2,000 km).
 import * as THREE from 'three';
+import { waterStyle, linearRGB } from '../../waterkit/js/styles.js';
+
+/** (M7) the Water Kit's three sea styles for the far sea (js/shaders.js uSea*): northern, temperate, lagoon. */
+function seaUniforms() {
+  const S = ['northern_sea', 'temperate_sea', 'tropical_lagoon'].map(id => waterStyle(id));
+  return { uSeaShallow: { value: S.map(s => new THREE.Vector3(...linearRGB(s.shallow))) }, uSeaDeep: { value: S.map(s => new THREE.Vector3(...linearRGB(s.deep))) }, uSeaFoam: { value: new THREE.Vector3(...S.map(s => s.shoreFoam)) }, uSeaClarity: { value: new THREE.Vector3(...S.map(s => s.clarity || 4)) } };
+}
 import { createLod, morphRange } from './lod.js';
 import { patchIndices } from './chunk.js';
 import { cubeToFace, sphereToCube } from './sphere.js';
@@ -46,7 +53,7 @@ export function terrainMaterial({ atmo, tier, body, detail }) {
       uMorph: { value: new THREE.Vector2(1e9, 2e9) }, uCoarse: { value: 0 }, uFine: { value: 0 }, uAge: { value: 1 },
       uBodyC: { value: new THREE.Vector3() }, uAtmo: { value: planet ? 1 : 0 }, uWater: { value: planet ? 1 : 0 },
       uTexO: { value: new THREE.Vector3() }, uTexO2: { value: new THREE.Vector3() }, uSunLight: { value: 4.4 }, uAmbL: { value: 0.3 }, uHaze: { value: 0.7 }, uSat: { value: 1.1 }, uAlb: { value: 0.84 }, uNightL: { value: 2.2 }, uHazeFar: { value: 0.42 }, uCamAlt: { value: 0 },
-      uDetail: { value: detail }, uDetailPeriod: { value: DETAIL_PERIOD },
+      uDetail: { value: detail }, uDetailPeriod: { value: DETAIL_PERIOD }, uCanopyFrom: { value: new THREE.Vector2(450, 1050) }, ...seaUniforms(),
     },
   });
 }

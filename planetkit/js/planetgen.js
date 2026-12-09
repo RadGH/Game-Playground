@@ -18,6 +18,19 @@
 import { makeNoise3, subSeed, smooth, clamp01 } from './noise.js';
 import { pickBiome, getBiome } from '../../biomekit/js/plan.js';
 import { BIOMES as TREE_BIOMES } from '../../treekit/js/species.js';
+import { styleFor } from '../../waterkit/js/styles.js';
+// (M7) the far water wears the Water Kit's styles: the sea by climate (its warmth 0 northern … 0.5 temperate … 1 lagoon,
+// carried in the colour's alpha under the sea — the ground shader mixes the three sea styles by it, js/shaders.js
+// SEA_STYLES), lakes and rivers their style for the biome there (shallow → deep by depth, in the colour itself)
+const hexRGB = h => { const v = parseInt(h.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
+export const SEA_WARMTH = { northern_sea: 0, temperate_sea: 0.5, tropical_lagoon: 1 };
+const waterLooks = new Map();
+export function waterLook(kind, biome) {
+  const k = kind + '|' + (biome || '');
+  let L = waterLooks.get(k);
+  if (!L) { const s = styleFor(kind, biome); L = { id: s.id, shallow: hexRGB(s.shallow), deep: hexRGB(s.deep), clarity: s.clarity || 4, warmth: SEA_WARMTH[s.id] ?? 0.5 }; waterLooks.set(k, L); }
+  return L;
+}
 
 /** How much of a biome is under tree crowns (0 … 1), from its Tree Kit planting (trees per hectare; dead / bare share). */
 const canopyCache = new Map();
@@ -218,7 +231,12 @@ export function makePlanetGen(body) {
   }
   /** Ground colour at a direction, given its broad height (out[2] of heights). Sea floor gets a sand / silt colour. */
   function colorAt(x, y, z, broad, out = [0, 0, 0], spacing = 1) {
-    if (broad <= 0) { out[0] = 0.62; out[1] = 0.58; out[2] = 0.45; out[3] = 0; return out; }
+    if (broad <= 0) {
+      // the sea floor's sand / silt colour; alpha = the sea's warmth (its Water Kit style, by the climate as if it were land)
+      out[0] = 0.62; out[1] = 0.58; out[2] = 0.45;
+      out[3] = waterLook('sea', biomeOf(climate(x, y, z, 1))).warmth;
+      return out;
+    }
     const id = biomeOf(climate(x, y, z, broad));
     const c = biomeColour(id);
     // a soft painted variation inside a biome (≥ 25 km, so far views stay calm)
@@ -227,13 +245,13 @@ export function makePlanetGen(body) {
     const k = 1 + v * 0.11;
     out[0] = clamp01(c[0] * k * (1 + v * 0.03)); out[1] = clamp01(c[1] * k); out[2] = clamp01(c[2] * k * (1 - v * 0.03));
     out[3] = canopyOf(id);                                  // the forest canopy share (alpha): the ground shader paints it
-    if (features) tint(x, y, z, spacing, out);
+    if (features) tint(x, y, z, spacing, out, id);
     return out;
   }
   /** Rivers, roads and towns in the far ground colour, by how much of a vertex's footprint (spacing) they cover:
    *  a 40 m river is a line from 20 km, a faint thread from orbit; a town is its roofs and lanes, drawn a little
    *  bigger than it is (owner 2026-12-04: "a slight daytime exaggeration"). */
-  function tint(x, y, z, spacing, out) {
+  function tint(x, y, z, spacing, out, biome = null) {
     const q = [x, y, z];
     const tw = features.townNear(q);
     if (tw) {
@@ -246,13 +264,21 @@ export function makePlanetGen(body) {
     if (lk && lk.d < spacing) {
       // a lake: deeper water a little darker; its shore is soft by the vertex footprint, like a river's
       const cov = 1 - smooth(-spacing / 2, spacing / 2, lk.d), deep = smooth(0, 12, lk.depth);
-      if (cov > 0) { const f = cov * 0.92; out[0] += (0.14 - 0.04 * deep - out[0]) * f; out[1] += (0.28 - 0.05 * deep - out[1]) * f; out[2] += (0.33 - 0.02 * deep - out[2]) * f; out[3] *= 1 - cov; }
+      if (cov > 0) {
+        const L = waterLook('lake', biome), dd = smooth(0, L.clarity * 3, lk.depth), f = cov * 0.92;
+        for (let c = 0; c < 3; c++) out[c] += (L.shallow[c] + (L.deep[c] - L.shallow[c]) * (0.35 + 0.65 * dd) - out[c]) * f;
+        out[3] *= 1 - cov; void deep;
+      }
     }
     const rv = features.riverNear(q);
     if (rv) {
       const w = rv.width;
       const cov = Math.min(1, w / spacing) * (1 - smooth(w / 2, w / 2 + spacing, rv.d));
-      if (cov > 0) { const f = cov * 0.9; out[0] += (0.16 - out[0]) * f; out[1] += (0.3 - out[1]) * f; out[2] += (0.34 - out[2]) * f; out[3] *= 1 - cov; }
+      if (cov > 0) {
+        const L = waterLook('river', biome), f = cov * 0.9, m = 0.45 + 0.3 * Math.min(1, w / 120);
+        for (let c = 0; c < 3; c++) out[c] += (L.shallow[c] + (L.deep[c] - L.shallow[c]) * m - out[c]) * f;
+        out[3] *= 1 - cov;
+      }
     }
   }
   return { body, R, heights, heightAt, climate, biomeAt, biomeOf, colorAt, setFeatures, get features() { return features; }, kind: 'planet' };

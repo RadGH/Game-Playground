@@ -39,10 +39,10 @@ for (const dev of devs) {
   const roadLook = () => page.evaluate(() => window.deepmark.play.place.plan.drives.map(d => d.surface));
 
   if (want('roads')) {
-    for (const [z, lv, look] of [['mill-fields', 2, 'pebble'], ['rookwood', 4, 'dirt'], ['bleakmoor', 6, 'peat'], ['cragpass', 7, 'flagstone'], ['broken-keep', 9, 'pebble']]) {
+    for (const [z, lv, look] of [['mill-fields', 2, 'pebble'], ['rookwood', 4, 'dirt'], ['bleakmoor', 6, 'peat'], ['cragpass', 7, 'limestone'], ['broken-keep', 9, 'pebble']]) {
       await page.goto(`${BASE}?go=${z === 'mill-fields' ? 'fields' : z}&cls=warrior&town=7&lvl=${lv}&open=1`);
       await play(); await safe();
-      const s = await roadLook();
+      const s = (await roadLook()).map(x => (Array.isArray(x) ? x[0] : x));
       check(r, s[0] === look && !s.includes('gravel') && !s.includes('earth'), `${z}: the road is laid as ${s[0]} (farm tracks ${[...new Set(s.slice(1))].join(', ') || 'none'})`);
       await page.evaluate(() => { const P = window.deepmark.play, F = P.place.plan, x = F.length * 0.3; const s = P.walk.standAt(x, F.roadZ(x)); P.hero.x = s.x; P.hero.z = s.z; });
       await page.waitForTimeout(1200); await shot(`01-road-${z}`);

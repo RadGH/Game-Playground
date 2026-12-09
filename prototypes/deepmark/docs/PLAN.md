@@ -206,7 +206,7 @@ zone. Monster levels come from where you are (never scaled down to the hero). Ac
 1-10, hub Millbridge with its granary cellar 1-3): The Mill Fields 1-2 (its barrow 2-3, D4) → Rookwood 3-5 (opens once
 the barrow is cleared; its caves 5-6) → Bleakmoor 5-7 (opens once the caves are cleared) → Cragpass 7-8 (opens on
 Bleakmoor's named elite) → The Broken Keep 8-9, the keep below 8-10 and its lord (opens on Cragpass's named elite) — all
-open in round D5; Bleakmoor's and Cragpass's own dungeons are shown as later parts.
+open in round D5; Bleakmoor's own dungeon (the Drowned Hold, 6-7) and Cragpass's (the Old Pass Mine, 7-8) in round D7.
 **The world map window (D4, M / menu / any waystone):** the act's road from the town through every zone in order, each
 stop with its levels, open / closed (and what opens it) / later, its waystone found or not, its dungeons cleared or not;
 from a waystone it is the travel screen (a Travel button on every found waystone). Data: `zones.js actMap` /
@@ -401,5 +401,31 @@ bigger floors and mixed templates. Plugs into the same `startDescent` (a depth i
   - **Guessed (overrule in one line)**: invite-only parties (no public list); the leader decides every move; the scaling numbers;
     XP range 40 m; a fallen hero rises at the way in instead of the town; the hero record is trusted from the page (friends'
     co-op, not a ladder).
-- **D7** — acts 2 and 3, Bleakmoor's and Cragpass's own dungeons, then **the Endless Deep** (§8).
+- **D7 (2026-12-09) — the moor's and the pass's dungeons, boss balance, visual leftovers.** What landed:
+  - **The Drowned Hold** (Bleakmoor, template `mirehold`, levels 6-7 inside the moor's 5-7): a hold sunk into the peat —
+    crypts, wells, prisons, shrines; skeleton warriors, water spirits, marsh witches, drowned brutes, the hollowborn and
+    zombies; a bog-green air; a marsh witch as its named elite; **Sir Corvin the Drowned** (8; the Drowned Lord's body) — phase
+    1 cleave + poison pool, at half "The mire rises" (grave cleave, poison pool, dirge, two zombies). Its door: a sunken mound
+    ringed with standing stones off the road at 84 % (the barrow code of D4). Quest: Wenna Cray's **Cray herd-horn** (item,
+    level 7: Sir Corvin carries it).
+  - **The Old Pass Mine** (Cragpass, template `cragdeep`, 7-8 inside the pass's 7-8): the quarrymen's galleries — mines,
+    caverns, dens; goblins, mountain lions, stone spirits, an orc leader, bats; a cold grey-blue air; a hill ogre as its named
+    elite; **Grummoch the Quarry King** (9; the Hill Ogre's body) — slam + charge, at half "Bring down the roof" (quake, slam,
+    charge, two goblin warriors and a sneak). Its door: a gallery mouth (the Dungeon Kit cave mouth) in grey boulders off the
+    road at 80 %. Quest: Warden Osk's **missing watchman**, Tobin Pell (free, level 8).
+  - Both bosses' own loot (a piece the class wants at their level, rare or legendary by weight, an extra roll, gold), both on
+    the world map (open) and the corner map; the room server builds and syncs them like every dungeon (same seed, same plan).
+  - **The boss balance sim** (`tests/boss-sim.mjs`, game-standards §13.4): every act-1 dungeon boss × every class at the
+    level a player meets him (6 / 7 / 8 / 10) in a magic piece the class wants in every open slot, Oathwild's balance bot with
+    60 % of marked blows dodged (and standing off for a bow or a wand). Before tuning most fragile classes lost every fight
+    (Lord Hadric: 0 of 24 wins for rogue / mage / bard / ranger); tuned with `bosses.json tune` (each boss's own health and damage
+    share on top of packScale.boss: troll 1 / 0.3, Corvin 0.85 / 0.2, Grummoch 1 / 0.4, Hadric 0.45 / 0.15), adds and boss-room
+    guards at the deepest floor's level (`addLevel`), fewer adds for Corvin and Hadric. After: every class wins 2-6 of 6 against
+    every boss, 30-90 s to kill, the act boss the hardest. `tests/boss-sim.test.mjs` holds the bounds.
+  - **Found and fixed:** a boss's own loot and its quest item never fell in solo play since D5 (Oathwild's sim removes a dead
+    monster in the step it dies; the page looked it up afterwards). The roads: House Kit pavings `pebble` / `dirt` / `peat`
+    (and a castle's `track` top) so a country road reads as gravel or earth from above, not warm red cobbles; Cragpass on pale
+    dressed stone (limestone: 3.35:1 worst outline contrast, was 3.18). The Broken Keep: inside its grounds everything over 3 m above the hero within 12 m is cut cleanly (rising
+    further off), back faces hidden, no dither window (the round window had left speckled 10 m walls in the way).
+- **D8** — acts 2 and 3, then **the Endless Deep** (§8).
 - **Parked (owner)** — item professions other than enchanting.

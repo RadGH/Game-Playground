@@ -987,8 +987,11 @@
    "every": 20,
    "wiggle": 7,
    "width": 4.4,
-   "surface": "flagstone",
-   "_doc": "an old road of pale dressed flagstones up the pass (round D7: House Kit paving flagstone; its concrete is the warm sandstone brick look, which read as a red brick road; the dark cobbles and slate let a goblin's outline sink, contrast D5)"
+   "surface": [
+    "limestone",
+    "#e6e2da"
+   ],
+   "_doc": "an old road of pale dressed stone up the pass (round D7: House Kit paving ['limestone', tint]; its concrete is the warm sandstone brick look, which read as a red brick road; the darker flagstones let a goblin's dark outline sink to 2.2:1 — contrast.mjs --only cragpass, now 3.35:1 worst)"
   },
   "wood": {
    "from": 7,

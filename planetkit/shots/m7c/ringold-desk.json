@@ -1,0 +1,70 @@
+{
+ "tag": "ringold",
+ "dev": "desk",
+ "runs": [
+  {
+   "h": 5,
+   "trees": 11021,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0.0061,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0126,
+   "chunkSwaps": 3,
+   "nearestSwapM": 90,
+   "crossfade": 27.7,
+   "farOverNear": 0,
+   "ms": 11.72
+  },
+  {
+   "h": 15,
+   "trees": 11385,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0042,
+   "chunkSwaps": 2,
+   "nearestSwapM": 156,
+   "crossfade": 18,
+   "farOverNear": 0,
+   "ms": 10.96
+  },
+  {
+   "h": 50,
+   "trees": 11385,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0042,
+   "chunkSwaps": 2,
+   "nearestSwapM": 161,
+   "crossfade": 18.3,
+   "farOverNear": 0,
+   "ms": 10.35
+  },
+  {
+   "h": 250,
+   "trees": 11385,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0012,
+   "chunkSwaps": 0,
+   "nearestSwapM": null,
+   "crossfade": 0,
+   "farOverNear": 0,
+   "ms": 10.71
+  }
+ ],
+ "errors": [],
+ "fail": [
+  "5 m: blinks 0.0061 > 0.002"
+ ]
+}

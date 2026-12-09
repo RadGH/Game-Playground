@@ -177,6 +177,37 @@ Roads: the snow-line rule now ×8 (seed 99 had 1 % of a track above it); a stret
 above the snow line is not counted. Pictures: `shots/m7b/` (after) vs `shots/m7/` (before). Checks: Planet Kit tests 112 / 112; desktop, phone-sized and WebKit iPhone 0 errors (plan view 5.8 s, first view 25.5 s on WebKit). Honest: the plateau from 2.6 km is warmer and its cliffs and talus show, but it still reads soft in the haze.
 
 
+### M7c (2026-12-09, owner: "trees still glitch as soon as i start flying even slow … they flicker and move when i'm 50ft in the air")
+
+His recording (3.8 s, iPhone, lifting off from the pad; frames looked at with ffmpeg) shows the big trees right next to
+the ship changing: the near chunk's real Tree Kit trees swapping with their pictures (and dissolving over 0.8 s) a few
+tens of metres away. On Low a chunk's real trees were built only once its middle was within 150 m (Medium 210 m) of the
+camera — with ~230 m chunks its nearest trees were then as close as ~50 m, and flying on, a chunk was often reached
+before it was built.
+- **The real trees now arrive while their chunk is still well away:** a chunk is built when its middle is within 230 m
+  (Low) / 280 m (Medium) / 400 m (High) of the camera **or of where the camera will be in 3 s** (its velocity, eased), and
+  is dropped only past 1.3 × that (same look-ahead). `?ringold=1` gives the M7 ring for comparisons.
+- **The probe counts what matters while flying** (`js/near.js`): holes (owned, settled, drawn by no tier), blinks (a
+  tree going from drawn to not drawn), a tree's drawn position moving between frames (first real tree and first picture
+  of every chunk, planet-centred), and **the nearest tree to the camera when real trees and pictures swap**.
+- **`tools/treefly.mjs`** (the test with bounds, exits 1 when one fails): a slow flight (12 m/s) at 5, 15, 50 and 250 m and
+  the owner's own lift-off in the ship (3 s lift, then a third of the engine for 8 s, chase camera), on desktop
+  Medium, phone-sized Low and WebKit with the iPhone profile. Bounds: trees drawn twice 0, holes 0, blinks ≤ 0.002 per tree
+  per second, tree moves 0, nearest swap ≥ 80 m (desktop) / 50 m (phone).
+
+| | old ring (`?ringold=1`) | new ring |
+|---|---|---|
+| nearest tree at a real ↔ picture swap, desktop 5 / 15 / 50 / 250 m | 90 / 156 / 161 / – m | 170 / 229 / 232 / 293 m |
+| same, phone-sized Low | 53 / – / 68 / – m | 144 / 164 / 170 / – m |
+| same, WebKit iPhone (and the ship lift-off) | – | 144 / 155 / 162 / – m (ship 134 m) |
+| trees drawn twice, holes, tree moves (every run) | 0, 0, 0 | 0, 0, 0 |
+| frame, desktop 5 / 50 m | 11.7 / 10.4 ms | 12.8 / 10.3 ms |
+| frame, phone-sized 5 / 50 m | 7.4 / 7.3 ms | 8.2 / 8.3 ms |
+
+No tree ever moved between frames (0 at every height, both tiers): the "move" was the swap between a real tree and its
+picture close by. Frame strips: `test-results/planetkit/m7c/ring2-<desk|phone|webkit>-<5|15|50|250>m-strip.png`,
+`…-ship-strip.png`; before: `ringold-…`.
+
 ## Names
 
 The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original names; in `data/bodies.json`).

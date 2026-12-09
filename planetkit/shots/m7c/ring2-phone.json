@@ -1,0 +1,82 @@
+{
+ "tag": "ring2",
+ "dev": "phone",
+ "runs": [
+  {
+   "h": 5,
+   "trees": 2796,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0275,
+   "chunkSwaps": 2,
+   "nearestSwapM": 144,
+   "crossfade": 15.9,
+   "farOverNear": 0,
+   "ms": 8.23
+  },
+  {
+   "h": 15,
+   "trees": 2872,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0171,
+   "chunkSwaps": 2,
+   "nearestSwapM": 164,
+   "crossfade": 16,
+   "farOverNear": 0,
+   "ms": 8.3
+  },
+  {
+   "h": 50,
+   "trees": 2872,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0201,
+   "chunkSwaps": 2,
+   "nearestSwapM": 170,
+   "crossfade": 15.8,
+   "farOverNear": 0.1,
+   "ms": 8.27
+  },
+  {
+   "h": 250,
+   "trees": 2872,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0067,
+   "chunkSwaps": 0,
+   "nearestSwapM": null,
+   "crossfade": 0,
+   "farOverNear": 0,
+   "ms": 6.28
+  },
+  {
+   "h": "ship",
+   "trees": 2960,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0836,
+   "chunkSwaps": 10,
+   "nearestSwapM": 137,
+   "crossfade": 54.7,
+   "farOverNear": 0.3
+  }
+ ],
+ "errors": [],
+ "fail": []
+}

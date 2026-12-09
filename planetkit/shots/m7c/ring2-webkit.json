@@ -1,0 +1,82 @@
+{
+ "tag": "ring2",
+ "dev": "webkit",
+ "runs": [
+  {
+   "h": 5,
+   "trees": 1794,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0989,
+   "chunkSwaps": 2,
+   "nearestSwapM": 144,
+   "crossfade": 17.3,
+   "farOverNear": 0,
+   "ms": 11
+  },
+  {
+   "h": 15,
+   "trees": 2872,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0184,
+   "chunkSwaps": 2,
+   "nearestSwapM": 155,
+   "crossfade": 15.3,
+   "farOverNear": 0.1,
+   "ms": 8.5
+  },
+  {
+   "h": 50,
+   "trees": 2872,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0219,
+   "chunkSwaps": 2,
+   "nearestSwapM": 162,
+   "crossfade": 16.3,
+   "farOverNear": 0.2,
+   "ms": 8.58
+  },
+  {
+   "h": 250,
+   "trees": 2872,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0073,
+   "chunkSwaps": 0,
+   "nearestSwapM": null,
+   "crossfade": 0,
+   "farOverNear": 0,
+   "ms": 6.1
+  },
+  {
+   "h": "ship",
+   "trees": 2932,
+   "double": 0,
+   "gap": 0,
+   "blinks": 0,
+   "moves": 0,
+   "maxMoveM": 0,
+   "swaps": 0.0642,
+   "chunkSwaps": 8,
+   "nearestSwapM": 134,
+   "crossfade": 44.3,
+   "farOverNear": 0.5
+  }
+ ],
+ "errors": [],
+ "fail": []
+}

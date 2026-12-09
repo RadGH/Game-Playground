@@ -87,3 +87,8 @@
 .bs-forecast .fc-wrong { color: #f0a070; }
 .bs-forecast button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 .bs-farm { margin-top: 8px; }
+
+/* Water card (2026-12-08) */
+.bs-sub { margin: 8px 0 4px; }
+.bs-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+#river-row[hidden] { display: none; }

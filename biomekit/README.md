@@ -14,6 +14,9 @@ sandstone, volcanic basalt, black glass, dark slate, weathered limestone, frost-
 the tops of rocks in the damp biomes; Oathwild's scattered rocks are these now. Seven river STYLES (bank ground, water
 colours for the coming water kit, bank plants and stones, shallows) on the Biome Styles page (River card). Sections
 "Rocks" and "Rivers".
+**Water scenes (2026-12-08):** the Water Kit's lakes, ponds, seas, rivers and puddles in any biome — on this page
+(Biomes → **Water** card) and on Biome Styles (**Water** card, every style): `planWaterScene` / `buildWaterScene`,
+section "Water scenes". `?water=lake&wview=shore`.
 **Play:** http://localhost:8401/biomekit/ (dev; on a phone http://192.168.1.111:8401/biomekit/) — views Biomes ·
 Rocks & props · Rock sets · Region. Rivers: http://localhost:8401/biome-styles/?river=auto (River card).
 **Next:** the owner looks at the views and says which biomes, rocks and river styles look right; the shared Water Kit
@@ -294,6 +297,42 @@ the shallows, rain rings; `view.water` answers `waterAt` / `inWater`). Biome Sty
 with a river the page gets a **River** view (above the water, looking down and along it). Pictures in `shots/rivers/`
 (`tests/river-shots.mjs`: River view + overlook on desktop, River view on a phone, every style).
 
+## Water scenes (2026-12-08)
+
+Owner: *"The biome kit and styles pages don't have the new water scenes. Where are those? I want to review them."* The
+Water Kit's water was only on `waterkit/` (its own valley); here it drops into any biome, in the style that biome's water
+wears (Water Kit `styleFor(kind, biome)`; rivers: this kit's river table), cut into the land with its shore ground and
+dressing, the biome's trees and rocks kept off it.
+
+| Scene | What is built | Shore ground / dressing |
+|---|---|---|
+| River | the river preview (section "Rivers"): carved, bank ribbon, the river style's plants and stones, white water round them | the river style's |
+| Pond | a still pond in a hollow (r 9 m, ~1.5 m deep) filled to just under its lowest rim, a low lip round it | the biome's river style (reeds, lily pads, cattails, stones…) |
+| Lake | a broad lake (r 26 m, ~4.5 m deep) in a basin in front of the walk-in view | the biome's river style |
+| Sea shore | the sea beyond a wavy coast, a 16 m sandy beach sloping into it, the seabed dropping away; the swell rolls in and breaks white | `SEA_SHORE`: sand, driftwood, shells, sand ripples, beach grass, stones in the shallows |
+| Rain puddles | a dirt track across the place, nine dips along it holding 8 cm of rain water (the puddle style: a mirror of the sky) | `DIRT_TRACK`: mud fringe, gravel track, stones, pebbles (the dips are ~3 m across and soft so the biome's 1.6-2.4 m ground grid follows them; the puddles read as dark wet patches, sky-bright at a low angle and ringed in rain) |
+
+```js
+import { planWaterScene, buildWaterScene, WATER_SCENES } from '<playground>/biomekit/js/kit.js';
+const P = planWaterScene('lake', { biome, groundAt, seed });     // pure: P.groundAt (land with the water cut in), P.avoid,
+                                                                 // P.bodies (Water Kit bodies), P.views.shore / .over, P.style
+const plan = planBiome(biome, { size: 140, seed, groundAt: P.groundAt, avoid: P.avoid });
+const group = await buildBiome(plan, { quality, wind, groundAt: P.groundAt, avoid: P.avoid });
+const water = await buildWaterScene(P, { quality, wind, seed }); group.add(water.group);
+// every frame: water.update(seconds, { rain, wind, sky });  water.water = the Water Kit view (setLook, splash, float…)
+```
+
+Cameras per scene: **Shore** (standing on the edge at eye height, looking across) and **Over the water** (above it,
+looking down and along). A river's Over the water is the old River view. The shore dressing is `planRiverBank` run along
+a line half a "river" inside the shore, on its land side only, so reeds stand in the shallows, lily pads float, rocks sit
+on the bank. The shore ground is one ribbon (`js/water-draw.js`) with the bank material the river banks use: wet and
+dark at the water line, the bed under the water, a ragged fade into the biome's ground.
+**Biome Kit page:** Biomes → **Water** (None · River · Pond · Lake · Sea shore · Rain puddles), Camera: Shore / Over the
+water; two people stand on the shore for scale; links to the Water Kit page (same kind and style) and to Biome Styles.
+`?mode=biome&biome=<id>&water=<scene>&wview=shore|over`. **Pictures:** `shots/water/` (`node biomekit/tests/water-shots.mjs`:
+every scene in four biome + style pairs on desktop, Shore + Over the water; one pair on a phone; each on this page) and
+`node biomekit/tests/webkit-load.mjs` (iPhone WebKit: Biome Styles lake, Biome Kit sea, House Kit All bridges, Net Kit kinds).
+
 ## Ground cover (K11, 2026-12-05)
 
 Owner (a screenshot of another game, for STYLE only — nothing of it is copied, traced or reused; every card here is our
@@ -478,6 +517,7 @@ farming game would draw its own rain sprites and tint from the same `sceneTarget
 | `js/weather-scene.js` | three.js: `createSceneWeather` — one conditions object drives trees, ground, grass, rocks, light, fog, rain and snow |
 | `data/rocks.json`, `textures/`, `tools/paint-textures.py` | painted stones, rock families, the generic shapes; the painted pictures and their painter (section "Rocks") |
 | `data/rivers.json`, `js/rivers.js`, `js/river-draw.js`, `js/props/river.js` | river styles, the bank planner + carveRiver, the preview drawer, lily pads / cattails / driftwood (section "Rivers") |
+| `js/water-scenes.js`, `js/water-draw.js` | water scenes: the pure planner (river, pond, lake, sea shore, puddles; cameras) and the drawer (section "Water scenes") |
 | `tools/fal-textures.mjs`, `tools/seam-prep.py`, `tools/codex-textures.mjs`, `tools/textures.json` | hand-painted pictures from a fal.ai picture model (seams repainted) or Codex |
 | `tests/plan.test.mjs`, `tests/props.test.mjs`, `tests/weather.test.mjs`, `tests/rocks.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
 | `tests/river-shots.mjs` | river style pictures on Biome Styles → `shots/rivers/` |

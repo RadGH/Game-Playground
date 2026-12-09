@@ -89,3 +89,7 @@
 .bk-kind[aria-pressed="true"] { background: #3b3020; border-color: var(--sand2); color: #fff2d6; }
 .bk-kind span:last-child { color: var(--muted); white-space: nowrap; }
 .bk-kind:focus-visible { outline: 2px solid var(--sand); outline-offset: 1px; }
+
+/* Water card (2026-12-08) */
+.bk-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+#b-wview-row[hidden] { display: none; }

@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-08-water",
+   "date": "2026-12-08",
+   "title": "Ponds, lakes, the sea and puddles",
+   "items": [
+    "The River card is now Water: add a river, a pond, a lake, a sea shore with a beach and breaking waves, or rain puddles on a dirt track to any place.",
+    "Each kind of water wears the look that place's water would have, with reeds, lily pads, stones, driftwood or shells along its edge.",
+    "Two new views for the water: Shore (standing at the edge) and Over the water.",
+    "The water follows the style you pick: flat cartoon bands in the toon looks, chunky cells in pixel art."
+   ]
+  },
+  {
    "id": "2026-12-04-river-view",
    "date": "2026-12-04",
    "title": "River view and painted rocks",

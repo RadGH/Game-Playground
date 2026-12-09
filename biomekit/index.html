@@ -10,7 +10,7 @@
 </head>
 <body class="bk">
 <!-- Biome Kit review page (js/page.js): every biome as a square of land, every rock and prop in a gallery, and a region of
-     many biomes with a road kept clear. ?mode=biome|gallery|rocks|region ?biome=<id> ?group=rocks|plants|remains|ground
+     many biomes with a road kept clear. ?mode=biome|gallery|rocks|region ?biome=<id> ?water=river|pond|lake|sea|puddles ?wview=shore|over ?group=rocks|plants|remains|ground
      ?lod=0|1|2 ?cam=ground|above ?seed=<n> ?fantasy=0|1. window.__bk = { ready, state, set(), stats() } for tests. -->
 <header class="bk-top">
   <a class="bk-back" href="../">← Playground</a>
@@ -55,6 +55,17 @@
         <div class="bk-seg" id="b-cols"><button type="button" data-v="off">Hidden</button><button type="button" data-v="on">Shown</button></div>
       </div>
       <div class="bk-actions"><button type="button" class="bk-btn" id="b-seed">Plant again</button><span class="bk-count" id="b-seed-v"></span></div>
+    </section>
+    <section class="bk-card" data-for="biome">
+      <h2>Water</h2>
+      <p class="bk-about">The Water Kit's water in this biome, in the style its water wears, with its shore ground, plants and stones.</p>
+      <div class="bk-chips" id="b-water" role="radiogroup" aria-label="Water"></div>
+      <div class="bk-row" id="b-wview-row"><span class="bk-lbl">Camera</span>
+        <div class="bk-seg" id="b-wview"><button type="button" data-v="shore">Shore</button><button type="button" data-v="over">Over the water</button></div>
+      </div>
+      <p class="bk-about" id="b-water-about"></p>
+      <p class="bk-about" id="b-water-style"></p>
+      <p class="bk-about"><a class="bk-link" id="b-water-link" href="../waterkit/">The full Water Kit page</a> · <a class="bk-link" id="b-water-styles" href="../biome-styles/">This water in Biome Styles</a> (eight ways to draw it, weather)</p>
     </section>
     <section class="bk-card" data-for="biome">
       <h2>Every biome</h2>

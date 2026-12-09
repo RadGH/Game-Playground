@@ -46,7 +46,7 @@ function ribbon(path, near, across, yAt, step = 1.2) {
   return g;
 }
 
-function bankMaterial(style) {
+export function bankMaterial(style) {
   const bank = style.bank, bed = style.bed;
   const tb = paintedTexture(bank.texture), te = paintedTexture(bed.texture), ib = paintedInfo(bank.texture) || { metres: 2, mean: 0.15 }, ie = paintedInfo(bed.texture) || { metres: 2, mean: 0.15 };
   const U = {

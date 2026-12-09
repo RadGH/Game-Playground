@@ -24,6 +24,8 @@
 export { biomeList, getBiome, propKinds, fromAlias, grassOf, grassAt, planBiome, pickBiome, rankBiomes, planRegion, groundBlend, ditherBiome, seat, propFootprint, trunkOf, trunkHit, SURFACES, LOOKS, rockSetOf, rockFor, rockLook, stoneOf, stoneable, stoneList, rockSets } from './plan.js';
 export { riverStyles, riverStyleOf, riverStyle, riverWater, planRiverBank, carveRiver } from './rivers.js';
 export { buildRiverPreview } from './river-draw.js';
+export { WATER_SCENES, planWaterScene, WATER_LOOK_FOR_STYLE, SEA_SHORE, DIRT_TRACK } from './water-scenes.js';
+export { buildWaterScene } from './water-draw.js';
 export { buildBiome, buildProps, makeProp, makeGround, makeGrass, makeCover, tickGrass, GRASS_QUALITY, kitMaterials, stoneMaterial, loadKitTextures, paintedTexture, paintedInfo, QUALITY_LOD, BK_WEATHER, setBiomeWeather } from './build.js';
 export { createGroundCover, siteFromGround, coverRows, coverAtlas, GC_GROUND_GLSL, GC_NOISE_GLSL } from './groundcover.js';
 export { GC, coverOf, coverTiers, coverColor, speciesTable, coverageProfile, ringCheck, oldGrassProfile, SPECIES as COVER_SPECIES } from './groundcover-plan.js';

@@ -146,6 +146,7 @@ uniform vec3 uSun;
 uniform float uSunLight, uAtmo, uAmbL, uWater, uHaze, uSat, uNightL, uHazeFar, uAlb;
 uniform sampler2D uDetail;
 uniform float uDetailPeriod;
+uniform vec2 uCanopyFrom;
 uniform float uCamAlt;     // the camera's height above sea level (m)
 varying vec3 vNormal, vUp, vIns, vTrans, vSunL, vDet, vDet2, vW;
 varying vec4 vColor;
@@ -170,7 +171,10 @@ void main() {
   // the forest canopy, painted on the ground where the trees themselves are not drawn (beyond ~1 km): lit crowns
   // and dark gaps from the tiling picture at two sizes (32 m and 128 m clumps), a little greener than the floor;
   // from orbit the picture blurs to its average — a textured green, never flat
-  float canopy = vColor.a * smoothstep(450.0, 1050.0, vDist);
+  // (M7) only past the trees drawn one by one (js/near.js: real + impostors own whole chunks out to uCanopyFrom); under
+  // them the floor is the forest's shade, not a painted crown under every drawn crown
+  float canopy = vColor.a * smoothstep(uCanopyFrom.x, uCanopyFrom.y, vDist);
+  albedo *= 1.0 - 0.35 * vColor.a * (1.0 - smoothstep(uCanopyFrom.x, uCanopyFrom.y, vDist));
   if (canopy > 0.01) {
     vec3 w2 = abs(up); w2 /= (w2.x + w2.y + w2.z);
     vec3 q2 = vDet / uDetailPeriod;
@@ -183,6 +187,9 @@ void main() {
     crown = mix(0.5, smoothstep(0.3, 0.72, b1 * 0.65 + b2 * 0.35), wc);
     }
     vec3 leaf = albedo * vec3(0.78, 1.0, 0.72) * (0.45 + 0.85 * crown);
+    // (M7) where the far forest's own trees stand (out to ~20 km) the paint is the shade under their crowns, not a second
+    // set of lit crowns; past them it carries the forest's colour alone
+    leaf *= mix(0.5, 1.0, smoothstep(9000.0, 20000.0, vDist));
     albedo = mix(albedo, leaf, canopy);
     // from km up the crowns are below a pixel: big soft patches of lighter and darker wood (600 m and 2.5 km) keep a
     // forest textured from high up and from orbit, never one flat green

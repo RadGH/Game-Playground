@@ -9,8 +9,9 @@
 //   forest.update(cam, sunDir, day, now)
 import { faceDir, nodeRect, nodeSize, nodeKey, parseKey, cubeToFace, sphereToCube, cubePoint } from './sphere.js';
 import { canopyOf } from './planetgen.js';
-import { ATMO } from './shaders.js';
 import { makeNoise3 } from './noise.js';
+import { chunkKeyAt } from './nearplan.js';
+import { planBiome } from '../../biomekit/js/plan.js';
 
 // (M6) groves and gaps: one noise field over the whole planet (the same for every ring, so the rings agree where they
 // hand over) — woods gather into groves (~700 m and ~220 m) with clearings between, and each grove has its own tint
@@ -37,7 +38,11 @@ export function planForestTile(gen, key) {
   const { f, level, i, j } = parseKey(key), { u0, v0, s } = nodeRect(level, i, j);
   const R = gen.R, F = gen.features, c0 = tileCentre(key).map(v => v * R);
   const tileM = nodeSize(R, level), h3 = [0, 0, 0], col = [0, 0, 0, 0], d = [0, 0, 0];
+  // (M7) each clump also keeps the biome it stands in (an index into the tile's biomes list): the page dresses it as
+  // that biome's own Tree Kit trees (js/impostors.js), not a flat green
+  const biomes = [], bIndex = new Map(), kinds = [];
   const rings = SPACINGS.map((sp, ring) => {
+    const bk = [];
     const n = Math.max(1, Math.round(tileM / sp)), out = [];
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
       const r1 = hash(i * 4099 + a, j * 4253 + b, f * 31 + ring * 7 + 1), r2 = hash(i * 4099 + a, j * 4253 + b, f * 31 + ring * 7 + 2), r3 = hash(i * 4099 + a, j * 4253 + b, f * 31 + ring * 7 + 3);
@@ -65,119 +70,65 @@ export function planForestTile(gen, key) {
       const tn = tintNoise(px / 900, py / 900, pz / 900), tw2 = (r6 - 0.5) * 0.12;
       const cr = col[0] * 0.72 * sh * (1 + 0.22 * tn + tw2), cg = col[1] * 1.08 * sh * (1 + 0.05 * tn), cb = col[2] * 0.58 * sh * (1 - 0.25 * tn - tw2);   // a little brighter than the floor: blobs, not holes
       out.push(d[0] * (R + g) - c0[0], d[1] * (R + g) - c0[1], d[2] * (R + g) - c0[2], rad, hgt, cr, cg, cb);
+      const bid = gen.biomeAt(d[0], d[1], d[2]) || '';
+      if (!bIndex.has(bid)) { bIndex.set(bid, biomes.length); biomes.push(bid); }
+      bk.push(bIndex.get(bid));
     }
+    kinds.push(Uint8Array.from(bk));
     return new Float32Array(out);
   });
-  return { key, centre: c0, rings };
+  return { key, centre: c0, rings, biomes, biomeOf: kinds };
 }
 
-const RANGES = { low: [[700, 950, 1800, 2300], [1800, 2300, 4500, 5500]], medium: [[800, 1000, 2800, 3300], [2800, 3300, 7500, 8500], [7500, 8500, 17000, 20000]], high: [[850, 1050, 2800, 3300], [2800, 3300, 7500, 8500], [7500, 8500, 18000, 21000]] };
+// ring 0's inner edge is not a distance (M7): the near trees own whole chunks (js/near.js ownership) and the far forest
+// is drawn exactly where no chunk of the per-tree tiers stands, with a crossfade when a chunk changes hands
+const RANGES = { low: [[-2, -1, 1800, 2300], [1800, 2300, 4500, 5500]], medium: [[-2, -1, 2800, 3300], [2800, 3300, 7500, 8500], [7500, 8500, 17000, 20000]], high: [[-2, -1, 2800, 3300], [2800, 3300, 7500, 8500], [7500, 8500, 18000, 21000]] };
+// per ring: trees drawn per clump and how big each stands (×): close, a clump is its trees; further, fewer and bigger,
+// so a wood far away is a few large crowns of the same trees, not a sparkle of single pixels
+const PER = [{ k: 4, s: 2.3 }, { k: 3, s: 4.2 }, { k: 2, s: 7 }];
+const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const hashOf = (a, b) => { const x = (a * 5.173 + b * 2.297) % 1; return x < 0 ? x + 1 : x; };
 
-/** A dome: a ring of n at the foot (sunk a little), one at 60 % height, a top point; normals of the ball it is cut from. */
-function dome(THREE, n) {
-  const pos = [], idx = [];
-  for (const [y, r] of [[-0.35, 0.94], [0.5, 0.87]]) for (let k = 0; k < n; k++) { const a = (k + (y > 0 ? 0.5 : 0)) / n * Math.PI * 2; pos.push(Math.cos(a) * r, y, Math.sin(a) * r); }
-  pos.push(0, 1, 0);
-  for (let k = 0; k < n; k++) { const a = k, b = (k + 1) % n, c = n + k, d = n + (k + 1) % n; idx.push(a, c, b, b, c, d, c, 2 * n, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.slice(), 3)); g.setIndex(idx);
-  return g;
-}
-/** The same shape with shared corners (an index), without the addon (this file also loads in Node for the tests). */
-function indexed(THREE, g) {
-  const p = g.attributes.position, map = new Map(), pos = [], idx = [];
-  for (let k = 0; k < p.count; k++) {
-    const key = [p.getX(k), p.getY(k), p.getZ(k)].map(v => Math.round(v * 1e4)).join();
-    if (!map.has(key)) { map.set(key, pos.length / 3); pos.push(p.getX(k), p.getY(k), p.getZ(k)); }
-    idx.push(map.get(key));
-  }
-  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(pos.slice(), 3)); out.setIndex(idx);
-  return out;
-}
-
-export function createForest({ THREE, scene, gen, pool, tier = 'medium', atmo }) {
+export function createForest({ THREE, scene, gen, pool, tier = 'medium', atmo, near = null }) {
+  void atmo;
   const ranges = RANGES[tier] || RANGES.medium;
   const reach = ranges[ranges.length - 1][3];
   const R = gen.R;
   const tiles = new Map();             // key → data | 'pending'
-  // one lump: a soft dome (round normals), its foot at y = 0, top at y = 1
-  // indexed (12 corners shared, not 60): tens of thousands of clumps, so every vertex counts
-  const geo0 = dome(THREE, 9);         // a low dome (27 triangles; tens of thousands of them), round normals: no facets show
-  { const p = geo0.attributes.position, n = geo0.attributes.normal; for (let k = 0; k < p.count; k++) { const v = new THREE.Vector3(p.getX(k), p.getY(k), p.getZ(k)).normalize(); n.setXYZ(k, v.x, v.y, v.z); p.setY(k, p.getY(k) * 0.5 + 0.5); } }
-  const geo = new THREE.InstancedBufferGeometry();
-  geo.index = geo0.index; geo.setAttribute('position', geo0.attributes.position); geo.setAttribute('normal', geo0.attributes.normal);
-  const MAX = tier === 'low' ? 9000 : tier === 'high' ? 36000 : 24000;
-  const aOff = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3), aSize = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3), aCol = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
-  geo.setAttribute('aOff', aOff); geo.setAttribute('aSize', aSize); geo.setAttribute('aCol', aCol);
-  geo.instanceCount = 0;
-  const mat = new THREE.ShaderMaterial({
-    defines: { ATMO_STEPS: 1, ATMO_STEP_LEN: '20000.0' },
-    uniforms: { ...atmo, uAnchor: { value: new THREE.Vector3() }, uSunLight: { value: 4.4 }, uAmbL: { value: 1.0 }, uRanges: { value: ranges.map(r => new THREE.Vector4(...r)).concat(Array(3 - ranges.length).fill(new THREE.Vector4(0, 0, 0, 0))) } },
-    vertexShader: /* glsl */`
-      #include <common>
-      #include <logdepthbuf_pars_vertex>
-      ${ATMO}
-      attribute vec3 aOff, aSize, aCol;
-      uniform vec3 uAnchor;
-      uniform vec4 uRanges[3];
-      varying vec3 vCol, vN, vIns, vTrans; varying float vFade, vY;
-      void main() {
-        vY = position.y;
-        vec3 up = normalize(uAnchor + aOff);
-        vec3 E = normalize(cross(vec3(0.0, 1.0, 0.0), up)); vec3 N = cross(up, E);
-        // (M6) three crown shapes from the clump's own numbers (no new data: its size is already random): a round
-        // dome, a tall pointed one (a stand of conifers) and a broad lumpy one, each turned and lobed its own way
-        float sd = fract(aSize.x * 5.173 + aSize.y * 2.297);
-        float kind = sd < 0.18 ? 1.0 : (sd < 0.55 ? 2.0 : 0.0), ph = sd * 37.0;
-        vec3 q = position;
-        float ang = atan(q.z, q.x) + ph;
-        float lobe = 1.0 + (0.07 + 0.05 * float(kind == 2.0)) * sin(ang * 3.0) + 0.04 * sin(ang * 5.0 + ph * 1.7);
-        float top = smoothstep(0.55, 1.0, q.y);
-        q.xz *= mix(lobe, 1.0, top * 0.6);
-        if (kind == 1.0) q.xz *= 1.0 - 0.45 * smoothstep(0.2, 1.0, q.y);          // pointed: narrower towards the top
-        if (kind == 2.0) { q.xz *= 1.12; q.y *= 0.85; }                           // broad and low
-        q.xz += vec2(cos(ph), sin(ph)) * 0.1 * top;                              // the top leans a little
-        vec3 lp = vec3(q.x * aSize.x, q.y * aSize.y * (kind == 1.0 ? 1.2 : 1.0), q.z * aSize.x);
-        vec3 w = (modelMatrix * vec4(aOff, 1.0)).xyz + E * lp.x + up * (lp.y - 0.3 * aSize.y) + N * lp.z;
-        vN = normalize(E * normal.x + up * normal.y + N * normal.z);
-        vCol = aCol;
-        float d = length(w);
-        vec4 rg = uRanges[int(aSize.z + 0.5)];
-        vFade = smoothstep(rg.x, rg.y, d) * (1.0 - smoothstep(rg.z, rg.w, d));
-        gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
-        #include <logdepthbuf_vertex>
-        vec3 dir = w / max(d, 1e-3); float g; vec2 sp = atmoSpan(dir, g); float t1 = min(sp.y, d);
-        if (t1 > sp.x) { atmoMarch(dir, sp.x, t1, vIns, vTrans); vIns = duskGrade(vIns, dir); } else { vIns = vec3(0.0); vTrans = vec3(1.0); }
-      }`,
-    fragmentShader: /* glsl */`
-      #include <common>
-      #include <logdepthbuf_pars_fragment>
-      uniform vec3 uSun; uniform float uSunLight, uAmbL;
-      varying vec3 vCol, vN, vIns, vTrans; varying float vFade, vY;
-      void main() {
-        #include <logdepthbuf_fragment>
-        float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-        if (n > vFade) discard;
-        vec3 N = normalize(vN);
-        float l = max(dot(N, uSun) * 0.55 + 0.45, 0.0);
-        // dark low down (the shade between crowns), lit on top
-        vec3 col = pow(vCol, vec3(2.2)) * (uSunLight * l * 0.8 + uAmbL) * (0.6 + 0.4 * smoothstep(0.3, 1.0, vY));
-        col = col * vTrans + vIns;
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
+  const imp = near?.imp;
+  const CAP = tier === 'low' ? 30000 : tier === 'high' ? 120000 : 90000;
+  // (M7) the far forest IS the near trees' impostors: the same atlas (baked from the Tree Kit trees), the same shader,
+  // the same lights and haze — only its own anchor
+  const geo = imp.geometry(CAP), mat = imp.materialCopy();
+  const aOff = geo.attributes.aOff, aS = geo.attributes.aS, aT = geo.attributes.aTint, aF = geo.attributes.aFade, aB = geo.attributes.aBand;
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.name = 'far forest';
   scene.add(mesh);
-  let anchor = null, lastCam = null, dirty = false, frameNo = 0;
-  const stats = { tiles: 0, clumps: 0, pending: 0 };
-
-  // the tiles within reach, walked on the camera tile's face grid (cheap); tiles past the face's edge are found by
-  // stepping off the cube face and asking which face that lands on
+  let anchor = null, lastCam = null, dirty = false, frameNo = 0, drawnN = 0, seenOwn = -1, seenBaked = -1;
+  const stats = { tiles: 0, clumps: 0, trees: 0, pending: 0, kinds: 0 };
+  const byChunk = new Map();           // ring-0 trees by the near chunk they stand in → instance indices
+  const instChunk = [];                // (probe) chunk key per ring-0 instance
   const tileM = nodeSize(R, TILE_LEVEL), NT = 2 ** TILE_LEVEL, cp = [0, 0, 0], cd = [0, 0, 0];
-  let wantCache = null, wantAt = null;
-  function wanted(cam) {
-    if (wantCache && Math.hypot(cam[0] - wantAt[0], cam[1] - wantAt[1], cam[2] - wantAt[2]) < 400) return wantCache;
+
+  // ---- what trees a biome's woods are: the Biome Kit plants a sample square, its commonest kinds are baked
+  const biomeKinds = new Map();        // biome id → [{ key, w, unit, index }]
+  function kindsOf(id) {
+    if (!id) return null;
+    let k = biomeKinds.get(id);
+    if (k === undefined) {
+      try {
+        const p = planBiome(id, { size: 120, seed: 7 });
+        const count = new Map();
+        for (const t of p.trees) { const key = imp.kindOf({ ...t, season: t.season || p.season || 'summer' }, tier === 'low' ? 'low' : 'medium'); if (key) count.set(key, (count.get(key) || 0) + (t.h || 10)); }
+        const top = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3), tot = top.reduce((s, x) => s + x[1], 0);
+        k = top.map(([key, w]) => ({ key, w: w / tot }));
+      } catch { k = []; }
+      biomeKinds.set(id, k);
+    }
+    for (const x of k) if (imp.request(x.key) === -1) return null;
+    return k;
+  }
+
+  function wantedTiles(cam) {
     const r = Math.hypot(...cam), alt = r - R;
     const flat = Math.sqrt(Math.max(0, reach * reach - alt * alt)) + tileM;
     const here = parseKey(tileKeyAt(cam.map(v => v / r)));
@@ -196,30 +147,73 @@ export function createForest({ THREE, scene, gen, pool, tier = 'medium', atmo })
       const c = tileCentre(key), dist = Math.hypot(c[0] * R - cam[0], c[1] * R - cam[1], c[2] * R - cam[2]);
       if (dist < reach + tileM) out.set(key, dist);
     }
-    wantCache = out; wantAt = cam.slice();
     return out;
   }
+  let wantCache = null, wantAt = null;
+  function wanted(cam) {
+    if (wantCache && Math.hypot(cam[0] - wantAt[0], cam[1] - wantAt[1], cam[2] - wantAt[2]) < 400) return wantCache;
+    wantCache = wantedTiles(cam); wantAt = cam.slice(); return wantCache;
+  }
+  function chunksOf(t) {
+    if (t.ck) return t.ck;
+    const A = t.rings[0], out = new Array(A.length / 8);
+    for (let k = 0; k < A.length; k += 8) { const x = t.centre[0] + A[k], y = t.centre[1] + A[k + 1], z = t.centre[2] + A[k + 2], l = Math.hypot(x, y, z); out[k / 8] = chunkKeyAt([x / l, y / l, z / l]); }
+    return (t.ck = out);
+  }
+  const fadeFor = ck => { const o = near?.ownership?.map.get(ck); if (!o) return [0, 0]; return o.on ? [o.t0, -1] : [o.t0, 1]; };
   function rebuild(cam, want) {
     anchor = cam.slice();
-    let n = 0;
-    const tile = nodeSize(R, TILE_LEVEL);
-    for (const [key, dist] of [...want.entries()].sort((x, y) => x[1] - y[1])) {
+    byChunk.clear(); instChunk.length = 0;
+    let n = 0, clumps = 0;
+    outer: for (const [key, dist] of [...want.entries()].sort((x, y) => x[1] - y[1])) {
       const t = tiles.get(key); if (!t || t === 'pending') continue;
       for (let ring = 0; ring < ranges.length; ring++) {
         const [, , , out1] = ranges[ring], in0 = ranges[ring][0];
-        if (dist - tile > out1 || dist + tile < in0) continue;
-        const A = t.rings[ring];
-        for (let k = 0; k < A.length && n < MAX; k += 8) {
-          aOff.setXYZ(n, t.centre[0] + A[k] - anchor[0], t.centre[1] + A[k + 1] - anchor[1], t.centre[2] + A[k + 2] - anchor[2]);
-          aSize.setXYZ(n, A[k + 3], A[k + 4], ring);
-          aCol.setXYZ(n, A[k + 5], A[k + 6], A[k + 7]);
-          n++;
+        if (dist - tileM > out1 || dist + tileM < in0) continue;
+        const A = t.rings[ring], B = t.biomeOf?.[ring], ck = ring === 0 && near ? chunksOf(t) : null, per = PER[ring], rg = ranges[ring];
+        for (let k = 0; k < A.length; k += 8) {
+          if (n + per.k > CAP) break outer;
+          const ks = B ? kindsOf(t.biomes[B[k / 8]]) : null;
+          if (!ks || !ks.length) continue;
+          const px = t.centre[0] + A[k], py = t.centre[1] + A[k + 1], pz = t.centre[2] + A[k + 2], pl = Math.hypot(px, py, pz);
+          const up = [px / pl, py / pl, pz / pl];
+          let E = [up[2], 0, -up[0]]; const el = Math.hypot(...E) || 1; E = [E[0] / el, 0, E[2] / el];
+          const N = [up[1] * E[2] - up[2] * E[1], up[2] * E[0] - up[0] * E[2], up[0] * E[1] - up[1] * E[0]];
+          const rad = A[k + 3], shade0 = 0.82 + 0.36 * ((A[k + 5] * 7.31 + A[k + 6] * 3.7) % 1);
+          const c = ck ? ck[k / 8] : null, [t0, dir] = c ? fadeFor(c) : [0, 0];
+          clumps++;
+          for (let m = 0; m < per.k; m++) {
+            const h1 = hashOf(A[k + 3] + m * 1.618, A[k + 4] + m * 0.577), h2 = hashOf(A[k + 4] * 1.3 + m, A[k + 3] * 0.7 + m * 2.1), h3 = hashOf(h1 * 91.7, h2 * 33.1);
+            let acc = 0, pick = ks[ks.length - 1]; for (const x of ks) { acc += x.w; if (h3 < acc) { pick = x; break; } }
+            const info = imp.info(pick.key); if (!info?.ready || info.index < 0) continue;
+            // trees round the clump's middle (the first in it), each its own size
+            const off = m === 0 ? 0 : rad * (0.35 + 0.55 * h1), ax = (h2 - 0.5) * 2, az = (h1 - 0.5) * 2, al = Math.hypot(ax, az) || 1;
+            const ox = E[0] * ax / al * off + N[0] * az / al * off, oy = E[1] * ax / al * off + N[1] * az / al * off, oz = E[2] * ax / al * off + N[2] * az / al * off;
+            aOff.setXYZ(n, px + ox - anchor[0], py + oy - anchor[1], pz + oz - anchor[2]);
+            aS.setXYZW(n, per.s * (0.75 + 0.5 * h3), h2 * 6.283, info.index, (h1 * 0.6 + h3 * 0.4) % 1);
+            const sh = shade0 * (0.92 + 0.16 * h2);
+            aT.setXYZ(n, sh * (1 + 0.05 * (h1 - 0.5)), sh, sh * (1 - 0.06 * (h1 - 0.5)));
+            aF.setXY(n, t0, dir); aB.setXYZW(n, rg[0], rg[1], rg[2], rg[3]);
+            if (c) { (byChunk.get(c) || byChunk.set(c, []).get(c)).push(n); instChunk[n] = c; }
+            n++;
+          }
         }
       }
     }
-    geo.instanceCount = n;
-    for (const a of [aOff, aSize, aCol]) { a.needsUpdate = true; a.updateRanges = []; }
-    stats.clumps = n; dirty = false;
+    geo.instanceCount = n; drawnN = n;
+    for (const a of [aOff, aS, aT, aF, aB]) { a.needsUpdate = true; a.clearUpdateRanges?.(); }
+    mat.uniforms.uAnchor.value.set(anchor[0], anchor[1], anchor[2]);
+    stats.clumps = clumps; stats.trees = n; stats.kinds = biomeKinds.size; dirty = false;
+    if (near?.ownership) { seenOwn = near.ownership.version; near.ownership.changed.clear(); }
+    seenBaked = imp.stats.baked;
+  }
+  function ownUpdates() {
+    if (!near?.ownership || seenOwn === near.ownership.version) return;
+    seenOwn = near.ownership.version;
+    let any = false;
+    for (const c of near.ownership.changed) { const list = byChunk.get(c); if (!list) continue; const [t0, dir] = fadeFor(c); for (const i of list) aF.setXY(i, t0, dir); any = true; }
+    near.ownership.changed.clear();
+    if (any) aF.needsUpdate = true;
   }
 
   function update(cam, sunDir, day = 1, now = 0) {
@@ -227,8 +221,9 @@ export function createForest({ THREE, scene, gen, pool, tier = 'medium', atmo })
     const alt = Math.hypot(...cam) - R;
     mesh.visible = alt < reach && !api.hidden;
     if (!mesh.visible) return;
-    if (anchor) { mesh.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]); mat.uniforms.uAnchor.value.set(anchor[0], anchor[1], anchor[2]); }
-    mat.uniforms.uSunLight.value = 4.4 * day; mat.uniforms.uAmbL.value = 0.9 * day + 0.1;
+    if (anchor) mesh.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]);
+    ownUpdates();
+    if (seenBaked !== imp.stats.baked && !imp.pending()) dirty = true;      // new kinds baked: the clumps wearing them appear
     const moved = !lastCam || Math.hypot(cam[0] - lastCam[0], cam[1] - lastCam[1], cam[2] - lastCam[2]) > 250;
     if (!moved && frameNo % 30 !== 0 && !dirty) return;
     if (moved) lastCam = cam.slice();
@@ -245,12 +240,25 @@ export function createForest({ THREE, scene, gen, pool, tier = 'medium', atmo })
     if (dirty || moved && (!anchor || Math.hypot(cam[0] - anchor[0], cam[1] - anchor[1], cam[2] - anchor[2]) > 600)) rebuild(cam, want);
   }
   const settled = () => ![...tiles.values()].includes('pending');
-  // a one-clump copy for warming the shader before the first view (an empty instanced draw compiles nothing)
-  function warmMesh() {
-    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
-    g.setAttribute('aOff', new THREE.InstancedBufferAttribute(new Float32Array([0, -1e5, 0]), 3)); g.setAttribute('aSize', new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 0]), 3)); g.setAttribute('aCol', new THREE.InstancedBufferAttribute(new Float32Array([0.2, 0.4, 0.2]), 3));
-    g.instanceCount = 1; const m = new THREE.Mesh(g, mat); m.frustumCulled = false; return m;
+  function warmMesh() { const g = imp.geometry(1); g.instanceCount = 1; g.attributes.aOff.setXYZ(0, 0, -1e5, 0); g.attributes.aS.setXYZW(0, 1, 0, 0, 0.5); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; return m; }
+  /** (M7 probe) far trees drawn this frame, and those drawn whole inside a chunk the per-tree tiers own outright (settled,
+   *  not in a crossfade) — the same patch of forest drawn twice. */
+  function probeOverlap(cam, owned, now = 0) {
+    if (!mesh.visible || !anchor) return { drawn: 0, overlap: 0 };
+    let drawn = 0, overlap = 0; const fl = mat.uniforms.uFadeLen.value, own = near?.ownership?.map;
+    for (let k = 0; k < drawnN; k++) {
+      const x = aOff.getX(k) + anchor[0], y = aOff.getY(k) + anchor[1], z = aOff.getZ(k) + anchor[2];
+      const d = Math.hypot(x - cam[0], y - cam[1], z - cam[2]);
+      const band = sm(aB.getX(k), aB.getY(k), d) * (1 - sm(aB.getZ(k), aB.getW(k), d)), w = aS.getW(k);
+      if (sm(w - 0.12, w + 0.12, band * 1.24 - 0.12) < 0.02) continue;
+      const t0 = aF.getX(k), dir = aF.getY(k), f = dir === 0 ? 1 : Math.min(1, Math.max(0, (now - t0) / fl)), show = dir >= 0 ? f : 1 - f;
+      if (show < w * 0.98 + 0.01) continue;
+      drawn++;
+      const ck = instChunk[k];
+      if (ck && owned?.has(ck)) { const o = own?.get(ck); if (!o || now - o.t0 > fl) overlap++; }
+    }
+    return { drawn, overlap };
   }
-  const api = { update, stats, mesh, settled, warmMesh, material: mat, hidden: false };
+  const api = { update, stats, mesh, settled, warmMesh, material: mat, hidden: false, probeOverlap };
   return api;
 }

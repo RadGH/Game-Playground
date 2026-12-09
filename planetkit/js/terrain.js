@@ -46,7 +46,7 @@ export function terrainMaterial({ atmo, tier, body, detail }) {
       uMorph: { value: new THREE.Vector2(1e9, 2e9) }, uCoarse: { value: 0 }, uFine: { value: 0 }, uAge: { value: 1 },
       uBodyC: { value: new THREE.Vector3() }, uAtmo: { value: planet ? 1 : 0 }, uWater: { value: planet ? 1 : 0 },
       uTexO: { value: new THREE.Vector3() }, uTexO2: { value: new THREE.Vector3() }, uSunLight: { value: 4.4 }, uAmbL: { value: 0.3 }, uHaze: { value: 0.7 }, uSat: { value: 1.1 }, uAlb: { value: 0.84 }, uNightL: { value: 2.2 }, uHazeFar: { value: 0.42 }, uCamAlt: { value: 0 },
-      uDetail: { value: detail }, uDetailPeriod: { value: DETAIL_PERIOD },
+      uDetail: { value: detail }, uDetailPeriod: { value: DETAIL_PERIOD }, uCanopyFrom: { value: new THREE.Vector2(450, 1050) },
     },
   });
 }

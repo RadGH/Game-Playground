@@ -11,57 +11,17 @@
 // Plans come from the workers (js/nearplan.js); a chunk is built on the main thread one at a time, its shaders
 // prepared before it shows (lessons rule 29).
 import { buildBiome, tickGrass } from '../../biomekit/js/kit.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { planFauna, makeFlock, makeCritter, update as faunaUpdate } from '../../faunakit/js/kit.js';
 import { warmShaders } from '../../shared/shader-warm.js';
 import { SPECIES } from '../../treekit/js/species.js';
 import { chunkKeyAt, chunkCentre, gridGround } from './nearplan.js';
-import { createTreePool } from './treepool.js';
+import { createTreePool, seasonOfBiome } from './treepool.js';
+import { createImpostors } from './impostors.js';
+import { treeTint } from '../../treekit/js/kit.js';
 
 const ONE_TREE_LOD = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('treelod') === '2');
 const STANDINS = typeof location !== 'undefined' && new URLSearchParams(location.search).get('standins') === '1';
 const RINGS = { low: { near: 150, fine: 0, mid: 600, crowns: 14000, density: 0.35 }, medium: { near: 210, fine: 100, mid: 1000, crowns: 36000, density: 0.5 }, high: { near: 360, fine: 200, mid: 1400, crowns: 60000, density: 0.85 } };
-
-// crown colours by tree form (the leaf pictures are greens; a tint multiplies them)
-const FORM_GREEN = { conifer: [0.05, 0.11, 0.05], spire: [0.05, 0.1, 0.045], round: [0.09, 0.17, 0.045], tall: [0.09, 0.16, 0.045], spread: [0.11, 0.17, 0.045], weeping: [0.12, 0.19, 0.06], palm: [0.12, 0.19, 0.06] };
-
-function crownMaterial(THREE) {
-  return new THREE.ShaderMaterial({
-    uniforms: { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunLight: { value: 4.4 }, uAmb: { value: 1.1 }, uFade: { value: new THREE.Vector2(800, 1000) } },
-    vertexShader: /* glsl */`
-      #include <common>
-      #include <logdepthbuf_pars_vertex>
-      attribute vec3 tint;
-      varying vec3 vTint, vN; varying float vDist, vH;
-      void main() {
-        vTint = tint;
-        vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
-        vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
-        vH = position.y;
-        vDist = length(w.xyz);
-        gl_Position = projectionMatrix * viewMatrix * w;
-        #include <logdepthbuf_vertex>
-      }`,
-    fragmentShader: /* glsl */`
-      #include <common>
-      #include <logdepthbuf_pars_fragment>
-      uniform vec3 uSun; uniform float uSunLight, uAmb; uniform vec2 uFade;
-      varying vec3 vTint, vN; varying float vDist, vH;
-      void main() {
-        #include <logdepthbuf_fragment>
-        // fade out over the last part of the ring, dithered (no sorting): the ground colour takes over
-        float f = 1.0 - smoothstep(uFade.x, uFade.y, vDist);
-        float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-        if (n > f) discard;
-        vec3 N = normalize(vN);
-        float l = max(dot(N, uSun) * 0.6 + 0.4, 0.0);
-        vec3 col = vTint * (uSunLight * l + uAmb) * (0.75 + 0.25 * vH);
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
-}
 
 /** Give every material under root a dithered fade-in (no transparency sorting): a chunk of real trees grows out of
  *  the crowns that stood for it over ~0.8 s instead of popping in. Chains any onBeforeCompile already there (the
@@ -90,7 +50,7 @@ function addFade(root, fadeOf) {
   });
 }
 
-export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = 'medium', spacing = 0.9, wind = null }) {
+export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = 'medium', spacing = 0.9, wind = null, atmo = {} }) {
   const ring = RINGS[tier] || RINGS.medium;
   const quality = tier === 'low' ? 'low' : tier === 'high' ? 'high' : 'medium';
   const R = gen.R;
@@ -104,25 +64,44 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   const faunaCam = new THREE.Object3D();
   const stats = { planned: 0, near: 0, mid: 0, crowns: 0, building: 0, planMs: 0 };
 
-  // ---- crowns: one instanced crown + one trunk for every tree of every mid-ring chunk
-  // a crown is three lumps, not a ball (painted-tree silhouettes, not lollipops)
-  // (60 triangles a crown: there are tens of thousands of them in a rainforest)
-  const lump = (r, x, y, z) => {
-    const g = new THREE.IcosahedronGeometry(r, 0);
-    // round normals (a soft ball of leaves, not a faceted gem)
-    const p = g.attributes.position, n = g.attributes.normal;
-    for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
-    g.translate(x, y, z); return g;
-  };
-  const crownGeo = mergeGeometries([lump(0.82, 0, 0.1, 0), lump(0.6, 0.42, -0.18, 0.22), lump(0.58, -0.36, -0.22, -0.3)]);
-  const trunkGeo = new THREE.CylinderGeometry(0.5, 0.7, 1, 6, 1, true); trunkGeo.translate(0, 0.5, 0);
-  const cmat = crownMaterial(THREE), tmat = crownMaterial(THREE);
-  const crowns = new THREE.InstancedMesh(crownGeo, cmat, ring.crowns), trunks = new THREE.InstancedMesh(trunkGeo, tmat, ring.crowns);
-  for (const m of [crowns, trunks]) { m.count = 0; m.frustumCulled = false; m.matrixAutoUpdate = true; group.add(m); }
-  crowns.geometry.setAttribute('tint', new THREE.InstancedBufferAttribute(new Float32Array(ring.crowns * 3), 3));
-  trunks.geometry.setAttribute('tint', new THREE.InstancedBufferAttribute(new Float32Array(ring.crowns * 3), 3));
-  let anchor = null;               // planet-centred point the crown matrices are relative to
-  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
+  // ---- (M7) the LOD probe: which tier draws each planned tree this frame (tools/treelod.mjs). A tree is "double"
+  // when two tiers draw it at once outside a crossfade; a "switch" is a change of the tier set drawing it.
+  const probe = { on: false, frames: 0, secs: 0, treeFrames: 0, double: 0, cross: 0, switches: 0, last: new Map(), owned: new Set() };
+  function probeStep(cam, dt) {
+    probe.frames++; probe.secs += dt; probe.owned.clear();
+    for (const [key, ch] of plans) {
+      if (ch === 'pending') continue;
+      const n = ch.plan.trees.length + ch.plan.deadwood.length; if (!n) continue;
+      const s = tierState(key, ch, cam);
+      const code = (s.real > 0 ? 1 : 0) | (s.stand > 0 ? 2 : 0);
+      if (code) probe.owned.add(key);
+      probe.treeFrames += n;
+      if (code === 3) { if (s.real >= 1 && s.stand >= 1) probe.double += n; else probe.cross += n; }
+      const was = probe.last.get(key);
+      if (was !== undefined && was !== code) probe.switches += n;
+      probe.last.set(key, code);
+    }
+  }
+  function probeReport() {
+    const trees = probe.treeFrames / Math.max(1, probe.frames);
+    return { frames: probe.frames, secs: +probe.secs.toFixed(2), treesPerFrame: Math.round(trees), doublePerFrame: +(probe.double / Math.max(1, probe.frames)).toFixed(1), crossfadePerFrame: +(probe.cross / Math.max(1, probe.frames)).toFixed(1), switchesPerTreePerSec: +(probe.switches / Math.max(1, trees) / Math.max(0.01, probe.secs)).toFixed(4) };
+  }
+  const probeReset = () => { probe.frames = probe.secs = probe.treeFrames = probe.double = probe.cross = probe.switches = 0; probe.last.clear(); };
+
+  // ---- (M7) the far trees: impostors baked from the real Tree Kit trees (js/impostors.js), one per planned tree of every
+  // chunk in the impostor ring that is not drawn for real. Ownership is per chunk: real (built), impostors, or the far
+  // forest's clumps (js/forest.js) — never two at once except during a 0.8 s crossfade when a chunk changes hands.
+  const imp = createImpostors({ THREE, renderer, tier, atmo });
+  const CAP = ring.crowns;
+  const igeo = imp.geometry(CAP);
+  const crowns = new THREE.Mesh(igeo, imp.material); crowns.frustumCulled = false; crowns.name = 'tree impostors';
+  group.add(crowns);
+  const FADE = 0.8;
+  let anchor = null;               // planet-centred point the impostor offsets are relative to
+  const impState = new Map();      // chunk key → { on, t0 } (on: fading in / shown; off: fading out until t0 + FADE)
+  const own = new Map();           // chunk key → { on, t0 } — the chunk's trees are drawn by real trees or impostors
+  let ownVersion = 0; const ownChanged = new Set();
+  let baking = false;
 
   function frameOf(ch) {
     // a chunk's frame from its stored axes (rebuilt here without the generator: origin + axes are all we need)
@@ -133,63 +112,78 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     const O = ch.h0;
     return { O, E, U, S, toWorld: (x, y, z) => [O[0] + E[0] * x + U[0] * y + S[0] * z, O[1] + E[1] * x + U[1] * y + S[1] * z, O[2] + E[2] * x + U[2] * y + S[2] * z] };
   }
-
-  // (M6) each chunk's crowns and trunks are worked out ONCE (matrices relative to the chunk's own origin, tints) and the
-  // shared draws are put together by copying those blocks: rebuilding 18,000 crowns from the plans every time a chunk
-  // arrived or faded in was a 20–50 ms stall while walking or flying low (the "running into a town" spikes)
-  function crownBlock(ch) {
-    if (ch.crownBlock) return ch.crownBlock;
+  const hash01 = (x, z) => { let h = Math.imul(Math.round(x * 16) | 0, 0x8da6b343) ^ Math.imul(Math.round(z * 16) | 0, 0xd8163841); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+  // each chunk's impostors worked out ONCE (offsets from the chunk's own origin, scale / turn / kind / own number, tint);
+  // null while one of its kinds is still being baked
+  function impBlock(ch) {
+    if (ch.impBlock) return ch.impBlock;
     const F = ch.frame || (ch.frame = frameOf(ch));
-    Q.setFromUnitVectors(UP, D.set(F.U[0], F.U[1], F.U[2]));
-    const list = [...ch.plan.trees, ...ch.plan.deadwood], dead0 = ch.plan.trees.length, n = list.length;
-    const cm = new Float32Array(n * 16), tm = new Float32Array(n * 16), ct = new Float32Array(n * 3), tt = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) {
-      const t = list[k];
-      const sp = SPECIES[t.id] || {};
-        const h = t.h || 10, form = sp.form || 'round';
-        const cr = Math.max(1.5, (sp.crown?.radius || 4) * h / (sp.size?.height || 12));
-        const conifer = form === 'conifer' || form === 'spire';
-        const start = sp.trunk?.crownStart ?? 0.4;
-        const P = F.toWorld(t.x, t.y, t.z);
-        const rel = [P[0] - F.O[0], P[1] - F.O[1], P[2] - F.O[2]];
-        // trunk: from the ground to the crown's middle
-        const top = conifer ? h * 0.35 : h * (start + 0.12);
-        const tr = Math.max(0.25, (sp.trunk?.radius || 0.5) * h / (sp.size?.height || 12));
-        M4.compose(V.set(rel[0], rel[1], rel[2]), Q, S3.set(tr, top, tr)); M4.toArray(tm, k * 16);
-        const bt = sp.bark?.tint || [1, 1, 1];
-        tt[k * 3] = 0.1 * bt[0]; tt[k * 3 + 1] = 0.075 * bt[1]; tt[k * 3 + 2] = 0.055 * bt[2];
-        // crown: a squashed ball (a tall cone-ish ball for conifers) round the crown's middle
-        const cy = conifer ? h * 0.55 : h * (start + (1 - start) * 0.52);
-        const ry = conifer ? h * 0.45 : (h * (1 - start) * 0.55);
-        const off = [F.U[0] * cy, F.U[1] * cy, F.U[2] * cy];
-        M4.compose(V.set(rel[0] + off[0], rel[1] + off[1], rel[2] + off[2]), Q, S3.set(conifer ? cr * 0.6 : cr, ry, conifer ? cr * 0.6 : cr)); M4.toArray(cm, k * 16);
-        const g = FORM_GREEN[form] || FORM_GREEN.round, lt = sp.leaves?.tint || [1, 1, 1];
-        const dead = t.state === 'dead' || t.state === 'snag' || k >= dead0;
-        if (dead) { ct[k * 3] = 0.16; ct[k * 3 + 1] = 0.13; ct[k * 3 + 2] = 0.1; } else { ct[k * 3] = g[0] * lt[0]; ct[k * 3 + 1] = g[1] * lt[1]; ct[k * 3 + 2] = g[2] * lt[2]; }
+    const list = [...ch.plan.trees, ...ch.plan.deadwood], keys = [];
+    let wait = false;
+    for (const t of list) {
+      const key = imp.kindOf({ ...t, season: t.season || seasonOfBiome(t.b) || ch.plan.season || 'summer' }, quality);
+      keys.push(key);
+      if (key && imp.request(key) === -1) wait = true;
     }
-    return (ch.crownBlock = { n, cm, tm, ct, tt });
+    if (wait) return null;
+    const off = [], S = [], tint = [];
+    for (let k = 0; k < list.length; k++) {
+      const t = list[k], key = keys[k]; if (!key) continue;
+      const info = imp.info(key); if (!info?.ready || info.index < 0) continue;
+      const state0 = t.state || 'mature', h = t.h || (SPECIES[t.id]?.size?.height ?? 10) * imp.stateHeight(state0);
+      const P = F.toWorld(t.x, (t.y || 0) - 0.15, t.z);
+      off.push(P[0] - F.O[0], P[1] - F.O[1], P[2] - F.O[2]);
+      S.push(h / info.unit, t.rot || 0, info.index, hash01(t.x + F.O[0] * 1e-3, t.z + F.O[2] * 1e-3));
+      const c = treeTint(t.x, t.z, 1); tint.push(c[0], c[1], c[2]);
+    }
+    return (ch.impBlock = { n: off.length / 3, off: new Float32Array(off), S: new Float32Array(S), tint: new Float32Array(tint) });
   }
   function rebuildCrowns(cam) {
     anchor = cam.slice();
     let n = 0;
-    const tC = crowns.geometry.attributes.tint.array, tT = trunks.geometry.attributes.tint.array, mC = crowns.instanceMatrix.array, mT = trunks.instanceMatrix.array;
-    for (const [key, ch] of plans) {
-      // (a light chunk keeps its crowns when the outer trees are stand-ins: STANDINS)
-      if (ch === 'pending' || (built.get(key)?.done && !(STANDINS && built.get(key).q === 'low')) || !ch.mid) continue;
-      const B = crownBlock(ch), F = ch.frame, m = Math.min(B.n, ring.crowns - n);
-      if (m <= 0) break;
-      mC.set(m === B.n ? B.cm : B.cm.subarray(0, m * 16), n * 16); mT.set(m === B.n ? B.tm : B.tm.subarray(0, m * 16), n * 16);
-      tC.set(m === B.n ? B.ct : B.ct.subarray(0, m * 3), n * 3); tT.set(m === B.n ? B.tt : B.tt.subarray(0, m * 3), n * 3);
-      // the block is relative to the chunk's origin: move it to the anchor (translation only)
-      const ox = F.O[0] - anchor[0], oy = F.O[1] - anchor[1], oz = F.O[2] - anchor[2];
-      for (let k = n; k < n + m; k++) { const o = k * 16 + 12; mC[o] += ox; mC[o + 1] += oy; mC[o + 2] += oz; mT[o] += ox; mT[o + 1] += oy; mT[o + 2] += oz; }
+    const aOff = igeo.attributes.aOff, aS = igeo.attributes.aS, aT = igeo.attributes.aTint, aF = igeo.attributes.aFade;
+    for (const [key, st] of impState) {
+      const ch = plans.get(key); if (!ch || ch === 'pending') continue;
+      const B = impBlock(ch); if (!B) continue;
+      const m = Math.min(B.n, CAP - n); if (m <= 0) break;
+      const F = ch.frame, ox = F.O[0] - anchor[0], oy = F.O[1] - anchor[1], oz = F.O[2] - anchor[2];
+      for (let k = 0; k < m; k++) { const i = (n + k) * 3; aOff.array[i] = B.off[k * 3] + ox; aOff.array[i + 1] = B.off[k * 3 + 1] + oy; aOff.array[i + 2] = B.off[k * 3 + 2] + oz; }
+      aS.array.set(m === B.n ? B.S : B.S.subarray(0, m * 4), n * 4); aT.array.set(m === B.n ? B.tint : B.tint.subarray(0, m * 3), n * 3);
+      const dir = st.on ? (st.t0 < 0 ? 0 : 1) : -1;
+      for (let k = 0; k < m; k++) { aF.array[(n + k) * 2] = st.t0; aF.array[(n + k) * 2 + 1] = dir; }
       n += m;
     }
-    crowns.count = trunks.count = n;
-    for (const m of [crowns, trunks]) { m.instanceMatrix.needsUpdate = true; m.geometry.attributes.tint.needsUpdate = true; }
+    igeo.instanceCount = n;
+    for (const a of [aOff, aS, aT, aF]) { a.needsUpdate = true; a.clearUpdateRanges?.(); }
+    imp.material.uniforms.uAnchor.value.set(anchor[0], anchor[1], anchor[2]);
     stats.crowns = n;
     crownsDirty = false;
   }
+  // which tier owns each planned chunk now (every frame: cheap, ~100 chunks); a change starts a crossfade at `now`
+  function ownership(cam, now) {
+    let reach = 0;
+    for (const [key, ch] of plans) {
+      if (ch === 'pending') continue;
+      const b = built.get(key), real = !!b && !b.leaving;
+      const w = centreOf(key), d = Math.hypot(w[0] - cam[0], w[1] - cam[1], w[2] - cam[2]);
+      const st = impState.get(key);
+      const inRange = active && (st?.on ? d < ring.mid * 1.12 : d < ring.mid);
+      // the impostors stand for the chunk when it is in range, not drawn for real, and its kinds are baked
+      const want = inRange && !real && !!impBlock(ch);
+      if (want && !st?.on) { impState.set(key, { on: true, t0: st || b ? now : (firstFill ? -1 : now) }); crownsDirty = true; }
+      else if (!want && st?.on) { impState.set(key, { on: false, t0: b ? (b.born ?? now) : now }); crownsDirty = true; }
+      else if (!want && st && !st.on && now - st.t0 > FADE + 0.1) { impState.delete(key); crownsDirty = true; }
+      const owned = want || real;
+      if (owned && d + 120 > reach) reach = d + 120;
+      const o = own.get(key);
+      if (!o || o.on !== owned) { if (o || owned) { own.set(key, { on: owned, t0: o ? now : (firstFill ? -1 : now) }); ownChanged.add(key); ownVersion++; } }
+    }
+    for (const key of impState.keys()) if (!plans.has(key)) { impState.delete(key); crownsDirty = true; }
+    for (const [key, o] of own) if (!plans.has(key) || plans.get(key) === 'pending') { if (o.on) { own.set(key, { on: false, t0: now }); ownChanged.add(key); ownVersion++; } else if (now - o.t0 > FADE + 0.1) own.delete(key); }
+    firstFill = false;
+    api.reach = reach;
+  }
+  let firstFill = true, active = false;
 
   async function buildChunk(key, ch, q = quality) {
     const groundAt = gridGround(ch);
@@ -244,6 +238,15 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     if (centres.size > 4000) centres.clear();
     centres.set(key, w); return w;
   }
+  // (probe) the old tiers: real trees (built chunk, its fade) and the crowns (mid chunks not yet solid, within the crowns' fade)
+  function tierState(key, ch, cam) {
+    const b = built.get(key), w = centreOf(key), d = Math.hypot(w[0] - cam[0], w[1] - cam[1], w[2] - cam[2]);
+    void d;
+    const st = impState.get(key), now = lastNow ?? 0;
+    let stand = 0;
+    if (st && crowns.visible) { const f = st.t0 < 0 ? 1 : Math.min(1, Math.max(0, (now - st.t0) / FADE)); stand = st.on ? f : 1 - f; }
+    return { real: b ? b.group.userData.fade : 0, stand };
+  }
   function wanted(cam) {
     // the chunks round the camera's spot on the ground: sample the tangent plane every 150 m
     const r = Math.hypot(...cam), up = cam.map(v => v / r);
@@ -265,19 +268,30 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   function update(cam, now) {
     frameNo++;
     const altSea = Math.hypot(...cam) - R;
-    const active = altSea < ring.mid * 1.2 + 600;
-    group.visible = active && !api.hidden;
-    if (!active) return;
+    active = altSea < ring.mid * 1.2 + 600;
+    imp.material.uniforms.uTime.value = now ?? 0;
+    // (M7) the far trees' kinds are baked from the real trees between frames, a few at a time
+    if (imp.pending() && !baking) { baking = true; imp.bake(tier === 'low' ? 6 : 10).then(() => { baking = false; crownsDirty = true; }, () => { baking = false; }); }
+    ownership(cam, now ?? 0);
+    if (crownsDirty && !active) rebuildCrowns(cam);
+    group.visible = (active || impState.size > 0) && !api.hidden;
+    if (!active) { if (anchor) crowns.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]); lastNow = now; return; }
     // placing what is built (every frame)
-    for (const b of built.values()) {
-      // fading in; once solid, its crowns go (the crowns stood in for it until then)
-      const f = Math.min(1, ((now ?? 0) - b.born) / 0.8); b.group.userData.fade = f;
+    for (const [key, b] of built) {
+      if (b.leaving) {
+        // (M7) fading OUT over the impostors that took it back, then gone
+        const f = Math.max(0, 1 - ((now ?? 0) - b.leaveT) / FADE); b.group.userData.fade = f;
+        if (f <= 0) { b.group.children[0]?.userData?.dispose?.(); group.remove(b.group); pool2.remove(b.group.userData.treeKey); built.delete(key); crownsDirty = true; }
+        continue;
+      }
+      // fading in over the impostors (they fade out over the same 0.8 s: js/impostors.js aFade)
+      const f = Math.min(1, ((now ?? 0) - b.born) / FADE); b.group.userData.fade = f;
       if (f >= 1 && !b.done) { b.done = true; crownsDirty = true; }
       if (f >= 1 && !b.committed) { b.committed = true; pool2.commit(b.group.userData.treeKey); }
     }
     for (const b of built.values()) b.group.matrix.fromArray(b.F.matrixElements ? b.F.matrixElements(cam) : [b.F.E[0], b.F.E[1], b.F.E[2], 0, b.F.U[0], b.F.U[1], b.F.U[2], 0, b.F.S[0], b.F.S[1], b.F.S[2], 0, b.F.O[0] - cam[0], b.F.O[1] - cam[1], b.F.O[2] - cam[2], 1]);
     pool2.update(cam);
-    if (anchor) { crowns.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]); trunks.position.copy(crowns.position); }
+    if (anchor) crowns.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]);
     // the animals move (they look for the camera in the nearest chunk's own frame, to scatter from it)
     if (built.size && api.fauna !== false) {
       let best = null; for (const b of built.values()) { const d = Math.hypot(b.F.O[0] - cam[0], b.F.O[1] - cam[1], b.F.O[2] - cam[2]); if (!best || d < best.d) best = { d, b }; }
@@ -300,8 +314,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       }
       if (wind) tickGrass(wind, now);
     }
+    if (crownsDirty) rebuildCrowns(cam);
+    if (probe.on) probeStep(cam, Math.min(0.1, now - (lastNow ?? now)));
     lastNow = now;
-    const sunU = cmat.uniforms.uSun.value; void sunU;
     // choosing and streaming: every 8 frames, or after moving 30 m
     const moved = !lastCam || Math.hypot(cam[0] - lastCam[0], cam[1] - lastCam[1], cam[2] - lastCam[2]) > 30;
     if (!(moved || frameNo % 8 === 0)) return;
@@ -341,7 +356,12 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     // drop what is far behind (hysteresis), forget far plans
     for (const [key, b] of built) {
       const d = want.get(key);
-      if (d === undefined || d > ring.near * 1.3) { b.group.children[0]?.userData?.dispose?.(); group.remove(b.group); pool2.remove(b.group.userData.treeKey); built.delete(key); crownsDirty = true; }
+      if (b.leaving) continue;
+      if (d === undefined || d > ring.near * 1.3) {
+        // (M7) not at once: it hands its trees back to the impostors and fades out over them
+        b.leaving = true; b.leaveT = lastNow ?? 0; crownsDirty = true;
+        if (b.committed) pool2.uncommit(b.group.userData.treeKey, () => b.group.userData.fade); else pool2.show(b.group.userData.treeKey);
+      }
     }
     for (const [key, ch] of plans) {
       if (ch === 'pending') continue;
@@ -350,12 +370,12 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       if (mid !== ch.mid) { ch.mid = mid; crownsDirty = true; }
       if (d === undefined && plans.size > 400) plans.delete(key);
     }
-    if (crownsDirty || !anchor || Math.hypot(cam[0] - anchor[0], cam[1] - anchor[1], cam[2] - anchor[2]) > 2500) rebuildCrowns(cam);
+    if (!anchor || Math.hypot(cam[0] - anchor[0], cam[1] - anchor[1], cam[2] - anchor[2]) > 2500) crownsDirty = true;
     stats.near = built.size; stats.mid = [...plans.values()].filter(c => c !== 'pending' && c.mid).length;
   }
-  /** Sun direction for the crowns' own shading. */
-  function light(sunDir, sunLight = 4.4, amb = 1.1) { for (const m of [cmat, tmat]) { m.uniforms.uSun.value.copy(sunDir); m.uniforms.uSunLight.value = sunLight * 0.7; m.uniforms.uAmb.value = amb * 0.75;   // (a bit darker: the real trees' leaves are shaded inside)
- m.uniforms.uFade.value.set(ring.mid * 0.8, ring.mid); } }
+  /** (M7) The scene's lights (js/shipview.js lights: the sun and the sky / ground fill): the impostors are lit by them,
+   *  like the real trees. */
+  function light(lights) { if (lights) imp.light(lights); }
   const settled = () => building === null && ![...plans.values()].includes('pending');
   const debug = cam => { const w = wanted(cam); return { want: w.size, nearest: Math.min(...w.values()), free: pool.free(), active: Math.hypot(...cam) - R }; };
   /** Things to walk round near a point (planet-centred): every planned chunk's Biome Kit colliders (tree trunks at
@@ -381,7 +401,7 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   /** Measuring aid: hide parts of the ring ({ trees, crowns, grass, props }: false hides). */
   function showParts(o = {}) {
     if (o.trees != null) pool2.group.visible = o.trees;
-    if (o.crowns != null) crowns.visible = trunks.visible = o.crowns;
+    if (o.crowns != null) crowns.visible = o.crowns;
     if (o.grass != null) api.grassShown = o.grass;   // the ground cover's own culling asks this every frame
     for (const b of built.values()) b.group.children[0]?.traverse(c => {
       if (!c.isMesh && !c.isPoints) return;
@@ -389,7 +409,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       if (isGrass && o.grass != null) c.visible = o.grass; else if (!isGrass && o.props != null) c.visible = o.props;
     });
   }
-  const api = { update, light, stats, group, settled, crowns, debug, draws, colliders, showParts, trees: pool2.stats, hidden: false, fauna: true };
+  /** A one-tree copy of the impostor draw for warming its shader before the first view (an empty instanced draw compiles nothing). */
+  function warmMesh() { const g = imp.geometry(1); g.instanceCount = 1; g.attributes.aOff.setXYZ(0, 0, -1e5, 0); g.attributes.aS.setXYZW(0, 1, 0, 0, 0.5); const m = new THREE.Mesh(g, imp.material); m.frustumCulled = false; return m; }
+  const api = { warmMesh, imp, ownership: { map: own, changed: ownChanged, get version() { return ownVersion; } }, reach: 0, probe, probeReport, probeReset, update, light, stats, group, settled, crowns, debug, draws, colliders, showParts, trees: pool2.stats, hidden: false, fauna: true };
   if (typeof window !== 'undefined') window.planetNear = api;     // (measuring: tools and the console reach showParts / draws)
   return api;
 }

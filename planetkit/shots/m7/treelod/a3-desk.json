@@ -1,0 +1,103 @@
+{
+ "tag": "a3",
+ "dev": "desk",
+ "query": "",
+ "orbit": {
+  "250": {
+   "frames": 480,
+   "secs": 8.02,
+   "treesPerFrame": 17660,
+   "doublePerFrame": 0,
+   "crossfadePerFrame": 0,
+   "switchesPerTreePerSec": 0,
+   "clumpsPerFrame": 34202,
+   "clumpsOverTreesPerFrame": 0,
+   "frame": {
+    "ms": 14,
+    "p95": 16.9,
+    "calls": 77,
+    "tris": 1002620
+   }
+  },
+  "600": {
+   "frames": 480,
+   "secs": 8,
+   "treesPerFrame": 17660,
+   "doublePerFrame": 0,
+   "crossfadePerFrame": 0,
+   "switchesPerTreePerSec": 0,
+   "clumpsPerFrame": 33850,
+   "clumpsOverTreesPerFrame": 0,
+   "frame": {
+    "ms": 13.21,
+    "p95": 14.9,
+    "calls": 71,
+    "tris": 944756
+   }
+  },
+  "1200": {
+   "frames": 481,
+   "secs": 8.02,
+   "treesPerFrame": 17660,
+   "doublePerFrame": 0,
+   "crossfadePerFrame": 0,
+   "switchesPerTreePerSec": 0,
+   "clumpsPerFrame": 33260,
+   "clumpsOverTreesPerFrame": 0,
+   "frame": {
+    "ms": 12.28,
+    "p95": 13.7,
+    "calls": 68,
+    "tris": 860376
+   }
+  }
+ },
+ "flyin": {
+  "frames": 1400,
+  "secs": 23.73,
+  "treesPerFrame": 18571,
+  "doublePerFrame": 0,
+  "crossfadePerFrame": 17.3,
+  "switchesPerTreePerSec": 0.0455,
+  "clumpsPerFrame": 20834,
+  "clumpsOverTreesPerFrame": 0,
+  "legs": [
+   {
+    "alt": 27961,
+    "ms": 5.68,
+    "p95": 6.3,
+    "calls": 46,
+    "tris": 457731
+   },
+   {
+    "alt": 1227,
+    "ms": 12.48,
+    "p95": 15.3,
+    "calls": 77,
+    "tris": 934588
+   },
+   {
+    "alt": 111,
+    "ms": 16.69,
+    "p95": 24.1,
+    "calls": 171,
+    "tris": 1683910
+   },
+   {
+    "alt": 30,
+    "ms": 14.56,
+    "p95": 16.8,
+    "calls": 211,
+    "tris": 2136796
+   },
+   {
+    "alt": 21,
+    "ms": 13.95,
+    "p95": 17,
+    "calls": 215,
+    "tris": 2181868
+   }
+  ]
+ },
+ "errors": []
+}

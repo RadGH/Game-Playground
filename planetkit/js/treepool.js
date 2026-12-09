@@ -17,7 +17,7 @@ import { buildStoryTree, tuftAtlas, treeMaterials, treeTint, lookOf, lookSeed, s
 import { BIOMES as TK_BIOMES } from '../../treekit/js/species.js';
 import { getBiome } from '../../biomekit/js/plan.js';
 
-const seasonOfBiome = id => { const B = getBiome(id); if (!B) return null; return typeof B.trees === 'object' ? B.trees?.season : (TK_BIOMES.biomes || TK_BIOMES)[B.trees]?.season; };
+export const seasonOfBiome = id => { const B = getBiome(id); if (!B) return null; return typeof B.trees === 'object' ? B.trees?.season : (TK_BIOMES.biomes || TK_BIOMES)[B.trees]?.season; };
 
 const SAME_AS_MATURE = new Set(['young', 'ancient', 'giant']);
 
@@ -127,6 +127,20 @@ export function createTreePool({ THREE, wind = null, addFade = null }) {
     for (const key of c.items.keys()) rebuildKind(key);
     count();
   }
+  /** (M7) A committed chunk leaves the shared draws and gets its own fading draws again (it fades OUT over its
+   *  impostors instead of vanishing at once); remove(ckey) once faded. */
+  function uncommit(ckey, fadeOf) {
+    const c = chunks.get(ckey); if (!c || !c.committed) return;
+    c.committed = false;
+    for (const key of c.items.keys()) {
+      const kind = kinds.get(key), meshes = kind.parts.map((_, k) => instMesh(kind, k, c.items.get(key).length));
+      for (const m of meshes) { if (addFade) addFade(m, fadeOf); group.add(m); }
+      c.incoming.push({ key, meshes });
+      fill(meshes, kind, [c.items.get(key)]);
+    }
+    for (const key of c.items.keys()) rebuildKind(key);
+    count();
+  }
   function remove(ckey) {
     const c = chunks.get(ckey); if (!c) return;
     chunks.delete(ckey);
@@ -149,5 +163,5 @@ export function createTreePool({ THREE, wind = null, addFade = null }) {
     group.matrix.fromArray(A.matrixElements ? A.matrixElements(cam) : [A.E[0], A.E[1], A.E[2], 0, A.U[0], A.U[1], A.U[2], 0, A.S[0], A.S[1], A.S[2], 0, A.O[0] - cam[0], A.O[1] - cam[1], A.O[2] - cam[2], 1]);
     group.matrixWorldNeedsUpdate = true;
   }
-  return { group, add, show, commit, remove, update, stats };
+  return { group, add, show, commit, uncommit, remove, update, stats };
 }

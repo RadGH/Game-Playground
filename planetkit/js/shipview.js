@@ -29,7 +29,7 @@ export function createShipView({ THREE, scene, quality = 'high' }) {
   }).catch(e => { console.warn('planetkit: ship model not available yet, using the stand-in —', e?.message || e); return null; });
 
   return {
-    group, ready,
+    group, ready, lights: { sun, fill },
     get model() { return model; },
     /** rel = ship position minus camera (metres), q = [x, y, z, w] ship → world, ctl = the controls, sunDir = THREE.Vector3,
      *  up = the local up at the ship. */

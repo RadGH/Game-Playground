@@ -120,9 +120,9 @@ const lakes = createLakes({ THREE, scene, gen: planetGen, tier: tierId });     /
 // the near ground: Biome Kit planting + crowns further out (js/near.js), rivers and roads (js/lines.js)
 const finest = nodeSize(P.radius, tier.maxLevel) / tier.N;
 const wind = createWind({ strength: 0.3 });
-const near = createNear({ THREE, scene, renderer, camera, gen: planetGen, pool, tier: tierId, spacing: finest, wind });
+const near = createNear({ THREE, scene, renderer, camera, gen: planetGen, pool, tier: tierId, spacing: finest, wind, atmo });
 // forests from far away: canopy clumps 1–20 km out (js/forest.js); the ground paints the canopy beyond that
-const forest = createForest({ THREE, scene, gen: planetGen, pool, tier: tierId, atmo });
+const forest = createForest({ THREE, scene, gen: planetGen, pool, tier: tierId, atmo, near });
 // bridges where roads cross rivers: chosen by the Net Kit, built from the House Kit (js/crossings.js)
 let crossings = null;
 const lines = createLines({ THREE, scene, gen: planetGen, tier: tierId, spacing: finest, crossings: { near: d => crossings?.near(d) || false, roadLevel: d => crossings?.roadLevel(d) ?? null, get version() { return crossings?.version ?? 0; } } });
@@ -454,8 +454,14 @@ function place(stream = true) {
   if (stream && !starting) tm('near', () => near.update(cam, t));          // (the first view: the ground gets every worker)
   { // the crowns' light follows the day where the camera is (bright by day, moonlit by night)
     const cl = Math.hypot(...cam), du = (cam[0] * sunDir.x + cam[1] * sunDir.y + cam[2] * sunDir.z) / cl, day = Math.min(1, Math.max(0, (du + 0.25) / 0.65));
-    near.light(sunDir, 4.4 * day, 1.1 * day + 0.12);
+    near.light(shipView.lights);
+    { // (M7) the ground paints its canopy only past the trees drawn one by one (eased, so it never jumps)
+      const cf = planetMat.uniforms.uCanopyFrom.value, to = near.reach > 0 ? near.reach * 0.92 : 0, k = Math.min(1, 0.04);
+      cf.x += (to - cf.x) * k; cf.y = cf.x + Math.max(150, cf.x * 0.18);
+    }
+
     if (stream && !starting) tm('forest', () => forest.update(cam, sunDir, day, t)); else forest.mesh.visible = false;
+    if (near.probe.on) { const o = forest.probeOverlap(cam, near.probe.owned, t); lodProbe.frames++; lodProbe.clumps += o.drawn; lodProbe.overlap += o.overlap; }
   }
   if (starting) return;                // the first view: only the ground (its patches get the whole machine)
   if (multi) tm('net', () => {
@@ -579,6 +585,7 @@ async function start() {
   warm.add(shipView.group.clone(), pathLine.line.clone(), near.crowns.clone(), forest.warmMesh(), ...lines.materials.map(m => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m)));
   shipView.model?.group.userData.setFlame?.(0, 0);
   warm.add(sky.mesh.clone(), stars.clone(), ...clouds.layers.map(l => l.clone()));
+  if (near.warmMesh) warm.add(near.warmMesh());
   await warmShaders(renderer, warm, { camera, scene, into: ['screen'], shadows: false });
   bar.style.width = '100%';
   starting = false; firstViewMs = performance.now();
@@ -619,7 +626,27 @@ async function settle(timeout = 60000) {
   }
   return false;
 }
+const lodProbe = { frames: 0, clumps: 0, overlap: 0 };
 window.planetEye = {
+  /** (M7) the world plan: its landmarks (named), terrain kinds, a view of one landmark. */
+  landmarks: async () => { await namesReady; return (planetGen.plan?.landmarks || []).map(l => ({ id: l.id, kind: l.kind, name: l.name, dir: l.dir.slice(), h: l.h, terrain: l.terrain })); },
+  flyToLandmark(id, o = {}) { const l = planetGen.plan?.landmarks.find(x => x.id === id); if (!l) return false; this.view(landmarkView(l, o)); return true; },
+  terrainAt: d => planetGen.plan?.terrainAt(d) || null,
+  hourFor: d => hourFor(d),
+  /** The provinces on land: kind and middle (unit dir) — one per terrain kind for pictures. */
+  provinces: () => (planetGen.plan?.provinces || []).map(p => ({ kind: p.kind, dir: p.c.slice(), h: Math.round(planetGen.heightAt(p.c, 200)) })).filter(p => p.h > 30),
+  /** The roads: the highest point of each (a pass) and its tier. */
+  roadPasses: () => pass.roads.map(r => { let best = null; for (let k = 0; k < r.pts.length / 3; k++) { const d = [r.pts[k * 3], r.pts[k * 3 + 1], r.pts[k * 3 + 2]], h = planetGen.heightAt(d, 40); if (!best || h > best.h) best = { h, dir: d, k, n: r.pts.length / 3 }; } return { id: r.id, tier: r.tier, switchbacks: r.switchbacks || 0, ...best, h: Math.round(best.h), terrain: planetGen.plan?.terrainAt(best.dir) || null, next: best.k + 1 < r.pts.length / 3 ? r.pts.slice(best.k * 3 + 3, best.k * 3 + 6) : null }; }),
+  passStats: () => ({ ...pass.stats }),
+  planInfo: () => planetGen.plan ? { seed: planetGen.plan.seed, taste: planetGen.plan.taste, landmarkMs: planetGen.plan.landmarkMs } : null,
+  /** (M7) the tree LOD probe: on / off / reset, and what it counted (js/near.js probeReport + clumps over owned chunks). */
+  treeLod(o = {}) {
+    if (o.reset) { near.probeReset(); lodProbe.frames = lodProbe.clumps = lodProbe.overlap = 0; }
+    if (o.on != null) near.probe.on = o.on;
+    const f = Math.max(1, lodProbe.frames);
+    return { ...near.probeReport(), clumpsPerFrame: Math.round(lodProbe.clumps / f), clumpsOverTreesPerFrame: +(lodProbe.overlap / f).toFixed(1) };
+  },
+
   get ready() { return ready; },
   errors,
   tier: tierId,

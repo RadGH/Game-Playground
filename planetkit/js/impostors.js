@@ -152,7 +152,7 @@ export function createImpostors({ THREE, renderer, tier = 'medium', atmo = {} })
       uAnchor: { value: new THREE.Vector3() }, uTime: { value: 0 }, uFadeLen: { value: 0.8 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
       uSky: { value: new THREE.Color(0.3, 0.4, 0.5) }, uGround: { value: new THREE.Color(0.2, 0.15, 0.1) }, uHemiUp: { value: new THREE.Vector3(0, 1, 0) },
-      uHaze: { value: 1 },
+      uHaze: { value: 1 }, uMipAlpha: { value: 0.22 }, uMipGain: { value: 0 }, uFarLift: { value: 0.8 },
     },
     vertexShader: /* glsl */`
       #include <common>
@@ -161,7 +161,7 @@ export function createImpostors({ THREE, renderer, tier = 'medium', atmo = {} })
       attribute vec3 corner;          // x, y (side: across, up; top: x, z) and which card (0 side, 1 top)
       attribute vec3 aOff, aTint; attribute vec4 aS, aBand; attribute vec2 aFade;
       uniform sampler2D uKinds; uniform vec3 uAnchor; uniform float uTime, uFadeLen;
-      varying vec2 vUv; varying vec3 vTint, vX, vY, vZ, vIns, vTrans; varying float vCard, vW;
+      varying vec2 vUv; varying vec3 vTint, vX, vY, vZ, vIns, vTrans; varying float vCard, vW, vDc;
       void main() {
         // the crossfade (only while a chunk changes tier): each tree goes or comes on its own moment in the fade, by its
         // own number — whole trees, never a screen-space pattern
@@ -173,7 +173,7 @@ export function createImpostors({ THREE, renderer, tier = 'medium', atmo = {} })
         vec3 up = normalize(uAnchor + aOff);
         // a distance band (the far forest's rings): a tree shrinks smoothly to nothing round its own threshold — no on / off
         // flicker when the camera shakes (near trees: the band is everything)
-        float dcam = length(foot);
+        float dcam = length(foot); vDc = dcam;
         float band = smoothstep(aBand.x, aBand.y, dcam) * (1.0 - smoothstep(aBand.z, aBand.w, dcam));
         float grow = smoothstep(aS.w - 0.12, aS.w + 0.12, band * 1.24 - 0.12);
         float s = aS.x * grow;
@@ -211,11 +211,18 @@ export function createImpostors({ THREE, renderer, tier = 'medium', atmo = {} })
       #include <common>
       #include <logdepthbuf_pars_fragment>
       uniform sampler2D uAlb, uNrm;
-      uniform vec3 uSunDir, uSunCol, uSky, uGround, uHemiUp; uniform float uHaze;
-      varying vec2 vUv; varying vec3 vTint, vX, vY, vZ, vIns, vTrans; varying float vCard, vW;
+      uniform vec3 uSunDir, uSunCol, uSky, uGround, uHemiUp; uniform float uHaze, uMipAlpha, uMipGain;
+      varying vec2 vUv; varying vec3 vTint, vX, vY, vZ, vIns, vTrans; varying float vCard, vW, vDc;
+      uniform float uFarLift;
       void main() {
         #include <logdepthbuf_fragment>
         vec4 a = texture2D(uAlb, vUv);
+        // (M7b) far away the picture is read from its small mip levels: their alpha averages the crown with the empty
+        // texels round it, so an alpha test eats a far tree down to a dark core. The alpha is lifted with the mip level
+        // (the crown keeps its size at every distance) and the colour by the light the lost rim took with it
+        vec2 tsz = vec2(textureSize(uAlb, 0)); vec2 ddx = dFdx(vUv * tsz), ddy = dFdy(vUv * tsz);
+        float lod = max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));
+        a.a = min(1.0, a.a * (1.0 + uMipAlpha * lod));
         // a card giving way erodes from its thin edges inwards (no screen-space pattern)
         if (a.a < 1.0 - 0.5 * vW) discard;
         vec4 nn = texture2D(uNrm, vUv);
@@ -228,7 +235,11 @@ export function createImpostors({ THREE, renderer, tier = 'medium', atmo = {} })
         float ndl = max(dot(N, uSunDir), 0.0);
         vec3 irr = uSunCol * ndl + mix(uGround, uSky, 0.5 * dot(N, uHemiUp) + 0.5);
         irr += leaf * uSunCol * 0.22 * (0.55 + 0.45 * dot(N, uSunDir));
-        vec3 col = alb * irr * RECIPROCAL_PI;
+        vec3 col = alb * irr * RECIPROCAL_PI * (1.0 + uMipGain * smoothstep(1.0, 6.0, lod));
+        // (M7b) from ~1 km on a tree is a few pixels whose sunlit rims, glints and backlit leaves the picture cannot
+        // carry: it is lifted towards the brightness of its crown in the sun (the ground beside it is painted the same
+        // way), never near the real trees (no step at the swap)
+        col *= 1.0 + uFarLift * smoothstep(1100.0, 5000.0, vDc);
         col = mix(col, col * vTrans + vIns, uHaze);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>

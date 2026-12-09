@@ -905,21 +905,15 @@ function drawFallen(bark, plan, L, log) {
   cutFace(bark, b.p.clone(), along, b.r, sides, plan, { jag: log ? 0 : 0.9, rng: rr, edge: ringPoints(bark, logRings[logRings.length - 1]) });
   if (log) cutFace(bark, a.p.clone(), along.clone().negate(), a.r, sides, plan, { edge: ringPoints(bark, logRings[0]) });
   else {
-    // the root plate: a disc of earth and roots standing on edge at the foot, roots splaying out of it
-    const R = S.rB * 3.2, c = a.p.clone().addScaledVector(along, -S.rB * 0.3).setY(R * 0.62);
-    const earth = BARK_BASE[S.barkPic] || BARK_BASE.pine, dirt = [0.5 / earth[0] / BARK_GAIN, 0.38 / earth[1] / BARK_GAIN, 0.26 / earth[2] / BARK_GAIN];
-    const nrm = along.clone().negate(), t1 = side.clone(), t2 = UP.clone(), lit = nrm.clone().multiplyScalar(0.45).add(V(0, 0.9, 0)).normalize();   // lit from above on both faces
-    const m = L.sides > 5 ? 12 : 7, ring = [], ctr = bark.v(c.clone().addScaledVector(nrm, -R * 0.15), lit, 0.5, 0.5, dirt.map(x => x * 0.8), 0, 0);
-    for (let s = 0; s <= m; s++) {
-      const ang = (s / m) * TAU, k = 1 + 0.18 * Math.sin(ang * 3 + plan.seed);
-      ring.push(bark.v(c.clone().addScaledVector(t1, Math.cos(ang) * R * k).addScaledVector(t2, Math.sin(ang) * R * 0.62 * k).addScaledVector(nrm, R * 0.1), lit, 0.5, 0.5, dirt, 0, 0));
-    }
-    for (let s = 0; s < m; s++) bark.tri(ring[s], ring[s + 1], ctr);
-    for (let s = 0; s < m; s++) bark.tri(ring[s + 1], ring[s], ctr);   // seen from either side
-    if (L.limbSides) for (let k = 0; k < 6; k++) {
-      const ang = rr() * TAU, from = c.clone().addScaledVector(t1, Math.cos(ang) * R * 0.5).addScaledVector(t2, Math.sin(ang) * R * 0.32);
-      const to = c.clone().addScaledVector(t1, Math.cos(ang) * R * 1.2).addScaledVector(t2, Math.sin(ang) * R * 0.75).addScaledVector(nrm, R * 0.35);
-      tube(bark, [{ p: from, r: S.rB * 0.28, wind: 0, ao: 0.7 }, { p: to, r: S.rB * 0.05, wind: 0, ao: 0.8 }], { sides: 3, tint: barkTint(S), ridge: 0, twist: 0, phase: 0 });
+    // the torn-up foot: bare roots splaying out of the trunk's end (no earth disc — owner 2026-12-09: the flat brown
+    // dirt plate read as a low-poly chunk, "for all fallen trees, no more dirt")
+    const R = S.rB * 2.6, c = a.p.clone().addScaledVector(along, -a.r * 0.2);
+    const nrm = along.clone().negate(), t1 = side.clone(), t2 = UP.clone();
+    if (L.limbSides) for (let k = 0; k < 7; k++) {
+      const ang = (k + rr() * 0.6) / 7 * TAU, from = c.clone().addScaledVector(t1, Math.cos(ang) * a.r * 0.45).addScaledVector(t2, Math.sin(ang) * a.r * 0.45);
+      const mid = c.clone().addScaledVector(t1, Math.cos(ang) * R * 0.55).addScaledVector(t2, Math.sin(ang) * R * 0.4).addScaledVector(nrm, R * 0.12);
+      const to = c.clone().addScaledVector(t1, Math.cos(ang) * R).addScaledVector(t2, Math.sin(ang) * R * 0.7).addScaledVector(nrm, R * 0.3);
+      tube(bark, [{ p: from, r: S.rB * 0.3, wind: 0, ao: 0.7 }, { p: mid, r: S.rB * 0.15, wind: 0, ao: 0.8 }, { p: to, r: S.rB * 0.04, wind: 0, ao: 0.85 }], { sides: 3, tint: barkTint(S), ridge: 0, twist: 0, phase: 0 });
     }
     // broken limbs sticking up and out of the upper half
     const stubs = L.limbSides ? 5 : 2;

@@ -377,7 +377,7 @@ like made of jello … Spruce … 17k triangles … why so dense"*; then *"there
   breathing in still air). Leaves no longer SLIDE in different directions (the jelly look) — each tuft turns a little in
   place; blossom tree and poplar are stiffer and slower.
 - **States and seasons:** js/states.js; bare crowns grow twigs from the same plan (a winter oak is a net of branches, keeping a
-  few brown leaves); stumps with growth rings, broken stumps with splinters, fallen trees with their root plate, logs.
+  few brown leaves); stumps with growth rings, broken stumps with splinters, fallen trees with bare roots torn up at the foot (no earth disc since 2026-12-09), logs.
   Spring = fresh greens and blossom on fruit trees, autumn = each family's own colours (oak copper, birch gold, maple red),
   winter = bare except evergreens. Snow is a shader number (no rebuild).
 - **New species (32):** maple, aspen, larch (golden in autumn, bare in winter), redwood, elder oak (fantasy giant), acacia,

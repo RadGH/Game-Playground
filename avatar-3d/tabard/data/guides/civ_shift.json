@@ -1,0 +1,80 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Plain tier: Undyed linen shift. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Undyed linen shift",
+ "colours": {
+  "linen": "#d6ccb4",
+  "sack": "#8a6a44",
+  "patch": "#7a6a52",
+  "shoe": "#5a3d26",
+  "cord": "#6a5a44"
+ },
+ "legend": {
+  "linen": "undyed greyish-cream linen shift (soft folds)",
+  "sack": "a brown burlap sacking apron",
+  "patch": "darned patches of another faded cloth",
+  "shoe": "plain worn brown leather shoes",
+  "cord": "a drawstring cord at the neck"
+ },
+ "zones": [
+  {
+   "fill": "linen",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower",
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "band": "cord",
+   "part": "torso",
+   "t": [
+    0.95,
+    0.98
+   ]
+  },
+  {
+   "band": "sack",
+   "part": "torso",
+   "t": [
+    -0.1,
+    0.32
+   ],
+   "phi": [
+    -60,
+    60
+   ]
+  },
+  {
+   "band": "sack",
+   "part": "leg_upper",
+   "t": [
+    -0.1,
+    1.1
+   ],
+   "phi": [
+    -70,
+    30
+   ]
+  },
+  {
+   "band": "patch",
+   "part": "leg_lower",
+   "t": [
+    0.2,
+    0.36
+   ],
+   "phi": [
+    100,
+    160
+   ]
+  },
+  {
+   "fill": "shoe",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

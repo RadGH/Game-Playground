@@ -1,0 +1,30 @@
+{
+ "_doc": "Paint-sheet v2 design guide for a prop (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it) — our own layout. Zones pick the prop’s loose pieces (main = the biggest, the band; large = the other big pieces; small = studs; {phi: [a, b]} = big pieces whose middle sits in that angle, 0 = front, + = the wearer’s left). band: z [0..1] of the main piece’s height. edge: a rim of `width` metres round each picked piece.",
+ "name": "Neck kerchief",
+ "colours": {
+  "cotton": "#c9a032",
+  "check": "#a8322a"
+ },
+ "legend": {
+  "cotton": "mustard-yellow cotton (the band and its knotted end)",
+  "check": "a small red check pattern woven in the cotton"
+ },
+ "zones": [
+  {
+   "fill": "cotton",
+   "pieces": "main"
+  },
+  {
+   "band": "check",
+   "pieces": "main",
+   "z": [
+    0.45,
+    0.55
+   ]
+  },
+  {
+   "fill": "cotton",
+   "pieces": "large"
+  }
+ ]
+}

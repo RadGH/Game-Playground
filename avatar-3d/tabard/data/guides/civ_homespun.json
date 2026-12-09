@@ -1,0 +1,123 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Plain tier: Homespun tunic. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Homespun tunic",
+ "colours": {
+  "tunic": "#cdbb92",
+  "patch": "#7a5634",
+  "hemp": "#7d6648",
+  "wrap": "#b4a789",
+  "twine": "#4e4130",
+  "waist": "#5a4a34"
+ },
+ "legend": {
+  "tunic": "undyed oatmeal homespun wool tunic (coarse weave, soft folds)",
+  "patch": "a darned brown wool patch with big stitches",
+  "hemp": "rough mud-brown hemp trousers",
+  "wrap": "faded grey-beige cloth foot-wraps",
+  "twine": "dark twine binding the wraps",
+  "waist": "a plain narrow waistband"
+ },
+ "zones": [
+  {
+   "fill": "hemp",
+   "parts": [
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "fill": "tunic",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower"
+   ]
+  },
+  {
+   "band": "tunic",
+   "part": "leg_upper",
+   "t": [
+    -0.1,
+    0.42
+   ]
+  },
+  {
+   "band": "waist",
+   "part": "torso",
+   "t": [
+    0.28,
+    0.31
+   ]
+  },
+  {
+   "band": "patch",
+   "part": "arm_lower",
+   "t": [
+    0,
+    0.22
+   ],
+   "phi": [
+    40,
+    150
+   ]
+  },
+  {
+   "band": "patch",
+   "part": "torso",
+   "t": [
+    0.1,
+    0.24
+   ],
+   "phi": [
+    -140,
+    -80
+   ]
+  },
+  {
+   "band": "wrap",
+   "part": "leg_lower",
+   "t": [
+    0.55,
+    1.1
+   ]
+  },
+  {
+   "fill": "wrap",
+   "parts": [
+    "foot"
+   ]
+  },
+  {
+   "line": "twine",
+   "part": "leg_lower",
+   "points": [
+    [
+     0.58,
+     -60
+    ],
+    [
+     0.95,
+     60
+    ]
+   ],
+   "width": 0.006,
+   "mirror": true
+  },
+  {
+   "line": "twine",
+   "part": "leg_lower",
+   "points": [
+    [
+     0.58,
+     60
+    ],
+    [
+     0.95,
+     -60
+    ]
+   ],
+   "width": 0.006,
+   "mirror": true
+  }
+ ]
+}

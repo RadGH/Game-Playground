@@ -103,7 +103,9 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
     for (const p of life.people) {
       const h = p.npc.seed ?? 1, sex = (h % 2) ? 'female' : 'male';
       const body = { kind: 'tabard', sex, age: (h % 7) === 0 ? 'old' : 'middle', outfit: 'cloth' };
-      if (W && TD) { const d = dressFor(p.npc, W, TD.items, { sex, tools: false }); if (d.items.length) body.items = d.items; }
+      // O20 (2026-12-08): dressed by wealth too — Tabard's civilian tiers from the resident's role (labourers Plain, villagers
+      // Common with a few a step poorer or richer, elders Common to Fine; trades.json tiers.roles), with the tier's extras
+      if (W && TD) { const d = dressFor(p.npc, W, TD.items, { sex, tools: false, wealth: 'auto' }); if (d.items.length) body.items = d.items; }
       folk.push({ p, npc: { id: p.npc.id, name: 'Townsperson', villager: true, body }, shown: false, facing: p.heading });
     }
   } catch (e) { console.warn('[deepmark] townsfolk', e); }

@@ -1,0 +1,144 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Splendid tier: Fur-trimmed state robe. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Fur-trimmed state robe",
+ "colours": {
+  "brocade": "#8a1f2a",
+  "gold": "#d4a640",
+  "fur": "#f2efe8",
+  "tip": "#1c1a1a",
+  "slipper": "#a8322a"
+ },
+ "legend": {
+  "brocade": "deep crimson silk brocade woven with a small gold pattern",
+  "gold": "a gold-embroidered border",
+  "fur": "white fur trim",
+  "tip": "small black tail-tips dotted in the white fur",
+  "slipper": "red slippers with gold embroidery"
+ },
+ "zones": [
+  {
+   "fill": "brocade",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower",
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "torso",
+   "t": [
+    -0.1,
+    1.2
+   ],
+   "phi": [
+    -14,
+    14
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "torso",
+   "t": [
+    0.93,
+    1.2
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "leg_upper",
+   "t": [
+    -0.1,
+    1.1
+   ],
+   "phi": [
+    -25,
+    -5
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "leg_lower",
+   "t": [
+    -0.1,
+    1.1
+   ],
+   "phi": [
+    -25,
+    -5
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "leg_lower",
+   "t": [
+    0.8,
+    0.95
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "leg_lower",
+   "t": [
+    0.74,
+    0.8
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "arm_lower",
+   "t": [
+    0.75,
+    0.96
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "arm_lower",
+   "t": [
+    0.7,
+    0.75
+   ]
+  },
+  {
+   "rivets": "tip",
+   "part": "torso",
+   "points": [
+    [
+     0.1,
+     0
+    ],
+    [
+     0.9,
+     0
+    ]
+   ],
+   "spacing": 0.08,
+   "r": 0.006
+  },
+  {
+   "rivets": "tip",
+   "part": "leg_lower",
+   "points": [
+    [
+     0.86,
+     -120
+    ],
+    [
+     0.86,
+     120
+    ]
+   ],
+   "spacing": 0.06,
+   "r": 0.006
+  },
+  {
+   "fill": "slipper",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

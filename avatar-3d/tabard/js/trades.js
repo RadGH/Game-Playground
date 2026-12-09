@@ -17,6 +17,16 @@
 // except resident-role lists: an outfit listed for several roles (the everyday tunic, the linen shirt) counts 1 / (how many
 // role lists it is in), so the shared clothes don't crowd a town (P3e, 2026-12-04: the coif + tunic were over-picked). Dresses and gowns go to
 // female bodies only when `sex` is given (a player can still wear anything). Unfinished outfits (wip) are skipped.
+//
+// O20 (2026-12-08) civilian clothing tiers: every outfit has a `tier` (1 Plain, 2 Common, 3 Fine, 4 Rich, 5 Splendid) and a
+// `value`; data/trades.json `tiers` holds the names, wealth words, Schedule Kit job / role -> tier and the extras per tier.
+//   dressFor(npc, W, I, { wealth: 1-5 | 'beggar' | 'merchant' | 'noble' | … | 'auto' })
+// narrows the person's outfits to that tier (a beggar -> Plain, a merchant -> Fine, a noble -> Rich / Splendid); 'auto' takes
+// the tier from their job / resident role (W.tiers.roles), wobbling a step up or down by seed (W.tiers.spread) for residents.
+// Nothing of the tier fits the person (no outfit of that tier for their job / body yet) -> the tier's town and civil
+// clothes for anyone; still nothing -> the nearest tier. Then the tier's extras (W.tiers.extras: hat, neck piece, belt,
+// cape, each by its chance and seed) are added to slots the outfit leaves empty (opts.extras: false = none).
+// → also { tier, value }: the tier dressed at and the summed value of the worn pieces (items.json `value`).
 const ROOT = new URL('../', import.meta.url);
 let TRADES = null;
 export function loadTrades() {
@@ -57,6 +67,25 @@ export function pickWeighted(list, weights, h) {
   return list[list.length - 1];
 }
 
+/** The tier (1-5) a wealth asks for: a number, a word of W.tiers.wealth, or 'auto' (the person's job / role; null = none). */
+export function tierFor(npc, W, wealth) {
+  const TT = W.tiers; if (wealth == null || wealth === false || !TT) return null;
+  if (typeof wealth === 'number') return Math.max(1, Math.min(5, Math.round(wealth)));
+  if (wealth !== 'auto') return TT.wealth[String(wealth).toLowerCase()] ?? null;
+  const byJob = npc.job != null ? TT.roles['job:' + npc.job] : undefined;
+  const base = byJob ?? TT.roles['role:' + npc.role] ?? 2;
+  if (byJob != null) return base;                               // a job dresses at its own tier
+  const seed = npc.seed ?? hashOf(npc.id || npc.name || '');
+  const r = (hashOf(seed, 'wealth') % 1000) / 1000, sp = TT.spread || { down: 0, up: 0 };
+  return Math.max(1, Math.min(5, base + (r < sp.down ? -1 : r > 1 - sp.up ? 1 : 0)));
+}
+/** Every finished town / civil outfit of a tier that fits the body (the tier's pool when the person's own list has none);
+ *  from Rich up the nobles' outfits (category trade) count too: they are what the wealthy wear, not a work uniform. */
+export function tierOutfits(W, tier, { sex = null } = {}) {
+  return Object.keys(W.outfits).filter(id => { const o = W.outfits[id];
+    return o.tier === tier && !o.wip && (o.category === 'town' || o.category === 'civil' || (o.category === 'trade' && tier >= 4)) && (!sex || sex === 'female' || !o.dress); });
+}
+
 /** The outfits that fit a person, best first, and why (weights: how likely each is, when not even). */
 export function outfitsFor(npc, W, { sex = null } = {}) {
   const ok = id => { const o = W.outfits[id]; return o && !o.wip && (!sex || sex === 'female' || !o.dress); };
@@ -87,15 +116,42 @@ export function outfitsFor(npc, W, { sex = null } = {}) {
 export function dressFor(npc, W, I, opts = {}) {
   const seed = npc.seed ?? hashOf(npc.id || npc.name || '');
   const forced = opts.outfit && W.outfits[opts.outfit] && !W.outfits[opts.outfit].wip ? opts.outfit : null;
-  const { list, why, weights } = forced ? { list: [forced], why: 'outfit' } : outfitsFor(npc, W, opts);
-  if (!list.length) return { outfit: null, name: null, colour: null, items: [], why };
+  let { list, why, weights } = forced ? { list: [forced], why: 'outfit' } : outfitsFor(npc, W, opts);
+  // O20: a wealth narrows the list to one tier (see the top of this file)
+  let tier = forced ? W.outfits[forced].tier ?? null : tierFor(npc, W, opts.wealth);
+  if (!forced && tier != null) {
+    const mine = list.filter(id => W.outfits[id].tier === tier);
+    if (mine.length) { weights = weights && mine.map(id => weights[list.indexOf(id)]); list = mine; why += ` tier:${tier}`; }
+    else if (opts.wealth === 'auto' && npc.job && W.dress.jobs[npc.job]?.length) { tier = W.outfits[list[0]]?.tier ?? tier; }   // a job's own clothes win over a guess
+    else {
+      let pool = [];
+      for (const d of [0, -1, 1, -2, 2, -3, 3, -4, 4]) { const t = tier + d; if (t < 1 || t > 5) continue; pool = tierOutfits(W, t, opts); if (pool.length) { tier = t; break; } }
+      if (pool.length) { list = pool; weights = null; why = `tier:${tier}`; }
+    }
+  }
+  if (!list.length) return { outfit: null, name: null, colour: null, items: [], why, tier, value: 0 };
   const id = pickWeighted(list, weights, hashOf(seed, 'outfit')), o = W.outfits[id];
   const cols = opts.colour === false ? [] : (o.colours || []);
   const ci = hashOf(seed, 'colour') % (cols.length + 1);
   const colour = ci < cols.length ? cols[ci] : null;
   const keepHat = o.category === 'trade' || (hashOf(seed, 'hat') % 1000) / 1000 < (opts.hat ?? 0.6);
-  const { items, tool } = outfitItems(id, W, I, { colour, hat: keepHat, tools: opts.tools !== false });
-  return { outfit: id, name: o.name, colour, items, why, tool };
+  const { items, tool } = outfitItems(id, W, I, { colour, hat: keepHat || (tier != null && tier >= 4), tools: opts.tools !== false });
+  if (tier != null && opts.extras !== false) addExtras(items, tier, seed, W, I);
+  const all = I.items || I;
+  return { outfit: id, name: o.name, colour, items, why, tool, tier: tier ?? o.tier ?? null, value: items.reduce((a, x) => a + (all[x]?.value || 0), 0) };
+}
+
+/** O20: the tier's extras (hat, neck piece, belt, cape) into the slots the outfit leaves empty, each by its chance + seed. */
+export function addExtras(items, tier, seed, W, I) {
+  const all = I.items || I, ex = W.tiers?.extras?.[tier]; if (!ex) return items;
+  const taken = new Set(items.map(x => all[x]?.slot));
+  for (const slot of ['head', 'neck', 'belt', 'back']) {
+    if (taken.has(slot) || !ex[slot]?.length) continue;
+    if ((hashOf(seed, 'extra', slot) % 1000) / 1000 >= (ex.chance?.[slot] ?? 0.5)) continue;
+    const ok = ex[slot].filter(x => all[x] && !all[x].wip);
+    if (ok.length) items.push(ok[hashOf(seed, 'pick', slot) % ok.length]);
+  }
+  return items;
 }
 
 /**
@@ -126,5 +182,5 @@ export function outfitItems(id, W, I, { colour = null, hat = true, tools = true 
 
 /** Every Schedule Kit job / role → the outfits it can wear (for the review page and the tests). */
 export function roleTable(W) {
-  return { jobs: W.dress.jobs, roles: W.dress.roles, words: W.dress.words };
+  return { jobs: W.dress.jobs, roles: W.dress.roles, words: W.dress.words, tiers: W.tiers?.roles || {} };
 }

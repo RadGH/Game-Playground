@@ -15,7 +15,7 @@ import { createPreview, lookRows, lookRowHtml, pauseButton } from '../screens/cr
 import { tabardItems } from '../../game/gear.js';
 import { charPreset, bannerOf, displayOfLook } from '../../game/tabard-look.js';
 import { cleanLook } from '../../net/protocol.js';
-import { heroItems, townOutfits, townHats } from '../../game/npc-dress.js';
+import { heroItems, townOutfits, townHats, tierName } from '../../game/npc-dress.js';
 import { loadTrades } from '../../../../../avatar-3d/tabard/js/trades.js';
 import { loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { readTraveller, writeTraveller, withLook } from '../../../../../avatar-3d/tabard/js/preset.js';
@@ -150,14 +150,15 @@ export function open(app, opts = {}) {
   function townRows() {
     if (!T) return [];
     const outfits = townOutfits(T.W);
-    const trade = outfits.filter(o => o.category === 'trade'), town = outfits.filter(o => o.category === 'town');
+    // O20: the everyday clothes by tier (Plain -> Splendid: town + civil outfits), then the trades
+    const trade = outfits.filter(o => o.category === 'trade'), town = outfits.filter(o => o.category !== 'trade');
     const t = st.look.town || { id: (town[0] || outfits[0]).id };
     const o = outfits.find(x => x.id === t.id) || outfits[0];
     const r = (key, label, list, get, set) => ({ key, label, list, get, set, kind: 'step' });
     const put = patch => { st.look.town = { ...t, ...patch }; if (!st.look.town.colour) delete st.look.town.colour; st.look.townOn = true; };
     const colourName = c => T.W.palette?.[c]?.name || c;
     return [
-      r('townOutfit', 'Outfit', [...town, ...trade].map(x => [x.id, x.name]), () => o.id, v => put({ id: v, colour: null })),
+      r('townOutfit', 'Outfit', [...town, ...trade].map(x => [x.id, x.tier && x.category !== 'trade' ? `${tierName(T.W, x.tier)} · ${x.name}` : x.name]), () => o.id, v => put({ id: v, colour: null })),
       r('townColour', 'Colour', [['', 'As made'], ...o.colours.map(c => [c, colourName(c)])], () => t.colour || '', v => put({ colour: v || null })),
       r('townHat', 'Hat', [['own', "The outfit's own"], ['none', 'No hat'], ...townHats(T.W, T.I).map(h => [h.id, h.name])], () => t.hat || 'own', v => put({ hat: v === 'own' ? undefined : v })),
     ];

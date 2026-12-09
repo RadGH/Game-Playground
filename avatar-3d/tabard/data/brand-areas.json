@@ -29,7 +29,10 @@
   "tabard_top_tower": {"fields":[{"face":"+z","box":true,"inset":0.028,"shape":"rect","detail":0.45},{"face":"-z","box":true,"inset":0.028,"shape":"rect","detail":0.45}]},
   "tabard_top_stag": {"fields":[{"face":"+z","box":true,"inset":0.028,"shape":"rect","detail":0.45},{"face":"-z","box":true,"inset":0.028,"shape":"rect","detail":0.45}]},
   "tabard_flaps_tower": {"fields":[{"face":"+z","node":"front","box":true,"inset":0.025,"shape":"pennon","detail":0.45},{"face":"-z","node":"back","box":true,"inset":0.025,"shape":"pennon","detail":0.45}]},
-  "tabard_flaps_stag": {"fields":[{"face":"+z","node":"front","box":true,"inset":0.025,"shape":"pennon","detail":0.45},{"face":"-z","node":"back","box":true,"inset":0.025,"shape":"pennon","detail":0.45}]}
+  "tabard_flaps_stag": {"fields":[{"face":"+z","node":"front","box":true,"inset":0.025,"shape":"pennon","detail":0.45},{"face":"-z","node":"back","box":true,"inset":0.025,"shape":"pennon","detail":0.45}]},
+  "cape_civ_court": {"fields":[{"face":"-z","centre":[0,-0.2],"size":[0.2,0.17],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_civ_ermine": {"fields":[{"face":"-z","centre":[0,-0.2],"size":[0.2,0.17],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_civ_homespun": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]}
  },
  "chest": {
   "hauberk_stonereach": {"shape":"round","male":{"centre":[0,1.33],"size":[0.12,0.12]},"female":{"centre":[0,1.29],"size":[0.1,0.1]},"detail":0.35},

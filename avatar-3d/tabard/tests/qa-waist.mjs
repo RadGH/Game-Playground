@@ -24,7 +24,7 @@ const SHOWS = +(process.env.SHOWS || 0.5), TOL = +(process.env.TOL || 2), MIN_ED
   ROOM_SIDE = +(process.env.ROOM_SIDE || 0.25), ROOM_BACK = +(process.env.ROOM_BACK || 0.6);
 const ITEMS = JSON.parse(readFileSync(new URL('../data/items.json', import.meta.url)));
 const beltOf = s => s.items.find(i => ITEMS.items[i]?.slot === 'belt');
-const sets = Object.entries(ITEMS.sets).filter(([id, s]) => beltOf(s) && !ITEMS.items[beltOf(s)]?.wip && (only === 'all' || only.split(',').includes(id))).map(([id, s]) => ({ id, belt: beltOf(s) }));
+const sets = Object.entries(ITEMS.sets).filter(([id, s]) => !s.wip && beltOf(s) && !ITEMS.items[beltOf(s)]?.wip && (only === 'all' || only.split(',').includes(id))).map(([id, s]) => ({ id, belt: beltOf(s) }));
 const SEAT_FILE = new URL('../data/waist-seat.json', import.meta.url);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 400, height: 400 } });

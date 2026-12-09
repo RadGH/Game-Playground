@@ -2022,8 +2022,11 @@ def build_mesh(pid):
             return w, (f + b_) / 2, (b_ - f) / 2
         pad = spec.get("pad", 0.014); rings = []
         nw = min(0.062, section(cz + 0.11)[0])                     # the neck's half width (the shoulders widen below it)
-        for k, dz in enumerate((0.035, 0.06, 0.085, 0.105)):
-            w, cy_, ry = section(cz + dz); grow = 0.03 * (3 - k) / 3   # the lowest turn sits out on the shoulders
+        # O20 (2026-12-08): build.rings = the band's heights over the collar (default four turns 3.5-10.5 cm), build.grow = how
+        # far the lowest one sits out on the shoulders (default 3 cm): a chain is one thin low band, a fur collar the default
+        hs = spec.get("rings", (0.035, 0.06, 0.085, 0.105)); g0 = spec.get("grow", 0.03); nk = len(hs) - 1
+        for k, dz in enumerate(hs):
+            w, cy_, ry = section(cz + dz); grow = g0 * (nk - k) / max(1, nk)   # the lowest turn sits out on the shoulders
             rings.append([Vector((math.cos(a) * (nw + pad + grow), cy_ + math.sin(a) * (min(ry, 0.07) + pad + grow * 0.6), cz + dz)) for a in [-math.pi / 2 + 2 * math.pi * i / 20 for i in range(20)]])
         th = spec.get("thick", 0.02)
         cyc = sum(p.y for p in rings[0]) / len(rings[0])

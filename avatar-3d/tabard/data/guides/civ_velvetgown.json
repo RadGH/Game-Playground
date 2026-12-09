@@ -1,0 +1,74 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Rich tier: Velvet gown. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Velvet gown",
+ "colours": {
+  "velvet": "#6b2430",
+  "brocade": "#c9962f",
+  "pearl": "#f3efe6",
+  "slipper": "#d4b060"
+ },
+ "legend": {
+  "velvet": "wine-red velvet (deep soft sheen)",
+  "brocade": "gold brocade panel and braid",
+  "pearl": "small white pearls edging the neckline",
+  "slipper": "soft gold silk slippers"
+ },
+ "zones": [
+  {
+   "fill": "velvet",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower",
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "band": "brocade",
+   "part": "torso",
+   "t": [
+    0.35,
+    0.92
+   ],
+   "phi": [
+    -22,
+    22
+   ]
+  },
+  {
+   "band": "pearl",
+   "part": "torso",
+   "t": [
+    0.92,
+    0.95
+   ],
+   "phi": [
+    -65,
+    65
+   ]
+  },
+  {
+   "band": "brocade",
+   "part": "arm_lower",
+   "t": [
+    0.82,
+    0.95
+   ]
+  },
+  {
+   "band": "brocade",
+   "part": "leg_lower",
+   "t": [
+    0.8,
+    0.94
+   ]
+  },
+  {
+   "fill": "slipper",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

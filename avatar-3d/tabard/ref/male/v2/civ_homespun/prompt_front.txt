@@ -1,0 +1,17 @@
+This picture is a model sheet for ONE game character, on a flat light-grey background. It shows the character's 3D body from the FRONT, taken apart so nothing hides anything else: in the middle the body (head, torso and legs) with BOTH ARMS REMOVED at the shoulders, and the two arms on their own beside it, hanging straight down (the character's right arm on the left of the picture, the left arm on the right). Paint it as if painting a statue whose arms were taken off for painting.
+Task: paint this exact model as a finished game texture reference, as if painting directly onto the clay. This is an in-place edit of the picture, not a new drawing.
+The flat colour zones painted on the clay are the DESIGN GUIDE. They say exactly where each material goes, and they are the same on every view, so the finished painting matches from every side. Paint the finished texture OVER them: keep every zone where it is, with the same shape and edges; give each zone its material with painted light, shade, wear and detail:
+  - tunic zones (#cdbb92): undyed oatmeal homespun wool tunic (coarse weave, soft folds)
+  - patch zones (#7a5634): a darned brown wool patch with big stitches
+  - hemp zones (#7d6648): rough mud-brown hemp trousers
+  - wrap zones (#b4a789): faded grey-beige cloth foot-wraps
+  - twine zones (#4e4130): dark twine binding the wraps
+  - waist zones (#5a4a34): a plain narrow waistband
+Areas left as skin or bare clay stay as they are.
+Subject: a poor villager's plain homespun clothes: a loose undyed oatmeal homespun wool tunic to mid-thigh with long sleeves to the wrist, coarse and slightly uneven weave, a darned brown square patch on the left elbow and another on the right hip, a frayed round neckline; rough mud-brown hemp trousers; cloth foot-wraps in faded grey-beige bound criss-cross with dark twine from the ankle to mid-shin over thin leather soles. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs..
+Style: hand-painted stylized character texture style, the same painterly look as a classic hand-painted 2000s MMO: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases and under overlaps, warm earthy colours, bold readable shapes, clear soft cloth folds, chunky stitched seams, big simple buttons, laces and patches; everyday medieval-fantasy town clothes (no armour, no weapons, nothing modern: no zips, no denim, no plastic, no printed text); no photographic detail, no noise, no skin pores, no thin wrinkles, no muscle definition.
+Hard rules (the painting is projected back onto the 3D model, so alignment matters more than anything):
+- Keep every piece EXACTLY where it is: same outline, same size, same position on the sheet. Do not move, resize, turn, join or redraw the pieces; paint on top of them.
+- Paint only inside each piece's outline; nothing sticks out past it. Do not paint arms or hands onto the body, and do not add any piece that is not there (no capes, hoods, helmets, shoulder pads, belts, weapons, shields: those are separate 3D pieces).
+- Even, flat studio lighting; keep the plain flat light-grey background exactly as it is, including the gaps between the pieces; no floor shadow.
+- No text, no labels, no watermark, no extra figures.

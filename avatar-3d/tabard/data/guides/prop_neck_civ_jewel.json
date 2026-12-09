@@ -1,0 +1,32 @@
+{
+ "_doc": "Paint-sheet v2 design guide for a prop (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it) — our own layout. Zones pick the prop’s loose pieces (main = the biggest, the band; large = the other big pieces; small = studs; {phi: [a, b]} = big pieces whose middle sits in that angle, 0 = front, + = the wearer’s left). band: z [0..1] of the main piece’s height. edge: a rim of `width` metres round each picked piece.",
+ "name": "Jewelled chain",
+ "colours": {
+  "gold": "#d9b44a",
+  "ruby": "#b02a3a",
+  "emerald": "#2f8a52"
+ },
+ "legend": {
+  "gold": "polished gold: square chain links all round and the pendant on the hanging end",
+  "ruby": "a small red ruby set in every link",
+  "emerald": "a large green emerald in the pendant with three pearls under it"
+ },
+ "zones": [
+  {
+   "fill": "gold",
+   "pieces": "main"
+  },
+  {
+   "band": "ruby",
+   "pieces": "main",
+   "z": [
+    0.4,
+    0.6
+   ]
+  },
+  {
+   "fill": "gold",
+   "pieces": "large"
+  }
+ ]
+}

@@ -9,7 +9,7 @@
 <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
 </head>
 <body class="tb">
-<!-- Tabard review page. ?tab=dress|sets|banner|factions|compare|crowd  (factions: ?fset=<armour set>&fview=turn|front|back|shield&fclip=)  (banner: ?bview=)  (sets: ?pilot=<set id>&mode=after|both&view=front|side|back|turn)  ?body=male|female  ?set=bare|cloth|leather|plate  ?clip=walk
+<!-- Tabard review page. ?tab=dress|sets|tiers|banner|factions|compare|crowd  (factions: ?fset=<armour set>&fview=turn|front|back|shield&fclip=)  (banner: ?bview=)  (sets: ?pilot=<set id>&mode=after|both&view=front|side|back|turn)  ?body=male|female  ?set=bare|cloth|leather|plate  ?clip=walk
      window.__tabard = { ready, tab, actors, stats(), errors } for tests (tests/tabard.spec.js). -->
 <header class="tb-top">
   <div class="tb-title">
@@ -224,6 +224,38 @@
       <section class="tb-card">
         <h2>Wearing</h2>
         <dl class="tb-stats" id="t-pieces"></dl>
+      </section>
+    </div>
+
+    <!-- Clothing tiers (O20 2026-12-08, js/tiers-page.js): civilian clothes in five tiers, Plain to Splendid, side by side.
+         ?tmode=ladder|tier|outfit ?ttier=1-5 ?tout=<outfit> ?tcol=<colour> ?tbody=male|female ?textras=0 -->
+    <div class="tb-pane" data-pane="tiers">
+      <section class="tb-card">
+        <p class="tb-note" id="ti-about"></p>
+        <div class="tb-chips" id="ti-mode"></div>
+        <details class="tb-acc tb-acc-flat" data-acc="ti-tier">
+          <summary><span class="tb-acc-name">Tier</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body"><div class="tb-chips" id="ti-tier"></div>
+            <div id="ti-body-wrap"><h3 class="tb-sub">Body</h3><div class="tb-chips" id="ti-body"></div></div></div>
+        </details>
+        <details class="tb-acc tb-acc-flat" data-acc="ti-outfits">
+          <summary><span class="tb-acc-name">Outfit</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body"><div class="tb-chips" id="ti-outfits"></div></div>
+        </details>
+      </section>
+      <section class="tb-card" id="ti-colours-card">
+        <h2>Colour</h2>
+        <div class="tb-chips" id="ti-colours"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Extras</h2>
+        <div class="tb-chips" id="ti-extras"></div>
+        <p class="tb-note">Each tier adds its own pieces: a rope belt and a coif for Plain, up to a jewelled chain, a fur-trimmed mantle and a tall jewelled hat for Splendid. Townsfolk dressed by wealth get them by chance.</p>
+      </section>
+      <section class="tb-card">
+        <h2>Wearing</h2>
+        <dl class="tb-stats" id="ti-pieces"></dl>
+        <p class="tb-note" id="ti-counts"></p>
       </section>
     </div>
 

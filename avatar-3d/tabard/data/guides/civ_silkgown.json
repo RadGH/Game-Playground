@@ -1,0 +1,142 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Splendid tier: Embroidered silk gown. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Embroidered silk gown",
+ "colours": {
+  "silk": "#26448a",
+  "gold": "#d4a640",
+  "pearl": "#f3efe6",
+  "gem": "#b02a3a",
+  "fur": "#f2efe8",
+  "slipper": "#d4b060"
+ },
+ "legend": {
+  "silk": "royal blue silk",
+  "gold": "heavy raised gold-thread embroidery",
+  "pearl": "small white pearls",
+  "gem": "small red gem stones",
+  "fur": "soft white fur trim",
+  "slipper": "gold silk slippers"
+ },
+ "zones": [
+  {
+   "fill": "silk",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower",
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "torso",
+   "t": [
+    0.4,
+    0.93
+   ],
+   "phi": [
+    -30,
+    30
+   ]
+  },
+  {
+   "rivets": "pearl",
+   "part": "torso",
+   "points": [
+    [
+     0.45,
+     -30
+    ],
+    [
+     0.9,
+     -30
+    ]
+   ],
+   "spacing": 0.035,
+   "r": 0.006
+  },
+  {
+   "rivets": "pearl",
+   "part": "torso",
+   "points": [
+    [
+     0.45,
+     30
+    ],
+    [
+     0.9,
+     30
+    ]
+   ],
+   "spacing": 0.035,
+   "r": 0.006
+  },
+  {
+   "rivets": "gem",
+   "part": "torso",
+   "points": [
+    [
+     0.45,
+     0
+    ],
+    [
+     0.9,
+     0
+    ]
+   ],
+   "spacing": 0.05,
+   "r": 0.009
+  },
+  {
+   "band": "gold",
+   "part": "torso",
+   "t": [
+    0.92,
+    0.95
+   ],
+   "phi": [
+    -65,
+    65
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "arm_lower",
+   "t": [
+    0.7,
+    0.88
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "arm_lower",
+   "t": [
+    0.88,
+    0.97
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "leg_lower",
+   "t": [
+    0.6,
+    0.85
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "leg_lower",
+   "t": [
+    0.85,
+    0.95
+   ]
+  },
+  {
+   "fill": "slipper",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

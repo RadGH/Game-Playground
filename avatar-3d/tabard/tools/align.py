@@ -20,6 +20,9 @@ body, outfit = sys.argv[1], sys.argv[2]
 if os.path.exists(os.path.join(T, "ref", body, f"{outfit}.v2.json")) and "--old" not in sys.argv:
     # paint-sheet v2 (O8): this painting is baked from its part views (tools/paint2.py align / pick already cut them)
     print(body, outfit, "v2 painting: nothing to align here"); sys.exit(0)
+# O20 (2026-12-08): a painting made by the cheap fal image model (tools/paint.mjs --fal) leaves ref/<body>/<outfit>.fitbox
+# behind, so every later align (bake-outfits.sh, rebuild-body.sh, review-rebake.sh) fits it box to box like paint.mjs did
+if os.path.exists(os.path.join(T, "ref", body, f"{outfit}.fitbox")) and "--fit-box" not in sys.argv: sys.argv.append("--fit-box")
 B = os.path.join(T, "build")
 meta = json.load(open(os.path.join(B, f"{body}_views.json")))
 paint = Image.open(os.path.join(T, "ref", body, f"{outfit}.png")).convert("RGB")

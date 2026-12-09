@@ -1,0 +1,131 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Rich tier: Velvet long coat. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Velvet long coat",
+ "colours": {
+  "velvet": "#26448a",
+  "brocade": "#d4b060",
+  "cream": "#efe3c6",
+  "hose": "#45474c",
+  "shoe": "#1f1c1c",
+  "gilt": "#c9962f"
+ },
+ "legend": {
+  "velvet": "sapphire-blue velvet (deep soft sheen)",
+  "brocade": "gold-and-cream brocade facings and cuffs",
+  "cream": "a cream silk shirt collar",
+  "hose": "dark grey silk hose",
+  "shoe": "soft black leather shoes",
+  "gilt": "big gilt buttons and buckles"
+ },
+ "zones": [
+  {
+   "fill": "hose",
+   "parts": [
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "fill": "velvet",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower"
+   ]
+  },
+  {
+   "band": "velvet",
+   "part": "leg_upper",
+   "t": [
+    -0.1,
+    1
+   ]
+  },
+  {
+   "band": "brocade",
+   "part": "torso",
+   "t": [
+    -0.1,
+    0.95
+   ],
+   "phi": [
+    -26,
+    -8
+   ]
+  },
+  {
+   "band": "brocade",
+   "part": "torso",
+   "t": [
+    -0.1,
+    0.95
+   ],
+   "phi": [
+    8,
+    26
+   ]
+  },
+  {
+   "band": "brocade",
+   "part": "torso",
+   "t": [
+    0.92,
+    1
+   ]
+  },
+  {
+   "band": "cream",
+   "part": "torso",
+   "t": [
+    0.96,
+    1.2
+   ],
+   "phi": [
+    -40,
+    40
+   ]
+  },
+  {
+   "band": "brocade",
+   "part": "leg_upper",
+   "t": [
+    -0.1,
+    1.1
+   ],
+   "phi": [
+    -40,
+    -15
+   ]
+  },
+  {
+   "rivets": "gilt",
+   "part": "torso",
+   "points": [
+    [
+     0.3,
+     0
+    ],
+    [
+     0.88,
+     0
+    ]
+   ],
+   "spacing": 0.06,
+   "r": 0.011
+  },
+  {
+   "band": "brocade",
+   "part": "arm_lower",
+   "t": [
+    0.74,
+    0.95
+   ]
+  },
+  {
+   "fill": "shoe",
+   "parts": [
+    "foot"
+   ]
+  }
+ ]
+}

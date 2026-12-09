@@ -20,7 +20,9 @@
     "brown",
     "charcoal"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "trade_baker": {
    "name": "Baker",
@@ -39,7 +41,9 @@
     "oat",
     "sky"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "trade_cook": {
    "name": "Cook",
@@ -56,7 +60,9 @@
     "moss",
     "teal"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "trade_merchant": {
    "name": "Merchant",
@@ -74,7 +80,9 @@
     "red",
     "forest"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 3,
+   "value": 90
   },
   "trade_noble": {
    "name": "Noble (doublet)",
@@ -93,7 +101,9 @@
     "navy",
     "forest"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 4,
+   "value": 360
   },
   "trade_noblegown": {
    "name": "Noble (gown)",
@@ -114,7 +124,9 @@
     "forest"
    ],
    "made": "painted",
-   "dress": true
+   "dress": true,
+   "tier": 4,
+   "value": 360
   },
   "trade_scholar": {
    "name": "Scholar",
@@ -134,7 +146,9 @@
     "navy",
     "brown"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 3,
+   "value": 90
   },
   "trade_bard": {
    "name": "Bard",
@@ -153,7 +167,9 @@
     "teal",
     "plum"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "trade_sailor": {
    "name": "Sailor",
@@ -173,7 +189,9 @@
     "red",
     "slate"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 1,
+   "value": 6
   },
   "trade_miner": {
    "name": "Miner",
@@ -190,7 +208,9 @@
     "slate",
     "mustard"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 1,
+   "value": 6
   },
   "trade_hunter": {
    "name": "Hunter",
@@ -208,7 +228,9 @@
     "brown",
     "moss"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "trade_guard": {
    "name": "Town guard",
@@ -226,7 +248,9 @@
     "red",
     "forest"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "trade_courier": {
    "name": "Courier",
@@ -243,7 +267,9 @@
     "red",
     "forest"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "trade_beggar": {
    "name": "Vagabond",
@@ -258,7 +284,9 @@
    "colours": [
     "slate"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 1,
+   "value": 6
   },
   "trade_innkeeper": {
    "name": "Innkeeper",
@@ -275,7 +303,9 @@
     "navy"
    ],
    "made": "reskin",
-   "from": "farm_apron"
+   "from": "farm_apron",
+   "tier": 2,
+   "value": 24
   },
   "trade_priest": {
    "name": "Priest",
@@ -293,7 +323,9 @@
     "sky"
    ],
    "made": "reskin",
-   "from": "sunmantle_robe"
+   "from": "sunmantle_robe",
+   "tier": 3,
+   "value": 90
   },
   "trade_monk": {
    "name": "Monk",
@@ -311,7 +343,9 @@
     "oat"
    ],
    "made": "reskin",
-   "from": "pilgrim_robe_wool"
+   "from": "pilgrim_robe_wool",
+   "tier": 1,
+   "value": 6
   },
   "trade_healer": {
    "name": "Herbalist",
@@ -332,7 +366,9 @@
     "plum"
    ],
    "made": "reskin",
-   "from": "farm_smock"
+   "from": "farm_smock",
+   "tier": 2,
+   "value": 24
   },
   "trade_fisher": {
    "name": "Fisher",
@@ -352,7 +388,9 @@
     "forest"
    ],
    "made": "reskin",
-   "from": "farm_sweater"
+   "from": "farm_sweater",
+   "tier": 1,
+   "value": 6
   },
   "trade_woodcutter": {
    "name": "Woodcutter",
@@ -374,7 +412,9 @@
     "mustard"
    ],
    "made": "reskin",
-   "from": "farm_flannel"
+   "from": "farm_flannel",
+   "tier": 1,
+   "value": 6
   },
   "trade_groom": {
    "name": "Stablehand",
@@ -392,7 +432,9 @@
     "slate"
    ],
    "made": "reskin",
-   "from": "farm_braces"
+   "from": "farm_braces",
+   "tier": 1,
+   "value": 6
   },
   "trade_tailor": {
    "name": "Tailor",
@@ -412,7 +454,9 @@
     "navy"
    ],
    "made": "reskin",
-   "from": "farm_waistcoat"
+   "from": "farm_waistcoat",
+   "tier": 3,
+   "value": 90
   },
   "trade_shepherd": {
    "name": "Shepherd",
@@ -433,7 +477,9 @@
     "rust"
    ],
    "made": "reskin",
-   "from": "farm_jerkin"
+   "from": "farm_jerkin",
+   "tier": 1,
+   "value": 6
   },
   "town_tunic": {
    "name": "Belted wool tunic",
@@ -449,7 +495,9 @@
     "denim",
     "mustard"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "town_kirtle": {
    "name": "Laced kirtle",
@@ -466,7 +514,9 @@
     "plum"
    ],
    "made": "painted",
-   "dress": true
+   "dress": true,
+   "tier": 2,
+   "value": 24
   },
   "town_bodice": {
    "name": "Blouse, bodice and skirt",
@@ -481,7 +531,9 @@
     "rose"
    ],
    "made": "painted",
-   "dress": true
+   "dress": true,
+   "tier": 2,
+   "value": 24
   },
   "town_doublet": {
    "name": "Quilted doublet",
@@ -498,7 +550,9 @@
     "red",
     "slate"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 3,
+   "value": 90
   },
   "town_longcoat": {
    "name": "Travelling coat",
@@ -514,7 +568,9 @@
     "forest",
     "charcoal"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 3,
+   "value": 90
   },
   "town_smockdress": {
    "name": "Linen smock dress",
@@ -530,7 +586,9 @@
     "sunflower"
    ],
    "made": "painted",
-   "dress": true
+   "dress": true,
+   "tier": 2,
+   "value": 24
   },
   "town_laced": {
    "name": "Laced shirt and vest",
@@ -548,7 +606,9 @@
     "navy",
     "plum"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 2,
+   "value": 24
   },
   "town_furcoat": {
    "name": "Fur-trimmed winter tunic",
@@ -562,7 +622,9 @@
     "navy",
     "forest"
    ],
-   "made": "painted"
+   "made": "painted",
+   "tier": 3,
+   "value": 90
   },
   "town_linen": {
    "name": "Linen shirt and trousers",
@@ -578,7 +640,9 @@
     "moss"
    ],
    "made": "reskin",
-   "from": "farm_linen"
+   "from": "farm_linen",
+   "tier": 1,
+   "value": 6
   },
   "town_workdress": {
    "name": "Wool work dress",
@@ -595,7 +659,9 @@
    ],
    "made": "reskin",
    "dress": true,
-   "from": "farm_workdress"
+   "from": "farm_workdress",
+   "tier": 1,
+   "value": 6
   },
   "town_feastdress": {
    "name": "Feast-day dress",
@@ -611,7 +677,9 @@
    ],
    "made": "reskin",
    "dress": true,
-   "from": "farm_sunday"
+   "from": "farm_sunday",
+   "tier": 3,
+   "value": 90
   },
   "town_jerkin": {
    "name": "Canvas jerkin",
@@ -625,7 +693,9 @@
     "moss"
    ],
    "made": "reskin",
-   "from": "farm_jerkin"
+   "from": "farm_jerkin",
+   "tier": 1,
+   "value": 6
   },
   "town_robe": {
    "name": "Plain wool robe",
@@ -639,7 +709,9 @@
     "moss"
    ],
    "made": "reskin",
-   "from": "wayfarer_robe"
+   "from": "wayfarer_robe",
+   "tier": 2,
+   "value": 24
   },
   "town_smock": {
    "name": "Gardener's smock",
@@ -655,7 +727,301 @@
     "mustard"
    ],
    "made": "reskin",
+   "from": "farm_smock",
+   "tier": 1,
+   "value": 6
+  },
+  "civ_homespun": {
+   "name": "Homespun tunic",
+   "category": "civil",
+   "set": "civ_homespun",
+   "roles": [
+    "role:labourer",
+    "job:vagabond"
+   ],
+   "colours": [
+    "brown",
+    "slate",
+    "moss"
+   ],
+   "made": "painted",
+   "tier": 1,
+   "value": 6,
+   "round": "civil-2026-12-08"
+  },
+  "civ_shift": {
+   "name": "Undyed linen shift",
+   "category": "civil",
+   "set": "civ_shift",
+   "roles": [
+    "role:labourer",
+    "role:villager"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 1,
+   "value": 6,
+   "round": "civil-2026-12-08",
+   "dress": true,
+   "wip": true
+  },
+  "civ_sackcloth": {
+   "name": "Sackcloth tunic",
+   "category": "civil",
+   "set": "civ_sackcloth",
+   "roles": [
+    "role:labourer",
+    "job:vagabond"
+   ],
+   "colours": [
+    "brown",
+    "slate",
+    "moss"
+   ],
+   "made": "reskin",
+   "tier": 1,
+   "value": 6,
+   "round": "civil-2026-12-08",
+   "from": "trade_beggar"
+  },
+  "civ_plainsmock": {
+   "name": "Undyed smock",
+   "category": "civil",
+   "set": "civ_plainsmock",
+   "roles": [
+    "role:labourer",
+    "role:villager"
+   ],
+   "colours": [
+    "brown",
+    "slate",
+    "charcoal"
+   ],
+   "made": "reskin",
+   "tier": 1,
+   "value": 6,
+   "round": "civil-2026-12-08",
    "from": "farm_smock"
+  },
+  "civ_trimtunic": {
+   "name": "Dyed tunic with a woven trim",
+   "category": "civil",
+   "set": "civ_trimtunic",
+   "roles": [
+    "role:villager",
+    "role:child",
+    "job:farmer"
+   ],
+   "colours": [
+    "moss",
+    "rust",
+    "mustard",
+    "plum"
+   ],
+   "made": "painted",
+   "tier": 2,
+   "value": 24,
+   "round": "civil-2026-12-08"
+  },
+  "civ_wooldress": {
+   "name": "Dyed wool dress",
+   "category": "civil",
+   "set": "civ_wooldress",
+   "roles": [
+    "role:villager",
+    "role:elder",
+    "role:child"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 2,
+   "value": 24,
+   "round": "civil-2026-12-08",
+   "dress": true,
+   "wip": true
+  },
+  "civ_finecoat": {
+   "name": "Buttoned frock coat",
+   "category": "civil",
+   "set": "civ_finecoat",
+   "roles": [
+    "job:shopkeeper",
+    "job:trader",
+    "job:clerk",
+    "role:elder"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 3,
+   "value": 90,
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_embroidered": {
+   "name": "Embroidered shirt and waistcoat",
+   "category": "civil",
+   "set": "civ_embroidered",
+   "roles": [
+    "role:villager",
+    "role:elder",
+    "job:shopkeeper",
+    "job:innkeeper"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 3,
+   "value": 90,
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_finegown": {
+   "name": "Embroidered gown",
+   "category": "civil",
+   "set": "civ_finegown",
+   "roles": [
+    "job:shopkeeper",
+    "role:elder"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 3,
+   "value": 90,
+   "round": "civil-2026-12-08",
+   "dress": true,
+   "wip": true
+  },
+  "civ_brocade": {
+   "name": "Brocade doublet",
+   "category": "civil",
+   "set": "civ_brocade",
+   "roles": [
+    "job:noble",
+    "word:manor",
+    "word:hall",
+    "word:court"
+   ],
+   "colours": [
+    "red",
+    "navy",
+    "plum"
+   ],
+   "made": "painted",
+   "tier": 4,
+   "value": 360,
+   "round": "civil-2026-12-08"
+  },
+  "civ_velvetcoat": {
+   "name": "Velvet long coat",
+   "category": "civil",
+   "set": "civ_velvetcoat",
+   "roles": [
+    "job:noble",
+    "word:manor",
+    "word:guildhall"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 4,
+   "value": 360,
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_velvetgown": {
+   "name": "Velvet gown",
+   "category": "civil",
+   "set": "civ_velvetgown",
+   "roles": [
+    "job:noble",
+    "word:manor",
+    "word:hall",
+    "word:court"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 4,
+   "value": 360,
+   "round": "civil-2026-12-08",
+   "dress": true,
+   "wip": true
+  },
+  "civ_silkdoublet": {
+   "name": "Gold-embroidered silk doublet",
+   "category": "civil",
+   "set": "civ_silkdoublet",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "colours": [
+    "navy",
+    "red",
+    "forest"
+   ],
+   "made": "painted",
+   "tier": 5,
+   "value": 1500,
+   "round": "civil-2026-12-08"
+  },
+  "civ_goldcloth": {
+   "name": "Cloth-of-gold doublet",
+   "category": "civil",
+   "set": "civ_goldcloth",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "colours": [
+    "navy",
+    "forest",
+    "plum"
+   ],
+   "made": "painted",
+   "tier": 5,
+   "value": 1500,
+   "round": "civil-2026-12-08"
+  },
+  "civ_silkgown": {
+   "name": "Embroidered silk gown",
+   "category": "civil",
+   "set": "civ_silkgown",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 5,
+   "value": 1500,
+   "round": "civil-2026-12-08",
+   "dress": true,
+   "wip": true
+  },
+  "civ_staterobe": {
+   "name": "Fur-trimmed state robe",
+   "category": "civil",
+   "set": "civ_staterobe",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "colours": [],
+   "made": "painted",
+   "tier": 5,
+   "value": 1500,
+   "round": "civil-2026-12-08",
+   "wip": true
   }
  },
  "dress": {
@@ -680,7 +1046,8 @@
    ],
    "innkeeper": [
     "trade_cook",
-    "trade_innkeeper"
+    "trade_innkeeper",
+    "civ_embroidered"
    ],
    "merchant": [
     "trade_merchant"
@@ -688,18 +1055,29 @@
    "trader": [
     "trade_merchant",
     "town_doublet",
-    "town_laced"
+    "town_laced",
+    "civ_finecoat"
    ],
    "shopkeeper": [
     "trade_merchant",
     "town_kirtle",
     "town_doublet",
     "town_longcoat",
-    "town_laced"
+    "town_laced",
+    "civ_finecoat",
+    "civ_embroidered",
+    "civ_finegown"
    ],
    "noble": [
     "trade_noble",
-    "trade_noblegown"
+    "trade_noblegown",
+    "civ_brocade",
+    "civ_velvetcoat",
+    "civ_velvetgown",
+    "civ_silkdoublet",
+    "civ_goldcloth",
+    "civ_silkgown",
+    "civ_staterobe"
    ],
    "scholar": [
     "trade_scholar"
@@ -708,7 +1086,8 @@
     "trade_scholar"
    ],
    "clerk": [
-    "trade_scholar"
+    "trade_scholar",
+    "civ_finecoat"
    ],
    "bard": [
     "trade_bard"
@@ -735,7 +1114,9 @@
     "trade_courier"
    ],
    "vagabond": [
-    "trade_beggar"
+    "trade_beggar",
+    "civ_homespun",
+    "civ_sackcloth"
    ],
    "priest": [
     "trade_priest",
@@ -775,7 +1156,14 @@
     "trade_shepherd"
    ],
    "farmer": [
-    "trade_shepherd"
+    "trade_shepherd",
+    "civ_trimtunic"
+   ],
+   "lord": [
+    "civ_silkdoublet",
+    "civ_goldcloth",
+    "civ_silkgown",
+    "civ_staterobe"
    ]
   },
   "words": {
@@ -828,12 +1216,17 @@
    ],
    "manor": [
     "trade_noble",
-    "trade_noblegown"
+    "trade_noblegown",
+    "civ_brocade",
+    "civ_velvetcoat",
+    "civ_velvetgown"
    ],
    "hall": [
     "trade_noble",
     "trade_noblegown",
-    "trade_scholar"
+    "trade_scholar",
+    "civ_brocade",
+    "civ_velvetgown"
    ],
    "keep": [
     "trade_noble",
@@ -841,7 +1234,11 @@
    ],
    "castle": [
     "trade_noble",
-    "trade_noblegown"
+    "trade_noblegown",
+    "civ_silkdoublet",
+    "civ_goldcloth",
+    "civ_silkgown",
+    "civ_staterobe"
    ],
    "noble": [
     "trade_noble",
@@ -1050,6 +1447,25 @@
    ],
    "fold": [
     "trade_shepherd"
+   ],
+   "court": [
+    "civ_brocade",
+    "civ_velvetgown"
+   ],
+   "guildhall": [
+    "civ_velvetcoat"
+   ],
+   "palace": [
+    "civ_silkdoublet",
+    "civ_goldcloth",
+    "civ_silkgown",
+    "civ_staterobe"
+   ],
+   "throne": [
+    "civ_silkdoublet",
+    "civ_goldcloth",
+    "civ_silkgown",
+    "civ_staterobe"
    ]
   },
   "roles": {
@@ -1061,7 +1477,11 @@
     "town_longcoat",
     "town_furcoat",
     "town_workdress",
-    "town_robe"
+    "town_robe",
+    "civ_wooldress",
+    "civ_finecoat",
+    "civ_embroidered",
+    "civ_finegown"
    ],
    "labourer": [
     "trade_miner",
@@ -1074,7 +1494,11 @@
     "town_linen",
     "town_workdress",
     "town_jerkin",
-    "town_smock"
+    "town_smock",
+    "civ_homespun",
+    "civ_shift",
+    "civ_sackcloth",
+    "civ_plainsmock"
    ],
    "villager": [
     "town_tunic",
@@ -1088,7 +1512,12 @@
     "town_linen",
     "town_workdress",
     "town_feastdress",
-    "town_smock"
+    "town_smock",
+    "civ_shift",
+    "civ_plainsmock",
+    "civ_trimtunic",
+    "civ_wooldress",
+    "civ_embroidered"
    ],
    "child": [
     "town_tunic",
@@ -1097,7 +1526,9 @@
     "town_laced",
     "town_linen",
     "town_feastdress",
-    "town_smock"
+    "town_smock",
+    "civ_trimtunic",
+    "civ_wooldress"
    ]
   }
  },
@@ -1165,6 +1596,250 @@
   "charcoal": {
    "name": "Charcoal",
    "hex": "#2e2f33"
+  }
+ },
+ "tiers": {
+  "_doc": "Civilian clothing tiers (Tabard O20, 2026-12-08; tools/civil-wardrobe.mjs writes this key + `tier` / `value` on every outfit). levels: the five tiers (value = a whole outfit, in coins; a piece is its slot's share, items.json `value`). wealth: words a game may pass to js/trades.js dressFor({ wealth }). roles: the tier a Schedule Kit job / resident role usually dresses at (dressFor({ wealth: 'auto' })), wobbling by spread. extras: the pieces dressFor adds by tier (hat, neck, belt, cape; each slot by its chance). vendors: shops that could sell clothes by tier (price = value x markup).",
+  "levels": [
+   {
+    "tier": 1,
+    "id": "plain",
+    "name": "Plain",
+    "value": 6,
+    "look": "Homespun and undyed: patched tunics, rope belts, foot-wraps."
+   },
+   {
+    "tier": 2,
+    "id": "common",
+    "name": "Common",
+    "value": 24,
+    "look": "Dyed wool and linen with a simple woven trim; leather belts and shoes."
+   },
+   {
+    "tier": 3,
+    "id": "fine",
+    "name": "Fine",
+    "value": 90,
+    "look": "Better cloth, embroidered hems, rows of buttons, a silk sash, a feathered hat."
+   },
+   {
+    "tier": 4,
+    "id": "rich",
+    "name": "Rich",
+    "value": 360,
+    "look": "Velvet and brocade, gold trim, slashed sleeves, a gold chain, a short courtly cape."
+   },
+   {
+    "tier": 5,
+    "id": "splendid",
+    "name": "Splendid",
+    "value": 1500,
+    "look": "Silk and heavy gold embroidery, fur trim, gems, chains and tall jewelled hats."
+   }
+  ],
+  "wealth": {
+   "beggar": 1,
+   "poor": 1,
+   "labourer": 1,
+   "plain": 1,
+   "common": 2,
+   "villager": 2,
+   "worker": 2,
+   "artisan": 3,
+   "craftsman": 3,
+   "merchant": 3,
+   "fine": 3,
+   "wealthy": 4,
+   "rich": 4,
+   "noble": 4,
+   "lord": 5,
+   "royal": 5,
+   "splendid": 5
+  },
+  "roles": {
+   "job:vagabond": 1,
+   "job:groom": 1,
+   "job:farmer": 1,
+   "job:fisher": 1,
+   "job:miner": 1,
+   "job:sailor": 1,
+   "job:woodcutter": 1,
+   "job:shepherd": 1,
+   "job:smith": 2,
+   "job:mechanic": 2,
+   "job:carpenter": 2,
+   "job:innkeeper": 2,
+   "job:healer": 2,
+   "job:watch": 2,
+   "job:guard": 2,
+   "job:cook": 2,
+   "job:baker": 2,
+   "job:hunter": 2,
+   "job:courier": 2,
+   "job:bard": 2,
+   "job:clerk": 3,
+   "job:priest": 3,
+   "job:shopkeeper": 3,
+   "job:trader": 3,
+   "job:merchant": 3,
+   "job:scholar": 3,
+   "job:tailor": 3,
+   "job:noble": 4,
+   "job:lord": 5,
+   "role:labourer": 1,
+   "role:villager": 2,
+   "role:child": 2,
+   "role:elder": 2,
+   "role:worker": 2
+  },
+  "spread": {
+   "down": 0.15,
+   "up": 0.2
+  },
+  "extras": {
+   "1": {
+    "head": [
+     "hat_town_coif",
+     "hat_farm_straw",
+     "hood_trade_beggar"
+    ],
+    "belt": [
+     "belt_civ_rope"
+    ],
+    "back": [
+     "cape_civ_homespun"
+    ],
+    "chance": {
+     "head": 0.5,
+     "belt": 0.7,
+     "back": 0.15
+    }
+   },
+   "2": {
+    "head": [
+     "hat_town_headscarf",
+     "hat_town_chaperon",
+     "hat_town_felt_grey",
+     "hood_town_green",
+     "hood_town_russet"
+    ],
+    "neck": [
+     "neck_civ_kerchief"
+    ],
+    "belt": [
+     "belt_farm_leather"
+    ],
+    "back": [
+     "cloak_town_brown",
+     "cloak_town_blue"
+    ],
+    "chance": {
+     "head": 0.5,
+     "neck": 0.25,
+     "belt": 0.6,
+     "back": 0.15
+    }
+   },
+   "3": {
+    "head": [
+     "hat_civ_fine",
+     "hat_town_felt",
+     "hat_trade_merchant"
+    ],
+    "neck": [
+     "neck_civ_kerchief"
+    ],
+    "belt": [
+     "belt_civ_sash"
+    ],
+    "back": [
+     "cloak_town_blue"
+    ],
+    "chance": {
+     "head": 0.6,
+     "neck": 0.15,
+     "belt": 0.7,
+     "back": 0.15
+    }
+   },
+   "4": {
+    "head": [
+     "hat_civ_rich",
+     "hat_trade_noble"
+    ],
+    "neck": [
+     "neck_civ_chain"
+    ],
+    "belt": [
+     "belt_civ_gilt"
+    ],
+    "back": [
+     "cape_civ_court"
+    ],
+    "chance": {
+     "head": 0.75,
+     "neck": 0.7,
+     "belt": 0.8,
+     "back": 0.45
+    }
+   },
+   "5": {
+    "head": [
+     "hat_civ_splendid",
+     "hat_civ_turban"
+    ],
+    "neck": [
+     "neck_civ_jewel",
+     "neck_civ_fur"
+    ],
+    "belt": [
+     "belt_civ_jewelled"
+    ],
+    "back": [
+     "cape_civ_ermine"
+    ],
+    "chance": {
+     "head": 0.85,
+     "neck": 0.95,
+     "belt": 0.9,
+     "back": 0.6
+    }
+   }
+  },
+  "vendors": {
+   "ragpicker": {
+    "name": "Rag-and-bone stall",
+    "tiers": [
+     1
+    ],
+    "markup": 1
+   },
+   "clothier": {
+    "name": "Clothier",
+    "tiers": [
+     1,
+     2,
+     3
+    ],
+    "markup": 1.2
+   },
+   "tailor": {
+    "name": "Tailor",
+    "tiers": [
+     2,
+     3,
+     4
+    ],
+    "markup": 1.35
+   },
+   "courtier": {
+    "name": "Court outfitter",
+    "tiers": [
+     4,
+     5
+    ],
+    "markup": 1.5
+   }
   }
  }
 }

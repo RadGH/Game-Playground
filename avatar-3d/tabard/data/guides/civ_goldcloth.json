@@ -1,0 +1,199 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). Splendid tier: Cloth-of-gold doublet. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.",
+ "name": "Cloth-of-gold doublet",
+ "colours": {
+  "gold": "#d9b44a",
+  "motif": "#8a1f2a",
+  "fur": "#f2efe8",
+  "tip": "#1c1a1a",
+  "pearl": "#f3efe6",
+  "crimson": "#7e1d2a"
+ },
+ "legend": {
+  "gold": "shimmering cloth-of-gold",
+  "motif": "a woven pattern of small dark red pomegranates",
+  "fur": "white fur trim",
+  "tip": "small black tail-tips in the fur",
+  "pearl": "rows of small pearls along the seams",
+  "crimson": "deep crimson silk and leather"
+ },
+ "zones": [
+  {
+   "fill": "crimson",
+   "parts": [
+    "leg_upper",
+    "leg_lower"
+   ]
+  },
+  {
+   "fill": "gold",
+   "parts": [
+    "torso",
+    "arm_upper",
+    "arm_lower"
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "torso",
+   "t": [
+    0.9,
+    1.05
+   ]
+  },
+  {
+   "band": "fur",
+   "part": "torso",
+   "t": [
+    0.28,
+    0.92
+   ],
+   "phi": [
+    -12,
+    12
+   ]
+  },
+  {
+   "rivets": "tip",
+   "part": "torso",
+   "points": [
+    [
+     0.32,
+     0
+    ],
+    [
+     0.88,
+     0
+    ]
+   ],
+   "spacing": 0.08,
+   "r": 0.006
+  },
+  {
+   "rivets": "motif",
+   "part": "torso",
+   "points": [
+    [
+     0.4,
+     -60
+    ],
+    [
+     0.8,
+     -60
+    ]
+   ],
+   "spacing": 0.08,
+   "r": 0.012
+  },
+  {
+   "rivets": "motif",
+   "part": "torso",
+   "points": [
+    [
+     0.4,
+     60
+    ],
+    [
+     0.8,
+     60
+    ]
+   ],
+   "spacing": 0.08,
+   "r": 0.012
+  },
+  {
+   "rivets": "motif",
+   "part": "torso",
+   "points": [
+    [
+     0.4,
+     180
+    ],
+    [
+     0.8,
+     180
+    ]
+   ],
+   "spacing": 0.08,
+   "r": 0.012
+  },
+  {
+   "rivets": "pearl",
+   "part": "torso",
+   "points": [
+    [
+     0.3,
+     -90
+    ],
+    [
+     0.9,
+     -90
+    ]
+   ],
+   "spacing": 0.04,
+   "r": 0.005
+  },
+  {
+   "rivets": "pearl",
+   "part": "torso",
+   "points": [
+    [
+     0.3,
+     90
+    ],
+    [
+     0.9,
+     90
+    ]
+   ],
+   "spacing": 0.04,
+   "r": 0.005
+  },
+  {
+   "line": "crimson",
+   "part": "arm_upper",
+   "points": [
+    [
+     0.12,
+     90
+    ],
+    [
+     0.8,
+     90
+    ]
+   ],
+   "width": 0.016
+  },
+  {
+   "line": "crimson",
+   "part": "arm_upper",
+   "points": [
+    [
+     0.12,
+     0
+    ],
+    [
+     0.8,
+     0
+    ]
+   ],
+   "width": 0.016
+  },
+  {
+   "band": "fur",
+   "part": "arm_lower",
+   "t": [
+    0.84,
+    0.96
+   ]
+  },
+  {
+   "band": "gold",
+   "part": "leg_lower",
+   "t": [
+    0.05,
+    0.16
+   ]
+  }
+ ]
+}

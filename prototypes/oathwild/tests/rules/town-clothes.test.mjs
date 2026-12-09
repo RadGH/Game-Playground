@@ -13,7 +13,7 @@ import { sheetOf } from '../../js/rules/sheet.js';
 import { createCharacter } from '../../js/rules/levels.js';
 import { suggestedSpread } from '../../js/rules/attributes.js';
 import { tabardItems } from '../../js/game/gear.js';
-import { npcClothes, npcPerson, heroItems, townWear, townOutfits, townHats } from '../../js/game/npc-dress.js';
+import { npcClothes, npcPerson, heroItems, townWear, townOutfits, townHats, tierName, clothierStock } from '../../js/game/npc-dress.js';
 import { cleanLook } from '../../js/net/protocol.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -98,4 +98,28 @@ test('the look keeps town clothes clean: ids only, the switch only with an outfi
   assert.ok(!('town' in bad) && !('townOn' in bad));
   assert.ok(!('townOn' in cleanLook({ body: 'male', townOn: true })), 'no switch without an outfit');
   assert.ok(!('townOn' in cleanLook({ body: 'male', town: { id: 'trade_bard' }, townOn: 'yes' })));
+});
+
+// O20 (2026-12-08): Tabard's civilian clothing tiers in the wardrobe, on named people (body.wealth) and in clothes shops
+test('the wardrobe lists every tier, Plain first; finished civil outfits are in it', () => {
+  const list = townOutfits(W);
+  const tiers = list.filter(o => o.category !== 'trade').map(o => o.tier);
+  assert.deepEqual(tiers, [...tiers].sort((a, b) => a - b), 'sorted Plain -> Splendid');
+  for (let t = 1; t <= 5; t++) assert.ok(tierName(W, t), `tier ${t} has a name`);
+  assert.ok(list.some(o => o.category === 'civil'), 'some civil outfit finished');
+  for (const o of list.filter(x => x.category === 'civil')) assert.ok(I.sets[o.id] && !I.sets[o.id].wip, `${o.id} wearable`);
+});
+test('a named person with body.wealth dresses at that tier', () => {
+  const base = { id: 'test_lord', body: { kind: 'tabard', sex: 'male', role: 'villager' } };
+  const outfitOf = items => Object.keys(W.outfits).find(o => I.sets[o]?.items.some(p => items.some(x => x === p || x.startsWith(p + '_')) && slotOf(p) === 'chest'));
+  const poor = npcClothes({ ...base, body: { ...base.body, wealth: 'beggar' } }, W, I), rich = npcClothes({ ...base, body: { ...base.body, wealth: 'noble' } }, W, I);
+  assert.equal(W.outfits[outfitOf(poor)].tier, 1);
+  assert.ok(W.outfits[outfitOf(rich)].tier >= 4);
+});
+test('clothes shops sell their tiers, priced from the outfit value', () => {
+  const rag = clothierStock(W, 'ragpicker'), court = clothierStock(W, 'courtier');
+  assert.ok(rag.length && rag.every(o => o.tier === 1 && o.price >= 1));
+  assert.ok(court.every(o => o.tier >= 4));
+  assert.ok(Math.max(...rag.map(o => o.price)) < Math.min(...clothierStock(W, 'tailor').map(o => o.price)) * 2);
+  assert.deepEqual(clothierStock(W, 'nobody'), []);
 });

@@ -155,7 +155,10 @@ test('face layer: its own mesh in each body file, a clean face texture and the f
 
 test('every prop has a model and a place on both bodies', () => {
   const socks = J('models/props/sockets.json');
+  // O20: a prop still waiting for its painting (every item wearing it is wip, e.g. the queued neck pieces) has no model yet
+  const waiting = id => { const its = Object.values(I.items).filter(it => it.attach === id); return its.length && its.every(it => it.wip); };
   for (const [id, p] of Object.entries(P)) {
+    if (waiting(id) && !existsSync(join(T, 'models', 'props', id + '.glb'))) continue;
     assert.ok(existsSync(join(T, 'models', 'props', id + '.glb')), `prop ${id} has no model`);
     for (const b of BODIES) {
       const s = socks[b][id];
@@ -308,7 +311,7 @@ test('complete sets (G17): every set covers the eight armour slots with pieces o
     'mitts_ironlink', 'chausses_ironlink', 'boots_ironlink', 'robe_mossgrove', 'wraps_mossgrove', 'leggings_mossgrove', 'sandals_mossgrove'];
   for (const id of BASE) assert.ok(I.items[id], `${id}: the old base piece must stay (Oathwild's low-level look)`);
   // faction armour = recoloured copies of a complete set (reskinOf); bare = nothing worn
-  const own = Object.entries(I.sets).filter(([id, s]) => id !== 'bare' && !(s.faction && s.reskinOf) && !['farm', 'trade', 'town'].includes(s.category));   // farm, trade and town outfits are clothes, not armour sets
+  const own = Object.entries(I.sets).filter(([id, s]) => id !== 'bare' && !(s.faction && s.reskinOf) && !['farm', 'trade', 'town', 'civil'].includes(s.category));   // farm, trade, town and civil (O20) outfits are clothes, not armour sets
   assert.ok(own.length >= 31, 'the 16 new sets + Starweaver, Hooded pilgrim + the 13 old presets');
   const users = {};
   for (const [id, s] of own) for (const x of s.items) if (EIGHT.includes(I.items[x]?.slot)) (users[x] ||= []).push(id);

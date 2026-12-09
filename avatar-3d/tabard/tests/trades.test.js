@@ -82,7 +82,8 @@ test('O14a: a job per profession (a game names its people by trade), a hand-pick
   const want = { blacksmith: 'trade_smith', miller: 'trade_baker', cook: 'trade_cook', merchant: 'trade_merchant', scholar: 'trade_scholar', mage: 'trade_scholar', minstrel: 'trade_bard', bard: 'trade_bard', sailor: 'trade_sailor', miner: 'trade_miner', hunter: 'trade_hunter', courier: 'trade_courier', vagabond: 'trade_beggar', monk: 'trade_monk', herbalist: 'trade_healer', fisher: 'trade_fisher', woodcutter: 'trade_woodcutter', stablemaster: 'trade_groom', weaver: 'trade_tailor', tailor: 'trade_tailor', shepherd: 'trade_shepherd' };
   for (const [job, outfit] of Object.entries(want)) assert.equal(dressFor({ id: 'x-' + job, job }, W, I, { sex: 'male' }).outfit, outfit, job);
   // noble: the gown only for a woman
-  for (let i = 0; i < 20; i++) assert.equal(dressFor({ id: 'lord' + i, job: 'noble' }, W, I, { sex: 'male' }).outfit, 'trade_noble');
+  // (O20: the noble's list also holds the Rich / Splendid civil outfits — never a gown on the man)
+  for (let i = 0; i < 20; i++) { const o = dressFor({ id: 'lord' + i, job: 'noble' }, W, I, { sex: 'male' }).outfit; assert.ok(W.outfits[o].tier >= 4 && !W.outfits[o].dress, o); }
   // the same person is the same every time
   assert.deepEqual(dressFor({ id: 'smith_ulla', job: 'smith' }, W, I, { sex: 'female' }), dressFor({ id: 'smith_ulla', job: 'smith' }, W, I, { sex: 'female' }));
   // forced outfit

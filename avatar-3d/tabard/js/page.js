@@ -12,6 +12,7 @@ import { bannerPage } from './banner-page.js';
 import { avatarPage } from './avatar-page.js';
 import { farmPage } from './farm-page.js';
 import { tradesPage } from './trades-page.js';
+import { tiersPage } from './tiers-page.js';
 import { loadTrades, dressFor } from './trades.js';
 import { padNav } from './pad-nav.js';
 import { getTextureFilter, setTextureFilter, trackTextureFilter } from '../../../shared/texfilter.js';
@@ -521,6 +522,8 @@ const AV = avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: 
 const FP = farmPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: fn => { tick = fn; } });
 // town & trades wardrobe (js/trades-page.js; O6)
 const TP = tradesPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: fn => { tick = fn; } });
+// civilian clothing tiers (js/tiers-page.js; O20)
+const TI = tiersPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: fn => { tick = fn; } });
 
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();
@@ -601,7 +604,7 @@ function drawCompare(actors) {
 
 // ------------------------------------------------------------------ crowd
 // ?n=12|24|48  ?outfits=mixed|repeat  ?share=0 (one texture per character, as before 2026-12-03)
-const crowd = { n: +q.get('n') >= 1 && +q.get('n') <= 200 ? Math.round(+q.get('n')) : 24, outfits: ['repeat', 'town'].includes(q.get('outfits')) ? q.get('outfits') : 'mixed' };   // n: any 1-200 by address (the chips offer 12 / 24 / 48; O6 measured 100)
+const crowd = { n: +q.get('n') >= 1 && +q.get('n') <= 200 ? Math.round(+q.get('n')) : 24, outfits: ['repeat', 'town', 'wealth'].includes(q.get('outfits')) ? q.get('outfits') : 'mixed' };   // n: any 1-200 by address (the chips offer 12 / 24 / 48; O6 measured 100)
 TEXTURE_SHARING.on = q.get('share') !== '0';
 // P3b: the crowd with Tabard's far LOD (&lod=low|medium|high or a distance in m, e.g. &lod=8 makes most of it far) and the
 // far capes / hair sway off (&sway=0: still copies, as before) — tests/crowd-measure.mjs --p3b
@@ -616,7 +619,10 @@ async function showCrowd() {
   const pool = Object.entries(D.items.items);
   const n = crowd.n, cols = Math.ceil(Math.sqrt(n * 1.5));
   // 'town' (O6): a Schedule Kit-like roster — one of every job, then residents by the kit's mix — dressed by js/trades.js
-  const W = crowd.outfits === 'town' ? await loadTrades() : null;
+  const W = crowd.outfits === 'town' || crowd.outfits === 'wealth' ? await loadTrades() : null;
+  // 'wealth' (O20): residents dressed by js/trades.js dressFor({ wealth }) — Splendid in the back rows down to Plain in front
+  const WEALTH = crowd.outfits === 'wealth';
+  T.crowdTiers = WEALTH ? {} : null;
   const TOWN_JOBS = ['smith', 'groom', 'carpenter', 'innkeeper', 'healer', 'watch', 'priest', 'clerk', 'farmer', 'shopkeeper', 'trader', 'guard'];
   const TOWN_LOTS = ['Forge', 'Stable', 'Sawmill', 'Inn', 'Herb shop', 'Gate tower', 'Chapel', 'Town hall', 'Farm', 'Bakery', 'Fish stall', 'East gate'];
   const RES = ['villager', 'villager', 'villager', 'villager', 'villager', 'labourer', 'labourer', 'labourer', 'elder', 'elder', 'child', 'child'];
@@ -626,7 +632,11 @@ async function showCrowd() {
     const body = i % 2 ? 'female' : 'male';
     const items = [];
     let look = null;
-    if (W) {
+    if (W && WEALTH) {
+      const tier = 5 - Math.floor(i * 5 / n), d = dressFor({ id: 'w' + i, role: 'villager', seed: 101 + i * 7 }, W, D.items, { sex: body, tools: false, wealth: tier });
+      items.push(...d.items); T.crowdTiers[d.tier] = (T.crowdTiers[d.tier] || 0) + 1;
+      look = { ...defaultLook(body), ...REPEAT_FACE[i % REPEAT_FACE.length], skin: { color: REPEAT_SKIN[(i >> 1) % 2] } };
+    } else if (W) {
       const npc = i < TOWN_JOBS.length * 2 ? { id: 'w' + i, role: 'worker', job: TOWN_JOBS[i % TOWN_JOBS.length], label: TOWN_LOTS[i % TOWN_JOBS.length], seed: 101 + i * 7 } : { id: 'r' + i, role: RES[i % RES.length], seed: 101 + i * 7 };
       items.push(...dressFor(npc, W, D.items, { sex: body, tools: i % 3 === 0 }).items);
       const f = REPEAT_FACE[i % REPEAT_FACE.length];
@@ -656,7 +666,7 @@ async function showCrowd() {
 }
 function drawCrowd(fps) {
   chipsInto($('#r-count'), [12, 24, 48].map(n => [n, `${n} characters`]), id => id === crowd.n, id => { crowd.n = id; showCrowd(); });
-  chipsInto($('#r-outfits'), [['mixed', 'Random outfits'], ['repeat', 'Repeated outfits'], ['town', 'Townsfolk by job']], id => id === crowd.outfits, id => { crowd.outfits = id; showCrowd(); });
+  chipsInto($('#r-outfits'), [['mixed', 'Random outfits'], ['repeat', 'Repeated outfits'], ['town', 'Townsfolk by job'], ['wealth', 'Townsfolk by wealth']], id => id === crowd.outfits, id => { crowd.outfits = id; showCrowd(); });
   chipsInto($('#r-share'), [['on', 'Shared textures'], ['off', 'One texture each']], id => id === (TEXTURE_SHARING.on ? 'on' : 'off'), id => { TEXTURE_SHARING.on = id === 'on'; showCrowd(); });
   let tris = 0, draws = 0; for (const a of T.actors) { const s = a.stats(); tris += s.triangles; draws += s.draws; }
   const sh = sharedTextureStats(), gpuTex = view.renderer.info.memory.textures;
@@ -668,7 +678,7 @@ function drawCrowd(fps) {
 }
 
 // ------------------------------------------------------------------ tabs
-const SHOW = { dress: showDress, sets: showSets, farm: FP.showFarm, trades: TP.showTrades, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd, avatar: AV.showAvatar };
+const SHOW = { dress: showDress, sets: showSets, farm: FP.showFarm, trades: TP.showTrades, tiers: TI.showTiers, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd, avatar: AV.showAvatar };
 async function setTab(tab) {
   T.ready = false; T.tab = tab;
   document.body.classList.toggle('av-on', tab === 'avatar');   // the portrait covers the 3D stage on the Avatar tab
@@ -680,7 +690,7 @@ async function setTab(tab) {
 }
 for (const b of document.querySelectorAll('.tb-tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
 // the other tabs' long lists fold the same way; a header marked data-auto shows the list's chosen tile or chip
-for (const pane of ['sets', 'farm', 'trades', 'banner', 'factions']) {   // open on a wide screen (few lists), folded on a phone
+for (const pane of ['sets', 'farm', 'trades', 'tiers', 'banner', 'factions']) {   // open on a wide screen (few lists), folded on a phone
   const el = document.querySelector(`.tb-pane[data-pane="${pane}"]`);
   wireSections(el, new Set(NARROW.matches ? [] : [...el.querySelectorAll('details.tb-acc[data-acc]')].map(d => d.dataset.acc)), () => {});
 }

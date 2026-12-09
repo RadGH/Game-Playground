@@ -11,6 +11,10 @@
 // The same person gets the same outfit, colour and hat on every visit and for every player: the seed is their id.
 // O14b (2026-12-06): a hero picks a town outfit, a colour and a hat in the wardrobe (look.town = { id, colour, hat }) and
 // shows it with the "Town clothes" switch (look.townOn); the look travels with the hero, so everyone near sees it.
+// O20 (2026-12-08): Tabard's civilian clothing tiers (Plain, Common, Fine, Rich, Splendid; trades.json `tier` / `value` /
+// `tiers`): the wardrobe lists the outfits by tier (the new 'civil' ones included); a named person may carry body.wealth
+// (a tier 1-5 or a word: 'beggar', 'merchant', 'noble', … or 'auto') to dress at that tier; clothierStock() lists what a
+// clothes shop of a kind (trades.json tiers.vendors: ragpicker, clothier, tailor, courtier) could sell, with prices.
 import { dressFor, outfitItems, hashOf } from '../../../../avatar-3d/tabard/js/trades.js';
 
 /** The Schedule Kit-style person trades.js reads for one named person. */
@@ -25,14 +29,27 @@ export function npcClothes(npc, W, I) {
   const b = npc?.body;
   if (!W || !I || !b || b.kind !== 'tabard' || b.wear === 'armour') return null;
   if (!b.job && !b.role && !b.wear) return null;                       // nobody chose: the old outfit (npcs.json body.outfit)
-  const d = dressFor(npcPerson(npc), W, I, { sex: b.sex === 'female' ? 'female' : 'male', tools: false, ...(b.wear ? { outfit: b.wear } : {}) });
+  const d = dressFor(npcPerson(npc), W, I, { sex: b.sex === 'female' ? 'female' : 'male', tools: false, ...(b.wear ? { outfit: b.wear } : {}), ...(b.wealth != null ? { wealth: b.wealth } : {}) });
   return d.items.length ? d.items : null;
 }
 
-/** Every outfit a hero may pick in the wardrobe: professions and town clothes, finished ones only. */
+/** Every outfit a hero may pick in the wardrobe: professions, town clothes and the civilian tiers, finished ones only,
+ *  Plain first and Splendid last (tier 0 = not tiered). */
 export function townOutfits(W) {
-  return Object.entries(W?.outfits || {}).filter(([, o]) => !o.wip && (o.category === 'trade' || o.category === 'town'))
-    .map(([id, o]) => ({ id, name: o.name, category: o.category, colours: o.colours || [], dress: !!o.dress }));
+  return Object.entries(W?.outfits || {}).filter(([, o]) => !o.wip && (o.category === 'trade' || o.category === 'town' || o.category === 'civil'))
+    .map(([id, o]) => ({ id, name: o.name, category: o.category, colours: o.colours || [], dress: !!o.dress, tier: o.tier || 0, value: o.value || 0 }))
+    .sort((a, b) => a.tier - b.tier);
+}
+
+/** A tier's name ('Plain' … 'Splendid'), or '' when the table has no tiers. */
+export function tierName(W, tier) { return W?.tiers?.levels?.[tier - 1]?.name || ''; }
+
+/** What a clothes shop of a kind (W.tiers.vendors: ragpicker, clothier, tailor, courtier) could sell: its tiers' finished
+ *  outfits, cheapest first, priced value x markup (whole coins). [] for an unknown kind. */
+export function clothierStock(W, kind) {
+  const v = W?.tiers?.vendors?.[kind]; if (!v) return [];
+  return townOutfits(W).filter(o => v.tiers.includes(o.tier) && o.category !== 'trade')
+    .map(o => ({ ...o, price: Math.max(1, Math.round(o.value * v.markup)) })).sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
 }
 
 /** Every hat a hero may wear with town clothes: the hats, hoods and caps of the trades and town outfits (no helmets). */

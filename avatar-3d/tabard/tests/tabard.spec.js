@@ -437,3 +437,25 @@ test('town & trades tab: both bodies in a profession outfit, a colour, the role 
   expect(await page.evaluate(() => window.__tabard.actors[0].worn.mainhand || null)).toBe(null);
   expect(errs).toEqual([]);
 });
+
+test('clothing tiers tab (O20): every tier side by side on both bodies, one tier, one outfit in a colour, fits a phone', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URL + '?tab=tiers');
+  await page.waitForFunction(() => window.__tabard.tab === 'tiers' && window.__tabard.ready, null, { timeout: 120_000 });
+  // the ladder: a man and a woman for every tier, Plain first, Splendid last
+  const ladder = await page.evaluate(() => window.__tabard.actors.map(a => [a.cast.tier, a.cast.body]));
+  expect(ladder.length).toBe(10);
+  expect(ladder.map(x => x[0])).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#ti-tier button')].map(b => b.textContent))).toEqual(['Plain', 'Common', 'Fine', 'Rich', 'Splendid']);
+  // one tier on the woman: every one of its finished outfits
+  await page.evaluate(() => window.__tabard.tiersSet({ mode: 'tier', tier: 5, body: 'female' }));
+  const five = await page.evaluate(() => window.__tabard.actors.map(a => a.cast.outfit));
+  expect(five.length).toBeGreaterThanOrEqual(2);
+  // one outfit in a colour, with the tier's extras off: only its own pieces
+  await page.evaluate(() => window.__tabard.tiersSet({ mode: 'outfit', outfit: 'civ_homespun', colour: 'slate', extras: false }));
+  expect(await page.evaluate(() => window.__tabard.actors[0].worn.chest)).toBe('civ_homespun_tunic_slate');
+  expect(await page.evaluate(() => window.__tabard.actors.length)).toBe(2);
+  expect(errs).toEqual([]);
+});

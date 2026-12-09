@@ -5807,7 +5807,9 @@
    "paint": "trade_smith",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_smith_trousers": {
    "slot": "legs",
@@ -5815,7 +5817,9 @@
    "paint": "trade_smith",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_smith_boots": {
    "slot": "feet",
@@ -5823,7 +5827,9 @@
    "paint": "trade_smith",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_smith_apron_brown": {
    "slot": "chest",
@@ -5833,7 +5839,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_smith_apron",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 2,
+   "value": 11
   },
   "trade_smith_trousers_brown": {
    "slot": "legs",
@@ -5843,7 +5851,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_smith_trousers",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 2,
+   "value": 5
   },
   "trade_smith_boots_brown": {
    "slot": "feet",
@@ -5853,7 +5863,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_smith_boots",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 2,
+   "value": 4
   },
   "trade_smith_apron_charcoal": {
    "slot": "chest",
@@ -5863,7 +5875,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_smith_apron",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 2,
+   "value": 11
   },
   "trade_smith_trousers_charcoal": {
    "slot": "legs",
@@ -5873,7 +5887,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_smith_trousers",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 2,
+   "value": 5
   },
   "trade_smith_boots_charcoal": {
    "slot": "feet",
@@ -5883,7 +5899,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_smith_boots",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 2,
+   "value": 4
   },
   "trade_baker_shirt": {
    "slot": "chest",
@@ -5891,7 +5909,9 @@
    "paint": "trade_baker",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_baker_trousers": {
    "slot": "legs",
@@ -5906,7 +5926,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_baker_shoes": {
    "slot": "feet",
@@ -5918,7 +5940,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_baker_shirt_oat": {
    "slot": "chest",
@@ -5928,7 +5952,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_baker_shirt",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 2,
+   "value": 11
   },
   "trade_baker_trousers_oat": {
    "slot": "legs",
@@ -5945,7 +5971,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_baker_trousers",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 2,
+   "value": 5
   },
   "trade_baker_shoes_oat": {
    "slot": "feet",
@@ -5959,7 +5987,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_baker_shoes",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 2,
+   "value": 4
   },
   "trade_baker_shirt_sky": {
    "slot": "chest",
@@ -5969,7 +5999,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_baker_shirt",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 2,
+   "value": 11
   },
   "trade_baker_trousers_sky": {
    "slot": "legs",
@@ -5986,7 +6018,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_baker_trousers",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 2,
+   "value": 5
   },
   "trade_baker_shoes_sky": {
    "slot": "feet",
@@ -6000,7 +6034,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_baker_shoes",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 2,
+   "value": 4
   },
   "trade_cook_tunic": {
    "slot": "chest",
@@ -6008,7 +6044,9 @@
    "paint": "trade_cook",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_cook_apron": {
    "slot": "legs",
@@ -6023,7 +6061,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_cook_shoes": {
    "slot": "feet",
@@ -6035,7 +6075,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_cook_tunic_moss": {
    "slot": "chest",
@@ -6045,7 +6087,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_cook_tunic",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 11
   },
   "trade_cook_apron_moss": {
    "slot": "legs",
@@ -6062,7 +6106,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_cook_apron",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 5
   },
   "trade_cook_shoes_moss": {
    "slot": "feet",
@@ -6076,7 +6122,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_cook_shoes",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 4
   },
   "trade_cook_tunic_teal": {
    "slot": "chest",
@@ -6086,7 +6134,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_cook_tunic",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 11
   },
   "trade_cook_apron_teal": {
    "slot": "legs",
@@ -6103,7 +6153,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_cook_apron",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 5
   },
   "trade_cook_shoes_teal": {
    "slot": "feet",
@@ -6117,7 +6169,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_cook_shoes",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 4
   },
   "trade_merchant_doublet": {
    "slot": "chest",
@@ -6132,7 +6186,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "trade_merchant_hose": {
    "slot": "legs",
@@ -6140,7 +6196,9 @@
    "paint": "trade_merchant",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 20
   },
   "trade_merchant_boots": {
    "slot": "feet",
@@ -6148,7 +6206,9 @@
    "paint": "trade_merchant",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "trade_merchant_doublet_plum": {
    "slot": "chest",
@@ -6165,7 +6225,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_doublet",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 3,
+   "value": 41
   },
   "trade_merchant_hose_plum": {
    "slot": "legs",
@@ -6175,7 +6237,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_hose",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 3,
+   "value": 20
   },
   "trade_merchant_boots_plum": {
    "slot": "feet",
@@ -6185,7 +6249,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_boots",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 3,
+   "value": 14
   },
   "trade_merchant_doublet_red": {
    "slot": "chest",
@@ -6202,7 +6268,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_doublet",
-   "colour": "red"
+   "colour": "red",
+   "tier": 3,
+   "value": 41
   },
   "trade_merchant_hose_red": {
    "slot": "legs",
@@ -6212,7 +6280,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_hose",
-   "colour": "red"
+   "colour": "red",
+   "tier": 3,
+   "value": 20
   },
   "trade_merchant_boots_red": {
    "slot": "feet",
@@ -6222,7 +6292,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_boots",
-   "colour": "red"
+   "colour": "red",
+   "tier": 3,
+   "value": 14
   },
   "trade_merchant_doublet_forest": {
    "slot": "chest",
@@ -6239,7 +6311,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_doublet",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 41
   },
   "trade_merchant_hose_forest": {
    "slot": "legs",
@@ -6249,7 +6323,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_hose",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 20
   },
   "trade_merchant_boots_forest": {
    "slot": "feet",
@@ -6259,7 +6335,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_merchant_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 14
   },
   "trade_noble_doublet": {
    "slot": "chest",
@@ -6274,7 +6352,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 4,
+   "value": 162
   },
   "trade_noble_hose": {
    "slot": "legs",
@@ -6282,7 +6362,9 @@
    "paint": "trade_noble",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 4,
+   "value": 79
   },
   "trade_noble_boots": {
    "slot": "feet",
@@ -6291,7 +6373,9 @@
    "material": "leather",
    "trade": "clothes",
    "tall": true,
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 4,
+   "value": 54
   },
   "trade_noble_doublet_navy": {
    "slot": "chest",
@@ -6308,7 +6392,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_doublet",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 4,
+   "value": 162
   },
   "trade_noble_hose_navy": {
    "slot": "legs",
@@ -6318,7 +6404,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_hose",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 4,
+   "value": 79
   },
   "trade_noble_boots_navy": {
    "slot": "feet",
@@ -6329,7 +6417,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_boots",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 4,
+   "value": 54
   },
   "trade_noble_doublet_forest": {
    "slot": "chest",
@@ -6346,7 +6436,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_doublet",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 4,
+   "value": 162
   },
   "trade_noble_hose_forest": {
    "slot": "legs",
@@ -6356,7 +6448,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_hose",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 4,
+   "value": 79
   },
   "trade_noble_boots_forest": {
    "slot": "feet",
@@ -6367,7 +6461,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 4,
+   "value": 54
   },
   "trade_noble_gown": {
    "slot": "chest",
@@ -6394,7 +6490,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 4,
+   "value": 162
   },
   "trade_noble_slippers": {
    "slot": "feet",
@@ -6406,7 +6504,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 4,
+   "value": 54
   },
   "trade_noble_gown_red": {
    "slot": "chest",
@@ -6435,7 +6535,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_gown",
-   "colour": "red"
+   "colour": "red",
+   "tier": 4,
+   "value": 162
   },
   "trade_noble_slippers_red": {
    "slot": "feet",
@@ -6449,7 +6551,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_slippers",
-   "colour": "red"
+   "colour": "red",
+   "tier": 4,
+   "value": 54
   },
   "trade_noble_gown_plum": {
    "slot": "chest",
@@ -6478,7 +6582,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_gown",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 4,
+   "value": 162
   },
   "trade_noble_slippers_plum": {
    "slot": "feet",
@@ -6492,7 +6598,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_slippers",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 4,
+   "value": 54
   },
   "trade_noble_gown_forest": {
    "slot": "chest",
@@ -6521,7 +6629,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_gown",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 4,
+   "value": 162
   },
   "trade_noble_slippers_forest": {
    "slot": "feet",
@@ -6535,7 +6645,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_noble_slippers",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 4,
+   "value": 54
   },
   "trade_scholar_gown": {
    "slot": "chest",
@@ -6562,7 +6674,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "trade_scholar_shoes": {
    "slot": "feet",
@@ -6574,7 +6688,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "trade_scholar_gown_navy": {
    "slot": "chest",
@@ -6603,7 +6719,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_scholar_gown",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 41
   },
   "trade_scholar_shoes_navy": {
    "slot": "feet",
@@ -6617,7 +6735,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_scholar_shoes",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 14
   },
   "trade_scholar_gown_brown": {
    "slot": "chest",
@@ -6646,7 +6766,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_scholar_gown",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 3,
+   "value": 41
   },
   "trade_scholar_shoes_brown": {
    "slot": "feet",
@@ -6660,7 +6782,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_scholar_shoes",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 3,
+   "value": 14
   },
   "trade_bard_doublet": {
    "slot": "chest",
@@ -6675,7 +6799,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_bard_hose": {
    "slot": "legs",
@@ -6683,7 +6809,9 @@
    "paint": "trade_bard",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_bard_boots": {
    "slot": "feet",
@@ -6691,7 +6819,9 @@
    "paint": "trade_bard",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_bard_doublet_teal": {
    "slot": "chest",
@@ -6708,7 +6838,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_bard_doublet",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 11
   },
   "trade_bard_hose_teal": {
    "slot": "legs",
@@ -6718,7 +6850,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_bard_hose",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 5
   },
   "trade_bard_boots_teal": {
    "slot": "feet",
@@ -6728,7 +6862,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_bard_boots",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 4
   },
   "trade_bard_doublet_plum": {
    "slot": "chest",
@@ -6745,7 +6881,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_bard_doublet",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 11
   },
   "trade_bard_hose_plum": {
    "slot": "legs",
@@ -6755,7 +6893,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_bard_hose",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 5
   },
   "trade_bard_boots_plum": {
    "slot": "feet",
@@ -6765,7 +6905,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_bard_boots",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 4
   },
   "trade_sailor_shirt": {
    "slot": "chest",
@@ -6773,7 +6915,9 @@
    "paint": "trade_sailor",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_sailor_breeches": {
    "slot": "legs",
@@ -6781,7 +6925,9 @@
    "paint": "trade_sailor",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_sailor_shoes": {
    "slot": "feet",
@@ -6789,7 +6935,9 @@
    "paint": "trade_sailor",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_sailor_shirt_red": {
    "slot": "chest",
@@ -6799,7 +6947,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_sailor_shirt",
-   "colour": "red"
+   "colour": "red",
+   "tier": 1,
+   "value": 3
   },
   "trade_sailor_breeches_red": {
    "slot": "legs",
@@ -6809,7 +6959,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_sailor_breeches",
-   "colour": "red"
+   "colour": "red",
+   "tier": 1,
+   "value": 1
   },
   "trade_sailor_shoes_red": {
    "slot": "feet",
@@ -6819,7 +6971,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_sailor_shoes",
-   "colour": "red"
+   "colour": "red",
+   "tier": 1,
+   "value": 1
   },
   "trade_sailor_shirt_slate": {
    "slot": "chest",
@@ -6829,7 +6983,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_sailor_shirt",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 3
   },
   "trade_sailor_breeches_slate": {
    "slot": "legs",
@@ -6839,7 +6995,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_sailor_breeches",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_sailor_shoes_slate": {
    "slot": "feet",
@@ -6849,7 +7007,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_sailor_shoes",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_tunic": {
    "slot": "chest",
@@ -6864,7 +7024,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_miner_gloves": {
    "slot": "hands",
@@ -6876,7 +7038,9 @@
     "hand_l",
     "hand_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_trousers": {
    "slot": "legs",
@@ -6884,7 +7048,9 @@
    "paint": "trade_miner",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_boots": {
    "slot": "feet",
@@ -6892,7 +7058,9 @@
    "paint": "trade_miner",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_tunic_slate": {
    "slot": "chest",
@@ -6909,7 +7077,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_tunic",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 3
   },
   "trade_miner_gloves_slate": {
    "slot": "hands",
@@ -6923,7 +7093,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_gloves",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_trousers_slate": {
    "slot": "legs",
@@ -6933,7 +7105,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_trousers",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_boots_slate": {
    "slot": "feet",
@@ -6943,7 +7117,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_boots",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_tunic_mustard": {
    "slot": "chest",
@@ -6960,7 +7136,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_tunic",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 3
   },
   "trade_miner_gloves_mustard": {
    "slot": "hands",
@@ -6974,7 +7152,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_gloves",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_trousers_mustard": {
    "slot": "legs",
@@ -6984,7 +7164,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_trousers",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 1
   },
   "trade_miner_boots_mustard": {
    "slot": "feet",
@@ -6994,7 +7176,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_miner_boots",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 1
   },
   "trade_hunter_jerkin": {
    "slot": "chest",
@@ -7009,7 +7193,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_hunter_trousers": {
    "slot": "legs",
@@ -7017,7 +7203,9 @@
    "paint": "trade_hunter",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_hunter_boots": {
    "slot": "feet",
@@ -7026,7 +7214,9 @@
    "material": "leather",
    "trade": "clothes",
    "tall": true,
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_hunter_jerkin_brown": {
    "slot": "chest",
@@ -7043,7 +7233,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_hunter_jerkin",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 2,
+   "value": 11
   },
   "trade_hunter_trousers_brown": {
    "slot": "legs",
@@ -7053,7 +7245,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_hunter_trousers",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 2,
+   "value": 5
   },
   "trade_hunter_boots_brown": {
    "slot": "feet",
@@ -7064,7 +7258,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_hunter_boots",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 2,
+   "value": 4
   },
   "trade_hunter_jerkin_moss": {
    "slot": "chest",
@@ -7081,7 +7277,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_hunter_jerkin",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 11
   },
   "trade_hunter_trousers_moss": {
    "slot": "legs",
@@ -7091,7 +7289,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_hunter_trousers",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 5
   },
   "trade_hunter_boots_moss": {
    "slot": "feet",
@@ -7102,7 +7302,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_hunter_boots",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 4
   },
   "trade_guard_gambeson": {
    "slot": "chest",
@@ -7117,7 +7319,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_guard_gloves": {
    "slot": "hands",
@@ -7129,7 +7333,9 @@
     "hand_l",
     "hand_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 1
   },
   "trade_guard_trousers": {
    "slot": "legs",
@@ -7137,7 +7343,9 @@
    "paint": "trade_guard",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_guard_boots": {
    "slot": "feet",
@@ -7146,7 +7354,9 @@
    "material": "leather",
    "trade": "clothes",
    "tall": true,
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_guard_gambeson_red": {
    "slot": "chest",
@@ -7163,7 +7373,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_gambeson",
-   "colour": "red"
+   "colour": "red",
+   "tier": 2,
+   "value": 11
   },
   "trade_guard_gloves_red": {
    "slot": "hands",
@@ -7177,7 +7389,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_gloves",
-   "colour": "red"
+   "colour": "red",
+   "tier": 2,
+   "value": 1
   },
   "trade_guard_trousers_red": {
    "slot": "legs",
@@ -7187,7 +7401,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_trousers",
-   "colour": "red"
+   "colour": "red",
+   "tier": 2,
+   "value": 5
   },
   "trade_guard_boots_red": {
    "slot": "feet",
@@ -7198,7 +7414,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_boots",
-   "colour": "red"
+   "colour": "red",
+   "tier": 2,
+   "value": 4
   },
   "trade_guard_gambeson_forest": {
    "slot": "chest",
@@ -7215,7 +7433,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_gambeson",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 11
   },
   "trade_guard_gloves_forest": {
    "slot": "hands",
@@ -7229,7 +7449,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_gloves",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 1
   },
   "trade_guard_trousers_forest": {
    "slot": "legs",
@@ -7239,7 +7461,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_trousers",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 5
   },
   "trade_guard_boots_forest": {
    "slot": "feet",
@@ -7250,7 +7474,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_guard_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 4
   },
   "trade_courier_tunic": {
    "slot": "chest",
@@ -7265,7 +7491,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_courier_trousers": {
    "slot": "legs",
@@ -7273,7 +7501,9 @@
    "paint": "trade_courier",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_courier_boots": {
    "slot": "feet",
@@ -7282,7 +7512,9 @@
    "material": "leather",
    "trade": "clothes",
    "tall": true,
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_courier_tunic_red": {
    "slot": "chest",
@@ -7299,7 +7531,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_courier_tunic",
-   "colour": "red"
+   "colour": "red",
+   "tier": 2,
+   "value": 11
   },
   "trade_courier_trousers_red": {
    "slot": "legs",
@@ -7309,7 +7543,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_courier_trousers",
-   "colour": "red"
+   "colour": "red",
+   "tier": 2,
+   "value": 5
   },
   "trade_courier_boots_red": {
    "slot": "feet",
@@ -7320,7 +7556,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_courier_boots",
-   "colour": "red"
+   "colour": "red",
+   "tier": 2,
+   "value": 4
   },
   "trade_courier_tunic_forest": {
    "slot": "chest",
@@ -7337,7 +7575,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_courier_tunic",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 11
   },
   "trade_courier_trousers_forest": {
    "slot": "legs",
@@ -7347,7 +7587,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_courier_trousers",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 5
   },
   "trade_courier_boots_forest": {
    "slot": "feet",
@@ -7358,7 +7600,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "trade_courier_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 4
   },
   "trade_beggar_tunic": {
    "slot": "chest",
@@ -7373,7 +7617,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_beggar_trousers": {
    "slot": "legs",
@@ -7381,7 +7627,9 @@
    "paint": "trade_beggar",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_beggar_wraps": {
    "slot": "feet",
@@ -7390,7 +7638,9 @@
    "material": "leather",
    "trade": "clothes",
    "round": "trades-2026-12-04",
-   "toes": true
+   "toes": true,
+   "tier": 1,
+   "value": 1
   },
   "trade_beggar_tunic_slate": {
    "slot": "chest",
@@ -7407,7 +7657,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_beggar_tunic",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 3
   },
   "trade_beggar_trousers_slate": {
    "slot": "legs",
@@ -7417,7 +7669,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_beggar_trousers",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_beggar_wraps_slate": {
    "slot": "feet",
@@ -7428,7 +7682,9 @@
    "round": "trades-2026-12-04",
    "reskinOf": "trade_beggar_wraps",
    "colour": "slate",
-   "toes": true
+   "toes": true,
+   "tier": 1,
+   "value": 1
   },
   "trade_innkeeper_apron": {
    "slot": "chest",
@@ -7436,7 +7692,9 @@
    "paint": "trade_innkeeper",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_innkeeper_trousers": {
    "slot": "legs",
@@ -7444,7 +7702,9 @@
    "paint": "trade_innkeeper",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_innkeeper_boots": {
    "slot": "feet",
@@ -7452,7 +7712,9 @@
    "paint": "trade_innkeeper",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_innkeeper_apron_forest": {
    "slot": "chest",
@@ -7462,7 +7724,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_innkeeper_apron",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 11
   },
   "trade_innkeeper_trousers_forest": {
    "slot": "legs",
@@ -7472,7 +7736,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_innkeeper_trousers",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 5
   },
   "trade_innkeeper_boots_forest": {
    "slot": "feet",
@@ -7482,7 +7748,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_innkeeper_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 4
   },
   "trade_innkeeper_apron_navy": {
    "slot": "chest",
@@ -7492,7 +7760,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_innkeeper_apron",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 11
   },
   "trade_innkeeper_trousers_navy": {
    "slot": "legs",
@@ -7502,7 +7772,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_innkeeper_trousers",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 5
   },
   "trade_innkeeper_boots_navy": {
    "slot": "feet",
@@ -7512,7 +7784,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_innkeeper_boots",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 4
   },
   "trade_priest_robe": {
    "slot": "chest",
@@ -7527,7 +7801,9 @@
     "bootcuff_l",
     "bootcuff_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "trade_priest_hands": {
    "slot": "hands",
@@ -7535,7 +7811,9 @@
    "paint": "trade_priest_legs",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 5
   },
   "trade_priest_legs": {
    "slot": "legs",
@@ -7543,7 +7821,9 @@
    "paint": "trade_priest_legs",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 20
   },
   "trade_priest_shoes": {
    "slot": "feet",
@@ -7551,7 +7831,9 @@
    "paint": "trade_priest_legs",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "trade_priest_robe_plum": {
    "slot": "chest",
@@ -7568,7 +7850,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_robe",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 3,
+   "value": 41
   },
   "trade_priest_hands_plum": {
    "slot": "hands",
@@ -7578,7 +7862,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_hands",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 3,
+   "value": 5
   },
   "trade_priest_legs_plum": {
    "slot": "legs",
@@ -7588,7 +7874,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_legs",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 3,
+   "value": 20
   },
   "trade_priest_shoes_plum": {
    "slot": "feet",
@@ -7598,7 +7886,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_shoes",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 3,
+   "value": 14
   },
   "trade_priest_robe_sky": {
    "slot": "chest",
@@ -7615,7 +7905,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_robe",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 3,
+   "value": 41
   },
   "trade_priest_hands_sky": {
    "slot": "hands",
@@ -7625,7 +7917,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_hands",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 3,
+   "value": 5
   },
   "trade_priest_legs_sky": {
    "slot": "legs",
@@ -7635,7 +7929,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_legs",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 3,
+   "value": 20
   },
   "trade_priest_shoes_sky": {
    "slot": "feet",
@@ -7645,7 +7941,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_priest_shoes",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 3,
+   "value": 14
   },
   "trade_monk_robe": {
    "slot": "chest",
@@ -7660,7 +7958,9 @@
     "bootcuff_l",
     "bootcuff_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_monk_hands": {
    "slot": "hands",
@@ -7668,7 +7968,9 @@
    "paint": "trade_monk_legs",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_legs": {
    "slot": "legs",
@@ -7676,7 +7978,9 @@
    "paint": "trade_monk_legs",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_shoes": {
    "slot": "feet",
@@ -7685,7 +7989,9 @@
    "material": "leather",
    "trade": "clothes",
    "round": "trades-2026-12-04",
-   "toes": true
+   "toes": true,
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_robe_charcoal": {
    "slot": "chest",
@@ -7702,7 +8008,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_robe",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 1,
+   "value": 3
   },
   "trade_monk_hands_charcoal": {
    "slot": "hands",
@@ -7712,7 +8020,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_hands",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_legs_charcoal": {
    "slot": "legs",
@@ -7722,7 +8032,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_legs",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_shoes_charcoal": {
    "slot": "feet",
@@ -7733,7 +8045,9 @@
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_shoes",
    "colour": "charcoal",
-   "toes": true
+   "toes": true,
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_robe_oat": {
    "slot": "chest",
@@ -7750,7 +8064,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_robe",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 1,
+   "value": 3
   },
   "trade_monk_hands_oat": {
    "slot": "hands",
@@ -7760,7 +8076,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_hands",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_legs_oat": {
    "slot": "legs",
@@ -7770,7 +8088,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_legs",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 1,
+   "value": 1
   },
   "trade_monk_shoes_oat": {
    "slot": "feet",
@@ -7781,7 +8101,9 @@
    "round": "trades-2026-12-04",
    "reskinOf": "trade_monk_shoes",
    "colour": "oat",
-   "toes": true
+   "toes": true,
+   "tier": 1,
+   "value": 1
   },
   "trade_healer_smock": {
    "slot": "chest",
@@ -7796,7 +8118,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "trade_healer_gloves": {
    "slot": "hands",
@@ -7808,7 +8132,9 @@
     "hand_l",
     "hand_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 1
   },
   "trade_healer_trousers": {
    "slot": "legs",
@@ -7816,7 +8142,9 @@
    "paint": "trade_healer",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "trade_healer_boots": {
    "slot": "feet",
@@ -7824,7 +8152,9 @@
    "paint": "trade_healer",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "trade_healer_smock_teal": {
    "slot": "chest",
@@ -7841,7 +8171,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_smock",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 11
   },
   "trade_healer_gloves_teal": {
    "slot": "hands",
@@ -7855,7 +8187,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_gloves",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 1
   },
   "trade_healer_trousers_teal": {
    "slot": "legs",
@@ -7865,7 +8199,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_trousers",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 5
   },
   "trade_healer_boots_teal": {
    "slot": "feet",
@@ -7875,7 +8211,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_boots",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 2,
+   "value": 4
   },
   "trade_healer_smock_plum": {
    "slot": "chest",
@@ -7892,7 +8230,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_smock",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 11
   },
   "trade_healer_gloves_plum": {
    "slot": "hands",
@@ -7906,7 +8246,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_gloves",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 1
   },
   "trade_healer_trousers_plum": {
    "slot": "legs",
@@ -7916,7 +8258,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_trousers",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 5
   },
   "trade_healer_boots_plum": {
    "slot": "feet",
@@ -7926,7 +8270,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_healer_boots",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 4
   },
   "trade_fisher_sweater": {
    "slot": "chest",
@@ -7941,7 +8287,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_fisher_trousers": {
    "slot": "legs",
@@ -7949,7 +8297,9 @@
    "paint": "trade_fisher",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_fisher_boots": {
    "slot": "feet",
@@ -7957,7 +8307,9 @@
    "paint": "trade_fisher",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_fisher_sweater_oat": {
    "slot": "chest",
@@ -7974,7 +8326,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_fisher_sweater",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 1,
+   "value": 3
   },
   "trade_fisher_trousers_oat": {
    "slot": "legs",
@@ -7984,7 +8338,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_fisher_trousers",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 1,
+   "value": 1
   },
   "trade_fisher_boots_oat": {
    "slot": "feet",
@@ -7994,7 +8350,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_fisher_boots",
-   "colour": "oat"
+   "colour": "oat",
+   "tier": 1,
+   "value": 1
   },
   "trade_fisher_sweater_forest": {
    "slot": "chest",
@@ -8011,7 +8369,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_fisher_sweater",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 1,
+   "value": 3
   },
   "trade_fisher_trousers_forest": {
    "slot": "legs",
@@ -8021,7 +8381,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_fisher_trousers",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 1,
+   "value": 1
   },
   "trade_fisher_boots_forest": {
    "slot": "feet",
@@ -8031,7 +8393,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_fisher_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 1,
+   "value": 1
   },
   "trade_woodcutter_shirt": {
    "slot": "chest",
@@ -8046,7 +8410,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_woodcutter_trousers": {
    "slot": "legs",
@@ -8054,7 +8420,9 @@
    "paint": "trade_woodcutter",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_woodcutter_boots": {
    "slot": "feet",
@@ -8062,7 +8430,9 @@
    "paint": "trade_woodcutter",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_woodcutter_shirt_red": {
    "slot": "chest",
@@ -8079,7 +8449,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_woodcutter_shirt",
-   "colour": "red"
+   "colour": "red",
+   "tier": 1,
+   "value": 3
   },
   "trade_woodcutter_trousers_red": {
    "slot": "legs",
@@ -8089,7 +8461,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_woodcutter_trousers",
-   "colour": "red"
+   "colour": "red",
+   "tier": 1,
+   "value": 1
   },
   "trade_woodcutter_boots_red": {
    "slot": "feet",
@@ -8099,7 +8473,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_woodcutter_boots",
-   "colour": "red"
+   "colour": "red",
+   "tier": 1,
+   "value": 1
   },
   "trade_woodcutter_shirt_mustard": {
    "slot": "chest",
@@ -8116,7 +8492,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_woodcutter_shirt",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 3
   },
   "trade_woodcutter_trousers_mustard": {
    "slot": "legs",
@@ -8126,7 +8504,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_woodcutter_trousers",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 1
   },
   "trade_woodcutter_boots_mustard": {
    "slot": "feet",
@@ -8136,7 +8516,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_woodcutter_boots",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 1
   },
   "trade_groom_shirt": {
    "slot": "chest",
@@ -8144,7 +8526,9 @@
    "paint": "trade_groom",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_groom_trousers": {
    "slot": "legs",
@@ -8152,7 +8536,9 @@
    "paint": "trade_groom",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_groom_boots": {
    "slot": "feet",
@@ -8160,7 +8546,9 @@
    "paint": "trade_groom",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_groom_shirt_brown": {
    "slot": "chest",
@@ -8170,7 +8558,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_groom_shirt",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 1,
+   "value": 3
   },
   "trade_groom_trousers_brown": {
    "slot": "legs",
@@ -8180,7 +8570,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_groom_trousers",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 1,
+   "value": 1
   },
   "trade_groom_boots_brown": {
    "slot": "feet",
@@ -8190,7 +8582,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_groom_boots",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 1,
+   "value": 1
   },
   "trade_groom_shirt_slate": {
    "slot": "chest",
@@ -8200,7 +8594,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_groom_shirt",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 3
   },
   "trade_groom_trousers_slate": {
    "slot": "legs",
@@ -8210,7 +8606,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_groom_trousers",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_groom_boots_slate": {
    "slot": "feet",
@@ -8220,7 +8618,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_groom_boots",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "trade_tailor_waistcoat": {
    "slot": "chest",
@@ -8228,7 +8628,9 @@
    "paint": "trade_tailor",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "trade_tailor_trousers": {
    "slot": "legs",
@@ -8243,7 +8645,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 20
   },
   "trade_tailor_shoes": {
    "slot": "feet",
@@ -8255,7 +8659,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "trade_tailor_waistcoat_teal": {
    "slot": "chest",
@@ -8265,7 +8671,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_tailor_waistcoat",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 41
   },
   "trade_tailor_trousers_teal": {
    "slot": "legs",
@@ -8282,7 +8690,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_tailor_trousers",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 20
   },
   "trade_tailor_shoes_teal": {
    "slot": "feet",
@@ -8296,7 +8706,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_tailor_shoes",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 14
   },
   "trade_tailor_waistcoat_navy": {
    "slot": "chest",
@@ -8306,7 +8718,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_tailor_waistcoat",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 41
   },
   "trade_tailor_trousers_navy": {
    "slot": "legs",
@@ -8323,7 +8737,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_tailor_trousers",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 20
   },
   "trade_tailor_shoes_navy": {
    "slot": "feet",
@@ -8337,7 +8753,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_tailor_shoes",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 14
   },
   "trade_shepherd_jerkin": {
    "slot": "chest",
@@ -8352,7 +8770,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "trade_shepherd_gloves": {
    "slot": "hands",
@@ -8364,7 +8784,9 @@
     "hand_l",
     "hand_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_trousers": {
    "slot": "legs",
@@ -8372,7 +8794,9 @@
    "paint": "trade_shepherd",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_boots": {
    "slot": "feet",
@@ -8380,7 +8804,9 @@
    "paint": "trade_shepherd",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_jerkin_moss": {
    "slot": "chest",
@@ -8397,7 +8823,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_jerkin",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 3
   },
   "trade_shepherd_gloves_moss": {
    "slot": "hands",
@@ -8411,7 +8839,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_gloves",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_trousers_moss": {
    "slot": "legs",
@@ -8421,7 +8851,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_trousers",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_boots_moss": {
    "slot": "feet",
@@ -8431,7 +8863,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_boots",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_jerkin_rust": {
    "slot": "chest",
@@ -8448,7 +8882,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_jerkin",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 1,
+   "value": 3
   },
   "trade_shepherd_gloves_rust": {
    "slot": "hands",
@@ -8462,7 +8898,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_gloves",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_trousers_rust": {
    "slot": "legs",
@@ -8472,7 +8910,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_trousers",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 1,
+   "value": 1
   },
   "trade_shepherd_boots_rust": {
    "slot": "feet",
@@ -8482,7 +8922,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "trade_shepherd_boots",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 1,
+   "value": 1
   },
   "town_tunic": {
    "slot": "chest",
@@ -8497,7 +8939,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "town_tunic_hose": {
    "slot": "legs",
@@ -8512,7 +8956,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "town_turnshoes": {
    "slot": "feet",
@@ -8524,7 +8970,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "town_tunic_rust": {
    "slot": "chest",
@@ -8541,7 +8989,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_tunic",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 2,
+   "value": 11
   },
   "town_tunic_hose_rust": {
    "slot": "legs",
@@ -8558,7 +9008,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_tunic_hose",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 2,
+   "value": 5
   },
   "town_turnshoes_rust": {
    "slot": "feet",
@@ -8572,7 +9024,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_turnshoes",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 2,
+   "value": 4
   },
   "town_tunic_denim": {
    "slot": "chest",
@@ -8589,7 +9043,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_tunic",
-   "colour": "denim"
+   "colour": "denim",
+   "tier": 2,
+   "value": 11
   },
   "town_tunic_hose_denim": {
    "slot": "legs",
@@ -8606,7 +9062,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_tunic_hose",
-   "colour": "denim"
+   "colour": "denim",
+   "tier": 2,
+   "value": 5
   },
   "town_turnshoes_denim": {
    "slot": "feet",
@@ -8620,7 +9078,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_turnshoes",
-   "colour": "denim"
+   "colour": "denim",
+   "tier": 2,
+   "value": 4
   },
   "town_tunic_mustard": {
    "slot": "chest",
@@ -8637,7 +9097,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_tunic",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 2,
+   "value": 11
   },
   "town_tunic_hose_mustard": {
    "slot": "legs",
@@ -8654,7 +9116,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_tunic_hose",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 2,
+   "value": 5
   },
   "town_turnshoes_mustard": {
    "slot": "feet",
@@ -8668,7 +9132,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_turnshoes",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 2,
+   "value": 4
   },
   "town_kirtle": {
    "slot": "chest",
@@ -8695,7 +9161,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "town_kirtle_shoes": {
    "slot": "feet",
@@ -8707,7 +9175,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "town_kirtle_forest": {
    "slot": "chest",
@@ -8736,7 +9206,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_kirtle",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 11
   },
   "town_kirtle_shoes_forest": {
    "slot": "feet",
@@ -8750,7 +9222,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_kirtle_shoes",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 2,
+   "value": 4
   },
   "town_kirtle_navy": {
    "slot": "chest",
@@ -8779,7 +9253,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_kirtle",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 11
   },
   "town_kirtle_shoes_navy": {
    "slot": "feet",
@@ -8793,7 +9269,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_kirtle_shoes",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 4
   },
   "town_kirtle_plum": {
    "slot": "chest",
@@ -8822,7 +9300,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_kirtle",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 11
   },
   "town_kirtle_shoes_plum": {
    "slot": "feet",
@@ -8836,7 +9316,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_kirtle_shoes",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 4
   },
   "town_bodice": {
    "slot": "chest",
@@ -8861,7 +9343,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "town_bodice_shoes": {
    "slot": "feet",
@@ -8873,7 +9357,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "town_bodice_moss": {
    "slot": "chest",
@@ -8900,7 +9386,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_bodice",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 11
   },
   "town_bodice_shoes_moss": {
    "slot": "feet",
@@ -8914,7 +9402,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_bodice_shoes",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 4
   },
   "town_bodice_rose": {
    "slot": "chest",
@@ -8941,7 +9431,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_bodice",
-   "colour": "rose"
+   "colour": "rose",
+   "tier": 2,
+   "value": 11
   },
   "town_bodice_shoes_rose": {
    "slot": "feet",
@@ -8955,7 +9447,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_bodice_shoes",
-   "colour": "rose"
+   "colour": "rose",
+   "tier": 2,
+   "value": 4
   },
   "town_doublet": {
    "slot": "chest",
@@ -8970,7 +9464,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "town_breeches": {
    "slot": "legs",
@@ -8985,7 +9481,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 20
   },
   "town_buckle_shoes": {
    "slot": "feet",
@@ -8997,7 +9495,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "town_doublet_teal": {
    "slot": "chest",
@@ -9014,7 +9514,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_doublet",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 41
   },
   "town_breeches_teal": {
    "slot": "legs",
@@ -9031,7 +9533,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_breeches",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 20
   },
   "town_buckle_shoes_teal": {
    "slot": "feet",
@@ -9045,7 +9549,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_buckle_shoes",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 14
   },
   "town_doublet_red": {
    "slot": "chest",
@@ -9062,7 +9568,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_doublet",
-   "colour": "red"
+   "colour": "red",
+   "tier": 3,
+   "value": 41
   },
   "town_breeches_red": {
    "slot": "legs",
@@ -9079,7 +9587,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_breeches",
-   "colour": "red"
+   "colour": "red",
+   "tier": 3,
+   "value": 20
   },
   "town_buckle_shoes_red": {
    "slot": "feet",
@@ -9093,7 +9603,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_buckle_shoes",
-   "colour": "red"
+   "colour": "red",
+   "tier": 3,
+   "value": 14
   },
   "town_doublet_slate": {
    "slot": "chest",
@@ -9110,7 +9622,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_doublet",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 3,
+   "value": 41
   },
   "town_breeches_slate": {
    "slot": "legs",
@@ -9127,7 +9641,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_breeches",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 3,
+   "value": 20
   },
   "town_buckle_shoes_slate": {
    "slot": "feet",
@@ -9141,7 +9657,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_buckle_shoes",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 3,
+   "value": 14
   },
   "town_longcoat": {
    "slot": "chest",
@@ -9168,7 +9686,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "town_longcoat_boots": {
    "slot": "feet",
@@ -9177,7 +9697,9 @@
    "material": "leather",
    "trade": "clothes",
    "tall": true,
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "town_longcoat_navy": {
    "slot": "chest",
@@ -9206,7 +9728,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_longcoat",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 41
   },
   "town_longcoat_boots_navy": {
    "slot": "feet",
@@ -9217,7 +9741,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "town_longcoat_boots",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 14
   },
   "town_longcoat_forest": {
    "slot": "chest",
@@ -9246,7 +9772,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_longcoat",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 41
   },
   "town_longcoat_boots_forest": {
    "slot": "feet",
@@ -9257,7 +9785,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "town_longcoat_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 14
   },
   "town_longcoat_charcoal": {
    "slot": "chest",
@@ -9286,7 +9816,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_longcoat",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 3,
+   "value": 41
   },
   "town_longcoat_boots_charcoal": {
    "slot": "feet",
@@ -9297,7 +9829,9 @@
    "tall": true,
    "round": "trades-2026-12-04",
    "reskinOf": "town_longcoat_boots",
-   "colour": "charcoal"
+   "colour": "charcoal",
+   "tier": 3,
+   "value": 14
   },
   "town_smockdress": {
    "slot": "chest",
@@ -9322,7 +9856,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "town_sandals": {
    "slot": "feet",
@@ -9335,7 +9871,9 @@
     "foot_r"
    ],
    "round": "trades-2026-12-04",
-   "toes": true
+   "toes": true,
+   "tier": 2,
+   "value": 4
   },
   "town_smockdress_sky": {
    "slot": "chest",
@@ -9362,7 +9900,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_smockdress",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 2,
+   "value": 11
   },
   "town_sandals_sky": {
    "slot": "feet",
@@ -9377,7 +9917,9 @@
    "round": "trades-2026-12-04",
    "reskinOf": "town_sandals",
    "colour": "sky",
-   "toes": true
+   "toes": true,
+   "tier": 2,
+   "value": 4
   },
   "town_smockdress_rose": {
    "slot": "chest",
@@ -9404,7 +9946,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_smockdress",
-   "colour": "rose"
+   "colour": "rose",
+   "tier": 2,
+   "value": 11
   },
   "town_sandals_rose": {
    "slot": "feet",
@@ -9419,7 +9963,9 @@
    "round": "trades-2026-12-04",
    "reskinOf": "town_sandals",
    "colour": "rose",
-   "toes": true
+   "toes": true,
+   "tier": 2,
+   "value": 4
   },
   "town_smockdress_sunflower": {
    "slot": "chest",
@@ -9446,7 +9992,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_smockdress",
-   "colour": "sunflower"
+   "colour": "sunflower",
+   "tier": 2,
+   "value": 11
   },
   "town_sandals_sunflower": {
    "slot": "feet",
@@ -9461,7 +10009,9 @@
    "round": "trades-2026-12-04",
    "reskinOf": "town_sandals",
    "colour": "sunflower",
-   "toes": true
+   "toes": true,
+   "tier": 2,
+   "value": 4
   },
   "town_laced_shirt": {
    "slot": "chest",
@@ -9476,7 +10026,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "town_legwraps": {
    "slot": "legs",
@@ -9484,7 +10036,9 @@
    "paint": "town_laced",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "town_soft_shoes": {
    "slot": "feet",
@@ -9492,7 +10046,9 @@
    "paint": "town_laced",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "town_laced_shirt_rust": {
    "slot": "chest",
@@ -9509,7 +10065,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_laced_shirt",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 2,
+   "value": 11
   },
   "town_legwraps_rust": {
    "slot": "legs",
@@ -9519,7 +10077,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_legwraps",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 2,
+   "value": 5
   },
   "town_soft_shoes_rust": {
    "slot": "feet",
@@ -9529,7 +10089,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_soft_shoes",
-   "colour": "rust"
+   "colour": "rust",
+   "tier": 2,
+   "value": 4
   },
   "town_laced_shirt_navy": {
    "slot": "chest",
@@ -9546,7 +10108,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_laced_shirt",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 11
   },
   "town_legwraps_navy": {
    "slot": "legs",
@@ -9556,7 +10120,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_legwraps",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 5
   },
   "town_soft_shoes_navy": {
    "slot": "feet",
@@ -9566,7 +10132,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_soft_shoes",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 2,
+   "value": 4
   },
   "town_laced_shirt_plum": {
    "slot": "chest",
@@ -9583,7 +10151,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_laced_shirt",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 11
   },
   "town_legwraps_plum": {
    "slot": "legs",
@@ -9593,7 +10163,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_legwraps",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 5
   },
   "town_soft_shoes_plum": {
    "slot": "feet",
@@ -9603,7 +10175,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_soft_shoes",
-   "colour": "plum"
+   "colour": "plum",
+   "tier": 2,
+   "value": 4
   },
   "town_furcoat": {
    "slot": "chest",
@@ -9619,7 +10193,9 @@
     "arm_lower_r"
    ],
    "effect": "cold",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "town_mittens": {
    "slot": "hands",
@@ -9631,7 +10207,9 @@
     "hand_l",
     "hand_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 5
   },
   "town_winter_trousers": {
    "slot": "legs",
@@ -9639,7 +10217,9 @@
    "paint": "town_furcoat",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 20
   },
   "town_fur_boots": {
    "slot": "feet",
@@ -9647,7 +10227,9 @@
    "paint": "town_furcoat",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "town_furcoat_navy": {
    "slot": "chest",
@@ -9665,7 +10247,9 @@
    "effect": "cold",
    "round": "trades-2026-12-04",
    "reskinOf": "town_furcoat",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 41
   },
   "town_mittens_navy": {
    "slot": "hands",
@@ -9679,7 +10263,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_mittens",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 5
   },
   "town_winter_trousers_navy": {
    "slot": "legs",
@@ -9689,7 +10275,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_winter_trousers",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 20
   },
   "town_fur_boots_navy": {
    "slot": "feet",
@@ -9699,7 +10287,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_fur_boots",
-   "colour": "navy"
+   "colour": "navy",
+   "tier": 3,
+   "value": 14
   },
   "town_furcoat_forest": {
    "slot": "chest",
@@ -9717,7 +10307,9 @@
    "effect": "cold",
    "round": "trades-2026-12-04",
    "reskinOf": "town_furcoat",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 41
   },
   "town_mittens_forest": {
    "slot": "hands",
@@ -9731,7 +10323,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_mittens",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 5
   },
   "town_winter_trousers_forest": {
    "slot": "legs",
@@ -9741,7 +10335,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_winter_trousers",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 20
   },
   "town_fur_boots_forest": {
    "slot": "feet",
@@ -9751,7 +10347,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_fur_boots",
-   "colour": "forest"
+   "colour": "forest",
+   "tier": 3,
+   "value": 14
   },
   "town_linen_shirt": {
    "slot": "chest",
@@ -9759,7 +10357,9 @@
    "paint": "town_linen",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "town_linen_trousers": {
    "slot": "legs",
@@ -9767,7 +10367,9 @@
    "paint": "town_linen",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_linen_boots": {
    "slot": "feet",
@@ -9775,7 +10377,9 @@
    "paint": "town_linen",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_linen_shirt_brown": {
    "slot": "chest",
@@ -9785,7 +10389,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_linen_shirt",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 1,
+   "value": 3
   },
   "town_linen_trousers_brown": {
    "slot": "legs",
@@ -9795,7 +10401,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_linen_trousers",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 1,
+   "value": 1
   },
   "town_linen_boots_brown": {
    "slot": "feet",
@@ -9805,7 +10413,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_linen_boots",
-   "colour": "brown"
+   "colour": "brown",
+   "tier": 1,
+   "value": 1
   },
   "town_linen_shirt_moss": {
    "slot": "chest",
@@ -9815,7 +10425,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_linen_shirt",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 3
   },
   "town_linen_trousers_moss": {
    "slot": "legs",
@@ -9825,7 +10437,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_linen_trousers",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "town_linen_boots_moss": {
    "slot": "feet",
@@ -9835,7 +10449,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_linen_boots",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "town_work_dress": {
    "slot": "chest",
@@ -9860,7 +10476,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "town_dress_boots": {
    "slot": "feet",
@@ -9868,7 +10486,9 @@
    "paint": "town_workdress",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_work_dress_sky": {
    "slot": "chest",
@@ -9895,7 +10515,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_work_dress",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 1,
+   "value": 3
   },
   "town_dress_boots_sky": {
    "slot": "feet",
@@ -9905,7 +10527,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_dress_boots",
-   "colour": "sky"
+   "colour": "sky",
+   "tier": 1,
+   "value": 1
   },
   "town_work_dress_rose": {
    "slot": "chest",
@@ -9932,7 +10556,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_work_dress",
-   "colour": "rose"
+   "colour": "rose",
+   "tier": 1,
+   "value": 3
   },
   "town_dress_boots_rose": {
    "slot": "feet",
@@ -9942,7 +10568,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_dress_boots",
-   "colour": "rose"
+   "colour": "rose",
+   "tier": 1,
+   "value": 1
   },
   "town_feast_dress": {
    "slot": "chest",
@@ -9967,7 +10595,9 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 41
   },
   "town_feast_shoes": {
    "slot": "feet",
@@ -9979,7 +10609,9 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 3,
+   "value": 14
   },
   "town_feast_dress_sunflower": {
    "slot": "chest",
@@ -10006,7 +10638,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_feast_dress",
-   "colour": "sunflower"
+   "colour": "sunflower",
+   "tier": 3,
+   "value": 41
   },
   "town_feast_shoes_sunflower": {
    "slot": "feet",
@@ -10020,7 +10654,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_feast_shoes",
-   "colour": "sunflower"
+   "colour": "sunflower",
+   "tier": 3,
+   "value": 14
   },
   "town_feast_dress_teal": {
    "slot": "chest",
@@ -10047,7 +10683,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_feast_dress",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 41
   },
   "town_feast_shoes_teal": {
    "slot": "feet",
@@ -10061,7 +10699,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_feast_shoes",
-   "colour": "teal"
+   "colour": "teal",
+   "tier": 3,
+   "value": 14
   },
   "town_jerkin": {
    "slot": "chest",
@@ -10076,7 +10716,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "town_jerkin_gloves": {
    "slot": "hands",
@@ -10088,7 +10730,9 @@
     "hand_l",
     "hand_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_trousers": {
    "slot": "legs",
@@ -10096,7 +10740,9 @@
    "paint": "town_jerkin",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_boots": {
    "slot": "feet",
@@ -10104,7 +10750,9 @@
    "paint": "town_jerkin",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_slate": {
    "slot": "chest",
@@ -10121,7 +10769,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 3
   },
   "town_jerkin_gloves_slate": {
    "slot": "hands",
@@ -10135,7 +10785,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin_gloves",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_trousers_slate": {
    "slot": "legs",
@@ -10145,7 +10797,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin_trousers",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_boots_slate": {
    "slot": "feet",
@@ -10155,7 +10809,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin_boots",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_moss": {
    "slot": "chest",
@@ -10172,7 +10828,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 3
   },
   "town_jerkin_gloves_moss": {
    "slot": "hands",
@@ -10186,7 +10844,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin_gloves",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_trousers_moss": {
    "slot": "legs",
@@ -10196,7 +10856,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin_trousers",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "town_jerkin_boots_moss": {
    "slot": "feet",
@@ -10206,7 +10868,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_jerkin_boots",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 1,
+   "value": 1
   },
   "town_plain_robe": {
    "slot": "chest",
@@ -10221,7 +10885,9 @@
     "bootcuff_l",
     "bootcuff_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 11
   },
   "town_robe_wraps": {
    "slot": "hands",
@@ -10229,7 +10895,9 @@
    "paint": "town_robe_legs",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 1
   },
   "town_robe_leggings": {
    "slot": "legs",
@@ -10237,7 +10905,9 @@
    "paint": "town_robe_legs",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 5
   },
   "town_robe_boots": {
    "slot": "feet",
@@ -10245,7 +10915,9 @@
    "paint": "town_robe_legs",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 2,
+   "value": 4
   },
   "town_plain_robe_slate": {
    "slot": "chest",
@@ -10262,7 +10934,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_plain_robe",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 2,
+   "value": 11
   },
   "town_robe_wraps_slate": {
    "slot": "hands",
@@ -10272,7 +10946,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_robe_wraps",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 2,
+   "value": 1
   },
   "town_robe_leggings_slate": {
    "slot": "legs",
@@ -10282,7 +10958,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_robe_leggings",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 2,
+   "value": 5
   },
   "town_robe_boots_slate": {
    "slot": "feet",
@@ -10292,7 +10970,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_robe_boots",
-   "colour": "slate"
+   "colour": "slate",
+   "tier": 2,
+   "value": 4
   },
   "town_plain_robe_moss": {
    "slot": "chest",
@@ -10309,7 +10989,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_plain_robe",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 11
   },
   "town_robe_wraps_moss": {
    "slot": "hands",
@@ -10319,7 +11001,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_robe_wraps",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 1
   },
   "town_robe_leggings_moss": {
    "slot": "legs",
@@ -10329,7 +11013,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_robe_leggings",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 5
   },
   "town_robe_boots_moss": {
    "slot": "feet",
@@ -10339,7 +11025,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_robe_boots",
-   "colour": "moss"
+   "colour": "moss",
+   "tier": 2,
+   "value": 4
   },
   "town_smock": {
    "slot": "chest",
@@ -10354,7 +11042,9 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 3
   },
   "town_smock_trousers": {
    "slot": "legs",
@@ -10362,7 +11052,9 @@
    "paint": "town_smock",
    "material": "cloth",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_smock_boots": {
    "slot": "feet",
@@ -10370,7 +11062,9 @@
    "paint": "town_smock",
    "material": "leather",
    "trade": "clothes",
-   "round": "trades-2026-12-04"
+   "round": "trades-2026-12-04",
+   "tier": 1,
+   "value": 1
   },
   "town_smock_denim": {
    "slot": "chest",
@@ -10387,7 +11081,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_smock",
-   "colour": "denim"
+   "colour": "denim",
+   "tier": 1,
+   "value": 3
   },
   "town_smock_trousers_denim": {
    "slot": "legs",
@@ -10397,7 +11093,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_smock_trousers",
-   "colour": "denim"
+   "colour": "denim",
+   "tier": 1,
+   "value": 1
   },
   "town_smock_boots_denim": {
    "slot": "feet",
@@ -10407,7 +11105,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_smock_boots",
-   "colour": "denim"
+   "colour": "denim",
+   "tier": 1,
+   "value": 1
   },
   "town_smock_mustard": {
    "slot": "chest",
@@ -10424,7 +11124,9 @@
    ],
    "round": "trades-2026-12-04",
    "reskinOf": "town_smock",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 3
   },
   "town_smock_trousers_mustard": {
    "slot": "legs",
@@ -10434,7 +11136,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_smock_trousers",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 1
   },
   "town_smock_boots_mustard": {
    "slot": "feet",
@@ -10444,7 +11148,9 @@
    "trade": "clothes",
    "round": "trades-2026-12-04",
    "reskinOf": "town_smock_boots",
-   "colour": "mustard"
+   "colour": "mustard",
+   "tier": 1,
+   "value": 1
   },
   "hat_trade_smith": {
    "slot": "head",
@@ -10997,6 +11703,3222 @@
     "robe"
    ],
    "round": "armour-sets-5-2026-12-05"
+  },
+  "civ_homespun_tunic": {
+   "slot": "chest",
+   "name": "Homespun tunic",
+   "paint": "civ_homespun",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_homespun_trousers": {
+   "slot": "legs",
+   "name": "Hemp trousers",
+   "paint": "civ_homespun",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08"
+  },
+  "civ_homespun_wraps": {
+   "slot": "feet",
+   "name": "Foot-wraps",
+   "paint": "civ_homespun",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08"
+  },
+  "civ_homespun_tunic_brown": {
+   "slot": "chest",
+   "name": "Homespun tunic (chestnut brown)",
+   "paint": "civ_homespun_brown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_tunic",
+   "colour": "brown"
+  },
+  "civ_homespun_trousers_brown": {
+   "slot": "legs",
+   "name": "Hemp trousers (chestnut brown)",
+   "paint": "civ_homespun_brown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_trousers",
+   "colour": "brown"
+  },
+  "civ_homespun_wraps_brown": {
+   "slot": "feet",
+   "name": "Foot-wraps (chestnut brown)",
+   "paint": "civ_homespun_brown",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_wraps",
+   "colour": "brown"
+  },
+  "civ_homespun_tunic_slate": {
+   "slot": "chest",
+   "name": "Homespun tunic (slate grey)",
+   "paint": "civ_homespun_slate",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_tunic",
+   "colour": "slate"
+  },
+  "civ_homespun_trousers_slate": {
+   "slot": "legs",
+   "name": "Hemp trousers (slate grey)",
+   "paint": "civ_homespun_slate",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_trousers",
+   "colour": "slate"
+  },
+  "civ_homespun_wraps_slate": {
+   "slot": "feet",
+   "name": "Foot-wraps (slate grey)",
+   "paint": "civ_homespun_slate",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_wraps",
+   "colour": "slate"
+  },
+  "civ_homespun_tunic_moss": {
+   "slot": "chest",
+   "name": "Homespun tunic (moss green)",
+   "paint": "civ_homespun_moss",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_tunic",
+   "colour": "moss"
+  },
+  "civ_homespun_trousers_moss": {
+   "slot": "legs",
+   "name": "Hemp trousers (moss green)",
+   "paint": "civ_homespun_moss",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_trousers",
+   "colour": "moss"
+  },
+  "civ_homespun_wraps_moss": {
+   "slot": "feet",
+   "name": "Foot-wraps (moss green)",
+   "paint": "civ_homespun_moss",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_homespun_wraps",
+   "colour": "moss"
+  },
+  "civ_shift_dress": {
+   "slot": "chest",
+   "name": "Linen shift and apron",
+   "paint": "civ_shift",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_shift_shoes": {
+   "slot": "feet",
+   "name": "Worn shoes",
+   "paint": "civ_shift",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_shift_dress_oat": {
+   "slot": "chest",
+   "name": "Linen shift and apron (oatmeal)",
+   "paint": "civ_shift_oat",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_shift_dress",
+   "colour": "oat",
+   "wip": true
+  },
+  "civ_shift_shoes_oat": {
+   "slot": "feet",
+   "name": "Worn shoes (oatmeal)",
+   "paint": "civ_shift_oat",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_shift_shoes",
+   "colour": "oat",
+   "wip": true
+  },
+  "civ_shift_dress_brown": {
+   "slot": "chest",
+   "name": "Linen shift and apron (chestnut brown)",
+   "paint": "civ_shift_brown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_shift_dress",
+   "colour": "brown",
+   "wip": true
+  },
+  "civ_shift_shoes_brown": {
+   "slot": "feet",
+   "name": "Worn shoes (chestnut brown)",
+   "paint": "civ_shift_brown",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_shift_shoes",
+   "colour": "brown",
+   "wip": true
+  },
+  "civ_shift_dress_slate": {
+   "slot": "chest",
+   "name": "Linen shift and apron (slate grey)",
+   "paint": "civ_shift_slate",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_shift_dress",
+   "colour": "slate",
+   "wip": true
+  },
+  "civ_shift_shoes_slate": {
+   "slot": "feet",
+   "name": "Worn shoes (slate grey)",
+   "paint": "civ_shift_slate",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_shift_shoes",
+   "colour": "slate",
+   "wip": true
+  },
+  "civ_sackcloth_tunic": {
+   "slot": "chest",
+   "name": "Sackcloth tunic",
+   "paint": "civ_sackcloth",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_sackcloth_trousers": {
+   "slot": "legs",
+   "name": "Patched trousers",
+   "paint": "civ_sackcloth",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08"
+  },
+  "civ_sackcloth_wraps": {
+   "slot": "feet",
+   "name": "Rag wraps",
+   "paint": "civ_sackcloth",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08"
+  },
+  "civ_sackcloth_tunic_brown": {
+   "slot": "chest",
+   "name": "Sackcloth tunic (chestnut brown)",
+   "paint": "civ_sackcloth_brown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_tunic",
+   "colour": "brown"
+  },
+  "civ_sackcloth_trousers_brown": {
+   "slot": "legs",
+   "name": "Patched trousers (chestnut brown)",
+   "paint": "civ_sackcloth_brown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_trousers",
+   "colour": "brown"
+  },
+  "civ_sackcloth_wraps_brown": {
+   "slot": "feet",
+   "name": "Rag wraps (chestnut brown)",
+   "paint": "civ_sackcloth_brown",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_wraps",
+   "colour": "brown"
+  },
+  "civ_sackcloth_tunic_slate": {
+   "slot": "chest",
+   "name": "Sackcloth tunic (slate grey)",
+   "paint": "civ_sackcloth_slate",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_tunic",
+   "colour": "slate"
+  },
+  "civ_sackcloth_trousers_slate": {
+   "slot": "legs",
+   "name": "Patched trousers (slate grey)",
+   "paint": "civ_sackcloth_slate",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_trousers",
+   "colour": "slate"
+  },
+  "civ_sackcloth_wraps_slate": {
+   "slot": "feet",
+   "name": "Rag wraps (slate grey)",
+   "paint": "civ_sackcloth_slate",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_wraps",
+   "colour": "slate"
+  },
+  "civ_sackcloth_tunic_moss": {
+   "slot": "chest",
+   "name": "Sackcloth tunic (moss green)",
+   "paint": "civ_sackcloth_moss",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_tunic",
+   "colour": "moss"
+  },
+  "civ_sackcloth_trousers_moss": {
+   "slot": "legs",
+   "name": "Patched trousers (moss green)",
+   "paint": "civ_sackcloth_moss",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_trousers",
+   "colour": "moss"
+  },
+  "civ_sackcloth_wraps_moss": {
+   "slot": "feet",
+   "name": "Rag wraps (moss green)",
+   "paint": "civ_sackcloth_moss",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "toes": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_sackcloth_wraps",
+   "colour": "moss"
+  },
+  "civ_plainsmock": {
+   "slot": "chest",
+   "name": "Undyed smock",
+   "paint": "civ_plainsmock",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_plainsmock_trousers": {
+   "slot": "legs",
+   "name": "Patched trousers",
+   "paint": "civ_plainsmock",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08"
+  },
+  "civ_plainsmock_boots": {
+   "slot": "feet",
+   "name": "Worn boots",
+   "paint": "civ_plainsmock",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08"
+  },
+  "civ_plainsmock_brown": {
+   "slot": "chest",
+   "name": "Undyed smock (chestnut brown)",
+   "paint": "civ_plainsmock_brown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock",
+   "colour": "brown"
+  },
+  "civ_plainsmock_trousers_brown": {
+   "slot": "legs",
+   "name": "Patched trousers (chestnut brown)",
+   "paint": "civ_plainsmock_brown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock_trousers",
+   "colour": "brown"
+  },
+  "civ_plainsmock_boots_brown": {
+   "slot": "feet",
+   "name": "Worn boots (chestnut brown)",
+   "paint": "civ_plainsmock_brown",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock_boots",
+   "colour": "brown"
+  },
+  "civ_plainsmock_slate": {
+   "slot": "chest",
+   "name": "Undyed smock (slate grey)",
+   "paint": "civ_plainsmock_slate",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock",
+   "colour": "slate"
+  },
+  "civ_plainsmock_trousers_slate": {
+   "slot": "legs",
+   "name": "Patched trousers (slate grey)",
+   "paint": "civ_plainsmock_slate",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock_trousers",
+   "colour": "slate"
+  },
+  "civ_plainsmock_boots_slate": {
+   "slot": "feet",
+   "name": "Worn boots (slate grey)",
+   "paint": "civ_plainsmock_slate",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock_boots",
+   "colour": "slate"
+  },
+  "civ_plainsmock_charcoal": {
+   "slot": "chest",
+   "name": "Undyed smock (charcoal)",
+   "paint": "civ_plainsmock_charcoal",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 3,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock",
+   "colour": "charcoal"
+  },
+  "civ_plainsmock_trousers_charcoal": {
+   "slot": "legs",
+   "name": "Patched trousers (charcoal)",
+   "paint": "civ_plainsmock_charcoal",
+   "material": "cloth",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock_trousers",
+   "colour": "charcoal"
+  },
+  "civ_plainsmock_boots_charcoal": {
+   "slot": "feet",
+   "name": "Worn boots (charcoal)",
+   "paint": "civ_plainsmock_charcoal",
+   "material": "leather",
+   "civil": true,
+   "tier": 1,
+   "value": 1,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_plainsmock_boots",
+   "colour": "charcoal"
+  },
+  "civ_trimtunic": {
+   "slot": "chest",
+   "name": "Dyed wool tunic",
+   "paint": "civ_trimtunic",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_trimtunic_trousers": {
+   "slot": "legs",
+   "name": "Linen trousers",
+   "paint": "civ_trimtunic",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 5,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_turnshoes": {
+   "slot": "feet",
+   "name": "Turn-shoes",
+   "paint": "civ_trimtunic",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_trimtunic_moss": {
+   "slot": "chest",
+   "name": "Dyed wool tunic (moss green)",
+   "paint": "civ_trimtunic_moss",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic",
+   "colour": "moss"
+  },
+  "civ_trimtunic_trousers_moss": {
+   "slot": "legs",
+   "name": "Linen trousers (moss green)",
+   "paint": "civ_trimtunic_moss",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 5,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic_trousers",
+   "colour": "moss"
+  },
+  "civ_turnshoes_moss": {
+   "slot": "feet",
+   "name": "Turn-shoes (moss green)",
+   "paint": "civ_trimtunic_moss",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_turnshoes",
+   "colour": "moss"
+  },
+  "civ_trimtunic_rust": {
+   "slot": "chest",
+   "name": "Dyed wool tunic (rust)",
+   "paint": "civ_trimtunic_rust",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic",
+   "colour": "rust"
+  },
+  "civ_trimtunic_trousers_rust": {
+   "slot": "legs",
+   "name": "Linen trousers (rust)",
+   "paint": "civ_trimtunic_rust",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 5,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic_trousers",
+   "colour": "rust"
+  },
+  "civ_turnshoes_rust": {
+   "slot": "feet",
+   "name": "Turn-shoes (rust)",
+   "paint": "civ_trimtunic_rust",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_turnshoes",
+   "colour": "rust"
+  },
+  "civ_trimtunic_mustard": {
+   "slot": "chest",
+   "name": "Dyed wool tunic (mustard)",
+   "paint": "civ_trimtunic_mustard",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic",
+   "colour": "mustard"
+  },
+  "civ_trimtunic_trousers_mustard": {
+   "slot": "legs",
+   "name": "Linen trousers (mustard)",
+   "paint": "civ_trimtunic_mustard",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 5,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic_trousers",
+   "colour": "mustard"
+  },
+  "civ_turnshoes_mustard": {
+   "slot": "feet",
+   "name": "Turn-shoes (mustard)",
+   "paint": "civ_trimtunic_mustard",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_turnshoes",
+   "colour": "mustard"
+  },
+  "civ_trimtunic_plum": {
+   "slot": "chest",
+   "name": "Dyed wool tunic (plum)",
+   "paint": "civ_trimtunic_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic",
+   "colour": "plum"
+  },
+  "civ_trimtunic_trousers_plum": {
+   "slot": "legs",
+   "name": "Linen trousers (plum)",
+   "paint": "civ_trimtunic_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 5,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_trimtunic_trousers",
+   "colour": "plum"
+  },
+  "civ_turnshoes_plum": {
+   "slot": "feet",
+   "name": "Turn-shoes (plum)",
+   "paint": "civ_trimtunic_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_turnshoes",
+   "colour": "plum"
+  },
+  "civ_wooldress": {
+   "slot": "chest",
+   "name": "Dyed wool dress",
+   "paint": "civ_wooldress",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_wooldress_shoes": {
+   "slot": "feet",
+   "name": "Brown shoes",
+   "paint": "civ_wooldress",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_wooldress_navy": {
+   "slot": "chest",
+   "name": "Dyed wool dress (navy)",
+   "paint": "civ_wooldress_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_wooldress",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_wooldress_shoes_navy": {
+   "slot": "feet",
+   "name": "Brown shoes (navy)",
+   "paint": "civ_wooldress_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_wooldress_shoes",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_wooldress_forest": {
+   "slot": "chest",
+   "name": "Dyed wool dress (forest green)",
+   "paint": "civ_wooldress_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_wooldress",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_wooldress_shoes_forest": {
+   "slot": "feet",
+   "name": "Brown shoes (forest green)",
+   "paint": "civ_wooldress_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_wooldress_shoes",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_wooldress_mustard": {
+   "slot": "chest",
+   "name": "Dyed wool dress (mustard)",
+   "paint": "civ_wooldress_mustard",
+   "material": "cloth",
+   "civil": true,
+   "tier": 2,
+   "value": 11,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_wooldress",
+   "colour": "mustard",
+   "wip": true
+  },
+  "civ_wooldress_shoes_mustard": {
+   "slot": "feet",
+   "name": "Brown shoes (mustard)",
+   "paint": "civ_wooldress_mustard",
+   "material": "leather",
+   "civil": true,
+   "tier": 2,
+   "value": 4,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_wooldress_shoes",
+   "colour": "mustard",
+   "wip": true
+  },
+  "civ_finecoat": {
+   "slot": "chest",
+   "name": "Wine frock coat",
+   "paint": "civ_finecoat",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_finecoat_breeches": {
+   "slot": "legs",
+   "name": "Breeches and stockings",
+   "paint": "civ_finecoat",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_buckle_shoes": {
+   "slot": "feet",
+   "name": "Polished buckled shoes",
+   "paint": "civ_finecoat",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_finecoat_navy": {
+   "slot": "chest",
+   "name": "Wine frock coat (navy)",
+   "paint": "civ_finecoat_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finecoat",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_finecoat_breeches_navy": {
+   "slot": "legs",
+   "name": "Breeches and stockings (navy)",
+   "paint": "civ_finecoat_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finecoat_breeches",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_buckle_shoes_navy": {
+   "slot": "feet",
+   "name": "Polished buckled shoes (navy)",
+   "paint": "civ_finecoat_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_buckle_shoes",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_finecoat_forest": {
+   "slot": "chest",
+   "name": "Wine frock coat (forest green)",
+   "paint": "civ_finecoat_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finecoat",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_finecoat_breeches_forest": {
+   "slot": "legs",
+   "name": "Breeches and stockings (forest green)",
+   "paint": "civ_finecoat_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finecoat_breeches",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_buckle_shoes_forest": {
+   "slot": "feet",
+   "name": "Polished buckled shoes (forest green)",
+   "paint": "civ_finecoat_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_buckle_shoes",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_finecoat_charcoal": {
+   "slot": "chest",
+   "name": "Wine frock coat (charcoal)",
+   "paint": "civ_finecoat_charcoal",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finecoat",
+   "colour": "charcoal",
+   "wip": true
+  },
+  "civ_finecoat_breeches_charcoal": {
+   "slot": "legs",
+   "name": "Breeches and stockings (charcoal)",
+   "paint": "civ_finecoat_charcoal",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finecoat_breeches",
+   "colour": "charcoal",
+   "wip": true
+  },
+  "civ_buckle_shoes_charcoal": {
+   "slot": "feet",
+   "name": "Polished buckled shoes (charcoal)",
+   "paint": "civ_finecoat_charcoal",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_buckle_shoes",
+   "colour": "charcoal",
+   "wip": true
+  },
+  "civ_embroidered": {
+   "slot": "chest",
+   "name": "Shirt and embroidered waistcoat",
+   "paint": "civ_embroidered",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_embroidered_breeches": {
+   "slot": "legs",
+   "name": "Fawn breeches",
+   "paint": "civ_embroidered",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_riding_boots": {
+   "slot": "feet",
+   "name": "Soft riding boots",
+   "paint": "civ_embroidered",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_embroidered_navy": {
+   "slot": "chest",
+   "name": "Shirt and embroidered waistcoat (navy)",
+   "paint": "civ_embroidered_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_embroidered",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_embroidered_breeches_navy": {
+   "slot": "legs",
+   "name": "Fawn breeches (navy)",
+   "paint": "civ_embroidered_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_embroidered_breeches",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_riding_boots_navy": {
+   "slot": "feet",
+   "name": "Soft riding boots (navy)",
+   "paint": "civ_embroidered_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_riding_boots",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_embroidered_plum": {
+   "slot": "chest",
+   "name": "Shirt and embroidered waistcoat (plum)",
+   "paint": "civ_embroidered_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_embroidered",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_embroidered_breeches_plum": {
+   "slot": "legs",
+   "name": "Fawn breeches (plum)",
+   "paint": "civ_embroidered_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_embroidered_breeches",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_riding_boots_plum": {
+   "slot": "feet",
+   "name": "Soft riding boots (plum)",
+   "paint": "civ_embroidered_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_riding_boots",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_embroidered_rust": {
+   "slot": "chest",
+   "name": "Shirt and embroidered waistcoat (rust)",
+   "paint": "civ_embroidered_rust",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_embroidered",
+   "colour": "rust",
+   "wip": true
+  },
+  "civ_embroidered_breeches_rust": {
+   "slot": "legs",
+   "name": "Fawn breeches (rust)",
+   "paint": "civ_embroidered_rust",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 20,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_embroidered_breeches",
+   "colour": "rust",
+   "wip": true
+  },
+  "civ_riding_boots_rust": {
+   "slot": "feet",
+   "name": "Soft riding boots (rust)",
+   "paint": "civ_embroidered_rust",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_riding_boots",
+   "colour": "rust",
+   "wip": true
+  },
+  "civ_finegown": {
+   "slot": "chest",
+   "name": "Embroidered gown",
+   "paint": "civ_finegown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_finegown_shoes": {
+   "slot": "feet",
+   "name": "Cream shoes",
+   "paint": "civ_finegown",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_finegown_plum": {
+   "slot": "chest",
+   "name": "Embroidered gown (plum)",
+   "paint": "civ_finegown_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finegown",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_finegown_shoes_plum": {
+   "slot": "feet",
+   "name": "Cream shoes (plum)",
+   "paint": "civ_finegown_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finegown_shoes",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_finegown_navy": {
+   "slot": "chest",
+   "name": "Embroidered gown (navy)",
+   "paint": "civ_finegown_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finegown",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_finegown_shoes_navy": {
+   "slot": "feet",
+   "name": "Cream shoes (navy)",
+   "paint": "civ_finegown_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finegown_shoes",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_finegown_rust": {
+   "slot": "chest",
+   "name": "Embroidered gown (rust)",
+   "paint": "civ_finegown_rust",
+   "material": "cloth",
+   "civil": true,
+   "tier": 3,
+   "value": 41,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finegown",
+   "colour": "rust",
+   "wip": true
+  },
+  "civ_finegown_shoes_rust": {
+   "slot": "feet",
+   "name": "Cream shoes (rust)",
+   "paint": "civ_finegown_rust",
+   "material": "leather",
+   "civil": true,
+   "tier": 3,
+   "value": 14,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_finegown_shoes",
+   "colour": "rust",
+   "wip": true
+  },
+  "civ_brocade": {
+   "slot": "chest",
+   "name": "Brocade doublet",
+   "paint": "civ_brocade",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_brocade_hose": {
+   "slot": "legs",
+   "name": "Silk hose",
+   "paint": "civ_brocade",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "round": "civil-2026-12-08"
+  },
+  "civ_brocade_boots": {
+   "slot": "feet",
+   "name": "Burgundy court boots",
+   "paint": "civ_brocade",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "tall": true,
+   "round": "civil-2026-12-08"
+  },
+  "civ_brocade_red": {
+   "slot": "chest",
+   "name": "Brocade doublet (barn red)",
+   "paint": "civ_brocade_red",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade",
+   "colour": "red"
+  },
+  "civ_brocade_hose_red": {
+   "slot": "legs",
+   "name": "Silk hose (barn red)",
+   "paint": "civ_brocade_red",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade_hose",
+   "colour": "red"
+  },
+  "civ_brocade_boots_red": {
+   "slot": "feet",
+   "name": "Burgundy court boots (barn red)",
+   "paint": "civ_brocade_red",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade_boots",
+   "colour": "red"
+  },
+  "civ_brocade_navy": {
+   "slot": "chest",
+   "name": "Brocade doublet (navy)",
+   "paint": "civ_brocade_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade",
+   "colour": "navy"
+  },
+  "civ_brocade_hose_navy": {
+   "slot": "legs",
+   "name": "Silk hose (navy)",
+   "paint": "civ_brocade_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade_hose",
+   "colour": "navy"
+  },
+  "civ_brocade_boots_navy": {
+   "slot": "feet",
+   "name": "Burgundy court boots (navy)",
+   "paint": "civ_brocade_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade_boots",
+   "colour": "navy"
+  },
+  "civ_brocade_plum": {
+   "slot": "chest",
+   "name": "Brocade doublet (plum)",
+   "paint": "civ_brocade_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade",
+   "colour": "plum"
+  },
+  "civ_brocade_hose_plum": {
+   "slot": "legs",
+   "name": "Silk hose (plum)",
+   "paint": "civ_brocade_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade_hose",
+   "colour": "plum"
+  },
+  "civ_brocade_boots_plum": {
+   "slot": "feet",
+   "name": "Burgundy court boots (plum)",
+   "paint": "civ_brocade_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_brocade_boots",
+   "colour": "plum"
+  },
+  "civ_velvetcoat": {
+   "slot": "chest",
+   "name": "Velvet long coat",
+   "paint": "civ_velvetcoat",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_velvetcoat_hose": {
+   "slot": "legs",
+   "name": "Grey silk hose",
+   "paint": "civ_velvetcoat",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_velvetcoat_shoes": {
+   "slot": "feet",
+   "name": "Gilt-buckled shoes",
+   "paint": "civ_velvetcoat",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_velvetcoat_red": {
+   "slot": "chest",
+   "name": "Velvet long coat (barn red)",
+   "paint": "civ_velvetcoat_red",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat",
+   "colour": "red",
+   "wip": true
+  },
+  "civ_velvetcoat_hose_red": {
+   "slot": "legs",
+   "name": "Grey silk hose (barn red)",
+   "paint": "civ_velvetcoat_red",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat_hose",
+   "colour": "red",
+   "wip": true
+  },
+  "civ_velvetcoat_shoes_red": {
+   "slot": "feet",
+   "name": "Gilt-buckled shoes (barn red)",
+   "paint": "civ_velvetcoat_red",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat_shoes",
+   "colour": "red",
+   "wip": true
+  },
+  "civ_velvetcoat_forest": {
+   "slot": "chest",
+   "name": "Velvet long coat (forest green)",
+   "paint": "civ_velvetcoat_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_velvetcoat_hose_forest": {
+   "slot": "legs",
+   "name": "Grey silk hose (forest green)",
+   "paint": "civ_velvetcoat_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat_hose",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_velvetcoat_shoes_forest": {
+   "slot": "feet",
+   "name": "Gilt-buckled shoes (forest green)",
+   "paint": "civ_velvetcoat_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat_shoes",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_velvetcoat_charcoal": {
+   "slot": "chest",
+   "name": "Velvet long coat (charcoal)",
+   "paint": "civ_velvetcoat_charcoal",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat",
+   "colour": "charcoal",
+   "wip": true
+  },
+  "civ_velvetcoat_hose_charcoal": {
+   "slot": "legs",
+   "name": "Grey silk hose (charcoal)",
+   "paint": "civ_velvetcoat_charcoal",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 79,
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat_hose",
+   "colour": "charcoal",
+   "wip": true
+  },
+  "civ_velvetcoat_shoes_charcoal": {
+   "slot": "feet",
+   "name": "Gilt-buckled shoes (charcoal)",
+   "paint": "civ_velvetcoat_charcoal",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetcoat_shoes",
+   "colour": "charcoal",
+   "wip": true
+  },
+  "civ_velvetgown": {
+   "slot": "chest",
+   "name": "Velvet gown",
+   "paint": "civ_velvetgown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_velvet_slippers": {
+   "slot": "feet",
+   "name": "Gold silk slippers",
+   "paint": "civ_velvetgown",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_velvetgown_navy": {
+   "slot": "chest",
+   "name": "Velvet gown (navy)",
+   "paint": "civ_velvetgown_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetgown",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_velvet_slippers_navy": {
+   "slot": "feet",
+   "name": "Gold silk slippers (navy)",
+   "paint": "civ_velvetgown_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvet_slippers",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_velvetgown_forest": {
+   "slot": "chest",
+   "name": "Velvet gown (forest green)",
+   "paint": "civ_velvetgown_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetgown",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_velvet_slippers_forest": {
+   "slot": "feet",
+   "name": "Gold silk slippers (forest green)",
+   "paint": "civ_velvetgown_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvet_slippers",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_velvetgown_plum": {
+   "slot": "chest",
+   "name": "Velvet gown (plum)",
+   "paint": "civ_velvetgown_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 4,
+   "value": 162,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvetgown",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_velvet_slippers_plum": {
+   "slot": "feet",
+   "name": "Gold silk slippers (plum)",
+   "paint": "civ_velvetgown_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 4,
+   "value": 54,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_velvet_slippers",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_silkdoublet": {
+   "slot": "chest",
+   "name": "Embroidered silk doublet",
+   "paint": "civ_silkdoublet",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_silk_hose": {
+   "slot": "legs",
+   "name": "Purple silk hose",
+   "paint": "civ_silkdoublet",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08"
+  },
+  "civ_silk_boots": {
+   "slot": "feet",
+   "name": "White embroidered boots",
+   "paint": "civ_silkdoublet",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08"
+  },
+  "civ_silkdoublet_navy": {
+   "slot": "chest",
+   "name": "Embroidered silk doublet (navy)",
+   "paint": "civ_silkdoublet_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silkdoublet",
+   "colour": "navy"
+  },
+  "civ_silk_hose_navy": {
+   "slot": "legs",
+   "name": "Purple silk hose (navy)",
+   "paint": "civ_silkdoublet_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_hose",
+   "colour": "navy"
+  },
+  "civ_silk_boots_navy": {
+   "slot": "feet",
+   "name": "White embroidered boots (navy)",
+   "paint": "civ_silkdoublet_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_boots",
+   "colour": "navy"
+  },
+  "civ_silkdoublet_red": {
+   "slot": "chest",
+   "name": "Embroidered silk doublet (barn red)",
+   "paint": "civ_silkdoublet_red",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silkdoublet",
+   "colour": "red"
+  },
+  "civ_silk_hose_red": {
+   "slot": "legs",
+   "name": "Purple silk hose (barn red)",
+   "paint": "civ_silkdoublet_red",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_hose",
+   "colour": "red"
+  },
+  "civ_silk_boots_red": {
+   "slot": "feet",
+   "name": "White embroidered boots (barn red)",
+   "paint": "civ_silkdoublet_red",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_boots",
+   "colour": "red"
+  },
+  "civ_silkdoublet_forest": {
+   "slot": "chest",
+   "name": "Embroidered silk doublet (forest green)",
+   "paint": "civ_silkdoublet_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silkdoublet",
+   "colour": "forest"
+  },
+  "civ_silk_hose_forest": {
+   "slot": "legs",
+   "name": "Purple silk hose (forest green)",
+   "paint": "civ_silkdoublet_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_hose",
+   "colour": "forest"
+  },
+  "civ_silk_boots_forest": {
+   "slot": "feet",
+   "name": "White embroidered boots (forest green)",
+   "paint": "civ_silkdoublet_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_boots",
+   "colour": "forest"
+  },
+  "civ_goldcloth": {
+   "slot": "chest",
+   "name": "Cloth-of-gold doublet",
+   "paint": "civ_goldcloth",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08"
+  },
+  "civ_goldcloth_hose": {
+   "slot": "legs",
+   "name": "Crimson silk hose",
+   "paint": "civ_goldcloth",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08"
+  },
+  "civ_goldcloth_boots": {
+   "slot": "feet",
+   "name": "Crimson embroidered boots",
+   "paint": "civ_goldcloth",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08"
+  },
+  "civ_goldcloth_navy": {
+   "slot": "chest",
+   "name": "Cloth-of-gold doublet (navy)",
+   "paint": "civ_goldcloth_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth",
+   "colour": "navy"
+  },
+  "civ_goldcloth_hose_navy": {
+   "slot": "legs",
+   "name": "Crimson silk hose (navy)",
+   "paint": "civ_goldcloth_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth_hose",
+   "colour": "navy"
+  },
+  "civ_goldcloth_boots_navy": {
+   "slot": "feet",
+   "name": "Crimson embroidered boots (navy)",
+   "paint": "civ_goldcloth_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth_boots",
+   "colour": "navy"
+  },
+  "civ_goldcloth_forest": {
+   "slot": "chest",
+   "name": "Cloth-of-gold doublet (forest green)",
+   "paint": "civ_goldcloth_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth",
+   "colour": "forest"
+  },
+  "civ_goldcloth_hose_forest": {
+   "slot": "legs",
+   "name": "Crimson silk hose (forest green)",
+   "paint": "civ_goldcloth_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth_hose",
+   "colour": "forest"
+  },
+  "civ_goldcloth_boots_forest": {
+   "slot": "feet",
+   "name": "Crimson embroidered boots (forest green)",
+   "paint": "civ_goldcloth_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth_boots",
+   "colour": "forest"
+  },
+  "civ_goldcloth_plum": {
+   "slot": "chest",
+   "name": "Cloth-of-gold doublet (plum)",
+   "paint": "civ_goldcloth_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth",
+   "colour": "plum"
+  },
+  "civ_goldcloth_hose_plum": {
+   "slot": "legs",
+   "name": "Crimson silk hose (plum)",
+   "paint": "civ_goldcloth_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 330,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth_hose",
+   "colour": "plum"
+  },
+  "civ_goldcloth_boots_plum": {
+   "slot": "feet",
+   "name": "Crimson embroidered boots (plum)",
+   "paint": "civ_goldcloth_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "tall": true,
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_goldcloth_boots",
+   "colour": "plum"
+  },
+  "civ_silkgown": {
+   "slot": "chest",
+   "name": "Embroidered silk gown",
+   "paint": "civ_silkgown",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_silk_slippers": {
+   "slot": "feet",
+   "name": "Gold silk slippers",
+   "paint": "civ_silkgown",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_silkgown_red": {
+   "slot": "chest",
+   "name": "Embroidered silk gown (barn red)",
+   "paint": "civ_silkgown_red",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silkgown",
+   "colour": "red",
+   "wip": true
+  },
+  "civ_silk_slippers_red": {
+   "slot": "feet",
+   "name": "Gold silk slippers (barn red)",
+   "paint": "civ_silkgown_red",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_slippers",
+   "colour": "red",
+   "wip": true
+  },
+  "civ_silkgown_plum": {
+   "slot": "chest",
+   "name": "Embroidered silk gown (plum)",
+   "paint": "civ_silkgown_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silkgown",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_silk_slippers_plum": {
+   "slot": "feet",
+   "name": "Gold silk slippers (plum)",
+   "paint": "civ_silkgown_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_slippers",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_silkgown_forest": {
+   "slot": "chest",
+   "name": "Embroidered silk gown (forest green)",
+   "paint": "civ_silkgown_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silkgown",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_silk_slippers_forest": {
+   "slot": "feet",
+   "name": "Gold silk slippers (forest green)",
+   "paint": "civ_silkgown_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_silk_slippers",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_staterobe": {
+   "slot": "chest",
+   "name": "State robe",
+   "paint": "civ_staterobe",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_state_slippers": {
+   "slot": "feet",
+   "name": "Embroidered slippers",
+   "paint": "civ_staterobe",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "civ_staterobe_navy": {
+   "slot": "chest",
+   "name": "State robe (navy)",
+   "paint": "civ_staterobe_navy",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_staterobe",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_state_slippers_navy": {
+   "slot": "feet",
+   "name": "Embroidered slippers (navy)",
+   "paint": "civ_staterobe_navy",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_state_slippers",
+   "colour": "navy",
+   "wip": true
+  },
+  "civ_staterobe_plum": {
+   "slot": "chest",
+   "name": "State robe (plum)",
+   "paint": "civ_staterobe_plum",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_staterobe",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_state_slippers_plum": {
+   "slot": "feet",
+   "name": "Embroidered slippers (plum)",
+   "paint": "civ_staterobe_plum",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_state_slippers",
+   "colour": "plum",
+   "wip": true
+  },
+  "civ_staterobe_forest": {
+   "slot": "chest",
+   "name": "State robe (forest green)",
+   "paint": "civ_staterobe_forest",
+   "material": "cloth",
+   "civil": true,
+   "tier": 5,
+   "value": 675,
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_staterobe",
+   "colour": "forest",
+   "wip": true
+  },
+  "civ_state_slippers_forest": {
+   "slot": "feet",
+   "name": "Embroidered slippers (forest green)",
+   "paint": "civ_staterobe_forest",
+   "material": "leather",
+   "civil": true,
+   "tier": 5,
+   "value": 225,
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "civil-2026-12-08",
+   "reskinOf": "civ_state_slippers",
+   "colour": "forest",
+   "wip": true
+  },
+  "hat_civ_fine": {
+   "slot": "head",
+   "name": "Feathered felt hat",
+   "tier": 3,
+   "value": 11,
+   "civil": true,
+   "attach": "hat_civ_fine",
+   "hair": "under",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "hat_civ_rich": {
+   "slot": "head",
+   "name": "Jewelled velvet beret",
+   "tier": 4,
+   "value": 43,
+   "civil": true,
+   "attach": "hat_civ_rich",
+   "hair": "under",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "hat_civ_splendid": {
+   "slot": "head",
+   "name": "Tall jewelled hat",
+   "tier": 5,
+   "value": 180,
+   "civil": true,
+   "attach": "hat_civ_splendid",
+   "hair": "under",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "hat_civ_turban": {
+   "slot": "head",
+   "name": "Silk turban with a jewel",
+   "tier": 5,
+   "value": 180,
+   "civil": true,
+   "attach": "hat_civ_turban",
+   "hair": "under",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "neck_civ_kerchief": {
+   "slot": "neck",
+   "name": "Neck kerchief",
+   "tier": 2,
+   "value": 6,
+   "civil": true,
+   "attach": "neck_civ_kerchief",
+   "material": "cloth",
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "neck_civ_chain": {
+   "slot": "neck",
+   "name": "Gold chain",
+   "tier": 4,
+   "value": 220,
+   "civil": true,
+   "attach": "neck_civ_chain",
+   "material": "mail",
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "neck_civ_jewel": {
+   "slot": "neck",
+   "name": "Jewelled chain",
+   "tier": 5,
+   "value": 900,
+   "civil": true,
+   "attach": "neck_civ_jewel",
+   "material": "mail",
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "neck_civ_fur": {
+   "slot": "neck",
+   "name": "Fur collar",
+   "tier": 5,
+   "value": 420,
+   "civil": true,
+   "attach": "neck_civ_fur",
+   "material": "cloth",
+   "round": "civil-2026-12-08",
+   "wip": true
+  },
+  "belt_civ_rope": {
+   "slot": "belt",
+   "name": "Rope belt",
+   "tier": 1,
+   "value": 1,
+   "civil": true,
+   "attach": "belt_civ_rope",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "belt_civ_sash": {
+   "slot": "belt",
+   "name": "Silk sash",
+   "tier": 3,
+   "value": 18,
+   "civil": true,
+   "attach": "belt_civ_sash",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "belt_civ_gilt": {
+   "slot": "belt",
+   "name": "Gilt belt",
+   "tier": 4,
+   "value": 60,
+   "civil": true,
+   "attach": "belt_civ_gilt",
+   "material": "leather",
+   "round": "civil-2026-12-08"
+  },
+  "belt_civ_jewelled": {
+   "slot": "belt",
+   "name": "Jewelled belt",
+   "tier": 5,
+   "value": 300,
+   "civil": true,
+   "attach": "belt_civ_jewelled",
+   "material": "leather",
+   "round": "civil-2026-12-08"
+  },
+  "cape_civ_court": {
+   "slot": "back",
+   "name": "Courtly short cape",
+   "tier": 4,
+   "value": 140,
+   "civil": true,
+   "attach": "cape_civ_court",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "cape_civ_ermine": {
+   "slot": "back",
+   "name": "Fur-trimmed mantle",
+   "tier": 5,
+   "value": 600,
+   "civil": true,
+   "attach": "cape_civ_ermine",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
+  },
+  "cape_civ_homespun": {
+   "slot": "back",
+   "name": "Homespun hooded cloak",
+   "tier": 1,
+   "value": 3,
+   "civil": true,
+   "attach": "cape_civ_homespun",
+   "material": "cloth",
+   "round": "civil-2026-12-08"
   }
  },
  "sets": {
@@ -13286,6 +17208,333 @@
     "wpn_sword_crossroads",
     "shield_heater"
    ]
+  },
+  "civ_homespun": {
+   "name": "Homespun tunic",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 1,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "role:labourer",
+    "job:vagabond"
+   ],
+   "items": [
+    "civ_homespun_tunic",
+    "civ_homespun_trousers",
+    "civ_homespun_wraps",
+    "belt_civ_rope",
+    "hood_town_russet"
+   ]
+  },
+  "civ_shift": {
+   "name": "Undyed linen shift",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 1,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "role:labourer",
+    "role:villager"
+   ],
+   "items": [
+    "civ_shift_dress",
+    "civ_shift_shoes",
+    "belt_civ_rope",
+    "hat_town_headscarf"
+   ],
+   "wip": true
+  },
+  "civ_sackcloth": {
+   "name": "Sackcloth tunic",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 1,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "role:labourer",
+    "job:vagabond"
+   ],
+   "reskinOf": "trade_beggar",
+   "items": [
+    "civ_sackcloth_tunic",
+    "civ_sackcloth_trousers",
+    "civ_sackcloth_wraps",
+    "belt_civ_rope",
+    "hat_farm_straw"
+   ]
+  },
+  "civ_plainsmock": {
+   "name": "Undyed smock",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 1,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "role:labourer",
+    "role:villager"
+   ],
+   "reskinOf": "farm_smock",
+   "items": [
+    "civ_plainsmock",
+    "civ_plainsmock_trousers",
+    "civ_plainsmock_boots",
+    "belt_civ_rope",
+    "hood_trade_beggar"
+   ]
+  },
+  "civ_trimtunic": {
+   "name": "Dyed tunic with a woven trim",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 2,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "role:villager",
+    "role:child",
+    "job:farmer"
+   ],
+   "items": [
+    "civ_trimtunic",
+    "civ_trimtunic_trousers",
+    "civ_turnshoes",
+    "belt_farm_leather",
+    "hat_town_chaperon"
+   ]
+  },
+  "civ_wooldress": {
+   "name": "Dyed wool dress",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 2,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "role:villager",
+    "role:elder",
+    "role:child"
+   ],
+   "items": [
+    "civ_wooldress",
+    "civ_wooldress_shoes",
+    "belt_farm_leather",
+    "hat_town_headscarf"
+   ],
+   "wip": true
+  },
+  "civ_finecoat": {
+   "name": "Buttoned frock coat",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 3,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:shopkeeper",
+    "job:trader",
+    "job:clerk",
+    "role:elder"
+   ],
+   "items": [
+    "civ_finecoat",
+    "civ_finecoat_breeches",
+    "civ_buckle_shoes",
+    "belt_civ_sash",
+    "hat_civ_fine"
+   ],
+   "wip": true
+  },
+  "civ_embroidered": {
+   "name": "Embroidered shirt and waistcoat",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 3,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "role:villager",
+    "role:elder",
+    "job:shopkeeper",
+    "job:innkeeper"
+   ],
+   "items": [
+    "civ_embroidered",
+    "civ_embroidered_breeches",
+    "civ_riding_boots",
+    "belt_farm_leather",
+    "hat_town_felt"
+   ],
+   "wip": true
+  },
+  "civ_finegown": {
+   "name": "Embroidered gown",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 3,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:shopkeeper",
+    "role:elder"
+   ],
+   "items": [
+    "civ_finegown",
+    "civ_finegown_shoes",
+    "belt_civ_sash",
+    "hat_civ_fine"
+   ],
+   "wip": true
+  },
+  "civ_brocade": {
+   "name": "Brocade doublet",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 4,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:noble",
+    "word:manor",
+    "word:hall",
+    "word:court"
+   ],
+   "items": [
+    "civ_brocade",
+    "civ_brocade_hose",
+    "civ_brocade_boots",
+    "belt_civ_gilt",
+    "hat_civ_rich",
+    "neck_civ_chain",
+    "cape_civ_court"
+   ]
+  },
+  "civ_velvetcoat": {
+   "name": "Velvet long coat",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 4,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:noble",
+    "word:manor",
+    "word:guildhall"
+   ],
+   "items": [
+    "civ_velvetcoat",
+    "civ_velvetcoat_hose",
+    "civ_velvetcoat_shoes",
+    "belt_civ_gilt",
+    "hat_civ_rich",
+    "neck_civ_chain"
+   ],
+   "wip": true
+  },
+  "civ_velvetgown": {
+   "name": "Velvet gown",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 4,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:noble",
+    "word:manor",
+    "word:hall",
+    "word:court"
+   ],
+   "items": [
+    "civ_velvetgown",
+    "civ_velvet_slippers",
+    "belt_civ_gilt",
+    "hat_civ_rich",
+    "neck_civ_chain",
+    "cape_civ_court"
+   ],
+   "wip": true
+  },
+  "civ_silkdoublet": {
+   "name": "Gold-embroidered silk doublet",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 5,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "items": [
+    "civ_silkdoublet",
+    "civ_silk_hose",
+    "civ_silk_boots",
+    "belt_civ_jewelled",
+    "hat_civ_splendid",
+    "neck_civ_jewel",
+    "cape_civ_ermine"
+   ]
+  },
+  "civ_goldcloth": {
+   "name": "Cloth-of-gold doublet",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 5,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "items": [
+    "civ_goldcloth",
+    "civ_goldcloth_hose",
+    "civ_goldcloth_boots",
+    "belt_civ_jewelled",
+    "hat_civ_turban",
+    "neck_civ_fur",
+    "cape_civ_ermine"
+   ]
+  },
+  "civ_silkgown": {
+   "name": "Embroidered silk gown",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 5,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "items": [
+    "civ_silkgown",
+    "civ_silk_slippers",
+    "belt_civ_jewelled",
+    "hat_civ_splendid",
+    "neck_civ_jewel",
+    "cape_civ_ermine"
+   ],
+   "wip": true
+  },
+  "civ_staterobe": {
+   "name": "Fur-trimmed state robe",
+   "category": "civil",
+   "type": "cloth",
+   "tier": 5,
+   "round": "civil-2026-12-08",
+   "roles": [
+    "job:noble",
+    "job:lord",
+    "word:castle",
+    "word:palace",
+    "word:throne"
+   ],
+   "items": [
+    "civ_staterobe",
+    "civ_state_slippers",
+    "hat_civ_splendid",
+    "neck_civ_jewel"
+   ],
+   "wip": true
   }
  }
 }

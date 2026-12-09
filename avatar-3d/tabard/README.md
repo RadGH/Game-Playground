@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Civilian clothing tiers (2026-12-08, O20):** everyday clothes in five tiers, each richer than the last — Plain (homespun,
+> patched), Common (dyed wool, a woven trim), Fine (embroidery, buttons, a silk sash), Rich (velvet, brocade, gold chain, a
+> short cape) and Splendid (silk, gold embroidery, fur, jewels). Every outfit and piece now has a tier and a value (loot,
+> vendor stock); townsfolk can be dressed by wealth (`dressFor({ wealth })`: a beggar Plain, a merchant Fine, a noble Rich or
+> Splendid). 16 new outfits, 4 hats, 4 neck pieces, 4 belts, 3 capes; the cheap image model painted part of them (US$2.93),
+> the rest is queued for Codex. Tab "Clothing tiers"; section "Civilian clothing tiers (O20)"; WORKFLOW §2aj.
+
 > **Capes over shoulder guards (2026-12-08, O19):** capes, cloaks and mantles now lie OVER shoulder guards instead of
 > cutting into them: the cloth is pushed out over each guard (never toward the body) and its rest shape is lifted over the
 > guard's real shell as the arm moves; a mantle drapes over big guards. Combos with a cape through a guard 563 → 344 of
@@ -839,6 +846,61 @@ at them; an item only that set wears keeps its id with `recolouredFrom` = the ol
 pilgrim's `hood_pilgrim`, so Oathwild's blue Wanderer's Hood is unchanged). Line-ups at game distance:
 `shots/lookalike/lineup_{front34,back,side}.png` (`tests/qa-lookalike-shots.mjs`). Weak: Ironjaw's boot cuffs still catch the
 light paler than its body from the front.
+
+## Civilian clothing tiers (2026-12-08, owner O20)
+
+Owner: "more civilian clothing, casual style of various levels … tiers of better and more decorative styles. They can be
+used as clothes or for npcs." Five tiers, each clearly richer than the last — our own names and look:
+
+| Tier | Look | Outfit value | Extras dressFor adds by chance |
+|---|---|---|---|
+| 1 Plain | homespun, undyed, patched, foot-wraps | 6 | rope belt, coif / straw hat / ragged hood, homespun cloak |
+| 2 Common | dyed wool and linen, a woven trim | 24 | leather belt, headscarf / chaperon / felt hat / hoods, neck kerchief, town cloaks |
+| 3 Fine | better cloth, embroidered hems, buttons | 90 | silk sash, feathered felt hat, kerchief |
+| 4 Rich | velvet and brocade, gold trim, slashed sleeves | 360 | gilt belt, gold chain, jewelled velvet beret, courtly short cape |
+| 5 Splendid | silk, heavy gold embroidery, fur, gems | 1500 | jewelled belt, jewelled chain or fur collar, tall jewelled hat / silk turban, fur-trimmed mantle |
+
+- **Every outfit has a tier** (`data/trades.json` `tier` + `value`; the O6 town and trade outfits too — a vagabond, a sailor
+  and the undyed linen are Plain, the everyday tunics and kirtles Common, the merchant and the doublet Fine, the nobles Rich)
+  and every piece a `tier` + `value` (`data/items.json`; a piece is its slot's share of the outfit: chest 45 %, legs 22 %,
+  feet 15 %, hat 12 %, hands / belt 6 %; the extras carry their own). Games can use them as loot or vendor stock;
+  `tiers.vendors` names four clothes shops (rag-and-bone stall, clothier, tailor, court outfitter) with their tiers and markup.
+- **16 new outfits** (`civ_*`, category `civil`, 3+ colours each): 14 new paintings — Homespun tunic, Undyed linen shift,
+  Dyed tunic with a woven trim, Dyed wool dress, Buttoned frock coat, Embroidered shirt and waistcoat, Embroidered gown,
+  Brocade doublet, Velvet long coat, Velvet gown, Gold-embroidered silk doublet, Cloth-of-gold doublet, Embroidered silk
+  gown, Fur-trimmed state robe — and 2 recolours (Sackcloth tunic, Undyed smock). Each painting has its design guide
+  (`data/guides/civ_*.json`).
+- **Painted now (cheap fal image model, US$2.93 of a US$3 cap, tag `tabard-o20-paint`)**: on both bodies Homespun tunic,
+  Dyed tunic, Brocade doublet, Silk doublet, Cloth-of-gold doublet + the 4 hats; on one body so far the Frock coat and the
+  Embroidered waistcoat (woman), the Velvet long coat and the State robe (man). **Queued for Codex (Dec 10)**:
+  `tools/o20-codex-queue.sh` — the other body of those four, the five gowns / dresses, the four neck pieces. Until then an
+  outfit missing a body is `wip` (games and the tab skip it), so Rich and Splendid have 2 finished outfits a body today and
+  4-5 after the queue.
+- **New pieces**: hats (Feathered felt hat, Jewelled velvet beret, Tall jewelled hat, Silk turban with a jewel — the `cap`
+  shape with existing parts, 0 mm through either head, eyes clear, 0 mesh faults), neck pieces (Neck kerchief, Gold chain,
+  Jewelled chain, Fur collar — the `scarf` shape with the new `rings` / `grow`: clay built, painting queued), belts (Rope belt,
+  Silk sash, Gilt belt, Jewelled belt) and capes (Courtly short cape, Fur-trimmed mantle, Homespun hooded cloak) — the belts
+  and capes are recoloured copies of painted ones with the right parts (pilgrim rope, silk sash, gold-studded war belts, the
+  lion-buckle belt; the mantles, the hooded cloak).
+- **NPCs by wealth** (`js/trades.js`): `dressFor(npc, W, I, { wealth })` — a number 1-5, a word (`beggar`, `poor`, `common`,
+  `villager`, `artisan`, `merchant`, `wealthy`, `noble`, `lord`, `royal` …) or `'auto'` (the Schedule Kit job / resident role
+  → tier, `tiers.roles`; residents wobble one step up or down by seed, `tiers.spread`). The person's own list is narrowed to
+  that tier; nothing fits → the tier's town / civil clothes (from Rich up the nobles' outfits too); none finished yet → the
+  nearest tier. A job keeps its work clothes under 'auto'. Then the tier's extras (`tiers.extras`, each slot by its chance).
+  It also returns `tier` and `value`. Exported helpers: `tierFor`, `tierOutfits`, `addExtras`.
+- **Games**: Oathwild's wardrobe lists the town clothes by tier ("Fine · Buttoned frock coat"), a named person may carry
+  `body.wealth`, and `clothierStock(W, kind)` (js/game/npc-dress.js) lists what a clothes shop would sell with prices (no
+  Oathwild shop sells clothes yet — the data and helper are ready); Deepmark's townsfolk dress with `wealth: 'auto'`.
+- **Page**: tab **Clothing tiers** (`js/tiers-page.js`): all tiers side by side on both bodies, one tier, one outfit (colours,
+  extras on / off, pieces with values); the Crowd test has **Townsfolk by wealth**.
+- **Sheets**: `node avatar-3d/tabard/tests/tiers-shots.mjs [ladder|lineup|colours|close|crowd|look]` → `shots/clothing-tiers/`.
+- How the cheap model was gated (it often handed one figure back unpainted): WORKFLOW §2aj.
+- **Checks (2026-12-08)**: qa.sh ALL PASS — hair under every hat ALL CLEAR, beards 2,954 cases clear, belts on the painted
+  waistline 174/174 (the new outfits included), meshClean 608 props, grip 326/326; the combo sweep's ceilings were rewritten
+  from the full run (the new capes are recolours of the Marigold mantle and the Greywatch cloak — same meshes, same per-combo
+  rate — and took over those shapes' rows; without them every class was under the O19 ceilings). Tabard unit 113/113, page
+  tests 20/20, WebKit iPhone: dressing room and the Clothing tiers tab load clean (`tests/tiers-webkit.mjs`). Crowd of 60 by
+  wealth (12 a tier): 17.6 ms a frame, dressed in 9.1 s (`shots/clothing-tiers/crowd.json`).
 
 ## Town & trades wardrobe (2026-12-04, owner O6)
 

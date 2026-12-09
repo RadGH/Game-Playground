@@ -25330,6 +25330,421 @@
     "colour": "#ffd27a",
     "strength": 0.9
    }
+  },
+  "hat_civ_fine": {
+   "name": "Feathered felt hat",
+   "kind": "felt hat with a feather",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.026,
+    "brim": 0.95
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 20,
+    "lift": 0.03,
+    "back": 0.012
+   },
+   "look": "a well-off townsman's hat of smooth dark charcoal felt with a rounded crown, a neat narrow brim turned up at the back, a band of embroidered dark red silk round the crown and a short cream feather lying flat along the side of the crown (only where the clay's thin feather is) — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "hat_civ_rich": {
+   "name": "Jewelled velvet beret",
+   "kind": "velvet beret with a jewel and a feather",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "feather",
+     "gem"
+    ],
+    "flat": 0.92,
+    "pull": 0.012,
+    "gem_z": 0.03,
+    "gem_r": 0.015
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 8,
+    "lift": 0.014
+   },
+   "look": "a rich courtier's soft black velvet beret worn tilted, its band edged with gold braid, a gold brooch set with a round blue sapphire on the front (on the clay's round stone) and a white feather lying flat along the side (only where the clay's thin feather is) — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "hat_civ_splendid": {
+   "name": "Tall jewelled hat",
+   "kind": "tall fur-banded hat with jewels",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold",
+     "gem",
+     "feather"
+    ],
+    "tall": 0.07,
+    "gem_z": 0.05,
+    "gem_r": 0.018
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.008
+   },
+   "look": "a lord's tall splendid hat: a high crown of deep crimson silk embroidered with gold leaves, a thick turned-up band of white fur with small black tail-tips round the bottom, a gold brooch with a red ruby on the front of the crown (on the clay's round stone) and a white feather lying flat along the side (only where the clay's thin feather is) — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "hat_civ_turban": {
+   "name": "Silk turban with a jewel",
+   "kind": "wrapped silk turban with a jewel",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "turban",
+     "gem",
+     "feather"
+    ],
+    "gem_z": 0.04,
+    "gem_r": 0.016
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a splendid wrapped turban of ivory silk with thin gold stripes, a gold brooch with a green emerald at the front (on the clay's round stone) and a short white feather lying flat along the side (only where the clay's thin feather is) — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "neck_civ_kerchief": {
+   "name": "Neck kerchief",
+   "kind": "knotted neck kerchief",
+   "texture": 512,
+   "build": {
+    "shape": "scarf",
+    "thick": 0.01,
+    "pad": 0.008,
+    "rings": [
+     0.035,
+     0.055,
+     0.075
+    ],
+    "grow": 0.012,
+    "tails": [
+     [
+      0,
+      0.1,
+      0.07
+     ]
+    ]
+   },
+   "place": {
+    "anchor": "chest"
+   },
+   "look": "a small knotted cotton neckerchief: a dyed mustard-yellow square scarf with a little red check pattern, knotted at the front of the throat with one short triangular end hanging down — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "neck_civ_chain": {
+   "name": "Gold chain",
+   "kind": "gold chain of office with a medallion",
+   "texture": 512,
+   "build": {
+    "shape": "scarf",
+    "thick": 0.007,
+    "pad": 0.007,
+    "rings": [
+     0.03,
+     0.042
+    ],
+    "grow": 0.006,
+    "tails": [
+     [
+      0,
+      0.11,
+      0.03
+     ]
+    ]
+   },
+   "place": {
+    "anchor": "chest"
+   },
+   "look": "a heavy gold chain of big flat oval links lying round the neck and over the collarbones, a round gold medallion with an embossed oak tree hanging at the front of the chest — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "neck_civ_jewel": {
+   "name": "Jewelled chain",
+   "kind": "jewelled gold chain with a pendant",
+   "texture": 512,
+   "build": {
+    "shape": "scarf",
+    "thick": 0.008,
+    "pad": 0.007,
+    "rings": [
+     0.03,
+     0.045
+    ],
+    "grow": 0.006,
+    "tails": [
+     [
+      0,
+      0.12,
+      0.036
+     ]
+    ]
+   },
+   "place": {
+    "anchor": "chest"
+   },
+   "look": "a splendid heavy gold chain of square links each set with a small red ruby, lying round the neck and over the collarbones, a big gold pendant with a large green emerald and three hanging pearls at the front of the chest — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "neck_civ_fur": {
+   "name": "Fur collar",
+   "kind": "thick fur collar",
+   "texture": 512,
+   "build": {
+    "shape": "scarf",
+    "thick": 0.03,
+    "pad": 0.012,
+    "tails": []
+   },
+   "place": {
+    "anchor": "chest"
+   },
+   "look": "a thick soft collar of white fur with small black tail-tips dotted through it, wrapped round the neck and lying on the shoulders, a gold clasp at the front — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life; paint ONLY on the clay shape, the same size, nothing added past its outline",
+   "round": "civil-2026-12-08"
+  },
+  "belt_civ_rope": {
+   "name": "Rope belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "pouches"
+    ],
+    "height": 0.055,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a thick twisted cream rope belt knotted at the front with two hanging rope ends, a small brass scallop-shell badge on the knot, two worn brown leather travel pouches with blue flaps",
+   "round": "civil-2026-12-08",
+   "set": "pilgrim",
+   "fitWidth": true,
+   "reskinOf": "belt_pilgrim",
+   "tint": "oat",
+   "cap": 0.6
+  },
+  "belt_civ_sash": {
+   "name": "Silk sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad cream silk sash wound round the hips with gold-embroidered edges and a thin plum stripe, a round gold clasp with a violet gem at the front, knotted on the left hip with two hanging cream tails ending in gold tassels",
+   "fitWidth": true,
+   "reskinOf": "sash_bellflower",
+   "tint": "mustard",
+   "round": "civil-2026-12-08"
+  },
+  "belt_civ_gilt": {
+   "name": "Gilt belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide royal-blue leather war belt with gold studs along both edges, a big polished gold buckle shaped like a crown at the front, two small white steel plates with gold rims either side",
+   "round": "civil-2026-12-08",
+   "set": "crownwall",
+   "fitWidth": true,
+   "reskinOf": "belt_crownwall",
+   "tint": "red"
+  },
+  "belt_civ_jewelled": {
+   "name": "Jewelled belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates",
+     "studs"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide crimson leather war belt with a row of gold studs, a big polished gold buckle shaped like a roaring lion head with a small glowing amber gem in its mouth at the front, two crimson enamelled steel plates with thick gold rims either side",
+   "round": "civil-2026-12-08",
+   "set": "goldmane",
+   "fitWidth": true,
+   "glow": {
+    "hue": 42,
+    "range": 14,
+    "sat": 0.65,
+    "val": 0.85,
+    "colour": "#ffd27a",
+    "strength": 0.9
+   },
+   "reskinOf": "belt_goldmane",
+   "tint": "plum"
+  },
+  "cape_civ_court": {
+   "name": "Courtly short cape",
+   "kind": "fur-trimmed shoulder mantle",
+   "texture": 512,
+   "build": {
+    "shape": "cape_mantle"
+   },
+   "look": "a short fur-trimmed shoulder mantle (a capelet reaching just below the shoulder blades) with a thick fur roll round the neck and a soft fur trim along the bottom edge: rich marigold-saffron velvet with a narrow cream-and-gold woven band above the hem, the neck roll and hem trim creamy white fur flecked with small black spots. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel cream, with a small simple golden sun-disc inside it.",
+   "brand": {
+    "centre": [
+     0,
+     -0.2
+    ],
+    "size": [
+     0.2,
+     0.17
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 2,
+     "cols": 9,
+     "rows": 6,
+     "stiffness": 0.02,
+     "topStiffness": 0.12,
+     "colliders": [
+      "torso",
+      "shoulders",
+      "arms"
+     ],
+     "margin": 0.02
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge.",
+   "reskinOf": "cape_mantle_marigold",
+   "tint": "navy",
+   "pick": [
+    214,
+    130,
+    30
+   ],
+   "floor": 0.6,
+   "round": "civil-2026-12-08"
+  },
+  "cape_civ_ermine": {
+   "name": "Fur-trimmed mantle",
+   "kind": "fur-trimmed shoulder mantle",
+   "texture": 512,
+   "build": {
+    "shape": "cape_mantle"
+   },
+   "look": "a short fur-trimmed shoulder mantle (a capelet reaching just below the shoulder blades) with a thick fur roll round the neck and a soft fur trim along the bottom edge: rich marigold-saffron velvet with a narrow cream-and-gold woven band above the hem, the neck roll and hem trim creamy white fur flecked with small black spots. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel cream, with a small simple golden sun-disc inside it.",
+   "brand": {
+    "centre": [
+     0,
+     -0.2
+    ],
+    "size": [
+     0.2,
+     0.17
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 2,
+     "cols": 9,
+     "rows": 6,
+     "stiffness": 0.02,
+     "topStiffness": 0.12,
+     "colliders": [
+      "torso",
+      "shoulders",
+      "arms"
+     ],
+     "margin": 0.02
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge.",
+   "reskinOf": "cape_mantle_marigold",
+   "tint": "red",
+   "pick": [
+    214,
+    130,
+    30
+   ],
+   "floor": 0.6,
+   "round": "civil-2026-12-08"
+  },
+  "cape_civ_homespun": {
+   "name": "Homespun hooded cloak",
+   "kind": "hooded cloak",
+   "texture": 512,
+   "build": {
+    "shape": "cape_hooded"
+   },
+   "look": "a full hooded travelling cloak with the hood lowered: the hood lies as a soft folded bag on the upper back below a thick cowl rolled round the neck: heather grey-green heavy wool, the cowl and hood edged with brown leather binding, a band of darker green along the bottom hem. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border below the lowered hood, the panel a darker grey-green.",
+   "brand": {
+    "centre": [
+     0,
+     -0.52
+    ],
+    "size": [
+     0.28,
+     0.3
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 10
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge.",
+   "reskinOf": "cape_hooded_greywatch",
+   "tint": "oat",
+   "cap": 0.7,
+   "round": "civil-2026-12-08"
   }
  }
 }

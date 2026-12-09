@@ -1380,6 +1380,51 @@ outward, the helmet / hood as a ceiling, mantles drape over guards.
   everyone from 3 to 15 m, held beyond. First version: +2.1 ms on the crowd (getWorldPosition re-walking every parent,
   flags set every frame, rays every frame).
 
+### 2aj. Civilian clothing tiers (owner O20, 2026-12-08)
+Everything is data in **`tools/civil-wardrobe.mjs`** (same pattern as §2w; it touches only entries of round `civil-2026-12-08`
+plus the `tier` / `value` stamps): outfits `civ_<id>` (category `civil`, `tier` 1-5) and their design guides
+(`data/guides/civ_<id>.json`, `prop_neck_civ_*.json`), hats `hat_civ_*`, neck pieces `neck_civ_*`, belts `belt_civ_*` and capes
+`cape_civ_*` (recolours, + their banner areas), and in **`data/trades.json`**: `tier` + `value` on every outfit (the O6 ones
+from `OLD_TIERS`), `tiers` (names, values, wealth words, Schedule Kit job / role → tier, spread, extras per tier, vendors).
+Run it AFTER `tools/trades-wardrobe.mjs` (that one now keeps the other rounds' outfits, `tiers` and the stamps).
+1. **Clay**: `CLAY=1 tools/build-props.sh $(node tools/civil-wardrobe.mjs --list-props)` (hats print POKE / EYES: all 0).
+   Neck pieces are the `scarf` shape with `rings` (heights over the collar) + `grow` (how far the lowest ring sits out): a
+   chain = two low thin rings and one short pendant tail; the fur collar keeps the default four turns.
+2. **Paint with the cheap model** (`. tools/o20_env.sh` = tag `tabard-o20-paint`, cap US$3; `FAL_TAG` / `FAL_CAP` /
+   `FAL_ROUND_NAME` now set any round's tag in paint.mjs and paint2.mjs; `PAINT_TRIES` = tries a run):
+   - **Bodies: the old four-view sheet, not v2.** On the v2 part sheets nano-banana redrew a new realistic figure (wider
+     trousers, a new head; 13 % of the guide followed, every view off-guide, 2 tries). Editing the painted skin sheet
+     (`node tools/paint.mjs <body> <outfit> --fal`) keeps the painterly look and the layout. It leaves
+     `ref/<body>/<outfit>.fitbox`, so every later `align.py` (bake-outfits.sh, rebuild-body.sh, review-rebake.sh) fits it
+     box to box like the paint run did (without it bake-outfits re-aligned by height alone). A Codex painting removes it.
+   - **Its failure: one figure handed back unpainted** (bare skin + the base shorts — nearly always the 2nd, the left
+     profile; or a different outfit on the side figures; or only the legs dressed). The size gate cannot see it.
+     **`tools/fal_views.py <body> <outfit>`**: per view, and per half of the figure (head→hips, hips→feet), the share that
+     moved from the skin painting; fails when a view is under 0.1 or under 0.45 × the views' median (halves: 0.02 / 0.35 —
+     undyed cloth near skin colour scores ~0.25 on every view, so the test is against the other views). paint.mjs --fal
+     runs it on every try; a failed run removes its picture (the tries stay as `.rejected-N.png`; a re-run overwrites them).
+     The prompt also says "repaint ALL FOUR figures". Even so about half the tries failed; budget 2-3 tries a painting.
+     `tools/fal_accept.sh <body> <outfit>` (MAX=12) re-scores the kept tries and adopts the best near-miss. LOOK at every
+     adopted sheet anyway (two bare side views passed the size gate before fal_views.py existed).
+   - **Hats** (old prop route): the model drew feathers 1.2–1.5× the clay's thin feather, which threw the box fit; the look
+     now says the feather lies flat "only where the clay's thin feather is" and "nothing added past its outline" — all four
+     passed after that.
+   - **Belts and neck pieces failed both routes**: on the old wide, short sheet the model re-laid a collar out as two big
+     views (scale 2.2×); on the zoomed v2 sheets it redrew the shape (the rope as a double coil with thin tails: 32 % of the
+     clay left bare; the thin chains read 12-18× too tall). The belts became recolours of painted belts with the right parts
+     (`tools/trades_dye.py props`: pilgrim rope → Rope belt, Bellflower sash → Silk sash, Crownwall → Gilt belt, Goldmane →
+     Jewelled belt); the neck pieces are queued for Codex.
+3. **Bake**: `tools/bake-outfits.sh <outfits>`, `tools/bake-props.sh <props>` (relayout runs), `node tests/qa-mesh.mjs <props>`,
+   then `$PY tools/trades_dye.py outfits <outfits>` (the colours; it now handles both rounds) and `props` (belts, capes), and
+   `node tools/civil-wardrobe.mjs` again (clears `wip`: an outfit needs BOTH bodies' paintings).
+   `tests/qa-waist.mjs` now skips outfits still waiting for a painting (it crashed on a `wip` set whose belt existed).
+   New recoloured capes / hats join the combo sweep (`tests/qa-combos.mjs` counts every back item): its per-class counts rise
+   with them — compare the classes without the new items before rewriting the ceilings (`WRITE_CEIL=1`, a full run).
+4. **What is left** is in **`tools/o20-codex-queue.sh`** (paint with Codex → bake → colours → wip → sheets).
+Sheets: `node avatar-3d/tabard/tests/tiers-shots.mjs [ladder|lineup|colours|close|crowd|look]` → `shots/clothing-tiers/`.
+Tests: `tests/tiers.test.js` (tiers, values, extras, wealth dressing), the Clothing tiers case in `tests/tabard.spec.js`,
+Oathwild `tests/rules/town-clothes.test.mjs` (wardrobe by tier, body.wealth, clothierStock).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

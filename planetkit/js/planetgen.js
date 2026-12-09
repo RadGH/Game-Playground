@@ -19,6 +19,9 @@ import { makeNoise3, subSeed, smooth, clamp01 } from './noise.js';
 import { pickBiome, getBiome } from '../../biomekit/js/plan.js';
 import { BIOMES as TREE_BIOMES } from '../../treekit/js/species.js';
 import { styleFor } from '../../waterkit/js/styles.js';
+import { planWorld } from './worldplan.js';
+import { placeLandmarks } from './landmarks.js';
+
 // (M7) the far water wears the Water Kit's styles: the sea by climate (its warmth 0 northern … 0.5 temperate … 1 lagoon,
 // carried in the colour's alpha under the sea — the ground shader mixes the three sea styles by it, js/shaders.js
 // SEA_STYLES), lakes and rivers their style for the biome there (shallow → deep by depth, in the colour itself)
@@ -71,6 +74,21 @@ export function makePlanetGen(body) {
   const DETAIL = [];
   for (let lam = 2400; lam >= 0.75; lam /= 2) DETAIL.push({ lam, f: 1000 / lam, a: 0.03 * lam ** 0.9 });
 
+  // ---- (M7) the world plan: plates, provinces, volcanoes, landmark spikes (js/worldplan.js) — the land is BUILT from it
+  const plan = body.plan ? planWorld(body) : null;      // (on once bodies.json says "plan": true)
+  const nMesa = n('mesa'), nCan = n('canyon'), nBad = n('badlands'), nFj = n('fjord'), nIsl = n('islands'), nPass = n('pass');
+  const PV = plan ? plan.provinces : [];
+  // per terrain kind: base lift (m), hill factor, mountain share
+  const BASE = { plains: 0, hills: 70, highlands: 700, mountains: 250, plateau: 60, canyonlands: 80, badlands: 60, volcanic: 120, glacial: 300, fjords: 180, basin: -90, rift: 0, archipelago: 0, ocean: 0 };
+  const HILLF = { plains: 0.25, hills: 2.6, highlands: 1.5, mountains: 1, plateau: 0.45, canyonlands: 0.35, badlands: 0.5, volcanic: 0.8, glacial: 1, fjords: 1, basin: 0.35, rift: 0.7, archipelago: 1.4, ocean: 1 };
+  const BELTP = { mountains: 0.8, glacial: 0.72, fjords: 0.6, highlands: 0.22, volcanic: 0.12 };
+  const relief = plan ? plan.taste.relief : 1;
+  const sstep = (a, b, v) => { const t = v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a); return t * t * (3 - 2 * t); };
+  /** Terraces of `st` metres; the riser narrows only as far as the grid spacing `s` allows (coarser = smoother). */
+  const terrace = (v, st, s) => { const f = v / st, i = Math.floor(f), t = f - i, rise = Math.min(1, 0.22 + s / st); return (i + sstep(1 - rise, 1, t)) * st; };
+  const vr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const pvs = new Array(8).fill(null), mesaOn = new Array(8).fill(0), mesaX = new Array(8).fill(0), canX = new Array(8).fill(0), badV = new Array(8).fill(0);
+
   /** The three heights at once (see top). x, y, z: a unit direction. */
   function heights(x, y, z, h, out) {
     const px = x * KM, py = y * KM, pz = z * KM;
@@ -88,8 +106,36 @@ export function makePlanetGen(body) {
       const v = nCont(qx * o.f, qy * o.f, qz * o.f) * o.a;
       c1 += v * w1; c2 += v * w2; c3 += v * w3;
     }
-    // mountain belts: a broad mask (≥ 250 km, always full) times ridged noise
-    const belt = smooth(0.02, 0.42, nBelt(qx / 500, qy / 500, qz / 500) * 0.7 + nBelt(qx / 250, qy / 250, qz / 250) * 0.3);
+    // ---- the plan here: plates (continents, seams) and the provinces' kinds, mixed over their borders
+    let belt, spine = 0, rift = 0, scarp = 0, scarpGap = 1e9, cont = 0, arc = 0;
+    let base = 0, hillF = 1, beltP = 0, wGlac = 0, wFj = 0, wArch = 0, np = 0;
+    if (plan) {
+      const P = plan.sample(x, y, z);
+      cont = P.cont; arc = P.arc; rift = P.rift; scarp = P.scarp; scarpGap = P.scarpGap;
+      hillF = 0;
+      for (let k = 0; k < P.pn; k++) {
+        const pv = PV[P.prov[k]], w = P.pw[k], kd = pv.kind;
+        base += w * BASE[kd]; hillF += w * HILLF[kd]; beltP += w * (BELTP[kd] || 0);
+        if (kd === 'glacial') wGlac += w; else if (kd === 'fjords') wFj += w; else if (kd === 'archipelago') wArch += w;
+        // the raw fields of the kinds with edges (the edge itself is shaped per spacing below)
+        pvs[k] = pv; mesaOn[k] = 0; canX[k] = -1e9; badV[k] = -1;
+        if (kd === 'plateau' || kd === 'canyonlands') {
+          const L = pv.mesaL / 1000, nm = nMesa(qx / L, qy / L, qz / L) + 0.35 * nMesa(qx * 3 / L + 11.3, qy * 3 / L, qz * 3 / L);
+          mesaOn[k] = 1; mesaX[k] = (nm - pv.mesaT + (kd === 'canyonlands' ? 0.35 : 0)) * pv.mesaL / 3.2;       // ≈ metres from the cliff edge (the two octaves' slope)
+          if (kd === 'canyonlands') canX[k] = (0.93 - Math.abs(nCan(qx / 9, qy / 9, qz / 9))) * 9000 / 1.6 - 1;
+        } else if (kd === 'badlands') {
+          const a = 1 - Math.abs(nBad(qx / 3.5, qy / 3.5, qz / 3.5)), b = 1 - Math.abs(nBad(qx / 1.2 + 5.1, qy / 1.2, qz / 1.2));
+          badV[k] = (a * 0.65 + b * 0.35) ** 2;
+        }
+        vr[k] = w;
+      }
+      np = P.pn;
+      belt = Math.max(P.belt * relief, beltP);
+      spine = P.spine * relief;
+      // passes: the range dips here and there (where the roads will cross it)
+      const pass = 0.6 + 0.4 * sstep(-0.3, 0.35, nPass(qx / 140, qy / 140, qz / 140));
+      belt *= pass; spine *= pass;
+    } else belt = smooth(0.02, 0.42, nBelt(qx / 500, qy / 500, qz / 500) * 0.7 + nBelt(qx / 250, qy / 250, qz / 250) * 0.3);
     const res = [0, 0, 0];
     const ws = [h, h2, BROAD];
     const cs = [c1 / CONT_NORM, c2 / CONT_NORM, c3 / CONT_NORM];
@@ -100,9 +146,12 @@ export function makePlanetGen(body) {
     });
     const hv = HILL.map(o => (octaveWeight(o.lam, h) === 0 && octaveWeight(o.lam, h2) === 0 && octaveWeight(o.lam, BROAD) === 0) ? null : nHill(px * o.f, py * o.f, pz * o.f));
     const dv = DETAIL.map(o => (octaveWeight(o.lam, h) === 0 && octaveWeight(o.lam, h2) === 0) ? null : nDet(px * o.f, py * o.f, pz * o.f));
+    // fjord inlets and archipelago islands (raw fields)
+    const fjX = wFj > 0 ? (Math.abs(nFj(qx / 14, qy / 14, qz / 14)) - 0.1) * -14000 / 1.6 : -1e9;
+    const isl = wArch > 0 || arc > 0 ? nIsl(qx / 40, qy / 40, qz / 40) * 0.6 + nIsl(qx / 13, qy / 13, qz / 13) * 0.4 + 0.3 * arc : -1;
     for (let k = 0; k < 3; k++) {
       const s = ws[k];
-      const e = cs[k] - SEA_CUT;
+      const e = plan ? cs[k] * 0.62 + 0.085 * cont - SEA_CUT : cs[k] - SEA_CUT;
       const land = smooth(0, 0.1, e);
       // ridged: each octave leans on the one before (sharp crests, smooth valleys)
       let ridge = 0, prev = 1;
@@ -112,6 +161,8 @@ export function makePlanetGen(body) {
         const v = rv[i] * prev; ridge += v * RIDGE[i].a * w; prev = Math.min(1, v * 1.6 + 0.25);
       }
       ridge /= RIDGE_NORM;
+      // glacial valleys: U-shaped (flat floors, steep walls) where the ice carved them
+      if (wGlac > 0) ridge += wGlac * (sstep(0.1, 0.45, ridge) * 0.75 + ridge * 0.25 - ridge);
       let hill = 0;
       for (let i = 0; i < HILL.length; i++) { if (hv[i] === null) continue; const w = octaveWeight(HILL[i].lam, s); if (w) hill += hv[i] * HILL[i].a * w; }
       hill /= HILL_NORM;
@@ -119,9 +170,37 @@ export function makePlanetGen(body) {
       if (e >= 0) {
         H = 1500 * smooth(0, 0.45, e) + 40 * land                                // lowlands rise inland
           + PEAK * 0.8 * belt * land * smooth(0.12, 0.85, ridge)                 // mountains
-          + 260 * land * (hill * 0.5 + 0.5) * (0.4 + belt);                       // hills
+          + PEAK * 0.32 * spine * land * (0.55 + 0.45 * ridge)                   // (M7) the range's own ridgeline
+          + 260 * land * (hill * 0.5 + 0.5) * (0.4 + belt) * hillF               // hills
+          + base * land;
       } else {
         H = -DEEP * smooth(0, 0.3, -e) - 4;                                       // shelf, then the deep sea
+      }
+      if (plan) {
+        const we = Math.max(45, s * 1.5);                                         // a cliff is never narrower than the grid allows
+        for (let j = 0; j < np; j++) {
+          const w = vr[j]; if (w <= 0) continue;
+          if (mesaOn[j]) {
+            // plateaus and mesas: a flat top over cliffs, the face in terraces; canyons cut down through it
+            const pv = pvs[j];
+            let m = sstep(-we, we, mesaX[j]) * pv.mesaH;
+            if (canX[j] > -1e8) m *= 1 - 0.92 * sstep(-we, we, canX[j]);
+            H += w * land * terrace(m, pv.terr * 4, s);
+          } else if (badV[j] >= 0) {
+            const pv = pvs[j];
+            H += w * land * terrace(badV[j] * 300, pv.terr, s);                   // badlands: terraced, gullied
+          }
+        }
+        if (rift > 0) H -= rift * land;                                           // a rift valley's floor and walls
+        if (scarp !== 0) H += scarp * land * (2 * sstep(-Math.max(300, s * 2), Math.max(300, s * 2), scarpGap) - 1);
+        // inland ground never dips under the sea (a rift floor or a basin would show as sea water): a floor above it
+        if (e > 0.02) H = Math.max(H, 2 + 10 * sstep(0.02, 0.08, e));
+        // fjords: narrow sea inlets between steep walls, strongest at the coast
+        if (wFj > 0 && e > -0.06) { const im = sstep(-we, we, fjX) * wFj * (1 - sstep(0.03, 0.16, e)) * sstep(-0.06, -0.02, e); H += (-70 - 160 * im - H) * im; }
+        // islands: the archipelago's (and an island arc's) peaks over the sea, with cliffs
+        if (isl > 0.3 && e < 0.04) { const top = -25 + (isl - 0.3) * 2600, a = Math.max(wArch, arc) * sstep(0, 0.07, isl - 0.3) * (1 - sstep(0.0, 0.04, e)); if (top > H) H += (top - H) * a; }
+        // volcanoes and landmark spikes (spires, sea stacks)
+        H = shapes(x, y, z, H, s);
       }
       if (k < 2) {
         // fine detail: rougher on mountains, gentle on lowlands, almost none under the sea
@@ -132,9 +211,46 @@ export function makePlanetGen(body) {
       }
       res[k] = H;
     }
-    if (features) { const q = [x, y, z]; const rv = features.riverNear(q), tw = features.townNear(q), lk = features.lakeNear?.(q) ?? null; if (rv || tw || lk) { res[0] = carve(res[0], h, rv, tw, lk); res[1] = carve(res[1], h2, rv, tw, lk); } }
+    if (features) {
+      const q = [x, y, z]; const rv = features.riverNear(q), tw = features.townNear(q), lk = features.lakeNear?.(q) ?? null;
+      if (rv || tw || lk) { res[0] = carve(res[0], h, rv, tw, lk); res[1] = carve(res[1], h2, rv, tw, lk); }
+      // (M7) routed roads: the ground held to the road's graded surface (cuttings, embankments) — not over bridges or in towns
+      if (plan) { const rd = features.roadNear(q); if (rd && rd.y != null) { res[0] = carveRoad(res[0], h, rd, rv, tw); res[1] = carveRoad(res[1], h2, rd, rv, tw); } }
+    }
     out[0] = res[0]; out[1] = res[1]; out[2] = res[2];
     return out;
+  }
+  function carveRoad(H, s, rd, rv, tw) {
+    // (near a river the Net Kit grades the road to its bridge itself: the carve eases out over the last ~100 m)
+    const nearRiver = rv ? smooth(rv.width / 2 + 40, rv.width / 2 + 140, rv.d) : 1; if (nearRiver <= 0) return H;
+    if (tw && tw.d < tw.town.radius) return H;
+    const fade = 1 - smooth(60, 220, s); if (fade <= 0) return H;
+    const half = rd.width / 2 + 1.5, eff = Math.max(half, s * 0.6), sh = 6 + Math.abs(H - rd.y) * 1.2;
+    const f = rd.d < eff ? 1 : 1 - smooth(eff, eff + sh, rd.d);
+    return H + (rd.y - H) * f * fade * nearRiver;
+  }
+  /** Volcanic cones (a caldera in some) and the landmark spikes, given the ground H there and the grid spacing. */
+  function shapes(x, y, z, H, s) {
+    for (const v of plan.volcanoes) {
+      const d = x * v.c[0] + y * v.c[1] + z * v.c[2]; if (d <= v.cosR) continue;
+      const r = Math.sqrt(Math.max(0, 2 - 2 * d)) * R, t = 1 - r / v.r;
+      let hv = v.h * t * t * Math.sqrt(t) * (1.4 - 0.4 * t);
+      if (v.cal) {
+        const we = Math.max(v.cal * 0.06, s * 1.5), tr = 1 - v.cal / v.r, rim = v.h * tr * tr * Math.sqrt(tr) * (1.4 - 0.4 * tr);
+        const inside = 1 - sstep(v.cal - we, v.cal + we, r);
+        hv = Math.min(hv, rim) * (1 - inside) + (rim - v.calD) * inside;
+      }
+      H = Math.max(H + hv * 0.65, hv - 260);
+    }
+    for (const sp of plan.spikes) {
+      const we = Math.max(sp.r * 0.12, s * 1.5), reach = (sp.r * 2.2 + we * 2) / R;
+      const d = x * sp.c[0] + y * sp.c[1] + z * sp.c[2]; if (d <= 1 - 0.5 * reach * reach) continue;   // (its reach grows with the spacing: no cut-off edge)
+      const r = Math.sqrt(Math.max(0, 2 - 2 * d)) * R;
+      const col = 1 - sstep(sp.r - we, sp.r + we, r), apron = (1 - sstep(sp.r, sp.r * 2.2 + we, r)) * 0.12;
+      const top = sp.base + sp.h * (1 - 0.06 * (r / sp.r) * (r / sp.r));
+      H = Math.max(H, H + (top - H) * col + sp.h * apron);
+    }
+    return H;
   }
 
   // ---- the planet pass carved in (PLAN.md §2.3): lake beds and shores, river channels and their valleys, towns'
@@ -281,5 +397,8 @@ export function makePlanetGen(body) {
       }
     }
   }
-  return { body, R, heights, heightAt, climate, biomeAt, biomeOf, colorAt, setFeatures, get features() { return features; }, kind: 'planet' };
+  const api = { body, R, heights, heightAt, climate, biomeAt, biomeOf, colorAt, setFeatures, get features() { return features; }, plan, kind: 'planet' };
+  // (M7) the landmarks are placed once the plan has shaped the land (their spikes join the ground from then on)
+  if (plan) { const t0 = Date.now(); placeLandmarks(api); plan.landmarkMs = Date.now() - t0; cache.clear?.(); }
+  return api;
 }

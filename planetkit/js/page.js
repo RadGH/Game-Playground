@@ -31,6 +31,8 @@ import { createStick, freshTouchReset } from '../../uikit/js/touch.js';
 import { createFlight, PHASE_WORDS, WARPS } from './flight.js';
 import { createShipView } from './shipview.js';
 import { createSea } from './sea.js';
+import { createLandmarkDraw } from './landmarkdraw.js';
+import { nameLandmarks } from './landmarks.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -122,6 +124,12 @@ const finest = nodeSize(P.radius, tier.maxLevel) / tier.N;
 const wind = createWind({ strength: 0.3 });
 const near = createNear({ THREE, scene, renderer, camera, gen: planetGen, pool, tier: tierId, spacing: finest, wind, atmo });
 // forests from far away: canopy clumps 1–20 km out (js/forest.js); the ground paints the canopy beyond that
+// (M7) the landmarks that are not plain ground: the great arch, the waterfall (the world plan's, when it is on)
+const landmarks = planetGen.plan ? createLandmarkDraw({ THREE, scene, gen: planetGen }) : null;
+// their names from Name Forge (display only: names never change the ground)
+const namesReady = planetGen.plan ? Promise.all(['languages', 'concepts', 'patterns'].map(f => fetch('../namegen/data/' + f + '.json').then(r => r.json())))
+  .then(async ([languages, concepts, patterns]) => { const { NameGen } = await import('../../namegen/js/namegen.js'); nameLandmarks(planetGen.plan, new NameGen({ languages, concepts, patterns })); })
+  .catch(e => console.warn('planetkit names', e?.message || e)) : Promise.resolve();
 const forest = createForest({ THREE, scene, gen: planetGen, pool, tier: tierId, atmo, near });
 // bridges where roads cross rivers: chosen by the Net Kit, built from the House Kit (js/crossings.js)
 let crossings = null;
@@ -455,11 +463,12 @@ function place(stream = true) {
   { // the crowns' light follows the day where the camera is (bright by day, moonlit by night)
     const cl = Math.hypot(...cam), du = (cam[0] * sunDir.x + cam[1] * sunDir.y + cam[2] * sunDir.z) / cl, day = Math.min(1, Math.max(0, (du + 0.25) / 0.65));
     near.light(shipView.lights);
+    // (M7) the trees take the same share of the air's haze as the ground they stand on (painterly, lighter than physics)
+    near.imp.material.uniforms.uHaze.value = planetMat.uniforms.uHaze.value;
     { // (M7) the ground paints its canopy only past the trees drawn one by one (eased, so it never jumps)
       const cf = planetMat.uniforms.uCanopyFrom.value, to = near.reach > 0 ? near.reach * 0.92 : 0, k = Math.min(1, 0.04);
       cf.x += (to - cf.x) * k; cf.y = cf.x + Math.max(150, cf.x * 0.18);
     }
-
     if (stream && !starting) tm('forest', () => forest.update(cam, sunDir, day, t)); else forest.mesh.visible = false;
     if (near.probe.on) { const o = forest.probeOverlap(cam, near.probe.owned, t); lodProbe.frames++; lodProbe.clumps += o.drawn; lodProbe.overlap += o.overlap; }
   }
@@ -471,6 +480,7 @@ function place(stream = true) {
     const l = flight.ship.landed; if (l !== lastLanded) { if (lastLanded != null) multi.event(l ? 'landed' : 'took-off'); lastLanded = l; }
   });
   tm('lines', () => lines.update(cam, sunDir, t));
+  if (landmarks) { const cl = Math.hypot(...cam), du = (cam[0] * sunDir.x + cam[1] * sunDir.y + cam[2] * sunDir.z) / cl; landmarks.update(cam, sunDir, t, Math.min(1, Math.max(0, (du + 0.25) / 0.65))); }
   tm('towns', () => towns?.update(cam, sunDir, t, { player: mode === 'walk' && foot.state && foot.body === 'planet' ? foot.state.pos : null }));
   if (stream) tm('crossings', () => crossings?.update(cam, sunDir, t));
   wind.update?.(1 / 60);
@@ -586,6 +596,7 @@ async function start() {
   shipView.model?.group.userData.setFlame?.(0, 0);
   warm.add(sky.mesh.clone(), stars.clone(), ...clouds.layers.map(l => l.clone()));
   if (near.warmMesh) warm.add(near.warmMesh());
+  if (landmarks) for (const it of landmarks.items) { warm.add(it.mesh.clone()); if (it.spray) warm.add(it.spray.clone()); }
   await warmShaders(renderer, warm, { camera, scene, into: ['screen'], shadows: false });
   bar.style.width = '100%';
   starting = false; firstViewMs = performance.now();
@@ -594,8 +605,26 @@ async function start() {
   setTimeout(() => $('prep').hidden = true, 700);
   ready = true;
   requestAnimationFrame(frame);
+  // (M7) ?fly=<landmark id>: start looking at that landmark (the plan view's Fly to buttons)
+  const flyTo0 = new URLSearchParams(location.search).get('fly');
+  { const pl = document.getElementById('plan-link'); if (pl) pl.href = 'plan.html?seed=' + P.seed; }
+  if (flyTo0 && planetGen.plan) { const l = planetGen.plan.landmarks.find(x => x.id === flyTo0); if (l) window.planetEye.view(landmarkView(l)); }
 }
 let ready = false, starting = true, firstViewMs = 0;
+/** The hour of a mid-afternoon at a place (the sun circles the planet: noon is where it stands highest). */
+function hourFor(dir) { let best = 12, bd = -2; for (let h = 0; h < 24; h += 0.25) { const s = sunAt(h), d = s.x * dir[0] + s.y * dir[1] + s.z * dir[2]; if (d > bd) { bd = d; best = h; } } return (best + 2.5) % 24; }
+/** A view of a landmark: stand off to its south-west, high enough to see it whole, looking at it. */
+function landmarkView(l, { dist = null, alt = null } = {}) {
+  const size = l.kind === 'summit' || l.kind === 'volcano' ? 9000 : l.kind === 'craterlake' ? 6000 : l.kind === 'canyon' ? 3500 : l.kind === 'waterfall' ? 1400 : 1800;
+  const D = dist ?? size, fr = fly.frame(l.dir.map(v => v * P.radius)), k = D / P.radius;
+  // (the arch: from the side of its span, so the opening shows)
+  let side = [0, 1, 2].map(i => fr.north[i] * 0.8 + fr.east[i] * 0.6);
+  if (l.kind === 'arch' && l.feet) { const a = l.feet[0], b = l.feet[1], sp = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], u = l.dir; let c = [sp[1] * u[2] - sp[2] * u[1], sp[2] * u[0] - sp[0] * u[2], sp[0] * u[1] - sp[1] * u[0]]; const cl = Math.hypot(...c) || 1; c = c.map(v => v / cl); side = c; }
+  const d = [0, 1, 2].map(i => l.dir[i] - side[i] * k), dl = Math.hypot(...d);
+  const ground = Math.max(0, planetGen.heightAt(d.map(v => v / dl), 20));
+  const top = Math.max(l.h || 0, 0);
+  return { dir: d.map(v => v / dl), alt: alt ?? Math.max(ground + 150, top * 0.6 + D * 0.25) - ground, lookAt: l.dir, lookUp: Math.max(0, top - Math.max(0, planetGen.heightAt(l.dir, 1))) * 0.5, hour: hourFor(l.dir), cover: 0.15 };
+}
 const startLog = {};
 start().catch(e => { errors.push(String(e?.stack || e)); $('prep-text').textContent = 'The planet could not be prepared on this device.'; console.error(e); });
 
@@ -646,7 +675,6 @@ window.planetEye = {
     const f = Math.max(1, lodProbe.frames);
     return { ...near.probeReport(), clumpsPerFrame: Math.round(lodProbe.clumps / f), clumpsOverTreesPerFrame: +(lodProbe.overlap / f).toFixed(1) };
   },
-
   get ready() { return ready; },
   errors,
   tier: tierId,

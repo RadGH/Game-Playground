@@ -1,5 +1,5 @@
 {
-  "_about": "Planet Kit bodies (README 'Bodies'). Distances in metres. `radius`: sea level (planet) or the mean ground (moon). `seed`: every field of the generator is a child of it, so one number makes the whole world. `relief`: tallest peak / deepest sea floor in metres. `atmosphere`: top height, Rayleigh (air, blue) and Mie (haze) scale heights and strengths per metre, sun strength — painterly-tuned, not Earth's. `clouds`: two thin shells (height in metres), how much sky they cover. `orbit` (moon): distance from the planet's centre and where it starts in the sky. Names (owner 2026-12-04: original names): the planet Tellmor, its moon Ossel. Planet size is KSP-like (owner 2026-12-04: ~600 km).",
+  "_about": "Planet Kit bodies (README 'Bodies'). Distances in metres. `radius`: sea level (planet) or the mean ground (moon). `seed`: every field of the generator is a child of it, so one number makes the whole world. `relief`: tallest peak / deepest sea floor in metres. `atmosphere`: top height, Rayleigh (air, blue) and Mie (haze) scale heights and strengths per metre, sun strength — painterly-tuned, not Earth's. `clouds`: two thin shells (height in metres), how much sky they cover. `orbit` (moon): distance from the planet's centre and where it starts in the sky. Names (owner 2026-12-04: original names): the planet Tellmor, its moon Ossel. Planet size is KSP-like (owner 2026-12-04: ~600 km). `plan` (planet, M7): the land is built from the generated world plan (js/worldplan.js: plates, provinces, volcanoes, landmarks; roads routed on it) — false gives the M1–M6 noise planet.",
   "planet": {
     "kind": "planet",
     "radius": 600000,
@@ -45,7 +45,8 @@
         55000,
         70000
       ]
-    }
+    },
+    "plan": true
   },
   "moon": {
     "kind": "moon",

@@ -138,3 +138,7 @@ kbd { font: 12px/1 system-ui; padding: 2px 5px; border-radius: 4px; border: 1px 
 .mp-list i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .mp-note { font-size: 12px; color: var(--muted); }
 #mp-in[hidden], #mp-out[hidden] { display: none; }
+
+/* (M7) the link to the world plan view */
+.btn-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); color: var(--ink); text-decoration: none; }
+.btn-link:hover, .btn-link:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }

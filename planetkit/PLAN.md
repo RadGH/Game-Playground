@@ -294,6 +294,29 @@ to the horizon, night lights, aurora / weather tie-in with the Biome Kit weather
 Sound Lab), the painted look pass (Oathwild's grade + bloom rules: rule 75 before/after shots), the What's new / ☰ menu
 if this becomes a game.
 
+### M7 — trees that match, Water Kit everywhere, a planned world (owner 2026-12-08, BUILT)
+
+Owner: *"Planet kit is very flickery LODs and the lod trees don't at all look like the rendered trees … does planet kit
+feature our water kit? It should. I'd like to focus on world planning so we can have a 3d world you can explore with
+distinct landmark features … The planets should feel more diverse and not just random noise."* Then: *"I still want the
+world to be generated, but with more distinct features"* and *"roads … follow terrain, not cutting over mountain tops"*.
+
+1. **Tree LOD** (`js/impostors.js`, `js/near.js`, `js/forest.js`): far trees are pictures OF the Tree Kit trees (side +
+   top, albedo + normals) lit by the scene's lights; one owner per chunk (real / impostor / far forest), 0.8 s
+   crossfades by tree, no screen-space dither; the far forest is the same impostors. Probe `tools/treelod.mjs`.
+2. **Water Kit** near AND far: the far sea, lakes and rivers wear the kit's styles (sea by climate warmth, lakes /
+   rivers by biome), a surf band from each style's shore foam.
+3. **The world plan** (`js/worldplan.js` → `js/planetgen.js`, `js/landmarks.js`, `js/routes.js`, `js/landmarkdraw.js`,
+   `plan.html`): plates and their seams (ranges with ridgelines and passes, coastal ranges with volcanoes, island arcs,
+   rifts, scarps), 70–110 provinces of 14 terrain kinds by rules and the seed's taste (plateaus and mesas with terraced
+   cliffs, canyonlands, badlands, U-shaped glacial valleys, fjord inlets, archipelagos, lake basins), volcanoes with
+   calderas, generated landmarks with Name Forge names, roads routed on the land by grade (Net Kit tiers). On with
+   `"plan": true` in `data/bodies.json` (or `?plan=1`).
+
+Not done / next: ponds; Biome Kit rock meshes at cliff feet (the cliffs are the ground, triplanar layered rock in the
+shader); a Water Kit waterfall (the kit parks it — ours is a simple falling sheet); planet pass ~2.5 s → ~3–4 s per
+worker with routed roads (first view a little later); the far forest's colour on a real phone.
+
 ## 4. Risks (and what we do about them)
 
 1. **Phones.** Per-pixel cloud noise and scattering are the heaviest parts; log depth turns off early depth rejection.

@@ -196,7 +196,14 @@ export function planWorld(body) {
   }
   const BLEND = 30000;                              // provinces blend over ~30 km
   const pgrid = makeFaceGrid(prov, 20, (BLEND / R) * 1.2);
-  function provincesAt(x, y, z) {
+  // (M7b) region borders wind like real ones (ridges, river lines), not the straight edges of a plain Voronoi: the point is
+  // warped by two octaves of noise (~250 km and ~70 km, up to ~45 km off) before the nearest middles are found
+  const nProvWarp = makeNoise3(subSeed(seed, 'provwarp'));
+  function provincesAt(x0, y0, z0) {
+    const wx = nProvWarp(x0 * 2.4, y0 * 2.4, z0 * 2.4) * 0.055 + nProvWarp(x0 * 8.6 + 3.1, y0 * 8.6, z0 * 8.6) * 0.02;
+    const wy = nProvWarp(y0 * 2.4 + 5.3, z0 * 2.4, x0 * 2.4) * 0.055 + nProvWarp(y0 * 8.6, z0 * 8.6 + 1.7, x0 * 8.6) * 0.02;
+    const wz = nProvWarp(z0 * 2.4, x0 * 2.4 + 9.1, y0 * 2.4) * 0.055 + nProvWarp(z0 * 8.6, x0 * 8.6, y0 * 8.6 + 6.2) * 0.02;
+    const wl = Math.sqrt((x0 + wx) ** 2 + (y0 + wy) ** 2 + (z0 + wz) ** 2), x = (x0 + wx) / wl, y = (y0 + wy) / wl, z = (z0 + wz) / wl;
     const list = pgrid.cells[pgrid.cellOf(x, y, z)];
     let best = Infinity;
     const ds = S._d || (S._d = new Float64Array(256));

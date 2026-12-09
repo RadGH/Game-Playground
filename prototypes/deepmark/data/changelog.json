@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-09-clothing-tiers",
+      "date": "2026-12-09",
+      "title": "Townsfolk dressed by station",
+      "items": [
+        "The people of Millbridge now dress to match their place in town, from a beggar in patched homespun to the reeve in fine embroidered clothes."
+      ]
+    },
+    {
       "id": "2026-12-08-maps",
       "date": "2026-12-08",
       "title": "A map of where you are",

@@ -62,7 +62,7 @@
           ]
         ],
         "width": 5.5,
-        "surface": "gravel"
+        "surface": "pebble"
       },
       {
         "id": "fields-road",
@@ -77,7 +77,7 @@
           ]
         ],
         "width": 4.5,
-        "surface": "gravel"
+        "surface": "pebble"
       }
     ],
     "market": {

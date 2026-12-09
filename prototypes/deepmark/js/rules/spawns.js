@@ -6,23 +6,32 @@
 //     sees(p, q) = line of sight on the dungeon's grid (the page passes Oathwild's lineOfSight)
 //   Rules: a member within clearMetres of the arrival, or within sightMetres AND in sight of it, is left out; in the act's
 //   first zone an elite / named member is at most heroLevel + eliteOverHero (the boss keeps its level); every member gets
-//   its packScale share of health and damage (× the endless depth's on top).
+//   its packScale share of health and damage (× the endless depth's on top; a boss × its own data/bosses.json `tune`).
 export const rankOf = m => (m.rank === 'boss' ? 'boss' : m.rank === 'rare' ? 'champion' : 'normal');
 
 export function planSpawns(D, packs, { arrive, heroLevel = 1, firstZone = false, sees = () => true, deep = null } = {}) {
   const S = D.world.spawnSafety, out = [];
   for (const pack of packs) for (const member of pack.members) {
+    // (round D7, tests/boss-sim.mjs) the boss's guards stand at the deepest floor's level, not his: the boss's own level
+    // less his step (data/bosses.json addLevel for a designed fight, else world.json bossStep)
+    const lead = pack.kind === 'boss' && member.rank !== 'boss' ? pack.members.find(m => m.rank === 'boss') : null;
     const d = Math.hypot(member.at[0] - arrive.x, member.at[1] - arrive.z);
     if (d < S.clearMetres) continue;
     if (d < S.sightMetres && sees({ x: member.at[0], z: member.at[1] }, arrive)) continue;
     const rank = rankOf(member);
     let level = member.level;
+    if (lead) level = Math.max(1, Math.min(level, lead.level + (D.bosses?.fights?.[lead.monster]?.addLevel ?? -(D.world.bossStep ?? 1))));
     if (firstZone && rank === 'champion') level = Math.min(level, heroLevel + S.eliteOverHero);
     const K = D.world.packScale?.[rank] || D.world.packScale?.normal || { hp: 1, dmg: 1 };
-    out.push({ pack, member, level, rank, hpK: K.hp * (deep?.hp ?? 1), dmgK: K.dmg * (deep?.dmg ?? 1) });
+    // a dungeon boss's own weight (round D7, tests/boss-sim.mjs: every class wins at the expected level and gear)
+    const B = rank === 'boss' ? bossTune(D, member.monster) : null;
+    out.push({ pack, member, level, rank, hpK: K.hp * (B?.hp ?? 1) * (deep?.hp ?? 1), dmgK: K.dmg * (B?.dmg ?? 1) * (deep?.dmg ?? 1) });
   }
   return out;
 }
+
+/** A boss's own health and damage share on top of packScale.boss (data/bosses.json `tune`, set by tests/boss-sim.mjs), or null. */
+export const bossTune = (D, monster) => D.bosses?.tune?.[monster] || null;
 
 /** The monster grace after an arrival: true while monsters notice nobody (world time). */
 export const inGrace = (D, world, arrivedAt) => world.t < arrivedAt + D.world.spawnSafety.graceSeconds;

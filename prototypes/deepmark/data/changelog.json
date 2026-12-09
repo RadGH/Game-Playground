@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-09-moor-and-pass",
+      "date": "2026-12-09",
+      "title": "Under the moor and the pass",
+      "items": [
+        "Bleakmoor has a dungeon of its own: the Drowned Hold, an old hold sunk into the peat, reached through a sunken mound ringed with standing stones off the moor road. The drowned dead, marsh witches and water spirits wait in the black water, and at the bottom Sir Corvin the Drowned, who calls the dead up out of the mire when he is half beaten.",
+        "Cragpass has one too: the Old Pass Mine, a gallery mouth in the rocks off the road past the waystone. Goblins, mountain lions and the mountain's own stone spirits hold the galleries for Grummoch the Quarry King, who calls his diggers when the roof starts to come down.",
+        "Both bosses drop a piece made for your class, on top of their ordinary loot, and both dungeons are on the world map and the corner map.",
+        "Two new quests: Wenna Cray at the drovers' camp wants her family's herd-horn back from the Drowned Hold, and Warden Osk wants Tobin Pell, a watchman dragged into the Old Pass Mine, brought out alive. Each lets you choose your reward from pieces your class can use.",
+        "Bosses are better balanced for every class: the troll under Rookwood, Sir Corvin, the Quarry King and Lord Hadric now hit softer and call fewer helpers, and the guards in a boss's room are no stronger than the rest of the deepest floor. Every class can win at the level you reach them, but you will still need to step out of their marked blows.",
+        "A boss's own reward and any quest item it carries now really fall where it dies. Before, they could be lost, including Lord Hadric's guaranteed piece.",
+        "The roads now match the land they cross: grey gravel in the Mill Fields and at the Broken Keep, packed earth through Rookwood, dark peat across Bleakmoor, pale stone up the pass, instead of the same red cobbles everywhere. Millbridge's road out to the fields is grey gravel too.",
+        "Inside the Broken Keep's walls the stone round you is cut down low, so you can see yourself and the fight. Before, tall walls and the keep blocked the view and only a speckled hole opened round you."
+      ]
+    },
+    {
       "id": "2026-12-09-clothing-tiers",
       "date": "2026-12-09",
       "title": "Townsfolk dressed by station",

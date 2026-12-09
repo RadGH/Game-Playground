@@ -1,5 +1,12 @@
 {
-  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
+  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero; at the boss's level + `addLevel`, round D7: the deepest floor's own level). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
+  "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds.",
+  "tune": {
+    "deep_troll": { "hp": 1, "dmg": 0.3 },
+    "mire_lord": { "hp": 0.85, "dmg": 0.2 },
+    "quarry_king": { "hp": 1, "dmg": 0.4 },
+    "keep_lord": { "hp": 0.45, "dmg": 0.15 }
+  },
   "monsters": {
     "keep_lord": {
       "name": "Lord Hadric the Oathless",
@@ -8,12 +15,29 @@
       "scale": { "hp": 0.36, "dmg": 0.4, "xp": 1.6, "gold": 3 },
       "set": { "armor": 6, "family": "undead" },
       "_doc": "The Greywater Reach's last lord, who broke his oath to the vale and kept his keep after death (act 1's boss). The Barrow King's armoured body (its model), heavier."
+    },
+    "mire_lord": {
+      "name": "Sir Corvin the Drowned",
+      "base": "cursed_knight",
+      "art": "drowned-lord",
+      "scale": { "hp": 0.3, "dmg": 0.34, "xp": 1.2, "gold": 2 },
+      "set": { "armor": 5, "family": "undead" },
+      "_doc": "Round D7, Bleakmoor's own dungeon (template mirehold): the knight who held the moor road before the hold sank into the peat. The Drowned Lord's body (its model)."
+    },
+    "quarry_king": {
+      "name": "Grummoch the Quarry King",
+      "base": "stone_sentinel",
+      "art": "hill-ogre",
+      "scale": { "hp": 0.36, "dmg": 0.42, "xp": 1.3, "gold": 2 },
+      "set": { "family": "giant", "kind": "giant", "armor": 6 },
+      "_doc": "Round D7, Cragpass's own dungeon (template cragdeep): the biggest of the hill ogres, who took the old quarrymen's galleries and rules the goblins in them. The Hill Ogre's body (its model)."
     }
   },
   "fights": {
     "keep_lord": {
       "act": "act1",
       "addRing": 7,
+      "addLevel": -2,
       "pause": 1.6,
       "phases": [
         {
@@ -34,7 +58,7 @@
           "speed": 1.05,
           "dmg": 1.05,
           "say": "Rise! Your oaths to me are not done!",
-          "adds": [["skeleton_warrior", 2], ["skeleton_archer", 1]]
+          "adds": [["skeleton_warrior", 1], ["skeleton_archer", 1]]
         },
         {
           "from": 0.33,
@@ -51,6 +75,72 @@
         "guaranteed": { "rarity": { "rare": 0.65, "legendary": 0.35 } },
         "extra": 2,
         "gold": [140, 220]
+      }
+    },
+    "mire_lord": {
+      "act": "act1",
+      "addRing": 6.5,
+      "addLevel": -1,
+      "pause": 1.5,
+      "phases": [
+        {
+          "from": 1,
+          "name": "The drowned knight",
+          "specials": ["cleave", "poison_pool"],
+          "every": 6.5,
+          "speed": 1,
+          "dmg": 1,
+          "say": "The moor took my hold. It will take you too.",
+          "adds": []
+        },
+        {
+          "from": 0.5,
+          "name": "The mire rises",
+          "specials": ["shadow_cleave", "poison_pool", "dirge"],
+          "every": 5.5,
+          "speed": 1.08,
+          "dmg": 1.08,
+          "say": "Up from the black water! Hold them!",
+          "adds": [["zombie", 2]]
+        }
+      ],
+      "loot": {
+        "guaranteed": { "rarity": { "rare": 0.85, "legendary": 0.15 } },
+        "extra": 1,
+        "gold": [80, 130]
+      }
+    },
+    "quarry_king": {
+      "act": "act1",
+      "addRing": 7,
+      "addLevel": -1,
+      "pause": 1.5,
+      "phases": [
+        {
+          "from": 1,
+          "name": "The quarry king",
+          "specials": ["slam", "charge"],
+          "every": 6.5,
+          "speed": 1,
+          "dmg": 1,
+          "say": "Little thing in my galleries. I break little things.",
+          "adds": []
+        },
+        {
+          "from": 0.5,
+          "name": "Bring down the roof",
+          "specials": ["quake", "slam", "charge"],
+          "every": 5.5,
+          "speed": 1.1,
+          "dmg": 1.08,
+          "say": "Diggers! To me! Bring the roof down on it!",
+          "adds": [["goblin_warrior", 2], ["goblin_sneak", 1]]
+        }
+      ],
+      "loot": {
+        "guaranteed": { "rarity": { "rare": 0.8, "legendary": 0.2 } },
+        "extra": 1,
+        "gold": [100, 160]
       }
     }
   }

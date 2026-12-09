@@ -515,17 +515,17 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
   const keepOut = [...roadBoxes], markets = [], reach = [];                     // reach: every planned house's real roof reach (no eaves meet)
   // drives and pads (2026-12-01, settlement presets): flat gravel / concrete / flagstone surfaces no plot or prop is
   // laid on — a home's driveway, a fuel forecourt, a farmyard. drives: [{ pts:[[x,z]…], width, surface }], pads:
-  // [{ at:[x,z], size:[w,d], yaw, surface }]; surface = a key of PAVING (gravel default)
+  // [{ at:[x,z], size:[w,d], yaw, surface }]; surface = a key of PAVING (gravel default) or its own [atlas look, tint]
   const gA = groundAt || (() => 0);
   for (const dv of desc.drives || []) for (let k = 0; k < dv.pts.length - 1; k++) {
     const p = dv.pts[k], q = dv.pts[k + 1], Ls = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (Ls < 0.05) continue;
-    world.push(stripPiece(p, q, dv.width ?? 3.4, gA, PAVING[dv.surface] || PAVING.gravel, 'drive', 0.045));
+    world.push(stripPiece(p, q, dv.width ?? 3.4, gA, pavingOf(dv.surface), 'drive', 0.045));
     keepOut.push({ at: [r3((p[0] + q[0]) / 2), r3((p[1] + q[1]) / 2)], w: r3((dv.width ?? 3.4) + 0.4), d: r3(Ls), yaw: r3(Math.atan2(q[0] - p[0], q[1] - p[1])), drive: true });
   }
   for (const pd of desc.pads || []) {
     const [w, d] = pd.size, a = toWorld(pd.at, pd.yaw || 0, 0, -d / 2), b = toWorld(pd.at, pd.yaw || 0, 0, d / 2);
-    world.push(stripPiece(a, b, w, gA, PAVING[pd.surface] || PAVING.gravel, 'pad', 0.035));
+    world.push(stripPiece(a, b, w, gA, pavingOf(pd.surface), 'pad', 0.035));
     keepOut.push({ at: pd.at, w, d, yaw: r3(pd.yaw || 0), pad: true });
   }
   [...(desc.markets || []), ...(desc.squares || [])].forEach((m, i) => {
@@ -588,8 +588,11 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
   return { houses, world, boxes, workyards, bridges, markets, roads: net };
 }
 
-/** The surfaces a drive or a pad is laid with: [atlas look, tint]. */
-export const PAVING = { gravel: ['cobbles', '#c4b8a4'], concrete: ['stone', '#dcdad4'], flagstone: ['flagstones', '#d8d4cc'], earth: ['cobbles', '#b09c80'] };
+/** The surfaces a drive or a pad is laid with: [atlas look, tint]. dirt / peat / pebble (2026-12-09, Deepmark D7: a
+ *  country road that reads as packed earth or grey gravel from above, not as the warm cobbles of a town lane). */
+export const PAVING = { gravel: ['cobbles', '#c4b8a4'], concrete: ['stone', '#dcdad4'], flagstone: ['flagstones', '#d8d4cc'], earth: ['cobbles', '#b09c80'], dirt: ['plaster', '#b39a78'], peat: ['plaster', '#8a7a66'], pebble: ['cobble-river', '#c8c4ba'] };
+/** A drive's or a pad's top: a PAVING key, or its own [atlas look, tint] (unknown keys: gravel). */
+export const pavingOf = s => (Array.isArray(s) && s.length === 2 ? s : PAVING[s] || PAVING.gravel);
 /** A farm track: packed earth following the ground from a to b (one piece, like a lane). */
 function trackPiece(a, b, width, g) { return stripPiece(a, b, width, g, ['cobbles', '#b09c80'], 'track', 0.04, '#a89880'); }
 /** A paved strip (a path, an apron, a square's paving, a kerb) following the ground from a to b, `width` across, its

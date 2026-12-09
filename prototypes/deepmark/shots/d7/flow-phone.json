@@ -1,0 +1,85 @@
+{
+ "dev": "phone",
+ "checks": [
+  {
+   "what": "mill-fields: the road is laid as pebble (farm tracks pebble, dirt)",
+   "ok": true
+  },
+  {
+   "what": "rookwood: the road is laid as dirt (farm tracks dirt)",
+   "ok": true
+  },
+  {
+   "what": "bleakmoor: the road is laid as peat (farm tracks peat)",
+   "ok": true
+  },
+  {
+   "what": "cragpass: the road is laid as limestone (farm tracks limestone)",
+   "ok": true
+  },
+  {
+   "what": "broken-keep: the road is laid as pebble (farm tracks pebble)",
+   "ok": true
+  },
+  {
+   "what": "Bleakmoor: a sunken mound off the road (The Drowned Hold)",
+   "ok": true
+  },
+  {
+   "what": "Wenna Cray has a quest to give (!)",
+   "ok": true
+  },
+  {
+   "what": "down in The Sunken Barrow: Sir Corvin the Drowned (level 8), its own air #0b1210",
+   "ok": true
+  },
+  {
+   "what": "Sir Corvin the Drowned: the boss bar comes up",
+   "ok": true
+  },
+  {
+   "what": "half down: The mire rises · phase 2 of 2",
+   "ok": true
+  },
+  {
+   "what": "he falls: the hold cleared, 8 drops, the herd-horn where he fell (The Cray Herd-Horn, gold, Swift Silk Bellflower Boots of Vitality, Silk Bellflower Gloves, gold, Hardened Nightjar Trousers of Regeneration, Savage Runed Quarterstaff of the Deep Well, Bone Dust)",
+   "ok": true
+  },
+  {
+   "what": "Cragpass: a mine mouth in the rocks off the road (The Old Pass Mine)",
+   "ok": true
+  },
+  {
+   "what": "down in The Old Pass Mine: Grummoch the Quarry King (level 9)",
+   "ok": true
+  },
+  {
+   "what": "the missing watchman is bound down here (Tobin Pell)",
+   "ok": true
+  },
+  {
+   "what": "walked round the keep",
+   "ok": true
+  },
+  {
+   "what": "the world map shows the two new dungeons, open",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "moorHold": {
+   "worstFrameMs": 20
+  },
+  "passMine": {
+   "worstFrameMs": 21
+  },
+  "keep": {
+   "worstFrameMs": 39
+  }
+ },
+ "errors": []
+}

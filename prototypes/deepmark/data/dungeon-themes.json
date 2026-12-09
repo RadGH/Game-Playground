@@ -488,6 +488,195 @@
           "Selwyn"
         ]
       ]
+    },
+    "mirehold": {
+      "name": [
+        "The Drowned Hold",
+        "The Sunken Barrow",
+        "The Peat Vaults",
+        "The Mire Halls"
+      ],
+      "theme": "catacombs",
+      "environment": "keep",
+      "style": {
+        "wall": "mossy-stone",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "basalt-block",
+        "wallTint": "#8a9183",
+        "floorTint": "#6f7465",
+        "fog": "#0b100f",
+        "fill": "#6a8a7e"
+      },
+      "air": {
+        "fog": "#0b1210",
+        "fill": "#6f9286",
+        "fillGround": "#2f3a30",
+        "_doc": "round D7: under Bleakmoor an old hold sank into the peat — a cold bog-green air, black water standing in the low rooms, the drowned dead and the moor's witches"
+      },
+      "roster": {
+        "melee": [
+          "skeleton_warrior"
+        ],
+        "ranged": [
+          "water_elemental"
+        ],
+        "caster": [
+          "marsh_hag"
+        ],
+        "brute": [
+          "drowned_brute"
+        ],
+        "skirmisher": [
+          "hollowborn"
+        ],
+        "minion": [
+          "zombie"
+        ],
+        "leader": [
+          "drowned_brute"
+        ]
+      },
+      "entrance": "entrance",
+      "pool": [
+        "crypt",
+        "well",
+        "storeroom",
+        "shrine",
+        "prison",
+        "crypt",
+        "ossuary"
+      ],
+      "branches": [
+        "well",
+        "crypt",
+        "vault",
+        "prison"
+      ],
+      "bossRoom": "shrine",
+      "bossSize": [
+        34,
+        30
+      ],
+      "boss": "mire_lord",
+      "bossNames": [
+        [
+          "Sir"
+        ],
+        [
+          "Corvin the Drowned"
+        ]
+      ],
+      "named": "marsh_hag",
+      "namedNames": [
+        [
+          "Mother",
+          "Old",
+          "Granny",
+          "Black"
+        ],
+        [
+          "Sedge",
+          "Bogwort",
+          "Peatwick",
+          "Mirelock"
+        ]
+      ]
+    },
+    "cragdeep": {
+      "name": [
+        "The Old Pass Mine",
+        "The Quarry Deeps",
+        "The Cragpass Diggings",
+        "The Rockfall Galleries"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "granite",
+        "floor": "fieldstone",
+        "trim": "granite",
+        "column": "basalt-block",
+        "wallTint": "#8f939a",
+        "floorTint": "#7d7f84",
+        "fog": "#0b0d12",
+        "fill": "#8a96aa",
+        "cave": true
+      },
+      "air": {
+        "fog": "#0c0f15",
+        "fill": "#94a0b6",
+        "fillGround": "#3a3530",
+        "_doc": "round D7: under Cragpass the old quarrymen's galleries — a cold grey-blue mountain air, the hill folk's lamps, the mountain's own spirits"
+      },
+      "roster": {
+        "melee": [
+          "goblin_warrior"
+        ],
+        "ranged": [
+          "goblin_sneak"
+        ],
+        "caster": [
+          "goblin_shaman"
+        ],
+        "brute": [
+          "earth_elemental"
+        ],
+        "skirmisher": [
+          "mountain_lion"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "orc_grunt"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "mine",
+        "cavern",
+        "den",
+        "mine",
+        "grotto",
+        "roost",
+        "cavern"
+      ],
+      "branches": [
+        "mine",
+        "den",
+        "nest",
+        "grotto"
+      ],
+      "bossRoom": "cavern",
+      "bossSize": [
+        38,
+        34
+      ],
+      "boss": "quarry_king",
+      "bossNames": [
+        [
+          "Grummoch"
+        ],
+        [
+          "the Quarry King"
+        ]
+      ],
+      "named": "hill_ogre",
+      "namedNames": [
+        [
+          "Big",
+          "Old",
+          "Red",
+          "Flat-Nose"
+        ],
+        [
+          "Hobb",
+          "Gorrock",
+          "Brask",
+          "Udder"
+        ]
+      ]
     }
   }
 }

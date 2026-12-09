@@ -101,7 +101,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     fieldBoxes.push({ at, w, d, yaw });
     const Fp = planFarm(field, { roads: roadsForFarm, fence: 'wood', store: { kind: 'haystore' }, skip: (px, pz) => wet(px, pz), clear: clearOf }, STYLES);
     fences.push(...Fp.fences);
-    if (Fp.gate) { props.push({ kind: 'farmgate', at: Fp.gate.at, facing: Fp.gate.facing }); if (Fp.track?.pts?.length > 1) drives.push({ pts: Fp.track.pts, width: Fp.track.width, surface: 'earth' }); }
+    if (Fp.gate) { props.push({ kind: 'farmgate', at: Fp.gate.at, facing: Fp.gate.facing }); if (Fp.track?.pts?.length > 1) drives.push({ pts: Fp.track.pts, width: Fp.track.width, surface: 'dirt' }); }
     if (Fp.store?.ok) houses.push({ ...Fp.store.spec, seed: seed + 41 * (i + 1) });
     farms.push({ ...field, crop: fm.crop, stage: fm.stage, gate: Fp.gate || null });
     void z;
@@ -127,7 +127,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     bounds: Fd.bounds,
   };
   // a ruined keep where the road ends (round D5, the Broken Keep): House Kit describeCastle (style ruin), its colliders on the walk
-  if (Fd.keep) { const kz = roadZ(L); desc.castles = [{ style: Fd.keep.style || 'ruin', seed: Fd.keep.seed ?? seed, keep: { at: [r2(L + Fd.keep.off), r2(kz)], scale: Fd.keep.scale ?? 1, knobs: { storeys: Fd.keep.storeys ?? 2 } }, roads: [{ pts: [[r2(L - 30), r2(roadZ(L - 30))], [r2(L), r2(kz)]], width: R.width }] }]; }
+  if (Fd.keep) { const kz = roadZ(L); desc.castles = [{ style: Fd.keep.style || 'ruin', seed: Fd.keep.seed ?? seed, ...(Fd.keep.track ? { track: Fd.keep.track } : {}), keep: { at: [r2(L + Fd.keep.off), r2(kz)], scale: Fd.keep.scale ?? 1, knobs: { storeys: Fd.keep.storeys ?? 2 } }, roads: [{ pts: [[r2(L - 30), r2(roadZ(L - 30))], [r2(L), r2(kz)]], width: R.width }] }]; }
   let layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds });
   const walls = desc.castles ? describeWalls(desc, layout, STYLES, { groundAt }) : [];
   // the keep's way down: a cellar door in the bailey, `door` metres out from the keep's stair toward the gate (from
@@ -183,7 +183,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     for (let i = 0; i < n; i++) {
       const a = a0 + Math.PI * 0.45 + (i / (n - 1)) * Math.PI * 1.1, rr = mound.radius * (0.35 + 0.5 * rnd());
       const x = r2(mound.c[0] - Math.cos(a) * rr * -1), z = r2(mound.c[1] - Math.sin(a) * rr * -1), size = r2(2.4 + rnd() * 2.2);
-      biome.rocks.push({ kind: 'mossy_boulder', x, z, y: groundAt(x, z) - 0.4, rot: r2(rnd() * Math.PI * 2), size, scale: r2(size / 2), look: i % 3, normal: [0, 1, 0], tone: '#7d7a6c', b: Fd.biome, solid: true, stone: 'granite', moss: 0.55, snow: 0 });
+      biome.rocks.push({ kind: mound.rock || 'mossy_boulder', x, z, y: groundAt(x, z) - 0.4, rot: r2(rnd() * Math.PI * 2), size, scale: r2(size / 2), look: i % 3, normal: [0, 1, 0], tone: mound.tone || '#7d7a6c', b: Fd.biome, solid: true, stone: 'granite', moss: mound.moss ?? 0.55, snow: 0 });   // (round D7: the pass's mine mouth in bare grey rock: cave.rock / tone / moss)
     }
     biome.colliders.push({ x: mound.c[0], z: mound.c[1], r: r2(mound.radius * 0.72), h: mound.height, kind: 'mound', of: 'mound' });
   }

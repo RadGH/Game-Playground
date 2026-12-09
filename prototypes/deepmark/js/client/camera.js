@@ -98,7 +98,12 @@ export function createTopCamera(view, { tuning, phone = false, outdoor = false }
 // canopy window (round D4, Rookwood: a wood seen from above is a roof of leaves): leaves higher than 2.4 m (anything else
 // higher than uCanH) over the hero's feet are dithered away inside an ellipse on the SCREEN round the hero (uScr: hero NDC x, y;
 // uCanR: the ellipse's half-width as a share of the screen, 0 = off) — the leaves still frame the edges of the picture
-export const SEE = { uHero: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() }, uR: { value: 3 }, uCanH: { value: 6 }, uCanR: { value: 0 }, uScr: { value: new THREE.Vector2() }, uViewInv: { value: new THREE.Matrix4() }, uFwd: { value: new THREE.Vector3(0, 0, -1) }, uHeroDepth: { value: 0 }, uBand: { value: 6 }, uViewProj: { value: new THREE.Matrix4() } };
+export const SEE = { uHero: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() }, uR: { value: 3 }, uCanH: { value: 6 }, uCanR: { value: 0 }, uScr: { value: new THREE.Vector2() }, uViewInv: { value: new THREE.Matrix4() }, uFwd: { value: new THREE.Vector3(0, 0, -1) }, uHeroDepth: { value: 0 }, uBand: { value: 6 }, uViewProj: { value: new THREE.Matrix4() },
+  // a ruin's cutaway (round D7, the Broken Keep: its walls and keep stood 6-10 m tall round the hero and the round window
+  // left speckled stumps): inside the zone (uCutZone: x, z, radius; radius 0 = off) everything higher than uCutH over the
+  // hero's feet is left out within uCutR of the hero, the cut rising uCutRise metres a metre beyond (low walls round you,
+  // the keep standing tall further off) — clean, no dither, like the cellars' low walls
+  uCutZone: { value: new THREE.Vector3(0, 0, 0) }, uCutH: { value: 3 }, uCutR: { value: 12 }, uCutRise: { value: 1.2 } };
 const patched = new WeakSet();
 export function seeThrough(root) {
   let n = 0;
@@ -111,7 +116,7 @@ export function seeThrough(root) {
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.bind(m);
       m.onBeforeCompile = (s, r) => {
         prev?.call(m, s, r);
-        Object.assign(s.uniforms, { dmHero: SEE.uHero, dmCam: SEE.uCam, dmR: SEE.uR, dmCanH: SEE.uCanH, dmCanR: SEE.uCanR, dmScr: SEE.uScr, dmViewInv: SEE.uViewInv, dmFwd: SEE.uFwd, dmHeroDepth: SEE.uHeroDepth, dmBand: SEE.uBand, dmViewProj: SEE.uViewProj });
+        Object.assign(s.uniforms, { dmHero: SEE.uHero, dmCam: SEE.uCam, dmR: SEE.uR, dmCanH: SEE.uCanH, dmCanR: SEE.uCanR, dmScr: SEE.uScr, dmViewInv: SEE.uViewInv, dmFwd: SEE.uFwd, dmHeroDepth: SEE.uHeroDepth, dmBand: SEE.uBand, dmViewProj: SEE.uViewProj, dmCutZone: SEE.uCutZone, dmCutH: SEE.uCutH, dmCutR: SEE.uCutR, dmCutRise: SEE.uCutRise });
         // the world position from the view-space one at the end of the vertex step: right for materials whose own patch
         // replaces three's projection too (Tree Kit's leaf tufts are billboards built in view space — round D4, Rookwood);
         // vDmTree: where the instance stands (a tree's base for Tree Kit's instanced parts) — a crown is kept or cut WHOLE
@@ -123,14 +128,22 @@ export function seeThrough(root) {
   #else
     vDmTree = vDmW;
   #endif`);
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW; varying vec4 vDmClip; varying vec3 vDmTree; uniform vec2 dmScr; uniform vec3 dmHero; uniform vec3 dmCam; uniform float dmR; uniform float dmCanH; uniform float dmCanR; uniform vec3 dmFwd; uniform float dmHeroDepth; uniform float dmBand; uniform mat4 dmViewProj;')
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW; varying vec4 vDmClip; varying vec3 vDmTree; uniform vec2 dmScr; uniform vec3 dmHero; uniform vec3 dmCam; uniform float dmR; uniform float dmCanH; uniform float dmCanR; uniform vec3 dmFwd; uniform float dmHeroDepth; uniform float dmBand; uniform mat4 dmViewProj; uniform vec3 dmCutZone; uniform float dmCutH; uniform float dmCutR; uniform float dmCutRise;')
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  bool dmInCut = dmCutZone.z > 0.0 && length(vDmW.xz - dmCutZone.xy) < dmCutZone.z;
+  if (dmInCut) {
+    float dh = length(vDmW.xz - dmHero.xz);
+    if (vDmW.y > dmHero.y + dmCutH + max(0.0, dh - dmCutR) * dmCutRise) discard;
+    // a cut wall is open at the top: its inside faces would show as black slabs, so inside the zone only front faces draw
+    // (closed shapes hide their back faces anyway; the ground shows through where the wall was cut)
+    if (!gl_FrontFacing) discard;
+  }
   { vec3 toC = dmCam - dmHero; vec3 p = vDmW - dmHero; float t = dot(p, toC) / max(dot(toC, toC), 1e-3);
     // (#285: a hero at a stone bridge's foot saw a hole cut through the humped deck in front, water showing through)
     // ground you walk on is never cut: a face turned up (a deck, a step, a floor) less than 0.9 m over the feet stays
     vec3 dmN = cross(dFdx(vDmW), dFdy(vDmW));
     bool dmFloor = abs(dmN.y) > 0.75 * length(dmN) && vDmW.y < dmHero.y + 0.9;
-    if (t > 0.015 && vDmW.y > dmHero.y + 0.35 && !dmFloor) {
+    if (t > 0.015 && vDmW.y > dmHero.y + 0.35 && !dmFloor && !dmInCut) {     // (inside a ruin's cut the low walls need no window)
       float d = length(p - toC * t);
       float k = 1.0 - smoothstep(dmR * 0.7, dmR, d);
       float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);

@@ -1,20 +1,25 @@
 # Deepmark
 
-**Status:** 2026-12-08 — owner reports #285 + #286: **a map of the place** (a round corner map + a large see-through map on Tab / L3 / a tap; dungeons under fog) and **bridges that meet their roads** (Millbridge's high street runs onto the stone bridge, deck ends level with the road; no stray lane over the zones' roads). Round D6 — **co-op, 1 to 4 heroes.** "Play with friends" on the title: start a party or join one
-by its 4-letter code, the invite link (`?party=CODE`), its QR code or the parties you were in lately (a games.radgh.com
-account is optional). The party shares one place at a time — the leader's door, road, waystone or map choice takes everyone —
-run by the **co-op room server** (`server/main.mjs`, Oathwild's sim per place, the same place every page builds from the same
-seed). **Personal loot** (each hero's own drops, seen only by them; gold split), XP shared by everyone near a fight, quest
-kills counted for all, monsters tougher per hero (`world.json party`). Party frames with live portraits, names over friends,
-a connection pill, reconnect after a drop or a reload. Solo play unchanged.
-Earlier: D5 (act 1 to its end: caves, Bleakmoor, Cragpass, the Broken Keep + Lord Hadric, quests, later slots), D4, D3, D2, round 0.
+**Status:** 2026-12-09 — round D7: **Bleakmoor and Cragpass get their own dungeons.** The Drowned Hold (template
+`mirehold`, levels 6-7: the drowned dead, marsh witches, water spirits in a bog-green air) under a sunken mound ringed with
+standing stones off the moor road, its boss **Sir Corvin the Drowned** (two phases, the dead rise at half); the Old Pass Mine
+(template `cragdeep`, 7-8: goblins, mountain lions, stone spirits in a cold grey-blue air) behind a gallery mouth in the rocks
+off the pass road, its boss **Grummoch the Quarry King** (two phases, his diggers at half). Each boss drops a piece the class
+wants (data/bosses.json), each has a quest with class-usable reward choices (Wenna Cray: the Cray herd-horn; Warden Osk: the
+missing watchman Tobin Pell), both are on the world map and the corner map. **The boss balance sim** (`tests/boss-sim.mjs`,
+held by `boss-sim.test.mjs`): every act-1 dungeon boss against every class at the expected level and gear; bosses tuned so
+every class can win and none is a walkover. Fixed: a boss's own loot and its quest item never fell (since D5: the sim drops a
+dead unit before its death is read); the roads in each zone's own look (grey gravel, packed earth, peat, pale dressed stone — no
+more red cobbles everywhere; new House Kit pavings); the Broken Keep's walls are cut low round you inside its grounds
+(no speckled window through 10 m walls). Co-op unchanged (the room builds the new dungeons the same way).
+Earlier: D6 (co-op 1-4, room server), #285/#286 (bridges, the map), D5 (act 1 to its end), D4, D3, D2, round 0.
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` tries a
-depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` goes down that zone's dungeon (tests).
-**Next:** go live with the room server (lead: see "Going live with co-op" below); then acts 2 and 3 and the Endless Deep (D7) — `docs/PLAN.md` §9. Bleakmoor's and
-Cragpass's own dungeons are on the map as later parts (D7, with act 2's zones).
+depth of the endless deep early (its scaling, round D6); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` / `?zone=bleakmoor` / `?zone=cragpass` goes down that zone's dungeon (tests).
+**Next:** acts 2 and 3 (Stonecross, Highmere: zones planned in `data/world.json`) and the Endless Deep — `docs/PLAN.md` §9; the boss sim
+(`tests/boss-sim.mjs`) runs on each new boss before it ships.
 **Parked:** item professions other than enchanting (owner); public party lists (invite only for now); the endless depths
-(round D7, `docs/PLAN.md` §8).
+(a later round, `docs/PLAN.md` §8).
 
 A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
 like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word for word.
@@ -52,6 +57,8 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | Floor cards, ring choice (D4) | `js/client/lootcard.js`, `js/client/ui.js` | a card over floor loot (hover / hold / the pad's nearest); a ring compared with both worn rings, two buttons |
 | Sound (D4) | `data/sounds.json`, `app.cue` / `app.step` in `js/client/main.js` | every cue by meaning → Sound Lab id; footsteps by ground (`place.groundKind`); a bed per place; four volume sliders |
 | Character sheet (D3) | `js/client/sheet.js` | Oathwild's sheetOf: attributes (points by hand, where each point comes from), body, defence, attack, magic; Deepmark's ranks and +skills |
+| The moor's and the pass's dungeons (D7) | `data/dungeon-themes.json` (`mirehold`, `cragdeep`), `data/world.json`, `data/fields.json` (Bleakmoor's `barrow`, Cragpass's `cave`: `rock` / `tone` / `moss`), `data/quests.json` + `data/talk.json` (`moor-horn`, `pass-watchman`) | two templates on the same brief generator (own rosters, air, fixed boss names), their entrances off each road on the D4/D5 mound and cave code, an item quest and a free-the-captive quest |
+| Boss balance (D7) | `data/bosses.json` (`tune`, `addLevel`, `mire_lord`, `quarry_king`), `js/rules/spawns.js` (`bossTune`, guards at the floor's level), `js/rules/bossfight.js`, `tests/boss-sim.mjs` | each boss's own health / damage share on top of packScale (the page, the room and the sim spawn through it); adds and the boss room's guards at the deepest floor's level; the sim fights every boss with every class |
 | Places the sim stands on (D6) | `js/rules/sim-place.js` | one module plans every place's ground, way in and monsters (`simDungeon` / `simFields` / `simTown`, `populateDungeon` / `populateFields`, `partyScale`, `arrivalSpots`): the page's places are built on it and the room server builds the very same ones from the same seed |
 | Co-op room server (D6) | `server/main.mjs`, `js/net/hub.js`, `js/net/room.js`, `js/net/protocol.js` | Node + WebSockets (ports 8710 ws / 8711 wss dev, 8712 / 8713 stable; live 127.0.0.1:8712 behind `/ws/deepmark`); rooms of 1-4 by a 4-letter code; the leader picks the place; per room Oathwild's sim with every hero in it, the boss fight (`js/rules/bossfight.js`), XP for all within 40 m of a fight, personal loot (each hero's own roll, sent only to them; gold split), party scaling (`world.json party`); a dropped hero keeps the seat 120 s; signed-in players' tickets redeemed with Oathwild's `server/rgs.mjs` |
 | Co-op in the page (D6) | `js/client/net.js`, `js/client/netplay.js`, `js/client/party.js` | the line (tab token, reconnect, ping); a mirror of the room's world in the shape play.js reads (snapshots on the page's own 50 ms clock, your hero predicted and corrected by the acknowledged input); the lobby (start / join by code / recent parties / account), the Party window (code, link, QR, big QR, Remove, Leave), party frames with live portraits, names over friends, the connection pill |
@@ -121,10 +128,23 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
   takes both into the same cellar, each kills a monster with the other near and finds their own drops, XP for both, the phone
   reloads mid-dungeon and walks back into the party's cellar, the leader takes everyone home, the phone leaves; 0 errors on
   both. Shots in `shots/d6/`.
+- `node prototypes/deepmark/tests/boss-sim.mjs [fights=6] [--boss mirehold] [--dodge 0.6]` (D7) — every act-1 dungeon boss
+  (the Rook Caves' troll, Sir Corvin, the Quarry King, Lord Hadric) against a hero of every class at the level a player meets him
+  (6 / 7 / 8 / 10), in a magic piece the class wants in every open slot at that level, skill points like a player; the game's own
+  dungeon, boss pack, designed fight and Oathwild's balance bot (plus standing off for a bow or a wand, dodging 60 % of the marked
+  blows). Prints wins, deaths, time to kill, sips and health left per class. `node --test tests/boss-sim.test.mjs` (~75 s)
+  holds it: every class wins at least 2 of 6 against every boss, every boss 60 %+ of all fights, 25-150 s to kill on average,
+  winners keep at most 85 % health on average, somebody falls to each, Lord Hadric the hardest.
+- `node prototypes/deepmark/tests/d7-flow.mjs [--desktop|--phone] [--only roads|moor|pass|keep|map]` (D7) — the roads in
+  every zone's look, Bleakmoor's mound → the Drowned Hold (its air, Sir Corvin's bar and phase two, the herd-horn and his piece
+  where he falls), Cragpass's mine mouth → the Old Pass Mine (Grummoch, Tobin Pell bound inside), the Broken Keep's low walls,
+  the world map; 0 console errors. Shots in `shots/d7/`.
 - `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
 
 ## History
 
+- **2026-12-09 — D7.** Bleakmoor's Drowned Hold and Cragpass's Old Pass Mine with their bosses and quests, the boss
+  balance sim and tuning, boss loot that really falls, roads in each zone's look, the Broken Keep's low walls. Card below.
 - **2026-12-07 — D6.** Co-op: 1-4 heroes per party on its own room server, personal loot, party scaling, the lobby,
   party frames, reconnect. Card below.
 - **2026-12-07 — D5.** Act 1 to its end: Rookwood's caves, Bleakmoor, Cragpass, the Broken Keep and its lord, camps and quests,
@@ -136,6 +156,31 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 - **2026-12-06 — D2.** Millbridge, the reeve / smith / healer, buy / sell / gamble, reward choice, the cellar and back.
 - **2026-12-06 — D0 + D1 (round 0).** Plan, docs, rules (slots, pools, tiers, ranks, zones, briefs) + 17 tests, the
   top-down client on Oathwild's sim and render modules, portraits in frames and dialogs.
+
+## Round D7 card (2026-12-09)
+
+- **Play:** `?go=bleakmoor&cls=mage&lvl=7&open=1` (walk east past the bridge: the sunken mound "The Drowned Hold" south of the
+  road at ~84 %) or `?go=1&zone=bleakmoor&cls=mage&lvl=7` straight down; `?go=cragpass&cls=ranger&lvl=8&open=1` (the mine
+  mouth "The Old Pass Mine" past the waystone) or `?go=1&zone=cragpass&cls=ranger&lvl=8`; the Broken Keep's low walls:
+  `?go=broken-keep&cls=warrior&lvl=9&open=1&at=barrow`.
+- **The boss sim, before → after** (6 fights each, wins of 6 per class: warrior ranger rogue mage cleric druid bard shaman):
+  troll under Rookwood 2 0 1 0 2 0 0 0 (of 3) → 6 6 5 3 6 6 6 6; Sir Corvin (new) 3 0 1 0 1 0 0 0 (of 3, untuned) → 6 6 4 6 6 6 5 6;
+  Grummoch (new) 3 1 2 0 3 3 1 0 (of 3, untuned) → 6 6 4 6 6 6 6 6; Lord Hadric 0 of 3 for every class → 6 6 2 3 6 6 3 4 (29 s
+  to 87 s to kill on average per class; the act boss stays the hardest; numbers from `node tests/boss-sim.mjs 6`). A fragile class (rogue, mage,
+  bard) still loses some fights against Lord Hadric at level 10 without dodging more than 60 % of his marked blows.
+- **Checked:** unit tests 82/82 (`boss-sim.test` ~75 s; `net.test` 7: the new dungeons through the room — the
+  page's plan, the designed boss and his fight, in and out by the zone's door; `d5.test` quest list updated); House Kit 100/100;
+  Oathwild rules + world 656/656. Browser: `d7-flow` desktop 1707×791 + phone 390×780 (roads in every zone's look, the mound →
+  the Drowned Hold, Sir Corvin's bar + phase two, the herd-horn + his piece where he falls, the mine mouth → the Old Pass Mine,
+  Grummoch, Tobin Pell bound inside, the keep's low walls, the world map), 0 console errors, worst frame 19-22 ms desktop, 20-39 ms phone in the new
+  places; `coop-flow` all ok, 0 errors both; `look.mjs` 0 errors desktop + phone; `contrast.mjs --only cragpass`
+  pass (3.35:1 worst desktop, 4.08 phone, on the new pale road; the darker flagstones tried first failed at 2.16). game-lint
+  clean. Pictures: `shots/d7/`.
+- **Not checked:** a real phone; the new dungeons with a real party over the internet (the room test builds them, runs the
+  designed fights and moves a party in and out; the two-page co-op flow still runs through the granary cellar).
+- **Weak spots:** the sim's player is Oathwild's balance bot (no potions bought between fights, no stash, no kiting with
+  slows); the cut walls inside the Broken Keep show their sun shadows as dark tops (the shadow pass still sees the full
+  walls).
 
 ## Round D6 card (2026-12-07)
 

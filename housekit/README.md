@@ -195,7 +195,7 @@ isOpen(P.lots.find(l => l.id === 'saloon').hours, 23.5, 'fri');   // true (11:00
 
 | Field | What |
 |---|---|
-| `desc` | an `hk.build()` description: roads (tiered, joined by the road rule), **drives** and **pads** (new `describeLayout` fields: gravel / concrete / flagstone / earth strips and rectangles nothing is built on), houses, workyards, fields (`farms`), props, fences, walls |
+| `desc` | an `hk.build()` description: roads (tiered, joined by the road rule), **drives** and **pads** (new `describeLayout` fields: gravel / concrete / flagstone / earth strips and rectangles nothing is built on; 2026-12-09: also `pebble` (grey river gravel), `dirt` and `peat` (packed earth, light and dark) for country roads that should not read as warm cobbles from above, or any `[atlas look, tint]` pair — `layout.js PAVING` / `pavingOf`; a castle spec's `track: [look, tint]` lays its approach the same way), houses, workyards, fields (`farms`), props, fences, walls |
 | `layout` | `describeLayout(desc)` + walls: houses, parts, **boxes** (colliders), roads — what the 3D page draws; a 2D game reads footprints from `boxes` (kind `house…`) and roads from `layout.roads.streets` |
 | `lots` | `{ id, label, role (shop / service / inn / civic / trade / farm / home), house, at, facing, hours, staff, anchors: [ids] }` — plus one per street-planned house (`auto`) |
 | `anchors` | `{ id, type, name, lot?, at:[x,z], facing, hours?, vehicle?, plot?, route?, elevated? }` — `facing` like a house's (looks along −sin, −cos); `id` = `lot.slug` (`general-store.store-porch`) |

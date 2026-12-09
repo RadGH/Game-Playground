@@ -50,6 +50,18 @@
       "reward": { "gold": 160, "xp": 900, "draughts": 3, "choices": 3 }
     },
     {
+      "id": "moor-horn",
+      "name": "The Cray herd-horn",
+      "giver": "drover",
+      "place": "bleakmoor",
+      "kind": "item",
+      "target": { "zone": "bleakmoor", "item": "cray-horn" },
+      "item": { "id": "cray-horn", "name": "The Cray Herd-Horn", "words": "An old ox horn bound in brass, the Cray mark scratched round its mouth. It still smells of peat." },
+      "goal": "Go down into the Drowned Hold off the moor road and bring back the Crays' herd-horn. Sir Corvin the Drowned keeps it.",
+      "level": 7,
+      "reward": { "gold": 150, "xp": 820, "draughts": 3, "choices": 3 }
+    },
+    {
       "id": "pass-rockfall",
       "name": "The guardian of the rockfall",
       "giver": "warden",
@@ -59,6 +71,18 @@
       "goal": "Kill the brute that keeps the rockfall at the top of the pass. The watch will clear the road down after.",
       "level": 8,
       "reward": { "gold": 190, "xp": 1150, "draughts": 3, "choices": 3 }
+    },
+    {
+      "id": "pass-watchman",
+      "name": "The missing watchman",
+      "giver": "warden",
+      "place": "cragpass",
+      "kind": "free",
+      "target": { "zone": "cragpass", "captive": "watchman" },
+      "captive": { "id": "watchman", "name": "Tobin Pell", "job": "watchman", "body": { "sex": "male", "age": "young", "job": "guard" }, "words": "You came for me? The warden owes you, and so do I. I know the way out — go on, finish them!" },
+      "goal": "Find Tobin Pell of the pass watch, dragged into the Old Pass Mine by the hill folk, and set him free.",
+      "level": 8,
+      "reward": { "gold": 180, "xp": 1050, "draughts": 3, "choices": 3 }
     },
     {
       "id": "oathless-lord",

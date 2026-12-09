@@ -10,7 +10,7 @@
 </head>
 <body class="hk">
 <!-- House Kit review page: the exact builder Oathwild's towns use (js/describe.js + js/build.js) and the public entry
-     point other games use (js/housekit.js: Village + Bridge modes). ?mode=one|gallery|street|village|market|bridge|walls|pieces (walls: ?wstyle=palisade|town|castle|ruin &wseed &wsize=hamlet|village|town &wkeep=0|1 &wplan=0|1 &wstone=&lt;stone id&gt;; one: &stone=&lt;stone id&gt;)
+     point other games use (js/housekit.js: Village + Bridge modes). ?mode=one|gallery|street|village|market|bridge|bridges|walls|pieces (bridges: ?bspan=&lt;m&gt; &btier=track|road|highway &blod=0|1 &bfocus=&lt;kind&gt;) (walls: ?wstyle=palisade|town|castle|ruin &wseed &wsize=hamlet|village|town &wkeep=0|1 &wplan=0|1 &wstone=&lt;stone id&gt;; one: &stone=&lt;stone id&gt;)
      ?house=<Larkford house id> opens a house from the game. window.__hk = { ready, state, set(), stats() } for tests. -->
 <header class="hk-top">
   <a class="hk-back" href="../">← Playground</a>
@@ -28,6 +28,7 @@
   <button type="button" role="tab" data-mode="market">Market</button>
   <button type="button" role="tab" data-mode="city">City</button>
   <button type="button" role="tab" data-mode="bridge">Bridge</button>
+  <button type="button" role="tab" data-mode="bridges">All bridges</button>
   <button type="button" role="tab" data-mode="walls">Walls &amp; castles</button>
   <button type="button" role="tab" data-mode="trades">Trades &amp; farm</button>
   <button type="button" role="tab" data-mode="settle">Settlements</button>
@@ -124,6 +125,20 @@
       <dl class="hk-stats" id="bstats"></dl>
     </section>
 
+    <section class="hk-card" data-for="bridges">
+      <h2>All bridges</h2>
+      <p class="hk-sum">Every bridge the kit builds, side by side over its own water, at the span you pick (each kind keeps to the spans it is built for). A short road on both banks shows the deck's ends sit on the road. The road sets the deck's width the way the Net Kit does. Tap a bridge in the list to fly to it.</p>
+      <div class="hk-row"><span class="hk-lbl">Span</span><input type="range" id="bgspan" min="6" max="60" step="2" aria-label="Span in metres"><b class="hk-val" id="bgspan-v"></b></div>
+      <div class="hk-row"><span class="hk-lbl">Road</span><div class="hk-chips hk-chips-s" id="bgtier" role="radiogroup" aria-label="Road the bridge carries"></div></div>
+      <div class="hk-row"><span class="hk-lbl">Detail</span><div class="hk-chips hk-chips-s" id="bglod" role="radiogroup" aria-label="Detail"></div></div>
+      <div class="hk-row"><button type="button" class="hk-toggle" id="bgall">See them all</button></div>
+      <dl class="hk-stats" id="bgstats"></dl>
+    </section>
+    <section class="hk-card" data-for="bridges">
+      <h2>The kinds</h2>
+      <div class="hk-bkinds" id="bglist"></div>
+    </section>
+
     <section class="hk-card" data-for="walls">
       <h2>Walls &amp; castles</h2>
       <p class="hk-sum">A town wall that hugs the houses instead of a circle: towers at its corners and every 20-35 m, a gatehouse wherever a road leaves, a walk behind the battlements with steps up, the wall stepping down the slope. The keep finds the hilltop and gets its own walled yard with a hall, chapel, barracks or stable.</p>
@@ -155,7 +170,7 @@
       <div class="hk-lots" id="slots"></div>
     </section>
 
-    <section class="hk-card" data-for="street village market city bridge walls trades settle">
+    <section class="hk-card" data-for="street village market city bridge bridges walls trades settle">
       <h2>The description</h2>
       <p class="hk-sum">This is everything the view above was built from. Another game passes the same JSON to <code>createHouseKit().build()</code> and gets the same place back.</p>
       <pre class="hk-code" id="desc-json"></pre>

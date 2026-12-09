@@ -21,7 +21,10 @@ import { treeTint } from '../../treekit/js/kit.js';
 
 const ONE_TREE_LOD = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('treelod') === '2');
 const STANDINS = typeof location !== 'undefined' && new URLSearchParams(location.search).get('standins') === '1';
-const RINGS = { low: { near: 150, fine: 0, mid: 600, crowns: 14000, density: 0.35 }, medium: { near: 210, fine: 100, mid: 1000, crowns: 36000, density: 0.5 }, high: { near: 360, fine: 200, mid: 1400, crowns: 60000, density: 0.85 } };
+// (M7c) near: a chunk's real trees are built when its middle is this close to the camera or to where the camera will be in
+// `ahead` s — far enough that its nearest trees are ~60 m (Low) / ~100 m (Medium) off when they swap in for their
+// pictures (was 150 / 210: on a phone the swap happened right next to you, the owner's "trees glitch as I fly")
+const RINGS = { low: { near: 230, fine: 0, mid: 600, crowns: 14000, density: 0.35, ahead: 3 }, medium: { near: 280, fine: 100, mid: 1000, crowns: 36000, density: 0.5, ahead: 3 }, high: { near: 400, fine: 200, mid: 1400, crowns: 60000, density: 0.85, ahead: 3 } };
 
 /** Give every material under root a dithered fade-in (no transparency sorting): a chunk of real trees grows out of
  *  the crowns that stood for it over ~0.8 s instead of popping in. Chains any onBeforeCompile already there (the
@@ -50,6 +53,9 @@ function addFade(root, fadeOf) {
   });
 }
 
+// ?ringold=1: the M7 ring (150 / 210 m, no look-ahead) — for before / after measurements
+if (typeof location !== 'undefined' && /[?&]ringold=1/.test(location.search)) { RINGS.low.near = 150; RINGS.medium.near = 210; RINGS.high.near = 360; RINGS.low.ahead = RINGS.medium.ahead = RINGS.high.ahead = 0; }
+
 export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = 'medium', spacing = 0.9, wind = null, atmo = {} }) {
   const ring = RINGS[tier] || RINGS.medium;
   const quality = tier === 'low' ? 'low' : tier === 'high' ? 'high' : 'medium';
@@ -60,13 +66,14 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   group.add(pool2.group);
   const plans = new Map();         // key → chunk data | 'pending'
   const built = new Map();         // key → { group, frame }
-  let building = null, frameNo = 0, lastCam = null, crownsDirty = true, lastNow = null;
+  let building = null, frameNo = 0, lastCam = null, crownsDirty = true, lastNow = null, lastStream = null;
+  const vel = [0, 0, 0];
   const faunaCam = new THREE.Object3D();
   const stats = { planned: 0, near: 0, mid: 0, crowns: 0, building: 0, planMs: 0 };
 
   // ---- (M7) the LOD probe: which tier draws each planned tree this frame (tools/treelod.mjs). A tree is "double"
   // when two tiers draw it at once outside a crossfade; a "switch" is a change of the tier set drawing it.
-  const probe = { on: false, frames: 0, secs: 0, treeFrames: 0, double: 0, cross: 0, switches: 0, last: new Map(), owned: new Set() };
+  const probe = { on: false, frames: 0, secs: 0, treeFrames: 0, double: 0, cross: 0, switches: 0, gap: 0, visSwitches: 0, moves: 0, maxMove: 0, swapNear: Infinity, swaps: 0, last: new Map(), lastVis: new Map(), lastPos: new Map(), owned: new Set() };
   function probeStep(cam, dt) {
     probe.frames++; probe.secs += dt; probe.owned.clear();
     for (const [key, ch] of plans) {
@@ -80,13 +87,41 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       const was = probe.last.get(key);
       if (was !== undefined && was !== code) probe.switches += n;
       probe.last.set(key, code);
+      // (M7c) drawn at all? a chunk the per-tree tiers own (settled) that neither draws is a hole in the forest; any change
+      // of drawn / not drawn is a visible blink
+      const o = own.get(key), now = lastNow ?? 0;
+      const settledOwn = o && o.on && (o.t0 < 0 || now - o.t0 > FADE);
+      // (a chunk handing over is drawn by the tier fading in AND the one fading out: only a settled owner that draws
+      // nothing is a hole)
+      const drawn = code ? 1 : !(o && o.on) ? 2 : settledOwn ? 0 : 3;   // 2: the far forest draws it, 3: handing over
+      if (settledOwn && !code) probe.gap += n;
+      const wv = probe.lastVis.get(key); if (wv !== undefined && (wv === 0) !== (drawn === 0)) probe.visSwitches += n;
+      probe.lastVis.set(key, drawn);
+      // trees never move: the first real tree of the chunk and its first impostor, frame to frame (planet-centred)
+      const pr = pool2.firstWorld(built.get(key)?.group.userData.treeKey);
+      const B = ch.impBlock, F = ch.frame;
+      const pi = B && B.n && F ? [F.O[0] + B.off[0], F.O[1] + B.off[1], F.O[2] + B.off[2]] : null;
+      for (const [tag, P] of [['r', pr], ['i', pi]]) {
+        if (!P) continue;
+        const k2 = key + tag, L = probe.lastPos.get(k2);
+        if (L) { const dd = Math.hypot(P[0] - L[0], P[1] - L[1], P[2] - L[2]); if (dd > 0.05) { probe.moves++; probe.maxMove = Math.max(probe.maxMove, dd); } }
+        probe.lastPos.set(k2, P);
+      }
     }
+  }
+  function swapAt(key, cam) {
+    if (!probe.on || !cam) return;
+    const ch = plans.get(key); if (!ch || ch === 'pending') return;
+    const F = ch.frame || (ch.frame = frameOf(ch));
+    let best = Infinity;
+    for (const t of ch.plan.trees) { const P = F.toWorld(t.x, t.y || 0, t.z); const d = Math.hypot(P[0] - cam[0], P[1] - cam[1], P[2] - cam[2]); if (d < best) best = d; }
+    probe.swaps++; if (best < probe.swapNear) probe.swapNear = best;
   }
   function probeReport() {
     const trees = probe.treeFrames / Math.max(1, probe.frames);
-    return { frames: probe.frames, secs: +probe.secs.toFixed(2), treesPerFrame: Math.round(trees), doublePerFrame: +(probe.double / Math.max(1, probe.frames)).toFixed(1), crossfadePerFrame: +(probe.cross / Math.max(1, probe.frames)).toFixed(1), switchesPerTreePerSec: +(probe.switches / Math.max(1, trees) / Math.max(0.01, probe.secs)).toFixed(4) };
+    return { frames: probe.frames, secs: +probe.secs.toFixed(2), treesPerFrame: Math.round(trees), doublePerFrame: +(probe.double / Math.max(1, probe.frames)).toFixed(1), crossfadePerFrame: +(probe.cross / Math.max(1, probe.frames)).toFixed(1), gapTreesPerFrame: +(probe.gap / Math.max(1, probe.frames)).toFixed(1), blinksPerTreePerSec: +(probe.visSwitches / Math.max(1, trees) / Math.max(0.01, probe.secs)).toFixed(4), treeMoves: probe.moves, maxMoveM: +probe.maxMove.toFixed(3), chunkSwaps: probe.swaps, nearestSwapM: probe.swapNear === Infinity ? null : Math.round(probe.swapNear), switchesPerTreePerSec: +(probe.switches / Math.max(1, trees) / Math.max(0.01, probe.secs)).toFixed(4) };
   }
-  const probeReset = () => { probe.frames = probe.secs = probe.treeFrames = probe.double = probe.cross = probe.switches = 0; probe.last.clear(); };
+  const probeReset = () => { probe.frames = probe.secs = probe.treeFrames = probe.double = probe.cross = probe.switches = probe.gap = probe.visSwitches = probe.moves = probe.maxMove = probe.swaps = 0; probe.swapNear = Infinity; probe.last.clear(); probe.lastVis.clear(); probe.lastPos.clear(); };
 
   // ---- (M7) the far trees: impostors baked from the real Tree Kit trees (js/impostors.js), one per planned tree of every
   // chunk in the impostor ring that is not drawn for real. Ownership is per chunk: real (built), impostors, or the far
@@ -265,8 +300,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     return out;
   }
 
+  let lastCamNow = null;
   function update(cam, now) {
-    frameNo++;
+    frameNo++; lastCamNow = cam;
     const altSea = Math.hypot(...cam) - R;
     active = altSea < ring.mid * 1.2 + 600;
     imp.material.uniforms.uTime.value = now ?? 0;
@@ -322,8 +358,13 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     // choosing and streaming: every 8 frames, or after moving 30 m
     const moved = !lastCam || Math.hypot(cam[0] - lastCam[0], cam[1] - lastCam[1], cam[2] - lastCam[2]) > 30;
     if (!(moved || frameNo % 8 === 0)) return;
+    // where the camera is heading: its velocity from the last few frames, eased (a turn does not throw the ring about)
+    if (lastStream && now != null) { const dt = Math.max(1e-3, now - lastStream.t); if (dt > 0.05) { for (let k = 0; k < 3; k++) vel[k] += ((cam[k] - lastStream.p[k]) / dt - vel[k]) * Math.min(1, dt * 2); lastStream = { p: cam.slice(), t: now }; } } else lastStream = { p: cam.slice(), t: now ?? 0 };
+    const ahead = [cam[0] + vel[0] * ring.ahead, cam[1] + vel[1] * ring.ahead, cam[2] + vel[2] * ring.ahead];
     if (moved) lastCam = cam.slice();
     const want = wanted(cam);
+    // (M7c) a chunk's distance for building: to the camera now or to where it will be, whichever is nearer
+    const dBuild = key => { const d = want.get(key); if (d === undefined) return Infinity; const w = centreOf(key); return Math.min(d, Math.hypot(w[0] - ahead[0], w[1] - ahead[1], w[2] - ahead[2])); };
     // plans: nearest first, leaving a worker free for the ground patches
     const order = [...want.entries()].filter(([, d]) => d < ring.mid).sort((a, b) => a[1] - b[1]);
     for (const [key] of order) {
@@ -339,7 +380,7 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       // full detail for the chunks right round the camera, the Biome Kit's light models for the rest of the ring; a light
       // chunk the camera comes close to is built again in full (fading in over the light one)
       const fine = d => d < ring.fine && quality !== 'low';
-      const next = order.find(([key, d]) => d < ring.near && plans.get(key) && plans.get(key) !== 'pending' && (!built.has(key) || (fine(d) && built.get(key).q === 'low')));
+      const next = order.map(([key, d]) => [key, d, dBuild(key)]).sort((a, b) => a[2] - b[2]).find(([key, d, db]) => db < ring.near && plans.get(key) && plans.get(key) !== 'pending' && (!built.has(key) || (fine(d) && built.get(key).q === 'low')));
       if (next) {
         const [key, dist] = next, ch = plans.get(key), q = fine(dist) ? quality : 'low';
         building = key; stats.building = 1;
@@ -351,6 +392,7 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
           if (old) { old.group.children[0]?.userData?.dispose?.(); group.remove(old.group); if (old.group.userData.treeKey !== holder.userData.treeKey) pool2.remove(old.group.userData.treeKey); }
           group.add(holder);
           built.set(key, { group: holder, F: holder.userData.F, born: lastNow ?? 0, done: !!old, q });
+          if (!old) swapAt(key, lastCamNow);
           crownsDirty = true;
         }, err => { building = null; stats.building = 0; console.warn('planetkit near build', err?.message || err); plans.delete(key); });
       }
@@ -359,9 +401,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     for (const [key, b] of built) {
       const d = want.get(key);
       if (b.leaving) continue;
-      if (d === undefined || d > ring.near * 1.3) {
+      if (d === undefined || dBuild(key) > ring.near * 1.3) {
         // (M7) not at once: it hands its trees back to the impostors and fades out over them
-        b.leaving = true; b.leaveT = lastNow ?? 0; crownsDirty = true;
+        b.leaving = true; b.leaveT = lastNow ?? 0; crownsDirty = true; swapAt(key, cam);
         if (b.committed) pool2.uncommit(b.group.userData.treeKey, () => b.group.userData.fade); else pool2.show(b.group.userData.treeKey);
       }
     }

@@ -54,8 +54,10 @@ export function depthScale(D, depth) {
   const ilvl = (E.ilvlBase ?? E.baseLevel) + per.ilvl * (d - 1);
   return {
     depth: d, level, top: level + size.floors - 1,
-    hp: 1 + per.hp * within + E.pastCap.hp * past,
-    dmg: 1 + per.dmg * within + E.pastCap.dmg * past,
+    // past the cap the shares compound a depth (round D8b, tests/deep-sim.mjs): gear keeps growing a level a depth there, and
+    // an added share fell behind it (depth 40 was easier than 30); the power is held to 400 steps so the numbers stay finite
+    hp: (1 + per.hp * within) * Math.pow(1 + E.pastCap.hp, Math.min(past, 400)),
+    dmg: (1 + per.dmg * within) * Math.pow(1 + E.pastCap.dmg, Math.min(past, 400)),
     ilvl, reqIlvl: Math.min(ilvl, cap),
     floors: size.floors, rooms: size.rooms,
     recommended: Math.min(cap, level + 1), past,
@@ -128,24 +130,37 @@ export function guardianOf(D, depth, seed = 1) {
   return { id, name: `${a[Math.floor(r() * a.length)]} ${b[Math.floor(r() * b.length)]}` };
 }
 
-/** A clear spot 7-10 m from `near`, on the walk and in sight of it (the guardian rises where you can see it). */
+/** Ways round the hero's facing to try, ahead first (round D8b: the guardian rises in front of the hero, where they look). */
+const AHEAD = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI];
+/**
+ * Where the guardian rises: in front of the hero (`near`, its facing) 7-10 m away, on walkable ground, in sight of the hero
+ * (a straight line on the walk grid), never closer than 6.5 m; the nearest such spot to straight ahead. Round D8b: it no longer
+ * rises where the last kill was — the hero is the one who sees it come.
+ */
 export function guardianSpot(S, near) {
-  for (const r of [9, 7.5, 10.5, 6]) for (let i = 0; i < 16; i++) {
-    const a = i * 2.399963 + 0.4;
-    const x = near.x + Math.cos(a) * r, z = near.z + Math.sin(a) * r;
+  const f = Number.isFinite(near.facing) ? near.facing : 0;
+  for (const off of AHEAD) for (const r of [8.5, 7.5, 9.5, 7]) {
+    const a = f + off, x = near.x + Math.sin(a) * r, z = near.z + Math.cos(a) * r;
     if (!S.walk.walkable(x, z)) continue;
-    const p = S.walk.standAt(x, z);
-    if (Math.hypot(p.x - near.x, p.z - near.z) < 5) continue;
+    const p = S.walk.standAt(x, z), d = Math.hypot(p.x - near.x, p.z - near.z);
+    if (d < 6.5 || d > 10.5) continue;
     if (!S.sees({ x: near.x, z: near.z }, p)) continue;
     return { x: p.x, z: p.z };
+  }
+  // a narrow place (nothing 7-10 m away in sight): the farthest clear spot in sight, at least 4 m off
+  for (const r of [6, 5, 4]) for (const off of AHEAD) {
+    const a = f + off, x = near.x + Math.sin(a) * r, z = near.z + Math.cos(a) * r;
+    if (!S.walk.walkable(x, z)) continue;
+    const p = S.walk.standAt(x, z);
+    if (S.sees({ x: near.x, z: near.z }, p)) return { x: p.x, z: p.z };
   }
   const p = S.walk.standAt(near.x + 5, near.z);
   return { x: p.x, z: p.z };
 }
 
 /** The guardian: a designed fight (bosses.json deep_*), at the deepest floor's level + the boss step, every share applied. */
-export function spawnGuardian(world, D, S, near, { party = { hp: 1, dmg: 1 }, seed = 1 } = {}) {
-  const deep = S.deep, K = modsTotal(S.mods), G = guardianOf(D, deep.depth, seed);
+export function spawnGuardian(world, D, S, near, { party = { hp: 1, dmg: 1 }, seed = 1, id = null } = {}) {
+  const deep = S.deep, K = modsTotal(S.mods), G = { ...guardianOf(D, deep.depth, seed), ...(id ? { id } : {}) };   // (id: the balance sim fights each)
   const at = guardianSpot(S, near);
   const B = D.world.packScale.boss, tune = bossTune(D, G.id) || {};
   const level = deep.top + (D.world.bossStep ?? 1);
@@ -182,6 +197,8 @@ export function createDeepRun({ D, world, S, spawn, heroes = () => [], startAt =
   const par = parSeconds(D, S.deep);
   return {
     goal, total,
+    /** What a monster still standing adds to the bar (0 for anything else). */
+    worthLeft: id => worth.get(id) || 0,
     /** A monster fell: its worth to the bar; the bar full → the guardian rises by `near` (the hero who made the kill). */
     onDeath(id, near) {
       if (phase === 'guardian' && guardian && id === guardian.id) return null;

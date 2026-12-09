@@ -5,7 +5,7 @@
    "ok": true
   },
   {
-   "what": "A started a party (FRFD)",
+   "what": "A started a party (PVYM)",
    "ok": true
   },
   {
@@ -37,7 +37,7 @@
    "ok": true
   },
   {
-   "what": "both in the same cellar (The Flooded Cellars, seed 13915)",
+   "what": "both in the same cellar (The Flooded Cellars, seed 31658)",
    "ok": true
   },
   {
@@ -45,7 +45,7 @@
    "ok": true
   },
   {
-   "what": "each page was sent its own drops (desktop 3 drops / 1 items, phone 4 / 4)",
+   "what": "each page was sent its own drops (desktop 1 drops / 2 items, phone 2 / 0)",
    "ok": true
   },
   {
@@ -53,11 +53,11 @@
    "ok": true
   },
   {
-   "what": "the desktop's floor holds only its own items (1 on the floor)",
+   "what": "the desktop's floor holds only its own items (2 on the floor)",
    "ok": true
   },
   {
-   "what": "B earned experience in the party (445)",
+   "what": "B earned experience in the party (423)",
    "ok": true
   },
   {
@@ -70,6 +70,42 @@
   },
   {
    "what": "the leader took everyone back to Millbridge",
+   "ok": true
+  },
+  {
+   "what": "both in the same depth (The Endless Deep, depth 1, seed 31211)",
+   "ok": true
+  },
+  {
+   "what": "one bar for the party (goal 30)",
+   "ok": true
+  },
+  {
+   "what": "B's kills filled the bar: Vorm the Unlit rose on both pages",
+   "ok": true
+  },
+  {
+   "what": "its boss bar on the leader's page",
+   "ok": true
+  },
+  {
+   "what": "the guardian fell for both (2 s)",
+   "ok": true
+  },
+  {
+   "what": "each hero noted it (A best 2, B best 1)",
+   "ok": true
+  },
+  {
+   "what": "B found its own reward on the floor (4 drops)",
+   "ok": true
+  },
+  {
+   "what": "Go deeper for the leader",
+   "ok": true
+  },
+  {
+   "what": "the leader took everyone back up from the deep",
    "ok": true
   },
   {
@@ -88,76 +124,38 @@
  "numbers": {
   "bMovedSeenByA": 6.5,
   "monstersSeen": [
-   11,
-   11
+   3,
+   3
   ],
   "drops": {
    "desktop": [
     {
-     "gold": 5,
-     "items": [],
-     "at": [
-      148.96,
-      49.95
-     ]
-    },
-    {
-     "gold": 6,
+     "gold": 4,
      "items": [
-      "idj6qpx"
+      "i3u44vc",
+      "tbhdfo1"
      ],
      "at": [
-      151.47,
-      49.92
-     ]
-    },
-    {
-     "gold": 5,
-     "items": [],
-     "at": [
-      150,
-      48.94
+      153.47,
+      52.46
      ]
     }
    ],
    "phone": [
     {
-     "gold": 5,
+     "gold": 4,
      "items": [],
      "at": [
-      148.96,
-      49.95
+      153.47,
+      52.46
      ]
     },
     {
-     "gold": 6,
-     "items": [
-      "t7xiz3v"
-     ],
+     "gold": 12,
+     "items": [],
      "at": [
-      151.47,
-      49.92
-     ]
-    },
-    {
-     "gold": 5,
-     "items": [
-      "idem9ac"
-     ],
-     "at": [
-      150,
-      48.94
-     ]
-    },
-    {
-     "gold": 9,
-     "items": [
-      "i32dnf6",
-      "t9pyoh9"
-     ],
-     "at": [
-      151.94,
-      46.72
+      151.54,
+      50.91
      ]
     }
    ]

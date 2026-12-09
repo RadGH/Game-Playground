@@ -228,12 +228,12 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
   item level, health / damage shares, floors, swift time, best time, the modifiers). You may choose any depth up to your
   best + 1 (the "deep sigil" of your best).
 - **Scaling** (`depthScale`): depth 1 = monster level 10 (a hero fresh from the act, 10-12); +1 level a depth until the hero cap
-  + 2 (the floors climb a level each, the last at cap + 2), then the level stays; health +1.5 % / damage +1 % a depth on the
-  way, +10 % / +8 % a depth past it, **no ceiling**; loot item level 10 + 1 a depth, no ceiling (affix tiers to 40 and +skills keep
+  + 2 (the floors climb a level each, the last at cap + 2), then the level stays; health +3 % / damage +2 % a depth on the
+  way, past it ×1.08 / ×1.06 a depth (compounding, D8b), **no ceiling**; loot item level 10 + 1 a depth, no ceiling (affix tiers to 40 and +skills keep
   opening), and what a piece asks (level, attributes) is read at most at the cap (Oathwild's `reqIlvl` option). **Oathwild's
   monster curve** grows 31.6 % health a level while a hero grows ~12 % (measured: `tests/deep-sim.mjs`); a straight level 30
   skeleton has 719 k health against a hero's 2-6 k damage a second. So above `statLevel` (10) a monster keeps Oathwild's numbers of
-  that level and grows by the hero's measured growth instead (`heroGrowth` 1.12 health / 1.12 damage / 1.09 experience a level;
+  that level and grows by the hero's measured growth instead (`heroGrowth` 1.16 health / 1.14 damage / 1.09 experience a level (D8b);
   `unitScale`); it is still shown, rewarded and looted at its real level. Act 1 (levels 1-12) is untouched.
 - **A depth**: the same brief generator (`briefs.js`, `deepRow`): the first floor's template gives the look, every later floor
   borrows another template's monsters (and its rooms when both are dug the same way); 2 floors × 5 rooms from depth 1, 3 × 5
@@ -472,5 +472,11 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
     fights); **Go deeper** beside Return to Millbridge.
   - **Co-op**: room kind `deep` (protocol `go.depth`, `deep` messages), `net.test` + a depth test.
   - **Tests**: `deep.test.mjs` (8), `deep-sim.mjs` + `deep-sim.test.mjs`, `d8-flow.mjs` (browser), `net.test` D8.
+- **D8b (2026-12-09) — polish** (lead's list): the guardian rises in front of the hero (7-10 m, in sight); four words per phase per
+  guardian; past the cap the shares compound (+8 % / +6 % a depth) and above level 10 monsters grow 16 % / 14 % a level — toughness
+  rises every depth from 21 on (`deep-sim.test`); the sim spends attributes on Constitution, ranks passives and casts instant
+  skills while backing off (the fragile classes' losses were the sim's); a mage's damaging spells +10 % a level from 10
+  (`ranks.json levelPower`: rare gear's per-hit lines left it at a ninth of a rogue's damage at depth 30); phone buttons above the bar;
+  `coop-flow` goes down a depth together.
 - **Next** — acts 2 and 3 (Stonecross, Highmere: zones planned in `data/world.json`); with them the depths' first levels may move.
 - **Parked (owner)** — item professions other than enchanting.

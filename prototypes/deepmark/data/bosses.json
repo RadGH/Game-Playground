@@ -335,7 +335,13 @@
      "speed": 1,
      "dmg": 1,
      "say": "Another one come down to be kept. Stand still.",
-     "adds": []
+     "adds": [],
+     "says": [
+      "Another one come down to be kept. Stand still.",
+      "I keep every cell in this deep full. Yours is ready.",
+      "Down here nobody leaves. I see to that.",
+      "Keys, chains, a cell with your name. Come along."
+     ]
     },
     {
      "from": 0.5,
@@ -358,6 +364,12 @@
        "skeleton_archer",
        1
       ]
+     ],
+     "says": [
+      "Out of your cells, all of you. Hold it for me!",
+      "Prisoners! Earn your bread — hold this one down!",
+      "Wake, you old bones! There is work!",
+      "The cells are open. Mind the door behind you."
      ]
     }
    ]
@@ -379,7 +391,13 @@
      "speed": 1,
      "dmg": 1,
      "say": "Warm thing. Down here everything is hungry.",
-     "adds": []
+     "adds": [],
+     "says": [
+      "Warm thing. Down here everything is hungry.",
+      "I smelled you three floors up.",
+      "Small. Soft. Mine.",
+      "Nothing comes this deep but food."
+     ]
     },
     {
      "from": 0.5,
@@ -402,6 +420,12 @@
        "cave_bat",
        2
       ]
+     ],
+     "says": [
+      "Little ones! Come and eat!",
+      "The deep shakes when I am hungry!",
+      "Bring the stones down! Bring the little ones!",
+      "Eat it! Eat it before it runs!"
      ]
     }
    ]
@@ -423,7 +447,13 @@
      "speed": 1,
      "dmg": 1,
      "say": "The bell under the water rings for you.",
-     "adds": []
+     "adds": [],
+     "says": [
+      "The bell under the water rings for you.",
+      "Hear it? The tide is calling your name.",
+      "I carry the deep's news. You are it.",
+      "Every bell down here rang once for someone like you."
+     ]
     },
     {
      "from": 0.5,
@@ -442,9 +472,16 @@
        "zombie",
        2
       ]
+     ],
+     "says": [
+      "Rise, rise! The tide has company!",
+      "Up from the silt, the drowned!",
+      "The water is coming in. So are they.",
+      "Ring, bell! Ring them all awake!"
      ]
     }
    ]
   }
- }
+ },
+ "_saysDoc": "Round D8b: a phase may carry `says` (variants); js/rules/bossfight.js picks one by the boss's own name, so a depth's guardian (named anew each depth) does not repeat the same words every depth, and the room and every page say the same."
 }

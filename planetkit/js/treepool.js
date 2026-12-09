@@ -148,6 +148,17 @@ export function createTreePool({ THREE, wind = null, addFade = null }) {
     if (c.committed) for (const key of c.items.keys()) rebuildKind(key);
     count();
   }
+  /** (probe) where the first tree of a chunk stands now (planet-centred metres), as drawn: its anchor-local matrix taken
+   *  through the anchor frame. A tree must never move. */
+  function firstWorld(ckey) {
+    const c = chunks.get(ckey); if (!c || !anchor) return null;
+    for (const l of c.items.values()) {
+      if (!l.length) continue;
+      const e = l[0].m.elements, x = e[12], y = e[13], z = e[14], A = anchor;
+      return [A.O[0] + A.E[0] * x + A.U[0] * y + A.S[0] * z, A.O[1] + A.E[1] * x + A.U[1] * y + A.S[1] * z, A.O[2] + A.E[2] * x + A.U[2] * y + A.S[2] * z];
+    }
+    return null;
+  }
   function count() {
     stats.kinds = kinds.size; stats.trees = 0; for (const c of chunks.values()) for (const l of c.items.values()) stats.trees += l.length;
     stats.draws = group.children.length;
@@ -163,5 +174,5 @@ export function createTreePool({ THREE, wind = null, addFade = null }) {
     group.matrix.fromArray(A.matrixElements ? A.matrixElements(cam) : [A.E[0], A.E[1], A.E[2], 0, A.U[0], A.U[1], A.U[2], 0, A.S[0], A.S[1], A.S[2], 0, A.O[0] - cam[0], A.O[1] - cam[1], A.O[2] - cam[2], 1]);
     group.matrixWorldNeedsUpdate = true;
   }
-  return { group, add, show, commit, uncommit, remove, update, stats };
+  return { group, add, show, commit, uncommit, remove, update, stats, firstWorld };
 }

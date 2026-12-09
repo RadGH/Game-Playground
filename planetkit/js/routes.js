@@ -19,7 +19,7 @@
 //                                switchbacks, summits crossed (tools + tests)
 import { ROAD } from '../../netkit/js/roads.js';
 
-export const ROUTE = { cell: 800, greedy: 1.2, margin: 6000, wide: 0.35, minWide: 9000, switch: 2.4, cliff: 0.42, hairpin: 1.3, snowPenalty: 4, crestPenalty: 2, crestRise: 30, maxCells: 12000 };
+export const ROUTE = { cell: 800, greedy: 1.2, margin: 6000, wide: 0.35, minWide: 9000, switch: 2.4, cliff: 0.42, hairpin: 1.3, snowPenalty: 8, crestPenalty: 2, crestRise: 30, maxCells: 12000 };
 const MOVES = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]].map(([a, b]) => [a, b, Math.hypot(a, b)]);
 export const TIERS = ROAD.tiers;
 /** The snow line (m) at a latitude (|y| of the unit direction): high in the tropics, low near the poles. */
@@ -186,7 +186,9 @@ export function roadReport(gen, roads, { summits = [], pass = null } = {}) {
         const along = nrm([d[0] - prev[0], d[1] - prev[1], d[2] - prev[2]]), ac = nrm(crs(d, along));
         const l1 = hAt(side(d, ac, 100)), l2 = hAt(side(d, ac, -100));
         if (h - l1 > 15 && h - l2 > 15) T.crestKm += L / 1000;
-        if (h > snowLine(Math.abs(d[1]))) T.snowKm += L / 1000;
+        // (above the snow line — not counting the 3 km out of a town that itself stands above it: no road can avoid that)
+        const fromEnd = Math.min(k, n - 1 - k) * L;
+        if (h > snowLine(Math.abs(d[1])) && fromEnd > 3000) T.snowKm += L / 1000;
         for (const s of summits) if (Math.acos(Math.min(1, dot(s, d))) * R < 400) T.summits++;
       }
       prev = d; ph = h;

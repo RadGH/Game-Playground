@@ -76,7 +76,7 @@ export function makePlanetGen(body) {
 
   // ---- (M7) the world plan: plates, provinces, volcanoes, landmark spikes (js/worldplan.js) — the land is BUILT from it
   const plan = body.plan ? planWorld(body) : null;      // (on once bodies.json says "plan": true)
-  const nMesa = n('mesa'), nCan = n('canyon'), nBad = n('badlands'), nFj = n('fjord'), nIsl = n('islands'), nPass = n('pass');
+  const nSpike = n('spike'), nMesa = n('mesa'), nCan = n('canyon'), nBad = n('badlands'), nFj = n('fjord'), nIsl = n('islands'), nPass = n('pass');
   const PV = plan ? plan.provinces : [];
   // per terrain kind: base lift (m), hill factor, mountain share
   const BASE = { plains: 0, hills: 70, highlands: 700, mountains: 250, plateau: 60, canyonlands: 80, badlands: 60, volcanic: 120, glacial: 300, fjords: 180, basin: -90, rift: 0, archipelago: 0, ocean: 0 };
@@ -183,7 +183,8 @@ export function makePlanetGen(body) {
           if (mesaOn[j]) {
             // plateaus and mesas: a flat top over cliffs, the face in terraces; canyons cut down through it
             const pv = pvs[j];
-            let m = sstep(-we, we, mesaX[j]) * pv.mesaH;
+            // (M7b) the cliff rises from a talus apron (scree fallen from it), so a mesa reads as cliff over slope from the air
+            let m = (0.8 * sstep(-we, we, mesaX[j]) + 0.2 * sstep(-we * 8, -we * 0.5, mesaX[j])) * pv.mesaH;
             if (canX[j] > -1e8) m *= 1 - 0.92 * sstep(-we, we, canX[j]);
             H += w * land * terrace(m, pv.terr * 4, s);
           } else if (badV[j] >= 0) {
@@ -246,7 +247,9 @@ export function makePlanetGen(body) {
       const we = Math.max(sp.r * 0.12, s * 1.5), reach = (sp.r * 2.2 + we * 2) / R;
       const d = x * sp.c[0] + y * sp.c[1] + z * sp.c[2]; if (d <= 1 - 0.5 * reach * reach) continue;   // (its reach grows with the spacing: no cut-off edge)
       const r = Math.sqrt(Math.max(0, 2 - 2 * d)) * R;
-      const col = 1 - sstep(sp.r - we, sp.r + we, r), apron = (1 - sstep(sp.r, sp.r * 2.2 + we, r)) * 0.12;
+      // (M7b) a weathered outline, not a lathe-turned cone: the radius wanders with the rock (lobes, ledges)
+      const wob = 1 + 0.22 * nSpike(x * R / 55, y * R / 55, z * R / 55) + 0.1 * nSpike(x * R / 16 + 3.3, y * R / 16, z * R / 16);
+      const col = 1 - sstep(sp.r * wob - we, sp.r * wob + we, r), apron = (1 - sstep(sp.r, sp.r * 2.2 + we, r)) * 0.12;
       const top = sp.base + sp.h * (1 - 0.06 * (r / sp.r) * (r / sp.r));
       H = Math.max(H, H + (top - H) * col + sp.h * apron);
     }

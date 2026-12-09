@@ -39,7 +39,8 @@ test('brooks, streams and rivers: all three kinds, sized by the land draining in
     assert.ok(Math.min(...r.width) >= 3 - 1e-9, `river ${r.id} narrower than a brook`);
     r.depth.forEach((d, i) => assert.ok(d > 0.2 && d < 8, `river ${r.id} depth ${d} at ${i}`));
   }
-  assert.ok(pass.stats.ms < 4000, `pass took ${pass.stats.ms} ms`);
+  // (M7: with roads routed on the land the pass takes ~3.5–4 s alone, up to ~10 s while the other test files run beside it)
+  assert.ok(pass.stats.ms < 12000, `pass took ${pass.stats.ms} ms`);
 });
 
 test('narrow channels never climb, and run into bigger water at its level', () => {
@@ -59,10 +60,13 @@ test('narrow channels never climb, and run into bigger water at its level', () =
 });
 
 test('lakes: a few, each with its level, depth, area and the river that drains it', () => {
-  assert.ok(pass.lakes.length >= 6 && pass.lakes.length <= LAKE.max, `${pass.lakes.length} lakes`);
+  // (crater lakes from the world plan come on top of the drainage's own)
+  const drained = pass.lakes.filter(l => !l.crater).length;
+  assert.ok(drained >= 6 && drained <= LAKE.max, `${drained} lakes (+ ${pass.lakes.length - drained} crater lakes)`);
   for (const l of pass.lakes) {
     assert.ok(l.level > 2 && l.depth >= 3 && l.area >= 0.4e6 && l.area <= LAKE.maxArea * 1.2, JSON.stringify({ level: l.level, depth: l.depth, area: l.area }));
     const out = pass.rivers[l.river];
+    if (l.crater) continue;                 // (a crater lake fills its caldera: no river drains it)
     assert.ok(out && out.from?.lake === l.id, `lake ${l.id} has an outflow`);
     const d0 = pass.lakeNear(at(out.pts, 0));
     assert.ok(d0 && d0.lake === l && d0.d < 0, `lake ${l.id}: the outflow starts in the water`);

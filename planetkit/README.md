@@ -1,17 +1,21 @@
 # Planet Kit — one seamless planet, from your feet to orbit
 
-**Status:** experiment, M6 built (2026-12-05) — all six milestones of PLAN.md: Tellmor and its moon Ossel, seamless from
-2 m to orbit (M1); a painted skyship to orbit and the moon (M2, with the cruise drive); the kits at ground level — forests,
-rivers, streams, lakes, roads, bridges, towns, castles, townsfolk (M3, M3.5); on foot as a Tabard traveller down the
-ship's gangway, on exactly the drawn ground, swimming, on Ossel too (M4); rooms to play together (M5); and the look and
-polish pass — painterly sunsets and nights, half-size clouds, town lights and lamps, calmer sea foam, forest groves,
-a lighter near ground (M6). Plan: [PLAN.md](PLAN.md).
-**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/); rooms need
+**Status:** experiment, **M7 built (2026-12-08)**: far trees are pictures of the real Tree Kit trees, one tier per tree,
+no flicker; the Water Kit near and far; and a **generated world plan** — plates, mountain ranges with ridgelines and
+passes, plateaus and mesas with cliffs, canyons, badlands, volcanoes and crater lakes, fjords, archipelagos, named
+landmarks (a lone spire, a great arch, sea stacks, a waterfall off a plateau, the highest summit…) and roads routed on the
+land by grade (section "M7" below). M0–M6 (2026-12-04/05): Tellmor and its moon Ossel, seamless from 2 m to orbit; the
+painted skyship; forests, rivers, lakes, towns, castles, townsfolk; on foot as a Tabard traveller; rooms to play
+together; the look pass. Plan: [PLAN.md](PLAN.md).
+**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/); the world
+plan of a seed: http://localhost:8401/planetkit/plan.html (Fly to a landmark from there; the side panel's **Open the world
+plan** shows the current planet's); another planet: `?seed=N`; the M1–M6 noise planet: `?plan=0`. Rooms need
 `node planetkit/server/server.mjs` running (ports 8700 / 8701; local only, not deployed). How to try it: just below.
-**Next:** the owner's call — a game on top of it, a deployed room server, or more look (cloud shadows, taller clouds).
-**Parked:** the desktop pad at ~9.6 ms (not quite under 9), cloud shadows / cumulus, street lamps on the House Kit's own
-lantern spots, the other players' gangways, a "shorter trips" world setting. Not a game yet: no ☰ menu, What's new or
-accounts on purpose.
+**Next:** the owner looks at three seeds side by side (`shots/m7/seeds-side-by-side.png`), the plan view, the landmarks
+and the far forest from 1–3 km; a real-phone frame check with the far forest; ponds; rock meshes at cliff feet.
+**Parked:** the desktop pad at ~9.6 ms, cloud shadows / cumulus, the other players' gangways, a "shorter trips" setting,
+a Water Kit waterfall (the kit parks falling water: ours is a simple falling sheet). Not a game yet: no ☰ menu, What's
+new or accounts on purpose.
 
 ## How to try it
 
@@ -32,6 +36,123 @@ accounts on purpose.
 Owner, 2026-12-04: *"set up an experiment … a truly seamless transition from ground, atmosphere, low orbit, space. Like
 No Man's Sky and Kerbal Space Program. No current plan for a game using this system, but it's something I want to nail
 down properly."* His answers are in `agent/planetkit-checklist.md`; the plan follows them.
+
+## M7 (2026-12-08): trees that match, the Water Kit everywhere, a planned world
+
+Owner: *"Planet kit is very flickery LODs and the lod trees don't at all look like the rendered trees. The close and far
+LODs overlap at medium zoom … looks like twice the trees but some low res. The lods are bright green … does planet kit
+feature our water kit? It should. I'd like to focus on world planning … distinct landmark features, not just rolling
+plain or height map … The planets should feel more diverse"*; *"I still want the world to be generated, but with more
+distinct features"*; *"roads … follow terrain, not cutting over mountain tops"*.
+
+### 1. Far trees are pictures of the real trees (`js/impostors.js`, `js/near.js`, `js/forest.js`)
+
+- **Baked from the Tree Kit, not drawn by hand:** every kind of tree the near ring plants (species × state × season,
+  the same key the shared tree pool uses) is built once by `buildStoryTree` with the kit's own painted bark, leaf and tuft
+  materials and photographed by an orthographic camera from the side and from above into an atlas: its colours (the
+  materials under a plain white light of π, i.e. albedo) and its normals (the very normal the material lights with —
+  the tufts' crown-wide normals too) with a leaf mask. A far tree is two cards (a side card turned round the tree's up to
+  face you, a top card at its crown, trading places as you look down) **lit in the shader by the scene's own sun and
+  sky / ground fill with three.js's Lambert formula and the Tree Kit's leaf fill**, wearing the same per-tree `treeTint`
+  and season pictures, hazed like the ground. The bright green three-lump crowns are gone. Empty texels round each
+  picture are filled with that tree's own average colour, so a small blurred far card keeps its colour.
+- **One owner per tree:** each ~230 m chunk is drawn by exactly one tier — real Tree Kit trees (within ~210 m, kept to
+  ~270 m), impostors (to ~1 km, kept to ~1.12 km) or the far forest — and only while a chunk changes hands do two tiers
+  show it, for 0.8 s, each tree leaving or arriving at its own moment (its own number, never a screen-space pattern).
+  A real chunk that falls behind now fades OUT over its impostors (it used to vanish at once, the crowns popping back).
+- **The far forest is the same trees:** past the impostor ring (and everywhere from ~1.8 km up) the forest is the same
+  impostor cards in three rings (80 / 170 / 340 m clumps, 4 / 3 / 2 trees each, 2.3× / 4.2× / 7× their size), its kinds
+  from each biome's own Biome Kit planting (`planBiome`), drawn only where no chunk is owned; a ring hands over by
+  shrinking each tree smoothly round its own threshold, so a shaking camera never flips one on and off.
+- **The ground paints its canopy only past the trees drawn one by one** (`uCanopyFrom`, eased): under them it shows the
+  forest floor's shade, and under the far forest a darker paint, so there is never a painted crown under a drawn one.
+- **Measured** (`tools/treelod.mjs`, the old pad on the M6 world, desktop Medium; the machine was shared, so ±2 ms):
+
+| | before | after |
+|---|---|---|
+| trees drawn by two tiers outside a crossfade | 0 | 0 |
+| far-forest pieces drawn over ground the per-tree tiers already draw (600 m orbit) | 109 a frame (85 at 250 m, 69 on the fly-in) | 0 |
+| LOD changes per tree per second (slow orbit with ±0.4 m camera jitter / 150 km → 20 m fly-in) | 0 / 0.043 | 0 / 0.046 |
+| frame, orbit 250 / 600 / 1,200 m | 12.8 · 17.5–37.8 (p95 125) · 7.3 ms | 14.0 · 13.2 · 12.3 ms |
+| frame, fly-in at 28 km / 1.2 km / 110 m / 30 m | 5.7 · 7.7–8.3 · 15.3–27.0 · 10.5–20.8 ms | 5.7 · 12.5 · 16.7 · 14.6 ms |
+
+  On the planned world (`tools/treelod.mjs final`, desktop / phone-sized Low): trees drawn twice 0 / 0; far pieces over owned
+  ground 0 / 0 at 250 and 600 m and on the fly-in 0 / 8.9 a frame — but **184 a frame on the phone at 1.2 km** (Low; not
+  found yet, see Known); switches 0.047 / 0.054 per tree per second on the fly-in; orbit 250 / 600 / 1,200 m 13.7 / 13.0 /
+  12.0 ms desktop, 7.3 / 6.5 / 6.2 ms phone-sized.
+  Pictures: `shots/m7/treelod/before-desk-orbit*.png` vs `a3-desk-orbit*.png` (and the 600 m frame strips). Honest: from
+  1–3 km up the forest now costs more than before (the old far forest started at ~800 m and was simple domes): 12.3 vs
+  7.3 ms at 1.2 km, all of it the far trees' cards (~33,000).
+
+### 2. The Water Kit, near and far
+
+Already wired (M3.5 / brooks): the near sea (a Water Kit sea patch, style by climate), the near lakes (lake styles by
+biome) and every river, stream and brook near you (the kit's river styles, flowing downstream). Closed in M7: the **far
+sea** (and the sea from orbit) mixes the kit's three sea styles (northern, temperate, tropical lagoon — shallow → deep over
+each style's clarity) by the sea's warmth there, the same choice the near patch makes; a **surf band** along every coast
+from the style's shore foam; **far lakes and rivers** wear their own kit style for the biome; the crater lakes are Water
+Kit lakes like the others. Not done: ponds (the planet pass makes none).
+
+### 3. The world plan (`js/worldplan.js`, `js/landmarks.js`, `js/routes.js`, `js/landmarkdraw.js`, `plan.html`)
+
+Everything is generated from the seed (the plan view only shows what the generator decided):
+- **Plates** (8–15, each continental or oceanic, drifting its own way): where two meet, the drift decides — pushing
+  together → a **mountain range along the seam** with a ridgeline and **passes** where it dips; ocean under land → a
+  **coastal range with volcanoes**; ocean against ocean → an **island arc**; pulling apart on land → a **rift valley**;
+  sliding past → an **escarpment**. Continents follow the continental plates (the old continent noise only shapes coasts).
+- **Provinces** (70–110) of 14 kinds by rules (plate, place on it, latitude) and the planet's own **taste** (every seed
+  weighs the kinds differently): plains, hills, highlands, mountains, **plateau** (mesas with flat tops and terraced
+  cliffs), **canyonlands** (a plateau cut by gorges), **badlands** (terraced, gullied), volcanic fields, **glacial**
+  (U-shaped valleys), **fjords** (narrow sea inlets between steep walls), lake basins, rifts, **archipelagos**, ocean —
+  blended over ~30 km. Every steep edge narrows only as far as the grid allows, so each level of detail is a softened
+  copy of the next (morphing and the crack / seam checks hold; a test walks long lines for steps).
+- **Volcanoes** (hotspots, also out at sea, and arc volcanoes), some with a **caldera**.
+- **Landmarks** where their rules say: the **highest summit**, the **tallest volcano**, **crater lakes** (Water Kit lakes in
+  calderas), a **lone spire** (350–650 m) on open ground near mesas or badlands, **sea stacks** off a steep coast, a **great
+  arch** where a high ridge meets the sea (a rock mesh: a height field cannot hold an opening), a **waterfall** where a
+  river drops off a plateau edge (a falling sheet with spray), the **longest gorge** — named by Name Forge in a language
+  chosen by the terrain. Spires and stacks are part of the ground (seen the same from your feet to orbit).
+- **Roads follow the land** (`js/routes.js`, lessons rule 106): a cheapest path on a ~800 m grid laid along the way
+  (16 moves), by slope (free to the Net Kit tier's grade, then switchbacks up to ~2.4×, a cliff beyond), height (×4 above
+  the snow line), crests (×2 along one, a pass costs nothing extra), the sea and lakes as walls, a bridge where crossing
+  beats going round; the climbs still too steep become legs along the contour (hairpins); the road's own surface is graded
+  to its tier and the ground carved to it (cuttings, embankments); a road needing more than ~35 m cut or fill is tried a
+  tier humbler. Towns stand only where the full-detail ground is dry.
+- **The plan view** (`plan.html?seed=N`): the map (terrain kinds, relief, sea, rivers, roads by tier, towns, landmarks
+  with names; layers switch), the landmark list with **Fly to** (opens the planet at `?fly=<id>` looking at it in the
+  afternoon light there), the terrain shares, the planet's facts and the road report per tier; **New planet** rerolls the
+  seed. `?seed=N` works on the planet page too, in every worker.
+- **Cliffs in the ground shader:** rock on steep slopes read from three sides by the slope's own normal (no stretched
+  picture), in layers by height — warm sandstone bands where the land is dry, grey stone elsewhere.
+
+**Different seeds, measured** (plan view, `shots/m7/seeds-side-by-side.png`, `shots/m7/m7.json`):
+
+| Seed | Land | Highest | Plates (continental) | Biggest terrain kinds on land | Landmarks |
+|---|---|---|---|---|---|
+| 20261204 | 37 % | 7,543 m | 12 (5) | archipelago 12 %, volcanic 11 %, fjords 10 %, mountains 10 % | summit, volcano, craterlake, spire, arch, waterfall, canyon |
+| 7 | 48 % | 5,525 m | 15 (8) | hills 17 %, basin 11 %, mountains 11 %, archipelago 11 % | summit, volcano, craterlake, spire, arch, seastacks, waterfall, canyon |
+| 99 | 38 % | 5,487 m | 12 (4) | fjords 9 %, glacial 8 %, archipelago 5 %, badlands 5 % | summit, volcano, craterlake, spire, arch, waterfall, canyon |
+
+**Roads, per seed** (`tests/worldplan.test.mjs`; grades on the road's own ground over each 100–300 m stretch, bridges and
+town streets apart): 0 stretches over their tier's grade on all three seeds (max 9.8 % road, 13.7 % track, 21.6 %
+path); 95th percentile 3–4 %; 0–0.05 % of length along crests; 0 above the snow line; 0 summits crossed; switchbacks 9–48 and
+bridges 6–18 per tier per seed; largest cut / fill 8–32 m.
+
+**Numbers:** world plan + landmarks ~0.3–0.4 s per seed (each worker and the page); the planet pass (rivers, lakes, towns,
+routed roads) **~3.5–4.2 s, was ~1.3 s** — the first view comes a little later; ground patches 64 × 64 build in 37–50 ms
+with or without the plan (node, levels 4–15).
+
+**Frames on the planned world** (desktop Medium 1280 × 720, ms with the GPU waited on; machine shared, ±2 ms; `shots/m7/m7.json`): landmarks — summit 7.9, volcano 48.9 (one spike: p95 202 while its tiles streamed), crater lake 14.4, spire 8.9, arch 9.3, waterfall 24.6, canyon 8.2; terrain kinds from 2.6 km — mountains 10.2, plateau 7.4, fjords 9.3, glacial 14.6, badlands 22.4, basin 19.3, volcanic 11.1, archipelago 7.3; roads — over a pass 6.6, onto a plateau 21.8; water — orbit 5.0, a coast from 1.2 km 21.8, the near sea 10.0. Phone-sized (Low, 390 × 844): spire spire 3.8, arch 4.6, summit 4.7. **0 errors** on every page (desktop, phone-sized, WebKit iPhone: the plan view in 5.3 s, the planet's first view in 25.4 s, import map first). The plan view on a phone: no sideways scroll (checked). First view on desktop: 20.6 s.
+
+Pictures (`shots/m7/`): `seeds-side-by-side.png`, `plan-<seed>.png`, `plan-phone.png`, `landmark-*.png`, `terrain-*.png`, `road-pass*.png`, `road-plateau*.png`, `water-*.png`, `phone-landmark-*.png`, `webkit-iphone-*.png`; tree LOD before / after: `shots/m7/treelod/`.
+
+**Known:** from 2–3 km up the far trees read darker and bluer than the ground round them (they are lit like the real
+trees and take the ground's haze; the painted ground is brighter) — the owner's look decides; the phone-sized (Low) tree probe counted 184 far trees a frame over chunks it saw as owned at 1.2 km (desktop 0) —
+not found yet; one bridge (x2-21-202) on the default seed: the Net Kit leaves a second river's bank 0.75 m under a deck end
+(tests allow < 1 m; a Net Kit fix); island landmarks (a volcano out at sea, a waterfall across a fjord) are reached by
+ship, not on foot (the test says which); the home town's nearest bridge is ~8 km off (was ~1 km), so `tools/walk.mjs`'s
+bridge leg is long — not re-run.
+
 
 ## Names
 
@@ -680,6 +801,15 @@ No fal.ai money was spent.
 | `tools/look.mjs` | the M3.5 look: first-view time, pad cost, forests from 1–40 km, the near sea, a bridge |
 | `tools/crossings.mjs` | pictures of the bridge nearest the home town |
 | `tools/survey.mjs` | land share, height spread, biome shares, generator speed |
+| `js/impostors.js` | (M7) far trees baked from the Tree Kit trees: the atlas (side + top, albedo + normals), the card shader lit by the scene's lights |
+| `js/worldplan.js` | (M7) the generated world plan: plates and seams, provinces and their kinds, volcanoes, the planet's taste; `TERRAIN` |
+| `js/landmarks.js` | (M7) landmark rules (summit, volcano, crater lakes, spire, sea stacks, arch, waterfall, canyon) and their Name Forge names |
+| `js/routes.js` | (M7) roads routed on the land (grades by Net Kit tier, switchbacks, passes, bridges), the graded surface, `roadReport` |
+| `js/landmarkdraw.js` | (M7) the great arch (rock mesh) and the waterfall (falling sheet + spray) |
+| `plan.html`, `plan.css`, `js/planview.js` | (M7) the world plan view: map, landmarks + Fly to, terrain shares, facts, road report, seed reroll |
+| `tools/treelod.mjs` | (M7) tree LOD probe: trees drawn twice, far pieces over owned ground, switches per tree, frame times, frame strip |
+| `tools/m7shots.mjs` | (M7) plan view per seed + side by side, every landmark, a view per terrain kind, roads over a pass / onto a plateau, water, phone |
+| `tools/webkit-load.mjs` | (M7) the planet and the plan view load in WebKit with an iPhone profile |
 
 ## Using it from code
 
@@ -697,6 +827,12 @@ The page itself: `window.planetEye.view({ alt: 5000, pitch: -0.2, hour: 18 })`, 
 
 ## Tests
 
+- (M7) `node --test planetkit/tests/*.test.mjs` — 112 (Windows: name the files). `tests/worldplan.test.mjs`: the same seed
+  gives the same plan to the bit; the field has no seams (the biggest 40 m steps looked at again 1 m apart: < 8 m);
+  three seeds differ (terrain shares, landmark kinds); each landmark stands where its rule says, is reached on foot from
+  a town (a summit / volcano / crater lake: a viewpoint 5–12 km off) or by ship (an island, across a fjord) and is seen
+  from 15 km; roads: no stretch over its tier's grade, no summit crossed, < 1 % along crests or above the snow line;
+  every water body wears a Water Kit style. `tools/treelod.mjs` (browser) counts trees drawn twice (0 expected).
 - `node --test planetkit/tests/` — generator (determinism + fingerprint, parent heights, detail by spacing, land share,
   the biome map is `pickBiome`, colours from the biome table, cube-face seams to the bit), patches (a fully morphed child
   lies exactly on its parent — planet and moon, coarse and fine; no gap next to a coarser neighbour, also across a

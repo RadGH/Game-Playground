@@ -51,7 +51,8 @@ test("a patch's parent heights are exactly the heights at twice the spacing", ()
 test('detail fades with spacing: full detail is bumpier than a far view of the same ground', () => {
   const g = makePlanetGen(BODIES.planet);
   const d0 = dirs(1, 21)[0];
-  const rough = s => { let v = 0, prev = null; for (let k = 0; k < 200; k++) { const d = [d0[0] + k * 1.6e-7, d0[1], d0[2]], l = Math.hypot(...d); const h = g.heightAt(d.map(x => x / l), s); if (prev !== null) v += Math.abs(h - prev); prev = h; } return v; };
+  // (M7: bumpiness = the second differences, so a slope the spot happens to lie on — an island's flank — does not count)
+  const rough = s => { let v = 0, p1 = null, p2 = null; for (let k = 0; k < 200; k++) { const d = [d0[0] + k * 1.6e-7, d0[1], d0[2]], l = Math.hypot(...d); const h = g.heightAt(d.map(x => x / l), s); if (p2 !== null) v += Math.abs(h - 2 * p1 + p2); p2 = p1; p1 = h; } return v; };
   assert.ok(rough(0.5) > rough(400) * 1.5, `${rough(0.5)} vs ${rough(400)}`);
 });
 

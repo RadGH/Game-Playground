@@ -23,6 +23,8 @@
 //   pass.townNear(dir)  → null | { town, d }
 import { FACES, cubePoint, cubeToFace, faceDir } from './sphere.js';
 import { makeNoise3, subSeed } from './noise.js';
+import { routeRoad } from './routes.js';
+import { passLandmarks } from './landmarks.js';
 
 const N_GRID = 96;                  // cells along a face for the drainage (≈ 9.8 km at the middle of a face)
 const N_BUCKET = 1024;              // cells along a face for the near-feature lookup (≈ 1.2 km)
@@ -212,6 +214,8 @@ export function makePlanetPass(gen, { homeDir = null, n = N_GRID } = {}) {
   // ---- lakes: in the bottom of the deepest basins the drainage filled, on the river that runs through each
   const tL = Date.now();
   const lakes = makeLakes();
+  // (M7) crater lakes from the world plan (js/landmarks.js): round lakes in calderas, drawn and carved like the others
+  for (const cl of gen.plan?.craterLakes || []) lakes.push(roundLake(cl, lakes.length));
   const tL1 = Date.now();
   // the rivers stop at a lake's shore (one point into the water) and a new one leaves it from the outlet
   if (lakes.length) clipRivers();
@@ -335,6 +339,12 @@ export function makePlanetPass(gen, { homeDir = null, n = N_GRID } = {}) {
   function raiseTo(r, lv, bank = 1.2) {
     let lo = Infinity;
     r.surface = r.surface.map((s, k) => { lo = Math.min(lo, lv, r.ground[k] - bank); return Math.max(s, lo); });
+  }
+  function roundLake(cl, id) {
+    const U = cl.dir; let E = crs([0, 1, 0], U); E = nrm(dot(E, E) < 1e-12 ? [1, 0, 0] : E); const N = crs(U, E);
+    const G = LAKE.G, n1 = LAKE.half * 2 + 1, sdf = new Float32Array(n1 * n1);
+    for (let j = 0; j < n1; j++) for (let i = 0; i < n1; i++) sdf[j * n1 + i] = Math.hypot(i - LAKE.half, j - LAKE.half) * G - cl.radius;
+    return { id, dir: U.slice(), level: cl.level, depth: cl.depth, area: Math.round(Math.PI * cl.radius * cl.radius), river: null, inflows: [], box: { E, N, G, n: n1, sdf }, cosBox: Math.cos((LAKE.half * G * 1.5) / R), crater: true, wob: () => 0 };
   }
   function clipRivers() {
     const inside = q => { const l = lakeNear(q); return l && l.d < 0 ? l.lake : null; };
@@ -477,7 +487,9 @@ export function makePlanetPass(gen, { homeDir = null, n = N_GRID } = {}) {
     // (and no lake's shore within its reach: a worker works out a town's ground without the lakes — js/towns.js miniFeatures)
     let E = crs([0, 1, 0], t.dir); E = nrm(dot(E, E) < 1e-12 ? [1, 0, 0] : E); const N = crs(t.dir, E), rr = t.radius * 1.5 / R;
     const lake = lakes.length && [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => lakeNear(nrm([t.dir[0] + (E[0] * a + N[0] * b) * rr, t.dir[1] + (E[1] * a + N[1] * b) * rr, t.dir[2] + (E[2] * a + N[2] * b) * rr])));
-    if (((rv && rv.d < t.radius + rv.width / 2 + 120) || lake) && !t.home) towns.splice(k, 1);
+    // (M7) and a town whose own ground lies at or under the sea at full detail (a coast the coarse grid saw as land)
+    gen.heights(t.dir[0], t.dir[1], t.dir[2], 4, h3);
+    if (((rv && rv.d < t.radius + rv.width / 2 + 120) || lake || (gen.plan && h3[0] < 2)) && !t.home) towns.splice(k, 1);
   }
   towns.forEach((t, k) => { t.id = k; t.seed = (seed ^ Math.imul(k + 1, 0x9e3779b1)) >>> 0; });
   const towns0 = towns.slice();
@@ -498,7 +510,28 @@ export function makePlanetPass(gen, { homeDir = null, n = N_GRID } = {}) {
     const near = towns0.filter(b => b !== a).map(b => [Math.acos(Math.min(1, dot(a.dir, b.dir))) * R, b]).filter(([dd]) => dd < 70000).sort((x, y) => x[0] - y[0]);
     if (near[2]) links.push([a, near[2][1], near[2][0], 'path']);
   }
-  for (const [a, b, dist, tier] of links) {
+  // (M7, with the world plan) every road is ROUTED on the ground: js/routes.js (grades by tier, switchbacks, passes,
+  // bridges where cheaper than the way round, never over a summit or along a crest)
+  const routed = !!gen.plan, tRoads = Date.now();
+  let routeCells = 0;
+  for (let [a, b, dist, tier] of links) {
+    if (routed) {
+      const key = a.id < b.id ? `${a.id}-${b.id}` : `${b.id}-${a.id}`; if (have.has(key)) continue;
+      // a road whose climbs need cuttings or embankments over ~35 m is tried again one tier humbler (steeper allowed), else none
+      let r = null;
+      for (const t2 of [tier, ...(tier === 'highway' ? ['road', 'track'] : tier === 'road' ? ['track'] : tier === 'track' ? ['path'] : [])]) {
+        r = routeRoad({ gen, R, riverNear, lakeNear: lakes.length ? lakeNear : null }, a, b, t2);
+        if (r) routeCells += r.cells;
+        if (r && Math.max(r.cut, r.fill) <= 35 && r.len <= dist * 2.4) { r.tier = t2; break; }
+        const unreachable = !r; r = null;
+        if (unreachable) break;                                         // (no way at all — water between: a steeper tier will not find one)
+      }
+      if (!r) continue;                                                 // (no way at any tier, or a long way round: no road)
+      tier = r.tier;
+      have.add(key);
+      roads.push({ id: roads.length, a: a.id, b: b.id, pts: r.pts, y: r.y, cut: r.cut, fill: r.fill, width: WIDTH[tier], tier, switchbacks: r.switchbacks, bridges: r.bridges, len: Math.round(r.len) });
+      continue;
+    }
     {
       const key = a.id < b.id ? `${a.id}-${b.id}` : `${b.id}-${a.id}`; if (have.has(key)) continue;
       const m = Math.max(2, Math.round(dist / 400));
@@ -521,6 +554,7 @@ export function makePlanetPass(gen, { homeDir = null, n = N_GRID } = {}) {
       roads.push({ id: roads.length, a: a.id, b: b.id, pts, width: WIDTH[tier], tier });
     }
   }
+  const roadMs = Date.now() - tRoads;
   roads.forEach((r, ri) => { const np = r.pts.length / 3; for (let k = 0; k < np - 1; k++) add([r.pts[k * 3], r.pts[k * 3 + 1], r.pts[k * 3 + 2]], -(1 + ri * 65536 + k)); });
   // town ground: the height the town stands at (fine detail), off any river channel
   for (const t of towns) { gen.heights(t.dir[0], t.dir[1], t.dir[2], 4, h3); t.base = h3[0]; }
@@ -545,8 +579,8 @@ export function makePlanetPass(gen, { homeDir = null, n = N_GRID } = {}) {
     for (const it of L) {
       if (it >= 0) continue;
       const v = -it - 1, r = roads[Math.floor(v / 65536)], k = v % 65536;
-      const [dd, , p] = segNear(r.pts, k, q);
-      if (!best || dd < best.d) best = { d: dd, width: r.width, road: r.id, t: p };
+      const [dd, tt, p] = segNear(r.pts, k, q);
+      if (!best || dd < best.d) best = { d: dd, width: r.width, road: r.id, t: p, y: r.y ? r.y[k] + (r.y[k + 1] - r.y[k]) * tt : null };
     }
     return best;
   }
@@ -579,5 +613,8 @@ export function makePlanetPass(gen, { homeDir = null, n = N_GRID } = {}) {
   const tiers = {}; for (const r of roads) tiers[r.tier] = (tiers[r.tier] || 0) + 1;
   const stats = { ms: Date.now() - t0, rivers: rivers.length, kinds, riverKm: Math.round(rivers.reduce((s, r) => s + r.pts.length / 3, 0) * STEP / 1000),
     lakes: lakes.length, lakeMs: tL1 - tL, clipMs: tL2 - tL1, lakeKm2: Math.round(lakes.reduce((s, l) => s + l.area, 0) / 1e6), towns: towns.length, roads: roads.length, tiers, buckets: buckets.size };
-  return { rivers, lakes, towns, roads, riverNear, roadNear, townNear, lakeNear, stats, n };
+  stats.routeCells = routeCells; stats.roadMs = roadMs; stats.switchbacks = roads.reduce((a, r) => a + (r.switchbacks || 0), 0);
+  const out = { rivers, lakes, towns, roads, riverNear, roadNear, townNear, lakeNear, stats, n };
+  if (gen.plan) passLandmarks(gen, out);           // (M7) the waterfall and the gorge, from the rivers
+  return out;
 }

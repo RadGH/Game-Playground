@@ -206,7 +206,27 @@ void main() {
   }
   // steep ground shows rock
   vec3 rock = uAtmo > 0.5 ? vec3(0.21, 0.19, 0.17) : albedo * 0.8;
-  albedo = mix(albedo, rock, smoothstep(0.28, 0.55, slope) * 0.85);
+  float steep = smoothstep(0.28, 0.55, slope);
+  if (uAtmo > 0.5 && steep > 0.0) {
+    // (M7) cliffs: rock read from three sides (triplanar by the slope's own normal: no stretched picture on a wall),
+    // in layers by height — warm sandstone bands where the land is dry (mesas, canyons, badlands), grey stone elsewhere
+    vec3 w3 = abs(n); w3 = w3 * w3 * w3 * w3; w3 /= (w3.x + w3.y + w3.z);
+    vec3 q3 = vDet / uDetailPeriod;
+    float rt = 0.5, rb = 0.5;
+    float nearR = 1.0 - smoothstep(800.0, 6000.0, vDist);
+    if (nearR > 0.0) {
+      rt = texture(uDetail, q3.yz * 24.0).r * w3.x + texture(uDetail, q3.xz * 24.0).r * w3.y + texture(uDetail, q3.xy * 24.0).r * w3.z;
+      rb = texture(uDetail, q3.yz * 4.0).g * w3.x + texture(uDetail, q3.xz * 4.0).g * w3.y + texture(uDetail, q3.xy * 4.0).g * w3.z;
+      rt = mix(0.5, rt, nearR); rb = mix(0.5, rb, nearR);
+    }
+    float dry = smoothstep(0.02, 0.12, albedo.r - albedo.b) * (1.0 - smoothstep(0.3, 0.6, albedo.g - albedo.r + 0.3));
+    float layer = fract(vH / 23.0 + rb * 0.7);
+    float band = smoothstep(0.15, 0.25, layer) * (1.0 - smoothstep(0.7, 0.85, layer));
+    vec3 grey = mix(vec3(0.17, 0.16, 0.15), vec3(0.31, 0.29, 0.27), band * 0.6 + rt * 0.4);
+    vec3 sand = mix(vec3(0.36, 0.17, 0.09), vec3(0.62, 0.42, 0.26), band * 0.75 + rt * 0.25);
+    rock = mix(grey, sand, dry) * (0.82 + 0.36 * rt);
+  }
+  albedo = mix(albedo, rock, steep * 0.9);
   vec3 N = n;
   float spec = 0.0;
   if (uWater > 0.5 && vH < 0.0) {

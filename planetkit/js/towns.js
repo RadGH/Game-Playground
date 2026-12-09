@@ -26,6 +26,7 @@ import { planSettlement } from '../../housekit/js/settlement.js';
 import { describeCastle, CASTLE } from '../../housekit/js/castle.js';
 import { launchSite } from './spot.js';
 import { makeFrame } from './frame.js';
+import { worldQuery } from './data.js';
 
 const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node && typeof window === 'undefined' && typeof self === 'undefined';
 const IS_WORKER = !IS_NODE && typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;   // eslint-disable-line no-undef
@@ -101,7 +102,11 @@ export function townSegments(gen, town, F, { reach = 3000 } = {}) {
   for (const r of pass.roads) {
     if (!roadIds.has(r.id)) continue;
     const n = r.pts.length / 3;
-    for (let k = 0; k < n - 1; k++) if (nearDir(r.pts, k, cosNear) || nearDir(r.pts, k + 1, cosNear)) segs.push([...local(r.pts, k), ...local(r.pts, k + 1), r.width / 2 + 0.5]);
+    for (let k = 0; k < n - 1; k++) {
+      if (nearDir(r.pts, k, cosNear) || nearDir(r.pts, k + 1, cosNear)) segs.push([...local(r.pts, k), ...local(r.pts, k + 1), r.width / 2 + 0.5]);
+      // (M7) a routed road carves its graded surface into the ground: the worker needs its pieces too (in the same list)
+      if (r.y && reach > 0 && (nearDir(r.pts, k, Math.min(cosReach, cosNear)) || nearDir(r.pts, k + 1, Math.min(cosReach, cosNear)))) rivers.push({ road: r.id, a: r.pts.slice(k * 3, k * 3 + 3), b: r.pts.slice(k * 3 + 3, k * 3 + 6), y: [r.y[k], r.y[k + 1]], width: r.width });
+    }
   }
   for (const r of pass.rivers) {
     if (!riverIds.has(r.id)) continue;
@@ -135,12 +140,21 @@ export function miniFeatures(R, town, rivers) {
     riverNear(q) {
       let best = null;
       for (const s of rivers) {
+        if (s.road != null) continue;
         const [dd, t, p] = segNear(s, q);
         if (!best || dd < best.d) best = { d: dd, width: s.w[0] + (s.w[1] - s.w[0]) * t, surface: s.s[0] + (s.s[1] - s.s[0]) * t, depth: s.d[0] + (s.d[1] - s.d[0]) * t, t: p, river: s.river, k: s.k + t };
       }
       return best && best.d < 2400 ? best : null;
     },
-    roadNear: () => null,
+    roadNear(q) {
+      let best = null;
+      for (const s of rivers) {
+        if (s.road == null) continue;
+        const [dd, t, p] = segNear(s, q);
+        if (!best || dd < best.d) best = { d: dd, width: s.width, road: s.road, t: p, y: s.y[0] + (s.y[1] - s.y[0]) * t };
+      }
+      return best && best.d < 1200 ? best : null;
+    },
     townNear: q => ({ town, d: Math.acos(Math.min(1, dot(q, town.dir))) * R }),
   };
 }
@@ -709,7 +723,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
   const pending = new Map();                                // `${type}:${id}` → true
   function post(msg) { pending.set(msg.type + ':' + msg.town.id, true); W.postMessage(msg); }
   if (worker && typeof Worker !== 'undefined') {
-    W = new Worker(new URL('./towns.js', import.meta.url), { type: 'module' });
+    W = new Worker(new URL('./towns.js?w' + worldQuery(), import.meta.url), { type: 'module' });
     W.onmessage = e => onWorker(e.data);
     W.onerror = e => console.warn('planetkit towns: worker failed —', e.message || e);
   }
@@ -914,7 +928,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
   const FQ = FOLK[quality] || FOLK.medium;
   let FW = null, folk = null;
   if (worker && typeof Worker !== 'undefined') {
-    FW = new Worker(new URL('./towns.js?folk', import.meta.url), { type: 'module' });
+    FW = new Worker(new URL('./towns.js?folk' + worldQuery(), import.meta.url), { type: 'module' });
     FW.onmessage = e => onFolk(e.data);
     FW.onerror = e => console.warn('planetkit towns: folk worker failed —', e.message || e);
   }

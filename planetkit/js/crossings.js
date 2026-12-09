@@ -23,6 +23,7 @@
 //   crossings.version   bumps whenever a bridge shows or goes (lines.js rebuilds its ribbons then)
 //   crossings.stats     { crossings, planned, built, visible, planMs, buildMs }
 import { makeFrame } from './frame.js';
+import { worldQuery } from './data.js';
 import { planNetwork, NET } from '../../netkit/js/network.js';
 import { terrainFrom } from '../../netkit/js/terrain.js';
 import { drawnWidth } from './planetpass.js';
@@ -287,7 +288,7 @@ export function createCrossings({ THREE, scene, gen, quality = 'medium', finestS
   let W = null; const pending = new Map();
   if (!planRegion && worker && typeof Worker !== 'undefined') {
     try {
-      W = new Worker(new URL('./crossworker.js', import.meta.url), { type: 'module' });
+      W = new Worker(new URL('./crossworker.js?w' + worldQuery(), import.meta.url), { type: 'module' });
       W.onmessage = e => { const m = e.data; if (m.type === 'region') got(m.id, m.data); else if (m.type === 'error') { console.warn('planetkit crossings: planning failed for', m.id, m.error); const s = S.get(m.id); if (s) s.failed = true; pending.delete(m.id); } };
       W.onerror = e => { console.warn('planetkit crossings: worker failed —', e.message || e); W = null; };
     } catch (err) { W = null; }

@@ -49,7 +49,10 @@ export function launchSite(gen, pass, { maxLat = 0.1 } = {}) {
   // a green home: a wooded, not fantasy, biome round the town (the first thing the owner sees from the pad)
   const GREEN = ['temperate_deciduous', 'temperate_mixed', 'tropical_rainforest', 'riparian', 'meadow', 'hills', 'mediterranean', 'autumn_deciduous', 'temperate_rainforest', 'tropical_dry'];
   const green = t => { const b = gen.biomeAt(t.dir[0], t.dir[1], t.dir[2]); const k = GREEN.indexOf(b); return k < 0 ? 3 : k * 0.15; };
-  const score = t => (t.river ? 0 : 2) + (t.preset === 'market-town' ? 0 : 0.5) + Math.abs(t.dir[1]) * 4 + green(t);
+  // (M7, the planned world: roads go round rivers where they can, so a home with a bridge on one of its roads within
+  // ~15 km is preferred — the walk from the pad crosses it)
+  const bridged = t => { for (const r of pass.roads) { if (r.a !== t.id && r.b !== t.id) continue; for (let k = 0; k < r.pts.length / 3; k += 2) { const d = [r.pts[k * 3], r.pts[k * 3 + 1], r.pts[k * 3 + 2]]; if (Math.acos(Math.min(1, d[0] * t.dir[0] + d[1] * t.dir[1] + d[2] * t.dir[2])) * R > 15000) continue; const rv = pass.riverNear(d); if (rv && rv.d < rv.width / 2 + 5) return true; } } return false; };
+  const score = t => (t.river ? 0 : 2) + (t.preset === 'market-town' ? 0 : 0.5) + Math.abs(t.dir[1]) * 4 + green(t) + (gen.plan && !bridged(t) ? 1.6 : 0);
   towns.sort((a, b) => score(a) - score(b));
   for (const town of towns) {
     const up = town.dir;

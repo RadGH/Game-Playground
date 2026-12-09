@@ -1,0 +1,15 @@
+{
+ "device": "iPhone 13 (WebKit)",
+ "steps": [
+  {
+   "step": "plan view",
+   "ms": 5255
+  },
+  {
+   "step": "the planet, first view",
+   "ms": 25379
+  }
+ ],
+ "importMapFirst": true,
+ "errors": []
+}

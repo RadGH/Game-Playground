@@ -198,15 +198,167 @@
  ],
  "endless": {
   "name": "The Endless Deep",
-  "opensAfter": "act3",
-  "baseLevel": 30,
+  "opens": {
+   "cleared": "broken-keep",
+   "why": "Something stirs under the waystone. Bring down Lord Hadric in the Broken Keep first."
+  },
+  "keeper": "deepkeeper",
+  "baseLevel": 10,
+  "ilvlBase": 10,
+  "overCap": 2,
+  "statLevel": 10,
+  "heroGrowth": {
+   "hp": 1.12,
+   "dmg": 1.12,
+   "xp": 1.09
+  },
   "perDepth": {
    "level": 1,
-   "hp": 0.08,
-   "dmg": 0.05,
-   "ilvl": 1
+   "ilvl": 1,
+   "hp": 0.015,
+   "dmg": 0.01
   },
-  "planned": true
+  "pastCap": {
+   "hp": 0.1,
+   "dmg": 0.08
+  },
+  "templates": [
+   "cellars",
+   "caverns",
+   "barrow",
+   "rootcaves",
+   "mirehold",
+   "cragdeep",
+   "brokenkeep"
+  ],
+  "size": [
+   {
+    "from": 1,
+    "floors": 2,
+    "rooms": 5
+   },
+   {
+    "from": 5,
+    "floors": 3,
+    "rooms": 5
+   },
+   {
+    "from": 15,
+    "floors": 3,
+    "rooms": 6
+   }
+  ],
+  "progress": {
+   "share": 0.6,
+   "worth": {
+    "normal": 1,
+    "champion": 4,
+    "named": 8
+   }
+  },
+  "par": {
+   "base": 240,
+   "perFloor": 120
+  },
+  "guardians": [
+   "deep_gaoler",
+   "deep_maw",
+   "deep_herald"
+  ],
+  "guardianNames": [
+   [
+    "Vorm",
+    "Ashka",
+    "Thul",
+    "Morrow",
+    "Iska",
+    "Grell",
+    "Ostra",
+    "Bael"
+   ],
+   [
+    "the Hollow",
+    "the Unlit",
+    "Stonegrip",
+    "the Patient",
+    "Many-Hands",
+    "the Drowned Bell",
+    "of the Long Stair",
+    "the Gnawing"
+   ]
+  ],
+  "reward": {
+   "rarity": {
+    "rare": 0.7,
+    "legendary": 0.3
+   },
+   "legendaryPerDepth": 0.01,
+   "legendaryMax": 0.6,
+   "extra": 2,
+   "swiftExtra": 1,
+   "gold": [
+    60,
+    110
+   ],
+   "goldPerDepth": 0.08
+  },
+  "modifiers": {
+   "fromDepth": 3,
+   "count": [
+    {
+     "from": 3,
+     "n": 1
+    },
+    {
+     "from": 12,
+     "n": 2
+    },
+    {
+     "from": 25,
+     "n": 3
+    }
+   ],
+   "list": {
+    "stonehide": {
+     "name": "Stonehide",
+     "text": "Every monster has a fifth more health.",
+     "hp": 1.2
+    },
+    "sharpclaws": {
+     "name": "Sharp claws",
+     "text": "Every monster hits a tenth harder.",
+     "dmg": 1.1
+    },
+    "proud": {
+     "name": "Proud elites",
+     "text": "Elites have a third more health and count double towards the bar.",
+     "eliteHp": 1.35,
+     "eliteWorth": 2
+    },
+    "gilded": {
+     "name": "Gilded depth",
+     "text": "Monsters drop half as much gold again.",
+     "gold": 1.5
+    },
+    "richseam": {
+     "name": "Rich seam",
+     "text": "The guardian drops one more piece.",
+     "bossExtra": 1
+    },
+    "swarming": {
+     "name": "Swarming",
+     "text": "Ordinary monsters have less health but count a quarter less towards the bar.",
+     "hp": 0.85,
+     "worth": 0.75
+    },
+    "ironguard": {
+     "name": "Iron guardian",
+     "text": "The guardian has a quarter more health and drops better.",
+     "bossHp": 1.25,
+     "legendary": 0.15
+    }
+   }
+  }
  },
  "_spawnDoc": "The way in is safe (reports #277 / #278 / #279, 2026-12-06): no monster stands within clearMetres of the hero's arrival point, nor within sightMetres where it can see it (those members are left out: js/rules/spawns.js); monsters notice nobody for graceSeconds after the hero arrives; and in the act's first zone an elite or named foe is never more than eliteOverHero levels above the hero (the boss keeps its level). Named elites stand on the deepest floor, never in the first rooms (js/rules/briefs.js).",
  "foeReach": {
@@ -228,5 +380,6 @@
   "xpMetres": 40,
   "awaySeconds": 120
  },
- "_zoneDoc": "A zone may carry `opens` ({ cleared: zoneId, why }: closed until that zone's dungeon has been cleared once; { slain: zoneId, why }: closed until that zone's named elite has fallen — round D5) (js/rules/zones.js zoneState). `planned`: a zone of a later round (the world map shows it, nobody goes there yet). A dungeon row with `next: true` belongs to a later round (shown on the map, no way in yet). The hub's `dungeons` are the town's own (Millbridge: the granary cellar)."
+ "_zoneDoc": "A zone may carry `opens` ({ cleared: zoneId, why }: closed until that zone's dungeon has been cleared once; { slain: zoneId, why }: closed until that zone's named elite has fallen — round D5) (js/rules/zones.js zoneState). `planned`: a zone of a later round (the world map shows it, nobody goes there yet). A dungeon row with `next: true` belongs to a later round (shown on the map, no way in yet). The hub's `dungeons` are the town's own (Millbridge: the granary cellar).",
+ "_endlessDoc": "The Endless Deep (round D8, owner: 'I'd like to eventually have endless play … where you fight procedural dungeons'; numbers illustrative, tuned by tests/deep-sim.mjs). js/rules/deep.js is the one reader. It opens once Lord Hadric falls (opens.cleared). Depth 1 is monster level baseLevel; each depth one level deeper (perDepth.level) until the hero's cap + overCap, then the level stays and pastCap's health and damage shares climb a depth at a time with no ceiling. Oathwild's monster curve grows 32 % health a level while a hero grows about 12 % a level (measured), so above statLevel a monster keeps Oathwild's numbers of statLevel and grows by heroGrowth a level instead (its shown level, experience and loot still follow its real level). Loot: item level = ilvlBase + perDepth.ilvl a depth with no ceiling (affix tiers and +skills keep opening); what a piece asks of the hero (level, attributes) is read at most at the hero's cap (Oathwild's reqIlvl). Each depth: templates mixed (the first floor's look, later floors borrow another template's rooms and monsters), floors and rooms grow with depth (size), monsters' kills fill the bar (worth: an elite more, a named one more still; goal = share of the depth's whole worth), then a guardian (bosses.json deep_*) rises near the hero; beating it gives its reward and opens the next depth (a deep sigil). par: a depth finished within par seconds is swift (an extra roll). modifiers: seeded by the depth (same depth = same modifiers for everyone), from fromDepth, `count` by depth."
 }

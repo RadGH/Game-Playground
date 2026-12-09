@@ -57,6 +57,7 @@ export function createParty(app, { screens, windows, setMode, title, create, go,
     });
     net.on('place', m => { if (app.play?.placeNo === m.no && app.play?.remote?.myId === m.you) return; pending = m; run(); });   // (a rejoin can be told the same place twice)
     net.on('drops', m => app.play?.netDrops?.(m));
+    net.on('deep', m => app.play?.deepNet?.(m));                // (round D8: a depth's bar, its guardian, its end)
     net.on('boss', m => { if (m.k === 'start') look.start(m); else if (m.k === 'phase') look.phase(m); else if (m.k === 'over') look.over(); });
     net.on('left', m => { room = null; if (m.why === 'kicked') app.toast('The leader sent you out of the party. You carry on alone.', 'bad', 5000); solo(); });
     net.on('lost', () => { room = null; app.toast('The party had closed while you were away. You carry on alone.', 'bad', 5000); solo(); });
@@ -77,10 +78,10 @@ export function createParty(app, { screens, windows, setMode, title, create, go,
     if (app.play?.placeNo === m.no && app.play?.remote?.myId === m.you) return;
     // what leaving a dungeon means for this hero (the cleared mark, the lines) — the same as solo
     const prev = app.play?.S;
-    const lines = prev?.kind === 'dungeon' ? afterDescent(char, TOWN, { cleared: prev.cleared, died: false, owner: prev.owner }).lines : [];
+    const lines = prev?.kind === 'dungeon' ? afterDescent(char, TOWN, { cleared: prev.cleared, died: false, owner: prev.deep ? 'deep' : prev.owner }).lines : [];
     const spec = m.spec;
-    const named = spec.kind === 'town' ? 'Millbridge' : spec.kind === 'fields' ? zoneOf(D, spec.zone)?.name || 'The wilds' : 'Going down';
-    await go(char, { title: named, first: spec.kind === 'dungeon' ? 'Following the party down' : 'Following the party', worldSeed: m.worldSeed, net: { net, msg: m }, open: spec.open || null,
+    const named = spec.kind === 'town' ? 'Millbridge' : spec.kind === 'fields' ? zoneOf(D, spec.zone)?.name || 'The wilds' : spec.kind === 'deep' ? `Depth ${spec.depth}` : 'Going down';
+    await go(char, { title: named, first: spec.kind === 'dungeon' || spec.kind === 'deep' ? 'Following the party down' : 'Following the party', worldSeed: m.worldSeed, net: { net, msg: m }, open: spec.open || null,
       start: say => starts[spec.kind](char, spec, say) });
     if (!app.play) return;
     app.toast(app.play.S.kind === 'dungeon' ? app.play.S.name : app.play.place.arriveWhy || app.play.S.name, 'place', 2600);
@@ -210,7 +211,7 @@ export function createParty(app, { screens, windows, setMode, title, create, go,
     if (!inRoom()) return false;
     if (!isLeader()) { app.toast(`${leaderName()} leads the party: they choose where it goes.`, 'place', 3200); return true; }
     if (net.state !== 'open') { app.toast('Reconnecting to the party — try again in a moment.', 'bad', 3000); return true; }
-    net.send({ t: 'go', kind: spec.kind, zone: spec.zone || 'millbridge', arrive: spec.arrive || '', open: spec.open || {} });
+    net.send({ t: 'go', kind: spec.kind, zone: spec.zone || 'millbridge', arrive: spec.arrive || '', open: spec.open || {}, ...(spec.depth ? { depth: spec.depth } : {}) });
     return true;
   }
 

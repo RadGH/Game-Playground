@@ -3,7 +3,7 @@
 // unchanged), and the co-op room server (js/net/room.js) builds the SAME places from the same seed, so every client and
 // the server stand on the same tiles, fences and trees.
 //
-//   simDungeon(D, purposes, { zone, n, seed, depth })               → { kind: 'dungeon', made, row, Z, Dg, walk, main, arrive, firstZone, deep, sees, towards }
+//   simDungeon(D, purposes, { zone, n, seed, depth })               → { kind: 'dungeon', made, row, Z, Dg, walk, main, arrive, firstZone, deep, mods, sees, towards }
 //   simFields(D, { fields, styles }, { zone, worldSeed, open, arrive }) → { kind: 'fields', F, walk, where, st, Z, seed, sees, towards }
 //   simTown(TOWN, styles, { worldSeed, arrive })                    → { kind: 'town', plan, walk, where, st, seed, sees, towards }
 //   populateDungeon(world, D, S, { heroLevel, party })             → { bossId, monsters, named }
@@ -17,7 +17,8 @@ import { lineOfSight } from '../../../oathwild/js/world/dungeon/sight.js';
 import { buildDungeon, compactPlan } from '../../../../dungeonkit/js/dungeon.js';
 import { validateDungeon } from '../../../../dungeonkit/js/validate.js';
 import { makeDungeon } from './briefs.js';
-import { dungeonOf, placeOf, zoneOf, depthScale } from './zones.js';
+import { dungeonOf, placeOf, zoneOf } from './zones.js';
+import { depthScale, deepRow, modifiersOf, modsTotal, spawnDeep } from './deep.js';
 import { planSpawns, limitReach } from './spawns.js';
 import { planFields } from './fields.js';
 import { planTown } from './town.js';
@@ -45,12 +46,13 @@ export function arrivalSpots(walk, at, n = 1, facing = 0) {
 
 // ------------------------------------------------------------------ a dungeon
 export function simDungeon(D, purposes, { zone = 'mill-fields', n = 0, seed = 1, depth = null } = {}) {
-  // a depth of the endless deep (PLAN §8, a later round): the same generator, levels from depthScale, no ceiling
+  // a depth of the endless deep (round D8, js/rules/deep.js): the same generator, a template per floor, levels and shares
+  // from depthScale with no ceiling, the depth's modifiers (same seed + depth = the same place on every page and the room)
   const deep = depth ? depthScale(D, depth) : null;
-  const tpls = Object.keys(D.themes.templates);
-  const row = deep ? { template: tpls[depth % tpls.length], levels: [deep.level, deep.level + 1], floors: 3, rooms: 5 } : dungeonOf(D, zone, n);
-  const Z = deep ? { id: 'deep', name: `${D.world.endless.name}, depth ${depth}` } : placeOf(D, zone);
-  const made = makeDungeon(D, { buildDungeon, validateDungeon, purposes }, row.template, { seed, levels: row.levels, floors: row.floors, rooms: row.rooms, bossStep: D.world.bossStep, actBoss: !!row.actBoss });
+  const row = deep ? deepRow(D, deep.depth, seed) : dungeonOf(D, zone, n);
+  const Z = deep ? { id: 'deep', name: D.world.endless.name } : placeOf(D, zone);
+  const made = makeDungeon(D, { buildDungeon, validateDungeon, purposes }, row.template, { seed, levels: row.levels, floors: row.floors, rooms: row.rooms, bossStep: D.world.bossStep, actBoss: !!row.actBoss, mix: row.mix || null });
+  if (deep) made.plan.name = `${D.world.endless.name}, depth ${deep.depth}`;
   const Dg = buildKitDungeon(compactPlan(made.plan));
   const walk = Dg.walk;
   const main = Dg.plan.entrances.find(e => !e.collapsed) || Dg.plan.entrances[0];
@@ -58,7 +60,7 @@ export function simDungeon(D, purposes, { zone = 'mill-fields', n = 0, seed = 1,
   const firstZone = !deep && (Z?.index ?? 0) === 0;
   const sees = (p, q) => lineOfSight(walk, p, q);
   return {
-    kind: 'dungeon', made, row, Z, Dg, walk, main, arrive: { x: arrive.x, z: arrive.z }, facing: (main.facing || 0), firstZone, deep, sees,
+    kind: 'dungeon', made, row, Z, Dg, walk, main, arrive: { x: arrive.x, z: arrive.z }, facing: (main.facing || 0), firstZone, deep, sees, mods: deep ? modifiersOf(D, deep.depth) : [],
     towards(u, p) {
       if (sees(u, p)) return p;
       const f = Dg.pather.flowTo(p);
@@ -74,9 +76,21 @@ export function populateDungeon(world, D, S, { heroLevel = 1, party = 1 } = {}) 
   world.walkable = (x, z) => S.walk.walkable(x, z);
   const PK = partyScale(D, party);
   let bossId = null, monsters = 0;
+  const K = S.deep ? modsTotal(S.mods) : null;
   for (const sp of planSpawns(D, S.Dg.encounters.packs, { arrive: S.arrive, heroLevel, firstZone: S.firstZone, sees: S.sees, deep: S.deep })) {
     const { pack: pk, member: m } = sp;
     const p = S.walk.standAt(m.at[0], m.at[1]);
+    if (S.deep) {
+      // a depth (round D8): no boss waits in the plan's boss room — the guardian rises when the bar is full (deep.js)
+      if (sp.rank === 'boss') continue;
+      const elite = sp.rank === 'champion';
+      const u = spawnDeep(world, D, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home, hpK: sp.hpK * PK.hp * K.hp * (elite ? K.eliteHp : 1), dmgK: sp.dmgK * PK.dmg * K.dmg });
+      if (!u) continue;
+      if (m.name) { u.name = m.name; u.dmNamed = true; }
+      u.facing = m.facing || 0;
+      monsters++;
+      continue;
+    }
     const u = spawnMonster(world, m.monster, sp.level, [p.x, p.z], { rank: sp.rank, camp: pk.id, home: pk.home });
     if (!u) continue;
     limitReach(D, u);                         // notices and shoots only from about what the screen shows (owner 2026-12-06)

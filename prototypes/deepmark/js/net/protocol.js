@@ -9,7 +9,7 @@
 //   join { code, char }                          → room …, place …  | err
 //   leave                                        → left
 //   char { char }                                your hero again (gear, level, skills changed): the server's copy follows
-//   go { kind, zone, arrive, open }              the leader takes the party somewhere (town | fields | dungeon)
+//   go { kind, zone, arrive, open, depth }       the leader takes the party somewhere (town | fields | dungeon | deep: a depth, D8)
 //   ready { no }                                 this page has built place `no` (the sim starts when everyone has)
 //   in { q, mx, mz, ax, az, atk, dg, pt, cs, cat, ch }   one 50 ms step of input (move, aim, attack, dodge, draught, cast)
 //   respawn                                      rise at the way in (after the wait)
@@ -22,6 +22,7 @@
 //   ev     { e: [events] } the sim's events near you
 //   drops  { at, gold, items }                   YOUR loot (nobody else sees it)
 //   boss   { k: start | phase | bar | over, … }  a designed boss fight's moments
+//   deep   { no, k: bar | guardian | done, st, name?, seconds?, swift? }   a depth of the Endless Deep (round D8): its bar, its guardian, its end
 //   left   { why }      err { code, msg }      pong { at }
 import { cleanCode, newCode, cleanName, CODE_ALPHABET, CODE_LENGTH } from '../../../oathwild/js/net/protocol.js';
 
@@ -47,7 +48,7 @@ const MSGS = {
   join: [['code', S, 8], ['char', O]],
   leave: [],
   char: [['char', O]],
-  go: [['kind', S, 12], ['zone', S, 32], ['arrive', S, 16], ['open', O]],
+  go: [['kind', S, 12], ['zone', S, 32], ['arrive', S, 16], ['open', O], ['depth', N]],
   ready: [['no', N]],
   in: [['q', N], ['mx', N], ['mz', N], ['ax', N], ['az', N], ['atk', B], ['dg', B], ['pt', B], ['cs', N], ['cat', A, 3], ['ch', B]],
   respawn: [],

@@ -187,7 +187,8 @@ test('zones: levels rise along the act; floors climb to the boss; the depths hav
   assert.deepEqual(floorLevels([4, 8], 3), [4, 6, 8]);
   assert.equal(levelAt(D, 'mill-fields', 0), 1);
   let prev = depthScale(D, 1);
-  for (let d = 2; d < 200; d += 7) { const s = depthScale(D, d); assert.ok(s.level > prev.level && s.hp > prev.hp && s.ilvl > prev.ilvl); prev = s; }
+  // (round D8: the level stops at the hero cap + overCap; health, damage and item level keep climbing — tests/deep.test.mjs)
+  for (let d = 2; d < 200; d += 7) { const s = depthScale(D, d); assert.ok(s.level >= prev.level && s.hp > prev.hp && s.dmg > prev.dmg && s.ilvl > prev.ilvl); prev = s; }
 });
 
 test('generated dungeons: same seed = same brief; the boss is the strongest; the kit\'s checks pass', () => {

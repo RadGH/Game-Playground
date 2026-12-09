@@ -6,9 +6,9 @@
 //   F.tick()   after every sim step          F.state()  → { phase, name, adds }          F.dispose()
 import { runBossFight } from '../rules/bossfight.js';
 
-export function createBossFight({ app, world, rules, D, walk, bossId, hero, scale = { hp: 0.35, dmg: 0.45 } }) {
+export function createBossFight({ app, world, rules, D, walk, bossId, hero, scale = { hp: 0.35, dmg: 0.45 }, spawnAdd = null }) {
   document.body.classList.remove('dm-bossfight');
-  const F = runBossFight({ world, rules, D, walk, bossId, heroes: () => [hero], scale, on: bossLook(app) });
+  const F = runBossFight({ world, rules, D, walk, bossId, heroes: () => [hero], scale, on: bossLook(app), spawnAdd });
   if (!F) return null;
   return { tick: F.tick, state: F.state, dispose() { app.hud.boss(null); document.body.classList.remove('dm-bossfight'); } };
 }

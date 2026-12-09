@@ -40,7 +40,7 @@ export const BOSSES = [
 ];
 
 /** A hero of `cls` at `level` as a player has them by then (see the top of this file). */
-export function expectedHero(rules, D, cls, level, seed = 1) {
+export function expectedHero(rules, D, cls, level, seed = 1, { gearLevel = level, rarity = 'magic', reqIlvl = null } = {}) {
   const rng = makeRng(seed * 977 + level);
   const char = createHero(rules, D, { cls, name: 'Sim' }, rng);
   char.dm.attrsByHand = false;                       // the class's main attributes, as the sheet's suggestion
@@ -53,18 +53,20 @@ export function expectedHero(rules, D, cls, level, seed = 1) {
     if (fresh) continue;
     if (!rankUp(rules, D, char, starter).ok && !actives.some(s => rankUp(rules, D, char, s).ok)) break;
   }
-  // gear: a magic piece the class wants in every open slot, at the hero's level
-  const by = basesBySlot(rules, D, level, level);
+  // gear: a magic piece the class wants in every open slot, at the hero's level (round D8, the depths: `gearLevel` /
+  // `rarity` for what a player has by a depth — its item level may pass the cap, asking at most `reqIlvl`)
+  const by = basesBySlot(rules, D, gearLevel, level);
   const kindOf = key => rules.data.items.weaponBases[key]?.subtype || null, startKind = kindOf(char.gear.weapon?.baseKey);
   let n = 0;
   for (const [slot, list] of Object.entries(by)) {
-    let use = goodBases(rules, D, char, list, level);
+    let use = goodBases(rules, D, char, list, Math.min(gearLevel, level + 2));
     // the weapon: the kind the class started with (a ranger keeps a bow, a mage a wand) — what a player looks for
     if (slot === 'weapon' && startKind && use.some(k => kindOf(k) === startKind)) use = use.filter(k => kindOf(k) === startKind);
     if (slot === 'offhand' && char.gear.offhand && !use.includes(char.gear.offhand.baseKey)) continue;
     for (let t = 0; t < 8 && use.length; t++) {
       const key = use[Math.floor(rng() * use.length)];
-      const it = makePiece(rules, D, char, key, 'magic', level, rng, `sim-${slot}-${n++}`);
+      const it = makePiece(rules, D, char, key, rarity, gearLevel, rng, `sim-${slot}-${n++}`);
+      if (it && reqIlvl && it.ilvl > reqIlvl) it.reqIlvl = reqIlvl;
       if (!it || !fitsHero(rules, D, char, it) || !wantsBase(rules, D, char, it.baseKey)) continue;
       (char.bag ||= []).push(it);
       if (equip(rules, char, it.id, slot === 'ring2' ? 'ring2' : slot).ok) break;

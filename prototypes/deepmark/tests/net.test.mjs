@@ -14,6 +14,7 @@ import { partyScale, simDungeon } from '../js/rules/sim-place.js';
 import { parseFrame, inputOf } from '../js/net/protocol.js';
 import { makeRng } from '../../oathwild/js/rules/farhold.js';
 import { die } from '../../oathwild/js/rules/combat.js';
+import { depthScale } from '../js/rules/deep.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const { rules, D } = await bootDeepmark({ seed: 7 });
@@ -204,4 +205,62 @@ test('real server: create, join by code, both in Millbridge, inputs move the her
     assert.match(e.msg, /No party with the code ZZZZ/);
     await A2.close(); await B.close();
   } finally { await srv.stop(); }
+});
+
+test("round D8: the Endless Deep syncs — the leader's sigils decide the depth, the room builds the page's depth, kills fill one bar for the party, the guardian rises with its fight, everyone gets their own reward and the time", () => {
+  const { R, box, of } = roomOf(21);
+  const ca = hero('warrior', 'Lead', 1), cb = hero('cleric', 'Friend', 2);
+  const a = R.add({ char: ca }), b = R.add({ char: cb });
+  // not open before Lord Hadric falls for the leader, and never past their best + 1
+  assert.equal(R.go(a, { kind: 'deep', depth: 1 }).err, 'zone');
+  ca.dm.trip.cleared = { 'broken-keep': true }; ca.dm.deep = { best: 2, runs: 2, times: {} }; ca.level = 14;
+  R.setChar(a, ca);
+  assert.equal(R.go(a, { kind: 'deep', depth: 4 }).err, 'zone', 'best 2 → depth 3 at most');
+  assert.equal(R.go(b, { kind: 'deep', depth: 1 }).err, 'leader');
+  assert.ok(R.go(a, { kind: 'deep', depth: 3 }).ok);
+  const pm = of(a, 'place').at(-1);
+  assert.equal(pm.spec.kind, 'deep'); assert.equal(pm.spec.depth, 3);
+  assert.ok(pm.deep && pm.deep.phase === 'hunt' && pm.deep.goal > 0, 'the bar comes with the place');
+  // the page builds the same depth from the place message
+  const page = simDungeon(D, data.purposes, { depth: pm.spec.depth, seed: pm.spec.seed });
+  const p = R.place();
+  assert.equal(JSON.stringify(page.made.plan.grid.cells), JSON.stringify(p.S.made.plan.grid.cells));
+  assert.deepEqual([page.arrive.x, page.arrive.z], [p.S.arrive.x, p.S.arrive.z]);
+  assert.deepEqual(page.mods, p.S.mods);
+  assert.equal(p.bossId, null, 'no boss waits in the plan');
+  // monsters at the depth's levels, the party's shares on top
+  const lv = depthScale(D, 3);
+  assert.ok([...p.world.units.values()].filter(u => u.kind === 'monster').every(u => u.level >= lv.level && u.level <= lv.top + 1));
+  R.ready(a, p.no); R.ready(b, p.no);
+  const W = p.world, ha = W.units.get(a), hb = W.units.get(b);
+  ha.safeUntil = hb.safeUntil = 1e9;
+  let guardian = null, kills = 0;
+  for (const m of [...W.units.values()].filter(u => u.kind === 'monster')) {
+    if (guardian) break;
+    if (!m.alive) continue;
+    ha.x = m.x + 1; ha.z = m.z; hb.x = m.x - 1.2; hb.z = m.z;
+    m.tappers.add(a); R.step(); if (!m.alive) continue;
+    die(W, m, ha); kills++; R.step();
+    const g = [...of(a, 'deep'), ...of(b, 'deep')].find(x => x.k === 'guardian');
+    if (g) guardian = g;
+  }
+  assert.ok(guardian, `the guardian rose after ${kills} kills`);
+  assert.ok(of(b, 'deep').some(x => x.k === 'bar' && x.st.have > 0), "B sees the bar fill from A's kills");
+  assert.ok(of(b, 'deep').some(x => x.k === 'guardian' && x.name === guardian.name), 'both are told');
+  const gu = W.units.get(R.place().bossId);
+  assert.ok(gu && gu.dmGuardian && gu.name === guardian.name);
+  assert.ok(R.place().fight, 'its designed fight runs in the room');
+  for (let i = 0; i < 3; i++) R.step();
+  assert.ok(R.place().bar || of(a, 's').some(s => s.bb), 'its bar is sent');
+  box.get(a).length = 0; box.get(b).length = 0;
+  ha.x = gu.x + 1; ha.z = gu.z;
+  die(W, gu, ha); R.step();
+  const da = of(a, 'drops').find(d => d.boss), db = of(b, 'drops').find(d => d.boss);
+  assert.ok(da && db, 'each hero gets their own reward');
+  assert.ok(da.items.length >= 1 && db.items.length >= 1);
+  assert.ok(!da.items.some(x => db.items.some(y => y.id === x.id)));
+  assert.ok(da.items.every(it => !it.ilvl || it.ilvl >= lv.ilvl - 2), "at the depth's item level");
+  const done = of(b, 'deep').find(x => x.k === 'done');
+  assert.ok(done && Number.isFinite(done.seconds) && typeof done.swift === 'boolean', 'the time and swift to every page');
+  assert.equal(done.st.phase, 'done');
 });

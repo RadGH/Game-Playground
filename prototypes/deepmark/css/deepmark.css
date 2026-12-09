@@ -411,7 +411,7 @@ button.dm-matcell { cursor: pointer; } button.dm-matcell:hover { border-color: #
 @media (max-width: 520px) { .dm-corner [data-act=sheet] { display: none; } }
 /* a window owns the screen: the HUD steps back while one is open (round D3) */
 body.dm-winopen .dm-corner, body.dm-winopen .dm-frames, body.dm-winopen .dm-target, body.dm-winopen .dm-bottom, body.dm-winopen .dm-place,
-body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns, body.dm-winopen #labels { visibility: hidden; }
+body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns, body.dm-winopen #labels, body.dm-winopen .dm-mm, body.dm-winopen .dm-am { visibility: hidden; }
 
 /* ---------------------------------------------------------------- the world map (round D4): the act's road, town → zones */
 .dm-map { display: flex; flex-direction: column; gap: 14px; }
@@ -593,3 +593,48 @@ body.dm-bossfight .dm-target { top: calc(84px + var(--safe-t)); }
   .dm-hero-tag { font-size: 12px; }
 }
 .dm-frames:has(.dm-party:not([hidden])) ~ .dm-place { display: none; }
+
+/* ---------------------------------------------------------------- the place's map (#286): the corner map + the large one
+   (js/client/minimap.js). Corner: round, under the corner buttons; the large one fills the middle between the top frames
+   and the bottom bar / the phone's sticks, see-through, never taking taps (the corner map or × closes it). */
+.dm-mm { position: absolute; top: calc(68px + var(--safe-t)); right: calc(10px + var(--safe-r)); width: 176px; display: grid; justify-items: center; gap: 4px; pointer-events: none; z-index: 4; }
+.dm-mm-btn { position: relative; width: 176px; height: 176px; padding: 0; border-radius: 50%; border: none; background: none; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 0 0 2px #120d10, 0 0 0 4px var(--bronze-d), 0 0 0 5px #120d10, 0 6px 18px rgba(0, 0, 0, .55); }
+.dm-mm-btn:hover, .dm-mm-btn:focus-visible { box-shadow: 0 0 0 2px #120d10, 0 0 0 4px var(--bronze), 0 0 0 5px #120d10, 0 6px 18px rgba(0, 0, 0, .55); outline: none; }
+.dm-mm-on .dm-mm-btn { box-shadow: 0 0 0 2px #120d10, 0 0 0 4px var(--bronze), 0 0 0 5px #120d10, 0 0 14px 2px rgba(241, 203, 131, .45); }
+.dm-mm-c { display: block; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
+.dm-mm-btn kbd { position: absolute; right: 6px; bottom: 6px; min-width: 22px; padding: 0 5px; border-radius: 6px; background: #120d10; border: 1px solid var(--bronze-d); font: 700 11px/16px 'Alegreya Sans', sans-serif; color: #f1dcb4; }
+.dm-mm-btn kbd:empty { display: none; }
+.dm-mm-name { max-width: 200px; padding: 1px 10px 2px; border-radius: 8px; background: rgba(16, 12, 14, .62); font: 600 13px 'Cinzel', Georgia, serif; color: rgba(239, 230, 218, .86); text-shadow: 0 1px 2px #000; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-netpill { right: calc(198px + var(--safe-r)); }
+.dm-am[hidden], .dm-mm[hidden] { display: none; }
+.dm-am { position: absolute; top: calc(70px + var(--safe-t)); bottom: calc(118px + var(--safe-b)); left: 50%; transform: translateX(-50%); width: min(780px, calc(100vw - 640px));
+  display: grid; grid-template-rows: auto 1fr auto; border-radius: 14px; border: 1px solid rgba(199, 157, 88, .55); background: rgba(10, 8, 10, .5); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); pointer-events: none; }
+.dm-am header { display: flex; align-items: center; gap: 10px; padding: 6px 8px 4px 14px; }
+.dm-am header b { font: 700 17px 'Cinzel', Georgia, serif; color: #f1dcb4; text-shadow: 0 1px 2px #000; }
+.dm-am header span { font: 600 13px 'Alegreya Sans', sans-serif; color: #c8b89c; margin-right: auto; }
+.dm-am-x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bronze-d); background: radial-gradient(circle at 50% 35%, #3a2e33, #1b1519); color: #f1dcb4; font: 700 22px/1 'Alegreya Sans', sans-serif; cursor: pointer; pointer-events: auto; }
+.dm-am-c { width: 100%; height: 100%; min-height: 0; display: block; }
+.dm-am-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 4px 10px 8px; font: 600 13px 'Alegreya Sans', sans-serif; color: #e6d8bf; text-shadow: 0 1px 2px #000; }
+.dm-am-key span { display: inline-flex; align-items: center; gap: 6px; }
+.dm-am-k { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1.5px #120d10; }
+.dm-am-you { background: #ffd27a; clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%); border-radius: 0; box-shadow: none; }
+.dm-am-party { background: #79c1ff; clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%); border-radius: 0; box-shadow: none; }
+.dm-am-quest { background: #ffd35a; } .dm-am-exit { background: #8de0a8; } .dm-am-door { background: #e8b45c; border-radius: 6px 6px 1px 1px; }
+.dm-am-stone { background: #7fe0ff; transform: rotate(45deg) scale(.8); border-radius: 1px; } .dm-am-foe { background: #ff4632; width: 9px; height: 9px; }
+@media (max-width: 700px), (max-height: 520px) {
+  .dm-mm { top: calc(60px + var(--safe-t)); width: 108px; }
+  .dm-mm-btn { width: 108px; height: 108px; }
+  .dm-mm-btn kbd, .dm-mm-name { display: none; }
+  .dm-netpill { top: calc(176px + var(--safe-t)); right: calc(10px + var(--safe-r)); }
+  .dm-target { top: calc(176px + var(--safe-t)); }
+  body.dm-bossfight .dm-target { top: calc(236px + var(--safe-t)); }
+  .dm-bossbar { top: calc(176px + var(--safe-t)); right: calc(10px + var(--safe-r)); }
+  .uk-toasts { top: calc(240px + var(--safe-t)); }
+  .dm-am { top: calc(176px + var(--safe-t)); bottom: calc(124px + var(--safe-b)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); width: auto; transform: none; }
+  body[data-dev=touch] .dm-am { bottom: calc(250px + var(--safe-b)); }
+  .dm-am header b { font-size: 15px; } .dm-am header span { display: none; } .dm-am header button { margin-left: auto; } .dm-am-key { font-size: 12px; gap: 2px 10px; }
+}
+@media (max-height: 520px) and (min-width: 701px) {
+  .dm-am { top: calc(60px + var(--safe-t)); bottom: calc(96px + var(--safe-b)); left: calc(260px + var(--safe-l)); right: calc(130px + var(--safe-r)); }
+}

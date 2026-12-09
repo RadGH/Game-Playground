@@ -49,7 +49,7 @@
   "bridge": {
    "kind": "wood",
    "width": 4.6,
-   "y": 0.28,
+   "y": 0.1,
    "half": 8
   },
   "farms": [
@@ -360,7 +360,7 @@
   "bridge": {
    "kind": "wood",
    "width": 3.6,
-   "y": 0.26,
+   "y": 0.1,
    "half": 6.5
   },
   "farms": [],
@@ -690,7 +690,7 @@
   "bridge": {
    "kind": "wood",
    "width": 3.6,
-   "y": 0.26,
+   "y": 0.1,
    "half": 6.5
   },
   "props": [

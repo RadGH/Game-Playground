@@ -394,6 +394,10 @@ plans houses, yards and props after, off every lane, junction and connector. Eve
   short stub is trimmed back to a T); where two streets both end at a corner, the higher one runs on past the corner;
 - or end in a **market square / square** (every square gets a paved connector from its open edge to the nearest street),
   a **bridge** end (a loose bridge end gets a road on), a **gate**, or a game's **stop** (`stops`: a mill, a cabin door);
+  a street end that meets a bridge is **moved onto the deck's end** when it comes in along the deck (≤ 30°; the join says
+  `snapped: <m>`), so the road leads straight onto the bridge — Deepmark #285, 2026-12-08: an end 1.5 m short left grass
+  between road and deck. A **drive** the description lays up to a bridge end counts as that end's road (no lane is laid
+  over it), and a loose end's road on never turns back across its own deck (tests: `roads-roofs.test.mjs`);
 - or **run on to the plot's edge** as an exit road (`bounds` [x0, z0, x1, z1] in the description or the build options;
   `exits` points; with neither, `exitMargin` 10 m past everything) — the run-on is a road of its own, with no houses;
 - or be flagged **`deadEnd: true`** ('start' / 'both'): it ends in a paved **turning circle**, never abruptly.

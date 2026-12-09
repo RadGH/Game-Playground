@@ -126,7 +126,11 @@ export function seeThrough(root) {
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDmW; varying vec4 vDmClip; varying vec3 vDmTree; uniform vec2 dmScr; uniform vec3 dmHero; uniform vec3 dmCam; uniform float dmR; uniform float dmCanH; uniform float dmCanR; uniform vec3 dmFwd; uniform float dmHeroDepth; uniform float dmBand; uniform mat4 dmViewProj;')
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
   { vec3 toC = dmCam - dmHero; vec3 p = vDmW - dmHero; float t = dot(p, toC) / max(dot(toC, toC), 1e-3);
-    if (t > 0.015 && vDmW.y > dmHero.y + 0.35) {
+    // (#285: a hero at a stone bridge's foot saw a hole cut through the humped deck in front, water showing through)
+    // ground you walk on is never cut: a face turned up (a deck, a step, a floor) less than 0.9 m over the feet stays
+    vec3 dmN = cross(dFdx(vDmW), dFdy(vDmW));
+    bool dmFloor = abs(dmN.y) > 0.75 * length(dmN) && vDmW.y < dmHero.y + 0.9;
+    if (t > 0.015 && vDmW.y > dmHero.y + 0.35 && !dmFloor) {
       float d = length(p - toC * t);
       float k = 1.0 - smoothstep(dmR * 0.7, dmR, d);
       float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);

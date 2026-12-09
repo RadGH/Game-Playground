@@ -559,6 +559,7 @@ addEventListener('keydown', e => {
   else if (id === 'skills') { e.preventDefault(); app.skills(); }
   else if (id === 'sheet') { e.preventDefault(); app.sheet(); }
   else if (id === 'map') { e.preventDefault(); app.map(); }
+  else if (id === 'automap') { e.preventDefault(); app.hud.map.toggle(); }
   else if (id === 'quests') { e.preventDefault(); app.quests(); }
   if (id === 'labels' || id === 'stand') e.preventDefault();
   moveKeys();
@@ -631,6 +632,7 @@ function readPad() {
     if (pb('sheet').some(edge)) app.sheet();
     if (pb('menu').some(edge)) menu();
     if (pb('town').some(edge)) app.toTown('left');
+    if (pb('automap').some(edge)) app.hud.map.toggle();
   }
   // a volume slider with the controller's focus: d-pad left / right moves it (the UI Kit's menu navigation leaves sliders alone)
   const rng = document.activeElement?.matches?.('.uk-win input[type=range]') ? document.activeElement : null;
@@ -696,7 +698,7 @@ app.party = createParty(app, {
 // ------------------------------------------------------------------ for tests and Claude's game eye
 window.deepmark = app;
 window.gameEye = {
-  state: () => ({ screen: app.mode, mode: app.mode, device: app.device, party: app.party.state(), windows: [...document.querySelectorAll('.uk-win')].map(w => w.getAttribute('aria-label')), play: app.play?.state() || null, portraits: { ...app.portraits.stats } }),
+  state: () => ({ screen: app.mode, mode: app.mode, device: app.device, party: app.party.state(), windows: [...document.querySelectorAll('.uk-win')].map(w => w.getAttribute('aria-label')), play: app.play?.state() || null, map: app.play ? app.hud.map.state() : null, portraits: { ...app.portraits.stats } }),
   app,
 };
 document.getElementById('boot').remove();

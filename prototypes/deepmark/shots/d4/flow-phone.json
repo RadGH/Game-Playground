@@ -10,7 +10,7 @@
    "ok": true
   },
   {
-   "what": "down into the barrow (The Grey Barrow)",
+   "what": "down into the barrow (The Old Barrow)",
    "ok": true
   },
   {
@@ -26,7 +26,7 @@
    "ok": true
   },
   {
-   "what": "Rookwood: worst frame 20 ms in 4 s (4015 ms)",
+   "what": "Rookwood: worst frame 19 ms in 4 s (4015 ms)",
    "ok": true
   },
   {
@@ -96,7 +96,7 @@
  ],
  "numbers": {
   "rookwoodFrames": {
-   "worst": 20,
+   "worst": 19,
    "over100": 0
   },
   "rookwood": {

@@ -13,7 +13,7 @@
 // Every square gets a paved connector from its open edge to the nearest street. A bridge end that touches nothing gets a
 // road on to the nearest street or the edge. Farm tracks already run to the nearest road (planFarm).
 //
-//   const net = connectRoads(desc, S, { bounds })    → { streets, squares, bridges, gates, exits, bounds, joins }
+//   const net = connectRoads(desc, S, { bounds })    → { streets, squares, bridges, gates, exits, bounds, joins, drives }
 //       streets: the description's streets (pts, width, tier filled in; ends extended / trimmed) + new connector lanes
 //       ({ connector: true, houses: false }); joins: what each end met [{ street, end, kind, to }]
 //   roadParts(net, S, g)       → world parts: lanes cut at junctions, T / crossing patches, fillets, turning circles
@@ -110,6 +110,24 @@ export function endKind(net, st, e) {
   return null;
 }
 
+/**
+ * A street end that meets a bridge runs ONTO the deck's end (Deepmark #285, "bridge does not connect to road": the high
+ * street stopped 1.5 m short of the bridge, a strip of grass between road and deck). endKind accepts an end up to
+ * max(1.5, width / 2 + 0.3) m off; here the end point is moved onto the bridge end itself when the street comes in along
+ * the bridge's line (within 30°), so the road leads straight onto the deck. Returns the gap closed (m) or 0.
+ */
+function snapToBridge(net, st, e, id) {
+  const br = (net.bridges || []).find(b => (b.id ?? null) === id);
+  if (!br) return 0;
+  const p = endPt(st, e), [q, o] = dist(p, br.a) <= dist(p, br.b) ? [br.a, br.b] : [br.b, br.a];
+  const g = dist(p, q);
+  if (g < 0.02) return 0;
+  const axis = unit(sub(o, q)), d = endDir(st, e);              // the street's end heading should run along the deck
+  if (dot(axis, d) < Math.cos(Math.PI / 6)) return 0;
+  st.pts = e ? [...st.pts.slice(0, -1), [q[0], q[1]]] : [[q[0], q[1]], ...st.pts.slice(1)];
+  return r3(g);
+}
+
 /** Bounds round everything a description holds, `m` metres out (the plot's edge when the game gives none). */
 function autoBounds(desc, streets, m) {
   const P = streets.flatMap(st => st.pts);
@@ -150,6 +168,7 @@ export function connectRoads(desc, S, { bounds = null } = {}) {
     if (st.connect === false) continue;
     for (const e of [0, 1]) {
       const met = endKind(net, st, e);
+      if (met?.kind === 'bridge') { const g = snapToBridge(net, st, e, met.to); if (g) met.snapped = g; }
       if (met) { net.joins.push({ street: st.id, end: e, ...met }); continue; }
       const o = endPt(st, e), d = endDir(st, e);
       // a stub just past a crossing (it crosses another street within `reach` of its end and then stops): trimmed back
@@ -216,11 +235,15 @@ export function connectRoads(desc, S, { bounds = null } = {}) {
     net.streets.push(cn);
     net.joins.push({ street: cn.id, end: 0, kind: 'square', to: sq.id }, { street: cn.id, end: 1, kind: best.exit ? 'exit' : 'junction', to: best.to });
   }
-  // a bridge end that touches no street: a road on from it
+  // a bridge end that touches no street: a road on from it. A drive the description lays up to the end counts as its
+  // road (Deepmark #285: its country roads are drives, and a lane was laid from each deck end over them — one straight
+  // across a wiggling road, one back over the deck itself); the road on never turns back across its own bridge (the
+  // nearest street must lie ahead of the end)
+  const drives = net.drives = (desc.drives || []).filter(dv => dv.pts?.length > 1).map(dv => ({ pts: dv.pts, width: dv.width ?? 3.4 }));
   for (const br of net.bridges) for (const [p, q] of [[br.a, br.b], [br.b, br.a]]) {
-    const touch = net.streets.some(st => [0, 1].some(e => dist(endPt(st, e), p) <= Math.max(1.5, br.width / 2 + 0.3)) || lineClosest(st.pts, p).d <= st.width / 2 + 0.3);
+    const touch = [...net.streets, ...drives].some(st => [0, 1].some(e => dist(endPt(st, e), p) <= Math.max(1.5, br.width / 2 + 0.3)) || lineClosest(st.pts, p).d <= st.width / 2 + 0.3);
     if (touch) continue;
-    const d = unit(sub(p, q)), ahead = castRay(p, d, null), nb = nearestStreet(p, null);
+    const d = unit(sub(p, q)), ahead = castRay(p, d, null), nb = nearestStreet(p, null, d);
     const to = ahead && (ahead.t <= R.reach || !nb) ? add(p, mul(d, ahead.t)) : nb ? nb.q : null;
     if (!to) continue;
     net.streets.push({ id: `${br.id}-road${net.streets.length}`, tier: 'lane', connector: true, houses: false, bridge: br.id, pts: [p, to], width: Math.min(br.width + 0.6, S.roads.tiers.lane.width) });
@@ -245,7 +268,7 @@ export function roadIssues(netOrLayout) {
     if (!touch) out.push({ what: 'square cut off', square: sq.id, at: sq.at });
   }
   for (const br of net.bridges || []) for (const p of [br.a, br.b]) {
-    const touch = net.streets.some(st => [0, 1].some(e => dist(endPt(st, e), p) <= Math.max(1.5, (br.width ?? 3) / 2 + 0.3)) || lineClosest(st.pts, p).d <= st.width / 2 + 0.3);
+    const touch = [...net.streets, ...(net.drives || [])].some(st => [0, 1].some(e => dist(endPt(st, e), p) <= Math.max(1.5, (br.width ?? 3) / 2 + 0.3)) || lineClosest(st.pts, p).d <= st.width / 2 + 0.3);
     if (!touch) out.push({ what: 'bridge end', bridge: br.id, at: p });
   }
   return out;

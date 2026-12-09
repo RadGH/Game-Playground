@@ -84,10 +84,10 @@
  ],
  "numbers": {
   "bleakmoor": {
-   "worstFrameMs": 20
+   "worstFrameMs": 21
   },
   "cragpass": {
-   "worstFrameMs": 20
+   "worstFrameMs": 21
   },
   "broken-keep": {
    "worstFrameMs": 19

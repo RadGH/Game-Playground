@@ -1,5 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Capes over shoulder guards (2026-12-08, O19):** capes, cloaks and mantles now lie OVER shoulder guards instead of
+> cutting into them: the cloth is pushed out over each guard (never toward the body) and its rest shape is lifted over the
+> guard's real shell as the arm moves; a mantle drapes over big guards. Combos with a cape through a guard 563 → 344 of
+> 5,042, body through a cape 700 → 586. The combo check's depth measure was fixed first (it read a cape tucked 1 mm behind a
+> guard's rim as 200 mm through it). Not fixed: capes against quivers / weapons on the back (484; every cloth rule tried
+> made it look worse), a cloak's rigid hood roll against guards. Cost: +0.12 ms for the player's own character near the
+> camera with a cape over guards, a 48-person crowd on a phone +0.7 ms mean (95th percentile better), Larkford / Deepmark
+> noise. Section "Capes over shoulder guards (O19)"; WORKFLOW §2ai; sheets `shots/combos/o19_*`.
+
 > **Pieces worn together (2026-12-07, O18):** a new check wears capes, long hair, hair extras, quivers and sheathed
 > weapons, head items (open and closed), beards, the scarf and shoulder pieces together on both bodies in motion (5,042
 > combos, `tests/qa-combos.mjs`, in qa.sh). Soft hems — hoods, coifs, mail curtains, turbans, bandanas — now lie over
@@ -1259,8 +1268,8 @@ Combos with a piece more than 3 mm through another, before → after (both bodie
 | Long hair × shoulder guards | 115 | 76 | hair, beards and extras keep out of the worn rigid pieces' shapes |
 | Hair extras × shoulder guards | 23 | 10 | 〃 |
 | Hair × quiver / sheathed weapon | 11 | 5 | 〃 (one-sided: hair stays on the body's side) |
-| Cape × shoulder guards (mostly the short mantles crumpling) | 563 | 563 | not fixed — see below |
-| Cape × quiver / sheathed weapon | 489 | 487 | not fixed — see below |
+| Cape × shoulder guards (mostly the short mantles crumpling) | 563 | 563 | not fixed here — O19: 563 → 344 (section below) |
+| Cape × quiver / sheathed weapon | 489 | 487 | not fixed — O19 tried, still open |
 | A little worse (a few combos) | | | gear × head 9 → 12, stretched cape triangles 253 → 264 (the weapon seat), hair holes 45 → 48 |
 | Body through a cape / long hair (sit, cast; one piece alone) | 708 / 213 | 708 / 209 | single-piece, not a combo — left |
 
@@ -1274,6 +1283,30 @@ solve a frame, held past 12 m. Measured: one character near the camera +0.08 ms 
 ms a frame; Oathwild Larkford Medium GPU 4.74 → 4.48 ms (noise); a Deepmark town with four armoured heroes together on a
 phone 16.65 → 16.65 ms. Sheets: `shots/combos/` (the worst
 combo of each kind before → after, phone-size close-up + game distance). `window.__tabardO18Off = 1` = before.
+
+## Capes over shoulder guards (O19, 2026-12-08) — `js/cloth.js`, `js/tabard.js` o19Cloth, `js/worn-fit.js` exitAlong
+
+The two classes O18 left: capes / mantles against shoulder guards and capes against quivers / weapons on the back.
+
+- **The check was wrong first.** The combo sweep measures how far a piece pokes through another as the smaller of two
+  sides; when one end of an edge had nothing beyond it, it counted as "under by infinity", so a cape tucked 1 mm behind a
+  guard's rim read 200 mm through it — every cape beside any guard. Fixed in `tests/combo-probe.js`; all ceilings
+  rewritten from the fixed measure.
+- **Capes ride over guards** (only when a cape AND guards are worn): each guard is two spheres round its shell that push
+  the cloth out over it — never toward the body — and the cape's rest shape is lifted over the guard's real triangles (one
+  row re-measured at a time while the arm moves), at most 7 cm and more outward than upward; the sewn-on edge is a ceiling
+  round the neck. Long capes get roomy guard shapes, mantles tight ones (roomy ones flipped a mantle up behind the head).
+- **Numbers** (5,042 combos, both bodies, before → after): cape through a guard 563 → 344, body through a cape 700 → 586,
+  cape × head item 356 → 343, cape × hair 125 → 119, combos with anything over 3 mm 3,029 → 2,922. Stretched cloth 264 → 335
+  (mostly the Bramble mantle wrapped over the biggest guards) and capes held off the back 0 → 101 (they lie over the guards).
+- **Not fixed**: capes against quivers / weapons sheathed on the back (484 → 484) — the cape over a quiver can't be clean
+  (its top sticks out above the sewn edge), over a greatsword it was thrown out like a flag, kept under a weapon it
+  collapsed into the back or stretched; a cloak's rigid hood roll against guards (stacking it tore it). WORKFLOW §2ai lists
+  every try.
+- **Cost**: one character near the camera with a cape over guards +0.12 ms (crowd detail +0.02-0.035 ms); 48-person crowd
+  on a phone-sized screen 19.62 → 20.31 ms mean, 95th percentile 36.8 → 28.7 ms; Oathwild Larkford Medium and a Deepmark
+  party of four: noise. `window.__tabardO19Off = 1` = before. Sheets `shots/combos/o19_*.jpg` (before | after, close-up at
+  the worst crossing + game distance).
 
 ## Beard under an open visor (O17, 2026-12-06) — `js/beard.js`, `js/hair-paint.js`, `js/throat.js`
 

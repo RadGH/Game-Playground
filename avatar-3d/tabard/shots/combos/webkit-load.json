@@ -3,16 +3,16 @@
  "steps": [
   {
    "step": "dressing room ready",
-   "ms": 2814
+   "ms": 2839
   },
   {
    "step": "combo worn, run + attack",
-   "ms": 4539
+   "ms": 4617
   }
  ],
  "importMapFirst": true,
  "combo": {
-  "msPerFrame": 3.12,
+  "msPerFrame": 3.17,
   "stackedMeshes": 2,
   "worn": {
    "head": "hood_wanderer",

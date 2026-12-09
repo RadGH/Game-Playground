@@ -15,6 +15,15 @@
 import * as THREE from 'three';
 
 export const o18Off = () => !!globalThis.__tabardO18Off;
+/** O19 (cape cloth over guards and back gear): window.__tabardO19Off = 1 = before (O18 off turns it off too) */
+export const o19Off = () => !!globalThis.__tabardO19Off || o18Off();
+/** O19 knobs: guard spheres (k, shell percentile, collider margin m) for a mantle (guard*) and a long cape (cape*: bigger —
+ *  on a mantle they flipped it up behind the head in idle), rest-shape lift margin past the shell (m), grow;
+ *  liftMix = share of the spine's outward direction in the lift (the rest: out from the shoulder line); liftUp = the most
+ *  the lift's direction may point up (sine): over a guard a mantle widens instead of standing its corners up; liftMax (m);
+ *  pushSpine: the dynamic push's "toward the body" measured from the spine (off: from the shoulder line — the spine
+ *  version threw a mantle flap hanging under a guard's rim up over its top) */
+export const O19_TUNE = Object.assign({ guards: true, guardK: 2, guardPct: 0.85, guardM: 0.02, capePct: 0.95, capeM: 0.035, guardLift: 0.06, guardGrow: 0, liftSpine: true, liftMix: 0.3, liftUp: 0.35, pushSpine: false, liftMax: 0.07 }, globalThis.__o19Tune || {});   // __o19Tune: experiments (tests KNOBS)
 const cache = new WeakMap();
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
@@ -50,7 +59,7 @@ const pct = (a, f) => { const s = [...a].sort((x, y) => x - y); return s[Math.mi
  * radius = the 85th percentile of each group's distance to its middle.
  */
 export function fitShapes(holder, kind = 'auto', opts = {}) {
-  const key = kind + (opts.k || '');
+  const key = kind + (opts.k || '') + (opts.pct ? '@' + opts.pct : '');
   // one record per holder AND kind (the scarf is fitted with 8 spheres for hair and 1 for stacking: a single record
   // re-fitted it twice a frame); the holder's own geometry ids are its signature (a re-drape / re-attach refits)
   // fitted once per holder: a holder's pieces never change shape after it is put on (a re-attach is a new holder; a
@@ -64,7 +73,7 @@ export function fitShapes(holder, kind = 'auto', opts = {}) {
     if (kind === 'capsule' || (kind === 'auto' && long)) {
       const ts = pts.map(p => _w.subVectors(p, ax.c).dot(ax.d)), t0 = pct(ts, 0.04), t1 = pct(ts, 0.96);
       const rs = pts.map((p, i) => _w.subVectors(p, ax.c).addScaledVector(ax.d, -ts[i]).length());
-      const r = pct(rs, 0.8);
+      const r = pct(rs, opts.pct ?? 0.8);
       shapes = [{ a: ax.c.clone().addScaledVector(ax.d, t0 + r * 0.5), b: ax.c.clone().addScaledVector(ax.d, t1 - r * 0.5), r }];
     } else {
       const k = Math.max(1, Math.min(6, opts.k || 3));
@@ -76,7 +85,7 @@ export function fitShapes(holder, kind = 'auto', opts = {}) {
         pts.forEach((p, i) => { let b = 0, bd = Infinity; cs.forEach((c, j) => { const dd = p.distanceToSquared(c); if (dd < bd) { bd = dd; b = j; } }); grp[i] = b; });
         cs = cs.map((c, j) => { const m = new THREE.Vector3(); let n = 0; pts.forEach((p, i) => { if (grp[i] === j) { m.add(p); n++; } }); return n ? m.multiplyScalar(1 / n) : c; });
       }
-      shapes = cs.map((c, j) => { const ds = []; pts.forEach((p, i) => { if (grp[i] === j) ds.push(p.distanceTo(c)); }); return ds.length > 3 ? { a: c, r: pct(ds, 0.85) * (opts.shrink ?? 1) } : null; }).filter(Boolean);
+      shapes = cs.map((c, j) => { const ds = []; pts.forEach((p, i) => { if (grp[i] === j) ds.push(p.distanceTo(c)); }); return ds.length > 3 ? { a: c, r: pct(ds, opts.pct ?? 0.85) * (opts.shrink ?? 1) } : null; }).filter(Boolean);
     }
   }
   all.set(key, { shapes });
@@ -376,4 +385,17 @@ export function mayClash(holder, inners, head) {
     }
   });
   return hit;
+}
+
+// ------------------------------------------------------------------------------------------------ O19: rays out of a piece
+const _xo = new THREE.Vector3(), _xe = new THREE.Vector3(), _xm = new THREE.Matrix4();
+/** How far (world m) a point must move along the unit direction (dx, dy, dz) to be past the holder's LAST surface within
+ *  `reach` (its own triangles, the same grid as rigid stacking): 0 when nothing of it lies ahead. O19: the cape's rest
+ *  shape lifted over a guard's real shell (a sphere round a pauldron dome stood the mantle's sides straight up). */
+export function exitAlong(holder, x, y, z, dx, dy, dz, reach = 0.25) {
+  const g = innerGrid(holder); _xm.copy(holder.matrixWorld).invert();
+  _xo.set(x, y, z).applyMatrix4(_xm); _xe.set(x + dx * reach, y + dy * reach, z + dz * reach).applyMatrix4(_xm);
+  const ex = _xe.x - _xo.x, ey = _xe.y - _xo.y, ez = _xe.z - _xo.z, L = Math.hypot(ex, ey, ez); if (L < 1e-6) return 0;
+  const t = farHit(g, _xo.x, _xo.y, _xo.z, ex / L, ey / L, ez / L, L);
+  return t > 0 ? t * reach / L : 0;
 }

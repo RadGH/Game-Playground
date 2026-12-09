@@ -78,7 +78,7 @@ import { napeRoom, napeFrame, napeFlare, hemMargin, envelopeOf, drapeHem, crownR
 import { bootGeometry, coversToes } from './boot-toes.js';   // O11: boots and shoes smooth the body's toes into a boot toe
 import { beltSeat, seatHolder } from './waist-seat.js';
 import { throatMap, paintThroat } from './throat.js';   // O17: the worn collar carried up the throat (the neck is in the always-skin head box)
-import { fitShapes, placeShapes, stackOf, unstack, planStack, mayClash, pushOutMesh, o18Off } from './worn-fit.js';   // O18: worn pieces as shapes the swinging layers keep out of; rigid stacking
+import { fitShapes, placeShapes, stackOf, unstack, planStack, mayClash, pushOutMesh, o18Off, o19Off, O19_TUNE, exitAlong } from './worn-fit.js';   // O18: worn pieces as shapes the swinging layers keep out of; rigid stacking
 import { createLod, lodOptions } from './lod.js';                 // P2: far-away people cost less         // O11: the belt sits on the painted waistline
 const DEG = Math.PI / 180;
 
@@ -733,7 +733,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         if (slot === 'head') { const cv = makeCover(inner, it.face?.part ? it.face : pr?.face); if (cv) { covers.push({ holder, cover: cv }); cv.set(display.faceOpen); } }
         const hang = pr?.place?.hang, clothOpts = pr?.place?.cloth;
         if (clothOpts) {   // real cloth (js/cloth.js): a coarse grid over the sheet, top edge sewn to the holder
-          const { createCloth } = await import('./cloth.js');
+          const { createCloth, O19_CLOTH } = await import('./cloth.js'); O19_CLOTH.exit ||= exitAlong;   // O19: rays out of the gear under a cape
           const base = clothOpts === true ? {} : clothOpts;
           // tabard flaps: each flap ('front' / 'back' node) is its own sheet — one grid over both would average a front
           // and a back flap into one sheet through the legs. Own holder each, facing its own way.
@@ -853,7 +853,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     // the hair's shapes only while it swings at full rate (hair.js SWING.near, 6 m); past that it keeps the body's own
     // colliders, as before O18 (a crowd paid ~5 µs a person a frame for shapes it barely used)
     const swings = !!layers.hair?._dyn?.() && lodDist <= 6;
-    if (!swings) { if (cloths.length) o18.cloth.push(...shoulderSpheres()); return o18; }
+    const capeOn = cloths.length && !o19Off() ? o19Cloth() : false;   // O19: the cape rides over the shoulder guards
+    if (!swings) { if (cloths.length && !capeOn) o18.cloth.push(...shoulderSpheres()); return o18; }
     const sh = shoulderSpheres(), gear = [], neck = [], cowl = [], pads = [];
     for (const slot of ['mainhand', 'offhand']) for (const h of attached[slot] || []) if (/^(spine|pelvis)/.test(h.parent?.name || '')) {
       const n0 = gear.length; placeShapes(h, fitShapes(h, 'auto', { k: 3 }), gear);
@@ -868,10 +869,42 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     for (const h of attached.shoulders || []) if (!h.name.includes('@upperarm')) placeShapes(h, fitShapes(h, 'spheres', { k: 1 }), pads);
     // the cape keeps exactly the colliders it was tuned on: giving it the back gear (two- or one-sided) or the scarf, or
     // pushing its sewn-on edge off the guards, made it worse in the sweep (pressed into the back and the helm, stretched)
-    o18.cloth.push(...sh);
+    if (!capeOn) o18.cloth.push(...sh);
     if (swings) o18.hair.push(...pads, ...gear, ...neck, ...cowl);
     return o18;
   }
+  // O19 (cape cloth, 2026-12-08; WORKFLOW §2ai): a cape / cloak / mantle rides OVER the shoulder guards. Each guard =
+  // `guardK` spheres round its shell (a long cape: 95th percentile + 3.5 cm; a mantle: 85th + 2 cm) handed to the cloth as
+  // `out` colliders — pushed out over the guard, never toward the body (`inner` = that shoulder's line: neck → clavicle →
+  // upper arm) — that also `lift` the cloth's rest shape over the guard's REAL shell (js/cloth.js rawRow: rays, one row a
+  // frame, at most 7 cm, more out than up), and the neck becomes a ceiling. No guards worn: the cape runs exactly as
+  // before. Not done (WORKFLOW §2ai): back gear (quivers, sheathed weapons — every cloth rule tried made it worse), the
+  // cape's rigid cowl / fur roll (stacked over the guards it tore; widened it went into them).
+  const o19 = { line: [], sh: { l: [], r: [] }, ver: -1, guards: [], flags: null };
+  const SH_LINE = { l: ['neck_01', 'clavicle_l', 'upperarm_l'], r: ['neck_01', 'clavicle_r', 'upperarm_r'] };
+  function o19Cloth() {
+    const out = o18.cloth, n0 = out.length;
+    if (!attached.shoulders?.length || !O19_TUNE.guards) return false;
+    // the bones are posed this frame already: read their matrices (getWorldPosition re-walks every parent)
+    const pt = (b, arr) => { const e = bones[b].matrixWorld.elements; arr[0] = e[12]; arr[1] = e[13]; arr[2] = e[14]; return arr; };
+    for (let i = 0; i < LINE.length; i++) if (bones[LINE[i]]) pt(LINE[i], o19.line[i] ||= [0, 0, 0]);
+    for (const s of ['l', 'r']) { const L = SH_LINE[s]; for (let i = 0; i < 3; i++) if (bones[L[i]]) pt(L[i], o19.sh[s][i] ||= [0, 0, 0]); }
+    // the guards' shapes + flags are planned once per outfit (o18.ver); per frame only their places
+    if (o19.ver !== o18.ver) {
+      o19.ver = o18.ver;
+      // a mantle (its whole short sheet held to its shape: pinRows 2) gets tight guard shapes — the bigger ones that suit
+      // a long cape flipped a mantle up behind the head in idle
+      const mantle = cloths.some(c => (c.opts?.pinRows || 1) >= 2), pct = mantle ? O19_TUNE.guardPct : O19_TUNE.capePct, gm = mantle ? O19_TUNE.guardM : O19_TUNE.capeM;
+      o19.guards = attached.shoulders.filter(h => !h.name.includes('@upperarm')).map(h => ({ h, shapes: fitShapes(h, 'spheres', { k: O19_TUNE.guardK, pct }), side: /_r$/.test(h.parent?.name || '') ? 'r' : 'l' }));   // pauldron lames on the arm: the cape hangs behind them
+      o19.flags = g => ({ out: true, lift: true, m: gm, lm: O19_TUNE.guardLift, inner: O19_TUNE.pushSpine ? o19.line : o19.sh[g.side], liftLine: o19.sh[g.side], liftInner: O19_TUNE.liftSpine ? o19.line : null, liftMix: O19_TUNE.liftMix, liftUp: O19_TUNE.liftUp, liftMax: O19_TUNE.liftMax });
+    }
+    for (const g of o19.guards) {
+      const k = out.length; placeShapes(g.h, g.shapes, out, O19_TUNE.guardGrow);
+      for (let i = k; i < out.length; i++) if (out[i].o19 !== o19.ver) { Object.assign(out[i], o19.flags(g), { key: g.h.uuid + (i - k), o19: o19.ver }); }
+    }
+    return out.length > n0;
+  }
+
   // O18b (lead review): planned once per outfit — only a SOFT item (hood, coif, mail curtain, turban, bandana, the
   // scarf: data/item-traits.json softHems) near a piece under it gets its own geometry and per-frame work, and only its
   // points below the skull near that piece are tested (js/worn-fit.js planStack); a brim or a metal shell never bends.
@@ -1304,7 +1337,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);
       o18Shapes(); o18Stack(lodDist);
-      if (cloths.length) { const ex = o18Off() ? shoulderSpheres() : o18.cloth; for (const c of cloths) c.cloth.update(dt, ex); }
+      if (cloths.length) { const ex = o18Off() ? shoulderSpheres() : o18.cloth; for (const c of cloths) c.cloth.update(dt, ex, lodDist); }
       layers.hair?.update(dt, lodDist, o18.hair); layers.face?.update?.(dt);   // O16b: the hair swings fully only near the camera (hair.js SWING)
     },
     /** Cape cloth grid (F4 2026-12-03): 'high' (≈12×16: the player's own character) or 'low' (crowds); rebuilds worn capes. */

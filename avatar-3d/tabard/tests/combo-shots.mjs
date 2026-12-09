@@ -2,7 +2,8 @@
 // viewport, the camera on the worst crossing point, looking at it from outside the character) and the same moment at
 // game distance (8 m, three-quarter back), BEFORE (window.__tabardO18Off = 1: the O18 rules off) and AFTER.
 //   node avatar-3d/tabard/tests/combo-shots.mjs [report.json] [n] [outDir] [port]
-//   env: MODES=before,after (default both)  PICK=i,j (rows of the report's worst list)
+//   env: MODES=before,after (default both; before19 = only the O19 cape cloth rules off)  PICK=i,j (rows of the report's worst list)
+//        PREFIX=o19_ (file names: <PREFIX>NN_<body>.jpg, <PREFIX>index.json)
 // -> <outDir>/combo_<k>_<body>.jpg (one sheet per combo: before close-up | after close-up | before far | after far)
 //    + <outDir>/index.json (which combo, clip, pair, numbers before / after when the report has them)
 import { chromium } from 'playwright';
@@ -24,6 +25,7 @@ for (const mode of MODES) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => errs.push(e.message));
   if (mode === 'before') await page.addInitScript(() => { window.__tabardO18Off = 1; });
+  if (mode === 'before19') await page.addInitScript(() => { window.__tabardO19Off = 1; });   // O19: the cape cloth rules off (O18 on)
   let body0 = null;
   for (const [k, w] of list.entries()) {
     if (w.body !== body0) {
@@ -84,9 +86,9 @@ for (const [k, w] of list.entries()) {
   const html = `<body style="margin:0;background:#15161a;color:#eee;font:15px sans-serif"><div style="padding:8px 10px">${k + 1}. ${w.body} · ${w.id.replace(/,/g, ' · ')} · <b>${clip}</b> · ${pair}</div>
     <div style="display:flex;gap:4px">${order.map(([t, img, mm]) => `<div style="position:relative"><img src="data:image/jpeg;base64,${img}" width=390 height=844><span style="position:absolute;left:6px;top:6px;background:#000c;padding:2px 8px">${t}${mm != null ? ` · ${mm} mm` : ''}</span></div>`).join('')}</div></body>`;
   const sp = await browser.newPage({ viewport: { width: order.length * 394, height: 880 } });
-  await sp.setContent(html); await sp.screenshot({ path: join(out, `combo_${String(k + 1).padStart(2, '0')}_${w.body}.jpg`), type: 'jpeg', quality: 80, fullPage: true }); await sp.close();
+  await sp.setContent(html); await sp.screenshot({ path: join(out, `${process.env.PREFIX || 'combo_'}${String(k + 1).padStart(2, '0')}_${w.body}.jpg`), type: 'jpeg', quality: 80, fullPage: true }); await sp.close();
   index.push({ k: k + 1, body: w.body, combo: w.combo, clip, pair, ...Object.fromEntries(MODES.map(m => [m, shots[`${k}|${m}`] && { mm: shots[`${k}|${m}`].mm, over3mm: shots[`${k}|${m}`].all }])) });
 }
-writeFileSync(join(out, 'index.json'), JSON.stringify(index, null, 1));
+writeFileSync(join(out, (process.env.PREFIX || '') + 'index.json'), JSON.stringify(index, null, 1));
 console.log('sheets ->', out, errs.length ? 'ERRORS ' + [...new Set(errs)].join(' | ') : 'no page errors');
 await browser.close();

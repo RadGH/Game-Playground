@@ -13,7 +13,7 @@
 //   rigid — the rigid neighbours in full: every head item × every shoulder piece (and the scarf), every cape × every
 //           back item, in idle / run / attack (no hair) — cheap, so no sampling.
 // Usage: node avatar-3d/tabard/tests/qa-combos.mjs [bodies] [passes] [N per body] [port]
-//   env: COMBOS_JSON (default build/qa_combos.json), ONLY=<combo json list> (re-measure given combos), O18_OFF=1 (before)
+//   env: COMBOS_JSON (default build/qa_combos.json), ONLY=<combo json list> / ONLY_FILE=<its file> (re-measure given combos), O18_OFF=1 (before)
 // -> { ok, limits, classes: { 'shoulders×head': { cases, over, worst… } }, worst: [...], rows }  (tools/qa.sh key `combos`)
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 const [bodies = 'male,female', passArg = 'mix,rigid', nArg = '160', port = '8401'] = process.argv.slice(2);
 const T = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = process.env.COMBOS_JSON || join(T, 'build', 'qa_combos.json');
+const ONLY = process.env.ONLY_FILE ? JSON.parse(readFileSync(process.env.ONLY_FILE, 'utf8')) : process.env.ONLY ? JSON.parse(process.env.ONLY) : null;   // O19: ONLY_FILE = a combo list too long for an environment variable
 const CLIPS = (process.env.CLIPS || 'idle,walk,run,attack,cast,sit').split(',');
 // gated limits (ok = nothing over them in a gated class); everything else is reported
 export const LIMITS = { mm: 3, flicker: 12, stretch: 1.8, standoffMm: 40, extraGapMm: 12 };
@@ -88,7 +89,7 @@ for (const body of bodies.split(',')) {
   await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
   await page.evaluate(async () => { window.__probe = await import('/avatar-3d/tabard/tests/combo-probe.js'); window.__tabard.__freeze = true; });
   const runs = [];
-  if (process.env.ONLY) runs.push(['only', JSON.parse(process.env.ONLY).filter(c => !c.body || c.body === body), CLIPS]);
+  if (ONLY) runs.push(['only', ONLY.filter(c => !c.body || c.body === body), CLIPS]);
   else {
     if (passArg.includes('mix')) { const s = sampleMix(N, 18 + (body === 'female' ? 1 : 0)); meta[body] = { mixCoverage: s.coverage, mix: s.combos.length }; runs.push(['mix', s.combos, CLIPS]); }
     if (passArg.includes('rigid')) { const rc = rigidCombos(); meta[body] = { ...(meta[body] || {}), rigid: rc.length }; runs.push(['rigid', rc, ['idle', 'run', 'attack']]); }
@@ -175,7 +176,7 @@ for (const r of rows) {
   if (r.stretch > LIMITS.stretch) extra.stretch++; if (r.gapUp > LIMITS.standoffMm) extra.gapUp++; if (r.extraGap > LIMITS.extraGapMm) extra.extraGap++;
 }
 const CEIL_PATH = join(T, 'data', 'qa', 'combo-ceilings.json');
-const full = !process.env.ONLY && bodies === 'male,female' && passArg === 'mix,rigid' && nArg === '160';
+const full = !ONLY && bodies === 'male,female' && passArg === 'mix,rigid' && nArg === '160';
 if (process.env.WRITE_CEIL && full) writeFileSync(CEIL_PATH, JSON.stringify({ _doc: 'tests/qa-combos.mjs (O18): per class, combos (both bodies, mix 160 + rigid) with a crossing over 3 mm, and counts of stretched / floating; a run may be at most 10 % (+3) over', crossings: count, ...extra }, null, 1));
 let CEIL = null; try { CEIL = JSON.parse(readFileSync(CEIL_PATH, 'utf8')); } catch { /* no ceilings yet */ }
 const over = (n, c) => n > Math.floor((c || 0) * 1.1) + 3;

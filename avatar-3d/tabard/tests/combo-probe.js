@@ -182,6 +182,12 @@ function refPoint(F, x, y, z, out) {
 
 // ---------------------------------------------------------------------------------------------------------- measures
 const REACH = 0.06;   // an edge crossing B has a corner within this of B's box
+// O19 (2026-12-08): how far beyond a point to look for B's next surface ("under B by"). The old search stopped at REACH and
+// a point with nothing beyond it read as under B by 1e9, so an edge with one end just inside a guard's hollow and the
+// other end OUTSIDE (not under anything) counted the far end's 200 mm "past" in full: every cape beside a shoulder guard
+// read 150-200 mm through it while the cape only tucked 1-20 mm behind the rim. Now an end with nothing beyond it is
+// not under B (that side counts 0), and the search reaches 30 cm so a point deep inside a thick piece still counts.
+const UNDER_REACH = 0.3;
 /** A's points past B (mm) where an edge of A goes through B. { mm, edges, at: [x,y,z] } */
 export function through(A, B, F) {
   if (!overlap(A.box, B.box, REACH)) return { mm: 0, edges: 0 };
@@ -193,7 +199,7 @@ export function through(A, B, F) {
     refPoint(F, x, y, z, C);
     const dx = x - C[0], dy = y - C[1], dz = z - C[2], L = Math.hypot(dx, dy, dz); if (L < 1e-6) continue;
     let last = -1, next = Infinity;   // B's last surface before the point, its first one after (within REACH)
-    const Lr = L + REACH, ex = C[0] + dx / L * Lr, ey = C[1] + dy / L * Lr, ez = C[2] + dz / L * Lr;
+    const Lr = L + UNDER_REACH, ex = C[0] + dx / L * Lr, ey = C[1] + dy / L * Lr, ez = C[2] + dz / L * Lr;
     along(B, C[0], C[1], C[2], ex, ey, ez, k => { const t = rayTri(PB, tb[k] * 3, tb[k + 1] * 3, tb[k + 2] * 3, C[0], C[1], C[2], dx / L, dy / L, dz / L); if (t > 0 && t < L && t > last) last = t; if (t >= L && t < next) next = t; });
     if (last > 0) past[i] = (L - last) * 1000;
     if (next < Infinity) under[i] = (next - L) * 1000;
@@ -209,7 +215,7 @@ export function through(A, B, F) {
     along(B, ax, ay, az, ax + dx, ay + dy, az + dz, kk => { if (!hit) { const t = rayTri(PB, tb[kk] * 3, tb[kk + 1] * 3, tb[kk + 2] * 3, ax, ay, az, dx / L, dy / L, dz / L); if (t >= 0 && t <= L) hit = true; } });
     // the edge pokes through B: the part that shows is its SMALLER side — how far one end is past B against how far the
     // other is under it (a piece lying over B with one edge dipping in counts the dip, not its whole height)
-    if (hit) { edges++; const a1 = Math.min(past[i], under[j]), a2 = Math.min(past[j], under[i]), mm = Math.max(a1, a2), w = a1 >= a2 ? i : j; if (mm > worst) { worst = mm; at = [PA[w * 3], PA[w * 3 + 1], PA[w * 3 + 2]]; } }
+    if (hit) { edges++; const a1 = under[j] < 1e8 ? Math.min(past[i], under[j]) : 0, a2 = under[i] < 1e8 ? Math.min(past[j], under[i]) : 0, mm = Math.max(a1, a2), w = a1 >= a2 ? i : j; if (mm > worst) { worst = mm; at = [PA[w * 3], PA[w * 3 + 1], PA[w * 3 + 2]]; } if (F.hits && mm > 3) F.hits.push({ a: A.name, b: B.name, mm, p: [PA[w * 3], PA[w * 3 + 1], PA[w * 3 + 2]], L, pi: past[i], pj: past[j], ui: under[i], uj: under[j] }); }   // F.hits: every crossing (debug pictures)
   }
   return { mm: worst, edges, at };
 }
@@ -315,7 +321,7 @@ export function extraGap(E, supports) {
 /** Everything for one moment: crossings + flicker between every pair of parts (not the body), the cape's standoff,
  *  stretch, the hair's holes. Returns a compact row. */
 export function measure(a, D, opts = {}) {
-  const F = frame(a), parts = snapshot(a, D, { withBody: false });
+  const F = frame(a), parts = snapshot(a, D, { withBody: false }); if (opts.hits) F.hits = opts.hits;   // debug: every crossing edge
   if (parts.some(p => p.cloth || p.cls === 'hair')) parts.unshift(...snapshot(a, D, { withBody: true }).filter(p => p.cls === 'body'));
   const body = parts.filter(p => p.cls === 'body'), worn = parts.filter(p => p.cls !== 'body');
   const pairs = [];

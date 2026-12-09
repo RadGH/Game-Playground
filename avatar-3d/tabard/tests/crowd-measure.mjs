@@ -21,6 +21,9 @@ const O16 = process.argv.includes('--o16'), BEFORE = arg('before', 'http://local
 // P3b: --p3b compares the crowd drawn with Tabard's far LOD from 8 m (&lod=8: nearly everyone far) with the far capes /
 // hair sway off (&sway=0, before) and on (after), same code, textures shared
 const P3B = process.argv.includes('--p3b');
+// O19: --o19 compares the same worst-case crowd on the dev server with the cape cloth rules off (window.__tabardO19Off,
+// before) and on (after), alternated, textures shared
+const O19 = process.argv.includes('--o19');
 
 /** Chrome-family processes now: pid → private bytes (Windows). The browser's own are the ones that appear after launch. */
 function chromeProcs() {
@@ -39,10 +42,11 @@ async function run(share, o15off = false, at = base, extra = '') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
   const page = await ctx.newPage();
   if (o15off) await page.addInitScript(() => { globalThis.__tabardO15Off = 1; });
+  if (O19 && !extra.includes('o19on')) await page.addInitScript(() => { globalThis.__tabardO19Off = 1; });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${at}/avatar-3d/tabard/index.html?tab=crowd&n=${N}&outfits=repeat&share=${share ? 1 : 0}${O15 || O16 ? '&beards=1' : ''}${extra}`);
+  await page.goto(`${at}/avatar-3d/tabard/index.html?tab=crowd&n=${N}&outfits=repeat&share=${share ? 1 : 0}${O15 || O16 || O19 ? '&beards=1' : ''}${extra}`);
   await page.waitForFunction(() => window.__tabard?.ready && window.__tabard.tab === 'crowd' && window.__tabard.crowdMs > 0 && window.__tabard.actors.length > 0, null, { timeout: 240000 });
   await page.waitForTimeout(3000);
   const m = await page.evaluate(async () => {
@@ -68,9 +72,9 @@ async function run(share, o15off = false, at = base, extra = '') {
 }
 
 const rows = [];
-for (let r = 0; r < RUNS; r++) for (const share of [false, true]) { const m = P3B ? await run(true, false, base, share ? '&lod=8&sway=1' : '&lod=8&sway=0') : O16 ? await run(true, false, share ? base : BEFORE) : O15 ? await run(true, !share) : await run(share); rows.push({ share, ...m }); console.log(JSON.stringify({ share, run: r + 1, dressS: +(m.dressMs / 1000).toFixed(1), meanMs: +m.meanMs.toFixed(2), p95Ms: +m.p95Ms.toFixed(2), gpuTextures: m.gpuTextures, distinctMaps: m.distinctMaps, mapMB: +m.mapMB.toFixed(1), bigMaps: m.bigMaps, bigMapMB: +m.bigMapMB.toFixed(1), bigSizes: m.bigSizes, shared: m.shared, browserMB: m.browserMB, heapMB: m.heapMB && +m.heapMB.toFixed(0), errors: m.errors })); }
+for (let r = 0; r < RUNS; r++) for (const share of [false, true]) { const m = O19 ? await run(true, false, base, share ? '&o19on=1' : '') : P3B ? await run(true, false, base, share ? '&lod=8&sway=1' : '&lod=8&sway=0') : O16 ? await run(true, false, share ? base : BEFORE) : O15 ? await run(true, !share) : await run(share); rows.push({ share, ...m }); console.log(JSON.stringify({ share, run: r + 1, dressS: +(m.dressMs / 1000).toFixed(1), meanMs: +m.meanMs.toFixed(2), p95Ms: +m.p95Ms.toFixed(2), gpuTextures: m.gpuTextures, distinctMaps: m.distinctMaps, mapMB: +m.mapMB.toFixed(1), bigMaps: m.bigMaps, bigMapMB: +m.bigMapMB.toFixed(1), bigSizes: m.bigSizes, shared: m.shared, browserMB: m.browserMB, heapMB: m.heapMB && +m.heapMB.toFixed(0), errors: m.errors })); }
 const avg = (share, k) => { const xs = rows.filter(x => x.share === share).map(x => x[k]).filter(v => v != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
-console.log(P3B ? '\nsummary (mean of runs)          far, no sway        far, sway (P3b)' : O16 ? '\nsummary (mean of runs)          before (O15 code)   after (O16)' : O15 ? '\nsummary (mean of runs)          before (no beards)  after (beards + extras)' : '\nsummary (mean of runs)          before (one each)   after (shared)');
+console.log(O19 ? '\nsummary (mean of runs)          O19 off (before)    O19 on (after)' : P3B ? '\nsummary (mean of runs)          far, no sway        far, sway (P3b)' : O16 ? '\nsummary (mean of runs)          before (O15 code)   after (O16)' : O15 ? '\nsummary (mean of runs)          before (no beards)  after (beards + extras)' : '\nsummary (mean of runs)          before (one each)   after (shared)');
 for (const [k, label] of [['triangles', 'triangles in the crowd'], ['draws', 'draw calls']]) { const b = avg(false, k), a = avg(true, k); console.log(label.padEnd(33) + String(b ?? '-').padStart(12) + String(a ?? '-').padStart(18)); }
 for (const [k, label, d] of [['gpuTextures', 'textures on the graphics card', 0], ['bigMaps', 'body + face pictures (≥256 px)', 0], ['bigMapMB', 'their size, MB (with mipmaps)', 1], ['mapMB', 'all crowd textures, MB', 1], ['browserMB', 'browser memory, MB (private)', 0], ['heapMB', 'JS heap, MB', 0], ['dressMs', 'time to dress, ms', 0], ['meanMs', 'frame time mean, ms', 2], ['p95Ms', 'frame time 95th pct, ms', 2]]) {
   const b = avg(false, k), a = avg(true, k);

@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : 'http://localhost:8401';
+// O19: --flag __tabardO19Off compares the cape cloth rules off / on instead (-> build/o18-party-__tabardO19Off.json)
+const FLAG = args.includes('--flag') ? args[args.indexOf('--flag') + 1] : '__tabardO18Off';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
@@ -16,7 +18,7 @@ const errors = []; page.on('pageerror', e => errors.push(e.message));
 await page.goto(`${base}/prototypes/deepmark/index.html?go=town&cls=ranger`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 240000 });
 await page.waitForTimeout(3000);
-const out = await page.evaluate(async () => {
+const out = await page.evaluate(async (FLAG) => {
   const { createTabard } = await import('/avatar-3d/tabard/js/tabard.js');
   const app = window.gameEye.app, scene = app.view.scene, cam = app.view.camera;
   const at = app.play.state().at || { x: 0, z: 0 };
@@ -44,17 +46,17 @@ const out = await page.evaluate(async () => {
   await frames(3000);
   const res = { dist: +ts[0].group.position.distanceTo(cam.position).toFixed(1), runs: [] };
   for (const off of [1, 0, 1, 0]) {
-    globalThis.__tabardO18Off = off; await frames(800); upd = 0; n = 0;
+    globalThis[FLAG] = off; await frames(800); upd = 0; n = 0;
     const f = await frames(8000);
-    res.runs.push({ o18: off ? 'off' : 'on', ...stat(f), updateMsFour: +(upd / n).toFixed(3) });
+    res.runs.push({ [FLAG === '__tabardO18Off' ? 'o18' : 'rules']: off ? 'off' : 'on', ...stat(f), updateMsFour: +(upd / n).toFixed(3) });
   }
-  globalThis.__tabardO18Off = 0;
+  globalThis[FLAG] = 0;
   let stacked = 0; for (const t of ts) t.group.traverse(o => { if (o.isMesh && o.userData.o18base) stacked++; });
   res.stackedMeshes = stacked;
   return res;
-});
-await page.screenshot({ path: fileURLToPath(new URL('../shots/combos/o18-party-phone.png', import.meta.url)) });
+}, FLAG);
+await page.screenshot({ path: fileURLToPath(new URL(FLAG === '__tabardO18Off' ? '../shots/combos/o18-party-phone.png' : '../shots/combos/o19-party-phone.png', import.meta.url)) });
 out.errors = errors;
-writeFileSync(fileURLToPath(new URL('../build/o18-party.json', import.meta.url)), JSON.stringify(out, null, 1));
+writeFileSync(fileURLToPath(new URL(FLAG === '__tabardO18Off' ? '../build/o18-party.json' : `../build/o18-party-${FLAG}.json`, import.meta.url)), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out));
 await browser.close();

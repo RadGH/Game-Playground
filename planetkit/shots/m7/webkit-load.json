@@ -3,11 +3,11 @@
  "steps": [
   {
    "step": "plan view",
-   "ms": 5255
+   "ms": 5790
   },
   {
    "step": "the planet, first view",
-   "ms": 25379
+   "ms": 25523
   }
  ],
  "importMapFirst": true,

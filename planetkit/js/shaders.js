@@ -209,13 +209,14 @@ void main() {
   // the steeper the ground the darker (the shade of its own folds)
   if (uAtmo > 0.5 && vH > 0.0) {
     float dryG = smoothstep(0.02, 0.12, albedo.r - albedo.b);
-    float flat = 1.0 - smoothstep(0.06, 0.2, slope), mott = 1.0 - smoothstep(1500.0, 9000.0, vDist);
+    float flatG = 1.0 - smoothstep(0.06, 0.2, slope), mott = 1.0 - smoothstep(6000.0, 24000.0, vDist);
     if (mott > 0.0 && dryG > 0.0) {
       vec3 wq = abs(up); wq /= (wq.x + wq.y + wq.z); vec3 qq = vDet / uDetailPeriod;
       float sc = texture(uDetail, qq.yz * 48.0).r * wq.x + texture(uDetail, qq.xz * 48.0).r * wq.y + texture(uDetail, qq.xy * 48.0).r * wq.z;
-      albedo *= mix(1.0, 0.62 + 0.55 * smoothstep(0.35, 0.7, sc), dryG * flat * mott);
+      albedo *= mix(1.0, 0.62 + 0.55 * smoothstep(0.35, 0.7, sc), dryG * flatG * mott);
     }
-    albedo *= mix(vec3(1.0), vec3(1.06, 0.94, 0.8), dryG * 0.8);
+    // dry country in the warm, deeper colours of sandstone and scrub (a pale sand biome read as a white blur from the air)
+    albedo *= mix(vec3(1.0), vec3(0.92, 0.74, 0.56), dryG);
     float scree = smoothstep(0.1, 0.24, slope) * (1.0 - smoothstep(0.3, 0.42, slope));
     albedo = mix(albedo, albedo * 0.62 + vec3(0.05, 0.045, 0.04), scree * 0.7);
     albedo *= 1.0 - 0.22 * smoothstep(0.15, 0.65, slope);

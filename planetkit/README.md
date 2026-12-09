@@ -146,12 +146,35 @@ with or without the plan (node, levels 4–15).
 
 Pictures (`shots/m7/`): `seeds-side-by-side.png`, `plan-<seed>.png`, `plan-phone.png`, `landmark-*.png`, `terrain-*.png`, `road-pass*.png`, `road-plateau*.png`, `water-*.png`, `phone-landmark-*.png`, `webkit-iphone-*.png`; tree LOD before / after: `shots/m7/treelod/`.
 
-**Known:** from 2–3 km up the far trees read darker and bluer than the ground round them (they are lit like the real
-trees and take the ground's haze; the painted ground is brighter) — the owner's look decides; the phone-sized (Low) tree probe counted 184 far trees a frame over chunks it saw as owned at 1.2 km (desktop 0) —
-not found yet; one bridge (x2-21-202) on the default seed: the Net Kit leaves a second river's bank 0.75 m under a deck end
+**Known:** (M7b fixed the far trees' brightness and the Low probe) one bridge (x2-21-202) on the default seed: the Net Kit leaves a second river's bank 0.75 m under a deck end
 (tests allow < 1 m; a Net Kit fix); island landmarks (a volcano out at sea, a waterfall across a fjord) are reached by
 ship, not on foot (the test says which); the home town's nearest bridge is ~8 km off (was ~1 km), so `tools/walk.mjs`'s
 bridge leg is long — not re-run.
+
+
+### M7b (2026-12-08, lead review): follow-up pass
+
+1. **The Low "doubled trees" at 1.2 km were the probe, not the picture.** On Low the near ring switches off above ~1.3 km
+   over sea level; its probe stopped looking and kept the last owned set, so the far forest (rightly drawn there) was
+   counted over chunks nobody drew any more. The probe now looks every frame. `tools/treelod.mjs m7b`: trees drawn twice 0 / 0, far trees over near-drawn ground 0 / 0 everywhere (the phone at 1.2 km: was 184, now 0), desktop / phone-sized Low.
+2. **Far trees' brightness.** Measured (`tools/treebright.mjs`: trees alone on black, near ring only vs far forest only,
+   mean luminance 0–255 of tree pixels): at the hand-over from 600 m up the far trees already matched the near ones
+   (42.3 near vs 42.6 far) — the "dark dots" were ALL trees being darker than the painted ground (trees are lit by the
+   scene's physical lights like the real Tree Kit trees; the ground has its own brighter painterly light). Now: the far
+   cards keep their size at every mip level (alpha lifted by the mip level: no erosion to a dark core), take the ground's
+   share of the haze, and from ~0.5 km on are lifted towards their sunlit crown's brightness (×1 at the swap with the
+   real trees, ×1.7 by 4 km: no step anywhere). After: hand-over near 42.9 vs far 43.2; far trees from 2.6 km 49.8 → 63.3; trees vs ground beside them at 600 m 0.77.
+3. **Terrain reads from the air.** Mesas rise from a talus apron (scree fallen from the cliff); the ground shader mottles
+   dry flats with scrub, warms them, greys and darkens the scree slopes under cliffs, darkens ground by steepness, and
+   the cliff strata have stronger bands; dry country in deeper sandstone / scrub colours (a pale sand biome read as a white blur). (Plateau tops get the biome's own planting near you as before.)
+4. **Region borders follow the land:** the province lookup is warped by two octaves of noise (~250 and ~70 km, up to
+   ~45 km off), so borders wind instead of running straight between Voronoi middles — on the map and on the ground.
+5. **The arch is solid rock rooted in the shore and its sea stack:** the spine starts and ends under the ground, the feet
+   are a third of the span thick (and the plan's spikes under them as wide), a lintel taller than wide, lumps and ledges
+   from noise, chiselled faces, strata by height. Spires and sea stacks have a weathered outline (the radius wanders with
+   two octaves of noise) instead of a lathe-turned cone.
+Roads: the snow-line rule now ×8 (seed 99 had 1 % of a track above it); a stretch leaving a town that itself stands
+above the snow line is not counted. Pictures: `shots/m7b/` (after) vs `shots/m7/` (before). Checks: Planet Kit tests 112 / 112; desktop, phone-sized and WebKit iPhone 0 errors (plan view 5.8 s, first view 25.5 s on WebKit). Honest: the plateau from 2.6 km is warmer and its cliffs and talus show, but it still reads soft in the haze.
 
 
 ## Names

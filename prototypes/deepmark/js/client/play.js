@@ -149,7 +149,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // a depth of the Endless Deep (round D8, js/rules/deep.js): kills fill the bar, then its guardian rises by the hero; in a
   // party the room runs the same run and sends its moments (deepNet)
   const deepRun = place.deep && !remote ? createDeepRun({ D, world, S: place.sim, heroes: () => [hero],
-    spawn: near => spawnGuardian(world, D, place.sim, { x: near.x, z: near.z }, { seed: place.seed }) }) : null;
+    spawn: near => spawnGuardian(world, D, place.sim, { x: near.x, z: near.z, facing: near.facing }, { seed: place.seed }) }) : null;
   /** Arrival grace: nobody notices the hero, and nothing lands on him, for spawnSafety.graceSeconds (the server's in a party). */
   let graceUntil = -1;
   function grace() {

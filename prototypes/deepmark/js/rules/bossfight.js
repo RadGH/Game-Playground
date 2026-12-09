@@ -14,6 +14,14 @@ import { spawnMonster } from '../../../oathwild/js/rules/combat.js';
 import { fightOf, phaseIndex, phaseSpecials, addSpots } from './bosses.js';
 import { limitReach } from './spawns.js';
 
+/** A phase's words: one of its `says` picked by the boss's own name (round D8b: each depth's guardian, named anew, says
+ *  its own), else its one `say`. */
+export function sayOf(P, name = '') {
+  if (!P.says?.length) return P.say;
+  let h = 2166136261; for (const ch of String(name)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return P.says[h % P.says.length];
+}
+
 export function runBossFight({ world, rules, D, walk, bossId, heroes = () => [], scale = { hp: 0.35, dmg: 0.45 }, on = {}, spawnAdd = null }) {
   const boss = world.units.get(bossId);
   const fight = boss && fightOf(D, boss.defId);
@@ -53,7 +61,7 @@ export function runBossFight({ world, rules, D, walk, bossId, heroes = () => [],
       }
     }
     adds += k;
-    on.phase?.({ n, P, say: n > 0 ? `${boss.name}: "${P.say}"` : null });
+    on.phase?.({ n, P, say: n > 0 ? `${boss.name}: "${sayOf(P, boss.name)}"` : null });
     bar();
   }
   return {
@@ -64,7 +72,7 @@ export function runBossFight({ world, rules, D, walk, bossId, heroes = () => [],
       if (!seen) {
         if (!(boss.threat?.size > 0) && boss.hp >= boss.maxHp) return;
         seen = true;
-        on.start?.({ say: `${boss.name}: "${fight.phases[0].say}"` });
+        on.start?.({ say: `${boss.name}: "${sayOf(fight.phases[0], boss.name)}"` });
         enter(0);
       }
       const n = phaseIndex(fight, boss.hp / Math.max(1, boss.maxHp), phase);

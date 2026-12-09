@@ -10,7 +10,7 @@
 //   R.add({ name, char, acct }) → member id | { err }      R.remove(id)    R.away(id) / R.back(id)
 //   R.setChar(id, char)   R.go(id, spec)   R.ready(id, no)   R.input(id, frame)   R.respawn(id)   R.kick(id, who)
 //   R.step()   (20 a second)        R.info() → the room message for a member       R.size()
-import { createWorld, addPlayer, removePlayer, refreshPlayer, respawnPlayer, walkSpeedOf, step as simStep } from '../../../oathwild/js/rules/combat.js';
+import { createWorld, addPlayer, removePlayer, refreshPlayer, respawnPlayer, walkSpeedOf, die, step as simStep } from '../../../oathwild/js/rules/combat.js';
 import { classDef } from '../../../oathwild/js/rules/classes.js';
 import { simDungeon, simFields, simTown, populateDungeon, populateFields, arrivalSpots, partyScale } from '../rules/sim-place.js';
 import { runBossFight } from '../rules/bossfight.js';
@@ -76,7 +76,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
       if (spec.kind === 'deep') {
         const PK = partyScale(D, members.size);
         p.deep = createDeepRun({ D, world, S, heroes: () => [...members.keys()].map(id => world.units.get(id)),
-          spawn: near => spawnGuardian(world, D, S, { x: near.x, z: near.z }, { party: PK, seed: spec.seed }) });
+          spawn: near => spawnGuardian(world, D, S, { x: near.x, z: near.z, facing: near.facing }, { party: PK, seed: spec.seed }) });
         p.deepAdd = addSpawner(world, D, S, PK);
       }
     }
@@ -212,6 +212,17 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
   function dev(id, a) {
     const W = place?.world, u = W?.units.get(id); if (!u) return;
     if (a === 'safe') { u.safeUntil = 1e9; return; }
+    // (round D8b, the two-page flow) 'fill': monsters of a depth fall until its bar is full (the guardian rises);
+    // 'guardian': stand by the depth's guardian and leave it at 1 health
+    if (a === 'fill' && place.deep) {
+      let need = place.deep.goal - place.deep.state().have;
+      for (const m of [...W.units.values()]) { if (need <= 0) break; const w = place.deep.worthLeft(m.id); if (!w || !m.alive) continue; die(W, m, u); need -= w; }
+      return;
+    }
+    if (a === 'guardian' && place.deep?.guardian) {
+      const g = place.deep.guardian; if (!g.alive) return;
+      const s = place.S.walk.standAt(g.x + 1.4, g.z + 0.6); u.x = s.x; u.z = s.z; g.hp = 1; u.safeUntil = W.t + 8; return;
+    }
     if (a === 'near') {
       let best = null, bd = 1e9;
       for (const m of W.units.values()) { if (m.kind !== 'monster' || !m.alive || m.id === place.bossId) continue; const d = Math.hypot(m.x - u.x, m.z - u.z); if (d < bd) { bd = d; best = m; } }
@@ -302,7 +313,9 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
   }
   /** A depth's kill (round D8): the bar to everyone; the bar full → the guardian rises with its designed fight. */
   function deepDeath(e) {
-    const W = place.world, killer = W.units.get(e.by) || [...members.keys()].map(id => W.units.get(id)).find(u => u && !u.downed);
+    // the guardian rises in front of a hero: the one who made the kill when it was a hero (not a pet), else the first one standing
+    const W = place.world, by = W.units.get(e.by), heroes = [...members.keys()].map(id => W.units.get(id)).filter(u => u && !u.downed);
+    const killer = by?.kind === 'player' && !by.downed ? by : heroes[0] || null;
     const r = place.deep.onDeath(e.who, killer || null);
     if (!r) return;
     const g = r.guardian;

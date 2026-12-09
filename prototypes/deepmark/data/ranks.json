@@ -22,5 +22,12 @@
   "midTo": 10,
   "late": 0.35,
   "_doc": "A ranked passive at rank r gives its Oathwild mods (one rank's worth) x passiveAt(r): +early a rank to earlyTo, then +mid a rank to midTo, then +late (rank 1 = 1x, 5 = 5x, 10 = 8x, 20 = 11.5x: Hard Strikes, 6% melee a rank in Oathwild, is 6% / 30% / 48% / 69%). Oathwild caps its own at 5 ranks; Deepmark lets points and gear go on, each rank worth less."
+ },
+ "levelPower": {
+  "_doc": "Round D8b (tests/deep-sim.mjs): a class whose damage comes from a few big spells falls behind the fast hitters as gear grows — rare gear's added damage, attack speed and on-hit lines pay per hit (depth 30, expected rare gear: mage 4.4 k damage a second against rogue 39 k, ranger 37 k; at level 10 they were even). Its damaging skills get `classes[cls]` more power a hero level from `fromLevel` (js/rules/ranks.js rankLayer; Oathwild unchanged).",
+  "fromLevel": 10,
+  "classes": {
+   "mage": 0.1
+  }
  }
 }

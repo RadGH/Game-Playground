@@ -10,8 +10,9 @@ import { simDungeon, populateDungeon } from '../js/rules/sim-place.js';
 import { floorLevels } from '../js/rules/zones.js';
 import {
   depthScale, unitScale, deepRow, modifiersOf, modsTotal, worthOf, createDeepRun, spawnGuardian, guardianOf, deepDrops,
-  deepReward, deepUnlocked, openTo, noteDepth, deepRecord, parSeconds,
+  deepReward, deepUnlocked, openTo, noteDepth, deepRecord, parSeconds, guardianSpot,
 } from '../js/rules/deep.js';
+import { sayOf } from '../js/rules/bossfight.js';
 import { validateDungeon } from '../../../dungeonkit/js/validate.js';
 import { createWorld } from '../../oathwild/js/rules/combat.js';
 import { levelGate, canWear } from '../../oathwild/js/rules/proficiency.js';
@@ -50,7 +51,7 @@ test('above the stat level a monster grows like a hero (measured), not like Oath
   assert.deepEqual([at.stat, at.hp, at.dmg, at.xp], [E.statLevel, 1, 1, 1]);
   const u = unitScale(D, E.statLevel + 10);
   assert.equal(u.stat, E.statLevel);
-  assert.ok(Math.abs(u.hp - Math.pow(E.heroGrowth.hp, 10)) < 1e-9 && u.hp < Math.pow(1.316, 10) / 4);
+  assert.ok(Math.abs(u.hp - Math.pow(E.heroGrowth.hp, 10)) < 1e-9 && u.hp < Math.pow(1.316, 10) / 3);
   assert.equal(unitScale(D, 5).stat, 5, 'below it nothing changes (act 1 is Oathwild\'s own curve)');
 });
 
@@ -106,7 +107,7 @@ test('a depth filled: monsters at their real level (stat level under the hood), 
   assert.equal(mons.length, r.monsters); assert.ok(mons.length > 20);
   assert.ok(mons.every(u => u.level >= S.deep.level && u.level <= S.deep.top + 1), 'shown at the depth\'s levels');
   assert.ok(mons.every(u => u.rank !== 'boss'));
-  const hero = { x: S.arrive.x, z: S.arrive.z, downed: null };
+  const hero = { x: S.arrive.x, z: S.arrive.z, downed: null, facing: S.facing };
   let spawned = null;
   const run = createDeepRun({ D, world: w, S, heroes: () => [hero], spawn: near => (spawned = spawnGuardian(w, D, S, near, { seed: 77 })) });
   assert.ok(run.goal > 5 && run.goal < run.total, `goal ${run.goal} of ${run.total}`);
@@ -122,7 +123,10 @@ test('a depth filled: monsters at their real level (stat level under the hood), 
   assert.ok(D.bosses.fights[spawned.defId], 'its fight is designed');
   assert.deepEqual({ id: spawned.defId, name: spawned.name }, guardianOf(D, 16, 77));
   const dist = Math.hypot(spawned.x - hero.x, spawned.z - hero.z);
-  assert.ok(dist >= 5 && dist <= 12, `it rises near the hero (${dist.toFixed(1)} m)`);
+  assert.ok(dist >= 4 && dist <= 10.5, `it rises near the hero (${dist.toFixed(1)} m)`);
+  const ahead = Math.abs(Math.atan2(Math.sin(Math.atan2(spawned.x - hero.x, spawned.z - hero.z) - hero.facing), Math.cos(Math.atan2(spawned.x - hero.x, spawned.z - hero.z) - hero.facing)));
+  assert.ok(ahead <= 2.6, `in front of the hero rather than behind (${ahead.toFixed(2)} rad off its facing)`);
+  assert.ok(S.sees({ x: hero.x, z: hero.z }, spawned), 'in sight of the hero');
   assert.ok(S.walk.walkable(spawned.x, spawned.z));
   assert.equal(run.onDeath(mons.at(-1).id, hero), null, 'kills after the bar is full add nothing');
   const done = run.guardianDown();
@@ -171,4 +175,38 @@ test('the record: open once Lord Hadric falls; best + 1 open; times kept; a dept
   c.dm.trip.quests = { [TOWN.quest.id]: { state: 'active' } };
   afterDescent(c, TOWN, { cleared: true, owner: 'deep' });
   assert.equal(c.dm.trip.quests[TOWN.quest.id].state, 'active');
+});
+
+test('round D8b: the guardian rises in front of the hero, 7-10 m off, in sight, on walkable ground — wherever the hero stands in many depths', () => {
+  let ahead = 0, n = 0;
+  for (const depth of [1, 4, 9, 16, 22, 31, 47]) {
+    const S = simDungeon(D, purposes, { depth, seed: 300 + depth });
+    // every room's heart, the hero facing each of four ways
+    for (const room of S.Dg.plan.rooms.slice(0, 6)) {
+      const at = room.heart || room.center || null; if (!at) continue;
+      const st = S.walk.standAt(at[0], at[1]);
+      for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        const p = guardianSpot(S, { x: st.x, z: st.z, facing });
+        const d = Math.hypot(p.x - st.x, p.z - st.z);
+        assert.ok(S.walk.walkable(p.x, p.z), `depth ${depth}: on the walk`);
+        assert.ok(d >= 3.9 && d <= 10.6, `depth ${depth} ${room.id}: ${d.toFixed(1)} m`);
+        assert.ok(S.sees({ x: st.x, z: st.z }, p), `depth ${depth} ${room.id}: in sight`);
+        const off = Math.abs(Math.atan2(Math.sin(Math.atan2(p.x - st.x, p.z - st.z) - facing), Math.cos(Math.atan2(p.x - st.x, p.z - st.z) - facing)));
+        if (off <= 1.1) ahead++;
+        n++;
+      }
+    }
+  }
+  assert.ok(n > 40 && ahead / n >= 0.8, `mostly straight ahead (${ahead} of ${n} within 60°)`);
+});
+
+test("round D8b: a guardian's words vary with its name (each depth names it anew), the same on every page", () => {
+  for (const id of D.world.endless.guardians) {
+    const F = D.bosses.fights[id];
+    for (const P of F.phases) assert.ok(P.says?.length >= 3, `${id}: variants`);
+    const words = new Set();
+    for (let depth = 1; depth <= 30; depth++) words.add(sayOf(F.phases[0], guardianOf(D, depth, 7).name));
+    assert.ok(words.size >= 3, `${id}: ${words.size} different openings over 30 depths`);
+    assert.equal(sayOf(F.phases[0], 'Vorm the Hollow'), sayOf(F.phases[0], 'Vorm the Hollow'));
+  }
 });

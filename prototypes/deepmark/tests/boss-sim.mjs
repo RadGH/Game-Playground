@@ -23,7 +23,8 @@ import { planSpawns, limitReach } from '../js/rules/spawns.js';
 import { runBossFight } from '../js/rules/bossfight.js';
 import { basesBySlot, goodBases, makePiece, fitsHero, wantsBase } from '../js/rules/shop.js';
 import { createWorld, addPlayer, spawnMonster, step, castRefusal } from '../../oathwild/js/rules/combat.js';
-import { castRow } from '../../oathwild/js/rules/classes.js';
+import { castRow, classDef } from '../../oathwild/js/rules/classes.js';
+import { attrPointsLeft, spendAttrPoint } from '../../oathwild/js/rules/attributes.js';
 import { botInput } from '../../oathwild/js/rules/hero-ai.js';
 import { equip } from '../../oathwild/js/game/gear.js';
 import { xpToReach } from '../../oathwild/js/rules/levels.js';
@@ -40,18 +41,35 @@ export const BOSSES = [
 ];
 
 /** A hero of `cls` at `level` as a player has them by then (see the top of this file). */
-export function expectedHero(rules, D, cls, level, seed = 1, { gearLevel = level, rarity = 'magic', reqIlvl = null } = {}) {
+export function expectedHero(rules, D, cls, level, seed = 1, { gearLevel = level, rarity = 'magic', reqIlvl = null, attrs = 'player' } = {}) {
   const rng = makeRng(seed * 977 + level);
   const char = createHero(rules, D, { cls, name: 'Sim' }, rng);
-  char.dm.attrsByHand = false;                       // the class's main attributes, as the sheet's suggestion
+  // attribute points (round D8b): a player alternates the class's main attribute and Constitution — health is mostly
+  // Constitution (about 45 health a point at level 30), and a mage, rogue or bard starts with none of its own; the old sim
+  // put every point into the main attribute (attrs 'main'), which left those classes at a quarter of a player's health
+  char.dm.attrsByHand = attrs === 'main' ? false : true;
   gainXp(rules, D, char, xpToReach(rules, level) - (char.xp || 0));
+  if (attrs !== 'main') {
+    const prim = (classDef(rules, char.dm.cls)?.primary || ['str']).filter(k => k !== 'con');
+    for (let i = 0; i < 60 && attrPointsLeft(rules, char) > 0; i++) {
+      const k = i % 2 === 1 || !prim.length ? 'con' : prim[0];
+      if (!spendAttrPoint(rules, char, k).ok && !spendAttrPoint(rules, char, k === 'con' ? prim[0] || 'str' : 'con').ok) break;
+    }
+  }
   // skill points: a point in every skill as it opens (tree order), the rest into the starter (what most players do)
   const cls0 = char.dm.cls, starter = starterOf(D, cls0);
   const actives = allSkills(D, cls0).filter(s => !isPassive(D, cls0, s)).sort((a, b) => (skillSpot(D, cls0, a).level - skillSpot(D, cls0, b).level));
-  for (let g = 0; g < 60 && pointsLeft(D, char) > 0; g++) {
+  // (round D8b) and like a player, the ranked passives too: once the starter is at rank 8, every other point goes to a
+  // passive (they raise every skill; the old sim never ranked one)
+  const passives = allSkills(D, cls0).filter(s => isPassive(D, cls0, s)).sort((a, b) => (skillSpot(D, cls0, a).level - skillSpot(D, cls0, b).level));
+  for (let g = 0; g < 80 && pointsLeft(D, char) > 0; g++) {
     const fresh = actives.find(s => !(char.dm.ranks[s] > 0) && rankUp(rules, D, char, s).ok);
     if (fresh) continue;
-    if (!rankUp(rules, D, char, starter).ok && !actives.some(s => rankUp(rules, D, char, s).ok)) break;
+    if (attrs !== 'main' && (char.dm.ranks[starter] || 0) >= 8 && g % 2 === 0) {
+      const low = [...passives].sort((a, b) => (char.dm.ranks[a] || 0) - (char.dm.ranks[b] || 0));
+      if (low.some(s => rankUp(rules, D, char, s).ok)) continue;
+    }
+    if (!rankUp(rules, D, char, starter).ok && !actives.some(s => rankUp(rules, D, char, s).ok) && !passives.some(s => rankUp(rules, D, char, s).ok)) break;
   }
   // gear: a magic piece the class wants in every open slot, at the hero's level (round D8, the depths: `gearLevel` /
   // `rarity` for what a player has by a depth — its item level may pass the cap, asking at most `reqIlvl`)
@@ -105,7 +123,12 @@ export function playerInput(w, u, { dodge, ranged }) {
     inp.move = { x: ax, z: az }; inp.attack = false;
     if (nd < (near.reach || 2.2) + 1.2 && !u.dash) { inp.dodge = true; inp.cast = null; return inp; }   // a roll out of its reach (the stamina bar says when)
     if (inp.cast && !(castRow(w.rules, u.char, inp.cast.spell)?.cast > 0)) return inp;   // an instant one still goes
-    inp.cast = null; return inp;
+    // (round D8b) backing off, a player fires what needs no casting time: a nova round them, a blast, a blink — the old sim
+    // cast nothing while a blade was near, so a mage spent whole fights walking backwards
+    const inst = (u.char.bar || []).map(id => castRow(w.rules, u.char, id)).filter(r => r?.mult && !(r.cast > 0) && !castRefusal(w, u, r.id) && ((r.radius && nd <= r.radius) || (r.range && nd <= r.range) || (!r.radius && !r.range && nd <= (near.reach || 2.2) + 3)))
+      .sort((a, b) => (b.mult || 0) - (a.mult || 0));
+    inp.cast = inst[0] ? { spell: inst[0].id, at: [near.x, 0, near.z], held: false } : null;
+    return inp;
   }
   inp.move = d > 12 ? { x: (t.x - u.x) / d, z: (t.z - u.z) / d } : null;
   if (!inp.cast) {

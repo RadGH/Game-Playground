@@ -97,6 +97,11 @@ for (const dev of devs) {
     check(r, end.cleared && end.drops >= 3 && end.st.phase === 'done', `beaten in ${end.st.seconds} s: ${end.drops} drops on the floor`);
     check(r, end.rec.best === 4 && end.rec.times[3] != null, `the record: best still 4, depth 3's time kept (${end.rec.times[3]} s)`);
     check(r, end.deeper && end.out, 'Go deeper and Return to Millbridge');
+    // (round D8b) the two buttons never sit over the skill bar, the draught or the experience bar (nor the phone's sticks)
+    const lap = await page.evaluate(() => { const r = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const btns = [...document.querySelectorAll('.dm-leave .dm-btn')].filter(b => !b.hidden).map(r), under = [...document.querySelectorAll('.dm-skills, .dm-potion, .dm-xp, .dm-stick, .dm-tb')].filter(e => e.offsetParent).map(r);
+      return btns.some(b => under.some(u => hit(b, u))); });
+    check(r, !lap, 'the buttons keep off the skill bar, the draught, the experience bar and the sticks');
     await shot('07-guardian-beaten');
     await tap('.dm-deeper');
     await page.waitForFunction(() => window.gameEye.state().play?.deep?.depth === 4 && window.deepmark.play?.started(), null, { timeout: 300000 });

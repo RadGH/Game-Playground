@@ -50,7 +50,7 @@ const devAct = (p, a) => p.evaluate(a => window.deepmark.party.net.send({ t: 'de
 try {
   const A = await pageOf('desktop'), B = await pageOf('phone');
   // each makes a hero (solo into Millbridge once: the hero is saved), then A goes to the title → Play with friends
-  await A.goto(`${BASE}?go=town&cls=warrior&town=7&lvl=3`); await play(A, 'town');
+  await A.goto(`${BASE}?go=town&cls=warrior&town=7&lvl=3&open=1&best=2`); await play(A, 'town');   // (D8b: A is past the act, depths 1-2 behind)
   await B.goto(`${BASE}?go=town&cls=mage&town=11&lvl=3`); await play(B, 'town');
   await A.goto(BASE);
   await A.waitForSelector('[data-act=together]');
@@ -144,6 +144,37 @@ try {
   await A.evaluate(() => window.deepmark.toTown('left', { asked: true }));
   await play(A, 'town'); await play(B, 'town');
   check((await st(B)).play.kind === 'town', 'the leader took everyone back to Millbridge');
+  // (round D8b) the Endless Deep together: the leader picks depth 1, both go down into the same depth with one bar; the bar
+  // fills, the guardian rises on both pages, falls, and each page is sent its own reward and notes the depth on its hero
+  await A.evaluate(() => window.deepmark.enterDeep(1));
+  await play(A, 'dungeon'); await play(B, 'dungeon');
+  const pa = await st(A), pb = await st(B);
+  check(pa.play.deep?.depth === 1 && pb.play.deep?.depth === 1 && pa.play.seed === pb.play.seed && pa.play.name === pb.play.name, `both in the same depth (${pb.play.name}, seed ${pb.play.seed})`);
+  check(pa.play.deep.goal === pb.play.deep.goal && pa.play.deep.goal > 0, `one bar for the party (goal ${pb.play.deep.goal})`);
+  await shot(A, '07-depth'); await shot(B, '07-depth');
+  for (const p of [A, B]) await p.evaluate(() => { window.__drops = []; });
+  await devAct(A, 'safe'); await devAct(B, 'safe');
+  await devAct(B, 'fill');
+  await A.waitForFunction(() => window.gameEye.state().play.deep?.phase === 'guardian', null, { timeout: 20000 }).catch(() => {});
+  await B.waitForFunction(() => window.gameEye.state().play.deep?.phase === 'guardian', null, { timeout: 20000 }).catch(() => {});
+  const ga = await st(A), gb = await st(B);
+  check(ga.play.deep?.phase === 'guardian' && gb.play.deep?.phase === 'guardian' && ga.play.deep.guardian?.name === gb.play.deep.guardian?.name, `B's kills filled the bar: ${gb.play.deep?.guardian?.name} rose on both pages`);
+  await A.waitForFunction(() => !document.querySelector('.dm-bossbar').hidden, null, { timeout: 15000 }).catch(() => {});
+  check(await A.evaluate(() => !document.querySelector('.dm-bossbar').hidden), "its boss bar on the leader's page");
+  await shot(A, '08-guardian'); await shot(B, '08-guardian');
+  await devAct(A, 'guardian'); await A.waitForTimeout(400); await devAct(A, 'safe'); await devAct(B, 'safe');
+  await A.evaluate(() => { const Pl = window.deepmark.play; const g = [...Pl.world.units.values()].find(u => u.kind === 'monster' && u.rank === 'boss' && u.alive) || [...Pl.S.units.values()].find(u => u.info.rank === 'boss'); if (g) { Pl.input.followTarget = g.id; Pl.S.target = g.id; } });
+  await A.waitForFunction(() => window.gameEye.state().play.deep?.done, null, { timeout: 30000 }).catch(() => {});
+  await B.waitForFunction(() => window.gameEye.state().play.deep?.done, null, { timeout: 30000 }).catch(() => {});
+  const ea = await A.evaluate(() => ({ st: window.gameEye.state().play.deep, best: window.deepmark.play.char.dm.deep?.best, boss: window.__drops.length })), eb = await B.evaluate(() => ({ st: window.gameEye.state().play.deep, best: window.deepmark.play.char.dm.deep?.best, drops: window.deepmark.play.drops.count() }));
+  check(ea.st?.done && eb.st?.done, `the guardian fell for both (${eb.st?.seconds} s)`);
+  check(eb.best >= 1 && ea.best >= 2, `each hero noted it (A best ${ea.best}, B best ${eb.best})`);
+  check(eb.drops > 0, `B found its own reward on the floor (${eb.drops} drops)`);
+  check(await A.evaluate(() => !document.querySelector('.dm-deeper').hidden), 'Go deeper for the leader');
+  await shot(A, '09-guardian-down'); await shot(B, '09-guardian-down');
+  await A.evaluate(() => window.deepmark.toTown('cleared'));
+  await play(A, 'town'); await play(B, 'town');
+  check((await st(B)).play.kind === 'town', 'the leader took everyone back up from the deep');
   // B leaves the party: back to their own Millbridge, alone
   await B.evaluate(() => { window.deepmark.party.net.leave(); });
   await B.waitForTimeout(300);

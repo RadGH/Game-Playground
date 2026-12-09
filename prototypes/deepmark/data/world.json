@@ -208,19 +208,19 @@
   "overCap": 2,
   "statLevel": 10,
   "heroGrowth": {
-   "hp": 1.12,
-   "dmg": 1.12,
+   "hp": 1.16,
+   "dmg": 1.14,
    "xp": 1.09
   },
   "perDepth": {
    "level": 1,
    "ilvl": 1,
-   "hp": 0.015,
-   "dmg": 0.01
+   "hp": 0.03,
+   "dmg": 0.02
   },
   "pastCap": {
-   "hp": 0.1,
-   "dmg": 0.08
+   "hp": 0.08,
+   "dmg": 0.06
   },
   "templates": [
    "cellars",

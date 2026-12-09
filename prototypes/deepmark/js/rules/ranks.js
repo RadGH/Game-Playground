@@ -215,6 +215,9 @@ export function installRankLayer(rules, D) {
     if (hard < 1) return row;                       // a shape's own ability, a summon's: Oathwild's numbers
     const plus = effectiveRank(D, char, spellId) - hard;
     rankRow(D, row, hard + plus);
+    // (round D8b) a few-big-spells class keeps up with the fast hitters as levels and gear grow (ranks.json levelPower)
+    const LP = R(D).levelPower, k = LP?.classes?.[char.dm.cls] || 0, lv = (char.level || 1) - (LP?.fromLevel ?? 10);
+    if (k && lv > 0 && row.mult) scalePower(row, 1 + k * lv);
     row.dmRank = { hard, plus, rank: hard + plus };
     return row;
   };

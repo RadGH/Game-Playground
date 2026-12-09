@@ -21,13 +21,13 @@ import { castRow } from '../../oathwild/js/rules/classes.js';
 import { expectedHero, playerInput } from './boss-sim.mjs';
 
 const purposes = JSON.parse(readFileSync(new URL('../../../dungeonkit/data/purposes.json', import.meta.url), 'utf8'));
-export const DEPTHS = [1, 11, 21, 30];
+export const DEPTHS = [1, 11, 21, 30, 40];
 
-/** What a player wears by this depth (see the top of this file). */
+/** What a player wears by this depth: magic gear at their level for the first depths, then (round D8b: one steady model, no
+ *  jump at the cap) rare gear two item levels under the depth's — the guardians drop a rare or better every run. */
 export function depthHero(rules, D, cls, depth, seed = 1) {
-  const d = depthScale(D, depth), cap = D.levels.cap;
-  const past = d.ilvl > cap;
-  return expectedHero(rules, D, cls, d.recommended, seed, past ? { gearLevel: d.ilvl - 3, rarity: 'rare', reqIlvl: d.reqIlvl } : {});
+  const d = depthScale(D, depth);
+  return expectedHero(rules, D, cls, d.recommended, seed, depth <= 5 ? {} : { gearLevel: d.ilvl - 2, rarity: 'rare', reqIlvl: d.reqIlvl });
 }
 
 /** The depth's strongest ordinary pack, as the game spawns it, round (0, 0): [{ monster, level, rank, hpK, dmgK, name, at }]. */
@@ -69,30 +69,32 @@ export function fightPack(rules, D, depth, cls, { seed = 1, dodge = 0.6, pack = 
   return { cls, depth, heroLevel: char.level, ...fight(rules, char, w, u, { dodge, limit }) };
 }
 
-export function fightGuardian(rules, D, depth, cls, { seed = 1, dodge = 0.6, limit = 300 } = {}) {
+export function fightGuardian(rules, D, depth, cls, { seed = 1, dodge = 0.6, limit = 300, guardian = null } = {}) {
   const char = depthHero(rules, D, cls, depth, seed);
   const d = depthScale(D, depth);
   const S = { deep: d, mods: modifiersOf(D, depth), walk: { walkable: () => true, standAt: (x, z) => ({ x, z }) }, sees: () => true };
   const w = createWorld(rules, { seed: seed * 7919 });
   const u = addPlayer(w, char, { at: [0, -14] });
-  const g = spawnGuardian(w, D, S, { x: 0, z: -14 }, { seed: 100 + seed });
+  const g = spawnGuardian(w, D, S, { x: 0, z: -14 }, { seed: 100 + seed, id: guardian });
   const F = runBossFight({ world: w, rules, D, walk: S.walk, bossId: g.id, heroes: () => [u], spawnAdd: addSpawner(w, D, S) });
   const r = fight(rules, char, w, u, { dodge, limit, boss: g, tick: () => F?.tick() });
   return { cls, depth, heroLevel: char.level, guardian: g.defId, guardianName: g.name, guardianHp: g.maxHp, ...r };
 }
 
-/** Every depth × every class: `fights` packs and `fights` guardians each. */
+/** Every depth × every class: `fights` packs and `fights` fights against EACH guardian (round D8b; `byGuardian` per row). */
 export async function runDeepSim({ fights = 4, depths = DEPTHS, classes = CLASS_ORDER, dodge = 0.6, booted = null } = {}) {
   const { rules, D } = booted || await bootDeepmark({ seed: 7 });
   const out = [];
+  const guardians = D.world.endless.guardians;
   for (const depth of depths) {
     const packs = Array.from({ length: fights }, (_, i) => depthPack(D, depth, 11 + (i + 1) * 53));
     for (const cls of classes) {
       const P = packs.map((pk, i) => fightPack(rules, D, depth, cls, { seed: i + 1, dodge, pack: pk }));
-      const G = Array.from({ length: fights }, (_, i) => fightGuardian(rules, D, depth, cls, { seed: i + 1, dodge }));
+      const G = guardians.flatMap(id => Array.from({ length: fights }, (_, i) => fightGuardian(rules, D, depth, cls, { seed: i + 1, dodge, guardian: id })));
+      const byGuardian = Object.fromEntries(guardians.map(id => [id, G.filter(r => r.guardian === id && r.won).length]));
       const avg = (a, k) => (a.length ? Math.round(a.reduce((s, r) => s + r[k], 0) / a.length * 10) / 10 : null);
       const gw = G.filter(r => r.won), pw = P.filter(r => r.won);
-      out.push({ depth, cls, hero: P[0].heroLevel, packWon: pw.length, guardWon: gw.length, of: fights, packSecs: avg(pw, 'seconds'), guardSecs: avg(gw, 'seconds'), packHp: avg(pw, 'hpLeft'), guardHp: avg(gw, 'hpLeft'), guardDeaths: G.filter(r => r.died).length, guardian: G[0].guardianName, guardianHp: G[0].guardianHp });
+      out.push({ depth, cls, hero: P[0].heroLevel, packWon: pw.length, guardWon: gw.length, of: fights, guardOf: G.length, byGuardian, gSecsAll: avg(G, 'seconds'), guardLost: G.filter(r => !r.won).length, packSecs: avg(pw, 'seconds'), guardSecs: avg(gw, 'seconds'), packHp: avg(pw, 'hpLeft'), guardHp: avg(gw, 'hpLeft'), guardDeaths: G.filter(r => r.died).length, guardian: G[0].guardianName, guardianHp: G[0].guardianHp });
     }
   }
   return out;
@@ -104,6 +106,38 @@ if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, '/').replace(
   let last = 0;
   for (const v of r) {
     if (v.depth !== last) { console.log(`\nDepth ${v.depth} — heroes at level ${v.hero}; guardian ${v.guardian} (${v.guardianHp} health)`); last = v.depth; }
-    console.log(' ', v.cls.padEnd(8), `pack ${v.packWon}/${v.of} ${v.packSecs ?? '-'} s ${v.packHp ?? '-'}% left`.padEnd(30), `guardian ${v.guardWon}/${v.of} ${v.guardSecs ?? '-'} s ${v.guardHp ?? '-'}% left, ${v.guardDeaths} deaths`);
+    console.log(' ', v.cls.padEnd(8), `pack ${v.packWon}/${v.of} ${v.packSecs ?? '-'} s ${v.packHp ?? '-'}% left`.padEnd(30), `guardians ${v.guardWon}/${v.guardOf} ${JSON.stringify(v.byGuardian)} ${v.guardSecs ?? '-'} s ${v.guardHp ?? '-'}% left, ${v.guardDeaths} deaths`);
   }
+}
+
+/** How hard a depth is for the whole cast (round D8b): the mean seconds a guardian fight lasts (a lost one counts its
+ *  full length) × (1 + the share of guardian fights lost) — rises as the guardian outlasts and outhits the expected hero. */
+export function difficulty(rows, depth) {
+  const R = rows.filter(v => v.depth === depth);
+  const secs = R.reduce((s, v) => s + v.gSecsAll, 0) / R.length, lost = R.reduce((s, v) => s + v.guardLost, 0) / R.reduce((s, v) => s + v.guardOf, 0);
+  return Math.round(secs * (1 + lost) * 10) / 10;
+}
+
+/**
+ * The depth's toughness against the expected hero of each class, without a fight's chances (round D8b): seconds to bring the
+ * guardian down at the hero's damage a second on a target that does not fight back, times the share of the hero's health
+ * one of its blows takes; the mean over the classes. Past the cap it must rise every depth (the shares compound faster
+ * than gear grows); before it, it may wander (the levels carry it). Every guardian, the same seeds every depth.
+ */
+export function toughness(rules, D, depth, { classes = CLASS_ORDER, seeds = [1, 2] } = {}) {
+  const d = depthScale(D, depth), out = [];
+  for (const cls of classes) for (const seed of seeds) for (const gid of D.world.endless.guardians) {
+    const char = depthHero(rules, D, cls, depth, seed);
+    const w = createWorld(rules, { seed: 9 + seed });
+    const u = addPlayer(w, char, { at: [0, -9] });
+    const S = { deep: d, mods: [], walk: { walkable: () => true, standAt: (x, z) => ({ x, z }) }, sees: () => true };
+    const g = spawnGuardian(w, D, S, { x: 0, z: -9, facing: 0 }, { seed: 100 + seed, id: gid });
+    const gHp = g.maxHp, gHit = (g.dmg[0] + g.dmg[1]) / 2;
+    g.maxHp = g.hp = 1e13; g.dmg = [0, 0]; g.speed = 0; u.safeUntil = 1e9;
+    const ranged = fromRange(rules, char, u);
+    let t = 0; while (t < 20) { step(w, 0.05, { [u.id]: playerInput(w, u, { dodge: 0, ranged }) }); t += 0.05; }
+    const dps = Math.max(1, (1e13 - g.hp) / 20);
+    out.push((gHp / dps) * (gHit / u.maxHp));
+  }
+  return Math.round(out.reduce((a, b) => a + b, 0) / out.length * 100) / 100;
 }

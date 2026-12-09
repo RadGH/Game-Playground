@@ -275,7 +275,7 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 
 /* ---------------------------------------------------------------- Millbridge (round D2): names, the smith, the reeve's rewards */
 .dm-spare { position: absolute; left: -6px; bottom: -4px; min-width: 22px; padding: 0 4px; border-radius: 8px; background: #2a1210; border: 1px solid #7d1d18; font: 700 11px/16px 'Alegreya Sans', sans-serif; color: #ffcfc8; }
-.dm-leave { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
+.dm-leave { position: absolute; left: 50%; bottom: calc(150px + var(--safe-b)); transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
 .dm-gotown, .dm-deeper { pointer-events: auto; box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 200, 110, .45); }
 .dm-deeper small { margin-left: 6px; font-weight: 600; opacity: .8; }
 .dm-gotown kbd { margin-left: 8px; padding: 0 5px; border-radius: 5px; background: rgba(0, 0, 0, .35); font: 700 12px/18px 'Alegreya Sans', sans-serif; }
@@ -314,7 +314,9 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 @media (max-width: 700px) {
   .dm-trade { grid-template-columns: minmax(0, 1fr); }
   .dm-tr-side { order: -1; }
-  .dm-leave { bottom: 220px; }
+  .dm-leave { bottom: calc(104px + var(--safe-b)); }
+  /* (D8b) a phone in touch play: the bar sits at 160 px and is ~80 px tall (skills + experience) — the buttons go above it */
+  body[data-dev=touch] .dm-leave { bottom: calc(254px + var(--safe-b)); }
   .dm-nm { font-size: 12px; } .dm-nm span { font-size: 11px; }
 }
 .dm-loading.dm-lifting { opacity: 0; transition: opacity .38s ease; pointer-events: none; }

@@ -3,7 +3,8 @@
 // (js/net/room.js sends the same moments to every player). The blows are Oathwild's own: its sim winds up each marked
 // special, draws the warning shape on the ground and lands it where the shape was (data/specials.json); this only changes
 // WHICH specials the boss uses as its health falls (data/bosses.json phases), calls in its adds round it (never on a
-// hero), steps its speed and damage, pauses it for a breath while it shouts.
+// hero; at the boss's level + the fight's `addLevel`, round D7: the deepest floor's level), steps its speed and damage, pauses it for a
+// breath while it shouts.
 //
 //   const F = runBossFight({ world, rules, D, walk, bossId, heroes: () => [units], scale, on })   → null when no designed fight
 //   on = { start(fight), phase({ n, P, say }), bar({ name, hp, max, notches, phase, n, of }), over() }
@@ -41,7 +42,7 @@ export function runBossFight({ world, rules, D, walk, bossId, heroes = () => [],
         let [x, z] = at;
         if (hs.some(h => Math.hypot(x - h.x, z - h.z) < 3.5)) { x = boss.x * 2 - x; z = boss.z * 2 - z; }
         const p = walk.standAt(x, z);
-        const u = spawnMonster(world, monster, boss.level, [p.x, p.z], { rank: 'normal', camp: boss.camp, home: [boss.x, boss.z] });
+        const u = spawnMonster(world, monster, Math.max(1, boss.level + (fight.addLevel ?? 0)), [p.x, p.z], { rank: 'normal', camp: boss.camp, home: [boss.x, boss.z] });
         if (!u) continue;
         limitReach(D, u);
         u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * scale.hp)); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * scale.dmg)));

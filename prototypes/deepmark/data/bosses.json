@@ -1,5 +1,12 @@
 {
-  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
+  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero; at the boss's level + `addLevel`, round D7: the deepest floor's own level). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
+  "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds.",
+  "tune": {
+    "deep_troll": { "hp": 1, "dmg": 0.3 },
+    "mire_lord": { "hp": 0.85, "dmg": 0.2 },
+    "quarry_king": { "hp": 1, "dmg": 0.4 },
+    "keep_lord": { "hp": 0.45, "dmg": 0.15 }
+  },
   "monsters": {
     "keep_lord": {
       "name": "Lord Hadric the Oathless",
@@ -30,6 +37,7 @@
     "keep_lord": {
       "act": "act1",
       "addRing": 7,
+      "addLevel": -2,
       "pause": 1.6,
       "phases": [
         {
@@ -50,7 +58,7 @@
           "speed": 1.05,
           "dmg": 1.05,
           "say": "Rise! Your oaths to me are not done!",
-          "adds": [["skeleton_warrior", 2], ["skeleton_archer", 1]]
+          "adds": [["skeleton_warrior", 1], ["skeleton_archer", 1]]
         },
         {
           "from": 0.33,
@@ -72,6 +80,7 @@
     "mire_lord": {
       "act": "act1",
       "addRing": 6.5,
+      "addLevel": -1,
       "pause": 1.5,
       "phases": [
         {
@@ -92,7 +101,7 @@
           "speed": 1.08,
           "dmg": 1.08,
           "say": "Up from the black water! Hold them!",
-          "adds": [["zombie", 2], ["drowned_brute", 1]]
+          "adds": [["zombie", 2]]
         }
       ],
       "loot": {
@@ -104,6 +113,7 @@
     "quarry_king": {
       "act": "act1",
       "addRing": 7,
+      "addLevel": -1,
       "pause": 1.5,
       "phases": [
         {

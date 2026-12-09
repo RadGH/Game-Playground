@@ -1,0 +1,40 @@
+{
+ "label": "run",
+ "at": "2026-12-09T00:50:18.863Z",
+ "runs": {
+  "desktop": {
+   "frames": 1180,
+   "worst": 133,
+   "over250": 0,
+   "over100": 2,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 40,
+    "ms": 2107.8000000715256,
+    "last": 8.7,
+    "max": 506.2
+   },
+   "loadSeconds": 48.9,
+   "errors": [],
+   "start": "town"
+  },
+  "phone": {
+   "frames": 1188,
+   "worst": 117,
+   "over250": 0,
+   "over100": 1,
+   "median": 16.7,
+   "hitEarly": 0,
+   "portraits": {
+    "renders": 40,
+    "ms": 2015.5000001192093,
+    "last": 9,
+    "max": 485.2
+   },
+   "loadSeconds": 45.3,
+   "errors": [],
+   "start": "town"
+  }
+ }
+}

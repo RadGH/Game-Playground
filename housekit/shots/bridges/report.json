@@ -1,0 +1,2328 @@
+{
+ "errors": [],
+ "report": {
+  "desktop-row-8m": [
+   {
+    "kind": "wood",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 964,
+    "parts": 39,
+    "boxes": 22,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "stone",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 520,
+    "parts": 21,
+    "boxes": 14,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "covered",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 968,
+    "parts": 30,
+    "boxes": 16,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "trestle",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 1292,
+    "parts": 75,
+    "boxes": 22,
+    "arches": null,
+    "ends": [
+     6,
+     6
+    ]
+   },
+   {
+    "kind": "footbridge",
+    "span": 8,
+    "width": 1.5,
+    "triangles": 1436,
+    "parts": 63,
+    "boxes": 18,
+    "arches": null,
+    "ends": [
+     1.1,
+     1.1
+    ]
+   },
+   {
+    "kind": "stepping",
+    "span": 8,
+    "width": 1,
+    "triangles": 280,
+    "parts": 10,
+    "boxes": 0,
+    "arches": null,
+    "ends": [
+     0.166,
+     0.166
+    ]
+   },
+   {
+    "kind": "ford",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 260,
+    "parts": 9,
+    "boxes": 8,
+    "arches": null,
+    "ends": [
+     0.181,
+     0.181
+    ]
+   },
+   {
+    "kind": "viaduct",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1040,
+    "parts": 9,
+    "boxes": 43,
+    "arches": 2,
+    "ends": [
+     9,
+     9
+    ]
+   },
+   {
+    "kind": "humpback",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 572,
+    "parts": 7,
+    "boxes": 14,
+    "arches": 1,
+    "ends": [
+     1.2,
+     1.2
+    ]
+   },
+   {
+    "kind": "drawbridge",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 196,
+    "parts": 11,
+    "boxes": 3,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "culvert",
+    "span": 7,
+    "width": 5.6,
+    "triangles": 416,
+    "parts": 5,
+    "boxes": 12,
+    "arches": 1,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "flat-timber",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 692,
+    "parts": 25,
+    "boxes": 18,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 8,
+    "width": 5.6,
+    "triangles": 484,
+    "parts": 17,
+    "boxes": 21,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 1372,
+    "parts": 19,
+    "boxes": 30,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 10,
+    "width": 8,
+    "triangles": 1004,
+    "parts": 21,
+    "boxes": 18,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-row-20m": [
+   {
+    "kind": "wood",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1992,
+    "parts": 68,
+    "boxes": 48,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "stone",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 932,
+    "parts": 21,
+    "boxes": 34,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "covered",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 2156,
+    "parts": 41,
+    "boxes": 37,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 2828,
+    "parts": 147,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     6,
+     6
+    ]
+   },
+   {
+    "kind": "footbridge",
+    "span": 18,
+    "width": 1.5,
+    "triangles": 3156,
+    "parts": 137,
+    "boxes": 34,
+    "arches": null,
+    "ends": [
+     1.1,
+     1.1
+    ]
+   },
+   {
+    "kind": "stepping",
+    "span": 10,
+    "width": 1,
+    "triangles": 364,
+    "parts": 13,
+    "boxes": 0,
+    "arches": null,
+    "ends": [
+     0.166,
+     0.166
+    ]
+   },
+   {
+    "kind": "ford",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 404,
+    "parts": 13,
+    "boxes": 12,
+    "arches": null,
+    "ends": [
+     0.181,
+     0.181
+    ]
+   },
+   {
+    "kind": "viaduct",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1040,
+    "parts": 9,
+    "boxes": 43,
+    "arches": 2,
+    "ends": [
+     9,
+     9
+    ]
+   },
+   {
+    "kind": "humpback",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 860,
+    "parts": 7,
+    "boxes": 28,
+    "arches": 1,
+    "ends": [
+     1.2,
+     1.2
+    ]
+   },
+   {
+    "kind": "drawbridge",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 244,
+    "parts": 11,
+    "boxes": 3,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "culvert",
+    "span": 7,
+    "width": 5.6,
+    "triangles": 416,
+    "parts": 5,
+    "boxes": 12,
+    "arches": 1,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1012,
+    "parts": 21,
+    "boxes": 43,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1588,
+    "parts": 19,
+    "boxes": 40,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 20,
+    "width": 8,
+    "triangles": 1524,
+    "parts": 21,
+    "boxes": 34,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-row-40m": [
+   {
+    "kind": "wood",
+    "span": 30,
+    "width": 5.6,
+    "triangles": 2884,
+    "parts": 95,
+    "boxes": 70,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "stone",
+    "span": 34,
+    "width": 5.6,
+    "triangles": 1468,
+    "parts": 21,
+    "boxes": 58,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "covered",
+    "span": 30,
+    "width": 5.6,
+    "triangles": 3168,
+    "parts": 52,
+    "boxes": 54,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "trestle",
+    "span": 40,
+    "width": 5.6,
+    "triangles": 5292,
+    "parts": 259,
+    "boxes": 96,
+    "arches": null,
+    "ends": [
+     6,
+     6
+    ]
+   },
+   {
+    "kind": "footbridge",
+    "span": 18,
+    "width": 1.5,
+    "triangles": 3156,
+    "parts": 137,
+    "boxes": 34,
+    "arches": null,
+    "ends": [
+     1.1,
+     1.1
+    ]
+   },
+   {
+    "kind": "stepping",
+    "span": 10,
+    "width": 1,
+    "triangles": 364,
+    "parts": 13,
+    "boxes": 0,
+    "arches": null,
+    "ends": [
+     0.166,
+     0.166
+    ]
+   },
+   {
+    "kind": "ford",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 404,
+    "parts": 13,
+    "boxes": 12,
+    "arches": null,
+    "ends": [
+     0.181,
+     0.181
+    ]
+   },
+   {
+    "kind": "viaduct",
+    "span": 40,
+    "width": 5.6,
+    "triangles": 1800,
+    "parts": 17,
+    "boxes": 77,
+    "arches": 4,
+    "ends": [
+     9,
+     9
+    ]
+   },
+   {
+    "kind": "humpback",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 860,
+    "parts": 7,
+    "boxes": 28,
+    "arches": 1,
+    "ends": [
+     1.2,
+     1.2
+    ]
+   },
+   {
+    "kind": "drawbridge",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 244,
+    "parts": 11,
+    "boxes": 3,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "culvert",
+    "span": 7,
+    "width": 5.6,
+    "triangles": 416,
+    "parts": 5,
+    "boxes": 12,
+    "arches": 1,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 40,
+    "width": 5.6,
+    "triangles": 2764,
+    "parts": 15,
+    "boxes": 68,
+    "arches": 5,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 40,
+    "width": 5.6,
+    "triangles": 4200,
+    "parts": 142,
+    "boxes": 94,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 40,
+    "width": 8,
+    "triangles": 3340,
+    "parts": 45,
+    "boxes": 74,
+    "arches": 3,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-row-60m": [
+   {
+    "kind": "wood",
+    "span": 30,
+    "width": 5.6,
+    "triangles": 2884,
+    "parts": 95,
+    "boxes": 70,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "stone",
+    "span": 34,
+    "width": 5.6,
+    "triangles": 1468,
+    "parts": 21,
+    "boxes": 58,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "covered",
+    "span": 30,
+    "width": 5.6,
+    "triangles": 3168,
+    "parts": 52,
+    "boxes": 54,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "trestle",
+    "span": 40,
+    "width": 5.6,
+    "triangles": 5292,
+    "parts": 259,
+    "boxes": 96,
+    "arches": null,
+    "ends": [
+     6,
+     6
+    ]
+   },
+   {
+    "kind": "footbridge",
+    "span": 18,
+    "width": 1.5,
+    "triangles": 3156,
+    "parts": 137,
+    "boxes": 34,
+    "arches": null,
+    "ends": [
+     1.1,
+     1.1
+    ]
+   },
+   {
+    "kind": "stepping",
+    "span": 10,
+    "width": 1,
+    "triangles": 364,
+    "parts": 13,
+    "boxes": 0,
+    "arches": null,
+    "ends": [
+     0.166,
+     0.166
+    ]
+   },
+   {
+    "kind": "ford",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 404,
+    "parts": 13,
+    "boxes": 12,
+    "arches": null,
+    "ends": [
+     0.181,
+     0.181
+    ]
+   },
+   {
+    "kind": "viaduct",
+    "span": 60,
+    "width": 5.6,
+    "triangles": 2704,
+    "parts": 25,
+    "boxes": 115,
+    "arches": 6,
+    "ends": [
+     9,
+     9
+    ]
+   },
+   {
+    "kind": "humpback",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 860,
+    "parts": 7,
+    "boxes": 28,
+    "arches": 1,
+    "ends": [
+     1.2,
+     1.2
+    ]
+   },
+   {
+    "kind": "drawbridge",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 244,
+    "parts": 11,
+    "boxes": 3,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "culvert",
+    "span": 7,
+    "width": 5.6,
+    "triangles": 416,
+    "parts": 5,
+    "boxes": 12,
+    "arches": 1,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 60,
+    "width": 5.6,
+    "triangles": 3484,
+    "parts": 15,
+    "boxes": 100,
+    "arches": 5,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 60,
+    "width": 5.6,
+    "triangles": 6260,
+    "parts": 207,
+    "boxes": 138,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 60,
+    "width": 8,
+    "triangles": 4672,
+    "parts": 45,
+    "boxes": 100,
+    "arches": 4,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-flat-timber-6m": [
+   {
+    "kind": "flat-timber",
+    "span": 6,
+    "width": 4.1,
+    "triangles": 556,
+    "parts": 23,
+    "boxes": 14,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 6,
+    "width": 4.2,
+    "triangles": 380,
+    "parts": 15,
+    "boxes": 16,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 14,
+    "width": 5.2,
+    "triangles": 1372,
+    "parts": 19,
+    "boxes": 30,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 4.2,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 10,
+    "width": 8,
+    "triangles": 1004,
+    "parts": 21,
+    "boxes": 18,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-flat-timber-12m": [
+   {
+    "kind": "flat-timber",
+    "span": 12,
+    "width": 4.1,
+    "triangles": 1036,
+    "parts": 35,
+    "boxes": 26,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 12,
+    "width": 4.2,
+    "triangles": 644,
+    "parts": 17,
+    "boxes": 27,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 14,
+    "width": 5.2,
+    "triangles": 1372,
+    "parts": 19,
+    "boxes": 30,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 4.2,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 12,
+    "width": 8,
+    "triangles": 1108,
+    "parts": 21,
+    "boxes": 20,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-flat-stone-10m": [
+   {
+    "kind": "flat-timber",
+    "span": 10,
+    "width": 5.6,
+    "triangles": 876,
+    "parts": 31,
+    "boxes": 24,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 10,
+    "width": 5.6,
+    "triangles": 564,
+    "parts": 17,
+    "boxes": 25,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 1372,
+    "parts": 19,
+    "boxes": 30,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 10,
+    "width": 8,
+    "triangles": 1004,
+    "parts": 21,
+    "boxes": 18,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-flat-stone-20m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1012,
+    "parts": 21,
+    "boxes": 43,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1588,
+    "parts": 19,
+    "boxes": 40,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 20,
+    "width": 8,
+    "triangles": 1524,
+    "parts": 21,
+    "boxes": 34,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-multi-arch-20m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1012,
+    "parts": 21,
+    "boxes": 43,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1588,
+    "parts": 19,
+    "boxes": 40,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 20,
+    "width": 8,
+    "triangles": 1524,
+    "parts": 21,
+    "boxes": 34,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-multi-arch-36m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 36,
+    "width": 5.6,
+    "triangles": 2360,
+    "parts": 13,
+    "boxes": 60,
+    "arches": 4,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 36,
+    "width": 5.6,
+    "triangles": 3716,
+    "parts": 123,
+    "boxes": 82,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 36,
+    "width": 8,
+    "triangles": 3132,
+    "parts": 45,
+    "boxes": 66,
+    "arches": 3,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-multi-arch-60m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 60,
+    "width": 5.6,
+    "triangles": 3484,
+    "parts": 15,
+    "boxes": 100,
+    "arches": 5,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 60,
+    "width": 5.6,
+    "triangles": 6260,
+    "parts": 207,
+    "boxes": 138,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 60,
+    "width": 8,
+    "triangles": 4672,
+    "parts": 45,
+    "boxes": 100,
+    "arches": 4,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-long-trestle-24m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1668,
+    "parts": 11,
+    "boxes": 40,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 2444,
+    "parts": 81,
+    "boxes": 54,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 24,
+    "width": 8,
+    "triangles": 2120,
+    "parts": 33,
+    "boxes": 43,
+    "arches": 2,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-long-trestle-44m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 44,
+    "width": 5.6,
+    "triangles": 2908,
+    "parts": 15,
+    "boxes": 74,
+    "arches": 5,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 44,
+    "width": 5.6,
+    "triangles": 4504,
+    "parts": 146,
+    "boxes": 100,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 44,
+    "width": 8,
+    "triangles": 3484,
+    "parts": 37,
+    "boxes": 74,
+    "arches": 3,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-long-trestle-70m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 60,
+    "width": 5.6,
+    "triangles": 3484,
+    "parts": 15,
+    "boxes": 100,
+    "arches": 5,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 60,
+    "width": 5.6,
+    "triangles": 6260,
+    "parts": 207,
+    "boxes": 138,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 60,
+    "width": 8,
+    "triangles": 4672,
+    "parts": 45,
+    "boxes": 100,
+    "arches": 4,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-wide-road-14m": [
+   {
+    "kind": "flat-timber",
+    "span": 14,
+    "width": 7.6,
+    "triangles": 1220,
+    "parts": 41,
+    "boxes": 32,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 14,
+    "width": 7.6,
+    "triangles": 748,
+    "parts": 19,
+    "boxes": 32,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 14,
+    "width": 7.6,
+    "triangles": 1372,
+    "parts": 19,
+    "boxes": 30,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 7.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 14,
+    "width": 8,
+    "triangles": 1212,
+    "parts": 21,
+    "boxes": 24,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-wide-road-30m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 7.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 7.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 30,
+    "width": 7.6,
+    "triangles": 2240,
+    "parts": 25,
+    "boxes": 59,
+    "arches": 4,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 30,
+    "width": 7.6,
+    "triangles": 3080,
+    "parts": 102,
+    "boxes": 68,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 30,
+    "width": 8,
+    "triangles": 2400,
+    "parts": 29,
+    "boxes": 50,
+    "arches": 2,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-wide-road-56m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 7.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 7.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 56,
+    "width": 7.6,
+    "triangles": 3340,
+    "parts": 15,
+    "boxes": 94,
+    "arches": 5,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 56,
+    "width": 7.6,
+    "triangles": 5776,
+    "parts": 188,
+    "boxes": 128,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 56,
+    "width": 8,
+    "triangles": 4496,
+    "parts": 49,
+    "boxes": 97,
+    "arches": 4,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "desktop-wide-road-30m-far": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 7.6,
+    "triangles": 1056,
+    "parts": 38,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 7.6,
+    "triangles": 1148,
+    "parts": 19,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 30,
+    "width": 7.6,
+    "triangles": 1392,
+    "parts": 11,
+    "boxes": 59,
+    "arches": 4,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 30,
+    "width": 7.6,
+    "triangles": 2112,
+    "parts": 60,
+    "boxes": 68,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 30,
+    "width": 8,
+    "triangles": 1712,
+    "parts": 7,
+    "boxes": 50,
+    "arches": 2,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "phone-row-20m": [
+   {
+    "kind": "wood",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1992,
+    "parts": 68,
+    "boxes": 48,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "stone",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 932,
+    "parts": 21,
+    "boxes": 34,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "covered",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 2156,
+    "parts": 41,
+    "boxes": 37,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 2828,
+    "parts": 147,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     6,
+     6
+    ]
+   },
+   {
+    "kind": "footbridge",
+    "span": 18,
+    "width": 1.5,
+    "triangles": 3156,
+    "parts": 137,
+    "boxes": 34,
+    "arches": null,
+    "ends": [
+     1.1,
+     1.1
+    ]
+   },
+   {
+    "kind": "stepping",
+    "span": 10,
+    "width": 1,
+    "triangles": 364,
+    "parts": 13,
+    "boxes": 0,
+    "arches": null,
+    "ends": [
+     0.166,
+     0.166
+    ]
+   },
+   {
+    "kind": "ford",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 404,
+    "parts": 13,
+    "boxes": 12,
+    "arches": null,
+    "ends": [
+     0.181,
+     0.181
+    ]
+   },
+   {
+    "kind": "viaduct",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1040,
+    "parts": 9,
+    "boxes": 43,
+    "arches": 2,
+    "ends": [
+     9,
+     9
+    ]
+   },
+   {
+    "kind": "humpback",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 860,
+    "parts": 7,
+    "boxes": 28,
+    "arches": 1,
+    "ends": [
+     1.2,
+     1.2
+    ]
+   },
+   {
+    "kind": "drawbridge",
+    "span": 14,
+    "width": 5.6,
+    "triangles": 244,
+    "parts": 11,
+    "boxes": 3,
+    "arches": null,
+    "ends": [
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "kind": "culvert",
+    "span": 7,
+    "width": 5.6,
+    "triangles": 416,
+    "parts": 5,
+    "boxes": 12,
+    "arches": 1,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1012,
+    "parts": 21,
+    "boxes": 43,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1588,
+    "parts": 19,
+    "boxes": 40,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 20,
+    "width": 8,
+    "triangles": 1524,
+    "parts": 21,
+    "boxes": 34,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "phone-flat-timber-12m": [
+   {
+    "kind": "flat-timber",
+    "span": 12,
+    "width": 4.1,
+    "triangles": 1036,
+    "parts": 35,
+    "boxes": 26,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 12,
+    "width": 4.2,
+    "triangles": 644,
+    "parts": 17,
+    "boxes": 27,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 14,
+    "width": 5.2,
+    "triangles": 1372,
+    "parts": 19,
+    "boxes": 30,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 4.2,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 12,
+    "width": 8,
+    "triangles": 1108,
+    "parts": 21,
+    "boxes": 20,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "phone-flat-stone-20m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1012,
+    "parts": 21,
+    "boxes": 43,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1588,
+    "parts": 19,
+    "boxes": 40,
+    "arches": 3,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 20,
+    "width": 5.6,
+    "triangles": 1960,
+    "parts": 62,
+    "boxes": 44,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 20,
+    "width": 8,
+    "triangles": 1524,
+    "parts": 21,
+    "boxes": 34,
+    "arches": 1,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "phone-multi-arch-36m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 36,
+    "width": 5.6,
+    "triangles": 2360,
+    "parts": 13,
+    "boxes": 60,
+    "arches": 4,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 36,
+    "width": 5.6,
+    "triangles": 3716,
+    "parts": 123,
+    "boxes": 82,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 36,
+    "width": 8,
+    "triangles": 3132,
+    "parts": 45,
+    "boxes": 66,
+    "arches": 3,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "phone-long-trestle-44m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 5.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 5.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 44,
+    "width": 5.6,
+    "triangles": 2908,
+    "parts": 15,
+    "boxes": 74,
+    "arches": 5,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 44,
+    "width": 5.6,
+    "triangles": 4504,
+    "parts": 146,
+    "boxes": 100,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 44,
+    "width": 8,
+    "triangles": 3484,
+    "parts": 37,
+    "boxes": 74,
+    "arches": 3,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ],
+  "phone-wide-road-30m": [
+   {
+    "kind": "flat-timber",
+    "span": 16,
+    "width": 7.6,
+    "triangles": 1356,
+    "parts": 43,
+    "boxes": 36,
+    "arches": null,
+    "ends": [
+     1.3,
+     1.3
+    ]
+   },
+   {
+    "kind": "flat-stone",
+    "span": 24,
+    "width": 7.6,
+    "triangles": 1196,
+    "parts": 23,
+    "boxes": 50,
+    "arches": null,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "multi-arch",
+    "span": 30,
+    "width": 7.6,
+    "triangles": 2240,
+    "parts": 25,
+    "boxes": 59,
+    "arches": 4,
+    "ends": [
+     1.8,
+     1.8
+    ]
+   },
+   {
+    "kind": "long-trestle",
+    "span": 30,
+    "width": 7.6,
+    "triangles": 3080,
+    "parts": 102,
+    "boxes": 68,
+    "arches": null,
+    "ends": [
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "kind": "wide-road",
+    "span": 30,
+    "width": 8,
+    "triangles": 2400,
+    "parts": 29,
+    "boxes": 50,
+    "arches": 2,
+    "ends": [
+     2,
+     2
+    ]
+   }
+  ]
+ }
+}

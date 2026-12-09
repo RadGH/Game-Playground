@@ -20,13 +20,24 @@ const r2 = v => Math.round(v * 100) / 100;
 export const CULTURE_BUILD = { 'timber-village': 'timber', 'forest-hold': 'timber', 'fishing-hamlet': 'timber', 'stone-town': 'stone', 'market-town': 'stone', 'vale-town': 'stone', 'southern-coast': 'stone' };
 /** Deck over water at the middle (m), hump of the deck line (m) — for the kit's kinds (wood / stone: data/styles.json). */
 export const CROSS = {
-  clear: { footbridge: 0.8, wood: 1.3, covered: 1.4, trestle: 1.3, stone: 1.7, humpback: 1.5, viaduct: 2.2, culvert: 1.3, drawbridge: 0.6 },
+  clear: { footbridge: 0.8, wood: 1.3, covered: 1.4, trestle: 1.3, stone: 1.7, humpback: 1.5, viaduct: 2.2, culvert: 1.3, drawbridge: 0.6,
+    'flat-timber': 1.1, 'flat-stone': 1.5, 'long-trestle': 1.5,
+    'multi-arch': 2.65, 'wide-road': 2.3 },   // (with their humps: the deck ends stand where a viaduct's / a stone bridge's did, and the arches stay tall)
   hump: { wood: 0.25, stone: 0.9 },
+  // the flat-deck and wide-span kinds (2026-12-08): when the chooser takes them (spans in metres, dry bank to dry bank)
+  span: {
+    flatTimber: 12,        // a track over a short span (too deep to ford, wider than a culvert): a plain flat plank bridge
+    longTimber: 30,        // a track, or a road near a timber town, longer than this: a long trestle-and-beam bridge
+    multiArch: 22,         // a road near a stone town longer than this: a multi-arch stone bridge (3-5 arches)
+    wideMax: 64,           // the multi-arch / long timber / wide road reach; longer (or high banks) → a viaduct
+    flatStoneRise: 1.5,    // a road near a stone town over a short span whose banks already stand this high: a flat stone bridge
+  },
   margin: { dry: 2.5, wet: 1.2 },   // the bridge ends this far past the water's edge on dry bank
   maxSide: 70,                       // look at most this far along the road for a bank
   merge: 12,                         // two crossings of one road closer than this (between spans) become one bridge
 };
-const humpOf = (kind, L) => kind === 'humpback' ? Math.min(BRIDGE_KINDS.humpback.arch, L * 0.12) : kind === 'footbridge' ? -BRIDGE_KINDS.footbridge.sag : CROSS.hump[kind] ?? BRIDGE_KINDS[kind]?.arch ?? 0;
+const humpOf = (kind, L) => kind === 'humpback' ? Math.min(BRIDGE_KINDS.humpback.arch, L * 0.12) : kind === 'footbridge' ? -BRIDGE_KINDS.footbridge.sag
+  : kind === 'multi-arch' ? Math.min(BRIDGE_KINDS[kind].arch, L * 0.025) : kind === 'wide-road' ? Math.min(BRIDGE_KINDS[kind].arch, L * 0.02) : CROSS.hump[kind] ?? BRIDGE_KINDS[kind]?.arch ?? 0;
 
 /** Every place a road line meets a water line. */
 export function findCrossings(roads, waters) {
@@ -61,18 +72,23 @@ export function chooseCrossing({ width, depth, tier, culture = null, moat = fals
     if (span <= 18) return pick('footbridge', 'A footpath over water too deep to step across: a plank footbridge with rope hand-lines.');
     return pick('wood', 'A footpath over a wide river: a plain timber bridge.');
   }
+  const P = CROSS.span;
   if (tier === 'track') {
     if (depth <= RIVER.ford.depth && width <= RIVER.ford.width && rise < 3) return pick('ford', `A farm track over water under ${RIVER.ford.depth} m deep: carts wade it on a paved ford.`);
     if (width <= 3.2) return pick('culvert', 'A narrow stream: the track runs over it on a culvert.');
     if (rise >= 4) return pick('trestle', 'A track high over the water: a timber trestle reaches down to the bed.');
+    if (span > P.longTimber) return pick('long-trestle', `A track over a ${span.toFixed(0)} m span: a long, level timber bridge on pile piers.`);
+    if (span <= P.flatTimber) return pick('flat-timber', `A track over a short span (${span.toFixed(0)} m), too deep to ford: a plain flat plank bridge with square rails.`);
     return pick('wood', 'A track over water too deep to ford: a timber bridge on trestle bents.');
   }
   // roads and highways: carts both ways, built to last
   if (width <= 3.2) return pick('culvert', `A narrow stream under a ${T.label.toLowerCase()}: carried over on a culvert, no bridge needed.`);
   if (rise >= 5 && span >= 24) return build === 'timber' && tier === 'road' ? pick('trestle', `High banks over a gully and a ${build} culture: a tall timber trestle.`) : pick('viaduct', 'High banks over a wide gap: a stone viaduct of many arches.');
-  if (span > 34) return pick('viaduct', `A span of ${span.toFixed(0)} m: too long for one arch — a stone viaduct with cutwaters on its piers.`);
-  if (build === 'timber') return tier === 'highway' ? pick('stone', `A highway is built in stone even near a ${build} town.`) : pick('covered', `The nearest town builds in timber: a covered timber bridge (the roof keeps the deck dry).`);
-  if (tier === 'road' && span <= 16) return pick('humpback', `A short span on a road near a stone town: one humpback arch.`);
+  if (span > P.wideMax) return pick('viaduct', `A span of ${span.toFixed(0)} m: too long for a river bridge — a stone viaduct with cutwaters on its piers.`);
+  if (tier === 'highway') return pick('wide-road', `A highway${build === 'timber' ? ` (built in stone even near a ${build} town)` : ''}: a wide road bridge, two carts abreast, its arches by the span.`);
+  if (build === 'timber') return span > P.longTimber ? pick('long-trestle', `A ${span.toFixed(0)} m span near a timber town: a long trestle-and-beam bridge.`) : pick('covered', `The nearest town builds in timber: a covered timber bridge (the roof keeps the deck dry).`);
+  if (span > P.multiArch) return pick('multi-arch', `A ${span.toFixed(0)} m span near a stone town: a multi-arch stone bridge with cutwaters.`);
+  if (span <= 16) return rise >= P.flatStoneRise ? pick('flat-stone', `A short span with banks ${rise.toFixed(1)} m over the water: a level stone bridge on square piers (no hump needed).`) : pick('humpback', `A short span on a road near a stone town: one humpback arch.`);
   return pick('stone', `A ${T.label.toLowerCase()} near a stone-building town: an arched stone bridge.`);
 }
 

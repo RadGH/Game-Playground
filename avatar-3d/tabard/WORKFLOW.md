@@ -1294,7 +1294,7 @@ pieces WORN TOGETHER.
   over and stretched, 158 → 223 stretched combos; one-sided: it was pressed into the back, body through the cape 200 →
   256, and up into the helm 131 → 176), the scarf (its sewn-on collar shoved: stretch, standing off the back), pushing its
   pinned top off the shoulder guards (no change to mantles × guards, 291 → 290). Fixing cape × back gear and mantle ×
-  guards needs a different cloth (finer near the top, two-way coupling) — left for a cloth round.
+  guards needs a different cloth (finer near the top, two-way coupling) — left for a cloth round (O19, §2ai: capes over guards done; back gear still open).
   4. *Rigid stacking, soft hems only* (O18b, lead review): a SOFT head item (data/item-traits.json `softHems`: cloth
      hoods, coifs, mail curtains, the turban, bandanas, headscarves, the chaperon) is pushed out of the shoulder guards, the
      scarf and a cowl under it; the scarf out of the guards — on the INNER piece's own triangles (rays outward from its
@@ -1326,6 +1326,59 @@ pieces WORN TOGETHER.
   `picks` or `worst`, before + after, phone-size close-up at the worst crossing + game distance).
 - **After a new piece**: run `qa-combos.mjs` (full: `male,female mix,rigid 160`); if a class goes over, look at its sheet;
   a deliberate improvement → `WRITE_CEIL=1`.
+
+### 2ai. Capes over shoulder guards — the cape cloth round (O19, 2026-12-08) — code only
+O18 left two classes: capes / mantles against shoulder guards (563 of 5,042 combos) and capes against quivers / weapons
+on the back (487). Goal: the cape's sewn-on top rides over what is worn on the shoulders, gear pushes the cloth only
+outward, the helmet / hood as a ceiling, mantles drape over guards.
+- **The measure was wrong first** (`tests/combo-probe.js` through()): a crossing edge counts its smaller side — how far
+  one end is past the piece against how far the other end is UNDER it. An end with no surface beyond it read as "under by
+  1e9", so an edge with one end 1 mm inside a guard's hollow and the other end outside counted the outside end's full
+  200 mm: every cape beside any guard read 150-200 mm (100 % of combos with shoulders) while the pictures showed the cape
+  tucked 1-20 mm behind the rim. Now an end with nothing beyond it is not under the piece, and the "under" search reaches
+  30 cm (a point deep in a thick piece still counts). All ceilings were rewritten from the fixed measure.
+- **The rule** (`js/tabard.js` o19Cloth, `js/cloth.js` outward / rawRow / spread, `js/worn-fit.js` exitAlong, knobs
+  `O19_TUNE` / `O19_CLOTH`; `window.__tabardO19Off = 1` = before): only when a cape AND shoulder guards are worn.
+  1. Each guard = 2 spheres round its shell (k-means) handed to the cloth as `out` colliders: a point inside goes out
+     along the sphere's normal, or — when that normal points toward the body (the shoulder's line neck → clavicle →
+     upper arm) — out along the body's own outward direction. A long cape gets roomy shapes (95th percentile + 3.5 cm), a
+     mantle (pinRows 2: its whole short sheet held to its shape) tight ones (85th + 2 cm).
+  2. The same guards LIFT the cloth's rest shape over their real shell: rays out of each grid point (from the shoulder
+     line, 30 % blended with out from the spine, never steeper than 35 % up) past the guard's last triangle + 6 cm, at
+     most 7 cm, spread to neighbours (0.6 of their mean), kept in the cape holder's frame. One row re-measured a frame
+     (round robin) — the guard rides the arm.
+  3. With a lift, the neck is a ceiling: no free point climbs above the sewn-on edge within 15 cm of the neck.
+- **What did not work** (each looked at, then reverted):
+  - Lift on fitted spheres (not the real shell): the mantle folded into an X. Lift straight out from the shoulder line:
+    its corners stood up; straight out from the spine: flattened into wings. Blended + capped is what is kept.
+  - Lift planned once per outfit: the pose at that moment decided it (a run pose cleared only the forward shoulder).
+    Keeping each point's LARGEST lift (an envelope over the swing): a mantle stayed flipped up behind the head in the idle
+    after an attack. Lifting only the sewn-on rows: the rest of the mantle, held to its old shape, flipped up too.
+  - The roomy guard shapes on mantles and the spine-based "toward the body" test flipped the Bramble mantle up behind the
+    head in idle over Stormvane / Crownwall (the sweep still counted that as BETTER: look at pictures, not only numbers).
+  - Back gear: the cape OVER a quiver can't be clean (the quiver's top sticks out above the sewn edge; in the whirl
+    attack the cape flips over the shoulder past it); over a greatsword it was thrown out flat like a flag; cloth kept to
+    the body's side of a sheathed weapon collapsed a mantle into the back; "keep the side it came from" cut sheathed
+    weapons 68 → 47 in a sample but stretched the cloth in nearly every gear combo (61 → 130) and pushed it into the
+    body; a full-width ceiling changed nothing. Back gear keeps the O18 rule (a sheathed weapon 4.5 cm out over a cape).
+  - The cape's rigid cowl / fur roll over the guards: stacked like a soft hem (O18 rigid stacking) it tore into ragged
+    pieces; widened as one piece it went INTO the guards; narrowed, no gain in count. Left as it was.
+- **Numbers** (5,042 combos, both bodies, fixed measure, O19 off → on): cape × guards 563 → 344, body through a cape 700 →
+  586, cape × head 356 → 343, cape × hair 125 → 119, combos with anything > 3 mm 3,029 → 2,922. Not fixed: cape × back
+  gear 484 → 484. Costs in the sweep: stretched cloth 264 → 335 (mostly the Bramble mantle wrapped over the biggest
+  guards, 2-3× on some edges; the pictures show a clean drape), capes held > 4 cm further off the back 0 → 101 (they lie
+  over the guards now). Sheets `shots/combos/o19_*.jpg` (before = O19 off, close-up at the worst crossing + game
+  distance).
+- **Cost** (O19 off vs on, alternated): one character near the camera, desktop, running, with a cape and guards: +0.12 ms
+  at the player's cloth detail (12×16), +0.02-0.035 ms at the crowd's (7×9), +0 without guards; the 48-person armour
+  crowd on a phone-sized screen (`tests/crowd-measure.mjs --o19`, half of them in a cape over guards, all near): their
+  update 9.36 → 9.64 ms, frame mean 19.62 → 20.31 ms, 95th percentile 36.8 → 28.7 ms; Oathwild Larkford Medium
+  (`perf-desktop.mjs`, stable vs dev, twice): GPU 4.95 / 5.01 → 5.34 / 4.77 ms desktop, 1.39 / 2.08 → 1.91 / 1.99 ms phone
+  (noise); Deepmark town, four heroes in capes over guards, phone (`tests/o18-party.mjs --flag __tabardO19Off`): frame
+  16.65 → 16.65 ms, the four's update 0.99 → 1.05 ms. What keeps it cheap: guard shapes and flags planned once per outfit,
+  bone places read from the posed matrices, the rays (one row a turn) every 2nd frame within 3 m, one row a frame shared by
+  everyone from 3 to 15 m, held beyond. First version: +2.1 ms on the crowd (getWorldPosition re-walking every parent,
+  flags set every frame, rays every frame).
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the

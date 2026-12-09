@@ -5,10 +5,12 @@ import { ROAD } from './roads.js';
 export const KIND_COLOUR = {
   ford: '#5bb0d6', stepping: '#8fc4dc', footbridge: '#d6b27a', wood: '#c29060', trestle: '#a8784a', covered: '#c0604a',
   stone: '#b8bec6', humpback: '#9aa2ac', viaduct: '#7c8590', drawbridge: '#e0b45e', culvert: '#8ea07a',
+  'flat-timber': '#d49a5c', 'flat-stone': '#c8c0b0', 'multi-arch': '#a4acb6', 'long-trestle': '#b4844e', 'wide-road': '#e6e0d4',
 };
 export const KIND_LABEL = {
   ford: 'Ford', stepping: 'Stepping stones', footbridge: 'Plank footbridge', wood: 'Timber bridge', trestle: 'Timber trestle', covered: 'Covered timber bridge',
   stone: 'Arched stone bridge', humpback: 'Humpback arch', viaduct: 'Stone viaduct', drawbridge: 'Drawbridge', culvert: 'Culvert',
+  'flat-timber': 'Flat timber bridge', 'flat-stone': 'Flat stone bridge', 'multi-arch': 'Multi-arch stone bridge', 'long-trestle': 'Long timber bridge', 'wide-road': 'Wide road bridge',
 };
 export const TIER_COLOUR = { highway: '#f0d9a8', road: '#d8c29a', track: '#b59d7c', path: '#a08c70' };
 

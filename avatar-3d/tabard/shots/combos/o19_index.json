@@ -1,0 +1,431 @@
+[
+ {
+  "k": 1,
+  "body": "female",
+  "combo": {
+   "back": "cape_mantle_frostpine",
+   "hair": "curly",
+   "extra": null,
+   "gear": "sheathe:wpn_xbow_stirrup",
+   "head": "goldmane_head",
+   "open": false,
+   "beard": "handlebar",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_pilgrim"
+  },
+  "clip": "walk",
+  "pair": "pauldrons_pilgrim_wool×cape_mantle_frostpine:cloth",
+  "before19": {
+   "mm": 104,
+   "over3mm": [
+    "pauldrons_pilgrim_wool×goldmane_head 9.7",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:cloth 104",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:rigid 19.3",
+    "pauldrons_pilgrim_wool×goldmane_head 37.2",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:cloth 78.5",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:rigid 15.9",
+    "goldmane_head×cape_mantle_frostpine:cloth 31.7",
+    "goldmane_head×cape_mantle_frostpine:rigid 15.3",
+    "goldmane_head×scarf_farm_knit 20.1",
+    "cape_mantle_frostpine:cloth×scarf_farm_knit 10",
+    "cape_mantle_frostpine:rigid×scarf_farm_knit 18.3"
+   ]
+  },
+  "after": {
+   "mm": 58.1,
+   "over3mm": [
+    "pauldrons_pilgrim_wool×goldmane_head 9.7",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:cloth 58",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:rigid 19.3",
+    "pauldrons_pilgrim_wool×goldmane_head 37.2",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:cloth 58.1",
+    "pauldrons_pilgrim_wool×cape_mantle_frostpine:rigid 15.9",
+    "goldmane_head×cape_mantle_frostpine:cloth 25.4",
+    "goldmane_head×cape_mantle_frostpine:rigid 15.3",
+    "goldmane_head×scarf_farm_knit 20.1",
+    "cape_mantle_frostpine:cloth×scarf_farm_knit 11.7",
+    "cape_mantle_frostpine:rigid×scarf_farm_knit 18.3"
+   ]
+  }
+ },
+ {
+  "k": 2,
+  "body": "female",
+  "combo": {
+   "back": "cape_mantle_marigold",
+   "hair": "ridge_mohawk",
+   "extra": "beads",
+   "gear": null,
+   "head": "hawkridge_head",
+   "open": false,
+   "beard": "van_dyke",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_pilgrim"
+  },
+  "clip": "walk",
+  "pair": "pauldrons_pilgrim_wool×cape_mantle_marigold:cloth",
+  "before19": {
+   "mm": 104,
+   "over3mm": [
+    "beard×scarf_farm_knit 13",
+    "pauldrons_pilgrim_wool×hawkridge_head 48.7",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:cloth 104",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:rigid 19.3",
+    "pauldrons_pilgrim_wool×hawkridge_head 26.2",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:cloth 78.5",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:rigid 15.9",
+    "hawkridge_head×cape_mantle_marigold:cloth 32.9",
+    "hawkridge_head×cape_mantle_marigold:rigid 21.9",
+    "hawkridge_head×scarf_farm_knit 5",
+    "cape_mantle_marigold:cloth×scarf_farm_knit 10",
+    "cape_mantle_marigold:rigid×scarf_farm_knit 18.3"
+   ]
+  },
+  "after": {
+   "mm": 58.1,
+   "over3mm": [
+    "beard×scarf_farm_knit 13",
+    "pauldrons_pilgrim_wool×hawkridge_head 48.7",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:cloth 58",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:rigid 19.3",
+    "pauldrons_pilgrim_wool×hawkridge_head 26.2",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:cloth 58.1",
+    "pauldrons_pilgrim_wool×cape_mantle_marigold:rigid 15.9",
+    "hawkridge_head×cape_mantle_marigold:cloth 40.1",
+    "hawkridge_head×cape_mantle_marigold:rigid 21.9",
+    "hawkridge_head×scarf_farm_knit 5",
+    "cape_mantle_marigold:cloth×scarf_farm_knit 11.7",
+    "cape_mantle_marigold:rigid×scarf_farm_knit 18.3"
+   ]
+  }
+ },
+ {
+  "k": 3,
+  "body": "female",
+  "combo": {
+   "back": "cape_mantle_bramble",
+   "shoulders": "shoulders_copperwick"
+  },
+  "clip": "run",
+  "pair": "pauldrons_copperwick×cape_mantle_bramble:cloth",
+  "before19": {
+   "mm": 104,
+   "over3mm": [
+    "pauldrons_copperwick×cape_mantle_bramble:cloth 41",
+    "pauldrons_copperwick×cape_mantle_bramble:rigid 21.2",
+    "pauldrons_copperwick×cape_mantle_bramble:cloth 104",
+    "pauldrons_copperwick×cape_mantle_bramble:rigid 21.7"
+   ]
+  },
+  "after": {
+   "mm": 39.8,
+   "over3mm": [
+    "pauldrons_copperwick×cape_mantle_bramble:cloth 39.8",
+    "pauldrons_copperwick×cape_mantle_bramble:rigid 21.2",
+    "pauldrons_copperwick×cape_mantle_bramble:cloth 31.7",
+    "pauldrons_copperwick×cape_mantle_bramble:rigid 21.7"
+   ]
+  }
+ },
+ {
+  "k": 4,
+  "body": "male",
+  "combo": {
+   "back": "cape_hooded_greywatch",
+   "hair": "bun",
+   "extra": null,
+   "gear": "wpn_quiver_fletcher",
+   "head": "ironoak_head",
+   "open": false,
+   "beard": "forked",
+   "neck": null,
+   "shoulders": "shoulders_blackthorn"
+  },
+  "clip": "idle",
+  "pair": "pauldrons_blackthorn×cape_hooded_greywatch:cloth",
+  "before19": {
+   "mm": 101.4,
+   "over3mm": [
+    "pauldrons_blackthorn×cape_hooded_greywatch:rigid 29.2",
+    "pauldrons_blackthorn×cape_hooded_greywatch:cloth 101.4",
+    "pauldrons_blackthorn×cape_hooded_greywatch:rigid 59.3",
+    "ironoak_head×cape_hooded_greywatch:rigid 14.6",
+    "wpn_quiver_fletcher×cape_hooded_greywatch:rigid 52.8"
+   ]
+  },
+  "after": {
+   "mm": 22.6,
+   "over3mm": [
+    "pauldrons_blackthorn×cape_hooded_greywatch:rigid 29.2",
+    "pauldrons_blackthorn×cape_hooded_greywatch:cloth 22.6",
+    "pauldrons_blackthorn×cape_hooded_greywatch:rigid 59.3",
+    "ironoak_head×cape_hooded_greywatch:rigid 14.6",
+    "wpn_quiver_fletcher×cape_hooded_greywatch:rigid 52.8"
+   ]
+  }
+ },
+ {
+  "k": 5,
+  "body": "male",
+  "combo": {
+   "back": "cape_hooded_sandstride",
+   "hair": "bangs",
+   "extra": "ribbon",
+   "gear": "sheathe:wpn_spear_partisan",
+   "head": "wayfarer_head",
+   "open": false,
+   "beard": "full",
+   "neck": "scarf_farm_knit",
+   "shoulders": "shoulders_blackthorn"
+  },
+  "clip": "idle",
+  "pair": "pauldrons_blackthorn×cape_hooded_sandstride:cloth",
+  "before19": {
+   "mm": 101.4,
+   "over3mm": [
+    "pauldrons_blackthorn×cape_hooded_sandstride:rigid 29.2",
+    "pauldrons_blackthorn×cape_hooded_sandstride:cloth 101.4",
+    "pauldrons_blackthorn×cape_hooded_sandstride:rigid 59.3",
+    "pauldrons_blackthorn×wpn_spear_partisan 10.6",
+    "wayfarer_head×cape_hooded_sandstride:rigid 56.4",
+    "cape_hooded_sandstride:cloth×wpn_spear_partisan 14.3",
+    "cape_hooded_sandstride:rigid×scarf_farm_knit 29.5"
+   ]
+  },
+  "after": {
+   "mm": 22.6,
+   "over3mm": [
+    "pauldrons_blackthorn×cape_hooded_sandstride:rigid 29.2",
+    "pauldrons_blackthorn×cape_hooded_sandstride:cloth 22.6",
+    "pauldrons_blackthorn×cape_hooded_sandstride:rigid 59.3",
+    "pauldrons_blackthorn×wpn_spear_partisan 10.6",
+    "wayfarer_head×cape_hooded_sandstride:rigid 56.4",
+    "cape_hooded_sandstride:cloth×wpn_spear_partisan 17.2",
+    "cape_hooded_sandstride:rigid×scarf_farm_knit 29.5"
+   ]
+  }
+ },
+ {
+  "k": 6,
+  "body": "male",
+  "combo": {
+   "back": "cloak_town_blue",
+   "shoulders": "shoulders_blackthorn"
+  },
+  "clip": "idle",
+  "pair": "pauldrons_blackthorn×cloak_town_blue:cloth",
+  "before19": {
+   "mm": 101.4,
+   "over3mm": [
+    "pauldrons_blackthorn×cloak_town_blue:rigid 29.2",
+    "pauldrons_blackthorn×cloak_town_blue:cloth 101.4",
+    "pauldrons_blackthorn×cloak_town_blue:rigid 59.3"
+   ]
+  },
+  "after": {
+   "mm": 22.6,
+   "over3mm": [
+    "pauldrons_blackthorn×cloak_town_blue:rigid 29.2",
+    "pauldrons_blackthorn×cloak_town_blue:cloth 22.6",
+    "pauldrons_blackthorn×cloak_town_blue:rigid 59.3"
+   ]
+  }
+ },
+ {
+  "k": 7,
+  "body": "male",
+  "combo": {
+   "back": "cloak_town_brown",
+   "hair": "high_ponytail",
+   "extra": "ribbon",
+   "gear": "sheathe:wpn_gsword_highland",
+   "head": "hat_trade_courier",
+   "open": false,
+   "beard": "short_boxed",
+   "neck": null,
+   "shoulders": "shoulders_duskhound"
+  },
+  "clip": "idle",
+  "pair": "pauldrons_duskhound×cloak_town_brown:cloth",
+  "before19": {
+   "mm": 89.1,
+   "over3mm": [
+    "pauldrons_duskhound×cloak_town_brown:cloth 17",
+    "pauldrons_duskhound×cloak_town_brown:rigid 28.6",
+    "pauldrons_duskhound×cloak_town_brown:cloth 89.1",
+    "pauldrons_duskhound×cloak_town_brown:rigid 64.3",
+    "pauldrons_duskhound×wpn_gsword_highland 24.2",
+    "hat_trade_courier×cloak_town_brown:rigid 17.5",
+    "cloak_town_brown:cloth×wpn_gsword_highland 25.3",
+    "cloak_town_brown:rigid×wpn_gsword_highland 8.4",
+    "body×hair 10.3"
+   ]
+  },
+  "after": {
+   "mm": 17.9,
+   "over3mm": [
+    "pauldrons_duskhound×cloak_town_brown:rigid 28.6",
+    "pauldrons_duskhound×cloak_town_brown:cloth 17.9",
+    "pauldrons_duskhound×cloak_town_brown:rigid 64.3",
+    "pauldrons_duskhound×wpn_gsword_highland 24.2",
+    "hat_trade_courier×cloak_town_brown:rigid 17.5",
+    "cloak_town_brown:cloth×wpn_gsword_highland 50.5",
+    "cloak_town_brown:rigid×wpn_gsword_highland 8.4",
+    "body×hair 10.3"
+   ]
+  }
+ },
+ {
+  "k": 8,
+  "body": "female",
+  "combo": {
+   "back": "cape_split_duskmoor",
+   "hair": "elven_long",
+   "extra": null,
+   "gear": "sheathe:staff_oak",
+   "head": "hawkridge_head",
+   "open": false,
+   "beard": "mutton_chops",
+   "neck": null,
+   "shoulders": "shoulders_duskhound"
+  },
+  "clip": "cast",
+  "pair": "pauldrons_duskhound×cape_split_duskmoor:cloth",
+  "before19": {
+   "mm": 75.8,
+   "over3mm": [
+    "pauldrons_duskhound×cape_split_duskmoor:cloth 75.8",
+    "pauldrons_duskhound×cape_split_duskmoor:cloth 33.2",
+    "hawkridge_head×cape_split_duskmoor:cloth 22.9",
+    "cape_split_duskmoor:cloth×staff_oak 14.7"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "hawkridge_head×cape_split_duskmoor:cloth 4.6",
+    "cape_split_duskmoor:cloth×staff_oak 26.4"
+   ]
+  }
+ },
+ {
+  "k": 9,
+  "body": "male",
+  "combo": {
+   "back": "cape_wanderer",
+   "hair": "curly_bob",
+   "extra": null,
+   "gear": "sheathe:bow_horn",
+   "head": "stormvane_head",
+   "open": false,
+   "beard": "handlebar",
+   "neck": "scarf_farm_knit",
+   "shoulders": "pauldrons_ironspike"
+  },
+  "clip": "attack",
+  "pair": "pauldron_spiked×cape_wayfarer:cloth",
+  "before19": {
+   "mm": 53.5,
+   "over3mm": [
+    "pauldron_spiked×scarf_farm_knit 3.9",
+    "pauldron_spiked×fal:bow 20.3",
+    "pauldron_spiked×cape_wayfarer:cloth 53.5",
+    "cape_wayfarer:cloth×fal:bow 26.5"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "pauldron_spiked×scarf_farm_knit 3.9",
+    "pauldron_spiked×fal:bow 20",
+    "cape_wayfarer:cloth×fal:bow 82.2"
+   ]
+  }
+ },
+ {
+  "k": 10,
+  "body": "male",
+  "combo": {
+   "back": "cape_stormcrest",
+   "shoulders": "pauldrons_ironspike"
+  },
+  "clip": "attack",
+  "pair": "pauldron_spiked×cape_stormcrest:cloth",
+  "before19": {
+   "mm": 54.4,
+   "over3mm": [
+    "pauldron_spiked×cape_stormcrest:cloth 54.4"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": []
+  }
+ },
+ {
+  "k": 11,
+  "body": "male",
+  "combo": {
+   "back": "cape_split_kestrel",
+   "hair": "twin_tails",
+   "extra": "headband",
+   "gear": "wpn_quiver_hunt",
+   "head": "hat_trade_noble",
+   "open": false,
+   "beard": "mustache",
+   "neck": null,
+   "shoulders": "pauldrons_ironspike"
+  },
+  "clip": "attack",
+  "pair": "cape_split_kestrel:cloth×wpn_quiver_hunt",
+  "before19": {
+   "mm": 0,
+   "over3mm": [
+    "hair×cape_split_kestrel:cloth 7.5",
+    "pauldron_spiked×cape_split_kestrel:cloth 26.4",
+    "pauldron_spiked×cape_split_kestrel:cloth 35.2",
+    "body×hair 11.6"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "wpn_quiver_hunt×cape_split_kestrel:cloth 34.8",
+    "body×hair 11.6"
+   ]
+  }
+ },
+ {
+  "k": 12,
+  "body": "male",
+  "combo": {
+   "back": "cape_split_kestrel",
+   "hair": "wild_mane",
+   "extra": "ribbon",
+   "gear": "wpn_quiver_wicker",
+   "head": "helm_gullwing",
+   "open": false,
+   "beard": "short_beard",
+   "neck": "scarf_farm_knit",
+   "shoulders": "pauldrons_trail"
+  },
+  "clip": "attack",
+  "pair": "wpn_quiver_wicker×cape_split_kestrel:cloth",
+  "before19": {
+   "mm": 0,
+   "over3mm": [
+    "pauldron_leather×helm_bulwark_winged 21.2",
+    "pauldron_leather×cape_split_kestrel:cloth 11.9",
+    "pauldron_leather×helm_bulwark_winged 3.2",
+    "pauldron_leather×cape_split_kestrel:cloth 17.9"
+   ]
+  },
+  "after": {
+   "mm": 0,
+   "over3mm": [
+    "pauldron_leather×helm_bulwark_winged 21.2",
+    "pauldron_leather×helm_bulwark_winged 3.2"
+   ]
+  }
+ }
+]

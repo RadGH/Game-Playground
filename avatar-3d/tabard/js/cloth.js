@@ -49,6 +49,13 @@
 //                         bunches against a moving thigh instead of sliding off it like a board
 //   v2: { … }             per-prop overrides used only by v2 (the mantles keep a firmer pull)
 // CLOTH_STYLE.v = 1 brings back the old cloth everywhere (the dressing room's before / after switch).
+//
+// O19 (2026-12-08, WORKFLOW §2ai): extra colliders may carry
+//   out: true      gear UNDER the cloth (a shoulder guard): a point inside goes out along the shape's normal, or — when
+//                  that points toward the body (its `inner` line) — out along the body's own outward direction
+//   lift: true     the same piece also lifts the cloth's rest shape over its REAL shell (rays: O19_CLOTH.exit), one row
+//                  re-measured a frame (round robin), at most liftMax and never steeper than liftUp
+//   with any lift, the neck is a ceiling: no free point climbs above the sewn-on edge within 15 cm of the neck
 import * as THREE from 'three';
 
 export const STEP = 1 / 120;
@@ -184,6 +191,22 @@ export class Verlet {
 }
 
 export const NECK_T = 0.45;
+// O19: when a cape re-measures one row of its lift (rays: the cost). Within rayNear every 2nd frame; to rayFar everyone
+// shares rayShare re-measures a frame (a crowd costs about what one person does; a game camera 6-8 m behind its hero still
+// refreshes it); held beyond.
+const RAY_BUDGET = { t: 0, n: 0 };
+function rayTurn(dist, tick) {
+  if (dist <= O19_CLOTH.rayNear) return (tick & 1) === 1;
+  if (dist > O19_CLOTH.rayFar) return false;
+  const now = performance.now(); if (now - RAY_BUDGET.t > 6) { RAY_BUDGET.t = now; RAY_BUDGET.n = 0; }
+  if (RAY_BUDGET.n >= O19_CLOTH.rayShare) return false;
+  RAY_BUDGET.n++; return true;
+}
+/** O19 knobs (tests / experiments; window.__o19Cloth before load): ceil = the neck ceiling; pinOnly = lift only the sewn-on rows
+ *  (off: lifting the sewn rows alone left the rest of a mantle held to its old shape, and it flipped up behind the head);
+ *  exit = js/worn-fit.js exitAlong */
+export const O19_CLOTH = Object.assign({ ceil: true, exit: null, pinOnly: false, rayNear: 3, rayFar: 15, rayShare: 1 }, globalThis.__o19Cloth || {});   // exit: js/worn-fit.js exitAlong (set by tabard.js: cloth.js stays free of it)
+const CEIL_R = 0.15;
 /** Push every free point out of every sphere / capsule (world space, from colliders.world()). */
 function collide(v, C) {
   const { p, q, pin, rad, n } = v, list = C.list, sd = v.side, fr = v.friction;   // sd: one-sided (a sheet that must stay on that side); fr: friction (v2)
@@ -201,7 +224,12 @@ function collide(v, C) {
         let t = ((p[k] - ax) * bx + (p[k + 1] - ay) * by + (p[k + 2] - az) * bz) / L2; t = t < 0 ? 0 : t > tm ? tm : t;
         cx = ax + bx * t; cy = ay + by * t; cz = az + bz * t;
       } else { cx = c.a[0]; cy = c.a[1]; cz = c.a[2]; }
-      const dx = p[k] - cx, dy = p[k + 1] - cy, dz = p[k + 2] - cz, r = c.r + (c.tight ? Math.min(rad[i], 0.012) : rad[i]);   // O18: a worn piece's shape is tight already (the coarse cape's 4.5 cm margin pushed it into the body)
+      const dx = p[k] - cx, dy = p[k + 1] - cy, dz = p[k + 2] - cz, r = c.r + (c.m != null ? c.m : c.tight ? Math.min(rad[i], 0.012) : rad[i]);   // O18: a worn piece's shape is tight already (the coarse cape's 4.5 cm margin pushed it into the body); O19: its own margin
+      if (c.out) {   // O19: worn gear UNDER the cloth (guards, a quiver, a weapon on the back): out over it, never toward the body
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < r * r) { outward(c, p, k, cx, cy, cz, dx, dy, dz, d2, r); if (fr) { const kk = 1 - fr; q[k] = p[k] - (p[k] - q[k]) * kk; q[k + 1] = p[k + 1] - (p[k + 1] - q[k + 1]) * kk; q[k + 2] = p[k + 2] - (p[k + 2] - q[k + 2]) * kk; } }
+        continue;
+      }
       if (sd) {
         // one-sided: everything inside the limb OR in its shadow behind it (seen from the sheet's side) goes back out
         // to the front, along the side direction. A fast thigh can then never carry a point through to its back.
@@ -220,6 +248,107 @@ function collide(v, C) {
         if (fr) { const kk = 1 - fr; q[k] = p[k] - (p[k] - q[k]) * kk; q[k + 1] = p[k + 1] - (p[k + 1] - q[k + 1]) * kk; q[k + 2] = p[k + 2] - (p[k + 2] - q[k + 2]) * kk; }   // bunches on the leg
       }
     }
+    if (v.ceil && !pin[i]) {   // O19: round the neck the sewn-on top is a ceiling: nothing climbs above it into the hood / helmet
+      const C0 = v.ceil, ex = p[k] - C0[0], ey = p[k + 1] - C0[1], ez = p[k + 2] - C0[2], h = ex * C0[3] + ey * C0[4] + ez * C0[5];
+      if (h > 0 && ex * ex + ey * ey + ez * ez - h * h < C0[6]) { p[k] -= C0[3] * h; p[k + 1] -= C0[4] * h; p[k + 2] -= C0[5] * h; }
+    }
+  }
+}
+
+// O19 (cape cloth, 2026-12-07): a worn piece under the cloth pushes a point out of its shape along the shape's own normal,
+// except that the push may never carry the point toward the body: the part of the normal pointing to the shape's `inner`
+// line (the spine for back gear, the shoulder line for a guard) is turned round. A point that slipped in between the gear
+// and the back goes back out over the gear, never deeper into the back (O18's one-sided try pressed it into the back).
+const _ol = [0, 0, 0];
+function nearOn(line, x, y, z, out) {
+  let bd = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const A = line[i], B = line[i + 1], ex = B[0] - A[0], ey = B[1] - A[1], ez = B[2] - A[2];
+    const t = Math.max(0, Math.min(1, ((x - A[0]) * ex + (y - A[1]) * ey + (z - A[2]) * ez) / (ex * ex + ey * ey + ez * ez || 1)));
+    const qx = A[0] + ex * t, qy = A[1] + ey * t, qz = A[2] + ez * t, d = (x - qx) ** 2 + (y - qy) ** 2 + (z - qz) ** 2;
+    if (d < bd) { bd = d; out[0] = qx; out[1] = qy; out[2] = qz; }
+  }
+  return out;
+}
+function outward(c, p, k, cx, cy, cz, dx, dy, dz, d2, r, radial = false) {
+  const d = Math.sqrt(d2) || 1e-6; let nx = dx / d, ny = dy / d, nz = dz / d;
+  if (c.inner) {
+    nearOn(c.inner, p[k], p[k + 1], p[k + 2], _ol);
+    let ux = p[k] - _ol[0], uy = p[k + 1] - _ol[1], uz = p[k + 2] - _ol[2]; const ul = Math.hypot(ux, uy, uz);
+    if (ul > 1e-6) {
+      ux /= ul; uy /= ul; uz /= ul;
+      // the shortest way out leads toward the body (or a rest shape is being lifted): out along the body's own outward
+      // direction instead, to where that line leaves the shape (the far root of |p + u t - c| = r)
+      if (radial || nx * ux + ny * uy + nz * uz < 0) {
+        const b = dx * ux + dy * uy + dz * uz, t = -b + Math.sqrt(Math.max(0, b * b - (d2 - r * r)));
+        p[k] += ux * t; p[k + 1] += uy * t; p[k + 2] += uz * t; return;
+      }
+    }
+  }
+  p[k] = cx + nx * r; p[k + 1] = cy + ny * r; p[k + 2] = cz + nz * r;
+}
+/** O19: the lift of the cloth's rest shape over the gear under it, as an ENVELOPE in the holder's frame. Each grid point
+ *  moves out along the body's own outward direction (from the piece's `inner` line — the shoulder line for a guard,
+ *  blended with the spine's when `liftInner` is given) past the piece's REAL last surface (its triangles: js/worn-fit.js
+ *  exitAlong) + its lift margin `lm`. A guard rides the arm, so one pose is not enough (planned once in a run pose only
+ *  the forward shoulder was cleared): rows are re-measured one per frame, round robin (each row a few frames old at
+ *  most). Keeping each point's LARGEST lift instead (an envelope over the swing) left a mantle flipped up behind the head
+ *  in the idle after an attack (the arms raised the guards): not done.
+ *  rawRow(): row r's raw lifts (holder frame) into Raw; spread(): Raw -> L with each lift spread to its neighbours
+ *  (0.6 of their mean where that is more), so the edge and the yoke rise over the gear in one smooth slope. */
+const FADE = 0.99;
+function rawRow(r, t, owners, C, Raw, holder, exit, keep, up) {
+  const P = [0, 0, 0], e = holder.matrixWorld.elements, sc = 1 / (holder.matrixWorld.getMaxScaleOnAxis() ** 2 || 1);
+  let any = 0;
+  for (let c0 = 0; c0 < C; c0++) {
+    const i = r * C + c0, k = i * 3; P[0] = t[k]; P[1] = t[k + 1]; P[2] = t[k + 2];
+    for (const c of owners) {
+      const il = c.liftLine || c.inner; if (!il || !c.owner || !c.owner.parent) continue;
+      nearOn(il, P[0], P[1], P[2], _ol);
+      let ux = P[0] - _ol[0], uy = P[1] - _ol[1], uz = P[2] - _ol[2]; let ul = Math.hypot(ux, uy, uz); if (ul < 1e-6) continue;
+      ux /= ul; uy /= ul; uz /= ul;
+      if (c.liftInner && c.liftInner !== il) {
+        nearOn(c.liftInner, P[0], P[1], P[2], _ol);
+        const vx = P[0] - _ol[0], vy = P[1] - _ol[1], vz = P[2] - _ol[2], vl = Math.hypot(vx, vy, vz);
+        if (vl > 1e-6) { const w = c.liftMix ?? 0.5; ux = ux * (1 - w) + vx / vl * w; uy = uy * (1 - w) + vy / vl * w; uz = uz * (1 - w) + vz / vl * w; ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul; }
+      }
+      if (c.liftUp != null && up) {   // never steeper than liftUp: out more than up (a mantle's corners stood up like horns)
+        const s0 = ux * up[0] + uy * up[1] + uz * up[2];
+        if (s0 > c.liftUp) { const hx = ux - up[0] * s0, hy = uy - up[1] * s0, hz = uz - up[2] * s0, hl = Math.hypot(hx, hy, hz); if (hl > 1e-6) { const cs = Math.sqrt(1 - c.liftUp * c.liftUp); ux = hx / hl * cs + up[0] * c.liftUp; uy = hy / hl * cs + up[1] * c.liftUp; uz = hz / hl * cs + up[2] * c.liftUp; } }
+      }
+      const m = c.lm ?? 0.03, d = exit(c.owner, P[0] - ux * m, P[1] - uy * m, P[2] - uz * m, ux, uy, uz, 0.3);
+      if (d > 0) { const dd = Math.min(d, c.liftMax ?? 1); P[0] += ux * dd; P[1] += uy * dd; P[2] += uz * dd; any = 1; }   // liftMax: a tall guard never inflates the cloth into wings / horns
+    }
+    const x = P[0] - t[k], y = P[1] - t[k + 1], z = P[2] - t[k + 2];
+    const lx = (e[0] * x + e[1] * y + e[2] * z) * sc, ly = (e[4] * x + e[5] * y + e[6] * z) * sc, lz = (e[8] * x + e[9] * y + e[10] * z) * sc;
+    if (keep && Raw[k] * Raw[k] + Raw[k + 1] * Raw[k + 1] + Raw[k + 2] * Raw[k + 2] > (lx * lx + ly * ly + lz * lz) / (FADE * FADE)) { Raw[k] *= FADE; Raw[k + 1] *= FADE; Raw[k + 2] *= FADE; }
+    else { Raw[k] = lx; Raw[k + 1] = ly; Raw[k + 2] = lz; }
+  }
+  return any;
+}
+function spread(Raw, L, C, R, N) {
+  L.set(Raw);
+  for (let it = 0; it < 3; it++) {
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const i = r * C + c, k = i * 3; let sx = 0, sy = 0, sz = 0, n = 0;
+      if (r > 0) { const q = k - C * 3; sx += L[q]; sy += L[q + 1]; sz += L[q + 2]; n++; }
+      if (r + 1 < R) { const q = k + C * 3; sx += L[q]; sy += L[q + 1]; sz += L[q + 2]; n++; }
+      if (c > 0) { const q = k - 3; sx += L[q]; sy += L[q + 1]; sz += L[q + 2]; n++; }
+      if (c + 1 < C) { const q = k + 3; sx += L[q]; sy += L[q + 1]; sz += L[q + 2]; n++; }
+      sx *= 0.6 / n; sy *= 0.6 / n; sz *= 0.6 / n;
+      if (sx * sx + sy * sy + sz * sz > L[k] * L[k] + L[k + 1] * L[k + 1] + L[k + 2] * L[k + 2]) { N[k] = sx; N[k + 1] = sy; N[k + 2] = sz; } else { N[k] = L[k]; N[k + 1] = L[k + 1]; N[k + 2] = L[k + 2]; }
+    }
+    L.set(N);
+  }
+  let big = 0; for (let k = 0; k < L.length; k += 3) big = Math.max(big, L[k] * L[k] + L[k + 1] * L[k + 1] + L[k + 2] * L[k + 2]);
+  return Math.sqrt(big);
+}
+/** add the planned lift (holder frame) to this frame's targets */
+function addLift(t, L, holder) {
+  const e = holder.matrixWorld.elements;
+  for (let k = 0; k < L.length; k += 3) {
+    const x = L[k], y = L[k + 1], z = L[k + 2]; if (!x && !y && !z) continue;
+    t[k] += e[0] * x + e[4] * y + e[8] * z; t[k + 1] += e[1] * x + e[5] * y + e[9] * z; t[k + 2] += e[2] * x + e[6] * y + e[10] * z;
   }
 }
 
@@ -417,11 +546,38 @@ export function createCloth({ holder, bodyMesh, bones, opts = {}, detail = 'low'
     for (const m of meshes) { m.geometry.attributes.position.needsUpdate = true; if (m.geometry.attributes.normal) m.geometry.attributes.normal.needsUpdate = true; }
   }
   const all = { list: [] };
+  // O19: worn gear under the cloth (extra colliders with `lift`) lifts the rest targets; with any, the neck is a ceiling
+  const liftL = new Float32Array(C * R * 3), lifters = [], ceil = new Float32Array(7);
+  const liftPrev = []; let liftSig = '', lifted = 0, liftRR = 0, liftOwners = [], liftTick = phaseN;
+  const upA = [0, 0, 0], upW = () => { _o.copy(down).transformDirection(holder.matrixWorld).negate(); upA[0] = _o.x; upA[1] = _o.y; upA[2] = _o.z; return upA; };   // the holder's up, world
+  const liftRaw = new Float32Array(C * R * 3), liftN = new Float32Array(C * R * 3), liftRows = O19_CLOTH.pinOnly ? o.pinRows : Math.min(R, Math.ceil(R * 0.45) + o.pinRows);   // the rows a guard can reach (pinOnly: only the sewn-on rows)
   return {
     points: V, colliders: cols, split: split ? { rCut, half } : null,
-    update(dt, extra) {
+    get lifted() { return lifted; },
+    update(dt, extra, dist = 0) {   // dist: the camera distance (m), for O19's rays
       tgt(); cols.update();
       if (o.oneSided) { _o.copy(out).transformDirection(holder.matrixWorld); V.side = [_o.x, _o.y, _o.z]; }
+      lifters.length = 0; if (extra) for (const c of extra) if (c.lift) lifters.push(c);
+      let same = lifters.length === liftPrev.length; if (same) for (let i = 0; i < lifters.length; i++) if (lifters[i].key !== liftPrev[i]) { same = false; break; }
+      const sig = same ? liftSig : lifters.map(c => c.key || '').join(',');   // a new string only when the gear changed
+      if (!same) { liftPrev.length = 0; for (const c of lifters) liftPrev.push(c.key); }
+      const ex = O19_CLOTH.exit;
+      if (sig !== liftSig) {   // the gear under it changed: measure every row now and hang over the new shape (sticks re-measured)
+        liftSig = sig; V.ready = false; liftRaw.fill(0); lifted = 0; liftOwners = [...new Map(lifters.map(c => [c.owner, c])).values()];
+        if (lifters.length && ex) { for (let r = 0; r < liftRows; r++) rawRow(r, V.t1, liftOwners, C, liftRaw, holder, ex, false, upW()); lifted = spread(liftRaw, liftL, C, R, liftN); }
+        else liftL.fill(0);
+      } else if (lifters.length && ex && rayTurn(dist, ++liftTick)) {   // one row a turn (round robin); see rayTurn
+        liftRR = (liftRR + 1) % liftRows; rawRow(liftRR, V.t1, liftOwners, C, liftRaw, holder, ex, false, upW()); lifted = spread(liftRaw, liftL, C, R, liftN);
+      }
+      if (lifted) addLift(V.t1, liftL, holder);
+      if (lifters.length && bones.neck_01) {   // the ceiling: the highest sewn-on point, square to the holder's up, within NECK_R of the neck
+        _o.copy(down).transformDirection(holder.matrixWorld).negate();
+        let top = -Infinity; for (let c = 0; c < C; c++) { const k = c * 3, h = V.t1[k] * _o.x + V.t1[k + 1] * _o.y + V.t1[k + 2] * _o.z; if (h > top) top = h; }
+        bones.neck_01.getWorldPosition(_p); const h0 = _p.x * _o.x + _p.y * _o.y + _p.z * _o.z;
+        _p.addScaledVector(_o, top - h0 + 0.01);
+        ceil[0] = _p.x; ceil[1] = _p.y; ceil[2] = _p.z; ceil[3] = _o.x; ceil[4] = _o.y; ceil[5] = _o.z; ceil[6] = CEIL_R * CEIL_R;
+        V.ceil = O19_CLOTH.ceil && !globalThis.__o19NoCeil ? ceil : null;
+      } else V.ceil = null;
       let C_ = cols;
       if (extra?.length) { all.list.length = 0; for (const c of cols.list) all.list.push(c); for (const c of extra) all.list.push(c); C_ = all; }
       if (V.wind) { CLOTH_WIND.time = performance.now() / 1000; V.wind.set(windNow(CLOTH_WIND.time + phase)); }

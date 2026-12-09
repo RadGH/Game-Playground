@@ -1,6 +1,7 @@
 // Net Kit page — every House Kit bridge kind side by side, each over a channel shaped the way the chooser would use it
 // (stepping stones over a shallow brook, a trestle and a viaduct over deep gullies, a drawbridge over a moat, raised and
-// lowered), the deck ends on the banks. Pick one to fly to it.
+// lowered), the deck ends on the banks. Pick one to fly to it. 2026-12-08: + the flat-deck and wide-span kinds (flat timber,
+// flat stone, long timber, multi-arch, wide road) over the wider water they are picked for.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { describeBridge } from '../../housekit/js/describe.js';
@@ -9,8 +10,10 @@ import { describeBridge } from '../../housekit/js/describe.js';
 export const SITES = [
   { kind: 'stepping', w: 4, bank: 0.35, depth: 0.4 }, { kind: 'ford', w: 6, bank: 0.4, depth: 0.5 },
   { kind: 'footbridge', w: 8, bank: 1.1, depth: 1.2 }, { kind: 'culvert', w: 2.2, bank: 1.6, depth: 0.5 },
-  { kind: 'wood', w: 10, bank: 1.4, depth: 1.4 }, { kind: 'covered', w: 13, bank: 1.6, depth: 1.5 },
-  { kind: 'humpback', w: 7, bank: 1.2, depth: 1.2 }, { kind: 'stone', w: 12, bank: 1.6, depth: 1.6 },
+  { kind: 'flat-timber', w: 6, bank: 1.3, depth: 1.3 }, { kind: 'wood', w: 10, bank: 1.4, depth: 1.4 }, { kind: 'covered', w: 13, bank: 1.6, depth: 1.5 },
+  { kind: 'long-trestle', w: 36, bank: 1.6, depth: 1.8 },
+  { kind: 'humpback', w: 7, bank: 1.2, depth: 1.2 }, { kind: 'flat-stone', w: 9, bank: 1.8, depth: 1.3 }, { kind: 'stone', w: 12, bank: 1.6, depth: 1.6 },
+  { kind: 'multi-arch', w: 28, bank: 1.8, depth: 2 }, { kind: 'wide-road', w: 22, bank: 2, depth: 2, width: 8 },
   { kind: 'trestle', w: 9, bank: 7, depth: 1.4 }, { kind: 'viaduct', w: 16, bank: 9, depth: 2 },
   { kind: 'drawbridge', w: 6, bank: 1.4, depth: 1.6 }, { kind: 'drawbridge', w: 6, bank: 1.4, depth: 1.6, raised: true },
 ];
@@ -31,6 +34,8 @@ export function createGallery(el, { hk }) {
   const sites = []; let x = 0;
   for (const s of SITES) { const L = s.w + 2 * (s.kind === 'stepping' || s.kind === 'ford' ? 1.2 : 2.5); x += Math.max(14, L * 0.5 + 9); sites.push({ ...s, x, L }); x += Math.max(14, L * 0.5 + 9); }
   const total = x, top = 0;
+  // the sun's shadow box covers the whole row (it grew with the wide-span kinds)
+  sun.target.position.set(total / 2, 0, 0); sun.position.set(total / 2 - 60, 120, 80); Object.assign(sun.shadow.camera, { left: -total / 2 - 20, right: total / 2 + 20 }); sun.shadow.camera.updateProjectionMatrix();
   // the ground: y(x, z) — land at `top`, each site's channel cut down to its bed, its land raised by its bank height
   const site = px => sites.reduce((b, s) => (Math.abs(px - s.x) < Math.abs(px - b.x) ? s : b), sites[0]);
   const groundAt = (px, pz) => {
@@ -60,7 +65,7 @@ export function createGallery(el, { hk }) {
   for (const s of sites) {
     const wet = s.kind === 'stepping' || s.kind === 'ford', m = wet ? 1.2 : 2.5, h = s.w / 2 + m;
     const y = wet ? groundAt(s.x, h) : s.bank;
-    const spec = { a: [s.x, -h], b: [s.x, h], ya: y, yb: y, kind: s.kind, base: -s.depth - 0.2, water: 0, raised: s.raised };
+    const spec = { a: [s.x, -h], b: [s.x, h], ya: y, yb: y, kind: s.kind, base: -s.depth - 0.2, water: 0, raised: s.raised, ...(s.width ? { width: s.width } : {}) };
     const d = describeBridge(spec, hk.styles);
     hk.kit.addParts(sink, d.parts);
     info.push({ ...s, label: (d.label || s.kind) + (s.raised ? ' (raised)' : ''), parts: d.parts.length, boxes: d.boxes.length, length: d.length, deck: d.deck });

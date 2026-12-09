@@ -92,16 +92,33 @@ Nine new kinds in the House Kit, same painted atlas and style as its wooden and 
 | Ford | a track over water ≤ 0.75 m deep, ≤ 12 m wide, low banks (carts wade a paved bed; marker stakes) |
 | Plank footbridge | a path over water too deep to step across, span ≤ 18 m (rope hand-lines, sags a little) |
 | Culvert | any road or track over a stream ≤ 3.2 m wide (one low arch through a stone fill, kerbs) |
-| Timber bridge (`wood`) | a track over water too deep to ford; a path over a wide river |
+| Flat timber bridge (`flat-timber`, 2026-12-08) | a track over a short span (≤ 12 m) too deep to ford |
+| Timber bridge (`wood`) | a track over a 12-30 m span too deep to ford; a path over a wide river |
+| Long timber bridge (`long-trestle`, 2026-12-08) | a track, or a road near a timber town, over 30-64 m (low banks) |
 | Timber trestle | a track with banks ≥ 4 m over the water; a road over a gully near a timber town |
-| Covered timber bridge | a road near a timber-building town (timber village, forest hold, fishing hamlet) |
-| Humpback arch | a road near a stone town, span ≤ 16 m |
-| Arched stone bridge (`stone`) | a highway (always stone), a road near a stone town over a wider span |
-| Stone viaduct | a span over 34 m, or high banks over a wide gap (many arches, cutwaters on every pier) |
+| Covered timber bridge | a road near a timber-building town (timber village, forest hold, fishing hamlet), up to 30 m |
+| Humpback arch | a road near a stone town, span ≤ 16 m, low banks |
+| Flat stone bridge (`flat-stone`, 2026-12-08) | a road near a stone town, span ≤ 16 m, banks already ≥ 1.5 m over the water (no hump needed) |
+| Arched stone bridge (`stone`) | a road near a stone town over 16-22 m |
+| Multi-arch stone bridge (`multi-arch`, 2026-12-08) | a road near a stone town over 22-64 m (3-5 arches by span) |
+| Wide road bridge (`wide-road`, 2026-12-08) | every highway up to 64 m — two carts abreast, in stone even in timber country |
+| Stone viaduct | a span over 64 m (was 34 m before the wide-span kinds), or high banks over a wide gap (many arches, cutwaters on every pier) |
 | Drawbridge | a castle moat (hinged by the gate, chains to its pillars; `raised: true` stands it up and shuts the way) |
 
 ![Covered timber bridge](shots/kind-05.webp) ![Viaduct](shots/kind-09.webp) ![Trestle](shots/kind-08.webp)
 ![Plank footbridge](shots/kind-02.webp) ![Drawbridge by the castle gate](shots/s7-bridge-drawbridge.webp)
+
+The thresholds are data: `CROSS.span` in `js/crossings.js` (flatTimber 12, longTimber 30, multiArch 22, wideMax 64,
+flatStoneRise 1.5), the deck heights over the water in `CROSS.clear` (the multi-arch and the wide road are given the end
+heights the viaduct / stone bridge had, so their arches stay tall and a road that skirts a shore never ends a deck under the water).
+
+**What changed in existing worlds (2026-12-08):** Net Kit seeds 1, 7, 22: every highway bridge (arched stone → wide road);
+seed 1 also a 23 m road crossing near a market town (arched stone → multi-arch); seed 31 unchanged. The pinned-mode
+fingerprints for seeds 7 and 22 were re-recorded (only the highway bridge and the road graded round it differ; the old
+chooser still matched the old prints). **Planet Kit:** 48 of its 210 crossings changed (42 viaduct → long timber, 2 viaduct
+→ multi-arch, 2 arched stone → multi-arch, 1 viaduct → wide road, 1 timber → long timber); none gained a network issue, one
+lost one. **Fellhost:** no change on its ten test seeds (its overworld now also draws flat stone / multi-arch / wide road as
+stone). **Oathwild, Deepmark, Splat Town:** untouched — they place wood / stone bridges themselves, and those two kinds did not change.
 
 Pick any crossing on the map or in the list: the page shows the water's width and depth, how high the banks stand, the
 road's tier, the nearest town's culture and the rule that chose the kind.
@@ -185,7 +202,8 @@ roads, decks, water and towns (the page does exactly this).
   downhill and never narrow downstream; no place, house or wall in water; every road through a wall has a gate; the
   moat is closed and joined; same seed = same network, another seed = another; every check fails when broken; the
   chooser reaches every kind; `terrainFrom` on a game's own ground.
-- `housekit/tests/bridges.test.mjs` (node, 12): every new kind on flat, sloped and humped spans — deck continuous and
+- `tests/network.test.mjs` also checks the chooser by span and tier (2026-12-08): flat on short spans, the wide kinds on wide ones, viaducts only past them.
+- `housekit/tests/bridges.test.mjs` (node, 19): every new kind on flat, sloped and humped spans — deck continuous and
   on the banks, the deck line IS the drawn top (no gap or seam a to b), rails / parapets / kerbs run end to end,
   colliders round drawn parts, known looks, same input = same bridge; raised drawbridge blocks the way; humpback arch
   under its hump; a cutwater on every viaduct pier; game overrides from styles.json win.

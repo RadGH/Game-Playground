@@ -183,7 +183,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     for (let i = 0; i < n; i++) {
       const a = a0 + Math.PI * 0.45 + (i / (n - 1)) * Math.PI * 1.1, rr = mound.radius * (0.35 + 0.5 * rnd());
       const x = r2(mound.c[0] - Math.cos(a) * rr * -1), z = r2(mound.c[1] - Math.sin(a) * rr * -1), size = r2(2.4 + rnd() * 2.2);
-      biome.rocks.push({ kind: 'mossy_boulder', x, z, y: groundAt(x, z) - 0.4, rot: r2(rnd() * Math.PI * 2), size, scale: r2(size / 2), look: i % 3, normal: [0, 1, 0], tone: '#7d7a6c', b: Fd.biome, solid: true, stone: 'granite', moss: 0.55, snow: 0 });
+      biome.rocks.push({ kind: mound.rock || 'mossy_boulder', x, z, y: groundAt(x, z) - 0.4, rot: r2(rnd() * Math.PI * 2), size, scale: r2(size / 2), look: i % 3, normal: [0, 1, 0], tone: mound.tone || '#7d7a6c', b: Fd.biome, solid: true, stone: 'granite', moss: mound.moss ?? 0.55, snow: 0 });   // (round D7: the pass's mine mouth in bare grey rock: cave.rock / tone / moss)
     }
     biome.colliders.push({ x: mound.c[0], z: mound.c[1], r: r2(mound.radius * 0.72), h: mound.height, kind: 'mound', of: 'mound' });
   }

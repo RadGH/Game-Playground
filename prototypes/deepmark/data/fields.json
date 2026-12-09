@@ -947,6 +947,16 @@
    "outline": "#fff1cc",
    "_doc": "an overcast moor: grey low cloud, a weaker sun, heather browns — the heather is mid-dark: a pale outline and a little glow (as Rookwood) read better than a dark one (contrast D5: dark 2.0:1 worst)",
    "foeLift": 0.9
+  },
+  "barrow": {
+   "at": 0.84,
+   "side": -1,
+   "off": 16,
+   "radius": 7.5,
+   "height": 3.2,
+   "stones": 9,
+   "name": "The Drowned Hold",
+   "_doc": "Round D7: a sunken burial mound off the moor road, its door (House Kit cellar-door, open) on the road side, ringed by Biome Kit standing stones: the way down into the moor's own dungeon (data/world.json, template mirehold)."
   }
  },
  "cragpass": {
@@ -1216,6 +1226,19 @@
    "exposure": 0.98,
    "outline": "#120c08",
    "_doc": "high cold air: a blue-white haze, a hard sun"
+  },
+  "cave": {
+   "at": 0.8,
+   "side": -1,
+   "off": 13,
+   "radius": 7,
+   "height": 4.5,
+   "stones": 10,
+   "name": "The Old Pass Mine",
+   "_doc": "Round D7: the quarrymen's old gallery mouth in the rock off the pass road (the Dungeon Kit painted cave-mouth.glb backed into a hump of boulders): the way down into the pass's own dungeon (data/world.json, template cragdeep).",
+   "rock": "cracked_boulder",
+   "tone": "#8a8984",
+   "moss": 0.05
   }
  },
  "broken-keep": {

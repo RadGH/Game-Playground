@@ -376,7 +376,7 @@ async function enterTown(char, how = 'new', lines = []) {
 async function descend(char, owner = 'millbridge') {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
   const zone = params.get('zone') || owner;
-  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', 'broken-keep': "Climbing the keep's stair" }[zone] || 'Finding the way in';
+  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair" }[zone] || 'Finding the way in';
   await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, depth: Number(params.get('depth')) || null, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
@@ -450,6 +450,8 @@ async function partyHome(P, how, asked) {
 const CLEARED_SAYS = {
   'mill-fields': 'The barrow is quiet. The farmers can cut a way through the fallen trees to Rookwood now.',
   rookwood: 'The caves are quiet. The woodcutters can clear the oaks from the path onto Bleakmoor now.',
+  bleakmoor: 'The Drowned Hold is quiet. Sir Corvin will not trouble the moor road again.',
+  cragpass: "The old pass mine is quiet. The Quarry King's diggers have scattered.",
   'broken-keep': 'The Broken Keep is quiet at last. The Greywater Reach is free of its lord.',
 };
 function saveHero() { if (app.char) store.set(SAVE_KEY, app.char); }

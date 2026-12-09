@@ -96,14 +96,15 @@
      ],
      "dungeons": [
       {
-       "template": "barrow",
+       "template": "mirehold",
        "levels": [
-        7,
-        8
+        6,
+        7
        ],
        "floors": 2,
        "rooms": 5,
-       "next": true
+       "name": "The Drowned Hold",
+       "_doc": "Round D7: the moor's own dungeon, a hold sunk into the peat (template mirehold, its own boss in data/bosses.json); its levels sit inside the moor's (5-7) so its loot fits the zone, the boss one step over (8)."
       }
      ],
      "opens": {
@@ -121,14 +122,15 @@
      ],
      "dungeons": [
       {
-       "template": "caverns",
+       "template": "cragdeep",
        "levels": [
-        8,
-        9
+        7,
+        8
        ],
        "floors": 2,
-       "rooms": 4,
-       "next": true
+       "rooms": 5,
+       "name": "The Old Pass Mine",
+       "_doc": "Round D7: the pass's own dungeon, the quarrymen's old galleries (template cragdeep, its own boss); levels inside the pass's (7-8), the boss at 9."
       }
      ],
      "opens": {

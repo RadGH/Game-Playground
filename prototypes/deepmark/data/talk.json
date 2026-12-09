@@ -743,14 +743,29 @@
     "node": "turnin"
    },
    {
+    "quest": "moor-horn",
+    "state": "done",
+    "node": "horn-turnin"
+   },
+   {
     "quest": "moor-beast",
     "state": "available",
     "node": "offer"
    },
    {
+    "quest": "moor-horn",
+    "state": "available",
+    "node": "horn-offer"
+   },
+   {
     "quest": "moor-beast",
     "state": "active",
     "node": "remind"
+   },
+   {
+    "quest": "moor-horn",
+    "state": "active",
+    "node": "horn-remind"
    },
    {
     "quest": "moor-beast",
@@ -864,6 +879,82 @@
       "end": true
      }
     ]
+   },
+   "horn-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "My grandfather carried the Cray herd-horn across this moor for forty years. The night the old hold sank, he went in after a lost calf and never came out."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The mound off the road, far along — that is the way down. They say a drowned knight walks there still. If you go, bring the horn home."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will bring it back.",
+      "do": "quest:accept:moor-horn",
+      "then": "horn-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "horn-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Mind the black water. Whatever holds the hold holds the horn, I would wager."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "horn-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The horn is still down in the Drowned Hold, off the road past the bridge."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "horn-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The herd-horn! I never thought to hold it."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The herds will hear it on the moor again. Take your pick of these, with my thanks."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:moor-horn",
+      "end": true
+     }
+    ]
    }
   }
  },
@@ -882,9 +973,19 @@
     "node": "lord-done"
    },
    {
+    "quest": "pass-watchman",
+    "state": "done",
+    "node": "pell-turnin"
+   },
+   {
     "quest": "pass-rockfall",
     "state": "available",
     "node": "rock-offer"
+   },
+   {
+    "quest": "pass-watchman",
+    "state": "available",
+    "node": "pell-offer"
    },
    {
     "quest": "pass-rockfall",
@@ -900,6 +1001,11 @@
     "quest": "oathless-lord",
     "state": "active",
     "node": "lord-remind"
+   },
+   {
+    "quest": "pass-watchman",
+    "state": "active",
+    "node": "pell-remind"
    },
    {
     "quest": "oathless-lord",
@@ -1075,6 +1181,82 @@
     "replies": [
      {
       "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "pell-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "One more thing. Tobin Pell went to look at the old quarry galleries three nights back. The hill folk dragged him inside."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The mine mouth is in the rocks off the road, past the waystone. Bring him out alive, and the watch pays."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will find him.",
+      "do": "quest:accept:pass-watchman",
+      "then": "pell-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "pell-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "They will keep him near their strongest. And something big lives at the bottom of that mine."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "pell-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Tobin is still down in the Old Pass Mine."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "pell-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Tobin walked up the road an hour ago, talking about you the whole way."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The watch pays its debts. Choose."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:pass-watchman",
       "end": true
      }
     ]

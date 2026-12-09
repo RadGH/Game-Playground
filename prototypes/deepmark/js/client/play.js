@@ -62,7 +62,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   // the plan, the walk, the way in: js/rules/sim-place.js (the co-op room server builds the same one from the same seed)
   const S0 = simDungeon(D, await purposes(), { zone, n, seed, depth });
   const { made, row, Z, Dg, walk } = S0;
-  progress(row.template === 'barrow' ? 'Opening the barrow' : row.template === 'caverns' ? 'Finding the way into the caves' : 'Digging the cellars', 0.15);
+  progress({ barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep' }[row.template] || 'Digging the cellars', 0.15);
   app.walk = walk;
   const W = { dungeon: Dg };
   progress('Lighting the torches', 0.35);

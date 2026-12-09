@@ -176,7 +176,7 @@ const TALK = read('../data/talk.json');
 
 test('quests: a chain across act 1 from Millbridge and the camps — each offered once the one before is handed in, every giver has words for every state', () => {
   const Q = questList(D, TOWN);
-  assert.deepEqual(Q.map(q => q.id), ['cellar', 'reeve-seal', 'rook-beast', 'lost-forager', 'moor-beast', 'pass-rockfall', 'oathless-lord']);
+  assert.deepEqual(Q.map(q => q.id), ['cellar', 'reeve-seal', 'rook-beast', 'lost-forager', 'moor-beast', 'moor-horn', 'pass-rockfall', 'pass-watchman', 'oathless-lord']);   // (round D7: the moor's and the pass's dungeon quests)
   assert.deepEqual([...new Set(Q.map(q => q.kind))].sort(), ['clear', 'free', 'item', 'slay']);
   const c = heroAt('cleric', 2);
   assert.equal(stateOf(D, TOWN, c, 'cellar'), 'available');
@@ -253,7 +253,7 @@ test('quests: the act boss\'s quest is given at the pass and handed in to the re
     for (const o of items) assert.ok(wantsBase(rules, D, c, o.item.baseKey) && fitsHero(rules, D, c, o.item), `${cls}: ${o.item.name}`);
   }
   const c = heroAt('mage', 10);
-  c.dm.trip ||= {}; c.dm.trip.quests = { 'pass-rockfall': { state: 'rewarded' }, 'oathless-lord': { state: 'active' } };
+  c.dm.trip ||= {}; c.dm.trip.quests = { 'pass-rockfall': { state: 'rewarded' }, 'pass-watchman': { state: 'rewarded' }, 'oathless-lord': { state: 'active' } };
   c.dm.trip.cleared = { 'broken-keep': true };
   assert.equal(markOf(D, TOWN, c, 'reeve'), '?'); assert.equal(markOf(D, TOWN, c, 'warden'), '');
   assert.equal(placeMarks(D, TOWN, c, 'millbridge').hand, 1);

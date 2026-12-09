@@ -1,0 +1,471 @@
+{
+ "seeds": [
+  {
+   "seed": 20261204,
+   "landShare": 0.37,
+   "terrain": {
+    "ocean": 0.358,
+    "archipelago": 0.124,
+    "highlands": 0.005,
+    "mountains": 0.096,
+    "plateau": 0.025,
+    "canyonlands": 0.032,
+    "badlands": 0.095,
+    "volcanic": 0.108,
+    "glacial": 0.014,
+    "fjords": 0.095,
+    "basin": 0.049
+   },
+   "landmarks": [
+    "summit",
+    "volcano",
+    "craterlake",
+    "craterlake",
+    "spire",
+    "arch",
+    "seastacks",
+    "waterfall",
+    "canyon"
+   ],
+   "maxRelief": 7543,
+   "deepest": -3204,
+   "plates": 12,
+   "continental": 5,
+   "provinces": 75,
+   "volcanoes": 16,
+   "towns": 118,
+   "roads": null,
+   "rivers": 553,
+   "lakes": 18,
+   "ms": {
+    "plan": 313,
+    "pass": 2926,
+    "map": 1340
+   }
+  },
+  {
+   "seed": 7,
+   "landShare": 0.478,
+   "terrain": {
+    "ocean": 0.265,
+    "archipelago": 0.114,
+    "plains": 0.011,
+    "hills": 0.164,
+    "highlands": 0.007,
+    "mountains": 0.107,
+    "plateau": 0.033,
+    "volcanic": 0.019,
+    "glacial": 0.048,
+    "fjords": 0.021,
+    "basin": 0.115,
+    "rift": 0.098
+   },
+   "landmarks": [
+    "summit",
+    "volcano",
+    "craterlake",
+    "craterlake",
+    "spire",
+    "arch",
+    "seastacks",
+    "waterfall",
+    "canyon"
+   ],
+   "maxRelief": 5694,
+   "deepest": -3204,
+   "plates": 15,
+   "continental": 8,
+   "provinces": 95,
+   "volcanoes": 8,
+   "towns": 118,
+   "roads": null,
+   "rivers": 774,
+   "lakes": 18,
+   "ms": {
+    "plan": 271,
+    "pass": 3301,
+    "map": 1344
+   }
+  },
+  {
+   "seed": 99,
+   "landShare": 0.38,
+   "terrain": {
+    "ocean": 0.571,
+    "archipelago": 0.045,
+    "plains": 0.007,
+    "hills": 0.045,
+    "highlands": 0.013,
+    "mountains": 0.016,
+    "plateau": 0.026,
+    "canyonlands": 0.002,
+    "badlands": 0.042,
+    "volcanic": 0.019,
+    "glacial": 0.082,
+    "fjords": 0.094,
+    "basin": 0.036
+   },
+   "landmarks": [
+    "summit",
+    "volcano",
+    "craterlake",
+    "craterlake",
+    "spire",
+    "arch",
+    "waterfall",
+    "canyon"
+   ],
+   "maxRelief": 5489,
+   "deepest": -3204,
+   "plates": 12,
+   "continental": 4,
+   "provinces": 93,
+   "volcanoes": 5,
+   "towns": 120,
+   "roads": null,
+   "rivers": 582,
+   "lakes": 18,
+   "ms": {
+    "plan": 289,
+    "pass": 3149,
+    "map": 1302
+   }
+  }
+ ],
+ "views": [
+  {
+   "name": "water-orbit",
+   "ms": 4.55,
+   "p95": 4.9,
+   "calls": 42,
+   "tris": 420867
+  },
+  {
+   "name": "water-coast",
+   "ms": 21.29,
+   "p95": 25.6,
+   "calls": 63,
+   "tris": 843896
+  },
+  {
+   "name": "water-near",
+   "ms": 9.97,
+   "p95": 12.1,
+   "calls": 227,
+   "tris": 2220104
+  },
+  {
+   "name": "landmark-summit",
+   "ms": 7.76,
+   "p95": 9.5,
+   "calls": 109,
+   "tris": 1033463
+  },
+  {
+   "name": "landmark-volcano",
+   "ms": 9.02,
+   "p95": 11.5,
+   "calls": 53,
+   "tris": 578939
+  },
+  {
+   "name": "landmark-craterlake",
+   "ms": 10.24,
+   "p95": 12.1,
+   "calls": 71,
+   "tris": 750235
+  },
+  {
+   "name": "landmark-craterlake2",
+   "ms": 10.23,
+   "p95": 12.1,
+   "calls": 72,
+   "tris": 754971
+  },
+  {
+   "name": "landmark-spire",
+   "ms": 8.8,
+   "p95": 10.6,
+   "calls": 59,
+   "tris": 630658
+  },
+  {
+   "name": "landmark-arch",
+   "ms": 8.5,
+   "p95": 11.4,
+   "calls": 75,
+   "tris": 700598
+  },
+  {
+   "name": "landmark-seastacks",
+   "ms": 13.34,
+   "p95": 17,
+   "calls": 76,
+   "tris": 818902
+  },
+  {
+   "name": "landmark-waterfall",
+   "ms": 16.13,
+   "p95": 20.3,
+   "calls": 154,
+   "tris": 1550836
+  },
+  {
+   "name": "landmark-canyon",
+   "ms": 10.62,
+   "p95": 13.6,
+   "calls": 55,
+   "tris": 558016
+  },
+  {
+   "name": "terrain-fjords",
+   "ms": 9.71,
+   "p95": 11,
+   "calls": 74,
+   "tris": 714739
+  },
+  {
+   "name": "terrain-volcanic",
+   "ms": 11.42,
+   "p95": 13.2,
+   "calls": 65,
+   "tris": 694127
+  },
+  {
+   "name": "terrain-ocean",
+   "ms": 8.95,
+   "p95": 10.1,
+   "calls": 56,
+   "tris": 567035
+  },
+  {
+   "name": "terrain-archipelago",
+   "ms": 7.88,
+   "p95": 8.7,
+   "calls": 63,
+   "tris": 578142
+  },
+  {
+   "name": "terrain-badlands",
+   "ms": 21.08,
+   "p95": 25.2,
+   "calls": 67,
+   "tris": 875373
+  },
+  {
+   "name": "terrain-plateau",
+   "ms": 8.35,
+   "p95": 9.8,
+   "calls": 60,
+   "tris": 587031
+  },
+  {
+   "name": "terrain-mountains",
+   "ms": 11.6,
+   "p95": 13.4,
+   "calls": 73,
+   "tris": 763823
+  },
+  {
+   "name": "terrain-basin",
+   "ms": 21.83,
+   "p95": 26.7,
+   "calls": 58,
+   "tris": 845039
+  },
+  {
+   "name": "terrain-glacial",
+   "ms": 17.66,
+   "p95": 22.8,
+   "calls": 59,
+   "tris": 819119
+  },
+  {
+   "name": "road-pass",
+   "ms": 8.96,
+   "p95": 9.4,
+   "calls": 77,
+   "tris": 1007436
+  },
+  {
+   "name": "road-pass-top",
+   "ms": 6.09,
+   "p95": 6.7,
+   "calls": 28,
+   "tris": 516543
+  },
+  {
+   "name": "road-plateau",
+   "ms": 10.19,
+   "p95": 12.6,
+   "calls": 80,
+   "tris": 728014
+  },
+  {
+   "name": "road-plateau-top",
+   "ms": 4.73,
+   "p95": 5,
+   "calls": 33,
+   "tris": 332845
+  }
+ ],
+ "phone": [
+  {
+   "page": "plan",
+   "sideScroll": false
+  },
+  {
+   "id": "spire",
+   "ms": 5.33,
+   "p95": 6,
+   "calls": 59,
+   "tris": 303102
+  },
+  {
+   "id": "arch",
+   "ms": 4.94,
+   "p95": 6.8,
+   "calls": 64,
+   "tris": 222362
+  },
+  {
+   "id": "summit",
+   "ms": 4.72,
+   "p95": 5.1,
+   "calls": 167,
+   "tris": 507907
+  }
+ ],
+ "errors": [],
+ "firstViewMs": 18837,
+ "pass": {
+  "ms": 2916,
+  "rivers": 553,
+  "kinds": {
+   "river": 179,
+   "brook": 226,
+   "stream": 148
+  },
+  "riverKm": 33858,
+  "lakes": 18,
+  "lakeMs": 248,
+  "clipMs": 20,
+  "lakeKm2": 98,
+  "towns": 118,
+  "roads": 98,
+  "tiers": {
+   "road": 31,
+   "track": 41,
+   "path": 26
+  },
+  "buckets": 193985,
+  "routeCells": 34207,
+  "roadMs": 1699,
+  "switchbacks": 76
+ },
+ "landmarks": [
+  {
+   "id": "summit",
+   "kind": "summit",
+   "name": "Mount Badgercombe",
+   "h": 7543,
+   "terrain": "mountains"
+  },
+  {
+   "id": "volcano",
+   "kind": "volcano",
+   "name": "Sush, the Burning Mountain",
+   "h": 3705,
+   "terrain": "archipelago"
+  },
+  {
+   "id": "craterlake",
+   "kind": "craterlake",
+   "name": "Lake Bronzecombe",
+   "h": 3123,
+   "terrain": "volcanic"
+  },
+  {
+   "id": "craterlake2",
+   "kind": "craterlake",
+   "name": "Lake Duskstead",
+   "h": 2637,
+   "terrain": "volcanic"
+  },
+  {
+   "id": "spire",
+   "kind": "spire",
+   "name": "Boarpit Spire",
+   "h": 1054,
+   "terrain": "canyonlands"
+  },
+  {
+   "id": "arch",
+   "kind": "arch",
+   "name": "Sush Arch",
+   "h": 215,
+   "terrain": "archipelago"
+  },
+  {
+   "id": "seastacks",
+   "kind": "seastacks",
+   "name": "The Wildstead Stacks",
+   "h": 120,
+   "terrain": "archipelago"
+  },
+  {
+   "id": "waterfall",
+   "kind": "waterfall",
+   "name": "Hontholdelve Falls",
+   "h": 1750,
+   "terrain": "fjords"
+  },
+  {
+   "id": "canyon",
+   "kind": "canyon",
+   "name": "Ironwell Gorge",
+   "h": 12,
+   "terrain": "canyonlands"
+  }
+ ],
+ "roadViews": {
+  "pass": {
+   "id": 36,
+   "tier": "road",
+   "switchbacks": 8,
+   "h": 613,
+   "dir": [
+    -0.10807456713241133,
+    -0.7948603696522051,
+    0.5970903455051854
+   ],
+   "k": 137,
+   "n": 525,
+   "terrain": "glacial",
+   "next": [
+    -0.10758006085133649,
+    -0.7948811631845102,
+    0.5971519630057854
+   ]
+  },
+  "plateau": {
+   "id": 43,
+   "tier": "track",
+   "switchbacks": 2,
+   "h": 622,
+   "dir": [
+    0.5311573315673733,
+    0.7548120050289907,
+    -0.3848775470020853
+   ],
+   "k": 196,
+   "n": 342,
+   "terrain": "canyonlands",
+   "next": [
+    0.531065343668476,
+    0.7546415691170184,
+    -0.385338426470665
+   ]
+  }
+ }
+}

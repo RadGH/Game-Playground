@@ -6,7 +6,7 @@
 //   node planetkit/tools/m7shots.mjs [seed…]  → planetkit/shots/m7/*.png + m7.json
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-const out = 'planetkit/shots/m7/'; mkdirSync(out, { recursive: true });
+const out = process.env.OUT || 'planetkit/shots/m7/'; mkdirSync(out, { recursive: true });
 const seeds = process.argv.slice(2).map(Number).filter(Boolean);
 if (!seeds.length) seeds.push(20261204, 7, 99);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
@@ -14,7 +14,7 @@ const res = { seeds: [], views: [], phone: [], errors: [] };
 const watch = (page, tag) => { page.on('pageerror', e => res.errors.push(tag + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error') res.errors.push(tag + ': ' + m.text().slice(0, 200)); }); };
 // ---- 1. the plan view per seed
 const planShots = [];
-for (const seed of seeds) {
+for (const seed of (process.env.ONLY ? [] : seeds)) {
   const page = await (await browser.newContext({ viewport: { width: 1500, height: 980 } })).newPage(); watch(page, 'plan ' + seed);
   await page.goto(`http://localhost:8401/planetkit/plan.html?seed=${seed}`);
   await page.waitForFunction(() => window.planView?.ready, null, { timeout: 240000 });
@@ -24,13 +24,13 @@ for (const seed of seeds) {
   await page.locator('#map').screenshot({ path: `${out}plan-map-${seed}.png` });
   await page.close();
 }
-{
+if (!process.env.ONLY) {
   const imgs = seeds.map(s => 'data:image/png;base64,' + readFileSync(`${out}plan-map-${s}.png`).toString('base64'));
   const strip = await browser.newPage({ viewport: { width: 2400, height: 460 } });
   await strip.setContent(`<body style="margin:0;background:#0b0f14;display:flex;gap:6px;padding:6px;font:600 15px system-ui;color:#eee">${imgs.map((s, i) => { const st = res.seeds[i]; return `<figure style="margin:0;flex:1;position:relative"><img src="${s}" style="width:100%;display:block;border-radius:6px"><figcaption style="padding:4px 2px">seed ${st.seed} · land ${Math.round(st.landShare * 100)} % · peak ${st.maxRelief} m · ${Object.entries(st.terrain).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => k + ' ' + Math.round(v * 100) + '%').join(', ')}<br>${st.landmarks.join(', ')}</figcaption></figure>`; }).join('')}</body>`);
   await strip.waitForTimeout(300); await strip.screenshot({ path: `${out}seeds-side-by-side.png`, fullPage: true }); await strip.close();
 }
-{ // the plan view on a phone
+if (!process.env.ONLY) { // the plan view on a phone
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })).newPage(); watch(page, 'plan phone');
   await page.goto(`http://localhost:8401/planetkit/plan.html?seed=${seeds[0]}`);
   await page.waitForFunction(() => window.planView?.ready, null, { timeout: 240000 });
@@ -46,7 +46,9 @@ res.firstViewMs = await page.evaluate(() => Math.round(window.planetEye.state().
 res.pass = await page.evaluate(() => window.planetEye.passStats());
 await page.evaluate(() => { document.getElementById('panel')?.classList.add('closed'); window.planetEye.ship({ sunMoves: false, hour: 15.5 }); });
 const f = m => ({ ms: +m.workMs.toFixed(2), p95: +m.workP95.toFixed(2), calls: m.calls, tris: m.tris });
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 async function shot(name, fn, arg) {
+  if (ONLY && !ONLY.test(name)) return;
   await page.evaluate(fn, arg);
   await page.evaluate(() => window.planetEye.settle(90000)); await page.waitForTimeout(2500);
   const m = await page.evaluate(() => window.planetEye.measure(2));
@@ -89,5 +91,5 @@ await page.close();
   await pp.close();
 }
 console.log('errors', res.errors.length, res.errors.slice(0, 5));
-writeFileSync(`${out}m7.json`, JSON.stringify(res, null, 1));
+if (!process.env.ONLY) writeFileSync(`${out}m7.json`, JSON.stringify(res, null, 1));
 await browser.close();

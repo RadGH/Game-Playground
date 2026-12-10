@@ -1,0 +1,112 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "Greymere Shore: a road east (The shore road east to the Saltreach)",
+   "ok": true
+  },
+  {
+   "what": "shut while the abbot lives (\"The shore road east runs past the Drowned Abbey. While Abbot Severin keeps it, his dead ho\")",
+   "ok": true
+  },
+  {
+   "what": "walked onto The Saltreach at its west end (7,-1)",
+   "ok": true
+  },
+  {
+   "what": "The Saltreach: 3 pools, air #a9b3b8, Corra Pike has a quest (!), the named one: Gull-Eye Mags, a pebble road",
+   "ok": true
+  },
+  {
+   "what": "Corra Pike's quest taken (salt-terror)",
+   "ok": true
+  },
+  {
+   "what": "saltreach: the way down (The Wreckers' Caves)",
+   "ok": true
+  },
+  {
+   "what": "The Duskmouth: 3 pools, air #625e70, Ansel Brigg has a quest (!), the named one: the Pale Deacon, a pebble road",
+   "ok": true
+  },
+  {
+   "what": "Ansel Brigg's quest taken (dusk-beast)",
+   "ok": true
+  },
+  {
+   "what": "duskmouth: the way down (The Sunken Cathedral)",
+   "ok": true
+  },
+  {
+   "what": "over the long bridge east: 23.7 m along a 22.0 m deck",
+   "ok": true
+  },
+  {
+   "what": "over the long bridge west: -1.6 m along a 22.0 m deck",
+   "ok": true
+  },
+  {
+   "what": "down in The Wreckers' Caves: Captain Mordaunt Vell (level 19), its own air #0b0f12",
+   "ok": true
+  },
+  {
+   "what": "down in The Sunken Cathedral: Morrowmaw the Duskwater Wyrm (level 22)",
+   "ok": true
+  },
+  {
+   "what": "Morrowmaw the Duskwater Wyrm: the boss bar comes up",
+   "ok": true
+  },
+  {
+   "what": "a marked blow: Tide breath (cone)",
+   "ok": true
+  },
+  {
+   "what": "down to 60 %: The bells ring under the water · phase 2 of 3",
+   "ok": true
+  },
+  {
+   "what": "down to 30 %: The Duskwater rises · phase 3 of 3",
+   "ok": true
+  },
+  {
+   "what": "he falls: the cathedral cleared, 8 drops, the quest ready to hand in (done)",
+   "ok": true
+  },
+  {
+   "what": "climbed out on the Duskmouth (\"The Duskmouth | The Sunken Cathedral is silent. Morrowmaw is dead, and every bel\")",
+   "ok": true
+  },
+  {
+   "what": "Marshal Hesketh waits for the news (?)",
+   "ok": true
+  },
+  {
+   "what": "he hears it: the wyrm is dead",
+   "ok": true
+  },
+  {
+   "what": "the rewards to choose from",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "saltreach": {
+   "worstFrameMs": 21
+  },
+  "duskmouth": {
+   "worstFrameMs": 19
+  },
+  "saltreach-dungeon": {
+   "worstFrameMs": 20
+  },
+  "duskmouth-dungeon": {
+   "worstFrameMs": 21
+  }
+ },
+ "errors": []
+}

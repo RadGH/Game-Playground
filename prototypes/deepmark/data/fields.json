@@ -2935,9 +2935,8 @@
    "hemiGround": "#5e5a50",
    "hemiK": 1,
    "exposure": 1,
-   "outline": "#2a1c12",
-   "foeLift": 0.4,
-   "_doc": "a grey sea haze over pale sand, a low white sun: a dark warm outline (the sand is light)"
+   "outline": "#120c08",
+   "_doc": "a grey sea haze over pale sand, a low white sun: the monsters in their own colours with a near-black outline (contrast D10: any glow lifted them toward the sand, 1.0-2.2:1)"
   },
   "pondLook": {
    "_doc": "Round D10: tide pools and the river from the high camera: grey-green water with a pale shore line",
@@ -3245,9 +3244,8 @@
    "hemiGround": "#3a3640",
    "hemiK": 1.05,
    "exposure": 1.06,
-   "outline": "#fff1cc",
-   "foeLift": 0.7,
-   "_doc": "a violet-grey dusk off the sea, a low sun: the bones are pale but the ground between is dark — a pale outline"
+   "outline": "#120c08",
+   "_doc": "a violet-grey dusk off the sea, a low sun: the bone flats sit mid-bright, so a near-black outline (contrast D10: a pale one measured 1.9-3:1 round the skeletons)"
   },
   "pondLook": {
    "_doc": "Round D10: tide pools and the river from the high camera: grey-green water with a pale shore line",

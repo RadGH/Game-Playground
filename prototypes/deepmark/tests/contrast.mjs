@@ -11,7 +11,7 @@
 // 0.05)). Measured twice: with the rim + lift off (before) and on (the game). The floor ring is measured with the
 // monster's own shadow but without its red floor ring (the strict case).
 // Pass: contrast >= MIN at every spot (town and fields: or the body DELTA brighter than the ground, or its dark outline >= MIN:1 darker — round D4), desktop (1366x820) and phone portrait (390x844); 0 console errors.
-//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow|bleakmoor|cragpass|broken-keep|keep|reedwater|mirewood|greymere|chapel|hollow|abbey] [--base http://localhost:8401]
+//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow|bleakmoor|cragpass|broken-keep|keep|reedwater|mirewood|greymere|chapel|hollow|abbey|saltreach|duskmouth|wreckers|cathedral] [--base http://localhost:8401]
 // Pictures: shots/contrast/. Numbers: shots/contrast/report.json.
 // Takes the machine-wide heavy-job lock through the Playwright hook (tools/browser-guard.cjs): wait, never bypass.
 import { chromium } from 'playwright';
@@ -56,6 +56,11 @@ const PLACES = [
   { id: 'chapel', q: 'go=1&cls=mage&seed=3&zone=reedwater&lvl=12', kind: 'dungeon' },
   { id: 'hollow', q: 'go=1&cls=mage&seed=3&zone=mirewood&lvl=13', kind: 'dungeon' },
   { id: 'abbey', q: 'go=1&cls=mage&seed=3&zone=greymere&lvl=14', kind: 'dungeon' },
+  // round D10: the second half
+  { id: 'saltreach', q: 'go=saltreach&cls=mage&town=7&open=1&lvl=16', kind: 'fields' },   // pale sand: a dark outline
+  { id: 'duskmouth', q: 'go=duskmouth&cls=mage&town=7&open=1&lvl=18', kind: 'fields' },   // bone flats at dusk
+  { id: 'wreckers', q: 'go=1&cls=mage&seed=3&zone=saltreach&lvl=17', kind: 'dungeon' },
+  { id: 'cathedral', q: 'go=1&cls=mage&seed=3&zone=duskmouth&lvl=19', kind: 'dungeon' },
 ];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const report = { at: new Date().toISOString(), min: MIN, runs: {} };

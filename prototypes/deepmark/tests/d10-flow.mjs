@@ -85,19 +85,21 @@ for (const dev of devs) {
   }
 
   if (want('bridge')) {
-    // the Duskwater under the long timber bridge: walk it on foot with the keyboard, both ways
+    // the Duskwater under the long timber bridge: walked end to end both ways the way a player clicks across (moveTo), measured
+    // along the deck from its west end
     await page.goto(`${BASE}?go=saltreach&cls=warrior&town=7&lvl=17&open=1`);
     await play(); await safe();
     const b = await page.evaluate(() => { const d = window.deepmark.play.place.plan.layout.bridges[0].deck; return { a: d[0], c: d.at(-1) }; });
-    const wx = Math.min(b.a[0], b.c[0]), ex = Math.max(b.a[0], b.c[0]), z0 = (b.a[2] + b.c[2]) / 2;
-    await tp(wx - 3, z0); await page.waitForTimeout(500);
-    for (const [key, goal, what] of [['KeyD', ex + 1.5, 'east'], ['KeyA', wx - 1.5, 'west']]) {
-      await page.keyboard.down(key);
-      if (what === 'east') { await page.waitForTimeout(1800); await shot('07-long-bridge'); }
-      await page.waitForFunction(([g, k]) => { const h = window.deepmark.play.hero; return k === 'KeyD' ? h.x > g : h.x < g; }, [goal, key], { timeout: 15000 }).catch(() => {});
-      await page.keyboard.up(key);
-      const hx = await page.evaluate(() => window.deepmark.play.hero.x);
-      check(r, what === 'east' ? hx > goal : hx < goal, `over the long bridge ${what}: x ${hx.toFixed(1)} (deck ${wx.toFixed(1)} to ${ex.toFixed(1)})`);
+    const L = Math.hypot(b.c[0] - b.a[0], b.c[2] - b.a[2]), ux = (b.c[0] - b.a[0]) / L, uz = (b.c[2] - b.a[2]) / L;
+    const P = s => [b.a[0] + ux * s, b.a[2] + uz * s];
+    const along = () => page.evaluate(([ax, az, ux, uz]) => { const h = window.deepmark.play.hero; return (h.x - ax) * ux + (h.z - az) * uz; }, [b.a[0], b.a[2], ux, uz]);
+    await tp(...P(-3)); await page.waitForTimeout(500);
+    for (const [to, what] of [[L + 3, 'east'], [-3, 'west']]) {
+      await page.evaluate(([x, z]) => { const Pl = window.deepmark.play; Pl.input.moveTo = { x, z }; Pl.input.followTarget = null; }, P(to));
+      if (what === 'east') { await page.waitForTimeout(2200); await shot('07-long-bridge'); }
+      await page.waitForFunction(([ax, az, ux, uz, goal, e]) => { const h = window.deepmark.play.hero, s = (h.x - ax) * ux + (h.z - az) * uz; return e ? s > goal : s < goal; }, [b.a[0], b.a[2], ux, uz, what === 'east' ? L + 1.5 : -1.5, what === 'east'], { timeout: 20000 }).catch(() => {});
+      const s = await along();
+      check(r, what === 'east' ? s > L + 1.5 : s < -1.5, `over the long bridge ${what}: ${s.toFixed(1)} m along a ${L.toFixed(1)} m deck`);
     }
   }
 

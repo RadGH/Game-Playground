@@ -597,7 +597,12 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
     bosses); `act2-pack-sim.mjs --act 3`: champion hill ogres, dust golems, snow bears and rime trolls (a pack's first member is its
     elite) beat the bard 5 times in 14 — the lighter member leads now; weights Windscour 1.45 / 1.6, Rimewood 1.3 / 1.35, the Glass
     Barrens 1.4 / 1.5 → every class 9-14 of 12-14, somebody falls in every zone.
-  - **Tests**: `d11.test` (10), `net.test` D11, `act3-pack.test`, `boss-sim.test` D11, `d11-flow.mjs`, `coop-flow.mjs` act-3 leg,
-    `contrast.mjs` (Highmere, the three zones, the three dungeons).
+  - **Contrast** (`contrast.mjs`, the probes now drawn in their recolours): the Rime Halls' pale ice floor left 145 phone spots under
+    3:1 and the tombs' sandstone 22 — both floors darker (the walls keep their colour); a pale rime spirit vanished on Rimewood's
+    snow (outline 2.98:1) — a deeper blue. All new places pass desktop + phone; one note: in the vault's wide entry hall on desktop
+    the test's foe, moved 14 m aside, is still on screen, so no edge arrow shows (correct for the game, the check expects one).
+  - **Tests**: `d11.test` (10), `net.test` D11, `act3-pack.test`, `boss-sim.test` D11 (unit 135 / 135), `d11-flow.mjs` (34 / 34 desktop
+    and phone, 0 errors), `coop-flow.mjs` act-3 leg (all ok: both pages up to Highmere, the Windscour's variants coloured on the guest's
+    page, both down in the same tombs), `contrast.mjs` (Highmere, the three zones, the three dungeons).
 - **Next** — act 3's second half (26-30, the act boss); the Endless Deep borrowing act 3's dungeons past the cap (deep-sim first); the bard against the middle bosses.
 - **Parked (owner)** — item professions other than enchanting.

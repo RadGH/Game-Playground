@@ -312,10 +312,11 @@
    "of": "water_elemental",
    "name": "Rime Spirit",
    "recolour": {
-    "hue": "#bfe8ff",
-    "mix": 0.8,
-    "sat": 0.5,
-    "val": 1.25
+    "hue": "#4a86c8",
+    "mix": 0.85,
+    "sat": 0.8,
+    "val": 0.85,
+    "_doc": "contrast D11: a pale spirit vanished on snow (outline 2.98:1) — a deeper blue"
    }
   },
   "rime_troll": {

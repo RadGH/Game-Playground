@@ -1142,15 +1142,15 @@
         "trim": "dressed",
         "column": "limestone",
         "wallTint": "#c2a27a",
-        "floorTint": "#9a8064",
+        "floorTint": "#6c5846",
         "fog": "#120d08",
-        "fill": "#b8946a"
+        "fill": "#a4865e"
       },
       "air": {
         "fog": "#130e09",
-        "fill": "#c49a6c",
+        "fill": "#ac8c62",
         "fillGround": "#3e3226",
-        "_doc": "round D11: the dust kings' tombs cut into the red cliff — warm sandstone, lamp-light on gold, the dead in old bronze"
+        "_doc": "round D11: the dust kings' tombs cut into the red cliff — warm sandstone, lamp-light on gold, the dead in old bronze (contrast D11: a darker floor, the walls keep the sandstone)"
       },
       "roster": {
         "melee": [
@@ -1231,17 +1231,17 @@
         "floor": "fieldstone",
         "trim": "granite",
         "column": "basalt-block",
-        "wallTint": "#b9c9d8",
-        "floorTint": "#8c9aa8",
+        "wallTint": "#9aacbc",
+        "floorTint": "#5c6a78",
         "fog": "#0a0e14",
-        "fill": "#9cc0e0",
+        "fill": "#7c9cc0",
         "cave": true
       },
       "air": {
         "fog": "#0a0f15",
-        "fill": "#a4c8e8",
+        "fill": "#86a6c8",
         "fillGround": "#3a4450",
-        "_doc": "round D11: ice caves under the frozen wood — blue-white walls, cold light through the ice, wolves and the old troll"
+        "_doc": "round D11: ice caves under the frozen wood — blue-white walls, cold light through the ice, wolves and the old troll (contrast D11: a pale ice floor left 145 phone spots under 3:1 — the floor darker, the walls keep the ice)"
       },
       "roster": {
         "melee": [

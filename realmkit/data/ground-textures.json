@@ -1,0 +1,31 @@
+{
+  "_about": "Realm Kit R3: the soil ground pictures painted by Codex (tools/codex-ground.mjs) and finished by tools/ground-textures.py into textures/ground_<id>.webp (seamless, 1024 px, height in alpha). `level` = the mean sRGB brightness (0..1) the finished picture is brought to (the shader divides by the mean anyway, so this only keeps the light/dark spread natural). `metres` = metres per repeat in js/groundmat.js (documentation; the shader holds the numbers).",
+  "style": "hand-painted stylised fantasy game ground: crisp readable painted shapes at several sizes (big clumps and patches, mid-size tufts and stones, small strokes), clear light tops and deep coloured shadows between them, clean edges, NO photo detail, NO noise grain, NO blur, NO soft airbrush smudges, rich natural colour",
+  "textures": {
+    "grass": {
+      "metres": 4,
+      "level": 0.42,
+      "what": "a lush short MEADOW GRASS lawn seen from above: dense clumps of painted grass blades in several fresh greens (yellow-green tips, mid greens, deep blue-green between the clumps), a few tiny clover leaves, no flowers, no bare soil; even overall, no big dark or light blotches"
+    },
+    "forest": {
+      "metres": 4,
+      "level": 0.33,
+      "what": "a FOREST FLOOR seen from above: fallen brown and russet leaves, pine needles, small twigs and patches of green moss over dark loam, clear painted leaf shapes, deep warm brown shadows between them; even overall"
+    },
+    "dirt": {
+      "metres": 4,
+      "level": 0.4,
+      "what": "packed brown EARTH / DIRT path ground seen from above: dry cracked clods, small pebbles and grit, a few dry grass bits, warm browns with ochre highlights and deep reddish-brown shadows; even overall"
+    },
+    "sand": {
+      "metres": 4,
+      "level": 0.62,
+      "what": "warm golden desert SAND seen from above with soft wind ripples running across, scattered small grains and a few tiny pebbles, light cream crests and warm ochre-orange shadows in the troughs; even overall"
+    },
+    "mud": {
+      "metres": 4,
+      "level": 0.3,
+      "what": "wet MARSH MUD ground seen from above: dark olive-brown mud with small shallow puddles catching a little sky, flattened reeds and sedge bits, a few mossy patches, deep coloured greenish-brown shadows; even overall"
+    }
+  }
+}

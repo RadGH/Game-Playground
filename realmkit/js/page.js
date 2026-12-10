@@ -313,4 +313,4 @@ function frame(t) {
   }
 }
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { realm, camera, ctl, ground, look, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

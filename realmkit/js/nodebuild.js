@@ -8,7 +8,10 @@
 //                            onto its parent's surface with distance, so a split or a merge never changes the picture
 //     normal / normalP  Int8 ×4             this piece's normal (xyz + 0) / the parent's (xyz + this vertex's flatness:
 //                                            the up-share of its steepest edge, for the rock / snow / soil mapping)
-//     w0, w1    Uint8 ×4    the eight ground layer weights (js/surface.js LAYERS)
+//     w0, w1    Uint8 ×4    the eight ground layer weights BEFORE the slope rules (surface.js wf; R3: the shader puts
+//                            rock on steep ground and lifts snow off it per pixel, from rule)
+//     rule      Uint8 ×4    (where steep rock starts ÷ 0.5, the sandstone share of that rock, the slope-ruled rock
+//                            share at this vertex, 0) — the third for tools / tests; the shader works it out per pixel
 //     tint      Uint8 ×4    soil tint (÷ 2.5) + forest canopy share
 //     rock      Uint8 ×4    rock tint (÷ 2.5) + sky openness (valleys and cliff feet darker)
 //     water     Float32     the water surface over this point (−10000: none) — the far view draws it; on a skirt
@@ -84,7 +87,7 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
   const nv = V * V + SKIRT_VERTS(N);
   const position = new Float32Array(nv * 3), morph = new Float32Array(nv * 2);
   const normal = new Int8Array(nv * 4), normalP = new Int8Array(nv * 4);
-  const w0 = new Uint8Array(nv * 4), w1 = new Uint8Array(nv * 4), tint = new Uint8Array(nv * 4), rock = new Uint8Array(nv * 4);
+  const w0 = new Uint8Array(nv * 4), w1 = new Uint8Array(nv * 4), tint = new Uint8Array(nv * 4), rock = new Uint8Array(nv * 4), rule = new Uint8Array(nv * 4);
   const water = new Float32Array(nv);
   const so = realm.newSurfaceOut();
   const n1 = [0, 0, 0], n2 = [0, 0, 0], n3 = [0, 0, 0];
@@ -116,7 +119,8 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
       const sl = Math.max(Math.abs(hc[c + 1] - h0), Math.abs(hc[c - 1] - h0), Math.abs(hc[c + G] - h0), Math.abs(hc[c - G] - h0)) / s;
       normalP[k * 4 + 3] = 127 / Math.sqrt(1 + sl * sl); }
     realm.surfaceAt(x, z, h, 1 - n1[1], so);
-    for (let q = 0; q < 4; q++) { w0[k * 4 + q] = q8(so.w[q]); w1[k * 4 + q] = q8(so.w[q + 4]); }
+    for (let q = 0; q < 4; q++) { w0[k * 4 + q] = q8(so.wf[q]); w1[k * 4 + q] = q8(so.wf[q + 4]); }
+    rule[k * 4] = q8(so.r0 / 0.5); rule[k * 4 + 1] = q8(so.sand); rule[k * 4 + 2] = q8(so.w[5] + so.w[6] - so.wf[5] - so.wf[6]);
     tint[k * 4] = q8(so.tint[0] / 2.5); tint[k * 4 + 1] = q8(so.tint[1] / 2.5); tint[k * 4 + 2] = q8(so.tint[2] / 2.5); tint[k * 4 + 3] = q8(so.canopy);
     rock[k * 4] = q8(so.rock[0] / 2.5); rock[k * 4 + 1] = q8(so.rock[1] / 2.5); rock[k * 4 + 2] = q8(so.rock[2] / 2.5); rock[k * 4 + 3] = q8(openness ? openness(x, z, h) : 1);
     water[k] = so.water;
@@ -139,9 +143,9 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
     const [a, b] = ring[r], src = b * V + a, dst = V * V + r;
     position[dst * 3] = position[src * 3]; position[dst * 3 + 1] = position[src * 3 + 1] - drop; position[dst * 3 + 2] = position[src * 3 + 2];
     morph[dst * 2] = morph[src * 2]; morph[dst * 2 + 1] = level;
-    for (let q = 0; q < 4; q++) { normal[dst * 4 + q] = normal[src * 4 + q]; normalP[dst * 4 + q] = normalP[src * 4 + q]; w0[dst * 4 + q] = w0[src * 4 + q]; w1[dst * 4 + q] = w1[src * 4 + q]; tint[dst * 4 + q] = tint[src * 4 + q]; rock[dst * 4 + q] = rock[src * 4 + q]; }
+    for (let q = 0; q < 4; q++) { normal[dst * 4 + q] = normal[src * 4 + q]; normalP[dst * 4 + q] = normalP[src * 4 + q]; w0[dst * 4 + q] = w0[src * 4 + q]; w1[dst * 4 + q] = w1[src * 4 + q]; tint[dst * 4 + q] = tint[src * 4 + q]; rock[dst * 4 + q] = rock[src * 4 + q]; rule[dst * 4 + q] = rule[src * 4 + q]; }
     water[dst] = -1e4 - drop;               // no water; how far this skirt vertex hangs (the shadow maps lift it back)
   }
-  return { key: `${level}:${i}:${j}`, level, i, j, x0, z0, size, N, minH, maxH, position, morph, normal, normalP, w0, w1, tint, rock, water };
+  return { key: `${level}:${i}:${j}`, level, i, j, x0, z0, size, N, minH, maxH, position, morph, normal, normalP, w0, w1, tint, rock, rule, water };
 }
-export const NODE_BUFFERS = ['position', 'morph', 'normal', 'normalP', 'w0', 'w1', 'tint', 'rock', 'water'];
+export const NODE_BUFFERS = ['position', 'morph', 'normal', 'normalP', 'w0', 'w1', 'tint', 'rock', 'rule', 'water'];

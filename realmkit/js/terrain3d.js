@@ -54,6 +54,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     geo.setAttribute('aW1', new THREE.BufferAttribute(nd.w1, 4, true));
     geo.setAttribute('aTint', new THREE.BufferAttribute(nd.tint, 4, true));
     geo.setAttribute('aRock', new THREE.BufferAttribute(nd.rock, 4, true));
+    geo.setAttribute('aRule', new THREE.BufferAttribute(nd.rule, 4, true));
     geo.setAttribute('aWater', new THREE.BufferAttribute(nd.water, 1));
     const lo = nd.minH - 20, hi = Math.max(nd.maxH, nd.minH + 1) + 20;
     geo.boundingBox = new THREE.Box3(new THREE.Vector3(0, lo, 0), new THREE.Vector3(nd.size, hi, nd.size));

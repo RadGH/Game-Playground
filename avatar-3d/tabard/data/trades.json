@@ -757,13 +757,16 @@
     "role:labourer",
     "role:villager"
    ],
-   "colours": [],
+   "colours": [
+    "oat",
+    "brown",
+    "slate"
+   ],
    "made": "painted",
    "tier": 1,
    "value": 6,
    "round": "civil-2026-12-08",
-   "dress": true,
-   "wip": true
+   "dress": true
   },
   "civ_sackcloth": {
    "name": "Sackcloth tunic",
@@ -832,13 +835,16 @@
     "role:elder",
     "role:child"
    ],
-   "colours": [],
+   "colours": [
+    "navy",
+    "forest",
+    "mustard"
+   ],
    "made": "painted",
    "tier": 2,
    "value": 24,
    "round": "civil-2026-12-08",
-   "dress": true,
-   "wip": true
+   "dress": true
   },
   "civ_finecoat": {
    "name": "Buttoned frock coat",
@@ -850,12 +856,15 @@
     "job:clerk",
     "role:elder"
    ],
-   "colours": [],
+   "colours": [
+    "navy",
+    "forest",
+    "charcoal"
+   ],
    "made": "painted",
    "tier": 3,
    "value": 90,
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_embroidered": {
    "name": "Embroidered shirt and waistcoat",
@@ -867,12 +876,15 @@
     "job:shopkeeper",
     "job:innkeeper"
    ],
-   "colours": [],
+   "colours": [
+    "navy",
+    "plum",
+    "rust"
+   ],
    "made": "painted",
    "tier": 3,
    "value": 90,
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_finegown": {
    "name": "Embroidered gown",
@@ -882,13 +894,16 @@
     "job:shopkeeper",
     "role:elder"
    ],
-   "colours": [],
+   "colours": [
+    "plum",
+    "navy",
+    "rust"
+   ],
    "made": "painted",
    "tier": 3,
    "value": 90,
    "round": "civil-2026-12-08",
-   "dress": true,
-   "wip": true
+   "dress": true
   },
   "civ_brocade": {
    "name": "Brocade doublet",
@@ -919,12 +934,15 @@
     "word:manor",
     "word:guildhall"
    ],
-   "colours": [],
+   "colours": [
+    "red",
+    "forest",
+    "charcoal"
+   ],
    "made": "painted",
    "tier": 4,
    "value": 360,
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_velvetgown": {
    "name": "Velvet gown",
@@ -936,13 +954,16 @@
     "word:hall",
     "word:court"
    ],
-   "colours": [],
+   "colours": [
+    "navy",
+    "forest",
+    "plum"
+   ],
    "made": "painted",
    "tier": 4,
    "value": 360,
    "round": "civil-2026-12-08",
-   "dress": true,
-   "wip": true
+   "dress": true
   },
   "civ_silkdoublet": {
    "name": "Gold-embroidered silk doublet",
@@ -997,13 +1018,16 @@
     "word:palace",
     "word:throne"
    ],
-   "colours": [],
+   "colours": [
+    "red",
+    "plum",
+    "forest"
+   ],
    "made": "painted",
    "tier": 5,
    "value": 1500,
    "round": "civil-2026-12-08",
-   "dress": true,
-   "wip": true
+   "dress": true
   },
   "civ_staterobe": {
    "name": "Fur-trimmed state robe",
@@ -1016,12 +1040,15 @@
     "word:palace",
     "word:throne"
    ],
-   "colours": [],
+   "colours": [
+    "navy",
+    "plum",
+    "forest"
+   ],
    "made": "painted",
    "tier": 5,
    "value": 1500,
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   }
  },
  "dress": {

@@ -1967,6 +1967,7 @@
   "civ_staterobe": {
    "name": "Fur-trimmed state robe (splendid)",
    "all": "a lord's splendid state robe (not armour): a long full-length robe of deep crimson silk brocade woven with a gold pattern of small crowns and leaves, a wide band of white fur with small black tail-tips down the front opening, round the neck and at the hem, long sleeves to the wrist with deep white fur cuffs, a gold-embroidered border inside the fur; the robe's the skirt painted down both legs to the ankles as if the cloth were skin-tight, the same colour all the way round, no centre panel or stripe; gold-embroidered red slippers.",
+   "female": "a lady's splendid state robe (not armour), worn OPEN like a long coat: deep crimson silk brocade woven with a gold pattern of small crowns and leaves; a WIDE band of thick white fur (a hand's width) with small black tail-tips runs from the back of the neck down BOTH front edges of the opening all the way to the ankles, the two fur bands side by side down the middle of the body and legs, the same thick white fur band all round the hem at the ankles; long sleeves to the wrist with deep white fur cuffs; a gold-embroidered border inside the fur. NO BELT, NO SASH, NO BUCKLE, nothing at the waist: the brocade runs unbroken from the shoulders to the hem. The robe's the skirt painted down both legs to the ankles as if the cloth were skin-tight, the same colour all the way round, no centre panel or stripe; gold-embroidered red slippers.",
    "style": "town",
    "round": "civil-2026-12-08",
    "tier": 5

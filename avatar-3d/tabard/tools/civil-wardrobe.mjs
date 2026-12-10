@@ -223,6 +223,8 @@ add('staterobe', 5, 'Fur-trimmed state robe', {
       band('fur', 'leg_lower', [-0.1, 1.1], { phi: [-25, -5] }), band('fur', 'leg_lower', [0.8, 0.95]), band('gold', 'leg_lower', [0.74, 0.8]), band('fur', 'arm_lower', [0.75, 0.96]), band('gold', 'arm_lower', [0.7, 0.75]),
       rivets('tip', 'torso', [[0.1, 0], [0.9, 0]], 0.08, 0.006), rivets('tip', 'leg_lower', [[0.86, -120], [0.86, 120]], 0.06, 0.006), fill('slipper', ['foot'])] },
   pieces: { chest: ['civ_staterobe', 'State robe', { ...ROBE, boxes: robeSleeves }], feet: ['civ_state_slippers', 'Embroidered slippers', { boxes: B.feet }] },
+  // O21: Codex twice drew the woman's robe as a belted suit with a thin trim; her words name what must be there and what must not
+  paintFemale: `a lady's splendid state robe (not armour), worn OPEN like a long coat: deep crimson silk brocade woven with a gold pattern of small crowns and leaves; a WIDE band of thick white fur (a hand's width) with small black tail-tips runs from the back of the neck down BOTH front edges of the opening all the way to the ankles, the two fur bands side by side down the middle of the body and legs, the same thick white fur band all round the hem at the ankles; long sleeves to the wrist with deep white fur cuffs; a gold-embroidered border inside the fur. NO BELT, NO SASH, NO BUCKLE, nothing at the waist: the brocade runs unbroken from the shoulders to the hem. The robe's ${SKIRT}; gold-embroidered red slippers.`,
   robe: true, neck: 'neck_civ_jewel', hat: 'hat_civ_splendid', roles: [...job('noble', 'lord'), ...word('castle', 'palace', 'throne')], colours: ['navy', 'plum', 'forest'] });
 
 // ---------------------------------------------------------------- props: the tier pieces (decorations climb by tier)
@@ -325,7 +327,7 @@ const MAT = { chest: 'cloth', legs: 'cloth', hands: 'cloth', feet: 'leather' };
 const wearOf = id => items.items[id] || I[id];
 const guides = {};
 for (const o of O) {
-  if (o.paint) outfits.outfits[o.id] = { name: o.name + ' (' + TIERS[o.tier - 1].name.toLowerCase() + ')', all: o.paint, style: 'town', round: ROUND, tier: o.tier };
+  if (o.paint) outfits.outfits[o.id] = { name: o.name + ' (' + TIERS[o.tier - 1].name.toLowerCase() + ')', all: o.paint, ...(o.paintFemale ? { female: o.paintFemale } : {}), style: 'town', round: ROUND, tier: o.tier };   // paintFemale (O21): the woman's own words when Codex kept drawing her differently
   else outfits.outfits[o.id] = { name: o.name + ' (' + TIERS[o.tier - 1].name.toLowerCase() + ')', reskinOf: o.from, recolour: o.recolour, round: ROUND, tier: o.tier };
   if (o.guide) guides[o.id] = { _doc: `Paint-sheet v2 design guide (O20 civilian clothing tiers, 2026-12-08; tools/civil-wardrobe.mjs writes it — edit there). ${TIERS[o.tier - 1].name} tier: ${o.name}. Our own design. Coordinates per part (tools/paint2.py): t = 0..1 along the part (torso: crotch to neck; limbs: the joint nearer the body to the far one; foot: heel to toe), phi in degrees round it (0 front, +90 outer side / the torso's left, 180 back). Zones in order; later ones on top. Bare skin = the body's own painting.`, name: o.name, ...o.guide };
   const list = [];

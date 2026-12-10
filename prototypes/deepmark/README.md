@@ -1,21 +1,23 @@
 # Deepmark
 
-**Status:** 2026-12-09 — round D8: **the Endless Deep**, the endgame with no bottom. Once Lord Hadric falls, **Ione the
-stone-reader** waits by Millbridge's waystone; her window lets you pick a depth (up to your best + 1) and shows your record,
-the level to be, the loot's item level, how much tougher its monsters are, its modifiers and your best time. Every depth is a
-fresh Dungeon Kit dungeon whose floors mix the act's templates; kills fill a bar at the top (elites count more), then a
-**guardian** (three designed two-phase fights on existing bodies) rises near you; beating it drops a piece your class wants at
-the depth's item level, more pieces (one more when swift) and gold, opens the next depth, and offers **Go deeper**. Monster
-level rises a level a depth to the hero cap + 2, health and damage climb with no ceiling, loot item level +1 a depth with no
-ceiling (gear never asks past the cap). Above level 10 monsters follow the hero's measured growth instead of Oathwild's 32 %
-a level (a straight level-30 monster had 719 k health). Parties go down together through the room server. Fixed: `?depth=odd`
-never built (two floors at the same level failed the kit's curve check). Earlier: D7 (the moor's and the pass's dungeons, boss
-balance), D6 (co-op), D5 (act 1 to its end), D4, D3, D2, round 0.
+**Status:** 2026-12-09 — round D9: **act 2 "The Duskwater", first half**. Once Lord Hadric falls, a road east past the Broken
+Keep (a signpost short of the keep) opens to **Stonecross**, act 2's town (House Kit stone town at a river crossing; Garet the
+smith, Brother Edwy the healer, Marshal Hesketh with quests; the same strongbox; its waystone found as you walk in). East of it
+three marsh zones at levels 11-15 on the zone planner with **Water Kit pools** in hollows off the road: **the Reedwater Fens**
+(fen, a timber trestle over the river, 11-12), **Mirewood** (a drowned swamp wood under a roof of leaves, a rope footbridge, 12-14;
+opens on the fens' named elite) and **Greymere Shore** (a dead marsh beside a 50 m lake, a ruined abbey at the road's end, 14-15;
+opens once the Rotting Hollow is cleared). Each has a camp with a quest giver, a named elite and its own dungeon: the Sunken
+Chapel (Mother Sallow), the Rotting Hollow (Gnarlback the Bog Troll) and the Drowned Abbey with **the act's middle boss, Abbot
+Severin the Tide-Bound** (level 16) — all two-phase designed fights, tuned with `tests/boss-sim.mjs --act 2` (44 / 44 / 32 of 48 won, every class at least 2 of 6); act 2's monsters grow by the hero's curve past level 10 (`world.json` act2 `heroCurve`). Seven quests chain
+from Stonecross through the camps. Death and walking back in act 2 bring you to Stonecross; the world map has a tab per act;
+waystones join the towns. The Endless Deep keeps its levels (it opens at 10, beside act 2); from depth 6 its floors also borrow the
+three new dungeons. **Mage past depth 30:** past the level cap a mage's spells grow with the weapon's item level (`ranks.json
+levelPower.pastCap`): guardians won at depth 30 2 → 10 of 18, at depth 40 0 → 9 of 18. Earlier: D8b, D8 (the Endless Deep), D7, D6 (co-op), D5 (act 1 to its end), D4, D3, D2, round 0.
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` goes straight down a
-depth of the Endless Deep (`?go=deep&cls=mage&depth=N&lvl=N`; `?go=town&cls=warrior&lvl=14&open=1&best=4` = Millbridge after the act with depths 1-4 behind you, Ione by the waystone); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` / `?zone=bleakmoor` / `?zone=cragpass` goes down that zone's dungeon (tests).
-**Next:** acts 2 and 3 (Stonecross, Highmere: zones planned in `data/world.json`) — the depths' first levels may move with them; a
-real-phone look at the Endless Deep's window; `tests/boss-sim.mjs` / `tests/deep-sim.mjs` on each new boss or guardian.
+depth of the Endless Deep (`?go=deep&cls=mage&depth=N&lvl=N`; `?go=town&cls=warrior&lvl=14&open=1&best=4` = Millbridge after the act with depths 1-4 behind you, Ione by the waystone); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` / `?zone=bleakmoor` / `?zone=cragpass` goes down that zone's dungeon (tests). Act 2 (D9): `?go=stonecross&cls=mage&lvl=11&open=1` = Stonecross with act 1 done (`&at=west|fields|back`), `?go=reedwater|mirewood|greymere&cls=mage&lvl=13&open=1` = a Duskwater zone with everything before it done, `?zone=reedwater|mirewood|greymere` its dungeon.
+**Next:** act 2's second half (levels 16-20: two more zones and the act boss), then act 3 (Highmere); a real-phone look at the
+fens' pools and Mirewood's canopy; `tests/boss-sim.mjs` / `tests/deep-sim.mjs` on each new boss or guardian.
 **Parked:** item professions other than enchanting (owner); public party lists (invite only for now); depth leaderboards.
 
 A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
@@ -57,6 +59,7 @@ like Oathwild. **Read `docs/PLAN.md` first**: §0 holds the owner's rulings word
 | Character sheet (D3) | `js/client/sheet.js` | Oathwild's sheetOf: attributes (points by hand, where each point comes from), body, defence, attack, magic; Deepmark's ranks and +skills |
 | The moor's and the pass's dungeons (D7) | `data/dungeon-themes.json` (`mirehold`, `cragdeep`), `data/world.json`, `data/fields.json` (Bleakmoor's `barrow`, Cragpass's `cave`: `rock` / `tone` / `moss`), `data/quests.json` + `data/talk.json` (`moor-horn`, `pass-watchman`) | two templates on the same brief generator (own rosters, air, fixed boss names), their entrances off each road on the D4/D5 mound and cave code, an item quest and a free-the-captive quest |
 | Boss balance (D7) | `data/bosses.json` (`tune`, `addLevel`, `mire_lord`, `quarry_king`), `js/rules/spawns.js` (`bossTune`, guards at the floor's level), `js/rules/bossfight.js`, `tests/boss-sim.mjs` | each boss's own health / damage share on top of packScale (the page, the room and the sim spawn through it); adds and the boss room's guards at the deepest floor's level; the sim fights every boss with every class |
+| Act 2, first half (D9) | `data/world.json` act2, `data/town.json stonecross`, `data/fields.json` (`reedwater`, `mirewood`, `greymere`, the Broken Keep's `ends.east`), `data/dungeon-themes.json` (`sunkenchapel`, `rothollow`, `drownedabbey`), `data/bosses.json` (`bog_mother`, `rot_troll`, `drowned_abbot`), `data/quests.json` + `data/talk.json` | a second town on the same planner (`planTown(…, { id })`, no cellar, a road back west); zones.js `homeOf` (each place's town: where you walk back and wake), a hub's `opens`, `firstOfAct`, `actsShown`; the zone planner's `ponds` (Water Kit pools in hollows, kept off the road, trees and packs off them) and ends that stand off the road; the world map's act tabs; the room builds either town |
 | Places the sim stands on (D6) | `js/rules/sim-place.js` | one module plans every place's ground, way in and monsters (`simDungeon` / `simFields` / `simTown`, `populateDungeon` / `populateFields`, `partyScale`, `arrivalSpots`): the page's places are built on it and the room server builds the very same ones from the same seed |
 | Co-op room server (D6) | `server/main.mjs`, `js/net/hub.js`, `js/net/room.js`, `js/net/protocol.js` | Node + WebSockets (ports 8710 ws / 8711 wss dev, 8712 / 8713 stable; live 127.0.0.1:8712 behind `/ws/deepmark`); rooms of 1-4 by a 4-letter code; the leader picks the place; per room Oathwild's sim with every hero in it, the boss fight (`js/rules/bossfight.js`), XP for all within 40 m of a fight, personal loot (each hero's own roll, sent only to them; gold split), party scaling (`world.json party`); a dropped hero keeps the seat 120 s; signed-in players' tickets redeemed with Oathwild's `server/rgs.mjs` |
 | Co-op in the page (D6) | `js/client/net.js`, `js/client/netplay.js`, `js/client/party.js` | the line (tab token, reconnect, ping); a mirror of the room's world in the shape play.js reads (snapshots on the page's own 50 ms clock, your hero predicted and corrected by the acknowledged input); the lobby (start / join by code / recent parties / account), the Party window (code, link, QR, big QR, Remove, Leave), party frames with live portraits, names over friends, the connection pill |
@@ -147,6 +150,8 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
   strongest pack and its guardian at the recommended level and expected gear; `deep-sim.test.mjs` (~60 s) holds the bounds.
 - `node prototypes/deepmark/tests/d8-flow.mjs [--desktop|--phone] [--only town|depth|odd]` (D8) — Ione, her talk, the window, a
   depth, the bar to the guardian, its bar, its reward, the record, Go deeper, back to town; `?depth=3/7` build. Shots in `shots/d8/`.
+- `node --test prototypes/deepmark/tests/d9.test.mjs` (D9, 10): Stonecross opens on Lord Hadric and act 2's zones open one by one; levels 11-15 to the middle boss at 16, each place's town, the map; Stonecross the same per seed with no cellar, every arrival reaching its people, waystone, strongbox and both roads (3 seeds); the three zones end to end (pools off the road, packs out of the water, one named elite, camps, everything reached), the Broken Keep's road east; older zones unchanged; each dungeon generates (5 seeds) with its boss the strongest; the bosses' two phases, adds and loot for all eight classes; the quests' chain, words and marks; the mage past the cap; the deep's first depths unchanged. `net.test` D9: the room builds Stonecross and each Duskwater dungeon with its boss.
+- `node prototypes/deepmark/tests/d9-flow.mjs [--desktop|--phone] [--only road|town|zones|down|abbot]` (D9) — the Broken Keep's road east (shut, then open) into Stonecross, the marshal's quest, Garet's window, the map's two acts and the waystone back to Millbridge, the three zones (pools, air, camps, the named one, the way down), the chapel and the hollow, the abbot's two phases, loot and the climb out. Shots in `shots/d9/`.
 - `tests/walk.mjs` — the strict screen walk (`node tools/walk-screens.mjs deepmark --strict`).
 
 ## History

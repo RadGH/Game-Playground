@@ -1852,8 +1852,8 @@
    "hemiK": 1.05,
    "exposure": 1.03,
    "outline": "#fff1cc",
-   "foeLift": 0.85,
-   "_doc": "a grey-green fen mist, a pale sun; reeds mid-dark: a pale outline"
+   "foeLift": 1,
+   "_doc": "a grey-green fen mist, a pale sun; reeds mid-dark: a pale outline and a little glow (contrast D9: at 0.85 a bounty hunter in leathers measured under 3:1 on the reeds)"
   }
  },
  "mirewood": {
@@ -2228,7 +2228,9 @@
     "off": 46,
     "r": 24,
     "depth": 2.4,
-    "wobble": 0.15
+    "wobble": 0.15,
+    "style": "lowland_lake",
+    "_doc": "the Greymere itself: a wide grey lake (Water Kit lowland_lake look), the small pools the dead marsh's swamp water"
    },
    {
     "at": 0.2,

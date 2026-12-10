@@ -109,7 +109,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   const waterWorld = createWaterWorld({ groundAt: F.groundAt });
   if (F.stream) waterWorld.add({ kind: 'river', style: F.stream.style, path: F.stream.pts, surface: F.stream.pts.map(() => F.stream.surface), width: F.stream.width });   // (Cragpass and the Broken Keep have no brook)
   // the Duskwater's standing pools (round D9): Water Kit ponds in the planner's hollows, in the zone's biome's pond look
-  for (const [i, pd] of (F.ponds || []).entries()) waterWorld.add({ id: `pond${i}`, kind: 'pond', style: styleFor('pond', zoneOf(D, zone)?.biome || null).id, level: pd.level, shape: pd.poly, margin: 2 });
+  for (const [i, pd] of (F.ponds || []).entries()) waterWorld.add({ id: `pond${i}`, kind: 'pond', style: pd.style || styleFor('pond', zoneOf(D, zone)?.biome || null).id, level: pd.level, shape: pd.poly, margin: 2 });
   const water = F.stream || F.ponds?.length ? createWaterView(waterWorld, { quality: q }) : null;
   if (water) root.add(water.group);
   biome.traverse(o => { if (o.name === 'biome ground') o.userData.dmNoSee = true; });

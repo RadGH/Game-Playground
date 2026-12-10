@@ -174,6 +174,8 @@
     11,
     20
    ],
+   "heroCurve": true,
+   "_heroCurveDoc": "Round D9 (tests/boss-sim.mjs --act 2): this act's monsters grow by the hero's measured growth past the stat level (endless.statLevel / heroGrowth, as the depths do) instead of Oathwild's 32 % a level: on Oathwild's curve the level-15 troll took 4 minutes to kill. Act 1 keeps Oathwild's curve (its bosses are tuned on it).",
    "hub": {
     "id": "stonecross",
     "name": "Stonecross",

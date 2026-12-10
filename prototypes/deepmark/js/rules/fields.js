@@ -82,7 +82,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
   // ({ at, side, off, r, level?, depth?, wobble? } — side is given, so no random is drawn and older zones come out the same)
   const ponds = (Fd.ponds || []).map((q, i) => {
     const c = along(q.at, q.side, q.off), poly = wobblyRing({ x: c[0], z: c[1], r: q.r, wobble: q.wobble ?? 0.2, seed: seed + 31 * (i + 1), points: 40 }).map(([x, z]) => [r2(x), r2(z)]);
-    return { c, r: q.r, poly, level: q.level ?? -0.3, depth: q.depth ?? 1.2, reach: q.r * (1 + (q.wobble ?? 0.2)) + 2 };
+    return { c, r: q.r, poly, level: q.level ?? -0.3, depth: q.depth ?? 1.2, reach: q.r * (1 + (q.wobble ?? 0.2)) + 2, style: q.style || null };
   });
   const pondAt = (x, z) => {
     let g = 0;

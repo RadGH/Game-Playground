@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { bootDeepmark } from '../js/rules/boot.js';
 import { createHero, gainXp, CLASS_ORDER } from '../js/rules/hero.js';
 import { rankUp, starterOf, pointsLeft, allSkills, isPassive, skillSpot } from '../js/rules/ranks.js';
-import { simDungeon } from '../js/rules/sim-place.js';
+import { simDungeon, spawnPlaced, placeAdds } from '../js/rules/sim-place.js';
 import { planSpawns, limitReach } from '../js/rules/spawns.js';
 import { runBossFight } from '../js/rules/bossfight.js';
 import { basesBySlot, goodBases, makePiece, fitsHero, wantsBase } from '../js/rules/shop.js';
@@ -106,7 +106,7 @@ export function bossPack(D, b, seed) {
   const packs = S.Dg.encounters.packs.filter(p => p.kind === 'boss');
   const spawns = planSpawns(D, packs, { arrive: { x: 1e6, z: 1e6 }, heroLevel: b.hero, firstZone: false, sees: () => false });
   const home = packs[0].home;
-  return { name: S.made.plan.name, members: spawns.map(s => ({ monster: s.member.monster, level: s.level, rank: s.rank, hpK: s.hpK, dmgK: s.dmgK, name: s.member.name || null, at: [s.member.at[0] - home[0], s.member.at[1] - home[1]] })) };
+  return { name: S.made.plan.name, Z: S.Z, members: spawns.map(s => ({ monster: s.member.monster, level: s.level, rank: s.rank, hpK: s.hpK, dmgK: s.dmgK, name: s.member.name || null, at: [s.member.at[0] - home[0], s.member.at[1] - home[1]] })) };
 }
 
 /**
@@ -153,15 +153,14 @@ export function fightBoss(rules, D, b, cls, { seed = 1, dodge = 0.6, pack = null
   const u = addPlayer(w, char, { at: [0, -16] });
   let bossId = null;
   for (const m of P.members) {
-    const f = spawnMonster(w, m.monster, m.level, m.at, { rank: m.rank, camp: 'boss', home: [0, 0] });
+    const f = spawnPlaced(w, D, P.Z, m.monster, m.level, m.at, { rank: m.rank, camp: 'boss', home: [0, 0] });   // (round D9: act 2's curve)
     if (!f) continue;
-    limitReach(D, f);
     if (m.name) f.name = m.name;
     f.maxHp = f.hp = Math.max(1, Math.round(f.maxHp * m.hpK)); f.dmg = f.dmg.map(v => Math.max(1, Math.round(v * m.dmgK)));
     if (m.rank === 'boss') bossId = f.id;
   }
   const boss = w.units.get(bossId);
-  const fight = runBossFight({ world: w, rules, D, walk: { standAt: (x, z) => ({ x, z }) }, bossId, heroes: () => [u], scale: D.world.packScale.normal });
+  const fight = runBossFight({ world: w, rules, D, walk: { standAt: (x, z) => ({ x, z }) }, bossId, heroes: () => [u], scale: D.world.packScale.normal, spawnAdd: placeAdds(w, D, P.Z, D.world.packScale.normal) });
   const sips0 = u.potion?.left ?? 0, maxHp = boss.maxHp, ranged = fromRange(rules, char, u);
   let t = 0, seen = null; const taken = {};
   while (t < limit && !u.downed && boss.alive && boss.hp > 0) {

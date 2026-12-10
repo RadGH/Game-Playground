@@ -12,7 +12,7 @@
 //   R.step()   (20 a second)        R.info() → the room message for a member       R.size()
 import { createWorld, addPlayer, removePlayer, refreshPlayer, respawnPlayer, walkSpeedOf, die, step as simStep } from '../../../oathwild/js/rules/combat.js';
 import { classDef } from '../../../oathwild/js/rules/classes.js';
-import { simDungeon, simFields, simTown, populateDungeon, populateFields, arrivalSpots, partyScale } from '../rules/sim-place.js';
+import { simDungeon, simFields, simTown, populateDungeon, populateFields, arrivalSpots, partyScale, placeAdds } from '../rules/sim-place.js';
 import { runBossFight } from '../rules/bossfight.js';
 import { rollDrops } from '../rules/loot.js';
 import { bossLoot } from '../rules/bosses.js';
@@ -71,7 +71,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     if (spec.kind !== 'town') {
       const r = spec.kind !== 'fields' ? populateDungeon(world, D, S, { heroLevel, party: members.size }) : populateFields(world, D, S, { heroLevel, party: members.size, named: p.named });
       p.bossId = r.bossId; p.monsters = r.monsters; p.bossLevel = r.bossId ? world.units.get(r.bossId)?.level || 1 : 1; p.bossName = r.bossId ? world.units.get(r.bossId)?.name || null : null;
-      if (p.bossId) p.fight = runBossFight({ world, rules, D, walk: S.walk, bossId: p.bossId, heroes: () => [...members.keys()].map(id => world.units.get(id)), scale: D.world.packScale.normal, on: bossTell(p) });
+      if (p.bossId) p.fight = runBossFight({ world, rules, D, walk: S.walk, bossId: p.bossId, heroes: () => [...members.keys()].map(id => world.units.get(id)), scale: D.world.packScale.normal, on: bossTell(p), spawnAdd: placeAdds(world, D, S.Z, D.world.packScale.normal) });
       // a depth (round D8): kills fill the bar, then the guardian rises by the hero who made the last kill
       if (spec.kind === 'deep') {
         const PK = partyScale(D, members.size);

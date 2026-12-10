@@ -11,7 +11,7 @@
 // 0.05)). Measured twice: with the rim + lift off (before) and on (the game). The floor ring is measured with the
 // monster's own shadow but without its red floor ring (the strict case).
 // Pass: contrast >= MIN at every spot (town and fields: or the body DELTA brighter than the ground, or its dark outline >= MIN:1 darker — round D4), desktop (1366x820) and phone portrait (390x844); 0 console errors.
-//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow|bleakmoor|cragpass|broken-keep|keep] [--base http://localhost:8401]
+//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow|bleakmoor|cragpass|broken-keep|keep|reedwater|mirewood|greymere|chapel|hollow|abbey] [--base http://localhost:8401]
 // Pictures: shots/contrast/. Numbers: shots/contrast/report.json.
 // Takes the machine-wide heavy-job lock through the Playwright hook (tools/browser-guard.cjs): wait, never bypass.
 import { chromium } from 'playwright';
@@ -49,6 +49,13 @@ const PLACES = [
   { id: 'cragpass', q: 'go=cragpass&cls=mage&town=7&open=1', kind: 'fields' },     // the gravel pass
   { id: 'broken-keep', q: 'go=broken-keep&cls=mage&town=7&open=1', kind: 'fields' },   // the gloom hills and the bailey
   { id: 'keep', q: 'go=1&cls=mage&seed=3&zone=broken-keep&lvl=9', kind: 'dungeon' },   // the keep below: mossy stone, violet air
+  // round D9: the Duskwater
+  { id: 'reedwater', q: 'go=reedwater&cls=mage&town=7&open=1&lvl=11', kind: 'fields' },   // the fen
+  { id: 'mirewood', q: 'go=mirewood&cls=mage&town=7&open=1&lvl=13', kind: 'fields' },     // the swamp wood
+  { id: 'greymere', q: 'go=greymere&cls=mage&town=7&open=1&lvl=14', kind: 'fields' },     // the dead marsh
+  { id: 'chapel', q: 'go=1&cls=mage&seed=3&zone=reedwater&lvl=12', kind: 'dungeon' },
+  { id: 'hollow', q: 'go=1&cls=mage&seed=3&zone=mirewood&lvl=13', kind: 'dungeon' },
+  { id: 'abbey', q: 'go=1&cls=mage&seed=3&zone=greymere&lvl=14', kind: 'dungeon' },
 ];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const report = { at: new Date().toISOString(), min: MIN, runs: {} };

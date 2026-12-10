@@ -48,7 +48,7 @@ import { revivable } from '../play/revive.js';
 import { pickTap, steerAround } from '../play/tap-pick.js';
 import { EMOTE } from '../../game/emotes.js';
 
-const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel', wardrobe: 'wardrobe' };   // wardrobe: the inn's mirror (P2a)
+const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel', wardrobe: 'wardrobe', clothier: 'clothier' };   // clothier: the Weaver's clothes (O21)   // wardrobe: the inn's mirror (P2a)
 const AIMED = new Set(['ground', 'cone', 'line']);
 
 export async function show(app, { enter = null } = {}) {

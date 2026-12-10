@@ -7,6 +7,8 @@
 // Town clothes (O14b, 2026-12-06): tab "Town clothes" — any profession or town outfit from Tabard's town & trades wardrobe,
 // one of its colours and a hat, worn OVER the armour look with the "Show armour" / "Town clothes" switch (look.town +
 // look.townOn, saved with the look; the switch is also in Settings like the helmet and cape). Looks only: stats unchanged.
+// O21 (2026-12-10): the civilian tier clothes (Plain → Splendid) are bought at the clothier (win-clothier.js); the Town
+// clothes tab lists those only once owned (char.clothes); the free town and trade outfits stay as they were.
 // Mouse, touch, keys and controller (the pad walks the buttons; the right stick turns the hero; B closes).
 import { openWin, esc, ask } from './kit.js';
 import { glyph } from './icons.js';
@@ -16,6 +18,7 @@ import { tabardItems } from '../../game/gear.js';
 import { charPreset, bannerOf, displayOfLook } from '../../game/tabard-look.js';
 import { cleanLook } from '../../net/protocol.js';
 import { heroItems, townOutfits, townHats, tierName } from '../../game/npc-dress.js';
+import { isBoughtClothes, ownsClothes } from '../../rules/clothier.js';
 import { loadTrades } from '../../../../../avatar-3d/tabard/js/trades.js';
 import { loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { readTraveller, writeTraveller, withLook } from '../../../../../avatar-3d/tabard/js/preset.js';
@@ -149,7 +152,9 @@ export function open(app, opts = {}) {
   // ---- town clothes: the outfit, its colour, a hat, and the switch
   function townRows() {
     if (!T) return [];
-    const outfits = townOutfits(T.W);
+    // O21: the civilian tier clothes are bought at the clothier (the Weaver in Larkford); only owned ones are listed here
+    const sold = app.rules.data.clothier, me = app.me?.char || char;
+    const outfits = townOutfits(T.W).filter(o => !isBoughtClothes(sold, o.id) || ownsClothes(me, o.id));
     // O20: the everyday clothes by tier (Plain -> Splendid: town + civil outfits), then the trades
     const trade = outfits.filter(o => o.category === 'trade'), town = outfits.filter(o => o.category !== 'trade');
     const t = st.look.town || { id: (town[0] || outfits[0]).id };
@@ -169,7 +174,8 @@ export function open(app, opts = {}) {
     const pick = (v, label, icon) => `<button type="button" class="ow-btn ow-wd-wear" data-wd-wear="${v}" aria-pressed="${on === (v === 'town')}">${glyph(icon, 18)}<span>${esc(label)}</span></button>`;
     return `<div class="ow-wd-wears" role="group" aria-label="What you wear">${pick('armour', 'Show armour', 'plate')}${pick('town', 'Town clothes', 'people')}</div>
       <div class="scr-creator-rows">${townRows().map(lookRowHtml).join('')}</div>
-      <p class="ow-wd-hint">Town clothes are only a look: your armour still counts, and your weapons stay in your hands. Everyone near you sees what you wear. The same switch is in Settings.</p>`;
+      <p class="ow-wd-hint">Town clothes are only a look: your armour still counts, and your weapons stay in your hands. Everyone near you sees what you wear. The same switch is in Settings.</p>
+      <p class="ow-wd-hint">Finer clothes, from plain homespun to cloth of gold, are sold by the Weaver in Larkford. The ones you buy are listed here.</p>`;
   }
 
   function showHtml() {

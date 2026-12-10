@@ -37,6 +37,7 @@ export const RULES_DATA_FILES = {
   specials: '../../data/specials.json',   // monster specials + their marks on the ground (js/rules/telegraphs.js, D5)
   foes: '../../data/foes.json',           // elite affixes, ranged spacing, interrupts, shield bearers (js/rules/foes.js, D9)
   armourSets: '../../data/armour-sets.json',   // named armour sets from level 5, laid over the armour bases (engine.js, Tabard F9)
+  clothier: '../../data/clothier.json',   // the clothier's civilian clothes (js/rules/clothier.js, O21; made by tools/clothier-data.mjs)
 };
 
 /** URL of one data file, resolved against this module. */

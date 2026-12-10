@@ -7,19 +7,19 @@
 //   const M = createWorldMap(app)   M.open({ travel: false })
 import { fmt } from '../../../../shared/format.js';
 import { esc } from '../../../../uikit/js/windows.js';
-import { actMap } from '../rules/zones.js';
+import { actMap, actOf, actsShown, zoneState } from '../rules/zones.js';
 import { placeMarks } from '../rules/quests.js';
 
-const TEMPLATE_NAME = { cellars: 'Cellars', caverns: 'Caves', barrow: 'Barrow', rootcaves: 'The Rook Caves', brokenkeep: 'The keep below', mirehold: 'The Drowned Hold', cragdeep: 'The Old Pass Mine' };
-const BIOME_WORD = { meadow: 'Farmland and meadow', autumn_deciduous: 'Autumn wood', temperate_forest: 'Old wood', moor: 'Open moor', mountain: 'Mountain pass', mountain_rock: 'Mountain pass', ruins: 'Ruined keep', gloom_hills: 'Ruined keep' };
+const TEMPLATE_NAME = { cellars: 'Cellars', caverns: 'Caves', barrow: 'Barrow', rootcaves: 'The Rook Caves', brokenkeep: 'The keep below', mirehold: 'The Drowned Hold', cragdeep: 'The Old Pass Mine', sunkenchapel: 'The Sunken Chapel', rothollow: 'The Rotting Hollow', drownedabbey: 'The Drowned Abbey' };
+const BIOME_WORD = { meadow: 'Farmland and meadow', autumn_deciduous: 'Autumn wood', temperate_forest: 'Old wood', moor: 'Open moor', mountain: 'Mountain pass', mountain_rock: 'Mountain pass', ruins: 'Ruined keep', gloom_hills: 'Ruined keep', fen: 'Fen and marsh', swamp_wetland: 'Drowned wood', haunted_marsh: 'Dead marsh and lake shore' };
 const lv = l => (l[0] === l[1] ? `Level ${fmt(l[0])}` : `Levels ${fmt(l[0])}-${fmt(l[1])}`);
 
 export function createWorldMap(app) {
-  let travel = false;
+  let travel = false, actId = null;
   /** Where the hero is now: the hub, a zone, or the zone / hub that owns the dungeon they are in. */
   function hereId() {
     const S = app.play?.S; if (!S) return null;
-    if (S.kind === 'town') return 'millbridge';
+    if (S.kind === 'town') return app.play.place.townId || 'millbridge';
     if (S.kind === 'fields') return app.play.place.zoneId;
     return S.owner || null;
   }
@@ -59,12 +59,16 @@ export function createWorldMap(app) {
   }
   function open(o = {}) {
     travel = !!o.travel;
+    actId = o.act || actOf(app.D, hereId() || 'millbridge');   // (round D9: the act you are in; the tabs show the others)
     app.windows.open({
       id: 'map', title: travel ? 'Travel by waystone' : 'World map', size: 'wide', cls: 'dm-mapwin',
       render(body) {
-        const M = actMap(app.D, app.play?.char || app.char), here = hereId();
+        const c = app.play?.char || app.char, M = actMap(app.D, c, actId), here = hereId();
+        // one tab an act once its town is open or you are in it (round D9: the Duskwater after Lord Hadric)
+        const acts = actsShown(app.D).filter(a => a.id === actId || zoneState(app.D, c, a.hub.id).state === 'open');
+        const tabs = acts.length > 1 ? `<nav class="dm-map-acts" aria-label="Acts">${acts.map(a => `<button type="button" class="dm-btn dm-small${a.id === actId ? ' dm-on' : ''}" data-act-tab="${esc(a.id)}" aria-pressed="${a.id === actId}">${esc(a.name)}</button>`).join('')}</nav>` : '';
         const zones = M.zones.map((z, i) => stop(z, { here: here === z.id, index: i + 1 })).join('');
-        body.innerHTML = `<div class="dm-map">
+        body.innerHTML = `<div class="dm-map">${tabs}
           <header class="dm-map-head"><h2>${esc(M.name)}</h2><p>${esc(lv(M.levels))} · the road east from ${esc(M.hub.name)}. Monsters keep their place's level: a place you have outgrown stays easy.</p></header>
           <ol class="dm-map-path">${stop(M.hub, { hub: true, here: here === M.hub.id, index: 0 })}${zones}</ol>
           ${travel ? '<p class="dm-dim dm-map-note">A waystone takes you to any waystone you have found. Walk up to a new one to add it.</p>' : '<p class="dm-dim dm-map-note">Waystones are found by walking up to them; any waystone then takes you to the others.</p>'}
@@ -74,6 +78,8 @@ export function createWorldMap(app) {
     });
   }
   document.addEventListener('click', e => {
+    const tab = e.target.closest('.dm-mapwin [data-act-tab]');
+    if (tab) { actId = tab.dataset.actTab; app.windows.find('map')?.render(); return; }
     const b = e.target.closest('.dm-mapwin [data-travel]'); if (!b) return;
     const id = b.dataset.travel;
     app.windows.find('map')?.close();

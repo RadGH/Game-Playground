@@ -10,7 +10,7 @@ import { bootDeepmark } from '../js/rules/boot.js';
 import { createHero } from '../js/rules/hero.js';
 import { ensureTrip } from '../js/rules/journey.js';
 import { createRoom, cleanChar } from '../js/net/room.js';
-import { partyScale, simDungeon } from '../js/rules/sim-place.js';
+import { partyScale, simDungeon, simTown } from '../js/rules/sim-place.js';
 import { parseFrame, inputOf } from '../js/net/protocol.js';
 import { makeRng } from '../../oathwild/js/rules/farhold.js';
 import { die } from '../../oathwild/js/rules/combat.js';
@@ -78,6 +78,30 @@ test("round D7: the moor's and the pass's dungeons sync like the rest — the ro
     // and out again: the zone, at its dungeon's door
     assert.ok(R.go(a, { kind: 'fields', zone, arrive: 'barrow' }).ok);
     assert.equal(of(b, 'place').at(-1).spec.zone, zone);
+  }
+});
+
+test("round D9: act 2 syncs — the leader takes the party to Stonecross (the room builds the page's town), out onto the Duskwater's zones and down into their dungeons with their designed bosses", () => {
+  const { R, of } = roomOf(11);
+  const a = R.add({ char: hero('warrior', 'Ash') }), b = R.add({ char: hero('mage', 'Bea') });
+  assert.ok(R.go(a, { kind: 'town', zone: 'stonecross', arrive: 'west' }).ok, 'to Stonecross');
+  const pm = of(b, 'place').at(-1);
+  assert.equal(pm.spec.zone, 'stonecross'); assert.equal(pm.spec.arrive, 'west');
+  const page = simTown(data.TOWN, data.styles, { worldSeed: 4242, arrive: pm.spec.arrive, town: pm.spec.zone });
+  const S = R.place().S;
+  assert.equal(S.town, 'stonecross'); assert.equal(S.plan.name, 'Stonecross');
+  assert.deepEqual([page.arrive.x, page.arrive.z], [S.arrive.x, S.arrive.z], 'the same spot on the same town');
+  assert.equal(page.plan.layout.houses.length, S.plan.layout.houses.length);
+  // a stranger town id falls back to Millbridge (the room never builds a place that does not exist)
+  assert.ok(R.go(a, { kind: 'town', zone: 'nowhere' }).ok); assert.equal(R.place().S.town, 'millbridge');
+  for (const [zone, tpl, boss] of [['reedwater', 'sunkenchapel', 'bog_mother'], ['mirewood', 'rothollow', 'rot_troll'], ['greymere', 'drownedabbey', 'drowned_abbot']]) {
+    assert.ok(R.go(a, { kind: 'fields', zone, arrive: 'town' }).ok, `${zone}: out to the zone`);
+    assert.equal(R.place().S.zone, zone);
+    assert.ok(R.go(a, { kind: 'dungeon', zone }).ok, `${zone}: down`);
+    const P = R.place(), pg = simDungeon(D, data.purposes, { zone, n: 0, seed: P.spec.seed });
+    assert.equal(P.S.row.template, tpl); assert.equal(pg.Dg.plan.name, P.S.Dg.plan.name);
+    assert.equal([...P.world.units.values()].find(u => u.rank === 'boss')?.defId, boss, `${zone}: its boss`);
+    assert.ok(P.fight, `${zone}: his designed fight runs in the room`);
   }
 });
 

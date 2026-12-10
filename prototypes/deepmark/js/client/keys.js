@@ -24,7 +24,7 @@ export const PLAY_KEYS = [
   { group: 'Windows', id: 'map', name: 'World map', keys: ['KeyM'], pad: [] },
   { group: 'Windows', id: 'automap', name: 'Map of this place (large / small)', keys: ['Tab'], pad: [10] },
   { group: 'Windows', id: 'quests', name: 'Quests', keys: ['KeyJ', 'KeyL'], pad: [] },
-  { group: 'Windows', id: 'town', name: 'Return to Millbridge (from a dungeon or the wilds)', keys: ['KeyR'], pad: [8] },
+  { group: 'Windows', id: 'town', name: 'Return to town (from a dungeon or the wilds)', keys: ['KeyR'], pad: [8] },
   { group: 'Windows', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];
 export const SKILL_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];

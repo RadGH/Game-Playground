@@ -217,7 +217,11 @@ export function installRankLayer(rules, D) {
     rankRow(D, row, hard + plus);
     // (round D8b) a few-big-spells class keeps up with the fast hitters as levels and gear grow (ranks.json levelPower)
     const LP = R(D).levelPower, k = LP?.classes?.[char.dm.cls] || 0, lv = (char.level || 1) - (LP?.fromLevel ?? 10);
-    if (k && lv > 0 && row.mult) scalePower(row, 1 + k * lv);
+    // (round D9) past the level cap the hero stops levelling but the depths' gear keeps rising: the weapon's item level over
+    // the cap counts on (pastCap a level) — the fast hitters' rare lines grow with item level, a few big spells did not
+    const kp = LP?.pastCap?.[char.dm.cls] || 0, cap = D.levels?.cap ?? 30, wil = char.gear?.weapon?.ilvl || 0;
+    const past = kp && (char.level || 1) >= cap ? Math.max(0, wil - cap) : 0;
+    if (k && lv > 0 && row.mult) scalePower(row, 1 + k * lv + kp * past);
     row.dmRank = { hard, plus, rank: hard + plus };
     return row;
   };

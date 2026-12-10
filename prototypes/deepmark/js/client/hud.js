@@ -340,13 +340,13 @@ export function createHud(app) {
   return {
     root,
     map,
-    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', p.S.deep ? p.S.name : `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : 'Return to Millbridge'); },
+    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', p.S.deep ? p.S.name : `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : `Return to ${app.homeName?.() || 'Millbridge'}`); },
     detach() { P = null; map.detach(); document.body.classList.remove('dm-indeep'); },
     update(dt) {
       if (!P) return;
       drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); deepBar(); map.update(dt);
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
-      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in Millbridge in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
+      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in ${app.homeName?.() || 'Millbridge'} in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;
       if (document.body.dataset.dev !== app.device) document.body.dataset.dev = app.device;
     },
@@ -375,7 +375,7 @@ export function createHud(app) {
         ${slotNames.length ? `<p class="dm-lv-new"><em>New gear</em>${slotNames.map(n => `<i>${esc(n)}</i>`).join('')}<small>now drops and can be worn</small></p>` : ''}`;
       el.hidden = false; levelT = fresh.length || slotNames.length ? 5 : 3.2;
     },
-    dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) { const b = root.querySelector('[data-act=rise]'); b.disabled = true; b.textContent = P?.remote ? 'Rise at the way in' : 'Wake in Millbridge'; } },
+    dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) { const b = root.querySelector('[data-act=rise]'); b.disabled = true; b.textContent = P?.remote ? 'Rise at the way in' : `Wake in ${app.homeName?.() || 'Millbridge'}`; } },
     /** The boss bar (round D5): name, health, a mark where each later phase starts, the phase's name; null hides it. */
     boss(b) {
       const el = $('bossbar');

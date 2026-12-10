@@ -42,8 +42,30 @@ export { depthScale } from './deep.js';
 
 /** A hub (a town) by id: { id, name, dungeons, act, actName } or null. */
 export function hubOf(D, id) {
-  for (const act of D.world.acts) if (act.hub?.id === id) return { ...act.hub, act: act.id, actName: act.name };
+  for (const act of D.world.acts) if (act.hub?.id === id) return { ...act.hub, act: act.id, actName: act.name, planned: !!act.planned };
   return null;
+}
+/**
+ * The town a place belongs to (round D9: a second act, a second town): a zone's act's hub, a hub itself; the Endless Deep
+ * and anything unknown belong to the first act's town (Ione waits at Millbridge's waystone). Where you walk back to, wake
+ * after a fall, and what the menu's "Return to …" names.
+ */
+export function homeOf(D, placeId) {
+  const z = zoneOf(D, placeId);
+  const act = z ? D.world.acts.find(a => a.id === z.act) : D.world.acts.find(a => a.hub?.id === placeId);
+  return (act || D.world.acts[0]).hub.id;
+}
+/** Is this zone the first of its act (its west end is its town's road)? */
+export function firstOfAct(D, zoneId) {
+  const z = zoneOf(D, zoneId); if (!z) return false;
+  return D.world.acts.find(a => a.id === z.act)?.zones?.[0]?.id === zoneId;
+}
+/** The acts a hero can look at on the world map (not a later round's), in order. */
+export const actsShown = D => D.world.acts.filter(a => !a.planned);
+/** The act a place belongs to (its zone's, its hub's; else the first). */
+export function actOf(D, placeId) {
+  const z = zoneOf(D, placeId); if (z) return z.act;
+  return (D.world.acts.find(a => a.hub?.id === placeId) || D.world.acts[0]).id;
 }
 /** A zone, or a hub seen as a place (its own dungeons; index = its act's first zone), or null. */
 export function placeOf(D, id) {
@@ -67,7 +89,14 @@ export function noteSlain(char, zoneId, name = null) {
  */
 export function zoneState(D, char, id) {
   const z = zoneOf(D, id);
-  if (!z) return { state: hubOf(D, id) ? 'open' : 'planned', why: null };
+  if (!z) {
+    // a hub (round D9: Stonecross opens once Lord Hadric falls — `opens` like a zone's)
+    const h = hubOf(D, id);
+    if (!h) return { state: 'planned', why: null };
+    if (h.planned) return { state: 'planned', why: 'Not open yet: a later part of the journey.' };
+    if (h.opens?.cleared && !clearedOf(char)[h.opens.cleared]) return { state: 'closed', why: h.opens.why || 'Not open yet.' };
+    return { state: 'open', why: null };
+  }
   if (z.planned) return { state: 'planned', why: 'Not open yet: a later part of the journey.' };
   if (z.opens?.cleared && !clearedOf(char)[z.opens.cleared]) return { state: 'closed', why: z.opens.why || 'Not open yet.' };
   if (z.opens?.slain && !slainOf(char)[z.opens.slain]) return { state: 'closed', why: z.opens.why || 'Not open yet.' };
@@ -80,7 +109,7 @@ export function actMap(D, char, actId = D.world.acts[0].id) {
   const dung = (ownerId, rows) => (rows || []).map((d, n) => ({ ...d, n, cleared: !!cleared[ownerId] && n === 0, later: !!d.next }));
   return {
     id: act.id, name: act.name, levels: act.levels,
-    hub: { id: act.hub.id, name: act.hub.name, state: 'open', waystone: true, dungeons: dung(act.hub.id, act.hub.dungeons) },
+    hub: { id: act.hub.id, name: act.hub.name, ...zoneState(D, char, act.hub.id), waystone: act.hub.id === D.world.acts[0].hub.id || ways.includes(act.hub.id), dungeons: dung(act.hub.id, act.hub.dungeons) },
     zones: (act.zones || []).map(z => ({ id: z.id, name: z.name, levels: z.levels, biome: z.biome, ...zoneState(D, char, z.id), waystone: ways.includes(z.id), dungeons: dung(z.id, z.dungeons) })),
   };
 }

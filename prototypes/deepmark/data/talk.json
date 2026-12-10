@@ -345,6 +345,11 @@
       "who": "npc",
       "mood": "smile",
       "say": "They are singing about you in the inn already. The Greywater Reach is free — rest a while before the road takes you on."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "If you are not one for resting: the road east past the keep goes on to Stonecross, in the Duskwater. Marshal Hesketh there could use a blade like yours."
      }
     ],
     "replies": [
@@ -1317,6 +1322,947 @@
      },
      {
       "text": "Another time.",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "marshal": {
+  "name": "Marshal Hesketh",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "drowned-abbot",
+    "state": "done",
+    "node": "drowned-abbot-turnin"
+   },
+   {
+    "quest": "sunken-bells",
+    "state": "done",
+    "node": "sunken-bells-turnin"
+   },
+   {
+    "quest": "sunken-bells",
+    "state": "available",
+    "node": "sunken-bells-offer"
+   },
+   {
+    "quest": "sunken-bells",
+    "state": "active",
+    "node": "sunken-bells-remind"
+   },
+   {
+    "quest": "drowned-abbot",
+    "state": "active",
+    "node": "abbot-remind"
+   },
+   {
+    "quest": "drowned-abbot",
+    "state": "rewarded",
+    "node": "abbot-after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Stonecross holds the only dry road over the Duskwater. My watch holds Stonecross. Mostly."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The camps out on the fens and in the wood will have work for a blade. Ask them."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "sunken-bells-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "You came over from the Reach? Then you killed the Oathless Lord. Good. We have our own trouble."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "There is a chapel out on the fens, sunk to its roof in the peat. At night its bells ring — and the drowned walk up the causeway after."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Go down into the Sunken Chapel and silence whoever rings them. The door is in the mound past the river."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:sunken-bells",
+      "then": "sunken-bells-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "sunken-bells-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Take the east road out of town. The mound stands off the causeway, beyond the trestle bridge."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "sunken-bells-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The bells still ring at night. The Sunken Chapel, out on the fens."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "sunken-bells-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Quiet last night, for the first time in a month. That was you?"
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The watch pays its debts. Choose what you need."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:sunken-bells",
+      "end": true
+     }
+    ]
+   },
+   "drowned-abbot-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Edda sent word ahead: the abbot is gone, and the shore is quiet."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Half the Duskwater would have drowned under that man in the end. Stonecross owes you, {name}. Choose well."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:drowned-abbot",
+      "end": true
+     }
+    ]
+   },
+   "abbot-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Edda Lowe says the abbot still keeps the old abbey on the shore. End him and come back to me."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "abbot-after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The fens are quieter than they have been in years. Rest, {name}. The far side of the water can wait a day."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "sc-smith": {
+  "name": "Garet the smith",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Steel for the fens: blades that will not rust and boots that will not leak. I buy what you haul out of the mud, too."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "There are traders' crates I never opened, if you feel lucky. Pay first, see after."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me your wares.",
+      "do": "shop:buy",
+      "end": true
+     },
+     {
+      "text": "I have things to sell.",
+      "do": "shop:sell",
+      "end": true
+     },
+     {
+      "text": "I will try my luck.",
+      "do": "shop:gamble",
+      "end": true
+     },
+     {
+      "text": "Goodbye.",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "sc-healer": {
+  "name": "Brother Edwy",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Come in out of the damp. Fen water gets into every cut — let me clean them, and fill your flask while I am at it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Please tend me.",
+      "do": "heal",
+      "then": "healed"
+     },
+     {
+      "text": "I am well, thank you.",
+      "end": true
+     }
+    ]
+   },
+   "healed": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "There. Your flask is full again. Garet sells spare draughts across the street."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Thank you, Brother.",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "eelcatcher": {
+  "name": "Nell Garrow",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "fen-terror",
+    "state": "done",
+    "node": "fen-terror-turnin"
+   },
+   {
+    "quest": "fen-lost",
+    "state": "done",
+    "node": "fen-lost-turnin"
+   },
+   {
+    "quest": "fen-terror",
+    "state": "available",
+    "node": "fen-terror-offer"
+   },
+   {
+    "quest": "fen-lost",
+    "state": "available",
+    "node": "fen-lost-offer"
+   },
+   {
+    "quest": "fen-terror",
+    "state": "active",
+    "node": "fen-terror-remind"
+   },
+   {
+    "quest": "fen-lost",
+    "state": "active",
+    "node": "fen-lost-remind"
+   },
+   {
+    "quest": "fen-lost",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Mind the black pools — they are deeper than they look. This is the eel-catchers' camp."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "fen-terror-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something big hunts the causeway at dusk. It took two of our nets and one of our men."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it, and the reed-cutters will pole you over the channel into Mirewood. They will not go near it otherwise."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:fen-terror",
+      "then": "fen-terror-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "fen-terror-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It keeps to the far end of the causeway, with the worst of the drowned round it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "fen-terror-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It still hunts the causeway. Be careful out there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "fen-terror-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Dead? Truly? Then the channel is open — tell the reed-cutters I said so."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Here. Eel-catchers do not have much, but what we have is yours."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:fen-terror",
+      "end": true
+     }
+    ]
+   },
+   "fen-lost-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "My boy Pip went to look at the sunken chapel when the bells rang. He has not come back."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "The drowned took him down there, I know it. Bring him out alive. Please."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:fen-lost",
+      "then": "fen-lost-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "fen-lost-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The chapel mound is past the bridge, off the causeway. Find him."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "fen-lost-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Pip is still down in the chapel. Please hurry."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "fen-lost-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Pip came home soaked to the skin and grinning. You did it!"
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Take what you like. I will never be able to pay you properly."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:fen-lost",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Pip will not go near that chapel again. Nor will I. Safe roads, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "reedcutter": {
+  "name": "Rufus Venn",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "mire-beast",
+    "state": "done",
+    "node": "mire-beast-turnin"
+   },
+   {
+    "quest": "mire-lantern",
+    "state": "done",
+    "node": "mire-lantern-turnin"
+   },
+   {
+    "quest": "mire-beast",
+    "state": "available",
+    "node": "mire-beast-offer"
+   },
+   {
+    "quest": "mire-lantern",
+    "state": "available",
+    "node": "mire-lantern-offer"
+   },
+   {
+    "quest": "mire-beast",
+    "state": "active",
+    "node": "mire-beast-remind"
+   },
+   {
+    "quest": "mire-lantern",
+    "state": "active",
+    "node": "mire-lantern-remind"
+   },
+   {
+    "quest": "mire-lantern",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Watch your step. Half this wood is water under the leaves."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "mire-beast-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "There is a beast in this wood. It takes my cutters one at a time, from behind."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it and the Venns will owe you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:mire-beast",
+      "then": "mire-beast-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "mire-beast-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It hunts the deep end of the path, where the trees close in."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "mire-beast-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The beast still hunts my cutters."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "mire-beast-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Dead? Then we can work the far reeds again. Take this — you earned it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:mire-beast",
+      "end": true
+     }
+    ]
+   },
+   "mire-lantern-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "The bog troll under the roots took our old lantern. Five lifetimes it has hung on the channel post."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Go down into the Rotting Hollow and bring it back. The troll keeps it with his other shiny things."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:mire-lantern",
+      "then": "mire-lantern-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "mire-lantern-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The hollow's mouth is in the rocks off the path, past the waystone."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "mire-lantern-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The lantern is still in the troll's hollow."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "mire-lantern-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The Venn lantern! Green glass and all. It goes back on the post tonight."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Choose what you like — the Venns pay their debts."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:mire-lantern",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The lantern burns on the post again. The wood feels kinder for it, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "ferrykeeper": {
+  "name": "Edda Lowe",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "shore-beast",
+    "state": "done",
+    "node": "shore-beast-turnin"
+   },
+   {
+    "quest": "drowned-abbot",
+    "state": "done",
+    "node": "abbot-done"
+   },
+   {
+    "quest": "shore-beast",
+    "state": "available",
+    "node": "shore-beast-offer"
+   },
+   {
+    "quest": "drowned-abbot",
+    "state": "available",
+    "node": "drowned-abbot-offer"
+   },
+   {
+    "quest": "shore-beast",
+    "state": "active",
+    "node": "shore-beast-remind"
+   },
+   {
+    "quest": "drowned-abbot",
+    "state": "active",
+    "node": "drowned-abbot-remind"
+   },
+   {
+    "quest": "drowned-abbot",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "No ferry today. Nobody crosses the Greymere while the dead walk its shore."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "shore-beast-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something walks the shore at dusk. It wears the dead like a coat and it does not sleep."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Put it down. Then I will tell you about the abbey."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:shore-beast",
+      "then": "shore-beast-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "shore-beast-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It walks the far half of the shore, towards the abbey ruins."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "shore-beast-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The shore-walker is still out there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "shore-beast-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Gone? Then hear the rest."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "But first, take this. The ferry has not earned much lately, but it is yours."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:shore-beast",
+      "end": true
+     }
+    ]
+   },
+   "drowned-abbot-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "The abbey at the end of the road was a good house once. When the lake rose, Abbot Severin would not leave."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "He prayed the water in rather than give it up, and now he keeps the dead brothers down there with him. Everything that walks this shore comes from his abbey."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Go down and end him. Then tell Marshal Hesketh in Stonecross — he has waited long enough for that news."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:drowned-abbot",
+      "then": "drowned-abbot-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "drowned-abbot-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The abbey's cellar door is in the yard, before the tower. Go with care."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "drowned-abbot-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The abbot still keeps the abbey. End him, then tell the marshal."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "abbot-done": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "It is over. Go back to Stonecross — the marshal will want to hear it from you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The ferry runs again tomorrow. The far shore is still a wild place, mind. Safe roads, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
       "end": true
      }
     ]

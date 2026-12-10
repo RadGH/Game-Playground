@@ -304,8 +304,8 @@ export function createUi(app) {
     return true;
   }
   /** A reply's action that opens a window once the talk has closed. */
-  function afterTalk(what) {
-    if (what === 'shop:buy') trade('buy'); else if (what === 'shop:sell') trade('sell'); else if (what === 'shop:gamble') trade('gamble');
+  function afterTalk(what, npc = null) {
+    if (what === 'shop:buy') trade('buy', npc); else if (what === 'shop:sell') trade('sell', npc); else if (what === 'shop:gamble') trade('gamble', npc);
     else if (what === 'quest:rewards') rewards();
     else if (what.startsWith('quest:rewards:')) rewards(what.slice(14));
     else if (what === 'ench:disenchant') app.crafts?.enchanter('disenchant'); else if (what === 'ench:enchant') app.crafts?.enchanter('enchant');
@@ -318,11 +318,12 @@ export function createUi(app) {
 
   // the smith's window: Buy (the rack + spare draughts), Sell (your bag), Gamble (pay first, see after)
   let tradeSel = null, gambled = null;
-  function trade(tab = 'buy') {
+  function trade(tab = 'buy', npc = null) {
     const p = P(); if (!p) return;
+    const tradeName = npc ? npcName(npc.id) : 'Brannoc the smith';   // (round D9: Stonecross's smith trades the same way)
     tradeSel = null; gambled = null;
     W.open({
-      id: 'trade', title: 'Brannoc the smith', size: 'wide', cls: 'dm-tradewin', tab,
+      id: 'trade', title: tradeName, size: 'wide', cls: 'dm-tradewin', tab,
       tabs: [{ id: 'buy', label: 'Buy' }, { id: 'sell', label: 'Sell' }, { id: 'gamble', label: 'Gamble' }],
       foot: () => {},
       render(body, t, w) {

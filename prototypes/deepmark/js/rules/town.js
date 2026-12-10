@@ -12,6 +12,7 @@
 //   const P = planTown(TOWN, worldSeed, STYLES)     TOWN = data/town.json, STYLES = housekit/data/styles.json
 //   P.desc  P.layout  P.groundAt(x, z)  P.stream  P.biome  P.people  P.arrive  P.cellar  P.waystone  P.bounds
 //   P.stash (round D3: the strongbox on the inn's side of the street)  P.road (the way out to the Mill Fields)
+//   Round D9: any town of town.json by id (Stonecross, act 2): no cellar is fine (P.cellar null); P.west = a road back west
 import { describeLayout } from '../../../../housekit/js/layout.js';
 import { planBiome } from '../../../../biomekit/js/plan.js';
 
@@ -62,7 +63,7 @@ export function planTown(TOWN, seed, STYLES, { id = 'millbridge' } = {}) {
     bridges: [{ ...T.bridge, base: -stream.depth }],
     props: [
       ...T.props.map(p => ({ ...p })),
-      { kind: 'cellar-door', at: T.cellar.at, facing: T.cellar.facing },
+      ...(T.cellar ? [{ kind: 'cellar-door', at: T.cellar.at, facing: T.cellar.facing }] : []),   // (round D9: Stonecross has no cellar)
       { kind: 'waystone', at: T.waystone.at, facing: 0 },
       ...(stash ? [{ kind: 'strongbox', at: stash.at, facing: stash.facing }] : []),
     ],
@@ -102,8 +103,8 @@ export function planTown(TOWN, seed, STYLES, { id = 'millbridge' } = {}) {
   const people = T.people.map(p => ({ ...p, x: p.at[0], z: p.at[1] }));
   return {
     id, name: T.name, seed, desc, layout, groundAt, stream, deck, biome, people, roads, bare, wet,
-    bounds: T.bounds, walkBounds: T.walkBounds, arrive: T.arrive, cellar: { ...T.cellar }, waystone: { ...T.waystone },
-    landmarks: L0, townsfolk: T.townsfolk, avoid, stash, road: T.road ? { ...T.road } : null,
+    bounds: T.bounds, walkBounds: T.walkBounds, arrive: T.arrive, cellar: T.cellar ? { ...T.cellar } : null, waystone: { ...T.waystone },
+    landmarks: L0, townsfolk: T.townsfolk, avoid, stash, road: T.road ? { ...T.road } : null, west: T.west ? { ...T.west } : null,
   };
 }
 

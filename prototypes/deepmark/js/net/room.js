@@ -17,7 +17,7 @@ import { runBossFight } from '../rules/bossfight.js';
 import { rollDrops } from '../rules/loot.js';
 import { bossLoot } from '../rules/bosses.js';
 import { gainXp } from '../rules/hero.js';
-import { dungeonOf, zoneOf } from '../rules/zones.js';
+import { dungeonOf, zoneOf, hubOf } from '../rules/zones.js';
 import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, deepUnlocked, openTo } from '../rules/deep.js';
 import { STEP, MAX_PLAYERS, MAX_CHAR, VIEW_METRES, EVENT_METRES, READY_WAIT_MS, UF, inputOf, gearLook, cleanName } from './protocol.js';
 
@@ -60,7 +60,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     if (spec.kind === 'dungeon') S = simDungeon(D, data.purposes, { zone: spec.zone, n: 0, seed: spec.seed });
     else if (spec.kind === 'deep') S = simDungeon(D, data.purposes, { depth: spec.depth, seed: spec.seed });   // (round D8: a depth, the same place every page builds)
     else if (spec.kind === 'fields') S = simFields(D, { fields: data.fields, styles: data.styles }, { zone: spec.zone, worldSeed, open: spec.open || {}, arrive: spec.arrive });
-    else S = simTown(data.TOWN, data.styles, { worldSeed, arrive: spec.arrive || 'back' });
+    else S = simTown(data.TOWN, data.styles, { worldSeed, arrive: spec.arrive || 'back', town: spec.zone || 'millbridge' });   // (round D9: Stonecross too)
     const world = createWorld(rules, { seed: ((spec.seed || S.seed || 1) * 7919) >>> 0 });
     if (spec.kind === 'town') world.walkable = (x, z) => S.walk.walkable(x, z);
     const spots = arrivalSpots(S.walk, S.arrive, MAX_PLAYERS + 1, S.facing || 0);
@@ -185,7 +185,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     const open = {};
     for (const [k, v] of Object.entries(spec.open || {})) if (zoneOf(D, k)) open[k] = !!v;
     const arrive = /^[a-z]{1,12}$/.test(spec.arrive || '') ? spec.arrive : kind === 'town' ? 'back' : 'town';
-    moveTo({ kind, zone: kind === 'town' ? 'millbridge' : zone, arrive, open, seed: kind === 'dungeon' ? 1 + Math.floor(rand() * 99999) : 0 });
+    moveTo({ kind, zone: kind === 'town' ? (hubOf(D, zone) ? zone : 'millbridge') : zone, arrive, open, seed: kind === 'dungeon' ? 1 + Math.floor(rand() * 99999) : 0 });
     return { ok: true };
   }
   function ready(id, no) {

@@ -67,12 +67,12 @@ export function bridgeIssues({ roads, bridges, groundAt, inWater }) {
 
 const waterOf = stream => (x, z) => lineDist(stream.pts, x, z) < stream.width / 2;
 
-test('Millbridge: the bridge meets the high street and the mill lane, level, along the deck; no road wades the stream (5 seeds)', () => {
-  for (const seed of SEEDS) {
-    const P = planTown(TOWN, seed, STYLES);
+test('Millbridge (and Stonecross, round D9): the bridge meets the high street and the east road, level, along the deck; no road wades the stream (5 seeds)', () => {
+  for (const id of ['millbridge', 'stonecross']) for (const seed of SEEDS) {
+    const P = planTown(TOWN, seed, STYLES, { id });
     assert.ok(P.layout.bridges.length >= 1, 'a bridge over the stream');
     const issues = bridgeIssues({ roads: roadsOf(P.layout, P.desc.drives), bridges: P.layout.bridges, groundAt: P.groundAt, inWater: waterOf(P.stream) });
-    assert.deepEqual(issues, [], `Millbridge seed ${seed}: ${JSON.stringify(issues.slice(0, 4))}`);
+    assert.deepEqual(issues, [], `${id} seed ${seed}: ${JSON.stringify(issues.slice(0, 4))}`);
   }
 });
 

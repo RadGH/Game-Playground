@@ -12,7 +12,8 @@
 //   * the spots: the cellar door (walk up and press E / tap it: down into the first cellar) and the waystone
 //   * a safe town: no monsters, weapons stay sheathed.
 //
-//   const P = await startTown(app, { char, arrive: 'new' | 'died' | 'back', progress })
+//   const P = await startTown(app, { char, arrive: 'new' | 'died' | 'back' | 'fields' | 'west', town: 'millbridge' | 'stonecross', progress })
+// Round D9: any town of data/town.json — Stonecross, act 2's (no cellar; a road back west to the Broken Keep).
 import * as THREE from 'three';
 import { createHouseKit } from '../../../../housekit/js/housekit.js';
 import { settlementFromBuild } from '../../../../housekit/js/settlement.js';
@@ -27,6 +28,7 @@ import { lineDist } from '../rules/town.js';
 import { simTown } from '../rules/sim-place.js';
 import { startPlace } from './play.js';
 import { deepUnlocked } from '../rules/deep.js';
+import { hubOf } from '../rules/zones.js';
 import { seeThrough } from './camera.js';
 
 // townsfolk are drawn only inside Tabard's near level of detail (LOD_TIERS far: 30 m, 25 m on Low, less its 3 m band):
@@ -48,14 +50,15 @@ async function townKit(app) {
 }
 export const loadTownData = async () => (townData ??= await fetch(url('../../data/town.json')).then(r => r.json()));
 
-async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
+async function townPlace(app, { char, arrive = 'new', town = 'millbridge', progress = () => {} }) {
   const { view } = app;
-  progress('Walking into Millbridge', 0.12);
+  progress(`Walking into ${app.TOWN?.[town]?.name || 'town'}`, 0.12);
   const { hk, TOWN } = await townKit(app);
   const seed = app.worldSeed || 1;
-  const S0 = simTown(TOWN, hk.styles, { worldSeed: seed, arrive });
+  const S0 = simTown(TOWN, hk.styles, { worldSeed: seed, arrive, town });
   const plan = S0.plan;
-  const root = new THREE.Group(); root.name = 'millbridge';
+  town = S0.town;
+  const root = new THREE.Group(); root.name = town;
   view.scene.add(root);
   // ---------------------------------------------------------------- the houses, streets, bridge (House Kit)
   progress('Raising the houses', 0.2);
@@ -97,7 +100,7 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   let life = null;
   try {
     const [presets, W, TD] = await Promise.all([presetsP, loadTrades().catch(() => null), loadTabardData().catch(() => null)]);
-    const P = settlementFromBuild(plan.desc, built, presets, { id: 'millbridge', label: plan.name, bounds: plan.walkBounds });
+    const P = settlementFromBuild(plan.desc, built, presets, { id: town, label: plan.name, bounds: plan.walkBounds });
     const town = createTown({ ...townFromSettlement(P), route: (a, b) => { const r = walk.path({ x: a[0], z: a[1] }, { x: b[0], z: b[1] }); return r ? [a, ...r.map(q => [q.x, q.z])] : null; } });
     const count = app.quality === 'low' ? plan.townsfolk.countLow : plan.townsfolk.count;
     const roster = makeRoster(town, OATHWILD_SCHEDULE, { seed, count, jobs: false });
@@ -134,19 +137,21 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
     }
   }
   // ---------------------------------------------------------------- the spots
-  const cf = plan.cellar.facing || 0, cdx = -Math.sin(cf), cdz = -Math.cos(cf);
-  const cellarFront = walk.standAt(plan.cellar.at[0] + cdx * 2.6, plan.cellar.at[1] + cdz * 2.6);
+  const cf = plan.cellar?.facing || 0, cdx = -Math.sin(cf), cdz = -Math.cos(cf);
+  const cellarFront = plan.cellar ? walk.standAt(plan.cellar.at[0] + cdx * 2.6, plan.cellar.at[1] + cdz * 2.6) : null;
   const spots = [
-    { id: 'cellar', name: plan.cellar.name, x: cellarFront.x, z: cellarFront.z, r: 1.6, mark: [plan.cellar.at[0], 1.4, plan.cellar.at[1]], use: () => app.enterCellar?.() },
-    { id: 'waystone', name: 'Waystone', x: plan.waystone.at[0], z: plan.waystone.at[1] + 1.8, r: 1.6, mark: [plan.waystone.at[0], 2.9, plan.waystone.at[1]], use: () => app.useWaystone?.('millbridge') },
+    ...(plan.cellar ? [{ id: 'cellar', name: plan.cellar.name, x: cellarFront.x, z: cellarFront.z, r: 1.6, mark: [plan.cellar.at[0], 1.4, plan.cellar.at[1]], use: () => app.enterCellar?.() }] : []),
+    { id: 'waystone', name: 'Waystone', x: plan.waystone.at[0], z: plan.waystone.at[1] + 1.8, r: 1.6, mark: [plan.waystone.at[0], 2.9, plan.waystone.at[1]], use: () => app.useWaystone?.(town) },
   ];
   // the hero's strongbox by the inn's door (round D3): stand at its front (its −z side, turned by the inn's facing)
   if (plan.stash) { const f = plan.stash.facing || 0, front = walk.standAt(plan.stash.at[0] - Math.sin(f) * 1.3, plan.stash.at[1] - Math.cos(f) * 1.3); spots.push({ id: 'stash', name: plan.stash.name, x: front.x, z: front.z, r: 1.3, mark: [plan.stash.at[0], 1.2, plan.stash.at[1]], use: () => app.stash?.() }); }
   // the road out to the Mill Fields (round D3): the east end of the mill lane
   if (plan.road) spots.push({ id: 'road', name: plan.road.name, x: plan.road.at[0], z: plan.road.at[1], r: 2.2, mark: [plan.road.at[0], 2.2, plan.road.at[1]], use: () => app.toFields?.('road') });
+  // the road back west (round D9, Stonecross: to the Broken Keep's east road)
+  if (plan.west) spots.push({ id: 'west', name: plan.west.name, x: plan.west.at[0], z: plan.west.at[1], r: 2.2, mark: [plan.west.at[0], 2.2, plan.west.at[1]], use: () => app.toZone?.(plan.west.to, plan.west.arrive || 'east') });
   let wt = 0;
   return {
-    kind: 'town', name: plan.name, zone: { id: 'millbridge', name: 'The Greywater Reach' }, seed, safe: true, plan, built,
+    kind: 'town', name: plan.name, zone: { id: town, name: hubOf(app.D, town)?.actName || 'The Greywater Reach' }, townId: town, seed, safe: true, plan, built,
     walk, sees: (p, q) => walk.sees(p, q), towards: (u, p) => walk.towards(u, p),
     start: { x: st.x, z: st.z, facing: where.facing }, arriveWhy: where.why, sim: S0,
     npcs, spots, folk,
@@ -193,8 +198,8 @@ async function townPlace(app, { char, arrive = 'new', progress = () => {} }) {
   };
 }
 
-export async function startTown(app, { char, arrive = 'new', progress = () => {} }) {
-  const place = await townPlace(app, { char, arrive, progress });
+export async function startTown(app, { char, arrive = 'new', town = 'millbridge', progress = () => {} }) {
+  const place = await townPlace(app, { char, arrive, town, progress });
   const P = await startPlace(app, { char, place, progress });
   // townsfolk bodies go when the place goes (startPlace's dispose drops units and named people)
   const base = P.dispose;

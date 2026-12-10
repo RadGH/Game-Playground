@@ -5,7 +5,7 @@
 //
 //   simDungeon(D, purposes, { zone, n, seed, depth })               → { kind: 'dungeon', made, row, Z, Dg, walk, main, arrive, firstZone, deep, mods, sees, towards }
 //   simFields(D, { fields, styles }, { zone, worldSeed, open, arrive }) → { kind: 'fields', F, walk, where, st, Z, seed, sees, towards }
-//   simTown(TOWN, styles, { worldSeed, arrive })                    → { kind: 'town', plan, walk, where, st, seed, sees, towards }
+//   simTown(TOWN, styles, { worldSeed, arrive, town })                  → { kind: 'town', plan, walk, where, st, seed, sees, towards }
 //   populateDungeon(world, D, S, { heroLevel, party })             → { bossId, monsters, named }
 //   populateFields(world, D, S, { heroLevel, party, named })       → { bossId: null, monsters, named }
 //   partyScale(D, n)                                               → { hp, dmg }   monsters' health / damage for a party of n (data/world.json party)
@@ -138,12 +138,12 @@ export function populateFields(world, D, S, { heroLevel = 1, party = 1, named = 
   return { bossId: null, monsters, named };
 }
 
-// ------------------------------------------------------------------ Millbridge
-export function simTown(TOWN, styles, { worldSeed = 1, arrive = 'new' } = {}) {
+// ------------------------------------------------------------------ a town (Millbridge; round D9 Stonecross: `town` = its id)
+export function simTown(TOWN, styles, { worldSeed = 1, arrive = 'new', town = 'millbridge' } = {}) {
   const seed = worldSeed || 1;
-  const plan = planTown(TOWN, seed, styles);
+  const plan = planTown(TOWN, seed, styles, { id: TOWN[town] ? town : 'millbridge' });
   const walk = createTownWalk({ bounds: plan.walkBounds, boxes: plan.layout.boxes, circles: plan.biome.colliders, groundAt: plan.groundAt, water: plan.wet, decks: plan.layout.bridges });
   const where = plan.arrive[arrive] || plan.arrive.new;
   const st = walk.standAt(where.at[0], where.at[1]);
-  return { kind: 'town', plan, walk, where, st, seed, arrive: { x: st.x, z: st.z }, facing: where.facing || 0, sees: (p, q) => walk.sees(p, q), towards: (u, p) => walk.towards(u, p) };
+  return { kind: 'town', town: plan.id, plan, walk, where, st, seed, arrive: { x: st.x, z: st.z }, facing: where.facing || 0, sees: (p, q) => walk.sees(p, q), towards: (u, p) => walk.towards(u, p) };
 }

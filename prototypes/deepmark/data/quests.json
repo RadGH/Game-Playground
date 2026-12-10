@@ -1,5 +1,5 @@
 {
-  "_doc": "Act 1's quests in the classic style (round D5): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there.",
+  "_doc": "Act 1's quests in the classic style (round D5; round D9 adds act 2's first half: Marshal Hesketh in Stonecross and three camps in the Duskwater): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there.",
   "quests": [
     {
       "id": "reeve-seal",
@@ -96,6 +96,88 @@
       "goal": "Go down into the Broken Keep and end Lord Hadric the Oathless. Then tell Reeve Aldous in Millbridge.",
       "level": 10,
       "reward": { "gold": 400, "xp": 2200, "draughts": 4, "choices": 4 }
+    },
+    {
+      "id": "sunken-bells",
+      "name": "The bells under the fen",
+      "giver": "marshal",
+      "place": "stonecross",
+      "kind": "clear",
+      "target": { "zone": "reedwater" },
+      "goal": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+      "level": 12,
+      "reward": { "gold": 240, "xp": 1700, "draughts": 3, "choices": 3 }
+    },
+    {
+      "id": "fen-terror",
+      "name": "The terror of the causeway",
+      "giver": "eelcatcher",
+      "place": "reedwater",
+      "kind": "slay",
+      "target": { "zone": "reedwater" },
+      "goal": "Kill the named terror that hunts the fen causeway. Then the reed-cutters will pole you over into Mirewood.",
+      "level": 12,
+      "reward": { "gold": 230, "xp": 1650, "draughts": 3, "choices": 3 }
+    },
+    {
+      "id": "fen-lost",
+      "name": "Pip in the chapel",
+      "giver": "eelcatcher",
+      "place": "reedwater",
+      "after": "fen-terror",
+      "kind": "free",
+      "target": { "zone": "reedwater", "captive": "eel-boy" },
+      "captive": { "id": "eel-boy", "name": "Pip Garrow", "job": "eel-catcher", "body": {"sex": "male", "age": "young", "job": "farmer"}, "words": "You found me! The drowned ones dragged me down when the bells rang. I can swim out from here — go on, before they wake!" },
+      "goal": "Find Pip Garrow, Nell's boy, taken down into the Sunken Chapel, and set him free.",
+      "level": 13,
+      "reward": { "gold": 260, "xp": 1900, "draughts": 3, "choices": 3 }
+    },
+    {
+      "id": "mire-beast",
+      "name": "The thing in Mirewood",
+      "giver": "reedcutter",
+      "place": "mirewood",
+      "kind": "slay",
+      "target": { "zone": "mirewood" },
+      "goal": "Kill the named beast that stalks the reed-cutters in Mirewood.",
+      "level": 13,
+      "reward": { "gold": 270, "xp": 1900, "draughts": 3, "choices": 3 }
+    },
+    {
+      "id": "mire-lantern",
+      "name": "The reed-cutters' lantern",
+      "giver": "reedcutter",
+      "place": "mirewood",
+      "kind": "item",
+      "target": { "zone": "mirewood", "item": "venn-lantern" },
+      "item": { "id": "venn-lantern", "name": "The Venn Lantern", "words": "An old brass lantern with green glass, its handle worn bright. The Venns have hung it on the channel post for five lifetimes." },
+      "goal": "Go down into the Rotting Hollow and bring back the Venns' old lantern. Gnarlback the bog troll took it.",
+      "level": 14,
+      "reward": { "gold": 290, "xp": 2100, "draughts": 3, "choices": 3 }
+    },
+    {
+      "id": "shore-beast",
+      "name": "The shore-walker",
+      "giver": "ferrykeeper",
+      "place": "greymere",
+      "kind": "slay",
+      "target": { "zone": "greymere" },
+      "goal": "Kill the named dead thing that walks the Greymere shore at dusk.",
+      "level": 15,
+      "reward": { "gold": 320, "xp": 2300, "draughts": 4, "choices": 3 }
+    },
+    {
+      "id": "drowned-abbot",
+      "name": "The Drowned Abbot",
+      "giver": "ferrykeeper",
+      "turnIn": "marshal",
+      "place": "greymere",
+      "after": "shore-beast",
+      "kind": "clear",
+      "target": { "zone": "greymere" },
+      "goal": "Go down into the Drowned Abbey at the end of the shore road and end Abbot Severin. Then tell Marshal Hesketh in Stonecross.",
+      "level": 16,
+      "reward": { "gold": 600, "xp": 3600, "draughts": 4, "choices": 4 }
     }
   ]
 }

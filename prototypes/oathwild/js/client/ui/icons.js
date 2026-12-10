@@ -190,3 +190,19 @@ export function itemIcon(item, size = 40, opts = {}) {
   cache.set(k, html);
   return html;
 }
+
+/**
+ * Report #293 (2026-12-10, "lag when opening spellbook — loading icons probably"): fetch and decode the pictures of
+ * these spells now, off the main thread, so the first opening of the spellbook (or the class tree) only shows them.
+ * `list`: [[spellId, classId], …]. Each picture once a page; quietly skips anything that fails. → Promise
+ */
+const decoded = new Set();
+export function preloadSpellPictures(list) {
+  if (!kitRef.kit || typeof Image === 'undefined') return Promise.resolve(0);
+  const urls = new Set();
+  for (const [id, cls] of list || []) for (const size of [40, 44]) {
+    const html = spellIcon(id, size, { cls });
+    for (const m of html.matchAll(/(?:src="|url\(&quot;|url\(")([^"&)]+)/g)) if (!decoded.has(m[1])) urls.add(m[1]);
+  }
+  return Promise.all([...urls].map(u => { decoded.add(u); const img = new Image(); img.decoding = 'async'; img.src = u; return img.decode().catch(() => null); })).then(() => urls.size);
+}

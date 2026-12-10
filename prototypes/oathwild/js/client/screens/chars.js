@@ -63,7 +63,7 @@ export async function show(app, opts = {}) {
     const c = selected();
     if (c) {
       $('.scr-chars-who').textContent = `${c.name} — level ${fmt(c.level)}`;
-      preview.show(c.look || { body: 'male' }, summaryItems(rules, c.gear));
+      preview.show(c.look || { body: 'male' }, summaryItems(rules, c.gear), { name: c.name });
     }
   }
 

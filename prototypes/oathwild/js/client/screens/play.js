@@ -33,7 +33,8 @@ import { createHud } from '../play/hud.js';
 import { createTouch } from '../play/touch.js';
 import { createVillagers } from '../play/villagers.js';
 import { createInput } from '../input/input.js';
-import { castRow, barFor } from '../../rules/classes.js';
+import { castRow, barFor, spellSources } from '../../rules/classes.js';
+import { preloadSpellPictures, loadIconKit } from '../ui/icons.js';
 import { targetKind, spellRow, chargeLength } from '../../rules/spells.js';
 import { telegraphFill } from '../../rules/telegraphs.js';
 import { castSteps, channelSteps, castMoveShare } from '../../rules/casting.js';
@@ -118,7 +119,44 @@ export async function show(app, { enter = null } = {}) {
   // up, so the first swing or spell of a fight builds no shader (lessons rule 29; swing-shots counts them)
   // (view.warm, 2026-12-04: the kit's own warm() compiled the WHOLE scene for the screen — the wrong form, since the frame
   // draws into the post effects' target — in one long frame; lag reports #245 / #261)
-  setTimeout(() => { try { if (alive && fx.kit?.root) view.warm(fx.kit.root); } catch { /* decoration */ } }, 3000);
+  setTimeout(() => { try { if (alive && fx.kit?.root) view.warm(fx.kit.root, { hidden: true }); } catch { /* decoration */ } }, 3000);
+  // #293: my spells' pictures decoded ahead (the spellbook's first opening only shows them)
+  setTimeout(() => { if (!alive) return; loadIconKit().then(() => { const c = app.me?.char; if (alive && c) preloadSpellPictures(Object.entries(spellSources(app.rules, c)).map(([id, x]) => [id, x.cls])); }).catch(() => {}); }, 5000);
+  // Report #292 (2026-12-10): picking another quality mid-play (Settings → Graphics, or the automatic step down) changes
+  // the form every shader is drawn in — after-effects draw into a target, shadows need depth programs — and the frames
+  // after the click built them one by one: 5-23 s frozen on the owner's Windows driver, then more at every fade and
+  // first spell. Now the whole scene, every body's fade copies and every pooled effect are built at once behind a short
+  // notice (the last picture stays on screen; nothing is drawn until they are ready).
+  let warming = null;
+  view.afterQualityWarm = q => {
+    if (!alive || warming) return warming;
+    const veil = document.createElement('div');
+    veil.className = 'ow-gfxwarm'; veil.setAttribute('role', 'status');
+    veil.innerHTML = '<b>Applying the new graphics</b><small>Preparing the world for this setting: a few seconds, once.</small>';
+    document.body.append(veil);
+    const t0 = performance.now();
+    warming = (async () => {
+      try {
+        const bodies = actors.rewarmBodies?.() || 0;
+        await new Promise(r => requestAnimationFrame(() => r()));     // the notice shows before the work starts
+        await fx.rewarm?.({ timeout: 45000 });
+        await view.post?.warm?.({ timeout: 45000 });              // the after-effects' own passes (bloom, grade, edges…)
+        // what the new setting shows appears over the next frames (ground cover, weather, the Look's passes switch on in
+        // the update): warm, let two frames update (not draw), warm again — until a pass builds nothing new (at most 4)
+        const progs = () => view.renderer.info.programs?.length ?? 0;
+        let w = null;
+        for (let pass = 0; pass < 4; pass++) {
+          const n0 = progs();
+          w = await view.warm(view.scene, { timeout: 45000 });
+          if (pass > 0 && progs() === n0) break;
+          for (let k = 0; k < 2; k++) await new Promise(r => requestAnimationFrame(() => r()));
+        }
+        app.lag?.note?.(`graphics ${q}: ${w?.materials ?? 0} materials, ${w?.depth ?? 0} shadow, ${bodies} bodies, ${Math.round(performance.now() - t0)} ms`);
+      } catch (e) { console.warn('graphics warm-up', e?.message || e); }
+      finally { app.lastWarmKeys = view.renderer.info.programs.map(p => p.cacheKey); veil.remove(); warming = null; }   // (lastWarmKeys: tests/ui/lag-1210.mjs)
+    })();
+    return warming;
+  };
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false, swings,
     unitsNear: (at, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - at.x, u.z - at.z) < r).map(([id]) => id) });
   // K10: every spell's own sounds (wind-up, cast, travel, impact, linger) from the Spell Kit's Oathwild catalogue
@@ -1079,7 +1117,7 @@ export async function show(app, { enter = null } = {}) {
     lag?.mid();
     const gt = watching() ? app.gpuTimer : null;
     gt?.begin();
-    view.render();
+    if (!warming) view.render();                              // #292: a quality change's shaders are being built (above)
     gt?.end();
     lag?.end();
   }

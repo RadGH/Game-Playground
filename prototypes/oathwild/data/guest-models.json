@@ -1,0 +1,13 @@
+{
+  "about": "Hand-made hero models that replace the Tabard body for heroes with these names (any case), for the hero himself and as everyone else sees him. Looks only: stats, gear and moves are unchanged. The model must be skinned to the Tabard man's skeleton (same bone names); a hidden Tabard body plays every Oathwild animation and his mesh is skinned to its bones (js/client/render/guest-model.js). Armour, capes and hats are not drawn; held weapons, shields and tools are, in his fist. A new version from the artist = swap the file (or point `model` at the new one). `grip`: how far (m) held items slide along the hand from the Tabard grip to his drawn fist; \"auto\" measures it from the model (his fist's middle vs the Tabard man's). Owner 2026-12-10.",
+  "models": [
+    {
+      "id": "scottishstump",
+      "names": ["stubbar", "scottishstump"],
+      "by": "ScottishStump",
+      "model": "models/guests/scottishstump-v2.glb",
+      "version": "v2 (2026-12-10)",
+      "grip": "auto"
+    }
+  ]
+}

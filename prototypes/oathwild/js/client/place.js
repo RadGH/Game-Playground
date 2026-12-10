@@ -41,8 +41,13 @@ export async function preparePlace(app, waits = []) {
     loading.step(0.9, 'Preparing the world');
     await Promise.race([Promise.allSettled([app.worldView?.ready?.(), ...waits]), new Promise(r => setTimeout(r, 8000))]).catch(() => {});
     loading.step(0.95, 'Preparing the world');
-    const r = await app.view.warm?.();
-    app.lag?.note?.(`warm-up: ${r?.materials ?? 0} materials, ${r?.depth ?? 0} shadow, ${r?.ms ?? 0} ms`);
+    // report #290 (2026-12-10): on the owner's driver ~110 programs take longer than the old 5 s cap, and the first frames
+    // after the loading screen then waited for the rest (3.0 + 6.2 s frozen): the screen now waits for them (up to 45 s),
+    // and the pooled spell / hit effects (hidden until used) are built here too, not on the first frame of play
+    const r = await app.view.warm?.(undefined, { timeout: 45000 });
+    const f = await app.fx?.rewarm?.({ timeout: 45000 }).catch(() => null);
+    await app.view.post?.warm?.({ timeout: 45000 }).catch(() => null);   // the after-effects' own passes (#292)
+    app.lag?.note?.(`warm-up: ${r?.materials ?? 0} materials, ${r?.depth ?? 0} shadow, ${r?.ms ?? 0} ms${f ? ', effects too' : ''}`);
     return r;
   } finally { loading.step(1, 'Ready'); loading.done(); }
 }

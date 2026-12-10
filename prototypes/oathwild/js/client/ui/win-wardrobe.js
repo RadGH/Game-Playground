@@ -76,7 +76,7 @@ export function open(app, opts = {}) {
     close0();
   };
 
-  function redress() { st.preview?.show(st.look, items()); }
+  function redress() { st.preview?.show(st.look, items(), { name: char?.name }); }
   function note(t) { const n = w.footEl?.querySelector('.ow-wd-note'); if (n) n.textContent = t || ''; }
   function footState() {
     const d = dirty();

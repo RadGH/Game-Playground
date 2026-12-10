@@ -16,6 +16,7 @@ import { foeLines } from '../../rules/foes.js';
 import { elementLines } from '../../rules/elements.js';
 import { waiting, bubble, WAIT_LABEL } from '../ui/alerts.js';
 import { uiIcon, glyph, spellIcon } from '../ui/icons.js';
+import { UF } from '../../net/protocol.js';
 import { hintFor } from '../input/bindings.js';
 import { createMinimap } from './minimap.js';
 import { followed, guideFor, markQuest, questRegion, regionLabel, tone, loadRoutes, handIn } from './quest-guide.js';
@@ -484,6 +485,7 @@ export function createHud(app, play) {
       const down = me.downed;
       el.down.hidden = !down;
       document.body.classList.toggle('ow-fallen', !!down);
+      document.body.classList.toggle('ow-riding', !!(me.fl & UF.mounted));   // #291: no roll on horseback — the Dodge button dims
       if (down) {
         // built once: a countdown that rewrote the whole panel every second also replaced the button mid-tap
         if (!el.down.firstChild) {

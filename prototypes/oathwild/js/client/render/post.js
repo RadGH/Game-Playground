@@ -153,6 +153,36 @@ export function createPost(view, quality) {
       rays.uniforms.uFace.value = p.z < 1 ? facing * facing : 0;
     },
     render() { if (depth) { depth.uniforms.uNear.value = camera.near; depth.uniforms.uFar.value = camera.far; } composer.render(); },
+    /**
+     * Report #292 (2026-12-10): the chain's own shaders (bloom's blurs, tone map, grade, edges, contact shade) are not in
+     * the scene, so a scene warm-up never built them: the first frame on Medium / High built ~25 at once (1.6 s frozen
+     * here, longer on the owner's driver). Build them off to the side, each on a one-triangle stand-in, in both forms (into
+     * a target and to the screen). → Promise
+     */
+    warm(opts = {}) {
+      // the output pass picks its colour / tone-mapping settings at its first render: set them now, as it would
+      const TM = { [THREE.LinearToneMapping]: 'LINEAR', [THREE.ReinhardToneMapping]: 'REINHARD', [THREE.CineonToneMapping]: 'CINEON', [THREE.ACESFilmicToneMapping]: 'ACES_FILMIC', [THREE.AgXToneMapping]: 'AGX', [THREE.NeutralToneMapping]: 'NEUTRAL', [THREE.CustomToneMapping]: 'CUSTOM' };
+      for (const pass of composer.passes) {
+        if (!pass.isOutputPass || (pass._outputColorSpace === renderer.outputColorSpace && pass._toneMapping === renderer.toneMapping)) continue;
+        pass._outputColorSpace = renderer.outputColorSpace; pass._toneMapping = renderer.toneMapping;
+        const d = pass.material.defines = {};
+        if (THREE.ColorManagement.getTransfer(renderer.outputColorSpace) === THREE.SRGBTransfer) d.SRGB_TRANSFER = '';
+        if (TM[renderer.toneMapping]) d[TM[renderer.toneMapping] + '_TONE_MAPPING'] = '';
+        pass.material.needsUpdate = true;
+      }
+      const mats = new Set();
+      const take = v => { if (v?.isMaterial) mats.add(v); else if (Array.isArray(v)) v.forEach(take); };
+      for (const pass of composer.passes) {
+        for (const v of Object.values(pass)) take(v);
+        take(pass.fsQuad?.material); take(pass.fsQuad?._mesh?.material);
+      }
+      const g = new THREE.Group(), tri = new THREE.BufferGeometry();
+      tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+      tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+      for (const m of mats) { const q = new THREE.Mesh(tri, m); q.frustumCulled = false; g.add(q); }
+      // scene: null — a pass draws its quad with no scene, so no lights or fog in its program (with them it was another one)
+      return Promise.resolve(view.warm ? view.warm(g, { into: ['target', 'screen'], shadows: false, ...opts, scene: null }) : null).finally(() => tri.dispose());
+    },
     setLook(fx = {}) {
       let built = false;
       const before = p => composer.passes.indexOf(p);

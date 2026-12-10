@@ -100,7 +100,7 @@ export function createPredictor({ ground, combat }) {
       }
       // the dodge roll, step for step as the server runs it (js/rules/combat.js): the way you move, or the crosshair
       if (st.dodgeWait > 0) st.dodgeWait--;
-      if (o.dodge && o.canMove && !dashing && !(st.dodgeWait > 0) && !ground.swimming?.(st.x, st.z) && (st.sta ? canSpend(st.sta, dodgeCost(S, st.staMax)) : o.stamina >= S.dodge)) {
+      if (o.dodge && o.canMove && !o.mounted && !dashing && !(st.dodgeWait > 0) && !ground.swimming?.(st.x, st.z) && (st.sta ? canSpend(st.sta, dodgeCost(S, st.staMax)) : o.stamina >= S.dodge)) {
         const d = dir.x || dir.z ? dir : o.facingDir;
         const l = Math.hypot(d.x, d.z) || 1;
         st.dash = { x: d.x / l, z: d.z / l, steps: dashSteps(dt) };

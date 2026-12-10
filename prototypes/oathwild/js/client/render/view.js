@@ -168,6 +168,7 @@ export function createView(canvas, { quality = 'medium', renderScale = 'auto', a
       post?.setLook(view.lookFx);                     // the Look's passes for this quality (built now, with the new chain)
       view.resize();
       view.afterQuality?.(view.quality);              // the Look and the weather re-fit themselves to the new setting
+      view.afterQualityWarm?.(view.quality);          // play.js: the new form's shaders built at once, behind a notice (#292)
     },
     resize() {
       const w = innerWidth, h = innerHeight;

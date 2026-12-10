@@ -24,6 +24,17 @@ await page.evaluate(a => window.realmkit.setView('walk', [a.x, a.z]), at);
 await page.waitForTimeout(12000);
 await page.evaluate(() => { const W = window.realmkit.ctl.walker; W.camYaw += 1.4; });
 await page.waitForTimeout(1500); await shot('3-river');
+// a big river: swim in the middle, wade at the edge (S2)
+const big = await page.evaluate(() => { const rv = window.realm.water.rivers.filter(r => r.wet).flatMap(r => r.pts.slice(2, -2).map((p, i) => ({ p, q: r.pts[i + 3] }))).filter(o => o.p.w > 40 && o.p.w < 200 && o.p.y > 1).sort((a, b) => b.p.w - a.p.w)[0]; if (!rv) return null; const { p, q } = rv, l = Math.hypot(q.x - p.x, q.z - p.z) || 1; const R = window.realm, nx = (q.z - p.z) / l, nz = -(q.x - p.x) / l; let o = 0; for (; o < 400; o += 1) { const x = p.x + nx * o, z = p.z + nz * o, w = R.waterAt(x, z); if (w === null || w - R.groundAt(x, z) < 0.9) break; } return { x: p.x, z: p.z, ex: p.x + nx * (o - 2), ez: p.z + nz * (o - 2), w: p.w, d: p.d, edge: o }; });   // wade: 2 m in from where the water gets under 0.9 m
+if (big) {
+  for (const [name, x, z] of [['swim', big.x, big.z], ['wade', big.ex, big.ez]]) {
+    await page.evaluate(([x, z]) => window.realmkit.setView('walk', [x, z]), [x, z]);
+    await page.waitForTimeout(5000);
+    const w = await page.evaluate(() => { const W = window.realmkit.ctl.walker; return { swim: +W.swim.toFixed(2), depth: +W.depth.toFixed(2) }; });
+    console.log('big river', name, JSON.stringify({ w: big.w, d: big.d, ...w }));
+    await shot('5-' + name);
+  }
+}
 await page.evaluate(() => window.realmkit.setView('top')); await page.waitForTimeout(6000); await shot('4-top');
 console.log('errors', errs.length); for (const e of errs.slice(0, 12)) console.log('  ', e);
 await browser.close();

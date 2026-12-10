@@ -41,7 +41,9 @@ export function riverWidth(Q, T = null) {
 /** How box-like a river bed is (the power of its cross-section): brooks a round trough, big rivers flat-bottomed. */
 export const bedPow = w => 2 + Math.min(2, w / 40);
 /** The width (m) of water at least `draft` deep in a channel of width w and centre depth d. */
-export const clearWidth = (w, d, draft) => (d <= draft ? 0 : w * Math.pow(1 - draft / d, 1 / bedPow(w)));
+export const clearWidth = (w, d, draft) => (d <= draft ? 0 : Math.min(w * Math.pow(1 - draft / d, 1 / bedPow(w)), w >= SHELF_W ? w - 2 * (draft - 0.05) / SHELF : w));
+/** Big rivers (SHELF_W m and wider) have a shallow shelf along each bank, 1 : 1/SHELF: ~10 m of wading water. */
+export const SHELF = 0.12, SHELF_W = 24;
 /** A flat valley's parts for a channel of half-width w (m past the channel edge + 3): floodplain, terrace step, terrace. */
 const flatParts = w => { const fp = 25 + 2.2 * w, step = Math.min(5, 0.6 + 0.06 * w), tw = 30 + 1.4 * w; return { fp, step, tw }; };
 /** How far a valley reaches past the channel's edge (half-width w). */
@@ -555,9 +557,10 @@ export function waterIndex(D) {
     return 0.3 + e * 0.05;
   }
   function bedAt(v, d, w, s, depth, wet, x = 0, z = 0) {
-    if (VALLEYS[v] === 'braided') return s - 0.3 + 0.5 * (d / Math.max(1, w * 3.2)) + 0.55 * barNoise(x, z) * smooth(w * 0.12, w * 0.45, d);      // the main channel down the middle stays open      // a wide gravel bed; bars split the water into channels
+    if (VALLEYS[v] === 'braided') return s - 0.45 + 0.42 * (d / Math.max(1, w * 3.2)) + 0.55 * barNoise(x, z) * smooth(w * 0.12, w * 0.45, d);      // the main channel down the middle stays open      // a wide gravel bed; bars split the water into channels
     const u = Math.min(1, d / Math.max(0.5, w));
-    return s - depth * (1 - Math.pow(u, bedPow(w * 2))) + (wet ? 0 : 0.6);
+    const deep = depth * (1 - Math.pow(u, bedPow(w * 2)));
+    return s - (wet && w * 2 >= SHELF_W ? Math.min(deep, 0.05 + SHELF * (w - d)) : deep) + (wet ? 0 : 0.6);
   }
   const lakeLevelAt = (x, z) => {
     const i = Math.floor(x / cell), j = Math.floor(z / cell);

@@ -5,14 +5,14 @@
 //   nameFeatures(features, forge, seed)  fills .name (a Name Forge NameGen); names never change the ground
 import { PROVINCES } from './provinces.js';
 
-export const FEATURE_PLURAL = Object.freeze({ land: 'Lands', scarp: 'Escarpments', summit: 'Summits', pass: 'Passes', waterfall: 'Waterfalls', volcano: 'Volcanoes', oasis: 'Oases', saltflat: 'Salt flats', lake: 'Lakes', canyon: 'Canyons' });
+export const FEATURE_PLURAL = Object.freeze({ land: 'Lands', scarp: 'Escarpments', summit: 'Summits', pass: 'Passes', waterfall: 'Waterfalls', volcano: 'Volcanoes', oasis: 'Oases', saltflat: 'Salt flats', lake: 'Lakes', canyon: 'Canyons', river: 'Rivers', harbour: 'Harbours' });
 export const FEATURE_KINDS = Object.freeze({
   land: 'Land', scarp: 'Escarpment', summit: 'Summit', pass: 'Pass', waterfall: 'Waterfall', volcano: 'Volcano', oasis: 'Oasis',
-  saltflat: 'Salt flat', lake: 'Lake', canyon: 'Canyon',
+  saltflat: 'Salt flat', lake: 'Lake', canyon: 'Canyon', river: 'River', harbour: 'Harbour',
 });
 
 export function findFeatures(realm) {
-  const { L, water, shape } = realm, out = [];
+  const { L, water, shape } = realm, out = [], look = shape.lookup();
   const g = water.grid, n = g.n, cell = g.cell;
   // lands: connected regions of one province (inside the realm) — the huge biomes
   const seen = new Set();
@@ -74,6 +74,28 @@ export function findFeatures(realm) {
   const lakes = [...water.lakes].sort((a, b) => b.area - a.area);
   for (const lk of lakes.filter(l => l.dry).slice(0, 4)) out.push({ id: 'salt' + lk.id, kind: 'saltflat', x: lk.x, z: lk.z, y: lk.level, size: Math.round(lk.area / 1e4), about: `${(lk.area / 1e6).toFixed(1)} km² of salt` });
   for (const lk of lakes.filter(l => !l.dry).slice(0, 8)) out.push({ id: 'lake' + lk.id, kind: 'lake', x: lk.x, z: lk.z, y: lk.level, size: Math.round(lk.area / 1e4), about: `${(lk.area / 1e6).toFixed(1)} km²` });
+  // big rivers (S2): the trunks and every river over 30 m wide and 3 km long, the biggest first; how far boats sail on
+  // each (the default boat); the harbour basins at their mouths; the broad lakes on the trunks
+  { const net = realm.boatRoutes ? realm.boatRoutes() : null, sail = new Map();
+    if (net) for (const rt of net.routes) sail.set(rt.reach, (sail.get(rt.reach) || 0) + rt.length);
+    const byReach = new Map();
+    for (const rv of water.rivers) { if (!rv.wet) continue; if (!byReach.has(rv.reach)) byReach.set(rv.reach, []); byReach.get(rv.reach).push(rv); }
+    const big = [];
+    for (const [id, runs] of byReach) {
+      const pts = runs.sort((a, b) => a.i0 - b.i0).flatMap(r => r.pts), info = water.reaches?.[id];
+      let maxW = 0; for (const p of pts) maxW = Math.max(maxW, p.w);
+      const len = pts.length * 20;
+      if (!((info && info.trunk >= 0) || (maxW >= 30 && len >= 3000))) continue;
+      const p = pts[Math.floor(pts.length * 0.6)];
+      shape.regionAt(p.x, p.z, look);
+      big.push({ id: 'river' + id, kind: 'river', reach: id, x: p.x, z: p.z, y: Math.round(p.y), size: Math.round(maxW), province: L.seeds[look.id[0]].prov, trunk: info?.trunk ?? -1,
+        about: `${(len / 1000).toFixed(1)} km, up to ${Math.round(maxW)} m wide` + (sail.get(id) > 500 ? `, boats ${(sail.get(id) / 1000).toFixed(1)} km` : '') });
+    }
+    big.sort((a, b) => (b.trunk >= 0) - (a.trunk >= 0) || b.size - a.size);
+    out.push(...big.slice(0, 10));
+    for (const sp of net ? net.spots : []) if (sp.kind === 'harbour') { const rv = big.find(b => b.reach === water.spots.find(q => q.id === sp.id)?.reach); out.push({ id: 'harbour' + out.length, kind: 'harbour', x: sp.x, z: sp.z, y: 0, size: sp.room * 2, river: rv?.id, province: rv?.province, about: `a basin ${sp.room * 2} m across` + (rv ? ' at a river mouth' : '') }); }
+    for (const lk of water.riverLakes || []) out.push({ id: 'rlake' + out.length, kind: 'lake', x: lk.x, z: lk.z, y: lk.level, size: Math.round(lk.w * lk.length * 0.6 / 1e4), about: `${(lk.w * lk.length * 0.6 / 1e6).toFixed(1)} km² on a river, ${lk.w} m across` });
+  }
   // canyons: the longest canyon runs
   const can = water.rivers.filter(r => r.valley === 'canyon' && r.length > 1500).sort((a, b) => b.length - a.length).slice(0, 4);
   for (const r of can) { const p = r.pts[Math.floor(r.pts.length / 2)]; out.push({ id: 'canyon' + out.length, kind: 'canyon', x: p.x, z: p.z, y: Math.round(p.y), size: Math.round(r.length), about: `${(r.length / 1000).toFixed(1)} km long` }); }
@@ -82,7 +104,7 @@ export function findFeatures(realm) {
 
 const LANG = { 'alpine': 'dwarf', 'high-plateau': 'elf', 'red-canyons': 'orc', 'dune-sea': 'human', 'savanna': 'halfling', 'green-lowlands': 'human', 'old-forest': 'elf', 'marshland': 'troll', 'jungle': 'fey', 'taiga': 'dwarf', 'volcanic': 'giant', 'frost-wastes': 'giant', 'sunlit-coast': 'halfling' };
 const LAND_FORM = { 'alpine': n => `The ${n} Range`, 'high-plateau': n => `${n} Tableland`, 'red-canyons': n => `The ${n} Breaks`, 'dune-sea': n => `The ${n} Dunes`, 'savanna': n => `${n} Plains`, 'green-lowlands': n => `${n} Vale`, 'old-forest': n => `${n} Wood`, 'marshland': n => `${n} Fens`, 'jungle': n => `The ${n} Towers`, 'taiga': n => `${n} Lakeland`, 'volcanic': n => `The ${n} Ashlands`, 'frost-wastes': n => `The ${n} Wastes`, 'sunlit-coast': n => `The ${n} Coast` };
-const FORM = { scarp: n => `The ${n} Scarp`, summit: n => `Mount ${n}`, pass: n => `${n} Pass`, waterfall: n => `${n} Falls`, volcano: n => `${n}, the Burning Mountain`, oasis: n => `${n} Well`, saltflat: n => `The ${n} Salt`, lake: n => `Lake ${n}`, canyon: n => `${n} Gorge` };
+const FORM = { scarp: n => `The ${n} Scarp`, summit: n => `Mount ${n}`, pass: n => `${n} Pass`, waterfall: n => `${n} Falls`, volcano: n => `${n}, the Burning Mountain`, oasis: n => `${n} Well`, saltflat: n => `The ${n} Salt`, lake: n => `Lake ${n}`, canyon: n => `${n} Gorge`, river: n => `The ${n} River`, harbour: n => `${n} Haven` };
 export function nameFeatures(features, forge, seed) {
   for (const f of features) {
     if (f.name) continue;

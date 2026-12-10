@@ -151,11 +151,34 @@ async function drawMap() {
   }
   mapCtx.putImageData(mapImg[mapMode], 0, 0);
   // rivers and named places on top
-  mapCtx.strokeStyle = 'rgba(90,170,220,.9)';
+  // rivers as wide as they are (big ones a little wider than true scale so they read), in short runs of one width
+  mapCtx.strokeStyle = 'rgba(90,170,220,.95)'; mapCtx.lineCap = 'round'; mapCtx.lineJoin = 'round';
+  const mp = v => v / realm.size * 512;
   for (const rv of realm.water.rivers) {
     if (!rv.wet) continue;
-    mapCtx.lineWidth = Math.max(0.6, Math.min(2.5, rv.pts[0].w / 25));
-    mapCtx.beginPath(); rv.pts.forEach((p, i) => (i ? mapCtx.lineTo : mapCtx.moveTo).call(mapCtx, p.x / realm.size * 512, p.z / realm.size * 512)); mapCtx.stroke();
+    for (let i = 0; i < rv.pts.length - 1; i += 6) {
+      const seg = rv.pts.slice(i, i + 7), w = seg[0].w;
+      mapCtx.lineWidth = Math.max(0.6, Math.min(6, Math.max(w / 25, mp(w) * 1.6)));
+      mapCtx.beginPath(); seg.forEach((p, k) => (k ? mapCtx.lineTo : mapCtx.moveTo).call(mapCtx, mp(p.x), mp(p.z))); mapCtx.stroke();
+    }
+  }
+  // the big rivers' names along their course, the harbours as anchors
+  mapCtx.font = 'italic 600 10px system-ui'; mapCtx.textAlign = 'center'; mapCtx.textBaseline = 'middle';
+  for (const f of realm.features) {
+    if (f.kind !== 'river' || !f.name) continue;
+    const P = realm.water.rivers.filter(r => r.reach === f.reach).sort((a, b) => a.i0 - b.i0).flatMap(r => r.pts);
+    const k = P.findIndex(p => p.x === f.x && p.z === f.z), a = P[Math.max(0, k - 15)], b = P[Math.min(P.length - 1, k + 15)];
+    let ang = Math.atan2(b.z - a.z, b.x - a.x); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+    mapCtx.save(); mapCtx.translate(mp(f.x), mp(f.z)); mapCtx.rotate(ang); mapCtx.translate(0, -8);
+    mapCtx.fillStyle = 'rgba(0,0,0,.6)'; mapCtx.fillText(f.name, 1, 1); mapCtx.fillStyle = '#cfeaff'; mapCtx.fillText(f.name, 0, 0); mapCtx.restore();
+  }
+  for (const f of realm.features) {
+    if (f.kind !== 'harbour') continue;
+    const x = mp(f.x), y = mp(f.z);
+    mapCtx.fillStyle = '#10324a'; mapCtx.strokeStyle = '#cfeaff'; mapCtx.lineWidth = 1.5;
+    mapCtx.beginPath(); mapCtx.arc(x, y, 6, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+    mapCtx.beginPath(); mapCtx.moveTo(x, y - 3.5); mapCtx.lineTo(x, y + 3); mapCtx.moveTo(x - 3, y + 1); mapCtx.quadraticCurveTo(x, y + 4.5, x + 3, y + 1); mapCtx.moveTo(x - 2, y - 2); mapCtx.lineTo(x + 2, y - 2); mapCtx.stroke();
+    if (f.name) { mapCtx.font = '600 10px system-ui'; mapCtx.fillStyle = 'rgba(0,0,0,.6)'; mapCtx.fillText(f.name, x + 1, y + 13); mapCtx.fillStyle = '#fff'; mapCtx.fillText(f.name, x, y + 12); }
   }
   mapCtx.font = '600 11px system-ui'; mapCtx.textAlign = 'center';
   for (const f of realm.features) {
@@ -185,7 +208,8 @@ const KIND_ICON = {
   land: '<path d="M3 17l5-8 4 5 3-3 6 6z"/>', scarp: '<path d="M3 19h6v-5h4v-5h8"/>', summit: '<path d="M3 19l7-13 3 5 2-3 6 11z"/>', pass: '<path d="M3 18l6-10 3 4 3-4 6 10M9 18l3-4 3 4"/>',
   waterfall: '<path d="M5 4h14M8 4v9m4-9v12m4-12v8M6 20c2-2 4-2 6 0s4 2 6 0"/>', volcano: '<path d="M3 19l6-10h6l6 10zM10 9l2-4 2 4"/>',
   oasis: '<path d="M12 21V9m0 0c-2-3-6-3-7-1m7 1c2-3 6-3 7-1M12 9c-1-3 1-5 3-5M4 21c3-2 13-2 16 0"/>', saltflat: '<path d="M3 15h18M6 12h12M8 18h8"/>',
-  lake: '<path d="M3 13c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/>', canyon: '<path d="M3 5h6v14M21 5h-6v14M9 19h6"/>',
+  lake: '<path d="M3 13c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/>',
+  river: '<path d="M4 3c4 4-2 7 2 11s6 3 6 7M12 3c4 4-2 7 2 11s6 3 6 7"/>', harbour: '<path d="M12 5v15M8 9h8M5 14c1 4 4 6 7 6s6-2 7-6M12 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>', canyon: '<path d="M3 5h6v14M21 5h-6v14M9 19h6"/>',
 };
 let placeKind = 'all';
 function drawPlaces() {
@@ -207,7 +231,7 @@ await namesReady; drawPlaces();
 function flyTo(f, { back = null, lift = null, ang = null } = {}) {
   ang ??= f.toward ? Math.atan2(-f.toward[0], -f.toward[1]) + Math.PI : 0.35;
   setView('fly');
-  back ??= f.kind === 'scarp' ? 1500 : f.kind === 'land' ? 2600 : f.kind === 'summit' || f.kind === 'volcano' ? 5200 : f.kind === 'canyon' ? 700 : 1100;
+  back ??= f.kind === 'scarp' ? 1500 : f.kind === 'land' ? 2600 : f.kind === 'summit' || f.kind === 'volcano' ? 5200 : f.kind === 'canyon' ? 700 : f.kind === 'river' ? 2400 : f.kind === 'harbour' ? 900 : 1100;
   const bx = f.x + Math.sin(ang) * back, bz = f.z + Math.cos(ang) * back;
   const gy = Math.max(0, realm.heightAt(bx, bz, 16)), fy = Math.max(0, f.kind === 'land' ? realm.heightAt(f.x, f.z, 16) : (f.y ?? realm.heightAt(f.x, f.z, 16)));
   camera.position.set(bx, Math.max(gy + 60, fy + (lift ?? back * 0.16)), bz);

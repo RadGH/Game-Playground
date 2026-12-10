@@ -80,9 +80,10 @@ export function makeFields(brief, seed, pre = null) {
     const sep = Math.hypot(B.x - A.x, B.z - A.z) || 1, nx = (B.x - A.x) / sep, nz = (B.z - A.z) / sep;
     const conv = (A.vx - B.vx) * nx + (A.vz - B.vz) * nz;          // > 0: pushing together
     const h = ((A.id * 73856093) ^ (B.id * 19349663)) >>> 0, u = (h % 1000) / 1000, u2 = ((h >>> 10) % 1000) / 1000;
-    if (conv > 0.32 && (A.cont || B.cont)) {
-      const s = smooth(0.32, 1.3, conv) * P.ranges;
-      bo = { kind: 'range', a: A.id, b: B.id, peak: (700 + 2000 * s) * (A.cont && B.cont ? 1.1 : 0.85), half: 1700 + 1700 * u, rough: 0.55 + 0.45 * u2, arc: A.cont !== B.cont ? (A.cont ? -1 : 1) : 0, passes: [] };
+    if (conv > 0.18 && (A.cont || B.cont)) {
+      // owner 2026-12-10: "sharp terrain changes with mountains to cross in the distance": ranges stand 1–3 km high
+      const s = smooth(0.18, 1.1, conv) * P.ranges;
+      bo = { kind: 'range', a: A.id, b: B.id, peak: (1000 + 2300 * s) * (A.cont && B.cont ? 1.1 : 0.85), half: 1800 + 1900 * u, rough: 0.55 + 0.45 * u2, arc: A.cont !== B.cont ? (A.cont ? -1 : 1) : 0, passes: [] };
       if (s < 0.08) bo.kind = 'slide';
     } else if (conv < -0.55) bo = { kind: 'rift', a: A.id, b: B.id, depth: 60 + 160 * u, half: 1400 + 800 * u2 };
     else bo = { kind: 'slide', a: A.id, b: B.id };
@@ -94,7 +95,7 @@ export function makeFields(brief, seed, pre = null) {
   const FN = pre ? pre.FN : brief.fieldsGrid || 640, FX0 = -1.5 * S, FCELL = 4 * S / FN;
   const crust = pre ? null : new Float32Array(FN * FN), mass = pre ? pre.mass : new Float32Array(FN * FN);
   const low = pre ? pre.low : new Float32Array(FN * FN);
-  let ranges = [], TL, seaShift = 0, volcanoes = [];
+  let ranges = [], TL, seaShift = 0, volcanoes = [], lowRaw = null;
   if (pre) ({ ranges, TL, seaShift, volcanoes } = pre.meta);
   // passes first: each range's border cells (inside the realm and a little past it), a saddle at 1–2 even spots
   const rangeCells = new Map();
@@ -188,10 +189,19 @@ export function makeFields(brief, seed, pre = null) {
     const wz = z + 420 * NT.fbm(x / 2600 - 13, z / 2600 + 2, 3) + (lo < 64 ? 40 * NT.n2(x / 300 + 9, z / 300) : 0);
     const v = NT.fbm(wx / TL.wave, wz / TL.wave, 2) - 0.6 * smooth(250, 900, m);   // never on top of a range
     const eps = 0.16;
+    // how wide the escarpment is HERE (eps over the noise's own slope): each riser gets at least ~2.5 × lo of it, or
+    // a grid of lo/2 cells draws a riser crossing it at a slant as a staircase of triangle teeth (lead 2026-12-10,
+    // 64 km desert escarpments); far from any edge the slope is not needed
+    let width = eps * TL.wave * 0.8;
+    if (Math.abs(v - TL.theta) < eps * 0.7 || Math.abs(v - TL.theta - 0.2) < eps * 0.7) {
+      const hh = 40, gx = (NT.fbm((wx + hh) / TL.wave, wz / TL.wave, 2) - NT.fbm((wx - hh) / TL.wave, wz / TL.wave, 2)) / (2 * hh);
+      const gz = (NT.fbm(wx / TL.wave, (wz + hh) / TL.wave, 2) - NT.fbm(wx / TL.wave, (wz - hh) / TL.wave, 2)) / (2 * hh);
+      width = eps / Math.max(1e-7, Math.hypot(gx, gz));
+    }
     const step = (th, rise) => {
       const s = clamp((v - th) / eps + 0.5, 0, 1);
       const a = s * TL.bands, kk = Math.floor(a), f = a - kk;
-      const sheer = Math.min(1, Math.max(TL.sheer, 1.2 * lo * TL.bands / (eps * TL.wave * 0.8)));
+      const sheer = Math.min(1, Math.max(TL.sheer, 2.5 * lo * TL.bands / width));
       return rise * Math.min(1, (kk + smooth(1 - sheer, 1, f)) / TL.bands);
     };
     tOut.h = step(TL.theta, TL.rise) + step(TL.theta + 0.2, TL.rise2);
@@ -220,9 +230,13 @@ export function makeFields(brief, seed, pre = null) {
     // coastal plains: the land's low end is flattened (100 m → ~24 m, 400 m → ~220 m), so rivers reach the sea over
     // broad lowlands instead of tumbling off a coast that climbs straight from the water (what boats need)
     for (let k = 0; k < FN * FN; k++) if (low[k] > 0) low[k] = low[k] * low[k] / (low[k] + 320);
-    // and near the sea the crust never stands above a gentle ramp (a coastal plain: ~25 m at 2 km, ~90 m at 5 km,
+    lowRaw = Float32Array.from(low);
+    coastPlain();
+  }
+  // and near the sea the crust never stands above a gentle ramp (a coastal plain: ~25 m at 2 km, ~90 m at 5 km,
     // ~280 m at 10 km from the shore; distance by a chamfer pass over the fields grid). Ranges and tablelands still
     // rise on top of it: a range can stand right on the coast, a plain is what lies between.
+  function coastPlain() {
     if (P.sea >= 0.05) {
       const D = new Float32Array(FN * FN).fill(1e9), d1 = FCELL, d2 = FCELL * Math.SQRT2;
       for (let k = 0; k < FN * FN; k++) if (low[k] <= 0) D[k] = 0;
@@ -230,6 +244,15 @@ export function makeFields(brief, seed, pre = null) {
       for (let j = FN - 1; j >= 0; j--) for (let i = FN - 1; i >= 0; i--) { const k = j * FN + i; let v = D[k]; if (i < FN - 1) v = Math.min(v, D[k + 1] + d1); if (j < FN - 1) { v = Math.min(v, D[k + FN] + d1); if (i < FN - 1) v = Math.min(v, D[k + FN + 1] + d2); if (i > 0) v = Math.min(v, D[k + FN - 1] + d2); } D[k] = v; }
       for (let k = 0; k < FN * FN; k++) if (low[k] > 0) { const d = D[k], ramp = 3 + 0.008 * d + 2e-6 * d * d; if (low[k] > ramp) low[k] = ramp + (low[k] - ramp) * 0.15; }
     }
+  }
+  /** Move the sea level by dz metres (js/realm.js settleSea: the estimate above leaves out the provinces' relief) and
+   *  lay the coastal plain along the coast that results. */
+  function settleSea(dz) {
+    if (!lowRaw || P.sea < 0.05) return;
+    for (let k = 0; k < FN * FN; k++) low[k] = lowRaw[k] - dz;
+    lowRaw = Float32Array.from(low);
+    seaShift += dz;
+    coastPlain();
   }
   // continents never stand more than ~500 m above the sea before the mountains: shift the land part down if the sea
   // share pushed it high (a dry realm keeps low plains to look across)
@@ -303,7 +326,7 @@ export function makeFields(brief, seed, pre = null) {
 
   return {
     S, preset: presetId, P, plates, ranges, volcanoes, seaShift, wind: windA, cold: coldA, temp0, wet0, TL,
-    lowAt, massAt: massSample, tableAt, tempAt, rainAt, plateLook, borderOf,
+    lowAt, massAt: massSample, tableAt, tempAt, rainAt, plateLook, borderOf, settleSea,
     grids: { FN, FX0, FCELL, low, mass, RN, rain },
     /** What a worker needs to rebuild these fields without the slow parts: makeFields(brief, seed, F.data()). */
     data: () => ({ FN, RN, low, mass, rain, meta: { ranges, TL, seaShift, volcanoes, cold: coldA, temp0, wind: windA, wet0, preset: presetId } }),

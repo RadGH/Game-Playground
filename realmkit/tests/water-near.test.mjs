@@ -51,7 +51,13 @@ test(`the near water at the lag report spots: no build step over ${STEP_MS} ms`,
   // + a stretch of coast (the sea in tiles too): the first sea cell with land 400 m inland
   const g = realm.water.grid, coast = (() => { for (let j = 8; j < g.n - 8; j += 4) for (let i = 8; i < g.n - 8; i += 4) if (g.sea[j * g.n + i] && !g.sea[j * g.n + i + Math.round(400 / g.cell)] && realm.heightAt((i + Math.round(400 / g.cell)) * g.cell, j * g.cell, 8) > 5) return [i * g.cell, j * g.cell]; })();
   assert.ok(coast, 'a coast');
-  for (const [x, z] of [[58120, 36810], [55803, 36022], [57351, 36472], [55498, 35932], coast]) {
+  // W1: the world is laid out by its physics now (seed 47 is another world than the one in the reports), so the same
+  // KINDS of spot are found in it: the biggest lake, a ~1 km² lake, the biggest waterfall's rivers, a coast
+  const lakes = realm.water.lakes.filter(l => !l.dry).sort((p, q) => q.area - p.area);
+  const mid = lakes.find(l => l.area < 1.5e6 && l.area > 0.5e6) || lakes[1] || lakes[0];
+  const fall = realm.water.falls.slice().sort((p, q) => (q.top - q.bottom) * q.w - (p.top - p.bottom) * p.w)[0];
+  const spots = [[lakes[0].x, lakes[0].z], [mid.x, mid.z], fall ? [fall.x, fall.z] : [lakes[0].x + 1500, lakes[0].z], coast];
+  for (const [x, z] of spots) {
     // up to three tries: other test files running at the same time (node --test runs them side by side) or a garbage
     // collection can stretch one step; the 46 s step this guards against is never a fluke
     let b, s;

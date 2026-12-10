@@ -20,9 +20,11 @@ function drawnAt(x, z, s) {
 }
 
 test('a dry wash follows the land: never held at sea level in a trench (owner: "a canyon around the road, which leads nowhere")', () => {
+  // W1: a hot, dry world (every world has its own climate now; seed 1 may have few washes)
+  const dry = generateRealm({ size: 16384, temp: 0.85, wet: 0.05 }, 3);
   let n = 0, deep = 0, worst = 0;
-  for (const rv of realm.water.rivers.filter(r => !r.wet)) for (const p of rv.pts) {
-    const cut = realm.shape.macroAt(p.x, p.z) - p.y; n++;
+  for (const rv of dry.water.rivers.filter(r => !r.wet)) for (const p of rv.pts) {
+    const cut = dry.shape.macroAt(p.x, p.z) - p.y; n++;
     if (cut > 15) deep++; worst = Math.max(worst, cut);
   }
   assert.ok(n > 100, 'the realm has washes');

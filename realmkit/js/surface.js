@@ -82,6 +82,7 @@ export function createSurface(realm) {
     const patch = 0.5 + 0.5 * nz.fbm(x / 2600, z / 2600, 3);
     const jitter = 70 * nz.n2(x / 300, z / 300);
     let water0 = -1e4;
+    const Tk = realm.fields ? realm.fields.tempAt(x, z, h) : null;
     // water surfaces (the far view paints them; the Water Kit draws them near)
     if (h < 0.5 && seaNear(x, z)) water0 = 0;
     const lk = lakeNear(x, z);
@@ -93,6 +94,12 @@ export function createSurface(realm) {
       const pv = PROVINCES[P.prov[k]], pk = P.w[k];
       // the biome: by altitude band, then the special places
       let bid = bandBiome(pv, h < 4 ? h : Math.max(4, h + jitter), patch);
+      // W1: high ground is zoned by its climate whatever the province (the fields' temperature falls with height):
+      // a range rising out of a forest province gets a tree line, bare rock and snow, not forest to the top
+      if (Tk !== null && !pv.sea && h > 450) {
+        const T = Tk - 0.02 * nz.n2(x / 400, z / 400);
+        if (T < 0.07) bid = 'snow_peaks'; else if (T < 0.15) bid = 'mountain_rock'; else if (T < 0.23 && h > 700) bid = 'alpine_treeline';
+      }
       if (pv.sea) bid = h < -1.5 ? 'sea_floor' : 'beach';
       else if (h < 2.5 && seaNear(x, z)) bid = (pv.bands[0].below !== undefined && pv.bands[0].below <= 3) ? pv.bands[0].biome || 'beach' : 'beach';
       if (lk?.dry && h < lk.level + 1.6) bid = 'salt_flat';
@@ -111,7 +118,12 @@ export function createSurface(realm) {
       const mix = clamp((G.mix || 0) * (0.6 + 0.8 * (0.5 + 0.5 * nz.n2(x / 40, z / 40))), 0, 1);
       tmp.fill(0); tmp[a] += 1 - mix; tmp[b] += mix;
       const col = hexRGB(SURF_TINT[G.surface] || G.color), mean = MEAN[LAYERS[a]];
-      tr += pk * col[0] / mean[0]; tg += pk * col[1] / mean[1]; tb += pk * col[2] / mean[2];
+      if (SURF_TINT[G.surface]) {
+        // a surface drawn with another layer's painting (ash, gravel on the dirt picture): tinted mostly by brightness —
+        // channel by channel, grey ash over the brown dirt painting came out pink (lead 2026-12-10)
+        const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], L0 = lum(col) / lum(mean);
+        tr += pk * L0 * (1 + 0.3 * (col[0] / mean[0] / L0 - 1)); tg += pk * L0 * (1 + 0.3 * (col[1] / mean[1] / L0 - 1)); tb += pk * L0 * (1 + 0.3 * (col[2] / mean[2] / L0 - 1));
+      } else { tr += pk * col[0] / mean[0]; tg += pk * col[1] / mean[1]; tb += pk * col[2] / mean[2]; }
       const rc = hexRGB(pv.rockTint || ROCK_TINT[pv.rock] || '#8f8c88'), rl = pv.rock === 'sandstone' ? 5 : 6, rm = MEAN[LAYERS[rl]];
       rr += pk * rc[0] / rm[0]; rg += pk * rc[1] / rm[1]; rb += pk * rc[2] / rm[2];
       // rock where it is steep (earlier on high, bare provinces), snow above the snow line where it can settle

@@ -49,10 +49,11 @@ export function createShape(L, seed, F) {
   const ctx = { river: 1e9, vf: 1 };
   const baseTable = { h: 0, cap: 0 };          // the tableland under the last baseAt (js/heightfield.js reads its caprock)
   /** The ground before erosion and water at a detail of `lo` metres (see js/heightfield.js for the order). */
+  let seaShift = 0;
   function baseAt(x, z, lo = 32, P = null) {
-    let h = F.lowAt(x, z);
+    let h = F.lowAt(x, z) + seaShift;
     const m = F.massAt(x, z);
-    if (h < -80 && m < 1) { baseTable.h = 0; baseTable.cap = 0; return h; }      // the deep sea floor: nothing more to shape
+    if (h < -80 + seaShift && m < 1) { baseTable.h = 0; baseTable.cap = 0; return h; }      // the deep sea floor: nothing more to shape
     if (m > 1) {
       const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
       h += m * (0.3 + 0.85 * ridgedBand(MN, wx, wz, 5600, lo, 1e9, 11, 2.0, 0.45, 0, 1, true));
@@ -96,7 +97,7 @@ export function createShape(L, seed, F) {
     if (world) {
       const i = Math.floor(x / cellW), j = Math.floor(z / cellW), n = world.N;
       if (i >= 0 && j >= 0 && i < n && j < n) {
-        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
           const ii = clamp(i + di, 0, n - 1), jj = clamp(j + dj, 0, n - 1), k = jj * n + ii;
           if (world.sea[k]) wl = Math.max(wl ?? -1e9, 0);
           const id = world.lake[k]; if (id >= 0 && lakeAt) { const lv = lakeAt(id); if (lv !== null) wl = Math.max(wl ?? -1e9, lv); }
@@ -126,6 +127,7 @@ export function createShape(L, seed, F) {
       d *= detailAmp(x, z);
       // fades out within a few channel widths (the channel's banks are cut exactly below)
       if (near && near.seg >= 0) d *= smooth(near.w + 3, near.w + 40, near.d);
+      if (near && near.oasis !== undefined) d *= smooth(20, 160, near.oasis);          // an oasis pool's ring stays whole
       const wl = waterNear(x, z, g, near);
       if (wl !== null) {
         if (g >= wl) d = Math.max(d, -(g - wl) * 0.8);          // dry ground never dips under the water level
@@ -143,6 +145,9 @@ export function createShape(L, seed, F) {
     regionAt: (x, z, out) => look(x, z, out),
     look, lookup: () => o,
     setWater(W) { water = W; },
+    /** One shift of the whole ground so the realm's sea share is exactly what was asked (js/heightfield.js). */
+    setSeaShift(v) { seaShift = v; },
+    get seaShift() { return seaShift; },
     /** The far view's coarse grid { n, x0, cell, H } (js/realm.js outerGrid). */
     setOuter(o) { const look2 = makeGridLookup(o.H, o.n, o.cell); outerAt = (x, z) => look2(x - o.x0, z - o.x0); },
     setWorld(w) {

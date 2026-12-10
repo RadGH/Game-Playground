@@ -376,12 +376,29 @@ export function findWater(shape, L, n, opts = {}) {
         const lambda = 11 * p.w + 90;
         phase += (20 / lambda) * 6.283 * (0.8 + 0.4 * nzm.n2(p.x / 3000, p.z / 3000));
         // meandering lowland rivers swing wide; every other river wanders gently, in bends that grow with its width (S2c)
-        const A = (p.meander ? Math.min(2.6 * p.w + 20, 170) : Math.min(0.7 * p.w + 10, 40) * (0.6 + 0.4 * nzm.n2(p.z / 1700, p.x / 1700))) * smooth(0, 500, along) * smooth(0, 500, total - along);
+        const A = (p.meander ? Math.min(2.6 * p.w + 20, 170) : Math.min(0.7 * p.w + 10, 40) * (0.6 + 0.4 * nzm.n2(p.z / 1700, p.x / 1700)) * (opts.H ? 1 - smooth(0.004, 0.015, p.grade) : 1)) * smooth(0, 500, along) * smooth(0, 500, total - along);
         const dx = P[i + 1].x - P[i - 1].x, dz = P[i + 1].z - P[i - 1].z, l = Math.hypot(dx, dz) || 1;
         const off = A * Math.sin(phase);
         p.mx = -dz / l * off; p.mz = dx / l * off;
       }
       for (const p of P) if (p.mx !== undefined) { p.x += p.mx; p.z += p.mz; }
+    }
+    // W1: on the world grid, a river that is not on a flat floodplain settles onto its valley's floor: each point slides
+    // sideways to the lowest ground within ~a channel width (sub-cell: the grid sampled between cells), the slide
+    // smoothed along the river. The cell path's smoothing and wander could leave a steep river running along its
+    // valley's side, with the true floor beside it lower than its water (a river perched above a gully).
+    if (opts.H && P.length > 6) {
+      const Hs = (x, z) => { const fx = clamp(x / cell - 0.5, 0, n - 1.001), fz = clamp(z / cell - 0.5, 0, n - 1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * n + i; return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + n] * (1 - u) + H[k + n + 1] * u) * v; };
+      const off = new Float64Array(P.length), nx = new Float64Array(P.length), nzz = new Float64Array(P.length);
+      for (let i = 1; i < P.length - 1; i++) {
+        const p = P[i], dx = P[i + 1].x - P[i - 1].x, dz = P[i + 1].z - P[i - 1].z, l = Math.hypot(dx, dz) || 1;
+        nx[i] = -dz / l; nzz[i] = dx / l;
+        const wgt = smooth(0.002, 0.008, p.grade); if (wgt <= 0) continue;
+        const R = Math.min(64, cell + p.w * 0.8 + 10); let best = Hs(p.x, p.z), bo = 0;
+        for (let t = -4; t <= 4; t++) { if (!t) continue; const o = R * t / 4, h = Hs(p.x + nx[i] * o, p.z + nzz[i] * o) + Math.abs(o) * 0.002; if (h < best - 0.05) { best = h; bo = o; } }
+        off[i] = bo * wgt;
+      }
+      for (let i = 1; i < P.length - 1; i++) { let s2 = 0, c2 = 0; for (let k = Math.max(1, i - 4); k <= Math.min(P.length - 2, i + 4); k++) { s2 += off[k]; c2++; } const o = s2 / c2; P[i].x += nx[i] * o; P[i].z += nzz[i] * o; }
     }
     // the province's river style shapes the width (smoothed along the river, so a change of style never steps it):
     // braided wide and shallow, canyon rivers narrow and deep, lowland meanders a little wider
@@ -412,9 +429,16 @@ export function findWater(shape, L, n, opts = {}) {
     }
     // and downstream: water never climbs — a river leaving a drained basin cuts its gorge down to the basin floor
     // never above the broad ground it runs over (a river is never carried on a wall), then never climbing downstream
-    for (const p of P) { const k = p.cellK; const top = Math.max(H[k], 0) + 0.3; if (k >= 0 && k < N && p.y > top) p.y = top; }
+    for (const p of P) { const k = p.cellK; if (k < 0 || k >= N || lake[k] >= 0 || sea[k]) continue; const top = Math.max(H[k], 0) + 0.3; if (p.y > top) p.y = top; }      // (not in a lake or the sea: there the water is the lake's)
     for (let i = 1; i < m; i++) if (P[i].y > P[i - 1].y) P[i].y = P[i - 1].y;
     for (const p of P) if (p.y < 0.02) p.y = 0.02;            // rivers run down to the sea, never below it
+    // W1: every step where the water drops 6 m+ between two points (20 m) is a waterfall, whatever the province —
+    // a hanging side valley meeting a deep trunk canyon, a river leaving a tableland (recorded for the waterfall
+    // system, plan step 8)
+    if (opts.H) for (let i = 0; i < m - 1; i++) {
+      const p = P[i], q = P[i + 1], drop = p.y - q.y;
+      if (drop > 6 && p.wet && !p.fallHere) { const ds = Math.hypot(q.x - p.x, q.z - p.z) || 20; falls.push({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, top: p.y, bottom: q.y, w: p.w, dir: [(q.x - p.x) / ds, (q.z - p.z) / ds], i }); p.fallHere = true; }
+    }
     // rapids: where the WATER itself drops fast (over ±80 m of its path: 0.9% on a big river, 1.2% on a small one)
     { const along = [0]; for (let i = 1; i < m; i++) along.push(along[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z));
       for (let i = 0; i < m; i++) { const a = Math.max(0, i - 4), b = Math.min(m - 1, i + 4); P[i].rapid = P[i].wet && (P[a].y - P[b].y) / Math.max(20, along[b] - along[a]) > (P[i].w > 30 ? 0.009 : 0.012); } }
@@ -663,8 +687,11 @@ export function waterIndex(D) {
       if (e < 4) h = bowl; else h = Math.min(h, bowl);
     }
     if (nr.seg < 0 || nr.w === 0) return h;            // no channel nearer than an oasis pool
-    // every valley near the point (the lowest wins: two valleys meeting stay continuous)
+    // every valley near the point (the lowest wins: two valleys meeting stay continuous). W1: on the world grid the
+    // valleys are already cut into G (carveGrid, then re-filled so no dry hollow lies below a river beside it): here
+    // only the channels' own water (the deeper bed wins) — cutting the valleys again would undo that re-fill
     let low = h, deep = Infinity;
+    const valleysCut = !!D.fine;
     scan(x, z, (o2, d, t) => {
       const w = SEG[o2 + 6] + (SEG[o2 + 7] - SEG[o2 + 6]) * t, v = SEG[o2 + 10];
       const reach = reachOf(v, w), past = d - w - reach;
@@ -673,6 +700,7 @@ export function waterIndex(D) {
       // inside any wet channel's water: its bed (where two channels' water overlaps, the deeper bed wins: a side
       // river's shallow bed never rises inside a big river's pool at a confluence)
       if (d < w && SEG[o2 + 11] && v !== 1) { const b = bedAt(v, d, w, s, SEG[o2 + 8] + (SEG[o2 + 9] - SEG[o2 + 8]) * t, 1, x, z); if (b < deep) deep = b; }
+      if (valleysCut) return;
       const target = d < w ? -1e9 : past <= 0 ? s + valleyRise(v, d, w, lo) : s + valleyRise(v, w + reach, w, lo) + bankRise(past);
       if (target < low) low = target;
     });
@@ -741,6 +769,10 @@ export function waterIndex(D) {
         else if (d < w) h = narrow ? Math.min(h, sf + 0.05) : bedAt(v, d, w, sf, depth, wet, (k % gn + 0.5) * gcell, (Math.floor(k / gn) + 0.5) * gcell);
         else h = sf + 0.3 * (d - w) / 3 + 0.05;
       } else { const edge = sf + 0.4; if (h < edge && h0 >= sf - 0.2) h = lerp(edge, h, smooth(bank, bank + 25 + gcell, d)); }
+      // the rim: no dry cell within two cells of a wet channel's bank lies below its water (a river never runs along a
+      // ridge with a deeper gully or canyon beside it that it could spill into: owner 2026-12-10, "a river perched
+      // above a deeper canyon"); not where the channel crosses a lake or the sea
+      if (wet && sf > 0.5 && d >= w && d < bank + 2 * gcell && lake[k] < 0 && h0 >= sf - 0.2) h = Math.max(h, sf + 0.3 + 0.03 * (d - w));
       G[k] = h;
       if (wet && d < (v === 1 ? w * 2.2 : w) && h < sf) W[k] = sf;
     }
@@ -876,7 +908,10 @@ function outline(lake, n, cell, id, list = null) {
   const W = i1 - i0 + 1, Hh = j1 - j0 + 1, m = new Uint8Array(W * Hh);
   const raw = (i, j) => i >= 0 && j >= 0 && i < n && j < n && lake[j * n + i] === id;
   for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
-    const f = raw(i + i0, j + j0) ? 1 : 0;
+    // dilated by one (8 neighbours): no two parts touching only at a corner, which the tracing below would join
+    // into the wrong loop (common on the 16 m world grid: a quarter of a lake's cells fell outside its outline)
+    let f = 0;
+    for (let dj = -1; dj <= 1 && !f; dj++) for (let di = -1; di <= 1; di++) if (raw(i + i0 + di, j + j0 + dj)) { f = 1; break; }
     m[j * W + i] = f;
   }
   const get = (i, j) => (i < 0 || j < 0 || i >= W || j >= Hh ? 0 : m[j * W + i]);
@@ -919,7 +954,7 @@ function outline(lake, n, cell, id, list = null) {
   return ring.map((p, q) => {
     const A = ring[(q + ring.length - 1) % ring.length], B = ring[(q + 1) % ring.length];
     const tx = B[0] - A[0], tz = B[1] - A[1], l = Math.hypot(tx, tz) || 1;
-    const push = cell * (cell < 40 ? 1.6 : 0.5);      // W1: on the world grid, out past the simplified shore
+    const push = cell * (cell < 40 ? 0.9 : -0.5);      // W1: on the world grid, out past the simplified shore
     return [+(p[0] + sgn * tz / l * push).toFixed(1), +(p[1] - sgn * tx / l * push).toFixed(1)];
   });
 }

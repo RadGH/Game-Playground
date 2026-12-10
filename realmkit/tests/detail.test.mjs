@@ -15,7 +15,7 @@ for (const rv of realm.water.rivers.filter(r => r.wet).sort((a, b) => b.pts[b.pt
   for (let i = 10; i < rv.pts.length; i += Math.max(10, Math.floor(rv.pts.length / 3))) spots.push([rv.pts[i].x, rv.pts[i].z, 'river']);
 }
 for (const f of realm.features.filter(f => ['scarp', 'canyon', 'waterfall', 'lake', 'oasis'].includes(f.kind)).slice(0, 14)) spots.push([f.x, f.z, f.kind]);
-for (let k = 0; k < 10; k++) spots.push([1000 + (k * 7919) % 14000, 1000 + (k * 104729) % 14000, 'spread']);
+for (let k = 0; k < 24; k++) spots.push([1000 + (k * 7919) % 14000, 1000 + (k * 104729) % 14000, 'spread']);
 const tiles = spots.map(([x, z, why]) => ({ why, tx: snap(x), tz: snap(z), T: detailTile(realm, snap(x), snap(z), { step: 2 }) }));
 const steepAt = (x, z) => { const e = 1, gx = (realm.groundAt(x + e, z) - realm.groundAt(x - e, z)) / (2 * e), gz = (realm.groundAt(x, z + e) - realm.groundAt(x, z - e)) / (2 * e); return 1 - 1 / Math.hypot(gx, 1, gz); };
 
@@ -77,7 +77,7 @@ test('same tile, same detail; Low halves the small things, never the solid ones'
   const again = detailTile(realm, tx, tz, { step: 2 });
   assert.deepEqual([...again.items], [...T.items]); assert.deepEqual([...again.mask], [...T.mask]);
   let small = 0, smallLow = 0, sol = 0, solLow = 0;
-  for (const t of tiles.slice(0, 20)) {
+  for (const t of tiles) {
     const lo = detailTile(realm, t.tx, t.tz, { step: 4, low: true });
     for (const [arr, isLow] of [[t.T.items, false], [lo.items, true]]) for (let o = 0; o < arr.length; o += ITEM) {
       const P = PROPS.kinds[PROP_KINDS[arr[o + 8]]];

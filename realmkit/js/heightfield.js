@@ -122,12 +122,24 @@ export function buildHeightfield({ brief, seed, F, L, shape, onStage = null, bas
   }
   stage('uplift');
   if (rows) return { G, E, rain: rainG, lakeBias: LB };
+  // the sea level, exactly: the fields set it from an estimate (before the provinces' relief); here the share of the
+  // realm under the sea is made what the brief / preset asked for by one shift of the whole ground (the far view and
+  // baseAt take the same shift: shape.setSeaShift)
+  let seaShift = 0;
+  if (F.P.sea >= 0.02) {
+    const st = Math.max(1, Math.floor(N / 256)), hs = [];
+    for (let j = 0; j < N; j += st) for (let i = 0; i < N; i += st) hs.push(G[j * N + i]);
+    hs.sort((a, b) => a - b);
+    seaShift = -hs[Math.min(hs.length - 1, Math.floor(F.P.sea * hs.length))];
+    if (Math.abs(seaShift) > 0.01) for (let k = 0; k < NN; k++) G[k] += seaShift;
+  }
+  shape.setSeaShift?.(seaShift);
   // 2. erosion (in place) and 3. basins
   erodeWorld(G, N, cell, E, rainG, { ...(brief.erosion === false ? { iterations: 0 } : (brief.erosion || {})), lakes: brief.lakes ?? 1, lakeBias: LB });
   stage('erosion');
   // rain per cell for the rivers: the fields' moisture as water (deserts ~0.05, soaked slopes ~1.9)
   for (let k = 0; k < NN; k++) { const m = rainG[k]; rainG[k] = 0.05 + 2.2 * Math.pow(m, 1.5); }
-  return { N, cell, S, G, rainGrid: rainG, region: PG, timings: t };
+  return { N, cell, S, G, rainGrid: rainG, region: PG, timings: t, seaShift };
 }
 
 /** Stream-power erosion on the whole grid, in place (see the header). E: erodibility 0..1 per cell; rain 0..1. */

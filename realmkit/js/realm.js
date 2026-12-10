@@ -28,7 +28,7 @@ import { layoutRealm, fillBrief } from './layout.js';
 import { makeFields } from './fields.js';
 import { createShape } from './shape.js';
 import { buildHeightfield, priorityFill, provinceGrid } from './heightfield.js';
-import { findWater, waterIndex } from './water.js';
+import { findWater, waterIndex, oasisRadius } from './water.js';
 import { createSurface, newSurfaceOut } from './surface.js';
 import { findFeatures } from './features.js';
 import { boatRoutes } from './boats.js';
@@ -40,7 +40,24 @@ export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /** The slow first stage alone (a worker can do it and hand the fields to the others). */
-export function realmFields(brief0, seed) { return makeFields(fillBrief(brief0), seed); }
+export function realmFields(brief0, seed) { const brief = fillBrief(brief0), F = makeFields(brief, seed); settleSea(F, brief, seed); return F; }
+
+/** The sea level from the whole base formula (the provinces' relief too, which the fields' first estimate cannot know:
+ *  the provinces come from the fields), so the realm's sea share is what was asked; then the coastal plain is laid
+ *  along that coast (moving the level afterwards would put the coast on the steep sea floor — no gentle lower
+ *  courses for the boats). Two rounds. */
+function settleSea(F, brief, seed) {
+  if (F.P.sea < 0.05) return;
+  const S = brief.size, M = 72;
+  for (let round = 0; round < 2; round++) {
+    const L = layoutRealm(brief, seed, F), shape = createShape(L, seed, F), hs = [];
+    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) hs.push(shape.baseAt((i + 0.5) * S / M, (j + 0.5) * S / M, 256));
+    hs.sort((a, b) => a - b);
+    const q = hs[Math.min(hs.length - 1, Math.floor(F.P.sea * hs.length))];
+    if (Math.abs(q) < 2) break;
+    F.settleSea(q);
+  }
+}
 
 /** Rows j0..j1 of the world grid's first stage (base + uplift, rock hardness, rain) — for building it in several
  *  workers at once (js/page.js); generateRealm(brief, seed, { fields, base }) takes the assembled rows. */
@@ -63,11 +80,14 @@ export function generateRealm(brief0 = {}, seed = 1, { onStage = null, fields = 
   const t = {}; let t0 = now();
   const stage = (name, ms) => { const t1 = now(); t[name] = ms ?? Math.round(t1 - t0); t0 = t1; onStage?.(name, t[name]); };
   const brief = fillBrief(brief0);
-  const F = makeFields(brief, seed, fields); stage('fields');
+  const F = makeFields(brief, seed, fields);
+  if (!fields) settleSea(F, brief, seed);
+  stage('fields');
   const L = layoutRealm(brief, seed, F); stage('layout');
   const shape = createShape(L, seed, F);
   const HF = buildHeightfield({ brief, seed, F, L, shape, base, onStage: (s, ms) => { t[s] = ms; onStage?.(s, ms); t0 = now(); } });
   const outer = { n: OUTER, x0: -1.5 * brief.size, cell: 4 * brief.size / OUTER, H: base?.outer || outerRows(brief, shape, 0, OUTER) };
+  if (base?.outer && HF.seaShift) for (let k = 0; k < outer.H.length; k++) outer.H[k] += HF.seaShift;     // (built before the shift was known)
   shape.setOuter(outer); stage('far');
   const { N, cell, G } = HF;
   const water = findWater(shape, L, N, { H: G, regionGrid: HF.region, rain: HF.rainGrid }); stage('water');
@@ -83,11 +103,37 @@ export function generateRealm(brief0 = {}, seed = 1, { onStage = null, fields = 
   const filled = priorityFill(surf, N, 0, k => fine.sea[k] === 1);
   let raised = 0;
   for (let k = 0; k < N * N; k++) if (!(W[k] === W[k]) && fine.lake[k] < 0 && filled[k] > G[k] + 0.01) { G[k] = filled[k]; raised++; }
+  // every lake gets a shore at least three cells (~50 m) wide at or above its level: a basin held by a one-cell rim
+  // with the ground dropping away behind it reads as water hanging against a cliff (owner's shot 25); a river's
+  // water (its outflow) is left open
+  { const dist = new Uint8Array(N * N).fill(255), q = [];
+    for (let k = 0; k < N * N; k++) if (fine.lake[k] >= 0 && !water.lakes[fine.lake[k]].dry) { dist[k] = 0; q.push(k); }
+    const lvl = new Float32Array(N * N); for (const k of q) lvl[k] = water.lakes[fine.lake[k]].level;
+    for (let h = 0; h < q.length; h++) {
+      const k = q[h], d = dist[k]; if (d >= 3) continue;
+      const i = k % N, j = (k - i) / N;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
+        const m = jj * N + ii; if (dist[m] !== 255) continue;
+        dist[m] = d + 1; lvl[m] = lvl[k]; q.push(m);
+        if (!(W[m] === W[m]) && !fine.sea[m] && G[m] < lvl[m] + 0.3) {
+          const nr = water.near((ii + 0.5) * cell, (jj + 0.5) * cell);
+          if (nr && nr.seg >= 0 && nr.d < nr.w + cell) continue;          // a channel in or out of the lake stays open
+          G[m] = lvl[m] + 0.3 + 0.2 * d; raised++;
+        }
+      }
+    }
+  }
   stage('carve');
   const world = { N, cell, G, lake: fine.lake, sea: fine.sea, lakes: water.lakes };
   shape.setWorld(world); shape.setWater(water);
   water.grid = coarseGrid(water.grid, G, N, cell, brief.plan, HF.region);
-  for (const oa of water.oases) oa.level = +(shape.macroAt(oa.x, oa.z) - 1.1).toFixed(2);
+  // an oasis pool stands below the lowest ground round it (its ring of dunes holds it: no leak)
+  for (const oa of water.oases) {
+    let ring = Infinity;
+    for (let k = 0; k < 32; k++) { const a = k / 32 * 6.2832, R = oasisRadius(oa, a); for (const d of [15, 40, 80]) ring = Math.min(ring, shape.macroAt(oa.x + Math.cos(a) * (R + d), oa.z + Math.sin(a) * (R + d))); }
+    oa.level = +Math.min(shape.macroAt(oa.x, oa.z) - 1.1, ring - 0.8).toFixed(2);
+  }
   const realm = assemble(brief, seed, F, L, shape, water, world);
   realm.outer = outer;
   realm.waterField = W; realm.carveStats = { raised };
@@ -153,7 +199,7 @@ function assemble(brief, seed, F, L, shape, water, world) {
   realm.data = () => {
     const g = water.grid, fd = F.data();
     const json = {
-      brief, seed, L, fields: { FN: fd.FN, RN: fd.RN, meta: fd.meta },
+      brief, seed, L, fields: { FN: fd.FN, RN: fd.RN, meta: fd.meta }, seaShift: shape.seaShift,
       water: { size: water.size, rivers: water.rivers, lakes: water.lakes, oases: water.oases, falls: water.falls, reaches: water.reaches, spots: water.spots, riverLakes: water.riverLakes, stats: water.stats, grid: { n: g.n, cell: g.cell, provIds: g.provIds } },
       world: { N: world.N, cell: world.cell }, outer: { n: realm.outer.n, x0: realm.outer.x0, cell: realm.outer.cell }, features: realm.features, timings: realm.timings,
     };
@@ -167,6 +213,7 @@ export function realmFromData({ json, buffers }) {
   const { brief, seed, L } = json;
   const F = makeFields(brief, seed, { ...json.fields, low: buffers.low, mass: buffers.mass, rain: buffers.rain });
   const shape = createShape(L, seed, F);
+  shape.setSeaShift(json.seaShift || 0);
   const D = { ...json.water };
   D.grid = { ...D.grid, H: buffers.H, F: buffers.F, sea: buffers.sea, lake: buffers.lake, acc: buffers.acc, prov: buffers.prov, kind: buffers.kind };
   D.fine = { n: json.world.N, cell: json.world.cell, lake: buffers.lakeF, sea: buffers.seaF };

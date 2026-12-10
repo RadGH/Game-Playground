@@ -278,6 +278,20 @@ phone-sized Low 8.3–11 ms; `tools/flight.mjs` 0 frames with missing ground (de
 → `test-results/realmkit/r3/` (valley floor under a red cliff, cliff close-up, meadow on foot, forest from a low
 flight, tree lineup near + far).
 
+**The grain fix (12-10, owner on Realm 47, 64 km: "a weird grainy film … the grain moves as you move the camera").**
+The world runs 0 … 66 km and a 32-bit float steps 4–8 mm out there, so near the camera the per-pixel world position
+came in 4–8 mm stairs: the fine grain's texture coordinates jumped several texels, and the screen derivatives (the
+pixel's face normal behind the slope rules, the texture gradients) were 0 or one stair, so pixels flipped between
+rock, soil and side-view soil at random. The ground shader now takes every fine thing from `vRel` (the position from
+the camera, made in the vertex shader): derivatives, face normal, distance, and the texture coordinates = `vRel` ×
+scale + `uTexOff` (per scale, the camera × scale wrapped by 1000 repeats, worked out on the CPU in double precision
+from the camera as the shader holds it); the no-tile noise is periodic over the same wrap. Steep soils blend into
+their side view over a band (no per-pixel switch); the slope rules see the face at 0.5 (was 0.7) with a wider, wobblier
+rock band. Measured (`node realmkit/tools/grain-shots.mjs`, `TAG`, `SEED`, `SIZE`, `PHONE=1` → `test-results/realmkit/grain/`;
+speckle = mean pixel-to-neighbours difference on the ground, 0–255): seed 47 at 64 km 8.7 → 3.8, the frame-to-frame
+change over a 4 cm pan 17.6 → 9.1; seed 1 at 32 km 2.8 → 2.5; frame time unchanged (8–12 ms). Left: rock / sand edges
+still follow the triangles on rough slopes (the face decides, by design since R3); a softer rule is a look call.
+
 ## Freezes: the lag recorder and shaders built ahead (2026-12-10)
 
 Owner: *"Sometimes the realm kit when flying around or zooming in freezes for 5-10 seconds and snaps back to smooth FPS.

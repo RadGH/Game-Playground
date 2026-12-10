@@ -51,13 +51,21 @@ export const ROCKS = {
     return { height: top };
   },
 
-  /** A black, pitted lava rock with glowing cracks (glow material: the cracks light up). */
+  /** A pitted lava rock, cooled: dark basalt (the painted stone it is worn in, or a dark grey-brown tone) with rusty
+   *  cracks, a few of them still warm. 12-10 (owner, Realm 47: "a weird red and black rock"): the body was 0.2 grey —
+   *  near black once a painted stone's own dark picture multiplied it — and every crack a full ember (1.9, 0.62, 0.14),
+   *  whose glow (the colour over 1) came out as flat, unlit saturated red stripes. Now the body is a rock's usual grey
+   *  (the stone or tone gives the darkness, so it stays a colour) and a warm crack glows at most ~0.25. */
   lava_rock(m, rng, lod, size) {
     const noise = makeNoise(rng);
-    const r = placeRock(m, rng, { detail: byLod(lod, 4, 3, 1), size, amp: 0.26, freq: 1.7, sx: rand(rng, 0.9, 1.3), sy: rand(rng, 0.5, 0.8), sz: rand(rng, 0.85, 1.1), taper: 0.15, cut: 0.18, base: [0.2, 0.18, 0.18], tintVar: 0.1, crevice: 1,
+    const r = placeRock(m, rng, { detail: byLod(lod, 4, 3, 1), size, amp: 0.26, freq: 1.7, sx: rand(rng, 0.9, 1.3), sy: rand(rng, 0.5, 0.8), sz: rand(rng, 0.85, 1.1), taper: 0.15, cut: 0.18, base: [0.74, 0.68, 0.65], tintVar: 0.1, crevice: 1,
       paint: (x, y, z, nx, ny, nz, c) => {
         const n = noise.fbm(x * 2.4, y * 2.4, z * 2.4, 3);
-        if (Math.abs(n) < 0.055 && ny < 0.8) return mix3(COL.ember, [1.4, 0.3, 0.06], hash1(x * 9 + z * 5));
+        if (Math.abs(n) < 0.055 && ny < 0.8) {
+          const h = hash1(x * 9 + z * 5);
+          // most cracks rust-brown and dark (no glow); about a third still warm: a little over 1 in red / green = a faint orange glow
+          return h < 0.65 ? [c[0] * 1.2, c[1] * 0.82, c[2] * 0.6] : mix3([1.1, 0.98, 0.6], [1.16, 1.02, 0.55], (h - 0.65) / 0.35);
+        }
         return mul3(c, 0.75 + 0.35 * (n * 0.5 + 0.5) + (ny > 0.6 ? 0.12 : 0));
       } });
     return { height: r.height, emissive: true };

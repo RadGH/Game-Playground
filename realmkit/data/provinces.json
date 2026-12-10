@@ -1,0 +1,826 @@
+{
+ "_about": "Realm Kit provinces: the huge biome families a realm is made of. Each region of a realm (several km across) is one province. climate: where it fits (temp 0 cold .. 1 hot, moist 0 dry .. 1 wet). alt: base altitude in metres (the province's whole floor). relief: the shape of its ground (kinds in js/relief.js). rain: how much water it adds to rivers (desert ~0: rivers dry up). bands: Biome Kit biome by altitude above sea, lowest first ('cover' picks among several by large patches). rock: the cliff stone. river: Water Kit / Biome Kit river style per kind of stretch. features: extra things placed in it. A game adds its own with registerProvince() (js/provinces.js).",
+ "provinces": {
+  "green-lowlands": {
+   "label": "Green lowlands",
+   "tier": 1,
+   "weight": 1.2,
+   "climate": {
+    "temp": [
+     0.35,
+     0.75
+    ],
+    "moist": [
+     0.45,
+     0.85
+    ]
+   },
+   "alt": [
+    30,
+    110
+   ],
+   "relief": {
+    "kind": "rolling",
+    "amp": 28,
+    "wave": 1400,
+    "fine": 3
+   },
+   "rain": 1,
+   "rock": "limestone",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 420,
+     "cover": [
+      [
+       "meadow",
+       0.45
+      ],
+      [
+       "temperate_deciduous",
+       0.35
+      ],
+      [
+       "temperate_mixed",
+       0.2
+      ]
+     ]
+    },
+    {
+     "biome": "hills"
+    }
+   ],
+   "river": {
+    "slow": "lowland",
+    "fast": "forest_brook",
+    "meander": true
+   },
+   "snowline": 2200,
+   "lakeDepth": 8
+  },
+  "old-forest": {
+   "label": "Old forest",
+   "tier": 2,
+   "weight": 1,
+   "climate": {
+    "temp": [
+     0.3,
+     0.6
+    ],
+    "moist": [
+     0.6,
+     1
+    ]
+   },
+   "alt": [
+    120,
+    260
+   ],
+   "relief": {
+    "kind": "hills",
+    "amp": 70,
+    "wave": 1100,
+    "fine": 4
+   },
+   "rain": 1.4,
+   "rock": "slate",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 700,
+     "cover": [
+      [
+       "temperate_mixed",
+       0.45
+      ],
+      [
+       "temperate_rainforest",
+       0.35
+      ],
+      [
+       "elder_grove",
+       0.2
+      ]
+     ]
+    },
+    {
+     "biome": "boreal_taiga"
+    }
+   ],
+   "river": {
+    "slow": "forest_brook",
+    "fast": "mountain_stream"
+   },
+   "snowline": 2000,
+   "lakeDepth": 10
+  },
+  "marshland": {
+   "label": "Marshland",
+   "tier": 0,
+   "weight": 0.8,
+   "climate": {
+    "temp": [
+     0.4,
+     0.85
+    ],
+    "moist": [
+     0.75,
+     1
+    ]
+   },
+   "alt": [
+    4,
+    9
+   ],
+   "relief": {
+    "kind": "marsh",
+    "amp": 4,
+    "wave": 380,
+    "fine": 0.6
+   },
+   "rain": 1.3,
+   "rock": "slate",
+   "bands": [
+    {
+     "below": 2,
+     "biome": "fen"
+    },
+    {
+     "below": 60,
+     "cover": [
+      [
+       "fen",
+       0.45
+      ],
+      [
+       "swamp_wetland",
+       0.4
+      ],
+      [
+       "haunted_marsh",
+       0.15
+      ]
+     ]
+    },
+    {
+     "biome": "temperate_mixed"
+    }
+   ],
+   "river": {
+    "slow": "swamp",
+    "fast": "lowland"
+   },
+   "lakeStyle": "swamp_water",
+   "snowline": 3000,
+   "lakeDepth": 3
+  },
+  "dune-sea": {
+   "label": "Dune sea",
+   "tier": 1,
+   "weight": 1,
+   "climate": {
+    "temp": [
+     0.7,
+     1
+    ],
+    "moist": [
+     0,
+     0.25
+    ]
+   },
+   "alt": [
+    70,
+    180
+   ],
+   "relief": {
+    "kind": "dunes",
+    "amp": 38,
+    "wave": 260,
+    "draa": 22,
+    "fine": 1
+   },
+   "rain": 0.02,
+   "rock": "sandstone",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 900,
+     "cover": [
+      [
+       "sand_desert",
+       0.85
+      ],
+      [
+       "ruin_desert",
+       0.15
+      ]
+     ]
+    },
+    {
+     "biome": "badlands"
+    }
+   ],
+   "river": {
+    "slow": "desert_wash",
+    "fast": "desert_wash",
+    "green": true
+   },
+   "features": {
+    "oasis": 4,
+    "saltflat": 1
+   },
+   "snowline": 4000,
+   "lakeDepth": 2
+  },
+  "red-canyons": {
+   "label": "Red rock canyons",
+   "tier": 2,
+   "weight": 1,
+   "climate": {
+    "temp": [
+     0.6,
+     1
+    ],
+    "moist": [
+     0,
+     0.35
+    ]
+   },
+   "alt": [
+    380,
+    620
+   ],
+   "relief": {
+    "kind": "canyonlands",
+    "amp": 90,
+    "wave": 700,
+    "fine": 2
+   },
+   "rain": 0.12,
+   "rock": "sandstone",
+   "rockTint": "#b8674a",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 1400,
+     "cover": [
+      [
+       "badlands",
+       0.8
+      ],
+      [
+       "desert_xeric",
+       0.2
+      ]
+     ]
+    },
+    {
+     "biome": "mountain_rock"
+    }
+   ],
+   "river": {
+    "slow": "desert_wash",
+    "fast": "desert_wash",
+    "canyon": true,
+    "green": true
+   },
+   "features": {
+    "oasis": 1,
+    "arch": 2
+   },
+   "snowline": 3800,
+   "lakeDepth": 4
+  },
+  "savanna": {
+   "label": "Savanna",
+   "tier": 1,
+   "weight": 1,
+   "climate": {
+    "temp": [
+     0.65,
+     1
+    ],
+    "moist": [
+     0.2,
+     0.55
+    ]
+   },
+   "alt": [
+    160,
+    320
+   ],
+   "relief": {
+    "kind": "inselbergs",
+    "amp": 18,
+    "wave": 1800,
+    "fine": 2
+   },
+   "rain": 0.45,
+   "rock": "granite",
+   "rockTint": "#a88a6c",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 900,
+     "cover": [
+      [
+       "savanna",
+       0.65
+      ],
+      [
+       "shrubland",
+       0.2
+      ],
+      [
+       "tropical_dry",
+       0.15
+      ]
+     ]
+    },
+    {
+     "biome": "mountain_rock"
+    }
+   ],
+   "river": {
+    "slow": "lowland",
+    "fast": "lowland"
+   },
+   "features": {
+    "oasis": 1
+   },
+   "snowline": 3800,
+   "lakeDepth": 3
+  },
+  "high-plateau": {
+   "label": "High plateau",
+   "tier": 3,
+   "weight": 0.9,
+   "climate": {
+    "temp": [
+     0.15,
+     0.6
+    ],
+    "moist": [
+     0.3,
+     0.8
+    ]
+   },
+   "alt": [
+    900,
+    1250
+   ],
+   "relief": {
+    "kind": "plateau",
+    "amp": 22,
+    "wave": 1500,
+    "fine": 2
+   },
+   "rain": 0.9,
+   "rock": "basalt",
+   "rockTint": "#6c6660",
+   "bands": [
+    {
+     "below": 1500,
+     "cover": [
+      [
+       "sky_meadow",
+       0.45
+      ],
+      [
+       "tundra",
+       0.3
+      ],
+      [
+       "hills",
+       0.25
+      ]
+     ]
+    },
+    {
+     "biome": "tundra"
+    }
+   ],
+   "river": {
+    "slow": "mountain_stream",
+    "fast": "mountain_stream",
+    "falls": true
+   },
+   "lakeStyle": "clear_lake",
+   "snowline": 2200,
+   "edge": "cliff",
+   "lakeDepth": 14
+  },
+  "alpine": {
+   "label": "Alpine range",
+   "tier": 3,
+   "weight": 1.3,
+   "climate": {
+    "temp": [
+     0,
+     0.55
+    ],
+    "moist": [
+     0.35,
+     1
+    ]
+   },
+   "alt": [
+    450,
+    750
+   ],
+   "relief": {
+    "kind": "alpine",
+    "amp": 900,
+    "wave": 7000,
+    "fine": 6
+   },
+   "rain": 1.6,
+   "rock": "granite",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 1500,
+     "cover": [
+      [
+       "boreal_taiga",
+       0.7
+      ],
+      [
+       "alpine_treeline",
+       0.3
+      ]
+     ]
+    },
+    {
+     "below": 1900,
+     "biome": "alpine_treeline"
+    },
+    {
+     "below": 2450,
+     "biome": "mountain_rock"
+    },
+    {
+     "biome": "snow_peaks"
+    }
+   ],
+   "river": {
+    "slow": "glacial",
+    "fast": "mountain_stream",
+    "braided": true,
+    "falls": true,
+    "uvalley": true
+   },
+   "lakeStyle": "glacial_lake",
+   "snowline": 2500,
+   "lakeDepth": 22
+  },
+  "taiga": {
+   "label": "Lake taiga",
+   "tier": 2,
+   "weight": 0.9,
+   "climate": {
+    "temp": [
+     0.05,
+     0.35
+    ],
+    "moist": [
+     0.4,
+     0.9
+    ]
+   },
+   "alt": [
+    220,
+    380
+   ],
+   "relief": {
+    "kind": "kettles",
+    "amp": 34,
+    "wave": 900,
+    "fine": 3
+   },
+   "rain": 1,
+   "rock": "granite",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 800,
+     "cover": [
+      [
+       "boreal_taiga",
+       0.85
+      ],
+      [
+       "tundra",
+       0.15
+      ]
+     ]
+    },
+    {
+     "biome": "tundra"
+    }
+   ],
+   "river": {
+    "slow": "mountain_stream",
+    "fast": "mountain_stream"
+   },
+   "lakeStyle": "clear_lake",
+   "snowline": 1900,
+   "lakeDepth": 28
+  },
+  "volcanic": {
+   "label": "Volcanic wastes",
+   "tier": 2,
+   "weight": 0.6,
+   "climate": {
+    "temp": [
+     0.3,
+     0.9
+    ],
+    "moist": [
+     0.1,
+     0.6
+    ]
+   },
+   "alt": [
+    220,
+    420
+   ],
+   "relief": {
+    "kind": "lava",
+    "amp": 26,
+    "wave": 900,
+    "fine": 3
+   },
+   "rain": 0.5,
+   "rock": "basalt",
+   "rockTint": "#3a3534",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 1100,
+     "cover": [
+      [
+       "volcanic_ashlands",
+       0.6
+      ],
+      [
+       "ash_plain",
+       0.4
+      ]
+     ]
+    },
+    {
+     "biome": "volcanic_ashlands"
+    }
+   ],
+   "river": {
+    "slow": "lowland",
+    "fast": "mountain_stream"
+   },
+   "features": {
+    "volcano": 1
+   },
+   "snowline": 2600,
+   "lakeDepth": 24
+  },
+  "jungle": {
+   "label": "Karst jungle",
+   "tier": 0,
+   "weight": 0.8,
+   "climate": {
+    "temp": [
+     0.75,
+     1
+    ],
+    "moist": [
+     0.7,
+     1
+    ]
+   },
+   "alt": [
+    25,
+    80
+   ],
+   "relief": {
+    "kind": "karst",
+    "amp": 170,
+    "wave": 420,
+    "fine": 3
+   },
+   "rain": 2,
+   "rock": "limestone",
+   "rockTint": "#8f8c80",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "tide_shore"
+    },
+    {
+     "below": 600,
+     "cover": [
+      [
+       "tropical_rainforest",
+       0.8
+      ],
+      [
+       "mushroom_forest",
+       0.2
+      ]
+     ]
+    },
+    {
+     "biome": "tropical_dry"
+    }
+   ],
+   "river": {
+    "slow": "tropical",
+    "fast": "tropical",
+    "meander": true
+   },
+   "lakeStyle": "tropical_lagoon",
+   "snowline": 5000,
+   "lakeDepth": 8
+  },
+  "frost-wastes": {
+   "label": "Frost wastes",
+   "tier": 2,
+   "weight": 0.7,
+   "climate": {
+    "temp": [
+     0,
+     0.18
+    ],
+    "moist": [
+     0.2,
+     0.8
+    ]
+   },
+   "alt": [
+    300,
+    520
+   ],
+   "relief": {
+    "kind": "hills",
+    "amp": 60,
+    "wave": 1600,
+    "fine": 3
+   },
+   "rain": 0.7,
+   "rock": "snowgranite",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 650,
+     "cover": [
+      [
+       "tundra",
+       0.55
+      ],
+      [
+       "frostwood",
+       0.3
+      ],
+      [
+       "glacier",
+       0.15
+      ]
+     ]
+    },
+    {
+     "biome": "glacier"
+    }
+   ],
+   "river": {
+    "slow": "glacial",
+    "fast": "glacial",
+    "braided": true
+   },
+   "lakeStyle": "glacial_lake",
+   "snowline": 900,
+   "lakeDepth": 14
+  },
+  "sunlit-coast": {
+   "label": "Sunlit coast",
+   "tier": 1,
+   "weight": 0.8,
+   "coastal": true,
+   "climate": {
+    "temp": [
+     0.55,
+     0.9
+    ],
+    "moist": [
+     0.3,
+     0.6
+    ]
+   },
+   "alt": [
+    40,
+    140
+   ],
+   "relief": {
+    "kind": "hills",
+    "amp": 55,
+    "wave": 1200,
+    "fine": 3
+   },
+   "rain": 0.6,
+   "rock": "limestone",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 600,
+     "cover": [
+      [
+       "mediterranean",
+       0.55
+      ],
+      [
+       "olive_grove",
+       0.2
+      ],
+      [
+       "shrubland",
+       0.25
+      ]
+     ]
+    },
+    {
+     "biome": "mountain_rock"
+    }
+   ],
+   "river": {
+    "slow": "forest_brook",
+    "fast": "mountain_stream"
+   },
+   "snowline": 3000,
+   "lakeDepth": 6
+  },
+  "ocean": {
+   "label": "Open sea",
+   "tier": -1,
+   "weight": 0,
+   "sea": true,
+   "climate": {
+    "temp": [
+     0,
+     1
+    ],
+    "moist": [
+     0,
+     1
+    ]
+   },
+   "alt": [
+    -160,
+    -90
+   ],
+   "relief": {
+    "kind": "rolling",
+    "amp": 30,
+    "wave": 2500,
+    "fine": 1
+   },
+   "rain": 0,
+   "rock": "basalt",
+   "bands": [
+    {
+     "biome": "beach"
+    }
+   ],
+   "river": {},
+   "snowline": 9000,
+   "lakeDepth": 0
+  }
+ }
+}

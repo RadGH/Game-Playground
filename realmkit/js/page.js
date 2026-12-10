@@ -1,0 +1,272 @@
+// Realm Kit — the review page: make a realm in the workers, draw it to the horizon, look at it three ways.
+import * as THREE from 'three';
+import { realmFromData } from './realm.js';
+import { createPool } from './pool.js';
+import { createGroundLook } from './groundmat.js';
+import { createSky } from './sky.js';
+import { createGround } from './terrain3d.js';
+import { createControls } from './controls.js';
+import { createInput } from './input.js';
+import { nameFeatures, FEATURE_KINDS, FEATURE_PLURAL } from './features.js';
+import { PROVINCES } from './provinces.js';
+import { createWaterNear } from './water3d.js';
+import { createTrees } from './trees3d.js';
+
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const store = { get: (k, d) => { try { return localStorage.getItem('realmkit.' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('realmkit.' + k, v); } catch { /* private mode */ } } };
+const coarse = matchMedia('(pointer: coarse)').matches;
+let quality = params.get('q') || store.get('quality', coarse ? 'low' : 'medium');
+
+// ---------------------------------------------------------------- renderer, scene, camera
+const canvas = $('#view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' ? 1.5 : 1));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 250000);
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// ---------------------------------------------------------------- the realm
+const seed = +(params.get('seed') || store.get('seed', 1)) || 1;
+const brief = { size: +(params.get('size') || store.get('size', 32768)), regionSize: +(params.get('region') || store.get('region', 5200)), mountains: +(params.get('mountains') || store.get('mountains', 0.5)) };
+brief.plan = brief.size >= 49152 ? 768 : 512;
+const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
+const stagesEl = $('#stages');
+const STAGES = { layout: 'Lands and borders', mountains: 'Mountain ranges and passes', water: 'Rivers, lakes, oases', features: 'Named places' };
+for (const [k, v] of Object.entries(STAGES)) stagesEl.insertAdjacentHTML('beforeend', `<li data-stage="${k}">${v}</li>`);
+stagesEl.insertAdjacentHTML('beforeend', '<li data-stage="ground">The ground to the horizon</li>');
+const markStage = (k, ms) => { const li = stagesEl.querySelector(`[data-stage="${k}"]`); if (li) { li.classList.add('done'); if (ms !== undefined) li.textContent += ` · ${(ms / 1000).toFixed(1)} s`; } };
+
+await pool.ready;
+const genT0 = performance.now();
+const gen = await pool.call({ op: 'generate', brief, seed }, [], markStage);
+const genMs = performance.now() - genT0;
+const realm = realmFromData(gen.data);
+await pool.all({ op: 'load', data: gen.data });
+window.realm = realm;
+
+// names from Name Forge (display only)
+const namesReady = Promise.all(['languages', 'concepts', 'patterns'].map(f => fetch('../namegen/data/' + f + '.json').then(r => r.json())))
+  .then(async ([languages, concepts, patterns]) => { const { NameGen } = await import('../../namegen/js/namegen.js'); nameFeatures(realm.features, new NameGen({ languages, concepts, patterns }), seed); })
+  .catch(e => { console.warn('realmkit names', e?.message || e); for (const f of realm.features) f.name ||= FEATURE_KINDS[f.kind]; });
+
+// ---------------------------------------------------------------- the world drawn
+const look = await createGroundLook({ THREE, quality });
+const sky = createSky({ THREE, scene });
+let hours = +(params.get('time') || store.get('time', 10.5)), haze = +store.get('haze', 1);
+sky.setTime(hours, { haze });
+const ground = createGround({ THREE, scene, realm, pool, look, quality });
+const waterNear = await createWaterNear({ THREE, scene, realm, quality });
+look.uniforms.uWaterNear.value = waterNear.radius;
+look.setRivers(realm, waterNear.radius);
+const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality });
+const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => trees.colliders(x, z, r) });
+const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
+
+// the opening view: from the middle of the realm's biggest land, toward its highest summit
+await namesReady;
+{
+  const summit = realm.features.filter(f => f.kind === 'summit').sort((a, b) => b.y - a.y)[0];
+  const lands = realm.features.filter(f => f.kind === 'land').sort((a, b) => b.size - a.size);
+  const startAt = params.get('at') ? params.get('at').split(',').map(Number) : null;
+  // a friendly green land if there is one, seen from a little way back, looking toward the highest summit over open air
+  const KIND = ['green-lowlands', 'savanna', 'old-forest', 'sunlit-coast', 'jungle', 'taiga'];
+  const land = lands.find(l => KIND.includes(l.province)) || lands[0];
+  let from = startAt || (land ? [land.x, land.z] : [realm.size / 2, realm.size / 2]);
+  let yaw = 0;
+  if (summit && !startAt) {
+    yaw = Math.atan2(-(summit.x - from[0]), -(summit.z - from[1]));
+    from = [from[0] + Math.sin(yaw) * 1500, from[1] + Math.cos(yaw) * 1500];
+  }
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  let clear = Math.max(0, realm.heightAt(from[0], from[1], 16)) + (+params.get('alt') || 380);
+  if (!startAt) for (let d = 200; d <= 5000; d += 200) clear = Math.max(clear, realm.heightAt(from[0] + fx * d, from[1] + fz * d, 32) + 60 + d * 0.04);
+  camera.position.set(from[0], clear, from[1]);
+  if (summit && !startAt) ctl.fly.yaw = yaw;
+  if (params.get('yaw')) ctl.fly.yaw = +params.get('yaw');
+  ctl.fly.pitch = params.get('pitch') ? +params.get('pitch') : -0.12;
+  const mode = params.get('view');
+  if (mode === 'walk') ctl.setMode('walk', from); else if (mode === 'top') ctl.setMode('top', from);
+}
+
+// ---------------------------------------------------------------- the traveller (Tabard, from Planet Kit's hero)
+let hero = null, heroLoading = null;
+function loadHero() {
+  heroLoading ||= import('../../planetkit/js/hero.js').then(async m => {
+    const h = m.createHero({ THREE, scene, quality: quality === 'high' ? 'medium' : 'low' });
+    await h.ready; await h.warm(renderer, camera, scene); hero = h; return h;
+  }).catch(e => { console.warn('realmkit hero', e); });
+  return heroLoading;
+}
+
+// ---------------------------------------------------------------- UI
+const views = [...document.querySelectorAll('[data-view]')];
+function setView(mode, at) {
+  if (mode === 'walk' && !at) { const p = ctl.pick(0, ctl.mode === 'top' ? 0 : -0.2); at = p ? [p[0], p[2]] : [camera.position.x, camera.position.z]; }
+  ctl.setMode(mode, at);
+  input.setMode(mode);
+  for (const b of views) b.classList.toggle('on', b.dataset.view === mode);
+  if (mode === 'walk') loadHero();
+  if (hero) hero.group.visible = mode === 'walk';
+  updateHint();
+}
+for (const b of views) b.addEventListener('click', () => setView(b.dataset.view));
+function onKey(code) {
+  if (code === 'Digit1') setView('fly'); else if (code === 'Digit2') setView('top'); else if (code === 'Digit3') setView('walk');
+  else if (code === 'KeyM') togglePanel();
+}
+function updateHint() {
+  $('#hint').textContent = ctl.mode === 'fly' ? 'W A S D fly · Q / E down / up · Shift faster · drag to look · 3 walks here'
+    : ctl.mode === 'top' ? 'W A S D move · wheel zooms · drag pans · 3 walks at the middle'
+      : 'W A S D run · Shift walk · Space jump · drag to turn the camera · wheel zooms · 1 flies again';
+}
+const panel = $('#panel'), panelBtn = $('#panel-btn');
+function togglePanel(on = panel.hidden) { panel.hidden = !on; panelBtn.setAttribute('aria-expanded', on); if (on) drawMap(); }
+panelBtn.addEventListener('click', () => togglePanel());
+for (const t of document.querySelectorAll('[data-tab]')) t.addEventListener('click', () => {
+  for (const o of document.querySelectorAll('[data-tab]')) o.classList.toggle('on', o === t);
+  for (const p of document.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== t.dataset.tab;
+});
+// header
+const land0 = realm.features.filter(f => f.kind === 'land');
+$('#realm-name').textContent = `Realm ${seed}`;
+$('#realm-sub').textContent = `${(realm.size / 1000).toFixed(0)} × ${(realm.size / 1000).toFixed(0)} km · ${land0.length} lands · ${realm.stats.rivers} rivers`;
+// the map
+const mapCanvas = $('#map'), mapCtx = mapCanvas.getContext('2d');
+let mapMode = 'land', mapImg = {};
+async function drawMap() {
+  if (!mapImg[mapMode]) {
+    const r = await pool.call({ op: 'map', px: 512, opts: { mode: mapMode } });
+    mapImg[mapMode] = new ImageData(new Uint8ClampedArray(r.img.buffer), 512, 512);
+  }
+  mapCtx.putImageData(mapImg[mapMode], 0, 0);
+  // rivers and named places on top
+  mapCtx.strokeStyle = 'rgba(90,170,220,.9)';
+  for (const rv of realm.water.rivers) {
+    if (!rv.wet) continue;
+    mapCtx.lineWidth = Math.max(0.6, Math.min(2.5, rv.pts[0].w / 25));
+    mapCtx.beginPath(); rv.pts.forEach((p, i) => (i ? mapCtx.lineTo : mapCtx.moveTo).call(mapCtx, p.x / realm.size * 512, p.z / realm.size * 512)); mapCtx.stroke();
+  }
+  mapCtx.font = '600 11px system-ui'; mapCtx.textAlign = 'center';
+  for (const f of realm.features) {
+    if (f.kind !== 'land') continue;
+    const x = f.x / realm.size * 512, y = f.z / realm.size * 512;
+    mapCtx.fillStyle = 'rgba(0,0,0,.55)'; mapCtx.fillText(f.name || '', x + 1, y + 1); mapCtx.fillStyle = '#fff'; mapCtx.fillText(f.name || '', x, y);
+  }
+}
+for (const b of document.querySelectorAll('[data-mapmode]')) b.addEventListener('click', () => { mapMode = b.dataset.mapmode; for (const o of document.querySelectorAll('[data-mapmode]')) o.classList.toggle('on', o === b); drawMap(); });
+let lastTap = 0;
+mapCanvas.addEventListener('click', e => {
+  const r = mapCanvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * realm.size, z = (e.clientY - r.top) / r.height * realm.size;
+  const now = performance.now();
+  if (now - lastTap < 350) setView('walk', [x, z]); else if (ctl.mode === 'top') ctl.setMode('top', [x, z]); else { ctl.setMode('fly'); setView('fly'); ctl.setMode('fly', [x, z]); }
+  lastTap = now;
+  if (coarse) togglePanel(false);
+});
+// legend: the lands by kind with their area
+{
+  const area = {}; for (const f of land0) area[f.province] = (area[f.province] || 0) + f.size;
+  const PAL = ['#6a9f4c', '#2f6b3a', '#7c8f6a', '#e2c78a', '#c0603e', '#c8b060', '#a59cc0', '#e8eef4', '#4f8a7a', '#3e3838', '#2e8a40', '#cfe0ee', '#d8a058', '#2a5c8a'];
+  const ids = Object.keys(PROVINCES);
+  $('#legend').innerHTML = Object.entries(area).sort((a, b) => b[1] - a[1]).map(([id, km]) => `<li><i style="background:${PAL[ids.indexOf(id) % PAL.length]}"></i>${PROVINCES[id].label}<small>${km} km²</small></li>`).join('');
+}
+// places
+const KIND_ICON = {
+  land: '<path d="M3 17l5-8 4 5 3-3 6 6z"/>', scarp: '<path d="M3 19h6v-5h4v-5h8"/>', summit: '<path d="M3 19l7-13 3 5 2-3 6 11z"/>', pass: '<path d="M3 18l6-10 3 4 3-4 6 10M9 18l3-4 3 4"/>',
+  waterfall: '<path d="M5 4h14M8 4v9m4-9v12m4-12v8M6 20c2-2 4-2 6 0s4 2 6 0"/>', volcano: '<path d="M3 19l6-10h6l6 10zM10 9l2-4 2 4"/>',
+  oasis: '<path d="M12 21V9m0 0c-2-3-6-3-7-1m7 1c2-3 6-3 7-1M12 9c-1-3 1-5 3-5M4 21c3-2 13-2 16 0"/>', saltflat: '<path d="M3 15h18M6 12h12M8 18h8"/>',
+  lake: '<path d="M3 13c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/>', canyon: '<path d="M3 5h6v14M21 5h-6v14M9 19h6"/>',
+};
+let placeKind = 'all';
+function drawPlaces() {
+  const kinds = ['all', ...new Set(realm.features.map(f => f.kind))];
+  $('#place-filter').innerHTML = kinds.map(k => `<button type="button" data-k="${k}" class="${k === placeKind ? 'on' : ''}">${k === 'all' ? 'All' : FEATURE_PLURAL[k] || FEATURE_KINDS[k]}</button>`).join('');
+  const list = realm.features.filter(f => placeKind === 'all' || f.kind === placeKind);
+  $('#places').innerHTML = list.map(f => `<li><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${KIND_ICON[f.kind] || ''}</svg></span><span class="t"><b>${f.name || FEATURE_KINDS[f.kind]}</b><span>${FEATURE_KINDS[f.kind]} · ${f.about}</span></span><button type="button" data-go="${f.id}">Fly to</button><button type="button" data-walk="${f.id}">Walk</button></li>`).join('');
+}
+$('#place-filter').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { placeKind = b.dataset.k; drawPlaces(); } });
+$('#places').addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-walk]'); if (!b) return;
+  const f = realm.features.find(o => o.id === (b.dataset.go || b.dataset.walk));
+  if (b.dataset.walk) { setView('walk', [f.x + (f.kind === 'summit' ? 0 : 0), f.z]); }
+  else flyTo(f);
+  if (coarse) togglePanel(false);
+});
+await namesReady; drawPlaces();
+/** Stand back from a place and look at it (from the side the sun lights, a little above it). */
+function flyTo(f, { back = null, lift = null, ang = null } = {}) {
+  ang ??= f.toward ? Math.atan2(-f.toward[0], -f.toward[1]) + Math.PI : 0.35;
+  setView('fly');
+  back ??= f.kind === 'scarp' ? 1500 : f.kind === 'land' ? 2600 : f.kind === 'summit' || f.kind === 'volcano' ? 5200 : f.kind === 'canyon' ? 700 : 1100;
+  const bx = f.x + Math.sin(ang) * back, bz = f.z + Math.cos(ang) * back;
+  const gy = Math.max(0, realm.heightAt(bx, bz, 16)), fy = Math.max(0, f.kind === 'land' ? realm.heightAt(f.x, f.z, 16) : (f.y ?? realm.heightAt(f.x, f.z, 16)));
+  camera.position.set(bx, Math.max(gy + 60, fy + (lift ?? back * 0.16)), bz);
+  ctl.fly.yaw = ang; ctl.fly.pitch = -Math.atan2(camera.position.y - fy, back) * 0.95;
+}
+// make a new realm (reloads with the settings in the address)
+$('#seed').value = seed;
+for (const [id, v] of [['size', brief.size], ['region', brief.regionSize]]) $('#' + id).value = String(v);
+$('#mountains').value = brief.mountains; $('#mountains-out').textContent = Math.round(brief.mountains * 100) + '%';
+$('#mountains').addEventListener('input', e => { $('#mountains-out').textContent = Math.round(e.target.value * 100) + '%'; });
+function make(s) {
+  const q = new URLSearchParams({ seed: s, size: $('#size').value, region: $('#region').value, mountains: $('#mountains').value });
+  for (const k of ['seed', 'size', 'region', 'mountains']) store.set(k, q.get(k));
+  location.search = q.toString();
+}
+$('#make').addEventListener('click', () => make(Math.max(1, Math.floor(+$('#seed').value || 1))));
+$('#reroll').addEventListener('click', () => make(1 + Math.floor(Math.random() * 99999)));
+$('#stats').innerHTML = [
+  ['Lands', land0.length], ['Kinds of land', realm.stats.provinces], ['Mountain ranges', realm.stats.ranges], ['Passes', realm.stats.passes],
+  ['Rivers', `${realm.stats.wet} (${realm.stats.km} km)`], ['Dry washes', realm.stats.washes], ['Lakes', realm.stats.lakes], ['Salt flats', realm.stats.saltflats],
+  ['Oases', realm.stats.oases], ['Waterfalls', realm.features.filter(f => f.kind === 'waterfall').length], ['Made in', `${(genMs / 1000).toFixed(1)} s`],
+].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+// look
+const fmtTime = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
+$('#time').value = hours; $('#time-out').textContent = fmtTime(hours);
+$('#time').addEventListener('input', e => { hours = +e.target.value; $('#time-out').textContent = fmtTime(hours); sky.setTime(hours, { haze }); store.set('time', hours); });
+$('#haze').value = haze; $('#haze-out').textContent = haze.toFixed(1) + '×';
+$('#haze').addEventListener('input', e => { haze = +e.target.value; $('#haze-out').textContent = haze.toFixed(1) + '×'; sky.setTime(hours, { haze }); store.set('haze', haze); });
+for (const b of document.querySelectorAll('[data-q]')) {
+  b.classList.toggle('on', b.dataset.q === quality);
+  b.addEventListener('click', () => { store.set('quality', b.dataset.q); const q = new URLSearchParams(location.search); q.set('q', b.dataset.q); location.search = q.toString(); });
+}
+updateHint();
+
+// ---------------------------------------------------------------- the frame
+let lastT = performance.now(), fps = 60, settledOnce = false, frameN = 0;
+const you = $('#map-you');
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; frameN++;
+  fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
+  const inp = input.read(ctl.mode);
+  ctl.update(dt, inp);
+  if (hero && ctl.mode === 'walk') {
+    const W = ctl.walker;
+    hero.group.visible = true;
+    hero.group.position.set(W.x, W.swim >= 1 ? W.y : W.y, W.z);
+    hero.group.rotation.set(0, W.yaw + Math.PI, 0);
+    hero.set({ speed: W.speed, moving: W.moving, run: W.speed > 4, air: W.air, vy: W.vy, swim: W.swim >= 1 ? 1 : Math.min(0.99, W.swim), turn: -W.turn * 0.2, grounded: W.grounded });
+    hero.update(dt);
+  }
+  camera.updateMatrixWorld();
+  sky.update(camera);
+  look.update(camera, sky.env);
+  ground.update(camera);
+  waterNear.update(camera, t / 1000, sky.env);
+  trees.update(camera, dt, sky.env);
+  renderer.render(scene, camera);
+  if (!settledOnce && ground.settled && frameN > 10) { settledOnce = true; markStage('ground'); $('#loading').classList.add('done'); document.body.dataset.ready = '1'; }
+  if (frameN % 15 === 0) {
+    if (!panel.hidden) {
+      you.style.left = (camera.position.x / realm.size * 100) + '%'; you.style.top = (camera.position.z / realm.size * 100) + '%';
+      const fw = new THREE.Vector3(); camera.getWorldDirection(fw); you.style.setProperty('--yaw', `${Math.atan2(fw.x, -fw.z)}rad`);
+      $('#perf').innerHTML = [['Frames a second', Math.round(fps)], ['Ground pieces', `${ground.stats.drawn} drawn · ${ground.stats.built} kept`], ['Triangles', `${Math.round(ground.stats.tris / 1000)} k`], ['Building', `${ground.stats.pending} (${ground.stats.buildMs.toFixed(0)} ms each)`], ['Trees near', trees.stats.near], ['Trees far', trees.stats.far], ['Height here', `${Math.round(camera.position.y)} m`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    }
+  }
+}
+requestAnimationFrame(frame);
+window.realmkit = { realm, camera, ctl, ground, trees, waterNear, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled; } };

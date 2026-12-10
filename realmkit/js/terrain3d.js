@@ -1,0 +1,111 @@
+// Realm Kit — the drawn ground: picks pieces by distance (js/lod.js), has the workers build them (js/nodebuild.js),
+// keeps them as three.js meshes sharing one index buffer and one material (js/groundmat.js).
+//
+//   const ground = createGround({ THREE, scene, realm, pool, look, quality })
+//   ground.update(camera)        every frame: choose, request, show / hide
+//   ground.stats                 { drawn, built, pending, buildMs, tris }
+//   ground.settled               true when nothing near the camera is waiting
+//   ground.setQuality(q)         'low' | 'medium' | 'high' (rebuilds)
+import { createLod } from './lod.js';
+import { nodeIndices } from './nodebuild.js';
+
+const TIERS = {
+  low: { N: 16, K: 2.2, maxJobs: 4, keep: 700 },
+  medium: { N: 32, K: 2.3, maxJobs: 6, keep: 900 },
+  high: { N: 32, K: 2.9, maxJobs: 8, keep: 1300 },
+};
+
+export function createGround({ THREE, scene, realm, pool, look, quality = 'medium' }) {
+  const group = new THREE.Group(); group.name = 'ground'; scene.add(group);
+  let T = TIERS[quality] || TIERS.medium;
+  const S = realm.size, LEAF = 64;
+  // the root covers the realm and ~1.5 realms of far view on every side
+  let rootSize = LEAF; while (rootSize < S * 4) rootSize *= 2;
+  const maxLevel = Math.round(Math.log2(rootSize / LEAF));
+  // a height range per piece before it is built: from the plan grid (a min/max pyramid), with room for fine detail
+  const g = realm.water.grid;
+  const est = (x0, z0, size) => {
+    if (x0 + size < 0 || z0 + size < 0 || x0 > S || z0 > S) return [-300, 4200];
+    const i0 = Math.max(0, Math.floor(x0 / g.cell)), j0 = Math.max(0, Math.floor(z0 / g.cell));
+    const i1 = Math.min(g.n - 1, Math.floor((x0 + size) / g.cell)), j1 = Math.min(g.n - 1, Math.floor((z0 + size) / g.cell));
+    let lo = 1e9, hi = -1e9; const st = Math.max(1, Math.floor((i1 - i0) / 16));
+    for (let j = j0; j <= j1; j += st) for (let i = i0; i <= i1; i += st) { const h = g.H[j * g.n + i]; if (h < lo) lo = h; if (h > hi) hi = h; }
+    return [Math.min(lo, 0) - 80, hi + 450];
+  };
+  let lod, index, morphFns;
+  const built = new Map();       // key → { mesh, node, last }
+  const pending = new Set();
+  const stats = { drawn: 0, built: 0, pending: 0, buildMs: 0, tris: 0, jobs: 0 };
+  function setup() {
+    lod = createLod({ center: [S / 2, S / 2], rootSize, maxLevel, K: T.K, far: rootSize, range: (l, i, j, n) => est(n.x0, n.z0, n.size) });
+    index = new THREE.BufferAttribute(nodeIndices(T.N), 1);
+    look.setMorph(l => lod.morphRange(l));
+  }
+  setup();
+
+  function makeMesh(nd) {
+    const geo = new THREE.BufferGeometry();
+    geo.setIndex(index);
+    geo.setAttribute('position', new THREE.BufferAttribute(nd.position, 3));
+    geo.setAttribute('aMorph', new THREE.BufferAttribute(nd.morph, 2));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nd.normal, 4, true));
+    geo.setAttribute('aNormP', new THREE.BufferAttribute(nd.normalP, 4, true));
+    geo.setAttribute('aW0', new THREE.BufferAttribute(nd.w0, 4, true));
+    geo.setAttribute('aW1', new THREE.BufferAttribute(nd.w1, 4, true));
+    geo.setAttribute('aTint', new THREE.BufferAttribute(nd.tint, 4, true));
+    geo.setAttribute('aRock', new THREE.BufferAttribute(nd.rock, 4, true));
+    geo.setAttribute('aWater', new THREE.BufferAttribute(nd.water, 1));
+    const lo = nd.minH - 20, hi = Math.max(nd.maxH, nd.minH + 1) + 20;
+    geo.boundingBox = new THREE.Box3(new THREE.Vector3(0, lo, 0), new THREE.Vector3(nd.size, hi, nd.size));
+    geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
+    const mesh = new THREE.Mesh(geo, look.material);
+    mesh.position.set(nd.x0, 0, nd.z0); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+    mesh.visible = false; mesh.name = 'ground ' + nd.key;
+    group.add(mesh);
+    return mesh;
+  }
+  function request(n) {
+    if (pending.has(n.key) || built.has(n.key)) return;
+    pending.add(n.key);
+    const ver = version;
+    pool.call({ op: 'node', node: { level: n.level, i: n.i, j: n.j, size: n.size, x0: n.x0, z0: n.z0, N: T.N } }).then(m => {
+      pending.delete(n.key);
+      if (ver !== version) return;
+      const nd = m.node;
+      stats.buildMs = stats.buildMs * 0.9 + nd.ms * 0.1;
+      lod.setRange(nd.key, nd.minH - 5, nd.maxH + 5);
+      built.set(nd.key, { mesh: makeMesh(nd), node: nd, last: frame });
+    }).catch(err => { pending.delete(n.key); console.error(err); });
+  }
+  let frame = 0, version = 0;
+  const cam = [0, 0, 0];
+  let lastWant = 0;
+  function update(camera) {
+    frame++;
+    cam[0] = camera.position.x; cam[1] = camera.position.y; cam[2] = camera.position.z;
+    const { draw, want } = lod.select(cam, k => built.has(k));
+    for (const b of built.values()) b.mesh.visible = false;
+    let tris = 0;
+    for (const n of draw) { const b = built.get(n.key); b.mesh.visible = true; b.last = frame; tris += T.N * T.N * 2; }
+    // ask for the most urgent pieces, a few in flight at a time
+    let room = T.maxJobs - pending.size;
+    for (const n of want) { if (room <= 0) break; if (!pending.has(n.key)) { request(n); room--; } }
+    lastWant = want.length;
+    // forget pieces not drawn for a while, the farthest first, above the keep limit
+    if (built.size > T.keep && frame % 30 === 0) {
+      const old = [...built.entries()].filter(([, b]) => frame - b.last > 120).sort((a, b) => a[1].last - b[1].last);
+      for (const [k, b] of old.slice(0, built.size - T.keep)) { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); built.delete(k); }
+    }
+    stats.drawn = draw.length; stats.built = built.size; stats.pending = pending.size; stats.tris = tris; stats.want = lastWant;
+  }
+  return {
+    group, update, stats,
+    get settled() { return pending.size === 0 && lastWant === 0; },
+    get lod() { return lod; },
+    setQuality(q) {
+      T = TIERS[q] || TIERS.medium; version++;
+      for (const b of built.values()) { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); }
+      built.clear(); pending.clear(); setup();
+    },
+  };
+}

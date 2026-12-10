@@ -1,0 +1,131 @@
+// Realm Kit — what covers the ground at a point: the biome (Biome Kit ids + Realm Kit's own), the eight ground layers
+// the terrain shader paints with, their tints, the forest canopy share (the far view's forests) and any water surface.
+//
+//   getBiome(id)                       { id, label, ground: { surface, second, mix, color }, trees: { species, density, season } }
+//   registerBiome(id, def)             a game's own biome (same shape)
+//   LAYERS                             the eight ground pictures, in shader order
+//   createSurface(realm) → surfaceAt(x, z, h, steep, out)   steep = 1 − normal.y (0 flat … 1 vertical)
+//      out: { w: Float32Array(8) layer weights, tint [r, g, b] (soil layers), rock [r, g, b], canopy 0..1,
+//             water (surface height, or -1e4 for none), biome (id), prov (province id), trees (per hectare) }
+import { loadJSON, PROVINCES, bandBiome } from './provinces.js';
+import { makeNoise, subSeed, smooth, clamp } from './noise.js';
+
+const BK = await loadJSON(new URL('../../biomekit/data/biomes.json', import.meta.url));
+const TK = await loadJSON(new URL('../../treekit/data/biomes.json', import.meta.url));
+const OWN = await loadJSON(new URL('../data/biomes.json', import.meta.url));
+
+export const LAYERS = Object.freeze(['grass', 'forest', 'dirt', 'sand', 'mud', 'sandstone', 'rock', 'snow']);
+const SURF = { grass: 0, forest_floor: 1, dirt: 2, gravel: 2, ash: 2, sand: 3, mud: 4, snow: 7 };
+/** Native colours of the ground pictures (linear-ish sRGB means), so a biome's colour is what shows from afar. */
+export const LAYER_MEAN = { grass: '#6d8a43', forest: '#5d5a3a', dirt: '#8a6e52', sand: '#cdb88f', mud: '#5d5540', sandstone: '#b07a58', rock: '#8a8784', snow: '#eef2f6' };
+const ROCK_TINT = { granite: '#8f8c88', sandstone: '#c08060', basalt: '#4a4644', limestone: '#bdb7a6', slate: '#6c7078', snowgranite: '#a9adb2' };
+const SURF_TINT = { gravel: '#8f877a', ash: '#5a5452' };
+
+const BIOMES = new Map();
+function resolve(id, def) {
+  let trees = def.trees;
+  if (typeof trees === 'string') { const t = TK.biomes?.[trees] || TK[trees]; trees = t ? { species: t.species, density: t.density, season: t.season || 'summer' } : null; }
+  if (trees && trees.density === undefined) trees.density = 20;
+  return { id, label: def.label || id, ground: def.ground || { surface: 'grass', color: '#7a9a50', mix: 0 }, trees: trees || { species: {}, density: 0 } };
+}
+for (const [id, def] of Object.entries(BK.biomes)) BIOMES.set(id, resolve(id, def));
+for (const [id, def] of Object.entries(OWN.biomes)) BIOMES.set(id, resolve(id, def));
+export const registerBiome = (id, def) => { BIOMES.set(id, resolve(id, def)); return BIOMES.get(id); };
+export const getBiome = id => BIOMES.get(id) || BIOMES.get('meadow');
+export const biomeIds = () => [...BIOMES.keys()];
+
+export const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const MEAN = Object.fromEntries(Object.entries(LAYER_MEAN).map(([k, v]) => [k, hexRGB(v)]));
+
+export function createSurface(realm) {
+  const { shape, water, L } = realm;
+  const nz = makeNoise(subSeed(realm.seed, 'surface'));
+  const pw = { n: 0, prov: new Array(4), w: new Float64Array(4) };
+  const tmp = new Float32Array(8);
+  const g = water.grid;
+  const seaNear = (x, z) => {
+    const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
+    if (i < 0 || j < 0 || i >= g.n || j >= g.n) return L.brief.edges && isSeaSide(L, x, z);
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); if (g.sea[jj * g.n + ii]) return true; }
+    return false;
+  };
+  const lakeNear = (x, z) => {
+    const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
+    if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); const id = g.lake[jj * g.n + ii]; if (id >= 0) return water.lakes[id]; }
+    return null;
+  };
+
+  const lakeIn = (x, z) => { const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null; const id = g.lake[j * g.n + i]; return id >= 0 ? water.lakes[id] : null; };
+  return function surfaceAt(x, z, h, steep, out) {
+    const w = out.w; w.fill(0);
+    shape.regionAt(x, z, shape.lookup());
+    const P = shape.provWeights(x, z, pw);
+    const nr = water.near(x, z);
+    let tr = 0, tg = 0, tb = 0, rr = 0, rg = 0, rb = 0, canopy = 0, trees = 0;
+    let bestW = -1; out.biome = 'meadow'; out.prov = P.prov[0];
+    const patch = 0.5 + 0.5 * nz.fbm(x / 2600, z / 2600, 3);
+    const jitter = 70 * nz.n2(x / 300, z / 300);
+    let water0 = -1e4;
+    // water surfaces (the far view paints them; the Water Kit draws them near)
+    if (h < 0.5 && seaNear(x, z)) water0 = 0;
+    const lk = lakeNear(x, z);
+    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 12)) water0 = Math.max(water0, lk.level);
+    if (nr && nr.seg >= 0 && nr.wet && nr.d < nr.w + 1) water0 = Math.max(water0, nr.s);
+    for (const oa of water.oases) if (Math.hypot(x - oa.x, z - oa.z) < oa.r) water0 = Math.max(water0, oa.level);
+    for (let k = 0; k < P.n; k++) {
+      const pv = PROVINCES[P.prov[k]], pk = P.w[k];
+      // the biome: by altitude band, then the special places
+      let bid = bandBiome(pv, h < 4 ? h : Math.max(4, h + jitter), patch);
+      if (pv.sea) bid = h < -1.5 ? 'sea_floor' : 'beach';
+      else if (h < 2.5 && seaNear(x, z)) bid = (pv.bands[0].below !== undefined && pv.bands[0].below <= 3) ? pv.bands[0].biome || 'beach' : 'beach';
+      if (lk?.dry && h < lk.level + 1.6) bid = 'salt_flat';
+      if (nr) {
+        if (nr.oasis !== undefined && nr.oasis < 140 + 40 * nz.n2(x / 60, z / 60)) bid = 'oasis';
+        else if (nr.seg >= 0) {
+          if (!nr.wet && nr.d < nr.w + 6) bid = 'dry_wash';
+          else if (nr.wet && nr.d < nr.w + 1.5) bid = 'riverbed';
+          else if (nr.wet && pv.river?.green && nr.d < nr.w + 70 + 50 * nz.n2(x / 90, z / 90)) bid = 'desert_river';
+        }
+      }
+      const B = getBiome(bid);
+      if (pk > bestW) { bestW = pk; out.biome = bid; }
+      const G = B.ground;
+      const a = SURF[G.surface] ?? 0, b = SURF[G.second] ?? 2;
+      const mix = clamp((G.mix || 0) * (0.6 + 0.8 * (0.5 + 0.5 * nz.n2(x / 40, z / 40))), 0, 1);
+      tmp.fill(0); tmp[a] += 1 - mix; tmp[b] += mix;
+      const col = hexRGB(SURF_TINT[G.surface] || G.color), mean = MEAN[LAYERS[a]];
+      tr += pk * col[0] / mean[0]; tg += pk * col[1] / mean[1]; tb += pk * col[2] / mean[2];
+      const rc = hexRGB(pv.rockTint || ROCK_TINT[pv.rock] || '#8f8c88'), rl = pv.rock === 'sandstone' ? 5 : 6, rm = MEAN[LAYERS[rl]];
+      rr += pk * rc[0] / rm[0]; rg += pk * rc[1] / rm[1]; rb += pk * rc[2] / rm[2];
+      // rock where it is steep (earlier on high, bare provinces), snow above the snow line where it can settle
+      const r0 = pv.relief.kind === 'alpine' || pv.tier >= 3 ? 0.16 : 0.24;
+      const rock = smooth(r0, r0 + 0.2, steep + 0.06 * nz.n2(x / 25, z / 25));
+      const sl = pv.snowline + 140 * nz.fbm(x / 700, z / 700, 2);
+      const snow = smooth(sl - 60, sl + 90, h) * (1 - smooth(0.26, 0.48, steep + 0.08 * nz.n2(x / 70, z / 70))) + (G.surface === 'snow' ? 0.6 : 0);
+      for (let i = 0; i < 8; i++) tmp[i] *= 1 - rock;
+      tmp[rl] += rock;
+      const sn = clamp(snow, 0, 1);
+      for (let i = 0; i < 8; i++) tmp[i] *= 1 - sn;
+      tmp[7] += sn;
+      for (let i = 0; i < 8; i++) w[i] += pk * tmp[i];
+      const dens = (B.trees?.density || 0) * (1 - rock) * (1 - sn) * (h < 0.3 ? 0 : 1);
+      trees += pk * dens;
+      canopy += pk * clamp(dens / 70, 0, 1);
+    }
+    out.tint[0] = tr; out.tint[1] = tg; out.tint[2] = tb;
+    out.rock[0] = rr; out.rock[1] = rg; out.rock[2] = rb;
+    // forests come in stands with clearings: the far canopy and the planting share this
+    const stand = smooth(-0.35, 0.15, nz.fbm(x / 520 + 9, z / 520 - 3, 3));
+    out.canopy = canopy * stand; out.trees = trees * (0.25 + 0.75 * stand);
+    if (nr && nr.seg >= 0 && nr.d < nr.w + 4) { out.canopy = 0; out.trees = 0; }
+    if (water0 > h + 0.05) { out.canopy = 0; out.trees = 0; }
+    out.water = water0;
+    return out;
+  };
+}
+function isSeaSide(L, x, z) {
+  const S = L.size, E = L.brief.edges;
+  return (x < 0 && E.west === 'sea') || (x > S && E.east === 'sea') || (z < 0 && E.north === 'sea') || (z > S && E.south === 'sea');
+}
+export const newSurfaceOut = () => ({ w: new Float32Array(8), tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, biome: '', prov: '', trees: 0 });

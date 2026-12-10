@@ -1,0 +1,507 @@
+// Realm Kit — the water of a realm, found on the broad shape and then carved into the fine ground.
+//
+//   const W = findWater(shape, L, n)   n × n plan grid over the realm (the broad shape sampled per cell)
+//   W.grid    { n, cell, H (broad height), F (filled), sea Uint8, lake Int32 (-1 / lake index), acc (rain-weighted km²),
+//               rec Int32 (where each cell drains) }
+//   W.rivers  [{ id, style, wet, valley, pts: [{ x, z, y (surface), w (width m), d (depth) }], falls, into, end }]
+//             each a run of ONE style (a Water Kit river body); 'wet: false' = a dry wash (sand bed, no water)
+//   W.lakes   [{ id, level, cells, x, z, area (m²), dry (salt flat), style, ring: [[x, z]…] (outline, dilated) }]
+//   W.oases   [{ id, x, z, r, level }]
+//   W.falls   [{ x, z, top, bottom, w, dir: [dx, dz], river }]
+//   W.near(x, z) → nearest channel { d, w, s (surface), depth, valley, wet } | null
+//   W.carve(h, x, z, near) → the ground with the channels, valleys, canyons, oasis bowls and salt flats cut in
+//
+// Rules (README "Water"): rain from each province fills the rivers (deserts add ~none and drink a little of what passes,
+// so small rivers die out into dry washes while big ones cross as a green ribbon); pits fill into lakes, a dry pit in a
+// desert becomes a salt flat; a river's surface never climbs downstream, and is held to its style's steepest grade — so
+// a river crossing a plateau cuts a CANYON into it, while one that may fall (highlands, mountains) drops over the edge as
+// a WATERFALL; mountain rivers sit in V valleys, glacial ones in broad U valleys with braided gravel beds; lowland
+// rivers meander.
+import { PROVINCES } from './provinces.js';
+import { rng, subSeed, makeNoise, smooth, clamp, lerp } from './noise.js';
+import { strata } from './relief.js';
+import { newLookupOut } from './layout.js';
+
+const MAX_GRADE = { flat: 0.0025, braided: 0.008, v: 0.08, u: 0.025, canyon: 0.0035, wash: 0.012 };
+const REACH = { flat: 70, braided: 70, v: 280, u: 720, canyon: 260, wash: 45 };
+const VALLEYS = ['flat', 'braided', 'v', 'u', 'canyon', 'wash'];
+
+/** Binary min-heap of cell indices by key. */
+function heap(cap) {
+  const ids = new Int32Array(cap), keys = new Float64Array(cap); let n = 0;
+  return {
+    get size() { return n; },
+    push(id, k) { let i = n++; while (i > 0) { const p = (i - 1) >> 1; if (keys[p] <= k) break; ids[i] = ids[p]; keys[i] = keys[p]; i = p; } ids[i] = id; keys[i] = k; },
+    pop() {
+      const top = ids[0], id = ids[--n], k = keys[n]; let i = 0;
+      for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && keys[c + 1] < keys[c]) c++; if (keys[c] >= k) break; ids[i] = ids[c]; keys[i] = keys[c]; i = c; }
+      ids[i] = id; keys[i] = k; return top;
+    },
+  };
+}
+
+export function findWater(shape, L, n, opts = {}) {
+  const S = L.size, cell = S / n, N = n * n;
+  const seed = L.seed;
+  const r = rng(subSeed(seed, 'water'));
+  const nzm = makeNoise(subSeed(seed, 'meander'));
+  const o = newLookupOut();
+  const H = new Float32Array(N), prov = new Uint8Array(N);
+  const provIds = Object.keys(PROVINCES), provIx = Object.fromEntries(provIds.map((id, i) => [id, i]));
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) * cell, z = (j + 0.5) * cell;
+    H[j * n + i] = shape.macroAt(x, z);
+    shape.regionAt(x, z, o);
+    prov[j * n + i] = provIx[L.seeds[o.id[0]].prov];
+  }
+  const provOf = k => PROVINCES[provIds[prov[k]]];
+
+  // the sea: below 0 and joined to the realm's edge
+  const sea = new Uint8Array(N);
+  const q = new Int32Array(N); let qh = 0, qt = 0;
+  for (let i = 0; i < n; i++) for (const k of [i, (n - 1) * n + i, i * n, i * n + n - 1]) if (H[k] < 0 && !sea[k]) { sea[k] = 1; q[qt++] = k; }
+  while (qh < qt) {
+    const k = q[qh++], i = k % n, j = (k - i) / n;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
+      const m = jj * n + ii; if (!sea[m] && H[m] < 0) { sea[m] = 1; q[qt++] = m; }
+    }
+  }
+  // priority flood from the sea and the edge: F = filled height, rec = the cell each drains into
+  const F = new Float32Array(N), rec = new Int32Array(N).fill(-2), order = new Int32Array(N); let on = 0;
+  const hp = heap(N * 2);
+  for (let k = 0; k < N; k++) {
+    const i = k % n, j = (k - i) / n;
+    if (sea[k] || i === 0 || j === 0 || i === n - 1 || j === n - 1) { F[k] = sea[k] ? Math.min(H[k], 0) : H[k]; rec[k] = -1; hp.push(k, F[k]); }
+  }
+  const EPS = 1e-3; const er = rng(subSeed(seed, 'flood'));
+  while (hp.size) {
+    const k = hp.pop(); order[on++] = k;
+    const i = k % n, j = (k - i) / n;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
+      const m = jj * n + ii; if (rec[m] !== -2) continue;
+      F[m] = Math.max(H[m], F[k] + EPS * (di && dj ? 1.414 : 1) * (0.15 + 1.7 * er())); rec[m] = k; hp.push(m, F[m]);
+    }
+  }
+  // rain gathered downhill (km², weighted by each province's rain); dry provinces drink some of what passes
+  const cellKm2 = (cell * cell) / 1e6;
+  const acc = new Float32Array(N), area = new Float32Array(N);
+  const loss = 0.0022 * (cell / 64);
+  for (let t = on - 1; t >= 0; t--) {
+    const k = order[t]; if (sea[k]) continue;
+    const P = provOf(k);
+    acc[k] += P.rain * cellKm2; area[k] += cellKm2;
+    const to = rec[k]; if (to < 0) continue;
+    acc[to] += P.rain < 0.3 ? acc[k] * (1 - loss) : acc[k]; area[to] += area[k];
+  }
+  // lakes: filled pits (connected cells under their spill level); small ones are left as dry dips
+  const lake = new Int32Array(N).fill(-1);
+  const lakes = [];
+  const minCells = Math.max(6, Math.round(0.22 / cellKm2));
+  const seen = new Uint8Array(N);
+  for (let k0 = 0; k0 < N; k0++) {
+    if (seen[k0] || sea[k0] || F[k0] - H[k0] < 0.6) continue;
+    const cells = []; qh = qt = 0; q[qt++] = k0; seen[k0] = 1;
+    let level = -1e9, sx = 0, sz = 0;
+    while (qh < qt) {
+      const k = q[qh++]; cells.push(k);
+      const i = k % n, j = (k - i) / n; level = Math.max(level, F[k]); sx += i; sz += j;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
+        const m = jj * n + ii; if (!seen[m] && !sea[m] && F[m] - H[m] >= 0.6) { seen[m] = 1; q[qt++] = m; }
+      }
+    }
+    if (cells.length < minCells) { for (const k of cells) F[k] = H[k]; continue; }
+    // no lake deeper than its province allows: the rest drains through a gorge cut in the rim (the river carving
+    // makes it: its surface is kept from climbing, so it cuts down through the spill point to the new level)
+    { const Pm = provOf(cells[0]); let kmin = cells[0]; for (const k of cells) if (H[k] < H[kmin]) kmin = k;
+      const allowed = Pm.lakeDepth ?? 8;
+      if (level - H[kmin] > allowed && Pm.rain >= 0.3) {
+        level = H[kmin] + allowed;
+        const keep = new Set([kmin]), st = [kmin];
+        const inC = new Set(cells);
+        while (st.length) { const k = st.pop(), i = k % n, j = (k - i) / n;
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const m = jj * n + ii; if (!keep.has(m) && inC.has(m) && H[m] < level) { keep.add(m); st.push(m); } } }
+        for (const k of cells) F[k] = keep.has(k) ? level : H[k];
+        cells.length = 0; sx = sz = 0;
+        for (const k of keep) { cells.push(k); const i = k % n; sx += i; sz += (k - i) / n; }
+        if (cells.length < minCells) { for (const k of cells) F[k] = H[k]; continue; }
+      }
+    }
+    const id = lakes.length;
+    for (const k of cells) lake[k] = id;
+    // the lake's inflow: the most water arriving at any of its cells
+    let inflow = 0; for (const k of cells) inflow = Math.max(inflow, acc[k]);
+    const P = provOf(cells[Math.floor(cells.length / 2)]);
+    const dry = P.rain < 0.3 && inflow < (L.brief.rivers.threshold * 1.5);
+    lakes.push({ id, level, cells: cells.length, area: cells.length * cell * cell, x: (sx / cells.length + 0.5) * cell, z: (sz / cells.length + 0.5) * cell, dry, style: dry ? null : (P.lakeStyle || (P.rain < 0.3 ? 'tropical_lagoon' : 'lowland_lake')), province: P.id });
+  }
+  // outlines (cells dilated by one, traced as a ring of cell corners: the Water Kit's lake polygon)
+  for (const lk of lakes) lk.ring = outline(lake, n, cell, lk.id);
+
+  // rivers and dry washes
+  const thr = L.brief.rivers.threshold, washThr = L.brief.rivers.wash;
+  const kindOf = k => (sea[k] || lake[k] >= 0 ? 0 : acc[k] >= thr ? 2 : area[k] >= washThr && provOf(k).rain < 0.3 ? 1 : 0);
+  const kind = new Uint8Array(N); for (let k = 0; k < N; k++) kind[k] = kindOf(k);
+  const donor = new Uint8Array(N); for (let k = 0; k < N; k++) if (kind[k] && rec[k] >= 0) donor[rec[k]] = 1;
+  const owner = new Int32Array(N).fill(-1);
+  const reaches = [];
+  const sources = []; for (let k = 0; k < N; k++) if (kind[k] && !donor[k]) sources.push(k);
+  sources.sort((a, b) => H[b] - H[a]);
+  // trace from every source; the longest go first so main stems own the cells and tributaries join them
+  const traces = sources.map(k0 => { const path = []; let k = k0, g = 0; while (k >= 0 && kind[k] && g++ < N) { path.push(k); k = rec[k]; } return { k0, path, end: k }; });
+  traces.sort((a, b) => b.path.length - a.path.length);
+  for (const t of traces) {
+    const cells = []; let into = null, end = 'edge';
+    for (const k of t.path) {
+      if (owner[k] >= 0) { into = { reach: owner[k], cell: k }; end = 'join'; cells.push(k); break; }
+      owner[k] = reaches.length; cells.push(k);
+    }
+    if (!into) { const e = t.end; end = e < 0 ? 'edge' : sea[e] ? 'sea' : lake[e] >= 0 ? 'lake' : 'edge'; if (e >= 0) cells.push(e); t.endLake = e >= 0 ? lake[e] : -1; }
+    if (cells.length < 3) { for (const k of cells) if (owner[k] === reaches.length) owner[k] = -1; continue; }
+    reaches.push({ id: reaches.length, cells, into, end, endLake: t.endLake ?? -1 });
+  }
+  // a reach that joins one traced later is impossible (longest first owns), so ordering by dependency is simple:
+  const done = new Array(reaches.length).fill(false), seq = [];
+  const visit = R => { if (done[R.id]) return; if (R.into) visit(reaches[R.into.reach]); done[R.id] = true; seq.push(R); };
+  for (const R of reaches) visit(R);
+
+  // each reach → a smooth line with surface, width, style; then split by style
+  const rivers = [], falls = [];
+  const look = newLookupOut();
+  const surfAt = new Map();      // reach id → { pts } for joins
+  for (const R of seq) {
+    // cell centres → corner-cut line, carrying acc / F / kind
+    let pts = R.cells.map(k => { const i = k % n, j = (k - i) / n; return [(i + 0.5) * cell, (j + 0.5) * cell, acc[k], F[k], kind[k] === 1 ? 0 : 1, k]; });
+    if (R.end === 'join') { const J = surfAt.get(R.into.reach); const jp = J && nearestPt(J, pts.at(-1)[0], pts.at(-1)[1]); if (jp) { pts.at(-1)[0] = jp.x; pts.at(-1)[1] = jp.z; } }
+    for (let round = 0; round < 3; round++) {
+      if (pts.length < 3) break;
+      const out = [pts[0]];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const A = pts[i], B = pts[i + 1];
+        const mix = (u) => [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u, A[3] + (B[3] - A[3]) * u, u < 0.5 ? A[4] : B[4], u < 0.5 ? A[5] : B[5]];
+        if (i > 0) out.push(mix(0.25));
+        if (i < pts.length - 2) out.push(mix(0.75));
+      }
+      out.push(pts.at(-1)); pts = out;
+    }
+    // resample every ~20 m
+    const res = [pts[0]];
+    { let carry = 0; const STEP = 20;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const A = pts[i], B = pts[i + 1], L2 = Math.hypot(B[0] - A[0], B[1] - A[1]);
+        let u = STEP - carry;
+        while (u < L2) { const f = u / L2; res.push([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, A[3] + (B[3] - A[3]) * f, f < 0.5 ? A[4] : B[4], f < 0.5 ? A[5] : B[5]]); u += STEP; }
+        carry = L2 - (u - STEP);
+      }
+      if (Math.hypot(res.at(-1)[0] - pts.at(-1)[0], res.at(-1)[1] - pts.at(-1)[1]) > 4) res.push(pts.at(-1)); else res[res.length - 1] = pts.at(-1);
+    }
+    // per point: province river rules, width, valley kind
+    const P = res.map(p => {
+      shape.regionAt(p[0], p[1], look);
+      const pv = PROVINCES[L.seeds[look.id[0]].prov];
+      const w = p[4] ? clamp(1.6 * Math.sqrt(p[2]) + 1, 3, 110) : clamp(1.1 * Math.sqrt(p[2] * 4) + 2, 4, 40);
+      return { x: p[0], z: p[1], acc: p[2], F: p[3], wet: !!p[4], w, pv, cellK: p[5] };
+    });
+    // grade along the line (from the filled heights over ±160 m) → fast or slow water, valley kind
+    for (let i = 0; i < P.length; i++) {
+      const a = P[Math.max(0, i - 8)], b = P[Math.min(P.length - 1, i + 8)];
+      const dist = Math.max(20, (Math.min(P.length - 1, i + 8) - Math.max(0, i - 8)) * 20);
+      const g = Math.max(0, (a.F - b.F) / dist), rv = P[i].pv.river || {};
+      const p = P[i];
+      p.fast = g > 0.012;
+      p.valley = !p.wet ? 'wash' : rv.canyon ? 'canyon' : rv.uvalley && p.w > 7 && g < 0.06 ? 'u' : rv.braided && g < 0.02 && p.w > 9 ? 'braided' : p.fast ? 'v' : 'flat';
+      p.style = !p.wet ? 'desert_wash' : (p.fast ? rv.fast : rv.slow) || 'lowland';
+      p.meander = !!rv.meander && g < 0.004 && p.wet;
+      p.falls = !!rv.falls;
+    }
+    // meanders: a lateral swing that grows from nothing at the ends
+    { let phase = r() * 6.28, along = 0;
+      const total = (P.length - 1) * 20;
+      for (let i = 1; i < P.length - 1; i++) {
+        const p = P[i];
+        along += 20;
+        const lambda = 11 * p.w + 90;
+        phase += (20 / lambda) * 6.283 * (0.8 + 0.4 * nzm.n2(p.x / 3000, p.z / 3000));
+        if (!p.meander) continue;
+        const A = Math.min(2.6 * p.w + 20, 170) * smooth(0, 500, along) * smooth(0, 500, total - along);
+        const dx = P[i + 1].x - P[i - 1].x, dz = P[i + 1].z - P[i - 1].z, l = Math.hypot(dx, dz) || 1;
+        const off = A * Math.sin(phase);
+        p.mx = -dz / l * off; p.mz = dx / l * off;
+      }
+      for (const p of P) if (p.mx !== undefined) { p.x += p.mx; p.z += p.mz; }
+    }
+    // the surface: from the mouth up; never climbs downstream; held to the style's grade unless it may fall
+    const m = P.length;
+    let endS;
+    if (R.end === 'sea') endS = 0.05;
+    else if (R.end === 'lake' && R.endLake >= 0) endS = lakes[R.endLake].level;
+    else if (R.end === 'join') { const J = surfAt.get(R.into.reach); const jp = J && nearestPt(J, P[m - 1].x, P[m - 1].z); endS = jp ? jp.y : P[m - 1].F - 0.5; }
+    else endS = P[m - 1].F - 0.5;
+    P[m - 1].y = endS;
+    for (let i = m - 2; i >= 0; i--) {
+      const p = P[i], nxt = P[i + 1];
+      const ds = Math.hypot(p.x - nxt.x, p.z - nxt.z) || 20;
+      const nat = p.F - 0.4;
+      const lim = nxt.y + MAX_GRADE[p.valley] * ds;
+      if (nat > lim) {
+        if (p.falls && p.wet && nat - lim > 15) { p.y = nat; falls.push({ x: (p.x + nxt.x) / 2, z: (p.z + nxt.z) / 2, top: nat, bottom: nxt.y, w: p.w, dir: [(nxt.x - p.x) / ds, (nxt.z - p.z) / ds], i }); p.fallHere = true; }
+        else p.y = lim;
+      } else p.y = nat;            // lower than downstream is mended by the pass below (by lowering, never by lifting)
+    }
+    // and downstream: water never climbs — a river leaving a drained basin cuts its gorge down to the basin floor
+    // never above the broad ground it runs over (a river is never carried on a wall), then never climbing downstream
+    for (const p of P) { const k = p.cellK; const top = Math.max(H[k], 0) + 0.3; if (k >= 0 && k < N && p.y > top) p.y = top; }
+    for (let i = 1; i < m; i++) if (P[i].y > P[i - 1].y) P[i].y = P[i - 1].y;
+    for (const p of P) if (p.y < 0.02) p.y = 0.02;            // rivers run down to the sea, never below it
+    for (const p of P) p.d = p.wet ? (p.valley === 'braided' ? 0.55 : clamp(0.5 + 0.055 * p.w, 0.7, 3.4)) : 0.9;
+    surfAt.set(R.id, P);
+    // split into runs of one style (short runs merge into the one before)
+    const runs = [];
+    for (let i = 0; i < m; i++) {
+      const key = P[i].style + '|' + (P[i].wet ? 1 : 0);
+      if (!runs.length || runs.at(-1).key !== key || (i > 0 && P[i - 1].fallHere)) runs.push({ key, from: i, to: i });
+      else runs.at(-1).to = i;
+    }
+    for (let k = 1; k < runs.length; k++) if (runs[k].to - runs[k].from < 12 && !P[runs[k].from - 1]?.fallHere) { runs[k - 1].to = runs[k].to; runs.splice(k, 1); k--; }
+    for (const run of runs) {
+      const a = Math.max(0, run.from - (run.from > 0 && !P[run.from - 1].fallHere ? 1 : 0)), b = run.to;   // share the joint point
+      if (b - a < 1) continue;
+      const pts = P.slice(a, b + 1);
+      const p0 = P[run.from];
+      rivers.push({
+        id: 'r' + rivers.length, reach: R.id, style: p0.style, wet: p0.wet, valley: p0.valley,
+        pts: pts.map(p => ({ x: +p.x.toFixed(2), z: +p.z.toFixed(2), y: +p.y.toFixed(3), w: +p.w.toFixed(2), d: +p.d.toFixed(2), v: VALLEYS.indexOf(p.valley) })),
+        end: run.to === m - 1 ? R.end : 'style', length: (b - a) * 20,
+      });
+    }
+  }
+  for (const f of falls) { f.top = +f.top.toFixed(2); f.bottom = +f.bottom.toFixed(2); }
+
+  // oases: low, flat spots in the dunes away from rivers (per province feature count, spaced)
+  const oases = [];
+  { const want = {};
+    for (const s of L.seeds) if (s.inside) { const k = PROVINCES[s.prov].features?.oasis; if (k) want[s.id] = k; }
+    const cand = [];
+    const rad = Math.max(2, Math.round(700 / cell));
+    for (let j = rad; j < n - rad; j += 2) for (let i = rad; i < n - rad; i += 2) {
+      const k = j * n + i; if (sea[k] || lake[k] >= 0 || kind[k] === 2) continue;
+      // a hollow: no lower ground than ~4 m below within ~700 m (the spring rises where the ground is low), clear of salt pans
+      let low = true; for (let dj = -rad; dj <= rad && low; dj += 2) for (let di = -rad; di <= rad; di += 2) { const m = (j + dj) * n + i + di; if (H[m] < H[k] - 4 || (lake[m] >= 0 && Math.abs(dj) + Math.abs(di) < rad)) { low = false; break; } }
+      if (!low) continue;
+      const x = (i + 0.5) * cell, z = (j + 0.5) * cell; shape.regionAt(x, z, o);
+      if (want[o.id[0]]) cand.push({ x, z, region: o.id[0], h: H[k] });
+    }
+    for (let t = cand.length - 1; t > 0; t--) { const u = Math.floor(r() * (t + 1)); [cand[t], cand[u]] = [cand[u], cand[t]]; }
+    const count = {};
+    for (const c of cand) {
+      if ((count[c.region] || 0) >= want[c.region]) continue;
+      if (oases.some(q2 => Math.hypot(q2.x - c.x, q2.z - c.z) < 2200)) continue;
+      count[c.region] = (count[c.region] || 0) + 1;
+      oases.push({ id: 'oasis' + oases.length, x: c.x, z: c.z, r: 40 + r() * 55, level: 0, region: c.region });
+    }
+    // every desert that wants an oasis gets at least one: its lowest open ground, clear of salt pans and rivers
+    for (const id of Object.keys(want)) {
+      if (count[id]) continue;
+      let best = -1;
+      for (let k = 0; k < N; k++) {
+        if (sea[k] || lake[k] >= 0 || kind[k] === 2 || (best >= 0 && H[k] >= H[best])) continue;
+        const i = k % n, j = (k - i) / n; if (i < 3 || j < 3 || i > n - 4 || j > n - 4) continue;
+        let clear = true; const rr = Math.max(2, Math.round(500 / cell));
+        for (let dj = -rr; dj <= rr && clear; dj++) for (let di = -rr; di <= rr; di++) { const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < n && jj < n && lake[jj * n + ii] >= 0) { clear = false; break; } }
+        if (!clear) continue;
+        const x = (i + 0.5) * cell, z = (j + 0.5) * cell; shape.regionAt(x, z, o);
+        if (String(o.id[0]) === id) best = k;
+      }
+      if (best >= 0) { const i = best % n, j = (best - i) / n; oases.push({ id: 'oasis' + oases.length, x: (i + 0.5) * cell, z: (j + 0.5) * cell, r: 45 + r() * 50, level: 0, region: +id }); }
+    }
+  }
+
+  const D = {
+    size: S, grid: { n, cell, H, F, sea, lake, acc, rec, kind, prov, provIds },
+    rivers, lakes, oases, falls,
+    stats: { rivers: rivers.length, wet: rivers.filter(r2 => r2.wet).length, washes: rivers.filter(r2 => !r2.wet).length, lakes: lakes.filter(l => !l.dry).length, saltflats: lakes.filter(l => l.dry).length, oases: oases.length, falls: falls.length, km: Math.round(rivers.reduce((a, r2) => a + r2.length, 0) / 1000) },
+  };
+  return waterIndex(D);
+}
+
+/** Long bars along a braided bed (cheap value noise, -1..1, stretched one way). */
+function barNoise(x, z) {
+  const u = x / 38 + z / 61, v = z / 13 - x / 29;
+  const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+  const h = (a, b) => { let t = Math.imul(a, 374761393) + Math.imul(b, 668265263); t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 2147483648 - 1; };
+  const su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv);
+  return (h(i, j) * (1 - su) + h(i + 1, j) * su) * (1 - sv) + (h(i, j + 1) * (1 - su) + h(i + 1, j + 1) * su) * sv;
+}
+
+/** The carving and lookup functions over found water (also rebuilt from transferred data in a worker). */
+export function waterIndex(D) {
+  const S = D.size, { n, cell, lake } = D.grid, rivers = D.rivers, oases = D.oases, lakes = D.lakes;
+  // ------------------------------------------------------------------ the carving index (segments in 256 m buckets)
+  const segs = [];      // [x0, z0, x1, z1, y0, y1, w0, w1, d0, d1, valley, wet]
+  for (const rv of rivers) for (let i = 0; i < rv.pts.length - 1; i++) { const a = rv.pts[i], b = rv.pts[i + 1]; segs.push([a.x, a.z, b.x, b.z, a.y, b.y, a.w / 2, b.w / 2, a.d, b.d, a.v, rv.wet ? 1 : 0]); }
+  const SEG = new Float64Array(segs.length * 12); segs.forEach((s, i) => SEG.set(s, i * 12));
+  const B = 256, nb = Math.ceil(S / B) + 1;
+  const buckets = new Map();
+  for (let si = 0; si < segs.length; si++) {
+    const s = segs[si], reach = REACH[VALLEYS[s[10]]] + Math.max(s[6], s[7]) * (s[10] === 1 ? 3.2 : 1) + 30;
+    const i0 = Math.floor((Math.min(s[0], s[2]) - reach) / B), i1 = Math.floor((Math.max(s[0], s[2]) + reach) / B);
+    const j0 = Math.floor((Math.min(s[1], s[3]) - reach) / B), j1 = Math.floor((Math.max(s[1], s[3]) + reach) / B);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const key = j * 100000 + i; let a = buckets.get(key); if (!a) buckets.set(key, a = []); a.push(si); }
+  }
+  for (const [k, a] of buckets) buckets.set(k, Int32Array.from(a));
+  const oasisIdx = oases;
+  // the levels of the oasis ponds come from the ground around them (set by realm.js once the shape can carve: see fixOases)
+
+  const nearOut = { d: 0, w: 0, s: 0, depth: 0, valley: 0, wet: 1, t: 0, seg: -1 };
+  /** Every segment near the point: the nearest one (its distance, half-width, surface…) and the lowest valley over all. */
+  function scan(x, z, cb) {
+    const a = buckets.get(Math.floor(z / B) * 100000 + Math.floor(x / B));
+    if (!a) return;
+    for (let q2 = 0; q2 < a.length; q2++) {
+      const o2 = a[q2] * 12;
+      const x0 = SEG[o2], z0 = SEG[o2 + 1], dx = SEG[o2 + 2] - x0, dz = SEG[o2 + 3] - z0;
+      const ll = dx * dx + dz * dz || 1;
+      let t = ((x - x0) * dx + (z - z0) * dz) / ll; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = x0 + dx * t - x, pz = z0 + dz * t - z;
+      cb(o2, Math.sqrt(px * px + pz * pz), t);
+    }
+  }
+  function near(x, z) {
+    let best = 1e9;
+    nearOut.seg = -1;
+    scan(x, z, (o2, d, t) => {
+      const w = SEG[o2 + 6] + (SEG[o2 + 7] - SEG[o2 + 6]) * t;
+      if (d - w < best) { best = d - w; nearOut.d = d; nearOut.w = w; nearOut.t = t; nearOut.seg = o2; }
+    });
+    let od = 1e9;
+    for (const oa of oasisIdx) { const d = Math.hypot(x - oa.x, z - oa.z) - oa.r; if (d < od) od = d; }
+    if (nearOut.seg < 0 && od > 1e8) return null;
+    if (nearOut.seg >= 0) {
+      const o2 = nearOut.seg, t = nearOut.t;
+      nearOut.s = SEG[o2 + 4] + (SEG[o2 + 5] - SEG[o2 + 4]) * t;
+      nearOut.depth = SEG[o2 + 8] + (SEG[o2 + 9] - SEG[o2 + 8]) * t;
+      nearOut.valley = SEG[o2 + 10]; nearOut.wet = SEG[o2 + 11];
+    } else { nearOut.d = 1e9; nearOut.w = 0; }
+    nearOut.oasis = od;
+    if (od < nearOut.d - nearOut.w) { nearOut.d = od + 1e-3; nearOut.w = 0; }
+    return nearOut;
+  }
+  /** The valley a channel cuts at distance d from its centre line (half-width w), relative to its surface. */
+  function valleyRise(v, d, w) {
+    const e = d - w - 3;
+    switch (VALLEYS[v]) {
+      case 'flat': return 0.3 + e * 0.018;
+      case 'braided': return 0.3 + Math.max(0, e - w * 2.2) * 0.06;
+      case 'v': return 0.3 + e * 0.55;
+      case 'u': { const fl = 90 + w * 4; return 0.3 + (e < fl ? e * 0.01 : (e - fl) * (e - fl) / 260 + fl * 0.01); }
+      case 'canyon': { const fl = Math.max(40, w * 2.5); return e < fl ? 0.4 + e * 0.02 : 0.4 + fl * 0.02 + strata((e - fl) * 7, 11, 0.2); }
+      case 'wash': return 0.4 + e * 0.05;
+    }
+    return 0.3 + e * 0.05;
+  }
+  function bedAt(v, d, w, s, depth, wet, x = 0, z = 0) {
+    if (VALLEYS[v] === 'braided') return s - 0.3 + 0.5 * (d / Math.max(1, w * 3.2)) + 0.55 * barNoise(x, z);      // a wide gravel bed; bars split the water into channels
+    const u = Math.min(1, d / Math.max(0.5, w));
+    return s - depth * (1 - u * u) + (wet ? 0 : 0.6);
+  }
+  const lakeLevelAt = (x, z) => {
+    const i = Math.floor(x / cell), j = Math.floor(z / cell);
+    if (i < 0 || j < 0 || i >= n || j >= n) return null;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
+      const id = lake[jj * n + ii]; if (id >= 0 && lakes[id].dry) return lakes[id].level;
+    }
+    return null;
+  };
+  function carve(h, x, z, nr) {
+    // salt flats: a dead-flat crust where a dry pit would hold water
+    const salt = lakeLevelAt(x, z);
+    if (salt !== null && h < salt + 1.5) h = salt - 0.25 + 0.06 * Math.max(0, h - salt + 1.5) / 1.5;
+    if (!nr) return h;
+    // oasis bowls
+    for (const oa of oasisIdx) {
+      const d = Math.hypot(x - oa.x, z - oa.z);
+      if (d > oa.r + 160) continue;
+      const bowl = d < oa.r ? oa.level - 2.4 * (1 - (d / oa.r) ** 2) : oa.level + 0.35 + (d - oa.r) * 0.06;
+      if (d < oa.r + 4) h = bowl; else h = Math.min(h, bowl);
+    }
+    if (nr.seg < 0 || nr.w === 0) return h;            // no channel nearer than an oasis pool
+    // every valley near the point (the lowest wins: two valleys meeting stay continuous)
+    let low = h;
+    scan(x, z, (o2, d, t) => {
+      const w = SEG[o2 + 6] + (SEG[o2 + 7] - SEG[o2 + 6]) * t, v = SEG[o2 + 10];
+      if (d - w > REACH[VALLEYS[v]] + (v === 1 ? w * 2.2 : 0)) return;
+      const s = SEG[o2 + 4] + (SEG[o2 + 5] - SEG[o2 + 4]) * t;
+      const target = d < w ? -1e9 : s + valleyRise(v, d, w);
+      if (target < low) low = target;
+    });
+    h = low;
+    // the channel itself and its banks follow the NEAREST river exactly (dug or filled), fading out over 25 m
+    const { d, w, s, depth, valley, wet } = nr;
+    const bank = valley === 1 ? w * 3.2 : w + 3;
+    if (d < bank) return valley === 1 && d >= w ? Math.min(h, bedAt(valley, d, w, s, depth, wet, x, z)) : (d < w ? bedAt(valley, d, w, s, depth, wet, x, z) : s + 0.3 * (d - w) / 3 + 0.05);
+    const edge = s + 0.4;
+    if (h < edge) h = lerp(edge, h, smooth(bank, bank + 25, d));
+    return h;
+  }
+
+  return Object.assign(D, { near, carve });
+}
+
+function nearestPt(P, x, z) { let b = null, bd = 1e18; for (const p of P) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; b = p; } } return b; }
+
+/** One lake's cells (dilated by one) traced into a ring of cell corners: the boundary edges between lake and dry cells,
+ *  oriented with the lake on the left, chained into loops; the longest loop is the outline (the Water Kit lake polygon). */
+function outline(lake, n, cell, id) {
+  let i0 = n, i1 = 0, j0 = n, j1 = 0;
+  for (let k = 0; k < n * n; k++) if (lake[k] === id) { const i = k % n, j = (k - i) / n; if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j; }
+  i0 -= 2; j0 -= 2; i1 += 2; j1 += 2;
+  const W = i1 - i0 + 1, Hh = j1 - j0 + 1, m = new Uint8Array(W * Hh);
+  const raw = (i, j) => i >= 0 && j >= 0 && i < n && j < n && lake[j * n + i] === id;
+  for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
+    const f = raw(i + i0, j + j0) ? 1 : 0;
+    m[j * W + i] = f;
+  }
+  const get = (i, j) => (i < 0 || j < 0 || i >= W || j >= Hh ? 0 : m[j * W + i]);
+  const next = new Map();                 // corner key -> next corner key (lake on the left)
+  const K = (x, y) => y * (W + 1) + x;
+  for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
+    if (!get(i, j)) continue;
+    if (!get(i, j - 1)) next.set(K(i + 1, j), K(i, j));          // top edge, heading west
+    if (!get(i, j + 1)) next.set(K(i, j + 1), K(i + 1, j + 1));  // bottom edge, heading east
+    if (!get(i - 1, j)) next.set(K(i, j), K(i, j + 1));          // left edge, heading south
+    if (!get(i + 1, j)) next.set(K(i + 1, j + 1), K(i + 1, j));  // right edge, heading north
+  }
+  let best = [];
+  const used = new Set();
+  for (const start of next.keys()) {
+    if (used.has(start)) continue;
+    const loop = []; let k = start;
+    for (let g = 0; g < next.size + 1; g++) { if (used.has(k)) break; used.add(k); loop.push(k); k = next.get(k); if (k === undefined || k === start) break; }
+    if (loop.length > best.length) best = loop;
+  }
+  const pts = best.map(k => [k % (W + 1), Math.floor(k / (W + 1))]);
+  const out = [];
+  for (let q = 0; q < pts.length; q++) {
+    const a = pts[(q + pts.length - 1) % pts.length], b = pts[q], c = pts[(q + 1) % pts.length];
+    if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) !== 0) out.push([(b[0] + i0) * cell, (b[1] + j0) * cell]);
+  }
+  // round the staircase (closed corner cutting, three rounds), pushed out half a cell so the water reaches its shore
+  let ring = out;
+  for (let k = 0; k < 3 && ring.length >= 3; k++) {
+    const nx = [];
+    for (let q = 0; q < ring.length; q++) { const A = ring[q], B = ring[(q + 1) % ring.length]; nx.push([A[0] * 0.75 + B[0] * 0.25, A[1] * 0.75 + B[1] * 0.25], [A[0] * 0.25 + B[0] * 0.75, A[1] * 0.25 + B[1] * 0.75]); }
+    ring = nx;
+  }
+  // outward along each point's normal (the side away from the lake, found from the ring's turning direction)
+  let area = 0; for (let q = 0; q < ring.length; q++) { const A = ring[q], B = ring[(q + 1) % ring.length]; area += A[0] * B[1] - B[0] * A[1]; }
+  const sgn = area > 0 ? 1 : -1;
+  return ring.map((p, q) => {
+    const A = ring[(q + ring.length - 1) % ring.length], B = ring[(q + 1) % ring.length];
+    const tx = B[0] - A[0], tz = B[1] - A[1], l = Math.hypot(tx, tz) || 1;
+    return [+(p[0] + sgn * tz / l * cell * 0.5).toFixed(1), +(p[1] - sgn * tx / l * cell * 0.5).toFixed(1)];
+  });
+}

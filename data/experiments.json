@@ -301,6 +301,28 @@
       "statusNote": "new kit"
     },
     {
+      "id": "realmkit",
+      "group": "world",
+      "title": "Realm Kit",
+      "href": "realmkit/",
+      "folder": "realmkit",
+      "summary": "Huge generated worlds on flat ground, seen to the horizon: a 32 × 32 km realm by default (16–64 km) cut into lands several km across — alpine ranges, high plateaus behind stepped escarpments, red rock canyons with buttes, dune seas with oases and salt flats, savanna with granite domes, karst jungle towers, volcanoes with crater lakes, marsh, lake taiga, frost wastes, green lowlands — with mountain ranges and passes between them. Rivers by style (meanders, braided glacial beds, canyons, torrents with waterfalls, dry washes). God view to fly with W A S D, a map view from above, or drop a Tabard traveller and run. Pure-data generator other games can call, with their own provinces and biomes.",
+      "status": "prototype",
+      "statusNote": "new kit",
+      "date": "2026-12-09",
+      "isNew": true,
+      "tags": [
+        "3d",
+        "world",
+        "terrain",
+        "lod",
+        "procedural",
+        "biomes",
+        "rivers",
+        "review"
+      ]
+    },
+    {
       "id": "planetkit",
       "group": "world",
       "title": "Planet Kit",

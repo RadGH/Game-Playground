@@ -9,6 +9,7 @@
 //   wn.stats()                   { views, bodies, build: { steps, worst (ms, longest step), total (ms), frames } }
 //   wn.world                     the Water Kit world: waterAt / inWater for the window
 //   wn.radius                    the window's reach (m)
+import { note } from './lagnote.js';
 import { BRAID_WATER } from './surface.js';
 import { oasisRing } from './water.js';
 import { createWaterWorld, createWaterView, riverFromLine, wobblyRing, tickWater, waterStyle } from '../../waterkit/js/kit.js';
@@ -147,15 +148,16 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium',
       const p = camera.position;
       // too high to see the near water's detail: the ground's far water is enough
       if (!job && (!centre || Math.hypot(p.x - centre[0], p.z - centre[1]) > R * 0.35) && p.y - Math.max(0, realm.planH(p.x, p.z)) < 2500) {
-        centre = [p.x, p.z]; job = build(centre[0], centre[1]); job.info = { steps: 0, worst: 0, total: 0, frames: 0 };
+        centre = [p.x, p.z]; note('near water rebuild starts'); job = build(centre[0], centre[1]); job.info = { steps: 0, worst: 0, total: 0, frames: 0 };
       }
       if (job) {
         const t0 = performance.now(); job.info.frames++;
         for (;;) {
           const s0 = performance.now(), r = job.next(), dt = performance.now() - s0;
           if (r.value === 'wait') break;                  // the workers are still on the ground grid: next frame
+          if (dt > 8) note('near water step ' + Math.round(dt) + ' ms');
           job.info.steps++; job.info.total += dt; if (dt > job.info.worst) job.info.worst = dt;
-          if (r.done) { swap(r.value); api.lastBuild = job.info; job = null; break; }
+          if (r.done) { note('near water swap'); swap(r.value); api.lastBuild = job.info; job = null; break; }
           if (performance.now() - t0 > BUDGET) break;
         }
       }

@@ -8,6 +8,7 @@
 //   ground.setQuality(q)         'low' | 'medium' | 'high' (rebuilds)
 import { createLod } from './lod.js';
 import { nodeIndices } from './nodebuild.js';
+import { note } from './lagnote.js';
 
 const TIERS = {
   low: { N: 16, K: 2.2, maxJobs: 4, keep: 700 },
@@ -59,7 +60,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     const lo = nd.minH - 20, hi = Math.max(nd.maxH, nd.minH + 1) + 20;
     geo.boundingBox = new THREE.Box3(new THREE.Vector3(0, lo, 0), new THREE.Vector3(nd.size, hi, nd.size));
     geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
-    const mesh = new THREE.Mesh(geo, look.material);
+    const mesh = new THREE.Mesh(geo, look.material); note('ground piece ' + nd.key);
     if (look.shadows) { mesh.castShadow = true; mesh.customDepthMaterial = look.depthMaterial; }
     mesh.position.set(nd.x0, 0, nd.z0); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
     mesh.visible = false; mesh.name = 'ground ' + nd.key;

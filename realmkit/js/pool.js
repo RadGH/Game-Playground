@@ -1,5 +1,6 @@
 // Realm Kit — a few workers running js/worker.js, with promises. pool.call(msg, transfer) → reply (any free worker);
 // pool.all(msg) → every worker (loading a realm into each).
+import { note } from './lagnote.js';
 export function createPool(count = 3) {
   const workers = [], waiting = new Map(), queue = [];
   let seq = 1;
@@ -13,7 +14,7 @@ export function createPool(count = 3) {
       const m = e.data; if (m.ready) return;
       const job = waiting.get(m.id); if (!job) return;
       if (m.progress) { job.onProgress?.(m.progress, m.ms); return; }
-      waiting.delete(m.id); w.busy--;
+      waiting.delete(m.id); w.busy--; note('worker reply ' + (job.msg?.op || ''));
       if (!job.pinned) { free.push(w); pump(); }
       if (m.error) job.reject(new Error(m.error)); else job.resolve(m);
     };

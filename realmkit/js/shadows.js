@@ -14,6 +14,8 @@
 // The ground casts with a depth material that slides its vertices exactly as the drawn ground does (the LOD morph), so
 // a shadow never lands on ground that is not drawn there. ?shadows=0 / 1 forces them off / on.
 
+import { note } from './lagnote.js';
+
 export function createShadows({ THREE, renderer, scene, sky, look, realm, quality = 'medium', coarse = false, force = null }) {
   const on = force ?? (quality !== 'low' && !coarse);
   const U = look.uniforms;
@@ -81,7 +83,7 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
       const gv = ground ? ground.stats.built * 7919 + ground.stats.drawn : 0;
       const moved = Math.hypot(cF.x - lastF.x, cF.z - lastF.z) > FR * 0.1 || dir.angleTo(lastSun) > 0.004 || gv !== lastGv;
       if ((moved && sinceFar >= 20) || !far.shadow.map) {
-        lastF.copy(cF); lastSun.copy(dir); lastGv = gv; sinceFar = 0; stats.farUpdates++;
+        lastF.copy(cF); lastSun.copy(dir); lastGv = gv; sinceFar = 0; stats.farUpdates++; note('far shadow map redrawn');
         place(far, snapped(dir, cF, 2 * FR / SIZE, cF)); far.shadow.needsUpdate = true;
       }
       // the depth maps exist after their first drawing

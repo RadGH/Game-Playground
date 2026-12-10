@@ -23,6 +23,15 @@
 
   <aside class="gm-panel">
     <section class="gm-card">
+      <h2>His model</h2>
+      <div class="gm-chips" id="versions"></div>
+      <div class="gm-chips">
+        <button class="gm-chip gm-toggle" id="mask">Mask</button>
+        <button class="gm-chip gm-toggle" id="glove">Glove (right hand)</button>
+      </div>
+    </section>
+
+    <section class="gm-card">
       <div class="gm-row gm-play">
         <button id="pause" class="gm-btn gm-btn-main">Pause</button>
         <button id="again" class="gm-btn">From the start</button>
@@ -46,8 +55,9 @@
 
     <section class="gm-card">
       <h2>View</h2>
+      <p class="gm-sub">Beside him (with Mask or Glove on, they wear them too)</p>
+      <div class="gm-chips" id="beside"></div>
       <div class="gm-chips">
-        <button class="gm-chip gm-toggle" id="beside">Our Tabard man beside him</button>
         <button class="gm-chip gm-toggle" id="bones">Skeleton</button>
         <button class="gm-chip gm-toggle" id="spin">Turntable</button>
       </div>
@@ -84,12 +94,15 @@
 
     <section class="gm-card gm-notes">
       <h2>Notes for the artist</h2>
+      <p class="gm-sub">New version (10 Dec), compared with the old one. Switch between them at the top.</p>
       <ol>
-        <li><b>Arms:</b> the skeleton matches ours exactly, but the mesh runs past the joints. The forearm ends 15 cm past the wrist joint and the hand starts 8 cm past it. In the T-pose the wrist joint is at x = ±0.706 m and the elbow is at ±0.463 m. Ending the forearm at the wrist and keeping the hand about 20 cm long (fingertips near ±0.90 m) shortens each arm by about 10 cm (to our reach) and puts weapons in the fist.</li>
-        <li><b>Joints:</b> every vertex follows one bone only, so elbows, knees and shoulders open little gaps when they bend. Sharing the ring of vertices at each joint 50/50 between the two bones closes them.</li>
-        <li><b>Chest:</b> the whole torso follows <code>spine_02</code>. Putting the chest on <code>spine_03</code> and the belly on <code>spine_01</code> lets the body twist in swings and runs.</li>
-        <li><b>Hands and feet:</b> there are no finger or toe weights. A modelled closed fist looks right around a handle, and the toes on <code>ball_l</code>/<code>ball_r</code> let the feet roll in the walk.</li>
-        <li><b>Bind pose:</b> keep it exactly as it is, on our T-pose skeleton. That is why every clip already plays on him.</li>
+        <li><b>Arms: fixed.</b> The forearm now ends 2 cm past the wrist joint (it was 15 cm), and the fingertips reach 0.84 m from the middle (it was 1.02 m; ours is 0.92 m). Weapons now sit in his fist, and the fastest swings move no more than on our man.</li>
+        <li><b>More shape:</b> 652 triangles (444 before), in 64 pieces (34 before). The new chest straps and the longer collar read well.</li>
+        <li><b>Reparented bones:</b> the root bone's quarter turn now sits on the pelvis, so the root is level. Every bone from the pelvis down still has our bind pose, so every clip plays as before. The page allows for the change, so nothing twists.</li>
+        <li><b>Mask and glove:</b> they work as separate items. They follow the head and the right arm of our Tabard man and woman through every clip without floating, and on your new body they stay exactly in place. The glove is weighted to the right arm only (<code>lowerarm_r</code>, <code>hand_r</code>), so we kept it as one right glove. Your body still has its own hood and right gauntlet, so on you they are off by default. On our woman, a little of her ear shows through the side of the mask, and her relaxed fingertips peek out under the fist.</li>
+        <li><b>Feet:</b> each whole shoe now follows the toe bone (<code>ball_l</code> / <code>ball_r</code>), so the heel swings up when the toes bend in a walk. Putting the heel half on <code>foot_l</code> / <code>foot_r</code> and only the toe cap on the ball bones lets the foot roll.</li>
+        <li><b>Still open (no rush):</b> every corner follows one bone only, so elbows and knees open small seams when they bend. Sharing the ring of corners at each joint 50/50 between the two bones would close them. The torso is still one piece on <code>spine_02</code>, with the collar on <code>spine_03</code>.</li>
+        <li><b>TextureMouthTest.png</b> is the same picture as before, byte for byte, and all four files embed it, so the page has nothing new to switch to. If you meant a mouth version, send that picture and we'll add a toggle for it.</li>
       </ol>
     </section>
     <p class="gm-credit">Model, texture and rig by ScottishStump, shared with his OK. Animations and weapons from our Tabard library.</p>

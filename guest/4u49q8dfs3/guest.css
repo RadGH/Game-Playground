@@ -30,6 +30,8 @@ button { font: inherit; color: inherit; }
 
 .gm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .gm-chips + .gm-chips { margin-top: 10px; }
+.gm-sub { margin: 0 0 6px; color: var(--dim); font-size: 13px; }
+.gm-chips + .gm-sub { margin-top: 10px; }
 .gm-tabs { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .gm-chip { min-height: 38px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); cursor: pointer; font-size: 14px; }
 .gm-chip.on { background: var(--chip-on); color: var(--gold-ink); border-color: var(--chip-on); font-weight: 600; }

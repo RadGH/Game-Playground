@@ -8,7 +8,8 @@
 //            karst towers, granite domes, lava ridges. Worked out on the spot wherever the ground is wanted.
 // macro + fine at full detail is the province's whole relief.
 //
-//   reliefAt(P, N, x, z, part, minWave, cut, ctx) → metres     P: province, N: noises (makeReliefNoise), ctx: { river }
+//   reliefAt(P, N, x, z, part, minWave, cut, ctx) → metres     P: province, N: noises (makeReliefNoise),
+//                                                               ctx: { river (m to the nearest channel), vf (fine relief share: 1, less on eroded valley floors) }
 //   RELIEF_KINDS   the kinds a province may use (data/provinces.json relief.kind); add one with registerRelief(kind, fn)
 import { makeNoise, worley, smooth, clamp } from './noise.js';
 
@@ -27,15 +28,15 @@ export function band(n, x, z, wave, lo, hi, gain = 0.5, oct = 12) {
   }
   return s / (tot * 0.6);
 }
-/** Ridged mountains split the same way. Each octave is weighted by the one above it (detail gathers on the crests),
+/** Ridged mountains split the same way (octaves shorter than cut scaled by fineMul). Each octave is weighted by the one above it (detail gathers on the crests),
  *  so the octaves above the band are worked out too but not added. 0..1 for the whole. */
-export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 1.9, gain = 0.43) {
+export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 1.9, gain = 0.43, cut = 0, fineMul = 1) {
   let a = 1, w = wave, s = 0, tot = 0, prev = 1;
   for (let o = 0; o < oct; o++) {
     if (w < lo) break;
     let v = 1 - Math.abs(n.n2(x / w + o * 31.7, z / w + o * 11.3));
     v = Math.pow(v, sharp);
-    if (w < hi) s += v * a * prev;
+    if (w < hi) s += v * a * prev * (w < cut ? fineMul : 1);     // octaves under cut scaled (eroded valley floors calmer)
     tot += a; prev = clamp(v * 1.7, 0, 1); a *= gain; w /= 2;
   }
   let t2 = 0, a2 = 1; for (let o = 0; o < oct; o++) { t2 += a2; a2 *= gain; }
@@ -80,12 +81,15 @@ const KINDS = {
     // a maze of slot canyons along the cell edges, walls in strata
     const wx = x + 120 * N.b.n2(x / 700, z / 700), wz = z + 120 * N.b.n2(x / 700 + 9, z / 700 - 4);
     const [c1, c2] = N.w1.f12(wx / 1100, wz / 1100), e = c2 - c1;
-    const cut1 = 1 - smooth(0.025, 0.085, e);
+    // the walls get at least ~1.5 sample spacings of width (lo): sharp up close, no saw-tooth fences further out
+    const pad = 1.5 * lo;
+    const cut1 = 1 - smooth(0.025, 0.085 + pad / 1100, e);
     // buttes and mesas standing up out of the plateau
     const [m1, , mid] = N.w2.f12(x / 520, z / 520);
-    const butte = mid < 0.3 ? 1 - smooth(0.16 + mid * 0.25, 0.2 + mid * 0.25, m1) : 0;
+    const butte = mid < 0.3 ? 1 - smooth(0.16 + mid * 0.25, 0.2 + mid * 0.25 + pad / 520, m1) : 0;
     const up = butte * (60 + 140 * mid / 0.3);
-    h += strata(up, 18) - strata(R.amp * 1.5 * cut1, 14);
+    const sh = Math.min(1, 0.18 + lo * 0.04);       // the band risers widen with the spacing too
+    h += strata(up, 18, sh) - strata(R.amp * 1.5 * cut1, 14, sh);
     return h + R.fine * band(N.c, x, z, 40, lo, 1e9, 0.55, 3);
   },
   inselbergs(P, N, x, z, part, lo, cut) {
@@ -113,11 +117,11 @@ const KINDS = {
     if (tid < 0.18) h += strata(16 * (1 - smooth(0.05, 0.14, t1)), 5, 0.3);
     return h;
   },
-  alpine(P, N, x, z, part, lo, cut) {
+  alpine(P, N, x, z, part, lo, cut, ctx) {
     const R = P.relief;
     // ridged mountains over broad glacial valley floors (the low parts of the ridged sum stay smooth)
     if (part === 'macro') return R.amp * (ridgedBand(N.a, x, z, R.wave, cut, 1e9) - 0.3);
-    return R.amp * ridgedBand(N.a, x, z, R.wave, Math.max(4, lo * 2.5), cut) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
+    return R.amp * ridgedBand(N.a, x, z, R.wave, Math.max(4, lo * 2.5), cut) * (ctx?.vf ?? 1) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
   },
   kettles(P, N, x, z, part, lo, cut) {
     const R = P.relief;

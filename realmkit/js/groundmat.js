@@ -50,8 +50,9 @@ const VS = /* glsl */`
 #include <logdepthbuf_pars_vertex>
 attribute vec2 aMorph; attribute vec4 aNormP; attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aTint; attribute vec4 aRock; attribute float aWater;
 uniform vec3 uCamPos; uniform vec2 uMorphR[16]; uniform float uWaterNear;
-varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth;
+varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth; varying float vFlat;
 void main() {
+  vFlat = aNormP.w;
   vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
   float d = distance(wp, uCamPos);
   vec2 mr = uMorphR[int(aMorph.y + 0.5)];
@@ -71,17 +72,32 @@ const FS = /* glsl */`
 precision highp sampler2DArray;
 #include <common>
 #include <logdepthbuf_pars_fragment>
-uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime;
+uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime; uniform float uDebug;
 ${AIR_GLSL}
-varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth;
+varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth; varying float vFlat;
 vec3 tex(float i, vec2 uv) { return texture(uLayers, vec3(uv, i)).rgb; }
 // a ground layer: two scales mixed (no visible tiling), normalised so from afar it is exactly its biome colour
 vec3 soil(float i, vec2 p, float detail) {
   vec3 a = tex(i, p * 0.25), b = tex(i, p * 0.043 + 0.37);
   return mix(uNorm[int(i)], (a * 0.6 + b * 0.4) * uNorm[int(i)] / max(uMean[int(i)], vec3(0.05)), detail);
 }
+// the three projections' shares. The top one fades out by the vertex flatness (the steepest edge around, not the
+// smoothed normal): on a sheer face the smoothed normal still leans up and the top projection smeared into streaks
+vec3 triW(vec3 n) {
+  vec3 w = pow(abs(n), vec3(4.0));
+  float up = smoothstep(0.45, 0.85, vFlat); w.y *= up;
+  vec2 h = pow(abs(n.xz) + 0.002, vec2(4.0)); h /= h.x + h.y;
+  w.xz += h * (1.0 - up) * 0.5;
+  return w / dot(w, vec3(1.0));
+}
+vec3 triTex(float i, vec3 p, vec3 w, float s, float o) { return tex(i, p.zy * s + o) * w.x + tex(i, p.xz * s + o) * w.y + tex(i, p.xy * s + o) * w.z; }
+// a soil layer on steep ground: the same two scales, seen from the side where it is steep
+vec3 soilSteep(float i, vec3 p, vec3 w, float detail) {
+  vec3 a = triTex(i, p, w, 0.25, 0.0), b = triTex(i, p, w, 0.043, 0.37);
+  return mix(uNorm[int(i)], (a * 0.6 + b * 0.4) * uNorm[int(i)] / max(uMean[int(i)], vec3(0.05)), detail);
+}
 vec3 rockTex(float i, vec3 p, vec3 n, float detail) {
-  vec3 w = pow(abs(n), vec3(4.0)); w /= dot(w, vec3(1.0));
+  vec3 w = triW(n);
   vec3 c = tex(i, p.zy * 0.11) * w.x + tex(i, p.xz * 0.11) * w.y + tex(i, p.xy * 0.11) * w.z;
   vec3 c2 = tex(i, p.zy * 0.021 + 0.5) * w.x + tex(i, p.xz * 0.021 + 0.5) * w.y + tex(i, p.xy * 0.021 + 0.5) * w.z;
   // strata: faint horizontal bands make cliffs read as layered rock
@@ -98,11 +114,13 @@ void main() {
   vec3 c = vec3(0.0);
   float ws[8]; ws[0] = vW0.x; ws[1] = vW0.y; ws[2] = vW0.z; ws[3] = vW0.w; ws[4] = vW1.x; ws[5] = vW1.y; ws[6] = vW1.z; ws[7] = vW1.w;
   // sharpen the blend between layers by the pictures' own brightness (grass gives way to rock in its cracks)
-  for (int i = 0; i < 5; i++) if (ws[i] > 0.004) c += ws[i] * soil(float(i), p, detail) * tint;
+  bool steepHere = vFlat < 0.85 && detail > 0.0;
+  vec3 tw = steepHere ? triW(n) : vec3(0.0, 1.0, 0.0);
+  for (int i = 0; i < 5; i++) if (ws[i] > 0.004) c += ws[i] * (steepHere ? soilSteep(float(i), vWorld, tw, detail) : soil(float(i), p, detail)) * tint;
   if (ws[5] > 0.004) c += ws[5] * rockTex(5.0, vWorld, n, detail) * rtint;
   if (ws[6] > 0.004) c += ws[6] * rockTex(6.0, vWorld, n, detail) * rtint;
   if (ws[7] > 0.004) {
-    float l = dot(tex(7.0, p * 0.17), vec3(0.33));
+    float l = dot(steepHere ? triTex(7.0, vWorld, tw, 0.17, 0.0) : tex(7.0, p * 0.17), vec3(0.33));
     vec3 snow = mix(vec3(0.97, 0.98, 1.0), vec3(0.8, 0.86, 0.95), (1.0 - l) * 0.8 * detail);
     c += ws[7] * snow;
   }
@@ -130,6 +148,7 @@ void main() {
     float glint = pow(max(dot(r, uSunDir), 0.0), 220.0) * 6.0;
     col = mix(w * (uSunCol * 0.4 + uSkyCol), mix(uSkyCol * 0.55, hazeColour(r), 0.45), fres * 0.85) + uSunCol * glint;
   }
+  if (uDebug > 0.5) col = vec3(0.55) * (uSunCol * sun + sky) * 0.35;      // ?debug=light: the light alone (no pictures)
   col = applyAir(col, vWorld);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -163,7 +182,7 @@ export async function createGroundLook({ THREE, quality = 'medium' }) {
   const uniforms = {
     uLayers: { value: tex }, uNorm: { value: norm }, uMean: { value: mean },
     uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
-    uWaterNear: { value: 1800 }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 },
+    uWaterNear: { value: 1800 }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
     uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() }, uSunCol: { value: new THREE.Color(3, 2.8, 2.5) },
     uSkyCol: { value: new THREE.Color(0.5, 0.6, 0.75) }, uGroundCol: { value: new THREE.Color(0.25, 0.22, 0.18) },
     uHazeCol: { value: new THREE.Color(0.55, 0.65, 0.8) }, uHazeSun: { value: new THREE.Color(0.5, 0.4, 0.25) },

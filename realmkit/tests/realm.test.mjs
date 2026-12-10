@@ -70,19 +70,51 @@ test('rivers never climb downstream, end at sea level, and their channel is cut 
   assert.ok(dry / checked < 0.01, `${dry} of ${checked} river points have ground above the water`);
 });
 
-test('no river is carried on a wall: its banks 40 m out are not far below its water (a gorge through a thin rim aside)', () => {
-  let n = 0, raised = 0;
+/** River points (every other one) whose banks 40 m out are both more than 25 m below the water (on a wall) or both
+ *  more than 30 m above it (in a trench). */
+function wallsAndTrenches(realm) {
+  let n = 0, raised = 0, trench = 0;
   for (const rv of realm.water.rivers) {
     if (!rv.wet) continue;
     for (let i = 1; i < rv.pts.length - 1; i += 2) {
       const p = rv.pts[i], q = rv.pts[i + 1], dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, o = p.w / 2 + 40;
       const a = realm.heightAt(p.x - dz / l * o, p.z + dx / l * o), b = realm.heightAt(p.x + dz / l * o, p.z - dx / l * o);
       if (p.y < 1) continue;            // river mouths at the sea
-      n++; if (a < p.y - 25 && b < p.y - 25) raised++;
+      n++; if (a < p.y - 25 && b < p.y - 25) raised++; if (a > p.y + 30 && b > p.y + 30) trench++;
     }
   }
-  assert.ok(raised / n < 0.03,            // known: ~2% are trenches where a drained basin's old path crosses its inner ridges (README Known)
-    `${raised} of ${n} river points stand on a wall`);
+  return { n, raised, trench };
+}
+test('no river is carried on a wall or sunk in a trench (drained basins re-routed; no valley digs under a channel)', () => {
+  // up to 3% stood on a wall on 2026-12-09; 0–0.2% since the 12-10 fixes, on several seeds
+  for (const r of [realm, generateRealm(BRIEF, 5)]) {
+    const { n, raised, trench } = wallsAndTrenches(r);
+    assert.ok(raised / n < 0.005, `seed ${r.seed}: ${raised} of ${n} river points stand on a wall`);
+    assert.ok(trench / n < 0.005, `seed ${r.seed}: ${trench} of ${n} river points run in a trench`);
+  }
+});
+
+test('erosion: the same every time, cuts the mountains, leaves cliffs, canyonlands and their steep ground alone', () => {
+  const g = realm.shape.erosionGrid, again = generateRealm(BRIEF, 11).shape.erosionGrid;
+  assert.ok(g && g.length === BRIEF.plan ** 2);
+  assert.deepEqual(Buffer.from(g.buffer), Buffer.from(again.buffer), 'same seed, same erosion (byte for byte)');
+  let deep = 0; for (const v of g) if (v < -80) deep++;
+  assert.ok(deep > 200, `only ${deep} cells cut deeper than 80 m`);
+  // nothing within ~300 m of a cliff band; canyonlands untouched (a few cells next to other lands aside)
+  const G = realm.shape.sampleMacro(BRIEF.plan), seeds = realm.L.seeds;
+  let nearCliff = 0, cutCliff = 0, canyon = 0, cutCanyon = 0;
+  for (let k = 0; k < g.length; k++) {
+    if (G.cliff[k] < 300) { nearCliff++; if (g[k] !== 0) cutCliff++; }
+    if (seeds[G.region[k]].prov === 'red-canyons') { canyon++; if (g[k] < -1) cutCanyon++; }
+  }
+  assert.equal(cutCliff, 0, `${cutCliff} of ${nearCliff} cells by a cliff changed`);
+  if (canyon) assert.ok(cutCanyon / canyon < 0.05, `${cutCanyon} of ${canyon} canyonland cells cut`);
+  // the share of steep ground (> 45°) along the escarpments does not drop (owner 2026-12-10: sharp edges stay sharp)
+  const raw = generateRealm({ ...BRIEF, erosion: false }, 11);
+  const scarps = raw.features.filter(f => f.kind === 'scarp').slice(0, 6);
+  const steep = r => { let n = 0, s = 0; for (const f of scarps) for (let z = f.z - 600; z < f.z + 600; z += 12) for (let x = f.x - 600; x < f.x + 600; x += 12) { const h = r.heightAt(x, z, 4); n++; if (Math.hypot(r.heightAt(x + 8, z, 4) - h, r.heightAt(x, z + 8, 4) - h) / 8 > 1) s++; } return s / n; };
+  const a = steep(raw), b = steep(realm);
+  assert.ok(scarps.length && b >= a - 0.002, `steep share along escarpments ${(a * 100).toFixed(1)}% → ${(b * 100).toFixed(1)}%`);
 });
 
 test('lakes hold water: the ground in a lake\'s cells is under its level', () => {

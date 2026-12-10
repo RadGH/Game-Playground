@@ -6,7 +6,8 @@
 //     position  Float32 ×3   (x − x0, height, z − z0); skirt vertices hang below every edge
 //     morph     Float32 ×2   (height of the PARENT piece's surface here − height, level): the shader slides each vertex
 //                            onto its parent's surface with distance, so a split or a merge never changes the picture
-//     normal / normalP  Int8 ×4 (xyz + 0)   this piece's normal / the parent's
+//     normal / normalP  Int8 ×4             this piece's normal (xyz + 0) / the parent's (xyz + this vertex's flatness:
+//                                            the up-share of its steepest edge, for the rock / snow / soil mapping)
 //     w0, w1    Uint8 ×4    the eight ground layer weights (js/surface.js LAYERS)
 //     tint      Uint8 ×4    soil tint (÷ 2.5) + forest canopy share
 //     rock      Uint8 ×4    rock tint (÷ 2.5) + sky openness (valleys and cliff feet darker)
@@ -87,6 +88,11 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
     morph[k * 2] = hP - h; morph[k * 2 + 1] = level;
     normal[k * 4] = n1[0] * 127; normal[k * 4 + 1] = n1[1] * 127; normal[k * 4 + 2] = n1[2] * 127;
     normalP[k * 4] = n2[0] * 127; normalP[k * 4 + 1] = n2[1] * 127; normalP[k * 4 + 2] = n2[2] * 127;
+    // flatness: the up-share of the STEEPEST of the four edges from this vertex (not the smoothed normal), so the
+    // shader never maps a sheer face from above (that stretched pictures into vertical streaks on cliffs)
+    { const c = (b + B) * G + a + B, h0 = hc[c];
+      const sl = Math.max(Math.abs(hc[c + 1] - h0), Math.abs(hc[c - 1] - h0), Math.abs(hc[c + G] - h0), Math.abs(hc[c - G] - h0)) / s;
+      normalP[k * 4 + 3] = 127 / Math.sqrt(1 + sl * sl); }
     realm.surfaceAt(x, z, h, 1 - n1[1], so);
     for (let q = 0; q < 4; q++) { w0[k * 4 + q] = q8(so.w[q]); w1[k * 4 + q] = q8(so.w[q + 4]); }
     tint[k * 4] = q8(so.tint[0] / 2.5); tint[k * 4 + 1] = q8(so.tint[1] / 2.5); tint[k * 4 + 2] = q8(so.tint[2] / 2.5); tint[k * 4 + 3] = q8(so.canopy);

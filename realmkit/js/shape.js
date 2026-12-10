@@ -16,6 +16,7 @@ import { makeNoise, subSeed, smooth, clamp, lerp } from './noise.js';
 import { PROVINCES } from './provinces.js';
 import { makeReliefNoise, reliefAt, ridgedBand, band } from './relief.js';
 import { regionLookup, newLookupOut, pairOf } from './layout.js';
+import { erodeGrid, localRelief, minFilter, makeErosionLookup } from './erosion.js';
 
 const BLEND = { soft: 1500, coast: 2600, sea: 3000, range: 2200 };
 
@@ -28,6 +29,7 @@ export function createShape(L, seed) {
   const cutFor = cell => cell * 4;
   let mass = null, mn = 0, mcell = 1, CUT = 256;
   let water = null;
+  let ero = null, erosionAt = () => 0;
   const o = newLookupOut();
 
   /** The two altitudes across one border and how far between them this point sits (0 = the other side, 1 = ours). */
@@ -163,29 +165,32 @@ export function createShape(L, seed) {
     return out;
   }
 
-  function mountains(x, z, lo, hi) {
+  function mountains(x, z, lo, hi, fineMul = 1) {
     const m = Math.max(massAt(x, z), wallMass(x, z) * 1.15);
     if (m < 1) return 0;
     // the ridges are warped so they branch into spurs and bend round, instead of running as even ripples
     const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
-    const R = ridgedBand(MN, wx, wz, 5600, lo, hi, 11, 2.0, 0.45);
+    const R = ridgedBand(MN, wx, wz, 5600, lo, hi, 11, 2.0, 0.45, CUT, fineMul);
     const base = hi >= 1e8 ? 0.3 : 0;          // the flat share belongs to the broad part
     return m * (base + 0.85 * R);
   }
 
   function macroAt(x, z) {
     look(x, z, o);
-    let h = altAt(x, z, CUT) + mountains(x, z, CUT, 1e9) + volcanoAt(x, z);
+    let h = altAt(x, z, CUT) + mountains(x, z, CUT, 1e9) + volcanoAt(x, z) + erosionAt(x, z);
     const P = provWeights(x, z);
     for (let k = 0; k < P.n; k++) h += P.w[k] * reliefAt(PROVINCES[P.prov[k]], RN, x, z, 'macro', CUT, CUT, null);
     return h;
   }
 
-  const ctx = { river: 1e9 };
+  const ctx = { river: 1e9, vf: 1 };
   function heightAt(x, z, minWave = 2) {
     look(x, z, o);
     const lo = Math.max(minWave, 2);
-    let h = altAt(x, z, lo) + mountains(x, z, Math.max(4, lo * 2.5), 1e9) + volcanoAt(x, z);      // only octaves the spacing can draw (no needles far off)
+    // eroded valleys (the cut deeper than ~20 m) lose most of the fine ridged detail: calm floors and aprons, crisp ridges
+    const e = erosionAt(x, z);
+    ctx.vf = e < -20 ? 1 - 0.55 * smooth(20, 220, -e) : 1;
+    let h = altAt(x, z, lo) + mountains(x, z, Math.max(4, lo * 2.5), 1e9, ctx.vf) + volcanoAt(x, z) + e;      // only octaves the spacing can draw (no needles far off)
     const near = water ? water.near(x, z) : null;
     ctx.river = near ? near.d - near.w : 1e9;
     const P = provWeights(x, z);
@@ -193,12 +198,45 @@ export function createShape(L, seed) {
       const pv = PROVINCES[P.prov[k]];
       h += P.w[k] * (reliefAt(pv, RN, x, z, 'macro', CUT, CUT, ctx) + reliefAt(pv, RN, x, z, 'fine', lo, CUT, ctx));
     }
-    if (water) h = water.carve(h, x, z, near);
+    if (water) h = water.carve(h, x, z, near, lo);
     return h;
   }
 
+  /** The broad shape at every plan cell centre (before erosion) and the region each cell belongs to. */
+  function sampleMacro(n) {
+    const cell = S / n, H = new Float32Array(n * n), region = new Int32Array(n * n), cliff = new Float32Array(n * n);
+    const keep = erosionAt; erosionAt = () => 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i; H[k] = macroAt((i + 0.5) * cell, (j + 0.5) * cell); region[k] = o.id[0];
+      // how far outside the nearest cliff / sea-cliff band this cell is (m; ≤ 0 inside it)
+      let c = 1e9;
+      for (let q = 1; q < o.n; q++) { const pr = pairOf(L, o.id[0], o.id[q]); if (pr && (pr.kind === 'cliff' || pr.kind === 'seacliff')) c = Math.min(c, o.b[q] - pr.width); }
+      cliff[k] = c;
+    }
+    erosionAt = keep;
+    return { H, region, cliff, n, cell };
+  }
+  /** Erode the broad shape (js/erosion.js) and keep the correction; returns it. Where it acts: local relief (mountains,
+   *  high hills) times the province's own erosion share (data/provinces.json "erosion", default 1; 0 for canyonlands,
+   *  dunes, marsh, karst, inselbergs), and never within ~1 km of a cliff or sea-cliff border: escarpments and plateau
+   *  rims keep their sheer steps (owner 2026-12-10: sharp edges are the point, rolling hills the failure). */
+  function erode(G, opts = {}) {
+    const { H, region, cliff, n, cell } = G, N = n * n;
+    const rel = localRelief(H, n, Math.max(3, Math.round(1200 / cell)));
+    const w = new Float32Array(N);
+    // the cliff share spread ~700 m by a minimum filter: the border distances jump between neighbouring cells (the
+    // nearest regions change), and no cell beside a cliff band may be cut
+    let keepOut = null;
+    if (cliff) { keepOut = new Float32Array(N); for (let k = 0; k < N; k++) keepOut[k] = smooth(500, 1400, cliff[k]); keepOut = minFilter(keepOut, n, Math.max(2, Math.round(700 / cell))); }
+    for (let k = 0; k < N; k++) { const pv = PROVINCES[seeds[region[k]].prov]; w[k] = H[k] <= 0 ? 0 : smooth(60, 520, rel[k]) * (pv.erosion ?? 1) * (keepOut ? keepOut[k] : 1); }
+    setErosionGrid(erodeGrid(H, n, cell, { weight: w, ...opts }), n);
+    return ero;
+  }
+  function setErosionGrid(g, n) { ero = g; erosionAt = g ? makeErosionLookup(g, n, S / n) : () => 0; }
+
   return {
-    buildMass, macroAt, heightAt, massAt, provWeights,
+    buildMass, sampleMacro, erode, setErosionGrid, erosionAt: (x, z) => erosionAt(x, z),
+    get erosionGrid() { return ero; }, macroAt, heightAt, massAt, provWeights,
     regionAt: (x, z, out) => look(x, z, out),
     lookup: () => o,
     setWater(W) { water = W; },

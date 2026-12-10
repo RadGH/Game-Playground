@@ -33,6 +33,7 @@ addEventListener('resize', resize); resize();
 const seed = +(params.get('seed') || store.get('seed', 1)) || 1;
 const brief = { size: +(params.get('size') || store.get('size', 32768)), regionSize: +(params.get('region') || store.get('region', 5200)), mountains: +(params.get('mountains') || store.get('mountains', 0.5)) };
 brief.plan = brief.size >= 49152 ? 768 : 512;
+if (params.get('erosion') === '0') brief.erosion = false;          // ?erosion=0: the realm without erosion (to compare)
 const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 const stagesEl = $('#stages');
 const STAGES = { layout: 'Lands and borders', mountains: 'Mountain ranges and passes', water: 'Rivers, lakes, oases', features: 'Named places' };
@@ -55,6 +56,7 @@ const namesReady = Promise.all(['languages', 'concepts', 'patterns'].map(f => fe
 
 // ---------------------------------------------------------------- the world drawn
 const look = await createGroundLook({ THREE, quality });
+if (params.get('debug') === 'light') look.uniforms.uDebug.value = 1;          // ?debug=light: the ground's light alone
 const sky = createSky({ THREE, scene });
 let hours = +(params.get('time') || store.get('time', 10.5)), haze = +store.get('haze', 1);
 sky.setTime(hours, { haze });

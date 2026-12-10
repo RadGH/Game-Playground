@@ -1,5 +1,5 @@
 {
- "_about": "Realm Kit provinces: the huge biome families a realm is made of. Each region of a realm (several km across) is one province. climate: where it fits (temp 0 cold .. 1 hot, moist 0 dry .. 1 wet). alt: base altitude in metres (the province's whole floor). relief: the shape of its ground (kinds in js/relief.js). rain: how much water it adds to rivers (desert ~0: rivers dry up). bands: Biome Kit biome by altitude above sea, lowest first ('cover' picks among several by large patches). rock: the cliff stone. river: Water Kit / Biome Kit river style per kind of stretch. features: extra things placed in it. A game adds its own with registerProvince() (js/provinces.js).",
+ "_about": "Realm Kit provinces: the huge biome families a realm is made of. Each region of a realm (several km across) is one province. climate: where it fits (temp 0 cold .. 1 hot, moist 0 dry .. 1 wet). alt: base altitude in metres (the province's whole floor). relief: the shape of its ground (kinds in js/relief.js). rain: how much water it adds to rivers (desert ~0: rivers dry up). bands: Biome Kit biome by altitude above sea, lowest first ('cover' picks among several by large patches). rock: the cliff stone. river: Water Kit / Biome Kit river style per kind of stretch. features: extra things placed in it. erosion: how much rain cuts its relief into gullies and valleys (0..1, default 1; js/erosion.js). A game adds its own with registerProvince() (js/provinces.js).",
  "provinces": {
   "green-lowlands": {
    "label": "Green lowlands",
@@ -121,6 +121,7 @@
    "lakeDepth": 10
   },
   "marshland": {
+   "erosion": 0,
    "label": "Marshland",
    "tier": 0,
    "weight": 0.8,
@@ -181,6 +182,7 @@
    "lakeDepth": 3
   },
   "dune-sea": {
+   "erosion": 0,
    "label": "Dune sea",
    "tier": 1,
    "weight": 1,
@@ -242,6 +244,7 @@
    "lakeDepth": 2
   },
   "red-canyons": {
+   "erosion": 0,
    "label": "Red rock canyons",
    "tier": 2,
    "weight": 1,
@@ -304,6 +307,7 @@
    "lakeDepth": 4
   },
   "savanna": {
+   "erosion": 0,
    "label": "Savanna",
    "tier": 1,
    "weight": 1,
@@ -367,6 +371,7 @@
    "lakeDepth": 3
   },
   "high-plateau": {
+   "erosion": 0.3,
    "label": "High plateau",
    "tier": 3,
    "weight": 0.9,
@@ -608,6 +613,7 @@
    "lakeDepth": 24
   },
   "jungle": {
+   "erosion": 0,
    "label": "Karst jungle",
    "tier": 0,
    "weight": 0.8,
@@ -787,6 +793,7 @@
    "lakeDepth": 6
   },
   "ocean": {
+   "erosion": 0,
    "label": "Open sea",
    "tier": -1,
    "weight": 0,

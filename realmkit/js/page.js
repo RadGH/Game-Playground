@@ -15,6 +15,10 @@ import { createShadows } from './shadows.js';
 import { createDetail } from './detail3d.js';
 import { createWind } from '../../treekit/js/kit.js';
 import { GC_GROUND_GLSL } from '../../biomekit/js/kit.js';
+import { createLagMeter } from '../../shared/lagmeter.js';
+import { setLagMeter } from './lagnote.js';
+import { createShaderWarm } from './warm.js';
+import { account } from '../../shared/rgs-account.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -28,6 +32,11 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low',
 // phones (Low) draw at 1.5 pixels a point: at 1 the ground was blurry on a 3× iPhone screen (owner 2026-12-10)
 renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' || coarse ? 1.5 : 1));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+// the lag recorder (owner 2026-12-10: "sometimes … freezes for 5-10 seconds and snaps back"): always on, cheap; every stall
+// keeps what happened in it (shader compiles, uploads, memory, worker replies, tree bakes, near water steps…)
+let camRef = null;
+const lag = createLagMeter({ play: { me: () => camRef && { x: camRef.position.x, z: camRef.position.z } }, settings: { quality } }, { renderer });
+lag.t0 = performance.now(); setLagMeter(lag);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 250000);
@@ -112,9 +121,10 @@ if (detail) await detail.warm(camera);
 let hero = null, heroLoading = null;
 function loadHero() {
   heroLoading ||= import('../../planetkit/js/hero.js').then(async m => {
+    lag.note('traveller made');
     const h = m.createHero({ THREE, scene, quality: quality === 'high' ? 'medium' : 'low' });
     if (shadows.on) h.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    await h.ready; await h.warm(renderer, camera, scene); hero = h; return h;
+    await h.ready; await h.warm(renderer, camera, scene); h.group.visible = ctl.mode === 'walk'; hero = h; return h;
   }).catch(e => { console.warn('realmkit hero', e); });
   return heroLoading;
 }
@@ -122,6 +132,7 @@ function loadHero() {
 // ---------------------------------------------------------------- UI
 const views = [...document.querySelectorAll('[data-view]')];
 function setView(mode, at) {
+  lag.note('view ' + mode);
   if (mode === 'walk' && !at) { const p = ctl.pick(0, ctl.mode === 'top' ? 0 : -0.2); at = p ? [p[0], p[2]] : [camera.position.x, camera.position.z]; }
   ctl.setMode(mode, at);
   input.setMode(mode);
@@ -277,10 +288,15 @@ for (const b of document.querySelectorAll('[data-q]')) {
 updateHint();
 
 // ---------------------------------------------------------------- the frame
-let lastT = performance.now(), fps = 60, settledOnce = false, frameN = 0;
+let lastT = performance.now(), fps = 60, settledOnce = false, frameN = 0, warming = false;
+const warm = createShaderWarm({ renderer, scene, camera });
+const WARM = params.get('warm') !== '0';            // ?warm=0: without the warm-up and the guard (before / after)
 const you = $('#map-you');
+// each part of the frame timed; a slow one is marked in the lag record
+const timed = (name, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; if (d > 8) lag.note(name + ' ' + Math.round(d) + ' ms'); };
 function frame(t) {
   requestAnimationFrame(frame);
+  lag.begin(t); camRef = camera;
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; frameN++;
   fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
   const inp = input.read(ctl.mode);
@@ -295,15 +311,26 @@ function frame(t) {
   }
   camera.updateMatrixWorld();
   sky.update(camera);
-  shadows.update(camera);
+  timed('shadows', () => shadows.update(camera));
   look.update(camera, sky.env);
-  ground.update(camera);
-  waterNear.update(camera, t / 1000, sky.env);
+  timed('ground', () => ground.update(camera));
+  timed('near water', () => waterNear.update(camera, t / 1000, sky.env));
   wind.update(dt);
-  trees.update(camera, dt, sky.env);
-  detail?.update(camera, hero && ctl.mode === 'walk' ? hero.group.position : null);
+  timed('trees', () => trees.update(camera, dt, sky.env));
+  timed('detail', () => detail?.update(camera, hero && ctl.mode === 'walk' ? hero.group.position : null));
+  lag.mid();
+  if (warm && WARM) warm.guard();             // a mesh with shaders not built yet waits out of the picture (no mid-frame build)
   renderer.render(scene, camera);
-  if (!settledOnce && ground.settled && frameN > 10) { settledOnce = true; markStage('ground'); $('#loading').classList.add('done'); document.body.dataset.ready = '1'; }
+  lag.end();
+  if (!settledOnce && !warming && ground.settled && frameN > 10) {
+    // every material in view now, in its screen and shadow forms, built behind the loading screen
+    warming = true; markStage('ground');
+    // (the traveller too: made behind the loading screen, not on the first walk — its shaders were a ~0.4 s stall)
+    Promise.all(WARM ? [warm.all(), loadHero()] : [{ materials: 0, ms: 0 }]).then(([r]) => {
+      settledOnce = true; readyAt = performance.now(); lag.note('shaders warmed ' + r.materials + ' (' + r.ms + ' ms)');
+      $('#loading').classList.add('done'); document.body.dataset.ready = '1';
+    });
+  }
   if (frameN % 15 === 0) {
     if (!panel.hidden) {
       you.style.left = (camera.position.x / realm.size * 100) + '%'; you.style.top = (camera.position.z / realm.size * 100) + '%';
@@ -312,5 +339,43 @@ function frame(t) {
     }
   }
 }
+// ---------------------------------------------------------------- lag reports (Look tab + a toast after a long freeze)
+// Posted like the guest page's feedback: games.radgh.com /api/report/general, page 'realmkit', kind 'lag'; no account needed.
+const lagView = () => ({ view: ctl.mode, at: [Math.round(camera.position.x), Math.round(camera.position.y), Math.round(camera.position.z)], seed: realm.seed ?? params.get('seed'), size: realm.size, quality, ua: navigator.userAgent, screen: [innerWidth, innerHeight], from: location.pathname + location.search });
+async function sendLag(text) {
+  const body = { page: 'realmkit', kind: 'lag', text: text || '(lag report)', state: lagView(), ...lag.report() };
+  try { const r = await account.call('/report/general', { method: 'POST', body }); window.realmkit.lagSent = { id: r?.id ?? null, body }; return true; }
+  catch (x) { window.realmkit.lagSent = { error: x?.message || String(x), body }; return false; }
+}
+function drawLagSummary() {
+  const S = lag.summary(), st = S.stalls;
+  $('#lag-sum').textContent = `Last ${S.seconds} s: ${S.fps ?? '–'} frames a second, ${st.total} stall${st.total === 1 ? '' : 's'} (50 ms+), ${st.over250} over a quarter second, worst ${S.frameMs.worst ?? '–'} ms.`;
+}
+$('#lag-send').addEventListener('click', async e => {
+  const b = e.currentTarget, msg = $('#lag-msg'); b.disabled = true; msg.textContent = 'Sending…';
+  const ok = await sendLag($('#lag-text').value.trim());
+  msg.textContent = ok ? 'Thank you, your lag report was sent.' : 'Could not send it just now. Try again in a minute.';
+  if (ok) $('#lag-text').value = '';
+  b.disabled = false;
+});
+for (const t of document.querySelectorAll('[data-tab="look"]')) t.addEventListener('click', drawLagSummary);
+setInterval(() => { if (!panel.hidden) drawLagSummary(); }, 2000);
+const toast = $('#lag-toast');
+let toastQuiet = 0, toastTimer = 0, readyAt = 0;
+lag.onStall = row => {
+  // (not in the first seconds after the loading screen: the first full pictures upload then, recorded but not offered)
+  if (row.ms < 1000 || !settledOnce || performance.now() < toastQuiet || performance.now() - readyAt < 4000) return;
+  toastQuiet = performance.now() + 60000;
+  toast.querySelector('span').textContent = `That was a ${(row.ms / 1000).toFixed(1)} s freeze. Send a lag report so it can be fixed?`;
+  toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 15000);
+};
+toast.querySelector('[data-no]').addEventListener('click', () => { toast.hidden = true; toastQuiet = performance.now() + 300000; });
+toast.querySelector('[data-send]').addEventListener('click', async e => {
+  const b = e.currentTarget, sp = toast.querySelector('span'); b.disabled = true; sp.textContent = 'Sending…';
+  const ok = await sendLag('(from the freeze toast)');
+  sp.textContent = ok ? 'Thank you, sent.' : 'Could not send it just now. The Realm panel (Look) can try again.';
+  b.disabled = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+});
+
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

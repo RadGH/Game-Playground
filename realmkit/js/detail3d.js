@@ -15,6 +15,7 @@
 // as grass. Rocks: one instanced draw per kind × look × stone; each shrinks into the ground over the outer 30 % of its
 // reach (small things 50–90 m, stones 90–150 m, boulders 170–240 m — never past where the ground starts to slide to a
 // coarser piece). Low (phones): the Biome Kit's lighter cover layers and half the small things (js/detail.js).
+import { note } from './lagnote.js';
 import { DETAIL_TILE, ITEM, PROP_KINDS, STONES, COVER_MIXES } from './detail.js';
 
 const Q = {
@@ -198,7 +199,7 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     }
     if (deferred) dirty = true;
     stats.drawn = n; stats.meshes = [...meshes.values()].filter(M => M.mesh.count).length;
-    const ms = performance.now() - t0; stats.rebuildMs = ms; stats.worstMs = Math.max(stats.worstMs, ms);
+    const ms = performance.now() - t0; if (ms > 4) note('detail rebuild ' + Math.round(ms) + ' ms'); stats.rebuildMs = ms; stats.worstMs = Math.max(stats.worstMs, ms);
   }
 
   // ------------------------------------------------------------ tiles from the workers

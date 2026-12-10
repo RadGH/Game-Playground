@@ -58,11 +58,20 @@
         <label class="rk-field"><span>Haze</span><input id="haze" type="range" min="0" max="3" step="0.05" value="1"><output id="haze-out">1.0×</output></label>
         <div class="rk-field"><span>Quality</span><div class="rk-seg" id="quality"><button type="button" data-q="low">Low</button><button type="button" data-q="medium">Medium</button><button type="button" data-q="high">High</button></div></div>
         <dl class="rk-stats" id="perf"></dl>
+        <div class="rk-lag" id="lag">
+          <h3>Freezes</h3>
+          <p class="rk-note" id="lag-sum">The lag recorder keeps the last two minutes.</p>
+          <label class="rk-lag-label" for="lag-text">What were you doing when it froze? (optional)</label>
+          <textarea id="lag-text" rows="2" maxlength="2000" placeholder="Flying fast over the mountains, switching to walk…"></textarea>
+          <button type="button" class="rk-send" id="lag-send">Send a lag report</button>
+          <p class="rk-note" id="lag-msg" role="status"></p>
+        </div>
       </section>
     </div>
   </aside>
 
   <div class="rk-hint" id="hint"></div>
+  <div class="rk-toast" id="lag-toast" role="status" hidden><span></span><button type="button" data-send>Send a lag report</button><button type="button" data-no>No thanks</button></div>
   <div class="rk-loading" id="loading"><div><b>Making the realm</b><ol id="stages"></ol></div></div>
   <script type="module" src="js/page.js"></script>
 </body>

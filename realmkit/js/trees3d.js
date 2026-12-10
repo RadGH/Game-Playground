@@ -19,6 +19,7 @@
 //   trees.colliders(x, z, r) → [[x, z, radius]]   the trunks near a point (the walker steps round them)
 import { AIR_GLSL } from './groundmat.js';
 import { isShrub } from './plant.js';
+import { note } from './lagnote.js';
 
 const TILE = 128;
 /** The drawn ground under a tree at distance d (its offsets at 4 / 8 / 16 / 32 m spacing in aDrawn), slid between levels
@@ -154,6 +155,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     renderer.setRenderTarget(prevT); renderer.setClearColor(prevC, prevA); target.scissorTest = false;
   }
   function bake(K) {
+    note('tree picture bake ' + K.id);
     if (baked >= MAXK) { K.imp = -2; return; }
     const S = shapeOf(K);
     const box = new THREE.Box3();

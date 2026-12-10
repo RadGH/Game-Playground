@@ -6,7 +6,11 @@
 //   LAYERS                             the eight ground pictures, in shader order
 //   createSurface(realm) → surfaceAt(x, z, h, steep, out)   steep = 1 − normal.y (0 flat … 1 vertical)
 //      out: { w: Float32Array(8) layer weights, tint [r, g, b] (soil layers), rock [r, g, b], canopy 0..1,
-//             water (surface height, or -1e4 for none), biome (id), prov (province id), trees (per hectare) }
+//             water (surface height, or -1e4 for none), biome (id), prov (province id), trees (per hectare),
+//             wf: Float32Array(8) the weights BEFORE the slope rules (no rock for steepness, snow as if flat),
+//             r0 (where steep rock starts, 1 − normal.y), sand (share of that rock that is sandstone) }
+//      R3 (2026-12-10): the ground shader takes wf + r0 + sand and applies the slope rules PER PIXEL (js/groundmat.js),
+//      so a stretched cliff triangle can no longer smear grass down the face or rock onto the ledge above.
 import { loadJSON, PROVINCES, bandBiome } from './provinces.js';
 import { makeNoise, subSeed, smooth, clamp } from './noise.js';
 import { oasisShore } from './water.js';
@@ -68,7 +72,7 @@ export function createSurface(realm) {
 
   const lakeIn = (x, z) => { const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null; const id = g.lake[j * g.n + i]; return id >= 0 ? water.lakes[id] : null; };
   return function surfaceAt(x, z, h, steep, out) {
-    const w = out.w; w.fill(0);
+    const w = out.w; w.fill(0); const wf = out.wf; wf.fill(0); let r0a = 0, sanda = 0;
     shape.regionAt(x, z, shape.lookup());
     const P = shape.provWeights(x, z, pw);
     const nr = water.near(x, z);
@@ -116,6 +120,9 @@ export function createSurface(realm) {
       const rock = smooth(r0, r0 + 0.14, steep + 0.05 * nz.n2(x / 25, z / 25));
       const sl = pv.snowline + 140 * nz.fbm(x / 700, z / 700, 2);
       const snow = smooth(sl - 60, sl + 90, h) * (1 - smooth(0.26, 0.48, steep + 0.08 * nz.n2(x / 70, z / 70))) + (G.surface === 'snow' ? 0.6 : 0);
+      const snF = clamp(smooth(sl - 60, sl + 90, h) + (G.surface === 'snow' ? 0.6 : 0), 0, 1);
+      for (let i = 0; i < 8; i++) wf[i] += pk * tmp[i] * (1 - snF);   // tmp is still the biome's own mix here
+      wf[7] += pk * snF; r0a += pk * r0; if (rl === 5) sanda += pk;
       for (let i = 0; i < 8; i++) tmp[i] *= 1 - rock;
       tmp[rl] += rock;
       const sn = clamp(snow, 0, 1);
@@ -126,6 +133,7 @@ export function createSurface(realm) {
       trees += pk * dens;
       canopy += pk * clamp(dens / 70, 0, 1);
     }
+    out.r0 = r0a; out.sand = sanda;
     out.tint[0] = tr; out.tint[1] = tg; out.tint[2] = tb;
     out.rock[0] = rr; out.rock[1] = rg; out.rock[2] = rb;
     // forests come in stands with clearings: the far canopy and the planting share this
@@ -141,4 +149,4 @@ function isSeaSide(L, x, z) {
   const S = L.size, E = L.brief.edges;
   return (x < 0 && E.west === 'sea') || (x > S && E.east === 'sea') || (z < 0 && E.north === 'sea') || (z > S && E.south === 'sea');
 }
-export const newSurfaceOut = () => ({ w: new Float32Array(8), tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, biome: '', prov: '', trees: 0 });
+export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, biome: '', prov: '', trees: 0 });

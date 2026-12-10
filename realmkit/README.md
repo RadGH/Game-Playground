@@ -2,18 +2,22 @@
 
 **Status:** experiment, round 1 (2026-12-09) + terrain round S1 (2026-12-10: erosion, sun shadows, rivers never on a
 wall, no saw-tooth cliffs, the near water built a little a frame) + big rivers S2 (2026-12-10: widths by flow, trunk
-rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers") + ground detail S2b (2026-12-10: the Biome Kit's painted grass and flowers, rocks in each province's own stone, small props and shrubs near the camera, a sharper ground picture; see "Ground detail") + the owner's look fixes S2c (2026-12-10: far ground keeps its height, no trenches or curtains, clean cliff faces, trees on the drawn ground with top views and a per-tree cross-fade, natural oases, smooth shores, rivers off the grid; see "Owner look fixes"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers") + ground detail S2b (2026-12-10: the Biome Kit's painted grass and flowers, rocks in each province's own stone, small props and shrubs near the camera, a sharper ground picture; see "Ground detail") + the owner's look fixes S2c (2026-12-10: far ground keeps its height, no trenches or curtains, clean cliff faces, trees on the drawn ground with top views and a per-tree cross-fade, natural oases, smooth shores, rivers off the grid; see "Owner look fixes") + crisp ground R3 and tree colours / spacing T1 (2026-12-10: the slope rules per pixel, height
+blend, no visible tiling, 1024 px painted soils; no black in the trees, trees spaced by crown size; see "Crisp ground")
++ freezes (2026-12-10: a lag recorder with "Send a lag report", shaders built behind the loading screen and kept; see
+"Freezes"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~2.4 s (64 km: ~5.5 s), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-30 Node tests (17 + 6 ground detail + 7 look fixes); desktop and phone-sized browser checks with 0 console errors.
+36 Node tests (17 + 6 ground detail + 7 look fixes + 3 R3 + 3 T1); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; size `?size=65536`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
 `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
-compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone).
+compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
+before / after for freezes).
 **Next:** the owner flies a few seeds and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the near water's
-edges and the harbour bed, rounded cliff tops and feet, smeared soil on cliffs); the world-first redesign (W1).
+edges and the harbour bed, rounded cliff tops and feet); the world-first redesign (W1).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
 
@@ -233,16 +237,82 @@ phone-sized ×4 slower 0 missing, 4 over 50 ms (live: 5); frame time over the sa
 phone-sized 0 console errors. Before / after pictures of the owner's spots: `node realmkit/tools/s2c-shots.mjs`
 (`BASE=` the live page for "before") → `test-results/realmkit/s2c/`.
 
+## Crisp ground (R3) and tree colours / spacing (T1), 2026-12-10
+
+Owner: *"The ground texture is incredibly fuzzy everywhere"*, *"grass and dirt textures are just blurry and bad"*, on
+cliffs *"textures spill between triangles"*; and, as a painter, *"our trees are too dark … they literally use black in
+the textures … Black is bad. Dark colors should still be colors"*, *"big trees spawn too close to each other"*.
+
+- **Slope rules per pixel** (`js/surface.js` `wf` / `r0` / `sand`, `js/nodebuild.js` `rule`, `js/groundmat.js`): a
+  ground piece carries the layer weights BEFORE the slope rules, plus where steep rock starts and how much of it is
+  sandstone. The shader works out rock (and snow sliding off) from each pixel's own slope (the triangle's real face,
+  softened 30 % toward the smooth normal, with a little noise), so a long stretched cliff triangle no longer smears grass
+  down the face or rock onto the ledge above. The vertices' own rock share is added past its middle, so the half-wall
+  triangles at a cliff's foot turn rock along a wobbly line instead of grass climbing the wall in teeth.
+  `surfaceAt`'s own `w` (with the slope rules) is unchanged: grass, rocks, trees and the map still use it.
+- **Height blend:** each layer's brightness is its height; where layers meet, the taller wins inside a narrow band
+  (6 % near, widening to 50 % by ~900 m, where the pictures are averaged anyway). Grass fills the gaps between stones.
+- **No visible tiling:** the main scale is read twice with offsets picked by a smooth noise and blended by their own
+  contrast (after Inigo Quilez's "texture repetition"); every read uses explicit gradients (`textureGrad`), so reads
+  inside "is this layer here" branches are safe. The big scale is now a gentle **colour** drift (hundreds of metres),
+  not a second copy of the picture.
+- **Rock:** three projections weighted by the pixel's slope normal (sharpened), lit with its own relief: the picture's
+  brightness read at two texture-space offsets along the main projection (Medium / High, fading out 30–120 m). A bump
+  from screen derivatives of the picture came out as 2 × 2 pixel noise. The only derivatives left are the world
+  position's, taken once in uniform control flow and guarded (the earlier attempt's black dotted seams).
+- **New soil paintings:** grass, forest floor, dirt, sand and marsh mud are 1024 px paintings (Codex, free:
+  `tools/codex-ground.mjs`, `data/ground-textures.json`, made seamless with no black by `tools/ground-textures.py`
+  → `textures/ground_*.webp`); the soft 512 px Oathwild pictures were the "blurry and bad" ones. Each is normalised to
+  its biome colour mostly by brightness (a vivid painting divided channel by channel blew its faint blue into teal
+  speckles). Low (phones): a 512 px array, one read per scale, no bump, no fine grain (`GROUND_LOW`).
+- **Trees (T1):** Tree Kit's colour pass (treekit README "Colours (T1)"): no black, darks as deep hued colours, colour
+  padded into the leaf edges. The far pictures are baked from the same trees at load, so they follow (same S2c light
+  match, same cross-fade). **Spacing by crown size** (`js/plant.js`): biggest first, a tree stands only where no
+  standing crown is closer than `CROWN_GAP` (0.55) × the sum of the two crown radii (Tree Kit crown ÷ height); run
+  over a 33 m margin so neighbouring tiles agree. A thick taiga keeps ~96 trees a 128 m tile (was ~138, some inside
+  each other); giants keep their room. Planting a tile costs ~2× (the margin), in the workers.
+
+Numbers (2026-12-10, this PC, seed 1): frame time at the five R3 spots 7.6–10.9 ms desktop before, 8.5–11.1 after;
+phone-sized Low 8.3–11 ms; `tools/flight.mjs` 0 frames with missing ground (desktop 3 over 50 ms, as before; phone ×4
+3). Pictures: `node realmkit/tools/r3-shots.mjs` (`TAG=before|after`, `PHONE=1`, `QUERY=&detail=0` for the bare ground)
+→ `test-results/realmkit/r3/` (valley floor under a red cliff, cliff close-up, meadow on foot, forest from a low
+flight, tree lineup near + far).
+
+## Freezes: the lag recorder and shaders built ahead (2026-12-10)
+
+Owner: *"Sometimes the realm kit when flying around or zooming in freezes for 5-10 seconds and snaps back to smooth FPS.
+How can we identify that?"*
+
+- **The lag recorder** (`shared/lagmeter.js`, moved from Oathwild; Oathwild and Deepmark use the same file): always on,
+  the last two minutes of frame times and every stall with what happened in it (shaders built, uploads, memory, draw
+  calls, time outside our code, Chrome's long scripts) and Realm Kit's own marks (`js/lagnote.js` `note()`): ground
+  pieces, worker replies, near water steps and swaps, tree picture bakes, detail rebuilds, far shadow redraws, any frame
+  part over 8 ms, view switches, shaders held. **Realm → Look → Freezes**: a summary and **Send a lag report** (posted
+  like the guest page's feedback: games.radgh.com `/api/report/general`, page `realmkit`, kind `lag`; no account).
+  After any freeze over 1 s a toast offers to send it (not in the first 4 s after loading; at most once a minute).
+- **Shaders built ahead** (`js/warm.js`): everything in view while the loading screen is up is built in its screen and
+  shadow forms (`shared/shader-warm.js`), and the traveller is made then too (its first walk was a ~1 s stop). A mesh
+  whose shaders are new waits out of the picture (its layers emptied) while they build, so a new species or rock
+  appears a few frames late instead of freezing the page. Built programs are **kept**: three.js deletes a program when
+  its last material is disposed, and the near water disposed its old bodies before the new ones were drawn, so every
+  window rebuild built the water shaders again.
+- **Measured** (`node realmkit/tools/lag-flight.mjs`: a fresh page, then six places, each flown, zoomed out and in on
+  the map view, walked, flown up; `?warm=0` = before): desktop stalls 22 → 14, over 250 ms 7 → 2, over 1 s 1 → 0,
+  shaders built inside stalls 19 → 1, worst 1113 → 509 ms; phone-sized 18 → 9, 6 → 4, 0 → 0, 13 → 1, worst 974 →
+  324 ms. `REPORT=1` also sends the report to a stub (checked: page realmkit, kind lag, ~34 kB).
+- Left: one tree-picture bake builds its shaders mid-frame (~150 ms, the bake's own light setup); "outside" stalls of
+  200–500 ms around ground pieces and worker replies (uploads / the browser's own work). A real iPhone report will say
+  whether its 5–10 s freezes are gone.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
   (~4–13 ms a piece), one shared index buffer and one material. Each vertex carries its parent's height and normal, and
   slides onto the parent's surface with distance, so a split or merge never changes the picture; skirts hide hairline
   gaps. A piece splits only when all four children are built. Logarithmic depth (2 m to 100+ km in one frame).
-- **Ground look** (`js/groundmat.js`): eight painted ground pictures (Oathwild grass, forest floor, dirt, sand, marsh;
-  Biome Kit sandstone and granite; snow) in one texture array, two scales mixed, each normalised so from afar it is
-  exactly its biome's colour; rock, snow and soil on steep ground seen from the side (the top-down projection is
-  dropped by each vertex's steepest edge, not the smoothed normal, so nothing smears down a cliff); forest canopy painted in past the far trees; far water
+- **Ground look** (`js/groundmat.js`): eight painted ground pictures (Realm Kit's own 1024 px grass, forest floor, dirt,
+  sand, marsh; Biome Kit sandstone and granite; snow) in one texture array, each normalised so from afar it is exactly
+  its biome's colour; the slope rules, height blend, no-tile reads and rock bump per pixel ("Crisp ground" above); forest canopy painted in past the far trees; far water
   (lakes, sea) and a picture of every river so rivers read to the horizon; sun + sky light with valleys darker; haze by
   height and distance, bluer far away (`AIR_GLSL`, shared with the sky and the far trees).
 - **Sun shadows** (`js/shadows.js`, Medium / High; off on Low and phones): two cascades following the camera — near
@@ -264,6 +334,12 @@ phone-sized 0 console errors. Before / after pictures of the owner's spots: `nod
 
 ## Tools and tests
 
+- `node --test realmkit/tests/r3.test.mjs` — 3 checks (R3): pieces carry the weights before the slope rules (no slope
+  rock on a red canyon wall's vertices, the rule numbers match surfaceAt), the per-pixel rule reproduces surfaceAt away
+  from its band, the soils are the 1024 px paintings. `node --test realmkit/tests/t1.test.mjs` — 3 checks (T1): no two
+  trees closer than their crowns allow (inside tiles and across edges, a temperate wood and a thick taiga), giants
+  still grow and a thick wood keeps ~96 trees a tile, the same tile plants the same trees.
+- `node realmkit/tools/r3-shots.mjs`, `node realmkit/tools/lag-flight.mjs` — see "Crisp ground" and "Freezes".
 - `node --test realmkit/tests/s2c.test.mjs` — 7 checks (S2c): washes follow the land, the far ground keeps its height
   (mean gap at 8 / 32 m, red canyon rims), the lattice prefilter shared by the pieces and the walked ground, rivers off
   the grid, oases not circles, trees know the drawn ground, far shores found inside the triangles.
@@ -306,7 +382,7 @@ phone-sized 0 console errors. Before / after pictures of the owner's spots: `nod
   under 500–830 m ground for ~1 km) — a hydrology question for the world-first redesign; the near water's own edges (the
   receding "wall of water" with a lid, gaps between a river and its lake, a dry bed while the river loads, a land line at
   a mouth, the straight light line on the sea at the near-water window, the harbour bed's ridges) wait for the water
-  redesign; cliffs are clean faces but not yet rounded at the top and foot; grass and dirt still smear down steep faces;
+  redesign; cliffs are clean faces but not yet rounded at the top and foot (grass and dirt no longer smear down them: R3);
   far pictures are lit by a matched formula, not baked normals; the round white patch in the start view's valley.
 
 - Ground detail: the Water Kit's harbour basins and widened channels reach past what `realm.waterAt` calls water, so a
@@ -345,6 +421,8 @@ phone-sized 0 console errors. Before / after pictures of the owner's spots: `nod
 | `js/realm.js` | `generateRealm`, `realmFromData`, `groundAt` |
 | `js/nodebuild.js`, `js/lod.js`, `js/terrain3d.js` | ground pieces, their choice, their meshes |
 | `js/groundmat.js`, `js/sky.js` | the ground's look, the air, the sky and sun |
+| `textures/ground_*.webp`, `data/ground-textures.json`, `tools/codex-ground.mjs`, `tools/ground-textures.py` | the soil paintings and how they were made (R3) |
+| `js/lagnote.js`, `js/warm.js` | marks for the lag recorder; shaders built ahead, new ones held, built ones kept |
 | `js/erosion.js` | stream-power erosion + scree aprons on the plan grid; the smooth correction lookup |
 | `js/shadows.js` | the sun's two shadow cascades |
 | `js/water3d.js`, `js/plant.js`, `js/trees3d.js` | near water + waterfalls; planting; trees near and far |
@@ -354,6 +432,11 @@ phone-sized 0 console errors. Before / after pictures of the owner's spots: `nod
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 
 ## History
+
+- **R3 + T1 + freezes (2026-12-10, Claude helper)** — the ground's slope rules per pixel, height blend, no-tile reads,
+  colour drift, triplanar rock with its own bump, 1024 px soil paintings; Tree Kit's colour pass (no black) and trees
+  spaced by crown size; the lag recorder with lag reports and a freeze toast, shaders built behind the loading screen,
+  new ones held out of the picture, built ones kept (the near water rebuilt its shaders on every window).
 
 - **S2c owner look fixes (2026-12-10, Claude helper)** — channels follow the land (no trenches, no curtains), the far
   ground keeps its height (ridged averages, rim-keeping canyon walls), a shared lattice prefilter (clean faces), trees on

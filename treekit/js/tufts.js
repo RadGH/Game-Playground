@@ -27,7 +27,7 @@
 import * as THREE from 'three';
 import { LEAVES } from './species.js';
 import { paintKind } from './leafpaint.js';
-import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
+import { gradedTexture } from './graded.js';             // T1: no black, lifted, colour padded into the transparent edges
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -46,20 +46,17 @@ let atlasCache = null;
 export function tuftAtlas() {
   if (atlasCache) return atlasCache;
   let rows = 2;
-  let cv = document.createElement('canvas'); cv.width = COLS * CELL; cv.height = rows * CELL;
+  let cv = document.createElement('canvas'); cv.width = COLS * CELL; cv.height = rows * CELL; cv.getContext('2d', { willReadFrequently: true });
   const slots = new Map(), users = new Set();
   const grid = { value: new THREE.Vector3(COLS, rows, 3 / CELL) };   // columns, rows, padding (in cells)
-  const mk = c => {
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-    return markPainted(t);
-  };
-  const A = { grid, canvas: cv, texture: mk(cv), get cellSize() { return CELL; } };
+  // the painting stays on the canvas; the texture is its graded copy (js/graded.js; T1 2026-12-10)
+  const GT = gradedTexture(cv, 'leaf', { pad: 8, cell: CELL });
+  const A = { grid, canvas: cv, texture: GT.texture, get cellSize() { return CELL; } };
   function grow() {
-    const nc = document.createElement('canvas'); nc.width = cv.width; nc.height = cv.height * 2;
+    const nc = document.createElement('canvas'); nc.width = cv.width; nc.height = cv.height * 2; nc.getContext('2d', { willReadFrequently: true });
     nc.getContext('2d').drawImage(cv, 0, 0);
     cv = nc; rows *= 2; A.canvas = cv; grid.value.y = rows;
-    const old = A.texture; A.texture = mk(cv);
+    const old = A.texture; A.texture = GT.resize(cv);
     for (const m of users) { if (m.map === old) m.map = A.texture; if (m.emissiveMap === old) m.emissiveMap = A.texture; }
     old.dispose();
   }
@@ -72,7 +69,7 @@ export function tuftAtlas() {
       slots.set(kind, i);
       const g = cv.getContext('2d'), row = Math.floor(i / 2), c0 = (i % 2) * LOOKS;
       for (let k = 0; k < LOOKS; k++) paintKind(g, (c0 + k) * CELL, row * CELL, CELL, LEAVES.tufts[kind], k);
-      A.texture.needsUpdate = true;
+      GT.update([c0 * CELL, row * CELL, LOOKS * CELL, CELL]);
     }
     return { col: (i % 2) * LOOKS + (((look % LOOKS) + LOOKS) % LOOKS), row: Math.floor(i / 2) };
   };

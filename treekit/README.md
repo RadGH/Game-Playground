@@ -11,6 +11,8 @@ rain that gusts with the wind, splashes, mist, wet ground, puddles with reflecti
 **2026-12-01: the Biome Kit drives it** — `biomekit/js/weather-scene.js` sets this wind, snow, wetness and the new dry
 leaves (`wind.setDry`, drought / heatwave) from one Biome Kit weather state; three new kinds named here too: `windy`,
 `heatwave`, `drought` (biomekit README "Weather").
+**T1 (2026-12-10): no black, brighter** — every leaf, needle, frond and bark picture goes through one colour pass
+(darks are deep hued colours, the whole picture lifted, colour padded into the transparent leaf edges); see "Colours (T1)".
 **Play:** http://localhost:8401/treekit/ (dev; on a phone http://192.168.1.111:8401/treekit/) — views One tree · Species ·
 Forest in the wind · **Matrix** · **Biomes**. The example of using it in a game: http://localhost:8401/treekit/example.html ·
 with the live channel: `node treekit/tools/live.mjs`, then http://localhost:8670/treekit/.
@@ -260,9 +262,39 @@ tufts, grass and crop sheaves read it; `window.__owWind` for tests; `?wind=storm
 view should be handed it (`createWeatherView(view, { wind })` or `weatherView.setWind(wind)`) — it then calls
 `setFromWeather` and its rain leans with it.
 
+## Colours (T1, 2026-12-10)
+
+Owner, a painter: *"I personally feel like our trees are too dark. Not just dark, but they literally use black in the
+textures which as an artist and painter myself is a no-go. Black is bad. Dark colors should still be colors... I also
+think brighter trees will simply look prettier."*
+
+- **One repeatable pass** (`js/grade.js`, pure, Node-tested) instead of retouching each painter: a **value floor** (no
+  texel's brightest channel under 0.24 for leaves, 0.2 bark, 0.22 birch, 0.2 dead wood), a **lift** (darks raised most,
+  lights barely), and **shadows that take a hue**: the darker a texel, the more it turns toward the profile's shadow hue
+  and the more colour it keeps (leaves → blue-green, bark → warm brown / plum, birch lenticels → plum grey, dead wood →
+  cool violet brown). Lights keep their own hue, so species still differ (birch pale, autumn red, blossom pink).
+  Profiles: `GRADES` in `js/grade.js`; change a number there, every tree follows.
+- **Alpha bleed fixed:** `padPixels` copies colour outward 8 px into the transparent texels around each leaf (inside its
+  own atlas cell), so mipmaps and filtering average a leaf's edge with leaf colour, not black. A canvas stores colour
+  premultiplied (anything in a fully transparent texel is lost), so `js/graded.js` keeps the painting on its canvas and
+  draws a graded straight-alpha **DataTexture** (flipY, sRGB, mipmapped — a drop-in for the old CanvasTexture).
+- **Where:** the tuft atlas (`js/tufts.js`) and card atlas (`js/cards.js`) re-grade each kind's cells as they are
+  painted; `js/materials.js` grades copies of highdef-3d's bark pictures (per bark kind) and leaf atlas (highdef-3d's own
+  page keeps its originals).
+- **Measured in the page** (`node treekit/tests/t1-shots.mjs`; before = the published build, `--base http://localhost:8400
+  --tag before`): darkest texel tuft 0.11 → 0.239, cards 0.0 → 0.239; transparent texels touching a leaf that are black:
+  tufts 3,711 → 0, cards 5,852 → 266 (leaves touching their cell's edge). Pictures: `test-results/treekit/t1/`.
+- **Who sees it:** every game on Tree Kit — Oathwild, Deepmark (Oathwild's trees), the Biome Kit pages and Biome Styles,
+  Planet Kit, Realm Kit (its far pictures are baked from these trees at load, so they follow), Splat Town, Fauna Kit
+  views, Dungeon Kit outdoors, Fellhost — and **Larkfield** (on hold, its code not touched): its trees through the
+  pixel-art pass are brighter and their darkest tones coloured instead of black.
+
 ## Tests
 
 - `node --test treekit/tests/` (also in the playground's `npm run test:unit`):
+  - `grade.test.mjs` — (T1) no texel under the floor for every profile (a whole colour cube, black included); leaf darks
+    stay green to blue-green with colour, lights lifted only a little, a red leaf stays red; bark darks warm / plum, birch
+    paper pale; transparent texels padded with the leaf colour and never across a cell edge.
   - `species.test.mjs` — every knob of every species changes the built tree (rule 32: an odd value, a different
     geometry); the knob list is complete; setKnob clamps and refuses; the same seed grows the same tree; roots move
     nothing else; the file stays in its tidy form; **colliders = drawn trunks** (the saved sizes are the measured ones,
@@ -277,6 +309,8 @@ view should be handed it (`createWeatherView(view, { wind })` or `weatherView.se
   - `live.test.mjs` — through the REAL server (rule 35): a knob set from the command line reaches a listening page in
     under a second marked as Claude's; the owner's change shows in `status`; save writes the file and re-measures the
     collider; a pinned note shows in `notes`, `done` turns it done for the page; bad requests get readable reasons.
+- `node treekit/tests/t1-shots.mjs [--base …] [--tag before|after]` — (T1) Species + oak / pine / birch on desktop and phone,
+  and the painted atlases measured (darkest texel, black at leaf edges) → `test-results/treekit/t1/`.
 - `node treekit/tests/look-shots.mjs [--tag …] [--trees oak,pine] [--lods 0,1,2] [--gallery 1] [--atlas 1]` — close-ups of
   each tree (the view only) at each detail level into `shots/` — the before / after pictures of a look change; `--atlas`
   saves the painted tuft picture.
@@ -508,6 +542,9 @@ was the best base, so it moved here and grew:
   with its `heightAt`).
 
 ## History
+
+- **2026-12-10** — T1 (Realm Kit helper): the colour pass (no black, lifted, hued darks), colour padded into leaf edges,
+  graded DataTextures for tufts, cards, bark and the leaf atlas.
 
 - **2026-11-26** — round 1: Oathwild's trees moved here as parts (world-tools 4c / 4d / 4e): the builder, tufts,
   materials, the ONE wind, the review page and the live channel.

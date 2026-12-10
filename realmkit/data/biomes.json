@@ -1,35 +1,390 @@
 {
-  "_about": "Realm Kit's own biomes, on top of the Biome Kit's (biomekit/data/biomes.json, read as they are). Same shape as a Biome Kit biome: ground { surface, second, mix, color }, trees (a Tree Kit biome name or { species, density per hectare }). A game adds its own with registerBiome() (js/surface.js).",
+  "_about": "Realm Kit's own biomes, on top of the Biome Kit's (biomekit/data/biomes.json, read as they are). Same shape as a Biome Kit biome: ground { surface, second, mix, color }, trees (a Tree Kit biome name or { species, density per hectare }). A game adds its own with registerBiome() (js/surface.js). Ground detail (S2b): grass { density, dry, height } and cover { mix (a Biome Kit ground-cover mix), dens } for the plants near the camera; rockSet (a Biome Kit rock family), rocks and props per hectare, as in a Biome Kit biome.",
   "biomes": {
     "oasis": {
       "label": "Oasis",
-      "ground": { "surface": "grass", "second": "sand", "mix": 0.25, "color": "#7f9c45" },
-      "trees": { "species": { "palm_fan": 0.75, "acacia": 0.15, "baobab": 0.05, "dead_snag": 0.05 }, "density": 70, "season": "summer" }
+      "ground": {
+        "surface": "grass",
+        "second": "sand",
+        "mix": 0.25,
+        "color": "#7f9c45"
+      },
+      "trees": {
+        "species": {
+          "palm_fan": 0.75,
+          "acacia": 0.15,
+          "baobab": 0.05,
+          "dead_snag": 0.05
+        },
+        "density": 70,
+        "season": "summer"
+      },
+      "grass": {
+        "density": 0.9,
+        "dry": 0.1,
+        "height": 0.6
+      },
+      "cover": {
+        "mix": "lush",
+        "dens": 1
+      },
+      "rockSet": "desert_sandstone",
+      "rocks": [
+        {
+          "kind": "stone",
+          "per": 6,
+          "size": [
+            0.3,
+            0.6
+          ],
+          "cluster": [
+            1,
+            3
+          ],
+          "spread": 2
+        },
+        {
+          "kind": "pebble",
+          "per": 30,
+          "size": [
+            0.12,
+            0.25
+          ],
+          "cluster": [
+            3,
+            7
+          ],
+          "spread": 2
+        }
+      ],
+      "props": [
+        {
+          "kind": "reeds",
+          "per": 60,
+          "size": [
+            1.4,
+            2.2
+          ],
+          "cluster": [
+            4,
+            9
+          ],
+          "spread": 3
+        },
+        {
+          "kind": "flower_patch",
+          "per": 20,
+          "size": [
+            0.6,
+            1.2
+          ],
+          "cluster": [
+            3,
+            6
+          ],
+          "spread": 4
+        }
+      ]
     },
     "desert_river": {
       "label": "Green river banks",
-      "ground": { "surface": "grass", "second": "mud", "mix": 0.3, "color": "#76913f" },
-      "trees": { "species": { "palm_fan": 0.55, "acacia": 0.2, "willow": 0.1, "poplar": 0.15 }, "density": 55, "season": "summer" }
+      "ground": {
+        "surface": "grass",
+        "second": "mud",
+        "mix": 0.3,
+        "color": "#76913f"
+      },
+      "trees": {
+        "species": {
+          "palm_fan": 0.55,
+          "acacia": 0.2,
+          "willow": 0.1,
+          "poplar": 0.15
+        },
+        "density": 55,
+        "season": "summer"
+      },
+      "grass": {
+        "density": 0.8,
+        "dry": 0.2,
+        "height": 0.55
+      },
+      "cover": {
+        "mix": "lush",
+        "dens": 0.9
+      },
+      "rockSet": "riverbank",
+      "rocks": [
+        {
+          "kind": "stone",
+          "per": 8,
+          "size": [
+            0.3,
+            0.6
+          ],
+          "cluster": [
+            1,
+            3
+          ],
+          "spread": 2
+        },
+        {
+          "kind": "pebble",
+          "per": 40,
+          "size": [
+            0.12,
+            0.28
+          ],
+          "cluster": [
+            3,
+            8
+          ],
+          "spread": 2
+        }
+      ],
+      "props": [
+        {
+          "kind": "reeds",
+          "per": 40,
+          "size": [
+            1.4,
+            2.2
+          ],
+          "cluster": [
+            3,
+            8
+          ],
+          "spread": 3
+        },
+        {
+          "kind": "dry_grass",
+          "per": 30,
+          "size": [
+            0.6,
+            1
+          ],
+          "cluster": [
+            2,
+            5
+          ],
+          "spread": 3
+        }
+      ]
     },
     "salt_flat": {
       "label": "Salt flat",
-      "ground": { "surface": "sand", "second": "dirt", "mix": 0.05, "color": "#e8e2d2" },
-      "trees": { "species": { "dead_snag": 1 }, "density": 0.05, "season": "summer" }
+      "ground": {
+        "surface": "sand",
+        "second": "dirt",
+        "mix": 0.05,
+        "color": "#e8e2d2"
+      },
+      "trees": {
+        "species": {
+          "dead_snag": 1
+        },
+        "density": 0.05,
+        "season": "summer"
+      },
+      "grass": {
+        "density": 0,
+        "dry": 1,
+        "height": 0.3
+      },
+      "cover": {
+        "mix": "desert",
+        "dens": 0
+      },
+      "rocks": [
+        {
+          "kind": "pebble",
+          "per": 6,
+          "size": [
+            0.1,
+            0.2
+          ],
+          "cluster": [
+            2,
+            4
+          ],
+          "spread": 2
+        }
+      ],
+      "props": []
     },
     "riverbed": {
       "label": "River bed",
-      "ground": { "surface": "gravel", "second": "mud", "mix": 0.3, "color": "#8c8475" },
-      "trees": { "species": { "dead_snag": 1 }, "density": 0, "season": "summer" }
+      "ground": {
+        "surface": "gravel",
+        "second": "mud",
+        "mix": 0.3,
+        "color": "#8c8475"
+      },
+      "trees": {
+        "species": {
+          "dead_snag": 1
+        },
+        "density": 0,
+        "season": "summer"
+      },
+      "grass": {
+        "density": 0.25,
+        "dry": 0.3,
+        "height": 0.4
+      },
+      "cover": {
+        "mix": "wet",
+        "dens": 0.6
+      },
+      "rockSet": "riverbank",
+      "rocks": [
+        {
+          "kind": "river_stones",
+          "per": 40,
+          "size": [
+            1.4,
+            2.6
+          ],
+          "cluster": [
+            1,
+            3
+          ],
+          "spread": 3
+        },
+        {
+          "kind": "stone",
+          "per": 20,
+          "size": [
+            0.3,
+            0.7
+          ],
+          "cluster": [
+            1,
+            4
+          ],
+          "spread": 2
+        },
+        {
+          "kind": "pebble",
+          "per": 80,
+          "size": [
+            0.12,
+            0.3
+          ],
+          "cluster": [
+            3,
+            9
+          ],
+          "spread": 2.5
+        }
+      ],
+      "props": []
     },
     "dry_wash": {
       "label": "Dry wash",
-      "ground": { "surface": "sand", "second": "gravel", "mix": 0.3, "color": "#cdb48a" },
-      "trees": { "species": { "acacia": 0.4, "juniper_bush": 0.4, "dead_snag": 0.2 }, "density": 4, "season": "summer" }
+      "ground": {
+        "surface": "sand",
+        "second": "gravel",
+        "mix": 0.3,
+        "color": "#cdb48a"
+      },
+      "trees": {
+        "species": {
+          "acacia": 0.4,
+          "juniper_bush": 0.4,
+          "dead_snag": 0.2
+        },
+        "density": 4,
+        "season": "summer"
+      },
+      "grass": {
+        "density": 0.12,
+        "dry": 0.9,
+        "height": 0.4
+      },
+      "cover": {
+        "mix": "desert",
+        "dens": 1
+      },
+      "rockSet": "desert_sandstone",
+      "rocks": [
+        {
+          "kind": "stone",
+          "per": 24,
+          "size": [
+            0.3,
+            0.7
+          ],
+          "cluster": [
+            1,
+            4
+          ],
+          "spread": 2
+        },
+        {
+          "kind": "pebble",
+          "per": 80,
+          "size": [
+            0.12,
+            0.3
+          ],
+          "cluster": [
+            3,
+            9
+          ],
+          "spread": 2.5
+        },
+        {
+          "kind": "sandstone_rock",
+          "per": 2,
+          "size": [
+            1,
+            2
+          ]
+        }
+      ],
+      "props": [
+        {
+          "kind": "dry_grass",
+          "per": 20,
+          "size": [
+            0.6,
+            1
+          ],
+          "cluster": [
+            2,
+            4
+          ],
+          "spread": 3
+        }
+      ]
     },
     "sea_floor": {
       "label": "Sea floor",
-      "ground": { "surface": "sand", "second": "mud", "mix": 0.3, "color": "#b4a27a" },
-      "trees": { "species": { "dead_snag": 1 }, "density": 0, "season": "summer" }
+      "ground": {
+        "surface": "sand",
+        "second": "mud",
+        "mix": 0.3,
+        "color": "#b4a27a"
+      },
+      "trees": {
+        "species": {
+          "dead_snag": 1
+        },
+        "density": 0,
+        "season": "summer"
+      },
+      "grass": {
+        "density": 0,
+        "dry": 0,
+        "height": 0.3
+      },
+      "cover": {
+        "mix": "wet",
+        "dens": 0
+      },
+      "rocks": [],
+      "props": []
     }
   }
 }

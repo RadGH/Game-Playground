@@ -12,7 +12,9 @@ import { hash2 } from './noise.js';
 
 const TK = await loadJSON(new URL('../../treekit/data/species.json', import.meta.url));
 export const TREE_SPECIES = TK.species;
-const SPACING = 5.5;
+const SPACING = 5.5, SHRUB_STEP = 4;
+/** Is this Tree Kit species a shrub (understory: drawn near only, no collider)? */
+export const isShrub = id => ['bush', 'fern', 'bamboo'].includes(TK.species[id]?.form) || /bush|fern|heather|shrub/.test(id);
 
 function pick(weights, u) {
   let sum = 0; for (const k in weights) sum += weights[k];
@@ -53,6 +55,29 @@ export function plantTile(realm, tx, tz, size = 128) {
     const key = `${id}|${state === 'ancient' || state === 'young' ? 'mature' : state}|${season}`;
     let k = kindIx.get(key); if (k === undefined) { k = kinds.length; kindIx.set(key, k); kinds.push(key); }
     out.push(x, h, z, height, u2 * Math.PI * 2, k);
+  }
+  // the understory (S2b, owner: "no grass, bushes, or rocks"): each biome's shrubs per hectare, on a 4 m lattice of
+  // candidates, never on water, rock, snow or steep ground; drawn near only (js/trees3d.js keeps them off the far cards)
+  const SN = Math.round(size / SHRUB_STEP);
+  for (let b = 0; b < SN; b++) for (let a = 0; a < SN; a++) {
+    const gi = Math.round(tx / SHRUB_STEP) + a, gj = Math.round(tz / SHRUB_STEP) + b;
+    const u1 = hash2(gi, gj, seed + 11);
+    if (u1 > 0.12) continue;                                  // at most ~75 a hectare
+    const x = (gi + 0.1 + 0.8 * hash2(gi, gj, seed + 12)) * SHRUB_STEP, z = (gj + 0.1 + 0.8 * hash2(gi, gj, seed + 13)) * SHRUB_STEP;
+    if (x < 0 || z < 0 || x > realm.size || z > realm.size) continue;
+    const h = realm.heightAt(x, z, 4), e = 1.5, hx = realm.heightAt(x + e, z, 4) - h, hz = realm.heightAt(x, z + e, 4) - h;
+    const steep = 1 - 1 / Math.hypot(hx / e, 1, hz / e);
+    if (steep > 0.33) continue;
+    realm.surfaceAt(x, z, h, steep, so);
+    if (so.water > h - 0.2 || so.w[5] + so.w[6] + so.w[7] > 0.4) continue;
+    const T = getBiome(so.biome).trees;
+    if (!T?.shrubs || !T.shrubCount) continue;
+    if (u1 / 0.12 > Math.min(1, T.shrubCount / 75)) continue;
+    const id = pick(T.shrubs, hash2(gi, gj, seed + 14)), sp = TREE_SPECIES[id]; if (!sp) continue;
+    const height = (sp.size?.height || 1.5) * 1.1 * (0.8 + 0.4 * hash2(gi, gj, seed + 15));
+    const key = `${id}|mature|${T.season || 'summer'}`;
+    let k = kindIx.get(key); if (k === undefined) { k = kinds.length; kindIx.set(key, k); kinds.push(key); }
+    out.push(x, h, z, height, hash2(gi, gj, seed + 16) * Math.PI * 2, k);
   }
   return { trees: Float32Array.from(out), kinds };
 }

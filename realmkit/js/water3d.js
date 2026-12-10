@@ -15,10 +15,19 @@ import { createWaterWorld, createWaterView, riverFromLine, wobblyRing, tickWater
 /** A big river's look (S2): its style made broad — calmer ripples, no riffles or foam streaks over the open water, a
  *  wide shallow margin along the banks, more sky in it, a steady current; one look per style, shared by every big river. */
 const BIG_LOOKS = new Map();
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const BIG_STILL = { glacial: 'glacial_lake', tropical: 'tropical_lagoon', swamp: 'lowland_lake' };   // the rest: clear_lake
 export function bigRiverLook(id) {
   if (!BIG_LOOKS.has(id)) {
     const s = waterStyle(id);
-    BIG_LOOKS.set(id, { ...s, id: id + ':big', label: s.label + ' (big river)', foam: s.foam * 0.35, riffles: Math.min(0.08, s.riffles ?? 0.1), ripple: s.ripple * 0.7, reflect: Math.max(0.7, s.reflect ?? 0.5), flow: Math.max(0.7, Math.min(1.2, (s.flow ?? 0.6) * 0.9)), shallowWidth: 7, clarity: Math.max(s.clarity ?? 1, 1.6) });
+    // S2b tidy-up (the big rivers near their mouths read dark navy, strewn with bright foam-streak patches): the broad
+    // water takes the colours of the matching still water — the lakes and the sea beside it — a slow visible current
+    // (the flow streaks no longer tile into white patches), almost no foam on the open water, no bed light
+    const L = waterStyle(BIG_STILL[id] || 'clear_lake');
+    BIG_LOOKS.set(id, { ...s, id: id + ':big', label: s.label + ' (big river)', shallow: L.shallow, deep: mixHex(L.deep, L.shallow, 0.35), murk: L.murk,   // a channel 5-7 m deep: still blue-green, not navy
+      milk: Math.max(L.milk || 0, (s.milk || 0) * 0.6),
+      clarity: L.clarity, reflect: L.reflect, caustics: 0, foam: Math.min(0.04, s.foam * 0.2), riffles: 0, ripple: L.ripple, waves: L.waves,
+      flow: Math.min(0.45, (s.flow ?? 0.6) * 0.5), shallowWidth: 7 });
   }
   return BIG_LOOKS.get(id);
 }
@@ -113,7 +122,9 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium',
     // the drawing: a view per body (the same bodies as the query worlds), one step each
     const views = [];
     const viewOf = (list, resolution) => { const w = createWaterWorld({ groundAt }); w.bodies.push(...list); return createWaterView(w, { quality, resolution }); };
-    const fr = quality === 'high' ? 0.8 : 0.55, br = quality === 'low' ? 0.12 : 0.2;
+    // S2b: the sea and lakes on a finer grid (Medium 7.5 m cells, was 15 m): at a river mouth the channel's depth showed as
+    // big flat facets, with the sea's crest foam in dotted patches on the deeper ones
+    const fr = quality === 'high' ? 0.8 : 0.55, br = quality === 'low' ? 0.2 : quality === 'high' ? 0.5 : 0.4;
     for (const b of fine.bodies) { views.push(viewOf([b], fr)); yield; }
     for (const b of broad.bodies) { views.push(viewOf([b], br)); yield; }
     return { fine, broad, views, cx, cz };

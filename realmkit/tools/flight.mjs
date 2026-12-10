@@ -1,7 +1,7 @@
 // Realm Kit — a continuous flight (W held in god view) with a check of every frame: is any ground missing in view (a
 // hole in the drawn pieces), how long was the frame, and which part of the frame took the time.
 //   node realmkit/tools/flight.mjs ["?query"] [seconds]     PHONE=1 phone-sized (Low quality, like a phone);
-//   THROTTLE=4 runs the page's main thread 4× slower (closer to a phone)
+//   AT=x,z start over that spot; THROTTLE=4 runs the page's main thread 4× slower (closer to a phone)
 // Prints: frames, frames with missing ground, frames over 50 ms, the worst frames with their parts (ms).
 // Takes the machine-wide heavy-job lock (the browser guard).
 import { chromium } from 'playwright';
@@ -17,18 +17,19 @@ await page.goto((process.env.BASE || 'http://localhost:8401/realmkit/') + (proce
 await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 240000 });
 await page.waitForTimeout(2000);
 // start low over one corner of the realm, looking across it
-await page.evaluate(() => {
-  const K = window.realmkit, S = K.realm.size, x = S * 0.15, z = S * 0.85;
+// AT=x,z starts there instead (e.g. over a meadow, to time the grass and rocks)
+await page.evaluate((at) => {
+  const K = window.realmkit, S = K.realm.size, x = at ? at[0] : S * 0.15, z = at ? at[1] : S * 0.85;
   K.setView('fly'); K.ctl.setMode('fly', [x, z]);
   K.camera.position.set(x, Math.max(0, K.realm.heightAt(x, z, 32)) + +(new URLSearchParams(location.search).get('alt') || 350), z);
   K.ctl.fly.yaw = -Math.PI * 0.75 + Math.PI; K.ctl.fly.pitch = -0.2;
-});
+}, process.env.AT ? process.env.AT.split(',').map(Number) : null);
 await page.waitForFunction(() => window.realmkit.settled, null, { timeout: 120000 }).catch(() => {});
 await page.waitForTimeout(1500);
 // time each part of the frame, and after each frame check the drawn pieces cover the ground in view
 await page.evaluate(() => {
   const K = window.realmkit, parts = {};
-  for (const [name, o] of [['ground', K.ground], ['water', K.waterNear], ['trees', K.trees], ['shadows', K.shadows]]) {
+  for (const [name, o] of [['ground', K.ground], ['water', K.waterNear], ['trees', K.trees], ['shadows', K.shadows], ...(K.detail ? [['detail', K.detail]] : [])]) {
     const f = o.update.bind(o); o.update = (...a) => { const t0 = performance.now(); const r = f(...a); parts[name] = (parts[name] || 0) + performance.now() - t0; return r; };
   }
   const rf = K.renderer.render.bind(K.renderer); K.renderer.render = (s, c) => { const t0 = performance.now(); rf(s, c); parts.render = (parts.render || 0) + performance.now() - t0; };

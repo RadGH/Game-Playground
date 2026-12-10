@@ -5,19 +5,20 @@
 //   beyond: the ground paints the forest canopy (js/groundmat.js uCanopyFrom)
 // The workers plant every 128 m tile (js/plant.js); a tile always gets the same trees.
 //
-//   const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality })
+//   const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, wind })   wind: Tree Kit createWind()
 //   trees.update(camera, dt, env)     every frame
 //   trees.stats                       { tiles, near, far, kinds }
 //   trees.colliders(x, z, r) → [[x, z, radius]]   the trunks near a point (the walker steps round them)
 import { AIR_GLSL } from './groundmat.js';
+import { isShrub } from './plant.js';
 
 const TILE = 128;
 const RING = { low: { near: 170, far: 950 }, medium: { near: 250, far: 1500 }, high: { near: 340, far: 2100 } };
 
-export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false }) {
+export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false, wind = null }) {
   const R = RING[quality] || RING.medium;
   const TK = await import('../../treekit/js/kit.js');
-  const mats = await TK.treeMaterials({ cheap: quality === 'low', wind: null });
+  const mats = await TK.treeMaterials({ cheap: quality === 'low', wind });       // the ONE wind (shared with the ground cover)
   const lod = quality === 'high' ? 0 : quality === 'medium' ? 1 : 2;
   const group = new THREE.Group(); group.name = 'trees'; scene.add(group);
   const tiles = new Map();                        // 'tx:tz' → { trees: Float32Array, kinds: [global kind index] } | 'pending'
@@ -167,6 +168,7 @@ void main() {
       const a = T.trees;
       for (let o = 0; o < a.length; o += 6) {
         const K = kinds[T.kinds[a[o + 5]]];
+        if (K.shrub ??= isShrub(K.id)) continue;                 // shrubs: near only (too small for the far cards)
         if (K.imp === undefined) { K.imp = -1; bakeQueue.push(K); }
         if (K.imp < 0) continue;
         const S = shapeOf(K);
@@ -232,7 +234,7 @@ void main() {
       for (let o = 0; o < a.length; o += 6) {
         const d = Math.hypot(a[o] - x, a[o + 2] - z); if (d > r + 2) continue;
         const K = kinds[T.kinds[a[o + 5]]];
-        if (/bush|fern|sapling/.test(K.id + K.state)) continue;
+        if (/bush|fern|sapling/.test(K.id + K.state) || (K.shrub ??= isShrub(K.id))) continue;
         out.push([a[o], a[o + 2], Math.max(0.25, a[o + 3] * 0.022)]);
       }
     }

@@ -303,6 +303,14 @@ How can we identify that?"*
 - Left: one tree-picture bake builds its shaders mid-frame (~150 ms, the bake's own light setup); "outside" stalls of
   200–500 ms around ground pieces and worker replies (uploads / the browser's own work). A real iPhone report will say
   whether its 5–10 s freezes are gone.
+- **The near water's 46 s freeze** (12-10, lag reports #288 / #289, seed 47, 64 km, nearing a waterfall): a 3.3 × 5 km
+  lake was drawn whole on a 4 m grid in one step (a million points, each measured against its 768-point outline); a
+  1 km² lake was a 1.3 s step and rivers tumbling down falls 300 ms pieces. Now lakes and the sea are drawn only inside
+  the window (+ 200 m) in tiles of 72 × 72 grid points, a lake tile reading its shore from an index of the outline
+  (`lakeIndex`: z bands for inside / outside, 64 m cells for the shore distance, exact to 64 m); river pieces are cut
+  by rows (≤ 260 rows, ≤ 48 points); the Water Kit's river finds its nearest segments through a cell index (same
+  answers, `waterkit/js/bodies.js`); caps of 96 tiles and 220 river pieces a window. Every step is labelled in the lag
+  notes. `tests/water-near.test.mjs` builds the reported windows + a coast: worst step 4–13 ms (was 46,225).
 
 ## How it is drawn
 

@@ -1,17 +1,18 @@
 # Realm Kit — huge generated worlds, seen to the horizon
 
 **Status:** experiment, round 1 (2026-12-09) + terrain round S1 (2026-12-10: erosion, sun shadows, rivers never on a
-wall, no saw-tooth cliffs, the near water built a little a frame). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+wall, no saw-tooth cliffs, the near water built a little a frame) + big rivers S2 (2026-12-10: widths by flow, trunk
+rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~2.4 s (64 km: ~5.5 s), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-14 Node tests; desktop and phone-sized browser checks with 0 console errors.
+17 Node tests; desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; size `?size=65536`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
 `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone).
 **Next:** the owner flies a few seeds and says what reads wrong (erosion strength is one knob: `brief.erosion =
-{ K, iterations }`); big navigable rivers, roads and village flattening (systems queue S2); grass and rocks near the
+{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); grass and rocks near the
 walker (Biome Kit ground cover); the near trees' refill hitch on phones ("Known").
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
@@ -37,7 +38,7 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
    Space jumps, drag turns the camera, the wheel zooms. Wades in shallow water, swims in deep water, steps round trunks,
    cannot climb a cliff.
 5. **Realm** (M): the side panel — the **Map** (tap to fly there, double-tap to walk there; land names; areas by kind),
-   **Places** (every land, escarpment, summit, pass, waterfall, volcano, oasis, salt flat, lake and canyon, each with
+   **Places** (every land, escarpment, summit, pass, waterfall, volcano, oasis, salt flat, lake, canyon, big river and harbour, each with
    **Fly to** and **Walk**), **New realm** (seed, size, land size, how many mountain ranges between lands), **Look**
    (time of day, haze, quality, frame numbers).
 6. Phone: a stick and buttons (Up / Down when flying, Jump when walking); the panel is a bottom sheet.
@@ -70,7 +71,8 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 | `realm.waterAt(x, z)` | water surface or null (sea, lakes, rivers, oases) |
 | `realm.planH(x, z)`, `realm.openness(x, z, h)` | the broad shape (fast); how open the sky is (valleys darker) |
 | `realm.L` | the layout: seeds (province, climate, altitude), border pairs, ranges + passes, volcanoes |
-| `realm.water` | rivers (points with surface / width / depth / valley), lakes (level, outline), oases, falls, the plan grid |
+| `realm.water` | rivers (points with surface `y` / width `w` / depth `d` / valley `v` / rapids `r`), reaches (how rivers join, trunk rank), turn-around spots, river lakes, lakes (level, outline), oases, falls, the plan grid |
+| `realm.boatRoutes(boat)` | where a boat can sail: routes, links, turn-around spots, portages, distance from the sea, a path ("Big rivers and boats") |
 | `realm.features` | named places `{ id, kind, x, z, y, size, about, name? }` |
 
 ### Extending it (other games)
@@ -83,6 +85,54 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 - Data: `data/provinces.json` (13 provinces + ocean), `data/biomes.json` (Realm Kit's own biomes).
 - Using the pieces: `js/terrain3d.js` (the LOD ground for any realm), `js/water3d.js` (Water Kit near water),
   `js/trees3d.js` (trees), `js/controls.js` (the three views + walker), `js/worker.js` + `js/pool.js` (workers).
+
+## Big rivers and boats (S2)
+
+Owner, 2026-12-10: *"Make good use of rivers. … every river I've seen has only been a couple feet wide. We need big rivers
+too, that can fit boats in them with routes that can safely turn around."*
+
+- **Width from the water a river carries** (`riverWidth(Q)`, Q = rain-weighted km² upstream): brooks 3–8 m at their
+  heads, rivers tens of metres. **Trunk rivers**: up to three per realm, the biggest rivers to the sea, chosen for how far
+  a boat can sail up them from the sea; each widens toward a mouth width of 130 / 95 / 70 m (×1.3 on 64 km realms),
+  followed up through any lake it drains. The province style shapes it (smoothed along the river): braided ×1.5 and
+  shallow (0.5–1.1 m), canyon ×0.6 and deep (to 9 m), lowland meanders ×1.1. Depth per point: big lowland rivers
+  0.6 + 0.05 × width (trunks 5–7 m at the sea); a shallow shelf along each bank of rivers 24 m+ (1 : 8, ~10 m of
+  wading water).
+- **Valleys that fit:** a flat valley is a floodplain about twice the river's width, a terrace step (to 5 m, crisp), a
+  terrace, then the banks, so a 130 m river lies on a floor ~700 m across. A trunk cuts its valley up to 60 m deep at a
+  0.4% grade; where the land climbs faster its water climbs with it as **rapids** (a fall line: boats stop, a portage).
+  Big rivers (> 40 m) are fast water only on mountain grades. Braided rivers spread over most of their gravel bed, the
+  bars standing out as islands. Still never on a wall nor in a trench (tested).
+- **Turn-around spots**, widened into the channels for the default boat (`DEFAULT_BOAT`: 6 m beam, 1.2 m draft, 25 m
+  turning circle): a **harbour** basin (to 340 m) at each navigable mouth, a **pool** (64 m+) at each head of
+  navigation, at **confluences** and at least every ~3 km, **wide bends** where the river is already wide enough, and a
+  broad **lake** (260–480 m across, ~1.6 km long, level water) on each trunk that does not already run through one.
+  Where two channels' water overlaps, the deeper bed wins (a side river never makes a pool shallow).
+
+### Boats (for games)
+
+```js
+const net = realm.boatRoutes({ beam: 6, draft: 1.2, turn: 25, margin: 2 });   // cached per boat
+net.routes     // [{ id, reach, pts: [{ x, z, y, w, d, clear }], length, up, down, trunk }] upstream → downstream;
+               //   clear = width of water ≥ draft; up / down = { kind: sea | join | lake | source | edge | rapids | falls | shallows }
+net.links      // joins, lake crossings, the sea
+net.spots      // [{ id, kind: harbour | pool | bend | confluence | lake, x, z, y, route, i, room (m radius), fits }]
+net.portages   // [{ kind: rapids | falls, x, z, y, to: { x, z, y } | null, drop, length, below, above }]
+net.fromSea    // Map route id → { down, up } metres sailed from the sea (Infinity: not by water)
+net.furthest   // { route, end, x, z, y, km }
+net.path(id, 'up')  // legs from the sea: [{ route, from, to } | { lake, from: [x, z], to: [x, z] }]
+net.stats      // { routes, km, kmFromSea, spots, portages, furthestKm }
+```
+
+A route point is navigable for a boat when it is not rapids, at least draft + 0.2 m deep, and its deep water is beam +
+2 × margin wide; a spot `fits` when its room holds the turning circle plus the beam. A bigger boat gets fewer routes (a
+barge with a 14 m beam sails less; tested). Places: each trunk and big river ("The X River"), each harbour ("X Haven"),
+each river lake. The map draws rivers at their width, the big ones named along their course, harbours as anchors.
+
+Numbers (2026-12-10, default boat): 32 km seeds 1 / 2 / 3: 1 / 2 / 2 trunks to the sea, 129–130 m near the main mouth,
+49 / 55 / 60 km navigable in all, 26 / 29 / 15 km joined to the sea, furthest 26 / 19 / 12 km up from the sea, 20–33
+turn-around spots and 3–15 portages each; 64 km seeds 1 / 2: mouths 240 / 163 m, 203 / 228 km navigable, furthest
+11 / 51 km from the sea.
 
 ## How it is drawn
 
@@ -113,7 +163,11 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 
 ## Tools and tests
 
-- `node --test realmkit/tests/realm.test.mjs` — 14 checks: erosion the same every time, cutting the mountains, leaving
+- `node --test realmkit/tests/realm.test.mjs` — 17 checks: big rivers (trunks widen downstream to 90 m+ and 3 m+ deep
+  near the sea, river heads under 8 m, depth per point, boat routes rebuilt from data identical); a boat (6 m beam, 25 m
+  turning circle) sails from the sea to its furthest point with the draft under its whole beam on the real ground and no
+  bend too tight, and turns in a full circle at every spot it fits; a barge gets fewer routes; the ground never missing
+  while flying with pieces purged; erosion the same every time, cutting the mountains, leaving
   cliff borders and canyonlands alone, steep share along escarpments not lower than without it; no river on a wall or in
   a trench (< 0.5% on two seeds); same seed same realm; rebuilt from data identical; many
   kinds of land, each ≥ 10 km²; biomes change with altitude; rivers never climb, meet the sea at sea level, the ground is
@@ -128,10 +182,17 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
   `TOURSAVE=f.json` / `TOURFROM=f.json` revisit the very same spots (before / after, e.g. with `?erosion=0`); `perf`
   prints the median whole-frame time and the near water rebuild's steps after a 500 m move.
 - `node realmkit/tools/flight.mjs ["?query"] [seconds]` — a continuous flight (W held in god view), every frame checked: frames with ground missing in view, frames over 50 ms and what took the time; `PHONE=1` phone-sized, `THROTTLE=4` a 4× slower main thread (closer to a phone). 2026-12-10 fix (owner: the ground flickered away on his iPhone): coarse pieces were purged while their children were drawn, so for a few frames nothing could be drawn; now a drawn piece's coarser pieces are never purged, a piece not built is stood in for by its built children, and the purge frees at most 16 a time. Phone-sized, 4× slower: frames with no ground 8 → 0 in 30 s. Phones also draw at 1.5 pixels a point (was 1: blurry).
-- `node realmkit/tools/ui.mjs` — the panel's tabs, a walk beside a river, the map view; `PHONE=1`.
+- `node realmkit/tools/ui.mjs` — the panel's tabs, a walk beside a river, swimming in the middle of the biggest river and
+  wading at its edge, the map view; `PHONE=1`.
 - `node realmkit/tools/sheet.mjs out.png "dir/pattern*.jpg" [cols]` — a contact sheet of pictures.
 
 ## Known
+
+- Big rivers: some realms have no big river with a gentle lower course (their coasts climb off plateaus): seeds 5 and 7
+  sail only 4–6 km up from the sea, and their inland stretches are joined by portages. Braided rivers stay rare (only
+  where a province braids without glacial U valleys: a braided bed inside a U valley left walls). Lake crossings in
+  `path()` are straight lines from inflow to outflow (not checked against the shore). Near a mouth, the near water draws
+  some big rivers dark with bright ripple glints.
 
 - Erosion works at the plan-grid scale (64 m cells at 32 km, 85 m at 64 km): gullies are a few hundred metres wide;
   anything finer is still ridged noise. Erosion is deliberately moderate (cliffs first); `brief.erosion.K` raises it.
@@ -150,7 +211,8 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 | `js/layout.js` | brief, seeds, climate, provinces, border kinds, ranges, passes, volcanoes, region lookup |
 | `js/relief.js` | relief kinds (macro / fine split by wavelength) |
 | `js/shape.js` | the height anywhere (altitudes, escarpments, ranges, volcanoes, relief, carving) |
-| `js/water.js` | sea, lakes, salt flats, oases, rivers by style, falls; the carving index |
+| `js/water.js` | sea, lakes, salt flats, oases, rivers by style and width, trunks, falls, boat spots; the carving index |
+| `js/boats.js` | `boatRoutes`: navigable routes per boat, links, spots, portages, distance from the sea |
 | `js/surface.js`, `data/biomes.json` | biomes, ground layers, tints, canopy, water surface |
 | `js/features.js` | named places + Name Forge names |
 | `js/realm.js` | `generateRealm`, `realmFromData`, `groundAt` |
@@ -165,6 +227,11 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 
 ## History
 
+- **S2 big rivers (2026-12-10, Claude helper)** — widths by flow (brooks 3–8 m, trunks 95–130 m+ at the sea), depth per
+  point with wading shelves, trunk rivers chosen for sailing that cut broad valleys with a fall line, floodplain + terrace
+  valleys, harbours / pools / bends / confluences / river lakes widened into the channels, `realm.boatRoutes()`, rivers
+  and harbours as named places and on the map, the Water Kit big-river look, braided rivers over their gravel bed. Also
+  the phone flicker fix (the ground never missing for a frame; `tools/flight.mjs`).
 - **S1 terrain round (2026-12-10, Claude helper)** — erosion on the plan grid (masked off cliffs, canyonlands, inselbergs;
   steep share along escarpments up, not down), drained basins re-routed + no valley digging under a channel (walls
   2–3% → 0–0.2%), valley sides as banks, spacing-aware canyon walls / buttes / rock bands and steep-aware rock mapping

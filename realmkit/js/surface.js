@@ -9,6 +9,7 @@
 //             water (surface height, or -1e4 for none), biome (id), prov (province id), trees (per hectare) }
 import { loadJSON, PROVINCES, bandBiome } from './provinces.js';
 import { makeNoise, subSeed, smooth, clamp } from './noise.js';
+export const BRAID_WATER = 2.6;      // how far across its gravel bed (× the channel half-width) a braided river spreads
 
 const BK = await loadJSON(new URL('../../biomekit/data/biomes.json', import.meta.url));
 const TK = await loadJSON(new URL('../../treekit/data/biomes.json', import.meta.url));
@@ -71,7 +72,8 @@ export function createSurface(realm) {
     if (h < 0.5 && seaNear(x, z)) water0 = 0;
     const lk = lakeNear(x, z);
     if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 12)) water0 = Math.max(water0, lk.level);
-    if (nr && nr.seg >= 0 && nr.wet && nr.d < nr.w + 1) water0 = Math.max(water0, nr.s);
+    // a braided river spreads over most of its gravel bed: the bars stand out of it as islands
+    if (nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * BRAID_WATER : nr.w + 1)) water0 = Math.max(water0, nr.s);
     for (const oa of water.oases) if (Math.hypot(x - oa.x, z - oa.z) < oa.r) water0 = Math.max(water0, oa.level);
     for (let k = 0; k < P.n; k++) {
       const pv = PROVINCES[P.prov[k]], pk = P.w[k];
@@ -84,7 +86,7 @@ export function createSurface(realm) {
         if (nr.oasis !== undefined && nr.oasis < 140 + 40 * nz.n2(x / 60, z / 60)) bid = 'oasis';
         else if (nr.seg >= 0) {
           if (!nr.wet && nr.d < nr.w + 6) bid = 'dry_wash';
-          else if (nr.wet && nr.d < nr.w + 1.5) bid = 'riverbed';
+          else if (nr.wet && nr.d < (nr.valley === 1 ? nr.w * 3.2 : nr.w + 1.5)) bid = 'riverbed';
           else if (nr.wet && pv.river?.green && nr.d < nr.w + 70 + 50 * nz.n2(x / 90, z / 90)) bid = 'desert_river';
         }
       }

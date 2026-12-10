@@ -251,7 +251,7 @@ export async function createGroundLook({ THREE, quality = 'medium' }) {
         for (let i = 0; i < rv.pts.length - 1; i++) {
           const a = rv.pts[i], b = rv.pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z), steps = Math.max(1, Math.ceil(L / (px * 0.5)));
           for (let s = 0; s <= steps; s++) {
-            const t = s / steps, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, r = Math.max(px * 0.7, (a.w + (b.w - a.w) * t) / 2);
+            const t = s / steps, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, r = Math.max(px * 0.7, (a.w + (b.w - a.w) * t) / 2 * (a.v === 1 ? 1.6 : 1));      // braided: its wet gravel bed
             const i0 = Math.floor((x - r) / px), i1 = Math.floor((x + r) / px), j0 = Math.floor((z - r) / px), j1 = Math.floor((z + r) / px);
             for (let j = j0; j <= j1; j++) for (let ii = i0; ii <= i1; ii++) {
               if (ii < 0 || j < 0 || ii >= n || j >= n) continue;

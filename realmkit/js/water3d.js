@@ -9,7 +9,19 @@
 //   wn.stats()                   { views, bodies, build: { steps, worst (ms, longest step), total (ms), frames } }
 //   wn.world                     the Water Kit world: waterAt / inWater for the window
 //   wn.radius                    the window's reach (m)
-import { createWaterWorld, createWaterView, riverFromLine, wobblyRing, tickWater } from '../../waterkit/js/kit.js';
+import { BRAID_WATER } from './surface.js';
+import { createWaterWorld, createWaterView, riverFromLine, wobblyRing, tickWater, waterStyle } from '../../waterkit/js/kit.js';
+
+/** A big river's look (S2): its style made broad — calmer ripples, no riffles or foam streaks over the open water, a
+ *  wide shallow margin along the banks, more sky in it, a steady current; one look per style, shared by every big river. */
+const BIG_LOOKS = new Map();
+export function bigRiverLook(id) {
+  if (!BIG_LOOKS.has(id)) {
+    const s = waterStyle(id);
+    BIG_LOOKS.set(id, { ...s, id: id + ':big', label: s.label + ' (big river)', foam: s.foam * 0.35, riffles: Math.min(0.08, s.riffles ?? 0.1), ripple: s.ripple * 0.7, reflect: Math.max(0.7, s.reflect ?? 0.5), flow: Math.max(0.7, Math.min(1.2, (s.flow ?? 0.6) * 0.9)), shallowWidth: 7, clarity: Math.max(s.clarity ?? 1, 1.6) });
+  }
+  return BIG_LOOKS.get(id);
+}
 
 const RADIUS = { low: 650, medium: 900, high: 1200 };
 
@@ -74,7 +86,8 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium',
       let run = [];
       // a long run is cut into pieces of 48 points (~1 km; the last up to 60) sharing their joint point: one build step each
       const flush = () => { while (run.length > 60) { const head = run.slice(0, 48); run = run.slice(47); const keep = run; run = head; flush1(); run = keep; } flush1(); };
-      const flush1 = () => { if (run.length >= 3) { fine.add({ ...riverFromLine({ id: rv.id + ':' + run[0].i, pts: run.map(p => ({ x: p.x, z: p.z, y: p.y })), width: run.map(p => p.w) }, { style: rv.style }), id: rv.id + ':' + run[0].i, style: rv.style }); added++; } run = []; };
+      const look = rv.pts.some(p => p.w >= 30) && rv.valley !== 'braided' ? bigRiverLook(rv.style) : rv.style;
+      const flush1 = () => { if (run.length >= 3) { fine.add({ ...riverFromLine({ id: rv.id + ':' + run[0].i, pts: run.map(p => ({ x: p.x, z: p.z, y: p.y })), width: run.map(p => (p.v === 1 ? p.w * BRAID_WATER : p.w)) }, { style: look }), id: rv.id + ':' + run[0].i, style: look }); added++; } run = []; };
       rv.pts.forEach((p, i) => { if (p.x > box[0] - 60 && p.x < box[2] + 60 && p.z > box[1] - 60 && p.z < box[3] + 60) run.push({ ...p, i }); else flush(); });
       flush();
       if (added >= 4) { added = 0; yield; }

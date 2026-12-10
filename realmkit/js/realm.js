@@ -5,6 +5,7 @@
 //   realm.surfaceAt(x, z, h, steep, out) biome, ground layers, water surface (js/surface.js)
 //   realm.groundAt(x, z)                 the WALKED ground: the drawn triangles of the finest ground mesh (2 m)
 //   realm.waterAt(x, z) → surface height or null (sea, lakes, rivers, oases)
+//   realm.boatRoutes({ beam, draft, turn, margin }) → where a boat can sail (js/boats.js; cached per boat)
 //   realm.L / realm.water / realm.features / realm.stats / realm.timings
 //   realm.data() → { json, buffers }     everything needed to rebuild it, as JSON + typed arrays (transferable)
 //   realmFromData(data)                  the same realm again, without redoing the slow parts
@@ -15,6 +16,7 @@ import { createShape } from './shape.js';
 import { findWater, waterIndex } from './water.js';
 import { createSurface, newSurfaceOut } from './surface.js';
 import { findFeatures } from './features.js';
+import { boatRoutes } from './boats.js';
 
 export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what you walk on
 
@@ -74,10 +76,12 @@ function assemble(brief, seed, L, shape, water) {
   };
   const sOut = newSurfaceOut();
   realm.waterAt = (x, z) => { const h = shape.heightAt(x, z); realm.surfaceAt(x, z, h, 0, sOut); return sOut.water > h ? sOut.water : null; };
+  const boatCache = new Map();
+  realm.boatRoutes = (boat = {}) => { const k = JSON.stringify(boat); if (!boatCache.has(k)) boatCache.set(k, boatRoutes(realm, boat)); return boatCache.get(k); };
   realm.stats = { ...water.stats, regions: L.seeds.filter(s => s.inside).length, provinces: [...new Set(L.seeds.filter(s => s.inside).map(s => s.prov))].length, ranges: L.ranges.length, passes: L.ranges.reduce((a, r) => a + r.passes.length, 0) };
   realm.data = () => {
     const g = water.grid;
-    const json = { brief, seed, L, water: { size: water.size, rivers: water.rivers, lakes: water.lakes, oases: water.oases, falls: water.falls, stats: water.stats, grid: { n: g.n, cell: g.cell, provIds: g.provIds } }, features: realm.features, timings: realm.timings, mass: { n: brief.plan } };
+    const json = { brief, seed, L, water: { size: water.size, rivers: water.rivers, lakes: water.lakes, oases: water.oases, falls: water.falls, reaches: water.reaches, spots: water.spots, riverLakes: water.riverLakes, stats: water.stats, grid: { n: g.n, cell: g.cell, provIds: g.provIds } }, features: realm.features, timings: realm.timings, mass: { n: brief.plan } };
     const buffers = { mass: shape.massGrid, ...(shape.erosionGrid ? { ero: shape.erosionGrid } : {}), H: g.H, F: g.F, sea: g.sea, lake: g.lake, acc: g.acc, prov: g.prov, kind: g.kind };
     return { json, buffers };
   };

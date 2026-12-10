@@ -32,7 +32,7 @@ import { seeThrough, SEE } from './camera.js';
 const url = p => new URL(p, import.meta.url);
 let fieldsData = null, stylesP = null, mouthP = null;
 /** How each zone's loading screen starts (round D5: every act-1 zone). */
-const WALK_IN = { 'mill-fields': 'Walking out into the fields', rookwood: 'Walking into Rookwood', bleakmoor: 'Climbing onto the moor', cragpass: 'Climbing to the pass', 'broken-keep': 'Coming down to the Broken Keep', reedwater: 'Walking out onto the fens', mirewood: 'Poling over the channel into Mirewood', greymere: 'Coming down to the lake shore' };
+const WALK_IN = { 'mill-fields': 'Walking out into the fields', rookwood: 'Walking into Rookwood', bleakmoor: 'Climbing onto the moor', cragpass: 'Climbing to the pass', 'broken-keep': 'Coming down to the Broken Keep', reedwater: 'Walking out onto the fens', mirewood: 'Poling over the channel into Mirewood', greymere: 'Coming down to the lake shore', saltreach: 'Walking down to the strand', duskmouth: 'Opening the tide gate' };
 /** Which act-1 zones are open for this hero (the props that change when a way opens). */
 export const fieldsOpen = (D, char, fieldsData) => Object.fromEntries(Object.keys(fieldsData).filter(k => !k.startsWith('_')).map(k => [k, zoneState(D, char, k).state === 'open']));
 /** The fields' data (data/fields.json), loaded once. */

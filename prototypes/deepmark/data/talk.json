@@ -1333,6 +1333,16 @@
   "start": "greet",
   "starts": [
    {
+    "quest": "duskwater-wyrm",
+    "state": "done",
+    "node": "wyrm-turnin"
+   },
+   {
+    "quest": "wreckers-caves",
+    "state": "done",
+    "node": "wreckers-turnin"
+   },
+   {
     "quest": "drowned-abbot",
     "state": "done",
     "node": "drowned-abbot-turnin"
@@ -1356,6 +1366,26 @@
     "quest": "drowned-abbot",
     "state": "active",
     "node": "abbot-remind"
+   },
+   {
+    "quest": "wreckers-caves",
+    "state": "available",
+    "node": "wreckers-offer"
+   },
+   {
+    "quest": "wreckers-caves",
+    "state": "active",
+    "node": "wreckers-remind"
+   },
+   {
+    "quest": "duskwater-wyrm",
+    "state": "active",
+    "node": "wyrm-remind"
+   },
+   {
+    "quest": "duskwater-wyrm",
+    "state": "rewarded",
+    "node": "wyrm-after"
    },
    {
     "quest": "drowned-abbot",
@@ -1507,6 +1537,143 @@
       "who": "npc",
       "mood": "smile",
       "say": "The fens are quieter than they have been in years. Rest, {name}. The far side of the water can wait a day."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "wreckers-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "With the abbey quiet, the shore road east is open again — down to the Saltreach, where the river meets the salt."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Ships still founder on those cliffs, and not by bad luck. Someone shows false lights from the rocks and strips the wrecks. They call him Captain Vell."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "His crew hides in the caves under the cliffs. Go down and end him."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:wreckers-caves",
+      "then": "wreckers-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "wreckers-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The salt-wardens camp on the strand past the abbey. Corra Pike knows the caves better than anyone alive."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "wreckers-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Vell still shows his lights. The Wreckers' Caves, under the Saltreach cliffs."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "wreckers-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "No false lights on the cliffs last night. The wardens say you did it."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Take your pick. The town's merchants were glad to pay for this one."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:wreckers-caves",
+      "end": true
+     }
+    ]
+   },
+   "wyrm-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Ansel Brigg says the bells under the water ring for a wyrm. I would not have believed him a month ago."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "If it is true, it is under the Sunken Cathedral at the Duskmouth. End it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "wyrm-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The bells stopped. Every one of them, all down the river, at the same hour. I heard it from the wall."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Morrowmaw is dead and the Duskwater is ours again. Stonecross will tell this one for a hundred years, {name}. Choose well."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:duskwater-wyrm",
+      "end": true
+     }
+    ]
+   },
+   "wyrm-after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The river runs clean to the sea. Rest, {name}. They say the high road north is waking up, but that is a tale for another day."
      }
     ],
     "replies": [
@@ -2258,6 +2425,551 @@
       "who": "npc",
       "mood": "smile",
       "say": "The ferry runs again tomorrow. The far shore is still a wild place, mind. Safe roads, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "saltwarden": {
+  "name": "Corra Pike",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "salt-terror",
+    "state": "done",
+    "node": "terror-turnin"
+   },
+   {
+    "quest": "salt-ledger",
+    "state": "done",
+    "node": "ledger-turnin"
+   },
+   {
+    "quest": "salt-terror",
+    "state": "available",
+    "node": "terror-offer"
+   },
+   {
+    "quest": "salt-ledger",
+    "state": "available",
+    "node": "ledger-offer"
+   },
+   {
+    "quest": "salt-terror",
+    "state": "active",
+    "node": "terror-remind"
+   },
+   {
+    "quest": "salt-ledger",
+    "state": "active",
+    "node": "ledger-remind"
+   },
+   {
+    "quest": "salt-ledger",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The salt-wardens keep the strand and the tide gate. Lately the strand keeps us."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "terror-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "One of Vell's wreckers has taken to hunting my wardens along the strand. Two gone this week."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill that one, and I will open the tide gate onto the Duskmouth for you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:salt-terror",
+      "then": "terror-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "terror-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It walks the far end of the strand, past the long bridge, where the cliffs come down to the water."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "terror-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The strand is still not safe. Past the long bridge."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "terror-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Dead? Then the gate is yours — I gave my word."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "And the wardens' thanks, which is worth more than it sounds."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:salt-terror",
+      "end": true
+     }
+    ]
+   },
+   "ledger-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Vell keeps a ledger. Every wreck, every cargo, and every buyer in Stonecross who asked no questions."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Bring it to me. The marshal will want those names."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:salt-ledger",
+      "then": "ledger-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "ledger-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "He carries it on him, down in the caves. The mouth is in the cliff foot, past the waystone."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "ledger-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The ledger is on Vell. Down in the Wreckers' Caves."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "ledger-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "That is his hand, and those are names I know."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "This will hang more wreckers than any blade. Take what you like."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:salt-ledger",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The cliffs are dark at night again, the way they should be. Safe tides, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "bellringer": {
+  "name": "Ansel Brigg",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "dusk-beast",
+    "state": "done",
+    "node": "beast-turnin"
+   },
+   {
+    "quest": "lost-ringer",
+    "state": "done",
+    "node": "ringer-turnin"
+   },
+   {
+    "quest": "duskwater-wyrm",
+    "state": "done",
+    "node": "wyrm-done"
+   },
+   {
+    "quest": "dusk-beast",
+    "state": "available",
+    "node": "beast-offer"
+   },
+   {
+    "quest": "lost-ringer",
+    "state": "available",
+    "node": "ringer-offer"
+   },
+   {
+    "quest": "duskwater-wyrm",
+    "state": "available",
+    "node": "wyrm-offer"
+   },
+   {
+    "quest": "dusk-beast",
+    "state": "active",
+    "node": "beast-remind"
+   },
+   {
+    "quest": "lost-ringer",
+    "state": "active",
+    "node": "ringer-remind"
+   },
+   {
+    "quest": "duskwater-wyrm",
+    "state": "active",
+    "node": "wyrm-remind"
+   },
+   {
+    "quest": "duskwater-wyrm",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "I rang the cathedral bell for forty years. Now the bells ring themselves, under the water, and I do not like what they ring for."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "beast-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something leads the dead of the bone flats up and down the cathedral road. Pale, tall, robed like a deacon."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Put it down, and I will tell you what took my grandson."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:dusk-beast",
+      "then": "beast-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "beast-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It walks the far half of the road, towards the cathedral."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "beast-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The pale thing still walks the road."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "beast-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Gone. Good."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Take this. A bell-ringer does not have much, but what I have is yours."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:dusk-beast",
+      "end": true
+     }
+    ]
+   },
+   "ringer-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "My grandson Wenn. The choir that sings in the drowned cathedral took him to ring their bell."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Bring him out. Then I will tell you who they ring it for."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:lost-ringer",
+      "then": "ringer-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "ringer-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The cellar stair is in the cathedral yard, before the tower. Go with care."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "ringer-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Wenn is still down there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "ringer-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "He came up the stair on his own feet. Thank you."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Choose something. I would give you the bell itself if I could lift it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:lost-ringer",
+      "end": true
+     }
+    ]
+   },
+   "wyrm-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Wenn heard the choir sing its name. Morrowmaw. A wyrm, old as the river, asleep under the cathedral floor."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Every bell in the Duskwater rings to keep it fed — the drowned in the fens, the abbot, all of it."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Go down and end it. Then tell Marshal Hesketh in Stonecross. He will not believe it from me."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:duskwater-wyrm",
+      "then": "wyrm-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "wyrm-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It lies in the great nave, three floors down. Step out of its breath, and never stand in the water when the bell rings."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "wyrm-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The bells still ring. Morrowmaw lives."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "wyrm-done": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Listen. Nothing. For the first time in forty years, nothing."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Go and tell the marshal. He will want to hear it from you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Wenn wants to ring the cathedral bell again — a real one, in the air. I think I will let him. Go well, {name}."
      }
     ],
     "replies": [

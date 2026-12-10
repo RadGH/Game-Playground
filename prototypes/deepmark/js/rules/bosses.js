@@ -34,7 +34,8 @@ export function phaseIndex(fight, share, was = 0) {
 
 export function phaseSpecials(rules, fight, n) {
   const S = rules.data.specials, p = fight.phases[n];
-  return p.specials.filter(id => S.kinds[id]).map(id => ({ id, every: p.every, first: p.first ?? 1, ...S.kinds[id] }));
+  // (round D10) a phase may retune a special for this boss alone: `kinds.<id>` over Oathwild's row (the herald's shorter pools)
+  return p.specials.filter(id => S.kinds[id]).map(id => ({ id, every: p.every, first: p.first ?? 1, ...S.kinds[id], ...(p.kinds?.[id] || {}) }));
 }
 
 export function addSpots(at, count, ring = 7, n0 = 0) {

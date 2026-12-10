@@ -52,7 +52,7 @@ test('act 2 opens on Lord Hadric: Stonecross is closed until the Broken Keep is 
 });
 
 test('act 2 rises from level 11 to the middle boss at 16; each place knows its town; the map shows the act', () => {
-  const L = zoneList(D).filter(z => z.act === 'act2');
+  const L = zoneList(D).filter(z => z.act === 'act2' && ACT2.includes(z.id));   // (round D10 adds the second half: d10.test)
   assert.deepEqual(L.map(z => z.id), ACT2);
   let last = 10;
   for (const z of L) {
@@ -179,14 +179,14 @@ test('the three bosses are two-phase designed fights on real bodies: Oathwild\'s
 // ---------------------------------------------------------------- quests
 test('act 2\'s quests chain from Stonecross through the three camps: givers where they stand, words for every state, the abbot handed in to the marshal', () => {
   const Q = questList(D, TOWN).filter(q => ['stonecross', ...ACT2].includes(q.place));
-  assert.deepEqual(Q.map(q => q.id), ['sunken-bells', 'fen-terror', 'fen-lost', 'mire-beast', 'mire-lantern', 'shore-beast', 'drowned-abbot']);
+  assert.deepEqual(Q.map(q => q.id).filter(id => !['wreckers-caves'].includes(id)), ['sunken-bells', 'fen-terror', 'fen-lost', 'mire-beast', 'mire-lantern', 'shore-beast', 'drowned-abbot']);   // (round D10: the marshal's next one, d10.test)
   assert.deepEqual([...new Set(Q.map(q => q.kind))].sort(), ['clear', 'free', 'item', 'slay']);
   for (const q of Q) {
     for (const [npc, states] of [[q.giver, ['available', 'active']], [q.turnIn || q.giver, ['done']]]) {
       const T = TALK[npc]; assert.ok(T, `${q.id}: ${npc} talks`);
       for (const st of states) { const s = T.starts.find(x => x.quest === q.id && x.state === st); assert.ok(s && T.nodes[s.node], `${q.id}: ${npc} has words when it is ${st}`); }
     }
-    assert.ok(q.reward.choices >= 3 && q.level >= 12 && q.level <= 16);
+    assert.ok(q.reward.choices >= 3 && q.level >= 12 && q.level <= (q.id === 'wreckers-caves' ? 18 : 16));
   }
   const c = heroAt('druid', 12); done(c, zoneList(D).filter(z => z.act === 'act1').map(z => z.id));
   assert.equal(stateOf(D, TOWN, c, 'sunken-bells'), 'available');

@@ -48,3 +48,23 @@ test('round D9: act 2\'s first half — every class can beat the Duskwater\'s th
   const hardest = Object.entries(share).sort((a, b) => a[1] - b[1])[0][0];
   assert.equal(hardest, 'drownedabbey', `the middle boss should be the hardest (${JSON.stringify(share)})`);
 });
+
+test('round D10: act 2\'s second half — every class can beat Captain Vell and Morrowmaw at the expected level and gear, none is a walkover, the act boss the harder', async () => {
+  const { BOSSES_ACT2B } = await import('./boss-sim.mjs');
+  const r = await runBossSim({ fights: 6, act: '2b' });
+  const share = {};
+  for (const b of BOSSES_ACT2B) {
+    const rows = r.filter(v => v.dungeon === b.id);
+    assert.equal(rows.length, 8, `${b.id}: every class fought`);
+    for (const v of rows) assert.ok(v.won >= 2, `${v.boss}: a ${v.cls} at level ${v.hero} won only ${v.won} of ${v.of}`);
+    const won = rows.reduce((s, v) => s + v.won, 0), of = rows.reduce((s, v) => s + v.of, 0);
+    share[b.id] = won / of;
+    assert.ok(share[b.id] >= 0.6, `${rows[0].boss}: only ${won} of ${of} fights won`);
+    const ttk = rows.filter(v => v.ttk != null).map(v => v.ttk), mean = ttk.reduce((s, v) => s + v, 0) / ttk.length;
+    assert.ok(mean >= 25 && mean <= 150, `${rows[0].boss}: ${Math.round(mean)} s to bring down on average`);
+    const left = rows.filter(v => v.hpLeft != null).map(v => v.hpLeft);
+    assert.ok(left.reduce((s, v) => s + v, 0) / left.length <= 85, `${rows[0].boss}: the winners keep almost all their health`);
+    assert.ok(rows.some(v => v.deaths > 0), `${rows[0].boss}: nobody ever falls to him`);
+  }
+  assert.ok(share.wyrmdeep < share.saltcaves, `the act boss should be the harder (${JSON.stringify(share)})`);
+});

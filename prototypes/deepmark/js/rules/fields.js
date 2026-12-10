@@ -282,7 +282,8 @@ export function planPacks(Fd, D, { along, rnd, roadZ, L, avoid = () => false }) 
       members[0].rank = 'rare';
       if (share === lastElite) { const N = Pk.named.names; members[0].name = N[Math.floor(rnd() * N.length)]; }
     }
-    out.push({ id: `${Fd.zone}-pack${i + 1}`, kind: 'pack', share, home: [r2(home[0]), r2(home[1])], members });
+    // (round D10, tests/act2-pack-sim.mjs) a zone's own weight on its packs' health and damage (spawns.js planSpawns)
+    out.push({ id: `${Fd.zone}-pack${i + 1}`, kind: 'pack', share, home: [r2(home[0]), r2(home[1])], members, ...(Pk.weight ? { weight: Pk.weight } : {}) });
   });
   void roadZ; void L;
   return out;

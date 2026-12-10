@@ -25,7 +25,9 @@ export function planSpawns(D, packs, { arrive, heroLevel = 1, firstZone = false,
     const K = D.world.packScale?.[rank] || D.world.packScale?.normal || { hp: 1, dmg: 1 };
     // a dungeon boss's own weight (round D7, tests/boss-sim.mjs: every class wins at the expected level and gear)
     const B = rank === 'boss' ? bossTune(D, member.monster) : null;
-    out.push({ pack, member, level, rank, hpK: K.hp * (B?.hp ?? 1) * (deep?.hp ?? 1), dmgK: K.dmg * (B?.dmg ?? 1) * (deep?.dmg ?? 1) });
+    // (round D10) a zone's own pack weight (fields.json packs.weight, tests/act2-pack-sim.mjs): late act-2 zones were walkovers
+    const Wt = pack.weight || null;
+    out.push({ pack, member, level, rank, hpK: K.hp * (B?.hp ?? 1) * (deep?.hp ?? 1) * (Wt?.hp ?? 1), dmgK: K.dmg * (B?.dmg ?? 1) * (deep?.dmg ?? 1) * (Wt?.dmg ?? 1) });
   }
   return out;
 }

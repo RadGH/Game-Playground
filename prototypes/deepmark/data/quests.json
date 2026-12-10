@@ -1,5 +1,5 @@
 {
-  "_doc": "Act 1's quests in the classic style (round D5; round D9 adds act 2's first half: Marshal Hesketh in Stonecross and three camps in the Duskwater): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there.",
+  "_doc": "Act 1's quests in the classic style (round D5; round D9 adds act 2's first half: Marshal Hesketh in Stonecross and three camps in the Duskwater; round D10 the second half: the salt-wardens' camp on the Saltreach and the bell-ringer on the Duskmouth, the act boss handed in to the marshal): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there.",
   "quests": [
     {
       "id": "reeve-seal",
@@ -8,11 +8,23 @@
       "place": "millbridge",
       "after": "cellar",
       "kind": "item",
-      "target": { "zone": "mill-fields", "item": "reeve-seal" },
-      "item": { "id": "reeve-seal", "name": "The Old Reeve's Seal", "words": "A bronze seal on a rotten cord, the reeve's mark worn almost smooth." },
+      "target": {
+        "zone": "mill-fields",
+        "item": "reeve-seal"
+      },
+      "item": {
+        "id": "reeve-seal",
+        "name": "The Old Reeve's Seal",
+        "words": "A bronze seal on a rotten cord, the reeve's mark worn almost smooth."
+      },
       "goal": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
       "level": 3,
-      "reward": { "gold": 80, "xp": 260, "draughts": 2, "choices": 3 }
+      "reward": {
+        "gold": 80,
+        "xp": 260,
+        "draughts": 2,
+        "choices": 3
+      }
     },
     {
       "id": "rook-beast",
@@ -20,10 +32,17 @@
       "giver": "woodcutter",
       "place": "rookwood",
       "kind": "slay",
-      "target": { "zone": "rookwood" },
+      "target": {
+        "zone": "rookwood"
+      },
       "goal": "Kill the named beast that hunts the path through Rookwood.",
       "level": 5,
-      "reward": { "gold": 110, "xp": 480, "draughts": 2, "choices": 3 }
+      "reward": {
+        "gold": 110,
+        "xp": 480,
+        "draughts": 2,
+        "choices": 3
+      }
     },
     {
       "id": "lost-forager",
@@ -32,11 +51,29 @@
       "place": "rookwood",
       "after": "rook-beast",
       "kind": "free",
-      "target": { "zone": "rookwood", "captive": "forager" },
-      "captive": { "id": "forager", "name": "Elsie Brand", "job": "forager", "body": { "sex": "female", "age": "young", "job": "farmer" }, "words": "Thank you! I thought they'd keep me down here for ever. I can find my own way up now — go!" },
+      "target": {
+        "zone": "rookwood",
+        "captive": "forager"
+      },
+      "captive": {
+        "id": "forager",
+        "name": "Elsie Brand",
+        "job": "forager",
+        "body": {
+          "sex": "female",
+          "age": "young",
+          "job": "farmer"
+        },
+        "words": "Thank you! I thought they'd keep me down here for ever. I can find my own way up now — go!"
+      },
       "goal": "Find Elsie Brand, the forager taken down into the Rook Caves, and set her free.",
       "level": 6,
-      "reward": { "gold": 130, "xp": 640, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 130,
+        "xp": 640,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "moor-beast",
@@ -44,10 +81,17 @@
       "giver": "drover",
       "place": "bleakmoor",
       "kind": "slay",
-      "target": { "zone": "bleakmoor" },
+      "target": {
+        "zone": "bleakmoor"
+      },
       "goal": "Kill the beast that scatters the drovers' herds on Bleakmoor. Then they will take you up to the pass.",
       "level": 7,
-      "reward": { "gold": 160, "xp": 900, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 160,
+        "xp": 900,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "moor-horn",
@@ -55,11 +99,23 @@
       "giver": "drover",
       "place": "bleakmoor",
       "kind": "item",
-      "target": { "zone": "bleakmoor", "item": "cray-horn" },
-      "item": { "id": "cray-horn", "name": "The Cray Herd-Horn", "words": "An old ox horn bound in brass, the Cray mark scratched round its mouth. It still smells of peat." },
+      "target": {
+        "zone": "bleakmoor",
+        "item": "cray-horn"
+      },
+      "item": {
+        "id": "cray-horn",
+        "name": "The Cray Herd-Horn",
+        "words": "An old ox horn bound in brass, the Cray mark scratched round its mouth. It still smells of peat."
+      },
       "goal": "Go down into the Drowned Hold off the moor road and bring back the Crays' herd-horn. Sir Corvin the Drowned keeps it.",
       "level": 7,
-      "reward": { "gold": 150, "xp": 820, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 150,
+        "xp": 820,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "pass-rockfall",
@@ -67,10 +123,17 @@
       "giver": "warden",
       "place": "cragpass",
       "kind": "slay",
-      "target": { "zone": "cragpass" },
+      "target": {
+        "zone": "cragpass"
+      },
       "goal": "Kill the brute that keeps the rockfall at the top of the pass. The watch will clear the road down after.",
       "level": 8,
-      "reward": { "gold": 190, "xp": 1150, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 190,
+        "xp": 1150,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "pass-watchman",
@@ -78,11 +141,29 @@
       "giver": "warden",
       "place": "cragpass",
       "kind": "free",
-      "target": { "zone": "cragpass", "captive": "watchman" },
-      "captive": { "id": "watchman", "name": "Tobin Pell", "job": "watchman", "body": { "sex": "male", "age": "young", "job": "guard" }, "words": "You came for me? The warden owes you, and so do I. I know the way out — go on, finish them!" },
+      "target": {
+        "zone": "cragpass",
+        "captive": "watchman"
+      },
+      "captive": {
+        "id": "watchman",
+        "name": "Tobin Pell",
+        "job": "watchman",
+        "body": {
+          "sex": "male",
+          "age": "young",
+          "job": "guard"
+        },
+        "words": "You came for me? The warden owes you, and so do I. I know the way out — go on, finish them!"
+      },
       "goal": "Find Tobin Pell of the pass watch, dragged into the Old Pass Mine by the hill folk, and set him free.",
       "level": 8,
-      "reward": { "gold": 180, "xp": 1050, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 180,
+        "xp": 1050,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "oathless-lord",
@@ -92,10 +173,17 @@
       "place": "cragpass",
       "after": "pass-rockfall",
       "kind": "clear",
-      "target": { "zone": "broken-keep" },
+      "target": {
+        "zone": "broken-keep"
+      },
       "goal": "Go down into the Broken Keep and end Lord Hadric the Oathless. Then tell Reeve Aldous in Millbridge.",
       "level": 10,
-      "reward": { "gold": 400, "xp": 2200, "draughts": 4, "choices": 4 }
+      "reward": {
+        "gold": 400,
+        "xp": 2200,
+        "draughts": 4,
+        "choices": 4
+      }
     },
     {
       "id": "sunken-bells",
@@ -103,10 +191,17 @@
       "giver": "marshal",
       "place": "stonecross",
       "kind": "clear",
-      "target": { "zone": "reedwater" },
+      "target": {
+        "zone": "reedwater"
+      },
       "goal": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
       "level": 12,
-      "reward": { "gold": 240, "xp": 1700, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 240,
+        "xp": 1700,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "fen-terror",
@@ -114,10 +209,17 @@
       "giver": "eelcatcher",
       "place": "reedwater",
       "kind": "slay",
-      "target": { "zone": "reedwater" },
+      "target": {
+        "zone": "reedwater"
+      },
       "goal": "Kill the named terror that hunts the fen causeway. Then the reed-cutters will pole you over into Mirewood.",
       "level": 12,
-      "reward": { "gold": 230, "xp": 1650, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 230,
+        "xp": 1650,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "fen-lost",
@@ -126,11 +228,29 @@
       "place": "reedwater",
       "after": "fen-terror",
       "kind": "free",
-      "target": { "zone": "reedwater", "captive": "eel-boy" },
-      "captive": { "id": "eel-boy", "name": "Pip Garrow", "job": "eel-catcher", "body": {"sex": "male", "age": "young", "job": "farmer"}, "words": "You found me! The drowned ones dragged me down when the bells rang. I can swim out from here — go on, before they wake!" },
+      "target": {
+        "zone": "reedwater",
+        "captive": "eel-boy"
+      },
+      "captive": {
+        "id": "eel-boy",
+        "name": "Pip Garrow",
+        "job": "eel-catcher",
+        "body": {
+          "sex": "male",
+          "age": "young",
+          "job": "farmer"
+        },
+        "words": "You found me! The drowned ones dragged me down when the bells rang. I can swim out from here — go on, before they wake!"
+      },
       "goal": "Find Pip Garrow, Nell's boy, taken down into the Sunken Chapel, and set him free.",
       "level": 13,
-      "reward": { "gold": 260, "xp": 1900, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 260,
+        "xp": 1900,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "mire-beast",
@@ -138,10 +258,17 @@
       "giver": "reedcutter",
       "place": "mirewood",
       "kind": "slay",
-      "target": { "zone": "mirewood" },
+      "target": {
+        "zone": "mirewood"
+      },
       "goal": "Kill the named beast that stalks the reed-cutters in Mirewood.",
       "level": 13,
-      "reward": { "gold": 270, "xp": 1900, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 270,
+        "xp": 1900,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "mire-lantern",
@@ -149,11 +276,23 @@
       "giver": "reedcutter",
       "place": "mirewood",
       "kind": "item",
-      "target": { "zone": "mirewood", "item": "venn-lantern" },
-      "item": { "id": "venn-lantern", "name": "The Venn Lantern", "words": "An old brass lantern with green glass, its handle worn bright. The Venns have hung it on the channel post for five lifetimes." },
+      "target": {
+        "zone": "mirewood",
+        "item": "venn-lantern"
+      },
+      "item": {
+        "id": "venn-lantern",
+        "name": "The Venn Lantern",
+        "words": "An old brass lantern with green glass, its handle worn bright. The Venns have hung it on the channel post for five lifetimes."
+      },
       "goal": "Go down into the Rotting Hollow and bring back the Venns' old lantern. Gnarlback the bog troll took it.",
       "level": 14,
-      "reward": { "gold": 290, "xp": 2100, "draughts": 3, "choices": 3 }
+      "reward": {
+        "gold": 290,
+        "xp": 2100,
+        "draughts": 3,
+        "choices": 3
+      }
     },
     {
       "id": "shore-beast",
@@ -161,10 +300,17 @@
       "giver": "ferrykeeper",
       "place": "greymere",
       "kind": "slay",
-      "target": { "zone": "greymere" },
+      "target": {
+        "zone": "greymere"
+      },
       "goal": "Kill the named dead thing that walks the Greymere shore at dusk.",
       "level": 15,
-      "reward": { "gold": 320, "xp": 2300, "draughts": 4, "choices": 3 }
+      "reward": {
+        "gold": 320,
+        "xp": 2300,
+        "draughts": 4,
+        "choices": 3
+      }
     },
     {
       "id": "drowned-abbot",
@@ -174,10 +320,148 @@
       "place": "greymere",
       "after": "shore-beast",
       "kind": "clear",
-      "target": { "zone": "greymere" },
+      "target": {
+        "zone": "greymere"
+      },
       "goal": "Go down into the Drowned Abbey at the end of the shore road and end Abbot Severin. Then tell Marshal Hesketh in Stonecross.",
       "level": 16,
-      "reward": { "gold": 600, "xp": 3600, "draughts": 4, "choices": 4 }
+      "reward": {
+        "gold": 600,
+        "xp": 3600,
+        "draughts": 4,
+        "choices": 4
+      }
+    },
+    {
+      "id": "wreckers-caves",
+      "name": "False lights",
+      "giver": "marshal",
+      "place": "stonecross",
+      "after": "drowned-abbot",
+      "kind": "clear",
+      "target": {
+        "zone": "saltreach"
+      },
+      "goal": "Go down into the Wreckers' Caves under the Saltreach cliffs and end Captain Vell, who lures ships onto the rocks with false lights.",
+      "level": 18,
+      "reward": {
+        "gold": 420,
+        "xp": 4200,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "salt-terror",
+      "name": "The terror of the strand",
+      "giver": "saltwarden",
+      "place": "saltreach",
+      "kind": "slay",
+      "target": {
+        "zone": "saltreach"
+      },
+      "goal": "Kill the named wrecker who hunts the salt-wardens along the strand. Then the wardens will open the tide gate onto the Duskmouth.",
+      "level": 17,
+      "reward": {
+        "gold": 360,
+        "xp": 3900,
+        "draughts": 3,
+        "choices": 3
+      }
+    },
+    {
+      "id": "salt-ledger",
+      "name": "Vell's ledger",
+      "giver": "saltwarden",
+      "place": "saltreach",
+      "after": "salt-terror",
+      "kind": "item",
+      "target": {
+        "zone": "saltreach",
+        "item": "vell-ledger"
+      },
+      "item": {
+        "id": "vell-ledger",
+        "name": "Captain Vell's Ledger",
+        "words": "A salt-stained ledger in a tarred cover: every ship the wreckers lured onto the rocks, what it carried, and who in Stonecross bought the cargo."
+      },
+      "goal": "Go down into the Wreckers' Caves and bring back Captain Vell's ledger. He carries it on him.",
+      "level": 18,
+      "reward": {
+        "gold": 400,
+        "xp": 4300,
+        "draughts": 3,
+        "choices": 3
+      }
+    },
+    {
+      "id": "dusk-beast",
+      "name": "The thing on the flats",
+      "giver": "bellringer",
+      "place": "duskmouth",
+      "kind": "slay",
+      "target": {
+        "zone": "duskmouth"
+      },
+      "goal": "Kill the named dead thing that leads the bone flats' dead along the cathedral road.",
+      "level": 19,
+      "reward": {
+        "gold": 440,
+        "xp": 4800,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "lost-ringer",
+      "name": "The bell-ringer's grandson",
+      "giver": "bellringer",
+      "place": "duskmouth",
+      "after": "dusk-beast",
+      "kind": "free",
+      "target": {
+        "zone": "duskmouth",
+        "captive": "ringer-boy"
+      },
+      "captive": {
+        "id": "ringer-boy",
+        "name": "Wenn Brigg",
+        "job": "bell-ringer",
+        "body": {
+          "sex": "male",
+          "age": "young",
+          "job": "farmer"
+        },
+        "words": "Grandfather sent you? The choir kept me to ring the bell for it. I won't ring it again — go, finish it!"
+      },
+      "goal": "Find Wenn Brigg, Ansel's grandson, kept by the choir in the Sunken Cathedral, and set him free.",
+      "level": 20,
+      "reward": {
+        "gold": 480,
+        "xp": 5200,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "duskwater-wyrm",
+      "name": "The Duskwater Wyrm",
+      "giver": "bellringer",
+      "turnIn": "marshal",
+      "place": "duskmouth",
+      "after": "lost-ringer",
+      "kind": "clear",
+      "target": {
+        "zone": "duskmouth"
+      },
+      "goal": "Go down under the Sunken Cathedral and end Morrowmaw, the wyrm the Duskwater's bells are rung for. Then tell Marshal Hesketh in Stonecross.",
+      "level": 22,
+      "reward": {
+        "gold": 900,
+        "xp": 7600,
+        "draughts": 5,
+        "choices": 4
+      }
     }
   ]
 }

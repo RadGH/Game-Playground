@@ -947,6 +947,188 @@
           "Merrin"
         ]
       ]
+    },
+    "saltcaves": {
+      "name": [
+        "The Wreckers' Caves"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "granite",
+        "floor": "fieldstone",
+        "trim": "granite",
+        "column": "basalt-block",
+        "wallTint": "#9a9488",
+        "floorTint": "#6e6a62",
+        "fog": "#0b0e10",
+        "fill": "#8a9aa0",
+        "cave": true
+      },
+      "air": {
+        "fog": "#0b0f12",
+        "fill": "#8c9ea6",
+        "fillGround": "#3a3a36",
+        "_doc": "round D10: the sea caves under the salt cliffs — a cold salt-grey air, lanterns where the wreckers keep their plunder, sea water in the low halls"
+      },
+      "roster": {
+        "melee": [
+          "road_thug"
+        ],
+        "ranged": [
+          "bandit_crossbow"
+        ],
+        "caster": [
+          "water_elemental"
+        ],
+        "brute": [
+          "drowned_brute"
+        ],
+        "skirmisher": [
+          "cutpurse"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "bounty_hunter"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "cavern",
+        "storeroom",
+        "pool",
+        "den",
+        "hoard",
+        "cavern",
+        "mine"
+      ],
+      "branches": [
+        "hoard",
+        "storeroom",
+        "pool",
+        "den"
+      ],
+      "bossRoom": "cavern",
+      "bossSize": [
+        38,
+        34
+      ],
+      "boss": "wreck_captain",
+      "bossNames": [
+        [
+          "Captain"
+        ],
+        [
+          "Mordaunt Vell"
+        ]
+      ],
+      "named": "bounty_hunter",
+      "namedNames": [
+        [
+          "Black",
+          "Salt",
+          "Gull"
+        ],
+        [
+          "Tamsin",
+          "Rook",
+          "Harl",
+          "Merrow"
+        ]
+      ]
+    },
+    "wyrmdeep": {
+      "name": [
+        "The Sunken Cathedral"
+      ],
+      "theme": "keep",
+      "environment": "keep",
+      "style": {
+        "wall": "mossy-stone",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#8a9496",
+        "floorTint": "#5e666a",
+        "fog": "#090c10",
+        "fill": "#6f8aa0"
+      },
+      "air": {
+        "fog": "#090d12",
+        "fill": "#7290a8",
+        "fillGround": "#2c323c",
+        "_doc": "round D10: the cathedral the Duskwater drowned — sea-green stone, cold blue light through the water, the choir that sings to the wyrm and the dead it keeps"
+      },
+      "roster": {
+        "melee": [
+          "skeleton_warrior"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "choir_speaker"
+        ],
+        "brute": [
+          "wraith_knight"
+        ],
+        "skirmisher": [
+          "drake_whelp"
+        ],
+        "minion": [
+          "hollowborn"
+        ],
+        "leader": [
+          "drowned_brute"
+        ]
+      },
+      "entrance": "entrance",
+      "pool": [
+        "hall",
+        "shrine",
+        "crypt",
+        "library",
+        "ossuary",
+        "well",
+        "vault"
+      ],
+      "branches": [
+        "vault",
+        "crypt",
+        "prison",
+        "well"
+      ],
+      "bossRoom": "hall",
+      "bossSize": [
+        44,
+        38
+      ],
+      "boss": "dusk_wyrm",
+      "actBoss": "duskmouth",
+      "bossNames": [
+        [
+          "Morrowmaw"
+        ],
+        [
+          "the Duskwater Wyrm"
+        ]
+      ],
+      "named": "wraith_knight",
+      "namedNames": [
+        [
+          "Choirmaster",
+          "Deacon",
+          "Bell-Warden"
+        ],
+        [
+          "Osric",
+          "Hale",
+          "Ambrose",
+          "Gideon"
+        ]
+      ]
     }
   }
 }

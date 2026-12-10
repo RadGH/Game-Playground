@@ -94,7 +94,7 @@ test("round D9: act 2 syncs — the leader takes the party to Stonecross (the ro
   assert.equal(page.plan.layout.houses.length, S.plan.layout.houses.length);
   // a stranger town id falls back to Millbridge (the room never builds a place that does not exist)
   assert.ok(R.go(a, { kind: 'town', zone: 'nowhere' }).ok); assert.equal(R.place().S.town, 'millbridge');
-  for (const [zone, tpl, boss] of [['reedwater', 'sunkenchapel', 'bog_mother'], ['mirewood', 'rothollow', 'rot_troll'], ['greymere', 'drownedabbey', 'drowned_abbot']]) {
+  for (const [zone, tpl, boss] of [['reedwater', 'sunkenchapel', 'bog_mother'], ['mirewood', 'rothollow', 'rot_troll'], ['greymere', 'drownedabbey', 'drowned_abbot'], ['saltreach', 'saltcaves', 'wreck_captain'], ['duskmouth', 'wyrmdeep', 'dusk_wyrm']]) {   // (round D10: the second half)
     assert.ok(R.go(a, { kind: 'fields', zone, arrive: 'town' }).ok, `${zone}: out to the zone`);
     assert.equal(R.place().S.zone, zone);
     assert.ok(R.go(a, { kind: 'dungeon', zone }).ok, `${zone}: down`);

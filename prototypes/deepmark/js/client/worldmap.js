@@ -10,7 +10,7 @@ import { esc } from '../../../../uikit/js/windows.js';
 import { actMap, actOf, actsShown, zoneState } from '../rules/zones.js';
 import { placeMarks } from '../rules/quests.js';
 
-const TEMPLATE_NAME = { cellars: 'Cellars', caverns: 'Caves', barrow: 'Barrow', rootcaves: 'The Rook Caves', brokenkeep: 'The keep below', mirehold: 'The Drowned Hold', cragdeep: 'The Old Pass Mine', sunkenchapel: 'The Sunken Chapel', rothollow: 'The Rotting Hollow', drownedabbey: 'The Drowned Abbey' };
+const TEMPLATE_NAME = { cellars: 'Cellars', caverns: 'Caves', barrow: 'Barrow', rootcaves: 'The Rook Caves', brokenkeep: 'The keep below', mirehold: 'The Drowned Hold', cragdeep: 'The Old Pass Mine', sunkenchapel: 'The Sunken Chapel', rothollow: 'The Rotting Hollow', drownedabbey: 'The Drowned Abbey', saltcaves: "The Wreckers' Caves", wyrmdeep: 'The Sunken Cathedral' };
 const BIOME_WORD = { meadow: 'Farmland and meadow', autumn_deciduous: 'Autumn wood', temperate_forest: 'Old wood', moor: 'Open moor', mountain: 'Mountain pass', mountain_rock: 'Mountain pass', ruins: 'Ruined keep', gloom_hills: 'Ruined keep', fen: 'Fen and marsh', swamp_wetland: 'Drowned wood', haunted_marsh: 'Dead marsh and lake shore' };
 const lv = l => (l[0] === l[1] ? `Level ${fmt(l[0])}` : `Levels ${fmt(l[0])}-${fmt(l[1])}`);
 

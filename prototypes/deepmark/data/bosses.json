@@ -1,6 +1,6 @@
 {
  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero; at the boss's level + `addLevel`, round D7: the deepest floor's own level). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
- "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest.",
+ "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest. Round D10 (boss-sim --act 2b, 6 fights a class): Captain Vell 0.85 / 0.45 → 44 of 48 won (mage 3), Morrowmaw 0.45 / 0.34 → 40 of 48 (mage 2, bard 4), 60 s to kill; more health left the mage unable to finish him (0 of 6 at 0.75), more damage dropped her to 1.",
  "tune": {
   "deep_troll": {
    "hp": 1,
@@ -41,6 +41,14 @@
   "drowned_abbot": {
    "hp": 1,
    "dmg": 0.27
+  },
+  "wreck_captain": {
+   "hp": 0.85,
+   "dmg": 0.45
+  },
+  "dusk_wyrm": {
+   "hp": 0.45,
+   "dmg": 0.34
   }
  },
  "monsters": {
@@ -196,6 +204,42 @@
     "family": "undead"
    },
    "_doc": "Round D9, the Duskwater's middle boss in the Drowned Abbey under Greymere Shore: the abbot who prayed the lake into his abbey rather than give it up. The Drowned Lord's body (its model)."
+  },
+  "wreck_captain": {
+   "name": "Captain Mordaunt Vell",
+   "base": "brigand_captain",
+   "art": "bandit-chief",
+   "scale": {
+    "hp": 0.9,
+    "dmg": 0.7,
+    "xp": 1.4,
+    "gold": 3
+   },
+   "set": {
+    "family": "humanoid",
+    "armor": 6
+   },
+   "_doc": "Round D10, the Saltreach's own dungeon (template saltcaves): the wreckers' captain who shows false lights on the salt cliffs and strips the ships that founder. The Bandit Chief's body (its model)."
+  },
+  "dusk_wyrm": {
+   "name": "Morrowmaw the Duskwater Wyrm",
+   "art": "ashfang",
+   "family": "beast",
+   "kind": "beast",
+   "role": "brute",
+   "hp": 170,
+   "dmg": [
+    14,
+    22
+   ],
+   "armor": 8,
+   "speed": 3.8,
+   "reach": 4.5,
+   "aggroRange": 22,
+   "attackEvery": 2.4,
+   "xp": 140,
+   "gold": 70,
+   "_doc": "Round D10, the Duskwater's act boss under the Sunken Cathedral (template wyrmdeep): the old wyrm that drowned the river's mouth; the bells the dead ring in every Duskwater dungeon are rung for it. The Cinder Wyrm's body (its model)."
   }
  },
  "fights": {
@@ -520,7 +564,15 @@
       "Hear it? The tide is calling your name.",
       "I carry the deep's news. You are it.",
       "Every bell down here rang once for someone like you."
-     ]
+     ],
+     "kinds": {
+      "poison_pool": {
+       "seconds": 3,
+       "damage": 0.6,
+       "_doc": "Round D10 (tests/dirge-sim.mjs): the dirge ring was fair to a mage (marked 1.3 s, safe inside 2.4 m and past 7.5 m, never over a third of her health) — her losses were the herald's pools (0.6 of her health a fight at depth 11). Its pools last 3 s, not 5, and only hurt while you stand in them (no poison carried out).",
+       "status": null
+      }
+     }
     },
     {
      "from": 0.5,
@@ -545,7 +597,15 @@
       "Up from the silt, the drowned!",
       "The water is coming in. So are they.",
       "Ring, bell! Ring them all awake!"
-     ]
+     ],
+     "kinds": {
+      "poison_pool": {
+       "seconds": 3,
+       "damage": 0.6,
+       "_doc": "Round D10 (tests/dirge-sim.mjs): the dirge ring was fair to a mage (marked 1.3 s, safe inside 2.4 m and past 7.5 m, never over a third of her health) — her losses were the herald's pools (0.6 of her health a fight at depth 11). Its pools last 3 s, not 5, and only hurt while you stand in them (no poison carried out).",
+       "status": null
+      }
+     }
     }
    ]
   },
@@ -720,6 +780,234 @@
     "gold": [
      220,
      320
+    ]
+   }
+  },
+  "wreck_captain": {
+   "act": "act2",
+   "addRing": 6.5,
+   "addLevel": -1,
+   "pause": 1.6,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The wreckers' captain",
+     "specials": [
+      "cleave",
+      "aimed_shot",
+      "bola"
+     ],
+     "every": 5.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "A fine night for a wreck. You came in on the false lights like all the rest.",
+     "adds": [],
+     "kinds": {
+      "aimed_shot": {
+       "name": "Harpoon throw"
+      },
+      "cleave": {
+       "name": "Cutlass sweep"
+      }
+     }
+    },
+    {
+     "from": 0.5,
+     "name": "All hands!",
+     "specials": [
+      "charge",
+      "volley",
+      "cleave",
+      "bola"
+     ],
+     "every": 4.8,
+     "speed": 1.1,
+     "dmg": 1.1,
+     "say": "All hands! Cut this one down and the cargo is yours!",
+     "adds": [
+      [
+       "bandit_crossbow",
+       1
+      ],
+      [
+       "road_thug",
+       2
+      ]
+     ],
+     "kinds": {
+      "volley": {
+       "name": "Crossbow volley"
+      },
+      "cleave": {
+       "name": "Cutlass sweep"
+      }
+     }
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.75,
+      "legendary": 0.25
+     }
+    },
+    "extra": 2,
+    "gold": [
+     240,
+     340
+    ]
+   }
+  },
+  "dusk_wyrm": {
+   "act": "act2",
+   "actBoss": true,
+   "addRing": 8,
+   "addLevel": -2,
+   "pause": 1.8,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The wyrm wakes",
+     "specials": [
+      "cleave",
+      "charge",
+      "slam"
+     ],
+     "every": 5.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "Little bell-ringer. They have been ringing for me for a hundred years. Now ring for yourself.",
+     "adds": [],
+     "kinds": {
+      "cleave": {
+       "name": "Tide breath",
+       "reach": 8,
+       "angle": 55,
+       "windup": 1.3,
+       "damage": 3,
+       "element": "ice",
+       "status": "chill",
+       "_how": "A long narrow cone of sea water: step to its side."
+      },
+      "charge": {
+       "name": "Lunge",
+       "length": 12,
+       "windup": 1.1
+      },
+      "slam": {
+       "name": "Crushing coil",
+       "radius": 3.2,
+       "windup": 1.2
+      }
+     }
+    },
+    {
+     "from": 0.66,
+     "name": "The bells ring under the water",
+     "specials": [
+      "dirge",
+      "cleave",
+      "frost_burst",
+      "void_pool"
+     ],
+     "every": 5,
+     "speed": 1.05,
+     "dmg": 1.05,
+     "say": "Hear them? Every bell in the Duskwater rings for me. Rise, my drowned!",
+     "adds": [
+      [
+       "drowned_brute",
+       1
+      ],
+      [
+       "hollowborn",
+       2
+      ]
+     ],
+     "kinds": {
+      "dirge": {
+       "name": "The drowned bell",
+       "inner": 3,
+       "radius": 9,
+       "windup": 1.4,
+       "damage": 2.4
+      },
+      "cleave": {
+       "name": "Tide breath",
+       "reach": 8,
+       "angle": 55,
+       "windup": 1.3,
+       "damage": 3,
+       "element": "ice",
+       "status": "chill"
+      },
+      "frost_burst": {
+       "name": "Brine burst"
+      },
+      "void_pool": {
+       "name": "Black tide",
+       "seconds": 4,
+       "status": null
+      }
+     }
+    },
+    {
+     "from": 0.33,
+     "name": "The Duskwater rises",
+     "specials": [
+      "quake",
+      "cleave",
+      "charge",
+      "frost_burst"
+     ],
+     "every": 4.2,
+     "speed": 1.15,
+     "dmg": 1.12,
+     "say": "The river is mine, the sea is mine, and you are only water too!",
+     "adds": [
+      [
+       "water_elemental",
+       2
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "Undertow",
+       "inner": 2.6,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "cleave": {
+       "name": "Tide breath",
+       "reach": 8,
+       "angle": 55,
+       "windup": 1.2,
+       "damage": 3,
+       "element": "ice",
+       "status": "chill"
+      },
+      "charge": {
+       "name": "Lunge",
+       "length": 12,
+       "windup": 1
+      },
+      "frost_burst": {
+       "name": "Brine burst"
+      }
+     }
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.6,
+      "legendary": 0.4
+     }
+    },
+    "extra": 3,
+    "gold": [
+     320,
+     460
     ]
    }
   }

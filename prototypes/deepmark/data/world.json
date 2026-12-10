@@ -328,10 +328,93 @@
    ],
    "hub": {
     "id": "highmere",
-    "name": "Highmere"
+    "name": "Highmere",
+    "opens": {
+     "cleared": "duskmouth",
+     "why": "The road east climbs out of the Duskmouth past the drowned cathedral. While Morrowmaw lives, its dead hold the way up to Highmere."
+    },
+    "dungeons": [],
+    "_doc": "Round D11: the High Barrens' town, a hold of log halls on stone footings where a mountain beck comes down off the plateau; no dungeon of its own. Its road west leads back down to the Duskmouth, its road east up onto the Windscour."
    },
-   "zones": [],
-   "planned": true
+   "zones": [
+    {
+     "id": "windscour",
+     "name": "The Windscour",
+     "biome": "badlands",
+     "levels": [
+      21,
+      22
+     ],
+     "dungeons": [
+      {
+       "template": "dusttombs",
+       "levels": [
+        22,
+        23
+       ],
+       "floors": 2,
+       "rooms": 5,
+       "name": "The Dust Kings' Tombs",
+       "_doc": "Round D11: the old kings of the plateau buried in the red cliff (template dusttombs, its own boss); the boss at 24."
+      }
+     ]
+    },
+    {
+     "id": "rimewood",
+     "name": "Rimewood",
+     "biome": "frostwood",
+     "levels": [
+      22,
+      24
+     ],
+     "dungeons": [
+      {
+       "template": "rimehalls",
+       "levels": [
+        23,
+        24
+       ],
+       "floors": 2,
+       "rooms": 5,
+       "name": "The Rime Halls",
+       "_doc": "Round D11: ice caves under the frozen wood (template rimehalls, its own boss); the boss at 25."
+      }
+     ],
+     "opens": {
+      "slain": "windscour",
+      "why": "The prospectors will not lead anyone up the scree into Rimewood while the raider chief of the Windscour still watches the ridge."
+     }
+    },
+    {
+     "id": "glassbarrens",
+     "name": "The Glass Barrens",
+     "biome": "crystal_fields",
+     "levels": [
+      24,
+      25
+     ],
+     "dungeons": [
+      {
+       "template": "glassvault",
+       "levels": [
+        23,
+        25
+       ],
+       "floors": 3,
+       "rooms": 4,
+       "midBoss": true,
+       "name": "The Glassfall Vault",
+       "_doc": "Round D11: the vault under the star-watchers' ruined tower holds the act's middle boss (bosses.json glass_colossus): three floors 23-25, the colossus at 26."
+      }
+     ],
+     "opens": {
+      "cleared": "rimewood",
+      "why": "The only way up onto the Glass Barrens is the ice stair at the back of the Rime Halls. Clear the halls first."
+     }
+    }
+   ],
+   "heroCurve": true,
+   "_doc": "Round D11: the High Barrens, act 3's first half — Highmere (the act's town, opens once Morrowmaw falls: a road east off the Duskmouth) and three zones at levels 21-25 on the cold high plateau: the Windscour's red rock, Rimewood's frozen forest and the Glass Barrens' crystal flats, each with a camp, a named elite and a dungeon; the Glassfall Vault holds the act's middle boss. On the hero curve like act 2."
   }
  ],
  "endless": {

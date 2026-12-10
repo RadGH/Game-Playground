@@ -1,6 +1,6 @@
 {
  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero; at the boss's level + `addLevel`, round D7: the deepest floor's own level). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
- "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest. Round D10 (boss-sim --act 2b, 6 fights a class): Captain Vell 0.85 / 0.45 → 44 of 48 won (mage 3), Morrowmaw 0.45 / 0.34 → 40 of 48 (mage 2, bard 4), 60 s to kill; more health left the mage unable to finish him (0 of 6 at 0.75), more damage dropped her to 1.",
+ "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest. Round D10 (boss-sim --act 2b, 6 fights a class): Captain Vell 0.85 / 0.45 → 44 of 48 won (mage 3), Morrowmaw 0.45 / 0.34 → 40 of 48 (mage 2, bard 4), 60 s to kill; more health left the mage unable to finish him (0 of 6 at 0.75), more damage dropped her to 1. Round D11 (boss-sim --act 3, 6 fights a class; mage after her class fix): Varnoth 1 / 0.25 → 42 of 48 (mage 4, bard 4), Hrimmar 1.3 / 0.9 → 42 (at 1 / 0.3 nobody fell: 48 of 48), the Shardbound Colossus 1.1 / 0.7 → 39 (mage 3, bard 2), the hardest of the three; 48-64 s to kill.",
  "tune": {
   "deep_troll": {
    "hp": 1,
@@ -49,6 +49,18 @@
   "dusk_wyrm": {
    "hp": 0.45,
    "dmg": 0.34
+  },
+  "dust_king": {
+   "hp": 1,
+   "dmg": 0.25
+  },
+  "rime_king": {
+   "hp": 1.3,
+   "dmg": 0.9
+  },
+  "glass_colossus": {
+   "hp": 1.1,
+   "dmg": 0.7
   }
  },
  "monsters": {
@@ -239,7 +251,177 @@
    "attackEvery": 2.4,
    "xp": 140,
    "gold": 70,
-   "_doc": "Round D10, the Duskwater's act boss under the Sunken Cathedral (template wyrmdeep): the old wyrm that drowned the river's mouth; the bells the dead ring in every Duskwater dungeon are rung for it. The Cinder Wyrm's body (its model)."
+   "_doc": "Round D10, the Duskwater's act boss under the Sunken Cathedral (template wyrmdeep): the old wyrm that drowned the river's mouth; the bells the dead ring in every Duskwater dungeon are rung for it. The Cinder Wyrm's body (its model).",
+   "recolour": {
+    "hue": "#1f8f84",
+    "mix": 0.92,
+    "sat": 0.9,
+    "val": 0.95,
+    "_doc": "Round D11: a sea wyrm in sea-green and deep teal, not the Cinder Wyrm's orange (js/client/recolour.js: the hue moves, light and shade stay)"
+   }
+  },
+  "_variantsDoc": "Round D11: variants — `of` an existing monster row, the same body, rules and marked specials with a new name and colours (`recolour`: js/client/recolour.js) and optional `scale` (replaces the base's). They give act 3's cold high plateau its own beasts without new models.",
+  "dust_lion": {
+   "of": "mountain_lion",
+   "name": "Dust Lion",
+   "recolour": {
+    "hue": "#c99a4a",
+    "mix": 0.75,
+    "sat": 0.9
+   }
+  },
+  "dust_golem": {
+   "of": "earth_elemental",
+   "name": "Dust Golem",
+   "recolour": {
+    "hue": "#b8643a",
+    "mix": 0.8,
+    "sat": 1
+   }
+  },
+  "tomb_guard": {
+   "of": "wraith_knight",
+   "name": "Tomb Guard",
+   "recolour": {
+    "hue": "#c8a050",
+    "mix": 0.7,
+    "sat": 0.8
+   }
+  },
+  "rime_wolf": {
+   "of": "vale_wolf",
+   "name": "Rime Wolf",
+   "recolour": {
+    "hue": "#9cc8e8",
+    "mix": 0.85,
+    "sat": 0.45,
+    "val": 1.25
+   }
+  },
+  "snow_bear": {
+   "of": "brown_bear",
+   "name": "Snow Bear",
+   "recolour": {
+    "hue": "#d6e4f0",
+    "mix": 0.9,
+    "sat": 0.2,
+    "val": 1.5
+   }
+  },
+  "rime_spirit": {
+   "of": "water_elemental",
+   "name": "Rime Spirit",
+   "recolour": {
+    "hue": "#4a86c8",
+    "mix": 0.85,
+    "sat": 0.8,
+    "val": 0.85,
+    "_doc": "contrast D11: a pale spirit vanished on snow (outline 2.98:1) — a deeper blue"
+   }
+  },
+  "rime_troll": {
+   "of": "deep_troll",
+   "name": "Rime Troll",
+   "recolour": {
+    "hue": "#8fc0e0",
+    "mix": 0.85,
+    "sat": 0.55,
+    "val": 1.15
+   }
+  },
+  "glass_golem": {
+   "of": "earth_elemental",
+   "name": "Glass Golem",
+   "recolour": {
+    "hue": "#9a6ae0",
+    "mix": 0.85,
+    "sat": 1,
+    "val": 1.1
+   }
+  },
+  "glass_drake": {
+   "of": "drake_whelp",
+   "name": "Glass Drake",
+   "recolour": {
+    "hue": "#8a72e8",
+    "mix": 0.85,
+    "sat": 0.9,
+    "val": 1.05
+   }
+  },
+  "star_cultist": {
+   "of": "shrine_cultist",
+   "name": "Glassfall Cultist",
+   "recolour": {
+    "hue": "#7a5ad0",
+    "mix": 0.75,
+    "sat": 0.9
+   }
+  },
+  "dust_king": {
+   "name": "Varnoth the Dust-Crowned",
+   "base": "cursed_knight",
+   "art": "barrow-king",
+   "scale": {
+    "hp": 0.4,
+    "dmg": 0.42,
+    "xp": 1.6,
+    "gold": 3
+   },
+   "set": {
+    "armor": 7
+   },
+   "recolour": {
+    "hue": "#c9963c",
+    "mix": 0.85,
+    "sat": 0.95,
+    "val": 1.05
+   },
+   "_doc": "Round D11, the Windscour's own dungeon (template dusttombs): the last of the dust kings, who will not stay buried. The Barrow King's body in dust-gold (recolour)."
+  },
+  "rime_king": {
+   "name": "Hrimmar the Rime Troll",
+   "base": "stone_sentinel",
+   "art": "deep-troll",
+   "scale": {
+    "hp": 0.4,
+    "dmg": 0.42,
+    "xp": 1.5,
+    "gold": 2.5
+   },
+   "set": {
+    "family": "giant",
+    "kind": "giant",
+    "armor": 7
+   },
+   "recolour": {
+    "hue": "#86b8dc",
+    "mix": 0.9,
+    "sat": 0.6,
+    "val": 1.2
+   },
+   "_doc": "Round D11, Rimewood's own dungeon (template rimehalls): the old troll frozen into the ice under the wood, woken by the trappers' fires. The Deep Troll's body in ice blue (recolour)."
+  },
+  "glass_colossus": {
+   "name": "The Shardbound Colossus",
+   "base": "stone_sentinel",
+   "art": "earth-elemental",
+   "scale": {
+    "hp": 0.42,
+    "dmg": 0.44,
+    "xp": 1.6,
+    "gold": 3
+   },
+   "set": {
+    "armor": 8
+   },
+   "recolour": {
+    "hue": "#8f5ae0",
+    "mix": 0.9,
+    "sat": 1,
+    "val": 1.15
+   },
+   "_doc": "Round D11, the act's middle boss under the Glass Barrens (template glassvault): the fallen star's glass grown into a giant that guards the vault. The Earth Elemental's body in star-violet (recolour)."
   }
  },
  "fights": {
@@ -1008,6 +1190,320 @@
     "gold": [
      320,
      460
+    ]
+   }
+  },
+  "dust_king": {
+   "act": "act3",
+   "addRing": 7,
+   "addLevel": -1,
+   "pause": 1.6,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The Dust-Crowned King",
+     "specials": [
+      "shadow_cleave",
+      "charge",
+      "slam"
+     ],
+     "every": 5.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "Who walks in the tombs of the dust kings? Kneel, and be buried with us.",
+     "adds": [],
+     "kinds": {
+      "shadow_cleave": {
+       "name": "Tomb blade"
+      },
+      "charge": {
+       "name": "Kingly charge"
+      },
+      "slam": {
+       "name": "The crown's weight"
+      }
+     }
+    },
+    {
+     "from": 0.5,
+     "name": "The dust rises",
+     "specials": [
+      "quake",
+      "shadow_cleave",
+      "void_pool",
+      "charge"
+     ],
+     "every": 4.8,
+     "speed": 1.08,
+     "dmg": 1.08,
+     "say": "Rise, my guard! The wind will take this one as it took the rest!",
+     "adds": [
+      [
+       "tomb_guard",
+       1
+      ],
+      [
+       "skeleton_archer",
+       2
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "Dust storm",
+       "inner": 2.4,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "shadow_cleave": {
+       "name": "Tomb blade"
+      },
+      "void_pool": {
+       "name": "Grave sand",
+       "seconds": 4,
+       "status": null
+      },
+      "charge": {
+       "name": "Kingly charge"
+      }
+     }
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.7,
+      "legendary": 0.3
+     }
+    },
+    "extra": 2,
+    "gold": [
+     480,
+     640
+    ]
+   }
+  },
+  "rime_king": {
+   "act": "act3",
+   "addRing": 7.5,
+   "addLevel": -1,
+   "pause": 1.6,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The troll under the ice",
+     "specials": [
+      "maul",
+      "slam",
+      "frost_burst"
+     ],
+     "every": 5.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "Warm blood. I smelled it through the ice. Come closer, little fire.",
+     "adds": [],
+     "kinds": {
+      "maul": {
+       "name": "Ice claws",
+       "element": "ice",
+       "status": "chill"
+      },
+      "slam": {
+       "name": "Ice stamp"
+      },
+      "frost_burst": {
+       "name": "Hailstone"
+      }
+     }
+    },
+    {
+     "from": 0.5,
+     "name": "The halls freeze",
+     "specials": [
+      "quake",
+      "frost_burst",
+      "charge",
+      "maul"
+     ],
+     "every": 4.8,
+     "speed": 1.1,
+     "dmg": 1.08,
+     "say": "Wolves! Wolves of the rime! Bring it down for me!",
+     "adds": [
+      [
+       "rime_wolf",
+       2
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "Frost shatter",
+       "element": "ice",
+       "inner": 2.4,
+       "radius": 7,
+       "windup": 1.3
+      },
+      "frost_burst": {
+       "name": "Hailstone"
+      },
+      "charge": {
+       "name": "Ice slide"
+      },
+      "maul": {
+       "name": "Ice claws",
+       "element": "ice",
+       "status": "chill"
+      }
+     }
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.7,
+      "legendary": 0.3
+     }
+    },
+    "extra": 2,
+    "gold": [
+     500,
+     660
+    ]
+   }
+  },
+  "glass_colossus": {
+   "act": "act3",
+   "midBoss": true,
+   "addRing": 8,
+   "addLevel": -2,
+   "pause": 1.8,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The colossus wakes",
+     "specials": [
+      "slam",
+      "frost_burst",
+      "charge"
+     ],
+     "every": 5.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "THE STAR FELL. THE STAR SLEEPS. YOU WILL NOT WAKE IT.",
+     "adds": [],
+     "kinds": {
+      "slam": {
+       "name": "Glass fist"
+      },
+      "frost_burst": {
+       "name": "Shard burst",
+       "element": "arcane",
+       "status": null
+      },
+      "charge": {
+       "name": "Crystal rush",
+       "length": 12
+      }
+     }
+    },
+    {
+     "from": 0.66,
+     "name": "Starlight in the glass",
+     "specials": [
+      "dirge",
+      "volley",
+      "frost_burst",
+      "slam"
+     ],
+     "every": 5,
+     "speed": 1.05,
+     "dmg": 1.05,
+     "say": "SHARDS OF THE STAR, WAKE. GUARD THE VAULT.",
+     "adds": [
+      [
+       "glass_golem",
+       1
+      ],
+      [
+       "glass_drake",
+       2
+      ]
+     ],
+     "kinds": {
+      "dirge": {
+       "name": "Starglass ring",
+       "element": "arcane",
+       "status": null,
+       "inner": 2.6,
+       "radius": 8,
+       "windup": 1.4
+      },
+      "volley": {
+       "name": "Falling stars",
+       "element": "arcane",
+       "shot": false
+      },
+      "frost_burst": {
+       "name": "Shard burst",
+       "element": "arcane",
+       "status": null
+      },
+      "slam": {
+       "name": "Glass fist"
+      }
+     }
+    },
+    {
+     "from": 0.33,
+     "name": "The vault cracks",
+     "specials": [
+      "quake",
+      "slam",
+      "charge",
+      "volley"
+     ],
+     "every": 4.3,
+     "speed": 1.12,
+     "dmg": 1.1,
+     "say": "THE VAULT BREAKS. IF IT FALLS, YOU FALL WITH IT.",
+     "adds": [
+      [
+       "star_cultist",
+       2
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "The vault shakes",
+       "inner": 2.6,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "slam": {
+       "name": "Glass fist"
+      },
+      "charge": {
+       "name": "Crystal rush",
+       "length": 12
+      },
+      "volley": {
+       "name": "Falling stars",
+       "element": "arcane",
+       "shot": false
+      }
+     }
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.6,
+      "legendary": 0.4
+     }
+    },
+    "extra": 3,
+    "gold": [
+     620,
+     820
     ]
    }
   }

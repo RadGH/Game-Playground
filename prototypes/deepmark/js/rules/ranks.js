@@ -86,7 +86,19 @@ export function passiveSources(rules, D, char) {
     const r = effectiveRank(D, char, id); if (r < 1) continue;
     out.push({ source: `${skillName(rules, D, cls, id)} rank ${r}`, mods: passiveMods(rules, D, cls, id, r) });
   }
+  const T = classTrait(D, char); if (T) out.push(T);
   return out;
+}
+/**
+ * A class's own trait in Deepmark (round D11, ranks.json classMods; Oathwild's class rows untouched): mods that grow a level
+ * from `fromLevel` (the mage's arcane ward: health and armour, tests/boss-sim.mjs). → a sheet source { source, mods } or null.
+ */
+export function classTrait(D, char) {
+  const C = R(D).classMods?.[char?.dm?.cls]; if (!C) return null;
+  const n = Math.max(0, (char.level || 1) - (C.fromLevel ?? 1) + 1); if (!n) return null;
+  const mods = {};
+  for (const [k, v] of Object.entries(C.perLevel || {})) mods[k] = Math.round(v * n * 100) / 100;
+  return { source: C.name || 'Class trait', mods };
 }
 
 // ---------------------------------------------------------------- ranks a hero has
@@ -222,6 +234,9 @@ export function installRankLayer(rules, D) {
     const kp = LP?.pastCap?.[char.dm.cls] || 0, cap = D.levels?.cap ?? 30, wil = char.gear?.weapon?.ilvl || 0;
     const past = kp && (char.level || 1) >= cap ? Math.max(0, wil - cap) : 0;
     if (k && lv > 0 && row.mult) scalePower(row, 1 + k * lv + kp * past);
+    // (round D11) a class's own reshaping of one of its spells for Deepmark (ranks.json rowTune; Oathwild's rows untouched)
+    const RT = R(D).rowTune?.[char.dm.cls]?.[spellId];
+    if (RT) for (const [key, v] of Object.entries(RT)) if (!key.startsWith('_') && typeof v === 'number' && typeof row[key] === 'number') row[key] = v;
     row.dmRank = { hard, plus, rank: hard + plus };
     return row;
   };

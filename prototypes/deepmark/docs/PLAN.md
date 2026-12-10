@@ -216,7 +216,7 @@ Sunken Chapel 12-13 → Mirewood 12-14 (opens on the fens' named elite) and the 
 the Hollow is cleared) and the Drowned Abbey 14-15 with the act's middle boss at 16; the second half, round D10 — the Saltreach 16-18 (opens once the abbey is cleared, by a shore road east off Greymere) and
 the Wreckers' Caves 17-18 with Captain Vell at 19 → the Duskmouth 18-20 (opens on the Saltreach's named elite) and the Sunken
 Cathedral 18-20 with the act boss, Morrowmaw the Duskwater Wyrm, at 22),
-act 3 "The High Barrens" 21-30 (hub Highmere) — planned. Each place belongs to its act's town (`zones.js homeOf`): walking back,
+act 3 "The High Barrens" 21-30 (hub Highmere, round D11: opens once Morrowmaw falls, by a road east off the Duskmouth; its first half — the Windscour 21-22 and the Dust Kings' Tombs 22-23 (Varnoth the Dust-Crowned at 24) → Rimewood 22-24 (opens on the Windscour's named elite) and the Rime Halls 23-24 (Hrimmar the Rime Troll at 25) → the Glass Barrens 24-25 (opens once the Rime Halls are cleared) and the Glassfall Vault 23-25 with the act's middle boss, the Shardbound Colossus, at 26; the second half, 26-30 with the act boss, later). Each place belongs to its act's town (`zones.js homeOf`): walking back,
 waking after a fall and "Return to …" go there; the map shows a tab per act reached. Then **The Endless Deep** (§8).
 
 Dungeons are generated per visit (`js/rules/briefs.js`: template + seed + level range + size → a Dungeon Kit brief →
@@ -551,5 +551,58 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
     almost no sky in a pool, so the swamp looks read as dark smears — lighter water, a pale shore line, little scum.
   - **Tests**: `d10.test` (9), `act2-pack.test`, `dirge.test` (2), `boss-sim.test` D10, `bridges.test` D10 (2), `net.test` D10,
     `d10-flow.mjs` (browser), `d10-look.mjs`.
-- **Next** — act 3 (Highmere, the High Barrens, 21-30); a class pass for the mage against bosses.
+- **D11 (2026-12-10) — act 3 "The High Barrens", first half; monsters in their own colours; the mage's class fix; the road jog.** What landed:
+  - **Highmere** (`town.json highmere`, act 3's town on Stonecross's street plan: House Kit `forest-hold` log halls on stone footings,
+    the alpine tree line, a mountain stream under a stone bridge; Warden Brannoc Hale, Ottilie the smith, Mother Agnes; the road west
+    back down to the Duskmouth, east onto the Windscour). Opens once Morrowmaw dies, by a road east off the Duskmouth (`ends.east`,
+    off the road short of the cathedral by a signpost — the Broken Keep's D9 pattern).
+  - **The Windscour** (21-22, `badlands` with a juniper scrub belt, a dry wash under a footbridge, the prospectors' camp — Hobb
+    Tanager), **the Dust Kings' Tombs** (`dusttombs`, catacombs in warm sandstone, 22-23) and **Varnoth the Dust-Crowned** (24, the
+    Barrow King's body in dust-gold: tomb blade, kingly charge, the crown's weight; at half "the dust rises": a dust-storm ring, grave
+    sand, a tomb guard and two archers). **Rimewood** (22-24, `frostwood`, a glacial beck, the trappers' lodge — Inga Rask; opens on
+    the Windscour's named raider), **the Rime Halls** (`rimehalls`, ice caves, 23-24) and **Hrimmar the Rime Troll** (25, the Deep
+    Troll's body in ice blue: ice claws, ice stamp, hailstones; at half the halls freeze — frost shatter, an ice slide, two rime
+    wolves). **The Glass Barrens** (24-25, `crystal_fields`, the star-watchers' camp — Sister Ysolde Marr; opens once the Rime Halls
+    are cleared; the star-watchers' ruined tower where the road ends), **the Glassfall Vault** (`glassvault`, three floors 23-25) and
+    **the act's middle boss, the Shardbound Colossus** (26, the Earth Elemental's body in star-violet: glass fist, shard burst,
+    crystal rush; at two thirds "starlight in the glass" — the starglass ring, falling stars, a glass golem and two glass drakes; at a
+    third "the vault cracks" — the vault shakes, 12 % faster, two cultists). Every blow one of Oathwild's marked specials reshaped per
+    phase (`kinds`).
+  - **Quests** (7): the warden's kings in the dust (clear), Hobb's raider on the ridge (slay) and the surveyor's chart (item, where the
+    dust king falls), Inga's beast on the trap lines (slay) and her brother Tobin (free, in the Rime Halls), Sister Ysolde's thing in
+    the glass (slay) and the Shardbound Colossus (clear, handed in to the warden: four pieces to choose from). Act 2's marshal now
+    points up the high road.
+  - **Monsters in their own colours** (owner note D10: Morrowmaw wore the Cinder Wyrm's orange): a `bosses.json` monster row may be
+    a variant `of` another (its body, rules and marked specials copied; its own name) and carry a `recolour` (hue, mix, saturation,
+    value). The page (`js/client/recolour.js`, from `play.js` the frame a body arrives, before the rim patch) gives that body its own
+    copies of its materials and turns each pixel's hue to the row's, keeping its light and shade — Oathwild's `tint` multiplies, which
+    only turns an orange body brown. Morrowmaw is sea-green and deep teal; ten act-3 variants (dust lion, dust golem, tomb guard, rime
+    wolf, snow bear, rime spirit, rime troll, glass golem, glass drake, glassfall cultist) and the three bosses use it. The contrast
+    probe draws them recoloured. Co-op: the room spawns the same rows; every page colours them by def id.
+  - **The mage against bosses** (`tests/class-dps.mjs`, new: each class's damage for 60 s on a boss that never hits back, at the boss
+    sim's level and gear): at level 20 the mage did 1040 a second against warrior 2530, ranger 2410, rogue 2310, shaman 2860 (druid
+    1690, bard 1660, cleric 1070 — but the cleric heals and has the most health), with the least armour (66-99) and ~600 health; three
+    to six of the wyrm's blows killed her. Her damage is a few spells on cooldowns with nothing between them (no weapon swings like the
+    others'). Fix, Deepmark-side (`ranks.json`; Oathwild's mage and Fireball unchanged): **`rowTune`** — her Fireball is ready every
+    1 s (Oathwild 2.5 s; mana is what holds it back now, the classic main bolt) → 1350 a second; **`classMods`** — the Arcane ward, +2 %
+    health and +3 % armour a level (level 20: +40 % / +60 %), its own line on the character sheet (`ranks.js classTrait` on
+    `rules.modsLayer`). Alone, the bolt took Vell 3 → 3 and the wyrm 2 → 2; the ward alone 4 and 3; both: **Vell 6 of 6, the wyrm 4,
+    Hadric 6, Sir Corvin 3, the act-2 bosses 4-5**. No other class's rows changed; every act's "hardest boss" order holds.
+  - **The road jog** (Saltreach, by the caves): a country road is straight runs between knots (24 m, ±6 m wiggle), each run a House
+    Kit drive strip — at every bend the outer side left a wedge of bare ground (0.7 m at 20°). The House Kit now lays a short run
+    along each bend's bisector, a hair lower (`layout.js`, tag `drive-joint`); and a road whose length was not a whole number of
+    knots stopped short of its east end (the Saltreach's 14 m before the tide gate) — it now runs on to the end (`fields.js`).
+  - **Balance** (act 3 on the hero curve like act 2): `boss-sim.mjs --act 3` — Varnoth 1 / 0.25 → 42 of 48, Hrimmar 1.3 / 0.9 → 42 (at 1 / 0.3
+    nobody fell), the colossus 1.1 / 0.7 → 39, the hardest (mage 3, bard 2 — the bard is now the class that loses most to the middle
+    bosses); `act2-pack-sim.mjs --act 3`: champion hill ogres, dust golems, snow bears and rime trolls (a pack's first member is its
+    elite) beat the bard 5 times in 14 — the lighter member leads now; weights Windscour 1.45 / 1.6, Rimewood 1.3 / 1.35, the Glass
+    Barrens 1.4 / 1.5 → every class 9-14 of 12-14, somebody falls in every zone.
+  - **Contrast** (`contrast.mjs`, the probes now drawn in their recolours): the Rime Halls' pale ice floor left 145 phone spots under
+    3:1 and the tombs' sandstone 22 — both floors darker (the walls keep their colour); a pale rime spirit vanished on Rimewood's
+    snow (outline 2.98:1) — a deeper blue. All new places pass desktop + phone; one note: in the vault's wide entry hall on desktop
+    the test's foe, moved 14 m aside, is still on screen, so no edge arrow shows (correct for the game, the check expects one).
+  - **Tests**: `d11.test` (10), `net.test` D11, `act3-pack.test`, `boss-sim.test` D11 (unit 135 / 135), `d11-flow.mjs` (34 / 34 desktop
+    and phone, 0 errors), `coop-flow.mjs` act-3 leg (all ok: both pages up to Highmere, the Windscour's variants coloured on the guest's
+    page, both down in the same tombs), `contrast.mjs` (Highmere, the three zones, the three dungeons).
+- **Next** — act 3's second half (26-30, the act boss); the Endless Deep borrowing act 3's dungeons past the cap (deep-sim first); the bard against the middle bosses.
 - **Parked (owner)** — item professions other than enchanting.

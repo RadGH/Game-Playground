@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-10-high-barrens",
+      "date": "2026-12-10",
+      "title": "The High Barrens",
+      "items": [
+        "Act 3 begins. Once Morrowmaw is dead, a road opens east off the Duskmouth (look for the signpost short of the cathedral) and climbs to Highmere, a hold of log halls where a mountain stream comes down off the high plateau. Its waystone is yours the moment you walk in.",
+        "Highmere has its own smith (Ottilie: buy, sell and gamble), its own healer (Mother Agnes) and Warden Brannoc Hale, who has work for you. Your strongbox is there too.",
+        "Three new places east of the town, for levels 21 to 25: the Windscour (red rock barrens, raiders on the ridges), Rimewood (a forest frozen in place, wolves and bears in the snow) and the Glass Barrens (pale flats split by great glowing crystals where a star fell long ago). Each has its own light, a waystone, a camp and a named foe.",
+        "Each has a dungeon too: the Dust Kings' Tombs in the Windscour's red cliff (Varnoth the Dust-Crowned), the Rime Halls under the frozen wood (Hrimmar the Rime Troll) and the Glassfall Vault under the star-watchers' tower, where the Shardbound Colossus waits in a fight of three parts. Every boss marks its blows on the ground before they land and calls for help when hurt.",
+        "New monsters for the high country: dust lions, dust golems, rime wolves, snow bears, rime spirits and trolls, glass golems and drakes, and the cult of the fallen star.",
+        "Seven new quests from the warden and the three camps: put the dust king back in his grave, bring back the surveyor's chart, free Inga's brother Tobin from the Rime Halls, break the colossus and tell the warden. Each lets you choose your reward.",
+        "Morrowmaw the Duskwater Wyrm is now sea-green and deep teal, as a sea wyrm should be.",
+        "Mages hold their own against bosses: Fireball is ready again every second (it was every two and a half), and the mage's Arcane Ward adds 2% health and 3% armour a level. You can see the ward on the character sheet.",
+        "Country roads run all the way to the end of each place, and the bends in them are paved through (no more gaps or jogs in the road)."
+      ]
+    },
+    {
       "id": "2026-12-10-duskwater-end",
       "date": "2026-12-10",
       "title": "The end of the Duskwater",

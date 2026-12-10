@@ -3055,6 +3055,15 @@
     "name": "The Saltreach",
     "at": 0.005,
     "to": "saltreach"
+   },
+   "east": {
+    "name": "The road east to Highmere",
+    "at": 0.86,
+    "side": 1,
+    "off": 9,
+    "to": "highmere",
+    "blocked": "Morrowmaw's drowned hold the road east. End the wyrm under the cathedral and the way up to Highmere is open.",
+    "_doc": "Round D11: the way on to act 3, off the road short of the cathedral (a signpost beside it); opens once the cathedral is cleared."
    }
   },
   "arrive": {
@@ -3066,6 +3075,11 @@
    "waystone": {
     "facing": -1.5708,
     "why": "The Duskmouth waystone"
+   },
+   "east": {
+    "at": 0.84,
+    "facing": -1.5708,
+    "why": "The Duskmouth"
    }
   },
   "camp": {
@@ -3258,6 +3272,916 @@
     "glow": 0.12,
     "murk": 0.65
    }
+  }
+ },
+ "windscour": {
+  "name": "The Windscour",
+  "zone": "windscour",
+  "biome": "badlands",
+  "woodBiome": "shrubland",
+  "length": 240,
+  "_doc": "Round D11, act 3's first zone: the red rock barrens on the edge of the high plateau east of Highmere — banded pillars and scree, juniper and dead wood, a dry wash under a footbridge, the prospectors' camp, raiders on the ridges; the dust kings' tombs cut into a red cliff.",
+  "bounds": [
+   -16,
+   -66,
+   256,
+   66
+  ],
+  "walkBounds": [
+   -2,
+   -42,
+   246,
+   42
+  ],
+  "road": {
+   "every": 24,
+   "wiggle": 6,
+   "width": 4.2,
+   "surface": "dirt"
+  },
+  "wood": {
+   "from": 22,
+   "density": 1.4,
+   "rocks": true,
+   "_doc": "the badlands' red pillars and scree kept in a belt from 22 m off the road"
+  },
+  "meadow": {
+   "density": 0.55,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "stream": {
+   "at": 0.42,
+   "wiggle": 3,
+   "every": 16,
+   "z0": -84,
+   "z1": 84,
+   "width": 6,
+   "depth": 1.1,
+   "surface": -0.7,
+   "style": "desert_wash",
+   "_doc": "a dry wash with a thread of water in its bed"
+  },
+  "bridge": {
+   "kind": "trestle",
+   "width": 4.2,
+   "y": 0.1,
+   "half": 6
+  },
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.3,
+    "side": -1,
+    "off": 5,
+    "facing": 2.2
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.56,
+    "side": 1,
+    "off": 5.5
+   },
+   {
+    "kind": "fallen-trees",
+    "at": 1,
+    "side": 0,
+    "off": 0,
+    "facing": 1.5708,
+    "unless": "rimewood"
+   },
+   {
+    "kind": "log-pile",
+    "at": 0.985,
+    "side": 1,
+    "off": 5.5,
+    "when": "rimewood",
+    "facing": 0
+   }
+  ],
+  "waystone": {
+   "at": 0.6,
+   "side": -1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "Highmere",
+    "at": 0.005,
+    "to": "highmere"
+   },
+   "east": {
+    "name": "The scree path up to Rimewood",
+    "at": 0.985,
+    "to": "rimewood",
+    "blocked": "The prospectors have rolled dead trees across the scree path to Rimewood. Not while the raider chief watches the ridge, they say."
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Windscour"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Windscour waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "The Windscour"
+   }
+  },
+  "camp": {
+   "at": 0.11,
+   "side": -1,
+   "off": 11,
+   "name": "The prospectors' camp",
+   "tents": 2,
+   "npc": {
+    "id": "prospector",
+    "name": "Hobb Tanager",
+    "job": "prospector",
+    "talk": "prospector",
+    "body": {
+     "sex": "male",
+     "age": "old",
+     "job": "farmer"
+    }
+   }
+  },
+  "cave": {
+   "at": 0.8,
+   "side": 1,
+   "off": 14,
+   "radius": 7.5,
+   "height": 5,
+   "stones": 10,
+   "name": "The Dust Kings' Tombs",
+   "rock": "sandstone_rock",
+   "tone": "#b8764c",
+   "moss": 0,
+   "_doc": "Round D11: the tomb door in the red cliff (the Dungeon Kit cave mouth on a hump of sandstone): the way down into the Windscour's own dungeon (template dusttombs)."
+  },
+  "packs": {
+   "count": 7,
+   "at": [
+    0.16,
+    0.28,
+    0.4,
+    0.52,
+    0.64,
+    0.76,
+    0.9
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Red Kell",
+     "the Ridge Widow",
+     "Vasko One-Hand",
+     "Dust-Eye Marn"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "road_thug",
+        1,
+        2
+       ],
+       [
+        "bandit_crossbow",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "dust_lion",
+        2,
+        2
+       ]
+      ],
+      [
+       [
+        "goblin_warrior",
+        2,
+        2
+       ],
+       [
+        "goblin_shaman",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "bounty_hunter",
+        1,
+        1
+       ],
+       [
+        "road_thug",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "goblin_sneak",
+        1,
+        2
+       ],
+       [
+        "dust_golem",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "goblin_warrior",
+        1,
+        1
+       ],
+       [
+        "hill_ogre",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "bounty_hunter",
+        1,
+        1
+       ],
+       [
+        "bandit_crossbow",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "dust_lion",
+        1,
+        2
+       ],
+       [
+        "dust_golem",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "goblin_shaman",
+        1,
+        1
+       ],
+       [
+        "hill_ogre",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "weight": {
+    "hp": 1.45,
+    "dmg": 1.6
+   },
+   "_elitesDoc": "Round D11 (tests/act2-pack-sim.mjs --act 3): a pack's first member is its elite past eliteFrom — a champion hill ogre or dust golem at 22 beat the bard 5 times in 14, so the big ones walk behind a lighter leader",
+   "weightDoc": "Round D11 (act2-pack-sim --act 3): with the big ones walking behind a lighter leader, 1.45 / 1.6 — every class wins 13-14 of 14, the bard falls once"
+  },
+  "air": {
+   "fog": "#c9a084",
+   "near": 56,
+   "far": 170,
+   "sun": 1.05,
+   "hemi": "#e6c8a8",
+   "hemiGround": "#6a4632",
+   "hemiK": 1,
+   "exposure": 0.98,
+   "outline": "#120c08",
+   "_doc": "a dry red haze, a hard high sun: the monsters in their own colours with a near-black outline on the red ground"
+  }
+ },
+ "rimewood": {
+  "name": "Rimewood",
+  "zone": "rimewood",
+  "biome": "frostwood",
+  "woodBiome": "frostwood",
+  "length": 220,
+  "_doc": "Round D11: a forest frozen in place on the plateau — snow-loaded spruce, blue ice among the trunks, a glacial beck under a timber bridge, the trappers' lodge; wolves, bears and the rime's spirits; the Rime Halls under the ice.",
+  "bounds": [
+   -16,
+   -66,
+   236,
+   66
+  ],
+  "walkBounds": [
+   -2,
+   -42,
+   226,
+   42
+  ],
+  "road": {
+   "every": 22,
+   "wiggle": 6,
+   "width": 4,
+   "surface": "pebble"
+  },
+  "wood": {
+   "from": 12,
+   "density": 1.1,
+   "_doc": "snow-loaded spruce and fir close along the track"
+  },
+  "meadow": {
+   "density": 0.5,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "stream": {
+   "at": 0.46,
+   "wiggle": 3,
+   "every": 14,
+   "z0": -84,
+   "z1": 84,
+   "width": 7,
+   "depth": 1.2,
+   "surface": -0.5,
+   "style": "glacial"
+  },
+  "bridge": {
+   "kind": "trestle",
+   "width": 4.2,
+   "y": 0.1,
+   "half": 7
+  },
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "log-pile",
+    "at": 0.3,
+    "side": 1,
+    "off": 5.5,
+    "facing": 0.4
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.62,
+    "side": -1,
+    "off": 5.5
+   }
+  ],
+  "waystone": {
+   "at": 0.58,
+   "side": 1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "The Windscour",
+    "at": 0.005,
+    "to": "windscour"
+   },
+   "east": {
+    "name": "The ice stair up to the Glass Barrens",
+    "at": 0.985,
+    "to": "glassbarrens",
+    "blocked": "The ice stair up onto the Glass Barrens starts at the back of the Rime Halls. Clear the halls first."
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "Rimewood"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Rimewood waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "Rimewood"
+   }
+  },
+  "camp": {
+   "at": 0.12,
+   "side": -1,
+   "off": 11,
+   "name": "The trappers' lodge",
+   "tents": 2,
+   "npc": {
+    "id": "trapper",
+    "name": "Inga Rask",
+    "job": "trapper",
+    "talk": "trapper",
+    "body": {
+     "sex": "female",
+     "age": "middle",
+     "job": "farmer"
+    }
+   }
+  },
+  "cave": {
+   "at": 0.8,
+   "side": -1,
+   "off": 14,
+   "radius": 7.5,
+   "height": 5,
+   "stones": 10,
+   "name": "The Rime Halls",
+   "rock": "cracked_boulder",
+   "tone": "#c4d2de",
+   "moss": 0,
+   "_doc": "Round D11: a cave mouth in frost-white rock under the trees: the way down into Rimewood's own dungeon (template rimehalls)."
+  },
+  "packs": {
+   "count": 7,
+   "at": [
+    0.16,
+    0.28,
+    0.4,
+    0.52,
+    0.64,
+    0.76,
+    0.9
+   ],
+   "off": [
+    6,
+    13
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Old Whiteface",
+     "Hoarmane",
+     "the Grey Mother",
+     "Rimeclaw"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "rime_wolf",
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        "rime_spirit",
+        1,
+        1
+       ],
+       [
+        "rime_wolf",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "snow_bear",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "rime_wolf",
+        2,
+        2
+       ],
+       [
+        "rime_spirit",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "rime_wolf",
+        1,
+        1
+       ],
+       [
+        "snow_bear",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "rime_wolf",
+        1,
+        1
+       ],
+       [
+        "rime_troll",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "rime_wolf",
+        1,
+        2
+       ],
+       [
+        "rime_troll",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "rime_spirit",
+        1,
+        1
+       ],
+       [
+        "snow_bear",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "rime_spirit",
+        2,
+        2
+       ],
+       [
+        "rime_wolf",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "weight": {
+    "hp": 1.3,
+    "dmg": 1.35
+   },
+   "_elitesDoc": "Round D11 (tests/act2-pack-sim.mjs --act 3): champion snow bears and rime trolls beat the bard 5 times in 14 — the wolves and spirits lead (the elite), the big beasts walk behind"
+  },
+  "air": {
+   "fog": "#b8c8d8",
+   "near": 44,
+   "far": 150,
+   "sun": 0.85,
+   "hemi": "#d4e0ec",
+   "hemiGround": "#5a6470",
+   "hemiK": 1,
+   "exposure": 0.96,
+   "outline": "#120c08",
+   "canopy": true,
+   "_doc": "cold white mist under the frozen trees; snow is bright, so the monsters keep their own colours with a near-black outline (a pale outline would vanish on snow)"
+  }
+ },
+ "glassbarrens": {
+  "name": "The Glass Barrens",
+  "zone": "glassbarrens",
+  "biome": "crystal_fields",
+  "woodBiome": "alpine_treeline",
+  "length": 200,
+  "_doc": "Round D11: the top of the plateau where a star fell long ago — pale stony flats split by great glowing crystals, a few stunted pines, the star-watchers' camp; the ruin of their tower where the road ends, over the Glassfall Vault and the act's middle boss.",
+  "bounds": [
+   -16,
+   -80,
+   280,
+   80
+  ],
+  "walkBounds": [
+   -2,
+   -44,
+   262,
+   44
+  ],
+  "road": {
+   "every": 22,
+   "wiggle": 6,
+   "width": 4.2,
+   "surface": "pebble"
+  },
+  "wood": {
+   "from": 24,
+   "density": 0.5,
+   "rocks": true,
+   "_doc": "the crystal fields' great crystals and boulders kept in a belt"
+  },
+  "meadow": {
+   "density": 0.5,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.36,
+    "side": -1,
+    "off": 5,
+    "facing": 2.4
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.58,
+    "side": 1,
+    "off": 5.5
+   }
+  ],
+  "waystone": {
+   "at": 0.6,
+   "side": -1,
+   "off": 5
+  },
+  "keep": {
+   "off": 40,
+   "seed": 47,
+   "style": "ruin",
+   "name": "The Glassfall Vault",
+   "scale": 0.62,
+   "door": 9,
+   "track": [
+    "cobble-river",
+    "#a8a4b4"
+   ],
+   "_doc": "Round D11: the star-watchers' ruined tower (House Kit describeCastle, style ruin) where the road ends; its cellar door leads down into the Glassfall Vault (template glassvault) and the act's middle boss."
+  },
+  "ends": {
+   "west": {
+    "name": "Rimewood",
+    "at": 0.005,
+    "to": "rimewood"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Glass Barrens"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Glass Barrens waystone"
+   }
+  },
+  "camp": {
+   "at": 0.1,
+   "side": -1,
+   "off": 11,
+   "name": "The star-watchers' camp",
+   "tents": 1,
+   "npc": {
+    "id": "starwatcher",
+    "name": "Sister Ysolde Marr",
+    "job": "star-watcher",
+    "talk": "starwatcher",
+    "body": {
+     "sex": "female",
+     "age": "old",
+     "job": "priest"
+    }
+   }
+  },
+  "packs": {
+   "count": 6,
+   "at": [
+    0.18,
+    0.32,
+    0.46,
+    0.6,
+    0.74,
+    0.88
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "the Star-Eater",
+     "Brother Vael",
+     "the Glass Hound",
+     "Old Shardback"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "glass_drake",
+        2,
+        2
+       ]
+      ],
+      [
+       [
+        "star_cultist",
+        1,
+        1
+       ],
+       [
+        "wraith_knight",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "glass_golem",
+        1,
+        1
+       ],
+       [
+        "hollowborn",
+        1,
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "glass_golem",
+        1,
+        1
+       ],
+       [
+        "glass_drake",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "star_cultist",
+        1,
+        2
+       ],
+       [
+        "skeleton_archer",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "glass_drake",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "glass_golem",
+        1,
+        2
+       ],
+       [
+        "star_cultist",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "glass_drake",
+        2,
+        2
+       ]
+      ],
+      [
+       [
+        "star_cultist",
+        2,
+        2
+       ],
+       [
+        "glass_golem",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "weight": {
+    "hp": 1.4,
+    "dmg": 1.5
+   }
+  },
+  "air": {
+   "fog": "#9c98b0",
+   "near": 50,
+   "far": 160,
+   "sun": 0.9,
+   "hemi": "#cac4e0",
+   "hemiGround": "#4a4658",
+   "hemiK": 1.05,
+   "exposure": 1,
+   "outline": "#120c08",
+   "_doc": "a thin violet-grey light high on the plateau; pale stony ground, so a near-black outline"
   }
  }
 }

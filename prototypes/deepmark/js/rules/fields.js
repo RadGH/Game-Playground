@@ -45,6 +45,9 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     const nearBrook = !!S && Math.abs(x - sx) < B.half + R.every * 0.6, end = x < 1 || x > L - 1;
     knots.push([x, end || nearBrook ? 0 : r2((rnd() - 0.5) * 2 * R.wiggle)]);
   }
+  // (round D11) a road whose length is not a whole number of knots stopped short of its east end (the Saltreach's 14 m
+  // before the tide gate): it runs on straight to the end (roadZ there was already the last knot's, nothing else moves)
+  if (knots.at(-1)[0] < L - 1) knots.push([L, knots.at(-1)[1]]);
   // the bridge's straight run: a knot at each end of the deck, on the line
   const bA = sx - B.half, bB = sx + B.half;
   const pts = S ? [...knots.filter(([x]) => x < bA - 4 || x > bB + 4), [r2(bA - 3), 0], [r2(bA), 0], [r2(bB), 0], [r2(bB + 3), 0]].sort((a, b) => a[0] - b[0]) : knots;

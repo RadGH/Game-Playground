@@ -30,6 +30,7 @@ import { createBossFight } from './bossfight.js';
 import { createRemote } from './netplay.js';
 import { bossLoot, fightOf } from '../rules/bosses.js';
 import { noteSlain } from '../rules/zones.js';
+import { recolourOf, recolourBody } from './recolour.js';
 import { wantsItem, wantsCaptive, noteFound, noteFreed } from '../rules/quests.js';
 import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, noteDepth } from '../rules/deep.js';
 
@@ -63,7 +64,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   // the plan, the walk, the way in: js/rules/sim-place.js (the co-op room server builds the same one from the same seed)
   const S0 = simDungeon(D, await purposes(), { zone, n, seed, depth });
   const { made, row, Z, Dg, walk } = S0;
-  progress(depth ? `Lighting a lamp at depth ${depth}` : { barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep', sunkenchapel: 'Wading into the sunken chapel', rothollow: 'Crawling under the roots', drownedabbey: 'Going down into the drowned abbey', saltcaves: "Wading into the wreckers' caves", wyrmdeep: 'Going down under the cathedral' }[row.template] || 'Digging the cellars', 0.15);   // (round D8: a depth says its number)
+  progress(depth ? `Lighting a lamp at depth ${depth}` : { barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep', sunkenchapel: 'Wading into the sunken chapel', rothollow: 'Crawling under the roots', drownedabbey: 'Going down into the drowned abbey', saltcaves: "Wading into the wreckers' caves", wyrmdeep: 'Going down under the cathedral', dusttombs: 'Opening the tombs', rimehalls: 'Climbing down into the ice', glassvault: 'Going down into the vault' }[row.template] || 'Digging the cellars', 0.15);   // (round D8: a depth says its number)
   app.walk = walk;
   const W = { dungeon: Dg };
   progress('Lighting the torches', 0.35);
@@ -192,7 +193,10 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town', outline: place.plan?.air?.outline || null, lift: place.plan?.air?.foeLift ?? null, phone: app.phone });   // (round D4: a wood's dark floor takes a pale outline)
   // (again every half second: a body can swap in a part or a material after it arrived; patched ones are skipped)
   let markT = 0;
-  const markFoes = (dt = 1) => { if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); foes.outline(a.body.group, a); } } };
+  // (round D11) a monster row's own colours on a shared body (recolour.js: Morrowmaw sea-green on the Cinder Wyrm's body) —
+  // checked every frame so a body never shows its old colours, then the rim patch on the fresh materials at once
+  const recolour = () => { for (const u of S.units.values()) { if (!u.hostile) continue; const a = actors.get(u.id); if (!a?.body || a.dmRecol === a.body) continue; a.dmRecol = a.body; const spec = recolourOf(rules, u.info?.def); if (spec && recolourBody(a.body.group, spec)) foes.mark(a.root || a.body.group); } };
+  const markFoes = (dt = 1) => { recolour(); if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); foes.outline(a.body.group, a); } } };
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };

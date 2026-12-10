@@ -1129,6 +1129,277 @@
           "Gideon"
         ]
       ]
+    },
+    "dusttombs": {
+      "name": [
+        "The Dust Kings' Tombs"
+      ],
+      "theme": "catacombs",
+      "environment": "keep",
+      "style": {
+        "wall": "ashlar-grey",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#c2a27a",
+        "floorTint": "#6c5846",
+        "fog": "#120d08",
+        "fill": "#a4865e"
+      },
+      "air": {
+        "fog": "#130e09",
+        "fill": "#ac8c62",
+        "fillGround": "#3e3226",
+        "_doc": "round D11: the dust kings' tombs cut into the red cliff — warm sandstone, lamp-light on gold, the dead in old bronze (contrast D11: a darker floor, the walls keep the sandstone)"
+      },
+      "roster": {
+        "melee": [
+          "skeleton_warrior"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "shrine_cultist"
+        ],
+        "brute": [
+          "dust_golem"
+        ],
+        "skirmisher": [
+          "dust_lion"
+        ],
+        "minion": [
+          "crypt_zombie"
+        ],
+        "leader": [
+          "tomb_guard"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "hall",
+        "crypt",
+        "ossuary",
+        "shrine",
+        "vault",
+        "crypt",
+        "guard"
+      ],
+      "branches": [
+        "vault",
+        "crypt",
+        "ossuary",
+        "shrine"
+      ],
+      "bossRoom": "hall",
+      "bossSize": [
+        40,
+        36
+      ],
+      "boss": "dust_king",
+      "bossNames": [
+        [
+          "Varnoth"
+        ],
+        [
+          "the Dust-Crowned"
+        ]
+      ],
+      "named": "tomb_guard",
+      "namedNames": [
+        [
+          "Gilded",
+          "Sand",
+          "Sun"
+        ],
+        [
+          "Ashur",
+          "Kesh",
+          "Orrin",
+          "Talek"
+        ]
+      ]
+    },
+    "rimehalls": {
+      "name": [
+        "The Rime Halls"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "granite",
+        "floor": "fieldstone",
+        "trim": "granite",
+        "column": "basalt-block",
+        "wallTint": "#9aacbc",
+        "floorTint": "#5c6a78",
+        "fog": "#0a0e14",
+        "fill": "#7c9cc0",
+        "cave": true
+      },
+      "air": {
+        "fog": "#0a0f15",
+        "fill": "#86a6c8",
+        "fillGround": "#3a4450",
+        "_doc": "round D11: ice caves under the frozen wood — blue-white walls, cold light through the ice, wolves and the old troll (contrast D11: a pale ice floor left 145 phone spots under 3:1 — the floor darker, the walls keep the ice)"
+      },
+      "roster": {
+        "melee": [
+          "rime_wolf"
+        ],
+        "ranged": [
+          "rime_spirit"
+        ],
+        "caster": [
+          "rime_spirit"
+        ],
+        "brute": [
+          "rime_troll"
+        ],
+        "skirmisher": [
+          "rime_wolf"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "snow_bear"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "cavern",
+        "den",
+        "grotto",
+        "pool",
+        "cavern",
+        "storeroom",
+        "roost"
+      ],
+      "branches": [
+        "den",
+        "grotto",
+        "storeroom",
+        "hoard"
+      ],
+      "bossRoom": "cavern",
+      "bossSize": [
+        40,
+        36
+      ],
+      "boss": "rime_king",
+      "bossNames": [
+        [
+          "Hrimmar"
+        ],
+        [
+          "the Rime Troll"
+        ]
+      ],
+      "named": "snow_bear",
+      "namedNames": [
+        [
+          "Old",
+          "Grey",
+          "Frost"
+        ],
+        [
+          "Whiteface",
+          "Hoarmane",
+          "Rimeclaw",
+          "Snowback"
+        ]
+      ]
+    },
+    "glassvault": {
+      "name": [
+        "The Glassfall Vault"
+      ],
+      "theme": "keep",
+      "environment": "keep",
+      "style": {
+        "wall": "ashlar-grey",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#9c94b4",
+        "floorTint": "#6c6682",
+        "fog": "#0c0a14",
+        "fill": "#9c88d4"
+      },
+      "air": {
+        "fog": "#0c0a15",
+        "fill": "#a08ee0",
+        "fillGround": "#2e2a3c",
+        "_doc": "round D11: the vault under the star-watchers' tower — grey-violet stone, the fallen star's glass glowing in the walls, the cult that serves it"
+      },
+      "roster": {
+        "melee": [
+          "wraith_knight"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "star_cultist"
+        ],
+        "brute": [
+          "glass_golem"
+        ],
+        "skirmisher": [
+          "glass_drake"
+        ],
+        "minion": [
+          "hollowborn"
+        ],
+        "leader": [
+          "wraith_knight"
+        ]
+      },
+      "entrance": "entrance",
+      "pool": [
+        "hall",
+        "shrine",
+        "library",
+        "vault",
+        "crypt",
+        "well",
+        "ossuary"
+      ],
+      "branches": [
+        "vault",
+        "library",
+        "prison",
+        "well"
+      ],
+      "bossRoom": "hall",
+      "bossSize": [
+        44,
+        38
+      ],
+      "boss": "glass_colossus",
+      "bossNames": [
+        [
+          "The Shardbound"
+        ],
+        [
+          "Colossus"
+        ]
+      ],
+      "named": "wraith_knight",
+      "namedNames": [
+        [
+          "Star-Warden",
+          "Glass-Sworn",
+          "Keeper"
+        ],
+        [
+          "Ilya",
+          "Corwen",
+          "Maelis",
+          "Dravo"
+        ]
+      ]
     }
   }
 }

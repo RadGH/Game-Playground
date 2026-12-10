@@ -16,8 +16,17 @@ const strip = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !k
 export function installBossMonsters(rules, D) {
   const B = D.bosses; if (!B) return;
   const M = rules.data.monsters.monsters;
-  for (const [id, row] of Object.entries(strip(B.monsters))) M[id] = { ...strip(row) };
   const S = rules.data.specials;
+  for (const [id, row] of Object.entries(strip(B.monsters))) {
+    // (round D11) a variant: `of` an existing row (Oathwild's or an earlier one here), its fields laid over a copy — a new
+    // name and look (`recolour`, js/client/recolour.js) on the same body, the same rules and marked specials
+    const base = row.of ? M[row.of] : null;
+    if (row.of && !base) throw new Error(`deepmark bosses.json: ${id} -> unknown monster ${row.of}`);
+    const { of, ...own } = strip(row);
+    M[id] = base ? { ...structuredClone(base), ...own, scale: { ...(base.scale || {}), ...(own.scale || {}) } } : { ...own };
+    if (base && !own.scale && !base.scale) delete M[id].scale;
+    if (of && S.monsters[of] && !S.monsters[id]) S.monsters[id] = structuredClone(S.monsters[of]);
+  }
   for (const [id, f] of Object.entries(strip(B.fights))) {
     const p0 = f.phases[0];
     S.monsters[id] = { specials: [...p0.specials], every: p0.every, first: p0.first ?? 2 };

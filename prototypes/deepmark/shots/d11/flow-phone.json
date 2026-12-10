@@ -1,0 +1,165 @@
+{
+ "dev": "phone",
+ "checks": [
+  {
+   "what": "the Duskmouth: a road east (The road east to Highmere)",
+   "ok": true
+  },
+  {
+   "what": "shut while the wyrm lives (\"The road east climbs out of the Duskmouth past the drowned cathedral. While Morrowmaw live\")",
+   "ok": true
+  },
+  {
+   "what": "walked up into Highmere at its west road (-52,0)",
+   "ok": true
+  },
+  {
+   "what": "Highmere's people: Warden Brannoc Hale, Ottilie the smith, Mother Agnes; the warden has work (!)",
+   "ok": true
+  },
+  {
+   "what": "the warden's quest taken: the kings in the dust",
+   "ok": true
+  },
+  {
+   "what": "the road east: The Windscour",
+   "ok": true
+  },
+  {
+   "what": "out onto the Windscour",
+   "ok": true
+  },
+  {
+   "what": "The Windscour: air #c9a084, Hobb Tanager has a quest (!), the named one: Vasko One-Hand, a dirt road to the end",
+   "ok": true
+  },
+  {
+   "what": "The Windscour: monsters in their own colours (Dust Lion, Dust Golem)",
+   "ok": true
+  },
+  {
+   "what": "Hobb Tanager's quest taken (scour-raider)",
+   "ok": true
+  },
+  {
+   "what": "windscour: the way down (The Dust Kings' Tombs)",
+   "ok": true
+  },
+  {
+   "what": "Rimewood: air #b8c8d8, Inga Rask has a quest (!), the named one: Hoarmane, a pebble road to the end",
+   "ok": true
+  },
+  {
+   "what": "Rimewood: monsters in their own colours (Rime Wolf, Snow Bear, Rime Troll, Hoarmane, Rime Spirit)",
+   "ok": true
+  },
+  {
+   "what": "Inga Rask's quest taken (rime-beast)",
+   "ok": true
+  },
+  {
+   "what": "rimewood: the way down (The Rime Halls)",
+   "ok": true
+  },
+  {
+   "what": "The Glass Barrens: air #9c98b0, Sister Ysolde Marr has a quest (!), the named one: the Star-Eater, a pebble road to the end",
+   "ok": true
+  },
+  {
+   "what": "The Glass Barrens: monsters in their own colours (Glass Golem, Glass Drake)",
+   "ok": true
+  },
+  {
+   "what": "Sister Ysolde Marr's quest taken (glass-terror)",
+   "ok": true
+  },
+  {
+   "what": "glassbarrens: the way down (The Glassfall Vault)",
+   "ok": true
+  },
+  {
+   "what": "down in The Dust Kings' Tombs: Varnoth the Dust-Crowned (level 24), its own air #130e09",
+   "ok": true
+  },
+  {
+   "what": "Varnoth the Dust-Crowned in his own colours (11 materials)",
+   "ok": true
+  },
+  {
+   "what": "down in The Rime Halls: Hrimmar the Rime Troll (level 25), its own air #0a0f15",
+   "ok": true
+  },
+  {
+   "what": "Hrimmar the Rime Troll in his own colours (11 materials)",
+   "ok": true
+  },
+  {
+   "what": "down in The Glassfall Vault: The Shardbound Colossus (level 26)",
+   "ok": true
+  },
+  {
+   "what": "The Shardbound Colossus: the boss bar comes up",
+   "ok": true
+  },
+  {
+   "what": "a marked blow: Glass fist (circle)",
+   "ok": true
+  },
+  {
+   "what": "down to 60 %: Starlight in the glass · phase 2 of 3",
+   "ok": true
+  },
+  {
+   "what": "down to 30 %: The vault cracks · phase 3 of 3",
+   "ok": true
+  },
+  {
+   "what": "he breaks: the vault cleared, 7 drops, the quest ready to hand in (done)",
+   "ok": true
+  },
+  {
+   "what": "Warden Hale waits for the news (?)",
+   "ok": true
+  },
+  {
+   "what": "he hears it: the colossus is broken",
+   "ok": true
+  },
+  {
+   "what": "the rewards to choose from",
+   "ok": true
+  },
+  {
+   "what": "Morrowmaw the Duskwater Wyrm in sea-green (1 materials)",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "highmere": {
+   "worstFrameMs": 22
+  },
+  "windscour": {
+   "worstFrameMs": 19
+  },
+  "rimewood": {
+   "worstFrameMs": 20
+  },
+  "glassbarrens": {
+   "worstFrameMs": 23
+  },
+  "windscour-dungeon": {
+   "worstFrameMs": 27
+  },
+  "rimewood-dungeon": {
+   "worstFrameMs": 22
+  },
+  "glassbarrens-dungeon": {
+   "worstFrameMs": 22
+  }
+ },
+ "errors": []
+}

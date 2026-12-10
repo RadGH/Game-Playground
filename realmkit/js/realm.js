@@ -43,11 +43,11 @@ function assemble(brief, seed, L, shape, water) {
   realm.newSurfaceOut = newSurfaceOut;
   /** The ground exactly as the finest mesh draws it: the 2 m lattice heights, split along the same diagonal. */
   realm.groundAt = (x, z) => {
-    const s = GROUND_STEP, i = Math.floor(x / s), j = Math.floor(z / s), u = x / s - i, v = z / s - j;
-    const h00 = shape.heightAt(i * s, j * s), h11 = shape.heightAt((i + 1) * s, (j + 1) * s);
+    const s = GROUND_STEP, w = GROUND_STEP * 2, i = Math.floor(x / s), j = Math.floor(z / s), u = x / s - i, v = z / s - j;
+    const h00 = shape.heightAt(i * s, j * s, w), h11 = shape.heightAt((i + 1) * s, (j + 1) * s, w);
     // triangles (00, 10, 11) and (00, 11, 01) — js/ground.js builds them the same way
-    if (u >= v) { const h10 = shape.heightAt((i + 1) * s, j * s); return h00 + (h10 - h00) * u + (h11 - h10) * v; }
-    const h01 = shape.heightAt(i * s, (j + 1) * s); return h00 + (h11 - h01) * u + (h01 - h00) * v;
+    if (u >= v) { const h10 = shape.heightAt((i + 1) * s, j * s, w); return h00 + (h10 - h00) * u + (h11 - h10) * v; }
+    const h01 = shape.heightAt(i * s, (j + 1) * s, w); return h00 + (h11 - h01) * u + (h01 - h00) * v;
   };
   /** Plan-grid height, smooth between cells (the broad shape, for quick questions). */
   const g = water.grid;

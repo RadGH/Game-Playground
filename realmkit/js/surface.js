@@ -46,7 +46,7 @@ export function createSurface(realm) {
   const seaNear = (x, z) => {
     const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
     if (i < 0 || j < 0 || i >= g.n || j >= g.n) return L.brief.edges && isSeaSide(L, x, z);
-    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); if (g.sea[jj * g.n + ii]) return true; }
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); if (g.sea[jj * g.n + ii]) return true; }
     return false;
   };
   const lakeNear = (x, z) => {
@@ -68,7 +68,7 @@ export function createSurface(realm) {
     const jitter = 70 * nz.n2(x / 300, z / 300);
     let water0 = -1e4;
     // water surfaces (the far view paints them; the Water Kit draws them near)
-    if (h < 2 && seaNear(x, z)) water0 = 0;
+    if (h < 0.5 && seaNear(x, z)) water0 = 0;
     const lk = lakeNear(x, z);
     if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 2.5)) water0 = Math.max(water0, lk.level);
     if (nr && nr.seg >= 0 && nr.wet && nr.d < nr.w + 1) water0 = Math.max(water0, nr.s);

@@ -83,7 +83,7 @@ export function createShape(L, seed) {
     for (const [side, d] of [['west', x], ['east', S - x], ['north', z], ['south', S - z]]) {
       if (E[side] !== 'wall') continue;
       const dd = d - 900 * EN.fbm((side === 'west' || side === 'east' ? z : x) / 5000, side.length, 3);
-      const v = 2600 * smooth(4200, 300, dd);
+      const v = 2100 * smooth(4200, 300, dd);
       if (v > m) m = v;
     }
     return m;
@@ -166,9 +166,11 @@ export function createShape(L, seed) {
   function mountains(x, z, lo, hi) {
     const m = Math.max(massAt(x, z), wallMass(x, z) * 1.15);
     if (m < 1) return 0;
-    const R = ridgedBand(MN, x, z, 6500, lo, hi, 11, 1.9);
+    // the ridges are warped so they branch into spurs and bend round, instead of running as even ripples
+    const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
+    const R = ridgedBand(MN, wx, wz, 5600, lo, hi, 11, 2.0, 0.45);
     const base = hi >= 1e8 ? 0.3 : 0;          // the flat share belongs to the broad part
-    return m * (base + 1.05 * R);
+    return m * (base + 0.85 * R);
   }
 
   function macroAt(x, z) {
@@ -183,7 +185,7 @@ export function createShape(L, seed) {
   function heightAt(x, z, minWave = 2) {
     look(x, z, o);
     const lo = Math.max(minWave, 2);
-    let h = altAt(x, z, lo) + mountains(x, z, lo, 1e9) + volcanoAt(x, z);
+    let h = altAt(x, z, lo) + mountains(x, z, Math.max(4, lo * 2.5), 1e9) + volcanoAt(x, z);      // only octaves the spacing can draw (no needles far off)
     const near = water ? water.near(x, z) : null;
     ctx.river = near ? near.d - near.w : 1e9;
     const P = provWeights(x, z);

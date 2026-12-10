@@ -445,7 +445,7 @@
    ],
    "relief": {
     "kind": "alpine",
-    "amp": 1100,
+    "amp": 900,
     "wave": 7000,
     "fine": 6
    },
@@ -637,7 +637,7 @@
    },
    "rain": 2,
    "rock": "limestone",
-   "rockTint": "#b9b5a0",
+   "rockTint": "#8f8c80",
    "bands": [
     {
      "below": 3,

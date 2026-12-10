@@ -81,7 +81,7 @@ export function createSky({ THREE, scene }) {
     const el = Math.sin(ang) * 1.05, az = Math.cos(ang);
     env.uSunDir.set(az * 0.9, Math.max(el, -0.2), 0.42).normalize();
     const day = Math.max(0, Math.min(1, (el + 0.12) / 0.3));
-    env.uSunCol.setRGB(...sc).multiplyScalar((day * 0.95 + 0.05) * 0.62);
+    env.uSunCol.setRGB(...sc).multiplyScalar((day * 0.95 + 0.05) * 0.55);
     env.uSkyCol.setRGB(zen[0] * 1.25 + hor[0] * 0.3, zen[1] * 1.25 + hor[1] * 0.3, zen[2] * 1.25 + hor[2] * 0.3);
     env.uGroundCol.setRGB(0.18 * day + 0.02, 0.16 * day + 0.02, 0.12 * day + 0.03);
     env.uHazeCol.setRGB(...hz);

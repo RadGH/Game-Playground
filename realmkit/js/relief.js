@@ -117,7 +117,7 @@ const KINDS = {
     const R = P.relief;
     // ridged mountains over broad glacial valley floors (the low parts of the ridged sum stay smooth)
     if (part === 'macro') return R.amp * (ridgedBand(N.a, x, z, R.wave, cut, 1e9) - 0.3);
-    return R.amp * ridgedBand(N.a, x, z, R.wave, lo, cut) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
+    return R.amp * ridgedBand(N.a, x, z, R.wave, Math.max(4, lo * 2.5), cut) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
   },
   kettles(P, N, x, z, part, lo, cut) {
     const R = P.relief;

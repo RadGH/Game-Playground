@@ -1,11 +1,10 @@
 {
   "entries": [
     {
-      "id": "2026-12-10-friend-hero",
+      "id": "2026-12-10-smoother-high",
       "date": "2026-12-10",
-      "title": "A friend's hand-made hero, and smoother High graphics",
+      "title": "Smoother High graphics, no rolling on horseback",
       "items": [
-        "A friend's hand-made hero now walks in Oathwild: a hero named Stubbar or ScottishStump is drawn with ScottishStump's own model, in the hood and mask he made, for him and for everyone who meets him. He fights, rolls, rides, waves and falls like any hero, with his weapon and shield in his fist.",
         "You can no longer roll while riding a horse. The Dodge button dims while you are in the saddle.",
         "Switching to Medium or High in Settings now shows a short \"Applying the new graphics\" notice while the game gets ready, instead of freezing for many seconds and stuttering afterwards.",
         "Fewer hitches on High: people fading in and out in town, shadows of things coming into view, and the first Cleave or spell of a fight no longer pause the game.",

@@ -300,7 +300,8 @@ function stepPlayer(world, u, input, dt) {
   // crosshair when standing still; untouchable for most of it; a short wait (dodgeCooldown) before the next.
   // js/client/play/predict.js runs exactly the same steps, so the drawn hero never snaps back
   if (u.dodgeWait > 0) u.dodgeWait--;
-  if (input.dodge && ctl.move && !dashing && !u.swimming && !(u.dodgeWait > 0) && canSpend(u.sta, dodgeCost(C.stamina, u.maxStamina))) {
+  // owner #291 (2026-12-10): no roll on horseback (a rider rolled out of the saddle and back)
+  if (input.dodge && ctl.move && !dashing && !u.swimming && !u.mounted && !(u.dodgeWait > 0) && canSpend(u.sta, dodgeCost(C.stamina, u.maxStamina))) {
     const d = input.move && (input.move.x || input.move.z) ? norm2(input.move.x, input.move.z) : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
     u.dash = { x: d.x, z: d.z, steps: dashSteps(C, dt) };
     u.dodgeWait = dodgeWaitSteps(C, dt);

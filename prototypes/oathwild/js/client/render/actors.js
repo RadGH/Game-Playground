@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { createTabard, CLIPS, loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { loadTrades } from '../../../../../avatar-3d/tabard/js/trades.js';
 import { npcClothes, heroItems } from '../../game/npc-dress.js';   // O14: named people by their job, heroes' town clothes
-import { LOD_TIERS } from '../../../../../avatar-3d/tabard/js/lod.js';
+import { LOD_TIERS, forgetWarmed } from '../../../../../avatar-3d/tabard/js/lod.js';
 import { nearBudgetOf, pickNear } from './near-budget.js';   // P3b: only the nearest few people in full detail   // P2: far-away people as two meshes (Low 25 m, Medium 30 m, High 35 m)
 import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js/fal.js';
 import { createCritter } from './critters.js';
@@ -30,6 +30,7 @@ import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
 import { giveExtras, rewarm, setDual, hitClip, blockClip, rideClip, runRate, walkRate, gaitFor, strokeOf, BOW_FROM } from './hero-anims.js';
 import { shareSkeletons } from './share-skeletons.js';
+import { loadGuestModels, guestFor, heldOnly, dressAsGuest } from './guest-model.js';   // owner 2026-12-10: a friend's own hero model (data/guest-models.json)
 
 const HAIRS = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk', 'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
 const HAIR_COLOURS = ['#2a1d14', '#3b2618', '#5a3a22', '#7a4f2a', '#a8733c', '#d2a35c', '#e8d29a', '#9a3a22', '#c8c3ba', '#6a6a72'];
@@ -94,8 +95,13 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   let DRESS = null;
   const dressReady = Promise.all([loadTrades(), loadTabardData()]).then(([W, D]) => (DRESS = { W, I: D.items })).catch(e => { console.warn('town clothes', e?.message || e); return null; });
   /** What a person shows: a named person's job clothes (or their old outfit), a hero's armour or their town clothes. */
+  // a hero drawn with his own hand-made model (guest-model.js) shows only what his hands hold
   const wornOf = (a, info, look) => a.npc ? (a.npc.body?.items || npcClothes(a.npc, DRESS?.W, DRESS?.I) || OUTFIT[a.npc.body?.outfit] || OUTFIT.cloth)
+    : guestFor(info.n) ? heldOnly(tabardItems(rules, { gear: pseudoGear(info.gear) }), DRESS?.I)
     : heroItems(tabardItems(rules, { gear: pseudoGear(info.gear) }), look, DRESS?.W, DRESS?.I);
+  loadGuestModels();                  // the name table (tiny); a guest's model itself loads only when he is near (giveTabard)
+  /** The Tabard build a person gets: a guest model rides the man's skeleton. */
+  const kindOf = (info, look) => (info?.k === 'player' && guestFor(info.n)) ? 'male' : look?.body === 'female' ? 'female' : 'male';
   const scene = view.scene;
   const actors = new Map();
   const falCache = new Map();         // body -> native height (measured once)
@@ -112,7 +118,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   const later = job => { queue.push(job); pump(); };
   // Tabard bodies are built one at a time, each starting on a fresh frame and yielding a frame between its heavy steps
   // (createTabard pace): a crowd coming into view costs a few ms a frame instead of 100-230 ms frames, up to three at
-  // once (lag report #261). My own body skips the line.
+  // once (lag report #261). My own body skips the line (and is sliced over frames too since #290, 2026-12-10: built in one go it froze the first second for ~0.65 s).
   const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
   let buildChain = Promise.resolve();
   const oneAtATime = fn => { const p = buildChain.then(nextFrame).then(fn); buildChain = p.catch(() => {}); return p; };
@@ -153,8 +159,12 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   // its shaders were compiled inside the next frame — 1.3-9.8 s frozen on a Windows graphics driver, just as a fight
   // started. Now the shaders are built off to the side (KHR_parallel_shader_compile) while the stand-in still shows,
   // and the body swaps in only once they are ready. (Capped at 4 s: a driver that never says "ready" still gets a body.)
+  // Report #292 (2026-12-10): compileAsync built the SCREEN form, but on Medium / High the frame draws into the after-
+  // effects' target (another program) and the shadow pass needs a depth one — so every new body still built 2-6 programs
+  // as it first showed. view.warm builds the forms the frame really uses (shared/shader-warm.js), off to the side.
   function warmed(group) {
     const r = view.renderer;
+    if (view.warm) return view.warm(group, { timeout: 4000 }).catch(() => {});
     if (!r?.compileAsync) return Promise.resolve();
     return Promise.race([r.compileAsync(group, view.camera, scene).catch(() => {}), new Promise(res => setTimeout(res, 4000))]);
   }
@@ -214,7 +224,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         const b = a.body, x = b?.isTabard && !a.formBody ? b._extra : null;
         if (x?.clipFor('standUp') && b.clip === 'fall') { b.play('standUp', 0.12); x.setCurrentRate(1.4); a.clip = 'standUp'; a.once = 'standUp'; a.onceUntil = performance.now() + 1000 * x.duration('standUp') / 1.4; }
       },
-      dispose() { scene.remove(root); if (a.body?.isTabard) { tabardsLive--; a.body.dispose?.(); } },
+      dispose() { scene.remove(root); if (a.body?.isTabard) { tabardsLive--; a.body.guestModel?.dispose(); a.body.dispose?.(); } },
     };
     a.isMe = me; a.bornAt = performance.now();
     a.swingTell = s => A.swingHook?.(a, { tell: s });     // a monster's tell: its slash falls as the tell ends
@@ -263,19 +273,23 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     const info = a.info;
     a.tabardPending = true;
     const look = a.npc ? npcLook(a.npc) : (info.look || { body: 'male' });
-    a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.bodyKind = look.body === 'female' ? 'female' : 'male';
+    a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.bodyKind = kindOf(info, look);
     later(async () => {
       try {
         if (!DRESS) await dressReady;                        // (once: the town & trades table is small and loads with the first body)
+        if (!a.npc) await loadGuestModels();
+        const guest = a.npc ? null : guestFor(a.info.n);      // his own model over a hidden Tabard man (no far LOD: one body)
+        a.bodyKind = kindOf(a.info, look);
         // body.items: townsfolk dressed by job (Tabard js/trades.js); named people by npcs.json body.job; heroes: armour or town clothes
         const items = wornOf(a, a.info, a.npc ? null : (a.info.look || look));
         a.gearKey = JSON.stringify(items);
         // my own cape on the fine cloth grid; everyone else's on the crowd grid (Tabard cloth v2)
-        const make = () => createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', pace: a.isMe ? null : nextFrame, lod: a.isMe ? null : (quality in LOD_TIERS ? quality : 'medium'), ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });
+        const make = () => createTabard({ body: a.bodyKind, items, look: guest ? { ...look, body: 'male' } : look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', pace: nextFrame, lod: a.isMe || guest ? null : (quality in LOD_TIERS ? quality : 'medium'), ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });
         const t = await (a.isMe ? make() : oneAtATime(make));   // a hero's banner + helmet / cape / face cover (saved look preset)
         t.isTabard = true;
         if (!a.npc) { await giveExtras(t).catch(e => console.warn('hero clips', e?.message || e)); setDual(t, dualOf(info)); }   // heroes: Tabard's extra clips (render/hero-anims.js)
-        await warmed(t.group);                               // (see warmed(): townsfolk, other heroes and my own body never freeze a frame)
+        if (guest) { try { t.guestModel = await dressAsGuest(t, guest); } catch (e) { console.warn('guest model', guest.id, e?.message || e); } }
+        await warmed(t.group);                              // (see warmed(): townsfolk, other heroes and my own body never freeze a frame)
         if (!actors.has(a.id) || !a.tabardPending) { t.dispose?.(); return; }   // gone, or handed back while it loaded
         tabardsLive++;
         a.body = t; a.height = 1.8; a.clip = null;
@@ -291,6 +305,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   function takeTabard(a) {
     a.tabardPending = false;
     if (!a.body?.isTabard) return;
+    a.body.guestModel?.dispose();
     a.root.remove(a.body.group); a.body.dispose?.(); a.body = null; tabardsLive--;
   }
   /**
@@ -326,7 +341,8 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     const items = wornOf(a, info, info.look);
     const gk = JSON.stringify(items), lk = lookKeyOf(info.look || null), dk = JSON.stringify(displayOfLook(info.look));
     // the wardrobe (P2a) changed the body itself: a new Tabard body built with the new look and the same gear
-    if (a.body?.isTabard && info.look && (info.look.body === 'female' ? 'female' : 'male') !== a.bodyKind) { takeTabard(a); giveTabard(a); }
+    if (a.body?.isTabard && info.look && kindOf(info, info.look) !== a.bodyKind) { takeTabard(a); giveTabard(a); }
+    if (a.body?.guestModel) { a.lookKey = lookKeyOf(info.look || null); a.dispKey = JSON.stringify(displayOfLook(info.look)); }   // his own model: no face, hair, banner or helmet to redraw
     if (a.body?.isTabard && gk !== a.gearKey) {
       a.gearKey = gk;
       const want = new Set(items);
@@ -445,6 +461,9 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     },
     setMounted,
     moveClip,
+    /** Report #292: the drawing form changed (a new quality): each body draws its fade-warm copies again and the caller
+     *  warms the scene. → how many bodies were asked */
+    rewarmBodies() { forgetWarmed(); let n = 0; for (const a of actors.values()) if (a.body?.lod?.warm) { a.body.lod.warm(); n++; } return n; },
     budget,
     /**
      * A standing animal for a quest object whose art is the horse (Chestnut the mare): the mount's own body — the

@@ -9,7 +9,8 @@
 // editor.js (character visible on phones). Also exports createPreview() — the 3D hero stage the character select uses.
 import { focusQuiet } from '../../../../../shared/tooltip.js';
 import * as THREE from 'three';
-import { createTabard } from '../../../../../avatar-3d/tabard/js/tabard.js';
+import { createTabard, loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
+import { loadGuestModels, guestFor, heldOnly, dressAsGuest } from '../render/guest-model.js';   // a friend's own hero model (data/guest-models.json)
 import { FACE_OPTIONS, marksOf, withMarks } from '../../../../../avatar-3d/tabard/js/face.js';
 import { tabardItems } from '../../game/gear.js';
 import { bannerOf, lookFromPreset, displayOfLook } from '../../game/tabard-look.js';
@@ -79,16 +80,24 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
   raf = requestAnimationFrame(frame);
 
   return {
-    /** Put a hero with this look and these Tabard items on the stage (re-uses the body when only the look changes). */
-    async show(look, items) {
+    /** Put a hero with this look and these Tabard items on the stage (re-uses the body when only the look changes).
+     *  opts.name: the hero's name — a name in data/guest-models.json shows that hand-made model (held items only). */
+    async show(look, items, { name = null } = {}) {
       const v = ++st.version;
-      const body = look?.body === 'female' ? 'female' : 'male';
-      const key = body + '|' + items.join(',');
+      await loadGuestModels();
+      const guest = guestFor(name);
+      if (guest) items = heldOnly(items, (await loadTabardData()).items);
+      if (v !== st.version || st.disposed) return;
+      const body = guest ? 'male' : look?.body === 'female' ? 'female' : 'male';
+      const key = (guest ? guest.id + '|' : '') + body + '|' + items.join(',');
+      if (guest) look = { ...look, body: 'male' };
       const { banner, bannerOn } = bannerOf(look);          // the traveller's banner (shield, cape, tabard, crest)
       const display = displayOfLook(look);                  // show helmet / cape, face cover open (the wardrobe edits them)
+      if (st.hero && st.heroKey === key && st.hero.guestModel) return;   // his own model: no look to repaint
       if (st.hero && st.heroKey === key) { await st.hero.setLook(look); st.hero.setBanner?.(banner, bannerOn || undefined); await st.hero.setDisplay?.(display); return; }
       try {
         const t = await createTabard({ body, items, look, clip: 'idle', banner, bannerOn, ...display });
+        if (guest) t.guestModel = await dressAsGuest(t, guest);
         if (v !== st.version || st.disposed) return;
         if (st.hero) holder.remove(st.hero.group);
         st.hero = t; st.heroKey = key;
@@ -274,7 +283,7 @@ export async function show(app, opts = {}) {
   const main = $('.scr-creator-main'), msg = $('.scr-creator-msg');
 
   const preview = createPreview($('.scr-creator-canvas'), { quality: app.settings.quality });
-  const redress = () => preview.show(st.look, starterItems(rules, st.cls));
+  const redress = () => preview.show(st.look, starterItems(rules, st.cls), { name: st.name });
   redress();
 
   const clsName = c => classDef(rules, c)?.name || c;
@@ -327,7 +336,7 @@ export async function show(app, opts = {}) {
     if (st.step === 'look') {
       const nameIn = $('#scr-creator-name-in');
       nameIn.value = st.name;
-      nameIn.addEventListener('input', () => { st.name = nameIn.value; foot(); });
+      nameIn.addEventListener('input', () => { const was = guestFor(st.name); st.name = nameIn.value; if (guestFor(st.name) !== was) redress(); foot(); });   // typing a guest model's name shows it
       nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameIn.blur(); } });
     }
     foot();
@@ -422,7 +431,7 @@ export async function show(app, opts = {}) {
     w.body.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; r.set(b.dataset.pick); w.close(); changed(); });
   }
 
-  function changed(dress = false) { st.msg = ''; if (dress) redress(); else preview.show(st.look, starterItems(rules, st.cls)); render(); }
+  function changed(dress = false) { st.msg = ''; if (dress) redress(); else preview.show(st.look, starterItems(rules, st.cls), { name: st.name }); render(); }
   function go(step) {
     if (!STEPS.some(s => s[0] === step) || step === st.step) return;
     st.step = step; st.msg = ''; render({ top: true });

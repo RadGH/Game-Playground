@@ -28,6 +28,12 @@ export const LOD_BUDGET = { perFrame: 1, frame: -1, used: 0 };   // far meshes b
 // three.js frees a shader program as soon as no live material uses it, and a fade swaps a material between its plain and
 // dithered program — without a keeper each swap would build the program again (a stall)
 const WARMED = new Set(), KEEP = [];
+/**
+ * The page's drawing form changed (Oathwild 2026-12-10, report #292: Low → High turns on after-effects and shadows, so
+ * every program is built again in its new form): forget which kinds were warmed, so each body's next warm() draws its
+ * warm copies again — a game then builds them behind its own warm-up instead of at the first fade.
+ */
+export function forgetWarmed() { WARMED.clear(); }
 // The dithered copy of a body's hair material is kept for the next fade instead of thrown away (Deepmark D2, 2026-12-06):
 // disposing it freed its shader program (no other live material used that exact program), and the next fade — or
 // another body's — built it again: 120-370 ms frames as Millbridge's people walked in and out of the near look.

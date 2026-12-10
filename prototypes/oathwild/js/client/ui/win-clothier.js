@@ -44,7 +44,7 @@ export function open(app, opts = {}) {
     return L;
   };
   const items = L => { const gear = tabardItems(app.rules, app.me?.char || char); return T ? heroItems(gear, L, T.W, T.I) : gear; };
-  function redress() { const L = tryLook(); st.preview?.show(L, items(L)); }
+  function redress() { const L = tryLook(); st.preview?.show(L, items(L), { name: char?.name }); }
 
   let w = null;
   w = openWin({

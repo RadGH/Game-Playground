@@ -47,3 +47,19 @@ test('the dash is spread over several steps: no single step moves more than its 
   let prev = [0, 0];
   for (const p of server) { assert.ok(Math.hypot(p[0] - prev[0], p[1] - prev[1]) <= C.stamina.dodgeMetres / n + 1e-6); prev = p; }
 });
+
+test('owner #291: no roll on horseback — neither the server nor the browser dashes a mounted hero', () => {
+  const world = createWorld(rules, { seed: 7 });
+  const u = addPlayer(world, buildCharacter(rules, PLANS.warrior.slice(0, 2), { seed: 1 }), { at: [0, 0] });
+  u.stamina = 100; u.mounted = true;
+  const P = createPredictor({ ground: flat, combat: C }); P.reset(u.x, u.z);
+  const events = [];
+  for (let i = 0; i < 3; i++) {
+    step(world, STEP, { [u.id]: { move: { x: 0, z: 0 }, aim: { origin: [u.x, 1.4, u.z], dir: [0, 0, 1] }, dodge: i === 0 } });
+    events.push(...(world.events || []));
+    P.step({ x: 0, z: 0 }, { canMove: true, speed: u.sheet.moveSpeed, stamina: 100, facingDir: { x: 0, z: 1 }, dodge: i === 0, mounted: true }, STEP);
+  }
+  assert.ok(Math.hypot(u.x, u.z) < 1e-6, `server moved ${u.x}, ${u.z}`);
+  assert.ok(Math.hypot(P.state.x, P.state.z) < 1e-6, `browser moved ${P.state.x}, ${P.state.z}`);
+  assert.ok(!u.dash && !P.state.dodged);
+});

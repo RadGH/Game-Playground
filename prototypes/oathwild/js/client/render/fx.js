@@ -200,24 +200,30 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
   // frame of play, not mid-fight (a program is keyed by the scene's light count, so warming before the world's lights
   // exist would not count)
   let warmed = false;
-  function warmFx() {
+  function warmFx(opts = {}) {
     warmed = true;
-    const r = view.renderer; if (!r?.compile) return;
+    const r = view.renderer; if (!r?.compile) return Promise.resolve();
+    const jobs = [];
     // both shapes of mesh each kind is drawn on: the draped grid (no normals) and a ring / disc (with normals) —
     // a program also depends on which attributes the geometry has
     const g = new THREE.Group(), tri = new THREE.PlaneGeometry(0.01, 0.01), grid = drapedGrid(), used = [];
     for (const k of Object.keys(matPool)) for (const geo of [tri, grid]) { const m = takeMat(k); used.push(m); g.add(new THREE.Mesh(geo, m)); }
     // (view.warm: the form the frame really draws — into the post effects' target — and the shadow form; compiles at once)
-    try { if (view.warm) view.warm(g); else r.compile(g, view.camera, scene); } catch { /* a warm-up only */ }
+    try { if (view.warm) jobs.push(view.warm(g, opts)); else r.compile(g, view.camera, scene); } catch { /* a warm-up only */ }
     for (const m of used) giveMat(m);
     tri.dispose(); grid.dispose();
-    // the Spell Kit's own pooled pieces only (kit.warm() would compile the whole scene in one frame)
-    try { if (kit?.root) { if (view.warm) view.warm(kit.root); else r.compile(kit.root, view.camera, scene); } } catch { /* a warm-up only */ }
+    // the Spell Kit's own pooled pieces only (kit.warm() would compile the whole scene in one frame) — hidden ones too:
+    // the pool is hidden until a spell borrows a piece, and three.js compiles only what shows (report #293: Cleave's
+    // ground, shell, ribbon and glow pieces were built at the first cast, 4.9-5.5 s frozen on the owner's driver)
+    try { if (kit?.root) { if (view.warm) jobs.push(view.warm(kit.root, { ...opts, hidden: true })); else r.compile(kit.root, view.camera, scene); } } catch { /* a warm-up only */ }
+    return Promise.all(jobs.map(j => j?.catch?.(() => null)));
   }
   // report #271: Fan of Knives throws real knives (render/knife-fan.js; data/spell-visuals.json knifeFans)
   const knives = createKnifeFan(scene, { heightAt });
   const api = {
     flash, knives,
+    /** Build every pooled effect's shaders again (a quality change drew them in another form, report #292). → Promise */
+    rewarm: opts => warmFx(opts),
     /** spell id -> { knives, seconds, spin, size } for spells drawn as a ring of thrown knives */
     get knifeFans() { return knifeFans; },
     kit, looks: null, ELEMENT_COLOUR, burst, groundRing,

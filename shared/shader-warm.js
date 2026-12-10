@@ -12,6 +12,9 @@
 //   import { warmShaders } from '<…>/shared/shader-warm.js';
 //   await warmShaders(renderer, group, { camera, scene, into: ['target'] });     // before scene.add(group) / visible = true
 //   into: 'screen' (drawn straight to the canvas), 'target' (drawn into a render target: post effects, a mirror), or both
+//   hidden: true also builds what is hidden inside `object` right now (pooled spell pieces, a hidden body): three.js
+//   compiles only visible objects, so a pool shown only when used was built at its first use (Oathwild report #293:
+//   Cleave's Spell Kit pieces, 4.9-5.5 s frozen on a Windows driver). They are shown for the compile and hidden again.
 //   → { materials, depth, ms }   (counts: what was prepared; ms the time it took)
 import * as THREE from 'three';
 
@@ -26,9 +29,24 @@ function depthFor(m) {
   const side = m.shadowSide != null ? m.shadowSide : FLIP[m.side];
   const k = `${cut && m.map ? 1 : 0}|${cut && m.alphaMap ? 1 : 0}|${cut ? 1 : 0}|${side}|${m.displacementMap && m.displacementScale !== 0 ? 1 : 0}`;
   let d = depthMats.get(k);
-  if (!d) { d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depthMats.set(k, d); }
+  // (plain depth packing, as the vendored three.js r186 shadow map makes its own: the RGBA-packed one of older three
+  // versions was another program, so no shadow program was ever warmed — Oathwild report #292, 2026-12-10)
+  if (!d) { d = new THREE.MeshDepthMaterial(); depthMats.set(k, d); }
   d.side = side; d.alphaTest = m.alphaToCoverage === true ? 0.5 : m.alphaTest; d.map = cut ? m.map : null; d.alphaMap = cut ? m.alphaMap : null;
   d.displacementMap = m.displacementScale !== 0 ? m.displacementMap : null; d.displacementScale = m.displacementScale; d.displacementBias = m.displacementBias;
+  return d;
+}
+
+/**
+ * An object's own depth material as the shadow map sets it up before every use (WebGLShadowMap getDepthMaterial): it
+ * takes the drawn material's side (flipped), cut-out and pictures. Warmed without them it was another program — Tree
+ * Kit's swaying leaves built 10 shadow programs at the first frame on High (Oathwild report #292, 2026-12-10). The
+ * shadow pass sets the very same fields each frame, so setting them here changes nothing that is drawn.
+ */
+function asShadow(d, m) {
+  d.side = m.shadowSide != null ? m.shadowSide : FLIP[m.side];
+  d.alphaMap = m.alphaMap; d.alphaTest = m.alphaToCoverage === true ? 0.5 : m.alphaTest; d.map = m.map;
+  d.displacementMap = m.displacementMap; d.displacementScale = m.displacementScale; d.displacementBias = m.displacementBias;
   return d;
 }
 
@@ -39,9 +57,15 @@ function shadowCamera(scene) {
   return cam;
 }
 
-export async function warmShaders(renderer, object, { camera, scene = null, into = ['target'], shadows = true, timeout = 5000 } = {}) {
+export async function warmShaders(renderer, object, { camera, scene = null, into = ['target'], shadows = true, timeout = 5000, hidden = false } = {}) {
   const t0 = performance.now();
   if (!renderer?.compile || !object || !camera) return { materials: 0, depth: 0, ms: 0 };
+  const shown = [];
+  if (hidden) object.traverse(o => { if (!o.visible) { o.visible = true; shown.push(o); } });
+  try { return await warmNow(renderer, object, { camera, scene, into, shadows, timeout, t0, shown }); }
+  finally { for (const o of shown) o.visible = false; }
+}
+async function warmNow(renderer, object, { camera, scene, into, shadows, timeout, t0, shown }) {
   const target = scene || object;
   const prev = renderer.getRenderTarget();
   const all = new Set();
@@ -62,17 +86,22 @@ export async function warmShaders(renderer, object, { camera, scene = null, into
         if (!o.castShadow) { swapped.push([o, o.material]); o.material = null; return; }
         const own = Array.isArray(o.material) ? o.material[0] : o.material;
         swapped.push([o, o.material]);
-        o.material = o.customDepthMaterial || depthFor(own);
+        o.material = o.customDepthMaterial ? asShadow(o.customDepthMaterial, own) : depthFor(own);
       });
+      // the shadow map draws each caster with NO scene (WebGLShadowMap: renderBufferDirect(…, null, …)), so no fog —
+      // and fog is part of a program's key even for a depth material. Warmed with the world's fog, not one of these
+      // programs was the one the shadow pass asked for: every caster built its own at first sight (Oathwild #292).
+      const fog = target.fog; if (target.isScene) target.fog = null;
       try {
         rt1 = rt1 || new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
         renderer.setRenderTarget(rt1);
         // (with the real scene as the target: a program's key counts the scene's lights even for a depth material;
         // depth materials take no fog or environment, so the scene adds nothing else)
         for (const m of renderer.compile(object, cam, target)) { all.add(m); depth++; }
-      } finally { for (const [o, m] of swapped) o.material = m; }
+      } finally { for (const [o, m] of swapped) o.material = m; if (target.isScene) target.fog = fog; }
     }
     renderer.setRenderTarget(prev);
+    for (const o of shown) o.visible = false; shown.length = 0;   // hidden again before any frame draws
     await ready(renderer, all, timeout);
     return { materials: all.size, depth, ms: Math.round(performance.now() - t0) };
   } catch (e) {

@@ -273,3 +273,6 @@ body.ow-touch .hud-bar-row > .hud-potion { display: none; }
 .hud-me-up:hover > i, .hud-me-up.pad-focus > i { border-bottom-color: #fff0c0; }
 @keyframes hud-up-bob { 50% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .hud-me-up > i { animation: none; } }
+
+/* #291 (2026-12-10): no roll on horseback — the touch Dodge button dims while riding */
+body.ow-riding .hud-tb[data-tb="dodge"] { opacity: .35; filter: saturate(.3); }

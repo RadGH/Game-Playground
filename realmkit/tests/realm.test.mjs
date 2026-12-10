@@ -242,3 +242,63 @@ test('trees: the same tile plants the same trees; big trees; none in water', () 
   const hs = []; for (let o = 0; o < a.trees.length; o += 6) { hs.push(a.trees[o + 3]); const w = realm.waterAt(a.trees[o], a.trees[o + 2]); assert.ok(w === null || w < a.trees[o + 1] + 0.3, 'a tree in water'); }
   if (hs.length > 10) { hs.sort((x, y) => x - y); assert.ok(hs[Math.floor(hs.length / 2)] >= 12, `median tree ${hs[Math.floor(hs.length / 2)].toFixed(1)} m`); }
 });
+
+// ---------------------------------------------------------------- big rivers and boats (S2, owner 2026-12-10)
+const BIG = generateRealm({}, 1);           // the default 32 km realm: big enough for trunk rivers
+const reachPts = (r, id) => { const P = []; for (const rv of r.water.rivers) if (rv.reach === id) rv.pts.forEach((p, k) => { P[rv.i0 + k] = p; }); return P.filter(Boolean); };
+
+test('rivers widen with their water: brooks stay narrow, trunk rivers reach 100 m+ and deep at the sea', () => {
+  const W = BIG.water, trunks = W.reaches.filter(r => r.trunk >= 0 && r.end === 'sea');
+  assert.ok(trunks.length >= 1, 'a trunk river to the sea');
+  for (const t of trunks) {
+    const P = reachPts(BIG, t.id);
+    const at = f => P[Math.floor(f * (P.length - 1))];
+    assert.ok(at(0.9).w > at(0.2).w * 1.5, `trunk ${t.id} widens downstream (${at(0.2).w} → ${at(0.9).w} m)`);
+    if (t.trunk === 0) { assert.ok(at(0.95).w >= 90, `the main trunk is ${at(0.95).w} m near the sea`); assert.ok(at(0.95).d >= 3, `and ${at(0.95).d} m deep`); }
+  }
+  // brooks: where rivers start they are a few metres wide
+  const heads = W.rivers.filter(r => r.wet && !W.rivers.some(o => o !== r && o.reach === r.reach && o.i0 < r.i0)).map(r => r.pts[0].w).sort((a, b) => a - b);
+  assert.ok(heads[Math.floor(heads.length / 2)] < 8, `the median river head is ${heads[Math.floor(heads.length / 2)]} m wide`);
+  // depth is recorded per point, and the data round-trips (a worker, a server)
+  assert.ok(W.rivers.every(r => r.pts.every(p => p.d > 0)));
+  const r2 = realmFromData(structuredClone(BIG.data()));
+  assert.deepEqual(r2.boatRoutes().stats, BIG.boatRoutes().stats);
+});
+
+test('a boat (6 m beam, 25 m turning circle) sails from the sea to its furthest point and can turn at every spot', () => {
+  const boat = { beam: 6, draft: 1.2, turn: 25 };
+  const net = BIG.boatRoutes(boat);
+  assert.ok(net.furthest && net.furthest.km >= 10, `sails ${net.furthest?.km} km from the sea`);
+  assert.ok(net.spots.some(s => s.kind === 'harbour' && s.fits), 'a harbour basin at a mouth');
+  assert.ok(net.portages.length >= 1, 'rapids or falls are marked as portages');
+  const byId = new Map(net.routes.map(r => [r.id, r]));
+  let pts = 0, shallow = 0, tight = 0;
+  for (const L of net.path(net.furthest.route, net.furthest.end)) {
+    if (L.lake !== undefined) continue;
+    const rt = byId.get(L.route);
+    for (let i = Math.min(L.from, L.to); i <= Math.max(L.from, L.to); i++) {
+      const p = rt.pts[i], q = rt.pts[Math.min(rt.pts.length - 1, i + 1)], o = rt.pts[Math.max(0, i - 1)], dx = q.x - o.x, dz = q.z - o.z, l = Math.hypot(dx, dz) || 1;
+      pts++;
+      // the water under the whole beam is at least the draft deep (the real ground, not the plan)
+      let worst = 99; for (const s of [-1, -0.5, 0, 0.5, 1]) { const off = s * boat.beam / 2; worst = Math.min(worst, p.y - BIG.heightAt(p.x - dz / l * off, p.z + dx / l * off)); }
+      if (worst < boat.draft) shallow++;
+      // no bend tighter than the boat can take, unless the river is wide enough to turn in there anyway
+      const A = rt.pts[i - 2], C = rt.pts[i + 2];
+      if (A && C) { const ab = Math.hypot(p.x - A.x, p.z - A.z), bc = Math.hypot(C.x - p.x, C.z - p.z), ac = Math.hypot(C.x - A.x, C.z - A.z), cr = Math.abs((p.x - A.x) * (C.z - A.z) - (p.z - A.z) * (C.x - A.x)); if (cr > 1e-6 && ab * bc * ac / (2 * cr) < boat.turn / 2 && p.clear < boat.turn + boat.beam) tight++; }
+    }
+  }
+  assert.ok(pts > 400, `${pts} points sailed`);
+  assert.equal(shallow, 0, `${shallow} of ${pts} points too shallow under the beam`);
+  assert.equal(tight, 0, `${tight} bends too tight`);
+  // every spot the boat fits: a full turning circle (the turn + the beam) of water at least the draft deep
+  const rr = (boat.turn + boat.beam) / 2; let spots = 0, bad = 0;
+  for (const s of net.spots) {
+    if (!s.fits) continue; spots++;
+    for (const r of [0, rr * 0.4, rr * 0.75, rr]) for (let k = 0; k < (r ? 16 : 1); k++) { const a = k / 16 * Math.PI * 2; if (s.y - BIG.heightAt(s.x + Math.cos(a) * r, s.z + Math.sin(a) * r) < boat.draft) { bad++; break; } }
+  }
+  assert.ok(spots >= 10, `${spots} turn-around spots`);
+  assert.equal(bad, 0, `${bad} of ${spots} spots too small to turn in`);
+  // a bigger boat fits fewer places (the routes are per boat)
+  const barge = BIG.boatRoutes({ beam: 14, draft: 2.5, turn: 80 });
+  assert.ok(barge.stats.km < net.stats.km, 'a barge has fewer routes');
+});

@@ -261,9 +261,63 @@
       "cleared": "mirewood",
       "why": "The only path down to the lake shore runs through the Rotting Hollow under Mirewood. Clear it first."
      }
+    },
+    {
+     "id": "saltreach",
+     "name": "The Saltreach",
+     "biome": "beach",
+     "levels": [
+      16,
+      18
+     ],
+     "dungeons": [
+      {
+       "template": "saltcaves",
+       "levels": [
+        17,
+        18
+       ],
+       "floors": 2,
+       "rooms": 5,
+       "name": "The Wreckers' Caves",
+       "_doc": "Round D10: the caves under the salt cliffs where the wreckers hide their plunder (template saltcaves, its own boss); the boss at 19."
+      }
+     ],
+     "opens": {
+      "cleared": "greymere",
+      "why": "The shore road east runs past the Drowned Abbey. While Abbot Severin keeps it, his dead hold the way to the Saltreach."
+     }
+    },
+    {
+     "id": "duskmouth",
+     "name": "The Duskmouth",
+     "biome": "bone_fields",
+     "levels": [
+      18,
+      20
+     ],
+     "dungeons": [
+      {
+       "template": "wyrmdeep",
+       "levels": [
+        18,
+        20
+       ],
+       "floors": 3,
+       "rooms": 4,
+       "actBoss": true,
+       "name": "The Sunken Cathedral",
+       "_doc": "Round D10: the act boss under the cathedral where the Duskwater meets the sea (template wyrmdeep, three floors 18-20; the wyrm at 22: the boss step + the act boss's own)."
+      }
+     ],
+     "opens": {
+      "slain": "saltreach",
+      "why": "The salt-wardens will not open the tide gate onto the Duskmouth while the terror of the Saltreach still walks the strand."
+     },
+     "_doc": "The act's end (round D10): the bone-white flats where the Duskwater meets the sea; a half-sunk cathedral where the road ends holds the act boss."
     }
    ],
-   "_doc": "Round D9: the Duskwater, act 2 first half — Stonecross (the act's town, opens once Lord Hadric falls: the road east past the Broken Keep) and three marsh zones at levels 11-15, each with its own dungeon and named elite; the Drowned Abbey under Greymere Shore holds the act's middle boss. The second half (levels 16-20, the act's own boss) is a later round."
+   "_doc": "Round D9: the Duskwater, act 2 first half — Stonecross (the act's town, opens once Lord Hadric falls: the road east past the Broken Keep) and three marsh zones at levels 11-15, each with its own dungeon and named elite; the Drowned Abbey under Greymere Shore holds the act's middle boss. Round D10: the second half — the Saltreach (16-18, the wreckers' caves) and the Duskmouth (18-20) where the act boss, Morrowmaw the Duskwater Wyrm, sleeps under the Sunken Cathedral."
   },
   {
    "id": "act3",
@@ -324,6 +378,14 @@
      "drownedabbey"
     ],
     "_doc": "Round D9: from depth 6 (monster level 15, past the Duskwater's first half) the act-2 dungeons join the mix; depths 1-5 build exactly as before. The depth's levels are unchanged: the deep still opens at level 10 after Lord Hadric, alongside act 2 (11-15) — a player picks either road."
+   },
+   {
+    "from": 22,
+    "list": [
+     "saltcaves",
+     "wyrmdeep"
+    ],
+    "_doc": "Round D10: past the hero cap (depth 22 on) the act's second-half dungeons join the mix; depths 1-21 build exactly as before (deep-sim's depth-21 packs unchanged)."
    }
   ],
   "size": [

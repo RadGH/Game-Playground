@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "id": "2026-12-10-duskwater-end",
+      "date": "2026-12-10",
+      "title": "The end of the Duskwater",
+      "items": [
+        "Act 2 now runs to its end, levels 16 to 20. Once the Drowned Abbey is quiet, a shore road east opens off Greymere Shore (look for the signpost short of the abbey).",
+        "The Saltreach, for levels 16 to 18: a pale strand under the salt cliffs where the Duskwater meets the sea, tide pools, wreckers on the road, and the river crossed on a long timber bridge. The salt-wardens camp near the start.",
+        "Under the cliffs, the Wreckers' Caves: Captain Mordaunt Vell lures ships onto the rocks with false lights. He fights with a cutlass, a harpoon and a bola, and calls his crew when half beaten.",
+        "The Duskmouth, for levels 18 to 20: bone-white flats, black pools and a blighted wood, with a half-sunk cathedral where the road ends. Ansel Brigg, the old bell-ringer, camps by the road.",
+        "Under the cathedral sleeps Morrowmaw the Duskwater Wyrm, the act's last foe: a fight in three parts. Step out of its tide breath, stand inside or far outside the ring when the drowned bell tolls, and get out of the black tide. It drops a rare or better piece made for your class, plus more.",
+        "Six new quests from the marshal and the two camps: end the wreckers, bring back Captain Vell's ledger, free Ansel's grandson Wenn, kill the wyrm and tell the marshal. Each lets you choose your reward.",
+        "The Endless Deep: past depth 21, its floors can borrow the wreckers' caves and the sunken cathedral too.",
+        "The Sunken Herald in the Endless Deep is fairer: its poison pools last 3 seconds instead of 5 and stop hurting once you step out. Its bell ring is unchanged (step in close or well out).",
+        "Greymere Shore, the fens and Mirewood: the small dark patches in the grass are now clearly puddles (smaller, fewer, water in the middle, no grass growing through), and the pools and the lake read as water from above, with a pale shore line.",
+        "Greymere Shore's packs hit a little harder, so the shore is no longer a walk.",
+        "All long, flat and stone bridges can be walked end to end (some newer bridge kinds had invisible walls on them)."
+      ]
+    },
+    {
       "id": "2026-12-09-duskwater",
       "date": "2026-12-09",
       "title": "The Duskwater",

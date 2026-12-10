@@ -221,8 +221,23 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
   }
   // the wood is trees only (its own ground, cover and rocks would double the meadow's)
   const woodTrees = { ...wood, shrubs: [], deadwood: wood.deadwood.filter(t => t.state !== 'fallen' && t.state !== 'log'), piles: [], rocks: W0.rocks ? wood.rocks : [], props: [], colliders: W0.rocks ? wood.colliders : wood.colliders.filter(c => !wood.rocks.some(r => r.x === c.x && r.z === c.z)) };
+  // round D10: `scatter.<kind>` reshapes one Biome Kit scatter kind for this zone — `keep` a share of them (by their own
+  // place, no random drawn: the rest of the zone plans exactly as before), `size` a [min, max] scale, `tone`, `clear`
+  // metres of ground cover kept off round each (so a puddle is open water, not a dark slab with grass through it)
+  const cleared = [];
+  for (const [kind, o] of Object.entries(Fd.scatter || {})) {
+    biome.props = biome.props.filter(p => {
+      if (p.kind !== kind) return true;
+      const h = Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453) % 1;
+      if (h >= (o.keep ?? 1)) return false;
+      if (o.size) { const s = r2(o.size[0] + (o.size[1] - o.size[0]) * ((h * 7.31) % 1)); p.size = p.scale = s; }
+      if (o.tone) p.tone = o.tone;
+      if (o.clear) cleared.push([p.x, p.z, (o.reach ?? 1.15) * p.scale + o.clear]);
+      return true;
+    });
+  }
   // (ground cover grows in 1 m cells and spreads a little: a metre more off every road and track)
-  const bare = (x, z) => wet(x, z) || tracks.some(r => lineDist(r.pts, x, z) < r.w / 2 + 1.2) || inFarm(x, z, 0.6) || layout.boxes.some(b => /^(house|waystone|bridge|haystack|fallen|cellar)/.test(b.kind || '') && inBox(b, x, z, 0.3));
+  const bare = (x, z) => wet(x, z) || cleared.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r) || tracks.some(r => lineDist(r.pts, x, z) < r.w / 2 + 1.2) || inFarm(x, z, 0.6) || layout.boxes.some(b => /^(house|waystone|bridge|haystack|fallen|cellar)/.test(b.kind || '') && inBox(b, x, z, 0.3));
   // ---------------------------------------------------------------- arrivals, ends
   const A = Fd.arrive;
   const arrive = {
@@ -237,7 +252,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
   const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || (ponds.length > 0 && pondGap(x, z) < g + 1) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) || (!!mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 3 + g) || (!!camp && Math.hypot(x - camp.at[0], z - camp.at[1]) < 14 + g) || (!!keep && Math.hypot(x - keep.at[0], z - keep.at[1]) < keep.radius + 1 + g) });
   return {
     id, name: Fd.name, zone: Fd.zone, seed, desc, layout, groundAt, wet, bare, stream, road: roadLine, roadZ, drives, farms, crops, biome, wood: woodTrees,
-    packs, arrive, ends, ponds, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, camp, keep, castle, air: Fd.air || null,
+    packs, arrive, ends, ponds, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, camp, keep, castle, air: Fd.air || null, pondLook: Fd.pondLook || null,
   };
 }
 
@@ -267,7 +282,8 @@ export function planPacks(Fd, D, { along, rnd, roadZ, L, avoid = () => false }) 
       members[0].rank = 'rare';
       if (share === lastElite) { const N = Pk.named.names; members[0].name = N[Math.floor(rnd() * N.length)]; }
     }
-    out.push({ id: `${Fd.zone}-pack${i + 1}`, kind: 'pack', share, home: [r2(home[0]), r2(home[1])], members });
+    // (round D10, tests/act2-pack-sim.mjs) a zone's own weight on its packs' health and damage (spawns.js planSpawns)
+    out.push({ id: `${Fd.zone}-pack${i + 1}`, kind: 'pack', share, home: [r2(home[0]), r2(home[1])], members, ...(Pk.weight ? { weight: Pk.weight } : {}) });
   });
   void roadZ; void L;
   return out;

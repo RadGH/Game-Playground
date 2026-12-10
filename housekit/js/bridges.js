@@ -38,6 +38,17 @@ export function bridgeKind(kind, S = null) {
 export const isMoreBridge = kind => !!BRIDGE_KINDS[kind];
 
 /**
+ * Does a collider meet a body whose feet are at `footY` (the walked height where it stands)? A box under the feet (its
+ * top at most `step` above them: a bridge's abutments and piles under its deck, a kerb) or wholly over the head does
+ * not. The one rule for walking a layout's boxes where a bridge is: on a deck footY = the deck line's height
+ * (L.bridges), elsewhere the ground's. Every `under: true` box passes this on its own deck. A 2D walker that cannot
+ * measure heights skips `under` boxes on deck cells and keeps them everywhere else.
+ */
+export function bodyMeets(box, footY, { step = 0.3, body = 1.8 } = {}) {
+  return (box.y1 ?? Infinity) > footY + step && (box.y0 ?? -Infinity) < footY + body;
+}
+
+/**
  * A frame along the bridge: u = metres from a toward b, lat = metres to the right (+), y up. `prof(u)` = the walked
  * deck height (defaults: a straight line ya → yb plus `hump`·sin).
  */
@@ -67,7 +78,16 @@ function frameOf(b, B, prof = null) {
       boxes.push({ kind, at: [cx, cz], w: r3(thick), d: r3(c - a), yaw: r3(yaw), y0: r3(Math.min(yAt(a), yAt(c)) + lo), y1: r3(Math.max(yAt(a), yAt(c)) + hi) });
     }
   };
-  const box = (kind, lat, u, w, d, y0, y1) => { const [cx, , cz] = at(lat, 0, u); boxes.push({ kind, at: [cx, cz], w: r3(w), d: r3(d), yaw: r3(yaw), y0: r3(y0), y1: r3(y1) }); };
+  // A box whose top stays under the walked deck over its whole length (abutments, piers, piles, bents) is marked
+  // `under: true`: a body walking ON the deck passes over it; one on the ground or in the water beneath still meets it
+  // (2026-12-09, Deepmark D10: a walker that read the boxes against the ground saw the flat-timber / long-trestle /
+  // flat-stone / covered abutments and pile rows as walls straight across the deck). See bodyMeets below.
+  const box = (kind, lat, u, w, d, y0, y1) => {
+    const [cx, , cz] = at(lat, 0, u), cu = v => Math.max(0, Math.min(L, v));
+    const deckLow = Math.min(yAt(cu(u - d / 2)), yAt(cu(u)), yAt(cu(u + d / 2)));
+    const under = Math.abs(lat) - w / 2 < W / 2 && y1 <= deckLow + 0.02;
+    boxes.push({ kind, at: [cx, cz], w: r3(w), d: r3(d), yaw: r3(yaw), y0: r3(y0), y1: r3(y1), ...(under ? { under: true } : {}) });
+  };
   const base = b.base ?? Math.min(ya, yb) - B.depth;
   return { L, W, ya, yb, hump, yaw, ux, uz, px, pz, yAt, at, us, parts, boxes, add, prism, across, band, railBoxes, box, base, R };
 }

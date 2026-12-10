@@ -30,10 +30,13 @@ export function createTownWalk({ bounds, boxes = [], circles = [], groundAt = ()
   const ix = x => Math.floor((x - x0) / cell), jz = z => Math.floor((z - z0) / cell);
   // boxes a body meets: from knee to head height (overhead signs and walk-on paving are left out)
   const solid = boxes.filter(b => (b.y1 ?? 2) - (b.y0 ?? 0) > 0.25 && (b.y0 ?? 0) < 1.8 && !/^(road|pad|drive)/.test(b.kind || ''));
+  // a House Kit box marked `under` (an abutment, pier or pile row under a bridge deck) blocks only off the deck: on it the
+  // hero walks over it (House Kit js/bridges.js bodyMeets; round D10 — long-trestle / flat-timber decks were walled off)
+  const onDeck = (x, z) => decks.length > 0 && deckAt(decks, x, z) != null;
   for (const b of solid) {
     const R = Math.hypot(b.w, b.d) / 2 + radius + cell;
     for (let j = Math.max(0, jz(b.at[1] - R)); j <= Math.min(nz - 1, jz(b.at[1] + R)); j++) {
-      for (let i = Math.max(0, ix(b.at[0] - R)); i <= Math.min(nx - 1, ix(b.at[0] + R)); i++) if (inBox(b, cx(i), cz(j), radius)) blocked[j * nx + i] = 1;
+      for (let i = Math.max(0, ix(b.at[0] - R)); i <= Math.min(nx - 1, ix(b.at[0] + R)); i++) if (inBox(b, cx(i), cz(j), radius) && !(b.under && onDeck(cx(i), cz(j)))) blocked[j * nx + i] = 1;
     }
   }
   for (const c of circles) {

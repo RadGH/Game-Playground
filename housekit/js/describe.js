@@ -1160,7 +1160,7 @@ export function describeBridge(b, S) {
       if (top - base < 0.4) continue;
       for (const s of [-1, 1]) {
         add({ s: 'cyl', m: B.post[0], t: B.post[1], rt: 0.15, rb: 0.17, h: r3(top - base + 0.05), n: 8, p: at(s * (W / 2 - 0.35), (top + base) / 2 + 0.02, u) }, 'bridge post');
-        boxes.push({ kind: 'bridge post', at: at(s * (W / 2 - 0.35), 0, u).filter((_, k) => k !== 1), w: 0.34, d: 0.34, yaw: r3(yaw), y0: r3(base), y1: r3(top) });
+        boxes.push({ kind: 'bridge post', at: at(s * (W / 2 - 0.35), 0, u).filter((_, k) => k !== 1), w: 0.34, d: 0.34, yaw: r3(yaw), y0: r3(base), y1: r3(top), under: true });   // under the deck (js/bridges.js bodyMeets)
       }
       add({ s: 'box', m: B.beam[0], t: B.beam[1], w: r3(W + 0.2), h: 0.24, d: 0.28, p: at(0, top - 0.1, u), r: [0, r3(yaw), 0] }, 'cap beam');
       if (top - base > 1.6) {

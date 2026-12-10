@@ -213,7 +213,9 @@ from a waystone it is the travel screen (a Travel button on every found waystone
 `zoneState` (a zone's `opens: { cleared: zoneId }` rule in world.json). Act 2 "The Duskwater" 11-20 (hub Stonecross, round D9:
 opens once the Broken Keep is cleared, by a road east off the keep's road; its first half — the Reedwater Fens 11-12 and the
 Sunken Chapel 12-13 → Mirewood 12-14 (opens on the fens' named elite) and the Rotting Hollow 13-14 → Greymere Shore 14-15 (opens once
-the Hollow is cleared) and the Drowned Abbey 14-15 with the act's middle boss at 16; the second half 16-20 and the act boss later),
+the Hollow is cleared) and the Drowned Abbey 14-15 with the act's middle boss at 16; the second half, round D10 — the Saltreach 16-18 (opens once the abbey is cleared, by a shore road east off Greymere) and
+the Wreckers' Caves 17-18 with Captain Vell at 19 → the Duskmouth 18-20 (opens on the Saltreach's named elite) and the Sunken
+Cathedral 18-20 with the act boss, Morrowmaw the Duskwater Wyrm, at 22),
 act 3 "The High Barrens" 21-30 (hub Highmere) — planned. Each place belongs to its act's town (`zones.js homeOf`): walking back,
 waking after a fall and "Return to …" go there; the map shows a tab per act reached. Then **The Endless Deep** (§8).
 
@@ -506,5 +508,48 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
     deep-sim (6 fights a guardian): depth 30 mage 2 → 10 of 18 (gaoler / maw / herald 0/2/0 → 3/5/2; cleric 3/3/4, druid 5/4/5), depth 40 0 → 9 of 18 (3/3/3; cleric 2/2/2, druid 4/4/6). pastCap 0.32 was no better (the herald still catches a mage in its dirge ring).
   - **Co-op**: the room builds either town (`go.zone` for a town), `net.test` D9.
   - **Tests**: `d9.test.mjs` (10), `net.test` D9, `bridges.test` Stonecross, `boss-sim.mjs --act 2`, `d9-flow.mjs`.
-- **Next** — act 2's second half (levels 16-20: two zones and the act boss), act 3 (Highmere).
+- **D10 (2026-12-09) — act 2 "The Duskwater", second half, the act boss; the herald's dirge; bridges; the marsh's water.** What landed:
+  - **The Saltreach** (`fields.json saltreach`, levels 16-18; opens once the Drowned Abbey is cleared, by a shore road east off
+    Greymere Shore that stands off the road by a signpost, the Broken Keep's D9 pattern): the Duskwater's estuary under the salt
+    cliffs (Biome Kit `beach`, the `sea_cliffs` rocks kept in a belt), tide pools, the river under a House Kit **long-trestle**
+    (walked since this round), Corra Pike's salt-wardens' camp, wreckers, drowned brutes, water spirits and drake whelps, a named
+    wrecker; the **Wreckers' Caves** (template `saltcaves`, cavern, 17-18) behind a sea-cave mouth: **Captain Mordaunt Vell** (19,
+    the Bandit Chief's body) — cutlass sweep, harpoon throw, bola; at half "All hands!" (charge, crossbow volley; a crossbowman and
+    two thugs).
+  - **The Duskmouth** (`fields.json duskmouth`, 18-20; opens on the Saltreach's named elite): bone flats (`bone_fields` + a
+    `blighted_wood` belt), black pools, Ansel Brigg the bell-ringer's camp, the dead, the choir and drake whelps; a ruined
+    cathedral where the road ends (House Kit `describeCastle` ruin) over **the Sunken Cathedral** (template `wyrmdeep`, three
+    floors 18-20) and **the act boss, Morrowmaw the Duskwater Wyrm** (22, the Cinder Wyrm's body): "The wyrm wakes" (tide breath
+    — a long narrow cone, lunge, crushing coil), at two thirds "The bells ring under the water" (the drowned bell — a 3-9 m ring,
+    tide breath, brine burst, black tide; a drowned brute and two hollowborn), at a third "The Duskwater rises" (undertow, breath,
+    lunge, brine burst, 15 % faster; two water spirits). **A phase may reshape a special for its boss alone** (`bosses.json`
+    phase `kinds`, read by `bosses.js phaseSpecials`: name, reach, angle, ring, wind-up, status) — Oathwild's rows are untouched,
+    every blow keeps its marked shape and fill.
+  - **Quests** (6): the marshal's false lights (clear the caves), Corra Pike's terror of the strand (slay) and Vell's ledger
+    (item), Ansel Brigg's thing on the flats (slay), his grandson Wenn (free, in the cathedral) and the Duskwater Wyrm (clear,
+    handed in to the marshal: four pieces to choose from). The Endless Deep borrows both new dungeons past the cap (depth 22 on).
+  - **Balance**: `boss-sim.mjs --act 2b` (Vell 0.85 / 0.45 → 44 of 48 won, mage 3; the wyrm 0.45 / 0.34 → 40 of 48, mage 2, 60 s;
+    more health left the mage unable to finish him, more damage dropped her to 1 — the mage is the weakest class against bosses,
+    a class question, not a boss one). **The act-2 pack sim** (`tests/act2-pack-sim.mjs`, `act2-pack.test`): every pack of every
+    Duskwater zone, one at a time, every class at the zone's first level — Greymere and the Duskmouth were walkovers (97-100 %
+    health left); a zone's `packs.weight` (Greymere 1.25 / 1.35, the Saltreach 1.3 / 1.4, the Duskmouth 1.35 / 1.5) → every class
+    beats at least two packs in three, somebody falls in every zone.
+  - **The herald's dirge vs the mage** (`tests/dirge-sim.mjs`, `dirge.test`): the ring was fair all along — marked 1.3 s, safe
+    inside 2.4 m and past 7.5 m, it hit a mage 6 times in 27 for at most a third of her health; her losses were the herald's
+    poison pools (0.6 of her health a fight at depth 11, the poison carried out after). Its pools now last 3 s and hurt only while
+    you stand in them: mage at depth 30 2 → 5 of 6, depth 40 3 → 5 of 6 (D9's "the herald catches a mage in its dirge" was the
+    pools).
+  - **House Kit bridges walked** (lessons 22 / 24): a walker that read colliders against the ground met the abutments of the
+    flat-timber, flat-stone, long-trestle and covered bridges and the long trestle's pile rows as walls across the deck. The kit
+    now marks every box under a deck `under: true` and `bodyMeets(box, footY)` is the one height rule (`housekit/js/bridges.js`);
+    Deepmark's walk skips `under` boxes on deck cells. Tests: the kit walks every kind (spans 6-60 m, three widths, both ways,
+    centre and lanes every 0.5 m) and proves the old rule failed; Deepmark walks every bridge of every place and every kit kind
+    laid over each brook with its own settle.
+  - **Greymere's "dark slabs"** were the Biome Kit's puddle decals (3-4 m, near black — the kit's brown tone darkened the water
+    twice — with grass growing through): a zone's `scatter.puddle_ring` keeps two in five, 1.2-2 m across, in their own colours,
+    ground cover kept off (no random drawn: everything else plans as before). **The pools** (`pondLook`): the high camera sees
+    almost no sky in a pool, so the swamp looks read as dark smears — lighter water, a pale shore line, little scum.
+  - **Tests**: `d10.test` (9), `act2-pack.test`, `dirge.test` (2), `boss-sim.test` D10, `bridges.test` D10 (2), `net.test` D10,
+    `d10-flow.mjs` (browser), `d10-look.mjs`.
+- **Next** — act 3 (Highmere, the High Barrens, 21-30); a class pass for the mage against bosses.
 - **Parked (owner)** — item professions other than enchanting.

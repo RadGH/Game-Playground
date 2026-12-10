@@ -1854,6 +1854,30 @@
    "outline": "#fff1cc",
    "foeLift": 1,
    "_doc": "a grey-green fen mist, a pale sun; reeds mid-dark: a pale outline and a little glow (contrast D9: at 0.85 a bounty hunter in leathers measured under 3:1 on the reeds)"
+  },
+  "scatter": {
+   "puddle_ring": {
+    "keep": 0.4,
+    "size": [
+     0.55,
+     0.85
+    ],
+    "tone": "#ffffff",
+    "clear": 0.4,
+    "_doc": "Round D10: the Biome Kit puddles read as black slabs from above (its brown tone darkened the water twice, grass grew through, 3-4 m across): two in five kept, 1.2-2 m across, in their own colours, ground cover kept off them"
+   }
+  },
+  "pondLook": {
+   "_doc": "Round D10: pools murky from above — the camera looks nearly straight down, so a pool shows its own colour and almost none of the sky; the swamp looks were black-green under scum. Over the biome look: lighter grey-green water, a pale shore line, little scum, a little light from the shallows.",
+   "pond": {
+    "shallow": "#8c9a78",
+    "deep": "#43544e",
+    "scum": 0.08,
+    "shoreFoam": 0.4,
+    "ripple": 0.3,
+    "glow": 0.14,
+    "murk": 0.6
+   }
   }
  },
  "mirewood": {
@@ -2184,6 +2208,30 @@
    "outline": "#fff1cc",
    "foeLift": 0.95,
    "_doc": "under the swamp trees: a close green-brown fog, a weak sun, a warm wet fill"
+  },
+  "scatter": {
+   "puddle_ring": {
+    "keep": 0.4,
+    "size": [
+     0.55,
+     0.85
+    ],
+    "tone": "#ffffff",
+    "clear": 0.4,
+    "_doc": "Round D10: the Biome Kit puddles read as black slabs from above (its brown tone darkened the water twice, grass grew through, 3-4 m across): two in five kept, 1.2-2 m across, in their own colours, ground cover kept off them"
+   }
+  },
+  "pondLook": {
+   "_doc": "Round D10: pools murky from above — the camera looks nearly straight down, so a pool shows its own colour and almost none of the sky; the swamp looks were black-green under scum. Over the biome look: lighter grey-green water, a pale shore line, little scum, a little light from the shallows.",
+   "pond": {
+    "shallow": "#88967c",
+    "deep": "#3e5048",
+    "scum": 0.06,
+    "shoreFoam": 0.4,
+    "ripple": 0.22,
+    "glow": 0.16,
+    "murk": 0.62
+   }
   }
  },
  "greymere": {
@@ -2275,6 +2323,12 @@
     "at": 0.58,
     "side": -1,
     "off": 5.5
+   },
+   {
+    "kind": "signpost",
+    "at": 0.86,
+    "side": -1,
+    "off": 5.6
    }
   ],
   "waystone": {
@@ -2300,6 +2354,15 @@
     "name": "Mirewood",
     "at": 0.005,
     "to": "mirewood"
+   },
+   "east": {
+    "name": "The shore road east to the Saltreach",
+    "at": 0.86,
+    "side": -1,
+    "off": 9,
+    "to": "saltreach",
+    "blocked": "Abbot Severin's dead hold the shore road east. End him in the abbey first and the way to the Saltreach is open.",
+    "_doc": "Round D10: the way on to the act's second half, off the road short of the abbey (a signpost beside it); opens once the abbey is cleared."
    }
   },
   "arrive": {
@@ -2311,6 +2374,11 @@
    "waystone": {
     "facing": -1.5708,
     "why": "The Greymere waystone"
+   },
+   "east": {
+    "at": 0.84,
+    "facing": -1.5708,
+    "why": "Greymere Shore"
    }
   },
   "camp": {
@@ -2474,7 +2542,11 @@
       ]
      ]
     }
-   ]
+   ],
+   "weight": {
+    "hp": 1.25,
+    "dmg": 1.35
+   }
   },
   "air": {
    "fog": "#6e7482",
@@ -2488,6 +2560,704 @@
    "outline": "#fff1cc",
    "foeLift": 0.7,
    "_doc": "dusk on the lake shore: a grey-blue haze, a low sun; grey reeds mid-dark: a pale outline"
+  },
+  "scatter": {
+   "puddle_ring": {
+    "keep": 0.4,
+    "size": [
+     0.55,
+     0.85
+    ],
+    "tone": "#ffffff",
+    "clear": 0.4,
+    "_doc": "Round D10: the Biome Kit puddles read as black slabs from above (its brown tone darkened the water twice, grass grew through, 3-4 m across): two in five kept, 1.2-2 m across, in their own colours, ground cover kept off them"
+   }
+  },
+  "pondLook": {
+   "_doc": "Round D10: pools murky from above — the camera looks nearly straight down, so a pool shows its own colour and almost none of the sky; the swamp looks were black-green under scum. Over the biome look: lighter grey-green water, a pale shore line, little scum, a little light from the shallows.",
+   "pond": {
+    "shallow": "#8a948a",
+    "deep": "#3c4a50",
+    "scum": 0.1,
+    "shoreFoam": 0.38,
+    "ripple": 0.25,
+    "glow": 0.12,
+    "murk": 0.65
+   },
+   "lake": {
+    "shallow": "#9aa49a",
+    "deep": "#3e5058",
+    "shoreFoam": 0.45,
+    "ripple": 0.4,
+    "glow": 0.1
+   }
+  }
+ },
+ "saltreach": {
+  "name": "The Saltreach",
+  "zone": "saltreach",
+  "biome": "beach",
+  "woodBiome": "sea_cliffs",
+  "length": 230,
+  "_doc": "Round D10, act 2's fourth zone: the Duskwater's wide grey estuary below the salt cliffs — a strand of pale sand and dune grass, tide pools, the river crossed on a long timber bridge, the wreckers' cave mouth in the cliff foot.",
+  "bounds": [
+   -16,
+   -70,
+   266,
+   70
+  ],
+  "walkBounds": [
+   -2,
+   -44,
+   252,
+   44
+  ],
+  "road": {
+   "every": 24,
+   "wiggle": 6,
+   "width": 4.4,
+   "surface": "pebble"
+  },
+  "wood": {
+   "from": 26,
+   "density": 1.6,
+   "rocks": true,
+   "_doc": "the salt cliffs: the sea cliffs' rocks kept in a belt from 26 m off the strand road"
+  },
+  "meadow": {
+   "density": 0.8,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 3
+  },
+  "stream": {
+   "at": 0.44,
+   "wiggle": 3,
+   "every": 16,
+   "z0": -70,
+   "z1": 70,
+   "width": 14,
+   "depth": 1.6,
+   "surface": -0.45,
+   "style": "lowland",
+   "_doc": "the Duskwater itself, broad and slow near the sea"
+  },
+  "bridge": {
+   "kind": "long-trestle",
+   "width": 4.4,
+   "y": 0.1,
+   "half": 11,
+   "_doc": "Round D10: a long timber bridge on pile piers (the House Kit's long-trestle, walked since its deck fix)"
+  },
+  "ponds": [
+   {
+    "at": 0.2,
+    "side": 1,
+    "off": 26,
+    "r": 8
+   },
+   {
+    "at": 0.68,
+    "side": -1,
+    "off": 24,
+    "r": 9
+   },
+   {
+    "at": 0.84,
+    "side": 1,
+    "off": 28,
+    "r": 7
+   }
+  ],
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.3,
+    "side": -1,
+    "off": 5,
+    "facing": 2.2
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.6,
+    "side": 1,
+    "off": 5.5
+   },
+   {
+    "kind": "fallen-trees",
+    "at": 1,
+    "side": 0,
+    "off": 0,
+    "facing": 1.5708,
+    "unless": "duskmouth"
+   },
+   {
+    "kind": "log-pile",
+    "at": 0.985,
+    "side": 1,
+    "off": 5.5,
+    "when": "duskmouth",
+    "facing": 0
+   }
+  ],
+  "waystone": {
+   "at": 0.58,
+   "side": 1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "Greymere Shore",
+    "at": 0.005,
+    "to": "greymere"
+   },
+   "east": {
+    "name": "The tide gate onto the Duskmouth",
+    "at": 0.985,
+    "to": "duskmouth",
+    "blocked": "The salt-wardens keep the tide gate shut while the terror of the Saltreach walks the strand."
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Saltreach"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Saltreach waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "The Saltreach"
+   }
+  },
+  "camp": {
+   "at": 0.12,
+   "side": -1,
+   "off": 11,
+   "name": "The salt-wardens' camp",
+   "tents": 2,
+   "npc": {
+    "id": "saltwarden",
+    "name": "Corra Pike",
+    "job": "salt-warden",
+    "talk": "saltwarden",
+    "body": {
+     "sex": "female",
+     "age": "middle",
+     "job": "guard"
+    }
+   }
+  },
+  "cave": {
+   "at": 0.8,
+   "side": 1,
+   "off": 13,
+   "radius": 7,
+   "height": 4.5,
+   "stones": 10,
+   "name": "The Wreckers' Caves",
+   "rock": "cracked_boulder",
+   "tone": "#a8a49a",
+   "moss": 0.05,
+   "_doc": "Round D10: the sea cave at the cliff foot where the wreckers keep their plunder (the Dungeon Kit cave mouth on a hump of pale rock): the way down into the Saltreach's own dungeon (template saltcaves)."
+  },
+  "packs": {
+   "count": 7,
+   "at": [
+    0.16,
+    0.28,
+    0.38,
+    0.52,
+    0.64,
+    0.76,
+    0.9
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Gull-Eye Mags",
+     "Salt Harrow",
+     "the Lantern Wife",
+     "Crabclaw Jory"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "road_thug",
+        1,
+        2
+       ],
+       [
+        "cutpurse",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "bandit_crossbow",
+        1,
+        1
+       ],
+       [
+        "road_thug",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "water_elemental",
+        1,
+        1
+       ],
+       [
+        "drowned_brute",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "bounty_hunter",
+        1,
+        1
+       ],
+       [
+        "bandit_crossbow",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "drowned_brute",
+        1,
+        1
+       ],
+       [
+        "hollowborn",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "drake_whelp",
+        2,
+        3
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "bounty_hunter",
+        1,
+        1
+       ],
+       [
+        "road_thug",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "water_elemental",
+        1,
+        2
+       ],
+       [
+        "drowned_brute",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "bandit_crossbow",
+        2,
+        2
+       ],
+       [
+        "cutpurse",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "weight": {
+    "hp": 1.3,
+    "dmg": 1.4
+   }
+  },
+  "air": {
+   "fog": "#a9b3b8",
+   "near": 50,
+   "far": 170,
+   "sun": 0.85,
+   "hemi": "#c8cfd4",
+   "hemiGround": "#5e5a50",
+   "hemiK": 1,
+   "exposure": 1,
+   "outline": "#120c08",
+   "_doc": "a grey sea haze over pale sand, a low white sun: the monsters in their own colours with a near-black outline (contrast D10: any glow lifted them toward the sand, 1.0-2.2:1)"
+  },
+  "pondLook": {
+   "_doc": "Round D10: tide pools and the river from the high camera: grey-green water with a pale shore line",
+   "pond": {
+    "shallow": "#9fb0aa",
+    "deep": "#3f5a62",
+    "scum": 0.02,
+    "shoreFoam": 0.5,
+    "ripple": 0.35,
+    "glow": 0.14,
+    "murk": 0.5
+   }
+  }
+ },
+ "duskmouth": {
+  "name": "The Duskmouth",
+  "zone": "duskmouth",
+  "biome": "bone_fields",
+  "woodBiome": "blighted_wood",
+  "length": 200,
+  "_doc": "Round D10, act 2's last zone: the bone-white flats where the Duskwater meets the sea, black tide pools, a blighted wood along the edges and the half-sunk cathedral where the road ends — its cellar stair the way down to the act boss.",
+  "bounds": [
+   -16,
+   -80,
+   280,
+   80
+  ],
+  "walkBounds": [
+   -2,
+   -44,
+   262,
+   44
+  ],
+  "road": {
+   "every": 22,
+   "wiggle": 6,
+   "width": 4.2,
+   "surface": "pebble"
+  },
+  "wood": {
+   "from": 24,
+   "density": 0.45
+  },
+  "meadow": {
+   "density": 0.8,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "ponds": [
+   {
+    "at": 0.22,
+    "side": 1,
+    "off": 28,
+    "r": 10
+   },
+   {
+    "at": 0.46,
+    "side": -1,
+    "off": 27,
+    "r": 11
+   },
+   {
+    "at": 0.7,
+    "side": 1,
+    "off": 26,
+    "r": 9
+   }
+  ],
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.34,
+    "side": 1,
+    "off": 5,
+    "facing": 2.2
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.56,
+    "side": -1,
+    "off": 5.5
+   }
+  ],
+  "waystone": {
+   "at": 0.6,
+   "side": -1,
+   "off": 5
+  },
+  "keep": {
+   "off": 40,
+   "seed": 31,
+   "style": "ruin",
+   "name": "The Sunken Cathedral",
+   "scale": 0.62,
+   "door": 9,
+   "track": [
+    "cobble-river",
+    "#9ca4a8"
+   ],
+   "_doc": "Round D10: the cathedral the river drowned (House Kit describeCastle, style ruin) where the road ends; its cellar door leads down into the Sunken Cathedral (template wyrmdeep) and the act boss."
+  },
+  "ends": {
+   "west": {
+    "name": "The Saltreach",
+    "at": 0.005,
+    "to": "saltreach"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Duskmouth"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Duskmouth waystone"
+   }
+  },
+  "camp": {
+   "at": 0.1,
+   "side": -1,
+   "off": 11,
+   "name": "The bell-ringer's camp",
+   "tents": 1,
+   "npc": {
+    "id": "bellringer",
+    "name": "Ansel Brigg",
+    "job": "bell-ringer",
+    "talk": "bellringer",
+    "body": {
+     "sex": "male",
+     "age": "old",
+     "job": "priest"
+    }
+   }
+  },
+  "packs": {
+   "count": 6,
+   "at": [
+    0.18,
+    0.32,
+    0.46,
+    0.6,
+    0.74,
+    0.88
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "the Pale Deacon",
+     "Old Gristle",
+     "Sister Mourn",
+     "the Bone Choir"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "skeleton_warrior",
+        2,
+        2
+       ],
+       [
+        "skeleton_archer",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "hollowborn",
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        "choir_speaker",
+        1,
+        1
+       ],
+       [
+        "zombie",
+        1,
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "hollowborn",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "drake_whelp",
+        2,
+        2
+       ],
+       [
+        "drowned_brute",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "choir_speaker",
+        1,
+        2
+       ],
+       [
+        "skeleton_archer",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "skeleton_warrior",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "drowned_brute",
+        1,
+        2
+       ],
+       [
+        "water_elemental",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "drake_whelp",
+        2,
+        3
+       ],
+       [
+        "choir_speaker",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "weight": {
+    "hp": 1.35,
+    "dmg": 1.5
+   }
+  },
+  "air": {
+   "fog": "#625e70",
+   "near": 42,
+   "far": 150,
+   "sun": 0.55,
+   "hemi": "#a8a4b8",
+   "hemiGround": "#3a3640",
+   "hemiK": 1.05,
+   "exposure": 1.06,
+   "outline": "#120c08",
+   "_doc": "a violet-grey dusk off the sea, a low sun: the bone flats sit mid-bright, so a near-black outline (contrast D10: a pale one measured 1.9-3:1 round the skeletons)"
+  },
+  "pondLook": {
+   "_doc": "Round D10: tide pools and the river from the high camera: grey-green water with a pale shore line",
+   "pond": {
+    "shallow": "#8c9490",
+    "deep": "#3a464e",
+    "scum": 0.08,
+    "shoreFoam": 0.4,
+    "ripple": 0.25,
+    "glow": 0.12,
+    "murk": 0.65
+   }
   }
  }
 }

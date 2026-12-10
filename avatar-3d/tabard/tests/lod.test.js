@@ -57,7 +57,8 @@ test('clustering: a sparse mesh (nothing within a cell) is left as it is', () =>
 
 test('Oathwild passes its tier to every Tabard body but its own hero, and the camera distance each frame', () => {
   const src = readFileSync(new URL('../../../prototypes/oathwild/js/client/render/actors.js', import.meta.url), 'utf8');
-  assert.match(src, /lod: a\.isMe \? null : \(quality in LOD_TIERS \? quality : 'medium'\)/);
+  // a guest model (Oathwild data/guest-models.json) draws its own mesh on the hidden Tabard: no LOD for that body either
+  assert.match(src, /lod: a\.isMe(?: \|\| guest)? \? null : \(quality in LOD_TIERS \? quality : 'medium'\)/);
   assert.match(src, /setLodDistance\?\.\([^;]*\bd\)/);   // the camera distance (P3b: or a forced far one past the near budget)
 });
 

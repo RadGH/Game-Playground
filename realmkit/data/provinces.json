@@ -528,14 +528,10 @@
      "cover": [
       [
        "boreal_taiga",
-       0.7
+       0.85
       ],
       [
-       "frostwood",
-       0.15
-      ],
-      [
-       "moor",
+       "tundra",
        0.15
       ]
      ]

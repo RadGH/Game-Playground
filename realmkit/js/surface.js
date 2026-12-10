@@ -70,7 +70,7 @@ export function createSurface(realm) {
     // water surfaces (the far view paints them; the Water Kit draws them near)
     if (h < 0.5 && seaNear(x, z)) water0 = 0;
     const lk = lakeNear(x, z);
-    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 2.5)) water0 = Math.max(water0, lk.level);
+    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 12)) water0 = Math.max(water0, lk.level);
     if (nr && nr.seg >= 0 && nr.wet && nr.d < nr.w + 1) water0 = Math.max(water0, nr.s);
     for (const oa of water.oases) if (Math.hypot(x - oa.x, z - oa.z) < oa.r) water0 = Math.max(water0, oa.level);
     for (let k = 0; k < P.n; k++) {

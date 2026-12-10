@@ -43,7 +43,7 @@ export function createInput({ dom, touchHost, onKey = () => {} }) {
   });
   const coarse = matchMedia('(pointer: coarse)').matches;
   touch.show(coarse);
-  const showButtons = () => { for (const b of touch.el.querySelectorAll('[data-a]')) b.hidden = mode === 'walk' ? b.dataset.a !== 'jump' : mode === 'fly' ? b.dataset.a === 'jump' : true; };
+  const showButtons = () => { for (const b of touch.el.querySelectorAll('[data-a]')) b.style.display = (mode === 'walk' ? b.dataset.a === 'jump' : mode === 'fly' ? b.dataset.a !== 'jump' : false) ? '' : 'none'; };
   showButtons();
   const k = name => KEYS[name].some(c => held.has(c));
   return {

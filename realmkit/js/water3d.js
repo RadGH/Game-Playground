@@ -48,7 +48,11 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium' 
     for (const oa of realm.water.oases) if (Math.abs(oa.x - cx) < R + 100 && Math.abs(oa.z - cz) < R + 100) fine.add({ kind: 'pond', id: oa.id, style: 'tropical_lagoon', level: oa.level, shape: wobblyRing({ x: oa.x, z: oa.z, r: oa.r + 2, wobble: 0.12, seed: 7 }) });
     for (const lk of realm.water.lakes) {
       if (lk.dry || !lk.ring?.length) continue;
-      const poly = clipPoly(lk.ring, box);
+      // the whole lake when it touches the window (clipping a curved outline to the box can make a bad polygon
+      // that floods the land beside it)
+      let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of lk.ring) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+      if (x1 < box[0] || z1 < box[1] || x0 > box[2] || z0 > box[3] || (x1 - x0) * (z1 - z0) > 36e6) continue;
+      const poly = lk.ring;
       if (poly.length >= 3) broad.add({ kind: 'lake', id: 'lake' + lk.id, style: lk.style || 'lowland_lake', level: lk.level, shape: poly, margin: 1 });
     }
     // the sea: a level over the part of the window that is sea or shore
@@ -121,8 +125,9 @@ void main(){
 #include <colorspace_fragment>
 }`,
   });
-  for (const f of raw) {
-    if (f.top - f.bottom < 4) continue;
+  // one sheet per named waterfall (a cascade of steps is one fall), from its lip to its pool
+  for (const f0 of list) {
+    const f = { x: f0.x, z: f0.z, top: f0.y, bottom: f0.bottom ?? f0.y - f0.size, w: f0.w || 8, dir: f0.dir || [1, 0] };
     const w = Math.max(3, f.w), [dx, dz] = f.dir, px = -dz, pz = dx;
     // a gently curved sheet leaning out from the lip
     const rows = 8, pos = [], uv = [], idx = [];
@@ -135,6 +140,5 @@ void main(){
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
     const m = new THREE.Mesh(geo, mat); m.renderOrder = 3; group.add(m);
   }
-  void list;
   return { group, update(camera, t) { mat.uniforms.uTime.value = t; } };
 }

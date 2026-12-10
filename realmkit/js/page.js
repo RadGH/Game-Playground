@@ -7,7 +7,7 @@ import { createSky } from './sky.js';
 import { createGround } from './terrain3d.js';
 import { createControls } from './controls.js';
 import { createInput } from './input.js';
-import { nameFeatures, FEATURE_KINDS } from './features.js';
+import { nameFeatures, FEATURE_KINDS, FEATURE_PLURAL } from './features.js';
 import { PROVINCES } from './provinces.js';
 import { createWaterNear } from './water3d.js';
 import { createTrees } from './trees3d.js';
@@ -72,10 +72,20 @@ await namesReady;
   const summit = realm.features.filter(f => f.kind === 'summit').sort((a, b) => b.y - a.y)[0];
   const lands = realm.features.filter(f => f.kind === 'land').sort((a, b) => b.size - a.size);
   const startAt = params.get('at') ? params.get('at').split(',').map(Number) : null;
-  const from = startAt || (lands[1] || lands[0]) && [(lands[1] || lands[0]).x, (lands[1] || lands[0]).z] || [realm.size / 2, realm.size / 2];
-  const gy = Math.max(0, realm.heightAt(from[0], from[1], 16));
-  camera.position.set(from[0], gy + (+params.get('alt') || 380), from[1]);
-  if (summit && !startAt) ctl.fly.yaw = Math.atan2(-(summit.x - from[0]), -(summit.z - from[1]));
+  // a friendly green land if there is one, seen from a little way back, looking toward the highest summit over open air
+  const KIND = ['green-lowlands', 'savanna', 'old-forest', 'sunlit-coast', 'jungle', 'taiga'];
+  const land = lands.find(l => KIND.includes(l.province)) || lands[0];
+  let from = startAt || (land ? [land.x, land.z] : [realm.size / 2, realm.size / 2]);
+  let yaw = 0;
+  if (summit && !startAt) {
+    yaw = Math.atan2(-(summit.x - from[0]), -(summit.z - from[1]));
+    from = [from[0] + Math.sin(yaw) * 1500, from[1] + Math.cos(yaw) * 1500];
+  }
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  let clear = Math.max(0, realm.heightAt(from[0], from[1], 16)) + (+params.get('alt') || 380);
+  if (!startAt) for (let d = 200; d <= 5000; d += 200) clear = Math.max(clear, realm.heightAt(from[0] + fx * d, from[1] + fz * d, 32) + 60 + d * 0.04);
+  camera.position.set(from[0], clear, from[1]);
+  if (summit && !startAt) ctl.fly.yaw = yaw;
   if (params.get('yaw')) ctl.fly.yaw = +params.get('yaw');
   ctl.fly.pitch = params.get('pitch') ? +params.get('pitch') : -0.12;
   const mode = params.get('view');
@@ -173,7 +183,7 @@ const KIND_ICON = {
 let placeKind = 'all';
 function drawPlaces() {
   const kinds = ['all', ...new Set(realm.features.map(f => f.kind))];
-  $('#place-filter').innerHTML = kinds.map(k => `<button type="button" data-k="${k}" class="${k === placeKind ? 'on' : ''}">${k === 'all' ? 'All' : FEATURE_KINDS[k] + 's'}</button>`).join('');
+  $('#place-filter').innerHTML = kinds.map(k => `<button type="button" data-k="${k}" class="${k === placeKind ? 'on' : ''}">${k === 'all' ? 'All' : FEATURE_PLURAL[k] || FEATURE_KINDS[k]}</button>`).join('');
   const list = realm.features.filter(f => placeKind === 'all' || f.kind === placeKind);
   $('#places').innerHTML = list.map(f => `<li><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${KIND_ICON[f.kind] || ''}</svg></span><span class="t"><b>${f.name || FEATURE_KINDS[f.kind]}</b><span>${FEATURE_KINDS[f.kind]} · ${f.about}</span></span><button type="button" data-go="${f.id}">Fly to</button><button type="button" data-walk="${f.id}">Walk</button></li>`).join('');
 }

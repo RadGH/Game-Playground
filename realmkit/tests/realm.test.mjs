@@ -70,6 +70,21 @@ test('rivers never climb downstream, end at sea level, and their channel is cut 
   assert.ok(dry / checked < 0.01, `${dry} of ${checked} river points have ground above the water`);
 });
 
+test('no river is carried on a wall: its banks 40 m out are not far below its water (a gorge through a thin rim aside)', () => {
+  let n = 0, raised = 0;
+  for (const rv of realm.water.rivers) {
+    if (!rv.wet) continue;
+    for (let i = 1; i < rv.pts.length - 1; i += 2) {
+      const p = rv.pts[i], q = rv.pts[i + 1], dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, o = p.w / 2 + 40;
+      const a = realm.heightAt(p.x - dz / l * o, p.z + dx / l * o), b = realm.heightAt(p.x + dz / l * o, p.z - dx / l * o);
+      if (p.y < 1) continue;            // river mouths at the sea
+      n++; if (a < p.y - 25 && b < p.y - 25) raised++;
+    }
+  }
+  assert.ok(raised / n < 0.03,            // known: ~2% are trenches where a drained basin's old path crosses its inner ridges (README Known)
+    `${raised} of ${n} river points stand on a wall`);
+});
+
 test('lakes hold water: the ground in a lake\'s cells is under its level', () => {
   const g = realm.water.grid;
   let n = 0, bad = 0;
@@ -80,6 +95,11 @@ test('lakes hold water: the ground in a lake\'s cells is under its level', () =>
     n++; if (g.H[k] > lk.level + 0.01) bad++;
   }
   if (n) assert.equal(bad, 0);
+  // the drawn outline (the Water Kit's lake polygon) holds every lake cell
+  const pip = (poly, x, z) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  let out = 0;
+  for (let k = 0; k < g.n * g.n; k++) { const id = g.lake[k]; if (id < 0 || realm.water.lakes[id].dry) continue; const i = k % g.n, j = (k - i) / g.n; if (!pip(realm.water.lakes[id].ring, (i + 0.5) * g.cell, (j + 0.5) * g.cell)) out++; }
+  assert.equal(out, 0, 'lake cells outside their outline');
 });
 
 test('the walked ground is the drawn ground (the finest piece, its own triangles)', () => {

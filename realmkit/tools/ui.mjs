@@ -10,7 +10,7 @@ const t0 = Date.now();
 await page.goto('http://localhost:8401/realmkit/' + (process.argv[2] || ''));
 await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 240000 });
 console.log('ready', ((Date.now() - t0) / 1000).toFixed(1), 's', JSON.stringify(await page.evaluate(() => window.realmkit.ground.stats)));
-const shot = n => page.screenshot({ path: `test-results/realmkit/ui-${tag}-${n}.png` });
+const shot = async n => { console.log(n, JSON.stringify(await page.evaluate(() => window.realmkit.camera.position.toArray().map(Math.round)))); return page.screenshot({ path: `test-results/realmkit/ui-${tag}-${n}.png` }); };
 await shot('0-start');
 await page.click('#panel-btn'); await page.waitForTimeout(4000); await shot('1-map');
 for (const t of ['places', 'make', 'look']) { await page.click(`[data-tab="${t}"]`); await page.waitForTimeout(500); await shot('2-' + t); }

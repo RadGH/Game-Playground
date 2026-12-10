@@ -247,12 +247,15 @@ export function findWater(shape, L, n, opts = {}) {
       const nat = p.F - 0.4;
       const lim = nxt.y + MAX_GRADE[p.valley] * ds;
       if (nat > lim) {
-        if (p.falls && p.wet && nat - lim > 7) { p.y = nat; falls.push({ x: (p.x + nxt.x) / 2, z: (p.z + nxt.z) / 2, top: nat, bottom: nxt.y, w: p.w, dir: [(nxt.x - p.x) / ds, (nxt.z - p.z) / ds], i }); p.fallHere = true; }
+        if (p.falls && p.wet && nat - lim > 15) { p.y = nat; falls.push({ x: (p.x + nxt.x) / 2, z: (p.z + nxt.z) / 2, top: nat, bottom: nxt.y, w: p.w, dir: [(nxt.x - p.x) / ds, (nxt.z - p.z) / ds], i }); p.fallHere = true; }
         else p.y = lim;
-      } else p.y = Math.max(nat, nxt.y);
+      } else p.y = nat;            // lower than downstream is mended by the pass below (by lowering, never by lifting)
     }
     // and downstream: water never climbs — a river leaving a drained basin cuts its gorge down to the basin floor
-    for (let i = 1; i < m; i++) if (P[i].y > P[i - 1].y) P[i].y = Math.max(P[i - 1].y, endS);
+    // never above the broad ground it runs over (a river is never carried on a wall), then never climbing downstream
+    for (const p of P) { const k = p.cellK; const top = Math.max(H[k], 0) + 0.3; if (k >= 0 && k < N && p.y > top) p.y = top; }
+    for (let i = 1; i < m; i++) if (P[i].y > P[i - 1].y) P[i].y = P[i - 1].y;
+    for (const p of P) if (p.y < 0.02) p.y = 0.02;            // rivers run down to the sea, never below it
     for (const p of P) p.d = p.wet ? (p.valley === 'braided' ? 0.55 : clamp(0.5 + 0.055 * p.w, 0.7, 3.4)) : 0.9;
     surfAt.set(R.id, P);
     // split into runs of one style (short runs merge into the one before)
@@ -486,5 +489,19 @@ function outline(lake, n, cell, id) {
     const a = pts[(q + pts.length - 1) % pts.length], b = pts[q], c = pts[(q + 1) % pts.length];
     if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) !== 0) out.push([(b[0] + i0) * cell, (b[1] + j0) * cell]);
   }
-  return out;
+  // round the staircase (closed corner cutting, three rounds), pushed out half a cell so the water reaches its shore
+  let ring = out;
+  for (let k = 0; k < 3 && ring.length >= 3; k++) {
+    const nx = [];
+    for (let q = 0; q < ring.length; q++) { const A = ring[q], B = ring[(q + 1) % ring.length]; nx.push([A[0] * 0.75 + B[0] * 0.25, A[1] * 0.75 + B[1] * 0.25], [A[0] * 0.25 + B[0] * 0.75, A[1] * 0.25 + B[1] * 0.75]); }
+    ring = nx;
+  }
+  // outward along each point's normal (the side away from the lake, found from the ring's turning direction)
+  let area = 0; for (let q = 0; q < ring.length; q++) { const A = ring[q], B = ring[(q + 1) % ring.length]; area += A[0] * B[1] - B[0] * A[1]; }
+  const sgn = area > 0 ? 1 : -1;
+  return ring.map((p, q) => {
+    const A = ring[(q + ring.length - 1) % ring.length], B = ring[(q + 1) % ring.length];
+    const tx = B[0] - A[0], tz = B[1] - A[1], l = Math.hypot(tx, tz) || 1;
+    return [+(p[0] + sgn * tz / l * cell * 0.5).toFixed(1), +(p[1] - sgn * tx / l * cell * 0.5).toFixed(1)];
+  });
 }

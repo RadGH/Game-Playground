@@ -5,6 +5,7 @@
 //   nameFeatures(features, forge, seed)  fills .name (a Name Forge NameGen); names never change the ground
 import { PROVINCES } from './provinces.js';
 
+export const FEATURE_PLURAL = Object.freeze({ land: 'Lands', scarp: 'Escarpments', summit: 'Summits', pass: 'Passes', waterfall: 'Waterfalls', volcano: 'Volcanoes', oasis: 'Oases', saltflat: 'Salt flats', lake: 'Lakes', canyon: 'Canyons' });
 export const FEATURE_KINDS = Object.freeze({
   land: 'Land', scarp: 'Escarpment', summit: 'Summit', pass: 'Pass', waterfall: 'Waterfall', volcano: 'Volcano', oasis: 'Oasis',
   saltflat: 'Salt flat', lake: 'Lake', canyon: 'Canyon',
@@ -65,8 +66,8 @@ export function findFeatures(realm) {
     let top = f.top, bottom = f.bottom, x = f.x, z = f.z, k = 1;
     for (const o of falls) if (o !== f && !used.has(o) && Math.hypot(o.x - f.x, o.z - f.z) < 150) { used.add(o); top = Math.max(top, o.top); bottom = Math.min(bottom, o.bottom); x += o.x; z += o.z; k++; }
     used.add(f);
-    if (top - bottom < 15) continue;
-    out.push({ id: 'falls' + out.length, kind: 'waterfall', x: x / k, z: z / k, y: Math.round(top), size: Math.round(top - bottom), about: `${Math.round(top - bottom)} m drop` });
+    if (top - bottom < 20) continue;
+    out.push({ id: 'falls' + out.length, kind: 'waterfall', x: x / k, z: z / k, y: Math.round(top), bottom: Math.round(bottom), size: Math.round(top - bottom), w: f.w, dir: f.dir, about: `${Math.round(top - bottom)} m drop` });
   }
   for (const v of L.volcanoes) out.push({ id: v.id, kind: 'volcano', x: v.x, z: v.z, y: Math.round(shape.heightAt(v.x, v.z, 16)), size: Math.round(v.h), about: `crater ${Math.round(v.crater * 2)} m across` });
   for (const o of water.oases) out.push({ id: o.id, kind: 'oasis', x: o.x, z: o.z, y: o.level, size: Math.round(o.r * 2), about: `spring pool ${Math.round(o.r * 2)} m across` });

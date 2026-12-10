@@ -1,16 +1,18 @@
 # Realm Kit — huge generated worlds, seen to the horizon
 
-**Status:** experiment, round 1 (2026-12-09). A realm of 32 × 32 km by default (a setting: 16, 32, 48 or 64 km) made from a
-seed in ~1.5 s, drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
+**Status:** experiment, round 1 (2026-12-09) + terrain round S1 (2026-12-10: erosion, sun shadows, rivers never on a
+wall, no saw-tooth cliffs, the near water built a little a frame). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+or 64 km) made from a seed in ~2.4 s (64 km: ~5.5 s), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-13 Node tests; desktop and phone-sized browser checks with 0 console errors.
+14 Node tests; desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
-Another realm: `?seed=N`; size `?size=65536`; lands `?region=7000` (bigger lands); `?view=walk|top`.
-**Next:** the owner flies a few seeds and says what reads wrong; drained basins re-routed (the ~2% of river points that
-cut a trench along an old basin's inner ridge, "Known"); real erosion-style gullies on the big ranges; shadows from
-the sun over the mountains; grass and rocks near the walker (Biome Kit ground cover); towns and roads (Net Kit, the
-Planet Kit road router) once the land is right.
+Another realm: `?seed=N`; size `?size=65536`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
+`?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?erosion=0` (the same realm without erosion, to
+compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone).
+**Next:** the owner flies a few seeds and says what reads wrong (erosion strength is one knob: `brief.erosion =
+{ K, iterations }`); big navigable rivers, roads and village flattening (systems queue S2); grass and rocks near the
+walker (Biome Kit ground cover); the near trees' refill hitch on phones ("Known").
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
 
@@ -27,7 +29,7 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 
 ## How to try it
 
-1. Open the page. The first view comes up in ~6–7 s (generating ~1.5 s, then the ground to the horizon).
+1. Open the page. The first view comes up in ~8 s (generating ~2.4 s, then the ground to the horizon).
 2. **God view** (key 1): W A S D fly where you look, Q / E (or C / Space) down / up, Shift ×4 faster; drag to look.
    Speed grows with your height above the ground, so crossing the realm takes seconds.
 3. **Map view** (2): straight down with a slight tilt; W A S D move (W is north), the wheel zooms 250 m – 70 km, drag pans.
@@ -49,8 +51,9 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 | **Borders** | Every pair of touching regions: **soft** blend, **cliff** (an escarpment as wide as the height it climbs, in 3–5 rock bands with ledges, its line wandering in bays and spurs), **range** (peak 0.9–2.2 km, 1.7–3.2 km wide, one or two **passes** placed on the real border), **coast**, **sea cliff**. The brief's "wall" sides get a great range nobody crosses. | `layout.js`, `shape.js` |
 | **Shape** | `heightAt(x, z, minWave)` anywhere: the region altitudes blended by border kind + the ranges (a blurred mass grid × warped ridged noise, so ranges branch into spurs) + volcano cones with craters + each province's own relief. Detail smaller than the sampling spacing is left out, so far ground never aliases into needles or picket fences. | `shape.js`, `relief.js` |
 | **Relief kinds** | rolling, hills, marsh (pools), **dunes** (slip faces, bending crests, big swells), **canyonlands** (a plateau cut by a maze of slot canyons, buttes and mesas in rock strata), **inselbergs** (granite domes), **plateau** (tors), **alpine** (ridged mountains over glacial valleys), **kettles** (lake-pocked hills), **lava** (ropey flows), **karst** (tower jungle). `registerRelief(kind, fn)` adds one. | `relief.js` |
-| **Water** | On the plan grid: the sea from the edge; a priority flood (noisy, so flats are crossed by wandering paths, not canals); rain per province gathered downhill (deserts add none and drink some of what passes, so small rivers die into **dry washes** and big ones cross as **green ribbons**); **lakes** in pits, no deeper than the province allows (the rest drains through a gorge cut in the rim), **salt flats** where a desert pit gets no river; **oases** in desert hollows (every desert that wants one gets one). Rivers are traced, corner-cut and resampled every 20 m, given a width from their water and a style per stretch from the province: **meanders** in flat lowlands, **braided** gravel beds in glacial valleys, **canyons** where a river crosses a plateau (its surface is held to a gentle grade, so it cuts down), **waterfalls** where highland and mountain rivers drop more than 15 m in one step, **V valleys** for torrents, **U valleys** for glacial rivers. A river's water never climbs downstream, never stands above the ground it crosses, never drops below the sea. | `water.js` |
-| **Carving** | Each river's channel and valley is cut into the fine ground (every valley near a point, the lowest wins, so meeting valleys stay continuous); the nearest channel and its banks are exact; oasis bowls; salt flats dead flat. | `water.js` `waterIndex` |
+| **Erosion** | The broad shape (wavelengths ≥ 4 plan cells) sampled once on the plan grid, then worn by rain: stream-power erosion (the implicit form, 20 rounds, from the outlets up: big valleys cut deep and flat, ridges barely move, so ranges grow dendritic gullies with spurs between) and deposit-only scree aprons at the foot of steep walls. Only where there is relief, times the province's own `erosion` share (canyonlands, dunes, marsh, karst, inselbergs 0; high plateau 0.3), and never within ~700 m of a cliff or sea-cliff border: escarpments, plateau rims, mesas and canyon walls keep their sheer steps (tested: the share of > 45° ground along escarpments does not drop). Kept as a correction grid added back through a cubic B-spline, so `heightAt` stays a function of (x, z) that every worker answers from the same grid; eroded valley floors lose most of the fine ridged noise (calm floors, crisp ridges). The water is then found on the eroded shape, so valleys line up with the rivers. | `erosion.js`, `shape.js` |
+| **Water** | On the plan grid: the sea from the edge; a priority flood (noisy, so flats are crossed by wandering paths, not canals); rain per province gathered downhill (deserts add none and drink some of what passes, so small rivers die into **dry washes** and big ones cross as **green ribbons**); **lakes** in pits, no deeper than the province allows (the rest drains through a gorge cut in the rim; a drained basin is re-routed along its lowest ground, so its river never runs along an inner ridge), **salt flats** where a desert pit gets no river; **oases** in desert hollows (every desert that wants one gets one). Rivers are traced, corner-cut and resampled every 20 m, given a width from their water and a style per stretch from the province: **meanders** in flat lowlands, **braided** gravel beds in glacial valleys, **canyons** where a river crosses a plateau (its surface is held to a gentle grade, so it cuts down), **waterfalls** where highland and mountain rivers drop more than 15 m in one step, **V valleys** for torrents, **U valleys** for glacial rivers. A river's water never climbs downstream, never stands above the ground it crosses, never drops below the sea. | `water.js` |
+| **Carving** | Each river's channel and valley is cut into the fine ground (every valley near a point, the lowest wins, so meeting valleys stay continuous); past a valley's reach its sides rise as steepening banks until they meet the land (no sheer wall where the valley stopped); another river's valley never digs under a channel's banks (a 1:3 shoulder; so no river stands on a wall); the nearest channel and its banks are exact; oasis bowls; salt flats dead flat. Canyon walls, buttes and rock bands get at least ~1.5 sample spacings of width at the detail they are drawn at (sharp up close, no saw-tooth "picket fences" further out). | `water.js` `waterIndex`, `relief.js` |
 | **Cover** | `surfaceAt(x, z, h, steep, out)`: the biome (Biome Kit ids + Realm Kit's own: oasis, green river banks, salt flat, river bed, dry wash, sea floor) by the province's **altitude bands** (alpine: taiga → tree line → bare rock → snow peaks), the eight ground layers, rock on steep ground, snow above the snow line where it can lie, forest stands with clearings, the water surface. | `surface.js` |
 | **Places** | Lands (named per province: "The X Range", "X Tableland", "The X Breaks", "The X Dunes"…), escarpments, summits, passes, waterfalls, volcanoes, oases, salt flats, lakes, canyons. Names from Name Forge (display only). | `features.js` |
 
@@ -89,10 +92,18 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
   gaps. A piece splits only when all four children are built. Logarithmic depth (2 m to 100+ km in one frame).
 - **Ground look** (`js/groundmat.js`): eight painted ground pictures (Oathwild grass, forest floor, dirt, sand, marsh;
   Biome Kit sandstone and granite; snow) in one texture array, two scales mixed, each normalised so from afar it is
-  exactly its biome's colour; rock seen from three sides; forest canopy painted in past the far trees; far water
+  exactly its biome's colour; rock, snow and soil on steep ground seen from the side (the top-down projection is
+  dropped by each vertex's steepest edge, not the smoothed normal, so nothing smears down a cliff); forest canopy painted in past the far trees; far water
   (lakes, sea) and a picture of every river so rivers read to the horizon; sun + sky light with valleys darker; haze by
   height and distance, bluer far away (`AIR_GLSL`, shared with the sky and the far trees).
-- **Near water:** the Water Kit in a window that follows you (650–1200 m by quality): each river stretch a ribbon in its
+- **Sun shadows** (`js/shadows.js`, Medium / High; off on Low and phones): two cascades following the camera — near
+  ±450 m / ±700 m every frame (trees, the traveller and the ground cast; trees and the traveller receive through three.js),
+  far ±6 km / ±9 km redrawn when you move, the sun turns or the ground pieces change (at most every 20 frames), so
+  mountains throw shadows across the valleys. The ground casts with the same LOD slide as it is drawn and samples both
+  maps itself (slope-scaled bias). Frame cost on this PC (RTX 3080 Ti, medium): within the noise of ~10 ms.
+- **Near water:** the Water Kit in a window that follows you (650–1200 m by quality), built a little a frame (the
+  ground under it as a height grid in the workers, then one Water Kit body a step, long rivers cut into ~1 km pieces;
+  the old window stays until the new one is whole): each river stretch a ribbon in its
   own style (Biome Kit river styles: mountain stream, forest brook, lowland, swamp, glacial, desert wash, tropical),
   lakes by their outline, oasis pools, the sea; waterfalls as falling sheets.
 - **Trees:** the workers plant 128 m tiles from the biome at each spot (Tree Kit species, 18–27 m grown, giants to 50 m
@@ -102,26 +113,32 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 
 ## Tools and tests
 
-- `node --test realmkit/tests/realm.test.mjs` — 13 checks: same seed same realm; rebuilt from data identical; many
+- `node --test realmkit/tests/realm.test.mjs` — 14 checks: erosion the same every time, cutting the mountains, leaving
+  cliff borders and canyonlands alone, steep share along escarpments not lower than without it; no river on a wall or in
+  a trench (< 0.5% on two seeds); same seed same realm; rebuilt from data identical; many
   kinds of land, each ≥ 10 km²; biomes change with altitude; rivers never climb, meet the sea at sea level, the ground is
-  under the water every ~20 m along every river (lessons 23); no river carried on a wall; lakes hold water and their
+  under the water every ~20 m along every river (lessons 23); lakes hold water and their
   drawn outline holds every lake cell; walked ground = drawn triangles (< 1 cm); LOD pieces cover the view with no holes,
   no overlaps, one level between neighbours; escarpments are cliffs; passes are saddles; desert oases hold water inside a
   higher ring; a game's own province is used; trees are the same each time, big, never in water.
 - `node realmkit/tools/map.mjs --seed N [--size M] [--px N]` — the realm from above as PNG (land / provinces / height)
   + its numbers, no browser. `shots/map/`.
-- `node realmkit/tools/look.mjs ["?query"] [start,top,walk,fly,tour]` — the page in a browser (takes the machine-wide
-  heavy-job lock); `tour` visits one place of every kind; `PHONE=1` phone-sized; `TOURK=a,b` only those.
+- `node realmkit/tools/look.mjs ["?query"] [start,top,walk,fly,tour,perf]` — the page in a browser (takes the machine-wide
+  heavy-job lock); `tour` visits one place of every kind; `PHONE=1` phone-sized; `TOURK=a,b` only those;
+  `TOURSAVE=f.json` / `TOURFROM=f.json` revisit the very same spots (before / after, e.g. with `?erosion=0`); `perf`
+  prints the median whole-frame time and the near water rebuild's steps after a 500 m move.
 - `node realmkit/tools/ui.mjs` — the panel's tabs, a walk beside a river, the map view; `PHONE=1`.
 - `node realmkit/tools/sheet.mjs out.png "dir/pattern*.jpg" [cols]` — a contact sheet of pictures.
 
 ## Known
 
-- ~2% of river points run in a trench along an inner ridge of a basin that was drained (the old flood path crossed
-  the lake floor); the test allows up to 3%. Fix: re-route drained basins (Next).
-- No sun shadows yet: mountains are shaded by their slope only.
-- The near water window is rebuilt on the main thread when you move ~300 m (a short hitch on a phone).
-- Mountains are ridged noise over a range mass, not eroded: no dendritic gullies yet.
+- Erosion works at the plan-grid scale (64 m cells at 32 km, 85 m at 64 km): gullies are a few hundred metres wide;
+  anything finer is still ridged noise. Erosion is deliberately moderate (cliffs first); `brief.erosion.K` raises it.
+- The near water: one Water Kit body still takes up to ~70 ms in one frame on High (a ~1 km river piece); Medium ~30 ms.
+- Phones: jumping 500 m gives one ~220 ms frame that is not the water (likely the near trees refilling).
+- Shadows: the far map moves in steps (redrawn at most every 20 frames); butte feet still show small rock-band teeth at
+  mid distance.
+- Walk view: one console warning from the traveller's textures (a Canvas2D read-back note), not an error.
 
 ## Files
 
@@ -138,12 +155,20 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 | `js/realm.js` | `generateRealm`, `realmFromData`, `groundAt` |
 | `js/nodebuild.js`, `js/lod.js`, `js/terrain3d.js` | ground pieces, their choice, their meshes |
 | `js/groundmat.js`, `js/sky.js` | the ground's look, the air, the sky and sun |
+| `js/erosion.js` | stream-power erosion + scree aprons on the plan grid; the smooth correction lookup |
+| `js/shadows.js` | the sun's two shadow cascades |
 | `js/water3d.js`, `js/plant.js`, `js/trees3d.js` | near water + waterfalls; planting; trees near and far |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture |
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 
 ## History
+
+- **S1 terrain round (2026-12-10, Claude helper)** — erosion on the plan grid (masked off cliffs, canyonlands, inselbergs;
+  steep share along escarpments up, not down), drained basins re-routed + no valley digging under a channel (walls
+  2–3% → 0–0.2%), valley sides as banks, spacing-aware canyon walls / buttes / rock bands and steep-aware rock mapping
+  (no saw-tooth fences), sun shadows (two cascades), the near water a little a frame with its ground from the workers;
+  64 km realms ~2× faster to make (the shape sampled once, the oasis search on the region grid).
 
 - **Round 1 (2026-12-09, Claude)** — the generator (13 provinces + ocean, borders, ranges, passes, escarpments, water by
   style, oases, salt flats, volcanoes, named places), the LOD ground to the horizon, Water Kit near water, Tree Kit trees

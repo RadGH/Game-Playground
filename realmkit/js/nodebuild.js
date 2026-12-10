@@ -11,7 +11,8 @@
 //     w0, w1    Uint8 ×4    the eight ground layer weights (js/surface.js LAYERS)
 //     tint      Uint8 ×4    soil tint (÷ 2.5) + forest canopy share
 //     rock      Uint8 ×4    rock tint (÷ 2.5) + sky openness (valleys and cliff feet darker)
-//     water     Float32     the water surface over this point (−10000: none) — the far view draws it
+//     water     Float32     the water surface over this point (−10000: none) — the far view draws it; on a skirt
+//                            vertex −10000 − its drop
 //   }
 // The triangles split every square along the diagonal from its (i, j) corner to (i+1, j+1) — the same split
 // realm.groundAt() walks on, so what you stand on is what is drawn.
@@ -108,7 +109,7 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
     position[dst * 3] = position[src * 3]; position[dst * 3 + 1] = position[src * 3 + 1] - drop; position[dst * 3 + 2] = position[src * 3 + 2];
     morph[dst * 2] = morph[src * 2]; morph[dst * 2 + 1] = level;
     for (let q = 0; q < 4; q++) { normal[dst * 4 + q] = normal[src * 4 + q]; normalP[dst * 4 + q] = normalP[src * 4 + q]; w0[dst * 4 + q] = w0[src * 4 + q]; w1[dst * 4 + q] = w1[src * 4 + q]; tint[dst * 4 + q] = tint[src * 4 + q]; rock[dst * 4 + q] = rock[src * 4 + q]; }
-    water[dst] = -1e4;
+    water[dst] = -1e4 - drop;               // no water; how far this skirt vertex hangs (the shadow maps lift it back)
   }
   return { key: `${level}:${i}:${j}`, level, i, j, x0, z0, size, N, minH, maxH, position, morph, normal, normalP, w0, w1, tint, rock, water };
 }

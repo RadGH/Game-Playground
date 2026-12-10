@@ -14,7 +14,7 @@ import { AIR_GLSL } from './groundmat.js';
 const TILE = 128;
 const RING = { low: { near: 170, far: 950 }, medium: { near: 250, far: 1500 }, high: { near: 340, far: 2100 } };
 
-export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium' }) {
+export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false }) {
   const R = RING[quality] || RING.medium;
   const TK = await import('../../treekit/js/kit.js');
   const mats = await TK.treeMaterials({ cheap: quality === 'low', wind: null });
@@ -51,7 +51,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
       if (!K.meshes || K.meshes[0].instanceMatrix.count < count) {
         if (K.meshes) for (const m of K.meshes) { m.removeFromParent(); m.dispose(); }
         const cap = Math.ceil(count * 1.4) + 16;
-        K.meshes = S.parts.map(([g, m, leafy]) => { const im = new THREE.InstancedMesh(g, m, cap); im.frustumCulled = false; im.userData.leafy = leafy; im.name = 'tree ' + K.id; group.add(im); return im; });
+        K.meshes = S.parts.map(([g, m, leafy]) => { const im = new THREE.InstancedMesh(g, m, cap); im.frustumCulled = false; im.castShadow = im.receiveShadow = shadows; im.userData.leafy = leafy; im.name = 'tree ' + K.id; group.add(im); return im; });
       }
       for (let i = 0; i < count; i++) {
         const o = list[i * 2], a = list[i * 2 + 1].trees;

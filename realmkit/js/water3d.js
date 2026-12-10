@@ -4,7 +4,9 @@
 // Waterfalls are falling sheets with foam at their feet.
 //
 //   const wn = await createWaterNear({ THREE, scene, realm, quality })
-//   wn.update(camera, t, env)    every frame (rebuilds the window when the camera has moved far enough, between frames)
+//   wn.update(camera, t, env)    every frame (rebuilds the window when the camera has moved far enough, a few ms a
+//                                frame; the old window stays until the new one is whole)
+//   wn.stats()                   { views, bodies, build: { steps, worst (ms, longest step), total (ms), frames } }
 //   wn.world                     the Water Kit world: waterAt / inWater for the window
 //   wn.radius                    the window's reach (m)
 import { createWaterWorld, createWaterView, riverFromLine, wobblyRing, tickWater } from '../../waterkit/js/kit.js';
@@ -27,23 +29,55 @@ function clipPoly(poly, [x0, z0, x1, z1]) {
   return out;
 }
 
-export async function createWaterNear({ THREE, scene, realm, quality = 'medium' }) {
+export async function createWaterNear({ THREE, scene, realm, quality = 'medium', pool = null }) {
   const R = RADIUS[quality] || 900;
-  const groundAt = (x, z) => realm.heightAt(x, z, 2);
-  let cur = null, centre = null, building = false;
+  let cur = null, centre = null;
   const falls = createFalls(THREE, scene, realm);
+  const GSTEP = quality === 'high' ? 3 : 4, PAD = 200;
 
-  function build(cx, cz) {
+  /** The ground under a window: a height grid built in the workers (four strips at once), read back smoothly; past
+   *  the grid (the far parts of a big lake) the ground's broad detail. Without workers: the ground itself. */
+  function groundGrid(cx, cz) {
+    const x0 = cx - R - PAD, z0 = cz - R - PAD, n = Math.ceil((2 * (R + PAD)) / GSTEP) + 1;
+    const H = new Float32Array(n * n), job = { ready: !pool, groundAt: null };
+    const far = (x, z) => realm.heightAt(x, z, 32);
+    job.groundAt = !pool ? (x, z) => realm.heightAt(x, z, 2) : (x, z) => {
+      const fx = (x - x0) / GSTEP, fz = (z - z0) / GSTEP;
+      if (!(fx >= 0 && fz >= 0 && fx < n - 1 && fz < n - 1)) return far(x, z);
+      const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * n + i;
+      return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + n] * (1 - u) + H[k + n + 1] * u) * v;
+    };
+    if (pool) {
+      const strips = 4, rows = Math.ceil(n / strips);
+      Promise.all(Array.from({ length: strips }, (_, s) => {
+        const j0 = s * rows, nz = Math.min(rows, n - j0);
+        return pool.call({ op: 'heights', x0, z0: z0 + j0 * GSTEP, nx: n, nz, step: GSTEP }).then(r => H.set(r.heights, j0 * n));
+      })).then(() => { job.ready = true; }, e => { console.warn('realmkit water heights', e); job.groundAt = (x, z) => realm.heightAt(x, z, 2); job.ready = true; });
+    }
+    return job;
+  }
+
+  // The window is built a little at a time (a generator, stepped in update() for a few ms a frame): the ground under
+  // it in the workers, then the bodies, then the Water Kit views a handful of bodies each. The old window stays drawn
+  // until the new one is whole, then they swap in one frame (a whole window at once was a hitch of a few hundred ms).
+  function* build(cx, cz) {
+    const G = groundGrid(cx, cz);
+    while (!G.ready) yield 'wait';
+    const groundAt = G.groundAt;
     const box = [cx - R, cz - R, cx + R, cz + R];
     const fine = createWaterWorld({ groundAt });           // rivers + oasis pools: fine rows
     const broad = createWaterWorld({ groundAt });          // lakes + sea: a coarser grid
+    let added = 0;
     for (const rv of realm.water.rivers) {
       if (!rv.wet) continue;
       // the parts of the river inside the window (with a little overlap), each its own ribbon
       let run = [];
-      const flush = () => { if (run.length >= 3) fine.add({ ...riverFromLine({ id: rv.id + ':' + run[0].i, pts: run.map(p => ({ x: p.x, z: p.z, y: p.y })), width: run.map(p => p.w) }, { style: rv.style }), id: rv.id + ':' + run[0].i, style: rv.style }); run = []; };
+      // a long run is cut into pieces of 48 points (~1 km; the last up to 60) sharing their joint point: one build step each
+      const flush = () => { while (run.length > 60) { const head = run.slice(0, 48); run = run.slice(47); const keep = run; run = head; flush1(); run = keep; } flush1(); };
+      const flush1 = () => { if (run.length >= 3) { fine.add({ ...riverFromLine({ id: rv.id + ':' + run[0].i, pts: run.map(p => ({ x: p.x, z: p.z, y: p.y })), width: run.map(p => p.w) }, { style: rv.style }), id: rv.id + ':' + run[0].i, style: rv.style }); added++; } run = []; };
       rv.pts.forEach((p, i) => { if (p.x > box[0] - 60 && p.x < box[2] + 60 && p.z > box[1] - 60 && p.z < box[3] + 60) run.push({ ...p, i }); else flush(); });
       flush();
+      if (added >= 4) { added = 0; yield; }
     }
     for (const oa of realm.water.oases) if (Math.abs(oa.x - cx) < R + 100 && Math.abs(oa.z - cz) < R + 100) fine.add({ kind: 'pond', id: oa.id, style: 'tropical_lagoon', level: oa.level, shape: wobblyRing({ x: oa.x, z: oa.z, r: oa.r + 2, wobble: 0.12, seed: 7 }) });
     for (const lk of realm.water.lakes) {
@@ -53,7 +87,7 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium' 
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of lk.ring) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
       if (x1 < box[0] || z1 < box[1] || x0 > box[2] || z0 > box[3] || (x1 - x0) * (z1 - z0) > 36e6) continue;
       const poly = lk.ring;
-      if (poly.length >= 3) broad.add({ kind: 'lake', id: 'lake' + lk.id, style: lk.style || 'lowland_lake', level: lk.level, shape: poly, margin: 1 });
+      if (poly.length >= 3) { broad.add({ kind: 'lake', id: 'lake' + lk.id, style: lk.style || 'lowland_lake', level: lk.level, shape: poly, margin: 1 }); yield; }
     }
     // the sea: a level over the part of the window that is sea or shore
     let seaHere = false;
@@ -63,32 +97,49 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium' 
       if (i < 0 || j < 0 || i >= g.n || j >= g.n || g.sea[j * g.n + i]) { if (groundAt(x, z) < 1) { seaHere = true; break; } }
     }
     if (seaHere) broad.add({ kind: 'sea', id: 'sea', style: realm.L.seeds.some(s => s.sea && s.temp < 0.35 && Math.hypot(s.x - cx, s.z - cz) < 9000) ? 'northern_sea' : 'temperate_sea', level: 0, bounds: [box[0], box[1], box[2], box[3]] });
-    const vf = createWaterView(fine, { quality, resolution: quality === 'high' ? 0.8 : 0.55 });
-    const vb = createWaterView(broad, { quality, resolution: quality === 'low' ? 0.12 : 0.2 });
-    return { fine, broad, vf, vb, cx, cz };
+    // the drawing: a view per body (the same bodies as the query worlds), one step each
+    const views = [];
+    const viewOf = (list, resolution) => { const w = createWaterWorld({ groundAt }); w.bodies.push(...list); return createWaterView(w, { quality, resolution }); };
+    const fr = quality === 'high' ? 0.8 : 0.55, br = quality === 'low' ? 0.12 : 0.2;
+    for (const b of fine.bodies) { views.push(viewOf([b], fr)); yield; }
+    for (const b of broad.bodies) { views.push(viewOf([b], br)); yield; }
+    return { fine, broad, views, cx, cz };
   }
   function swap(next) {
-    if (cur) { cur.vf.group.removeFromParent(); cur.vb.group.removeFromParent(); cur.vf.dispose(); cur.vb.dispose(); }
-    cur = next; scene.add(cur.vf.group, cur.vb.group);
+    if (cur) for (const v of cur.views) { v.group.removeFromParent(); v.dispose(); }
+    cur = next; for (const v of cur.views) scene.add(v.group);
   }
+  let job = null;
+  const BUDGET = quality === 'low' ? 3 : 5;          // ms a frame for the next window
   const api = {
     radius: R,
     get world() { return cur?.fine; },
+    get building() { return !!job; },
     waterAt(x, z, t) { return cur?.fine.waterAt(x, z, t) || cur?.broad.waterAt(x, z, t) || null; },
+    /** The longest single step of the last window built (ms) and how many frames it took. */
+    lastBuild: { steps: 0, worst: 0, total: 0 },
     update(camera, t, env) {
       const p = camera.position;
       // too high to see the near water's detail: the ground's far water is enough
-      if (!building && (!centre || Math.hypot(p.x - centre[0], p.z - centre[1]) > R * 0.35) && p.y - Math.max(0, realm.planH(p.x, p.z)) < 2500) {
-        building = true; centre = [p.x, p.z];
-        setTimeout(() => { try { swap(build(centre[0], centre[1])); } finally { building = false; } }, 0);
+      if (!job && (!centre || Math.hypot(p.x - centre[0], p.z - centre[1]) > R * 0.35) && p.y - Math.max(0, realm.planH(p.x, p.z)) < 2500) {
+        centre = [p.x, p.z]; job = build(centre[0], centre[1]); job.info = { steps: 0, worst: 0, total: 0, frames: 0 };
+      }
+      if (job) {
+        const t0 = performance.now(); job.info.frames++;
+        for (;;) {
+          const s0 = performance.now(), r = job.next(), dt = performance.now() - s0;
+          if (r.value === 'wait') break;                  // the workers are still on the ground grid: next frame
+          job.info.steps++; job.info.total += dt; if (dt > job.info.worst) job.info.worst = dt;
+          if (r.done) { swap(r.value); api.lastBuild = job.info; job = null; break; }
+          if (performance.now() - t0 > BUDGET) break;
+        }
       }
       const high = p.y - Math.max(0, realm.planH(p.x, p.z)) > 1600;
-      if (cur) { cur.vf.group.visible = cur.vb.group.visible = !high; }
       tickWater(t, { sky: env?.uSkyCol });
-      if (cur) { cur.vf.update(1 / 60, { t }); cur.vb.update(1 / 60, { t }); }
+      if (cur) for (const v of cur.views) { v.group.visible = !high; v.update(1 / 60, { t }); }
       falls.update(camera, t);
     },
-    stats() { return cur ? { fine: cur.vf.stats(), broad: cur.vb.stats() } : null; },
+    stats() { return cur ? { views: cur.views.length, bodies: cur.fine.bodies.length + cur.broad.bodies.length, build: api.lastBuild } : null; },
   };
   return api;
 }

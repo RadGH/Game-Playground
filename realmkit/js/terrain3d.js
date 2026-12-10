@@ -59,6 +59,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     geo.boundingBox = new THREE.Box3(new THREE.Vector3(0, lo, 0), new THREE.Vector3(nd.size, hi, nd.size));
     geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
     const mesh = new THREE.Mesh(geo, look.material);
+    if (look.shadows) { mesh.castShadow = true; mesh.customDepthMaterial = look.depthMaterial; }
     mesh.position.set(nd.x0, 0, nd.z0); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
     mesh.visible = false; mesh.name = 'ground ' + nd.key;
     group.add(mesh);

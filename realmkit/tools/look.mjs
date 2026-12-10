@@ -1,6 +1,7 @@
 // Realm Kit — a quick browser look: open the review page, wait for the ground to settle, take pictures from a few
 // views (god view, map view, walking), print timings and every console error.
 //   node realmkit/tools/look.mjs ["?query"] [views]      PHONE=1 for a phone-sized page → test-results/realmkit/*.png
+//   perf: median ms of a whole frame (drawn and waited for) + the near water rebuild steps
 //   tour: TOURK=a,b only those kinds; TOURSAVE / TOURFROM=file.json save / revisit the same places (before / after)
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -38,6 +39,24 @@ for (const v of views) {
       await page.screenshot({ path: OUT + tag + '-tour-' + p.k + '.jpg', type: 'jpeg', quality: 80 });
       console.log('tour', p.k);
     }
+    continue;
+  }
+  if (v === 'perf') {
+    // frame cost: 30 whole frames drawn back to back, each waited for (a 1-pixel read makes the GPU finish), median ms;
+    // then the near water window rebuilt in place: its longest step (the worst frame it costs) and its total
+    const r = await page.evaluate(async () => {
+      const K = window.realmkit, gl = K.renderer.getContext(), px = new Uint8Array(4), ms = [];
+      for (let i = 0; i < 30; i++) { const t0 = performance.now(); K.shadows.update(K.camera); K.renderer.render(K.scene, K.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms.push(performance.now() - t0); await new Promise(r => requestAnimationFrame(r)); }
+      ms.sort((a, b) => a - b);
+      // move 500 m (the near water window is rebuilt) and record every frame's gap for 4 s
+      const before = K.waterNear.lastBuild;
+      K.camera.position.x += 500; const gaps = []; let last = performance.now();
+      await new Promise(res => { const t0 = last; const f = t => { gaps.push(t - last); last = t; if (t - t0 < 4000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+      K.camera.position.x -= 500;
+      gaps.sort((a, b) => a - b);
+      return { frameMs: +ms[15].toFixed(2), p90: +ms[27].toFixed(2), shadows: K.shadows.stats, water: K.waterNear.stats(), rebuilt: K.waterNear.lastBuild !== before, worstGapMs: +gaps.at(-1).toFixed(1), medianGapMs: +gaps[gaps.length >> 1].toFixed(1) };
+    });
+    console.log('perf', JSON.stringify(r));
     continue;
   }
   if (v === 'top') await page.evaluate(() => window.realmkit.setView('top'));

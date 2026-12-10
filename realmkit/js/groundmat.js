@@ -1,0 +1,204 @@
+// Realm Kit — the ground's look: eight painted ground pictures in one texture array, tinted per biome, rock on the
+// steep (seen from three sides so cliffs never stretch), snow where it settles, forests painted in from afar, far
+// water, the sun + sky light, and the air (haze thickest low down, bluer with distance, warmer toward the sun).
+//
+//   const look = await createGroundLook({ THREE, quality })
+//   look.material                         one ShaderMaterial for every ground piece
+//   look.setMorph(level → [start, end])   from lod.morphRange
+//   look.update(camera, env)              every frame: camera position, sun, sky, haze (js/sky.js env)
+import { LAYERS, LAYER_MEAN, hexRGB } from './surface.js';
+
+const SRC = {
+  grass: '../../prototypes/oathwild/img/ground/grass.webp',
+  forest: '../../prototypes/oathwild/img/ground/forest.webp',
+  dirt: '../../prototypes/oathwild/img/ground/dirt.webp',
+  sand: '../../prototypes/oathwild/img/ground/sand.webp',
+  mud: '../../prototypes/oathwild/img/ground/marsh.webp',
+  sandstone: '../../biomekit/textures/stone_sandstone.webp',
+  rock: '../../biomekit/textures/stone_granite.webp',
+  snow: '../../prototypes/oathwild/img/ground/sand.webp',
+};
+const SIZE = 512;
+
+/** The air, shared with the sky and the water so the horizon is one colour (GLSL). */
+export const AIR_GLSL = /* glsl */`
+uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uSkyCol; uniform vec3 uGroundCol;
+uniform vec3 uHazeCol; uniform vec3 uHazeSun; uniform float uHazeDensity; uniform float uHazeFall; uniform vec3 uCamPos;
+// optical depth of exponential-height haze along the ray from the camera to p
+float hazeDepth(vec3 p) {
+  vec3 d = p - uCamPos; float L = length(d);
+  float k = uHazeFall, h0 = max(uCamPos.y, -50.0), dy = d.y;
+  float a = exp(-k * h0);
+  float b = abs(dy) < 1e-3 ? a : a * (1.0 - exp(-k * dy)) / (k * dy);
+  return uHazeDensity * L * b;
+}
+vec3 hazeColour(vec3 dir) {
+  float s = max(dot(dir, uSunDir), 0.0);
+  return uHazeCol + uHazeSun * pow(s, 6.0);
+}
+vec3 applyAir(vec3 col, vec3 p) {
+  float t = 1.0 - exp(-hazeDepth(p));
+  vec3 dir = normalize(p - uCamPos);
+  // extinction tints the far ground blue before the haze covers it
+  vec3 ext = exp(-hazeDepth(p) * vec3(0.55, 0.8, 1.15));
+  return col * ext + hazeColour(dir) * t * (vec3(1.0) - ext * 0.15);
+}
+`;
+
+const VS = /* glsl */`
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec2 aMorph; attribute vec4 aNormP; attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aTint; attribute vec4 aRock; attribute float aWater;
+uniform vec3 uCamPos; uniform vec2 uMorphR[16]; uniform float uWaterNear;
+varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth;
+void main() {
+  vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+  float d = distance(wp, uCamPos);
+  vec2 mr = uMorphR[int(aMorph.y + 0.5)];
+  float k = clamp((d - mr.x) / (mr.y - mr.x), 0.0, 1.0);
+  wp.y += aMorph.x * k;
+  vN = normalize(mix(normal, aNormP.xyz, k));
+  // past the near water (the Water Kit draws it close), the ground itself lifts to the water's surface
+  vDepth = aWater - wp.y;
+  float far = smoothstep(uWaterNear * 0.85, uWaterNear, d);
+  vWet = step(0.02, vDepth) * far;
+  vWorld = wp; vW0 = aW0; vW1 = aW1; vTint = aTint; vRock = aRock;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+
+const FS = /* glsl */`
+precision highp sampler2DArray;
+#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime;
+${AIR_GLSL}
+varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth;
+vec3 tex(float i, vec2 uv) { return texture(uLayers, vec3(uv, i)).rgb; }
+// a ground layer: two scales mixed (no visible tiling), normalised so from afar it is exactly its biome colour
+vec3 soil(float i, vec2 p, float detail) {
+  vec3 a = tex(i, p * 0.25), b = tex(i, p * 0.043 + 0.37);
+  return mix(uNorm[int(i)], (a * 0.6 + b * 0.4) * uNorm[int(i)] / max(uMean[int(i)], vec3(0.05)), detail);
+}
+vec3 rockTex(float i, vec3 p, vec3 n, float detail) {
+  vec3 w = pow(abs(n), vec3(4.0)); w /= dot(w, vec3(1.0));
+  vec3 c = tex(i, p.zy * 0.11) * w.x + tex(i, p.xz * 0.11) * w.y + tex(i, p.xy * 0.11) * w.z;
+  vec3 c2 = tex(i, p.zy * 0.021 + 0.5) * w.x + tex(i, p.xz * 0.021 + 0.5) * w.y + tex(i, p.xy * 0.021 + 0.5) * w.z;
+  // strata: faint horizontal bands make cliffs read as layered rock
+  float band = 0.9 + 0.1 * sin(p.y * 0.9 + sin(p.x * 0.013) * 3.0);
+  return mix(uNorm[int(i)], (c * 0.55 + c2 * 0.45) * band * uNorm[int(i)] / max(uMean[int(i)], vec3(0.05)), detail);
+}
+void main() {
+  #include <logdepthbuf_fragment>
+  vec3 n = normalize(vN);
+  float dist = distance(vWorld, uCamPos);
+  float detail = 1.0 - smoothstep(uDetailFar * 0.4, uDetailFar, dist);
+  vec2 p = vWorld.xz;
+  vec3 tint = vTint.rgb * 2.5, rtint = vRock.rgb * 2.5;
+  vec3 c = vec3(0.0);
+  float ws[8]; ws[0] = vW0.x; ws[1] = vW0.y; ws[2] = vW0.z; ws[3] = vW0.w; ws[4] = vW1.x; ws[5] = vW1.y; ws[6] = vW1.z; ws[7] = vW1.w;
+  // sharpen the blend between layers by the pictures' own brightness (grass gives way to rock in its cracks)
+  for (int i = 0; i < 5; i++) if (ws[i] > 0.004) c += ws[i] * soil(float(i), p, detail) * tint;
+  if (ws[5] > 0.004) c += ws[5] * rockTex(5.0, vWorld, n, detail) * rtint;
+  if (ws[6] > 0.004) c += ws[6] * rockTex(6.0, vWorld, n, detail) * rtint;
+  if (ws[7] > 0.004) {
+    float l = dot(tex(7.0, p * 0.17), vec3(0.33));
+    vec3 snow = mix(vec3(0.97, 0.98, 1.0), vec3(0.8, 0.86, 0.95), (1.0 - l) * 0.8 * detail);
+    c += ws[7] * snow;
+  }
+  float wsum = vW0.x + vW0.y + vW0.z + vW0.w + vW1.x + vW1.y + vW1.z + vW1.w;
+  c /= max(wsum, 0.01);
+  // forests seen from afar (the trees themselves are drawn nearer in)
+  float can = vTint.a * smoothstep(uCanopyFrom * 0.8, uCanopyFrom * 1.25, dist);
+  vec3 canopy = vec3(0.13, 0.2, 0.09) * (0.75 + 0.5 * tint.g / max(0.5, tint.r + tint.b) );
+  c = mix(c, canopy * (0.8 + 0.4 * fract(sin(dot(floor(p / 9.0), vec2(12.9898, 78.233))) * 43758.5453)), can * 0.85);
+  vec3 alb = pow(clamp(c, 0.0, 1.5), vec3(2.2));
+  // light: sun (soft wrap), sky from above, bounce from the ground; sky light reduced in valleys and at cliff feet
+  float open = vRock.a;
+  float sun = max(dot(n, uSunDir), 0.0);
+  vec3 sky = mix(uGroundCol, uSkyCol, n.y * 0.5 + 0.5) * open;
+  vec3 col = alb * (uSunCol * sun + sky);
+  // far water (lakes, rivers, the sea past the near water); far rivers from the river picture
+  float river = 0.0;
+  if (dist > uWaterNearF * 0.8) { vec2 ruv = p / uRealmSize; if (ruv.x > 0.0 && ruv.y > 0.0 && ruv.x < 1.0 && ruv.y < 1.0) river = texture2D(uRiverMask, ruv).r * smoothstep(uWaterNearF * 0.8, uWaterNearF, dist); }
+  if (vWet > 0.5 || river > 0.35) {
+    float dd = vWet > 0.5 ? clamp(vDepth / 18.0, 0.0, 1.0) : 0.25;
+    vec3 w = mix(vec3(0.05, 0.16, 0.17), vec3(0.015, 0.05, 0.09), dd);
+    vec3 v = normalize(uCamPos - vWorld);
+    float fres = 0.02 + 0.98 * pow(1.0 - max(v.y, 0.0), 5.0);
+    vec3 r = reflect(-v, vec3(0.0, 1.0, 0.0));
+    float glint = pow(max(dot(r, uSunDir), 0.0), 220.0) * 6.0;
+    col = mix(w * (uSunCol * 0.4 + uSkyCol), mix(uSkyCol * 0.55, hazeColour(r), 0.45), fres * 0.85) + uSunCol * glint;
+  }
+  col = applyAir(col, vWorld);
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+export async function createGroundLook({ THREE, quality = 'medium' }) {
+  const N = LAYERS.length;
+  const data = new Uint8Array(SIZE * SIZE * 4 * N);
+  const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(SIZE, SIZE) : Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  await Promise.all(LAYERS.map(async (name, i) => {
+    const url = new URL(SRC[name], import.meta.url);
+    const blob = await (await fetch(url)).blob();
+    const bmp = await createImageBitmap(blob);
+    // drawing is sequential per call; keep the canvas use inside one task per layer
+    ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(bmp, 0, 0, SIZE, SIZE);
+    data.set(ctx.getImageData(0, 0, SIZE, SIZE).data, i * SIZE * SIZE * 4);
+    bmp.close?.();
+  }));
+  // each picture's mean colour: the shader divides by it, so far away a layer is exactly its biome colour
+  const mean = LAYERS.map((_, i) => { let r = 0, g = 0, b = 0; const o = i * SIZE * SIZE * 4; for (let k = 0; k < SIZE * SIZE; k += 7) { r += data[o + k * 4]; g += data[o + k * 4 + 1]; b += data[o + k * 4 + 2]; } const m = Math.ceil(SIZE * SIZE / 7) * 255; return new THREE.Vector3(r / m, g / m, b / m); });
+  const tex = new THREE.DataArrayTexture(data, SIZE, SIZE, N);
+  tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true; tex.anisotropy = quality === 'low' ? 2 : 8;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  const norm = LAYERS.map(l => { const c = hexRGB(LAYER_MEAN[l]); return new THREE.Vector3(c[0], c[1], c[2]); });
+  const uniforms = {
+    uLayers: { value: tex }, uNorm: { value: norm }, uMean: { value: mean },
+    uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
+    uWaterNear: { value: 1800 }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 },
+    uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() }, uSunCol: { value: new THREE.Color(3, 2.8, 2.5) },
+    uSkyCol: { value: new THREE.Color(0.5, 0.6, 0.75) }, uGroundCol: { value: new THREE.Color(0.25, 0.22, 0.18) },
+    uHazeCol: { value: new THREE.Color(0.55, 0.65, 0.8) }, uHazeSun: { value: new THREE.Color(0.5, 0.4, 0.25) },
+    uHazeDensity: { value: 0.00009 }, uHazeFall: { value: 1 / 1400 },
+  };
+  const material = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms });
+  return {
+    material, uniforms, texture: tex,
+    /** The rivers as a picture over the realm (far rivers): a channel's width painted, softened at the edges. */
+    setRivers(realm, nearRadius) {
+      const S = realm.size, n = Math.min(4096, Math.max(1024, Math.round(S / 8))), px = S / n, img = new Uint8Array(n * n);
+      for (const rv of realm.water.rivers) {
+        if (!rv.wet) continue;
+        for (let i = 0; i < rv.pts.length - 1; i++) {
+          const a = rv.pts[i], b = rv.pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z), steps = Math.max(1, Math.ceil(L / (px * 0.5)));
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, r = Math.max(px * 0.7, (a.w + (b.w - a.w) * t) / 2);
+            const i0 = Math.floor((x - r) / px), i1 = Math.floor((x + r) / px), j0 = Math.floor((z - r) / px), j1 = Math.floor((z + r) / px);
+            for (let j = j0; j <= j1; j++) for (let ii = i0; ii <= i1; ii++) {
+              if (ii < 0 || j < 0 || ii >= n || j >= n) continue;
+              const d = Math.hypot((ii + 0.5) * px - x, (j + 0.5) * px - z), v = Math.max(0, Math.min(1, (r + px * 0.5 - d) / px)) * 255;
+              if (v > img[j * n + ii]) img[j * n + ii] = v;
+            }
+          }
+        }
+      }
+      const tex = new THREE.DataTexture(img, n, n, THREE.RedFormat, THREE.UnsignedByteType);
+      tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+      uniforms.uRiverMask.value = tex; uniforms.uRealmSize.value = S; uniforms.uWaterNearF.value = nearRadius;
+    },
+    setMorph(fn) { for (let l = 0; l < 16; l++) { const [a, b] = fn(l); uniforms.uMorphR.value[l].set(a, b); } },
+    update(camera, env) {
+      uniforms.uCamPos.value.copy(camera.position);
+      if (env) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun']) uniforms[k].value.copy(env[k]);
+      if (env) { uniforms.uHazeDensity.value = env.uHazeDensity; uniforms.uHazeFall.value = env.uHazeFall; }
+    },
+  };
+}

@@ -1,0 +1,35 @@
+{
+  "_about": "Realm Kit's own biomes, on top of the Biome Kit's (biomekit/data/biomes.json, read as they are). Same shape as a Biome Kit biome: ground { surface, second, mix, color }, trees (a Tree Kit biome name or { species, density per hectare }). A game adds its own with registerBiome() (js/surface.js).",
+  "biomes": {
+    "oasis": {
+      "label": "Oasis",
+      "ground": { "surface": "grass", "second": "sand", "mix": 0.25, "color": "#7f9c45" },
+      "trees": { "species": { "palm_fan": 0.75, "acacia": 0.15, "baobab": 0.05, "dead_snag": 0.05 }, "density": 70, "season": "summer" }
+    },
+    "desert_river": {
+      "label": "Green river banks",
+      "ground": { "surface": "grass", "second": "mud", "mix": 0.3, "color": "#76913f" },
+      "trees": { "species": { "palm_fan": 0.55, "acacia": 0.2, "willow": 0.1, "poplar": 0.15 }, "density": 55, "season": "summer" }
+    },
+    "salt_flat": {
+      "label": "Salt flat",
+      "ground": { "surface": "sand", "second": "dirt", "mix": 0.05, "color": "#e8e2d2" },
+      "trees": { "species": { "dead_snag": 1 }, "density": 0.05, "season": "summer" }
+    },
+    "riverbed": {
+      "label": "River bed",
+      "ground": { "surface": "gravel", "second": "mud", "mix": 0.3, "color": "#8c8475" },
+      "trees": { "species": { "dead_snag": 1 }, "density": 0, "season": "summer" }
+    },
+    "dry_wash": {
+      "label": "Dry wash",
+      "ground": { "surface": "sand", "second": "gravel", "mix": 0.3, "color": "#cdb48a" },
+      "trees": { "species": { "acacia": 0.4, "juniper_bush": 0.4, "dead_snag": 0.2 }, "density": 4, "season": "summer" }
+    },
+    "sea_floor": {
+      "label": "Sea floor",
+      "ground": { "surface": "sand", "second": "mud", "mix": 0.3, "color": "#b4a27a" },
+      "trees": { "species": { "dead_snag": 1 }, "density": 0, "season": "summer" }
+    }
+  }
+}

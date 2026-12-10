@@ -216,7 +216,7 @@ export async function createGroundLook({ THREE, quality = 'medium' }) {
   tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = true; tex.anisotropy = quality === 'low' ? 2 : 8;
+  tex.generateMipmaps = true; tex.anisotropy = quality === 'low' ? 4 : 8;
   tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
   const norm = LAYERS.map(l => { const c = hexRGB(LAYER_MEAN[l]); return new THREE.Vector3(c[0], c[1], c[2]); });

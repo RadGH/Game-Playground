@@ -127,6 +127,7 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
   heavy-job lock); `tour` visits one place of every kind; `PHONE=1` phone-sized; `TOURK=a,b` only those;
   `TOURSAVE=f.json` / `TOURFROM=f.json` revisit the very same spots (before / after, e.g. with `?erosion=0`); `perf`
   prints the median whole-frame time and the near water rebuild's steps after a 500 m move.
+- `node realmkit/tools/flight.mjs ["?query"] [seconds]` — a continuous flight (W held in god view), every frame checked: frames with ground missing in view, frames over 50 ms and what took the time; `PHONE=1` phone-sized, `THROTTLE=4` a 4× slower main thread (closer to a phone). 2026-12-10 fix (owner: the ground flickered away on his iPhone): coarse pieces were purged while their children were drawn, so for a few frames nothing could be drawn; now a drawn piece's coarser pieces are never purged, a piece not built is stood in for by its built children, and the purge frees at most 16 a time. Phone-sized, 4× slower: frames with no ground 8 → 0 in 30 s. Phones also draw at 1.5 pixels a point (was 1: blurry).
 - `node realmkit/tools/ui.mjs` — the panel's tabs, a walk beside a river, the map view; `PHONE=1`.
 - `node realmkit/tools/sheet.mjs out.png "dir/pattern*.jpg" [cols]` — a contact sheet of pictures.
 

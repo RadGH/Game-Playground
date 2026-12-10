@@ -524,6 +524,18 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     if (Ls < 0.05) continue;
     world.push(stripPiece(p, q, dv.width ?? 3.4, gA, pavingOf(dv.surface), 'drive', 0.045));
     keepOut.push({ at: [r3((p[0] + q[0]) / 2), r3((p[1] + q[1]) / 2)], w: r3((dv.width ?? 3.4) + 0.4), d: r3(Ls), yaw: r3(Math.atan2(q[0] - p[0], q[1] - p[1])), drive: true });
+    // the bend into the next run (Deepmark D11: "a jog in the Saltreach road"): two straight runs meeting at an angle left a
+    // wedge of bare ground on the outside of every bend (0.7 m across at 20° on a 4.2 m road). A short run along the
+    // bisector, centred on the knot and a hair lower, covers it (its half-length ≥ half the width × sin(half the turn)).
+    const r = dv.pts[k + 2];
+    if (r) {
+      const a1 = Math.atan2(q[0] - p[0], q[1] - p[1]), a2 = Math.atan2(r[0] - q[0], r[1] - q[1]);
+      const turn = Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1)));
+      if (turn > 0.02 && turn < 2.4 && Math.hypot(r[0] - q[0], r[1] - q[1]) >= 0.05) {
+        const w = dv.width ?? 3.4, h = w / 2 * Math.sin(turn / 2) + 0.15, bx = Math.sin(a1) + Math.sin(a2), bz = Math.cos(a1) + Math.cos(a2), bl = Math.hypot(bx, bz) || 1;
+        world.push(stripPiece([q[0] - bx / bl * h, q[1] - bz / bl * h], [q[0] + bx / bl * h, q[1] + bz / bl * h], w, gA, pavingOf(dv.surface), 'drive-joint', 0.04));
+      }
+    }
   }
   for (const pd of desc.pads || []) {
     const [w, d] = pd.size, a = toWorld(pd.at, pd.yaw || 0, 0, -d / 2), b = toWorld(pd.at, pd.yaw || 0, 0, d / 2);

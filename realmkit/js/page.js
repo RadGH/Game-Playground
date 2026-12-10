@@ -63,7 +63,7 @@ const waterNear = await createWaterNear({ THREE, scene, realm, quality });
 look.uniforms.uWaterNear.value = waterNear.radius;
 look.setRivers(realm, waterNear.radius);
 const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality });
-const ctl = createControls({ THREE, camera, realm });
+const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => trees.colliders(x, z, r) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
 
 // the opening view: from the middle of the realm's biggest land, toward its highest summit

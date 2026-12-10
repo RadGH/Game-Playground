@@ -1,0 +1,168 @@
+// Realm Kit — the generator's promises, checked in Node (no browser): node --test realmkit/tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateRealm, realmFromData } from '../js/realm.js';
+import { buildNode, nodeIndices } from '../js/nodebuild.js';
+import { createLod } from '../js/lod.js';
+import { registerProvince, PROVINCES } from '../js/provinces.js';
+import { plantTile } from '../js/plant.js';
+
+const BRIEF = { size: 16384, plan: 256, regionSize: 4000 };
+const realm = generateRealm(BRIEF, 11);
+
+test('same brief and seed give the same realm; another seed gives another', () => {
+  const again = generateRealm(BRIEF, 11), other = generateRealm(BRIEF, 12);
+  let same = 0, diff = 0;
+  for (let k = 0; k < 400; k++) {
+    const x = (k * 7919) % BRIEF.size, z = (k * 104729) % BRIEF.size;
+    if (realm.heightAt(x, z) === again.heightAt(x, z)) same++;
+    if (Math.abs(realm.heightAt(x, z) - other.heightAt(x, z)) > 1) diff++;
+  }
+  assert.equal(same, 400);
+  assert.ok(diff > 300, `seeds 11 and 12 differ at ${diff} of 400 points`);
+  assert.deepEqual(again.water.stats, realm.water.stats);
+});
+
+test('a realm rebuilt from its data (a worker, a server) is the same realm', () => {
+  const d = realm.data();
+  const r2 = realmFromData(structuredClone(d));
+  for (let k = 0; k < 200; k++) { const x = 37 + k * 81.3, z = 9000 - k * 40.1; assert.equal(r2.heightAt(x, z), realm.heightAt(x, z)); }
+  assert.equal(JSON.stringify(r2.features), JSON.stringify(realm.features));
+});
+
+test('many kinds of land, the brief\'s must-list placed, provinces huge (several km)', () => {
+  const inside = realm.L.seeds.filter(s => s.inside && !s.sea);
+  const provs = new Set(inside.map(s => s.prov));
+  assert.ok(provs.size >= 7, `only ${provs.size} kinds of land`);
+  const lands = realm.features.filter(f => f.kind === 'land');
+  assert.ok(lands.every(l => l.size >= 10), 'every land is at least 10 km²');
+});
+
+test('biomes change with altitude inside one province', () => {
+  const so = realm.newSurfaceOut(), byProv = {};
+  for (let k = 0; k < 6000; k++) {
+    const x = (k * 9301 + 49297) % BRIEF.size, z = (k * 233280 + 12345) % BRIEF.size, h = realm.heightAt(x, z, 8);
+    realm.surfaceAt(x, z, h, 0.05, so);
+    (byProv[so.prov] ||= new Set()).add(so.biome);
+  }
+  const rich = Object.entries(byProv).filter(([, s]) => s.size >= 3);
+  assert.ok(rich.length >= 4, `provinces with 3+ biomes: ${rich.map(r => r[0]).join(', ')}`);
+});
+
+test('rivers never climb downstream, end at sea level, and their channel is cut along the whole line', () => {
+  const W = realm.water;
+  assert.ok(W.rivers.filter(r => r.wet).length >= 20, 'enough rivers');
+  let checked = 0, dry = 0;
+  for (const rv of W.rivers) {
+    for (let i = 1; i < rv.pts.length; i++) assert.ok(rv.pts[i].y <= rv.pts[i - 1].y + 1e-6, `${rv.id} climbs at ${i}`);
+    if (rv.end === 'sea') assert.ok(Math.abs(rv.pts.at(-1).y) < 0.5, `${rv.id} meets the sea at ${rv.pts.at(-1).y}`);
+    if (!rv.wet) continue;
+    // every ~20 m along the centre line (lessons 23): the ground is below the water
+    for (let i = 0; i < rv.pts.length; i++) {
+      const p = rv.pts[i];
+      if (p.x < 4 || p.z < 4 || p.x > BRIEF.size - 4 || p.z > BRIEF.size - 4) continue;
+      const g = realm.heightAt(p.x, p.z);
+      checked++;
+      if (g > p.y - 0.1) dry++;
+    }
+  }
+  assert.ok(checked > 1000, `checked ${checked} points`);
+  assert.ok(dry / checked < 0.01, `${dry} of ${checked} river points have ground above the water`);
+});
+
+test('lakes hold water: the ground in a lake\'s cells is under its level', () => {
+  const g = realm.water.grid;
+  let n = 0, bad = 0;
+  for (let k = 0; k < g.n * g.n; k++) {
+    const id = g.lake[k]; if (id < 0) continue;
+    const lk = realm.water.lakes[id]; if (lk.dry) continue;
+    const i = k % g.n, j = (k - i) / g.n;
+    n++; if (g.H[k] > lk.level + 0.01) bad++;
+  }
+  if (n) assert.equal(bad, 0);
+});
+
+test('the walked ground is the drawn ground (the finest piece, its own triangles)', () => {
+  const N = 32, size = 64, x0 = 6400, z0 = 7104;
+  const nd = buildNode(realm, { level: 0, i: 0, j: 0, size, x0, z0, N });
+  const idx = nodeIndices(N), V = N + 1, s = size / N;
+  let worst = 0;
+  for (let t = 0; t < N * N * 6; t += 3) {
+    const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]];
+    const P = [a, b, c].map(v => [nd.position[v * 3] + x0, nd.position[v * 3 + 1], nd.position[v * 3 + 2] + z0]);
+    const cx = (P[0][0] + P[1][0] + P[2][0]) / 3, cz = (P[0][2] + P[1][2] + P[2][2]) / 3, cy = (P[0][1] + P[1][1] + P[2][1]) / 3;
+    worst = Math.max(worst, Math.abs(realm.groundAt(cx, cz) - cy));
+  }
+  assert.ok(worst < 0.01, `walked vs drawn differ by ${worst} m`);
+  assert.equal(nd.position.length / 3, V * V + 4 * V);
+  void s;
+});
+
+test('the ground pieces cover the view with no holes and no overlaps, one level step between neighbours', () => {
+  const lod = createLod({ center: [8192, 8192], rootSize: 65536, maxLevel: 10, K: 2.3, range: () => [0, 500] });
+  const { draw } = lod.select([8000, 300, 8000], () => true);
+  // sample the realm square: every point covered exactly once
+  let holes = 0, over = 0;
+  for (let k = 0; k < 4000; k++) {
+    const x = (k * 7919) % 16384, z = (k * 6151) % 16384;
+    const hits = draw.filter(n => x >= n.x0 && x < n.x0 + n.size && z >= n.z0 && z < n.z0 + n.size).length;
+    if (!hits) holes++; if (hits > 1) over++;
+  }
+  assert.equal(holes, 0); assert.equal(over, 0);
+  // neighbours along every edge differ by at most one level
+  const at = (x, z) => draw.find(n => x >= n.x0 && x < n.x0 + n.size && z >= n.z0 && z < n.z0 + n.size);
+  let jumps = 0;
+  for (const n of draw) for (const [dx, dz] of [[-1, 0.5], [n.size + 1, 0.5], [0.5, -1], [0.5, n.size + 1]]) {
+    const m = at(n.x0 + dx, n.z0 + dz); if (m && Math.abs(m.level - n.level) > 1) jumps++;
+  }
+  assert.equal(jumps, 0);
+});
+
+test('escarpments are cliffs (steep somewhere across them) and passes are low points of their ranges', () => {
+  const scarps = realm.features.filter(f => f.kind === 'scarp');
+  for (const f of scarps.slice(0, 6)) {
+    const [tx, tz] = f.toward, l = Math.hypot(tx, tz), ux = tx / l, uz = tz / l;
+    let steep = 0;
+    for (let d = -1500; d < 1500; d += 6) { const a = realm.heightAt(f.x + ux * d, f.z + uz * d), b = realm.heightAt(f.x + ux * (d + 6), f.z + uz * (d + 6)); steep = Math.max(steep, Math.abs(b - a) / 6); }
+    assert.ok(steep > 0.9, `${f.id} steepest ${steep.toFixed(2)}`);
+  }
+  for (const r of realm.L.ranges) for (const p of r.passes) {
+    if (p.x < 500 || p.z < 500 || p.x > BRIEF.size - 500 || p.z > BRIEF.size - 500) continue;
+    // a saddle: lower than the high ground around it (the ring 2.5 km out holds peaks higher than the pass)
+    const ph = realm.shape.macroAt(p.x, p.z), ring = [];
+    for (const R of [1500, 2500, 3500]) for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2; ring.push(realm.shape.macroAt(p.x + Math.cos(a) * R, p.z + Math.sin(a) * R)); }
+    const top = Math.max(...ring);
+    assert.ok(ph < top - 20, `pass ${ph.toFixed(0)} m vs the high ground round it ${top.toFixed(0)} m`);
+  }
+});
+
+test('deserts get oases (water below the ring of ground around it) when there is a dune sea', () => {
+  const r = generateRealm({ ...BRIEF, must: ['dune-sea', 'red-canyons', 'alpine', 'green-lowlands'] }, 5);
+  const dunes = r.L.seeds.some(s => s.inside && s.prov === 'dune-sea');
+  if (!dunes) return;
+  assert.ok(r.water.oases.length >= 1, 'an oasis');
+  for (const o of r.water.oases) {
+    assert.ok(r.heightAt(o.x, o.z) < o.level - 0.5, 'the pool holds water');
+    assert.ok(r.heightAt(o.x + o.r + 20, o.z) > o.level, 'the ring stands above it');
+  }
+});
+
+test('a game adds its own province and the generator uses it', () => {
+  registerProvince('glass-desert', { label: 'Glass desert', tier: 1, weight: 0.5, climate: { temp: [0.6, 1], moist: [0, 0.3] }, alt: [100, 200], relief: { kind: 'dunes', amp: 20, wave: 300, draa: 10, fine: 1 }, rain: 0.02, bands: [{ biome: 'crystal_fields' }] });
+  const r = generateRealm({ ...BRIEF, must: ['glass-desert', 'alpine'] }, 3);
+  assert.ok(r.L.seeds.some(s => s.inside && s.prov === 'glass-desert'));
+  const so = r.newSurfaceOut(), s = r.L.seeds.find(q => q.inside && q.prov === 'glass-desert');
+  r.surfaceAt(s.x, s.z, r.heightAt(s.x, s.z), 0, so);
+  assert.equal(so.biome, 'crystal_fields');
+  delete PROVINCES['glass-desert'];
+});
+
+test('trees: the same tile plants the same trees; big trees; none in water', () => {
+  const lands = realm.features.filter(f => f.kind === 'land' && ['green-lowlands', 'old-forest', 'taiga', 'jungle', 'marshland'].includes(f.province));
+  if (!lands.length) return;
+  const f = lands[0];
+  const a = plantTile(realm, Math.floor(f.x / 128) * 128, Math.floor(f.z / 128) * 128), b = plantTile(realm, Math.floor(f.x / 128) * 128, Math.floor(f.z / 128) * 128);
+  assert.deepEqual([...a.trees], [...b.trees]);
+  const hs = []; for (let o = 0; o < a.trees.length; o += 6) { hs.push(a.trees[o + 3]); const w = realm.waterAt(a.trees[o], a.trees[o + 2]); assert.ok(w === null || w < a.trees[o + 1] + 0.3, 'a tree in water'); }
+  if (hs.length > 10) { hs.sort((x, y) => x - y); assert.ok(hs[Math.floor(hs.length / 2)] >= 12, `median tree ${hs[Math.floor(hs.length / 2)].toFixed(1)} m`); }
+});

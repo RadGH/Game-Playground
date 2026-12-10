@@ -105,6 +105,25 @@ export function createShape(L, seed) {
   function buildMass(n) {
     mn = n; mcell = S / n; CUT = cutFor(mcell);
     const raw = new Float32Array(n * n);
+    // passes sit ON the range's real border (warped Voronoi): collect each range's border cells, then put its passes at
+    // even spacing along them (the layout's guesses from the seeds can land off the range entirely)
+    const border = new Map();
+    for (let j = 0; j < n; j += 2) for (let i = 0; i < n; i += 2) {
+      const x = (i + 0.5) * mcell, z = (j + 0.5) * mcell;
+      look(x, z, o);
+      for (let k = 1; k < o.n; k++) {
+        if (o.b[k] > mcell * 1.5) continue;
+        const pr = pairOf(L, o.id[0], o.id[k]);
+        if (pr && pr.kind === 'range') { let a = border.get(pr); if (!a) border.set(pr, a = []); a.push([x, z]); }
+      }
+    }
+    for (const [pr, cells] of border) {
+      if (!pr.passes.length || cells.length < 6) continue;
+      const A = seeds[pr.a], B = seeds[pr.b], tx = -(B.z - A.z), tz = B.x - A.x;
+      cells.sort((p, q) => (p[0] * tx + p[1] * tz) - (q[0] * tx + q[1] * tz));
+      const m = pr.passes.length;
+      pr.passes.forEach((p, k) => { const c = cells[Math.floor(cells.length * (m === 1 ? 0.5 : k ? 0.7 : 0.3))]; p.x = c[0]; p.z = c[1]; });
+    }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * mcell, z = (j + 0.5) * mcell;
       look(x, z, o);
@@ -145,7 +164,7 @@ export function createShape(L, seed) {
   }
 
   function mountains(x, z, lo, hi) {
-    const m = massAt(x, z) + wallMass(x, z);
+    const m = Math.max(massAt(x, z), wallMass(x, z) * 1.15);
     if (m < 1) return 0;
     const R = ridgedBand(MN, x, z, 6500, lo, hi, 11, 1.9);
     const base = hi >= 1e8 ? 0.3 : 0;          // the flat share belongs to the broad part

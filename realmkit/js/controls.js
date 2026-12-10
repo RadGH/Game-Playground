@@ -15,7 +15,7 @@
 // Walk: always running (hold Shift to walk); Space jumps; drag or the right stick turns the camera; the wheel zooms.
 const RUN = 8.5, WALK = 3.2, SWIM = 2.6, JUMP = 8.2, GRAVITY = 22, STEP_UP = 0.65;
 
-export function createControls({ THREE, camera, realm }) {
+export function createControls({ THREE, camera, realm, colliders = null }) {
   const ground = (x, z) => realm.groundAt(x, z);
   const S = realm.size;
   const state = { mode: 'fly' };
@@ -95,6 +95,11 @@ export function createControls({ THREE, camera, realm }) {
     W.vx += (wantX - W.vx) * Math.min(1, accel * dt); W.vz += (wantZ - W.vz) * Math.min(1, accel * dt);
     let nx = W.x + W.vx * dt, nz = W.z + W.vz * dt;
     nx = Math.max(2, Math.min(S - 2, nx)); nz = Math.max(2, Math.min(S - 2, nz));
+    // tree trunks: step round them (pushed out along the line from the trunk)
+    if (colliders) for (const [tx, tz, tr] of colliders(nx, nz, 2)) {
+      const dx = nx - tx, dz = nz - tz, d = Math.hypot(dx, dz), need = tr + 0.4;
+      if (d < need && d > 1e-4) { nx = tx + dx / d * need; nz = tz + dz / d * need; }
+    }
     const ny = ground(nx, nz);
     // too steep to climb (a cliff): stop against it unless in the air above it
     const rise = ny - gy, run = Math.hypot(nx - W.x, nz - W.z);

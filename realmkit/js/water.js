@@ -285,7 +285,8 @@ export function findWater(shape, L, n, opts = {}) {
     const rad = Math.max(2, Math.round(700 / cell));
     for (let j = rad; j < n - rad; j += 2) for (let i = rad; i < n - rad; i += 2) {
       const k = j * n + i; if (sea[k] || lake[k] >= 0 || kind[k] === 2) continue;
-      let low = true; for (let dj = -rad; dj <= rad && low; dj += 2) for (let di = -rad; di <= rad; di += 2) if (H[(j + dj) * n + i + di] < H[k] - 0.01) { low = false; break; }
+      // a hollow: no lower ground than ~4 m below within ~700 m (the spring rises where the ground is low), clear of salt pans
+      let low = true; for (let dj = -rad; dj <= rad && low; dj += 2) for (let di = -rad; di <= rad; di += 2) { const m = (j + dj) * n + i + di; if (H[m] < H[k] - 4 || (lake[m] >= 0 && Math.abs(dj) + Math.abs(di) < rad)) { low = false; break; } }
       if (!low) continue;
       const x = (i + 0.5) * cell, z = (j + 0.5) * cell; shape.regionAt(x, z, o);
       if (want[o.id[0]]) cand.push({ x, z, region: o.id[0], h: H[k] });
@@ -294,9 +295,24 @@ export function findWater(shape, L, n, opts = {}) {
     const count = {};
     for (const c of cand) {
       if ((count[c.region] || 0) >= want[c.region]) continue;
-      if (oases.some(q2 => Math.hypot(q2.x - c.x, q2.z - c.z) < 2600)) continue;
+      if (oases.some(q2 => Math.hypot(q2.x - c.x, q2.z - c.z) < 2200)) continue;
       count[c.region] = (count[c.region] || 0) + 1;
       oases.push({ id: 'oasis' + oases.length, x: c.x, z: c.z, r: 40 + r() * 55, level: 0, region: c.region });
+    }
+    // every desert that wants an oasis gets at least one: its lowest open ground, clear of salt pans and rivers
+    for (const id of Object.keys(want)) {
+      if (count[id]) continue;
+      let best = -1;
+      for (let k = 0; k < N; k++) {
+        if (sea[k] || lake[k] >= 0 || kind[k] === 2 || (best >= 0 && H[k] >= H[best])) continue;
+        const i = k % n, j = (k - i) / n; if (i < 3 || j < 3 || i > n - 4 || j > n - 4) continue;
+        let clear = true; const rr = Math.max(2, Math.round(500 / cell));
+        for (let dj = -rr; dj <= rr && clear; dj++) for (let di = -rr; di <= rr; di++) { const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < n && jj < n && lake[jj * n + ii] >= 0) { clear = false; break; } }
+        if (!clear) continue;
+        const x = (i + 0.5) * cell, z = (j + 0.5) * cell; shape.regionAt(x, z, o);
+        if (String(o.id[0]) === id) best = k;
+      }
+      if (best >= 0) { const i = best % n, j = (best - i) / n; oases.push({ id: 'oasis' + oases.length, x: (i + 0.5) * cell, z: (j + 0.5) * cell, r: 45 + r() * 50, level: 0, region: +id }); }
     }
   }
 
@@ -409,7 +425,7 @@ export function waterIndex(D) {
       const bowl = d < oa.r ? oa.level - 2.4 * (1 - (d / oa.r) ** 2) : oa.level + 0.35 + (d - oa.r) * 0.06;
       if (d < oa.r + 4) h = bowl; else h = Math.min(h, bowl);
     }
-    if (nr.seg < 0) return h;
+    if (nr.seg < 0 || nr.w === 0) return h;            // no channel nearer than an oasis pool
     // every valley near the point (the lowest wins: two valleys meeting stay continuous)
     let low = h;
     scan(x, z, (o2, d, t) => {

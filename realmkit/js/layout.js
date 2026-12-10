@@ -153,7 +153,7 @@ export function layoutRealm(brief0, seed) {
     if (A.wall && B.wall) { pr.passes = []; continue; }
     const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
     const tx = -dz / L, tz = dx / L;          // along the border
-    const n = (A.wall || B.wall) ? (r() < 0.5 ? 1 : 0) : 1 + (r() < 0.45 ? 1 : 0);
+    const n = (A.wall || B.wall) ? 0 : 1 + (r() < 0.45 ? 1 : 0);      // the edge walls are not crossed
     pr.passes = [];
     for (let k = 0; k < n; k++) { const off = (n === 1 ? (r() - 0.5) * 0.5 : (k ? 0.35 : -0.35) + (r() - 0.5) * 0.15) * L; pr.passes.push({ x: mx + tx * off, z: mz + tz * off, r: 1400 + r() * 600, depth: 0.72 + r() * 0.12 }); }
   }

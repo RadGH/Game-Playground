@@ -178,3 +178,66 @@ test('piers and arches follow the span; the wide road is two carts wide with foo
     assert.deepEqual(far.deck, full.deck, `${kind}: lod 1 keeps the deck`);
   }
 });
+
+// ---- walked deck = drawn deck, for a walker (2026-12-09, Deepmark D10: "long-trestle / flat-timber bridges block
+// walking"). A walker that measured every collider against the ground met the abutments (flat-timber, flat-stone,
+// long-trestle, covered) and the pile rows (long-trestle) as walls straight across the deck. Every box under the deck is
+// now marked `under: true` and bodyMeets(box, footY) is the one rule. Walk every kind, several spans and road widths,
+// built both ways (a → b and b → a), along the centre and both edges every 0.5 m at the deck's own height: no collider
+// meets the body by the height rule, and none that a 2D walker keeps (everything but `under`) stands on the deck.
+import { bodyMeets } from '../js/bridges.js';
+const inBoxPad = (b, x, z, pad) => {
+  const c = Math.cos(b.yaw), s = Math.sin(b.yaw), ox = x - b.at[0], oz = z - b.at[1];
+  return Math.abs(ox * c - oz * s) <= b.w / 2 + pad && Math.abs(ox * s + oz * c) <= b.d / 2 + pad;
+};
+/** Walk a described bridge's deck: → [{ what, at, box }] (empty = a body crosses it, both ways, centre and edges). */
+export function deckWalkIssues(d, { radius = 0.3, rule = 'height' } = {}) {
+  const out = [], D = d.deck, W = d.width;
+  const e = W / 2 - radius - 0.6;                                                        // inside a parapet
+  const lats = e < 0.4 ? [0] : [0, e, -e];
+  for (const dir of [1, -1]) {
+    const pts = dir > 0 ? D : D.slice().reverse();
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i], L = Math.hypot(q[0] - p[0], q[2] - p[2]);
+      if (L < 1e-6) continue;
+      const ux = (q[0] - p[0]) / L, uz = (q[2] - p[2]) / L;
+      for (let s = 0; s < L; s += 0.5) for (const lat of lats) {
+        const x = p[0] + ux * s + uz * lat, z = p[2] + uz * s - ux * lat, y = p[1] + (q[1] - p[1]) * s / L;
+        const hit = d.boxes.find(b => inBoxPad(b, x, z, radius) && (rule === 'height' ? bodyMeets(b, y)
+          : rule === '2d' ? !b.under && (b.y1 - b.y0) > 0.25 && b.y0 < y + 1.8 && b.y1 > y + 0.3
+          : (b.y1 - b.y0) > 0.25 && b.y0 < 1.8));                                         // 'old': the D9 walker
+        if (hit) { out.push({ what: 'collider on the deck', dir, at: [+x.toFixed(2), +z.toFixed(2)], box: hit.kind }); break; }
+      }
+    }
+  }
+  return out;
+}
+
+test('walked deck = drawn deck: every kind, spans 6-60 m, road widths, built both ways — nothing stops a body on the deck', () => {
+  let walked = 0;
+  for (const kind of BRIDGE_KIND_IDS) for (const L of [6, 14, 28, 44, 60]) for (const width of [undefined, 4.2, 6]) for (const flip of [false, true]) {
+    if ((kind === 'stepping' || kind === 'ford' || kind === 'footbridge' || kind === 'culvert' || kind === 'humpback' || kind === 'drawbridge') && L > 28) continue;
+    if (kind === 'wide-road' && width && width < 5) continue;
+    if ((kind === 'footbridge' || kind === 'stepping') && width) continue;                        // their width is their own
+    const A = [3, -2], B = [3 + L * 0.8, -2 + L * 0.6];
+    const b = { a: flip ? B : A, b: flip ? A : B, ya: 1.2, yb: 1.2 + (flip ? -1 : 1) * L * 0.02, base: -2.2, water: -0.4, kind, width };
+    const d = describeBridge(b, S);
+    for (const rule of ['height', '2d']) {
+      const issues = deckWalkIssues(d, { rule });
+      assert.deepEqual(issues, [], `${kind} ${L} m width ${width ?? 'own'}${flip ? ' (b → a)' : ''}, ${rule} walker: ${JSON.stringify(issues.slice(0, 3))}`);
+    }
+    walked++;
+  }
+  assert.ok(walked > 100, `bridges walked: ${walked}`);
+});
+
+test('the deck walk catches the old walker: abutments and pile rows read against the ground wall off long-trestle / flat-timber', () => {
+  for (const kind of ['long-trestle', 'flat-timber', 'flat-stone']) {
+    const d = describeBridge({ a: [0, 0], b: [30, 0], y: 0.1, base: -1.3, kind, width: 4.2 }, S);
+    assert.ok(deckWalkIssues(d, { rule: 'old' }).length > 0, `${kind}: the old rule finds a wall`);
+    assert.ok(d.boxes.some(b => b.under), `${kind}: boxes under the deck are marked`);
+    // a body on the ground UNDER the deck still meets them (piles and abutments are solid down there)
+    const low = d.boxes.filter(b => b.under);
+    assert.ok(low.some(b => bodyMeets(b, b.y0)), `${kind}: a pile / abutment still blocks at its own foot`);
+  }
+});

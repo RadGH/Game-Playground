@@ -52,6 +52,14 @@ town.bridges;                          // [{ deck: [[x,y,z]…], width, length }
 town.dispose();                        // frees the geometry
 ```
 
+**Walking over a bridge (2026-12-09, Deepmark D10):** every collider under a deck (abutments, piers, pile rows, bents)
+carries `under: true`; `bodyMeets(box, footY)` (`js/bridges.js`) is the one rule — a box meets a body only if its top is
+more than a step above the feet and its bottom under the head; on a deck the feet are at the deck line's height. A 2D
+walker skips `under` boxes on deck cells and keeps them everywhere else (Deepmark `js/rules/townwalk.js`). Before, a walker
+that read boxes against the ground met the flat-timber / flat-stone / long-trestle / covered abutments and the long
+trestle's pile rows as walls across the deck. `tests/bridges.test.mjs` walks every kind (spans 6-60 m, three widths, built
+both ways) along the centre and both lanes every 0.5 m by the height rule and the 2D rule, and proves the old rule fails.
+
 Shortcuts: `hk.house(spec)`, `hk.street(spec)`, `hk.bridge(spec)`; `hk.names()` lists every culture, style, roof, prop,
 trade and landmark name. **No three.js (a server, a bot, a test):** `describeLayout(desc, styles, { groundAt })` from
 `js/layout.js` gives the same houses, parts and boxes as plain data — so the server's colliders are exactly what the

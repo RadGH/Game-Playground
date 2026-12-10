@@ -7,7 +7,9 @@
 //   L.houses   [{ house, ctx, parts, look, smoke }]       house frame parts (js/build.js places them by house.at / facing)
 //   L.world    [parts]                                    fences, props, lanes, bridges — world frame
 //   L.boxes    [{ kind, id?, at:[x,z], w, d, yaw, y0, y1 }]  oriented boxes: w across the box's own x, d along its z,
-//                                                         turned by yaw about +y (the same turn as a house's facing)
+//                                                         turned by yaw about +y (the same turn as a house's facing);
+//                                                         `under: true` = under a bridge deck (walkers on the deck pass
+//                                                         over it: js/bridges.js bodyMeets)
 //   L.bridges  [{ deck:[[x,y,z]…], width, length }]       the walked centre line of each bridge
 //   L.markets  [{ id, at, size, yaw, centre, stalls, shops }] each market square (for a game: where to put its traders)
 //

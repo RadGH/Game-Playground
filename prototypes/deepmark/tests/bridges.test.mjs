@@ -104,3 +104,71 @@ test('the check catches the old, broken Millbridge (#285): a street 1.5 m short 
   assert.ok(what.includes('deck end not level with the road'), JSON.stringify(issues));
   assert.ok(what.includes('road in the water off a bridge'), JSON.stringify(issues));
 });
+
+// ---- round D10: walk every bridge (House Kit: "long-trestle / flat-timber decks are not walked"). The walker read the
+// abutments and pile rows under those decks as walls across them. Now each box under a deck carries `under` (House Kit
+// js/bridges.js) and the walk skips it on the deck. For every place, every seed and EVERY House Kit bridge kind laid in
+// over each zone's brook: a hero steps across the deck both ways every 0.5 m along the centre and both edges with the
+// game's own settle, never stops, and stands at the drawn deck's height.
+import { createTownWalk } from '../js/rules/townwalk.js';
+import { BRIDGE_KIND_IDS } from '../../../housekit/js/bridge-data.js';
+
+/** Step a walk across each deck: → [{ what, bridge, lane, dir, at }] ([] = every deck crossed both ways, at its height). */
+export function deckWalkIssues(walk, bridges, { step = 0.5 } = {}) {
+  const out = [];
+  for (const [bi, b] of bridges.entries()) {
+    const a = b.deck[0], c = b.deck.at(-1), L = Math.hypot(c[0] - a[0], c[2] - a[2]), ux = (c[0] - a[0]) / L, uz = (c[2] - a[2]) / L;
+    const e = b.width / 2 - 1.1, lanes = e > 0.3 ? [0, e, -e] : [0];
+    for (const lat of lanes) for (const dir of [1, -1]) {
+      const P = s => ({ x: a[0] + ux * s + uz * lat, z: a[2] + uz * s - ux * lat });
+      const s0 = dir > 0 ? -1.5 : L + 1.5, s1 = dir > 0 ? L + 1.5 : -1.5;
+      let at = walk.standAt(P(s0).x, P(s0).z), stuck = null;
+      for (let s = s0 + dir * step; dir > 0 ? s <= s1 : s >= s1; s += dir * step) {
+        const want = P(s), got = walk.settle(at, want);
+        if (Math.hypot(got.x - want.x, got.z - want.z) > 0.05) { stuck = want; break; }
+        at = got;
+        const dk = walk.deckAt(at.x, at.z);
+        if (s > 0.6 && s < L - 0.6 && dk == null) { out.push({ what: 'off the deck mid-bridge', bridge: bi, lane: +lat.toFixed(2), dir, at: [+at.x.toFixed(2), +at.z.toFixed(2)] }); break; }
+        if (dk != null && Math.abs(walk.y(at.x, at.z) - dk) > 1e-6) out.push({ what: 'walked height is not the deck', bridge: bi, at: [at.x, at.z] });
+      }
+      if (stuck) out.push({ what: 'stopped on the bridge', bridge: bi, lane: +lat.toFixed(2), dir, at: [+stuck.x.toFixed(2), +stuck.z.toFixed(2)] });
+    }
+  }
+  return out;
+}
+
+const walkOf = (P, circles) => createTownWalk({ bounds: P.walkBounds, boxes: P.layout.boxes, circles, groundAt: P.groundAt, water: P.wet, decks: P.layout.bridges });
+
+test('round D10: every bridge of every place is walked both ways, centre and edges, every 0.5 m — Millbridge, Stonecross, every zone (5 seeds)', () => {
+  let n = 0;
+  for (const id of ['millbridge', 'stonecross']) for (const seed of SEEDS) {
+    const P = planTown(TOWN, seed, STYLES, { id });
+    const issues = deckWalkIssues(walkOf(P, P.biome.colliders), P.layout.bridges);
+    assert.deepEqual(issues, [], `${id} seed ${seed}: ${JSON.stringify(issues.slice(0, 3))}`); n += P.layout.bridges.length;
+  }
+  for (const id of ZONES) for (const seed of SEEDS) {
+    const F = planFields(FIELDS, D, id, seed, STYLES, { open: Object.fromEntries(ZONES.map(z => [z, true])) });
+    const issues = deckWalkIssues(walkOf(F, [...F.biome.colliders, ...F.wood.colliders]), F.layout.bridges);
+    assert.deepEqual(issues, [], `${id} seed ${seed}: ${JSON.stringify(issues.slice(0, 3))}`); n += F.layout.bridges.length;
+  }
+  assert.ok(n >= 25, `bridges walked: ${n}`);
+});
+
+test('round D10: every House Kit bridge kind laid over each brook is walked (long-trestle and flat-timber included), and the old walker failed them', () => {
+  const zones = ZONES.filter(id => FIELDS[id].bridge);
+  let n = 0;
+  for (const kind of BRIDGE_KIND_IDS.filter(k => k !== 'drawbridge' && k !== 'wide-road')) for (const id of zones) {   // (a two-cart road bridge is never laid on a 4 m lane)
+    const data = structuredClone(FIELDS); data[id].bridge.kind = kind;
+    const F = planFields(data, D, id, 7, STYLES, { open: Object.fromEntries(ZONES.map(z => [z, true])) });
+    const issues = deckWalkIssues(walkOf(F, [...F.biome.colliders, ...F.wood.colliders]), F.layout.bridges);
+    assert.deepEqual(issues, [], `${kind} in ${id}: ${JSON.stringify(issues.slice(0, 3))}`); n++;
+  }
+  assert.ok(n >= 30, `kinds × zones: ${n}`);
+  // the D9 walk (boxes read against the ground, `under` ignored) is stopped on both new kinds
+  for (const kind of ['long-trestle', 'flat-timber']) {
+    const data = structuredClone(FIELDS); data.reedwater.bridge.kind = kind;
+    const F = planFields(data, D, 'reedwater', 7, STYLES, { open: {} });
+    const old = createTownWalk({ bounds: F.walkBounds, boxes: F.layout.boxes.map(({ under, ...b }) => b), circles: [...F.biome.colliders, ...F.wood.colliders], groundAt: F.groundAt, water: F.wet, decks: F.layout.bridges });
+    assert.ok(deckWalkIssues(old, F.layout.bridges).some(i => i.what === 'stopped on the bridge'), `${kind}: the old walk is caught`);
+  }
+});

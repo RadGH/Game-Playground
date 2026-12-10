@@ -340,11 +340,11 @@ function frame(t) {
   }
 }
 // ---------------------------------------------------------------- lag reports (Look tab + a toast after a long freeze)
-// Posted like the guest page's feedback: games.radgh.com /api/report/general, page 'realmkit', kind 'lag'; no account needed.
+// Posted to games.radgh.com /api/report/realmkit (realmkit is in the API's REPORT_GAMES since 2026-12-10), kind 'lag'; no account needed.
 const lagView = () => ({ view: ctl.mode, at: [Math.round(camera.position.x), Math.round(camera.position.y), Math.round(camera.position.z)], seed: realm.seed ?? params.get('seed'), size: realm.size, quality, ua: navigator.userAgent, screen: [innerWidth, innerHeight], from: location.pathname + location.search });
 async function sendLag(text) {
   const body = { page: 'realmkit', kind: 'lag', text: text || '(lag report)', state: lagView(), ...lag.report() };
-  try { const r = await account.call('/report/general', { method: 'POST', body }); window.realmkit.lagSent = { id: r?.id ?? null, body }; return true; }
+  try { const r = await account.call('/report/realmkit', { method: 'POST', body }); window.realmkit.lagSent = { id: r?.id ?? null, body }; return true; }
   catch (x) { window.realmkit.lagSent = { error: x?.message || String(x), body }; return false; }
 }
 function drawLagSummary() {

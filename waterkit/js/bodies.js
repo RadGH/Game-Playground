@@ -106,10 +106,30 @@ function riverBody(o) {
   const surfFn = typeof o.surface === 'function' ? o.surface : null;
   // the place along the river is a soft blend of the nearest segments' (on the inside of a bend two segments are
   // nearly as near, and taking only the nearest would put a crease in the surface there)
+  // the segments by cell (Realm Kit 12-10: a ribbon's rows each asked every segment of the river — 1.9 km of river
+  // was a 300 ms build). Every segment within C of a point is in the 3 × 3 cells round it, so when the nearest one is
+  // closer than C − 3 (every candidate the blend uses lies within best + 3) the answer is the full scan's, exactly;
+  // farther away (the mirror asking from across the map) it falls back to the full scan.
+  const C = Math.max(24, maxW / 2 + margin + 8), cells = new Map(), key = (i, j) => (i + 32768) * 65536 + (j + 32768);
+  segs.forEach((s, k) => {
+    const xa = Math.min(s.x0, s.x0 + s.dx * s.l), xb = Math.max(s.x0, s.x0 + s.dx * s.l), za = Math.min(s.z0, s.z0 + s.dz * s.l), zb = Math.max(s.z0, s.z0 + s.dz * s.l);
+    for (let j = Math.floor(za / C); j <= Math.floor(zb / C); j++) for (let i = Math.floor(xa / C); i <= Math.floor(xb / C); i++) { const c = key(i, j); if (!cells.has(c)) cells.set(c, []); cells.get(c).push(k); }
+  });
+  const seen = new Int32Array(segs.length).fill(-1); let stamp = 0;
+  const local = (x, z) => {
+    const i0 = Math.floor(x / C), j0 = Math.floor(z / C), out = []; stamp++;
+    for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { const L2 = cells.get(key(i, j)); if (L2) for (const k of L2) if (seen[k] !== stamp) { seen[k] = stamp; out.push(k); } }
+    return out.sort((a, b) => a - b).map(k => segs[k]);           // in path order, as the full scan meets them
+  };
   const near = (x, z) => {
-    let best = Infinity, g = segs[0], t = 0;
+    const r = nearIn(local(x, z), x, z);
+    return r && r.d <= C - 3 ? r : nearIn(segs, x, z);
+  };
+  const nearIn = (list, x, z) => {
+    if (!list.length) return null;
+    let best = Infinity, g = list[0], t = 0;
     const cand = [];
-    for (const s of segs) {
+    for (const s of list) {
       const u = clamp((x - s.x0) * s.dx + (z - s.z0) * s.dz, 0, s.l), d = Math.hypot(x - s.x0 - s.dx * u, z - s.z0 - s.dz * u);
       if (u > 1e-6 && u < s.l - 1e-6) cand.push([d, lerp(s.f0, s.f1, u / s.l)]);   // only segments the point lies beside
       if (d < best) { best = d; g = s; t = u / s.l; }

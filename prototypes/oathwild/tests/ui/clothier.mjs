@@ -74,13 +74,11 @@ for (const phone of [false, true]) {
     const after = await me(), wide = await sideways();
     await page.evaluate(() => window.app.openWindow('menu')); await page.waitForTimeout(200);
     for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }   // the menu, the clothier, the talk window
-    await page.evaluate(() => { const c = window.app.play?.cam; if (c?.setYaw) c.setYaw(0); }).catch(() => {});
     await page.waitForTimeout(2500);
-    await page.screenshot({ path: join(OUT, `${tag}-5-field.png`) });
     const field = await me();
     const ok = tabs.length >= 4 && tried.gold === 3000 && !tried.clothes.length && btnSeen && after.gold === 3000 - price && after.on && after.town?.id === after.clothes[0]
-      && /civ_/.test(field.worn) && wide <= 0;
-    lines.push(`${tag}: tabs ${tabs.join('/')}; tried on (gold ${tried.gold}, owned ${tried.clothes.length}); buy button on screen ${btnSeen}; bought ${after.clothes[0]} colour ${after.town?.colour || 'as made'} for ${price} (gold ${after.gold}); drawn ${/civ_/.test(field.worn)}; sideways ${wide}px → ${ok ? 'OK' : 'WRONG'}`);
+      && /civ_/.test(field.worn) && (!after.town?.colour || field.worn.includes(`_${after.town.colour}`)) && wide <= 0;
+    lines.push(`${tag}: tabs ${tabs.join('/')}; tried on (gold ${tried.gold}, owned ${tried.clothes.length}); buy button on screen ${btnSeen}; bought ${after.clothes[0]} colour ${after.town?.colour || 'as made'} for ${price} (gold ${after.gold}); drawn ${(field.worn.match(/civ_[a-z_]+/) || ['-'])[0]}; sideways ${wide}px → ${ok ? 'OK' : 'WRONG'}`);
     if (!ok) errors.push('the clothier did not work as expected');
   } catch (e) { errors.push('FAILED ' + e.message); await page.screenshot({ path: join(OUT, `${tag}-fail.png`) }).catch(() => {}); }
   lines.push(`${tag}: ${errors.length} console errors / failures`); for (const e of errors.slice(0, 8)) lines.push('   ' + e.slice(0, 300));

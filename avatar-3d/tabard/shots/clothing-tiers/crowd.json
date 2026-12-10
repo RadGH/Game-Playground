@@ -1,7 +1,7 @@
 {
- "meanMs": 17.64,
- "p95Ms": 20,
- "dressS": 9.1,
+ "meanMs": 17.43,
+ "p95Ms": 19.7,
+ "dressS": 8.7,
  "tiers": {
   "1": 12,
   "2": 12,
@@ -9,16 +9,16 @@
   "4": 12,
   "5": 12
  },
- "fps": 59.594755657268024,
+ "fps": 58.427411364449334,
  "characters": 60,
- "triangles": 714981,
- "draws": 703,
- "gpuTextures": 292,
+ "triangles": 720754,
+ "draws": 736,
+ "gpuTextures": 307,
  "shared": {
-  "paints": 56,
+  "paints": 58,
   "faces": 12,
   "users": 120
  },
- "dressMs": 9076.5,
+ "dressMs": 8712,
  "sharing": true
 }

@@ -25,6 +25,7 @@ import { sheetOf, attrTotals } from '../js/rules/sheet.js';
 import { profSources } from '../js/rules/proficiency.js';
 import { repairItem, repairPrice, enchant, disenchant, carriedWeight, mountDef } from '../js/rules/inventory.js';
 import { auraList } from '../js/rules/auras.js';
+import { buyClothes, clothierStock, keepWornClothes, allowedTown } from '../js/rules/clothier.js';
 import { finishCaster } from '../js/rules/casters.js';
 import { makeRng, hashStr } from '../js/rules/farhold.js';
 import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, looseObjects, escorts, storyStep, handInWords, history as questHistory } from '../js/world/quests.js';
@@ -162,6 +163,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     for (const it of [...Object.values(char.gear || {}), ...(char.bag || [])]) finishCaster(rules, it);
     // a hero saved on the old ranked trees (before 2026-11-26) moves onto the new ones: unknown nodes go, points back
     cleanNodes(rules, char);
+    keepWornClothes(rules.data.clothier, char);      // O21: civilian clothes worn before the clothier opened stay theirs
     const offAtJoin = dropUnwearable(rules, char);   // report #191: nothing worn without its training (an old save, a lost enchantment)
     const at = startPoint(char, arrive);
     char.where = { code: meta.code, region: region || null };
@@ -555,7 +557,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       // were paid. The list goes when the shop window closes ('shop-close'), you walk away (slowTick), you drop
       // (away) or you sell to someone else.
       case 'shop-close': P.sold = null; return;
-      case 'buy': case 'sell': case 'buyback': case 'repair': case 'horse': case 'train': {
+      case 'buy': case 'sell': case 'buyback': case 'repair': case 'horse': case 'train': case 'clothes': {
         const at = npcAt(book, ws, m.npc);
         if (!at || !near(u, at, TALK_METRES + 2)) return err(P, 'Walk closer.');
         const sv = servicesOf(book, ws, m.npc, ctxOf(P));
@@ -606,6 +608,14 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
           for (const g of list) { const r = repairItem(rules, c, g); if (!r.ok) { if (!paid) return err(P, r.why); break; } paid += r.price; }
           if (paid) say(P, `Repaired for ${paid} gold.`, 'gold');
           changed(P); return openService(P, m.npc, { kind: 'repair', npc: m.npc });
+        }
+        if (m.a === 'clothes') {   // O21: the clothier — buy an outfit (or put on one you own); looks only
+          const cl = sv.find(s => s.kind === 'clothier'); if (!cl) return err(P, 'No clothes for sale here.');
+          const r = buyClothes(rules.data.clothier, c, cl.vendors, m.outfit, { colour: m.colour || null });
+          if (!r.ok) return err(P, r.why);
+          const clean = cleanLook(c.look); if (clean) c.look = clean;
+          say(P, r.wore ? `You put on your ${r.name}.` : `You bought ${r.name} for ${r.price} gold and put it on. Switch back to your armour in Change your look or Settings.`, r.wore ? 'info' : 'gold');
+          P.meDirty = true; changed(P, { refresh: false }); return openService(P, m.npc, { kind: 'clothier', npc: m.npc, ...cl });
         }
         if (m.a === 'horse') {
           const st = sv.find(s => s.kind === 'stable'); if (!st) return err(P, 'No horses here.');
@@ -681,6 +691,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         // look); the saved Tabard preset follows. Gear is untouched: only looks travel in this act.
         const clean = cleanLook(m.look); if (!clean) return err(P, 'That look could not be read.');
         if (clean.body === 'female') clean.facialHair = { id: 'none' };
+        if (clean.town && !allowedTown(rules.data.clothier, c, clean.town)) { delete clean.town; delete clean.townOn; }   // O21: bought clothes only once bought
         c.look = clean;
         const pre = cleanPreset(m.preset);
         if (pre) c.preset = pre;
@@ -714,6 +725,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     }
     if (kind === 'repair') return win(P, { kind: 'repair', npc, name: book.npcs[npc]?.name, items: [...Object.values(c.gear || {}), ...(c.bag || [])].filter(Boolean).map(it => ({ id: it.id, price: repairPrice(rules, it) })).filter(x => x.price > 0) });
     if (kind === 'stable') return win(P, { kind: 'stable', npc, name: book.npcs[npc]?.name, price: Math.round(mountDef(rules).price * (open.priceMult || 1)), owned: !!c.horse, discount: open.priceMult ? 1 - open.priceMult : 0 });
+    if (kind === 'clothier') return win(P, { kind: 'clothier', npc, name: book.npcs[npc]?.name, stock: clothierStock(rules.data.clothier, open.vendors || []), owned: c.clothes || [], tiers: rules.data.clothier.tiers });
     if (kind === 'mirror') return win(P, { kind: 'wardrobe', npc, name: book.npcs[npc]?.name });   // P2a: change your look
     if (kind === 'trainer') return win(P, { kind: 'trainer', npc, name: book.npcs[npc]?.name, classes: open.classes || [] });
     if (kind === 'respec') return win(P, { kind: 'respec', npc, prices: { points: respecPrice(rules, c, 'points'), full: respecPrice(rules, c, 'full') } });

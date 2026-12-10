@@ -11901,8 +11901,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_shift_shoes": {
    "slot": "feet",
@@ -11916,8 +11915,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_shift_dress_oat": {
    "slot": "chest",
@@ -11948,8 +11946,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_shift_dress",
-   "colour": "oat",
-   "wip": true
+   "colour": "oat"
   },
   "civ_shift_shoes_oat": {
    "slot": "feet",
@@ -11965,8 +11962,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_shift_shoes",
-   "colour": "oat",
-   "wip": true
+   "colour": "oat"
   },
   "civ_shift_dress_brown": {
    "slot": "chest",
@@ -11997,8 +11993,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_shift_dress",
-   "colour": "brown",
-   "wip": true
+   "colour": "brown"
   },
   "civ_shift_shoes_brown": {
    "slot": "feet",
@@ -12014,8 +12009,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_shift_shoes",
-   "colour": "brown",
-   "wip": true
+   "colour": "brown"
   },
   "civ_shift_dress_slate": {
    "slot": "chest",
@@ -12046,8 +12040,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_shift_dress",
-   "colour": "slate",
-   "wip": true
+   "colour": "slate"
   },
   "civ_shift_shoes_slate": {
    "slot": "feet",
@@ -12063,8 +12056,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_shift_shoes",
-   "colour": "slate",
-   "wip": true
+   "colour": "slate"
   },
   "civ_sackcloth_tunic": {
    "slot": "chest",
@@ -12693,8 +12685,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_wooldress_shoes": {
    "slot": "feet",
@@ -12708,8 +12699,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_wooldress_navy": {
    "slot": "chest",
@@ -12740,8 +12730,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_wooldress",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_wooldress_shoes_navy": {
    "slot": "feet",
@@ -12757,8 +12746,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_wooldress_shoes",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_wooldress_forest": {
    "slot": "chest",
@@ -12789,8 +12777,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_wooldress",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_wooldress_shoes_forest": {
    "slot": "feet",
@@ -12806,8 +12793,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_wooldress_shoes",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_wooldress_mustard": {
    "slot": "chest",
@@ -12838,8 +12824,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_wooldress",
-   "colour": "mustard",
-   "wip": true
+   "colour": "mustard"
   },
   "civ_wooldress_shoes_mustard": {
    "slot": "feet",
@@ -12855,8 +12840,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_wooldress_shoes",
-   "colour": "mustard",
-   "wip": true
+   "colour": "mustard"
   },
   "civ_finecoat": {
    "slot": "chest",
@@ -12873,8 +12857,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_finecoat_breeches": {
    "slot": "legs",
@@ -12891,8 +12874,7 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_buckle_shoes": {
    "slot": "feet",
@@ -12906,8 +12888,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_finecoat_navy": {
    "slot": "chest",
@@ -12926,8 +12907,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finecoat",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_finecoat_breeches_navy": {
    "slot": "legs",
@@ -12946,8 +12926,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finecoat_breeches",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_buckle_shoes_navy": {
    "slot": "feet",
@@ -12963,8 +12942,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_buckle_shoes",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_finecoat_forest": {
    "slot": "chest",
@@ -12983,8 +12961,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finecoat",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_finecoat_breeches_forest": {
    "slot": "legs",
@@ -13003,8 +12980,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finecoat_breeches",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_buckle_shoes_forest": {
    "slot": "feet",
@@ -13020,8 +12996,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_buckle_shoes",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_finecoat_charcoal": {
    "slot": "chest",
@@ -13040,8 +13015,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finecoat",
-   "colour": "charcoal",
-   "wip": true
+   "colour": "charcoal"
   },
   "civ_finecoat_breeches_charcoal": {
    "slot": "legs",
@@ -13060,8 +13034,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finecoat_breeches",
-   "colour": "charcoal",
-   "wip": true
+   "colour": "charcoal"
   },
   "civ_buckle_shoes_charcoal": {
    "slot": "feet",
@@ -13077,8 +13050,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_buckle_shoes",
-   "colour": "charcoal",
-   "wip": true
+   "colour": "charcoal"
   },
   "civ_embroidered": {
    "slot": "chest",
@@ -13095,8 +13067,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_embroidered_breeches": {
    "slot": "legs",
@@ -13106,8 +13077,7 @@
    "civil": true,
    "tier": 3,
    "value": 20,
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_riding_boots": {
    "slot": "feet",
@@ -13118,8 +13088,7 @@
    "tier": 3,
    "value": 14,
    "tall": true,
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_embroidered_navy": {
    "slot": "chest",
@@ -13138,8 +13107,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_embroidered",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_embroidered_breeches_navy": {
    "slot": "legs",
@@ -13151,8 +13119,7 @@
    "value": 20,
    "round": "civil-2026-12-08",
    "reskinOf": "civ_embroidered_breeches",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_riding_boots_navy": {
    "slot": "feet",
@@ -13165,8 +13132,7 @@
    "tall": true,
    "round": "civil-2026-12-08",
    "reskinOf": "civ_riding_boots",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_embroidered_plum": {
    "slot": "chest",
@@ -13185,8 +13151,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_embroidered",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_embroidered_breeches_plum": {
    "slot": "legs",
@@ -13198,8 +13163,7 @@
    "value": 20,
    "round": "civil-2026-12-08",
    "reskinOf": "civ_embroidered_breeches",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_riding_boots_plum": {
    "slot": "feet",
@@ -13212,8 +13176,7 @@
    "tall": true,
    "round": "civil-2026-12-08",
    "reskinOf": "civ_riding_boots",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_embroidered_rust": {
    "slot": "chest",
@@ -13232,8 +13195,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_embroidered",
-   "colour": "rust",
-   "wip": true
+   "colour": "rust"
   },
   "civ_embroidered_breeches_rust": {
    "slot": "legs",
@@ -13245,8 +13207,7 @@
    "value": 20,
    "round": "civil-2026-12-08",
    "reskinOf": "civ_embroidered_breeches",
-   "colour": "rust",
-   "wip": true
+   "colour": "rust"
   },
   "civ_riding_boots_rust": {
    "slot": "feet",
@@ -13259,8 +13220,7 @@
    "tall": true,
    "round": "civil-2026-12-08",
    "reskinOf": "civ_riding_boots",
-   "colour": "rust",
-   "wip": true
+   "colour": "rust"
   },
   "civ_finegown": {
    "slot": "chest",
@@ -13289,8 +13249,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_finegown_shoes": {
    "slot": "feet",
@@ -13304,8 +13263,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_finegown_plum": {
    "slot": "chest",
@@ -13336,8 +13294,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finegown",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_finegown_shoes_plum": {
    "slot": "feet",
@@ -13353,8 +13310,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finegown_shoes",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_finegown_navy": {
    "slot": "chest",
@@ -13385,8 +13341,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finegown",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_finegown_shoes_navy": {
    "slot": "feet",
@@ -13402,8 +13357,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finegown_shoes",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_finegown_rust": {
    "slot": "chest",
@@ -13434,8 +13388,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finegown",
-   "colour": "rust",
-   "wip": true
+   "colour": "rust"
   },
   "civ_finegown_shoes_rust": {
    "slot": "feet",
@@ -13451,8 +13404,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_finegown_shoes",
-   "colour": "rust",
-   "wip": true
+   "colour": "rust"
   },
   "civ_brocade": {
    "slot": "chest",
@@ -13639,8 +13591,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_velvetcoat_hose": {
    "slot": "legs",
@@ -13657,8 +13608,7 @@
     "leg_lower_l",
     "leg_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_velvetcoat_shoes": {
    "slot": "feet",
@@ -13672,8 +13622,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_velvetcoat_red": {
    "slot": "chest",
@@ -13692,8 +13641,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat",
-   "colour": "red",
-   "wip": true
+   "colour": "red"
   },
   "civ_velvetcoat_hose_red": {
    "slot": "legs",
@@ -13712,8 +13660,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat_hose",
-   "colour": "red",
-   "wip": true
+   "colour": "red"
   },
   "civ_velvetcoat_shoes_red": {
    "slot": "feet",
@@ -13729,8 +13676,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat_shoes",
-   "colour": "red",
-   "wip": true
+   "colour": "red"
   },
   "civ_velvetcoat_forest": {
    "slot": "chest",
@@ -13749,8 +13695,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_velvetcoat_hose_forest": {
    "slot": "legs",
@@ -13769,8 +13714,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat_hose",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_velvetcoat_shoes_forest": {
    "slot": "feet",
@@ -13786,8 +13730,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat_shoes",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_velvetcoat_charcoal": {
    "slot": "chest",
@@ -13806,8 +13749,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat",
-   "colour": "charcoal",
-   "wip": true
+   "colour": "charcoal"
   },
   "civ_velvetcoat_hose_charcoal": {
    "slot": "legs",
@@ -13826,8 +13768,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat_hose",
-   "colour": "charcoal",
-   "wip": true
+   "colour": "charcoal"
   },
   "civ_velvetcoat_shoes_charcoal": {
    "slot": "feet",
@@ -13843,8 +13784,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetcoat_shoes",
-   "colour": "charcoal",
-   "wip": true
+   "colour": "charcoal"
   },
   "civ_velvetgown": {
    "slot": "chest",
@@ -13873,8 +13813,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_velvet_slippers": {
    "slot": "feet",
@@ -13888,8 +13827,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_velvetgown_navy": {
    "slot": "chest",
@@ -13920,8 +13858,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetgown",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_velvet_slippers_navy": {
    "slot": "feet",
@@ -13937,8 +13874,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvet_slippers",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_velvetgown_forest": {
    "slot": "chest",
@@ -13969,8 +13905,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetgown",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_velvet_slippers_forest": {
    "slot": "feet",
@@ -13986,8 +13921,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvet_slippers",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_velvetgown_plum": {
    "slot": "chest",
@@ -14018,8 +13952,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvetgown",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_velvet_slippers_plum": {
    "slot": "feet",
@@ -14035,8 +13968,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_velvet_slippers",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_silkdoublet": {
    "slot": "chest",
@@ -14405,8 +14337,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_silk_slippers": {
    "slot": "feet",
@@ -14420,8 +14351,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_silkgown_red": {
    "slot": "chest",
@@ -14452,8 +14382,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_silkgown",
-   "colour": "red",
-   "wip": true
+   "colour": "red"
   },
   "civ_silk_slippers_red": {
    "slot": "feet",
@@ -14469,8 +14398,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_silk_slippers",
-   "colour": "red",
-   "wip": true
+   "colour": "red"
   },
   "civ_silkgown_plum": {
    "slot": "chest",
@@ -14501,8 +14429,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_silkgown",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_silk_slippers_plum": {
    "slot": "feet",
@@ -14518,8 +14445,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_silk_slippers",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_silkgown_forest": {
    "slot": "chest",
@@ -14550,8 +14476,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_silkgown",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_silk_slippers_forest": {
    "slot": "feet",
@@ -14567,8 +14492,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_silk_slippers",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_staterobe": {
    "slot": "chest",
@@ -14597,8 +14521,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_state_slippers": {
    "slot": "feet",
@@ -14612,8 +14535,7 @@
     "foot_l",
     "foot_r"
    ],
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "civ_staterobe_navy": {
    "slot": "chest",
@@ -14644,8 +14566,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_staterobe",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_state_slippers_navy": {
    "slot": "feet",
@@ -14661,8 +14582,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_state_slippers",
-   "colour": "navy",
-   "wip": true
+   "colour": "navy"
   },
   "civ_staterobe_plum": {
    "slot": "chest",
@@ -14693,8 +14613,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_staterobe",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_state_slippers_plum": {
    "slot": "feet",
@@ -14710,8 +14629,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_state_slippers",
-   "colour": "plum",
-   "wip": true
+   "colour": "plum"
   },
   "civ_staterobe_forest": {
    "slot": "chest",
@@ -14742,8 +14660,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_staterobe",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "civ_state_slippers_forest": {
    "slot": "feet",
@@ -14759,8 +14676,7 @@
    ],
    "round": "civil-2026-12-08",
    "reskinOf": "civ_state_slippers",
-   "colour": "forest",
-   "wip": true
+   "colour": "forest"
   },
   "hat_civ_fine": {
    "slot": "head",
@@ -14814,8 +14730,7 @@
    "civil": true,
    "attach": "neck_civ_kerchief",
    "material": "cloth",
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "neck_civ_chain": {
    "slot": "neck",
@@ -14825,8 +14740,7 @@
    "civil": true,
    "attach": "neck_civ_chain",
    "material": "mail",
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "neck_civ_jewel": {
    "slot": "neck",
@@ -14836,8 +14750,7 @@
    "civil": true,
    "attach": "neck_civ_jewel",
    "material": "mail",
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "neck_civ_fur": {
    "slot": "neck",
@@ -14847,8 +14760,7 @@
    "civil": true,
    "attach": "neck_civ_fur",
    "material": "cloth",
-   "round": "civil-2026-12-08",
-   "wip": true
+   "round": "civil-2026-12-08"
   },
   "belt_civ_rope": {
    "slot": "belt",
@@ -17242,8 +17154,7 @@
     "civ_shift_shoes",
     "belt_civ_rope",
     "hat_town_headscarf"
-   ],
-   "wip": true
+   ]
   },
   "civ_sackcloth": {
    "name": "Sackcloth tunic",
@@ -17318,8 +17229,7 @@
     "civ_wooldress_shoes",
     "belt_farm_leather",
     "hat_town_headscarf"
-   ],
-   "wip": true
+   ]
   },
   "civ_finecoat": {
    "name": "Buttoned frock coat",
@@ -17339,8 +17249,7 @@
     "civ_buckle_shoes",
     "belt_civ_sash",
     "hat_civ_fine"
-   ],
-   "wip": true
+   ]
   },
   "civ_embroidered": {
    "name": "Embroidered shirt and waistcoat",
@@ -17360,8 +17269,7 @@
     "civ_riding_boots",
     "belt_farm_leather",
     "hat_town_felt"
-   ],
-   "wip": true
+   ]
   },
   "civ_finegown": {
    "name": "Embroidered gown",
@@ -17378,8 +17286,7 @@
     "civ_finegown_shoes",
     "belt_civ_sash",
     "hat_civ_fine"
-   ],
-   "wip": true
+   ]
   },
   "civ_brocade": {
    "name": "Brocade doublet",
@@ -17421,8 +17328,7 @@
     "belt_civ_gilt",
     "hat_civ_rich",
     "neck_civ_chain"
-   ],
-   "wip": true
+   ]
   },
   "civ_velvetgown": {
    "name": "Velvet gown",
@@ -17443,8 +17349,7 @@
     "hat_civ_rich",
     "neck_civ_chain",
     "cape_civ_court"
-   ],
-   "wip": true
+   ]
   },
   "civ_silkdoublet": {
    "name": "Gold-embroidered silk doublet",
@@ -17512,8 +17417,7 @@
     "hat_civ_splendid",
     "neck_civ_jewel",
     "cape_civ_ermine"
-   ],
-   "wip": true
+   ]
   },
   "civ_staterobe": {
    "name": "Fur-trimmed state robe",
@@ -17533,8 +17437,7 @@
     "civ_state_slippers",
     "hat_civ_splendid",
     "neck_civ_jewel"
-   ],
-   "wip": true
+   ]
   }
  }
 }

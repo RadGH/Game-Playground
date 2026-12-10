@@ -1421,6 +1421,22 @@ Run it AFTER `tools/trades-wardrobe.mjs` (that one now keeps the other rounds' o
    New recoloured capes / hats join the combo sweep (`tests/qa-combos.mjs` counts every back item): its per-class counts rise
    with them — compare the classes without the new items before rewriting the ceilings (`WRITE_CEIL=1`, a full run).
 4. **What is left** is in **`tools/o20-codex-queue.sh`** (paint with Codex → bake → colours → wip → sheets).
+5. **O21 (2026-12-10): the queue ran with Codex** — all 13 body paintings and the 4 neck pieces passed the alignment gate on the
+   FIRST try (scale off ≤ 0.8 % bodies, ≤ 2 % necks), every view dressed and the same outfit (looked at each). One miss:
+   the woman's state robe came back twice as a belted suit with a thin trim, unlike the man's open robe with wide fur
+   bands. Fix: a woman's own words — `paintFemale` in `civil-wardrobe.mjs` (→ outfits.json `female`, which paint.mjs reads
+   before `all`) naming what must be there (two wide fur bands from the neck to the ankles) AND what must not ("NO BELT,
+   NO SASH, NO BUCKLE"); the third try matched. Rule: when Codex draws one body differently twice, give that body its own
+   words with the missing parts named and the unwanted ones forbidden; do not just retry.
+   **Patterned gowns** (the sheets showed it, the numbers did not): a gown painted "skin-tight down the legs" with a busy
+   pattern baked into STREAKS on the robe skirt (it borrows each point's paint from the nearest leg point: crowns and gold
+   scrolls dragged sideways, the hands' skin at the hips, an open robe's fur spread into a white apron). Plain gowns are fine.
+   `tools/robe_paint.py` now rebuilds the skirt box of the outfits in its `GOWNS` table on every bake: the cloth from the
+   cleanest window of the painted upper arm, tiled at the skirt's texel size, the original's blurred light and shade, an
+   open robe's fur placket and fur hem drawn in the painting's own fur and gold, or the hem smoothed. A new patterned gown
+   joins `GOWNS`; then look at its robe box (`build/<body>_<outfit>_atlas.png`, regions.json geosets.robe) and the tier sheet.
+   Oathwild sells the finished outfits at its clothier (`prototypes/oathwild` README "The clothier"): re-run
+   `node prototypes/oathwild/tools/clothier-data.mjs` after `civil-wardrobe.mjs` clears a `wip`.
 Sheets: `node avatar-3d/tabard/tests/tiers-shots.mjs [ladder|lineup|colours|close|crowd|look]` → `shots/clothing-tiers/`.
 Tests: `tests/tiers.test.js` (tiers, values, extras, wealth dressing), the Clothing tiers case in `tests/tabard.spec.js`,
 Oathwild `tests/rules/town-clothes.test.mjs` (wardrobe by tier, body.wealth, clothierStock).

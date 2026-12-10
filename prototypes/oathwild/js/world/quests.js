@@ -496,6 +496,7 @@ export function servicesOf(book, ws, npcId, ctx = {}) {
 const SERVICE_TEXT = {
   shop: 'Show me what you sell.', trainer: 'Teach me.', stable: 'I need a horse.', respec: 'I want to change my path (respec).',
   travel: 'Travel to another shrine.', pact: 'About the pact...', repair: 'Mend my gear.', mirror: 'May I use the mirror upstairs?',
+  clothier: 'Show me your clothes.',
 };
 
 export function talkTo(book, ws, npcId, ctx = {}) {

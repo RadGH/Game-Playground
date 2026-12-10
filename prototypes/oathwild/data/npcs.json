@@ -63,7 +63,8 @@
       "lines": [
         { "flag": "perrin_fed", "say": ["Bless you. The little ones ate well this week."] },
         { "say": ["Three grandchildren and a loom. I manage."] }
-      ] },
+      ],
+      "services": [{ "kind": "clothier", "vendors": ["clothier", "tailor", "courtier"] }] },
     "stable_corwin": { "name": "Stable Master", "role": true, "place": "larkford", "at": [-217.6, 3.6], "body": { "kind": "tabard", "job": "stablemaster", "sex": "male", "age": "young", "outfit": "leather", "colour": "#7a4a2a", "fallback": "male" },
       "lines": [
         { "flag": "stable_friend", "say": ["Chestnut is home and happy. For you, the friend price, always."] },

@@ -5,7 +5,8 @@
 > short cape) and Splendid (silk, gold embroidery, fur, jewels). Every outfit and piece now has a tier and a value (loot,
 > vendor stock); townsfolk can be dressed by wealth (`dressFor({ wealth })`: a beggar Plain, a merchant Fine, a noble Rich or
 > Splendid). 16 new outfits, 4 hats, 4 neck pieces, 4 belts, 3 capes; the cheap image model painted part of them (US$2.93),
-> the rest is queued for Codex. Tab "Clothing tiers"; section "Civilian clothing tiers (O20)"; WORKFLOW §2aj.
+> Codex the rest (O21, 2026-12-10): every civilian outfit is finished on both bodies, so each tier has 3-5 outfits a body.
+> Oathwild's Weaver sells them (its README "The clothier"). Tab "Clothing tiers"; section "Civilian clothing tiers (O20)"; WORKFLOW §2aj.
 
 > **Capes over shoulder guards (2026-12-08, O19):** capes, cloaks and mantles now lie OVER shoulder guards instead of
 > cutting into them: the cloth is pushed out over each guard (never toward the body) and its rest shape is lifted over the
@@ -872,7 +873,7 @@ used as clothes or for npcs." Five tiers, each clearly richer than the last — 
   (`data/guides/civ_*.json`).
 - **Painted now (cheap fal image model, US$2.93 of a US$3 cap, tag `tabard-o20-paint`)**: on both bodies Homespun tunic,
   Dyed tunic, Brocade doublet, Silk doublet, Cloth-of-gold doublet + the 4 hats; on one body so far the Frock coat and the
-  Embroidered waistcoat (woman), the Velvet long coat and the State robe (man). **Queued for Codex (Dec 10)**:
+  Embroidered waistcoat (woman), the Velvet long coat and the State robe (man). **Painted by Codex 2026-12-10 (O21, all finished)** — was queued:
   `tools/o20-codex-queue.sh` — the other body of those four, the five gowns / dresses, the four neck pieces. Until then an
   outfit missing a body is `wip` (games and the tab skip it), so Rich and Splendid have 2 finished outfits a body today and
   4-5 after the queue.

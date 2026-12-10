@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-12-10-clothier",
+      "date": "2026-12-10",
+      "title": "The Weaver sells clothes",
+      "items": [
+        "The Weaver in Larkford now sells everyday clothes in five qualities, from Plain homespun to Splendid silk and cloth of gold. Ask her \"Show me your clothes.\"",
+        "Tap any outfit to try it on before you buy: your hero turns on a stage wearing it, and you can try its colours too. Buying puts it on straight away.",
+        "Clothes are only a look: your armour still counts and your weapons stay in your hands. Switch back to your armour in Change your look or Settings; the clothes you own wait in the wardrobe's Town clothes tab.",
+        "New paintings: a buttoned frock coat, an embroidered shirt and waistcoat, a velvet long coat, a fur-trimmed state robe, linen shifts, wool dresses and three gowns, so every quality has more to choose from."
+      ]
+    },
+    {
       "id": "2026-12-09-clothing-tiers",
       "date": "2026-12-09",
       "title": "Clothes from plain to splendid",

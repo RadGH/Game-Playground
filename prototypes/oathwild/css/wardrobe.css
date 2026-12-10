@@ -37,3 +37,28 @@
   .ow-wd-note { flex-basis: 100%; }
   .ow-wardrobe .ow-win-foot .ow-btn { flex: 1 1 0; min-width: 0; margin-left: 0; }
 }
+
+/* The clothier (js/client/ui/win-clothier.js, O21 2026-12-10): the wardrobe's stage + panel; quality tabs, the outfits of
+   the picked quality as big buttons (name + price or Yours / Wearing), colour chips under them. The buy button is in
+   the footer, so it never leaves the screen on a phone. */
+.ow-cl-look { font-style: italic; }
+.ow-cl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.ow-cl-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 64px; padding: 10px 12px; text-align: left;
+  border-radius: 10px; border: 1px solid var(--edge-soft); background: rgba(0, 0, 0, .24); color: var(--ink); cursor: pointer;
+  font: 600 15px var(--font-ui, inherit);
+}
+.ow-cl-item:hover, .ow-cl-item:focus-visible { border-color: var(--gold, #d9b45a); }
+.ow-cl-item.is-sel { border-color: var(--gold, #d9b45a); background: rgba(217, 180, 90, .16); box-shadow: inset 0 0 0 1px var(--gold, #d9b45a); }
+.ow-cl-name { line-height: 1.2; }
+.ow-cl-price, .ow-cl-tag { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 14px; color: var(--gold, #d9b45a); }
+.ow-cl-tag.ow-good { color: var(--good, #8fd18a); }
+.ow-cl-price.ow-bad, .ow-cl-why { color: var(--bad, #e07a6a); }
+.ow-cl-why { font-size: 12px; font-weight: 600; }
+.ow-cl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ow-clothier .ow-win-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 720px) {
+  .ow-cl-list { grid-template-columns: 1fr 1fr; }
+  .ow-cl-item { min-height: 56px; font-size: 14px; }
+  .ow-clothier .ow-win-foot .ow-btn { flex: 1 1 100%; }
+}

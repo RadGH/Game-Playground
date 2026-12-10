@@ -63,6 +63,7 @@ export const ACTS = {
   buy: [['npc', S, 64], ['item', S, 64]], sell: [['npc', S, 64], ['item', S, 64], ['items', A, 80]], repair: [['npc', S, 64], ['item', S, 64]],
   // buy back what you sold this visit, for what you were paid; the shop window closed (the buy-back list goes) — #175
   buyback: [['npc', S, 64], ['item', S, 64]], 'shop-close': [['npc', S, 64]],
+  clothes: [['npc', S, 64], ['outfit', S, 40], ['colour', S, 40]],   // O21: buy / put on clothes at the clothier
   horse: [['npc', S, 64]], respec: [['kind', S, 16]], enchant: [['item', S, 64], ['affix', S, 64]], disenchant: [['item', S, 64]],
   travel: [['shrine', S, 64]], goto: [['id', S, 64]], grave: [['id', S, 64]], home: [['shrine', S, 64]], respawn: [], train: [['npc', S, 64], ['cls', S, 32]],
   chat: [['text', S, 200]],

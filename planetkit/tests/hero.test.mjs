@@ -91,8 +91,8 @@ test('wading slows to a walk with arms out; deep water swims', () => {
 test('leans into turns, eased, and the same inputs give the same frames', () => {
   const st = heroState();
   const d = run(st, ground({ speed: 5, run: true, turn: 1.5 }), 1);
-  assert.ok(d.lean > 0.15 && d.lean <= 0.21, 'a left turn leans left (toward +x), capped');
-  assert.ok(run(heroState(), ground({ speed: 5, run: true, turn: -1.5 }), 1).lean < -0.15);
+  assert.ok(d.lean > 0.06 && d.lean <= 5 * Math.PI / 180 + 1e-9, 'a left turn leans left (toward +x), capped at 5°');
+  assert.ok(run(heroState(), ground({ speed: 5, run: true, turn: -1.5 }), 1).lean < -0.06);
   assert.ok(Math.abs(run(st, ground({ speed: 5, run: true, turn: 0 }), 1).lean) < 0.01, 'straightens up');
   const a = heroState(), b = heroState();
   const seq = [ground({ speed: 1 }), ground({ speed: 3, turn: 0.4 }), ground({ air: true, vy: 4, grounded: false }), ground({ speed: 2, swim: 0.4 })];

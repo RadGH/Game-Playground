@@ -70,8 +70,11 @@ for (const [name, go] of SHOTS) {
   if (only && !only.includes(name)) continue;
   await go(); await page.waitForTimeout(1200); await settle();
   const ms = await frameMs();
+  await page.evaluate(() => { const t = document.querySelector('#lag-toast'); if (t) t.hidden = true; });     // (the freeze toast: listed below instead)
   await page.screenshot({ path: `${OUT}${tag}-${name}.jpg`, type: 'jpeg', quality: 85 });
   console.log(name, 'frame', ms, 'ms');
 }
+const long = await page.evaluate(() => window.realmkit.lag ? window.realmkit.lag.stalls().filter(r => r.ms >= 500 && !r.gap).map(r => `${r.ms} ms (update ${r.update}, render ${r.render}, outside ${r.outside}, shaders ${r.programs}) ${r.notes.slice(0, 6).join(' · ')}`) : []);
+console.log('stalls over 0.5 s', long.length); for (const l of long) console.log('  ', l);
 console.log('errors', errs.length); for (const e of errs.slice(0, 10)) console.log('  ', e);
 await browser.close();

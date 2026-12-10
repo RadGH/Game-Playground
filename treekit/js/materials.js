@@ -15,6 +15,16 @@ import { loadFoliageAtlas, makeSurface } from '../../highdef-3d/js/kit/textures.
 import { tuftAtlas, tuftMaterials, softLeafShadow } from './tufts.js';
 import { cardAtlas } from './cards.js';
 import { applyTreeWind } from './wind.js';
+import { gradedTexture } from './graded.js';
+
+/** T1 (2026-12-10, owner: "no black … dark colours should still be colours"): the bark pictures and highdef-3d's leaf
+ *  atlas as graded copies (js/grade.js; highdef-3d's own page keeps its originals). */
+const BARK_GRADE = { pine: 'bark', oak: 'bark', birch: 'birch', dead: 'dead' };
+function gradedCopy(src, profile, opts) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  c.getContext('2d', { willReadFrequently: true }).drawImage(src, 0, 0);
+  const G = gradedTexture(c, profile, opts); G.update(); return G.texture;
+}
 
 /** A leaf card keeps the normal it was given on both faces (a clump lights like one soft ball — Thousandvale 2026-10-20). */
 function twoSidedLeaf(material, key = 'tk-leaf-2side') {
@@ -42,15 +52,16 @@ export function treeMaterials({ cheap = false, wind = null } = {}) {
 }
 
 async function make(cheap, wind) {
-  const atlas = await loadFoliageAtlas();
+  const atlas0 = await loadFoliageAtlas();
+  const atlas = { ...atlas0, texture: gradedCopy(atlas0.texture.image, 'leaf', { pad: 8, cell: 256 }) };
   const W = m => (wind ? applyTreeWind(m, wind) : m);
   const tuft = tuftMaterials(tuftAtlas(), { cheap, wind: m => W(m) });
   const barks = {};
   const barkFor = (pic = 'pine') => {
     if (!BARK_PICTURES.includes(pic)) pic = 'pine';
     if (barks[pic]) return barks[pic];
-    const bark = makeSurface('bark_' + pic, { size: 256, seed: 3 });
-    bark.map.wrapS = bark.map.wrapT = THREE.RepeatWrapping;
+    const bark0 = makeSurface('bark_' + pic, { size: 256, seed: 3 });
+    const bark = { map: gradedCopy(bark0.map.image, BARK_GRADE[pic] || 'bark', { pad: 0, wrap: true, anisotropy: 8 }) };
     return (barks[pic] = W(cheap
       ? new THREE.MeshLambertMaterial({ map: bark.map, vertexColors: true })
       : new THREE.MeshStandardMaterial({ map: bark.map, vertexColors: true, roughness: 0.95 })));

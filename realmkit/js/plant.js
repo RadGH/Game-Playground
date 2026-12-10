@@ -28,27 +28,36 @@ function pick(weights, u) {
   return Object.keys(weights)[0];
 }
 
+/** How wide a species' crown is for its height (Tree Kit crown.radius ÷ size.height; ~0.3 when not given). */
+const CROWN_SHARE = Object.fromEntries(Object.entries(TK.species).map(([id, sp]) => [id, sp.crown?.radius && sp.size?.height ? Math.min(0.6, sp.crown.radius / sp.size.height) : 0.3]));
+/** T1 (owner 2026-12-10: "big trees spawn too close to each other"): two trees stand at least this share of the sum of
+ *  their crown radii apart (crowns may touch and overlap a little, as in a real wood, but a giant never grows through
+ *  its neighbour). Bigger trees go in first; a smaller one stands only where no standing crown is too close. */
+export const CROWN_GAP = 0.55;
+export const crownRadius = (id, height) => (CROWN_SHARE[id] ?? 0.3) * height;
+const MAX_REACH = 2 * 0.6 * 50 * CROWN_GAP;               // the farthest two crowns can push each other apart (two 50 m giants)
+
 export function plantTile(realm, tx, tz, size = 128) {
   const so = realm.newSurfaceOut();
   const out = [], kinds = [], kindIx = new Map();
-  const n = Math.round(size / SPACING), seed = realm.seed | 0;
-  for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
-    const gi = Math.round(tx / SPACING) + a, gj = Math.round(tz / SPACING) + b;
+  const seed = realm.seed | 0;
+  // one candidate per 5.5 m cell, the same answer from any tile (so neighbours agree across a tile's edge)
+  function candidate(gi, gj) {
     const u1 = hash2(gi, gj, seed), u2 = hash2(gi, gj, seed + 1), u3 = hash2(gi, gj, seed + 2), u4 = hash2(gi, gj, seed + 3);
-    if (u1 > 0.6) continue;                                   // most cells hold nothing (max ~200 trees a hectare)
+    if (u1 > 0.6) return null;                                // most cells hold nothing (max ~200 trees a hectare)
     const x = (gi + 0.15 + 0.7 * u2) * SPACING, z = (gj + 0.15 + 0.7 * u3) * SPACING;
-    if (x < 0 || z < 0 || x > realm.size || z > realm.size) continue;
+    if (x < 0 || z < 0 || x > realm.size || z > realm.size) return null;
     const h = realm.heightAt(x, z, 4);
     const e = 1.5, hx = realm.heightAt(x + e, z, 4) - h, hz = realm.heightAt(x, z + e, 4) - h;
     const steep = 1 - 1 / Math.hypot(hx / e, 1, hz / e);
     realm.surfaceAt(x, z, h, steep, so);
-    if (so.trees <= 0 || so.water > h - 0.3 || steep > 0.3) continue;
+    if (so.trees <= 0 || so.water > h - 0.3 || steep > 0.3) return null;
     // chance by density: trees a hectare ÷ ~200 candidates a hectare
-    if (u1 / 0.6 > so.trees / 200) continue;
+    if (u1 / 0.6 > so.trees / 200) return null;
     const B = getBiome(so.biome), T = B.trees;
-    if (!T?.species || !Object.keys(T.species).length) continue;
+    if (!T?.species || !Object.keys(T.species).length) return null;
     const id = pick(T.species, u4);
-    const sp = TREE_SPECIES[id]; if (!sp) continue;
+    const sp = TREE_SPECIES[id]; if (!sp) return null;
     const u5 = hash2(gi, gj, seed + 4), u6 = hash2(gi, gj, seed + 5);
     let state = 'mature', mul = 1;
     if (T.sizes) { state = pick(T.sizes, u5); if (state === 'sapling' || state === 'young') mul = state === 'young' ? 0.6 : 0.3; else if (state === 'ancient') mul = 1.35; }
@@ -59,8 +68,32 @@ export function plantTile(realm, tx, tz, size = 128) {
     if (giant) state = 'ancient';
     const season = T.season || 'summer';
     const key = `${id}|${state === 'ancient' || state === 'young' ? 'mature' : state}|${season}`;
-    let k = kindIx.get(key); if (k === undefined) { k = kinds.length; kindIx.set(key, k); kinds.push(key); }
-    out.push(x, h, z, height, u2 * Math.PI * 2, k);
+    return { x, h, z, height, turn: u2 * Math.PI * 2, key, r: crownRadius(id, height), prio: height + 0.01 * u4, shrub: isShrub(id) };
+  }
+  // candidates over the tile and a margin as wide as the farthest two crowns can reach, then the spacing by crown size
+  const m = Math.ceil(MAX_REACH / SPACING), gi0 = Math.round(tx / SPACING), gj0 = Math.round(tz / SPACING), n = Math.round(size / SPACING);
+  const W = n + 2 * m, C = new Array(W * W).fill(null);
+  for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) C[b * W + a] = candidate(gi0 - m + a, gj0 - m + b);
+  // biggest first: a tree stands if no tree already standing is too close (a greedy Poisson-disk by crown size, run
+  // over the margin too, so two neighbouring tiles agree about the trees along their edge)
+  const order = [];
+  for (let k = 0; k < C.length; k++) if (C[k] && !C[k].shrub) order.push(k);
+  order.sort((p, q) => C[q].prio - C[p].prio);
+  const stand = new Uint8Array(C.length);
+  for (const k of order) {
+    const c = C[k], a = k % W, b = (k - a) / W, reach = Math.ceil((c.r + 0.6 * 50) * CROWN_GAP / SPACING) + 1;
+    let ok = true;
+    for (let db = -reach; db <= reach && ok; db++) for (let da = -reach; da <= reach; da++) {
+      const aa = a + da, bb = b + db; if (aa < 0 || bb < 0 || aa >= W || bb >= W) continue;
+      const kk = bb * W + aa; if (!stand[kk]) continue;
+      const o = C[kk]; if (Math.hypot(o.x - c.x, o.z - c.z) < (o.r + c.r) * CROWN_GAP) { ok = false; break; }
+    }
+    if (ok) stand[k] = 1;
+  }
+  for (let b = m; b < m + n; b++) for (let a = m; a < m + n; a++) {
+    const k = b * W + a, c = C[k]; if (!c || (!c.shrub && !stand[k])) continue;
+    let kk = kindIx.get(c.key); if (kk === undefined) { kk = kinds.length; kindIx.set(c.key, kk); kinds.push(c.key); }
+    out.push(c.x, c.h, c.z, c.height, c.turn, kk);
   }
   // the understory (S2b, owner: "no grass, bushes, or rocks"): each biome's shrubs per hectare, on a 4 m lattice of
   // candidates, never on water, rock, snow or steep ground; drawn near only (js/trees3d.js keeps them off the far cards)

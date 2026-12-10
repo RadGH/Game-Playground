@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { LEAVES } from './species.js';
 import { paintCard } from './leafpaint.js';
-import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
+import { gradedTexture } from './graded.js';             // T1: no black, lifted, colour padded into the transparent edges
 
 export const CARD_KINDS = Object.freeze(Object.keys(LEAVES.cards));
 const COLS = 8, CELL = 256;
@@ -17,9 +17,8 @@ let cache = null;
 export function cardAtlas() {
   if (cache) return cache;
   const rows = CARD_KINDS.length;
-  const cv = document.createElement('canvas'); cv.width = COLS * CELL; cv.height = rows * CELL;
-  const texture = new THREE.CanvasTexture(cv);
-  texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4; texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter; markPainted(texture);
+  const cv = document.createElement('canvas'); cv.width = COLS * CELL; cv.height = rows * CELL; cv.getContext('2d', { willReadFrequently: true });
+  const GT = gradedTexture(cv, 'leaf', { pad: 8, cell: CELL }), texture = GT.texture;
   const painted = new Set(), pad = 3 / CELL;
   const cell = (kind, look = 0) => {
     const row = Math.max(0, CARD_KINDS.indexOf(kind)), spec = LEAVES.cards[CARD_KINDS[row]];
@@ -28,7 +27,7 @@ export function cardAtlas() {
       painted.add(row);
       const g = cv.getContext('2d');
       for (let k = 0; k < n; k++) paintCard(g, k * CELL, row * CELL, CELL, spec, k);
-      texture.needsUpdate = true;
+      GT.update([0, row * CELL, n * CELL, CELL]);
     }
     return { u0: (col + pad) / COLS, u1: (col + 1 - pad) / COLS, v0: 1 - (row + 1 - pad) / rows, v1: 1 - (row + pad) / rows };
   };

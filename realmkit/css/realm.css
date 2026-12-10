@@ -88,3 +88,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rk-toast button { flex: 1 1 0; }
 .rk-toast button { min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--rk-line); background: transparent; color: var(--rk-ink); }
 .rk-toast button[data-send] { background: var(--rk-accent); border-color: var(--rk-accent); color: #1c1408; font-weight: 600; }
+.rk-toast[hidden] { display: none; }

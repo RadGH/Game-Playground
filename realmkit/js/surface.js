@@ -50,10 +50,11 @@ export function createSurface(realm) {
   const nz = makeNoise(subSeed(realm.seed, 'surface'));
   const pw = { n: 0, prov: new Array(4), w: new Float64Array(4) };
   const tmp = new Float32Array(8);
-  const g = water.grid;
+  // W1: the lakes and the sea per WORLD grid cell (16 m at 32 km): the water fills exactly the basin the ground draws
+  const g = realm.world ? { n: realm.world.N, cell: realm.world.cell, sea: realm.world.sea, lake: realm.world.lake } : water.grid;
   const seaNear = (x, z) => {
     const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
-    if (i < 0 || j < 0 || i >= g.n || j >= g.n) return L.brief.edges && isSeaSide(L, x, z);
+    if (i < 0 || j < 0 || i >= g.n || j >= g.n) return true;          // past the realm's edge, low ground is the sea
     for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); if (g.sea[jj * g.n + ii]) return true; }
     return false;
   };
@@ -144,9 +145,5 @@ export function createSurface(realm) {
     out.water = water0;
     return out;
   };
-}
-function isSeaSide(L, x, z) {
-  const S = L.size, E = L.brief.edges;
-  return (x < 0 && E.west === 'sea') || (x > S && E.east === 'sea') || (z < 0 && E.north === 'sea') || (z > S && E.south === 'sea');
 }
 export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, biome: '', prov: '', trees: 0 });

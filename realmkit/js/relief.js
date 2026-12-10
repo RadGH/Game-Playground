@@ -180,9 +180,16 @@ const KINDS = {
     return h;
   },
 };
+// W1: the whole relief at one detail (the world grid and the far view past the edge) in one pass — the same as
+// 'macro' (cut = lo) + 'fine' (lo, cut = lo), without working the ridged octaves out twice
+const WHOLE = {
+  hills(P, N, x, z, lo) { const R = P.relief; return R.amp * (0.6 * band(N.a, x, z, R.wave, lo, 1e9) + 0.9 * (ridgedBand(N.c, x, z, R.wave * 1.3, lo, 1e9, 11, 1.9, 0.43, 0, 1, true) - 0.25)) + R.fine * band(N.b, x, z, 48, lo, 1e9, 0.55, 4); },
+  alpine(P, N, x, z, lo) { const R = P.relief; return R.amp * (ridgedBand(N.a, x, z, R.wave, lo, 1e9, 11, 1.9, 0.43, 0, 1, true) - 0.3) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3); },
+};
 export const RELIEF_KINDS = Object.keys(KINDS);
 export function registerRelief(kind, fn) { KINDS[kind] = fn; if (!RELIEF_KINDS.includes(kind)) RELIEF_KINDS.push(kind); }
 
 export function reliefAt(P, N, x, z, part, minWave, cut, ctx) {
+  if (part === 'whole') { const f = WHOLE[P.relief.kind]; return f ? f(P, N, x, z, minWave) : KINDS[P.relief.kind](P, N, x, z, 'macro', minWave, minWave, ctx) + KINDS[P.relief.kind](P, N, x, z, 'fine', minWave, minWave, ctx); }
   return KINDS[P.relief.kind](P, N, x, z, part, minWave, cut, ctx);
 }

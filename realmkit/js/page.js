@@ -1,6 +1,6 @@
 // Realm Kit — the review page: make a realm in the workers, draw it to the horizon, look at it three ways.
 import * as THREE from 'three';
-import { realmFromData } from './realm.js';
+import { realmFromData, OUTER } from './realm.js';
 import { createPool } from './pool.js';
 import { createGroundLook } from './groundmat.js';
 import { createSky } from './sky.js';
@@ -47,17 +47,34 @@ addEventListener('resize', resize); resize();
 const seed = +(params.get('seed') || store.get('seed', 1)) || 1;
 const brief = { size: +(params.get('size') || store.get('size', 32768)), regionSize: +(params.get('region') || store.get('region', 5200)), mountains: +(params.get('mountains') || store.get('mountains', 0.5)) };
 brief.plan = brief.size >= 49152 ? 768 : 512;
+// the world grid: 16 m cells to 2048² (32 m at 64 km); phones and Low 1024² (W1); ?grid=N sets it
+brief.grid = +(params.get('grid') || 0) || (quality === 'low' || coarse ? Math.min(1024, 2 ** Math.round(Math.log2(brief.size / 16))) : Math.min(2048, 2 ** Math.round(Math.log2(brief.size / 16))));
+if (params.get('preset')) brief.preset = params.get('preset');
+if (params.get('sea')) brief.sea = +params.get('sea');
 if (params.get('erosion') === '0') brief.erosion = false;          // ?erosion=0: the realm without erosion (to compare)
 const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 const stagesEl = $('#stages');
-const STAGES = { layout: 'Lands and borders', mountains: 'Mountain ranges and passes', erosion: 'Rain wearing the mountains', water: 'Rivers, lakes, oases', features: 'Named places' };
+const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands from the climate', uplift: 'Mountains and tablelands', erosion: 'Rain wearing the land', water: 'Rivers, lakes, oases', carve: 'Valleys cut, hollows filled', features: 'Named places' };
 for (const [k, v] of Object.entries(STAGES)) stagesEl.insertAdjacentHTML('beforeend', `<li data-stage="${k}">${v}</li>`);
 stagesEl.insertAdjacentHTML('beforeend', '<li data-stage="ground">The ground to the horizon</li>');
 const markStage = (k, ms) => { const li = stagesEl.querySelector(`[data-stage="${k}"]`); if (li) { li.classList.add('done'); if (ms !== undefined) li.textContent += ` · ${(ms / 1000).toFixed(1)} s`; } };
 
 await pool.ready;
 const genT0 = performance.now();
-const gen = await pool.call({ op: 'generate', brief, seed }, [], markStage);
+// W1: the slow first stage of the world grid (uplift + relief per 16 m cell) is shared by every worker, a band of
+// rows each; then one worker erodes it and finds the water
+const gen = await (async () => {
+  const fd = (await pool.call({ op: 'fields', brief, seed })).fields; markStage('fields'); markStage('layout');
+  const N = brief.grid, nb = pool.workers.length * 2, t1 = performance.now();
+  const bands = Array.from({ length: nb }, (_, b) => [Math.floor(N * b / nb), Math.floor(N * (b + 1) / nb)]);
+  const ON = OUTER, ob = b => [Math.floor(ON * b / nb), Math.floor(ON * (b + 1) / nb)];
+  const parts = await Promise.all(bands.map(([j0, j1], b) => pool.call({ op: 'baseRows', brief, seed, fields: fd, j0, j1, o0: ob(b)[0], o1: ob(b)[1] })));
+  const base = { G: new Float32Array(N * N), E: new Float32Array(N * N), rain: new Float32Array(N * N), lakeBias: new Float32Array(N * N) };
+  parts.forEach((r, b) => { const o = bands[b][0] * N; for (const k of Object.keys(base)) base[k].set(r.rows[k], o); });
+  base.outer = new Float32Array(ON * ON); parts.forEach((r, b) => base.outer.set(r.rows.outer, ob(b)[0] * ON));
+  markStage('uplift', performance.now() - t1);
+  return pool.call({ op: 'generate', brief, seed, fields: fd, base }, [base.G.buffer, base.E.buffer, base.rain.buffer, base.lakeBias.buffer, base.outer.buffer], (s, ms) => { if (s !== 'fields' && s !== 'layout' && s !== 'provinces' && s !== 'uplift') markStage(s, ms); });
+})();
 const genMs = performance.now() - genT0;
 const realm = realmFromData(gen.data);
 await pool.all({ op: 'load', data: gen.data });

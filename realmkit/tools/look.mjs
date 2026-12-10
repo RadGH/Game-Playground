@@ -8,7 +8,7 @@ const page = await (await browser.newContext({ viewport: phone ? { width: 390, h
 const errs = [];
 page.on('pageerror', e => errs.push('PAGE ' + e.message)); page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ' ' + m.text().slice(0, 300)); });
 const t0 = Date.now();
-await page.goto('http://localhost:8401/realmkit/' + (process.argv[2] || ''));
+await page.goto((process.env.BASE || 'http://localhost:8401/realmkit/') + (process.argv[2] || ''));
 try { await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: +(process.env.WAIT || 240000) }); } catch (e) { console.log('NOT READY', e.message.split(String.fromCharCode(10))[0]); console.log(await page.evaluate(() => document.getElementById('stages')?.innerText)); for (const x of errs) console.log('  ', x); await page.screenshot({ path: 'test-results/realmkit/' + tag + '-fail.png' }); await browser.close(); process.exit(1); }
 console.log('ready in', ((Date.now() - t0) / 1000).toFixed(1), 's');
 await page.waitForTimeout(3000);

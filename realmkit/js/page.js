@@ -12,6 +12,9 @@ import { PROVINCES } from './provinces.js';
 import { createWaterNear } from './water3d.js';
 import { createTrees } from './trees3d.js';
 import { createShadows } from './shadows.js';
+import { createDetail } from './detail3d.js';
+import { createWind } from '../../treekit/js/kit.js';
+import { GC_GROUND_GLSL } from '../../biomekit/js/kit.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -57,7 +60,7 @@ const namesReady = Promise.all(['languages', 'concepts', 'patterns'].map(f => fe
   .catch(e => { console.warn('realmkit names', e?.message || e); for (const f of realm.features) f.name ||= FEATURE_KINDS[f.kind]; });
 
 // ---------------------------------------------------------------- the world drawn
-const look = await createGroundLook({ THREE, quality });
+const look = await createGroundLook({ THREE, quality, coverGlsl: GC_GROUND_GLSL });
 look.uniforms.uDebug.value = { light: 1, shadow: 2, shadowuv: 3, shadowmap: 4 }[params.get('debug')] || 0;      // ?debug=light | shadow | shadowuv: the ground's light alone
 const sky = createSky({ THREE, scene });
 let hours = +(params.get('time') || store.get('time', 10.5)), haze = +store.get('haze', 1);
@@ -68,8 +71,12 @@ shadows.setGround?.(ground);
 const waterNear = await createWaterNear({ THREE, scene, realm, quality, pool });
 look.uniforms.uWaterNear.value = waterNear.radius;
 look.setRivers(realm, waterNear.radius);
-const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on });
-const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => trees.colliders(x, z, r) });
+// the ONE wind: the trees and the grass lean in the same gusts (Tree Kit)
+const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
+const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind });
+// S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
+const detail = params.get('detail') === '0' ? null : await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
+const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
 
 // the opening view: from the middle of the realm's biggest land, toward its highest summit
@@ -97,6 +104,9 @@ await namesReady;
   const mode = params.get('view');
   if (mode === 'walk') ctl.setMode('walk', from); else if (mode === 'top') ctl.setMode('top', from);
 }
+
+// the grass and rock shaders built behind the loading screen, not when the first rock comes into view
+if (detail) await detail.warm(camera);
 
 // ---------------------------------------------------------------- the traveller (Tabard, from Planet Kit's hero)
 let hero = null, heroLoading = null;
@@ -289,16 +299,18 @@ function frame(t) {
   look.update(camera, sky.env);
   ground.update(camera);
   waterNear.update(camera, t / 1000, sky.env);
+  wind.update(dt);
   trees.update(camera, dt, sky.env);
+  detail?.update(camera, hero && ctl.mode === 'walk' ? hero.group.position : null);
   renderer.render(scene, camera);
   if (!settledOnce && ground.settled && frameN > 10) { settledOnce = true; markStage('ground'); $('#loading').classList.add('done'); document.body.dataset.ready = '1'; }
   if (frameN % 15 === 0) {
     if (!panel.hidden) {
       you.style.left = (camera.position.x / realm.size * 100) + '%'; you.style.top = (camera.position.z / realm.size * 100) + '%';
       const fw = new THREE.Vector3(); camera.getWorldDirection(fw); you.style.setProperty('--yaw', `${Math.atan2(fw.x, -fw.z)}rad`);
-      $('#perf').innerHTML = [['Frames a second', Math.round(fps)], ['Ground pieces', `${ground.stats.drawn} drawn · ${ground.stats.built} kept`], ['Triangles', `${Math.round(ground.stats.tris / 1000)} k`], ['Building', `${ground.stats.pending} (${ground.stats.buildMs.toFixed(0)} ms each)`], ['Trees near', trees.stats.near], ['Trees far', trees.stats.far], ['Height here', `${Math.round(camera.position.y)} m`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+      $('#perf').innerHTML = [['Frames a second', Math.round(fps)], ['Ground pieces', `${ground.stats.drawn} drawn · ${ground.stats.built} kept`], ['Triangles', `${Math.round(ground.stats.tris / 1000)} k`], ['Building', `${ground.stats.pending} (${ground.stats.buildMs.toFixed(0)} ms each)`], ['Trees near', trees.stats.near], ['Trees far', trees.stats.far], ...(detail ? [['Rocks and props', `${detail.stats.drawn} drawn · ${detail.stats.meshes} draws`], ['Grass slots', `${Math.round(detail.cover.stats.slots / 1000)} k · ${detail.cover.drawn} draws`]] : []), ['Height here', `${Math.round(camera.position.y)} m`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     }
   }
 }
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, trees, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled; } };
+window.realmkit = { realm, camera, ctl, ground, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

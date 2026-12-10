@@ -25,8 +25,10 @@ const SURF_TINT = { gravel: '#8f877a', ash: '#5a5452' };
 const BIOMES = new Map();
 function resolve(id, def) {
   let trees = def.trees;
-  if (typeof trees === 'string') { const t = TK.biomes?.[trees] || TK[trees]; trees = t ? { species: t.species, density: t.density, season: t.season || 'summer' } : null; }
+  if (typeof trees === 'string') { const t = TK.biomes?.[trees] || TK[trees]; trees = t ? { species: t.species, density: t.density, season: t.season || 'summer', shrubs: t.shrubs, shrubCount: t.shrubCount } : null; }
   if (trees && trees.density === undefined) trees.density = 20;
+  // the understory (S2b): the Tree Kit / Biome Kit shrubs, per hectare (js/plant.js plants them near the camera)
+  if (trees) trees = { ...trees, shrubs: trees.shrubs || null, shrubCount: trees.shrubCount || 0 };
   return { id, label: def.label || id, ground: def.ground || { surface: 'grass', color: '#7a9a50', mix: 0 }, trees: trees || { species: {}, density: 0 } };
 }
 for (const [id, def] of Object.entries(BK.biomes)) BIOMES.set(id, resolve(id, def));

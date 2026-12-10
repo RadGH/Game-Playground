@@ -2,18 +2,18 @@
 
 **Status:** experiment, round 1 (2026-12-09) + terrain round S1 (2026-12-10: erosion, sun shadows, rivers never on a
 wall, no saw-tooth cliffs, the near water built a little a frame) + big rivers S2 (2026-12-10: widths by flow, trunk
-rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers") + ground detail S2b (2026-12-10: the Biome Kit's painted grass and flowers, rocks in each province's own stone, small props and shrubs near the camera, a sharper ground picture; see "Ground detail"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~2.4 s (64 km: ~5.5 s), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-17 Node tests; desktop and phone-sized browser checks with 0 console errors.
+23 Node tests (17 + 6 ground detail); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; size `?size=65536`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
-`?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?erosion=0` (the same realm without erosion, to
+`?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone).
 **Next:** the owner flies a few seeds and says what reads wrong (erosion strength is one knob: `brief.erosion =
-{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); grass and rocks near the
-walker (Biome Kit ground cover); the near trees' refill hitch on phones ("Known").
+{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); the owner's
+12-10 list for the next round (far mountain triangles, blocky water edges, the round oasis, tree cards popping in, a trench canyon in the desert).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
 
@@ -134,6 +134,49 @@ Numbers (2026-12-10, default boat): 32 km seeds 1 / 2 / 3: 1 / 2 / 2 trunks to t
 turn-around spots and 3–15 portages each; 64 km seeds 1 / 2: mouths 240 / 163 m, 203 / 228 km navigable, furthest
 11 / 51 km from the sea.
 
+## Ground detail (S2b)
+
+Owner, 2026-12-10, on his iPhone: *"missing grass and other details from the biome kit"*, then *"The ground texture is
+incredibly fuzzy everywhere, and there is no grass, bushes, or rocks."*
+
+- **Grass and flowers:** the Biome Kit's ground cover (K11: 20 painted plants, three layers round the camera, the ONE
+  wind shared with the trees — `createWind` in the page, passed to the Tree Kit trees and the cover). Per lattice point
+  of the drawn ground: the biome's grass numbers (density × the cover's thickness, how dry) and its plant mix (16 mixes,
+  one row each), softened over ~10 m across a biome border; nothing on water, rock, snow, bare sand or steep ground
+  (those are NOT softened). The plants stand on the drawn ground's own triangles (2 m; 4 m on Low): the workers send each
+  64 m tile's lattice heights, and the cover reads them from a window texture used round-robin (moving one tile copies
+  one tile in). On foot the cover is centred on the camera; flying low it is centred on the ground ahead (up to ~60 m),
+  and the plants grow up to 1.6× with height so they read as plants, not stipple. Off above 320 m. The ground under it
+  is painted in the same plants' colours (`GC_GROUND_GLSL`), so where the last plant shrinks away it still reads as grass.
+- **Rocks, stones, pebbles, small props** (`js/detail.js`, in the workers): each biome's own lists per hectare in clusters
+  (Biome Kit `rocks` / `props`; the old blade tufts left out), its K8 rock family (moss, snow), worn in the painted stone
+  of the province's rock (granite, sandstone, basalt, limestone, slate, frost granite) so the stones match the cliffs.
+  Placed by fit too: scree, fallen stones and the odd boulder at the foot of cliffs; boulders on mountain slopes; river
+  stones, pebbles and stones along wet banks and over braided beds; stones down dry washes. Never on water, on a cliff
+  face or half on one (the slope under the whole footprint), nothing floats (Biome Kit `seat`). Solid ones are walker
+  colliders. Drawn instanced (one draw per kind × look × stone), each shrinking into the ground over the outer 30 % of
+  its reach: small things 50 / 70 / 90 m, stones 90 / 120 / 150 m, boulders 170 / 195 / 240 m (Low / Medium / High — never
+  past where the ground starts sliding to a coarser piece). Realm Kit's own biomes (oasis, green river banks, river bed,
+  dry wash, salt flat) carry their grass, plant mix and rock lists in `data/biomes.json`.
+- **Shrubs (understory):** each biome's Tree Kit shrubs per hectare (gorse, holly, heather, juniper, berry bushes, ferns…),
+  planted with the trees (`js/plant.js`) on a 4 m lattice, never on water, rock, snow or steep ground; drawn near only
+  (kept off the far tree cards), no collider.
+- **The ground picture, sharper:** the far scale now shades the near one (averaging two pictures halved their contrast),
+  the near scale sampled a little sharper (mip bias −0.5, Low −0.3), a fine third scale and lifted light and dark within
+  ~60 m (full to 18 m), anisotropy 16 (8 on Low; the device's limit applies), and the soil layers meet by their own light
+  and dark instead of a soft average. Rock the same.
+- **Budgets:** Low (phones) uses the Biome Kit's lighter cover layers (~24,000 slots; Medium ~50,000, High ~96,000) and
+  drops half of the small things nothing collides with (never a solid one). Tiles are built in the workers (~20–35 ms
+  each, two at a time); the instance lists are rebuilt on the main thread when you move 12 m (worst seen 21 ms Medium,
+  29 ms High, 16 ms phone-sized), and a rock shape not built yet is made at most ~8 ms a frame.
+
+Numbers (seed 1, 2026-12-10, this PC): rocks and props drawn near you — meadow 188 / 471 / 626, forest floor 144 / 410 /
+623, badlands 443 / 939 / 1,406 (Low / Medium / High), in 10 / 30 / 33 draws. Frame time drawn and waited for
+(`tools/detail-shots.mjs`): ~8–11 ms desktop Medium and High, ~9–13 ms phone-sized Low, within the noise of
+`?detail=0` (~8–11 ms). Flights (`tools/flight.mjs`, 25–30 s): 0 frames with missing ground on desktop and phone-sized ×4 slower, over the
+meadow at 30 m and the default run over the sea; the detail's own share of a frame ≤ 0.4 ms desktop, ≤ 1.1 ms phone ×4.
+The few frames over 50 ms (2–5 a run) have no script time in them and appear on the published build too (Known).
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -182,17 +225,30 @@ turn-around spots and 3–15 portages each; 64 km seeds 1 / 2: mouths 240 / 163 
   `TOURSAVE=f.json` / `TOURFROM=f.json` revisit the very same spots (before / after, e.g. with `?erosion=0`); `perf`
   prints the median whole-frame time and the near water rebuild's steps after a 500 m move.
 - `node realmkit/tools/flight.mjs ["?query"] [seconds]` — a continuous flight (W held in god view), every frame checked: frames with ground missing in view, frames over 50 ms and what took the time; `PHONE=1` phone-sized, `THROTTLE=4` a 4× slower main thread (closer to a phone). 2026-12-10 fix (owner: the ground flickered away on his iPhone): coarse pieces were purged while their children were drawn, so for a few frames nothing could be drawn; now a drawn piece's coarser pieces are never purged, a piece not built is stood in for by its built children, and the purge frees at most 16 a time. Phone-sized, 4× slower: frames with no ground 8 → 0 in 30 s. Phones also draw at 1.5 pixels a point (was 1: blurry).
+- `node realmkit/tools/detail-shots.mjs ["?query"]` — the ground detail at a meadow, a forest floor, an alpine slope, a
+  desert, a river bank and the taiga: a near shot on foot and a mid shot from a low flight each, the same spots every run
+  (`TAG=before` with `?detail=0`); `PHONE=1`, `KINDS=meadow,forest`. `test-results/realmkit/detail/`. `node --test
+  realmkit/tests/detail.test.mjs` — 6 checks: lattice = drawn ground, no grass on water / cliffs / bare rock / snow, no rock
+  or prop on water or a cliff face and nothing floating, solid rocks with colliders, river stones on big rivers' banks,
+  same tile same detail, Low halves the small things only, shrubs never in water. `flight.mjs` takes `AT=x,z` to start over
+  a chosen spot (S2b: over the meadow at 30 m).
 - `node realmkit/tools/ui.mjs` — the panel's tabs, a walk beside a river, swimming in the middle of the biggest river and
   wading at its edge, the map view; `PHONE=1`.
 - `node realmkit/tools/sheet.mjs out.png "dir/pattern*.jpg" [cols]` — a contact sheet of pictures.
 
 ## Known
 
+- Ground detail: the Water Kit's harbour basins and widened channels reach past what `realm.waterAt` calls water, so a
+  few plants and pebbles can stand under the edge of a harbour; the harbour bed has regular ridges that show through the
+  sea as light and dark bands with crest foam (ground shape — with the next round's water edges). The cover's wedge
+  culling reports all 8 wedges drawn in these views (the K11 page drew 3–4). One ~230 ms frame ~6 s into a low flight
+  happens on the published build too (no script running in it: the graphics side) — not from the detail.
 - Big rivers: some realms have no big river with a gentle lower course (their coasts climb off plateaus): seeds 5 and 7
   sail only 4–6 km up from the sea, and their inland stretches are joined by portages. Braided rivers stay rare (only
   where a province braids without glacial U valleys: a braided bed inside a U valley left walls). Lake crossings in
-  `path()` are straight lines from inflow to outflow (not checked against the shore). Near a mouth, the near water draws
-  some big rivers dark with bright ripple glints.
+  `path()` are straight lines from inflow to outflow (not checked against the shore). (Fixed S2b: big rivers took their style's dark
+  river colours and the sea's crest foam; they now take the matching still water's colours — clear lake, glacial lake,
+  lagoon — with no bed light, and the sea and lakes are drawn on a grid twice as fine.)
 
 - Erosion works at the plan-grid scale (64 m cells at 32 km, 85 m at 64 km): gullies are a few hundred metres wide;
   anything finer is still ridged noise. Erosion is deliberately moderate (cliffs first); `brief.erosion.K` raises it.
@@ -221,11 +277,16 @@ turn-around spots and 3–15 portages each; 64 km seeds 1 / 2: mouths 240 / 163 
 | `js/erosion.js` | stream-power erosion + scree aprons on the plan grid; the smooth correction lookup |
 | `js/shadows.js` | the sun's two shadow cascades |
 | `js/water3d.js`, `js/plant.js`, `js/trees3d.js` | near water + waterfalls; planting; trees near and far |
+| `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture |
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 
 ## History
+
+- **S2b ground detail (2026-12-10, Claude helper)** — the Biome Kit's ground cover in one wind with the trees, rocks and
+  small props by biome, province stone and fit (cliff feet, slopes, banks, washes), solid rocks as colliders, shrubs as
+  understory, a sharper ground picture near the camera, big rivers in still-water colours, a finer sea grid.
 
 - **S2 big rivers (2026-12-10, Claude helper)** — widths by flow (brooks 3–8 m, trunks 95–130 m+ at the sea), depth per
   point with wading shelves, trunk rivers chosen for sailing that cut broad valleys with a fall line, floodplain + terrace

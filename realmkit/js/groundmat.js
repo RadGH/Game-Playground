@@ -21,7 +21,10 @@ const SRC = {
   rock: '../../biomekit/textures/stone_granite.webp',
   snow: '../../prototypes/oathwild/img/ground/sand.webp',
 };
-const SIZE_OF = { low: 512, medium: 1024, high: 1024 };    // the texture array's size (Low: phones' memory)
+const SIZE_OF = { low: 512, medium: 1024, high: 1024 };
+// 12-10: the ground shader's texture scales (uTexOff, same order) and the wrap of their offsets in texture repeats
+// (a multiple of 10, so the no-tile noise read at 0.9 × the coordinate repeats over a whole number of its cells too)
+const TEX_SCALES = [0.25, 0.83, 0.45, 0.05, 0.17], TEX_WRAP = 1000;    // the texture array's size (Low: phones' memory)
 
 /** The air, shared with the sky and the water so the horizon is one colour (GLSL). */
 export const AIR_GLSL = /* glsl */`
@@ -53,7 +56,7 @@ const VS = /* glsl */`
 #include <logdepthbuf_pars_vertex>
 attribute vec2 aMorph; attribute vec4 aNormP; attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aTint; attribute vec4 aRock; attribute vec4 aRule; attribute float aWater;
 uniform vec3 uCamPos; uniform vec2 uMorphR[16]; uniform float uWaterNear;
-varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying vec4 vRule; varying float vWet; varying float vDepth; varying float vFlat;
+varying vec3 vWorld; varying vec3 vRel; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying vec4 vRule; varying float vWet; varying float vDepth; varying float vFlat;
 void main() {
   vFlat = aNormP.w;
   vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
@@ -66,6 +69,9 @@ void main() {
   vDepth = aWater - wp.y;
   float far = smoothstep(uWaterNear * 0.85, uWaterNear, d);
   vWet = far * step(-9000.0, aWater);         // the shore itself is found per pixel (vDepth crosses 0 inside a triangle)
+  // 12-10: the camera-relative position (small numbers near the camera, so the pixel's own maths stays exact 60 km
+  // from the origin; see vRel in the fragment shader)
+  vRel = wp - uCamPos;
   vWorld = wp; vW0 = aW0; vW1 = aW1; vTint = aTint; vRock = aRock; vRule = aRule;
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   #include <logdepthbuf_vertex>
@@ -87,7 +93,17 @@ uniform sampler2D uGcMask; uniform vec2 uGcGrid; uniform vec4 uGcWin; uniform ve
 uniform sampler2DShadow uShadowNear; uniform sampler2DShadow uShadowFar; uniform mat4 uShadowMatN; uniform mat4 uShadowMatF; uniform vec4 uShadowInfo;
 #endif
 ${AIR_GLSL}
-varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying vec4 vRule; varying float vWet; varying float vDepth; varying float vFlat;
+varying vec3 vWorld; varying vec3 vRel; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying vec4 vRule; varying float vWet; varying float vDepth; varying float vFlat;
+// ---- 12-10 grain fix (owner: "a weird grainy film … the grain moves as you move the camera", Realm 47, 64 km): the
+// world runs 0 … 66,000 m and a 32-bit float there steps 4–8 mm, so per-pixel world positions near the camera came out
+// in 4–8 mm stairs — the fine grain's texture coordinates jumped several texels, and the screen derivatives (the face
+// normal behind the per-pixel slope rules, the texture gradients) were 0 or one stair, so pixels flipped between rock,
+// soil and the side-view soil at random. Now every fine thing is taken from vRel (the position from the camera, small
+// near it): the derivatives, the face normal, the distance, and the texture coordinates = vRel × scale + an offset per
+// scale worked out on the CPU in double precision (uTexOff: camera × scale wrapped by whole texture repeats, TEX_WRAP;
+// a whole number of repeats changes nothing), with the no-tile noise periodic over the same wrap.
+uniform vec3 uTexOff[5];        // the offsets for scales 0.25 (soil), 0.83 (near grain), 0.45 (rock), 0.05 (rock broad), 0.17 (snow)
+vec3 texAt(int k, float s) { return vRel * s + uTexOff[k]; }
 // ---- R3 (2026-12-10, owner: "the ground texture is incredibly fuzzy everywhere", "grass and dirt textures are just
 // blurry", on cliffs "textures spill between triangles"). The ground layers are now decided PER PIXEL:
 //   • the slope rules (rock where it is steep, snow sliding off steep ground) run here on the pixel's own slope (the
@@ -108,6 +124,12 @@ uniform float uNearDetail; uniform float uMipBias; uniform float uBump;
 float gNear, gMip;
 vec3 gDxW, gDyW;                // the world position's screen derivatives (taken once, at the top of main)
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+// value noise, periodic over P cells (the no-tile choice must not jump when the texture offset wraps)
+float vnoiseP(vec2 p, float P) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  vec2 a = mod(i, P), b = mod(i + 1.0, P);
+  return mix(mix(hash12(a), hash12(vec2(b.x, a.y)), f.x), mix(hash12(vec2(a.x, b.y)), hash12(b), f.x), f.y);
+}
 float vnoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
@@ -118,7 +140,7 @@ vec3 texNT(float i, vec2 uv, vec2 dx, vec2 dy) {
 #ifdef GROUND_LOW
   return texG(i, uv, dx, dy);
 #else
-  float k = vnoise(uv * 0.9 + i * 7.31) * 6.0;
+  float k = vnoiseP(uv * 0.9 + i * 7.31, TEX_WRAP_NOISE) * 6.0;
   float ia = floor(k), f = fract(k);
   vec2 oa = sin(vec2(3.0, 7.0) * ia + i), ob = sin(vec2(3.0, 7.0) * (ia + 1.0) + i);
   vec3 a = texG(i, uv + oa, dx, dy), b = texG(i, uv + ob, dx, dy);
@@ -130,14 +152,14 @@ vec3 texNT(float i, vec2 uv, vec2 dx, vec2 dy) {
 vec3 soilRatio(vec3 t, vec3 m, float h) { return max(mix(vec3(1.0), mix(vec3(h), t / m, 0.4), 0.75), vec3(0.0)); }
 // a soil layer seen from above: the main scale (no tiling) + the near grain, normalised so from afar it is exactly its
 // biome colour. .a = its height here (the picture's brightness over its mean: ~0.5 low … ~1.5 high)
-vec4 soil(float i, vec2 p, float detail) {
+vec4 soil(float i, float detail) {
   vec3 m = max(uMean[int(i)], vec3(0.05));
   vec2 dx = gDxW.xz * gMip, dy = gDyW.xz * gMip;
-  vec3 t = texNT(i, p * 0.25, dx * 0.25, dy * 0.25);
+  vec3 t = texNT(i, texAt(0, 0.25).xz, dx * 0.25, dy * 0.25);
 #ifndef GROUND_LOW
   if (gNear > 0.0) {
     // a fine grain under your feet (the 1024 px paintings are crisp enough that their contrast is not lifted any more)
-    t *= mix(vec3(1.0), texG(i, p * 0.83 + 0.21, dx * 0.83, dy * 0.83) / m, 0.3 * gNear);
+    t *= mix(vec3(1.0), texG(i, texAt(1, 0.83).xz + 0.21, dx * 0.83, dy * 0.83) / m, 0.3 * gNear);
   }
 #endif
   float h = dot(t, vec3(0.333)) / dot(m, vec3(0.333));
@@ -150,29 +172,31 @@ vec3 triW(vec3 n) {
   w += 1e-5;
   return w / dot(w, vec3(1.0));
 }
-vec3 triTex(float i, vec3 p, vec3 w, float s, float o) {
+// q = texAt(k, s): the texture position at scale s (camera-relative + its offset); s for the gradients
+vec3 triTex(float i, vec3 q, vec3 w, float s, float o) {
   vec3 c = vec3(0.0);
-  if (w.x > 0.01) c += texG(i, p.zy * s + o, gDxW.zy * s, gDyW.zy * s) * w.x;
-  if (w.y > 0.01) c += texG(i, p.xz * s + o, gDxW.xz * s, gDyW.xz * s) * w.y;
-  if (w.z > 0.01) c += texG(i, p.xy * s + o, gDxW.xy * s, gDyW.xy * s) * w.z;
+  if (w.x > 0.01) c += texG(i, q.zy + o, gDxW.zy * s, gDyW.zy * s) * w.x;
+  if (w.y > 0.01) c += texG(i, q.xz + o, gDxW.xz * s, gDyW.xz * s) * w.y;
+  if (w.z > 0.01) c += texG(i, q.xy + o, gDxW.xy * s, gDyW.xy * s) * w.z;
   return c / max(0.01, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
 }
 // a soil layer on steep ground (a bank, not a cliff: cliffs are rock): the same picture seen from the side
-vec4 soilSteep(float i, vec3 p, vec3 w, float detail) {
+vec4 soilSteep(float i, vec3 w, float detail) {
   vec3 m = max(uMean[int(i)], vec3(0.05));
-  vec3 t = triTex(i, p, w, 0.25, 0.0);
+  vec3 t = triTex(i, texAt(0, 0.25), w, 0.25, 0.0);
   float h = dot(t, vec3(0.333)) / dot(m, vec3(0.333));
   return vec4(mix(uNorm[int(i)], uNorm[int(i)] * soilRatio(t, m, h), detail), h);
 }
 vec3 gRockBump = vec3(0.0); float gBumpNear = 0.0;
 // the rock's own relief as a normal: its picture's brightness read at two small offsets along the main projection
 // (texture-space differences: no screen derivatives, so no 2 × 2 pixel noise and no seams)
-void rockBump(float i, vec3 p, vec3 w) {
+void rockBump(float i, vec3 w) {
   float s = 0.45, e0 = 1.5 / float(textureSize(uLayers, 0).x);
+  vec3 q = texAt(2, s);
   vec2 uv; vec3 A, B; vec2 dx, dy;
-  if (w.x >= w.y && w.x >= w.z) { uv = p.zy * s; A = vec3(0.0, 0.0, 1.0); B = vec3(0.0, 1.0, 0.0); dx = gDxW.zy * s; dy = gDyW.zy * s; }
-  else if (w.y >= w.z) { uv = p.xz * s; A = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 0.0, 1.0); dx = gDxW.xz * s; dy = gDyW.xz * s; }
-  else { uv = p.xy * s; A = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 1.0, 0.0); dx = gDxW.xy * s; dy = gDyW.xy * s; }
+  if (w.x >= w.y && w.x >= w.z) { uv = q.zy; A = vec3(0.0, 0.0, 1.0); B = vec3(0.0, 1.0, 0.0); dx = gDxW.zy * s; dy = gDyW.zy * s; }
+  else if (w.y >= w.z) { uv = q.xz; A = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 0.0, 1.0); dx = gDxW.xz * s; dy = gDyW.xz * s; }
+  else { uv = q.xy; A = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 1.0, 0.0); dx = gDxW.xy * s; dy = gDyW.xy * s; }
   // the step follows the pixel's footprint (a step smaller than a pixel only reads mip noise)
   float e = max(e0, 1.2 * max(length(dx), length(dy)));
   vec3 L = vec3(0.333);
@@ -182,13 +206,13 @@ void rockBump(float i, vec3 p, vec3 w) {
 }
 vec4 rockTex(float i, vec3 p, vec3 w, float detail) {
 #ifndef GROUND_LOW
-  if (gBumpNear > 0.0) rockBump(i, p, w);
+  if (gBumpNear > 0.0) rockBump(i, w);
 #endif
   // S2c: the rock pictures are cobbles, drawn small (every ~2.2 m: scree and broken rock, not paving), a broad scale
   // breaking the repeats, cracks calmed from above (ledges); R3: projections from the pixel's slope normal
   vec3 m = max(uMean[int(i)], vec3(0.05));
-  vec3 c = triTex(i, p, w, 0.45, 0.0);
-  vec3 c2 = triTex(i, p, w, 0.05, 0.5);
+  vec3 c = triTex(i, texAt(2, 0.45), w, 0.45, 0.0);
+  vec3 c2 = triTex(i, texAt(3, 0.05), w, 0.05, 0.5);
   float h = dot(c, vec3(0.333)) / dot(m, vec3(0.333));
   c = mix(c, m, 0.22 + 0.35 * w.y);
   // strata: faint horizontal bands make cliffs read as layered rock
@@ -225,31 +249,33 @@ float sunShadow(vec3 wp, vec3 n) { return 1.0; }
 void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vN);
-  float dist = distance(vWorld, uCamPos);
+  float dist = length(vRel);
   float detail = 1.0 - smoothstep(uDetailFar * 0.4, uDetailFar, dist);
   vec2 p = vWorld.xz;
   vec3 tint = vTint.rgb * 2.5, rtint = vRock.rgb * 2.5;
   // R3: derivatives first, in uniform control flow; the pixel's own face (a heightfield never faces down)
-  gDxW = dFdx(vWorld); gDyW = dFdy(vWorld);
+  gDxW = dFdx(vRel); gDyW = dFdy(vRel);         // 12-10: from the camera-relative position (exact near the camera)
   gMip = exp2(uMipBias);
   vec3 gF = cross(gDxW, gDyW); float gl = length(gF);
   gF = gl > 1e-10 ? gF / gl : n; if (gF.y < 0.0) gF = -gF;
-  vec3 nS = normalize(mix(n, gF, 0.7));                     // the slope the rules see: the face, a little softened
+  // the slope the rules see: the face, softened toward the smooth normal (12-10: 0.7 → 0.5 of the face — with exact
+  // derivatives the face's jump from one triangle to the next drew rock / sand edges along the triangles, in teeth)
+  vec3 nS = normalize(mix(n, gF, 0.5));
   float steepP = 1.0 - nS.y;
   // the weights before the slope rules (js/surface.js wf), then the rules per pixel
   float wf[8]; wf[0] = vW0.x; wf[1] = vW0.y; wf[2] = vW0.z; wf[3] = vW0.w; wf[4] = vW1.x; wf[5] = vW1.y; wf[6] = vW1.z; wf[7] = vW1.w;
-  float r0 = vRule.x * 0.5, nzz = vnoise(p / 25.0) - 0.5;
+  float r0 = vRule.x * 0.5, nzz = vnoise(p / 25.0) - 0.5, nz6 = vnoise(p / 5.0 + 17.0) - 0.5;
   // the pixel's own face decides; the vertices' rock share (rule.z) is added only past its middle, so the half-wall
   // triangles at a cliff's foot (one corner up the face) turn rock along a wobbly line instead of grass climbing the
   // wall in teeth, while a ledge above a face gets at most half a triangle of it
-  float rockS = max(smoothstep(r0, r0 + 0.14, steepP + 0.1 * nzz), smoothstep(0.45, 0.7, vRule.z + 0.3 * nzz));
+  float rockS = max(smoothstep(r0 - 0.03, r0 + 0.19, steepP + 0.1 * nzz + 0.08 * nz6), smoothstep(0.45, 0.7, vRule.z + 0.3 * nzz));
   float snowS = wf[7] * (1.0 - smoothstep(0.26, 0.48, steepP + 0.16 * (vnoise(p / 70.0 + 3.7) - 0.5)));
   float ws[8]; float base = 0.0;
   for (int i = 0; i < 7; i++) { ws[i] = wf[i] * (1.0 - rockS); base += wf[i]; }
   float rk = rockS * base + (wf[7] - snowS);                 // steep ground's rock; snow that slid off shows rock too
   ws[5] += rk * vRule.y; ws[6] += rk * (1.0 - vRule.y); ws[7] = snowS;
-  // soils on a steep bank are seen from the side (a cliff is rock by now)
-  bool steepHere = steepP > 0.3 && detail > 0.0;
+  // soils on a steep bank are seen from the side (a cliff is rock by now); 12-10: blended over a band, not switched per pixel
+  float stW = detail > 0.0 ? smoothstep(0.26, 0.34, steepP) : 0.0;
   vec3 tw = triW(nS);
   gNear = (1.0 - smoothstep(18.0, 60.0, dist)) * uNearDetail;
   gBumpNear = uBump > 0.0 ? 1.0 - smoothstep(30.0, 120.0, dist) : 0.0;
@@ -260,10 +286,14 @@ void main() {
   for (int i = 0; i < 8; i++) {
     lc[i] = vec4(0.0); hb[i] = -1.0;
     if (ws[i] > 0.004) {
-      if (i < 5) lc[i] = steepHere ? soilSteep(float(i), vWorld, tw, detail) : soil(float(i), p, detail);
+      if (i < 5) {
+        vec4 a = stW < 1.0 ? soil(float(i), detail) : vec4(0.0), b = stW > 0.0 ? soilSteep(float(i), tw, detail) : vec4(0.0);
+        lc[i] = mix(a, b, stW);
+      }
       else if (i < 7) lc[i] = rockTex(float(i), vWorld, tw, detail);
       else {
-        float l = dot(steepHere ? triTex(7.0, vWorld, tw, 0.17, 0.0) : texG(7.0, p * 0.17, gDxW.xz * 0.17, gDyW.xz * 0.17), vec3(0.33));
+        vec3 sa = stW < 1.0 ? texG(7.0, texAt(4, 0.17).xz, gDxW.xz * 0.17, gDyW.xz * 0.17) : vec3(0.0), sb = stW > 0.0 ? triTex(7.0, texAt(4, 0.17), tw, 0.17, 0.0) : vec3(0.0);
+        float l = dot(mix(sa, sb, stW), vec3(0.33));
         lc[i] = vec4(mix(vec3(0.97, 0.98, 1.0), vec3(0.8, 0.86, 0.95), (1.0 - l) * 0.8 * detail), 0.8 + 0.4 * l);
       }
       hb[i] = ws[i] + hk * (lc[i].a - 1.0) * (i >= 5 && i < 7 ? 1.3 : 1.0);
@@ -312,7 +342,7 @@ void main() {
   if ((vWet > 0.5 && vDepth > 0.02) || river > 0.35) {
     float dd = vWet > 0.5 ? clamp(vDepth / 18.0, 0.0, 1.0) : 0.25;
     vec3 w = mix(vec3(0.05, 0.16, 0.17), vec3(0.015, 0.05, 0.09), dd);
-    vec3 v = normalize(uCamPos - vWorld);
+    vec3 v = normalize(-vRel);
     float fres = 0.02 + 0.98 * pow(1.0 - max(v.y, 0.0), 5.0);
     vec3 r = reflect(-v, vec3(0.0, 1.0, 0.0));
     float glint = pow(max(dot(r, uSunDir), 0.0), 220.0) * 6.0;
@@ -357,6 +387,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
   tex.needsUpdate = true;
   const norm = LAYERS.map(l => { const c = hexRGB(LAYER_MEAN[l]); return new THREE.Vector3(c[0], c[1], c[2]); });
   const uniforms = {
+    uTexOff: { value: TEX_SCALES.map(() => new THREE.Vector3()) },
     uLayers: { value: tex }, uNorm: { value: norm }, uMean: { value: mean }, uNearDetail: { value: 1 }, uBump: { value: quality === 'low' ? 0 : 1 }, uMipBias: { value: quality === 'low' ? -0.3 : -0.5 },
     uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
     uWaterNear: { value: 1800 }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
@@ -370,7 +401,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
   };
   uniforms.uGcMask.value.needsUpdate = true;
   const material = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS.replace('/*GC_GLSL*/', coverGlsl || GC_STUB), uniforms,
-    defines: quality === 'low' ? { GROUND_LOW: 1 } : {} });          // R3: Low = one read per layer scale, no bump, no fine grain
+    defines: { TEX_WRAP_NOISE: (TEX_WRAP * 0.9).toFixed(1), ...(quality === 'low' ? { GROUND_LOW: 1 } : {}) } });          // R3: Low = one read per layer scale, no bump, no fine grain
   // the ground as the sun's shadow maps see it: the same LOD slide as the drawn ground (js/shadows.js)
   const depthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depthMaterial.onBeforeCompile = sh => {
@@ -407,7 +438,12 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     },
     setMorph(fn) { for (let l = 0; l < 16; l++) { const [a, b] = fn(l); uniforms.uMorphR.value[l].set(a, b); } },
     update(camera, env) {
-      uniforms.uCamPos.value.copy(camera.position);
+      // the camera as the shader holds it (32-bit), and per texture scale its offset worked out here in double precision:
+      // (camera × scale) wrapped by whole repeats, so vRel × scale + offset = the world position × scale − whole repeats
+      const P = camera.position, cx = Math.fround(P.x), cy = Math.fround(P.y), cz = Math.fround(P.z);
+      uniforms.uCamPos.value.set(cx, cy, cz);
+      const wrap = v => ((v % TEX_WRAP) + TEX_WRAP) % TEX_WRAP;
+      TEX_SCALES.forEach((s, k) => uniforms.uTexOff.value[k].set(wrap(cx * s), wrap(cy * s), wrap(cz * s)));
       if (env) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun']) uniforms[k].value.copy(env[k]);
       if (env) { uniforms.uHazeDensity.value = env.uHazeDensity; uniforms.uHazeFall.value = env.uHazeFall; }
     },

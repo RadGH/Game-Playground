@@ -677,6 +677,276 @@
           "Udder"
         ]
       ]
+    },
+    "sunkenchapel": {
+      "name": [
+        "The Sunken Chapel"
+      ],
+      "theme": "catacombs",
+      "environment": "keep",
+      "style": {
+        "wall": "mossy-stone",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#86918e",
+        "floorTint": "#646d69",
+        "fog": "#0a0f10",
+        "fill": "#6f8c8e"
+      },
+      "air": {
+        "fog": "#0a1012",
+        "fill": "#75938f",
+        "fillGround": "#2b3433",
+        "_doc": "round D9: under the Reedwater Fens a chapel sank into the peat — a cold green-grey air, fen water in the low rooms, the drowned dead, the fen witches who ring its bells"
+      },
+      "roster": {
+        "melee": [
+          "crypt_zombie"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "marsh_hag"
+        ],
+        "brute": [
+          "drowned_brute"
+        ],
+        "skirmisher": [
+          "hollowborn"
+        ],
+        "minion": [
+          "zombie"
+        ],
+        "leader": [
+          "drowned_brute"
+        ]
+      },
+      "entrance": "entrance",
+      "pool": [
+        "crypt",
+        "shrine",
+        "well",
+        "ossuary",
+        "library",
+        "crypt",
+        "storeroom"
+      ],
+      "branches": [
+        "vault",
+        "crypt",
+        "prison",
+        "well"
+      ],
+      "bossRoom": "shrine",
+      "bossSize": [
+        34,
+        30
+      ],
+      "boss": "bog_mother",
+      "bossNames": [
+        [
+          "Mother"
+        ],
+        [
+          "Sallow"
+        ]
+      ],
+      "named": "drowned_brute",
+      "namedNames": [
+        [
+          "Brother",
+          "Deacon",
+          "Old"
+        ],
+        [
+          "Weed",
+          "Tolly",
+          "Murk",
+          "Silas"
+        ]
+      ]
+    },
+    "rothollow": {
+      "name": [
+        "The Rotting Hollow"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "mossy-stone",
+        "floor": "fieldstone",
+        "trim": "granite",
+        "column": "basalt-block",
+        "wallTint": "#7c7b60",
+        "floorTint": "#5f6150",
+        "fog": "#0c100a",
+        "fill": "#7a8a58",
+        "cave": true
+      },
+      "air": {
+        "fog": "#0c1109",
+        "fill": "#7e8e56",
+        "fillGround": "#34341e",
+        "_doc": "round D9: under Mirewood the old roots rot in black water — a close brown-green air, the roots' creatures, the goblins and drakes that nest in the dry pockets"
+      },
+      "roster": {
+        "melee": [
+          "thornling"
+        ],
+        "ranged": [
+          "goblin_sneak"
+        ],
+        "caster": [
+          "root_caller"
+        ],
+        "brute": [
+          "brown_bear"
+        ],
+        "skirmisher": [
+          "drake_whelp"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "goblin_warrior"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "cavern",
+        "fungus",
+        "den",
+        "grotto",
+        "pool",
+        "nest",
+        "den"
+      ],
+      "branches": [
+        "den",
+        "nest",
+        "grotto",
+        "pool"
+      ],
+      "bossRoom": "cavern",
+      "bossSize": [
+        38,
+        34
+      ],
+      "boss": "rot_troll",
+      "bossNames": [
+        [
+          "Gnarlback"
+        ],
+        [
+          "the Bog Troll"
+        ]
+      ],
+      "named": "brown_bear",
+      "namedNames": [
+        [
+          "Old",
+          "Grey",
+          "Mud"
+        ],
+        [
+          "Snout",
+          "Hackle",
+          "Bristle"
+        ]
+      ]
+    },
+    "drownedabbey": {
+      "name": [
+        "The Drowned Abbey"
+      ],
+      "theme": "keep",
+      "environment": "keep",
+      "style": {
+        "wall": "mossy-stone",
+        "floor": "flagstones",
+        "trim": "dressed",
+        "column": "limestone",
+        "wallTint": "#8c929b",
+        "floorTint": "#666c73",
+        "fog": "#0b0d12",
+        "fill": "#7c88a2"
+      },
+      "air": {
+        "fog": "#0b0e14",
+        "fill": "#8191ac",
+        "fillGround": "#30343e",
+        "_doc": "round D9: under Greymere Shore the abbey's halls stand in lake water — a cold blue-grey air, the dead brothers who would not leave, their abbot"
+      },
+      "roster": {
+        "melee": [
+          "skeleton_warrior"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "shrine_cultist"
+        ],
+        "brute": [
+          "wraith_knight"
+        ],
+        "skirmisher": [
+          "hollowborn"
+        ],
+        "minion": [
+          "crypt_zombie"
+        ],
+        "leader": [
+          "wraith_knight"
+        ]
+      },
+      "entrance": "entrance",
+      "pool": [
+        "hall",
+        "shrine",
+        "library",
+        "crypt",
+        "kitchen",
+        "storeroom",
+        "ossuary"
+      ],
+      "branches": [
+        "vault",
+        "crypt",
+        "prison",
+        "library"
+      ],
+      "bossRoom": "hall",
+      "bossSize": [
+        36,
+        32
+      ],
+      "boss": "drowned_abbot",
+      "bossNames": [
+        [
+          "Abbot"
+        ],
+        [
+          "Severin the Tide-Bound"
+        ]
+      ],
+      "named": "drowned_brute",
+      "namedNames": [
+        [
+          "Brother",
+          "Sister",
+          "Cantor"
+        ],
+        [
+          "Wade",
+          "Ebba",
+          "Lowell",
+          "Merrin"
+        ]
+      ]
     }
   }
 }

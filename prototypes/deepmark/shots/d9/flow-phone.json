@@ -1,0 +1,126 @@
+{
+ "dev": "phone",
+ "checks": [
+  {
+   "what": "the Broken Keep: a road east (The road east to Stonecross)",
+   "ok": true
+  },
+  {
+   "what": "shut while Lord Hadric lives (\"The road east past the Broken Keep runs through Lord Hadric's land. End him first and the \")",
+   "ok": true
+  },
+  {
+   "what": "walked into Stonecross at its west end (-52,0)",
+   "ok": true
+  },
+  {
+   "what": "its waystone is found on the way in (millbridge, stonecross)",
+   "ok": true
+  },
+  {
+   "what": "Marshal Hesketh, Garet the smith, Brother Edwy; \"Return to\" names Stonecross",
+   "ok": true
+  },
+  {
+   "what": "Marshal Hesketh has work (!)",
+   "ok": true
+  },
+  {
+   "what": "the sunken bells, taken (active)",
+   "ok": true
+  },
+  {
+   "what": "Garet's trade window (Garet the smith)",
+   "ok": true
+  },
+  {
+   "what": "the map: The Greywater Reach / The Duskwater, here: Stonecross",
+   "ok": true
+  },
+  {
+   "what": "travel back to Millbridge from the act-1 tab (millbridge)",
+   "ok": true
+  },
+  {
+   "what": "by waystone to Millbridge",
+   "ok": true
+  },
+  {
+   "what": "The Reedwater Fens: 6 pools, air #8e9a86, Nell Garrow has a quest, the named one: Blackwater Tom, a flagstone road",
+   "ok": true
+  },
+  {
+   "what": "reedwater: the way down (The Sunken Chapel)",
+   "ok": true
+  },
+  {
+   "what": "Mirewood: 4 pools, air #46523f, Rufus Venn has a quest, the named one: Gnashroot, a dirt road",
+   "ok": true
+  },
+  {
+   "what": "mirewood: the way down (The Rotting Hollow)",
+   "ok": true
+  },
+  {
+   "what": "Greymere Shore: 4 pools, air #6e7482, Edda Lowe has a quest, the named one: Mother Silt, a pebble road",
+   "ok": true
+  },
+  {
+   "what": "greymere: the way down (The Drowned Abbey)",
+   "ok": true
+  },
+  {
+   "what": "down in The Sunken Chapel: Mother Sallow (level 14), its own air #0a1012",
+   "ok": true
+  },
+  {
+   "what": "down in The Rotting Hollow: Gnarlback the Bog Troll (level 15), its own air #0c1109",
+   "ok": true
+  },
+  {
+   "what": "down in The Drowned Abbey: Abbot Severin the Tide-Bound (level 16)",
+   "ok": true
+  },
+  {
+   "what": "Abbot Severin the Tide-Bound: the boss bar comes up",
+   "ok": true
+  },
+  {
+   "what": "half down: The lake rises · phase 2 of 2",
+   "ok": true
+  },
+  {
+   "what": "he falls: the abbey cleared, 6 drops, the quest ready to hand in (done)",
+   "ok": true
+  },
+  {
+   "what": "climbed out on Greymere Shore (\"Greymere Shore | The Drowned Abbey is quiet. The abbot will not keep the lake sh\")",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "stonecross": {
+   "worstFrameMs": 21
+  },
+  "reedwater": {
+   "worstFrameMs": 19
+  },
+  "mirewood": {
+   "worstFrameMs": 19
+  },
+  "greymere": {
+   "worstFrameMs": 20
+  },
+  "reedwater-dungeon": {
+   "worstFrameMs": 20
+  },
+  "mirewood-dungeon": {
+   "worstFrameMs": 21
+  }
+ },
+ "errors": []
+}

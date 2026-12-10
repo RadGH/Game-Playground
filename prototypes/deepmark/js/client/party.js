@@ -20,7 +20,7 @@ import { createNet, lastRoom } from './net.js';
 import { cleanCode } from '../net/protocol.js';
 import { classDef } from '../../../oathwild/js/rules/classes.js';
 import { afterDescent } from '../rules/journey.js';
-import { zoneOf } from '../rules/zones.js';
+import { zoneOf, hubOf } from '../rules/zones.js';
 import { bossLook } from './bossfight.js';
 import { paint } from './portraits.js';
 
@@ -80,7 +80,7 @@ export function createParty(app, { screens, windows, setMode, title, create, go,
     const prev = app.play?.S;
     const lines = prev?.kind === 'dungeon' ? afterDescent(char, TOWN, { cleared: prev.cleared, died: false, owner: prev.deep ? 'deep' : prev.owner }).lines : [];
     const spec = m.spec;
-    const named = spec.kind === 'town' ? 'Millbridge' : spec.kind === 'fields' ? zoneOf(D, spec.zone)?.name || 'The wilds' : spec.kind === 'deep' ? `Depth ${spec.depth}` : 'Going down';
+    const named = spec.kind === 'town' ? hubOf(D, spec.zone)?.name || 'Millbridge' : spec.kind === 'fields' ? zoneOf(D, spec.zone)?.name || 'The wilds' : spec.kind === 'deep' ? `Depth ${spec.depth}` : 'Going down';
     await go(char, { title: named, first: spec.kind === 'dungeon' || spec.kind === 'deep' ? 'Following the party down' : 'Following the party', worldSeed: m.worldSeed, net: { net, msg: m }, open: spec.open || null,
       start: say => starts[spec.kind](char, spec, say) });
     if (!app.play) return;

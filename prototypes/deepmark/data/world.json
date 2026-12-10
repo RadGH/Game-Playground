@@ -174,12 +174,96 @@
     11,
     20
    ],
+   "heroCurve": true,
+   "_heroCurveDoc": "Round D9 (tests/boss-sim.mjs --act 2): this act's monsters grow by the hero's measured growth past the stat level (endless.statLevel / heroGrowth, as the depths do) instead of Oathwild's 32 % a level: on Oathwild's curve the level-15 troll took 4 minutes to kill. Act 1 keeps Oathwild's curve (its bosses are tuned on it).",
    "hub": {
     "id": "stonecross",
-    "name": "Stonecross"
+    "name": "Stonecross",
+    "opens": {
+     "cleared": "broken-keep",
+     "why": "The road east past the Broken Keep runs through Lord Hadric's land. End him first and the way to Stonecross is open."
+    },
+    "dungeons": [],
+    "_doc": "The act's town (round D9): a stone town at the crossing of the Duskwater river; no dungeon of its own. Its road west leads back to the Broken Keep, its road east into the fens."
    },
-   "zones": [],
-   "planned": true
+   "zones": [
+    {
+     "id": "reedwater",
+     "name": "The Reedwater Fens",
+     "biome": "fen",
+     "levels": [
+      11,
+      12
+     ],
+     "dungeons": [
+      {
+       "template": "sunkenchapel",
+       "levels": [
+        12,
+        13
+       ],
+       "floors": 2,
+       "rooms": 5,
+       "name": "The Sunken Chapel",
+       "_doc": "Round D9: a chapel the fen swallowed (template sunkenchapel, its own boss); the boss at 14."
+      }
+     ]
+    },
+    {
+     "id": "mirewood",
+     "name": "Mirewood",
+     "biome": "swamp_wetland",
+     "levels": [
+      12,
+      14
+     ],
+     "dungeons": [
+      {
+       "template": "rothollow",
+       "levels": [
+        13,
+        14
+       ],
+       "floors": 2,
+       "rooms": 5,
+       "name": "The Rotting Hollow",
+       "_doc": "Round D9: the hollow under the swamp wood's oldest roots (template rothollow, its own boss); the boss at 15."
+      }
+     ],
+     "opens": {
+      "slain": "reedwater",
+      "why": "The reed-cutters will not pole anyone over the channel into Mirewood while the great beast of the fens still hunts the causeway."
+     }
+    },
+    {
+     "id": "greymere",
+     "name": "Greymere Shore",
+     "biome": "haunted_marsh",
+     "levels": [
+      14,
+      15
+     ],
+     "dungeons": [
+      {
+       "template": "drownedabbey",
+       "levels": [
+        14,
+        15
+       ],
+       "floors": 2,
+       "rooms": 5,
+       "name": "The Drowned Abbey",
+       "midBoss": true,
+       "_doc": "Round D9: the abbey under the lake shore holds the act's middle boss (bosses.json drowned_abbot), at 16."
+      }
+     ],
+     "opens": {
+      "cleared": "mirewood",
+      "why": "The only path down to the lake shore runs through the Rotting Hollow under Mirewood. Clear it first."
+     }
+    }
+   ],
+   "_doc": "Round D9: the Duskwater, act 2 first half — Stonecross (the act's town, opens once Lord Hadric falls: the road east past the Broken Keep) and three marsh zones at levels 11-15, each with its own dungeon and named elite; the Drowned Abbey under Greymere Shore holds the act's middle boss. The second half (levels 16-20, the act's own boss) is a later round."
   },
   {
    "id": "act3",
@@ -230,6 +314,17 @@
    "mirehold",
    "cragdeep",
    "brokenkeep"
+  ],
+  "templatesLater": [
+   {
+    "from": 6,
+    "list": [
+     "sunkenchapel",
+     "rothollow",
+     "drownedabbey"
+    ],
+    "_doc": "Round D9: from depth 6 (monster level 15, past the Duskwater's first half) the act-2 dungeons join the mix; depths 1-5 build exactly as before. The depth's levels are unchanged: the deep still opens at level 10 after Lord Hadric, alongside act 2 (11-15) — a player picks either road."
+   }
   ],
   "size": [
    {

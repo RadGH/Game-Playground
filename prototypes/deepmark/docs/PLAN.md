@@ -210,8 +210,12 @@ open in round D5; Bleakmoor's own dungeon (the Drowned Hold, 6-7) and Cragpass's
 **The world map window (D4, M / menu / any waystone):** the act's road from the town through every zone in order, each
 stop with its levels, open / closed (and what opens it) / later, its waystone found or not, its dungeons cleared or not;
 from a waystone it is the travel screen (a Travel button on every found waystone). Data: `zones.js actMap` /
-`zoneState` (a zone's `opens: { cleared: zoneId }` rule in world.json). Act 2 "The Duskwater" 11-20 (hub Stonecross), act 3
-"The High Barrens" 21-30 (hub Highmere) — zones planned. Then **The Endless Deep** (§8).
+`zoneState` (a zone's `opens: { cleared: zoneId }` rule in world.json). Act 2 "The Duskwater" 11-20 (hub Stonecross, round D9:
+opens once the Broken Keep is cleared, by a road east off the keep's road; its first half — the Reedwater Fens 11-12 and the
+Sunken Chapel 12-13 → Mirewood 12-14 (opens on the fens' named elite) and the Rotting Hollow 13-14 → Greymere Shore 14-15 (opens once
+the Hollow is cleared) and the Drowned Abbey 14-15 with the act's middle boss at 16; the second half 16-20 and the act boss later),
+act 3 "The High Barrens" 21-30 (hub Highmere) — planned. Each place belongs to its act's town (`zones.js homeOf`): walking back,
+waking after a fall and "Return to …" go there; the map shows a tab per act reached. Then **The Endless Deep** (§8).
 
 Dungeons are generated per visit (`js/rules/briefs.js`: template + seed + level range + size → a Dungeon Kit brief →
 `buildDungeon` → the kit's eight checks; a seed that fails is passed over). Outdoor zones come from World Build / Biome
@@ -478,5 +482,29 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
   skills while backing off (the fragile classes' losses were the sim's); a mage's damaging spells +10 % a level from 10
   (`ranks.json levelPower`: rare gear's per-hit lines left it at a ninth of a rogue's damage at depth 30); phone buttons above the bar;
   `coop-flow` goes down a depth together.
-- **Next** — acts 2 and 3 (Stonecross, Highmere: zones planned in `data/world.json`); with them the depths' first levels may move.
+- **D9 (2026-12-09) — act 2 "The Duskwater", first half + the mage past depth 30.** What landed:
+  - **Stonecross** (`data/town.json stonecross`): Millbridge's planner by id (no cellar; `west` = a road back to the Broken Keep's
+    `ends.east`, which stands off the road by a signpost and opens once the keep is cleared); stone-town culture, riparian wood, a
+    slow brown river under a stone bridge; Garet the smith (the same trade windows), Brother Edwy (healer), Marshal Hesketh (quests);
+    the same strongbox; its waystone found on the way in. A hub may carry `opens` like a zone (`zoneState`).
+  - **Three zones** (`data/fields.json`): the Reedwater Fens (fen + riparian, a timber trestle over a lowland river, 6 pools),
+    Mirewood (swamp wood with the leaf-roof cut, a rope footbridge over a swamp channel, 4 pools), Greymere Shore (dead marsh, a 24 m
+    lake beside the road + 3 pools, a ruined abbey at the road's end). The planner's `ponds`: Water Kit ponds in hollows (wobbly
+    rings, ground carved under a level), walk-blocked, trees / rocks / packs kept off; `side` given in data so no random is drawn and
+    older zones plan exactly as before. Only the House Kit's first nine bridge kinds carry the walk (`long-trestle` / `flat-timber`
+    decks are not walked — left as a note for the House Kit).
+  - **Dungeons + bosses**: templates `sunkenchapel` (keep, the drowned dead and fen witches), `rothollow` (cavern, roots, goblins,
+    drakes), `drownedabbey` (keep, the abbey's dead); fixed names; bosses `bog_mother` (Marsh Hag body), `rot_troll` (Troll body),
+    `drowned_abbot` (Drowned Lord body, `midBoss`) — two phases each with adds; `tune` set with `boss-sim.mjs --act 2` on the act's **hero curve** (world.json act2 `heroCurve`: past level 10 monsters grow by the hero's measured growth, as the depths do — on Oathwild's 32 % a level the level-15 troll took ~4 minutes and the abbot won 40 of 48); tune Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, the abbot 1 / 0.27 → 44, 44 and 32 of 48 fights won, every class 2-6 of 6, 50-75 s to kill, the abbot the hardest (`boss-sim.test` holds it). Act 1 keeps Oathwild's curve.
+  - **Quests** (7): the marshal's sunken bells, Nell Garrow's terror of the causeway and her boy Pip (freed in the chapel), Rufus
+    Venn's beast and lantern (from Gnarlback), Edda Lowe's shore-walker and the Drowned Abbot (handed in to the marshal).
+  - **Depths**: levels unchanged (the deep still opens at 10 beside act 2 — a player picks either road); `endless.templatesLater`
+    mixes the three new dungeons in from depth 6, depths 1-5 build exactly as before.
+  - **Mage past depth 30** (`ranks.json levelPower.pastCap` 0.25): at the level cap a mage's damaging spells gain 25 % of their
+    level-power a level for each item level of the worn weapon over the cap — rare gear's per-hit lines keep growing with the depths'
+    item level, a few big spells did not (depth 21 → 40 the mage's damage a second grew 1.34x, everyone else 2.5x).
+    deep-sim (6 fights a guardian): depth 30 mage 2 → 10 of 18 (gaoler / maw / herald 0/2/0 → 3/5/2; cleric 3/3/4, druid 5/4/5), depth 40 0 → 9 of 18 (3/3/3; cleric 2/2/2, druid 4/4/6). pastCap 0.32 was no better (the herald still catches a mage in its dirge ring).
+  - **Co-op**: the room builds either town (`go.zone` for a town), `net.test` D9.
+  - **Tests**: `d9.test.mjs` (10), `net.test` D9, `bridges.test` Stonecross, `boss-sim.mjs --act 2`, `d9-flow.mjs`.
+- **Next** — act 2's second half (levels 16-20: two zones and the act boss), act 3 (Highmere).
 - **Parked (owner)** — item professions other than enchanting.

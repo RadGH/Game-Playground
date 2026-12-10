@@ -83,6 +83,8 @@ export function markOf(D, TOWN, char, npcId) {
 /** Where each person stands (their quests' `place`; the reeve is in town). */
 function placeOfNpc(D, TOWN, npcId) {
   if (npcId === 'reeve') return 'millbridge';
+  // (round D9) anyone who stands in a town (Stonecross's marshal): that town
+  for (const [id, T] of Object.entries(TOWN || {})) if (Array.isArray(T?.people) && T.people.some(p => p.id === npcId)) return id;
   return questList(D, TOWN).find(q => q.giver === npcId)?.place || null;
 }
 export function placeMarks(D, TOWN, char, placeId) {

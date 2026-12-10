@@ -24,21 +24,22 @@ import { createWind } from '../../../../treekit/js/kit.js';
 import { createWaterWorld, createWaterView } from '../../../../waterkit/js/kit.js';
 import { lineDist } from '../rules/town.js';
 import { simFields, populateFields } from '../rules/sim-place.js';
-import { zoneOf, zoneState, dungeonOf } from '../rules/zones.js';
+import { zoneOf, zoneState, dungeonOf, hubOf } from '../rules/zones.js';
+import { styleFor } from '../../../../waterkit/js/styles.js';
 import { startPlace } from './play.js';
 import { seeThrough, SEE } from './camera.js';
 
 const url = p => new URL(p, import.meta.url);
 let fieldsData = null, stylesP = null, mouthP = null;
 /** How each zone's loading screen starts (round D5: every act-1 zone). */
-const WALK_IN = { 'mill-fields': 'Walking out into the fields', rookwood: 'Walking into Rookwood', bleakmoor: 'Climbing onto the moor', cragpass: 'Climbing to the pass', 'broken-keep': 'Coming down to the Broken Keep' };
+const WALK_IN = { 'mill-fields': 'Walking out into the fields', rookwood: 'Walking into Rookwood', bleakmoor: 'Climbing onto the moor', cragpass: 'Climbing to the pass', 'broken-keep': 'Coming down to the Broken Keep', reedwater: 'Walking out onto the fens', mirewood: 'Poling over the channel into Mirewood', greymere: 'Coming down to the lake shore' };
 /** Which act-1 zones are open for this hero (the props that change when a way opens). */
 export const fieldsOpen = (D, char, fieldsData) => Object.fromEntries(Object.keys(fieldsData).filter(k => !k.startsWith('_')).map(k => [k, zoneState(D, char, k).state === 'open']));
 /** The fields' data (data/fields.json), loaded once. */
 export const loadFieldsData = async () => (fieldsData ??= await fetch(url('../../data/fields.json')).then(r => r.json()));
 export const walkInText = zone => WALK_IN[zone] || 'Walking on';
 /** The ground's own name for footsteps (round D5): the forest floor in Rookwood, gravel and rock in the pass, else grass. */
-const GROUND = { rookwood: 'forest', cragpass: 'gravel' };
+const GROUND = { rookwood: 'forest', cragpass: 'gravel', mirewood: 'forest' };
 
 /** A camp by the road (round D5): Dungeon Kit tents + a ring-of-stones fire on the House Kit atlas, and the fire's flames
  *  (two additive cones flickering on the CPU — no light added, so no shader is rebuilt; lessons 29). */
@@ -107,7 +108,9 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   progress('Filling the brook', 0.4);
   const waterWorld = createWaterWorld({ groundAt: F.groundAt });
   if (F.stream) waterWorld.add({ kind: 'river', style: F.stream.style, path: F.stream.pts, surface: F.stream.pts.map(() => F.stream.surface), width: F.stream.width });   // (Cragpass and the Broken Keep have no brook)
-  const water = F.stream ? createWaterView(waterWorld, { quality: q }) : null;
+  // the Duskwater's standing pools (round D9): Water Kit ponds in the planner's hollows, in the zone's biome's pond look
+  for (const [i, pd] of (F.ponds || []).entries()) waterWorld.add({ id: `pond${i}`, kind: 'pond', style: pd.style || styleFor('pond', zoneOf(D, zone)?.biome || null).id, level: pd.level, shape: pd.poly, margin: 2 });
+  const water = F.stream || F.ponds?.length ? createWaterView(waterWorld, { quality: q }) : null;
   if (water) root.add(water.group);
   biome.traverse(o => { if (o.name === 'biome ground') o.userData.dmNoSee = true; });
   seeThrough(built.group); seeThrough(biome); seeThrough(wood);
@@ -135,6 +138,8 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   /** An end of the road: back the way you came, or on to the next zone when it is open (else why not). */
   const endUse = (e, side) => () => {
     if (e.to === 'millbridge') return app.toTown?.('fields');
+    // a road to a town (round D9: the Reedwater Fens' west end to Stonecross, the Broken Keep's road east to it)
+    if (hubOf(D, e.to)) { const h = zoneState(D, char, e.to); if (h.state === 'open') return app.toHub?.(e.to, e.arrive || (side === 'west' ? 'fields' : 'west')); app.toast(h.why || e.blocked, 'place', 3400); return; }
     const st2 = e.to ? zoneState(D, char, e.to) : { state: 'closed', why: e.blocked };
     if (st2.state === 'open') return app.toZone?.(e.to, side === 'east' ? 'town' : 'east');
     app.toast(st2.why || e.blocked, 'place', 3400);

@@ -20,7 +20,7 @@ import { createFx } from '../../../oathwild/js/client/render/fx.js';
 import { createSpellLook } from '../../../oathwild/js/client/render/spell-look.js';
 import { createMoves } from '../../../oathwild/js/client/render/moves.js';
 import { createSwings } from '../../../oathwild/js/client/render/swings.js';
-import { simDungeon, populateDungeon } from '../rules/sim-place.js';
+import { simDungeon, populateDungeon, placeAdds } from '../rules/sim-place.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
@@ -63,7 +63,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   // the plan, the walk, the way in: js/rules/sim-place.js (the co-op room server builds the same one from the same seed)
   const S0 = simDungeon(D, await purposes(), { zone, n, seed, depth });
   const { made, row, Z, Dg, walk } = S0;
-  progress(depth ? `Lighting a lamp at depth ${depth}` : { barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep' }[row.template] || 'Digging the cellars', 0.15);   // (round D8: a depth says its number)
+  progress(depth ? `Lighting a lamp at depth ${depth}` : { barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep', sunkenchapel: 'Wading into the sunken chapel', rothollow: 'Crawling under the roots', drownedabbey: 'Going down into the drowned abbey' }[row.template] || 'Digging the cellars', 0.15);   // (round D8: a depth says its number)
   app.walk = walk;
   const W = { dungeon: Dg };
   progress('Lighting the torches', 0.35);
@@ -145,7 +145,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const { bossId = null, monsters = 0 } = remote ? { bossId: NET.msg.bossId || null, monsters: [...world.units.values()].filter(u => u.kind === 'monster').length } : place.populate?.(world, hero) || {};
   // a designed boss fight (round D5: phases, adds, the boss bar) when the boss has one (data/bosses.json) — in a party the
   // room server runs it and sends its moments (main.js → bossLook)
-  let fight = bossId && !remote ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal }) : null;
+  let fight = bossId && !remote ? createBossFight({ app, world, rules, D, walk, bossId, hero, scale: D.world.packScale.normal, spawnAdd: placeAdds(world, D, place.sim?.Z, D.world.packScale.normal) }) : null;
   // a depth of the Endless Deep (round D8, js/rules/deep.js): kills fill the bar, then its guardian rises by the hero; in a
   // party the room runs the same run and sends its moments (deepNet)
   const deepRun = place.deep && !remote ? createDeepRun({ D, world, S: place.sim, heroes: () => [hero],

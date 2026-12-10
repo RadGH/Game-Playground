@@ -21,6 +21,7 @@ import { describeWalls, insidePoly } from '../../../../housekit/js/castle.js';
 import { planBiome } from '../../../../biomekit/js/plan.js';
 import { lineDist, inBox } from './town.js';
 import { levelAt } from './zones.js';
+import { wobblyRing, polyDistance } from '../../../../waterkit/js/bodies.js';
 
 const r2 = v => Math.round(v * 100) / 100;
 /** A small seeded random (mulberry32). */
@@ -77,8 +78,26 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     const t = (half + 2.5 - d) / 3.5;
     return -S.depth * (t * t * (3 - 2 * t));
   };
-  const groundAt = (x, z) => brookAt(x, z) + moundAt(x, z);
-  const wet = S ? (x, z) => brookAt(x, z) < S.surface + 0.2 : () => false;
+  // pools of standing water off the road (round D9, the Duskwater's fens): Water Kit ponds in hollows, `ponds` in the data
+  // ({ at, side, off, r, level?, depth?, wobble? } — side is given, so no random is drawn and older zones come out the same)
+  const ponds = (Fd.ponds || []).map((q, i) => {
+    const c = along(q.at, q.side, q.off), poly = wobblyRing({ x: c[0], z: c[1], r: q.r, wobble: q.wobble ?? 0.2, seed: seed + 31 * (i + 1), points: 40 }).map(([x, z]) => [r2(x), r2(z)]);
+    return { c, r: q.r, poly, level: q.level ?? -0.3, depth: q.depth ?? 1.2, reach: q.r * (1 + (q.wobble ?? 0.2)) + 2, style: q.style || null };
+  });
+  const pondAt = (x, z) => {
+    let g = 0;
+    for (const q of ponds) {
+      if (Math.abs(x - q.c[0]) > q.reach || Math.abs(z - q.c[1]) > q.reach) continue;
+      const sd = polyDistance(q.poly, x, z);                // > 0 inside the shore
+      g = Math.min(g, sd >= 0 ? Math.max(q.level - q.depth, q.level - 0.08 - sd * 0.32) : q.level + 0.1 - sd * 0.3);
+    }
+    return Math.min(0, g);
+  };
+  /** How far outside every pond's shore (negative inside one; Infinity with none near). */
+  const pondGap = (x, z) => { let d = Infinity; for (const q of ponds) { if (Math.abs(x - q.c[0]) > q.reach + 20 || Math.abs(z - q.c[1]) > q.reach + 20) continue; d = Math.min(d, -polyDistance(q.poly, x, z)); } return d; };
+  const groundAt = ponds.length ? (x, z) => brookAt(x, z) + moundAt(x, z) + pondAt(x, z) : (x, z) => brookAt(x, z) + moundAt(x, z);
+  const wetBrook = S ? (x, z) => brookAt(x, z) < S.surface + 0.2 : () => false;
+  const wet = ponds.length ? (x, z) => wetBrook(x, z) || pondGap(x, z) < 0.35 : wetBrook;
   // ---------------------------------------------------------------- the House Kit description
   const roadLine = { pts, width: R.width };
   const drives = [];
@@ -168,6 +187,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     if (inFarm(x, z, M.clearFarm)) return true;
     for (const b of layout.boxes) if (inBox(b, x, z, 1.2)) return true;
     if (Math.hypot(x - wsAt[0], z - wsAt[1]) < 4) return true;
+    if (ponds.length && pondGap(x, z) < 2.5) return true;     // (trees and rocks off the ponds and their shore)
     if (mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 2.5) return true;
     if (camp && Math.hypot(x - camp.at[0], z - camp.at[1]) < 8.5) return true;
     if (keep?.bailey && (insidePoly(keep.bailey, x, z) || Math.hypot(x - keep.at[0], z - keep.at[1]) < keep.radius + 4)) return true;
@@ -212,12 +232,12 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     ...(mound ? { barrow: { at: mound.front, facing: r2(Math.atan2(mound.u[0], mound.u[1])), why: Fd.name } } : {}),
     ...(keep ? { barrow: { at: keep.front, facing: r2(Math.atan2(keep.front[0] - keep.foot[0], keep.front[1] - keep.foot[1])), why: Fd.name } } : {}),
   };
-  const ends = Object.fromEntries(Object.entries(Fd.ends).map(([k, e]) => [k, { ...e, at: along(e.at) }]));
+  const ends = Object.fromEntries(Object.entries(Fd.ends).map(([k, e]) => [k, { ...e, at: along(e.at, e.side || 0, e.off || 0) }]));   // (round D9: an end may stand off the road: the Broken Keep's road east)
   // ---------------------------------------------------------------- the packs
-  const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) || (!!mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 3 + g) || (!!camp && Math.hypot(x - camp.at[0], z - camp.at[1]) < 14 + g) || (!!keep && Math.hypot(x - keep.at[0], z - keep.at[1]) < keep.radius + 1 + g) });
+  const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || (ponds.length > 0 && pondGap(x, z) < g + 1) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) || (!!mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 3 + g) || (!!camp && Math.hypot(x - camp.at[0], z - camp.at[1]) < 14 + g) || (!!keep && Math.hypot(x - keep.at[0], z - keep.at[1]) < keep.radius + 1 + g) });
   return {
     id, name: Fd.name, zone: Fd.zone, seed, desc, layout, groundAt, wet, bare, stream, road: roadLine, roadZ, drives, farms, crops, biome, wood: woodTrees,
-    packs, arrive, ends, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, camp, keep, castle, air: Fd.air || null,
+    packs, arrive, ends, ponds, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, camp, keep, castle, air: Fd.air || null,
   };
 }
 

@@ -43,7 +43,7 @@ import { refreshQuests } from '../rules/quests.js';
 import { createLootCard } from './lootcard.js';
 import { createDeepWindow } from './deepwin.js';
 import { deepUnlocked, openTo } from '../rules/deep.js';
-import { placeOf, zoneOf, zoneList } from '../rules/zones.js';
+import { placeOf, zoneOf, zoneList, hubOf, homeOf, firstOfAct, zoneState } from '../rules/zones.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
 
 stopPageZoom();
@@ -363,24 +363,48 @@ async function go(char, { title: head, first, start, worldSeed = null, net = nul
   setMode('play');
   document.body.classList.remove('dm-hud-early');
   app.play.begin();
-  ambience(app.play.S.kind === 'fields' ? (app.play.place.zoneId === 'rookwood' ? 'rookwood' : 'fields') : app.play.S.kind);
+  ambience(app.play.S.kind === 'fields' ? (WOOD_BED.has(app.play.place.zoneId) ? 'rookwood' : 'fields') : app.play.S.kind);
   saveHero();
   going = false;
 }
-/** Into Millbridge: a new hero wakes at the inn, a fallen one in the chapel, everyone else steps out by the waystone. */
-async function enterTown(char, how = 'new', lines = []) {
-  await go(char, { title: 'Millbridge', first: 'Walking into Millbridge', start: say => startTown(app, { char, arrive: how, progress: say }) });
+/** The zones under a roof of leaves: their bed is the wood's (data/sounds.json). */
+const WOOD_BED = new Set(['rookwood', 'mirewood']);
+/**
+ * Into a town (Millbridge; round D9 Stonecross, act 2's): a new hero wakes at the inn, a fallen one in the chapel, everyone
+ * else steps out by the waystone ('fields' / 'west': walking in along a road). A town's waystone is found the first time
+ * you walk in.
+ */
+async function enterTown(char, how = 'new', lines = [], town = 'millbridge') {
+  const T0 = TOWN[town] ? town : 'millbridge', name = TOWN[T0].name;
+  await go(char, { title: name, first: `Walking into ${name}`, start: say => startTown(app, { char, arrive: how, town: T0, progress: say }) });
   if (!app.play) return;
-  app.toast(app.play.place.arriveWhy || 'Millbridge', 'place', 2600);
+  app.homeId = T0;
+  app.toast(app.play.place.arriveWhy || name, 'place', 2600);
   for (const l of lines) app.toast(l, 'good', 4200);
-  if (how === 'new' && questState(char, TOWN.quest.id) === 'none') setTimeout(() => app.toast('Reeve Aldous by the well has work for you.', '', 4200), 1800);
+  const ways = (char.dm.trip.waystones ||= ['millbridge']);
+  if (!ways.includes(T0)) { ways.push(T0); app.save?.(); app.cue('waystone.found'); setTimeout(() => app.toast(`Waystone found: ${name}. Any waystone you have found can bring you here.`, 'good', 4200), 1400); }
+  if (T0 === 'millbridge' && how === 'new' && questState(char, TOWN.quest.id) === 'none') setTimeout(() => app.toast('Reeve Aldous by the well has work for you.', '', 4200), 1800);
 }
+/** The town of the place the hero is in (round D9): where "Return to …" goes and where a fall wakes them. */
+function homeHere() {
+  const P = app.play; if (!P) return app.homeId || 'millbridge';
+  if (P.S.kind === 'town') return P.place.townId || 'millbridge';
+  if (P.S.kind === 'fields') return homeOf(D, P.place.zoneId);
+  return P.S.deep ? 'millbridge' : homeOf(D, P.S.owner || 'millbridge');
+}
+app.homeName = () => TOWN[homeHere()]?.name || 'Millbridge';
+/** To a town (round D9): by a road's end or a waystone; in a party the leader's choice moves everyone. */
+app.toHub = (town, arrive = 'back') => {
+  if (!app.play || going) return;
+  if (app.party.route({ kind: 'town', zone: town, arrive })) return;
+  enterTown(app.char, arrive, [], town);
+};
 /** Down into a dungeon: the town's cellar (owner 'millbridge') or a zone's own (the Mill Fields' barrow), dug fresh each visit. */
 async function descend(char, owner = 'millbridge') {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
   if (Number(params.get('depth')) > 0) { deepDown(char, Number(params.get('depth')), { free: true }); return; }   // (tests: ?depth=N, a depth of the Endless Deep)
   const zone = params.get('zone') || owner;
-  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair" }[zone] || 'Finding the way in';
+  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair", reedwater: 'Wading down into the sunken chapel', mirewood: 'Crawling under the roots', greymere: "Going down the abbey's stair" }[zone] || 'Finding the way in';
   await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
@@ -414,7 +438,7 @@ app.toZone = async (zone = 'mill-fields', arrive = 'town') => {
   await go(app.char, { title: name, first: walkInText(zone), start: say => startFields(app, { char: app.char, zone, arrive, progress: say }) });
   if (app.play) app.toast(app.play.place.arriveWhy || name, 'place', 2600);
 };
-app.toFields = (how = 'road') => { if (app.play?.S.kind === 'town') app.toZone('mill-fields', how === 'waystone' ? 'waystone' : 'town'); };
+app.toFields = (how = 'road') => { if (app.play?.S.kind === 'town') app.toZone(app.play.place.plan?.road?.to || 'mill-fields', how === 'waystone' ? 'waystone' : 'town'); };
 /** A waystone: the world map opens as the travel screen (every waystone you have found, round D4). */
 app.useWaystone = () => {
   if (!app.play || going) return;
@@ -423,26 +447,35 @@ app.useWaystone = () => {
   app.cue('waystone.travel', { gain: 0.5 });
   app.map({ travel: true });
 };
-/** Travel from the map: to Millbridge or to a found zone waystone. */
+/** Travel from the map: to a town (Millbridge, Stonecross) or to a found zone waystone. */
 app.travelTo = id => {
   if (!app.play || going) return;
   app.cue('waystone.travel');
-  if (id === 'millbridge') { if (app.play.S.kind === 'town') return; if (app.party.inRoom()) { app.party.route({ kind: 'town', arrive: 'back' }); return; } app.toTown('waystone', { asked: true }); return; }
+  if (hubOf(D, id)) {
+    if (app.play.S.kind === 'town' && app.play.place.townId === id) return;
+    if (app.party.inRoom()) { app.party.route({ kind: 'town', zone: id, arrive: 'back' }); return; }
+    if (app.play.S.kind === 'town') { enterTown(app.char, 'back', [], id); return; }
+    app.toTown('waystone', { asked: true, town: id }); return;
+  }
   app.toZone(id, 'waystone');
 };
-/** Back up to Millbridge: how = 'died' | 'cleared' | 'left' (a cellar or the fields), 'fields' (walked back), 'waystone'. */
-app.toTown = async (how = 'left', { asked = false } = {}) => {
+/**
+ * Back up to the town (the act's: Millbridge, or round D9 Stonecross): how = 'died' | 'cleared' | 'left' (a cellar or the
+ * fields), 'fields' (walked back), 'waystone' (`town`: the waystone's choice).
+ */
+app.toTown = async (how = 'left', { asked = false, town = null } = {}) => {
   const P = app.play; if (!P || (P.S.kind !== 'dungeon' && P.S.kind !== 'fields') || going) return;
   if (app.party.inRoom()) return partyHome(P, how, asked);
+  const home = town || homeHere(), homeName = TOWN[home]?.name || 'Millbridge';
   if (P.S.kind === 'fields') {
-    if (how === 'left' && !asked && !(await ask({ title: 'Return to Millbridge?', text: 'You walk back along the road. The packs out here will be back next time. You keep everything you carry.', ok: 'Return to Millbridge' }))) return;
-    if (how === 'died') { const r = afterDescent(app.char, TOWN, { died: true }); if (app.char.dm.trip) app.char.dm.trip.flask = null; await enterTown(app.char, r.arrive, r.lines); return; }
-    await enterTown(app.char, how === 'waystone' ? 'back' : P.place.zoneId === 'mill-fields' ? 'fields' : 'back');
+    if (how === 'left' && !asked && !(await ask({ title: `Return to ${homeName}?`, text: 'You walk back along the road. The packs out here will be back next time. You keep everything you carry.', ok: `Return to ${homeName}` }))) return;
+    if (how === 'died') { const r = afterDescent(app.char, TOWN, { died: true }); if (app.char.dm.trip) app.char.dm.trip.flask = null; await enterTown(app.char, r.arrive, r.lines, home); return; }
+    await enterTown(app.char, how === 'waystone' || town ? 'back' : firstOfAct(D, P.place.zoneId) ? 'fields' : 'back', [], home);
     return;
   }
   // a zone's own dungeon (the barrow): you climb out where you went in; dying still wakes you in the chapel
-  const out = P.S.owner && P.S.owner !== 'millbridge' && zoneOf(D, P.S.owner) ? P.S.owner : null;
-  const outName = out ? zoneOf(D, out).name : 'Millbridge';
+  const out = !town && P.S.owner && !hubOf(D, P.S.owner) && zoneOf(D, P.S.owner) ? P.S.owner : null;
+  const outName = out ? zoneOf(D, out).name : homeName;
   if (how === 'left' && !P.S.cleared && !(await ask({ title: `Return to ${outName}?`, text: `This ${out ? 'place' : 'cellar'} will be dug anew the next time you go down. You keep everything you carry.`, ok: `Return to ${outName}` }))) return;
   const r = afterDescent(app.char, TOWN, { cleared: P.S.cleared, died: how === 'died', owner: P.S.deep ? 'deep' : P.S.owner });   // (a depth never counts as the reeve's cellar)
   if (out && how !== 'died') {
@@ -452,7 +485,7 @@ app.toTown = async (how = 'left', { asked = false } = {}) => {
     return;
   }
   if (how === 'died' && app.char.dm.trip) app.char.dm.trip.flask = null;
-  await enterTown(app.char, r.arrive, r.lines);
+  await enterTown(app.char, r.arrive, r.lines, home);
 };
 /**
  * In a party (round D6): rising after a fall is at the place's way in (the party stays together); the way back is the
@@ -461,10 +494,11 @@ app.toTown = async (how = 'left', { asked = false } = {}) => {
 async function partyHome(P, how, asked) {
   if (how === 'died') { app.party.respawn(); return; }
   if (!app.party.isLeader()) { app.party.route({}); return; }
-  const out = P.S.kind === 'dungeon' && P.S.owner && P.S.owner !== 'millbridge' && zoneOf(D, P.S.owner) ? P.S.owner : null;
-  if (how === 'left' && !asked && !(P.S.kind === 'dungeon' && P.S.cleared) && !(await ask({ title: `Take the party back to ${out ? zoneOf(D, out).name : 'Millbridge'}?`, text: 'Everyone in the party comes with you. You all keep everything you carry.', ok: 'Lead them back' }))) return;
+  const out = P.S.kind === 'dungeon' && P.S.owner && !hubOf(D, P.S.owner) && zoneOf(D, P.S.owner) ? P.S.owner : null;
+  const home = homeHere();
+  if (how === 'left' && !asked && !(P.S.kind === 'dungeon' && P.S.cleared) && !(await ask({ title: `Take the party back to ${out ? zoneOf(D, out).name : TOWN[home]?.name || 'Millbridge'}?`, text: 'Everyone in the party comes with you. You all keep everything you carry.', ok: 'Lead them back' }))) return;
   if (out) { const F = await loadFieldsData(); app.party.route({ kind: 'fields', zone: out, arrive: 'barrow', open: fieldsOpen(D, app.char, F) }); return; }
-  app.party.route({ kind: 'town', arrive: P.S.kind === 'fields' && P.place.zoneId === 'mill-fields' && how !== 'waystone' ? 'fields' : 'back' });
+  app.party.route({ kind: 'town', zone: home, arrive: P.S.kind === 'fields' && firstOfAct(D, P.place.zoneId) && how !== 'waystone' ? 'fields' : 'back' });
 }
 /** What a zone's cleared dungeon opens, said as you climb out (round D4 the barrow, D5 the caves and the keep). */
 const CLEARED_SAYS = {
@@ -472,7 +506,10 @@ const CLEARED_SAYS = {
   rookwood: 'The caves are quiet. The woodcutters can clear the oaks from the path onto Bleakmoor now.',
   bleakmoor: 'The Drowned Hold is quiet. Sir Corvin will not trouble the moor road again.',
   cragpass: "The old pass mine is quiet. The Quarry King's diggers have scattered.",
-  'broken-keep': 'The Broken Keep is quiet at last. The Greywater Reach is free of its lord.',
+  'broken-keep': 'The Broken Keep is quiet at last. The Greywater Reach is free of its lord, and the road east to Stonecross is open.',
+  reedwater: 'The Sunken Chapel is quiet. Its bells will not call the drowned up again.',
+  mirewood: 'The Rotting Hollow is quiet. The path under the wood leads down to Greymere Shore now.',
+  greymere: 'The Drowned Abbey is quiet. The abbot will not keep the lake shore any more.',
 };
 function saveHero() { if (app.char) store.set(SAVE_KEY, app.char); }
 app.save = saveHero;
@@ -496,7 +533,7 @@ function menu() {
         <button type="button" class="dm-btn" data-m="report">Report a bug</button>
         ${inPlay ? '<button type="button" class="dm-btn" data-m="lag">Send a lag report</button>' : ''}
         <button type="button" class="dm-btn" data-m="credits">Credits</button>
-        ${inPlay && (app.play?.S.kind === 'dungeon' || app.play?.S.kind === 'fields') ? `<button type="button" class="dm-btn" data-m="town">${esc(app.play.S.owner && app.play.S.owner !== 'millbridge' ? `Climb out to ${placeOf(D, app.play.S.owner)?.name}` : 'Return to Millbridge')} <kbd>${esc(app.hint('town'))}</kbd></button>` : ''}
+        ${inPlay && (app.play?.S.kind === 'dungeon' || app.play?.S.kind === 'fields') ? `<button type="button" class="dm-btn" data-m="town">${esc(app.play.S.owner && !hubOf(D, app.play.S.owner) ? `Climb out to ${placeOf(D, app.play.S.owner)?.name}` : `Return to ${app.homeName()}`)} <kbd>${esc(app.hint('town'))}</kbd></button>` : ''}
         ${inPlay ? '<button type="button" class="dm-btn" data-m="leave">Leave to the title</button>' : ''}
       </div>`;
     },
@@ -710,11 +747,11 @@ app.saved = saved;
 app.party = createParty(app, {
   screens, windows, setMode, title, create, go, saveHero, TOWN, D,
   starts: {
-    town: (char, spec, say) => startTown(app, { char, arrive: spec.arrive || 'back', progress: say }),
+    town: (char, spec, say) => startTown(app, { char, arrive: spec.arrive || 'back', town: hubOf(D, spec.zone) ? spec.zone : 'millbridge', progress: say }),
     fields: (char, spec, say) => startFields(app, { char, zone: spec.zone, arrive: spec.arrive || 'town', progress: say }),
     dungeon: (char, spec, say) => startDescent(app, { char, zone: spec.zone, n: 0, seed: spec.seed, progress: say }),
     deep: (char, spec, say) => startDescent(app, { char, zone: 'deep', n: 0, seed: spec.seed, depth: spec.depth, progress: say }),
-    home: () => { app.netPlace = null; going = false; enterTown(app.char || saved(), 'back'); },
+    home: () => { app.netPlace = null; going = false; enterTown(app.char || saved(), 'back', [], app.homeId || 'millbridge'); },
   },
 });
 
@@ -731,7 +768,13 @@ if (params.get('go') && params.get('cls')) {
   // (tests: open=1 with go=town — the whole act counts as done, Lord Hadric fallen: the Endless Deep is open)
   if (params.get('open') && (params.get('go') === 'town' || params.get('go') === 'deep')) for (const z of zoneList(D)) { (c.dm.trip.cleared ||= {})[z.id] = true; (c.dm.trip.slain ||= {})[z.id] = true; }
   if (Number(params.get('best')) > 0) c.dm.deep = { best: Number(params.get('best')), runs: Number(params.get('best')), times: {} };
-  if (params.get('go') === 'town') enterTown(c, 'new');
+  // (round D9: go=stonecross — act 2's town; open=1 counts every act-1 zone done, so its road is open)
+  if (hubOf(D, params.get('go')) && params.get('go') !== 'millbridge') {
+    const hub = hubOf(D, params.get('go'));
+    if (params.get('open')) for (const z of zoneList(D)) { if (z.act === hub.act) break; (c.dm.trip.cleared ||= {})[z.id] = true; (c.dm.trip.slain ||= {})[z.id] = true; }
+    enterTown(c, params.get('at') || 'new', [], hub.id);
+  }
+  else if (params.get('go') === 'town') enterTown(c, 'new');
   else if (params.get('go') === 'deep') { app.char = c; deepDown(c, Number(params.get('depth')) || 1, { free: true }); }
   else if (params.get('go') === 'fields' || zoneOf(D, params.get('go'))) {
     const zone = params.get('go') === 'fields' ? 'mill-fields' : params.get('go');

@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-09-duskwater",
+      "date": "2026-12-09",
+      "title": "The Duskwater",
+      "items": [
+        "Act 2 begins. Once Lord Hadric falls, a road opens east past the Broken Keep (look for the signpost short of the keep) to Stonecross, a stone town at the crossing of the Duskwater river. Its waystone is yours the moment you walk in.",
+        "Stonecross has its own smith (Garet: buy, sell and gamble), its own healer (Brother Edwy) and Marshal Hesketh, who has work for you. Your strongbox is there too, with everything you left in Millbridge's.",
+        "Three new places east of the town, for levels 11 to 15: the Reedwater Fens (open fen, black pools, a timber bridge over the river), Mirewood (a drowned wood under dark trees) and Greymere Shore (a dead marsh beside a wide grey lake, with a ruined abbey where the road ends). Each has its own light, its own monsters, a waystone, a camp and a named foe.",
+        "Each place has a dungeon of its own: the Sunken Chapel under the fens (Mother Sallow rings its bells), the Rotting Hollow under Mirewood (Gnarlback the Bog Troll) and the Drowned Abbey under the shore, where Abbot Severin the Tide-Bound waits, the strongest foe of the Duskwater so far. Every boss fights in two parts and calls for help when half beaten, and each drops a piece made for your class.",
+        "Seven new quests from the marshal and the camps: silence the chapel bells, save Nell Garrow's boy Pip, bring back the reed-cutters' lantern, end the abbot and more. Each lets you choose your reward from pieces your class can use.",
+        "Mirewood opens once the fens' named foe is dead; the lake shore once the Rotting Hollow is cleared. The world map says what opens each place.",
+        "The world map now has a tab for each act you have reached, and waystones take you between Millbridge and Stonecross.",
+        "Dying or walking back from the Duskwater brings you to Stonecross, not Millbridge.",
+        "The Endless Deep: from depth 6 on, its floors can borrow the Duskwater's chapel, hollow and abbey too.",
+        "Mages keep up deep down: past the level cap, a mage's spells grow with their staff or wand's item level, so the guardians past depth 30 no longer outlast them."
+      ]
+    },
+    {
       "id": "2026-12-09-deep-polish",
       "date": "2026-12-09",
       "title": "The Endless Deep, smoothed",

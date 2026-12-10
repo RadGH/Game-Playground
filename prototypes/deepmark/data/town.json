@@ -456,6 +456,412 @@
    "to": "mill-fields"
   }
  },
+ "stonecross": {
+  "name": "Stonecross",
+  "culture": "stone-town",
+  "biome": "riparian",
+  "_doc": "Round D9: the Duskwater's town, at the stone crossing of the Duskwater river (act 2 hub, data/world.json). Laid out like Millbridge turned about the high street (north and south swapped), a stone town in the fens: grey ashlar and slate, willows and dead snags round it, a slow brown river. No cellar of its own; the road west goes back to the Broken Keep, the road east into the Reedwater Fens.",
+  "bounds": [
+   -72,
+   -56,
+   66,
+   56
+  ],
+  "walkBounds": [
+   -60,
+   -44,
+   54,
+   44
+  ],
+  "streets": [
+   {
+    "id": "high-street",
+    "from": [
+     -58,
+     0
+    ],
+    "to": [
+     12,
+     0
+    ],
+    "width": 6,
+    "sides": "both"
+   },
+   {
+    "id": "warden-lane",
+    "from": [
+     -26,
+     -3
+    ],
+    "to": [
+     -26,
+     -38
+    ],
+    "width": 5,
+    "sides": "both"
+   }
+  ],
+  "drives": [
+   {
+    "id": "fens-road",
+    "pts": [
+     [
+      30.5,
+      0
+     ],
+     [
+      58,
+      0
+     ]
+    ],
+    "width": 4.5,
+    "surface": "flagstone"
+   }
+  ],
+  "market": {
+   "at": [
+    -4,
+    16
+   ],
+   "size": [
+    20,
+    14
+   ],
+   "yaw": 0,
+   "centre": "well",
+   "stalls": 4
+  },
+  "landmarks": [
+   {
+    "id": "inn",
+    "kind": "inn",
+    "at": [
+     -42,
+     13
+    ],
+    "facing": 0,
+    "cells": [
+     4,
+     3
+    ],
+    "storeys": 2,
+    "door": 2,
+    "name": "The Grey Heron"
+   },
+   {
+    "id": "smithy",
+    "kind": "smithy",
+    "at": [
+     -6,
+     -13
+    ],
+    "facing": 3.1416,
+    "cells": [
+     3,
+     2
+    ],
+    "name": "The smithy"
+   },
+   {
+    "id": "chapel",
+    "kind": "chapel",
+    "at": [
+     -44,
+     -17
+    ],
+    "facing": 3.1416,
+    "name": "The chapel"
+   },
+   {
+    "id": "hall",
+    "kind": "townhall",
+    "at": [
+     12,
+     15
+    ],
+    "facing": 1.5708,
+    "name": "The marshal's hall"
+   }
+  ],
+  "stream": {
+   "x": 22,
+   "wiggle": 3,
+   "every": 14,
+   "z0": -80,
+   "z1": 80,
+   "width": 9,
+   "depth": 1.3,
+   "surface": -0.45,
+   "style": "lowland"
+  },
+  "bridge": {
+   "a": [
+    13.5,
+    0
+   ],
+   "b": [
+    30.5,
+    0
+   ],
+   "y": 0.1,
+   "kind": "stone",
+   "width": 5.5
+  },
+  "waystone": {
+   "at": [
+    38,
+    5
+   ]
+  },
+  "props": [
+   {
+    "kind": "notice-board",
+    "at": [
+     -9,
+     6
+    ],
+    "facing": 3.1416
+   },
+   {
+    "kind": "bench",
+    "at": [
+     3,
+     6.5
+    ],
+    "facing": 3.1416
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1,
+     -6.5
+    ]
+   },
+   {
+    "kind": "crate",
+    "at": [
+     0,
+     -7.3
+    ]
+   },
+   {
+    "kind": "cart",
+    "at": [
+     44,
+     6
+    ],
+    "facing": 2
+   },
+   {
+    "kind": "sacks",
+    "at": [
+     46,
+     -6
+    ]
+   },
+   {
+    "kind": "signpost",
+    "at": [
+     -54,
+     4
+    ],
+    "facing": 0
+   }
+  ],
+  "arrive": {
+   "new": {
+    "at": [
+     -40,
+     1.5
+    ],
+    "facing": 3.1416,
+    "why": "You wake at the Grey Heron"
+   },
+   "died": {
+    "at": [
+     -43.5,
+     0.5
+    ],
+    "facing": 3.1416,
+    "why": "You wake at the chapel"
+   },
+   "back": {
+    "at": [
+     38,
+     -1
+    ],
+    "facing": 1.5708,
+    "why": "You step out by the waystone"
+   },
+   "fields": {
+    "at": [
+     49,
+     0
+    ],
+    "facing": -1.5708,
+    "why": "Back in Stonecross"
+   },
+   "west": {
+    "at": [
+     -52,
+     0
+    ],
+    "facing": 1.5708,
+    "why": "Stonecross"
+   }
+  },
+  "people": [
+   {
+    "id": "marshal",
+    "name": "Marshal Hesketh",
+    "job": "the marshal",
+    "at": [
+     -7,
+     5
+    ],
+    "face": 3.1416,
+    "talk": "marshal",
+    "body": {
+     "sex": "male",
+     "age": "middle",
+     "job": "guard"
+    }
+   },
+   {
+    "id": "sc-smith",
+    "name": "Garet the smith",
+    "job": "smith and trader",
+    "at": [
+     -5.5,
+     -6.2
+    ],
+    "face": 0,
+    "talk": "sc-smith",
+    "body": {
+     "sex": "female",
+     "age": "middle",
+     "job": "smith"
+    }
+   },
+   {
+    "id": "sc-healer",
+    "name": "Brother Edwy",
+    "job": "healer",
+    "at": [
+     -45.5,
+     -1.9
+    ],
+    "face": 3.1416,
+    "talk": "sc-healer",
+    "body": {
+     "sex": "male",
+     "age": "old",
+     "job": "priest"
+    }
+   }
+  ],
+  "townsfolk": {
+   "count": 12,
+   "countLow": 6,
+   "rate": 0.25,
+   "dayFrom": 480,
+   "dayTo": 1200
+  },
+  "keepClear": [
+   {
+    "at": [
+     -7,
+     5
+    ],
+    "r": 3
+   },
+   {
+    "at": [
+     -5.5,
+     -6.2
+    ],
+    "r": 3
+   },
+   {
+    "at": [
+     -45.5,
+     -1.9
+    ],
+    "r": 3
+   },
+   {
+    "at": [
+     38,
+     5
+    ],
+    "r": 3.5
+   },
+   {
+    "at": [
+     -42,
+     5
+    ],
+    "r": 2.5
+   },
+   {
+    "at": [
+     52.5,
+     0
+    ],
+    "r": 3
+   },
+   {
+    "at": [
+     -54,
+     0
+    ],
+    "r": 3
+   },
+   {
+    "at": [
+     -38,
+     2.4
+    ],
+    "r": 2
+   }
+  ],
+  "trees": {
+   "density": 0.55,
+   "clearHouse": 5,
+   "clearRoad": 2.5,
+   "clearStream": 2.5,
+   "edge": 4
+  },
+  "stash": {
+   "at": [
+    -38,
+    2.4
+   ],
+   "facing": 0,
+   "name": "Your strongbox",
+   "size": 40,
+   "_doc": "The same strongbox as Millbridge's: whatever you put in one, the other holds (one stash for the hero)."
+  },
+  "road": {
+   "at": [
+    52.5,
+    0
+   ],
+   "name": "The Reedwater Fens",
+   "to": "reedwater",
+   "_doc": "The road east into the fens (round D9)."
+  },
+  "west": {
+   "at": [
+    -55.5,
+    0
+   ],
+   "name": "The road west to the Broken Keep",
+   "to": "broken-keep",
+   "arrive": "east",
+   "_doc": "Back to act 1 on foot (round D9): the Broken Keep's east road."
+  }
+ },
  "quest": {
   "id": "cellar",
   "name": "The granary cellar",

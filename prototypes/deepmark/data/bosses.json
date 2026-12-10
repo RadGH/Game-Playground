@@ -1,6 +1,6 @@
 {
  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero; at the boss's level + `addLevel`, round D7: the deepest floor's own level). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
- "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds.",
+ "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest.",
  "tune": {
   "deep_troll": {
    "hp": 1,
@@ -28,6 +28,18 @@
   },
   "deep_herald": {
    "hp": 0.8,
+   "dmg": 0.27
+  },
+  "bog_mother": {
+   "hp": 1.4,
+   "dmg": 0.37
+  },
+  "rot_troll": {
+   "hp": 0.85,
+   "dmg": 0.26
+  },
+  "drowned_abbot": {
+   "hp": 1,
    "dmg": 0.27
   }
  },
@@ -129,6 +141,61 @@
     "family": "undead"
    },
    "_doc": "Round D8: a guardian of the Endless Deep. The Drowned Brute's body."
+  },
+  "bog_mother": {
+   "name": "Mother Sallow",
+   "base": "hollow_wraith",
+   "art": "marsh-hag",
+   "scale": {
+    "hp": 0.42,
+    "dmg": 0.4,
+    "xp": 1.3,
+    "gold": 2
+   },
+   "set": {
+    "family": "humanoid",
+    "ranged": {
+     "range": 20,
+     "element": "poison"
+    }
+   },
+   "_doc": "Round D9, the Reedwater Fens' own dungeon (template sunkenchapel): the fen witch who rings the sunken chapel's bells to call the drowned up. The Marsh Hag's body (its model)."
+  },
+  "rot_troll": {
+   "name": "Gnarlback the Bog Troll",
+   "art": "troll",
+   "family": "giant",
+   "kind": "giant",
+   "role": "brute",
+   "hp": 130,
+   "dmg": [
+    11,
+    17
+   ],
+   "armor": 7,
+   "speed": 3,
+   "reach": 3.2,
+   "aggroRange": 18,
+   "attackEvery": 2.2,
+   "xp": 70,
+   "gold": 35,
+   "_doc": "Round D9, Mirewood's own dungeon (template rothollow): a troll grown fat on the drowned wood's rot. The Bridge Troll's body (its model)."
+  },
+  "drowned_abbot": {
+   "name": "Abbot Severin the Tide-Bound",
+   "base": "cursed_knight",
+   "art": "drowned-lord",
+   "scale": {
+    "hp": 0.4,
+    "dmg": 0.42,
+    "xp": 1.5,
+    "gold": 3
+   },
+   "set": {
+    "armor": 6,
+    "family": "undead"
+   },
+   "_doc": "Round D9, the Duskwater's middle boss in the Drowned Abbey under Greymere Shore: the abbot who prayed the lake into his abbey rather than give it up. The Drowned Lord's body (its model)."
   }
  },
  "fights": {
@@ -481,6 +548,180 @@
      ]
     }
    ]
+  },
+  "bog_mother": {
+   "act": "act2",
+   "addRing": 6.5,
+   "addLevel": -1,
+   "pause": 1.5,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The fen witch",
+     "specials": [
+      "poison_pool",
+      "root_snare"
+     ],
+     "every": 6,
+     "speed": 1,
+     "dmg": 1,
+     "say": "Who rings my bells? Down you go, into the black water.",
+     "adds": []
+    },
+    {
+     "from": 0.5,
+     "name": "The bells toll",
+     "specials": [
+      "void_pool",
+      "root_snare",
+      "dirge"
+     ],
+     "every": 5.2,
+     "speed": 1.1,
+     "dmg": 1.1,
+     "say": "Ring, bells! Up, my drowned ones, up!",
+     "adds": [
+      [
+       "drowned_brute",
+       1
+      ],
+      [
+       "zombie",
+       2
+      ]
+     ]
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.8,
+      "legendary": 0.2
+     }
+    },
+    "extra": 1,
+    "gold": [
+     140,
+     210
+    ]
+   }
+  },
+  "rot_troll": {
+   "act": "act2",
+   "addRing": 7,
+   "addLevel": -1,
+   "pause": 1.5,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The bog troll",
+     "specials": [
+      "maul",
+      "slam"
+     ],
+     "every": 6.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "Smells of town. Good. Town things crunch.",
+     "adds": []
+    },
+    {
+     "from": 0.5,
+     "name": "The roots wake",
+     "specials": [
+      "quake",
+      "charge",
+      "root_snare"
+     ],
+     "every": 5.5,
+     "speed": 1.1,
+     "dmg": 1.08,
+     "say": "Roots! Hold it still for Gnarlback!",
+     "adds": [
+      [
+       "thornling",
+       2
+      ],
+      [
+       "root_caller",
+       1
+      ]
+     ]
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.8,
+      "legendary": 0.2
+     }
+    },
+    "extra": 1,
+    "gold": [
+     150,
+     230
+    ]
+   }
+  },
+  "drowned_abbot": {
+   "act": "act2",
+   "midBoss": true,
+   "addRing": 6.5,
+   "addLevel": -1,
+   "pause": 1.8,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The drowned abbot",
+     "specials": [
+      "shadow_cleave",
+      "frost_burst",
+      "charge"
+     ],
+     "every": 6,
+     "speed": 1,
+     "dmg": 1,
+     "say": "This house is closed to the living. The lake keeps it now, and the lake keeps me.",
+     "adds": []
+    },
+    {
+     "from": 0.5,
+     "name": "The lake rises",
+     "specials": [
+      "dirge",
+      "frost_burst",
+      "void_pool",
+      "shadow_cleave"
+     ],
+     "every": 5,
+     "speed": 1.12,
+     "dmg": 1.12,
+     "say": "Brothers! Rise from the water and hold the door!",
+     "adds": [
+      [
+       "drowned_brute",
+       1
+      ],
+      [
+       "skeleton_warrior",
+       2
+      ]
+     ]
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.7,
+      "legendary": 0.3
+     }
+    },
+    "extra": 2,
+    "gold": [
+     220,
+     320
+    ]
+   }
   }
  },
  "_saysDoc": "Round D8b: a phase may carry `says` (variants); js/rules/bossfight.js picks one by the boss's own name, so a depth's guardian (named anew each depth) does not repeat the same words every depth, and the room and every page say the same."

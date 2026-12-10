@@ -1303,6 +1303,12 @@
     "at": 0.6,
     "side": 1,
     "off": 5.5
+   },
+   {
+    "kind": "signpost",
+    "at": 0.86,
+    "side": -1,
+    "off": 5.6
    }
   ],
   "waystone": {
@@ -1328,6 +1334,15 @@
     "name": "Cragpass",
     "at": 0.005,
     "to": "cragpass"
+   },
+   "east": {
+    "name": "The road east to Stonecross",
+    "at": 0.86,
+    "side": -1,
+    "off": 9,
+    "to": "stonecross",
+    "blocked": "Lord Hadric's dead hold the road east. End him in the keep first and the way to Stonecross is open.",
+    "_doc": "Round D9: the way on to act 2, off the road short of the keep (a signpost beside it); opens once the keep is cleared."
    }
   },
   "arrive": {
@@ -1339,6 +1354,11 @@
    "waystone": {
     "facing": -1.5708,
     "why": "The waystone below the keep"
+   },
+   "east": {
+    "at": 0.84,
+    "facing": -1.5708,
+    "why": "The Broken Keep"
    }
   },
   "packs": {
@@ -1479,6 +1499,995 @@
    "outline": "#fff1cc",
    "_doc": "gloom under a low violet sky: the keep's hills — dim violet ground: a pale outline and a little glow (contrast D5: a dark outline 2.3:1 worst)",
    "foeLift": 0.6
+  }
+ },
+ "reedwater": {
+  "name": "The Reedwater Fens",
+  "zone": "reedwater",
+  "biome": "fen",
+  "woodBiome": "riparian",
+  "length": 240,
+  "_doc": "Round D9, act 2's first zone: open fen of reed and sedge east of Stonecross, a flagstone causeway, black pools either side (Water Kit ponds), the Duskwater's slow brown river under a long timber trestle, a grey-green mist.",
+  "bounds": [
+   -16,
+   -66,
+   256,
+   66
+  ],
+  "walkBounds": [
+   -2,
+   -42,
+   246,
+   42
+  ],
+  "road": {
+   "every": 24,
+   "wiggle": 7,
+   "width": 4.2,
+   "surface": "flagstone"
+  },
+  "wood": {
+   "from": 30,
+   "density": 0.4,
+   "_doc": "willow and poplar stands well off the causeway: the fen stays open"
+  },
+  "meadow": {
+   "density": 0.95,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "stream": {
+   "at": 0.4,
+   "wiggle": 4,
+   "every": 14,
+   "z0": -84,
+   "z1": 84,
+   "width": 8,
+   "depth": 1.3,
+   "surface": -0.45,
+   "style": "lowland"
+  },
+  "bridge": {
+   "kind": "trestle",
+   "width": 4.2,
+   "y": 0.1,
+   "half": 8
+  },
+  "ponds": [
+   {
+    "at": 0.18,
+    "side": 1,
+    "off": 24,
+    "r": 9
+   },
+   {
+    "at": 0.29,
+    "side": -1,
+    "off": 27,
+    "r": 11
+   },
+   {
+    "at": 0.55,
+    "side": 1,
+    "off": 23,
+    "r": 8
+   },
+   {
+    "at": 0.63,
+    "side": -1,
+    "off": 31,
+    "r": 12
+   },
+   {
+    "at": 0.8,
+    "side": 1,
+    "off": 30,
+    "r": 10
+   },
+   {
+    "at": 0.93,
+    "side": -1,
+    "off": 24,
+    "r": 7
+   }
+  ],
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.33,
+    "side": 1,
+    "off": 5,
+    "facing": 2.4
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.5,
+    "side": -1,
+    "off": 5.5
+   },
+   {
+    "kind": "fallen-trees",
+    "at": 1,
+    "side": 0,
+    "off": 0,
+    "facing": 1.5708,
+    "unless": "mirewood"
+   },
+   {
+    "kind": "log-pile",
+    "at": 0.985,
+    "side": 1,
+    "off": 5.5,
+    "when": "mirewood",
+    "facing": 0
+   }
+  ],
+  "waystone": {
+   "at": 0.6,
+   "side": -1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "Stonecross",
+    "at": 0.005,
+    "to": "stonecross"
+   },
+   "east": {
+    "name": "The channel into Mirewood",
+    "at": 0.985,
+    "blocked": "The reed-cutters have dragged a dead tree over the channel into Mirewood.",
+    "to": "mirewood"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Reedwater Fens"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Reedwater waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "The Reedwater Fens"
+   }
+  },
+  "camp": {
+   "at": 0.11,
+   "side": -1,
+   "off": 11,
+   "name": "The eel-catchers' camp",
+   "tents": 2,
+   "npc": {
+    "id": "eelcatcher",
+    "name": "Nell Garrow",
+    "job": "eel-catcher",
+    "talk": "eelcatcher",
+    "body": {
+     "sex": "female",
+     "age": "middle",
+     "job": "farmer"
+    }
+   }
+  },
+  "barrow": {
+   "at": 0.7,
+   "side": 1,
+   "off": 16,
+   "radius": 7.5,
+   "height": 3,
+   "stones": 7,
+   "name": "The Sunken Chapel",
+   "_doc": "Round D9: the chapel the fen swallowed — only its roof mound and door stand clear of the peat; the way down into the fens' own dungeon (template sunkenchapel)."
+  },
+  "packs": {
+   "count": 7,
+   "at": [
+    0.17,
+    0.28,
+    0.4,
+    0.52,
+    0.64,
+    0.77,
+    0.9
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Old Sallowmaw",
+     "Reedjaw",
+     "the Fen Widow",
+     "Blackwater Tom"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "drowned_brute",
+        1,
+        1
+       ],
+       [
+        "zombie",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "bandit_crossbow",
+        1,
+        1
+       ],
+       [
+        "road_thug",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "cave_bat",
+        2,
+        3
+       ],
+       [
+        "marsh_hag",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "water_elemental",
+        1,
+        1
+       ],
+       [
+        "drowned_brute",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "marsh_hag",
+        1,
+        1
+       ],
+       [
+        "zombie",
+        2,
+        2
+       ]
+      ],
+      [
+       [
+        "crypt_zombie",
+        2,
+        3
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "drowned_brute",
+        1,
+        2
+       ],
+       [
+        "water_elemental",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "marsh_hag",
+        1,
+        2
+       ],
+       [
+        "crypt_zombie",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "bounty_hunter",
+        1,
+        1
+       ],
+       [
+        "bandit_crossbow",
+        1,
+        2
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "air": {
+   "fog": "#8e9a86",
+   "near": 44,
+   "far": 150,
+   "sun": 0.75,
+   "hemi": "#b9c2a8",
+   "hemiGround": "#46503a",
+   "hemiK": 1.05,
+   "exposure": 1.03,
+   "outline": "#fff1cc",
+   "foeLift": 1,
+   "_doc": "a grey-green fen mist, a pale sun; reeds mid-dark: a pale outline and a little glow (contrast D9: at 0.85 a bounty hunter in leathers measured under 3:1 on the reeds)"
+  }
+ },
+ "mirewood": {
+  "name": "Mirewood",
+  "zone": "mirewood",
+  "biome": "swamp_wetland",
+  "woodBiome": "swamp_wetland",
+  "length": 220,
+  "_doc": "Round D9, act 2's second zone: a drowned wood of cypress, willow and dead snags, black pools between the roots, a swamp channel under a rope footbridge, the roof of leaves opening round the hero.",
+  "bounds": [
+   -16,
+   -58,
+   236,
+   58
+  ],
+  "walkBounds": [
+   -2,
+   -38,
+   226,
+   38
+  ],
+  "road": {
+   "every": 22,
+   "wiggle": 7,
+   "width": 4,
+   "surface": "dirt"
+  },
+  "wood": {
+   "from": 14,
+   "density": 0.6,
+   "_doc": "the swamp wood closes in from 14 m off the path"
+  },
+  "meadow": {
+   "density": 0.9,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "stream": {
+   "at": 0.48,
+   "wiggle": 4,
+   "every": 12,
+   "z0": -76,
+   "z1": 76,
+   "width": 6,
+   "depth": 1.1,
+   "surface": -0.4,
+   "style": "swamp"
+  },
+  "bridge": {
+   "kind": "footbridge",
+   "width": 3.6,
+   "y": 0.1,
+   "half": 7
+  },
+  "ponds": [
+   {
+    "at": 0.24,
+    "side": -1,
+    "off": 22,
+    "r": 8
+   },
+   {
+    "at": 0.36,
+    "side": 1,
+    "off": 24,
+    "r": 9
+   },
+   {
+    "at": 0.66,
+    "side": -1,
+    "off": 22,
+    "r": 8
+   },
+   {
+    "at": 0.93,
+    "side": 1,
+    "off": 20,
+    "r": 7
+   }
+  ],
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.3,
+    "side": -1,
+    "off": 5
+   },
+   {
+    "kind": "fallen-trees",
+    "at": 1,
+    "side": 0,
+    "off": 0,
+    "facing": 1.5708,
+    "unless": "greymere"
+   },
+   {
+    "kind": "log-pile",
+    "at": 0.985,
+    "side": 1,
+    "off": 5.5,
+    "when": "greymere",
+    "facing": 0
+   }
+  ],
+  "waystone": {
+   "at": 0.64,
+   "side": 1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "The Reedwater Fens",
+    "at": 0.005,
+    "to": "reedwater"
+   },
+   "east": {
+    "name": "The path down to Greymere Shore",
+    "at": 0.985,
+    "blocked": "Dead trees choke the path down to the shore. It runs under the wood, through the Rotting Hollow.",
+    "to": "greymere"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "Mirewood"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Mirewood waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "Mirewood"
+   }
+  },
+  "camp": {
+   "at": 0.11,
+   "side": 1,
+   "off": 11,
+   "name": "The reed-cutters' camp",
+   "tents": 2,
+   "npc": {
+    "id": "reedcutter",
+    "name": "Rufus Venn",
+    "job": "reed-cutter",
+    "talk": "reedcutter",
+    "body": {
+     "sex": "male",
+     "age": "old",
+     "job": "woodcutter"
+    }
+   }
+  },
+  "cave": {
+   "at": 0.82,
+   "side": -1,
+   "off": 16,
+   "radius": 8,
+   "height": 5,
+   "stones": 10,
+   "name": "The Rotting Hollow",
+   "rock": "mossy_boulder",
+   "tone": "#5f6150",
+   "moss": 0.85,
+   "_doc": "Round D9: a hollow under the oldest roots of the swamp wood (the Dungeon Kit cave mouth in a mossy hump): the way down into Mirewood's dungeon (template rothollow)."
+  },
+  "packs": {
+   "count": 7,
+   "at": [
+    0.17,
+    0.29,
+    0.41,
+    0.53,
+    0.66,
+    0.78,
+    0.9
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Gnashroot",
+     "Old Mossback",
+     "the Bog Mother",
+     "Sourtooth"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "thornling",
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        "root_caller",
+        1,
+        1
+       ],
+       [
+        "thornling",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "thornmere_wolf",
+        2,
+        3
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "brown_bear",
+        1,
+        1
+       ],
+       [
+        "thornling",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "goblin_warrior",
+        2,
+        2
+       ],
+       [
+        "goblin_shaman",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "drake_whelp",
+        2,
+        3
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "bridge_troll",
+        1,
+        1
+       ],
+       [
+        "thornling",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "root_caller",
+        1,
+        2
+       ],
+       [
+        "brown_bear",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "drake_whelp",
+        1,
+        2
+       ],
+       [
+        "goblin_sneak",
+        1,
+        2
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "air": {
+   "fog": "#46523f",
+   "near": 40,
+   "far": 140,
+   "sun": 0.7,
+   "hemi": "#a3ac8c",
+   "hemiGround": "#30362a",
+   "hemiK": 1.12,
+   "exposure": 1.1,
+   "canopy": true,
+   "outline": "#fff1cc",
+   "foeLift": 0.95,
+   "_doc": "under the swamp trees: a close green-brown fog, a weak sun, a warm wet fill"
+  }
+ },
+ "greymere": {
+  "name": "Greymere Shore",
+  "zone": "greymere",
+  "biome": "haunted_marsh",
+  "woodBiome": "fen",
+  "length": 200,
+  "_doc": "Round D9, act 2's third zone: the dead marsh on the shore of the Greymere — a wide still lake beside the road (a Water Kit pond 24 m across), black pools, grey reeds and sinking graves under a dusk sky; the ruined abbey where the road ends, its cellar door the way down to the act's middle boss.",
+  "bounds": [
+   -16,
+   -84,
+   280,
+   84
+  ],
+  "walkBounds": [
+   -2,
+   -46,
+   262,
+   46
+  ],
+  "road": {
+   "every": 22,
+   "wiggle": 6,
+   "width": 4.2,
+   "surface": "pebble"
+  },
+  "wood": {
+   "from": 26,
+   "density": 0.35
+  },
+  "meadow": {
+   "density": 0.85,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "ponds": [
+   {
+    "at": 0.45,
+    "side": 1,
+    "off": 46,
+    "r": 24,
+    "depth": 2.4,
+    "wobble": 0.15,
+    "style": "lowland_lake",
+    "_doc": "the Greymere itself: a wide grey lake (Water Kit lowland_lake look), the small pools the dead marsh's swamp water"
+   },
+   {
+    "at": 0.2,
+    "side": -1,
+    "off": 26,
+    "r": 10
+   },
+   {
+    "at": 0.7,
+    "side": -1,
+    "off": 28,
+    "r": 12
+   },
+   {
+    "at": 0.82,
+    "side": 1,
+    "off": 24,
+    "r": 8
+   }
+  ],
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "cart",
+    "at": 0.36,
+    "side": -1,
+    "off": 5,
+    "facing": 2.2
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.58,
+    "side": -1,
+    "off": 5.5
+   }
+  ],
+  "waystone": {
+   "at": 0.62,
+   "side": 1,
+   "off": 5
+  },
+  "keep": {
+   "off": 40,
+   "seed": 23,
+   "style": "ruin",
+   "name": "The Drowned Abbey",
+   "scale": 0.62,
+   "door": 9,
+   "track": [
+    "cobble-river",
+    "#9aa0a6"
+   ],
+   "_doc": "Round D9: the abbey's ruin where the road ends (House Kit describeCastle, style ruin); its cellar door leads down into the Drowned Abbey (template drownedabbey) and the act's middle boss."
+  },
+  "ends": {
+   "west": {
+    "name": "Mirewood",
+    "at": 0.005,
+    "to": "mirewood"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "Greymere Shore"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Greymere waystone"
+   }
+  },
+  "camp": {
+   "at": 0.1,
+   "side": 1,
+   "off": 11,
+   "name": "The ferry-keeper's camp",
+   "tents": 2,
+   "npc": {
+    "id": "ferrykeeper",
+    "name": "Edda Lowe",
+    "job": "ferry-keeper",
+    "talk": "ferrykeeper",
+    "body": {
+     "sex": "female",
+     "age": "old",
+     "job": "farmer"
+    }
+   }
+  },
+  "packs": {
+   "count": 6,
+   "at": [
+    0.18,
+    0.32,
+    0.46,
+    0.6,
+    0.74,
+    0.88
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Brother Ash",
+     "the Grey Ferryman",
+     "Mother Silt",
+     "the Lantern Knight"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "hollowborn",
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        "skeleton_warrior",
+        2,
+        2
+       ],
+       [
+        "skeleton_archer",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "barrow_ghoul",
+        1,
+        2
+       ],
+       [
+        "zombie",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "skeleton_warrior",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "shrine_cultist",
+        1,
+        2
+       ],
+       [
+        "water_elemental",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "drowned_brute",
+        1,
+        1
+       ],
+       [
+        "barrow_ghoul",
+        1,
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "wraith_knight",
+        1,
+        1
+       ],
+       [
+        "hollowborn",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "drowned_brute",
+        1,
+        2
+       ],
+       [
+        "water_elemental",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "shrine_cultist",
+        2,
+        2
+       ],
+       [
+        "skeleton_archer",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "air": {
+   "fog": "#6e7482",
+   "near": 42,
+   "far": 150,
+   "sun": 0.55,
+   "hemi": "#a6abba",
+   "hemiGround": "#393a46",
+   "hemiK": 1.05,
+   "exposure": 1.06,
+   "outline": "#fff1cc",
+   "foeLift": 0.7,
+   "_doc": "dusk on the lake shore: a grey-blue haze, a low sun; grey reeds mid-dark: a pale outline"
   }
  }
 }

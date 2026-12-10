@@ -421,6 +421,8 @@ body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns,
 .dm-map { display: flex; flex-direction: column; gap: 14px; }
 .dm-map-head h2 { margin: 0; font: 700 24px 'Cinzel', Georgia, serif; color: #f0d9a8; letter-spacing: .03em; }
 .dm-map-head p { margin: 4px 0 0; color: var(--uk-dim, #b3a596); }
+.dm-map-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.dm-map-acts .dm-btn { min-height: 44px; }
 .dm-map-path { list-style: none; margin: 0; padding: 18px 4px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 14px; position: relative; overflow-x: auto; }
 .dm-map-path::before { content: ''; position: absolute; left: 30px; right: 30px; top: 33px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #8a6c42 0 14px, transparent 14px 22px); opacity: .8; }
 .dm-map-stop { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
@@ -448,6 +450,8 @@ body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns,
 .dm-bio-town { --bio: linear-gradient(90deg, #b58a4c, #e2be7c); } .dm-bio-meadow { --bio: linear-gradient(90deg, #7a9a3e, #c2b75a); }
 .dm-bio-autumn_deciduous { --bio: linear-gradient(90deg, #a0502a, #d9a03c); } .dm-bio-moor { --bio: linear-gradient(90deg, #6a5a72, #9a8a6a); }
 .dm-bio-mountain { --bio: linear-gradient(90deg, #6f7a86, #b9c2c8); } .dm-bio-ruins { --bio: linear-gradient(90deg, #5a4a44, #8f7a6a); }
+.dm-bio-fen { --bio: linear-gradient(90deg, #5d7a5a, #a9b48a); } .dm-bio-swamp_wetland { --bio: linear-gradient(90deg, #3f4a33, #7b8a52); }
+.dm-bio-haunted_marsh { --bio: linear-gradient(90deg, #4a5060, #8f97a8); } .dm-bio-mountain_rock { --bio: linear-gradient(90deg, #6f7a86, #b9c2c8); } .dm-bio-gloom_hills { --bio: linear-gradient(90deg, #5a4a44, #8f7a6a); }
 .dm-map-note { margin: 0; }
 @media (max-width: 760px) {
   .dm-map-path { grid-auto-flow: row; grid-auto-columns: auto; padding: 4px 0; overflow: visible; }

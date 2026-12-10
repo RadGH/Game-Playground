@@ -143,6 +143,8 @@ export function createMinimap(app, root) {
     // farm fields (the zones), then the water, the roads, the square, the bridges, the houses, fences; trees last
     for (const f of plan.farms || []) rect({ at: f.at, w: f.size[0], d: f.size[1], yaw: f.yaw }, C.field, 'rgba(60, 44, 20, .6)');
     if (plan.stream) { line(plan.stream.pts, plan.stream.width + 1.2, '#355b3a'); line(plan.stream.pts, plan.stream.width, C.water); line(plan.stream.pts, plan.stream.width * 0.45, C.waterDeep); }
+    // the Duskwater's pools (round D9)
+    for (const pd of plan.ponds || []) { x.fillStyle = C.water; x.strokeStyle = '#355b3a'; x.lineWidth = 1.2; x.beginPath(); pd.poly.forEach((p, i) => (i ? x.lineTo(X(p[0]), Z(p[1])) : x.moveTo(X(p[0]), Z(p[1])))); x.closePath(); x.fill(); x.stroke(); }
     for (const st of plan.layout.roads?.streets || []) line(st.pts, st.width, C.road);
     for (const d of plan.desc?.drives || []) line(d.pts, d.width ?? 3.4, /^(earth|dirt|peat)$/.test(d.surface) ? C.earth : C.gravel);
     for (const m of plan.desc?.markets || []) rect({ at: m.at, w: m.size[0], d: m.size[1], yaw: m.yaw }, C.square, 'rgba(40, 30, 20, .7)');

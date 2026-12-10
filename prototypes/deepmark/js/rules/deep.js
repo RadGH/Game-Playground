@@ -75,7 +75,9 @@ const hash = (...n) => n.reduce((h, v) => (Math.imul(h ^ (v >>> 0), 2654435761) 
 /** The generator's row for a depth: the first floor's template (its look), later floors borrowing another's rooms and monsters. */
 export function deepRow(D, depth, seed = 1) {
   const E = deepOf(D), sc = depthScale(D, depth), T = D.themes.templates;
-  const list = E.templates.filter(t => T[t]);
+  // (round D9) from a depth whose monsters stand past act 2's first half, the Duskwater's dungeons join the mix (templatesLater)
+  const later = (E.templatesLater || []).filter(L => sc.depth >= L.from).flatMap(L => L.list);
+  const list = [...E.templates, ...later].filter(t => T[t]);
   const r = rngOf(hash(seed, sc.depth, 17));
   const template = list[Math.floor(r() * list.length)];
   const mix = [template];

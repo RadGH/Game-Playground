@@ -4,6 +4,7 @@
 //
 //   const look = await createGroundLook({ THREE, quality })
 //   look.material                         one ShaderMaterial for every ground piece
+//   look.depthMaterial                    the ground in the sun's shadow maps (same LOD slide)
 //   look.setMorph(level → [start, end])   from lod.morphRange
 //   look.update(camera, env)              every frame: camera position, sun, sky, haze (js/sky.js env)
 import { LAYERS, LAYER_MEAN, hexRGB } from './surface.js';
@@ -50,8 +51,9 @@ const VS = /* glsl */`
 #include <logdepthbuf_pars_vertex>
 attribute vec2 aMorph; attribute vec4 aNormP; attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aTint; attribute vec4 aRock; attribute float aWater;
 uniform vec3 uCamPos; uniform vec2 uMorphR[16]; uniform float uWaterNear;
-varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth;
+varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth; varying float vFlat;
 void main() {
+  vFlat = aNormP.w;
   vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
   float d = distance(wp, uCamPos);
   vec2 mr = uMorphR[int(aMorph.y + 0.5)];
@@ -69,25 +71,74 @@ void main() {
 
 const FS = /* glsl */`
 precision highp sampler2DArray;
+#ifdef SUN_SHADOWS
+precision highp sampler2DShadow;
+#endif
 #include <common>
 #include <logdepthbuf_pars_fragment>
-uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime;
+uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime; uniform float uDebug;
+// sun shadows (js/shadows.js): near + far maps, their matrices; info = (on, near texel m, far texel m, maps ready)
+#ifdef SUN_SHADOWS
+uniform sampler2DShadow uShadowNear; uniform sampler2DShadow uShadowFar; uniform mat4 uShadowMatN; uniform mat4 uShadowMatF; uniform vec4 uShadowInfo;
+#endif
 ${AIR_GLSL}
-varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth;
+varying vec3 vWorld; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying float vWet; varying float vDepth; varying float vFlat;
 vec3 tex(float i, vec2 uv) { return texture(uLayers, vec3(uv, i)).rgb; }
 // a ground layer: two scales mixed (no visible tiling), normalised so from afar it is exactly its biome colour
 vec3 soil(float i, vec2 p, float detail) {
   vec3 a = tex(i, p * 0.25), b = tex(i, p * 0.043 + 0.37);
   return mix(uNorm[int(i)], (a * 0.6 + b * 0.4) * uNorm[int(i)] / max(uMean[int(i)], vec3(0.05)), detail);
 }
+// the three projections' shares. The top one fades out by the vertex flatness (the steepest edge around, not the
+// smoothed normal): on a sheer face the smoothed normal still leans up and the top projection smeared into streaks
+vec3 triW(vec3 n) {
+  vec3 w = pow(abs(n), vec3(4.0));
+  float up = smoothstep(0.45, 0.85, vFlat); w.y *= up;
+  vec2 h = pow(abs(n.xz) + 0.002, vec2(4.0)); h /= h.x + h.y;
+  w.xz += h * (1.0 - up) * 0.5;
+  return w / dot(w, vec3(1.0));
+}
+vec3 triTex(float i, vec3 p, vec3 w, float s, float o) { return tex(i, p.zy * s + o) * w.x + tex(i, p.xz * s + o) * w.y + tex(i, p.xy * s + o) * w.z; }
+// a soil layer on steep ground: the same two scales, seen from the side where it is steep
+vec3 soilSteep(float i, vec3 p, vec3 w, float detail) {
+  vec3 a = triTex(i, p, w, 0.25, 0.0), b = triTex(i, p, w, 0.043, 0.37);
+  return mix(uNorm[int(i)], (a * 0.6 + b * 0.4) * uNorm[int(i)] / max(uMean[int(i)], vec3(0.05)), detail);
+}
 vec3 rockTex(float i, vec3 p, vec3 n, float detail) {
-  vec3 w = pow(abs(n), vec3(4.0)); w /= dot(w, vec3(1.0));
+  vec3 w = triW(n);
   vec3 c = tex(i, p.zy * 0.11) * w.x + tex(i, p.xz * 0.11) * w.y + tex(i, p.xy * 0.11) * w.z;
   vec3 c2 = tex(i, p.zy * 0.021 + 0.5) * w.x + tex(i, p.xz * 0.021 + 0.5) * w.y + tex(i, p.xy * 0.021 + 0.5) * w.z;
   // strata: faint horizontal bands make cliffs read as layered rock
   float band = 0.9 + 0.1 * sin(p.y * 0.9 + sin(p.x * 0.013) * 3.0);
   return mix(uNorm[int(i)], (c * 0.55 + c2 * 0.45) * band * uNorm[int(i)] / max(uMean[int(i)], vec3(0.05)), detail);
 }
+#ifdef SUN_SHADOWS
+float pcf(sampler2DShadow m, vec3 c, float t) {
+  return (texture(m, c) * 2.0 + texture(m, c + vec3(t, 0.0, 0.0)) + texture(m, c - vec3(t, 0.0, 0.0)) + texture(m, c + vec3(0.0, t, 0.0)) + texture(m, c - vec3(0.0, t, 0.0))) / 6.0;
+}
+// depth bias (in the maps' 0..1 depth over 60 km) for a texel of this size on ground this steep against the sun:
+// a slope seen at a grazing angle spans more depth inside one texel, so it needs more (else it shadows itself in blotches)
+float slopeBias(float texel, float ndl) {
+  float t = sqrt(max(1.0 - ndl * ndl, 0.0)) / max(ndl, 0.15);
+  return (0.6 + min(t, 6.0)) * texel / 60000.0;
+}
+// 1 lit .. 0 in shadow: the near map where it reaches (fading into the far one at its edge), the far map beyond, none past both
+float sunShadow(vec3 wp, vec3 n) {
+  if (uShadowInfo.x < 0.5 || uShadowInfo.w < 0.5) return 1.0;
+  float ndl = dot(n, uSunDir);
+  vec4 f = uShadowMatF * vec4(wp + n * uShadowInfo.z, 1.0);
+  vec2 ef = abs(f.xy - 0.5);
+  float sf = 1.0;
+  if (max(ef.x, ef.y) < 0.5) sf = mix(pcf(uShadowFar, vec3(f.xy, f.z - 1.5 * slopeBias(uShadowInfo.z, ndl)), 0.7 / 2048.0), 1.0, smoothstep(0.42, 0.5, max(ef.x, ef.y)));
+  vec4 a = uShadowMatN * vec4(wp + n * uShadowInfo.y, 1.0);
+  vec2 e = abs(a.xy - 0.5);
+  if (max(e.x, e.y) >= 0.5) return sf;
+  float sn = pcf(uShadowNear, vec3(a.xy, a.z - slopeBias(uShadowInfo.y, ndl)), 0.8 / 2048.0);
+  return mix(min(sn, sf + 0.35), sf, smoothstep(0.4, 0.5, max(e.x, e.y)));
+}
+#else
+float sunShadow(vec3 wp, vec3 n) { return 1.0; }
+#endif
 void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vN);
@@ -98,11 +149,13 @@ void main() {
   vec3 c = vec3(0.0);
   float ws[8]; ws[0] = vW0.x; ws[1] = vW0.y; ws[2] = vW0.z; ws[3] = vW0.w; ws[4] = vW1.x; ws[5] = vW1.y; ws[6] = vW1.z; ws[7] = vW1.w;
   // sharpen the blend between layers by the pictures' own brightness (grass gives way to rock in its cracks)
-  for (int i = 0; i < 5; i++) if (ws[i] > 0.004) c += ws[i] * soil(float(i), p, detail) * tint;
+  bool steepHere = vFlat < 0.85 && detail > 0.0;
+  vec3 tw = steepHere ? triW(n) : vec3(0.0, 1.0, 0.0);
+  for (int i = 0; i < 5; i++) if (ws[i] > 0.004) c += ws[i] * (steepHere ? soilSteep(float(i), vWorld, tw, detail) : soil(float(i), p, detail)) * tint;
   if (ws[5] > 0.004) c += ws[5] * rockTex(5.0, vWorld, n, detail) * rtint;
   if (ws[6] > 0.004) c += ws[6] * rockTex(6.0, vWorld, n, detail) * rtint;
   if (ws[7] > 0.004) {
-    float l = dot(tex(7.0, p * 0.17), vec3(0.33));
+    float l = dot(steepHere ? triTex(7.0, vWorld, tw, 0.17, 0.0) : tex(7.0, p * 0.17), vec3(0.33));
     vec3 snow = mix(vec3(0.97, 0.98, 1.0), vec3(0.8, 0.86, 0.95), (1.0 - l) * 0.8 * detail);
     c += ws[7] * snow;
   }
@@ -117,7 +170,8 @@ void main() {
   float open = vRock.a;
   float sun = max(dot(n, uSunDir), 0.0);
   vec3 sky = mix(uGroundCol, uSkyCol, n.y * 0.5 + 0.5) * open;
-  vec3 col = alb * (uSunCol * sun + sky);
+  float shade = sun > 0.0 ? sunShadow(vWorld, n) : 1.0;
+  vec3 col = alb * (uSunCol * sun * shade + sky);
   // far water (lakes, rivers, the sea past the near water); far rivers from the river picture
   float river = 0.0;
   if (dist > uWaterNearF * 0.8) { vec2 ruv = p / uRealmSize; if (ruv.x > 0.0 && ruv.y > 0.0 && ruv.x < 1.0 && ruv.y < 1.0) river = texture2D(uRiverMask, ruv).r * smoothstep(uWaterNearF * 0.8, uWaterNearF, dist); }
@@ -130,6 +184,12 @@ void main() {
     float glint = pow(max(dot(r, uSunDir), 0.0), 220.0) * 6.0;
     col = mix(w * (uSunCol * 0.4 + uSkyCol), mix(uSkyCol * 0.55, hazeColour(r), 0.45), fres * 0.85) + uSunCol * glint;
   }
+  if (uDebug > 0.5) col = vec3(0.55) * (uSunCol * sun * shade + sky) * 0.35;      // ?debug=light: the light alone (no pictures)
+  if (uDebug > 1.5) col = vec3(shade);                                         // ?debug=shadow: the sun's shadow alone
+#ifdef SUN_SHADOWS
+  if (uDebug > 2.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(fract(a.xy * 8.0), a.z); }   // ?debug=shadowuv
+  if (uDebug > 3.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(texture(uShadowNear, vec3(a.xy, a.z)), sunShadow(vWorld, n), sun); }   // ?debug=shadowmap
+#endif
   col = applyAir(col, vWorld);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -163,15 +223,26 @@ export async function createGroundLook({ THREE, quality = 'medium' }) {
   const uniforms = {
     uLayers: { value: tex }, uNorm: { value: norm }, uMean: { value: mean },
     uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
-    uWaterNear: { value: 1800 }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 },
+    uWaterNear: { value: 1800 }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
+    uShadowNear: { value: null }, uShadowFar: { value: null }, uShadowMatN: { value: new THREE.Matrix4() }, uShadowMatF: { value: new THREE.Matrix4() }, uShadowInfo: { value: new THREE.Vector4(0, 1, 1, 0) },
     uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() }, uSunCol: { value: new THREE.Color(3, 2.8, 2.5) },
     uSkyCol: { value: new THREE.Color(0.5, 0.6, 0.75) }, uGroundCol: { value: new THREE.Color(0.25, 0.22, 0.18) },
     uHazeCol: { value: new THREE.Color(0.55, 0.65, 0.8) }, uHazeSun: { value: new THREE.Color(0.5, 0.4, 0.25) },
     uHazeDensity: { value: 0.00009 }, uHazeFall: { value: 1 / 1400 },
   };
   const material = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms });
+  // the ground as the sun's shadow maps see it: the same LOD slide as the drawn ground (js/shadows.js)
+  const depthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  depthMaterial.onBeforeCompile = sh => {
+    sh.uniforms.uCamPos = uniforms.uCamPos; sh.uniforms.uMorphR = uniforms.uMorphR;
+    sh.vertexShader = 'attribute vec2 aMorph; attribute float aWater; uniform vec3 uCamPos; uniform vec2 uMorphR[16];\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      if (aWater < -10000.5) transformed.y += -aWater - 10000.0;     // a skirt casts nothing: back up to its edge (on a steep slope it poked out)
+      { vec3 wq = (modelMatrix * vec4(position, 1.0)).xyz; vec2 mr = uMorphR[int(aMorph.y + 0.5)];
+        transformed.y += aMorph.x * clamp((distance(wq, uCamPos) - mr.x) / (mr.y - mr.x), 0.0, 1.0); }`);
+  };
   return {
-    material, uniforms, texture: tex,
+    material, depthMaterial, uniforms, texture: tex,
+    shadows: false,                      // set by js/shadows.js before the ground is made (the pieces then cast)
     /** The rivers as a picture over the realm (far rivers): a channel's width painted, softened at the edges. */
     setRivers(realm, nearRadius) {
       const S = realm.size, n = Math.min(4096, Math.max(1024, Math.round(S / 8))), px = S / n, img = new Uint8Array(n * n);

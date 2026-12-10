@@ -11,6 +11,7 @@ import { nameFeatures, FEATURE_KINDS, FEATURE_PLURAL } from './features.js';
 import { PROVINCES } from './provinces.js';
 import { createWaterNear } from './water3d.js';
 import { createTrees } from './trees3d.js';
+import { createShadows } from './shadows.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -33,9 +34,10 @@ addEventListener('resize', resize); resize();
 const seed = +(params.get('seed') || store.get('seed', 1)) || 1;
 const brief = { size: +(params.get('size') || store.get('size', 32768)), regionSize: +(params.get('region') || store.get('region', 5200)), mountains: +(params.get('mountains') || store.get('mountains', 0.5)) };
 brief.plan = brief.size >= 49152 ? 768 : 512;
+if (params.get('erosion') === '0') brief.erosion = false;          // ?erosion=0: the realm without erosion (to compare)
 const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 const stagesEl = $('#stages');
-const STAGES = { layout: 'Lands and borders', mountains: 'Mountain ranges and passes', water: 'Rivers, lakes, oases', features: 'Named places' };
+const STAGES = { layout: 'Lands and borders', mountains: 'Mountain ranges and passes', erosion: 'Rain wearing the mountains', water: 'Rivers, lakes, oases', features: 'Named places' };
 for (const [k, v] of Object.entries(STAGES)) stagesEl.insertAdjacentHTML('beforeend', `<li data-stage="${k}">${v}</li>`);
 stagesEl.insertAdjacentHTML('beforeend', '<li data-stage="ground">The ground to the horizon</li>');
 const markStage = (k, ms) => { const li = stagesEl.querySelector(`[data-stage="${k}"]`); if (li) { li.classList.add('done'); if (ms !== undefined) li.textContent += ` · ${(ms / 1000).toFixed(1)} s`; } };
@@ -55,14 +57,17 @@ const namesReady = Promise.all(['languages', 'concepts', 'patterns'].map(f => fe
 
 // ---------------------------------------------------------------- the world drawn
 const look = await createGroundLook({ THREE, quality });
+look.uniforms.uDebug.value = { light: 1, shadow: 2, shadowuv: 3, shadowmap: 4 }[params.get('debug')] || 0;      // ?debug=light | shadow | shadowuv: the ground's light alone
 const sky = createSky({ THREE, scene });
 let hours = +(params.get('time') || store.get('time', 10.5)), haze = +store.get('haze', 1);
 sky.setTime(hours, { haze });
+const shadows = createShadows({ THREE, renderer, scene, sky, look, realm, quality, coarse, force: params.get('shadows') === '1' ? true : params.get('shadows') === '0' ? false : null });
 const ground = createGround({ THREE, scene, realm, pool, look, quality });
-const waterNear = await createWaterNear({ THREE, scene, realm, quality });
+shadows.setGround?.(ground);
+const waterNear = await createWaterNear({ THREE, scene, realm, quality, pool });
 look.uniforms.uWaterNear.value = waterNear.radius;
 look.setRivers(realm, waterNear.radius);
-const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality });
+const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on });
 const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => trees.colliders(x, z, r) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
 
@@ -97,6 +102,7 @@ let hero = null, heroLoading = null;
 function loadHero() {
   heroLoading ||= import('../../planetkit/js/hero.js').then(async m => {
     const h = m.createHero({ THREE, scene, quality: quality === 'high' ? 'medium' : 'low' });
+    if (shadows.on) h.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     await h.ready; await h.warm(renderer, camera, scene); hero = h; return h;
   }).catch(e => { console.warn('realmkit hero', e); });
   return heroLoading;
@@ -254,6 +260,7 @@ function frame(t) {
   }
   camera.updateMatrixWorld();
   sky.update(camera);
+  shadows.update(camera);
   look.update(camera, sky.env);
   ground.update(camera);
   waterNear.update(camera, t / 1000, sky.env);
@@ -269,4 +276,4 @@ function frame(t) {
   }
 }
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, trees, waterNear, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled; } };
+window.realmkit = { realm, camera, ctl, ground, trees, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled; } };

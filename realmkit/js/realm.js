@@ -27,7 +27,14 @@ export function generateRealm(brief0 = {}, seed = 1, { onStage = null } = {}) {
   const L = layoutRealm(brief, seed); stage('layout');
   const shape = createShape(L, seed);
   shape.buildMass(brief.plan); stage('mountains');
-  const water = findWater(shape, L, brief.plan); stage('water');
+  // the broad shape on the plan grid, then eroded (js/erosion.js): the water is found on the eroded shape
+  const G = shape.sampleMacro(brief.plan);
+  if (brief.erosion !== false) {
+    shape.erode(G, brief.erosion || {});
+    for (let j = 0, n = G.n; j < n; j++) for (let i = 0; i < n; i++) G.H[j * n + i] += shape.erosionAt((i + 0.5) * G.cell, (j + 0.5) * G.cell);
+  }
+  stage('erosion');
+  const water = findWater(shape, L, brief.plan, G); stage('water');
   shape.setWater(water);
   for (const oa of water.oases) oa.level = +(shape.macroAt(oa.x, oa.z) - 1.1).toFixed(2);
   const realm = assemble(brief, seed, L, shape, water);
@@ -71,7 +78,7 @@ function assemble(brief, seed, L, shape, water) {
   realm.data = () => {
     const g = water.grid;
     const json = { brief, seed, L, water: { size: water.size, rivers: water.rivers, lakes: water.lakes, oases: water.oases, falls: water.falls, stats: water.stats, grid: { n: g.n, cell: g.cell, provIds: g.provIds } }, features: realm.features, timings: realm.timings, mass: { n: brief.plan } };
-    const buffers = { mass: shape.massGrid, H: g.H, F: g.F, sea: g.sea, lake: g.lake, acc: g.acc, prov: g.prov, kind: g.kind };
+    const buffers = { mass: shape.massGrid, ...(shape.erosionGrid ? { ero: shape.erosionGrid } : {}), H: g.H, F: g.F, sea: g.sea, lake: g.lake, acc: g.acc, prov: g.prov, kind: g.kind };
     return { json, buffers };
   };
   return realm;
@@ -81,6 +88,7 @@ export function realmFromData({ json, buffers }) {
   const { brief, seed, L } = json;
   const shape = createShape(L, seed);
   shape.setMassGrid(buffers.mass, json.mass.n);
+  if (buffers.ero) shape.setErosionGrid(buffers.ero, json.mass.n);
   const D = { ...json.water };
   D.grid = { ...D.grid, H: buffers.H, F: buffers.F, sea: buffers.sea, lake: buffers.lake, acc: buffers.acc, prov: buffers.prov, kind: buffers.kind };
   const water = waterIndex(D);

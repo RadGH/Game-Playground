@@ -1,6 +1,6 @@
 // Realm Kit — the one worker script. { op: 'generate', brief, seed } makes the realm (and sends its data back);
 // { op: 'load', data } takes a realm's data; { op: 'node', node } builds one ground piece; { op: 'map', px, mode }
-// paints the map. Every reply carries the request id.
+// paints the map; { op: 'heights', x0, z0, nx, nz, step } a grid of ground heights. Every reply carries the request id.
 import { generateRealm, realmFromData } from './realm.js';
 import { buildNode, NODE_BUFFERS } from './nodebuild.js';
 import { renderMap } from './mapimage.js';
@@ -22,6 +22,11 @@ self.onmessage = (e) => {
       const out = buildNode(realm, m.node);
       out.ms = performance.now() - t0;
       self.postMessage({ id: m.id, node: out }, NODE_BUFFERS.map(k => out[k].buffer));
+    } else if (m.op === 'heights') {
+      // a grid of ground heights (the near water window's ground: js/water3d.js)
+      const { x0, z0, nx, nz, step } = m, out = new Float32Array(nx * nz), w = Math.max(2, step);
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) out[j * nx + i] = realm.heightAt(x0 + i * step, z0 + j * step, w);
+      self.postMessage({ id: m.id, heights: out }, [out.buffer]);
     } else if (m.op === 'trees') {
       const r = plantTile(realm, m.tx, m.tz, m.size);
       self.postMessage({ id: m.id, trees: r.trees, kinds: r.kinds }, [r.trees.buffer]);

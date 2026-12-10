@@ -1854,6 +1854,30 @@
    "outline": "#fff1cc",
    "foeLift": 1,
    "_doc": "a grey-green fen mist, a pale sun; reeds mid-dark: a pale outline and a little glow (contrast D9: at 0.85 a bounty hunter in leathers measured under 3:1 on the reeds)"
+  },
+  "scatter": {
+   "puddle_ring": {
+    "keep": 0.4,
+    "size": [
+     0.55,
+     0.85
+    ],
+    "tone": "#ffffff",
+    "clear": 0.4,
+    "_doc": "Round D10: the Biome Kit puddles read as black slabs from above (its brown tone darkened the water twice, grass grew through, 3-4 m across): two in five kept, 1.2-2 m across, in their own colours, ground cover kept off them"
+   }
+  },
+  "pondLook": {
+   "_doc": "Round D10: pools murky from above — the camera looks nearly straight down, so a pool shows its own colour and almost none of the sky; the swamp looks were black-green under scum. Over the biome look: lighter grey-green water, a pale shore line, little scum, a little light from the shallows.",
+   "pond": {
+    "shallow": "#8c9a78",
+    "deep": "#43544e",
+    "scum": 0.08,
+    "shoreFoam": 0.4,
+    "ripple": 0.3,
+    "glow": 0.14,
+    "murk": 0.6
+   }
   }
  },
  "mirewood": {
@@ -2184,6 +2208,30 @@
    "outline": "#fff1cc",
    "foeLift": 0.95,
    "_doc": "under the swamp trees: a close green-brown fog, a weak sun, a warm wet fill"
+  },
+  "scatter": {
+   "puddle_ring": {
+    "keep": 0.4,
+    "size": [
+     0.55,
+     0.85
+    ],
+    "tone": "#ffffff",
+    "clear": 0.4,
+    "_doc": "Round D10: the Biome Kit puddles read as black slabs from above (its brown tone darkened the water twice, grass grew through, 3-4 m across): two in five kept, 1.2-2 m across, in their own colours, ground cover kept off them"
+   }
+  },
+  "pondLook": {
+   "_doc": "Round D10: pools murky from above — the camera looks nearly straight down, so a pool shows its own colour and almost none of the sky; the swamp looks were black-green under scum. Over the biome look: lighter grey-green water, a pale shore line, little scum, a little light from the shallows.",
+   "pond": {
+    "shallow": "#88967c",
+    "deep": "#3e5048",
+    "scum": 0.06,
+    "shoreFoam": 0.4,
+    "ripple": 0.22,
+    "glow": 0.16,
+    "murk": 0.62
+   }
   }
  },
  "greymere": {
@@ -2488,6 +2536,37 @@
    "outline": "#fff1cc",
    "foeLift": 0.7,
    "_doc": "dusk on the lake shore: a grey-blue haze, a low sun; grey reeds mid-dark: a pale outline"
+  },
+  "scatter": {
+   "puddle_ring": {
+    "keep": 0.4,
+    "size": [
+     0.55,
+     0.85
+    ],
+    "tone": "#ffffff",
+    "clear": 0.4,
+    "_doc": "Round D10: the Biome Kit puddles read as black slabs from above (its brown tone darkened the water twice, grass grew through, 3-4 m across): two in five kept, 1.2-2 m across, in their own colours, ground cover kept off them"
+   }
+  },
+  "pondLook": {
+   "_doc": "Round D10: pools murky from above — the camera looks nearly straight down, so a pool shows its own colour and almost none of the sky; the swamp looks were black-green under scum. Over the biome look: lighter grey-green water, a pale shore line, little scum, a little light from the shallows.",
+   "pond": {
+    "shallow": "#8a948a",
+    "deep": "#3c4a50",
+    "scum": 0.1,
+    "shoreFoam": 0.38,
+    "ripple": 0.25,
+    "glow": 0.12,
+    "murk": 0.65
+   },
+   "lake": {
+    "shallow": "#9aa49a",
+    "deep": "#3e5058",
+    "shoreFoam": 0.45,
+    "ripple": 0.4,
+    "glow": 0.1
+   }
   }
  }
 }

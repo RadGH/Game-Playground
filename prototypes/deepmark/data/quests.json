@@ -1,5 +1,5 @@
 {
-  "_doc": "Act 1's quests in the classic style (round D5; round D9 adds act 2's first half: Marshal Hesketh in Stonecross and three camps in the Duskwater; round D10 the second half: the salt-wardens' camp on the Saltreach and the bell-ringer on the Duskmouth, the act boss handed in to the marshal): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there.",
+  "_doc": "Act 1's quests in the classic style (round D5; round D9 adds act 2's first half: Marshal Hesketh in Stonecross and three camps in the Duskwater; round D10 the second half: the salt-wardens' camp on the Saltreach and the bell-ringer on the Duskmouth, the act boss handed in to the marshal): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there. Round D11 act 3's first half: Warden Hale in Highmere and three camps on the High Barrens (the prospectors, the trappers, the star-watchers), the middle boss handed in to the warden.",
   "quests": [
     {
       "id": "reeve-seal",
@@ -459,6 +459,155 @@
       "reward": {
         "gold": 900,
         "xp": 7600,
+        "draughts": 5,
+        "choices": 4
+      }
+    },
+    {
+      "id": "dust-tombs",
+      "name": "The kings in the dust",
+      "giver": "hm-warden",
+      "place": "highmere",
+      "after": "duskwater-wyrm",
+      "kind": "clear",
+      "target": {
+        "zone": "windscour"
+      },
+      "goal": "Go down into the Dust Kings' Tombs in the Windscour's red cliff and put Varnoth the Dust-Crowned back in his grave.",
+      "level": 23,
+      "reward": {
+        "gold": 620,
+        "xp": 8400,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "scour-raider",
+      "name": "The raider on the ridge",
+      "giver": "prospector",
+      "place": "windscour",
+      "kind": "slay",
+      "target": {
+        "zone": "windscour"
+      },
+      "goal": "Kill the named raider who leads the Windscour's raiders from the ridges. Then the prospectors will open the scree path to Rimewood.",
+      "level": 22,
+      "reward": {
+        "gold": 560,
+        "xp": 7800,
+        "draughts": 3,
+        "choices": 3
+      }
+    },
+    {
+      "id": "dust-chart",
+      "name": "The surveyor's chart",
+      "giver": "prospector",
+      "place": "windscour",
+      "after": "scour-raider",
+      "kind": "item",
+      "target": {
+        "zone": "windscour",
+        "item": "surveyor-chart"
+      },
+      "item": {
+        "id": "surveyor-chart",
+        "name": "The Surveyor's Chart",
+        "words": "A chart of the plateau on scraped hide, the old roads and the seams of glass marked in silver ink. The dust king took it from the last surveyor who went into the tombs."
+      },
+      "goal": "Go down into the Dust Kings' Tombs and bring back the surveyor's chart. The dust king carries it.",
+      "level": 23,
+      "reward": {
+        "gold": 600,
+        "xp": 8200,
+        "draughts": 3,
+        "choices": 3
+      }
+    },
+    {
+      "id": "rime-beast",
+      "name": "The beast on the trap lines",
+      "giver": "trapper",
+      "place": "rimewood",
+      "kind": "slay",
+      "target": {
+        "zone": "rimewood"
+      },
+      "goal": "Kill the named beast that robs the trappers' lines in Rimewood.",
+      "level": 23,
+      "reward": {
+        "gold": 600,
+        "xp": 8300,
+        "draughts": 3,
+        "choices": 3
+      }
+    },
+    {
+      "id": "lost-trapper",
+      "name": "Inga's brother",
+      "giver": "trapper",
+      "place": "rimewood",
+      "after": "rime-beast",
+      "kind": "free",
+      "target": {
+        "zone": "rimewood",
+        "captive": "trapper-brother"
+      },
+      "captive": {
+        "id": "trapper-brother",
+        "name": "Tobin Rask",
+        "job": "trapper",
+        "body": {
+          "sex": "male",
+          "age": "middle",
+          "job": "farmer"
+        },
+        "words": "You came down here for me? The troll keeps us cold, like meat in a cellar. Get me out — then go and finish it."
+      },
+      "goal": "Find Tobin Rask, Inga's brother, kept in the Rime Halls under Rimewood, and set him free.",
+      "level": 24,
+      "reward": {
+        "gold": 660,
+        "xp": 8800,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "glass-terror",
+      "name": "The thing in the glass",
+      "giver": "starwatcher",
+      "place": "glassbarrens",
+      "kind": "slay",
+      "target": {
+        "zone": "glassbarrens"
+      },
+      "goal": "Kill the named creature that hunts the star-watchers among the crystals of the Glass Barrens.",
+      "level": 24,
+      "reward": {
+        "gold": 660,
+        "xp": 8900,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "glass-colossus",
+      "name": "The Shardbound Colossus",
+      "giver": "starwatcher",
+      "turnIn": "hm-warden",
+      "place": "glassbarrens",
+      "after": "glass-terror",
+      "kind": "clear",
+      "target": {
+        "zone": "glassbarrens"
+      },
+      "goal": "Go down into the Glassfall Vault under the ruined tower and break the Shardbound Colossus. Then tell Warden Hale in Highmere.",
+      "level": 26,
+      "reward": {
+        "gold": 1100,
+        "xp": 10400,
         "draughts": 5,
         "choices": 4
       }

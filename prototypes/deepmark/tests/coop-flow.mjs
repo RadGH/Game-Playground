@@ -175,6 +175,29 @@ try {
   await A.evaluate(() => window.deepmark.toTown('cleared'));
   await play(A, 'town'); await play(B, 'town');
   check((await st(B)).play.kind === 'town', 'the leader took everyone back up from the deep');
+  // (round D11) act 3 together: the leader takes the party up to Highmere, out onto the Windscour and down into the Dust
+  // Kings' Tombs — both pages in the same place each time, the act's variants drawn in their own colours on the guest's page
+  await A.evaluate(() => window.deepmark.party.route({ kind: 'town', zone: 'highmere', arrive: 'west' }));
+  await B.waitForFunction(() => window.deepmark.play?.place?.townId === 'highmere' && window.deepmark.play.started(), null, { timeout: 300000 });
+  await A.waitForFunction(() => window.deepmark.play?.place?.townId === 'highmere' && window.deepmark.play.started(), null, { timeout: 300000 });
+  check(true, 'the leader took everyone up to Highmere');
+  await shot(B, '10-highmere');
+  await A.evaluate(() => window.deepmark.party.route({ kind: 'fields', zone: 'windscour', arrive: 'town', open: { windscour: true } }));
+  for (const p of [A, B]) await p.waitForFunction(() => window.deepmark.play?.place?.zoneId === 'windscour' && window.deepmark.play.started(), null, { timeout: 300000 });
+  const wA = await st(A), wB = await st(B);
+  check(wA.play.name === wB.play.name && wB.play.name === 'The Windscour', `both on ${wB.play.name}`);
+  await B.waitForFunction(() => { const P = window.deepmark.play, A2 = window.deepmark.rk.actors; return [...P.S.units.values()].some(u => { let n = 0; A2.get(u.id)?.body?.group?.traverse(o => { for (const m of [].concat(o.material || [])) if (m?.userData?.dmRecol) n++; }); return n > 0; }); }, null, { timeout: 60000 }).catch(() => {});
+  const rcB = await B.evaluate(() => { const P = window.deepmark.play, A2 = window.deepmark.rk.actors; return [...P.S.units.values()].filter(u => { let n = 0; A2.get(u.id)?.body?.group?.traverse(o => { for (const m of [].concat(o.material || [])) if (m?.userData?.dmRecol) n++; }); return n > 0; }).length; });
+  check(rcB > 0, `the guest's page draws the Windscour's variants in their own colours (${rcB})`);
+  await shot(B, '11-windscour');
+  await A.evaluate(() => window.deepmark.party.route({ kind: 'dungeon', zone: 'windscour' }));
+  await play(A, 'dungeon'); await play(B, 'dungeon');
+  const tA = await st(A), tB = await st(B);
+  check(tA.play.name === tB.play.name && tA.play.seed === tB.play.seed && /Tombs/.test(tB.play.name), `both down in ${tB.play.name} (seed ${tB.play.seed})`);
+  await shot(A, '12-tombs'); await shot(B, '12-tombs');
+  await A.evaluate(() => window.deepmark.toTown('left', { asked: true }));
+  await play(A, 'fields'); await play(B, 'fields');
+  check((await st(B)).play.kind === 'fields', 'the leader took everyone back out of the tombs');
   // B leaves the party: back to their own Millbridge, alone
   await B.evaluate(() => { window.deepmark.party.net.leave(); });
   await B.waitForTimeout(300);

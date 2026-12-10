@@ -105,6 +105,30 @@ test("round D9: act 2 syncs — the leader takes the party to Stonecross (the ro
   }
 });
 
+test("round D11: act 3 syncs — the leader takes the party up to Highmere (the room builds the page's town), out onto the High Barrens and down to their bosses; recoloured variants are the same monsters on every side", () => {
+  const { R, of } = roomOf(12);
+  const a = R.add({ char: hero('warrior', 'Ash') }), b = R.add({ char: hero('mage', 'Bea') });
+  assert.ok(R.go(a, { kind: 'town', zone: 'highmere', arrive: 'west' }).ok, 'to Highmere');
+  const pm = of(b, 'place').at(-1);
+  assert.equal(pm.spec.zone, 'highmere');
+  const page = simTown(data.TOWN, data.styles, { worldSeed: 4242, arrive: pm.spec.arrive, town: pm.spec.zone });
+  const S = R.place().S;
+  assert.equal(S.town, 'highmere'); assert.equal(S.plan.name, 'Highmere');
+  assert.deepEqual([page.arrive.x, page.arrive.z], [S.arrive.x, S.arrive.z], 'the same spot on the same town');
+  for (const [zone, tpl, boss] of [['windscour', 'dusttombs', 'dust_king'], ['rimewood', 'rimehalls', 'rime_king'], ['glassbarrens', 'glassvault', 'glass_colossus']]) {
+    assert.ok(R.go(a, { kind: 'fields', zone, arrive: 'town' }).ok, `${zone}: out to the zone`);
+    const F = R.place();
+    assert.equal(F.S.zone, zone);
+    const variants = [...F.world.units.values()].filter(u => u.kind === 'monster' && rules.data.monsters.monsters[u.defId]?.recolour);
+    assert.ok(variants.length > 0, `${zone}: its recoloured monsters stand in the room (the page draws them by def id)`);
+    assert.ok(R.go(a, { kind: 'dungeon', zone }).ok, `${zone}: down`);
+    const P = R.place(), pg = simDungeon(D, data.purposes, { zone, n: 0, seed: P.spec.seed });
+    assert.equal(P.S.row.template, tpl); assert.equal(pg.Dg.plan.name, P.S.Dg.plan.name);
+    assert.equal([...P.world.units.values()].find(u => u.rank === 'boss')?.defId, boss, `${zone}: its boss`);
+    assert.ok(P.fight, `${zone}: his designed fight runs in the room`);
+  }
+});
+
 test('only the leader chooses where the party goes; the next in line leads when the leader leaves; a full party says so', () => {
   const { R, of } = roomOf();
   const a = R.add({ char: hero('warrior', 'A') }), b = R.add({ char: hero('mage', 'B') });

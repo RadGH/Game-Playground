@@ -404,7 +404,7 @@ async function descend(char, owner = 'millbridge') {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
   if (Number(params.get('depth')) > 0) { deepDown(char, Number(params.get('depth')), { free: true }); return; }   // (tests: ?depth=N, a depth of the Endless Deep)
   const zone = params.get('zone') || owner;
-  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair", reedwater: 'Wading down into the sunken chapel', mirewood: 'Crawling under the roots', greymere: "Going down the abbey's stair", saltreach: 'Wading into the sea cave', duskmouth: "Going down the cathedral's stair" }[zone] || 'Finding the way in';
+  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair", reedwater: 'Wading down into the sunken chapel', mirewood: 'Crawling under the roots', greymere: "Going down the abbey's stair", saltreach: 'Wading into the sea cave', duskmouth: "Going down the cathedral's stair", windscour: 'Opening the tomb door', rimewood: 'Climbing down into the ice', glassbarrens: "Going down the tower's stair" }[zone] || 'Finding the way in';
   await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
@@ -511,7 +511,10 @@ const CLEARED_SAYS = {
   mirewood: 'The Rotting Hollow is quiet. The path under the wood leads down to Greymere Shore now.',
   greymere: 'The Drowned Abbey is quiet. The abbot will not keep the lake shore any more, and the shore road east to the Saltreach is open.',
   saltreach: "The Wreckers' Caves are quiet. No more false lights on the Saltreach cliffs.",
-  duskmouth: 'The Sunken Cathedral is silent. Morrowmaw is dead, and every bell in the Duskwater has stopped.',
+  duskmouth: 'The Sunken Cathedral is silent. Morrowmaw is dead, every bell in the Duskwater has stopped, and the road east to Highmere is open.',
+  windscour: "The Dust Kings' Tombs are quiet. The dust king is back in his grave.",
+  rimewood: 'The Rime Halls are quiet, and the ice stair up to the Glass Barrens is open.',
+  glassbarrens: 'The Glassfall Vault is dark. The Shardbound Colossus is broken and the crystals of the barrens have gone out.',
 };
 function saveHero() { if (app.char) store.set(SAVE_KEY, app.char); }
 app.save = saveHero;

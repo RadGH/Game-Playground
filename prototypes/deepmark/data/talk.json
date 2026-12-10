@@ -1673,7 +1673,7 @@
      {
       "who": "npc",
       "mood": "smile",
-      "say": "The river runs clean to the sea. Rest, {name}. They say the high road north is waking up, but that is a tale for another day."
+      "say": "The river runs clean to the sea. Rest, {name}. And if you are restless — the high road east out of the Duskmouth climbs to Highmere. They have their own trouble up there."
      }
     ],
     "replies": [
@@ -2970,6 +2970,972 @@
       "who": "npc",
       "mood": "smile",
       "say": "Wenn wants to ring the cathedral bell again — a real one, in the air. I think I will let him. Go well, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "hm-warden": {
+  "name": "Warden Brannoc Hale",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "glass-colossus",
+    "state": "done",
+    "node": "glass-colossus-turnin"
+   },
+   {
+    "quest": "dust-tombs",
+    "state": "done",
+    "node": "dust-tombs-turnin"
+   },
+   {
+    "quest": "dust-tombs",
+    "state": "available",
+    "node": "dust-tombs-offer"
+   },
+   {
+    "quest": "dust-tombs",
+    "state": "active",
+    "node": "dust-tombs-remind"
+   },
+   {
+    "quest": "glass-colossus",
+    "state": "active",
+    "node": "colossus-remind"
+   },
+   {
+    "quest": "glass-colossus",
+    "state": "rewarded",
+    "node": "after"
+   },
+   {
+    "quest": "dust-tombs",
+    "state": "rewarded",
+    "node": "tombs-after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Highmere keeps the high road. Not many come up it from the river any more — fewer still since the bells started."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "dust-tombs-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "You came up from the Duskmouth? Then the bells really have stopped. Good. We have our own trouble up here."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "The old kings of the plateau were buried in the red cliffs of the Windscour. They are walking again, and the raiders follow the dust they raise."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Go down into the tombs and put their king back in the ground."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:dust-tombs",
+      "then": "dust-tombs-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "dust-tombs-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The tomb door is in the cliff, past the dry wash. The prospectors camp on the road; Hobb Tanager knows the way."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "dust-tombs-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The dust king still walks his tombs. The wind brings his dust all the way to our gate."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "dust-tombs-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The wind came clean off the Windscour this morning. That was you."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Highmere pays its debts. Choose."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:dust-tombs",
+      "end": true
+     }
+    ]
+   },
+   "tombs-after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Rimewood and the Glass Barrens lie past the Windscour. The trappers and the star-watchers will want help — they always do."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "colossus-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Sister Ysolde sent word: something of glass guards the vault under her tower. Is it done?"
+     }
+    ],
+    "replies": [
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "glass-colossus-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The star-watchers say the glass on the barrens went dark at once, every crystal, like a lamp blown out."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The colossus is broken and the high road is ours to the top of the plateau. Choose well, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:glass-colossus",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The plateau is quiet as far as the Glass Barrens. What lies beyond them is a tale for another day, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "hm-smith": {
+  "name": "Ottilie the smith",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Steel that does not crack in the cold, and furs under the mail. I buy what you bring down from the barrens."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "There are crates up the back no one has opened since the pass closed. Pay first, see after."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me your wares.",
+      "do": "shop:buy",
+      "end": true
+     },
+     {
+      "text": "I have things to sell.",
+      "do": "shop:sell",
+      "end": true
+     },
+     {
+      "text": "I will try my luck.",
+      "do": "shop:gamble",
+      "end": true
+     },
+     {
+      "text": "Goodbye.",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "hm-healer": {
+  "name": "Mother Agnes",
+  "start": "greet",
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Sit by the fire. Frost gets into wounds up here and keeps them open. Let me see to them, and fill your flask."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Please tend me.",
+      "do": "heal",
+      "then": "healed"
+     },
+     {
+      "text": "I am well, thank you.",
+      "end": true
+     }
+    ]
+   },
+   "healed": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "There. Your flask is full again. Ottilie sells spare draughts across the street."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Thank you, Mother.",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "prospector": {
+  "name": "Hobb Tanager",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "scour-raider",
+    "state": "done",
+    "node": "scour-raider-turnin"
+   },
+   {
+    "quest": "dust-chart",
+    "state": "done",
+    "node": "dust-chart-turnin"
+   },
+   {
+    "quest": "scour-raider",
+    "state": "available",
+    "node": "scour-raider-offer"
+   },
+   {
+    "quest": "dust-chart",
+    "state": "available",
+    "node": "dust-chart-offer"
+   },
+   {
+    "quest": "scour-raider",
+    "state": "active",
+    "node": "scour-raider-remind"
+   },
+   {
+    "quest": "dust-chart",
+    "state": "active",
+    "node": "dust-chart-remind"
+   },
+   {
+    "quest": "dust-chart",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Forty years I have scratched this rock for silver and glass. Never seen the dust walk before."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "scour-raider-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "There is a raider chief up on the ridge who takes a cut of everything that moves on this road. My cut, mostly."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill that one and we will clear the scree path up to Rimewood for you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:scour-raider",
+      "then": "scour-raider-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "scour-raider-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The chief keeps to the far half of the road, nearer the tombs. Watch the ridges."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "scour-raider-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The chief still watches the ridge. I can feel the eyes on my back."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "scour-raider-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Gone? Then the scree path is yours. My boys are pulling the dead trees off it now."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "And this, for my cut back."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:scour-raider",
+      "end": true
+     }
+    ]
+   },
+   "dust-chart-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "The last surveyor went into the tombs with his chart of the plateau — every old road, every seam of glass. He did not come out."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The dust king has it now. Bring it back and I will make it worth your while."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:dust-chart",
+      "then": "dust-chart-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "dust-chart-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The king will have it on him. They always keep what they take."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "dust-chart-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "No chart yet? The king keeps it somewhere deep."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "dust-chart-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "That is his hand, the silver ink and all. Poor fool."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Choose what you like. This chart will make me rich, if the raiders leave me alone."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:dust-chart",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "With that chart I can find the seams without digging up half the plateau. Go well."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "trapper": {
+  "name": "Inga Rask",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "rime-beast",
+    "state": "done",
+    "node": "rime-beast-turnin"
+   },
+   {
+    "quest": "lost-trapper",
+    "state": "done",
+    "node": "lost-trapper-turnin"
+   },
+   {
+    "quest": "rime-beast",
+    "state": "available",
+    "node": "rime-beast-offer"
+   },
+   {
+    "quest": "lost-trapper",
+    "state": "available",
+    "node": "lost-trapper-offer"
+   },
+   {
+    "quest": "rime-beast",
+    "state": "active",
+    "node": "rime-beast-remind"
+   },
+   {
+    "quest": "lost-trapper",
+    "state": "active",
+    "node": "lost-trapper-remind"
+   },
+   {
+    "quest": "lost-trapper",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Keep your hands near the fire. Rimewood bites anything that stands still too long."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "rime-beast-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something big robs our trap lines, every one, every night. It leaves the traps sprung and the furs torn."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it, and I will tell you where my brother went."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:rime-beast",
+      "then": "rime-beast-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "rime-beast-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It hunts the far half of the wood, past the beck. Follow the torn furs."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "rime-beast-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The lines were robbed again last night."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "rime-beast-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "That is its pelt? Gods, the size of it."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Take what you want from the lodge."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:rime-beast",
+      "end": true
+     }
+    ]
+   },
+   "lost-trapper-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "My brother Tobin went after the beast alone, three days ago. His tracks go into the ice caves under the wood."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something lives down there older than the trees. Bring him out."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:lost-trapper",
+      "then": "lost-trapper-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "lost-trapper-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The cave mouth is in the white rocks, past the bridge. Take a torch. Take two."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "lost-trapper-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Tobin is still down there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "lost-trapper-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "He walked in on his own feet, half frozen and swearing. Thank you."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Choose something. We owe you more than furs."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:lost-trapper",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Tobin says the ice stair at the back of the halls goes up to the Glass Barrens. Mind the light up there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "starwatcher": {
+  "name": "Sister Ysolde Marr",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "glass-terror",
+    "state": "done",
+    "node": "glass-terror-turnin"
+   },
+   {
+    "quest": "glass-terror",
+    "state": "available",
+    "node": "glass-terror-offer"
+   },
+   {
+    "quest": "glass-colossus",
+    "state": "available",
+    "node": "glass-colossus-offer"
+   },
+   {
+    "quest": "glass-terror",
+    "state": "active",
+    "node": "glass-terror-remind"
+   },
+   {
+    "quest": "glass-colossus",
+    "state": "active",
+    "node": "glass-colossus-remind"
+   },
+   {
+    "quest": "glass-colossus",
+    "state": "done",
+    "node": "colossus-done"
+   },
+   {
+    "quest": "glass-colossus",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "We watched the sky from the tower for two hundred years. Then a star came down to meet us, and we have watched the ground ever since."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "glass-terror-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Something hunts us among the crystals. It walks like a beast and shines like the glass, and two of the sisters are gone."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it, and I will tell you what sleeps under our tower."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:glass-terror",
+      "then": "glass-terror-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "glass-terror-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It hunts the far half of the flats, near the tower. You will see its light before you see it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "glass-terror-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The thing in the glass still hunts. We do not leave the fire after dark."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "glass-terror-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Dead? Then the sisters can go out to the stones again."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Take one of these. The star-watchers kept them for a day like this."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:glass-terror",
+      "end": true
+     }
+    ]
+   },
+   "glass-colossus-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Under the tower is the vault where the star fell. Its glass has grown into a giant — the cult calls it the Shardbound, and serves it."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Every crystal on the barrens grows from that star. Break the colossus, and they will go dark."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Then tell Warden Hale in Highmere. He will want to hear it from someone who was there."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:glass-colossus",
+      "then": "glass-colossus-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "glass-colossus-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The cellar door is in the tower yard. Three floors down, the vault. When the glass rings, get away from it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "glass-colossus-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The crystals still glow. The colossus stands."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "colossus-done": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The crystals went dark, all at once. You did it."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Go to Warden Hale in Highmere — he has your reward, and he will want to hear it."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The sky is ours to watch again. Thank you, {name}."
      }
     ],
     "replies": [

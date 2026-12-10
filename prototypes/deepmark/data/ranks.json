@@ -33,5 +33,22 @@
    "mage": 0.25
   },
   "_pastCapDoc": "Round D9 (tests/deep-sim.mjs, mage past depth 30: 1 of 6 against each guardian at 30, 0 at 40, while the others won most): once the hero is at the level cap, each item level of the worn weapon over the cap adds pastCap[cls] more power, so a few-big-spells class keeps growing with the depths' gear as the fast hitters do (their rare lines grow with item level). Below the cap nothing changes."
+ },
+ "rowTune": {
+  "mage": {
+   "fireball": {
+    "cooldown": 1
+   }
+  }
+ },
+ "classMods": {
+  "mage": {
+   "name": "Arcane ward",
+   "fromLevel": 1,
+   "perLevel": {
+    "maxHpPct": 2,
+    "armorPct": 3
+   }
+  }
  }
 }

@@ -11,7 +11,7 @@
 // 0.05)). Measured twice: with the rim + lift off (before) and on (the game). The floor ring is measured with the
 // monster's own shadow but without its red floor ring (the strict case).
 // Pass: contrast >= MIN at every spot (town and fields: or the body DELTA brighter than the ground, or its dark outline >= MIN:1 darker — round D4), desktop (1366x820) and phone portrait (390x844); 0 console errors.
-//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow|bleakmoor|cragpass|broken-keep|keep|reedwater|mirewood|greymere|chapel|hollow|abbey|saltreach|duskmouth|wreckers|cathedral] [--base http://localhost:8401]
+//   node prototypes/deepmark/tests/contrast.mjs [--desktop|--phone] [--only cellar|cavern|town|fields|rookwood|barrow|bleakmoor|cragpass|broken-keep|keep|reedwater|mirewood|greymere|chapel|hollow|abbey|saltreach|duskmouth|wreckers|cathedral|highmere|windscour|rimewood|glassbarrens|tombs|rimehalls|vault] [--base http://localhost:8401]
 // Pictures: shots/contrast/. Numbers: shots/contrast/report.json.
 // Takes the machine-wide heavy-job lock through the Playwright hook (tools/browser-guard.cjs): wait, never bypass.
 import { chromium } from 'playwright';
@@ -61,6 +61,14 @@ const PLACES = [
   { id: 'duskmouth', q: 'go=duskmouth&cls=mage&town=7&open=1&lvl=18', kind: 'fields' },   // bone flats at dusk
   { id: 'wreckers', q: 'go=1&cls=mage&seed=3&zone=saltreach&lvl=17', kind: 'dungeon' },
   { id: 'cathedral', q: 'go=1&cls=mage&seed=3&zone=duskmouth&lvl=19', kind: 'dungeon' },
+  // round D11: the High Barrens
+  { id: 'highmere', q: 'go=highmere&cls=mage&town=7&open=1&lvl=21', kind: 'town' },
+  { id: 'windscour', q: 'go=windscour&cls=mage&town=7&open=1&lvl=21', kind: 'fields' },     // red rock
+  { id: 'rimewood', q: 'go=rimewood&cls=mage&town=7&open=1&lvl=22', kind: 'fields' },       // snow
+  { id: 'glassbarrens', q: 'go=glassbarrens&cls=mage&town=7&open=1&lvl=24', kind: 'fields' },   // pale crystal flats
+  { id: 'tombs', q: 'go=1&cls=mage&seed=3&zone=windscour&lvl=22', kind: 'dungeon' },
+  { id: 'rimehalls', q: 'go=1&cls=mage&seed=3&zone=rimewood&lvl=23', kind: 'dungeon' },
+  { id: 'vault', q: 'go=1&cls=mage&seed=3&zone=glassbarrens&lvl=24', kind: 'dungeon' },
 ];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const report = { at: new Date().toISOString(), min: MIN, runs: {} };
@@ -96,6 +104,9 @@ async function measure(page, setting) {
       probes.push({ def, id, a });
     }
     for (let i = 0; i < 1800 && probes.some(p => !p.a.body); i++) { P.actors.update(1 / 60); await tick(); }
+    // (round D11) a variant in its own colours, as the game draws it (js/client/recolour.js)
+    const RC = await import(new URL('js/client/recolour.js', location.href).href);
+    for (const p of probes) if (p.a.body) { const spec = RC.recolourOf(app.rules, p.def); if (spec) RC.recolourBody(p.a.body.group, spec); }
     for (const p of probes) if (p.a.body) { P.foes.mark(p.a.body.group); P.foes.grow(p.a); P.foes.outline(p.a.body.group, p.a); }
     const d = P.cam.screenDirs(), h = P.hero;
     for (const p of probes) p.a.place(h.x, -500, h.z, 0);

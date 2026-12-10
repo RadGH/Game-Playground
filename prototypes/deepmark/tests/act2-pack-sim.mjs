@@ -3,7 +3,7 @@
 // spawnPlaced on act 2's hero curve, the zone's shares), against a hero of every class at the zone's first level in the gear a
 // player has by then, one pack at a time on open ground, Oathwild's balance bot dodging 60 % of the marked blows. A zone's
 // packs must be beatable by every class, cost health (not a walkover) and need few draughts.
-//   node prototypes/deepmark/tests/act2-pack-sim.mjs [seeds=2] [--zone saltreach]          (act2-pack.test.mjs holds the bounds)
+//   node prototypes/deepmark/tests/act2-pack-sim.mjs [seeds=2] [--zone saltreach] [--act 3]   (round D11: --act 3 = the High Barrens)          (act2-pack.test.mjs holds the bounds)
 import { readFileSync } from 'node:fs';
 import { bootDeepmark } from '../js/rules/boot.js';
 import { CLASS_ORDER } from '../js/rules/hero.js';
@@ -51,10 +51,10 @@ export function fightPack(rules, D, zone, cls, pack, { seed = 1, heroLevel, dodg
 }
 
 /** Every act-2 zone × every class: `seeds` road plans, every pack on each. */
-export async function runAct2PackSim({ seeds = 2, zones = null, classes = CLASS_ORDER, booted = null } = {}) {
+export async function runAct2PackSim({ seeds = 2, zones = null, classes = CLASS_ORDER, booted = null, act = 'act2' } = {}) {
   const { rules, D } = booted || await bootDeepmark({ seed: 7 });
   const out = [];
-  for (const z of zoneList(D).filter(q => q.act === 'act2' && (!zones || zones.includes(q.id)))) {
+  for (const z of zoneList(D).filter(q => q.act === act && (!zones || zones.includes(q.id)))) {   // (round D11: act 3 too, act='act3')
     const heroLevel = z.levels[0];
     const plans = Array.from({ length: seeds }, (_, i) => zonePacks(D, z.id, 4242 + i * 97, heroLevel));
     for (const cls of classes) {
@@ -67,8 +67,8 @@ export async function runAct2PackSim({ seeds = 2, zones = null, classes = CLASS_
 }
 
 if (process.argv[1]?.endsWith('act2-pack-sim.mjs')) {
-  const a = process.argv.slice(2), zone = a.includes('--zone') ? [a[a.indexOf('--zone') + 1]] : null;
-  const r = await runAct2PackSim({ seeds: Number(a.find(x => /^\d+$/.test(x))) || 2, zones: zone });
+  const a = process.argv.slice(2), zone = a.includes('--zone') ? [a[a.indexOf('--zone') + 1]] : null, act = a.includes('--act') ? `act${a[a.indexOf('--act') + 1]}` : 'act2';
+  const r = await runAct2PackSim({ seeds: Number(a.find((x, i) => /^\d+$/.test(x) && a[i - 1] !== '--act')) || 2, zones: zone, act });
   let last = '';
   for (const v of r) {
     if (v.zone !== last) { console.log(`\n${v.zone} — heroes at level ${v.hero}`); last = v.zone; }

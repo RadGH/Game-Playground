@@ -108,6 +108,13 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     group, update, stats,
     get settled() { return pending.size === 0 && lastWant === 0; },
     get lod() { return lod; },
+    /** The levels as the shader slides them, finest first: { s (vertex spacing m), start, end (morph metres) }
+     *  (the trees stand on the same drawn ground: js/trees3d.js). */
+    levels() {
+      const out = [];
+      for (let l = maxLevel; l >= 1 && out.length < 6; l--) { const [start, end] = lod.morphRange(l); out.push({ s: lod.sizeOf(l) / T.N, start, end }); }
+      return out;
+    },
     setQuality(q) {
       T = TIERS[q] || TIERS.medium; version++;
       for (const b of built.values()) { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); }

@@ -17,6 +17,7 @@
 // placed by FIT: scree and fallen stones at the foot of cliffs, boulders on mountain slopes, river stones along wet
 // banks and over braided gravel beds, stones down dry washes. Nothing on water or on a cliff face.
 import { PROPS, ROCKS, BIOMES as BK } from '../../biomekit/js/data.js';
+import { latticeHeights } from './nodebuild.js';
 import { rngOf, propFootprint, rockSetOf, rockLook, seat, grassOf } from '../../biomekit/js/plan.js';
 import { GC, coverOf } from '../../biomekit/js/groundcover-plan.js';
 import { loadJSON, PROVINCES } from './provinces.js';
@@ -64,8 +65,7 @@ export const growth = (so, h, steep) => groundShare(so, h, steep) * biomeGrass(s
 
 export function detailTile(realm, tx, tz, { step = 2, low = false } = {}) {
   const C = Math.round(DETAIL_TILE / step), M = Math.ceil(8 / step), G = C + 2 * M + 1, wave = step * 2;
-  const hs = new Float32Array(G * G);
-  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) hs[j * G + i] = realm.heightAt(tx + (i - M) * step, tz + (j - M) * step, wave);
+  const hs = Float32Array.from(latticeHeights(realm, tx - M * step, tz - M * step, step, G, G));      // the drawn lattice (prefiltered on steps)
   const at = (i, j) => hs[Math.max(0, Math.min(G - 1, j)) * G + Math.max(0, Math.min(G - 1, i))];
   /** The drawn ground (the same triangles as the ground piece: split from (i, j) to (i+1, j+1)). */
   const ground = (x, z) => {
@@ -75,7 +75,9 @@ export function detailTile(realm, tx, tz, { step = 2, low = false } = {}) {
     const h01 = at(i, j + 1); return h00 + (h11 - h01) * u + (h01 - h00) * v;
   };
   /** 1 − normal.y at a lattice point (0 flat … 1 vertical), as js/plant.js and the surface measure it. */
-  const steepIJ = (i, j) => { const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * step), gz = (at(i, j + 1) - at(i, j - 1)) / (2 * step); return 1 - 1 / Math.hypot(gx, 1, gz); };
+  // (the steepest of the triangles round the point, not the centred difference: on a prefiltered step the centred
+  // difference reads gentler than the triangles the plants would stand on)
+  const steepIJ = (i, j) => { const h = at(i, j), gx = Math.max(Math.abs(at(i + 1, j) - h), Math.abs(h - at(i - 1, j))) / step, gz = Math.max(Math.abs(at(i, j + 1) - h), Math.abs(h - at(i, j - 1))) / step; return 1 - 1 / Math.hypot(gx, 1, gz); };
   const steepAt = (x, z) => { const e = step, gx = (ground(x + e, z) - ground(x - e, z)) / (2 * e), gz = (ground(x, z + e) - ground(x, z - e)) / (2 * e); return 1 - 1 / Math.hypot(gx, 1, gz); };
   const so = realm.newSurfaceOut();
 

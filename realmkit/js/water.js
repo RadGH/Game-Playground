@@ -27,6 +27,11 @@ const TRUNK_GRADE = 0.004, TRUNK_CUT = 60;
 const MAX_GRADE = { flat: 0.0025, braided: 0.008, v: 0.08, u: 0.025, canyon: 0.0035, wash: 0.012 };
 const REACH = { flat: 70, braided: 70, v: 280, u: 720, canyon: 260, wash: 45 };
 const VALLEYS = ['flat', 'braided', 'v', 'u', 'canyon', 'wash'];
+// S2c (owner 2026-12-10: a dry wash held at sea level cut a 220 m trench 4 km inland; mountain rivers held to their grade
+// sat up to 1 km below the land, their banks ending as sheer curtains): the deepest a channel may sit below the land it
+// crosses (m). Where the land climbs faster than the style's grade, the channel climbs with it (steeper water) instead
+// of cutting deeper. Canyons cut by design; trunks have TRUNK_CUT.
+export const MAX_CUT = { flat: 18, braided: 6, v: 80, u: 110, canyon: Infinity, wash: 3 };
 
 // ------------------------------------------------------------------ big rivers (S2): widths, depths, boats
 /** The boat the realm's turn-around spots are planned for (README "Boats"): beam (m), draft (m), turning circle (m). */
@@ -55,6 +60,19 @@ function reachOf(v, w) {
 // a valley that stopped dead at its reach left a sheer wall wherever the river runs well below its surroundings
 const BANK = 1.2, BANK_MAX = 200;
 const bankRise = past => past * (BANK + past * 0.01);      // steepening as it climbs: ~640 m over the 200 m
+
+/** An oasis pool's shore (S2c, owner 2026-12-10: "disappointed the lake is just a circle"): its radius by direction,
+ *  a few smooth lobes and coves from its id (the same everywhere), stretched along one axis. */
+export function oasisRadius(oa, ang) {
+  let h = 0; for (const c of String(oa.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const ph = k => ((Math.imul(h ^ (k * 0x9e3779b9), 2654435761) >>> 0) / 4294967296) * 6.2832;
+  const st = 0.1 + 0.14 * ((h >>> 3) % 100) / 100;              // stretch
+  return oa.r * (1 + st * Math.cos(2 * (ang - ph(1))) + 0.17 * Math.sin(3 * ang + ph(2)) + 0.11 * Math.sin(4 * ang + ph(5)) + 0.08 * Math.sin(5 * ang + ph(3)) + 0.05 * Math.sin(7 * ang + ph(4)) + 0.03 * Math.sin(11 * ang + ph(6)));
+}
+/** Signed distance (m, roughly) from an oasis pool's shore: < 0 in the water. */
+export const oasisShore = (oa, x, z) => { const dx = x - oa.x, dz = z - oa.z, d = Math.hypot(dx, dz), R = oasisRadius(oa, Math.atan2(dz, dx)); return (d / R - 1) * oa.r; };
+/** The shore as a polygon (n points) for the near water. */
+export const oasisRing = (oa, n = 56, grow = 0) => Array.from({ length: n }, (_, k) => { const a = k / n * 6.2832, r = oasisRadius(oa, a) + grow; return [oa.x + Math.cos(a) * r, oa.z + Math.sin(a) * r]; });
 
 /** Binary min-heap of cell indices by key. */
 function heap(cap) {
@@ -281,6 +299,18 @@ export function findWater(shape, L, n, opts = {}) {
     // cell centres → corner-cut line, carrying acc / F / kind
     let pts = R.cells.map(k => { const i = k % n, j = (k - i) / n; return [(i + 0.5) * cell, (j + 0.5) * cell, acc[k], F[k], kind[k] === 1 ? 0 : 1, k]; });
     if (R.end === 'join') { const J = surfAt.get(R.into.reach); const jp = J && nearestPt(J, pts.at(-1)[0], pts.at(-1)[1]); if (jp) { pts.at(-1)[0] = jp.x; pts.at(-1)[1] = jp.z; } }
+    // S2c (owner 2026-12-10: "rivers that follow a grid structure. Rivers never do this"): the cell centres step in right
+    // angles and 45° runs; a weighted average over ±3 cells first (the ends stay put) turns the steps into curves
+    if (pts.length > 4) {
+      const Wt = [1, 2, 3, 4, 3, 2, 1], m0 = pts.length;
+      const sm = pts.map((p0, i) => {
+        if (i === 0 || i === m0 - 1) return p0;
+        const r = Math.min(3, i, m0 - 1 - i); let sx = 0, sz = 0, sw = 0;
+        for (let k = -r; k <= r; k++) { const w = Wt[k + 3]; sx += pts[i + k][0] * w; sz += pts[i + k][1] * w; sw += w; }
+        return [sx / sw, sz / sw, p0[2], p0[3], p0[4], p0[5]];
+      });
+      pts = sm;
+    }
     for (let round = 0; round < 3; round++) {
       if (pts.length < 3) break;
       const out = [pts[0]];
@@ -336,8 +366,8 @@ export function findWater(shape, L, n, opts = {}) {
         along += 20;
         const lambda = 11 * p.w + 90;
         phase += (20 / lambda) * 6.283 * (0.8 + 0.4 * nzm.n2(p.x / 3000, p.z / 3000));
-        if (!p.meander) continue;
-        const A = Math.min(2.6 * p.w + 20, 170) * smooth(0, 500, along) * smooth(0, 500, total - along);
+        // meandering lowland rivers swing wide; every other river wanders gently, in bends that grow with its width (S2c)
+        const A = (p.meander ? Math.min(2.6 * p.w + 20, 170) : Math.min(0.7 * p.w + 10, 40) * (0.6 + 0.4 * nzm.n2(p.z / 1700, p.x / 1700))) * smooth(0, 500, along) * smooth(0, 500, total - along);
         const dx = P[i + 1].x - P[i - 1].x, dz = P[i + 1].z - P[i - 1].z, l = Math.hypot(dx, dz) || 1;
         const off = A * Math.sin(phase);
         p.mx = -dz / l * off; p.mz = dx / l * off;
@@ -368,7 +398,7 @@ export function findWater(shape, L, n, opts = {}) {
         // climbs with it as rapids (the fall line: boats stop there, a portage)
         if (trunk) p.y = Math.max(lim, nat - TRUNK_CUT);
         else if (p.falls && p.wet && nat - lim > 15) { p.y = nat; falls.push({ x: (p.x + nxt.x) / 2, z: (p.z + nxt.z) / 2, top: nat, bottom: nxt.y, w: p.w, dir: [(nxt.x - p.x) / ds, (nxt.z - p.z) / ds], i }); p.fallHere = true; }
-        else p.y = lim;
+        else p.y = Math.max(lim, nat - MAX_CUT[p.valley]);
       } else p.y = nat;            // lower than downstream is mended by the pass below (by lowering, never by lifting)
     }
     // and downstream: water never climbs — a river leaving a drained basin cuts its gorge down to the basin floor
@@ -523,7 +553,7 @@ export function waterIndex(D) {
       if (d - w < best) { best = d - w; nearOut.d = d; nearOut.w = w; nearOut.t = t; nearOut.seg = o2; }
     });
     let od = 1e9;
-    for (const oa of oasisIdx) { const d = Math.hypot(x - oa.x, z - oa.z) - oa.r; if (d < od) od = d; }
+    for (const oa of oasisIdx) { if (Math.abs(x - oa.x) > oa.r * 2.2 + 400 || Math.abs(z - oa.z) > oa.r * 2.2 + 400) { const d = Math.hypot(x - oa.x, z - oa.z) - oa.r * 1.6; if (d < od) od = d; continue; } const d = oasisShore(oa, x, z); if (d < od) od = d; }
     if (nearOut.seg < 0 && od > 1e8) return null;
     if (nearOut.seg >= 0) {
       const o2 = nearOut.seg, t = nearOut.t;
@@ -551,7 +581,9 @@ export function waterIndex(D) {
       case 'braided': return 0.3 + Math.max(0, e - w * 2.2) * 0.06;
       case 'v': return 0.3 + e * 0.55;
       case 'u': { const fl = 90 + w * 4; return 0.3 + (e < fl ? e * 0.01 : (e - fl) * (e - fl) / 260 + fl * 0.01); }
-      case 'canyon': { const fl = Math.max(40, w * 2.5), k = Math.min(7, 20 / lo); return e < fl ? 0.4 + e * 0.02 : 0.4 + fl * 0.02 + strata((e - fl) * k, 11, 0.2); }
+      // S2c: the wall keeps its steepness at every distance (a gentler far wall made far canyons wider and lowered their
+      // rims by up to ~900 m); its rock bands melt into one clean slope where the spacing cannot draw them
+      case 'canyon': { const fl = Math.max(40, w * 2.5), k = 7; return e < fl ? 0.4 + e * 0.02 : 0.4 + fl * 0.02 + strata((e - fl) * k, 11, clamp(1.25 * lo * k / 11, 0.2, 1)); }
       case 'wash': return 0.4 + e * 0.05;
     }
     return 0.3 + e * 0.05;
@@ -572,16 +604,17 @@ export function waterIndex(D) {
     return null;
   };
   function carve(h, x, z, nr, lo = 2) {
+    const h0 = h;
     // salt flats: a dead-flat crust where a dry pit would hold water
     const salt = lakeLevelAt(x, z);
     if (salt !== null && h < salt + 1.5) h = salt - 0.25 + 0.06 * Math.max(0, h - salt + 1.5) / 1.5;
     if (!nr) return h;
     // oasis bowls
     for (const oa of oasisIdx) {
-      const d = Math.hypot(x - oa.x, z - oa.z);
-      if (d > oa.r + 160 + BANK_MAX) continue;
-      const bowl = d < oa.r ? oa.level - 2.4 * (1 - (d / oa.r) ** 2) : oa.level + 0.35 + Math.min(d - oa.r, 160) * 0.06 + bankRise(Math.max(0, d - oa.r - 160));
-      if (d < oa.r + 4) h = bowl; else h = Math.min(h, bowl);
+      if (Math.hypot(x - oa.x, z - oa.z) > oa.r * 1.7 + 160 + BANK_MAX) continue;
+      const e = oasisShore(oa, x, z), t = Math.max(0, 1 + e / oa.r);          // 0 at the middle, 1 at the shore
+      const bowl = e < 0 ? oa.level - 2.4 * (1 - t * t) : oa.level + 0.35 + Math.min(e, 160) * 0.06 + bankRise(Math.max(0, e - 160));
+      if (e < 4) h = bowl; else h = Math.min(h, bowl);
     }
     if (nr.seg < 0 || nr.w === 0) return h;            // no channel nearer than an oasis pool
     // every valley near the point (the lowest wins: two valleys meeting stay continuous)
@@ -607,9 +640,11 @@ export function waterIndex(D) {
     // the channel itself and its banks follow the NEAREST river exactly (dug or filled), fading out over 25 m
     const { d, w, s, depth, valley, wet } = nr;
     const bank = valley === 1 ? w * 3.2 : w + 3;
-    if (d < bank) return Math.min(deep, valley === 1 && d >= w ? Math.min(h, bedAt(valley, d, w, s, depth, wet, x, z)) : (d < w ? bedAt(valley, d, w, s, depth, wet, x, z) : s + 0.3 * (d - w) / 3 + 0.05));
+    // (where the land beside the channel is already under the channel's own surface — a channel crossing a lake or the
+    // sea — its banks are never built up out of the water: that drew a straight dyke across the water, S2c)
+    if (d < bank) return Math.min(deep, valley === 1 && d >= w ? Math.min(h, bedAt(valley, d, w, s, depth, wet, x, z)) : (d < w ? bedAt(valley, d, w, s, depth, wet, x, z) : h0 < s - 0.2 ? Math.min(h, s + 0.3 * (d - w) / 3 + 0.05) : s + 0.3 * (d - w) / 3 + 0.05));
     const edge = s + 0.4;
-    if (h < edge) h = lerp(edge, h, smooth(bank, bank + 25, d));
+    if (h < edge && h0 >= s - 0.2) h = lerp(edge, h, smooth(bank, bank + 25, d));
     return Math.min(h, deep);
   }
 

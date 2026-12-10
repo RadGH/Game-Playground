@@ -31,7 +31,7 @@ self.onmessage = (e) => {
       self.postMessage({ id: m.id, heights: out }, [out.buffer]);
     } else if (m.op === 'trees') {
       const r = plantTile(realm, m.tx, m.tz, m.size);
-      self.postMessage({ id: m.id, trees: r.trees, kinds: r.kinds }, [r.trees.buffer]);
+      self.postMessage({ id: m.id, trees: r.trees, kinds: r.kinds, drawn: r.drawn }, [r.trees.buffer, r.drawn.buffer]);
     } else if (m.op === 'detail') {
       // the ground detail of one 64 m tile: lattice heights, what grows, rocks and small props (js/detail.js)
       const t0 = performance.now(), r = detailTile(realm, m.tx, m.tz, { step: m.step, low: m.low });

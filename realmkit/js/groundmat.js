@@ -63,7 +63,7 @@ void main() {
   // past the near water (the Water Kit draws it close), the ground itself lifts to the water's surface
   vDepth = aWater - wp.y;
   float far = smoothstep(uWaterNear * 0.85, uWaterNear, d);
-  vWet = step(0.02, vDepth) * far;
+  vWet = far * step(-9000.0, aWater);         // the shore itself is found per pixel (vDepth crosses 0 inside a triangle)
   vWorld = wp; vW0 = aW0; vW1 = aW1; vTint = aTint; vRock = aRock;
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   #include <logdepthbuf_vertex>
@@ -121,8 +121,13 @@ vec3 soilSteep(float i, vec3 p, vec3 w, float detail) {
 }
 vec3 rockTex(float i, vec3 p, vec3 n, float detail) {
   vec3 w = triW(n);
-  vec3 c = tex(i, p.zy * 0.11) * w.x + tex(i, p.xz * 0.11) * w.y + tex(i, p.xy * 0.11) * w.z;
-  vec3 c2 = tex(i, p.zy * 0.021 + 0.5) * w.x + tex(i, p.xz * 0.021 + 0.5) * w.y + tex(i, p.xy * 0.021 + 0.5) * w.z;
+  // S2c (the lead's look: "giant paving stones"): the rock pictures are cobbles, so they are drawn small (the picture
+  // every ~2.2 m: scree and broken rock, not paving), the broad scale breaking the repeats, and their cracks calmed —
+  // fully from above (ledges, gentler rock: the paving's grout lines), partly on faces
+  vec3 c = tex(i, p.zy * 0.45) * w.x + tex(i, p.xz * 0.45) * w.y + tex(i, p.xy * 0.45) * w.z;
+  vec3 c2 = tex(i, p.zy * 0.05 + 0.5) * w.x + tex(i, p.xz * 0.05 + 0.5) * w.y + tex(i, p.xy * 0.05 + 0.5) * w.z;
+  vec3 m0 = max(uMean[int(i)], vec3(0.05));
+  c = mix(c, m0, 0.3 + 0.35 * w.y);
   // strata: faint horizontal bands make cliffs read as layered rock
   float band = 0.9 + 0.1 * sin(p.y * 0.9 + sin(p.x * 0.013) * 3.0);
   vec3 m = max(uMean[int(i)], vec3(0.05));
@@ -204,6 +209,9 @@ void main() {
   vec3 canopy = vec3(0.13, 0.2, 0.09) * (0.75 + 0.5 * tint.g / max(0.5, tint.r + tint.b) );
   c = mix(c, canopy * (0.8 + 0.4 * fract(sin(dot(floor(p / 9.0), vec2(12.9898, 78.233))) * 43758.5453)), can * 0.85);
   vec3 alb = pow(clamp(c, 0.0, 1.5), vec3(2.2));
+  // S2c (the lead's look: "the ground still reads pale and washed out"): a little less light on the ground (it sat high
+  // in the tone curve, where colours bleach) and a little more of its own colour — natural, not saturated
+  alb = mix(vec3(dot(alb, vec3(0.2126, 0.7152, 0.0722))), alb, 1.14) * 0.86;
   // light: sun (soft wrap), sky from above, bounce from the ground; sky light reduced in valleys and at cliff feet
   float open = vRock.a;
   float sun = max(dot(n, uSunDir), 0.0);
@@ -213,7 +221,7 @@ void main() {
   // far water (lakes, rivers, the sea past the near water); far rivers from the river picture
   float river = 0.0;
   if (dist > uWaterNearF * 0.8) { vec2 ruv = p / uRealmSize; if (ruv.x > 0.0 && ruv.y > 0.0 && ruv.x < 1.0 && ruv.y < 1.0) river = texture2D(uRiverMask, ruv).r * smoothstep(uWaterNearF * 0.8, uWaterNearF, dist); }
-  if (vWet > 0.5 || river > 0.35) {
+  if ((vWet > 0.5 && vDepth > 0.02) || river > 0.35) {
     float dd = vWet > 0.5 ? clamp(vDepth / 18.0, 0.0, 1.0) : 0.25;
     vec3 w = mix(vec3(0.05, 0.16, 0.17), vec3(0.015, 0.05, 0.09), dd);
     vec3 v = normalize(uCamPos - vWorld);

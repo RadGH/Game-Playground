@@ -165,12 +165,12 @@ export function createShape(L, seed) {
     return out;
   }
 
-  function mountains(x, z, lo, hi, fineMul = 1) {
+  function mountains(x, z, lo, hi, fineMul = 1, fill = false) {
     const m = Math.max(massAt(x, z), wallMass(x, z) * 1.15);
     if (m < 1) return 0;
     // the ridges are warped so they branch into spurs and bend round, instead of running as even ripples
     const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
-    const R = ridgedBand(MN, wx, wz, 5600, lo, hi, 11, 2.0, 0.45, CUT, fineMul);
+    const R = ridgedBand(MN, wx, wz, 5600, lo, hi, 11, 2.0, 0.45, CUT, fineMul, fill);
     const base = hi >= 1e8 ? 0.3 : 0;          // the flat share belongs to the broad part
     return m * (base + 0.85 * R);
   }
@@ -190,7 +190,7 @@ export function createShape(L, seed) {
     // eroded valleys (the cut deeper than ~20 m) lose most of the fine ridged detail: calm floors and aprons, crisp ridges
     const e = erosionAt(x, z);
     ctx.vf = e < -20 ? 1 - 0.55 * smooth(20, 220, -e) : 1;
-    let h = altAt(x, z, lo) + mountains(x, z, Math.max(4, lo * 2.5), 1e9, ctx.vf) + volcanoAt(x, z) + e;      // only octaves the spacing can draw (no needles far off)
+    let h = altAt(x, z, lo) + mountains(x, z, Math.max(4, lo * 2.5), 1e9, ctx.vf, true) + volcanoAt(x, z) + e;      // only octaves the spacing can draw (no needles far off)
     const near = water ? water.near(x, z) : null;
     ctx.river = near ? near.d - near.w : 1e9;
     const P = provWeights(x, z);

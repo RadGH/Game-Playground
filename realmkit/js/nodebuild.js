@@ -46,16 +46,37 @@ export function perimeter(N) {
   return r;
 }
 
+/** The drawn ground's lattice: W × H heights at (x0 + a·s, z0 + b·s), asked with the spacing's own detail cut (2·s),
+ *  then PREFILTERED where the lattice cannot draw the ground (S2c, owner 2026-12-10: "a mess of triangles", cliffs as
+ *  picket fences, far faces as curtains): a lattice point whose step to a neighbour is steeper than ~50° takes the
+ *  mean of the ground over its own cell (itself + four taps half a spacing away, diagonally), so a sharp step crossing
+ *  the lattice at a slant reads as one clean face instead of a saw-tooth; flat ground is untouched. The rule uses only
+ *  the lattice point and its four neighbours (all on the global lattice), so every caller (ground pieces, the walked
+ *  ground, the ground detail, the trees) gets the very same numbers. */
+export const LATTICE_STEEP = 1.2;
+export function latticeHeights(realm, x0, z0, s, W, H, out = new Float64Array(W * H)) {
+  const minWave = Math.max(2, s * 2), GW = W + 2, raw = new Float64Array(GW * (H + 2));
+  for (let b = 0; b < H + 2; b++) for (let a = 0; a < GW; a++) raw[b * GW + a] = realm.heightAt(x0 + (a - 1) * s, z0 + (b - 1) * s, minWave);
+  const lim = LATTICE_STEEP * s, q = s * 0.5;
+  for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) {
+    const c = (b + 1) * GW + a + 1, h = raw[c];
+    if (!LATTICE_FILTER || Math.max(Math.abs(raw[c - 1] - h), Math.abs(raw[c + 1] - h), Math.abs(raw[c - GW] - h), Math.abs(raw[c + GW] - h)) <= lim) { out[b * W + a] = h; continue; }
+    const x = x0 + a * s, z = z0 + b * s;
+    out[b * W + a] = (2 * h + realm.heightAt(x - q, z - q, minWave) + realm.heightAt(x + q, z - q, minWave) + realm.heightAt(x - q, z + q, minWave) + realm.heightAt(x + q, z + q, minWave)) / 6;
+  }
+  return out;
+}
+let LATTICE_FILTER = true;
+/** Tools only (tools/lodgap.mjs before / after). */
+export const setLatticeFilter = on => { LATTICE_FILTER = on; };
+
 export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
   const s = size / N, V = N + 1, B = 1;
   const G = V + 2 * B;                         // child grid with a one-vertex border (normals)
-  const minWave = Math.max(2, s * 2);
-  const hc = new Float64Array(G * G);
-  for (let b = 0; b < G; b++) for (let a = 0; a < G; a++) hc[b * G + a] = realm.heightAt(x0 + (a - B) * s, z0 + (b - B) * s, minWave);
+  const hc = latticeHeights(realm, x0 - B * s, z0 - B * s, s, G, G);
   // the parent's grid (every other vertex, twice the spacing, its own detail cut), with a border too
   const PN = N / 2, PV = PN + 1, PG = PV + 2;
-  const hp = new Float64Array(PG * PG);
-  for (let b = 0; b < PG; b++) for (let a = 0; a < PG; a++) hp[b * PG + a] = realm.heightAt(x0 + (a - 1) * 2 * s, z0 + (b - 1) * 2 * s, minWave * 2);
+  const hp = latticeHeights(realm, x0 - 2 * s, z0 - 2 * s, 2 * s, PG, PG);
   const nrm = (grid, W, a, b, sp, out) => {
     const dx = (grid[b * W + a + 1] - grid[b * W + a - 1]) / (2 * sp), dz = (grid[(b + 1) * W + a] - grid[(b - 1) * W + a]) / (2 * sp);
     const l = Math.hypot(dx, 1, dz); out[0] = -dx / l; out[1] = 1 / l; out[2] = -dz / l; return out;
@@ -102,6 +123,16 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
     if (h < minH) minH = h; if (h > maxH) maxH = h;
     if (so.water > maxH) maxH = so.water;
   }
+  // S2c (owner 2026-12-10: stair-step shores): a dry vertex beside water takes the water's level too (its ground is
+  // above it), so the far view's shore is where the ground meets the level inside each triangle — a smooth line — not
+  // the edge of the wet triangles
+  { const W0 = water.slice(0, V * V);
+    for (let b = 0; b < V; b++) for (let a = 0; a < V; a++) {
+      const k = b * V + a; if (W0[k] > -9999) continue;
+      let lv = -1e4;
+      for (let db = -1; db <= 1; db++) for (let da = -1; da <= 1; da++) { const aa = a + da, bb = b + db; if (aa < 0 || bb < 0 || aa >= V || bb >= V) continue; if (W0[bb * V + aa] > lv) lv = W0[bb * V + aa]; }
+      if (lv > -9999 && position[k * 3 + 1] >= lv) water[k] = lv;
+    } }
   // skirts: copies of the edge vertices hanging well below (deeper for coarse pieces)
   const ring = perimeter(N), drop = 4 + s * 3;
   for (let r = 0; r < ring.length; r++) {

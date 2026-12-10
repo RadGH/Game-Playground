@@ -9,6 +9,7 @@
 //             water (surface height, or -1e4 for none), biome (id), prov (province id), trees (per hectare) }
 import { loadJSON, PROVINCES, bandBiome } from './provinces.js';
 import { makeNoise, subSeed, smooth, clamp } from './noise.js';
+import { oasisShore } from './water.js';
 export const BRAID_WATER = 2.6;      // how far across its gravel bed (× the channel half-width) a braided river spreads
 
 const BK = await loadJSON(new URL('../../biomekit/data/biomes.json', import.meta.url));
@@ -52,11 +53,17 @@ export function createSurface(realm) {
     for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); if (g.sea[jj * g.n + ii]) return true; }
     return false;
   };
+  // the nearest lake within ~1.7 cells (by distance to the lake cells' centres, so where its water reaches past the
+  // ground's shore the edge is round, never the square of a cell window — S2c, the owner's "square shapes on lakes")
   const lakeNear = (x, z) => {
     const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
     if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null;
-    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); const id = g.lake[jj * g.n + ii]; if (id >= 0) return water.lakes[id]; }
-    return null;
+    let best = null, bd = (1.7 * g.cell) ** 2;
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+      const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1), id = g.lake[jj * g.n + ii]; if (id < 0) continue;
+      const d = ((ii + 0.5) * g.cell - x) ** 2 + ((jj + 0.5) * g.cell - z) ** 2; if (d < bd) { bd = d; best = water.lakes[id]; }
+    }
+    return best;
   };
 
   const lakeIn = (x, z) => { const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null; const id = g.lake[j * g.n + i]; return id >= 0 ? water.lakes[id] : null; };
@@ -76,7 +83,7 @@ export function createSurface(realm) {
     if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 12)) water0 = Math.max(water0, lk.level);
     // a braided river spreads over most of its gravel bed: the bars stand out of it as islands
     if (nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * BRAID_WATER : nr.w + 1)) water0 = Math.max(water0, nr.s);
-    for (const oa of water.oases) if (Math.hypot(x - oa.x, z - oa.z) < oa.r) water0 = Math.max(water0, oa.level);
+    for (const oa of water.oases) if (Math.abs(x - oa.x) < oa.r * 1.8 && Math.abs(z - oa.z) < oa.r * 1.8 && oasisShore(oa, x, z) < 0) water0 = Math.max(water0, oa.level);
     for (let k = 0; k < P.n; k++) {
       const pv = PROVINCES[P.prov[k]], pk = P.w[k];
       // the biome: by altitude band, then the special places
@@ -103,8 +110,10 @@ export function createSurface(realm) {
       const rc = hexRGB(pv.rockTint || ROCK_TINT[pv.rock] || '#8f8c88'), rl = pv.rock === 'sandstone' ? 5 : 6, rm = MEAN[LAYERS[rl]];
       rr += pk * rc[0] / rm[0]; rg += pk * rc[1] / rm[1]; rb += pk * rc[2] / rm[2];
       // rock where it is steep (earlier on high, bare provinces), snow above the snow line where it can settle
-      const r0 = pv.relief.kind === 'alpine' || pv.tier >= 3 ? 0.16 : 0.24;
-      const rock = smooth(r0, r0 + 0.2, steep + 0.06 * nz.n2(x / 25, z / 25));
+      // (S2c, the lead's look: rock showed as giant paving stones on gentle forest and taiga slopes — rock now starts
+      // at ~40° on high bare provinces, ~46° elsewhere)
+      const r0 = pv.relief.kind === 'alpine' || pv.tier >= 3 ? 0.23 : 0.3;
+      const rock = smooth(r0, r0 + 0.14, steep + 0.05 * nz.n2(x / 25, z / 25));
       const sl = pv.snowline + 140 * nz.fbm(x / 700, z / 700, 2);
       const snow = smooth(sl - 60, sl + 90, h) * (1 - smooth(0.26, 0.48, steep + 0.08 * nz.n2(x / 70, z / 70))) + (G.surface === 'snow' ? 0.6 : 0);
       for (let i = 0; i < 8; i++) tmp[i] *= 1 - rock;

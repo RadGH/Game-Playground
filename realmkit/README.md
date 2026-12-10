@@ -2,18 +2,18 @@
 
 **Status:** experiment, round 1 (2026-12-09) + terrain round S1 (2026-12-10: erosion, sun shadows, rivers never on a
 wall, no saw-tooth cliffs, the near water built a little a frame) + big rivers S2 (2026-12-10: widths by flow, trunk
-rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers") + ground detail S2b (2026-12-10: the Biome Kit's painted grass and flowers, rocks in each province's own stone, small props and shrubs near the camera, a sharper ground picture; see "Ground detail"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers") + ground detail S2b (2026-12-10: the Biome Kit's painted grass and flowers, rocks in each province's own stone, small props and shrubs near the camera, a sharper ground picture; see "Ground detail") + the owner's look fixes S2c (2026-12-10: far ground keeps its height, no trenches or curtains, clean cliff faces, trees on the drawn ground with top views and a per-tree cross-fade, natural oases, smooth shores, rivers off the grid; see "Owner look fixes"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~2.4 s (64 km: ~5.5 s), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-23 Node tests (17 + 6 ground detail); desktop and phone-sized browser checks with 0 console errors.
+30 Node tests (17 + 6 ground detail + 7 look fixes); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; size `?size=65536`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
 `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone).
 **Next:** the owner flies a few seeds and says what reads wrong (erosion strength is one knob: `brief.erosion =
-{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); the owner's
-12-10 list for the next round (far mountain triangles, blocky water edges, the round oasis, tree cards popping in, a trench canyon in the desert).
+{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the near water's
+edges and the harbour bed, rounded cliff tops and feet, smeared soil on cliffs); the world-first redesign (W1).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
 
@@ -177,6 +177,62 @@ Numbers (seed 1, 2026-12-10, this PC): rocks and props drawn near you — meadow
 meadow at 30 m and the default run over the sea; the detail's own share of a frame ≤ 0.4 ms desktop, ≤ 1.1 ms phone ×4.
 The few frames over 50 ms (2–5 a run) have no script time in them and appear on the published build too (Known).
 
+## Owner look fixes (S2c)
+
+Owner, 2026-12-10 (two batches of screenshots): *"a lot of triangles in the distance … most noticeable on mountains"*,
+*"very noticeable around water"*, *"a road … doesn't change elevation. It causes a canyon to form around the road, which
+leads nowhere"*, *"the lake is just a circle"*, trees *"load in in this weird circular pattern"*, near trees *"don't look at
+all like the far distance LODs"* and *"pop in in batches"*; then: far terrain lower than near (*"a mountain rises out of
+the ground"*), trees floating until ~100 m, cliff edges *"spill downward until you get closer"*, cliffs *"a mess of
+triangles"*, *"rivers that follow a grid structure"*.
+
+- **Channels follow the land** (`MAX_CUT` in `js/water.js`): a river held to its style's grade used to cut as deep as it
+  needed, so the desert wash from the sea sat 220 m under the land 4 km inland (a trench to nowhere), and mountain rivers
+  sat up to 1 km down with their banks ending as sheer curtains (the "triangles on mountains"). Now the deepest a channel
+  sits below the land is 3 m (washes), 18 (lowland), 6 (braided), 80 (V valleys), 110 (U valleys); canyons and trunks
+  keep their own rules. Wash points more than 15 m under the land: 213 / 314 → 4 / 286 (seed 1), 641 / 764 → 65 / 712
+  (seed 2).
+- **The far ground keeps its height** (`tools/lodgap.mjs`: drawn lattice vs the true ground, seed 1, 150 points per
+  province): ridged octaves too fine for the spacing are replaced by their **average** (fading over one octave) instead
+  of dropped (ridged noise only adds, so far mountains sank); canyon walls keep their steepness at every distance and
+  widen **into** the canyon (rims stay put); rock bands melt into one clean slope where the spacing cannot draw them.
+  Mean gap 8 m / 32 m / 128 m spacing: −1.10 / −2.90 / −8.31 m → +0.29 / +0.97 / +2.51 m; worst 748 / 941 / 964 m →
+  85 / 159 / 205 m (red canyons); rims and peaks −2.4 / −11.1 / −37.7 → −1.3 / −7.2 / −25.1 m (a 128 m lattice cannot
+  hold a sharp peak).
+- **Clean faces, not saw-teeth** (`latticeHeights`, `js/nodebuild.js`): every drawn lattice point whose step to a
+  neighbour is steeper than ~50° takes the mean of the ground over its own cell (itself + four taps), so a step crossing
+  the lattice at a slant is one face, not a picket fence. The ground pieces, `realm.groundAt` (walking), the ground
+  detail and the trees all use the same lattice (tested < 1 cm). A ground piece builds ~20–30 % slower in Node.
+- **Trees on the drawn ground** (`js/plant.js` `drawn`, `js/trees3d.js` `DRAWN_GLSL`): each tree knows the drawn height
+  under it at 4 / 8 / 16 / 32 m spacing and slides between them exactly as the ground pieces morph (the canyon floor's
+  floating trees are gone). Planting a tile: ~7 → ~12 ms.
+- **Near tree ↔ picture cross-fade per tree**: the near trees fade out and the pictures fade in over the same band
+  (0.68–0.95 × the near ring) on ONE screen dither, complementary — every pixel is the tree or its picture, never neither,
+  never a tile switching at once. Pictures are made for every tile (inside the band too).
+- **Top pictures**: each kind is baked from the side and from straight above; looking down steeper than ~25° the top
+  picture (a flat card at crown height, turned with the tree) takes over, fully past ~50° — crowns from above, not
+  edge-on lines in rings round the camera.
+- **The picture is the same tree**: the same species per spot (it always was), the same Tree Kit tint per tree, lit like
+  the near trees (sun share on a leafy crown + sky light over π; the cards were ~4× brighter), no alpha division (the
+  pale fringe), the atlas cleared to leaf green (no dark mip edges).
+- **Oases** (`oasisRadius` / `oasisShore` / `oasisRing`): lobes and coves from a few smooth harmonics per oasis (radius
+  0.45–1.4 × its size), the same shore for the bowl, the water, the biome and the Water Kit pool.
+- **Shores** (`js/nodebuild.js`, `js/groundmat.js`): a dry vertex beside water carries the water's level, so the far
+  view finds the shore inside each triangle (a smooth line, not the wet triangles' staircase); a lake's water reaches
+  ~1.7 cells round its cells by distance (round, not a square window); a channel crossing a lake or the sea never builds
+  its banks up out of the water (the straight dyke across the desert lake).
+- **Rivers off the grid**: the plan-cell course is averaged over ±3 cells before corner cutting, and every river (not
+  only meanders) wanders in bends that grow with its width (0.7 × width + 10 m, to 40 m). River steps within 3° of a
+  multiple of 45°: 54 % → 14–16 % (no grid: ~13 %).
+- **Ground look**: rock from ~40° on high bare provinces, ~46° elsewhere (was ~33°), its cobble picture drawn small
+  (every ~2.2 m) and calmer from above — no more giant paving on gentle slopes; the ground a little less lit and a
+  little more coloured (it sat high in the tone curve, where colours bleach).
+
+Checks (2026-12-10, this PC): `tools/flight.mjs` desktop 0 frames with missing ground, 3 over 50 ms (live build: 3);
+phone-sized ×4 slower 0 missing, 4 over 50 ms (live: 5); frame time over the savanna 10.3 ms (live 10.3); desktop and
+phone-sized 0 console errors. Before / after pictures of the owner's spots: `node realmkit/tools/s2c-shots.mjs`
+(`BASE=` the live page for "before") → `test-results/realmkit/s2c/`.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -201,11 +257,19 @@ The few frames over 50 ms (2–5 a run) have no script time in them and appear o
   lakes by their outline, oasis pools, the sea; waterfalls as falling sheets.
 - **Trees:** the workers plant 128 m tiles from the biome at each spot (Tree Kit species, 18–27 m grown, giants to 50 m
   in thick woods); Tree Kit trees instanced per kind near you (170–340 m), pictures of the same trees baked once per kind
-  on turning cards out to 1–2 km, the ground's canopy paint beyond.
+  on turning cards out to 1–2 km (and from above, on flat cards at crown height, cross-faded by how steeply you look
+  down), the ground's canopy paint beyond. Near tree and picture cross-fade per tree on one dither; every tree stands on
+  the ground as drawn at its distance (S2c).
 - **Traveller:** Planet Kit's Tabard hero (`planetkit/js/hero.js`): walk / run / jump / fall / land / wade / swim clips.
 
 ## Tools and tests
 
+- `node --test realmkit/tests/s2c.test.mjs` — 7 checks (S2c): washes follow the land, the far ground keeps its height
+  (mean gap at 8 / 32 m, red canyon rims), the lattice prefilter shared by the pieces and the walked ground, rivers off
+  the grid, oases not circles, trees know the drawn ground, far shores found inside the triangles.
+- `node realmkit/tools/lodgap.mjs [--seed N]` — drawn vs true ground per spacing and province (`NOFILTER=1`: without the
+  prefilter). `node realmkit/tools/nodetime.mjs` — ms per ground piece. `node realmkit/tools/s2c-shots.mjs` — the owner's
+  spots, the same cameras every run.
 - `node --test realmkit/tests/realm.test.mjs` — 17 checks: big rivers (trunks widen downstream to 90 m+ and 3 m+ deep
   near the sea, river heads under 8 m, depth per point, boat routes rebuilt from data identical); a boat (6 m beam, 25 m
   turning circle) sails from the sea to its furthest point with the draft under its whole beam on the real ground and no
@@ -237,6 +301,13 @@ The few frames over 50 ms (2–5 a run) have no script time in them and appear o
 - `node realmkit/tools/sheet.mjs out.png "dir/pattern*.jpg" [cols]` — a contact sheet of pictures.
 
 ## Known
+
+- S2c left: some rivers leaving a drained basin still run in a gorge cut far below the land (seed 1: r28 sits at 230 m
+  under 500–830 m ground for ~1 km) — a hydrology question for the world-first redesign; the near water's own edges (the
+  receding "wall of water" with a lid, gaps between a river and its lake, a dry bed while the river loads, a land line at
+  a mouth, the straight light line on the sea at the near-water window, the harbour bed's ridges) wait for the water
+  redesign; cliffs are clean faces but not yet rounded at the top and foot; grass and dirt still smear down steep faces;
+  far pictures are lit by a matched formula, not baked normals; the round white patch in the start view's valley.
 
 - Ground detail: the Water Kit's harbour basins and widened channels reach past what `realm.waterAt` calls water, so a
   few plants and pebbles can stand under the edge of a harbour; the harbour bed has regular ridges that show through the
@@ -283,6 +354,11 @@ The few frames over 50 ms (2–5 a run) have no script time in them and appear o
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 
 ## History
+
+- **S2c owner look fixes (2026-12-10, Claude helper)** — channels follow the land (no trenches, no curtains), the far
+  ground keeps its height (ridged averages, rim-keeping canyon walls), a shared lattice prefilter (clean faces), trees on
+  the drawn ground with top pictures and a per-tree cross-fade, cards matched to the near trees, natural oases, smooth far
+  shores, rivers off the grid, rock at a natural scale, a less bleached ground.
 
 - **S2b ground detail (2026-12-10, Claude helper)** — the Biome Kit's ground cover in one wind with the trees, rocks and
   small props by biome, province stone and fit (cliff feet, slopes, banks, washes), solid rocks as colliders, shrubs as

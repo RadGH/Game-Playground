@@ -73,7 +73,7 @@ look.uniforms.uWaterNear.value = waterNear.radius;
 look.setRivers(realm, waterNear.radius);
 // the ONE wind: the trees and the grass lean in the same gusts (Tree Kit)
 const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
-const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind });
+const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground });
 // S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
 const detail = params.get('detail') === '0' ? null : await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
 const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r) });

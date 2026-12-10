@@ -108,10 +108,12 @@ export function heroStep(st, inp, dt, K = GAIT) {
   else if (next === 'swim') rate = clamp(speed / K.swimSpeed, 0.6, 1.8);
   else if (next === 'jump') rate = CLIP_TIME.jumpRate;
   else if (next === 'land') rate = moving ? CLIP_TIME.landRate * 1.4 : CLIP_TIME.landRate;
-  // lean into a turn as a runner does (tan lean = v·ω / g), softened, on the ground only; eased (~0.15 s)
+  // lean into a turn as a runner does (tan lean = v·ω / g), strongly softened and capped at 5° (owner 2026-12-10:
+  // 12° read as uncanny), on the ground only; eased (~0.25 s)
   const turn = +inp.turn || 0;
-  const want = !inAir && swim < K.swimAt ? clamp(Math.atan(speed * turn / 9.81) * 0.7, -0.21, 0.21) : 0;
-  st.lean += (want - st.lean) * (1 - Math.exp(-dt / 0.15));
+  const LEAN_MAX = 5 * Math.PI / 180;
+  const want = !inAir && swim < K.swimAt ? clamp(Math.atan(speed * turn / 9.81) * 0.35, -LEAN_MAX, LEAN_MAX) : 0;
+  st.lean += (want - st.lean) * (1 - Math.exp(-dt / 0.25));
   // wading: arms come out as the water rises (eased ~0.3 s)
   const wadeWant = swim < K.swimAt ? clamp((swim - 0.15) / 0.5, 0, 1) : 0;
   st.wade += (wadeWant - st.wade) * (1 - Math.exp(-dt / 0.3));

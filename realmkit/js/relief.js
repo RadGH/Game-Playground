@@ -29,13 +29,35 @@ export function band(n, x, z, wave, lo, hi, gain = 0.5, oct = 12) {
   return s / (tot * 0.6);
 }
 /** Ridged mountains split the same way (octaves shorter than cut scaled by fineMul). Each octave is weighted by the one above it (detail gathers on the crests),
- *  so the octaves above the band are worked out too but not added. 0..1 for the whole. */
-export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 1.9, gain = 0.43, cut = 0, fineMul = 1) {
+ *  so the octaves above the band are worked out too but not added. 0..1 for the whole.
+ *  fill (S2c): the octaves too fine for the spacing (shorter than lo) are not dropped but replaced by their AVERAGE
+ *  (fading over one octave), so far ground keeps its height: ridged octaves only ever add, and leaving them out sank
+ *  far mountains by ~12 m on average and peaks by ~40 m (owner 2026-12-10: "a mountain rises out of the ground" as
+ *  you come near, trees floating). Only the drawing calls fill; the broad / fine split (macro + fine) does not. */
+const RIDGE_MEAN = new Map();
+function ridgeMean(n, sharp) {
+  let m = RIDGE_MEAN.get(sharp);
+  if (!m) {
+    let sv = 0, sc = 0; const K = 4096;
+    for (let k = 0; k < K; k++) { const v = Math.pow(1 - Math.abs(n.n2(k * 0.731 + 0.13, k * 0.377 - 4.1)), sharp); sv += v; sc += clamp(v * 1.7, 0, 1); }
+    m = { v: sv / K, c: sc / K }; RIDGE_MEAN.set(sharp, m);
+  }
+  return m;
+}
+export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 1.9, gain = 0.43, cut = 0, fineMul = 1, fill = false) {
   let a = 1, w = wave, s = 0, tot = 0, prev = 1;
+  const M = fill ? ridgeMean(n, sharp) : null;
   for (let o = 0; o < oct; o++) {
-    if (w < lo) break;
+    const f = M ? smooth(lo * 0.5, lo, w) : (w < lo ? 0 : 1);       // how much of this octave the spacing can draw
+    if (f <= 0) {
+      if (!M) break;
+      // the rest of the octaves at their average: the first one weighted by the real octave above it
+      for (let k = o; k < oct && w < hi; k++) { s += M.v * a * prev * (w < cut ? fineMul : 1); prev = M.c; a *= gain; w /= 2; }
+      break;
+    }
     let v = 1 - Math.abs(n.n2(x / w + o * 31.7, z / w + o * 11.3));
     v = Math.pow(v, sharp);
+    if (f < 1) v = M.v + (v - M.v) * f;
     if (w < hi) s += v * a * prev * (w < cut ? fineMul : 1);     // octaves under cut scaled (eroded valley floors calmer)
     tot += a; prev = clamp(v * 1.7, 0, 1); a *= gain; w /= 2;
   }
@@ -54,7 +76,7 @@ const KINDS = {
   hills(P, N, x, z, part, lo, cut) {
     const R = P.relief;
     if (part === 'macro') return R.amp * (0.6 * band(N.a, x, z, R.wave, cut, 1e9) + 0.9 * (ridgedBand(N.c, x, z, R.wave * 1.3, cut, 1e9) - 0.25));
-    return R.amp * (0.6 * band(N.a, x, z, R.wave, lo, cut) + 0.9 * ridgedBand(N.c, x, z, R.wave * 1.3, lo, cut)) + R.fine * band(N.b, x, z, 48, lo, 1e9, 0.55, 4);
+    return R.amp * (0.6 * band(N.a, x, z, R.wave, lo, cut) + 0.9 * ridgedBand(N.c, x, z, R.wave * 1.3, lo, cut, 11, 1.9, 0.43, 0, 1, true)) + R.fine * band(N.b, x, z, 48, lo, 1e9, 0.55, 4);
   },
   marsh(P, N, x, z, part, lo, cut) {
     const R = P.relief;
@@ -83,13 +105,17 @@ const KINDS = {
     const [c1, c2] = N.w1.f12(wx / 1100, wz / 1100), e = c2 - c1;
     // the walls get at least ~1.5 sample spacings of width (lo): sharp up close, no saw-tooth fences further out
     const pad = 1.5 * lo;
-    const cut1 = 1 - smooth(0.025, 0.085 + pad / 1100, e);
+    // S2c: the wall widens INTO the canyon (its rim stays where it is: far canyons kept their width and their rims
+    // spilled downward, so trees on the rim floated until you came near)
+    const cut1 = 1 - smooth(0.025 - pad / 1100, 0.085, e);
     // buttes and mesas standing up out of the plateau
     const [m1, , mid] = N.w2.f12(x / 520, z / 520);
     const butte = mid < 0.3 ? 1 - smooth(0.16 + mid * 0.25, 0.2 + mid * 0.25 + pad / 520, m1) : 0;
     const up = butte * (60 + 140 * mid / 0.3);
-    const sh = Math.min(1, 0.18 + lo * 0.04);       // the band risers widen with the spacing too
-    h += strata(up, 18, sh) - strata(R.amp * 1.5 * cut1, 14, sh);
+    // the band risers get at least ~2.5 sample spacings of width (a riser thinner than the spacing is a saw-tooth
+    // fence): how many bands the wall climbs over how wide it is, so far off a wall becomes one clean slope
+    const shC = clamp(1.25 * lo * (R.amp * 1.5 / 14) / (66 + pad), 0.18, 1), shB = clamp(1.25 * lo * (up / 18) / (21 + pad), 0.18, 1);
+    h += strata(up, 18, shB) - strata(R.amp * 1.5 * cut1, 14, shC);
     return h + R.fine * band(N.c, x, z, 40, lo, 1e9, 0.55, 3);
   },
   inselbergs(P, N, x, z, part, lo, cut) {
@@ -114,14 +140,14 @@ const KINDS = {
     let h = R.amp * band(N.a, x, z, R.wave, lo, cut) + R.fine * band(N.b, x, z, 40, lo, 1e9, 0.55, 3);
     // tors: knuckles of bare rock on the open top
     const [t1, , tid] = N.w2.f12(x / 380, z / 380);
-    if (tid < 0.18) h += strata(16 * (1 - smooth(0.05, 0.14, t1)), 5, 0.3);
+    if (tid < 0.18) h += strata(16 * (1 - smooth(0.05, 0.14, t1)), 5, clamp(1.25 * lo * 3.2 / 34, 0.3, 1));
     return h;
   },
   alpine(P, N, x, z, part, lo, cut, ctx) {
     const R = P.relief;
     // ridged mountains over broad glacial valley floors (the low parts of the ridged sum stay smooth)
     if (part === 'macro') return R.amp * (ridgedBand(N.a, x, z, R.wave, cut, 1e9) - 0.3);
-    return R.amp * ridgedBand(N.a, x, z, R.wave, Math.max(4, lo * 2.5), cut) * (ctx?.vf ?? 1) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
+    return R.amp * ridgedBand(N.a, x, z, R.wave, Math.max(4, lo * 2.5), cut, 11, 1.9, 0.43, 0, 1, true) * (ctx?.vf ?? 1) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
   },
   kettles(P, N, x, z, part, lo, cut) {
     const R = P.relief;
@@ -132,7 +158,7 @@ const KINDS = {
     const R = P.relief;
     if (part === 'macro') return R.amp * band(N.a, x, z, R.wave, cut, 1e9);
     // ropey flows: low ridges that run in tongues
-    const flows = ridgedBand(N.c, x * 1.7, z, 260, Math.max(lo, 8), 1e9, 5, 3);
+    const flows = ridgedBand(N.c, x * 1.7, z, 260, Math.max(lo, 8), 1e9, 5, 3, 0.43, 0, 1, true);
     return R.amp * band(N.a, x, z, R.wave, lo, cut) + 9 * flows + R.fine * band(N.b, x, z, 24, lo, 1e9, 0.6, 3);
   },
   karst(P, N, x, z, part, lo, cut, ctx) {

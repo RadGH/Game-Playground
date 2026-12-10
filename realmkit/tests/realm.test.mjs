@@ -170,6 +170,30 @@ test('the ground pieces cover the view with no holes and no overlaps, one level 
   assert.equal(jumps, 0);
 });
 
+test('the ground is never missing: pieces purged while flying are stood in for until rebuilt', () => {
+  // 2026-12-10 (owner, iPhone): coarse pieces were purged while their children were drawn; when the view needed one
+  // again for a moment nothing was drawn at all. Here EVERY piece not drawn is purged after each frame (far harsher
+  // than the game), a few pieces are built per frame, and the camera flies on: no frame may leave a hole.
+  const lod = createLod({ center: [8192, 8192], rootSize: 65536, maxLevel: 10, K: 2.3, range: () => [0, 500] });
+  const ready = new Set(); let holes = 0, frames = 0;
+  // start settled
+  for (let k = 0; k < 60; k++) for (const n of lod.select([2000, 300, 2000], key => ready.has(key)).want.slice(0, 50)) ready.add(n.key);
+  for (let f = 0; f < 160; f++) {
+    const cam = [2000 + f * 70, 300 + 200 * Math.sin(f / 20), 2000 + f * 55];
+    const { draw, want } = lod.select(cam, key => ready.has(key));
+    frames++;
+    for (let k = 0; k < 300; k++) {
+      const x = cam[0] + ((k * 7919) % 6000) - 3000, z = cam[2] + ((k * 6151) % 6000) - 3000;
+      const hits = draw.filter(n => x >= n.x0 && x < n.x0 + n.size && z >= n.z0 && z < n.z0 + n.size).length;
+      if (hits !== 1) { holes++; break; }
+    }
+    const drawn = new Set(draw.map(n => n.key));
+    for (const k of [...ready]) if (!drawn.has(k)) ready.delete(k);         // purge everything not drawn
+    for (const n of want.slice(0, 6)) ready.add(n.key);                        // a few built a frame
+  }
+  assert.equal(holes, 0, `${holes} of ${frames} frames had ground missing or drawn twice`);
+});
+
 test('escarpments are cliffs (steep somewhere across them) and passes are low points of their ranges', () => {
   const scarps = realm.features.filter(f => f.kind === 'scarp');
   for (const f of scarps.slice(0, 6)) {

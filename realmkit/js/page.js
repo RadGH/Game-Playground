@@ -22,7 +22,8 @@ let quality = params.get('q') || store.get('quality', coarse ? 'low' : 'medium')
 // ---------------------------------------------------------------- renderer, scene, camera
 const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' ? 1.5 : 1));
+// phones (Low) draw at 1.5 pixels a point: at 1 the ground was blurry on a 3× iPhone screen (owner 2026-12-10)
+renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' || coarse ? 1.5 : 1));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();

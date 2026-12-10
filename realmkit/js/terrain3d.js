@@ -93,9 +93,14 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     for (const n of want) { if (room <= 0) break; if (!pending.has(n.key)) { request(n); room--; } }
     lastWant = want.length;
     // forget pieces not drawn for a while, the farthest first, above the keep limit
-    if (built.size > T.keep && frame % 30 === 0) {
-      const old = [...built.entries()].filter(([, b]) => frame - b.last > 120).sort((a, b) => a[1].last - b[1].last);
-      for (const [k, b] of old.slice(0, built.size - T.keep)) { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); built.delete(k); }
+    // never a coarser piece over what is drawn now: it is what the view falls back to when you turn or rise, and
+    // without it the view had nothing to stand in for a moment (the empty-ground flashes on phones, 2026-12-10)
+    if (built.size > T.keep && frame % 10 === 0) {
+      const keepUp = new Set();
+      for (const n of draw) for (let l = n.level - 1, i = n.i >> 1, j = n.j >> 1; l >= 0; l--, i >>= 1, j >>= 1) { const k = `${l}:${i}:${j}`; if (keepUp.has(k)) break; keepUp.add(k); }
+      const old = [...built.entries()].filter(([k, b]) => frame - b.last > 120 && !keepUp.has(k)).sort((a, b) => a[1].last - b[1].last);
+      // a few at a time (freeing hundreds at once was a stall on phones)
+      for (const [k, b] of old.slice(0, Math.min(16, built.size - T.keep))) { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); built.delete(k); }
     }
     stats.drawn = draw.length; stats.built = built.size; stats.pending = pending.size; stats.tris = tris; stats.want = lastWant;
   }

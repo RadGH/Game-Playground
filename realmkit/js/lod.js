@@ -32,19 +32,35 @@ export function createLod({ center, rootSize, maxLevel, K = 2.4, far = 90000, ra
     const end = K * sizeOf(level - 1);
     return [end * MORPH_START, end];
   }
+  const kids = n => [get(n.level + 1, n.i * 2, n.j * 2), get(n.level + 1, n.i * 2 + 1, n.j * 2), get(n.level + 1, n.i * 2, n.j * 2 + 1), get(n.level + 1, n.i * 2 + 1, n.j * 2 + 1)];
   function select(cam, ready) {
     const draw = [], want = [];
+    // a piece is COVERED when it is built, or all its children are covered: what may be drawn in
+    // its place. A piece splits only when its children are covered, and a piece that is not built is stood in for by
+    // its covered children — so the ground is never missing for a frame (2026-12-10: a purged coarse piece left the
+    // whole view empty for a few frames on phones).
+    const cov = new Map();
+    // (stops at the first child that is not covered, so an unbuilt area costs one chain of first children)
+    const covered = (n) => {
+      if (ready(n.key)) return true;
+      if (n.level >= maxLevel) return false;
+      let v = cov.get(n.key);
+      if (v === undefined) { v = kids(n).every(covered); cov.set(n.key, v); }
+      return v;
+    };
     const visit = (n) => {
       const d = boxDist(n, cam);
       if (d > far) return;
+      let ch = null;
       if (n.level < maxLevel && d < K * n.size) {
-        const ch = [get(n.level + 1, n.i * 2, n.j * 2), get(n.level + 1, n.i * 2 + 1, n.j * 2), get(n.level + 1, n.i * 2, n.j * 2 + 1), get(n.level + 1, n.i * 2 + 1, n.j * 2 + 1)];
-        const all = ch.every(c => ready(c.key));
-        if (all) { for (const c of ch) visit(c); return; }
+        ch = kids(n);
+        if (ch.every(c => covered(c))) { for (const c of ch) visit(c); return; }
         for (const c of ch) if (!ready(c.key)) { c.pri = boxDist(c, cam) / c.size; want.push(c); }
       }
-      if (ready(n.key)) draw.push(n);
-      else { n.pri = -1; want.push(n); }
+      if (ready(n.key)) { draw.push(n); return; }
+      n.pri = -1; want.push(n);
+      // not built (purged, or not yet): finer built pieces stand in for it
+      if (n.level < maxLevel && (ch ||= kids(n)).every(c => covered(c))) for (const c of ch) visit(c);
     };
     visit(get(0, 0, 0));
     want.sort((a, b) => a.pri - b.pri);

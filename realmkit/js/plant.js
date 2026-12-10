@@ -2,13 +2,19 @@
 // time, from the biome at each spot (its tree list and density), the forest stands and clearings (js/surface.js),
 // never on water, rock, snow, a river bed or a steep face.
 //
-//   plantTile(realm, tx, tz, size = 128) → { trees: Float32Array [x, y, z, height, turn, kind] per tree, kinds: [key] }
+//   plantTile(realm, tx, tz, size = 128) → { trees: Float32Array [x, y, z, height, turn, kind] per tree, kinds: [key],
+//                                            drawn: Float32Array [4 per tree: the drawn ground at DRAWN_SPACINGS − y] }
 //   kind key: 'species|state|season'
 // Heights follow the owner's rule (lessons 74): a grown tree is 18–27 m (10–15× a person), conifers to ~32 m, and the
 // thick of a wood has giants of 35–50 m.
 import { loadJSON } from './provinces.js';
 import { getBiome } from './surface.js';
 import { hash2 } from './noise.js';
+import { latticeHeights } from './nodebuild.js';
+
+/** The spacings whose drawn ground the trees learn their height on (js/trees3d.js picks by distance, the way the
+ *  ground pieces morph): every tree knows how far the ground drawn at 4, 8, 16 and 32 m sits from its own foot. */
+export const DRAWN_SPACINGS = [4, 8, 16, 32];
 
 const TK = await loadJSON(new URL('../../treekit/data/species.json', import.meta.url));
 export const TREE_SPECIES = TK.species;
@@ -79,5 +85,33 @@ export function plantTile(realm, tx, tz, size = 128) {
     let k = kindIx.get(key); if (k === undefined) { k = kinds.length; kindIx.set(key, k); kinds.push(key); }
     out.push(x, h, z, height, hash2(gi, gj, seed + 16) * Math.PI * 2, k);
   }
-  return { trees: Float32Array.from(out), kinds };
+  // S2c (owner 2026-12-10: trees float until ~100 m away): the ground far off is drawn on coarser lattices, so each tree
+  // learns the drawn height under it at each spacing, and the drawing slides it the way the ground slides
+  // (4 and 8 m: the three corners of the tree's own triangle; trees never stand on the steep ground the lattice
+  // prefilter changes. 16 and 32 m: one lattice for the tile. Shrubs are drawn near only: 4 m is all they need.)
+  const nT = out.length / 6, drawn = new Float32Array(nT * 4);
+  const tri = (x, z, sp) => {
+    const i = Math.floor(x / sp), j = Math.floor(z / sp), u = x / sp - i, v = z / sp - j, w = sp * 2;
+    const h00 = realm.heightAt(i * sp, j * sp, w), h11 = realm.heightAt((i + 1) * sp, (j + 1) * sp, w);
+    if (u >= v) { const h10 = realm.heightAt((i + 1) * sp, j * sp, w); return h00 + (h10 - h00) * u + (h11 - h10) * v; }
+    const h01 = realm.heightAt(i * sp, (j + 1) * sp, w); return h00 + (h11 - h01) * u + (h01 - h00) * v;
+  };
+  const shrub = new Uint8Array(nT); for (let t = 0; t < nT; t++) shrub[t] = isShrub(kinds[out[t * 6 + 5]].split('|')[0]) ? 1 : 0;
+  for (let t = 0; t < nT; t++) {
+    const x = out[t * 6], y = out[t * 6 + 1], z = out[t * 6 + 2];
+    drawn[t * 4] = tri(x, z, 4) - y;
+    drawn[t * 4 + 1] = shrub[t] ? drawn[t * 4] : tri(x, z, 8) - y;
+  }
+  [16, 32].forEach((sp, q2) => {
+    const q = q2 + 2, X0 = tx - sp, Z0 = tz - sp, W = Math.round(size / sp) + 3, H = latticeHeights(realm, X0, Z0, sp, W, W);
+    for (let t = 0; t < nT; t++) {
+      if (shrub[t]) { drawn[t * 4 + q] = drawn[t * 4 + 1]; continue; }
+      const x = out[t * 6], z = out[t * 6 + 2], gx = (x - X0) / sp, gz = (z - Z0) / sp;
+      const i = Math.max(0, Math.min(W - 2, Math.floor(gx))), j = Math.max(0, Math.min(W - 2, Math.floor(gz))), u = gx - i, v = gz - j;
+      const h00 = H[j * W + i], h10 = H[j * W + i + 1], h01 = H[(j + 1) * W + i], h11 = H[(j + 1) * W + i + 1];
+      const d = u >= v ? h00 + (h10 - h00) * u + (h11 - h10) * v : h00 + (h11 - h01) * u + (h01 - h00) * v;
+      drawn[t * 4 + q] = d - out[t * 6 + 1];
+    }
+  });
+  return { trees: Float32Array.from(out), kinds, drawn };
 }

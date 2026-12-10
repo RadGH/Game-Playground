@@ -10,6 +10,7 @@
 //   wn.world                     the Water Kit world: waterAt / inWater for the window
 //   wn.radius                    the window's reach (m)
 import { BRAID_WATER } from './surface.js';
+import { oasisRing } from './water.js';
 import { createWaterWorld, createWaterView, riverFromLine, wobblyRing, tickWater, waterStyle } from '../../waterkit/js/kit.js';
 
 /** A big river's look (S2): its style made broad — calmer ripples, no riffles or foam streaks over the open water, a
@@ -101,7 +102,7 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium',
       flush();
       if (added >= 4) { added = 0; yield; }
     }
-    for (const oa of realm.water.oases) if (Math.abs(oa.x - cx) < R + 100 && Math.abs(oa.z - cz) < R + 100) fine.add({ kind: 'pond', id: oa.id, style: 'tropical_lagoon', level: oa.level, shape: wobblyRing({ x: oa.x, z: oa.z, r: oa.r + 2, wobble: 0.12, seed: 7 }) });
+    for (const oa of realm.water.oases) if (Math.abs(oa.x - cx) < R + 100 && Math.abs(oa.z - cz) < R + 100) fine.add({ kind: 'pond', id: oa.id, style: 'tropical_lagoon', level: oa.level, shape: oasisRing(oa, 56, 2) });
     for (const lk of realm.water.lakes) {
       if (lk.dry || !lk.ring?.length) continue;
       // the whole lake when it touches the window (clipping a curved outline to the box can make a bad polygon

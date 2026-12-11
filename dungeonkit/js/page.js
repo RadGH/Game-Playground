@@ -7,9 +7,11 @@ import { validateDungeon } from './validate.js';
 import { createSession, platformModes } from './session.js';
 import { createPlanView, drawMark, MARKS, PURPOSE_HUE } from './planview.js';
 import { fmt } from '../../shared/format.js';
+import { createWalkInput, walkHint } from './walkinput.js';
+import { createPadNav } from '../../uikit/js/nav.js';
 
 const $ = id => document.getElementById(id);
-const THEMES = ['sunken-keep', 'glowroot-caverns', 'ashfang-lair'];
+const THEMES = ['sunken-keep', 'glowroot-caverns', 'ashfang-lair', 'hoarfrost-barrow'];
 const SITES = [...THEMES, 'catacombs', 'bandit-camp'];
 const params = new URLSearchParams(location.search);
 if (SITES.includes(params.get('site'))) $('site').value = params.get('site');
@@ -35,6 +37,8 @@ const MONSTER_NAMES = {
   earth_elemental: 'Earth elemental', cave_bat: 'Cave bat', bridge_troll: 'Cave troll', choir_speaker: 'Choir speaker', drake_whelp: 'Drake whelp',
   rook_varrow: 'Cinder priest', the_sexton: 'The Sexton', deep_king: 'The Deep King', drowned_lord: 'The Drowned Lord', deep_troll: 'Old Rootjaw',
   ashfang: 'Ashfang', named_dead: 'Restless dead',
+  'frost-goblin': 'Frost goblin', 'rime-spirit': 'Rime spirit', 'rime-troll': 'Rime troll', 'rime-wolf': 'Rime wolf', 'tomb-guard': 'Tomb guard',
+  'rime-king': 'Troll chieftain', 'snow-bear': 'Snow bear', 'glass-golem': 'Glass golem',
 };
 const ROLE_LABEL = { boss: 'Boss', leader: 'Leader', brute: 'Brute', melee: 'Fighter', ranged: 'Archer', caster: 'Caster', skirmisher: 'Skirmisher', minion: 'Minion' };
 const ROLE_COLOR = { boss: '#ff4d5e', leader: '#ff9a3c', brute: '#e8664a', melee: '#e66a6a', ranged: '#f2c94c', caster: '#b67cff', skirmisher: '#5fd0c0', minion: '#c9a0a0' };
@@ -44,7 +48,7 @@ const monsterName = id => MONSTER_NAMES[id] ?? id.replaceAll('_', ' ').replace(/
 
 let purposes = null, plan = null, report = null, session = null, areaMap = new Map(), buildId = 0, loading = false;
 let viewMode = params.get('view') === 'plan' ? 'plan' : '3d', selected = null, notice = '';
-let view3d = null, routeView = null, planView = null, view3dError = '';
+let view3d = null, routeView = null, planView = null, view3dError = '', walkOn = false, walkInput = null, hudText = null;
 
 // ------------------------------------------------------------ helpers
 function el(tag, props = {}, ...children) {
@@ -62,6 +66,7 @@ const isGrid = () => !!plan?.grid;
 // ------------------------------------------------------------ build
 async function generate() {
   const id = ++buildId;
+  if (walkOn) setWalk(false);
   const site = $('site').value;
   const seed = $('seed').valueAsNumber;
   loading = true;
@@ -133,6 +138,8 @@ function showStage() {
   $('route-view').hidden = grid;
   $('map-labels').hidden = grid || viewMode !== 'plan';
   $('cutaway').hidden = $('lighting').hidden = !grid || viewMode !== '3d';
+  $('walk-btn').hidden = !grid || !view3d;
+  if (walkOn) $('cutaway').hidden = true;
   $('legend').hidden = !grid;
   if (!grid) $('walk').open = true;
   for (const tab of document.querySelectorAll('[role="tab"]')) tab.setAttribute('aria-selected', String(tab.dataset.view === viewMode));
@@ -358,6 +365,7 @@ $('level').addEventListener('change', () => {
 });
 for (const tab of document.querySelectorAll('[role="tab"]')) tab.addEventListener('click', () => {
   viewMode = tab.dataset.view;
+  if (viewMode !== '3d' && walkOn) setWalk(false);
   const url = new URL(location.href); url.searchParams.set('view', viewMode); history.replaceState(null, '', url);
   showStage();
   if (viewMode === 'plan' && isGrid()) planView.fit();
@@ -380,10 +388,42 @@ try {
   const { createDungeonView } = await import('./view3d.js');
   view3d = createDungeonView($('view3d'), { onPick: id => select(id, false), quality: phone ? 'low' : 'medium' });
 } catch (error) { view3dError = '3D view unavailable on this device. The plan, rooms and checks still work.'; console.warn(error); viewMode = 'plan'; }
+if (view3d) walkInput = createWalkInput({ canvas: $('view3d'), host: document.querySelector('.canvas-wrap'), onLeave: () => { void setWalk(false); }, onDevice: d => { $('walk-hint').textContent = walkHint(d); if (walkOn) walkInput.showTouch(d === 'touch' || matchMedia('(pointer: coarse)').matches); hudText = null; } });
+// a controller walks the page's menus too (UI Kit); while walking the pad is the walker's
+createPadNav({ busy: () => walkOn, root: () => document.querySelector('main') });
 try {
   const { createView } = await import('./view.js');
   routeView = createView($('route-view'), $('map-labels'));
 } catch { /* the route controls work without WebGL */ }
+
+// ------------------------------------------------------------ free walk (js/freewalk.js + js/walkinput.js)
+async function setWalk(on) {
+  if (on === walkOn || !view3d) return;
+  if (on) {
+    if (!isGrid() || loading) return;
+    if (viewMode !== '3d') { viewMode = '3d'; showStage(); }
+    walkOn = true;
+    if (!(await view3d.startWalk(selected))) { walkOn = false; return; }
+  } else { walkOn = false; view3d.stopWalk(); }
+  walkInput.enable(walkOn);
+  $('walk-btn').setAttribute('aria-pressed', String(walkOn));
+  $('walk-btn').textContent = walkOn ? 'Stop walking' : 'Walk';
+  $('walk-hud').hidden = true; hudText = null;
+  $('walk-hint').hidden = !walkOn;
+  $('walk-hint').textContent = walkHint(walkInput.device);
+  showStage();
+  if (walkOn) $('view3d').scrollIntoView?.({ block: 'nearest' });
+}
+function walkHud() {
+  const w = view3d.walker();
+  const text = w?.prompt ? (w.prompt.can ? `${{ keys: 'E', pad: 'A', touch: 'Use' }[walkInput.device]}: ${w.prompt.label}` : w.prompt.label) : '';
+  if (text === hudText) return;
+  hudText = text;
+  $('walk-hud').hidden = !text;
+  $('walk-prompt').textContent = text;
+  $('walk-hud').dataset.can = String(!!w?.prompt?.can);
+}
+$('walk-btn').addEventListener('click', () => { void setWalk(!walkOn); });
 
 let previous = performance.now();
 function frame(now = performance.now()) {
@@ -395,11 +435,15 @@ function frame(now = performance.now()) {
     if (state.travel !== travel || travel?.boarded !== boarded) refreshWalk();
   }
   if (plan && !loading) {
-    if (isGrid() && viewMode === '3d') view3d?.render($('walk').open ? session : null);
+    if (isGrid() && viewMode === '3d') {
+      if (walkOn) view3d.walkInput(walkInput.read(dt));
+      view3d?.render($('walk').open && !walkOn ? session : null);
+      if (walkOn) walkHud();
+    }
     else if (!isGrid()) routeView?.render(session, viewMode === 'plan' ? 'map' : 'follow', $('level').value);
   }
   requestAnimationFrame(frame);
 }
-window.dungeonKit = { get plan() { return plan; }, get view() { return view3d; }, get report() { return report; }, get stats() { return view3d?.stats; }, planPoint: (x, z) => planView.screenOf(x, z) };
+window.dungeonKit = { get plan() { return plan; }, get view() { return view3d; }, get walking() { return walkOn; }, setWalk, get report() { return report; }, get stats() { return view3d?.stats; }, planPoint: (x, z) => planView.screenOf(x, z) };
 void generate();
 requestAnimationFrame(frame);

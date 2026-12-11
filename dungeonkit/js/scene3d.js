@@ -13,13 +13,15 @@
 // Look (K4): the painted atlas (js/art.js) on everything the kit builds — floors, walls, columns, frames through the
 // House Kit's emitter with looks that point into the painted atlas; furniture, loot, mechanisms, lights and trap tells
 // as painted pieces, one instanced draw per kind. Biome Kit rocks / bones / crystals / fungus and Tree Kit trees are
-// those kits' own painted pieces. Light: every fire is baked once (per vertex on the stone, per instance on pieces,
+// those kits' own pieces; fungus and crystals among them are repainted for the dark (js/glowpaint.js, S6).
+// Light: every fire is baked once (per vertex on the stone, per instance on pieces,
 // with a tile line-of-sight test so light never leaks through rock); the caller adds a few real lights near the camera.
 import * as THREE from 'three';
 import { loadHouseKit, addParts } from '../../housekit/js/build.js';
 import { CODE, TILE, regionMap, heightAt, tileOf, noise2, hashText, rngOf } from './grid.js';
 import { propParts, place } from './props.js';
 import { loadDungeonArt, instancePieces, PIECE_OF, chestPiece, TELL_PIECE } from './art.js';
+import { glowMaterials, paintGlow, tickGlow } from './glowpaint.js';
 
 export const CUT = 3.2;
 // Biome Kit pieces: the size wanted (metres, along the kind's own measure)
@@ -34,15 +36,18 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
   const [hk, art] = await Promise.all([kit || loadHouseKit({ quality }), loadDungeonArt()]);
   const painted = { ...hk, looks: { ...hk.looks, ...art.looks }, stats: { parts: 0, missing: new Set() } };   // the House Kit's emitter, the painted atlas's looks
   const bake = { value: 1 };
-  const shellMat = art.shellMaterial(bake), pieceMat = art.pieceMaterial(bake);
-  const disposables = [shellMat, pieceMat];
-  const stats = { triangles: 0, meshes: 0, pieces: 0, props: 0, lights: 0, buildMs: 0 };
+  const shellMat = art.shellMaterial(bake), pieceMat = art.pieceMaterial(bake), glowMats = glowMaterials(art, bake);
+  const disposables = [shellMat, pieceMat, glowMats.fungus, glowMats.crystal];
+  const stats = { triangles: 0, meshes: 0, pieces: 0, props: 0, glowing: 0, lights: 0, buildMs: 0 };
   const grid = plan.grid, { cols, rows } = grid;
   const region = grid.region instanceof Int16Array ? grid.region : regionMap(grid);
   const style = { wall: 'ashlar-grey', floor: 'flagstones', trim: 'dressed', column: 'limestone', wallTint: '#b3ada2', floorTint: '#a39d92',
     outdoorFloor: 'soil', outdoorTint: '#8d8068', cliff: 'granite', fog: '#0d0f13', ...(plan.style ?? {}) };
+  // natural caves in a built dungeon may wear their own stone (S6: the barrow's dressed halls over raw ice caves)
+  const caveWall = style.caveWall ?? style.wall, caveWallTint = style.caveWallTint ?? style.wallTint;
+  const caveFloor = style.caveFloor ?? style.floor, caveFloorTint = style.caveFloorTint ?? style.floorTint;
   const look = { trim: style.trim, trimTint: '#cfc8bb', wall: style.wall, wallTint: style.wallTint };
-  const cloth = { keep: '#7e2f2a', cavern: '#3e5a3a', lair: '#5a1f1c', catacombs: '#3d2f4a' }[plan.theme] ?? '#7e2f2a';
+  const cloth = { keep: '#7e2f2a', cavern: '#3e5a3a', lair: '#5a1f1c', catacombs: '#3d2f4a', barrow: '#2f4a66' }[plan.theme] ?? '#7e2f2a';
   const roomOfTile = t => { const v = region[t]; return v < 0 ? null : v < grid.rooms.length ? grid.rooms[v] : null; };
   const corridorOf = t => { const v = region[t]; return v >= grid.rooms.length ? grid.corridors[v - grid.rooms.length] : null; };
   const levelOfTile = t => roomOfTile(t)?.level ?? corridorOf(t)?.level ?? 1;
@@ -82,8 +87,8 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
       let j = i + 1;
       while (j < cols) { const u = k * cols + j; if (!floorish(grid.cells[u]) || stairOf[u] >= 0 || grid.heights[u] !== y || shapeOf(u) !== shape || roomOfTile(u) !== room) break; j++; }
       const amount = room ? roomTint.get(room.id) : 0.86;
-      const m = shape === 'outdoor' ? style.outdoorFloor : style.floor;
-      const baseTint = shape === 'outdoor' ? style.outdoorTint : style.floorTint;
+      const m = shape === 'outdoor' ? style.outdoorFloor : shape === 'cave' ? caveFloor : style.floor;
+      const baseTint = shape === 'outdoor' ? style.outdoorTint : shape === 'cave' ? caveFloorTint : style.floorTint;
       L(levelOfTile(t)).lower.push({ s: 'box', w: (j - i) * TILE, h: 0.4, d: TILE, p: [(i + j) / 2 * TILE, y - 0.2, (k + 0.5) * TILE], r: [0, 0, 0], m, t: tint(baseTint, amount) });
       i = j;
     }
@@ -134,8 +139,8 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
       const centreAcross = edge + (horizontal ? dk : di) * (thick / 2 + out);
       const lowTop = shape === 'rect' ? CUT : shape === 'outdoor' ? 1.2 + n : CUT - 0.3 + n * 0.9;
       const fullTop = shape === 'outdoor' ? lowTop : ceil + (roof ? 0.6 : 0);
-      const m = shape === 'outdoor' ? style.cliff : style.wall;
-      const t1 = shape === 'outdoor' ? tint('#a39e94', 0.85 + n * 0.25) : tint(style.wallTint, shape === 'rect' ? 1 : 0.78 + n * 0.3);
+      const m = shape === 'outdoor' ? style.cliff : shape === 'cave' ? caveWall : style.wall;
+      const t1 = shape === 'outdoor' ? tint('#a39e94', 0.85 + n * 0.25) : tint(shape === 'cave' ? caveWallTint : style.wallTint, shape === 'rect' ? 1 : 0.78 + n * 0.3);
       const ry = shape === 'rect' ? 0 : (n - 0.5) * 0.1;
       const first = start === 0, last = start + len === count;
       const grow = shape !== 'rect' ? 0.6 : horizontal ? (first ? thick : 0) + (last ? thick : 0) : 0;
@@ -191,16 +196,16 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
       const y = stairOf[t] >= 0 ? heightAt(grid, (i + 0.5) * TILE, (k + 0.5) * TILE) : grid.heights[t];
       const ceil = Math.max(6, grid.ceiling[t] || 8), cave = shapeOf(t) !== 'rect';
       const bump = cave ? noise2(i * 0.45, k * 0.45, 33) * 2.2 : 0;
-      L(levelOfTile(t)).roof.push({ s: 'box', w: TILE + 0.04, h: 1.2, d: TILE + 0.04, p: [(i + 0.5) * TILE, y + ceil + bump + 0.6, (k + 0.5) * TILE], r: [0, 0, 0], m: style.wall, t: tint(style.wallTint, 0.62 + (cave ? noise2(i, k, 5) * 0.2 : 0)) });
+      L(levelOfTile(t)).roof.push({ s: 'box', w: TILE + 0.04, h: 1.2, d: TILE + 0.04, p: [(i + 0.5) * TILE, y + ceil + bump + 0.6, (k + 0.5) * TILE], r: [0, 0, 0], m: cave ? caveWall : style.wall, t: tint(cave ? caveWallTint : style.wallTint, 0.62 + (cave ? noise2(i, k, 5) * 0.2 : 0)) });
     }
   }
   // columns and stalagmites
   for (const c of grid.columns) {
     const t = tileOf(grid, c.x, c.z), y = grid.heights[t], lv = L(levelOfTile(t)), h = roof ? Math.max(c.h ?? 10, (grid.ceiling[t] || 8) + 0.8) : c.h ?? 10;
     if (c.kind === 'stalagmite') {
-      lv.lower.push({ s: 'cyl', rt: c.r * 0.55, rb: c.r * 1.15, h: CUT + 0.4, n: 9, p: [c.x, y + (CUT + 0.4) / 2 - 0.2, c.z], r: [0, c.x, 0], m: style.wall, t: tint(style.wallTint, 0.85) });
-      lv.upper.push({ s: 'cone', rb: c.r * 0.55, h: Math.max(1, h * 0.45 - CUT), n: 9, p: [c.x, y + CUT + Math.max(1, h * 0.45 - CUT) / 2, c.z], r: [0, 0, 0], m: style.wall, t: tint(style.wallTint, 0.85) });
-      lv.upper.push({ s: 'cone', rb: c.r * 0.8, h: h * 0.4, n: 9, p: [c.x + 0.3, y + h - h * 0.2, c.z], r: [Math.PI, 0, 0], m: style.wall, t: tint(style.wallTint, 0.75) });
+      lv.lower.push({ s: 'cyl', rt: c.r * 0.55, rb: c.r * 1.15, h: CUT + 0.4, n: 9, p: [c.x, y + (CUT + 0.4) / 2 - 0.2, c.z], r: [0, c.x, 0], m: caveWall, t: tint(caveWallTint, 0.85) });
+      lv.upper.push({ s: 'cone', rb: c.r * 0.55, h: Math.max(1, h * 0.45 - CUT), n: 9, p: [c.x, y + CUT + Math.max(1, h * 0.45 - CUT) / 2, c.z], r: [0, 0, 0], m: caveWall, t: tint(caveWallTint, 0.85) });
+      lv.upper.push({ s: 'cone', rb: c.r * 0.8, h: h * 0.4, n: 9, p: [c.x + 0.3, y + h - h * 0.2, c.z], r: [Math.PI, 0, 0], m: caveWall, t: tint(caveWallTint, 0.75) });
     } else {
       lv.lower.push({ s: 'box', w: c.r * 2.6, h: 0.5, d: c.r * 2.6, p: [c.x, y + 0.25, c.z], r: [0, 0, 0], m: style.trim, t: '#cfc8bb' });
       lv.lower.push({ s: 'cyl', rt: c.r, rb: c.r * 1.05, h: CUT - 0.5, n: 14, p: [c.x, y + 0.5 + (CUT - 0.5) / 2, c.z], r: [0, 0, 0], m: style.column, t: '#cfc9bd' });
@@ -291,6 +296,8 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
     if (lv.biome.length) {
       const built = buildProps(lv.biome, { quality });
       built.group.userData.kind = 'biome';
+      // S6: fungus and crystals painted for the dark (dungeon materials: painted colour, glow, the baked fire)
+      stats.glowing += paintGlow(built.group, { materials: glowMats, bakeAt: baker.at, palettes: style.glow }).count;
       group.add(built.group); rec.biome = built.group;
       disposables.push(built);
       stats.props += built.stats.props;
@@ -347,14 +354,14 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
     }
   }
   return {
-    levels: out, lights, bake, movers, stats, art, bakeAt: baker.at, plantTrees, materials: { shell: shellMat, piece: pieceMat },
+    levels: out, lights, bake, movers, stats, art, bakeAt: baker.at, plantTrees, materials: { shell: shellMat, piece: pieceMat, fungus: glowMats.fungus, crystal: glowMats.crystal },
     dispose() { for (const d of disposables) d.dispose?.(); },
   };
 }
 
 // ------------------------------------------------------------ fluids
 const lavaUniform = { value: 0 };
-export const tickFluids = t => { lavaUniform.value = t; };
+export const tickFluids = t => { lavaUniform.value = t; tickGlow(t); };
 const lavaMaterial = new THREE.MeshBasicMaterial({ color: '#ff6a2a' });
 lavaMaterial.onBeforeCompile = shader => {
   shader.uniforms.uTime = lavaUniform;

@@ -1,0 +1,46 @@
+{
+ "desktop": {
+  "glowFrame": {
+   "median": 16.7,
+   "p95": 16.7
+  },
+  "theme": {
+   "triangles": 68514,
+   "meshes": 120,
+   "props": 519,
+   "lights": 73,
+   "buildMs": 758,
+   "pieces": 145,
+   "glowing": 30,
+   "monsters": 39,
+   "checks": 8,
+   "of": 8
+  },
+  "walkFrame": {
+   "median": 16.7,
+   "p95": 16.7
+  }
+ },
+ "phone": {
+  "glowFrame": {
+   "median": 16.7,
+   "p95": 16.7
+  },
+  "theme": {
+   "triangles": 68514,
+   "meshes": 119,
+   "props": 516,
+   "lights": 73,
+   "buildMs": 671,
+   "pieces": 145,
+   "glowing": 27,
+   "monsters": 41,
+   "checks": 8,
+   "of": 8
+  },
+  "walkFrame": {
+   "median": 16.7,
+   "p95": 16.7
+  }
+ }
+}

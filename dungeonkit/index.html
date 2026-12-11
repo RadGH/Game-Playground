@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dungeon Kit | Playground</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../uikit/css/uikit.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
@@ -24,6 +25,7 @@
           <option value="sunken-keep">The Sunken Keep · ruined keep and crypts</option>
           <option value="glowroot-caverns">Glowroot Caverns · natural caves</option>
           <option value="ashfang-lair">Ashfang's Lair · dragon's lair</option>
+          <option value="hoarfrost-barrow">Hoarfrost Barrow · frozen barrow and ice caves</option>
           <option value="catacombs">The Catacombs · Oathwild's own</option>
           <option value="bandit-camp">Blackpine Camp · outdoor route</option>
         </select>
@@ -51,6 +53,7 @@
             <button type="button" role="tab" id="tab-plan" aria-selected="false" data-view="plan">Plan</button>
           </div>
           <div class="view-options" id="view-options">
+            <button type="button" id="walk-btn" class="toggle walk-toggle" aria-pressed="false">Walk</button>
             <button type="button" id="cutaway" class="toggle" aria-pressed="true">Cutaway walls</button>
             <button type="button" id="lighting" class="toggle" aria-pressed="false">Daylight</button>
             <button type="button" id="frame" class="secondary small">Whole floor</button>
@@ -62,7 +65,9 @@
           <canvas id="route-view" aria-label="Route view of the site" hidden></canvas>
           <div id="map-labels" aria-hidden="true" hidden></div>
           <div class="busy" id="busy" hidden><span></span>Building…</div>
+          <div class="walk-hud" id="walk-hud" hidden><span id="walk-prompt"></span></div>
         </div>
+        <p class="walk-hint" id="walk-hint" hidden></p>
         <div class="legend" id="legend" aria-label="Show on the map"></div>
       </section>
 

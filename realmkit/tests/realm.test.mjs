@@ -253,9 +253,9 @@ test('rivers widen with their water: brooks stay narrow, trunk rivers reach 100 
 test('a boat (6 m beam, 25 m turning circle) sails from the sea to its furthest point and can turn at every spot', () => {
   const boat = { beam: 6, draft: 1.2, turn: 25 };
   const net = BIG.boatRoutes(boat);
-  // W1: physics rivers are shorter and steeper to the sea than the old map-like realm (seed 1: ~4 km up from the sea,
-  // ~22 km of routes in all, was 26 / 49 km); the safety checks below are unchanged
-  assert.ok(net.furthest && net.furthest.km >= 3, `sails ${net.furthest?.km} km from the sea`);
+  // W1b: floodplains, boat tributaries and deltas bring the big rivers back (seed 1: ~22 km up from the sea, ~46 km of
+  // routes; W1 had 4 / 24 km, before W1 26 / 49 km): the pre-W1 bound again
+  assert.ok(net.furthest && net.furthest.km >= 10, `sails ${net.furthest?.km} km from the sea`);
   assert.ok(net.spots.some(s => s.kind === 'harbour' && s.fits), 'a harbour basin at a mouth');
   assert.ok(net.portages.length >= 1, 'rapids or falls are marked as portages');
   const byId = new Map(net.routes.map(r => [r.id, r]));

@@ -40,20 +40,49 @@ export function heap(cap) {
 /** Priority flood (Barnes et al. 2014) from the grid's edge and the sea: every cell raised to the height water would
  *  have to climb to leave it (eps > 0: a tiny rise per step, so flats drain). Returns the filled heights. */
 export function priorityFill(H, n, eps = 0, isOutlet = null) {
-  const N = n * n, F = new Float32Array(N), done = new Uint8Array(N), hp = heap(N);
+  const N = n * n, F = new Float32Array(N), done = new Uint8Array(N);
+  let lo = Infinity, hi = -Infinity; for (let k = 0; k < N; k++) { const v = H[k]; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const hp = bucketQueue(N, lo, hi + 50), OFF8 = DI.map((di, d) => di + DJ[d] * n);
   for (let k = 0; k < N; k++) {
     const i = k % n, j = (k - i) / n;
-    if (i === 0 || j === 0 || i === n - 1 || j === n - 1 || (isOutlet && isOutlet(k))) { F[k] = H[k]; done[k] = 1; hp.push(k, F[k]); }
+    if (i === 0 || j === 0 || i === n - 1 || j === n - 1 || (isOutlet && isOutlet(k))) { F[k] = H[k]; done[k] = 2; }
   }
-  while (hp.size) {
-    const k = hp.pop(), i = k % n, j = (k - i) / n, fk = F[k];
+  // only the outlets on the front (beside a cell still to flood) go in the heap: the open sea's inside never needs to
+  for (let k = 0; k < N; k++) {
+    if (done[k] !== 2) continue;
+    const i = k % n, j = (k - i) / n; let front = false;
+    for (let d = 0; d < 8 && !front; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii >= 0 && jj >= 0 && ii < n && jj < n && !done[jj * n + ii]) front = true; }
+    if (front) hp.push(k, F[k]);
+  }
+  // W1b (load time): cells raised to the water's level (pits and flats) go through a plain queue, not the heap (Barnes
+  // et al. 2014, "improved" variant): on a grid with many small hollows most cells never touch the heap
+  const pit = new Int32Array(N); let ph = 0, pt = 0;
+  while (pt > ph || hp.size) {
+    const k = pt > ph ? pit[ph++] : hp.pop(), i = k % n, j = (k - i) / n, fk = F[k], inner = i > 0 && j > 0 && i < n - 1 && j < n - 1;
     for (let d = 0; d < 8; d++) {
-      const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
-      const q = jj * n + ii; if (done[q]) continue;
-      done[q] = 1; const v = fk + (eps ? eps * (d < 4 ? 1 : 1.414) : 0); F[q] = H[q] > v ? H[q] : v; hp.push(q, F[q]);
+      let q;
+      if (inner) q = k + OFF8[d];
+      else { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; q = jj * n + ii; }
+      if (done[q]) continue;
+      done[q] = 1; const v = fk + (eps ? eps * (d < 4 ? 1 : 1.414) : 0);
+      if (H[q] > v) { F[q] = H[q]; hp.push(q, F[q]); } else { F[q] = v; pit[pt++] = q; }
     }
+    if (ph === pt) ph = pt = 0;
   }
   return F;
+}
+
+/** A queue of cell ids by height in 5 mm buckets, first in first out within one (W1b, load time: a priority flood pops
+ *  heights that never go down, so the next bucket is found by walking forward — no heap; 4M cells ~3× faster). A fill
+ *  through it is within 5 mm of the exact one. Keys above hi go in the last bucket. */
+export function bucketQueue(cap, lo, hi, Q = 0.005) {
+  const B = Math.max(2, Math.ceil((hi - lo) / Q) + 2), head = new Int32Array(B).fill(-1), tail = new Int32Array(B), next = new Int32Array(cap);
+  let n = 0, cur = 0;
+  return {
+    get size() { return n; },
+    push(id, k) { let b = Math.floor((k - lo) / Q); b = b < 0 ? 0 : b >= B ? B - 1 : b; if (b < cur) cur = b; next[id] = -1; if (head[b] < 0) head[b] = id; else next[tail[b]] = id; tail[b] = id; n++; },
+    pop() { while (head[cur] < 0) cur++; const id = head[cur]; head[cur] = next[id]; n--; return id; },
+  };
 }
 
 /** Province weights on a coarse grid (pn², bilinear in between): up to 4 provinces per coarse cell. */
@@ -71,14 +100,14 @@ export function provinceGrid(L, look, provWeights, S, pn) {
   return { pn, cell, P, Wt, region, ids };
 }
 
-export function buildHeightfield({ brief, seed, F, L, shape, onStage = null, base = null, rows = null }) {
+export function buildHeightfield({ brief, seed, F, L, shape, onStage = null, base = null, rows = null, region = null }) {
   const S = brief.size, N = brief.grid, cell = S / N, NN = N * N;
   const t = {}; let t0 = now();
   const stage = name => { const t1 = now(); t[name] = Math.round(t1 - t0); t0 = t1; onStage?.(name, t[name]); };
   const lo = 2 * cell;                                         // the finest wave this grid holds
   // province weights (coarse: the plan grid), bilinear per world cell
   const pn = Math.min(brief.plan, N);
-  const PG = provinceGrid(L, shape.look, shape.provWeights, S, pn);
+  const PG = region || provinceGrid(L, shape.look, shape.provWeights, S, pn);
   stage('provinces');
   // rows = [j0, j1]: only those rows of the first stage (a worker's share); base = { G, E, rain }: the first stage
   // already done (assembled from the workers' rows)
@@ -87,6 +116,8 @@ export function buildHeightfield({ brief, seed, F, L, shape, onStage = null, bas
   const G = base ? base.G : new Float32Array(rows ? RR : NN), E = base ? base.E : new Float32Array(rows ? RR : NN), rainG = base ? base.rain : new Float32Array(rows ? RR : NN);
   const LB = base ? base.lakeBias : new Float32Array(rows ? RR : NN);
   const P = { n: 0, prov: new Array(16), w: new Float64Array(16) };
+  // the slow, smooth parts of the base on a 64 m lattice over these rows (W1b: load time; js/shape.js prepare)
+  if (!base && shape.prepare) { const st = Math.max(cell, 64), ex = 2 * st; shape.prepare(-ex, r0 * cell - ex, st, Math.ceil((S + 2 * ex) / st) + 1, Math.ceil(((r1 - r0) * cell + 2 * ex) / st) + 1); }
   if (!base) for (let j = r0; j < r1; j++) {
     const z = (j + 0.5) * cell;
     for (let i = 0; i < N; i++) {
@@ -120,47 +151,84 @@ export function buildHeightfield({ brief, seed, F, L, shape, onStage = null, bas
       rainG[k] = F.rainAt(x, z);
     }
   }
+  if (!base) shape.done?.();
   stage('uplift');
-  if (rows) return { G, E, rain: rainG, lakeBias: LB };
+  if (rows) return { G, E, rain: rainG, lakeBias: LB, region: PG };
   // the sea level, exactly: the fields set it from an estimate (before the provinces' relief); here the share of the
   // realm under the sea is made what the brief / preset asked for by one shift of the whole ground (the far view and
   // baseAt take the same shift: shape.setSeaShift)
   let seaShift = 0;
   if (F.P.sea >= 0.02) {
-    const st = Math.max(1, Math.floor(N / 256)), hs = [];
-    for (let j = 0; j < N; j += st) for (let i = 0; i < N; i += st) hs.push(G[j * N + i]);
-    hs.sort((a, b) => a - b);
-    seaShift = -hs[Math.min(hs.length - 1, Math.floor(F.P.sea * hs.length))];
+    // W1b: the share that counts is the SEA — below 0 and joined to the edge (a low basin shut in by land is not sea:
+    // judged by the share below 0 alone, a world could end up with an inland sea as its "sea" and almost no coast)
+    const st = Math.max(1, Math.floor(N / 256)), m = Math.ceil(N / st), hs = new Float32Array(m * m);
+    for (let j = 0, t = 0; j < m; j++) for (let i = 0; i < m; i++, t++) hs[t] = G[Math.min(N - 1, j * st) * N + Math.min(N - 1, i * st)];
+    const q = new Int32Array(m * m), seen = new Uint8Array(m * m);
+    const seaShare = lvl => {
+      seen.fill(0); let qh = 0, qt = 0;
+      for (let i = 0; i < m; i++) for (const k of [i, (m - 1) * m + i, i * m, i * m + m - 1]) if (!seen[k] && hs[k] < lvl) { seen[k] = 1; q[qt++] = k; }
+      while (qh < qt) { const k = q[qh++], i = k % m, j = (k - i) / m;
+        for (let d = 0; d < 4; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= m || jj >= m) continue; const c = jj * m + ii; if (!seen[c] && hs[c] < lvl) { seen[c] = 1; q[qt++] = c; } } }
+      return qt / (m * m);
+    };
+    let lo = -3000, hi = 3000;
+    for (let it = 0; it < 26; it++) { const mid = (lo + hi) / 2; if (seaShare(mid) < F.P.sea) lo = mid; else hi = mid; }
+    seaShift = -Math.round(hi * 100) / 100;
     if (Math.abs(seaShift) > 0.01) for (let k = 0; k < NN; k++) G[k] += seaShift;
   }
   shape.setSeaShift?.(seaShift);
+  // W1b: no dust of islets — land smaller than the preset's minIsland (km²) sinks under the sea (an island cut by the
+  // realm's edge counts at four times its size: it goes on past the edge)
+  if (F.P.sea >= 0.02) sinkIslets(G, N, cell, (F.P.minIsland ?? 1) * 1e6);
   // 2. erosion (in place) and 3. basins
-  erodeWorld(G, N, cell, E, rainG, { ...(brief.erosion === false ? { iterations: 0 } : (brief.erosion || {})), lakes: brief.lakes ?? 1, lakeBias: LB });
+  const eo = {};
+  erodeWorld(G, N, cell, E, rainG, { ...(brief.erosion === false ? { iterations: 0 } : (brief.erosion || {})), lakes: brief.lakes ?? 1, lakeBias: LB, deltas: brief.deltas ?? 3, out: eo });
+  // and once more after erosion (deltas, coves cut by the rain): no land of a few cells standing alone in the sea
+  if (F.P.sea >= 0.02) sinkIslets(G, N, cell, Math.min(F.P.minIsland ?? 1, 0.25) * 1e6);
   stage('erosion');
   // rain per cell for the rivers: the fields' moisture as water (deserts ~0.05, soaked slopes ~1.9)
   for (let k = 0; k < NN; k++) { const m = rainG[k]; rainG[k] = 0.05 + 2.2 * Math.pow(m, 1.5); }
-  return { N, cell, S, G, rainGrid: rainG, region: PG, timings: t, seaShift };
+  return { N, cell, S, G, rainGrid: rainG, region: PG, timings: t, seaShift, deltas: eo.deltas || [] };
+}
+
+/** Land pieces (G ≥ 0, 4-connected) smaller than minArea m² go under the sea. */
+function sinkIslets(G, n, cell, minArea) {
+  const N = n * n, lab = new Uint8Array(N), q = new Int32Array(N), minC = minArea / (cell * cell);
+  for (let k0 = 0; k0 < N; k0++) {
+    if (lab[k0] || G[k0] < 0) continue;
+    let qh = 0, qt = 0, edge = false; q[qt++] = k0; lab[k0] = 1;
+    while (qh < qt) { const k = q[qh++], i = k % n, j = (k - i) / n; if (i === 0 || j === 0 || i === n - 1 || j === n - 1) edge = true;
+      for (let d = 0; d < 4; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const m = jj * n + ii; if (!lab[m] && G[m] >= 0) { lab[m] = 1; q[qt++] = m; } } }
+    if (qt * (edge ? 4 : 1) < minC) for (let t = 0; t < qt; t++) G[q[t]] = -2 - 0.02 * Math.min(200, G[q[t]]);
+  }
 }
 
 /** Stream-power erosion on the whole grid, in place (see the header). E: erodibility 0..1 per cell; rain 0..1. */
-export function erodeWorld(G, n, cell, E, rain, { iterations = 14, K = 0.05, m = 0.5, talus = 0.95, maxCut = 0.75, lakes = 1, lakeBias = null } = {}) {
+export function erodeWorld(G, n, cell, E, rain, { iterations = 14, K = 0.05, m = 0.5, talus = 0.95, maxCut = 0.75, lakes = 1, lakeBias = null, deltas = 3, out = null } = {}) {
   const lakeMul = lakes;
   const N = n * n;
-  for (let k = 0; k < N; k++) if (G[k] > -20 && E[k] > 0) { let x = Math.imul(k, 0x27d4eb2d) ^ 0x165667b1; x ^= x >>> 15; x = Math.imul(x, 0x2c1b3c6d); x ^= x >>> 12; G[k] += E[k] * 1.4 * ((x >>> 0) / 4294967296 - 0.5); }
+  for (let k = 0; k < N; k++) if (G[k] > 1.5 && E[k] > 0) {      // (W1b: not on the shore: its specks became islets)
+    let x = Math.imul(k, 0x27d4eb2d) ^ 0x165667b1; x ^= x >>> 15; x = Math.imul(x, 0x2c1b3c6d); x ^= x >>> 12; G[k] += E[k] * 1.4 * ((x >>> 0) / 4294967296 - 0.5); }
   const H0 = Float32Array.from(G);
   // fill pits (a tiny rise across flats so everything drains); remember which pits are big enough to be lakes
   // the sea: below 0 AND joined to the grid's edge (as js/water.js finds it); a hollow below sea level inside the land
   // is a pit like any other (it fills, or keeps its water as a lake)
-  const SE = new Float32Array(N).fill(1);
-  { const q = new Int32Array(N); let qh = 0, qt = 0;
-    for (let i = 0; i < n; i++) for (const k of [i, (n - 1) * n + i, i * n, i * n + n - 1]) if (H0[k] < 0 && SE[k] > 0) { SE[k] = -1; q[qt++] = k; }
+  const SE = new Float32Array(N);
+  const seaMask = H => { SE.fill(1); const q = new Int32Array(N); let qh = 0, qt = 0;
+    for (let i = 0; i < n; i++) for (const k of [i, (n - 1) * n + i, i * n, i * n + n - 1]) if (H[k] < 0 && SE[k] > 0) { SE[k] = -1; q[qt++] = k; }
     while (qh < qt) { const k = q[qh++], i = k % n, j = (k - i) / n;
-      for (let d = 0; d < 4; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const m = jj * n + ii; if (SE[m] > 0 && H0[m] < 0) { SE[m] = -1; q[qt++] = m; } } } }
+      for (let d = 0; d < 4; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const m = jj * n + ii; if (SE[m] > 0 && H[m] < 0) { SE[m] = -1; q[qt++] = m; } } } };
+  seaMask(H0);
   const sea = k => SE[k] < 0;
   const hf = priorityFill(H0, n, 1e-3, sea);
-  // a pit becomes a lake when it is big and deep enough (~0.35 km², 3 m); in dry country only a big playa (1.5 km²)
-  // stays a closed basin (a salt flat) — every smaller hollow is filled, so the rivers run through it
-  const minLake = Math.max(6, Math.round(0.35e6 / (cell * cell))), minPlaya = Math.round(1.5e6 / (cell * cell));
+  // a pit becomes a lake when it is big and deep enough (W1b: ~1 km², 4 m — the lead: "dozens of small lakes
+  // everywhere"); in dry country only a big playa (2 km²) stays a closed basin (a salt flat); high in the mountains a
+  // small deep hollow (0.06 km², 4 m) may stay a tarn — every other hollow is filled, so the rivers run through it
+  const minLake = Math.max(6, Math.round(1e6 / (cell * cell))), minPlaya = Math.round(2e6 / (cell * cell)), minTarn = Math.max(6, Math.round(0.06e6 / (cell * cell)));
+  const tarns = [], bigPits = [];
+  // a basin bigger than a great lake (60 km² at 32 km) is not a lake: it fills as a broad plain tilted gently (0.25%)
+  // toward its spill, so its rivers gather and leave by the low side (owner: "open plains ... where you see far")
+  const maxLake = Math.round(60e6 * lakes * (n * cell / 32768) ** 2 / (cell * cell));
   const pitLake = new Uint8Array(N);
   { const seen = new Uint8Array(N), q = new Int32Array(N), pits = [];
     let landCells = 0; for (let k = 0; k < N; k++) if (SE[k] > 0) landCells++;
@@ -169,13 +237,20 @@ export function erodeWorld(G, n, cell, E, rain, { iterations = 14, K = 0.05, m =
       let qh = 0, qt = 0, maxD = 0, wet = 0; q[qt++] = k0; seen[k0] = 1;
       while (qh < qt) { const k = q[qh++], i = k % n, j = (k - i) / n; maxD = Math.max(maxD, hf[k] - H0[k]); wet += rain[k];
         for (let d = 0; d < 4; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const qq = jj * n + ii; if (!seen[qq] && hf[qq] - H0[qq] >= 0.6) { seen[qq] = 1; q[qt++] = qq; } } }
-      if (qt >= minLake && maxD >= 3 && (wet / qt >= 0.3 || qt >= minPlaya)) pits.push({ cells: q.slice(0, qt), score: maxD * Math.sqrt(qt) * (lakeBias ? 1 + lakeBias[k0] : 1) });
+      if (qt > maxLake) bigPits.push(q.slice(0, qt));
+      else if (qt >= minLake && maxD >= 4 && (wet / qt >= 0.3 || qt >= minPlaya)) pits.push({ cells: q.slice(0, qt), score: Math.sqrt(maxD) * qt * (lakeBias ? 1 + lakeBias[k0] : 1) });
+      else if (qt >= minTarn && maxD >= 4 && wet / qt >= 0.3 && hf[k0] > 1300) tarns.push({ cells: q.slice(0, qt), score: maxD * qt });
     }
-    // a budget of lakes (about one per 45 km² of land, more where a province asks for lakes): the most lake-like
-    // basins (deep and broad) keep their water; the rest fill, so the land drains in rivers as most land does
-    const budget = Math.max(2, Math.round(landCells * cell * cell / 45e6 * lakeMul));
+    // a budget of lakes (W1b: about one per 150 km² of land, more where a province asks for lakes): the broadest basins
+    // keep their water (big lakes); the rest fill, so the land drains in rivers as most land does; plus up to three tarns
+    const budget = Math.max(2, Math.round(landCells * cell * cell / 150e6 * lakeMul));
     pits.sort((a, b) => b.score - a.score);
-    for (const pt of pits.slice(0, budget)) for (const k of pt.cells) pitLake[k] = 1;
+    tarns.sort((a, b) => b.score - a.score);
+    for (const pt of [...pits.slice(0, budget), ...tarns.slice(0, Math.min(3, Math.round(3 * lakeMul)))]) for (const k of pt.cells) pitLake[k] = 1;
+  }
+  if (bigPits.length) {
+    const tilt = priorityFill(H0, n, 0.0025 * cell, sea);
+    for (const cells of bigPits) for (const k of cells) if (tilt[k] > hf[k]) hf[k] = tilt[k];
   }
   const h = Float64Array.from(hf);
   if (iterations > 0) {
@@ -222,14 +297,116 @@ export function erodeWorld(G, n, cell, E, rain, { iterations = 14, K = 0.05, m =
       }
       for (let k = 0; k < N; k++) if (add[k]) h[k] += add[k];
     }
+    // (the sea again after the deltas: a pocket of old sea shut in by a fan is a hollow to fill, not an outlet)
+    // (the mouths from the drainage of the filled ground before erosion: mid-erosion the ground still has hollows that cut
+    // the gathered water short)
+    const dl = deltas ? buildDeltas(h, SE, n, cell, drainageOf(hf, SE, n, cell, rain), deltas) : [];
+    if (out) out.deltas = dl;
+    if (dl.length) seaMask(h);
   }
   // basins: lakes keep their beds (the original ground under the fill); everything else drains — the last rounds
   // (cuts brought up from coarser copies, soil creep, scree) can leave new small hollows, so a final fill (with a tiny
   // rise, so flats drain) takes them out
   for (let k = 0; k < N; k++) G[k] = pitLake[k] ? Math.min(H0[k], h[k]) : h[k];
+  // islets in a lake (under 64 cells, ~0.016 km²) go under it: a one-cell knob standing out of a lake that is 2 m+
+  // deep all round is drawn (smooth between cells) dipping under the water beside it, a dry hole in the lake
+  { const out = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+    for (let k = 0; k < N; k++) { const i = k % n, j = (k - i) / n; if (!pitLake[k] && (i === 0 || j === 0 || i === n - 1 || j === n - 1)) { out[k] = 1; q[qt++] = k; } }
+    while (qh < qt) { const k = q[qh++], i = k % n, j = (k - i) / n;
+      for (let d = 0; d < 4; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const m = jj * n + ii; if (!out[m] && !pitLake[m]) { out[m] = 1; q[qt++] = m; } } }
+    const seen = new Uint8Array(N);
+    for (let k0 = 0; k0 < N; k0++) {
+      if (out[k0] || pitLake[k0] || seen[k0]) continue;
+      qh = qt = 0; q[qt++] = k0; seen[k0] = 1; let lv = 0;
+      while (qh < qt) { const k = q[qh++], i = k % n, j = (k - i) / n;
+        for (let d = 0; d < 4; d++) { const ii = i + DI[d], jj = j + DJ[d]; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const m = jj * n + ii; if (pitLake[m]) lv = Math.max(lv, hf[m]); else if (!seen[m]) { seen[m] = 1; q[qt++] = m; } } }
+      if (qt < 64) for (let t = 0; t < qt; t++) { const k = q[t]; pitLake[k] = 1; hf[k] = lv; }
+    }
+  }
+  // a kept lake is at least 2 m deep everywhere it is water (W1b: no wide skim of water over a flat with the ground
+  // showing through in specks); its rim and spill are untouched, so it still fills to the same level
+  for (let k = 0; k < N; k++) if (pitLake[k]) { const lv = hf[k]; if (G[k] > lv - 2 - 0.5 * (lv - G[k])) G[k] = lv - 2 - 0.5 * Math.max(0, lv - G[k]); }
   const fin = priorityFill(G, n, 1e-3, k => SE[k] < 0 || pitLake[k] === 1);
   for (let k = 0; k < N; k++) if (!pitLake[k] && fin[k] > G[k]) G[k] = fin[k];
   return G;
+}
+
+/** How much rain gathers in each cell (m² × rain) on a filled grid: steepest descent of 8, from the outlets up. */
+function drainageOf(F, SE, n, cell, rain) {
+  const N = n * n, rec = new Int32Array(N), A = new Float64Array(N), diag = cell * Math.SQRT2;
+  const OFF = [1, -1, n, -n, n + 1, -n + 1, n - 1, -n - 1];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i; rec[k] = k;
+    if (SE[k] < 0 || i === 0 || j === 0 || i === n - 1 || j === n - 1) continue;
+    let best = 0;
+    for (let d = 0; d < 8; d++) { const q = k + OFF[d], sl = (F[k] - F[q]) / (d < 4 ? cell : diag); if (sl > best) { best = sl; rec[k] = q; } }
+  }
+  const ndon = new Int32Array(N + 1), don = new Int32Array(N), stack = new Int32Array(N), st = new Int32Array(N);
+  for (let k = 0; k < N; k++) if (rec[k] !== k) ndon[rec[k] + 1]++;
+  for (let k = 0; k < N; k++) ndon[k + 1] += ndon[k];
+  const fa = ndon.slice(0, N); for (let k = 0; k < N; k++) if (rec[k] !== k) don[fa[rec[k]]++] = k;
+  let ns = 0;
+  for (let k = 0; k < N; k++) { if (rec[k] !== k) continue; let sp = 0; st[sp++] = k; while (sp) { const c = st[--sp]; stack[ns++] = c; for (let e = ndon[c]; e < ndon[c + 1]; e++) st[sp++] = don[e]; } }
+  for (let k = 0; k < N; k++) A[k] = cell * cell * (0.15 + rain[k]);
+  for (let q = ns - 1; q >= 0; q--) { const k = stack[q], r = rec[k]; if (r !== k) A[r] += A[k]; }
+  return { rec, A };
+}
+
+/** Deltas (W1b, owner: "big rivers ... deltas and harbours at the sea"): at the biggest river mouths (up to
+ *  `count`, 5 km apart; the drainage of the last stream-power round) the sea floor in front of the mouth is built up
+ *  into a low fan of land (lobed, ~1–2.5 km out by the river's size, 1.4 m at the mouth falling under the sea at its
+ *  rim), cut by three distributary arms open to the sea (the river's water spreads into them). In place on h. */
+function buildDeltas(h, SE, n, cell, { A }, count) {
+  const N = n * n, mouths = [];
+  for (let j = 2; j < n - 2; j++) for (let i = 2; i < n - 2; i++) {
+    const k = j * n + i; if (SE[k] < 0) continue;
+    let toSea = false; for (let d = 0; d < 8; d++) if (SE[k + DI[d] + DJ[d] * n] < 0) { toSea = true; break; }
+    if (toSea && A[k] > 2.5e7) mouths.push(k);
+  }
+  mouths.sort((a, b) => A[b] - A[a]);
+  const picked = [];
+  for (const k of mouths) {
+    if (picked.length >= count * 4) break;
+    const x = k % n, z = (k - x) / n;
+    if (x * cell < 1500 || z * cell < 1500 || (n - x) * cell < 1500 || (n - z) * cell < 1500) continue;
+    if (picked.some(q => Math.hypot(q % n - x, Math.floor(q / n) - z) * cell < 5000)) continue;
+    picked.push(k);
+  }
+  const made = [];
+  for (const k of picked) {
+    if (made.length >= count) break;
+    const ci = k % n, cj = (k - ci) / n;
+    const Rm = Math.min(2600, Math.max(1000, 1300 * Math.pow(A[k] / 1e8, 0.4))), Rc = Math.ceil(Rm * 1.25 / cell);
+    // seaward: toward the sea cells round the mouth
+    let dx = 0, dz = 0;
+    for (let b = -Rc; b <= Rc; b += 3) for (let a = -Rc; a <= Rc; a += 3) { const ii = ci + a, jj = cj + b; if (ii < 0 || jj < 0 || ii >= n || jj >= n || SE[jj * n + ii] >= 0) continue; const l = Math.hypot(a, b) || 1; dx += a / l; dz += b / l; }
+    const dl = Math.hypot(dx, dz); if (dl < 1) continue; dx /= dl; dz /= dl;
+    // only where the mouth opens on the sea (half the fan's half-disc open water): a river at the head of a narrow inlet
+    // would fill the whole inlet
+    { let sc = 0, tc = 0; for (let b = -Rc; b <= Rc; b += 2) for (let a = -Rc; a <= Rc; a += 2) { const ii = ci + a, jj = cj + b; if (ii < 0 || jj < 0 || ii >= n || jj >= n || a * dx + b * dz < 0 || Math.hypot(a, b) * cell > Rm) continue; tc++; if (SE[jj * n + ii] < 0) sc++; } if (sc < 0.45 * tc) continue; }
+    made.push({ x: Math.round((ci + 0.5) * cell), z: Math.round((cj + 0.5) * cell), r: Math.round(Rm), dir: [+dx.toFixed(3), +dz.toFixed(3)] });
+    const hs = (Math.imul(k, 0x9e3779b1) >>> 0) / 4294967296 * 6.283;
+    const lobe = ang => 1 + 0.16 * Math.sin(3 * ang + hs) + 0.1 * Math.sin(5 * ang + 2 * hs) + 0.06 * Math.sin(9 * ang + 3 * hs);
+    const arms = [-0.62 + 0.2 * Math.sin(hs), 0.04 * Math.cos(hs), 0.6 + 0.2 * Math.cos(2 * hs)];
+    for (let b = -Rc; b <= Rc; b++) for (let a = -Rc; a <= Rc; a++) {
+      const ii = ci + a, jj = cj + b; if (ii < 1 || jj < 1 || ii >= n - 1 || jj >= n - 1) continue;
+      const q = jj * n + ii, px = a * cell, pz = b * cell, along = px * dx + pz * dz, side = -px * dz + pz * dx;
+      if (along < -cell) continue;
+      const r = Math.hypot(px, pz), ang = Math.atan2(side, Math.max(1, along));
+      if (Math.abs(ang) > 1.45) continue;
+      const rr = r / (Rm * lobe(ang) * (1 - 0.25 * Math.abs(ang) / 1.45));
+      if (rr >= 1.15) continue;
+      // the fan: land (a marshy flat) near the mouth, under the sea toward its rim
+      if (SE[q] < 0) { const t = 1.4 - 2.8 * Math.pow(rr, 1.6); if (t > h[q]) h[q] = t; }
+      // the arms: open water from the mouth across the fan to the sea (the middle one wider), wandering a little
+      for (let t = 0; t < 3; t++) {
+        const aa = arms[t] + 0.12 * Math.sin(r / 260 + t * 2 + hs), ex = Math.cos(aa) * dx - Math.sin(aa) * dz, ez = Math.sin(aa) * dx + Math.cos(aa) * dz;
+        const al = px * ex + pz * ez, sd = Math.abs(-px * ez + pz * ex), wd = (t === 1 ? 2.2 : 1.3) * cell * (1 + 0.6 * Math.min(1, r / Rm));
+        if (al > cell && sd < wd && rr < 1.15 && SE[q] < 0) { const t2 = -1.6 - 1.2 * (1 - sd / wd); if (h[q] > t2) h[q] = t2; }
+      }
+    }
+  }
+  return made;
 }
 
 /** Where and how hard the rain may cut: K × erodibility × "is there relief to cut" (local relief on a 4× coarser grid,

@@ -86,7 +86,9 @@ export function createSurface(realm) {
     // water surfaces (the far view paints them; the Water Kit draws them near)
     if (h < 0.5 && seaNear(x, z)) water0 = 0;
     const lk = lakeNear(x, z);
-    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 12)) water0 = Math.max(water0, lk.level);
+    // (W1b: within 30 m under the level, was 12: lake beds are 2 m+ deep now and a steep shore cell drawn smoothly dips
+    // further under the level just outside the lake's cells)
+    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 30)) water0 = Math.max(water0, lk.level);
     // a braided river spreads over most of its gravel bed: the bars stand out of it as islands
     if (nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * BRAID_WATER : nr.w + 1)) water0 = Math.max(water0, nr.s);
     for (const oa of water.oases) if (Math.abs(x - oa.x) < oa.r * 1.8 && Math.abs(z - oa.z) < oa.r * 1.8 && oasisShore(oa, x, z) < 0) water0 = Math.max(water0, oa.level);

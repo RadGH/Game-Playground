@@ -36,6 +36,9 @@ import { latticeHeights } from './nodebuild.js';
 import { PROVINCES } from './provinces.js';
 
 export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what you walk on
+/** The generator's version: a realm kept in the browser (js/cache.js) is used only when it was made by this one.
+ *  Bump it whenever a change makes the same brief + seed give a different realm. */
+export const GEN_VERSION = 'w1b-1';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -50,10 +53,18 @@ function settleSea(F, brief, seed) {
   if (F.P.sea < 0.05) return;
   const S = brief.size, M = 72;
   for (let round = 0; round < 2; round++) {
-    const L = layoutRealm(brief, seed, F), shape = createShape(L, seed, F), hs = [];
-    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) hs.push(shape.baseAt((i + 0.5) * S / M, (j + 0.5) * S / M, 256));
-    hs.sort((a, b) => a - b);
-    const q = hs[Math.min(hs.length - 1, Math.floor(F.P.sea * hs.length))];
+    const L = layoutRealm(brief, seed, F), shape = createShape(L, seed, F), hs = new Float32Array(M * M);
+    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) hs[j * M + i] = shape.baseAt((i + 0.5) * S / M, (j + 0.5) * S / M, 256);
+    // W1b: the level at which the share of SEA (below it and joined to the edge) is what was asked (js/heightfield.js
+    // settles it exactly on the world grid the same way)
+    const seen = new Uint8Array(M * M), qq = new Int32Array(M * M);
+    const share = lv => { seen.fill(0); let qh = 0, qt = 0;
+      for (let i = 0; i < M; i++) for (const k of [i, (M - 1) * M + i, i * M, i * M + M - 1]) if (!seen[k] && hs[k] < lv) { seen[k] = 1; qq[qt++] = k; }
+      while (qh < qt) { const k = qq[qh++], i = k % M, j = (k - i) / M; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= M || jj >= M) continue; const c = jj * M + ii; if (!seen[c] && hs[c] < lv) { seen[c] = 1; qq[qt++] = c; } } }
+      return qt / (M * M); };
+    let lo = -3000, hi = 3000;
+    for (let it = 0; it < 24; it++) { const mid = (lo + hi) / 2; if (share(mid) < F.P.sea) lo = mid; else hi = mid; }
+    const q = hi;
     if (Math.abs(q) < 2) break;
     F.settleSea(q);
   }
@@ -61,9 +72,16 @@ function settleSea(F, brief, seed) {
 
 /** Rows j0..j1 of the world grid's first stage (base + uplift, rock hardness, rain) — for building it in several
  *  workers at once (js/page.js); generateRealm(brief, seed, { fields, base }) takes the assembled rows. */
+let baseCtx = null;        // (a worker builds several bands of one realm: its fields, layout, shape and province grid once)
 export function realmBaseRows(brief0, seed, fieldsData, j0, j1, o0 = 0, o1 = 0) {
-  const brief = fillBrief(brief0), F = makeFields(brief, seed, fieldsData), L = layoutRealm(brief, seed, F), shape = createShape(L, seed, F);
-  const rows = buildHeightfield({ brief, seed, F, L, shape, rows: [j0, j1] });
+  const key = seed + '|' + JSON.stringify(brief0);
+  if (!baseCtx || baseCtx.key !== key || baseCtx.fd !== fieldsData.low.length + ':' + fieldsData.meta.seaShift) {
+    const brief = fillBrief(brief0), F = makeFields(brief, seed, fieldsData), L = layoutRealm(brief, seed, F), shape = createShape(L, seed, F);
+    baseCtx = { key, fd: fieldsData.low.length + ':' + fieldsData.meta.seaShift, brief, F, L, shape, region: null };
+  }
+  const { brief, F, L, shape } = baseCtx;
+  const rows = buildHeightfield({ brief, seed, F, L, shape, rows: [j0, j1], region: baseCtx.region });
+  baseCtx.region = rows.region;
   rows.outer = outerRows(brief, shape, o0, o1);
   return rows;
 }
@@ -125,7 +143,7 @@ export function generateRealm(brief0 = {}, seed = 1, { onStage = null, fields = 
     }
   }
   stage('carve');
-  const world = { N, cell, G, lake: fine.lake, sea: fine.sea, lakes: water.lakes };
+  const world = { N, cell, G, lake: fine.lake, sea: fine.sea, lakes: water.lakes, deltas: HF.deltas };
   shape.setWorld(world); shape.setWater(water);
   water.grid = coarseGrid(water.grid, G, N, cell, brief.plan, HF.region);
   // an oasis pool stands below the lowest ground round it (its ring of dunes holds it: no leak)
@@ -201,9 +219,9 @@ function assemble(brief, seed, F, L, shape, water, world) {
     const json = {
       brief, seed, L, fields: { FN: fd.FN, RN: fd.RN, meta: fd.meta }, seaShift: shape.seaShift,
       water: { size: water.size, rivers: water.rivers, lakes: water.lakes, oases: water.oases, falls: water.falls, reaches: water.reaches, spots: water.spots, riverLakes: water.riverLakes, stats: water.stats, grid: { n: g.n, cell: g.cell, provIds: g.provIds } },
-      world: { N: world.N, cell: world.cell }, outer: { n: realm.outer.n, x0: realm.outer.x0, cell: realm.outer.cell }, features: realm.features, timings: realm.timings,
+      world: { N: world.N, cell: world.cell, deltas: world.deltas || [] }, outer: { n: realm.outer.n, x0: realm.outer.x0, cell: realm.outer.cell }, features: realm.features, timings: realm.timings,
     };
-    const buffers = { outer: realm.outer.H, low: fd.low, mass: fd.mass, rain: fd.rain, G: world.G, lakeF: world.lake, seaF: world.sea, H: g.H, F: g.F, sea: g.sea, lake: g.lake, acc: g.acc, prov: g.prov, kind: g.kind };
+    const buffers = { outer: realm.outer.H, low: fd.low, mass: fd.mass, coastD: fd.coastD, rain: fd.rain, G: world.G, lakeF: world.lake, seaF: world.sea, H: g.H, F: g.F, sea: g.sea, lake: g.lake, acc: g.acc, prov: g.prov, kind: g.kind };
     return { json, buffers };
   };
   return realm;
@@ -211,14 +229,14 @@ function assemble(brief, seed, F, L, shape, water, world) {
 
 export function realmFromData({ json, buffers }) {
   const { brief, seed, L } = json;
-  const F = makeFields(brief, seed, { ...json.fields, low: buffers.low, mass: buffers.mass, rain: buffers.rain });
+  const F = makeFields(brief, seed, { ...json.fields, low: buffers.low, mass: buffers.mass, coastD: buffers.coastD, rain: buffers.rain });
   const shape = createShape(L, seed, F);
   shape.setSeaShift(json.seaShift || 0);
   const D = { ...json.water };
   D.grid = { ...D.grid, H: buffers.H, F: buffers.F, sea: buffers.sea, lake: buffers.lake, acc: buffers.acc, prov: buffers.prov, kind: buffers.kind };
   D.fine = { n: json.world.N, cell: json.world.cell, lake: buffers.lakeF, sea: buffers.seaF };
   const water = waterIndex(D);
-  const world = { N: json.world.N, cell: json.world.cell, G: buffers.G, lake: buffers.lakeF, sea: buffers.seaF, lakes: D.lakes };
+  const world = { N: json.world.N, cell: json.world.cell, G: buffers.G, lake: buffers.lakeF, sea: buffers.seaF, lakes: D.lakes, deltas: json.world.deltas || [] };
   shape.setWorld(world); shape.setWater(water);
   realm_outer: { const o = { ...json.outer, H: buffers.outer }; shape.setOuter(o); json.__outer = o; }
   const realm = assemble(brief, seed, F, L, shape, water, world);

@@ -18,7 +18,7 @@ import { PROVINCES } from './provinces.js';
 import { makeFields, PRESETS } from './fields.js';
 
 export const DEFAULT_BRIEF = {
-  name: 'Realm', size: 32768, plan: 512, regionSize: 5200, preset: 'random',
+  name: 'Realm', size: 32768, plan: 512, regionSize: 6500, preset: 'random',
   rings: 3, must: [], exclude: [], rivers: { threshold: 4, wash: 5 }, lakes: 1,
 };
 export { PRESETS };
@@ -104,13 +104,14 @@ export function layoutRealm(brief0, seed, F = null) {
   }
   // then a few rounds of settling: each region weighs its own fit against its neighbours' provinces (huge provinces,
   // no speckle), never against the physics by much
-  for (let round = 0; round < 3; round++) {
+  // (W1b: four rounds and a stronger pull — the lead: "biome regions are not huge")
+  for (let round = 0; round < 4; round++) {
     for (const s of land) {
       if (s.must) continue;
       let best = s.prov, bs = -1e9;
       for (const p of allowed) {
         const nbSame = s.nb.filter(n => seeds[n].prov === p.id).length;
-        const sc = fit(p, s) + 0.32 * nbSame;
+        const sc = fit(p, s) + 0.42 * nbSame;
         if (sc > bs) { bs = sc; best = p.id; }
       }
       s.prov = best;

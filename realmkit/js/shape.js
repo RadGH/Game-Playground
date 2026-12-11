@@ -17,7 +17,7 @@
 // Units: metres, x east, z south, y up; the realm spans [0, size]; sea level 0.
 import { makeNoise, subSeed, smooth, clamp } from './noise.js';
 import { PROVINCES } from './provinces.js';
-import { makeReliefNoise, reliefAt, ridgedBand } from './relief.js';
+import { makeReliefNoise, reliefAt, ridgedBand, ridgeMean } from './relief.js';
 import { regionLookup, newLookupOut, pairOf } from './layout.js';
 import { makeGridLookup } from './heightfield.js';
 
@@ -55,8 +55,22 @@ export function createShape(L, seed, F) {
     const m = F.massAt(x, z);
     if (h < -80 + seaShift && m < 1) { baseTable.h = 0; baseTable.cap = 0; return h; }      // the deep sea floor: nothing more to shape
     if (m > 1) {
-      const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
-      h += m * (0.3 + 0.85 * ridgedBand(MN, wx, wz, 5600, lo, 1e9, 11, 2.0, 0.45, 0, 1, true));
+      let r = -1;
+      if (MP && lo < 64) {
+        // W1b (load time): the warp and the ridges' broad octaves (5.6 km … 350 m) from the coarse lattice, the fine
+        // octaves here (the same sum as ridgedBand: each octave weighted by the one above it)
+        const fx = (x - MP.x0) / MP.step, fz = (z - MP.z0) / MP.step, i = Math.floor(fx), j = Math.floor(fz);
+        if (i >= 0 && j >= 0 && i < MP.nx - 1 && j < MP.nz - 1) {
+          const u = fx - i, w = fz - j, k = j * MP.nx + i, nx = MP.nx;
+          const bl = A => (A[k] * (1 - u) + A[k + 1] * u) * (1 - w) + (A[k + nx] * (1 - u) + A[k + nx + 1] * u) * w;
+          r = ridgeFine(x + bl(MP.DX), z + bl(MP.DZ), lo, bl(MP.S), bl(MP.PV));
+        }
+      }
+      if (r < 0) {
+        const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
+        r = ridgedBand(MN, wx, wz, 5600, lo, 1e9, 11, 2.0, 0.45, 0, 1, true);
+      }
+      h += m * (0.3 + 0.85 * r);
     }
     const tb = F.tableAt(x, z, lo); h += tb.h; baseTable.h = tb.h; baseTable.cap = tb.cap;
     for (const vo of L.volcanoes) {
@@ -67,9 +81,50 @@ export function createShape(L, seed, F) {
       h += vo.h * c * gully;
     }
     if (!P) { look(x, z, o); P = provWeights(x, z, pw, o); }
-    for (let k = 0; k < P.n; k++) h += P.w[k] * reliefAt(PROVINCES[P.prov[k]], RN, x, z, 'whole', lo, lo, ctx);
-    return h;
+    let rel = 0;
+    for (let k = 0; k < P.n; k++) rel += P.w[k] * reliefAt(PROVINCES[P.prov[k]], RN, x, z, 'whole', lo, lo, ctx);
+    // W1b: the provinces' relief fades near the coast (a fifth at the shore, whole ~1.5 km inland or out): the coast
+    // follows the crust's smooth line — bays and headlands, not a ragged fringe of islets and inlets
+    const cd = F.coastAt ? Math.abs(F.coastAt(x, z)) : 1e6;
+    if (cd < 1500) rel *= 0.2 + 0.8 * smooth(150, 1500, cd);
+    // and it never moves the coast: land stays land (a taiga's kettle holes dug below the sea level beside the coast
+    // were sea, flooding the lowland in specks), sea stays sea (no islets from a dune or a tower)
+    const hr = h + rel;
+    if (h > 0) { const fl = Math.min(h, 2 + 0.6 * Math.min(h, 60)); if (hr < fl) return fl; }
+    if (h < 0 && hr > Math.max(h, -1.5)) return Math.max(h, -1.5);
+    return hr;
   }
+  // ---- the coarse lattice for the world grid's first stage (W1b): prepare(x0, z0, step, nx, nz) before a band of
+  // rows, done() after; baseAt reads it for lo < 64 inside it and works everything out on the spot elsewhere
+  const RC = 5, RW = 5600, RG = 0.45;            // octaves on the lattice: 5.6 km … 350 m
+  let MP = null;
+  function prepare(x0, z0, step, nx, nz) {
+    F.tablePrep?.(x0, z0, step, nx, nz);
+    const n = nx * nz, DX = new Float32Array(n), DZ = new Float32Array(n), S2 = new Float32Array(n), PV = new Float32Array(n);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * step, z = z0 + j * step, k = j * nx + i;
+      const dx = 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), dz = 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3), wx = x + dx, wz = z + dz;
+      let a = 1, w = RW, s = 0, prev = 1;
+      for (let o = 0; o < RC; o++) { let v = 1 - Math.abs(MN.n2(wx / w + o * 31.7, wz / w + o * 11.3)); v *= v; s += v * a * prev; prev = clamp(v * 1.7, 0, 1); a *= RG; w /= 2; }
+      DX[k] = dx; DZ[k] = dz; S2[k] = s; PV[k] = prev;
+    }
+    MP = { x0, z0, step, nx, nz, DX, DZ, S: S2, PV };
+  }
+  let RT2 = 0; { let a = 1; for (let o = 0; o < 11; o++) { RT2 += a; a *= RG; } }
+  /** ridgedBand(MN, wx, wz, 5600, lo, 1e9, 11, 2, 0.45, 0, 1, true) from octave RC on, given the broad octaves' sum. */
+  function ridgeFine(wx, wz, lo, s, prev) {
+    const M = ridgeMean(MN, 2.0);
+    let a = Math.pow(RG, RC), w = RW / 2 ** RC;
+    for (let o = RC; o < 11; o++) {
+      const f = smooth(lo * 0.5, lo, w);
+      if (f <= 0) { for (let k = o; k < 11; k++) { s += M.v * a * prev; prev = M.c; a *= RG; w /= 2; } break; }
+      let v = 1 - Math.abs(MN.n2(wx / w + o * 31.7, wz / w + o * 11.3)); v *= v;
+      if (f < 1) v = M.v + (v - M.v) * f;
+      s += v * a * prev; prev = clamp(v * 1.7, 0, 1); a *= RG; w /= 2;
+    }
+    return s / RT2;
+  }
+
   /** How rough the ground is below the world grid's detail (m): each province's fine relief, rocky mountains more. */
   const ampOut = { n: 0, prov: new Array(4), w: new Float64Array(4) };
   function detailAmp(x, z) {
@@ -141,6 +196,7 @@ export function createShape(L, seed, F) {
 
   return {
     baseAt, baseTable, macroAt, heightAt, provWeights, detailAmp,
+    prepare, done() { MP = null; F.tablePrepDone?.(); },
     massAt: (x, z) => F.massAt(x, z),
     regionAt: (x, z, out) => look(x, z, out),
     look, lookup: () => o,

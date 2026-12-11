@@ -41,7 +41,8 @@ export const DEFAULT_BOAT = Object.freeze({ beam: 6, draft: 1.2, turn: 25 });
  *  trunk rivers boosted toward their mouth width (`T` = { f, Qm }: the boost at the mouth and the mouth's water). */
 export function riverWidth(Q, T = null) {
   let w = 2 + 0.1 * Q + 1.1 * Math.sqrt(Q);
-  if (T) w *= 1 + (T.f - 1) * Math.sqrt(Math.min(1, Q / T.Qm));
+  // (W1b: the boost reaches further up — Q^0.35, was √Q — so a trunk stays wide enough to sail most of its length)
+  if (T) w *= 1 + (T.f - 1) * Math.pow(Math.min(1, Q / T.Qm), 0.35);
   return clamp(w, 3, 240);
 }
 /** How box-like a river bed is (the power of its cross-section): brooks a round trough, big rivers flat-bottomed. */
@@ -50,8 +51,9 @@ export const bedPow = w => 2 + Math.min(2, w / 40);
 export const clearWidth = (w, d, draft) => (d <= draft ? 0 : Math.min(w * Math.pow(1 - draft / d, 1 / bedPow(w)), w >= SHELF_W ? w - 2 * (draft - 0.05) / SHELF : w));
 /** Big rivers (SHELF_W m and wider) have a shallow shelf along each bank, 1 : 1/SHELF: ~10 m of wading water. */
 export const SHELF = 0.12, SHELF_W = 24;
-/** A flat valley's parts for a channel of half-width w (m past the channel edge + 3): floodplain, terrace step, terrace. */
-const flatParts = w => { const fp = 25 + 2.2 * w, step = Math.min(5, 0.6 + 0.06 * w), tw = 30 + 1.4 * w; return { fp, step, tw }; };
+/** A flat valley's parts for a channel of half-width w (m past the channel edge + 3): floodplain, terrace step, terrace
+ *  (W1b: the floodplain broader on big rivers). */
+const flatParts = w => { const fp = 25 + 2.2 * w + 1.6 * Math.max(0, w - 20), step = Math.min(5, 0.6 + 0.06 * w), tw = 30 + 1.4 * w; return { fp, step, tw }; };
 /** How far a valley reaches past the channel's edge (half-width w). */
 function reachOf(v, w) {
   if (v === 0) { const f = flatParts(w); return 3 + f.fp + 10 + f.tw; }
@@ -151,7 +153,7 @@ export function findWater(shape, L, n, opts = {}) {
   const lakes = [];
   const cellKm2 = (cell * cell) / 1e6;
   const drainedBasins = [];      // pits too small or too deep for a lake: re-routed below
-  const minCells = Math.max(6, Math.round(0.22 / cellKm2));
+  const minCells = Math.max(6, Math.round((opts.H ? 0.05 : 0.22) / cellKm2));      // W1b: tarns from 0.06 km² on the world grid
   const seen = new Uint8Array(N);
   for (let k0 = 0; k0 < N; k0++) {
     if (seen[k0] || sea[k0] || F[k0] - H[k0] < 0.6) continue;
@@ -245,6 +247,13 @@ export function findWater(shape, L, n, opts = {}) {
   const thr = L.brief.rivers.threshold, washThr = L.brief.rivers.wash;
   const kindOf = k => (sea[k] || lake[k] >= 0 ? 0 : acc[k] >= thr ? 2 : area[k] >= washThr && rainOf(k) < 0.3 ? 1 : 0);
   const kind = new Uint8Array(N); for (let k = 0; k < N; k++) kind[k] = kindOf(k);
+  // a dry wash running on into wetter country keeps its bed until it meets a river, a lake or the sea (W1b: one ended on
+  // a flat in the middle of the land where the rain rose but its water was still too little for a river)
+  for (let k0 = 0; k0 < N; k0++) {
+    if (kind[k0] !== 1) continue;
+    let k = rec[k0], g = 0;
+    while (k >= 0 && g++ < N && kind[k] === 0 && !sea[k] && lake[k] < 0) { kind[k] = 1; k = rec[k]; }
+  }
   const donor = new Uint8Array(N); for (let k = 0; k < N; k++) if (kind[k] && rec[k] >= 0) donor[rec[k]] = 1;
   const owner = new Int32Array(N).fill(-1);
   const reaches = [];
@@ -288,16 +297,28 @@ export function findWater(shape, L, n, opts = {}) {
     const cand = reaches.filter(R => R.end === 'sea' && wet(R) && R.cells.length * cell > S * 0.12 && R.gentle > S * 0.06)
       .sort((a, b) => b.Q * Math.min(1, b.gentle / (S * 0.25)) - a.Q * Math.min(1, a.gentle / (S * 0.25)));
     const sizeK = clamp(Math.sqrt(S / 32768), 0.8, 1.3);
+    const trunkReaches = [];
     cand.slice(0, 3).forEach((R, rank) => {
       if (rank && R.Q < cand[0].Q * 0.2) return;
-      const target = [130, 95, 70][rank] * sizeK, T = { rank, Qm: R.Q, f: Math.max(1, target / riverWidth(R.Q)) };
+      const target = [130, 95, 70][rank] * sizeK, T = { rank, Qm: R.Q, f: Math.max(1, target / riverWidth(R.Q)), target };
       let cur = R;
       for (let g = 0; cur && g < 8; g++) {
-        cur.trunk = T;
+        cur.trunk = T; trunkReaches.push(cur);
         const L0 = cur.fromLake; if (L0 < 0) break;
         cur = reaches.filter(o => o.end === 'lake' && o.endLake === L0 && wet(o)).sort((a, b) => b.Q - a.Q)[0];
       }
     });
+    // W1b (owner: "big rivers that can fit boats in them"): a trunk's big tributaries are boat rivers too — every wet
+    // river joining a trunk with at least a sixth of the trunk's water gets a mouth width up to ~45% of the trunk's
+    // (same rank: one trunk system), and the same gentle floodplain valley
+    const isTrunk = new Set(trunkReaches);
+    for (let pass = 0; pass < 2; pass++) for (const R of reaches) {
+      if (R.trunk || R.end !== 'join' || !wet(R)) continue;
+      const P = reaches[R.into.reach]; if (!P || !P.trunk || !isTrunk.has(P)) continue;
+      const T0 = P.trunk; if (R.Q < T0.Qm * 0.16 || R.cells.length * cell < 3000) continue;
+      const tw = T0.target * (T0.trib ? 0.7 : 0.45) * Math.sqrt(Math.min(1, R.Q / (T0.Qm * 0.5)));
+      R.trunk = { rank: T0.rank, Qm: R.Q, f: Math.max(1, tw / riverWidth(R.Q)), target: tw, trib: true }; isTrunk.add(R);
+    }
   }
 
   // each reach → a smooth line with surface, width, style; then split by style
@@ -305,6 +326,7 @@ export function findWater(shape, L, n, opts = {}) {
   const look = newLookupOut();
   const surfAt = new Map();      // reach id → { pts } for joins
   for (const R of seq) {
+    const f0 = falls.length;          // this river's falls start here (W1b: merged below)
     // cell centres → corner-cut line, carrying acc / F / kind
     let pts = R.cells.map(k => { const i = k % n, j = (k - i) / n; return [(i + 0.5) * cell, (j + 0.5) * cell, acc[k], F[k], kind[k] === 1 ? 0 : 1, k]; });
     if (R.end === 'join') { const J = surfAt.get(R.into.reach); const jp = J && nearestPt(J, pts.at(-1)[0], pts.at(-1)[1]); if (jp) { pts.at(-1)[0] = jp.x; pts.at(-1)[1] = jp.z; } }
@@ -364,7 +386,7 @@ export function findWater(shape, L, n, opts = {}) {
       if (R.trunk && p.wet && g < 0.08 && !rv.canyon) p.fast = false;
       p.valley = !p.wet ? 'wash' : R.trunk && !rv.canyon && g < 0.08 && !(rv.braided && g < 0.008) ? 'flat' : rv.canyon ? 'canyon' : rv.uvalley && p.w > 7 && g < 0.06 ? 'u' : rv.braided && g < 0.02 && p.w > 9 ? 'braided' : p.fast ? 'v' : 'flat';
       p.style = !p.wet ? 'desert_wash' : (p.fast ? rv.fast : rv.slow) || 'lowland';
-      p.meander = !!rv.meander && g < 0.004 && p.wet;
+      p.meander = (!!rv.meander || (R.trunk && !rv.canyon)) && g < 0.004 && p.wet;      // W1b: trunks meander on their floodplains
       p.falls = !!rv.falls;
     }
     // meanders: a lateral swing that grows from nothing at the ends
@@ -435,16 +457,35 @@ export function findWater(shape, L, n, opts = {}) {
     // W1: every step where the water drops 6 m+ between two points (20 m) is a waterfall, whatever the province —
     // a hanging side valley meeting a deep trunk canyon, a river leaving a tableland (recorded for the waterfall
     // system, plan step 8)
-    if (opts.H) for (let i = 0; i < m - 1; i++) {
-      const p = P[i], q = P[i + 1], drop = p.y - q.y;
-      if (drop > 6 && p.wet && !p.fallHere) { const ds = Math.hypot(q.x - p.x, q.z - p.z) || 20; falls.push({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, top: p.y, bottom: q.y, w: p.w, dir: [(q.x - p.x) / ds, (q.z - p.z) / ds], i }); p.fallHere = true; }
+    // W1b (lead: "136 small falls on seed 1"): a chain of steps close together (3 m+ in 20 m, no more than 200 m apart,
+    // over at most 300 m) is ONE waterfall: the whole drop is taken at the chain's head and the water below runs nearly
+    // level in the gorge the fall has cut back (the carving lowers the bed with it: lowering water never perches it);
+    // a chain dropping less than 6 m stays as rapids. Each fall records its height, width and flow (plan step 8).
+    if (opts.H) {
+      falls.length = f0; for (const p of P) p.fallHere = false;
+      let i = 0;
+      while (i < m - 1) {
+        if (!(P[i].y - P[i + 1].y > 3 && P[i].wet)) { i++; continue; }
+        let a = i, b = i;
+        for (let k = i + 1; k < m - 1 && k <= b + 10 && k - a <= 15; k++) if (P[k].y - P[k + 1].y > 3 && P[k].wet) b = k;
+        const top = P[a].y, bottom = P[b + 1].y, D = top - bottom;
+        if (D >= 6) {
+          for (let k = a + 1; k <= b; k++) P[k].y = bottom + (b + 1 - k) * 0.04;
+          const p0 = P[a], q0 = P[a + 1], ds = Math.hypot(q0.x - p0.x, q0.z - p0.z) || 20;
+          falls.push({ x: (p0.x + q0.x) / 2, z: (p0.z + q0.z) / 2, top, bottom: q0.y, h: +(top - q0.y).toFixed(1), w: p0.w, q: +p0.acc.toFixed(1), dir: [(q0.x - p0.x) / ds, (q0.z - p0.z) / ds], i: a, steps: b - a + 1 });
+          p0.fallHere = true;
+        }
+        i = b + 1;
+      }
     }
     // rapids: where the WATER itself drops fast (over ±80 m of its path: 0.9% on a big river, 1.2% on a small one)
     { const along = [0]; for (let i = 1; i < m; i++) along.push(along[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z));
       for (let i = 0; i < m; i++) { const a = Math.max(0, i - 4), b = Math.min(m - 1, i + 4); P[i].rapid = P[i].wet && (P[a].y - P[b].y) / Math.max(20, along[b] - along[a]) > (P[i].w > 30 ? 0.009 : 0.012); } }
     // depth from the width and the valley: braided shallow, canyons deep, big lowland rivers deep enough for boats
     { const d0 = P.map(p => !p.wet ? 0.9 : p.valley === 'braided' ? clamp(0.45 + 0.004 * p.w, 0.5, 1.1) : p.valley === 'canyon' ? clamp(1 + 0.08 * p.w, 1.5, 9)
-        : p.valley === 'v' ? clamp(0.5 + 0.035 * p.w, 0.6, 2.5) : Math.max(clamp(0.6 + 0.05 * p.w, 0.7, 8), R.trunk ? Math.min(8, 1.5 + 0.04 * p.w) : 0));
+        : p.valley === 'v' ? clamp(0.5 + 0.035 * p.w, 0.6, 2.5) : Math.max(clamp(0.6 + 0.05 * p.w, 0.7, 8), R.trunk ? Math.min(8, 1.5 + 0.04 * p.w) : 0,
+          // W1b: a gentle river 16 m+ wide is deep enough for a small boat (no 30 m river 1.4 m deep)
+          p.w >= 16 && p.grade < 0.004 && !p.fast ? Math.min(6, 1.7 + 0.025 * p.w) : 0));
       for (let i = 0; i < m; i++) { let s = 0, c = 0; for (let k = Math.max(0, i - 4); k <= Math.min(m - 1, i + 4); k++) { s += d0[k]; c++; } P[i].d = P[i].wet ? Math.min(d0[i] * 1.25, s / c) : 0.9; }
     }
     surfAt.set(R.id, P);
@@ -482,7 +523,7 @@ export function findWater(shape, L, n, opts = {}) {
   }
   const reachInfo = reaches.map(R => ({ id: R.id, end: R.end, n: R.P ? R.P.length : 0, into: R.into && R.joinAt >= 0 ? { reach: R.into.reach, i: R.joinAt } : null, lake: R.end === 'lake' ? R.endLake : -1, fromLake: R.fromLake, trunk: R.trunk ? R.trunk.rank : -1, wet: kind[R.cells[0]] === 2 }));
   for (const R of reaches) delete R.P;
-  for (const f of falls) { f.top = +f.top.toFixed(2); f.bottom = +f.bottom.toFixed(2); }
+  for (const f of falls) { f.top = +f.top.toFixed(2); f.bottom = +f.bottom.toFixed(2); f.h ??= +(f.top - f.bottom).toFixed(1); f.w = +f.w.toFixed(1); }
 
   // oases: low, flat spots in the dunes away from rivers (per province feature count, spaced)
   const oases = [];
@@ -915,22 +956,42 @@ function outline(lake, n, cell, id, list = null) {
     m[j * W + i] = f;
   }
   const get = (i, j) => (i < 0 || j < 0 || i >= W || j >= Hh ? 0 : m[j * W + i]);
-  const next = new Map();                 // corner key -> next corner key (lake on the left)
+  // W1b: a corner where two parts of the lake touch only diagonally has TWO edges leaving it; a map of one next corner
+  // per corner lost one of them and the trace ran into the wrong loop (a fifth of a big lake's cells fell outside its
+  // outline). Every edge is kept; at such a corner the trace turns toward the lake (hugging the part it is on), and
+  // the loop holding the most area is the outline (islands are inner loops).
+  const next = new Map();                 // corner key -> next corner keys (lake on the left)
   const K = (x, y) => y * (W + 1) + x;
+  const add = (a, b) => { const l = next.get(a); if (l) l.push(b); else next.set(a, [b]); };
   for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
     if (!get(i, j)) continue;
-    if (!get(i, j - 1)) next.set(K(i + 1, j), K(i, j));          // top edge, heading west
-    if (!get(i, j + 1)) next.set(K(i, j + 1), K(i + 1, j + 1));  // bottom edge, heading east
-    if (!get(i - 1, j)) next.set(K(i, j), K(i, j + 1));          // left edge, heading south
-    if (!get(i + 1, j)) next.set(K(i + 1, j + 1), K(i + 1, j));  // right edge, heading north
+    if (!get(i, j - 1)) add(K(i + 1, j), K(i, j));          // top edge, heading west
+    if (!get(i, j + 1)) add(K(i, j + 1), K(i + 1, j + 1));  // bottom edge, heading east
+    if (!get(i - 1, j)) add(K(i, j), K(i, j + 1));          // left edge, heading south
+    if (!get(i + 1, j)) add(K(i + 1, j + 1), K(i + 1, j));  // right edge, heading north
   }
-  let best = [];
-  const used = new Set();
-  for (const start of next.keys()) {
-    if (used.has(start)) continue;
-    const loop = []; let k = start;
-    for (let g = 0; g < next.size + 1; g++) { if (used.has(k)) break; used.add(k); loop.push(k); k = next.get(k); if (k === undefined || k === start) break; }
-    if (loop.length > best.length) best = loop;
+  const xy = k => [k % (W + 1), Math.floor(k / (W + 1))];
+  const usedE = new Set();
+  let best = [], bestA = 0;
+  for (const [s0, outs] of next) for (const first of outs) {
+    if (usedE.has(s0 * 4e6 + first)) continue;
+    const loop = [s0]; let a = s0, b = first;
+    for (let g = 0; g < 4 * next.size + 4; g++) {
+      usedE.add(a * 4e6 + b);
+      if (b === s0) break;
+      loop.push(b);
+      const opts = next.get(b); if (!opts) break;
+      let c = opts[0];
+      if (opts.length > 1) {
+        // turn toward the lake (left, with the lake on the left): the most counter-clockwise turn not yet walked
+        const [ax, ay] = xy(a), [bx, by] = xy(b), dx = bx - ax, dy = by - ay;
+        let bs = -9;
+        for (const o of opts) { if (usedE.has(b * 4e6 + o)) continue; const [ox, oy] = xy(o), ex = ox - bx, ey = oy - by; const sc = dx * ey - dy * ex; if (sc > bs) { bs = sc; c = o; } }
+      }
+      a = b; b = c;
+    }
+    let ar = 0; for (let q = 0; q < loop.length; q++) { const [x1, y1] = xy(loop[q]), [x2, y2] = xy(loop[(q + 1) % loop.length]); ar += x1 * y2 - x2 * y1; }
+    if (Math.abs(ar) > bestA) { bestA = Math.abs(ar); best = loop; }
   }
   const pts = best.map(k => [k % (W + 1), Math.floor(k / (W + 1))]);
   const out = [];

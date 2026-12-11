@@ -19,6 +19,7 @@ self.onmessage = (e) => {
     } else if (m.op === 'baseRows') {
       // W1: a band of the world grid's first stage (base + uplift, rock hardness, rain, lake bias)
       const rows = realmBaseRows(m.brief, m.seed, m.fields, m.j0, m.j1, m.o0, m.o1);
+      delete rows.region;           // (kept in this worker for its next band)
       self.postMessage({ id: m.id, rows }, [rows.G.buffer, rows.E.buffer, rows.rain.buffer, rows.lakeBias.buffer, rows.outer.buffer]);
     } else if (m.op === 'generate') {
       realm = generateRealm(m.brief, m.seed, { fields: m.fields || null, base: m.base || null, onStage: (stage, ms) => self.postMessage({ id: m.id, progress: stage, ms }) });

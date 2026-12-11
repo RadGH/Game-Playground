@@ -5,10 +5,10 @@
 //   nameFeatures(features, forge, seed)  fills .name (a Name Forge NameGen); names never change the ground
 import { PROVINCES } from './provinces.js';
 
-export const FEATURE_PLURAL = Object.freeze({ land: 'Lands', scarp: 'Escarpments', summit: 'Summits', pass: 'Passes', waterfall: 'Waterfalls', volcano: 'Volcanoes', oasis: 'Oases', saltflat: 'Salt flats', lake: 'Lakes', canyon: 'Canyons', river: 'Rivers', harbour: 'Harbours' });
+export const FEATURE_PLURAL = Object.freeze({ land: 'Lands', scarp: 'Escarpments', summit: 'Summits', pass: 'Passes', waterfall: 'Waterfalls', volcano: 'Volcanoes', oasis: 'Oases', saltflat: 'Salt flats', lake: 'Lakes', canyon: 'Canyons', river: 'Rivers', harbour: 'Harbours', delta: 'Deltas' });
 export const FEATURE_KINDS = Object.freeze({
   land: 'Land', scarp: 'Escarpment', summit: 'Summit', pass: 'Pass', waterfall: 'Waterfall', volcano: 'Volcano', oasis: 'Oasis',
-  saltflat: 'Salt flat', lake: 'Lake', canyon: 'Canyon', river: 'River', harbour: 'Harbour',
+  saltflat: 'Salt flat', lake: 'Lake', canyon: 'Canyon', river: 'River', harbour: 'Harbour', delta: 'Delta',
 });
 
 export function findFeatures(realm) {
@@ -99,12 +99,14 @@ export function findFeatures(realm) {
   // canyons: the longest canyon runs
   const can = water.rivers.filter(r => r.valley === 'canyon' && r.length > 1500).sort((a, b) => b.length - a.length).slice(0, 4);
   for (const r of can) { const p = r.pts[Math.floor(r.pts.length / 2)]; out.push({ id: 'canyon' + out.length, kind: 'canyon', x: p.x, z: p.z, y: Math.round(p.y), size: Math.round(r.length), about: `${(r.length / 1000).toFixed(1)} km long` }); }
+  // deltas (W1b): the fans of land the biggest rivers built at their mouths
+  for (const d of realm.world?.deltas || []) out.push({ id: 'delta' + out.length, kind: 'delta', x: d.x, z: d.z, y: 0, size: d.r * 2, toward: d.dir, about: `a fan of low land ${(d.r * 2 / 1000).toFixed(1)} km across, cut by three arms` });
   return out;
 }
 
 const LANG = { 'alpine': 'dwarf', 'high-plateau': 'elf', 'red-canyons': 'orc', 'dune-sea': 'human', 'savanna': 'halfling', 'green-lowlands': 'human', 'old-forest': 'elf', 'marshland': 'troll', 'jungle': 'fey', 'taiga': 'dwarf', 'volcanic': 'giant', 'frost-wastes': 'giant', 'sunlit-coast': 'halfling' };
 const LAND_FORM = { 'alpine': n => `The ${n} Range`, 'high-plateau': n => `${n} Tableland`, 'red-canyons': n => `The ${n} Breaks`, 'dune-sea': n => `The ${n} Dunes`, 'savanna': n => `${n} Plains`, 'green-lowlands': n => `${n} Vale`, 'old-forest': n => `${n} Wood`, 'marshland': n => `${n} Fens`, 'jungle': n => `The ${n} Towers`, 'taiga': n => `${n} Lakeland`, 'volcanic': n => `The ${n} Ashlands`, 'frost-wastes': n => `The ${n} Wastes`, 'sunlit-coast': n => `The ${n} Coast` };
-const FORM = { scarp: n => `The ${n} Scarp`, summit: n => `Mount ${n}`, pass: n => `${n} Pass`, waterfall: n => `${n} Falls`, volcano: n => `${n}, the Burning Mountain`, oasis: n => `${n} Well`, saltflat: n => `The ${n} Salt`, lake: n => `Lake ${n}`, canyon: n => `${n} Gorge`, river: n => `The ${n} River`, harbour: n => `${n} Haven` };
+const FORM = { scarp: n => `The ${n} Scarp`, summit: n => `Mount ${n}`, pass: n => `${n} Pass`, waterfall: n => `${n} Falls`, volcano: n => `${n}, the Burning Mountain`, oasis: n => `${n} Well`, saltflat: n => `The ${n} Salt`, lake: n => `Lake ${n}`, canyon: n => `${n} Gorge`, river: n => `The ${n} River`, harbour: n => `${n} Haven`, delta: n => `The ${n} Delta` };
 export function nameFeatures(features, forge, seed) {
   for (const f of features) {
     if (f.name) continue;

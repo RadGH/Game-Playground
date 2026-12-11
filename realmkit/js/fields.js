@@ -24,14 +24,17 @@
 import { rng, subSeed, makeNoise, smooth, clamp } from './noise.js';
 
 /** World presets (brief.preset). 'random' (the default) picks one per seed. */
+// W1b (owner 2026-12-10, lead review: "most maps are mostly sea, with ragged coasts"): the defaults are mostly land
+// with a real coast on some sides; the archipelago stays a preset (asked for by name, never rolled). minIsland: land
+// smaller than this (km²) sinks (no dust of islets off a coast); rough: how much the coast wanders at km scale.
 export const PRESETS = Object.freeze({
-  continent: { sea: 0.3, ranges: 0.6, tablelands: 0.4, islands: 0.25, crust: 0.62 },
-  archipelago: { sea: 0.6, ranges: 0.35, tablelands: 0.15, islands: 1, crust: 0.38 },
-  inland: { sea: 0, ranges: 0.6, tablelands: 0.5, islands: 0, crust: 0.85 },
-  highlands: { sea: 0.08, ranges: 0.9, tablelands: 0.65, islands: 0, crust: 0.8 },
-  coast: { sea: 0.42, ranges: 0.5, tablelands: 0.35, islands: 0.45, crust: 0.55 },
+  continent: { sea: 0.2, ranges: 0.8, tablelands: 0.4, islands: 0.05, crust: 0.72, minIsland: 2.5, rough: 0.1 },
+  archipelago: { sea: 0.6, ranges: 0.35, tablelands: 0.15, islands: 1, crust: 0.38, minIsland: 0.08, rough: 0.25 },
+  inland: { sea: 0, ranges: 0.75, tablelands: 0.5, islands: 0, crust: 0.85, minIsland: 2.5, rough: 0.1 },
+  highlands: { sea: 0.08, ranges: 1, tablelands: 0.65, islands: 0, crust: 0.8, minIsland: 2.5, rough: 0.1 },
+  coast: { sea: 0.3, ranges: 0.7, tablelands: 0.35, islands: 0.1, crust: 0.62, minIsland: 1.5, rough: 0.12 },
 });
-const PRESET_ROLL = ['continent', 'continent', 'coast', 'archipelago', 'inland', 'highlands'];
+const PRESET_ROLL = ['continent', 'continent', 'coast', 'coast', 'inland', 'highlands'];
 
 export function makeFields(brief, seed, pre = null) {
   const S = brief.size;
@@ -47,10 +50,46 @@ export function makeFields(brief, seed, pre = null) {
   // ------------------------------------------------------------------ plates
   const PS = 11000 * Math.pow(S / 32768, 0.4);          // a plate ~11 km across at 32 km (fantasy scale: a few per realm)
   const pc0 = Math.floor(-1.5 * S / PS) - 1, pc1 = Math.ceil(2.5 * S / PS) + 1, PW = pc1 - pc0 + 1;
+  // W1b (owner: "long, high mountain ranges to cross", "some regions mountainous, some you can see far"): plates belong
+  // to a few SUPERPLATES (~30 km apart at 32 km) that drift as one and share their crust. Inside one superplate plates
+  // slide past each other (nothing rises); where two superplates push together their whole border — a chain of plate
+  // borders tens of km long — rises as ONE range (Himalaya-style between two continents, a coastal range set back
+  // inland where an ocean dives). Landmasses are whole superplates: big land, real coasts, few stray islands.
+  const SPS = 2.8 * PS, sc0 = Math.floor(-1.5 * S / SPS) - 1, sc1 = Math.ceil(2.5 * S / SPS) + 1;
+  const supers = [];
+  for (let j = sc0; j <= sc1; j++) for (let i = sc0; i <= sc1; i++) {
+    const a = r() * 6.2832, sp = 0.45 + 0.55 * r();
+    supers.push({ id: supers.length, x: (i + 0.5 + (r() - 0.5) * 0.7) * SPS, z: (j + 0.5 + (r() - 0.5) * 0.7) * SPS, cont: r() < P.crust, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp });
+  }
+  const NSW = makeNoise(subSeed(seed, 'super-warp'));
+  const superOf = (x, z) => {
+    const wx = x + SPS * 0.18 * NSW.fbm(x / (SPS * 0.7), z / (SPS * 0.7), 3), wz = z + SPS * 0.18 * NSW.fbm(x / (SPS * 0.7) + 17.3, z / (SPS * 0.7) - 9.1, 3);
+    let b = supers[0], bd = 1e30; for (const q of supers) { const d = (q.x - wx) ** 2 + (q.z - wz) ** 2; if (d < bd) { bd = d; b = q; } }
+    return b;
+  };
   const plates = [];
   for (let j = pc0; j <= pc1; j++) for (let i = pc0; i <= pc1; i++) {
-    const a = r() * 6.2832, sp = 0.35 + 0.65 * r();
-    plates.push({ id: plates.length, x: (i + 0.5 + (r() - 0.5) * 0.8) * PS, z: (j + 0.5 + (r() - 0.5) * 0.8) * PS, cont: r() < P.crust, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, lift: r() });
+    const x = (i + 0.5 + (r() - 0.5) * 0.8) * PS, z = (j + 0.5 + (r() - 0.5) * 0.8) * PS, a = r() * 6.2832, sp = 0.08 * r(), flip = r(), lift = r();
+    const sup = superOf(x, z);
+    plates.push({ id: plates.length, x, z, sup: sup.id, flip: flip < 0.1, cont: false, vx: sup.vx + Math.cos(a) * sp, vz: sup.vz + Math.sin(a) * sp, lift });
+  }
+  // a realm asked for mountains gets them: the superplate border crossing the realm the most is made to push
+  // together (the highlands preset: the two longest) when it would not by itself
+  { const cnt = new Map();
+    for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) {
+      const x = (i + 0.5) * S / 24, z = (j + 0.5) * S / 24, a = superOf(x, z), b = superOf(x + S / 24, z), c = superOf(x, z + S / 24);
+      for (const o of [b, c]) if (o !== a) { const k = Math.min(a.id, o.id) + ':' + Math.max(a.id, o.id); cnt.set(k, (cnt.get(k) || 0) + 1); }
+    }
+    const top = [...cnt].sort((p, q) => q[1] - p[1]).slice(0, P.ranges >= 0.95 ? 2 : P.ranges > 0.3 ? 1 : 0);
+    for (const [k] of top) {
+      const [ia, ib] = k.split(':').map(Number), A = supers[ia], B = supers[ib];
+      const sep = Math.hypot(B.x - A.x, B.z - A.z) || 1, nx = (B.x - A.x) / sep, nz = (B.z - A.z) / sep;
+      if ((A.vx - B.vx) * nx + (A.vz - B.vz) * nz > 0.6) continue;
+      const v = 0.45 + 0.35 * r();
+      A.vx = nx * v; A.vz = nz * v; B.vx = -nx * v * 0.6; B.vz = -nz * v * 0.6;
+      if (!A.cont && !B.cont) A.cont = true;
+    }
+    for (const p of plates) { const sp = supers[p.sup]; const d = Math.hypot(p.vx - sp.vx, p.vz - sp.vz); if (d > 0.1) { p.vx = sp.vx; p.vz = sp.vz; } p.cont = p.flip ? !sp.cont : sp.cont; }
   }
   const plateAt2 = (i, j) => (i < pc0 || j < pc0 || i > pc1 || j > pc1 ? null : plates[(j - pc0) * PW + (i - pc0)]);
   const WA = PS * 0.22, WF = 1 / (PS * 0.6);
@@ -78,12 +117,21 @@ export function makeFields(brief, seed, pre = null) {
     if (bo) return bo;
     const A = plates[Math.min(a, b)], B = plates[Math.max(a, b)];
     const sep = Math.hypot(B.x - A.x, B.z - A.z) || 1, nx = (B.x - A.x) / sep, nz = (B.z - A.z) / sep;
-    const conv = (A.vx - B.vx) * nx + (A.vz - B.vz) * nz;          // > 0: pushing together
     const h = ((A.id * 73856093) ^ (B.id * 19349663)) >>> 0, u = (h % 1000) / 1000, u2 = ((h >>> 10) % 1000) / 1000;
+    // W1b: plates of one superplate drift together (a slide); across two superplates the push is mostly the
+    // superplates' own (judged between their centres), so a whole border rises alike: one long range
+    const SA = supers[A.sup], SB = supers[B.sup];
+    let conv = 0;
+    if (SA !== SB) {
+      const ss = Math.hypot(SB.x - SA.x, SB.z - SA.z) || 1;
+      conv = 0.7 * ((SA.vx - SB.vx) * (SB.x - SA.x) + (SA.vz - SB.vz) * (SB.z - SA.z)) / ss + 0.3 * ((A.vx - B.vx) * nx + (A.vz - B.vz) * nz);
+    }
+    const hS = ((Math.min(SA.id, SB.id) * 83492791) ^ (Math.max(SA.id, SB.id) * 2971215073)) >>> 0, uS = (hS % 1000) / 1000;
     if (conv > 0.18 && (A.cont || B.cont)) {
-      // owner 2026-12-10: "sharp terrain changes with mountains to cross in the distance": ranges stand 1–3 km high
-      const s = smooth(0.18, 1.1, conv) * P.ranges;
-      bo = { kind: 'range', a: A.id, b: B.id, peak: (1000 + 2300 * s) * (A.cont && B.cont ? 1.1 : 0.85), half: 1800 + 1900 * u, rough: 0.55 + 0.45 * u2, arc: A.cont !== B.cont ? (A.cont ? -1 : 1) : 0, passes: [] };
+      // owner 2026-12-10: "sharp terrain changes with mountains to cross in the distance": ranges stand 1.5–4 km high
+      // (W1b: peaks well above the tree line), as wide as 5–9 km, alike along the whole superplate border (±12%)
+      const s = smooth(0.18, 0.9, conv) * P.ranges;
+      bo = { kind: 'range', a: A.id, b: B.id, peak: (1400 + 2700 * s) * (A.cont && B.cont ? 1.1 : 0.9) * (0.88 + 0.24 * u2), half: 2400 + 1500 * uS + 400 * u, rough: 0.55 + 0.45 * u2, arc: A.cont !== B.cont ? (A.cont ? -1 : 1) : 0, passes: [] };
       if (s < 0.08) bo.kind = 'slide';
     } else if (conv < -0.55) bo = { kind: 'rift', a: A.id, b: B.id, depth: 60 + 160 * u, half: 1400 + 800 * u2 };
     else bo = { kind: 'slide', a: A.id, b: B.id };
@@ -95,6 +143,7 @@ export function makeFields(brief, seed, pre = null) {
   const FN = pre ? pre.FN : brief.fieldsGrid || 640, FX0 = -1.5 * S, FCELL = 4 * S / FN;
   const crust = pre ? null : new Float32Array(FN * FN), mass = pre ? pre.mass : new Float32Array(FN * FN);
   const low = pre ? pre.low : new Float32Array(FN * FN);
+  const coastD = pre ? pre.coastD : new Float32Array(FN * FN).fill(1e6);      // W1b: metres to the coast (+ land, − sea)
   let ranges = [], TL, seaShift = 0, volcanoes = [], lowRaw = null;
   if (pre) ({ ranges, TL, seaShift, volcanoes } = pre.meta);
   // passes first: each range's border cells (inside the realm and a little past it), a saddle at 1–2 even spots
@@ -136,7 +185,7 @@ export function makeFields(brief, seed, pre = null) {
     const ca = A.cont ? 1 : 0, cb = B.cont ? 1 : 0;
     const t = q.a === q.b ? 1 : smooth(-2600, 2600, q.d);       // 1 deep in A, 0.5 on the border
     let c = ca * t + cb * (1 - t);
-    c += 0.55 * NC.fbm(x / (S * 0.55), z / (S * 0.55), 4) + 0.25 * NC.fbm(x / 3200 + 7, z / 3200 - 3, 3);
+    c += 0.45 * NC.fbm(x / (S * 0.6), z / (S * 0.6), 4) + (P.rough ?? 0.25) * NC.fbm(x / 4500 + 7, z / 4500 - 3, 3);
     if (P.islands > 0) { const isl = NC.fbm(x / 4200 - 19, z / 4200 + 23, 4); c += P.islands * 0.75 * smooth(0.18, 0.5, isl); }
     const [seaE, wallE] = edgeTerms(x, z);
     c -= 1.4 * seaE;
@@ -148,8 +197,10 @@ export function makeFields(brief, seed, pre = null) {
         // a continent over an ocean plate: the range stands back from the border on the continent's side
         const off = bo.arc ? (plates[bo.a] === A ? 1 : -1) * bo.arc * bo.half * 0.55 : 0;
         const dd = Math.abs(q.d + off), tt = dd / bo.half;
-        if (tt < 1) {
-          let v = bo.peak * Math.pow(1 - tt, 1.35) * (0.75 + 0.4 * NM.fbm(x / 6000 + bo.id * 7, z / 6000, 2));
+        if (tt < 2.2) {
+          // the main range, then foothills (W1b): a broad shoulder a sixth of its height out to 2.2 half-widths
+          let v = (tt < 1 ? bo.peak * Math.pow(1 - tt, 1.35) : 0) + bo.peak * 0.16 * Math.pow(1 - tt / 2.2, 1.6);
+          v *= 0.75 + 0.4 * NM.fbm(x / 6000 + bo.id * 7, z / 6000, 2);
           for (const p of bo.passes) { const d2 = ((x - p.x) ** 2 + (z - p.z) ** 2) / (p.r * p.r); if (d2 < 9) v *= 1 - p.depth * Math.exp(-d2); }
           m = Math.max(m, v);
         }
@@ -178,9 +229,37 @@ export function makeFields(brief, seed, pre = null) {
   // 300–700 m), cut into 3–5 rock bands with ledges; the top layer is hard rock, so erosion keeps the edge
   if (!pre) TL = { wave: 9000 + 4000 * r(), theta: 0.62 - 0.45 * P.tablelands, rise: 320 + 380 * r(), rise2: 180 + 200 * r(), bands: 3 + Math.floor(r() * 3), sheer: 0.24 + 0.14 * r() };
   const tOut = { h: 0, cap: 0, edge: 0 };
+  // W1b (load time): the tableland noise is slow (~9 km waves, its warp ~2.6 km): for the world grid it is worked out on a
+  // coarse lattice (tablePrep: 64 m) with its slope, and each cell adds only the fine 300 m wobble along that slope
+  let TP = null;
+  function tablePrep(x0, z0, step, nx, nz) {
+    if (P.tablelands <= 0) { TP = null; return; }
+    const n = nx * nz, V = new Float32Array(n), GX = new Float32Array(n), GZ = new Float32Array(n), hh = 40;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * step, z = z0 + j * step, k = j * nx + i;
+      const wx = x + 420 * NT.fbm(x / 2600 + 5, z / 2600 - 8, 3), wz = z + 420 * NT.fbm(x / 2600 - 13, z / 2600 + 2, 3);
+      V[k] = NT.fbm(wx / TL.wave, wz / TL.wave, 2) - 0.6 * smooth(250, 900, massSample(x, z));
+      GX[k] = (NT.fbm((wx + hh) / TL.wave, wz / TL.wave, 2) - NT.fbm((wx - hh) / TL.wave, wz / TL.wave, 2)) / (2 * hh);
+      GZ[k] = (NT.fbm(wx / TL.wave, (wz + hh) / TL.wave, 2) - NT.fbm(wx / TL.wave, (wz - hh) / TL.wave, 2)) / (2 * hh);
+    }
+    TP = { x0, z0, step, nx, nz, V, GX, GZ };
+  }
   function tableAt(x, z, lo = 16) {
     tOut.h = 0; tOut.cap = 0; tOut.edge = 1e9;
     if (P.tablelands <= 0) return tOut;
+    if (TP && lo < 64) {
+      const fx = (x - TP.x0) / TP.step, fz = (z - TP.z0) / TP.step, i = Math.floor(fx), j = Math.floor(fz);
+      if (i >= 0 && j >= 0 && i < TP.nx - 1 && j < TP.nz - 1) {
+        const u = fx - i, w = fz - j, k = j * TP.nx + i, nx = TP.nx;
+        const bl = A => (A[k] * (1 - u) + A[k + 1] * u) * (1 - w) + (A[k + nx] * (1 - u) + A[k + nx + 1] * u) * w;
+        const gx = bl(TP.GX), gz = bl(TP.GZ);
+        const v = bl(TP.V) + gx * 40 * NT.n2(x / 300, z / 300) + gz * 40 * NT.n2(x / 300 + 9, z / 300);
+        const eps = 0.16;
+        let width = eps * TL.wave * 0.8;
+        if (Math.abs(v - TL.theta) < eps * 0.7 || Math.abs(v - TL.theta - 0.2) < eps * 0.7) width = eps / Math.max(1e-7, Math.hypot(gx, gz));
+        return tableFrom(v, width, lo);
+      }
+    }
     const m = massSample(x, z);
     // the edge wanders in bays and spurs by pushing the point sideways (not by adding fine noise to the threshold,
     // which squeezed the whole climb into ~50 m): the step's width is set by the smooth noise alone, ~ as wide as
@@ -198,6 +277,11 @@ export function makeFields(brief, seed, pre = null) {
       const gz = (NT.fbm(wx / TL.wave, (wz + hh) / TL.wave, 2) - NT.fbm(wx / TL.wave, (wz - hh) / TL.wave, 2)) / (2 * hh);
       width = eps / Math.max(1e-7, Math.hypot(gx, gz));
     }
+    return tableFrom(v, width, lo);
+  }
+  /** The caprock steps from the tableland noise v and the escarpment's width there. */
+  function tableFrom(v, width, lo) {
+    const eps = 0.16;
     const step = (th, rise) => {
       const s = clamp((v - th) / eps + 0.5, 0, 1);
       const a = s * TL.bands, kk = Math.floor(a), f = a - kk;
@@ -238,12 +322,24 @@ export function makeFields(brief, seed, pre = null) {
     // rise on top of it: a range can stand right on the coast, a plain is what lies between.
   function coastPlain() {
     if (P.sea >= 0.05) {
-      const D = new Float32Array(FN * FN).fill(1e9), d1 = FCELL, d2 = FCELL * Math.SQRT2;
-      for (let k = 0; k < FN * FN; k++) if (low[k] <= 0) D[k] = 0;
-      for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { const k = j * FN + i; let v = D[k]; if (i > 0) v = Math.min(v, D[k - 1] + d1); if (j > 0) { v = Math.min(v, D[k - FN] + d1); if (i > 0) v = Math.min(v, D[k - FN - 1] + d2); if (i < FN - 1) v = Math.min(v, D[k - FN + 1] + d2); } D[k] = v; }
-      for (let j = FN - 1; j >= 0; j--) for (let i = FN - 1; i >= 0; i--) { const k = j * FN + i; let v = D[k]; if (i < FN - 1) v = Math.min(v, D[k + 1] + d1); if (j < FN - 1) { v = Math.min(v, D[k + FN] + d1); if (i < FN - 1) v = Math.min(v, D[k + FN + 1] + d2); if (i > 0) v = Math.min(v, D[k + FN - 1] + d2); } D[k] = v; }
-      for (let k = 0; k < FN * FN; k++) if (low[k] > 0) { const d = D[k], ramp = 3 + 0.008 * d + 2e-6 * d * d; if (low[k] > ramp) low[k] = ramp + (low[k] - ramp) * 0.15; }
-    }
+      const chamfer = isSrc => {
+        const D = new Float32Array(FN * FN).fill(1e9), d1 = FCELL, d2 = FCELL * Math.SQRT2;
+        for (let k = 0; k < FN * FN; k++) if (isSrc(k)) D[k] = 0;
+        for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { const k = j * FN + i; let v = D[k]; if (i > 0) v = Math.min(v, D[k - 1] + d1); if (j > 0) { v = Math.min(v, D[k - FN] + d1); if (i > 0) v = Math.min(v, D[k - FN - 1] + d2); if (i < FN - 1) v = Math.min(v, D[k - FN + 1] + d2); } D[k] = v; }
+        for (let j = FN - 1; j >= 0; j--) for (let i = FN - 1; i >= 0; i--) { const k = j * FN + i; let v = D[k]; if (i < FN - 1) v = Math.min(v, D[k + 1] + d1); if (j < FN - 1) { v = Math.min(v, D[k + FN] + d1); if (i < FN - 1) v = Math.min(v, D[k + FN + 1] + d2); if (i > 0) v = Math.min(v, D[k + FN - 1] + d2); } D[k] = v; }
+        return D;
+      };
+      const D = chamfer(k => low[k] <= 0), Ds = chamfer(k => low[k] > 0);
+      for (let k = 0; k < FN * FN; k++) {
+        if (low[k] > 0) { const d = D[k], ramp = 3 + 0.008 * d + 2e-6 * d * d; if (low[k] > ramp) low[k] = ramp + (low[k] - ramp) * 0.15;
+          // W1b: and never flatter than a gentle rise from the shore (2 m at the coast, ~6.5 m at 3 km, 17 m at 10 km): a
+          // coastal plain left within a metre of the sea for kilometres flooded in specks under any relief
+          low[k] = Math.max(low[k], 2 + 0.0015 * d); coastD[k] = d; }
+        // W1b: the sea floor drops to a shelf just off the shore (−6 m at the coast, −18 m 1 km out), so the coast is the
+        // crust's own smooth line and the land's small relief cannot scatter islets and inlets along it
+        else { const d = Ds[k]; low[k] = Math.min(low[k], -6 - 0.012 * d); coastD[k] = -d; }
+      }
+    } else coastD.fill(1e6);
   }
   /** Move the sea level by dz metres (js/realm.js settleSea: the estimate above leaves out the provinces' relief) and
    *  lay the coastal plain along the coast that results. */
@@ -276,7 +372,7 @@ export function makeFields(brief, seed, pre = null) {
   const coldA = M0 ? M0.cold : brief.cold && { north: -Math.PI / 2, south: Math.PI / 2, west: Math.PI, east: 0 }[brief.cold] !== undefined
     ? { north: -Math.PI / 2, south: Math.PI / 2, west: Math.PI, east: 0 }[brief.cold] : (r() < 0.5 ? -Math.PI / 2 : Math.PI / 2) + (r() - 0.5) * 1.2;
   const cdx = Math.cos(coldA), cdz = Math.sin(coldA);
-  const temp0 = M0 ? M0.temp0 : brief.temp !== undefined && brief.temp !== null ? clamp(+brief.temp, 0, 1) : 0.38 + 0.42 * r();
+  const temp0 = M0 ? M0.temp0 : brief.temp !== undefined && brief.temp !== null ? clamp(+brief.temp, 0, 1) : 0.36 + 0.38 * r();
   const tempSpan = 0.55;
   const windA = M0 ? M0.wind : typeof brief.wind === 'number' ? brief.wind : brief.wind && { west: 0, east: Math.PI, north: Math.PI / 2, south: -Math.PI / 2 }[brief.wind] !== undefined
     ? { west: 0, east: Math.PI, north: Math.PI / 2, south: -Math.PI / 2 }[brief.wind] : r() * 6.2832;   // the direction the wind blows TOWARD
@@ -284,7 +380,7 @@ export function makeFields(brief, seed, pre = null) {
   const wet0 = M0 ? M0.wet0 : brief.wet !== undefined && brief.wet !== null && typeof brief.wet === 'number' ? clamp(brief.wet, 0, 1) : 0.25 + 0.6 * r();
   function tempAt(x, z, h = 0) {
     const lat = ((x - S / 2) * cdx + (z - S / 2) * cdz) / S;      // −0.5 warm side … +0.5 cold side
-    return clamp(temp0 - tempSpan * lat + 0.1 * NK.fbm(x / 14000, z / 14000, 3) - 0.00024 * Math.max(0, h - 300), 0, 1);
+    return clamp(temp0 - tempSpan * lat + 0.1 * NK.fbm(x / 14000, z / 14000, 3) - 0.0003 * Math.max(0, h - 300), 0, 1);      // W1b: 0.0003 a metre (was 0.00024): peaks stand well above the tree line
   }
   // rain: a semi-Lagrangian sweep with the wind on a coarse grid; the air picks up water over the sea, rains a little
   // everywhere and a lot where it is forced up a slope, so the lee of a range is dry (rain shadow)
@@ -326,9 +422,11 @@ export function makeFields(brief, seed, pre = null) {
 
   return {
     S, preset: presetId, P, plates, ranges, volcanoes, seaShift, wind: windA, cold: coldA, temp0, wet0, TL,
-    lowAt, massAt: massSample, tableAt, tempAt, rainAt, plateLook, borderOf, settleSea,
-    grids: { FN, FX0, FCELL, low, mass, RN, rain },
+    lowAt, massAt: massSample, tableAt, tablePrep, tablePrepDone: () => { TP = null; }, tempAt, rainAt, plateLook, borderOf, settleSea,
+    grids: { FN, FX0, FCELL, low, mass, coastD, RN, rain },
+    /** W1b: distance to the coast (m; + on land, − at sea; 1e6 with no sea). */
+    coastAt: (x, z) => sample(coastD, x, z),
     /** What a worker needs to rebuild these fields without the slow parts: makeFields(brief, seed, F.data()). */
-    data: () => ({ FN, RN, low, mass, rain, meta: { ranges, TL, seaShift, volcanoes, cold: coldA, temp0, wind: windA, wet0, preset: presetId } }),
+    data: () => ({ FN, RN, low, mass, coastD, rain, meta: { ranges, TL, seaShift, volcanoes, cold: coldA, temp0, wind: windA, wet0, preset: presetId } }),
   };
 }

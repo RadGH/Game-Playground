@@ -71,8 +71,10 @@ test('rivers do not follow the plan grid (owner: "rivers that follow a grid stru
 });
 
 test('oasis pools have lobes and coves, not a circle (owner: "the lake is just a circle")', () => {
-  assert.ok(realm.water.oases.length > 0);
-  for (const oa of realm.water.oases) {
+  // (W1b: seed 1's climate has no dune sea now: a 16 km realm that must hold one)
+  const R = realm.water.oases.length ? realm : generateRealm({ size: 16384, must: ['dune-sea'] }, 1);
+  assert.ok(R.water.oases.length > 0);
+  for (const oa of R.water.oases) {
     let lo = 1e9, hi = 0; for (let k = 0; k < 72; k++) { const r = oasisRadius(oa, k / 72 * 6.2832); lo = Math.min(lo, r); hi = Math.max(hi, r); }
     assert.ok(hi / lo > 1.35, `${oa.id}: radius ${lo.toFixed(0)}–${hi.toFixed(0)} m`);
     // the water follows that shore: in the water near the long side, dry past the short side

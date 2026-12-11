@@ -338,6 +338,63 @@ vec3 triTex(float i, vec3 q, vec3 w, float s, float o) {
   if (w.z > 0.01) c += texG(i, q.xy + o, gDxW.xy * s, gDyW.xy * s) * w.z;
   return c / max(0.01, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
 }
+// ---- R5 (owner 2026-12-11: "Mountains are clearly tiled, any way to randomize the texture so it isn't a repeating
+// texture?" — big faces showed one cobble picture in level rows, like knitted fabric). Rock is read HEX-TILED: the
+// picture laid on a triangle lattice (cells about one picture across), each lattice point turning it to its own angle
+// and sliding it by its own offset; a pixel blends its triangle's three points by how close it is AND by each read's
+// own brightness (the taller stone wins where cells meet: no smeared cross-fade). So rows run every which way and no
+// two neighbours repeat. The lattice is skewed by ½ (not √3) so it stays whole when the texture offset wraps
+// (TEX_WRAP repeats: uTexOff); each cell turns about its own lattice point, so a wrap moves it by whole repeats.
+// Low (phones): two reads a quarter turn apart in patches (twoWay) instead of three.
+float hexHash(vec2 o, float k) { vec2 m = mod(o, 1000.0); return hash12(m * (1.0 + 0.37 * k) + 17.0 * k); }
+// a read of the picture turned about lattice point c (in picture units) by its own angle, slid by its own offset
+vec3 cellRead(float i, vec2 uv, vec2 dx, vec2 dy, vec2 c) {
+  float a = hexHash(c, 1.0) * 6.2832; vec2 cs = vec2(cos(a), sin(a));
+  mat2 R = mat2(cs.x, cs.y, -cs.y, cs.x);
+  vec2 sh = vec2(hexHash(c, 2.0), hexHash(c, 3.0)) * 9.0;
+  return texG(i, R * (uv - c) + c + sh, R * dx, R * dy);
+}
+// two reads, the second a quarter turn from the first (and slid), blended in patches by a slow noise and by their own
+// brightness: rows run across here and up there, never level for long. A quarter turn keeps whole texture repeats
+// whole, so nothing jumps when the texture offset wraps (any other fixed angle would; and a turn that changes from
+// place to place smears the picture into swirls). Low's rock, and everyone's broad scale.
+vec3 twoWay(float i, vec2 uv, vec2 dx, vec2 dy) {
+  vec3 a = texG(i, uv + vec2(0.37, 0.11), dx, dy), b = texG(i, vec2(uv.y, -uv.x) + vec2(0.71, 0.53), vec2(dx.y, -dx.x), vec2(dy.y, -dy.x));
+  float k = vnoiseP(uv * 0.35, TEX_WRAP_NOISE * 0.35 / 0.9);
+  return mix(a, b, smoothstep(0.3, 0.7, k - 0.3 * dot(a - b, vec3(0.333))));
+}
+vec3 hexTex(float i, vec2 uv, vec2 dx, vec2 dy) {
+#ifdef GROUND_LOW
+  return twoWay(i, uv, dx, dy);
+#else
+  vec2 s = vec2(uv.x - 0.5 * uv.y, uv.y), b = floor(s), f = s - b;
+  vec2 s0, s1, s2; vec3 bw;
+  if (f.x + f.y < 1.0) { s0 = b; s1 = b + vec2(1.0, 0.0); s2 = b + vec2(0.0, 1.0); bw = vec3(1.0 - f.x - f.y, f.x, f.y); }
+  else { s0 = b + vec2(1.0); s1 = b + vec2(0.0, 1.0); s2 = b + vec2(1.0, 0.0); bw = vec3(f.x + f.y - 1.0, 1.0 - f.x, 1.0 - f.y); }
+  // lattice points back in picture units
+  vec2 c0 = vec2(s0.x + 0.5 * s0.y, s0.y), c1 = vec2(s1.x + 0.5 * s1.y, s1.y), c2 = vec2(s2.x + 0.5 * s2.y, s2.y);
+  vec3 a = cellRead(i, uv, dx, dy, c0), b1 = cellRead(i, uv, dx, dy, c1), b2 = cellRead(i, uv, dx, dy, c2);
+  vec3 L = vec3(0.333);
+  vec3 w = pow(bw * (vec3(dot(a, L), dot(b1, L), dot(b2, L)) + 0.55), vec3(7.0)) + 1e-6;
+  return (a * w.x + b1 * w.y + b2 * w.z) / (w.x + w.y + w.z);
+#endif
+}
+// the three projections, each hex-tiled (rock)
+vec3 triHex(float i, vec3 q, vec3 w, float s) {
+  vec3 c = vec3(0.0);
+  if (w.x > 0.01) c += hexTex(i, q.zy, gDxW.zy * s, gDyW.zy * s) * w.x;
+  if (w.y > 0.01) c += hexTex(i, q.xz, gDxW.xz * s, gDyW.xz * s) * w.y;
+  if (w.z > 0.01) c += hexTex(i, q.xy, gDxW.xy * s, gDyW.xy * s) * w.z;
+  return c / max(0.01, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
+}
+// the broad scale (a picture every 20 m): two ways (twoWay), so its rows never run level across a face either
+vec3 triBroad(float i, vec3 q, vec3 w, float s) {
+  vec3 c = vec3(0.0);
+  if (w.x > 0.01) c += twoWay(i, q.zy + 0.5, gDxW.zy * s, gDyW.zy * s) * w.x;
+  if (w.y > 0.01) c += twoWay(i, q.xz + 0.5, gDxW.xz * s, gDyW.xz * s) * w.y;
+  if (w.z > 0.01) c += twoWay(i, q.xy + 0.5, gDxW.xy * s, gDyW.xy * s) * w.z;
+  return c / max(0.01, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
+}
 // a soil layer on steep ground (a bank, not a cliff: cliffs are rock): the same picture seen from the side
 vec4 soilSteep(float i, vec3 w, float detail) {
   vec3 m = max(uMean[int(i)], vec3(0.05));
@@ -358,7 +415,8 @@ void rockBump(float i, vec3 w) {
   // the step follows the pixel's footprint (a step smaller than a pixel only reads mip noise)
   float e = max(e0, 1.2 * max(length(dx), length(dy)));
   vec3 L = vec3(0.333);
-  float h0 = dot(texG(i, uv, dx, dy), L), hu = dot(texG(i, uv + vec2(e, 0.0), dx, dy), L), hv = dot(texG(i, uv + vec2(0.0, e), dx, dy), L);
+  // R5: the relief of the hex-tiled picture (as drawn), not the plain one
+  float h0 = dot(hexTex(i, uv, dx, dy), L), hu = dot(hexTex(i, uv + vec2(e, 0.0), dx, dy), L), hv = dot(hexTex(i, uv + vec2(0.0, e), dx, dy), L);
   // brightness 0..1 ≈ 5 cm of relief; slope = Δh / (e / s metres)
   gRockBump = -(A * (hu - h0) + B * (hv - h0)) * 0.05 * s / e;
 }
@@ -369,13 +427,24 @@ vec4 rockTex(float i, vec3 p, vec3 w, float detail) {
   // S2c: the rock pictures are cobbles, drawn small (every ~2.2 m: scree and broken rock, not paving), a broad scale
   // breaking the repeats, cracks calmed from above (ledges); R3: projections from the pixel's slope normal
   vec3 m = max(uMean[int(i)], vec3(0.05));
-  vec3 c = triTex(i, texAt(2, 0.45), w, 0.45, 0.0);
-  vec3 c2 = triTex(i, texAt(3, 0.05), w, 0.05, 0.5);
+  // R5: hex-tiled (each cell its own turn and offset), the broad scale turned by a slow noise
+  vec3 c = triHex(i, texAt(2, 0.45), w, 0.45);
+  vec3 c2 = triBroad(i, texAt(3, 0.05), w, 0.05);
   float h = dot(c, vec3(0.333)) / dot(m, vec3(0.333));
   c = mix(c, m, 0.22 + 0.35 * w.y);
-  // strata: faint horizontal bands make cliffs read as layered rock
-  float band = 0.9 + 0.1 * sin(p.y * 0.9 + sin(p.x * 0.013) * 3.0);
-  return vec4(mix(uNorm[int(i)], c * mix(vec3(1.0), c2 / m, 0.45) * band * uNorm[int(i)] / m, detail), h);
+  // strata: faint bands make cliffs read as layered rock — R5: tilted and wavy (never level across a whole mountain)
+  // and coloured by height (warmer and cooler beds), with slow patches of lighter / darker stone over ~100 m. The
+  // painter's rule: never toward black — the darkest patch keeps 84 % of the colour and leans warm, not grey.
+  // (the beds wave by ±11 m over ~140 m and dip up to ~15° in a direction that turns across a range)
+  float wav = (vnoise(p.xz / 140.0 + 7.3) - 0.5) * 22.0 + (vnoise(p.xz / 600.0 - 2.9) - 0.5) * 160.0;
+  float sy = p.y + wav;
+  float band = 1.0 - 0.07 * smoothstep(0.4, 0.8, vnoise(p.xz / 80.0 + vec2(p.y / 60.0, 1.3))) * (0.5 + 0.5 * sin(sy * 0.9 + sin(p.x * 0.013) * 3.0));
+  // (beds of uneven thickness — noise along the height, not a sine: no evenly spaced stripes from afar)
+  float bed = smoothstep(0.25, 0.75, vnoise(vec2(sy / 38.0, (p.x - p.z) / 1300.0)));
+  vec3 strata = mix(vec3(1.035, 0.995, 0.955), vec3(0.965, 0.995, 1.035), bed);
+  float patchy = vnoise(p.xz / 95.0 + vec2(p.y / 160.0, 3.7)) * 0.6 + vnoise(p.xz / 31.0 - 2.1) * 0.4;
+  vec3 tone = strata * mix(vec3(0.86, 0.84, 0.8), vec3(1.1, 1.09, 1.06), patchy);
+  return vec4(mix(uNorm[int(i)] * mix(vec3(1.0), tone, 0.6), c * mix(vec3(1.0), c2 / m, 0.45) * band * tone * uNorm[int(i)] / m, detail), h);
 }
 ${SUN_SHADOW_FNS}void main() {
   #include <logdepthbuf_fragment>

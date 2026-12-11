@@ -25,6 +25,8 @@ import { strata } from './relief.js';
 import { newLookupOut } from './layout.js';
 
 const TRUNK_GRADE = 0.004, TRUNK_CUT = 60;
+/** R5: points (20 m) over which a river comes down to its harbour basin at sea level. */
+export const HARBOUR_RAMP = 20;
 const MAX_GRADE = { flat: 0.0025, braided: 0.008, v: 0.08, u: 0.025, canyon: 0.0035, wash: 0.012 };
 const REACH = { flat: 70, braided: 70, v: 280, u: 720, canyon: 260, wash: 45 };
 const VALLEYS = ['flat', 'braided', 'v', 'u', 'canyon', 'wash'];
@@ -920,6 +922,11 @@ function planBoats({ seq, reaches, lakes, spots, riverLakes, H, n, cell, r, lake
       if (R.end === 'sea' && b >= m - 3) {
         const Wh = clamp(2.2 * P[Math.max(a, m - 15)].w, 150, 340), i0 = Math.max(a, m - 14);
         for (let i = i0; i < m; i++) { const f = smooth(0, 1, (i - i0) / 10); P[i].w = Math.max(P[i].w, lerp(P[i].w, Wh, f)); P[i].d = Math.max(P[i].d, lerp(P[i].d, 5.5, f)); }
+        // R5 (harbour stripes: the basin was the river 0.05-1 m over the sea, drawn see-through over the sea's own
+        // 16 m-stepped edge): the basin lies AT sea level — the sea draws it (js/surface.js: still water over a river at
+        // sea level) — and the river comes down to it smoothly over the ~400 m above (never climbing downstream)
+        for (let i = i0; i < m; i++) P[i].y = 0;            // (rivers otherwise stop at 0.02: a point at 0 is a basin)
+        for (let k = 1; k <= HARBOUR_RAMP && i0 - k >= 0; k++) P[i0 - k].y *= smooth(0, 1, k / HARBOUR_RAMP);
         at.push(addSpot('harbour', R, Math.max(a, m - 4)).i);
       }
       // a pit lake at the stretch's end (the river runs into it): the lake is the turning place

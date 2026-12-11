@@ -58,10 +58,12 @@ test('rocks, stones and small props never on water or a cliff face; solid ones h
       assert.ok(a[o + 1] <= g + 0.02, 'nothing floats: its base at or under the ground');
       if (P.solid) solid++;
     }
-    cols += T.cols.length / 3; fit += T.counts.fit;
+    cols += T.cols.length / 4; fit += T.counts.fit;
   }
   assert.ok(n > 1000, `things lie about (${n})`);
-  assert.ok(solid > 20 && cols >= solid, `solid rocks (${solid}) all have colliders (${cols} circles)`);
+  // R5: a solid rock sunk flush with the ground (under 5 cm showing) has no post — the rest have theirs (tests/r5.test.mjs
+  // checks each post against the drawn rock)
+  assert.ok(solid > 20 && cols >= solid * 0.9, `solid rocks (${solid}) have colliders (${cols} circles)`);
   assert.ok(fit > 50, `some placed by fit (cliff feet, banks, slopes): ${fit}`);
 });
 

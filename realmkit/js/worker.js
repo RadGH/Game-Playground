@@ -45,7 +45,7 @@ self.onmessage = (e) => {
       self.postMessage({ id: m.id, trees: r.trees, kinds: r.kinds, drawn: r.drawn }, [r.trees.buffer, r.drawn.buffer]);
     } else if (m.op === 'detail') {
       // the ground detail of one 64 m tile: lattice heights, what grows, rocks and small props (js/detail.js)
-      const t0 = performance.now(), r = detailTile(realm, m.tx, m.tz, { step: m.step, low: m.low });
+      const t0 = performance.now(), r = detailTile(realm, m.tx, m.tz, { step: m.step, low: m.low, lod: m.lod ?? (m.low ? 2 : 1) });
       self.postMessage({ id: m.id, h: r.h, mask: r.mask, items: r.items, cols: r.cols, cells: r.cells, counts: r.counts, ms: performance.now() - t0 }, [r.h.buffer, r.mask.buffer, r.items.buffer, r.cols.buffer]);
     } else if (m.op === 'tile') {
       // W4: one piece of the map at the zoom it is shown at (js/maptile.js)

@@ -80,7 +80,7 @@ It knows nothing about Realm Kit. A host plugs in a **ground source** and option
   `√(2·energyLeft/m)`; not broken → the post stays, the vehicle stops against it, and the same trunk is not asked again for
   half a second. The older `'break'` / `null` answers still work (60 % of the speed kept). `drive.stats.impacts / broken /
   hits` (the last few: along, side, speed, energy left, speed after). The fall, the leaves, the stump, what lies there, the
-  threshold and the edits list are Tree Kit's; `js/realm-drive.js` wires Realm Kit's trees (`trees`) and rocks (`rocks`).
+  threshold and the edits list are Tree Kit's; `js/realm-drive.js` wires Realm Kit's trees (`trees`) and rocks (`rocks`). R5 (2026-12-11): Realm Kit's rock posts are the drawn rock where it meets the ground (realmkit README "Owner's list (R5)"), and a rock standing under `LOW_ROCK` (0.5 m, its post's 4th number) gets no post — the tyres roll over it.
 
 `js/session.js` (`createDriveSession`) is the page glue both pages use: spawn and draw vehicles, get in / swap / out,
 riders, cameras, readout, seat chips, prompts, the Tuning panel. `js/realm-drive.js` is the Realm Kit adapter.

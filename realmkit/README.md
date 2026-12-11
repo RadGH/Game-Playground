@@ -14,7 +14,9 @@ surface from the water level — still water drawn by the ground pieces themselv
 construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
 (W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)") + **sky + weather W5** (2026-12-10: a painterly sky by the sun's height, the place's air and the weather — sun, moon, stars, deep blue nights, no black; weather FRONTS made from the realm's own wind, rain shadow and temperature moving across the realm, same seed + time = same weather, `realm.weatherAt(x, z, t)`; a cloud deck with its shadows on the land, rain and snow round you, wet ground and puddles, snow lying, rain rings, valley fog, lightning, the ONE wind from the weather; a weather layer on the map; time of day, a running clock, Live or a picked weather and cloud quality in Look; see "Sky + weather (W5)") + **living ground S3c** (2026-12-11: the Fauna Kit's animals near you where the realm says they live — herds grazing open ground, wolves and elk in the woods, flocks in the sky that land in the crowns, crows on the crown tops and roofs, ducks swimming on lakes, gulls on the shore, rabbits, lizards and butterflies in the grass; seeded per place (`realm.faunaAt(x, z)`), by time of day and weather; herds run from you together and walk in under the trees when it rains; a Wildlife switch in Look; see "Wildlife (S3c)") + **fine grain on gentle ground V3** (2026-12-11: the small bumps
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
-ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
+see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -915,6 +917,29 @@ after: meadow 9.6 → 10.0, from 7 m 10.1 → 9.0, escarpment 10.5 → 9.8, clos
 ready 23.7 → 23.5 s; Node generate seed 1 16.8 → 16.8 s. Phone-sized: 0 console errors, the Flip back button shown on
 its side and gone once righted.
 
+## Owner's list (R5), 2026-12-11
+
+Four reports from the owner, all done (shots: `shots/r5/`, `before-*` / `after-*`, `-phone` = 390 × 844 on Low).
+
+| Report | Cause | Fix |
+|---|---|---|
+| *"There are some rocks that have much bigger collision than it seems"* (the rover stopped in open grass by a knee-high boulder) | A solid rock's posts were Biome Kit's measured colliders: the circle round the WIDEST drawn part below body height of the whole model. But a rock is sunk to the lowest ground under it (`seat`), so on a slope a big boulder shows only its top: the post was its buried bulge. Measured on seed 1 (60 tiles): boulders' posts on average 0.43 m too wide, up to **1.75 m**; outcrops (`cliff_chunk`, sunk ~3 m) up to **4.9 m**; 36 of 81 boulders showed under 0.5 m above the ground and still had a full-size post. | **Posts = the rock you see.** `tools/measure-rockfit.mjs` measures every solid rock look at every detail level by height band (~0.2 m at its biggest size) and direction (slices ~0.8 m wide at the rim), keeping the real farthest point of each cell (`data/rockfit.json`, 588 kB, 300 kB gzipped; 3 bytes a cell). `detail.js fitCols` puts each point where the instance draws it (turn, scale, tilt, sink) and keeps those between the ground right under them and `RIDE_H` (1.2 m) above: the post is that wide and knows how high the rock stands (`cols` = x, z, r, **top**). A rock flush with the ground (under 5 cm showing) gets no post. Each tier's posts fit the shape that tier draws (the worker is told the tier's `lod`). **Vehicles roll over rocks under knee height** (Drive Kit `realm-drive.js` `LOW_ROCK` 0.5 m: no post) — 72 of 188 posts on the test tiles. The walker still steps round every solid rock. `detail.colliders` gives no posts while the rocks are hidden (camera high up). |
+| *"Realm kit has no bug report tool so I can't report it"* | — | The bar's ◂ is now **☰**: a menu (UI Kit window) with **Report a bug / suggestion** and Back to the Playground. The report is UI Kit's (`uikit/js/report.js`: saved on the device first, 8 s limit, sent next time if offline), posted through the account API to `/api/report/realmkit` → `playground.reports` (`realmkit` is already on the API's `REPORT_GAMES`, rads-game-server 70fc52c). It carries a picture of the view (drawn and taken at once: the canvas keeps no picture) and, to stand in the same spot: seed, size, land size, mountains, view, camera position + look direction, the walker's spot and turn, the vehicle, the quality tier, the URL (`realmkit.reportPreview()` shows it). The ☰ takes the ◂'s place, so the phone bar is as wide as before; the window sits clear of the touch stick and buttons (`shots/r5/*-phone-menu.jpg`, `*-report.jpg`). |
+| Harbour water stripes | The basin was the river ribbon 0.05–1 m over the sea, drawn see-through over the sea's still water, which reaches only ~2 world cells (16 m) past the sea cells and ends in steps; where the river sank under it, whole rows of the ribbon hid. | The basin **lies at sea level** (`water.js`: the harbour's points at 0, the river coming down to it over `HARBOUR_RAMP` 20 points ≈ 400 m, never climbing, under 1.5 % a step) and **the sea draws it** (`surface.js`: still water over a river at sea level, so the shore is the ground's own contour), **calm** (no swell in a harbour: `calm` → `nodebuild.js` swell). The ribbon is sunk there and hands over just under the surface (3 cm, not 0.4 m), calming its flow as it turns sea; ribbons draw after the still water (`renderOrder` 3), so a sunk stretch fails the depth test instead of showing through. `realm.waterAt` = the drawn sea (0) over the whole basin (tested); boat routes unchanged (S2 tests). GEN_VERSION `v3-r5` (a cached realm rebuilds). |
+| *"Mountains are clearly tiled, any way to randomize the texture so it isn't a repeating texture?"* | Rock was read plainly per projection: the cobble picture every ~2.2 m in level rows (side projections keep the picture upright), plus a 7 m strata sine — R3's no-tile reads were only on the soils. | **Hex tiling** (`groundmat.js hexTex`): the picture laid on a triangle lattice (cells one picture across), each point turning it to its own angle and sliding it; a pixel blends its three by closeness AND by each read's brightness (the taller stone wins: no smeared cross-fade). The lattice is skewed by ½ so it stays whole when the texture offset wraps. The broad 20 m scale reads two ways (a quarter turn apart, in patches: `twoWay`). Strata are uneven beds (noise along the height), waving ±11 m and dipping up to ~15° in a direction that turns across a range; slow lighter / darker patches over ~100 m; the darkest keeps 84 % of the colour (no black). The rock's bump reads the hex-tiled picture. **Low**: `twoWay` (2 reads instead of 3 per projection), same colour variation. |
+
+**Frame time** (median ms, render + read-back of 30 frames, this PC's RTX 3080 Ti, before → after): desktop Medium —
+harbour from high 10.3 → 11.0, mountain face mid 9.5 → 9.1; phone-sized (390 × 844 × 2, Low) — harbour 10.0 → 10.0,
+mountain 9.5 → 10.5. Runs differ by ~1 ms (rock-mid after: 9.1–11.6 over five runs), so call it +0–1.5 ms on rock-filled
+views. Not measured on a real phone.
+**Checks:** `tests/r5.test.mjs` — every rock post on 76 tiles (seed 1, incl. mountain slopes) within **0.2 m** of the drawn
+rock between the ground and 1.2 m above it at all three detail levels (565 checks, worst 0.143 m); each post's height
+within 0.25 m of the drawn top; `rockfit.json` matches the built models; 3 harbour basins at sea level, 210 basin points
+drawn as calm sea = `waterAt`. Realm Kit + Drive Kit node tests 108 / 108 (C1, V3, W1–W5, S2c, S3c, detail …). Browser
+(`tools/r5-shots.mjs`, desktop + phone): 0 console errors.
+**Not done:** a real-phone frame check; Drive Kit has no browser test that a rover rolls over a low rock (the filter is
+one line on the posts and the posts are tested).
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -943,6 +968,11 @@ its side and gone once righted.
 
 ## Tools and tests
 
+- `node --test realmkit/tests/r5.test.mjs` — 4 checks (R5, "Owner's list"): every rock post within 0.2 m of the drawn
+  rock at all three detail levels, each post's height, `data/rockfit.json` not stale, harbour basins at sea level drawn
+  as calm sea = `waterAt`. ~35 s. `node realmkit/tools/measure-rockfit.mjs` re-measures the rocks (after a Biome Kit rock
+  builder changes); `node realmkit/tools/r5-shots.mjs` (TAG=before|after · PHONE=1 · ONLY=…) the harbour from high and
+  from a boat, one mountain face near / mid / far, the ☰ menu and report window, frame times → `shots/r5/`.
 - `node --test realmkit/tests/v3.test.mjs` — 4 checks (V3, "Fine grain on gentle ground"): gentle ground's 4 m bumps
   median under 6 cm and 90th percentile under 15 cm and 2.5× smoother than `cut: 0`, crests and dips down too; steep
   ground (over the calm limit) the same to the millimetre; the five tallest escarpments keep their share over 45° and 70°;
@@ -1060,12 +1090,13 @@ its side and gone once righted.
 - S2c left: some rivers leaving a drained basin still run in a gorge cut far below the land (seed 1: r28 sits at 230 m
   under 500–830 m ground for ~1 km) — a hydrology question for the world-first redesign; (fixed by W2: the receding "wall of water" with a lid, gaps
   between a river and its lake, a dry bed while the river loads, a land line at a mouth, the straight light line on the
-  sea at the near-water window) the harbour bed's ridges remain; cliffs are clean faces (C1: with a rounded lip and a talus foot; grass and dirt no longer smear down them: R3);
+  sea at the near-water window) the harbour bed's ridges remain (R5: the bands were the basin river over the sea — fixed, "Owner's list (R5)"); cliffs are clean faces (C1: with a rounded lip and a talus foot; grass and dirt no longer smear down them: R3);
   far pictures are lit by a matched formula, not baked normals; the round white patch in the start view's valley.
 
 - Ground detail: the Water Kit's harbour basins and widened channels reach past what `realm.waterAt` calls water, so a
   few plants and pebbles can stand under the edge of a harbour; the harbour bed has regular ridges that show through the
-  sea as light and dark bands with crest foam (ground shape — with the next round's water edges). The cover's wedge
+  sea as light and dark bands with crest foam (ground shape — with the next round's water edges). (R5: the stripes the
+  owner saw were the basin river drawn over the sea's stepped edge; a basin is the sea now, "Owner's list (R5)".) The cover's wedge
   culling reports all 8 wedges drawn in these views (the K11 page drew 3–4). One ~230 ms frame ~6 s into a low flight
   happens on the published build too (no script running in it: the graphics side) — not from the detail.
 - Big rivers: some realms have no big river with a gentle lower course (their coasts climb off plateaus): seeds 5 and 7
@@ -1087,6 +1118,7 @@ its side and gone once righted.
 | File | What |
 |---|---|
 | `js/noise.js` | seeded random numbers, simplex noise, fbm, ridged, Worley |
+| `data/rockfit.json`, `tools/measure-rockfit.mjs` | R5: every solid rock look's drawn shape by height band × direction × detail level, for colliders that match the drawn rock (`detail.js fitCols`) |
 | `js/provinces.js`, `data/provinces.json` | the province registry |
 | `js/layout.js` | brief, regions, provinces from the fields' climate and landform, what lies between regions, region lookup |
 | `js/relief.js` | relief kinds (macro / fine split by wavelength) |

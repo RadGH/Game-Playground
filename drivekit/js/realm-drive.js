@@ -6,13 +6,17 @@
 // small trees snap and fall along the car's path, big ones stop it; a felled tree is gone for good (the edits list).
 //
 //   const rd = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, trees, rocks, lag, getHero, hudHost, touchHost })
-//     trees: Realm Kit's trees (near + impact); rocks(x, z, r) → [[x, z, r]] solid rocks (posts that never break)
+//     trees: Realm Kit's trees (near + impact); rocks(x, z, r) → [[x, z, r, top?]] solid rocks (posts that never
+//     break; one whose top is under LOW_ROCK above the ground is rolled over)
 //     (colliders(x, z, r) → [[x, z, r]] still works in place of both: posts only, nothing breaks)
 //   rd.spawn('jeep' | 'rover')     a vehicle 7 m in front of the walker, its driver's door toward you
 //   rd.getIn() · rd.onKey(code) → true when Drive Kit used the key · rd.update(dt, inp) · rd.seated · rd.session
 import { createDrive } from './drive.js';
 import { createDriveSession } from './session.js';
 import { joltLoadMs } from './jolt.js';
+
+/** Rocks standing lower than this above the ground (metres, about knee height) are driven over, not hit. */
+export const LOW_ROCK = 0.5;
 
 export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
   if (!document.querySelector('link[data-drivekit]')) {
@@ -32,7 +36,9 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
     waterAt: (x, z) => realm.waterAt(x, z),
   };
   // trunks (Tree Kit: they can break) and solid rocks (they never do) as posts
-  const posts = (f, x, z, r) => (f ? f(x, z, r).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) : []);
+  // R5 (2026-12-11): a rock lower than LOW_ROCK (its 4th number, how high it stands above the ground) is no post —
+  // the tyres roll over it, as they would over a knee-high stone
+  const posts = (f, x, z, r) => (f ? f(x, z, r).filter(c => !(c[3] < LOW_ROCK)).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) : []);
   const treeSource = trees ? {
     near: (x, z, r) => [...trees.near(x, z, r), ...posts(rocks, x, z, r)],
     impact: (trunk, hit) => {

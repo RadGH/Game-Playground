@@ -17,10 +17,15 @@ leaves (`wind.setDry`, drought / heatwave) from one Biome Kit weather state; thr
 through (gone at every distance, a matching stump left), chopping by trunk size and wood with the notch choosing the
 fall, a vehicle break threshold that grows with the trunk cubed, the hinge fall with leaves and chips, and what lies there;
 used by Realm Kit (walk up and chop, drive into trees) and Drive Kit; see "Felling".
+**S7 (2026-12-11): perches, krummholz, sheets** — birds perch ON the leaves (`crownPerches`, measured from each built
+crown: the tufts reach 5–15 % above a tree's height, so the old 98.5 %-of-height rule sat birds inside them; Realm Kit uses
+it), a new species **Krummholz** (the wind-bent tree-line fir; planted at the alpine tree line), conifer tiers now ride on
+a leaning trunk, wet ground cover in the Biome Kit (deeper, richer, weighed-down blades with drops), and contact sheets
+of all 59 species near + far, desktop + phone (`shots/s7/`); see "S7".
 **Play:** http://localhost:8401/treekit/ (dev; on a phone http://192.168.1.111:8401/treekit/) — views One tree · Species ·
 Forest in the wind · **Matrix** · **Biomes** · **Felling** (`?mode=fell`). The example of using it in a game: http://localhost:8401/treekit/example.html ·
 with the live channel: `node treekit/tools/live.mjs`, then http://localhost:8670/treekit/.
-**Next:** the owner looks at round 5's storm (Forest in the wind → Storm now, the Rain slider and Rain quality) and the
+**Next:** the owner looks at the S7 species sheets (`shots/s7/sheet-desktop.jpg`, `sheet-phone.jpg`) and says which trees look right; round 5's storm (Forest in the wind → Storm now, the Rain slider and Rain quality) and the
 ancient oaks' feet, round 4's crowns in the game and round 3 (Matrix and Biomes views); says which new trees Oathwild
 should plant (orchards by the farms? an elder grove?). The Biome Kit now draws the same weather (Biome Styles' Weather card).
 **Parked:** see "Parked / not done" at the bottom.
@@ -457,7 +462,20 @@ textures (the oak, birch and dead bark pictures, 256 px each). Frame times under
 within their own noise (page forest 1.1 → 1.3 s a frame desktop, 0.53 → 0.70 s phone, 5-12 frames each, other jobs
 sharing the machine); a real graphics card binds one more texture per bark draw, nothing else.
 
+## S7 (2026-12-11)
+
+| | |
+|---|---|
+| **Perches** | `js/perch.js` `crownPerches(tree, { count })` → points in the tree's own units on top of the leaves: each tuft's top (centre + 0.6 × its size), the highest per 1.4 m patch, crests first (higher than every neighbouring patch), filled from the highest patches for a narrow crown (birch, poplar), never under another tuft (no tuft centre within 0.6 m higher), 2 m apart; a leafless tree perches on its trunk top. Realm Kit `trees.perchesNear(x, z, r)` turns and scales them per tree; its wildlife perches crows / owls / parrots / songbirds there. Test `tests/perch.test.mjs`. Before / after: `realmkit/shots/s7/perched-before.jpg`, `perched-after.jpg` (a crow was a head among the leaves; now it stands on the crown). |
+| **Krummholz** | `species.json` `krummholz`: a stunted (4.2 m) fir with a strong lean (0.42) and a short bend, four tiers from the ground, stiff in the wind. Planted at the Tree Kit `alpine_treeline` (16 %; fir / spruce / pine / larch / snags a little fewer). The tiers of every conifer now follow the trunk's lean (`tufts.js tierClumps`): a leaning tree keeps its crown on its trunk (upright conifers move by a few centimetres). Biome Kit trunks re-measured (`trunks.json`, `trunk-ages.json`; walnut's missing ages added too). |
+| **Contact sheets** | `node treekit/tests/s7-sheets.mjs` → `shots/s7/sheet-desktop.jpg`, `sheet-phone.jpg`: every species, near (Medium, a person for scale) and far (Low detail from ~5 tree-heights). |
+
 ## Parked / not done
+
+- S7: cactus / Joshua tree and reeds / cattails still have no species — each needs a new build form (geometry, knob
+  coverage in `species.test`, far-card bake in Realm Kit / Planet Kit), more than a polish round; deserts and marshes
+  keep their dry scrub and bamboo stand-ins. Krummholz trees lean in random directions (a real tree line leans away from
+  the wind: a game could turn them by its wind).
 
 - Round 3: reeds / cattails, cactus / Joshua tree and a krummholz (wind-bent tree-line) form from the biome research have no
   species yet (biomes use bamboo, dry scrub and stunted firs instead); cypress knees and lily pads are not ground details yet.

@@ -26,6 +26,7 @@
 //   trees.find(x, z, r) → tree      the nearest standing tree whose trunk is within r of (x, z): { id, species, x, y, z, h, … }
 //   trees.chop(id, { power, from }) → { hp, max, felled, fallDir }   (Tree Kit createFelling: chips, shake, the fall)
 //   trees.impact(id, { mass, speed, dir }) → { broken, fallDir, energyLeft }   a vehicle's hit (Drive Kit calls it)
+//   trees.perchesNear(x, z, r, { per, max }) → [{ x, y, z }]   S7: on top of the leaves (Tree Kit crownPerches)
 //   trees.near(x, z, r) → [{ x, z, r, id, soft, h, y }]   standing trunks for Drive Kit (soft: saplings and bushes,
 //                                   flattened); S3c wildlife perches birds on their crowns and shelters herds under them
 //   trees.fx                        Tree Kit createFallFx (falls, leaves, chips)
@@ -429,6 +430,30 @@ void main() {
     return { id: TK.treeId(a[o], a[o + 2], K.id), species: K.id, x: a[o], y: a[o + 1], z: a[o + 2], h: a[o + 3], turn: a[o + 4], state: K.state === 'sapling' ? 'sapling' : 'mature', trunk: Math.max(0.2, a[o + 3] * 0.022), dist: bd, label: TK.SPECIES[K.id]?.label || K.id };
   }
   /** Standing trunks for Drive Kit: solid ones become posts; saplings and bushes are soft (a vehicle flattens them). */
+  /** S7: where birds perch in the trees near (x, z) — on top of the leaves (Tree Kit crownPerches, measured from each
+   *  kind as drawn), turned and scaled with each tree. Up to `per` a tree, `max` in all; trees over 5 m only. */
+  function perchesNear(x, z, r, { per = 2, max = 40 } = {}) {
+    const out = [];
+    const i0 = Math.floor((x - r) / TILE), i1 = Math.floor((x + r) / TILE), j0 = Math.floor((z - r) / TILE), j1 = Math.floor((z + r) / TILE);
+    for (let j = j0; j <= j1 && out.length < max; j++) for (let i = i0; i <= i1 && out.length < max; i++) {
+      const T = tiles.get(i + ':' + j); if (!T || T === 'pending') continue;
+      const a = T.trees;
+      for (let o = 0; o < a.length && out.length < max; o += 6) {
+        if (T.cut[o / 6] || a[o + 3] < 5 || Math.hypot(a[o] - x, a[o + 2] - z) > r) continue;
+        const K = kinds[T.kinds[a[o + 5]]];
+        if (shrubby(K)) continue;
+        const S = shapeOf(K);
+        K.perches ??= TK.crownPerches(S.t, { count: 6 });
+        const k = a[o + 3] / S.unit, c = Math.cos(a[o + 4]), s = Math.sin(a[o + 4]);
+        for (let n = 0; n < Math.min(per, K.perches.length); n++) {
+          const [px, py, pz] = K.perches[(n + o) % K.perches.length];
+          // (three's rotation about +y: x' = x cos + z sin, z' = -x sin + z cos)
+          out.push({ x: a[o] + (px * c + pz * s) * k, y: a[o + 1] - 0.15 + py * k, z: a[o + 2] + (-px * s + pz * c) * k });
+        }
+      }
+    }
+    return out;
+  }
   function near(x, z, r) {
     const out = [];
     const i0 = Math.floor((x - r) / TILE), i1 = Math.floor((x + r) / TILE), j0 = Math.floor((z - r) / TILE), j1 = Math.floor((z + r) / TILE);
@@ -578,7 +603,7 @@ void main() {
     stats.stumps = stumps;
   }
   return {
-    group, update, stats, colliders, edits, fx, felling, find, near, get settled() { return inflight === 0; },
+    group, update, stats, colliders, edits, fx, felling, find, near, perchesNear, get settled() { return inflight === 0; },
     chop: (id, o) => felling.chop(id, o), impact: (id, o) => felling.impact(id, o),
     /** Tests: how one tree is drawn now — cut, its near instance's scale (0 = hidden), its far card's size (0 = hidden). */
     drawnAt(id) {

@@ -132,7 +132,7 @@ WsOut wsSurface(WsIn I) {
   float deepK = 1.0 - exp(-d * 1.6 / max(0.1, I.info.x));
   vec3 body = mix(I.shallow, I.deep, deepK);
   float sunUp = max(I.sunDir.y, 0.0);
-  vec3 lit = body * (I.skyCol * 1.05 + I.sunCol * (0.3 + 0.6 * sunUp) * mix(0.6, 1.0, I.shade));
+  vec3 lit = body * (I.skyCol * 1.05 + I.sunCol * (0.3 + 0.6 * sunUp) * mix(0.5, 1.0, I.shade));
   // ---- the sky in it: Fresnel (Schlick, water 0.02), the reflected direction from the surface's normal; a rough far
   // surface sees a little of the sky above the mirror direction too
   float nv = clamp(dot(n, V), 0.0, 1.0);

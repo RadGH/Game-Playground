@@ -11,7 +11,8 @@
 //   W.add({ kind: 'puddle', style, x, z, r, depth })                                (a few cm of water on the ground)
 //   W.waterAt(x, z, t)    → { body, kind, style, surface, rest, depth, shore, flow: [fx, fz], speed } | null (dry)
 //   W.surfaceAt(x, z, t)  → the water surface height there (waves included at time t) or null
-//   W.inWater(x, y, z, t) → { wet, depth, under, wade, swim, surface, flow }   under = how far y is below the surface
+//   W.inWater(x, y, z, t) → { wet, depth, under, wade, swim, surface, flow, ice, onIce }   under = how far y is below the surface;
+//                           frozen water (style ice >= 0.5): never wet / wade / swim, onIce = standing on it
 //   W.setWaves(mode, which?) mode 'style' (each style's own swell) | 'calm' (none, faint ripples) | 'ripples' (no swell)
 //                         | 'rolling' (a swell on lakes, ponds and seas too); which = a kind, a body id or none (all)
 //   W.bodies              every body (each has .id, .kind, .style (a look), .bbox, .at(x, z) for the mesher)
@@ -174,7 +175,8 @@ const ROLLING = { lake: 0.09, pond: 0.035, sea: 0.32, river: 0, puddle: 0 };
 function setWave(b, mode) {
   const s = b.style;
   b.waveMode = mode;
-  b.wave = { waves: mode === 'calm' || mode === 'ripples' ? 0 : mode === 'rolling' ? Math.max(s.waves, ROLLING[b.kind] || 0) : s.waves, wavelength: mode === 'rolling' && !s.waves ? (b.kind === 'pond' ? 3 : b.kind === 'sea' ? 16 : 7) : s.wavelength };
+  const iced = (s.ice || 0) >= 0.5;               // frozen water never rolls (S7 ice)
+  b.wave = { waves: iced || mode === 'calm' || mode === 'ripples' ? 0 : mode === 'rolling' ? Math.max(s.waves, ROLLING[b.kind] || 0) : s.waves, wavelength: mode === 'rolling' && !s.waves ? (b.kind === 'pond' ? 3 : b.kind === 'sea' ? 16 : 7) : s.wavelength };
   b.ripple = mode === 'calm' ? 0.25 : 1;
 }
 
@@ -227,7 +229,11 @@ export function createWaterWorld({ groundAt = () => 0, swimDepth = 1.1, wadeDept
       const w = W.waterAt(x, z, t);
       if (!w) return { wet: false, depth: 0, under: 0, wade: false, swim: false, surface: null, flow: [0, 0] };
       const under = w.surface - y;
-      return { wet: under > 0, depth: w.depth, under, wade: under > 0 && w.depth > 0.05 && w.depth < swimDepth, swim: w.depth >= swimDepth && under > 0, surface: w.surface, flow: w.flow, kind: w.kind };
+      // S7 ice: frozen water (style.ice >= 0.5) is a floor — you stand on it, never wade or swim; thin ice (below 0.5)
+      // is water with a skin of ice and acts as water. ice = 0..1 as styled (a game can let thin ice break).
+      const ice = w.body.style.ice || 0;
+      if (ice >= 0.5) return { wet: false, depth: w.depth, under, wade: false, swim: false, surface: w.surface, flow: [0, 0], kind: w.kind, ice, onIce: under >= -0.05 && under < 0.6 };
+      return { wet: under > 0, depth: w.depth, under, wade: under > 0 && w.depth > 0.05 && w.depth < swimDepth, swim: w.depth >= swimDepth && under > 0, surface: w.surface, flow: w.flow, kind: w.kind, ice };
     },
   };
   return W;

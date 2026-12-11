@@ -188,7 +188,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         float ft = clamp((dist - FF.x) / max(0.01, FF.y - FF.x), 0.0, 1.0);
         float shrink = 1.0 - ft * ft * (3.0 - 2.0 * ft);                // fade = shrink into the ground, no pop
         float grow = 1.0 + FF.z * clamp(dist / FF.y, 0.0, 1.0);
-        float h = uGcScale * mix(S.x, S.y, r2.y) * shrink * grow * show * (0.7 + 0.3 * sqrt(dens)) * (1.0 - 0.85 * uTreeSnow.x);
+        float h = uGcScale * mix(S.x, S.y, r2.y) * shrink * grow * show * (0.7 + 0.3 * sqrt(dens)) * (1.0 - 0.85 * uTreeSnow.x) * (1.0 - 0.1 * uTreeSnow.y);
         vec3 transformed = vec3(0.0, -1e5, 0.0);                      // an empty slot: one point far below, no work
         vGcUv = vec2(0.0); vGcH = 0.0; vGcTint = vec3(0.0);
         if (h > 0.004) {
@@ -208,7 +208,8 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         vec3 tint = gcPatch(xz) * uGcRow[ri].rgb * uGcTintS[sp] * (0.8 + 0.24 * r2.w);
         float lum = dot(tint, vec3(0.33));
         tint = mix(tint, vec3(lum) * vec3(1.25, 1.05, 0.62), clamp(dry * 0.6 + uTreeSnow.z * 0.7, 0.0, 0.9));   // drought: straw
-        tint *= 1.0 - 0.18 * uTreeSnow.y;                                                                     // wet: darker
+        // wet (S7): deeper and richer (more colour, not grey), the blades weighed down a little by the water on them
+        tint = mix(vec3(dot(tint, vec3(0.33))), tint, 1.0 + 0.35 * uTreeSnow.y) * (1.0 - 0.22 * uTreeSnow.y);
         vGcTint = tint;
         }`);
     sh.fragmentShader = sh.fragmentShader
@@ -228,6 +229,12 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
           gcT.a *= 1.0 + mip * 0.3;
           diffuseColor *= gcT;
           diffuseColor.rgb *= vGcTint * mix(0.6, 1.05, smoothstep(0.0, 0.5, vGcH));     // darker at the roots
+          // wet (S7): drops of water catching the light on the upper blades — near only (a far pixel cannot hold one)
+          {
+            vec2 dc = floor(vGcUv * ts / 3.0);
+            float drop = step(0.975, fract(sin(dot(dc, vec2(12.9898, 78.233))) * 43758.5453)) * uTreeSnow.y * smoothstep(0.35, 0.9, vGcH) * (1.0 - smoothstep(0.4, 1.4, mip));
+            diffuseColor.rgb += vec3(0.42, 0.46, 0.5) * drop * gcT.a;
+          }
           float frost = uTreeSnow.x * smoothstep(0.4, 1.0, vGcH);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.9, 0.96) * (0.6 + dot(diffuseColor.rgb, vec3(0.5))), frost * 0.7);
         }`);

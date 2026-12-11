@@ -22,7 +22,7 @@ Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`
 `?networks=0` (no towns, roads or trails: before / after); `?fauna=0` (no wildlife: before / after); `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the lead publishes S3c and the owner walks a meadow, a wood and a lake shore, flies low over a herd and through a shower, and says what reads wrong (perched birds are hard to see — "Wildlife (S3c)"); the lead publishes W5 and the owner watches a day go by with the clock running (Live weather), flies into a storm front and through a dawn valley fog, and says what reads wrong; the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
+**Next:** the lead publishes S3c and the owner walks a meadow, a wood and a lake shore, flies low over a herd and through a shower, and says what reads wrong (S7: perched birds now stand on the crowns); the lead publishes W5 and the owner watches a day go by with the clock running (Live weather), flies into a storm front and through a dawn valley fog, and says what reads wrong; the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
@@ -858,6 +858,20 @@ often by distance here, the Fauna Kit's gait itself is unchanged); seals and mon
 them; they are left out, not stood in for); no rain-specific bird perching (sky flocks land, perching birds stay perched);
 night animals come from the matrix only (owls, bats, moths, foxes, badgers…); no hunting or predators chasing prey; no
 sounds; no real-phone check.
+
+## Water Kit / Tree Kit polish (S7), 2026-12-11
+
+| | |
+|---|---|
+| **Shadows on the water** | The still water and the river ribbons sample the same sun shadow maps as the ground (`groundmat.js` exports `SUN_SHADOW_PARS` / `SUN_SHADOW_FNS`; `water3d.js` defines SUN_SHADOWS when shadows are on): trees, cliffs and the traveller shade the water (the Water Kit's `shade`). Shallow clear rivers already showed the bed's shadow; deep / murky water now shows it on the surface. `shots/s7/shade-before.jpg` / `shade-after.jpg`. |
+| **Water sound** | Water Kit `sound.js`: the falls roar (by flow, distance and drop), rivers murmur (wider = louder), the sea breaks within ~90 m; all quieter above ~25 m and gone by ~260 m over the ground. Starts with the first tap / key; Look tab **Water sound** On / Off (kept), `?sound=0`. `realmkit.waterSound.levels()` for tests. |
+| **Perched birds** | `trees.perchesNear(x, z, r)` (Tree Kit `crownPerches`): birds stand on the crown's crests, not inside the leaves. `shots/s7/perched-before.jpg` / `perched-after.jpg`. |
+| **Wet grass** | Biome Kit ground cover: wet = deeper, richer colour (not grey), blades 10 % lower, drops of water catching the light near the camera. `shots/s7/wet-before.jpg` / `wet-after.jpg` (different meadows: the spot finder picks from the live wildlife). |
+| **Sea colours** | The sea's three styles (cold / temperate / tropical) blend by the sea's warmth per vertex instead of switching at a temperature line per triangle (`surface.js` `seaT`, `nodebuild.js` wlook z), and every still-water style's colours are smooth varyings (were a flat per-triangle index). |
+| **Not fixed: harbour bands** | The staircase band at seed 1's Applehollow Haven (`shots/s7/harbour-high.jpg`) is NOT the bed and not the sea style: probed along a line, the harbour basin is the river (0.39–0.47 m over the sea, `realm.waterAt`) meeting the sea at 0; the edge where the river ribbon gives way to the sea follows the 16 m sea cells (`stillAt` per ribbon row / `W.sea`). Fix = sink the ribbon by a smooth distance to the sea instead of per cell — next water round. |
+| **Not reproduced: plants under harbour edges** | Seed 1's biggest harbour, walked from the middle to dry land and looked at from 22 m: no plant stands in drawn water (W2 draws still water from the ground pieces themselves, which removed the old basin / `waterAt` mismatch). |
+
+Tool: `node realmkit/tools/s7-shots.mjs` (harbour high / low, shade, falls + sound levels, wet) → `test-results/realmkit/s7/`; perched birds with `s3c-shots.mjs ONLY=perched`.
 
 ## How it is drawn
 

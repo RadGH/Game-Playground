@@ -57,7 +57,7 @@
     "swamp": {
       "label": "Swamp channel",
       "about": "Still brown-green water thick with duckweed and lilies, black mud, cattails and mossy slate.",
-      "water": { "shallow": "#5e6232", "deep": "#252a1a", "murk": 0.88, "milk": 0, "foam": 0.03, "flow": 0.15, "ripple": 0.08, "scum": 0.6 },
+      "water": { "shallow": "#5e6232", "deep": "#343c22", "murk": 0.88, "milk": 0, "foam": 0.03, "flow": 0.15, "ripple": 0.08, "scum": 0.6 },
       "bank": { "texture": "bank_mud", "surface": "mud", "color": "#4a4030", "width": 3, "wet": 1.5 },
       "bed": { "texture": "bank_mud", "color": "#3a3226" },
       "decor": [

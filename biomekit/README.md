@@ -372,7 +372,8 @@ so walking moves you past the plants):
   function on the plants and the ground; plants also gather in drifts;
 - the **ONE wind** (Tree Kit `owGrassLean`), plants bend away from the player (`update(cam, camera, player)`), snow
   buries them and drought straw-yellows them (the wind's `uTreeSnow`); thin stalks keep their shape far away (alpha is
-  lifted with the mip level); both faces of a card are lit the same.
+  lifted with the mip level); both faces of a card are lit the same. S7 (2026-12-11): wet (the wind's wetness) turns the
+  cover deeper and richer (more colour, never grey), 10 % lower, with drops of water catching the light near the camera.
 
 **Cost.** 8 wedges (one draw each); wedges outside the view are skipped (`update(cam, camera)`), so ~3–4 draws are
 drawn; 6 triangles a slot; one atlas; no shadows cast (received on Medium / High); `cover.warm(renderer, camera, scene)`

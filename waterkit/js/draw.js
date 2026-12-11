@@ -85,6 +85,18 @@ function riverParts(b, groundAt, step, chunk) {
       return { x, y: p.rest, z, water: [p.rest - groundAt(x, z), half - Math.abs(off), p.fx, p.fz], foam: foamAt(b, x, z, p.speed), uv: [c / (C - 1), r.s] };
     });
   });
+  // S7 falls: rows where the river pours over a drop (surface steeper than 0.5 m a metre) and a churning pool of foam
+  // at the foot for ~7 m downstream (the falling sheet itself is drawn by the shader from the surface's steepness)
+  const mid = (C - 1) >> 1, fallAt = [];
+  for (let i = 0; i < R; i++) {
+    const A = V[Math.max(0, i - 1)][mid], B = V[Math.min(R - 1, i + 1)][mid], l = Math.hypot(B.x - A.x, B.z - A.z) || 1;
+    if ((A.y - B.y) / l > 0.5) fallAt.push(rows[i].s);
+  }
+  if (fallAt.length) for (let i = 0; i < R; i++) {
+    let foot = 0;
+    for (const s0 of fallAt) { const ds = rows[i].s - s0; if (ds >= 0 && ds < 7) foot = Math.max(foot, 1 - ds / 7); }
+    if (foot > 0) V[i].forEach((v, c) => { if (Math.abs(across[c]) <= 1) v.foam = Math.max(v.foam, 0.95 * Math.sqrt(foot) * (1 - 0.6 * Math.abs(across[c]) ** 4)); });
+  }
   const cuts = [0];
   if (chunk > 0) { let next = chunk; for (let i = 1; i < R - 1; i++) if (rows[i].s >= next) { cuts.push(i); next = rows[i].s + chunk; } }
   cuts.push(R - 1);

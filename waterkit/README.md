@@ -1,7 +1,11 @@
 # Water Kit (`waterkit/`) — lakes, ponds, rivers, seas and puddles
 
-**Status:** round 1 (K9, 2026-12-04). One kind of water for every game: five kinds of water (river, lake, pond, sea,
-puddle), 21 styles (the Biome Kit's 7 river styles read as they are + 14 of its own), four shader styles switchable live
+**Status:** S7 polish (2026-12-11): **ice** (frozen lake, thin ice, drift ice, frozen puddle — you stand on solid ice),
+**waterfalls in the kit** (a river over a drop pours as a white sheet with a foam pool at its foot; the review page has a
+ledge and a Falls view), **the sound of water** (river murmur, falls roar, surf — made in code), **no black** (the dark
+styles lifted to coloured darks, a hue-keeping floor in the shader), the water takes the sun's shadow (Realm Kit too),
+and contact sheets of all 25 styles × 4 looks, near + far, desktop + phone (`shots/s7/`). Round 1 (K9, 2026-12-04). One kind of water for every game: five kinds of water (river, lake, pond, sea,
+puddle), 25 styles (the Biome Kit's 7 river styles read as they are + 18 of its own, 4 of them ice), four shader styles switchable live
 (Realistic, Cartoon, Pixel, Clear) with reflection (off / sky / mirror) and wave (calm / ripples / rolling) switches,
 rivers as one seamless ribbon each (a test walks every river for holes and steps), the questions a game asks (height, depth, "am I wading or swimming", which way the river pushes me),
 splashes and floating things, three quality tiers, and a review page. **In use:** the Biome Kit / Biome Styles rivers
@@ -9,10 +13,11 @@ splashes and floating things, three quality tiers, and a review page. **In use:*
 **Play:** http://localhost:8401/waterkit/ (dev; on a phone http://192.168.1.111:8401/waterkit/). Any water in a biome
 (2026-12-08): http://localhost:8401/biome-styles/?water=lake&view=shore (Water card: river, pond, lake, sea shore, puddles)
 or the Biome Kit page http://localhost:8401/biomekit/?water=sea&wview=shore
-**Next:** the owner looks at the styles and says which look right; then the other games (see "Adoption" below:
+**Next:** the owner looks at the S7 contact sheets (`shots/s7/sheet-desktop.jpg`, `sheet-phone.jpg`) and says which styles look right; then the other games (see "Adoption" below:
 Roverlands, Lodestar, Larkfield — none changed yet); Net Kit rivers drawn with it.
-**Parked:** screen-space reflections (the mirror is planar, one water level at a time); painted foam / caustic pictures (all maps are made in code for now, $0 spent); boats you can steer; water
-that flows over a waterfall drop; ice. See "Weak spots".
+**Parked:** screen-space reflections (the mirror is planar, one water level at a time); painted foam / caustic pictures
+(all maps are made in code, $0 spent — S7 kept it that way: no picture service for scenery); boats you can steer; a frozen
+river (rivers keep flowing in winter); ice that breaks under you. See "Weak spots".
 
 Owner (2026-12-04, job K9): one shared water kit for the four games that each had their own water (Larkfield,
 Oathwild, Roverlands, Lodestar), starting with the Biome Kit rivers.
@@ -43,6 +48,20 @@ position, depth, flow, swell, the style's colours and numbers (clarity, murk, fo
 | **The real sky** | the reflection is the caller's own sky colour in the reflected direction (Fresnel, Schlick 0.02) plus a sheen of it at every angle, so blue sky gives blue water |
 | **Depth colour, foam** | shallow → deep over the style's clarity; shore foam in a narrow band, surf bands on a sea, white caps far out on a swell, white water where the caller says (rapids, a waterfall's pool); the edge fades to nothing |
 | **Rain rings** (opt-in, Realm Kit W5 2026-12-10) | `#define WS_RAIN 1` before the chunk: it declares `uniform float uWsRain` (0 dry … 1 a downpour) and rings ripple out where the drops land (`shader.js` wkRing's sum: one drop per 0.4 m cell, two crossing sets), within ~140 m of the camera (a far pixel cannot hold them). Without the define nothing changes. Realm Kit sets it from its weather (`water.setRain`). |
+
+## S7 polish (2026-12-11)
+
+| | |
+|---|---|
+| **No black** (painter's rule) | Peat tarn deep `#1b120a` → `#46301c` (deep umber), swamp water → `#34401f`, marsh pool, murky pond, and the Biome Kit's swamp river (`#252a1a` → `#343c22`). `tests/s7.test.mjs`: every style colour has value ≥ 0.22, a dark one keeps colour (chroma ≥ 0.25). The shader floors the final colour at the style's own deep hue (~0.25 value), so far grazing water and the Cartoon / Pixel steps never fall to black (the first sheets showed black cold seas in Pixel). Pixel steps 9 → 12 colour levels, light 10 → 14. |
+| **Ice** | A new number `ice` 0..1 (in `uWkMode.w`: still one shader). 1 = solid ice: big plates (~6 m) with wandering cracks, finer cracks, clear blue ice between drifts of frost, snow along the shore; glossy, the sky faint in it. 0.42–0.5 = drift ice: round floes of mixed sizes with open leads, white rims, on a slow swell. Under 0.42 = thin ice: a clear skin growing from the shore with a ragged edge, frost flowers. Styles `frozen_lake` (lake, pond), `thin_ice` (pond, lake), `drift_ice` (sea), `frozen_puddle`. `styleFor(kind, biome, { frozen: true })` = the winter look of each kind (data `frozen`; rivers keep flowing). `inWater`: solid ice (≥ 0.5) is never wet / wading / swimming, `onIce` when standing on it; thin and drift ice act as water. Ice never rolls (`setWaves`), makes no sound, shows no rain rings. Lines fade with distance (no shimmer far off). |
+| **Falls** | Where a river surface is steeper than ~40° the shader draws a falling sheet: white strands streaming down the face (faster lower), the river's own colour between them, the sheet facing the way it falls (no grazing-sky glass panel). `draw.js` puts a pool of white water 7 m below every drop (rows steeper than 0.5 m a metre). Review page: a 2.4 m rock ledge across the head of the valley + the **Falls** view. |
+| **Sound** | `js/sound.js`: `createWaterSound()` — noise through filters (no files): murmur (a bubbling band), roar (deep rumble + hiss), surf (rising every ~7 s). `waterLevels(world, x, z, { falls })` → { murmur, roar, surf } for a listener (nearest flowing water by speed, the sea, a game's falls; ice silent). Starts on the first tap / key. Review page: Sound On / Off (`?sound=0`). Realm Kit: its falls roar by drop × flow, rivers murmur, the sea breaks, quieter higher up (Look tab "Water sound"). |
+| **Shadow** | `surface-glsl.js`: the caller's `shade` now darkens the body to 50 % (was 60 %); Realm Kit passes its sun shadow maps (trees, cliffs, the traveller shade the water). The kit's own material already took three.js shadows on Medium / High. |
+| **Contact sheets** | `node waterkit/tests/s7-sheets.mjs` → `shots/s7/sheet-desktop.jpg` (High), `sheet-phone.jpg` (Medium): every style × Realistic / Cartoon / Pixel / Clear × near / far, labelled, grouped by kind; 0 errors, no shader built after the page showed. |
+
+Frame time (`node waterkit/tests/s7-frames.mjs --tag before|after` → `test-results/s7/`): see the S7 line in the
+systems checklist / the report; the Water Kit page stays under 1 ms a frame on this PC.
 
 ## Shader styles and switches (owner 2026-12-04)
 
@@ -142,6 +161,7 @@ vertex])` — use `gridWater(grid)` to get shore distance and downhill flow from
 | `js/shader.js` | The water material (Standard / Lambert + one shader rewrite), the shared numbers `WK`, the ripple normal map made in code, `waterAttributes`. |
 | `js/draw.js` | `createWaterView`: one merged mesh per style, splashes, floating things, warm-up. |
 | `js/surface-glsl.js` | W2: the surface look as GLSL functions for a caller's own geometry and shader (hex-tiled ripples, flow, far roughness, the caller's sky). |
+| `js/sound.js` | S7: the sound of water (`createWaterSound`, `waterLevels`, `falloff`). |
 | `js/kit.js` | The door (everything above + `tickWater`, `waterRing`). |
 | `data/styles.json` | Lake / pond / sea / puddle styles and the per-biome tables. |
 | `index.html`, `css/waterkit.css`, `js/page.js` | The review page. |
@@ -156,6 +176,8 @@ vertex])` — use `gridWater(grid)` to get shore distance and downhill flow from
   rivers cut at 128 m) and fails on any hole, any point off the river's surface, or any step (the drawn surface
   jumping more than the river itself falls); Oathwild's drawn rivers agree with its swim grid within 10 cm on the play
   area (outside it, the map frame's source cascade is steeper than the 2 m grid can follow).
+- `node --test waterkit/tests/s7.test.mjs` — (S7) no near-black style colours; ice styles, the frozen look per kind, standing on ice, thin ice is water, ice never rolls; a foam pool below a drop and none upstream; sound levels by distance, the sea, falls, silent ice.
+- `node waterkit/tests/s7-sheets.mjs` — (S7) the contact sheets (above). `node waterkit/tests/s7-frames.mjs --tag …` — frame time on the Water Kit, Tree Kit and Realm Kit pages, desktop + phone-sized.
 - `node waterkit/tests/review-shots.mjs` — the review page on desktop + phone: every view, every style, rain, still
   water, a tap splash, each quality; 0 errors, no shader built after showing, frame times → `shots/frames/review.json`.
 - `node waterkit/tests/frames-biome-styles.mjs --tag before|after` — Biome Styles River view frame time.

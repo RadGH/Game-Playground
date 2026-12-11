@@ -77,7 +77,8 @@ export function createSurface(realm) {
   };
 
   // the sea's style: a cold sea where the coast is cold, a lagoon where it is hot (the fields' temperature at sea level)
-  const seaStyle = (x, z) => { const t = realm.fields?.tempAt ? realm.fields.tempAt(clamp(x, 0, realm.size), clamp(z, 0, realm.size), 0) : 0.5; return t < 0.3 ? 1 : t > 0.8 ? 2 : 0; };
+  const seaTemp = (x, z) => (realm.fields?.tempAt ? realm.fields.tempAt(clamp(x, 0, realm.size), clamp(z, 0, realm.size), 0) : 0.5);
+  const seaStyle = (x, z) => { const t = seaTemp(x, z); return t < 0.3 ? 1 : t > 0.8 ? 2 : 0; };
   const netOut = { road: 1e9, roadTier: '', trail: 1e9, town: 0 };
   const lakeIn = (x, z) => { const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null; const id = g.lake[j * g.n + i]; return id >= 0 ? water.lakes[id] : null; };
   return function surfaceAt(x, z, h, steep, out) {
@@ -89,17 +90,17 @@ export function createSurface(realm) {
     let bestW = -1; out.biome = 'meadow'; out.prov = P.prov[0];
     const patch = 0.5 + 0.5 * nz.fbm(x / 2600, z / 2600, 3);
     const jitter = 70 * nz.n2(x / 300, z / 300);
-    let water0 = -1e4, still = -1e4, stillStyle = 0;
+    let water0 = -1e4, still = -1e4, stillStyle = 0, seaT = -1;
     const Tk = realm.fields ? realm.fields.tempAt(x, z, h) : null;
     // water surfaces (the far view paints them; the Water Kit draws them near)
-    if (h < 0.5 && seaNear(x, z)) { water0 = still = 0; stillStyle = seaStyle(x, z); }
+    if (h < 0.5 && seaNear(x, z)) { water0 = still = 0; seaT = seaTemp(x, z); stillStyle = seaT < 0.3 ? 1 : seaT > 0.8 ? 2 : 0; }
     const lk = lakeNear(x, z);
     // (W1b: within 30 m under the level, was 12: lake beds are 2 m+ deep now and a steep shore cell drawn smoothly dips
     // further under the level just outside the lake's cells)
-    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 30)) { water0 = Math.max(water0, lk.level); if (lk.level > still) { still = lk.level; stillStyle = stillIndex(lk.style); } }
+    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 30)) { water0 = Math.max(water0, lk.level); if (lk.level > still) { still = lk.level; stillStyle = stillIndex(lk.style); seaT = -1; } }
     // a braided river spreads over most of its gravel bed: the bars stand out of it as islands
     if (nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * BRAID_WATER : nr.w + 1)) water0 = Math.max(water0, nr.s);
-    for (const oa of water.oases) if (Math.abs(x - oa.x) < oa.r * 1.8 && Math.abs(z - oa.z) < oa.r * 1.8 && oasisShore(oa, x, z) < 0) { water0 = Math.max(water0, oa.level); if (oa.level > still) { still = oa.level; stillStyle = stillIndex('tropical_lagoon'); } }
+    for (const oa of water.oases) if (Math.abs(x - oa.x) < oa.r * 1.8 && Math.abs(z - oa.z) < oa.r * 1.8 && oasisShore(oa, x, z) < 0) { water0 = Math.max(water0, oa.level); if (oa.level > still) { still = oa.level; stillStyle = stillIndex('tropical_lagoon'); seaT = -1; } }
     for (let k = 0; k < P.n; k++) {
       const pv = PROVINCES[P.prov[k]], pk = P.w[k];
       // the biome: by altitude band, then the special places
@@ -177,8 +178,8 @@ export function createSurface(realm) {
     out.water = water0;
     // W2: the still water alone (sea, lakes, oasis pools) and its style — what the ground pieces draw as water; rivers
     // are ribbons (js/water3d.js). out.water (any water) stays what the walker and the vehicles feel.
-    out.still = still; out.stillStyle = stillStyle;
+    out.still = still; out.stillStyle = stillStyle; out.seaT = seaT;     // S7: the sea's warmth here (its colours blend by it; -1 not sea)
     return out;
   };
 }
-export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, still: -1e4, stillStyle: 0, biome: '', prov: '', trees: 0, road: 1e9, trail: 1e9, town: 0, bare: 0 });
+export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, still: -1e4, stillStyle: 0, seaT: -1, biome: '', prov: '', trees: 0, road: 1e9, trail: 1e9, town: 0, bare: 0 });

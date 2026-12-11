@@ -74,13 +74,14 @@ const FRAG_COMMON = /* glsl */`
   uniform vec4 uWkB;   // foam (riffles folded in), shore foam, clarity m, caustics
   uniform vec4 uWkC;   // reflect, glow, waves m, wavelength m
   uniform float uWkDir;
-  uniform vec4 uWkMode;  // look (0 realistic, 1 cartoon, 2 pixel, 3 clear), reflections (0 off, 1 sky, 2 mirror), ripple ×, -
+  uniform vec4 uWkMode;  // look (0 realistic, 1 cartoon, 2 pixel, 3 clear), reflections (0 off, 1 sky, 2 mirror), ripple ×, ice 0..1 (S7)
   uniform sampler2D tWkMirror; uniform mat4 uWkMirrorMat; uniform float uWkMirrorY;
   uniform float uWkTime, uWkRain, uWkWind, uWkFlowOn, uWkShine, uWkSplashLive; uniform vec3 uWkSky; uniform vec4 uWkSplash[8];
   uniform sampler2D tWkN;
   float wkH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float wkNz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(wkH(i), wkH(i + vec2(1.0, 0.0)), f.x), mix(wkH(i + vec2(0.0, 1.0)), wkH(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float wkNa0(vec2 p) { return wkNz(p * 0.35); }
   vec2 wkSlope(vec2 uv) { vec3 n = texture2D(tWkN, uv).xyz * 2.0 - 1.0; return n.xy / max(0.3, n.z); }
   ${WAVE_GLSL}
   // a ring of rain: one drop per 0.4 m cell, each at its own moment; returns (slope x, slope z, brightness)
@@ -94,6 +95,22 @@ const FRAG_COMMON = /* glsl */`
     float e = (r - R) * 24.0; float ring = exp(-e * e) * (1.0 - ph);
     return vec3(r > 1e-4 ? d / r * ring * 0.9 : vec2(0.0), ring);
   }
+  // S7 ice: plates of ice as a Voronoi pattern (cells ~2.2 m): (distance to the nearest crack in cell units, the cell's
+  // own random number, the distance to its middle)
+  vec3 wkIceCells(vec2 p) {
+    vec2 c0 = floor(p), mo = vec2(0.0), mc = vec2(0.0); float md = 9.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec2 c = c0 + vec2(float(i), float(j)), o = c + 0.15 + 0.7 * vec2(wkH(c), wkH(c + 17.3)), d = o - p; float dd = dot(d, d);
+      if (dd < md) { md = dd; mo = o; mc = c; }
+    }
+    float e = 9.0;
+    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+      vec2 c = c0 + vec2(float(i), float(j)); if (c == mc) continue;
+      vec2 o = c + 0.15 + 0.7 * vec2(wkH(c), wkH(c + 17.3));
+      e = min(e, dot(0.5 * (mo + o) - p, normalize(o - mo)));
+    }
+    return vec3(e, wkH(mc + 5.1), sqrt(md));
+  }
   #if WK_Q >= 1
   float wkCaustic(vec2 p, float t) {
     vec2 w = p + 0.45 * vec2(sin(p.y * 1.7 + t), cos(p.x * 1.9 - t * 0.8));
@@ -103,6 +120,11 @@ const FRAG_COMMON = /* glsl */`
   #endif`;
 
 const FRAG_MAIN = /* glsl */`
+  // S7 falls: how steep this piece of surface is (from the drawn triangle itself, in uniform control flow): a river
+  // pouring over a drop draws as a falling sheet below
+  vec3 wkFN = normalize(cross(dFdx(vWkP), dFdy(vWkP)));
+  if (dot(wkFN, cameraPosition - vWkP) < 0.0) wkFN = -wkFN;
+  float wkFallK = length(vWk.zw) > 0.01 ? smoothstep(0.22, 0.42, 1.0 - abs(wkFN.y)) : 0.0;
   float wkLook = uWkMode.x;
   bool wkToon = abs(wkLook - 1.0) < 0.5, wkPix = abs(wkLook - 2.0) < 0.5, wkClear = abs(wkLook - 3.0) < 0.5;
   vec3 wkP = vWkP; float wkT = uWkTime;
@@ -142,7 +164,42 @@ const FRAG_MAIN = /* glsl */`
     if (r > 1e-3) wkS += d / r * ring * 0.6;
     wkRingB += ring * 0.7;
   }
+  // S7 ice (style.ice 0..1 in uWkMode.w): 1 = solid ice — big plates (~6 m) with wandering cracks, finer cracks, clear
+  // blue-green ice between drifts of white frost, snow drifted on the shore. 0.42..0.5 = drift ice: irregular floes
+  // (~5 m) on open water with leads between, white broken rims. Under 0.42 = thin ice: a clear skin growing out from
+  // the shore with a ragged edge, frost flowers, a few cracks. Lines fade out with distance (no shimmer far away).
+  float wkIce = uWkMode.w, wkPlate = 0.0, wkCrack = 0.0, wkFrost = 0.0, wkSnow = 0.0, wkRim = 0.0;
+  if (wkIce > 0.001) {
+    vec2 ip = wkP.xz;
+    vec2 iw = ip + 1.6 * vec2(wkNz(ip * 0.21), wkNz(ip * 0.21 + 5.2));               // wandering, never straight
+    float cs = wkIce >= 0.5 && wkIce < 0.99 ? 5.0 : 6.0;
+    vec3 ic = wkIceCells(iw / cs), ic2 = wkIceCells(iw / 1.7 + 3.7);
+    float fw1 = fwidth(iw.x / cs) + fwidth(iw.y / cs), fw2 = fwidth(iw.x / 1.7) + fwidth(iw.y / 1.7);
+    float near1 = 1.0 - smoothstep(0.08, 0.35, fw1), near2 = 1.0 - smoothstep(0.06, 0.25, fw2);
+    wkFrost = smoothstep(0.42, 0.72, wkNz(ip * 0.16) * 0.6 + wkNz(ip * 0.7) * 0.3 + wkNz(ip * 3.1) * 0.1);
+    float line1 = 1.0 - smoothstep(0.0, 0.008 + fw1 * 0.7, ic.x), line2 = 1.0 - smoothstep(0.0, 0.016 + fw2, ic2.x);
+    if (wkIce >= 0.99) {
+      wkPlate = 1.0;
+      wkCrack = line1 * near1 * 0.55 * (1.0 - smoothstep(0.02, 0.1, fw1)) + line2 * near2 * smoothstep(0.5, 0.75, wkNz(ip * 0.33 + 9.1)) * 0.35;
+      wkSnow = 1.0 - smoothstep(0.25, 2.4, vWk.y + (wkFrost - 0.5) * 1.8);
+    } else if (wkIce >= 0.42) {
+      float lead = smoothstep(0.3, 0.5, wkNz(ip * 0.035) * 0.75 + wkNz(ip * 0.11) * 0.25);   // wide open leads between fields of floes
+      // round-ish floes (pancakes) of mixed sizes, one per cell, packed tighter where the field is dense
+      float r = mix(0.3, 0.62, lead) * (0.75 + 0.35 * fract(ic.y * 7.3));
+      wkPlate = step(ic.y, wkIce * 1.8) * (1.0 - smoothstep(r - 0.03 - fw1, r, ic.z)) * step(0.1, lead);
+      wkRim = wkPlate * smoothstep(r - 0.12 - fw1, r - 0.02, ic.z);
+      wkCrack = wkPlate * line2 * near2 * 0.4;
+      wkFrost *= 0.8;
+    } else {
+      wkPlate = 1.0 - smoothstep(-0.3, 0.3, vWk.y - 4.0 - (wkNz(ip * 0.4) - 0.5) * 5.0);
+      wkCrack = wkPlate * line2 * near2 * smoothstep(0.55, 0.8, wkNz(ip * 0.3 + 2.0)) * 0.6;
+      wkRim = wkPlate * (1.0 - smoothstep(0.0, 0.25, 1.0 - wkPlate)) * 0.0;
+      wkFrost = wkFrost * 0.55 + 0.45 * smoothstep(0.82, 0.95, wkNz(ip * 1.9));            // frost flowers
+    }
+    wkS *= 1.0 - wkPlate * 0.97; wkRingB *= 1.0 - wkPlate;
+  }
   vec3 wkN3 = normalize(vec3(-wkS.x, 1.0, -wkS.y));
+  wkN3 = normalize(mix(wkN3, wkFN, wkFallK));                     // a falling sheet faces the way it falls (no grazing sky on it)
   // foam: the white line at the shore (surf lines rolling in on a sea), river white water in fast shallow stretches
   // (streaks smeared along the flow), round rocks and fords (aFoam), and white caps on wave crests
   #if WK_Q >= 1
@@ -175,6 +232,20 @@ const FRAG_MAIN = /* glsl */`
     // pale flow lines on the darker water: the river visibly moving even where it is not white
     wkCol *= 0.94 + 0.14 * smoothstep(0.45, 0.75, streak) * fast;
   }
+  // S7 falls: where a river pours over a drop (the surface steeper than ~40°), white strands falling down the face,
+  // faster the further they fall, the river's own green-blue showing between them; the foam pool at the foot comes
+  // from the mesh (draw.js: aFoam below a drop)
+  float wkFall = wkFallK;
+  {
+    if (wkFall > 0.0) {
+      vec2 fd = normalize(vWk.zw);
+      float ac = dot(vWkP.xz, vec2(-fd.y, fd.x)), ft = wkT * (0.25 + 0.75 * uWkFlowOn);
+      float st1 = wkNz(vec2(ac * 3.2, vWkP.y * 0.8 + ft * 3.4)), st2 = wkNz(vec2(ac * 8.5 + 4.0, vWkP.y * 2.1 + ft * 6.0));
+      float sheet = smoothstep(0.36, 0.72, st1 * 0.6 + st2 * 0.4);
+      wkCol = mix(wkCol, mix(uWkShallow, uWkDeep, 0.55), wkFall * 0.85);       // the river's own colour pouring over (never grey glass)
+      wkFoam = max(wkFoam, mix(0.12, 1.0, sheet) * wkFall);
+    }
+  }
   wkFoam = max(wkFoam, vWkFoam * smoothstep(0.32, 0.62, wkNn + vWkFoam * 0.2));
   wkFoam = clamp(wkFoam * (1.0 + 0.4 * uWkShine), 0.0, 1.0);
   // scum and duckweed: in still, slack water, more of it toward the banks
@@ -195,18 +266,33 @@ const FRAG_MAIN = /* glsl */`
   }
   #endif
   wkCol = mix(wkCol, wkCol * 1.12 + 0.035, clamp(wkRingB, 0.0, 1.0) * 0.6);
+  if (wkIce > 0.001) {
+    // ice: the style's pale blue-white, deeper blue where the ice is clear over deep water, frost and cracks white,
+    // snow on the shore; no foam or scum on it (a drift plate's broken rim is white)
+    // clear ice shows the water's own colour under it (deeper = bluer); frost and snow are white with a blue cast
+    vec3 clearIce = mix(mix(uWkShallow, uWkDeep, 0.45 + 0.45 * wkDeepK), wkCol, wkIce < 0.42 ? 0.5 : 0.0) * 1.08 + 0.03;
+    vec3 frostCol = uWkShallow * 0.25 + vec3(0.72, 0.8, 0.84);
+    float frostK = wkIce >= 0.99 ? 0.65 * wkFrost : wkIce >= 0.42 ? 0.55 + 0.45 * wkFrost : 0.7 * wkFrost;   // floes: snow on top
+    vec3 iceCol = mix(clearIce, frostCol, frostK);
+    iceCol = mix(iceCol, vec3(0.93, 0.96, 0.99), clamp(wkCrack + wkRim, 0.0, 1.0) * 0.8);
+    iceCol = mix(iceCol, vec3(0.95, 0.97, 1.0), clamp(wkSnow, 0.0, 1.0));
+    wkCol = mix(wkCol, iceCol, wkPlate);
+    wkFoam *= 1.0 - wkPlate; wkScum *= 1.0 - wkPlate;
+  }
   // cartoon / pixel: hard-edged foam with a darker outline round it
   float wkLine = 0.0;
   if (wkToon || wkPix) { float f = wkFoam; wkFoam = step(0.5, f); wkLine = wkToon ? step(0.36, f) * (1.0 - wkFoam) : 0.0; wkScum = step(0.45, wkScum) * 0.9; }
   wkCol = mix(wkCol, uWkDeep * 0.55, wkLine * 0.8);
   wkCol = mix(wkCol, vec3(0.9, 0.94, 0.95), wkFoam);
-  if (wkPix) wkCol = floor(wkCol * 9.0 + 0.5) / 9.0;
+  if (wkPix) wkCol = max(floor(wkCol * 12.0 + 0.5) / 12.0, uWkDeep);
   diffuseColor.rgb = wkCol;
   // see-through: cloudy water hides the bed, deep water darkens, the very edge fades to nothing (no hard line on the bank)
   float wkA = mix(0.55, 0.96, uWkA.x);   // even clear water tints the bed it shows
   wkA = mix(wkA, 1.0, wkDeepK * (0.3 + 0.55 * uWkA.x));
   wkA = max(wkA, uWkA.y * 0.82);
   wkA *= smoothstep(-0.01, 0.08 + 0.12 * (1.0 - uWkA.x), wkDep);
+  wkA = max(wkA, 0.97 * wkFall);
+  if (wkIce > 0.001) wkA = mix(wkA, (wkIce >= 0.42 ? 0.96 : 0.8) * smoothstep(-0.01, 0.05, wkDep), wkPlate);
   if (wkClear) wkA *= 0.42;
   if (wkPix) wkA = floor(wkA * 4.0 + 0.5) / 4.0;
   wkA = max(wkA, max(max(wkFoam, wkLine), wkScum * 0.95) * smoothstep(-0.02, 0.03, wkDep));
@@ -215,14 +301,15 @@ const FRAG_MAIN = /* glsl */`
 const FRAG_NORMAL = /* glsl */`
   normal = normalize((viewMatrix * vec4(wkN3, 0.0)).xyz);`;
 const FRAG_ROUGH = /* glsl */`
-  roughnessFactor = mix(wkLook < 0.5 ? 0.035 : 0.08, 0.6, max(wkFoam, wkScum));   // Realistic: a sharp sun`;
+  roughnessFactor = mix(wkLook < 0.5 ? 0.035 : 0.08, 0.6, max(wkFoam, wkScum));   // Realistic: a sharp sun
+  roughnessFactor = mix(roughnessFactor, 0.18 + 0.35 * smoothstep(0.5, 0.9, wkFrost) + 0.5 * wkSnow, wkPlate);   // S7 ice: glossy, frost and snow matte`;
 const FRAG_OPAQUE = /* glsl */`
   {
     // the sky in the water: more of it the flatter you look across (Fresnel), none on foam or scum
     vec3 wkV = normalize(vViewPosition);
     float wkFr = 0.02 + 0.98 * pow(1.0 - clamp(dot(normal, wkV), 0.0, 1.0), 5.0);
     if (wkToon || wkPix) wkFr = step(0.25, wkFr) * 0.6 + step(0.6, wkFr) * 0.4;
-    float wkR = uWkMode.y < 0.5 ? 0.0 : clamp(uWkC.x + uWkShine * 0.3, 0.0, 1.0) * wkFr * (1.0 - wkFoam) * (1.0 - wkScum) * (wkClear ? 0.6 : 1.0);
+    float wkR = uWkMode.y < 0.5 ? 0.0 : clamp(uWkC.x + uWkShine * 0.3, 0.0, 1.0) * wkFr * (1.0 - wkFoam) * (1.0 - wkScum) * (wkClear ? 0.6 : 1.0) * (1.0 - wkPlate * (0.55 + 0.45 * wkSnow));
     vec3 wkRef = uWkSky;
     // the mirror: a second picture, upside down at one water level (only the water at that level shows it)
     if (uWkMode.y > 1.5 && abs(vWkP.y - uWkMirrorY) < 0.6) {
@@ -243,7 +330,11 @@ const FRAG_OPAQUE = /* glsl */`
       float sp = step(0.86, wkNz(wkP.xz * 1.7 + vec2(wkT * 0.3, -wkT * 0.2))) * step(0.72, wkNz(wkP.xz * 4.3 - wkT * 0.5)) * (1.0 - wkFoam);
       outgoingLight = mix(outgoingLight, vec3(1.0), sp * 0.85);
     }
-    if (wkPix) outgoingLight = floor(outgoingLight * 10.0 + 0.5) / 10.0;
+    // painter's rule (S7): the darkest water is still its own deep colour, never black (far grazing water in the
+    // cartoon / pixel steps and cold seas fell to black on the contact sheets)
+    vec3 wkFloor = uWkDeep / max(max(uWkDeep.r, max(uWkDeep.g, uWkDeep.b)), 1e-3) * 0.05;   // the deep colour's hue at ~0.25 value (linear 0.05)
+    outgoingLight = max(outgoingLight, wkFloor);
+    if (wkPix) outgoingLight = max(floor(outgoingLight * 14.0 + 0.5) / 14.0, wkFloor);
     diffuseColor.a = max(diffuseColor.a, wkR * smoothstep(-0.01, 0.06, wkDep));
   }`;
 
@@ -294,7 +385,7 @@ export function waterMaterial(look, { quality = 'medium', dir = 0.6, style: look
     uWkB: { value: new THREE.Vector4(foamK, look.shoreFoam, Math.max(0.1, look.clarity), look.caustics) },
     uWkC: { value: new THREE.Vector4(look.reflect, look.glow, look.waves, look.wavelength) },
     uWkDir: { value: dir }, tWkN: { value: rippleNormals() },
-    uWkMode: { value: new THREE.Vector4(LOOKS.indexOf(look0), REFLECTIONS.indexOf(refl0), 1, 0) },
+    uWkMode: { value: new THREE.Vector4(LOOKS.indexOf(look0), REFLECTIONS.indexOf(refl0), 1, look.ice || 0) },   // w = ice (S7)
   };
   // depthWrite: where two bodies overlap (a stream joining a river, a river mouth in the sea, two chunks of one river)
   // only the nearer surface draws — never a doubled, darker patch or a visible square

@@ -1,5 +1,5 @@
 {
-  "_about": "Water Kit STYLES (README 'Styles'): how a body of still or open water looks. River styles are NOT here: they are the Biome Kit's (biomekit/data/rivers.json, K8) and the kit reads them as they are. Every style, river or not, comes out of styles.js as the same numbers: `shallow` / `deep` = the colour at the edge and in deep water (sRGB hex), `murk` 0..1 = how cloudy (0 = see the bed, 1 = nothing), `milk` 0..1 = glacial rock flour (pale, opaque blue), `foam` 0..1 = white water (rivers: over stones and riffles; seas: breaking waves), `shoreFoam` 0..1 = the white line where water meets land, `flow` = surface speed m/s (0 for still water), `ripple` 0..1 = how choppy the small ripples are, `scum` 0..1 = duckweed and scum in slack water, `waves` = wave height in metres (half the trough-to-crest), `wavelength` = metres between crests of the biggest wave, `clarity` = metres of water before it shows its deep colour, `reflect` 0..1 = how much of the sky it mirrors at a low angle, `caustics` 0..1 = the dancing light on a shallow bed (High quality only), `glow` 0..1 = fantasy water that lights itself (its shallow colour). Lava is NOT water: it has no style here. `kinds` = which kinds of water each style suits (lake, pond, sea, puddle, river). `biomes`: per kind, which style each Biome Kit biome wears (anything not listed: that kind's `default`).",
+  "_about": "Water Kit STYLES (README 'Styles'): how a body of still or open water looks. River styles are NOT here: they are the Biome Kit's (biomekit/data/rivers.json, K8) and the kit reads them as they are. Every style, river or not, comes out of styles.js as the same numbers: `shallow` / `deep` = the colour at the edge and in deep water (sRGB hex), `murk` 0..1 = how cloudy (0 = see the bed, 1 = nothing), `milk` 0..1 = glacial rock flour (pale, opaque blue), `foam` 0..1 = white water (rivers: over stones and riffles; seas: breaking waves), `shoreFoam` 0..1 = the white line where water meets land, `flow` = surface speed m/s (0 for still water), `ripple` 0..1 = how choppy the small ripples are, `scum` 0..1 = duckweed and scum in slack water, `waves` = wave height in metres (half the trough-to-crest), `wavelength` = metres between crests of the biggest wave, `clarity` = metres of water before it shows its deep colour, `reflect` 0..1 = how much of the sky it mirrors at a low angle, `caustics` 0..1 = the dancing light on a shallow bed (High quality only), `glow` 0..1 = fantasy water that lights itself (its shallow colour), `ice` 0..1 = frozen (1 solid ice you stand on; under 0.5 a skin or plates of ice on water that still acts as water). Lava is NOT water: it has no style here. `kinds` = which kinds of water each style suits (lake, pond, sea, puddle, river). `biomes`: per kind, which style each Biome Kit biome wears (anything not listed: that kind's `default`).",
   "styles": {
     "clear_lake": {
       "label": "Clear mountain lake", "kinds": ["lake", "pond"],
@@ -21,8 +21,8 @@
     },
     "peat_tarn": {
       "label": "Peat tarn", "kinds": ["lake", "pond"],
-      "about": "A dark moorland pool stained tea-brown by peat: black in the middle, amber at the edge, a hard mirror of the sky.",
-      "shallow": "#8a6238", "deep": "#1b120a", "murk": 0.9, "milk": 0, "foam": 0.04, "shoreFoam": 0.15, "flow": 0, "ripple": 0.3, "scum": 0,
+      "about": "A dark moorland pool stained tea-brown by peat: deep umber in the middle, amber at the edge, a hard mirror of the sky.",
+      "shallow": "#8a6238", "deep": "#46301c", "murk": 0.9, "milk": 0, "foam": 0.04, "shoreFoam": 0.15, "flow": 0, "ripple": 0.3, "scum": 0,
       "waves": 0.02, "wavelength": 4, "clarity": 0.5, "reflect": 0.85, "caustics": 0, "glow": 0
     },
     "garden_pond": {
@@ -34,19 +34,19 @@
     "murky_pond": {
       "label": "Murky pond", "kinds": ["pond", "lake"],
       "about": "A muddy farm or village pond: olive-brown, you cannot see the bottom, scum along the banks.",
-      "shallow": "#80784a", "deep": "#38361f", "murk": 0.86, "milk": 0, "foam": 0, "shoreFoam": 0.1, "flow": 0, "ripple": 0.15, "scum": 0.4,
+      "shallow": "#80784a", "deep": "#423f24", "murk": 0.86, "milk": 0, "foam": 0, "shoreFoam": 0.1, "flow": 0, "ripple": 0.15, "scum": 0.4,
       "waves": 0, "wavelength": 3, "clarity": 0.6, "reflect": 0.55, "caustics": 0, "glow": 0
     },
     "swamp_water": {
       "label": "Swamp water", "kinds": ["pond", "lake"],
-      "about": "Still black-green water under a skin of duckweed and scum; nothing moves but the rain.",
-      "shallow": "#5a5e2c", "deep": "#1d2214", "murk": 0.94, "milk": 0, "foam": 0, "shoreFoam": 0.05, "flow": 0, "ripple": 0.06, "scum": 0.72,
+      "about": "Still deep olive-green water under a skin of duckweed and scum; nothing moves but the rain.",
+      "shallow": "#5a5e2c", "deep": "#34401f", "murk": 0.94, "milk": 0, "foam": 0, "shoreFoam": 0.05, "flow": 0, "ripple": 0.06, "scum": 0.72,
       "waves": 0, "wavelength": 3, "clarity": 0.4, "reflect": 0.45, "caustics": 0, "glow": 0
     },
     "marsh_pool": {
       "label": "Marsh pool", "kinds": ["pond"],
       "about": "Shallow reedy pools in a marsh: brown-green, a little scum, quiet ripples.",
-      "shallow": "#70784e", "deep": "#2c3624", "murk": 0.75, "milk": 0, "foam": 0, "shoreFoam": 0.12, "flow": 0, "ripple": 0.15, "scum": 0.25,
+      "shallow": "#70784e", "deep": "#36442a", "murk": 0.75, "milk": 0, "foam": 0, "shoreFoam": 0.12, "flow": 0, "ripple": 0.15, "scum": 0.25,
       "waves": 0, "wavelength": 3, "clarity": 0.7, "reflect": 0.55, "caustics": 0, "glow": 0
     },
     "spirit_pool": {
@@ -84,8 +84,33 @@
       "about": "Rainwater on stone or sand: see-through, a bright patch of sky.",
       "shallow": "#9aa6a4", "deep": "#58636a", "murk": 0.2, "milk": 0, "foam": 0, "shoreFoam": 0, "flow": 0, "ripple": 0.1, "scum": 0,
       "waves": 0, "wavelength": 2, "clarity": 0.3, "reflect": 0.95, "caustics": 0, "glow": 0
+    },
+    "frozen_lake": {
+      "label": "Frozen lake", "kinds": ["lake", "pond"],
+      "about": "Winter: solid blue-white ice you can walk on, cracked into big plates, frost and drifted snow along the shore.",
+      "shallow": "#c4e2ec", "deep": "#4f8fb3", "murk": 0.35, "milk": 0, "foam": 0, "shoreFoam": 0, "flow": 0, "ripple": 0, "scum": 0,
+      "waves": 0, "wavelength": 3, "clarity": 3, "reflect": 0.45, "caustics": 0, "glow": 0, "ice": 1
+    },
+    "thin_ice": {
+      "label": "Thin ice", "kinds": ["pond", "lake"],
+      "about": "The first cold night: a clear skin of new ice over deep blue water, frost flowers on it, open water still in the middle.",
+      "shallow": "#a9d2dc", "deep": "#2f5f80", "murk": 0.15, "milk": 0, "foam": 0, "shoreFoam": 0.1, "flow": 0, "ripple": 0.2, "scum": 0,
+      "waves": 0, "wavelength": 3, "clarity": 3, "reflect": 0.6, "caustics": 0.2, "glow": 0, "ice": 0.4
+    },
+    "drift_ice": {
+      "label": "Drift ice", "kinds": ["sea"],
+      "about": "A cold sea with broken plates of ice drifting on a slow swell, white along their edges.",
+      "shallow": "#7fa4ac", "deep": "#24465e", "murk": 0.45, "milk": 0, "foam": 0.3, "shoreFoam": 0.6, "flow": 0, "ripple": 0.4, "scum": 0,
+      "waves": 0.12, "wavelength": 18, "clarity": 1.8, "reflect": 0.7, "caustics": 0, "glow": 0, "ice": 0.45
+    },
+    "frozen_puddle": {
+      "label": "Frozen puddle", "kinds": ["puddle"],
+      "about": "A puddle frozen white and cloudy, cracked where a boot went through it.",
+      "shallow": "#dfe8ea", "deep": "#a4b6bd", "murk": 0.6, "milk": 0, "foam": 0, "shoreFoam": 0, "flow": 0, "ripple": 0, "scum": 0,
+      "waves": 0, "wavelength": 2, "clarity": 0.2, "reflect": 0.5, "caustics": 0, "glow": 0, "ice": 1
     }
   },
+  "frozen": { "_about": "styleFor(kind, biome, { frozen: true }): the winter look of each kind (rivers keep flowing).", "lake": "frozen_lake", "pond": "frozen_lake", "sea": "drift_ice", "puddle": "frozen_puddle" },
   "biomes": {
     "lake": {
       "default": "lowland_lake",

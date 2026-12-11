@@ -11,6 +11,7 @@ import { createInput } from './input.js';
 import { nameFeatures, FEATURE_KINDS, FEATURE_PLURAL } from './features.js';
 import { PROVINCES } from './provinces.js';
 import { createWater } from './water3d.js';
+import { createWaterSound, falloff } from '../../waterkit/js/sound.js';
 import { createTrees } from './trees3d.js';
 import { createChop } from './chop.js';
 import { createTreeEdits } from '../../treekit/js/edits.js';
@@ -117,6 +118,24 @@ sky.setTime(hours, { haze, day });
 const shadows = createShadows({ THREE, renderer, scene, sky, look, realm, quality, coarse, force: params.get('shadows') === '1' ? true : params.get('shadows') === '0' ? false : null });
 // W2: the water — still water drawn by the ground pieces themselves, river ribbons, waterfalls (js/water3d.js)
 const water = createWater({ THREE, scene, realm, quality, look });
+// S7: the sound of the water (Water Kit sound.js): the falls roar, rivers murmur, the sea breaks — near the camera, quieter
+// higher up; starts with the first tap or key (browsers allow sound only then); the Look tab's Water sound switch
+const waterSound = createWaterSound({ volume: 0.5 });
+let soundOn = params.get('sound') !== '0' && store.get('sound', '1') !== '0';
+const startSound = () => { if (soundOn && !waterSound.on) waterSound.start(); };
+addEventListener('pointerdown', startSound); addEventListener('keydown', startSound);
+function waterSoundLevels(P) {
+  const above = P.y - Math.max(0, realm.groundAt(P.x, P.z)), hk = falloff(above, 25, 260);
+  let roar = 0, murmur = 0, surf = 0;
+  for (const F of water.falls) roar = Math.max(roar, F.strength * falloff(Math.hypot(F.foot[0] - P.x, F.foot[2] - P.z, F.foot[1] - P.y), 10 + F.h * 0.4, 120 + F.h * 4));
+  const nr = realm.water.near(P.x, P.z);
+  if (nr?.wet) murmur = Math.min(1, 0.35 + nr.w / 120) * falloff(Math.max(0, nr.d - nr.w / 2), 4, 70);
+  const W = realm.world, ci = Math.floor(P.x / W.cell), cj = Math.floor(P.z / W.cell), R = Math.ceil(90 / W.cell);
+  let sd = 1e9; for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const i = ci + a, j = cj + b; if (i < 0 || j < 0 || i >= W.N || j >= W.N || !W.sea[j * W.N + i]) continue; sd = Math.min(sd, Math.hypot(a, b) * W.cell); }
+  if (sd < 1e9) surf = 0.8 * falloff(sd, 12, 90);
+  return { roar: roar * hk, murmur: murmur * hk, surf: surf * hk };
+}
+waterSound.levelsAt = waterSoundLevels;
 const ground = createGround({ THREE, scene, realm, pool, look, quality, water });
 shadows.setGround?.(ground);
 tmark('look');
@@ -414,6 +433,11 @@ $('#wx').addEventListener('click', e => { const b = e.target.closest('[data-wx]'
 $('#cloudq').addEventListener('click', e => { const b = e.target.closest('[data-cq]'); if (!b) return; cloudQ = b.dataset.cq; clouds.setQuality(cloudQ); sky.setCirrus(cloudQ === 'low' ? 0 : 0.35); store.set('clouds', cloudQ); segOn('#cloudq', 'data-cq', cloudQ); });
 $('#haze').value = haze; $('#haze-out').textContent = haze.toFixed(1) + '×';
 $('#haze').addEventListener('input', e => { haze = +e.target.value; $('#haze-out').textContent = haze.toFixed(1) + '×'; weather.setHaze(haze); store.set('haze', haze); });
+// S7: the Water sound switch
+for (const b of document.querySelectorAll('[data-wsound]')) {
+  b.classList.toggle('on', (b.dataset.wsound === '1') === soundOn);
+  b.addEventListener('click', () => { soundOn = b.dataset.wsound === '1'; store.set('sound', b.dataset.wsound); if (soundOn) waterSound.start(); else waterSound.stop(); for (const o of document.querySelectorAll('[data-wsound]')) o.classList.toggle('on', o === b); });
+}
 // S3c: the Wildlife switch
 for (const b of document.querySelectorAll('[data-fauna]')) {
   b.classList.toggle('on', (b.dataset.fauna === '1') === !!wildlife?.on);
@@ -463,6 +487,7 @@ function frame(t) {
   look.update(camera, sky.env);
   timed('ground', () => ground.update(camera));
   water.update(camera, t / 1000);
+  if (waterSound.on && frameN % 6 === 0) waterSound.set(waterSoundLevels(camera.position));
   wind.update(dt);
   timed('trees', () => trees.update(camera, dt, sky.env));
   timed('detail', () => detail?.update(camera, hero && ctl.mode === 'walk' ? hero.group.position : null));
@@ -531,4 +556,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

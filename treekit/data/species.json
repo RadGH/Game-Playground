@@ -200,6 +200,17 @@
       "crown": { "radius": 3.8, "tiers": 6 },
       "leaves": { "picture": "spruce", "tint": [1, 1, 1], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
+    "krummholz": {
+      "label": "Krummholz",
+      "form": "tiers",
+      "size": { "height": 4.2, "age": 1 },
+      "trunk": { "radius": 0.26, "topRadius": 0.07, "flare": 0.7, "twist": 0.5, "flutes": 0.08, "lean": 0.42, "bend": 0.04, "crownStart": 0.06 },
+      "roots": { "count": 0, "reach": 2.2, "thickness": 0.4, "rise": 0.5 },
+      "bark": { "picture": "pine", "tint": [1.2, 0.98, 0.82], "bands": false },
+      "wind": { "stiffness": 0.85, "sway": 0.25, "flutter": 0.6 },
+      "crown": { "radius": 2.3, "tiers": 4 },
+      "leaves": { "picture": "spruce", "tint": [0.92, 1, 0.94], "tuftSize": 1.1, "tuftCount": 1, "vary": 0.35 }
+    },
     "larch": {
       "label": "Larch",
       "form": "tiers",

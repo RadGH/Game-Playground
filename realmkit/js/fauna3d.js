@@ -69,8 +69,9 @@ export async function createWildlife({ THREE, scene, renderer, realm, quality = 
   // ------------------------------------------------------------ helpers
   const perchesNear = (x, z, r) => {
     if (!trees) return [];
-    // on the crown's top (the Fauna Kit's perches sit at 80–92 % of the height, a little out from the trunk: inside these
-    // big Tree Kit crowns, where a perched bird can't be seen)
+    // S7: on top of the leaves, where the Tree Kit measures each crown's crests (trees.perchesNear) — the old rule (98.5 %
+    // of the height by the trunk) sat birds INSIDE the big crowns (the tufts reach 5–15 % above a tree's height)
+    if (trees.perchesNear) return trees.perchesNear(x, z, r, { per: 2, max: 40 });
     const near = trees.near(x, z, r).filter(t => !t.soft && t.h > 5).slice(0, 40);
     let k = Math.round(x * 7 + z * 13) >>> 0; const rnd = () => ((k = (Math.imul(k, 1664525) + 1013904223) >>> 0) / 4294967296);
     return near.map(t => { const a = rnd() * 6.283, d = rnd() * Math.min(1.2, t.h * 0.05); return { x: t.x + Math.cos(a) * d, y: (t.y ?? ground(t.x, t.z)) + t.h * 0.985, z: t.z + Math.sin(a) * d }; });

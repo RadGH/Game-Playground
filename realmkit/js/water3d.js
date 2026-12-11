@@ -24,7 +24,7 @@
 //   water.update(camera, t)           every frame (a few uniforms; nothing is ever rebuilt)
 //   water.stats()                     { ribbons, ribbonVerts, falls, buildMs }
 import { BRAID_WATER } from './surface.js';
-import { AIR_GLSL, SKY_GLSL } from './groundmat.js';
+import { AIR_GLSL, SKY_GLSL, SUN_SHADOW_PARS, SUN_SHADOW_FNS } from './groundmat.js';
 import { STILL_STYLES } from './waterlook.js';
 import { waterStyle } from '../../waterkit/js/styles.js';
 import { WATER_SURFACE_GLSL, rippleNormals, rippleVariance } from '../../waterkit/js/surface-glsl.js';
@@ -62,7 +62,11 @@ const STILL_VS = /* glsl */`
 #include <logdepthbuf_pars_vertex>
 attribute vec2 aMorph; attribute vec2 aWater; attribute vec4 aWLook;
 uniform vec3 uCamPos; uniform vec2 uMorphR[16]; uniform float uWsTime;
-varying vec3 vRel; varying vec3 vWorld; varying float vDepth; varying float vSwell; varying float vNear; flat varying float vStyle;
+varying vec3 vRel; varying vec3 vWorld; varying float vDepth; varying float vSwell; varying float vNear;
+// S7: the style's colours blend smoothly from vertex to vertex (a flat per-triangle style drew the line between a harbour's
+// lake colours and the sea as a staircase of big triangles)
+uniform vec3 uWsShallow[${STILL_STYLES.length}]; uniform vec3 uWsDeep[${STILL_STYLES.length}]; uniform vec4 uWsInfo[${STILL_STYLES.length}];
+varying vec3 vSh; varying vec3 vDp; varying vec4 vIn;
 ${SWELL_GLSL}
 void main() {
   vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
@@ -72,7 +76,13 @@ void main() {
   float g = wp.y + aMorph.x * k;                       // the ground as it is drawn here (the same slide)
   if (aWater.x < -9000.0) { vDepth = -1000.0; wp.y = g; }
   else { float w = mix(aWater.x, aWater.y, k); vDepth = w - g; wp.y = w; }
-  vStyle = aWLook.x; vSwell = aWLook.y / 255.0;
+  int si = int(aWLook.x + 0.5); vSh = uWsShallow[si]; vDp = uWsDeep[si]; vIn = uWsInfo[si]; vSwell = aWLook.y / 255.0;
+  if (aWLook.z > 0.5) {
+    // the sea: cold northern (index 1) … temperate (0) … tropical lagoon (2) blended by its warmth (js/surface.js seaStyle
+    // keeps the same lines, so the swell and the style index still agree in the middle of each band)
+    float t = (aWLook.z - 1.0) / 254.0, wc = 1.0 - smoothstep(0.2, 0.4, t), ww = smoothstep(0.7, 0.9, t), wt = 1.0 - wc - ww;
+    vSh = uWsShallow[0] * wt + uWsShallow[1] * wc + uWsShallow[2] * ww; vDp = uWsDeep[0] * wt + uWsDeep[1] * wc + uWsDeep[2] * ww; vIn = uWsInfo[0] * wt + uWsInfo[1] * wc + uWsInfo[2] * ww;
+  }
   vNear = 1.0 - smoothstep(500.0, 1400.0, d);
 #ifndef WS_LOW
   if (vDepth > 0.0 && vSwell > 0.05 && vNear > 0.0) wp.y += rkSwell(wp.xz, uWsTime).x * vSwell * vNear * smoothstep(0.0, 4.0, vDepth);
@@ -99,10 +109,15 @@ void main() {
 }`;
 
 const FS = /* glsl */`
+#ifdef SUN_SHADOWS
+precision highp sampler2DShadow;
+#endif
 #include <common>
 #include <logdepthbuf_pars_fragment>
+${SUN_SHADOW_PARS}
 ${AIR_GLSL}
 ${SKY_GLSL}
+${SUN_SHADOW_FNS}
 uniform sampler2D tWsN; uniform float uWsTime; uniform float uWsVar;
 vec3 wsSky(vec3 d) { return skyAt(d); }
 ${WATER_SURFACE_GLSL}
@@ -111,20 +126,19 @@ varying vec3 vRel; varying vec3 vWorld; varying float vDepth;
 varying vec2 vFlow; varying float vWhite; varying vec3 vShallow; varying vec3 vDeep; varying vec4 vInfo;
 #else
 ${SWELL_GLSL}
-uniform vec3 uWsShallow[${STILL_STYLES.length}]; uniform vec3 uWsDeep[${STILL_STYLES.length}]; uniform vec4 uWsInfo[${STILL_STYLES.length}];
-varying float vSwell; varying float vNear; flat varying float vStyle;
+varying float vSwell; varying float vNear; varying vec3 vSh; varying vec3 vDp; varying vec4 vIn;
 #endif
 void main() {
   #include <logdepthbuf_fragment>
   if (vDepth < 0.0) discard;                 // the ground is above the water here: the shore runs through this triangle
   WsIn I;
   I.rel = vRel; I.uv = vWorld.xz; I.depth = vDepth;
-  I.sunDir = uSunDir; I.sunCol = uSunCol; I.skyCol = uSkyCol; I.shade = 1.0;
+  I.sunDir = uSunDir; I.sunCol = uSunCol; I.skyCol = uSkyCol;
+  I.shade = sunShadow(vWorld, vec3(0.0, 1.0, 0.0));     // S7: trees, cliffs and the traveller shade the water too (js/shadows.js maps)
 #ifdef RIBBON
   I.flow = vFlow; I.swell = 0.0; I.shallow = vShallow; I.deep = vDeep; I.info = vInfo; I.white = vWhite;
 #else
-  int si = int(vStyle + 0.5);
-  I.flow = vec2(0.0); I.swell = vSwell; I.shallow = uWsShallow[si]; I.deep = uWsDeep[si]; I.info = uWsInfo[si]; I.white = 0.0;
+  I.flow = vec2(0.0); I.swell = vSwell; I.shallow = vSh; I.deep = vDp; I.info = vIn; I.white = 0.0;
 #endif
   WsOut o = wsSurface(I);
   gl_FragColor = vec4(applyAir(o.col, vWorld), o.alpha);
@@ -442,8 +456,10 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     uHazeDensity: U.uHazeDensity, uHazeFall: U.uHazeFall, uZenith: U.uZenith, uHorizon: U.uHorizon,
     // W5: the sky's dusk, cover, night and flash, the moon, the valley fog; the rain (rings on the water)
     uSkyFx: U.uSkyFx, uMoonDir: U.uMoonDir, uMoonCol: U.uMoonCol, uSunClear: U.uSunClear, uFog: U.uFog, uWsRain: { value: 0 },
+    // S7: the sun's shadow maps (js/shadows.js fills them when shadows are on: Medium / High)
+    uShadowNear: U.uShadowNear, uShadowFar: U.uShadowFar, uShadowMatN: U.uShadowMatN, uShadowMatF: U.uShadowMatF, uShadowInfo: U.uShadowInfo,
   };
-  const defines = low ? { WS_LOW: 1, WS_RAIN: 1 } : { WS_RAIN: 1 };
+  const defines = { ...(low ? { WS_LOW: 1, WS_RAIN: 1 } : { WS_RAIN: 1 }), ...(look.shadows ? { SUN_SHADOWS: 1 } : {}) };
   // still water: a style table (js/waterlook.js order)
   const styles = STILL_STYLES.map(id => waterStyle(id));
   const material = new THREE.ShaderMaterial({

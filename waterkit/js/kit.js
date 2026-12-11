@@ -1,13 +1,15 @@
 // Water Kit — the door. Everything a game or page needs, from one import.
 //
-//   Styles (pure):   waterStyles(kind?), waterStyle(id), styleFor(kind, biome), KINDS, linearRGB
+//   Styles (pure):   waterStyles(kind?), waterStyle(id), styleFor(kind, biome, { frozen }), KINDS, linearRGB
 //   Bodies (pure):   createWaterWorld({ groundAt }) → .add(body) .waterAt .surfaceAt .inWater; waveHG; gridWater(grid)
 //   Drawing:         createWaterView(world, { quality }) → group, update, splash, float, warm, setFlow, setQuality, stats
 //   Own geometry:    waterMaterial(look, { quality, dir }) + waterAttributes(geometry, water4, foam) + tickWater(t, weather)
+//   Sound:           createWaterSound() → start (on a tap), set({ murmur, roar, surf }); waterLevels(world, x, z, { falls })
 //   Shared numbers:  WK (time, rain, wind, sky colour, splash rings, flow on/off, extra shine) — one set per page
 export { waterStyles, waterStyle, styleFor, KINDS, linearRGB, WATER_DATA, RIVER_DATA } from './styles.js';
 export { createWaterWorld, waveHG, waveDamp, gridWater, wobblyRing, polyDistance, roundPath, riverFromLine, WAVE_MODES } from './bodies.js';
 export { createWaterView } from './draw.js';
+export { createWaterSound, waterLevels, falloff } from './sound.js';
 export { waterMaterial, waterAttributes, rippleNormals, WK, LOOKS, REFLECTIONS } from './shader.js';
 import { WK } from './shader.js';
 

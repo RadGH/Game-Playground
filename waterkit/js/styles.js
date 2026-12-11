@@ -5,8 +5,9 @@
 //
 //   waterStyles(kind?)            → [{ id, label, about, kinds, source: 'water' | 'river' }]   every style (or one kind's)
 //   waterStyle(id)                → the full look { id, label, about, kinds, shallow, deep, murk, milk, foam, shoreFoam,
-//                                   flow, ripple, scum, waves, wavelength, clarity, reflect, caustics, glow, riffles }
-//   styleFor(kind, biome)         → the style a biome's lake / pond / sea / puddle / river wears (a look, as above)
+//                                   flow, ripple, scum, waves, wavelength, clarity, reflect, caustics, glow, riffles, ice }
+//   styleFor(kind, biome, { frozen }) → the style a biome's lake / pond / sea / puddle / river wears (a look, as above);
+//                                   frozen: true = its winter ice (data/styles.json frozen; rivers keep flowing)
 //   KINDS                         → ['river', 'lake', 'pond', 'sea', 'puddle']
 //   linearRGB('#rrggbb')          → [r, g, b] linear 0..1 (what a shader wants)
 async function load(file) {
@@ -21,7 +22,7 @@ async function load(file) {
 export const WATER_DATA = await load(new URL('../data/styles.json', import.meta.url));
 export const RIVER_DATA = await load(new URL('../../biomekit/data/rivers.json', import.meta.url));
 export const KINDS = Object.freeze(['river', 'lake', 'pond', 'sea', 'puddle']);
-export const NUMBERS = Object.freeze(['murk', 'milk', 'foam', 'shoreFoam', 'flow', 'ripple', 'scum', 'waves', 'wavelength', 'clarity', 'reflect', 'caustics', 'glow', 'riffles']);
+export const NUMBERS = Object.freeze(['murk', 'milk', 'foam', 'shoreFoam', 'flow', 'ripple', 'scum', 'waves', 'wavelength', 'clarity', 'reflect', 'caustics', 'glow', 'riffles', 'ice']);
 
 const lerp = (a, b, t) => a + (b - a) * t;
 export const linearRGB = h => { const n = parseInt(h.slice(1), 16); return [16, 8, 0].map(s => { const c = ((n >> s) & 255) / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); };
@@ -34,7 +35,7 @@ function riverLook(id, s) {
     id, label: s.label, about: s.about, kinds: ['river'], source: 'river',
     shallow: w.shallow, deep: w.deep, murk: w.murk, milk: w.milk, foam: w.foam, shoreFoam: Math.min(1, 0.1 + w.foam * 0.35), flow: w.flow,
     ripple: w.ripple, scum: w.scum, waves: 0, wavelength: 3, clarity: +lerp(3.2, 0.35, w.murk).toFixed(2), reflect: 0.5,
-    caustics: +((1 - w.murk) * (1 - w.milk)).toFixed(2), glow: 0, riffles: sh.riffles ?? 0.3, shallowWidth: sh.width ?? 1.5,
+    caustics: +((1 - w.murk) * (1 - w.milk)).toFixed(2), glow: 0, ice: 0, riffles: sh.riffles ?? 0.3, shallowWidth: sh.width ?? 1.5,
   };
 }
 function waterLook(id, s) {
@@ -56,9 +57,10 @@ export function waterStyle(id) {
   return { ...s };
 }
 /** The style a biome's water of one kind wears. Rivers follow the Biome Kit's own table (rivers.json biomes). */
-export function styleFor(kind, biome = null) {
+export function styleFor(kind, biome = null, { frozen = false } = {}) {
   if (!KINDS.includes(kind)) throw new Error(`waterkit: no kind of water "${kind}" (${KINDS.join(', ')})`);
   if (kind === 'river') return waterStyle(RIVER_DATA.biomes[biome] || RIVER_DATA.default);
+  if (frozen && WATER_DATA.frozen?.[kind]) return waterStyle(WATER_DATA.frozen[kind]);   // S7: the winter look (rivers keep flowing)
   const t = WATER_DATA.biomes[kind];
   return waterStyle(t[biome] || t.default);
 }

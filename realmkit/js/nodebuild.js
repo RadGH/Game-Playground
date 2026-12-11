@@ -20,7 +20,8 @@
 //                            ground's own contour at every distance. A dry vertex beside water carries the level when
 //                            its ground is above it (the shore crosses inside the triangle), else a level just under
 //                            its ground. On a skirt vertex −10000 − its drop. Rivers are ribbons, not in here.
-//     wlook     Uint8 ×4    (the still water's style: js/waterlook.js index, its swell 0..255, 0, 0)
+//     wlook     Uint8 ×4    (the still water's style: js/waterlook.js index, its swell 0..255, the sea's warmth 1..255 (0: not
+//                            sea) — S7: the sea's colours blend by it instead of stepping at a temperature line, 0)
 //     wet       number      how many vertices are under still water (0: the piece gets no water mesh)
 //   }
 // The triangles split every square along the diagonal from its (i, j) corner to (i+1, j+1) — the same split
@@ -154,7 +155,7 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
     rule[k * 4] = q8(so.r0 / 0.5); rule[k * 4 + 1] = q8(so.sand); rule[k * 4 + 2] = q8(so.w[5] + so.w[6] - so.wf[5] - so.wf[6]);
     tint[k * 4] = q8(so.tint[0] / 2.5); tint[k * 4 + 1] = q8(so.tint[1] / 2.5); tint[k * 4 + 2] = q8(so.tint[2] / 2.5); tint[k * 4 + 3] = q8(so.canopy);
     rock[k * 4] = q8(so.rock[0] / 2.5); rock[k * 4 + 1] = q8(so.rock[1] / 2.5); rock[k * 4 + 2] = q8(so.rock[2] / 2.5); rock[k * 4 + 3] = q8(openness ? openness(x, z, h) : 1);
-    water[k * 2] = so.still; wlook[k * 4] = so.stillStyle; wlook[k * 4 + 1] = Math.round(SWELL[so.stillStyle] * 255);
+    water[k * 2] = so.still; wlook[k * 4] = so.stillStyle; wlook[k * 4 + 1] = Math.round(SWELL[so.stillStyle] * 255); wlook[k * 4 + 2] = so.seaT >= 0 ? 1 + Math.round(Math.min(1, so.seaT) * 254) : 0;
     if (h < minH) minH = h; if (h > maxH) maxH = h;
     if (so.water > maxH) maxH = so.water;
   }
@@ -173,7 +174,7 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
       for (let db = -1; db <= 1; db++) for (let da = -1; da <= 1; da++) { const aa = a + da, bb = b + db; if (aa < 0 || bb < 0 || aa >= V || bb >= V) continue; const m = bb * V + aa; if (W0[m] > H0[m] && W0[m] > lv) { lv = W0[m]; st = m; } }
       if (lv < -9999) continue;
       water[k * 2] = H0[k] >= lv ? lv : H0[k] - 0.25;
-      wlook[k * 4] = wlook[st * 4]; wlook[k * 4 + 1] = wlook[st * 4 + 1];
+      wlook[k * 4] = wlook[st * 4]; wlook[k * 4 + 1] = wlook[st * 4 + 1]; wlook[k * 4 + 2] = wlook[st * 4 + 2];
     }
     // the parent's level at each vertex (the slide): an odd vertex takes the mean of its parent edge's two ends, as the
     // ground does — the depth slides with the ground, so the shore never jumps

@@ -155,6 +155,40 @@ void main() {
   #include <logdepthbuf_vertex>
 }`;
 
+/** Sun shadows (js/shadows.js) as the ground samples them — shared with the water (S7: the water takes the shadows too).
+ *  PARS before AIR_GLSL / SKY_GLSL, FNS after them (it reads uSunDir). Compiled in only with SUN_SHADOWS defined. */
+export const SUN_SHADOW_PARS = /* glsl */`#ifdef SUN_SHADOWS
+uniform sampler2DShadow uShadowNear; uniform sampler2DShadow uShadowFar; uniform mat4 uShadowMatN; uniform mat4 uShadowMatF; uniform vec4 uShadowInfo;
+#endif
+`;
+export const SUN_SHADOW_FNS = /* glsl */`#ifdef SUN_SHADOWS
+float pcf(sampler2DShadow m, vec3 c, float t) {
+  return (texture(m, c) * 2.0 + texture(m, c + vec3(t, 0.0, 0.0)) + texture(m, c - vec3(t, 0.0, 0.0)) + texture(m, c + vec3(0.0, t, 0.0)) + texture(m, c - vec3(0.0, t, 0.0))) / 6.0;
+}
+// depth bias (in the maps' 0..1 depth over 60 km) for a texel of this size on ground this steep against the sun:
+// a slope seen at a grazing angle spans more depth inside one texel, so it needs more (else it shadows itself in blotches)
+float slopeBias(float texel, float ndl) {
+  float t = sqrt(max(1.0 - ndl * ndl, 0.0)) / max(ndl, 0.15);
+  return (0.6 + min(t, 6.0)) * texel / 60000.0;
+}
+// 1 lit .. 0 in shadow: the near map where it reaches (fading into the far one at its edge), the far map beyond, none past both
+float sunShadow(vec3 wp, vec3 n) {
+  if (uShadowInfo.x < 0.5 || uShadowInfo.w < 0.5) return 1.0;
+  float ndl = dot(n, uSunDir);
+  vec4 f = uShadowMatF * vec4(wp + n * uShadowInfo.z, 1.0);
+  vec2 ef = abs(f.xy - 0.5);
+  float sf = 1.0;
+  if (max(ef.x, ef.y) < 0.5) sf = mix(pcf(uShadowFar, vec3(f.xy, f.z - 1.5 * slopeBias(uShadowInfo.z, ndl)), 0.7 / 2048.0), 1.0, smoothstep(0.42, 0.5, max(ef.x, ef.y)));
+  vec4 a = uShadowMatN * vec4(wp + n * uShadowInfo.y, 1.0);
+  vec2 e = abs(a.xy - 0.5);
+  if (max(e.x, e.y) >= 0.5) return sf;
+  float sn = pcf(uShadowNear, vec3(a.xy, a.z - slopeBias(uShadowInfo.y, ndl)), 0.8 / 2048.0);
+  return mix(min(sn, sf + 0.35), sf, smoothstep(0.4, 0.5, max(e.x, e.y)));
+}
+#else
+float sunShadow(vec3 wp, vec3 n) { return 1.0; }
+#endif
+`;
 const FS = /* glsl */`
 precision highp sampler2DArray;
 #ifdef SUN_SHADOWS
@@ -171,10 +205,7 @@ uniform highp sampler2D uNetIdx; uniform highp sampler2D uNetList; uniform highp
 uniform sampler2D uGcMask; uniform vec2 uGcGrid; uniform vec4 uGcWin; uniform vec4 uGcInfo; uniform vec3 uGcCol[16]; uniform vec2 uGcFocus;
 /*GC_GLSL*/
 // sun shadows (js/shadows.js): near + far maps, their matrices; info = (on, near texel m, far texel m, maps ready)
-#ifdef SUN_SHADOWS
-uniform sampler2DShadow uShadowNear; uniform sampler2DShadow uShadowFar; uniform mat4 uShadowMatN; uniform mat4 uShadowMatF; uniform vec4 uShadowInfo;
-#endif
-${AIR_GLSL}
+${SUN_SHADOW_PARS}${AIR_GLSL}
 ${SKY_GLSL}
 ${CLOUD_PARS_GLSL}
 ${PUDDLE_GLSL}
@@ -346,34 +377,7 @@ vec4 rockTex(float i, vec3 p, vec3 w, float detail) {
   float band = 0.9 + 0.1 * sin(p.y * 0.9 + sin(p.x * 0.013) * 3.0);
   return vec4(mix(uNorm[int(i)], c * mix(vec3(1.0), c2 / m, 0.45) * band * uNorm[int(i)] / m, detail), h);
 }
-#ifdef SUN_SHADOWS
-float pcf(sampler2DShadow m, vec3 c, float t) {
-  return (texture(m, c) * 2.0 + texture(m, c + vec3(t, 0.0, 0.0)) + texture(m, c - vec3(t, 0.0, 0.0)) + texture(m, c + vec3(0.0, t, 0.0)) + texture(m, c - vec3(0.0, t, 0.0))) / 6.0;
-}
-// depth bias (in the maps' 0..1 depth over 60 km) for a texel of this size on ground this steep against the sun:
-// a slope seen at a grazing angle spans more depth inside one texel, so it needs more (else it shadows itself in blotches)
-float slopeBias(float texel, float ndl) {
-  float t = sqrt(max(1.0 - ndl * ndl, 0.0)) / max(ndl, 0.15);
-  return (0.6 + min(t, 6.0)) * texel / 60000.0;
-}
-// 1 lit .. 0 in shadow: the near map where it reaches (fading into the far one at its edge), the far map beyond, none past both
-float sunShadow(vec3 wp, vec3 n) {
-  if (uShadowInfo.x < 0.5 || uShadowInfo.w < 0.5) return 1.0;
-  float ndl = dot(n, uSunDir);
-  vec4 f = uShadowMatF * vec4(wp + n * uShadowInfo.z, 1.0);
-  vec2 ef = abs(f.xy - 0.5);
-  float sf = 1.0;
-  if (max(ef.x, ef.y) < 0.5) sf = mix(pcf(uShadowFar, vec3(f.xy, f.z - 1.5 * slopeBias(uShadowInfo.z, ndl)), 0.7 / 2048.0), 1.0, smoothstep(0.42, 0.5, max(ef.x, ef.y)));
-  vec4 a = uShadowMatN * vec4(wp + n * uShadowInfo.y, 1.0);
-  vec2 e = abs(a.xy - 0.5);
-  if (max(e.x, e.y) >= 0.5) return sf;
-  float sn = pcf(uShadowNear, vec3(a.xy, a.z - slopeBias(uShadowInfo.y, ndl)), 0.8 / 2048.0);
-  return mix(min(sn, sf + 0.35), sf, smoothstep(0.4, 0.5, max(e.x, e.y)));
-}
-#else
-float sunShadow(vec3 wp, vec3 n) { return 1.0; }
-#endif
-void main() {
+${SUN_SHADOW_FNS}void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vN);
   float dist = length(vRel);

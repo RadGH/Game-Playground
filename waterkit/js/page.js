@@ -9,7 +9,7 @@ import { createWind, WIND_PRESETS } from '../../treekit/js/wind.js';
 import { createWeather } from '../../treekit/js/weather-fx.js';
 import { carveRiver } from '../../biomekit/js/rivers.js';
 import { warmShaders } from '../../shared/shader-warm.js';
-import { createWaterWorld, createWaterView, waterStyles, waterStyle, KINDS, LOOKS, REFLECTIONS, WAVE_MODES } from './kit.js';
+import { createWaterWorld, createWaterView, createWaterSound, waterLevels, waterStyles, waterStyle, KINDS, LOOKS, REFLECTIONS, WAVE_MODES } from './kit.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -36,12 +36,12 @@ const QUAL_NOTE = {
   high: 'High: Medium plus the dancing light on shallow, clear beds. The desktop default.',
 };
 const state = {
-  view: pick(q.get('view'), ['overview', 'lake', 'river', 'ford', 'sea', 'pond', 'puddles'], 'overview'),
+  view: pick(q.get('view'), ['overview', 'lake', 'river', 'ford', 'falls', 'sea', 'pond', 'puddles'], 'overview'),
   quality: pick(q.get('quality'), Object.keys(QUAL), phone() ? 'medium' : 'high'),
   rain: pick(q.get('rain'), Object.keys(RAIN), 'off'), wind: pick(q.get('wind'), Object.keys(WIND), 'breeze'),
   flow: q.get('flow') !== '0', styles: {}, focus: pick(q.get('focus'), KINDS, 'river'),
   look: pick(q.get('look'), LOOKS, 'realistic'), refl: pick(q.get('refl'), REFLECTIONS, 'sky'), waves: pick(q.get('waves'), WAVE_MODES, 'style'), scope: 'all',
-  looks: {}, refls: {},
+  looks: {}, refls: {}, sound: q.get('sound') !== '0',
 };
 for (const k of KINDS) { const v = q.get(k); state.styles[k] = v && waterStyles(k).some(s => s.id === v) ? v : DEFAULT_STYLE[k]; }
 
@@ -61,9 +61,15 @@ function land(x, z) {
   if (Math.abs(z - 7) < 3.5 && x > -22 && x < 24) for (const [px, pz, r] of PUDDLES) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.3) h -= 0.13 * (1 - (d / (r * 1.3)) ** 2); }
   return h;
 }
-const PATH = []; for (let x = -130; x <= 96; x += 4) PATH.push([x, 44 - 16 * Math.sin(x * 0.024 + 0.4) - x * 0.08]);
+// (S7: the head of the river runs straight down the x axis, so the falls cross it square)
+const pathZ = x => 44 - 16 * Math.sin(Math.max(x, -92) * 0.024 + 0.4) - Math.max(x, -92) * 0.08;
+const PATH = []; for (let x = -130; x <= 96; x += 4) PATH.push([x, pathZ(x)]);
 const R = carveRiver(land, PATH, { width: 10, depth: 1.5, bank: 3, blend: 10, drop: 0.7 });
-const groundAt = R.groundAt;
+// S7: a rock ledge across the head of the valley — the river pours over it (a 2.4 m fall: the Falls view)
+const FALL_X = -108, FALL_H = 2.4;
+const ledge = x => { const t = Math.max(0, Math.min(1, (x - FALL_X + 1.3) / 2.6)); return FALL_H * (1 - t * t * (3 - 2 * t)); };
+const groundAt = (x, z) => R.groundAt(x, z) + ledge(x);
+const riverSurf = (x, z) => R.near(x, z).surf + ledge(x);
 const pathAt = s => { const n = Math.round(s * (PATH.length - 1)); return PATH[Math.max(0, Math.min(PATH.length - 1, n))]; };
 // rocks standing in the river (white water round them) and a ford of stepping stones
 const ROCKS = [], FORD = (() => { const [x, z] = pathAt(0.36); return { x, z, r: 4 }; })();
@@ -117,6 +123,8 @@ function buildGround(step) {
     if (dl < LAKE.r + 3) c.lerp(C.lakeBed, Math.min(1, (LAKE.r + 3 - dl) / 4));
     if (dp < POND.r + 2) c.lerp(C.mud, Math.min(1, (POND.r + 2 - dp) / 3));
     if (y < SEA_LEVEL - 0.2 && x > SEA_X - 25) c.copy(C.seaBed);
+    const lf = Math.abs(ledge(x - 0.4) - ledge(x + 0.4)) / 0.8;               // the ledge's face: bare rock
+    if (lf > 0.3) c.lerp(C.rock, Math.min(1, (lf - 0.3) * 2.5));
     col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
@@ -139,7 +147,7 @@ const world = createWaterWorld({ groundAt });
 const BODY = {
   lake: () => ({ id: 'lake', kind: 'lake', level: LAKE_LEVEL, shape: { x: LAKE.x, z: LAKE.z, r: LAKE.r + 3.5, wobble: 0.12, seed: 3 }, margin: 3 }),
   pond: () => ({ id: 'pond', kind: 'pond', level: POND_LEVEL, shape: { x: POND.x, z: POND.z, r: POND.r + 1.6, wobble: 0.15, seed: 5 }, margin: 2 }),
-  river: () => ({ id: 'river', kind: 'river', path: PATH.filter(p => p[0] < SEA_X + 6), width: 10, surface: (x, z) => R.near(x, z).surf, obstacles: [...ROCKS, ...STONES], fords: [FORD], margin: 1.6 }),
+  river: () => ({ id: 'river', kind: 'river', path: PATH.filter(p => p[0] < SEA_X + 6), width: 10, surface: riverSurf, obstacles: [...ROCKS, ...STONES], fords: [FORD], margin: 1.6 }),
   sea: () => ({ id: 'sea', kind: 'sea', level: SEA_LEVEL, bounds: [SEA_X - 30, -300, 380, 300], dir: Math.PI + 0.25 }),
 };
 const bodies = {};
@@ -174,6 +182,11 @@ const floaters = [];
   for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 2 + (i % 4) * 1.3; add(lily(), POND.x + Math.cos(a) * r, POND.z + Math.sin(a) * r, { size: 0.05, drift: false, bob: 0.15, sink: 0 }, 'lily'); }
 }
 
+// ---------------------------------------------------------------- sound (S7): river murmur, the falls' roar, surf
+const snd = createWaterSound({ volume: 0.55 });
+const FALLS = [{ x: FALL_X, z: PATH.find(p => p[0] >= FALL_X)[1], strength: 0.7, reach: 90 }];
+const _lis = new THREE.Vector3();
+
 // ---------------------------------------------------------------- weather (the Tree Kit's ONE weather and wind)
 const wind = createWind({ seed: 3, ...WIND_PRESETS[WIND[state.wind][1]], angle: Math.PI + 0.3 });
 let clock = 0;
@@ -183,13 +196,14 @@ const wx = createWeather(scene, { quality: state.quality === 'high' ? 'medium' :
 const VIEWS = {
   overview: ['Overview', [-40, 70, 125], [10, 0, 5]],
   lake: ['Lake', [LAKE.x + 30, LAKE_LEVEL + 7, LAKE.z + 26], [LAKE.x - 2, LAKE_LEVEL, LAKE.z - 4]],
-  river: ['River', null, null], ford: ['Ford', null, null],
+  river: ['River', null, null], ford: ['Ford', null, null], falls: ['Falls', null, null],
   sea: ['Sea shore', [SEA_X - 24, 7, -26], [SEA_X + 26, 0, 6]],
   pond: ['Pond', [POND.x - 12, POND_LEVEL + 5.5, POND.z + 11], [POND.x, POND_LEVEL, POND.z]],
   puddles: ['Puddles', [-2, groundAt(-2, 14) + 3.2, 15], [2, groundAt(2, 6), 6]],
 };
-{ const [x, z] = pathAt(0.2), [x2, z2] = pathAt(0.27); VIEWS.river[1] = [x - 14, R.near(x, z).surf + 6, z + 10]; VIEWS.river[2] = [x2, R.near(x2, z2).surf, z2]; }
-{ const [x, z] = pathAt(0.36); VIEWS.ford[1] = [x + 9, R.near(x, z).surf + 4.5, z + 9]; VIEWS.ford[2] = [x, R.near(x, z).surf, z]; }
+{ const [x, z] = pathAt(0.2), [x2, z2] = pathAt(0.27); VIEWS.river[1] = [x - 14, riverSurf(x, z) + 6, z + 10]; VIEWS.river[2] = [x2, riverSurf(x2, z2), z2]; }
+{ const [x, z] = pathAt(0.36); VIEWS.ford[1] = [x + 9, riverSurf(x, z) + 4.5, z + 9]; VIEWS.ford[2] = [x, riverSurf(x, z), z];
+  const zf = PATH.find(p => p[0] >= FALL_X)[1]; VIEWS.falls[1] = [FALL_X + 21, riverSurf(FALL_X + 21, zf) + 4.5, zf + 9]; VIEWS.falls[2] = [FALL_X + 1, riverSurf(FALL_X + 1, zf) + 0.6, zf]; }
 const FOCUS_VIEW = { river: 'river', lake: 'lake', pond: 'pond', sea: 'sea', puddle: 'puddles' };
 function setView(v) { state.view = v; const [, p, t] = VIEWS[v]; camera.position.set(...p); controls.target.set(...t); controls.update(); }
 
@@ -206,6 +220,8 @@ function panel() {
   seg($('wind'), Object.entries(WIND).map(([k, v]) => [k, v[0]]), state.wind, v => { state.wind = v; wind.set?.(WIND_PRESETS[WIND[v][1]]); panel(); url(); });
   seg($('flow'), [[true, 'Flowing'], [false, 'Still']], state.flow, v => { state.flow = v; view.setFlow(v); panel(); url(); });
   seg($('quality'), Object.entries(QUAL), state.quality, v => setQuality(v));
+  seg($('sound'), [[true, 'On'], [false, 'Off']], state.sound, v => { state.sound = v; if (v) snd.start(); else snd.stop(); panel(); url(); });
+  $('sound-note').textContent = state.sound ? (snd.on ? 'The river murmurs, the falls roar and the sea breaks on the beach, louder as you come closer.' : 'Starts with your first tap on the water.') : 'Off.';
   const lk = view.lookOf(state.scope === 'all' ? KINDS.find(k => bodies[k]) : state.focus) || { style: state.look, reflections: state.refl };
   seg($('look'), Object.entries(LOOK), lk.style, v => { state.look = v; applyLook(); panel(); url(); });
   seg($('refl'), Object.entries(REFL), state.refl, v => { state.refl = v; applyLook(); panel(); url(); });
@@ -245,6 +261,7 @@ function url() {
   const u = new URL(location.href), p = u.searchParams;
   p.set('view', state.view); p.set('look', state.look); p.set('refl', state.refl); p.set('waves', state.waves); p.set('quality', state.quality); p.set('rain', state.rain); p.set('wind', state.wind);
   if (state.flow) p.delete('flow'); else p.set('flow', '0');
+  if (state.sound) p.delete('sound'); else p.set('sound', '0');
   for (const k of KINDS) if (state.styles[k] !== DEFAULT_STYLE[k]) p.set(k, state.styles[k]); else p.delete(k);
   history.replaceState(null, '', u);
 }
@@ -273,7 +290,7 @@ async function setQuality(v) {
 // ---------------------------------------------------------------- tap to splash; a fish jumps now and then
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let down = null;
-renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (state.sound && !snd.on) { snd.start(); panel(); } });
 renderer.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
   const r = renderer.domElement.getBoundingClientRect();
@@ -306,6 +323,7 @@ function frame(now) {
   for (const f of floaters) if (f.tag === 'barrel' && (f.obj.position.x > SEA_X - 10 || world.waterAt(f.obj.position.x, f.obj.position.z, clock)?.kind === 'sea')) { const [x, z] = pathAt(0.03); f.obj.position.set(x, 0, z); }
   fishT -= dt; if (fishT < 0) { fishT = 2 + Math.random() * 4; const a = Math.random() * 6.28, r = Math.random() * LAKE.r * 0.7; view.splash(LAKE.x + Math.cos(a) * r, LAKE.z + Math.sin(a) * r, 0.35); }
   sky.position.copy(camera.position);
+  if (snd.on) { _lis.copy(controls.target).lerp(camera.position, 0.35); snd.set(waterLevels(world, _lis.x, _lis.z, { falls: FALLS, t: clock })); }
   view.renderMirror(renderer, scene, camera);
   renderer.render(scene, camera);
   hudT += raw;
@@ -336,6 +354,13 @@ window.__wk = {
     panel(); url();
   },
   stats: () => ({ ...view.stats(), programs: renderer.info.programs.length }),
+  /** Pictures (S7 contact sheets): the kind's own view ('near') or the same water from ~3.5× as far and higher ('far'). */
+  frame(kind, how = 'near') {
+    const v = FOCUS_VIEW[kind] || kind; setView(v);
+    if (how === 'far') { const t = controls.target.clone(), d = camera.position.clone().sub(t); d.multiplyScalar(3.5); d.y = Math.max(d.y, d.length() * 0.42); camera.position.copy(t).add(d); controls.update(); }
+  },
+  look: (pos, target) => { camera.position.set(...pos); controls.target.set(...target); controls.update(); },
+  sound: snd, levels: () => { const p = controls.target.clone().lerp(camera.position, 0.35); return waterLevels(world, p.x, p.z, { falls: FALLS, t: clock }); },
 };
 
 /** Build every shader before the page shows (lessons rule 29): a few hidden frames of a storm (the rain, splashes and

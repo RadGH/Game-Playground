@@ -108,6 +108,15 @@ export function tierClumps(plan, lod = 0) {
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const v = plan.S?.vary ?? 0.3, rr = rngOf(plan.seed * 389 + 31);
   const tint = () => { const warm = rr() * 2 - 1, lit = rr() * 2 - 1; return [(1 + 0.16 * v * lit) * (1 + 0.25 * v * warm), (1 + 0.16 * v * lit), (1 + 0.16 * v * lit) * (1 - 0.25 * v * warm)]; };
+  // S7: the tiers ride on the trunk where it leans (a wind-bent krummholz; a hair for the upright conifers)
+  const C = plan.trunk?.ctrl;
+  const off = y => {
+    if (!C) return [0, 0];
+    if (y <= C[0].y) return [C[0].x, C[0].z];
+    for (let k = 1; k < C.length; k++) if (y <= C[k].y) { const t = (y - C[k - 1].y) / Math.max(1e-6, C[k].y - C[k - 1].y); return [C[k - 1].x + (C[k].x - C[k - 1].x) * t, C[k - 1].z + (C[k].z - C[k - 1].z) * t]; }
+    return [C[C.length - 1].x, C[C.length - 1].z];
+  };
+  const ride = from => { for (let i = from; i < out.length; i++) { const [ox, oz] = off(out[i].c.y); out[i].c.x += ox; out[i].c.z += oz; } };
   if (plan.form === 'crown') {
     // a pine: soft cloud PADS round the top of the trunk (a few big irregular puffs per tier, a dome on top)
     const pr = rngOf(plan.seed * 613 + 17);
@@ -119,6 +128,7 @@ export function tierClumps(plan, lod = 0) {
       }
       out.push({ c: V3(0, tr.y + tr.H * (last ? 0.48 : 0.38), 0), r: Math.max(tr.R * 0.5, CR * 0.24), ph: tr.ph, flat: last ? 0.75 : 0.5, tk: tint() });
     });
+    ride(0);
     return out;
   }
   plan.tiers.forEach((tr, i) => {
@@ -134,6 +144,7 @@ export function tierClumps(plan, lod = 0) {
     }
     out.push({ c: V3(0, tr.y + tr.H * 0.5, 0), r: coreR, ph: tr.ph, flat: 0.8, tk: tint() });
   });
+  ride(0);
   // the point: from the top tier's middle to the tree's tip, overlapping puffs that shrink (no bare leader shows),
   // then a painted spire on the very top
   const last = plan.tiers[plan.tiers.length - 1];
@@ -146,7 +157,7 @@ export function tierClumps(plan, lod = 0) {
       const f = clamp((y - y0) / Math.max(0.01, puffTop - y0), 0, 1);
       r = lerp(r0, CR * 0.15, f);
       y += r * 0.6;
-      const p = V3(0, y, 0).lerp(tip, 0).setX(tip.x * f).setZ(tip.z * f);
+      const o0 = off(y0), p = V3(o0[0] + (tip.x - o0[0]) * f, y, o0[1] + (tip.z - o0[1]) * f);
       out.push({ c: p, r, ph: last.ph, flat: 0.95, tk: tint() });
     }
     out.push({ c: V3(tip.x, tip.y - spireH * 0.45, tip.z), r: spireH * 0.6, ph: last.ph, single: true, kind: 'spire', look: SPIRE_LOOK[plan.S?.tuftKind] ?? 0, tk: tint() });

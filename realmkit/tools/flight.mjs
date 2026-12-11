@@ -29,7 +29,7 @@ await page.waitForTimeout(1500);
 // time each part of the frame, and after each frame check the drawn pieces cover the ground in view
 await page.evaluate(() => {
   const K = window.realmkit, parts = {};
-  for (const [name, o] of [['ground', K.ground], ['water', K.waterNear], ['trees', K.trees], ['shadows', K.shadows], ...(K.detail ? [['detail', K.detail]] : [])]) {
+  for (const [name, o] of [['ground', K.ground], ['water', K.waterNear], ['trees', K.trees], ['shadows', K.shadows], ...(K.detail ? [['detail', K.detail]] : []), ...(K.wildlife ? [['wildlife', K.wildlife]] : [])]) {
     const f = o.update.bind(o); o.update = (...a) => { const t0 = performance.now(); const r = f(...a); parts[name] = (parts[name] || 0) + performance.now() - t0; return r; };
   }
   const rf = K.renderer.render.bind(K.renderer); K.renderer.render = (s, c) => { const t0 = performance.now(); rf(s, c); parts.render = (parts.render || 0) + performance.now() - t0; };

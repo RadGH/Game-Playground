@@ -12,17 +12,17 @@ superplate ranges tens of km long, huge provinces, few big lakes, boat rivers wi
 waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **the water rebuild W2** (2026-12-10: one water
 surface from the water level — still water drawn by the ground pieces themselves, rivers as ribbons built once, joins by
 construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
-(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)") + **sky + weather W5** (2026-12-10: a painterly sky by the sun's height, the place's air and the weather — sun, moon, stars, deep blue nights, no black; weather FRONTS made from the realm's own wind, rain shadow and temperature moving across the realm, same seed + time = same weather, `realm.weatherAt(x, z, t)`; a cloud deck with its shadows on the land, rain and snow round you, wet ground and puddles, snow lying, rain rings, valley fog, lightning, the ONE wind from the weather; a weather layer on the map; time of day, a running clock, Live or a picked weather and cloud quality in Look; see "Sky + weather (W5)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)") + **sky + weather W5** (2026-12-10: a painterly sky by the sun's height, the place's air and the weather — sun, moon, stars, deep blue nights, no black; weather FRONTS made from the realm's own wind, rain shadow and temperature moving across the realm, same seed + time = same weather, `realm.weatherAt(x, z, t)`; a cloud deck with its shadows on the land, rain and snow round you, wet ground and puddles, snow lying, rain rings, valley fog, lightning, the ONE wind from the weather; a weather layer on the map; time of day, a running clock, Live or a picked weather and cloud quality in Look; see "Sky + weather (W5)") + **living ground S3c** (2026-12-11: the Fauna Kit's animals near you where the realm says they live — herds grazing open ground, wolves and elk in the woods, flocks in the sky that land in the crowns, crows on the crown tops and roofs, ducks swimming on lakes, gulls on the shore, rabbits, lizards and butterflies in the grass; seeded per place (`realm.faunaAt(x, z)`), by time of day and weather; herds run from you together and walk in under the trees when it rains; a Wildlife switch in Look; see "Wildlife (S3c)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
-81 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1 + 7 W3 + 6 W5); desktop and phone-sized browser checks with 0 console errors.
+87 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1 + 7 W3 + 6 W5 + 6 S3c); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun); W5: `?day=3`, `?wx=live|clear|cloudy|fog|rain|storm|snow`, `?clock=0|60|720` (realm seconds a second), `?clouds=low|medium|high`, `?wxmap=1` (the map opens with the weather layer);
-`?networks=0` (no towns, roads or trails: before / after); `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
+`?networks=0` (no towns, roads or trails: before / after); `?fauna=0` (no wildlife: before / after); `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the lead publishes W5 and the owner watches a day go by with the clock running (Live weather), flies into a storm front and through a dawn valley fog, and says what reads wrong; the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
+**Next:** the lead publishes S3c and the owner walks a meadow, a wood and a lake shore, flies low over a herd and through a shower, and says what reads wrong (perched birds are hard to see — "Wildlife (S3c)"); the lead publishes W5 and the owner watches a day go by with the clock running (Live weather), flies into a storm front and through a dawn valley fog, and says what reads wrong; the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
@@ -104,6 +104,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 | `realm.settlements()`, `realm.roads()`, `realm.trails()`, `realm.bridges()`, `realm.fords()` | W3 / S3: the towns, roads (polylines with heights, classes, flags), trails, every crossing; `realm.deckAt(x, z)`, `realm.netAt(x, z)` ("Roads, trails + towns") |
 | `realm.weatherAt(x, z, t, out?)`, `realm.weather` | W5: the weather at a place and time (t = hours of realm time; t % 24 the time of day): kind, cloud, precip / rain / snow, fog, wind + gust + direction, °C, wetness, lying snow, lightning, the front; `realm.weather.systems(t)` the fronts, `.sky(x, z, t)` the cheap part, `.nextPeak(x, z, t, h)` ("Sky + weather (W5)") |
 | `realm.features` | named places `{ id, kind, x, z, y, size, about, name? }` |
+| `realm.faunaAt(x, z, { hours })`, `realm.fauna` | S3c (after `installFauna(realm)`, `js/fauna.js`): what lives at a place (biome, the Fauna Kit matrix row, the kinds out at that hour); `realm.fauna.cellSpawns(i, j, { time, weather })` / `.spawnsNear(x, z, R, opts)` the animal groups, the same for the same place, time and weather ("Wildlife (S3c)") |
 
 ### Extending it (other games)
 
@@ -754,6 +755,110 @@ heights do not get their own band); the grass, flowers and small rocks (Biome Ki
 ground under them does); puddles show the sky, not the scene; the clock and the weather pause while the full map is open
 (the 3D world rests); no real-phone check.
 
+## Wildlife (S3c), 2026-12-11
+
+The living ground: the Fauna Kit's animals near you, where the realm says they live. (The weather half of S3c was W5.)
+Owner context: Dwarf-Fortress-type generated worlds with beautiful graphics, usable by many games; painter's rule, no
+black; only our own animals (the Fauna Kit's code-built birds and small animals, its fal.ai large animals).
+
+**Who lives where** (`js/fauna.js`, pure: the page, Node and a game server get the same answers). The realm is cut into
+128 m cells (the trees' tiles); each cell is sampled 5 × 5 (biome, water, trees, slope, roads, towns, ~0.4 ms a cell, kept).
+The Fauna Kit's matrix row for each biome there (Realm Kit's own biomes read as rows: river banks → riparian, oases and dry
+washes → dry desert, salt flats → sand desert) gives the kinds and how common they are; each group is placed by what the
+ground is:
+
+| Kind of animal | Where it goes |
+|---|---|
+| herds and packs (deer, sheep, reindeer, zebra, wolves…) | open ground (few trees, gentle), or under trees for forest kinds (elk, boar, wolves); never on a road (8 m), a trail, in a town, in water or on a cliff (climbers — ibex, goats — on rock up to steep) |
+| birds | flocks over the land (sky), in the crowns (crows, owls, parrots), on roof ridges near towns; ducks, geese and swans on lakes and rivers (only where the water is wide enough to swim in — checked all round), herons wading at the edge; gulls on the sea and the shore |
+| small animals | rabbits, hares, squirrels, lizards, butterflies… in the ground cover; frogs and dragonflies at the water's edge; fish under deep water; crabs on the shore |
+
+Water has its own row: the cell's main land row if it lists water animals (a marsh), else riparian for fresh water and the
+beach row for the sea. The same realm + seed + place + time of day + weather always gives the same groups (a realm rebuilt
+from its data too). The time of day picks who is out (the matrix's day / dusk / night: owls, bats, moths and fireflies at
+night, no songbirds); the weather thins the same groups, never moves them: fewer birds in rain (0.4), few in a storm
+(0.1), hardly any insects in rain or cold, lizards and snakes go in; the large animals stay out and shelter instead.
+
+**For games:** `installFauna(realm)` → `realm.faunaAt(x, z, { hours })` (what lives here: biome, matrix row, the kinds),
+`realm.fauna.cellSpawns(i, j, { time, weather })` / `.spawnsNear(x, z, R, opts)` (the groups: kind, count, place, radius,
+habitat, temper, water level, the model), `timeOf(hours)`, `weatherOf(realm.weatherAt(…))`, `createGroundCache(realm)`
+(the walked ground with its lattice points kept: ~40 µs → 0.35 µs a call).
+
+**Drawn near the camera** (`js/fauna3d.js`):
+
+- **Large animals** — the fal.ai models on the Fauna Kit's four-leg gait (feet planted on the walked ground), one Crowd Kit
+  crowd for all of them: each group a herd (wolves and lions a pack), solitary ones wander; they keep off water, cliffs and
+  towns (a blocked-ground map, 2 m cells, worked out as they go), step round the tree trunks near them, and run together
+  from you on foot, from the camera skimming the ground and from the vehicles (skittish ones from 24 m, tame ones 7 m).
+  **In rain they walk in under the nearest stand of trees** (the trunk with most trees round it within 90 m) and go back
+  out when it stops.
+- **Birds** — sky flocks by the Fauna Kit's flocking (gulls and hawks soaring, songbirds swarming, geese in a V) that land on
+  the crowns now and then and **all land in the rain**; perching flocks on the crown tops (the kit's perches sit inside these
+  big crowns, where a bird can't be seen) and roof ridges; swimmers as the kit's valley "roam" idle (each bird mostly
+  stays on its water, now and then one arc up and down — the kit's swim style took the whole group up every few seconds).
+- **Small animals** — the Fauna Kit's groups, not drawn or moved past ~70 m (they are a few centimetres to half a metre).
+
+**Budget** (`WILDLIFE_TIERS` in `js/fauna.js`; phones use Low):
+
+| Tier | Reach | Large animals | Herds | Bird flocks (birds each) | Small groups | Wildlife off above | Animal sun shadows |
+|---|---|---|---|---|---|---|---|
+| Low (phones) | 150 m | 6 | 2 (≤ 4 each) | 3 (≤ 14) | 4 | 220 m | — |
+| Medium | 210 m | 12 | 4 (≤ 5) | 5 (≤ 28) | 7 | 320 m | within 20 m |
+| High | 260 m | 18 | 5 (≤ 6) | 7 (≤ 40) | 10 | 400 m | within 40 m |
+
+Nearest first, one group of every kind before any kind gets a second, at most two of a kind. A group comes in only out
+of sight (behind you, off screen, or past 70 % of the reach), except for the first two seconds somewhere new (the loading
+screen, a jump on the map), when they all come in as fast as ~4 ms a frame allows; it leaves past 1.3 × the reach. The
+height counts over water too (a deep lake's bed is far below its ducks). Gaits: every frame within 12 m, every 2nd to
+30 m, every 3rd to 70 m, every 5th beyond, staggered; none off screen. Flocks and small groups: every frame near, every
+2nd further out, every 6th off screen.
+
+**Nothing heavy on the main thread:** the bodies of birds and small animals are built in a worker
+(`js/fauna-worker.js`) and handed to the Fauna Kit (`bodiesFor` / `handBody`, new — the first group of a kind was a 5–35 ms
+build); every wild kind's true-size fits and painted materials are made behind the loading screen (`prepareKinds`, new,
+~0.4 s); the shaders behind it too (`life.warm`: a bird, a rabbit, a butterfly — the double-sided form — and two fal
+animals, one of each of the fal set's two shader forms, with their shadow forms; without the second, the first wolf or
+sheep was a ~200 ms stop mid-flight); a fal model's clone is one a frame; a second animal of a kind no longer re-tidies the
+model's leg weights (Fauna Kit `models.js`, once per geometry now). The planner is time-sliced (≤ 1.2 ms a frame; 3 ms
+arriving).
+
+**Look tab:** a **Wildlife** On / Off switch (kept in this browser) and a line in the frame numbers ("62 animals · 3 herds,
+3 flocks, 8 small"; "none up here" when flying high). `?fauna=0` opens without it (before / after).
+
+**Measured** (this PC, seed 1, 32 km; `node realmkit/tools/s3c-shots.mjs PERF=1`: at a meadow sheep herd on foot, the scene
+drawn with the wildlife shown and hidden on the same frames + the page's own wildlife step):
+| | Desktop (Medium, 1366 × 860) | Phone-sized (Low, 390 × 844) |
+|---|---|---|
+| Animals near / groups / large | 66 / 11 / 8 (sheep, deer, fox) | 45 / 8 / 5 |
+| Drawing, shown vs hidden (median) | 8.3 → 8.4–8.6 ms (+0.1–0.3) | 7.4–7.5 → 7.6 ms (+0.1–0.2) |
+| Wildlife step (page's own, last 240 frames) | median 0.1–0.6 ms, p90 ≤ 0.7, worst 0.9 | median 0.1 ms, p90 0.2, worst 0.4 |
+| What it adds to a frame | **+0.2 to +0.9 ms** (most when 5 sheep stand on screen within 30 m: their gaits; earlier runs 0.2–0.7) | **+0.2 to +0.3 ms** |
+
+Before the fixes it added 1.3–2.1 ms on desktop: the large animals' sun shadows (~0.13 ms an animal: now only within
+20 m on Medium) and the gaits every frame (now by distance). Flights (`tools/flight.mjs`, 30 s low over the meadow at 30 m,
+where the wildlife keeps arriving): desktop **0 frames missing ground**, 4 over 50 ms vs 3 with `?fauna=0` (the same ~800 ms
+tree + ground stall at the start either way; a ~200 ms stop from the first wolf's shader is gone since the warm-up builds
+both fal shader forms and the double-sided bird / butterfly form); phone-sized at a 4× slower main thread **0 missing**, 3
+over 50 ms vs 1 (worst 83 vs 67 ms). The wildlife's own worst step: 0.9 ms desktop (it was 97 ms when the first groups of
+new kinds built their bodies and true-size fits on the page); arriving somewhere new at 4× slower, 6.6 ms. Ready
+24.2–24.6 s (the fits + materials + two models behind the loading screen). Node: a cell's samples ~0.4 ms; the cached
+ground 0.35 µs a call (realm.groundAt ~40 µs). 0 console errors, desktop and phone-sized.
+
+Shots (`node realmkit/tools/s3c-shots.mjs`, spots found from the realm's own animals every run; desktop 1366 × 860 and
+`PHONE=1` 390 × 844): a sheep herd grazing on a meadow, wolves in a broadleaf wood, gulls over a shore, crows on a wood's
+crowns, ducks swimming on a lake, a reindeer herd running from the traveller, sheep that walked in under the trees in the
+rain, the Look tab → `test-results/realmkit/s3c/`; copies + `sheet-desktop.jpg` / `sheet-phone.jpg` in `shots/s3c/`.
+
+Not done (S3c): **a perched bird is hard to see** — the crows sit on the crown tops now, but at ~0.5 m among the big
+leaves they hardly read (the perched shot frames two crows sitting on a meadow wood's crowns from 7 m: still hard to pick out); no birds on cliff ledges (cliff
+kinds use the trees and the ground); the **first sight of each large-animal kind** costs one 17–33 ms frame (the model file
+parsed and its picture sent to the graphics card: once per kind per visit; a model worker or compressed textures would
+take it off the main thread); a gait update refreshes the model's bones several times (~0.1 ms an animal: stepped less
+often by distance here, the Fauna Kit's gait itself is unchanged); seals and monkeys have no model yet (the matrix lists
+them; they are left out, not stood in for); no rain-specific bird perching (sky flocks land, perching birds stay perched);
+night animals come from the matrix only (owls, bats, moths, foxes, badgers…); no hunting or predators chasing prey; no
+sounds; no real-phone check.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -782,6 +887,7 @@ ground under them does); puddles show the sky, not the scene; the clock and the 
 
 ## Tools and tests
 
+- `node --test realmkit/tests/s3c.test.mjs` — 6 checks (S3c, "Wildlife"): the same place gives the same groups (a second planner, a realm rebuilt from its data; another seed differs); every kind is in the matrix row of the ground of its cell (or the water row) and out at that time; nothing on land in water or a town, no herd within 7.5 m of a road, swimmers on water with water all round their area; night has only night / dusk kinds, a storm a quarter of the birds or fewer, rain fewer birds and hardly any insects, the large animals stay (they shelter) and the weather only thins groups; the budget of each tier holds, nearest first, variety; the cached ground = `realm.groundAt` and < 5 µs. ~12 s. `node realmkit/tools/s3c-shots.mjs` (PHONE, SEED, ONLY, TAG, PERF, QUERY) the wildlife at spots found from the realm's own animals → `test-results/realmkit/s3c/`. `flight.mjs` times the wildlife as its own part.
 - `node --test realmkit/tests/w5.test.mjs` — 6 checks (W5, "Sky + weather"): same seed + time = the same weather (a realm rebuilt from its data too); fronts head with the wind and move at their speed, their rain reaching downwind later by distance ÷ speed; the lee of a range drier than its windward side, humid lands wetter; snow only at ≤ 2 °C (a cold realm snows, high up more than low), rain never frozen; smooth in space and time (no jumps over 0.7 m or 6 s); every place several kinds, picked kinds complete. ~12 s. `node realmkit/tools/w5-shots.mjs` (SEED, PHONE, ONLY, KINDS, PERF) the sky and weather at the same spots → `test-results/realmkit/w5/`; `node realmkit/tools/w5-debug.mjs "<js>"` (SHOT=file) the weather numbers in the page.
 - `node --test realmkit/tests/w3.test.mjs` — 7 checks (W3 / S3, "Roads, trails + towns"), ~20 s; `node realmkit/tools/w3-shots.mjs`, `node realmkit/tools/w3-approach.mjs`.
 - `node --test realmkit/tests/w1b.test.mjs` — 5 checks (W1b, see "World-first tuning"): six default worlds mostly land with a
@@ -947,10 +1053,17 @@ ground under them does); puddles show the sky, not the scene; the clock and the 
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 | `tests/c1.test.mjs`, `tools/c1-shots.mjs`, `tools/c1-sheet.mjs` | C1: cliffs + plunge pools checked; before / after pictures and sheets |
 | `js/network.js` | W3 / S3: the NETWORKS stage (towns by fit, roads, trails, crossings, flattening) and `createNetQuery` (the one height, cover, decks, paint segments) |
+| `js/fauna.js`, `js/fauna3d.js`, `js/fauna-worker.js` | S3c: who lives where (pure: cells, the matrix rows, groups by place / time / weather, the tiers' budget, the cached ground); the wildlife near the camera (crowd, gaits, flocks, small animals, shelter, the Look switch); bird and small-animal bodies built off the main thread |
+| `tests/s3c.test.mjs`, `tools/s3c-shots.mjs` | S3c checks; the shots and the frame cost |
 | `js/townbuild.js`, `js/towns3d.js` | the towns and bridges laid out in the workers (House Kit) and drawn (near pieces a few ms a frame, far blocks) |
 
 ## History
 
+- **S3c living ground (2026-12-11, Claude helper)** — `js/fauna.js` (who lives where from the Fauna Kit matrix, per 128 m
+  cell, by place, time of day and weather; `realm.faunaAt`), `js/fauna3d.js` (herds on the Crowd Kit with the four-leg gait,
+  flocks, perching and swimming birds, small animals; budget per tier; shelter in rain; fleeing; arrival out of sight),
+  `js/fauna-worker.js`; Fauna Kit `bodiesFor` / `handBody` / `prepareKinds` + leg weights tidied once per geometry; Look tab
+  Wildlife switch + count; `tests/s3c.test.mjs` (6), `tools/s3c-shots.mjs`, `shots/s3c`.
 - **W5 sky + weather (2026-12-10, Claude helper)** — a painterly sky model by the sun's height, the place's air and the
   weather (sun, moon, stars, dusk grade, deep blue nights; the moon lights the night), `js/weather.js` fronts from the
   realm's own fields (`realm.weatherAt`), `js/clouds3d.js` (weather picture + cloud deck + cloud shadows),

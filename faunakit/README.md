@@ -60,6 +60,8 @@ for (const s of fauna.spawns) {
 | `createFlockingSim(opts)` (`js/flocking-sim.js`, pure) | the same flock without three.js (a server, a test) |
 | `makeCritter(kind, { count, area, groundAt, water, seed, quality, looks })` | a living group of small animals |
 | `update(dt, camera)` | moves every live flock and group |
+| `bodiesFor(type, kind, opts)`, `hasBody(key)`, `handBody(need, mesh)` (`js/draw.js`) | bodies built elsewhere (a worker) and handed in, so a new kind's first group builds nothing on the main thread — see "Bodies built off the main thread" |
+| `prepareKinds({ birds, critters })` (`js/draw.js`) | each kind's true-size fits (every look) and painted material made now, behind a loading screen |
 | `createGait(group, rig, { hip, style, groundAt })` (`js/gait.js`) | four-legged walking for any rigged model; `g.update(dt, { speed })` after moving the group |
 | `loadAnimal(id, { groundAt })` (`js/models.js`) | a row of `data/rigs.json` (fal wolf / bear / boar / lion / horse / camel, the CC0 camel, our camel, the Quaternius stag) loaded and walking |
 
@@ -495,6 +497,25 @@ pass (skull / muzzle shapes, cat ears and eyes, tails) before round 4 puts pets 
 then the stand-ins are the fal village dog and cat (ours, painted, the best-looking of all, one look each). If the owner
 would rather pay for variety than wait for the code kit, the fal set takes ~US$0.50 a type (owner's call, not spent).
 
+## Bodies built off the main thread (Realm Kit S3c, 2026-12-11)
+
+Realm Kit brings animals in while you walk and fly, so the first group of each kind must not stop the page. Measured
+there: a new bird kind's first flock was 13–35 ms on the main thread (the kind's true-size fit: three test builds, one more
+per look; its body: birdMesh), a small animal's 5–17 ms (its body, its painted material). Three reusable changes, all
+optional (a game that never calls them is unchanged):
+
+- `bodiesFor('bird' | 'critter', kind, { seed, looks, look, quality })` → the bodies `makeFlock` / `createFlock` (looks 1) /
+  `makeCritter` will draw (`{ key, type, kind, spec, quality }`; tiny insects use the Low body, as makeCritter does). A worker
+  builds them (`birdMesh` / `critterMesh` are pure) and `handBody(need, mesh)` hands each in; the group then builds none.
+  Realm Kit's worker: `realmkit/js/fauna-worker.js`.
+- `prepareKinds({ birds, critters })`: the true-size fits (every look) and painted materials, made now (~0.4 s for every
+  wild kind, behind Realm Kit's loading screen).
+- `loadAnimal` tidies a model's leg weights once per geometry (clones share it): the second, third… animal of a kind no
+  longer redoes it.
+
+Test: `tests/bodies.test.mjs` (2) — a duck flock, a gull flock, a rabbit group and a midge swarm made after handBody draw the
+handed bodies (marked triangle counts through a structuredClone, as from a worker); prepareKinds runs without a page.
+
 ## Files
 
 | File | What it does |
@@ -503,6 +524,7 @@ would rather pay for variety than wait for the code kit, the fal set takes ~US$0
 | `js/poses.js` | three.js: farm pose clips layered over the gait (`createPoser`) |
 | `js/young.js` | three.js: young farm animals by bone scale (`loadYoung`; `youngBones` / `reground` in `js/models.js`) |
 | `js/valley.js` / `js/valley-draw.js` | pure valley-bird plan + fence perches / drawing + House Kit roof perches |
+| `tests/bodies.test.mjs` | bodies handed in from a worker are the ones drawn (`bodiesFor` / `handBody`), `prepareKinds` |
 | `js/pets.js` | pure: the code-built pet kit (`buildPet`; `loadPet` in `js/models.js`) |
 | `js/views/farm.js` | the Farm tab: farm day, poses, young, valley birds, pet test; Larkfield camera |
 | `assets/pets-cc0/<source>-<model>/` | the CC0 pet downloads, one folder each with `LICENCE.txt` |

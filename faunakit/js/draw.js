@@ -2,7 +2,7 @@
 // (a flock of 300 starlings = one draw call), moved on the graphics card; the simulations (flock.js, critter-sim.js)
 // are plain data. update(dt, camera) moves every live group (the page and a game call it once a frame).
 import * as THREE from 'three';
-import { BIRDS, birdSpec, birdMesh, ARM } from './birds.js';
+import { BIRDS, birdSpec, birdMesh, birdCalibration, ARM } from './birds.js';
 import { CRITTERS, critterSpec, critterMesh } from './critters.js';
 import { createFlockSim } from './flock.js';
 import { createCritterSim } from './critter-sim.js';
@@ -27,6 +27,48 @@ function critterGeometry(spec, quality) {
   if (!geoCache.has(key)) { const m = critterMesh(spec, quality); const g = geometryFrom(m.arrays); g.userData = { triangles: m.arrays.triangles }; geoCache.set(key, g); }
   return geoCache.get(key);
 }
+
+// ---------------------------------------------------------------- bodies built elsewhere (a worker), handed in
+// The first flock / group of a kind and look builds its body in JavaScript (birdMesh / critterMesh: 5–35 ms) on the
+// thread that asks. A world that brings animals in while you play (Realm Kit S3c) asks which bodies a group WILL need,
+// builds them off the main thread (birdMesh / critterMesh are pure — a worker imports birds.js / critters.js), and hands
+// them in; the group then makes no body of its own.
+//   const need = bodiesFor('bird', kind, { seed, looks, quality })     makeFlock / createFlock's bodies (createFlock = looks 1)
+//   const need = bodiesFor('critter', kind, { seed, looks, quality })  makeCritter's
+//   for (const n of need) if (!hasBody(n.key)) worker → { mesh: n.type === 'bird' ? birdMesh(n.spec, n.quality) : critterMesh(…) }
+//   handBody(n, mesh)                                                  (mesh: { arrays, wingSpan, height, tilt, flyNeck, measure })
+/** The bodies a group of this kind will draw: [{ key, type, kind, spec, quality }] (same choices as makeFlock / makeCritter). */
+export function bodiesFor(type, kind, { seed = 1, looks = 1, look = null, quality = 'medium' } = {}) {
+  const out = [];
+  for (let v = 0; v < Math.max(1, looks); v++) {
+    if (type === 'bird') {
+      const spec = birdSpec(kind, { seed: seed + v * 101, look: look != null && v === 0 ? look : null });
+      out.push({ key: `b:${spec.kind}:${spec.look}:${spec.crest ? 1 : 0}:${quality}`, type, kind, spec, quality });
+    } else {
+      const spec = critterSpec(kind, { seed: seed + v * 53 }), q = CRITTERS[kind].len < 0.03 ? 'low' : quality;
+      out.push({ key: `c:${spec.kind}:${spec.look}:${q}`, type, kind, spec, quality: q });
+    }
+  }
+  return out;
+}
+/**
+ * Everything else the first group of a kind makes on the main thread, done now (a loading screen): each bird kind's
+ * true-size fit (three test builds, 7–33 ms a kind; one more per look) and each kind's painted material (a canvas picture). With bodies
+ * handed in (above) a new kind then costs well under a millisecond when it first shows up.
+ */
+export function prepareKinds({ birds = [], critters = [] } = {}) {
+  for (const k of birds) if (BIRDS[k]) { birdCalibration(k); for (let li = 0; li < BIRDS[k].looks.length; li++) birdSpec(k, { look: li }); birdMaterial(k); }   // (each look has its own size fit: one more build)
+  for (const k of critters) if (CRITTERS[k]) critterMaterial(k);
+}
+/** Is this body built already? */
+export const hasBody = key => geoCache.has(key);
+/** Hand in a body built elsewhere (birdMesh / critterMesh output, structured-cloned from a worker). */
+export function handBody(n, m) {
+  if (geoCache.has(n.key)) return;
+  const g = geometryFrom(m.arrays);
+  g.userData = n.type === 'bird' ? { triangles: m.arrays.triangles, wingSpan: m.wingSpan, height: m.height, tilt: m.tilt, flyNeck: m.flyNeck, length: m.measure?.length } : { triangles: m.arrays.triangles };
+  geoCache.set(n.key, g);
+}
 // how far a gliding bird's hand curls up and its primaries part (fingered raptors and crows most, bats least)
 const WING2 = { fingered: [0.32, 0.55], broad: [0.22, 0.3], pointed: [0.16, 0.12], round: [0.2, 0.2], membrane: [0.1, 0] };
 export function birdMaterial(kind) {
@@ -34,7 +76,7 @@ export function birdMaterial(kind) {
   if (!matCache.has(key)) { const K = BIRDS[kind], w2 = WING2[K.wing.shape] || WING2.round; matCache.set(key, faunaMaterial({ instanced: true, kind: K.picture, wing: K.fly.wing, wing2: [ARM, w2[0], w2[1], 1], leg: [0, 0.6, 1], double: kind === 'bat', seed: kind.length + 3 })); }
   return matCache.get(key);
 }
-function critterMaterial(kind) {
+export function critterMaterial(kind) {
   const key = 'c:' + kind;
   if (!matCache.has(key)) { const K = CRITTERS[kind]; matCache.set(key, faunaMaterial({ instanced: true, kind: K.picture, wing: K.wing || [0, 0, 0], wiggle: K.wiggle || [0, 0, 0], leg: K.leg || [0, 0.5, 1], double: K.build === 'flutter' || K.build === 'ray', seed: kind.length + 11 })); }
   return matCache.get(key);

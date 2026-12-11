@@ -107,10 +107,10 @@ test('the far view finds the shore inside each triangle: dry vertices beside wat
   const nd = buildNode(realm, { level: 0, i: 0, j: 0, size, x0, z0, N });
   const V = N + 1; let wet = 0, edge = 0;
   for (let b = 1; b < N; b++) for (let a = 1; a < N; a++) {
-    const k = b * V + a, w = nd.water[k], h = nd.position[k * 3 + 1];
+    const k = b * V + a, w = nd.water[k * 2], h = nd.position[k * 3 + 1];
     if (w > h) { wet++; continue; }
     // a dry vertex next to a wet one must carry a level (else the far shore is the triangles' staircase)
-    const nb = [k - 1, k + 1, k - V, k + V].some(m => nd.water[m] > nd.position[m * 3 + 1]);
+    const nb = [k - 1, k + 1, k - V, k + V].some(m => nd.water[m * 2] > nd.position[m * 3 + 1]);
     if (nb) { edge++; assert.ok(w > -9999, `dry shore vertex without a level at ${a}, ${b}`); }
   }
   assert.ok(wet > 0 && edge > 0, `wet ${wet}, shore ${edge}`);

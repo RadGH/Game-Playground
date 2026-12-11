@@ -1,7 +1,9 @@
 // Realm Kit — the drawn ground: picks pieces by distance (js/lod.js), has the workers build them (js/nodebuild.js),
 // keeps them as three.js meshes sharing one index buffer and one material (js/groundmat.js).
 //
-//   const ground = createGround({ THREE, scene, realm, pool, look, quality })
+//   const ground = createGround({ THREE, scene, realm, pool, look, quality, water })
+//                                water (optional, W2): { material } — every piece with still water on it also draws
+//                                its own triangles with this material (js/water3d.js): the water arrives with its ground
 //   ground.update(camera)        every frame: choose, request, show / hide
 //   ground.stats                 { drawn, built, pending, buildMs, tris }
 //   ground.settled               true when nothing near the camera is waiting
@@ -16,8 +18,9 @@ const TIERS = {
   high: { N: 32, K: 2.9, maxJobs: 10, keep: 1300 },
 };
 
-export function createGround({ THREE, scene, realm, pool, look, quality = 'medium' }) {
+export function createGround({ THREE, scene, realm, pool, look, quality = 'medium', water = null }) {
   const group = new THREE.Group(); group.name = 'ground'; scene.add(group);
+  const wgroup = new THREE.Group(); wgroup.name = 'still water'; scene.add(wgroup);
   let T = TIERS[quality] || TIERS.medium;
   const S = realm.size, LEAF = 64;
   // the root covers the realm and ~1.5 realms of far view on every side
@@ -56,7 +59,8 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     geo.setAttribute('aTint', new THREE.BufferAttribute(nd.tint, 4, true));
     geo.setAttribute('aRock', new THREE.BufferAttribute(nd.rock, 4, true));
     geo.setAttribute('aRule', new THREE.BufferAttribute(nd.rule, 4, true));
-    geo.setAttribute('aWater', new THREE.BufferAttribute(nd.water, 1));
+    geo.setAttribute('aWater', new THREE.BufferAttribute(nd.water, 2));
+    geo.setAttribute('aWLook', new THREE.BufferAttribute(nd.wlook, 4));
     const lo = nd.minH - 20, hi = Math.max(nd.maxH, nd.minH + 1) + 20;
     geo.boundingBox = new THREE.Box3(new THREE.Vector3(0, lo, 0), new THREE.Vector3(nd.size, hi, nd.size));
     geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
@@ -65,8 +69,15 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     mesh.position.set(nd.x0, 0, nd.z0); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
     mesh.visible = false; mesh.name = 'ground ' + nd.key;
     group.add(mesh);
+    // W2: the still water on this piece — the same triangles at the water's level, drawn where it is over the ground
+    if (water && nd.wet > 0) {
+      const wm = new THREE.Mesh(geo, water.material); wm.name = 'water ' + nd.key; wm.renderOrder = 2;
+      wm.position.copy(mesh.position); wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.visible = false;
+      wgroup.add(wm); mesh.userData.water = wm;
+    }
     return mesh;
   }
+  const drop = b => { b.mesh.removeFromParent(); b.mesh.userData.water?.removeFromParent(); b.mesh.geometry.dispose(); };
   function request(n) {
     if (pending.has(n.key) || built.has(n.key)) return;
     pending.add(n.key);
@@ -87,9 +98,9 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     frame++;
     cam[0] = camera.position.x; cam[1] = camera.position.y; cam[2] = camera.position.z;
     const { draw, want } = lod.select(cam, k => built.has(k));
-    for (const b of built.values()) b.mesh.visible = false;
-    let tris = 0;
-    for (const n of draw) { const b = built.get(n.key); b.mesh.visible = true; b.last = frame; tris += T.N * T.N * 2; }
+    for (const b of built.values()) { b.mesh.visible = false; if (b.mesh.userData.water) b.mesh.userData.water.visible = false; }
+    let tris = 0, wet = 0;
+    for (const n of draw) { const b = built.get(n.key); b.mesh.visible = true; b.last = frame; tris += T.N * T.N * 2; if (b.mesh.userData.water) { b.mesh.userData.water.visible = true; wet++; } }
     // ask for the most urgent pieces, a few in flight at a time
     let room = T.maxJobs - pending.size;
     for (const n of want) { if (room <= 0) break; if (!pending.has(n.key)) { request(n); room--; } }
@@ -102,12 +113,14 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
       for (const n of draw) for (let l = n.level - 1, i = n.i >> 1, j = n.j >> 1; l >= 0; l--, i >>= 1, j >>= 1) { const k = `${l}:${i}:${j}`; if (keepUp.has(k)) break; keepUp.add(k); }
       const old = [...built.entries()].filter(([k, b]) => frame - b.last > 120 && !keepUp.has(k)).sort((a, b) => a[1].last - b[1].last);
       // a few at a time (freeing hundreds at once was a stall on phones)
-      for (const [k, b] of old.slice(0, Math.min(16, built.size - T.keep))) { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); built.delete(k); }
+      for (const [k, b] of old.slice(0, Math.min(16, built.size - T.keep))) { drop(b); built.delete(k); }
     }
-    stats.drawn = draw.length; stats.built = built.size; stats.pending = pending.size; stats.tris = tris; stats.want = lastWant;
+    stats.drawn = draw.length; stats.built = built.size; stats.pending = pending.size; stats.tris = tris; stats.want = lastWant; stats.water = wet;
   }
   return {
-    group, update, stats,
+    group, waterGroup: wgroup, update, stats,
+    /** The drawn pieces with their built data (tests / tools). */
+    drawnNodes() { const out = []; for (const b of built.values()) if (b.mesh.visible) out.push(b.node); return out; },
     get settled() { return pending.size === 0 && lastWant === 0; },
     get lod() { return lod; },
     /** The levels as the shader slides them, finest first: { s (vertex spacing m), start, end (morph metres) }
@@ -119,7 +132,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     },
     setQuality(q) {
       T = TIERS[q] || TIERS.medium; version++;
-      for (const b of built.values()) { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); }
+      for (const b of built.values()) drop(b);
       built.clear(); pending.clear(); setup();
     },
   };

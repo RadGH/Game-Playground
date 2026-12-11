@@ -28,6 +28,21 @@ Oathwild, Roverlands, Lodestar), starting with the Biome Kit rivers.
 | **Hooks** | `splash(x, z, strength)` (droplets + a ring on the water), `float(object, { size, drift })` (bobs on the waves, tilts with them, drifts with a river and stops at the bank), `setFlow(on)`, `setQuality(q)`, `warm(renderer, camera)`. |
 | **Cost** | One mesh and one material per style in a place; **every style shares one shader per quality** (a style is only numbers), so switching style never builds a shader, and one warm-up covers all water. Low = Lambert lighting (no glints), one ripple layer, one rain layer; Medium = sun glints, two layers; High = + caustics. No mirror pass on any tier. |
 
+## The surface look for big worlds (`js/surface-glsl.js`, W2 2026-12-10)
+
+For a kit or game that draws its OWN water geometry in its own ShaderMaterial (Realm Kit: still water drawn by its
+ground pieces, rivers as ribbons — realmkit/README.md "Water (W2)"), the kit's look as plain GLSL functions:
+`wsSurface(WsIn) → { col, alpha, n, foam }`. The caller passes its own sky function (`wsSky(dir)`), the camera-relative
+position, depth, flow, swell, the style's colours and numbers (clarity, murk, foam, shore foam) and extra white water.
+
+| | |
+|---|---|
+| **No visible tiling** | the ripple picture (`rippleNormals()`, the same one) is read through a triangle grid of randomly shifted and turned copies (hex tiling, after Mikkelsen 2022 / Heitz & Neyret 2018), blended so the ripples keep their strength; three sizes (26 m wind waves, 9 m, 2.6 m) crossing at angles; `WS_LOW` (phones) reads each size twice without the grid |
+| **Flow** | rivers slide their ripples along their flow (two copies half a cycle apart, cross-faded: no stretching), foam streaks in fast water |
+| **Far water as roughness** | the ripples a pixel can't hold are averaged by the picture's own mips and their slope variance goes into the roughness of the sun's glitter (a Beckmann highlight) and of the sky's reflection — far water is a bright sheet with a broad sun path, never a dark grid (Bruneton, Neyret, Holzschuch 2010; the idea behind the KSP ocean mods) |
+| **The real sky** | the reflection is the caller's own sky colour in the reflected direction (Fresnel, Schlick 0.02) plus a sheen of it at every angle, so blue sky gives blue water |
+| **Depth colour, foam** | shallow → deep over the style's clarity; shore foam in a narrow band, surf bands on a sea, white caps far out on a swell, white water where the caller says (rapids, a waterfall's pool); the edge fades to nothing |
+
 ## Shader styles and switches (owner 2026-12-04)
 
 All live: a uniform per surface, never a shader rebuild, so a game can change them mid-play.
@@ -114,6 +129,7 @@ vertex])` — use `gridWater(grid)` to get shore distance and downhill flow from
 | **Oathwild** | **Done** (`render/ground.js` + one line in `render/weather.js`; play.js and dungeon files untouched). | Rivers: one kit ribbon each from `T.rivers` (the line and surface its swim grid is made from; `riverFromLine`), cut at 128 m into its tiles — the grid's river squares are gone; they wear `mountain_stream`. Marsh pools keep the grid mesh with `marsh_pool` (`gridWater` for shore distance); the Look's water shine drives the kit's extra shine; rain and wind from its weather. `?oldwater=1` = the old water (before / after). Note the Look's "Classic" water is no longer bit-for-bit the old water. |
 | **Roverlands** (on hold — not changed) | To do. | `js/client/world-view/water.js` builds one mesh from `world.water` (NaN dry) with its own depth / flow attributes and a sky cube reflection. Swap: keep the mesh, `waterAttributes` with its depth + flow (it already has a per-vertex flow), `waterMaterial(styleFor('river', …))` for the river and `lowland_lake` / `marsh_pool` for the lake and fen pools; `tickWater` each frame. Its sky-cube reflection would be lost (the kit mirrors the sky colour only) unless the scene's environment map is set. ~1 hour + its own browser check. |
 | **Lodestar** (not changed) | Palette only. | A 2D pixel-cell world: water is shaded per cell in `js/render/cells.glsl.js` (SH_SHALLOW / SH_DEEP, glints). The 3D kit does not fit; it could read `waterStyle(id).shallow / deep / foam` for its colours and copy the rain-ring and flow-streak maths into its cell shader. Small, but a look change to a live game — owner's call. |
+| **Realm Kit** (W2, 2026-12-10) | **Done.** | Its own geometry: the sea / lakes / oasis pools on its CDLOD ground pieces, rivers as ribbons, waterfalls; the kit's styles (`waterStyle`) and `surface-glsl.js` in Realm Kit's own shader (its sky and haze). The Water Kit bodies / views are no longer used there. |
 | **Larkfield** (on hold — not changed) | To do after the hold. | `js/client/render/water.js` is a ShaderMaterial with its own sky model (moon glints, stars) for a fixed pixel-art camera. The kit's water would need its moon-path glints first (a `moon` uniform) or Larkfield keeps its reflection and takes only the kit's colours, flow and rain rings. |
 
 ## Files
@@ -124,6 +140,7 @@ vertex])` — use `gridWater(grid)` to get shore distance and downhill flow from
 | `js/bodies.js` | Bodies and questions (pure, server-safe): `createWaterWorld` (+ `setWaves`), `waveHG`, `gridWater`, `roundPath`, `riverFromLine`, `wobblyRing`, `polyDistance`. |
 | `js/shader.js` | The water material (Standard / Lambert + one shader rewrite), the shared numbers `WK`, the ripple normal map made in code, `waterAttributes`. |
 | `js/draw.js` | `createWaterView`: one merged mesh per style, splashes, floating things, warm-up. |
+| `js/surface-glsl.js` | W2: the surface look as GLSL functions for a caller's own geometry and shader (hex-tiled ripples, flow, far roughness, the caller's sky). |
 | `js/kit.js` | The door (everything above + `tickWater`, `waterRing`). |
 | `data/styles.json` | Lake / pond / sea / puddle styles and the per-biome tables. |
 | `index.html`, `css/waterkit.css`, `js/page.js` | The review page. |

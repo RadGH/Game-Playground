@@ -9,19 +9,21 @@ blend, no visible tiling, 1024 px painted soils; no black in the trees, trees sp
 rain shadow, temperature — then provinces from the climate, ONE 2048² world heightfield eroded in physical order, the
 water found and carved on it; see "World-first (W1)") + **its tuning W1b** (2026-12-10: mostly land with clean coasts,
 superplate ranges tens of km long, huge provinces, few big lakes, boat rivers with floodplains and deltas, real
-waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **the water rebuild W2** (2026-12-10: one water
+surface from the water level — still water drawn by the ground pieces themselves, rivers as ribbons built once, joins by
+construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
+(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
-the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
+the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-50 Node tests (16 + 8 W1 + 5 W1b + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 2 near water); desktop and phone-sized browser checks with 0 console errors.
+54 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
 `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the lead publishes W1 + W1b; the owner flies a few seeds and says what reads wrong; W2 (plan step 5): water drawn from the water-level field by the ground tiles (`realm.waterLevel()` is ready); the owner flies a few seeds of the world-first generator and says what reads wrong; then and says what reads wrong (erosion strength is one knob: `brief.erosion =
-{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the near water's
-edges and the harbour bed, rounded cliff tops and feet); the world-first redesign (W1).
+**Next:** the lead publishes W2; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
+{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what W2 left ("Known": the waterfall lip, plunge pools carved in the ground).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
 
@@ -71,7 +73,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 | **Erosion** | Pits filled (priority flood); the most lake-like basins kept (a budget, ~1 per 45 km² of land, more in kettle and marsh country), the rest filled; stream power (implicit, outlets up, Rho8 receivers) mostly on a 64 m copy (dendritic valleys and spurs), then 32 m and 16 m only where a real channel flows, soil creep on soft ground, scree aprons; hard rock barely wears (escarpments, mesas and canyon walls stay sharp). A final fill: everything drains except the kept lakes. | `heightfield.js` |
 | **Water** | ON the world grid: the sea (below 0 and joined to the edge), priority flood → lakes at exactly their spill height (no depth limit), rain from the fields gathered downhill → rivers with widths and depths by flow, styles by province, trunks, boats (S2), oases. Rivers are traced from the cell path, smoothed, and steep ones settle onto their valley's floor (sub-cell); every 6 m+ water step is a recorded fall. | `water.js` `findWater` |
 | **Carve + re-fill** | Each river segment's strip of cells gets its valley (the lowest wins), the nearest channel sets the banks, a 1 : 3 shoulder and a two-cell rim keep any dry ground beside a river at or above its water; then a priority flood of the ground with the water surfaces raises every dry hollow left; every lake gets a shore ≥ 3 cells at or above its level (its channels left open). | `water.js` `carveGrid`, `realm.js` |
-| **Water level W** | `realm.waterLevel()`: per world cell the water surface (sea 0, lakes at their level, rivers where their water covers the cell; NaN dry) — for the next round's water drawn by the ground tiles (W2). | `realm.js` |
+| **Water level W** | `realm.waterLevel()`: per world cell the water surface (sea 0, lakes at their level, rivers where their water covers the cell; NaN dry) — what the water is drawn from (W2, "Water (W2)"). | `realm.js` |
 | **The one height** | `heightAt(x, z, lo)` = Catmull-Rom of G (clamped: no overshoot) + zero-mean detail below the grid (24 m → lo; a dropped octave adds nothing, so far ground sits where near ground does), damped near channels and oases, never digging dry ground under a water level or lifting a lake / sea bed out of it; then the channels cut exactly (bed and banks; the valleys are in G already). Past the edge: the same base formula baked on a 640² grid over 4 × 4 realms. | `shape.js` |
 | **Cover** | `surfaceAt(x, z, h, steep, out)`: the biome (Biome Kit ids + Realm Kit's own) by the province's altitude bands and the climate's height zones, the eight ground layers, rock on steep ground, snow, forest stands, the water surface (lakes and sea from the world grid's own cells). | `surface.js` |
 | **Places** | Lands (named per province: "The X Range", "X Tableland", "The X Breaks", "The X Dunes"…), escarpments, summits, passes, waterfalls, volcanoes, oases, salt flats, lakes, canyons. Names from Name Forge (display only). | `features.js` |
@@ -104,7 +106,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 - `registerBiome(id, def)` (`js/surface.js`) — a biome in the Biome Kit's shape (ground colour / surfaces, trees).
 - `registerRelief(kind, fn)` (`js/relief.js`) — a new kind of ground shape.
 - Data: `data/provinces.json` (13 provinces + ocean), `data/biomes.json` (Realm Kit's own biomes).
-- Using the pieces: `js/terrain3d.js` (the LOD ground for any realm), `js/water3d.js` (Water Kit near water),
+- Using the pieces: `js/terrain3d.js` (the LOD ground for any realm, with its still water), `js/water3d.js` (the water: still-water material, river ribbons, waterfalls),
   `js/trees3d.js` (trees), `js/controls.js` (the three views + walker), `js/worker.js` + `js/pool.js` (workers).
 
 ## World-first (W1), 2026-12-10
@@ -178,6 +180,38 @@ sheet-after: the six worlds; sheet-provinces-*; shots/after-N-*: a range from a 
 border, the world). Tools: `node realmkit/tools/w1b-stats.mjs --seed N` (numbers + maps), `realmkit/tools/w1b-six.sh dir`,
 `node realmkit/tools/w1b-sheet.mjs out.png cols a.png …`, `node realmkit/tools/w1b-shots.mjs` (SEED, TAG, ONLY, PHONE),
 `REPEAT=1 node realmkit/tools/w1-time.mjs` (first + second visit).
+
+## Water (W2), 2026-12-10
+
+Owner (12-10): *"the water isn't filling an area realistically at all"*, a wall of water that *"recedes, leaving a dry
+canyon with a floating lid of water on top"*, square shapes on lakes, gaps where a river doesn't meet its lake, a mouth
+that doesn't meet the ocean, *"too grid like … more realistic waves, more random tiling, brighter water/reflections.
+IDK why it is so dark because the sky is just blue"*, a dry river bed while loading, *"How does KSP do it?"*, and *"a
+waterfall system that is scalable by width, height, magnitude"*. All of it came from water drawn by three systems from
+three grids (the near window from Water Kit bodies, far water painted on the ground, lakes as outlines). Now there is ONE
+water surface (docs/realmkit-research.md §4):
+
+| Part | How | Code |
+|---|---|---|
+| **Still water** (sea, lakes, oasis pools) | Each ground piece carries the still water's level per vertex next to the ground (`nodebuild.js` `water`: level + its parent's level for the LOD slide, `wlook`: style + swell). Every piece with water on it draws its own triangles a second time at that level with the water material (`terrain3d.js`, the `water` option) and **drops every pixel where the water is under the drawn ground**. The shore is where the flat water meets the ground inside each triangle — the drawn ground's own contour at every distance. A dry vertex beside water carries the level (shore inside the triangle) or a level just under its own ground. It arrives with the ground piece: no window, no wall, no lid, no squares, no dry bed while it loads, nothing rebuilt. | `nodebuild.js`, `terrain3d.js`, `surface.js` (`still`, `stillStyle`), `waterlook.js` |
+| **Rivers** | Ribbons along every wet river, built once at load for the whole realm (~160 pieces, ~220 k points, ~0.2 s behind the loading screen): the path smoothed, a row every 3–25 m by width, nine points across to just past where the walker stops wading, at the river's own surface (what `realm.waterAt` gives: the walker and Drive Kit feel exactly that), depth across the channel (flat-bottomed for wide rivers), flow along it (faster where it falls), white water where the surface slopes. On the coarser ground lattices (4–16 m) a point within ¾ spacing of a channel is held 0.3 m under its water, so a river narrower than the triangles is never hidden under them at mid distance; past ~600 m thin rivers are painted on the ground (lit like the water). | `water3d.js` `buildRibbons`, `nodebuild.js` `latticeHeights` |
+| **Joins** | By construction, from the same numbers: a river reaching still water runs on under it (its last stretch sinks 0.4 m under the lake / sea level, as far as that water goes) and takes on that water's colours over its last ~150 m (no seam between a light river and a deep blue sea); a tributary runs on into the river it joins just under its surface (the parent draws on top); at a sea mouth the low lip the banks kept between a river still a little above the sea and the sea goes under the sea in the drawn and walked ground (`realm.waterAt` says sea there too). | `water3d.js`, `nodebuild.js`, `realm.js` |
+| **Waterfalls** | From W1b's records (`h` drop, `w` width, `q` flow), all 22 of seed 1: a sheet as wide as the river (widening 35% as it falls) following the cascade's own path down the river (a merged fall can be a chain of steps over ~300 m), thrown out from the lip by its flow (v₀ 1–7 m/s), kept 1.5 m clear of the cliff at every row, streaks falling faster as they drop, thin flows split into strands; at its foot a churning disc of foam (6–90 m) and mist cards rising and fading (2–24) by flow × drop; the river below churns white for a few widths; the river ribbon is cut at the fall (the sheet draws the drop). | `water3d.js` `buildFalls` |
+| **The look** | The Water Kit's surface (`waterkit/js/surface-glsl.js`, its styles): ripples in three sizes read through a randomly turned triangle grid (no visible tiling), sliding with a river's flow; the REAL sky reflected (the dome's own colours, `groundmat.js` `SKY_GLSL`; plus a sheen of it at every angle) — the old far water was dark because it mixed a dark fixed colour with 55% of the sky light; far away the ripples a pixel can't hold go into the roughness of the sun's glitter (Bruneton's idea, what the KSP ocean mods build on) instead of shrinking into a grid; depth colour, shore foam, surf bands on the sea, white caps; the sea swells near you (three long waves, Medium / High); lakes calmer; rivers flow; the bed under still water darkens. Low / phones: one ripple read per size, no swell. | `water3d.js`, `waterkit/js/surface-glsl.js` |
+| **Shaders** | four programs (still water, river, fall sheet, spray), all built behind the loading screen (a stand-in still-water mesh carries its shader from the start) | `water3d.js`, `warm.js` |
+
+Measured (this PC, seed 1, 32 km; before = the published build on 8400): frame median 9.9 → **9.6 ms**, p90 13.3 →
+**12.1 ms** (`tools/look.mjs perf`); the old window's rebuild (89 steps over 56 frames each time you moved ~400 m,
+worst step 11 ms here, up to 70 ms on High) → **none** (the water is built once at load in 0.14–0.2 s); flight
+(`tools/flight.mjs`) 0 frames missing ground before and after, 1 over 50 ms both (the same 133 ms frame at the start),
+phone-sized 4× slower 0 missing / 1 over 50 ms (worst 183 ms); the render part over the sea in that flight ~3.5 → ~5 ms
+(the water pass); `tools/lag-flight.mjs` stalls 15 → 14–15, over 250 ms 1 → 2 (both ground pieces / worker replies,
+no water in them), over 1 s 0 → 0, worst 368 → 373 ms, no water shader held mid-play (before: two); ready 20.0 →
+20.3–21.3 s. 0 console errors desktop, phone-sized and phone-sized Low (only the known Canvas2D warning).
+Shots (`node realmkit/tools/w2-shots.mjs`, before / after, same cameras): `test-results/realmkit/w2/` —
+`sheet-before.jpg`, `sheet-after.jpg`, `sheet-phone.jpg`, `sheet-coast.jpg` (copies of the sheets + the fall, mouth, confluence and loading shots in `shots/w2/`); a lake low and high, the approach to
+its shore at 900 / 250 / 40 m, the biggest mouth, a coast at noon and sunset, a confluence, the two biggest falls, a big
+river from 6 km, a river 0.3 s after jumping to it.
 
 ## Big rivers and boats (S2)
 
@@ -406,7 +440,7 @@ How can we identify that?"*
 - Left: one tree-picture bake builds its shaders mid-frame (~150 ms, the bake's own light setup); "outside" stalls of
   200–500 ms around ground pieces and worker replies (uploads / the browser's own work). A real iPhone report will say
   whether its 5–10 s freezes are gone.
-- **The near water's 46 s freeze** (12-10, lag reports #288 / #289, seed 47, 64 km, nearing a waterfall): a 3.3 × 5 km
+- (W2: the near-water window below is gone — the water is drawn by the ground pieces and built once.) **The near water's 46 s freeze** (12-10, lag reports #288 / #289, seed 47, 64 km, nearing a waterfall): a 3.3 × 5 km
   lake was drawn whole on a 4 m grid in one step (a million points, each measured against its 768-point outline); a
   1 km² lake was a 1.3 s step and rivers tumbling down falls 300 ms pieces. Now lakes and the sea are drawn only inside
   the window (+ 200 m) in tiles of 72 × 72 grid points, a lake tile reading its shore from an index of the outline
@@ -465,11 +499,9 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
   far ±6 km / ±9 km redrawn when you move, the sun turns or the ground pieces change (at most every 20 frames), so
   mountains throw shadows across the valleys. The ground casts with the same LOD slide as it is drawn and samples both
   maps itself (slope-scaled bias). Frame cost on this PC (RTX 3080 Ti, medium): within the noise of ~10 ms.
-- **Near water:** the Water Kit in a window that follows you (650–1200 m by quality), built a little a frame (the
-  ground under it as a height grid in the workers, then one Water Kit body a step, long rivers cut into ~1 km pieces;
-  the old window stays until the new one is whole): each river stretch a ribbon in its
-  own style (Biome Kit river styles: mountain stream, forest brook, lowland, swamp, glacial, desert wash, tropical),
-  lakes by their outline, oasis pools, the sea; waterfalls as falling sheets.
+- **Water (W2):** the sea, lakes and oasis pools drawn by the ground pieces themselves at the water's level (discarded
+  where the ground is above it); rivers as ribbons built once at load; waterfalls as sheets with their pool and mist;
+  the Water Kit's surface look (`waterkit/js/surface-glsl.js`). See "Water (W2)". (The old near-water window is gone.)
 - **Trees:** the workers plant 128 m tiles from the biome at each spot (Tree Kit species, 18–27 m grown, giants to 50 m
   in thick woods); Tree Kit trees instanced per kind near you (170–340 m), pictures of the same trees baked once per kind
   on turning cards out to 1–2 km (and from above, on flat cards at crown height, cross-faded by how steeply you look
@@ -495,6 +527,12 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
   from its band, the soils are the 1024 px paintings. `node --test realmkit/tests/t1.test.mjs` — 3 checks (T1): no two
   trees closer than their crowns allow (inside tiles and across edges, a temperate wood and a thick taiga), giants
   still grow and a thick wood keeps ~96 trees a tile, the same tile plants the same trees.
+- `node --test realmkit/tests/w2.test.mjs` — 6 checks (W2, "Water (W2)"): the still water the pieces draw is W (sea 0, lakes at
+  their level) at 64 / 512 / 4096 m pieces; drawn wet = felt wet (walker's wading / swimming depth, < 2% off, depth
+  within 0.35 m); ribbons at the felt river surface (< 2% off by 0.35 m) and every river end under its sea / lake or inside
+  the river it joins; a mouth has no lip of land across it; falls built from their records (width, drop, clear of the
+  cliff at every row, spray grows with flow × drop, the tallest fall's mist and pool big); no ribbon row spans a fall. ~1 min.
+- `node realmkit/tools/w2-shots.mjs` (SEED, TAG, ONLY, PHONE, QUERY, BASE) — the water at the same spots every run → `test-results/realmkit/w2/`.
 - `node realmkit/tools/r3-shots.mjs`, `node realmkit/tools/lag-flight.mjs` — see "Crisp ground" and "Freezes".
 - `node realmkit/tools/fell-look.mjs` (`PHONE=1`, `ONLY=rams`) — V2 felling in a real realm: near / mid / far before and after a chop, walk away and back, reload, the jeep and the rover into small and big trees, frame times → `test-results/realmkit/fell/`; `node realmkit/tools/fell-strip.mjs <prefix> <first> <last> <out>` glues its frames into a strip.
 - `node --test realmkit/tests/s2c.test.mjs` — 7 checks (S2c): washes follow the land, the far ground keeps its height
@@ -520,7 +558,7 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
 - `node realmkit/tools/look.mjs ["?query"] [start,top,walk,fly,tour,perf]` — the page in a browser (takes the machine-wide
   heavy-job lock); `tour` visits one place of every kind; `PHONE=1` phone-sized; `TOURK=a,b` only those;
   `TOURSAVE=f.json` / `TOURFROM=f.json` revisit the very same spots (before / after, e.g. with `?erosion=0`); `perf`
-  prints the median whole-frame time and the near water rebuild's steps after a 500 m move.
+  prints the median whole-frame time and the water's stats.
 - `node realmkit/tools/flight.mjs ["?query"] [seconds]` — a continuous flight (W held in god view), every frame checked: frames with ground missing in view, frames over 50 ms and what took the time; `PHONE=1` phone-sized, `THROTTLE=4` a 4× slower main thread (closer to a phone). 2026-12-10 fix (owner: the ground flickered away on his iPhone): coarse pieces were purged while their children were drawn, so for a few frames nothing could be drawn; now a drawn piece's coarser pieces are never purged, a piece not built is stood in for by its built children, and the purge frees at most 16 a time. Phone-sized, 4× slower: frames with no ground 8 → 0 in 30 s. Phones also draw at 1.5 pixels a point (was 1: blurry).
 - `node realmkit/tools/detail-shots.mjs ["?query"]` — the ground detail at a meadow, a forest floor, an alpine slope, a
   desert, a river bank and the taiga: a near shot on foot and a mid shot from a low flight each, the same spots every run
@@ -534,6 +572,17 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
 - `node realmkit/tools/sheet.mjs out.png "dir/pattern*.jpg" [cols]` — a contact sheet of pictures.
 
 ## Known
+
+- W2: the waterfall's lip (its first ~20% of the drop) reads as a pale glassy panel, a little wider than the white
+  column below; mist is soft cards (no particles, no sound); no cliff carved behind a fall or plunge pool carved in the
+  ground (the ground is W1's).
+- W2: rivers are ribbons at fixed rows (3–25 m): on a very tight bend of a very wide river the inner edge can fold; far
+  (past ~600 m) thin rivers are painted on the ground, not drawn; the water does not take the sun's shadow (the bed under
+  it does).
+- W2: still water at a big river's harbour where the river sits 0.3–0.6 m above the sea shows the river on top of the
+  sea there (both at their own levels) — by design, the walker feels the river.
+- W2: detail plants placed by the old water test can stand in the shallow edge of a big river (ground detail reads
+  `realm.waterAt` with its own heights).
 
 - W1b: the first visit is still ~20 s on desktop (target was 8–10 s): making the 2048² world takes ~11 s in the page
   (erosion ~4 s and water ~1.7 s run in ONE worker), the ground to the horizon ~5 s more. Opening a realm again is ~7 s
@@ -554,10 +603,9 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
 - W1: the far view past the edge is a 640² grid (~200 m cells at 32 km): smooth, no erosion or water out there.
 
 - S2c left: some rivers leaving a drained basin still run in a gorge cut far below the land (seed 1: r28 sits at 230 m
-  under 500–830 m ground for ~1 km) — a hydrology question for the world-first redesign; the near water's own edges (the
-  receding "wall of water" with a lid, gaps between a river and its lake, a dry bed while the river loads, a land line at
-  a mouth, the straight light line on the sea at the near-water window, the harbour bed's ridges) wait for the water
-  redesign; cliffs are clean faces but not yet rounded at the top and foot (grass and dirt no longer smear down them: R3);
+  under 500–830 m ground for ~1 km) — a hydrology question for the world-first redesign; (fixed by W2: the receding "wall of water" with a lid, gaps
+  between a river and its lake, a dry bed while the river loads, a land line at a mouth, the straight light line on the
+  sea at the near-water window) the harbour bed's ridges remain; cliffs are clean faces but not yet rounded at the top and foot (grass and dirt no longer smear down them: R3);
   far pictures are lit by a matched formula, not baked normals; the round white patch in the start view's valley.
 
 - Ground detail: the Water Kit's harbour basins and widened channels reach past what `realm.waterAt` calls water, so a
@@ -574,7 +622,6 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
 
 - Erosion works at the plan-grid scale (64 m cells at 32 km, 85 m at 64 km): gullies are a few hundred metres wide;
   anything finer is still ridged noise. Erosion is deliberately moderate (cliffs first); `brief.erosion.K` raises it.
-- The near water: one Water Kit body still takes up to ~70 ms in one frame on High (a ~1 km river piece); Medium ~30 ms.
 - Phones: jumping 500 m gives one ~220 ms frame that is not the water (likely the near trees refilling).
 - Shadows: the far map moves in steps (redrawn at most every 20 frames); butte feet still show small rock-band teeth at
   mid distance.
@@ -602,7 +649,8 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
 | `js/fields.js` | W1: the physics — superplates (W1b) and plates, ranges + passes, rifts, tablelands, sea level, coastal plains, wind + rain shadow, temperature, volcanoes, presets |
 | `js/heightfield.js` | W1: the world grid G — base + uplift + relief, rock hardness, lake budget, multi-level stream-power erosion, priority flood, the grid lookup |
 | `js/shadows.js` | the sun's two shadow cascades |
-| `js/water3d.js`, `js/plant.js`, `js/trees3d.js` | near water + waterfalls; planting; trees near and far (V2: through Tree Kit's edits list, stumps and lying trunks, chop / impact) |
+| `js/water3d.js`, `js/waterlook.js` | W2: the water — the still-water material (the ground pieces draw it), river ribbons, waterfalls (sheet, pool, mist); the still-water styles a vertex carries |
+| `js/plant.js`, `js/trees3d.js` | planting; trees near and far (V2: through Tree Kit's edits list, stumps and lying trunks, chop / impact) |
 | `js/chop.js` | V2: chop the tree in reach on foot (F / the Chop button) |
 | `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
@@ -611,6 +659,11 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
 
 ## History
 
+- **W2 water rebuild (2026-12-10, Claude helper)** — still water drawn by the ground pieces from the water level (shore =
+  the drawn ground's contour, LOD slide, discard where dry), river ribbons built once (troughs held on coarse lattices,
+  sunk ends, colour blends, tributaries under their parents, mouth lips under the sea), waterfalls from their records
+  (sheet along the cascade, pool, mist, white water), Water Kit's `surface-glsl.js` (hex-tiled ripples, flow, far
+  roughness, the real sky), the near-water window and its test removed; `tests/w2.test.mjs`, `tools/w2-shots.mjs`.
 - **V2 tree felling (2026-12-10, Claude helper)** — every tree tile through Tree Kit's world-edits list (hide by instance index, stumps and lying trunks near), F / Chop on foot (`js/chop.js`), Drive Kit's trees are Tree Kit's (`trees.near` / `trees.impact`), the list saved with the cached realm (`js/cache.js` store `edits`, `?edits=0`), `tools/fell-look.mjs`.
 - **Drive Kit hook (2026-12-10, Claude helper)** — the Drive button (key 4) loads `drivekit/js/realm-drive.js`; while seated the walker's controls and hero step aside for the drive session (`page.js` +33 lines).
 

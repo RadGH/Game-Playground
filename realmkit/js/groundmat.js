@@ -51,11 +51,24 @@ vec3 applyAir(vec3 col, vec3 p) {
 }
 `;
 
+/** The sky's colour in a direction, exactly as the dome draws it (js/sky.js) minus the sun's disc — what water reflects
+ *  (W2: "IDK why it is so dark because the sky is just blue"). Needs AIR_GLSL before it. */
+export const SKY_GLSL = /* glsl */`
+uniform vec3 uZenith; uniform vec3 uHorizon;
+vec3 skyAt(vec3 d) {
+  float up = max(d.y, 0.0);
+  vec3 col = mix(uHorizon, uZenith, pow(up, 0.45));
+  col = mix(col, hazeColour(d), exp(-up * 9.0));
+  float s = max(dot(d, uSunDir), 0.0);
+  return col + uSunCol * 0.07 * pow(s, 24.0) + uHazeSun * 0.3 * pow(s, 5.0);
+}
+`;
+
 const VS = /* glsl */`
 #include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec2 aMorph; attribute vec4 aNormP; attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aTint; attribute vec4 aRock; attribute vec4 aRule; attribute float aWater;
-uniform vec3 uCamPos; uniform vec2 uMorphR[16]; uniform float uWaterNear;
+attribute vec2 aMorph; attribute vec4 aNormP; attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aTint; attribute vec4 aRock; attribute vec4 aRule; attribute vec2 aWater;
+uniform vec3 uCamPos; uniform vec2 uMorphR[16];
 varying vec3 vWorld; varying vec3 vRel; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying vec4 vRule; varying float vWet; varying float vDepth; varying float vFlat;
 void main() {
   vFlat = aNormP.w;
@@ -65,10 +78,9 @@ void main() {
   float k = clamp((d - mr.x) / (mr.y - mr.x), 0.0, 1.0);
   wp.y += aMorph.x * k;
   vN = normalize(mix(normal, aNormP.xyz, k));
-  // past the near water (the Water Kit draws it close), the ground itself lifts to the water's surface
-  vDepth = aWater - wp.y;
-  float far = smoothstep(uWaterNear * 0.85, uWaterNear, d);
-  vWet = far * step(-9000.0, aWater);         // the shore itself is found per pixel (vDepth crosses 0 inside a triangle)
+  // W2: how far under the still water this ground lies (the water pass draws the water itself; here the bed darkens)
+  vDepth = aWater.x > -9000.0 ? mix(aWater.x, aWater.y, k) - wp.y : -1000.0;
+  vWet = step(-9000.0, aWater.x);
   // 12-10: the camera-relative position (small numbers near the camera, so the pixel's own maths stays exact 60 km
   // from the origin; see vRel in the fragment shader)
   vRel = wp - uCamPos;
@@ -93,6 +105,7 @@ uniform sampler2D uGcMask; uniform vec2 uGcGrid; uniform vec4 uGcWin; uniform ve
 uniform sampler2DShadow uShadowNear; uniform sampler2DShadow uShadowFar; uniform mat4 uShadowMatN; uniform mat4 uShadowMatF; uniform vec4 uShadowInfo;
 #endif
 ${AIR_GLSL}
+${SKY_GLSL}
 varying vec3 vWorld; varying vec3 vRel; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying vec4 vRule; varying float vWet; varying float vDepth; varying float vFlat;
 // ---- 12-10 grain fix (owner: "a weird grainy film … the grain moves as you move the camera", Realm 47, 64 km): the
 // world runs 0 … 66,000 m and a 32-bit float there steps 4–8 mm, so per-pixel world positions near the camera came out
@@ -336,17 +349,18 @@ void main() {
   vec3 sky = mix(uGroundCol, uSkyCol, n.y * 0.5 + 0.5) * open;
   float shade = sun > 0.0 ? sunShadow(vWorld, n) : 1.0;
   vec3 col = alb * (uSunCol * sun * shade + sky);
-  // far water (lakes, rivers, the sea past the near water); far rivers from the river picture
+  // W2: the bed under still water: wet and darker, a little blue-green (the water pass draws the surface over it)
+  if (vWet > 0.5 && vDepth > 0.0) col *= mix(vec3(0.78, 0.84, 0.86), vec3(0.45, 0.55, 0.6), clamp(vDepth / 3.0, 0.0, 1.0));
+  // far rivers too thin for their ribbons at this distance: painted from the river picture, lit like the water (the
+  // real sky in it: W2) — the ribbons (js/water3d.js) draw them nearer
   float river = 0.0;
   if (dist > uWaterNearF * 0.8) { vec2 ruv = p / uRealmSize; if (ruv.x > 0.0 && ruv.y > 0.0 && ruv.x < 1.0 && ruv.y < 1.0) river = texture2D(uRiverMask, ruv).r * smoothstep(uWaterNearF * 0.8, uWaterNearF, dist); }
-  if ((vWet > 0.5 && vDepth > 0.02) || river > 0.35) {
-    float dd = vWet > 0.5 ? clamp(vDepth / 18.0, 0.0, 1.0) : 0.25;
-    vec3 w = mix(vec3(0.05, 0.16, 0.17), vec3(0.015, 0.05, 0.09), dd);
+  if (river > 0.35) {
     vec3 v = normalize(-vRel);
     float fres = 0.02 + 0.98 * pow(1.0 - max(v.y, 0.0), 5.0);
     vec3 r = reflect(-v, vec3(0.0, 1.0, 0.0));
-    float glint = pow(max(dot(r, uSunDir), 0.0), 220.0) * 6.0;
-    col = mix(w * (uSunCol * 0.4 + uSkyCol), mix(uSkyCol * 0.55, hazeColour(r), 0.45), fres * 0.85) + uSunCol * glint;
+    vec3 w = vec3(0.07, 0.2, 0.22) * (uSkyCol * 0.9 + uSunCol * (0.25 + 0.55 * max(uSunDir.y, 0.0)));
+    col = mix(col, mix(w, skyAt(r), max(fres, 0.25)), smoothstep(0.35, 0.6, river));
   }
   if (uDebug > 0.5) col = vec3(0.55) * (uSunCol * sun * shade + sky) * 0.35;      // ?debug=light: the light alone (no pictures)
   if (uDebug > 1.5) col = vec3(shade);                                         // ?debug=shadow: the sun's shadow alone
@@ -390,7 +404,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     uTexOff: { value: TEX_SCALES.map(() => new THREE.Vector3()) },
     uLayers: { value: tex }, uNorm: { value: norm }, uMean: { value: mean }, uNearDetail: { value: 1 }, uBump: { value: quality === 'low' ? 0 : 1 }, uMipBias: { value: quality === 'low' ? -0.3 : -0.5 },
     uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
-    uWaterNear: { value: 1800 }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
+    uZenith: { value: new THREE.Color(0.17, 0.36, 0.72) }, uHorizon: { value: new THREE.Color(0.62, 0.74, 0.88) }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
     uShadowNear: { value: null }, uShadowFar: { value: null }, uShadowMatN: { value: new THREE.Matrix4() }, uShadowMatF: { value: new THREE.Matrix4() }, uShadowInfo: { value: new THREE.Vector4(0, 1, 1, 0) },
     uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() }, uSunCol: { value: new THREE.Color(3, 2.8, 2.5) },
     uSkyCol: { value: new THREE.Color(0.5, 0.6, 0.75) }, uGroundCol: { value: new THREE.Color(0.25, 0.22, 0.18) },
@@ -406,8 +420,8 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
   const depthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depthMaterial.onBeforeCompile = sh => {
     sh.uniforms.uCamPos = uniforms.uCamPos; sh.uniforms.uMorphR = uniforms.uMorphR;
-    sh.vertexShader = 'attribute vec2 aMorph; attribute float aWater; uniform vec3 uCamPos; uniform vec2 uMorphR[16];\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      if (aWater < -10000.5) transformed.y += -aWater - 10000.0;     // a skirt casts nothing: back up to its edge (on a steep slope it poked out)
+    sh.vertexShader = 'attribute vec2 aMorph; attribute vec2 aWater; uniform vec3 uCamPos; uniform vec2 uMorphR[16];\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      if (aWater.x < -10000.5) transformed.y += -aWater.x - 10000.0;     // a skirt casts nothing: back up to its edge (on a steep slope it poked out)
       { vec3 wq = (modelMatrix * vec4(position, 1.0)).xyz; vec2 mr = uMorphR[int(aMorph.y + 0.5)];
         transformed.y += aMorph.x * clamp((distance(wq, uCamPos) - mr.x) / (mr.y - mr.x), 0.0, 1.0); }`);
   };
@@ -444,7 +458,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
       uniforms.uCamPos.value.set(cx, cy, cz);
       const wrap = v => ((v % TEX_WRAP) + TEX_WRAP) % TEX_WRAP;
       TEX_SCALES.forEach((s, k) => uniforms.uTexOff.value[k].set(wrap(cx * s), wrap(cy * s), wrap(cz * s)));
-      if (env) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun']) uniforms[k].value.copy(env[k]);
+      if (env) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun', 'uZenith', 'uHorizon']) if (env[k]) uniforms[k].value.copy(env[k]);
       if (env) { uniforms.uHazeDensity.value = env.uHazeDensity; uniforms.uHazeFall.value = env.uHazeFall; }
     },
   };

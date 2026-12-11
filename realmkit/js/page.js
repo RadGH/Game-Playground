@@ -10,7 +10,7 @@ import { createControls } from './controls.js';
 import { createInput } from './input.js';
 import { nameFeatures, FEATURE_KINDS, FEATURE_PLURAL } from './features.js';
 import { PROVINCES } from './provinces.js';
-import { createWaterNear } from './water3d.js';
+import { createWater } from './water3d.js';
 import { createTrees } from './trees3d.js';
 import { createChop } from './chop.js';
 import { createTreeEdits } from '../../treekit/js/edits.js';
@@ -104,12 +104,13 @@ const sky = createSky({ THREE, scene });
 let hours = +(params.get('time') || store.get('time', 10.5)), haze = +store.get('haze', 1);
 sky.setTime(hours, { haze });
 const shadows = createShadows({ THREE, renderer, scene, sky, look, realm, quality, coarse, force: params.get('shadows') === '1' ? true : params.get('shadows') === '0' ? false : null });
-const ground = createGround({ THREE, scene, realm, pool, look, quality });
+// W2: the water — still water drawn by the ground pieces themselves, river ribbons, waterfalls (js/water3d.js)
+const water = createWater({ THREE, scene, realm, quality, look });
+const ground = createGround({ THREE, scene, realm, pool, look, quality, water });
 shadows.setGround?.(ground);
 tmark('look');
-const waterNear = await createWaterNear({ THREE, scene, realm, quality, pool });
-look.uniforms.uWaterNear.value = waterNear.radius;
-look.setRivers(realm, waterNear.radius);
+look.setRivers(realm, 700);              // far rivers painted on the ground past ~600 m (the ribbons draw them nearer)
+const waterNear = water;                 // (the tools' old name)
 // the ONE wind: the trees and the grass lean in the same gusts (Tree Kit)
 const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
 tmark('water');
@@ -389,7 +390,7 @@ function frame(t) {
   timed('shadows', () => shadows.update(camera));
   look.update(camera, sky.env);
   timed('ground', () => ground.update(camera));
-  timed('near water', () => waterNear.update(camera, t / 1000, sky.env));
+  water.update(camera, t / 1000);
   wind.update(dt);
   timed('trees', () => trees.update(camera, dt, sky.env));
   timed('detail', () => detail?.update(camera, hero && ctl.mode === 'walk' ? hero.group.position : null));
@@ -453,4 +454,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

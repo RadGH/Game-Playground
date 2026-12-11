@@ -1,304 +1,526 @@
-// Realm Kit — the near water, drawn by the Water Kit: rivers as one ribbon per style run (each river style its own
-// Water Kit / Biome Kit look), lakes, oasis pools and the sea, inside a window round the camera that moves with it.
-// Past the window the ground shader paints the water itself (js/groundmat.js, uWaterNear), so it reaches the horizon.
-// Waterfalls are falling sheets with foam at their feet.
+// Realm Kit — the water (W2, 2026-12-10). ONE water surface from the water-level field, drawn three ways that meet by
+// construction (docs/realmkit-research.md §4):
 //
-//   const wn = await createWaterNear({ THREE, scene, realm, quality })
-//   wn.update(camera, t, env)    every frame (rebuilds the window when the camera has moved far enough, a few ms a
-//                                frame; the old window stays until the new one is whole)
-//   wn.stats()                   { views, bodies, build: { steps, worst (ms, longest step), total (ms), frames } }
-//   wn.world                     the Water Kit world: waterAt / inWater for the window
-//   wn.radius                    the window's reach (m)
-import { note } from './lagnote.js';
+//   • STILL WATER (the sea, lakes, oasis pools) is drawn by the ground pieces themselves (js/terrain3d.js): every piece
+//     with water on it draws its own triangles a second time at the water's level (js/nodebuild.js `water`), sliding
+//     with the ground's LOD, and drops every pixel where the water is under the ground. The shore is where the flat
+//     water meets the drawn ground inside each triangle — the ground's own contour at every distance: no window, no
+//     square tiles, no wall of water, no lid over a canyon, no dry bed while it loads (it arrives WITH the ground).
+//   • RIVERS are ribbons along their path (built once for the whole realm at load: ~100 k points), at the river's own
+//     surface — the same numbers the walker and the vehicles feel (realm.waterAt). Where a river reaches still water
+//     its last stretch sinks under that surface, so a mouth or an inflow can never show a gap or a seam; a river is cut
+//     at its waterfalls (the fall draws the drop).
+//   • WATERFALLS (from W1b's records: drop h, width w, flow q): a falling sheet that arcs out from the lip by its flow,
+//     clear of the cliff, as wide as the river; a churning pool of foam and spray at its foot and mist rising, both
+//     sized by flow × drop; white water on the river above and below. Same colours, sky and sun as all the water.
+//
+// The look is the Water Kit's surface (waterkit/js/surface-glsl.js): ripples in two sizes with no visible tiling, rivers'
+// ripples sliding with their flow, depth colour, shore foam, surf on the sea, swell near you (Medium / High), the REAL
+// sky reflected (js/groundmat.js SKY_GLSL — the dome's own colours), and far away the ripples become the roughness of
+// the sun's glitter instead of shrunken normals. Low (phones): one read per ripple size, no swell.
+//
+//   const water = createWater({ THREE, scene, realm, quality, look })   look = the ground's look (shares its sky / sun / air)
+//   createGround({ …, water })        the ground pieces draw the still water with water.material
+//   water.update(camera, t)           every frame (a few uniforms; nothing is ever rebuilt)
+//   water.stats()                     { ribbons, ribbonVerts, falls, buildMs }
 import { BRAID_WATER } from './surface.js';
-import { oasisRing } from './water.js';
-import { createWaterWorld, createWaterView, riverFromLine, wobblyRing, tickWater, waterStyle } from '../../waterkit/js/kit.js';
+import { AIR_GLSL, SKY_GLSL } from './groundmat.js';
+import { STILL_STYLES } from './waterlook.js';
+import { waterStyle } from '../../waterkit/js/styles.js';
+import { WATER_SURFACE_GLSL, rippleNormals, rippleVariance } from '../../waterkit/js/surface-glsl.js';
+import { note } from './lagnote.js';
 
-/** A big river's look (S2): its style made broad — calmer ripples, no riffles or foam streaks over the open water, a
- *  wide shallow margin along the banks, more sky in it, a steady current; one look per style, shared by every big river. */
+/** A big river's look (S2): its style made broad — calmer, the colours of the matching still water beside it. */
 const BIG_LOOKS = new Map();
-const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const BIG_STILL = { glacial: 'glacial_lake', tropical: 'tropical_lagoon', swamp: 'lowland_lake' };   // the rest: clear_lake
 export function bigRiverLook(id) {
   if (!BIG_LOOKS.has(id)) {
-    const s = waterStyle(id);
-    // S2b tidy-up (the big rivers near their mouths read dark navy, strewn with bright foam-streak patches): the broad
-    // water takes the colours of the matching still water — the lakes and the sea beside it — a slow visible current
-    // (the flow streaks no longer tile into white patches), almost no foam on the open water, no bed light
-    const L = waterStyle(BIG_STILL[id] || 'clear_lake');
-    BIG_LOOKS.set(id, { ...s, id: id + ':big', label: s.label + ' (big river)', shallow: L.shallow, deep: mixHex(L.deep, L.shallow, 0.35), murk: L.murk,   // a channel 5-7 m deep: still blue-green, not navy
-      milk: Math.max(L.milk || 0, (s.milk || 0) * 0.6),
-      clarity: L.clarity, reflect: L.reflect, caustics: 0, foam: Math.min(0.04, s.foam * 0.2), riffles: 0, ripple: L.ripple, waves: L.waves,
-      flow: Math.min(0.45, (s.flow ?? 0.6) * 0.5), shallowWidth: 7 });
+    const s = waterStyle(id), L = waterStyle(BIG_STILL[id] || 'clear_lake');
+    BIG_LOOKS.set(id, { ...s, id: id + ':big', shallow: L.shallow, deep: L.deep, murk: L.murk, clarity: L.clarity, foam: Math.min(0.08, s.foam * 0.25), flow: Math.min(0.6, (s.flow ?? 0.6) * 0.5) });
   }
   return BIG_LOOKS.get(id);
 }
 
-const RADIUS = { low: 650, medium: 900, high: 1200 };
-const WK_STEP = { lake: 1.6, sea: 3, river: 1.3 };      // the Water Kit's grid spacing per kind at resolution 1 (waterkit/js/draw.js steps)
-const TILE_PTS = 72;                         // a lake or sea is drawn in tiles of 72 × 72 grid points (~8 ms), one build step each
-const ROWS = 260;                             // rows of a river piece (× 13 points across), one build step each
-const MAX_TILES = 96, MAX_PIECES = 220;      // hard caps per window (a 2.2 km Medium window holds at most 64 tiles of one lake)
-const CAP = 64;                              // m: a lake tile's shore distance is exact to here (drawing uses ~15 m)
-
-/** area ∩ clip, snapped out to the grid step (so neighbouring tiles share their edge points exactly), cut in tiles. */
-function tilesOf(area, clip, step) {
-  const x0 = Math.floor(Math.max(area[0], clip[0]) / step) * step, z0 = Math.floor(Math.max(area[1], clip[1]) / step) * step;
-  const x1 = Math.ceil(Math.min(area[2], clip[2]) / step) * step, z1 = Math.ceil(Math.min(area[3], clip[3]) / step) * step;
-  if (x1 <= x0 || z1 <= z0) return [];
-  const T = TILE_PTS * step, out = [];
-  for (let z = z0; z < z1 - 1e-6; z += T) for (let x = x0; x < x1 - 1e-6; x += T) out.push([x, z, Math.min(x1, x + T), Math.min(z1, z + T)]);
-  return out;
-}
-
-/** A lake outline made quick to ask: its edges by 32 m band of z (inside or out: only the edges crossing that band)
- *  and by 64 m cell (the shore distance: only the edges in the 3 × 3 cells round the point, exact to CAP metres —
- *  the same numbers as the Water Kit's polyDistance there). */
-export function lakeIndex(ring) {
-  const n = ring.length, BZ = 32, X0 = new Float64Array(n), Z0 = new Float64Array(n), X1 = new Float64Array(n), Z1 = new Float64Array(n);
-  const bands = new Map(), cells = new Map(), key = (i, j) => (i + 32768) * 65536 + (j + 32768);
-  const push = (m, k, v) => { let L = m.get(k); if (!L) m.set(k, L = []); L.push(v); };
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    X0[i] = ring[i][0]; Z0[i] = ring[i][1]; X1[i] = ring[j][0]; Z1[i] = ring[j][1];
-    const za = Math.min(Z0[i], Z1[i]), zb = Math.max(Z0[i], Z1[i]), xa = Math.min(X0[i], X1[i]), xb = Math.max(X0[i], X1[i]);
-    for (let b = Math.floor(za / BZ); b <= Math.floor(zb / BZ); b++) push(bands, b, i);
-    for (let cj = Math.floor(za / CAP); cj <= Math.floor(zb / CAP); cj++) for (let ci = Math.floor(xa / CAP); ci <= Math.floor(xb / CAP); ci++) push(cells, key(ci, cj), i);
+const SWELL_GLSL = /* glsl */`
+// the sea's swell (Medium / High, near): three long waves, height and its slope (h, dh/dx, dh/dz)
+vec3 rkSwell(vec2 p, float t) {
+  vec3 r = vec3(0.0);
+  for (int i = 0; i < 3; i++) {
+    float L = i == 0 ? 34.0 : (i == 1 ? 21.0 : 13.0), A = i == 0 ? 0.32 : (i == 1 ? 0.17 : 0.08);
+    float a = 0.7 + (i == 0 ? 0.0 : (i == 1 ? 0.55 : -0.8));
+    vec2 d = vec2(cos(a), sin(a));
+    float k = 6.2831853 / L, w = sqrt(9.81 * k);
+    float ph = k * dot(d, p) - w * t + float(i) * 1.9;
+    r += vec3(A * sin(ph), A * k * cos(ph) * d);
   }
-  /** signed distance to the shore (> 0 inside), clamped to ± CAP */
-  const sd = (x, z) => {
-    let inside = false;
-    const B = bands.get(Math.floor(z / BZ));
-    if (B) for (const i of B) if ((Z0[i] > z) !== (Z1[i] > z) && x < (X1[i] - X0[i]) * (z - Z0[i]) / (Z1[i] - Z0[i]) + X0[i]) inside = !inside;
-    let best = CAP;
-    const ci = Math.floor(x / CAP), cj = Math.floor(z / CAP);
-    for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
-      const L = cells.get(key(i, j)); if (!L) continue;
-      for (const k of L) {
-        const dx = X0[k] - X1[k], dz = Z0[k] - Z1[k], L2 = dx * dx + dz * dz || 1, t = Math.min(1, Math.max(0, ((x - X1[k]) * dx + (z - Z1[k]) * dz) / L2));
-        const d = Math.hypot(x - X1[k] - dx * t, z - Z1[k] - dz * t); if (d < best) best = d;
-      }
-    }
-    return inside ? best : -best;
-  };
-  return { sd, at: (level, margin) => (x, z) => { const s = sd(x, z); return s < -margin ? null : { rest: level, shore: s, fx: 0, fz: 0, speed: 0 }; } };
-}
+  return r;
+}`;
 
-/** Sutherland–Hodgman: a polygon clipped to an axis box. */
-function clipPoly(poly, [x0, z0, x1, z1]) {
-  let out = poly;
-  const edges = [[p => p[0] >= x0, (a, b) => [x0, a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0])]], [p => p[0] <= x1, (a, b) => [x1, a[1] + (b[1] - a[1]) * (x1 - a[0]) / (b[0] - a[0])]],
-    [p => p[1] >= z0, (a, b) => [a[0] + (b[0] - a[0]) * (z0 - a[1]) / (b[1] - a[1]), z0]], [p => p[1] <= z1, (a, b) => [a[0] + (b[0] - a[0]) * (z1 - a[1]) / (b[1] - a[1]), z1]]];
-  for (const [inside, cut] of edges) {
-    const inp = out; out = [];
-    for (let i = 0; i < inp.length; i++) {
-      const a = inp[(i + inp.length - 1) % inp.length], b = inp[i];
-      if (inside(b)) { if (!inside(a)) out.push(cut(a, b)); out.push(b); } else if (inside(a)) out.push(cut(a, b));
-    }
-    if (!out.length) return [];
-  }
-  return out;
-}
-
-export async function createWaterNear({ THREE, scene, realm, quality = 'medium', pool = null }) {
-  const R = RADIUS[quality] || 900;
-  let cur = null, centre = null;
-  const falls = createFalls(THREE, scene, realm);
-  const GSTEP = quality === 'high' ? 3 : 4, PAD = 200;
-
-  /** The ground under a window: a height grid built in the workers (four strips at once), read back smoothly; past
-   *  the grid (the far parts of a big lake) the ground's broad detail. Without workers: the ground itself. */
-  function groundGrid(cx, cz) {
-    const x0 = cx - R - PAD, z0 = cz - R - PAD, n = Math.ceil((2 * (R + PAD)) / GSTEP) + 1;
-    const H = new Float32Array(n * n), job = { ready: !pool, groundAt: null };
-    const far = (x, z) => realm.heightAt(x, z, 32);
-    job.groundAt = !pool ? (x, z) => realm.heightAt(x, z, 2) : (x, z) => {
-      const fx = (x - x0) / GSTEP, fz = (z - z0) / GSTEP;
-      if (!(fx >= 0 && fz >= 0 && fx < n - 1 && fz < n - 1)) return far(x, z);
-      const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * n + i;
-      return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + n] * (1 - u) + H[k + n + 1] * u) * v;
-    };
-    if (pool) {
-      const strips = 4, rows = Math.ceil(n / strips);
-      Promise.all(Array.from({ length: strips }, (_, s) => {
-        const j0 = s * rows, nz = Math.min(rows, n - j0);
-        return pool.call({ op: 'heights', x0, z0: z0 + j0 * GSTEP, nx: n, nz, step: GSTEP }).then(r => H.set(r.heights, j0 * n));
-      })).then(() => { job.ready = true; }, e => { console.warn('realmkit water heights', e); job.groundAt = (x, z) => realm.heightAt(x, z, 2); job.ready = true; });
-    }
-    return job;
-  }
-
-  // The window is built a little at a time (a generator, stepped in update() for a few ms a frame): the ground under
-  // it in the workers, then the bodies, then the Water Kit views a handful of bodies each. The old window stays drawn
-  // until the new one is whole, then they swap in one frame (a whole window at once was a hitch of a few hundred ms).
-  function* build(cx, cz) {
-    const G = groundGrid(cx, cz);
-    while (!G.ready) yield 'wait';
-    const groundAt = G.groundAt;
-    const box = [cx - R, cz - R, cx + R, cz + R];
-    const fine = createWaterWorld({ groundAt });           // rivers + oasis pools: fine rows
-    // S2b: the sea and lakes on a finer grid (Medium 7.5 m cells, was 15 m): at a river mouth the channel's depth showed as
-    // big flat facets, with the sea's crest foam in dotted patches on the deeper ones
-    const fr = quality === 'high' ? 0.8 : 0.55, br = quality === 'low' ? 0.2 : quality === 'high' ? 0.5 : 0.4;
-    const riverStep = WK_STEP.river / Math.max(0.25, fr);
-    const broad = createWaterWorld({ groundAt });          // lakes + sea: a coarser grid
-    let added = 0;
-    for (const rv of realm.water.rivers) {
-      if (!rv.wet) continue;
-      // the parts of the river inside the window (with a little overlap), each its own ribbon
-      let run = [];
-      // a long run is cut into pieces sharing their joint point, one build step each: at most 48 points (~1 km), and
-      // fewer where the river falls fast (12-10: the Water Kit gives a cascade a row every 12 cm of drop, so a
-      // kilometre of river tumbling down a waterfall was 1,000+ rows and a 70 ms step) — about ROWS rows a piece
-      const rowsOf = (a, b) => Math.max(Math.hypot(b.x - a.x, b.z - a.z) / riverStep, Math.min(96, Math.abs(b.y - a.y) / 0.12));
-      const flush = () => {
-        while (run.length > 3) {
-          let k = 1, rows = 0;
-          while (k < run.length - 1 && k < 48 && rows + rowsOf(run[k - 1], run[k]) <= ROWS) { rows += rowsOf(run[k - 1], run[k]); k++; }
-          k = Math.max(k, 2);
-          if (run.length - k < 3) break;                  // the rest is short: one piece
-          const rest = run.slice(k); run = run.slice(0, k + 1); flush1(); run = rest;   // run[k], the joint, in both
-        }
-        flush1();
-      };
-      const look = rv.pts.some(p => p.w >= 30) && rv.valley !== 'braided' ? bigRiverLook(rv.style) : rv.style;
-      const flush1 = () => { if (run.length >= 3 && fine.bodies.length < MAX_PIECES) { fine.add({ ...riverFromLine({ id: rv.id + ':' + run[0].i, pts: run.map(p => ({ x: p.x, z: p.z, y: p.y })), width: run.map(p => (p.v === 1 ? p.w * BRAID_WATER : p.w)) }, { style: look }), id: rv.id + ':' + run[0].i, style: look }); added++; } run = []; };
-      rv.pts.forEach((p, i) => { if (p.x > box[0] - 60 && p.x < box[2] + 60 && p.z > box[1] - 60 && p.z < box[3] + 60) run.push({ ...p, i }); else flush(); });
-      flush();
-      if (added >= 4) { added = 0; yield 'rivers'; }
-    }
-    for (const oa of realm.water.oases) if (Math.abs(oa.x - cx) < R + 100 && Math.abs(oa.z - cz) < R + 100) fine.add({ kind: 'pond', id: oa.id, style: 'tropical_lagoon', level: oa.level, shape: oasisRing(oa, 56, 2) });
-    // 12-10 (lag reports #288/#289: a 46 s freeze nearing a waterfall on a 64 km realm): a 3 × 5 km lake was drawn whole,
-    // a 4 m grid over all of it (a million points, each measured against its 768-point outline) in ONE step. Now the
-    // lakes and the sea are drawn only inside the window (+ its margin, where the ground's own far water takes over) and
-    // in tiles of TILE_PTS² grid points, one step each; a lake tile measures the shore only against the outline's edges near it
-    // (drawing needs the shore distance only to ~15 m: foam, surf, shallows). The query world keeps the whole lake.
-    const drawBroad = [];
-    const outer = [box[0] - PAD, box[1] - PAD, box[2] + PAD, box[3] + PAD];
-    const lakeStep = WK_STEP.lake / Math.max(0.25, br), seaStep = WK_STEP.sea / Math.max(0.25, br);
-    for (const lk of realm.water.lakes) {
-      if (lk.dry || !lk.ring?.length || lk.ring.length < 3) continue;
-      // the whole outline stays the lake's shape (clipping a curved outline to the box can make a bad polygon that
-      // floods the land beside it); only the part drawn is cut to the window
-      let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of lk.ring) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
-      // (W1b: no size limit any more — a great lake of 50 km² was left undrawn near; only the window's tiles are built)
-      if (x1 < box[0] || z1 < box[1] || x0 > box[2] || z0 > box[3]) continue;
-      const spec = { kind: 'lake', id: 'lake' + lk.id, style: lk.style || 'lowland_lake', level: lk.level, shape: lk.ring, margin: 1 };
-      broad.add(spec);
-      const tiles = tilesOf([x0 - 2, z0 - 2, x1 + 2, z1 + 2], outer, lakeStep);
-      const lakeAt = lakeIndex(lk.ring).at(lk.level, 1);
-      yield 'lake ' + lk.id;
-      for (const t of tiles) {
-        if (drawBroad.length >= MAX_TILES) { note('near water: tile cap'); break; }
-        const tw = createWaterWorld({ groundAt }), b = tw.add({ ...spec, id: spec.id + ':' + t.join(',') });
-        b.bbox = t; b.at = lakeAt;
-        drawBroad.push(b);
-      }
-    }
-    // the sea: a level over the part of the window that is sea or shore
-    let seaHere = false;
-    const g = realm.water.grid;
-    for (let z = box[1]; z <= box[3] && !seaHere; z += 150) for (let x = box[0]; x <= box[2]; x += 150) {
-      const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
-      if (i < 0 || j < 0 || i >= g.n || j >= g.n || g.sea[j * g.n + i]) { if (groundAt(x, z) < 1) { seaHere = true; break; } }
-    }
-    if (seaHere) {
-      const style = realm.L.seeds.some(s => s.sea && s.temp < 0.35 && Math.hypot(s.x - cx, s.z - cz) < 9000) ? 'northern_sea' : 'temperate_sea';
-      broad.add({ kind: 'sea', id: 'sea', style, level: 0, bounds: [box[0], box[1], box[2], box[3]] });
-      for (const t of tilesOf(box, box, seaStep)) { const tw = createWaterWorld({ groundAt }); drawBroad.push(tw.add({ kind: 'sea', id: 'sea:' + t.join(','), style, level: 0, bounds: t })); }
-    }
-    // the drawing: a view per river piece, oasis pool, lake tile or sea tile, one step each
-    const views = [];
-    const viewOf = (list, resolution) => { const w = createWaterWorld({ groundAt }); w.bodies.push(...list); return createWaterView(w, { quality, resolution }); };
-    for (const b of fine.bodies) { views.push(viewOf([b], fr)); yield b.id; }
-    for (const b of drawBroad) { views.push(viewOf([b], br)); yield b.id; }
-    return { fine, broad, views, cx, cz };
-  }
-  function swap(next) {
-    if (cur) for (const v of cur.views) { v.group.removeFromParent(); v.dispose(); }
-    cur = next; for (const v of cur.views) scene.add(v.group);
-  }
-  let job = null;
-  const BUDGET = quality === 'low' ? 3 : 5;          // ms a frame for the next window
-  const api = {
-    radius: R,
-    get world() { return cur?.fine; },
-    get building() { return !!job; },
-    waterAt(x, z, t) { return cur?.fine.waterAt(x, z, t) || cur?.broad.waterAt(x, z, t) || null; },
-    /** The longest single step of the last window built (ms) and how many frames it took. */
-    lastBuild: { steps: 0, worst: 0, total: 0 },
-    update(camera, t, env) {
-      const p = camera.position;
-      // too high to see the near water's detail: the ground's far water is enough
-      if (!job && (!centre || Math.hypot(p.x - centre[0], p.z - centre[1]) > R * 0.35) && p.y - Math.max(0, realm.planH(p.x, p.z)) < 2500) {
-        centre = [p.x, p.z]; note('near water rebuild starts'); job = build(centre[0], centre[1]); job.info = { steps: 0, worst: 0, total: 0, frames: 0 };
-      }
-      if (job) {
-        const t0 = performance.now(); job.info.frames++;
-        for (;;) {
-          const s0 = performance.now(), r = job.next(), dt = performance.now() - s0;
-          if (r.value === 'wait') break;                  // the workers are still on the ground grid: next frame
-          if (dt > 8) note('near water step ' + Math.round(dt) + ' ms' + (r.value && !r.done ? ' (' + r.value + ')' : ''));
-          job.info.steps++; job.info.total += dt; if (dt > job.info.worst) { job.info.worst = dt; job.info.what = r.done ? 'swap' : r.value; }
-          if (r.done) { note('near water swap'); swap(r.value); api.lastBuild = job.info; job = null; break; }
-          if (performance.now() - t0 > BUDGET) break;
-        }
-      }
-      const high = p.y - Math.max(0, realm.planH(p.x, p.z)) > 1600;
-      tickWater(t, { sky: env?.uSkyCol });
-      if (cur) for (const v of cur.views) { v.group.visible = !high; v.update(1 / 60, { t }); }
-      falls.update(camera, t);
-    },
-    stats() { return cur ? { views: cur.views.length, bodies: cur.fine.bodies.length + cur.broad.bodies.length, build: api.lastBuild } : null; },
-  };
-  return api;
-}
-
-/** Waterfalls: a falling sheet (scrolling streaks) from the lip to the pool, and a mist of foam at the foot. */
-function createFalls(THREE, scene, realm) {
-  const list = realm.features.filter(f => f.kind === 'waterfall');
-  const raw = realm.water.falls;
-  const group = new THREE.Group(); group.name = 'waterfalls'; scene.add(group);
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
-    uniforms: { uTime: { value: 0 }, ...THREE.UniformsLib.fog },
-    vertexShader: `#include <common>
-#include <fog_pars_vertex>
+const STILL_VS = /* glsl */`
+#include <common>
 #include <logdepthbuf_pars_vertex>
-varying vec2 vUv; void main(){ vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mvPosition;
-#include <logdepthbuf_vertex>
-#include <fog_vertex>
-}`,
-    fragmentShader: `#include <common>
-#include <fog_pars_fragment>
+attribute vec2 aMorph; attribute vec2 aWater; attribute vec4 aWLook;
+uniform vec3 uCamPos; uniform vec2 uMorphR[16]; uniform float uWsTime;
+varying vec3 vRel; varying vec3 vWorld; varying float vDepth; varying float vSwell; varying float vNear; flat varying float vStyle;
+${SWELL_GLSL}
+void main() {
+  vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+  float d = distance(wp, uCamPos);
+  vec2 mr = uMorphR[int(aMorph.y + 0.5)];
+  float k = clamp((d - mr.x) / (mr.y - mr.x), 0.0, 1.0);
+  float g = wp.y + aMorph.x * k;                       // the ground as it is drawn here (the same slide)
+  if (aWater.x < -9000.0) { vDepth = -1000.0; wp.y = g; }
+  else { float w = mix(aWater.x, aWater.y, k); vDepth = w - g; wp.y = w; }
+  vStyle = aWLook.x; vSwell = aWLook.y / 255.0;
+  vNear = 1.0 - smoothstep(500.0, 1400.0, d);
+#ifndef WS_LOW
+  if (vDepth > 0.0 && vSwell > 0.05 && vNear > 0.0) wp.y += rkSwell(wp.xz, uWsTime).x * vSwell * vNear * smoothstep(0.0, 4.0, vDepth);
+#endif
+  vRel = wp - uCamPos; vWorld = wp;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+
+const RIBBON_VS = /* glsl */`
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec4 aRib;          // depth (m), flow x, flow z (m/s), white water 0..1
+attribute vec3 aShallow; attribute vec3 aDeep; attribute vec4 aInfo;
+uniform vec3 uCamPos;
+varying vec3 vRel; varying vec3 vWorld; varying float vDepth; varying vec2 vFlow; varying float vWhite;
+varying vec3 vShallow; varying vec3 vDeep; varying vec4 vInfo;
+void main() {
+  vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+  vDepth = aRib.x; vFlow = aRib.yz; vWhite = aRib.w; vShallow = aShallow; vDeep = aDeep; vInfo = aInfo;
+  vRel = wp - uCamPos; vWorld = wp;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+
+const FS = /* glsl */`
+#include <common>
 #include <logdepthbuf_pars_fragment>
-uniform float uTime; varying vec2 vUv;
-float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-void main(){
-#include <logdepthbuf_fragment>
-  float x = vUv.x * 40.0; float s = h(vec2(floor(x), 1.0));
-  float streak = smoothstep(0.35, 1.0, fract(vUv.y * (2.0 + s * 2.0) + uTime * (1.4 + s)) ) * (0.5 + 0.5 * h(vec2(floor(x), 7.0)));
-  float edge = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
-  vec3 c = mix(vec3(0.62, 0.74, 0.8), vec3(1.0), streak);
-  gl_FragColor = vec4(c, (0.55 + 0.4 * streak) * edge);
-#include <fog_fragment>
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`,
-  });
-  // one sheet per named waterfall (a cascade of steps is one fall), from its lip to its pool
-  for (const f0 of list) {
-    const f = { x: f0.x, z: f0.z, top: f0.y, bottom: f0.bottom ?? f0.y - f0.size, w: f0.w || 8, dir: f0.dir || [1, 0] };
-    const w = Math.max(3, f.w), [dx, dz] = f.dir, px = -dz, pz = dx;
-    // a gently curved sheet leaning out from the lip
-    const rows = 8, pos = [], uv = [], idx = [];
-    for (let r = 0; r <= rows; r++) {
-      const t = r / rows, y = f.top - (f.top - f.bottom) * t, out = 2 + 4 * t * t;
-      for (const s of [-0.5, 0.5]) { pos.push(f.x + px * w * s + dx * out, y, f.z + pz * w * s + dz * out); uv.push(s + 0.5, t * (f.top - f.bottom) / 6); }
-      if (r) { const a = (r - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    const m = new THREE.Mesh(geo, mat); m.renderOrder = 3; group.add(m);
+${AIR_GLSL}
+${SKY_GLSL}
+uniform sampler2D tWsN; uniform float uWsTime; uniform float uWsVar;
+vec3 wsSky(vec3 d) { return skyAt(d); }
+${WATER_SURFACE_GLSL}
+varying vec3 vRel; varying vec3 vWorld; varying float vDepth;
+#ifdef RIBBON
+varying vec2 vFlow; varying float vWhite; varying vec3 vShallow; varying vec3 vDeep; varying vec4 vInfo;
+#else
+${SWELL_GLSL}
+uniform vec3 uWsShallow[${STILL_STYLES.length}]; uniform vec3 uWsDeep[${STILL_STYLES.length}]; uniform vec4 uWsInfo[${STILL_STYLES.length}];
+varying float vSwell; varying float vNear; flat varying float vStyle;
+#endif
+void main() {
+  #include <logdepthbuf_fragment>
+  if (vDepth < 0.0) discard;                 // the ground is above the water here: the shore runs through this triangle
+  WsIn I;
+  I.rel = vRel; I.uv = vWorld.xz; I.depth = vDepth;
+  I.sunDir = uSunDir; I.sunCol = uSunCol; I.skyCol = uSkyCol; I.shade = 1.0;
+#ifdef RIBBON
+  I.flow = vFlow; I.swell = 0.0; I.shallow = vShallow; I.deep = vDeep; I.info = vInfo; I.white = vWhite;
+#else
+  int si = int(vStyle + 0.5);
+  I.flow = vec2(0.0); I.swell = vSwell; I.shallow = uWsShallow[si]; I.deep = uWsDeep[si]; I.info = uWsInfo[si]; I.white = 0.0;
+#endif
+  WsOut o = wsSurface(I);
+  gl_FragColor = vec4(applyAir(o.col, vWorld), o.alpha);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+// ---------------------------------------------------------------- waterfalls
+const FALL_VS = /* glsl */`
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec4 aFall;        // across 0..1, metres fallen, share of the drop 0..1, strength (flow) 0..1
+uniform vec3 uCamPos;
+varying vec4 vFall; varying vec3 vRel; varying vec3 vWorld; varying vec3 vN;
+void main() {
+  vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+  vFall = aFall; vRel = wp - uCamPos; vWorld = wp; vN = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+const FALL_FS = /* glsl */`
+#include <common>
+#include <logdepthbuf_pars_fragment>
+${AIR_GLSL}
+${SKY_GLSL}
+uniform float uWsTime;
+varying vec4 vFall; varying vec3 vRel; varying vec3 vWorld; varying vec3 vN;
+float fh(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float fn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fh(i), fh(i + vec2(1, 0)), f.x), mix(fh(i + vec2(0, 1)), fh(i + vec2(1, 1)), f.x), f.y); }
+void main() {
+  #include <logdepthbuf_fragment>
+  float x = vFall.x, m = vFall.y, t = vFall.z, q = vFall.w;
+  // streaks falling faster as they drop (v ≈ √(2 g s)), and slower breakup; thin flows split into strands
+  float spd = 4.0 + 2.2 * sqrt(max(m, 0.0));
+  float s1 = fn(vec2(x * 46.0, m * 0.18 - uWsTime * spd * 0.18));
+  float s2 = fn(vec2(x * 13.0 + 3.1, m * 0.05 - uWsTime * spd * 0.05));
+  float s3 = fn(vec2(x * 110.0, m * 0.5 - uWsTime * spd * 0.5));
+  float strands = smoothstep(0.35 - 0.35 * q, 0.75 - 0.3 * q, fn(vec2(x * (6.0 + 10.0 * (1.0 - q)), m * 0.01 + 1.7)) * 0.7 + s2 * 0.3);
+  float edge = smoothstep(0.0, 0.07, x) * smoothstep(1.0, 0.93, x);
+  float body = clamp(s1 * 0.55 + s2 * 0.3 + s3 * 0.25, 0.0, 1.0);
+  // the sheet thins and whitens as it falls (it breaks up into spray), the lip is glassy
+  float a = (0.55 + 0.45 * body) * edge * mix(1.0, strands, 0.85) * (1.0 - smoothstep(0.82, 1.0, t) * 0.5);
+  vec3 V = normalize(-vRel), n = normalize(vN); if (dot(n, V) < 0.0) n = -n;
+  float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);
+  vec3 lit = uSkyCol * 0.85 + uSunCol * (0.35 + 0.6 * max(dot(n, uSunDir), 0.0));
+  vec3 water = mix(vec3(0.42, 0.62, 0.66), vec3(0.95, 0.97, 0.98), max(smoothstep(0.25, 0.75, body) * smoothstep(0.0, 0.05, t), 0.35)) * lit;
+  vec3 col = mix(water, skyAt(reflect(-V, n)), F * 0.6);
+  gl_FragColor = vec4(applyAir(col, vWorld), clamp(a, 0.0, 1.0));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+// the churn at the foot (a disc of foam) and the mist (soft cards turned to the camera): one shader, two kinds
+const SPRAY_VS = /* glsl */`
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec4 aSpray;       // kind (0 pool, 1 mist), seed, radius m, strength 0..1
+uniform vec3 uCamPos; uniform float uWsTime;
+varying vec2 vUv; varying vec4 vSpray; varying vec3 vRel; varying vec3 vWorld;
+void main() {
+  vSpray = aSpray; vUv = uv * 2.0 - 1.0;
+  vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  vec3 wp;
+  if (aSpray.x < 0.5) wp = c + vec3(position.x, 0.0, position.y) * aSpray.z;         // the pool: flat on the water
+  else {
+    // mist: each card drifts up and out from the foot and fades, then starts again
+    float ph = fract(uWsTime * (0.05 + 0.04 * fract(aSpray.y * 7.3)) + aSpray.y);
+    float r = aSpray.z * (0.6 + 0.9 * ph);
+    vec3 off = vec3(cos(aSpray.y * 40.0), 0.0, sin(aSpray.y * 40.0)) * aSpray.z * 0.6 * ph + vec3(0.0, aSpray.z * (0.15 + 1.1 * ph), 0.0);
+    vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+    wp = c + off + (right * position.x + up * position.y) * r;
+    vSpray.w *= sin(ph * 3.14159);
   }
-  return { group, update(camera, t) { mat.uniforms.uTime.value = t; } };
+  vRel = wp - uCamPos; vWorld = wp;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+const SPRAY_FS = /* glsl */`
+#include <common>
+#include <logdepthbuf_pars_fragment>
+${AIR_GLSL}
+uniform float uWsTime;
+varying vec2 vUv; varying vec4 vSpray; varying vec3 vRel; varying vec3 vWorld;
+float sh(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float sn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sh(i), sh(i + vec2(1, 0)), f.x), mix(sh(i + vec2(0, 1)), sh(i + vec2(1, 1)), f.x), f.y); }
+void main() {
+  #include <logdepthbuf_fragment>
+  float r = length(vUv);
+  if (r > 1.0) discard;
+  vec3 lit = uSkyCol * 0.9 + uSunCol * (0.45 + 0.5 * max(uSunDir.y, 0.0));
+  float a;
+  if (vSpray.x < 0.5) {
+    // foam boiling out from the foot: rings moving out, broken by noise, thinning toward the rim
+    vec2 p = vUv * vSpray.z;
+    float n = sn(p * 0.35 + vec2(0.0, uWsTime * 0.4) + vSpray.y * 9.0) * 0.6 + sn(p * 1.1 - uWsTime * 0.7) * 0.4;
+    float rings = 0.5 + 0.5 * sin(r * 9.0 - uWsTime * 3.0 + n * 3.0);
+    a = smoothstep(0.32, 0.7, n * 0.7 + rings * 0.35 + (1.0 - r) * 0.45) * (1.0 - smoothstep(0.55, 1.0, r)) * vSpray.w;
+  } else {
+    float n = sn(vUv * 2.2 + vSpray.y * 13.0 + vec2(0.0, -uWsTime * 0.3));
+    a = (1.0 - smoothstep(0.1, 1.0, r)) * (0.45 + 0.55 * n) * 0.42 * vSpray.w;
+  }
+  gl_FragColor = vec4(applyAir(vec3(0.93, 0.95, 0.97) * lit, vWorld), clamp(a, 0.0, 1.0));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const lin = (THREE, hex) => new THREE.Color(hex);          // three.js keeps colours linear (the shader's colorspace step outputs sRGB)
+
+/**
+ * The river ribbons as plain arrays (no three.js; tests run it): each wet river's path smoothed (Catmull-Rom), a row
+ * every few metres (by width), five points across to a metre past the water's edge, at the river's surface. A river is
+ * cut where it falls over a waterfall (the fall draws the drop); its last stretch sinks under the still water it
+ * reaches; its ends run on under that water. Returns { pieces: [{ position, rib, shallow, deep, info, index, rows, river }] }.
+ */
+export function buildRibbons(realm, { lookOf, stillAt, stillLook = null, rowsPerPiece = 220 } = {}) {
+  const pieces = [], falls = realm.water.falls || [];
+  const ACROSS = [-1.15, -1, -0.8, -0.5, 0, 0.5, 0.8, 1, 1.15];      // (the bank's last metres need their own columns: a wide river's edge is shallow, not cut off)
+  for (const rv of realm.water.rivers) {
+    if (!rv.wet || rv.pts.length < 2) continue;
+    const L = lookOf(rv);
+    const P = rv.pts;
+    // rows along the path
+    const rows = [];
+    const at = (i) => P[Math.max(0, Math.min(P.length - 1, i))];
+    for (let i = 0; i < P.length - 1; i++) {
+      const a = P[i], b = P[i + 1], p0 = at(i - 1), p3 = at(i + 2);
+      const len = Math.hypot(b.x - a.x, b.z - a.z);
+      const drop = a.y - b.y;
+      // a waterfall step: cut (the sheet draws it)
+      if (drop > 4 && drop > len * 0.5) { rows.push(null); continue; }
+      const step = Math.max(3, Math.min(25, Math.max(a.w, b.w) * 0.6));
+      const n = Math.max(1, Math.ceil(len / step));
+      for (let s = i === 0 ? 0 : 1; s <= n; s++) {
+        const t = s / n, t2 = t * t, t3 = t2 * t;
+        const cr = (q0, q1, q2, q3) => 0.5 * (2 * q1 + (-q0 + q2) * t + (2 * q0 - 5 * q1 + 4 * q2 - q3) * t2 + (-q0 + 3 * q1 - 3 * q2 + q3) * t3);
+        rows.push({ x: cr(p0.x, a.x, b.x, p3.x), z: cr(p0.z, a.z, b.z, p3.z), y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, d: a.d + (b.d - a.d) * t, v: a.v });
+      }
+    }
+    // split at the cuts, then each run into pieces of rowsPerPiece rows sharing their joint row
+    const runs = []; let cur = [];
+    for (const r of rows) { if (r) cur.push(r); else { if (cur.length > 1) runs.push(cur); cur = []; } }
+    if (cur.length > 1) runs.push(cur);
+    for (let ri = 0; ri < runs.length; ri++) {
+      const R = runs[ri];
+      // tangents, slope (white water), sinking under still water, the ends carried on under it
+      for (let k = 0; k < R.length; k++) {
+        const a = R[Math.max(0, k - 1)], b = R[Math.min(R.length - 1, k + 1)];
+        const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+        R[k].tx = dx / l; R[k].tz = dz / l; R[k].slope = Math.max(0, (a.y - b.y) / l);
+      }
+      for (const r of R) {
+        const s = stillAt(r.x, r.z);
+        r.sunk = s > -9999 && r.y < s + 0.3 ? s : null;
+      }
+      // (as far as the still water goes, up to half the river's width + 12 m)
+      const ext = (r, sgn) => {
+        const full = Math.min(r.w * 0.5, 60) + 12;
+        let d = full * 0.25; for (const f of [1, 0.6, 0.35]) if (stillAt(r.x + r.tx * full * f * sgn, r.z + r.tz * full * f * sgn) > -9999) { d = full * f; break; }
+        return { ...r, x: r.x + r.tx * d * sgn, z: r.z + r.tz * d * sgn, sunk: (s => (s > -9999 ? s : r.sunk))(stillAt(r.x + r.tx * d * sgn, r.z + r.tz * d * sgn)) };
+      };
+      const first = R[0], last = R[R.length - 1];
+      if (first.sunk !== null || stillAt(first.x - first.tx * 20, first.z - first.tz * 20) > -9999) { const e = ext(first, -1); e.sunk ??= first.y; R.unshift(e); }
+      if (last.sunk !== null || rv.end === 'sea' || rv.end === 'lake' || stillAt(last.x + last.tx * 20, last.z + last.tz * 20) > -9999) { const e = ext(last, 1); e.sunk ??= last.y; R.push(e); }
+      // a tributary runs on a little way into the river it joins, just under its surface (the parent draws on top: no
+      // gap, no flicker where two surfaces meet)
+      else if (rv.end === 'join' && ri === runs.length - 1) { last.y -= 0.1; const e = ext(last, 1); e.y = last.y - 0.25; e.join = true; R.push(e); }
+      // the colours: a river reaching still water takes on that water's colours over its last stretch (no seam where a
+      // light river meets a deep blue sea)
+      for (const r of R) r.mix = 0;
+      if (stillLook) for (const [end, dir] of [[R.length - 1, -1], [0, 1]]) {
+        const e = R[end]; if (e.sunk === null) continue;
+        const SL = stillLook(e.x, e.z); if (!SL) continue;
+        const span = Math.max(150, e.w * 2.5);
+        let dist = 0;
+        for (let k = end; k >= 0 && k < R.length; k += dir) {
+          if (k !== end) dist += Math.hypot(R[k].x - R[k - dir].x, R[k].z - R[k - dir].z);
+          if (dist > span) break;
+          const m = 1 - dist / span; if (m > R[k].mix) { R[k].mix = m; R[k].mixLook = SL; }
+        }
+      }
+      // white water by the falls: just below a fall's foot the river churns
+      for (const r of R) {
+        let white = Math.max(0, Math.min(1, (r.slope - 0.03) / 0.09));
+        for (const f of falls) { const d = Math.hypot(r.x - f.x, r.z - f.z); if (d < 60 + f.w * 2 && Math.abs(r.y - f.bottom) < 6) white = Math.max(white, 0.9 * (1 - d / (60 + f.w * 2))); }
+        r.white = white;
+      }
+      for (let o = 0; o < R.length - 1; o += rowsPerPiece) {
+        const part = R.slice(o, Math.min(R.length, o + rowsPerPiece + 1));
+        if (part.length < 2) continue;
+        const nv = part.length * ACROSS.length;
+        const position = new Float32Array(nv * 3), rib = new Float32Array(nv * 4), shallow = new Float32Array(nv * 3), deep = new Float32Array(nv * 3), info = new Float32Array(nv * 4);
+        part.forEach((r, k) => {
+          const half = (r.v === 1 ? r.w * 0.5 * BRAID_WATER : r.w * 0.5) + 1;       // where the walker stops wading (surface.js)
+          const y = r.sunk !== null ? Math.min(r.y, r.sunk) - 0.4 : r.y;
+          const spd = (L.flow ?? 0.6) * (1 + Math.min(3, r.slope * 25));
+          ACROSS.forEach((f, c) => {
+            const v = k * ACROSS.length + c, px = -r.tz, pz = r.tx;
+            position[v * 3] = r.x + px * f * half; position[v * 3 + 1] = y; position[v * 3 + 2] = r.z + pz * f * half;
+            const af = Math.abs(f);
+            rib[v * 4] = af <= 1 ? Math.max(0.05, r.d) * (1 - (r.w > 30 ? af ** 4 : af * af)) + 0.02 : -(af - 1) * half;   // depth across the channel
+            // under still water the ribbon is not drawn (the lake / sea draws it) — only its first sunk row, so the
+            // join is overlapped, never a gap
+            if (r.sunk !== null && (k === 0 || part[k - 1].sunk !== null) && (k === part.length - 1 || part[k + 1].sunk !== null)) rib[v * 4] = -1;
+            rib[v * 4 + 1] = r.tx * spd * (1 - 0.5 * af * af); rib[v * 4 + 2] = r.tz * spd * (1 - 0.5 * af * af);
+            rib[v * 4 + 3] = r.white;
+            const m = r.mix, S2 = r.mixLook;
+            for (let q = 0; q < 3; q++) { shallow[v * 3 + q] = m ? L.lin.shallow[q] * (1 - m) + S2.shallow[q] * m : L.lin.shallow[q]; deep[v * 3 + q] = m ? L.lin.deep[q] * (1 - m) + S2.deep[q] * m : L.lin.deep[q]; }
+            const inf = [Math.max(0.2, L.clarity ?? 1.5), L.murk ?? 0.3, L.foam ?? 0.3, L.shoreFoam ?? 0.3];
+            for (let q = 0; q < 4; q++) info[v * 4 + q] = m ? inf[q] * (1 - m) + S2.info[q] * m : inf[q];
+            if (r.sunk !== null) info[v * 4 + 3] = 0;
+          });
+        });
+        const idx = [];
+        for (let k = 0; k < part.length - 1; k++) for (let c = 0; c < ACROSS.length - 1; c++) {
+          const a = k * ACROSS.length + c, b = a + 1, d = a + ACROSS.length, e = d + 1;
+          idx.push(a, b, d, b, e, d);           // facing up
+        }
+        pieces.push({ river: rv.id, rows: part, position, rib, shallow, deep, info, index: new Uint32Array(idx) });
+      }
+    }
+  }
+  return { pieces };
+}
+
+/** A fall's river path: the river point at its head (its surface at the fall's top), then on down until the bottom. */
+function fallPath(realm, f) {
+  let best = null;
+  for (const rv of realm.water.rivers) {
+    if (!rv.wet) continue;
+    for (let i = 0; i < rv.pts.length; i++) { const p = rv.pts[i], d = Math.hypot(p.x - f.x, p.z - f.z) + Math.abs(p.y - f.top) * 4; if (d < 400 && (!best || d < best.d)) best = { d, rv, i }; }
+  }
+  if (!best) return [{ x: f.x - f.dir[0] * 2, z: f.z - f.dir[1] * 2, y: f.top, s: 0 }, { x: f.x + f.dir[0] * 2, z: f.z + f.dir[1] * 2, y: f.bottom, s: 4 }];
+  // the whole reach (a river is cut into runs of one style each; the cascade may run on into the next)
+  const reach = realm.water.rivers.filter(r => r.reach === best.rv.reach && r.i0 >= best.rv.i0).sort((x, y) => x.i0 - y.i0).flatMap(r => r.pts);
+  const P = reach.length ? reach : best.rv.pts, i0 = P.indexOf(best.rv.pts[best.i]), out = [{ x: P[i0].x, z: P[i0].z, y: f.top, s: 0 }];
+  let bot = null;
+  for (let k = i0 + 1; k < P.length; k++) {
+    const A = out.at(-1), p = P[k];
+    out.push({ x: p.x, z: p.z, y: Math.max(f.bottom, Math.min(A.y, p.y)), s: A.s + Math.hypot(p.x - A.x, p.z - A.z) });
+    if (p.y <= f.bottom + 0.3 && (bot ??= out.at(-1).s) && out.at(-1).s > bot + 200) break;     // (on 200 m past the foot: a sheet thrown out follows the river below)
+  }
+  if (out.length < 2) out.push({ x: out[0].x + f.dir[0] * 4, z: out[0].z + f.dir[1] * 4, y: f.bottom, s: 4 });
+  return out;
+}
+
+/** The waterfalls' parts as plain arrays (no three.js; tests run it): for every recorded fall a sheet from the lip that
+ *  arcs out by its flow and keeps clear of the cliff, as wide as the river; the pool and the mist by flow × drop. */
+export function buildFalls(realm, { groundAt = (x, z) => realm.heightAt(x, z, 4) } = {}) {
+  const out = [];
+  for (const f of realm.water.falls || []) {
+    const h = Math.max(1, f.h ?? f.top - f.bottom), w = Math.max(3, f.w), q = Math.max(0.1, f.q ?? 1);
+    const [dx, dz] = f.dir;
+    const strength = Math.min(1, Math.sqrt(q) / 6 + w / 60);
+    const v0 = 1.2 + Math.min(6, Math.sqrt(q) * 1.1 + w * 0.05);          // how fast the water leaves the lip (m/s)
+    // the cascade's own path (a fall is the head of a chain of steps over up to ~300 m): from the head point down the
+    // river until it reaches the bottom level; past its ends straight on
+    const path = fallPath(realm, f);
+    const L = path.at(-1).s;
+    const along = m => { const y = f.top - m; for (let k = 1; k < path.length; k++) if (path[k].y <= y) { const A = path[k - 1], B = path[k], t = (A.y - y) / Math.max(1e-6, A.y - B.y); return A.s + (B.s - A.s) * t; } return L; };
+    const pointAt = d => {
+      if (d <= 0) return { x: path[0].x + dx * d, z: path[0].z + dz * d, tx: dx, tz: dz };
+      for (let k = 1; k < path.length; k++) if (path[k].s >= d) { const A = path[k - 1], B = path[k], l = B.s - A.s || 1, t = (d - A.s) / l; return { x: A.x + (B.x - A.x) * t, z: A.z + (B.z - A.z) * t, tx: (B.x - A.x) / l, tz: (B.z - A.z) / l }; }
+      const E = path.at(-1), P2 = path.at(-2) || { x: E.x - dx, z: E.z - dz, s: E.s - 1 }, l = Math.hypot(E.x - P2.x, E.z - P2.z) || 1, tx = (E.x - P2.x) / l, tz = (E.z - P2.z) / l;
+      return { x: E.x + tx * (d - L), z: E.z + tz * (d - L), tx, tz };
+    };
+    const ROWS = Math.max(8, Math.min(48, Math.round(h / 5))), COLS = Math.max(3, Math.min(16, Math.round(w / 3)));
+    const pos = [], fall = [], nrm = [], idx = [];
+    let push = 0;
+    const rows = [];
+    for (let r = 0; r <= ROWS; r++) {
+      const t = r / ROWS, m = h * t, y = f.top - m;
+      let d = Math.max(along(m), v0 * Math.sqrt(2 * m / 9.81)) + push, P = pointAt(d);
+      // clear of the cliff by 1.5 m at every row (and never back toward it)
+      for (let k = 0; k < 200 && groundAt(P.x, P.z) > y - 1.5; k++) { d += 1.5; push += 1.5; P = pointAt(d); }
+      rows.push({ y, d, t, m, P });
+    }
+    rows.forEach((r, ri) => {
+      const ww = w * (1 + 0.35 * r.t) * 0.5, { x, z, tx, tz } = r.P, px = -tz, pz = tx;
+      const prev = rows[Math.max(0, ri - 1)], next = rows[Math.min(rows.length - 1, ri + 1)];
+      const ty = next.y - prev.y, to = next.d - prev.d, tl = Math.hypot(ty, to) || 1;
+      // the sheet's normal: out from the cliff, tilted by its path
+      const nx = tx * (-ty / tl), ny = to / tl, nz = tz * (-ty / tl);
+      for (let c = 0; c <= COLS; c++) {
+        const s = c / COLS - 0.5, bow = Math.cos(s * Math.PI) * Math.min(2, w * 0.04) * r.t;      // a slight bow out in the middle
+        pos.push(x + tx * bow + px * s * 2 * ww, r.y, z + tz * bow + pz * s * 2 * ww);
+        nrm.push(nx, ny, nz);
+        fall.push(c / COLS, r.m, r.t, strength);
+      }
+      if (ri) for (let c = 0; c < COLS; c++) { const a = (ri - 1) * (COLS + 1) + c, b = a + 1, d = a + COLS + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
+    });
+    const foot = rows[rows.length - 1], fx = foot.P.x, fz = foot.P.z;
+    const pool = Math.max(6, Math.min(90, w * 0.9 + Math.sqrt(h * q) * 1.6));
+    const mist = Math.max(2, Math.min(24, Math.round(Math.sqrt(h * q) / 2.5)));
+    out.push({ fall: f, h, w, q, strength, sheet: { position: new Float32Array(pos), normal: new Float32Array(nrm), fall: new Float32Array(fall), index: new Uint32Array(idx) },
+      foot: [fx, f.bottom, fz], pool, mist, mistSize: Math.max(5, Math.min(70, pool * 0.75 + h * 0.08)) });
+  }
+  return out;
+}
+
+export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
+  const t0 = performance.now();
+  const low = quality === 'low';
+  const group = new THREE.Group(); group.name = 'water'; scene.add(group);
+  const U = look.uniforms;
+  const shared = {
+    tWsN: { value: rippleNormals() }, uWsTime: { value: 0 }, uWsVar: { value: rippleVariance() },
+    uCamPos: U.uCamPos, uMorphR: U.uMorphR,
+    uSunDir: U.uSunDir, uSunCol: U.uSunCol, uSkyCol: U.uSkyCol, uGroundCol: U.uGroundCol, uHazeCol: U.uHazeCol, uHazeSun: U.uHazeSun,
+    uHazeDensity: U.uHazeDensity, uHazeFall: U.uHazeFall, uZenith: U.uZenith, uHorizon: U.uHorizon,
+  };
+  const defines = low ? { WS_LOW: 1 } : {};
+  // still water: a style table (js/waterlook.js order)
+  const styles = STILL_STYLES.map(id => waterStyle(id));
+  const material = new THREE.ShaderMaterial({
+    name: 'realm still water', vertexShader: STILL_VS, fragmentShader: FS, defines: { ...defines },
+    uniforms: { ...shared,
+      uWsShallow: { value: styles.map(s => lin(THREE, s.shallow)) }, uWsDeep: { value: styles.map(s => lin(THREE, s.deep)) },
+      uWsInfo: { value: styles.map(s => new THREE.Vector4(Math.max(0.3, s.clarity), s.murk, s.foam, s.shoreFoam)) } },
+    transparent: true, depthWrite: true,
+  });
+  // rivers
+  const rmat = new THREE.ShaderMaterial({ name: 'realm river', vertexShader: RIBBON_VS, fragmentShader: FS, defines: { ...defines, RIBBON: 1 }, uniforms: { ...shared }, transparent: true, depthWrite: true });
+  const looks = new Map();
+  const lookOf = rv => {
+    const big = rv.pts.some(p => p.w >= 30) && rv.valley !== 'braided';
+    const key = rv.style + (big ? ':big' : '');
+    if (!looks.has(key)) { const L = big ? bigRiverLook(rv.style) : waterStyle(rv.style); const c1 = lin(THREE, L.shallow), c2 = lin(THREE, L.deep); looks.set(key, { ...L, lin: { shallow: [c1.r, c1.g, c1.b], deep: [c2.r, c2.g, c2.b] } }); }
+    return looks.get(key);
+  };
+  const so = realm.newSurfaceOut();
+  const W = realm.world;
+  const stillAt = (x, z) => {
+    // quick out: no sea / lake cell within two cells
+    const i = Math.floor(x / W.cell), j = Math.floor(z / W.cell);
+    if (i >= 0 && j >= 0 && i < W.N && j < W.N) {
+      let any = false;
+      for (let b = -2; b <= 2 && !any; b++) for (let a = -2; a <= 2; a++) { const ii = Math.min(W.N - 1, Math.max(0, i + a)), jj = Math.min(W.N - 1, Math.max(0, j + b)), k = jj * W.N + ii; if (W.sea[k] || W.lake[k] >= 0) { any = true; break; } }
+      if (!any && !realm.water.oases.length) return -1e4;
+    }
+    const h = realm.heightAt(x, z, 4); realm.surfaceAt(x, z, h, 0, so); return so.still > h ? so.still : -1e4;      // only where it really covers the ground
+  };
+  const stillLooks = styles.map(st => { const a = lin(THREE, st.shallow), b = lin(THREE, st.deep); return { shallow: [a.r, a.g, a.b], deep: [b.r, b.g, b.b], info: [Math.max(0.3, st.clarity), st.murk, st.foam, st.shoreFoam] }; });
+  const stillLook = (x, z) => (stillAt(x, z) > -9999 ? stillLooks[so.stillStyle] : null);
+  const { pieces } = buildRibbons(realm, { lookOf, stillAt, stillLook });
+  let ribbonVerts = 0;
+  for (const P of pieces) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P.position, 3));
+    g.setAttribute('aRib', new THREE.BufferAttribute(P.rib, 4));
+    g.setAttribute('aShallow', new THREE.BufferAttribute(P.shallow, 3)); g.setAttribute('aDeep', new THREE.BufferAttribute(P.deep, 3));
+    g.setAttribute('aInfo', new THREE.BufferAttribute(P.info, 4));
+    g.setIndex(new THREE.BufferAttribute(P.index, 1));
+    g.computeBoundingBox(); g.boundingBox.min.y -= 2; g.boundingBox.max.y += 2; g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, rmat); m.name = 'river ' + P.river; m.renderOrder = 2; group.add(m);
+    ribbonVerts += P.position.length / 3;
+  }
+  // waterfalls
+  const fallMat = new THREE.ShaderMaterial({ name: 'realm waterfall', vertexShader: FALL_VS, fragmentShader: FALL_FS, uniforms: { ...shared }, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const sprayMat = new THREE.ShaderMaterial({ name: 'realm spray', vertexShader: SPRAY_VS, fragmentShader: SPRAY_FS, uniforms: { ...shared }, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const fl = buildFalls(realm);
+  const quad = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]];
+  for (const F of fl) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(F.sheet.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(F.sheet.normal, 3));
+    g.setAttribute('aFall', new THREE.BufferAttribute(F.sheet.fall, 4)); g.setIndex(new THREE.BufferAttribute(F.sheet.index, 1));
+    g.computeBoundingSphere();
+    const sheet = new THREE.Mesh(g, fallMat); sheet.name = 'waterfall'; sheet.renderOrder = 4; group.add(sheet);
+    // the pool + mist cards: one geometry per fall (pool first, mist after), centred on the foot
+    const n = 1 + (low ? Math.ceil(F.mist / 2) : F.mist), P = [], UV = [], S = [], I = [];
+    for (let c = 0; c < n; c++) {
+      const kind = c === 0 ? 0 : 1, seed = ((c * 0.6180339) % 1 + (F.foot[0] * 0.001) % 1) % 1;
+      for (const [x, y, u, v] of quad) { P.push(x, y, 0); UV.push(u, v); S.push(kind, seed, kind ? F.mistSize : F.pool, kind ? Math.min(1, 0.35 + F.strength) : 0.75 + 0.25 * F.strength); }
+      const b = c * 4; I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+    sg.setAttribute('aSpray', new THREE.Float32BufferAttribute(S, 4)); sg.setIndex(I);
+    sg.boundingSphere = new THREE.Sphere(new THREE.Vector3(), F.pool + F.mistSize * 3);
+    const spray = new THREE.Mesh(sg, sprayMat); spray.name = 'waterfall spray'; spray.renderOrder = 5;
+    spray.position.set(F.foot[0], F.foot[1] + 0.25, F.foot[2]); group.add(spray);
+  }
+  // a stand-in carrying the still water's shader from the start (built behind the loading screen even when no water
+  // is in view: js/warm.js) — it draws nothing (no water level anywhere)
+  {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, -500, 0, 1, -500, 0, 0, -500, 1], 3));
+    g.setAttribute('aMorph', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 2));
+    g.setAttribute('aWater', new THREE.Float32BufferAttribute([-1e4, -1e4, -1e4, -1e4, -1e4, -1e4], 2));
+    g.setAttribute('aWLook', new THREE.Float32BufferAttribute(new Array(12).fill(0), 4));
+    const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.name = 'still water (warm)'; group.add(m);
+  }
+  const buildMs = Math.round(performance.now() - t0);
+  note('water built ' + buildMs + ' ms (' + pieces.length + ' river pieces, ' + fl.length + ' falls)');
+  return {
+    material, riverMaterial: rmat, group, falls: fl,
+    // (kept for the tools that read the old near-water window: nothing builds in steps any more)
+    radius: 0, building: false, lastBuild: { steps: 0, worst: 0, total: buildMs, frames: 0 },
+    update(camera, t) { shared.uWsTime.value = t; },
+    stats() { return { ribbons: pieces.length, ribbonVerts, falls: fl.length, buildMs, build: this.lastBuild }; },
+  };
 }

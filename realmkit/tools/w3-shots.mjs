@@ -38,7 +38,7 @@ const spots = await page.evaluate(() => {
   if (bp) out.pass = bp;
   const br = [...N.bridges].filter(b => b.kind !== 'stepping').sort((a, b) => b.span - a.span)[0];
   if (br) out.bridge = { a: br.spec.a, b: br.spec.b, y: Math.max(br.spec.ya, br.spec.yb), kind: br.kind, span: br.span };
-  const fd = N.fords[0]; if (fd) out.ford = { at: fd.at, y: fd.surface, tier: fd.tier };
+  const fd = [...N.fords].sort((a, b) => b.width - a.width)[0]; if (fd) out.ford = { at: fd.at, y: fd.surface, tier: fd.tier };
   // a trail point in a wood (trees a hectare from the cover), and the steepest trail climb
   const so = R.newSurfaceOut(); let wood = null, climb = null;
   for (const t of N.trails) for (let i = 2; i < t.pts.length / 4 - 2; i += 4) {
@@ -89,9 +89,9 @@ if (T) {
 if (spots.pass) { const p = spots.pass; await shot('pass-road', fly(p.p[0] - Math.sin(p.dir) * 420, p.p[2] + 260, p.p[1] - Math.cos(p.dir) * 420, p.dir + Math.PI, -0.45)); }
 if (spots.bridge) {
   const b = spots.bridge, mx = (b.a[0] + b.b[0]) / 2, mz = (b.a[1] + b.b[1]) / 2, dx = b.b[0] - b.a[0], dz = b.b[1] - b.a[1], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L, back = Math.max(40, b.span * 0.9);
-  await shot('bridge', fly(mx + nx * back, b.y + 9, mz + nz * back, Math.atan2(nx, nz), -0.12), `() => window.realmkit.towns.stats.bridges > 0 && !window.realmkit.towns.stats.building`);
+  await shot('bridge', fly(mx + nx * back * 1.3, b.y + 28 + back * 0.6, mz + nz * back * 1.3, Math.atan2(nx, nz), -0.55), `() => window.realmkit.towns.stats.bridges > 0 && !window.realmkit.towns.stats.building`);
 }
-if (spots.ford) { const f = spots.ford; await shot('ford', fly(f.at[0] - 40, f.y + 14, f.at[1] + 40, -0.785, -0.3)); }
+if (spots.ford) { const f = spots.ford; await shot('ford', fly(f.at[0] - 45, f.y + 22, f.at[1] + 45, -0.785, -0.42)); }
 if (spots.wood) { const w = spots.wood; await shot('trail-forest', `(() => { const k = window.realmkit; k.setView('walk', [${w.p[0]}, ${w.p[1]}]); const W = k.ctl.walker; W.yaw = W.camYaw = ${w.dir} + Math.PI; W.camPitch = -0.1; W.camDist = 6; })()`); }
 if (spots.climb) { const c = spots.climb; await shot('trail-terraces', fly(c.p[0] - Math.sin(c.dir) * 260, c.p[2] + 140, c.p[1] - Math.cos(c.dir) * 260, c.dir + Math.PI, -0.35)); }
 if (T) {

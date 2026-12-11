@@ -356,23 +356,12 @@ export function planNetworks(realm, { onStage = null } = {}) {
   const edgeTier = new Map();                         // node pair → rank
   const ekey = (a, b) => a < b ? a * NN + b : b * NN + a;
   const nearStill = k => dStill[k] <= 1;
-  // the drawn ground's own steepness round a node (the world grid under-reads V-valley walls and cliff faces): measured
-  // only where the grid is already a little steep, once per node, when a search first asks
-  const fineSl = new Float32Array(NN).fill(-1), trailShut = new Uint8Array(NN);
+  // cells the check on the drawn ground closed to walkers (a cliff band the routing grid could not see; trails below)
+  const trailShut = new Uint8Array(NN);
   // the grid's steepness over each node and its neighbours (a trail's smoothed line wanders into the next block)
   const slopeD = new Float32Array(NN);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let m = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < n && jj < n) m = Math.max(m, slope[jj * n + ii]); } slopeD[j * n + i] = m; }
-  const fineSlope = k => {
-    if (slope[k] < 0.25) return slope[k];
-    if (fineSl[k] >= 0) return fineSl[k];
-    const x = cx(k), z = cz(k), e = 14; let mx = 0;
-    for (const [ox, oz] of [[0, 0], [-18, -18], [18, 18]]) {
-      const h0 = shape.heightAt(x + ox, z + oz, 8);
-      mx = Math.max(mx, Math.abs(shape.heightAt(x + ox + e, z + oz, 8) - h0) / e, Math.abs(shape.heightAt(x + ox, z + oz + e, 8) - h0) / e);
-    }
-    return (fineSl[k] = mx);
-  };
-  function roadCost(tier, { fine = true } = {}) {
+  function roadCost(tier) {
     const T2 = NET.tiers[tier], gm = T2.grade, hard = T2.hard, ms = T2.maxSlope, isTrail = T2.rank <= 2;
     return (a, b, m) => {
       if (wet[b] || blocked[b]) return Infinity;
@@ -382,7 +371,8 @@ export function planNetworks(realm, { onStage = null } = {}) {
         if (wet[m1] || wet[m2] || blocked[m1] || blocked[m2]) return Infinity;
       }
       if (slope[b] > ms) return Infinity;
-      if (isTrail && (slopeD[b] > 1.45 || trailShut[b] || (fine && fineSlope(b) > 1.25))) return Infinity;   // a trail never climbs a face (the walker could not)
+      // a trail never climbs a face: the grid's steepness here, and the cells the check on the drawn ground closed (below)
+      if (isTrail && (slopeD[b] > 1.45 || trailShut[b])) return Infinity;
       const L = MLEN[m] * C, g = Math.abs(H[b] - H[a]) / L;
       let c;
       if (g > hard) {
@@ -511,7 +501,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
     return lv;
   };
   const nearestTown = (x, z) => towns.reduce((b, t) => (!b || Math.hypot(t.x - x, t.z - z) < Math.hypot(b.x - x, b.z - z) ? t : b), null);
-  let maxCut = 0, maxFill = 0; const worst = {};
+  let maxCut = 0, maxFill = 0, deepCut = 0, roadPts = 0; const worst = {};
   /** A polyline of [x, z] → the road / trail record: crossings, profile, flags. */
   function build(id, tier, pl, kindOf) {
     const Tt = NET.tiers[tier], isTrail = Tt.rank <= 2, step = NET.step;
@@ -587,7 +577,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
         for (let i = 1; i < M; i++) if (Number.isNaN(pin[i])) ys[i] = clamp(ys[i], ys[i - 1] - gd[i], ys[i - 1] + gd[i]);
         for (let i = M - 2; i >= 0; i--) if (Number.isNaN(pin[i])) ys[i] = clamp(ys[i], ys[i + 1] - gd[i + 1], ys[i + 1] + gd[i + 1]);
       }
-      // where two pins are too far apart in height for the grade (rare), the last pass leaves a steeper step: one even slope
+      // (where two pins are too far apart in height for the grade, the last pass leaves a steeper step: one even slope)
     }
     // a deep gully on the road's grade: a dry viaduct (or a timber trestle near a timber town) instead of an embankment
     // over ~10 m high (the ends where the fill comes back under ~4 m)
@@ -605,6 +595,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
       bridges.push(br); recs.push(br.id);
       i = b;
     }
+    if (!isTrail) for (let i = 0; i < M; i++) { roadPts++; if (flag[i] === 0 && ground[i] - ys[i] > 20) deepCut++; }      // (the share of road in cuttings over 20 m)
     for (let i = 0; i < M; i++) if (flag[i] === 0) { const dd = ys[i] - ground[i]; if (dd > maxFill) { maxFill = dd; worst.fill = [id, tier, i, M, r1(P[i][0]), r1(P[i][1])]; } if (-dd > maxCut) { maxCut = -dd; worst.cut = [id, tier, i, M, r1(P[i][0]), r1(P[i][1])]; } }
     const pts = [];
     for (let i = 0; i < M; i++) pts.push(r1(P[i][0]), r1(P[i][1]), r2(ys[i]), flag[i]);
@@ -682,10 +673,10 @@ export function planNetworks(realm, { onStage = null } = {}) {
     if (!A?.inside || !B?.inside || A.sea || B.sea || A.prov === B.prov || pr.kind === 'cliff') continue;
     if (R() < 0.5) addPoi('border', (A.x + B.x) / 2, (A.z + B.z) / 2, 1, 4);
   }
-  // the pieces of land a walker can cross (by the trail's own rules, the fine-ground test left to the search): trips
+  // the pieces of land a walker can cross (by the trail's own rules): trips
   // only within one piece, so no search is spent proving a trip impossible
   const tcomp = new Int32Array(NN).fill(-1);
-  { const cost0 = roadCost('trail', { fine: false }), q = new Int32Array(NN); let id = 0;
+  { const cost0 = roadCost('trail'), q = new Int32Array(NN); let id = 0;
     for (const P2 of pois) {
       if (tcomp[P2.k] >= 0) continue;
       let qh = 0, qt = 0; q[qt++] = P2.k; tcomp[P2.k] = id;
@@ -705,7 +696,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
   for (const t of trips) { if (chosen.size >= Math.max(40, Math.round(landKm2 / 14))) break; chosen.add(t); }
   const tripList = [...chosen];
   wear = new Float32Array(NN);
-  const ROUNDS = 3;
+  const ROUNDS = 2;                   // (two rounds already merge the walkers onto shared trunks; a third cost ~0.5 s for little)
   let lastPaths = [];
   const walk = t => search([t.a.k], k => k === t.b.k, roadCost('trail'), hFor(t.b.k, 0.8), 40000);
   for (let round = 0; round < ROUNDS; round++) {
@@ -743,7 +734,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
       if (L > 1 && Math.abs(t.pts[i + 2] - t.pts[i - 2]) / L > 1.1) { const k = nodeOf(t.pts[i], t.pts[i + 1]), ki = k % n, kj = (k - ki) / n; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const ii = ki + a, jj = kj + b; if (ii >= 0 && jj >= 0 && ii < n && jj < n) shut.add(jj * n + ii); } }
     }
     if (!shut.size) break;
-    for (const k of shut) { fineSl[k] = 9; trailShut[k] = 1; }
+    for (const k of shut) trailShut[k] = 1;
     tripList.forEach((t, q) => { const path = lastPaths[q]; if (path && path.some(k => shut.has(k))) { const r = walk(t); lastPaths[q] = r ? r.path : null; } });
   }
   mark('net-trails');
@@ -788,7 +779,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
   const stats = {
     towns: towns.length, byPreset: Object.fromEntries(Object.keys(PRESET_INFO).map(k => [k, towns.filter(t => t.preset === k).length])),
     roads: roads.length, roadKm: r1(roads.reduce((a, r) => a + lenOf(r), 0) / 1000), trails: trails.length, trailKm: r1(trails.reduce((a, r) => a + lenOf(r), 0) / 1000),
-    sites: siteStats, unfitWhy: why, bridges: bridges.length, fords: fords.length, maxGrade, maxCut: r1(maxCut), maxFill: r1(maxFill), worst, trips: tripList.length, pois: pois.length, ms: T,
+    sites: siteStats, unfitWhy: why, bridges: bridges.length, fords: fords.length, maxGrade, maxCut: r1(maxCut), maxFill: r1(maxFill), deepCut: roadPts ? +(deepCut / roadPts).toFixed(4) : 0, worst, trips: tripList.length, pois: pois.length, ms: T,
   };
   return { version: 1, towns, roads, trails, bridges, fords, stats };
 }

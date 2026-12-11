@@ -21,7 +21,7 @@ export const TOWN_LOD = {
   medium: { near: 1600, far: 2100, mid: 14000, bridge: 3500, budget: 2.5 },
   high: { near: 1900, far: 2500, mid: 16000, bridge: 4000, budget: 3 },
 };
-const CHUNK = 64;
+const CHUNK = 48;                  // metres per near mesh (smaller: each attribute copy and upload stays short)
 const GEO_STEPS = [['position', 'pos', 3, false], ['normal', 'nrm', 3, false], ['uv', 'uv', 2, false], ['tile', 'tile', 4, true], ['color', 'col', 4, true], ['hkCut', 'cut', 4, false]];
 
 export function createTowns({ THREE, scene, realm, pool, quality = 'medium', look = null, shadows = false }) {
@@ -39,12 +39,12 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
     // a stand-in triangle carries the kit's material from the start, so the warm-up builds its shaders behind the
     // loading screen (no stall when the first town comes into reach)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, -1e5, 0, 0.1, -1e5, 0, 0, -1e5, 0.1], 3));
-    const m = new THREE.Mesh(g, k.material); m.frustumCulled = false; m.name = 'housekit warm'; group.add(m);
+    const m = new THREE.Mesh(g, k.material); m.frustumCulled = false; m.name = 'housekit warm'; m.castShadow = m.receiveShadow = shadows; group.add(m);   // (the same shadow settings as the towns: the same shader)
     return k;
   });
 
   // ---------------- the far stand-ins: blocks + roofs, every town in two instanced draws, hazed like the ground
-  const midMat = new THREE.MeshLambertMaterial({ vertexColors: false });
+  const midMat = new THREE.MeshLambertMaterial({ vertexColors: false, name: 'town blocks' });
   midMat.onBeforeCompile = sh => {
     if (look) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun', 'uHazeDensity', 'uHazeFall', 'uCamPos']) sh.uniforms[k] = look.uniforms[k];
     sh.vertexShader = 'varying vec3 vAirW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -128,7 +128,7 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
       const it = j.queue[0]; it.k ??= 0;
       if (it.house) {
         const H = it.house, frame = { at: H.at, facing: H.facing, y0: H.floorY, cut: { tag: H.tag, w: H.w, d: H.d, seed: 0.5 } }, sk = sinkAt(H.at[0], H.at[1]);
-        while (it.k < it.parts.length && left()) { hk.kit.addParts(sk, it.parts.slice(it.k, it.k + 24), frame); it.k += 24; }
+        while (it.k < it.parts.length && left()) { hk.kit.addParts(sk, it.parts.slice(it.k, it.k + 8), frame); it.k += 8; }
         if (it.k >= it.parts.length) j.queue.shift();
       } else {
         while (it.k < it.world.length && left()) { const p = it.world[it.k++]; hk.kit.addParts(sinkAt(p.p?.[0] ?? 0, p.p?.[2] ?? 0), [p]); }

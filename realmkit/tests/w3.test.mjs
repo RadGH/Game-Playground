@@ -46,6 +46,8 @@ test('each class keeps its grade (switchbacks where the land climbs faster), tra
     }
   }
   console.log('worst grade', JSON.stringify(worst), 'cut / fill', net.stats.maxCut, net.stats.maxFill);
+  // cuttings deeper than 20 m (a ridge between two pinned decks, no room for switchbacks) stay rare
+  assert.ok(net.stats.deepCut < 0.04, 'share of road in cuttings over 20 m: ' + net.stats.deepCut);
   for (const t of ['highway', 'road', 'track']) if (worst[t] !== undefined) assert.ok(worst[t] <= NET.tiers[t].grade * 1.03, `${t} ${worst[t].toFixed(3)} > ${NET.tiers[t].grade}`);
   // trails follow the ground (switchbacks where it climbs, routed round cliff bands): nearly all walkable at ≤ 45°, never a wall
   let tn = 0, tsteep = 0;

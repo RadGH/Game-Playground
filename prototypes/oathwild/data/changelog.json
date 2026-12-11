@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-11-arena-in-larkford",
+      "date": "2026-12-11",
+      "title": "The Grand Arena in Larkford, new shops",
+      "items": [
+        "The Grand Arena now stands in Larkford itself: follow Court Street south off the Ford Road to the Arena Court. The arena you see from the road is the one you fight in — no more travelling to a separate arena map.",
+        "The Arena Master, the Bracket Board and the arena's traders (the Arena Smith, the Provisioner and a new Tanner) wait in the Arena Court by the Heroes' Gate. A hero who was in the old arena comes back right there, rewards still waiting.",
+        "Friends can keep questing while you fight: only the heroes at the arena walk onto the sand when a match starts, and the wave news stays at the arena.",
+        "Class trainers are gone — you have always picked your classes when you level up. In their place, shops that sell their own goods: the Tower Mage (wands, staves, orbs, tomes and robes), the Leatherworker (leather armour), the Bowyer (bows, crossbows and quivers), the Charm-Seller on the market square (rings and amulets), and the Blacksmith (weapons, mail and plate). Thornwatch has its own Armourer, Leatherworker and Spellwright.",
+        "Townsfolk have natural hair now — browns, black, blond and red. Only the Elder is grey.",
+        "Fixed your hero twitching left and right while walking after travelling somewhere new.",
+        "Smoother arena fights: each wave's monsters are made ready during the pause before it, so nothing freezes when they burst out of the gates.",
+        "The small camp tents and the packs by the bedrolls no longer flicker, and a few other props (banners, the woodpile, the watchtower rail, the old ruin walls) lost their flickering edges too."
+      ]
+    },
+    {
       "id": "2026-12-10-smoother-high",
       "date": "2026-12-10",
       "title": "Smoother High graphics, no rolling on horseback",

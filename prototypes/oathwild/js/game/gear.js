@@ -126,6 +126,8 @@ export function sellPrice(rules, char, item) {
   return Math.max(1, Math.round(itemValue(item) * PRICE.sell * priceMult(rules, char, { selling: true })));
 }
 
+// themed vendors (report #297, data/loot-tables.json kinds cloth / leather / mail / plate): the armour tier each one sells
+const THEMED_TIER = { cloth: 'cloth', leather: 'leather', mail: 'mail', plate: 'plate' };
 /** A shop's goods: `service` = npcs.json { sells: ['weapon','armour',…], levels: [lo, hi] }. Same seed = same stock. */
 export function shopStock(rules, service, seed, { count = 12 } = {}) {
   const LT = rules.data.lootTables;
@@ -141,6 +143,9 @@ export function shopStock(rules, service, seed, { count = 12 } = {}) {
     const rarity = rng() < 0.25 ? 'magic' : 'normal';
     const it = rules.rpg.loot.generate(baseKey, rarity, 'medium', { rng, ilvl: level, level });
     if (!it) continue;
+    // report #297: a themed armour rack sells only its own tier — the loot maker hands out a lighter piece below the
+    // level a tier opens at (plate from level 5: a Larkford smith has none yet), which is not this vendor's to sell
+    if (THEMED_TIER[kind] && tierOf(rules, it) !== THEMED_TIER[kind]) continue;
     it.id = `s${seed % 997}_${out.length}`;
     out.push(it);
   }

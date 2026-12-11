@@ -160,14 +160,11 @@ test('escorts follow the hero along their footsteps (over the bridge, not into t
   assert.deepEqual(QS.npcAt(book, ws2, 'pip_rowe'), book.npcs.pip_rowe.at);
 });
 
-test('NPCs come and go with the world: the grove warden after the grove trial, the farmer\'s boy leaves, the herbalist moves; stable discount', () => {
+test('NPCs come and go with the world: the farmer\'s boy leaves, the herbalist moves; stable discount', () => {
   const ws = createWorldState({ seed: 4 });
   const a = hero('a');
-  assert.equal(QS.npcPresent(book, ws, 'warden_ysolde'), false);
-  assert.equal(QS.talkTo(book, ws, 'warden_ysolde', ctx(ws, a)).npc, null);
+  // (the grove warden only taught the druid's companions — a trainer and nothing else, gone with report #297)
   ws.flags.push('grove_trial', 'pip_home', 'tamsin_safe');
-  assert.ok(QS.npcPresent(book, ws, 'warden_ysolde'));
-  assert.ok(QS.talkTo(book, ws, 'warden_ysolde', ctx(ws, a)).options.some(o => o.id === 'service:trainer'));
   assert.equal(QS.npcPresent(book, ws, 'pip_rowe'), false);
   assert.deepEqual(QS.npcAt(book, ws, 'herbalist_tamsin'), book.npcs.herbalist_tamsin.moves.at);
   assert.equal(QS.servicesOf(book, ws, 'stable_corwin', ctx(ws, a))[0].priceMult, undefined);
@@ -175,7 +172,7 @@ test('NPCs come and go with the world: the grove warden after the grove trial, t
   assert.equal(QS.servicesOf(book, ws, 'stable_corwin', ctx(ws, a))[0].priceMult, 0.75);
   const open = QS.choose(book, rules, ws, 'smith_ulla', 'service:shop', ctx(ws, a)).open;
   assert.equal(open.kind, 'shop');
-  assert.deepEqual(open.sells, ['weapon', 'armour']);
+  assert.deepEqual(open.sells, ['arms', 'mail', 'plate']);   // #297: the blacksmith sells weapons, mail and plate
 });
 
 test('the quest log model: active with progress and a marker, ready, available, done; no ids in the text', () => {
@@ -227,6 +224,6 @@ test('dialogue: offer, accept and goodbye; services listed with their own words;
   for (const n of Object.values(book.npcs)) {
     const t = QS.talkTo(book, { ...ws, flags: ['grove_trial'] }, n.id, ctx(ws, a));
     if (t.npc) assert.ok(t.lines.length > 0, `${n.id} says nothing`);
-    for (const s of n.services || []) assert.ok(['shop', 'trainer', 'stable', 'respec', 'pact', 'repair', 'travel', 'mirror', 'clothier'].includes(s.kind), `${n.id}: ${s.kind}`);
+    for (const s of n.services || []) assert.ok(['shop', 'stable', 'respec', 'pact', 'repair', 'travel', 'mirror', 'clothier', 'arena', 'ladder'].includes(s.kind), `${n.id}: ${s.kind}`);
   }
 });

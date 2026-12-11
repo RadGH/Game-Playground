@@ -1,4 +1,5 @@
-// The arena through the real hub (fake sockets, memory store; lessons rule 35): New arena → the bracket board → a match
+// The arena through the real hub (fake sockets, memory store; lessons rule 35). Since owner report #296 (2026-12-10) the
+// Grand Arena stands in Larkford: a hero in any world walks to the Arena Court → the bracket board → a match
 // of five waves (each one out of every gate at once) → hand in at the Arena Master (owner 2026-11-28: no reward chest)
 // → loot in the bag; a champion bout → the unique and the title; the arena record and a reward not yet handed in survive
 // a save and a reload; a level-1 hero can start; the arena's own place, its four gates and its walls.
@@ -13,15 +14,19 @@ import { onFloor } from '../../js/world/arena-place.js';
 
 const input = (q, o = {}) => ({ t: 'in', q, mx: 0, mz: 0, ax: 0, ay: 0, az: 0, dx: 0, dy: 0, dz: 1, b: 0, c: -1, h: false, ...o });
 
-/** A hero in a NEW ARENA (made through the world list like a player does). */
+/** A hero in a new world (made through the world list like a player does), standing in the Arena Court by the Arena Master. */
 async function arenaPlayer(env, name, { cls = 'warrior', code = null, char = null } = {}) {
   const c = env.client(name);
   await c.send({ t: 'hello', v: PROTOCOL, device: `dev-${name.toLowerCase()}-00000001` });
   if (char) c.charId = char;
   else { await c.send({ t: 'charNew', name, cls, background: 'farmhand', attributes: suggestedSpread(env.rules, classDef(env.rules, cls).primary.slice(0, 3)), look: { body: 'male' } }); c.charId = c.last('chars').made; }
-  if (!code) { await c.send({ t: 'worldNew', name: `${name}'s arena`, public: true, kind: 'arena' }); code = c.last('worlds').made; }
+  if (!code) { await c.send({ t: 'worldNew', name: `${name}'s world`, public: true }); code = c.last('worlds').made; }
   await c.send({ t: 'join', code, char: c.charId });
   c.code = code;
+  const R = env.room(code), P = [...R.players.values()].find(p => p.char.id === c.charId), u = R._test.unitOf(P);
+  const m = env.W.book.npcs.arena_master.at, i = R.players.size;
+  const p = env.ground.standAt(m[0] - 3, m[1] - 2 + i * 1.2); u.x = p.x; u.z = p.z;
+  env.run(0.2);
   return c;
 }
 const roomOf = (env, c) => env.room(c.code);
@@ -49,7 +54,7 @@ function fightFor(env, clients, seconds, until = () => false) {
     for (const c of clients) {
       const R = roomOf(env, c), u = meOf(env, c);
       if (!u) continue;
-      const bi = botInput(R.world, u, { basic: true, dodge: true, dodgeSkill: 1, keepIn: { x: 0, z: 0, r: 50 } });
+      const bi = botInput(R.world, u, { basic: true, dodge: true, dodgeSkill: 1, keepIn: { x: env.W.arena.centre[0], z: env.W.arena.centre[1], r: env.W.arena.floor - 4 } });
       const d = bi.aim?.dir || [0, 0, 1];
       c.send(input(++q, { mx: bi.move?.x || 0, mz: bi.move?.z || 0, dx: d[0], dz: d[2], b: (bi.attack ? BTN.attack : 0) | (bi.dodge ? BTN.dodge : 0) }));
     }
@@ -57,17 +62,16 @@ function fightFor(env, clients, seconds, until = () => false) {
   }
 }
 
-test('New arena: its own place (the court, the walls), listed as an arena, the board shows nine brackets', async () => {
+test('the arena in Larkford: a hero of any world stands in its court, the board shows nine brackets, its walls hold', async () => {
   const env = await setup({ build: 'dev' });
   const a = await arenaPlayer(env, 'Ari');
   const enter = a.last('enter');
-  assert.equal(enter.world.kind, 'arena', 'entered an arena');
-  const u = meOf(env, a);
-  assert.ok(!onFloor(env.arenaPlace.W.arena, u.x, u.z), `starts in the court, not on the sand (${u.x.toFixed(1)}, ${u.z.toFixed(1)})`);
-  assert.ok(Math.hypot(u.x, u.z - 115) < 25, 'by the arena shrine');
-  await a.send({ t: 'worlds' });
-  const row = a.last('worlds').list.find(w => w.code === a.code);
-  assert.equal(row.kind, 'arena', 'the world list says it is an arena');
+  assert.equal(enter.world.kind, 'world', 'an ordinary world (no separate arena map)');
+  assert.equal(enter.world.place, 'world');
+  assert.ok(!enter.points.some(p => p.toRegion === 'arena'), 'no travel to an arena map');
+  const u = meOf(env, a), L = env.W.arena;
+  assert.ok(!onFloor(L, u.x, u.z), `in the court, not on the sand (${u.x.toFixed(1)}, ${u.z.toFixed(1)})`);
+  assert.ok(roomOf(env, a).arena, 'the world room runs the arena');
   await a.send({ t: 'act', a: 'arena-board' });
   const w = a.last('win');
   assert.equal(w.kind, 'arena');
@@ -76,13 +80,13 @@ test('New arena: its own place (the court, the walls), listed as an arena, the b
   assert.equal(w.brackets[3].mark, 'hard', 'Steel (4-6) is marked hard for level 1 …');
   assert.ok(w.brackets.every(b => b.first), '… and nothing is cleared yet');
   // the walls: walking out across the sand stops at the stands; the Heroes' Gate lets you through
-  const G = env.arenaPlace.ground;
-  let p = { x: 0, z: 0 };
+  const G = env.ground, [cx, cz] = L.centre;
+  let p = { x: cx, z: cz };
   for (let i = 0; i < 300; i++) p = G.settle(p, { x: p.x - 0.4, z: p.z });
-  assert.ok(Math.abs(p.x) < 60.5 && Math.abs(p.x) > 57, `west wall stops at the sand's edge (${p.x.toFixed(1)})`);
-  p = { x: 0, z: 0 };
-  for (let i = 0; i < 400; i++) p = G.settle(p, { x: p.x, z: p.z + 0.4 });
-  assert.ok(p.z > 100, `south through the Heroes' Gate to the court (${p.z.toFixed(1)})`);
+  assert.ok(cx - p.x < L.cfg.wall.r && cx - p.x > L.floor - 3, `west wall stops at the sand's edge (${(cx - p.x).toFixed(1)} m out)`);
+  p = { x: cx, z: cz };
+  for (let i = 0; i < 400; i++) p = G.settle(p, { x: p.x, z: p.z - 0.4 });
+  assert.ok(cz - p.z > L.cfg.outer.r + 3, `north through the Heroes' Gate to the court (${(cz - p.z).toFixed(1)} m out)`);
 });
 
 test('a level-1 hero wins the Novice bracket: five waves, each out of every gate at once, handed in at the Arena Master, its loot in the bag', async () => {
@@ -94,7 +98,7 @@ test('a level-1 hero wins the Novice bracket: five waves, each out of every gate
   await a.send({ t: 'act', a: 'arena-start', bracket: 'b1' });
   env.run(0.2);
   assert.ok(R.arena.match, 'a match is on');
-  assert.ok(onFloor(env.arenaPlace.W.arena, u.x, u.z), 'walked onto the sand');
+  assert.ok(onFloor(env.W.arena, u.x, u.z), 'walked onto the sand');
   env.run(9);
   const waves = () => a.all('arena').filter(m => m.event === 'wave');
   assert.equal(waves()[0]?.wave, 1, 'wave 1 called');
@@ -102,7 +106,7 @@ test('a level-1 hero wins the Novice bracket: five waves, each out of every gate
   assert.ok(view.state === 'wave' && view.of === 5 && view.left > 0, `the HUD numbers: ${JSON.stringify({ s: view.state, w: view.wave, of: view.of, left: view.left })}`);
   assert.ok(a.all('arena').some(m => m.event === 'pack' && m.gateName), 'a pack came through a named gate');
   // four gates in all (owner 2026-11-28): the Heroes' Gate + West, East and the Champions' Gate, which waves also use
-  const L = env.arenaPlace.W.arena;
+  const L = env.W.arena;
   assert.equal(1 + L.gates.length + 1, 4, 'four gates in the wall');
   assert.deepEqual(L.spawnGates.map(g => g.id).sort(), ['champions', 'east', 'west'], 'waves come out of West, East and the Champions\' Gate');
   assert.equal(view.gates.length, 3, 'the HUD knows every gate monsters use');
@@ -119,9 +123,9 @@ test('a level-1 hero wins the Novice bracket: five waves, each out of every gate
   const breather = env.rules.data.arena.match.breather;
   assert.ok(a.all('arena').some(m => m.event === 'breather' && m.seconds === breather), `a ${breather} s breather between waves`);
   // report #147: a match leaves no body to search — the reward is the only loot
-  assert.ok(![...roomOf(env, a).world.containers.values()].some(c => c.kind === 'corpse'), 'no searchable bodies after an arena match');
+  assert.ok(![...roomOf(env, a).world.containers.values()].some(c => c.kind === 'corpse' && Math.hypot(c.at[0] - env.W.arena.centre[0], c.at[1] - env.W.arena.centre[1]) < 60), `no searchable bodies after an arena match (${[...roomOf(env, a).world.containers.values()].filter(c => c.kind === 'corpse').map(c => c.monster + '@' + c.at.map(Math.round)).join(' ')})`);
   env.run(7);
-  assert.ok(!onFloor(env.arenaPlace.W.arena, u.x, u.z), 'back in the court');
+  assert.ok(!onFloor(env.W.arena, u.x, u.z), 'back in the court');
   const rewards = a.last('arena').view.rewards;
   assert.equal(rewards.length, 1, 'one reward waits for me');
   assert.ok(!(a.all('s').at(-1).lb || []).some(x => x[3] === 'reward'), 'no reward box to open in the court (no chest)');
@@ -179,8 +183,8 @@ test('rewards (owner 2026-11-28 hand-in; report #140): each hero sees only their
   assert.equal(vb.length, 2, 'and two for my friend');
   assert.ok(va.every(c => c.id.endsWith(a.charId)) && vb.every(c => c.id.endsWith(b.charId)), 'each list holds only that hero\'s rewards');
   // no chest is drawn in the court any more (and so no stray shadow where one stood: render/contact.js)
-  assert.ok(!env.arenaPlace.W.data.placements.props.some(p => p.reward || p.art?.startsWith('chest')), 'no chest props in the court');
-  assert.ok(!('chestSpots' in env.arenaPlace.W.arena), 'no chest spots in the layout');
+  assert.ok(!env.W.data.placements.props.some(p => p.reward || p.art?.startsWith('chest')), 'no chest props in the court');
+  assert.ok(!('chestSpots' in env.W.arena), 'no chest spots in the layout');
   // one window for both wins
   let w = await handIn(env, a);
   assert.equal(w.wins.length, 2, 'both wins in one window');
@@ -210,7 +214,7 @@ test('a party (owner 2026-11-27: "does arena mode work for multiplayer … scale
     const R = roomOf(env, a);
     await a.send({ t: 'act', a: 'arena-start', bracket: 'b1' });
     env.run(9);
-    const L = env.arenaPlace.W.arena;
+    const L = env.W.arena;
     for (const c of [a, ...others]) assert.ok(onFloor(L, meOf(env, c).x, meOf(env, c).z), `${n} heroes: everyone walked onto the sand`);
     assert.equal(R.arena.match.heroes.size, n, `${n} heroes in the match`);
     return { env, a, others, R, total: R.arena.match.plan.total };
@@ -243,11 +247,11 @@ test('everyone down: back to the court, XP kept, no reward', async () => {
   env.run(1);
   assert.ok(a.all('arena').some(m => m.event === 'lost'), 'lost');
   env.run(3);
-  assert.ok(!u.downed && !onFloor(env.arenaPlace.W.arena, u.x, u.z), 'standing again in the court');
+  assert.ok(!u.downed && !onFloor(env.W.arena, u.x, u.z), 'standing again in the court');
   assert.ok(u.char.xp >= xp0, 'XP kept');
   assert.equal((a.last('arena').view.rewards || []).length, 0, 'no reward');
   assert.ok(!R.arena.match, 'the match is over');
-  assert.ok(![...R.world.units.values()].some(m => m.kind === 'monster'), 'its monsters are gone');
+  assert.ok(![...R.world.units.values()].some(m => m.kind === 'monster' && m.arena), 'its monsters are gone');
 });
 
 test('brackets open in order (D1): a new hero cannot start Silver ("Clear Steel first."); the board says so; a bracket already won stays open', async () => {
@@ -330,7 +334,7 @@ test('save and reload: the arena record (clears, firsts, champions, titles) is o
   a.close();
   env.tick(200000); env.run(1);            // gone long enough to leave; the empty world is put away
   env.tick(200000); env.run(1);
-  assert.ok(!env.hub.rooms.has(a.code), 'the arena was saved and put away');
+  assert.ok(!env.hub.rooms.has(a.code), 'the world was saved and put away');
   const saved = env.store.loadPlayer('dev:dev-eli-00000001').chars.find(c => c.id === a.charId);
   assert.equal(saved.arena.clears.b1, 3);
   assert.deepEqual(saved.arena.beaten, ['garran']);
@@ -339,7 +343,7 @@ test('save and reload: the arena record (clears, firsts, champions, titles) is o
   assert.ok(saved.arena.firsts.b1);
   assert.ok(env.store.loadWorld(a.code).state.arena.chests[a.charId]?.length === 1, 'the waiting reward is in the world save');
   const b = await arenaPlayer(env, 'Eli', { code: a.code, char: a.charId });
-  assert.equal(b.last('enter').world.kind, 'arena');
+  assert.equal(b.last('enter').world.kind, 'world');
   env.run(1);
   const v = b.last('arena').view;
   assert.equal(v.rewards[0]?.id, rewardId, 'the reward still waits after the reload');
@@ -364,7 +368,7 @@ test('an arena hero is the same hero in the open world: level, gold and title ca
   assert.ok(a.all('s').some(x => (x.add || []).some(i => i.ti === 'Sand Runner')), 'the title shows in the open world too');
 });
 
-test('between matches in the court: the smith stocks round MY level, repairs; the class trainer sells a respec beside him', async () => {
+test('between matches in the court: the smith stocks weapons, mail and plate round MY level and repairs; the provisioner and the tanner sell their own goods (no class trainer, #297)', async () => {
   const env = await setup({ build: 'dev' });
   const a = await arenaPlayer(env, 'Gus');
   const R = roomOf(env, a), u = meOf(env, a);
@@ -374,7 +378,7 @@ test('between matches in the court: the smith stocks round MY level, repairs; th
   // level up four times as a warrior (the level-up window's own action)
   for (let i = 0; i < 4; i++) await a.send({ t: 'act', a: 'levelup', cls: 'warrior' });
   assert.equal(lv.level, 5, 'level 5 now');
-  const smith = env.arenaPlace.W.book.npcs.arena_smith;
+  const smith = env.W.book.npcs.arena_smith;
   u.x = smith.at[0] + 1.5; u.z = smith.at[1];
   await a.send({ t: 'act', a: 'choose', npc: 'arena_smith', option: 'service:shop' });
   const shop = a.last('win');
@@ -382,16 +386,19 @@ test('between matches in the court: the smith stocks round MY level, repairs; th
   assert.ok(shop.stock.length && shop.stock.every(s => s.item.ilvl >= 3 && s.item.ilvl <= 7), `stock round level 5 (${shop.stock.map(s => s.item.ilvl).join(',')})`);
   await a.send({ t: 'act', a: 'choose', npc: 'arena_smith', option: 'service:repair' });
   assert.equal(a.last('win').kind, 'repair');
-  const tr = env.arenaPlace.W.book.npcs.arena_trainer;
-  u.x = tr.at[0] + 2; u.z = tr.at[1] + 3;
-  await a.send({ t: 'act', a: 'choose', npc: 'arena_trainer', option: 'service:respec' });
-  assert.equal(a.last('win').kind, 'respec');
-  const gold0 = u.char.gold;
-  await a.send({ t: 'act', a: 'respec', kind: 'points' });
-  assert.ok(u.char.gold < gold0, `paid for the respec (${gold0} → ${u.char.gold})`);
+  const tier = it => env.rules.data.items.armorBases[it.baseKey]?.tier;
+  assert.ok(shop.stock.every(s => s.item.type === 'weapon' || ['medium', 'heavy'].includes(tier(s.item))), `the smith: weapons, mail and plate (${shop.stock.map(s => s.item.name).join(', ')})`);
+  assert.ok(!env.W.book.npcs.arena_trainer, 'no class trainer in the court');
+  for (const [id, ok] of [['arena_goods', it => it.type === 'weapon' || tier(it) === 'cloth' || it.type === 'accessory' || /ring|amulet|necklace|signet/.test(it.baseKey)], ['arena_tanner', it => /bow|javelin|quiver/.test(it.baseKey) || tier(it) === 'light']]) {
+    const n = env.W.book.npcs[id]; u.x = n.at[0] + 1.5; u.z = n.at[1];
+    await a.send({ t: 'act', a: 'choose', npc: id, option: 'service:shop' });
+    const st = a.last('win');
+    assert.equal(st.kind, 'shop', id);
+    assert.ok(st.stock.length && st.stock.every(s => ok(s.item)), `${id}: its own goods (${st.stock.map(s => s.item.name).join(', ')})`);
+  }
   await a.send({ t: 'act', a: 'choose', npc: 'arena_master', option: 'service:arena' });
   assert.match(a.last('err')?.msg || '', /Walk closer/, 'the Arena Master must be near to talk');
-  const m = env.arenaPlace.W.book.npcs.arena_master; u.x = m.at[0] + 1.5; u.z = m.at[1];
+  const m = env.W.book.npcs.arena_master; u.x = m.at[0] + 1.5; u.z = m.at[1];
   await a.send({ t: 'act', a: 'choose', npc: 'arena_master', option: 'service:arena' });
   assert.equal(a.last('win').kind, 'arena', 'the Arena Master opens the board');
 });
@@ -479,4 +486,57 @@ test('report #227: a beaten champion lying on the sand is never offered for Revi
   assert.equal(revivable({ id: champ.id, downed: true, info }, { meId: me.id, side: 'heroes' }), false, 'no Revive for the champion');
   assert.equal(revivable({ id: 'p2', downed: true, info: { k: 'player', side: 'heroes' } }, { meId: me.id, side: 'heroes' }), true, 'Revive for a fallen friend');
   assert.equal(revivable({ id: me.id, downed: true, info: { k: 'player', side: 'heroes' } }, { meId: me.id, side: 'heroes' }), false, 'not yourself');
+});
+
+// owner report #296 (2026-12-10): the arena is in the open world, so co-op players can be in town and in a match at once
+test('#296: a friend questing elsewhere in the Vale is not pulled onto the sand, sees no match panel, and gets none of its news', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Kai');
+  const b = await env.player('Lia', { code: a.code });
+  const R = roomOf(env, a), ub = [...R.players.values()].map(P => R._test.unitOf(P)).find(u => u.char.name === 'Lia');
+  ub.x = -262; ub.z = -8;                        // in Larkford's market square, far from the arena
+  env.run(0.5);
+  meOf(env, a).maxHp = meOf(env, a).hp = 5000;
+  b.clear();
+  await a.send({ t: 'act', a: 'arena-start', bracket: 'b1' });
+  env.run(9);
+  assert.deepEqual([...R.arena.match.heroes], [meOf(env, a).id], 'only the hero at the arena is in the match');
+  assert.ok(Math.hypot(ub.x + 262, ub.z + 8) < 3, 'my friend is still in the market');
+  assert.ok(R.arena.match.alive.size > 0, 'wave 1 is out');
+  assert.ok(!b.all('arena').some(m => m.event), 'no wave / pack news for my friend');
+  assert.equal(b.last('arena')?.view?.state || 'idle', 'idle', 'my friend\'s panel stays idle');
+  const ids = new Set(b.all('s').flatMap(s => (s.add || []).map(i => i.id)));
+  assert.ok(![...R.arena.match.alive].some(id => ids.has(id)), 'the arena\'s monsters are not sent to someone across town');
+  // camps fill as in any world (the arena runs beside them)
+  assert.ok([...R.world.units.values()].some(u => u.kind === 'monster' && !u.arena), 'the Vale still has its own monsters');
+});
+
+test('#296: an old arena world opens as an ordinary world, its hero comes back in the Arena Court and its waiting reward is handed in there', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Old');
+  meOf(env, a).maxHp = meOf(env, a).hp = 5000;
+  // a world saved before #296 as an arena world, with a reward waiting for this hero and the hero saved on the old map
+  await quickWin(env, a);
+  a.close(); env.tick(200000); env.run(1); env.tick(200000); env.run(1);
+  const rec = env.store.loadWorld(a.code);
+  rec.meta.kind = 'arena'; rec.state.at = { [a.charId]: [0, 122] };
+  env.store.saveWorld(a.code, rec);
+  const b = await env.client('Old2');
+  await b.send({ t: 'hello', v: PROTOCOL, device: 'dev-old-00000001' });
+  await b.send({ t: 'join', code: a.code, char: a.charId });
+  assert.equal(b.last('enter')?.world.kind, 'world', 'it opens as a world');
+  const R = env.room(a.code), u = R._test.unitOf([...R.players.values()][0]), m = env.W.book.npcs.arena_master.at;
+  assert.ok(Math.hypot(u.x - m[0], u.z - m[1]) < 6, `back in the Arena Court by the Arena Master (${u.x.toFixed(1)}, ${u.z.toFixed(1)})`);
+  env.run(1);
+  assert.equal(b.last('arena').view.rewards.length, 1, 'the reward still waits');
+  // a hero whose save says it stood in the old arena region of a world comes back in the court too
+  const P = env.store.loadPlayer('dev:dev-old-00000001'); P.chars[0].where = { code: a.code, region: 'arena' };
+  b.close(); env.tick(200000); env.run(1); env.tick(200000); env.run(1);
+  env.store.savePlayer('dev:dev-old-00000001', P);
+  const c = await env.client('Old3');
+  await c.send({ t: 'hello', v: PROTOCOL, device: 'dev-old-00000001' });
+  await c.send({ t: 'join', code: a.code, char: a.charId });
+  assert.equal(c.last('enter')?.world.place, 'world');
+  const R2 = env.room(a.code), u2 = R2._test.unitOf([...R2.players.values()][0]);
+  assert.ok(Math.hypot(u2.x - m[0], u2.z - m[1]) < 6, 'from the old arena region: in the Arena Court');
 });

@@ -86,8 +86,8 @@ async function paintWorld(app) {
   x.save(); x.strokeStyle = 'rgba(86,58,32,.85)'; x.lineWidth = 4; x.beginPath(); x.moveTo(...east); x.bezierCurveTo(east[0] + GAP * 0.45, east[1] - 30, ashIn[0] - GAP * 0.45, ashIn[1] + 30, ashIn[0], ashIn[1]); x.stroke();
   x.strokeStyle = 'rgba(236,214,164,.95)'; x.lineWidth = 2; x.stroke(); x.restore();
   inkLabel(x, 'The East Road', (east[0] + ashIn[0]) / 2 + 20, Math.min(east[1], ashIn[1]) - 76, { size: 20, italic: true, font: 'Alegreya Sans' });
-  // the Grand Arena by Larkford
-  const ar = vP(-265, 128);
+  // the Grand Arena in Larkford
+  const ar = vP(-272, 150);   // (#296: the arena itself, south of Larkford by the Ford Road)
   x.save(); x.translate(ar[0], ar[1]);
   x.fillStyle = '#d8c39a'; x.strokeStyle = '#3b2a1a'; x.lineWidth = 1.6;
   x.beginPath(); x.ellipse(0, 0, 22, 13, 0, 0, 6.283); x.fill(); x.stroke();
@@ -207,7 +207,7 @@ export async function worldTab(app, body, win) {
         <span class="ow-wm-n">${r.n}</span><div><div class="ow-wm-top"><b>${esc(r.title)}</b><span class="ow-wm-ic">${ICON[r.state]}</span></div>
         <small>Levels ${esc(range(r.levels[0], r.levels[1]))}${r.state === 'now' ? ' · <span class="ow-gold">you are here</span>' : ''}</small>
         <p>${esc(r.state === 'closed' ? r.opens : r.line)}</p></div></li>`).join('')}</ol>
-      <p class="ow-dim ow-wm-foot">${glyph('door', 14)} The Grand Arena by Larkford is open at any time.</p>
+      <p class="ow-dim ow-wm-foot">${glyph('door', 14)} The Grand Arena, south of Larkford on the Ford Road, is open at any time.</p>
     </aside></div>`;
   const host = body.querySelector('[data-wm]');
   paintWorld(app).then(c => {

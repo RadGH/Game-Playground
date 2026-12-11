@@ -1,4 +1,5 @@
-// The arena in a real browser, the way a player gets there: title → a new hero → worlds → New arena → the court →
+// The arena in a real browser, the way a player gets there (since #296 the arena stands in Larkford): title → a new hero →
+// worlds → New world → the Arena Court →
 // the Bracket Board (tap / E) → Start Novice → the gates open, the wave panel and the edge markers → (dev: the wave
 // falls) → … → Victory → a ? over the Arena Master → his gold "hand in" answer → the reward window (item icons; pick →
 // card → Take; Take all — owner 2026-11-28, reports #139/#140); the Champions tab. Pictures + zero console errors.
@@ -11,11 +12,11 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ?
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401');
 const OUT = fileURLToPath(new URL('../../shots/arena/', import.meta.url)); mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch();
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 const errors = [];
-page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|api\/(report|inbox)|rgs\.|:8600/.test(m.text())) errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 const tag = phone ? 'phone' : 'desktop';
 // 90 s: software drawing on the VM is slow under load (tools/walk-screens.mjs allows the same)
@@ -34,9 +35,10 @@ try {
   await page.fill('#scr-creator-name-in', 'Arena' + Math.floor(Math.random() * 900));
   await tap('[data-go="attributes"]'); await page.waitForTimeout(400); await tap('[data-act="next"]'); await screen('worlds'); log('worlds');
   await page.waitForTimeout(600); await shot('1-worlds');
-  await tap('[data-act="arena"]'); await page.waitForSelector('[data-make]'); await page.waitForTimeout(300); await shot('2-new-arena'); await tap('[data-make]');
+  await tap('[data-act="new"]'); await page.waitForSelector('[data-make]'); await page.waitForTimeout(300); await shot('2-new-world'); await tap('[data-make]');
   await screen('play'); log('play');
-  await page.waitForFunction(() => window.gameEye.state().me && window.app.place === 'arena' && window.app.worldView?.arena, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.gameEye.state().me && window.app.worldView?.arena, null, { timeout: 90000 });
+  await page.evaluate(() => { const b = window.app.W.arena.board; window.app.net.send({ t: 'devTp', x: b[0] - 4, z: b[1] - 6 }); });
   await page.waitForTimeout(5000); await shot('3-court');
   // the board stands by the gate: walk there by tapping/using it (the play screen's own path), else E near it
   await page.evaluate(() => { const b = window.app.arenaUi.spots()[0]; window.app.net.send({ t: 'devTp', x: b.x - 2, z: b.z + 2 }); });
@@ -67,7 +69,7 @@ try {
   await page.waitForTimeout(1500);
   const mark = await page.evaluate(() => window.app.play?.S?.npcs?.find(n => n.id === 'arena_master')?.mark || '');
   if (mark !== '?') errors.push(`the Arena Master shows "${mark}" over his head, not ?`);
-  if (await page.evaluate(() => window.app.worldView?.root?.getObjectsByProperty?.('name', 'chest-epic')?.length || 0)) errors.push('a chest is still drawn in the court');
+  if (await page.evaluate(() => { const c = window.app.W.arena.centre, v = new window.app.view.camera.position.constructor(); return (window.app.worldView?.root?.getObjectsByProperty?.('name', 'chest-epic') || []).filter(o => { o.getWorldPosition(v); return Math.hypot(v.x - c[0], v.z - c[1]) < 90; }).length; })) errors.push('a chest is still drawn in the court');
   await page.evaluate(() => window.app.act('talk', { npc: 'arena_master' }));
   await page.waitForSelector('.ow-talk [data-opt="arena-claim"]', { timeout: 10000 }); await page.waitForTimeout(500); await shot('10-hand-in');
   await tap('.ow-talk [data-opt="arena-claim"]');

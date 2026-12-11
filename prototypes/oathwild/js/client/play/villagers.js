@@ -78,7 +78,7 @@ export function createVillagers({ plan, actors, heightAt, quality = 'medium', cl
         if (!roster.length) continue;
         const life = createTownLife({ town: R.town, data: OATHWILD_SCHEDULE, roster, rate: TOWNSFOLK_RATE, near: 40, slices: 4 });
         const byId = new Map(all.map(v => [v.id, v]));
-        towns.push({ id, bounds: R.bounds, life, people: life.people.map(p => ({ p, npc: { id: p.npc.id, name: 'Villager', villager: true, body: dressed(p.npc, bodyOf(byId.get(p.npc.id) || { seed: p.npc.seed })) }, shown: false, facing: p.heading })) });
+        towns.push({ id, bounds: R.bounds, life, people: life.people.map(p => ({ p, npc: { id: p.npc.id, name: 'Villager', villager: true, body: { ...dressed(p.npc, bodyOf(byId.get(p.npc.id) || { seed: p.npc.seed })), ...(p.npc.role === 'elder' ? { role: 'elder', age: 'old' } : {}) } }, shown: false, facing: p.heading })) });
       }
       ready = true;
     } catch (e) { console.warn('villagers: townsfolk days', e); }

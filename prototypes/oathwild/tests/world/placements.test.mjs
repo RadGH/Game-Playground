@@ -166,15 +166,24 @@ test('every reference resolves: chests to loot tables, camps and zones to monste
   for (const c of allCamps) assert.deepEqual(W.data.map.places[c.id]?.at, c.at, `camp ${c.id} vs map place`);
 });
 
-test('every round-1 class has a trainer; the Druid companion trainer comes with the grove trial', () => {
-  const taught = new Set();
-  for (const n of Object.values(NPC)) for (const s of n.services || []) if (s.kind === 'trainer') for (const c of s.classes) { assert.ok(rules.data.classes.classes[c], `${n.id} teaches unknown ${c}`); taught.add(c); }
-  const round1 = Object.entries(rules.data.classes.classes).filter(([, c]) => c.round === 1).map(([id]) => id);
-  assert.deepEqual(round1.filter(c => !taught.has(c)), []);
-  const ysolde = NPC.warden_ysolde;
-  assert.equal(ysolde.appears.flag, 'grove_trial');
-  assert.ok(ysolde.services.some(s => s.kind === 'trainer' && s.classes.includes('druid') && s.focus === 'summoner'));
-  assert.ok(Q.the_grove_trial.rewards.worldFlags.includes('grove_trial'));
+// owner report #297 (2026-12-10): "Remove all the class trainers options. If they then offer no other services, remove the NPC" —
+// classes are taken on the level-up window (a trainer's window only showed them); themed vendors instead
+test('no class trainers: nobody offers training, nobody stands around with nothing to offer, every vendor sells its own goods', () => {
+  const LT = rules.data.lootTables.kinds;
+  for (const n of Object.values(NPC)) {
+    for (const s of n.services || []) assert.notEqual(s.kind, 'trainer', `${n.id} still trains`);
+    for (const s of (n.services || []).filter(x => x.kind === 'shop')) for (const k of s.sells) assert.ok(LT[k] || k === 'goods', `${n.id} sells ${k}: no such goods`);
+  }
+  for (const id of ['sergeant_holt', 'ser_dario', 'lark_minstrel', 'hedge_druid_moss', 'brannoc', 'warden_ysolde']) assert.ok(!NPC[id], `${id} (a trainer and nothing else) is gone`);
+  const sells = id => (NPC[id].services || []).filter(s => s.kind === 'shop').flatMap(s => s.sells);
+  assert.deepEqual(sells('magister_oriel'), ['arcane', 'cloth'], 'the Tower Mage: wands, staves, orbs, tomes and cloth');
+  assert.deepEqual(sells('nim_tallow'), ['leather'], 'the Leatherworker');
+  assert.deepEqual(sells('smith_ulla'), ['arms', 'mail', 'plate'], 'the Blacksmith: weapons, mail and plate');
+  assert.deepEqual(sells('wren_ashby'), ['bows'], 'the Bowyer');
+  assert.deepEqual(sells('grandmother_isk'), ['jewellery'], 'the Charm-Seller');
+  for (const id of ['dame_alys', 'rowan_thistle', 'stormcaller_oda']) assert.ok(sells(id).length, `Thornwatch: ${id} sells`);
+  // every class is still taken on level-up: open from the start, or by its requirements (no trainer named anywhere)
+  for (const [id, c] of Object.entries(rules.data.classes.classes)) assert.ok(c.open === true || c.requires, `${id} can be taken`);
 });
 
 test('the world flags classes need are all given by a quest (pact, barrow tome, Gravecutter contract)', () => {

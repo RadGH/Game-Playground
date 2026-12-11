@@ -25,11 +25,12 @@ test('the data hangs together: every area, every quest named, the main chain in 
   assert.deepEqual(C.chapters.map(c => c.n), C.chapters.map((_, i) => i + 1));
 });
 
-test('a new world: Larkford, its farms, the Hartwood and the Arena gate are open; the rest is closed', () => {
+test('a new world: Larkford, its farms, the Hartwood, the Arena Court and the Grand Arena are open; the rest is closed', () => {
   for (const id of ['larkford', 'larkford_mill', 'ada_fold', 'hartwood', 'tansy_field']) assert.ok(!closed([], map.places[id].at), `${id} open`);
   assert.ok(!closed([], map.spawn.at), 'the spawn point');
-  const arena = idx.points.find(p => p.id === 'larkford-arena-gate');
-  assert.ok(!closed([], arena.at), 'the Arena gate is always reachable');
+  // #296: the arena stands in Larkford's open land — the court, its gate passage and the sand are open from the start
+  const A = map.places.larkford_arena;
+  for (const at of [map.places.arena_court.at, A.at, [A.at[0], A.at[1] - 30], [A.at[0] + 20, A.at[1]]]) assert.ok(!closed([], at), `the arena is always reachable at ${at}`);
   for (const id of ['riverbank', 'thornmere', 'goblin_warren', 'old_shrine']) if (map.places[id]) assert.ok(closed([], map.places[id].at), `${id} closed at the start`);
   assert.ok(closed([], [150, -30]), 'the Thornmere Gate');
 });
@@ -47,7 +48,6 @@ test('each main quest opens the next stretch, in order, and the road to Ashfield
   }
   assert.ok(L.pointClosed(ws(done), 'vale-east-road'), 'the East Road waits');
   assert.equal(L.pointClosed(ws([...done, 'the_barrow_king']), 'vale-east-road'), null);
-  assert.equal(L.pointClosed(ws([]), 'larkford-arena-gate'), null, 'the Arena gate never waits');
 });
 
 test('no quest sends you into closed land: every target is open once the quest can be taken', () => {

@@ -35,6 +35,7 @@ import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons, cleanL
 import { normWeather, stepWeather, forceWeather, releaseWeather, weatherWire, WEATHER_CHOICES } from '../js/world/weather.js';
 import { createArenaMode } from './arena.js';
 import { titleOf } from '../js/rules/arena.js';
+import { atArena } from '../js/world/arena-gate.js';
 import { arrivalAt } from '../js/world/regions/index.js';
 import { dungeonAI } from '../js/world/dungeon/place.js';
 import { createKitDungeonMode } from './dungeon-kit.js';
@@ -106,7 +107,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   }
   function nearPlayer(at, r) { for (const P of players.values()) { const u = unitOf(P); if (u && Math.hypot(u.x - at[0], u.z - at[1]) < r) return true; } return false; }
   function populate(first = false) {
-    if (arena) return;                                  // the arena's monsters come in waves (server/arena.js), never from camps
+    if (arenaOnly) return;                              // an arena-only place's monsters come in waves (server/arena.js), never from camps
     for (const id of campsToRespawn(rules, ws, ws.time)) {
       if (activeCamps.has(id)) continue;
       if (kitMode?.holds(id)) continue;                  // an ambush waits for a hero to come close
@@ -127,6 +128,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   // the arena mode (server/arena.js), made below once the room's pieces exist: an old arena world, or the arena region of
   // a world (owner report #186 — entered through the Grand Arena's gate by Larkford)
   let arena = W.arena ? true : null;
+  // an old arena map (js/world/arena-place.js: the whole place is the arena) vs the open world with the Grand Arena in
+  // Larkford (owner report #296, js/world/arena-gate.js): camps fill and the arena runs beside them
+  const arenaOnly = W.place === 'arena';
   // a Dungeon Kit dungeon (K1): levers, bar, hidden doors, traps, ambushes, patrols, the boss fight (server/dungeon-kit.js);
   // made before the first populate so its ambushes wait and its patrols walk (say is wrapped: it is defined further down)
   const kitMode = W.dungeon?.kit ? createKitDungeonMode({ world, ws, W, players, unitOf: P => unitOf(P), say: (P, t, k) => say(P, t, k), broadcast: m => broadcast(m), dirty: () => { wsDirty = true; }, fillCamp, activeCamps, unitMeta, spawnMonster, campReady: id => campsToRespawn(rules, ws, ws.time).includes(id) }) : null;
@@ -135,6 +139,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   // ------------------------------------------------------------------ players
   const unitOf = P => (P?.unitId ? world.units.get(P.unitId) : null);
   function startPoint(char, arrive = null) {
+    // #296: back from the old arena map (or an old arena world): in the Arena Court, in front of the Arena Master
+    if (arrive === 'arena-court' && W.arena && !arenaOnly) { const m = npcAt(book, ws, 'arena_master') || W.arena.board; return ground.standAt(m[0] - 3, m[1] - 1.5); }
     const gate = arrive && points.find(p => p.id === arrive);
     if (gate) { const a = arrivalAt(gate); return ground.standAt(a[0], a[1]); }
     const viaShrine = arrive && shrinePos(arrive);
@@ -214,6 +220,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const press = dropped.filter(x => Number.isInteger(x.c) && x.c >= 0).pop();
         if (press && !(P.inputs[0].c >= 0)) P.inputs[0] = { ...P.inputs[0], c: press.c, ...(press.at ? { at: press.at } : {}), h: press.h };
       }
+      // report #299 (2026-12-10): a page whose count of inputs started again (a new play screen after a place change; the
+      // old screen's last inputs reached this room first and set its ack thousands ahead) — take the new count, or every
+      // snapshot would tell the browser its newest input was long since used and it would snap the hero back each time
+      if (Number.isFinite(msg.q) && msg.q < P.ack - 40) { P.ack = 0; P.inputs = P.inputs.filter(x => x.q <= msg.q); }
       P.inputs.push(msg);
       return;
     }
@@ -628,7 +638,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         return;
       }
       case 'respec': {
-        // at a shrine, or beside a person who offers it (the arena court's class trainer)
+        // at a shrine, or beside a person who offers it (Brother Tobin by the Brightwater Shrine)
         const byTeacher = !!u && Object.values(book.npcs).some(n => n.services?.some(sv => sv.kind === 'respec') && n.at && near(u, npcAt(book, ws, n.id) || n.at, TALK_METRES + 2));
         if (!nearShrine(u) && !byTeacher) return err(P, 'Changing your path happens at a shrine.');
         const kind = m.kind === 'full' ? 'full' : 'points';
@@ -727,7 +737,6 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (kind === 'stable') return win(P, { kind: 'stable', npc, name: book.npcs[npc]?.name, price: Math.round(mountDef(rules).price * (open.priceMult || 1)), owned: !!c.horse, discount: open.priceMult ? 1 - open.priceMult : 0 });
     if (kind === 'clothier') return win(P, { kind: 'clothier', npc, name: book.npcs[npc]?.name, stock: clothierStock(rules.data.clothier, open.vendors || []), owned: c.clothes || [], tiers: rules.data.clothier.tiers });
     if (kind === 'mirror') return win(P, { kind: 'wardrobe', npc, name: book.npcs[npc]?.name });   // P2a: change your look
-    if (kind === 'trainer') return win(P, { kind: 'trainer', npc, name: book.npcs[npc]?.name, classes: open.classes || [] });
     if (kind === 'respec') return win(P, { kind: 'respec', npc, prices: { points: respecPrice(rules, c, 'points'), full: respecPrice(rules, c, 'full') } });
     if (kind === 'travel') return win(P, { kind: 'travel', npc, shrines: ws.shrines, far: Object.fromEntries(ws.shrines.map(id => [id, shrineInfo(id)]).filter(([, v]) => v && (v.region || null) !== (region || null))) });
     return win(P, { kind: 'close' });
@@ -946,7 +955,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       for (const u of world.units.values()) {
         // reports #232/#234: an arena match's monsters (and its champion) are always sent, whatever the distance — the far
         // side of the sand is past VIEW_METRES, and a last monster you cannot see (nor its edge marker) stalls the match
-        const inView = u === me || u.kind === 'player' || u.arena || u.champion || Math.hypot(u.x - me.x, u.z - me.z) < VIEW_METRES;
+        // (#296: the arena stands in the open world now — only to someone at the arena, not to the whole Vale)
+        const inView = u === me || u.kind === 'player' || ((u.arena || u.champion) && (arenaOnly || atArena(W.arena, me.x, me.z))) || Math.hypot(u.x - me.x, u.z - me.z) < VIEW_METRES;
         if (!inView) continue;
         keep.add(u.id);
         const info = unitInfo(u);

@@ -158,11 +158,10 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   // street lamps light the street when it is dark (report #190): the town plan's lanterns + placed lamp posts
   const lamps = createLamps(view, { quality, spots: [...(town?.props || []).filter(p => p.lamp).map(p => ({ x: p.at[0], y: p.y ?? T.heightAt(p.at[0], p.at[1]), z: p.at[1] })), ...(placements.props || []).filter(p => p.art === 'lamp-post').map(p => ({ x: p.at[0], y: p.y ?? T.heightAt(p.at[0], p.at[1]), z: p.at[1] }))] });
   pending.push(shared.build().catch(e => console.warn('shared scenery', e)));
-  // the arena place (brainstorm 2026-11-27 §2b): its walls, stands, gates, crowd from the same layout the server walks
+  // the Grand Arena in Larkford (owner report #296; js/world/arena-gate.js): its walls, stands, gates, crowd from the same
+  // layout the server walks
   let arenaView = null;
   if (placements.arenaLayout) pending.push(import('./arena-draw.js').then(m => m.createArenaView({ scene: root, L: placements.arenaLayout, quality })).then(v => { arenaView = v; }).catch(e => console.warn('arena', e)));
-  // the Grand Arena by Larkford (owner report #186): the House Kit's arena piece, from js/world/arena-gate.js
-  if (placements.arenaGate) pending.push(import('./arena-gate-draw.js').then(m => m.createArenaGateView({ scene: root, A: placements.arenaGate, quality })).catch(e => console.warn('arena gate', e)));
   // the Old Graveyard (Ashfield, brainstorm 2026-11-27 §2): stones, wall, railings, chapel, crypt, open graves, crows
   let graveyardView = null;
   if (placements.graveyardLayout) pending.push(import('./graveyard-draw.js').then(m => m.createGraveyardView({ scene: root, G: placements.graveyardLayout, T, quality, view, objectMeshes })).then(v => { graveyardView = v; }).catch(e => console.warn('graveyard', e)));

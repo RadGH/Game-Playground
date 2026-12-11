@@ -646,7 +646,7 @@ const MODELS = {
   }],
   ruined_wall: ['ruins', 'Ruined wall', 'A 3 m stretch of broken masonry wall with a jagged top.', k => {
     const n = 5;
-    for (let i = 0; i < n; i++) k.block(-1.2 + i * 0.6, 0, 0, 0.62, 0.6 + Math.abs(Math.sin(i * 1.9 + k.rng() * 2)) * 2.2, 0.7, k.tone(C.stoneD));
+    for (let i = 0; i < n; i++) k.block(-1.2 + i * 0.6, 0, 0, 0.62, 0.6 + Math.abs(Math.sin(i * 1.9 + k.rng() * 2)) * 2.2, 0.7 + (i % 2) * 0.04, k.tone(C.stoneD));   // (every other stone 2 cm proud: neighbours overlap 2 cm and their faces flickered — Oathwild #294)
     k.block(0, 0, 0, 3.1, 0.4, 0.85, C.stone);
     for (let i = 0; i < 3; i++) k.block(-1 + k.rng() * 2, 0, 0.8 + k.rng() * 0.5, 0.45, 0.3, 0.4, C.stoneD, { yaw: k.rng() * 3 });
     lichen(k, 0.6, 0.4, 0.4);

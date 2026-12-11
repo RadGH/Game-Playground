@@ -1,6 +1,7 @@
 {
   "_doc": "Oathwild's regions (owner 2026-11-27: 'new regions, separated by travel points and loading screens … each zone a specific level bracket'; docs/BRAINSTORM-2026-11-27-regions.md §1). A hosted world holds every region; each region is its own map, made by its `kind`'s generator (js/world/regions/), loaded when entered, run as its own room on the server sharing the world's quests and story flags (server/hub.js). `home`: where a new hero starts. `points`: travel points — walk to one and confirm to travel to `to` (a point in another region; you arrive `arrive` metres in front of it, along its `facing` — radians, 0 = +z). `loading`: the loading screen's picture (a real in-game screenshot made by tools/region-shots.mjs from `shots` — owner #263: no AI pictures; `pick` = which spot, default the first; the map's region cards show it too), line and tip. js/world/regions/index.js is the one reader.",
   "home": "vale",
+  "moved": { "_doc": "Regions that are no more and where their heroes go instead (server/hub.js join): the arena moved into Larkford (owner report #296, 2026-12-10) — a hero saved in the old arena map comes back in the Arena Court.", "arena": { "region": "vale", "arrive": "arena-court" } },
   "regions": {
     "vale": {
       "name": "Brightwater Vale", "levels": [1, 5], "kind": "wilds",
@@ -9,11 +10,6 @@
     "ashfield": {
       "name": "Ashfield", "levels": [3, 8], "kind": "graveyard", "data": "data/regions/ashfield.json",
       "loading": { "art": "img/regions/ashfield.webp", "shots": [{ "name": "hamlet", "at": [152, 30], "yaw": -1.571, "pitch": 0.16, "dist": 8 }, { "name": "chapel", "at": [-15, -38], "yaw": 3.142, "pitch": 0.2, "dist": 7 }, { "name": "cemetery", "at": [-60, 30], "yaw": 2.67, "pitch": 0.42, "dist": 34 }], "pick": 2, "line": "The old cemetery on the hill has not been quiet for a month. The hamlet at the crossing keeps its lanterns lit all night.", "tip": "Some open graves are worth a look. Some are worth a fight." }
-    },
-    "arena": {
-      "name": "The Grand Arena", "levels": [1, 10], "kind": "arena",
-      "_doc": "Owner report #186 (2026-11-29): the arena is a building by Larkford in every world (the House Kit's arena piece, js/world/arena-gate.js) — walk into its gate and you are in the arena place (js/world/arena-place.js) as one more region of the same world. Old arena worlds still load as they were.",
-      "loading": { "art": "img/regions/arena.webp", "shots": [{ "name": "floor", "at": [0, 30], "yaw": 3.142, "pitch": 0.35, "dist": 24 }, { "name": "court", "at": [-12, 112], "yaw": 3.142, "pitch": 0.25, "dist": 12 }], "line": "Five waves, four gates, and a crowd that wants blood.", "tip": "The Bracket Board picks your fight; the Arena Master hands out what you win." }
     },
     "glowroot": {
       "name": "Glowroot Caverns", "levels": [5, 7], "kind": "dungeon", "data": "data/dungeons/glowroot.json",
@@ -26,8 +22,6 @@
     }
   },
   "points": [
-    { "id": "larkford-arena-gate", "region": "vale", "at": [-265, 114.7], "radius": 5, "facing": 3.142, "arrive": 6, "label": "The Grand Arena", "to": "arena-court-road", "toRegion": "arena" },
-    { "id": "arena-court-road", "region": "arena", "at": [-12, 121], "radius": 5, "facing": 3.14159, "arrive": 6, "label": "The road to Larkford", "to": "larkford-arena-gate", "toRegion": "vale" },
     { "id": "vale-glowroot", "region": "vale", "at": [508, 101], "radius": 6, "facing": -0.25, "arrive": 7, "label": "The cave mouth under Ogre Hill", "to": "glowroot-main", "toRegion": "glowroot" },
     { "id": "vale-east-road", "region": "vale", "at": [488, 20], "radius": 7, "facing": -1.5708, "arrive": 6, "label": "The road to Ashfield", "to": "east_road", "toRegion": "ashfield" }
   ]

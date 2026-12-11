@@ -307,14 +307,14 @@
       "title": "The Grove Trial", "kind": "side", "region": "thornmere_wilds", "level": 3,
       "giver": "archdruid_teodor", "turnIn": "archdruid_teodor", "requires": { "quests": ["through_the_gate"] },
       "summary": "A blight has taken a grove south of the circle. Clear it and wake the spirit pools, and the grove will trust you.",
-      "offer": ["A grove south of here has gone sour. Thornlings and root-callers, twisted by something.", "Clear the blight and wake the two spirit pools beside it. Do it, and the grove will trust you. The grove warden teaches only those the grove trusts."],
+      "offer": ["A grove south of here has gone sour. Thornlings and root-callers, twisted by something.", "Clear the blight and wake the two spirit pools beside it. Do it, and the grove will trust you. The Circle opens its stones only to those the grove trusts."],
       "acceptReply": "The Blighted Grove lies along the trail, between here and Thornwatch.",
       "steps": [
         { "id": "blight", "kind": "kill", "targets": [{ "camp": "blighted_grove", "monster": "thornling", "count": 3, "label": "Thornlings" }, { "camp": "blighted_grove", "monster": "root_caller", "count": 2, "label": "Root Callers" }], "text": "Clear the blight from the Blighted Grove." },
         { "id": "pools", "kind": "use", "objects": ["spirit_pool_1", "spirit_pool_2"], "item": "spirit pools", "text": "Wake the two spirit pools by the grove." }
       ],
-      "done": ["The grove breathes again. The grove warden is waiting for you by the stones. She will teach Druids to call the wolf and the bear."],
-      "rewards": { "xp": 50, "gold": 18, "worldFlags": ["grove_trial"], "flagsText": ["The grove warden comes to the Druid Circle"] }
+      "done": ["The grove breathes again. The Circle's stones are open to you now, and the wolves of the wood will know your scent."],
+      "rewards": { "xp": 50, "gold": 18, "worldFlags": ["grove_trial"], "flagsText": ["The Druid Circle trusts you"] }
     },
     "the_toll_bridge": {
       "title": "The Toll Bridge", "kind": "side", "region": "thornmere_wilds", "level": 4,

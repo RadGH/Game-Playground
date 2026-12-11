@@ -52,7 +52,9 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
 
   // ---------------------------------------------------------------- saved players and worlds
   // the place a room stands in: the open world, or the arena (brainstorm 2026-11-27 §2a — its own hosting option)
-  const placeFor = (kind, region = null) => (kind === 'arena' ? { W: arenaPlace.W, ground: arenaPlace.ground } : region && region !== HOME && places[region] ? places[region] : { W, ground });
+  // (owner report #296, 2026-12-10: the arena stands in Larkford now — every room is a world room; an old arena world
+  // opens as an ordinary world whose arena is the one in town, and keeps its arena record and waiting rewards)
+  const placeFor = (kind, region = null) => (region && region !== HOME && places[region] ? places[region] : { W, ground });
   function profile(key) {
     const p = store.loadPlayer(key) || { key, name: null, chars: [], worlds: [] };
     p.chars = Array.isArray(p.chars) ? p.chars : [];
@@ -95,7 +97,7 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
     const rec = store.loadWorld(code);
     if (!rec) return null;
     const m = rec.meta;
-    const kind = m.kind || 'world';
+    const kind = m.kind === 'arena' ? 'world' : m.kind || 'world';   // (#296: an old arena world opens as a world, its arena in Larkford)
     return { code, name: m.name, public: !!m.public, players: 0, seats: MAX_PLAYERS, names: [], quests: Object.values(rec.state?.quests || {}).filter(q => q.done).length, mine: !!key && m.owner === key, updated: m.updated || null, kind, ...(kind === 'arena' ? { arena: { kind: 'arena', wins: rec.state?.arena?.wins | 0, matches: rec.state?.arena?.matches | 0, busy: null } } : {}) };
   }
   function worldList(key) {
@@ -124,11 +126,8 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
     if (rooms.has(key)) return rooms.get(key);
     const home = store.loadWorld(code);
     if (!home) return null;
-    if (home.meta.kind === 'arena') {
-      if (!arenaPlace || key !== code) return null;
-      const R = createWorldRoom({ rules, ...placeFor('arena'), meta: home.meta, state: home.state, log, persist, seed: home.state?.seed || hashStr(code), dev: build === 'dev' });
-      rooms.set(code, R); log('world.open', { code }); return R;
-    }
+    if (home.meta.kind === 'arena') { home.meta = { ...home.meta, kind: 'world' }; log('world.arenaToWorld', { code }); }
+    if (key === code) movedArenaRewards(code, home);
     if (key !== code && !places[region]) return null;
     const rec = key === code ? home : store.loadWorld(key);
     const meta = { ...home.meta, code };                 // a region room speaks as its world (same code, name)
@@ -137,6 +136,21 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
     if (!rec) R.save();
     log('world.open', { code: key });
     return R;
+  }
+  /** #296: rewards still waiting in a world's old arena region room (`code~arena`) are handed in at the Arena Master in
+   *  Larkford: copied once into the home room's arena record (the old room is never opened again). */
+  function movedArenaRewards(code, home) {
+    const old = store.loadWorld(`${code}~arena`);
+    const from = old?.state?.arena;
+    if (!from || home.state?.arenaMoved) return;
+    home.state = { ...(home.state || {}), arenaMoved: true };
+    const to = home.state.arena = home.state.arena && typeof home.state.arena === 'object' ? home.state.arena : {};
+    to.chests = to.chests || {};
+    for (const [charId, list] of Object.entries(from.chests || {})) to.chests[charId] = [...(to.chests[charId] || []), ...list];
+    to.matches = (to.matches | 0) + (from.matches | 0); to.wins = (to.wins | 0) + (from.wins | 0);
+    to.log = [...(from.log || []), ...(to.log || [])].slice(0, 12);
+    store.saveWorld(code, home);
+    log('world.arenaMoved', { code, heroes: Object.keys(from.chests || {}).length });
   }
   /** Move a player's seat to another region's room of the same world (a travel point or a far shrine). */
   function travel(key, code, { region = null, arrive = null, shrine = null }) {
@@ -228,12 +242,11 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
           const p = profile(S.key);
           const mine = store.worldCodes().map(c => store.loadWorld(c)).filter(r => r?.meta.owner === S.key);
           if (mine.length >= MAX_WORLDS_PER_PLAYER) return fail('full', `You can own ${MAX_WORLDS_PER_PLAYER} worlds and arenas. Remove one first.`);
-          const kind = msg.kind === 'arena' ? 'arena' : 'world';
-          if (kind === 'arena' && !arenaPlace) return fail('arena', 'Arenas are not open on this server yet.');
+          const kind = 'world';   // (#296: no separate arenas — every world has the Grand Arena in Larkford)
           let code; do { code = newCode(rand); } while (rooms.has(code) || store.loadWorld(code));
-          const name = cleanName(msg.name, 28) || (kind === 'arena' ? 'The Grand Arena' : 'A New Oath');
+          const name = cleanName(msg.name, 28) || 'A New Oath';
           const meta = { code, name, public: !!msg.public, owner: S.key, created: new Date(now()).toISOString(), players: [S.key], kind };
-          const R = createWorldRoom({ rules, ...placeFor(kind), meta, state: null, log, persist, seed: hashStr(code), dev: build === 'dev', ...(kind === 'arena' ? {} : roomOpts(code, null)) });
+          const R = createWorldRoom({ rules, ...placeFor(kind), meta, state: null, log, persist, seed: hashStr(code), dev: build === 'dev', ...roomOpts(code, null) });
           rooms.set(code, R);
           R.save();
           p.worlds = [code, ...p.worlds.filter(c => c !== code)];
@@ -264,12 +277,16 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
           // (a hero still standing in one of this world's rooms after a drop goes straight back into that room)
           const live = [...rooms.entries()].find(([k, R2]) => parentOf(k) === code && R2.players.get(S.key)?.char.id === char.id);
           const wasIn = live ? (isSub(live[0]) ? live[0].split('~')[1] : null) : char.where?.code === code && char.where.region && places[char.where.region] ? char.where.region : null;
+          // #296: a hero saved in a region that is no more (the old arena map) or in an old arena world comes back where
+          // that place went (data/regions/index.json `moved`: the Arena Court in Larkford)
+          const gone = !live && char.where?.code === code && char.where.region && !places[char.where.region] ? regionIndex?.moved?.[char.where.region] : null;
+          const oldArena = !live && !gone && store.loadWorld(code)?.meta.kind === 'arena' ? { arrive: 'arena-court' } : null;
           const R = live ? live[1] : code && (openRoom(code, wasIn) || openRoom(code));
           if (!R) return fail('noworld', 'No world with that code. Check the letters.');
           if (S.room && S.room !== R) leaveRoom();
           for (const [k, R2] of rooms) if (R2 !== R && R2.players.get(S.key)?.char.id === char.id) R2.leave(S.key, { quiet: true });
           awayTimers.delete(S.key);
-          const res = R.join({ key: S.key, char: R.players.get(S.key)?.char.id === char.id ? R.players.get(S.key).char : char, send: d => conn.send(d) });
+          const res = R.join({ key: S.key, char: R.players.get(S.key)?.char.id === char.id ? R.players.get(S.key).char : char, send: d => conn.send(d), arrive: (gone || oldArena)?.arrive || null });
           if (res?.error) return fail('join', res.error);
           S.room = R;
           emptySince.delete(roomKey(code, wasIn));

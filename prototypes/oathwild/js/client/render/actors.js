@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { createTabard, CLIPS, loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { loadTrades } from '../../../../../avatar-3d/tabard/js/trades.js';
-import { npcClothes, heroItems } from '../../game/npc-dress.js';   // O14: named people by their job, heroes' town clothes
+import { npcClothes, heroItems, npcHair } from '../../game/npc-dress.js';   // O14: named people by their job, heroes' town clothes
 import { LOD_TIERS, forgetWarmed } from '../../../../../avatar-3d/tabard/js/lod.js';
 import { nearBudgetOf, pickNear } from './near-budget.js';   // P3b: only the nearest few people in full detail   // P2: far-away people as two meshes (Low 25 m, Medium 30 m, High 35 m)
 import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js/fal.js';
@@ -33,7 +33,6 @@ import { shareSkeletons } from './share-skeletons.js';
 import { loadGuestModels, guestFor, heldOnly, dressAsGuest } from './guest-model.js';   // owner 2026-12-10: a friend's own hero model (data/guest-models.json)
 
 const HAIRS = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk', 'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
-const HAIR_COLOURS = ['#2a1d14', '#3b2618', '#5a3a22', '#7a4f2a', '#a8733c', '#d2a35c', '#e8d29a', '#9a3a22', '#c8c3ba', '#6a6a72'];
 const hashStr = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 /** A body, an art row and a size for any monster / companion / summon art id (data/art.json). */
@@ -66,11 +65,10 @@ export function npcLook(npc) {
   const h = hashStr(npc.id || npc.name);
   const pick = (list, s) => list[(h >>> s) % list.length];
   const female = npc.body?.sex === 'female';
-  const old = npc.body?.age === 'old';
   return {
     body: female ? 'female' : 'male',
     skin: { color: pick(FACE_OPTIONS.skin, 2)[0] },
-    hair: { id: pick(female ? ['long', 'bun', 'braids', 'ponytail', 'wavy', 'bob', 'curly', 'long_braid'] : ['short', 'side_part', 'messy', 'buzz', 'undercut', 'curly', 'wolf_cut', 'bald'], 5), color: old ? '#c8c3ba' : pick(HAIR_COLOURS, 9) },
+    hair: { id: pick(female ? ['long', 'bun', 'braids', 'ponytail', 'wavy', 'bob', 'curly', 'long_braid'] : ['short', 'side_part', 'messy', 'buzz', 'undercut', 'curly', 'wolf_cut', 'bald'], 5), color: npcHair(npc, h) },   // #301: natural colours; grey / white only for an elder (js/game/npc-dress.js)
     eyes: { id: pick(FACE_OPTIONS.eyes, 11)[0], color: pick(FACE_OPTIONS.eyeColor, 13)[0] },
     brows: { id: pick(FACE_OPTIONS.brows, 15)[0] },
     extras: { id: (h >>> 17) % 4 === 0 ? pick(FACE_OPTIONS.extras, 19)[0] : 'none' },
@@ -452,6 +450,21 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       if (a) a.questGiver = !!quest;
       return a;
     },
+    /** Reports #295 / #298 / #300 (2026-12-10, arena lag): the monsters of the wave coming next get their bodies built and
+     *  their shaders warmed during the breather (server/arena.js sends the kinds), each as a hidden actor far under the
+     *  ground — never drawn (past the fog), kept until the match ends so its programs stay built for the real ones. */
+    prewarm(defs = []) {
+      for (const def of defs) {
+        const id = 'warm:' + def;
+        if (actors.has(id)) continue;
+        const m = rules.data.monsters.monsters[def];
+        if (!m) continue;
+        const a = makeActor(id, { id, k: 'monster', def, art: m.art || def, n: m.name || def, side: 'monsters' });
+        a.place(0, -5000, 0, 0); a.warmOnly = true;   // (past the fog from anywhere: never posed or drawn)
+      }
+    },
+    /** The match is over: the hidden warm-up bodies go. */
+    unwarm() { for (const id of [...actors.keys()]) if (id.startsWith('warm:')) A.drop(id); },
     drop(id, { corpse = false } = {}) {
       const a = actors.get(id);
       if (!a) return;

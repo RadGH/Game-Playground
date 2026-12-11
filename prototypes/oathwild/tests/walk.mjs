@@ -134,7 +134,6 @@ export default {
       const m = { kind: 'loot', id: 'walkbox', name: 'Bandit Strongbox', at: [0, 0], allowed: true, gold: share.gold || 12, items: share.items };
       app.lastLoot = m; await app.openWindow('loot', m);
     }),
-    fake('trainer', '.ow-svc', async () => { await window.app.openWindow('trainer', { kind: 'trainer', npc: 'sergeant_holt', name: 'Weapons Master', classes: ['warrior', 'bladesworn'] }); }),
     fake('stable', '.ow-svc', async () => { await window.app.openWindow('stable', { kind: 'stable', npc: 'stable_corwin', name: 'Stable Master', price: 120, owned: false, discount: 0 }); }),
     // the arena (brainstorm 2026-11-27 §2): the bracket board, the champions' ladder, the reward window and the match panel,
     // built in the page from the same pure modules the server uses (js/rules/arena.js), in the server's own shapes

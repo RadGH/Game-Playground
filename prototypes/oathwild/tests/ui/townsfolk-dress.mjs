@@ -1,7 +1,7 @@
 // O14a (2026-12-06): Larkford's named people dressed by their job (js/game/npc-dress.js → Tabard js/trades.js), in a real
 // browser, desktop + phone, on this tree's world server with a throw-away saves folder. A fresh hero walks (devTp) to the
 // smithy, the inn and the Watch; each person's drawn body must wear what npcClothes says (the Blacksmith's apron, the
-// Innkeeper's, the Minstrel's doublet), the Watch captain her armour, and the same person must wear the same on both
+// Innkeeper's), the Watch captain her armour, and the same person must wear the same on both
 // devices. Screenshots shots/townsfolk-dress/. Zero errors.
 //   node prototypes/oathwild/tests/ui/townsfolk-dress.mjs [--base http://localhost:8401]   (page server 8401; own world server on 8662)
 import { fileURLToPath } from 'node:url';
@@ -35,7 +35,7 @@ await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('serv
 // stops: where the hero stands, who must be drawn there, where the camera looks
 const STOPS = [
   { name: 'smithy', who: ['smith_ulla', 'captain_edda'] },
-  { name: 'inn', who: ['innkeeper_josse', 'lark_minstrel', 'merchant_pell'] },
+  { name: 'inn', who: ['innkeeper_josse', 'merchant_pell'] },
   { name: 'elder', who: ['elder_maren', 'magister_oriel'] },
 ];
 const want = id => { const c = npcClothes({ ...NPCS[id], id }, W, I); return c ? JSON.stringify(c) : null; };

@@ -44,12 +44,12 @@ test('named people are dressed by their job, the same every time; armour people 
     for (const id of a) assert.ok(I.items[id] && !I.items[id].wip, `${n.id}: ${id} exists`);
     dressed++;
   }
-  assert.ok(dressed >= 30, `${dressed} named people in job clothes`);
+  assert.ok(dressed >= 25, `${dressed} named people in job clothes`);   // (#297: six trainer-only people gone)
   // a few by name: the trade shows
   const set = id => { const a = npcClothes({ ...NPCS[id], id }, W, I); return Object.keys(W.outfits).find(o => I.sets[o].items.some(p => a.some(x => x === p || x.startsWith(p + '_')) && slotOf(p) === 'chest')); };
   assert.equal(set('smith_ulla'), 'trade_smith');
   assert.match(set('innkeeper_josse'), /trade_(cook|innkeeper)/);
-  assert.equal(set('lark_minstrel'), 'trade_bard');
+  assert.equal(set('arena_smith'), 'trade_smith');   // (the Minstrel was a trainer only: gone with #297; the Arena Smith is in the Vale now)
   assert.equal(set('fisher_wynn'), 'trade_fisher');
   assert.equal(set('hunter_sorrel'), 'town_longcoat');
   assert.equal(set('magister_oriel'), 'trade_scholar');

@@ -67,7 +67,7 @@ try {
   await page.waitForFunction(() => { const p = document.querySelector('.hud-prompt'); return p && !p.hidden; }, null, { timeout: 15000 });
   if (phone) await tapSel('.hud-prompt'); else await page.evaluate(id => window.app.act('talk', { npc: id }), npc.id);
   await page.waitForSelector('.ow-talk [data-opt]', { state: 'attached', timeout: 30000 }); await page.waitForTimeout(800);
-  await tapSel('.ow-talk [data-opt]:has-text("sell")');
+  await tapSel('.ow-talk [data-opt="service:shop"]');
   await page.waitForSelector('.ow-shop [data-pick^="buy:"]', { timeout: 30000 }); await page.waitForTimeout(600);
   await shot('1-shop');
   const before = await me();

@@ -1,0 +1,193 @@
+// Drive Kit — playing with vehicles on a page: spawn them, walk up and get in, change seats, get out, passengers, the
+// cameras, the readout and the Tuning panel. The review page and Realm Kit both run this; the host keeps its own walker.
+//
+//   const S = createDriveSession({ THREE, scene, camera, drive, ground, hud, touchHost, walker, getHero, quality, lag })
+//     walker  = { get pos() → [x, y, z], place([x, y, z], [dx, dz] facing) }   the host's walking person
+//     getHero = async () → a Planet Kit hero ({ group, tabard, set }) or null   the person who sits in the seat
+//   S.spawn(model, at [x, z], yaw, { paint }) → vehicle (drawn)
+//   S.update(dt, { look, zoom })   every frame (steps the physics, places riders and the camera when seated)
+//   S.seated → the vehicle you sit in (null on foot) · S.near → the vehicle you could get in (null) · S.seat
+//   S.enter() · S.exit() · S.swap(i?) · S.fillSeats(veh) (passengers) · S.panel (Tuning) · S.cam (createDriveCamera)
+//   S.onAction(name) — keys / buttons from the host while walking ('enter') · S.dispose()
+import { createVehicleView } from './view.js';
+import { createDriveInput } from './input.js';
+import { createDriveCamera } from './camera.js';
+import { seatRider, createPassenger } from './riders.js';
+import { createTuningPanel } from './panel.js';
+import { joltLoadMs } from './jolt.js';
+import { fmt } from '../../shared/format.js';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const GEAR = g => (g < 0 ? 'R' : g === 0 ? 'N' : String(g));
+
+export function createDriveSession({ THREE, scene, camera, renderer = null, drive, ground, hud, touchHost = null, walker, getHero = async () => null, quality = 'medium', lag = null, shadows = false, onSeated = () => {} }) {
+  const views = new Map();
+  const passengers = new Map();      // vehicle → [{ rider, seat }]
+  let seated = null, seat = -1, hero = null, heroPin = null, near = null, msgT = 0, statT = 0, warmed = false, lastSwitch = -1e9;
+  const cam = createDriveCamera({ THREE, camera, ground });
+  const camNear = camera.near, camFov = camera.fov;
+  const me = { id: 'you' };
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+  // ---- HUD: the readout, the seats, the prompt, buttons
+  hud.classList.add('dk-hud');
+  hud.innerHTML = `
+    <div class="dk-prompt" data-prompt hidden><kbd>E</kbd><span></span><button type="button" data-enter>Get in</button></div>
+    <div class="dk-dash" data-dash hidden>
+      <div class="dk-read"><b data-speed>0</b><small>km/h</small><span class="dk-gear" data-gear>N</span><span class="dk-rpm"><i data-rpmbar></i></span><small data-rpm>0 rpm</small></div>
+      <div class="dk-seats" data-seats></div>
+      <div class="dk-btns"><button type="button" data-a="exit"><kbd>E</kbd>Get out</button><button type="button" data-a="swap"><kbd>X</kbd>Next seat</button><button type="button" data-a="camera"><kbd>C</kbd>Camera</button><button type="button" data-a="tuning"><kbd>T</kbd>Tuning</button></div>
+    </div>
+    <div class="dk-msg" data-msg hidden></div>`;
+  const $ = s => hud.querySelector(s);
+  const din = createDriveInput({ touchHost, onAction: a => api.onAction(a) });
+  const panel = createTuningPanel({ host: document.body, drive, getVehicle: () => seated || near || drive.vehicles[0] || null });
+  hud.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (b) { api.onAction(b.dataset.a); b.blur(); return; }
+    const s = e.target.closest('[data-seat]'); if (s) api.onAction('seat' + s.dataset.seat);
+    if (e.target.closest('[data-enter]')) api.enter();
+  });
+  function say(text, s = 2.2) { const m = $('[data-msg]'); m.textContent = text; m.hidden = false; msgT = s; }
+  function drawSeats() {
+    if (!seated) return;
+    $('[data-seats]').innerHTML = seated.seats.list.map(s => `<button type="button" data-seat="${s.i}" class="${s.i === seat ? 'on' : s.who != null ? 'taken' : ''}"${s.who != null && s.i !== seat ? ' disabled' : ''}><kbd>${s.i + 1}</kbd>${esc(s.label)}</button>`).join('');
+  }
+
+  async function seatHero() {
+    hero ||= await getHero();
+    if (!hero?.tabard || !seated) return;
+    const pivot = hero.group.getObjectByName('hero-pivot'); if (pivot) { pivot.position.set(0, 0, 0); pivot.rotation.set(0, 0, 0); }
+    heroPin ||= seatRider(THREE, hero.tabard, hero.group);
+    heroPin.sit(seated.seats.list[seat].role === 'driver' ? 'drive' : 'sit');
+    hero.group.visible = true;
+  }
+
+  const api = {
+    get seated() { return seated; }, get seat() { return seat; }, get near() { return near; },
+    cam, panel, input: din, views, passengers, say,
+    spawn(model, at, yaw = 0, { paint = null, trim = null } = {}) {
+      const veh = drive.addVehicle(model, null, { at, yaw });
+      views.set(veh, createVehicleView({ THREE, veh, scene, paint, trim, shadows }));
+      lag?.note?.('drive: ' + model + ' spawned');
+      return veh;
+    },
+    remove(veh) {
+      if (seated === veh) api.exit(true);
+      for (const p of passengers.get(veh) || []) p.rider.dispose();
+      passengers.delete(veh);
+      views.get(veh)?.dispose(); views.delete(veh); drive.removeVehicle(veh);
+    },
+    enter(veh = near, seatIndex = 'nearest') {
+      if (!veh || seated) return -1;
+      const w = walker.pos;
+      const i = drive.enter(veh, me, seatIndex, [w[0], w[2]]);
+      if (i < 0) { say('Every seat is taken'); return -1; }
+      seated = veh; seat = i; din.active = true; lastSwitch = performance.now(); cam.mode = 'chase'; cam.snap();
+      $('[data-dash]').hidden = false; $('[data-prompt]').hidden = true;
+      drawSeats(); seatHero(); panel.refresh();
+      onSeated(true, veh, i);
+      lag?.note?.('drive: in ' + veh.model + ' seat ' + i);
+      return i;
+    },
+    exit(force = false) {
+      if (!seated) return false;
+      const r = drive.exit(me, { force });
+      if (!r.ok) { say(r.reason); return false; }
+      const veh = seated;
+      seated = null; seat = -1; din.active = false; lastSwitch = performance.now();
+      $('[data-dash]').hidden = true;
+      camera.near = camNear; camera.fov = camFov; camera.updateProjectionMatrix();
+      if (hero?.tabard) { heroPin?.stand(); hero.tabard.play('idle', 0.3); hero.set?.({ speed: 0, moving: false, air: false, vy: 0, grounded: true }); }
+      walker.place(r.at, [r.at[0] - veh.state.pos[0], r.at[2] - veh.state.pos[2]]);   // facing away from the vehicle
+      onSeated(false, veh, -1);
+      lag?.note?.('drive: out');
+      return true;
+    },
+    swap(i = null) {
+      if (!seated) return -1;
+      const j = drive.swap(me, i);
+      if (j < 0) { if (i != null && seated.seats.list[i]?.who != null && i !== seat) say('That seat is taken'); return -1; }
+      seat = j; drawSeats(); seatHero();
+      return j;
+    },
+    async fillSeats(veh, n = 3) {
+      const list = passengers.get(veh) || []; passengers.set(veh, list);
+      for (const s of veh.seats.list) {
+        if (n <= 0) break;
+        if (s.role === 'driver' || s.who != null) continue;
+        const rider = createPassenger({ THREE, seed: veh.id * 10 + s.i, quality });
+        const k = drive.enter(veh, rider, s.i); if (k < 0) continue;
+        list.push({ rider, seat: k }); n--;
+        rider.ready.then(async () => {
+          // its shaders built before it shows (no mid-drive stall)
+          rider.pin.sit('sit', 0); rider.pin.place(drive.seatPose(veh, k).pos, veh.pose.quat, 1 / 60);
+          if (renderer?.compileAsync) await renderer.compileAsync(rider.group, camera, scene).catch(() => {});
+          scene.add(rider.group);
+        }).catch(e => console.warn('drivekit passenger', e));
+      }
+      drawSeats();
+      return list;
+    },
+    emptySeats(veh) {
+      for (const p of passengers.get(veh) || []) { drive.exit(p.rider, { force: true }); p.rider.dispose(); }
+      passengers.set(veh, []); drawSeats();
+    },
+    onAction(a) {
+      // one key press reaches the drive keys and the host's walking keys: the second one (same moment) is not a new press
+      if ((a === 'enter' || a === 'exit') && performance.now() - lastSwitch < 300) return;
+      if (a === 'enter') { if (seated) api.exit(); else if (near) api.enter(); return; }
+      if (!seated) { if (a === 'tuning') panel.toggle(); return; }
+      if (a === 'exit') api.exit();
+      else if (a === 'swap') api.swap();
+      else if (a.startsWith('seat')) api.swap(+a.slice(4));
+      else if (a === 'camera') { const m = cam.toggle(); say(m === 'seat' ? (seat === 0 ? 'Hood view' : 'Seat view') : 'Chase view', 1.2); }
+      else if (a === 'shiftUp' || a === 'shiftDown') { if (seated.def.gearbox.mode !== 'manual') say('Set the gearbox to "by hand" in Tuning to change gears yourself', 2.5); else seated.shift(a === 'shiftUp' ? 1 : -1); }
+      else if (a === 'tuning') panel.toggle();
+    },
+    update(dt, { look = [0, 0], zoom = 0 } = {}) {
+      const d = din.read(dt);
+      if (seated && seat === 0) seated.drive({ throttle: d.throttle, steer: d.steer, brake: 0, handbrake: d.handbrake });
+      drive.step(dt);
+      for (const [, v] of views) v.update();
+      // riders: the passengers and you, pinned to the seats at the drawn pose
+      for (const [veh, list] of passengers) for (const p of list) if (p.rider.pin) p.rider.pin.place(drive.seatPose(veh, p.seat).pos, veh.pose.quat, dt);
+      if (seated) {
+        const sp = drive.seatPose(seated, seat);
+        if (heroPin && hero) { heroPin.place(sp.pos, seated.pose.quat, dt); hero.group.visible = cam.mode !== 'seat'; }
+        cam.update(dt, seated, { seatPos: sp.pos, seat: seated.seats.list[seat], look: [look[0] + d.look[0], look[1] + d.look[1]], zoom });
+        const st = seated.state;
+        $('[data-speed]').textContent = fmt(Math.abs(st.forward) * 3.6, { decimals: 0 });
+        $('[data-gear]').textContent = GEAR(st.gear);
+        $('[data-rpm]').textContent = fmt(Math.round(st.rpm / 50) * 50, { decimals: 0 }) + ' rpm';
+        $('[data-rpmbar]').style.width = Math.min(100, st.rpm / seated.def.engine.maxRPM * 100).toFixed(0) + '%';
+      } else {
+        // on foot: the nearest vehicle within reach offers its seat
+        const w = walker.pos;
+        const n = drive.nearest(w[0], w[2], 3.2);
+        if (n !== near) {
+          near = n;
+          const p = $('[data-prompt]');
+          p.hidden = !near;
+          if (near) { p.querySelector('span').textContent = `Get in the ${near.name.toLowerCase()}`; p.querySelector('kbd').hidden = coarse; }
+        }
+      }
+      if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('[data-msg]').hidden = true; }
+      statT -= dt;
+      if (statT <= 0 && panel.open) {
+        statT = 0.25;
+        const s = drive.stats;
+        panel.stats([
+          ['Physics a frame', fmt(s.physicsMs, { decimals: 2 }) + ' ms'], ['Steps this frame', s.frameSteps], ['One step', fmt(s.stepMs, { decimals: 2 }) + ' ms'],
+          ['Jolt loaded in', fmt(joltLoadMs(), { decimals: 0 }) + ' ms'], ['Ground patches rebuilt', s.patchSwaps], ['Trees as posts', s.trees], ['Bodies', s.bodies],
+        ]);
+      }
+    },
+    /** Shaders for every vehicle and rider built before they show (the host's warm-up). */
+    async warm(renderer) {
+      if (warmed) return; warmed = true;
+      if (renderer?.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
+    },
+    dispose() { for (const v of [...views.keys()]) api.remove(v); din.dispose(); panel.el.remove(); hud.innerHTML = ''; },
+  };
+  return api;
+}

@@ -323,6 +323,26 @@
       ]
     },
     {
+     "id": "drivekit",
+     "group": "world",
+     "title": "Drive Kit",
+     "href": "drivekit/",
+     "folder": "drivekit",
+     "summary": "Vehicles with real suspension, engines and gearboxes on Jolt Physics: the jeep and a new six-wheel all-terrain rover (big balloon tyres, long-travel pillar suspension, front and rear steering), four seats each with Tabard riders, get in, change seats and get out, chase and hood cameras, keys, controller and touch. A Tuning panel with Jolt's own settings live (suspension, tyre grip curves, engine, gearbox, differentials, anti-roll bars), presets and variants. Test track with ramps, bumps, 30° and 50° climbs, moguls, rocks and a log pile; also drives in Realm Kit (its Drive button).",
+     "status": "prototype",
+     "statusNote": "new kit — phase 1 + 2",
+     "date": "2026-12-10",
+     "isNew": true,
+     "tags": [
+      "3d",
+      "vehicles",
+      "physics",
+      "jolt",
+      "seats",
+      "review"
+     ]
+    },
+    {
       "id": "planetkit",
       "group": "world",
       "title": "Planet Kit",

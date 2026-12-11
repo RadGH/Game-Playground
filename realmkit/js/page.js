@@ -165,6 +165,7 @@ function loadHero() {
 const views = [...document.querySelectorAll('[data-view]')];
 function setView(mode, at) {
   lag.note('view ' + mode);
+  if (drive?.seated) drive.session.exit(true);     // a view button while driving: out of the vehicle first
   if (mode === 'walk' && !at) { const p = ctl.pick(0, ctl.mode === 'top' ? 0 : -0.2); at = p ? [p[0], p[2]] : [camera.position.x, camera.position.z]; }
   ctl.setMode(mode, at);
   input.setMode(mode);
@@ -174,11 +175,36 @@ function setView(mode, at) {
   updateHint();
 }
 for (const b of views) b.addEventListener('click', () => setView(b.dataset.view));
+
+// ---------------------------------------------------------------- Drive Kit (2026-12-10): a jeep or a rover in front of the walker
+// Jolt Physics loads only when Drive is pressed. Drive Kit knows nothing of Realm Kit: realm.groundAt is its ground source,
+// the trunks and solid rocks near a vehicle its posts (drivekit/README.md).
+let drive = null, driveLoading = null;
+async function startDrive(model = 'jeep') {
+  if (ctl.mode !== 'walk') setView('walk');
+  driveLoading ||= (async () => {
+    lag.note('drive: loading');
+    const [{ createRealmDrive }] = await Promise.all([import('../../drivekit/js/realm-drive.js'), loadHero()]);
+    drive = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, lag, shadows: shadows.on, quality, getHero: () => loadHero(),
+      colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r),
+      hudHost: $('#drive-hud'), touchHost: $('#touch-host'), onSeated: () => updateHint() });
+    return drive;
+  })();
+  await driveLoading;
+  if (!drive.drive.vehicles.length) await drive.spawn(model);
+  $('[data-drive]').classList.add('on');
+  updateHint();
+}
+$('[data-drive]').addEventListener('click', e => { e.currentTarget.blur(); startDrive(); });
 function onKey(code) {
+  if (drive && drive.onKey(code)) return;          // Drive Kit's keys (E get in, T tuning; all keys while seated)
+  if (code === 'Digit4') { startDrive(); return; }
   if (code === 'Digit1') setView('fly'); else if (code === 'Digit2') setView('top'); else if (code === 'Digit3') setView('walk');
   else if (code === 'KeyM') togglePanel();
 }
 function updateHint() {
+  if (drive?.seated) { $('#hint').textContent = 'W / S gas and brake (hold S to reverse) · A D steer · Space handbrake · E get out · X or 1–4 seats · C camera · T tuning'; return; }
+  if (drive && ctl.mode === 'walk') { $('#hint').textContent = 'W A S D run · E get in a vehicle near you · T tuning · Jeep / Rover add one in front of you · 1 flies again'; return; }
   $('#hint').textContent = ctl.mode === 'fly' ? 'W A S D fly · Q / E down / up · Shift faster · drag to look · 3 walks here'
     : ctl.mode === 'top' ? 'W A S D move · wheel zooms · drag pans · 3 walks at the middle'
       : 'W A S D run · Shift walk · Space jump · drag to turn the camera · wheel zooms · 1 flies again';
@@ -334,8 +360,8 @@ function frame(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; frameN++;
   fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
   const inp = input.read(ctl.mode);
-  ctl.update(dt, inp);
-  if (hero && ctl.mode === 'walk') {
+  if (!drive?.seated) ctl.update(dt, inp);
+  if (hero && ctl.mode === 'walk' && !drive?.seated) {
     const W = ctl.walker;
     hero.group.visible = true;
     hero.group.position.set(W.x, W.swim >= 1 ? W.y : W.y, W.z);
@@ -343,6 +369,7 @@ function frame(t) {
     hero.set({ speed: W.speed, moving: W.moving, run: W.speed > 4, air: W.air, vy: W.vy, swim: W.swim >= 1 ? 1 : Math.min(0.99, W.swim), turn: -W.turn * 0.2, grounded: W.grounded });
     hero.update(dt);
   }
+  if (drive) timed('drive', () => drive.update(dt, inp));    // vehicles, riders, the drive camera (Drive Kit)
   camera.updateMatrixWorld();
   sky.update(camera);
   timed('shadows', () => shadows.update(camera));
@@ -412,4 +439,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

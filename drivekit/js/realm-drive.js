@@ -1,0 +1,103 @@
+// Drive Kit — driving in a Realm Kit world. Realm Kit's page loads this only when its Drive button is pressed (Jolt
+// downloads then, not before). The realm is just the ground source: realm.groundAt (the drawn 2 m ground) for the
+// heightfield patches, the tree trunks and solid rocks near a vehicle as posts.
+//
+//   const rd = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders, lag, getHero, hudHost, touchHost })
+//   rd.spawn('jeep' | 'rover')     a vehicle 7 m in front of the walker, its driver's door toward you
+//   rd.getIn() · rd.onKey(code) → true when Drive Kit used the key · rd.update(dt, inp) · rd.seated · rd.session
+import { createDrive } from './drive.js';
+import { createDriveSession } from './session.js';
+import { joltLoadMs } from './jolt.js';
+
+export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
+  if (!document.querySelector('link[data-drivekit]')) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/drivekit.css', import.meta.url).href; l.dataset.drivekit = '1';
+    document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; });
+  }
+  const { latticeHeights } = await import('../../realmkit/js/nodebuild.js');
+  const ground = {
+    heightAt: (x, z) => realm.groundAt(x, z),
+    // a batch of the 2 m lattice (exactly the corners groundAt splits into triangles, prefiltered the same way)
+    rows: (x0, z0, s, n, j0, j1) => latticeHeights(realm, x0, z0 + j0 * s, s, n, j1 - j0),
+    waterAt: (x, z) => realm.waterAt(x, z),
+  };
+  // trunks and solid rocks as posts, behind the Tree Kit-shaped source (phase 3: Tree Kit's own trees.near + impact)
+  const drive = await createDrive({ ground, trees: { near: (x, z, r) => colliders(x, z, r).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) } });
+  lag?.note?.('drive: Jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const W = ctl.walker;
+  const S = createDriveSession({
+    THREE, scene, camera, renderer, drive, ground, hud: hudHost, touchHost, lag, shadows, quality,
+    walker: {
+      get pos() { return [W.x, W.y, W.z]; },
+      place(at, dir) { W.x = at[0]; W.y = at[1]; W.z = at[2]; W.vx = W.vz = W.vy = 0; W.grounded = true; W.air = false; W.yaw = W.camYaw = Math.atan2(-dir[0], -dir[1]); },
+    },
+    getHero,
+    onSeated: (on, veh) => { input.touch.show(!on && coarse); bar.hidden = on; onSeated(on, veh); },
+  });
+  // the spawn bar: add a jeep or a rover in front of you
+  const bar = document.createElement('div');
+  bar.className = 'dk-spawn';
+  bar.innerHTML = '<span>Drive</span><button type="button" data-spawn="jeep">Jeep</button><button type="button" data-spawn="rover">Rover</button><button type="button" data-tune><kbd>T</kbd>Tuning</button>';
+  hudHost.append(bar);
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; b.blur();
+    if (b.dataset.spawn) api.spawn(b.dataset.spawn); else if (b.dataset.tune != null) S.panel.toggle();
+  });
+  const MAX = 3;
+  /** The flattest dry spot for a 4 × 2.6 m footprint near (x, z), searching out to 40 m (nearest wins among the flat). */
+  function flatSpot(x, z, yaw) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const rough = (px, pz) => {
+      if (realm.waterAt(px, pz) != null && realm.waterAt(px, pz) > realm.groundAt(px, pz) - 0.2) return 99;
+      let lo = Infinity, hi = -Infinity;
+      for (const [a, b] of [[0, 0], [1.4, 2.2], [-1.4, 2.2], [1.4, -2.2], [-1.4, -2.2]]) { const h = realm.groundAt(px + a * cy + b * sy, pz - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      return hi - lo;                      // metres of rise across the footprint
+    };
+    let best = { x, z, r: rough(x, z), d: 0 };
+    if (best.r < 0.7) return best;
+    for (let ring = 4; ring <= 40; ring += 4) for (let k = 0; k < 16; k++) {
+      const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * ring, pz = z + Math.sin(a) * ring, r = rough(px, pz);
+      if (r + ring * 0.01 < best.r + best.d * 0.01) best = { x: px, z: pz, r, d: ring };
+    }
+    return { ...best, steep: best.r > 1.4 };
+  }
+  const api = {
+    drive, session: S, get joltMs() { return joltLoadMs(); },
+    get seated() { return S.seated; },
+    /** A vehicle 7 m in front of the walker, side on, its driver's (left) door facing you. */
+    async spawn(model = 'jeep') {
+      if (ctl.mode !== 'walk') return null;
+      // at most three: the oldest empty one goes
+      if (drive.vehicles.length >= MAX) { const old = drive.vehicles.find(v => v.seats.list.every(s => s.who == null)); if (old) S.remove(old); }
+      const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
+      const yaw = Math.atan2(fz, -fx);      // forward = the walker's left, so its left (driver's) side faces the walker
+      const at = flatSpot(W.x + fx * 7, W.z + fz * 7, yaw);
+      if (at.steep) S.say?.('Steep ground here: it may roll');
+      const veh = S.spawn(model, [at.x, at.z], yaw);
+      const m = S.views.get(veh).model;
+      if (renderer.compileAsync) { m.visible = false; await renderer.compileAsync(m, camera, scene).catch(() => {}); m.visible = true; }
+      lag?.note?.(`drive: ${model} at ${Math.round(at.x)}, ${Math.round(at.z)} (${at.r.toFixed(1)} m rise across it)`);
+      return veh;
+    },
+    /** Get into the nearest vehicle (up to 60 m away: the walker steps to its door; tests and the Get in button). */
+    getIn() {
+      const v = S.near || drive.nearest(W.x, W.z, 60);
+      return v ? S.enter(v) : -1;
+    },
+    /** Keys Drive Kit uses while walking (E get in, T tuning). True = used. */
+    onKey(code) {
+      if (S.seated) return true;                       // the drive keys own the keyboard while seated
+      if (code === 'KeyE' && S.near) { S.onAction('enter'); return true; }
+      if (code === 'KeyT') { S.panel.toggle(); return true; }
+      return false;
+    },
+    update(dt, inp) {
+      const t0 = performance.now();
+      S.update(dt, { look: S.seated ? inp.look : [0, 0], zoom: S.seated ? inp.zoom : 0 });
+      const ms = performance.now() - t0;
+      if (ms > 8) lag?.note?.('drive ' + Math.round(ms) + ' ms (physics ' + drive.stats.physicsMs.toFixed(1) + ', ground ' + drive.stats.patchMs.toFixed(1) + ', trees ' + drive.stats.treesMs.toFixed(1) + ')');
+    },
+  };
+  return api;
+}

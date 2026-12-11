@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drive Kit — vehicles with real suspension</title>
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+  <link rel="stylesheet" href="../uikit/css/uikit.css">
+  <link rel="stylesheet" href="../shared/touch-guard.css">
+  <link rel="stylesheet" href="css/drivekit.css">
+  <script type="module" src="../shared/touch-guard.js"></script>
+</head>
+<body class="dk-page">
+  <canvas id="view" aria-label="The test track"></canvas>
+  <div id="touch-host"></div>
+  <header class="dk-bar">
+    <a class="dk-home" href="../" aria-label="Playground">◂</a>
+    <div class="dk-title"><b>Drive Kit</b><span id="sub">loading Jolt…</span></div>
+    <nav class="dk-pick" aria-label="Vehicle">
+      <button type="button" data-pick="jeep">Jeep</button>
+      <button type="button" data-pick="rover">Rover</button>
+    </nav>
+    <label class="dk-place"><span>Go to</span><select id="place"></select></label>
+    <button type="button" id="riders" aria-pressed="false">Passengers</button>
+    <button type="button" id="tune"><kbd>T</kbd>Tuning</button>
+  </header>
+  <div id="hud"></div>
+  <div class="dk-hint" id="hint"></div>
+  <div class="dk-loading" id="loading"><b>Loading the physics engine…</b></div>
+  <script type="module" src="js/page.js"></script>
+</body>
+</html>

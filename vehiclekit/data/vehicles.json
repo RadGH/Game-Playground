@@ -16,5 +16,6 @@
   "harvester": { "name": "Pull-type harvester", "kind": "implement", "paints": ["tractor_red", "tractor_green", "mustard"], "trims": ["cream"], "paint": "tractor_red", "trim": "cream" },
   "mower": { "name": "Mower deck", "kind": "implement", "paints": ["tractor_green", "orange", "tractor_red"], "trims": ["mustard"], "paint": "tractor_green", "trim": "mustard" },
   "log_grapple": { "name": "Log grapple", "kind": "implement", "paints": ["mustard", "tractor_green", "orange"], "trims": ["steel_grey"], "paint": "mustard", "trim": "steel_grey" },
-  "snow_plough": { "name": "Snow plough", "kind": "implement", "paints": ["orange", "mustard", "tractor_red"], "trims": ["steel_grey"], "paint": "orange", "trim": "steel_grey" }
+  "snow_plough": { "name": "Snow plough", "kind": "implement", "paints": ["orange", "mustard", "tractor_red"], "trims": ["steel_grey"], "paint": "orange", "trim": "steel_grey" },
+  "rover": {"name":"All-terrain rover","kind":"vehicle","paints":["sand","white","orange","steel_grey","olive"],"trims":["sand","steel_grey","white"],"paint":"sand","trim":"sand"}
 }

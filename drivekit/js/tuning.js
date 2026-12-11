@@ -1,0 +1,76 @@
+// Drive Kit — the Tuning panel's controls: Jolt's OWN vehicle settings (owner 2026-12-10: "use whatever sliders come with
+// the engine"), grouped and named in plain words. No blend slider: every control is one Jolt setting.
+//
+//   tuningControls(def) → [{ group, id, label, unit, min, max, step, path, kind: 'range' | 'select' | 'toggle',
+//                            options?, jolt, scale? }]
+//   getAt(def, path) / setAt(def, path, v)
+// `path` points into the preset (data/vehicles.json); `jolt` names the Jolt setting it is, for the README and the panel's
+// info line. Settings Jolt reads every step change live; the body shape, centre of mass, contact test and gear count
+// rebuild the vehicle in place (same spot, same speed).
+export const getAt = (o, p) => p.reduce((a, k) => a?.[k], o);
+export function setAt(o, p, v) { const last = p[p.length - 1]; const t = p.slice(0, -1).reduce((a, k) => a[k], o); t[last] = v; }
+
+const R = (group, id, label, unit, min, max, step, path, jolt, extra = {}) => ({ group, id, label, unit, min, max, step, path, jolt, kind: 'range', ...extra });
+
+export function tuningControls(def) {
+  const C = [];
+  C.push(R('Body', 'mass', 'Weight', 'kg', 300, 4000, 10, ['body', 'mass'], 'BodyCreationSettings.mMassPropertiesOverride.mMass'));
+  C.push(R('Body', 'comY', 'Centre of mass height', 'm', 0.2, 1.6, 0.01, ['body', 'com', 1], 'OffsetCenterOfMassShape (rebuilds)', { rebuild: true }));
+  C.push(R('Body', 'comZ', 'Centre of mass forward', 'm', -1, 1, 0.01, ['body', 'com', 2], 'OffsetCenterOfMassShape (rebuilds)', { rebuild: true }));
+  C.push(R('Body', 'tip', 'Tip-over limit (180 = off)', '°', 20, 180, 1, ['body', 'maxPitchRoll'], 'VehicleConstraintSettings.mMaxPitchRollAngle'));
+  def.axles.forEach((ax, a) => {
+    const g = ax.name + ' suspension', A = ['axles', a];
+    C.push(R(g, `s${a}min`, 'Shortest (bump stop)', 'm', 0.02, 0.8, 0.01, [...A, 'suspension', 'min'], 'WheelSettings.mSuspensionMinLength'));
+    C.push(R(g, `s${a}max`, 'Longest (full droop)', 'm', 0.1, 1.4, 0.01, [...A, 'suspension', 'max'], 'WheelSettings.mSuspensionMaxLength'));
+    C.push(R(g, `s${a}pre`, 'Preload', 'm', 0, 0.5, 0.01, [...A, 'suspension', 'preload'], 'WheelSettings.mSuspensionPreloadLength'));
+    C.push(R(g, `s${a}f`, 'Spring stiffness', 'Hz', 0.3, 5, 0.05, [...A, 'suspension', 'frequency'], 'WheelSettings.mSuspensionSpring.mFrequency'));
+    C.push(R(g, `s${a}d`, 'Damping', '', 0, 2, 0.01, [...A, 'suspension', 'damping'], 'WheelSettings.mSuspensionSpring.mDamping'));
+    C.push(R(g, `s${a}roll`, 'Anti-roll bar', 'N·m/rad', 0, 8000, 50, [...A, 'antiRoll'], 'VehicleAntiRollBar.mStiffness', { off0: !ax.antiRoll }));
+    const t = ax.name + ' tyres and brakes';
+    const L = ax.tyre.long, S = ax.tyre.lat;
+    C.push(R(t, `t${a}gp`, 'Grip, forward (peak)', '', 0.2, 3, 0.01, [...A, 'tyre', 'long', 1, 1], 'WheelSettingsWV.mLongitudinalFriction peak'));
+    C.push(R(t, `t${a}gs`, 'Slip at the peak', '', 0.01, 0.5, 0.01, [...A, 'tyre', 'long', 1, 0], 'WheelSettingsWV.mLongitudinalFriction peak slip ratio'));
+    C.push(R(t, `t${a}gl`, 'Grip, forward, spinning', '', 0.1, 3, 0.01, [...A, 'tyre', 'long', L.length - 1, 1], 'WheelSettingsWV.mLongitudinalFriction at full slip'));
+    C.push(R(t, `t${a}sp`, 'Grip, sideways (peak)', '', 0.2, 3, 0.01, [...A, 'tyre', 'lat', 1, 1], 'WheelSettingsWV.mLateralFriction peak'));
+    C.push(R(t, `t${a}sa`, 'Slide angle at the peak', '°', 1, 30, 0.5, [...A, 'tyre', 'lat', 1, 0], 'WheelSettingsWV.mLateralFriction peak slip angle'));
+    C.push(R(t, `t${a}sl`, 'Grip, sideways, sliding', '', 0.1, 3, 0.01, [...A, 'tyre', 'lat', S.length - 1, 1], 'WheelSettingsWV.mLateralFriction at 90°'));
+    C.push(R(t, `t${a}st`, 'Steering lock (− = steers the other way)', '°', -45, 45, 1, [...A, 'steer'], 'WheelSettingsWV.mMaxSteerAngle'));
+    C.push(R(t, `t${a}br`, 'Brake', 'N·m', 0, 8000, 50, [...A, 'brake'], 'WheelSettingsWV.mMaxBrakeTorque'));
+    C.push(R(t, `t${a}hb`, 'Handbrake', 'N·m', 0, 8000, 50, [...A, 'handbrake'], 'WheelSettingsWV.mMaxHandBrakeTorque'));
+    C.push(R(t, `t${a}in`, 'Wheel weight (inertia)', 'kg·m²', 0.1, 6, 0.05, [...A, 'wheel', 'inertia'], 'WheelSettingsWV.mInertia'));
+    C.push(R(t, `t${a}wd`, 'Wheel spin damping', '', 0, 2, 0.01, [...A, 'wheel', 'damping'], 'WheelSettingsWV.mAngularDamping'));
+    if (ax.diff?.share) {
+      const d = ax.name + ' differential';
+      C.push(R(d, `d${a}r`, 'Final drive ratio', '', 1, 12, 0.05, [...A, 'diff', 'ratio'], 'VehicleDifferentialSettings.mDifferentialRatio'));
+      C.push(R(d, `d${a}sp`, 'Left / right split', '', 0, 1, 0.01, [...A, 'diff', 'split'], 'VehicleDifferentialSettings.mLeftRightSplit'));
+      C.push(R(d, `d${a}ls`, 'Limited slip (1 = locked)', '', 1, 6, 0.05, [...A, 'diff', 'limitedSlip'], 'VehicleDifferentialSettings.mLimitedSlipRatio'));
+      C.push(R(d, `d${a}sh`, 'Share of the engine', '', 0, 1, 0.01, [...A, 'diff', 'share'], 'VehicleDifferentialSettings.mEngineTorqueRatio'));
+    }
+  });
+  C.push(R('Drivetrain', 'axls', 'Limited slip between axles', '', 1, 6, 0.05, ['drivetrain', 'axleLimitedSlip'], 'WheeledVehicleControllerSettings.mDifferentialLimitedSlipRatio'));
+  const E = def.engine;
+  C.push(R('Engine', 'tq', 'Most torque', 'N·m', 50, 2000, 10, ['engine', 'maxTorque'], 'VehicleEngineSettings.mMaxTorque'));
+  C.push(R('Engine', 'rmin', 'Idle', 'rpm', 300, 3000, 10, ['engine', 'minRPM'], 'VehicleEngineSettings.mMinRPM'));
+  C.push(R('Engine', 'rmax', 'Red line', 'rpm', 1500, 12000, 50, ['engine', 'maxRPM'], 'VehicleEngineSettings.mMaxRPM'));
+  C.push(R('Engine', 'c0', 'Torque at idle', '× most', 0.1, 1, 0.01, ['engine', 'curve', 0, 1], 'VehicleEngineSettings.mNormalizedTorque at idle'));
+  C.push(R('Engine', 'c1', 'Torque in the middle', '× most', 0.1, 1, 0.01, ['engine', 'curve', 1, 1], 'VehicleEngineSettings.mNormalizedTorque middle point'));
+  C.push(R('Engine', 'c2', 'Torque at the red line', '× most', 0.1, 1, 0.01, ['engine', 'curve', E.curve.length - 1, 1], 'VehicleEngineSettings.mNormalizedTorque at red line'));
+  C.push(R('Engine', 'ein', 'Engine inertia', 'kg·m²', 0.05, 3, 0.01, ['engine', 'inertia'], 'VehicleEngineSettings.mInertia'));
+  C.push(R('Engine', 'ed', 'Engine damping', '', 0, 2, 0.01, ['engine', 'damping'], 'VehicleEngineSettings.mAngularDamping'));
+  C.push({ group: 'Gearbox', id: 'mode', label: 'Gear change', kind: 'select', options: [['auto', 'Automatic'], ['manual', 'By hand (R / F keys)']], path: ['gearbox', 'mode'], jolt: 'VehicleTransmissionSettings.mMode' });
+  def.gearbox.gears.forEach((g, i) => C.push(R('Gearbox', 'g' + i, `Gear ${i + 1} ratio`, '', 0.3, 8, 0.01, ['gearbox', 'gears', i], 'VehicleTransmissionSettings.mGearRatios')));
+  C.push(R('Gearbox', 'rev', 'Reverse ratio', '', -8, -0.3, 0.01, ['gearbox', 'reverse', 0], 'VehicleTransmissionSettings.mReverseGearRatios'));
+  C.push(R('Gearbox', 'up', 'Change up at', 'rpm', 800, 12000, 50, ['gearbox', 'shiftUp'], 'VehicleTransmissionSettings.mShiftUpRPM'));
+  C.push(R('Gearbox', 'down', 'Change down at', 'rpm', 500, 8000, 50, ['gearbox', 'shiftDown'], 'VehicleTransmissionSettings.mShiftDownRPM'));
+  C.push(R('Gearbox', 'sw', 'Gear change time', 's', 0, 2, 0.05, ['gearbox', 'switchTime'], 'VehicleTransmissionSettings.mSwitchTime'));
+  C.push(R('Gearbox', 'cl', 'Clutch release time', 's', 0, 2, 0.05, ['gearbox', 'clutchReleaseTime'], 'VehicleTransmissionSettings.mClutchReleaseTime'));
+  C.push(R('Gearbox', 'lat', 'Wait between changes', 's', 0, 2, 0.05, ['gearbox', 'switchLatency'], 'VehicleTransmissionSettings.mSwitchLatency'));
+  C.push(R('Gearbox', 'cs', 'Clutch strength', '', 0.5, 50, 0.5, ['gearbox', 'clutchStrength'], 'VehicleTransmissionSettings.mClutchStrength'));
+  C.push({ group: 'Wheel contact', id: 'tester', label: 'How a wheel finds the ground', kind: 'select', options: [['cylinder', 'Wheel shape (cylinder)'], ['sphere', 'Ball'], ['ray', 'Line (cheapest)']], path: ['contact', 'tester'], jolt: 'VehicleCollisionTesterCastCylinder / CastSphere / Ray (rebuilds)', rebuild: true });
+  C.push(R('Wheel contact', 'cvx', 'Tyre edge rounding', '', 0, 0.5, 0.01, ['contact', 'convexFraction'], 'VehicleCollisionTesterCastCylinder convex radius fraction (rebuilds)', { rebuild: true }));
+  return C;
+}
+/** World settings (not per vehicle). */
+export const WORLD_CONTROLS = [
+  { group: 'World', id: 'gravity', label: 'Gravity', unit: 'm/s²', min: 1, max: 20, step: 0.01, kind: 'range', jolt: 'PhysicsSystem.SetGravity' },
+];

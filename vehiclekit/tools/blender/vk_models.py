@@ -375,7 +375,69 @@ def snow_plough(C):
     return p, {}
 
 
+def rover(C):
+    """Drive Kit's all-terrain rover (2026-12-10): a narrow tub between six big balloon wheels, each wheel on a vertical
+    sliding pillar (the housings are on the body; the sliding leg is the `strut` mover, cloned onto every wheel by Drive
+    Kit, so the legs follow the suspension exactly), flat fenders high enough for 0.4 m of bump travel, a roll cage with a
+    panel roof, four seats, a rear rack, a dish mast and a camera mast."""
+    p = Piece("body")
+    WX, WZ = 1.02, (1.35, 0.0, -1.35)
+    # the tub (sides 0.62 out), a sloped nose and tail, a steel skid plate under the nose
+    p.prism([(-1.86, 0.8), (1.58, 0.8), (1.9, 0.98), (1.9, 1.16), (1.74, 1.29), (-1.78, 1.29), (-1.9, 1.18), (-1.9, 0.9)], 1.24,
+            fil=[0.08, 0.1, 0.05, 0.05, 0.08, 0.08, 0.05, 0.08], r=0.05, segs=1, role="paint", name="tub")
+    p.box((1.04, 0.08, 0.7), (0, 0.79, 1.45), r=0.03, segs=1, rot=(-0.5, 0, 0), hint="steel", name="skid plate")
+    p.box((1.3, 0.12, 2.9), (0, 0.79, -0.15), r=0.03, segs=1, hint="dark", name="belly pan")
+    p.box((1.12, 0.22, 0.18), (0, 0.98, 1.92), r=0.05, segs=2, hint="steel", name="front bumper")
+    p.box((1.0, 0.18, 0.14), (0, 0.98, -1.92), r=0.04, segs=1, hint="steel", name="rear bumper")
+    p.cyl(0.11, 0.34, "x", (0, 1.0, 2.04), segs=10, bevel=0.02, hint="dark", name="winch")
+    for s in (1, -1):
+        for z in WZ:
+            # pillar housing above each wheel, bolted to the tub by a bracket; its top runs up into the fender
+            p.cyl(0.075, 0.74, "y", (s * 0.72, 1.32, z), segs=7, bevel=0.015, hint="steel", name="pillar housing")
+            p.box((0.2, 0.24, 0.2), (s * 0.66, 1.08, z), r=0.03, segs=1, hint="steel", name="pillar bracket")
+            # a flat fender over the wheel, its lips turned down front and back
+            p.prism([(-0.68, 1.5), (-0.52, 1.79), (0.52, 1.79), (0.68, 1.5), (0.57, 1.5), (0.44, 1.68), (-0.44, 1.68), (-0.57, 1.5)], 0.62,
+                    at=(s * 1.0, 0, z), fil=0.03, r=0.025, segs=1, role="trim", name="fender")
+        p.lamp((s * 0.42, 1.08, 1.92), 0.09, 1, name="headlamp")
+        p.lamp((s * 0.48, 1.1, -1.92), 0.06, -1, hint="taillamp", name="tail lamp")
+        # roll cage: a slanted front hoop, a rear hoop, side rails
+        p.tube((s * 0.58, 1.25, 1.02), (s * 0.55, 2.45, 0.62), 0.045, segs=8, role="trim", name="cage post")
+        p.tube((s * 0.58, 1.25, -1.58), (s * 0.58, 2.45, -1.46), 0.045, segs=8, role="trim", name="cage post")
+        p.tube((s * 0.55, 2.43, 0.66), (s * 0.58, 2.43, -1.5), 0.045, segs=8, role="trim", name="cage rail")
+        p.tube((s * 0.58, 1.7, 0.85), (s * 0.58, 1.7, -1.55), 0.035, segs=6, role="trim", name="side bar")
+        # gold-foil boxes behind the rear seats
+        p.box((0.34, 0.3, 0.36), (s * 0.38, 1.42, -1.5), r=0.03, segs=1, hint="amber", name="foil box")
+    p.tube((0.56, 2.43, 0.64), (-0.56, 2.43, 0.64), 0.045, segs=8, role="trim", name="cage hoop")
+    p.tube((0.6, 2.43, -1.48), (-0.6, 2.43, -1.48), 0.045, segs=8, role="trim", name="cage hoop")
+    p.box((1.24, 0.05, 2.06), (0, 2.47, -0.42), r=0.02, segs=1, hint="dark", name="panel roof")
+    # seats (driver on the left, +x), dash, steering column, rear bench
+    for s in (1, -1): seatbox(p, s * 0.32, 0.48, 1.26, 0.25, back=0.5, hint="seat")
+    seatbox(p, 0, 1.12, 1.3, -0.88, back=0.46, hint="seat")
+    p.box((1.16, 0.32, 0.26), (0, 1.42, 0.92), r=0.06, segs=2, hint="dash", name="dash")
+    p.tube((0.32, 1.5, 0.92), (0.32, 1.72, 0.76), 0.03, segs=6, hint="steel", name="steering column")
+    # dish on a mast at the back right, a camera mast at the front left
+    p.tube((-0.62, 1.25, -1.8), (-0.62, 2.72, -1.8), 0.035, segs=6, hint="steel", name="dish mast")
+    p.cyl(0.3, 0.1, "z", (-0.62, 2.77, -1.72), segs=10, r2=0.12, bevel=0.02, rot=(-0.6, 0, 0), hint="chrome", name="dish")
+    p.tube((0.62, 1.25, 1.05), (0.62, 2.62, 1.0), 0.03, segs=6, hint="steel", name="camera mast")
+    p.box((0.2, 0.16, 0.24), (0.62, 2.68, 1.02), r=0.03, segs=1, hint="dark", name="camera")
+    p.lamp((0.62, 2.68, 1.15), 0.05, 1, hint="glass", ring=False, name="camera lens")
+    # rear rack
+    p.box((1.0, 0.06, 0.04), (0, 1.62, -1.9), r=0.01, segs=1, hint="steel", name="rack rail")
+    return p, {"strut": strut()}
+
+
+def strut():
+    """the sliding leg of one rover wheel, in the wheel centre's frame (left side, inboard = -x): a stub axle from the
+    hub inward, then a leg straight up into the pillar housing on the body"""
+    p = Piece("strut")
+    p.box((0.34, 0.14, 0.16), (-0.2, 0, 0), r=0.04, segs=1, hint="steel", name="stub axle")
+    p.cyl(0.05, 0.86, "y", (-0.3, 0.43, 0), segs=8, bevel=0.01, hint="chrome", name="pillar leg")
+    p.ball(0.1, (-0.3, 0.02, 0), segs=8, rings=4, hint="steel", name="knuckle")
+    return p
+
+
 BUILD = {
+    "rover": rover,
     "bicycle": bicycle, "hatchback": hatchback, "pickup": pickup, "jeep": jeep, "boxtruck": boxtruck,
     "tractor_red": lambda C: tractor(C, False), "tractor_cab": lambda C: tractor(C, True),
     "trailer": lambda C: trailer_body(C, False), "livestock_trailer": lambda C: trailer_body(C, True),
@@ -396,6 +458,20 @@ def wheel(kind, r, w):
             a = i / 8 * 2 * PI
             p.tube((0.012 * (1 if i % 2 else -1), math.sin(a) * 0.03, math.cos(a) * 0.03), (0, math.sin(a) * (r - 0.06), math.cos(a) * (r - 0.06)), 0.008, segs=4, hint="chrome", name="spoke")
         p.cyl(0.03, 0.1, "x", segs=8, bevel=0.01, hint="chrome", name="hub")
+        return p
+    if kind == "balloon":
+        # Drive Kit's rover: a fat, soft, round-shouldered tyre with deep chevron lugs, a small dished rim
+        ri = r * 0.5
+        sec = fillet([(ri, -w / 2), (r - 0.04, -w / 2 - 0.02), (r - 0.04, w / 2 + 0.02), (ri, w / 2)], [0, 0.16, 0.16, 0], 2)
+        p.lathe(sec, "x", (0, 0, 0), segs=14, hint="tread", name="tyre")
+        for i in range(10):
+            a = i / 10 * 2 * PI - PI / 2
+            for sd in (1, -1):
+                aa = a + sd * 0.1
+                plainbox(p, (w * 0.46, 0.06, 0.12), (sd * w * 0.2, math.sin(aa) * (r - 0.035), math.cos(aa) * (r - 0.035)),
+                         (PI / 2 - aa, 0, 0), hint="rubber", name="lug")
+        p.cyl(ri + 0.015, w * 0.8, "x", segs=10, bevel=0.03, role="trim", hint="rim", name="rim")
+        p.cyl(ri * 0.4, 0.05, "x", (w * 0.4 - 0.005, 0, 0), r2=ri * 0.26, segs=8, bevel=0.01, hint="chrome", name="hub cap")
         return p
     tr = kind == "tractor_rear"; dual = kind == "truck_dual"
     ri = r * (0.66 if tr else 0.6 if kind == "tractor_front" else 0.62)
@@ -420,6 +496,14 @@ def wheel(kind, r, w):
     else:
         p.cyl(ri * 0.34, 0.04, "x", (span / 2 - 0.005, 0, 0), r2=ri * 0.22, segs=10, bevel=0.01, hint="chrome", name="hub cap")
     return p
+
+
+def plainbox(p, size, at, rot, hint="rubber", name="box"):
+    """a plain six-sided box (12 triangles): tread lugs, where a rounded box would cost ~50"""
+    import bmesh
+    from vk_lib import _xf
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); _xf(bm, at, rot, size)
+    return p.add(bm, None, hint, name)
 
 
 def steering(R):

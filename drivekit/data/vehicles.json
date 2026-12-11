@@ -1,0 +1,91 @@
+{
+  "_doc": "Drive Kit presets: each vehicle's Jolt settings, grouped as the Tuning panel shows them. Units: kg, m, Hz, N·m, rpm, degrees. Wheels come from the Vehicle Kit model (data/contract.json wheels, matched by name); axles group them. `hull` = collision boxes in model metres (centre, half size). `com` = centre of mass in model metres. Tyre grip curves: long = [slip ratio, grip], lat = [slip angle in degrees, grip]. Seats: roles over the Vehicle Kit seat sockets (seat 0 = driver). Variants: named sets of path → value changes over the stock preset (* = every axle).",
+  "jeep": {
+    "name": "Jeep",
+    "model": "jeep",
+    "about": "An open four-seat jeep: short travel, quick steering, four-wheel drive with a part-time rear bias.",
+    "body": { "mass": 1250, "com": [0, 0.62, 0.05], "maxPitchRoll": 180, "hull": [{ "at": [0, 0.86, 0.05], "half": [0.82, 0.3, 1.92] }, { "at": [0, 1.32, -0.55], "half": [0.78, 0.18, 0.75] }] },
+    "contact": { "tester": "cylinder", "convexFraction": 0.1 },
+    "axles": [
+      {
+        "name": "Front", "wheels": ["wheel_fl", "wheel_fr"],
+        "steer": 34, "brake": 1800, "handbrake": 0, "antiRoll": 900,
+        "suspension": { "min": 0.12, "max": 0.42, "preload": 0, "frequency": 1.6, "damping": 0.45 },
+        "tyre": { "long": [[0, 0], [0.08, 1.15], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.1], [20, 0.9], [90, 0.8]] },
+        "wheel": { "inertia": 0.9, "damping": 0.2 },
+        "diff": { "ratio": 3.73, "split": 0.5, "limitedSlip": 1.4, "share": 0.4 }
+      },
+      {
+        "name": "Rear", "wheels": ["wheel_rl", "wheel_rr"],
+        "steer": 0, "brake": 1500, "handbrake": 4000, "antiRoll": 600,
+        "suspension": { "min": 0.12, "max": 0.42, "preload": 0, "frequency": 1.5, "damping": 0.45 },
+        "tyre": { "long": [[0, 0], [0.08, 1.15], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.1], [20, 0.9], [90, 0.8]] },
+        "wheel": { "inertia": 0.9, "damping": 0.2 },
+        "diff": { "ratio": 3.73, "split": 0.5, "limitedSlip": 1.4, "share": 0.6 }
+      }
+    ],
+    "engine": { "maxTorque": 380, "minRPM": 900, "maxRPM": 5200, "curve": [[0, 0.75], [0.55, 1], [1, 0.8]], "inertia": 0.5, "damping": 0.2 },
+    "gearbox": { "mode": "auto", "gears": [3.8, 2.3, 1.5, 1.05, 0.82], "reverse": [-3.6], "switchTime": 0.4, "clutchReleaseTime": 0.3, "switchLatency": 0.5, "shiftUp": 4300, "shiftDown": 2000, "clutchStrength": 10 },
+    "drivetrain": { "axleLimitedSlip": 1.4 },
+    "variants": {
+      "Soft trail": { "axles.*.suspension.frequency": 1.15, "axles.*.suspension.damping": 0.38, "axles.*.suspension.max": 0.5, "axles.*.antiRoll": 300 },
+      "Rally": { "axles.*.suspension.frequency": 2.4, "axles.*.suspension.damping": 0.65, "axles.*.antiRoll": 2600, "axles.*.tyre.long.1.1": 1.35, "axles.*.tyre.lat.1.1": 1.3, "axles.0.diff.share": 0.25, "axles.1.diff.share": 0.75, "engine.maxTorque": 520 },
+      "Rear drive only": { "axles.0.diff.share": 0, "axles.1.diff.share": 1 }
+    },
+    "seats": [
+      { "role": "driver", "label": "Driver" },
+      { "role": "passenger", "label": "Front passenger" },
+      { "role": "passenger", "label": "Back left" },
+      { "role": "passenger", "label": "Back right" }
+    ],
+    "gunner": "none: the jeep has no gun mount yet (a roll-bar mount is a Vehicle Kit socket to add)"
+  },
+  "rover": {
+    "name": "Rover",
+    "model": "rover",
+    "about": "A rugged six-wheel all-terrain rover: big soft balloon tyres, long-travel independent suspension, very high grip, all six wheels driven, front and rear wheels steer.",
+    "body": { "mass": 1400, "com": [0, 0.6, 0.1], "maxPitchRoll": 180, "hull": [{ "at": [0, 1.05, 0.02], "half": [0.64, 0.26, 1.9] }, { "at": [0, 1.95, -0.42], "half": [0.62, 0.5, 1.05] }] },
+    "contact": { "tester": "cylinder", "convexFraction": 0.1 },
+    "axles": [
+      {
+        "name": "Front", "wheels": ["wheel_fl", "wheel_fr"],
+        "steer": 32, "brake": 2600, "handbrake": 0, "antiRoll": 500,
+        "suspension": { "min": 0.15, "max": 0.8, "preload": 0, "frequency": 1.05, "damping": 0.5 },
+        "tyre": { "long": [[0, 0], [0.1, 1.9], [1, 1.8]], "lat": [[0, 0], [7, 1.8], [90, 1.6]] },
+        "wheel": { "inertia": 2.2, "damping": 0.3 },
+        "diff": { "ratio": 6.2, "split": 0.5, "limitedSlip": 1.2, "share": 0.34 }
+      },
+      {
+        "name": "Middle", "wheels": ["wheel_ml", "wheel_mr"],
+        "steer": 0, "brake": 2600, "handbrake": 3000, "antiRoll": 500,
+        "suspension": { "min": 0.15, "max": 0.8, "preload": 0, "frequency": 1.05, "damping": 0.5 },
+        "tyre": { "long": [[0, 0], [0.1, 1.9], [1, 1.8]], "lat": [[0, 0], [7, 1.8], [90, 1.6]] },
+        "wheel": { "inertia": 2.2, "damping": 0.3 },
+        "diff": { "ratio": 6.2, "split": 0.5, "limitedSlip": 1.2, "share": 0.33 }
+      },
+      {
+        "name": "Rear", "wheels": ["wheel_rl", "wheel_rr"],
+        "steer": -20, "brake": 2600, "handbrake": 3000, "antiRoll": 500,
+        "suspension": { "min": 0.15, "max": 0.8, "preload": 0, "frequency": 1.05, "damping": 0.5 },
+        "tyre": { "long": [[0, 0], [0.1, 1.9], [1, 1.8]], "lat": [[0, 0], [7, 1.8], [90, 1.6]] },
+        "wheel": { "inertia": 2.2, "damping": 0.3 },
+        "diff": { "ratio": 6.2, "split": 0.5, "limitedSlip": 1.2, "share": 0.33 }
+      }
+    ],
+    "engine": { "maxTorque": 520, "minRPM": 700, "maxRPM": 4200, "curve": [[0, 1], [0.6, 1], [1, 0.85]], "inertia": 0.6, "damping": 0.25 },
+    "gearbox": { "mode": "auto", "gears": [4.2, 2.4, 1.5, 1.0], "reverse": [-4.0], "switchTime": 0.5, "clutchReleaseTime": 0.3, "switchLatency": 0.5, "shiftUp": 3600, "shiftDown": 1600, "clutchStrength": 12 },
+    "drivetrain": { "axleLimitedSlip": 1.3 },
+    "variants": {
+      "Crawler": { "axles.*.diff.limitedSlip": 1.0, "drivetrain.axleLimitedSlip": 1.0, "gearbox.gears": [7.0, 4.0, 2.2], "gearbox.shiftUp": 3200, "engine.maxTorque": 600 },
+      "Soft and bouncy": { "axles.*.suspension.frequency": 0.7, "axles.*.suspension.damping": 0.25, "axles.*.antiRoll": 150 },
+      "Front steering only": { "axles.2.steer": 0 }
+    },
+    "seats": [
+      { "role": "driver", "label": "Driver" },
+      { "role": "passenger", "label": "Front passenger" },
+      { "role": "passenger", "label": "Back left" },
+      { "role": "passenger", "label": "Back right" }
+    ],
+    "gunner": "none: the rover has no gun mount (a mast mount could carry one later)"
+  }
+}

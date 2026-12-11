@@ -26,6 +26,7 @@ import { createMaps } from './mapview.js';
 import { createTowns } from './towns3d.js';
 import { createClouds } from './clouds3d.js';
 import { createWeather3D } from './weather3d.js';
+import { installFauna } from './fauna.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -143,6 +144,14 @@ const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, 
 // S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
 tmark('trees');
 const detail = params.get('detail') === '0' ? null : await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
+// S3c: the living ground — Fauna Kit herds, birds and small animals near the camera, by what lives where (js/fauna3d.js);
+// realm.faunaAt(x, z) for games. ?fauna=0: none (before / after); the Look tab's Wildlife switch keeps its choice.
+installFauna(realm);
+let wildlife = null;
+if (params.get('fauna') !== '0') {
+  const { createWildlife } = await import('./fauna3d.js');
+  wildlife = await createWildlife({ THREE, scene, renderer, realm, quality, coarse, trees, towns, weather, on: store.get('wildlife', '1') !== '0' });
+}
 const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r), boxes: (x, z, r) => towns.colliders(x, z, r) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
 // V2: chop the tree in reach on foot (F / the Chop button) — Tree Kit's felling rules (realmkit/js/chop.js)
@@ -181,6 +190,7 @@ await towns.ready.catch(e => console.warn('realmkit towns', e?.message || e));
 await trees.fx.warm(renderer, camera);      // V2: the falling leaves and wood chips, built now (not at the first chop)
 weather.update(0, camera);                  // W5: the first weather picture, whole, before the first frame
 await weather.warm(camera);                 // W5: rain, snow and splash shaders built now (hidden until it rains)
+if (wildlife) lag.note('wildlife warmed ' + JSON.stringify(await wildlife.warm(camera)));   // S3c: the animals' shaders, fits, materials + two models
 tmark('detail');
 
 // ---------------------------------------------------------------- the traveller (Tabard, from Planet Kit's hero)
@@ -404,6 +414,12 @@ $('#wx').addEventListener('click', e => { const b = e.target.closest('[data-wx]'
 $('#cloudq').addEventListener('click', e => { const b = e.target.closest('[data-cq]'); if (!b) return; cloudQ = b.dataset.cq; clouds.setQuality(cloudQ); sky.setCirrus(cloudQ === 'low' ? 0 : 0.35); store.set('clouds', cloudQ); segOn('#cloudq', 'data-cq', cloudQ); });
 $('#haze').value = haze; $('#haze-out').textContent = haze.toFixed(1) + '×';
 $('#haze').addEventListener('input', e => { haze = +e.target.value; $('#haze-out').textContent = haze.toFixed(1) + '×'; weather.setHaze(haze); store.set('haze', haze); });
+// S3c: the Wildlife switch
+for (const b of document.querySelectorAll('[data-fauna]')) {
+  b.classList.toggle('on', (b.dataset.fauna === '1') === !!wildlife?.on);
+  b.disabled = !wildlife;
+  b.addEventListener('click', () => { wildlife?.setOn(b.dataset.fauna === '1'); store.set('wildlife', b.dataset.fauna); for (const o of document.querySelectorAll('[data-fauna]')) o.classList.toggle('on', o === b); });
+}
 for (const b of document.querySelectorAll('[data-q]')) {
   b.classList.toggle('on', b.dataset.q === quality);
   b.addEventListener('click', () => { store.set('quality', b.dataset.q); const q = new URLSearchParams(location.search); q.set('q', b.dataset.q); location.search = q.toString(); });
@@ -451,6 +467,7 @@ function frame(t) {
   timed('trees', () => trees.update(camera, dt, sky.env));
   timed('detail', () => detail?.update(camera, hero && ctl.mode === 'walk' ? hero.group.position : null));
   timed('towns', () => towns.update(camera));
+  if (wildlife) timed('wildlife', () => wildlife.update(dt, camera, { walker: ctl.mode === 'walk' && !drive?.seated ? ctl.walker : null, threats: drive?.drive?.vehicles ? drive.drive.vehicles.map(v => v.cur?.pos && { x: v.cur.pos[0], z: v.cur.pos[2] }).filter(Boolean) : [] }));
   lag.mid();
   if (warm && WARM) warm.guard();             // a mesh with shaders not built yet waits out of the picture (no mid-frame build)
   renderer.render(scene, camera);
@@ -471,7 +488,7 @@ function frame(t) {
     if (!panel.hidden && !$('[data-pane="look"]').hidden) $('#wx-here').textContent = weather.describe();
     if (!panel.hidden) {
       if (!$('[data-pane="map"]').hidden) drawMap();          // the panel's map: you on it, pieces as they come
-      $('#perf').innerHTML = [['Frames a second', Math.round(fps)], ['Ground pieces', `${ground.stats.drawn} drawn · ${ground.stats.built} kept`], ['Triangles', `${Math.round(ground.stats.tris / 1000)} k`], ['Building', `${ground.stats.pending} (${ground.stats.buildMs.toFixed(0)} ms each)`], ['Trees near', trees.stats.near], ['Trees far', trees.stats.far], ...(detail ? [['Rocks and props', `${detail.stats.drawn} drawn · ${detail.stats.meshes} draws`], ['Grass slots', `${Math.round(detail.cover.stats.slots / 1000)} k · ${detail.cover.drawn} draws`]] : []), ['Height here', `${Math.round(camera.position.y)} m`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+      $('#perf').innerHTML = [['Frames a second', Math.round(fps)], ['Ground pieces', `${ground.stats.drawn} drawn · ${ground.stats.built} kept`], ['Triangles', `${Math.round(ground.stats.tris / 1000)} k`], ['Building', `${ground.stats.pending} (${ground.stats.buildMs.toFixed(0)} ms each)`], ['Trees near', trees.stats.near], ['Trees far', trees.stats.far], ...(detail ? [['Rocks and props', `${detail.stats.drawn} drawn · ${detail.stats.meshes} draws`], ['Grass slots', `${Math.round(detail.cover.stats.slots / 1000)} k · ${detail.cover.drawn} draws`]] : []), ...(wildlife ? [['Wildlife', wildlife.on ? (wildlife.stats.active ? `${wildlife.stats.animals} animals · ${wildlife.stats.herds} herds, ${wildlife.stats.flocks} flocks, ${wildlife.stats.critters} small` : 'none up here') : 'off']] : []), ['Height here', `${Math.round(camera.position.y)} m`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     }
   }
 }
@@ -514,4 +531,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

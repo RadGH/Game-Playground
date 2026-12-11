@@ -78,7 +78,9 @@ export async function loadAnimal(id, { groundAt = null, quality = 'high', look, 
         o.material = mat; o.customDepthMaterial = mat.userData.depth;
       } else if (m && m.isMeshStandardMaterial) { m.roughness = Math.max(m.roughness, 0.8); m.metalness = 0; }
     });
-    if (def.rig === 'quad_rig') { let moved = 0; model.traverse(o => { if (o.isSkinnedMesh) moved += tidyLegWeights(o, rig); }); tidied = moved; }
+    // once per geometry: clones share it, so a second, third… animal of a kind no longer re-tidies the same points
+    // (Realm Kit S3c brings herds in while you play; each re-tidy was milliseconds on the main thread)
+    if (def.rig === 'quad_rig') { let moved = 0; model.traverse(o => { if (o.isSkinnedMesh && !o.geometry.userData.fkTidied) { moved += tidyLegWeights(o, rig); o.geometry.userData.fkTidied = true; } }); tidied = moved; }
     if (def.treat === 'cc0') { tris = cc0Treatment(model); texSize = texSize || 'its own colours + our painted fur'; }
     group.add(model);
     stats = { triangles: Math.round(tris), texture: texSize || (def.paint ? 'none in the file — painted here' : 'none'), licence: def.licence, cost: def.cost };

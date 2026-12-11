@@ -26,7 +26,8 @@
 //   trees.find(x, z, r) → tree      the nearest standing tree whose trunk is within r of (x, z): { id, species, x, y, z, h, … }
 //   trees.chop(id, { power, from }) → { hp, max, felled, fallDir }   (Tree Kit createFelling: chips, shake, the fall)
 //   trees.impact(id, { mass, speed, dir }) → { broken, fallDir, energyLeft }   a vehicle's hit (Drive Kit calls it)
-//   trees.near(x, z, r) → [{ x, z, r, id, soft }]   standing trunks for Drive Kit (soft: saplings and bushes, flattened)
+//   trees.near(x, z, r) → [{ x, z, r, id, soft, h, y }]   standing trunks for Drive Kit (soft: saplings and bushes,
+//                                   flattened); S3c wildlife perches birds on their crowns and shelters herds under them
 //   trees.fx                        Tree Kit createFallFx (falls, leaves, chips)
 import { AIR_GLSL } from './groundmat.js';
 import { isShrub } from './plant.js';
@@ -438,7 +439,7 @@ void main() {
         if (T.cut[o / 6] || Math.hypot(a[o] - x, a[o + 2] - z) > r) continue;
         const K = kinds[T.kinds[a[o + 5]]];
         const soft = shrubby(K) || K.state === 'sapling' || a[o + 3] < 5;
-        out.push({ x: a[o], z: a[o + 2], r: soft ? Math.max(0.15, a[o + 3] * 0.03) : Math.max(0.25, a[o + 3] * 0.022), id: TK.treeId(a[o], a[o + 2], K.id), soft, h: a[o + 3] });
+        out.push({ x: a[o], z: a[o + 2], r: soft ? Math.max(0.15, a[o + 3] * 0.03) : Math.max(0.25, a[o + 3] * 0.022), id: TK.treeId(a[o], a[o + 2], K.id), soft, h: a[o + 3], y: a[o + 1] });
       }
     }
     return out;

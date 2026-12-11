@@ -19,6 +19,9 @@
 //   makeCritter(kind, { count, area, groundAt, water, seed, quality, looks })                     a living group of small animals
 //   createFlock({ kind, count, preset, bounds|path, heightAt, perches, obstacles, wind, seed, quality })   birds in the sky by
 //                                      the flocking rules (swarm / V / soar / loose / chase): .scatter(p) .land() .takeOff()
+//   bodiesFor(type, kind, opts) / hasBody(key) / handBody(need, mesh)   bodies built in a worker and handed in (no 5–35 ms
+//                                      build on the main thread when a new kind first shows up — Realm Kit S3c)
+//   prepareKinds({ birds, critters })  bird true-size fits + painted materials made now (behind a loading screen)
 //   update(dt, camera)                 moves every live flock / group (they also flee the camera if they are skittish)
 //   createGait(group, rig, { hip, style, groundAt })   four-legged walking for any rigged model (js/gait.js); RIGS / loadAnimal in js/models.js
 //   attachRider(mount, rider, { saddle, pelvis, follow })   a rider on the saddle bone (js/rider.js): .update() after the gait
@@ -32,7 +35,7 @@
 export { FAUNA, faunaList, faunaFor, faunaKind, faunaBiomes, planFauna, perchesFromTrees, drawnBy, activeShare, STATUS_LABEL, LEVELS, BIRD_KINDS, CRITTER_KINDS } from './plan.js';
 export { BIRDS, birdSpec, birdMesh, birdCalibration, headDeform } from './birds.js';
 export { CRITTERS, critterSpec, critterMesh } from './critters.js';
-export { makeBird, makeFlock, makeCritter, makeCritterOne, update, liveGroups, birdPose } from './draw.js';
+export { makeBird, makeFlock, makeCritter, makeCritterOne, update, liveGroups, birdPose, bodiesFor, hasBody, handBody, prepareKinds, birdMaterial, critterMaterial } from './draw.js';
 export { createFlock, FLOCK_PRESETS, FLOCK_PRESET_OF } from './flocking.js';
 export { createFlockingSim } from './flocking-sim.js';
 export { createGait } from './gait.js';

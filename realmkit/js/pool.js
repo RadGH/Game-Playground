@@ -1,6 +1,8 @@
 // Realm Kit — a few workers running js/worker.js, with promises. pool.call(msg, transfer) → reply (any free worker);
 // pool.all(msg) → every worker (loading a realm into each). call(msg, transfer, onProgress, first = true): ahead of
 // the queue (W1b: the ground pieces go before trees and grass, so the first view is up seconds sooner).
+// callAt(i, msg) → reply from worker i itself (W3: a town's layout is kept in the worker that planned it; its parts are
+// fetched in batches from that same worker).
 import { note } from './lagnote.js';
 export function createPool(count = 3) {
   const workers = [], waiting = new Map(), queue = [];
@@ -37,6 +39,10 @@ export function createPool(count = 3) {
         if (first) { let k = 0; while (k < queue.length && queue[k].first) k++; queue.splice(k, 0, job); } else queue.push(job);
         pump();
       });
+    },
+    callAt(i, msg, transfer) {
+      const w = workers[i % workers.length];
+      return new Promise((resolve, reject) => { const id = seq++; waiting.set(id, { resolve, reject, pinned: true, msg }); w.busy++; w.postMessage({ ...msg, id }, transfer || []); });
     },
     all(msg) {
       return Promise.all(workers.map(w => new Promise((resolve, reject) => { const id = seq++; waiting.set(id, { resolve, reject, pinned: true }); w.busy++; w.postMessage({ ...msg, id }); }))).then(r => { for (const w of workers) w.busy = 0; return r; });

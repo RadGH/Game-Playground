@@ -23,6 +23,7 @@ import { setLagMeter } from './lagnote.js';
 import { createShaderWarm } from './warm.js';
 import { account } from '../../shared/rgs-account.js';
 import { createMaps } from './mapview.js';
+import { createTowns } from './towns3d.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -56,9 +57,10 @@ brief.grid = +(params.get('grid') || 0) || (quality === 'low' || coarse ? Math.m
 if (params.get('preset')) brief.preset = params.get('preset');
 if (params.get('sea')) brief.sea = +params.get('sea');
 if (params.get('erosion') === '0') brief.erosion = false;          // ?erosion=0: the realm without erosion (to compare)
+if (params.get('networks') === '0') brief.networks = false;        // ?networks=0: no towns, roads or trails (W3 before / after)
 const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 const stagesEl = $('#stages');
-const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands from the climate', uplift: 'Mountains and tablelands', erosion: 'Rain wearing the land', water: 'Rivers, lakes, oases', carve: 'Valleys cut, hollows filled', features: 'Named places' };
+const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands from the climate', uplift: 'Mountains and tablelands', erosion: 'Rain wearing the land', water: 'Rivers, lakes, oases', carve: 'Valleys cut, hollows filled', features: 'Named places', networks: 'Towns, roads and trails' };
 for (const [k, v] of Object.entries(STAGES)) stagesEl.insertAdjacentHTML('beforeend', `<li data-stage="${k}">${v}</li>`);
 stagesEl.insertAdjacentHTML('beforeend', '<li data-stage="ground">The ground to the horizon</li>');
 const markStage = (k, ms) => { const li = stagesEl.querySelector(`[data-stage="${k}"]`); if (li) { li.classList.add('done'); if (ms !== undefined) li.textContent += ` · ${(ms / 1000).toFixed(1)} s`; } };
@@ -111,6 +113,9 @@ const ground = createGround({ THREE, scene, realm, pool, look, quality, water })
 shadows.setGround?.(ground);
 tmark('look');
 look.setRivers(realm, 700);              // far rivers painted on the ground past ~600 m (the ribbons draw them nearer)
+// W3 / S3: roads and trails painted per pixel from their segments; the towns and bridges (House Kit) near, blocks far
+lag.note('roads painted ' + JSON.stringify(look.setNetwork(realm) || {}));
+const towns = createTowns({ THREE, scene, realm, pool, quality, look, shadows: shadows.on });
 const waterNear = water;                 // (the tools' old name)
 // the ONE wind: the trees and the grass lean in the same gusts (Tree Kit)
 const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
@@ -126,7 +131,7 @@ const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, 
 // S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
 tmark('trees');
 const detail = params.get('detail') === '0' ? null : await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
-const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r) });
+const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r), boxes: (x, z, r) => towns.colliders(x, z, r) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
 // V2: chop the tree in reach on foot (F / the Chop button) — Tree Kit's felling rules (realmkit/js/chop.js)
 const chop = createChop({ trees, ctl, getHero: () => hero, host: $('#drive-hud'), lag });
@@ -160,6 +165,7 @@ await namesReady;
 // the grass and rock shaders built behind the loading screen, not when the first rock comes into view
 tmark('names');
 if (detail) await detail.warm(camera);
+await towns.ready.catch(e => console.warn('realmkit towns', e?.message || e));
 await trees.fx.warm(renderer, camera);      // V2: the falling leaves and wood chips, built now (not at the first chop)
 tmark('detail');
 
@@ -302,7 +308,7 @@ const KIND_ICON = {
   waterfall: '<path d="M5 4h14M8 4v9m4-9v12m4-12v8M6 20c2-2 4-2 6 0s4 2 6 0"/>', volcano: '<path d="M3 19l6-10h6l6 10zM10 9l2-4 2 4"/>',
   oasis: '<path d="M12 21V9m0 0c-2-3-6-3-7-1m7 1c2-3 6-3 7-1M12 9c-1-3 1-5 3-5M4 21c3-2 13-2 16 0"/>', saltflat: '<path d="M3 15h18M6 12h12M8 18h8"/>',
   lake: '<path d="M3 13c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/>',
-  river: '<path d="M4 3c4 4-2 7 2 11s6 3 6 7M12 3c4 4-2 7 2 11s6 3 6 7"/>', harbour: '<path d="M12 5v15M8 9h8M5 14c1 4 4 6 7 6s6-2 7-6M12 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>', canyon: '<path d="M3 5h6v14M21 5h-6v14M9 19h6"/>',
+  river: '<path d="M4 3c4 4-2 7 2 11s6 3 6 7M12 3c4 4-2 7 2 11s6 3 6 7"/>', town: '<path d="M4 20V11l5-4 5 4v9M14 20v-7l3-3 3 3v7M3 20h18M8 20v-4h2v4"/>', harbour: '<path d="M12 5v15M8 9h8M5 14c1 4 4 6 7 6s6-2 7-6M12 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>', canyon: '<path d="M3 5h6v14M21 5h-6v14M9 19h6"/>',
 };
 let placeKind = 'all';
 function drawPlaces() {
@@ -332,6 +338,7 @@ maps = createMaps({ realm, pool, host: document.body, coarse, quality, lag, you:
   onClose: () => closeMap() });
 maps.full.follow(v => { ctl.top.x = v.x; ctl.top.z = v.z; ctl.top.alt = Math.max(250, Math.min(70000, v.mpp * innerHeight * 0.9)); });
 maps.mini.on = store.get('minimap', '1') !== '0';
+towns.shapes(list => maps.setHouses(list));
 if (params.get('view') === 'top') setView('top');
 for (const b of document.querySelectorAll('[data-minimap]')) {
   b.classList.toggle('on', (b.dataset.minimap === '1') === maps.mini.on);
@@ -341,7 +348,7 @@ for (const b of document.querySelectorAll('[data-minimap]')) {
 function flyTo(f, { back = null, lift = null, ang = null } = {}) {
   ang ??= f.toward ? Math.atan2(-f.toward[0], -f.toward[1]) + Math.PI : 0.35;
   setView('fly');
-  back ??= f.kind === 'scarp' ? 1500 : f.kind === 'land' ? 2600 : f.kind === 'summit' || f.kind === 'volcano' ? 5200 : f.kind === 'canyon' ? 700 : f.kind === 'river' ? 2400 : f.kind === 'harbour' ? 900 : f.kind === 'delta' ? 3000 : 1100;
+  back ??= f.kind === 'scarp' ? 1500 : f.kind === 'land' ? 2600 : f.kind === 'summit' || f.kind === 'volcano' ? 5200 : f.kind === 'canyon' ? 700 : f.kind === 'river' ? 2400 : f.kind === 'harbour' ? 900 : f.kind === 'delta' ? 3000 : f.kind === 'town' ? 420 : 1100;
   const bx = f.x + Math.sin(ang) * back, bz = f.z + Math.cos(ang) * back;
   const gy = Math.max(0, realm.heightAt(bx, bz, 16)), fy = Math.max(0, f.kind === 'land' ? realm.heightAt(f.x, f.z, 16) : (f.y ?? realm.heightAt(f.x, f.z, 16)));
   camera.position.set(bx, Math.max(gy + 60, fy + (lift ?? back * 0.16)), bz);
@@ -363,7 +370,7 @@ $('#reroll').addEventListener('click', () => make(1 + Math.floor(Math.random() *
 $('#stats').innerHTML = [
   ['Lands', land0.length], ['Kinds of land', realm.stats.provinces], ['Mountain ranges', realm.stats.ranges], ['Passes', realm.stats.passes],
   ['Rivers', `${realm.stats.wet} (${realm.stats.km} km)`], ['Dry washes', realm.stats.washes], ['Lakes', realm.stats.lakes], ['Salt flats', realm.stats.saltflats],
-  ['Oases', realm.stats.oases], ['Waterfalls', realm.features.filter(f => f.kind === 'waterfall').length], ['Made in', `${(genMs / 1000).toFixed(1)} s`],
+  ['Oases', realm.stats.oases], ['Towns', realm.net?.towns.length ?? 0], ['Roads', `${realm.net?.stats.roadKm ?? 0} km, ${realm.net?.bridges.length ?? 0} bridges`], ['Trails', `${realm.net?.stats.trailKm ?? 0} km, ${realm.net?.fords.length ?? 0} fords`], ['Waterfalls', realm.features.filter(f => f.kind === 'waterfall').length], ['Made in', `${(genMs / 1000).toFixed(1)} s`],
 ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 // look
 const fmtTime = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
@@ -416,6 +423,7 @@ function frame(t) {
   wind.update(dt);
   timed('trees', () => trees.update(camera, dt, sky.env));
   timed('detail', () => detail?.update(camera, hero && ctl.mode === 'walk' ? hero.group.position : null));
+  timed('towns', () => towns.update(camera));
   lag.mid();
   if (warm && WARM) warm.guard();             // a mesh with shaders not built yet waits out of the picture (no mid-frame build)
   renderer.render(scene, camera);
@@ -477,4 +485,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

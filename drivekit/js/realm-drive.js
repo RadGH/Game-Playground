@@ -21,9 +21,14 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
   }
   const { latticeHeights } = await import('../../realmkit/js/nodebuild.js');
   const ground = {
-    heightAt: (x, z) => realm.groundAt(x, z),
+    heightAt: (x, z) => { const g = realm.groundAt(x, z), d = realm.deckAt ? realm.deckAt(x, z) : null; return d !== null && d > g ? d : g; },
     // a batch of the 2 m lattice (exactly the corners groundAt splits into triangles, prefiltered the same way)
-    rows: (x0, z0, s, n, j0, j1) => latticeHeights(realm, x0, z0 + j0 * s, s, n, j1 - j0),
+    // (Realm Kit W3: a bridge deck is part of the drivable ground where it spans a river — realm.deckAt)
+    rows: (x0, z0, s, n, j0, j1) => {
+      const h = latticeHeights(realm, x0, z0 + j0 * s, s, n, j1 - j0);
+      if (realm.deckAt) for (let j = 0; j < j1 - j0; j++) for (let i = 0; i < n; i++) { const d = realm.deckAt(x0 + i * s, z0 + (j0 + j) * s); if (d !== null && d > h[j * n + i]) h[j * n + i] = d; }
+      return h;
+    },
     waterAt: (x, z) => realm.waterAt(x, z),
   };
   // trunks (Tree Kit: they can break) and solid rocks (they never do) as posts

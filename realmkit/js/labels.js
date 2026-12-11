@@ -25,6 +25,7 @@ export const STYLES = Object.freeze({
   river: { font: 'italic 600 12px Georgia, "Times New Roman", serif', ink: '#174a72', halo: 'rgba(230, 244, 250, 0.92)', haloW: 3.5, size: 12 },
   lake: { font: 'italic 600 12px Georgia, "Times New Roman", serif', ink: '#174a72', halo: 'rgba(230, 244, 250, 0.92)', haloW: 3.5, size: 12 },
   place: { font: '600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif', ink: '#3e2c1c', halo: 'rgba(250, 244, 228, 0.93)', haloW: 3.5, size: 11.5 },
+  town: { font: '700 12px system-ui, -apple-system, "Segoe UI", sans-serif', ink: '#4a2c18', halo: 'rgba(250, 244, 228, 0.95)', haloW: 4, size: 12 },
   harbour: { font: '600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif', ink: '#174a72', halo: 'rgba(230, 244, 250, 0.93)', haloW: 3.5, size: 11.5 },
 });
 /** An estimate of a name's width (Node, tests): the page measures with its canvas instead. */
@@ -34,6 +35,9 @@ export function estimateWidth(text, style) {
 }
 
 // signs and names shown only from this close (metres a pixel at most)
+// W3 / S3: towns by their preset (a market town from ~60 m a pixel, a farmstead only close in)
+const TOWN_CLOSE = { 'market-town': 60, 'farming-village': 32, 'frontier-outpost': 26, farmstead: 9 };
+const TOWN_PRIO = { 'market-town': 560, 'farming-village': 470, 'frontier-outpost': 430, farmstead: 250 };
 const CLOSE = { harbour: 26, volcano: 30, summit: 13, waterfall: 9, pass: 9, oasis: 14, saltflat: 18, lake: 40, delta: 22 };
 const PRIO = { land: 1000, river: 700, lake: 600, harbour: 520, volcano: 450, summit: 400, delta: 380, oasis: 360, saltflat: 340, waterfall: 320, pass: 300 };
 
@@ -69,6 +73,8 @@ export function labelItems(realm) {
     } else if (f.kind === 'lake') {
       const area = f.size * 1e4;
       items.push({ id: f.id, kind: 'lake', text: f.name, x: f.x, z: f.z, r: Math.sqrt(area / Math.PI), prio: PRIO.lake + Math.min(99, area / 1e6 * 10), style: 'lake' });
+    } else if (f.kind === 'town') {
+      items.push({ id: f.id, kind: 'town', text: f.name, x: f.x, z: f.z, prio: TOWN_PRIO[f.preset] ?? 250, style: f.preset === 'farmstead' ? 'place' : 'town', marker: true, close: TOWN_CLOSE[f.preset] ?? 9, preset: f.preset });
     } else if (PRIO[f.kind]) {
       items.push({ id: f.id, kind: f.kind, text: f.name, x: f.x, z: f.z, prio: PRIO[f.kind] + Math.min(49, (f.size || 0) / 100), style: f.kind === 'harbour' ? 'harbour' : 'place', marker: true });
     }
@@ -114,7 +120,7 @@ export function placeLabels(items, { size, mpp, measure = estimateWidth, isWater
   const markers = [];
   const mgrid = boxGrid();
   for (const it of order) {
-    if (!it.marker || mpp > (CLOSE[it.kind] ?? 10)) continue;
+    if (!it.marker || mpp > (it.close ?? CLOSE[it.kind] ?? 10)) continue;
     const x = px(it.x), y = px(it.z);
     if (x < MARKER_R || y < MARKER_R || x > W - MARKER_R || y > W - MARKER_R) continue;
     const bb = [x - MARKER_R, y - MARKER_R, x + MARKER_R, y + MARKER_R];
@@ -188,7 +194,7 @@ export function placeLabels(items, { size, mpp, measure = estimateWidth, isWater
       for (const o of mgrid.near(bb)) if (o.id !== it.id && quadsOverlap(q, o.q)) pen += 6;    // over a sign
       const ws = waterShare(q);
       if (it.kind === 'land') { if (ws > 0.34) continue; pen += ws * 6; }
-      else if (it.kind === 'summit' || it.kind === 'pass' || it.kind === 'volcano' || it.kind === 'oasis' || it.kind === 'saltflat') pen += ws * 4;
+      else if (it.kind === 'summit' || it.kind === 'pass' || it.kind === 'volcano' || it.kind === 'oasis' || it.kind === 'saltflat' || it.kind === 'town') pen += ws * 4;
       else if (where === 'inside') pen += (1 - ws) * 6;
       const edge = Math.min(bb[0], bb[1], W - bb[2], W - bb[3]);
       if (edge < 14) pen += 1;

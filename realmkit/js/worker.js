@@ -8,6 +8,7 @@ import { renderMap } from './mapimage.js';
 import { renderTile } from './maptile.js';
 import { plantTile } from './plant.js';
 import { detailTile } from './detail.js';
+import { townPlan, townBatch, townShapes, bridgeParts } from './townbuild.js';
 
 let realm = null;
 self.onmessage = (e) => {
@@ -50,6 +51,15 @@ self.onmessage = (e) => {
       // W4: one piece of the map at the zoom it is shown at (js/maptile.js)
       const t0 = performance.now(), r = renderTile(realm, m.opts);
       self.postMessage({ id: m.id, img: r.img, ms: performance.now() - t0 }, [r.img.buffer]);
+    } else if (m.op === 'townShapes') {
+      // W3 / S3: a town's stand-ins (js/townbuild.js), its layout (kept here), a batch of its parts, a bridge's parts
+      self.postMessage({ id: m.id, shapes: townShapes(realm, m.town) });
+    } else if (m.op === 'townPlan') {
+      self.postMessage({ id: m.id, ...townPlan(realm, m.town, m.quality) });
+    } else if (m.op === 'townBatch') {
+      self.postMessage({ id: m.id, items: townBatch(realm, m.town, m.k, m.quality) });
+    } else if (m.op === 'bridgeParts') {
+      self.postMessage({ id: m.id, ...bridgeParts(realm, m.i, m.quality) });
     } else if (m.op === 'map') {
       const img = renderMap(realm, m.px, m.opts || {});
       self.postMessage({ id: m.id, img }, [img.buffer]);

@@ -1,6 +1,8 @@
 // Realm Kit — the three ways to look at a realm, and the walker.
 //
-//   const ctl = createControls({ THREE, camera, realm, dom })
+//   const ctl = createControls({ THREE, camera, realm, colliders, boxes })
+//     colliders(x, z, r) → [[x, z, radius]] (trunks, rocks); boxes(x, z, r) → [{ x, z, w, d, yaw, y0, y1, r?, under? }]
+//     (W3 / S3: the towns' houses, walls and props, the bridges' parts — the walker steps round them)
 //   ctl.mode                     'fly' (god view) | 'top' (map view from above) | 'walk' (third person)
 //   ctl.setMode(mode, at?)       at = [x, z] for 'walk' (where to put the traveller) or 'fly' / 'top' (where to look)
 //   ctl.update(dt, input)        input from js/input.js: { move: [x, y] (y + = forward), lift (−1..1), look: [dx, dy] px,
@@ -15,8 +17,10 @@
 // Walk: always running (hold Shift to walk); Space jumps; drag or the right stick turns the camera; the wheel zooms.
 const RUN = 8.5, WALK = 3.2, SWIM = 2.6, JUMP = 8.2, GRAVITY = 22, STEP_UP = 0.65;
 
-export function createControls({ THREE, camera, realm, colliders = null }) {
+export function createControls({ THREE, camera, realm, colliders = null, boxes = null }) {
   const ground = (x, z) => realm.groundAt(x, z);
+  // W3: on a bridge the deck is the ground (when the feet are near it, not when swimming under it)
+  const walkGround = (x, z) => { const g = realm.groundAt(x, z), d = realm.deckAt ? realm.deckAt(x, z) : null; return d !== null && d > g && W.y > d - 1.2 ? d : g; };
   const S = realm.size;
   const state = { mode: 'fly' };
   const fly = { yaw: 0, pitch: -0.18 };
@@ -76,9 +80,9 @@ export function createControls({ THREE, camera, realm, colliders = null }) {
     if (inp.zoom) W.camDist = Math.max(2.5, Math.min(40, W.camDist * Math.pow(1.12, inp.zoom)));
     const mx = inp.move[0], my = inp.move[1], ml = Math.min(1, Math.hypot(mx, my));
     // the water here: wading slows, deep water swims
-    const gy = ground(W.x, W.z);
+    const gy = walkGround(W.x, W.z);
     const wy = realm.waterAt(W.x, W.z);
-    const depth = wy !== null ? wy - gy : 0;
+    const depth = wy !== null ? Math.max(0, wy - gy) : 0;
     W.depth = depth;
     W.swim = depth > 1.3 ? 1 : depth > 0.05 ? depth / 1.3 : 0;
     const swimming = W.swim >= 1;
@@ -100,13 +104,25 @@ export function createControls({ THREE, camera, realm, colliders = null }) {
       const dx = nx - tx, dz = nz - tz, d = Math.hypot(dx, dz), need = tr + 0.4;
       if (d < need && d > 1e-4) { nx = tx + dx / d * need; nz = tz + dz / d * need; }
     }
-    const ny = ground(nx, nz);
+    // W3: the towns' buildings and the bridges' parts (boxes turned by yaw; a few are posts): pushed out along the
+    // shallower side; low things (kerbs, steps) are stepped over, parts under a deck are passed when on it
+    if (boxes) for (const b of boxes(nx, nz, 2)) {
+      if (b.under || b.y1 < W.y + STEP_UP || b.y0 > W.y + 1.7) continue;
+      if (b.r) { const dx = nx - b.x, dz = nz - b.z, d = Math.hypot(dx, dz), need = b.r + 0.35; if (d < need && d > 1e-4) { nx = b.x + dx / d * need; nz = b.z + dz / d * need; } continue; }
+      const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = nx - b.x, dz = nz - b.z;
+      const lx = dx * c - dz * s, lz = dx * s + dz * c, hx = b.w / 2 + 0.35, hz = b.d / 2 + 0.35;
+      if (Math.abs(lx) >= hx || Math.abs(lz) >= hz) continue;
+      let ox = lx, oz = lz;
+      if (hx - Math.abs(lx) < hz - Math.abs(lz)) ox = Math.sign(lx || 1) * hx; else oz = Math.sign(lz || 1) * hz;
+      nx = b.x + ox * c + oz * s; nz = b.z - ox * s + oz * c;
+    }
+    const ny = walkGround(nx, nz);
     // too steep to climb (a cliff): stop against it unless in the air above it
     const rise = ny - gy, run = Math.hypot(nx - W.x, nz - W.z);
     if (W.grounded && !swimming && rise > STEP_UP && run > 0 && rise / run > 1.6) { nx = W.x; nz = W.z; W.vx *= 0.2; W.vz *= 0.2; }
     else if (!W.grounded && W.y < ny - 0.2) { nx = W.x; nz = W.z; W.vx = 0; W.vz = 0; }
     W.x = nx; W.z = nz;
-    const g2 = ground(W.x, W.z);
+    const g2 = walkGround(W.x, W.z);
     if (swimming) {
       const sy = wy - 1.3;
       W.y += (sy - W.y) * Math.min(1, 6 * dt); W.vy = 0; W.grounded = false; W.air = false;

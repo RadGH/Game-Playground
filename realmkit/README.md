@@ -12,18 +12,18 @@ superplate ranges tens of km long, huge provinces, few big lakes, boat rivers wi
 waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **the water rebuild W2** (2026-12-10: one water
 surface from the water level — still water drawn by the ground pieces themselves, rivers as ribbons built once, joins by
 construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
-(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
-68 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1); desktop and phone-sized browser checks with 0 console errors.
+75 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1 + 7 W3); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
-`?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
+`?networks=0` (no towns, roads or trails: before / after); `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the lead publishes C1 (cliffs + waterfalls) and the owner looks at cliffs and falls again; the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
-{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
+**Next:** the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
+{ K, iterations }`); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
 
@@ -52,7 +52,7 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
    Space jumps, drag turns the camera, the wheel zooms. Wades in shallow water, swims in deep water, steps round trunks,
    cannot climb a cliff.
 5. **Realm** (M): the side panel — the **Map** (tap to fly there, double-tap to walk there; land names; areas by kind),
-   **Places** (every land, escarpment, summit, pass, waterfall, volcano, oasis, salt flat, lake, canyon, big river and harbour, each with
+   **Places** (every land, escarpment, summit, pass, waterfall, volcano, oasis, salt flat, lake, canyon, big river, harbour and town, each with
    **Fly to** and **Walk**), **New realm** (seed, size, land size, how many mountain ranges between lands), **Look**
    (time of day, haze, quality, frame numbers).
 6. Phone: a stick and buttons (Up / Down when flying, Jump when walking); the panel is a bottom sheet.
@@ -80,6 +80,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 | **Water level W** | `realm.waterLevel()`: per world cell the water surface (sea 0, lakes at their level, rivers where their water covers the cell; NaN dry) — what the water is drawn from (W2, "Water (W2)"). | `realm.js` |
 | **The one height** | `heightAt(x, z, lo)` = Catmull-Rom of G (clamped: no overshoot) + zero-mean detail below the grid (24 m → lo; a dropped octave adds nothing, so far ground sits where near ground does), damped near channels and oases, never digging dry ground under a water level or lifting a lake / sea bed out of it; then the channels cut exactly (bed and banks; the valleys are in G already). Past the edge: the same base formula baked on a 640² grid over 4 × 4 realms. | `shape.js` |
 | **Cover** | `surfaceAt(x, z, h, steep, out)`: the biome (Biome Kit ids + Realm Kit's own) by the province's altitude bands and the climate's height zones, the eight ground layers, rock on steep ground, snow, forest stands, the water surface (lakes and sea from the world grid's own cells). | `surface.js` |
+| **Networks** (W3 / S3) | Towns (House Kit presets) placed by fit and flattened into G; roads by cost A* (grades, switchbacks, crossings, valleys) cut into G as corridors with embankments; trails worn by walkers. Before anything is planted. See "Roads, trails + towns (W3/S3)". | `network.js` |
 | **Places** | Lands (named per province: "The X Range", "X Tableland", "The X Breaks", "The X Dunes"…), escarpments, summits, passes, waterfalls, volcanoes, oases, salt flats, lakes, canyons. Names from Name Forge (display only). | `features.js` |
 
 `generateRealm(brief, seed)` → realm; `realm.data()` → JSON + typed arrays; `realmFromData(data)` → the same realm
@@ -100,6 +101,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 | `realm.L` | the layout: seeds (province, climate, altitude), border pairs, ranges + passes, volcanoes |
 | `realm.water` | rivers (points with surface `y` / width `w` / depth `d` / valley `v` / rapids `r`), reaches (how rivers join, trunk rank), turn-around spots, river lakes, lakes (level, outline), oases, falls, the plan grid |
 | `realm.boatRoutes(boat)` | where a boat can sail: routes, links, turn-around spots, portages, distance from the sea, a path ("Big rivers and boats") |
+| `realm.settlements()`, `realm.roads()`, `realm.trails()`, `realm.bridges()`, `realm.fords()` | W3 / S3: the towns, roads (polylines with heights, classes, flags), trails, every crossing; `realm.deckAt(x, z)`, `realm.netAt(x, z)` ("Roads, trails + towns") |
 | `realm.features` | named places `{ id, kind, x, z, y, size, about, name? }` |
 
 ### Extending it (other games)
@@ -602,6 +604,94 @@ Not done: names curved along rivers (they are straight, set along the river's li
 relief signs (Azgaar-style mountains and trees) — a job for the owner's painting; roads and trails (W3 / S3) and towns
 on the map; contour lines and a paper texture (cheap later in the piece renderer); a real-phone check.
 
+## Roads, trails + towns (W3/S3), 2026-12-10
+
+Owner, 2026-12-10: *"Ideally roads should be laid out similar to rivers, flowing terrain and choke points and besides
+water but only crossing with a bridge when necessary"*; trails *"between biomes that carve through brush and trees, cross
+water at low points"* and reach tiered mountains on foot, usually subtle; *"villages should typically be flattened until
+we add terrain height variation to the city planner kit"* (stepped plateaus are S3b, later); steep cliffs are good (route
+round them or use switchbacks); no black. Plan step 9 (docs/realmkit-research.md §8, §10 step 4).
+
+**One new stage, NETWORKS** (`js/network.js`), at the end of `generateRealm`: after the water is carved and the places
+are found, before anything is planted. It reads the world grid, the rivers and the places, writes the towns and the road
+corridors INTO the world grid, and leaves plain data. The one height (`shape.heightAt`) then reads the plateaus and the
+corridors exactly (`createNetQuery(net).carve`, before the river channels so a ford keeps its bed and a bridge's river is
+never filled), so the drawn ground, the walked ground (`groundAt`), Drive Kit's heightfield, the trees, the grass and
+the map all agree by construction.
+
+| Part | How | Code |
+|---|---|---|
+| **Routing grid** | 64 m cells from the world grid: mean height, steepness (and its neighbours'), sea and lakes, every river rasterised with its width, depth and whether it can be waded; distance to water, to big rivers, to still water. The land a track can reach (16 moves, switchbacks allowed) is flooded into pieces; every piece of 60 km²+ gets towns. | `network.js` |
+| **Towns** | The House Kit presets placed by fit on a 256 m candidate grid: a **market town** by a harbour (S2 boat spots), a big river or a lake; **farming villages** near water on open land (an oasis counts in the desert); **frontier outposts** within ~3 km of a pass; **farmsteads** 1–5 km round the villages. A site must be dry, clear of rivers and cliffs, flat inside its radius (range ≤ 8–16 m by kind) and gentle in its 80 m blend ring (off the plateau by at most half that range at the edge, then 1 : 6). Then FLATTENED in the world grid: a plateau at the site's mean height, a smoothstep ring out to the ground. Turned so the main street points at the nearest town; its gates are the preset's road ends on its bounds. Counts by land: a market town per ~240 km², a village per ~110, an outpost per ~300 (≤ passes), a farmstead per ~45. Named by Name Forge in the land's language ("Fort X" for an outpost, "X Farm"). | `network.js`, `features.js` |
+| **Roads** | Galin-style cost A* on the routing grid, 16 moves: the cost of a step grows with its grade (steeply past ¾ of the class's limit), with a rough side slope, and is closed past a hard limit — beyond which a step can still be climbed by **switchbacks** (the line grows by grade ÷ limit, plus the hairpins' price) up to 22 % (highway), 38 % (road), 45 % (track); sea and lakes closed (and their shores dearer); a river costs one crossing (a ford where shallow and narrow enough for the class, else a bridge priced by width, closed over 160–220 m); running along a river costs six times; valleys beside water 14 % cheaper; an existing road at 45 % (so later roads join it). Hierarchical: **highways** between market towns, **roads** along a relative-neighbourhood graph of the towns (+ joins between what is left apart), **tracks** from each farmstead to the nearest road. The paths' edges are merged into one graph and walked into polylines between junctions; a road may run on THROUGH a town (in at one gate, along its main street, out at another). | `network.js` |
+| **Profiles** | Each line smoothed (Chaikin), resampled every 10 m, then: where the ground climbs faster than the class's grade over ~80 m, that stretch is relaid as a **zigzag** (legs ≥ 32 m apart, as wide as the climb needs, hairpins rounded at the corners); the **crossings** found along it (runs of river water): a ford, or a bridge whose kind Net Kit's `chooseCrossing` picks from the span, depth, bank height, class and the nearest town's culture (House Kit's 11 bridge kinds), the deck pinned over the water with the kind's clearance; then the profile: the ground smoothed along the way (80 / 60 / 40 m), kept 0.6 m over any still water and 0.35 m over a river's water beside it, the town's level inside a town, relaxed and clamped to the grade both ways (60 rounds). A fill over ~10 m becomes a **dry viaduct** (or a timber trestle near a timber town, ≤ 60 m) instead of an embankment. | `network.js` |
+| **Into the ground** | The world grid: every cell within the road's half-width + a cell takes the profile, an embankment 1 : 1.5 out to the ground (3–30 m), the strongest road per cell, the river banks left alone. The one height: the same corridor exact (flat across, embankments), trails a gentle pull (60 %, 1.5 m shoulder, near detail only), towns their level. | `network.js` `createNetQuery`, `shape.js` |
+| **Trails** | Helbing's active walkers: places people go (town gates, passes, summits, the tops of escarpments, lakes, falls, oases, biome borders), trips between pairs weighted size × size ÷ distance (each place's best trip + the heaviest, ~40–70), within the land a walker can cross; three rounds, each step cheaper where earlier walkers wore the ground (×1 / (1 + 0.4 × wear), down to 0.3), the wear fading between rounds; roads cheap to share. The last round's edges worn twice or more are **trails** (2 m), once **footpaths** (1.3 m). Rivers waded where ≤ 1.1 m deep (fords), stepping stones or a footbridge over a narrow deep one, a road's bridge otherwise. Switchbacks up steep slopes (legs ≥ 12 m apart), and a check on the drawn ground: where a trail would climb a face over ~48° (a cliff band the routing grid could not see), those cells close to walkers and the trips through them walk again (up to three times). | `network.js` |
+| **Drawn** | Roads and trails painted **per pixel** in the ground shader from their own segments (a 32 m cell index → segment list textures; antialiased by the pixel's footprint, a road thinner than a pixel fades by its share): packed-earth browns in the dirt picture's grain, lighter where wheels wear the middle, trails darker with a wandering edge — no black. Towns: the real House Kit settlement within ~1.6 km (1.1 km Low), laid out in a worker and fetched in batches from that one worker (a market town is ~1.7 MB of parts; one message decoded in ~21 ms), put together 2.5 ms a frame and handed to the picture one 64 m chunk a frame; far: a box + roof block per house in its colours, every town in two instanced draws, hazed like the ground. Bridges: their House Kit bridge within ~3.5 km, the same way. No trees on a road (+4 m), a trail (+1.5 m) or in a town; no shrubs, grass, rocks or props there either. | `groundmat.js`, `towns3d.js`, `townbuild.js`, `surface.js`, `plant.js`, `detail.js` |
+| **Walked** | The walker stands on a bridge's deck when its feet are near it (`realm.deckAt`), steps round the towns' houses, walls and props and the bridges' parts (House Kit collider boxes, turned); Drive Kit's heightfield takes the decks too (`drivekit/js/realm-drive.js`). | `controls.js`, `drivekit/js/realm-drive.js` |
+| **Map** | Roads as cased lines of constant screen width by class (tracks from ~45 m a pixel), trails dashed (footpaths close in), bridges as decks, the towns' houses from above close in (their footprints in roof colours); a house sign and the name through the label placer (a market town from ~60 m a pixel, a village ~32, an outpost ~26, a farmstead ~9). The Places list has **Towns** (fly to / walk). | `mapview.js`, `labels.js`, `page.js` |
+
+### For games
+
+```js
+realm.settlements()  // [{ id, preset, x, z, yaw, level, R, B, culture, pop, gates: [{ x, z, ox, oz }] }]
+                     //   the House Kit preset's own frame turned by yaw (townToWorld / worldToTown in js/network.js);
+                     //   js/townbuild.js townPlan / townShapes lay it out with the House Kit (planSettlement, seed townSeed(realm, town))
+realm.roads()        // [{ id, tier: highway | road | track, width, pts: [x, z, y, flag, …], crossings: [ids], town? }]
+realm.trails()       // [{ id, tier: trail | footpath, width, wear, pts: [x, z, y, flag, …] }]   flag 0 ground, 1 deck, 2 ford
+realm.bridges()      // [{ id, road | trail, tier, kind, dry?, reasons, at, span, width, depth, surface, culture, spec }]
+                     //   spec = a House Kit bridge description (hk.build({ bridges: [spec] }))
+realm.fords()        // [{ id, road | trail, tier, at, width, depth, surface }]
+realm.deckAt(x, z)   // a deck's walked height or null;  realm.netAt(x, z) → { road, roadTier, trail, town }
+```
+`brief.networks = false` makes a realm with none (the page: `?networks=0`, for before / after).
+
+Numbers (2026-12-10, this PC):
+
+| | |
+|---|---|
+| seed 1, 32 km, Node, 1024² grid (the tests) | 19 towns (1 market town, 2 frontier outposts, 5 farming villages, 11 farmsteads; a second market town found no fit), 56 roads 68.6 km (19 road, 37 track), 61 trails 70.1 km, 19 bridges (6 wood, 3 long trestle, 2 covered, 5 dry viaducts, 3 trestles), 10 fords, one network of all the towns; stage 1.8 s (grid 0.09, towns 0.18, roads 0.58, profiles 0.16, trails 0.72, carve 0.02 s); 340 kB of JSON with the realm |
+| seed 1, the page's 2048² grid | 12 towns (1 / 1 / 3 / 7), 33 km of roads, 78 km of trails, 16 bridges, 7 fords; stage 1.1–1.2 s in the page's worker (Node 1.2 s) |
+| seeds 2 / 3 / 7 (1024²) | 22 / 20 / 19 towns, 108 / 115 / 50 km of roads (seeds 2 and 3 with highways: 3 and 2 market towns), 83 / 81 / 119 km of trails, 51 / 17 / 15 bridges, 20 / 5 / 13 fords; stage 3.7 / 1.2 / 2.4 s |
+| grades (profile, 10 m steps) | highway ≤ 0.081 (limit 0.08), road ≤ 0.121 (0.12), track ≤ 0.162 (0.16) on every seed; trails ≤ 45° on 99.9 % of their steps (seed 1: 5 of 7,074 steeper, worst 1.10; seed 7's worst 1.46 — the walker climbs to 1.6) |
+| cut / fill | fills over ~10 m become viaducts (fill ≤ 10–20 m); cuttings deeper than 20 m 0 / 1.9 / 2.1 / 0.6 % of road length (seeds 7 / 1 / 2 / 3), deepest 17–115 m (Known) |
+| towns | flat within 0.3 m at their level (tested), the blend ring no steeper than the land round it; trees, shrubs, grass, rocks none on roads (+2–4 m), trails or in towns |
+| page ready, seed 1, first visit / again (before = `?networks=0`, same build) | desktop 21.5 / 7.7 → **22.6 / 8.1 s**; phone-sized (1024²) 12.7 / – → **14.3 / 6.0 s**; main heap 303 → 332 MB desktop, 220 → 215 MB phone |
+| frames | the towns' own work ≤ 8 ms a frame desktop (worst slice; 2.5 ms budget), ≤ 15.5 ms phone-sized at 4× slower (`tools/w3-approach.mjs`: flying in to a market town over 25 s); `tools/flight.mjs` 0 frames with missing ground (desktop 1 over 50 ms, worst 133 ms as before; phone ×4 2, worst 200 ms as before); frame medians unchanged (16.7 ms at vsync in every W3 shot) |
+| console errors | 0 (every run, desktop and phone-sized) |
+
+Checks: `node --test realmkit/tests/w3.test.mjs` — 7 (seed 1 at 1024², ~20 s): every town on the road network (a town's
+gates joined; at most one network per piece of land; no town alone); highway / road / track never over their grade, the
+walked ground on the road's profile (< 15 cm, 99 %), trails ≤ 45° on 99.5 % of their length and never over 1.5; no road
+or trail in a lake or the sea, a river crossed only by a bridge or a ford, every bridge over water with dry ends and its
+deck over the water (dry viaducts over gullies), fords ≤ 1.1 m; no tree on a road (2 m), a trail or in a town, a road
+bare of grass; every town flat within 0.3 m at its level, its blend ring no steeper than the land round it, the House Kit
+lays out every preset inside its plateau, a bridge built from House Kit parts; trails reach passes (≥ 40 %), ford
+rivers, take only light bridges, both trails and footpaths; the networks survive the data round trip, the same seed
+gives the same networks, `networks: false` gives none.
+Pictures: `node realmkit/tools/w3-shots.mjs` (`PHONE=1`, `SEED`, `SIZE`, `ONLY`, `QUERY`) — a town on foot, from ~3.4 km and from
+above, a road toward a pass, the longest bridge, a ford, a trail in a wood, a trail near an escarpment, the map close
+on a town, at ~18 m a pixel and whole → `test-results/realmkit/w3/` (+ `*-numbers.json`, `sheet-desk.jpg`, `sheet-phone.jpg`), copies in
+`shots/w3/`. `node realmkit/tools/w3-approach.mjs` (`PHONE=1`, `THROTTLE=4`) — frames flying in to a town while it is built.
+
+Not done / left:
+- **Tunnels**: a road between two pinned bridge decks that must cross a ridge with no room for switchbacks cuts
+  through it (0–2 % of road length deeper than 20 m; seed 2's worst 115 m). Galin's tunnels for high classes, or a
+  re-route when a cutting would pass ~20 m, are the next step.
+- **Drive Kit and houses**: vehicles feel roads and bridge decks but do not collide with the towns' houses (the walker
+  does); House Kit boxes as Drive Kit posts / walls is its own small job.
+- **Towns at night**: no window lights or town glow yet (Planet Kit's `townLights` could be ported); far stand-ins are
+  plain blocks + roofs.
+- **Terraced towns (S3b)**: towns are flattened plateaus; stepped plateaus with retaining walls wait for the city
+  planner's terrain heights.
+- **Passes**: trails reach fewer than half of the passes (seed 1: 5 of 12 within 1 km); the rest stand in ground the walkers
+  cannot cross (a separate piece of land, or cliff bands all round).
+- **Highways**: only between two market towns, so a realm with one (seed 1) has none.
+- **House Kit streets on the map**: the map shows the towns' house footprints close in, not their streets.
+- **Curvature in the routing**: Galin's curvature limit is not in the search state (64 m cells, 16 moves); lines are
+  smoothed afterwards, and hairpins only appear in switchbacks.
+- **A real-phone check**.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -630,6 +720,7 @@ on the map; contour lines and a paper texture (cheap later in the piece renderer
 
 ## Tools and tests
 
+- `node --test realmkit/tests/w3.test.mjs` — 7 checks (W3 / S3, "Roads, trails + towns"), ~20 s; `node realmkit/tools/w3-shots.mjs`, `node realmkit/tools/w3-approach.mjs`.
 - `node --test realmkit/tests/w1b.test.mjs` — 5 checks (W1b, see "World-first tuning"): six default worlds mostly land with a
   coast and ≤ 15 islets (no rolled archipelago; one by name is mostly sea); few big lakes (seed 1: 3–14, ≤ 3 under
   0.5 km², none over 75 km²); seed 1 a range 20 km+ long with peaks 2.5 km+ above the tree line, passes, 15%+ open flat
@@ -786,8 +877,17 @@ on the map; contour lines and a paper texture (cheap later in the piece renderer
 | `js/maptile.js`, `js/labels.js`, `js/mapview.js` | W4 maps: one piece of the map at any zoom (pure); the name placer (pure); the full map, region map, minimap and the panel's map on the page |
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 | `tests/c1.test.mjs`, `tools/c1-shots.mjs`, `tools/c1-sheet.mjs` | C1: cliffs + plunge pools checked; before / after pictures and sheets |
+| `js/network.js` | W3 / S3: the NETWORKS stage (towns by fit, roads, trails, crossings, flattening) and `createNetQuery` (the one height, cover, decks, paint segments) |
+| `js/townbuild.js`, `js/towns3d.js` | the towns and bridges laid out in the workers (House Kit) and drawn (near pieces a few ms a frame, far blocks) |
 
 ## History
+
+- **W3 + S3 roads, trails + towns (2026-12-10, Claude helper)** — the NETWORKS stage (`js/network.js`): House Kit
+  settlement presets placed by fit and flattened into the world grid, Galin-style roads (grades per class, switchbacks,
+  Net Kit crossing kinds, dry viaducts, valleys beside water) cut in as corridors, Helbing walker trails (wear, fords,
+  switchbacks, re-walked round cliff bands); per-pixel road / trail paint, House Kit towns near + blocks far
+  (`js/towns3d.js`, `js/townbuild.js`), bridges, decks and house colliders for the walker, decks for Drive Kit; roads,
+  trails, towns on the map and in Places; tests/w3.test.mjs (7), tools/w3-shots.mjs, tools/w3-approach.mjs.
 
 - **C1 cliffs + waterfalls (2026-12-10, Claude helper)** — cliffs re-shaped below the grid from the grid itself (talus
   apron, straight face, rounded lip; steps only), ribs on faces in the height, strata in the cliff profile, rock edges

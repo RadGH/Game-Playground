@@ -4,6 +4,8 @@
 //   await view.setPlan(plan, purposes)   builds every level from the plan's grid (walls only where floor meets rock)
 //   view.setLevel(n | 'all')  view.setCutaway(bool)  view.setLighting('torch' | 'day')  view.setLayers({ monsters, … })
 //   view.focus(roomId)  view.frameAll()  view.render(session?)  view.stats  view.dispose()
+//   view.startWalk(roomId?)  view.stopWalk()  view.walking()  view.walker()  view.walkTo(x, z)  view.walkInput(inp)
+//     free walk (js/freewalk.js): a Tabard traveller on Oathwild's walk grid, a third-person camera kept out of the rock
 //
 // Look: the House Kit's painted atlas for stone, plank, iron and cloth (walls, floors, columns, doors, furniture,
 // chests), Biome Kit rocks, bones, crystals and fungus, Tree Kit trees outdoors. Light: every torch, brazier, candle,
@@ -18,6 +20,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TILE, regionMap, heightAt, tileOf } from './grid.js';
 import { buildDungeonScene, tickFluids } from './scene3d.js';
 import { createMonsterModels } from './monsters3d.js';
+import { createFreeWalk } from './freewalk.js';
 
 const ROLE_COLOR = { boss: '#ff4d5e', leader: '#ff9a3c', brute: '#e8664a', melee: '#e65a5a', ranged: '#f2c94c', caster: '#b67cff', skirmisher: '#5fd0c0', minion: '#c9a0a0' };
 export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium' } = {}) {
@@ -45,7 +48,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   scene.add(world);
   let plan = null, levelGroups = new Map(), disposables = [], markers = new Map(), flames = null, glows = null;
   let lightList = [], level = 'all', cutaway = true, lighting = 'torch', layers = { monsters: true, traps: true, events: true, objectives: true };
-  let anim = null, poolTimer = 0, hero = null;
+  let anim = null, poolTimer = 0, hero = null, freeWalk = null, walkInp = {}, walkSaved = null;
   const stats = { triangles: 0, meshes: 0, props: 0, lights: 0, buildMs: 0 };
 
   // ------------------------------------------------------------ monsters: Oathwild's own models (js/monsters3d.js), a few at a time
@@ -197,6 +200,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   // ------------------------------------------------------------ state
   function clear() {
     anim = null;
+    if (freeWalk) { endWalk(); freeWalk.dispose(); freeWalk = null; }
     for (const d of disposables) d.dispose?.();
     disposables = [];
     scene3d?.dispose(); scene3d = null;
@@ -273,6 +277,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   function focus(roomId) {
     const room = plan?.grid?.rooms.find(r => r.id === roomId);
     if (!room) return;
+    if (freeWalk?.active) { const h = room.heart ?? [(room.rect[0] + room.rect[2]) / 2, (room.rect[1] + room.rect[3]) / 2]; freeWalk.walkTo(h[0], h[1]); return; }
     const [x0, z0, x1, z1] = room.rect;
     const target = new THREE.Vector3(room.heart?.[0] ?? (x0 + x1) / 2, room.y, room.heart?.[1] ?? (z0 + z1) / 2);
     flyTo(target, Math.max(x1 - x0, z1 - z0) * 1.05 + 12, false);
@@ -312,7 +317,8 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
       camera.position.lerpVectors(anim.fromPos, anim.toPos, k);
       if (anim.t >= 1) anim = null;
     }
-    controls.update();
+    if (freeWalk?.active) { freeWalk.update(dt, walkInp); walkInp = {}; }
+    else controls.update();
     tickFluids(time);
     // flicker: one colour write per flame, hidden ones go black (never removed: rule 29)
     for (const points of [flames, glows]) {
@@ -332,7 +338,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     poolTimer -= dt;
     if (poolTimer <= 0 && lightList.length) {
       poolTimer = 0.25;
-      near.copy(controls.target);
+      if (freeWalk?.active) near.set(...freeWalk.state.at); else near.copy(controls.target);
       const candidates = lightList.filter(l => level === 'all' || Math.abs(l.at[1] - (plan.grid.levels.find(L => L.n === Number(level))?.y ?? l.at[1])) < 6)
         .map(l => ({ l, d: Math.hypot(l.at[0] - near.x, l.at[2] - near.z) })).sort((a, b) => a.d - b.d).slice(0, pool.length);
       pool.forEach((light, i) => {
@@ -355,8 +361,39 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     renderer.render(scene, camera);
   }
 
+  // ------------------------------------------------------------ free walk
+  async function startWalk(roomId = null) {
+    if (!plan?.grid || !scene3d) return false;
+    freeWalk ??= createFreeWalk({ THREE, scene, camera, renderer, plan, scene3d });
+    // walking wants the whole dungeon: every floor shown, walls to full height, eyes-close near plane
+    walkSaved = { level, cutaway, near: camera.near, layers: { ...layers } };
+    // (the floor rings that mark things for the top-down review would only clutter the view at eye height)
+    level = 'all'; cutaway = false; Object.assign(layers, { traps: false, events: false, objectives: false }); applyLevel();
+    camera.near = 0.08; camera.updateProjectionMatrix();
+    controls.enabled = false; anim = null;
+    const room = roomId && plan.grid.rooms.find(r => r.id === roomId);
+    const heart = room && (room.heart ?? [(room.rect[0] + room.rect[2]) / 2, (room.rect[1] + room.rect[3]) / 2]);
+    await freeWalk.start(heart ? heart[0] : null, heart ? heart[1] : null);
+    return true;
+  }
+  function endWalk() {
+    if (!freeWalk?.active) return;
+    freeWalk.stop();
+    controls.enabled = true;
+    if (walkSaved) { level = walkSaved.level; cutaway = walkSaved.cutaway; Object.assign(layers, walkSaved.layers); camera.near = walkSaved.near; camera.updateProjectionMatrix(); applyLevel(); walkSaved = null; }
+    // the orbit view picks up where the walker stood
+    const at = freeWalk.state.at;
+    controls.target.set(at[0], at[1] + 1, at[2]);
+    controls.update();
+  }
+
   return {
     setPlan, render, focus, frameAll, stats, controls, camera,
+    startWalk, stopWalk: endWalk,
+    walking: () => !!freeWalk?.active,
+    walker: () => (freeWalk?.active ? freeWalk.state : null),
+    walkTo(x, z) { freeWalk?.walkTo(x, z); },
+    walkInput(inp) { walkInp = inp; },
     setLevel(value) { level = value; applyLevel(); frameAll(); },
     setCutaway(value) { cutaway = value; applyLevel(); },
     setLighting(value) { lighting = value; applyLighting(); poolTimer = 0; },

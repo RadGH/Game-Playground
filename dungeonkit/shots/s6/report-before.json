@@ -1,0 +1,14 @@
+{
+ "desktop": {
+  "glowFrame": {
+   "median": 16.7,
+   "p95": 16.7
+  }
+ },
+ "phone": {
+  "glowFrame": {
+   "median": 16.7,
+   "p95": 16.8
+  }
+ }
+}

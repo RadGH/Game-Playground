@@ -1,12 +1,12 @@
 # Dungeon Kit
 
-**Status** — Round 3 (2026-12-04, K1 + K4): **Oathwild's first kit dungeon is the Glowroot Caverns** (levels 5-7 there, its section in prototypes/oathwild/README.md), and the kit has a **painted look**: one painted material atlas (16 cells, FLUX dev on fal.ai, US$0.63) on the stone and on 60 chunky pieces built clean in Blender (furniture, chests by tier, loot, levers, bars, portcullises, hidden-door slabs, braziers, altars, sarcophagi, bookshelves, bones, every trap's tell, the Vale's cave mouth); the review page shows **Oathwild's own monster models** in place of floor rings; one shared builder (`js/scene3d.js`) draws the review page and the game. Round 2 (2026-12-01, Claude): a real dungeon-building kit. Three themed dungeons (The Sunken Keep, Glowroot Caverns, Ashfang's Lair) are laid out on a tile grid in exactly the shape Oathwild's walk grid reads, then dressed room by room: purpose, name, monster packs with roles and levels, patrols, ambushes, a boss with fight anchors, loot with tiers, traps with visible tells, pits, lights, 150–300 props, secrets and a barred shortcut. Oathwild's own Catacombs are dressed by the same pass. Eight checks run on every build. Blackpine Camp (Codex's outdoor route) still works as before.
+**Status** — S6 (2026-12-11): **fungus and crystals glow in the dark** (painted cavern colours, glowing gills and crystal cores, the baked fire on them — dungeon-side materials, the Biome Kit itself unchanged; Oathwild's Glowroot gets them through the shared builder); a **fourth theme, Hoarfrost Barrow** (dressed barrow halls over ice caves, ice-blue crystals, frost goblins, rime spirits and a troll chieftain); **free walk** on the review page (a Tabard traveller on Oathwild's walk grid, keys + mouse, touch stick, controller; levers, keys, bars and hidden doors work). Round 3 (2026-12-04, K1 + K4): **Oathwild's first kit dungeon is the Glowroot Caverns** (levels 5-7 there, its section in prototypes/oathwild/README.md), and the kit has a **painted look**: one painted material atlas (16 cells, FLUX dev on fal.ai, US$0.63) on the stone and on 60 chunky pieces built clean in Blender (furniture, chests by tier, loot, levers, bars, portcullises, hidden-door slabs, braziers, altars, sarcophagi, bookshelves, bones, every trap's tell, the Vale's cave mouth); the review page shows **Oathwild's own monster models** in place of floor rings; one shared builder (`js/scene3d.js`) draws the review page and the game. Round 2 (2026-12-01, Claude): a real dungeon-building kit. Three themed dungeons (The Sunken Keep, Glowroot Caverns, Ashfang's Lair) are laid out on a tile grid in exactly the shape Oathwild's walk grid reads, then dressed room by room: purpose, name, monster packs with roles and levels, patrols, ambushes, a boss with fight anchors, loot with tiers, traps with visible tells, pits, lights, 150–300 props, secrets and a barred shortcut. Oathwild's own Catacombs are dressed by the same pass. Eight checks run on every build. Blackpine Camp (Codex's outdoor route) still works as before.
 
-**Play** — `http://localhost:8401/dungeonkit/` on this PC (`http://192.168.1.111:8401/dungeonkit/` on the LAN). Pick a dungeon and a seed, switch between **3D view** and **Plan**, tap a room (in either view or the Rooms list) to see what it holds. Deep links: `?site=ashfang-lair&seed=7&view=plan&room=wyrm-bed`.
+**Play** — `http://localhost:8401/dungeonkit/` on this PC (`http://192.168.1.111:8401/dungeonkit/` on the LAN). Pick a dungeon and a seed, switch between **3D view** and **Plan**, tap a room (in either view or the Rooms list) to see what it holds. **Walk** (over the 3D view) puts you on foot — in the selected room, else at the entrance; a room tap while walking takes you there. Deep links: `?site=ashfang-lair&seed=7&view=plan&room=wyrm-bed`, `?site=hoarfrost-barrow&seed=3`.
 
-**Next** — A second Oathwild kit dungeon (the Sunken Keep fits after the Catacombs: levels 7-9 once Oathwild's cap rises); paint the Biome Kit's fungus and crystals to match (they read flat and pale in the dark); a real-phone frame check inside the caverns.
+**Next** — A second Oathwild kit dungeon (the Sunken Keep fits after the Catacombs: levels 7-9 once Oathwild's cap rises; the Hoarfrost Barrow suits a later snowy region at 6-10); a real-phone frame check inside the caverns (and while free walking); monsters that move in free walk (they stand in their idle poses today).
 
-**Parked** — Free walking in this review page (the route walk is guided), a layout editor, multiplayer sync, sky and space art sets.
+**Parked** — A layout editor, multiplayer sync, sky and space art sets, fights in free walk (it is a walk-through, not a game).
 
 ## What a plan holds
 
@@ -81,6 +81,45 @@ Oathwild compiles every new material behind its loading screen (`view.warm`, the
 - **Plan** — room colours by purpose, walls, ramps hatched, pits coloured by fluid, gates red, secret doors violet, the main route dashed; legend chips toggle each layer and show counts. Drag to pan, wheel or pinch to zoom, tap a room.
 - **Side panel** — totals, the difficulty curve along the main route, the eight checks, rooms by floor, the selected room (who lives there with roles and levels, loot tiers, traps with their tells, boss anchors, objectives, dressing tally), and **Walk the route** (Codex's guided session: objectives, gates, platforms, the boss duel).
 
+## Fungus and crystals in the dark (S6, 2026-12-11)
+
+The Biome Kit draws mushrooms and crystals for daylight; underground they read flat and pale. `js/glowpaint.js` repaints them **only in the dungeon** (the swap happens on the dungeon's own copy of each instanced mesh after `buildProps`; the Biome Kit's geometry, materials and other users are untouched):
+
+| | What it does |
+|---|---|
+| Parts | Each corner of a piece is sorted once: crystal or its stone base (crystal colours are blue-heavy, the base near grey), stem, cap, gill / underside (anything glowing or facing down). |
+| Painted colour | Every piece takes a cavern palette from its spot (`PALETTES`: dark → light → glow; dark colours stay colours — deep teal, violet, indigo, never black). Caps shade darker at the rim, stems from a slate foot to a pale top, crystals from a deep base to a bright tip; a fixed painted key light gives facets and caps a lit and a shaded side; the painted atlas lies over them as grain (crystal cell on crystals, rock on their base, a soft cell on fungus). |
+| Glow | Gills and undersides glow in the piece's light colour (glowcaps' own glow parts the most), crystals glow from inside (brighter toward the tips, a slow pulse), a rim of light on every silhouette. |
+| Baked light | The dungeon's fire baked per instance (as the painted pieces), shaped by the same painted form. |
+| Per theme | `style.glow` in a brief overrides the palettes (`{ fungus, glowcap, crystal }`): the Hoarfrost Barrow's crystals are ice-blue. |
+| Cost | Two materials (fungus, crystal) sharing ONE shader program; still one draw per kind × look; nothing per frame but the pulse uniform. |
+
+Before / after: `shots/s6/before-*-glow-*.png` vs `after-*-glow-*.png` (Glowroot seed 4: the fungus grove, the crystal grotto, a corridor glowcap; desktop + phone).
+
+## The fourth theme: Hoarfrost Barrow (S6)
+
+`data/themes/hoarfrost-barrow.json` — a chieftains' mound under the snow. **The Mound Halls** (level 6): built rooms in dressed stone — the barrow door, a guardroom, the Cairn Hall (new purpose **barrow**: aisles of columns, sarcophagi, statues, urns), a crypt, an ossuary, a grave shrine, a storeroom; skeletons, barrow ghouls, crypt zombies, frost goblins grave-robbing, a Tomb Guard leading. **The Frozen Deep** (level 8): raw ice caves (new purpose **icefall**: great crystals, stalagmites, crystal light), a still lake, a goblin dig that holds the lever, a bat roost, a sealed barrow behind a secret door with the hoard; frost goblins, rime spirits, rime wolves, rime trolls, and the boss **Kalgrim of the Cold Cairn** (the `rime-king` variant, level 10) in the Crowned Cave with an entry seal, adds, a second phase and a collapse. Monster ids are Oathwild's own or named recolour variants (`model-library/data/recolours.json`; a test checks every theme's roster against both).
+
+Style options added for it (any theme may use them): `caveWall`, `caveWallTint`, `caveFloor`, `caveFloorTint` (natural caves in a built dungeon wear rough rock while the halls keep dressed stone) and `glow` (above).
+
+Dressing fix found by it: a chest, urn or hoard could wall off one placed before it (two sarcophagi and a column sealed a corner chest on the barrow's seed 1). Now a new container must be reachable from a door once it stands and must not cut off an older one (`dress.js`, sampled the way the validator samples). Over 30 seeds per theme the validator failures went from 5 to 1 (the remaining one is listed under Known); the three older themes' plans for the test seeds are unchanged.
+
+## Free walk (S6)
+
+**Walk** over the 3D view: a Tabard traveller (Planet Kit's `createHero`: the look made in the Tabard dressing room, else a Trailwarden explorer; a capsule stands in for the second it loads) walks the dungeon, carrying a lantern (one light, made once).
+
+| | |
+|---|---|
+| Feet | Oathwild's own walk grid (`createWalk(plan.grid)` from `prototypes/oathwild/js/world/dungeon/walk.js`): walls, pits, columns, every solid prop, ramps (height from the grid), shut gates and hidden doors — exactly what a hero meets in the game. |
+| Camera | Third person on a boom; Oathwild's `cameraBoom` shortens it before it would enter rock, a column or a shut gate and it eases back out (never pops); the body hides when the camera is squeezed against it. **View** (V / Y) switches to eye height. Walls go to full height and the floor rings hide while walking; every floor shows. |
+| Use | E / A / the **Use** button: pull a lever (its gate rises), lift a bar from its side, take a key then unlock its door, search a hidden door. A line over the view says what Use does here (or why a gate is shut). |
+| Keys + mouse | W A S D / arrows walk, Shift runs, drag the view to look (no pointer lock: it shows a browser banner), Esc stops. |
+| Touch | The UI Kit stick (left) and Use / Run / View buttons (right); drag elsewhere on the view to look. |
+| Controller | Left stick walks, right stick looks, X (or the left stick click) runs, A uses, Y switches the camera, B stops. When not walking, the controller moves through the page's buttons (UI Kit `createPadNav`). |
+| Hint line | Under the view, in the words of the device in hand (keys / touch / controller). |
+
+Files: `js/freewalk.js` (walker, camera, use), `js/walkinput.js` (keys, mouse, touch, pad), `js/view3d.js` `startWalk / stopWalk / walking / walker / walkTo / walkInput`.
+
 ## Files
 
 | File | What it does |
@@ -93,22 +132,28 @@ Oathwild compiles every new material behind its loading screen (`view.warm`, the
 | `js/grid.js` | Tile helpers shared by all of the above (seeded random, noise, pass map, flood, lanes, `rampY`). |
 | `js/catacombs.js` | Oathwild's Catacombs as a kit plan: its own grid and encounters, the kit's dressing on top. |
 | `js/props.js` | Furniture, loot, torches and mechanisms as House Kit parts. |
+| `js/glowpaint.js` | S6: fungus and crystals repainted for the dark (palettes, glow, baked light). |
+| `js/freewalk.js`, `js/walkinput.js` | S6: free walk on the review page and its controls. |
 | `js/view3d.js`, `js/planview.js`, `js/page.js` | The review page. `js/view.js` + `js/session.js` are Codex's schematic route view and guided session (Blackpine). |
 | `data/purposes.json` | Room purposes, the dressing catalog, loot, traps and light kinds. |
-| `data/themes/*.json` | The three theme briefs. `data/bandit-camp.json` is Blackpine. |
+| `data/themes/*.json` | The four theme briefs (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Hoarfrost Barrow). `data/bandit-camp.json` is Blackpine. |
 
 ## Tests
 
-- `node --test dungeonkit/tests/` — 13 checks: every theme × 5 seeds builds, repeats exactly and passes every check; rooms populated (unique names, no two rooms dressed alike, roles, tiers, tells, ≈ a dozen props a room, a secret and a barred shortcut each); the lair's outdoor approach, cave, barred shortcut, lava arena and all seven event kinds; **Oathwild's `createWalk` consumes each grid** (fits, ramps, gates, props, walking to a door); the route session clears each theme on foot; the validator catches a dark room, a buried chest, a door to nowhere, a weak boss, a level dip and a jump-only boss; export round-trips; the dressed Catacombs keep the game's encounters; plus Codex's Blackpine / Catacombs route tests.
+- `node --test "dungeonkit/tests/*.test.mjs"` — 15 checks (S6: the fourth theme in every theme test, the barrow's own check, every roster id against Oathwild's monsters + recolour variants): every theme × 5 seeds builds, repeats exactly and passes every check; rooms populated (unique names, no two rooms dressed alike, roles, tiers, tells, ≈ a dozen props a room, a secret and a barred shortcut each); the lair's outdoor approach, cave, barred shortcut, lava arena and all seven event kinds; **Oathwild's `createWalk` consumes each grid** (fits, ramps, gates, props, walking to a door); the route session clears each theme on foot; the validator catches a dark room, a buried chest, a door to nowhere, a weak boss, a level dip and a jump-only boss; export round-trips; the dressed Catacombs keep the game's encounters; plus Codex's Blackpine / Catacombs route tests.
 - `node dungeonkit/tests/qa-props.mjs` — every painted piece passes Tabard's mesh rules (0 faults on all 65). `node dungeonkit/tests/k4-shots.mjs` — the painted look and the monster models on desktop + phone, close-ups in `shots/k4/`, 0 errors.
+- `node dungeonkit/tests/s6-shots.mjs [--part glow,theme,walk] [--tag before|after]` — S6 in a browser, desktop + phone: the glow close-ups, the barrow (8 checks, 3D + plan), free walk (moves with keys / the touch stick, stays on the grid, camera clear after walking into a wall, the lever opens its gate, leaving), frame times, no sideways scroll, 0 errors. Pictures + `report-<tag>.json` in `shots/s6/`.
 - `npx playwright test dungeonkit/tests/review.spec.js` — every theme + the Catacombs on desktop (1366×860) and phone (390×844): builds, 8 checks pass, the boss room card, 3D and plan screenshots, no sideways scroll, zero errors; legend layers, floor picker, a tap on the plan, export; Blackpine walked end to end on a phone. Screenshots: `test-results/dungeonkit/`.
 
 ## Known
 
 - (Fixed 2026-12-04, K1: Oathwild's `planDungeon` snaps entrances and exits with `walk.standAt` — the Catacombs pass at seed 1; the four missing monster ids are in `data/monsters.json`.)
+- Ashfang's Lair seed 10 (not a test seed) fails the anchors check: a boss-room chest sits in a pocket that the dressing pass counts as reachable and the validator does not; the two disagree somewhere other than the containers' own footprints (not found in S6).
 - A brief room may carry its own boss `events` (the Glowroot troll's hollow is a plain cavern with an entry seal, adds, phase two and collapse).
 
 ## History
+
+- **S6 (Claude helper, 2026-12-11)** — fungus and crystals painted for the dark; the Hoarfrost Barrow; free walk; containers can't wall each other off.
 
 - **Round 1 (Codex, 2026-12-01)** — the shared `dungeonkit/1` route format, Blackpine Camp, the Catacombs adapter, the schematic reviewer with guided travel, lifts, a ferry and a turn-based duel.
 - **Round 3 (Claude, 2026-12-04, K1 + K4)** — Oathwild's Glowroot Caverns from the kit; the painted atlas and pieces; Oathwild's monster models in the review; the shared scene builder.

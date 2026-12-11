@@ -119,6 +119,18 @@ for (const dev of ['desktop', 'phone']) {
     const p2 = await page.evaluate(() => window.dungeonKit.view.walker());
     check(p2.fits && p2.cameraClear, `${dev}: after walking into a wall the walker fits and the camera is clear`);
     await stage().screenshot({ path: `${OUT}${tag}-${dev}-walk-wall.png` });
+    // use: stand by a lever, pull it (E on desktop, the Use button on a phone) — its gate opens on the walk grid
+    const lever = await page.evaluate(() => { const f = window.dungeonKit.plan.grid.features.find(f => f.kind === 'lever' && f.mechanism !== 'bar'); if (!f) return null; window.dungeonKit.view.walkTo(f.at[0] - Math.sin(f.facing ?? 0) * 1.4, f.at[1] - Math.cos(f.facing ?? 0) * 1.4); return { id: f.id, gate: f.gate }; });
+    if (lever) {
+      await page.waitForTimeout(500);
+      const hud = await page.locator('#walk-prompt').textContent();
+      check(/lever/i.test(hud), `${dev}: the use line names the lever ("${hud}")`);
+      await stage().screenshot({ path: `${OUT}${tag}-${dev}-walk-lever.png` });
+      if (dev === 'desktop') await page.keyboard.press('e'); else await page.locator('#walk-touch [data-a="use"]').tap();
+      await page.waitForTimeout(1500);
+      const st = await page.evaluate(() => window.dungeonKit.view.walker());
+      check(st.opened.includes(lever.gate), `${dev}: pulling the lever opens its gate (${st.opened.join(', ')})`);
+    }
     console.log(dev, 'walk', JSON.stringify(report[dev].walkFrame));
     await page.click('#walk-btn');
     await page.waitForTimeout(400);

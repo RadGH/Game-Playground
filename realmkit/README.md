@@ -12,18 +12,18 @@ superplate ranges tens of km long, huge provinces, few big lakes, boat rivers wi
 waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **the water rebuild W2** (2026-12-10: one water
 surface from the water level — still water drawn by the ground pieces themselves, rivers as ribbons built once, joins by
 construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
-(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
-61 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps); desktop and phone-sized browser checks with 0 console errors.
+68 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
 `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the lead publishes W2 and W4 (maps); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
-{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what W2 left ("Known": the waterfall lip, plunge pools carved in the ground).
+**Next:** the lead publishes C1 (cliffs + waterfalls) and the owner looks at cliffs and falls again; the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
+{ K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
 
@@ -487,6 +487,53 @@ Not done: the far ground's painted canopy (past ~2 km) does not change for one t
 clears whole stands); an axe swing clip (the sword swing stands in); stumps and lying trunks are drawn only inside the
 near ring (~250 m; at mid and far distance they are too small to see); clearing a stump.
 
+## Cliffs + waterfalls (C1), 2026-12-10
+
+Owner: cliffs are *"a mess of triangles"*, he wants *"a flat vertical face with a rounded top and bottom"*, textures
+smearing between triangles, rock / sand edges in triangle teeth on seed 47's dune ridge, *"steep is good"* (no rolling
+hills), a lake against a cliff face looked wrong; waterfalls: a pale glassy panel over the top ~20% of each fall, wider
+than the white column, and no pool carved at the foot. Plan steps 7 + 8 (docs/realmkit-research.md §3, §4).
+
+| Part | How | Code |
+|---|---|---|
+| **Cliff profile** | The world grid keeps every riser at least 2.5 × its finest wave wide (~80 m at 16 m cells) and erosion's scree softens it again: from close by a cliff was a draped ramp, a dome. Finer than the grid, a STEP is re-shaped across itself from the grid's own numbers: along the grid's slope the lowest and highest ground within ±5 cells (its foot and its top), and the point's place between them put through a cliff profile squeezed 1.6× toward the middle — a talus apron (concave), one straight face, a rounded lip. Only steps: the grid over ~42° AND the climb packed into part of the window (an even or curving mountainside keeps its shape); a point never goes below the ground 20 m downhill of it or above the ground 20 m uphill (no moat at a foot). Fades out between 16 and 32 m detail, so far ground keeps its height (far − near +0.13 m on average, test ≤ 0.3). Reading the grid, not the formulas: the tableland formula's risers sit 15–20 m off the eroded grid's, and differencing the formulas dug 40 m trenches at the feet (tried first). | `shape.js` `cliffAt` |
+| **Ribs** | On faces over ~37° a zero-mean push of ±2.4 m along the slope (11 m and 4 m noise, near only): a fraction of a metre sideways on a face — gullies and buttresses instead of a smooth sheet. It is in the height, so it sits on the drawn surface at every distance and the walker / Drive Kit feel exactly what is drawn (a vertex shader push would not). | `shape.js` `ribsAt` |
+| **Strata** | Rock bands, canyon walls, mesas and the tableland risers use the same profile (`relief.js` `cliffProfile`: cubic apron, straight face, cubic lip, C1) instead of a smoothstep, in the world grid too. | `relief.js`, `fields.js` |
+| **Rock edges per pixel** | The slope rule reads the smooth normal (0.2 of the triangle's own face, was 0.5) with wobble at 25 / 5 / ~1.5 m (the last in camera-safe coordinates): the rock / soil / sand line wanders naturally instead of following the triangles. Dune country: rock only past ~55° (a slip face is loose sand at its angle of repose). | `groundmat.js`, `surface.js` |
+| **Plunge pools** | Below every fall the river itself widens and deepens where the water lands (thrown out by its flow, the same throw as the sheet): half-width 0.3 w + 0.55 √(drop × flow) (to 32 m), depth 1 + 0.012 drop √flow, at least a third of the half-width (to 12 m), over ~5 points (~100 m). It is the river's own width and depth, so the carving (the world grid and the fine ground), `realm.waterAt` (wading, swimming), the ribbons and the map all have it. A pool keeps steep sides (deeper than 0.3 × its half-width: no wading shelf; rivers stay ≤ 0.21). Each fall records `pool: { r, d, at }`. | `water.js` |
+| **The lip** | The sheet's top is the river's own water curling over: a streaked deep green-teal (a colour, not black), nearly opaque, little sky reflection, turning white within its first ~6 m of drop (it was pale glass by share of the drop: 60 m of glass on a 300 m fall); softer sides (no pale slivers beside the column); the foam disc stays on the pool. | `water3d.js` |
+| **Sound** | Not done: Sound Lab (`sfx/`) has no water / falls loop (only `ambience.wind`, splashes and a pour), and Realm Kit plays no sound yet; a falls roar needs a new Sound Lab id (recording or synth) plus a distance mixer — its own small job. | — |
+
+Measured (this PC; seed 7 = escarpments, red canyons, dunes; tests/c1.test.mjs and the tools below):
+
+| | before | after (C1) |
+|---|---|---|
+| steepest 8 m across seed 7's three tallest escarpments (rise ÷ run) | 4.1 / 1.2 / 6.0 (76° / 49° / 81°) | 8.0 / 1.4 / 10.3 (83° / 54° / 84°); the middle one's bands are wider than the window (left a slope) |
+| ground round seed 7's five tallest escarpments over 45° / 60° / 70° (2 m) | 0.267 / 0.165 / 0.083 | 0.200 / 0.126 / 0.096 (faces narrower and steeper, ledges wider; the world grid's own shares are unchanged) |
+| far − near ground, 3,000 points of seed 1 (test ≤ 0.3 m) | −0.02 m | +0.13 m (re-shaping every steep slope, alpine walls too, gave +0.45: hence the steps-only gate) |
+| plunge pools, seed 1's five tallest falls (water over the bed where it lands) | ~2 m (the river's own) | 6–12 m; pools 36–64 m across |
+| a ground piece, Node (64 / 512 / 4096 m) | 11.8 / 10.7 / 9.4 ms | 12.6 / 11.0 / 9.9 ms (in the workers) |
+| `heightAt` (seed 1, anywhere) | — | 2.4 µs (README W1: 2.6–6) |
+| page ready, seed 1 / 7 desktop · seed 1 / 7 phone-sized | 20.3 / 21.2 · 12.1 / 12.7 s | 20.7 / 21.5 · 12.2 / 12.9 s (generation unchanged: Node seed 1 ~15.5 s, uplift 6.9 s, erosion 3.7 s) |
+| frame (shadows + render + read-back, median of each spot's median; noise ±1 ms between runs) | desktop seed 1 / 7: 10.0 / 9.6 ms; phone-sized 10.8 / 10.5 | 9.3 / 9.9 ms; phone-sized 10.1 / 10.1; seed 47's two dune spots 8.4 → 9.6 |
+| `tools/flight.mjs` seed 1, 20 s: missing-ground frames / over 50 ms / worst | desktop 0 / 1 / 133 ms; phone-sized ×4 slower 0 / 1 / 200 ms | desktop 0 / 1 / 133 ms; phone ×4 0 / 1 / 200 ms |
+| console errors (every shot run, desktop + phone) | 0 | 0 |
+
+Checks: `node --test realmkit/tests/c1.test.mjs` — 7: the profile (apron, one straight face, rounded lip, no kink); seed
+7's escarpments drawn steeper than the grid with a lip and an apron within 40 m, no moat (nothing > 6 m under the
+grid's lowest ground within 24 m); more ground over 70° than the grid, ≥ 65% of its ground over 45°, ≥ 10% over 45°;
+on a cliff the walked ground = the drawn triangles (< 1 cm); every fall has a pool, wet and deep where it lands and
+across; rivers never deep enough to pass for a pool; no rock on dune slip faces. Pictures: `node realmkit/tools/c1-shots.mjs`
+(SEED, SIZE, TAG, ONLY, PHONE, BASE) — an escarpment near and from 1.6 km, a canyon wall from its floor, a butte, the
+steepest alpine face, a dune ridge (seed 47 at 64 km), the two biggest falls close and the biggest from ~900 m, a lake
+by its steepest shore → `test-results/realmkit/c1/` (sheets `sheet-*.jpg`; copies in `shots/c1/`).
+
+Left: the cliff faces still wear the same rock picture as any slope (cobbles on granite, bands on sandstone) — a
+cliff-face texture or Biome Kit cliff pieces placed along the known lines (research §3) would be the next step; the
+apron is ground, not scree pieces; the ±5-cell window leaves very wide escarpment bands (> ~160 m) as smooth slopes
+with crisp ends; the share of ground over 45° round escarpments falls to ~0.8 × (faces narrower, ledges wider);
+no falls sound (above); no cliff carved back behind a fall.
+
 ## Maps (W4), 2026-12-10
 
 Owner, 2026-12-10: *"Map view is pixelated and blurry"*, *"the Realm button map looks wonderful … use it as the full
@@ -599,6 +646,8 @@ on the map; contour lines and a paper texture (cheap later in the piece renderer
   from its band, the soils are the 1024 px paintings. `node --test realmkit/tests/t1.test.mjs` — 3 checks (T1): no two
   trees closer than their crowns allow (inside tiles and across edges, a temperate wood and a thick taiga), giants
   still grow and a thick wood keeps ~96 trees a tile, the same tile plants the same trees.
+- `node --test realmkit/tests/c1.test.mjs` — 7 checks (C1, see "Cliffs + waterfalls (C1)"), ~40 s; `node realmkit/tools/c1-shots.mjs`
+  + `node realmkit/tools/c1-sheet.mjs out.jpg -7-` — the cliffs and falls before / after → `test-results/realmkit/c1/`.
 - `node --test realmkit/tests/w2.test.mjs` — 6 checks (W2, "Water (W2)"): the still water the pieces draw is W (sea 0, lakes at
   their level) at 64 / 512 / 4096 m pieces; drawn wet = felt wet (walker's wading / swimming depth, < 2% off, depth
   within 0.35 m); ribbons at the felt river surface (< 2% off by 0.35 m) and every river end under its sea / lake or inside
@@ -654,9 +703,7 @@ on the map; contour lines and a paper texture (cheap later in the piece renderer
 
 ## Known
 
-- W2: the waterfall's lip (its first ~20% of the drop) reads as a pale glassy panel, a little wider than the white
-  column below; mist is soft cards (no particles, no sound); no cliff carved behind a fall or plunge pool carved in the
-  ground (the ground is W1's).
+- W2 (lip and plunge pool fixed by C1): mist is soft cards (no particles, no sound); no cliff carved back behind a fall.
 - W2: rivers are ribbons at fixed rows (3–25 m): on a very tight bend of a very wide river the inner edge can fold; far
   (past ~600 m) thin rivers are painted on the ground, not drawn; the water does not take the sun's shadow (the bed under
   it does).
@@ -686,7 +733,7 @@ on the map; contour lines and a paper texture (cheap later in the piece renderer
 - S2c left: some rivers leaving a drained basin still run in a gorge cut far below the land (seed 1: r28 sits at 230 m
   under 500–830 m ground for ~1 km) — a hydrology question for the world-first redesign; (fixed by W2: the receding "wall of water" with a lid, gaps
   between a river and its lake, a dry bed while the river loads, a land line at a mouth, the straight light line on the
-  sea at the near-water window) the harbour bed's ridges remain; cliffs are clean faces but not yet rounded at the top and foot (grass and dirt no longer smear down them: R3);
+  sea at the near-water window) the harbour bed's ridges remain; cliffs are clean faces (C1: with a rounded lip and a talus foot; grass and dirt no longer smear down them: R3);
   far pictures are lit by a matched formula, not baked normals; the round white patch in the start view's valley.
 
 - Ground detail: the Water Kit's harbour basins and widened channels reach past what `realm.waterAt` calls water, so a
@@ -738,8 +785,15 @@ on the map; contour lines and a paper texture (cheap later in the piece renderer
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture ("Lands by kind" and the Node tool's pictures) |
 | `js/maptile.js`, `js/labels.js`, `js/mapview.js` | W4 maps: one piece of the map at any zoom (pure); the name placer (pure); the full map, region map, minimap and the panel's map on the page |
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
+| `tests/c1.test.mjs`, `tools/c1-shots.mjs`, `tools/c1-sheet.mjs` | C1: cliffs + plunge pools checked; before / after pictures and sheets |
 
 ## History
+
+- **C1 cliffs + waterfalls (2026-12-10, Claude helper)** — cliffs re-shaped below the grid from the grid itself (talus
+  apron, straight face, rounded lip; steps only), ribs on faces in the height, strata in the cliff profile, rock edges
+  from the smooth normal, no rock on dune slip faces; plunge pools as the river's own width + depth where the water
+  lands (no wading shelf), the fall's lip as curling green-teal water; tests/c1.test.mjs (7), tools/c1-shots.mjs,
+  tools/c1-sheet.mjs. Not done: falls sound (no Sound Lab id), cliff pieces / face texture.
 
 - **W4 maps (2026-12-10, Claude helper)** — the map view became a full-screen map drawn from the world data in pieces at
   the zoom shown (sharp at any zoom), the panel's look with three-sided light and coloured shadows; region map; north-up

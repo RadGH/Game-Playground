@@ -29,6 +29,7 @@ import { STILL_STYLES } from './waterlook.js';
 import { waterStyle } from '../../waterkit/js/styles.js';
 import { WATER_SURFACE_GLSL, rippleNormals, rippleVariance } from '../../waterkit/js/surface-glsl.js';
 import { note } from './lagnote.js';
+import { fallV0 } from './water.js';
 
 /** A big river's look (S2): its style made broad — calmer, the colours of the matching still water beside it. */
 const BIG_LOOKS = new Map();
@@ -162,15 +163,21 @@ void main() {
   float s2 = fn(vec2(x * 13.0 + 3.1, m * 0.05 - uWsTime * spd * 0.05));
   float s3 = fn(vec2(x * 110.0, m * 0.5 - uWsTime * spd * 0.5));
   float strands = smoothstep(0.35 - 0.35 * q, 0.75 - 0.3 * q, fn(vec2(x * (6.0 + 10.0 * (1.0 - q)), m * 0.01 + 1.7)) * 0.7 + s2 * 0.3);
-  float edge = smoothstep(0.0, 0.07, x) * smoothstep(1.0, 0.93, x);
+  float edge = smoothstep(0.0, 0.16, x) * smoothstep(1.0, 0.84, x);      // (C1: softer sides — no pale slivers hanging off the column)
   float body = clamp(s1 * 0.55 + s2 * 0.3 + s3 * 0.25, 0.0, 1.0);
-  // the sheet thins and whitens as it falls (it breaks up into spray), the lip is glassy
-  float a = (0.55 + 0.45 * body) * edge * mix(1.0, strands, 0.85) * (1.0 - smoothstep(0.82, 1.0, t) * 0.5);
+  // the sheet thins and whitens as it falls (it breaks up into spray). C1 (owner: "a pale glassy panel" over the top
+  // ~20%, wider than the white column): the lip is the river's own water curling over — a deep green-teal (a colour,
+  // never black), nearly opaque, its streaks stretched, the same strands as below; white builds within the first
+  // metres of the drop (by metres fallen, not by share of the drop: a 300 m fall was pale glass for 60 m)
+  float lip = 1.0 - smoothstep(0.6, 6.0, m);
+  float a = mix((0.55 + 0.45 * body) * (1.0 - smoothstep(0.82, 1.0, t) * 0.5), 0.9 + 0.1 * body, lip) * edge * mix(1.0, strands, 0.85);
   vec3 V = normalize(-vRel), n = normalize(vN); if (dot(n, V) < 0.0) n = -n;
   float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);
   vec3 lit = uSkyCol * 0.85 + uSunCol * (0.35 + 0.6 * max(dot(n, uSunDir), 0.0));
-  vec3 water = mix(vec3(0.42, 0.62, 0.66), vec3(0.95, 0.97, 0.98), max(smoothstep(0.25, 0.75, body) * smoothstep(0.0, 0.05, t), 0.35)) * lit;
-  vec3 col = mix(water, skyAt(reflect(-V, n)), F * 0.6);
+  float white = max(smoothstep(0.25, 0.75, body), 0.4) * smoothstep(0.6, 6.0, m);
+  vec3 curl = mix(vec3(0.12, 0.31, 0.31), vec3(0.30, 0.50, 0.48), s1 * 0.6 + s3 * 0.4);       // streaked green-teal over the edge
+  vec3 water = mix(curl, vec3(0.95, 0.97, 0.98), white) * lit;
+  vec3 col = mix(water, skyAt(reflect(-V, n)), F * mix(0.5, 0.18, lip));
   gl_FragColor = vec4(applyAir(col, vWorld), clamp(a, 0.0, 1.0));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -376,7 +383,7 @@ export function buildFalls(realm, { groundAt = (x, z) => realm.heightAt(x, z, 4)
     const h = Math.max(1, f.h ?? f.top - f.bottom), w = Math.max(3, f.w), q = Math.max(0.1, f.q ?? 1);
     const [dx, dz] = f.dir;
     const strength = Math.min(1, Math.sqrt(q) / 6 + w / 60);
-    const v0 = 1.2 + Math.min(6, Math.sqrt(q) * 1.1 + w * 0.05);          // how fast the water leaves the lip (m/s)
+    const v0 = fallV0(w, q);          // how fast the water leaves the lip (m/s; the plunge pool is carved where it lands)
     // the cascade's own path (a fall is the head of a chain of steps over up to ~300 m): from the head point down the
     // river until it reaches the bottom level; past its ends straight on
     const path = fallPath(realm, f);
@@ -414,7 +421,8 @@ export function buildFalls(realm, { groundAt = (x, z) => realm.heightAt(x, z, 4)
       if (ri) for (let c = 0; c < COLS; c++) { const a = (ri - 1) * (COLS + 1) + c, b = a + 1, d = a + COLS + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
     });
     const foot = rows[rows.length - 1], fx = foot.P.x, fz = foot.P.z;
-    const pool = Math.max(6, Math.min(90, w * 0.9 + Math.sqrt(h * q) * 1.6));
+    // (C1: the foam stays on the carved plunge pool's water, a little past its edge at most)
+    const pool = Math.max(6, Math.min(90, w * 0.9 + Math.sqrt(h * q) * 1.6, f.pool ? f.pool.r * 1.25 : 90));
     const mist = Math.max(2, Math.min(24, Math.round(Math.sqrt(h * q) / 2.5)));
     out.push({ fall: f, h, w, q, strength, sheet: { position: new Float32Array(pos), normal: new Float32Array(nrm), fall: new Float32Array(fall), index: new Uint32Array(idx) },
       foot: [fx, f.bottom, fz], pool, mist, mistSize: Math.max(5, Math.min(70, pool * 0.75 + h * 0.08)) });

@@ -173,13 +173,87 @@ export function createShape(L, seed, F) {
     return s * 0.55;
   }
 
+  /** C1 (owner 2026-12-10: cliffs "a mess of triangles"; "a flat vertical face with a rounded top and bottom"): the
+   *  part of a cliff the world grid cannot hold. The grid keeps every riser ≥ 2.5 × its finest wave wide (~80 m at
+   *  16 m cells, softened again by erosion's scree): a draped ramp. Finer than the grid, a steep stretch is re-shaped
+   *  ACROSS itself from the grid's own numbers: along the grid's slope direction the lowest and highest ground within
+   *  ±5 cells (its foot and its top), and the point's place between them pushed through the cliff profile, squeezed
+   *  CLIFF_K× toward the middle — a talus apron, one straight face, a rounded lip. On a long even slope (an alpine
+   *  wall) the point sits in the middle and nothing moves; where a slope ends (a lip, a foot) it turns crisp. Reading
+   *  the grid itself (not the formulas that made it) keeps the face where the grid's is: the eroded grid's risers sit
+   *  15–20 m off the tableland formula's, which dug trenches at the foot when the formulas were differenced.
+   *  Plus ribs and buttresses on any steep face: a zero-mean push along the slope, ~±2 m of height (a fraction of a
+   *  metre sideways on a face), so a stretched face reads as rock. Only where the grid is steep (0 elsewhere), only
+   *  finer than the grid (fading out by its finest wave: far ground keeps its height). */
+  const RN2 = makeNoise(subSeed(seed, 'ribs'));
+  // squeeze toward the middle; the window ±5 cells. Measured round seed 7's five tallest escarpments (tests/c1): K 1.6
+  // keeps ~81% of the ground over 45° (faces narrower, ledges wider) with ~11% more over 70°; K 2.4 left 65% / −20%;
+  // a window of ±6 cells with K 3 overshot a lip
+  const CLIFF_K = 1.6, CLIFF_R = 5;
+  // symmetric C1 cliff profile: a cubic apron over the lowest PA of the width, one straight face, a cubic lip over the
+  // top PA (P(0.5) = 0.5: an even slope stays where it is)
+  const PA = 0.2, PM = 1 / (1 - 4 * PA / 3), PH = PM * PA / 3;
+  const prof = t => {
+    if (t <= 0) return 0; if (t >= 1) return 1;
+    if (t < PA) { const s = t / PA; return PH * s * s * s; }
+    if (t < 1 - PA) return PH + PM * (t - PA);
+    const s = (1 - t) / PA; return 1 - PH * s * s * s;
+  };
+  const cliffOut = { sl: 0, c: 0 };
+  function cliffAt(x, z, lo, g) {
+    cliffOut.sl = 0; cliffOut.c = 0;
+    const fade = 1 - smooth(cellW, 2 * cellW, lo);
+    if (!world || fade <= 0 || x < 2 * cellW || z < 2 * cellW || x > S - 2 * cellW || z > S - 2 * cellW) return cliffOut;
+    const n = world.N, G = world.G, fx = x / cellW - 0.5, fz = z / cellW - 0.5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    const at = (a, b) => G[(b < 0 ? 0 : b >= n ? n - 1 : b) * n + (a < 0 ? 0 : a >= n ? n - 1 : a)];
+    // the grid's gradient at its four nodes round the point (central differences), blended: smooth slope + direction
+    let gx = 0, gz = 0;
+    for (let c = 0; c < 4; c++) {
+      const a = i + (c & 1), b = j + (c >> 1), wc = (c & 1 ? u : 1 - u) * (c >> 1 ? v : 1 - v);
+      gx += wc * (at(a + 1, b) - at(a - 1, b)); gz += wc * (at(a, b + 1) - at(a, b - 1));
+    }
+    gx /= 2 * cellW; gz /= 2 * cellW;
+    const sl = Math.hypot(gx, gz); cliffOut.sl = sl;
+    const W = smooth(0.9, 1.4, sl) * fade;            // cliffs only (the grid over ~42°): a hillside keeps its shape
+    if (W <= 0) return cliffOut;
+    const dx = gx / sl, dz = gz / sl, R = CLIFF_R * cellW;
+    // mnN / mxN: the nearest half of the window — the point never goes lower than the ground just below it or higher
+    // than the ground just above it (no moat dug at a foot when a gully lies further down, no bump on a lip)
+    let mn = g, mx = g, mnN = g, mxN = g;
+    for (let k = 1; k <= 4; k++) {
+      const s = R * k / 4, a = macroAt(x + dx * s, z + dz * s), b = macroAt(x - dx * s, z - dz * s);
+      if (a > mx) mx = a; if (a < mn) mn = a; if (b > mx) mx = b; if (b < mn) mn = b;
+      if (k === 1) { mnN = Math.min(mn, g); mxN = Math.max(mx, g); }
+    }
+    const range = mx - mn;
+    if (range < 6) return cliffOut;
+    // only a STEP (a riser between ledges: the climb packed into part of the window) is re-shaped; an even or curving
+    // mountainside climbs the whole window at this slope (range ≈ 2·R·slope) and keeps its shape — the alpine walls
+    // and ridges mostly stay as the grid made them (re-shaping every steep slope moved 11% of seed 1's ground by 5 m+,
+    // far − near +0.45 m; this gate: ~6%, +0.13 m; 0.8 / 0.55 kept more but left the escarpments as domes)
+    const Ws = W * smooth(0.95, 0.7, range / (2 * R * sl));
+    if (Ws <= 0) return cliffOut;
+    const t = (g - mn) / range;
+    const to = Math.min(mxN, Math.max(mnN, mn + range * prof((t - 0.5) * CLIFF_K + 0.5)));
+    cliffOut.c = Ws * (to - g);
+    return cliffOut;
+  }
+  /** Ribs and buttresses on steep faces (zero mean), by the grid's slope sl. */
+  function ribsAt(x, z, lo, sl) {
+    const rib = (1 - smooth(6, 14, lo)) * smooth(0.75, 1.5, sl);
+    return rib > 0 ? rib * (1.6 * RN2.n2(x / 11, z / 11) + (lo < 8 ? 0.8 * RN2.n2(x / 4.3 + 7, z / 4.3 - 3) : 0)) : 0;
+  }
+
   function heightAt(x, z, minWave = 2) {
     const lo = Math.max(minWave, 2);
     const g = macroAt(x, z);
     const near = water ? water.near(x, z) : null;
     let d = detailAt(x, z, lo);
+    if (d !== 0) d *= detailAmp(x, z);
+    const cl = cliffAt(x, z, lo, g);
+    if (cl.sl > 0.7) d += ribsAt(x, z, lo, cl.sl);
+    d += cl.c;
     if (d !== 0) {
-      d *= detailAmp(x, z);
       // fades out within a few channel widths (the channel's banks are cut exactly below)
       if (near && near.seg >= 0) d *= smooth(near.w + 3, near.w + 40, near.d);
       if (near && near.oasis !== undefined) d *= smooth(20, 160, near.oasis);          // an oasis pool's ring stays whole

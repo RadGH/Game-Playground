@@ -22,6 +22,7 @@
 // sinks; sliding past leaves nothing. Coasts are where the crust + noise crosses sea level, which is set as a share
 // of the realm (brief.sea) — so continents, coasts and islands land anywhere, different every seed.
 import { rng, subSeed, makeNoise, smooth, clamp } from './noise.js';
+import { cliffProfile } from './relief.js';
 
 /** World presets (brief.preset). 'random' (the default) picks one per seed. */
 // W1b (owner 2026-12-10, lead review: "most maps are mostly sea, with ragged coasts"): the defaults are mostly land
@@ -286,7 +287,8 @@ export function makeFields(brief, seed, pre = null) {
       const s = clamp((v - th) / eps + 0.5, 0, 1);
       const a = s * TL.bands, kk = Math.floor(a), f = a - kk;
       const sheer = Math.min(1, Math.max(TL.sheer, 2.5 * lo * TL.bands / width));
-      return rise * Math.min(1, (kk + smooth(1 - sheer, 1, f)) / TL.bands);
+      // C1: each riser in the cliff profile (talus apron, straight face, rounded lip; was a smoothstep)
+      return rise * Math.min(1, (kk + cliffProfile((f - (1 - sheer)) / sheer)) / TL.bands);
     };
     tOut.h = step(TL.theta, TL.rise) + step(TL.theta + 0.2, TL.rise2);
     tOut.cap = smooth(TL.theta + eps * 0.3, TL.theta + eps * 0.7, v);

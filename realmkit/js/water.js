@@ -51,6 +51,8 @@ export const bedPow = w => 2 + Math.min(2, w / 40);
 export const clearWidth = (w, d, draft) => (d <= draft ? 0 : Math.min(w * Math.pow(1 - draft / d, 1 / bedPow(w)), w >= SHELF_W ? w - 2 * (draft - 0.05) / SHELF : w));
 /** Big rivers (SHELF_W m and wider) have a shallow shelf along each bank, 1 : 1/SHELF: ~10 m of wading water. */
 export const SHELF = 0.12, SHELF_W = 24;
+/** C1: a plunge pool's depth is at least this share of its half-width (rivers stay well under it: tests/c1.test.mjs). */
+export const POOL_DEEP = 0.3;
 /** A flat valley's parts for a channel of half-width w (m past the channel edge + 3): floodplain, terrace step, terrace
  *  (W1b: the floodplain broader on big rivers). */
 const flatParts = w => { const fp = 25 + 2.2 * w + 1.6 * Math.max(0, w - 20), step = Math.min(5, 0.6 + 0.06 * w), tw = 30 + 1.4 * w; return { fp, step, tw }; };
@@ -64,6 +66,9 @@ function reachOf(v, w) {
 const BANK = 1.2, BANK_MAX = 200;
 const bankRise = past => past * (BANK + past * 0.01);      // steepening as it climbs: ~640 m over the 200 m
 
+/** How fast a fall's water leaves its lip (m/s) by its width and flow: the sheet's throw (js/water3d.js) and where
+ *  its plunge pool is carved (C1). */
+export const fallV0 = (w, q) => 1.2 + Math.min(6, Math.sqrt(Math.max(0.1, q)) * 1.1 + Math.max(3, w) * 0.05);
 /** An oasis pool's shore (S2c, owner 2026-12-10: "disappointed the lake is just a circle"): its radius by direction,
  *  a few smooth lobes and coves from its id (the same everywhere), stretched along one axis. */
 export function oasisRadius(oa, ang) {
@@ -488,6 +493,23 @@ export function findWater(shape, L, n, opts = {}) {
           p.w >= 16 && p.grade < 0.004 && !p.fast ? Math.min(6, 1.7 + 0.025 * p.w) : 0));
       for (let i = 0; i < m; i++) { let s = 0, c = 0; for (let k = Math.max(0, i - 4); k <= Math.min(m - 1, i + 4); k++) { s += d0[k]; c++; } P[i].d = P[i].wet ? Math.min(d0[i] * 1.25, s / c) : 0.9; }
     }
+    // C1 (research §4: "a carved plunge pool below, with depth roughly proportional to drop × √flow"): below every fall
+    // the river widens into a pool and its bed deepens, over the first ~5 points (~100 m) past the foot. It is the river's
+    // own width and depth, so the carving (G and the fine ground), realm.waterAt (wading / swimming), the ribbons and
+    // the map all have the same pool. The water surface is the river's (the gorge level below the fall).
+    if (opts.H) for (let fi = f0; fi < falls.length; fi++) {
+      const f = falls[fi], h = f.h ?? f.top - f.bottom, q = Math.max(0.1, f.q ?? 1), foot = f.i + 1;
+      const half = clamp(0.3 * f.w + 0.55 * Math.sqrt(h * q), f.w * 0.5 + 3, 32), depth = clamp(Math.max(1 + 0.012 * h * Math.sqrt(q), (POOL_DEEP + 0.04) * half), 2, 12);
+      f.pool = { r: +half.toFixed(1), d: +depth.toFixed(1) };
+      // centred where the water lands: thrown out from the lip by its flow (the sheet in js/water3d.js does the same)
+      const c = foot + Math.round(fallV0(f.w, q) * Math.sqrt(2 * h / 9.81) / 20);
+      for (let k = foot; k <= c + 3; k++) {
+        const p = P[k]; if (!p || !p.wet) break;
+        const g = Math.max(k < c ? 0.4 : 0, [1, 0.8, 0.4, 0.12][Math.abs(k - c)] ?? 0);
+        p.w = Math.max(p.w, lerp(p.w, half * 2, g)); p.d = Math.max(p.d, lerp(p.d, depth, g)); p.pool = 1;
+      }
+      f.pool.at = Math.min(c, m - 1) - f.i;
+    }
     surfAt.set(R.id, P);
     R.P = P;
     if (R.end === 'join') { const J = surfAt.get(R.into.reach); R.joinAt = J ? nearestIdx(J, P[m - 1].x, P[m - 1].z) : -1; }
@@ -516,7 +538,7 @@ export function findWater(shape, L, n, opts = {}) {
       const p0 = P[run.from];
       rivers.push({
         id: 'r' + rivers.length, reach: R.id, i0: a, style: p0.style, wet: p0.wet, valley: p0.valley,
-        pts: pts.map(p => { const o = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), y: +p.y.toFixed(3), w: +p.w.toFixed(2), d: +p.d.toFixed(2), v: VALLEYS.indexOf(p.valley) }; if (p.rapid) o.r = 1; return o; }),
+        pts: pts.map(p => { const o = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), y: +p.y.toFixed(3), w: +p.w.toFixed(2), d: +p.d.toFixed(2), v: VALLEYS.indexOf(p.valley) }; if (p.rapid) o.r = 1; if (p.pool) o.pool = 1; return o; }),
         end: run.to === m - 1 ? R.end : 'style', length: (b - a) * 20,
       });
     }
@@ -703,7 +725,8 @@ export function waterIndex(D) {
     if (VALLEYS[v] === 'braided') return s - 0.45 + 0.42 * (d / Math.max(1, w * 3.2)) + 0.55 * barNoise(x, z) * smooth(w * 0.12, w * 0.45, d);      // the main channel down the middle stays open      // a wide gravel bed; bars split the water into channels
     const u = Math.min(1, d / Math.max(0.5, w));
     const deep = depth * (1 - Math.pow(u, bedPow(w * 2)));
-    return s - (wet && w * 2 >= SHELF_W ? Math.min(deep, 0.05 + SHELF * (w - d)) : deep) + (wet ? 0 : 0.6);
+    // (C1: a plunge pool — deeper than POOL_DEEP × its half-width, which no river is — keeps steep sides, no shelf)
+    return s - (wet && w * 2 >= SHELF_W && depth < POOL_DEEP * w ? Math.min(deep, 0.05 + SHELF * (w - d)) : deep) + (wet ? 0 : 0.6);
   }
   const lakeLevelAt = (x, z) => {
     const i = Math.floor(x / cell), j = Math.floor(z / cell);

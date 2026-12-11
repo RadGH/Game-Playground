@@ -65,9 +65,46 @@ export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 2, gain = 0.
   let t2 = 0, a2 = 1; for (let o = 0; o < oct; o++) { t2 += a2; a2 *= gain; }
   return s / t2;
 }
-/** Hard steps (rock strata) with a short steep riser: the walls of mesas and canyons. */
-export const strata = (h, step, sharp = 0.18) => { const k = Math.floor(h / step), f = h / step - k; return (k + smooth(1 - sharp, 1, f)) * step; };
+/** C1 (owner 2026-12-10: "a flat vertical face with a rounded top and a rounded foot"): a cliff's cross-section over
+ *  its riser, u 0..1 (foot → top) → 0..1 of its height. A concave talus apron (cubic, ~35% of the width carrying ~18%
+ *  of the height), a straight face (the steepest part, ~1.55× the riser's mean slope, ONE plane), a convex rounded lip
+ *  (cubic, the top ~18% of the width). C1-continuous: no kink at the joins, flat at both ends (ledges meet it smoothly).
+ *  Replaces the smoothstep every riser used (an S-curve with no face: cliffs read as draped sheets). */
+const CP_A = 0.35, CP_B = 0.82, CP_M = 1 / (CP_A / 3 + (CP_B - CP_A) + (1 - CP_B) / 3), CP_HA = CP_M * CP_A / 3, CP_HB = CP_HA + CP_M * (CP_B - CP_A);
+export function cliffProfile(u) {
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  if (u < CP_A) { const t = u / CP_A; return CP_HA * t * t * t; }
+  if (u < CP_B) return CP_HA + CP_M * (u - CP_A);
+  const t = (1 - u) / (1 - CP_B); return 1 - (1 - CP_HB) * t * t * t;
+}
+/** Hard steps (rock strata) with a short steep riser: the walls of mesas and canyons (C1: each riser in the cliff profile). */
+export const strata = (h, step, sharp = 0.18) => { const k = Math.floor(h / step), f = h / step - k; return (k + cliffProfile((f - (1 - sharp)) / sharp)) * step; };
 
+/** The red canyons' slot-canyon maze and buttes: the noise read once (cell edges, butte cells) … */
+const CPARTS = new Float64Array(3);
+function canyonParts(N, x, z) {
+  const wx = x + 120 * N.b.n2(x / 700, z / 700), wz = z + 120 * N.b.n2(x / 700 + 9, z / 700 - 4);
+  const [c1, c2] = N.w1.f12(wx / 1100, wz / 1100);
+  const [m1, , mid] = N.w2.f12(x / 520, z / 520);
+  CPARTS[0] = c2 - c1; CPARTS[1] = m1; CPARTS[2] = mid; return CPARTS;
+}
+/** … and the walls at a detail of lo. */
+function canyonWalls(R, parts, lo) {
+  const e = parts[0], m1 = parts[1], mid = parts[2];
+  // the walls get at least ~1.5 sample spacings of width (lo): sharp up close, no saw-tooth fences further out
+  const pad = 1.5 * lo;
+  // S2c: the wall widens INTO the canyon (its rim stays where it is: far canyons kept their width and their rims
+  // spilled downward, so trees on the rim floated until you came near)
+  const cut1 = 1 - smooth(0.025 - pad / 1100, 0.085, e);
+  // buttes and mesas standing up out of the plateau
+  const butte = mid < 0.3 ? 1 - smooth(0.16 + mid * 0.25, 0.2 + mid * 0.25 + pad / 520, m1) : 0;
+  const up = butte * (60 + 140 * mid / 0.3);
+  // the band risers get at least ~2.5 sample spacings of width (a riser thinner than the spacing is a saw-tooth
+  // fence): how many bands the wall climbs over how wide it is, so far off a wall becomes one clean slope
+  const shC = clamp(1.25 * lo * (R.amp * 1.5 / 14) / (66 + pad), 0.18, 1), shB = clamp(1.25 * lo * (up / 18) / (21 + pad), 0.18, 1);
+  return strata(up, 18, shB) - strata(R.amp * 1.5 * cut1, 14, shC);
+}
 const KINDS = {
   rolling(P, N, x, z, part, lo, cut) {
     const R = P.relief;
@@ -100,23 +137,7 @@ const KINDS = {
   canyonlands(P, N, x, z, part, lo, cut, ctx) {
     const R = P.relief;
     if (part === 'macro') return R.amp * 0.35 * band(N.a, x, z, R.wave * 3, cut, 1e9);
-    let h = R.amp * 0.35 * band(N.a, x, z, R.wave * 3, lo, cut);
-    // a maze of slot canyons along the cell edges, walls in strata
-    const wx = x + 120 * N.b.n2(x / 700, z / 700), wz = z + 120 * N.b.n2(x / 700 + 9, z / 700 - 4);
-    const [c1, c2] = N.w1.f12(wx / 1100, wz / 1100), e = c2 - c1;
-    // the walls get at least ~1.5 sample spacings of width (lo): sharp up close, no saw-tooth fences further out
-    const pad = 1.5 * lo;
-    // S2c: the wall widens INTO the canyon (its rim stays where it is: far canyons kept their width and their rims
-    // spilled downward, so trees on the rim floated until you came near)
-    const cut1 = 1 - smooth(0.025 - pad / 1100, 0.085, e);
-    // buttes and mesas standing up out of the plateau
-    const [m1, , mid] = N.w2.f12(x / 520, z / 520);
-    const butte = mid < 0.3 ? 1 - smooth(0.16 + mid * 0.25, 0.2 + mid * 0.25 + pad / 520, m1) : 0;
-    const up = butte * (60 + 140 * mid / 0.3);
-    // the band risers get at least ~2.5 sample spacings of width (a riser thinner than the spacing is a saw-tooth
-    // fence): how many bands the wall climbs over how wide it is, so far off a wall becomes one clean slope
-    const shC = clamp(1.25 * lo * (R.amp * 1.5 / 14) / (66 + pad), 0.18, 1), shB = clamp(1.25 * lo * (up / 18) / (21 + pad), 0.18, 1);
-    h += strata(up, 18, shB) - strata(R.amp * 1.5 * cut1, 14, shC);
+    const h = R.amp * 0.35 * band(N.a, x, z, R.wave * 3, lo, cut) + canyonWalls(R, canyonParts(N, x, z), lo);
     return h + R.fine * band(N.c, x, z, 40, lo, 1e9, 0.55, 3);
   },
   inselbergs(P, N, x, z, part, lo, cut) {

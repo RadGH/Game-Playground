@@ -1,0 +1,211 @@
+{
+  "_doc": "A frozen barrow over ice caves (S6, 2026-12-11). Same brief shape as sunken-keep.json. The upper floor is built (barrow halls in dressed stone, sarcophagi, candles); the lower floor is natural ice caves (style.caveWall / caveFloor: rough rock instead of the halls' dressed stone) whose crystals the scene paints ice-blue (style.glow, js/glowpaint.js). Monster ids are Oathwild's own or named recolour variants (model-library/data/recolours.json).",
+  "id": "hoarfrost-barrow",
+  "name": "Hoarfrost Barrow",
+  "theme": "barrow",
+  "environment": "barrow",
+  "summary": "A chieftains' mound sealed under the snow. The restless dead keep its halls, frost goblins pick at its graves, and a troll crowned in ice holds the frozen deep below.",
+  "style": {
+    "wall": "granite",
+    "floor": "flagstones",
+    "trim": "dressed",
+    "column": "limestone",
+    "wallTint": "#a7b1bc",
+    "floorTint": "#98a2ad",
+    "fog": "#0a1118",
+    "fill": "#7d9cc0",
+    "rockTone": "#9aa7b6",
+    "caveWall": "fieldstone",
+    "caveWallTint": "#a6bccf",
+    "caveFloor": "fieldstone",
+    "caveFloorTint": "#93a8ba",
+    "glow": {
+      "crystal": [
+        [
+          "#1c3462",
+          "#b6dcff",
+          "#8fd0ff"
+        ],
+        [
+          "#203a5e",
+          "#cfeaff",
+          "#a8e4ff"
+        ],
+        [
+          "#28305e",
+          "#b0c0ff",
+          "#9cb4ff"
+        ]
+      ]
+    }
+  },
+  "loops": 2,
+  "shortcut": true,
+  "roster": {
+    "melee": [
+      "skeleton_warrior"
+    ],
+    "ranged": [
+      "skeleton_archer"
+    ],
+    "caster": [
+      "barrow_ghoul"
+    ],
+    "brute": [
+      "crypt_zombie"
+    ],
+    "skirmisher": [
+      "frost-goblin"
+    ],
+    "minion": [
+      "zombie"
+    ],
+    "leader": [
+      "tomb-guard"
+    ]
+  },
+  "levels": [
+    {
+      "id": "mound",
+      "name": "The Mound Halls",
+      "monsterLevel": 6,
+      "y": 0,
+      "rooms": [
+        {
+          "id": "barrow-door",
+          "purpose": "entrance",
+          "entrance": "main"
+        },
+        {
+          "purpose": "guard"
+        },
+        {
+          "id": "cairn-hall",
+          "purpose": "barrow"
+        },
+        {
+          "purpose": "crypt"
+        }
+      ],
+      "branches": [
+        {
+          "purpose": "ossuary",
+          "after": "cairn-hall"
+        },
+        {
+          "id": "grave-shrine",
+          "purpose": "shrine"
+        },
+        {
+          "purpose": "storeroom"
+        }
+      ]
+    },
+    {
+      "id": "deep",
+      "name": "The Frozen Deep",
+      "monsterLevel": 8,
+      "y": -8,
+      "roster": {
+        "melee": [
+          "frost-goblin"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "rime-spirit"
+        ],
+        "brute": [
+          "rime-troll"
+        ],
+        "skirmisher": [
+          "rime-wolf"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "tomb-guard"
+        ]
+      },
+      "rooms": [
+        {
+          "id": "icefall",
+          "purpose": "icefall"
+        },
+        {
+          "purpose": "pool"
+        },
+        {
+          "id": "crowned-cave",
+          "purpose": "icefall",
+          "size": [
+            44,
+            40
+          ],
+          "boss": {
+            "id": "rime-king",
+            "name": "Kalgrim of the Cold Cairn",
+            "level": 10
+          },
+          "gate": {
+            "lever": "goblin-dig"
+          },
+          "exit": "thaw-gate",
+          "events": [
+            "entry-seal",
+            "reinforcements",
+            "phase-two",
+            "collapse"
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "id": "goblin-dig",
+          "purpose": "den",
+          "after": "icefall"
+        },
+        {
+          "purpose": "roost"
+        },
+        {
+          "purpose": "barrow",
+          "secret": true,
+          "hoard": true
+        }
+      ]
+    }
+  ],
+  "named": [
+    {
+      "room": "cairn-hall",
+      "name": "The Barrow Warden",
+      "lead": "tomb-guard"
+    },
+    {
+      "room": "goblin-dig",
+      "name": "Skirl the Gravepicker",
+      "lead": "frost-goblin"
+    }
+  ],
+  "patrols": [
+    {
+      "level": "mound",
+      "roles": [
+        "melee",
+        "ranged"
+      ],
+      "count": 1
+    },
+    {
+      "level": "deep",
+      "roles": [
+        "skirmisher",
+        "skirmisher"
+      ],
+      "count": 1
+    }
+  ]
+}

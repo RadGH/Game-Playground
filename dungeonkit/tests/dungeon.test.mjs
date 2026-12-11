@@ -14,7 +14,7 @@ import { rampY as oathwildRampY } from '../../prototypes/oathwild/js/world/dunge
 
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const purposes = json('../data/purposes.json');
-const THEMES = ['sunken-keep', 'glowroot-caverns', 'ashfang-lair'];
+const THEMES = ['sunken-keep', 'glowroot-caverns', 'ashfang-lair', 'hoarfrost-barrow'];
 const briefs = Object.fromEntries(THEMES.map(id => [id, json(`../data/themes/${id}.json`)]));
 const SEEDS = [1, 2, 42, 1234, 0xffffffff];
 const cache = new Map();
@@ -60,6 +60,36 @@ test('rooms are populated: purposes, unique names, packs with roles and levels, 
   for (const purpose of ['guard', 'shrine', 'storeroom', 'prison', 'crypt', 'vault', 'boss', 'hall', 'library'])
     assert.ok(keep.rooms.some(room => room.purpose === purpose), `keep has a ${purpose}`);
   assert.ok(build('glowroot-caverns', 42).grid.rooms.every(room => room.shape === 'cave'));
+});
+
+test('the frozen barrow: built halls above, ice caves below, ice-blue crystals, every monster has a model', () => {
+  const monsters = json('../../prototypes/oathwild/data/monsters.json').monsters;
+  const variants = json('../../model-library/data/recolours.json');
+  const known = id => !!monsters[id] || !!(variants.variants ?? variants)[id]?.monster;
+  for (const seed of SEEDS) {
+    const plan = build('hoarfrost-barrow', seed);
+    const rooms = plan.grid.rooms;
+    assert.ok(rooms.filter(r => r.level === 1).every(r => r.shape === 'rect'), `${seed}: the mound halls are built`);
+    assert.ok(rooms.filter(r => r.level === 2 && r.purpose !== 'barrow').every(r => r.shape === 'cave'), `${seed}: the deep is natural cave (bar the sealed barrow behind its secret door)`);
+    assert.ok(plan.rooms.some(r => r.purpose === 'barrow') && plan.rooms.some(r => r.purpose === 'icefall'), `${seed}: the new purposes are used`);
+    assert.ok(plan.assets.some(a => a.art === 'giant_crystal'), `${seed}: a great crystal in the ice caves`);
+    const boss = plan.encounters.find(p => p.kind === 'boss');
+    assert.equal(boss.members.find(m => m.boss).monster, 'rime-king');
+    for (const pack of plan.encounters) for (const m of pack.members) assert.ok(known(m.monster), `${seed}: ${m.monster} is an Oathwild monster or a recolour variant`);
+  }
+  assert.ok(briefs['hoarfrost-barrow'].style.glow.crystal.every(p => p.length === 3 && p.every(c => /^#[0-9a-f]{6}$/i.test(c) && c !== '#000000')), 'ice palette, never black');
+});
+
+test('every theme roster names a monster Oathwild can draw (its own id or a named recolour variant)', () => {
+  const monsters = json('../../prototypes/oathwild/data/monsters.json').monsters;
+  const variants = json('../../model-library/data/recolours.json');
+  const known = id => !!monsters[id] || !!(variants.variants ?? variants)[id]?.monster;
+  for (const id of THEMES) {
+    const b = briefs[id];
+    const ids = [b.roster, ...b.levels.map(L => L.roster ?? {})].flatMap(r => Object.values(r).flat());
+    for (const L of b.levels) for (const r of L.rooms) if (r.boss) ids.push(r.boss.id);
+    for (const m of ids) assert.ok(known(m), `${id}: ${m}`);
+  }
 });
 
 test('the dragon lair: outdoor approach, cavern with a barred shortcut, boss arena with event anchors', () => {

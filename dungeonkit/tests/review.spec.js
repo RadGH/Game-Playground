@@ -11,7 +11,7 @@ function watch(page) {
 }
 const built = page => page.waitForFunction(() => window.dungeonKit?.plan && document.getElementById('busy').hidden, null, { timeout: 90_000 });
 
-for (const [name, viewport] of [['desktop', { width: 1366, height: 860 }], ['phone', { width: 390, height: 844 }]]) for (const site of ['sunken-keep', 'glowroot-caverns', 'ashfang-lair', 'catacombs']) {
+for (const [name, viewport] of [['desktop', { width: 1366, height: 860 }], ['phone', { width: 390, height: 844 }]]) for (const site of ['sunken-keep', 'glowroot-caverns', 'ashfang-lair', 'hoarfrost-barrow', 'catacombs']) {
   test(`${site} builds, passes its checks and shows its rooms in 3D and plan (${name})`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize(viewport);

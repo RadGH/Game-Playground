@@ -9,7 +9,7 @@ import { createPlanView, drawMark, MARKS, PURPOSE_HUE } from './planview.js';
 import { fmt } from '../../shared/format.js';
 
 const $ = id => document.getElementById(id);
-const THEMES = ['sunken-keep', 'glowroot-caverns', 'ashfang-lair'];
+const THEMES = ['sunken-keep', 'glowroot-caverns', 'ashfang-lair', 'hoarfrost-barrow'];
 const SITES = [...THEMES, 'catacombs', 'bandit-camp'];
 const params = new URLSearchParams(location.search);
 if (SITES.includes(params.get('site'))) $('site').value = params.get('site');
@@ -35,6 +35,8 @@ const MONSTER_NAMES = {
   earth_elemental: 'Earth elemental', cave_bat: 'Cave bat', bridge_troll: 'Cave troll', choir_speaker: 'Choir speaker', drake_whelp: 'Drake whelp',
   rook_varrow: 'Cinder priest', the_sexton: 'The Sexton', deep_king: 'The Deep King', drowned_lord: 'The Drowned Lord', deep_troll: 'Old Rootjaw',
   ashfang: 'Ashfang', named_dead: 'Restless dead',
+  'frost-goblin': 'Frost goblin', 'rime-spirit': 'Rime spirit', 'rime-troll': 'Rime troll', 'rime-wolf': 'Rime wolf', 'tomb-guard': 'Tomb guard',
+  'rime-king': 'Troll chieftain', 'snow-bear': 'Snow bear', 'glass-golem': 'Glass golem',
 };
 const ROLE_LABEL = { boss: 'Boss', leader: 'Leader', brute: 'Brute', melee: 'Fighter', ranged: 'Archer', caster: 'Caster', skirmisher: 'Skirmisher', minion: 'Minion' };
 const ROLE_COLOR = { boss: '#ff4d5e', leader: '#ff9a3c', brute: '#e8664a', melee: '#e66a6a', ranged: '#f2c94c', caster: '#b67cff', skirmisher: '#5fd0c0', minion: '#c9a0a0' };

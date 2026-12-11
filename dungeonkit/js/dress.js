@@ -272,20 +272,44 @@ export function dressDungeon(grid, brief, purposes, seed = 1, { purposeOf = room
 
     // 3. loot (chests open freely in Oathwild: no locks, so none here either)
     const tier = room.boss ? 3 : room.hoard ? 3 : tierOf(room);
+    // a new chest must not wall off one already standing (S6: two sarcophagi and a column sealed a corner chest)
+    const lootHere = [];
+    // (flooded from the room's doors: a hoard may stand on the heart tile itself)
+    const doorSeeds = myDoors.map(d => tileOf(grid, d.at[0] - Math.sin(d.facing), d.at[1] - Math.cos(d.facing))).filter(t => t >= 0);
+    const keepsReach = (x, z, r, reach = 2.1) => {
+      const seeds = () => doorSeeds.filter(t => pass[t]);
+      // (sampled the way js/validate.js does: every half tile within reach of it, on floor that joins)
+      const reaches = (l, map) => {
+        for (let dz = -l.reach; dz <= l.reach + 0.01; dz += TILE / 2) for (let dx = -l.reach; dx <= l.reach + 0.01; dx += TILE / 2) {
+          const t = tileOf(grid, l.x + dx, l.z + dz);
+          if (t >= 0 && pass[t] && map[t]) return true;
+        }
+        return false;
+      };
+      const before = flood(grid, pass, seeds());
+      const cover = covered(x, z, r), was = cover.map(t => pass[t]);
+      for (const t of cover) pass[t] = 0;
+      const after = flood(grid, pass, seeds());
+      // the new one is reachable from a door once it stands, and no older one gets worse
+      const ok = reaches({ x, z, reach }, after) && lootHere.every(l => !reaches(l, before) || reaches(l, after));
+      cover.forEach((t, i) => { pass[t] = was[i]; });
+      return ok;
+    };
     for (const entry of K.loot ?? []) {
       const count = rng.int(entry.n[0], entry.n[1]);
       for (let j = 0; j < count; j++) {
         const L = LOOT[entry.kind];
-        const spot = spots(L.place, L.r, L.solid).find(s => !L.solid || touchable(s.x, s.z, L.r + 1.1));
+        const spot = spots(L.place, L.r, L.solid).find(s => !L.solid || (touchable(s.x, s.z, L.r + 1.1) && keepsReach(s.x, s.z, L.r)));
         if (!spot) continue;
         const x = r2(spot.x), z = r2(spot.z);
         if (L.solid) { claim(x, z, L.r); out.colliders.push({ id: `loot-${room.id}-${n}`, kind: 'prop', prop: entry.kind, room: room.id, at: [x, z], r: L.r, h: L.h, solid: true }); }
+        lootHere.push({ x, z, reach: 2.1 });   // (as the validator: a hero within ~2 m of it)
         out.loot.push({ id: `loot-${room.id}-${n++}`, kind: entry.kind, area: room.id, at: [x, yAt(x, z), z], facing: r2(spot.facing),
           tier: Math.max(tier, entry.tier ?? 0), ...(L.hidden ? { hidden: true } : {}) });
       }
     }
     if (room.hoard) {
-      const spot = spots('centre', LOOT.hoard.r, true)[0] ?? spots('scatter', LOOT.hoard.r, true)[0];
+      const spot = spots('centre', LOOT.hoard.r, true).find(s => keepsReach(s.x, s.z, LOOT.hoard.r, 2.8)) ?? spots('scatter', LOOT.hoard.r, true).find(s => keepsReach(s.x, s.z, LOOT.hoard.r, 2.8));
       if (spot) {
         const x = r2(spot.x), z = r2(spot.z);
         claim(x, z, LOOT.hoard.r);

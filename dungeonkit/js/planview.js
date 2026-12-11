@@ -12,7 +12,7 @@ export const PURPOSE_HUE = {
   hall: '#6a6058', shrine: '#5e5a7a', crypt: '#555a66', ossuary: '#5f5a52', prison: '#5a5050', library: '#5e6450',
   vault: '#7a6a3a', well: '#4a6270', boss: '#7a4448', cavern: '#4f5a5c', grotto: '#5a4f78', fungus: '#3f6656', pool: '#3f5a6a',
   roost: '#55524e', nest: '#5a5448', den: '#6a5a44', mine: '#5e5648', approach: '#6a6450', camp: '#6e5e48', ledge: '#646058',
-  mouth: '#5a5650', hoard: '#7a6a3a', eggs: '#6e4a3a', bonepit: '#625a4e', arena: '#7a3e36',
+  mouth: '#5a5650', hoard: '#7a6a3a', eggs: '#6e4a3a', bonepit: '#625a4e', arena: '#7a3e36', barrow: '#5a6274', icefall: '#4f6a86',
 };
 export const MARKS = {
   monsters: { label: 'Monsters', color: '#ff6b6b' },

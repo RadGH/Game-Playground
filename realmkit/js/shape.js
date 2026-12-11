@@ -28,7 +28,7 @@ export function createShape(L, seed, F) {
   const MN = makeNoise(subSeed(seed, 'mass'));
   const DN = makeNoise(subSeed(seed, 'detail'));
   const o = newLookupOut();
-  let water = null, world = null, gridAt = null, cellW = 16, lakeAt = null, outerAt = null;
+  let water = null, world = null, gridAt = null, cellW = 16, lakeAt = null, outerAt = null, net = null;
 
   const pw = { n: 0, prov: new Array(4), w: new Float64Array(4) };
   /** The provinces' shares at a point (after regionAt / look on the same lookup `lk`). */
@@ -264,6 +264,9 @@ export function createShape(L, seed, F) {
       }
     }
     let h = g + d;
+    // W3 / S3: the towns' plateaus, the road corridors (flat across, embankments) and, near, the trails (js/network.js);
+    // before the channels, so a ford's river keeps its bed and a bridge's river is never filled
+    if (net) h = net.carve(h, x, z, lo);
     if (water) h = water.carve(h, x, z, near, lo);
     return h;
   }
@@ -275,6 +278,8 @@ export function createShape(L, seed, F) {
     regionAt: (x, z, out) => look(x, z, out),
     look, lookup: () => o,
     setWater(W) { water = W; },
+    /** The networks' query (js/network.js createNetQuery): plateaus, corridors, trails in the one height. */
+    setNet(q) { net = q; },
     /** One shift of the whole ground so the realm's sea share is exactly what was asked (js/heightfield.js). */
     setSeaShift(v) { seaShift = v; },
     get seaShift() { return seaShift; },

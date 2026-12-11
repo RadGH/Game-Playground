@@ -1,0 +1,78 @@
+// Realm Kit — the towns and bridges laid out for drawing (W3 / S3), in the workers. Pure (no three.js).
+//
+//   townShapes(realm, id)            the stand-ins seen from afar: per house its footprint, wall top, roof rise and colours
+//   townPlan(realm, id, quality)     the House Kit layout of one town, kept in this worker → { batches, boxes }
+//   townBatch(realm, id, k)          batch k of its parts (houses + world pieces, ~1,500 parts: each decodes in a few ms
+//                                    on the page, so receiving a market town never holds a frame)
+//   bridgeParts(realm, i, quality)   one bridge's House Kit parts (world coordinates) + its colliders
+//
+// A town is planned in its own flat frame (the House Kit preset's x / z) on its plateau: the networks stage flattened the
+// ground inside the town's radius to its level exactly (js/network.js), so the plan stands on the drawn ground; the page
+// places the frame at the town's middle, turned by its yaw (THREE rotation.y = yaw maps the frame onto the world the
+// same way js/network.js townToWorld does).
+import { planSettlement } from '../../housekit/js/settlement.js';
+import { describeLayout } from '../../housekit/js/layout.js';
+import { loadJSON } from './provinces.js';
+import { HK_PRESETS } from './network.js';
+
+const STYLES = await loadJSON(new URL('../../housekit/data/styles.json', import.meta.url));
+const BATCH_PARTS = 1500;
+const plans = new Map();               // town id → { P, batches } (the last few)
+
+/** A town's plan seed (small, so the House Kit's seed arithmetic stays exact). */
+export const townSeed = (realm, t) => ((realm.seed * 7919 + Number(t.id.replace(/\D/g, '')) * 104729) % 99991) + 1;
+
+function planOf(realm, id, quality = 'medium') {
+  const key = id + '|' + quality;
+  if (plans.has(key)) return plans.get(key);
+  const t = realm.net.towns.find(o => o.id === id);
+  if (!t) throw new Error('realmkit: no town ' + id);
+  const P = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm, t), quality, groundAt: () => t.level });
+  // batches: whole houses (a house's parts stay together: they share its frame), then the world pieces in runs
+  const batches = []; let cur = [], n = 0;
+  const flush = () => { if (cur.length) batches.push(cur); cur = []; n = 0; };
+  P.layout.houses.forEach((h, i) => {
+    const H = h.house;
+    cur.push({ house: { at: H.at, facing: H.facing, floorY: H.floorY, w: H.w, d: H.d, tag: i + 1 }, parts: h.parts });
+    n += h.parts.length; if (n > BATCH_PARTS) flush();
+  });
+  for (let k = 0; k < P.layout.world.length; k += 400) { cur.push({ world: P.layout.world.slice(k, k + 400) }); n += 400; if (n > BATCH_PARTS) flush(); }
+  flush();
+  const rec = { t, P, batches };
+  plans.set(key, rec);
+  if (plans.size > 4) plans.delete(plans.keys().next().value);
+  return rec;
+}
+
+export function townPlan(realm, id, quality) {
+  const { P, batches } = planOf(realm, id, quality);
+  const boxes = P.layout.boxes.map(b => ({ kind: b.kind, at: b.at, w: b.w, d: b.d, yaw: b.yaw || 0, y0: b.y0, y1: b.y1, ...(b.r ? { r: b.r } : {}), ...(b.under ? { under: true } : {}) }));
+  return { batches: batches.length, boxes, houses: P.layout.houses.length };
+}
+export function townBatch(realm, id, k, quality) { return planOf(realm, id, quality).batches[k] || []; }
+
+const WALL = { stone: '#b2aa9a', timber: '#c9b58f', brick: '#a8644c', plaster: '#d6ccb6' };
+const ROOF = { shingles: '#7a6250', thatch: '#b39c62', slate: '#5e6672', tiles: '#a65f45', clay: '#a65f45', 'red-tiles': '#a65f45', planks: '#7d664c', turf: '#6f7c4a' };
+/** The stand-ins of one town (world coordinates): a box and a roof per house, in their colours. */
+export function townShapes(realm, id) {
+  const { t, P } = planOf(realm, id, 'low');
+  const c = Math.cos(t.yaw), s = Math.sin(t.yaw);
+  const out = [];
+  for (const h of P.layout.houses) {
+    const H = h.house, look = h.look || {};
+    const wallTop = H.floorY + (H.storeys || 1) * (STYLES.cell || 3);
+    const ridge = h.parts.filter(p => p.tag === 'ridge' || p.tag === 'roof').reduce((m, p) => Math.max(m, p.p?.[1] ?? 0), wallTop);
+    const x = t.x + H.at[0] * c + H.at[1] * s, z = t.z - H.at[0] * s + H.at[1] * c;
+    const roofCol = ROOF[look.roof] || (/thatch/.test(look.roof || '') ? ROOF.thatch : /slate/.test(look.roof || '') ? ROOF.slate : ROOF.shingles);
+    out.push({ x: +x.toFixed(2), z: +z.toFixed(2), yaw: +(H.facing + t.yaw).toFixed(4), w: H.w, d: H.d, y0: +(H.baseY ?? H.floorY - 0.3).toFixed(2), y1: +wallTop.toFixed(2),
+      rise: +Math.max(0.6, Math.min(Math.min(H.w, H.d) * 0.6, ridge - wallTop)).toFixed(2), wall: look.plaster || WALL[look.family] || WALL.plaster, roof: roofCol });
+  }
+  return out;
+}
+
+/** One bridge's House Kit parts (world coordinates) and colliders. */
+export function bridgeParts(realm, i, quality = 'medium') {
+  const b = realm.net.bridges[i];
+  const L = describeLayout({ seed: b.spec.seed || 1, bridges: [b.spec], quality }, STYLES, { quality });
+  return { world: L.world, boxes: L.boxes.map(x => ({ kind: x.kind, at: x.at, w: x.w, d: x.d, yaw: x.yaw || 0, y0: x.y0, y1: x.y1, ...(x.under ? { under: true } : {}) })), deck: L.bridges?.[0]?.deck || null };
+}

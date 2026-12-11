@@ -109,6 +109,7 @@ export function plantTile(realm, tx, tz, size = 128) {
     if (steep > 0.33) continue;
     realm.surfaceAt(x, z, h, steep, so);
     if (so.water > h - 0.2 || so.w[5] + so.w[6] + so.w[7] > 0.4) continue;
+    if (so.road < 2 || so.trail < 1 || so.town > 0.2) continue;                         // W3: no shrubs on roads, trails or in towns
     const T = getBiome(so.biome).trees;
     if (!T?.shrubs || !T.shrubCount) continue;
     if (u1 / 0.12 > Math.min(1, T.shrubCount / 75)) continue;

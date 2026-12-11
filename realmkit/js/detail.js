@@ -56,7 +56,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 export function groundShare(so, h, steep) {
   if (so.water > h - 0.05) return 0;
   const w = so.w, bare = Math.min(1, w[5] + w[6] + w[7] + 0.9 * w[3]);
-  return Math.max(0, (1 - bare) * (1 - smooth(0.3, 0.5, steep)));
+  return Math.max(0, (1 - bare) * (1 - smooth(0.3, 0.5, steep)) * (1 - (so.bare || 0)));      // W3: none on roads, trails, little in towns
 }
 /** The biome's own amount of grass (its grass density × its cover thickness). */
 export const biomeGrass = id => Math.min(1, (grassFor(id).density || 0) * coverFor(id).dens);
@@ -122,6 +122,7 @@ export function detailTile(realm, tx, tz, { step = 2, low = false } = {}) {
     if (F.reach > 0.4) for (let k = 0; k < 6; k++) { const a = k * 1.047, px = x + Math.cos(a) * F.reach * 0.8, pz = z + Math.sin(a) * F.reach * 0.8; if (steepAt(px, pz) > maxSt + 0.08) return false; }
     realm.surfaceAt(x, z, y0, st, so);
     if (so.water > y0 - 0.03) return false;                                           // never in water
+    if (so.road < F.reach + 0.6 || so.trail < F.reach + 0.2 || so.town > 0.1) return false;   // W3: nothing on a road, a trail or in a town
     // the whole footprint dry (a slab or patch reaching into a river)
     if (F.reach > 0.6) for (let k = 0; k < 4; k++) { const a = k * 1.5708 + 0.4, px = x + Math.cos(a) * F.reach, pz = z + Math.sin(a) * F.reach; if (realm.waterAt(px, pz) !== null && realm.waterAt(px, pz) > ground(px, pz) - 0.03) return false; }
     const snowW = so.w[7];

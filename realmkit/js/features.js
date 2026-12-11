@@ -5,10 +5,10 @@
 //   nameFeatures(features, forge, seed)  fills .name (a Name Forge NameGen); names never change the ground
 import { PROVINCES } from './provinces.js';
 
-export const FEATURE_PLURAL = Object.freeze({ land: 'Lands', scarp: 'Escarpments', summit: 'Summits', pass: 'Passes', waterfall: 'Waterfalls', volcano: 'Volcanoes', oasis: 'Oases', saltflat: 'Salt flats', lake: 'Lakes', canyon: 'Canyons', river: 'Rivers', harbour: 'Harbours', delta: 'Deltas' });
+export const FEATURE_PLURAL = Object.freeze({ land: 'Lands', scarp: 'Escarpments', summit: 'Summits', pass: 'Passes', waterfall: 'Waterfalls', volcano: 'Volcanoes', oasis: 'Oases', saltflat: 'Salt flats', lake: 'Lakes', canyon: 'Canyons', river: 'Rivers', harbour: 'Harbours', delta: 'Deltas', town: 'Towns' });
 export const FEATURE_KINDS = Object.freeze({
   land: 'Land', scarp: 'Escarpment', summit: 'Summit', pass: 'Pass', waterfall: 'Waterfall', volcano: 'Volcano', oasis: 'Oasis',
-  saltflat: 'Salt flat', lake: 'Lake', canyon: 'Canyon', river: 'River', harbour: 'Harbour', delta: 'Delta',
+  saltflat: 'Salt flat', lake: 'Lake', canyon: 'Canyon', river: 'River', harbour: 'Harbour', delta: 'Delta', town: 'Town',
 });
 
 export function findFeatures(realm) {
@@ -107,6 +107,8 @@ export function findFeatures(realm) {
 const LANG = { 'alpine': 'dwarf', 'high-plateau': 'elf', 'red-canyons': 'orc', 'dune-sea': 'human', 'savanna': 'halfling', 'green-lowlands': 'human', 'old-forest': 'elf', 'marshland': 'troll', 'jungle': 'fey', 'taiga': 'dwarf', 'volcanic': 'giant', 'frost-wastes': 'giant', 'sunlit-coast': 'halfling' };
 const LAND_FORM = { 'alpine': n => `The ${n} Range`, 'high-plateau': n => `${n} Tableland`, 'red-canyons': n => `The ${n} Breaks`, 'dune-sea': n => `The ${n} Dunes`, 'savanna': n => `${n} Plains`, 'green-lowlands': n => `${n} Vale`, 'old-forest': n => `${n} Wood`, 'marshland': n => `${n} Fens`, 'jungle': n => `The ${n} Towers`, 'taiga': n => `${n} Lakeland`, 'volcanic': n => `The ${n} Ashlands`, 'frost-wastes': n => `The ${n} Wastes`, 'sunlit-coast': n => `The ${n} Coast` };
 const FORM = { scarp: n => `The ${n} Scarp`, summit: n => `Mount ${n}`, pass: n => `${n} Pass`, waterfall: n => `${n} Falls`, volcano: n => `${n}, the Burning Mountain`, oasis: n => `${n} Well`, saltflat: n => `The ${n} Salt`, lake: n => `Lake ${n}`, canyon: n => `${n} Gorge`, river: n => `The ${n} River`, harbour: n => `${n} Haven`, delta: n => `The ${n} Delta` };
+// W3 / S3: towns by their House Kit preset (a market town or village is its own name)
+const TOWN_FORM = { 'frontier-outpost': n => `Fort ${n}`, farmstead: n => `${n} Farm` };
 export function nameFeatures(features, forge, seed) {
   for (const f of features) {
     if (f.name) continue;
@@ -115,7 +117,7 @@ export function nameFeatures(features, forge, seed) {
     try { word = forge.generate('settlement', { race, seed: (seed ^ hash(f.id)) >>> 0 }).text.split(/[\s,]/)[0]; } catch { word = ''; }
     word = (word.replace(/^the$/i, '') || f.id).replace(/[^A-Za-z'-]/g, '');
     word = word.charAt(0).toUpperCase() + word.slice(1);
-    f.name = f.kind === 'land' ? (LAND_FORM[f.province] || (n => n))(word) : (FORM[f.kind] || (n => n))(word);
+    f.name = f.kind === 'land' ? (LAND_FORM[f.province] || (n => n))(word) : f.kind === 'town' ? (TOWN_FORM[f.preset] || (n => n))(word) : (FORM[f.kind] || (n => n))(word);
   }
   return features;
 }

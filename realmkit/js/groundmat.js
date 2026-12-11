@@ -97,6 +97,10 @@ precision highp sampler2DShadow;
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime; uniform float uDebug;
+// W3 / S3: roads and trails painted per pixel from their segments (js/network.js): a cell grid → (first, count) into a
+// list of segment numbers; each segment two texels (ax, az, bx, bz) (half-width, class, 0, 0); info = (cell m, cells a
+// side, on, how far painted)
+uniform highp sampler2D uNetIdx; uniform highp sampler2D uNetList; uniform highp sampler2D uNetSeg; uniform vec4 uNetInfo;
 // S2b: the ground under the Biome Kit's plants (js/detail3d.js): their mask window, colours, and (on, reach, near layer, strength)
 uniform sampler2D uGcMask; uniform vec2 uGcGrid; uniform vec4 uGcWin; uniform vec4 uGcInfo; uniform vec3 uGcCol[16]; uniform vec2 uGcFocus;
 /*GC_GLSL*/
@@ -165,6 +169,34 @@ vec3 texNT(float i, vec2 uv, vec2 dx, vec2 dy) {
 vec3 soilRatio(vec3 t, vec3 m, float h) { return max(mix(vec3(1.0), mix(vec3(h), t / m, 0.4), 0.75), vec3(0.0)); }
 // a soil layer seen from above: the main scale (no tiling) + the near grain, normalised so from afar it is exactly its
 // biome colour. .a = its height here (the picture's brightness over its mean: ~0.5 low … ~1.5 high)
+// W3 / S3: how much of this pixel is road (x) and trail (y), and the nearest road's class (z) and how far into it (w,
+// 0 at its edge … 1 on its middle). px = the pixel's footprint (m): edges are antialiased and a road thinner than a
+// pixel fades by its share of it (no shimmering threads far away)
+vec4 netAt(vec2 p, float px) {
+  vec4 o = vec4(0.0, 0.0, 0.0, 0.0);
+  if (uNetInfo.z < 0.5) return o;
+  ivec2 c = ivec2(floor(p / uNetInfo.x));
+  int qn = int(uNetInfo.y);
+  if (c.x < 0 || c.y < 0 || c.x >= qn || c.y >= qn) return o;
+  vec2 oc = texelFetch(uNetIdx, c, 0).rg;
+  int off = int(oc.x + 0.5), cnt = int(oc.y + 0.5);
+  float wob = vnoise(p / 7.0 + 3.1) - 0.5;
+  for (int i = 0; i < 10; i++) {
+    if (i >= cnt) break;
+    int li = off + i;
+    int s = int(texelFetch(uNetList, ivec2(li % 1024, li / 1024), 0).r + 0.5);
+    vec4 A = texelFetch(uNetSeg, ivec2((2 * s) % 2048, (2 * s) / 2048), 0), B = texelFetch(uNetSeg, ivec2((2 * s + 1) % 2048, (2 * s + 1) / 2048), 0);
+    vec2 ab = A.zw - A.xy; float t = clamp(dot(p - A.xy, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+    float d = length(p - A.xy - ab * t), cls = B.y, hw = B.x;
+    bool trail = cls < 1.5;
+    hw *= 1.0 + (trail ? 0.35 : 0.08) * wob;                       // a worn path's edge wanders; a road's barely
+    float aa = max(px * 0.7, trail ? 0.45 : 0.2);
+    float cov = (1.0 - smoothstep(hw - aa, hw + aa, d)) * min(1.0, 2.0 * hw / max(px, 0.01));
+    if (trail) { cov *= cls < 0.5 ? 0.62 : 0.8; if (cov > o.y) o.y = cov; }
+    else if (cov > o.x) { o.x = cov; o.z = cls; o.w = clamp(1.0 - d / max(hw, 0.1), 0.0, 1.0); }
+  }
+  return o;
+}
 vec4 soil(float i, float detail) {
   vec3 m = max(uMean[int(i)], vec3(0.05));
   vec2 dx = gDxW.xz * gMip, dy = gDyW.xz * gMip;
@@ -340,6 +372,25 @@ void main() {
   float can = vTint.a * smoothstep(uCanopyFrom * 0.8, uCanopyFrom * 1.25, dist);
   vec3 canopy = vec3(0.13, 0.2, 0.09) * (0.75 + 0.5 * tint.g / max(0.5, tint.r + tint.b) );
   c = mix(c, canopy * (0.8 + 0.4 * fract(sin(dot(floor(p / 9.0), vec2(12.9898, 78.233))) * 43758.5453)), can * 0.85);
+  // W3 / S3: roads and trails — packed earth and gravel in the dirt picture's own grain (never black: warm greys and
+  // browns), a road a little lighter where wheels wear its middle, a trail darker in its trodden line
+  float netCov = 0.0;
+  if (uNetInfo.z > 0.5 && dist < uNetInfo.w) {
+    float px = max(length(gDxW), length(gDyW));
+    vec4 nt = netAt(p, px);
+    float fade = 1.0 - smoothstep(uNetInfo.w * 0.7, uNetInfo.w, dist);
+    if (nt.x + nt.y > 0.003) {
+      vec3 grain = soil(2.0, detail).rgb / uNorm[2];
+      float gl = dot(grain, vec3(0.333));
+      // (12-10 look: pale gravel vanished on savanna sand; a warm packed-earth brown reads on grass, sand and snow alike)
+      vec3 roadCol = nt.z > 3.5 ? vec3(0.56, 0.47, 0.36) : nt.z > 2.5 ? vec3(0.53, 0.44, 0.33) : vec3(0.5, 0.41, 0.3);
+      roadCol *= mix(0.8, 1.08, smoothstep(0.15, 0.75, nt.w)) * mix(1.0, 0.75 + 0.5 * gl, detail);
+      vec3 trailCol = vec3(0.46, 0.37, 0.27) * mix(1.0, 0.7 + 0.6 * gl, detail);
+      c = mix(c, trailCol, nt.y * fade * (1.0 - nt.x));
+      c = mix(c, roadCol, nt.x * fade);
+      netCov = max(nt.x, nt.y) * fade;
+    }
+  }
   // R3: the rock's own relief lights it per pixel (near only; Medium / High)
   if (gBumpNear > 0.0) { vec3 bn = n + gRockBump * uBump * gBumpNear * rockShare * (1.0 - can); float bl = length(bn); if (bl > 1e-4) n = bn / bl; }
   vec3 alb = pow(clamp(c, 0.0, 1.5), vec3(2.2));
@@ -407,6 +458,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     uTexOff: { value: TEX_SCALES.map(() => new THREE.Vector3()) },
     uLayers: { value: tex }, uNorm: { value: norm }, uMean: { value: mean }, uNearDetail: { value: 1 }, uBump: { value: quality === 'low' ? 0 : 1 }, uMipBias: { value: quality === 'low' ? -0.3 : -0.5 },
     uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
+    uNetIdx: { value: null }, uNetList: { value: null }, uNetSeg: { value: null }, uNetInfo: { value: new THREE.Vector4(32, 1, 0, 6000) },
     uZenith: { value: new THREE.Color(0.17, 0.36, 0.72) }, uHorizon: { value: new THREE.Color(0.62, 0.74, 0.88) }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
     uShadowNear: { value: null }, uShadowFar: { value: null }, uShadowMatN: { value: new THREE.Matrix4() }, uShadowMatF: { value: new THREE.Matrix4() }, uShadowInfo: { value: new THREE.Vector4(0, 1, 1, 0) },
     uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() }, uSunCol: { value: new THREE.Color(3, 2.8, 2.5) },
@@ -452,6 +504,38 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
       const tex = new THREE.DataTexture(img, n, n, THREE.RedFormat, THREE.UnsignedByteType);
       tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
       uniforms.uRiverMask.value = tex; uniforms.uRealmSize.value = S; uniforms.uWaterNearF.value = nearRadius;
+    },
+    /** W3 / S3: the roads and trails for the per-pixel paint (js/network.js segments): textures built once at load. */
+    setNetwork(realm, far = quality === 'low' ? 2500 : 6000) {
+      const q = realm.netQuery; if (!q) return;
+      const seg = q.segments(), ns = seg.length / 6, S = realm.size, QC = 32, qn = Math.ceil(S / QC) + 1;
+      if (!ns) return;
+      const SW = 2048, SH = Math.ceil(ns * 2 / SW), sd = new Float32Array(SW * SH * 4);
+      for (let s = 0; s < ns; s++) { sd.set([seg[s * 6], seg[s * 6 + 1], seg[s * 6 + 2], seg[s * 6 + 3]], s * 8); sd.set([seg[s * 6 + 4], seg[s * 6 + 5], 0, 0], s * 8 + 4); }
+      // cells: every segment whose half-width + 1.5 m touches the cell (wider roads first, so a junction keeps them)
+      const lists = new Map();
+      const order = [...Array(ns).keys()].sort((a, b) => seg[b * 6 + 5] - seg[a * 6 + 5]);
+      for (const s of order) {
+        const o = s * 6, r = seg[o + 4] + 1.5;
+        const i0 = Math.max(0, Math.floor((Math.min(seg[o], seg[o + 2]) - r) / QC)), i1 = Math.min(qn - 1, Math.floor((Math.max(seg[o], seg[o + 2]) + r) / QC));
+        const j0 = Math.max(0, Math.floor((Math.min(seg[o + 1], seg[o + 3]) - r) / QC)), j1 = Math.min(qn - 1, Math.floor((Math.max(seg[o + 1], seg[o + 3]) + r) / QC));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          // (only cells the segment's band really reaches: distance from the cell's middle to the line)
+          const cx = (i + 0.5) * QC, cz = (j + 0.5) * QC, dx = seg[o + 2] - seg[o], dz = seg[o + 3] - seg[o + 1], ll = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((cx - seg[o]) * dx + (cz - seg[o + 1]) * dz) / ll));
+          if (Math.hypot(seg[o] + dx * t - cx, seg[o + 1] + dz * t - cz) > r + QC * 0.71) continue;
+          const k = j * qn + i; let l = lists.get(k); if (!l) lists.set(k, l = []); if (l.length < 10) l.push(s);
+        }
+      }
+      const idx = new Float32Array(qn * qn * 2); let total = 0; for (const l of lists.values()) total += l.length;
+      const LH = Math.max(1, Math.ceil(total / 1024)), ld = new Float32Array(1024 * LH); let off = 0;
+      for (const [k, l] of lists) { idx[k * 2] = off; idx[k * 2 + 1] = l.length; for (const s of l) ld[off++] = s; }
+      const mk = (data, w, h, fmt) => { const t = new THREE.DataTexture(data, w, h, fmt, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
+      uniforms.uNetSeg.value = mk(sd, SW, SH, THREE.RGBAFormat);
+      uniforms.uNetIdx.value = mk(idx, qn, qn, THREE.RGFormat);
+      uniforms.uNetList.value = mk(ld, 1024, LH, THREE.RedFormat);
+      uniforms.uNetInfo.value.set(QC, qn, 1, far);
+      return { segments: ns, cells: lists.size, list: total };
     },
     setMorph(fn) { for (let l = 0; l < 16; l++) { const [a, b] = fn(l); uniforms.uMorphR.value[l].set(a, b); } },
     update(camera, env) {

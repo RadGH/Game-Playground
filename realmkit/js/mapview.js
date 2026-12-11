@@ -148,6 +148,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     else if (kind === 'summit' || kind === 'volcano') { ctx.moveTo(x - 3.6, y + 2.6); ctx.lineTo(x, y - 3.2); ctx.lineTo(x + 3.6, y + 2.6); ctx.closePath(); if (kind === 'volcano') { ctx.fillStyle = '#c0603e'; ctx.fill(); } }
     else if (kind === 'waterfall') { ctx.moveTo(x - 2, y - 3); ctx.lineTo(x - 2, y + 2); ctx.moveTo(x + 1, y - 3); ctx.lineTo(x + 1, y + 3); }
     else if (kind === 'pass') { ctx.moveTo(x - 3.6, y + 2); ctx.lineTo(x - 1, y - 2.5); ctx.lineTo(x, y); ctx.lineTo(x + 1, y - 2.5); ctx.lineTo(x + 3.6, y + 2); }
+    else if (kind === 'town') { ctx.moveTo(x - 3.4, y + 2.8); ctx.lineTo(x - 3.4, y - 0.6); ctx.lineTo(x, y - 3.6); ctx.lineTo(x + 3.4, y - 0.6); ctx.lineTo(x + 3.4, y + 2.8); ctx.closePath(); ctx.fillStyle = '#c4693e'; ctx.fill(); }
     else if (kind === 'oasis') { ctx.moveTo(x, y + 3); ctx.lineTo(x, y - 1.5); ctx.moveTo(x - 3, y - 1); ctx.quadraticCurveTo(x, y - 4, x + 3, y - 1); }
     else { ctx.arc(x, y, 1.8, 0, Math.PI * 2); }
     ctx.stroke();
@@ -192,6 +193,64 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     ctx.strokeStyle = '#6b4a1c'; ctx.lineWidth = 1; ctx.stroke();
     ctx.restore();
   }
+  // ------------------------------------------------------------------ W3 / S3: roads, trails, bridges, houses
+  // Lines of constant screen width over the pieces: each class's lines kept as one Path2D in world metres per zoom
+  // step (simplified to about half a pixel), drawn with the canvas scaled to the view — panning only redraws them.
+  const NET = realm.net || { roads: [], trails: [], bridges: [], towns: [] };
+  const netPaths = new Map();
+  function simplify(p, tol) {
+    // Douglas–Peucker on [x, z, y, flag]* (iterative)
+    const n = p.length / 4; if (n < 3) return [0, n - 1];
+    const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1; const st = [[0, n - 1]];
+    while (st.length) { const [a, b] = st.pop(); const ax = p[a * 4], az = p[a * 4 + 1], dx = p[b * 4] - ax, dz = p[b * 4 + 1] - az, L = Math.hypot(dx, dz) || 1; let md = -1, mi = -1;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs((p[i * 4] - ax) * dz - (p[i * 4 + 1] - az) * dx) / L; if (d > md) { md = d; mi = i; } }
+      if (md > tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+    const out = []; for (let i = 0; i < n; i++) if (keep[i]) out.push(i); return out;
+  }
+  function pathsAt(mpp) {
+    const lv = Math.max(-2, Math.min(8, Math.round(Math.log2(mpp)))); let P = netPaths.get(lv);
+    if (P) return P;
+    P = {}; const tol = 2 ** lv * 0.5;
+    for (const r of [...NET.roads, ...NET.trails]) {
+      const g = P[r.tier] ||= new Path2D(), keep = simplify(r.pts, tol);
+      keep.forEach((i, k) => (k ? g.lineTo(r.pts[i * 4], r.pts[i * 4 + 1]) : g.moveTo(r.pts[i * 4], r.pts[i * 4 + 1])));
+    }
+    P.bridge = new Path2D(); for (const b of NET.bridges) { P.bridge.moveTo(b.spec.a[0], b.spec.a[1]); P.bridge.lineTo(b.spec.b[0], b.spec.b[1]); }
+    netPaths.set(lv, P); return P;
+  }
+  // screen widths (px): the casing round a road, its fill; classes fade in as the zoom closes
+  const ROAD_PX = { highway: [3.6, '#f6e7c4'], road: [2.8, '#f3e2bd'], track: [1.9, '#efdcb6'] };
+  let houses = null;
+  function drawNet(ctx, view, w, h, dpr, small = false) {
+    if (!NET.roads.length && !NET.trails.length) return;
+    const mpp = view.mpp, P = pathsAt(mpp);
+    ctx.save();
+    ctx.setTransform(dpr / mpp, 0, 0, dpr / mpp, dpr * (w / 2 - view.x / mpp), dpr * (h / 2 - view.z / mpp));
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const k = small ? 0.75 : 1, far = Math.min(1, Math.max(0.55, 1.25 - Math.log2(Math.max(1, mpp)) / 8));
+    // trails first (under the roads): a dashed earth-brown line, footpaths only close in
+    if (mpp < 24 && P.trail) { ctx.setLineDash([5 * mpp, 3.5 * mpp]); ctx.strokeStyle = 'rgba(122, 84, 52, 0.85)'; ctx.lineWidth = 1.4 * k * mpp; ctx.stroke(P.trail); }
+    if (mpp < 9 && P.footpath) { ctx.setLineDash([2.5 * mpp, 3 * mpp]); ctx.strokeStyle = 'rgba(122, 84, 52, 0.7)'; ctx.lineWidth = 1.1 * k * mpp; ctx.stroke(P.footpath); }
+    ctx.setLineDash([]);
+    const tiers = ['track', 'road', 'highway'].filter(t => P[t] && (t !== 'track' || mpp < 45));
+    for (const t of tiers) { ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = (ROAD_PX[t][0] * far + 1.6) * k * mpp; ctx.stroke(P[t]); }
+    for (const t of tiers) { ctx.strokeStyle = ROAD_PX[t][1]; ctx.lineWidth = ROAD_PX[t][0] * far * k * mpp; ctx.stroke(P[t]); }
+    // bridges: the deck as a dark band with pale ends (close in)
+    if (mpp < 12 && P.bridge) { ctx.strokeStyle = '#5b4632'; ctx.lineWidth = 4.2 * mpp; ctx.lineCap = 'butt'; ctx.stroke(P.bridge); ctx.strokeStyle = '#d9c7a4'; ctx.lineWidth = 2.4 * mpp; ctx.stroke(P.bridge); }
+    // the towns' houses from above (close in): their footprints in roof colours
+    if (houses && mpp < 3.2) {
+      ctx.lineWidth = 0.8 * mpp; ctx.strokeStyle = '#5a3c26';
+      const x0 = view.x - w / 2 * mpp - 20, x1 = view.x + w / 2 * mpp + 20, z0 = view.z - h / 2 * mpp - 20, z1 = view.z + h / 2 * mpp + 20;
+      for (const hs of houses) {
+        if (hs.x < x0 || hs.x > x1 || hs.z < z0 || hs.z > z1) continue;
+        ctx.save(); ctx.translate(hs.x, hs.z); ctx.rotate(-hs.yaw);
+        ctx.fillStyle = hs.roof; ctx.fillRect(-hs.w / 2, -hs.d / 2, hs.w, hs.d); ctx.strokeRect(-hs.w / 2, -hs.d / 2, hs.w, hs.d);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
   /** The whole picture of one view into a canvas sized w × h CSS pixels at dpr. */
   function drawView(ctx, view, w, h, dpr, opts = {}) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -203,6 +262,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       ctx.fillStyle = OUTSIDE; ctx.fillRect(0, 0, w, h);
       ctx.drawImage(opts.image, (0 - view.x) / view.mpp + w / 2, (0 - view.z) / view.mpp + h / 2, S / view.mpp, S / view.mpp);
     } else missing = drawTiles(ctx, view, w, h, L);
+    if (opts.net !== false) drawNet(ctx, view, w, h, dpr, !!opts.inside);
     const names = opts.names === false ? 0 : drawLabels(ctx, view, w, h, opts);
     if (opts.you !== false) drawYou(ctx, view, w, h, opts.youScale || 1);
     return { missing, names };
@@ -450,6 +510,8 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
 
   return {
     full: api, mini: miniApi, stats, items,
+    /** W3 / S3: the towns' house footprints (js/towns3d.js stand-ins) drawn from above close in. */
+    setHouses(list) { houses = list; dirty = true; miniDirty = true; },
     /** The same picture into another canvas (the panel's map): the whole realm, or a view. */
     drawInto(canvas, v = null, opts = {}) {
       const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, dprCap);

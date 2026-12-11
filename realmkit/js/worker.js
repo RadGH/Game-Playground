@@ -1,10 +1,11 @@
 // Realm Kit — the one worker script. { op: 'generate', brief, seed } makes the realm (and sends its data back);
 // { op: 'load', data } takes a realm's data; { op: 'node', node } builds one ground piece; { op: 'map', px, mode }
-// paints the map; { op: 'heights', x0, z0, nx, nz, step } a grid of ground heights; { op: 'detail', tx, tz, step, low } one tile of grass, rocks and small props
+// paints the map; { op: 'tile', opts } one piece of the full map / minimap (W4, js/maptile.js); { op: 'heights', x0, z0, nx, nz, step } a grid of ground heights; { op: 'detail', tx, tz, step, low } one tile of grass, rocks and small props
 // (js/detail.js). Every reply carries the request id.
 import { generateRealm, realmFromData, realmFields, realmBaseRows } from './realm.js';
 import { buildNode, NODE_BUFFERS } from './nodebuild.js';
 import { renderMap } from './mapimage.js';
+import { renderTile } from './maptile.js';
 import { plantTile } from './plant.js';
 import { detailTile } from './detail.js';
 
@@ -45,6 +46,10 @@ self.onmessage = (e) => {
       // the ground detail of one 64 m tile: lattice heights, what grows, rocks and small props (js/detail.js)
       const t0 = performance.now(), r = detailTile(realm, m.tx, m.tz, { step: m.step, low: m.low });
       self.postMessage({ id: m.id, h: r.h, mask: r.mask, items: r.items, cols: r.cols, cells: r.cells, counts: r.counts, ms: performance.now() - t0 }, [r.h.buffer, r.mask.buffer, r.items.buffer, r.cols.buffer]);
+    } else if (m.op === 'tile') {
+      // W4: one piece of the map at the zoom it is shown at (js/maptile.js)
+      const t0 = performance.now(), r = renderTile(realm, m.opts);
+      self.postMessage({ id: m.id, img: r.img, ms: performance.now() - t0 }, [r.img.buffer]);
     } else if (m.op === 'map') {
       const img = renderMap(realm, m.px, m.opts || {});
       self.postMessage({ id: m.id, img }, [img.buffer]);

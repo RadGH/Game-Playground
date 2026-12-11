@@ -12,17 +12,17 @@ superplate ranges tens of km long, huge provinces, few big lakes, boat rivers wi
 waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **the water rebuild W2** (2026-12-10: one water
 surface from the water level — still water drawn by the ground pieces themselves, rivers as ribbons built once, joins by
 construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
-(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
-a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-54 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1); desktop and phone-sized browser checks with 0 console errors.
+a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
+61 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
 `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the lead publishes W2; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
+**Next:** the lead publishes W2 and W4 (maps); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what W2 left ("Known": the waterfall lip, plunge pools carved in the ground).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
@@ -43,7 +43,11 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 1. Open the page. The first view comes up in ~8 s (generating ~2.4 s, then the ground to the horizon).
 2. **God view** (key 1): W A S D fly where you look, Q / E (or C / Space) down / up, Shift ×4 faster; drag to look.
    Speed grows with your height above the ground, so crossing the realm takes seconds.
-3. **Map view** (2): straight down with a slight tilt; W A S D move (W is north), the wheel zooms 250 m – 70 km, drag pans.
+3. **Map** (2): the full-screen map (W4). Drag, W A S D or the left stick move (W is north); the wheel, a pinch, + / −,
+   E / Q or LB / RB zoom from the whole realm down to ~½ m a pixel; **World** frames the realm, **Region** the land under
+   the middle, **Find me** goes to you. Tap a place: a card with its name, **Fly here** and **Walk here** (Enter or
+   controller A for the middle of the map); double-tap walks there. 1 flies and 3 walks at the middle; Esc, B or 2
+   again goes back to where you were. The 3D world rests while the map is open.
 4. **Walk** (3): a Tabard traveller where the middle of the screen meets the ground. Always running (hold Shift to walk),
    Space jumps, drag turns the camera, the wheel zooms. Wades in shallow water, swims in deep water, steps round trunks,
    cannot climb a cliff.
@@ -483,6 +487,74 @@ Not done: the far ground's painted canopy (past ~2 km) does not change for one t
 clears whole stands); an axe swing clip (the sword swing stands in); stumps and lying trunks are drawn only inside the
 near ring (~250 m; at mid and far distance they are too small to see); clearing a stump.
 
+## Maps (W4), 2026-12-10
+
+Owner, 2026-12-10: *"Map view is pixelated and blurry"*, *"the Realm button map looks wonderful … use it as the full
+screen map"*, a minimap, world and region maps, *"not a fan of region names everywhere"* (fewer, no overlaps, readable,
+no white text on snow), and the painter's rule for every colour: no black, dark colours stay colours.
+
+**One picture, every zoom.** The map is drawn from the world data itself (docs/realmkit-research.md §6), in square
+pieces of 256 pixels at the zoom they are shown at (`js/maptile.js`): the whole realm is one piece, each level down halves
+it, down to ~1 m a pixel. A piece reads the one height (`heightAt`, with the fine detail below the world grid as the zoom
+closes in) and the cover (`surfaceAt`: the ground layers, rock tints, snow, forest canopy from above, the water by depth),
+so it is sharp at any zoom — the old map view was the 3D ground seen from above, which shows its coarse far pieces as
+blocks. The look is the Realm panel's map (the owner liked it), with light from three sides (north-west, softer west
+and north) and a little ridge-and-valley shading; shadows cool toward slate blue and no colour falls under a coloured
+floor (black lava in shadow reads as slate violet). Rivers are lines at a width that stays readable (≥ ½ pixel, a
+trunk ~4 pixels) until the river itself is a few pixels wide, then the water shows; the world past the realm's edge is
+drawn too, veiled.
+
+**Pieces in the workers, kept.** The page asks the workers for the pieces in view (the middle first, the parent level
+too, so a soft picture fills in at once and sharpens), keeps up to 300 (150 on phones / Low) and draws them with
+`drawImage` — panning only places pictures. After the loading screen the far levels are drawn ahead, a piece at a
+time, so the first open is sharp at once. Opening the map stops the 3D views (no ground, trees or drawing), so the
+workers have time for the map. The panel's map and the minimap are the same pictures.
+
+**Names (`js/labels.js`).** The names worth showing: the lands (ranges in letter-spaced capitals along their length),
+the named big rivers (along their course), lakes, harbours, volcanoes, summits, oases, salt flats, falls and passes
+(small signs from their zoom on). Placed for the whole realm once per zoom step (a quarter of a zoom level; 1–4 ms), so
+names do not jump while panning. Mewo2-style: the most important first; each tries a handful of spots (round its
+land's middle and its regions' middles, along its river with the bend under the name counted, beside its sign, inside
+its lake) and keeps the lowest penalty — over water for a land or over land for a lake, near the edge, over a sign —
+never one that overlaps a placed name or leaves the map. A land is named only when its name fits inside it, a river only
+when 2½ names' worth of it shows, lakes from 40 m a pixel, summits from 13: the whole realm on a phone shows 2–3 names.
+Text is a dark coloured ink (warm brown on land, deep blue on water) over a pale halo 3.5–4 px wide (≥ 7 : 1
+contrast), so it reads on snow, sand and dark forest alike. Names keep out from under the page's buttons; the small maps
+(panel, minimap) show names a little smaller and only whole ones.
+
+**Region map.** The full map's **Region** button (or `maps.full.region(x, z)`): the land under the middle framed (a big
+land: the part ~11 km round that spot), its name and kind in a chip — the same pieces as the world map, finer, with the
+lakes, harbours, summits and falls named.
+
+**Minimap** (top left, under the bar). North up: it agrees with the full map, its names stay upright and are placed once
+per zoom (a turning minimap would have to place them again every frame), and your arrow shows the way you face. About
+1.2 km across walking, a little more driving, growing with your height flying. Tap it for the full map. On / off: Realm →
+Look → Minimap (kept in this browser). On a phone it is 116 px, clear of the stick (bottom left) and the buttons (bottom
+right).
+
+**For other games:** `createMaps({ realm, pool, host, you, onGo, onClose })` (`js/mapview.js`): `maps.full.open / close /
+go({ x, z, mpp }) / region / world / me`, `maps.mini.on`, `maps.drawInto(canvas)`; the pool's worker needs the `tile` op
+(`js/worker.js`). `renderTile(realm, { x0, z0, span, px })` and `placeLabels(items, { size, mpp, measure, isWater })` are
+pure (Node too).
+
+Measured (this PC, `node realmkit/tools/w4-shots.mjs`, seed 1; desktop 1366 × 860 / phone-sized 390 × 844 at 2×):
+- opening the map (key 2 → first picture on screen): 4.4 ms desktop, 3.2–4.2 ms phone; every piece in view sharp
+  2.5 s / 2.8 s after opening (the realm framed);
+- a piece in a worker: ~0.3 s (296–354 ms; finer zooms are a little slower);
+- drawing a frame of the map: 0.1–0.3 ms, the worst while dragging and wheel-zooming 5.1–7.2 ms desktop, 5.8 ms phone
+  (pinch); placing the names for a zoom step 0.6–4 ms;
+- the deepest zoom (1 m a pixel): drawn in 0.2 ms a frame, sharp 4.5 s desktop / 1.9 s phone after jumping there; a fresh
+  area at 10 m a pixel sharp in ~5.5 s;
+- main-thread steps over 50 ms while opening, jumping, panning, pinching and zooming: **0** (the browser's long-task
+  record); 0 console errors. Page ready unchanged (20.3 s desktop, 12.1 s phone-sized).
+Shots: `test-results/realmkit/w4/` — `before-*` the old map view (3D from above at 30 km / 6 km / 900 m), `after-*` the
+full map whole (world), at 10 m (mid) and 1 m a pixel (close), the snowy wastes with names (snow), the region map, the
+place card, the minimap walking and flying, the panel; `-phone-` the same phone-sized; copies in `shots/w4/`.
+
+Not done: names curved along rivers (they are straight, set along the river's line where it is straightest); hand-drawn
+relief signs (Azgaar-style mountains and trees) — a job for the owner's painting; roads and trails (W3 / S3) and towns
+on the map; contour lines and a paper texture (cheap later in the piece renderer); a real-phone check.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -553,6 +625,15 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
   drawn outline holds every lake cell; walked ground = drawn triangles (< 1 cm); LOD pieces cover the view with no holes,
   no overlaps, one level between neighbours; escarpments are cliffs; passes are saddles; desert oases hold water inside a
   higher ring; a game's own province is used; trees are the same each time, big, never in water.
+- `node --test realmkit/tests/w4.test.mjs` — 7 checks (W4, "Maps (W4)"): names never overlap, stay on the map, land names off
+  the water, at six zooms (84 → 2 m a pixel); few far out (the whole realm on a phone: 3–16, only lands / rivers / lakes;
+  no signs) and more close in; a land named only when the name fits inside it; the same names whatever order they come
+  in; ink on halo ≥ 7 : 1 and a colour, not black; a map piece is wet exactly where the water level is over the ground
+  (< 1 % of ~20 k+ clear pixels off, round the biggest lake, a river mouth and the middle, three zooms); neighbouring
+  pieces join without a seam, repeat byte for byte, no near-black pixel; the zoom level is never coarser than the screen.
+  ~8 s (a 1024² world grid).
+- `node realmkit/tools/w4-shots.mjs` — the maps in a browser at fixed spots with the numbers (open, sharp, draw, names,
+  long steps) → `test-results/realmkit/w4/`; `PHONE=1`; `BEFORE=1 BASE=http://localhost:8400/realmkit/` the old map view.
 - `node realmkit/tools/map.mjs --seed N [--size M] [--px N]` — the realm from above as PNG (land / provinces / height)
   + its numbers, no browser. `shots/map/`.
 - `node realmkit/tools/look.mjs ["?query"] [start,top,walk,fly,tour,perf]` — the page in a browser (takes the machine-wide
@@ -654,10 +735,16 @@ near ring (~250 m; at mid and far distance they are too small to see); clearing 
 | `js/chop.js` | V2: chop the tree in reach on foot (F / the Chop button) |
 | `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
-| `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture |
+| `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture ("Lands by kind" and the Node tool's pictures) |
+| `js/maptile.js`, `js/labels.js`, `js/mapview.js` | W4 maps: one piece of the map at any zoom (pure); the name placer (pure); the full map, region map, minimap and the panel's map on the page |
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 
 ## History
+
+- **W4 maps (2026-12-10, Claude helper)** — the map view became a full-screen map drawn from the world data in pieces at
+  the zoom shown (sharp at any zoom), the panel's look with three-sided light and coloured shadows; region map; north-up
+  minimap with a setting; a name placer (few, no overlaps, dark ink on a pale halo); tests/w4.test.mjs (7),
+  tools/w4-shots.mjs.
 
 - **W2 water rebuild (2026-12-10, Claude helper)** — still water drawn by the ground pieces from the water level (shore =
   the drawn ground's contour, LOD slide, discard where dry), river ribbons built once (troughs held on coarse lattices,

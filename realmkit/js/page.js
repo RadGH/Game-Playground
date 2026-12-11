@@ -22,6 +22,7 @@ import { createLagMeter } from '../../shared/lagmeter.js';
 import { setLagMeter } from './lagnote.js';
 import { createShaderWarm } from './warm.js';
 import { account } from '../../shared/rgs-account.js';
+import { createMaps } from './mapview.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -176,9 +177,23 @@ function loadHero() {
 
 // ---------------------------------------------------------------- UI
 const views = [...document.querySelectorAll('[data-view]')];
+// W4: the map view (2) is the full-screen map (js/mapview.js), drawn from the world data at every zoom; the 3D views
+// rest while it is open. Closing it (Esc, B, 2 again) goes back to where you were; 1 / 3 fly / walk at its middle.
+let maps = null, mapPrev = null;
 function setView(mode, at) {
   lag.note('view ' + mode);
   if (drive?.seated) drive.session.exit(true);     // a view button while driving: out of the vehicle first
+  if (mode === 'top' && maps) {
+    if (ctl.mode !== 'top') mapPrev = { mode: ctl.mode, pos: camera.position.clone(), yaw: ctl.fly.yaw, pitch: ctl.fly.pitch, walker: { ...ctl.walker } };
+    ctl.setMode('top', at);
+    maps.full.open(at ? { x: at[0], z: at[1] } : {});
+    input.setMode('top'); $('#touch-host').hidden = true;
+    for (const b of views) b.classList.toggle('on', b.dataset.view === 'top');
+    if (hero) hero.group.visible = false;
+    updateHint();
+    return;
+  }
+  if (maps?.full.isOpen) { maps.full.close(); $('#touch-host').hidden = false; if (mode === 'walk' && !at) at = [maps.full.view.x, maps.full.view.z]; }
   if (mode === 'walk' && !at) { const p = ctl.pick(0, ctl.mode === 'top' ? 0 : -0.2); at = p ? [p[0], p[2]] : [camera.position.x, camera.position.z]; }
   ctl.setMode(mode, at);
   input.setMode(mode);
@@ -187,7 +202,14 @@ function setView(mode, at) {
   if (hero) hero.group.visible = mode === 'walk';
   updateHint();
 }
-for (const b of views) b.addEventListener('click', () => setView(b.dataset.view));
+for (const b of views) b.addEventListener('click', () => { b.blur(); if (b.dataset.view === 'top' && maps?.full.isOpen) closeMap(); else setView(b.dataset.view); });
+/** Leave the full map for the view it was opened from, as it was. */
+function closeMap() {
+  const p = mapPrev; mapPrev = null;
+  if (!p || p.mode === 'fly') { setView('fly'); if (p) { camera.position.copy(p.pos); ctl.fly.yaw = p.yaw; ctl.fly.pitch = p.pitch; } return; }
+  setView('walk', [p.walker.x, p.walker.z]);
+  Object.assign(ctl.walker, { yaw: p.walker.yaw, camYaw: p.walker.camYaw, camPitch: p.walker.camPitch, camDist: p.walker.camDist });
+}
 
 // ---------------------------------------------------------------- Drive Kit (2026-12-10): a jeep or a rover in front of the walker
 // Jolt Physics loads only when Drive is pressed. Drive Kit knows nothing of Realm Kit: realm.groundAt is its ground source,
@@ -210,6 +232,12 @@ async function startDrive(model = 'jeep') {
 }
 $('[data-drive]').addEventListener('click', e => { e.currentTarget.blur(); startDrive(); });
 function onKey(code) {
+  if (maps?.full.isOpen) {
+    // the map has the keys: 1 flies and 3 walks at its middle, 2 goes back, M the panel, 4 a vehicle at its middle
+    if (code === 'Digit1') setView('fly'); else if (code === 'Digit3') setView('walk'); else if (code === 'Digit2') closeMap();
+    else if (code === 'Digit4') startDrive(); else if (code === 'KeyM') togglePanel();
+    return;
+  }
   if (drive && drive.onKey(code)) return;          // Drive Kit's keys (E get in, T tuning; all keys while seated)
   if (ctl.mode === 'walk' && chop.onKey(code)) return;   // F chops the tree in reach
   if (code === 'Digit4') { startDrive(); return; }
@@ -220,11 +248,12 @@ function updateHint() {
   if (drive?.seated) { $('#hint').textContent = 'W / S gas and brake (hold S to reverse) · A D steer · Space handbrake · E get out · X or 1–4 seats · C camera · T tuning'; return; }
   if (drive && ctl.mode === 'walk') { $('#hint').textContent = 'W A S D run · F chop a tree · E get in a vehicle near you · T tuning · Jeep / Rover add one in front of you · 1 flies again'; return; }
   $('#hint').textContent = ctl.mode === 'fly' ? 'W A S D fly · Q / E down / up · Shift faster · drag to look · 3 walks here'
-    : ctl.mode === 'top' ? 'W A S D move · wheel zooms · drag pans · 3 walks at the middle'
+    : ctl.mode === 'top' ? 'Drag or W A S D to move · wheel, pinch or + / − to zoom · tap a place to go there · double-tap walks there · 1 flies, 3 walks at the middle · Esc back'
       : 'W A S D run · Shift walk · Space jump · F chop a tree · drag to turn the camera · wheel zooms · 1 flies again';
 }
 const panel = $('#panel'), panelBtn = $('#panel-btn');
 function togglePanel(on = panel.hidden) { panel.hidden = !on; panelBtn.setAttribute('aria-expanded', on); if (on) drawMap(); }
+$('#map-full').addEventListener('click', () => { if (coarse) togglePanel(false); setView('top'); });
 panelBtn.addEventListener('click', () => togglePanel());
 for (const t of document.querySelectorAll('[data-tab]')) t.addEventListener('click', () => {
   for (const o of document.querySelectorAll('[data-tab]')) o.classList.toggle('on', o === t);
@@ -237,48 +266,18 @@ $('#realm-sub').textContent = `${(realm.size / 1000).toFixed(0)} × ${(realm.siz
 // the map
 const mapCanvas = $('#map'), mapCtx = mapCanvas.getContext('2d');
 let mapMode = 'land', mapImg = {};
+// W4: the panel's map is the full map's picture (the same pieces and names); "Lands by kind" puts the provinces'
+// colours under the same names
 async function drawMap() {
+  if (!maps) return;
+  if (mapMode === 'land') { maps.drawInto(mapCanvas); return; }
   if (!mapImg[mapMode]) {
     const r = await pool.call({ op: 'map', px: 512, opts: { mode: mapMode } });
-    mapImg[mapMode] = new ImageData(new Uint8ClampedArray(r.img.buffer), 512, 512);
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.img.buffer), 512, 512), 0, 0);
+    mapImg[mapMode] = c;
   }
-  mapCtx.putImageData(mapImg[mapMode], 0, 0);
-  // rivers and named places on top
-  // rivers as wide as they are (big ones a little wider than true scale so they read), in short runs of one width
-  mapCtx.strokeStyle = 'rgba(90,170,220,.95)'; mapCtx.lineCap = 'round'; mapCtx.lineJoin = 'round';
-  const mp = v => v / realm.size * 512;
-  for (const rv of realm.water.rivers) {
-    if (!rv.wet) continue;
-    for (let i = 0; i < rv.pts.length - 1; i += 6) {
-      const seg = rv.pts.slice(i, i + 7), w = seg[0].w;
-      mapCtx.lineWidth = Math.max(0.6, Math.min(6, Math.max(w / 25, mp(w) * 1.6)));
-      mapCtx.beginPath(); seg.forEach((p, k) => (k ? mapCtx.lineTo : mapCtx.moveTo).call(mapCtx, mp(p.x), mp(p.z))); mapCtx.stroke();
-    }
-  }
-  // the big rivers' names along their course, the harbours as anchors
-  mapCtx.font = 'italic 600 10px system-ui'; mapCtx.textAlign = 'center'; mapCtx.textBaseline = 'middle';
-  for (const f of realm.features) {
-    if (f.kind !== 'river' || !f.name) continue;
-    const P = realm.water.rivers.filter(r => r.reach === f.reach).sort((a, b) => a.i0 - b.i0).flatMap(r => r.pts);
-    const k = P.findIndex(p => p.x === f.x && p.z === f.z), a = P[Math.max(0, k - 15)], b = P[Math.min(P.length - 1, k + 15)];
-    let ang = Math.atan2(b.z - a.z, b.x - a.x); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
-    mapCtx.save(); mapCtx.translate(mp(f.x), mp(f.z)); mapCtx.rotate(ang); mapCtx.translate(0, -8);
-    mapCtx.fillStyle = 'rgba(0,0,0,.6)'; mapCtx.fillText(f.name, 1, 1); mapCtx.fillStyle = '#cfeaff'; mapCtx.fillText(f.name, 0, 0); mapCtx.restore();
-  }
-  for (const f of realm.features) {
-    if (f.kind !== 'harbour') continue;
-    const x = mp(f.x), y = mp(f.z);
-    mapCtx.fillStyle = '#10324a'; mapCtx.strokeStyle = '#cfeaff'; mapCtx.lineWidth = 1.5;
-    mapCtx.beginPath(); mapCtx.arc(x, y, 6, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
-    mapCtx.beginPath(); mapCtx.moveTo(x, y - 3.5); mapCtx.lineTo(x, y + 3); mapCtx.moveTo(x - 3, y + 1); mapCtx.quadraticCurveTo(x, y + 4.5, x + 3, y + 1); mapCtx.moveTo(x - 2, y - 2); mapCtx.lineTo(x + 2, y - 2); mapCtx.stroke();
-    if (f.name) { mapCtx.font = '600 10px system-ui'; mapCtx.fillStyle = 'rgba(0,0,0,.6)'; mapCtx.fillText(f.name, x + 1, y + 13); mapCtx.fillStyle = '#fff'; mapCtx.fillText(f.name, x, y + 12); }
-  }
-  mapCtx.font = '600 11px system-ui'; mapCtx.textAlign = 'center';
-  for (const f of realm.features) {
-    if (f.kind !== 'land') continue;
-    const x = f.x / realm.size * 512, y = f.z / realm.size * 512;
-    mapCtx.fillStyle = 'rgba(0,0,0,.55)'; mapCtx.fillText(f.name || '', x + 1, y + 1); mapCtx.fillStyle = '#fff'; mapCtx.fillText(f.name || '', x, y);
-  }
+  maps.drawInto(mapCanvas, null, { image: mapImg[mapMode] });
 }
 for (const b of document.querySelectorAll('[data-mapmode]')) b.addEventListener('click', () => { mapMode = b.dataset.mapmode; for (const o of document.querySelectorAll('[data-mapmode]')) o.classList.toggle('on', o === b); drawMap(); });
 let lastTap = 0;
@@ -321,6 +320,23 @@ $('#places').addEventListener('click', e => {
   if (coarse) togglePanel(false);
 });
 await namesReady; drawPlaces();
+// W4 maps: built once the names are in (the names are placed per zoom)
+const youNow = () => {
+  if (ctl.mode === 'walk' || (ctl.mode === 'top' && mapPrev?.mode === 'walk')) { const W = ctl.walker; return { x: W.x, z: W.z, yaw: -W.yaw }; }
+  const p = ctl.mode === 'top' && mapPrev ? mapPrev.pos : camera.position, yaw = ctl.mode === 'top' && mapPrev ? mapPrev.yaw : ctl.fly.yaw;
+  if (drive?.seated) { const fw = new THREE.Vector3(); camera.getWorldDirection(fw); return { x: camera.position.x, z: camera.position.z, yaw: Math.atan2(fw.x, -fw.z) }; }
+  return { x: p.x, z: p.z, yaw: -yaw };
+};
+maps = createMaps({ realm, pool, host: document.body, coarse, quality, lag, you: youNow,
+  onGo: (go, x, z) => { if (go === 'map') { setView('top'); return; } if (go === 'walk') setView('walk', [x, z]); else { setView('fly'); ctl.setMode('fly', [x, z]); } },
+  onClose: () => closeMap() });
+maps.full.follow(v => { ctl.top.x = v.x; ctl.top.z = v.z; ctl.top.alt = Math.max(250, Math.min(70000, v.mpp * innerHeight * 0.9)); });
+maps.mini.on = store.get('minimap', '1') !== '0';
+if (params.get('view') === 'top') setView('top');
+for (const b of document.querySelectorAll('[data-minimap]')) {
+  b.classList.toggle('on', (b.dataset.minimap === '1') === maps.mini.on);
+  b.addEventListener('click', () => { maps.mini.on = b.dataset.minimap === '1'; store.set('minimap', b.dataset.minimap); for (const o of document.querySelectorAll('[data-minimap]')) o.classList.toggle('on', o === b); });
+}
 /** Stand back from a place and look at it (from the side the sun lights, a little above it). */
 function flyTo(f, { back = null, lift = null, ang = null } = {}) {
   ang ??= f.toward ? Math.atan2(-f.toward[0], -f.toward[1]) + Math.PI : 0.35;
@@ -365,7 +381,6 @@ updateHint();
 let lastT = performance.now(), fps = 60, settledOnce = false, frameN = 0, warming = false;
 const warm = createShaderWarm({ renderer, scene, camera });
 const WARM = params.get('warm') !== '0';            // ?warm=0: without the warm-up and the guard (before / after)
-const you = $('#map-you');
 // each part of the frame timed; a slow one is marked in the lag record
 const timed = (name, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; if (d > 8) lag.note(name + ' ' + Math.round(d) + ' ms'); };
 function frame(t) {
@@ -374,6 +389,13 @@ function frame(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; frameN++;
   fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
   const inp = input.read(ctl.mode);
+  if (maps?.full.isOpen) {
+    // the full map: the 3D world rests (no ground, trees or drawing) while the map has the screen
+    maps.full.update(dt, inp);
+    if (frameN % 15 === 0 && !panel.hidden && mapMode && maps.busy) drawMap();
+    lag.mid(); lag.end();
+    return;
+  }
   if (!drive?.seated) ctl.update(dt, inp);
   if (hero && ctl.mode === 'walk' && !drive?.seated) {
     const W = ctl.walker;
@@ -397,20 +419,21 @@ function frame(t) {
   lag.mid();
   if (warm && WARM) warm.guard();             // a mesh with shaders not built yet waits out of the picture (no mid-frame build)
   renderer.render(scene, camera);
+  if (maps && settledOnce) maps.mini.update(drive?.seated ? 'drive' : ctl.mode, camera.position.y - Math.max(0, realm.heightAt(camera.position.x, camera.position.z, 32)));
   lag.end();
   if (!settledOnce && !warming && ground.settled && frameN > 10) {
     // every material in view now, in its screen and shadow forms, built behind the loading screen
     warming = true; markStage('ground'); tmark('ground');
     // (the traveller too: made behind the loading screen, not on the first walk — its shaders were a ~0.4 s stall)
     Promise.all(WARM ? [warm.all(), loadHero()] : [{ materials: 0, ms: 0 }]).then(([r]) => {
-      settledOnce = true; readyAt = performance.now(); tmark('ready'); lag.note('shaders warmed ' + r.materials + ' (' + r.ms + ' ms)');
+      settledOnce = true; readyAt = performance.now(); tmark('ready');
+      maps?.prefetch(2);              // W4: the far zoom levels drawn ahead (the first map is sharp at once) lag.note('shaders warmed ' + r.materials + ' (' + r.ms + ' ms)');
       $('#loading').classList.add('done'); document.body.dataset.ready = '1';
     });
   }
   if (frameN % 15 === 0) {
     if (!panel.hidden) {
-      you.style.left = (camera.position.x / realm.size * 100) + '%'; you.style.top = (camera.position.z / realm.size * 100) + '%';
-      const fw = new THREE.Vector3(); camera.getWorldDirection(fw); you.style.setProperty('--yaw', `${Math.atan2(fw.x, -fw.z)}rad`);
+      if (!$('[data-pane="map"]').hidden) drawMap();          // the panel's map: you on it, pieces as they come
       $('#perf').innerHTML = [['Frames a second', Math.round(fps)], ['Ground pieces', `${ground.stats.drawn} drawn · ${ground.stats.built} kept`], ['Triangles', `${Math.round(ground.stats.tris / 1000)} k`], ['Building', `${ground.stats.pending} (${ground.stats.buildMs.toFixed(0)} ms each)`], ['Trees near', trees.stats.near], ['Trees far', trees.stats.far], ...(detail ? [['Rocks and props', `${detail.stats.drawn} drawn · ${detail.stats.meshes} draws`], ['Grass slots', `${Math.round(detail.cover.stats.slots / 1000)} k · ${detail.cover.drawn} draws`]] : []), ['Height here', `${Math.round(camera.position.y)} m`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     }
   }
@@ -454,4 +477,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { realm, camera, ctl, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

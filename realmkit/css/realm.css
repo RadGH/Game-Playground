@@ -54,6 +54,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rk-seg { grid-column: 1 / -1; display: flex; gap: 4px; }
 .rk-seg button { flex: 1; min-height: 38px; border: 1px solid var(--rk-line); border-radius: 8px; background: transparent; }
 .rk-seg button.on { background: rgba(226, 179, 90, .18); border-color: var(--rk-accent); }
+.rk-seg.rk-wrap { flex-wrap: wrap; }
+.rk-seg.rk-wrap button { flex: 1 0 22%; }
+.rk-seg output { flex: 2; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
 .rk-row { display: flex; gap: 8px; margin-bottom: 16px; }
 .rk-row button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--rk-line); background: transparent; }
 .rk-row .rk-go { background: var(--rk-accent); color: #1c1408; font-weight: 600; border: 0; }
@@ -115,6 +118,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rk-fm-tools button { min-width: 44px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--rk-ink); white-space: nowrap; }
 .rk-fm-tools button[data-fm="in"], .rk-fm-tools button[data-fm="out"] { font-size: 20px; font-weight: 600; padding: 0; }
 .rk-fm-tools button:hover, .rk-fm-tools button:focus-visible { background: rgba(255, 255, 255, .08); }
+.rk-fm-tools button.on { background: rgba(255, 255, 255, .18); box-shadow: inset 0 -2px 0 #e2b35a; }
 .rk-fm-scale { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(52px + var(--safe-b)); display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 5px; border-radius: 8px; background: rgba(246, 239, 220, .88); color: #3e2c1c; font: 600 11px system-ui, sans-serif; pointer-events: none; }
 .rk-fm-scale i { display: block; height: 5px; border: 2px solid #3e2c1c; border-top: 0; }
 .rk-fm-card { position: absolute; left: 50%; bottom: calc(72px + var(--safe-b)); transform: translateX(-50%); width: min(380px, calc(100vw - 24px)); padding: 10px; border-radius: 12px; background: var(--rk-panel); border: 1px solid var(--rk-line); backdrop-filter: blur(8px); display: flex; flex-direction: column; gap: 8px; }

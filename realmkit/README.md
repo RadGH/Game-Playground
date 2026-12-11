@@ -12,17 +12,17 @@ superplate ranges tens of km long, huge provinces, few big lakes, boat rivers wi
 waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **the water rebuild W2** (2026-12-10: one water
 surface from the water level — still water drawn by the ground pieces themselves, rivers as ribbons built once, joins by
 construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
-(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)") + **sky + weather W5** (2026-12-10: a painterly sky by the sun's height, the place's air and the weather — sun, moon, stars, deep blue nights, no black; weather FRONTS made from the realm's own wind, rain shadow and temperature moving across the realm, same seed + time = same weather, `realm.weatherAt(x, z, t)`; a cloud deck with its shadows on the land, rain and snow round you, wet ground and puddles, snow lying, rain rings, valley fog, lightning, the ONE wind from the weather; a weather layer on the map; time of day, a running clock, Live or a picked weather and cloud quality in Look; see "Sky + weather (W5)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
-75 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1 + 7 W3); desktop and phone-sized browser checks with 0 console errors.
+81 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1 + 7 W3 + 6 W5); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
-Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
+Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun); W5: `?day=3`, `?wx=live|clear|cloudy|fog|rain|storm|snow`, `?clock=0|60|720` (realm seconds a second), `?clouds=low|medium|high`, `?wxmap=1` (the map opens with the weather layer);
 `?networks=0` (no towns, roads or trails: before / after); `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
+**Next:** the lead publishes W5 and the owner watches a day go by with the clock running (Live weather), flies into a storm front and through a dawn valley fog, and says what reads wrong; the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
 reroll or change the brief); multiplayer.
@@ -54,7 +54,7 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 5. **Realm** (M): the side panel — the **Map** (tap to fly there, double-tap to walk there; land names; areas by kind),
    **Places** (every land, escarpment, summit, pass, waterfall, volcano, oasis, salt flat, lake, canyon, big river, harbour and town, each with
    **Fly to** and **Walk**), **New realm** (seed, size, land size, how many mountain ranges between lands), **Look**
-   (time of day, haze, quality, frame numbers).
+   (time of day, day, clock, weather Live / picked, clouds quality, the weather here, haze, quality, frame numbers).
 6. Phone: a stick and buttons (Up / Down when flying, Jump when walking); the panel is a bottom sheet.
 7. **Drive** (4, 2026-12-10): Drive Kit (`drivekit/`, Jolt Physics, loaded only now) puts a jeep on the flattest dry
    spot about 7 m in front of the walker, its driver's door toward you; the Drive bar adds a jeep or a rover. E gets in
@@ -102,6 +102,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 | `realm.water` | rivers (points with surface `y` / width `w` / depth `d` / valley `v` / rapids `r`), reaches (how rivers join, trunk rank), turn-around spots, river lakes, lakes (level, outline), oases, falls, the plan grid |
 | `realm.boatRoutes(boat)` | where a boat can sail: routes, links, turn-around spots, portages, distance from the sea, a path ("Big rivers and boats") |
 | `realm.settlements()`, `realm.roads()`, `realm.trails()`, `realm.bridges()`, `realm.fords()` | W3 / S3: the towns, roads (polylines with heights, classes, flags), trails, every crossing; `realm.deckAt(x, z)`, `realm.netAt(x, z)` ("Roads, trails + towns") |
+| `realm.weatherAt(x, z, t, out?)`, `realm.weather` | W5: the weather at a place and time (t = hours of realm time; t % 24 the time of day): kind, cloud, precip / rain / snow, fog, wind + gust + direction, °C, wetness, lying snow, lightning, the front; `realm.weather.systems(t)` the fronts, `.sky(x, z, t)` the cheap part, `.nextPeak(x, z, t, h)` ("Sky + weather (W5)") |
 | `realm.features` | named places `{ id, kind, x, z, y, size, about, name? }` |
 
 ### Extending it (other games)
@@ -692,6 +693,67 @@ Not done / left:
   smoothed afterwards, and hairpins only appear in switchbacks.
 - **A real-phone check**.
 
+## Sky + weather (W5), 2026-12-10
+
+Owner (12-10): *a skybox in Realm Kit, a sky that varies by biome and weather, natural simulated weather — fronts that move
+across the world, not random switches per place*; painter's rule: *no black — dark colours stay colours (night skies deep
+blue / violet)*; *some regions have very long views: keep the far view readable (haze by humidity, not a grey wall)*.
+Step 10 (last) of the approved terrain plan (docs/realmkit-research.md §7).
+
+**The weather is a simulation of the whole realm** (`js/weather.js`, pure: the page, workers, Node and a game server get
+the same numbers; nothing is stored — it is worked out from the realm's own W1 fields and the seed):
+
+| Part | How |
+|---|---|
+| **Fronts** | Weather systems are born one after another (every ~8–11 h, more often in wetter worlds), each a front LINE moving across the realm with the world's wind (± 25°) at 7–15 km/h. A **warm front** pushes a cloud shield ~40 km ahead with steady rain in a wide band at its edge; a **cold front** is a wall of cloud with a narrow band of heavy rain (thunder when the air is warm) and showers in cells behind it; a **squall line** is narrower and fiercer. Each line bends and bows and fades along its length, so a front can soak one end of the realm and miss the other. Between fronts: fair-weather cloud from the air's humidity, more in the afternoon, drifting with the wind. |
+| **The land** | Rain falls where W1's rain field says the air gives up its water: a front crossing a range rains on the windward side and hardly at all in its **rain shadow**; the lee is clearer too. |
+| **Temperature** | W1's field (latitude, height) + the day's swing (warm afternoons, cold dawns, less under cloud) − rain chill. Precipitation is **snow at 0 °C or colder** (mixed to 2 °C): on the peaks and the cold side, where the ground keeps its snow. |
+| **Fog** | Still, humid, clear nights → fog at dawn, lifting by late morning, some mornings more than others; mist in rain; damp after rain. |
+| **Wet ground, lying snow** | From each front's own motion (the time since its rain band passed a place is a straight line in time): wet ground dries over ~2–5 h (faster warm and windy), snow lies up to ~30 h and melts above freezing — smooth, and the same for the same t whoever asks. |
+| **For games** | `realm.weatherAt(x, z, t)` (t = hours of realm time; t % 24 = the time of day) → `{ kind (clear, cloudy, fog, rain, storm, snow), cloud, precip, rain, snow, fog, wind (0 calm … 1.5 storm, the Tree Kit's strength), gust, windDir, tempC, humidity, wet, snowCover, lightning, front }`; `realm.weather.systems(t)` the fronts (type, strength, heading, speed, a point and the line); `.nextPeak(x, z, t, hours)` when it will rain hardest at a place. A game's server and its players agree without sending weather. |
+
+**Drawn** (`js/sky.js`, `js/clouds3d.js`, `js/weather3d.js`), one set of numbers for everything:
+
+| | |
+|---|---|
+| **Sky** | A painterly gradient model keyed by the **sun's height** (so dawn and dusk match): zenith and horizon colours, the sun's colour; Planet Kit M6's dusk grade (a warm low sky on the sun's side, a rose band above, violet-blue opposite); **deep blue-violet nights** with stars (two layers and a faint band, twinkling, a pixel or two at any screen size) and a near-full **moon** opposite the sun that becomes the light (cool blue) — the land at night is navy and moonlit, never black. The place's air: humid → a paler, whiter horizon and more haze; dry → a deep blue zenith and long clear views; hot + dry → a warm dusty horizon; cold → crisp; high up → a deeper sky. High thin cloud far overhead (Medium / High). |
+| **The same sky everywhere** | The sun (or moon) colour lights the ground, trees, water and towns; the haze is the horizon's own colour (the far land melts into the sky); the Water Kit water reflects the same sky function (`SKY_GLSL`, now with dusk, overcast, moon and lightning); the shadows follow the moon at night. |
+| **Clouds** | The **weather picture**: a 96² (Low 64²) texture over three realms square — cloud cover, precipitation, wet ground, lying snow — worked out from the model a few rows a frame (≤ 0.6 ms; Low 0.35) whenever the clock has moved ~3 realm minutes, the old one fading into the new over a second. The **cloud deck**: a wide plane at the realm's land height + 1.6 km (lower in heavy rain: the base comes down), shaped per pixel from a tiling noise picture thresholded by the cover — a few heaps in fair weather, closed overcast in a storm — lit Planet Kit's way (sunlit tops, slate-blue bases darker under rain, silver edges, gold and rose at dusk, moonlit at night), hazed and faded into the sky at its far edge; seen from above, a sea of cloud with heaps and hollows. High: a second deck 900 m above. **Cloud shadows** move over the land (per pixel; Low uses the picture only). |
+| **Weather here** | Sampled at the camera 5 times a second and eased (a jump in time settles in a moment, not a cut): **rain and snow** round you (Tree Kit's streaks leaning with the ONE wind, splashes, veils and ground mist near the ground — flying high only the streaks), **lightning** (Tree Kit's strikes: the sky, the cloud bases and the land flash), the **ONE wind** (Tree Kit `createWind`, shared with the grass) set from the weather's strength, gusts and direction, **wet bark and leaves** and **snow on the crowns**. |
+| **Ground** | From the picture: **wet ground** darker with the sky and the sun's glint in it; **puddles** fill the flat spots near you (Tree Kit's puddle field) with the sky in them and **rain rings**; **snow lying** on flat ground (not on rock, steep slopes or under canopy; roads stay darker). The water gets **rain rings** (Water Kit `surface-glsl.js` `WS_RAIN`, new, opt-in). |
+| **Valley fog** | A layer lying in the valleys round the camera (its top 30–120 m over the lowest ground within ~1.5 km, thinning fast above): ridges stand out of it, no white wall; rain's mist goes into the haze instead. In every material that reads the air (`AIR_GLSL` `uFog`). |
+| **Map** | The full map's **Weather** button (W4): cloud soft white, rain blue, snow pale violet, thunder deep violet, and in Live the fronts as map lines — cold blue with teeth, warm red with bumps, squall violet — pointing the way they move. |
+| **Look tab** | Time of day; **Day** ‹ › (the weather goes on day to day); **Clock** Stopped / 1 h a minute / 1 h in 5 s; **Weather** Live / Clear / Cloudy / Fog / Rain / Storm / Snow (a pick is the same everywhere); a line with the weather here ("Rain · 14 °C · wind 23 km/h from the west · rain in about 40 min"); **Clouds** Low / Medium / High; haze. All kept in this browser. |
+
+Shaders: the sky, the cloud deck and the ground's new code are in the scene at load, so `js/warm.js` builds them behind
+the loading screen; the rain / snow / splash pieces (hidden until it rains) are built then too (`wx.warm`).
+
+Measured (this PC, seed 1, 32 km; before = the published build on 8400, same tool): **frame median, clear weather**
+desktop 9.4 → **9.4 ms** (p90 12.4 → 13.0), phone-sized (Low) 7.2 → **7.5 ms** (p90 8.1 → 8.7) (`tools/look.mjs perf`);
+on foot, each weather picked in turn (`tools/w5-shots.mjs PERF=1`): desktop clear 8.6–8.7, rain 8.6, snow 8.2, storm
+8.6 ms; phone-sized clear 9.5–9.9, rain 9.5, snow 9.6, storm 8.7 ms — **rain and snow cost nothing measurable**. The
+weather step on the main thread: median 0.1 ms (clear) – 0.5 ms (rain: the splashes ask where the water is, cached per
+2 m), worst 1.8 ms (the first frames of a shower; 31 ms before the cache); the first weather picture 34 ms once behind the loading screen; later ones in ~41 slices of ≤ 0.9 ms. Flight
+(`tools/flight.mjs`, the clock at 1 h in 5 s): desktop 0 frames missing ground, 1 over 50 ms (the same 133 ms first frame
+as before); phone-sized 4× slower 0 missing, 2 over 50 ms (one a ground piece), worst 183 ms (W2: 1, 183). The sun
+setting no longer switches its shadow off (`shadows.js`: castShadow stays on, the shadow fades to nothing): switching it
+rebuilt every lit material's shader, a ~200 ms stop at each dusk and dawn (the time slider had it too). Three.js
+shadows (trees, the traveller) soften under cloud. Ready 22.4 → 23.4 s. 0 console
+errors desktop and phone-sized. Node: `W.at` 4–11 µs, the picture's `W.sky` ~2.5 µs.
+Shots (`node realmkit/tools/w5-shots.mjs`, the same spots found from the realm's own weather every run):
+`test-results/realmkit/w5/` — dawn, noon, sunset, dusk, night, a cold front arriving (12 km off, from low down), rain on
+foot, valley fog at dawn, a long view in dry clear air (22 km to the highest summit), the map's weather layer, the Look
+tab, every picked kind; seed 5 for live snow on its highest peak and a moonlit night; copies + sheets in `shots/w5/`
+(`sheet-desktop.jpg`, `sheet-phone.jpg`, `sheet-seed5.jpg`).
+
+Not done (W5): the deck is one flat layer (two on High) — where a mountain rises into it the cloud meets the slope in a
+straight line, and clouds do not wrap peaks; no ray-marched clouds or scattering tables (a painterly model, as planned
+for phones); distant storms show as dark cloud bases + haze (no rain curtains drawn kilometres away); lightning is a
+flash of sky, clouds and land (no bolt, no thunder sound); the valley fog is the camera's valley (far valleys at other
+heights do not get their own band); the grass, flowers and small rocks (Biome Kit cover) do not turn wet or snowy (the
+ground under them does); puddles show the sky, not the scene; the clock and the weather pause while the full map is open
+(the 3D world rests); no real-phone check.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -720,6 +782,7 @@ Not done / left:
 
 ## Tools and tests
 
+- `node --test realmkit/tests/w5.test.mjs` — 6 checks (W5, "Sky + weather"): same seed + time = the same weather (a realm rebuilt from its data too); fronts head with the wind and move at their speed, their rain reaching downwind later by distance ÷ speed; the lee of a range drier than its windward side, humid lands wetter; snow only at ≤ 2 °C (a cold realm snows, high up more than low), rain never frozen; smooth in space and time (no jumps over 0.7 m or 6 s); every place several kinds, picked kinds complete. ~12 s. `node realmkit/tools/w5-shots.mjs` (SEED, PHONE, ONLY, KINDS, PERF) the sky and weather at the same spots → `test-results/realmkit/w5/`; `node realmkit/tools/w5-debug.mjs "<js>"` (SHOT=file) the weather numbers in the page.
 - `node --test realmkit/tests/w3.test.mjs` — 7 checks (W3 / S3, "Roads, trails + towns"), ~20 s; `node realmkit/tools/w3-shots.mjs`, `node realmkit/tools/w3-approach.mjs`.
 - `node --test realmkit/tests/w1b.test.mjs` — 5 checks (W1b, see "World-first tuning"): six default worlds mostly land with a
   coast and ≤ 15 islets (no rolled archipelago; one by name is mostly sea); few big lakes (seed 1: 3–14, ≤ 3 under
@@ -794,6 +857,10 @@ Not done / left:
 
 ## Known
 
+- W5 (sky + weather): see "Sky + weather (W5)" — not done: the flat cloud deck meets a mountain in a straight line; no
+  ray-marched clouds; no rain curtains far away; lightning without a bolt or thunder; the valley fog is the camera's
+  valley only; grass and small rocks do not turn wet or snowy; puddles show the sky only; the weather rests while the
+  full map is open; no real-phone check.
 - W2 (lip and plunge pool fixed by C1): mist is soft cards (no particles, no sound); no cliff carved back behind a fall.
 - W2: rivers are ribbons at fixed rows (3–25 m): on a very tight bend of a very wide river the inner edge can fold; far
   (past ~600 m) thin rivers are painted on the ground, not drawn; the water does not take the sun's shadow (the bed under
@@ -861,7 +928,9 @@ Not done / left:
 | `js/features.js` | named places + Name Forge names |
 | `js/realm.js` | `generateRealm`, `realmFromData`, `groundAt` |
 | `js/nodebuild.js`, `js/lod.js`, `js/terrain3d.js` | ground pieces, their choice, their meshes |
-| `js/groundmat.js`, `js/sky.js` | the ground's look, the air, the sky and sun |
+| `js/groundmat.js`, `js/sky.js` | the ground's look, the air (+ W5 valley fog band), the shared sky / cloud GLSL; the sky, sun, moon, stars (W5) |
+| `js/weather.js`, `js/clouds3d.js`, `js/weather3d.js` | W5: the weather model (fronts from the fields; pure, Node + page); the weather picture + cloud deck; the clock and the weather drawn round the camera (rain, snow, wind, wet, fog, lightning, the map layer) |
+| `tests/w5.test.mjs`, `tools/w5-shots.mjs`, `tools/w5-debug.mjs` | W5 checks, pictures and a look at the numbers in the page |
 | `textures/ground_*.webp`, `data/ground-textures.json`, `tools/codex-ground.mjs`, `tools/ground-textures.py` | the soil paintings and how they were made (R3) |
 | `js/lagnote.js`, `js/warm.js` | marks for the lag recorder; shaders built ahead, new ones held, built ones kept |
 | `js/cache.js` | W1b: made realms kept in the browser (IndexedDB, keyed by generator version + brief + seed; newest three) |
@@ -881,6 +950,12 @@ Not done / left:
 | `js/townbuild.js`, `js/towns3d.js` | the towns and bridges laid out in the workers (House Kit) and drawn (near pieces a few ms a frame, far blocks) |
 
 ## History
+
+- **W5 sky + weather (2026-12-10, Claude helper)** — a painterly sky model by the sun's height, the place's air and the
+  weather (sun, moon, stars, dusk grade, deep blue nights; the moon lights the night), `js/weather.js` fronts from the
+  realm's own fields (`realm.weatherAt`), `js/clouds3d.js` (weather picture + cloud deck + cloud shadows),
+  `js/weather3d.js` (clock, Tree Kit rain / snow / lightning, the ONE wind, wet ground + puddles, lying snow, Water Kit
+  rain rings, valley fog, map layer), Look tab controls; tests/w5.test.mjs (6), tools/w5-shots.mjs.
 
 - **W3 + S3 roads, trails + towns (2026-12-10, Claude helper)** — the NETWORKS stage (`js/network.js`): House Kit
   settlement presets placed by fit and flattened into the world grid, Galin-style roads (grades per class, switchbacks,

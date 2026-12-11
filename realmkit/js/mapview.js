@@ -13,6 +13,8 @@
 //   maps.mini.on (get / set) / update(dt, mode)   the corner map (north up)
 //   maps.drawInto(canvas, view)                   the same picture into any canvas (the panel's map)
 //   maps.prefetch()                               the far zoom levels drawn ahead (after the loading screen)
+//   maps.setOverlay(fn, label) / maps.overlayOn   W5: a layer drawn over the land under the names (the weather): fn(ctx,
+//                                                 view, w, h) in CSS pixels; a toggle button on the full map; maps.refresh()
 //   maps.stats                                    { openMs, sharpMs, drawMs, drawMax, placeMs, tiles, tileMs }
 import { TILE_PX, tileRect, levelFor, maxLevelFor } from './maptile.js';
 import { labelItems, placeLabels, STYLES } from './labels.js';
@@ -251,6 +253,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     ctx.restore();
   }
 
+  const overlay = { fn: null, on: false, label: 'Layer' };
   /** The whole picture of one view into a canvas sized w × h CSS pixels at dpr. */
   function drawView(ctx, view, w, h, dpr, opts = {}) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -263,6 +266,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       ctx.drawImage(opts.image, (0 - view.x) / view.mpp + w / 2, (0 - view.z) / view.mpp + h / 2, S / view.mpp, S / view.mpp);
     } else missing = drawTiles(ctx, view, w, h, L);
     if (opts.net !== false) drawNet(ctx, view, w, h, dpr, !!opts.inside);
+    if (overlay.fn && overlay.on && opts.overlay !== false) { ctx.save(); overlay.fn(ctx, view, w, h); ctx.restore(); }
     const names = opts.names === false ? 0 : drawLabels(ctx, view, w, h, opts);
     if (opts.you !== false) drawYou(ctx, view, w, h, opts.youScale || 1);
     return { missing, names };
@@ -275,7 +279,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     <div class="rk-fm-north" aria-hidden="true">N</div>
     <div class="rk-fm-region" hidden></div>
     <div class="rk-fm-tools" role="toolbar" aria-label="Map">
-      <button type="button" data-fm="world">World</button><button type="button" data-fm="region">Region</button><button type="button" data-fm="me">Find me</button>
+      <button type="button" data-fm="world">World</button><button type="button" data-fm="region">Region</button><button type="button" data-fm="me">Find me</button><button type="button" data-fm="overlay" hidden aria-pressed="false"></button>
       <button type="button" data-fm="out" aria-label="Zoom out">−</button><button type="button" data-fm="in" aria-label="Zoom in">+</button>
     </div>
     <div class="rk-fm-scale" aria-hidden="true"><i></i><span></span></div>
@@ -408,6 +412,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   el.querySelector('.rk-fm-tools').addEventListener('click', e => {
     const b = e.target.closest('[data-fm]'); if (!b) return; b.blur();
     const k = b.dataset.fm;
+    if (k === 'overlay') { overlay.on = !overlay.on; b.classList.toggle('on', overlay.on); b.setAttribute('aria-pressed', overlay.on); dirty = true; miniDirty = true; return; }
     if (k === 'world') api.world(); else if (k === 'region') api.region(); else if (k === 'me') api.me();
     else zoomAt(k === 'in' ? 0.5 : 2, cw / 2, ch / 2);
   });
@@ -512,6 +517,12 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     full: api, mini: miniApi, stats, items,
     /** W3 / S3: the towns' house footprints (js/towns3d.js stand-ins) drawn from above close in. */
     setHouses(list) { houses = list; dirty = true; miniDirty = true; },
+    /** W5: a layer over the land (fn(ctx, view, w, h)), switched by a button on the full map. */
+    setOverlay(fn, label = 'Weather') { overlay.fn = fn; overlay.label = label; const b = el.querySelector('[data-fm="overlay"]'); b.hidden = !fn; b.textContent = label; dirty = true; },
+    get overlayOn() { return overlay.on; },
+    set overlayOn(v) { overlay.on = !!v; const b = el.querySelector('[data-fm="overlay"]'); b.classList.toggle('on', overlay.on); b.setAttribute('aria-pressed', overlay.on); dirty = true; miniDirty = true; },
+    /** Draw again (the overlay changed). */
+    refresh() { dirty = true; miniDirty = true; },
     /** The same picture into another canvas (the panel's map): the whole realm, or a view. */
     drawInto(canvas, v = null, opts = {}) {
       const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, dprCap);

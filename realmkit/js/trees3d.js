@@ -198,7 +198,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
   const impUniforms = {
     uAtlas: { value: rt.texture }, uRect: { value: kRect }, uSize: { value: kSize }, uFar: { value: new THREE.Vector2(R.far * 0.88, R.far) },
     uSunDir: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uSkyCol: { value: new THREE.Color() }, uGroundCol: { value: new THREE.Color() },
-    uHazeCol: { value: new THREE.Color() }, uHazeSun: { value: new THREE.Color() }, uHazeDensity: { value: 0 }, uHazeFall: { value: 0 }, uCamPos: { value: new THREE.Vector3() },
+    uHazeCol: { value: new THREE.Color() }, uHazeSun: { value: new THREE.Color() }, uHazeDensity: { value: 0 }, uHazeFall: { value: 0 }, uCamPos: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector4() },
     ...shared,
   };
   const impVS = top => /* glsl */`
@@ -309,7 +309,7 @@ void main() {
   function update(camera, dt, env) {
     frame++;
     const u = impMat.uniforms;
-    if (env) { for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun']) u[k].value.copy(env[k]); u.uHazeDensity.value = env.uHazeDensity; u.uHazeFall.value = env.uHazeFall; }
+    if (env) { for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun']) u[k].value.copy(env[k]); u.uHazeDensity.value = env.uHazeDensity; u.uHazeFall.value = env.uHazeFall; if (env.uFog) u.uFog.value.copy(env.uFog); }
     u.uCamPos.value.copy(camera.position);
     setLevels();
     // a few kinds baked per frame

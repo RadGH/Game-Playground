@@ -42,6 +42,7 @@ position, depth, flow, swell, the style's colours and numbers (clarity, murk, fo
 | **Far water as roughness** | the ripples a pixel can't hold are averaged by the picture's own mips and their slope variance goes into the roughness of the sun's glitter (a Beckmann highlight) and of the sky's reflection — far water is a bright sheet with a broad sun path, never a dark grid (Bruneton, Neyret, Holzschuch 2010; the idea behind the KSP ocean mods) |
 | **The real sky** | the reflection is the caller's own sky colour in the reflected direction (Fresnel, Schlick 0.02) plus a sheen of it at every angle, so blue sky gives blue water |
 | **Depth colour, foam** | shallow → deep over the style's clarity; shore foam in a narrow band, surf bands on a sea, white caps far out on a swell, white water where the caller says (rapids, a waterfall's pool); the edge fades to nothing |
+| **Rain rings** (opt-in, Realm Kit W5 2026-12-10) | `#define WS_RAIN 1` before the chunk: it declares `uniform float uWsRain` (0 dry … 1 a downpour) and rings ripple out where the drops land (`shader.js` wkRing's sum: one drop per 0.4 m cell, two crossing sets), within ~140 m of the camera (a far pixel cannot hold them). Without the define nothing changes. Realm Kit sets it from its weather (`water.setRain`). |
 
 ## Shader styles and switches (owner 2026-12-04)
 

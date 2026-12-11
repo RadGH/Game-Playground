@@ -17,6 +17,8 @@
 //                     uniform sampler2D tWsN; uniform float uWsTime; uniform float uWsVar;   (rippleVariance())
 //                     vec3 wsSky(vec3 dir) { … }     ← the caller's own, BEFORE the chunk
 //                     ${WATER_SURFACE_GLSL}
+//                     #define WS_RAIN 1 (optional, Realm Kit W5 2026-12-10): rain rings where drops land — declare nothing
+//                     else; the chunk adds uniform float uWsRain (0 dry … 1 a downpour), the caller sets it
 //   then  WsOut o = wsSurface(WsIn(...));  (see the struct below)
 // Pure strings + a picture made in code: no three.js at import except through rippleNormals (shader.js).
 export { rippleNormals } from './shader.js';
@@ -40,12 +42,28 @@ struct WsIn {
   float shade;     // the sun's shadow 0..1
 };
 struct WsOut { vec3 col; float alpha; vec3 n; float foam; };
+#ifdef WS_RAIN
+uniform float uWsRain;
+#endif
 
 float wsH1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 wsH2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
 float wsNz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(wsH1(i), wsH1(i + vec2(1.0, 0.0)), f.x), mix(wsH1(i + vec2(0.0, 1.0)), wsH1(i + vec2(1.0, 1.0)), f.x), f.y); }
 vec2 wsTap(vec2 uv, vec2 gx, vec2 gy) { vec3 n = textureGrad(tWsN, uv, gx, gy).xyz * 2.0 - 1.0; return n.xy / max(0.3, n.z); }
+#ifdef WS_RAIN
+// a ring of rain: one drop per 0.4 m cell, each at its own moment; returns (slope x, slope z, brightness) (shader.js wkRing)
+vec3 wsRing(vec2 p, float t, float seed, float amount) {
+  vec2 c = floor(p), f = fract(p) - 0.5;
+  float h = wsH1(c + seed);
+  if (h > amount) return vec3(0.0);
+  vec2 o = vec2(wsH1(c + seed + 3.1), wsH1(c + seed + 7.7)) - 0.5;
+  vec2 d = f - o * 0.4;
+  float ph = fract(t * 1.1 + h * 7.0), r = length(d), R = ph * 0.42;
+  float e = (r - R) * 24.0; float ring = exp(-e * e) * (1.0 - ph);
+  return vec3(r > 1e-4 ? d / r * ring * 0.9 : vec2(0.0), ring);
+}
+#endif
 // one size of ripples, read without visible repeats: three copies on a triangle grid, each shifted and turned at random
 vec2 wsRipple(vec2 uv, vec2 gx, vec2 gy) {
 #ifdef WS_LOW
@@ -104,6 +122,10 @@ WsOut wsSurface(WsIn I) {
   sl *= amp * 0.5;          // (the picture's own mips average the ripples a pixel can't hold; their loss goes to roughness below)
   // shallow water calms toward the shore
   sl *= mix(0.35, 1.0, smoothstep(0.0, 1.2, d));
+#ifdef WS_RAIN
+  // rain: rings where the drops land (shader.js wkRing, two crossing sets), near only (a pixel far away cannot hold them)
+  if (uWsRain > 0.01 && dist < 140.0) sl += (wsRing(I.uv * 2.5, uWsTime, 0.0, uWsRain).xy + wsRing(I.uv * 2.5 + 0.5, uWsTime + 0.37, 11.0, uWsRain).xy) * 0.9 * (1.0 - smoothstep(50.0, 140.0, dist));
+#endif
   vec3 n = normalize(vec3(-sl.x, 1.0, -sl.y));
   float rough2 = 0.0016 + uWsVar * amp * amp * 0.1 * (lost * 0.4 + lostA * 0.6) + 0.004 * lost;   // slope variance
   // ---- the body of the water: depth colour (clarity), lit by the sky and the sun

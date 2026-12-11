@@ -27,6 +27,8 @@ import { newLookupOut } from './layout.js';
 const TRUNK_GRADE = 0.004, TRUNK_CUT = 60;
 /** R5: points (20 m) over which a river comes down to its harbour basin at sea level. */
 export const HARBOUR_RAMP = 20;
+/** R6: a harbour basin's depth at its middle (m): the coast's own sea bed, so the basin is no dark round pool. */
+export const HARBOUR_DEPTH = 3.8;
 const MAX_GRADE = { flat: 0.0025, braided: 0.008, v: 0.08, u: 0.025, canyon: 0.0035, wash: 0.012 };
 const REACH = { flat: 70, braided: 70, v: 280, u: 720, canyon: 260, wash: 45 };
 const VALLEYS = ['flat', 'braided', 'v', 'u', 'canyon', 'wash'];
@@ -542,6 +544,7 @@ export function findWater(shape, L, n, opts = {}) {
         id: 'r' + rivers.length, reach: R.id, i0: a, style: p0.style, wet: p0.wet, valley: p0.valley,
         pts: pts.map(p => { const o = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), y: +p.y.toFixed(3), w: +p.w.toFixed(2), d: +p.d.toFixed(2), v: VALLEYS.indexOf(p.valley) }; if (p.rapid) o.r = 1; if (p.pool) o.pool = 1; return o; }),
         end: run.to === m - 1 ? R.end : 'style', length: (b - a) * 20,
+        ...(run.to === m - 1 && R.harbourDepth ? { harbourDepth: R.harbourDepth, harbourRim: R.harbourRim } : {}),      // R6: a harbour basin's depth, its rim
       });
     }
   }
@@ -664,6 +667,50 @@ export function waterIndex(D) {
   }
   for (const [k, a] of buckets) buckets.set(k, Int32Array.from(a));
   const oasisIdx = oases;
+  // R6 (owner 2026-12-11: from high above the harbour basin's round edge showed through the water as a lighter ring):
+  // a basin was the river's channel widened to 150–340 m and dug to its own depth (-7 m), a dark round pool with a
+  // steep wall, and between it and the open sea (-3.5 … -4.5 m on seed 1) the old coast stayed as a shallow lip
+  // (-0.6 m): a pale ring. A basin's bed is now a gentle bowl at the coast's own sea depth (HARBOUR_DEPTH), rising
+  // smoothly to its shore, and the lip is opened into a fan out to sea. Basin segments: both ends at sea level (R5:
+  // only harbour basins lie exactly at 0), wet. Applied to the world grid (carveGrid) and the fine ground (carve).
+  const isHarb = o2 => SEG[o2 + 4] === 0 && SEG[o2 + 5] === 0 && SEG[o2 + 11] === 1;
+  // each basin's seaward end: which way the open sea lies round it (24 directions, from the world grid's sea cells
+  // 1.5 basin half-widths out, softened): toward the sea the bowl stays deep to its edge and the lip opens out
+  const harbs = [];
+  { let o = 0; for (const rv of rivers) { const n2 = rv.pts.length - 1; if (n2 > 0 && isHarb(o + (n2 - 1) * 12)) { const e = o + (n2 - 1) * 12, x = SEG[e + 2], z = SEG[e + 3], w = SEG[e + 7], raw = new Float32Array(24);
+    const seaAt = (px, pz) => { if (!LG.sea) return 0; const i = Math.floor(px / cell), j = Math.floor(pz / cell); return i < 0 || j < 0 || i >= n || j >= n ? 1 : LG.sea[j * n + i] ? 1 : 0; };
+    for (let k = 0; k < 24; k++) { const an = k / 24 * Math.PI * 2; raw[k] = (seaAt(x + Math.cos(an) * w * 1.5, z + Math.sin(an) * w * 1.5) + seaAt(x + Math.cos(an) * w * 2.2, z + Math.sin(an) * w * 2.2)) / 2; }
+    const sw = new Float32Array(24); for (let k = 0; k < 24; k++) sw[k] = (raw[(k + 23) % 24] + 2 * raw[k] + raw[(k + 1) % 24]) / 4;
+    harbs.push({ x, z, w, sw, dh: rv.harbourDepth || HARBOUR_DEPTH, rim: rv.harbourRim || null }); } o += Math.max(0, n2) * 12; } }
+  const harbKeys = new Set();        // the buckets a basin segment reaches (every other point skips the bowl at once)
+  for (const [k, a] of buckets) for (const si of a) if (isHarb(si * 12)) { harbKeys.add(k); break; }
+  for (const H of harbs) { const R = H.w * 2.6; for (let j = Math.floor((H.z - R) / B); j <= Math.floor((H.z + R) / B); j++) for (let i = Math.floor((H.x - R) / B); i <= Math.floor((H.x + R) / B); i++) harbKeys.add(j * 100000 + i); }
+  function harbourBowl(x, z, h) {
+    if (!harbs.length || !harbKeys.has(Math.floor(z / B) * 100000 + Math.floor(x / B))) return h;
+    // the nearest basin end and how much the sea lies in this direction from it
+    let H = null, hd = Infinity; for (const o of harbs) { const d = Math.hypot(x - o.x, z - o.z) / o.w; if (d < hd) { hd = d; H = o; } }
+    if (!H || hd > 3.2) return h;
+    // inside the basin: the wide part only (the river narrowing upstream keeps its own channel — and its boats' depth)
+    let bq = Infinity, inRiver = false;
+    scan(x, z, (o2, d, t) => {
+      const w = SEG[o2 + 6] + (SEG[o2 + 7] - SEG[o2 + 6]) * t;
+      if (!isHarb(o2)) { if (SEG[o2 + 11] && d < w) inRiver = true; return; }      // the river coming in keeps its channel
+      if (w < 0.55 * H.w) return; const q = d / Math.max(1, w); if (q < bq) bq = q;
+    });
+    let sea = 0, rim = 0;
+    if (H) { let an = Math.atan2(z - H.z, x - H.x) / (Math.PI * 2) * 24; an = (an + 24) % 24; const k = Math.floor(an), f = an - k; sea = (H.sw[k] * (1 - f) + H.sw[(k + 1) % 24] * f) * (1 - smooth(1.6, 2.6, hd)); if (H.rim) rim = H.rim[k] * (1 - f) + H.rim[(k + 1) % 24] * f; }
+    if (bq < 1) {
+      if (h >= 0.5) return h;
+      // a bowl rising to its shore — to the natural floor just past its rim (a shelf, the sea), to 0 where land is;
+      // toward the open sea it stays deep to the edge (no lip, no ring)
+      const B = -lerp(H.dh, Math.max(rim, H.dh * sea), smooth(0.35, 1, bq)) - 0.03;
+      return inRiver ? Math.min(B, h) : B;
+    }
+    // just outside, toward the sea: the old coast's shallow lip lowered, out to where the sea floor is its own
+    if (sea > 0.01 && h < 0.3 && hd < 2.6) { const tgt = lerp(-H.dh, h, smooth(1.0, 2.4, hd)); return Math.min(h, lerp(h, tgt, sea)); }
+    return h;
+  }
+
   // the levels of the oasis ponds come from the ground around them (set by realm.js once the shape can carve: see fixOases)
 
   const nearOut = { d: 0, w: 0, s: 0, depth: 0, valley: 0, wet: 1, t: 0, seg: -1 };
@@ -739,7 +786,8 @@ export function waterIndex(D) {
     }
     return null;
   };
-  function carve(h, x, z, nr, lo = 2) {
+  function carve(h, x, z, nr, lo = 2) { return harbourBowl(x, z, carve0(h, x, z, nr, lo)); }
+  function carve0(h, x, z, nr, lo = 2) {
     const h0 = h;
     // salt flats: a dead-flat crust where a dry pit would hold water
     const salt = lakeLevelAt(x, z);
@@ -842,6 +890,17 @@ export function waterIndex(D) {
       G[k] = h;
       if (wet && d < (v === 1 ? w * 2.2 : w) && h < sf) W[k] = sf;
     }
+    // R6: the harbour basins' bowls and their openings to the sea (cells round each basin segment and end)
+    const boxes = [];
+    for (let si = 0; si < nseg; si++) { const o2 = si * 12; if (isHarb(o2)) boxes.push([Math.min(SEG[o2], SEG[o2 + 2]), Math.min(SEG[o2 + 1], SEG[o2 + 3]), Math.max(SEG[o2], SEG[o2 + 2]), Math.max(SEG[o2 + 1], SEG[o2 + 3]), Math.max(SEG[o2 + 6], SEG[o2 + 7]) * 1.3]); }
+    for (const H of harbs) boxes.push([H.x, H.z, H.x, H.z, H.w * 2.6]);
+    const done = boxes.length ? new Uint8Array(NN) : null;      // each cell once (the lip's lowering is not idempotent)
+    for (const [bx0, bz0, bx1, bz1, R] of boxes) {
+      const SEGB = [bx0, bz0, bx1, bz1];
+      const i0 = Math.max(0, Math.floor((SEGB[0] - R) / gcell)), i1 = Math.min(gn - 1, Math.floor((SEGB[2] + R) / gcell));
+      const j0 = Math.max(0, Math.floor((SEGB[1] - R) / gcell)), j1 = Math.min(gn - 1, Math.floor((SEGB[3] + R) / gcell));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * gn + i; if (done[k]) continue; done[k] = 1; G[k] = harbourBowl((i + 0.5) * gcell, (j + 0.5) * gcell, G[k]); }
+    }
     return { W, touched };
   }
 
@@ -928,6 +987,15 @@ function planBoats({ seq, reaches, lakes, spots, riverLakes, H, n, cell, r, lake
         for (let i = i0; i < m; i++) P[i].y = 0;            // (rivers otherwise stop at 0.02: a point at 0 is a basin)
         for (let k = 1; k <= HARBOUR_RAMP && i0 - k >= 0; k++) P[i0 - k].y *= smooth(0, 1, k / HARBOUR_RAMP);
         at.push(addSpot('harbour', R, Math.max(a, m - 4)).i);
+        // R6: the basin's depth = the open sea's own floor just off its mouth (the median under water 1.5–2.5 basin
+        // half-widths out), so it neither shows as a dark pool on a shallow coast nor a pale disc on a steep one
+        { const e = P[m - 1], hw = Wh / 2, ds = [];
+          for (let k = 0; k < 32; k++) { const an = k / 32 * Math.PI * 2; for (const f of [1.5, 2, 2.5]) { const h = Hat(e.x + Math.cos(an) * hw * f, e.z + Math.sin(an) * hw * f); if (h < -0.3) ds.push(-h); } }
+          ds.sort((u, v) => u - v);
+          R.harbourDepth = +clamp(ds.length >= 6 ? ds[ds.length >> 1] : HARBOUR_DEPTH, 2.5, 14).toFixed(2);
+          // and the natural floor just past its rim, 24 ways round (0 = land): the bowl's edge meets it (a basin that
+          // rose to 0 beside a shelf 1 m under water drew a pale ring)
+          R.harbourRim = Array.from({ length: 24 }, (_, k) => { const an = k / 24 * Math.PI * 2; let v = 0; for (const f of [1.1, 1.3]) v += Math.max(0, -Hat(e.x + Math.cos(an) * hw * f, e.z + Math.sin(an) * hw * f)); return +Math.min(R.harbourDepth, v / 2).toFixed(1); }); }
       }
       // a pit lake at the stretch's end (the river runs into it): the lake is the turning place
       if (R.end === 'lake' && b >= m - 3 && R.endLake >= 0 && !lakeDone.has(R.endLake)) {

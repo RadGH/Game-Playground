@@ -1989,6 +1989,11 @@
    "reskinOf": "civ_staterobe",
    "dye": "forest",
    "round": "civil-2026-12-08"
+  },
+  "stormvane_thunderhead": {
+   "name": "Stormvane plate (plate) — deep warm charcoal to match the dark Stormvane helm and pauldrons",
+   "all": "a storm knight plate outfit in gunmetal steel, storm teal cloth and silver (the steel is a COOL dark blue-grey gunmetal like a rain cloud, never bronze, brass, brown or gold; only the trims are silver): a dark gunmetal-grey steel breastplate with a raised ridge down the middle and three overlapping lames below it at the waist, silver-trimmed rolled edges with small silver lightning-bolt engravings, a plain smooth area in the middle of the breastplate (no emblem painted there: a crest is added later), a storm-teal quilted arming collar at the neck, gunmetal plates over the upper arms with teal quilted cloth at the armpits and elbows, the forearms in articulated gunmetal vambraces; articulated gunmetal gauntlets with silver knuckle ridges; gunmetal thigh plates with silver edges over storm-teal quilting, rounded knee cops with a silver lightning fan; gunmetal greaves and pointed articulated sabatons. Nothing hangs below the waist: no cloth strip, no tabard, no flap, no emblem on the hips or legs. No belt is painted: at the waist only a plain narrow dark waistband (a separate 3D belt is added later).",
+   "reskinOf": "stormvane"
   }
  },
  "styleFarm": "hand-painted stylized character texture style, the same painterly look as a classic hand-painted 2000s MMO: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases and under overlaps, warm earthy countryside colours, bold readable shapes, clear soft cloth folds, chunky stitched seams, big simple buttons, pockets and patches; everyday 1970s countryside clothes (no armour, no fantasy gear); no photographic detail, no noise, no skin pores, no thin wrinkles, no muscle definition",

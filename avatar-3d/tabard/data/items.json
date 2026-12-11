@@ -1578,15 +1578,21 @@
   "stormvane_head": {
    "slot": "head",
    "name": "Stormvane Great Helm",
-   "attach": "stormvane_head",
+   "attach": "stormvane_head_steel",
    "hair": "hide",
-   "round": "armour-sets-2-2026-12-03"
+   "round": "armour-sets-2-2026-12-03",
+   "recolouredFrom": {
+    "attach": "stormvane_head"
+   }
   },
   "shoulders_stormvane": {
    "slot": "shoulders",
    "name": "Stormvane Pauldrons",
-   "attach": "pauldrons_stormvane",
-   "round": "armour-sets-2-2026-12-03"
+   "attach": "pauldrons_stormvane_steel",
+   "round": "armour-sets-2-2026-12-03",
+   "recolouredFrom": {
+    "attach": "pauldrons_stormvane"
+   }
   },
   "chest_stormvane": {
    "slot": "chest",
@@ -14831,6 +14837,68 @@
    "attach": "cape_civ_homespun",
    "material": "cloth",
    "round": "civil-2026-12-08"
+  },
+  "stormvane_head_thunderhead": {
+   "slot": "head",
+   "name": "Thunderhead Great Helm",
+   "attach": "stormvane_head",
+   "hair": "hide",
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "stormvane_head"
+  },
+  "shoulders_stormvane_thunderhead": {
+   "slot": "shoulders",
+   "name": "Thunderhead Pauldrons",
+   "attach": "pauldrons_stormvane",
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "shoulders_stormvane"
+  },
+  "chest_stormvane_thunderhead": {
+   "slot": "chest",
+   "name": "Thunderhead Breastplate",
+   "paint": "stormvane_thunderhead",
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "chest_stormvane"
+  },
+  "bracers_stormvane_thunderhead": {
+   "slot": "bracers",
+   "name": "Thunderhead Vambraces",
+   "attach": "bracers_stormvane_thunderhead",
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "bracers_stormvane"
+  },
+  "hands_stormvane_thunderhead": {
+   "slot": "hands",
+   "name": "Thunderhead Gauntlets",
+   "paint": "stormvane_thunderhead",
+   "attach": "glovecuff_stormvane_thunderhead",
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "hands_stormvane"
+  },
+  "legs_stormvane_thunderhead": {
+   "slot": "legs",
+   "name": "Thunderhead Legplates",
+   "paint": "stormvane_thunderhead",
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "legs_stormvane"
+  },
+  "feet_stormvane_thunderhead": {
+   "slot": "feet",
+   "name": "Thunderhead Sabatons",
+   "paint": "stormvane_thunderhead",
+   "attach": "bootcuff_stormvane_thunderhead",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "feet_stormvane"
+  },
+  "belt_stormvane_thunderhead": {
+   "slot": "belt",
+   "name": "Thunderhead War Belt",
+   "attach": "belt_stormvane_thunderhead",
+   "round": "armour-sets-2-2026-12-03",
+   "reskinOf": "belt_stormvane"
   }
  },
  "sets": {
@@ -17438,6 +17506,26 @@
     "hat_civ_splendid",
     "neck_civ_jewel"
    ]
+  },
+  "stormvane_thunderhead": {
+   "name": "Stormvane Thunderhead (plate)",
+   "type": "plate",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "deep warm charcoal, storm teal, silver",
+   "motif": "lightning bolts",
+   "items": [
+    "stormvane_head_thunderhead",
+    "shoulders_stormvane_thunderhead",
+    "chest_stormvane_thunderhead",
+    "belt_stormvane_thunderhead",
+    "bracers_stormvane_thunderhead",
+    "hands_stormvane_thunderhead",
+    "legs_stormvane_thunderhead",
+    "feet_stormvane_thunderhead",
+    "sword_arming",
+    "shield_heater"
+   ],
+   "recolourOf": "stormvane"
   }
  }
 }

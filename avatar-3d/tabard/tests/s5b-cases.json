@@ -1,0 +1,8 @@
+[
+ {"name":"stormvane-BEFORE-dark-helm-pauldrons","body":"male","combo":{"set":"stormvane","head":"stormvane_head_thunderhead","shoulders":"shoulders_stormvane_thunderhead"},"clip":"idle","frames":30,"views":["front","back"]},
+ {"name":"stormvane-AFTER-steel-helm-pauldrons","body":"male","combo":{"set":"stormvane"},"clip":"idle","frames":30,"views":["front","back"]},
+ {"name":"stormvane-thunderhead-variant","body":"male","combo":{"set":"stormvane_thunderhead"},"clip":"idle","frames":30,"views":["front","back"]},
+ {"name":"stormvane-BEFORE-dark-helm-pauldrons","body":"female","combo":{"set":"stormvane","head":"stormvane_head_thunderhead","shoulders":"shoulders_stormvane_thunderhead"},"clip":"idle","frames":30,"views":["front","back"]},
+ {"name":"stormvane-AFTER-steel-helm-pauldrons","body":"female","combo":{"set":"stormvane"},"clip":"idle","frames":30,"views":["front","back"]},
+ {"name":"stormvane-thunderhead-variant","body":"female","combo":{"set":"stormvane_thunderhead"},"clip":"idle","frames":30,"views":["front","back"]}
+]

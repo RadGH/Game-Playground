@@ -2,7 +2,7 @@
 // viewport, the camera on the worst crossing point, looking at it from outside the character) and the same moment at
 // game distance (8 m, three-quarter back), BEFORE (window.__tabardO18Off = 1: the O18 rules off) and AFTER.
 //   node avatar-3d/tabard/tests/combo-shots.mjs [report.json] [n] [outDir] [port]
-//   env: MODES=before,after (default both; before19 = only the O19 cape cloth rules off)  PICK=i,j (rows of the report's worst list)
+//   env: MODES=before,after (default both; before19 = only the O19 cape cloth rules off; before5 = only S5's back-gear seat off)  PICK=i,j (rows of the report's worst list)
 //        PREFIX=o19_ (file names: <PREFIX>NN_<body>.jpg, <PREFIX>index.json)
 // -> <outDir>/combo_<k>_<body>.jpg (one sheet per combo: before close-up | after close-up | before far | after far)
 //    + <outDir>/index.json (which combo, clip, pair, numbers before / after when the report has them)
@@ -26,6 +26,8 @@ for (const mode of MODES) {
   page.on('pageerror', e => errs.push(e.message));
   if (mode === 'before') await page.addInitScript(() => { window.__tabardO18Off = 1; });
   if (mode === 'before19') await page.addInitScript(() => { window.__tabardO19Off = 1; });   // O19: the cape cloth rules off (O18 on)
+  if (mode === 'before5') await page.addInitScript(() => { window.__tabardS5Off = 1; });   // S5: back gear seated as before (O18 + O19 on)
+  if (process.env.KNOBS) await page.addInitScript(k => Object.assign(window, JSON.parse(k)), process.env.KNOBS);   // experiments: page switches
   let body0 = null;
   for (const [k, w] of list.entries()) {
     if (w.body !== body0) {
@@ -52,13 +54,13 @@ for (const mode of MODES) {
       for (const n of [40, 35]) {   // the two moments qa-combos measures: keep the worse one for this pair
         for (let i = 0; i < n; i++) a.update(1 / 60);
         const m = P.measure(a, Tb.data, { flicker: false });
-        const p = m.pairs.filter(q => `${q.a}×${q.b}` === pair).sort((x, y) => y.mm - x.mm)[0];
+        const p = m.pairs.filter(q => (`${q.a}×${q.b}` === pair || `${q.b}×${q.a}` === pair)).sort((x, y) => y.mm - x.mm)[0];
         if (p && (!best || p.mm > best.p.mm)) best = { p, n };
       }
       // replay to the moment kept
       a._mixer.stopAllAction(); a.play(clip, 0); a._mixer.setTime(0); a.layers.hair.settle(); for (const c of a.debugCloths()) c.reset();
       const frames = force || (best?.n === 35 ? 75 : 40); for (let i = 0; i < frames; i++) a.update(1 / 60);   // force: the moment the first mode kept (the same pose before and after)
-      const m = P.measure(a, Tb.data, { flicker: false }), p = m.pairs.filter(q => `${q.a}×${q.b}` === pair).sort((x, y) => y.mm - x.mm)[0];
+      const m = P.measure(a, Tb.data, { flicker: false }), p = m.pairs.filter(q => (`${q.a}×${q.b}` === pair || `${q.b}×${q.a}` === pair)).sort((x, y) => y.mm - x.mm)[0];
       const F = P.frame(a); let at = force2 || p?.at;   // force2: the crossing point the sweep recorded
       if (!at) { a.group.updateMatrixWorld(true); const v = new THREE.Vector3(); a.bones.spine_03.getWorldPosition(v); at = [v.x, v.y, v.z]; }
       // look at the point from outside: away from the spine line / skull, 0.55 m out

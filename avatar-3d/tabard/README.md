@@ -1,5 +1,19 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Back gear over capes + Stormvane colours (2026-12-11, S5 / S5b):** a quiver or a weapon on the back now sits OVER the
+> cape instead of inside it. The cause was where the gear was seated: on a bare back, while a cape hangs several centimetres
+> off it, so standing still the cape went straight through quivers, swords and a lowered hood. Now each piece is seated
+> once per outfit over the cape as it hangs (measured in the rest pose, so the moment does not matter), long pieces stay
+> above the hips, flat pieces lie flat and a crossbow goes on the back (it hung at the hip to the knee). Combos with a cape
+> through back gear standing or sitting **124 → 9** of 5,402 (a new gated check, `gearAtRest`); outside the attack clip
+> 301 → 158; all clips 534 → 502. Not fixed: the whirl attack throws the cape through the gear (324 → 352) — a strap
+> that holds the cape under the gear is in the code as a knob, off: it cut those but pressed the cape into the body and
+> hair. Stormvane: its helm and pauldrons were a warm dark grey that read black against the blue-steel armour — they are
+> now recoloured to the armour's steel (same item ids, saves keep working), and the old dark look is a new set,
+> **Stormvane Thunderhead**, with the body pieces recoloured to the same deep warm charcoal (never black). The other 63
+> sets checked as drawn: no other dark-helm mismatch (section "Back gear over capes (S5)"; WORKFLOW §2ak; shots
+> `test-results/tabard-s5/`).
+
 > **Civilian clothing tiers (2026-12-08, O20):** everyday clothes in five tiers, each richer than the last — Plain (homespun,
 > patched), Common (dyed wool, a woven trim), Fine (embroidery, buttons, a silk sash), Rich (velvet, brocade, gold chain, a
 > short cape) and Splendid (silk, gold embroidery, fur, jewels). Every outfit and piece now has a tier and a value (loot,
@@ -1370,6 +1384,48 @@ The two classes O18 left: capes / mantles against shoulder guards and capes agai
   on a phone-sized screen 19.62 → 20.31 ms mean, 95th percentile 36.8 → 28.7 ms; Oathwild Larkford Medium and a Deepmark
   party of four: noise. `window.__tabardO19Off = 1` = before. Sheets `shots/combos/o19_*.jpg` (before | after, close-up at
   the worst crossing + game distance).
+
+## Back gear over capes (S5, 2026-12-11) — `js/tabard.js` s5Seat / stowOne, `js/worn-fit.js` fitSlab, `js/cloth.js` hang
+
+O18 and O19 left capes against quivers and weapons on the back (484-534 combos). Every cloth rule tried then failed
+because the gear sat INSIDE the hanging cape: the cape hangs 5-15 cm off the back, the gear was seated for a bare back.
+
+- **Seat over the cape** (only when a cape and back gear are worn): the cape sheet settled as it hangs (`cloth.hang()`,
+  in the skeleton's rest pose, so equipping mid-attack gives the same seat), plus its sewn-on top and a hood's rigid cowl;
+  the gear as a strip seen from the body (`fitSlab`: ten slices, each with its own width and depth — a greatsword's
+  crossguard, a quiver's lean); the gear moves straight out from the back until every slice clears the cape by 1.2 cm
+  (at most 15 cm). Planned once per outfit and when a weapon is sheathed or drawn.
+- **Sheathing** (`stowOne`): a piece deeper than wide is turned to lie flat (a crossbow's prod stood 30 cm into the
+  back); a long piece's low end stays at or above the pelvis (a staff hung to the knees, into the legs and the hem); a
+  crossbow goes on the back, not the hip.
+- **Numbers** (5,402 combos, both bodies, `build/qa_combos_s5_before.json` → `build/qa_combos_s5_after.json`): a cape
+  through back gear while standing / sitting 124 → 9 (new gate `gearAtRest`, ceiling 9); in any clip but the attack
+  301 → 158; in all clips 534 → 502; gear through shoulder guards 15 → 8. Every other class unchanged (±1).
+- **Not fixed**: the whirl attack (324 → 352 combos) — the cape is thrown round the body through the gear, and now the
+  gear stands further out. Tried and left off (knobs in `S5_TUNE`, WORKFLOW §2ak): a strap (the cloth under the gear's
+  footprint held on the body's side) — attack 203 → 152 but body through the cape +33 and hair +27; a two-sided solid
+  gear — worse; a tilted seat (out at one end only) — floated less but swung quivers into shoulder guards (15 → 51).
+  Over a lowered hood a quiver stands ~9 cm out (the hood's flap lies where the quiver's foot is); a greatsword over a
+  long cape stands up to 15 cm out (the cape hangs that far off the small of the back) — both visible in the side shots.
+- `window.__tabardS5Off = 1` = before. Shots: `test-results/tabard-s5/back-gear/` (before | after, phone + desktop).
+
+### Stormvane colours (S5b, owner 2026-12-10) — `data/set-recolours.json`, `tools/set-recolour.mjs` newSet
+
+Owner: "the Stormvane set has mismatched head/shoulders (black) compared to the armor (blue)". The helm and pauldrons were
+painted a warm dark grey with rust-orange edges; the body pieces a cool blue steel. Both done:
+- **Stormvane** — the helm and pauldrons recoloured to the breastplate's storm-blue steel (`stormvane_head_steel`,
+  `pauldrons_stormvane_steel`; the items `stormvane_head` / `shoulders_stormvane` keep their ids, `recolouredFrom`
+  keeps the old look).
+- **Stormvane Thunderhead** (new set `stormvane_thunderhead`) — the old warm dark helm and pauldrons as painted, the
+  breastplate, gauntlets, legplates, sabatons, vambraces, cuffs and the belt's metal recoloured to the same deep warm
+  charcoal (#4a4643 — a dark colour, not black; the teal, orange and silver accents kept). Its items are new ids
+  (`*_thunderhead`); Oathwild does not wear Stormvane (its armour sets are other sets), so no game table changed.
+- **Every other set** checked: `tools/set_colour_check.py` (the painted textures) and `tests/set-colour-shots.mjs` (as
+  drawn: head + shoulder props against the chest armour, median colour) → `test-results/tabard-s5/set-colour/`. No other
+  set has a dark helm / shoulders against lighter armour. Flagged for a look, all on purpose by eye: gold shoulder puffs
+  on the Moonquill faction guards (Calder purple, Stonehollow black, Redmarch red — they match the gold belt and collar),
+  brass helms over mail (Duneguard), silver helms brighter than the tabard (Stag herald).
+- Re-run: `$PY tools/faction_tint.py recolours stormvane stormvane_thunderhead && node tools/set-recolour.mjs`.
 
 ## Beard under an open visor (O17, 2026-12-06) — `js/beard.js`, `js/hair-paint.js`, `js/throat.js`
 

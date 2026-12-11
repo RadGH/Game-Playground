@@ -169,8 +169,11 @@ for (const c of Object.values(classes)) { c.meanMm = +(c.mmSum / c.cases).toFixe
 // LIMITS.mm, against data/qa/combo-ceilings.json — the counts measured once the O18 rules were in. A run may come in at
 // most 10 % (+3) over a ceiling; a change that brings a class back (or a new class) fails. Plus the counts of stretched
 // cloth / hair, capes held off the back and hair extras off the hair. WRITE_CEIL=1 writes the ceilings from this run.
-const count = {}, extra = { stretch: 0, gapUp: 0, extraGap: 0 };
+// S5 (2026-12-11): gearAtRest = combos where a cape goes through a quiver / a weapon on the back while standing or sitting
+// (idle, sit) — back gear is seated over the hanging cape now (before S5: 124 of 5,402; after: 3)
+const count = {}, extra = { stretch: 0, gapUp: 0, extraGap: 0, gearAtRest: 0 };
 for (const r of rows) {
+  if (r.pairs.some(p => p.cls === 'back×backgear' && p.mm > LIMITS.mm && (p.clip === 'idle' || p.clip === 'sit'))) extra.gearAtRest++;
   const seen = new Set(); for (const p of r.pairs) if (p.mm > LIMITS.mm) seen.add(p.cls);
   for (const k of seen) count[k] = (count[k] || 0) + 1;
   if (r.stretch > LIMITS.stretch) extra.stretch++; if (r.gapUp > LIMITS.standoffMm) extra.gapUp++; if (r.extraGap > LIMITS.extraGapMm) extra.extraGap++;

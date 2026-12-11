@@ -1,0 +1,11 @@
+[
+ {"name":"wayfarer-quiver-idle","body":"male","combo":{"back":"cape_wanderer","gear":"wpn_quiver_fletcher"},"clip":"idle","frames":40},
+ {"name":"hooded-quiver-idle","body":"female","combo":{"back":"cape_hooded_greywatch","gear":"wpn_quiver_hunt"},"clip":"idle","frames":40},
+ {"name":"mantle-quiver-idle","body":"male","combo":{"back":"cape_mantle_bramble","gear":"wpn_quiver_wicker"},"clip":"idle","frames":40},
+ {"name":"crimson-greatsword-idle","body":"male","combo":{"back":"cape_herald","gear":"sheathe:wpn_gsword_highland"},"clip":"idle","frames":40},
+ {"name":"crimson-greatsword-run","body":"male","combo":{"back":"cape_herald","gear":"sheathe:wpn_gsword_highland"},"clip":"run","frames":40},
+ {"name":"kestrel-staff-walk","body":"male","combo":{"back":"cape_split_kestrel","gear":"sheathe:staff_oak"},"clip":"walk","frames":40},
+ {"name":"kestrel-crossbow-walk","body":"female","combo":{"back":"cape_split_kestrel","gear":"sheathe:wpn_xbow_stirrup"},"clip":"walk","frames":40},
+ {"name":"town-cloak-bow-sit","body":"female","combo":{"back":"cloak_town_blue","gear":"sheathe:bow_horn"},"clip":"sit","frames":75},
+ {"name":"stormvane-wayfarer-quiver-idle","body":"male","combo":{"set":"stormvane","back":"cape_wanderer","gear":"wpn_quiver_fletcher"},"clip":"idle","frames":40}
+]

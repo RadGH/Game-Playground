@@ -19587,7 +19587,8 @@
      "ridge",
      "guard"
     ],
-    "scale": 1.05
+    "scale": 1.05,
+    "lameRim": 0.98
    },
    "place": {
     "anchor": "shoulder",
@@ -25745,6 +25746,135 @@
    "tint": "oat",
    "cap": 0.7,
    "round": "civil-2026-12-08"
+  },
+  "stormvane_head_steel": {
+   "name": "Stormvane Great Helm",
+   "kind": "great helm with a crest",
+   "texture": 512,
+   "build": {
+    "shape": "helm_bulwark",
+    "parts": [
+     "fin"
+    ],
+    "pad": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a storm knight's great helm of gunmetal steel: a tall rounded helm closed over the face with a narrow dark eye slit and breathing holes, silver trims, and a tall flat silver crest fin along the top from brow to nape shaped like a stylised lightning bolt with storm-teal enamel inlay",
+   "set": "stormvane",
+   "reskinOf": "stormvane_head"
+  },
+  "pauldrons_stormvane_steel": {
+   "name": "Stormvane Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "ridge",
+     "flare"
+    ],
+    "scale": 1.1
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large storm shoulder guard of gunmetal steel: a bell-shaped dome with a flared rim and a raised silver ridge over the top, a silver lightning bolt inlaid on its outer face, three overlapping gunmetal lames below, silver-trimmed edges, storm-teal lining at the inner edge",
+   "set": "stormvane",
+   "reskinOf": "pauldrons_stormvane"
+  },
+  "bracers_stormvane_thunderhead": {
+   "name": "Stormvane Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace of cool dark blue-grey gunmetal steel (not bronze, not brown) with a raised ridge down the back, silver-trimmed edges, a silver lightning bolt inlaid on the outer side, storm-teal lining at the ends",
+   "set": "stormvane",
+   "fitWidth": true,
+   "shapeOf": "bracers_crownwall",
+   "reskinOf": "bracers_stormvane"
+  },
+  "glovecuff_stormvane_thunderhead": {
+   "name": "Stormvane Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: cool dark blue-grey gunmetal steel (not bronze, not brown) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled silver trim on the wide end, storm-teal lining",
+   "set": "stormvane",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "shapeOf": "glovecuff_crownwall",
+   "reskinOf": "glovecuff_stormvane"
+  },
+  "bootcuff_stormvane_thunderhead": {
+   "name": "Stormvane Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a cool dark blue-grey gunmetal steel (not bronze, not brown) shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled silver trim and a row of silver rivets just below it",
+   "set": "stormvane",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "shapeOf": "bootcuff_crownwall",
+   "reskinOf": "bootcuff_stormvane"
+  },
+  "belt_stormvane_thunderhead": {
+   "name": "Stormvane War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide storm-teal leather war belt with silver studs along both edges, a big silver buckle shaped like a lightning bolt at the front, two small gunmetal plates with silver rims either side",
+   "set": "stormvane",
+   "fitWidth": true,
+   "reskinOf": "belt_stormvane"
   }
  }
 }

@@ -3,22 +3,22 @@
   "jeep": {
     "name": "Jeep",
     "model": "jeep",
-    "about": "An open four-seat jeep: short travel, quick steering, four-wheel drive with a part-time rear bias.",
-    "body": { "mass": 1250, "com": [0, 0.62, 0.05], "maxPitchRoll": 180, "hull": [{ "at": [0, 0.86, 0.05], "half": [0.82, 0.3, 1.92] }, { "at": [0, 1.32, -0.55], "half": [0.78, 0.18, 0.75] }] },
+    "about": "An open four-seat jeep: quick steering, four-wheel drive with a part-time rear bias. V3 (2026-12-11): suspension, centre of mass and anti-roll from the drive score search (drivekit/tools/tune-search.mjs); the V2 settings are the Old stock (V2) variant.",
+    "body": { "mass": 1250, "com": [0, 0.56, 0.05], "maxPitchRoll": 180, "hull": [{ "at": [0, 0.86, 0.05], "half": [0.82, 0.3, 1.92] }, { "at": [0, 1.32, -0.55], "half": [0.78, 0.18, 0.75] }] },
     "contact": { "tester": "cylinder", "convexFraction": 0.1 },
     "axles": [
       {
         "name": "Front", "wheels": ["wheel_fl", "wheel_fr"],
-        "steer": 34, "brake": 1800, "handbrake": 0, "antiRoll": 900,
-        "suspension": { "min": 0.12, "max": 0.42, "preload": 0, "frequency": 1.6, "damping": 0.45 },
+        "steer": 34, "brake": 1800, "handbrake": 0, "antiRoll": 0,
+        "suspension": { "min": 0.12, "max": 0.48, "preload": 0, "frequency": 1.38, "damping": 0.45 },
         "tyre": { "long": [[0, 0], [0.08, 1.15], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.1], [20, 0.9], [90, 0.8]] },
         "wheel": { "inertia": 0.9, "damping": 0.2 },
         "diff": { "ratio": 3.73, "split": 0.5, "limitedSlip": 1.4, "share": 0.4 }
       },
       {
         "name": "Rear", "wheels": ["wheel_rl", "wheel_rr"],
-        "steer": 0, "brake": 1500, "handbrake": 4000, "antiRoll": 600,
-        "suspension": { "min": 0.12, "max": 0.42, "preload": 0, "frequency": 1.5, "damping": 0.45 },
+        "steer": 0, "brake": 1500, "handbrake": 4000, "antiRoll": 0,
+        "suspension": { "min": 0.12, "max": 0.48, "preload": 0, "frequency": 1.38, "damping": 0.45 },
         "tyre": { "long": [[0, 0], [0.08, 1.15], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.1], [20, 0.9], [90, 0.8]] },
         "wheel": { "inertia": 0.9, "damping": 0.2 },
         "diff": { "ratio": 3.73, "split": 0.5, "limitedSlip": 1.4, "share": 0.6 }
@@ -30,7 +30,8 @@
     "variants": {
       "Soft trail": { "axles.*.suspension.frequency": 1.15, "axles.*.suspension.damping": 0.38, "axles.*.suspension.max": 0.5, "axles.*.antiRoll": 300 },
       "Rally": { "axles.*.suspension.frequency": 2.4, "axles.*.suspension.damping": 0.65, "axles.*.antiRoll": 2600, "axles.*.tyre.long.1.1": 1.35, "axles.*.tyre.lat.1.1": 1.3, "axles.0.diff.share": 0.25, "axles.1.diff.share": 0.75, "engine.maxTorque": 520 },
-      "Rear drive only": { "axles.0.diff.share": 0, "axles.1.diff.share": 1 }
+      "Rear drive only": { "axles.0.diff.share": 0, "axles.1.diff.share": 1 },
+      "Old stock (V2)": { "axles.0.suspension.frequency": 1.6, "axles.1.suspension.frequency": 1.5, "axles.*.suspension.max": 0.42, "axles.0.antiRoll": 900, "axles.1.antiRoll": 600, "body.com": [0, 0.62, 0.05] }
     },
     "seats": [
       { "role": "driver", "label": "Driver" },
@@ -44,29 +45,29 @@
     "name": "Rover",
     "model": "rover",
     "about": "A rugged six-wheel all-terrain rover: big soft balloon tyres, long-travel independent suspension, very high grip, all six wheels driven, front and rear wheels steer.",
-    "body": { "mass": 1400, "com": [0, 0.6, 0.1], "maxPitchRoll": 180, "hull": [{ "at": [0, 1.05, 0.02], "half": [0.64, 0.26, 1.9] }, { "at": [0, 1.95, -0.42], "half": [0.62, 0.5, 1.05] }] },
+    "body": { "mass": 1400, "com": [0, 0.53, 0.1], "maxPitchRoll": 180, "hull": [{ "at": [0, 1.05, 0.02], "half": [0.64, 0.26, 1.9] }, { "at": [0, 1.95, -0.42], "half": [0.62, 0.5, 1.05] }] },
     "contact": { "tester": "cylinder", "convexFraction": 0.1 },
     "axles": [
       {
         "name": "Front", "wheels": ["wheel_fl", "wheel_fr"],
-        "steer": 32, "brake": 2600, "handbrake": 0, "antiRoll": 500,
-        "suspension": { "min": 0.15, "max": 0.8, "preload": 0, "frequency": 1.05, "damping": 0.5 },
+        "steer": 32, "brake": 2600, "handbrake": 0, "antiRoll": 0,
+        "suspension": { "min": 0.15, "max": 0.88, "preload": 0, "frequency": 1.21, "damping": 0.68 },
         "tyre": { "long": [[0, 0], [0.1, 1.9], [1, 1.8]], "lat": [[0, 0], [7, 1.8], [90, 1.6]] },
         "wheel": { "inertia": 2.2, "damping": 0.3 },
         "diff": { "ratio": 6.2, "split": 0.5, "limitedSlip": 1.2, "share": 0.34 }
       },
       {
         "name": "Middle", "wheels": ["wheel_ml", "wheel_mr"],
-        "steer": 0, "brake": 2600, "handbrake": 3000, "antiRoll": 500,
-        "suspension": { "min": 0.15, "max": 0.8, "preload": 0, "frequency": 1.05, "damping": 0.5 },
+        "steer": 0, "brake": 2600, "handbrake": 3000, "antiRoll": 0,
+        "suspension": { "min": 0.15, "max": 0.88, "preload": 0, "frequency": 1.21, "damping": 0.68 },
         "tyre": { "long": [[0, 0], [0.1, 1.9], [1, 1.8]], "lat": [[0, 0], [7, 1.8], [90, 1.6]] },
         "wheel": { "inertia": 2.2, "damping": 0.3 },
         "diff": { "ratio": 6.2, "split": 0.5, "limitedSlip": 1.2, "share": 0.33 }
       },
       {
         "name": "Rear", "wheels": ["wheel_rl", "wheel_rr"],
-        "steer": -20, "brake": 2600, "handbrake": 3000, "antiRoll": 500,
-        "suspension": { "min": 0.15, "max": 0.8, "preload": 0, "frequency": 1.05, "damping": 0.5 },
+        "steer": -20, "brake": 2600, "handbrake": 3000, "antiRoll": 0,
+        "suspension": { "min": 0.15, "max": 0.88, "preload": 0, "frequency": 1.21, "damping": 0.68 },
         "tyre": { "long": [[0, 0], [0.1, 1.9], [1, 1.8]], "lat": [[0, 0], [7, 1.8], [90, 1.6]] },
         "wheel": { "inertia": 2.2, "damping": 0.3 },
         "diff": { "ratio": 6.2, "split": 0.5, "limitedSlip": 1.2, "share": 0.33 }
@@ -78,7 +79,8 @@
     "variants": {
       "Crawler": { "axles.*.diff.limitedSlip": 1.0, "drivetrain.axleLimitedSlip": 1.0, "gearbox.gears": [7.0, 4.0, 2.2], "gearbox.shiftUp": 3200, "engine.maxTorque": 600 },
       "Soft and bouncy": { "axles.*.suspension.frequency": 0.7, "axles.*.suspension.damping": 0.25, "axles.*.antiRoll": 150 },
-      "Front steering only": { "axles.2.steer": 0 }
+      "Front steering only": { "axles.2.steer": 0 },
+      "Old stock (V2)": { "axles.*.suspension.frequency": 1.05, "axles.*.suspension.damping": 0.5, "axles.*.suspension.max": 0.8, "axles.*.antiRoll": 500, "body.com": [0, 0.6, 0.1] }
     },
     "seats": [
       { "role": "driver", "label": "Driver" },

@@ -1,0 +1,26 @@
+{
+ "ready": 26,
+ "frames": {
+  "scarp": {
+   "median": 7.8,
+   "p90": 12.7
+  },
+  "canyon": {
+   "median": 9.3,
+   "p90": 13.1
+  }
+ },
+ "timings": {
+  "fields": 6,
+  "layout": 6,
+  "provinces": 201,
+  "uplift": 0,
+  "erosion": 3263,
+  "far": 82,
+  "water": 1709,
+  "carve": 820,
+  "features": 46,
+  "networks": 2788
+ },
+ "errors": []
+}

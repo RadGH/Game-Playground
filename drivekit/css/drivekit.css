@@ -26,6 +26,10 @@
 .dk-seats button.on { background: var(--dk-accent); color: #1c1408; font-weight: 700; border-color: transparent; }
 .dk-seats button.on kbd { color: #1c1408; border-color: rgba(0, 0, 0, .3); }
 .dk-seats button.taken { opacity: .55; }
+/* V3: Flip back upright: only while the vehicle lies on its side or roof (hidden otherwise, desktop + touch) */
+.dk-btns button[hidden], .dk-touch [data-a="upright"][hidden] { display: none; }
+.dk-btns .dk-upright { background: var(--dk-accent); color: #1c1408; font-weight: 700; border-color: transparent; }
+.dk-btns .dk-upright kbd { color: #1c1408; border-color: rgba(0, 0, 0, .3); }
 .dk-msg { position: absolute; left: 50%; top: calc(80px + var(--dk-safe-t)); transform: translateX(-50%); padding: 8px 16px; border-radius: 10px; background: var(--dk-panel); border: 1px solid var(--dk-accent); white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
 .dk-msg[hidden] { display: none; }
 /* phones: the touch buttons drive; the readout sits at the top, the seat row above the touch buttons' row */

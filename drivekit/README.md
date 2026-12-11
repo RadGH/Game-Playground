@@ -11,7 +11,11 @@ own settings, live. Runs on its own test track and in **Realm Kit** (its Drive b
 phone-sized browser runs with 0 console errors. **Phase 3 (2026-12-10, V2): trees knock down** — Tree Kit decides
 each hit (treekit/README.md "Felling"): saplings and bushes are flattened as the car rolls through, young trees snap at
 speed and the car carries on slower by the energy the break took, grown trees stop it dead; the felled tree falls along
-the car's path and is gone for good (Realm Kit's edits list). 12 Node tests.
+the car's path and is gone for good (Realm Kit's edits list). 12 Node tests. **V3 (2026-12-11; owner: "the vehicles can't
+go far without getting stuck or flipping over"): a drive score** (headless, 50 routes over 3 realm seeds, km per flip /
+per stuck), Realm Kit's gentle ground smoothed at a vehicle's size, **stock presets re-tuned by a search over Jolt's own
+settings** against the score, and a **Flip back upright** action (Q · controller B · a touch button, shown only while the
+vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests.
 **Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=rover` starts in the rover,
 `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks` at a place. In Realm Kit:
 http://localhost:8401/realmkit/ → **Drive** (key 4) puts a jeep in front of you; the Drive bar adds a jeep or a rover.
@@ -35,6 +39,7 @@ beyond the gravity slider (the research's grip-gravity fix).
 | Look round | drag | right stick | drag |
 | Gears by hand (gearbox set to "by hand") | R / F | d-pad up / down | — |
 | Tuning | T | Back / View | **Tuning** |
+| Flip back upright (only on its side or roof, nearly still) | Q | B | **Flip back** (shown only then) |
 
 The readout shows speed, gear (R, N, 1–5) and rpm; the seat chips who sits where. **Passengers** (review page) fill the
 free seats with Tabard townsfolk. Getting out picks the rider's own side, then the other side, behind, in front: never
@@ -99,8 +104,8 @@ engine."* Every control is one Jolt setting (`js/tuning.js`, the Jolt name in ea
 | Frame numbers | physics ms a frame, steps, one step, Jolt load time, patches rebuilt, trunks as posts, bodies |
 
 Changes apply at once; the body's shape, centre of mass, contact test and gear count rebuild the vehicle in place (same
-spot, same speed). **Presets**: Stock, the variants in `data/vehicles.json` (jeep: Soft trail, Rally, Rear drive only;
-rover: Crawler, Soft and bouncy, Front steering only) and **My tuning** (kept in this browser per vehicle); **Reset**.
+spot, same speed). **Presets**: Stock (V3: from the drive score search), the variants in `data/vehicles.json` (jeep: Soft trail, Rally, Rear
+drive only, Old stock (V2); rover: Crawler, Soft and bouncy, Front steering only, Old stock (V2)) and **My tuning** (kept in this browser per vehicle); **Reset**.
 Tyre grip is applied as *tyre × ground* (Jolt's default is the square root of the product): the numbers in the panel are
 the real grip, and a ground body's friction (mud, ice) will scale it in proportion.
 
@@ -137,15 +142,77 @@ Stalls with Drive Kit in them, Realm Kit desktop: 144 ms (Jolt load + first patc
 spawned). Shaders: each spawned vehicle is compiled before it shows (`renderer.compileAsync`), passengers too; the
 walker is built by Realm Kit's own warm-up.
 
+## Drive score (V3), 2026-12-11
+
+Owner, 2026-12-11: *"Our terrain is rather lumpy and the vehicles can't go far without getting stuck or flipping over.
+How can we improve that? Is it a matter of smoothing terrain more or can we improve the car physics?"* Both — measured.
+
+**The score** (`tools/score.mjs`, Node only, ~1.5 min for both vehicles): 50 routes of 300 m over realm seeds 1, 2, 3
+(dry land, no ground over ~30° along or across the line; picked on the old ground so before and after drive the same
+lines). An autopilot holds a cruise speed (jeep 54 km/h, rover 43 km/h; `--speed 1.5` for 1.5×) and steers at a point
+25 m on along the line. A **flip** = leaning over 80° for a second (the car is then righted with `drive.right` and drives
+on); **stuck** = under 1 m of progress in 5 s while trying (lifted 6 m on). Also the share of time with any wheel off the
+ground, and the ground's own roughness (`realmkit/tools/roughness.mjs`: 4 m wheelbase bump, grade change, side tilt).
+No trees in the score (it measures the ground and the car). It takes the heavy-job lock.
+
+Same 50 routes (~15 km a run), seeds 1 / 2 / 3, cruise speed unless marked; "none" = none in the whole run.
+
+| Run | Jeep: km per flip | per stuck | km/h | a wheel off | Rover: km per flip | per stuck | km/h | a wheel off |
+|---|---|---|---|---|---|---|---|---|
+| **Before** (old ground, old settings) | 0.27 (56 flips) | none | 26.3 | 85 % | 0.51 (29) | 7.4 (2) | 28.4 | 91 % |
+| Tuning alone (old ground, new settings) | 0.55 (27) | none | 28.9 | 77 % | 2.9 (5) | 14.7 (1) | 29.3 | 93 % |
+| Terrain alone (new ground, old settings) | none | none | 46.3 | 21 % | none | none | 38.2 | 22 % |
+| **Both** (new ground, new settings) | none | none | 46.5 | 15 % | none | none | 38.3 | 24 % |
+| Harder: new ground at 1.5× speed, old settings | 14.6 (1) | none | 59.1 | 43 % | none | none | 52.6 | 42 % |
+| Harder: new ground at 1.5× speed, new settings | none | none | 59.7 | 39 % | none | none | 52.8 | 44 % |
+
+The terrain did most of it: the score cannot tell the two settings apart on the new ground at cruise speed, and the
+tuning still halves the jeep's flips and cuts the rover's to a sixth on the old, rougher kind of ground (still found on
+20–30° hillsides, which V3 leaves as they are). (The first BEFORE run, on the realm before GEN_VERSION changed: jeep 74
+flips in 15.0 km, rover 31 + 3 stuck — the same picture.)
+
+The flips that were left came from the ground: the 4 m bumps (median ~0.2 m, 0.12–0.42 m of travel on the old jeep) kept
+the suspension on its stops. Realm Kit V3 cuts the fine bumps on gentle ground only (its README "Fine grain on gentle
+ground (V3)"), cliffs untouched.
+
+**The search** (`tools/tune-search.mjs`, ~25 min a vehicle): coordinate search from the old stock over six Jolt settings,
+each the same on every axle — spring frequency, damping, longest suspension length, anti-roll bar, centre-of-mass height,
+sideways grip peak — on 24 OTHER routes (so it does not fit the routes it is judged on), cost = (flips + stucks) per km on
+the old ground + the same on the new ground at 1.5× speed − a little for speed. What it found, now the stock presets:
+
+| | Jeep (old → stock) | Rover (old → stock) |
+|---|---|---|
+| Spring frequency | 1.6 / 1.5 Hz → 1.38 Hz | 1.05 → 1.21 Hz |
+| Damping | 0.45 (kept) | 0.5 → 0.68 |
+| Longest suspension (full droop) | 0.42 → 0.48 m | 0.8 → 0.88 m |
+| Anti-roll bars | 900 / 600 → none | 500 → none |
+| Centre of mass height | 0.62 → 0.56 m | 0.6 → 0.53 m |
+| Sideways grip peak | 1.1 (kept) | 1.8 (kept: the search picked 1.9 on its routes; on the score routes 1.9 flipped 9 times, 1.8 five) |
+
+Why it works: more droop keeps the wheels on the ground over dips; no anti-roll bar lets each side follow the ground
+(off-road cars disconnect them for that reason) instead of lifting the inside wheel and levering the body over; a lower
+centre of mass needs more side tilt to tip. The old settings are the **Old stock (V2)** variant in the Tuning panel.
+No fake forces: every number is one Jolt setting (`mMaxPitchRollAngle` stays off).
+
+**Flip back upright** — `drive.canRight(v)` (on its side or roof: leaning over ~55°, under 1.5 m/s) and
+`drive.right(v)`: lifts it onto its wheels facing the way it faced, where it lies or the nearest spot within ~10 m that is
+dry, not steep (the least rise under its footprint) and clear of trunks, rocks and other vehicles. `drive.tilt(v)` in
+degrees. The session shows the button (and a "press Q" message) only while `canRight` holds; Q, controller B, the touch
+**Flip back** button.
+
 ## Tests and tools
 
-- `node --test drivekit/tests/drive.test.mjs` — 9 checks (~1 s): suspension settles level with every wheel on the drawn
+- `node --test drivekit/tests/drive.test.mjs` — 10 checks (V3: flip back upright — not offered upright, offered on its
+  side, righted clear of a trunk beside it, every wheel down, at rest) (~1 s): suspension settles level with every wheel on the drawn
   ground at its sag (`g / (2πf)²`); the rover climbs a 50° slope from rest the jeep can't start up; the rover crosses the
   log pile; seats (door picks, swaps, the driver can't leave at speed, exits clear of a trunk and the vehicle, on the
   ground); the ground patch rebuilt over 400 m with the origin following and no fall-through; same inputs → the same
   result byte for byte; tuning (every control maps to a value in range with a Jolt name, live change raises the ride,
   gear count change rebuilds in place at the same speed, variants); trunks are posts; impacts are reported and a broken
   trunk lets the jeep through.
+- `node drivekit/tools/score.mjs [--seeds 1,2,3] [--routes 50] [--grain old|new] [--preset stock|<variant>] [--speed 1]
+  [--json out.json]` — the drive score (V3, above); `node drivekit/tools/tune-search.mjs [jeep|rover]` the search.
+  Realms are kept in the temp folder between runs (`realmkit-score-cache`, by GEN_VERSION + seed).
 - `node --test drivekit/tests/felling.test.mjs` — 3 checks with Tree Kit's own rules (V2): a sapling is flattened (no
   post, barely slowed, felled for good); a young pine snaps at speed and slows the jeep by about its break energy, falling
   the way the jeep went (stump_broken); a grown oak stops the jeep dead and stands.
@@ -187,6 +254,9 @@ walker is built by Realm Kit's own warm-up.
 - The rover's texture is coarser than the jeep's on screen (a bigger vehicle in the same 512 px atlas tile).
 
 ## History
+
+- **2026-12-11 — V3 (V3 helper)**: drive score + tune search tools, re-tuned stock presets (old ones kept as a variant),
+  flip back upright (Q / B / touch), `place` keeps its ground patch when it can; Realm Kit's fine grain on gentle ground.
 
 - **2026-12-10 — phase 3 (V2 helper)**: trees through Tree Kit's felling (pre-step impact check, soft trunks, energy left
   → new speed, slippery posts); Realm Kit's trees as the tree source; 3 tests.

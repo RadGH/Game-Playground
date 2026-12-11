@@ -21,6 +21,13 @@ import { makeReliefNoise, reliefAt, ridgedBand, ridgeMean } from './relief.js';
 import { regionLookup, newLookupOut, pairOf } from './layout.js';
 import { makeGridLookup } from './heightfield.js';
 
+/** V3 (2026-12-11) the fine grain on gentle ground: where the world grid's slope is under calmLo (tan) the detail octaves
+ *  with waves under fineW lose `cut` of their height, fading back to whole by keepW; over calmHi nothing changes.
+ *  cut 0 = the old ground (tools: setFineGrain before / after; a brief's `fineGrain` (the cut, 0..1) wins over it — the
+ *  page's ?grain=0). Changing these changes the realm: bump GEN_VERSION. */
+export const FINE_GRAIN = { cut: 0.9, fineW: 16, keepW: 32, calmLo: 0.36, calmHi: 0.55 };
+export const setFineGrain = o => Object.assign(FINE_GRAIN, o);
+
 export function createShape(L, seed, F) {
   const S = L.size, seeds = L.seeds;
   const look = regionLookup(L, seed);
@@ -28,6 +35,7 @@ export function createShape(L, seed, F) {
   const MN = makeNoise(subSeed(seed, 'mass'));
   const DN = makeNoise(subSeed(seed, 'detail'));
   const o = newLookupOut();
+  const briefCut = Number.isFinite(L.brief?.fineGrain) ? L.brief.fineGrain : null;      // V3: ?grain=0 (before / after)
   let water = null, world = null, gridAt = null, cellW = 16, lakeAt = null, outerAt = null, net = null;
 
   const pw = { n: 0, prov: new Array(4), w: new Float64Array(4) };
@@ -162,11 +170,14 @@ export function createShape(L, seed, F) {
     if (near && near.seg >= 0 && near.d < near.w + 2 * cellW) wl = Math.max(wl ?? -1e9, near.s);
     return wl;
   }
-  /** Zero-mean detail below the world grid's spacing (octaves 24 m … lo; a dropped octave adds nothing on average). */
-  function detailAt(x, z, lo) {
+  /** Zero-mean detail below the world grid's spacing (octaves 24 m … lo; a dropped octave adds nothing on average).
+   *  V3 (owner 2026-12-11: "the vehicles can't go far without getting stuck or flipping over"): `calm` 0..1 (gentle
+   *  ground, js below) cuts the fine octaves — each by FINE_GRAIN.cut × how far its wave is under FINE_GRAIN.keepW. */
+  function detailAt(x, z, lo, calm = 0, cut = 0) {
     let s = 0, a = 1, w = 24;
     for (let oc = 0; oc < 5 && w >= lo * 0.5; oc++) {
-      const f = smooth(lo * 0.5, lo, w);
+      let f = smooth(lo * 0.5, lo, w);
+      if (calm > 0) f *= 1 - calm * cut * (1 - smooth(FINE_GRAIN.fineW, FINE_GRAIN.keepW, w));
       s += f * a * DN.n2(x / w + oc * 13.1, z / w - oc * 7.7);
       a *= 0.55; w /= 2;
     }
@@ -248,9 +259,12 @@ export function createShape(L, seed, F) {
     const lo = Math.max(minWave, 2);
     const g = macroAt(x, z);
     const near = water ? water.near(x, z) : null;
-    let d = detailAt(x, z, lo);
-    if (d !== 0) d *= detailAmp(x, z);
+    // the grid's own slope (32 m central differences) decides how calm the ground is: under FINE_GRAIN.calmLo it is
+    // gentle and loses its fine bumps (V3), over calmHi it keeps every one (cliffs, faces, ridges, rims)
     const cl = cliffAt(x, z, lo, g);
+    const cut = briefCut ?? FINE_GRAIN.cut, calm = cut > 0 ? 1 - smooth(FINE_GRAIN.calmLo, FINE_GRAIN.calmHi, cl.sl) : 0;
+    let d = detailAt(x, z, lo, calm, cut);
+    if (d !== 0) d *= detailAmp(x, z);
     if (cl.sl > 0.7) d += ribsAt(x, z, lo, cl.sl);
     d += cl.c;
     if (d !== 0) {

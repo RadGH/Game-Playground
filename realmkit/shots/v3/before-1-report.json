@@ -1,0 +1,46 @@
+{
+ "ready": 23.7,
+ "frames": {
+  "meadow": {
+   "median": 9.6,
+   "p90": 10.6
+  },
+  "meadowlow": {
+   "median": 10.1,
+   "p90": 11.3
+  },
+  "scarp": {
+   "median": 10.5,
+   "p90": 12.1
+  },
+  "scarpnear": {
+   "median": 10.9,
+   "p90": 12.4
+  },
+  "jeep": {
+   "median": 9.2,
+   "p90": 11.3
+  }
+ },
+ "timings": {
+  "fields": 5,
+  "layout": 6,
+  "provinces": 201,
+  "uplift": 0,
+  "erosion": 4055,
+  "far": 83,
+  "water": 1725,
+  "carve": 800,
+  "features": 46,
+  "networks": 1146
+ },
+ "jeep": {
+  "km_h": 35.7,
+  "metres": 37.9,
+  "wheelOff": 0.533,
+  "bottomedOut": 0.031,
+  "tiltMax": 40,
+  "physicsMs": 0.165
+ },
+ "errors": []
+}

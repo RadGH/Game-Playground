@@ -1,0 +1,39 @@
+{
+ "ready": 23.7,
+ "frames": {
+  "jeep": {
+   "median": 9.4,
+   "p90": 10
+  }
+ },
+ "timings": {
+  "fields": 6,
+  "layout": 6,
+  "provinces": 205,
+  "uplift": 0,
+  "erosion": 3927,
+  "far": 118,
+  "water": 1730,
+  "carve": 820,
+  "features": 45,
+  "networks": 1207
+ },
+ "jeep": {
+  "km_h": 65.5,
+  "metres": 63.6,
+  "wheelOff": 0.144,
+  "bottomedOut": 0,
+  "tiltMax": 10.9,
+  "physicsMs": 0.16
+ },
+ "flip": {
+  "tilt": 164,
+  "shown": true,
+  "after": {
+   "tilt": 8.2,
+   "contacts": 4
+  },
+  "hiddenAfter": true
+ },
+ "errors": []
+}

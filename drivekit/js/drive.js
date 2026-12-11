@@ -113,7 +113,12 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       drive(o) { v.drive(o); },
       tune() { const r = v.tune(veh.def); veh.prev = veh.cur = v.read(); return r; },
       shift(d) { v.shift(d); },
-      place(pos, yaw2 = 0) { patch.at(pos[0], pos[2]); v.place(pos, yaw2); veh.prev = veh.cur = v.read(); },
+      // a teleport rebuilds the ground patch only when the new spot is near its edge (V3: righting a vehicle is a step)
+      place(pos, yaw2 = 0) {
+        const c = patch.centre;
+        if (!c || Math.max(Math.abs(pos[0] - c[0]), Math.abs(pos[2] - c[1])) > patch.half - 40) patch.at(pos[0], pos[2]);
+        v.place(pos, yaw2); veh.cur = v.read(); veh.prev = structuredClone(veh.cur); blend(veh, 1);
+      },
       get body() { return v.body; },
     };
     Object.defineProperty(veh, 'def', { get: () => v.def, set: d => { v.def = d; } });
@@ -321,6 +326,49 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       const o = { kind, at, half, r: kind === 'sphere' ? r : null, body };
       statics.add(o);
       return o;
+    },
+    /** V3: how far the vehicle leans from upright (degrees: 0 on its wheels, 90 on its side, 180 on its roof). */
+    tilt(veh) { const up = rotate(veh.cur.quat, [0, 1, 0]); return Math.acos(Math.max(-1, Math.min(1, up[1]))) * 180 / Math.PI; },
+    /** V3: true when the flip-back-upright action is offered: on its side or roof (over ~55°) and nearly still. */
+    canRight(veh) { return D.tilt(veh) > 55 && veh.cur.speed < 1.5; },
+    /**
+     * V3 "flip back upright": lift the vehicle and set it on its wheels, facing the way it faced, on clear ground —
+     * where it lies, else the nearest spot within ~10 m that is dry, not steep, and clear of trunks, rocks and other
+     * vehicles. → { ok, at, yaw } (ok false when it is not on its side / roof and nearly still, unless force).
+     */
+    right(veh, { force = false } = {}) {
+      if (!force && !D.canRight(veh)) return { ok: false, reason: 'Not on its side' };
+      const f = rotate(veh.cur.quat, [0, 0, 1]), u = rotate(veh.cur.quat, [0, 1, 0]);
+      // facing: the body's forward flattened; on its nose or tail the up axis (the roof) tells which way it faced
+      let fx = f[0], fz = f[2]; if (Math.hypot(fx, fz) < 0.3) { fx = -u[0] * Math.sign(f[1] || 1); fz = -u[2] * Math.sign(f[1] || 1); }
+      const yaw = Math.atan2(fx, fz), cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const d = veh.spec.dims, hl = d.length / 2 + 0.3, hw = d.width / 2 + 0.3;
+      const foot = [[0, 0], [hw, hl], [-hw, hl], [hw, -hl], [-hw, -hl], [hw, 0], [-hw, 0], [0, hl], [0, -hl]];
+      const [x0, , z0] = veh.cur.pos;
+      const rough = (x, z) => {
+        let lo = Infinity, hi = -Infinity;
+        for (const [a, b] of foot) { const h = ground.heightAt(x + a * cy + b * sy, z - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+        const w = ground.waterAt?.(x, z); if (w != null && w - lo > 0.6) return null;
+        if (trees) for (const o of trees.near(x, z, hl + 2)) if (!o.soft && Math.hypot(o.x - x, o.z - z) < o.r + hw) return null;
+        for (const o of statics) if (o.r && Math.hypot(o.at[0] - x, o.at[2] - z) < o.r + hw) return null;
+        for (const o of vehicles) if (o !== veh && Math.hypot(o.cur.pos[0] - x, o.cur.pos[2] - z) < Math.max(o.spec.dims.length, o.spec.dims.width) / 2 + hl) return null;
+        return { rise: hi - lo, top: hi };
+      };
+      let best = null;
+      for (const ring of [0, 2.5, 5, 7.5, 10]) {
+        for (let k = 0; k < (ring ? 12 : 1); k++) {
+          const a = k / 12 * Math.PI * 2, x = x0 + Math.cos(a) * ring, z = z0 + Math.sin(a) * ring, r = rough(x, z);
+          if (!r) continue;
+          const score = r.rise + ring * 0.04;
+          if (!best || score < best.score) best = { x, z, ...r, score };
+        }
+        if (best && best.rise < 0.6) break;
+      }
+      if (!best) best = { x: x0, z: z0, top: ground.heightAt(x0, z0) };
+      const at = [best.x, best.top + 0.35, best.z];
+      veh.place(at, yaw);
+      stats.righted = (stats.righted || 0) + 1;
+      return { ok: true, at, yaw };
     },
     setGravity(g) { world.setGravity(g); for (const v of vehicles) v.tune(); },
     dispose() { for (const v of [...vehicles]) D.removeVehicle(v); for (const o of statics) world.removeBody(o.body); for (const [, o] of treeBodies) world.removeBody(o.body); world.dispose(); },

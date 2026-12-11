@@ -46,7 +46,7 @@ import { planNetworks, createNetQuery } from './network.js';
 export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what you walk on
 /** The generator's version: a realm kept in the browser (js/cache.js) is used only when it was made by this one.
  *  Bump it whenever a change makes the same brief + seed give a different realm. */
-export const GEN_VERSION = 'w3-1';
+export const GEN_VERSION = 'v3-1';      // V3 2026-12-11: fine grain cut on gentle ground (js/shape.js FINE_GRAIN)
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 

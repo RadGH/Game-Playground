@@ -25,8 +25,8 @@
   "points": {
     "vale-east-road": { "after": "the_barrow_king", "closed": "The road to Ashfield is closed while the Barrow King walks. End what started in the Vale first." }
   },
-  "always": ["larkford-arena-gate"],
+  "always": [],
   "alwaysOpen": [
-    { "place": "larkford_arena", "radius": 36, "_why": "Owner #224 (2026-12-01, phone): \"arena looks weird on mobile\" — the Grand Arena stands just past the River Road's closed edge, so the mist veil stood across its gate and wrapped the whole building. The arena and its forecourt are open land from the start (the gate is always open); the veil keeps off the building (render/chapter-veil.js)." }
+    { "place": "larkford_arena", "radius": 46, "_why": "Owner #224 (2026-12-01, phone): \"arena looks weird on mobile\" — the Grand Arena stands just past the River Road's closed edge, so the mist veil stood across its gate and wrapped the whole building. The arena and its forecourt are open land from the start (the gate is always open); the veil keeps off the building (render/chapter-veil.js)." }
   ]
 }

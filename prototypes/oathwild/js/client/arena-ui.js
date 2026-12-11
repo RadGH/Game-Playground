@@ -8,11 +8,21 @@
 //
 //   installArena(app)      once (main.js). app.arena = the last match view; app.arenaUi = { spots(), use(it) } (play.js)
 import { placeOf } from './place.js';
+import { atArena } from '../world/arena-gate.js';
 import { esc, findWin } from './ui/kit.js';
 import { glyph } from './ui/icons.js';
 import { fmt } from '../../../../shared/format.js';
 
 const WIN = { arena: 'arena', ladder: 'arena', arenaReward: 'arena-reward' };
+
+/** Is my hero at the arena? The Grand Arena stands in Larkford (owner report #296): its panel, sounds and board are for
+ *  someone inside its walls or in its court — the old arena map was all arena. */
+export function nearArena(app) {
+  const L = app.W?.arena; if (!L) return false;
+  if (placeOf(app) === 'arena') return true;
+  const me = app.play?.meState?.();
+  return !!me && atArena(L, me.x, me.z);
+}
 
 export function installArena(app) {
   let el = null, edge = null, banner = null, bannerTimer = 0, raf = 0;
@@ -20,8 +30,7 @@ export function installArena(app) {
   app.arenaUi = {
     /** Things to use in the arena court (play.js interactables): the bracket board. */
     spots() {
-      if (placeOf(app) !== 'arena') return [];
-      const L = app.W.arena; if (!L) return [];
+      const L = app.W.arena; if (!L || !nearArena(app)) return [];
       return [{ kind: 'arena', id: 'board', name: 'the Bracket Board', r: 4.5, bias: -0.3, h: 2.2, text: 'Read the Bracket Board', x: L.board[0], z: L.board[1] }];
     },
     use() { app.act('arena-board'); },
@@ -47,11 +56,17 @@ export function installArena(app) {
       S.view = m.view; app.arena = m.view; draw();
       if (ACTIVE.has(m.view.state) && !ACTIVE.has(was)) findWin('arena')?.close();   // a match began: the board goes
       app.emit('arenaView', m.view);
+      // the next wave's monsters built and warmed during the pause before it (#295 / #298 / #300); gone after the match
+      if (m.view.coming?.length && fighting()) app.actors?.prewarm?.(m.view.coming);
+      if (m.view.state === 'idle' || m.view.state === 'won' || m.view.state === 'lost') app.actors?.unwarm?.();
     }
     if (m.event) onEvent(m);
   });
-  app.on('screen', name => { if (name === 'play' && placeOf(app) === 'arena') mount(); else unmount(); });
-  app.on('place', kind => { if (kind !== 'arena') unmount(); });
+  // the panel shows while my hero is at the arena (checked twice a second; a match I am in keeps it wherever I am)
+  let watch = 0;
+  const check = () => { const on = app.screenName === 'play' && (nearArena(app) || fighting()); if (on && !el) mount(); else if (!on && el) unmount(); };
+  app.on('screen', name => { clearInterval(watch); if (name === 'play') { watch = setInterval(check, 500); check(); } else unmount(); });
+  app.on('place', () => check());
 
   // a wave's packs all come out in the same moment: one horn and one portcullis sound for the wave, not one per gate
   let gateSoundAt = 0;

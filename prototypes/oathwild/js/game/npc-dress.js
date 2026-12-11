@@ -78,3 +78,24 @@ export function heroItems(gearItems, look, W, I) {
   const hands = gearItems.filter(id => ['mainhand', 'offhand'].includes(items[id]?.slot));
   return [...wear, ...hands];
 }
+
+// ---------------------------------------------------------------- hair (owner report #301, 2026-12-10: "All the NPCs have
+// white hair. I don't want any NPCs except maybe specifically 'elders' having white hair.") A natural spread for
+// everyone — mostly browns, some black, a few blonds and reds, none so pale it reads white — and grey or white only for
+// an elder: the town's Elder (a title or name with "Elder") or a townsperson whose Schedule Kit role is 'elder'.
+// Picked by the person's own hash, so the same person has the same hair for every player and on every visit.
+export const NPC_HAIR = [
+  ['#1f1712', 2], ['#2a1d14', 3], ['#3b2618', 4], ['#4a2e1a', 3], ['#5a3a22', 4], ['#6b4426', 3], ['#7a4f2a', 3],
+  ['#8a5a30', 2], ['#a8733c', 2], ['#b98545', 1.5], ['#c89a4e', 1], ['#9a3a22', 1.2], ['#7a2e1a', 1], ['#c4542a', 0.5],
+];
+export const ELDER_HAIR = ['#c8c3ba', '#d9d5cc', '#a9a49b', '#e8e4dc'];
+/** Is this person an elder (the only ones with grey or white hair)? */
+export const isElder = npc => npc?.body?.role === 'elder' || /\belder\b/i.test(`${npc?.title || ''} ${npc?.name || ''}`);
+/** A person's hair colour from their hash `h` (an unsigned 32-bit number). */
+export function npcHair(npc, h) {
+  if (isElder(npc)) return ELDER_HAIR[(h >>> 3) % ELDER_HAIR.length];
+  const tot = NPC_HAIR.reduce((s, [, w]) => s + w, 0);
+  let x = ((h >>> 9) % 10007) / 10007 * tot;
+  for (const [c, w] of NPC_HAIR) if ((x -= w) < 0) return c;
+  return NPC_HAIR[0][0];
+}

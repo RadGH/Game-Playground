@@ -24,7 +24,7 @@
 //   questLog(book, ws, ctx)               the quest log model for the UI (active / ready / available / done)
 //   npcPresent(book, ws, npcId)           NPCs can appear or leave with world flags
 //   npcAt(book, ws, npcId)                where the NPC stands now (escorts walk; `moves` relocates)
-//   servicesOf(book, ws, npcId, ctx)      shop / trainer / stable / respec / pact, with prices that read the world
+//   servicesOf(book, ws, npcId, ctx)      shop / stable / respec / pact, with prices that read the world
 //   markerOf(book, ws, id)                where the current step points: { at: [x, z], radius, label }
 //   offersQuest(q, npcId) / takesQuest(q, npcId)   the giver / hand-in, or one of the quest's `helpers` (owner #211:
 //                                         people near the next stretch who offer it and take it in, so nobody walks
@@ -494,7 +494,7 @@ export function servicesOf(book, ws, npcId, ctx = {}) {
 }
 
 const SERVICE_TEXT = {
-  shop: 'Show me what you sell.', trainer: 'Teach me.', stable: 'I need a horse.', respec: 'I want to change my path (respec).',
+  shop: 'Show me what you sell.', stable: 'I need a horse.', respec: 'I want to change my path (respec).',
   travel: 'Travel to another shrine.', pact: 'About the pact...', repair: 'Mend my gear.', mirror: 'May I use the mirror upstairs?',
   clothier: 'Show me your clothes.',
 };
@@ -526,7 +526,7 @@ export function talkTo(book, ws, npcId, ctx = {}) {
 
 /**
  * Act on a dialogue option. Returns { lines, options, events, open, rewards } — `options` are the follow-up
- * choices (accept / not now, a story choice), `open` names a window for the client (shop, trainer, stable, respec…).
+ * choices (accept / not now, a story choice), `open` names a window for the client (shop, stable, respec…).
  */
 export function choose(book, rules, ws, npcId, optionId, ctx = {}) {
   const [kind, qid, extra] = optionId.split(':');

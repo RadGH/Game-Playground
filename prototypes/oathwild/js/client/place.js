@@ -10,7 +10,6 @@
 //   placeOf(app)                                            the place drawn now
 //   await preparePlace(app, [promises])                     every shader the place needs built before its first frame
 //                                                           (waits for the world's loads + `promises`: the ambient birds…)
-import { bootArena } from '../world/arena-place.js';
 import { worldScene, refill } from '../world/live.js';
 import { understory } from '../world/scatter.js';
 import { createGround } from '../game/ground.js';
@@ -23,7 +22,7 @@ export const placeOf = app => app.place || 'world';
 /** The loading screen's region row for a place. */
 function rowOf(app, kind) {
   const home = homeRegion(app.regionIndex);
-  return kind === 'arena' ? { name: 'The Arena', loading: { line: 'Five waves, four gates, and a crowd that wants blood.' } } : kind === 'world' ? regionOf(app.regionIndex, home) : regionOf(app.regionIndex, kind);
+  return kind === 'world' ? regionOf(app.regionIndex, home) : regionOf(app.regionIndex, kind);
 }
 
 /**
@@ -67,7 +66,8 @@ export async function usePlace(app, kind = 'world') {
   app.regionIndex = app.regionIndex || await loadRegionIndex().catch(() => null);
   const home = homeRegion(app.regionIndex);
   if (kind === home || !kind) kind = 'world';
-  if (kind !== 'world' && kind !== 'arena' && !regionOf(app.regionIndex, kind)) kind = 'world';
+  // (an 'arena' place is no more — owner report #296: the arena stands in Larkford; an old message naming it opens the Vale)
+  if (kind !== 'world' && !regionOf(app.regionIndex, kind)) kind = 'world';
   if (placeOf(app) === kind) return false;
   app.places = app.places || {};
   // the open world as it was loaded: keep its parts (the very objects, so the map editor's swaps still reach them)
@@ -78,10 +78,10 @@ export async function usePlace(app, kind = 'world') {
     if (!app.places[kind]) {
       loading.step(0.1, 'Shaping the land');
       await tick();
-      const W = kind === 'arena' ? await bootArena({ regions: app.rules.data.regions }) : await bootRegion(kind, { index: app.regionIndex, regions: app.rules.data.regions });
+      const W = await bootRegion(kind, { index: app.regionIndex, regions: app.rules.data.regions });
       loading.step(0.55, 'Placing trees, stones and houses');
       await tick();
-      if (kind !== 'arena' && app.worldBooks?.[kind]) W.book = app.worldBooks[kind];   // the world's one quest book, seen from this region
+      if (app.worldBooks?.[kind]) W.book = app.worldBooks[kind];   // the world's one quest book, seen from this region
       app.places[kind] = partsOf(W);
     }
     if (placeOf(app) === 'world') app.places.world = { W: { ...app.W }, scattered: { ...app.scattered }, ground: { ...app.ground } };

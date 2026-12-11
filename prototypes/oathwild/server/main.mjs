@@ -28,7 +28,6 @@ import { worldScene, rebuildWorld, swapInto, refill } from '../js/world/live.js'
 import { createEditor, mapText } from './editor.js';
 import { writeFileSync, appendFileSync, mkdirSync, renameSync } from 'node:fs';
 import { createGround } from '../js/game/ground.js';
-import { bootArena } from '../js/world/arena-place.js';
 import { bootAllRegions } from '../js/world/regions/boot-all.js';
 import { MAX_FRAME, STEP_HZ } from '../js/net/protocol.js';
 
@@ -52,9 +51,7 @@ loaded.edits = existsSync(editFiles.edits) ? readJson(editFiles.edits) : loaded.
 const W = await bootWorld({ regions: rules.data.regions, data: loaded });
 const scattered = worldScene(W);                                // trees + decor with the editor's layer (js/world/edits.js)
 const ground = createGround(W.terrain, W.data.placements, scattered, W.town);
-// the arena (brainstorm 2026-11-27 §2a): its own small place, booted the same way (data/arena/*, js/world/arena-place.js)
-const arenaW = await bootArena({ regions: rules.data.regions });
-const arenaPlace = { W: arenaW, ground: createGround(arenaW.terrain, arenaW.data.placements, worldScene(arenaW), arenaW.town) };
+// (the arena: no place of its own since owner report #296 — the Grand Arena stands in Larkford, js/world/arena-gate.js)
 // the world's other regions (owner 2026-11-27: regions with travel points): Ashfield, the Catacombs — booted once, one
 // quest book for them all (js/world/regions/boot-all.js)
 const { index: regionIndex, places } = await bootAllRegions({ regions: rules.data.regions, home: { W, ground } });
@@ -85,7 +82,7 @@ if (editorOn) {
     broadcastGame: m => hub.broadcast(m),
   });
 }
-const hub = createHub({ rules, W, ground, arenaPlace, places, regionIndex, store, build, log, randomToken: () => randomBytes(18).toString('base64url'), redeem: createRedeemer({ game: 'oathwild', log }) });
+const hub = createHub({ rules, W, ground, places, regionIndex, store, build, log, randomToken: () => randomBytes(18).toString('base64url'), redeem: createRedeemer({ game: 'oathwild', log }) });
 const started = Date.now(), cpu0 = process.cpuUsage();
 
 const ipOf = req => {

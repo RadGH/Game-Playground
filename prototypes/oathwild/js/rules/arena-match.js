@@ -36,6 +36,10 @@ const heroCount = (world, M) => Math.max(1, [...M.heroes].filter(id => world.uni
 function standing(world, M) { return [...M.heroes].map(id => world.units.get(id)).filter(u => u && !u.downed); }
 
 const gatesOf = M => M.place.spawnGates || M.place.gates;
+// the sand's radius and how far a match monster follows a hero: the place's own (the arena in Larkford, #296, is smaller
+// than the old arena map's 60 m floor), else data/arena.json match.floorRadius / leash
+const floorOf = (M, C) => (M.place.floor ? M.place.floor - 2 : C.floorRadius || 58);
+const leashOf = (M, C) => (M.place.floor ? M.place.floor + 4 : C.leash);
 // Where the k-th monster out of a gate this wave stands: rows of four across the gate's mouth, each row 2.4 m further in
 // (a whole wave comes out at once — owner 2026-11-28 — so two packs from one gate must not share a spot).
 const ACROSS = 4, STEP = 2.4;
@@ -66,7 +70,7 @@ function spawnPack(world, M, pack) {
     // levelled questing ~4 to 1; tools/sim-xp-rate.mjs)
     const xpK = AD(rules).match.xp ?? 1;
     if (xpK !== 1) u.xp = Math.max(1, Math.round((u.xp || 0) * xpK));
-    u.leash = C.leash; u.aggroRange = C.aggro; u.wander = 0; u.arena = true;
+    u.leash = leashOf(M, C); u.aggroRange = C.aggro; u.wander = 0; u.arena = true;
     u.facing = Math.atan2(M.place.centre[0] - at[0], M.place.centre[1] - at[1]);
     M.alive.add(u.id); ids.push(u.id); names.push(u.name);
     M.spawned++;
@@ -75,9 +79,22 @@ function spawnPack(world, M, pack) {
   return { t: 'arenaPack', gate: gate.id, gateName: gate.name, at: gate.out, ids, brute: !!pack.brute, boss: !!pack.boss, names };
 }
 
+// The next wave's plan, made as soon as the gather / breather before it begins (the same plan, from the same dice, it
+// would get at its start): the browsers build its monsters' bodies and shaders during those 5 s instead of in the frame
+// the wave comes out (reports #295 / #298 / #300, 2026-12-10: multi-second freezes as new monsters showed).
+function planNext(world, M) {
+  if (M.kind === 'champion' || M.wave >= M.of) return;
+  M.nextFor = heroCount(world, M);
+  M.next = wavePlan(world.rules, M.bracket, M.wave + 1, { heroes: M.nextFor, rng: M.rng, gates: gatesOf(M).length });
+}
+/** The monster kinds of the wave coming next (none during a wave or a bout). */
+export function comingKinds(M) { return M.next ? [...new Set(M.next.packs.flatMap(p => p.monsters.map(m => m.id)))] : []; }
+
 function startWave(world, M, out) {
   M.wave++;
-  M.plan = wavePlan(world.rules, M.bracket, M.wave, { heroes: heroCount(world, M), rng: M.rng, gates: gatesOf(M).length });
+  // (a hero who walked onto the sand during the pause: the wave is planned again for the party that is there)
+  M.plan = M.next && M.nextFor === heroCount(world, M) ? M.next : wavePlan(world.rules, M.bracket, M.wave, { heroes: heroCount(world, M), rng: M.rng, gates: gatesOf(M).length });
+  M.next = null;
   M.queue = M.plan.packs.map(p => ({ ...p, due: M.t + p.after }));
   // how many come out of each gate this wave (the rows across a gate's mouth are centred on what is coming)
   M.gateFill = { wave: M.wave, used: {}, total: {} };
@@ -109,7 +126,7 @@ export function matchInputs(world, M) {
   const u = world.units.get(M.champUnit);
   if (!u) return {};
   const CH = AD(world.rules).champions;
-  const r = championInput(world, u, M.champMem, { tell: CH.tell, specialCooldown: CH.specialCooldown, dodgeSkill: M.champion.dodge ?? 0.3, keepIn: { x: M.place.centre[0], z: M.place.centre[1], r: AD(world.rules).match.floorRadius - 6 } });
+  const r = championInput(world, u, M.champMem, { tell: CH.tell, specialCooldown: CH.specialCooldown, dodgeSkill: M.champion.dodge ?? 0.3, keepIn: { x: M.place.centre[0], z: M.place.centre[1], r: floorOf(M, AD(world.rules).match) - 6 } });
   for (const e of r.events) world.events.push(e);
   return { [u.id]: r.input };
 }
@@ -124,6 +141,7 @@ export function stepMatch(world, M, dt, events = []) {
   // everyone in the match down (or gone): lost — keep what was earned, no chest
   if (M.state !== 'gather' && !standing(world, M).length) { M.state = 'lost'; M.result = 'lost'; out.push({ t: 'arenaLost' }); return out; }
   if (M.state === 'gather') {
+    if (!M.next && M.kind !== 'champion') planNext(world, M);
     if (M.t >= M.until) { out.push({ t: 'arenaStart', kind: M.kind }); if (M.kind === 'champion') startBout(world, M, out); else startWave(world, M, out); }
     return out;
   }
@@ -151,7 +169,7 @@ export function stepMatch(world, M, dt, events = []) {
             for (const id of Object.keys(u.statuses || {})) if (world.rules.statuses[id]?.kind !== 'buff') delete u.statuses[id];
           }
         }
-        M.state = 'breather'; M.until = M.t + C.breather; out.push({ t: 'arenaBreather', seconds: C.breather, next: M.wave + 1, heal: k });
+        M.state = 'breather'; M.until = M.t + C.breather; planNext(world, M); out.push({ t: 'arenaBreather', seconds: C.breather, next: M.wave + 1, heal: k });
       }
     }
     return out;
@@ -187,7 +205,7 @@ function hunt(world, M, dt) {
     let ox = cx - near.x, oz = cz - near.z; const ol = Math.hypot(ox, oz);
     if (ol < 1) { ox = m.x - near.x; oz = m.z - near.z; } const L = Math.hypot(ox, oz) || 1;
     let px = near.x + ox / L * PULL_M, pz = near.z + oz / L * PULL_M;
-    const R = (C.floorRadius || 58) - 8, pr = Math.hypot(px - cx, pz - cz);
+    const R = floorOf(M, C) - Math.min(8, floorOf(M, C) * 0.3), pr = Math.hypot(px - cx, pz - cz);
     if (pr > R) { px = cx + (px - cx) / pr * R; pz = cz + (pz - cz) / pr * R; }
     m.x = px; m.z = pz; m.returning = false; m.windup = null; m.charge = null;
     m.facing = Math.atan2(near.x - px, near.z - pz);
@@ -213,6 +231,6 @@ export function matchView(M, world) {
     next: M.queue.length ? { gate: gatesOf(M)[M.queue[0].gate % gatesOf(M).length].id, in: Math.max(0, Math.round((M.queue[0].due - M.t) * 10) / 10) } : null,
     gate: M.lastGate, boss: !!M.plan?.boss, brute: !!M.plan?.brute, bracket: M.bracket?.id || null, champion: M.champion?.id || null,
     champHp: champ ? Math.round(champ.hp) : null, champMax: champ ? champ.maxHp : null,
-    heroes: [...M.heroes], foes: [...M.alive],
+    heroes: [...M.heroes], foes: [...M.alive], coming: comingKinds(M),
   };
 }

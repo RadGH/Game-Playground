@@ -417,13 +417,17 @@ B['shrine-bell'] = prop('bell_frame', { fit: 0.85 });
 
 // ---- camps
 function tent(k, w, h, d, colour) {   // propkit's tent(), with a ridge pole, stakes and the flap tied back
+  // (owner report #294, 2026-12-10: the doorway was painted IN the canvas's own face and the flap stuck half across it,
+  // tilted: both flickered. Now the dark doorway stands 1 cm proud of the canvas, and the flap is tied back beside the
+  // door — a triangle upright against the canvas, 3 cm out, its top under the slope of the roof.)
   k.on('gable', 0, 0, 0, w, h, d, colour);
-  k.block(0, 0, d / 2 - 0.02, w * 0.36, h * 0.62, 0.04, C.void);
-  k.on('gable', w * 0.12, 0, d / 2 + 0.01, w * 0.3, h * 0.66, 0.04, shade(colour, -0.2), { rz: -0.25 });
+  k.block(0, 0, d / 2 + 0.012, w * 0.36, h * 0.62, 0.02, C.void);
+  k.on('gable', w * 0.28, 0, d / 2 + 0.04, w * 0.2, h * 0.46, 0.03, shade(colour, -0.2));
+  k.rod([w * 0.2, h * 0.24, d / 2 + 0.06], [w * 0.36, h * 0.24, d / 2 + 0.06], 0.025, C.clothD);   // the tie
   for (const s of [-1, 1]) for (const z of [-d / 2, d / 2]) { k.rod([s * w * 0.5, 0.05, z], [s * w * 0.72, 0.01, z * 1.08], 0.02, C.clothD); k.block(s * w * 0.72, 0, z * 1.08, 0.05, 0.15, 0.05, C.woodD); }
   k.rod([0, h - 0.05, -d / 2 - 0.1], [0, h - 0.05, d / 2 + 0.1], 0.06, C.woodD);
   for (const z of [-d / 2 - 0.05, d / 2 + 0.05]) k.block(0, 0, z, 0.06, h + 0.12, 0.06, C.woodD);
-  k.on('gable', 0, 0, -d / 2 - 0.01, w, h, 0.04, shade(colour, -0.08));   // the back panel, a shade darker
+  k.on('gable', 0, 0, -d / 2 - 0.025, w * 0.99, h * 0.99, 0.03, shade(colour, -0.08));   // the back panel, a shade darker (behind the canvas, never in its plane)
 }
 B['tent-small'] = { src: 'oathwild', build: k => tent(k, 1.5, 1.45, 1.9, k.pick(['#b49a6e', '#a88f68', '#9c8a6a'])) };
 B['tent-large'] = { src: 'oathwild', build: k => {
@@ -445,7 +449,7 @@ B.bedroll = { src: 'oathwild', build: k => {
   k.block(0, 0, 0, 0.8, 0.06, 1.8, shade(blanket, -0.15));
   k.cylX(0, 0.16, -0.75, 0.82, 0.32, blanket);
   k.on('dome', 0, 0.06, 0.7, 0.5, 0.12, 0.3, '#c8bca0');
-  k.block(0.65, 0, 0.3, 0.42, 0.5, 0.3, HIDE); k.block(0.65, 0.42, 0.33, 0.44, 0.08, 0.32, shade(HIDE, -0.15));
+  k.block(0.65, 0, 0.3, 0.42, 0.5, 0.3, HIDE); k.block(0.65, 0.45, 0.3, 0.44, 0.08, 0.32, shade(HIDE, -0.15));   // the pack's lid stands 3 cm over its top (#294: they shared it)
   k.on('cyl', 0.55, 0, -0.1, 0.12, 0.2, 0.12, '#5a4a3a');
 } };
 B.campfire = prop('campfire', { fit: 0.8 });
@@ -459,7 +463,7 @@ function banner(k, cloth, emblem, trim) {
   // the swallow-tail point, hanging from the cloth's lower edge (owner #249, 2026-12-03: "the banner's bottom piece isn't
   // connected" — it hung from 1.1 m, a quarter metre below the cloth)
   k.on('gable', 0, 1.35, 0.06, 0.95, 0.28, 0.03, cloth, { rx: PI });
-  for (const s of [-1, 1]) k.block(s * 0.45, 1.35, 0.07, 0.05, 1.55, 0.03, trim);
+  for (const s of [-1, 1]) k.block(s * 0.455, 1.35, 0.07, 0.06, 1.53, 0.03, trim);   // (#294: the trims' edges and tops stood in the cloth's own)
   emblem(k);
 }
 B['banner-village'] = { src: 'oathwild', build: k => banner(k, '#2f5a86', k2 => { k2.on('cyl', 0, 2.0, 0.08, 0.42, 0.03, 0.42, '#d8b84a', { rx: PI / 2 }); k2.block(0, 1.65, 0.09, 0.06, 0.6, 0.02, '#d8b84a'); }, '#d8b84a') };
@@ -606,7 +610,7 @@ B['fence-rail'] = prop('wooden_fence', { fit: 'w' });
 B.woodpile = { src: 'oathwild', build: k => {
   // four corner posts carry two beams and the lean-to roof runs the length of the pile (report #217: the roof was
   // turned a quarter round — a dark wedge across the logs with two posts outside it)
-  for (const s of [-1, 1]) for (const t of [-1, 1]) k.block(s * 0.95, 0, t * 0.42, 0.1, 1.2, 0.1, C.woodD);
+  for (const s of [-1, 1]) for (const t of [-1, 1]) k.block(s * 0.95, 0, t * 0.42, 0.1, 1.18, 0.1, C.woodD);   // (#294: tops under the beams', not in them)
   for (const t of [-1, 1]) k.block(0, 1.1, t * 0.42, 2.0, 0.1, 0.1, C.woodD);
   k.block(0, 0, 0, 2.0, 0.1, 0.9, C.woodD);
   for (let r = 0; r < 4; r++) for (let i = 0; i < 7; i++) {
@@ -616,7 +620,7 @@ B.woodpile = { src: 'oathwild', build: k => {
     k.on('cyl', x, 0.22 + r * 0.24, 0.41, 0.2, 0.02, 0.2, '#c8a878', { rx: PI / 2 });
   }
   k.on('shed', 0, 1.2, 0, 2.2, 0.22, 1.1, k.tone(C.plank, 0.05));
-  for (let i = 0; i < 5; i++) k.block(-0.88 + i * 0.44, 1.16, 0, 0.05, 0.04, 1.08, shade(C.plank, -0.22));   // rafters under the roof
+  for (let i = 0; i < 5; i++) k.block(-0.88 + i * 0.44, 1.155, 0, 0.05, 0.04, 1.08, shade(C.plank, -0.22));   // rafters under the roof (tops 5 mm under the beams')
   k.on('cyl', 0.62, 0, 0.75, 0.5, 0.4, 0.5, C.bark); k.on('cyl', 0.62, 0.39, 0.75, 0.42, 0.02, 0.42, '#c8a878');   // the chopping block
   k.block(0.62, 0.4, 0.75, 0.05, 0.5, 0.05, C.wood, { rz: 0.5 }); k.block(0.5, 0.36, 0.75, 0.04, 0.12, 0.16, IRON, { rz: 0.5 });
 } };
@@ -642,7 +646,7 @@ B['palisade-corner'] = { src: 'oathwild', build: (k, { size }) => { for (let i =
 B['palisade-gate'] = { src: 'oathwild', build: (k, { size }) => {
   const L = size[0], H = size[1];
   for (const s of [-1, 1]) { k.block(s * (L / 2 - 0.2), 0, 0, 0.4, H, 0.4, C.woodD); k.on('cone', s * (L / 2 - 0.2), H, 0, 0.42, 0.3, 0.42, C.woodD); }
-  k.box(0, H - 0.25, 0, L, 0.25, 0.3, C.wood);
+  k.box(0, H - 0.25, 0, L - 0.03, 0.25, 0.3, C.wood);   // (#294: its ends inside the posts, not in their faces)
   for (const s of [-1, 1]) { for (let i = 0; i < 6; i++) k.block(s * (0.18 + i * 0.36), 0.1, 0.05, 0.32, H * 0.72, 0.12, k.tone(C.wood, 0.08)); k.block(s * 1.1, 0.6, 0.12, 2.0, 0.12, 0.05, C.woodD); k.block(s * 1.1, H * 0.6, 0.12, 2.0, 0.12, 0.05, C.woodD); }
 } };
 B['bridge-wood'] = { src: 'oathwild', build: (k, { size }) => { const [L, , W] = size; for (let i = 0; i < 16; i++) k.block(-L / 2 + (i + 0.5) * L / 16, 0.9, 0, L / 16 - 0.03, 0.1, W, k.tone(C.plank, 0.08)); for (const s of [-1, 1]) { k.block(0, 1.0, s * W / 2, L, 0.08, 0.1, C.woodD); for (let i = 0; i <= 4; i++) k.block(-L / 2 + i * L / 4, 0, s * W / 2, 0.16, 1.6, 0.16, C.woodD); } } };
@@ -681,7 +685,7 @@ function tower(k, H, W, { roof = C.shingle, banner: flag = null } = {}) {
   const P = W * 0.92;
   k.block(0, legH, 0, P, 0.22, P, C.woodD);
   for (let i = 0; i < 8; i++) k.block(-P / 2 + (i + 0.5) * P / 8, legH + 0.22, 0, P / 8 - 0.03, 0.05, P, k.tone(C.plank, 0.06));
-  for (const s of [-1, 1]) { k.block(0, legH + 0.27, s * P / 2, P, 1.0, 0.08, k.tone(C.wood, 0.04)); k.block(s * P / 2, legH + 0.27, 0, 0.08, 1.0, P, k.tone(C.wood, 0.04)); }
+  for (const s of [-1, 1]) { k.block(0, legH + 0.27, s * P / 2, P, 1.0, 0.08, k.tone(C.wood, 0.04)); k.block(s * P / 2, legH + 0.27, 0, 0.08, 0.98, P - 0.1, k.tone(C.wood, 0.04)); }   // (the side rails between the front and back ones: their tops met at the corners, #294)
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.block(sx * (P / 2 - 0.06), legH + 0.27, sz * (P / 2 - 0.06), 0.14, H - legH - 1.4, 0.14, C.woodD);
   k.on('hip', 0, H - 1.15, 0, P + 0.7, 1.2, P + 0.7, roof);
   k.block(0, H - 1.15, 0, P + 0.4, 0.12, P + 0.4, C.woodD);
@@ -703,7 +707,7 @@ B['goblin-hut'] = { src: 'oathwild', build: k => {
   for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + 0.3; k.on('dome', Math.sin(a) * 0.55, 1.15, Math.cos(a) * 0.5, 1.4, 1.2, 1.1, k.pick(['#8a6a4a', '#6e5238', '#9a7a52', '#5e4a36']), { yaw: a, rx: 0.12 }); }   // hide patches
   for (let i = 0; i < 6; i++) { const a = i * 1.05; k.rod([Math.sin(a) * 0.2, 2.1, Math.cos(a) * 0.2], [Math.sin(a) * 0.6, 3.4, Math.cos(a) * 0.5], 0.08, '#4e3e2c'); }
   k.block(0, 0, r * 0.42, 0.9, 1.35, 0.3, C.void);                               // the doorway
-  k.on('gable', 0, 1.3, r * 0.42 + 0.05, 1.3, 0.45, 0.4, '#5e4a36');
+  k.on('gable', 0, 1.3, r * 0.42 + 0.05, 1.3, 0.45, 0.42, '#5e4a36');
   for (const s of [-1, 1]) k.block(s * 0.52, 0, r * 0.45, 0.14, 1.6, 0.14, '#4e3e2c');
   k.ball(0, 1.95, r * 0.48, 0.2, C.bone, 1);
   for (const s of [-1, 1]) k.rod([s * 0.1, 2.05, r * 0.5], [s * 0.4, 2.35, r * 0.48], 0.06, '#d8ccb0');

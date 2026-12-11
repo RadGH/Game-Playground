@@ -1,10 +1,10 @@
-// The services people and shrines offer: a trainer's classes, the stable's horse, changing your path (respec), fast
+// The services people and shrines offer: the stable's horse, changing your path (respec), fast
 // travel between the shrines your world has found, mending gear, and the SHRINE window (travel, change
 // your path, rest here). One module, one window per kind; each redraws when the character changes (gold, bag, what is
 // known), so prices and "can I afford it" are always the live ones. Enchanting is the player's own Trade skills window
 // (win-trade.js, owner 2026-11-25), not the shrine's.
 //
-//   open(app, { kind: 'trainer' | 'stable' | 'respec' | 'travel' | 'repair' | 'shrine', … })
+//   open(app, { kind: 'stable' | 'respec' | 'travel' | 'repair' | 'shrine', … })
 // The server's 'win' message is passed in as it came (server/world.js openService); 'shrine' comes from the play
 // screen (interacting with a shrine: { id, name }).
 // Also exports the small helpers the other world windows share: itemCell, live, goldLine, shrineName, and the
@@ -18,7 +18,6 @@ import { openWin, esc, ask, toast, findWin } from './kit.js';
 import { tipAttrs, hideTip, itemCardHtml } from './tip.js';
 import { glyph, uiIcon, itemIcon } from './icons.js';
 import { fmt } from '../../../../../shared/format.js';
-import { describeClass } from '../../rules/describe.js';
 import { respecPrice } from '../../rules/levels.js';
 import { repairPrice } from '../../rules/inventory.js';
 import { hintFor } from '../input/bindings.js';
@@ -118,39 +117,12 @@ const npcName = (app, id) => app.W?.book.npcs[id]?.name || '';
 // ---------------------------------------------------------------- the windows
 export function open(app, opts = {}) {
   const k = opts.kind;
-  if (k === 'trainer') return trainer(app, opts);
   if (k === 'stable') return stable(app, opts);
   if (k === 'respec') return respecWin(app, opts);
   if (k === 'travel') return travel(app, opts);
   if (k === 'repair') return repair(app, opts);
   if (k === 'shrine') return shrine(app, opts);
   return null;
-}
-
-function trainer(app, opts) {
-  const w = openWin({
-    id: 'trainer', title: opts.name ? `${opts.name}` : 'Trainer', sub: 'Classes taught here', size: 'wide', cls: 'ow-svc',
-    render(body) {
-      const char = app.me?.char; if (!char) return '';
-      const rows = (opts.classes || []).map(cls => {
-        const m = describeClass(app.rules, char, cls, { flags: app.me?.flags || [] });
-        const lvl = char.classLevels?.[cls] || 0;
-        const state = lvl ? `<span class="ow-svc-tag ow-good">Level ${fmt(lvl)}</span>` : m.ok ? '<span class="ow-svc-tag ow-good">You can take it at your next level</span>' : '<span class="ow-svc-tag ow-bad">Not open to you yet</span>';
-        return `<article class="ow-svc-class ow-card">
-          <div class="ow-row"><h3 ${tipAttrs('class', { cls })} tabindex="0">${esc(m.title)}</h3>${state}</div>
-          <p class="ow-dim">${esc(m.kind)}</p>
-          <p>${esc(m.lines[0] || '')}</p>
-          <dl class="ow-svc-rows">${m.rows.map(r => `<dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join('')}</dl>
-          ${/* the requirement once (#148 class): what is still missing while unmet, the full "Opens with" once it's met */ ''}
-          ${m.needs.length ? `<p class="ow-svc-need"><b>What you need:</b> ${esc(m.needs.join(' '))}</p>` : m.how.length ? `<p class="ow-dim">${esc(m.how.join(' '))}</p>` : ''}
-          <div class="ow-row"><span class="ow-spacer"></span><button type="button" class="ow-btn ow-small" data-tree="${esc(cls)}" ${lvl ? 'data-primary' : ''}>${uiIcon('skills', 18)}<span>See the ${esc(m.title)} tree</span></button></div>
-        </article>`;
-      }).join('');
-      body.innerHTML = rows ? `<div class="ow-svc-list">${rows}</div>` : '<p class="ow-empty">Nothing to teach you here.</p>';
-      body.querySelectorAll('[data-tree]').forEach(b => { b.onclick = () => app.openWindow('classes', { cls: b.dataset.tree }); });
-    },
-  });
-  return live(app, w);
 }
 
 function stable(app, opts) {

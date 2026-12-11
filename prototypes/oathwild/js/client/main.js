@@ -10,7 +10,7 @@
 //   app.settings (persisted per device) · app.saveSettings() · app.bindings / app.input / app.device
 //   app.go(screen, opts)  'title' | 'chars' | 'creator' | 'worlds' | 'play'  (js/client/screens/<name>.js show(app, opts))
 //   app.openWindow(name, opts) → a window from js/client/ui/win-<name>.js open(app, opts) (bag, sheet, levelup, classes,
-//                         talents, spellbook, quests, trade, map, loot, talk, shop, trainer, stable, respec, travel, repair,
+//                         talents, spellbook, quests, trade, map, loot, talk, shop, stable, respec, travel, repair,
 //                         locked, shrine, menu, settings, report, death …)
 //   app.on(type, fn)      server messages and app events ('me', 'wstate', 'win', 'say', 'err', 'enter', 'leveled', 'units')
 //   app.itemRef(ref)      'bag:<id>' | 'gear:<slot>' | 'loot:<cid>:<id>' | 'shop:<id>' → an item (tooltips)

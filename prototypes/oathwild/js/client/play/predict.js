@@ -33,11 +33,11 @@ import { kiteMoveMult } from '../../rules/kite.js';
 import { createStamina, dodgeCost, canSpend, spend, refill } from '../../rules/stamina.js';
 import { castForgiven } from '../../rules/casting.js';
 
-export function createPredictor({ ground, combat }) {
+export function createPredictor({ ground, combat, q0 = 0 }) {
   const swimMult = combat.swimMult ?? 0.6;
   const S = combat.stamina;
   const K = combat.kite || null;
-  const st = { q: 0, x: 0, z: 0, px: 0, pz: 0, ox: 0, oz: 0, hist: [], stamina: 0, dash: null, rush: null, dodgeWait: 0, slow: 0, swingWait: 0, swingEvery: 1,
+  const st = { q: q0 >>> 0, x: 0, z: 0, px: 0, pz: 0, ox: 0, oz: 0, hist: [], stamina: 0, dash: null, rush: null, dodgeWait: 0, slow: 0, swingWait: 0, swingEvery: 1,
     cs: 0, cc: 0, cn: 0, cspell: null, ctotal: 0, cctotal: 0, sta: null, staMax: 0, staRate: 0 };   // sta: D9 my stamina bar (js/rules/stamina.js)   // D3: wind-up steps left, channel steps left, the channel after the wind-up
   const slowSteps = dt => Math.max(0, Math.round((K?.actSlowSeconds ?? 0) / dt));   // = combat.js actSlowSteps
   const dashSteps = dt => Math.max(1, Math.round((S.dodgeSeconds ?? 0.25) / dt));   // = combat.js dashSteps

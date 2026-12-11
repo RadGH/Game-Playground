@@ -45,11 +45,12 @@ import { chestsGone } from '../../rules/loot.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
 import { fmt } from '../../../../../shared/format.js';
 import { usePlace, placeOf, preparePlace } from '../place.js';
+import { nearArena } from '../arena-ui.js';
 import { revivable } from '../play/revive.js';
 import { pickTap, steerAround } from '../play/tap-pick.js';
 import { EMOTE } from '../../game/emotes.js';
 
-const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel', wardrobe: 'wardrobe', clothier: 'clothier' };   // clothier: the Weaver's clothes (O21)   // wardrobe: the inn's mirror (P2a)
+const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', respec: 'respec', travel: 'travel', wardrobe: 'wardrobe', clothier: 'clothier' };   // clothier: the Weaver's clothes (O21)   // wardrobe: the inn's mirror (P2a)
 const AIMED = new Set(['ground', 'cone', 'line']);
 
 export async function show(app, { enter = null } = {}) {
@@ -94,7 +95,7 @@ export async function show(app, { enter = null } = {}) {
   const ambient = W.dungeon ? dungeonAmbient({ sound: () => (app.settings.sfxOn ? app.sound : null) }) : createAmbient(view, { T, trees: app.scattered.trees, chimneys: app.worldView.chimneys || [], quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null) });
   // rain and storms bring their own sound bed (render/weather.js numbers; ambient checks it every 2 s)
   // the arena's crowd murmurs under everything there (owner 2026-11-28: the arena's sounds replaced); rain still wins
-  ambient.bedOverride = () => { const n = app.weather?.numbers; if (!n || n.rain < 0.15) return placeOf(app) === 'arena' ? 'ambience.arena' : null; return n.lightning > 0.5 ? 'ambience.storm' : n.rain > 0.55 ? 'ambience.rain.heavy' : 'ambience.rain.light'; };
+  ambient.bedOverride = () => { const n = app.weather?.numbers; if (!n || n.rain < 0.15) return nearArena(app) ? 'ambience.arena' : null; return n.lightning > 0.5 ? 'ambience.storm' : n.rain > 0.55 ? 'ambience.rain.heavy' : 'ambience.rain.light'; };
   // a wand / tome / staff / sceptre's own attack: how each style looks (data/casters.json look)
   fx.looks = app.rules.data.casters?.look || {};
   const handV = new THREE.Vector3();
@@ -188,7 +189,10 @@ export async function show(app, { enter = null } = {}) {
       return locks.lockedAt(open, p.x, p.z) && !locks.lockedAt(open, a.x, a.z) ? { ...p, x: a.x, z: a.z } : p;
     },
   }) : app.ground;
-  const pred = createPredictor({ ground: predGround, combat: app.rules.data.combat });
+  // report #299 (2026-12-10): the input count goes on from the page's last play screen (never back to 0) — after a place
+  // change the old screen's last inputs reach the new room before this one's; a count that started again sat below the
+  // room's ack for minutes and every snapshot snapped the hero back (the drawn hero turned left and right as it walked)
+  const pred = createPredictor({ ground: predGround, combat: app.rules.data.combat, q0: app.inputQ || 0 });
   const veil = locks.has && !app.W.dungeon ? createChapterVeil(app.view, { T: app.W.terrain, locks }) : null;
   // the ! and ? over quest givers, drawn IN the scene so houses and trees hide them (#203-#205; main story on a seal, #200)
   const qMarks = app.questMarks = createQuestMarks(app.view);
@@ -770,7 +774,7 @@ export async function show(app, { enter = null } = {}) {
 
   // ---------------------------------------------------------------- the HUD
   app.play = {
-    S, cam, moves, slotDown, slotUp, cancelPlace, tapAt, placeAim, myForm, placing: () => placeSlot != null, ambient, villagers,
+    S, cam, pred, moves, slotDown, slotUp, cancelPlace, tapAt, placeAim, myForm, placing: () => placeSlot != null, ambient, villagers,
     /** D9: drink the healing draught on the next step (the flask buttons; Q / L3 come through the bindings). */
     drink() { potionPress = true; },
     /** Where a world point is on screen (css px) or null — tests and game-eye aim taps with it. */
@@ -835,6 +839,7 @@ export async function show(app, { enter = null } = {}) {
     const it = S.interact;
     if (S.autoRevive && (manual || it?.kind !== 'revive' || it.id !== S.autoRevive)) S.autoRevive = null;
     const reviving = it?.kind === 'revive' && (input.held('interact') || S.autoRevive === it.id);
+    app.inputQ = pred.state.q;                              // (#299: the next play screen counts on from here)
     const msg = { t: 'in', q: pred.state.q, mx: round(dx), mz: round(dz), ax: round(hero.x), ay: round(heightAt(hero.x, hero.z) + 1.4), az: round(hero.z), dx: round(d.x), dy: 0, dz: round(d.z),
       b: packButtons({ attack: attack || power, power, sneak: sneakOn, dodge, mount, respawn, interact: reviving, potion }), c: -1, h: channelSlot != null };
     if (pending) { msg.c = pending.slot; if (pending.at) msg.at = pending.at.map(round); msg.h = !!pending.held || channelSlot != null; predictRush(pending, msg, me, held); pending = null; }

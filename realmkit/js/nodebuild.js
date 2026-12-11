@@ -155,7 +155,7 @@ export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
     rule[k * 4] = q8(so.r0 / 0.5); rule[k * 4 + 1] = q8(so.sand); rule[k * 4 + 2] = q8(so.w[5] + so.w[6] - so.wf[5] - so.wf[6]);
     tint[k * 4] = q8(so.tint[0] / 2.5); tint[k * 4 + 1] = q8(so.tint[1] / 2.5); tint[k * 4 + 2] = q8(so.tint[2] / 2.5); tint[k * 4 + 3] = q8(so.canopy);
     rock[k * 4] = q8(so.rock[0] / 2.5); rock[k * 4 + 1] = q8(so.rock[1] / 2.5); rock[k * 4 + 2] = q8(so.rock[2] / 2.5); rock[k * 4 + 3] = q8(openness ? openness(x, z, h) : 1);
-    water[k * 2] = so.still; wlook[k * 4] = so.stillStyle; wlook[k * 4 + 1] = Math.round(SWELL[so.stillStyle] * 255); wlook[k * 4 + 2] = so.seaT >= 0 ? 1 + Math.round(Math.min(1, so.seaT) * 254) : 0;
+    water[k * 2] = so.still; wlook[k * 4] = so.stillStyle; wlook[k * 4 + 1] = Math.round(SWELL[so.stillStyle] * (1 - so.calm) * 255); wlook[k * 4 + 2] = so.seaT >= 0 ? 1 + Math.round(Math.min(1, so.seaT) * 254) : 0;
     if (h < minH) minH = h; if (h > maxH) maxH = h;
     if (so.water > maxH) maxH = so.water;
   }

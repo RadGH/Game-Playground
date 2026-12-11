@@ -23,6 +23,8 @@ import { createLagMeter } from '../../shared/lagmeter.js';
 import { setLagMeter } from './lagnote.js';
 import { createShaderWarm } from './warm.js';
 import { account } from '../../shared/rgs-account.js';
+import { createWindows } from '../../uikit/js/windows.js';
+import { createReporter, openReport } from '../../uikit/js/report.js';
 import { createMaps } from './mapview.js';
 import { createTowns } from './towns3d.js';
 import { createClouds } from './clouds3d.js';
@@ -556,5 +558,44 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
   b.disabled = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
 });
 
+// ---------------------------------------------------------------- ☰ menu: Report a bug / suggestion (R5, owner 2026-12-11:
+// "Realm kit has no bug report tool so I can't report it"). UI Kit's reporter + window (game-standards §4/§5: in the ☰
+// menu, never a floating button), posted to games.radgh.com /api/report/realmkit → playground.reports. Each report
+// carries what is needed to stand in the same spot again: the seed and realm settings, the camera, the view, the
+// vehicle and the quality tier.
+const windows = createWindows({ closeIcon: '×' });
+const where = () => {
+  const c = camera.position, d = camera.getWorldDirection(new THREE.Vector3());
+  return {
+    seed: realm.seed ?? seed, size: realm.size, region: params.get('region') || store.get('region', null), mountains: params.get('mountains') || store.get('mountains', null),
+    view: ctl.mode, camera: { at: [+c.x.toFixed(1), +c.y.toFixed(1), +c.z.toFixed(1)], look: [+d.x.toFixed(3), +d.y.toFixed(3), +d.z.toFixed(3)] },
+    walker: ctl.mode === 'walk' ? { at: [+ctl.walker.x.toFixed(1), +ctl.walker.y.toFixed(1), +ctl.walker.z.toFixed(1)], yaw: +ctl.walker.yaw.toFixed(3) } : null,
+    ground: +realm.groundAt(c.x, c.z).toFixed(2), drive: drive?.seated ? (drive.session?.vehicle?.kind || drive.session?.current?.kind || 'seated') : null,
+    quality, url: location.pathname + location.search,
+  };
+};
+const reporter = createReporter({
+  game: 'realmkit', routes: ['/api/report/realmkit'], context: () => ({ build: 'realmkit', state: where() }),
+  // through the account API (games.radgh.com from anywhere, the local API on a dev machine), like the lag reports
+  fetch: async (url, o) => { await account.call('/report/realmkit', { method: 'POST', body: JSON.parse(o.body), signal: o.signal }); return { ok: true }; },
+});
+// the canvas keeps no picture between frames: draw one and take it straight away
+reporter.screenshot = () => { try { renderer.render(scene, camera); let s = canvas.toDataURL('image/jpeg', 0.5); if (s.length > 400000) s = canvas.toDataURL('image/jpeg', 0.3); return s.length <= 400000 ? s : null; } catch { return null; } };
+function openMenu() {
+  windows.open({
+    id: 'menu', title: 'Realm Kit', size: 'narrow', cls: 'rk-menu',
+    render(body) {
+      body.innerHTML = `<div class="rk-menu-list">
+        <button type="button" class="uk-btn uk-primary" data-report>Report a bug / suggestion</button>
+        <a class="uk-btn" href="../">Back to the Playground</a></div>`;
+      body.querySelector('[data-report]').onclick = () => { windows.back(); report(); };
+    },
+  });
+}
+function report() {
+  openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug / suggestion', withShot: 'A picture of your screen, where you are and the realm seed go with it.' } });
+}
+$('#menu-btn').addEventListener('click', openMenu);
+
 requestAnimationFrame(frame);
-window.realmkit = { waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { reportPreview: () => { const r = reporter.payload('(preview)'); delete r.shot; return r; }, openMenu, waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

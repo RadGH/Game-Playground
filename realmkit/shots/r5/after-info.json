@@ -1,0 +1,120 @@
+{
+ "seed": 1,
+ "phone": false,
+ "spots": {
+  "harbour-high": {
+   "cam": [
+    14314,
+    170,
+    22348
+   ]
+  },
+  "harbour-boat": {
+   "water": 0,
+   "cam": [
+    14293,
+    3,
+    22369
+   ]
+  },
+  "rock-near": {
+   "d": 45,
+   "cam": [
+    29376,
+    2321,
+    156
+   ]
+  },
+  "rock-mid": {
+   "d": 260,
+   "cam": [
+    29453,
+    2355,
+    357
+   ]
+  },
+  "rock-far": {
+   "d": 1200,
+   "cam": [
+    29788,
+    2475,
+    1235
+   ]
+  }
+ },
+ "frames": {
+  "harbour-high": {
+   "median": 11,
+   "p90": 11.8
+  },
+  "rock-mid": {
+   "median": 9.1,
+   "p90": 13.7
+  }
+ },
+ "errors": [],
+ "places": {
+  "harb": {
+   "id": "harbour66",
+   "kind": "harbour",
+   "x": 14229.2,
+   "z": 22432.9,
+   "y": 0,
+   "size": 136,
+   "river": "river0",
+   "province": "sunlit-coast",
+   "about": "a basin 136 m across at a river mouth",
+   "name": "Applehollow Haven"
+  },
+  "sea": {
+   "a": 2.356194490192345,
+   "g": -4.977097918738768
+  },
+  "face": {
+   "x": 29360.35795764428,
+   "z": 114.27528211886661,
+   "y": 2314.630115644687,
+   "nx": 0.35657434545416,
+   "nz": 0.9342669512317865,
+   "slope": 2.13,
+   "summit": "summit9"
+  }
+ },
+ "reportPayload": {
+  "kind": "bug",
+  "text": "(preview)",
+  "page": "realmkit",
+  "at": "2026-12-11T19:44:02.073Z",
+  "state": {
+   "seed": 1,
+   "size": 32768,
+   "region": null,
+   "mountains": null,
+   "view": "fly",
+   "camera": {
+    "at": [
+     14229.2,
+     260,
+     22732.9
+    ],
+    "look": [
+     0,
+     -0.655,
+     -0.756
+    ]
+   },
+   "walker": null,
+   "ground": -3.75,
+   "drive": null,
+   "quality": "medium",
+   "url": "/realmkit/?seed=1&time=15&day=0&clock=0&wx=clear&fauna=0"
+  },
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "size": [
+   1366,
+   860
+  ],
+  "build": "realmkit"
+ },
+ "reportOpen": true
+}

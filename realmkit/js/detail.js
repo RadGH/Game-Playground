@@ -7,7 +7,8 @@
 //     mask  Uint8 cells² × 4   per lattice point: how much grows (0..255), how dry, which plant mix (COVER_MIXES row), 0
 //     items Float32 × ITEM     rocks, stones, pebbles and small props: x, y, z, turn, scale, normal xyz, kind, look,
 //                              stone, moss, snow, tone rgb (PROP_KINDS / STONES indices; stone −1 = its own colours)
-//     cols  Float32 × 3        the solid ones' circles at body height (x, z, r): the walker steps round them
+//     cols  Float32 × 4        the solid ones' circles (x, z, r, top): r = the drawn rock between the ground and RIDE_H
+//                              above it (R5), top = how high it stands there (vehicles roll over low ones)
 //   }
 //
 // What grows comes from the Biome Kit: each biome's grass numbers (density, dry) and its ground-cover plant mix
@@ -24,6 +25,17 @@ import { loadJSON, PROVINCES } from './provinces.js';
 import { BRAID_WATER } from './surface.js';
 
 const OWN = (await loadJSON(new URL('../data/biomes.json', import.meta.url))).biomes;
+// R5 (owner 2026-12-11: "some rocks have much bigger collision than it seems"): each solid look's drawn reach band by
+// band (tools/measure-rockfit.mjs), so a collider is the part that shows above the ground, not the widest bulge of a
+// boulder sunk half into a slope
+const FIT_DATA = await loadJSON(new URL('../data/rockfit.json', import.meta.url));
+// 3 bytes a cell (tools/measure-rockfit.mjs): reach in unit steps, across the slice, up the band (0..255), kept as bytes
+const unpack = b64 => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+const FIT_UNIT = FIT_DATA.unit;
+/** kind → [look][lod] → { y0, dy, nb, ns, cols, r: Uint8Array } */
+const FIT = Object.fromEntries(Object.entries(FIT_DATA.kinds).map(([k, looks]) => [k, looks.map(lods => lods.map(f => ({ ...f, r: unpack(f.r) })))]));
+/** How high above the ground a collider looks for rock (body / bumper height), metres. */
+export const RIDE_H = 1.2;
 
 export const DETAIL_TILE = 64;
 export const ITEM = 16;
@@ -63,7 +75,44 @@ export const biomeGrass = id => Math.min(1, (grassFor(id).density || 0) * coverF
 /** How much grows at a point (0..1). */
 export const growth = (so, h, steep) => groundShare(so, h, steep) * biomeGrass(so.biome);
 
-export function detailTile(realm, tx, tz, { step = 2, low = false } = {}) {
+/**
+ * R5: the colliders of one placed solid prop as drawn — for each Biome Kit col, every measured bit of its surface
+ * (height band × direction, data/rockfit.json) is put where the instance draws it (turn, scale, tilt to the ground
+ * for slope-laid ones, sunk to s.y), and the post is as wide as the bits between the ground right under them and
+ * RIDE_H above; top = the highest bit above the ground under it. A col with nothing showing gets no post.
+ * Pushes x, z, r, top into `out`.
+ */
+export function fitCols(Fit, x, y, z, c, s, sc, normal, ground, out) {
+  const nc = Fit.cols.length, B = Fit.nb, S = Fit.ns;
+  // the tilt (up → normal, Rodrigues) as the instance matrix applies it after the turn
+  let kx = 0, kz = 0, sinT = 0, cosT = 1;
+  if (normal) { const ax = normal[2], az = -normal[0]; sinT = Math.hypot(ax, az); cosT = normal[1]; if (sinT > 1e-6) { kx = ax / sinT; kz = az / sinT; } else sinT = 0; }
+  const W = [0, 0, 0];
+  const place = (mx, my, mz) => {
+    let px = (mx * c + mz * s) * sc, py = my * sc, pz = (-mx * s + mz * c) * sc;
+    if (sinT) { const dot = kx * px + kz * pz, cx = -kz * py, cy = kz * px - kx * pz, cz = kx * py; px = px * cosT + cx * sinT + kx * dot * (1 - cosT); py = py * cosT + cy * sinT; pz = pz * cosT + cz * sinT + kz * dot * (1 - cosT); }
+    W[0] = x + px; W[1] = y + py; W[2] = z + pz;
+  };
+  for (let q = 0; q < nc; q++) {
+    const [cx0, cz0] = Fit.cols[q];
+    place(cx0, 0, cz0); const px = W[0], pz = W[2];
+    // from just under the ground line (half a band deeper: the stored point of a cell may sit a little below where the
+    // rock meets the ground) to RIDE_H above it
+    let rr = 0, top = -Infinity; const low = -0.05 - 0.5 * Fit.dy * sc;
+    for (let k = 0; k < B; k++) for (let t = 0; t < S; t++) {
+      const o = ((k * nc + q) * S + t) * 3, r = Fit.r[o] * FIT_UNIT; if (!r) continue;
+      // the measured point itself: its direction and height inside the cell
+      const a = (t + Fit.r[o + 1] / 255) / S * 6.283185307, my = Fit.y0 + (k + Fit.r[o + 2] / 255) * Fit.dy;
+      place(cx0 + Math.cos(a) * r, my, cz0 + Math.sin(a) * r);
+      const above = W[1] - ground(W[0], W[2]);
+      if (above >= low && above <= RIDE_H) rr = Math.max(rr, Math.hypot(W[0] - px, W[2] - pz));
+      if (above > top) top = above;
+    }
+    if (rr > 0 && top > 0.05) out.push(px, pz, rr, top);           // nothing showing: no post
+  }
+}
+
+export function detailTile(realm, tx, tz, { step = 2, low = false, lod = low ? 2 : 1 } = {}) {
   const C = Math.round(DETAIL_TILE / step), M = Math.ceil(8 / step), G = C + 2 * M + 1, wave = step * 2;
   const hs = Float32Array.from(latticeHeights(realm, tx - M * step, tz - M * step, step, G, G));      // the drawn lattice (prefiltered on steps)
   const at = (i, j) => hs[Math.max(0, Math.min(G - 1, j)) * G + Math.max(0, Math.min(G - 1, i))];
@@ -147,8 +196,9 @@ export function detailTile(realm, tx, tz, { step = 2, low = false } = {}) {
     items.push(x, s.y, z, rot, F.scale, s.normal[0], s.normal[1], s.normal[2], KIND_IX[kind], lk, stone, mo, sn, rgb[0], rgb[1], rgb[2]);
     if (P.solid) {
       solids.push([x, z, F.reach * 0.85]);
-      const c = Math.cos(rot), sn2 = Math.sin(rot);
-      for (const [lx, lz, lr] of F.cols) cols.push(x + lx * c + lz * sn2, z - lx * sn2 + lz * c, lr);
+      const c = Math.cos(rot), sn2 = Math.sin(rot), Fit = FIT[kind]?.[lk]?.[lod];   // the shape this tier draws
+      if (!Fit) for (const [lx, lz, lr] of F.cols) cols.push(x + lx * c + lz * sn2, z - lx * sn2 + lz * c, lr, F.height);
+      else fitCols(Fit, x, s.y, z, c, sn2, F.scale, P.align !== 'upright' ? s.normal : null, ground, cols);
     }
     if (fit) counts.fit++; else if (P.group === 'rocks') counts.rocks++; else counts.props++;
     return true;

@@ -207,7 +207,7 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
   let inflight = 0, dirty = false, frame = 0, lastX = 1e9, lastZ = 1e9, wasOn = false;
   function ask(i, j, key) {
     inflight++; tiles.set(key, 'pending');
-    pool.call({ op: 'detail', tx: i * DETAIL_TILE, tz: j * DETAIL_TILE, step: T.step, low: quality === 'low' }).then(m => {
+    pool.call({ op: 'detail', tx: i * DETAIL_TILE, tz: j * DETAIL_TILE, step: T.step, low: quality === 'low', lod: T.lod }).then(m => {
       inflight--;
       const Tl = { x: i * DETAIL_TILE, z: j * DETAIL_TILE, h: m.h, mask: m.mask, items: m.items, cols: m.cols };
       tiles.set(key, Tl); dirty = true;
@@ -254,12 +254,14 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     stats.tiles = tiles.size; stats.pending = inflight;
     stats.items = 0; for (const Tl of tiles.values()) if (Tl !== 'pending') stats.items += Tl.items.length / ITEM;
   }
+  /** The solid rocks near a point that are DRAWN now → [[x, z, r, top]] (R5: no posts while the rocks are hidden). */
   function colliders(x, z, r = 2) {
+    if (!wasOn) return [];
     const out = [], i0 = Math.floor((x - r - 4) / DETAIL_TILE), i1 = Math.floor((x + r + 4) / DETAIL_TILE), j0 = Math.floor((z - r - 4) / DETAIL_TILE), j1 = Math.floor((z + r + 4) / DETAIL_TILE);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const Tl = tiles.get(i + ':' + j); if (!Tl || Tl === 'pending') continue;
       const a = Tl.cols;
-      for (let o = 0; o < a.length; o += 3) if (Math.hypot(a[o] - x, a[o + 1] - z) < r + a[o + 2]) out.push([a[o], a[o + 1], a[o + 2]]);
+      for (let o = 0; o < a.length; o += 4) if (Math.hypot(a[o] - x, a[o + 1] - z) < r + a[o + 2]) out.push([a[o], a[o + 1], a[o + 2], a[o + 3]]);
     }
     return out;
   }

@@ -100,6 +100,11 @@ export function createSurface(realm) {
     if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 30)) { water0 = Math.max(water0, lk.level); if (lk.level > still) { still = lk.level; stillStyle = stillIndex(lk.style); seaT = -1; } }
     // a braided river spreads over most of its gravel bed: the bars stand out of it as islands
     if (nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * BRAID_WATER : nr.w + 1)) water0 = Math.max(water0, nr.s);
+    // R5: a river come down to sea level (a harbour basin at its mouth, js/water.js) IS the sea there: the still water
+    // draws it, so its shore is the ground's own contour and the river's ribbon hands over under it. Calm (no swell).
+    let calm = 0;
+    if (nr && nr.seg >= 0 && nr.wet && nr.s < 0.01 && nr.d < nr.w + 14 && h < 0.5 && still < 0) { water0 = Math.max(water0, 0); still = 0; seaT = seaTemp(x, z); stillStyle = seaT < 0.3 ? 1 : seaT > 0.8 ? 2 : 0; calm = 1; }
+    else if (still === 0 && nr && nr.seg >= 0 && nr.wet && nr.s < 0.01 && nr.d < nr.w + 40) calm = 1 - smooth(nr.w + 14, nr.w + 40, nr.d);
     for (const oa of water.oases) if (Math.abs(x - oa.x) < oa.r * 1.8 && Math.abs(z - oa.z) < oa.r * 1.8 && oasisShore(oa, x, z) < 0) { water0 = Math.max(water0, oa.level); if (oa.level > still) { still = oa.level; stillStyle = stillIndex('tropical_lagoon'); seaT = -1; } }
     for (let k = 0; k < P.n; k++) {
       const pv = PROVINCES[P.prov[k]], pk = P.w[k];
@@ -178,8 +183,8 @@ export function createSurface(realm) {
     out.water = water0;
     // W2: the still water alone (sea, lakes, oasis pools) and its style — what the ground pieces draw as water; rivers
     // are ribbons (js/water3d.js). out.water (any water) stays what the walker and the vehicles feel.
-    out.still = still; out.stillStyle = stillStyle; out.seaT = seaT;     // S7: the sea's warmth here (its colours blend by it; -1 not sea)
+    out.still = still; out.stillStyle = stillStyle; out.seaT = seaT; out.calm = calm;     // R5 calm: a harbour basin has no swell; S7: the sea's warmth here (its colours blend by it; -1 not sea)
     return out;
   };
 }
-export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, still: -1e4, stillStyle: 0, seaT: -1, biome: '', prov: '', trees: 0, road: 1e9, trail: 1e9, town: 0, bare: 0 });
+export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, still: -1e4, stillStyle: 0, seaT: -1, calm: 0, biome: '', prov: '', trees: 0, road: 1e9, trail: 1e9, town: 0, bare: 0 });

@@ -1,0 +1,59 @@
+{
+ "seed": 1,
+ "phone": false,
+ "spots": {
+  "harbour-high": {
+   "cam": [
+    14314,
+    170,
+    22348
+   ]
+  },
+  "rock-mid": {
+   "d": 260,
+   "cam": [
+    29453,
+    2355,
+    357
+   ]
+  }
+ },
+ "frames": {
+  "harbour-high": {
+   "median": 10.3,
+   "p90": 12.2
+  },
+  "rock-mid": {
+   "median": 9.5,
+   "p90": 11
+  }
+ },
+ "errors": [],
+ "places": {
+  "harb": {
+   "id": "harbour66",
+   "kind": "harbour",
+   "x": 14229.2,
+   "z": 22432.9,
+   "y": 0,
+   "size": 136,
+   "river": "river0",
+   "province": "sunlit-coast",
+   "about": "a basin 136 m across at a river mouth",
+   "name": "Applehollow Haven"
+  },
+  "sea": {
+   "a": 2.356194490192345,
+   "g": -4.977097918738768
+  },
+  "face": {
+   "x": 29360.35795764428,
+   "z": 114.27528211886661,
+   "y": 2314.630115644687,
+   "nx": 0.35657434545416,
+   "nz": 0.9342669512317865,
+   "slope": 2.13,
+   "summit": "summit9"
+  }
+ }
+}

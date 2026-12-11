@@ -1,0 +1,120 @@
+{
+ "seed": 1,
+ "phone": true,
+ "spots": {
+  "harbour-high": {
+   "cam": [
+    14312,
+    170,
+    22347
+   ]
+  },
+  "harbour-boat": {
+   "water": 0.29091082388932815,
+   "cam": [
+    14291,
+    3,
+    22368
+   ]
+  },
+  "rock-near": {
+   "d": 45,
+   "cam": [
+    29404,
+    2363,
+    103
+   ]
+  },
+  "rock-mid": {
+   "d": 260,
+   "cam": [
+    29612,
+    2397,
+    50
+   ]
+  },
+  "rock-far": {
+   "d": 1200,
+   "cam": [
+    30524,
+    2517,
+    -180
+   ]
+  }
+ },
+ "frames": {
+  "harbour-high": {
+   "median": 10,
+   "p90": 11.4
+  },
+  "rock-mid": {
+   "median": 9.5,
+   "p90": 10.9
+  }
+ },
+ "errors": [],
+ "places": {
+  "harb": {
+   "id": "harbour62",
+   "kind": "harbour",
+   "x": 14227.4,
+   "z": 22431.7,
+   "y": 0,
+   "size": 136,
+   "river": "river0",
+   "province": "sunlit-coast",
+   "about": "a basin 136 m across at a river mouth",
+   "name": "Rainbury Haven"
+  },
+  "sea": {
+   "a": 2.356194490192345,
+   "g": -5.0272586069016025
+  },
+  "face": {
+   "x": 29360.35795764428,
+   "z": 114.27528211886661,
+   "y": 2356.9743702834853,
+   "nx": 0.9694294376878664,
+   "nz": -0.2453702617355805,
+   "slope": 1.15,
+   "summit": "summit9"
+  }
+ },
+ "reportPayload": {
+  "kind": "bug",
+  "text": "(preview)",
+  "page": "realmkit",
+  "at": "2026-12-11T19:24:11.892Z",
+  "state": {
+   "seed": 1,
+   "size": 32768,
+   "region": null,
+   "mountains": null,
+   "view": "fly",
+   "camera": {
+    "at": [
+     14227.4,
+     260,
+     22731.7
+    ],
+    "look": [
+     0,
+     -0.655,
+     -0.756
+    ]
+   },
+   "walker": null,
+   "ground": -3.83,
+   "drive": null,
+   "quality": "low",
+   "url": "/realmkit/?seed=1&time=15&day=0&clock=0&wx=clear&fauna=0"
+  },
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "size": [
+   390,
+   844
+  ],
+  "build": "realmkit"
+ },
+ "reportOpen": true
+}

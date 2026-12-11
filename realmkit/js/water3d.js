@@ -297,6 +297,8 @@ export function buildRibbons(realm, { lookOf, stillAt, stillLook = null, rowsPer
       for (const r of R) {
         const s = stillAt(r.x, r.z);
         r.sunk = s > -9999 && r.y < s + 0.3 ? s : null;
+        // R5: a sea river at sea level is a harbour basin — the sea draws it (js/surface.js), the ribbon goes under
+        if (r.sunk === null && rv.end === 'sea' && r.y < 0.01) r.sunk = 0;
       }
       // (as far as the still water goes, up to half the river's width + 12 m)
       const ext = (r, sgn) => {
@@ -337,8 +339,10 @@ export function buildRibbons(realm, { lookOf, stillAt, stillLook = null, rowsPer
         const position = new Float32Array(nv * 3), rib = new Float32Array(nv * 4), shallow = new Float32Array(nv * 3), deep = new Float32Array(nv * 3), info = new Float32Array(nv * 4);
         part.forEach((r, k) => {
           const half = (r.v === 1 ? r.w * 0.5 * BRAID_WATER : r.w * 0.5) + 1;       // where the walker stops wading (surface.js)
-          const y = r.sunk !== null ? Math.min(r.y, r.sunk) - 0.4 : r.y;
-          const spd = (L.flow ?? 0.6) * (1 + Math.min(3, r.slope * 25));
+          // under still water: 0.4 m down — R5: a river already at that level (a harbour basin at sea level) only just
+          // under it (no dip showing where the sea's edge crosses the channel)
+          const y = r.sunk !== null ? Math.min(r.y, r.sunk) - (r.y - r.sunk < 0.05 ? 0.03 : 0.4) : r.y;
+          const spd = (L.flow ?? 0.6) * (1 + Math.min(3, r.slope * 25)) * (1 - 0.85 * r.mix);       // (R5: calming as it turns sea)
           ACROSS.forEach((f, c) => {
             const v = k * ACROSS.length + c, px = -r.tz, pz = r.tx;
             position[v * 3] = r.x + px * f * half; position[v * 3 + 1] = y; position[v * 3 + 2] = r.z + pz * f * half;
@@ -502,7 +506,7 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     g.setAttribute('aInfo', new THREE.BufferAttribute(P.info, 4));
     g.setIndex(new THREE.BufferAttribute(P.index, 1));
     g.computeBoundingBox(); g.boundingBox.min.y -= 2; g.boundingBox.max.y += 2; g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, rmat); m.name = 'river ' + P.river; m.renderOrder = 2; group.add(m);
+    const m = new THREE.Mesh(g, rmat); m.name = 'river ' + P.river; m.renderOrder = 3; group.add(m);      // R5: after the still water (2), so a river's stretch sunk under the sea fails the depth test instead of showing through it
     ribbonVerts += P.position.length / 3;
   }
   // waterfalls

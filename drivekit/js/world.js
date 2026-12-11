@@ -11,18 +11,26 @@
 //   w.step(dt)                                        one fixed step (Jolt collision steps: 1)
 //   w.dispose()
 export const LAYER_STATIC = 0, LAYER_MOVING = 1;
+/** R6: tree trunks (and rocks given as posts) — hit by vehicle bodies but NOT by the wheels' ground test, so a tyre
+ *  never climbs a trunk (the rover rode up a post nose-high and sat in the bark). LAYER_WHEEL is the wheels' test layer:
+ *  it sees the ground and test-track statics only. */
+export const LAYER_POST = 2, LAYER_WHEEL = 3;
 
 export function createWorld(J, { gravity = -9.81 } = {}) {
   const settings = new J.JoltSettings();
-  const objFilter = new J.ObjectLayerPairFilterTable(2);
+  const objFilter = new J.ObjectLayerPairFilterTable(4);
   objFilter.EnableCollision(LAYER_STATIC, LAYER_MOVING);
   objFilter.EnableCollision(LAYER_MOVING, LAYER_MOVING);
-  const bp = new J.BroadPhaseLayerInterfaceTable(2, 2);
+  objFilter.EnableCollision(LAYER_POST, LAYER_MOVING);
+  objFilter.EnableCollision(LAYER_WHEEL, LAYER_STATIC);
+  const bp = new J.BroadPhaseLayerInterfaceTable(4, 2);
   bp.MapObjectToBroadPhaseLayer(LAYER_STATIC, new J.BroadPhaseLayer(0));
   bp.MapObjectToBroadPhaseLayer(LAYER_MOVING, new J.BroadPhaseLayer(1));
+  bp.MapObjectToBroadPhaseLayer(LAYER_POST, new J.BroadPhaseLayer(0));
+  bp.MapObjectToBroadPhaseLayer(LAYER_WHEEL, new J.BroadPhaseLayer(1));
   settings.mObjectLayerPairFilter = objFilter;
   settings.mBroadPhaseLayerInterface = bp;
-  settings.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(bp, 2, objFilter, 2);
+  settings.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(bp, 2, objFilter, 4);
   settings.mMaxWorkerThreads = 0;
   const jolt = new J.JoltInterface(settings);
   J.destroy(settings);
@@ -51,11 +59,11 @@ export function createWorld(J, { gravity = -9.81 } = {}) {
       }
     },
     /** A static body from shape settings at a world position. */
-    addStatic(shapeSettings, at, q = [0, 0, 0, 1], { friction = 1, restitution = 0 } = {}) {
+    addStatic(shapeSettings, at, q = [0, 0, 0, 1], { friction = 1, restitution = 0, layer = LAYER_STATIC } = {}) {
       const shape = shapeSettings.Create().Get();
       const l = W.toLocal(at);
       const pos = new J.RVec3(l[0], l[1], l[2]), rot = new J.Quat(q[0], q[1], q[2], q[3]);
-      const cs = new J.BodyCreationSettings(shape, pos, rot, J.EMotionType_Static, LAYER_STATIC);
+      const cs = new J.BodyCreationSettings(shape, pos, rot, J.EMotionType_Static, layer);
       cs.mFriction = friction; cs.mRestitution = restitution;
       const body = bi.CreateBody(cs);
       J.destroy(cs); J.destroy(pos); J.destroy(rot); J.destroy(shapeSettings);

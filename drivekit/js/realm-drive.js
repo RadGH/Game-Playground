@@ -71,10 +71,12 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
     if (b.dataset.spawn) api.spawn(b.dataset.spawn); else if (b.dataset.tune != null) S.panel.toggle();
   });
   const MAX = 3;
-  /** The flattest dry spot for a 4 × 2.6 m footprint near (x, z), searching out to 40 m (nearest wins among the flat). */
-  function flatSpot(x, z, yaw) {
+  /** The flattest dry spot for a 4 × 2.6 m footprint near (x, z), searching out to 40 m (nearest wins among the flat).
+   *  R6: and clear of trunks, rocks and the other vehicles (a jeep used to appear round a tree and stay stuck in it). */
+  function flatSpot(x, z, yaw, model = 'jeep') {
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const rough = (px, pz) => {
+      if (drive.footClear(px, pz, yaw, model, 0.4)) return 99;
       if (realm.waterAt(px, pz) != null && realm.waterAt(px, pz) > realm.groundAt(px, pz) - 0.2) return 99;
       let lo = Infinity, hi = -Infinity;
       for (const [a, b] of [[0, 0], [1.4, 2.2], [-1.4, 2.2], [1.4, -2.2], [-1.4, -2.2]]) { const h = realm.groundAt(px + a * cy + b * sy, pz - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
@@ -98,7 +100,7 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
       if (drive.vehicles.length >= MAX) { const old = drive.vehicles.find(v => v.seats.list.every(s => s.who == null)); if (old) S.remove(old); }
       const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
       const yaw = Math.atan2(fz, -fx);      // forward = the walker's left, so its left (driver's) side faces the walker
-      const at = flatSpot(W.x + fx * 7, W.z + fz * 7, yaw);
+      const at = flatSpot(W.x + fx * 7, W.z + fz * 7, yaw, model);
       if (at.steep) S.say?.('Steep ground here: it may roll');
       const veh = S.spawn(model, [at.x, at.z], yaw);
       const m = S.views.get(veh).model;

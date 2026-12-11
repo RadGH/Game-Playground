@@ -1,5 +1,5 @@
 {
- "_doc": "Look-alike sets told apart by a recolour (P1d, 2026-12-03): Hooded pilgrim was blue and gold like the Wanderer, Ironjaw knight bright steel like the Tower banneret. Each entry recolours a set's finished paintings with tools/faction_tint.py recolours (anchors work as in data/faction-armour.json: the FIRST anchor of a target lands on it, the others keep their light / dark offset; propAnchors.<prop> replaces them for one prop) into new files <outfit>_<suffix> / props/<prop>_<suffix>.glb, and tools/set-recolour.mjs points the set at them (an item only this set wears is switched in place, keeping its id for the games; an item other sets share gets a copy <item>_<suffix>). The old paintings stay (before / after).",
+ "_doc": "Look-alike sets told apart by a recolour (P1d, 2026-12-03): Hooded pilgrim was blue and gold like the Wanderer, Ironjaw knight bright steel like the Tower banneret. Each entry recolours a set's finished paintings with tools/faction_tint.py recolours (anchors work as in data/faction-armour.json: the FIRST anchor of a target lands on it, the others keep their light / dark offset; propAnchors.<prop> replaces them for one prop) into new files <outfit>_<suffix> / props/<prop>_<suffix>.glb, and tools/set-recolour.mjs points the set at them (an item only this set wears is switched in place, keeping its id for the games; an item other sets share gets a copy <item>_<suffix>). The old paintings stay (before / after). S5b (2026-12-11, owner: the Stormvane helm and shoulders read black against its blue armour): `stormvane` recolours only its helm and pauldrons to the breastplate's storm-blue steel (ids kept); `stormvane_thunderhead` is a NEW set (`newSet`: tools/set-recolour.mjs builds it from the source set) — the old warm dark helm and pauldrons as painted, the body pieces, vambraces and cuffs recoloured to the same deep warm charcoal (a dark colour, never black).",
  "pilgrim": {
   "suffix": "wool",
   "note": "undyed grey-brown wool with muted green trim (was deep blue and gold, like the Wanderer)",
@@ -36,5 +36,52 @@
    { "rgb": [80, 57, 32], "to": "keep" }, { "rgb": [88, 67, 46], "to": "keep" }, { "rgb": [155, 129, 94], "to": "keep" },
    { "rgb": [52, 40, 31], "to": "keep" }, { "rgb": [3, 2, 1], "to": "keep" }
   ]
+ },
+ "stormvane": {
+  "suffix": "steel",
+  "note": "storm-blue steel like the breastplate (the helm and pauldrons were a warm dark grey that read black against it)",
+  "outfits": [],
+  "props": ["stormvane_head", "pauldrons_stormvane"],
+  "anchors": [
+   { "rgb": [74, 70, 67], "to": [65, 72, 78] }, { "rgb": [49, 46, 44], "to": [65, 72, 78] }, { "rgb": [112, 102, 93], "to": [65, 72, 78] }, { "rgb": [162, 149, 135], "to": [65, 72, 78] },
+   { "rgb": [223, 212, 197], "to": [65, 72, 78] }, { "rgb": [28, 107, 114], "to": "keep" }, { "rgb": [91, 62, 43], "to": "keep" }
+  ],
+  "propAnchors": {
+   "pauldrons_stormvane": [
+    { "rgb": [64, 56, 52], "to": [65, 72, 78] }, { "rgb": [90, 80, 74], "to": [65, 72, 78] }, { "rgb": [120, 108, 101], "to": [65, 72, 78] }, { "rgb": [159, 145, 135], "to": [65, 72, 78] },
+    { "rgb": [198, 186, 178], "to": [65, 72, 78] }, { "rgb": [239, 230, 222], "to": [65, 72, 78] }, { "rgb": [35, 38, 36], "to": "keep" }
+   ]
+  }
+ },
+ "stormvane_thunderhead": {
+  "newSet": { "from": "stormvane", "name": "Stormvane Thunderhead (plate)", "colours": "deep warm charcoal, storm teal, silver" },
+  "suffix": "thunderhead",
+  "note": "deep warm charcoal to match the dark Stormvane helm and pauldrons",
+  "outfits": ["stormvane"],
+  "props": ["bracers_stormvane", "glovecuff_stormvane", "bootcuff_stormvane", "belt_stormvane"],
+  "names": { "chest_stormvane_thunderhead": "Thunderhead Breastplate", "hands_stormvane_thunderhead": "Thunderhead Gauntlets", "legs_stormvane_thunderhead": "Thunderhead Legplates",
+   "feet_stormvane_thunderhead": "Thunderhead Sabatons", "bracers_stormvane_thunderhead": "Thunderhead Vambraces", "belt_stormvane_thunderhead": "Thunderhead War Belt", "stormvane_head_thunderhead": "Thunderhead Great Helm", "shoulders_stormvane_thunderhead": "Thunderhead Pauldrons" },
+  "anchors": [
+   { "rgb": [65, 72, 78], "to": [74, 70, 67] }, { "rgb": [43, 49, 53], "to": [74, 70, 67] }, { "rgb": [87, 94, 101], "to": [74, 70, 67] }, { "rgb": [117, 121, 126], "to": [74, 70, 67] },
+   { "rgb": [151, 151, 153], "to": "keep" }, { "rgb": [203, 201, 199], "to": "keep" }, { "rgb": [224, 146, 82], "to": "keep" }
+  ],
+  "propAnchors": {
+   "belt_stormvane": [
+    { "rgb": [108, 98, 89], "to": [74, 70, 67] }, { "rgb": [147, 141, 128], "to": [74, 70, 67] }, { "rgb": [57, 52, 42], "to": [74, 70, 67] }, { "rgb": [213, 205, 194], "to": [74, 70, 67] },
+    { "rgb": [169, 85, 20], "to": "keep" }, { "rgb": [116, 64, 30], "to": "keep" }, { "rgb": [32, 77, 75], "to": "keep" }
+   ],
+   "bracers_stormvane": [
+    { "rgb": [72, 84, 96], "to": [74, 70, 67] }, { "rgb": [35, 46, 48], "to": [74, 70, 67] }, { "rgb": [79, 81, 79], "to": [74, 70, 67] }, { "rgb": [126, 128, 125], "to": [74, 70, 67] },
+    { "rgb": [41, 70, 70], "to": "keep" }, { "rgb": [68, 100, 97], "to": "keep" }, { "rgb": [195, 192, 185], "to": "keep" }
+   ],
+   "glovecuff_stormvane": [
+    { "rgb": [70, 79, 86], "to": [74, 70, 67] }, { "rgb": [53, 61, 68], "to": [74, 70, 67] }, { "rgb": [31, 39, 45], "to": [74, 70, 67] }, { "rgb": [107, 121, 134], "to": [74, 70, 67] },
+    { "rgb": [13, 58, 61], "to": "keep" }, { "rgb": [158, 172, 182], "to": "keep" }, { "rgb": [223, 231, 235], "to": "keep" }
+   ],
+   "bootcuff_stormvane": [
+    { "rgb": [61, 69, 81], "to": [74, 70, 67] }, { "rgb": [51, 55, 63], "to": [74, 70, 67] }, { "rgb": [35, 38, 44], "to": [74, 70, 67] }, { "rgb": [75, 86, 101], "to": [74, 70, 67] },
+    { "rgb": [94, 106, 122], "to": [74, 70, 67] }, { "rgb": [120, 131, 146], "to": [74, 70, 67] }, { "rgb": [195, 199, 207], "to": "keep" }
+   ]
+  }
  }
 }

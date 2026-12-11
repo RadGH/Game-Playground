@@ -16,6 +16,23 @@ const R = J('data/set-recolours.json'), O = J('data/outfits.json'), P = J('data/
 let n = 0;
 for (const [sid, r] of Object.entries(R)) {
   if (sid.startsWith('_')) continue;
+  // S5b (2026-12-11): newSet = a NEW set made from another (a named colour variant): { from, name, … set fields } — its
+  // items start as the source set's, in their ORIGINAL looks (a piece the source set had recoloured in place goes back to
+  // its painting / props as a copy <item>_<suffix>); then the recolour below copies every recoloured piece (shared with
+  // the source set). The source set's own entry (earlier in the file) is left as it is.
+  if (r.newSet) {
+    const from = I.sets[r.newSet.from]; if (!from) throw new Error('no set ' + r.newSet.from);
+    const { from: _f, ...fields } = r.newSet;
+    I.sets[sid] = { ...JSON.parse(JSON.stringify(from)), ...fields, recolourOf: r.newSet.from };
+    if (!('pilot' in fields)) delete I.sets[sid].pilot;   // not one of the designed pilot sets: a colour variant of one
+    delete I.sets[sid].before;
+    I.sets[sid].items = from.items.map(id => {
+      const it = I.items[id]; if (!it?.recolouredFrom || r.props.some(pp => [].concat(it.recolouredFrom.attach || []).includes(pp))) return id;
+      const nid = `${id}_${r.suffix}`; const { recolouredFrom, ...rest } = it;
+      I.items[nid] = { ...rest, ...recolouredFrom, name: r.names?.[nid] || `${it.name} (${r.suffix})`, reskinOf: id };
+      return nid;
+    });
+  }
   const set = I.sets[sid]; if (!set) throw new Error('no set ' + sid);
   const sfx = r.suffix, copies = r.copyItems || {};
   for (const o of r.outfits) O.outfits[`${o}_${sfx}`] = { name: `${O.outfits[o].name} — ${r.note.split(' (')[0]}`, all: O.outfits[o].all, reskinOf: o };
@@ -40,7 +57,7 @@ for (const [sid, r] of Object.entries(R)) {
     n++;
     if (copies[id0] || sharedBy(id0)) {
       const nid = copies[id0] || `${id0}_${sfx}`;
-      I.items[nid] = { ...ni, name: r.names?.[att[0]] || `${src.name} (${sfx})`, reskinOf: id0 };
+      I.items[nid] = { ...ni, name: r.names?.[nid] || r.names?.[att[0]] || `${src.name} (${sfx})`, reskinOf: id0 };
       return nid;
     }
     const from = {}; if (paintMine) from.paint = src.paint; if (attachMine) from.attach = src.attach;

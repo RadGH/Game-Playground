@@ -215,6 +215,32 @@ function collide(v, C) {
     const k = i * 3;
     for (let j = 0; j < list.length; j++) {
       const c = list[j]; let cx, cy, cz;
+      if (c.slab) {   // S5: back gear seated OVER the cape straps it down: a point under the gear's footprint (seen from the
+        // body, slice by slice, a little wider) that is not on the body's side of its underside by m — inside it or in its shadow behind it,
+        // within reach — goes back to the body's side of it, along the body's forward (c.strap)
+        const u = c.strap, d = c.d, dx = p[k] - c.a[0], dy = p[k + 1] - c.a[1], dz = p[k + 2] - c.a[2];
+        const t = dx * d[0] + dy * d[1] + dz * d[2], w = c.wide; if (t < -w || t > c.L + w) continue;
+        const B = c.bins, nb = B.length, b = B[t <= 0 ? 0 : t >= c.L ? nb - 1 : Math.floor(t / c.L * nb)], sc = c.sc;   // the gear's slice here (js/worn-fit.js fitSlab)
+        const dn = dx * u[0] + dy * u[1] + dz * u[2], want = b.T * sc + c.m;
+        if (c.solid) {   // a solid slab: a point inside it goes back out on the side it came from (its last step's side)
+          const out = -(b.O * sc + c.m); if (dn >= want || dn <= out) continue;
+          const pn = (q[k] - c.a[0]) * u[0] + (q[k + 1] - c.a[1]) * u[1] + (q[k + 2] - c.a[2]) * u[2];
+          const sd0 = dx * c.side[0] + dy * c.side[1] + dz * c.side[2]; if (sd0 < b.lo * sc - c.wide || sd0 > b.hi * sc + c.wide) continue;
+          const mv = (pn > (want + out) / 2 ? want : out) - dn; p[k] += u[0] * mv; p[k + 1] += u[1] * mv; p[k + 2] += u[2] * mv;
+          if (fr) { const kk = 1 - fr; q[k] = p[k] - (p[k] - q[k]) * kk; q[k + 1] = p[k + 1] - (p[k + 1] - q[k + 1]) * kk; q[k + 2] = p[k + 2] - (p[k + 2] - q[k + 2]) * kk; }
+          continue;
+        }
+        if (dn >= c.under || dn < -c.reach) continue;   // under: only past the gear's middle (squeezed between it and the back it stays: pulled down to its underside it went into the back)
+        if (c.top) {   // between two planes square to the spine: below the neck (pulled in there the cape went into the hair) and
+          // above the hips (there the legs swing back into the sheet: held, it went into them)
+          const h = (p[k] - c.top[0]) * c.top[3] + (p[k + 1] - c.top[1]) * c.top[4] + (p[k + 2] - c.top[2]) * c.top[5];
+          if (h > 0 || h < -c.top[6]) continue;
+        }
+        const sd = dx * c.side[0] + dy * c.side[1] + dz * c.side[2]; if (sd < b.lo * sc - w || sd > b.hi * sc + w) continue;
+        const mv = Math.min(want - dn, c.step || 1); p[k] += u[0] * mv;   // step: at most this far a step (a sheet far out behind is reeled in, never thrown through the body) p[k + 1] += u[1] * mv; p[k + 2] += u[2] * mv;
+        if (fr) { const kk = 1 - fr; q[k] = p[k] - (p[k] - q[k]) * kk; q[k + 1] = p[k + 1] - (p[k + 1] - q[k + 1]) * kk; q[k + 2] = p[k + 2] - (p[k + 2] - q[k + 2]) * kk; }
+        continue;
+      }
       if (v.noNeck && v.noNeck[i] && ((!c.src && !c.o18) || c.src?.bone === 'neck_01')) continue;   // O15: a beard strand hangs from the chin, by the neck
       if (c.b) {   // capsule: nearest point on the segment
         const ax = c.a[0], ay = c.a[1], az = c.a[2], bx = c.b[0] - ax, by = c.b[1] - ay, bz = c.b[2] - az;
@@ -548,6 +574,7 @@ export function createCloth({ holder, bodyMesh, bones, opts = {}, detail = 'low'
   const all = { list: [] };
   // O19: worn gear under the cloth (extra colliders with `lift`) lifts the rest targets; with any, the neck is a ceiling
   const liftL = new Float32Array(C * R * 3), lifters = [], ceil = new Float32Array(7);
+  let lastC = null;   // S5: the colliders of the last update (hang())
   const liftPrev = []; let liftSig = '', lifted = 0, liftRR = 0, liftOwners = [], liftTick = phaseN;
   const upA = [0, 0, 0], upW = () => { _o.copy(down).transformDirection(holder.matrixWorld).negate(); upA[0] = _o.x; upA[1] = _o.y; upA[2] = _o.z; return upA; };   // the holder's up, world
   const liftRaw = new Float32Array(C * R * 3), liftN = new Float32Array(C * R * 3), liftRows = O19_CLOTH.pinOnly ? o.pinRows : Math.min(R, Math.ceil(R * 0.45) + o.pinRows);   // the rows a guard can reach (pinOnly: only the sewn-on rows)
@@ -579,11 +606,28 @@ export function createCloth({ holder, bodyMesh, bones, opts = {}, detail = 'low'
         V.ceil = O19_CLOTH.ceil && !globalThis.__o19NoCeil ? ceil : null;
       } else V.ceil = null;
       let C_ = cols;
-      if (extra?.length) { all.list.length = 0; for (const c of cols.list) all.list.push(c); for (const c of extra) all.list.push(c); C_ = all; }
+      if (extra?.length) { all.list.length = 0; for (const c of extra) if (c.slab) all.list.push(c); for (const c of cols.list) all.list.push(c); for (const c of extra) if (!c.slab) all.list.push(c); C_ = all; }   // S5: straps first, so the body's own colliders have the last word
       if (V.wind) { CLOTH_WIND.time = performance.now() / 1000; V.wind.set(windNow(CLOTH_WIND.time + phase)); }
-      V.step(dt, C_); write();
+      lastC = C_; V.step(dt, C_); write();
     },
     reset() { V.ready = false; },
+    /** S5: the sheet as it HANGS in this pose (rest targets held still, 240 heavily damped steps against the last frame's
+     *  colliders, without the straps, still air), world positions [x, y, z]…; the running cloth is left exactly as it was. Call
+     *  after update(); rest = true: in the rest pose the caller has just set (the seat does not depend on the moment it was
+     *  taken). Once per outfit (tabard.js seats back gear over it). */
+    hang(rest = false) {
+      if (!lastC && !rest) return null;
+      const keep = [V.p.slice(), V.q.slice(), V.t0.slice()], st = { ready: V.ready, acc: V.acc, sub: V.sub, lens: V.lens, damping: V.damping, drag: V.drag, wind: V.wind };
+      // rest: the skeleton was just put in its rest pose by the caller — the targets and the body's colliders are taken
+      // here and now (the gear's guard shapes were placed in the frame's pose: left out; their lift stays, in the holder's frame)
+      if (rest) { tgt(); cols.update(); if (lifted) addLift(V.t1, liftL, holder); }
+      const list = rest ? cols.list : lastC.list.filter(c => !c.slab);
+      // still air and heavy damping: the modelled sheet leans out (its hem ~55 cm behind the collar) and must fall to hang
+      V.drag = 0; V.wind = null; V.damping = 0.15; V.sub = 1;
+      V.reset({ list }, 240); const outP = V.p.slice();
+      V.p.set(keep[0]); V.q.set(keep[1]); V.t0.set(keep[2]); Object.assign(V, st);
+      return outP;
+    },
     dispose() { for (const m of meshes) { m.geometry.dispose(); if (m.userData.clothSrc) m.geometry = m.userData.clothSrc; } },
     detail, grid: [C, R], style: v2 ? 2 : 1,
   };

@@ -78,7 +78,7 @@ import { napeRoom, napeFrame, napeFlare, hemMargin, envelopeOf, drapeHem, crownR
 import { bootGeometry, coversToes } from './boot-toes.js';   // O11: boots and shoes smooth the body's toes into a boot toe
 import { beltSeat, seatHolder } from './waist-seat.js';
 import { throatMap, paintThroat } from './throat.js';   // O17: the worn collar carried up the throat (the neck is in the always-skin head box)
-import { fitShapes, placeShapes, stackOf, unstack, planStack, mayClash, pushOutMesh, o18Off, o19Off, O19_TUNE, exitAlong } from './worn-fit.js';   // O18: worn pieces as shapes the swinging layers keep out of; rigid stacking
+import { fitShapes, placeShapes, stackOf, unstack, planStack, mayClash, pushOutMesh, o18Off, o19Off, O19_TUNE, exitAlong, s5Off, S5_TUNE, rigidPointsWorld, fitSlab, SLAB_BINS } from './worn-fit.js';   // O18: worn pieces as shapes the swinging layers keep out of; rigid stacking
 import { createLod, lodOptions } from './lod.js';                 // P2: far-away people cost less         // O11: the belt sits on the painted waistline
 const DEG = Math.PI / 180;
 
@@ -854,6 +854,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     // colliders, as before O18 (a crowd paid ~5 µs a person a frame for shapes it barely used)
     const swings = !!layers.hair?._dyn?.() && lodDist <= 6;
     const capeOn = cloths.length && !o19Off() ? o19Cloth() : false;   // O19: the cape rides over the shoulder guards
+    if (cloths.length) s5Straps(o18.cloth);   // S5: back gear straps the cape down (every distance: the cloth runs wherever it does)
     if (!swings) { if (cloths.length && !capeOn) o18.cloth.push(...shoulderSpheres()); return o18; }
     const sh = shoulderSpheres(), gear = [], neck = [], cowl = [], pads = [];
     for (const slot of ['mainhand', 'offhand']) for (const h of attached[slot] || []) if (/^(spine|pelvis)/.test(h.parent?.name || '')) {
@@ -873,6 +874,150 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (swings) o18.hair.push(...pads, ...gear, ...neck, ...cowl);
     return o18;
   }
+  // S5 (2026-12-11, back gear over capes; WORKFLOW §2ak): a quiver or a weapon on the back was seated where it sits on a
+  // bare back, and the cape knew nothing of it — at rest it hung THROUGH the gear (every cloth rule tried in O18 / O19 then
+  // fought that: kept under the gear the cape was pressed into the back, kept over it the cape wrapped and stretched). The
+  // cause was the seat. Now, once per outfit (and when a weapon is sheathed or drawn), each piece is SEATED over the cape
+  // as it hangs: the sheet settled against the body in the skeleton's rest pose (js/cloth.js hang(); the same seat
+  // whatever the pose at that moment), its sewn-on top and a hood's rigid cowl count too; the piece is moved straight out
+  // from the back until its strip (js/worn-fit.js fitSlab: slice by slice, so a crossguard or a quiver's lean count where
+  // they are) clears all of them by seatM (at most seatMax). stowOne also lays flat pieces flat, keeps a long piece's low
+  // end above the hips and puts a crossbow on the back. The STRAP (the gear holding the cape down when it swings out,
+  // cloth.js collide `slab`) is a knob, off: it cut the whirl attack's crossings but pressed the cape into the body and
+  // the hair (WORKFLOW §2ak). Knobs S5_TUNE; window.__tabardS5Off = 1 = before.
+  const s5 = { ver: -1, pending: 0, fw: [0, 0, 1] };
+  const _s5a = new THREE.Vector3(), _s5b = new THREE.Vector3(), _s5m = new THREE.Matrix4(), _s5q = new THREE.Quaternion();
+  const backGear = () => { const l = []; for (const slot of ['mainhand', 'offhand']) for (const h of attached[slot] || []) if (/^(spine|pelvis)/.test(h.parent?.name || '')) l.push(h); return l; };
+  const capeCloth = () => cloths.find(c => (attached.back || []).includes(c.holder));
+  function s5Forward() { root.getWorldQuaternion(_s5q); _s5a.set(0, 0, 1).applyQuaternion(_s5q); s5.fw[0] = _s5a.x; s5.fw[1] = _s5a.y; s5.fw[2] = _s5a.z; return s5.fw; }
+  /** a holder's slab (fitted at its seat) placed in the world this frame, as a cloth.js strap collider */
+  function s5Place(h, sl, c) {
+    const M = h.matrixWorld, sc = M.getMaxScaleOnAxis();
+    _s5a.copy(sl.a).applyMatrix4(M); c.a[0] = _s5a.x; c.a[1] = _s5a.y; c.a[2] = _s5a.z;
+    _s5a.copy(sl.d).transformDirection(M); c.d[0] = _s5a.x; c.d[1] = _s5a.y; c.d[2] = _s5a.z;
+    _s5a.copy(sl.u).transformDirection(M); c.strap[0] = _s5a.x; c.strap[1] = _s5a.y; c.strap[2] = _s5a.z;
+    _s5a.copy(sl.side).transformDirection(M); c.side[0] = _s5a.x; c.side[1] = _s5a.y; c.side[2] = _s5a.z;
+    c.L = sl.L * sc; c.sc = sc; c.bins = sl.bins; c.r = 0;
+    c.under = S5_TUNE.under; c.step = S5_TUNE.step; c.solid = S5_TUNE.solid;
+    const nb = bones.neck_01, pb = bones.pelvis;
+    if (nb && pb) {   // the strap's band along the spine: from NECK below the neck down to HIP above the pelvis (pelvis → neck)
+      const e = nb.matrixWorld.elements, f = pb.matrixWorld.elements; let ux = e[12] - f[12], uy = e[13] - f[13], uz = e[14] - f[14]; const l = Math.hypot(ux, uy, uz) || 1; ux /= l; uy /= l; uz /= l;
+      const nk = S5_TUNE.neck ?? -1, hp = S5_TUNE.hip ?? -9;
+      c.top ||= [0, 0, 0, 0, 0, 0, 0]; c.top[0] = e[12] - ux * nk; c.top[1] = e[13] - uy * nk; c.top[2] = e[14] - uz * nk; c.top[3] = ux; c.top[4] = uy; c.top[5] = uz; c.top[6] = l - nk - hp;
+    } else c.top = null;
+    return c;
+  }
+  const slabCollider = () => ({ slab: true, a: [0, 0, 0], d: [0, 0, 0], strap: [0, 0, 0], side: [0, 0, 0], L: 0, sc: 1, bins: null, r: 0, m: S5_TUNE.m, wide: S5_TUNE.wide, reach: S5_TUNE.reach, o18: true });
+  /** per frame, before the cloth: notice a re-seated / new holder or a new outfit (measured after this frame's cloth), put
+   *  the straps on the cloth's colliders */
+  function s5Straps(out) {
+    const off = s5Off(), gear = backGear(), cape = !off && capeCloth();
+    for (const h of gear) {
+      const u = h.userData.s5;
+      if (!u || !h.matrix.equals(u.applied)) { h.userData.s5 = { base: h.matrix.clone(), applied: h.matrix.clone(), shift: 0, slab: null, c: slabCollider() }; s5.pending = 1; }
+    }
+    if (s5.ver !== o18.ver) { s5.ver = o18.ver; s5.pending = 1; }
+    if (!cape || !gear.length) {   // no cape (or S5 off): every piece back on its own seat
+      for (const h of gear) { const u = h.userData.s5; if (u.shift) { h.matrix.copy(u.base); u.applied.copy(u.base); u.shift = 0; h.updateWorldMatrix(false, true); } }
+      s5.pending = 0; return;
+    }
+    if (!S5_TUNE.strap) return;
+    for (const h of gear) { const u = h.userData.s5; if (u.slab) out.push(s5Place(h, u.slab, u.c)); }
+  }
+  /** after this frame's cloth: seat each piece of back gear over the cape as it hangs (once per outfit / re-seat) */
+  function s5Seat() {
+    if (!s5.pending) return;
+    s5.pending = 0;
+    const cape = capeCloth(), gear = backGear(); if (!cape || !gear.length) return;
+    // measured in a fixed pose (put back after), so the seat is the same whatever the pose at that moment
+    // (in the sweep, equipped at the end of an attack, the hang was measured with the spine twisted)
+    const sk = S5_TUNE.restPose ? bodyMesh?.skeleton : null, keep = sk ? sk.bones.map(b => [b.position.clone(), b.quaternion.clone(), b.scale.clone()]) : null;
+    if (sk) {   // S5 lead review: the rest (bind) pose hangs the cape straight off spread arms — not how it hangs in play
+      // (seated there, a quiver's foot stood 16 cm off the cape in idle). The reference pose is the idle clip's first
+      // moment on top of the rest pose: the same every time, and the pose the gear is seen in most.
+      sk.pose();
+      const ic = clipFor('idle');
+      if (ic) for (const tr of ic.tracks) {
+        const [bn, prop] = tr.name.split('.'), b = bones[bn]; if (!b || !(prop in b)) continue;
+        const r = tr.createInterpolant().evaluate(0);
+        if (prop === 'quaternion') b.quaternion.fromArray(r); else if (prop === 'position') b.position.fromArray(r);
+      }
+      const k = api.calm;   // and the same calm update() lays over the clip (the spine straightened, the head up)
+      if (k > 0) for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']) { const b = bones[n]; if (b) b.quaternion.slerp(_id, (n === 'Head' ? 0.5 : 0.35) * k); }
+      group.updateMatrixWorld(true);
+    }
+    try {
+      const hang = cape.cloth.hang?.(!!sk); if (!hang) { s5.pending = 1; return; }
+      s5SeatAll(cape, gear, Array.from(hang));
+    } finally {
+      if (sk) { sk.bones.forEach((b, i) => { b.position.copy(keep[i][0]); b.quaternion.copy(keep[i][1]); b.scale.copy(keep[i][2]); }); group.updateMatrixWorld(true); }
+    }
+  }
+  function s5SeatAll(cape, gear, pts) {
+    cape.holder.updateWorldMatrix(true, true); const cowlPts = rigidPointsWorld(cape.holder);   // a hood's cowl / a fur roll
+    const guardPts = []; for (const g of attached.shoulders || []) guardPts.push(...rigidPointsWorld(g));
+    const bodyPts = []; if (bodyMesh) { const P = bodyMesh.geometry.attributes.position; bodyMesh.updateMatrixWorld(true); for (let i = 0; i < P.count; i += 2) { bodyMesh.getVertexPosition(i, _s5a).applyMatrix4(bodyMesh.matrixWorld); bodyPts.push(_s5a.x, _s5a.y, _s5a.z); } }
+    const fw = s5Forward(), m = S5_TUNE.seatM;
+    for (const h of gear) {
+      const u = h.userData.s5; h.matrix.copy(u.base); h.updateWorldMatrix(true, true);
+      _s5m.copy(h.matrixWorld).invert(); _s5a.set(fw[0], fw[1], fw[2]).transformDirection(_s5m);
+      u.slab = fitSlab(h, _s5a); if (!u.slab) continue;
+      const c = s5Place(h, u.slab, u.c);
+      // S5b lead review (2026-12-11: "the gear floats a hand's width off the cape"): lifting the whole piece to clear the
+      // cape's furthest point left the rest of it in the air, and the sockets themselves lean a quiver's top out from the
+      // back. Now the piece is SEATED on what is under it, slice by slice: per slice, how far out (+) or in (-) it must move
+      // for its cape-facing side to lie seatM off the nearest surface under it (the hanging cape, a hood's cowl, or the back
+      // itself where no cape is), then a straight line along its length through those (least squares: a turn about its
+      // width + a move), raised only where a slice would go more than seatClip into what is under it. Shoulder guards are
+      // never gone into. Turn at most seatTurn; the move kept within -seatIn .. seatMax.
+      const per = new Array(SLAB_BINS).fill(-Infinity), hard = new Array(SLAB_BINS).fill(-Infinity), W = S5_TUNE.seatWin;
+      const ask = (P, into, guard, give = 0) => {
+        for (let i = 0; i < P.length; i += 3) {
+          const dx = P[i] - c.a[0], dy = P[i + 1] - c.a[1], dz = P[i + 2] - c.a[2];
+          const t = dx * c.d[0] + dy * c.d[1] + dz * c.d[2]; if (t < -0.01 || t > c.L + 0.01) continue;
+          const k = Math.min(SLAB_BINS - 1, Math.max(0, Math.floor(t / c.L * SLAB_BINS))), b = c.bins[k];
+          // the piece's core only (seatHalf either side of its middle): a greatsword's crossguard spans the cape's whole width and
+          // its thin tips would lift the sword onto the cape's outermost folds — the tips may dip into them instead
+          const sd = (dx * c.side[0] + dy * c.side[1] + dz * c.side[2]) / c.sc, mid = (b.lo + b.hi) / 2, hw = guard ? (b.hi - b.lo) / 2 + 0.02 : Math.min((b.hi - b.lo) / 2, S5_TUNE.seatHalf);   // a guard: the piece's whole width and a little more
+          if (sd < mid - hw - 0.01 || sd > mid + hw + 0.01) continue;
+          const dn = dx * c.strap[0] + dy * c.strap[1] + dz * c.strap[2], nd = b.T * c.sc + m - dn;   // + = must move out by this
+          if (nd < -W || nd > S5_TUNE.seatReach) continue;   // far toward the body: not under it; far behind: flying
+          into[k] = Math.max(into[k], nd - give); if (guard) hard[k] = Math.max(hard[k], nd - give);
+        }
+      };
+      if (S5_TUNE.seat) { ask(pts, per, false); ask(cowlPts, per, false, S5_TUNE.cowlGive); ask(bodyPts, per, false); ask(guardPts, per, true, -S5_TUNE.guardM); }   // guardM: room over a shoulder guard (the arm moves it)   // cowlGive: a lowered hood's flap may lie over the gear's end (lifted clear of it, a quiver floated 10 cm off the cape below the flap; tucked under it, its fur rim shows through the hood)
+      let n0 = 0, n1 = 0; u.per = per.map(v => v > -Infinity ? Math.round(v * 1000) : null);   // (tests: what each slice asked, mm)
+      const ks = per.map((v, k) => v > -Infinity ? k : -1).filter(k => k >= 0);
+      if (ks.length) {
+        const sv = k => (k + 0.5) / SLAB_BINS;
+        const hardOk = (a0, b0) => { let up = 0; for (let k = 0; k < SLAB_BINS; k++) if (hard[k] > -Infinity) up = Math.max(up, hard[k] - (a0 + b0 * sv(k))); return up; };
+        if (S5_TUNE.seatFit && ks.length > 1) {   // the line that lies ON what is under it: for each turn (slope b), the lowest
+          // start a that no slice goes more than seatClip into, then the one with the least gap left along the piece
+          const lim = Math.tan(S5_TUNE.seatTurn * Math.PI / 180) * c.L; let best = Infinity;
+          for (let j = 0; j <= 60; j++) {
+            const b0 = -lim + 2 * lim * j / 60; let a0 = -Infinity; for (const k of ks) a0 = Math.max(a0, per[k] - S5_TUNE.seatClip - b0 * sv(k));
+            a0 += hardOk(a0, b0); let cost = 0; for (const k of ks) cost += a0 + b0 * sv(k) - per[k];
+            if (cost < best) { best = cost; n0 = a0; n1 = a0 + b0; }
+          }
+        } else { n0 = n1 = Math.max(...ks.map(k => per[k])) - S5_TUNE.seatClip; const up = hardOk(n0, 0); n0 += up; n1 += up; }
+        n0 = Math.max(-S5_TUNE.seatIn, Math.min(S5_TUNE.seatMax, n0)); n1 = Math.max(-S5_TUNE.seatIn, Math.min(S5_TUNE.seatMax, n1));
+      }
+      const need = Math.max(Math.abs(n0), Math.abs(n1)); u.ends = [+n0.toFixed(3), +n1.toFixed(3)];   // (tests: the seat at the gear's start / end, m)
+      if (need > 0.001) {   // out from the back by n0 at the start, n1 at the end (a turn about the gear's start, then a move), in world, then in the bone's frame
+        const out = _s5b.set(-fw[0], -fw[1], -fw[2]), d = new THREE.Vector3(...c.d), pv = new THREE.Vector3(...c.a);
+        const ax = new THREE.Vector3().crossVectors(d, out); const al = ax.length();
+        const M = new THREE.Matrix4().makeTranslation(out.x * n0, out.y * n0, out.z * n0);
+        if (al > 1e-6 && Math.abs(n1 - n0) > 1e-4) {
+          const th = Math.atan2(n1 - n0, c.L);
+          M.multiply(new THREE.Matrix4().makeTranslation(pv.x, pv.y, pv.z)).multiply(new THREE.Matrix4().makeRotationAxis(ax.divideScalar(al), th)).multiply(new THREE.Matrix4().makeTranslation(-pv.x, -pv.y, -pv.z));
+        }
+        h.matrix.copy(h.parent.matrixWorld).invert().multiply(M).multiply(h.matrixWorld);
+      }
+      u.applied.copy(h.matrix); u.shift = need;
+      h.updateWorldMatrix(false, true);
+    }
+  }
+
   // O19 (cape cloth, 2026-12-08; WORKFLOW §2ai): a cape / cloak / mantle rides OVER the shoulder guards. Each guard =
   // `guardK` spheres round its shell (a long cape: 95th percentile + 3.5 cm; a mantle: 85th + 2 cm) handed to the cloth as
   // `out` colliders — pushed out over the guard, never toward the body (`inner` = that shoulder's line: neck → clavicle →
@@ -1076,7 +1221,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   function stowOne(h, slot) {
     if (!h.userData.held) h.userData.held = { parent: h.parent, matrix: h.matrix.clone() };
     const it = D.items.items[worn[slot]] || {}, fi = it.fal ? D.fal.items[it.fal] : null;
-    const back = slot === 'mainhand' && (holdPole || it.hold === 'pole' || fi?.grip === 'palm_l');
+    // S5: a crossbow goes on the back too (at the hip it hung, stock down, to the knee: the legs swung a cape's hem through it)
+    const back = slot === 'mainhand' && (holdPole || it.hold === 'pole' || fi?.grip === 'palm_l' || (!s5Off() && weaponKind(worn[slot], it.name) === 'crossbow'));
     const bone = back ? (bones.spine_02 || bones.spine_01) : (bones.pelvis || bones.spine_01);
     if (!bone) return;
     group.updateMatrixWorld(true);
@@ -1089,7 +1235,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (back) {
       // O18: over a worn cape it sits further out (the combo sweep: a cape through a sheathed staff / sword / bow, and the
       // cape squeezed into the back between them)
-      const overCape = !o18Off() && display.showCape && !!worn.back ? 0.045 : 0;
+      const overCape = !o18Off() && s5Off() && display.showCape && !!worn.back ? 0.045 : 0;   // S5: measured instead (s5Seat)
       _sp.addScaledVector(fw, -0.17 - overCape).addScaledVector(left, 0.1).addScaledVector(up, -0.12);
       _sz.copy(up).addScaledVector(left, -0.55).normalize();               // grip low left, head over the right shoulder
     } else {
@@ -1099,6 +1245,29 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
     _sx.crossVectors(fw, _sz); if (_sx.lengthSq() < 1e-4) _sx.crossVectors(up, _sz); _sx.normalize().multiplyScalar(back ? -1 : 1);
     _sy.crossVectors(_sz, _sx).normalize();
+    // S5: a piece on the back lies FLAT on it — its wider cross direction along the back, not into the body (a crossbow's
+    // prod stood 30 cm into the back and out of it): measured once per holder in its own frame (x = along the back,
+    // y = into / out of it), turned a quarter about its length when it is deeper than wide
+    if (back && !s5Off()) {
+      if (h.userData.flatRoll == null) {
+        h.updateWorldMatrix(true, true); const inv = h.matrixWorld.clone().invert(), bb = new THREE.Box3();
+        h.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); } });
+        h.userData.flatRoll = !bb.isEmpty() && (bb.max.y - bb.min.y) > 1.3 * (bb.max.x - bb.min.x);
+        h.userData.backBox = bb.isEmpty() ? null : bb;   // holder frame, unscaled
+      }
+      if (h.userData.flatRoll) { _ss.copy(_sx); _sx.copy(_sy); _sy.copy(_ss).negate(); }
+      // ... and its low end stays above the hips: a staff, spear or bow held mid-shaft hung half its length down the back,
+      // to the knees, where the legs swing it into a cape's hem (and into the legs themselves). Slid up along its length
+      // until its lowest corner is at the pelvis.
+      const bb = h.userData.backBox, pv = bones.pelvis;
+      if (bb && pv) {
+        pv.getWorldPosition(_ss); const floor = _ss.dot(up) + S5_TUNE.backFloor;
+        let low = Infinity;
+        for (const z of [bb.min.z, bb.max.z]) low = Math.min(low, _sz.dot(up) * z * ws);   // its ends along its length (a crossguard's tips do not count)
+        const lowY = _sp.dot(up) + low, sy = _sz.dot(up);
+        if (lowY < floor && sy > 0.2) _sp.addScaledVector(_sz, (floor - lowY) / sy);
+      }
+    }
     _sm.makeBasis(_sx.multiplyScalar(ws), _sy.multiplyScalar(ws), _sz.clone().multiplyScalar(ws)).setPosition(_sp);
     bone.updateMatrixWorld(true);
     h.matrix.copy(bone.matrixWorld).invert().multiply(_sm);
@@ -1337,7 +1506,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);
       o18Shapes(); o18Stack(lodDist);
-      if (cloths.length) { const ex = o18Off() ? shoulderSpheres() : o18.cloth; for (const c of cloths) c.cloth.update(dt, ex, lodDist); }
+      if (cloths.length) { const ex = o18Off() ? shoulderSpheres() : o18.cloth; for (const c of cloths) c.cloth.update(dt, ex, lodDist); if (s5.pending) s5Seat(); }
       layers.hair?.update(dt, lodDist, o18.hair); layers.face?.update?.(dt);   // O16b: the hair swings fully only near the camera (hair.js SWING)
     },
     /** Cape cloth grid (F4 2026-12-03): 'high' (≈12×16: the player's own character) or 'low' (crowds); rebuilds worn capes. */

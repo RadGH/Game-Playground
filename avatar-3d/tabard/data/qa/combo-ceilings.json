@@ -1,10 +1,10 @@
 {
- "_doc": "tests/qa-combos.mjs (O18): per class, combos (both bodies, mix 160 + rigid) with a crossing over 3 mm, and counts of stretched / floating; a run may be at most 10 % (+3) over",
+ "_doc": "tests/qa-combos.mjs (O18): per class, combos (both bodies, mix 160 + rigid) with a crossing over 3 mm, and counts of stretched / floating; a run may be at most 10 % (+3) over; S5 (2026-12-11): back×backgear / backgear×shoulders / gearAtRest from the S5 run (back gear seated over the hanging cape)",
  "crossings": {
   "back×shoulders": 381,
   "back×hair": 124,
   "back×head": 371,
-  "back×backgear": 534,
+  "back×backgear": 558,
   "back×body": 649,
   "body×hair": 200,
   "back×beard": 62,
@@ -13,16 +13,18 @@
   "neck×shoulders": 129,
   "back×neck": 94,
   "hair×shoulders": 86,
-  "hair×neck": 72,
+  "hair×neck": 73,
   "head×neck": 102,
-  "backgear×shoulders": 15,
+  "backgear×shoulders": 9,
   "extra×shoulders": 11,
   "back×extra": 13,
   "extra×neck": 9,
   "beard×shoulders": 16,
-  "backgear×head": 5
+  "backgear×head": 5,
+  "backgear×hair": 1
  },
  "stretch": 361,
- "gapUp": 103,
- "extraGap": 68
+ "gapUp": 104,
+ "extraGap": 68,
+ "gearAtRest": 12
 }

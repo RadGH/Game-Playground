@@ -24,6 +24,16 @@ export const o19Off = () => !!globalThis.__tabardO19Off || o18Off();
  *  pushSpine: the dynamic push's "toward the body" measured from the spine (off: from the shoulder line — the spine
  *  version threw a mantle flap hanging under a guard's rim up over its top) */
 export const O19_TUNE = Object.assign({ guards: true, guardK: 2, guardPct: 0.85, guardM: 0.02, capePct: 0.95, capeM: 0.035, guardLift: 0.06, guardGrow: 0, liftSpine: true, liftMix: 0.3, liftUp: 0.35, pushSpine: false, liftMax: 0.07 }, globalThis.__o19Tune || {});   // __o19Tune: experiments (tests KNOBS)
+/** S5 (2026-12-11, back gear over capes): window.__tabardS5Off = 1 = before (O18 off turns it off too).
+ *  The gear is a SLAB (fitSlab): its footprint seen from the body (an axis in the back's plane, its length and half width)
+ *  and how deep it reaches toward the body — a capsule or k-means spheres round a flat sword or a crossbow were 25-30 cm
+ *  wide. A quiver or a weapon on the back is SEATED over the cape as it hangs (moved straight out from the back until its shape
+ *  clears the hanging sheet, its sewn-on top and a hood's cowl by seatM; at most seatMax), and then STRAPS the cape down:
+ *  the cloth under the gear and in its shadow behind it (seen from the body, up to reach) goes back under it, with a
+ *  margin m and a wider strip (wide) so the coarse sheet's neighbours come along; only a point past the gear's middle
+ *  (`under`, m toward the body) and below the plane `neck` m under the neck moves. Knobs: window.__s5Tune before load. */
+export const s5Off = () => !!globalThis.__tabardS5Off || o18Off();
+export const S5_TUNE = Object.assign({ seat: true, strap: false, seatM: 0.02, seatMax: 0.15, seatReach: 0.25, m: 0.012, wide: 0.02, reach: 0.35, under: 0, neck: 0.04, hip: 0, step: 1, backFloor: -0.25, restPose: true, tilt: false, seatFit: true, seatWin: 0.3, seatClip: 0.012, seatTurn: 25, seatIn: 0.2, cowlGive: 0, guardM: 0.04, seatHalf: 0.06 }, globalThis.__s5Tune || {});
 const cache = new WeakMap();
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
@@ -37,6 +47,32 @@ function pointsOf(holder) {
     for (let i = 0; i < pos.count; i += step) pts.push((base ? _v.fromArray(base, i * 3) : _v.fromBufferAttribute(pos, i)).applyMatrix4(rel).clone());   // a stacked copy: its base
   });
   return pts;
+}
+
+/** S5: a holder's rigid points (a hood's cowl, a fur roll) in WORLD space (a fresh array of [x, y, z]). */
+export function rigidPointsWorld(holder) {
+  const M = holder.matrixWorld, out = [];
+  for (const p of pointsOf(holder)) { const q = p.clone().applyMatrix4(M); out.push(q.x, q.y, q.z); }
+  return out;
+}
+
+/** S5: a rigid worn piece as a STRIP seen along `uLocal` (toward the body, in the holder's frame): an axis `a` → `d`
+ *  (square to u) of length L, cut into SLAB_BINS slices; per slice the footprint across the axis (lo..hi along `side`,
+ *  in the back's plane) and how far it reaches toward the body from the axis (T). Per slice, because a quiver leans out
+ *  from the back (its foot deeper than its top), a sword has a crossguard, a crossbow a prod: one width / depth for the
+ *  whole piece was 25 cm wide on a greatsword. Percentiles keep a feather or a crossguard tip from blowing it up. */
+export const SLAB_BINS = 10;
+export function fitSlab(holder, uLocal) {
+  const pts = pointsOf(holder); if (pts.length < 8) return null;
+  const u = uLocal.clone().normalize(), flat = pts.map(p => p.clone().addScaledVector(u, -p.dot(u)));
+  const ax = axisOf(flat), d = ax.d.clone().addScaledVector(u, -ax.d.dot(u)).normalize(), side = new THREE.Vector3().crossVectors(d, u).normalize();
+  const c = new THREE.Vector3(); for (const p of pts) c.add(p); c.multiplyScalar(1 / pts.length);
+  const ts = pts.map(p => _w.subVectors(p, c).dot(d)), t0 = pct(ts, 0.02), t1 = pct(ts, 0.98), L = Math.max(0.01, t1 - t0);
+  const per = Array.from({ length: SLAB_BINS }, () => ({ s: [], n: [] }));
+  pts.forEach((p, i) => { const b = Math.min(SLAB_BINS - 1, Math.max(0, Math.floor((ts[i] - t0) / L * SLAB_BINS))); _w.subVectors(p, c); per[b].s.push(_w.dot(side)); per[b].n.push(_w.dot(u)); });
+  const bins = per.map(b => b.s.length < 3 ? null : { lo: pct(b.s, 0.05), hi: pct(b.s, 0.95), T: pct(b.n, 0.95), O: -pct(b.n, 0.05) });   // O: how far it stands out (away from the body)
+  for (let i = 0; i < SLAB_BINS; i++) if (!bins[i]) bins[i] = bins[i - 1] || bins.slice(i).find(Boolean) || { lo: 0, hi: 0, T: 0, O: 0 };
+  return { a: c.clone().addScaledVector(d, t0), d, u, side, L, bins };
 }
 
 /** The main axis of a point cloud (power iteration on the covariance) + its centre and the variances along / across. */

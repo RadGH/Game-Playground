@@ -1441,6 +1441,63 @@ Sheets: `node avatar-3d/tabard/tests/tiers-shots.mjs [ladder|lineup|colours|clos
 Tests: `tests/tiers.test.js` (tiers, values, extras, wealth dressing), the Clothing tiers case in `tests/tabard.spec.js`,
 Oathwild `tests/rules/town-clothes.test.mjs` (wardrobe by tier, body.wealth, clothierStock).
 
+### 2ak. Back gear over capes (S5, 2026-12-11) — code only
+O18 / O19 left capes against quivers and weapons on the back. The cause: the gear's seat. `stowOne` and the quiver
+sockets place it for a bare back; a cape hangs 5-15 cm off the back, so at rest the gear sat INSIDE the cape — and every
+cloth rule then fought that (kept under the gear the cape was pressed into the back; kept over it, it wrapped).
+- **The seat** (`js/tabard.js` s5Straps / s5Seat / s5SeatAll; knobs `S5_TUNE` in `js/worn-fit.js`; `window.__tabardS5Off = 1`
+  = before). Once per outfit (o18.ver) and when a holder is re-seated (a weapon sheathed / drawn: its matrix changed),
+  after that frame's cloth: the skeleton goes to its REST pose (`skeleton.pose()`, put back after), the cape cloth's
+  `hang(true)` settles the sheet against the body's colliders (rest targets held still, 240 steps, damping 0.15, still
+  air; the running cloth untouched), its rigid cowl's points are added (`rigidPointsWorld`), and each piece of back gear
+  is fitted as a strip seen along the body's forward (`fitSlab`: PCA axis in the back's plane, ten slices with their own
+  lo / hi across and depth T toward the body, 5th-95th percentiles). Every cloth / cowl point inside a slice's footprint
+  and less than seatM (1.2 cm) on the body's side of its underside asks for the gear to stand out; the gear moves straight
+  out by the largest ask (≤ seatMax 15 cm), in the parent bone's frame.
+  Measuring in the frame's own pose was wrong: the sweep equips at the end of an attack, the spine twisted (seats differed
+  by combo order). A capsule / k-means spheres round the gear were 25-30 cm wide on a greatsword (its crossguard) and a
+  crossbow — hence the slices.
+- **Lead review — the seat v2 (on the cape, not clear of it)**: v1 lifted the piece straight out by the LARGEST ask: at rest
+  9, but a greatsword hung ~10 cm behind the cape, a quiver's foot in the air ("reads worse than a little clipping"). v2
+  (s5SeatAll): per slice `per[k]` = the most any surface point under the slice's CORE (seatHalf 6 cm either side of its
+  middle) asks — the hanging cape, the cowl (minus cowlGive), the body's own vertices (support where the cape is not), the
+  shoulder guards (hard, plus guardM 4 cm); then for each turn b in ±seatTurn (25°) the lowest start a with no slice more
+  than seatClip (1.2 cm) under its ask; keep the (a, b) with the least total gap; clamp to −seatIn .. seatMax; applied as a
+  turn about the piece's start + a move, in the bone's frame. seatM 2 cm. The fixed pose is the idle clip's first moment
+  with the calm laid over it (the bind pose hung the cape off spread arms: a quiver's foot 16 cm off in idle; without the
+  calm, 4-8 cm). Tried on the way: least squares (lifted onto the cape's bulge), the crossguard's full width (lifted onto
+  the cape's outer folds), seatClip 2.5 cm (at rest 88), cowlGive 0.06-0.16 (at rest 26-89: the cowl counts in the sweep),
+  guards without room (51 through guards). `tests/s5-gap.mjs` measures the gap / sink per slice on settled cloth (1.5 s
+  and 2.5 s in — at 40 frames a long cape is still falling).
+- **Sheathing** (`stowOne`, S5 on): flat pieces lie flat (box deeper than wide in the holder frame → a quarter turn about
+  the length; the crossbow's prod stood 30 cm into the back); a long piece's low END (along its length only — a
+  crossguard's tips do not count) stays at or above the pelvis (backFloor; a staff hung to the knee); crossbows go on the
+  back (weaponKind 'crossbow'); the old fixed 4.5 cm "over a cape" is replaced by the measured seat.
+- **Tried, kept as knobs, off** (subset: 18 capes × 8 back items × both bodies × 6 clips = 288 combos, before: 278 with a
+  crossing, body through cape 216, hair 72):
+  - strap (`strap`: the cloth in the gear's footprint, or in its shadow behind it within `reach`, goes back to the body's
+    side of the gear; cloth.js collide `slab`; straps first in the list so the body's colliders win): 212-221, but body
+    through the cape 248-251 and hair 90-105 (pulled into the back and the nape in the whirl). Variants: only past the
+    gear's middle (`under`), a band below the neck / above the hips (`neck` / `hip`), a capped step (`step`), a wider strip
+    (`wide`), a short reach — none removed the body / hair cost.
+  - two-sided solid gear (`solid`: a point inside goes back out the side its last step was on): 255-274 and stretch ×2.5 —
+    the coarse sheet straddles a thin staff between grid points.
+  - tilted seat (`tilt`: out by n0 at one end, n1 at the other — the least n0 + n1 meeting every ask): floats less (a
+    greatsword's pommel back on the cape, a quiver's top over a lowered hood) but in the full sweep at rest 9 → 21, gear ×
+    shoulder guards 8 → 51 (the tilt swings a quiver's top into the guard).
+- **Numbers** (full sweep, 5,402 combos, v2): a cape through back gear while standing / sitting 124 → 12 (`gearAtRest`,
+  gated, ceiling 12), any clip but the attack 301 → 250, all 534 → 558 (run 101 → 147), gear × guards 15 → 9; attack 324 → 337
+  (not fixed). v1: 9 / 158 / 502 / 8 / 352.
+- **Looks**: over a lowered hood the quiver stands ~9 cm out; a greatsword over a long cape up to 15 cm (the cape hangs
+  that far off the small of the back). Sheets `node avatar-3d/tabard/tests/s5-shots.mjs avatar-3d/tabard/tests/s5-cases.json
+  test-results/tabard-s5/back-gear` (before | after, back + side, phone + desktop; `KNOBS` for experiments).
+- `tests/combo-shots.mjs` now matches a pair either way round (its names follow attach order) and has `MODES=before5`.
+- **S5b** (set colours): `data/set-recolours.json` `newSet` = a new set made from another (tools/set-recolour.mjs: its
+  items start as the source set's ORIGINAL looks, recoloured pieces become `<item>_<suffix>` copies, no `pilot` / `before`).
+  Checks: `$PY tools/set_colour_check.py` (textures) and `node avatar-3d/tabard/tests/set-colour-shots.mjs [sets|all]` (as
+  drawn — the painted textures alone said Stormvane matched, dE 13: the warm rust highlights and lighting made it read dark).
+  A head prop copy needs its `data/hat-nape.json` row (keyed by prop id).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

@@ -86,13 +86,30 @@ export const REPORT_TEXT = {
   withShot: 'A picture of your screen and where you are in the game go with it.', noShot: 'Where you are in the game goes with it.',
   empty: 'Write a few words first.', sending: 'Sending…', sent: 'Thank you, your report was sent.',
   saved: 'Saved on this device. It will be sent when the game can reach the server.', cancel: 'Cancel', send: 'Send',
+  close: 'Close', retry: 'Try again',
 };
+
+/** Minimum time the "sent" line stays up before the window closes by itself (owner 2026-12-11: it closed before he
+ *  could read it). */
+export const SENT_READ_MS = 2500;
+
+/**
+ * What the window does after a send (pure, so it is tested in Node):
+ *   sent   → the thank-you line, a Close button, closes by itself after `closeAfter` (never under SENT_READ_MS)
+ *   failed → the "saved on this device" line, Close + Try again, and it STAYS OPEN until the player closes it
+ */
+export function reportOutcome(ok, { text = {}, closeAfter = 3000 } = {}) {
+  const T = { ...REPORT_TEXT, ...text };
+  return ok
+    ? { state: 'sent', msg: T.sent, buttons: ['close'], autoClose: Math.max(SENT_READ_MS, closeAfter) }
+    : { state: 'saved', msg: T.saved, buttons: ['close', 'retry'], autoClose: null };
+}
 
 /**
  * The report window on the kit's windows (or any `open` with the same options). The picture is taken as the box
  * opens, so it is of the game, not of this box. Classes take the game's prefix: <p>-rep, <p>-input, <p>-dim, <p>-btn…
  */
-export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text = {}, kind = 'bug', extra = () => ({}), size = 'narrow', closeAfter = 1500 } = {}) {
+export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text = {}, kind = 'bug', extra = () => ({}), size = 'narrow', closeAfter = 3000 } = {}) {
   const T = { ...REPORT_TEXT, ...text }, p = prefix;
   const shot = reporter.screenshot();
   return open({
@@ -101,19 +118,33 @@ export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text 
       body.innerHTML = `<label class="${p}-rep-label" for="${p}-rep-text">${esc(T.label)}</label>
         <textarea id="${p}-rep-text" class="${p}-input ${p}-rep-text" rows="6" maxlength="${MAX_TEXT}" placeholder="${esc(T.placeholder)}"></textarea>
         <p class="${p}-dim ${p}-rep-note">${esc(shot ? T.withShot : T.noShot)}</p>
-        <p class="${p}-rep-msg" role="status"></p>`;
+        <p class="${p}-rep-msg" role="status" aria-live="polite"></p>`;
       setTimeout(() => body.querySelector('textarea')?.focus(), 40);
     },
     foot(f, win) {
+      const msgEl = () => win.body.querySelector(`.${p}-rep-msg`);
+      // After a send: the line stays readable, the footer becomes Close (+ Try again when it could not go).
+      const done = out => {
+        const msg = msgEl(), ta = win.body.querySelector('textarea');
+        if (msg) { msg.textContent = out.msg; msg.dataset.state = out.state; }
+        if (ta) ta.readOnly = true;
+        f.innerHTML = (out.buttons.includes('retry') ? `<button type="button" class="${p}-btn ${p}-ghost" data-retry>${esc(T.retry)}</button>` : '')
+          + `<button type="button" class="${p}-btn ${p}-primary" data-done>${esc(T.close)}</button>`;
+        const closeBtn = f.querySelector('[data-done]');
+        closeBtn.onclick = () => win.close();
+        try { closeBtn.focus(); } catch { /* not focusable */ }
+        const r = f.querySelector('[data-retry]');
+        if (r) r.onclick = async () => { r.disabled = true; if (msgEl()) msgEl().textContent = T.sending; done(reportOutcome(await reporter.send(null), { text, closeAfter })); };
+        if (out.autoClose) setTimeout(() => { if (win.open !== false) win.close(); }, out.autoClose);
+      };
       f.innerHTML = `<button type="button" class="${p}-btn ${p}-ghost" data-cancel>${esc(T.cancel)}</button><button type="button" class="${p}-btn ${p}-primary" data-send>${sendIcon}<span>${esc(T.send)}</span></button>`;
       f.querySelector('[data-cancel]').onclick = () => win.close();
       f.querySelector('[data-send]').onclick = async e => {
-        const ta = win.body.querySelector('textarea'), msg = win.body.querySelector(`.${p}-rep-msg`);
+        const ta = win.body.querySelector('textarea'), msg = msgEl();
         if (!ta.value.trim()) { msg.textContent = T.empty; ta.focus(); return; }
-        e.currentTarget.disabled = true; msg.textContent = T.sending;
+        e.currentTarget.disabled = true; f.querySelector('[data-cancel]').disabled = true; msg.textContent = T.sending;
         const ok = await reporter.send(reporter.payload(ta.value, { kind, shot, ...extra() }));
-        msg.textContent = ok ? T.sent : T.saved;
-        setTimeout(() => win.close(), closeAfter);
+        done(reportOutcome(ok, { text, closeAfter }));
       };
     },
   });

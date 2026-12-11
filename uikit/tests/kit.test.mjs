@@ -250,3 +250,34 @@ test('bindings: Wyrmroad\'s keyboard layouts have one owner per key, also with t
   const allow = []; for (const a of ['kbm', 'kb', 'kbL', 'kbR']) for (const b of ['kbm', 'kb', 'kbL', 'kbR']) allow.push([`${a}.pause`, `${b}.pause`]);
   for (const ids of [['kbm'], ['kb'], ['kbm', 'kbR'], ['kbL', 'kbR']]) assert.deepEqual(findConflicts(asBindings(ids), { allow }), [], ids.join(' + '));
 });
+
+// R6 (owner 2026-12-11: "Saved on this device…" and the window closed before he could read it)
+import { openReport, reportOutcome, SENT_READ_MS } from '../js/report.js';
+test('report window: a failed send stays open with Close + Try again; a sent one stays readable', async () => {
+  assert.equal(reportOutcome(false).autoClose, null, 'never closes by itself when it could not go');
+  assert.deepEqual(reportOutcome(false).buttons, ['close', 'retry']);
+  assert.ok(reportOutcome(true).autoClose >= SENT_READ_MS && SENT_READ_MS >= 2500);
+  assert.ok(reportOutcome(true, { closeAfter: 500 }).autoClose >= 2500, 'an old short closeAfter is raised to readable');
+  // a tiny stand-in for the window: elements found by the attribute / class in the last innerHTML
+  const el = html => { const kids = new Map(); const node = { _html: html || '', dataset: {}, textContent: '', value: '', disabled: false, focus() {},
+    set innerHTML(h) { this._html = h; kids.clear(); }, get innerHTML() { return this._html; },
+    querySelector(sel) { const key = sel.replace(/[[\].]/g, ''); if (!this._html.includes(key)) return null; if (!kids.has(sel)) kids.set(sel, el()); return kids.get(sel); } }; return node; };
+  const run = async online => {
+    let closed = 0; const win = { body: el(), open: true, close() { closed++; this.open = false; } }, f = el();
+    const R = createReporter({ game: 'tw', storage: memStore(), fetch: async () => { if (!online) throw new Error('offline'); return { ok: true }; }, base: 'http://x' });
+    R.screenshot = () => null;
+    openReport({ reporter: R, open: o => { o.render(win.body); o.foot(f, win); return win; } });
+    win.body.querySelector('textarea').value = 'Feet stick out';
+    await f.querySelector('[data-send]').onclick({ currentTarget: {} });
+    return { win, f, closed: () => closed, msg: win.body.querySelector('.uk-rep-msg') };
+  };
+  const off = await run(false);
+  assert.equal(off.msg.dataset.state, 'saved'); assert.match(off.msg.textContent, /Saved on this device/);
+  assert.ok(off.f.querySelector('[data-done]') && off.f.querySelector('[data-retry]'), 'Close and Try again shown');
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal(off.closed(), 0, 'still open');
+  off.f.querySelector('[data-done]').onclick(); assert.equal(off.closed(), 1);
+  const on = await run(true);
+  assert.equal(on.msg.dataset.state, 'sent'); assert.ok(on.f.querySelector('[data-done]') && !on.f.querySelector('[data-retry]'));
+  on.f.querySelector('[data-done]').onclick(); assert.equal(on.closed(), 1, 'Close closes at once');
+});

@@ -6,8 +6,26 @@
 //   view.model, view.dispose()
 import { buildModel } from '../../vehiclekit/js/kit.js';
 
+// R6 (owner report 313: "Jeep and rover are too dark compared to the rest of the environment"; painter's rule: no
+// black). Vehicle Kit paints by vertex colour over its atlas: olive × the atlas came out ~8 % bright, and plain Lambert
+// in shade went to black next to the realm's painted, sky-lit ground. Drive Kit draws its vehicles with a copy of the
+// material whose darks are opened up (GAMMA on the painted colour), lifted (×LIFT) and keeps a share of its own colour in the shade (FILL), so they sit in the scene.
+export const VEHICLE_LIFT = 1.3, VEHICLE_FILL = 0.22, VEHICLE_GAMMA = 0.72;
+const lifted = new WeakMap();
+function liftedMaterial(THREE, m) {
+  if (lifted.has(m)) return lifted.get(m);
+  const c = m.clone();
+  c.color.multiplyScalar(VEHICLE_LIFT);
+  c.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(' + VEHICLE_GAMMA.toFixed(2) + '));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * ' + VEHICLE_FILL.toFixed(2) + ';'); };
+  c.customProgramCacheKey = () => 'dk-lift';
+  c.name = (m.name || 'vehicle') + ' (drive, lifted)';
+  lifted.set(m, c);
+  return c;
+}
+
 export function createVehicleView({ THREE, veh, scene, paint = null, trim = null, shadows = false }) {
   const model = buildModel(veh.model, { paint: paint || undefined, trim: trim || undefined });
+  model.traverse(o => { if (o.isMesh && o.material?.userData?.kind === 'vehicle') o.material = liftedMaterial(THREE, o.material); });
   model.name = 'drive ' + veh.model;
   const U = model.userData;
   const byName = new Map(U.wheels.map(w => [w.name, w]));

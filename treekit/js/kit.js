@@ -48,7 +48,7 @@ export { planOrchard, ORCHARD_SPECIES } from './orchard.js';
 export { createWind, WIND_PRESETS, WEATHER_WIND, applyTreeWind, WIND_GLSL } from './wind.js';
 export { createWeather, createPrecipitation, wetGroundMaterial, DEBRIS } from './weather-fx.js';
 export { weatherNumbers, easeWetness, wetTarget, puddleMask, WEATHER_KINDS, WEATHER_QUALITY, QUALITY_NAMES, qualityTier, createLightning, flashAt, bumpAt, rainVelocity, snowDrift, debrisVelocity } from './weather.js';
-export { buildStoryTree, storyPlan } from './build.js';
+export { buildStoryTree, storyPlan, trunkRadiusAt } from './build.js';
 export { createForestLod, treeBand } from './forest-lod.js';
 export { createTreeEdits, treeId, parseTreeId, piecesOf, tilesOf, EDITS_FORMAT } from './edits.js';
 export { createFelling, treeHp, breakEnergy, trunkDiameter, woodHardness, leafColours, isShrubby, restAngle, fallState, fallStep, fallTime, WOOD } from './fell.js';

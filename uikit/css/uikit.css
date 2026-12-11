@@ -59,6 +59,8 @@
 /* ---- report window */
 .uk-rep-label { font-weight: 600; }
 .uk-rep-msg { min-height: 1.3em; margin: 0; color: var(--uk-dim); }
+.uk-rep-msg[data-state] { color: var(--uk-ink); font-weight: 600; }
+.uk-rep-msg[data-state="sent"] { color: var(--uk-good); }
 .uk-rep-note { margin: 0; font-size: 14px; }
 
 /* ---- controls table (js/rebind.js, prefix uk) */

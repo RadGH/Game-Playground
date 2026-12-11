@@ -35,6 +35,8 @@ import { isShrub } from './plant.js';
 import { note } from './lagnote.js';
 
 const TILE = 128;
+/** Median drawn trunk radius / tree height ~0.5 m up over the Tree Kit species (drivekit/tools/trunk-fit.mjs). */
+export const TRUNK_PER_H = 0.034;
 /** The drawn ground under a tree at distance d (its offsets at 4 / 8 / 16 / 32 m spacing in aDrawn), slid between levels
  *  exactly as the ground shader slides (uRkLv[i] = spacing index: -1 its own foot / 0..3, morph start, morph end). */
 export const DRAWN_GLSL = /* glsl */`
@@ -55,14 +57,26 @@ const NEAR_PROJECT = /* glsl */`vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
   vec4 rkO = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   float rkD = distance(rkO.xyz, cameraPosition);
+  // R6: shrubs (js/plant.js SHRUB_FLAG on aDrawn.w) thin out with distance, each at its own distance between ~0.24 and
+  // ~0.68 of the near ring (thick round you, sparse by the time the trees turn to pictures); past it, not drawn at all
+  float rkShrub = step(2048.0, aDrawn.w);
+  vec4 rkDh = aDrawn; rkDh.w -= 4096.0 * rkShrub;
   mvPosition = instanceMatrix * mvPosition;
-  mvPosition.y += rkDrawn(aDrawn, rkD);
+  mvPosition.y += rkDrawn(rkDh, rkD);
   vRkNear = smoothstep(uRkFade.x, uRkFade.y, rkD);
+  if (rkShrub > 0.5) {
+    vec2 rkC = mod(floor(rkO.xz * 0.5), 997.0);
+    float rkCut = uRkFade.x * mix(0.35, 1.0, fract(sin(dot(rkC, vec2(12.9898, 78.233))) * 43758.5453));
+    vRkNear = max(vRkNear, smoothstep(rkCut - 5.0, rkCut + 5.0, rkD));
+  }
 #else
   vRkNear = 0.0;
 #endif
 mvPosition = modelViewMatrix * mvPosition;
-gl_Position = projectionMatrix * mvPosition;`;
+gl_Position = projectionMatrix * mvPosition;
+#ifdef USE_INSTANCING
+  if (vRkNear > 0.999) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);   // wholly faded: off screen, no pixels
+#endif`;
 const RING = { low: { near: 170, far: 950 }, medium: { near: 250, far: 1500 }, high: { near: 340, far: 2100 } };
 
 export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false, wind = null, ground = null, edits = null, lie = 'felled' }) {
@@ -112,6 +126,15 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
       K.shape = { t, parts, unit: t.scaleHeight || t.height || 10 };
     }
     return K.shape;
+  }
+  /** R6 (owner: "vehicles get stuck inside trees"): a trunk's radius AS DRAWN, ~0.4 m up (Tree Kit trunkRadiusAt at
+   *  this tree's scale) — the old h × 0.022 guess was 1.5–7× too thin (oak at 20 m: 0.44 m post, 0.77 m drawn; baobab
+   *  3.2 m), so vehicles and the walker went half into the bark. Kinds not built yet use the median ratio (0.034). */
+  function trunkOf(K, h) {
+    const S = K.shape;
+    if (!S?.t?.plan) return Math.max(0.25, h * TRUNK_PER_H);
+    const s = h / S.unit;
+    return Math.max(0.2, TK.trunkRadiusAt(S.t.plan, 0.4 / s) * s);
   }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
   function fillNear(nearKeys) {
@@ -372,8 +395,8 @@ void main() {
         const K = kinds[T.kinds[a[o + 5]]];
         if (/bush|fern|sapling/.test(K.id + K.state) || (K.shrub ??= isShrub(K.id))) continue;
         // a felled tree: its stump (the walker steps round it; a broken one is a little wider with its splinters)
-        if (T.cut[o / 6]) { const rec = edits.match(a[o], a[o + 2], K.id); if (rec && rec.state !== 'gone') out.push([a[o], a[o + 2], Math.max(0.25, a[o + 3] * 0.022)]); continue; }
-        out.push([a[o], a[o + 2], Math.max(0.25, a[o + 3] * 0.022)]);
+        if (T.cut[o / 6]) { const rec = edits.match(a[o], a[o + 2], K.id); if (rec && rec.state !== 'gone') out.push([a[o], a[o + 2], trunkOf(K, a[o + 3])]); continue; }
+        out.push([a[o], a[o + 2], trunkOf(K, a[o + 3])]);
       }
     }
     return out;
@@ -421,13 +444,13 @@ void main() {
         if (T.cut[o / 6]) continue;
         const K = kinds[T.kinds[a[o + 5]]];
         if (!withShrubs && shrubby(K)) continue;
-        const tr = Math.max(0.2, a[o + 3] * 0.022), d = Math.hypot(a[o] - x, a[o + 2] - z) - tr;
+        const tr = trunkOf(K, a[o + 3]), d = Math.hypot(a[o] - x, a[o + 2] - z) - tr;
         if (d < r && d < bd) { bd = d; best = [T, o, K]; }
       }
     }
     if (!best) return null;
     const [T, o, K] = best, a = T.trees;
-    return { id: TK.treeId(a[o], a[o + 2], K.id), species: K.id, x: a[o], y: a[o + 1], z: a[o + 2], h: a[o + 3], turn: a[o + 4], state: K.state === 'sapling' ? 'sapling' : 'mature', trunk: Math.max(0.2, a[o + 3] * 0.022), dist: bd, label: TK.SPECIES[K.id]?.label || K.id };
+    return { id: TK.treeId(a[o], a[o + 2], K.id), species: K.id, x: a[o], y: a[o + 1], z: a[o + 2], h: a[o + 3], turn: a[o + 4], state: K.state === 'sapling' ? 'sapling' : 'mature', trunk: trunkOf(K, a[o + 3]), dist: bd, label: TK.SPECIES[K.id]?.label || K.id };
   }
   /** Standing trunks for Drive Kit: solid ones become posts; saplings and bushes are soft (a vehicle flattens them). */
   /** S7: where birds perch in the trees near (x, z) — on top of the leaves (Tree Kit crownPerches, measured from each
@@ -464,7 +487,7 @@ void main() {
         if (T.cut[o / 6] || Math.hypot(a[o] - x, a[o + 2] - z) > r) continue;
         const K = kinds[T.kinds[a[o + 5]]];
         const soft = shrubby(K) || K.state === 'sapling' || a[o + 3] < 5;
-        out.push({ x: a[o], z: a[o + 2], r: soft ? Math.max(0.15, a[o + 3] * 0.03) : Math.max(0.25, a[o + 3] * 0.022), id: TK.treeId(a[o], a[o + 2], K.id), soft, h: a[o + 3], y: a[o + 1] });
+        out.push({ x: a[o], z: a[o + 2], r: soft ? Math.max(0.15, a[o + 3] * 0.03) : trunkOf(K, a[o + 3]), id: TK.treeId(a[o], a[o + 2], K.id), soft, h: a[o + 3], y: a[o + 1] });
       }
     }
     return out;
@@ -498,7 +521,7 @@ void main() {
     onHit({ tree, from, creak }) {
       const t = locate(tree.id); if (!t) return;
       const dx = from ? from[0] - t.x : 0, dz = from ? from[1] - t.z : 1, l = Math.hypot(dx, dz) || 1;
-      const tr = Math.max(0.2, t.h * 0.022);
+      const tr = trunkOf(t.K, t.h);
       fx.chips({ at: [t.x + dx / l * tr, t.y + 0.9, t.z + dz / l * tr], toward: [dx, dz], n: creak ? 14 : 9 });
       // the tree shudders away from the blow (a creak near the end leans it a little more)
       const away = Math.atan2(-dx, -dz);

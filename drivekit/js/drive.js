@@ -23,7 +23,7 @@
 //   v.def (the live preset) + v.tune() after changing it; drive.setGravity(g); drive.stats; drive.dispose()
 // World coordinates in and out. Jolt sees them minus a local origin that follows the focus vehicle (far from 0 is fine).
 import { loadJolt, joltLoadMs } from './jolt.js';
-import { createWorld } from './world.js';
+import { createWorld, LAYER_POST } from './world.js';
 import { createGroundPatch } from './ground.js';
 import { createVehicle } from './vehicle.js';
 import { createSeats } from './seats.js';
@@ -155,9 +155,12 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       const { x, z, r } = o;
       if (o.soft) { if (trees.impact) softTrees.set(k, o); continue; }
       if (treeBodies.has(k)) continue;
+      // R6: a trunk that turns up inside a vehicle (its tile arrived late, a respawn) moves the vehicle out to clear
+      // ground first — never a post through the body
+      for (const veh of vehicles) if (overlap(veh.cur.pos[0], veh.cur.pos[2], yawOf(veh.cur.quat), veh, o, -0.2)) { D.right(veh, { force: true, keepYaw: true }); stats.unstuck = (stats.unstuck || 0) + 1; }
       const y = ground.heightAt(x, z);
       // a slippery post: tyres slide off a trunk instead of climbing it (a high-grip rover rode up a trunk on end)
-      const body = world.addStatic(world.cylinder(4, r), [x, y + 3.2, z], [0, 0, 0, 1], { friction: 0.15 });
+      const body = world.addStatic(world.cylinder(4, r), [x, y + 3.2, z], [0, 0, 0, 1], { friction: 0.15, layer: LAYER_POST });
       body.userData = 'tree';
       treeBodies.set(k, { body, x, z, r, trunk: o });
     }
@@ -248,6 +251,21 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
     const m = toModel(veh, p), d = veh.spec.dims;
     return Math.abs(m[0]) < d.width / 2 + margin && Math.abs(m[2]) < d.length / 2 + margin && m[1] > -0.5 && m[1] < d.height + 0.5;
   }
+  /** R6: does a trunk / rock post { x, z, r } overlap a vehicle's footprint (its model box, + margin) placed at x, z, yaw? */
+  function overlap(x, z, yaw, veh, o, margin = 0.2) {
+    const d = veh.spec.dims, c = Math.cos(yaw), s = Math.sin(yaw), rx = o.x - x, rz = o.z - z;
+    const mx = rx * c - rz * s, mz = rx * s + rz * c;                  // into the vehicle's frame (+z its front)
+    const ex = Math.max(0, Math.abs(mx) - d.width / 2), ez = Math.max(0, Math.abs(mz) - d.length / 2);
+    return Math.hypot(ex, ez) < o.r + margin;
+  }
+  /** R6: why a vehicle cannot stand at x, z facing yaw (null = clear): a trunk or rock post, a test-track rock, another vehicle. */
+  function footClear(x, z, yaw, veh, margin = 0.3) {
+    const d = veh.spec.dims, reach = Math.hypot(d.length, d.width) / 2 + margin;
+    if (trees) for (const o of trees.near(x, z, reach + 3)) if (!o.soft && !felled.has(o.id ?? (o.x.toFixed(1) + '_' + o.z.toFixed(1))) && overlap(x, z, yaw, veh, o, margin)) return 'a tree';
+    for (const o of statics) if (o.r && overlap(x, z, yaw, veh, { x: o.at[0], z: o.at[2], r: o.r }, margin)) return 'a rock';
+    for (const o of vehicles) if (o !== veh && Math.hypot(o.cur.pos[0] - x, o.cur.pos[2] - z) < Math.hypot(o.spec.dims.length, o.spec.dims.width) / 2 + reach) return 'another vehicle';
+    return null;
+  }
   function canStand(x, z, veh) {
     const y = ground.heightAt(x, z);
     for (const [dx, dz] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (Math.abs(ground.heightAt(x + dx, z + dz) - y) > 0.55) return 'too steep';
@@ -270,6 +288,12 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       if (focus === veh) focus = vehicles[0] || null;
     },
     step,
+    /** R6: why a vehicle (or a model id, before it exists) cannot stand at x, z facing yaw — 'a tree' | 'a rock' |
+     *  'another vehicle' — or null when its whole footprint is clear (spawn and flip-back use it). */
+    footClear(x, z, yaw, vehOrModel, margin = 0.3) {
+      const veh = typeof vehOrModel === 'string' ? { spec: modelSpec((PRESETS[vehOrModel] || {}).model || vehOrModel) } : vehOrModel;
+      return footClear(x, z, yaw, veh, margin);
+    },
     nearest(x, z, within = 6) {
       let best = null, bd = within;
       for (const v of vehicles) { const d = Math.hypot(v.cur.pos[0] - x, v.cur.pos[2] - z) - Math.max(v.spec.dims.length, v.spec.dims.width) / 2; if (d < bd) { bd = d; best = v; } }
@@ -314,10 +338,11 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       return { ok: false, reason: 'No room to get out here (' + why + ')' };
     },
     seatOf(rider) { const r = riders.get(rider); return r ? { vehicle: r.vehicle, seat: r.seat } : null; },
-    /** A seat's world transform at the drawn pose: { pos (the hip point), quat }. */
+    /** A seat's world transform at the drawn pose: { pos (the hip point), quat, feet: [left, right] soles (R6) }. */
     seatPose(veh, i) {
       const s = veh.seats.list[i], P = veh.pose, r = rotate(P.quat, s.at);
-      return { pos: [P.pos[0] + r[0], P.pos[1] + r[1], P.pos[2] + r[2]], quat: [...P.quat], yaw: s.yaw };
+      const feet = (s.feet || []).map(f => { const w = rotate(P.quat, f); return [P.pos[0] + w[0], P.pos[1] + w[1], P.pos[2] + w[2]]; });
+      return { pos: [P.pos[0] + r[0], P.pos[1] + r[1], P.pos[2] + r[2]], quat: [...P.quat], yaw: s.yaw, feet };
     },
     /** Static obstacles (test tracks, rocks, logs): kind box { half } · cylinder { r, halfH } · sphere { r }; quat optional. */
     addStatic(kind, { at, half, r, halfH, quat = [0, 0, 0, 1], friction = 0.9 }) {
@@ -336,12 +361,12 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
      * where it lies, else the nearest spot within ~10 m that is dry, not steep, and clear of trunks, rocks and other
      * vehicles. → { ok, at, yaw } (ok false when it is not on its side / roof and nearly still, unless force).
      */
-    right(veh, { force = false } = {}) {
+    right(veh, { force = false, keepYaw = false } = {}) {
       if (!force && !D.canRight(veh)) return { ok: false, reason: 'Not on its side' };
       const f = rotate(veh.cur.quat, [0, 0, 1]), u = rotate(veh.cur.quat, [0, 1, 0]);
       // facing: the body's forward flattened; on its nose or tail the up axis (the roof) tells which way it faced
       let fx = f[0], fz = f[2]; if (Math.hypot(fx, fz) < 0.3) { fx = -u[0] * Math.sign(f[1] || 1); fz = -u[2] * Math.sign(f[1] || 1); }
-      const yaw = Math.atan2(fx, fz), cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const yaw = keepYaw ? yawOf(veh.cur.quat) : Math.atan2(fx, fz), cy = Math.cos(yaw), sy = Math.sin(yaw);
       const d = veh.spec.dims, hl = d.length / 2 + 0.3, hw = d.width / 2 + 0.3;
       const foot = [[0, 0], [hw, hl], [-hw, hl], [hw, -hl], [-hw, -hl], [hw, 0], [-hw, 0], [0, hl], [0, -hl]];
       const [x0, , z0] = veh.cur.pos;
@@ -349,13 +374,13 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
         let lo = Infinity, hi = -Infinity;
         for (const [a, b] of foot) { const h = ground.heightAt(x + a * cy + b * sy, z - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
         const w = ground.waterAt?.(x, z); if (w != null && w - lo > 0.6) return null;
-        if (trees) for (const o of trees.near(x, z, hl + 2)) if (!o.soft && Math.hypot(o.x - x, o.z - z) < o.r + hw) return null;
-        for (const o of statics) if (o.r && Math.hypot(o.at[0] - x, o.at[2] - z) < o.r + hw) return null;
-        for (const o of vehicles) if (o !== veh && Math.hypot(o.cur.pos[0] - x, o.cur.pos[2] - z) < Math.max(o.spec.dims.length, o.spec.dims.width) / 2 + hl) return null;
+        // R6: the whole footprint clear of trunks and rocks (was a circle of the half-width round the middle: a trunk
+        // under the bonnet or the boot passed)
+        if (footClear(x, z, yaw, veh)) return null;
         return { rise: hi - lo, top: hi };
       };
       let best = null;
-      for (const ring of [0, 2.5, 5, 7.5, 10]) {
+      for (const ring of [0, 2.5, 5, 7.5, 10, 12.5, 15]) {
         for (let k = 0; k < (ring ? 12 : 1); k++) {
           const a = k / 12 * Math.PI * 2, x = x0 + Math.cos(a) * ring, z = z0 + Math.sin(a) * ring, r = rough(x, z);
           if (!r) continue;

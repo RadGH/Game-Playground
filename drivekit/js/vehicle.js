@@ -10,6 +10,7 @@
 //   v.place([x, y, z], yaw)              teleport (resting, no speed)
 //   v.dispose()
 // All positions in and out are WORLD coordinates (the world's origin is subtracted inside).
+import { LAYER_WHEEL } from './world.js';
 const D2R = Math.PI / 180;
 
 /** Static sag of a wheel on its spring: g / (2πf)² (the spring sits this far into its travel at rest). */
@@ -25,6 +26,44 @@ export function wheelList(def, spec) {
       out.push({ name, axle: a, at: w.at, r: w.r, width: w.width, side: w.side });
     }
   });
+  return out;
+}
+
+/**
+ * R6: collision guards over the wheels that stick out past the hull (model frame: { at, half }). Bottom: the ground
+ * under the wheel with the spring at its shortest + 8 cm, so a guard never drags on the ground; top: up into the hull.
+ */
+export function wheelGuards(def, wheels, g = 9.81, dims = null) {
+  const B = def.body, hullW = Math.max(...B.hull.map(h => Math.abs(h.at[0]) + h.half[0]));
+  const hullBottom = Math.min(...B.hull.map(h => h.at[1] - h.half[1]));
+  const out = [];
+  for (const w of wheels) {
+    const outer = Math.abs(w.at[0]) + w.width / 2;
+    if (outer <= hullW + 0.05) continue;
+    const s = def.axles[w.axle].suspension, sag = Math.min(s.max - s.min, sagOf(s.frequency, g));
+    const groundSqueezed = w.at[1] + (s.max - sag) - s.min - w.r;      // the ground under the hub at full compression
+    const y0 = groundSqueezed + 0.08, y1 = Math.max(y0 + 0.3, hullBottom + 0.1);
+    const x0 = hullW - 0.05, sx = Math.sign(w.at[0]) || 1;
+    const x1 = Math.max(outer, dims ? dims.width / 2 - 0.02 : 0);
+    out.push({ at: [sx * (x0 + x1) / 2, (y0 + y1) / 2, w.at[2]], half: [(x1 - x0) / 2, (y1 - y0) / 2, w.r * 0.75] });
+  }
+  // between two guarded wheels on a side: a strip, so a trunk cannot slip in between the tyres beside a narrow hull
+  for (const sx of [1, -1]) {
+    const side = out.filter(o => Math.sign(o.at[0]) === sx).sort((a, b) => a.at[2] - b.at[2]);
+    for (let i = 1; i < side.length; i++) {
+      const a = side[i - 1], b = side[i], z0 = a.at[2] + a.half[2], z1 = b.at[2] - b.half[2];
+      if (z1 > z0) out.push({ at: [a.at[0], Math.max(a.at[1], b.at[1]), (z0 + z1) / 2], half: [a.half[0], Math.min(a.half[1], b.half[1]), (z1 - z0) / 2 + 0.02] });
+    }
+  }
+  // the drawn nose / tail past the hull (the rover's bumpers: 0.15 m): a thin plate there, as high as the hull's foot
+  if (dims) {
+    const front = Math.max(...B.hull.map(h => h.at[2] + h.half[2])), back = Math.min(...B.hull.map(h => h.at[2] - h.half[2]));
+    const y0 = hullBottom, y1 = hullBottom + 0.5;
+    for (const [edge, tip, sgn] of [[front, dims.length / 2, 1], [-back, dims.length / 2, -1]]) {
+      if (tip - 0.02 <= edge + 0.03) continue;
+      out.push({ at: [0, (y0 + y1) / 2, sgn * (edge + tip - 0.02) / 2], half: [Math.max(hullW, dims.width / 2 - 0.02), (y1 - y0) / 2, (tip - 0.02 - edge) / 2] });
+    }
+  }
   return out;
 }
 
@@ -89,6 +128,15 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
       J.destroy(hv); J.destroy(p);
       const v = h.half[0] * h.half[1] * h.half[2]; vol += v; cx += h.at[0] * v; cy += h.at[1] * v; cz += h.at[2] * v;
     }
+    // R6 (owner: "vehicles get stuck inside trees"): Jolt's wheels only touch the ground below them, so a trunk between
+    // the hull and a wheel's outer face went straight through the tyre (the rover's hull is 1.28 m wide, its tyres
+    // 2.48 m). A guard box over each wheel that sticks out of the hull, at hub height and above the ground even with
+    // the spring fully squeezed, makes the trunk hit the wheel. (Not counted in the centre of mass: that is the preset's.)
+    for (const g of wheelGuards(def, wheels, Math.abs(world.gravity), spec.dims)) {
+      const hv = new J.Vec3(...g.half), p = new J.Vec3(...g.at);
+      comp.AddShape(p, qi, new J.BoxShapeSettings(hv, 0.03), 0);
+      J.destroy(hv); J.destroy(p);
+    }
     const off = new J.Vec3(B.com[0] - cx / vol, B.com[1] - cy / vol, B.com[2] - cz / vol);
     const shapeSet = new J.OffsetCenterOfMassShapeSettings(off, comp);
     const shape = shapeSet.Create().Get();
@@ -99,6 +147,8 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
     cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia;
     cs.mMassPropertiesOverride.mMass = B.mass;
     cs.mFriction = 0.5;
+    // R6: swept collision for the body, so a fast vehicle cannot step past a thin trunk between two physics steps
+    cs.mMotionQuality = J.EMotionQuality_LinearCast;
     body = bi.CreateBody(cs);
     J.destroy(cs); J.destroy(rp); J.destroy(rq); J.destroy(qi);
     body.userData = 'vehicle';
@@ -125,9 +175,9 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
     vs.mController = cset;
     constraint = new J.VehicleConstraint(body, vs);
     const C = def.contact;
-    tester = C.tester === 'ray' ? new J.VehicleCollisionTesterRay(1)
-      : C.tester === 'sphere' ? new J.VehicleCollisionTesterCastSphere(1, 0.5 * Math.min(...wheels.map(w => w.width)))
-        : new J.VehicleCollisionTesterCastCylinder(1, C.convexFraction);
+    tester = C.tester === 'ray' ? new J.VehicleCollisionTesterRay(LAYER_WHEEL)
+      : C.tester === 'sphere' ? new J.VehicleCollisionTesterCastSphere(LAYER_WHEEL, 0.5 * Math.min(...wheels.map(w => w.width)))
+        : new J.VehicleCollisionTesterCastCylinder(LAYER_WHEEL, C.convexFraction);
     constraint.SetVehicleCollisionTester(tester);
     // tyre grip × the ground's grip (Jolt's default is the square root of the product, which turns a 1.9 tyre on
     // 1.0 ground into 1.38): the Tuning panel's grip numbers are the real grip, and a host's ground grip (mud, sand,

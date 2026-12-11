@@ -38,7 +38,7 @@ import { PROVINCES } from './provinces.js';
 export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what you walk on
 /** The generator's version: a realm kept in the browser (js/cache.js) is used only when it was made by this one.
  *  Bump it whenever a change makes the same brief + seed give a different realm. */
-export const GEN_VERSION = 'w1b-1';
+export const GEN_VERSION = 'c1-1';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 

@@ -134,7 +134,9 @@ export function createSurface(realm) {
       // rock where it is steep (earlier on high, bare provinces), snow above the snow line where it can settle
       // (S2c, the lead's look: rock showed as giant paving stones on gentle forest and taiga slopes — rock now starts
       // at ~40° on high bare provinces, ~46° elsewhere)
-      const r0 = pv.relief.kind === 'alpine' || pv.tier >= 3 ? 0.23 : 0.3;
+      // C1 (owner, seed 47: rock in teeth along a dune ridge): a dune's slip face is loose sand at its angle of repose,
+      // never rock — rock in dune country only on real walls (~55°+)
+      const r0 = pv.relief.kind === 'dunes' ? 0.42 : pv.relief.kind === 'alpine' || pv.tier >= 3 ? 0.23 : 0.3;
       const rock = smooth(r0, r0 + 0.14, steep + 0.05 * nz.n2(x / 25, z / 25));
       const sl = pv.snowline + 140 * nz.fbm(x / 700, z / 700, 2);
       const snow = smooth(sl - 60, sl + 90, h) * (1 - smooth(0.26, 0.48, steep + 0.08 * nz.n2(x / 70, z / 70))) + (G.surface === 'snow' ? 0.6 : 0);

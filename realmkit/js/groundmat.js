@@ -272,16 +272,19 @@ void main() {
   vec3 gF = cross(gDxW, gDyW); float gl = length(gF);
   gF = gl > 1e-10 ? gF / gl : n; if (gF.y < 0.0) gF = -gF;
   // the slope the rules see: the face, softened toward the smooth normal (12-10: 0.7 → 0.5 of the face — with exact
-  // derivatives the face's jump from one triangle to the next drew rock / sand edges along the triangles, in teeth)
-  vec3 nS = normalize(mix(n, gF, 0.5));
+  // derivatives the face's jump from one triangle to the next drew rock / sand edges along the triangles, in teeth;
+  // C1, owner: rock / sand edges still followed the triangles on seed 47's dune ridge → 0.2 of the face: the smooth
+  // normal decides, the edge wanders by noise at 25 / 5 / ~1.5 m — a natural line, not the mesh's)
+  vec3 nS = normalize(mix(n, gF, 0.2));
   float steepP = 1.0 - nS.y;
   // the weights before the slope rules (js/surface.js wf), then the rules per pixel
   float wf[8]; wf[0] = vW0.x; wf[1] = vW0.y; wf[2] = vW0.z; wf[3] = vW0.w; wf[4] = vW1.x; wf[5] = vW1.y; wf[6] = vW1.z; wf[7] = vW1.w;
   float r0 = vRule.x * 0.5, nzz = vnoise(p / 25.0) - 0.5, nz6 = vnoise(p / 5.0 + 17.0) - 0.5;
+  float nz2 = (vnoiseP(texAt(1, 0.83).xz * 0.9 + 5.0, TEX_WRAP_NOISE) - 0.5) * (1.0 - smoothstep(40.0, 120.0, dist));     // (camera-safe coordinates: no swimming)
   // the pixel's own face decides; the vertices' rock share (rule.z) is added only past its middle, so the half-wall
   // triangles at a cliff's foot (one corner up the face) turn rock along a wobbly line instead of grass climbing the
   // wall in teeth, while a ledge above a face gets at most half a triangle of it
-  float rockS = max(smoothstep(r0 - 0.03, r0 + 0.19, steepP + 0.1 * nzz + 0.08 * nz6), smoothstep(0.45, 0.7, vRule.z + 0.3 * nzz));
+  float rockS = max(smoothstep(r0 - 0.03, r0 + 0.19, steepP + 0.12 * nzz + 0.1 * nz6 + 0.06 * nz2), smoothstep(0.45, 0.7, vRule.z + 0.3 * nzz));
   float snowS = wf[7] * (1.0 - smoothstep(0.26, 0.48, steepP + 0.16 * (vnoise(p / 70.0 + 3.7) - 0.5)));
   float ws[8]; float base = 0.0;
   for (int i = 0; i < 7; i++) { ws[i] = wf[i] * (1.0 - rockS); base += wf[i]; }

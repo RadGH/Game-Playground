@@ -229,8 +229,9 @@ export function createShape(L, seed, F) {
     if (range < 6) return cliffOut;
     // only a STEP (a riser between ledges: the climb packed into part of the window) is re-shaped; an even or curving
     // mountainside climbs the whole window at this slope (range ≈ 2·R·slope) and keeps its shape — the alpine walls
-    // and ridges stay as the grid made them (re-shaping them moved 11% of seed 1's ground by 5 m+)
-    const Ws = W * smooth(0.8, 0.55, range / (2 * R * sl));
+    // and ridges mostly stay as the grid made them (re-shaping every steep slope moved 11% of seed 1's ground by 5 m+,
+    // far − near +0.45 m; this gate: ~6%, +0.13 m; 0.8 / 0.55 kept more but left the escarpments as domes)
+    const Ws = W * smooth(0.95, 0.7, range / (2 * R * sl));
     if (Ws <= 0) return cliffOut;
     const t = (g - mn) / range;
     const to = Math.min(mxN, Math.max(mnN, mn + range * prof((t - 0.5) * CLIFF_K + 0.5)));

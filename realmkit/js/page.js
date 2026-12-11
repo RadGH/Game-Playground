@@ -24,6 +24,8 @@ import { createShaderWarm } from './warm.js';
 import { account } from '../../shared/rgs-account.js';
 import { createMaps } from './mapview.js';
 import { createTowns } from './towns3d.js';
+import { createClouds } from './clouds3d.js';
+import { createWeather3D } from './weather3d.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -103,9 +105,14 @@ const namesReady = Promise.all(['languages', 'concepts', 'patterns'].map(f => fe
 // ---------------------------------------------------------------- the world drawn
 const look = await createGroundLook({ THREE, quality, coverGlsl: GC_GROUND_GLSL });
 look.uniforms.uDebug.value = { light: 1, shadow: 2, shadowuv: 3, shadowmap: 4 }[params.get('debug')] || 0;      // ?debug=light | shadow | shadowuv: the ground's light alone
-const sky = createSky({ THREE, scene });
+// W5: the clouds (the weather picture + the deck) first: the sky dome reads their noise and the ground their picture
+let cloudQ = params.get('clouds') || store.get('clouds', quality === 'low' || coarse ? 'low' : quality === 'high' ? 'high' : 'medium');
+const clouds = createClouds({ THREE, scene, realm, quality: cloudQ });
+const sky = createSky({ THREE, scene, quality: cloudQ, cloudUniforms: clouds.uniforms });
+clouds.bindSky(sky.env, sky.uniforms); look.setClouds(clouds.uniforms); clouds.setQuality(cloudQ); sky.setCirrus(cloudQ === 'low' ? 0 : 0.35);
 let hours = +(params.get('time') || store.get('time', 10.5)), haze = +store.get('haze', 1);
-sky.setTime(hours, { haze });
+let day = Math.max(0, Math.floor(+(params.get('day') ?? store.get('day', 0)) || 0));
+sky.setTime(hours, { haze, day });
 const shadows = createShadows({ THREE, renderer, scene, sky, look, realm, quality, coarse, force: params.get('shadows') === '1' ? true : params.get('shadows') === '0' ? false : null });
 // W2: the water — still water drawn by the ground pieces themselves, river ribbons, waterfalls (js/water3d.js)
 const water = createWater({ THREE, scene, realm, quality, look });
@@ -119,6 +126,11 @@ const towns = createTowns({ THREE, scene, realm, pool, quality, look, shadows: s
 const waterNear = water;                 // (the tools' old name)
 // the ONE wind: the trees and the grass lean in the same gusts (Tree Kit)
 const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
+// W5: the weather — the realm clock, fronts moving across the realm (js/weather.js), drawn round the camera (js/weather3d.js)
+const weather = createWeather3D({ THREE, scene, renderer, realm, quality, sky, look, wind, water, clouds, seed });
+weather.setTime(hours); weather.setDay(day); weather.setHaze(haze);
+weather.setMode(params.get('wx') || store.get('wx', 'live'));
+weather.setClock(+(params.get('clock') ?? store.get('clock', 0)) || 0);
 tmark('water');
 // V2 felling: the felled trees of this realm (Tree Kit's edits list), kept with the realm in this browser (js/cache.js);
 // ?edits=0 opens it with every tree standing (the saved list is kept until the next felling)
@@ -167,6 +179,8 @@ tmark('names');
 if (detail) await detail.warm(camera);
 await towns.ready.catch(e => console.warn('realmkit towns', e?.message || e));
 await trees.fx.warm(renderer, camera);      // V2: the falling leaves and wood chips, built now (not at the first chop)
+weather.update(0, camera);                  // W5: the first weather picture, whole, before the first frame
+await weather.warm(camera);                 // W5: rain, snow and splash shaders built now (hidden until it rains)
 tmark('detail');
 
 // ---------------------------------------------------------------- the traveller (Tabard, from Planet Kit's hero)
@@ -339,6 +353,9 @@ maps = createMaps({ realm, pool, host: document.body, coarse, quality, lag, you:
 maps.full.follow(v => { ctl.top.x = v.x; ctl.top.z = v.z; ctl.top.alt = Math.max(250, Math.min(70000, v.mpp * innerHeight * 0.9)); });
 maps.mini.on = store.get('minimap', '1') !== '0';
 towns.shapes(list => maps.setHouses(list));
+// W5: the weather as a map layer (a button on the full map; ?wxmap=1 opens with it on)
+maps.setOverlay((ctx, v, w, h) => weather.mapLayer(ctx, v, w, h), 'Weather');
+if (params.get('wxmap') === '1') maps.overlayOn = true;
 if (params.get('view') === 'top') setView('top');
 for (const b of document.querySelectorAll('[data-minimap]')) {
   b.classList.toggle('on', (b.dataset.minimap === '1') === maps.mini.on);
@@ -375,9 +392,18 @@ $('#stats').innerHTML = [
 // look
 const fmtTime = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
 $('#time').value = hours; $('#time-out').textContent = fmtTime(hours);
-$('#time').addEventListener('input', e => { hours = +e.target.value; $('#time-out').textContent = fmtTime(hours); sky.setTime(hours, { haze }); store.set('time', hours); });
+$('#time').addEventListener('input', e => { hours = +e.target.value; $('#time-out').textContent = fmtTime(hours); weather.setTime(hours); store.set('time', hours); });
+// W5: the day (the weather goes on from day to day), the clock, the weather (live or a kind picked), the clouds' quality
+const showDay = () => { $('#day-out').textContent = 'Day ' + (weather.day + 1); };
+showDay();
+for (const [id, d] of [['#day-prev', -1], ['#day-next', 1]]) $(id).addEventListener('click', () => { weather.setDay(weather.day + d); store.set('day', weather.day); showDay(); });
+const segOn = (sel, attr, v) => { for (const b of document.querySelectorAll(sel + ' [' + attr + ']')) b.classList.toggle('on', b.getAttribute(attr) === String(v)); };
+segOn('#clock', 'data-clock', weather.clock); segOn('#wx', 'data-wx', weather.mode); segOn('#cloudq', 'data-cq', cloudQ);
+$('#clock').addEventListener('click', e => { const b = e.target.closest('[data-clock]'); if (!b) return; weather.setClock(+b.dataset.clock); store.set('clock', b.dataset.clock); segOn('#clock', 'data-clock', b.dataset.clock); });
+$('#wx').addEventListener('click', e => { const b = e.target.closest('[data-wx]'); if (!b) return; weather.setMode(b.dataset.wx); store.set('wx', b.dataset.wx); segOn('#wx', 'data-wx', b.dataset.wx); });
+$('#cloudq').addEventListener('click', e => { const b = e.target.closest('[data-cq]'); if (!b) return; cloudQ = b.dataset.cq; clouds.setQuality(cloudQ); sky.setCirrus(cloudQ === 'low' ? 0 : 0.35); store.set('clouds', cloudQ); segOn('#cloudq', 'data-cq', cloudQ); });
 $('#haze').value = haze; $('#haze-out').textContent = haze.toFixed(1) + '×';
-$('#haze').addEventListener('input', e => { haze = +e.target.value; $('#haze-out').textContent = haze.toFixed(1) + '×'; sky.setTime(hours, { haze }); store.set('haze', haze); });
+$('#haze').addEventListener('input', e => { haze = +e.target.value; $('#haze-out').textContent = haze.toFixed(1) + '×'; weather.setHaze(haze); store.set('haze', haze); });
 for (const b of document.querySelectorAll('[data-q]')) {
   b.classList.toggle('on', b.dataset.q === quality);
   b.addEventListener('click', () => { store.set('quality', b.dataset.q); const q = new URLSearchParams(location.search); q.set('q', b.dataset.q); location.search = q.toString(); });
@@ -415,7 +441,8 @@ function frame(t) {
   if (drive) timed('drive', () => drive.update(dt, inp));    // vehicles, riders, the drive camera (Drive Kit)
   chop.update(dt, ctl.mode === 'walk' && !drive?.seated);
   camera.updateMatrixWorld();
-  sky.update(camera);
+  timed('weather', () => weather.update(dt, camera));     // W5: the clock, the weather here, clouds, rain, wind, fog
+  sky.update(camera, t / 1000);
   timed('shadows', () => shadows.update(camera));
   look.update(camera, sky.env);
   timed('ground', () => ground.update(camera));
@@ -440,6 +467,8 @@ function frame(t) {
     });
   }
   if (frameN % 15 === 0) {
+    if (weather.clock > 0) { hours = weather.hours; if (!panel.hidden) { $('#time').value = hours; $('#time-out').textContent = fmtTime(hours); showDay(); } if (frameN % 600 === 0) { store.set('time', hours.toFixed(2)); store.set('day', weather.day); } }
+    if (!panel.hidden && !$('[data-pane="look"]').hidden) $('#wx-here').textContent = weather.describe();
     if (!panel.hidden) {
       if (!$('[data-pane="map"]').hidden) drawMap();          // the panel's map: you on it, pieces as they come
       $('#perf').innerHTML = [['Frames a second', Math.round(fps)], ['Ground pieces', `${ground.stats.drawn} drawn · ${ground.stats.built} kept`], ['Triangles', `${Math.round(ground.stats.tris / 1000)} k`], ['Building', `${ground.stats.pending} (${ground.stats.buildMs.toFixed(0)} ms each)`], ['Trees near', trees.stats.near], ['Trees far', trees.stats.far], ...(detail ? [['Rocks and props', `${detail.stats.drawn} drawn · ${detail.stats.meshes} draws`], ['Grass slots', `${Math.round(detail.cover.stats.slots / 1000)} k · ${detail.cover.drawn} draws`]] : []), ['Height here', `${Math.round(camera.position.y)} m`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -485,4 +514,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

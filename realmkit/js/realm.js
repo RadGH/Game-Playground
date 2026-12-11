@@ -32,6 +32,7 @@
 // Same brief + seed → the same realm in any process (tests).
 import { layoutRealm, fillBrief } from './layout.js';
 import { makeFields } from './fields.js';
+import { createWeather } from './weather.js';
 import { createShape } from './shape.js';
 import { buildHeightfield, priorityFill, provinceGrid } from './heightfield.js';
 import { findWater, waterIndex, oasisRadius } from './water.js';
@@ -246,6 +247,11 @@ function assemble(brief, seed, F, L, shape, water, world) {
     for (let k = 0; k < N * N; k++) { if (world.sea[k]) W[k] = 0; else { const id = world.lake[k]; if (id >= 0 && !water.lakes[id].dry) W[k] = water.lakes[id].level; } }
     return (realm.waterField = W);
   };
+  /** W5: the weather (js/weather.js), made on first use: fronts moving across the realm from its own climate fields.
+   *  realm.weatherAt(x, z, t) — t in hours of realm time (t % 24 the time of day); same seed + t = same weather. */
+  let wx = null;
+  Object.defineProperty(realm, 'weather', { get: () => (wx ||= createWeather(realm)), enumerable: false });
+  realm.weatherAt = (x, z, t, out) => realm.weather.at(x, z, t, out);
   const boatCache = new Map();
   realm.boatRoutes = (boat = {}) => { const k = JSON.stringify(boat); if (!boatCache.has(k)) boatCache.set(k, boatRoutes(realm, boat)); return boatCache.get(k); };
   const inside = L.seeds.filter(s => s.inside);

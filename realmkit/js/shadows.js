@@ -66,8 +66,10 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
     setGround(g) { ground = g; },
     update(camera) {
       const dir = sky.env.uSunDir;
-      if (dir.y < 0.04) { U.uShadowInfo.value.x = 0; near.castShadow = false; return; }      // the sun is down
-      near.castShadow = true; U.uShadowInfo.value.x = 1;
+      // the sun (or the moon, W5) is down: no shadow, the maps not drawn. (W5: castShadow is never switched off — that
+      // changes every lit material's shader, a ~200 ms stop each dusk and dawn once the realm clock runs by itself)
+      if (dir.y < 0.04) { U.uShadowInfo.value.x = 0; near.shadow.intensity = 0; near.shadow.autoUpdate = false; return; }
+      near.shadow.intensity = sky.env.shadowK ?? 1; near.shadow.autoUpdate = true; U.uShadowInfo.value.x = 1;      // (W5: soft under cloud)
       sinceFar++;
       // near: the box centred a little in front of the camera, at the ground under it
       camera.getWorldDirection(fw); fw.y = 0; if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1); fw.normalize();

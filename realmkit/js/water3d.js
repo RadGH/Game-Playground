@@ -440,8 +440,10 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     uCamPos: U.uCamPos, uMorphR: U.uMorphR,
     uSunDir: U.uSunDir, uSunCol: U.uSunCol, uSkyCol: U.uSkyCol, uGroundCol: U.uGroundCol, uHazeCol: U.uHazeCol, uHazeSun: U.uHazeSun,
     uHazeDensity: U.uHazeDensity, uHazeFall: U.uHazeFall, uZenith: U.uZenith, uHorizon: U.uHorizon,
+    // W5: the sky's dusk, cover, night and flash, the moon, the valley fog; the rain (rings on the water)
+    uSkyFx: U.uSkyFx, uMoonDir: U.uMoonDir, uMoonCol: U.uMoonCol, uSunClear: U.uSunClear, uFog: U.uFog, uWsRain: { value: 0 },
   };
-  const defines = low ? { WS_LOW: 1 } : {};
+  const defines = low ? { WS_LOW: 1, WS_RAIN: 1 } : { WS_RAIN: 1 };
   // still water: a style table (js/waterlook.js order)
   const styles = STILL_STYLES.map(id => waterStyle(id));
   const material = new THREE.ShaderMaterial({
@@ -529,6 +531,8 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     // (kept for the tools that read the old near-water window: nothing builds in steps any more)
     radius: 0, building: false, lastBuild: { steps: 0, worst: 0, total: buildMs, frames: 0 },
     update(camera, t) { shared.uWsTime.value = t; },
+    /** W5: how hard it rains here (0..1): rings on the water near the camera. */
+    setRain(v) { shared.uWsRain.value = v; },
     stats() { return { ribbons: pieces.length, ribbonVerts, falls: fl.length, buildMs, build: this.lastBuild }; },
   };
 }

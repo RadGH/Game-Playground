@@ -46,7 +46,7 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
   // ---------------- the far stand-ins: blocks + roofs, every town in two instanced draws, hazed like the ground
   const midMat = new THREE.MeshLambertMaterial({ vertexColors: false, name: 'town blocks' });
   midMat.onBeforeCompile = sh => {
-    if (look) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun', 'uHazeDensity', 'uHazeFall', 'uCamPos']) sh.uniforms[k] = look.uniforms[k];
+    if (look) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun', 'uHazeDensity', 'uHazeFall', 'uCamPos', 'uFog']) sh.uniforms[k] = look.uniforms[k];
     sh.vertexShader = 'varying vec3 vAirW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 aw = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING

@@ -8,6 +8,7 @@
 //   look.setMorph(level → [start, end])   from lod.morphRange
 //   look.update(camera, env)              every frame: camera position, sun, sky, haze (js/sky.js env)
 import { LAYERS, LAYER_MEAN, hexRGB } from './surface.js';
+import { PUDDLE_GLSL } from '../../treekit/js/weather.js';
 
 // R3 (2026-12-10): the five soils are Realm Kit's own 1024 px paintings (Codex, tools/codex-ground.mjs +
 // tools/ground-textures.py; the Oathwild 512 px pictures were soft and low in contrast — "blurry and bad")
@@ -30,6 +31,9 @@ const TEX_SCALES = [0.25, 0.83, 0.45, 0.05, 0.17], TEX_WRAP = 1000;    // the te
 export const AIR_GLSL = /* glsl */`
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uSkyCol; uniform vec3 uGroundCol;
 uniform vec3 uHazeCol; uniform vec3 uHazeSun; uniform float uHazeDensity; uniform float uHazeFall; uniform vec3 uCamPos;
+// W5: a band of fog lying in the valleys round the camera (js/weather3d.js): (base height m, 1 / thickness, density, 0);
+// density 0 = none (a material that never sets it has none)
+uniform vec4 uFog;
 // optical depth of exponential-height haze along the ray from the camera to p
 float hazeDepth(vec3 p) {
   vec3 d = p - uCamPos; float L = length(d);
@@ -38,16 +42,32 @@ float hazeDepth(vec3 p) {
   float b = abs(dy) < 1e-3 ? a : a * (1.0 - exp(-k * dy)) / (k * dy);
   return uHazeDensity * L * b;
 }
+// W5: the valley fog's optical depth along the same ray (thick below its base, thinning fast above it)
+float fogDepth(vec3 p) {
+  if (uFog.z <= 0.0) return 0.0;
+  vec3 d = p - uCamPos; float L = length(d);
+  float k = uFog.y, h0 = uCamPos.y - uFog.x, dy = d.y;
+  float h1 = h0 + dy;
+  // the mean of exp(-k·max(h, 0)) along the ray (exact when both ends are above the base; below it the fog is full)
+  float lo = min(h0, h1), hi = max(h0, h1), span = max(hi - lo, 1e-3);
+  float under = clamp(-lo / span, 0.0, 1.0);
+  float a = exp(-k * max(lo, 0.0)), b = exp(-k * max(hi, 0.0));
+  float above = span * (1.0 - under) * k > 1e-3 ? (a - b) / (k * span * (1.0 - under)) : a;
+  return uFog.z * L * (under + (1.0 - under) * above);
+}
 vec3 hazeColour(vec3 dir) {
   float s = max(dot(dir, uSunDir), 0.0);
   return uHazeCol + uHazeSun * pow(s, 6.0);
 }
 vec3 applyAir(vec3 col, vec3 p) {
-  float t = 1.0 - exp(-hazeDepth(p));
+  float hd = hazeDepth(p), fd = fogDepth(p);
+  float t = 1.0 - exp(-hd - fd);
   vec3 dir = normalize(p - uCamPos);
   // extinction tints the far ground blue before the haze covers it
-  vec3 ext = exp(-hazeDepth(p) * vec3(0.55, 0.8, 1.15));
-  return col * ext + hazeColour(dir) * t * (vec3(1.0) - ext * 0.15);
+  vec3 ext = exp(-hd * vec3(0.55, 0.8, 1.15) - fd);
+  // the fog is paler than the haze: lit by the sky and the sun through it (a soft white, coloured by the hour)
+  vec3 air = mix(hazeColour(dir), uHazeCol * 0.55 + uSkyCol * 0.55 + uSunCol * 0.1, fd / max(hd + fd, 1e-5));
+  return col * ext + air * t * (vec3(1.0) - ext * 0.15);
 }
 `;
 
@@ -55,12 +75,58 @@ vec3 applyAir(vec3 col, vec3 p) {
  *  (W2: "IDK why it is so dark because the sky is just blue"). Needs AIR_GLSL before it. */
 export const SKY_GLSL = /* glsl */`
 uniform vec3 uZenith; uniform vec3 uHorizon;
+// W5 (js/sky.js): (dusk 0..1, cloud cover, night 0..1, lightning flash), the moon's direction and light, the sun unclouded
+uniform vec4 uSkyFx; uniform vec3 uMoonDir; uniform vec3 uMoonCol; uniform vec3 uSunClear;
 vec3 skyAt(vec3 d) {
   float up = max(d.y, 0.0);
   vec3 col = mix(uHorizon, uZenith, pow(up, 0.45));
+  // dusk (Planet Kit M6's grade, for a flat world): the low sky on the sun's side glows warm and rich, a rose band sits
+  // above it, and the sky opposite turns a deep violet-blue — never greyer
+  if (uSkyFx.x > 0.001) {
+    vec2 hd = d.xz, hs = uSunDir.xz;
+    float side = 0.5 + 0.5 * dot(hd, hs) * inversesqrt(max(dot(hd, hd) * dot(hs, hs), 1e-8));
+    float low = 1.0 - smoothstep(-0.02, 0.35, up);
+    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    vec3 sat = max(mix(vec3(lum), col, 1.0 + 0.35 * uSkyFx.x), 0.0);
+    vec3 warm = sat * mix(vec3(1.0), vec3(1.3, 0.92, 0.62), low * side) * mix(vec3(1.0), vec3(1.12, 0.86, 1.08), (1.0 - low) * smoothstep(0.05, 0.6, up) * side * 0.8);
+    warm = mix(warm, warm * vec3(0.78, 0.84, 1.18), (1.0 - side) * 0.6);
+    col = mix(col, warm, uSkyFx.x * (1.0 - 0.7 * uSkyFx.y));
+  }
   col = mix(col, hazeColour(d), exp(-up * 9.0));
   float s = max(dot(d, uSunDir), 0.0);
-  return col + uSunCol * 0.07 * pow(s, 24.0) + uHazeSun * 0.3 * pow(s, 5.0);
+  col += (uSunCol * 0.07 * pow(s, 24.0) + uHazeSun * 0.3 * pow(s, 5.0)) * (1.0 - 0.75 * uSkyFx.y);
+  // night: a soft halo round the moon; a lightning flash lights the whole sky a moment
+  float m = max(dot(d, uMoonDir), 0.0);
+  col += uMoonCol * (0.3 * pow(m, 40.0) + 0.06 * pow(m, 6.0)) * uSkyFx.z * (1.0 - 0.6 * uSkyFx.y);
+  col += vec3(0.42, 0.46, 0.6) * uSkyFx.w;
+  return col;
+}
+`;
+
+/** W5: the weather picture and the clouds (js/clouds3d.js) — needs AIR_GLSL before it. */
+/** The weather picture + noise uniforms and the shared functions (any shader that reads the clouds). */
+export const CLOUD_PARS_GLSL = /* glsl */`
+uniform sampler2D uCN; uniform sampler2D uCovA; uniform sampler2D uCovB;
+uniform vec4 uCovDom;      // x0, z0, 1 / size, how far the new picture has faded in
+uniform vec4 uCloudP;      // the drift x, z (m), the deck's height, detail (0 Low, 1 Medium / High)
+vec4 coverAt(vec2 xz) { vec2 uv = (xz - uCovDom.xy) * uCovDom.z; return mix(texture2D(uCovA, uv), texture2D(uCovB, uv), uCovDom.w); }
+// the cloud's density at a point of the deck: the noise thresholded by the cover (cover 0.15: a few fair-weather heaps;
+// 0.5 half the sky; 1 a closed overcast with its own lumps)
+float cloudDensity(vec2 xz, float cov, float detail) {
+  vec2 q = xz + uCloudP.xy;
+  float n = texture2D(uCN, q / 17000.0).r * 0.58 + texture2D(uCN, q / 5300.0 + 0.37).g * 0.3;
+  if (detail > 0.0) n += (texture2D(uCN, q / 1600.0 + 0.71).b - 0.5) * 0.26 * detail;
+  float th = mix(0.9, 0.08, clamp(cov, 0.0, 1.0));
+  return smoothstep(th, th + 0.07 + 0.13 * cov, n);
+}
+// the sun's light through the clouds at a point on the ground (1 clear … ~0.2 under a thick cloud)
+float cloudShade(vec3 wp) {
+  if (uCovDom.z <= 0.0) return 1.0;
+  float ty = (uCloudP.z - wp.y) / max(uSunDir.y, 0.1);
+  vec2 xz = wp.xz + uSunDir.xz * max(ty, 0.0);
+  vec4 cv = coverAt(xz);
+  // (rain clouds are thick: under them the sun is a pale disc at most)
+  return (1.0 - 0.8 * cloudDensity(xz, cv.r, 0.0) * smoothstep(0.02, 0.1, cv.r)) * (1.0 - 0.75 * smoothstep(0.05, 0.5, cv.g));
 }
 `;
 
@@ -110,6 +176,22 @@ uniform sampler2DShadow uShadowNear; uniform sampler2DShadow uShadowFar; uniform
 #endif
 ${AIR_GLSL}
 ${SKY_GLSL}
+${CLOUD_PARS_GLSL}
+${PUDDLE_GLSL}
+// W5: the weather near the camera (js/weather3d.js): (rain now, wetness here, clock s, rain rings on 0 / 1)
+uniform vec4 uWxNear;
+// a ring where a raindrop lands in a puddle (Water Kit shader.js wkRing: one drop per 0.4 m cell, each at its own moment)
+float rkH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 rkRing(vec2 p, float t, float amount) {
+  vec2 c = floor(p), f = fract(p) - 0.5;
+  float h = rkH(c);
+  if (h > amount) return vec3(0.0);
+  vec2 o = vec2(rkH(c + 3.1), rkH(c + 7.7)) - 0.5;
+  vec2 d = f - o * 0.4;
+  float ph = fract(t * 1.1 + h * 7.0), r = length(d), R = ph * 0.42;
+  float e = (r - R) * 24.0; float ring = exp(-e * e) * (1.0 - ph);
+  return vec3(r > 1e-4 ? d / r * ring * 0.9 : vec2(0.0), ring);
+}
 varying vec3 vWorld; varying vec3 vRel; varying vec3 vN; varying vec4 vW0; varying vec4 vW1; varying vec4 vTint; varying vec4 vRock; varying vec4 vRule; varying float vWet; varying float vDepth; varying float vFlat;
 // ---- 12-10 grain fix (owner: "a weird grainy film … the grain moves as you move the camera", Realm 47, 64 km): the
 // world runs 0 … 66,000 m and a 32-bit float there steps 4–8 mm, so per-pixel world positions near the camera came out
@@ -393,16 +475,48 @@ void main() {
   }
   // R3: the rock's own relief lights it per pixel (near only; Medium / High)
   if (gBumpNear > 0.0) { vec3 bn = n + gRockBump * uBump * gBumpNear * rockShare * (1.0 - can); float bl = length(bn); if (bl > 1e-4) n = bn / bl; }
+  // W5: the weather on the ground, from the weather picture (js/clouds3d.js): snow lying on flat ground (it slides off
+  // slopes and rock, roads stay darker), wet ground darker and shiny, puddles in the flat spots near the camera
+  vec4 wxv = uCovDom.z > 0.0 ? coverAt(p) : vec4(0.0);
+  float snowLie = smoothstep(0.04, 0.45, wxv.a) * smoothstep(0.55, 0.85, nS.y) * (1.0 - 0.6 * rockShare) * (1.0 - 0.45 * netCov) * (1.0 - can);
+  if (snowLie > 0.0) c = mix(c, vec3(0.9, 0.93, 0.97) * (0.92 + 0.12 * dot(c, vec3(0.333))), snowLie * (0.5 + 0.5 * smoothstep(0.3, 0.9, wxv.a)));
+  float wetG = vWet > 0.5 ? 0.0 : wxv.b * (1.0 - snowLie);
   vec3 alb = pow(clamp(c, 0.0, 1.5), vec3(2.2));
+  alb *= 1.0 - 0.42 * wetG * (1.0 - 0.3 * rockShare);
   // S2c (the lead's look: "the ground still reads pale and washed out"): a little less light on the ground (it sat high
   // in the tone curve, where colours bleach) and a little more of its own colour — natural, not saturated
   alb = mix(vec3(dot(alb, vec3(0.2126, 0.7152, 0.0722))), alb, 1.14) * 0.86;
   // light: sun (soft wrap), sky from above, bounce from the ground; sky light reduced in valleys and at cliff feet
-  float open = vRock.a;
+  float open = mix(vRock.a, 1.0, 0.5 * uSkyFx.z);      // (W5: at night the sky is the only light — half the valley darkening, so faces stay a colour)
   float sun = max(dot(n, uSunDir), 0.0);
   vec3 sky = mix(uGroundCol, uSkyCol, n.y * 0.5 + 0.5) * open;
+  sky += uSkyCol * 0.9 * uSkyFx.z;          // W5: a cool night fill (Planet Kit M6: "the night side was pitch black") — dark, but a colour
   float shade = sun > 0.0 ? sunShadow(vWorld, n) : 1.0;
-  vec3 col = alb * (uSunCol * sun * shade + sky);
+  // the sun as it reaches this spot: unclouded, then through the clouds' own shadow moving over the land (W5)
+  // (Low / phones: from the weather picture already read here — no moving patches, no extra reads)
+  vec3 sunC = uSunClear * (uCloudP.w > 0.5 ? cloudShade(vWorld) : (1.0 - 0.6 * smoothstep(0.35, 0.95, wxv.r)) * (1.0 - 0.75 * smoothstep(0.05, 0.5, wxv.g)));
+  vec3 col = alb * (sunC * sun * shade + sky);
+  // W5: wet ground shines: the sky in it at a grazing look, the sun's glint; puddles fill the flat low spots near you
+  // (Tree Kit's puddle field), the sky in them, rain rings while it rains
+  if (wetG > 0.02) {
+    vec3 vv = normalize(-vRel);
+    vec3 rw = reflect(-vv, n);
+    float fw = 0.04 + 0.96 * pow(1.0 - max(dot(n, vv), 0.0), 5.0);
+    col += skyAt(normalize(vec3(rw.x, abs(rw.y), rw.z))) * fw * wetG * 0.3;
+    col += sunC * pow(max(dot(n, normalize(uSunDir + vv)), 0.0), 90.0) * wetG * 0.5 * shade;
+    if (dist < 160.0) {
+      float flatW = smoothstep(0.86, 0.97, nS.y) * (1.0 - rockShare);
+      float pm = tkPuddleMask(p, wetG, flatW, 0.0) * (1.0 - smoothstep(90.0, 160.0, dist));
+      if (pm > 0.01) {
+        vec3 pn = vec3(0.0, 1.0, 0.0);
+        if (uWxNear.x > 0.02 && uWxNear.w > 0.5) { vec3 rr = rkRing(p * 2.5, uWxNear.z, uWxNear.x) + rkRing(p * 2.5 + 0.5, uWxNear.z + 0.37, uWxNear.x); pn = normalize(vec3(-rr.x * 0.5, 1.0, -rr.y * 0.5)); }
+        vec3 pr = reflect(-vv, pn);
+        float fp = 0.02 + 0.98 * pow(1.0 - max(dot(pn, vv), 0.0), 5.0);
+        vec3 pc = mix(alb * 0.3 * (uSkyCol + sunC * 0.25), skyAt(normalize(vec3(pr.x, abs(pr.y), pr.z))), 0.35 + 0.6 * fp);
+        col = mix(col, pc, pm);
+      }
+    }
+  }
   // W2: the bed under still water: wet and darker, a little blue-green (the water pass draws the surface over it)
   if (vWet > 0.5 && vDepth > 0.0) col *= mix(vec3(0.78, 0.84, 0.86), vec3(0.45, 0.55, 0.6), clamp(vDepth / 3.0, 0.0, 1.0));
   // far rivers too thin for their ribbons at this distance: painted from the river picture, lit like the water (the
@@ -465,6 +579,10 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     uSkyCol: { value: new THREE.Color(0.5, 0.6, 0.75) }, uGroundCol: { value: new THREE.Color(0.25, 0.22, 0.18) },
     uHazeCol: { value: new THREE.Color(0.55, 0.65, 0.8) }, uHazeSun: { value: new THREE.Color(0.5, 0.4, 0.25) },
     uHazeDensity: { value: 0.00009 }, uHazeFall: { value: 1 / 1400 },
+    // W5 (js/sky.js, js/clouds3d.js, js/weather3d.js): the sky's extra numbers, the weather picture, the weather here
+    uSunClear: { value: new THREE.Color(3, 2.8, 2.5).multiplyScalar(0.55) }, uSkyFx: { value: new THREE.Vector4() }, uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonCol: { value: new THREE.Color(0, 0, 0) },
+    uFog: { value: new THREE.Vector4(0, 0.01, 0, 0) }, uWxNear: { value: new THREE.Vector4() },
+    uCN: { value: null }, uCovA: { value: null }, uCovB: { value: null }, uCovDom: { value: new THREE.Vector4(0, 0, 0, 1) }, uCloudP: { value: new THREE.Vector4(0, 0, 2000, 0) },
     uGcMask: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) }, uGcGrid: { value: new THREE.Vector2(2, 1) }, uGcWin: { value: new THREE.Vector4(0, 0, -1, -1) },
     uGcInfo: { value: new THREE.Vector4(0, 100, 20, 1) }, uGcCol: { value: Array.from({ length: 16 }, () => new THREE.Color(0.4, 0.55, 0.25)) }, uGcFocus: { value: new THREE.Vector2(0, 0) },
   };
@@ -537,6 +655,8 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
       uniforms.uNetInfo.value.set(QC, qn, 1, far);
       return { segments: ns, cells: lists.size, list: total };
     },
+    /** W5: share the clouds' noise and weather picture (js/clouds3d.js uniforms): cloud shadows, wet ground, lying snow. */
+    setClouds(CU) { for (const k of ['uCN', 'uCovA', 'uCovB', 'uCovDom', 'uCloudP']) uniforms[k] = CU[k]; },
     setMorph(fn) { for (let l = 0; l < 16; l++) { const [a, b] = fn(l); uniforms.uMorphR.value[l].set(a, b); } },
     update(camera, env) {
       // the camera as the shader holds it (32-bit), and per texture scale its offset worked out here in double precision:
@@ -545,7 +665,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
       uniforms.uCamPos.value.set(cx, cy, cz);
       const wrap = v => ((v % TEX_WRAP) + TEX_WRAP) % TEX_WRAP;
       TEX_SCALES.forEach((s, k) => uniforms.uTexOff.value[k].set(wrap(cx * s), wrap(cy * s), wrap(cz * s)));
-      if (env) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun', 'uZenith', 'uHorizon']) if (env[k]) uniforms[k].value.copy(env[k]);
+      if (env) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun', 'uZenith', 'uHorizon', 'uSunClear', 'uSkyFx', 'uMoonDir', 'uMoonCol', 'uFog']) if (env[k]) uniforms[k].value.copy(env[k]);
       if (env) { uniforms.uHazeDensity.value = env.uHazeDensity; uniforms.uHazeFall.value = env.uHazeFall; }
     },
   };

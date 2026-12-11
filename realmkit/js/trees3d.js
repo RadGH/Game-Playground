@@ -57,14 +57,26 @@ const NEAR_PROJECT = /* glsl */`vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
   vec4 rkO = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   float rkD = distance(rkO.xyz, cameraPosition);
+  // R6: shrubs (js/plant.js SHRUB_FLAG on aDrawn.w) thin out with distance, each at its own distance between ~0.24 and
+  // ~0.68 of the near ring (thick round you, sparse by the time the trees turn to pictures); past it, not drawn at all
+  float rkShrub = step(2048.0, aDrawn.w);
+  vec4 rkDh = aDrawn; rkDh.w -= 4096.0 * rkShrub;
   mvPosition = instanceMatrix * mvPosition;
-  mvPosition.y += rkDrawn(aDrawn, rkD);
+  mvPosition.y += rkDrawn(rkDh, rkD);
   vRkNear = smoothstep(uRkFade.x, uRkFade.y, rkD);
+  if (rkShrub > 0.5) {
+    vec2 rkC = mod(floor(rkO.xz * 0.5), 997.0);
+    float rkCut = uRkFade.x * mix(0.35, 1.0, fract(sin(dot(rkC, vec2(12.9898, 78.233))) * 43758.5453));
+    vRkNear = max(vRkNear, smoothstep(rkCut - 5.0, rkCut + 5.0, rkD));
+  }
 #else
   vRkNear = 0.0;
 #endif
 mvPosition = modelViewMatrix * mvPosition;
-gl_Position = projectionMatrix * mvPosition;`;
+gl_Position = projectionMatrix * mvPosition;
+#ifdef USE_INSTANCING
+  if (vRkNear > 0.999) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);   // wholly faded: off screen, no pixels
+#endif`;
 const RING = { low: { near: 170, far: 950 }, medium: { near: 250, far: 1500 }, high: { near: 340, far: 2100 } };
 
 export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false, wind = null, ground = null, edits = null, lie = 'felled' }) {

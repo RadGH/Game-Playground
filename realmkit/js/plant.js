@@ -18,7 +18,24 @@ export const DRAWN_SPACINGS = [4, 8, 16, 32];
 
 const TK = await loadJSON(new URL('../../treekit/data/species.json', import.meta.url));
 export const TREE_SPECIES = TK.species;
-const SPACING = 5.5, SHRUB_STEP = 4;
+const SPACING = 5.5, SHRUB_STEP = 3;
+/** R6 (owner 2026-12-11: "foliage and trees are on point, but there is still a lack of bushes"): the understory was
+ *  capped at ~75 a hectare whatever the biome asked for (moor 320, rainforest 300), and open ground had 25–40. Now a
+ *  biome's shrubs × SHRUB_MORE (+ SHRUB_BASE where it has any to speak of), up to SHRUB_MAX a hectare, in thickets and
+ *  gaps (slow noise), thicker where a wood thins out (forest edges and glades). Drawn near only, thinning with distance
+ *  (js/trees3d.js SHRUB_FADE). */
+/** Added to a shrub's 32 m drawn offset (aDrawn.w): js/trees3d.js tells shrubs from trees by it. */
+export const SHRUB_FLAG = 4096;
+export const SHRUB_MORE = 1.6, SHRUB_BASE = 40, SHRUB_MAX = 420;
+const CAND_HA = 10000 / (SHRUB_STEP * SHRUB_STEP);
+/** Slow value noise 0..1 over a ~26 m lattice (thickets and gaps of bushes). */
+function clumpAt(x, z, seed) {
+  const L = 26, fx = x / L, fz = z / L, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  const a = hash2(i, j, seed), b = hash2(i + 1, j, seed), c = hash2(i, j + 1, seed), d = hash2(i + 1, j + 1, seed);
+  return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+}
+/** Shrubs a hectare the understory aims for in a biome (before thickets and edges). */
+export const shrubsPerHa = count => Math.min(SHRUB_MAX, count * SHRUB_MORE + (count >= 20 ? SHRUB_BASE : 0));
 /** Is this Tree Kit species a shrub (understory: drawn near only, no collider)? */
 export const isShrub = id => ['bush', 'fern', 'bamboo'].includes(TK.species[id]?.form) || /bush|fern|heather|shrub/.test(id);
 
@@ -101,7 +118,7 @@ export function plantTile(realm, tx, tz, size = 128) {
   for (let b = 0; b < SN; b++) for (let a = 0; a < SN; a++) {
     const gi = Math.round(tx / SHRUB_STEP) + a, gj = Math.round(tz / SHRUB_STEP) + b;
     const u1 = hash2(gi, gj, seed + 11);
-    if (u1 > 0.12) continue;                                  // at most ~75 a hectare
+    if (u1 > 0.42) continue;                                  // at most ~470 a hectare (a thicket)
     const x = (gi + 0.1 + 0.8 * hash2(gi, gj, seed + 12)) * SHRUB_STEP, z = (gj + 0.1 + 0.8 * hash2(gi, gj, seed + 13)) * SHRUB_STEP;
     if (x < 0 || z < 0 || x > realm.size || z > realm.size) continue;
     const h = realm.heightAt(x, z, 4), e = 1.5, hx = realm.heightAt(x + e, z, 4) - h, hz = realm.heightAt(x, z + e, 4) - h;
@@ -112,7 +129,10 @@ export function plantTile(realm, tx, tz, size = 128) {
     if (so.road < 2 || so.trail < 1 || so.town > 0.2) continue;                         // W3: no shrubs on roads, trails or in towns
     const T = getBiome(so.biome).trees;
     if (!T?.shrubs || !T.shrubCount) continue;
-    if (u1 / 0.12 > Math.min(1, T.shrubCount / 75)) continue;
+    // thickets and gaps (×0.25 … ×1.75), thicker where the wood thins out (an edge or a glade: 5–60 trees a hectare)
+    const clump = 0.25 + 1.5 * Math.min(1, Math.max(0, (clumpAt(x, z, seed + 21) - 0.25) / 0.5));
+    const edge = so.trees > 5 && so.trees < 60 ? 1.35 : 1;
+    if (u1 > shrubsPerHa(T.shrubCount) * clump * edge / CAND_HA) continue;
     const id = pick(T.shrubs, hash2(gi, gj, seed + 14)), sp = TREE_SPECIES[id]; if (!sp) continue;
     const height = (sp.size?.height || 1.5) * 1.1 * (0.8 + 0.4 * hash2(gi, gj, seed + 15));
     const key = `${id}|mature|${T.season || 'summer'}`;
@@ -139,7 +159,8 @@ export function plantTile(realm, tx, tz, size = 128) {
   [16, 32].forEach((sp, q2) => {
     const q = q2 + 2, X0 = tx - sp, Z0 = tz - sp, W = Math.round(size / sp) + 3, H = latticeHeights(realm, X0, Z0, sp, W, W);
     for (let t = 0; t < nT; t++) {
-      if (shrub[t]) { drawn[t * 4 + q] = drawn[t * 4 + 1]; continue; }
+      // (R6: a shrub's last number carries SHRUB_FLAG, so the near-tree shader thins shrubs with distance)
+      if (shrub[t]) { drawn[t * 4 + q] = drawn[t * 4 + 1] + (q === 3 ? SHRUB_FLAG : 0); continue; }
       const x = out[t * 6], z = out[t * 6 + 2], gx = (x - X0) / sp, gz = (z - Z0) / sp;
       const i = Math.max(0, Math.min(W - 2, Math.floor(gx))), j = Math.max(0, Math.min(W - 2, Math.floor(gz))), u = gx - i, v = gz - j;
       const h00 = H[j * W + i], h10 = H[j * W + i + 1], h01 = H[(j + 1) * W + i], h11 = H[(j + 1) * W + i + 1];

@@ -24,6 +24,7 @@ await page.goto((process.env.BASE || 'http://localhost:8401/realmkit/') + `?seed
 await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 400000 });
 await page.evaluate(() => { const p = document.getElementById('panel'); if (p && !p.hidden) document.getElementById('panel-btn').click(); });
 const settle = async (ms = 1500) => {
+  await page.waitForTimeout(700);              // a frame or two after a jump, so the new tiles are asked for before "settled" is read
   for (let k = 0; k < 60; k++) { if (await page.evaluate(() => window.realmkit.settled)) break; await page.waitForTimeout(400); }
   await page.waitForTimeout(ms);
 };

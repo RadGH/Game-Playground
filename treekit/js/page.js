@@ -6,6 +6,7 @@
 //              how hard it rains and the rain's quality (the ONE weather, js/weather-fx.js), the season and falling leaves
 //   Matrix     (round 3) every tree of a group side by side: one column per age, state or season (snow included)
 //   Biomes     (round 3) a 140 m square planted the way a real biome grows, from the ground or a city-builder view
+//   Felling    (V2 2026-12-10) chop and fell any species at any size; drive the jeep into it (js/fell-view.js)
 // The live channel (tools/live.mjs, port 8670) keeps this page and Claude's command line (tools/tree-edit.mjs) on one
 // working copy: a change from either side redraws here within a second, marked with who made it.
 import * as THREE from 'three';
@@ -28,6 +29,7 @@ import { planBiome, biomeList } from './biome.js';
 import { createFallingLeaves, makeLeafPiles, treeSource } from './effects.js';
 import { createWeather, wetGroundMaterial } from './weather-fx.js';
 import { weatherNumbers, createLightning, WEATHER_KINDS, QUALITY_NAMES } from './weather.js';
+import { createFellView, heightOf } from './fell-view.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
 const $ = id => document.getElementById(id);
@@ -56,7 +58,8 @@ const groupOf = id => {
 };
 const pick = (v, list, d) => (list.includes(v) ? v : d);
 const state = {
-  mode: ['one', 'gallery', 'forest', 'matrix', 'biome'].includes(q.get('mode')) ? q.get('mode') : 'one',
+  mode: ['one', 'gallery', 'forest', 'matrix', 'biome', 'fell'].includes(q.get('mode')) ? q.get('mode') : 'one',
+  flId: q.get('tree') && SPECIES[q.get('tree')] ? q.get('tree') : 'oak', flSize: ['sapling', 'young', 'grown', 'ancient'].includes(q.get('size')) ? q.get('size') : 'grown', flFrom: 'front', flLie: 'felled', flSpeed: 40, flMass: 1250,
   oState: pick(q.get('state'), STATES, 'mature'), oSeason: pick(q.get('season'), SEASONS, 'summer'), snow: +(q.get('snow') || 0), cam: q.get('cam') === 'above' ? 'above' : 'ground',
   mGroup: pick(q.get('group'), Object.keys(GROUPS), 'trees'), mCols: pick(q.get('cols'), ['ages', 'states', 'seasons'], 'ages'), mLod: ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1, mCam: q.get('cam') === 'above' ? 'above' : 'ground',
   bId: q.get('biome') || 'temperate_deciduous', bSeason: pick(q.get('season'), SEASONS, null), bSnow: null, bLeaves: 'on', bLod: ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1, bCam: q.get('cam') === 'above' ? 'above' : 'ground', bSeed: 1,
@@ -418,7 +421,7 @@ async function rebuild() {
       await personReady;
       clearView();
       if (state.mode !== 'biome') groundColor(null);
-      if (state.mode === 'one') await buildOne(); else if (state.mode === 'gallery') await buildGallery(); else if (state.mode === 'matrix') await buildMatrix(); else if (state.mode === 'biome') await buildBiome(); else await buildForest();
+      if (state.mode === 'one') await buildOne(); else if (state.mode === 'gallery') await buildGallery(); else if (state.mode === 'matrix') await buildMatrix(); else if (state.mode === 'biome') await buildBiome(); else if (state.mode === 'fell') await buildFell(); else await buildForest();
       rebuilt++;
     } while (again);
     building = null;
@@ -722,6 +725,7 @@ renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   fps += ((1 / Math.max(1e-3, dt)) - fps) * 0.05;
   wind.update(dt); controls.update(); stepWeather(dt);
+  if (state.mode === 'fell') { fellView.update(dt); if ((fellT -= dt) < 0) { fellT = 0.2; factsFell(); } }
   renderer.info.reset(); renderer.render(scene, camera);
   if (view?.labels?.length) {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -744,6 +748,49 @@ function drawHud() {
   for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; hud.append(dt, dd); }
 }
 
+
+// ---------------------------------------------------------------- V2: the Felling view (js/fell-view.js)
+const fellView = createFellView({ THREE, scene, camera, controls, wind, person, frameSun });
+let fellT = 0;
+async function buildFell() {
+  const v = await fellView.build({ id: state.flId, size: state.flSize, lie: state.flLie });
+  view = { group: v.group, dispose: () => fellView.dispose(), stats: { trees: 1 }, labels: [] };
+  if (!buildFell.warm) { buildFell.warm = true; fellView.warm(renderer, camera); }
+  factsFell();
+}
+function panelFell() {
+  const el = $('fl-species'); el.textContent = '';
+  for (const id of Object.keys(SPECIES)) chip(el, SPECIES[id].label, id === state.flId, () => { state.flId = id; panelFell(); rebuild(); }, `${m1(heightOf(id, state.flSize))} m`);
+  seg($('fl-size'), state.flSize, v => { state.flSize = v; panelFell(); rebuild(); });
+  seg($('fl-from'), state.flFrom, v => { state.flFrom = v; panelFell(); });
+  seg($('fl-lie'), state.flLie, v => { state.flLie = v; panelFell(); rebuild(); });
+  $('fl-speed').value = state.flSpeed; $('fl-speed-v').textContent = `${state.flSpeed} km/h`;
+  $('fl-mass').value = state.flMass; $('fl-mass-v').textContent = `${fmt(state.flMass, { decimals: 0 })} kg`;
+}
+function factsFell() {
+  if (state.mode !== 'fell') return;
+  const I = fellView.info(); if (!I) return;
+  const hp = $('fl-hp'); hp.firstElementChild.style.width = `${Math.round(I.hp / I.max * 100)}%`; hp.classList.toggle('hurt', I.hits > 0 && I.standing);
+  $('fl-chop').disabled = !I.standing; $('fl-fell').disabled = !I.standing;
+  const rows = [['Tree', `${I.label} · ${m1(I.h)} m`], ['Trunk across', `${m2(I.diameter)} m`], ['Wood hardness', m2(I.hardness)],
+    ['Swings to fell', I.standing ? `${fmt(Math.ceil(I.hp), { decimals: 0 })} of ${fmt(Math.ceil(I.max), { decimals: 0 })} left` : 'felled'],
+    ['Left there', I.record ? `${I.record.state === 'gone' ? 'nothing' : I.record.state === 'stump_broken' ? 'a broken stump' : 'a stump'}${I.record.lie !== 'none' ? (I.record.lie === 'log' ? ' + a log' : ' + its trunk') : ''}` : '—'],
+    ['Leaves in the air', fmt(I.leaves, { decimals: 0 })], ['Fall cost a frame', `${m2(I.fxMs)} ms`]];
+  const fl = $('fl-facts'); fl.textContent = '';
+  for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; fl.append(dt, dd); }
+  const kj = v => `${fmt(v / 1000, { decimals: v < 10000 ? 1 : 0 })} kJ`;
+  const carRows = [['Needed to snap it', kj(I.needed)], ['Jeep at this speed', kj(0.5 * state.flMass * (state.flSpeed / 3.6) ** 2)]];
+  if (I.impact) carRows.push(['Last hit', I.impact.broken ? `snapped · ${fmt(Math.sqrt(2 * I.impact.energyLeft / state.flMass) * 3.6, { decimals: 0 })} km/h after` : 'stopped dead']);
+  const fc = $('fl-car'); fc.textContent = '';
+  for (const [a, b] of carRows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; fc.append(dt, dd); }
+}
+$('fl-chop').onclick = () => { fellView.chop(state.flFrom); factsFell(); };
+$('fl-fell').onclick = () => { fellView.fellNow(state.flFrom); factsFell(); };
+$('fl-plant').onclick = () => rebuild();
+$('fl-drive').onclick = () => { if (!fellView.info()?.standing) { rebuild().then(() => fellView.drive({ kmh: state.flSpeed, mass: state.flMass })); return; } fellView.drive({ kmh: state.flSpeed, mass: state.flMass }); };
+$('fl-speed').oninput = () => { state.flSpeed = +$('fl-speed').value; $('fl-speed-v').textContent = `${state.flSpeed} km/h`; factsFell(); };
+$('fl-mass').oninput = () => { state.flMass = +$('fl-mass').value; $('fl-mass-v').textContent = `${fmt(state.flMass, { decimals: 0 })} kg`; factsFell(); };
+
 // ---------------------------------------------------------------- start
 window.__tk = {
   ready: false, state, wind, weather, lightning, species: SPECIES,
@@ -760,7 +807,9 @@ window.__tk = {
   /** move the sun (round-4 shadow shots): sunAt([dx, y, dz]) from the view's middle */
   sunAt: off => { sunOff = off.slice(0, 3); frameSun(lastSunR); },
   look: (pos, target) => { camera.position.set(...pos); controls.target.set(...target); controls.update(); },
+  /** V2 felling view (tests, pictures): fell.chop(from) · fell.fellNow(from) · fell.drive({ kmh, mass }) · fell.info() */
+  fell: { chop: f => fellView.chop(f || state.flFrom), fellNow: f => fellView.fellNow(f || state.flFrom), drive: o => fellView.drive({ kmh: state.flSpeed, mass: state.flMass, ...o }), info: () => fellView.info(), view: () => fellView, set: o => { Object.assign(state, o); panelFell(); return rebuild(); } },
 };
-panelOne(); panelGallery(); panelForest(); panelMatrix(); panelBiome();
+panelOne(); panelGallery(); panelForest(); panelMatrix(); panelBiome(); panelFell();
 if (state.snow) setSnowOne(state.snow);
 setMode(state.mode);

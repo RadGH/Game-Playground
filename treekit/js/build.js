@@ -863,9 +863,11 @@ function cutFace(bark, centre, normal, r, sides, plan, { jag = 0, rng = Math.ran
   void rng;
 }
 
+/** Where a stump is cut (own units): { cut, broken } heights — the falling tree is drawn from there up (js/fall-fx.js). */
+export function stumpCut(plan) { const S = plan.S; return plan.trunk ? { cut: Math.max(S.rB * 1.3, plan.h * 0.035), broken: Math.max(S.rB * 2.6, plan.h * 0.09) } : null; }
 function drawStump(bark, plan, L, broken) {
   const T = plan.trunk, S = plan.S, rr = makeRng(plan.seed * 41 + 9);
-  const hs = Math.max(S.rB * (broken ? 2.6 : 1.3), plan.h * (broken ? 0.09 : 0.035));
+  const sc = stumpCut(plan), hs = broken ? sc.broken : sc.cut;
   const y0 = T.ctrl[0].y, y1 = T.ctrl[T.ctrl.length - 1].y, tTop = clamp((hs - y0) / (y1 - y0), 0.02, 0.5);
   const sides = Math.max(5, L.sides);
   const ts = [0, tTop * 0.25, tTop * 0.5, tTop * 0.8, tTop];
@@ -886,16 +888,19 @@ function drawStump(bark, plan, L, broken) {
 }
 
 /** A fallen tree: the trunk lying on the ground with broken limbs, its root plate torn up at the foot. Or a cut log. */
-function drawFallen(bark, plan, L, log) {
+function drawFallen(bark, plan, L, log, felled = false) {
   const S = plan.S, T = plan.trunk, rr = makeRng(plan.seed * 43 + 5);
-  const len = plan.h * (log ? 0.32 : 0.72), dir = az(rr() * TAU), side = V(-dir.z, 0, dir.x);
+  // felled (V2 felling): the trunk cut off its stump, lying along +x from the cut (no torn-up roots), longer
+  const lieA = rr() * TAU, a0 = felled ? 0 : lieA;
+  const len = plan.h * (log ? 0.32 : felled ? 0.8 : 0.72), dir = az(a0), side = V(-dir.z, 0, dir.x);
+  plan.lie = Math.atan2(dir.x, dir.z);
   const n = Math.max(3, log ? 3 : L.rings + 1), sides = Math.max(5, L.sides);
   const pts = [];
   for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), tt = log ? lerp(0.2, 0.2 + 0.32, t) : lerp(0.02, 0.72, t);
-    const r = log ? trunkR(T, tt) : trunkR(T, Math.max(tt, 0.12));
-    const wob = side.clone().multiplyScalar(Math.sin(t * 2.3 + plan.seed) * len * 0.03);
-    pts.push({ p: dir.clone().multiplyScalar(t * len - len * 0.5 * (log ? 1 : 0.2)).add(wob).setY(r * 0.88), r, wind: 0, ao: 0.85 + 0.15 * Math.sin(t * 7) });
+    const t = i / (n - 1), tt = log ? lerp(0.2, 0.2 + 0.32, t) : felled ? lerp(0.05, 0.85, t) : lerp(0.02, 0.72, t);
+    const r = log || felled ? trunkR(T, tt) : trunkR(T, Math.max(tt, 0.12));
+    const wob = side.clone().multiplyScalar(Math.sin(t * 2.3 + plan.seed) * len * (felled ? 0.015 * t : 0.03));
+    pts.push({ p: dir.clone().multiplyScalar(felled ? t * len : t * len - len * 0.5 * (log ? 1 : 0.2)).add(wob).setY(r * 0.88), r, wind: 0, ao: 0.85 + 0.15 * Math.sin(t * 7) });
   }
   if (!log) { const q = pts[pts.length - 1]; q.jag = 0.15; q.jagPh = rr() * TAU; }
   const logRings = tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge * 0.7 : 0, twist: S.twist, phase: 0, moss: L.sides > 5 ? 0.55 : 0.3, mossK: 1 / BARK_GAIN });
@@ -903,13 +908,13 @@ function drawFallen(bark, plan, L, log) {
   const along = b.p.clone().sub(a.p).normalize();
   // the far end: a cut face (log) or a splintered break
   cutFace(bark, b.p.clone(), along, b.r, sides, plan, { jag: log ? 0 : 0.9, rng: rr, edge: ringPoints(bark, logRings[logRings.length - 1]) });
-  if (log) cutFace(bark, a.p.clone(), along.clone().negate(), a.r, sides, plan, { edge: ringPoints(bark, logRings[0]) });
-  else {
+  if (log || felled) cutFace(bark, a.p.clone(), along.clone().negate(), a.r, sides, plan, { edge: ringPoints(bark, logRings[0]) });
+  if (!log) {
     // the torn-up foot: bare roots splaying out of the trunk's end (no earth disc — owner 2026-12-09: the flat brown
     // dirt plate read as a low-poly chunk, "for all fallen trees, no more dirt")
     const R = S.rB * 2.6, c = a.p.clone().addScaledVector(along, -a.r * 0.2);
     const nrm = along.clone().negate(), t1 = side.clone(), t2 = UP.clone();
-    if (L.limbSides) for (let k = 0; k < 7; k++) {
+    if (L.limbSides && !felled) for (let k = 0; k < 7; k++) {
       const ang = (k + rr() * 0.6) / 7 * TAU, from = c.clone().addScaledVector(t1, Math.cos(ang) * a.r * 0.45).addScaledVector(t2, Math.sin(ang) * a.r * 0.45);
       const mid = c.clone().addScaledVector(t1, Math.cos(ang) * R * 0.55).addScaledVector(t2, Math.sin(ang) * R * 0.4).addScaledVector(nrm, R * 0.12);
       const to = c.clone().addScaledVector(t1, Math.cos(ang) * R).addScaledVector(t2, Math.sin(ang) * R * 0.7).addScaledVector(nrm, R * 0.3);
@@ -952,7 +957,7 @@ export function buildStoryTree(name, opts = {}) {
   let tufts = null;
   if (DEADWOOD.includes(state)) {
     if (state === 'stump' || state === 'stump_broken') drawStump(bark, plan, L, state === 'stump_broken');
-    else drawFallen(bark, plan, L, state === 'log');
+    else drawFallen(bark, plan, L, state === 'log', state === 'felled');
   } else {
     if (plan.trunk && !plan.noTrunk) drawTrunk(bark, plan, L, rng);
     drawTrunkStubs(bark, plan, L);
@@ -977,7 +982,7 @@ export function buildStoryTree(name, opts = {}) {
   const scaleHeight = DEADWOOD.includes(state) ? plan.h : height;
   const sway = [DEADWOOD.includes(state) ? 1e4 : height, galeBend(plan.S.stiffness), plan.S.sway, plan.S.flutter];
   if (tufts) addSway(tufts, sway);
-  return { bark: bark.geometry(sway), foliage: leaf.tris ? leaf.geometry(sway) : null, tufts, height, scaleHeight, radius, trunkRadius: plan.S.rB, plan, sway, barkPicture: plan.S.barkPic || 'pine',
+  return { bark: bark.geometry(sway), foliage: leaf.tris ? leaf.geometry(sway) : null, tufts, height, scaleHeight, radius, trunkRadius: plan.S.rB, plan, sway, lie: plan.lie ?? null, cut: DEADWOOD.includes(state) ? null : stumpCut(plan), barkPicture: plan.S.barkPic || 'pine',
     foliageAtlas: cards ? 'card' : 'leaf', state, season,
     tris: { bark: bark.tris, leaf: leaf.tris, tufts: tufts ? tufts.index.count / 3 : 0 } };
 }

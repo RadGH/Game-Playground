@@ -9,6 +9,7 @@
 //   stump_broken  snapped off, splintered top
 //   fallen      the trunk lying on the ground, broken limbs, its root plate torn up at one end
 //   log         a cut length of trunk lying down (timber)
+//   felled      (V2 felling) the trunk cut off its stump, lying along +x from the cut, limbs broken off short
 // A season picks the leaves (picture, colour, how many are left) — species may say their own in a `seasons` block:
 //   "seasons": { "autumn": { "picture": "autumn_red", "leafiness": 0.85 }, "winter": { "picture": "autumn_brown", "leafiness": 0.2 } }
 // Evergreens (conifers, palms, tree ferns, holly …) keep their leaves all year; snow is a separate number in the wind
@@ -19,15 +20,15 @@
 //   stateHeight(state)      → share of the species' grown height a tree of that state is drawn at
 //   seasonLeaves(sp, season) → { picture, tint, leafiness, fruit, bare, bloom }
 //   isEvergreen(sp)
-export const STATES = Object.freeze(['sapling', 'young', 'mature', 'ancient', 'bare', 'dead', 'stump', 'stump_broken', 'fallen', 'log']);
+export const STATES = Object.freeze(['sapling', 'young', 'mature', 'ancient', 'bare', 'dead', 'stump', 'stump_broken', 'fallen', 'log', 'felled']);
 export const LIVING_STATES = Object.freeze(['sapling', 'young', 'mature', 'ancient']);
-export const DEADWOOD = Object.freeze(['stump', 'stump_broken', 'fallen', 'log']);
+export const DEADWOOD = Object.freeze(['stump', 'stump_broken', 'fallen', 'log', 'felled']);
 export const SEASONS = Object.freeze(['spring', 'summer', 'autumn', 'winter']);
-export const STATE_LABEL = Object.freeze({ sapling: 'Sapling', young: 'Young', mature: 'Grown', ancient: 'Ancient', bare: 'Bare', dead: 'Dead', stump: 'Stump', stump_broken: 'Broken stump', fallen: 'Fallen', log: 'Log' });
+export const STATE_LABEL = Object.freeze({ sapling: 'Sapling', young: 'Young', mature: 'Grown', ancient: 'Ancient', bare: 'Bare', dead: 'Dead', stump: 'Stump', stump_broken: 'Broken stump', fallen: 'Fallen', log: 'Log', felled: 'Felled trunk' });
 export const SEASON_LABEL = Object.freeze({ spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' });
 
 /** How tall each state is drawn, as a share of the species' grown height (a game may still pick its own height). */
-const HEIGHT = { sapling: 0.2, young: 0.55, mature: 1, ancient: 1.55, bare: 1, dead: 0.85, stump: 1, stump_broken: 1, fallen: 1, log: 1 };
+const HEIGHT = { sapling: 0.2, young: 0.55, mature: 1, ancient: 1.55, bare: 1, dead: 0.85, stump: 1, stump_broken: 1, fallen: 1, log: 1, felled: 1 };
 export const stateHeight = state => HEIGHT[state] ?? 1;
 
 const clone = o => JSON.parse(JSON.stringify(o));

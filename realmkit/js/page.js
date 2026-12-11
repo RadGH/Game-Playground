@@ -12,6 +12,8 @@ import { nameFeatures, FEATURE_KINDS, FEATURE_PLURAL } from './features.js';
 import { PROVINCES } from './provinces.js';
 import { createWaterNear } from './water3d.js';
 import { createTrees } from './trees3d.js';
+import { createChop } from './chop.js';
+import { createTreeEdits } from '../../treekit/js/edits.js';
 import { createShadows } from './shadows.js';
 import { createDetail } from './detail3d.js';
 import { createWind } from '../../treekit/js/kit.js';
@@ -111,12 +113,21 @@ look.setRivers(realm, waterNear.radius);
 // the ONE wind: the trees and the grass lean in the same gusts (Tree Kit)
 const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
 tmark('water');
-const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground });
+// V2 felling: the felled trees of this realm (Tree Kit's edits list), kept with the realm in this browser (js/cache.js);
+// ?edits=0 opens it with every tree standing (the saved list is kept until the next felling)
+const savedEdits = params.get('edits') === '0' ? null : await cache.getEdits(cacheKey);
+const edits = createTreeEdits(savedEdits);
+if (savedEdits) lag.note('felled trees loaded: ' + edits.size);
+let editsSave = 0;
+edits.on(() => { clearTimeout(editsSave); editsSave = setTimeout(() => cache.putEdits(cacheKey, edits.toJSON()), 1200); });
+const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground, edits });
 // S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
 tmark('trees');
 const detail = params.get('detail') === '0' ? null : await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
 const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
+// V2: chop the tree in reach on foot (F / the Chop button) — Tree Kit's felling rules (realmkit/js/chop.js)
+const chop = createChop({ trees, ctl, getHero: () => hero, host: $('#drive-hud'), lag });
 
 // the opening view: from the middle of the realm's biggest land, toward its highest summit
 await namesReady;
@@ -147,6 +158,7 @@ await namesReady;
 // the grass and rock shaders built behind the loading screen, not when the first rock comes into view
 tmark('names');
 if (detail) await detail.warm(camera);
+await trees.fx.warm(renderer, camera);      // V2: the falling leaves and wood chips, built now (not at the first chop)
 tmark('detail');
 
 // ---------------------------------------------------------------- the traveller (Tabard, from Planet Kit's hero)
@@ -186,7 +198,7 @@ async function startDrive(model = 'jeep') {
     lag.note('drive: loading');
     const [{ createRealmDrive }] = await Promise.all([import('../../drivekit/js/realm-drive.js'), loadHero()]);
     drive = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, lag, shadows: shadows.on, quality, getHero: () => loadHero(),
-      colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r),
+      trees, rocks: detail ? (x, z, r) => detail.colliders(x, z, r) : null,
       hudHost: $('#drive-hud'), touchHost: $('#touch-host'), onSeated: () => updateHint() });
     return drive;
   })();
@@ -198,16 +210,17 @@ async function startDrive(model = 'jeep') {
 $('[data-drive]').addEventListener('click', e => { e.currentTarget.blur(); startDrive(); });
 function onKey(code) {
   if (drive && drive.onKey(code)) return;          // Drive Kit's keys (E get in, T tuning; all keys while seated)
+  if (ctl.mode === 'walk' && chop.onKey(code)) return;   // F chops the tree in reach
   if (code === 'Digit4') { startDrive(); return; }
   if (code === 'Digit1') setView('fly'); else if (code === 'Digit2') setView('top'); else if (code === 'Digit3') setView('walk');
   else if (code === 'KeyM') togglePanel();
 }
 function updateHint() {
   if (drive?.seated) { $('#hint').textContent = 'W / S gas and brake (hold S to reverse) · A D steer · Space handbrake · E get out · X or 1–4 seats · C camera · T tuning'; return; }
-  if (drive && ctl.mode === 'walk') { $('#hint').textContent = 'W A S D run · E get in a vehicle near you · T tuning · Jeep / Rover add one in front of you · 1 flies again'; return; }
+  if (drive && ctl.mode === 'walk') { $('#hint').textContent = 'W A S D run · F chop a tree · E get in a vehicle near you · T tuning · Jeep / Rover add one in front of you · 1 flies again'; return; }
   $('#hint').textContent = ctl.mode === 'fly' ? 'W A S D fly · Q / E down / up · Shift faster · drag to look · 3 walks here'
     : ctl.mode === 'top' ? 'W A S D move · wheel zooms · drag pans · 3 walks at the middle'
-      : 'W A S D run · Shift walk · Space jump · drag to turn the camera · wheel zooms · 1 flies again';
+      : 'W A S D run · Shift walk · Space jump · F chop a tree · drag to turn the camera · wheel zooms · 1 flies again';
 }
 const panel = $('#panel'), panelBtn = $('#panel-btn');
 function togglePanel(on = panel.hidden) { panel.hidden = !on; panelBtn.setAttribute('aria-expanded', on); if (on) drawMap(); }
@@ -370,6 +383,7 @@ function frame(t) {
     hero.update(dt);
   }
   if (drive) timed('drive', () => drive.update(dt, inp));    // vehicles, riders, the drive camera (Drive Kit)
+  chop.update(dt, ctl.mode === 'walk' && !drive?.seated);
   camera.updateMatrixWorld();
   sky.update(camera);
   timed('shadows', () => shadows.update(camera));
@@ -439,4 +453,4 @@ toast.querySelector('[data-send]').addEventListener('click', async e => {
 });
 
 requestAnimationFrame(frame);
-window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { realm, camera, ctl, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

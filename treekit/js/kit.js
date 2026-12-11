@@ -27,6 +27,10 @@
 //   weatherNumbers, easeWetness, puddleMask, WEATHER_QUALITY, qualityTier, createLightning   its pure side (js/weather.js)
 //   buildStoryTree, tuftAtlas, treeMaterials   the lower level, for a game that groups trees its own way (Oathwild)
 //   createForestLod, treeBand   near / far / unseen trees for a game's own instanced forest (js/forest-lod.js, Oathwild P3)
+//   FELLING (V2 2026-12-10, README 'Felling'): createTreeEdits, treeId, parseTreeId, piecesOf (js/edits.js: the world-edits
+//                      list every tree source filters through), createFelling, treeHp, breakEnergy, trunkDiameter,
+//                      woodHardness, leafColours, restAngle, fallState, fallStep (js/fell.js: chop / impact rules, the
+//                      hinge fall), createFallFx (js/fall-fx.js: the fall, leaves, chips, shake drawn)
 import * as THREE from 'three';
 import { SPECIES } from './species.js';
 import { buildStoryTree } from './build.js';
@@ -46,6 +50,10 @@ export { createWeather, createPrecipitation, wetGroundMaterial, DEBRIS } from '.
 export { weatherNumbers, easeWetness, wetTarget, puddleMask, WEATHER_KINDS, WEATHER_QUALITY, QUALITY_NAMES, qualityTier, createLightning, flashAt, bumpAt, rainVelocity, snowDrift, debrisVelocity } from './weather.js';
 export { buildStoryTree, storyPlan } from './build.js';
 export { createForestLod, treeBand } from './forest-lod.js';
+export { createTreeEdits, treeId, parseTreeId, piecesOf, tilesOf, EDITS_FORMAT } from './edits.js';
+export { createFelling, treeHp, breakEnergy, trunkDiameter, woodHardness, leafColours, isShrubby, restAngle, fallState, fallStep, fallTime, WOOD } from './fell.js';
+export { createFallFx } from './fall-fx.js';
+export { stumpCut } from './build.js';
 export { tuftAtlas } from './tufts.js';
 export { treeMaterials } from './materials.js';
 export { SPECIES, gameKinds } from './species.js';

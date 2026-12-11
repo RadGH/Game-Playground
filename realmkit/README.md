@@ -9,7 +9,7 @@ blend, no visible tiling, 1024 px painted soils; no black in the trees, trees sp
 rain shadow, temperature — then provinces from the climate, ONE 2048² world heightfield eroded in physical order, the
 water found and carved on it; see "World-first (W1)") + **its tuning W1b** (2026-12-10: mostly land with clean coasts,
 superplate ranges tens of km long, huge provinces, few big lakes, boat rivers with floodplains and deltas, real
-waterfalls, a realm kept in the browser; see "World-first tuning (W1b)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
@@ -415,6 +415,40 @@ How can we identify that?"*
   answers, `waterkit/js/bodies.js`); caps of 96 tiles and 220 river pieces a window. Every step is labelled in the lag
   notes. `tests/water-near.test.mjs` builds the reported windows + a coast: worst step 4–13 ms (was 46,225).
 
+## Felling (V2, 2026-12-10)
+
+Trees can be chopped down on foot and knocked down by the vehicles; Tree Kit decides everything (treekit/README.md
+"Felling": the world-edits list, the chop and vehicle rules, the fall, leaves, chips, the stump and what lies there).
+Realm Kit only plugs it in:
+
+- **Every tile through the edits list** (`js/trees3d.js`). When a tile arrives from a worker, each tree is looked up in
+  the list (species + position to 10 cm, matched within 0.5 m) and marked cut; the near trees, the far pictures, the
+  colliders and so the sun shadows skip cut trees, so a felled tree is gone at every distance and never comes back —
+  also after the tile is forgotten and planted again, and after a reload. An edit hides that one tree **at once by its
+  instance index** (its near instance scaled to 0, its far card's size 0) without refilling any tile; the next refill
+  simply leaves it out. **Stumps and lying trunks** are their own instanced kinds (`species|stump|season`,
+  `species|felled|season`), drawn near only (to the near ring), at the living tree's own scale (the stump is that
+  trunk's) on its drawn ground; the lying trunk from the stump's edge along the fall, tipped to the slope. A felled
+  tree's stump is a walker collider; vehicles drive over stumps.
+- **Chop on foot** (`js/chop.js`): walking within 1.5 m of a trunk shows the tree's name, its hit points and a **Chop**
+  button (key **F**; on phones the button). A swing turns the traveller to the trunk, draws the weapon and plays the
+  sword swing (any held tool; no axe clip yet), and lands 0.3 s in: chips fly toward you and the tree shudders (more at
+  the creak near the end). Hit points by trunk and wood (a 19 m birch 7 swings, a grown oak ~24); one side only → it
+  falls away from you; notch from one side and finish from the other → it falls toward the notch.
+- **Vehicles** (`drivekit/js/realm-drive.js`): Drive Kit's tree source is these trees — standing trunks with their ids
+  (saplings, bushes and anything under 5 m soft: no post, flattened as the car rolls through), rocks as posts that never
+  break — and each hit goes to Tree Kit's `impact` (saplings snap, young trees snap at speed and slow the car, grown
+  trees stop it). A snapped tree falls along the car's path and stays lying.
+- **Saved with the realm** (`js/cache.js`): the list goes to the browser's store with the cached realm 1.2 s after a
+  change (`edits` store, dropped with the realm when it is evicted) and comes back when the realm opens again.
+  `?edits=0` opens it with every tree standing. `window.realmkit.edits` / `.chop` / `trees.drawnAt(id)` for tests.
+
+Measured (this PC, `node realmkit/tools/fell-look.mjs`, seed 1, a green-lowlands wood): a 19 m birch felled in 7 swings with F; frames through the whole fall 16.7 ms median / 16.8 p95 / 33 ms worst (one dropped frame, none over 50 ms) on desktop and phone-sized; starting a fall 1.4 ms (11–12 ms before the ground along the fall line was sampled once instead of per angle); the effects ~0.1 ms a frame. Before / after from near (22 m), mid (150 m) and far (700 m): the tree cut, no near instance and no far card at any of them, its stump drawn; still so after walking 1.2 km away and back (tiles dropped and planted again) and after a reload (the list saved: 1 tree). Phone-sized: right after the fall the tree was still in the arrays but hidden in place (near scale 0, far card size 0) — the instant hide; after the next refill it is left out. Vehicles (a test driver steering at the trunk, full throttle from 22 m): jeep into a 6.7 m young oak at 31.5 km/h → snapped, drove on at ~31 km/h; jeep into a 20.3 m maple → stopped dead (2.5 m from the trunk's middle), tree standing; rover into a 6.5 m oak at 19.6 km/h → snapped, drove on; rover into a 22.4 m maple → stopped. 0 console errors desktop and phone. Shots: `test-results/realmkit/fell/` (copies in `shots/fell/`: the jeep snapping a young oak, the rover stopped by a maple, chopping, the fall, the stump and trunk).
+
+Not done: the far ground's painted canopy (past ~2 km) does not change for one tree (a cleared-area mask when a game
+clears whole stands); an axe swing clip (the sword swing stands in); stumps and lying trunks are drawn only inside the
+near ring (~250 m; at mid and far distance they are too small to see); clearing a stump.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -462,6 +496,7 @@ How can we identify that?"*
   trees closer than their crowns allow (inside tiles and across edges, a temperate wood and a thick taiga), giants
   still grow and a thick wood keeps ~96 trees a tile, the same tile plants the same trees.
 - `node realmkit/tools/r3-shots.mjs`, `node realmkit/tools/lag-flight.mjs` — see "Crisp ground" and "Freezes".
+- `node realmkit/tools/fell-look.mjs` (`PHONE=1`, `ONLY=rams`) — V2 felling in a real realm: near / mid / far before and after a chop, walk away and back, reload, the jeep and the rover into small and big trees, frame times → `test-results/realmkit/fell/`; `node realmkit/tools/fell-strip.mjs <prefix> <first> <last> <out>` glues its frames into a strip.
 - `node --test realmkit/tests/s2c.test.mjs` — 7 checks (S2c): washes follow the land, the far ground keeps its height
   (mean gap at 8 / 32 m, red canyon rims), the lattice prefilter shared by the pieces and the walked ground, rivers off
   the grid, oases not circles, trees know the drawn ground, far shores found inside the triangles.
@@ -567,7 +602,8 @@ How can we identify that?"*
 | `js/fields.js` | W1: the physics — superplates (W1b) and plates, ranges + passes, rifts, tablelands, sea level, coastal plains, wind + rain shadow, temperature, volcanoes, presets |
 | `js/heightfield.js` | W1: the world grid G — base + uplift + relief, rock hardness, lake budget, multi-level stream-power erosion, priority flood, the grid lookup |
 | `js/shadows.js` | the sun's two shadow cascades |
-| `js/water3d.js`, `js/plant.js`, `js/trees3d.js` | near water + waterfalls; planting; trees near and far |
+| `js/water3d.js`, `js/plant.js`, `js/trees3d.js` | near water + waterfalls; planting; trees near and far (V2: through Tree Kit's edits list, stumps and lying trunks, chop / impact) |
+| `js/chop.js` | V2: chop the tree in reach on foot (F / the Chop button) |
 | `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture |
@@ -575,6 +611,7 @@ How can we identify that?"*
 
 ## History
 
+- **V2 tree felling (2026-12-10, Claude helper)** — every tree tile through Tree Kit's world-edits list (hide by instance index, stumps and lying trunks near), F / Chop on foot (`js/chop.js`), Drive Kit's trees are Tree Kit's (`trees.near` / `trees.impact`), the list saved with the cached realm (`js/cache.js` store `edits`, `?edits=0`), `tools/fell-look.mjs`.
 - **Drive Kit hook (2026-12-10, Claude helper)** — the Drive button (key 4) loads `drivekit/js/realm-drive.js`; while seated the walker's controls and hero step aside for the drive session (`page.js` +33 lines).
 
 - **W1b tuning (2026-12-10, Claude helper)** — superplates (long ranges with foothills), mostly-land presets, coastal

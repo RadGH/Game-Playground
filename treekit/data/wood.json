@@ -1,0 +1,20 @@
+{
+  "_about": "Tree Kit felling numbers (js/fell.js, README 'Felling'). hardness: how hard a species' wood is to cut and to snap (1 = an ordinary broadleaf; oak 1.3, pine 0.65, willow 0.55). breakK: joules to snap a trunk 1 m across at hardness 1 (a trunk snaps when the vehicle's 1/2 m v^2 is more than breakK x hardness x d^3, d = trunk diameter in metres). hpPerD2: chopping hit points per square metre of trunk diameter at hardness 1 (one ordinary swing = power 1), at most maxHp (a giant). trunkAt: where the trunk is measured, as a share of the drawn foot radius (the foot flares out). saplingTrunk: saplings are drawn much thinner than a grown tree of the same species scaled down.",
+  "breakK": 1200000,
+  "maxHp": 80,
+  "hpPerD2": 16,
+  "trunkAt": 0.6,
+  "saplingTrunk": 0.5,
+  "default": 1,
+  "hardness": {
+    "oak": 1.3, "ancient_oak": 1.3, "gnarled_oak": 1.35, "elder_oak": 1.4,
+    "beech": 1.2, "maple": 1.1, "autumn_maple": 1.1, "walnut": 1.2, "olive": 1.3, "acacia": 1.4,
+    "birch": 0.85, "silver_birch": 0.85, "aspen": 0.6, "poplar": 0.6, "willow": 0.55, "blossom_tree": 1,
+    "pine": 0.65, "fir": 0.6, "spruce": 0.6, "larch": 0.8, "cedar": 0.7, "redwood": 0.6, "cypress": 0.75, "cypress_italian": 0.75,
+    "baobab": 0.35, "kapok": 0.4, "mangrove": 1, "palm_fan": 0.5, "bamboo": 0.9,
+    "story_fern_a": 0.3, "story_fern_b": 0.3, "story_fern_c": 0.3, "fern_clump": 0.2,
+    "dead_snag": 0.5, "dead_pine": 0.5, "sapling": 0.9,
+    "apple": 1, "pear": 1, "cherry": 1, "plum": 1, "peach": 1, "orange": 1, "lemon": 1
+  },
+  "shrubHardness": 0.3
+}

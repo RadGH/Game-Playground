@@ -12,7 +12,9 @@
 //
 // Where the server is:
 //   on games.radgh.com or any *.games.radgh.com page  -> https://games.radgh.com/api
-//   anywhere else (LAN dev)                          -> localStorage['rgs.api'] if set, else <this host>:8600/api
+//   anywhere else (LAN dev)                          -> localStorage['rgs.api'] if set, else https://games.radgh.com/api
+//   (2026-12-11: no local API runs on the Windows PC, so the old <this host>:8600 default left LAN reports stuck in the
+//   on-device queue; the live API allows LAN origins. Set rgs.api to a local API to test against one.)
 // The session lives in an HttpOnly cookie on games.radgh.com. When the server also hands this page a token (it does
 // on every sign-in), the token is kept in localStorage['rgs.session'] and sent as a Bearer header — that is what
 // makes LAN dev work, where the cookie does not apply.
@@ -31,7 +33,7 @@ function apiBase() {
   if (HOSTED.test(location.hostname)) return 'https://games.radgh.com/api';
   const own = ls.get('rgs.api');
   if (own) return own.replace(/\/+$/, '');
-  return `${location.protocol}//${location.hostname}:8600/api`;
+  return 'https://games.radgh.com/api';
 }
 function accountPage() {
   const own = typeof location !== 'undefined' && !HOSTED.test(location.hostname) && ls.get('rgs.account');

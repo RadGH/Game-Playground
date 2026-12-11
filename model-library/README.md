@@ -51,6 +51,35 @@ and file size the pipeline writes back). `data/spend.json` lists every paid job.
   can carry any weapon the game has. Hands can't close (no finger bones).
 * Clothing and armour are part of the one mesh (not modular). Re-colouring needs a texture edit.
 
+## Recolours (shared hook, 2026-12-11)
+
+One body, many monsters: a **recolour** turns a body's colours to a new hue while each pixel keeps its own light and
+shade (a multiply tint only darkens an orange body towards brown). It started as Deepmark's `js/client/recolour.js`
+(round D11, Morrowmaw sea-green on the Cinder Wyrm's body) and now lives here so any game or kit can use it.
+
+* `js/recolour.js` — the hook, no three.js import, works on any loaded body (fal.ai, Model Library, critter):
+  `recolourBody(group, specOrName)` patches the body's own copies of its materials (never the shared ones; safe to call
+  again); `loadRecolours()` / `useRecolours(table)` + `variant(id)` / `specOf(name)` for named variants;
+  `recolourOf(rules, defId)` reads an Oathwild-rules monster row's `recolour` (a spec, or a variant name);
+  `recolourRgb` and `checkSpec` do the same maths in plain JS (tests, swatches).
+* `data/recolours.json` — the named variants: `{ name, monster | model, recolour, from? }`. `monster` = an Oathwild
+  monster id (body found the way the game finds it), `model` = a Model Library id. A spec is `hue` (#rrggbb, only its
+  hue is used), `mix`, `sat`, `val`, optional `satFloor`, `valFloor`, `lift`, `parts`.
+* **Painter's rule — no black:** `valFloor` (default 0.08) means the recolour never makes a pixel darker than that (or
+  than it was); `lift` (opt-in) raises the darkest parts to a deep shade of the new hue. `checkSpec` refuses a black
+  hue, crushed brightness or a floor turned off. `parts`: `[{ "match": "eye", "keep": true }]` leaves matching
+  materials / meshes alone, or gives them their own spec.
+* Rows marked `from: "deepmark:<id>"` mirror Deepmark's `data/bosses.json` rows; the test keeps them equal.
+* **Who uses it:** Deepmark (its old path `js/client/recolour.js` is now a one-line door to this file — drawing
+  unchanged); Dungeon Kit's `js/monsters3d.js` (`make('frost-goblin')` or `make(id, { recolour })`). Oathwild does
+  not recolour (its `art.json` `tint` stays as is).
+* **Review:** the **Recolours** tab on this page (`?view=recolours&variant=rime-wolf`): each variant next to its base,
+  colour chips before → after, the painter's-rule check, how to use it. Shots: `test-results/recolour/`.
+* Tests: `node --test model-library/tests/recolour.test.js` (maths, no new black, every base exists, Deepmark rows
+  equal, the hook on stand-in meshes, Deepmark's door).
+
+To add a variant: one row in `data/recolours.json`, look at it in the Recolours tab, run the test.
+
 ## Rebuild / add a model
 
 1. Add a row to `data/models.json` (id, name, group, role, height in metres, `look`, `clips` = Meshy library ids → our
@@ -72,7 +101,8 @@ git-ignored; the committed sheet is `ref/<id>/turnaround.webp`, and the prompt i
 
 | File | What |
 |---|---|
-| `index.html`, `js/library.js`, `css/library.css` | the page: cards, filters by group, orbit viewer with every clip, wireframe, numbers, sheet + prompt. `window.modelLibrary.select(id)` / `.state()` for tests |
+| `index.html`, `js/library.js`, `css/library.css` | the page: cards, filters by group, orbit viewer with every clip, wireframe, numbers, sheet + prompt; a Models / Recolours switch. `window.modelLibrary.select(id)` / `.state()` / `.view(v, variant)` / `.recolour(id)` for tests |
+| `js/recolour.js`, `data/recolours.json`, `js/recolours.js` | the shared recolour hook, its named variants, the Recolours view |
 | `data/models.json`, `data/spend.json` | catalog + every paid job |
 | `tools/sheet.mjs`, `tools/crop.py`, `tools/build.mjs`, `tools/sync.py` | the pipeline above |
 | `models/<id>.glb`, `models/<id>.webp` | the packed models and their card pictures |

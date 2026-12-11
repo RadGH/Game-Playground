@@ -6,6 +6,19 @@
 .filters button { padding: 4px 12px; border-radius: 14px; }
 .filters button.on { background: var(--accent, #5b8def); color: #fff; }
 
+.views { display: flex; gap: 6px; margin-top: 10px; }
+.views button { padding: 5px 14px; border-radius: 8px; }
+.views button.on { background: var(--accent, #5b8def); color: #fff; }
+
+/* Recolours view: named variants (data/recolours.json) next to their base */
+.rc-list { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.rc-card .nm { display: flex; align-items: center; gap: 8px; }
+.rc-chip { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid #0006; }
+.rc-swatches { display: flex; gap: 4px; padding: 0 10px 10px; }
+.info .rc-swatches { padding: 0 0 4px; }
+.rc-sw { flex: 1; height: 16px; border-radius: 4px; border: 1px solid #0005; min-width: 18px; }
+#rc-stage { width: 100%; height: clamp(320px, 62vh, 680px); display: block; }
+
 .layout { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 16px; padding: 8px 20px 24px; align-items: start; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .card { background: #1c1f26; border: 1px solid #2c313b; border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: inherit; }
@@ -49,6 +62,8 @@
 }
 @media (max-width: 480px) {
   .top, .layout { padding-left: 12px; padding-right: 12px; }
-  #stage { height: 56vh; }
+  #stage, #rc-stage { height: 52vh; }
 }
 
+
+[hidden] { display: none !important; }

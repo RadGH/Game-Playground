@@ -14,9 +14,10 @@
   <a class="back" href="../">← Playground</a>
   <h1>Model Library</h1>
   <p class="muted">Enemy models made with Meshy from Codex reference sheets, rigged and animated. None is used by a game yet.</p>
+  <nav class="views" id="views"><button data-view="models" class="on">Models</button><button data-view="recolours">Recolours</button></nav>
   <div class="filters" id="filters"></div>
 </header>
-<main class="layout">
+<main class="layout" id="models-view">
   <section class="grid" id="grid" aria-label="Models"></section>
   <section class="detail" id="detail" hidden>
     <div class="stage-wrap">
@@ -31,6 +32,16 @@
       </div>
     </div>
     <div class="info" id="info"></div>
+  </section>
+</main>
+<main class="layout rc-layout" id="recolours-view" hidden>
+  <section class="grid rc-list" id="rc-list" aria-label="Recolour variants"></section>
+  <section class="detail">
+    <div class="stage-wrap">
+      <canvas id="rc-stage"></canvas>
+      <div class="stage-bar"><span class="muted">Left: the base body · right: the named variant</span></div>
+    </div>
+    <div class="info" id="rc-info"></div>
   </section>
 </main>
 <script type="module" src="js/library.js"></script>

@@ -112,6 +112,22 @@ async function select(m) {
 }
 function countBones(root) { let n = 0; root.traverse(o => { if (o.isBone) n++; }); return n; }
 
+// ---------- views: Models | Recolours (js/recolours.js, named variants from data/recolours.json) ----------
+let view = 'models', RC = null;
+async function setView(v, variant) {
+  view = v;
+  for (const b of $('views').children) b.classList.toggle('on', b.dataset.view === v);
+  $('models-view').hidden = v !== 'models'; $('filters').hidden = v !== 'models'; $('recolours-view').hidden = v !== 'recolours';
+  const u = new URL(location.href); u.searchParams.set('view', v); if (v !== 'recolours') u.searchParams.delete('variant'); history.replaceState(null, '', u);
+  if (v === 'recolours') { RC ??= await import('./recolours.js'); await RC.openRecolours(variant); }
+}
+for (const b of $('views').children) b.onclick = () => setView(b.dataset.view);
+
 drawFilters(); drawGrid();
-const first = cat.models.find(m => m.status === 'ready'); if (first) select(first);
-window.modelLibrary = { select: id => select(cat.models.find(m => m.id === id)), state: () => ({ current: current?.id, playing, clips: Object.keys(actions) }) };
+const q = new URLSearchParams(location.search);
+if (q.get('view') === 'recolours') setView('recolours', q.get('variant'));
+else { const first = cat.models.find(m => m.status === 'ready'); if (first) select(first); }
+window.modelLibrary = {
+  select: id => select(cat.models.find(m => m.id === id)), state: () => ({ view, current: current?.id, playing, clips: Object.keys(actions), recolours: RC?.recoloursState() }),
+  view: setView, recolour: id => RC?.showRecolour(id),
+};

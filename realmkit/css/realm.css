@@ -89,3 +89,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rk-toast button { min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--rk-line); background: transparent; color: var(--rk-ink); }
 .rk-toast button[data-send] { background: var(--rk-accent); border-color: var(--rk-accent); color: #1c1408; font-weight: 600; }
 .rk-toast[hidden] { display: none; }
+/* V2 felling: the tree in reach on foot, its hit points, the Chop button (js/chop.js) */
+.rk-chop { position: fixed; left: 50%; bottom: calc(92px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 5px 5px 5px 14px; border-radius: 12px; background: rgba(10, 14, 17, .78); border: 1px solid var(--rk-line); color: var(--rk-ink); z-index: 19; pointer-events: auto; white-space: nowrap; max-width: calc(100vw - 24px); }
+.rk-chop[hidden] { display: none; }
+.rk-chop-t { display: grid; gap: 4px; min-width: 110px; }
+.rk-chop-t b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.rk-chop-bar { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.rk-chop-bar > i { display: block; height: 100%; width: 100%; background: var(--rk-good); transition: width .15s; }
+.rk-chop.hurt .rk-chop-bar > i { background: var(--rk-accent); }
+.rk-chop-b { min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--rk-accent); color: #1c1408; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+.rk-chop-b kbd { display: inline-block; margin-right: .45em; padding: 0 .3em; border: 1px solid rgba(28, 20, 8, .35); border-radius: 4px; font: 600 11px/1.45 ui-monospace, monospace; }
+@media (pointer: coarse) { .rk-chop { bottom: calc(150px + var(--safe-b)); } .rk-chop-b { min-height: 46px; } .rk-chop-b kbd { display: none; } }

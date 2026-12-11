@@ -1,6 +1,6 @@
 # Drive Kit — vehicles with real suspension (Jolt Physics)
 
-**Status:** experiment, phase 1 + 2 (2026-12-10, owner approved the plan in `docs/vehicle-physics-research.md`). The
+**Status:** experiment, phase 1 + 2 + 3 (2026-12-10, owner approved the plan in `docs/vehicle-physics-research.md`). The
 **jeep** (Vehicle Kit) and a new **all-terrain rover** (six 1.1 m balloon tyres on long-travel pillar suspension, front
 and rear wheels steer, very high grip; built in Vehicle Kit's Blender path and painted by Codex) drive on Jolt Physics'
 own car model: real springs and dampers, tyre grip curves, engine with a torque curve, gearbox, differentials and
@@ -8,14 +8,14 @@ anti-roll bars. Four seats each: walk up and get in (the nearest door; the drive
 get out on clear ground; Tabard riders sit in the seats (the library's driving and sitting clips, pelvis pinned to the
 seat every frame). Chase camera + hood / seat view. Keys, controller and touch (UI Kit). A **Tuning panel** with Jolt's
 own settings, live. Runs on its own test track and in **Realm Kit** (its Drive button). 9 Node tests; desktop and
-phone-sized browser runs with 0 console errors.
+phone-sized browser runs with 0 console errors. **Phase 3 (2026-12-10, V2): trees knock down** — Tree Kit decides
+each hit (treekit/README.md "Felling"): saplings and bushes are flattened as the car rolls through, young trees snap at
+speed and the car carries on slower by the energy the break took, grown trees stop it dead; the felled tree falls along
+the car's path and is gone for good (Realm Kit's edits list). 12 Node tests.
 **Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=rover` starts in the rover,
 `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks` at a place. In Realm Kit:
 http://localhost:8401/realmkit/ → **Drive** (key 4) puts a jeep in front of you; the Drive bar adds a jeep or a rover.
-**Next:** phase 3 — tree felling **in Tree Kit** (owner 2026-12-10: "Tree felling and stuff should be made part of the
-tree kit"): the fall, leaves, stump and log, chop rules, the vehicle break threshold and the world-edits list live in
-`treekit/`; Drive Kit already reports impacts to `trees.impact()` and drops a post when Tree Kit says it broke (below).
-Then: water (wading drag / floating), ground grip by surface (mud, sand, snow through the ground body's friction), the
+**Next:** water (wading drag / floating), ground grip by surface (mud, sand, snow through the ground body's friction), the
 rest of the fleet (pickup, hatchback, box truck, tractors with trailers on a hinge, the bicycle on Jolt's motorcycle
 controller), a gun mount + gunner seat, get-in / get-out clips.
 **Parked:** multiplayer seats (server-owned seats, driver-owned physics — Oathwild later); low gravity for the rover
@@ -46,7 +46,7 @@ into a trunk, a rock, another vehicle, deep water, a drop or ground too steep to
 import { createDrive } from '<playground>/drivekit/js/drive.js';
 const drive = await createDrive({
   ground: { heightAt(x, z), rows?(x0, z0, step, n, j0, j1), waterAt?(x, z) },   // the host's ground
-  trees?: { near(x, z, r) → [{ x, z, r, id? }], impact?(trunk, { speed, mass, energy, vehicle }) → 'break' | null },
+  trees?: { near(x, z, r) → [{ x, z, r, id?, soft? }], impact?(trunk, { mass, speed, dir, energy, vehicle }) → { broken, energyLeft } },
 });
 const v = drive.addVehicle('jeep' | 'rover', presetOverride?, { at: [x, z] | [x, y, z], yaw });
 v.drive({ throttle, steer, handbrake });   // −1..1 (throttle − = brake, then reverse; steer + = right)
@@ -66,11 +66,16 @@ It knows nothing about Realm Kit. A host plugs in a **ground source** and option
   lattice: a whole patch in 48 ms instead of 580 ms point by point; matches `realm.groundAt` to 7 mm).
 - **Local origin**: Jolt sees `world − origin`; the origin follows the focus vehicle's patch (shifting every body), so a
   realm 64 km across drives the same as one at 0 (the tests run 30 km out).
-- `trees.near(x, z, r)` — solid trunks (and rocks) near a vehicle become static posts within 40 m. Tree Kit shaped on
-  purpose: **phase 3 puts felling in Tree Kit**. Drive Kit only reports a hit (a vehicle that lost ≥ 1.5 m/s in one step
-  with a trunk against it) to `trees.impact(trunk, { speed, mass, energy, vehicle })`; if Tree Kit answers `'break'`,
-  Drive Kit removes that post for good and the vehicle carries on slower. The fall, the leaves, the stump and log, the
-  break threshold and the world-edits list are Tree Kit's.
+- `trees.near(x, z, r)` — trunks (and rocks) near a vehicle within 40 m: solid ones become static posts (slippery,
+  friction 0.15, so tyres slide off a trunk instead of climbing it); `soft` ones (saplings, bushes) get no post.
+- `trees.impact(trunk, { mass, speed, dir, energy, vehicle })` — **phase 3 (V2): checked BEFORE each physics step** for
+  every trunk in a moving vehicle's path this step (ahead along its velocity, within its half-width; speed counted toward
+  the trunk). Tree Kit's `createFelling().impact(trunk.id, …)` answers `{ broken, fallDir, energyLeft }`: broken → the
+  post is removed before the step, never comes back, and only the part of the velocity toward the trunk is cut to
+  `√(2·energyLeft/m)`; not broken → the post stays, the vehicle stops against it, and the same trunk is not asked again for
+  half a second. The older `'break'` / `null` answers still work (60 % of the speed kept). `drive.stats.impacts / broken /
+  hits` (the last few: along, side, speed, energy left, speed after). The fall, the leaves, the stump, what lies there, the
+  threshold and the edits list are Tree Kit's; `js/realm-drive.js` wires Realm Kit's trees (`trees`) and rocks (`rocks`).
 
 `js/session.js` (`createDriveSession`) is the page glue both pages use: spawn and draw vehicles, get in / swap / out,
 riders, cameras, readout, seat chips, prompts, the Tuning panel. `js/realm-drive.js` is the Realm Kit adapter.
@@ -141,6 +146,11 @@ walker is built by Realm Kit's own warm-up.
   result byte for byte; tuning (every control maps to a value in range with a Jolt name, live change raises the ride,
   gear count change rebuilds in place at the same speed, variants); trunks are posts; impacts are reported and a broken
   trunk lets the jeep through.
+- `node --test drivekit/tests/felling.test.mjs` — 3 checks with Tree Kit's own rules (V2): a sapling is flattened (no
+  post, barely slowed, felled for good); a young pine snaps at speed and slows the jeep by about its break energy, falling
+  the way the jeep went (stump_broken); a grown oak stops the jeep dead and stands.
+- `node realmkit/tools/fell-look.mjs` — in Realm Kit: chop, then the jeep and the rover into small and big trees (Realm
+  Kit README "Felling").
 - `node drivekit/tools/look.mjs [steps]` — the review page in a real browser (takes the heavy-job lock): start, jeep,
   bumps, ramp, climbs, rover moguls, logs, passengers + out + back in + seat view, tuning (a live change measured),
   the suspension strip, `perf`; `realm` = Realm Kit's Drive button end to end. `PHONE=1` phone-sized, `THROTTLE=4` a 4×
@@ -178,6 +188,8 @@ walker is built by Realm Kit's own warm-up.
 
 ## History
 
+- **2026-12-10 — phase 3 (V2 helper)**: trees through Tree Kit's felling (pre-step impact check, soft trunks, energy left
+  → new speed, slippery posts); Realm Kit's trees as the tree source; 3 tests.
 - **2026-12-10 — phase 1 + 2 (Claude helper)**: Jolt vendored; the kit; jeep + rover (new Vehicle Kit model, Blender +
   Codex paint); seats, riders, cameras, inputs; Tuning panel; test track + review page; Realm Kit's Drive button;
   tree source shaped for Tree Kit (owner: felling belongs in Tree Kit); 9 tests; browser runs desktop + phone.

@@ -1,15 +1,20 @@
 // Drive Kit — driving in a Realm Kit world. Realm Kit's page loads this only when its Drive button is pressed (Jolt
 // downloads then, not before). The realm is just the ground source: realm.groundAt (the drawn 2 m ground) for the
 // heightfield patches, the tree trunks and solid rocks near a vehicle as posts.
+// V2 (2026-12-10): the trees are Tree Kit's — Realm Kit's trees object (realmkit/js/trees3d.js) gives the standing
+// trunks with their ids (saplings and bushes soft) and decides each hit with Tree Kit's felling rules (trees.impact):
+// small trees snap and fall along the car's path, big ones stop it; a felled tree is gone for good (the edits list).
 //
-//   const rd = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders, lag, getHero, hudHost, touchHost })
+//   const rd = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, trees, rocks, lag, getHero, hudHost, touchHost })
+//     trees: Realm Kit's trees (near + impact); rocks(x, z, r) → [[x, z, r]] solid rocks (posts that never break)
+//     (colliders(x, z, r) → [[x, z, r]] still works in place of both: posts only, nothing breaks)
 //   rd.spawn('jeep' | 'rover')     a vehicle 7 m in front of the walker, its driver's door toward you
 //   rd.getIn() · rd.onKey(code) → true when Drive Kit used the key · rd.update(dt, inp) · rd.seated · rd.session
 import { createDrive } from './drive.js';
 import { createDriveSession } from './session.js';
 import { joltLoadMs } from './jolt.js';
 
-export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
+export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
   if (!document.querySelector('link[data-drivekit]')) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/drivekit.css', import.meta.url).href; l.dataset.drivekit = '1';
     document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; });
@@ -21,8 +26,18 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
     rows: (x0, z0, s, n, j0, j1) => latticeHeights(realm, x0, z0 + j0 * s, s, n, j1 - j0),
     waterAt: (x, z) => realm.waterAt(x, z),
   };
-  // trunks and solid rocks as posts, behind the Tree Kit-shaped source (phase 3: Tree Kit's own trees.near + impact)
-  const drive = await createDrive({ ground, trees: { near: (x, z, r) => colliders(x, z, r).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) } });
+  // trunks (Tree Kit: they can break) and solid rocks (they never do) as posts
+  const posts = (f, x, z, r) => (f ? f(x, z, r).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) : []);
+  const treeSource = trees ? {
+    near: (x, z, r) => [...trees.near(x, z, r), ...posts(rocks, x, z, r)],
+    impact: (trunk, hit) => {
+      if (!trunk.id) return { broken: false, energyLeft: 0 };             // a rock
+      const r = trees.impact(trunk.id, hit);
+      if (r.broken) lag?.note?.(`drive: ${trunk.soft ? 'flattened' : 'snapped'} a tree at ${(hit.speed * 3.6).toFixed(0)} km/h (${Math.round(r.energy / 1000)} of ${Math.round(r.needed / 1000)} kJ)`);
+      return r;
+    },
+  } : { near: (x, z, r) => posts(colliders, x, z, r) };
+  const drive = await createDrive({ ground, trees: treeSource });
   lag?.note?.('drive: Jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const W = ctl.walker;

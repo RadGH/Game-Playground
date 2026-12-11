@@ -27,6 +27,7 @@
     <button type="button" role="tab" data-mode="forest">Forest in the wind</button>
     <button type="button" role="tab" data-mode="matrix">Matrix</button>
     <button type="button" role="tab" data-mode="biome">Biomes</button>
+    <button type="button" role="tab" data-mode="fell">Felling</button>
   </nav>
   <button type="button" class="tk-live" id="live" aria-live="polite"><i></i><span>Live channel…</span></button>
 </div>
@@ -136,6 +137,29 @@
     </section>
 
     <!-- FOREST IN THE WIND -->
+    <section class="tk-card" data-for="fell">
+      <h2>Fell a tree</h2>
+      <div class="tk-chips tk-chips-s tk-chips-scroll" id="fl-species" role="radiogroup" aria-label="Tree"></div>
+      <div class="tk-row"><span class="tk-lbl">Size</span><div class="tk-seg" id="fl-size" role="radiogroup" aria-label="Size"><button type="button" data-v="sapling">Sapling</button><button type="button" data-v="young">Young</button><button type="button" data-v="grown">Grown</button><button type="button" data-v="ancient">Ancient</button></div></div>
+      <div class="tk-row"><span class="tk-lbl">Swing from</span><div class="tk-seg" id="fl-from" role="radiogroup" aria-label="Swing from"><button type="button" data-v="front">Front</button><button type="button" data-v="back">Back</button><button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button></div></div>
+      <div class="tk-row"><span class="tk-lbl">Leaves behind</span><div class="tk-seg" id="fl-lie" role="radiogroup" aria-label="What is left lying"><button type="button" data-v="felled">Trunk + limbs</button><button type="button" data-v="log">Log</button><button type="button" data-v="none">Nothing</button></div></div>
+      <div class="tk-hp" id="fl-hp" aria-label="Hit points"><i></i></div>
+      <div class="tk-actions">
+        <button type="button" class="tk-btn" id="fl-chop">Chop</button>
+        <button type="button" class="tk-btn ghost" id="fl-fell">Fell it</button>
+        <button type="button" class="tk-btn ghost" id="fl-plant">Plant again</button>
+      </div>
+      <p class="tk-note-s">The first half of the hits cut the notch on the side you swing from. Finish from the far side and it falls toward the notch; keep to one side and it falls away from you.</p>
+      <dl class="tk-facts" id="fl-facts"></dl>
+    </section>
+    <section class="tk-card" data-for="fell">
+      <h2>Car impact</h2>
+      <div class="tk-row"><label class="tk-lbl" for="fl-speed">Speed</label><input type="range" id="fl-speed" class="tk-range" min="5" max="110" step="1" value="40"><b id="fl-speed-v" class="tk-val">40 km/h</b></div>
+      <div class="tk-row"><label class="tk-lbl" for="fl-mass">Weight</label><input type="range" id="fl-mass" class="tk-range" min="600" max="6000" step="50" value="1250"><b id="fl-mass-v" class="tk-val">1,250 kg</b></div>
+      <div class="tk-actions"><button type="button" class="tk-btn" id="fl-drive">Drive the jeep into it</button></div>
+      <p class="tk-note-s">A trunk snaps when the jeep's energy is more than its strength, which grows with the trunk's width cubed: saplings flatten, young trees snap at speed, grown trees stop it dead. The jeep keeps what the break did not take.</p>
+      <dl class="tk-facts" id="fl-car"></dl>
+    </section>
     <section class="tk-card" data-for="forest">
       <h2>Weather</h2>
       <div class="tk-chips" id="weather" role="radiogroup" aria-label="Weather"></div>

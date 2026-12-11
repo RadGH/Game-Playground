@@ -4,9 +4,12 @@
 //   import { createDrive, PRESETS } from '<playground>/drivekit/js/drive.js';
 //   const drive = await createDrive({ ground: { heightAt(x, z), rows?(…), waterAt?(x, z) }, trees?: TREE SOURCE })
 //   tree source (Tree Kit shaped, so felling can live in treekit/ — owner 2026-12-10):
-//     trees.near(x, z, r) → [{ x, z, r, id? }]   solid trunks near a point (Drive Kit makes them posts)
-//     trees.impact?(trunk, { speed, mass, energy, vehicle }) → 'break' | null   called when a vehicle hits a trunk;
-//       'break' = Tree Kit fells it (its fall, stump, log, edits list): Drive Kit only drops the post and slows the car
+//     trees.near(x, z, r) → [{ x, z, r, id?, soft? }]   trunks near a point: solid ones become posts; soft ones
+//       (saplings, bushes) get no post — a vehicle running into one reports an impact and rolls on through
+//     trees.impact?(trunk, { mass, speed, dir: [dx, dz], energy, vehicle }) → { broken, fallDir, energyLeft } (Tree Kit
+//       createFelling().impact — V2 2026-12-10) or the older 'break' | null. Checked BEFORE each physics step for every
+//       trunk in a moving vehicle's path: broken → the post is removed before the step and the vehicle carries on with
+//       energyLeft (½·m·v² → its new speed); not broken → the post stays and the vehicle stops against it
 //   (a plain function (x, z, r) → [[x, z, r]] still works: no impacts are reported then)
 //   const v = drive.addVehicle('jeep', preset?, { at: [x, z] | [x, y, z], yaw })   preset: a name in data/vehicles.json
 //                                         or an object (merged over the model's own preset)
@@ -85,6 +88,8 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
   const riders = new Map();                   // rider → { vehicle, seat }
   const statics = new Set();
   const treeBodies = new Map();               // key → { body, x, z }
+  const softTrees = new Map();                // key → trunk (no post: saplings and bushes)
+  const tried = new Map();                    // key → step number of the last impact that did not break it
   let acc = 0, focus = null, treeT = 0, nextId = 1;
   const stats = { joltLoadMs: joltLoadMs(), steps: 0, physicsMs: 0, stepMs: 0, frameSteps: 0, patchMs: 0, treesMs: 0, trees: 0, patchSwaps: 0, reorigins: 0, bodies: 0 };
 
@@ -139,34 +144,55 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       if (veh !== focus && veh.cur.speed < 0.2) continue;
       for (const o of trees.near(p[0], p[2], treeRadius)) { const k = o.id ?? (o.x.toFixed(1) + '_' + o.z.toFixed(1)); if (!felled.has(k)) want.set(k, o); }
     }
-    for (const [k, o] of treeBodies) if (!want.has(k)) { world.removeBody(o.body); treeBodies.delete(k); }
+    for (const [k, o] of treeBodies) if (!want.has(k) || want.get(k).soft) { world.removeBody(o.body); treeBodies.delete(k); }
+    softTrees.clear();
     for (const [k, o] of want) {
       const { x, z, r } = o;
+      if (o.soft) { if (trees.impact) softTrees.set(k, o); continue; }
       if (treeBodies.has(k)) continue;
       const y = ground.heightAt(x, z);
-      const body = world.addStatic(world.cylinder(4, r), [x, y + 3.2, z], [0, 0, 0, 1], { friction: 0.7 });
+      // a slippery post: tyres slide off a trunk instead of climbing it (a high-grip rover rode up a trunk on end)
+      const body = world.addStatic(world.cylinder(4, r), [x, y + 3.2, z], [0, 0, 0, 1], { friction: 0.15 });
       body.userData = 'tree';
       treeBodies.set(k, { body, x, z, r, trunk: o });
     }
     stats.trees = treeBodies.size; stats.treesMs = performance.now() - t0;
   }
 
-  /** A vehicle that lost speed hard this step with a post against its body: tell the tree source (Tree Kit decides). */
+  /**
+   * Before a physics step: every trunk in a moving vehicle's path this step (ahead of it along its velocity, within its
+   * half-width) is offered to the tree source. Broken → no post this step and the vehicle keeps energyLeft; not broken
+   * → the post stays (the vehicle stops against it) and the same trunk is not asked again for half a second.
+   */
   function impacts() {
     for (const veh of vehicles) {
-      const a = veh.prev, b = veh.cur, lost = Math.hypot(a.vel[0], a.vel[2]) - Math.hypot(b.vel[0], b.vel[2]);
-      if (lost < 1.5) continue;
-      const reach = Math.hypot(veh.spec.dims.length, veh.spec.dims.width) / 2 + 0.4;
-      for (const [k, o] of treeBodies) {
-        if (Math.hypot(o.x - b.pos[0], o.z - b.pos[2]) > reach + o.r) continue;
-        const speed = Math.hypot(a.vel[0], a.vel[2]), mass = veh.def.body.mass;
-        const r = trees.impact(o.trunk, { speed, mass, energy: 0.5 * mass * speed * speed, vehicle: veh });
-        if (r === 'break') {
-          world.removeBody(o.body); treeBodies.delete(k); felled.add(k);
-          // the car goes on, slower by what the break took (Tree Kit will refine this with the real energy)
-          const v = new J.Vec3(a.vel[0] * 0.6, b.vel[1], a.vel[2] * 0.6); world.bi.SetLinearVelocity(veh.body.GetID(), v); J.destroy(v);
-        }
+      const c = veh.cur, vx = c.vel[0], vz = c.vel[2], speed = Math.hypot(vx, vz);
+      if (speed < 0.8) continue;
+      const ux = vx / speed, uz = vz / speed, d = veh.spec.dims, halfL = d.length / 2, halfW = d.width / 2;
+      const ahead = speed * STEP * 2 + 0.15;
+      for (const [map, soft] of [[treeBodies, false], [softTrees, true]]) for (const [k, o] of map) {
+        const rx = o.x - c.pos[0], rz = o.z - c.pos[2];
+        const along = rx * ux + rz * uz, side = Math.abs(rx * uz - rz * ux);
+        if (along <= 0 || along > halfL + o.r + ahead || side > halfW + o.r) continue;
+        if (tried.has(k) && stats.steps - tried.get(k) < 30) continue;
+        const trunk = soft ? o : o.trunk;
+        const toward = speed * Math.max(0.3, along / Math.hypot(rx, rz)), mass = veh.def.body.mass;
+        const res = trees.impact(trunk, { mass, speed: toward, dir: [ux, uz], energy: 0.5 * mass * toward * toward, vehicle: veh });
         stats.impacts = (stats.impacts || 0) + 1;
+        const broken = res === 'break' || res?.broken === true;
+        if (!broken) { tried.set(k, stats.steps); continue; }
+        if (!soft) { world.removeBody(o.body); treeBodies.delete(k); } else softTrees.delete(k);
+        felled.add(k); tried.delete(k);
+        // the vehicle carries on with what the break left (old 'break' answers: 60 % of its speed)
+        const E = 0.5 * mass * toward * toward;
+        const left = res === 'break' ? E * 0.36 : Math.max(0, Math.min(E, res.energyLeft ?? 0));
+        const k2 = toward > 0 ? Math.sqrt(2 * left / mass) / toward : 1;
+        // only the part of the velocity toward the trunk is taken away
+        const lose = toward * (1 - k2);
+        const v = new J.Vec3(vx - ux * lose, c.vel[1], vz - uz * lose); world.bi.SetLinearVelocity(veh.body.GetID(), v); J.destroy(v);
+        c.vel[0] = vx - ux * lose; c.vel[2] = vz - uz * lose;
+        stats.broken = (stats.broken || 0) + 1;
+        (stats.hits ||= []).push({ trunk: trunk.id ?? k, along: +along.toFixed(2), side: +side.toFixed(2), halfL, speed: +speed.toFixed(2), toward: +toward.toFixed(2), left: Math.round(left), vAfter: +Math.hypot(c.vel[0], c.vel[2]).toFixed(2) }); if (stats.hits.length > 8) stats.hits.shift();
       }
     }
   }
@@ -181,11 +207,11 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
         if (veh.seats.driver == null) veh.phys.drive({ throttle: 0, steer: 0, brake: 0, handbrake: 1 });
         veh.phys.prePhysics();
       }
+      if (trees?.impact) impacts();
       const s0 = performance.now();
       world.step(STEP);
       stats.stepMs = performance.now() - s0;
       for (const veh of vehicles) { const t = veh.prev; veh.prev = veh.cur; veh.cur = veh.phys.read(t); }
-      if (trees?.impact) impacts();
       acc -= STEP; n++; stats.steps++;
     }
     if (n >= maxCatchUp) acc = Math.min(acc, STEP);       // never spiral: drop time the page could not keep up with
@@ -222,7 +248,7 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
     for (const [dx, dz] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (Math.abs(ground.heightAt(x + dx, z + dz) - y) > 0.55) return 'too steep';
     if (Math.abs(y - veh.cur.pos[1]) > 2.5) return 'a drop';
     const w = ground.waterAt?.(x, z); if (w != null && w - y > 0.9) return 'deep water';
-    if (trees) for (const o of trees.near(x, z, 3)) if (Math.hypot(o.x - x, o.z - z) < o.r + 0.45) return 'a tree';
+    if (trees) for (const o of trees.near(x, z, 3)) if (!o.soft && Math.hypot(o.x - x, o.z - z) < o.r + 0.45) return 'a tree';
     for (const [, o] of statics.entries()) if (o.r && Math.hypot(o.at[0] - x, o.at[2] - z) < o.r + 0.4) return 'a rock';
     for (const o of vehicles) if (inside(o, [x, y + 0.9, z], o === veh ? 0.15 : 0.35)) return 'another vehicle';
     return null;

@@ -13,8 +13,12 @@ leaves (`wind.setDry`, drought / heatwave) from one Biome Kit weather state; thr
 `heatwave`, `drought` (biomekit README "Weather").
 **T1 (2026-12-10): no black, brighter** — every leaf, needle, frond and bark picture goes through one colour pass
 (darks are deep hued colours, the whole picture lifted, colour padded into the transparent leaf edges); see "Colours (T1)".
+**V2 felling (2026-12-10): trees you can chop down and knock down** — a world-edits list every tree source filters
+through (gone at every distance, a matching stump left), chopping by trunk size and wood with the notch choosing the
+fall, a vehicle break threshold that grows with the trunk cubed, the hinge fall with leaves and chips, and what lies there;
+used by Realm Kit (walk up and chop, drive into trees) and Drive Kit; see "Felling".
 **Play:** http://localhost:8401/treekit/ (dev; on a phone http://192.168.1.111:8401/treekit/) — views One tree · Species ·
-Forest in the wind · **Matrix** · **Biomes**. The example of using it in a game: http://localhost:8401/treekit/example.html ·
+Forest in the wind · **Matrix** · **Biomes** · **Felling** (`?mode=fell`). The example of using it in a game: http://localhost:8401/treekit/example.html ·
 with the live channel: `node treekit/tools/live.mjs`, then http://localhost:8670/treekit/.
 **Next:** the owner looks at round 5's storm (Forest in the wind → Storm now, the Rain slider and Rain quality) and the
 ancient oaks' feet, round 4's crowns in the game and round 3 (Matrix and Biomes views); says which new trees Oathwild
@@ -67,6 +71,7 @@ wind.update(dt);
 | `preloadTrees(quality, wind)` | loads the pictures before the first tree (optional) |
 | `createWind`, `WIND_PRESETS`, `WEATHER_WIND`, `applyTreeWind`, `WIND_GLSL` | the ONE wind (below) — grass and rain can lean with it |
 | `buildStoryTree`, `tuftAtlas`, `treeMaterials`, `storyPlan`, `groupTrees`, `SPECIES`, `gameKinds` | the lower level, for a game that groups its trees its own way |
+| `createTreeEdits`, `createFelling`, `createFallFx`, `treeId`, `leafColours`, `treeHp`, `breakEnergy` | (V2) felling: the world-edits list, the chop / vehicle rules, the fall drawn — section "Felling" below |
 | `createForestLod({ near, band, sizeCull, farMax })` | (P3 2026-12-06) near / far / unseen trees for a game's OWN instanced forest — section "Forest LOD" below |
 | `makeLeafPiles(…).update(cameraPosition, far)` | (P3) the leaf-by-leaf litter pieces (64 m, one draw each) only within `far` metres |
 
@@ -74,6 +79,76 @@ The running example is `example.html` (`js/example.js`, only `kit.js`): three tr
 High / Medium / Low buttons with the draw calls and triangles. **A new tree for your game** = a new row in
 `data/species.json` (copy the nearest one, or change knobs on the page and Save); a game's own sizes/colliders go in a
 block like `"oathwild"` (read with `gameKinds('<game>')`, measured by `tools/measure.mjs`).
+
+## Felling (V2, 2026-12-10)
+
+Owner, 2026-12-10: *"I think we should make trees destructible and chop-downable for different games. Cars with enough
+mass and acceleration should knock down trees. In game player or npcs might chop down trees, falling, shedding leaves,
+and leaving a similar stump. If modifying terrain or something ideally they hide LOD too and not disappear when you get
+close."* and *"Tree felling and stuff should be made part of the tree kit."* Research: `docs/vehicle-physics-research.md`
+§4. Three files, all through `js/kit.js`; Realm Kit and Drive Kit use them (their READMEs); Larkfield (on hold) can move
+its `forest-view.js` memory onto the edits list later.
+
+| File | What it is |
+|---|---|
+| `js/edits.js` (pure) | **The world-edits list**: what happened to the generated trees. A record per tree, keyed by a **stable id = species + position to 10 cm** (`treeId(x, z, species)` → `'oak@12345_-678'`), matched within 0.5 m and the same species (a small planting change still finds it; a different tree that grows by the old stump is not taken for it). `{ state: 'stump' \| 'stump_broken' \| 'gone', fall (radians, atan2(dx, dz)), lie: 'felled' \| 'log' \| 'none', cause, h, t }`. Every tree source a game has (near meshes, far pictures, colliders, shadows) asks it first, so a felled tree is gone at every distance and never stands up again. `toJSON()` is compact (`[id, state, fall, lie, h, cause, t]` per tree) and round-trips byte for byte — a save, the realm cache, a server message (`merge`). |
+| `js/fell.js` (pure) | **The rules**: hit points by trunk thickness and wood (`data/wood.json`: hardness per species), the notch, the vehicle break threshold, the leaf colours, and the hinge fall (`θ'' = 3g/2L·sin θ`, where it touches the ground, bounce and settle). A game's server can run it. |
+| `js/fall-fx.js` (three.js) | **The fall drawn**: the tree's OWN meshes and materials (so no new shader program; triangles below the stump cut dropped), tipping on a hinge at the cut onto the game's ground function, bouncing and settling; leaves shaken loose while it falls and a burst where it lands, in the species' leaf colours (one instanced draw for every leaf; each lives until it has fluttered down and lain a few seconds); wood chips at each hit (one draw); a shake for the hit tree; then the crown thins away and the game swaps in what lies there — or, with `lie: 'none'`, the trunk sinks out of sight. |
+| `js/fell-view.js` | The page's **Felling** view (below). |
+| `data/wood.json` | `hardness` per species (oak 1.3, beech 1.2, birch 0.85, pine 0.65, willow 0.55, baobab 0.35 …), `breakK` (J to snap a 1 m trunk at hardness 1), `hpPerD2`, `maxHp`, where the trunk is measured. |
+| `buildStoryTree(id, { state: 'felled' })` | A new state: the trunk cut off its stump lying along +x from the cut, limbs broken off short, a cut face at the foot (no torn-up roots). `t.cut` on a living tree = `{ cut, broken }`, the stump's cut heights in its own units; `t.lie` on a lying piece = the way it was built lying. |
+
+```js
+import { createTreeEdits, createFelling, createFallFx, leafColours, treeId } from '<playground>/treekit/js/kit.js';
+const edits = createTreeEdits(savedJson);                 // the save; edits.on(ev => …) when it changes (ev.tiles(128))
+const felling = createFelling({
+  edits, lie: 'felled',                                   // or { chop: 'log', vehicle: 'felled' }; saplings and bushes leave nothing lying
+  find: id => myTrees.get(id) ?? null,                    // { id, species, x, y, z, h, state? } — what stands there
+  onHit: ({ tree, from, creak }) => { fx.chips({ at, toward }); fx.shake(a => tilt(tree, a)); },
+  onFell: ({ tree, rec, fallDir, push }) => fx.fall({ id: rec.id, parts, scale, x, y, z, turn, cut: t.cut.cut, h, fallDir, push, lie: rec.lie, leaves: leafColours(tree.species), onSettle: showLyingPiece }),
+});
+felling.chop(treeId(x, z, 'oak'), { power: 1, from: [px, pz] });   // → { hp, max, felled, fallDir, hits }
+felling.impact(id, { mass: 1250, speed: 9, dir: [dx, dz] });     // → { broken, fallDir, energyLeft, energy, needed }
+const fx = createFallFx({ THREE, scene, groundAt: (x, z) => h, quality });   fx.update(dt) every frame; await fx.warm(renderer, camera)
+```
+
+**Chopping.** Hit points = `hpPerD2 × d² × hardness` (d = trunk diameter; one ordinary swing = power 1; at least 1, at most
+80): a sapling goes in 1, a 19 m birch in 7, a 25 m pine ~5, a 20 m oak ~24. The hits that take the first half of the hit
+points cut the **notch** on the side they come from; the rest is the **back cut**. Back cut from the far side (more than
+90° round) → the tree falls toward the notch (you choose its direction, as in real felling). Every hit from one side →
+no back cut, it falls away from you (game-friendly: a player who just keeps swinging is never under it). A small steady
+lean per tree (±7°) keeps felled trees off exact lines. `onHit` gets `creak` once, at 80 %, with a bigger shake. Chop
+progress saves too (`felling.toJSON()` / `load`).
+
+**Vehicles.** A trunk snaps when the vehicle's `½·m·v²` (v toward the trunk) is more than `breakK × hardness × d³`
+(`breakK` 1.2 MJ): bending strength grows with the trunk's diameter cubed, so a sapling snaps at ~12 km/h, a young pine
+(14 m) at ~30 km/h, a grown pine (25 m) at ~70 km/h and a grown birch at ~80 km/h, but a 20 m oak never at jeep speeds
+(it needs ~1.9 MJ: the jeep would need 200 km/h).
+Breaking costs that energy; `energyLeft` carries the vehicle on (Drive Kit turns it into the new speed). Vehicles leave a
+splintered `stump_broken` and the trunk lying where it fell, along the vehicle's path; bushes are flattened to nothing.
+
+**The fall.** A 20 m tree takes ~5.5 s from a nudge (slow then fast), a 6 m one ~3 s; a car's hit starts it swinging
+(~2 s). It lands where the trunk first touches the ground along its line (an uphill slope stops it early), bounces a
+fifth back once or twice and settles; the crown thins away over 1.4 s; the lying piece takes its place along the fall
+from the stump's edge. One fall at a time per `maxFalls` (default 3; the oldest jumps to its end).
+
+**The Felling view** (`?mode=fell&tree=oak&size=grown`): any species at Sapling / Young / Grown / Ancient (Realm Kit's
+sizes), Swing from Front / Back / Left / Right, Leaves behind Trunk + limbs / Log / Nothing, **Chop** (one swing, the
+person steps to that side), **Fell it** (the notch from the side picked, the back cut from the far side: it falls toward the picked
+side), **Plant again**; the hit-point bar and facts (trunk across, hardness, swings left, what is left there,
+leaves in the air, the fall's cost a frame). **Car impact**: Vehicle Kit's jeep from 34 m at a chosen speed (5–110 km/h)
+and weight (600–6,000 kg) into the trunk — snapped (and the speed after) or stopped dead, with the energy needed vs
+the jeep's. `window.__tk.fell` drives it for tests.
+
+**Numbers (this PC, RTX 3080 Ti).** Review page, desktop and phone-sized: frames through a whole fall 16.7 ms median /
+16.7 p95 / 16.8–33 worst (one frame at most); starting a fall 0.3–0.5 ms; the effects ~0.1–0.2 ms a frame (≤ 560 leaves,
+96 chips). In Realm Kit: see its README "Felling".
+
+**Not done:** canopy paint (the ground's painted forest past ~2 km) does not change for one tree — a game that clears a
+whole stand writes a cleared-area mask (research §4); a fully physical fall (a Jolt body on a hinge that can land on cars
+and other trees); a falling tree hurting what it lands on (the game can read `fx.along(f, s)` for the trunk's line);
+stumps and logs that can themselves be cleared (Larkfield's stump rule) — a game calls `edits.set({ …, state: 'gone',
+lie: 'none' })`.
 
 ## Forest LOD (P3 2026-12-06, Oathwild Medium on a GTX 1070)
 
@@ -292,6 +367,16 @@ think brighter trees will simply look prettier."*
 ## Tests
 
 - `node --test treekit/tests/` (also in the playground's `npm run test:unit`):
+  - `felling.test.mjs` — (V2) ids stable (any tile, any order, float32 positions); edits match within 0.5 m and the same
+    species only; edits filter every source (a packed tile planted again in another order stays cut; a game's own list
+    gets its stump and lying piece); save → load → save the same bytes, merge; the felled piece lies along +x and the
+    stump top meets the living tree's cut; hit points ∝ d² and hardness, break energy ∝ d³ (sapling snaps, young pine
+    at 50 km/h not 15, a grown oak never); the notch rule both ways, a creak, chop progress saved; the hinge fall
+    (time, rest angle flat / uphill, one hit then settled), leaf colours by season.
+  - `cut-faces.test.mjs` — also: a felled trunk's cut foot meets the bark all round.
+- `node treekit/tests/fell-shots.mjs` — (V2) the Felling view desktop + phone: a grown oak felled (strip), the jeep
+  snapping a sapling (strip) and stopped by a grown oak, frame times, errors → `test-results/treekit/fell/`; copies in
+  `shots/fell/`.
   - `grade.test.mjs` — (T1) no texel under the floor for every profile (a whole colour cube, black included); leaf darks
     stay green to blue-green with colour, lights lifted only a little, a red leaf stays red; bark darks warm / plum, birch
     paper pale; transparent texels padded with the leaf colour and never across a cell edge.
@@ -543,6 +628,8 @@ was the best base, so it moved here and grew:
 
 ## History
 
+- **2026-12-10** — V2 felling (Realm Kit / Drive Kit helper): `js/edits.js`, `js/fell.js`, `js/fall-fx.js`,
+  `data/wood.json`, the `felled` state, the Felling view; 8 + 1 tests; Realm Kit and Drive Kit wired.
 - **2026-12-10** — T1 (Realm Kit helper): the colour pass (no black, lifted, hued darks), colour padded into leaf edges,
   graded DataTextures for tufts, cards, bark and the leaf atlas.
 

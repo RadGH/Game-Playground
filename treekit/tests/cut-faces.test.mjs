@@ -52,3 +52,16 @@ test('stumps: the cut top meets the bark all round (no open edge near the top)',
   }
   assert.deepEqual(bad, []);
 });
+
+test('felled trunks (V2 felling): the cut at the foot meets the bark all round', () => {
+  const bad = [];
+  for (const id of ids) for (const lod of [0, 1, 2]) {
+    const t = buildStoryTree(id, { seed: 1, lod, state: 'felled' });
+    // the trunk lies along +x from the cut at x ≈ 0: the cut face and the bark round it, out at the bark wall
+    const r0 = t.plan.S.rB, len = t.plan.h * 0.8;
+    const atFoot = q => q[0] < len * 0.04 && Math.hypot(q[1] - r0 * 0.88, q[2]) > r0 * 0.4;
+    const n = openEdges(t.bark).filter(([a, b]) => atFoot(a) && atFoot(b)).length;
+    if (n) bad.push(`${id} lod ${lod}: ${n}`);
+  }
+  assert.deepEqual(bad, []);
+});

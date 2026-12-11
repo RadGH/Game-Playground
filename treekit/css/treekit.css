@@ -189,3 +189,9 @@
 .tk-val { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .tk-label.tk-row-label { transform: translate(-100%, -50%); text-align: right; }
 .tk-label.tk-col-label { background: #2b2412; }
+
+/* V2 felling view */
+.tk-chips-scroll { max-height: 168px; overflow-y: auto; padding-right: 2px; }
+.tk-hp { height: 8px; margin: 10px 0 2px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.tk-hp > i { display: block; height: 100%; width: 100%; background: #7cc48a; transition: width .15s; }
+.tk-hp.hurt > i { background: var(--amber); }

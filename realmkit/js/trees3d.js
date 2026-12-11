@@ -16,7 +16,18 @@
 // from above), so from high up trees are crowns, not edge-on lines in rings round the camera.
 //   trees.update(camera, dt, env)     every frame
 //   trees.stats                       { tiles, near, far, kinds }
-//   trees.colliders(x, z, r) → [[x, z, radius]]   the trunks near a point (the walker steps round them)
+//   trees.colliders(x, z, r) → [[x, z, radius]]   the trunks near a point (the walker steps round them; stumps too)
+//
+// V2 felling (2026-12-10): every tile is filtered through Tree Kit's world-edits list (treekit/js/edits.js) — a felled
+// tree is skipped by the near trees, the pictures, the colliders and so the shadows; a stump of its species and trunk
+// size stands there (and the felled trunk or log lies along its fall), drawn near only. An edit hides that one tree at
+// once by its instance index (near: its matrix scaled to 0; far: its card's size 0) without refilling any tile.
+//   trees.edits                     the list (save it: edits.toJSON(); load: createTrees({ edits: createTreeEdits(json) }))
+//   trees.find(x, z, r) → tree      the nearest standing tree whose trunk is within r of (x, z): { id, species, x, y, z, h, … }
+//   trees.chop(id, { power, from }) → { hp, max, felled, fallDir }   (Tree Kit createFelling: chips, shake, the fall)
+//   trees.impact(id, { mass, speed, dir }) → { broken, fallDir, energyLeft }   a vehicle's hit (Drive Kit calls it)
+//   trees.near(x, z, r) → [{ x, z, r, id, soft }]   standing trunks for Drive Kit (soft: saplings and bushes, flattened)
+//   trees.fx                        Tree Kit createFallFx (falls, leaves, chips)
 import { AIR_GLSL } from './groundmat.js';
 import { isShrub } from './plant.js';
 import { note } from './lagnote.js';
@@ -52,7 +63,7 @@ mvPosition = modelViewMatrix * mvPosition;
 gl_Position = projectionMatrix * mvPosition;`;
 const RING = { low: { near: 170, far: 950 }, medium: { near: 250, far: 1500 }, high: { near: 340, far: 2100 } };
 
-export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false, wind = null, ground = null }) {
+export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false, wind = null, ground = null, edits = null, lie = 'felled' }) {
   const R = RING[quality] || RING.medium;
   // the near trees fade out and the pictures fade in over the same band (F0 → F1)
   const F0 = R.near * 0.68, F1 = R.near * 0.95, NEAR_TILE = R.near + TILE * 0.75;
@@ -86,7 +97,8 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
   const group = new THREE.Group(); group.name = 'trees'; scene.add(group);
   const tiles = new Map();                        // 'tx:tz' → { trees: Float32Array, kinds: [global kind index] } | 'pending'
   const kinds = [], kindIx = new Map();           // global kind list: { key, id, state, season, shape?, meshes?, imp? }
-  const stats = { tiles: 0, near: 0, far: 0, kinds: 0 };
+  const stats = { tiles: 0, near: 0, far: 0, kinds: 0, felled: 0, stumps: 0 };
+  edits ||= TK.createTreeEdits();
   const globalKind = key => { let k = kindIx.get(key); if (k === undefined) { const [id, state, season] = key.split('|'); k = kinds.length; kindIx.set(key, k); kinds.push({ key, id, state, season }); } return k; };
 
   // ------------------------------------------------------------ the real trees (near)
@@ -105,7 +117,8 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     for (const key of nearKeys) {
       const T = tiles.get(key); if (!T || T === 'pending') continue;
       const a = T.trees;
-      for (let o = 0; o < a.length; o += 6) { const k = T.kinds[a[o + 5]]; (per.get(k) || per.set(k, []).get(k)).push(o, T); }
+      T.nearIx.fill(-1);
+      for (let o = 0; o < a.length; o += 6) { if (T.cut[o / 6]) continue; const k = T.kinds[a[o + 5]]; (per.get(k) || per.set(k, []).get(k)).push(o, T); }
     }
     let n = 0;
     for (const [k, K] of kinds.entries()) {
@@ -125,6 +138,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
         q.setFromAxisAngle(UP, a[o + 4]); sc.setScalar(a[o + 3] / S.unit); ps.set(a[o], a[o + 1] - 0.15, a[o + 2]);
         m4.compose(ps, q, sc);
         const tint = TK.treeTint(a[o], a[o + 2], 1);
+        T.nearIx[o / 6] = i;
         for (const m of K.meshes) { m.setMatrixAt(i, m4); if (m.userData.leafy) m.setColorAt(i, col.setRGB(tint[0], tint[1], tint[2])); }
       }
       for (const m of K.meshes) { m.count = count; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
@@ -268,7 +282,9 @@ void main() {
     for (const key of keys) {
       const T = tiles.get(key); if (!T || T === 'pending') continue;
       const a = T.trees;
+      T.farIx.fill(-1);
       for (let o = 0; o < a.length; o += 6) {
+        if (T.cut[o / 6]) continue;
         if (Math.hypot(a[o] - cx, a[o + 2] - cz) < skip) continue;
         const K = kinds[T.kinds[a[o + 5]]];
         if (K.shrub ??= isShrub(K.id)) continue;                 // shrubs: near only (too small for the far cards)
@@ -279,6 +295,7 @@ void main() {
         const lit = tint[1] - 1, warm = tint[0] / tint[1] - 1;
         I.array[n * 4] = a[o + 4]; I.array[n * 4 + 1] = K.imp; I.array[n * 4 + 2] = lit; I.array[n * 4 + 3] = warm;
         if (T.drawn) D.array.set(T.drawn.subarray(o / 6 * 4, o / 6 * 4 + 4), n * 4); else D.array.fill(0, n * 4, n * 4 + 4);
+        T.farIx[o / 6] = n;
         n++;
       }
     }
@@ -297,6 +314,8 @@ void main() {
     setLevels();
     // a few kinds baked per frame
     for (let k = 0; k < 2 && bakeQueue.length; k++) { bake(bakeQueue.shift()); dirty = true; }
+    fx.update(dt);
+    if (extrasDirty || Math.hypot(camera.position.x - extrasAt[0], camera.position.z - extrasAt[1]) > 40) fillExtras(camera.position.x, camera.position.z);
     if (frame % 6) return;
     const cx = camera.position.x, cz = camera.position.z;
     const above = camera.position.y - Math.max(0, realm.planH(cx, cz));
@@ -321,7 +340,12 @@ void main() {
       inflight++; tiles.set(key, 'pending');
       pool.call({ op: 'trees', tx: i * TILE, tz: j * TILE, size: TILE }).then(m => {
         inflight--;
-        tiles.set(key, { trees: m.trees, kinds: m.kinds.map(globalKind), drawn: m.drawn }); dirty = true;
+        const T = { key, trees: m.trees, kinds: m.kinds.map(globalKind), drawn: m.drawn };
+        const n = m.trees.length / 6;
+        T.nearIx = new Int32Array(n).fill(-1); T.farIx = new Int32Array(n).fill(-1);
+        T.cut = cutOf(T);
+        tiles.set(key, T); dirty = true;
+        if (T.cut.some(v => v)) extrasDirty = true;
       }).catch(e => { inflight--; tiles.delete(key); console.warn(e); });
     }
     // forget far-away tiles
@@ -345,10 +369,230 @@ void main() {
         const d = Math.hypot(a[o] - x, a[o + 2] - z); if (d > r + 2) continue;
         const K = kinds[T.kinds[a[o + 5]]];
         if (/bush|fern|sapling/.test(K.id + K.state) || (K.shrub ??= isShrub(K.id))) continue;
+        // a felled tree: its stump (the walker steps round it; a broken one is a little wider with its splinters)
+        if (T.cut[o / 6]) { const rec = edits.match(a[o], a[o + 2], K.id); if (rec && rec.state !== 'gone') out.push([a[o], a[o + 2], Math.max(0.25, a[o + 3] * 0.022)]); continue; }
         out.push([a[o], a[o + 2], Math.max(0.25, a[o + 3] * 0.022)]);
       }
     }
     return out;
   }
-  return { group, update, stats, colliders, get settled() { return inflight === 0; } };
+  // ------------------------------------------------------------ V2 felling: the world-edits list on every tile
+  /** Which trees of a tile have an edit (1 = felled / cleared): skipped by the near trees, pictures and colliders. */
+  function cutOf(T) {
+    const a = T.trees;
+    const cut = edits.cutPacked(a, i => kinds[T.kinds[a[i * 6 + 5]]].id);
+    for (let i = 0; i < cut.length; i++) if (cut[i]) remember(T, i * 6);
+    return cut;
+  }
+  // what the stump / lying trunk of a felled tree needs from its living tree: species shape scale, season, drawn ground
+  const info = new Map();                         // edit id → { T, o, K, unit, y, drawn, season }
+  function remember(T, o) {
+    const a = T.trees, K = kinds[T.kinds[a[o + 5]]];
+    const rec = edits.match(a[o], a[o + 2], K.id); if (!rec) return null;
+    const I = { T, o, K, y: a[o + 1], turn: a[o + 4], season: K.season, drawn: T.drawn ? T.drawn.slice(o / 6 * 4, o / 6 * 4 + 4) : null };
+    info.set(rec.id, I);
+    return I;
+  }
+  /** The standing tree with this id (null when there is none or it was felled). */
+  function locate(id) {
+    const p = TK.parseTreeId(id); if (!p) return null;
+    const T = tiles.get(Math.floor(p.x / TILE) + ':' + Math.floor(p.z / TILE));
+    if (!T || T === 'pending') return null;
+    const a = T.trees;
+    for (let o = 0; o < a.length; o += 6) {
+      if (Math.abs(a[o] - p.x) > 0.06 || Math.abs(a[o + 2] - p.z) > 0.06) continue;
+      const K = kinds[T.kinds[a[o + 5]]];
+      if (K.id !== p.species) continue;
+      return { id, species: K.id, x: a[o], y: a[o + 1], z: a[o + 2], h: a[o + 3], turn: a[o + 4], state: K.state === 'sapling' ? 'sapling' : 'mature', T, o, K, cut: !!T.cut[o / 6] };
+    }
+    return null;
+  }
+  const shrubby = K => /bush|fern/.test(K.id) || (K.shrub ??= isShrub(K.id));
+  /** The nearest standing tree whose trunk is within r of (x, z) (bushes left out unless withShrubs). */
+  function find(x, z, r = 2, { withShrubs = false } = {}) {
+    let best = null, bd = Infinity;
+    const i0 = Math.floor((x - r - 3) / TILE), i1 = Math.floor((x + r + 3) / TILE), j0 = Math.floor((z - r - 3) / TILE), j1 = Math.floor((z + r + 3) / TILE);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const T = tiles.get(i + ':' + j); if (!T || T === 'pending') continue;
+      const a = T.trees;
+      for (let o = 0; o < a.length; o += 6) {
+        if (T.cut[o / 6]) continue;
+        const K = kinds[T.kinds[a[o + 5]]];
+        if (!withShrubs && shrubby(K)) continue;
+        const tr = Math.max(0.2, a[o + 3] * 0.022), d = Math.hypot(a[o] - x, a[o + 2] - z) - tr;
+        if (d < r && d < bd) { bd = d; best = [T, o, K]; }
+      }
+    }
+    if (!best) return null;
+    const [T, o, K] = best, a = T.trees;
+    return { id: TK.treeId(a[o], a[o + 2], K.id), species: K.id, x: a[o], y: a[o + 1], z: a[o + 2], h: a[o + 3], turn: a[o + 4], state: K.state === 'sapling' ? 'sapling' : 'mature', trunk: Math.max(0.2, a[o + 3] * 0.022), dist: bd, label: TK.SPECIES[K.id]?.label || K.id };
+  }
+  /** Standing trunks for Drive Kit: solid ones become posts; saplings and bushes are soft (a vehicle flattens them). */
+  function near(x, z, r) {
+    const out = [];
+    const i0 = Math.floor((x - r) / TILE), i1 = Math.floor((x + r) / TILE), j0 = Math.floor((z - r) / TILE), j1 = Math.floor((z + r) / TILE);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const T = tiles.get(i + ':' + j); if (!T || T === 'pending') continue;
+      const a = T.trees;
+      for (let o = 0; o < a.length; o += 6) {
+        if (T.cut[o / 6] || Math.hypot(a[o] - x, a[o + 2] - z) > r) continue;
+        const K = kinds[T.kinds[a[o + 5]]];
+        const soft = shrubby(K) || K.state === 'sapling' || a[o + 3] < 5;
+        out.push({ x: a[o], z: a[o + 2], r: soft ? Math.max(0.15, a[o + 3] * 0.03) : Math.max(0.25, a[o + 3] * 0.022), id: TK.treeId(a[o], a[o + 2], K.id), soft, h: a[o + 3] });
+      }
+    }
+    return out;
+  }
+
+  // instant hide by instance index (no tile refill): near matrix scaled to 0, far card size 0
+  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  function hideNow(T, o) {
+    const i = o / 6, K = kinds[T.kinds[T.trees[o + 5]]];
+    T.cut[i] = 1;
+    if (T.nearIx[i] >= 0 && K.meshes) for (const m of K.meshes) { m.setMatrixAt(T.nearIx[i], zero); m.instanceMatrix.needsUpdate = true; }
+    if (T.farIx[i] >= 0 && farMesh) { const P = farMesh.geometry.getAttribute('aPos'); P.array[T.farIx[i] * 4 + 3] = 0; P.needsUpdate = true; }
+  }
+  /** A small tilt of one standing tree's near instance (the shake at an axe hit): angle about the axis across `dir`. */
+  const tq = new THREE.Quaternion(), tq2 = new THREE.Quaternion(), tAxis = new THREE.Vector3();
+  function tilt(T, o, angle, dir) {
+    const i = o / 6, K = kinds[T.kinds[T.trees[o + 5]]];
+    if (T.cut[i] || T.nearIx[i] < 0 || !K.meshes) return;
+    const a = T.trees, S = shapeOf(K);
+    tq.setFromAxisAngle(UP, a[o + 4]);
+    tq2.setFromAxisAngle(tAxis.set(Math.cos(dir), 0, -Math.sin(dir)), angle);
+    sc.setScalar(a[o + 3] / S.unit); ps.set(a[o], a[o + 1] - 0.15, a[o + 2]);
+    m4.compose(ps, tq2.multiply(tq), sc);
+    for (const m of K.meshes) { m.setMatrixAt(T.nearIx[i], m4); m.instanceMatrix.needsUpdate = true; }
+  }
+
+  const groundAt = (x, z) => realm.groundAt(x, z);
+  const fx = TK.createFallFx({ THREE, scene: group, groundAt, quality, shadows });
+  const felling = TK.createFelling({
+    edits, lie, find: id => { const t = locate(id); return t && !t.cut ? t : null; },
+    onHit({ tree, from, creak }) {
+      const t = locate(tree.id); if (!t) return;
+      const dx = from ? from[0] - t.x : 0, dz = from ? from[1] - t.z : 1, l = Math.hypot(dx, dz) || 1;
+      const tr = Math.max(0.2, t.h * 0.022);
+      fx.chips({ at: [t.x + dx / l * tr, t.y + 0.9, t.z + dz / l * tr], toward: [dx, dz], n: creak ? 14 : 9 });
+      // the tree shudders away from the blow (a creak near the end leans it a little more)
+      const away = Math.atan2(-dx, -dz);
+      fx.shake(ang => tilt(t.T, t.o, ang + (creak ? 0.012 : 0), away), { amp: Math.min(0.05, 0.6 / Math.max(4, t.h)), time: creak ? 0.8 : 0.45 });
+    },
+    onFell({ id, tree, rec, cause, fallDir, push }) {
+      const t = locate(id) || tree;
+      const K = t.K, S = shapeOf(K), a = t.T.trees, scale = t.h / S.unit;
+      info.set(id, { T: t.T, o: t.o, K, y: t.y, turn: t.turn, season: K.season, drawn: t.T.drawn ? t.T.drawn.slice(t.o / 6 * 4, t.o / 6 * 4 + 4) : null });
+      hideNow(t.T, t.o);
+      const tint = TK.treeTint(a[t.o], a[t.o + 2], 1);
+      const cut = S.t.cut ? (rec.state === 'stump_broken' ? S.t.cut.broken : S.t.cut.cut) : null;
+      if (rec.lie !== 'none') shapeOfExtra(K.id, rec.lie, K.season);           // built now, while it falls
+      if (rec.state !== 'gone') shapeOfExtra(K.id, rec.state, K.season);
+      fx.fall({ id, parts: S.parts, scale, x: t.x, y: t.y - 0.15, z: t.z, turn: t.turn, tint, cut, h: t.h, fallDir, push, lie: rec.lie,
+        leaves: TK.leafColours(K.id, K.season), onSettle: () => { extrasDirty = true; }, onDone: () => { extrasDirty = true; } });
+      extrasDirty = true;
+      stats.felled++;
+      note('tree felled ' + K.id + ' (' + cause + ')');
+    },
+  });
+  edits.on(ev => {
+    if (ev.type === 'set') {
+      // that one tree, hidden at once wherever it is drawn (a fell from felling.* already did this)
+      for (const key of ev.tiles(TILE)) {
+        const T = tiles.get(key); if (!T || T === 'pending') continue;
+        const a = T.trees;
+        for (let o = 0; o < a.length; o += 6) if (!T.cut[o / 6] && Math.abs(a[o] - ev.rec.x) < 0.5 && Math.abs(a[o + 2] - ev.rec.z) < 0.5 && kinds[T.kinds[a[o + 5]]].id === ev.rec.sp) { remember(T, o); hideNow(T, o); }
+      }
+    } else {
+      // a whole list loaded or a record removed: every tile's filter again, one refill
+      for (const T of tiles.values()) if (T !== 'pending') T.cut = cutOf(T);
+      dirty = true;
+    }
+    extrasDirty = true;
+  });
+
+  // ------------------------------------------------------------ stumps and lying trunks (near only), one draw per kind
+  const xKinds = new Map();                       // 'species|state|season' → { shape, meshes, drawn }
+  let extrasDirty = true, extrasAt = [1e9, 1e9];
+  function shapeOfExtra(id, state, season) {
+    const key = id + '|' + state + '|' + season;
+    let X = xKinds.get(key);
+    if (!X) {
+      const t = TK.buildStoryTree(id, { seed: TK.lookSeed(0), lod, tufts: TK.tuftAtlas(), state, season });
+      const parts = [[t.bark, mats.barkFor(t.barkPicture)]];
+      for (const p of parts) patchNear(p[1]);
+      X = { key, t, parts, meshes: null, cap: 0, drawn: null };
+      xKinds.set(key, X);
+    }
+    return X;
+  }
+  const xq = new THREE.Quaternion(), xq2 = new THREE.Quaternion(), xAxis = new THREE.Vector3();
+  function fillExtras(cx, cz) {
+    extrasDirty = false; extrasAt = [cx, cz];
+    const per = new Map();
+    let stumps = 0;
+    for (const rec of edits.near(cx, cz, R.near + 60)) {
+      const I = info.get(rec.id); if (!I) continue;                 // its tile is not here yet
+      for (const pc of TK.piecesOf(rec)) {
+        if (pc.lying && fx.falling.has(rec.id)) continue;            // still falling: the falling tree is drawn
+        const X = shapeOfExtra(rec.sp, pc.state, I.season);
+        (per.get(X) || per.set(X, []).get(X)).push([pc, I, rec]);
+        if (!pc.lying) stumps++;
+      }
+    }
+    for (const X of xKinds.values()) {
+      const list = per.get(X) || [];
+      if (!list.length) { if (X.meshes) for (const m of X.meshes) m.count = 0; continue; }
+      if (!X.meshes || X.cap < list.length) {
+        if (X.meshes) for (const m of X.meshes) { m.removeFromParent(); m.dispose(); }
+        X.cap = list.length + 16;
+        X.drawn = new THREE.InstancedBufferAttribute(new Float32Array(X.cap * 4), 4);
+        X.meshes = X.parts.map(([g, m]) => { g.setAttribute('aDrawn', X.drawn); const im = new THREE.InstancedMesh(g, m, X.cap); im.frustumCulled = false; im.castShadow = im.receiveShadow = shadows; im.name = 'felled ' + X.key; group.add(im); return im; });
+      }
+      list.forEach(([pc, I, rec], i) => {
+        // the living tree's own scale: the stump matches its trunk (a sapling's trunk is thinner than its grown plan's)
+        const S = shapeOf(I.K), k0 = rec.h / S.unit, k = pc.lying ? k0 : k0 * Math.min(1, S.t.trunkRadius / X.t.trunkRadius);
+        if (pc.lying) {
+          // along the fall from the cut, tipped to the slope between its foot and its far end
+          const len = rec.h * 0.8, dx = Math.sin(rec.fall), dz = Math.cos(rec.fall);
+          const y0 = realm.groundAt(rec.x + dx * 1.5, rec.z + dz * 1.5), y1 = realm.groundAt(rec.x + dx * len, rec.z + dz * len);
+          const pitch = Math.atan2(y1 - y0, len - 1.5);
+          xq.setFromAxisAngle(UP, pc.rot);
+          // pitch about the axis across the fall: positive lifts the far end
+          xq2.setFromAxisAngle(xAxis.set(-dz, 0, dx), pitch);
+          const off = S.t.trunkRadius * k * 1.15 + 0.2;             // beside the stump, not through it
+          ps.set(rec.x + dx * off, Math.min(y0, realm.groundAt(rec.x, rec.z)) - 0.1, rec.z + dz * off);
+          m4.compose(ps, xq2.multiply(xq), sc.setScalar(k));
+          X.drawn.array.fill(0, i * 4, i * 4 + 4);
+        } else {
+          xq.setFromAxisAngle(UP, I.turn);
+          ps.set(rec.x, I.y - 0.15, rec.z);
+          m4.compose(ps, xq, sc.setScalar(k));
+          if (I.drawn) X.drawn.array.set(I.drawn, i * 4); else X.drawn.array.fill(0, i * 4, i * 4 + 4);
+        }
+        for (const m of X.meshes) m.setMatrixAt(i, m4);
+      });
+      for (const m of X.meshes) { m.count = list.length; m.instanceMatrix.needsUpdate = true; }
+      X.drawn.needsUpdate = true;
+    }
+    stats.stumps = stumps;
+  }
+  return {
+    group, update, stats, colliders, edits, fx, felling, find, near, get settled() { return inflight === 0; },
+    chop: (id, o) => felling.chop(id, o), impact: (id, o) => felling.impact(id, o),
+    /** Tests: how one tree is drawn now — cut, its near instance's scale (0 = hidden), its far card's size (0 = hidden). */
+    drawnAt(id) {
+      const p = TK.parseTreeId(id), T = p && tiles.get(Math.floor(p.x / TILE) + ':' + Math.floor(p.z / TILE));
+      if (!T || T === 'pending') return null;
+      const a = T.trees;
+      for (let o = 0; o < a.length; o += 6) {
+        const K = kinds[T.kinds[a[o + 5]]];
+        if (K.id !== p.species || Math.abs(a[o] - p.x) > 0.06 || Math.abs(a[o + 2] - p.z) > 0.06) continue;
+        const i = o / 6, out = { cut: !!T.cut[i], nearIx: T.nearIx[i], farIx: T.farIx[i], nearScale: null, farSize: null, stump: !!edits.get(id) && info.has(id) };
+        if (T.nearIx[i] >= 0 && K.meshes) { K.meshes[0].getMatrixAt(T.nearIx[i], m4); out.nearScale = +sc.setFromMatrixScale(m4).x.toFixed(3); }
+        if (T.farIx[i] >= 0 && farMesh) out.farSize = farMesh.geometry.getAttribute('aPos').array[T.farIx[i] * 4 + 3];
+        return out;
+      }
+      return null;
+    },
+  };
 }

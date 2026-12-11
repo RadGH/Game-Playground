@@ -16,7 +16,7 @@ const { STATES } = await import('../js/states.js');
 const atlas = { cell: () => ({ u0: 0, v0: 0, u1: 0.25, v1: 0.25 }) };
 const SEEDS = [1, 2, 7];
 // standing trees with a trunk (bushes are many thin canes: no trunk foot to check); fallen trees and logs lie down
-const STANDING = STATES.filter(s => !['fallen', 'log'].includes(s));
+const STANDING = STATES.filter(s => !['fallen', 'log', 'felled'].includes(s));
 
 /** The foot of one tree as numbers (own units): how far the bark reaches at ground level vs what may reach there. */
 export function footOf(name, state, seed, lod) {

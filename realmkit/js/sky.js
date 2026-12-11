@@ -56,6 +56,7 @@ export function createSky({ THREE, scene }) {
   const env = {
     uSunDir: new THREE.Vector3(), uSunCol: new THREE.Color(), uSkyCol: new THREE.Color(), uGroundCol: new THREE.Color(),
     uHazeCol: new THREE.Color(), uHazeSun: new THREE.Color(), uHazeDensity: 0.00009, uHazeFall: 1 / 1400,
+    uZenith: new THREE.Color(), uHorizon: new THREE.Color(),     // W2: the dome's own colours (water reflects the real sky)
   };
   const uniforms = {
     uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uSunSize: { value: 0.0009 },
@@ -87,7 +88,7 @@ export function createSky({ THREE, scene }) {
     env.uHazeCol.setRGB(...hz);
     env.uHazeSun.setRGB(sc[0] * 0.12, sc[1] * 0.09, sc[2] * 0.06).multiplyScalar(day);
     env.uHazeDensity = 0.000045 * haze; env.uHazeFall = 1 / 1500;
-    uniforms.uZenith.value.setRGB(...zen); uniforms.uHorizon.value.setRGB(...hor);
+    uniforms.uZenith.value.setRGB(...zen); uniforms.uHorizon.value.setRGB(...hor); env.uZenith.setRGB(...zen); env.uHorizon.setRGB(...hor);
     uniforms.uHazeDensity.value = env.uHazeDensity; uniforms.uHazeFall.value = env.uHazeFall;
     // the scene's lights for everything drawn with three.js materials (trees, water, the traveller)
     sun.color.copy(env.uSunCol); sun.intensity = 1;

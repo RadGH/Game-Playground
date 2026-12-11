@@ -201,7 +201,13 @@ function assemble(brief, seed, F, L, shape, water, world) {
     return Math.max(0.35, 1 - lift);
   };
   const sOut = newSurfaceOut();
-  realm.waterAt = (x, z) => { const h = shape.heightAt(x, z); realm.surfaceAt(x, z, h, 0, sOut); return sOut.water > h ? sOut.water : null; };
+  realm.waterAt = (x, z) => {
+    const h = shape.heightAt(x, z); realm.surfaceAt(x, z, h, 0, sOut);
+    if (sOut.water > h) return sOut.water;
+    // W2: a river mouth's low lip is drawn (and walked) under the sea (nodebuild.js latticeHeights): the sea is there too
+    if (h < 2.9 && sOut.water < 0 && realm.groundAt(x, z) < -0.05) { realm.surfaceAt(x, z, -0.4, 0, sOut); if (sOut.still === 0) return 0; }
+    return null;
+  };
   /** The water-level field on the world grid (built once on demand in a rebuilt realm). */
   realm.waterLevel = () => {
     if (realm.waterField) return realm.waterField;

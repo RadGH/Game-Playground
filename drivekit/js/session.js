@@ -120,7 +120,7 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
         list.push({ rider, seat: k }); n--;
         rider.ready.then(async () => {
           // its shaders built before it shows (no mid-drive stall)
-          rider.pin.sit('sit', 0); rider.pin.place(drive.seatPose(veh, k).pos, veh.pose.quat, 1 / 60);
+          rider.pin.sit('sit', 0); { const sp = drive.seatPose(veh, k); rider.pin.place(sp.pos, veh.pose.quat, 1 / 60, sp.feet); }
           if (renderer?.compileAsync) await renderer.compileAsync(rider.group, camera, scene).catch(() => {});
           scene.add(rider.group);
         }).catch(e => console.warn('drivekit passenger', e));
@@ -155,10 +155,10 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
       drive.step(dt);
       for (const [, v] of views) v.update();
       // riders: the passengers and you, pinned to the seats at the drawn pose
-      for (const [veh, list] of passengers) for (const p of list) if (p.rider.pin) p.rider.pin.place(drive.seatPose(veh, p.seat).pos, veh.pose.quat, dt);
+      for (const [veh, list] of passengers) for (const p of list) if (p.rider.pin) { const sp = drive.seatPose(veh, p.seat); p.rider.pin.place(sp.pos, veh.pose.quat, dt, sp.feet); }
       if (seated) {
         const sp = drive.seatPose(seated, seat);
-        if (heroPin && hero) { heroPin.place(sp.pos, seated.pose.quat, dt); hero.group.visible = cam.mode !== 'seat'; }
+        if (heroPin && hero) { heroPin.place(sp.pos, seated.pose.quat, dt, sp.feet); hero.group.visible = cam.mode !== 'seat'; }
         cam.update(dt, seated, { seatPos: sp.pos, seat: seated.seats.list[seat], look: [look[0] + d.look[0], look[1] + d.look[1]], zoom });
         const st = seated.state;
         $('[data-speed]').textContent = fmt(Math.abs(st.forward) * 3.6, { decimals: 0 });

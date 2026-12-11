@@ -82,3 +82,38 @@ test('flip back upright and spawn spots check the whole footprint (a trunk under
   assert.ok(into(v, t) < 0, `righted clear of the trunk (${into(v, t).toFixed(2)} m)`);
   d.dispose();
 });
+
+// R6 (owner: "Feet stick out of the jeep"): the sitting clips are for a chair; these seats are 10–15 cm over the floor,
+// so the feet went 0.45 m through it (and a hip-sheathed sword hung under the jeep). Feet rest on the floor now.
+test('every seat has feet on the vehicle floor, ahead of the seat (jeep and rover)', async () => {
+  const { createSeats } = await import('../js/seats.js');
+  const { PRESETS } = await import('../js/drive.js');
+  for (const id of ['jeep', 'rover']) {
+    const spec = modelSpec(PRESETS[id].model), S = createSeats(PRESETS[id], spec), drv = spec.sockets.seats.find(s => s.feet);
+    for (const s of S.list) {
+      assert.equal(s.feet.length, 2);
+      for (const f of s.feet) {
+        assert.ok(Math.abs(f[1] - drv.feet[0][1]) < 0.02, `${id} seat ${s.i}: feet on the floor (${f[1]})`);
+        assert.ok(f[2] > s.at[2] + 0.3 && f[2] < s.at[2] + 0.8, `${id} seat ${s.i}: feet ahead of the seat`);
+        assert.ok(Math.abs(f[0]) < spec.dims.width / 2 - 0.2, 'inside the body sideways');
+      }
+      assert.ok(s.feet[0][0] > s.feet[1][0], 'left foot on the left (+x)');
+    }
+  }
+});
+
+test('two-bone leg IK puts the ankle on the target and bends the knee toward the pole', async () => {
+  const THREE = await import('three');
+  const { twoBoneIK } = await import('../js/riders.js');
+  const hip = new THREE.Bone(), knee = new THREE.Bone(), ankle = new THREE.Bone(), root = new THREE.Group();
+  root.add(hip); hip.add(knee); knee.add(ankle);
+  hip.position.set(0, 0.9, 0); knee.position.set(0, -0.43, 0); ankle.position.set(0, -0.42, 0);
+  root.updateMatrixWorld(true);
+  const target = new THREE.Vector3(0, 0.8, 0.55), pole = new THREE.Vector3(0, 2, 1);
+  const miss = twoBoneIK(THREE, hip, knee, ankle, target, pole);
+  assert.ok(miss < 0.005, `reaches (${miss.toFixed(4)} m off)`);
+  const k = knee.getWorldPosition(new THREE.Vector3());
+  assert.ok(k.y > 0.9, 'knee up (toward the pole), not through the floor');
+  const far = twoBoneIK(THREE, hip, knee, ankle, new THREE.Vector3(0, 0.9, 3), pole);
+  assert.ok(far > 2 && far < 2.2, 'out of reach: the leg straightens toward it');
+});

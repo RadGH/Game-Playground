@@ -338,10 +338,11 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       return { ok: false, reason: 'No room to get out here (' + why + ')' };
     },
     seatOf(rider) { const r = riders.get(rider); return r ? { vehicle: r.vehicle, seat: r.seat } : null; },
-    /** A seat's world transform at the drawn pose: { pos (the hip point), quat }. */
+    /** A seat's world transform at the drawn pose: { pos (the hip point), quat, feet: [left, right] soles (R6) }. */
     seatPose(veh, i) {
       const s = veh.seats.list[i], P = veh.pose, r = rotate(P.quat, s.at);
-      return { pos: [P.pos[0] + r[0], P.pos[1] + r[1], P.pos[2] + r[2]], quat: [...P.quat], yaw: s.yaw };
+      const feet = (s.feet || []).map(f => { const w = rotate(P.quat, f); return [P.pos[0] + w[0], P.pos[1] + w[1], P.pos[2] + w[2]]; });
+      return { pos: [P.pos[0] + r[0], P.pos[1] + r[1], P.pos[2] + r[2]], quat: [...P.quat], yaw: s.yaw, feet };
     },
     /** Static obstacles (test tracks, rocks, logs): kind box { half } · cylinder { r, halfH } · sphere { r }; quat optional. */
     addStatic(kind, { at, half, r, halfH, quat = [0, 0, 0, 1], friction = 0.9 }) {

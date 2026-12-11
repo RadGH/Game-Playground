@@ -1,0 +1,303 @@
+// Drive Kit — vehicles with real suspension, engines and gearboxes on any ground (Jolt Physics underneath).
+// It knows nothing about Realm Kit: a host plugs in a ground source and (optionally) a tree source.
+//
+//   import { createDrive, PRESETS } from '<playground>/drivekit/js/drive.js';
+//   const drive = await createDrive({ ground: { heightAt(x, z), rows?(…), waterAt?(x, z) }, trees?: TREE SOURCE })
+//   tree source (Tree Kit shaped, so felling can live in treekit/ — owner 2026-12-10):
+//     trees.near(x, z, r) → [{ x, z, r, id? }]   solid trunks near a point (Drive Kit makes them posts)
+//     trees.impact?(trunk, { speed, mass, energy, vehicle }) → 'break' | null   called when a vehicle hits a trunk;
+//       'break' = Tree Kit fells it (its fall, stump, log, edits list): Drive Kit only drops the post and slows the car
+//   (a plain function (x, z, r) → [[x, z, r]] still works: no impacts are reported then)
+//   const v = drive.addVehicle('jeep', preset?, { at: [x, z] | [x, y, z], yaw })   preset: a name in data/vehicles.json
+//                                         or an object (merged over the model's own preset)
+//   v.drive({ throttle, steer, brake, handbrake })   the driver's input (−1..1, + steer = right); ignored with no driver
+//   drive.step(dt)                         fixed 60 Hz steps (≤ 3 a frame), ground patches, trees; returns the blend 0..1
+//   v.pose → { pos, quat, wheels: [{ y, steer, spin, contact }] }   drawn pose between the last two steps (smooth)
+//   v.state → the last step's full reading (speed, forward, rpm, gear, contacts…)
+//   drive.enter(v, rider, seat = 'nearest', fromXZ?) → seat index | -1      drive.swap(rider, seat?) → seat | -1
+//   drive.exit(rider) → { ok, at: [x, y, z], yaw, reason? }                  drive.seatOf(rider) → { vehicle, seat } | null
+//   drive.nearest(x, z, within = 6) → vehicle | null
+//   v.def (the live preset) + v.tune() after changing it; drive.setGravity(g); drive.stats; drive.dispose()
+// World coordinates in and out. Jolt sees them minus a local origin that follows the focus vehicle (far from 0 is fine).
+import { loadJolt, joltLoadMs } from './jolt.js';
+import { createWorld } from './world.js';
+import { createGroundPatch } from './ground.js';
+import { createVehicle } from './vehicle.js';
+import { createSeats } from './seats.js';
+import { modelSpec } from '../../vehiclekit/js/spec.js';
+
+async function readJson(rel) {
+  const url = new URL(rel, import.meta.url);
+  if (typeof process !== 'undefined' && process.versions?.node && url.protocol === 'file:') { const { readFileSync } = await import('node:fs'); return JSON.parse(readFileSync(url, 'utf8')); }
+  return (await fetch(url)).json();
+}
+export const PRESETS = await readJson('../data/vehicles.json');
+export const STEP = 1 / 60;
+
+const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
+/** Deep merge (arrays replaced whole). */
+export function mergePreset(base, over) {
+  if (!isObj(over)) return structuredClone(base);
+  const out = structuredClone(base);
+  for (const [k, v] of Object.entries(over)) out[k] = isObj(v) && isObj(out[k]) ? mergePreset(out[k], v) : structuredClone(v);
+  return out;
+}
+/** A preset with a variant's changes on top: { 'axles.*.suspension.frequency': 1.2, 'engine.maxTorque': 500, … }. */
+export function applyVariant(base, changes = {}) {
+  const out = structuredClone(base);
+  for (const [path, v] of Object.entries(changes)) {
+    const walk = (o, keys) => {
+      const [k, ...rest] = keys;
+      if (k === '*') { for (const c of o) walk(c, rest); return; }
+      if (!rest.length) { o[k] = structuredClone(v); return; }
+      if (o[k] != null) walk(o[k], rest);
+    };
+    walk(out, path.split('.').map(s => (/^\d+$/.test(s) ? +s : s)));
+  }
+  return out;
+}
+function slerp(a, b, t, out) {
+  let [ax, ay, az, aw] = a, [bx, by, bz, bw] = b;
+  let d = ax * bx + ay * by + az * bz + aw * bw;
+  if (d < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; d = -d; }
+  let k0 = 1 - t, k1 = t;
+  if (d < 0.9995) { const th = Math.acos(d), s = Math.sin(th); k0 = Math.sin((1 - t) * th) / s; k1 = Math.sin(t * th) / s; }
+  out[0] = ax * k0 + bx * k1; out[1] = ay * k0 + by * k1; out[2] = az * k0 + bz * k1; out[3] = aw * k0 + bw * k1;
+  const l = Math.hypot(...out); for (let i = 0; i < 4; i++) out[i] /= l;
+  return out;
+}
+/** Rotate v by quaternion q. */
+export function rotate(q, v) {
+  const [x, y, z, w] = q, [vx, vy, vz] = v;
+  const tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx);
+  return [vx + w * tx + (y * tz - z * ty), vy + w * ty + (z * tx - x * tz), vz + w * tz + (x * ty - y * tx)];
+}
+const yawOf = q => { const f = rotate(q, [0, 0, 1]); return Math.atan2(f[0], f[2]); };
+
+export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.81, patchSize = 256, treeRadius = 40, maxCatchUp = 3, budgetMs = 2 } = {}) {
+  if (!ground?.heightAt) throw new Error('Drive Kit: createDrive needs ground.heightAt(x, z)');
+  // the tree source: Tree Kit shaped ({ near, impact? }) or a plain function of trunks as [x, z, r]
+  const trees = !treeSrc ? null : typeof treeSrc === 'function' ? { near: (x, z, r) => treeSrc(x, z, r).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) } : treeSrc;
+  const felled = new Set();       // trunks Tree Kit said broke (no post for them again)
+  const J = await loadJolt();
+  const world = createWorld(J, { gravity });
+  const vehicles = [];
+  const riders = new Map();                   // rider → { vehicle, seat }
+  const statics = new Set();
+  const treeBodies = new Map();               // key → { body, x, z }
+  let acc = 0, focus = null, treeT = 0, nextId = 1;
+  const stats = { joltLoadMs: joltLoadMs(), steps: 0, physicsMs: 0, stepMs: 0, frameSteps: 0, patchMs: 0, treesMs: 0, trees: 0, patchSwaps: 0, reorigins: 0, bodies: 0 };
+
+  function addVehicle(modelId, preset = null, { at = null, yaw = 0, paint = null } = {}) {
+    const base = PRESETS[modelId] || Object.values(PRESETS).find(p => p.model === modelId);
+    if (!base) throw new Error(`Drive Kit: no preset for ${modelId}`);
+    const def = typeof preset === 'string' ? mergePreset(PRESETS[preset], null) : mergePreset(base, preset);
+    const spec = modelSpec(def.model);
+    const p = at || [0, 0];
+    const x = p[0], z = p.length === 3 ? p[2] : p[1];
+    const y = p.length === 3 ? p[1] : ground.heightAt(x, z) + 0.15;
+    if (!vehicles.length) world.setOrigin([x, ground.heightAt(x, z), z]);
+    const patch = createGroundPatch(world, ground, { size: patchSize });
+    patch.at(x, z);
+    const v = createVehicle(world, def, spec, { at: [x, y, z], yaw });
+    const seats = createSeats(def, spec);
+    const veh = {
+      id: nextId++, model: def.model, name: def.name, def, spec, seats, phys: v, patch, paint,
+      prev: null, cur: null, pose: { pos: [x, y, z], quat: [0, 0, 0, 1], wheels: v.wheels.map(() => ({ y: 0, steer: 0, spin: 0, contact: false })) },
+      get state() { return veh.cur; },
+      drive(o) { v.drive(o); },
+      tune() { const r = v.tune(veh.def); veh.prev = veh.cur = v.read(); return r; },
+      shift(d) { v.shift(d); },
+      place(pos, yaw2 = 0) { patch.at(pos[0], pos[2]); v.place(pos, yaw2); veh.prev = veh.cur = v.read(); },
+      get body() { return v.body; },
+    };
+    Object.defineProperty(veh, 'def', { get: () => v.def, set: d => { v.def = d; } });
+    veh.cur = v.read(); veh.prev = structuredClone(veh.cur); blend(veh, 1);
+    vehicles.push(veh);
+    focus ??= veh;
+    return veh;
+  }
+
+  function blend(veh, t) {
+    const a = veh.prev, b = veh.cur, P = veh.pose;
+    for (let i = 0; i < 3; i++) P.pos[i] = a.pos[i] + (b.pos[i] - a.pos[i]) * t;
+    slerp(a.quat, b.quat, t, P.quat);
+    for (let i = 0; i < b.wheels.length; i++) {
+      const wa = a.wheels[i], wb = b.wheels[i], o = P.wheels[i];
+      o.y = wa.y + (wb.y - wa.y) * t; o.steer = wa.steer + (wb.steer - wa.steer) * t;
+      let d = wb.spin - wa.spin; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      o.spin = wa.spin + d * t; o.contact = wb.contact; o.len = wb.len;
+    }
+  }
+
+  function refreshTrees() {
+    if (!trees) return;
+    const t0 = performance.now();
+    const want = new Map();
+    for (const veh of vehicles) {
+      const p = veh.cur.pos;
+      if (veh !== focus && veh.cur.speed < 0.2) continue;
+      for (const o of trees.near(p[0], p[2], treeRadius)) { const k = o.id ?? (o.x.toFixed(1) + '_' + o.z.toFixed(1)); if (!felled.has(k)) want.set(k, o); }
+    }
+    for (const [k, o] of treeBodies) if (!want.has(k)) { world.removeBody(o.body); treeBodies.delete(k); }
+    for (const [k, o] of want) {
+      const { x, z, r } = o;
+      if (treeBodies.has(k)) continue;
+      const y = ground.heightAt(x, z);
+      const body = world.addStatic(world.cylinder(4, r), [x, y + 3.2, z], [0, 0, 0, 1], { friction: 0.7 });
+      body.userData = 'tree';
+      treeBodies.set(k, { body, x, z, r, trunk: o });
+    }
+    stats.trees = treeBodies.size; stats.treesMs = performance.now() - t0;
+  }
+
+  /** A vehicle that lost speed hard this step with a post against its body: tell the tree source (Tree Kit decides). */
+  function impacts() {
+    for (const veh of vehicles) {
+      const a = veh.prev, b = veh.cur, lost = Math.hypot(a.vel[0], a.vel[2]) - Math.hypot(b.vel[0], b.vel[2]);
+      if (lost < 1.5) continue;
+      const reach = Math.hypot(veh.spec.dims.length, veh.spec.dims.width) / 2 + 0.4;
+      for (const [k, o] of treeBodies) {
+        if (Math.hypot(o.x - b.pos[0], o.z - b.pos[2]) > reach + o.r) continue;
+        const speed = Math.hypot(a.vel[0], a.vel[2]), mass = veh.def.body.mass;
+        const r = trees.impact(o.trunk, { speed, mass, energy: 0.5 * mass * speed * speed, vehicle: veh });
+        if (r === 'break') {
+          world.removeBody(o.body); treeBodies.delete(k); felled.add(k);
+          // the car goes on, slower by what the break took (Tree Kit will refine this with the real energy)
+          const v = new J.Vec3(a.vel[0] * 0.6, b.vel[1], a.vel[2] * 0.6); world.bi.SetLinearVelocity(veh.body.GetID(), v); J.destroy(v);
+        }
+        stats.impacts = (stats.impacts || 0) + 1;
+      }
+    }
+  }
+
+  function step(dt) {
+    dt = Math.min(Math.max(dt, 0), 0.25);
+    acc += dt;
+    let n = 0;
+    const t0 = performance.now();
+    while (acc >= STEP && n < maxCatchUp) {
+      for (const veh of vehicles) {
+        if (veh.seats.driver == null) veh.phys.drive({ throttle: 0, steer: 0, brake: 0, handbrake: 1 });
+        veh.phys.prePhysics();
+      }
+      const s0 = performance.now();
+      world.step(STEP);
+      stats.stepMs = performance.now() - s0;
+      for (const veh of vehicles) { const t = veh.prev; veh.prev = veh.cur; veh.cur = veh.phys.read(t); }
+      if (trees?.impact) impacts();
+      acc -= STEP; n++; stats.steps++;
+    }
+    if (n >= maxCatchUp) acc = Math.min(acc, STEP);       // never spiral: drop time the page could not keep up with
+    const physMs = performance.now() - t0;
+    // ground patches (a few rows a frame), the origin follows the focus vehicle's patch
+    const p0 = performance.now();
+    for (const veh of vehicles) {
+      const c = veh.cur;
+      if (veh.patch.follow(c.pos[0], c.pos[2], c.vel[0], c.vel[2], budgetMs)) {
+        stats.patchSwaps++;
+        if (veh === focus) { const [cx, cz] = veh.patch.centre; world.setOrigin([cx, ground.heightAt(cx, cz), cz]); stats.reorigins++; }
+      }
+    }
+    stats.patchMs = performance.now() - p0;
+    treeT -= dt;
+    if (treeT <= 0) { refreshTrees(); treeT = 0.4; }
+    const alpha = Math.min(1, acc / STEP);
+    for (const veh of vehicles) blend(veh, alpha);
+    stats.frameSteps = n;
+    stats.physicsMs = stats.physicsMs * 0.9 + physMs * 0.1;
+    stats.bodies = world.bodies.size;
+    return alpha;
+  }
+
+  /** A world point of a vehicle's model frame (at its current pose). */
+  const toWorld = (veh, p) => { const r = rotate(veh.cur.quat, p); return [veh.cur.pos[0] + r[0], veh.cur.pos[1] + r[1], veh.cur.pos[2] + r[2]]; };
+  const toModel = (veh, p) => { const q = veh.cur.quat; return rotate([-q[0], -q[1], -q[2], q[3]], [p[0] - veh.cur.pos[0], p[1] - veh.cur.pos[1], p[2] - veh.cur.pos[2]]); };
+  function inside(veh, p, margin) {
+    const m = toModel(veh, p), d = veh.spec.dims;
+    return Math.abs(m[0]) < d.width / 2 + margin && Math.abs(m[2]) < d.length / 2 + margin && m[1] > -0.5 && m[1] < d.height + 0.5;
+  }
+  function canStand(x, z, veh) {
+    const y = ground.heightAt(x, z);
+    for (const [dx, dz] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (Math.abs(ground.heightAt(x + dx, z + dz) - y) > 0.55) return 'too steep';
+    if (Math.abs(y - veh.cur.pos[1]) > 2.5) return 'a drop';
+    const w = ground.waterAt?.(x, z); if (w != null && w - y > 0.9) return 'deep water';
+    if (trees) for (const o of trees.near(x, z, 3)) if (Math.hypot(o.x - x, o.z - z) < o.r + 0.45) return 'a tree';
+    for (const [, o] of statics.entries()) if (o.r && Math.hypot(o.at[0] - x, o.at[2] - z) < o.r + 0.4) return 'a rock';
+    for (const o of vehicles) if (inside(o, [x, y + 0.9, z], o === veh ? 0.15 : 0.35)) return 'another vehicle';
+    return null;
+  }
+
+  const D = {
+    J, world, vehicles, stats, riders, PRESETS,
+    get focus() { return focus; }, set focus(v) { focus = v; },
+    addVehicle,
+    removeVehicle(veh) {
+      for (const s of veh.seats.list) if (s.who != null) riders.delete(s.who);
+      veh.phys.dispose(); veh.patch.dispose();
+      vehicles.splice(vehicles.indexOf(veh), 1);
+      if (focus === veh) focus = vehicles[0] || null;
+    },
+    step,
+    nearest(x, z, within = 6) {
+      let best = null, bd = within;
+      for (const v of vehicles) { const d = Math.hypot(v.cur.pos[0] - x, v.cur.pos[2] - z) - Math.max(v.spec.dims.length, v.spec.dims.width) / 2; if (d < bd) { bd = d; best = v; } }
+      return best;
+    },
+    /** Take a seat ('nearest' = picked from where the rider stands). */
+    enter(veh, rider, seat = 'nearest', fromXZ = null) {
+      if (riders.has(rider)) return -1;
+      let i = seat;
+      if (seat === 'nearest') { const m = fromXZ ? toModel(veh, [fromXZ[0], veh.cur.pos[1], fromXZ[1]]) : [0, 0, 0]; i = veh.seats.pick([m[0], m[2]]); }
+      if (i < 0 || !veh.seats.sit(i, rider)) return -1;
+      riders.set(rider, { vehicle: veh, seat: i });
+      focus = veh;
+      return i;
+    },
+    /** Move to another free seat (seat given, or the next free one). */
+    swap(rider, seat = null) {
+      const r = riders.get(rider); if (!r) return -1;
+      const i = seat ?? r.vehicle.seats.next(r.seat);
+      if (i < 0 || i === r.seat || r.vehicle.seats.list[i]?.who != null) return -1;
+      r.vehicle.seats.leave(r.seat); r.vehicle.seats.sit(i, rider); r.seat = i;
+      return i;
+    },
+    exit(rider, { force = false } = {}) {
+      const r = riders.get(rider); if (!r) return { ok: false, reason: 'not in a vehicle' };
+      const veh = r.vehicle;
+      if (!force && Math.abs(veh.cur.forward) > (r.seat === 0 ? 2 : 3)) return { ok: false, reason: 'Slow down to get out' };
+      const yaw = yawOf(veh.cur.quat);
+      let why = 'no room';
+      for (const p of veh.seats.exits(r.seat)) {
+        const w = toWorld(veh, [p[0], 0, p[2]]);
+        const bad = canStand(w[0], w[2], veh);
+        if (bad) { why = bad; continue; }
+        veh.seats.leave(r.seat); riders.delete(rider);
+        return { ok: true, at: [w[0], ground.heightAt(w[0], w[2]), w[2]], yaw, seat: r.seat };
+      }
+      if (force) {   // nowhere good: on top of the vehicle's middle
+        veh.seats.leave(r.seat); riders.delete(rider);
+        const w = toWorld(veh, [0, veh.spec.dims.height, 0]);
+        return { ok: true, at: w, yaw, seat: r.seat, roof: true };
+      }
+      return { ok: false, reason: 'No room to get out here (' + why + ')' };
+    },
+    seatOf(rider) { const r = riders.get(rider); return r ? { vehicle: r.vehicle, seat: r.seat } : null; },
+    /** A seat's world transform at the drawn pose: { pos (the hip point), quat }. */
+    seatPose(veh, i) {
+      const s = veh.seats.list[i], P = veh.pose, r = rotate(P.quat, s.at);
+      return { pos: [P.pos[0] + r[0], P.pos[1] + r[1], P.pos[2] + r[2]], quat: [...P.quat], yaw: s.yaw };
+    },
+    /** Static obstacles (test tracks, rocks, logs): kind box { half } · cylinder { r, halfH } · sphere { r }; quat optional. */
+    addStatic(kind, { at, half, r, halfH, quat = [0, 0, 0, 1], friction = 0.9 }) {
+      const s = kind === 'box' ? world.box(...half) : kind === 'cylinder' ? world.cylinder(halfH, r) : world.sphere(r);
+      const body = world.addStatic(s, at, quat, { friction });
+      const o = { kind, at, half, r: kind === 'sphere' ? r : null, body };
+      statics.add(o);
+      return o;
+    },
+    setGravity(g) { world.setGravity(g); for (const v of vehicles) v.tune(); },
+    dispose() { for (const v of [...vehicles]) D.removeVehicle(v); for (const o of statics) world.removeBody(o.body); for (const [, o] of treeBodies) world.removeBody(o.body); world.dispose(); },
+  };
+  return D;
+}

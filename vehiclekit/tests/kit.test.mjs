@@ -27,9 +27,9 @@ function piece(id, key) {
   return { pos: Float64Array.from(pos), uv: Float64Array.from(uv16, x => x / 65535), tri: Uint32Array.from(idx), role, p };
 }
 
-test('the catalogue, the contract, the looks and the packed models list the same 17 models; every paint exists', () => {
+test('the catalogue, the contract, the looks and the packed models list the same 18 models; every paint exists', () => {
   const ids = [...ALL].sort();
-  assert.equal(ids.length, 17);
+  assert.equal(ids.length, 18);   // 17 + Drive Kit's rover (2026-12-10)
   assert.deepEqual(Object.keys(CONTRACT).filter(k => !k.startsWith('_')).sort(), ids);
   assert.deepEqual(Object.keys(PACK.models).sort(), ids);
   assert.deepEqual(Object.keys(LOOKS).filter(k => !k.startsWith('_')).sort(), ids);
@@ -71,7 +71,7 @@ test('the footprint is the contract\'s; sizes against a 1.8 m person; wheels sta
     for (const k of [0, 2]) { near(s.bounds.min[k], b.min[k], 0.01, `${id} footprint min ${'xyz'[k]}`); near(s.bounds.max[k], b.max[k], 0.01, `${id} footprint max ${'xyz'[k]}`); }
     near(s.bounds.min[1], 0, 0.005, `${id}: sits on the ground`);
   }
-  const want = { bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8] };
+  const want = { bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8], rover: [3.8, 4.4, 2.6, 3.1] };
   for (const [id, [l0, l1, h0, h1]] of Object.entries(want)) {
     const s = modelSpec(id), len = s.bounds.max[2] - s.bounds.min[2], h = s.bounds.max[1];
     assert.ok(len >= l0 && len <= l1, `${id}: ${len} m long`); assert.ok(h >= h0 && h <= h1, `${id}: ${h} m tall`);

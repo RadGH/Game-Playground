@@ -41,6 +41,7 @@ from `sockets.lamps`); a per-model second texture for close-ups (one 512 tile pe
 | `mower` | Mower deck with spindle covers and a roller | | | 3 m |
 | `log_grapple` | Mast, boom, claw, a cradle for 4 logs | | | |
 | `snow_plough` | Curved blade on the FRONT mount, marker rods | | | 2.6 m |
+| `rover` | Drive Kit's all-terrain rover (2026-12-10): narrow tub between six 1.1 m balloon tyres with chevron lugs, each on a vertical sliding pillar (the `strut` mover — Drive Kit clones it onto every wheel), flat fenders, roll cage with a panel roof, rear rack, dish and camera masts | 4 | 2 (rack) | 7,169 triangles; front + rear wheels steer (`steer: true`) |
 
 Sizes are against a 1.8 m person (rules 21 / 84) and the footprint is the contract's to the centimetre (tested).
 Triangles (`modelStats` / `modelSpec(id).tris`): 2,350 (bicycle) to 7,630 (tractor with cab) a vehicle with its wheels,
@@ -128,6 +129,8 @@ All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser
 | `tests/shots.mjs`, `tests/contact.mjs` | Screenshots of every model on desktop + phone → `test-results/vehiclekit/`. |
 
 ## History
+
+- 2026-12-10 (Drive Kit phase 2, helper V1) — the `rover` (`rover()` + `strut()` + the `balloon` wheel in `vk_models.py`, plain 12-triangle tread lugs), Codex-painted (free), packed into the atlas (18 models); `kit.test.mjs` counts 18 and checks the rover's size.
 
 - 2026-12-02 (Larkfield round 3, helper V) — the kit, 17 models built in code from boxes and cylinders on one
   code-painted atlas, the review page. The game's driving rules are in `prototypes/larkfield/js/sim/vehicle.js`,

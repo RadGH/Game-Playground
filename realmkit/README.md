@@ -50,6 +50,11 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
    **Fly to** and **Walk**), **New realm** (seed, size, land size, how many mountain ranges between lands), **Look**
    (time of day, haze, quality, frame numbers).
 6. Phone: a stick and buttons (Up / Down when flying, Jump when walking); the panel is a bottom sheet.
+7. **Drive** (4, 2026-12-10): Drive Kit (`drivekit/`, Jolt Physics, loaded only now) puts a jeep on the flattest dry
+   spot about 7 m in front of the walker, its driver's door toward you; the Drive bar adds a jeep or a rover. E gets in
+   and out, X / 1–4 change seats, C the camera, T the Tuning panel. The realm is only its ground source (a 256 m
+   heightfield patch from the 2 m lattice, `latticeHeights` in rows) and its trunks and solid rocks are posts. See
+   `drivekit/README.md`.
 
 ## How a realm is made (`js/`)
 
@@ -569,6 +574,8 @@ How can we identify that?"*
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 
 ## History
+
+- **Drive Kit hook (2026-12-10, Claude helper)** — the Drive button (key 4) loads `drivekit/js/realm-drive.js`; while seated the walker's controls and hero step aside for the drive session (`page.js` +33 lines).
 
 - **W1b tuning (2026-12-10, Claude helper)** — superplates (long ranges with foothills), mostly-land presets, coastal
   shelf + relief that never moves the coast, islets sunk, the sea share counted as joined sea, few big lakes (tarns, big

@@ -28,14 +28,15 @@ export function band(n, x, z, wave, lo, hi, gain = 0.5, oct = 12) {
   }
   return s / (tot * 0.6);
 }
-/** Ridged mountains split the same way (octaves shorter than cut scaled by fineMul). Each octave is weighted by the one above it (detail gathers on the crests),
+/** (W1b: sharpness 2 everywhere, was 1.9: v² instead of a power — the world grid makes ~10 M of these)
+ *  Ridged mountains split the same way (octaves shorter than cut scaled by fineMul). Each octave is weighted by the one above it (detail gathers on the crests),
  *  so the octaves above the band are worked out too but not added. 0..1 for the whole.
  *  fill (S2c): the octaves too fine for the spacing (shorter than lo) are not dropped but replaced by their AVERAGE
  *  (fading over one octave), so far ground keeps its height: ridged octaves only ever add, and leaving them out sank
  *  far mountains by ~12 m on average and peaks by ~40 m (owner 2026-12-10: "a mountain rises out of the ground" as
  *  you come near, trees floating). Only the drawing calls fill; the broad / fine split (macro + fine) does not. */
 const RIDGE_MEAN = new Map();
-function ridgeMean(n, sharp) {
+export function ridgeMean(n, sharp) {
   let m = RIDGE_MEAN.get(sharp);
   if (!m) {
     let sv = 0, sc = 0; const K = 4096;
@@ -44,7 +45,7 @@ function ridgeMean(n, sharp) {
   }
   return m;
 }
-export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 1.9, gain = 0.43, cut = 0, fineMul = 1, fill = false) {
+export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 2, gain = 0.43, cut = 0, fineMul = 1, fill = false) {
   let a = 1, w = wave, s = 0, tot = 0, prev = 1;
   const M = fill ? ridgeMean(n, sharp) : null;
   for (let o = 0; o < oct; o++) {
@@ -56,7 +57,7 @@ export function ridgedBand(n, x, z, wave, lo, hi, oct = 11, sharp = 1.9, gain = 
       break;
     }
     let v = 1 - Math.abs(n.n2(x / w + o * 31.7, z / w + o * 11.3));
-    v = Math.pow(v, sharp);
+    v = sharp === 2 ? v * v : Math.pow(v, sharp);
     if (f < 1) v = M.v + (v - M.v) * f;
     if (w < hi) s += v * a * prev * (w < cut ? fineMul : 1);     // octaves under cut scaled (eroded valley floors calmer)
     tot += a; prev = clamp(v * 1.7, 0, 1); a *= gain; w /= 2;
@@ -76,7 +77,7 @@ const KINDS = {
   hills(P, N, x, z, part, lo, cut) {
     const R = P.relief;
     if (part === 'macro') return R.amp * (0.6 * band(N.a, x, z, R.wave, cut, 1e9) + 0.9 * (ridgedBand(N.c, x, z, R.wave * 1.3, cut, 1e9) - 0.25));
-    return R.amp * (0.6 * band(N.a, x, z, R.wave, lo, cut) + 0.9 * ridgedBand(N.c, x, z, R.wave * 1.3, lo, cut, 11, 1.9, 0.43, 0, 1, true)) + R.fine * band(N.b, x, z, 48, lo, 1e9, 0.55, 4);
+    return R.amp * (0.6 * band(N.a, x, z, R.wave, lo, cut) + 0.9 * ridgedBand(N.c, x, z, R.wave * 1.3, lo, cut, 11, 2, 0.43, 0, 1, true)) + R.fine * band(N.b, x, z, 48, lo, 1e9, 0.55, 4);
   },
   marsh(P, N, x, z, part, lo, cut) {
     const R = P.relief;
@@ -147,7 +148,7 @@ const KINDS = {
     const R = P.relief;
     // ridged mountains over broad glacial valley floors (the low parts of the ridged sum stay smooth)
     if (part === 'macro') return R.amp * (ridgedBand(N.a, x, z, R.wave, cut, 1e9) - 0.3);
-    return R.amp * ridgedBand(N.a, x, z, R.wave, Math.max(4, lo * 2.5), cut, 11, 1.9, 0.43, 0, 1, true) * (ctx?.vf ?? 1) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
+    return R.amp * ridgedBand(N.a, x, z, R.wave, Math.max(4, lo * 2.5), cut, 11, 2, 0.43, 0, 1, true) * (ctx?.vf ?? 1) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3);
   },
   kettles(P, N, x, z, part, lo, cut) {
     const R = P.relief;
@@ -180,9 +181,16 @@ const KINDS = {
     return h;
   },
 };
+// W1: the whole relief at one detail (the world grid and the far view past the edge) in one pass — the same as
+// 'macro' (cut = lo) + 'fine' (lo, cut = lo), without working the ridged octaves out twice
+const WHOLE = {
+  hills(P, N, x, z, lo) { const R = P.relief; return R.amp * (0.6 * band(N.a, x, z, R.wave, lo, 1e9) + 0.9 * (ridgedBand(N.c, x, z, R.wave * 1.3, lo, 1e9, 11, 2, 0.43, 0, 1, true) - 0.25)) + R.fine * band(N.b, x, z, 48, lo, 1e9, 0.55, 4); },
+  alpine(P, N, x, z, lo) { const R = P.relief; return R.amp * (ridgedBand(N.a, x, z, R.wave, lo, 1e9, 11, 2, 0.43, 0, 1, true) - 0.3) + R.fine * band(N.b, x, z, 32, lo, 1e9, 0.55, 3); },
+};
 export const RELIEF_KINDS = Object.keys(KINDS);
 export function registerRelief(kind, fn) { KINDS[kind] = fn; if (!RELIEF_KINDS.includes(kind)) RELIEF_KINDS.push(kind); }
 
 export function reliefAt(P, N, x, z, part, minWave, cut, ctx) {
+  if (part === 'whole') { const f = WHOLE[P.relief.kind]; return f ? f(P, N, x, z, minWave) : KINDS[P.relief.kind](P, N, x, z, 'macro', minWave, minWave, ctx) + KINDS[P.relief.kind](P, N, x, z, 'fine', minWave, minWave, ctx); }
   return KINDS[P.relief.kind](P, N, x, z, part, minWave, cut, ctx);
 }

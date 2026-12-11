@@ -1,6 +1,7 @@
 // Realm Kit — the review page: make a realm in the workers, draw it to the horizon, look at it three ways.
 import * as THREE from 'three';
-import { realmFromData } from './realm.js';
+import { realmFromData, OUTER } from './realm.js';
+import { realmCache, realmKey } from './cache.js';
 import { createPool } from './pool.js';
 import { createGroundLook } from './groundmat.js';
 import { createSky } from './sky.js';
@@ -45,22 +46,48 @@ addEventListener('resize', resize); resize();
 
 // ---------------------------------------------------------------- the realm
 const seed = +(params.get('seed') || store.get('seed', 1)) || 1;
-const brief = { size: +(params.get('size') || store.get('size', 32768)), regionSize: +(params.get('region') || store.get('region', 5200)), mountains: +(params.get('mountains') || store.get('mountains', 0.5)) };
+const brief = { size: +(params.get('size') || store.get('size', 32768)), regionSize: +(params.get('region') || store.get('region', 6500)), mountains: +(params.get('mountains') || store.get('mountains', 0.5)) };
 brief.plan = brief.size >= 49152 ? 768 : 512;
+// the world grid: 16 m cells to 2048² (32 m at 64 km); phones and Low 1024² (W1); ?grid=N sets it
+brief.grid = +(params.get('grid') || 0) || (quality === 'low' || coarse ? Math.min(1024, 2 ** Math.round(Math.log2(brief.size / 16))) : Math.min(2048, 2 ** Math.round(Math.log2(brief.size / 16))));
+if (params.get('preset')) brief.preset = params.get('preset');
+if (params.get('sea')) brief.sea = +params.get('sea');
 if (params.get('erosion') === '0') brief.erosion = false;          // ?erosion=0: the realm without erosion (to compare)
 const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 const stagesEl = $('#stages');
-const STAGES = { layout: 'Lands and borders', mountains: 'Mountain ranges and passes', erosion: 'Rain wearing the mountains', water: 'Rivers, lakes, oases', features: 'Named places' };
+const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands from the climate', uplift: 'Mountains and tablelands', erosion: 'Rain wearing the land', water: 'Rivers, lakes, oases', carve: 'Valleys cut, hollows filled', features: 'Named places' };
 for (const [k, v] of Object.entries(STAGES)) stagesEl.insertAdjacentHTML('beforeend', `<li data-stage="${k}">${v}</li>`);
 stagesEl.insertAdjacentHTML('beforeend', '<li data-stage="ground">The ground to the horizon</li>');
 const markStage = (k, ms) => { const li = stagesEl.querySelector(`[data-stage="${k}"]`); if (li) { li.classList.add('done'); if (ms !== undefined) li.textContent += ` · ${(ms / 1000).toFixed(1)} s`; } };
 
-await pool.ready;
+// load timings (tools/w1-time.mjs prints them): ms since the page started, per step
+const T = window.__loadT = {}; const tmark = k => { T[k] = Math.round(performance.now()); };
+await pool.ready; tmark('workers');
 const genT0 = performance.now();
-const gen = await pool.call({ op: 'generate', brief, seed }, [], markStage);
+// W1: the slow first stage of the world grid (uplift + relief per 16 m cell) is shared by every worker, a band of
+// rows each; then one worker erodes it and finds the water
+// W1b: a realm made before in this browser is loaded from its store (js/cache.js) instead of made again — unless
+// asked to make it afresh (?fresh=1: the panel's "Make this realm")
+const cache = realmCache(), cacheKey = realmKey(brief, seed);
+const cached = params.get('fresh') === '1' ? null : await cache.get(cacheKey);
+if (cached) for (const k of Object.keys(STAGES)) markStage(k);
+const gen = cached ? { data: cached } : await (async () => {
+  const fd = (await pool.call({ op: 'fields', brief, seed })).fields; markStage('fields'); markStage('layout');
+  const N = brief.grid, nb = pool.workers.length * 2, t1 = performance.now();
+  const bands = Array.from({ length: nb }, (_, b) => [Math.floor(N * b / nb), Math.floor(N * (b + 1) / nb)]);
+  const ON = OUTER, ob = b => [Math.floor(ON * b / nb), Math.floor(ON * (b + 1) / nb)];
+  const parts = await Promise.all(bands.map(([j0, j1], b) => pool.call({ op: 'baseRows', brief, seed, fields: fd, j0, j1, o0: ob(b)[0], o1: ob(b)[1] })));
+  const base = { G: new Float32Array(N * N), E: new Float32Array(N * N), rain: new Float32Array(N * N), lakeBias: new Float32Array(N * N) };
+  parts.forEach((r, b) => { const o = bands[b][0] * N; for (const k of Object.keys(base)) base[k].set(r.rows[k], o); });
+  base.outer = new Float32Array(ON * ON); parts.forEach((r, b) => base.outer.set(r.rows.outer, ob(b)[0] * ON));
+  markStage('uplift', performance.now() - t1);
+  return pool.call({ op: 'generate', brief, seed, fields: fd, base }, [base.G.buffer, base.E.buffer, base.rain.buffer, base.lakeBias.buffer, base.outer.buffer], (s, ms) => { if (s !== 'fields' && s !== 'layout' && s !== 'provinces' && s !== 'uplift') markStage(s, ms); });
+})();
 const genMs = performance.now() - genT0;
-const realm = realmFromData(gen.data);
-await pool.all({ op: 'load', data: gen.data });
+tmark('generated');
+if (!cached) cache.put(cacheKey, gen.data).then(ok => lag.note('realm kept ' + ok));
+const realm = realmFromData(gen.data); tmark('rebuilt');
+await pool.all({ op: 'load', data: gen.data }); tmark('loaded');
 window.realm = realm;
 
 // names from Name Forge (display only)
@@ -77,13 +104,16 @@ sky.setTime(hours, { haze });
 const shadows = createShadows({ THREE, renderer, scene, sky, look, realm, quality, coarse, force: params.get('shadows') === '1' ? true : params.get('shadows') === '0' ? false : null });
 const ground = createGround({ THREE, scene, realm, pool, look, quality });
 shadows.setGround?.(ground);
+tmark('look');
 const waterNear = await createWaterNear({ THREE, scene, realm, quality, pool });
 look.uniforms.uWaterNear.value = waterNear.radius;
 look.setRivers(realm, waterNear.radius);
 // the ONE wind: the trees and the grass lean in the same gusts (Tree Kit)
 const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
+tmark('water');
 const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground });
 // S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
+tmark('trees');
 const detail = params.get('detail') === '0' ? null : await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
 const ctl = createControls({ THREE, camera, realm, colliders: (x, z, r) => detail ? [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)] : trees.colliders(x, z, r) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
@@ -115,7 +145,9 @@ await namesReady;
 }
 
 // the grass and rock shaders built behind the loading screen, not when the first rock comes into view
+tmark('names');
 if (detail) await detail.warm(camera);
+tmark('detail');
 
 // ---------------------------------------------------------------- the traveller (Tabard, from Planet Kit's hero)
 let hero = null, heroLoading = null;
@@ -227,6 +259,7 @@ mapCanvas.addEventListener('click', e => {
 // places
 const KIND_ICON = {
   land: '<path d="M3 17l5-8 4 5 3-3 6 6z"/>', scarp: '<path d="M3 19h6v-5h4v-5h8"/>', summit: '<path d="M3 19l7-13 3 5 2-3 6 11z"/>', pass: '<path d="M3 18l6-10 3 4 3-4 6 10M9 18l3-4 3 4"/>',
+  delta: '<path d="M12 3v8M12 11l-7 9M12 11v9M12 11l7 9M4 20h16"/>',
   waterfall: '<path d="M5 4h14M8 4v9m4-9v12m4-12v8M6 20c2-2 4-2 6 0s4 2 6 0"/>', volcano: '<path d="M3 19l6-10h6l6 10zM10 9l2-4 2 4"/>',
   oasis: '<path d="M12 21V9m0 0c-2-3-6-3-7-1m7 1c2-3 6-3 7-1M12 9c-1-3 1-5 3-5M4 21c3-2 13-2 16 0"/>', saltflat: '<path d="M3 15h18M6 12h12M8 18h8"/>',
   lake: '<path d="M3 13c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/>',
@@ -252,7 +285,7 @@ await namesReady; drawPlaces();
 function flyTo(f, { back = null, lift = null, ang = null } = {}) {
   ang ??= f.toward ? Math.atan2(-f.toward[0], -f.toward[1]) + Math.PI : 0.35;
   setView('fly');
-  back ??= f.kind === 'scarp' ? 1500 : f.kind === 'land' ? 2600 : f.kind === 'summit' || f.kind === 'volcano' ? 5200 : f.kind === 'canyon' ? 700 : f.kind === 'river' ? 2400 : f.kind === 'harbour' ? 900 : 1100;
+  back ??= f.kind === 'scarp' ? 1500 : f.kind === 'land' ? 2600 : f.kind === 'summit' || f.kind === 'volcano' ? 5200 : f.kind === 'canyon' ? 700 : f.kind === 'river' ? 2400 : f.kind === 'harbour' ? 900 : f.kind === 'delta' ? 3000 : 1100;
   const bx = f.x + Math.sin(ang) * back, bz = f.z + Math.cos(ang) * back;
   const gy = Math.max(0, realm.heightAt(bx, bz, 16)), fy = Math.max(0, f.kind === 'land' ? realm.heightAt(f.x, f.z, 16) : (f.y ?? realm.heightAt(f.x, f.z, 16)));
   camera.position.set(bx, Math.max(gy + 60, fy + (lift ?? back * 0.16)), bz);
@@ -263,12 +296,13 @@ $('#seed').value = seed;
 for (const [id, v] of [['size', brief.size], ['region', brief.regionSize]]) $('#' + id).value = String(v);
 $('#mountains').value = brief.mountains; $('#mountains-out').textContent = Math.round(brief.mountains * 100) + '%';
 $('#mountains').addEventListener('input', e => { $('#mountains-out').textContent = Math.round(e.target.value * 100) + '%'; });
-function make(s) {
+function make(s, fresh = false) {
   const q = new URLSearchParams({ seed: s, size: $('#size').value, region: $('#region').value, mountains: $('#mountains').value });
+  if (fresh) q.set('fresh', '1');          // made again, not loaded from this browser's store
   for (const k of ['seed', 'size', 'region', 'mountains']) store.set(k, q.get(k));
   location.search = q.toString();
 }
-$('#make').addEventListener('click', () => make(Math.max(1, Math.floor(+$('#seed').value || 1))));
+$('#make').addEventListener('click', () => make(Math.max(1, Math.floor(+$('#seed').value || 1)), true));
 $('#reroll').addEventListener('click', () => make(1 + Math.floor(Math.random() * 99999)));
 $('#stats').innerHTML = [
   ['Lands', land0.length], ['Kinds of land', realm.stats.provinces], ['Mountain ranges', realm.stats.ranges], ['Passes', realm.stats.passes],
@@ -324,10 +358,10 @@ function frame(t) {
   lag.end();
   if (!settledOnce && !warming && ground.settled && frameN > 10) {
     // every material in view now, in its screen and shadow forms, built behind the loading screen
-    warming = true; markStage('ground');
+    warming = true; markStage('ground'); tmark('ground');
     // (the traveller too: made behind the loading screen, not on the first walk — its shaders were a ~0.4 s stall)
     Promise.all(WARM ? [warm.all(), loadHero()] : [{ materials: 0, ms: 0 }]).then(([r]) => {
-      settledOnce = true; readyAt = performance.now(); lag.note('shaders warmed ' + r.materials + ' (' + r.ms + ' ms)');
+      settledOnce = true; readyAt = performance.now(); tmark('ready'); lag.note('shaders warmed ' + r.materials + ' (' + r.ms + ' ms)');
       $('#loading').classList.add('done'); document.body.dataset.ready = '1';
     });
   }

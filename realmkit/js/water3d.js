@@ -180,7 +180,8 @@ export async function createWaterNear({ THREE, scene, realm, quality = 'medium',
       // the whole outline stays the lake's shape (clipping a curved outline to the box can make a bad polygon that
       // floods the land beside it); only the part drawn is cut to the window
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of lk.ring) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
-      if (x1 < box[0] || z1 < box[1] || x0 > box[2] || z0 > box[3] || (x1 - x0) * (z1 - z0) > 36e6) continue;
+      // (W1b: no size limit any more — a great lake of 50 km² was left undrawn near; only the window's tiles are built)
+      if (x1 < box[0] || z1 < box[1] || x0 > box[2] || z0 > box[3]) continue;
       const spec = { kind: 'lake', id: 'lake' + lk.id, style: lk.style || 'lowland_lake', level: lk.level, shape: lk.ring, margin: 1 };
       broad.add(spec);
       const tiles = tilesOf([x0 - 2, z0 - 2, x1 + 2, z1 + 2], outer, lakeStep);

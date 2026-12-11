@@ -2,7 +2,7 @@
 // { op: 'load', data } takes a realm's data; { op: 'node', node } builds one ground piece; { op: 'map', px, mode }
 // paints the map; { op: 'heights', x0, z0, nx, nz, step } a grid of ground heights; { op: 'detail', tx, tz, step, low } one tile of grass, rocks and small props
 // (js/detail.js). Every reply carries the request id.
-import { generateRealm, realmFromData } from './realm.js';
+import { generateRealm, realmFromData, realmFields, realmBaseRows } from './realm.js';
 import { buildNode, NODE_BUFFERS } from './nodebuild.js';
 import { renderMap } from './mapimage.js';
 import { plantTile } from './plant.js';
@@ -12,8 +12,17 @@ let realm = null;
 self.onmessage = (e) => {
   const m = e.data;
   try {
-    if (m.op === 'generate') {
-      realm = generateRealm(m.brief, m.seed, { onStage: (stage, ms) => self.postMessage({ id: m.id, progress: stage, ms }) });
+    if (m.op === 'fields') {
+      // W1: the physics fields alone (plates, sea level, wind and rain), handed to the other workers
+      const d = realmFields(m.brief, m.seed).data();
+      self.postMessage({ id: m.id, fields: d });
+    } else if (m.op === 'baseRows') {
+      // W1: a band of the world grid's first stage (base + uplift, rock hardness, rain, lake bias)
+      const rows = realmBaseRows(m.brief, m.seed, m.fields, m.j0, m.j1, m.o0, m.o1);
+      delete rows.region;           // (kept in this worker for its next band)
+      self.postMessage({ id: m.id, rows }, [rows.G.buffer, rows.E.buffer, rows.rain.buffer, rows.lakeBias.buffer, rows.outer.buffer]);
+    } else if (m.op === 'generate') {
+      realm = generateRealm(m.brief, m.seed, { fields: m.fields || null, base: m.base || null, onStage: (stage, ms) => self.postMessage({ id: m.id, progress: stage, ms }) });
       const data = realm.data();
       self.postMessage({ id: m.id, data: { json: data.json, buffers: Object.fromEntries(Object.entries(data.buffers).map(([k, v]) => [k, v.slice()])) } });
     } else if (m.op === 'load') {

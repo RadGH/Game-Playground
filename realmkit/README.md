@@ -5,17 +5,21 @@ wall, no saw-tooth cliffs, the near water built a little a frame) + big rivers S
 rivers 95–130 m+ at the sea, boat routes as data with harbours, pools, bends, lakes and portages; see "Big rivers") + ground detail S2b (2026-12-10: the Biome Kit's painted grass and flowers, rocks in each province's own stone, small props and shrubs near the camera, a sharper ground picture; see "Ground detail") + the owner's look fixes S2c (2026-12-10: far ground keeps its height, no trenches or curtains, clean cliff faces, trees on the drawn ground with top views and a per-tree cross-fade, natural oases, smooth shores, rivers off the grid; see "Owner look fixes") + crisp ground R3 and tree colours / spacing T1 (2026-12-10: the slope rules per pixel, height
 blend, no visible tiling, 1024 px painted soils; no black in the trees, trees spaced by crown size; see "Crisp ground")
 + freezes (2026-12-10: a lag recorder with "Send a lag report", shaders built behind the loading screen and kept; see
-"Freezes"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
-or 64 km) made from a seed in ~2.4 s (64 km: ~5.5 s), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
+"Freezes") + **the world-first rebuild W1** (2026-12-10: physics first — plates, ranges, tablelands, sea level, wind and
+rain shadow, temperature — then provinces from the climate, ONE 2048² world heightfield eroded in physical order, the
+water found and carved on it; see "World-first (W1)") + **its tuning W1b** (2026-12-10: mostly land with clean coasts,
+superplate ranges tens of km long, huge provinces, few big lakes, boat rivers with floodplains and deltas, real
+waterfalls, a realm kept in the browser; see "World-first tuning (W1b)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the Water Kit's water near you, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a **map view** from above, and **walk** as a Tabard traveller (always running, jump).
-36 Node tests (17 + 6 ground detail + 7 look fixes + 3 R3 + 3 T1); desktop and phone-sized browser checks with 0 console errors.
+50 Node tests (16 + 8 W1 + 5 W1b + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 2 near water); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
-Another realm: `?seed=N`; size `?size=65536`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
+Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun);
 `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
 compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
-**Next:** the owner flies a few seeds and says what reads wrong (erosion strength is one knob: `brief.erosion =
+**Next:** the lead publishes W1 + W1b; the owner flies a few seeds and says what reads wrong; W2 (plan step 5): water drawn from the water-level field by the ground tiles (`realm.waterLevel()` is ready); the owner flies a few seeds of the world-first generator and says what reads wrong; then and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); roads and village flattening (systems queue S3); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the near water's
 edges and the harbour bed, rounded cliff tops and feet); the world-first redesign (W1).
 **Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
@@ -49,17 +53,22 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 
 ## How a realm is made (`js/`)
 
+W1 (owner 2026-12-10: *"This was supposed to be a generator. It looks like a custom built map when I zoom out … I want to
+build dwarf-fortress type of worlds but with better graphics"*): the physics come first and everything is DERIVED, in
+physical order, on ONE world heightfield that every part reads (docs/realmkit-research.md §1, §10).
+
 | Stage | What happens | Code |
 |---|---|---|
-| **Brief** | `fillBrief(brief)`: size, plan cells, land size, which sides are sea / a great mountain wall, the cold and wet sides, the share of borders that become ranges, the provinces that must appear. | `layout.js` |
-| **Lands** | Seeds on a jittered grid that runs 3 rings past the edge (the far view keeps going); a warped Voronoi cuts regions ~5 km across. Each seed gets a climate (cold side → warm side, wet side → dry, noise); provinces are chosen by fit, the must-list first, with a strong pull toward a neighbour's province (lands of several regions) and a cap per province. | `layout.js`, `provinces.js` |
-| **Borders** | Every pair of touching regions: **soft** blend, **cliff** (an escarpment as wide as the height it climbs, in 3–5 rock bands with ledges, its line wandering in bays and spurs), **range** (peak 0.9–2.2 km, 1.7–3.2 km wide, one or two **passes** placed on the real border), **coast**, **sea cliff**. The brief's "wall" sides get a great range nobody crosses. | `layout.js`, `shape.js` |
-| **Shape** | `heightAt(x, z, minWave)` anywhere: the region altitudes blended by border kind + the ranges (a blurred mass grid × warped ridged noise, so ranges branch into spurs) + volcano cones with craters + each province's own relief. Detail smaller than the sampling spacing is left out, so far ground never aliases into needles or picket fences. | `shape.js`, `relief.js` |
-| **Relief kinds** | rolling, hills, marsh (pools), **dunes** (slip faces, bending crests, big swells), **canyonlands** (a plateau cut by a maze of slot canyons, buttes and mesas in rock strata), **inselbergs** (granite domes), **plateau** (tors), **alpine** (ridged mountains over glacial valleys), **kettles** (lake-pocked hills), **lava** (ropey flows), **karst** (tower jungle). `registerRelief(kind, fn)` adds one. | `relief.js` |
-| **Erosion** | The broad shape (wavelengths ≥ 4 plan cells) sampled once on the plan grid, then worn by rain: stream-power erosion (the implicit form, 20 rounds, from the outlets up: big valleys cut deep and flat, ridges barely move, so ranges grow dendritic gullies with spurs between) and deposit-only scree aprons at the foot of steep walls. Only where there is relief, times the province's own `erosion` share (canyonlands, dunes, marsh, karst, inselbergs 0; high plateau 0.3), and never within ~700 m of a cliff or sea-cliff border: escarpments, plateau rims, mesas and canyon walls keep their sheer steps (tested: the share of > 45° ground along escarpments does not drop). Kept as a correction grid added back through a cubic B-spline, so `heightAt` stays a function of (x, z) that every worker answers from the same grid; eroded valley floors lose most of the fine ridged noise (calm floors, crisp ridges). The water is then found on the eroded shape, so valleys line up with the rivers. | `erosion.js`, `shape.js` |
-| **Water** | On the plan grid: the sea from the edge; a priority flood (noisy, so flats are crossed by wandering paths, not canals); rain per province gathered downhill (deserts add none and drink some of what passes, so small rivers die into **dry washes** and big ones cross as **green ribbons**); **lakes** in pits, no deeper than the province allows (the rest drains through a gorge cut in the rim; a drained basin is re-routed along its lowest ground, so its river never runs along an inner ridge), **salt flats** where a desert pit gets no river; **oases** in desert hollows (every desert that wants one gets one). Rivers are traced, corner-cut and resampled every 20 m, given a width from their water and a style per stretch from the province: **meanders** in flat lowlands, **braided** gravel beds in glacial valleys, **canyons** where a river crosses a plateau (its surface is held to a gentle grade, so it cuts down), **waterfalls** where highland and mountain rivers drop more than 15 m in one step, **V valleys** for torrents, **U valleys** for glacial rivers. A river's water never climbs downstream, never stands above the ground it crosses, never drops below the sea. | `water.js` |
-| **Carving** | Each river's channel and valley is cut into the fine ground (every valley near a point, the lowest wins, so meeting valleys stay continuous); past a valley's reach its sides rise as steepening banks until they meet the land (no sheer wall where the valley stopped); another river's valley never digs under a channel's banks (a 1:3 shoulder; so no river stands on a wall); the nearest channel and its banks are exact; oasis bowls; salt flats dead flat. Canyon walls, buttes and rock bands get at least ~1.5 sample spacings of width at the detail they are drawn at (sharp up close, no saw-tooth "picket fences" further out). | `water.js` `waterIndex`, `relief.js` |
-| **Cover** | `surfaceAt(x, z, h, steep, out)`: the biome (Biome Kit ids + Realm Kit's own: oasis, green river banks, salt flat, river bed, dry wash, sea floor) by the province's **altitude bands** (alpine: taiga → tree line → bare rock → snow peaks), the eight ground layers, rock on steep ground, snow above the snow line where it can lie, forest stands with clearings, the water surface. | `surface.js` |
+| **Brief** | `fillBrief(brief)`: size, plan cells, the world grid (`grid`: 16 m cells to 2048², 32 m at 64 km; the page uses 1024² on phones / Low), a world kind (`preset`: continent, coast, archipelago, inland, highlands, or random per seed), `sea` share, `mountains`, `tablelands`, `temp`, `wet`, `wind`, `cold` side, `lakes` (budget ×). Opt-in only: `edges` (a side forced to sea / a wall), `must` (provinces forced onto their best region). | `layout.js` |
+| **Fields** | Plates on a jittered grid over 4 × 4 realms (the world goes on past the edge: no frame), continental or oceanic, each drifting. Where two push together a **range** rises along their border (set back inland where an ocean plate dives), with 1–2 **passes** (saddles) on the border; pulling apart sinks a **rift**; sliding past leaves nothing. **Tablelands**: a slow noise thresholded into hard caprock steps of 3–5 bands with ledges, the edges wandering in bays and spurs, each riser at least 2.5 grid spacings wide (no teeth). **Sea level** as a share of the realm, settled from the whole base formula, then a **coastal plain** laid along that coast. **Wind** (a direction per seed) carries water off the sea and drops it climbing slopes: wet windward coasts, **rain shadow** behind ranges. **Temperature** by latitude (a cold side per seed) and height. **Volcanoes** over diving plates and hotspots. | `fields.js` |
+| **Provinces** | Regions (a warped Voronoi, ~5 km) take the province whose climate and landform fit (a Whittaker-style table read off `data/provinces.json`: temperature, moisture, altitude; alpine only on ranges, plateau / red canyons only on tablelands, marsh only low and wet, volcanic only round a volcano, coasts by the sea), then settle toward their neighbours (huge provinces). A province is the LOOK of a climate: biomes, rock, river styles, relief detail. High ground is zoned by its own temperature whatever the province (tree line, bare rock, snow). | `layout.js`, `surface.js` |
+| **World grid G** | Per 16 m cell: the crust + the ranges' crests (warped ridged noise × mass) + the tablelands + volcano cones + each province's relief at this grid's detail (dunes, slot canyons and buttes, karst towers, granite domes: stamped BEFORE erosion). Rock hardness per cell (the caprock hard, range cores harder, the provinces' own erosion share). Built in bands across the page's workers. | `heightfield.js`, `shape.js` `baseAt` |
+| **Erosion** | Pits filled (priority flood); the most lake-like basins kept (a budget, ~1 per 45 km² of land, more in kettle and marsh country), the rest filled; stream power (implicit, outlets up, Rho8 receivers) mostly on a 64 m copy (dendritic valleys and spurs), then 32 m and 16 m only where a real channel flows, soil creep on soft ground, scree aprons; hard rock barely wears (escarpments, mesas and canyon walls stay sharp). A final fill: everything drains except the kept lakes. | `heightfield.js` |
+| **Water** | ON the world grid: the sea (below 0 and joined to the edge), priority flood → lakes at exactly their spill height (no depth limit), rain from the fields gathered downhill → rivers with widths and depths by flow, styles by province, trunks, boats (S2), oases. Rivers are traced from the cell path, smoothed, and steep ones settle onto their valley's floor (sub-cell); every 6 m+ water step is a recorded fall. | `water.js` `findWater` |
+| **Carve + re-fill** | Each river segment's strip of cells gets its valley (the lowest wins), the nearest channel sets the banks, a 1 : 3 shoulder and a two-cell rim keep any dry ground beside a river at or above its water; then a priority flood of the ground with the water surfaces raises every dry hollow left; every lake gets a shore ≥ 3 cells at or above its level (its channels left open). | `water.js` `carveGrid`, `realm.js` |
+| **Water level W** | `realm.waterLevel()`: per world cell the water surface (sea 0, lakes at their level, rivers where their water covers the cell; NaN dry) — for the next round's water drawn by the ground tiles (W2). | `realm.js` |
+| **The one height** | `heightAt(x, z, lo)` = Catmull-Rom of G (clamped: no overshoot) + zero-mean detail below the grid (24 m → lo; a dropped octave adds nothing, so far ground sits where near ground does), damped near channels and oases, never digging dry ground under a water level or lifting a lake / sea bed out of it; then the channels cut exactly (bed and banks; the valleys are in G already). Past the edge: the same base formula baked on a 640² grid over 4 × 4 realms. | `shape.js` |
+| **Cover** | `surfaceAt(x, z, h, steep, out)`: the biome (Biome Kit ids + Realm Kit's own) by the province's altitude bands and the climate's height zones, the eight ground layers, rock on steep ground, snow, forest stands, the water surface (lakes and sea from the world grid's own cells). | `surface.js` |
 | **Places** | Lands (named per province: "The X Range", "X Tableland", "The X Breaks", "The X Dunes"…), escarpments, summits, passes, waterfalls, volcanoes, oases, salt flats, lakes, canyons. Names from Name Forge (display only). | `features.js` |
 
 `generateRealm(brief, seed)` → realm; `realm.data()` → JSON + typed arrays; `realmFromData(data)` → the same realm
@@ -69,7 +78,10 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 
 | | |
 |---|---|
-| `realm.heightAt(x, z, minWave = 2)` | ground height (m, sea level 0); x east, z south, the realm spans [0, size] |
+| `realm.heightAt(x, z, minWave = 2)` | ground height (m, sea level 0); x east, z south, the realm spans [0, size] — THE one height (W1) |
+| `realm.world` | the world grid `{ N, cell, G, lake, sea }` (Float32 heights, Int16 lake ids, Uint8 sea) |
+| `realm.waterLevel()` | the water-level field W on the world grid (Float32, NaN = dry) |
+| `realm.fields` | the physics: `lowAt`, `massAt`, `tableAt`, `tempAt(x, z, h)`, `rainAt`, `ranges`, `volcanoes`, `preset`, `wind` |
 | `realm.groundAt(x, z)` | the WALKED ground: the finest drawn mesh's own triangles (2 m) — what you stand on is what is drawn |
 | `realm.surfaceAt(x, z, h, steep, out)` | biome, province, ground layers + tints, canopy, trees a hectare, water surface (`realm.newSurfaceOut()`) |
 | `realm.waterAt(x, z)` | water surface or null (sea, lakes, rivers, oases) |
@@ -89,6 +101,78 @@ not grow with the detail: only the plan grid (512² or 768² cells) is kept; the
 - Data: `data/provinces.json` (13 provinces + ocean), `data/biomes.json` (Realm Kit's own biomes).
 - Using the pieces: `js/terrain3d.js` (the LOD ground for any realm), `js/water3d.js` (Water Kit near water),
   `js/trees3d.js` (trees), `js/controls.js` (the three views + walker), `js/worker.js` + `js/pool.js` (workers).
+
+## World-first (W1), 2026-12-10
+
+Owner: *"Can our map generator be more like Dwarf Fortress to avoid such issues?"*, *"steep cliffs and edges are a good
+thing and shouldn't always be smoothed"*, *"not a world of rolling hills but sharp terrain changes with mountains to cross
+in the distance"*, *"some regions mountainous, some you can see far into the distance"*. What the rebuild makes impossible
+by construction, and the check for each (`tests/w1.test.mjs`, default 32 km realm, seed 1):
+
+| Problem | How it can't happen now | Measured |
+|---|---|---|
+| a river perched above a deeper canyon | rivers settle onto their valley's floor; the carve keeps a 1 : 3 shoulder and a two-cell rim; a flood of the ground + water raises every dry hollow beside the water; the fine ground no longer re-cuts valleys over that | river points with dry ground 24 m beside them > 1 m under their water: 3.5% → 0.37% while building it; the test allows 0.5% |
+| a lake against a cliff face; lakes not filling their basin | lakes are the grid's own pits at their spill height (priority flood); a ≥ 3-cell shore at or above the level | lake cells whose spill ≠ the level: 0; rim cells under the water: < 0.5%; shore points under the lake: < 1% |
+| rivers not meeting lakes or the sea | water found on the same grid; inflow surfaces end at the lake's level (not its bed) | every reach ends in sea / lake / join / the edge; mouths ≤ 0.6 m; lake inflows within 0.6 m of the level |
+| grid-shaped rivers | Rho8 drainage, coarse-to-fine erosion, paths smoothed and settled sub-cell | river steps within 3° of 45° multiples 16.6–18% (no grid ~13%; the test allows 21%) |
+| noisy mounds with no way up | the ground is eroded (dendritic valleys and spurs); detail below the grid is small and zero on average | far − near ground on average −0.01 m |
+| every world the same frame | plates and crust over 4 × 4 realms, sea level as a share, presets per seed | 6 seeds: sea where the plates put it, sea share within 0.12 of the preset, ≥ 4 different edge patterns |
+| escarpments smoothed away | caprock hard in erosion; risers ≥ 2.5 spacings | steep (> 45°) share round the escarpments ≥ 0.8 × without erosion |
+
+Numbers (2026-12-10, this PC): Node, one thread — 16 km (1024²) 7.0 s, 32 km (2048²) 18.8 s, 64 km (2048², 32 m) 18.4 s,
+32 km at 1024² 6.5 s (stages at 32 km: fields 1.0, provinces 0.2, uplift 9.0, erosion 4.1, far view 0.9, water 2.0,
+carve 1.4 s); peak memory 131 / 275 / 382 MB; a realm's data (sent to each worker) 17 MB at 1024², 39 MB at 2048²;
+`heightAt` 2.6–6 µs. The page (the uplift in bands across 3 workers): 32 km generated in ~10 s (uplift 3.5, erosion 3.9,
+water 1.7, carve 1.2 s), ready 23.8 s, main heap 286 MB; 64 km ready 23.6 s; Low / phone-sized on this PC (1024²) ready
+13.3–14.0 s, heap ~190 MB; 0 console errors. Before W1: generated in ~2.4 s, ready ~8 s.
+Pictures: `node realmkit/tools/map.mjs --seed N --modes land,provinces,height [--win x0,z0,span,tag]` (six worlds:
+`test-results/realmkit/w1/sheet-worlds.png`), `node realmkit/tools/w1-shots.mjs` (SEED, SIZE, ONLY: a tableland edge,
+the highest range from 7 km, a canyon, a coast, the biggest lake, a tableland lake, the biggest river, a savanna dome, the
+whole realm from above → `test-results/realmkit/w1/shots/`), `node realmkit/tools/w1-time.mjs "?seed=1&size=32768"`.
+
+## World-first tuning (W1b), 2026-12-10
+
+The owner looked at W1 and chose "tune first". The lead's review: every seed its own world (good), but mostly sea with
+ragged coasts and dozens of small lakes, small mountain ranges, biome regions not huge, ~24 s to load, boat routes down
+from 49 to 24 km. What changed (owner: *"a massive world generator with huge biomes"*, *"mountains to cross in the
+distance"*, *"some regions mountainous, some you can see far into the distance"*, *"big rivers … that can fit boats"*):
+
+| Wish | How | Code |
+|---|---|---|
+| Mostly land, a real coast | Presets: continent sea 0.2 (was 0.3), coast 0.3 (was 0.42); the archipelago is never rolled (ask for it by name). The sea share counts only sea joined to the edge (a shut-in low basin no longer passes for "the sea"). | `fields.js` PRESETS, `heightfield.js`, `realm.js` settleSea |
+| Clean coasts, no islet dust | Landmasses are whole SUPERPLATES (below). The sea floor drops to a shelf just off the shore (−6 m at the coast); the provinces' relief fades near the coast and can never turn land into sea or sea into land; land under the preset's `minIsland` (2.5 km² on a continent) sinks, before erosion and again after it; no noise on the shore. | `fields.js` coastPlain, `shape.js` baseAt, `heightfield.js` sinkIslets |
+| Long, high ranges | Plates belong to a few superplates (~30 km apart) that drift as one and share their crust: where two superplates push together their whole border — tens of km — rises as ONE range (1.4–4 km high before erosion, 5–9 km wide) with foothills out to 2.2 half-widths and passes along it; a realm asked for mountains gets its longest superplate border pushed together. Temperature falls 0.0003 a metre (was 0.00024): peaks stand well above the tree line. | `fields.js` |
+| Huge biome regions | Regions ~6.5 km (was 5.2; the panel's "Huge lands"), four rounds of settling with a stronger pull toward the neighbours' province. | `layout.js` |
+| Few, big lakes | About one lake per 150 km² of land (was 45), the broadest basins first (≥ 1 km², 4 m deep), up to three mountain tarns; a basin bigger than a great lake (60 km²) fills as a plain tilted gently to its spill; lake beds 2 m+ deep (no skim of water over specks of ground); islets under 64 cells in a lake go under it. | `heightfield.js` erodeWorld |
+| Big boat rivers | A trunk's big tributaries (≥ 1/6 of its water) are boat rivers too (mouth width up to 45% of the trunk's); trunks stay wide further up (Q^0.35); gentle rivers 16 m+ wide are 1.7 m+ deep; trunks meander on broader floodplains. | `water.js` |
+| Deltas | At up to three big mouths that open on the sea: a lobed fan of low land (1–2.6 km out) cut by three arms of open water. Listed as places (kind `delta`, `realm.world.deltas`). | `heightfield.js` buildDeltas, `features.js` |
+| Real waterfalls | A chain of 3 m+ steps within 200 m (over at most 300 m) is ONE fall at its head, the water below nearly level in the gorge it cut back; each fall records `h` (m), `w` (m) and `q` (its water) for plan step 8. | `water.js` |
+| Load time | Ground pieces go first in the worker queue (were behind trees and grass); the slow, smooth noise (tableland edges, the ranges' warp and broad ridges) on a 64 m lattice; ridged sharpness 2 (no power function); each worker keeps its realm context between bands; priority floods through a 5 mm bucket queue with a plain queue for hollows. A made realm is kept in the browser (IndexedDB, newest three, `js/cache.js`): opening it again skips the making; the panel's **Make this realm** makes it afresh (`?fresh=1`). | `pool.js`, `fields.js`, `shape.js`, `heightfield.js`, `cache.js` |
+
+Also: a dry wash running on into wetter country keeps its bed until it meets a river, a lake or the sea; lake outlines
+traced with every edge kept (a fifth of a big lake's cells had fallen outside its outline); the near water draws lakes of
+any size (a 50 km² lake was left undrawn near); shore water reaches 30 m under a lake's level (steep shores).
+
+Numbers, six worlds (seeds 1–6, 32 km, `tools/w1b-six.sh`), W1 → W1b:
+
+| | W1 | W1b |
+|---|---|---|
+| land share (no sea, no lakes) | 0.39–0.68 (a rolled archipelago) | 0.63–0.96 |
+| islets under 1 km² | 36–78 | 0–11 |
+| coastline | 348–480 km | 135–330 km |
+| lakes a realm | 10–21 (one of 285 km²) | 5–10 (biggest 11–40 km²) |
+| longest range (uplift belt) | — (summits ≤ 2.3 km) | 15–35 km, peaks 2.8–3.8 km |
+| land in provinces of 50 km²+ | 0.48–0.94 | 0.64–0.92 |
+| seed 1 boat routes / furthest from the sea | 24.5 / 4.1 km | 48.7 / 23.3 km (pre-W1: 49 / 26) |
+| seed 1 falls | 136 (6 m steps) | 22 (merged, up to ~300 m) |
+
+Page, this PC, seed 1, 32 km: desktop (2048²) ready 22.5–23.8 → **19.9 s** first visit (generated 11.0 s: uplift 2.8,
+erosion 4.0, water 1.7, carve 0.8), **7.0 s** opening it again; phone-sized / Low (1024²) 13.3–14.0 → **11.6 s**, 5.4 s
+again; 0 console errors. Node, one thread, 32 km: 18.8 → ~16 s. Pictures: `test-results/realmkit/w1b/` (sheet-before /
+sheet-after: the six worlds; sheet-provinces-*; shots/after-N-*: a range from a plain, a delta, a big river, a biome
+border, the world). Tools: `node realmkit/tools/w1b-stats.mjs --seed N` (numbers + maps), `realmkit/tools/w1b-six.sh dir`,
+`node realmkit/tools/w1b-sheet.mjs out.png cols a.png …`, `node realmkit/tools/w1b-shots.mjs` (SEED, TAG, ONLY, PHONE),
+`REPEAT=1 node realmkit/tools/w1-time.mjs` (first + second visit).
 
 ## Big rivers and boats (S2)
 
@@ -356,6 +440,17 @@ How can we identify that?"*
 
 ## Tools and tests
 
+- `node --test realmkit/tests/w1b.test.mjs` — 5 checks (W1b, see "World-first tuning"): six default worlds mostly land with a
+  coast and ≤ 15 islets (no rolled archipelago; one by name is mostly sea); few big lakes (seed 1: 3–14, ≤ 3 under
+  0.5 km², none over 75 km²); seed 1 a range 20 km+ long with peaks 2.5 km+ above the tree line, passes, 15%+ open flat
+  land, and 4 of 6 worlds a range 15 km+; provinces huge (area-weighted mean ≥ 100 km², 60%+ of the land in regions of
+  50 km²+); seed 1 40 km+ of boat routes, 15 km+ up from the sea, 10+ turn spots, a delta (low land and open arms), ≤ 40
+  falls each with height / width / flow. ~3 min.
+- `node --test realmkit/tests/w1.test.mjs` — 8 checks (W1, see "World-first"): one ground for everything (far detail
+  averages to the near ground; same seed, same bytes of G, W, rivers, lakes), rivers downhill with the drawn ground under
+  them, every river ending in sea / lake / join / the edge, lakes at their spill with a rim and no dry hollow, no river
+  above a lower gully, no 45° staircase, every world its own frame and sea share, escarpments kept steep and ranges worn.
+  ~80 s (it makes the 32 km realm twice and six smaller ones).
 - `node --test realmkit/tests/r3.test.mjs` — 3 checks (R3): pieces carry the weights before the slope rules (no slope
   rock on a red canyon wall's vertices, the rule numbers match surfaceAt), the per-pixel rule reproduces surfaceAt away
   from its band, the soils are the 1024 px paintings. `node --test realmkit/tests/t1.test.mjs` — 3 checks (T1): no two
@@ -400,6 +495,24 @@ How can we identify that?"*
 
 ## Known
 
+- W1b: the first visit is still ~20 s on desktop (target was 8–10 s): making the 2048² world takes ~11 s in the page
+  (erosion ~4 s and water ~1.7 s run in ONE worker), the ground to the horizon ~5 s more. Opening a realm again is ~7 s
+  (the browser's store). Further options: the desktop on a 1024² grid at 32 km (~11.6 s, as phones now; 32 m cells),
+  the erosion's finest rounds split across the workers, the province relief's broad octaves on the coarse lattice too.
+- W1b: mountains read pale from afar (bare rock and snow over most of a range above the tree line) and their slopes are
+  smooth at 16 m; seed 1's own "range from a plain" view is blocked by foothills (seed 4's is clear).
+- W1b: deltas are small (1–2.6 km) and mostly shallow water with a little land; their arms are straight-ish cuts; only
+  mouths that open on the sea get one (seed 1: one).
+- W1b: some worlds still sail little from the sea (seeds 2, 3: 0–3 km; their trunks climb off a coast) though they have
+  25–58 km of inland boat water; a merged fall can be ~300 m (a river off a tableland edge) with a notch gorge below it.
+- W1b: one big lake can be ~40 km² with islands of relief in its shallows (seed 2 / 4), read as speckle on the map.
+
+- W1: each worker holds the world grid (39 MB of data at 2048²). Idea: G as 16-bit heights.
+- W1 (fixed by W1b: seed 1 boats 24 → 49 km, 4 → 23 km from the sea).
+- W1 (merged by W1b: seed 1 136 → 22 falls, each with height, width and flow; the waterfall system, plan step 8, draws them).
+- W1: lake outlines for the Water Kit are simplified to ~1.2 cells (its shore test is per vertex); W2 draws lakes from W.
+- W1: the far view past the edge is a 640² grid (~200 m cells at 32 km): smooth, no erosion or water out there.
+
 - S2c left: some rivers leaving a drained basin still run in a gorge cut far below the land (seed 1: r28 sits at 230 m
   under 500–830 m ground for ~1 km) — a hydrology question for the world-first redesign; the near water's own edges (the
   receding "wall of water" with a lid, gaps between a river and its lake, a dry bed while the river loads, a land line at
@@ -433,9 +546,9 @@ How can we identify that?"*
 |---|---|
 | `js/noise.js` | seeded random numbers, simplex noise, fbm, ridged, Worley |
 | `js/provinces.js`, `data/provinces.json` | the province registry |
-| `js/layout.js` | brief, seeds, climate, provinces, border kinds, ranges, passes, volcanoes, region lookup |
+| `js/layout.js` | brief, regions, provinces from the fields' climate and landform, what lies between regions, region lookup |
 | `js/relief.js` | relief kinds (macro / fine split by wavelength) |
-| `js/shape.js` | the height anywhere (altitudes, escarpments, ranges, volcanoes, relief, carving) |
+| `js/shape.js` | the one height anywhere: the base formula (grid build + far view), the world grid + detail + channels |
 | `js/water.js` | sea, lakes, salt flats, oases, rivers by style and width, trunks, falls, boat spots; the carving index |
 | `js/boats.js` | `boatRoutes`: navigable routes per boat, links, spots, portages, distance from the sea |
 | `js/surface.js`, `data/biomes.json` | biomes, ground layers, tints, canopy, water surface |
@@ -445,7 +558,9 @@ How can we identify that?"*
 | `js/groundmat.js`, `js/sky.js` | the ground's look, the air, the sky and sun |
 | `textures/ground_*.webp`, `data/ground-textures.json`, `tools/codex-ground.mjs`, `tools/ground-textures.py` | the soil paintings and how they were made (R3) |
 | `js/lagnote.js`, `js/warm.js` | marks for the lag recorder; shaders built ahead, new ones held, built ones kept |
-| `js/erosion.js` | stream-power erosion + scree aprons on the plan grid; the smooth correction lookup |
+| `js/cache.js` | W1b: made realms kept in the browser (IndexedDB, keyed by generator version + brief + seed; newest three) |
+| `js/fields.js` | W1: the physics — superplates (W1b) and plates, ranges + passes, rifts, tablelands, sea level, coastal plains, wind + rain shadow, temperature, volcanoes, presets |
+| `js/heightfield.js` | W1: the world grid G — base + uplift + relief, rock hardness, lake budget, multi-level stream-power erosion, priority flood, the grid lookup |
 | `js/shadows.js` | the sun's two shadow cascades |
 | `js/water3d.js`, `js/plant.js`, `js/trees3d.js` | near water + waterfalls; planting; trees near and far |
 | `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
@@ -454,6 +569,16 @@ How can we identify that?"*
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 
 ## History
+
+- **W1b tuning (2026-12-10, Claude helper)** — superplates (long ranges with foothills), mostly-land presets, coastal
+  shelf + relief that never moves the coast, islets sunk, the sea share counted as joined sea, few big lakes (tarns, big
+  basins as tilted plains, beds 2 m+), bigger provinces, boat tributaries and floodplains, deltas, merged waterfalls;
+  load: ground pieces first, a coarse lattice for the slow noise, bucket-queue floods, realms kept in the browser.
+
+- **W1 world-first rebuild (2026-12-10, Claude helper)** — physics fields first (plates, ranges, tablelands, sea level,
+  wind and rain shadow, temperature), provinces derived from climate (no must-list by default), one 2048² world grid built
+  in physical order (uplift + relief, multi-level stream-power erosion with hard caprock, lake budget), water found on it,
+  channels carved and re-filled, the water-level field, the far view baked; built across the page's workers; W1 tests.
 
 - **R3 + T1 + freezes (2026-12-10, Claude helper)** — the ground's slope rules per pixel, height blend, no-tile reads,
   colour drift, triplanar rock with its own bump, 1024 px soil paintings; Tree Kit's colour pass (no black) and trees

@@ -1,163 +1,44 @@
-// Realm Kit — the height of the ground anywhere, from the layout (and, once found, the water).
+// Realm Kit — the ground anywhere: ONE function every part of the realm reads (W1, docs/realmkit-research.md §10.6).
 //
-//   const shape = createShape(L, seed)
-//   shape.buildMass(n)                 the mountain-mass grid (n × n over the realm; ranges, passes, the wall edges),
-//                                      blurred so ranges end smoothly where three regions meet
-//   shape.macroAt(x, z)                the broad shape only (rivers and lakes are found on it)
-//   shape.heightAt(x, z, minWave)      the ground: broad + fine (features smaller than minWave left out: far ground
-//                                      sampled every 64 m asks for minWave 128) + carved rivers, lakes and oases
+//   const shape = createShape(L, seed, F)          F: the physics fields (js/fields.js)
+//   shape.baseAt(x, z, lo)             the ground BEFORE erosion and water (uplift + tablelands + volcanoes + province
+//                                      relief): how js/heightfield.js starts the world grid, and the far view past
+//                                      the realm's edge
+//   shape.setWorld(world)              the finished world grid { N, cell, G, lake, sea } (js/heightfield.js + water)
+//   shape.macroAt(x, z)                the world grid, smooth between cells (Catmull-Rom, clamped: no overshoot); past
+//                                      the realm's edge it eases into baseAt over ~1 km
+//   shape.heightAt(x, z, minWave)      macroAt + small detail + the river channels cut exactly:
+//                                      detail is zero on average (dropping octaves for far ground never lowers it),
+//                                      never digs dry ground under a water level or lifts a lake or sea bed out of it
+//                                      (lessons: no leaks, no puddles), and fades out within a few channel widths
 //   shape.setWater(W)                  hand the found water (js/water.js) to the carving
-//   shape.regionAt(x, z, out)          nearest regions + border distances (layout.js regionLookup)
-//   shape.provWeights(x, z, out)       the provinces' shares at a point (out: { n, prov[4], w[4] })
+//   shape.regionAt(x, z, out), shape.provWeights(x, z, out), shape.lookup(), shape.massAt(x, z)
 //
-// Units: metres, x east, z south, y up; the realm spans [0, size] on x and z; sea level 0. It answers anywhere,
-// also far outside the realm (the far view): the regions run on past the edge.
-import { makeNoise, subSeed, smooth, clamp, lerp } from './noise.js';
+// Units: metres, x east, z south, y up; the realm spans [0, size]; sea level 0.
+import { makeNoise, subSeed, smooth, clamp } from './noise.js';
 import { PROVINCES } from './provinces.js';
-import { makeReliefNoise, reliefAt, ridgedBand, band } from './relief.js';
+import { makeReliefNoise, reliefAt, ridgedBand, ridgeMean } from './relief.js';
 import { regionLookup, newLookupOut, pairOf } from './layout.js';
-import { erodeGrid, localRelief, minFilter, makeErosionLookup } from './erosion.js';
+import { makeGridLookup } from './heightfield.js';
 
-const BLEND = { soft: 1500, coast: 2600, sea: 3000, range: 2200 };
-
-export function createShape(L, seed) {
+export function createShape(L, seed, F) {
   const S = L.size, seeds = L.seeds;
   const look = regionLookup(L, seed);
   const RN = makeReliefNoise(subSeed(seed, 'relief'));
   const MN = makeNoise(subSeed(seed, 'mass'));
-  const EN = makeNoise(subSeed(seed, 'edges'));
-  const cutFor = cell => cell * 4;
-  let mass = null, mn = 0, mcell = 1, CUT = 256;
-  let water = null;
-  let ero = null, erosionAt = () => 0;
+  const DN = makeNoise(subSeed(seed, 'detail'));
   const o = newLookupOut();
-
-  /** The two altitudes across one border and how far between them this point sits (0 = the other side, 1 = ours). */
-  function share(k, pr, x, z, lo = 2) {
-    const kind = pr ? pr.kind : 'soft';
-    let W, b = o.b[k];
-    if (kind === 'cliff' || kind === 'seacliff') {
-      W = pr.width;
-      // the escarpment wanders (bays and spurs a few hundred metres deep, gullies), the same shift seen from both sides
-      const sign = o.id[0] === pr.a ? 1 : -1;
-      b += sign * (420 * MN.fbm(x / 2900, z / 2900, 3) + (lo < 130 ? 70 * MN.fbm(x / 260, z / 260, 2) : 0) + (lo < 16 ? 12 * MN.n2(x / 33, z / 33) : 0));
-      // a stair of cliff bands with ledges between (mirrored about the middle, so both sides agree)
-      const v = clamp(b / W, -1, 1), a = Math.abs(v) * pr.bands, kk = Math.floor(a), f = a - kk;
-      const sheer = Math.min(1, Math.max(pr.sheer, 1.5 * lo * pr.bands / W));
-      const g = Math.min(1, (kk + smooth(1 - sheer, 1, f)) / pr.bands);
-      return 0.5 + 0.5 * Math.sign(v) * g;
-    } else W = BLEND[kind] ?? 1500;
-    return smooth(-W, W, b);
-  }
-
-  function altAt(x, z, lo = 2) {
-    const s0 = seeds[o.id[0]];
-    let num = s0.alt, den = 1;
-    for (let k = 1; k < o.n; k++) {
-      const pr = pairOf(L, o.id[0], o.id[k]);
-      const t = clamp(share(k, pr, x, z, lo), 0.02, 1);
-      if (t >= 0.999) continue;
-      const w = (1 - t) / t;
-      num += w * seeds[o.id[k]].alt; den += w;
-    }
-    return num / den;
-  }
-
-  /** Mountain mass at a point from the ranges along its region's borders and the wall edges (raw: steps where three
-   *  regions meet; buildMass blurs it). */
-  function rawMass(x, z) {
-    let m = 0;
-    for (let k = 1; k < o.n; k++) {
-      const pr = pairOf(L, o.id[0], o.id[k]);
-      if (!pr || pr.kind !== 'range') continue;
-      const t = o.b[k] / pr.half;
-      if (t >= 1) continue;
-      let v = pr.peak * Math.pow(1 - t, 1.35) * (0.8 + 0.35 * MN.fbm(x / 6000 + pr.id * 7, z / 6000, 2));
-      for (const p of pr.passes) { const d2 = ((x - p.x) ** 2 + (z - p.z) ** 2) / (p.r * p.r); if (d2 < 9) v *= 1 - p.depth * Math.exp(-d2); }
-      if (v > m) m = v;
-    }
-    return m;
-  }
-  /** The great ranges along the brief's "wall" sides (smooth by themselves; continue past the edge). */
-  function wallMass(x, z) {
-    let m = 0;
-    const E = L.brief.edges;
-    for (const [side, d] of [['west', x], ['east', S - x], ['north', z], ['south', S - z]]) {
-      if (E[side] !== 'wall') continue;
-      const dd = d - 900 * EN.fbm((side === 'west' || side === 'east' ? z : x) / 5000, side.length, 3);
-      const v = 2100 * smooth(4200, 300, dd);
-      if (v > m) m = v;
-    }
-    return m;
-  }
-  function volcanoAt(x, z) {
-    let h = 0;
-    for (const v of L.volcanoes) {
-      const d = Math.hypot(x - v.x, z - v.z);
-      if (d >= v.r) continue;
-      const t = d / v.r, rim = v.crater / v.r;
-      const ang = Math.atan2(z - v.z, x - v.x);
-      const gully = 1 - 0.08 * Math.abs(MN.n2(Math.cos(ang) * 6, Math.sin(ang) * 6 + t * 3));
-      let c = t < rim ? Math.pow(1 - rim, 1.9) - 0.42 * (1 - (t / rim) ** 2) * (1 - rim) : Math.pow(1 - t, 1.9);
-      h = Math.max(h, v.h * c * gully);
-    }
-    return h;
-  }
-
-  function buildMass(n) {
-    mn = n; mcell = S / n; CUT = cutFor(mcell);
-    const raw = new Float32Array(n * n);
-    // passes sit ON the range's real border (warped Voronoi): collect each range's border cells, then put its passes at
-    // even spacing along them (the layout's guesses from the seeds can land off the range entirely)
-    const border = new Map();
-    for (let j = 0; j < n; j += 2) for (let i = 0; i < n; i += 2) {
-      const x = (i + 0.5) * mcell, z = (j + 0.5) * mcell;
-      look(x, z, o);
-      for (let k = 1; k < o.n; k++) {
-        if (o.b[k] > mcell * 1.5) continue;
-        const pr = pairOf(L, o.id[0], o.id[k]);
-        if (pr && pr.kind === 'range') { let a = border.get(pr); if (!a) border.set(pr, a = []); a.push([x, z]); }
-      }
-    }
-    for (const [pr, cells] of border) {
-      if (!pr.passes.length || cells.length < 6) continue;
-      const A = seeds[pr.a], B = seeds[pr.b], tx = -(B.z - A.z), tz = B.x - A.x;
-      cells.sort((p, q) => (p[0] * tx + p[1] * tz) - (q[0] * tx + q[1] * tz));
-      const m = pr.passes.length;
-      pr.passes.forEach((p, k) => { const c = cells[Math.floor(cells.length * (m === 1 ? 0.5 : k ? 0.7 : 0.3))]; p.x = c[0]; p.z = c[1]; });
-    }
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const x = (i + 0.5) * mcell, z = (j + 0.5) * mcell;
-      look(x, z, o);
-      raw[j * n + i] = rawMass(x, z);
-    }
-    // separable blur, radius ~ 3 cells
-    const R = Math.max(2, Math.round(260 / mcell)), ker = [];
-    let ks = 0; for (let k = -R; k <= R; k++) { const w = Math.exp(-(k * k) / (R * R * 0.5)); ker.push(w); ks += w; }
-    const tmp = new Float32Array(n * n); mass = new Float32Array(n * n);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0; for (let k = -R; k <= R; k++) s += ker[k + R] * raw[j * n + clamp(i + k, 0, n - 1)]; tmp[j * n + i] = s / ks; }
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0; for (let k = -R; k <= R; k++) s += ker[k + R] * tmp[clamp(j + k, 0, n - 1) * n + i]; mass[j * n + i] = s / ks; }
-    return mass;
-  }
-  function massAt(x, z) {
-    if (!mass) return 0;
-    const fx = clamp(x / mcell - 0.5, 0, mn - 1.001), fz = clamp(z / mcell - 0.5, 0, mn - 1.001);
-    const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
-    const a = mass[j * mn + i], b = mass[j * mn + i + 1], c = mass[(j + 1) * mn + i], d = mass[(j + 1) * mn + i + 1];
-    const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);           // smooth between cells (no creases)
-    return (a + (b - a) * su) * (1 - sv) + (c + (d - c) * su) * sv;
-  }
+  let water = null, world = null, gridAt = null, cellW = 16, lakeAt = null, outerAt = null;
 
   const pw = { n: 0, prov: new Array(4), w: new Float64Array(4) };
-  function provWeights(x, z, out = pw) {
+  /** The provinces' shares at a point (after regionAt / look on the same lookup `lk`). */
+  function provWeights(x, z, out = pw, lk = o) {
     out.n = 0;
     const add = (p, w) => { for (let k = 0; k < out.n; k++) if (out.prov[k] === p) { out.w[k] += w; return; } out.prov[out.n] = p; out.w[out.n++] = w; };
-    add(seeds[o.id[0]].prov, 1);
-    for (let k = 1; k < o.n; k++) {
-      const p = seeds[o.id[k]].prov;
-      const pr = pairOf(L, o.id[0], o.id[k]);
-      const W = pr && (pr.kind === 'cliff' || pr.kind === 'seacliff') ? pr.width : 320;
-      const w = 1 - smooth(0, W, o.b[k]);
+    add(seeds[lk.id[0]].prov, 1);
+    for (let k = 1; k < lk.n; k++) {
+      const p = seeds[lk.id[k]].prov;
+      const w = 1 - smooth(0, 420, lk.b[k]);
       if (w > 0.001) add(p, w);
     }
     let s = 0; for (let k = 0; k < out.n; k++) s += out.w[k];
@@ -165,84 +46,172 @@ export function createShape(L, seed) {
     return out;
   }
 
-  function mountains(x, z, lo, hi, fineMul = 1, fill = false) {
-    const m = Math.max(massAt(x, z), wallMass(x, z) * 1.15);
-    if (m < 1) return 0;
-    // the ridges are warped so they branch into spurs and bend round, instead of running as even ripples
-    const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
-    const R = ridgedBand(MN, wx, wz, 5600, lo, hi, 11, 2.0, 0.45, CUT, fineMul, fill);
-    const base = hi >= 1e8 ? 0.3 : 0;          // the flat share belongs to the broad part
-    return m * (base + 0.85 * R);
-  }
-
-  function macroAt(x, z) {
-    look(x, z, o);
-    let h = altAt(x, z, CUT) + mountains(x, z, CUT, 1e9) + volcanoAt(x, z) + erosionAt(x, z);
-    const P = provWeights(x, z);
-    for (let k = 0; k < P.n; k++) h += P.w[k] * reliefAt(PROVINCES[P.prov[k]], RN, x, z, 'macro', CUT, CUT, null);
-    return h;
-  }
-
   const ctx = { river: 1e9, vf: 1 };
-  function heightAt(x, z, minWave = 2) {
-    look(x, z, o);
-    const lo = Math.max(minWave, 2);
-    // eroded valleys (the cut deeper than ~20 m) lose most of the fine ridged detail: calm floors and aprons, crisp ridges
-    const e = erosionAt(x, z);
-    ctx.vf = e < -20 ? 1 - 0.55 * smooth(20, 220, -e) : 1;
-    let h = altAt(x, z, lo) + mountains(x, z, Math.max(4, lo * 2.5), 1e9, ctx.vf, true) + volcanoAt(x, z) + e;      // only octaves the spacing can draw (no needles far off)
-    const near = water ? water.near(x, z) : null;
-    ctx.river = near ? near.d - near.w : 1e9;
-    const P = provWeights(x, z);
-    for (let k = 0; k < P.n; k++) {
-      const pv = PROVINCES[P.prov[k]];
-      h += P.w[k] * (reliefAt(pv, RN, x, z, 'macro', CUT, CUT, ctx) + reliefAt(pv, RN, x, z, 'fine', lo, CUT, ctx));
+  const baseTable = { h: 0, cap: 0 };          // the tableland under the last baseAt (js/heightfield.js reads its caprock)
+  /** The ground before erosion and water at a detail of `lo` metres (see js/heightfield.js for the order). */
+  let seaShift = 0;
+  function baseAt(x, z, lo = 32, P = null) {
+    let h = F.lowAt(x, z) + seaShift;
+    const m = F.massAt(x, z);
+    if (h < -80 + seaShift && m < 1) { baseTable.h = 0; baseTable.cap = 0; return h; }      // the deep sea floor: nothing more to shape
+    if (m > 1) {
+      let r = -1;
+      if (MP && lo < 64) {
+        // W1b (load time): the warp and the ridges' broad octaves (5.6 km … 350 m) from the coarse lattice, the fine
+        // octaves here (the same sum as ridgedBand: each octave weighted by the one above it)
+        const fx = (x - MP.x0) / MP.step, fz = (z - MP.z0) / MP.step, i = Math.floor(fx), j = Math.floor(fz);
+        if (i >= 0 && j >= 0 && i < MP.nx - 1 && j < MP.nz - 1) {
+          const u = fx - i, w = fz - j, k = j * MP.nx + i, nx = MP.nx;
+          const bl = A => (A[k] * (1 - u) + A[k + 1] * u) * (1 - w) + (A[k + nx] * (1 - u) + A[k + nx + 1] * u) * w;
+          r = ridgeFine(x + bl(MP.DX), z + bl(MP.DZ), lo, bl(MP.S), bl(MP.PV));
+        }
+      }
+      if (r < 0) {
+        const wx = x + 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), wz = z + 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3);
+        r = ridgedBand(MN, wx, wz, 5600, lo, 1e9, 11, 2.0, 0.45, 0, 1, true);
+      }
+      h += m * (0.3 + 0.85 * r);
     }
+    const tb = F.tableAt(x, z, lo); h += tb.h; baseTable.h = tb.h; baseTable.cap = tb.cap;
+    for (const vo of L.volcanoes) {
+      const d = Math.hypot(x - vo.x, z - vo.z); if (d >= vo.r) continue;
+      const t = d / vo.r, rim = vo.crater / vo.r, ang = Math.atan2(z - vo.z, x - vo.x);
+      const gully = 1 - 0.08 * Math.abs(MN.n2(Math.cos(ang) * 6, Math.sin(ang) * 6 + t * 3));
+      const c = t < rim ? Math.pow(1 - rim, 1.9) - 0.42 * (1 - (t / rim) ** 2) * (1 - rim) : Math.pow(1 - t, 1.9);
+      h += vo.h * c * gully;
+    }
+    if (!P) { look(x, z, o); P = provWeights(x, z, pw, o); }
+    let rel = 0;
+    for (let k = 0; k < P.n; k++) rel += P.w[k] * reliefAt(PROVINCES[P.prov[k]], RN, x, z, 'whole', lo, lo, ctx);
+    // W1b: the provinces' relief fades near the coast (a fifth at the shore, whole ~1.5 km inland or out): the coast
+    // follows the crust's smooth line — bays and headlands, not a ragged fringe of islets and inlets
+    const cd = F.coastAt ? Math.abs(F.coastAt(x, z)) : 1e6;
+    if (cd < 1500) rel *= 0.2 + 0.8 * smooth(150, 1500, cd);
+    // and it never moves the coast: land stays land (a taiga's kettle holes dug below the sea level beside the coast
+    // were sea, flooding the lowland in specks), sea stays sea (no islets from a dune or a tower)
+    const hr = h + rel;
+    if (h > 0) { const fl = Math.min(h, 2 + 0.6 * Math.min(h, 60)); if (hr < fl) return fl; }
+    if (h < 0 && hr > Math.max(h, -1.5)) return Math.max(h, -1.5);
+    return hr;
+  }
+  // ---- the coarse lattice for the world grid's first stage (W1b): prepare(x0, z0, step, nx, nz) before a band of
+  // rows, done() after; baseAt reads it for lo < 64 inside it and works everything out on the spot elsewhere
+  const RC = 5, RW = 5600, RG = 0.45;            // octaves on the lattice: 5.6 km … 350 m
+  let MP = null;
+  function prepare(x0, z0, step, nx, nz) {
+    F.tablePrep?.(x0, z0, step, nx, nz);
+    const n = nx * nz, DX = new Float32Array(n), DZ = new Float32Array(n), S2 = new Float32Array(n), PV = new Float32Array(n);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * step, z = z0 + j * step, k = j * nx + i;
+      const dx = 900 * MN.fbm(x / 3800 + 11, z / 3800, 3), dz = 900 * MN.fbm(x / 3800 - 7, z / 3800 + 5, 3), wx = x + dx, wz = z + dz;
+      let a = 1, w = RW, s = 0, prev = 1;
+      for (let o = 0; o < RC; o++) { let v = 1 - Math.abs(MN.n2(wx / w + o * 31.7, wz / w + o * 11.3)); v *= v; s += v * a * prev; prev = clamp(v * 1.7, 0, 1); a *= RG; w /= 2; }
+      DX[k] = dx; DZ[k] = dz; S2[k] = s; PV[k] = prev;
+    }
+    MP = { x0, z0, step, nx, nz, DX, DZ, S: S2, PV };
+  }
+  let RT2 = 0; { let a = 1; for (let o = 0; o < 11; o++) { RT2 += a; a *= RG; } }
+  /** ridgedBand(MN, wx, wz, 5600, lo, 1e9, 11, 2, 0.45, 0, 1, true) from octave RC on, given the broad octaves' sum. */
+  function ridgeFine(wx, wz, lo, s, prev) {
+    const M = ridgeMean(MN, 2.0);
+    let a = Math.pow(RG, RC), w = RW / 2 ** RC;
+    for (let o = RC; o < 11; o++) {
+      const f = smooth(lo * 0.5, lo, w);
+      if (f <= 0) { for (let k = o; k < 11; k++) { s += M.v * a * prev; prev = M.c; a *= RG; w /= 2; } break; }
+      let v = 1 - Math.abs(MN.n2(wx / w + o * 31.7, wz / w + o * 11.3)); v *= v;
+      if (f < 1) v = M.v + (v - M.v) * f;
+      s += v * a * prev; prev = clamp(v * 1.7, 0, 1); a *= RG; w /= 2;
+    }
+    return s / RT2;
+  }
+
+  /** How rough the ground is below the world grid's detail (m): each province's fine relief, rocky mountains more. */
+  const ampOut = { n: 0, prov: new Array(4), w: new Float64Array(4) };
+  function detailAmp(x, z) {
+    look(x, z, o); const P = provWeights(x, z, ampOut, o);
+    let a = 0; for (let k = 0; k < P.n; k++) a += P.w[k] * (PROVINCES[P.prov[k]].relief.fine ?? 2);
+    return a + 3.5 * smooth(150, 1200, F.massAt(x, z));
+  }
+
+  const EDGE = 1000;
+  // past the realm's edge: the same base formula, baked on a coarse grid over four realms each way (setOuter;
+  // ~200 m cells at 32 km) — the far view only, so it need not be worked out per vertex
+  const farAt = (x, z) => (outerAt ? outerAt(x, z) : baseAt(x, z, 64));
+  function macroAt(x, z) {
+    if (!gridAt) return baseAt(x, z, 64);
+    const out = Math.max(-x, -z, x - S, z - S);
+    if (out <= 0) return gridAt(x, z);
+    const g = gridAt(clamp(x, 0, S), clamp(z, 0, S));
+    if (out >= EDGE) return farAt(x, z);
+    return g + (farAt(x, z) - g) * smooth(0, EDGE, out);
+  }
+
+  /** The water level near a point (sea, a lake, a river channel), or null: what the detail must respect. */
+  function waterNear(x, z, g, near) {
+    let wl = null;
+    if (world) {
+      const i = Math.floor(x / cellW), j = Math.floor(z / cellW), n = world.N;
+      if (i >= 0 && j >= 0 && i < n && j < n) {
+        for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+          const ii = clamp(i + di, 0, n - 1), jj = clamp(j + dj, 0, n - 1), k = jj * n + ii;
+          if (world.sea[k]) wl = Math.max(wl ?? -1e9, 0);
+          const id = world.lake[k]; if (id >= 0 && lakeAt) { const lv = lakeAt(id); if (lv !== null) wl = Math.max(wl ?? -1e9, lv); }
+        }
+      } else if (g < 4) wl = 0;
+    }
+    if (near && near.seg >= 0 && near.d < near.w + 2 * cellW) wl = Math.max(wl ?? -1e9, near.s);
+    return wl;
+  }
+  /** Zero-mean detail below the world grid's spacing (octaves 24 m … lo; a dropped octave adds nothing on average). */
+  function detailAt(x, z, lo) {
+    let s = 0, a = 1, w = 24;
+    for (let oc = 0; oc < 5 && w >= lo * 0.5; oc++) {
+      const f = smooth(lo * 0.5, lo, w);
+      s += f * a * DN.n2(x / w + oc * 13.1, z / w - oc * 7.7);
+      a *= 0.55; w /= 2;
+    }
+    return s * 0.55;
+  }
+
+  function heightAt(x, z, minWave = 2) {
+    const lo = Math.max(minWave, 2);
+    const g = macroAt(x, z);
+    const near = water ? water.near(x, z) : null;
+    let d = detailAt(x, z, lo);
+    if (d !== 0) {
+      d *= detailAmp(x, z);
+      // fades out within a few channel widths (the channel's banks are cut exactly below)
+      if (near && near.seg >= 0) d *= smooth(near.w + 3, near.w + 40, near.d);
+      if (near && near.oasis !== undefined) d *= smooth(20, 160, near.oasis);          // an oasis pool's ring stays whole
+      const wl = waterNear(x, z, g, near);
+      if (wl !== null) {
+        if (g >= wl) d = Math.max(d, -(g - wl) * 0.8);          // dry ground never dips under the water level
+        else d = Math.min(d, (wl - g) * 0.8);                     // a lake or sea bed never rises out of it
+      }
+    }
+    let h = g + d;
     if (water) h = water.carve(h, x, z, near, lo);
     return h;
   }
 
-  /** The broad shape at every plan cell centre (before erosion) and the region each cell belongs to. */
-  function sampleMacro(n) {
-    const cell = S / n, H = new Float32Array(n * n), region = new Int32Array(n * n), cliff = new Float32Array(n * n);
-    const keep = erosionAt; erosionAt = () => 0;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const k = j * n + i; H[k] = macroAt((i + 0.5) * cell, (j + 0.5) * cell); region[k] = o.id[0];
-      // how far outside the nearest cliff / sea-cliff band this cell is (m; ≤ 0 inside it)
-      let c = 1e9;
-      for (let q = 1; q < o.n; q++) { const pr = pairOf(L, o.id[0], o.id[q]); if (pr && (pr.kind === 'cliff' || pr.kind === 'seacliff')) c = Math.min(c, o.b[q] - pr.width); }
-      cliff[k] = c;
-    }
-    erosionAt = keep;
-    return { H, region, cliff, n, cell };
-  }
-  /** Erode the broad shape (js/erosion.js) and keep the correction; returns it. Where it acts: local relief (mountains,
-   *  high hills) times the province's own erosion share (data/provinces.json "erosion", default 1; 0 for canyonlands,
-   *  dunes, marsh, karst, inselbergs), and never within ~1 km of a cliff or sea-cliff border: escarpments and plateau
-   *  rims keep their sheer steps (owner 2026-12-10: sharp edges are the point, rolling hills the failure). */
-  function erode(G, opts = {}) {
-    const { H, region, cliff, n, cell } = G, N = n * n;
-    const rel = localRelief(H, n, Math.max(3, Math.round(1200 / cell)));
-    const w = new Float32Array(N);
-    // the cliff share spread ~700 m by a minimum filter: the border distances jump between neighbouring cells (the
-    // nearest regions change), and no cell beside a cliff band may be cut
-    let keepOut = null;
-    if (cliff) { keepOut = new Float32Array(N); for (let k = 0; k < N; k++) keepOut[k] = smooth(500, 1400, cliff[k]); keepOut = minFilter(keepOut, n, Math.max(2, Math.round(700 / cell))); }
-    for (let k = 0; k < N; k++) { const pv = PROVINCES[seeds[region[k]].prov]; w[k] = H[k] <= 0 ? 0 : smooth(60, 520, rel[k]) * (pv.erosion ?? 1) * (keepOut ? keepOut[k] : 1); }
-    setErosionGrid(erodeGrid(H, n, cell, { weight: w, ...opts }), n);
-    return ero;
-  }
-  function setErosionGrid(g, n) { ero = g; erosionAt = g ? makeErosionLookup(g, n, S / n) : () => 0; }
-
   return {
-    buildMass, sampleMacro, erode, setErosionGrid, erosionAt: (x, z) => erosionAt(x, z),
-    get erosionGrid() { return ero; }, macroAt, heightAt, massAt, provWeights,
+    baseAt, baseTable, macroAt, heightAt, provWeights, detailAmp,
+    prepare, done() { MP = null; F.tablePrepDone?.(); },
+    massAt: (x, z) => F.massAt(x, z),
     regionAt: (x, z, out) => look(x, z, out),
-    lookup: () => o,
+    look, lookup: () => o,
     setWater(W) { water = W; },
-    get massGrid() { return mass; },
-    setMassGrid(g, n) { mass = g; mn = n; mcell = S / n; CUT = cutFor(mcell); },
+    /** One shift of the whole ground so the realm's sea share is exactly what was asked (js/heightfield.js). */
+    setSeaShift(v) { seaShift = v; },
+    get seaShift() { return seaShift; },
+    /** The far view's coarse grid { n, x0, cell, H } (js/realm.js outerGrid). */
+    setOuter(o) { const look2 = makeGridLookup(o.H, o.n, o.cell); outerAt = (x, z) => look2(x - o.x0, z - o.x0); },
+    setWorld(w) {
+      world = w; cellW = w.cell; gridAt = makeGridLookup(w.G, w.N, w.cell);
+      lakeAt = id => (w.lakes && w.lakes[id] && !w.lakes[id].dry ? w.lakes[id].level : null);
+    },
+    get world() { return world; },
     get water() { return water; },
-    get cut() { return CUT; },
+    get fields() { return F; },
   };
 }

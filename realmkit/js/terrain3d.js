@@ -11,9 +11,9 @@ import { nodeIndices } from './nodebuild.js';
 import { note } from './lagnote.js';
 
 const TIERS = {
-  low: { N: 16, K: 2.2, maxJobs: 4, keep: 700 },
-  medium: { N: 32, K: 2.3, maxJobs: 6, keep: 900 },
-  high: { N: 32, K: 2.9, maxJobs: 8, keep: 1300 },
+  low: { N: 16, K: 2.2, maxJobs: 6, keep: 700 },
+  medium: { N: 32, K: 2.3, maxJobs: 8, keep: 900 },
+  high: { N: 32, K: 2.9, maxJobs: 10, keep: 1300 },
 };
 
 export function createGround({ THREE, scene, realm, pool, look, quality = 'medium' }) {
@@ -71,7 +71,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     if (pending.has(n.key) || built.has(n.key)) return;
     pending.add(n.key);
     const ver = version;
-    pool.call({ op: 'node', node: { level: n.level, i: n.i, j: n.j, size: n.size, x0: n.x0, z0: n.z0, N: T.N } }).then(m => {
+    pool.call({ op: 'node', node: { level: n.level, i: n.i, j: n.j, size: n.size, x0: n.x0, z0: n.z0, N: T.N } }, undefined, undefined, true).then(m => {
       pending.delete(n.key);
       if (ver !== version) return;
       const nd = m.node;

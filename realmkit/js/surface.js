@@ -50,10 +50,11 @@ export function createSurface(realm) {
   const nz = makeNoise(subSeed(realm.seed, 'surface'));
   const pw = { n: 0, prov: new Array(4), w: new Float64Array(4) };
   const tmp = new Float32Array(8);
-  const g = water.grid;
+  // W1: the lakes and the sea per WORLD grid cell (16 m at 32 km): the water fills exactly the basin the ground draws
+  const g = realm.world ? { n: realm.world.N, cell: realm.world.cell, sea: realm.world.sea, lake: realm.world.lake } : water.grid;
   const seaNear = (x, z) => {
     const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
-    if (i < 0 || j < 0 || i >= g.n || j >= g.n) return L.brief.edges && isSeaSide(L, x, z);
+    if (i < 0 || j < 0 || i >= g.n || j >= g.n) return true;          // past the realm's edge, low ground is the sea
     for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); if (g.sea[jj * g.n + ii]) return true; }
     return false;
   };
@@ -81,10 +82,13 @@ export function createSurface(realm) {
     const patch = 0.5 + 0.5 * nz.fbm(x / 2600, z / 2600, 3);
     const jitter = 70 * nz.n2(x / 300, z / 300);
     let water0 = -1e4;
+    const Tk = realm.fields ? realm.fields.tempAt(x, z, h) : null;
     // water surfaces (the far view paints them; the Water Kit draws them near)
     if (h < 0.5 && seaNear(x, z)) water0 = 0;
     const lk = lakeNear(x, z);
-    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 12)) water0 = Math.max(water0, lk.level);
+    // (W1b: within 30 m under the level, was 12: lake beds are 2 m+ deep now and a steep shore cell drawn smoothly dips
+    // further under the level just outside the lake's cells)
+    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 30)) water0 = Math.max(water0, lk.level);
     // a braided river spreads over most of its gravel bed: the bars stand out of it as islands
     if (nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * BRAID_WATER : nr.w + 1)) water0 = Math.max(water0, nr.s);
     for (const oa of water.oases) if (Math.abs(x - oa.x) < oa.r * 1.8 && Math.abs(z - oa.z) < oa.r * 1.8 && oasisShore(oa, x, z) < 0) water0 = Math.max(water0, oa.level);
@@ -92,6 +96,12 @@ export function createSurface(realm) {
       const pv = PROVINCES[P.prov[k]], pk = P.w[k];
       // the biome: by altitude band, then the special places
       let bid = bandBiome(pv, h < 4 ? h : Math.max(4, h + jitter), patch);
+      // W1: high ground is zoned by its climate whatever the province (the fields' temperature falls with height):
+      // a range rising out of a forest province gets a tree line, bare rock and snow, not forest to the top
+      if (Tk !== null && !pv.sea && h > 450) {
+        const T = Tk - 0.02 * nz.n2(x / 400, z / 400);
+        if (T < 0.07) bid = 'snow_peaks'; else if (T < 0.15) bid = 'mountain_rock'; else if (T < 0.23 && h > 700) bid = 'alpine_treeline';
+      }
       if (pv.sea) bid = h < -1.5 ? 'sea_floor' : 'beach';
       else if (h < 2.5 && seaNear(x, z)) bid = (pv.bands[0].below !== undefined && pv.bands[0].below <= 3) ? pv.bands[0].biome || 'beach' : 'beach';
       if (lk?.dry && h < lk.level + 1.6) bid = 'salt_flat';
@@ -110,7 +120,12 @@ export function createSurface(realm) {
       const mix = clamp((G.mix || 0) * (0.6 + 0.8 * (0.5 + 0.5 * nz.n2(x / 40, z / 40))), 0, 1);
       tmp.fill(0); tmp[a] += 1 - mix; tmp[b] += mix;
       const col = hexRGB(SURF_TINT[G.surface] || G.color), mean = MEAN[LAYERS[a]];
-      tr += pk * col[0] / mean[0]; tg += pk * col[1] / mean[1]; tb += pk * col[2] / mean[2];
+      if (SURF_TINT[G.surface]) {
+        // a surface drawn with another layer's painting (ash, gravel on the dirt picture): tinted mostly by brightness —
+        // channel by channel, grey ash over the brown dirt painting came out pink (lead 2026-12-10)
+        const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], L0 = lum(col) / lum(mean);
+        tr += pk * L0 * (1 + 0.3 * (col[0] / mean[0] / L0 - 1)); tg += pk * L0 * (1 + 0.3 * (col[1] / mean[1] / L0 - 1)); tb += pk * L0 * (1 + 0.3 * (col[2] / mean[2] / L0 - 1));
+      } else { tr += pk * col[0] / mean[0]; tg += pk * col[1] / mean[1]; tb += pk * col[2] / mean[2]; }
       const rc = hexRGB(pv.rockTint || ROCK_TINT[pv.rock] || '#8f8c88'), rl = pv.rock === 'sandstone' ? 5 : 6, rm = MEAN[LAYERS[rl]];
       rr += pk * rc[0] / rm[0]; rg += pk * rc[1] / rm[1]; rb += pk * rc[2] / rm[2];
       // rock where it is steep (earlier on high, bare provinces), snow above the snow line where it can settle
@@ -144,9 +159,5 @@ export function createSurface(realm) {
     out.water = water0;
     return out;
   };
-}
-function isSeaSide(L, x, z) {
-  const S = L.size, E = L.brief.edges;
-  return (x < 0 && E.west === 'sea') || (x > S && E.east === 'sea') || (z < 0 && E.north === 'sea') || (z > S && E.south === 'sea');
 }
 export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, biome: '', prov: '', trees: 0 });

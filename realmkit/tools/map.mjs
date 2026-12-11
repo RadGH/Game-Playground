@@ -1,5 +1,7 @@
 // Realm Kit — write a realm's map as PNG pictures (land, provinces, height) and print its numbers.
-//   node realmkit/tools/map.mjs [--seed N] [--size M] [--plan N] [--px N] [--out dir] [brief.json]
+//   node realmkit/tools/map.mjs [--seed N] [--size M] [--plan N] [--px N] [--out dir] [--preset P] [--grid N]
+//                               [--modes land,provinces,height] [--win x0,z0,span[,tag]]… [brief.json]
+//   --win: extra close-ups (metres), each written as seedN-<tag>-<mode>.png
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { generateRealm } from '../js/realm.js';
@@ -10,6 +12,8 @@ const briefFile = process.argv.slice(2).find(a => a.endsWith('.json'));
 const brief = briefFile ? JSON.parse(readFileSync(briefFile, 'utf8')) : {};
 if (arg('size')) brief.size = +arg('size');
 if (arg('plan')) brief.plan = +arg('plan');
+if (arg('preset')) brief.preset = arg('preset');
+if (arg('grid')) brief.grid = +arg('grid');
 const seed = +arg('seed', 1), px = +arg('px', 512), out = arg('out', 'realmkit/shots/map');
 mkdirSync(out, { recursive: true });
 
@@ -26,11 +30,13 @@ export function png(w, h, rgba) {
 const t0 = Date.now();
 const realm = generateRealm(brief, seed, { onStage: (s, ms) => console.log(`  ${s}: ${ms} ms`) });
 console.log('generated in', Date.now() - t0, 'ms', JSON.stringify(realm.stats));
-for (const mode of (arg('modes', 'land,provinces')).split(',')) {
+const wins = [[0, 0, realm.size, '']];
+process.argv.forEach((a, i) => { if (a === '--win') { const [x0, z0, span, tag] = process.argv[i + 1].split(','); wins.push([+x0, +z0, +span, tag || `${x0}_${z0}_${span}`]); } });
+for (const [x0, z0, span, tag] of wins) for (const mode of (arg('modes', 'land,provinces')).split(',')) {
   const t1 = Date.now();
-  const img = renderMap(realm, px, { mode });
-  writeFileSync(`${out}/seed${seed}-${mode}.png`, png(px, px, img));
-  console.log(mode, Date.now() - t1, 'ms');
+  const img = renderMap(realm, px, { mode, x0, z0, span });
+  writeFileSync(`${out}/seed${seed}${tag ? '-' + tag : ''}-${mode}.png`, png(px, px, img));
+  console.log(mode, tag, Date.now() - t1, 'ms');
 }
 const kinds = {}; for (const f of realm.features) kinds[f.kind] = (kinds[f.kind] || 0) + 1;
 console.log('features', JSON.stringify(kinds));

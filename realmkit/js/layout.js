@@ -1,46 +1,45 @@
-// Realm Kit — the layout of a realm: regions, their provinces, and what stands between them.
+// Realm Kit — the layout of a realm: its regions and the province each one wears, DERIVED from the physics fields
+// (W1, owner 2026-12-10: "This was supposed to be a generator. It looks like a custom built map when I zoom out").
 //
 // The realm is cut into regions (several km across) by a warped Voronoi diagram of seeds on a jittered grid that runs
-// a few rings PAST the realm's edge (so the far view keeps going: more sea, more mountains). Each seed gets a climate
-// from the brief (a cold side and a wet side) plus noise, then a province from the registry by fit, with a strong pull
-// towards a neighbour's province — so provinces come out HUGE (several regions each) — and the brief's "must" list
-// placed first. Then every pair of touching regions gets a border kind:
-//   soft      a broad blend (two parts of one province, or neighbours of the same altitude)
-//   cliff     an escarpment: the two altitudes meet in a sheer wall a few tens of metres wide
-//   range     a mountain range along the border: peak height and width per range, crests from ridged noise, and one or
-//             two passes (saddles) where the range drops low enough to cross
-//   coast     land to sea over a shelf;  seacliff  a high province meeting the sea in a cliff
-// The brief's "wall" edges get an extra great range along that side of the world.
+// a few rings PAST the realm's edge (the far view keeps going). Nothing is placed by hand: js/fields.js works out the
+// world's physics first (plates, colliding ranges, tablelands, sea level, wind and rain with rain shadow, temperature
+// by latitude and height), and each region then takes the province whose climate and landform fit it best — a
+// Whittaker-style table read off the province registry (data/provinces.json climate.temp / climate.moist, alt), plus
+// landform rules: alpine only where plates push up ranges, plateau provinces only on tablelands, marsh only on low wet
+// ground by water, volcanic only round a volcano, coasts by the sea. A strong pull toward a neighbour's province keeps
+// provinces huge. The brief's "must" list (opt-in, empty by default) still forces a province onto its best region.
+// Provinces are the LOOK of a climate (biomes, rock, river styles, relief detail), not the shape of the world.
 //
-//   const L = layoutRealm(brief, seed)     → { seeds, pairs, ranges, volcanoes, ... } (JSON-safe)
-//   const W = regionWeights(L)             → (x, z, out) → fills out { n, id[4], b[4] } (nearest 4, border distances)
+//   const L = layoutRealm(brief, seed, fields)   → { seeds, pairs, ranges, volcanoes, ... } (JSON-safe)
+//   const look = regionLookup(L, seed)            → (x, z, out) → fills out { n, id[4], b[4] } (nearest 4, border distances)
 import { rng, subSeed, makeNoise, smooth, clamp } from './noise.js';
 import { PROVINCES } from './provinces.js';
+import { makeFields, PRESETS } from './fields.js';
 
 export const DEFAULT_BRIEF = {
-  name: 'Realm', size: 32768, plan: 512, regionSize: 5200,
-  edges: { west: 'sea', south: 'sea', north: 'wall', east: 'wall' },
-  cold: 'north', wet: 'west', mountains: 0.5, rings: 3,
-  must: ['alpine', 'dune-sea', 'red-canyons', 'green-lowlands', 'high-plateau', 'marshland', 'jungle', 'taiga', 'volcanic', 'savanna'],
-  exclude: [], rivers: { threshold: 9, wash: 7 },
+  name: 'Realm', size: 32768, plan: 512, regionSize: 6500, preset: 'random',
+  rings: 3, must: [], exclude: [], rivers: { threshold: 4, wash: 5 }, lakes: 1,
 };
+export { PRESETS };
 export function fillBrief(b = {}) {
-  const out = { ...DEFAULT_BRIEF, ...b, edges: { ...DEFAULT_BRIEF.edges, ...(b.edges || {}) }, rivers: { ...DEFAULT_BRIEF.rivers, ...(b.rivers || {}) } };
+  const out = { ...DEFAULT_BRIEF, ...b, rivers: { ...DEFAULT_BRIEF.rivers, ...(b.rivers || {}) } };
+  if (b.edges) out.edges = { ...b.edges };
   if (!(out.size >= 2048)) throw new Error('realmkit brief: size must be at least 2048 m');
   if (!(out.plan >= 64)) throw new Error('realmkit brief: plan must be at least 64 cells');
+  if (out.preset !== 'random' && !PRESETS[out.preset]) throw new Error(`realmkit brief: unknown preset "${out.preset}" (${Object.keys(PRESETS).join(', ')} or random)`);
   for (const id of out.must) if (!PROVINCES[id]) throw new Error(`realmkit brief: "must" names an unknown province "${id}"`);
+  // the world heightfield: 16 m cells up to 2048² (32 km), 2048² beyond (32 m at 64 km); 'grid' sets it (1024 on phones)
+  out.grid = out.grid || Math.min(2048, Math.max(256, 2 ** Math.round(Math.log2(out.size / 16))));
   return out;
 }
 
-const SIDES = ['west', 'east', 'north', 'south'];
-/** Distance (m) from a point to one side of the world, positive inside. */
-function sideDist(side, x, z, S) { return side === 'west' ? x : side === 'east' ? S - x : side === 'north' ? z : S - z; }
-
-export function layoutRealm(brief0, seed) {
+export function layoutRealm(brief0, seed, F = null) {
   const brief = fillBrief(brief0);
+  F = F || makeFields(brief, seed);
   const S = brief.size, RS = brief.regionSize;
   const r = rng(subSeed(seed, 'layout'));
-  const nz = makeNoise(subSeed(seed, 'climate'));
+  const nz = makeNoise(subSeed(seed, 'climate-patch'));
   const rings = brief.rings;
   const cols = Math.max(2, Math.round(S / RS));
   const step = S / cols;
@@ -49,123 +48,102 @@ export function layoutRealm(brief0, seed) {
     const x = (i + 0.5 + (r() - 0.5) * 0.8) * step, z = (j + 0.5 + (r() - 0.5) * 0.8) * step;
     seeds.push({ id: seeds.length, i, j, x, z, inside: i >= 0 && j >= 0 && i < cols && j < cols });
   }
-  // climate and sea per seed
-  const coast = 0.13 * S;
+  // what each region IS, physically: sampled at its seed and four points round it
   for (const s of seeds) {
-    const t01 = (side, v) => clamp(sideDist(side, s.x, s.z, S) / S, -0.3, 1.3);
-    const cold = brief.cold && SIDES.includes(brief.cold) ? t01(brief.cold) : 0.5;
-    const wet = brief.wet && SIDES.includes(brief.wet) ? 1 - t01(brief.wet) : 0.5;
-    s.temp = clamp(cold + 0.22 * nz.fbm(s.x / 14000, s.z / 14000, 3), 0, 1);
-    s.moist = clamp(wet + 0.3 * nz.fbm(s.x / 11000 + 40, s.z / 11000 - 7, 3), 0, 1);
-    let sea = -1, wall = -1;
-    for (const side of SIDES) {
-      const d = sideDist(side, s.x, s.z, S);
-      if (brief.edges[side] === 'sea') sea = Math.max(sea, 1 - d / coast + 0.45 * nz.fbm(s.x / 9000 - 3, s.z / 9000 + 5, 2));
-      if (brief.edges[side] === 'wall') wall = Math.max(wall, 1 - d / (RS * 0.6));
+    let e = 0, m = 0, tab = 0, T = 0, M = 0, seaN = 0, k = 0;
+    for (const [dx, dz] of [[0, 0], [0.22, 0.1], [-0.2, 0.15], [0.1, -0.22], [-0.12, -0.2]]) {
+      const x = s.x + dx * step, z = s.z + dz * step;
+      const t = F.tableAt(x, z, 256), mm = Math.max(0, F.massAt(x, z));
+      const h = F.lowAt(x, z) + 0.55 * mm + t.h;
+      e += h; m += mm; tab += t.cap; T += F.tempAt(x, z, h); M += F.rainAt(x, z); if (h < 0) seaN++; k++;
     }
-    s.sea = sea > 0.5 || (!s.inside && sea > 0.2);
-    s.wall = wall > 0.5 && !s.sea;
+    s.alt = e / k; s.massH = m / k; s.table = tab / k; s.temp = T / k; s.moist = M / k;
+    s.sea = seaN >= 3;
+    s.volc = F.volcanoes.some(v => Math.hypot(v.x - s.x, v.z - s.z) < v.r * 0.9);
   }
-  // a seed's neighbours: the 8 around it on the jittered grid (enough for Voronoi adjacency on a jittered grid)
   const W = cols + 2 * rings;
   const at = (i, j) => (i < -rings || j < -rings || i >= cols + rings || j >= cols + rings ? null : seeds[(j + rings) * W + (i + rings)]);
   for (const s of seeds) { s.nb = []; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (di || dj) { const o = at(s.i + di, s.j + dj); if (o) s.nb.push(o.id); } }
+  for (const s of seeds) s.coast = !s.sea && s.nb.some(k => seeds[k].sea);
 
-  // provinces: the must-list first (each at its best-fitting free seed), then the rest in a spreading order with a
-  // strong pull towards neighbours' provinces (huge biomes), variety by a use penalty
+  // ------------------------------------------------------------------ provinces from climate + landform
   const allowed = Object.values(PROVINCES).filter(p => !p.sea && p.weight > 0 && !brief.exclude.includes(p.id));
+  const band = (v, [a, b], k = 4) => (v >= a && v <= b ? 1 : 1 - Math.min(1.5, (v < a ? a - v : v - b) * k));
+  const kindOf = p => p.relief.kind;
+  const tableland = p => p.edge === 'cliff' || kindOf(p) === 'canyonlands' || kindOf(p) === 'plateau';
   const fit = (p, s) => {
-    const f = (v, [a, b]) => (v >= a && v <= b ? 1 : 1 - Math.min(1, (v < a ? a - v : v - b) * 4));
-    let sc = f(s.temp, p.climate.temp) * 1.2 + f(s.moist, p.climate.moist) + 0.15 * p.weight;
-    if (p.coastal) sc += s.nb.some(k => seeds[k].sea) ? 0.6 : -0.6;
-    if (p.id === 'marshland' || p.id === 'jungle') sc += s.nb.some(k => seeds[k].sea) ? 0.25 : 0;   // low wet lands lie by the sea
+    let sc = 1.2 * band(s.temp, p.climate.temp) + band(s.moist, p.climate.moist) + 0.15 * p.weight;
+    // altitude: a province fits its own height band (generously: the fields decide the height, the province its look)
+    const [a0, a1] = p.alt;
+    sc += s.alt >= a0 - 120 && s.alt <= a1 + 400 ? 0.4 : -Math.min(1.6, Math.min(Math.abs(s.alt - a0), Math.abs(s.alt - a1)) / 500);
+    // landforms the physics made
+    if (kindOf(p) === 'alpine') sc += 2.4 * smooth(250, 750, s.massH) - 2.2 * (1 - smooth(120, 380, s.massH));
+    else sc -= 2.2 * smooth(380, 900, s.massH);
+    if (tableland(p)) sc += 2.2 * s.table - 2.4 * (1 - smooth(0.25, 0.6, s.table));
+    else sc -= 1.4 * smooth(0.4, 0.8, s.table);
+    if (kindOf(p) === 'marsh') sc += s.alt < 30 && (s.coast || s.moist > 0.75) ? 0.9 : -3;
+    if (p.features?.volcano) sc += s.volc ? 3.2 : -5;
+    else if (s.volc) sc -= 1.2;
+    if (p.coastal) sc += s.coast ? 0.7 : -1.4;
     return sc;
   };
-  const land = seeds.filter(s => !s.sea);
-  for (const s of seeds) s.prov = s.sea ? 'ocean' : s.wall ? 'alpine' : null;
-  const inside = land.filter(s => s.inside && !s.wall);
+  for (const s of seeds) s.prov = s.sea ? 'ocean' : null;
+  const land = seeds.filter(s => !s.sea), inside = land.filter(s => s.inside);
   const uses = {};
-  for (const id of brief.must) {
-    const p = PROVINCES[id];
-    let best = null, bs = -1e9;
+  for (const id of brief.must) {           // opt-in: a province the brief insists on, at its best-fitting free region
+    const p = PROVINCES[id]; let best = null, bs = -1e9;
     for (const s of inside) if (!s.prov) { const sc = fit(p, s) + r() * 0.3; if (sc > bs) { bs = sc; best = s; } }
     if (best) { best.prov = id; best.must = true; uses[id] = 1; }
   }
-  // spread: repeatedly assign the unassigned seed with the most assigned neighbours. Each province has a share of the
-  // land (by weight) it may grow to inside the realm, so the biggest is a few regions and none swallows the map.
-  const wsum = allowed.reduce((a, p) => a + p.weight, 0);
-  const cap = p => Math.max(2, Math.round(inside.length * 1.35 * p.weight / wsum));
-  for (let guard = 0; guard < land.length * 2; guard++) {
-    let s = null, most = -1;
-    for (const c of land) if (!c.prov) { const k = c.nb.filter(n => seeds[n].prov && !seeds[n].sea).length + r() * 0.5; if (k > most) { most = k; s = c; } }
-    if (!s) break;
+  // first pick: the best fit everywhere (no neighbours yet)
+  const scores = new Map();
+  for (const s of land) if (!s.prov) {
     let best = null, bs = -1e9;
-    for (const p of allowed) {
-      const nbSame = s.nb.filter(n => seeds[n].prov === p.id).length;
-      const u = uses[p.id] || 0, full = s.inside && u >= cap(p);
-      const sc = fit(p, s) + nbSame * 0.55 - u * 0.07 + r() * 0.35 - (full ? 4 : 0);
-      if (sc > bs) { bs = sc; best = p; }
+    for (const p of allowed) { const sc = fit(p, s) + r() * 0.25; if (sc > bs) { bs = sc; best = p; } }
+    s.prov = best.id;
+  }
+  // then a few rounds of settling: each region weighs its own fit against its neighbours' provinces (huge provinces,
+  // no speckle), never against the physics by much
+  // (W1b: four rounds and a stronger pull — the lead: "biome regions are not huge")
+  for (let round = 0; round < 4; round++) {
+    for (const s of land) {
+      if (s.must) continue;
+      let best = s.prov, bs = -1e9;
+      for (const p of allowed) {
+        const nbSame = s.nb.filter(n => seeds[n].prov === p.id).length;
+        const sc = fit(p, s) + 0.42 * nbSame;
+        if (sc > bs) { bs = sc; best = p.id; }
+      }
+      s.prov = best;
     }
-    s.prov = best.id; if (s.inside) uses[best.id] = (uses[best.id] || 0) + 1;
   }
-  // altitude per seed: within its province's range; wall seeds stand high
-  for (const s of seeds) {
-    const p = PROVINCES[s.prov];
-    s.alt = p.alt[0] + (p.alt[1] - p.alt[0]) * r();
-    if (s.wall) s.alt += 500;
-  }
-  // border kinds per touching pair
+  for (const s of inside) uses[s.prov] = (uses[s.prov] || 0) + 1;
+  scores.clear();
+
+  // ------------------------------------------------------------------ what lies between regions (named places, the
+  // map): a range where colliding plates push up the border, an escarpment where a tableland meets lower ground,
+  // a coast, or a soft change
   const pairs = {};
   const key = (a, b) => (a < b ? a + ':' + b : b + ':' + a);
-  const ranges = [];
   for (const s of seeds) for (const n of s.nb) {
     if (n < s.id) continue;
-    const o = seeds[n], A = PROVINCES[s.prov], B = PROVINCES[o.prov];
-    let kind;
+    const o = seeds[n];
+    let kind = 'soft';
+    const mx = (s.x + o.x) / 2, mz = (s.z + o.z) / 2;
     if (s.sea && o.sea) kind = 'sea';
-    else if (s.sea || o.sea) { const L = s.sea ? B : A; kind = L.tier >= 3 || L.edge === 'cliff' ? 'seacliff' : 'coast'; }
-    else if (s.wall && o.wall) kind = 'soft';
-    else if (s.wall || o.wall) kind = 'range';
-    else if (s.prov === o.prov) kind = A.relief.kind === 'alpine' ? 'soft' : r() < 0.08 ? 'range' : 'soft';
-    else if (A.relief.kind === 'alpine' || B.relief.kind === 'alpine') kind = r() < 0.75 ? 'range' : 'soft';
-    else if (Math.abs(A.tier - B.tier) >= 2 || A.edge === 'cliff' || B.edge === 'cliff') kind = r() < 0.25 ? 'range' : 'cliff';
-    else kind = r() < brief.mountains ? 'range' : Math.abs(A.tier - B.tier) === 1 && r() < 0.35 ? 'cliff' : 'soft';
+    else if (s.sea || o.sea) kind = Math.max(s.alt, o.alt) > 260 ? 'seacliff' : 'coast';
+    else if (Math.max(0, F.massAt(mx, mz)) > 450) kind = 'range';
+    else if (Math.abs(s.table - o.table) > 0.45 && Math.abs(s.alt - o.alt) > 150) kind = 'cliff';
     const pr = { a: s.id, b: o.id, kind };
-    if (kind === 'range') {
-      const wallish = s.wall || o.wall;
-      pr.peak = wallish ? 2300 + r() * 900 : 900 + r() * 1300;
-      pr.half = wallish ? 3400 : 1700 + r() * 1500;
-      pr.rough = 0.55 + r() * 0.45;
-      pr.id = ranges.length; ranges.push(pr);
-    }
-    if (kind === 'cliff' || kind === 'seacliff') { pr.bands = 3 + Math.floor(r() * 3); pr.sheer = 0.3 + r() * 0.22; pr.rise = Math.abs(s.alt - o.alt); }
+    if (kind === 'cliff' || kind === 'seacliff') { pr.rise = Math.abs(s.alt - o.alt); pr.bands = F.TL.bands; pr.width = Math.max(220, pr.rise); }
     pairs[key(s.id, o.id)] = pr;
-  }
-  // escarpments are as wide as the height they climb needs (each band's rock face ~55–70°, ledges between)
-  for (const pr of Object.values(pairs)) if (pr.kind === 'cliff' || pr.kind === 'seacliff') {
-    const rise = Math.abs(seeds[pr.a].alt - seeds[pr.b].alt);
-    pr.rise = rise; pr.width = Math.max(220, rise * (0.85 + 0.5 * r()));
-  }
-  // passes: on each inner range one or two saddles near the middle of the shared border (the bisector point between
-  // the two seeds, nudged along the border); the range drops to ~25% there over ~1.6 km
-  for (const pr of ranges) {
-    const A = seeds[pr.a], B = seeds[pr.b];
-    if (A.wall && B.wall) { pr.passes = []; continue; }
-    const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
-    const tx = -dz / L, tz = dx / L;          // along the border
-    const n = (A.wall || B.wall) ? 0 : 1 + (r() < 0.45 ? 1 : 0);      // the edge walls are not crossed
-    pr.passes = [];
-    for (let k = 0; k < n; k++) { const off = (n === 1 ? (r() - 0.5) * 0.5 : (k ? 0.35 : -0.35) + (r() - 0.5) * 0.15) * L; pr.passes.push({ x: mx + tx * off, z: mz + tz * off, r: 1400 + r() * 600, depth: 0.72 + r() * 0.12 }); }
-  }
-  // volcanoes: one cone per volcanic region (inside the realm), set off its seed a little
-  const volcanoes = [];
-  for (const s of seeds) if (s.inside && PROVINCES[s.prov].features?.volcano) {
-    volcanoes.push({ id: 'volcano' + volcanoes.length, x: s.x + (r() - 0.5) * 900, z: s.z + (r() - 0.5) * 900, h: 900 + r() * 700, r: 3600 + r() * 1400, crater: 260 + r() * 160, region: s.id });
   }
   return {
     brief, seed, size: S, step, cols, rings,
-    seeds: seeds.map(({ id, i, j, x, z, inside, temp, moist, sea, wall, prov, alt, must, nb }) => ({ id, i, j, x, z, inside, temp, moist, sea, wall, prov, alt, must: !!must, nb })),
-    pairs, ranges, volcanoes,
+    seeds: seeds.map(({ id, i, j, x, z, inside, temp, moist, sea, prov, alt, must, nb, massH, table, coast }) => ({ id, i, j, x, z, inside, temp: +temp.toFixed(3), moist: +moist.toFixed(3), sea, wall: false, prov, alt: Math.round(alt), must: !!must, nb, mass: Math.round(massH), table: +table.toFixed(2), coast })),
+    pairs, ranges: F.ranges.map(({ id, a, b, peak, half, passes }) => ({ id, a, b, peak: Math.round(peak), half: Math.round(half), passes: passes.map(p => ({ x: +p.x.toFixed(1), z: +p.z.toFixed(1), r: Math.round(p.r), depth: +p.depth.toFixed(3) })) })),
+    volcanoes: F.volcanoes, uses,
+    world: { preset: F.preset, wind: +F.wind.toFixed(3), cold: +F.cold.toFixed(3), temp: +F.temp0.toFixed(3), wet: +F.wet0.toFixed(3), sea: F.P.sea, plates: F.plates.length },
     warp: { amp: RS * 0.16, f: 1 / (RS * 0.75) },
   };
 }

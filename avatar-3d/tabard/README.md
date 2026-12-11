@@ -1,12 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
 > **Back gear over capes + Stormvane colours (2026-12-11, S5 / S5b):** a quiver or a weapon on the back now sits OVER the
-> cape instead of inside it. The cause was where the gear was seated: on a bare back, while a cape hangs several centimetres
-> off it, so standing still the cape went straight through quivers, swords and a lowered hood. Now each piece is seated
-> once per outfit over the cape as it hangs (measured in the rest pose, so the moment does not matter), long pieces stay
-> above the hips, flat pieces lie flat and a crossbow goes on the back (it hung at the hip to the knee). Combos with a cape
-> through back gear standing or sitting **124 → 9** of 5,402 (a new gated check, `gearAtRest`); outside the attack clip
-> 301 → 158; all clips 534 → 502. Not fixed: the whirl attack throws the cape through the gear (324 → 352) — a strap
+> cape instead of inside it, lying ON it. The cause was where the gear was seated: on a bare back, while a cape hangs several
+> centimetres off it, so standing still the cape went straight through quivers, swords and a lowered hood. Now each piece is
+> seated once per outfit on the cape as it hangs (measured in the idle pose, whatever the moment): slice by slice along its
+> length, turned to follow the cape's slope (lead review: lifting it clear of the cape's highest point made it float a hand's
+> width off). Long pieces stay above the thighs, flat pieces lie flat and a crossbow goes on the back. Combos with a cape
+> through back gear standing or sitting **124 → 12** of 5,402 (a new gated check, `gearAtRest`); outside the attack clip
+> 301 → 250; all clips 534 → 558 (running: the gear now lies closer to the cape it swings against). Not fixed: the whirl
+> attack throws the cape through the gear (324 → 337) — a strap
 > that holds the cape under the gear is in the code as a knob, off: it cut those but pressed the cape into the body and
 > hair. Stormvane: its helm and pauldrons were a warm dark grey that read black against the blue-steel armour — they are
 > now recoloured to the armour's steel (same item ids, saves keep working), and the old dark look is a new set,
@@ -1390,23 +1392,29 @@ The two classes O18 left: capes / mantles against shoulder guards and capes agai
 O18 and O19 left capes against quivers and weapons on the back (484-534 combos). Every cloth rule tried then failed
 because the gear sat INSIDE the hanging cape: the cape hangs 5-15 cm off the back, the gear was seated for a bare back.
 
-- **Seat over the cape** (only when a cape and back gear are worn): the cape sheet settled as it hangs (`cloth.hang()`,
-  in the skeleton's rest pose, so equipping mid-attack gives the same seat), plus its sewn-on top and a hood's rigid cowl;
-  the gear as a strip seen from the body (`fitSlab`: ten slices, each with its own width and depth — a greatsword's
-  crossguard, a quiver's lean); the gear moves straight out from the back until every slice clears the cape by 1.2 cm
-  (at most 15 cm). Planned once per outfit and when a weapon is sheathed or drawn.
+- **Seat on the cape** (only when a cape and back gear are worn): the cape sheet settled as it hangs (`cloth.hang()`) in a
+  fixed pose — the idle clip's first moment with the calm laid over it, so equipping mid-attack gives the same seat — plus
+  a hood's rigid cowl, the body itself (where no cape is under the piece) and the shoulder guards; the gear as a strip seen
+  from the body (`fitSlab`: ten slices with their own width and depth). Per slice, how far out or in the piece must move for
+  its core (6 cm either side of its middle: a greatsword's crossguard tips may dip into the cape's folds) to lie 2 cm off
+  what is under it; then the straight line along the piece that lies ON those (for each turn up to 25°, the lowest that no
+  slice goes into by more than 1.2 cm; the one with the least gap left), never into a shoulder guard (4 cm room for the arm).
 - **Sheathing** (`stowOne`): a piece deeper than wide is turned to lie flat (a crossbow's prod stood 30 cm into the
-  back); a long piece's low end stays at or above the pelvis (a staff hung to the knees, into the legs and the hem); a
-  crossbow goes on the back, not the hip.
+  back); a long piece's low end stays at most 25 cm below the pelvis (a staff hung to the knees); a crossbow goes on the
+  back, not the hip.
 - **Numbers** (5,402 combos, both bodies, `build/qa_combos_s5_before.json` → `build/qa_combos_s5_after.json`): a cape
-  through back gear while standing / sitting 124 → 9 (new gate `gearAtRest`, ceiling 9); in any clip but the attack
-  301 → 158; in all clips 534 → 502; gear through shoulder guards 15 → 8. Every other class unchanged (±1).
-- **Not fixed**: the whirl attack (324 → 352 combos) — the cape is thrown round the body through the gear, and now the
-  gear stands further out. Tried and left off (knobs in `S5_TUNE`, WORKFLOW §2ak): a strap (the cloth under the gear's
-  footprint held on the body's side) — attack 203 → 152 but body through the cape +33 and hair +27; a two-sided solid
-  gear — worse; a tilted seat (out at one end only) — floated less but swung quivers into shoulder guards (15 → 51).
-  Over a lowered hood a quiver stands ~9 cm out (the hood's flap lies where the quiver's foot is); a greatsword over a
-  long cape stands up to 15 cm out (the cape hangs that far off the small of the back) — both visible in the side shots.
+  through back gear while standing / sitting 124 → 12 (gate `gearAtRest`, ceiling 12); outside the attack 301 → 250; all
+  clips 534 → 558 (run 101 → 147: lying on the cape, the gear meets it when it swings); gear through shoulder guards 15 → 9.
+  Every other class unchanged (±1). How far the gear stands off the cape (`tests/s5-gap.mjs`, the 9 cases, idle / walk /
+  run / sit, the middle slice — a straight piece over a curved back keeps some gap at an end): before → after, idle
+  wayfarer quiver 76 → 40 mm, mantle quiver 45 → 19, greatsword 17 → 6, staff 16 → 44, crossbow −54 (through) → 12,
+  bow −18 → −20, hooded quiver −46 (through the hood) → 32 (over it).
+- **First version (f470e8c7e, held by the lead)**: lifted straight out to clear the cape's highest point under any part:
+  at rest 124 → 9, but a greatsword hung a hand's width behind the cape and a quiver's foot stood in the air.
+- **Not fixed**: the whirl attack (324 → 337 combos). Tried and left off (knobs in `S5_TUNE`, WORKFLOW §2ak): a strap (the
+  cloth in the gear's footprint held on the body's side) — attack 203 → 152 but body through the cape +33 and hair +27; a
+  two-sided solid gear — worse. A quiver over a lowered hood lies on the hood's flap, its foot ~3-6 cm off the cape below
+  the flap (tucked under the flap instead, `cowlGive` 0.16, its fur rim showed through the hood).
 - `window.__tabardS5Off = 1` = before. Shots: `test-results/tabard-s5/back-gear/` (before | after, phone + desktop).
 
 ### Stormvane colours (S5b, owner 2026-12-10) — `data/set-recolours.json`, `tools/set-recolour.mjs` newSet

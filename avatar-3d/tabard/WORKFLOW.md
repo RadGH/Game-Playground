@@ -1457,6 +1457,18 @@ cloth rule then fought that (kept under the gear the cape was pressed into the b
   Measuring in the frame's own pose was wrong: the sweep equips at the end of an attack, the spine twisted (seats differed
   by combo order). A capsule / k-means spheres round the gear were 25-30 cm wide on a greatsword (its crossguard) and a
   crossbow — hence the slices.
+- **Lead review — the seat v2 (on the cape, not clear of it)**: v1 lifted the piece straight out by the LARGEST ask: at rest
+  9, but a greatsword hung ~10 cm behind the cape, a quiver's foot in the air ("reads worse than a little clipping"). v2
+  (s5SeatAll): per slice `per[k]` = the most any surface point under the slice's CORE (seatHalf 6 cm either side of its
+  middle) asks — the hanging cape, the cowl (minus cowlGive), the body's own vertices (support where the cape is not), the
+  shoulder guards (hard, plus guardM 4 cm); then for each turn b in ±seatTurn (25°) the lowest start a with no slice more
+  than seatClip (1.2 cm) under its ask; keep the (a, b) with the least total gap; clamp to −seatIn .. seatMax; applied as a
+  turn about the piece's start + a move, in the bone's frame. seatM 2 cm. The fixed pose is the idle clip's first moment
+  with the calm laid over it (the bind pose hung the cape off spread arms: a quiver's foot 16 cm off in idle; without the
+  calm, 4-8 cm). Tried on the way: least squares (lifted onto the cape's bulge), the crossguard's full width (lifted onto
+  the cape's outer folds), seatClip 2.5 cm (at rest 88), cowlGive 0.06-0.16 (at rest 26-89: the cowl counts in the sweep),
+  guards without room (51 through guards). `tests/s5-gap.mjs` measures the gap / sink per slice on settled cloth (1.5 s
+  and 2.5 s in — at 40 frames a long cape is still falling).
 - **Sheathing** (`stowOne`, S5 on): flat pieces lie flat (box deeper than wide in the holder frame → a quarter turn about
   the length; the crossbow's prod stood 30 cm into the back); a long piece's low END (along its length only — a
   crossguard's tips do not count) stays at or above the pelvis (backFloor; a staff hung to the knee); crossbows go on the
@@ -1473,8 +1485,9 @@ cloth rule then fought that (kept under the gear the cape was pressed into the b
   - tilted seat (`tilt`: out by n0 at one end, n1 at the other — the least n0 + n1 meeting every ask): floats less (a
     greatsword's pommel back on the cape, a quiver's top over a lowered hood) but in the full sweep at rest 9 → 21, gear ×
     shoulder guards 8 → 51 (the tilt swings a quiver's top into the guard).
-- **Numbers** (full sweep, 5,402 combos): a cape through back gear while standing / sitting 124 → 9 (`gearAtRest`, gated,
-  ceiling 9), any clip but the attack 301 → 158, all 534 → 502, gear × guards 15 → 8; attack 324 → 352 (not fixed).
+- **Numbers** (full sweep, 5,402 combos, v2): a cape through back gear while standing / sitting 124 → 12 (`gearAtRest`,
+  gated, ceiling 12), any clip but the attack 301 → 250, all 534 → 558 (run 101 → 147), gear × guards 15 → 9; attack 324 → 337
+  (not fixed). v1: 9 / 158 / 502 / 8 / 352.
 - **Looks**: over a lowered hood the quiver stands ~9 cm out; a greatsword over a long cape up to 15 cm (the cape hangs
   that far off the small of the back). Sheets `node avatar-3d/tabard/tests/s5-shots.mjs avatar-3d/tabard/tests/s5-cases.json
   test-results/tabard-s5/back-gear` (before | after, back + side, phone + desktop; `KNOBS` for experiments).

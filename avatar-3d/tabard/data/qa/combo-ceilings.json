@@ -4,7 +4,7 @@
   "back×shoulders": 381,
   "back×hair": 124,
   "back×head": 371,
-  "back×backgear": 502,
+  "back×backgear": 558,
   "back×body": 649,
   "body×hair": 200,
   "back×beard": 62,
@@ -15,7 +15,7 @@
   "hair×shoulders": 86,
   "hair×neck": 73,
   "head×neck": 102,
-  "backgear×shoulders": 8,
+  "backgear×shoulders": 9,
   "extra×shoulders": 11,
   "back×extra": 13,
   "extra×neck": 9,
@@ -26,5 +26,5 @@
  "stretch": 361,
  "gapUp": 104,
  "extraGap": 68,
- "gearAtRest": 9
+ "gearAtRest": 12
 }

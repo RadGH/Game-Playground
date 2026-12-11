@@ -33,7 +33,7 @@ export const O19_TUNE = Object.assign({ guards: true, guardK: 2, guardPct: 0.85,
  *  margin m and a wider strip (wide) so the coarse sheet's neighbours come along; only a point past the gear's middle
  *  (`under`, m toward the body) and below the plane `neck` m under the neck moves. Knobs: window.__s5Tune before load. */
 export const s5Off = () => !!globalThis.__tabardS5Off || o18Off();
-export const S5_TUNE = Object.assign({ seat: true, strap: false, seatM: 0.012, seatMax: 0.15, seatReach: 0.25, m: 0.012, wide: 0.02, reach: 0.35, under: 0, neck: 0.04, hip: 0, step: 1, backFloor: 0, restPose: true, tilt: false }, globalThis.__s5Tune || {});
+export const S5_TUNE = Object.assign({ seat: true, strap: false, seatM: 0.02, seatMax: 0.15, seatReach: 0.25, m: 0.012, wide: 0.02, reach: 0.35, under: 0, neck: 0.04, hip: 0, step: 1, backFloor: -0.25, restPose: true, tilt: false, seatFit: true, seatWin: 0.3, seatClip: 0.012, seatTurn: 25, seatIn: 0.2, cowlGive: 0, guardM: 0.04, seatHalf: 0.06 }, globalThis.__s5Tune || {});
 const cache = new WeakMap();
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 

@@ -929,10 +929,23 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (!s5.pending) return;
     s5.pending = 0;
     const cape = capeCloth(), gear = backGear(); if (!cape || !gear.length) return;
-    // measured in the skeleton's REST pose (put back after), so the seat is the same whatever the pose at that moment
+    // measured in a fixed pose (put back after), so the seat is the same whatever the pose at that moment
     // (in the sweep, equipped at the end of an attack, the hang was measured with the spine twisted)
     const sk = S5_TUNE.restPose ? bodyMesh?.skeleton : null, keep = sk ? sk.bones.map(b => [b.position.clone(), b.quaternion.clone(), b.scale.clone()]) : null;
-    if (sk) { sk.pose(); group.updateMatrixWorld(true); }
+    if (sk) {   // S5 lead review: the rest (bind) pose hangs the cape straight off spread arms — not how it hangs in play
+      // (seated there, a quiver's foot stood 16 cm off the cape in idle). The reference pose is the idle clip's first
+      // moment on top of the rest pose: the same every time, and the pose the gear is seen in most.
+      sk.pose();
+      const ic = clipFor('idle');
+      if (ic) for (const tr of ic.tracks) {
+        const [bn, prop] = tr.name.split('.'), b = bones[bn]; if (!b || !(prop in b)) continue;
+        const r = tr.createInterpolant().evaluate(0);
+        if (prop === 'quaternion') b.quaternion.fromArray(r); else if (prop === 'position') b.position.fromArray(r);
+      }
+      const k = api.calm;   // and the same calm update() lays over the clip (the spine straightened, the head up)
+      if (k > 0) for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']) { const b = bones[n]; if (b) b.quaternion.slerp(_id, (n === 'Head' ? 0.5 : 0.35) * k); }
+      group.updateMatrixWorld(true);
+    }
     try {
       const hang = cape.cloth.hang?.(!!sk); if (!hang) { s5.pending = 1; return; }
       s5SeatAll(cape, gear, Array.from(hang));
@@ -941,37 +954,55 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
   }
   function s5SeatAll(cape, gear, pts) {
-    cape.holder.updateWorldMatrix(true, true); pts.push(...rigidPointsWorld(cape.holder));   // a hood's cowl / a fur roll
+    cape.holder.updateWorldMatrix(true, true); const cowlPts = rigidPointsWorld(cape.holder);   // a hood's cowl / a fur roll
+    const guardPts = []; for (const g of attached.shoulders || []) guardPts.push(...rigidPointsWorld(g));
+    const bodyPts = []; if (bodyMesh) { const P = bodyMesh.geometry.attributes.position; bodyMesh.updateMatrixWorld(true); for (let i = 0; i < P.count; i += 2) { bodyMesh.getVertexPosition(i, _s5a).applyMatrix4(bodyMesh.matrixWorld); bodyPts.push(_s5a.x, _s5a.y, _s5a.z); } }
     const fw = s5Forward(), m = S5_TUNE.seatM;
     for (const h of gear) {
       const u = h.userData.s5; h.matrix.copy(u.base); h.updateWorldMatrix(true, true);
       _s5m.copy(h.matrixWorld).invert(); _s5a.set(fw[0], fw[1], fw[2]).transformDirection(_s5m);
       u.slab = fitSlab(h, _s5a); if (!u.slab) continue;
       const c = s5Place(h, u.slab, u.c);
-      // each cloth / cowl point under the gear asks for the gear to stand out by `nd` where it is along the gear (s = 0 at
-      // its start … 1 at its end); the gear moves straight out by the most any point asks (S5_TUNE.tilt: by n0 at its start
-      // and n1 at its end instead — tried, worse in the sweep, kept as a knob)
-      const asks = [];
-      if (S5_TUNE.seat) for (let i = 0; i < pts.length; i += 3) {
-        // the point in the slab's frame: along its axis, across it, toward the body; inside its footprint and on the
-        // body's side of its underside (T) by less than seatM = under the gear
-        const dx = pts[i] - c.a[0], dy = pts[i + 1] - c.a[1], dz = pts[i + 2] - c.a[2];
-        const t = dx * c.d[0] + dy * c.d[1] + dz * c.d[2], dn = dx * c.strap[0] + dy * c.strap[1] + dz * c.strap[2];
-        if (t < -0.01 || t > c.L + 0.01 || dn < -S5_TUNE.seatReach) continue;
-        const b = c.bins[Math.min(SLAB_BINS - 1, Math.max(0, Math.floor(t / c.L * SLAB_BINS)))], sd = (dx * c.side[0] + dy * c.side[1] + dz * c.side[2]) / c.sc;
-        if (sd < b.lo - 0.01 || sd > b.hi + 0.01) continue;
-        const nd = b.T * c.sc + m - dn; if (nd > 0) asks.push(Math.max(0, Math.min(1, t / c.L)), nd);
+      // S5b lead review (2026-12-11: "the gear floats a hand's width off the cape"): lifting the whole piece to clear the
+      // cape's furthest point left the rest of it in the air, and the sockets themselves lean a quiver's top out from the
+      // back. Now the piece is SEATED on what is under it, slice by slice: per slice, how far out (+) or in (-) it must move
+      // for its cape-facing side to lie seatM off the nearest surface under it (the hanging cape, a hood's cowl, or the back
+      // itself where no cape is), then a straight line along its length through those (least squares: a turn about its
+      // width + a move), raised only where a slice would go more than seatClip into what is under it. Shoulder guards are
+      // never gone into. Turn at most seatTurn; the move kept within -seatIn .. seatMax.
+      const per = new Array(SLAB_BINS).fill(-Infinity), hard = new Array(SLAB_BINS).fill(-Infinity), W = S5_TUNE.seatWin;
+      const ask = (P, into, guard, give = 0) => {
+        for (let i = 0; i < P.length; i += 3) {
+          const dx = P[i] - c.a[0], dy = P[i + 1] - c.a[1], dz = P[i + 2] - c.a[2];
+          const t = dx * c.d[0] + dy * c.d[1] + dz * c.d[2]; if (t < -0.01 || t > c.L + 0.01) continue;
+          const k = Math.min(SLAB_BINS - 1, Math.max(0, Math.floor(t / c.L * SLAB_BINS))), b = c.bins[k];
+          // the piece's core only (seatHalf either side of its middle): a greatsword's crossguard spans the cape's whole width and
+          // its thin tips would lift the sword onto the cape's outermost folds — the tips may dip into them instead
+          const sd = (dx * c.side[0] + dy * c.side[1] + dz * c.side[2]) / c.sc, mid = (b.lo + b.hi) / 2, hw = guard ? (b.hi - b.lo) / 2 + 0.02 : Math.min((b.hi - b.lo) / 2, S5_TUNE.seatHalf);   // a guard: the piece's whole width and a little more
+          if (sd < mid - hw - 0.01 || sd > mid + hw + 0.01) continue;
+          const dn = dx * c.strap[0] + dy * c.strap[1] + dz * c.strap[2], nd = b.T * c.sc + m - dn;   // + = must move out by this
+          if (nd < -W || nd > S5_TUNE.seatReach) continue;   // far toward the body: not under it; far behind: flying
+          into[k] = Math.max(into[k], nd - give); if (guard) hard[k] = Math.max(hard[k], nd - give);
+        }
+      };
+      if (S5_TUNE.seat) { ask(pts, per, false); ask(cowlPts, per, false, S5_TUNE.cowlGive); ask(bodyPts, per, false); ask(guardPts, per, true, -S5_TUNE.guardM); }   // guardM: room over a shoulder guard (the arm moves it)   // cowlGive: a lowered hood's flap may lie over the gear's end (lifted clear of it, a quiver floated 10 cm off the cape below the flap; tucked under it, its fur rim shows through the hood)
+      let n0 = 0, n1 = 0; u.per = per.map(v => v > -Infinity ? Math.round(v * 1000) : null);   // (tests: what each slice asked, mm)
+      const ks = per.map((v, k) => v > -Infinity ? k : -1).filter(k => k >= 0);
+      if (ks.length) {
+        const sv = k => (k + 0.5) / SLAB_BINS;
+        const hardOk = (a0, b0) => { let up = 0; for (let k = 0; k < SLAB_BINS; k++) if (hard[k] > -Infinity) up = Math.max(up, hard[k] - (a0 + b0 * sv(k))); return up; };
+        if (S5_TUNE.seatFit && ks.length > 1) {   // the line that lies ON what is under it: for each turn (slope b), the lowest
+          // start a that no slice goes more than seatClip into, then the one with the least gap left along the piece
+          const lim = Math.tan(S5_TUNE.seatTurn * Math.PI / 180) * c.L; let best = Infinity;
+          for (let j = 0; j <= 60; j++) {
+            const b0 = -lim + 2 * lim * j / 60; let a0 = -Infinity; for (const k of ks) a0 = Math.max(a0, per[k] - S5_TUNE.seatClip - b0 * sv(k));
+            a0 += hardOk(a0, b0); let cost = 0; for (const k of ks) cost += a0 + b0 * sv(k) - per[k];
+            if (cost < best) { best = cost; n0 = a0; n1 = a0 + b0; }
+          }
+        } else { n0 = n1 = Math.max(...ks.map(k => per[k])) - S5_TUNE.seatClip; const up = hardOk(n0, 0); n0 += up; n1 += up; }
+        n0 = Math.max(-S5_TUNE.seatIn, Math.min(S5_TUNE.seatMax, n0)); n1 = Math.max(-S5_TUNE.seatIn, Math.min(S5_TUNE.seatMax, n1));
       }
-      // the smallest n0 + n1 (each within seatMax) that gives every point what it asks: n0 tried in 5 mm steps
-      let n0 = 0, n1 = 0, best = Infinity;
-      if (asks.length && !S5_TUNE.tilt) { for (let i = 1; i < asks.length; i += 2) n0 = Math.max(n0, asks[i]); n0 = n1 = Math.min(n0, S5_TUNE.seatMax); }   // straight out (tilt off: the tilted seat cut floating but swung the gear's top into shoulder guards — 15 -> 51 in the sweep — and left more at rest)
-      else if (asks.length) for (let k = 0; k <= 40; k++) {
-        const a = Math.min(S5_TUNE.seatMax, k * 0.005); let b = 0;
-        for (let i = 0; i < asks.length; i += 2) { const sv = asks[i], nd = asks[i + 1]; if (sv > 0.02) b = Math.max(b, (nd - a * (1 - sv)) / sv); else b = Math.max(b, a >= nd ? 0 : Infinity); }
-        if (b === Infinity) continue; b = Math.max(0, Math.min(S5_TUNE.seatMax, b));
-        if (a + b < best - 1e-6) { best = a + b; n0 = a; n1 = b; }
-      }
-      const need = Math.max(n0, n1); u.ends = [+n0.toFixed(3), +n1.toFixed(3)];   // (tests: the seat at the gear's start / end, m)
+      const need = Math.max(Math.abs(n0), Math.abs(n1)); u.ends = [+n0.toFixed(3), +n1.toFixed(3)];   // (tests: the seat at the gear's start / end, m)
       if (need > 0.001) {   // out from the back by n0 at the start, n1 at the end (a turn about the gear's start, then a move), in world, then in the bone's frame
         const out = _s5b.set(-fw[0], -fw[1], -fw[2]), d = new THREE.Vector3(...c.d), pv = new THREE.Vector3(...c.a);
         const ax = new THREE.Vector3().crossVectors(d, out); const al = ax.length();

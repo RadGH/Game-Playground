@@ -176,7 +176,9 @@ test('tuning: Jolt\'s own settings, live where Jolt allows, rebuilt in place oth
   // variants: path changes over the stock preset (* = every axle)
   const rally = applyVariant(PRESETS.jeep, PRESETS.jeep.variants.Rally);
   assert.equal(rally.axles[0].suspension.frequency, 2.4); assert.equal(rally.axles[1].suspension.frequency, 2.4);
-  assert.equal(PRESETS.jeep.axles[0].suspension.frequency, 1.6, 'the stock preset is untouched');
+  assert.equal(PRESETS.jeep.axles[0].suspension.frequency, 1.38, 'the stock preset is untouched');
+  const old = applyVariant(PRESETS.jeep, PRESETS.jeep.variants['Old stock (V2)']);
+  assert.equal(old.axles[0].suspension.frequency, 1.6); assert.equal(old.axles[1].antiRoll, 600); assert.deepEqual(old.body.com, [0, 0.62, 0.05]);
   d.dispose();
 });
 
@@ -205,5 +207,30 @@ test('impacts are reported to the tree source; a trunk it says broke stops being
   assert.ok(hits.length >= 1 && hits[0].id === 'sapling-1', 'the hit was reported with the trunk');
   assert.ok(hits[0].speed > 5 && hits[0].mass === 1250, 'with speed and mass');
   assert.ok(v.state.pos[2] > tree.z + 2, 'the broken trunk let the jeep through');
+  d.dispose();
+});
+
+test('flip back upright (V3): offered only on its side or roof and still; sets it on its wheels on clear ground', async () => {
+  const rock = [FAR[0] + 1.2, FAR[1], 0.9];
+  const d = await createDrive({ ground: flat, trees: (x, z, r) => (Math.hypot(rock[0] - x, rock[1] - z) < r + 2 ? [rock] : []) });
+  const v = d.addVehicle('jeep', null, { at: FAR, yaw: 0.4 });
+  d.enter(v, 'me', 0);
+  run(d, 2);
+  assert.equal(d.canRight(v), false, 'upright: not offered');
+  assert.equal(d.right(v).ok, false);
+  // lay it on its side (a quarter turn round its forward axis), 1 m up, and let it fall and settle
+  const { J, world } = d, l = world.toLocal([FAR[0], 251, FAR[1]]), s = Math.SQRT1_2;
+  const rp = new J.RVec3(...l), rq = new J.Quat(0, 0, s, s), z0 = new J.Vec3(0, 0, 0);
+  world.bi.SetPositionRotationAndVelocity(v.body.GetID(), rp, rq, z0, z0); J.destroy(rp); J.destroy(rq); J.destroy(z0);
+  run(d, 4);
+  assert.ok(d.tilt(v) > 60, `on its side (${d.tilt(v).toFixed(0)}°)`);
+  assert.equal(d.canRight(v), true, 'offered on its side');
+  const r = d.right(v);
+  assert.ok(r.ok, 'righted');
+  assert.ok(Math.hypot(r.at[0] - rock[0], r.at[2] - rock[1]) > rock[2] + v.spec.dims.width / 2, 'clear of the trunk beside it');
+  run(d, 3);
+  assert.ok(d.tilt(v) < 3, `on its wheels (${d.tilt(v).toFixed(1)}°)`);
+  assert.equal(v.state.contacts, 4, 'every wheel on the ground');
+  assert.ok(v.state.speed < 0.05, 'at rest');
   d.dispose();
 });

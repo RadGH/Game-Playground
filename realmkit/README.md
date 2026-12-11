@@ -12,11 +12,13 @@ superplate ranges tens of km long, huge provinces, few big lakes, boat rivers wi
 waterfalls, a realm kept in the browser; see "World-first tuning (W1b)") + **the water rebuild W2** (2026-12-10: one water
 surface from the water level — still water drawn by the ground pieces themselves, rivers as ribbons built once, joins by
 construction, waterfalls with their pool and mist, the Water Kit's look with no tiling and the real sky in it; see "Water
-(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)") + **sky + weather W5** (2026-12-10: a painterly sky by the sun's height, the place's air and the weather — sun, moon, stars, deep blue nights, no black; weather FRONTS made from the realm's own wind, rain shadow and temperature moving across the realm, same seed + time = same weather, `realm.weatherAt(x, z, t)`; a cloud deck with its shadows on the land, rain and snow round you, wet ground and puddles, snow lying, rain rings, valley fog, lightning, the ONE wind from the weather; a weather layer on the map; time of day, a running clock, Live or a picked weather and cloud quality in Look; see "Sky + weather (W5)") + **living ground S3c** (2026-12-11: the Fauna Kit's animals near you where the realm says they live — herds grazing open ground, wolves and elk in the woods, flocks in the sky that land in the crowns, crows on the crown tops and roofs, ducks swimming on lakes, gulls on the shore, rabbits, lizards and butterflies in the grass; seeded per place (`realm.faunaAt(x, z)`), by time of day and weather; herds run from you together and walk in under the trees when it rains; a Wildlife switch in Look; see "Wildlife (S3c)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+(W2)") + **tree felling V2** (2026-12-10: chop a tree on foot with F, the jeep and the rover snap small trees and stop at big ones, felled trees gone at every distance with their stumps, kept with the realm; see "Felling") + **maps W4** (2026-12-10: the map view is now a full-screen map in the Realm panel map's look, sharp at every zoom; a region map; a minimap in the corner; few names that never overlap, dark ink on a pale halo; see "Maps (W4)") + **cliffs + waterfalls C1** (2026-12-10: cliffs drawn as faces with a talus apron and a rounded lip, ribs on the faces, rock edges per pixel, no rock on dunes; a plunge pool carved under every fall, the fall's lip as curling water; see "Cliffs + waterfalls (C1)") + **roads, trails + towns W3/S3** (2026-12-10: House Kit towns placed by fit and flattened, roads routed like rivers through valleys and passes with switchbacks, bridges and fords, worn trails, all cut into the one height; on the map and in Places; see "Roads, trails + towns (W3/S3)") + **sky + weather W5** (2026-12-10: a painterly sky by the sun's height, the place's air and the weather — sun, moon, stars, deep blue nights, no black; weather FRONTS made from the realm's own wind, rain shadow and temperature moving across the realm, same seed + time = same weather, `realm.weatherAt(x, z, t)`; a cloud deck with its shadows on the land, rain and snow round you, wet ground and puddles, snow lying, rain rings, valley fog, lightning, the ONE wind from the weather; a weather layer on the map; time of day, a running clock, Live or a picked weather and cloud quality in Look; see "Sky + weather (W5)") + **living ground S3c** (2026-12-11: the Fauna Kit's animals near you where the realm says they live — herds grazing open ground, wolves and elk in the woods, flocks in the sky that land in the crowns, crows on the crown tops and roofs, ducks swimming on lakes, gulls on the shore, rabbits, lizards and butterflies in the grass; seeded per place (`realm.faunaAt(x, z)`), by time of day and weather; herds run from you together and walk in under the trees when it rains; a Wildlife switch in Look; see "Wildlife (S3c)") + **fine grain on gentle ground V3** (2026-12-11: the small bumps
+that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
+ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
-87 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1 + 7 W3 + 6 W5 + 6 S3c); desktop and phone-sized browser checks with 0 console errors.
+91 Node tests (16 + 8 W1 + 5 W1b + 6 W2 water + 6 ground detail + 7 look fixes + 3 R3 + 3 T1 + 7 W4 maps + 7 C1 + 7 W3 + 6 W5 + 6 S3c + 4 V3); desktop and phone-sized browser checks with 0 console errors.
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun); W5: `?day=3`, `?wx=live|clear|cloudy|fog|rain|storm|snow`, `?clock=0|60|720` (realm seconds a second), `?clouds=low|medium|high`, `?wxmap=1` (the map opens with the weather layer);
 `?networks=0` (no towns, roads or trails: before / after); `?fauna=0` (no wildlife: before / after); `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
@@ -873,6 +875,46 @@ sounds; no real-phone check.
 
 Tool: `node realmkit/tools/s7-shots.mjs` (harbour high / low, shade, falls + sound levels, wet) → `test-results/realmkit/s7/`; perched birds with `s3c-shots.mjs ONLY=perched`.
 
+## Fine grain on gentle ground (V3), 2026-12-11
+
+Owner, 2026-12-11: *"Our terrain is rather lumpy and the vehicles can't go far without getting stuck or flipping over."*
+Measured first (`tools/roughness.mjs`, the lead's sampler on the realm's middle 80 %, dry, under 30°): the world grid
+itself is smooth (4 m bump median 3 mm); every bump a vehicle feels came from the zero-mean detail octaves under it
+(`shape.js` `detailAt`: 24 / 12 / 6 / 3 m waves × the province's `relief.fine` + mass), the 12 and 24 m waves as much
+as the small ones (a 12 m wave of 1 m height bends 0.5 m over a 4 m wheelbase). Cutting only the 2–8 m waves left the
+median at 0.10 m; the target needed the 12 m wave and half of the 24 m wave too.
+
+**The rule** (`shape.js` `FINE_GRAIN`): where the world grid's own slope (32 m central differences, the number C1's
+cliffs already use) is under ~20° (`calmLo` tan 0.36), the detail octaves under 16 m keep 10 % of their height (`cut`
+0.9), fading back to whole by 32 m (`fineW` / `keepW`: the 24 m wave keeps ~55 %); between ~20° and ~29° (`calmHi`
+0.55) it fades out; steeper ground is exactly as before — escarpments, canyon walls, rims, ridges, alpine faces, the C1
+cliff profile and the ribs on faces. Everything over 32 m and the world grid itself are unchanged. It is the ONE height
+(`heightAt`), so the drawn ground, `groundAt`, the walker and Drive Kit's patches stay the same surface — no separate
+physics copy. GEN_VERSION `v3-1` (a cached realm rebuilds). `?grain=0` (brief `fineGrain: 0`) makes the old ground
+for before / after; `setFineGrain({ cut })` in tools.
+
+| Ground (seeds 1 / 2 / 3, 8,000 tries) | Before | After |
+|---|---|---|
+| Gentle ground (grid under 25°, 82–87 % of dry land): 4 m bump median | 0.198 / 0.174 / 0.156 m | 0.042 / 0.037 / 0.033 m |
+| … 90th percentile | 0.442 / 0.398 / 0.371 m | 0.106 / 0.092 / 0.085 m |
+| All dry ground under 30°: bump median / 90th | 0.213 / 0.517 m (seed 1) | 0.052 / 0.274 m |
+| Grade change over 4 m (crests, dips): median | 0.199 / 0.175 / 0.148 | 0.075 / 0.063 / 0.055 |
+| Side tilt over a 1.6 m track over 22° | 24 / 20 / 18 % | 14 / 13 / 11 % |
+
+(The lead's first numbers — 0.18 / 0.40 — sampled round (0, 0), the realm's corner: three quarters of the spots were
+past its edge. The rest of the "all ground" 90th percentile is the 20–30° hillsides, left as they are on purpose.)
+Drive Kit's score on the same routes: drivekit/README.md "Drive score (V3)". Generate time: unchanged (the grain is only
+in `heightAt`; the world grid, erosion and water do not read it).
+
+Shots (`shots/v3/`, `before-*` = `?grain=0`, same cameras): `meadow` / `meadowlow` (open savanna near seed 1's middle, eye
+height and 7 m: still reads as natural ground, the grass and rocks give the texture), `scarp` / `scarpnear` (seed 1's
+tallest escarpment) and `7-scarp` / `7-canyon` (seed 7): **identical** before and after; `jeep` (6 s at full throttle
+from the same spot: before 36 km/h, leaning 40°, a wheel off 53 % of the time; after 69 km/h, 10°, 14 %, never on its
+stops); `after-1-flip-side` / `-righted` and the phone's (Drive Kit's Flip back). Frame time (median ms, desktop) before →
+after: meadow 9.6 → 10.0, from 7 m 10.1 → 9.0, escarpment 10.5 → 9.8, close 10.9 → 10.7, driving 9.2 → 9.8 (noise);
+ready 23.7 → 23.5 s; Node generate seed 1 16.8 → 16.8 s. Phone-sized: 0 console errors, the Flip back button shown on
+its side and gone once righted.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -900,6 +942,13 @@ Tool: `node realmkit/tools/s7-shots.mjs` (harbour high / low, shade, falls + sou
 - **Traveller:** Planet Kit's Tabard hero (`planetkit/js/hero.js`): walk / run / jump / fall / land / wade / swim clips.
 
 ## Tools and tests
+
+- `node --test realmkit/tests/v3.test.mjs` — 4 checks (V3, "Fine grain on gentle ground"): gentle ground's 4 m bumps
+  median under 6 cm and 90th percentile under 15 cm and 2.5× smoother than `cut: 0`, crests and dips down too; steep
+  ground (over the calm limit) the same to the millimetre; the five tallest escarpments keep their share over 45° and 70°;
+  the walked ground is the drawn ground at the lattice corners. ~25 s. `node realmkit/tools/roughness.mjs [seed…]` the
+  numbers; `node realmkit/tools/v3-shots.mjs` (TAG=before QUERY=&grain=0 · TAG=after · PHONE=1) the meadow close and from
+  7 m, the tallest escarpment from its foot and close, a canyon wall, the jeep driving → `shots/v3/`.
 
 - `node --test realmkit/tests/s3c.test.mjs` — 6 checks (S3c, "Wildlife"): the same place gives the same groups (a second planner, a realm rebuilt from its data; another seed differs); every kind is in the matrix row of the ground of its cell (or the water row) and out at that time; nothing on land in water or a town, no herd within 7.5 m of a road, swimmers on water with water all round their area; night has only night / dusk kinds, a storm a quarter of the birds or fewer, rain fewer birds and hardly any insects, the large animals stay (they shelter) and the weather only thins groups; the budget of each tier holds, nearest first, variety; the cached ground = `realm.groundAt` and < 5 µs. ~12 s. `node realmkit/tools/s3c-shots.mjs` (PHONE, SEED, ONLY, TAG, PERF, QUERY) the wildlife at spots found from the realm's own animals → `test-results/realmkit/s3c/`. `flight.mjs` times the wildlife as its own part.
 - `node --test realmkit/tests/w5.test.mjs` — 6 checks (W5, "Sky + weather"): same seed + time = the same weather (a realm rebuilt from its data too); fronts head with the wind and move at their speed, their rain reaching downwind later by distance ÷ speed; the lee of a range drier than its windward side, humid lands wetter; snow only at ≤ 2 °C (a cold realm snows, high up more than low), rain never frozen; smooth in space and time (no jumps over 0.7 m or 6 s); every place several kinds, picked kinds complete. ~12 s. `node realmkit/tools/w5-shots.mjs` (SEED, PHONE, ONLY, KINDS, PERF) the sky and weather at the same spots → `test-results/realmkit/w5/`; `node realmkit/tools/w5-debug.mjs "<js>"` (SHOT=file) the weather numbers in the page.
@@ -1072,6 +1121,10 @@ Tool: `node realmkit/tools/s7-shots.mjs` (harbour high / low, shade, falls + sou
 | `js/townbuild.js`, `js/towns3d.js` | the towns and bridges laid out in the workers (House Kit) and drawn (near pieces a few ms a frame, far blocks) |
 
 ## History
+
+- **V3 fine grain on gentle ground (2026-12-11, V3 helper)** — `shape.js` `FINE_GRAIN` (detail under 16–32 m cut on
+  ground the grid holds under ~20–29°), GEN_VERSION v3-1, `?grain=0`, `tools/roughness.mjs`, `tools/v3-shots.mjs`,
+  `tests/v3.test.mjs` (4). With Drive Kit's drive score and re-tuned presets.
 
 - **S3c living ground (2026-12-11, Claude helper)** — `js/fauna.js` (who lives where from the Fauna Kit matrix, per 128 m
   cell, by place, time of day and weather; `realm.faunaAt`), `js/fauna3d.js` (herds on the Crowd Kit with the four-leg gait,

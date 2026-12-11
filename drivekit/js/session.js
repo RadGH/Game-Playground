@@ -36,7 +36,7 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
     <div class="dk-dash" data-dash hidden>
       <div class="dk-read"><b data-speed>0</b><small>km/h</small><span class="dk-gear" data-gear>N</span><span class="dk-rpm"><i data-rpmbar></i></span><small data-rpm>0 rpm</small></div>
       <div class="dk-seats" data-seats></div>
-      <div class="dk-btns"><button type="button" data-a="exit"><kbd>E</kbd>Get out</button><button type="button" data-a="swap"><kbd>X</kbd>Next seat</button><button type="button" data-a="camera"><kbd>C</kbd>Camera</button><button type="button" data-a="tuning"><kbd>T</kbd>Tuning</button></div>
+      <div class="dk-btns"><button type="button" data-a="exit"><kbd>E</kbd>Get out</button><button type="button" data-a="swap"><kbd>X</kbd>Next seat</button><button type="button" data-a="upright" class="dk-upright" hidden><kbd>Q</kbd>Flip back upright</button><button type="button" data-a="camera"><kbd>C</kbd>Camera</button><button type="button" data-a="tuning"><kbd>T</kbd>Tuning</button></div>
     </div>
     <div class="dk-msg" data-msg hidden></div>`;
   const $ = s => hud.querySelector(s);
@@ -143,6 +143,11 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
       else if (a === 'camera') { const m = cam.toggle(); say(m === 'seat' ? (seat === 0 ? 'Hood view' : 'Seat view') : 'Chase view', 1.2); }
       else if (a === 'shiftUp' || a === 'shiftDown') { if (seated.def.gearbox.mode !== 'manual') say('Set the gearbox to "by hand" in Tuning to change gears yourself', 2.5); else seated.shift(a === 'shiftUp' ? 1 : -1); }
       else if (a === 'tuning') panel.toggle();
+      else if (a === 'upright') {
+        // V3: lift it back onto its wheels on clear ground (only while it lies on its side or roof, nearly still)
+        const r = drive.canRight(seated) ? drive.right(seated) : null;
+        if (r?.ok) { say('Back on its wheels', 1.4); lag?.note?.('drive: flipped back upright'); } else say('Only when it lies on its side or roof and has stopped', 2.2);
+      }
     },
     update(dt, { look = [0, 0], zoom = 0 } = {}) {
       const d = din.read(dt);
@@ -160,6 +165,9 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
         $('[data-gear]').textContent = GEAR(st.gear);
         $('[data-rpm]').textContent = fmt(Math.round(st.rpm / 50) * 50, { decimals: 0 }) + ' rpm';
         $('[data-rpmbar]').style.width = Math.min(100, st.rpm / seated.def.engine.maxRPM * 100).toFixed(0) + '%';
+        // V3: the flip-back button only while it lies on its side or roof and has (nearly) stopped
+        const can = drive.canRight(seated), ub = $('[data-a="upright"]');
+        if (ub.hidden === can) { ub.hidden = !can; din.showUpright(can); if (can && !coarse) say('On its side: press Q (controller B) to flip back upright', 3); }   // (phones: the big Flip back button says it)
       } else {
         // on foot: the nearest vehicle within reach offers its seat
         const w = walker.pos;

@@ -1,0 +1,217 @@
+{
+ "_doc": "Named recolour variants (model-library/js/recolour.js). A game names a variant id and gets a base body + a recolour spec. Base: `monster` = an Oathwild monster id (prototypes/oathwild/data/monsters.json; its body found the way the game finds it: Model Library model, fal.ai body or critter) or `model` = a Model Library id (data/models.json). `recolour`: hue (#rrggbb, only its hue moves each pixel), mix 0..1, sat / val multipliers, optional satFloor, valFloor (painter's rule, default 0.08: never makes new black), lift (dark parts become a deep colour), parts ([{match, keep} | {match, hue…}] per material / mesh name). `from` = the game row it mirrors (deepmark:<id> rows must stay equal to Deepmark's data/bosses.json; tests/recolour.test.js checks). Drawing only: rules (health, damage) stay with each game.",
+ "variants": {
+  "dusk-wyrm": {
+   "name": "Morrowmaw the Duskwater Wyrm",
+   "monster": "ashfang",
+   "recolour": {
+    "hue": "#1f8f84",
+    "mix": 0.92,
+    "sat": 0.9,
+    "val": 0.95
+   },
+   "from": "deepmark:dusk_wyrm"
+  },
+  "dust-lion": {
+   "name": "Dust Lion",
+   "monster": "mountain_lion",
+   "recolour": {
+    "hue": "#c99a4a",
+    "mix": 0.75,
+    "sat": 0.9
+   },
+   "from": "deepmark:dust_lion"
+  },
+  "dust-golem": {
+   "name": "Dust Golem",
+   "monster": "earth_elemental",
+   "recolour": {
+    "hue": "#b8643a",
+    "mix": 0.8,
+    "sat": 1
+   },
+   "from": "deepmark:dust_golem"
+  },
+  "tomb-guard": {
+   "name": "Tomb Guard",
+   "monster": "wraith_knight",
+   "recolour": {
+    "hue": "#c8a050",
+    "mix": 0.7,
+    "sat": 0.8
+   },
+   "from": "deepmark:tomb_guard"
+  },
+  "rime-wolf": {
+   "name": "Rime Wolf",
+   "monster": "vale_wolf",
+   "recolour": {
+    "hue": "#9cc8e8",
+    "mix": 0.85,
+    "sat": 0.45,
+    "val": 1.25
+   },
+   "from": "deepmark:rime_wolf"
+  },
+  "snow-bear": {
+   "name": "Snow Bear",
+   "monster": "brown_bear",
+   "recolour": {
+    "hue": "#d6e4f0",
+    "mix": 0.9,
+    "sat": 0.2,
+    "val": 1.5
+   },
+   "from": "deepmark:snow_bear"
+  },
+  "rime-spirit": {
+   "name": "Rime Spirit",
+   "monster": "water_elemental",
+   "recolour": {
+    "hue": "#4a86c8",
+    "mix": 0.85,
+    "sat": 0.8,
+    "val": 0.85
+   },
+   "from": "deepmark:rime_spirit"
+  },
+  "rime-troll": {
+   "name": "Rime Troll",
+   "monster": "deep_troll",
+   "recolour": {
+    "hue": "#8fc0e0",
+    "mix": 0.85,
+    "sat": 0.55,
+    "val": 1.15
+   },
+   "from": "deepmark:rime_troll"
+  },
+  "glass-golem": {
+   "name": "Glass Golem",
+   "monster": "earth_elemental",
+   "recolour": {
+    "hue": "#9a6ae0",
+    "mix": 0.85,
+    "sat": 1,
+    "val": 1.1
+   },
+   "from": "deepmark:glass_golem"
+  },
+  "glass-drake": {
+   "name": "Glass Drake",
+   "monster": "drake_whelp",
+   "recolour": {
+    "hue": "#8a72e8",
+    "mix": 0.85,
+    "sat": 0.9,
+    "val": 1.05
+   },
+   "from": "deepmark:glass_drake"
+  },
+  "star-cultist": {
+   "name": "Glassfall Cultist",
+   "monster": "shrine_cultist",
+   "recolour": {
+    "hue": "#7a5ad0",
+    "mix": 0.75,
+    "sat": 0.9
+   },
+   "from": "deepmark:star_cultist"
+  },
+  "dust-king": {
+   "name": "Varnoth the Dust-Crowned",
+   "monster": "barrow_king",
+   "recolour": {
+    "hue": "#c9963c",
+    "mix": 0.85,
+    "sat": 0.95,
+    "val": 1.05
+   },
+   "from": "deepmark:dust_king"
+  },
+  "rime-king": {
+   "name": "Hrimmar the Rime Troll",
+   "monster": "deep_troll",
+   "recolour": {
+    "hue": "#86b8dc",
+    "mix": 0.9,
+    "sat": 0.6,
+    "val": 1.2
+   },
+   "from": "deepmark:rime_king"
+  },
+  "glass-colossus": {
+   "name": "The Shardbound Colossus",
+   "monster": "earth_elemental",
+   "recolour": {
+    "hue": "#8f5ae0",
+    "mix": 0.9,
+    "sat": 1,
+    "val": 1.15
+   },
+   "from": "deepmark:glass_colossus"
+  },
+  "frost-goblin": {
+   "name": "Frost Goblin",
+   "monster": "goblin_warrior",
+   "recolour": {
+    "hue": "#7fb6e0",
+    "mix": 0.85,
+    "sat": 0.6,
+    "val": 1.1,
+    "lift": 0.1
+   }
+  },
+  "moss-zombie": {
+   "name": "Moss Zombie",
+   "model": "zombie",
+   "recolour": {
+    "hue": "#5f9a3a",
+    "mix": 0.8,
+    "sat": 0.9,
+    "lift": 0.08
+   }
+  },
+  "bog-ogre": {
+   "name": "Bog Ogre",
+   "model": "ogre",
+   "recolour": {
+    "hue": "#6f8a3c",
+    "mix": 0.75,
+    "sat": 0.8,
+    "lift": 0.08
+   }
+  },
+  "ash-orc": {
+   "name": "Ash Orc",
+   "model": "orc_warrior",
+   "recolour": {
+    "hue": "#a8584a",
+    "mix": 0.7,
+    "sat": 0.55,
+    "val": 1.05,
+    "lift": 0.1
+   }
+  },
+  "gilded-skeleton": {
+   "name": "Gilded Skeleton",
+   "model": "skeleton_warrior",
+   "recolour": {
+    "hue": "#d8b04a",
+    "mix": 0.85,
+    "sat": 1,
+    "val": 1.05
+   }
+  },
+  "violet-cultist": {
+   "name": "Violet Cultist",
+   "model": "cultist",
+   "recolour": {
+    "hue": "#8a5ad8",
+    "mix": 0.8,
+    "sat": 0.9,
+    "lift": 0.1
+   }
+  }
+ }
+}

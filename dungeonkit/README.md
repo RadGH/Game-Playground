@@ -70,7 +70,7 @@ Oathwild's dungeon runtime (`prototypes/oathwild/js/world/dungeon/`) already con
 | `tests/qa-props.mjs` | Tabard's mesh rules per piece: 0 flat / stacked / sliver / degenerate / broken / flipped / repeated faces. (Tabard's relayout step is for projection-painted gear; these are painted by sheets, their UVs are clean at build.) |
 | `js/art.js` | Loads the atlas + pieces; the shell material (House Kit tile shader, looks pointing into this atlas, baked light per vertex) and the piece material (instanced, baked light per instance); `PIECE_OF` maps the plan's kinds to pieces |
 | `js/scene3d.js` | The one builder: a plan → per-level meshes (shell, roof when inside a game, instanced pieces, Biome Kit pieces, trees), the movers (portcullis, bar, slab, lever arm), the baked light |
-| `js/monsters3d.js` | A monster id → Oathwild's model the way the game finds it (Model Library, fal body + recolour, critter) |
+| `js/monsters3d.js` | A monster id → Oathwild's model the way the game finds it (Model Library, fal body + recolour, critter); a named recolour variant (`model-library/data/recolours.json`, e.g. `frost-goblin`) works as an id too, and `make(id, { recolour })` takes a spec or a variant name |
 
 Phone budget: one draw per piece kind per level (instancing), one shell material, the light baked (no per-light cost);
 Oathwild compiles every new material behind its loading screen (`view.warm`, the shared shader warm-up).

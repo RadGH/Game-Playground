@@ -7,17 +7,24 @@
 //   const M = createMonsterModels()
 //   const g = await M.make(monsterId, { boss })   → { group, update(dt), height } or null (unknown id: the caller keeps a ring)
 //   M.lookOf(monsterId)                            → { body, height, tint, critter, library } (tests and the legend)
+// A named recolour variant (model-library/data/recolours.json, e.g. 'frost-goblin') works as an id too: its base
+// monster's body in its own colours (model-library/js/recolour.js, the hook Deepmark draws its variants with).
+// make(id, { recolour }) recolours any body with a spec or a variant name.
 import * as THREE from 'three';
+import { recolourBody, variant } from '../../model-library/js/recolour.js';
 
 const OW = new URL('../../prototypes/oathwild/', import.meta.url);
+const RC = new URL('../../model-library/data/recolours.json', import.meta.url);
 let DATA = null;
 function data() {
-  DATA ??= Promise.all(['data/monsters.json', 'data/art.json', 'data/critters.json', 'data/library-mobs.json'].map(p => fetch(new URL(p, OW)).then(r => r.json())))
-    .then(([monsters, art, critters, library]) => ({ monsters: monsters.monsters, art, critters: critters.critters, library }));
+  DATA ??= Promise.all([...['data/monsters.json', 'data/art.json', 'data/critters.json', 'data/library-mobs.json'].map(p => new URL(p, OW)), RC].map(u => fetch(u).then(r => r.json()).catch(e => { if (u === RC) return null; throw e; })))
+    .then(([monsters, art, critters, library, recolours]) => ({ monsters: monsters.monsters, art, critters: critters.critters, library, recolours }));
   return DATA;
 }
 
 export function lookFor(D, id) {
+  const v = !D.monsters[id] && variant(id, D.recolours);
+  if (v?.monster) { const base = lookFor(D, v.monster); return base && { ...base, recolour: v.recolour }; }
   const def = D.monsters[id];
   if (!def) return null;
   const art = def.art || id;
@@ -38,7 +45,7 @@ export function createMonsterModels() {
   let fal = null, critters = null, lib = null;
   return {
     async lookOf(id) { return lookFor(await data(), id); },
-    async make(id, { boss = false } = {}) {
+    async make(id, { boss = false, recolour = null } = {}) {
       const D = await data().catch(() => null);
       const spec = D && lookFor(D, id);
       if (!spec) return null;
@@ -62,6 +69,8 @@ export function createMonsterModels() {
           }
         }
       } catch (e) { console.warn('dungeon review monster', id, e); return null; }
+      const rc = recolour || spec.recolour;
+      if (rc) recolourBody(c.group, typeof rc === 'string' ? variant(rc, D.recolours)?.recolour : rc);
       c.play?.('idle', 0);
       if (boss) c.group.scale.multiplyScalar(1.12);
       return { group: c.group, update: dt => c.update?.(dt), height: spec.height };

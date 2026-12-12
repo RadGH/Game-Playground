@@ -110,5 +110,8 @@
   "scanner.rainCut": { "value": 0.25, "min": 0, "max": 0.9, "step": 0.05, "label": "Scanner range lost in rain", "group": "Scanner", "unit": "share", "note": "Design §4.3: rain cuts scanner range by 25 %." },
   "scanner.ringSpeed": { "value": 120, "min": 20, "max": 600, "step": 10, "label": "Scanner ring speed", "group": "Scanner", "unit": "m/s", "note": "Page: how fast the ring of light runs out." },
   "scanner.pileMinutes": { "value": 10, "min": 1, "max": 60, "step": 1, "label": "Rock piles stay marked", "group": "Scanner", "unit": "min", "note": "Page: a pulse marks rock piles on the map this long." },
+  "map.maxPins": { "value": 60, "min": 5, "max": 200, "step": 1, "label": "Map pins", "group": "Map", "unit": "pins", "note": "Design §11.2: up to 60 of your own pins (8 shapes × 8 colours, a short label)." },
+  "map.pinLabel": { "value": 24, "min": 8, "max": 60, "step": 1, "label": "Pin label length", "group": "Map", "unit": "letters", "note": "A short label." },
+  "map.spawnMiniRange": { "value": 400, "min": 100, "max": 2000, "step": 50, "label": "Creature areas on the corner map", "group": "Map", "unit": "m", "note": "Lessons 67: foes only when close — a creature area shows on the corner map within this distance." },
   "node.viewRadius": { "value": 900, "min": 100, "max": 3000, "step": 50, "label": "Nodes drawn within", "group": "Scanner", "unit": "m", "note": "Page." }
 }

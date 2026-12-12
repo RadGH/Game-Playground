@@ -20,7 +20,19 @@
 //   maps.refreshArea([x0, z0, x1, z1])          H4: the ground changed there (a player edit): those pieces drawn again;
 //                                                 the player's edits are drawn over the land (roads, pads)
 //   maps.stats                                    { openMs, sharpMs, drawMs, drawMax, placeMs, tiles, tileMs }
+//   H13 — map layers (js/maplayers.js; README "Map layers (H13)"):
+//   maps.layers                                   the registry: add({ id, label, colour, shape, items, … }) / set / remove /
+//                                                 show / toggle / hidden / setHidden / onChange / chips — pins, areas and
+//                                                 lines on the full map and the corner map, a filter chip each (counts);
+//                                                 built in: roads by surface ('roads.paved' · '.gravel' · '.dirt' · '.trail')
+//   maps.pins.enable({ max, labelMax, list, onChange(list), actions(pin), onAction(id, pin) })   the player's own pins
+//                                                 (Add pin on a place card, X on a controller; 8 shapes × 8 colours, a
+//                                                 short label); the game saves the list it is handed
+//   maps.setRoute({ layer, id } | { x, z, label } | null) / maps.route    a dashed line from you (Mark route on a card)
+//   maps.full.slot                                an element inside the map's box for the game's own buttons (Go home…)
+//   maps.full.screenOf(x, z) / hit(px, py) / plan / openItem(layer, id) / filters(on) / addPin(x, z) / focusItem
 import { TILE_PX, tileRect, levelFor, maxLevelFor } from './maptile.js';
+import { createLayers, createPins, planLayers, hitTest, drawUnder, drawOver, shapeSvg, toScreen, ROAD_SURFACE, ROAD_LAYERS, PIN_SHAPES, PIN_COLOURS, PIN_COLOUR_NAMES, PIN_SHAPE_NAMES } from './maplayers.js';
 import { labelItems, placeLabels, STYLES } from './labels.js';
 import { SMALL_REALM } from './layout.js';
 
@@ -30,7 +42,11 @@ const INK = '#3e2c1c', PAPER = '#f6efdc';
 export function createMaps({ realm, pool, host, coarse = false, quality = 'medium', you, onGo = () => {}, onClose = () => {}, lag = null, travel = true }) {
   const S = realm.size, MAXL = maxLevelFor(S);
   const dprCap = quality === 'low' ? 1.5 : 2;
-  const stats = { openMs: 0, sharpMs: 0, drawMs: 0, drawMax: 0, placeMs: 0, placeMax: 0, tiles: 0, tileMs: 0, tileN: 0 };
+  const stats = { openMs: 0, sharpMs: 0, drawMs: 0, drawMax: 0, placeMs: 0, placeMax: 0, tiles: 0, tileMs: 0, tileN: 0, roadsDrawn: 0, pinsDrawn: 0, miniPins: 0 };
+  // H13: the layers (a game's pins, areas, lines) and the built-in roads by surface
+  const layers = createLayers();
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const km = m => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
 
   // ------------------------------------------------------------------ the pieces: kept, asked for, drawn by workers
   const cache = new Map();           // 'L/i/j' → { bmp, used }
@@ -208,6 +224,24 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   // step (simplified to about half a pixel), drawn with the canvas scaled to the view — panning only redraws them.
   const NET = realm.net || { roads: [], trails: [], bridges: [], towns: [] };
   const netPaths = new Map();
+  // H13: roads by surface as built-in layers (a chip each, the length as its count): the realm's generated roads by their
+  // class's surface (ROAD_SURFACE) and a game's laid roads by meta.surface, together
+  const netLen = { paved: 0, gravel: 0, dirt: 0, trail: 0 };
+  for (const r of [...NET.roads, ...NET.trails]) {
+    const sf = ROAD_SURFACE[r.tier] || 'dirt'; let L = 0;
+    for (let i = 4; i < r.pts.length; i += 4) L += Math.hypot(r.pts[i] - r.pts[i - 4], r.pts[i + 1] - r.pts[i - 3]);
+    netLen[sf] = (netLen[sf] || 0) + L;
+  }
+  function editLen(sf) {
+    let L = 0;
+    for (const r of realm.edits?.list?.() || []) {
+      if (r.kind !== 'road' || (r.meta?.surface || 'dirt') !== sf) continue;
+      for (let i = 3; i < r.pts.length; i += 3) L += Math.hypot(r.pts[i] - r.pts[i - 3], r.pts[i + 1] - r.pts[i - 2]);
+    }
+    return L;
+  }
+  for (const R of ROAD_LAYERS) layers.add({ id: R.id, label: R.label, colour: R.colour, shape: 'road', group: 'Roads', order: 1000 + ROAD_LAYERS.indexOf(R), items: [], mini: true, roads: R.surface, count: () => km((netLen[R.surface] || 0) + (R.surface === 'trail' ? 0 : editLen(R.surface))) });
+  const surfaceOn = sf => layers.visible(ROAD_LAYERS.find(R => R.surface === sf)?.id || 'roads.dirt');
   function simplify(p, tol) {
     // Douglas–Peucker on [x, z, y, flag]* (iterative)
     const n = p.length / 4; if (n < 3) return [0, n - 1];
@@ -246,7 +280,9 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       if (r.kind === 'road') {
         const P = new Path2D(); for (let i = 0; i < r.pts.length; i += 3) (i ? P.lineTo(r.pts[i], r.pts[i + 1]) : P.moveTo(r.pts[i], r.pts[i + 1]));
         const wd = Math.max(r.w, (small ? 1.6 : 2.2) * mpp);
-        // H5: coloured by the surface the game laid (dirt / gravel / paved), worked earth without one
+        // H5: coloured by the surface the game laid (dirt / gravel / paved), worked earth without one; H13: its chip
+        if (!surfaceOn(r.meta?.surface || 'dirt')) continue;
+        stats.roadsDrawn++;
         const [edge, fill] = EDIT_ROAD_COLOURS[r.meta?.surface] || EDIT_ROAD_COLOURS.worked;
         ctx.strokeStyle = edge; ctx.lineWidth = wd + 1.4 * mpp; ctx.stroke(P);
         ctx.strokeStyle = fill; ctx.lineWidth = wd; ctx.stroke(P);
@@ -269,10 +305,12 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const k = small ? 0.75 : 1, far = Math.min(1, Math.max(0.55, 1.25 - Math.log2(Math.max(1, mpp)) / 8));
     // trails first (under the roads): a dashed earth-brown line, footpaths only close in
-    if (mpp < 24 && P.trail) { ctx.setLineDash([5 * mpp, 3.5 * mpp]); ctx.strokeStyle = 'rgba(122, 84, 52, 0.85)'; ctx.lineWidth = 1.4 * k * mpp; ctx.stroke(P.trail); }
-    if (mpp < 9 && P.footpath) { ctx.setLineDash([2.5 * mpp, 3 * mpp]); ctx.strokeStyle = 'rgba(122, 84, 52, 0.7)'; ctx.lineWidth = 1.1 * k * mpp; ctx.stroke(P.footpath); }
+    const trails = surfaceOn('trail'); if (trails && P.trail) stats.roadsDrawn++;
+    if (mpp < 24 && P.trail && trails) { ctx.setLineDash([5 * mpp, 3.5 * mpp]); ctx.strokeStyle = 'rgba(122, 84, 52, 0.85)'; ctx.lineWidth = 1.4 * k * mpp; ctx.stroke(P.trail); }
+    if (mpp < 9 && P.footpath && trails) { ctx.setLineDash([2.5 * mpp, 3 * mpp]); ctx.strokeStyle = 'rgba(122, 84, 52, 0.7)'; ctx.lineWidth = 1.1 * k * mpp; ctx.stroke(P.footpath); }
     ctx.setLineDash([]);
-    const tiers = ['track', 'road', 'highway'].filter(t => P[t] && (t !== 'track' || mpp < 45));
+    const tiers = ['track', 'road', 'highway'].filter(t => P[t] && (t !== 'track' || mpp < 45) && surfaceOn(ROAD_SURFACE[t]));
+    stats.roadsDrawn += tiers.length;
     for (const t of tiers) { ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = (ROAD_PX[t][0] * far + 1.6) * k * mpp; ctx.stroke(P[t]); }
     for (const t of tiers) { ctx.strokeStyle = ROAD_PX[t][1]; ctx.lineWidth = ROAD_PX[t][0] * far * k * mpp; ctx.stroke(P[t]); }
     // bridges: the deck as a dark band with pale ends (close in)
@@ -322,32 +360,70 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       ctx.fillStyle = OUTSIDE; ctx.fillRect(0, 0, w, h);
       ctx.drawImage(opts.image, (0 - view.x) / view.mpp + w / 2, (0 - view.z) / view.mpp + h / 2, S / view.mpp, S / view.mpp);
     } else missing = drawTiles(ctx, view, w, h, L);
+    stats.roadsDrawn = 0;
     if (opts.net !== false) drawNet(ctx, view, w, h, dpr, !!opts.inside);
     if (overlay.fn && overlay.on && opts.overlay !== false) { ctx.save(); overlay.fn(ctx, view, w, h); ctx.restore(); }
     if (realm.L.zones && opts.rings !== false && !opts.inside) drawRings(ctx, view, w, h);
-    const names = opts.names === false ? 0 : drawLabels(ctx, view, w, h, opts);
+    // H13: the layers — areas, lines and the game's own drawings under the realm's names, the pins and their labels over
+    // them (the names keep out of the pins' boxes)
+    let plan = null;
+    const mini = !!opts.mini;
+    if (opts.layers !== false && layers.list().length) {
+      const p = you();
+      plan = planLayers(layers, view, w, h, { mini, you: p ? { x: p.x, z: p.z } : null, reserve: opts.keepOff, measure: measurePin, cap: opts.pinCap });
+      for (const L of layers.list()) if (L.draw && L.visible !== false && !(mini && L.mini === false)) { ctx.save(); L.draw(ctx, view, w, h, mini); ctx.restore(); }
+      drawUnder(ctx, plan, { mini });
+      drawRoute(ctx, view, w, h, mini);
+    }
+    const names = opts.names === false ? 0 : drawLabels(ctx, view, w, h, plan ? { ...opts, keepOff: [...(opts.keepOff || []), ...plan.boxes] } : opts);
+    if (plan) drawOver(ctx, plan, { mini, focus: opts.focus || null });
     if (opts.you !== false) drawYou(ctx, view, w, h, opts.youScale || 1);
-    return { missing, names };
+    return { missing, names, plan };
   }
+  // pin labels are measured once per text
+  const pinWidths = new Map();
+  function measurePin(t, f) { const k = f + '|' + t; let v = pinWidths.get(k); if (v === undefined) { mctx.font = f; if (hasSpacing) mctx.letterSpacing = '0px'; v = mctx.measureText(t).width; pinWidths.set(k, v); } return v; }
+  // ---- the marked route: a dashed line from you to a spot or a layer's item (it follows a moving one)
+  let route = null;
+  function routeAt() {
+    if (!route) return null;
+    if (route.layer) { const it = layers.items(route.layer).find(i => i.id === route.id); return it ? { x: it.x, z: it.z, label: it.label || '' } : null; }
+    return route;
+  }
+  function drawRoute(ctx, view, w, h, mini) {
+    const t = routeAt(), p = you(); if (!t || !p) return;
+    const [ax, ay] = toScreen(view, w, h, p.x, p.z), [bx, by] = toScreen(view, w, h, t.x, t.z);
+    ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash(mini ? [6, 5] : [10, 7]);
+    ctx.lineWidth = mini ? 3.5 : 5; ctx.strokeStyle = 'rgba(246, 239, 220, .9)'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.lineWidth = mini ? 1.8 : 2.6; ctx.strokeStyle = '#d9822b'; ctx.stroke(); ctx.restore();
+  }
+  // the route's end on the corner map's rim when it is off it (lessons 67: where it is, always)
+  layers.add({ id: '_route', chip: false, full: false, edge: true, order: -10, shape: 'flag', colour: '#d9822b', items: () => { const t = routeAt(); return t ? [{ id: 'route', x: t.x, z: t.z, label: t.label, noRoute: true }] : []; } });
 
   // ------------------------------------------------------------------ the full-screen map
   const el = document.createElement('div');
   el.className = 'rk-fullmap'; el.hidden = true;
   el.innerHTML = `<canvas aria-label="Map of the realm"></canvas>
     <div class="rk-fm-north" aria-hidden="true">N</div>
+    <div class="rk-fm-cross" aria-hidden="true" hidden></div>
     <div class="rk-fm-region" hidden></div>
+    <div class="rk-fm-game"></div>
     <div class="rk-fm-tools" role="toolbar" aria-label="Map">
-      <button type="button" data-fm="world">World</button><button type="button" data-fm="region">Region</button><button type="button" data-fm="me">Find me</button><button type="button" data-fm="overlay" hidden aria-pressed="false"></button>
-      <button type="button" data-fm="out" aria-label="Zoom out">−</button><button type="button" data-fm="in" aria-label="Zoom in">+</button><button type="button" data-fm="close" class="rk-fm-close" aria-label="Close the map">✕ Close</button>
+      <button type="button" data-fm="world">World</button><button type="button" data-fm="region">Region</button><button type="button" data-fm="me">Find me</button><button type="button" data-fm="layers" aria-expanded="false">Filters</button><button type="button" data-fm="overlay" hidden aria-pressed="false"></button>
+      <button type="button" data-fm="close" class="rk-fm-close" aria-label="Close the map">✕ Close</button>
     </div>
+    <div class="rk-fm-zoom" role="group" aria-label="Zoom"><button type="button" data-fm="in" aria-label="Zoom in">+</button><button type="button" data-fm="out" aria-label="Zoom out">−</button></div>
     <div class="rk-fm-scale" aria-hidden="true"><i></i><span></span></div>
-    <div class="rk-fm-card" hidden><div class="rk-fm-card-t"><b></b><span></span></div><div class="rk-fm-card-b">${travel ? '<button type="button" data-go="fly">Fly here</button><button type="button" data-go="walk">Walk here</button>' : ''}<button type="button" data-go="close" aria-label="Close">✕</button></div></div>`;
+    <div class="rk-fm-layers" hidden role="group" aria-label="Filters"></div>
+    <div class="rk-fm-card" hidden><div class="rk-fm-card-t"><b></b><span></span></div><ul class="rk-fm-card-l"></ul><div class="rk-fm-card-b"></div></div>
+    <div class="rk-fm-edit" hidden role="group" aria-label="Pin"></div>`;
   host.appendChild(el);
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
   const card = el.querySelector('.rk-fm-card'), regionChip = el.querySelector('.rk-fm-region');
   const scaleBar = el.querySelector('.rk-fm-scale'), tools = el.querySelector('.rk-fm-tools'), north = el.querySelector('.rk-fm-north');
+  const slot = el.querySelector('.rk-fm-game'), layersEl = el.querySelector('.rk-fm-layers'), editEl = el.querySelector('.rk-fm-edit'), cross = el.querySelector('.rk-fm-cross');
   const view = { x: S / 2, z: S / 2, mpp: 40 };
-  let open = false, dirty = true, cw = 0, ch = 0, dpr = 1, openT0 = 0, sharpPending = false, cardAt = null;
+  let open = false, dirty = true, cw = 0, ch = 0, dpr = 1, openT0 = 0, sharpPending = false, cardAt = null, cardItem = null, lastPlan = null, focusHit = null;
   const fitMpp = () => S * 1.08 / Math.min(cw || innerWidth, (ch || innerHeight) - (coarse ? 120 : 90));
   const MIN_MPP = 0.5;
   const fontScale = () => (cw < 520 ? 0.86 : 1);           // a phone: names a little smaller, so the lands' names fit
@@ -366,15 +442,27 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     view.mpp *= f; clampView();
     view.x = before[0] - (px - cw / 2) * view.mpp; view.z = before[1] - (py - ch / 2) * view.mpp; clampView(); dirty = true;
   }
+  /** The page's boxes over the map (CSS px in the map's box): names and pin labels keep out from under them. */
+  function uiBoxes() {
+    const er = el.getBoundingClientRect(), off = [[0, 0, cw, coarse || cw < 640 ? 60 : 58]];
+    for (const q of [tools, el.querySelector('.rk-fm-zoom'), scaleBar, north, regionChip, card, layersEl, editEl, ...slot.children]) { const b = q.getBoundingClientRect(); if (b.width && !q.hidden) off.push([b.left - er.left - 4, b.top - er.top - 4, b.right - er.left + 4, b.bottom - er.top + 4]); }
+    return off;
+  }
   function draw() {
     const t0 = performance.now();
     const wl = wishFor(view, cw, ch, dpr);
     want = wl.list.sort((a, b) => a.pri - b.pri);
     pump(pool.workers.length, true);
-    // names keep out from under the header bar, the tools and the scale (they would be cut)
-    const er = el.getBoundingClientRect(), off = [[0, 0, cw, coarse || cw < 640 ? 60 : 58]];
-    for (const q of [tools, scaleBar, north, regionChip, card]) { const b = q.getBoundingClientRect(); if (b.width) off.push([b.left - er.left - 4, b.top - er.top - 4, b.right - er.left + 4, b.bottom - er.top + 4]); }
-    const r = drawView(ctx, view, cw, ch, dpr, { scale: fontScale(), keepOff: off });
+    // the controller's crosshair: the pin under it is ringed (the same spot A opens: lessons 69)
+    const aim = padActive() && card.hidden && editEl.hidden && layersEl.hidden;
+    cross.hidden = !aim;
+    focusHit = aim && lastPlan ? hitTest(lastPlan, cw / 2, ch / 2, 18) : null;
+    const r = drawView(ctx, view, cw, ch, dpr, { scale: fontScale(), keepOff: uiBoxes(), focus: focusHit?.item || null });
+    lastPlan = r.plan;
+    // the crosshair moved onto (or off) a pin since the last picture: once more with the ring on the right one
+    let again = false;
+    if (aim && lastPlan) { const h2 = hitTest(lastPlan, cw / 2, ch / 2, 18); if ((h2?.item || null) !== (focusHit?.item || null)) { focusHit = h2; again = true; } }
+    stats.pinsDrawn = lastPlan ? lastPlan.pins.length : 0;
     // the scale bar: a round distance about 110 pixels long
     const m = 110 * view.mpp, p10 = 10 ** Math.floor(Math.log10(m)), nice = [1, 2, 5, 10].map(k => k * p10).filter(v => v <= m).pop() || p10;
     scaleBar.querySelector('i').style.width = (nice / view.mpp) + 'px';
@@ -383,8 +471,9 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     stats.drawMs = +ms.toFixed(1); stats.drawMax = Math.max(stats.drawMax, +ms.toFixed(1));
     if (!stats.openMs && openT0) stats.openMs = +(performance.now() - openT0).toFixed(1);
     if (sharpPending && !r.missing && !pending.size) { sharpPending = false; stats.sharpMs = Math.round(performance.now() - openT0); }
-    dirty = false;
+    dirty = again;
   }
+  let layerSig = -1;
   const api = {
     get isOpen() { return open; }, view,
     open(at = {}) {
@@ -396,9 +485,9 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       else if (p && (Math.abs(p.x - view.x) > cw * view.mpp * 0.45 || Math.abs(p.z - view.z) > ch * view.mpp * 0.45)) { view.x = p.x; view.z = p.z; }
       if (at.x !== undefined) { view.x = at.x; view.z = at.z; }
       if (at.mpp) view.mpp = at.mpp;
-      api.opened = true; clampView(); hideCard(); regionChip.hidden = true; draw();
+      api.opened = true; clampView(); hideCard(); closeEditor(); showFilters(false); padMode = false; setPadFocus(null); regionChip.hidden = true; draw();
     },
-    close() { open = false; el.hidden = true; hideCard(); want = []; mini.hidden = !miniOn; miniDirty = true; },
+    close() { open = false; el.hidden = true; hideCard(); closeEditor(); showFilters(false); padMode = false; setPadFocus(null); want = []; mini.hidden = !miniOn; miniDirty = true; },
     world() { view.mpp = fitMpp(); view.x = S / 2; view.z = S / 2; regionChip.hidden = true; dirty = true; sharpPending = true; openT0 = performance.now(); },
     /** Show this spot at this zoom (tools, other games): { x, z, mpp }. */
     go(v) { Object.assign(view, v); clampView(); regionChip.hidden = true; hideCard(); dirty = true; sharpPending = true; openT0 = performance.now(); stats.openMs = 0; stats.sharpMs = 0; },
@@ -417,7 +506,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       if (z1 - z0 > 2 * R) { const c = Math.max(z0 + R, Math.min(z1 - R, z)); z0 = c - R; z1 = c + R; }
       view.x = (x0 + x1) / 2; view.z = (z0 + z1) / 2;
       view.mpp = Math.max((x1 - x0) / (cw - 40), (z1 - z0) / (ch - (coarse ? 160 : 130))) * 1.05; clampView();
-      regionChip.hidden = false; regionChip.innerHTML = `<b>${land.name || land.about}</b><span>${land.about} · ${land.size} km²</span>`;
+      regionChip.hidden = false; regionChip.innerHTML = `<b>${esc(land.name || land.about)}</b><span>${esc(land.about)} · ${land.size} km²</span>`;
       dirty = true; sharpPending = true; openT0 = performance.now();
     },
     update(dt, inp) {
@@ -431,9 +520,30 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       readPad(dt);
       if (keyZoom) zoomAt(Math.pow(keyZoom > 0 ? 0.25 : 4, dt), cw / 2, ch / 2);
       ctlSync();
+      // a layer changed (a vehicle moved, a pin was added): drawn again, the open chips counted again
+      if (layers.version !== layerSig) { layerSig = layers.version; dirty = true; if (!layersEl.hidden) renderFilters(); }
       if (dirty) draw();
     },
     stats,
+    /** H13: an element inside the map's box for the game's own buttons (they hide under the card on phones). */
+    slot,
+    /** Where a spot is drawn now, in CSS pixels inside the map's box (the box the pins and taps share: lessons 69). */
+    screenOf: (x, z) => toScreen(view, cw, ch, x, z),
+    /** What a tap at (px, py) inside the map's box would open: { layer, item, kind } or null. */
+    hit: (px, py, slop = coarse ? 14 : 8) => (lastPlan ? hitTest(lastPlan, px, py, slop) : null),
+    get plan() { return lastPlan; },
+    get focusItem() { return focusHit?.item || null; },
+    /** Show a layer item's card (centred on it when asked). */
+    openItem(layerId, itemId, { centre = false } = {}) {
+      const L = layers.get(layerId), it = layers.items(layerId).find(i => i.id === itemId); if (!L || !it) return false;
+      if (centre) { view.x = it.x; view.z = it.z; clampView(); dirty = true; }
+      showItemCard(L, it); return true;
+    },
+    filters(on = layersEl.hidden) { showFilters(on); },
+    addPin(x = view.x, z = view.z) { openEditor(null, x, z); },
+    get cardOpen() { return !card.hidden; },
+    get editorOpen() { return !editEl.hidden; },
+    get filtersOpen() { return !layersEl.hidden; },
   };
   // (the camera follows the map's middle, so leaving with 1 flies from there)
   let ctlSync = () => {};
@@ -444,7 +554,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     for (const s of seeds) { if (!s.inside || s.sea) continue; const d = (s.x - x) ** 2 + (s.z - z) ** 2; if (d < bd) { bd = d; best = s; } }
     return best && realm.features.find(f => f.kind === 'land' && f.regions?.includes(best.id));
   }
-  // ---- tap: a card with the place and Fly here / Walk here; double tap walks there (as the panel's map)
+  // ---- tap: a pin's card, else a card with the place (and Fly here / Walk here); double tap walks there (the panel's map)
   function nameAt(x, z) {
     const { labels, markers } = labelsFor(view.mpp, fontScale());
     let best = null, bd = 26 * view.mpp;
@@ -452,29 +562,152 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     if (!best) for (const l of labels) { if (l.kind === 'land') continue; const d = Math.hypot(l.x - x, l.z - z); if (d < bd) { bd = d; best = realm.features.find(f => f.id === l.id); } }
     return best;
   }
-  function showCard(x, z) {
-    const f = nameAt(x, z), land = landAt(x, z), p = you();
-    const far = p ? Math.hypot(p.x - x, p.z - z) : 0;
-    card.querySelector('b').textContent = f?.name || land?.name || 'Here';
-    const h = Math.round(realm.heightAt(x, z, 8)), wet = realm.waterAt(x, z);
-    card.querySelector('span').textContent = [f ? f.about : land?.about, wet !== null && wet > realm.heightAt(x, z, 4) ? 'water' : `${Math.max(0, h)} m up`, far > 50 ? (far >= 1000 ? `${(far / 1000).toFixed(1)} km away` : `${Math.round(far)} m away`) : 'you are here'].filter(Boolean).join(' · ');
-    card.hidden = false; cardAt = [x, z]; dirty = true;
-    card.querySelector(travel ? '[data-go="fly"]' : '[data-go="close"]').focus({ preventScroll: true });
+  const away = (x, z) => { const p = you(), far = p ? Math.hypot(p.x - x, p.z - z) : 0; return far > 50 ? `${km(far)} away` : 'you are here'; };
+  function renderCard(title, sub, lines, buttons) {
+    card.querySelector('b').textContent = title;
+    card.querySelector('.rk-fm-card-t span').textContent = sub;
+    const ul = card.querySelector('.rk-fm-card-l');
+    ul.innerHTML = lines.map(t => `<li>${esc(t)}</li>`).join(''); ul.hidden = !lines.length;
+    card.querySelector('.rk-fm-card-b').innerHTML = [...buttons, { go: 'close', label: '✕', aria: 'Close' }].map(b =>
+      `<button type="button" data-go="${esc(b.go)}"${b.primary ? ' class="rk-primary"' : ''}${b.aria ? ` aria-label="${esc(b.aria)}"` : ''}${b.pressed !== undefined ? ` aria-pressed="${b.pressed}"` : ''}${b.disabled ? ' disabled' : ''}>${esc(b.label)}</button>`).join('');
+    card.hidden = false; el.classList.add('rk-fm-busy'); dirty = true;
+    if (padActive()) { const f = card.querySelector('.rk-fm-card-b button:not([disabled])'); setPadFocus(f); }
+    else card.querySelector(`.rk-fm-card-b button${travel && cardItem === null ? '[data-go="fly"]' : ':not([disabled])'}`)?.focus({ preventScroll: true });
   }
-  function hideCard() { card.hidden = true; cardAt = null; }
-  card.addEventListener('click', e => {
-    const b = e.target.closest('[data-go]'); if (!b) return;
-    const go = b.dataset.go, at = cardAt; hideCard(); dirty = true;
-    if (go !== 'close' && at) onGo(go, at[0], at[1]);
-  });
-  el.querySelector('.rk-fm-tools').addEventListener('click', e => {
+  function showCard(x, z) {
+    const f = nameAt(x, z), land = landAt(x, z);
+    cardAt = [x, z]; cardItem = null;
+    const h = Math.round(realm.heightAt(x, z, 8)), wet = realm.waterAt(x, z);
+    const sub = [f ? f.about : land?.about, wet !== null && wet > realm.heightAt(x, z, 4) ? 'water' : `${Math.max(0, h)} m up`, away(x, z)].filter(Boolean).join(' · ');
+    const btns = travel ? [{ go: 'fly', label: 'Fly here' }, { go: 'walk', label: 'Walk here', primary: true }] : [];
+    if (pinsOn) btns.push(pins.list.length >= pins.max ? { go: 'pin', label: `Pins full (${pins.max})`, disabled: true } : { go: 'pin', label: 'Add pin', primary: !travel });
+    if (!route || route.layer || route.x !== x) btns.push({ go: 'route', label: 'Mark route' });
+    renderCard(f?.name || land?.name || 'Here', sub, [], btns);
+  }
+  const routed = ci => !!route && route.layer === ci.layer.id && route.id === ci.item.id;
+  function showItemCard(L, it) {
+    cardItem = { layer: L, item: it }; cardAt = [it.x, it.z];
+    const c = it.card || {};
+    const title = c.title || it.label || L.label;
+    const sub = [c.title || it.label ? (it.kindLabel || L.label) : '', away(it.x, it.z)].filter(Boolean).join(' · ');
+    const lines = c.lines || (it.sub ? [it.sub] : []);
+    const btns = (c.actions || []).map(a => ({ go: 'act:' + a.id, label: a.label, primary: a.primary, disabled: a.disabled }));
+    if (L.id === 'pins') { for (const a of pinOpts.actions?.(it) || []) btns.push({ go: 'act:' + a.id, label: a.label, primary: a.primary }); btns.push({ go: 'edit', label: 'Edit' }, { go: 'remove', label: 'Remove' }); }
+    if (!it.noRoute) btns.push({ go: 'route', label: routed(cardItem) ? 'Route marked' : 'Mark route', pressed: routed(cardItem) });
+    renderCard(title, sub, lines, btns);
+  }
+  function hideCard() { card.hidden = true; cardAt = null; cardItem = null; syncBusy(); }
+  function syncBusy() { el.classList.toggle('rk-fm-busy', !card.hidden || !editEl.hidden || !layersEl.hidden); }
+  function cardAtCentre() {
+    const h = lastPlan ? hitTest(lastPlan, cw / 2, ch / 2, 18) : null;
+    if (h) showItemCard(h.layer, h.item); else showCard(view.x, view.z);
+  }
+  function cardPress(go) {
+    const at = cardAt, ci = cardItem; dirty = true; miniDirty = true;
+    if (go === 'close') { hideCard(); return; }
+    if (go === 'fly' || go === 'walk') { hideCard(); if (at) onGo(go, at[0], at[1]); return; }
+    if (go === 'pin') { hideCard(); if (at) openEditor(null, at[0], at[1]); return; }
+    if (go === 'route') {
+      if (ci) { setRoute(routed(ci) ? null : { layer: ci.layer.id, id: ci.item.id }); showItemCard(ci.layer, ci.item); }
+      else if (at) { setRoute({ x: at[0], z: at[1], label: card.querySelector('b').textContent }); hideCard(); }
+      return;
+    }
+    if (!ci) return;
+    if (go === 'edit') { hideCard(); openEditor(ci.item); return; }
+    if (go === 'remove') { if (routed(ci)) setRoute(null); pins.remove(ci.item.id); pinsChanged(); hideCard(); return; }
+    if (go.startsWith('act:')) {
+      const id = go.slice(4);
+      const r = ci.layer.id === 'pins' ? pinOpts.onAction?.(id, ci.item) : ci.layer.onAction?.(id, ci.item, ci.layer);
+      if (r === 'keep') { const fresh = layers.items(ci.layer.id).find(i => i.id === ci.item.id); if (fresh) showItemCard(ci.layer, fresh); } else hideCard();
+    }
+  }
+  card.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) cardPress(b.dataset.go); });
+  const onTool = e => {
     const b = e.target.closest('[data-fm]'); if (!b) return; b.blur();
     const k = b.dataset.fm;
     if (k === 'close') { onClose(); dirty = true; return; }   // owner 12-11: a click / tap way out (Esc and B were the only ones)
+    if (k === 'layers') { showFilters(layersEl.hidden); return; }
     if (k === 'overlay') { overlay.on = !overlay.on; b.classList.toggle('on', overlay.on); b.setAttribute('aria-pressed', overlay.on); dirty = true; miniDirty = true; return; }
     if (k === 'world') api.world(); else if (k === 'region') api.region(); else if (k === 'me') api.me();
     else zoomAt(k === 'in' ? 0.5 : 2, cw / 2, ch / 2);
+  };
+  tools.addEventListener('click', onTool); el.querySelector('.rk-fm-zoom').addEventListener('click', onTool);
+
+  // ---- H13: the filter chips (one per layer, with its count; grouped)
+  function renderFilters() {
+    const chips = layers.chips(); const groups = [];
+    for (const c of chips) { const g = groups.find(x => x.name === c.group); if (g) g.list.push(c); else groups.push({ name: c.group, list: [c] }); }
+    const fmtCount = n => (typeof n === 'number' ? (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(Math.round(n))) : String(n));
+    const focusId = padFocus?.dataset?.layer || padFocus?.dataset?.lf || null;
+    layersEl.innerHTML = `<div class="rk-fm-layers-h"><b>Show on the map</b><span><button type="button" data-lf="all">All</button><button type="button" data-lf="none">None</button><button type="button" data-lf="done" class="rk-primary">Done</button></span></div>
+      <div class="rk-fm-layers-s">${groups.map(g => `<div class="rk-fm-layers-g">${g.name ? `<h4>${esc(g.name)}</h4>` : ''}<div class="rk-fm-chips">${g.list.map(c =>
+        `<button type="button" class="rk-chip${c.visible ? ' on' : ''}" data-layer="${esc(c.id)}" aria-pressed="${c.visible}">${shapeSvg(c.shape, c.colour, 18)}<span>${esc(c.label)}</span><b>${esc(fmtCount(c.count))}</b></button>`).join('')}</div></div>`).join('')}</div>`;
+    if (focusId) setPadFocus(layersEl.querySelector(`[data-layer="${focusId}"], [data-lf="${focusId}"]`));
+  }
+  function showFilters(on) {
+    if (on) { hideCard(); closeEditor(); renderFilters(); }
+    layersEl.hidden = !on; syncBusy();
+    const b = tools.querySelector('[data-fm="layers"]'); b.classList.toggle('on', on); b.setAttribute('aria-expanded', on);
+    if (on && padActive()) setPadFocus(layersEl.querySelector('.rk-chip'));
+    dirty = true;
+  }
+  layersEl.addEventListener('click', e => {
+    const c = e.target.closest('[data-layer]'), f = e.target.closest('[data-lf]');
+    if (c) { layers.toggle(c.dataset.layer); renderFilters(); dirty = true; miniDirty = true; }
+    else if (f) {
+      if (f.dataset.lf === 'done') { showFilters(false); return; }
+      for (const ch2 of layers.chips()) layers.show(ch2.id, f.dataset.lf === 'all');
+      renderFilters(); dirty = true; miniDirty = true;
+    }
   });
+  layers.onChange(() => { dirty = true; miniDirty = true; });
+
+  // ---- H13: the player's own pins and their editor (inside the map's box)
+  const pins = createPins();
+  let pinsOn = false, pinOpts = {};
+  const pinLayerItems = () => pins.list.map(p => ({ id: p.id, x: p.x, z: p.z, label: p.label, shape: p.shape, colour: PIN_COLOURS[p.color], always: true, edge: false, kindLabel: 'Your pin', card: { lines: [`${PIN_COLOUR_NAMES[p.color]} ${PIN_SHAPE_NAMES[p.shape].toLowerCase()}`] } }));
+  function pinsChanged() { layers.version++; dirty = true; miniDirty = true; pinOpts.onChange?.(pins.list.map(p => ({ ...p }))); }
+  let edit = null;
+  function openEditor(pin, x, z) {
+    if (!pinsOn) return;
+    if (!pin && pins.list.length >= pins.max) return;
+    hideCard(); showFilters(false);
+    edit = pin ? { id: pin.id, x: pin.x, z: pin.z, label: pin.label, shape: pin.shape, color: PIN_COLOURS.indexOf(pin.colour) } : { id: null, x, z, label: '', shape: edit?.lastShape || 'flag', color: edit?.lastColor ?? 0 };
+    renderEditor(); editEl.hidden = false; syncBusy(); dirty = true;
+    if (padActive()) setPadFocus(editEl.querySelector('[data-pe="save"]')); else if (!coarse) editEl.querySelector('input').focus({ preventScroll: true });
+  }
+  function renderEditor() {
+    const e = edit, col = PIN_COLOURS[e.color] || PIN_COLOURS[0];
+    const focusKey = padFocus ? ['pe', 'shape', 'color'].map(k => padFocus.dataset[k] !== undefined ? `[data-${k}="${padFocus.dataset[k]}"]` : '').join('') : '';
+    const val = editEl.querySelector('input')?.value;
+    editEl.innerHTML = `<div class="rk-fm-edit-h"><b>${e.id ? 'Edit pin' : 'New pin'}</b><span>${e.id ? '' : `${pins.list.length + 1} of ${pins.max}`}</span></div>
+      <label class="rk-fm-edit-name"><span>Name</span><input type="text" maxlength="${pins.labelMax}" placeholder="Pin ${pins.list.length + 1}" value="${esc(val ?? e.label)}" enterkeyhint="done"></label>
+      <div class="rk-fm-edit-row" role="group" aria-label="Shape">${PIN_SHAPES.map(s => `<button type="button" data-shape="${s}" aria-label="${PIN_SHAPE_NAMES[s]}" aria-pressed="${s === e.shape}">${shapeSvg(s, col, 22)}</button>`).join('')}</div>
+      <div class="rk-fm-edit-row" role="group" aria-label="Colour">${PIN_COLOURS.map((c, i) => `<button type="button" data-color="${i}" aria-label="${PIN_COLOUR_NAMES[i]}" aria-pressed="${i === e.color}">${shapeSvg(e.shape, c, 22)}</button>`).join('')}</div>
+      <div class="rk-fm-edit-b"><button type="button" data-pe="save" class="rk-primary">${e.id ? 'Save' : 'Add pin'}</button><button type="button" data-pe="cancel">Cancel</button></div>`;
+    if (focusKey) setPadFocus(editEl.querySelector(focusKey));
+  }
+  function closeEditor() { if (editEl.hidden) return; editEl.hidden = true; syncBusy(); dirty = true; }
+  function saveEditor() {
+    const e = edit, label = editEl.querySelector('input').value;
+    const p = { x: e.x, z: e.z, label, shape: e.shape, color: e.color };
+    const done = e.id ? pins.edit(e.id, p) : pins.add(p);
+    edit = { lastShape: e.shape, lastColor: e.color };
+    closeEditor();
+    if (done) pinsChanged();
+  }
+  editEl.addEventListener('click', ev => {
+    const s = ev.target.closest('[data-shape]'), c = ev.target.closest('[data-color]'), b = ev.target.closest('[data-pe]');
+    if (s) { edit.shape = s.dataset.shape; renderEditor(); }
+    else if (c) { edit.color = +c.dataset.color; renderEditor(); }
+    else if (b) { if (b.dataset.pe === 'save') saveEditor(); else closeEditor(); }
+  });
+  editEl.addEventListener('keydown', ev => {
+    if (ev.target.tagName !== 'INPUT') return;
+    ev.stopPropagation();
+    if (ev.key === 'Enter') { ev.preventDefault(); saveEditor(); } else if (ev.key === 'Escape') { ev.preventDefault(); closeEditor(); }
+  });
+
   // ---- pointers: drag pans, two fingers pinch, the wheel zooms at the pointer
   const ptr = new Map(); let downAt = null, moved = 0, lastTap = 0, pinch0 = null;
   cv.addEventListener('pointerdown', e => {
@@ -499,40 +732,84 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     ptr.delete(e.pointerId); if (ptr.size < 2) pinch0 = null;
     if (ptr.size || !downAt) return;
     if (moved < 8 && performance.now() - downAt[2] < 500) {
-      const r = el.getBoundingClientRect(), x = view.x + (e.clientX - r.left - cw / 2) * view.mpp, z = view.z + (e.clientY - r.top - ch / 2) * view.mpp;
+      const r = el.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, x = view.x + (px - cw / 2) * view.mpp, z = view.z + (py - ch / 2) * view.mpp;
       const now = performance.now();
-      if (travel && now - lastTap < 350 && x > 0 && z > 0 && x < S && z < S) { hideCard(); onGo('walk', x, z); lastTap = 0; }
+      const h = lastPlan ? hitTest(lastPlan, px, py, e.pointerType === 'touch' || coarse ? 14 : 8) : null;
+      if (!editEl.hidden) closeEditor();
+      if (!layersEl.hidden) showFilters(false);
+      if (h) { showItemCard(h.layer, h.item); lastTap = 0; }
+      else if (travel && now - lastTap < 350 && x > 0 && z > 0 && x < S && z < S) { hideCard(); onGo('walk', x, z); lastTap = 0; }
       else { if (x > 0 && z > 0 && x < S && z < S) showCard(x, z); else hideCard(); lastTap = now; }
     }
     downAt = null;
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); pinch0 = null; downAt = null; });
   cv.addEventListener('wheel', e => { e.preventDefault(); const r = el.getBoundingClientRect(); zoomAt(Math.pow(1.0018, Math.max(-300, Math.min(300, e.deltaY))), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-  // ---- keys while open: + / − (or E / Q) zoom, Enter shows the card for the middle, Esc closes the card, then the map
+  /** Back one step: the pin editor, then the filters, then the card, then the controller's button row, then the map. */
+  function backOne() {
+    dirty = true;
+    if (!editEl.hidden) { closeEditor(); return; }
+    if (!layersEl.hidden) { showFilters(false); return; }
+    if (!card.hidden) { hideCard(); setPadFocus(null); return; }
+    if (padMode) { padMode = false; setPadFocus(null); return; }
+    onClose();
+  }
+  // ---- keys while open: + / − (or E / Q) zoom, Enter shows the card for the middle, Esc steps back (then closes the map)
   let keyZoom = 0;
   addEventListener('keydown', e => {
     if (!open || /INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '')) return;
     if (e.code === 'Equal' || e.code === 'NumpadAdd' || e.code === 'KeyE') keyZoom = 1;
     else if (e.code === 'Minus' || e.code === 'NumpadSubtract' || e.code === 'KeyQ') keyZoom = -1;
-    else if (e.code === 'Enter' && card.hidden) { showCard(view.x, view.z); e.preventDefault(); }
-    else if (e.code === 'Escape') { if (!card.hidden) hideCard(); else onClose(); dirty = true; }
+    else if (e.code === 'Enter' && card.hidden && editEl.hidden && layersEl.hidden && !(document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON')) { cardAtCentre(); e.preventDefault(); }
+    else if (e.code === 'Escape') backOne();
   });
   addEventListener('keyup', e => { if (['Equal', 'NumpadAdd', 'KeyE', 'Minus', 'NumpadSubtract', 'KeyQ'].includes(e.code)) keyZoom = 0; });
-  // ---- controller: A the card for the middle (then A presses the lit button, left / right picks), B back, LB / RB zoom
-  let padPrev = [], padUsed = 0;
+  // ---- controller: A the card for what is under the crosshair (a pin first, else the place), X adds a pin there, Y the
+  // filters, the d-pad walks the buttons of whatever is open (or the map's own buttons: the tools, the game's), A presses,
+  // B steps back (then closes the map), LB / RB zoom
+  let padPrev = [], padUsed = 0, padMode = false, padFocus = null;
   const padActive = () => performance.now() - padUsed < 4000;
+  const shown = b => !b.disabled && b.getClientRects().length > 0 && !b.closest('[hidden]');
+  const focusables = scope => [...scope.querySelectorAll('button, input')].filter(shown);
+  function setPadFocus(b) {
+    padFocus?.classList.remove('rk-pad-focus');
+    padFocus = b || null;
+    if (padFocus) { padFocus.classList.add('rk-pad-focus'); padFocus.focus({ preventScroll: true }); padFocus.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
+  }
+  function padMove(scope, dx, dy) {
+    const all = focusables(scope); if (!all.length) return;
+    if (!padFocus || !all.includes(padFocus)) { setPadFocus(all[0]); return; }
+    // left / right: the next or previous button in reading order (chips wrap, rows differ in length); up / down: the
+    // nearest one that way on screen
+    if (dx) { const k = all.indexOf(padFocus) + dx; if (k >= 0 && k < all.length) setPadFocus(all[k]); return; }
+    const r0 = padFocus.getBoundingClientRect(), c0 = [r0.left + r0.width / 2, r0.top + r0.height / 2];
+    let best = null, bs = Infinity;
+    for (const b of all) {
+      if (b === padFocus) continue;
+      const r = b.getBoundingClientRect(), vx = r.left + r.width / 2 - c0[0], vy = r.top + r.height / 2 - c0[1];
+      const along = vx * dx + vy * dy, across = Math.abs(vx * dy - vy * dx);
+      if (along <= 2) continue;
+      const s = along + across * 2.2; if (s < bs) { bs = s; best = b; }
+    }
+    if (best) setPadFocus(best);
+  }
   function readPad(dt) {
     const p = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; if (!p) return;
     const b = k => !!p.buttons[k]?.pressed, edge = k => b(k) && !padPrev[k];
-    if (p.buttons.some(x => x.pressed) || p.axes.some(a => Math.abs(a) > 0.3)) padUsed = performance.now();
-    if (!card.hidden) {
-      const btns = [...card.querySelectorAll('button')], cur = btns.indexOf(document.activeElement);
-      if (edge(15) || edge(14)) btns[(Math.max(0, cur) + (edge(15) ? 1 : btns.length - 1)) % btns.length].focus({ preventScroll: true });
-      if (edge(0)) (btns[cur] || btns[0]).click();
-      if (edge(1)) hideCard();
+    if (p.buttons.some(x => x.pressed) || p.axes.some(a => Math.abs(a) > 0.3)) { if (!padActive()) dirty = true; padUsed = performance.now(); }
+    const scope = !editEl.hidden ? editEl : !layersEl.hidden ? layersEl : !card.hidden ? card : padMode ? el : null;
+    const dir = edge(12) ? [0, -1] : edge(13) ? [0, 1] : edge(14) ? [-1, 0] : edge(15) ? [1, 0] : null;
+    if (scope) {
+      if (dir) padMove(scope, dir[0], dir[1]);
+      if (edge(0)) { const t = padFocus && scope.contains(padFocus) && shown(padFocus) ? padFocus : focusables(scope)[0]; if (t) { if (t.tagName === 'INPUT') t.focus(); else t.click(); } }
+      if (edge(1)) backOne();
+      if (edge(3) && scope === layersEl) showFilters(false);
     } else {
-      if (edge(0)) showCard(view.x, view.z);
-      if (edge(1)) onClose();
+      if (edge(0)) cardAtCentre();
+      if (edge(2) && pinsOn) openEditor(null, view.x, view.z);
+      if (edge(3)) showFilters(true);
+      if (dir) { padMode = true; padMove(el, dir[0], dir[1]); }
+      if (edge(1)) backOne();
     }
     if (b(4)) zoomAt(Math.pow(4, dt), cw / 2, ch / 2);
     if (b(5)) zoomAt(Math.pow(0.25, dt), cw / 2, ch / 2);
@@ -546,7 +823,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   mini.innerHTML = '<canvas></canvas><span class="rk-mini-n" aria-hidden="true">N</span>';
   host.appendChild(mini);
   const mcv = mini.querySelector('canvas'), mc = mcv.getContext('2d');
-  let miniOn = true, miniDirty = true, miniView = { x: 0, z: 0, mpp: 8 }, miniLast = '', miniFrame = 0;
+  let miniOn = true, miniDirty = true, miniView = { x: 0, z: 0, mpp: 8 }, miniLast = '', miniFrame = 0, miniSig = -1, miniT = 0;
   mini.addEventListener('click', () => onGo('map'));
   const miniApi = {
     get on() { return miniOn; },
@@ -561,19 +838,57 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       // walking: ~1.2 km across; driving a little more; flying grows with the height above the ground
       const mpp = mode === 'walk' ? 8 : mode === 'drive' ? 12 : Math.max(10, Math.min(90, alt / 30));
       const k = `${Math.round(p.x / mpp)},${Math.round(p.z / mpp)},${Math.round(p.yaw * 20)},${mpp.toFixed(1)}`;
-      if (k === miniLast && !miniDirty) return;
-      miniLast = k; miniDirty = false;
+      // H13: the layers move too (vehicles, a scanner's rings): drawn again when they changed or every half second
+      const now = performance.now(), live = layers.version !== miniSig || now - miniT > 500;
+      if (k === miniLast && !miniDirty && !live) return;
+      miniLast = k; miniDirty = false; miniSig = layers.version; miniT = now;
       miniView = { x: p.x, z: p.z, mpp };
       const wl = wishFor(miniView, w, w, d, 1000);
       want = wl.list.sort((a, b) => a.pri - b.pri);
       pump(2, true);                  // ahead of trees and grass (a piece at a time: the ground still comes first)
-      drawView(mc, miniView, w, w, d, { cap: 3, scale: 0.78, inside: true, keepOff: [[w / 2 - 14, 0, w / 2 + 14, 20]], youScale: 0.9 });
+      const r = drawView(mc, miniView, w, w, d, { cap: 3, scale: 0.78, inside: true, mini: true, keepOff: [[w / 2 - 14, 0, w / 2 + 14, 20]], youScale: 0.9 });
+      stats.miniPins = r.plan ? r.plan.pins.length : 0;
+      miniApi.plan = r.plan;
     },
     el: mini,
+    plan: null,
+    get view() { return miniView; },
   };
+
+  // ------------------------------------------------------------------ H13: the layers and pins on the outside
+  layers.refresh = () => { layers.version++; dirty = true; miniDirty = true; };
+  const pinsApi = {
+    /** Turn on the player's own pins: list (saved by the game), onChange(list) after every add / edit / remove,
+     *  actions(pin) → [{ id, label }] more buttons on a pin's card, onAction(id, pin); max (60), labelMax (24). */
+    enable(o = {}) {
+      pinOpts = o; pinsOn = true;
+      if (o.max) pins.max = o.max; if (o.labelMax) pins.labelMax = o.labelMax;
+      pins.set(o.list || []);
+      if (!layers.has('pins')) layers.add({ id: 'pins', label: o.label || 'Your pins', colour: PIN_COLOURS[0], shape: 'flag', group: o.group || '', order: o.order ?? -5, items: pinLayerItems, edge: false, miniRange: Infinity });
+      layers.refresh();
+    },
+    get on() { return pinsOn; },
+    get list() { return pins.list.map(p => ({ ...p })); },
+    /** Replace the list (a save loaded, a co-op room's pins): no onChange. */
+    set(list) { pins.set(list); layers.refresh(); },
+    add(p) { const c = pins.add(p); if (c) pinsChanged(); return c; },
+    edit(id, p) { const c = pins.edit(id, p); if (c) pinsChanged(); return c; },
+    remove(id) { const ok = pins.remove(id); if (ok) pinsChanged(); return ok; },
+    get max() { return pins.max; },
+  };
+  function setRoute(t) {
+    route = t && (t.layer || (Number.isFinite(t.x) && Number.isFinite(t.z))) ? { ...t } : null;
+    layers.refresh(); routeListeners.forEach(f => f(route));
+  }
+  const routeListeners = new Set();
 
   return {
     full: api, mini: miniApi, stats, items,
+    layers, pins: pinsApi,
+    /** H13: a dashed line from you to a spot ({ x, z, label }) or a layer's item ({ layer, id }: it follows it); null clears. */
+    setRoute,
+    get route() { return route ? { ...route } : null; },
+    onRoute(fn) { routeListeners.add(fn); return () => routeListeners.delete(fn); },
     /** W3 / S3: the towns' house footprints (js/towns3d.js stand-ins) drawn from above close in. */
     setHouses(list) { houses = list; dirty = true; miniDirty = true; },
     /** W5: a layer over the land (fn(ctx, view, w, h)), switched by a button on the full map. */

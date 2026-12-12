@@ -455,6 +455,28 @@ towns.shapes(list => maps.setHouses(list));
 // W5: the weather as a map layer (a button on the full map; ?wxmap=1 opens with it on)
 maps.setOverlay((ctx, v, w, h) => weather.mapLayer(ctx, v, w, h), 'Weather');
 if (params.get('wxmap') === '1') maps.overlayOn = true;
+// H13: map layers on the review page — the realm's own places as filterable pins (towns, summits and passes, waterfalls,
+// lakes as areas), your own pins (kept in this browser per seed), the filters (chips with counts) and the built-in roads
+// by surface. A game registers its own the same way (README "Map layers (H13)").
+{
+  const F = realm.features, kept = a => a.filter(Boolean);
+  const named = new Map((maps.items || []).map(i => [i.id, i.text]));
+  const nameOf = f => f.name || named.get(f.id) || f.about || f.kind;
+  maps.layers.add({ id: 'towns', label: 'Towns', colour: '#c4693e', shape: 'hex', group: 'Places', items: kept((realm.net?.towns || []).map(t => {
+    const f = F.find(q => q.kind === 'town' && Math.hypot(q.x - t.x, q.z - t.z) < 300);
+    // (the realm names its own places: a pin's name is on its card, not a second label beside the realm's — towns, heights, falls)
+    return { id: t.id, x: t.x, z: t.z, card: { title: (f && nameOf(f)) || t.about || 'Town', lines: [t.about, `About ${Math.round(t.R)} m across`].filter(Boolean) } };
+  })) });
+  maps.layers.add({ id: 'heights', label: 'Summits and passes', colour: '#ece6d6', shape: 'triangle', group: 'Places', labelMpp: 30, items: F.filter(f => f.kind === 'summit' || f.kind === 'pass' || f.kind === 'volcano').map(f => ({ id: f.id, x: f.x, z: f.z, card: { title: nameOf(f), lines: [f.about, `${Math.round(f.y || 0)} m up`].filter(Boolean) } })) });
+  maps.layers.add({ id: 'falls', label: 'Waterfalls', colour: '#4f86d8', shape: 'drop', group: 'Places', items: F.filter(f => f.kind === 'waterfall').map(f => ({ id: f.id, x: f.x, z: f.z, card: { title: nameOf(f), lines: [f.about].filter(Boolean) } })) });
+  maps.layers.add({ id: 'lakes', label: 'Lakes', colour: '#3fb5a8', shape: 'area', group: 'Places', mini: false, items: F.filter(f => f.kind === 'lake').map(f => ({ id: f.id, x: f.x, z: f.z, area: Math.max(60, Math.sqrt((f.size || 1) * 1e4 / Math.PI)), label: nameOf(f), card: { lines: [f.about].filter(Boolean) } })) });
+  const pinKey = `pins.${realm.seed ?? params.get('seed') ?? 1}`;
+  let saved = []; try { saved = JSON.parse(store.get(pinKey, '[]')) || []; } catch { saved = []; }
+  maps.pins.enable({ list: saved, onChange: list => store.set(pinKey, JSON.stringify(list)) });
+  let off = []; try { off = JSON.parse(store.get('mapHidden', '[]')) || []; } catch { off = []; }
+  maps.layers.setHidden(off);
+  maps.layers.onChange(h => store.set('mapHidden', JSON.stringify(h)));
+}
 if (params.get('view') === 'top') setView('top');
 // H4: the edits layer — every edit rebuilds the ground, trees, grass, rocks, map pieces and Drive Kit's patch over it
 const editLayer = attachEditLayer({ realm, pool, ground, trees, detail, maps, treeEdits: edits, drive: () => drive, lag, initial: false });
@@ -674,8 +696,7 @@ const reporter = createReporter({
 });
 // the canvas keeps no picture between frames: draw one and take it straight away
 reporter.screenshot = () => { try { renderer.render(scene, camera); let s = canvas.toDataURL('image/jpeg', 0.5); if (s.length > 400000) s = canvas.toDataURL('image/jpeg', 0.3); return s.length <= 400000 ? s : null; } catch { return null; } };
-// Reports that could not go last time (e.g. LAN pages before 2026-12-11 posted to a local API that no longer runs) go now.
-if (reporter.pending().length) setTimeout(() => reporter.send().catch(() => {}), 4000);
+// (Reports still waiting from an earlier visit go by themselves: UI Kit's reporter flushes them on start.)
 function openMenu() {
   windows.open({
     id: 'menu', title: 'Realm Kit', size: 'narrow', cls: 'rk-menu',

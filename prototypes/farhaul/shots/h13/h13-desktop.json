@@ -1,0 +1,173 @@
+{
+ "pass": 27,
+ "of": 27,
+ "results": [
+  {
+   "name": "layers filled: nodes found, a jeep, a sack",
+   "ok": true,
+   "detail": "{\"found\":14,\"vehicles\":1,\"sacks\":1}"
+  },
+  {
+   "name": "the corner map shows pins (lessons 67)",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "name": "the map opens (M)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "filter chips with counts for every layer",
+   "ok": true,
+   "detail": "Home 1 · Players 1 · Your vehicles 1 · Your sacks 1 · Your pins 0 · Towns 4 · Outposts 1 · Routes 1 · Bosses 1 · Creature areas 5 · Lumite 0 · Iron 3 · Oil 2 · Stone 7 · Springs 2 · Rock piles 336 · Paved roads 0 m · Gravel roads 0 m · Dirt roads 16.0 km · Trails 35.8 km"
+  },
+  {
+   "name": "Go home sits clear of the tools and the scale",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a tap on a pin's drawn centre opens that pin's card at every window size (lessons 69)",
+   "ok": true,
+   "detail": "3/3"
+  },
+  {
+   "name": "the boss pin's card",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Filters opens the chips",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every chip hides and shows its layer",
+   "ok": true,
+   "detail": "all"
+  },
+  {
+   "name": "the pin goes into the save (the sim has it)",
+   "ok": true,
+   "detail": "[{\"id\":\"pin1\",\"x\":2677.1,\"z\":3910.3,\"shape\":\"star\",\"color\":4,\"label\":\"Iron camp\"}]"
+  },
+  {
+   "name": "Mark route on the pin",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad Y opens the filters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad d-pad walks the chips, A toggles one",
+   "ok": true,
+   "detail": "vehicles true → false"
+  },
+  {
+   "name": "pad B closes the filters (the map stays)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad: the crosshair rings the pin under it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad A opens the card of the pin under the crosshair",
+   "ok": true,
+   "detail": "The Landing / The Landing"
+  },
+  {
+   "name": "pad X opens a new pin's editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad B closes the editor (the map stays)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad d-pad reaches Go home inside the map",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map closes with pad B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map closes with ✕ Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "M opens the map",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map closes with M",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map closes with Esc",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after Save → reload → Continue: the pin and the filter are back",
+   "ok": true,
+   "detail": "{\"pins\":[{\"id\":\"pin1\",\"x\":2677.1,\"z\":3910.3,\"shape\":\"star\",\"color\":4,\"label\":\"Iron camp\"}],\"hidden\":[\"spawns\"]}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "numbers": {
+  "filled": {
+   "found": 14,
+   "vehicles": 1,
+   "sacks": 1
+  },
+  "miniPins": 8,
+  "chips": [
+   "Home 1",
+   "Players 1",
+   "Your vehicles 1",
+   "Your sacks 1",
+   "Your pins 0",
+   "Towns 4",
+   "Outposts 1",
+   "Routes 1",
+   "Bosses 1",
+   "Creature areas 5",
+   "Lumite 0",
+   "Iron 3",
+   "Oil 2",
+   "Stone 7",
+   "Springs 2",
+   "Rock piles 336",
+   "Paved roads 0 m",
+   "Gravel roads 0 m",
+   "Dirt roads 16.0 km",
+   "Trails 35.8 km"
+  ],
+  "pinsDrawn": 60
+ },
+ "errors": []
+}

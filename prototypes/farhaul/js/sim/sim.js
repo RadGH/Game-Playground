@@ -51,6 +51,7 @@
 //   H11 levels (levels.js): learnBlueprint { node } · respec { town, service } (at the survey office) · grantXp { n } (debug).
 //   H12 nodes (nodes.js): mineNode { node } · fillStart { node? | water: true, at } · fillStop {} · scan { filter?, rain? } ·
 //   scannerBuy { town, service, tier } · setNodes { nodes } (debug); vehicle scanner masts pulse on their own (advance).
+//   H13 map (map.js): pinsSet { pins } (the player's own pins, cleaned: 60 at most) · mapFilters { hidden } (chips turned off).
 //   XP is given after every command for what its events report (levels.js awardXp: gathering, hand-ins, crafting,
 //   machines, building past your high-water mark, vehicles built, towns' tier-ups); levelUp events follow.
 import { newWorld as makeWorld, newPlayer } from './world.js';
@@ -68,9 +69,11 @@ import { vehicleHandlers, advanceVehicles } from './vehicles.js';
 import { townHandlers, advanceTowns, ensureTowns } from './towns.js';
 import { levelHandlers, awardXp, ensureLevels } from './levels.js';
 import { nodeHandlers, advanceNodes } from './nodes.js';
+import { mapHandlers } from './map.js';
 
 const BELT = ['axe', 'pick', 'scanner', 'builder', 'repair'];
 const ALWAYS = new Set(['join', 'tick']);           // commands that work without a living player
+const WHILE_DOWN = new Set(['pinsSet', 'mapFilters']); // H13: the map works while knocked out
 
 /** data = { items, tuning, recipes, towns, pieces (buildkit/data/pieces.json) }; opts.ground = a ground source the sim
  *  trusts ({ heightAt, waterAt }: the co-op server's realm, the tests'); without one, build commands carry a height patch. */
@@ -253,6 +256,8 @@ export function createSim(data, { ground = null } = {}) {
   for (const [k, f] of Object.entries(levelHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
   // H12: nodes and the scanner (nodes.js)
   for (const [k, f] of Object.entries(nodeHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
+  // H13: the map's pins and filters (map.js)
+  for (const [k, f] of Object.entries(mapHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
 
   /** Move the world's clock to `now` and run everything that was waiting for it. */
   function advance(state, now) {
@@ -278,7 +283,7 @@ export function createSim(data, { ground = null } = {}) {
     if (!ALWAYS.has(cmd.type)) {
       player = typeof cmd.player === 'string' && Object.hasOwn(state.players, cmd.player) ? state.players[cmd.player] : null;
       if (!player) { events.push(refuse(cmd.type, 'noPlayer')); return { state, events }; }
-      if (player.dead) { events.push(refuse(cmd.type, 'dead')); return { state, events }; }
+      if (player.dead && !WHILE_DOWN.has(cmd.type)) { events.push(refuse(cmd.type, 'dead')); return { state, events }; }
     }
     const out = handler(state, cmd, player, now);
     if (out.refused) {

@@ -1,0 +1,38 @@
+{
+  "_doc": "H13 the map's layers (docs/haulroad.md §11.2, §5.5): each one a filter chip on the full map (Realm Kit map layers: realmkit/js/maplayers.js) with its count, a shape and colour, a group heading, the order it is kept in when more than 60 pins are in view (lower first) and whether the corner map draws it (mini; creature areas only within map.spawnMiniRange: lessons 67, foes only when close). Node kinds take their colour from data/nodes.json. Roads by surface are Realm Kit's own built-in chips. `stub` names the milestone whose real data replaces the stub list below (H14 outposts, H15 routes, H16 creatures); stubs are only drawn in a debug world (?debug=1), so the live game shows those chips empty until then.",
+  "layers": [
+    { "id": "home", "label": "Home", "colour": "#f0b44c", "shape": "flag", "group": "You", "order": 0, "edge": true },
+    { "id": "players", "label": "Players", "colour": "#e2b35a", "shape": "circle", "group": "You", "order": 1 },
+    { "id": "vehicles", "label": "Your vehicles", "colour": "#d9822b", "shape": "square", "group": "You", "order": 2, "always": true },
+    { "id": "sacks", "label": "Your sacks", "colour": "#b98a5a", "shape": "drop", "group": "You", "order": 3, "dropGoodsOnly": true, "always": true },
+    { "id": "towns", "label": "Towns", "colour": "#f0b44c", "shape": "hex", "group": "Places", "order": 4, "always": true },
+    { "id": "outposts", "label": "Outposts", "colour": "#8fb8d8", "shape": "square", "group": "Places", "order": 5, "stub": "H14", "always": true },
+    { "id": "routes", "label": "Routes", "colour": "#e0533d", "shape": "line", "group": "Places", "order": 6, "stub": "H15" },
+    { "id": "node.lumite", "label": "Lumite", "kind": "lumite", "shape": "triangle", "group": "Scan results", "order": 10 },
+    { "id": "node.iron", "label": "Iron", "kind": "iron", "shape": "diamond", "group": "Scan results", "order": 11 },
+    { "id": "node.oil", "label": "Oil", "kind": "oil", "shape": "drop", "group": "Scan results", "order": 12 },
+    { "id": "node.stone", "label": "Stone", "kind": "stone", "shape": "square", "group": "Scan results", "order": 13 },
+    { "id": "node.water", "label": "Springs", "kind": "water", "shape": "circle", "group": "Scan results", "order": 14 },
+    { "id": "piles", "label": "Rock piles", "colour": "#8f877a", "shape": "circle", "group": "Scan results", "order": 30, "pinR": 3, "noLabel": true, "mini": false },
+    { "id": "bosses", "label": "Bosses", "colour": "#a46be0", "shape": "star", "group": "Creatures", "order": 7, "stub": "H16", "always": true, "edge": false },
+    { "id": "spawns", "label": "Creature areas", "colour": "#c8553d", "shape": "area", "group": "Creatures", "order": 20, "stub": "H16" }
+  ],
+  "stubs": {
+    "outposts": [
+      { "id": "o-stub-1", "name": "North claim", "bearing": 20, "dist": 1300, "lines": ["A stand-in: outposts come in a later update"] }
+    ],
+    "routes": [
+      { "id": "r-stub-1", "from": "landing", "to": "o-stub-1", "rate": "40 logs an hour", "lines": ["A stand-in: trade routes come in a later update"] }
+    ],
+    "spawns": [
+      { "id": "s-tallback-1", "creature": "Tallback", "what": "a herd of 4 to 8", "when": "day", "bearing": 120, "dist": 1600, "r": 260 },
+      { "id": "s-tusker-1", "creature": "Tusker", "what": "alone or a pair", "when": "day and night", "bearing": 250, "dist": 1100, "r": 200 },
+      { "id": "s-strider-1", "creature": "Strider", "what": "one, on patrol", "when": "dusk to dawn", "bearing": 300, "dist": 2600, "r": 340 },
+      { "id": "s-burrower-1", "creature": "Burrower", "what": "one, under the sand", "when": "day and night", "bearing": 170, "dist": 2400, "r": 300 },
+      { "id": "s-glasswing-1", "creature": "Glasswing", "what": "two or three, circling", "when": "day", "near": "lumite", "bearing": 60, "dist": 420, "r": 280 }
+    ],
+    "bosses": [
+      { "id": "b-titan", "creature": "Crystal Titan", "near": "lumite", "bearing": 0, "dist": 0, "lines": ["25 m tall, two phases", "Bring friends"] }
+    ]
+  }
+}

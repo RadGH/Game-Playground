@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)") + **painted road surfaces H5** (2026-12-12: a game's dirt / gravel / paved roads painted per pixel to a clean edge, `realm.edits.surfaceAt`; see "Painted road surfaces (H5)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)") + **painted road surfaces H5** (2026-12-12: a game's dirt / gravel / paved roads painted per pixel to a clean edge, `realm.edits.surfaceAt`; see "Painted road surfaces (H5)") + **map layers H13** (2026-12-12, for Farhaul: a game registers its own layers — pins in 8 shapes, shaded areas, lines with a rate — on the full map and the corner map, each a filter chip with its count; a tap or the controller's crosshair opens a pin's card inside the map's box; the player's own pins with a name, shape and colour; roads by surface as built-in chips; Mark route; see "Map layers (H13)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -1214,6 +1214,38 @@ earth.
 Not done / left: Realm Kit's own roads can't be given a surface yet (the design's "upgrade a generated road" — they are
 painted from the network's own segments); bridges (H15); a real-phone check.
 
+## Map layers (H13), 2026-12-12
+
+For Farhaul's map (docs/haulroad.md §11.2: pins, filters, zoom, scan results, creature areas, boss pins). Any game (or
+this review page) puts its own things on Realm Kit's full map and corner map; the kit draws them, places their labels,
+counts them on filter chips, opens their cards and keeps the clickable spot and the drawing in one box (lessons 69).
+
+| | |
+|---|---|
+| **Layers** | `maps.layers.add({ id, label, colour, shape, items, group, order, … })` (`js/maplayers.js`). `items` is a list or a function (read live: vehicles that move); each item `{ id, x, z, label?, sub?, card?: { title, lines, actions: [{ id, label, primary }] }, area? (a shaded circle, metres), line? ([x, z, …]: a route; its label as a tag at the middle) }`. Shapes: circle, square, diamond, triangle, star, hex, drop, flag. Options: `always` / `labelMpp` / `subMpp` (when labels show), `noLabel`, `pinR`, `mini` (on the corner map), `miniRange` (only this near on the corner map: foes only when close, lessons 67), `edge` (kept on the corner map's rim as an arrow when off it: home), `chip: false` + `draw(ctx, view, w, h, mini)` (an effect drawn under the pins, no filter), `onAction(id, item)` (a card button the game owns). `set` / `remove` / `show` / `toggle` / `refresh()` (draw again: the game's view changed). |
+| **Drawing** | Areas and lines under the realm's names, pins and labels over them; the realm's names keep out of the pins' boxes. Up to 60 pins in view (by layer `order`, then nearest the middle), the rest as small dots. Labels below / right / above / left of their pin, never over another label, a pin or the page's buttons (`planLayers`); tiny marks (under 5 px) never push a name away; an area's name and a route's rate as small tags. |
+| **Filters** | The full map's **Filters** button (controller Y): a panel of chips grouped under headings, each with its shape, colour and count (roads: their length), All / None / Done. `maps.layers.hidden()` / `setHidden(ids)` / `onChange(fn)`: the game saves the list. |
+| **Roads by surface** | Built in: `roads.paved` · `roads.gravel` · `roads.dirt` · `roads.trail` — the realm's generated roads by their class (`ROAD_SURFACE`: highways gravel, roads and tracks dirt, as Drive Kit grips them) and a game's laid roads by `meta.surface`, one chip per surface. |
+| **Cards** | A tap (or Enter / controller A on the crosshair) opens the pin under it, else the place; inside the map's box: the item's lines and buttons, **Mark route** (a dashed line from you that follows a moving item; `maps.setRoute`, `maps.route`, `maps.onRoute`; its end on the corner map's rim when off it), ✕. |
+| **Your own pins** | `maps.pins.enable({ list, max: 60, labelMax: 24, onChange(list), actions(pin), onAction })`: **Add pin** on a place card (controller X at the crosshair) opens the editor in the map's box — a name, 8 shapes × 8 colours, Add / Cancel; a pin's card has Edit, Remove, Mark route. The game saves the list it is handed (`createPins` cleans a list the same way for a game's rules core). |
+| **The game's buttons** | `maps.full.slot`: an element inside the map's box (Farhaul's Go home and vehicle list); on a phone it hides while a card, the editor or the filters are open. Zoom + / − moved to their own stack (top right; on a phone the right edge's middle) so the tool row stays one line at 390 px. |
+| **Controller** | A: the card under the crosshair (shown while the pad is in use; the pin under it ringed). X: a new pin there. Y: the filters. D-pad: walks the buttons of whatever is open, or the map's own buttons (the tools, the game's). A presses; B steps back: editor → filters → card → buttons → closes the map. LB / RB zoom. |
+| **For tests** | `maps.full.screenOf(x, z)` (CSS px in the map's box), `maps.full.hit(px, py)`, `maps.full.plan`, `maps.full.focusItem`, `maps.full.openItem(layer, id)`, `maps.full.filters(on)`, `maps.full.addPin(x, z)`, `maps.stats.roadsDrawn / pinsDrawn / miniPins`. |
+
+The review page shows the realm's places as layers (towns, summits and passes, waterfalls, lakes as areas; the realm
+already names them, so their names are on the cards), your own pins kept in this browser per seed, the filters too.
+
+Tests: `node --test realmkit/tests/h13.test.mjs` — 6 checks: chips with live counts, every chip hides and shows its
+layer, a tap at each pin's drawn centre hits that pin at four window sizes and three zooms (lessons 69), lines and areas
+hit, labels never over each other / a pin / the page's buttons, 60 pins then dots with the most important kept, the
+corner map's range, rim marks and no labels, the pins' rules (8 × 8, 24 letters, 60, a clean list both ways, an older
+`{ at, color }` shape), the roads' surfaces. Browser: `node realmkit/tools/h13-shots.mjs` (PHONE=1) — desktop 26/26,
+phone 25/25, 0 console errors: chips with counts, a tap on a town pin opens its card at three window sizes, every chip
+hides and shows its layer, a custom pin (name, star, teal) + Mark route, kept after a reload; the controller (Y, d-pad +
+A on a chip, B, the crosshair ring, A the card, X the editor, the d-pad onto the buttons, B closes); ✕ and Esc close; no
+sideways scroll. Shots `shots/h13/` (map-layers, pin-card, filters, pin-editor, custom-pin, pad-filters, pad-crosshair,
+minimap; desk + phone).
+
 ## Clear patches (H12), 2026-12-12
 
 For Farhaul's resource nodes (a big rock or a pool standing in grass, trees growing through it). A third kind in the
@@ -1456,6 +1488,7 @@ Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--onl
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture ("Lands by kind" and the Node tool's pictures) |
 | `js/maptile.js`, `js/labels.js`, `js/mapview.js` | W4 maps: one piece of the map at any zoom (pure); the name placer (pure); the full map, region map, minimap and the panel's map on the page |
+| `js/maplayers.js` | H13 map layers (pure but the drawing helpers): the registry and its filter chips, the player's pins (`createPins`), where pins and labels land (`planLayers`), what a tap hits (`hitTest`), shapes; roads by surface (`ROAD_SURFACE`, `ROAD_LAYERS`) |
 | `js/page.js`, `index.html`, `css/realm.css` | the review page |
 | `tests/c1.test.mjs`, `tools/c1-shots.mjs`, `tools/c1-sheet.mjs` | C1: cliffs + plunge pools checked; before / after pictures and sheets |
 | `js/network.js` | W3 / S3: the NETWORKS stage (towns by fit, roads, trails, crossings, flattening) and `createNetQuery` (the one height, cover, decks, paint segments) |
@@ -1465,6 +1498,7 @@ Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--onl
 
 ## History
 
+- **H13 map layers (2026-12-12, H13 helper, for Farhaul)** — `js/maplayers.js` (registry, chips, pins, planner, hit test, drawing), `mapview.js`: layers on the full map + corner map, the filters panel, cards from items, the pin editor, Mark route, the game slot, controller steps; roads by surface as chips; zoom + / − as a stack; the review page's place layers; `tests/h13.test.mjs` (6), `tools/h13-shots.mjs`, `shots/h13/`.
 - **Blotch fix (2026-12-12, helper)** — rain puddles only on bare ground and roads, not meadows; `?debug=weather`; `tools/blotch-shots.mjs`, `shots/blotch/`.
 - **H5 painted road surfaces (2026-12-12, H5 helper, for Farhaul)** — `look.setEdits` + per-pixel dirt / gravel /
   paved in `js/groundmat.js`, `realm.edits.surfaceAt`, painted cores keep the land's layers, no grass within half a step

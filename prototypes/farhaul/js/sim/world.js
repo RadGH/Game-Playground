@@ -82,6 +82,7 @@ export function newPlayer(data, id, name, at = [0, 0, 0]) {
     scanner: { tier: 1, readyAt: 0 },          // H12: the scanner's tier and when it can pulse again
     found: [],                                  // H12: node ids your scans found (kept on your map for good)
     filling: null,                              // H12: a canister being filled { node, item, at, startedAt, doneAt }
+    mapHidden: [],                              // H13: the map's filter chips this player turned off (layer ids)
   };
 }
 

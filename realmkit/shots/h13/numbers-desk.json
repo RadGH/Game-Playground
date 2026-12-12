@@ -1,0 +1,153 @@
+{
+ "phone": false,
+ "seed": 1,
+ "size": 8192,
+ "errors": [],
+ "results": [
+  {
+   "name": "the map opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "filter chips with counts (places, your pins, roads by surface)",
+   "ok": true,
+   "detail": "Your pins 0 · Towns 8 · Summits and passes 5 · Waterfalls 2 · Lakes 3 · Paved roads 0 m · Gravel roads 0 m · Dirt roads 14.7 km · Trails 35.0 km"
+  },
+  {
+   "name": "a tap on a pin's drawn centre opens that pin's card at every window size (lessons 69)",
+   "ok": true,
+   "detail": "3/3"
+  },
+  {
+   "name": "Filters opens the chips",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every chip hides and shows its layer",
+   "ok": true,
+   "detail": "9 chips"
+  },
+  {
+   "name": "Add pin opens the editor inside the map",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the pin is made (name, star, teal)",
+   "ok": true,
+   "detail": "{\"id\":\"pin1\",\"x\":2206.6,\"z\":1788.5,\"shape\":\"star\",\"color\":4,\"label\":\"Camp by the ridge\"}"
+  },
+  {
+   "name": "a tap on the new pin opens its card (Edit, Remove, Mark route)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Mark route draws a line to the pin",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad Y opens the filters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad d-pad walks the chips and A toggles one",
+   "ok": true,
+   "detail": "heights true → false"
+  },
+  {
+   "name": "pad B closes the filters (the map stays)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad: a crosshair, the pin under it ringed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad A opens the card of the pin under the crosshair",
+   "ok": true,
+   "detail": "Firstbury / Firstbury"
+  },
+  {
+   "name": "pad B closes the card",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad X opens a new pin's editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad B closes the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad d-pad moves onto the map's buttons",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pad B leaves the buttons (the map stays)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map closes with pad B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map closes with ✕ Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map closes with Esc",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the corner map draws the pins near you",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "the custom pin is kept after a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "readyS": 33,
+ "chips": [
+  "Your pins 0",
+  "Towns 8",
+  "Summits and passes 5",
+  "Waterfalls 2",
+  "Lakes 3",
+  "Paved roads 0 m",
+  "Gravel roads 0 m",
+  "Dirt roads 14.7 km",
+  "Trails 35.0 km"
+ ],
+ "miniPins": 1,
+ "pass": 26,
+ "of": 26
+}

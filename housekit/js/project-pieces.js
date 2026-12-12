@@ -50,7 +50,7 @@ export const PROJECT_PIECES = {
     }
     for (const sx of [-1, 1]) k.beam([-X + 0.6 + (sx + 1) * 0.2, 0, -Z - 0.5], [-X + 0.6 + (sx + 1) * 0.2, H / lifts + 0.9, -Z], 0.05, 0.05, 'timber', W_TINT, 'scaffold ladder');
     for (let i = 1; i < 8; i++) k.box('timber', W_TINT, 0.42, 0.03, 0.04, -X + 0.8, i * (H / lifts + 0.9) / 8, -Z - 0.5 + 0.5 * i / 8, 'ladder rung');
-    k.box('cloth', '#4a7a5a', 2 * X * 0.6, Math.min(2, H / lifts), 0.03, X * 0.3, H / lifts + 0.9, -Z - 0.04, 'scaffold tarpaulin');
+    k.box('cloth', p.tarp || '#4a7a5a', 2 * X * 0.6, Math.min(2, H / lifts), 0.03, X * 0.3, H / lifts + 0.9, -Z - 0.04, 'scaffold tarpaulin');
     // materials at its foot
     for (let i = 0; i < 4; i++) k.box('timber', ['#e0c8a0', '#d8bc90'][i % 2], 3, 0.1, 0.22, -X + 2.2, 0.06 + Math.floor(i / 2) * 0.11, -Z - 1.6 + (i % 2) * 0.24, 'planks');
     for (let i = 0; i < 3; i++) k.blob('cloth', '#d8d0c0', 0.25, X - 1.4 + i * 0.5, 0.2, -Z - 1.5, 'sacks', { sc: [1, 0.7, 0.8] });

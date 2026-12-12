@@ -23,7 +23,7 @@ export const WINDOW_GOODS = Object.freeze(['bread', 'produce', 'cloth', 'cakes',
 export const OVERHEAD = Object.freeze(['shop-sign', 'awning']);
 
 const SIGN_INK = '#2e2a26', GOLD = '#d8b050';
-function icon(k, name, x, y, z, s, side, ink = SIGN_INK) {
+export function icon(k, name, x, y, z, s, side, ink = SIGN_INK) {
   // drawn on a hanging board's face: its normal is ±x (side), icon-local px runs along z (mirrored so both faces read the same), py up
   const Z = px => z - side * px * s, X = x + side * 0.012;
   const B = (w, h, px, py, rz = 0, m = 'paint', t = ink) => k.box(m, t, 0.02, h * s, w * s, X, y + py * s, Z(px), 'sign icon', rz ? { r: [r3(side * rz), 0, 0] } : {});

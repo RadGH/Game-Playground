@@ -80,7 +80,7 @@ const res = await page.evaluate(async ({ jobs, W, H, SLOT, GUT, LIGHT }) => {
     const x0 = slot[0] * SLOT + (sub ? (slot[2] % 2) * cell : 0), y0 = slot[1] * SLOT + (sub ? Math.floor(slot[2] / 2) * cell : 0);
     let a, src;
     let bmp = null;
-    if (data) { bmp = await createImageBitmap(await (await fetch(data)).blob()); src = 'codex'; }
+    if (data) { bmp = await createImageBitmap(await (await fetch(data)).blob()); src = t.painter || 'codex'; }
     else { src = 'stand-in'; meta.missing.push(id); }
     const mode = t.tile;
     if (!bmp) {

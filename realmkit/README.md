@@ -1025,6 +1025,20 @@ Three hooks asked for by Farhaul (the first game on Realm Kit, `prototypes/farha
 
 Tests: `tests/r8.test.mjs` (the default walker unchanged; a game's run and walk speeds; setSpeeds live; a bad number ignored). Browser: Farhaul runs on createRealmView with speeds and travel off (desktop 1366 × 860 and phone 390 × 664, 0 console errors); the review page loads and walks as before (same GL driver warnings as before, 0 errors).
 
+## Growing towns (H9), 2026-12-12
+
+For Farhaul's towns that grow (House Kit "Frontier towns that grow"). A small realm's start slot can be the House Kit's
+frontier town at a tier: `start: { preset: 'frontier-town', tier: 1 }` (the page: `?size=8192&start=frontier-town&tier=3`);
+its place carries `tier`. A growing town's gates are its first tier's road ends (`PRESET_INFO`; older presets unchanged), so
+the realm's roads meet the main street and the later streets run to the town's edge. `js/townbuild.js` plans a town at
+a tier (`townPlan / townBatch / townShapes` take `tier`, `sites`; a site's house travels with what the House Kit's
+`siteState` needs; stand-ins leave sites out). `towns3d`: **`towns.setTier(id, tier, { sites })`** plans it again (near
+pieces and far blocks), **`towns.setStage(id, siteId, n)`** draws a site at stage n (uniforms only; cut tags are
+`town index × 1000 + house`, unique across towns) and adds that stage's colliders to `towns.colliders` (the walker and
+Drive Kit read them); `towns.sites(id)` lists them. Tests `tests/h9.test.mjs` (2); browser `tools/h9-shots.mjs [PHONE=1]`
+→ `shots/h9/` (tier 1, tier 3 with the tier-4 sites at the frame stage, tier 5; desk + phone; 0 console errors; frames
+with the tier-5 town in view on a phone-sized page, Low: 16.5 ms median / 26.4 ms at the 95th on this PC).
+
 ## Small realms for games (H0), 2026-12-11
 
 Asked for by Farhaul (owner: *"the world is 8 km, rare resources 3–4 km out"*, in more fantasy-themed lands further from

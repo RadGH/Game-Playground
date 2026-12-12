@@ -32,6 +32,7 @@ import { reachBox } from './envelope.js';
 import { planWorkyard, tradePropBoxes } from './trades.js';
 import { connectRoads, roadParts, roadKeepOut } from './roads.js';
 import { describeHouse, describeFence, describeProp, describeBridge, rng, rngFor, pickWeighted, houseForm, houseLook, fitForm, wheelBox, signX, signPost } from './describe.js';
+import { isPrefab, prefabBoxes, siteParts } from './frontier.js';
 
 const r3 = v => Math.round(v * 1000) / 1000;
 const ROOF_PITCH = 1.2;
@@ -53,23 +54,24 @@ export function toWorld(at, facing, lx, lz) {
  */
 export function houseRecord(spec, S, { groundAt = null, id = 'house', seed = 1, quality = 'medium' } = {}) {
   const C = S.cell, land = spec.kind ? S.landmarks[spec.kind] : null;
-  const [wc, dc] = land ? land.cells : spec.cells || [spec.wide ?? 3, spec.deep ?? 2];
-  const storeys = land ? land.storeys : spec.storeys ?? 2;
+  const fb = spec.frontier ? S.frontier?.buildings?.[spec.frontier] : null;   // H9: a frontier building's defaults (js/frontier.js)
+  const [wc, dc] = land ? land.cells : spec.cells || fb?.cells || [spec.wide ?? 3, spec.deep ?? 2];
+  const storeys = land ? land.storeys : spec.storeys ?? fb?.storeys ?? 2;
   const W = wc * C, D = dc * C, at = spec.at || [0, 0], facing = spec.facing || 0;
   const g = groundAt || (() => spec.ground ?? 0);
   let lo = Infinity, hi = -Infinity;
   // the whole footprint, about every metre (a bank or a hump between the corners must not poke through the floor)
   const nW = Math.max(2, Math.ceil(W)), nD = Math.max(2, Math.ceil(D));
   for (let i = 0; i <= nW; i++) for (let k = 0; k <= nD; k++) { const [x, z] = toWorld(at, facing, -W / 2 + W * i / nW, -D / 2 + D * k / nD); const y = g(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-  const doorCell = Math.max(0, Math.min(wc - 1, spec.door ?? (wc <= 2 ? 0 : 1)));
+  const doorCell = Math.max(0, Math.min(wc - 1, spec.door ?? (fb?.bays ? Math.min(wc - 1, fb.bays) : wc <= 2 ? 0 : 1)));   // (a frontier building's door beside its roller-door bays)
   const doorAt = toWorld(at, facing, -W / 2 + C * (doorCell + 0.5), -D / 2 - 1.1);
   const house = {
     id: spec.id || id, at, w: W, d: D, facing, cells: [wc, dc], storeys, floorY: r3(hi + 0.12), baseY: r3(lo - 0.25),
-    style: spec.style || land?.style || 'timber', roof: spec.roof ?? 0, plaster: spec.plaster ?? 0,
+    style: spec.style || land?.style || (fb ? 'prefab' : 'timber'), roof: spec.roof ?? 0, plaster: spec.plaster ?? 0,
     door: { cell: doorCell, at: doorAt }, shop: !!spec.shop || !!spec.trade, jetty: !!spec.jetty && storeys > 1, chimney: spec.chimney ?? land?.chimney ?? true,
     seed: (spec.seed ?? seed) >>> 0,
   };
-  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front', 'stone', 'roofShape']) if (spec[k] != null) house[k] = spec[k];
+  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front', 'stone', 'roofShape', 'frontier', 'site']) if (spec[k] != null) house[k] = spec[k];
   if (house.kind) delete house.type;
   const fitted = fitForm(house, S);
   Object.assign(house, fitted);
@@ -92,6 +94,7 @@ export function houseBox(h, S) {
  * their own. Same frame as houseBox (w across the house's x, d along its z, turned by its facing).
  */
 export function houseBoxes(h, S) {
+  if (isPrefab(h, S)) return prefabBoxes(h, S);                  // H9: a frontier prefab building (js/frontier.js)
   const F = houseForm(h, S), wc = h.cells[0], bay = Math.min(wc, F.openFront || 0);
   const whole = houseBox(h, S);
   // a mill's water wheel and its race stand out past the side wall: a box of their own
@@ -351,7 +354,7 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
   // street lamps every 14 m, alternate sides, on the lane's edge — never at a gate / door
   if (st.lamps !== false) for (let u = 6, i = 0; u < L - 2; u += 14, i++) {
     const s = i % 2 ? -1 : 1, at = along(u, s * (lw / 2 - 0.3));
-    if (r() < cul.lamps && !doors[s].some(d => Math.abs(d - u) < 1.6) && propOk('lantern', at, 0)) out.props.push({ kind: 'lantern', at, facing: 0 });
+    if (r() < cul.lamps && !doors[s].some(d => Math.abs(d - u) < 1.6) && propOk(cul.lamp || 'lantern', at, 0)) out.props.push({ kind: cul.lamp || 'lantern', at, facing: 0 });
   }
   // the lane: one piece following the ground along its centre line (no joints to flicker); a curved street: one piece a
   // stretch between its bends
@@ -446,7 +449,7 @@ export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, qu
     });
   }
   // a lamp at each corner
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const at = T(sx * (w / 2 - M.lampInset), sz * (d / 2 - M.lampInset)); if (propOk('lantern', at, 0)) out.props.push({ kind: 'lantern', at, facing: 0 }); }
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const at = T(sx * (w / 2 - M.lampInset), sz * (d / 2 - M.lampInset)); if (propOk(cul.lamp || 'lantern', at, 0)) out.props.push({ kind: cul.lamp || 'lantern', at, facing: 0 }); }
   // shop houses along the chosen edges, behind a paved apron, their shop fronts to the square
   const tradeIds = Object.keys(S.trades).filter(k => !k.startsWith('_') && S.trades[k].random !== false);
   let n = 0;
@@ -510,7 +513,7 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
   // the roads first (owner 2026-11-30: "No stray roads"): every street end meets a street, a square, a bridge or the
   // plot's edge (js/roads.js); houses, yards and props are planned after, off every lane, junction and connector
   const net = connectRoads(desc, S, { bounds });
-  const recs = [], fences = [...(desc.fences || [])], props = [...(desc.props || [])], world = [], boxes = [], bridges = [];
+  const recs = [], fences = [...(desc.fences || [])], props = [...(desc.props || [])], world = [], boxes = [], bridges = [], siteBoxesOut = [];
   (desc.houses || []).forEach((spec, i) => recs.push(houseRecord({ culture, ...spec }, S, { groundAt, id: 'house' + (i + 1), seed: seed * 7919 + i * 104729, quality })));
   // market squares first: their paving, stalls and shop rows are kept clear by every street's plots
   const roadBoxes = roadKeepOut(net, 0.3, S);
@@ -579,7 +582,10 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
   const ctxG = { groundAt: groundAt || (() => 0) };
   const houses = recs.map(({ house, ctx }) => {
     const d = describeHouse(house, S, ctx);
-    boxes.push(...houseBoxes(house, S));
+    // H9: a building site (house.site) — its stakes and scaffold join its parts (the stage is the material's per-house clip,
+    // js/frontier.js siteState); its colliders change by stage (siteBoxes), so they are kept apart from the town's boxes
+    if (house.site) { d.parts = [...d.parts, ...siteParts(house, S)]; siteBoxesOut.push({ id: house.id, boxes: houseBoxes(house, S) }); }
+    else boxes.push(...houseBoxes(house, S));
     return { house, ctx, parts: d.parts, look: d.look, smoke: d.smoke.map(([x, y, z]) => { const [wx, wz] = toWorld(house.at, house.facing, x, z); return [wx, y, wz]; }) };
   });
   for (const f of fences) {
@@ -599,7 +605,7 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     const d = describeBridge(b, S);
     world.push(...d.parts); boxes.push(...d.boxes); bridges.push({ deck: d.deck, width: d.width, length: d.length });
   }
-  return { houses, world, boxes, workyards, bridges, markets, roads: net };
+  return { houses, world, boxes, workyards, bridges, markets, roads: net, sites: siteBoxesOut };
 }
 
 /** The surfaces a drive or a pad is laid with: [atlas look, tint]. dirt / peat / pebble (2026-12-09, Deepmark D7: a

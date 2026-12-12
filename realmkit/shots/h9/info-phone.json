@@ -1,0 +1,47 @@
+{
+ "phone": true,
+ "seed": 4242,
+ "steps": [
+  {
+   "name": "tier1",
+   "boxes": 23,
+   "siteBoxes": 0,
+   "sites": 0,
+   "tris": 584060,
+   "calls": 156
+  },
+  {
+   "name": "tier3-sites-frame",
+   "boxes": 76,
+   "siteBoxes": 165,
+   "sites": 11,
+   "tris": 636118,
+   "calls": 164,
+   "stageBoxes": 165
+  },
+  {
+   "name": "tier5",
+   "boxes": 134,
+   "siteBoxes": 0,
+   "sites": 0,
+   "tris": 653920,
+   "calls": 166
+  }
+ ],
+ "errors": [],
+ "town": {
+  "id": "town0",
+  "x": 4064,
+  "z": 4384,
+  "yaw": 0.6,
+  "level": 419.56,
+  "preset": "frontier-town",
+  "tier": 1
+ },
+ "perf": {
+  "frame50": 16.5,
+  "frame95": 26.4,
+  "tris": 802757,
+  "calls": 163
+ }
+}

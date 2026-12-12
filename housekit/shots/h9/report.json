@@ -1,0 +1,32 @@
+{
+ "shots": [],
+ "perf": [
+  {
+   "dev": "desk",
+   "render50": 0.1,
+   "render95": 0.3,
+   "frame50": 16.9,
+   "frame95": 17.2,
+   "drawCalls": 35,
+   "triangles": 146476,
+   "px": [
+    1366,
+    860
+   ]
+  },
+  {
+   "dev": "phone",
+   "render50": 0.1,
+   "render95": 0.2,
+   "frame50": 16.9,
+   "frame95": 17.2,
+   "drawCalls": 35,
+   "triangles": 146476,
+   "px": [
+    780,
+    1688
+   ]
+  }
+ ],
+ "errors": []
+}

@@ -32,6 +32,7 @@
   <button type="button" role="tab" data-mode="walls">Walls &amp; castles</button>
   <button type="button" role="tab" data-mode="trades">Trades &amp; farm</button>
   <button type="button" role="tab" data-mode="settle">Settlements</button>
+  <button type="button" role="tab" data-mode="frontier">Frontier</button>
   <button type="button" role="tab" data-mode="pieces">Pieces</button>
 </nav>
 
@@ -170,7 +171,23 @@
       <div class="hk-lots" id="slots"></div>
     </section>
 
-    <section class="hk-card" data-for="street village market city bridge bridges walls trades settle">
+    <section class="hk-card" data-for="frontier">
+      <h2>Frontier towns</h2>
+      <p class="hk-sum">A near-future frontier: prefab panel buildings on concrete slabs, steel frames, metal roofs, pale cyan light strips, backlit pictogram signs. The Landing grows in five tiers; the next tier's buildings go up as building sites in five stages — stakes, foundation, frame and scaffold, walls, roof — drawn by a clip height in the one material (no new meshes per stage).</p>
+      <div class="hk-chips" id="fview" role="radiogroup" aria-label="View"></div>
+      <div class="hk-row" data-fview="town"><span class="hk-lbl">Tier</span><input type="range" id="ftier" min="1" max="5" step="1" aria-label="Town tier"><b class="hk-val" id="ftier-v"></b></div>
+      <div class="hk-row hk-toggles" data-fview="town"><button type="button" class="hk-toggle" id="fsites" aria-pressed="false">Next tier's building sites</button></div>
+      <div class="hk-chips" id="fbuild" role="radiogroup" aria-label="Building" data-fview="building"></div>
+      <div class="hk-row" data-fview="town building"><span class="hk-lbl">Stage</span><input type="range" id="fstage" min="0" max="5" step="1" aria-label="Building stage"><b class="hk-val" id="fstage-v"></b></div>
+      <div class="hk-row hk-toggles" data-fview="building"><button type="button" class="hk-toggle" id="fboxes" aria-pressed="false">Colliders</button></div>
+      <div class="hk-row"><span class="hk-lbl">Seed</span>
+        <div class="hk-seed"><button type="button" id="fseed-prev" aria-label="Previous seed">◀</button><b class="hk-val" id="fseed"></b><button type="button" id="fseed-next" aria-label="Next seed">▶</button></div>
+      </div>
+      <p class="hk-note" id="fcheck" aria-live="polite"></p>
+      <dl class="hk-stats" id="fstats"></dl>
+    </section>
+
+    <section class="hk-card" data-for="street village market city bridge bridges walls trades settle frontier">
       <h2>The description</h2>
       <p class="hk-sum">This is everything the view above was built from. Another game passes the same JSON to <code>createHouseKit().build()</code> and gets the same place back.</p>
       <pre class="hk-code" id="desc-json"></pre>

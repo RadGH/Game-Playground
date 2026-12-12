@@ -16,6 +16,7 @@ import { r3, W_TINT, W_DARK, STONE, pen, railRun, hurdleRun, barrel, log, FW, FD
 import { FARM_PIECES, WALK_ON as FARM_WALK } from './farm-pieces.js';
 import { TOWN_PIECES, OVERHEAD } from './town-pieces.js';
 import { PROJECT_PIECES } from './project-pieces.js';
+import { FRONTIER_PIECES } from './frontier.js';
 /** pieces with no collider: walked over (path tiles, a drip hose) or hung overhead (shop signs, awnings) */
 export const WALK_ON = Object.freeze([...FARM_WALK, ...OVERHEAD]);
 
@@ -1016,7 +1017,7 @@ const FURNITURE = {
     return k;
   },
 };
-Object.assign(TRADE_PROPS, FURNITURE, FARM_PIECES, TOWN_PIECES, PROJECT_PIECES);
+Object.assign(TRADE_PROPS, FURNITURE, FARM_PIECES, TOWN_PIECES, PROJECT_PIECES, FRONTIER_PIECES);
 /** The interior furniture pieces (a game's interior data names them). */
 export const FURNITURE_KINDS = Object.freeze(Object.keys(FURNITURE));
 

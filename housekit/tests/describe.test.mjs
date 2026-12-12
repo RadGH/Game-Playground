@@ -57,6 +57,9 @@ function sample(S) {
     if (seed === 1) out.push(describeHouse({ ...h, roofShape, party: [1] }, S, ctx('medium')));
   }
   for (let seed = 3; seed < 21; seed++) out.push(describeHouse({ ...houseFromKnobs({ style: 'stone', wc: 2 + seed % 3, dc: 2 + seed % 2, storeys: 2, seed, roofKind: 'barrel' }, S), roofShape: 'flat' }, S, ctx('medium')));
+  // H9 (2026-12-12): every frontier building (styles.json frontier.buildings, js/frontier.js) at two seeds, a metal roof on a timber house
+  for (const frontier of Object.keys(S.frontier?.buildings || {})) for (const seed of [1, 2]) out.push(describeHouse({ ...houseFromKnobs({ style: 'prefab', wc: S.frontier.buildings[frontier].cells[0], dc: S.frontier.buildings[frontier].cells[1], storeys: S.frontier.buildings[frontier].storeys, seed, doorCell: S.frontier.buildings[frontier].bays || 1 }, S), frontier }, S, ctx('medium')));
+  out.push(describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 5, roofKind: 'metal' }, S), S, ctx('medium')));
   const g = { groundAt: () => 0 };
   for (const kind of ['wood', 'hedge', 'stone', 'picket']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
   for (const kind of propKinds(S)) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));

@@ -29,7 +29,7 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
   const net = realm.net || { towns: [], bridges: [] };
   const group = new THREE.Group(); group.name = 'towns'; scene.add(group);
   const stats = { near: 0, building: null, mid: 0, bridges: 0, ms: 0, worst: 0, slices: 0 };
-  const T = net.towns.map((t, i) => ({ t, i, near: null, job: null, mid: null, boxes: null, worker: i }));
+  const T = net.towns.map((t, i) => ({ t, i, near: null, job: null, mid: null, boxes: null, worker: i, tier: t.tier ?? null, sites: false, siteHouses: new Map(), stages: new Map(), siteBoxes: [] }));
   const B = net.bridges.map((b, i) => ({ b, i, mesh: null, job: null, boxes: null, at: [(b.spec.a[0] + b.spec.b[0]) / 2, (b.spec.a[1] + b.spec.b[1]) / 2] }));
 
   // ---------------- the House Kit (one material for every town and bridge)
@@ -74,7 +74,8 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
   let walls = null, roofs = null, allShapes = null, onShapes = null;
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _y = new THREE.Vector3(0, 1, 0);
   async function buildMid() {
-    const res = await Promise.all(T.map(s => pool.call({ op: 'townShapes', town: s.t.id }).then(r => r.shapes).catch(e => { console.warn('realmkit town shapes', e.message); return []; })));
+    if (walls) { group.remove(walls); group.remove(roofs); walls.dispose?.(); roofs.dispose?.(); walls = roofs = null; }
+    const res = await Promise.all(T.map(s => pool.call({ op: 'townShapes', town: s.t.id, tier: s.tier }).then(r => r.shapes).catch(e => { console.warn('realmkit town shapes', e.message); return []; })));
     const n = res.reduce((a, r) => a + r.length, 0); if (!n) return;
     walls = new THREE.InstancedMesh(boxGeo, midMat, n); roofs = new THREE.InstancedMesh(roofGeo, midMat, n);
     walls.name = 'town blocks'; roofs.name = 'town roofs';
@@ -109,11 +110,11 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
   let job = null;            // the one build running
   async function fetchTown(s) {
     const w = s.worker;
-    const plan = await pool.callAt(w, { op: 'townPlan', town: s.t.id, quality: hkQ });
-    s.job.boxes = plan.boxes;
+    const plan = await pool.callAt(w, { op: 'townPlan', town: s.t.id, quality: hkQ, tier: s.tier, sites: s.sites });
+    s.job.boxes = plan.boxes; s.job.sites = plan.sites || [];
     for (let k = 0; k < plan.batches; k++) {
       if (s.job?.cancel) return;
-      const r = await pool.callAt(w, { op: 'townBatch', town: s.t.id, k, quality: hkQ });
+      const r = await pool.callAt(w, { op: 'townBatch', town: s.t.id, k, quality: hkQ, tier: s.tier, sites: s.sites });
       s.job.queue.push(...r.items);
     }
     s.job.fetched = true;
@@ -135,7 +136,8 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
     while (j.queue.length && left()) {
       const it = j.queue[0]; it.k ??= 0;
       if (it.house) {
-        const H = it.house, frame = { at: H.at, facing: H.facing, y0: H.floorY, cut: { tag: H.tag, w: H.w, d: H.d, seed: 0.5 } }, sk = sinkAt(H.at[0], H.at[1]);
+        const H = it.house, frame = { at: H.at, facing: H.facing, y0: H.floorY, cut: { tag: tagOf(j.s, H.tag), w: H.w, d: H.d, seed: 0.5 } }, sk = sinkAt(H.at[0], H.at[1]);
+        if (H.site && !it.k) j.s.siteHouses.set(H.id, H);
         while (it.k < it.parts.length && left()) { hk.kit.addParts(sk, it.parts.slice(it.k, it.k + 8), frame); it.k += 8; }
         if (it.k >= it.parts.length) j.queue.shift();
       } else {
@@ -169,6 +171,7 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
     if (j.adding.length) { j.group.add(j.adding.shift()); j.group.updateMatrixWorld(true); if (j.adding.length) return; }
     if (j.kind === 'town') {
       s.boxes = (j.boxes || []).map(b => toWorldBox(s.t, b)); showMid(s, false);
+      for (const id of s.siteHouses.keys()) applyStage(s, id, s.stages.get(id) ?? 0);
       note('town built ' + s.t.id + ' ' + Math.round(j.ms) + ' ms over ' + Math.round(performance.now() - j.t0) + ' ms');
     } else s.boxes = (j.boxes || []).map(b => ({ x: b.at[0], z: b.at[1], w: b.w, d: b.d, yaw: b.yaw || 0, y0: b.y0, y1: b.y1, under: !!b.under }));
     s.job = null; job = null; stats.building = null;
@@ -179,7 +182,33 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
     const o = s.near || s.mesh; if (!o) return;
     group.remove(o); o.traverse(m => m.geometry?.dispose());
     s.near = null; s.mesh = null; s.boxes = null;
-    if (s.t) showMid(s, true);
+    if (s.t) { for (const H of s.siteHouses.values()) hk && hk.setSite(hk.material, tagOf(s, H.tag), null); s.siteHouses.clear(); s.siteBoxes = []; showMid(s, true); }
+  }
+  // ---------------- H9: growing towns — a town's tier and its building sites' stages
+  /** a house's cut tag, unique across towns (the one material's building-site table is shared) */
+  const tagOf = (s, tag) => s.i * 1000 + tag;
+  function applyStage(s, id, n) {
+    const H = s.siteHouses.get(id); if (!H || !hk) return [];
+    const st = hk.siteState(H, n, hk.styles);
+    hk.setSite(hk.material, tagOf(s, H.tag), st.stage >= 5 ? null : st);
+    s.siteBoxes = s.siteBoxes.filter(b => b.site !== id);
+    const boxes = hk.siteBoxes(H, st.stage, hk.styles, hk.houseBoxes).map(b => ({ ...toWorldBox(s.t, b), site: id }));
+    s.siteBoxes.push(...boxes);
+    return boxes;
+  }
+  /** Plan town `id` at a tier (a growing preset: the Landing) — sites: true adds the next tier's buildings as building
+   *  sites. Its near pieces and its far blocks are made again. */
+  function setTier(id, tier, { sites = false } = {}) {
+    const s = T.find(o => o.t.id === id); if (!s) throw new Error('realmkit: no town ' + id);
+    s.tier = tier; s.sites = !!sites; s.stages.clear();
+    disposeNear(s); if (job?.s === s) job.cancel = true;
+    buildMid().catch(e => console.warn('realmkit town shapes', e.message));
+  }
+  /** Draw building site `siteId` of town `id` at stage n (0 lot … 5 finished; uniforms only) → its colliders (world). */
+  function setStage(id, siteId, n) {
+    const s = T.find(o => o.t.id === id); if (!s) throw new Error('realmkit: no town ' + id);
+    s.stages.set(siteId, n);
+    return applyStage(s, siteId, n);
   }
 
   let frame = 0;
@@ -212,10 +241,10 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
       if (!s.boxes) continue;
       const cx = s.t ? s.t.x : s.at[0], cz = s.t ? s.t.z : s.at[1];
       if (Math.abs(cx - x) > 400 || Math.abs(cz - z) > 400) continue;
-      for (const b of s.boxes) if (Math.abs(b.x - x) < r + Math.max(b.w, b.d) && Math.abs(b.z - z) < r + Math.max(b.w, b.d)) out.push(b);
+      for (const b of s.siteBoxes ? [...s.boxes, ...s.siteBoxes] : s.boxes) if (Math.abs(b.x - x) < r + Math.max(b.w, b.d) && Math.abs(b.z - z) < r + Math.max(b.w, b.d)) out.push(b);
     }
     return out;
   }
   const ready = Promise.all([hkReady, buildMid()]);
-  return { group, update, colliders, stats, ready, /** the stand-ins' house list (for the map), now or when built */ shapes(cb) { onShapes = cb; if (allShapes) cb(allShapes); }, get hk() { return hk; }, towns: T, bridges: B };
+  return { group, update, colliders, stats, ready, setTier, setStage, /** a town's building sites: [{ lot, label, house, opens }] once its pieces are up */ sites: id => [...(T.find(o => o.t.id === id)?.siteHouses.keys() || [])], /** the stand-ins' house list (for the map), now or when built */ shapes(cb) { onShapes = cb; if (allShapes) cb(allShapes); }, get hk() { return hk; }, towns: T, bridges: B };
 }

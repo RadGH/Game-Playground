@@ -1019,6 +1019,7 @@ Three hooks asked for by Farhaul (the first game on Realm Kit, `prototypes/farha
 | **createRealmView** | The realm on a game's own page: made in the kit's workers and kept in its store, ground, water, sky + clouds + weather, towns, Tree Kit trees with felling (the game passes its own felled list, `treeEdits`), Biome Kit grass and rocks, the walker, a Tabard traveller (Planet Kit's hero, any look), the corner map and full map; the ground, trees and grass round the walker built and every shader warmed before `ready` resolves. Options: `brief` (size …), `quality`, `hero: { look }` or `false`, `speeds`, `travel`, `onStage`, `onMapGo` / `onMapClose`. Gives `frame(dt, inp, { walking, mapOpen })`, `placeWalker`, `addColliders` (the game's own solid things), `swing(x, z)`, `screenshot()`. No god view, panel or Drive bar: a game adds what it needs. | `js/view.js` |
 | **Walker speeds** | `createControls({ speeds: { run, walk, swim, jump } })` and `ctl.setSpeeds({ … })` (live, e.g. from a tuning panel); `ctl.speeds` reads them. Defaults `WALKER_SPEEDS`: run 8.5, walk 3.2, swim 2.6, jump 8.2 m/s (what the review page always had). | `js/controls.js` |
 | **Map without travel** | `createMaps({ travel: false })`: the place card keeps its name and distance but has no Fly here / Walk here, and a double tap does not walk there (in a game a walk is a walk). The corner map still opens the full map. | `js/mapview.js` |
+| **Solids** (H2, Build Kit) | `createControls({ solids })` / `view.addSolids(s)` → a remove function: things the walker stands on and is stopped by, each `{ surfaceAt(x, z, feetY, stepUp), push(x, z, feetY, r, h, stepUp) }` — a Build Kit base's floors, foundations, stairs, ramp and roofs are walked on, its walls stop the walker. | `js/controls.js`, `js/view.js` |
 
 Tests: `tests/r8.test.mjs` (the default walker unchanged; a game's run and walk speeds; setSpeeds live; a bad number ignored). Browser: Farhaul runs on createRealmView with speeds and travel off (desktop 1366 × 860 and phone 390 × 664, 0 console errors); the review page loads and walks as before (same GL driver warnings as before, 0 errors).
 
@@ -1076,14 +1077,22 @@ every town on one road network. Pictures: `node realmkit/tools/h0-shots.mjs` (`P
 foot, each fantasy province from the ground; desktop and phone 0 console errors.
 
 Not done / left:
-- **Past the edge on the map**: at 8 km the veiled world past the realm's edge shows streaks (the far ground's coarse
-  grid, 51 m cells at this size); the realm itself is clean. Not looked into.
-- **Crystal Fields ground** reads as warm sand-brown: Biome Kit `crystal_fields` asks for gravel, which Realm Kit draws
-  with its dirt picture. A cooler pale-lilac ground would need a Realm Kit look for it.
+- (Fixed in the H2 leftovers, below: the map past the edge, the Crystal Fields ground, the street stub at a gate.)
 - **Glow at night**: the fantasy pieces wear the Biome Kit's daylight look; Dungeon Kit's glow paint (for dark caves)
   was not brought to the open world.
 - The ring label "Home · 1.5 km" can sit on a land's name on a phone (the label placer does not know the rings).
 - A real-phone check.
+
+### H2 leftovers (2026-12-11, Farhaul's lead look at H0)
+
+| Look | Cause | Fix |
+|---|---|---|
+| "A brown paved square floats above the grass beside the Landing" | Not a floating piece (every town piece measured 4-7 cm over `groundAt` on seed 4242): it was one of the farming village's three streets running out to a **gate no road was laid to**, so a 4 m paved strip stopped dead on the flat grass at the plateau's edge (2 of 3 gates on the Landing, 1-2 per town on seeds 1, 2, 3). | `brief.gateRoads` (a small-realm default, `SMALL_REALM`): after the towns are linked, every gate of a village or outpost that no road reached gets a **track out to the nearest road** (`js/network.js`). 0 open gates on seeds 1, 2, 3, 4242 (was 5, 6, 5, 6). Big realms unchanged (no key); small realms are cached as `-h0b` (made again once). Test `tests/h0.test.mjs` (every gate has a road end within 3 m; the old realm fails it). |
+| Crystal Fields ground reads warm sand-brown | Biome Kit `crystal_fields` asks for gravel, drawn with the dirt picture and tinted by brightness only. | `data/biomes.json groundLook`: a Biome Kit biome can be given an exact ground colour, tinted channel by channel (`js/surface.js withLook`); Crystal Fields `#a49eb2`, a pale grey-lilac. |
+| Map past the realm's edge shows streaks at 8 km | The veiled world past the edge is the far ground's coarse grid (51 m cells at 8 km). | `js/mapview.js`: a small realm (≤ 12 km) draws no tiles past its edge — a plain blue-grey margin (big realms keep the veiled world). |
+| (Farhaul) the start camera faces away from the town | `placeWalker` kept the walk camera's default heading (north). | `view.placeWalker(at, { face: [x, z] })` turns the traveller and the camera to a point. |
+
+Pictures `shots/h2-fixes/s{1,2,3,4242}-{map,start,crystal}.jpg` (`OUT_DIR=… tools/h0-shots.mjs`), 0 console errors.
 
 ## How it is drawn
 

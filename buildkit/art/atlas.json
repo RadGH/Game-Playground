@@ -1,0 +1,141 @@
+{
+ "_about": "Build Kit atlas (tools/atlas.py): 4 x 4 cells of cell px, each a seamless tile px tile with gutter px wrapped gutters. metres: how much of a part one tile covers. glow: cells drawn lit by themselves.",
+ "size": 2048,
+ "cell": 512,
+ "tile": 448,
+ "gutter": 32,
+ "cells": {
+  "plank": {
+   "index": 0,
+   "col": 0,
+   "row": 0,
+   "metres": 2.0,
+   "mean": "#c09665",
+   "darkest": 0.659
+  },
+  "beam": {
+   "index": 1,
+   "col": 1,
+   "row": 0,
+   "metres": 1.0,
+   "mean": "#8a6240",
+   "darkest": 0.77
+  },
+  "crib": {
+   "index": 2,
+   "col": 2,
+   "row": 0,
+   "metres": 2.0,
+   "mean": "#906c4c",
+   "darkest": 0.589
+  },
+  "shingle": {
+   "index": 3,
+   "col": 3,
+   "row": 0,
+   "metres": 2.0,
+   "mean": "#8c7966",
+   "darkest": 0.745
+  },
+  "block": {
+   "index": 4,
+   "col": 0,
+   "row": 1,
+   "metres": 2.0,
+   "mean": "#afa697",
+   "darkest": 0.59
+  },
+  "rough": {
+   "index": 5,
+   "col": 1,
+   "row": 1,
+   "metres": 2.0,
+   "mean": "#9d9588",
+   "darkest": 0.646
+  },
+  "slate": {
+   "index": 6,
+   "col": 2,
+   "row": 1,
+   "metres": 2.0,
+   "mean": "#636d78",
+   "darkest": 0.362
+  },
+  "flag": {
+   "index": 7,
+   "col": 3,
+   "row": 1,
+   "metres": 2.0,
+   "mean": "#aba497",
+   "darkest": 0.628
+  },
+  "panel": {
+   "index": 8,
+   "col": 0,
+   "row": 2,
+   "metres": 2.0,
+   "mean": "#adb7c1",
+   "darkest": 0.36
+  },
+  "trim": {
+   "index": 9,
+   "col": 1,
+   "row": 2,
+   "metres": 1.0,
+   "mean": "#677380",
+   "darkest": 0.661
+  },
+  "ribbed": {
+   "index": 10,
+   "col": 2,
+   "row": 2,
+   "metres": 2.0,
+   "mean": "#818e96",
+   "darkest": 0.726
+  },
+  "concrete": {
+   "index": 11,
+   "col": 3,
+   "row": 2,
+   "metres": 2.0,
+   "mean": "#afaca4",
+   "darkest": 0.669
+  },
+  "glass": {
+   "index": 12,
+   "col": 0,
+   "row": 3,
+   "metres": 1.0,
+   "mean": "#87a6b8",
+   "darkest": 0.817
+  },
+  "strip": {
+   "index": 13,
+   "col": 1,
+   "row": 3,
+   "metres": 1.0,
+   "mean": "#aeedf9",
+   "darkest": 0.913
+  },
+  "lamp": {
+   "index": 14,
+   "col": 2,
+   "row": 3,
+   "metres": 1.0,
+   "mean": "#fbe1a9",
+   "darkest": 0.923
+  },
+  "iron": {
+   "index": 15,
+   "col": 3,
+   "row": 3,
+   "metres": 1.0,
+   "mean": "#55565f",
+   "darkest": 0.736
+  }
+ },
+ "glow": [
+  "strip",
+  "lamp"
+ ]
+}

@@ -343,6 +343,26 @@
       ]
     },
     {
+      "id": "buildkit",
+      "group": "world",
+      "title": "Build Kit",
+      "href": "buildkit/",
+      "folder": "buildkit",
+      "summary": "Snap-together base pieces on a 4 m grid for a near-future frontier game: foundations 0.5 / 1.5 / 3 m that reach down to the ground, floors, walls (full, half, window, doorway, a wide door for vehicles), a ramp vehicles drive up, stairs, flat, sloped and corner roofs, pillars, fences, gates and light posts, each in timber, stone and alloy on one painted atlas made from code. A ghost shows the cost and why a piece can't go (the support rule: 4 squares from a foundation); bases save as small rows of numbers; one draw per piece kind; colliders the walker stands on and Drive Kit drives on; a far outline. Sandbox on a flat pad or a Realm Kit hillside, with keys, touch and controller.",
+      "status": "prototype",
+      "statusNote": "new kit — H2 (for Farhaul)",
+      "date": "2026-12-11",
+      "isNew": true,
+      "tags": [
+        "3d",
+        "building",
+        "grid",
+        "instancing",
+        "physics",
+        "review"
+      ]
+    },
+    {
       "id": "planetkit",
       "group": "world",
       "title": "Planet Kit",
@@ -1411,7 +1431,7 @@
       "deprecated": "Owner 2026-11-30: only Chibi 2.6 and Tabard are maintained."
     },
     {
-      "id": "buildkit",
+      "id": "proctown-building-kit",
       "group": "archive",
       "title": "Building Kit",
       "href": "proctown/kit.html",

@@ -136,7 +136,7 @@ async function enter({ seed, treeEdits = null, start }) {
     if (m) world.edits.set({ id, sp: m[1], x: +m[2] / 10, z: +m[3] / 10, h: 12, state: 'stump', fall: 0, lie: 'none', cause: 'chop' });
   }
   const me = ready.view.me;
-  world.placeWalker(me.at);
+  world.placeWalker(me.at, { face: world.landingFace(me.at) });     // a new world starts facing the Landing
   const BK = { ...(await import('../../../biomekit/js/kit.js')), PROPS: (await import('../../../biomekit/js/data.js')).PROPS };
   const { createPiles } = await import('./play/piles.js');
   const { createDrops } = await import('./play/drops.js');
@@ -165,7 +165,7 @@ function onEvents(events, view) {
   eventLog.push(...events); if (eventLog.length > 300) eventLog.splice(0, eventLog.length - 300);
   for (const e of events) try {
     if (e.type === 'picked' && e.player === 'p1') screens.gain(e.item, e.n);
-    else if (e.type === 'returned' || e.type === 'woke') { app.world?.placeWalker(e.at); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
+    else if (e.type === 'returned' || e.type === 'woke') { app.world?.placeWalker(e.at, { face: app.world.landingFace(e.at) }); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
     else if (e.type === 'returnCancelled' && e.why !== 'died') app.toast(e.why === 'moved' ? 'Return home cancelled: you moved.' : e.why === 'hit' ? 'Return home cancelled: you were hit.' : 'Return home cancelled.', 'info');
     else if (e.type === 'died') app.toast(e.sack ? 'Knocked out. Your goods are in a sack where you fell.' : 'Knocked out. You keep everything.', 'warn', 4000);
     else if (e.type === 'refused' && e.command === 'returnHome') {

@@ -20,6 +20,7 @@
 //   maps.stats                                    { openMs, sharpMs, drawMs, drawMax, placeMs, tiles, tileMs }
 import { TILE_PX, tileRect, levelFor, maxLevelFor } from './maptile.js';
 import { labelItems, placeLabels, STYLES } from './labels.js';
+import { SMALL_REALM } from './layout.js';
 
 const OUTSIDE = '#3d5560';          // past the realm's edge (a deep blue-grey: painter's rule, no black)
 const INK = '#3e2c1c', PAPER = '#f6efdc';
@@ -95,7 +96,9 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   // ------------------------------------------------------------------ drawing one view into a canvas
   // view = { x, z, mpp } (metres a CSS pixel); w, h CSS pixels; dpr device pixels a CSS pixel
   // the world goes on past the realm's edge (W1): a quarter of a realm of it is drawn, veiled
-  const margin = n => (n > 1 ? Math.ceil(n / 4) : 0);
+  // H2 leftovers: a small realm (≤ 12 km, a game's map) shows a clean plain margin instead — at 8 km the far ground past
+  // the edge is a coarse grid (51 m cells) and drew as streaks
+  const margin = n => (n > 1 && S > SMALL_REALM.maxSize ? Math.ceil(n / 4) : 0);
   function range(L, view, w, h) {
     const n = 2 ** L, span = S / n, m = margin(n);
     const x0 = view.x - w / 2 * view.mpp, z0 = view.z - h / 2 * view.mpp, x1 = view.x + w / 2 * view.mpp, z1 = view.z + h / 2 * view.mpp;

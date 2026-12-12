@@ -41,7 +41,11 @@ function resolve(id, def) {
   if (trees) trees = { ...trees, shrubs: trees.shrubs || null, shrubCount: trees.shrubCount || 0 };
   return { id, label: def.label || id, ground: def.ground || { surface: 'grass', color: '#7a9a50', mix: 0 }, trees: trees || { species: {}, density: 0 } };
 }
-for (const [id, def] of Object.entries(BK.biomes)) BIOMES.set(id, resolve(id, def));
+// H2 leftovers: a Biome Kit biome's ground can be given an exact colour here (OWN.groundLook { id: { look: '#rrggbb' } }):
+// it is then tinted channel by channel to that colour, not by brightness only (Crystal Fields' gravel read as warm
+// sand-brown on the dirt picture; it is now a pale grey-lilac)
+const withLook = (id, def) => OWN.groundLook?.[id] ? { ...def, ground: { ...(def.ground || {}), ...OWN.groundLook[id] } } : def;
+for (const [id, def] of Object.entries(BK.biomes)) BIOMES.set(id, resolve(id, withLook(id, def)));
 for (const [id, def] of Object.entries(OWN.biomes)) BIOMES.set(id, resolve(id, def));
 export const registerBiome = (id, def) => { BIOMES.set(id, resolve(id, def)); return BIOMES.get(id); };
 export const getBiome = id => BIOMES.get(id) || BIOMES.get('meadow');
@@ -146,8 +150,8 @@ export function createSurface(realm) {
       const a = SURF[G.surface] ?? 0, b = SURF[G.second] ?? 2;
       const mix = clamp((G.mix || 0) * (0.6 + 0.8 * (0.5 + 0.5 * nz.n2(x / 40, z / 40))), 0, 1);
       tmp.fill(0); tmp[a] += 1 - mix; tmp[b] += mix;
-      const col = hexRGB(SURF_TINT[G.surface] || G.color), mean = MEAN[LAYERS[a]];
-      if (SURF_TINT[G.surface]) {
+      const col = hexRGB(G.look || SURF_TINT[G.surface] || G.color), mean = MEAN[LAYERS[a]];
+      if (SURF_TINT[G.surface] && !G.look) {
         // a surface drawn with another layer's painting (ash, gravel on the dirt picture): tinted mostly by brightness —
         // channel by channel, grey ash over the brown dirt painting came out pink (lead 2026-12-10)
         const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], L0 = lum(col) / lum(mean);

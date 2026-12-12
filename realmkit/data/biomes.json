@@ -1,5 +1,11 @@
 {
   "_about": "Realm Kit's own biomes, on top of the Biome Kit's (biomekit/data/biomes.json, read as they are). Same shape as a Biome Kit biome: ground { surface, second, mix, color }, trees (a Tree Kit biome name or { species, density per hectare }). A game adds its own with registerBiome() (js/surface.js). Ground detail (S2b): grass { density, dry, height } and cover { mix (a Biome Kit ground-cover mix), dens } for the plants near the camera; rockSet (a Biome Kit rock family), rocks and props per hectare, as in a Biome Kit biome.",
+  "groundLook": {
+    "_about": "Exact ground colours for Biome Kit biomes in a realm (js/surface.js withLook): the ground is tinted channel by channel to `look` instead of by brightness. Crystal Fields: pale grey-lilac (H2 leftovers; its gravel read sand-brown).",
+    "crystal_fields": {
+      "look": "#a49eb2"
+    }
+  },
   "biomes": {
     "oasis": {
       "label": "Oasis",

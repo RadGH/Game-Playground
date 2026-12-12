@@ -60,7 +60,7 @@ v.pose  → { pos, quat, wheels: [{ y, steer, spin }] }   // blended between ste
 v.state → { pos, quat, vel, forward, speed, rpm, gear, contacts, wheels: [{ len, contact, … }] }
 drive.enter(v, rider, seat | 'nearest', fromXZ) · drive.swap(rider, seat?) · drive.exit(rider) → { ok, at, reason }
 v.def … v.tune()                           // change Jolt settings live (rebuilt in place when the shape changes)
-drive.setGravity(g) · drive.nearest(x, z, within) · drive.seatPose(v, i) · drive.addStatic(kind, …) · drive.stats
+drive.setGravity(g) · drive.nearest(x, z, within) · drive.seatPose(v, i) · drive.addStatic(kind, …) · drive.removeStatic(o) · drive.stats
 ```
 
 It knows nothing about Realm Kit. A host plugs in a **ground source** and optionally a **tree source**:

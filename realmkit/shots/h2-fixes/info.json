@@ -1,0 +1,220 @@
+{
+ "phone": false,
+ "size": 8192,
+ "seeds": {
+  "1": {
+   "shots": [
+    "s1-crystal.jpg"
+   ],
+   "readyS": 18.6,
+   "places": {
+    "st": {
+     "x": 3872,
+     "z": 4192,
+     "R": 119,
+     "level": 734.18,
+     "gate": {
+      "x": 3906.2,
+      "z": 4275.3,
+      "ox": 0.38,
+      "oz": 0.93
+     },
+     "d": 244
+    },
+    "best": {
+     "crystal-fields": {
+      "x": 6372,
+      "z": 100,
+      "sc": 800,
+      "d": 4599
+     },
+     "glowroot-wilds": {
+      "x": 7460,
+      "z": 1124,
+      "sc": 800,
+      "d": 4489
+     }
+    },
+    "towns": [
+     {
+      "preset": "farming-village",
+      "start": true,
+      "d": 244,
+      "zone": "home"
+     },
+     {
+      "preset": "frontier-outpost",
+      "start": false,
+      "d": 4360,
+      "zone": "outer"
+     },
+     {
+      "preset": "farming-village",
+      "start": false,
+      "d": 2020,
+      "zone": "middle"
+     },
+     {
+      "preset": "farming-village",
+      "start": false,
+      "d": 2719,
+      "zone": "middle"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 2573,
+      "zone": "middle"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 3834,
+      "zone": "outer"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 3078,
+      "zone": "outer"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 3650,
+      "zone": "outer"
+     }
+    ],
+    "roadsKm": 14.7,
+    "provinces": [
+     "crystal-fields",
+     "taiga",
+     "frost-wastes",
+     "high-plateau",
+     "glowroot-wilds",
+     "green-lowlands",
+     "alpine",
+     "old-forest"
+    ]
+   },
+   "crystal": {
+    "biome": "crystal_fields",
+    "prov": "crystal-fields",
+    "holds": [
+     "stone",
+     "iron",
+     "crystal",
+     "water"
+    ]
+   }
+  },
+  "2": {
+   "shots": [
+    "s2-crystal.jpg"
+   ],
+   "readyS": 10.8,
+   "places": {
+    "st": {
+     "x": 3936,
+     "z": 3936,
+     "R": 119,
+     "level": 60.63,
+     "gate": {
+      "x": 3894.4,
+      "z": 4015.8,
+      "ox": -0.46,
+      "oz": 0.89
+     },
+     "d": 226
+    },
+    "best": {
+     "crystal-fields": {
+      "x": 1764,
+      "z": 164,
+      "sc": 800,
+      "d": 4572
+     },
+     "glowroot-wilds": {
+      "x": 484,
+      "z": 6500,
+      "sc": 800,
+      "d": 4339
+     }
+    },
+    "towns": [
+     {
+      "preset": "farming-village",
+      "start": true,
+      "d": 226,
+      "zone": "home"
+     },
+     {
+      "preset": "frontier-outpost",
+      "start": false,
+      "d": 3648,
+      "zone": "outer"
+     },
+     {
+      "preset": "farming-village",
+      "start": false,
+      "d": 1599,
+      "zone": "middle"
+     },
+     {
+      "preset": "farming-village",
+      "start": false,
+      "d": 1802,
+      "zone": "middle"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 831,
+      "zone": "home"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 790,
+      "zone": "home"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 1847,
+      "zone": "middle"
+     },
+     {
+      "preset": "farmstead",
+      "start": false,
+      "d": 2210,
+      "zone": "middle"
+     }
+    ],
+    "roadsKm": 12.3,
+    "provinces": [
+     "crystal-fields",
+     "taiga",
+     "green-lowlands",
+     "frost-wastes",
+     "high-plateau",
+     "old-forest",
+     "glowroot-wilds",
+     "ocean",
+     "dune-sea"
+    ]
+   },
+   "crystal": {
+    "biome": "crystal_fields",
+    "prov": "crystal-fields",
+    "holds": [
+     "stone",
+     "iron",
+     "crystal",
+     "water"
+    ]
+   }
+  }
+ },
+ "errors": []
+}

@@ -1,0 +1,37 @@
+{
+ "phone": false,
+ "tag": "before",
+ "wx": "rain",
+ "errors": [],
+ "spots": {
+  "road": {
+   "at": [
+    4000,
+    4143
+   ],
+   "weather": {
+    "mode": "rain",
+    "t": 83,
+    "kind": "rain",
+    "cloud": 0.95,
+    "rain": 0.6,
+    "snow": 0,
+    "fog": 0.35,
+    "wind": 0.6,
+    "wet": 0.85,
+    "clouds": {
+     "n": 96,
+     "deckY": 1959,
+     "builds": 1,
+     "rowsLast": 96,
+     "buildMs": 1.2999999523162842,
+     "worstStepMs": 1.2999999523162842,
+     "lastBuildT": 83
+    },
+    "fx": {
+     "rain": 0.6
+    }
+   }
+  }
+ }
+}

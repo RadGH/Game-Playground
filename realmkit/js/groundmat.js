@@ -600,7 +600,7 @@ ${SUN_SHADOW_FNS}void main() {
       hmax = max(hmax, hb[i]);
     }
   }
-  vec3 c = vec3(0.0); float bt = 0.0, rockShare = 0.0;
+  vec3 c = vec3(0.0); float bt = 0.0, rockShare = 0.0, soak = 0.0;
   for (int i = 0; i < 8; i++) {
     // (R6: snow meets what it lies on over a wider band — soft edges, no cut-out)
     float bd = band + 0.3 * smoothstep(0.0, 0.2, wf[7]);     // (R7: by where snow CAN lie, so its very edge is soft too)    // (every layer: where snow lies, it and what is under it share a wide band)
@@ -608,12 +608,14 @@ ${SUN_SHADOW_FNS}void main() {
     float b = hb[i] - hmax + bd; b *= b;
     vec3 t = lc[i].rgb * (i < 5 ? tint : (i < 7 ? rtint : vec3(1.0)));
     c += b * t; bt += b; if (i == 5 || i == 6) rockShare += b;
+    soak += b * (i == 2 || i == 4 ? 1.0 : i == 3 ? 0.25 : 0.0);   // (bare ground rain stands on: puddles below)
   }
-  c /= max(bt, 1e-5); rockShare /= max(bt, 1e-5);
+  c /= max(bt, 1e-5); rockShare /= max(bt, 1e-5); soak /= max(bt, 1e-5);
   // big-scale colour variation (hundreds of metres; a gentle hue and value drift, not a second copy of the picture)
   float mv = vnoise(p / 260.0) - 0.5, mv2 = vnoise(p / 61.0 + 11.3) - 0.5;
   c *= 1.0 + vec3(0.13, 0.1, 0.05) * mv * 2.0 + vec3(0.05) * mv2 * 2.0;
   // S2b: under the ground cover the ground is painted in the plants' own colours and clumps (no ring where they end)
+  float gcCov = 0.0;      // (how much of the ground cover's plants stand here: no puddles under them)
   float gcd = distance(p, uGcFocus);      // the cover's middle (the camera on foot; ahead of it when flying)
   if (uGcInfo.x > 0.5 && gcd < uGcInfo.y * 1.3) {
     vec2 gg = p / uGcGrid.x;
@@ -622,6 +624,7 @@ ${SUN_SHADOW_FNS}void main() {
     int row = int(texelFetch(uGcMask, ivec2(mod(floor(gg + 0.5), uGcGrid.y)), 0).b * 255.0 + 0.5);
     cov *= (1.0 - smoothstep(uGcInfo.y * 0.45, uGcInfo.y * 1.2, gcd)) * smoothstep(0.62, 0.8, nS.y) * (1.0 - rockShare) * uGcInfo.w;
     if (cov > 0.002) c = gcGroundPaint(c, p, uGcCol[row], cov, uGcInfo.z);
+    gcCov = cov;
   }
   // forests seen from afar (the trees themselves are drawn nearer in)
   float can = vTint.a * smoothstep(uCanopyFrom * 0.8, uCanopyFrom * 1.25, dist);
@@ -684,6 +687,7 @@ ${SUN_SHADOW_FNS}void main() {
   vec3 col = alb * (sunC * sun * shade + sky);
   // W5: wet ground shines: the sky in it at a grazing look, the sun's glint; puddles fill the flat low spots near you
   // (Tree Kit's puddle field), the sky in them, rain rings while it rains
+  float pmD = 0.0;      // (?debug=weather: the puddles' share, for the picture below)
   if (wetG > 0.02) {
     vec3 vv = normalize(-vRel);
     vec3 rw = reflect(-vv, n);
@@ -691,7 +695,14 @@ ${SUN_SHADOW_FNS}void main() {
     col += skyAt(normalize(vec3(rw.x, abs(rw.y), rw.z))) * fw * wetG * 0.3;
     col += sunC * pow(max(dot(n, normalize(uSunDir + vv)), 0.0), 90.0) * wetG * 0.5 * shade;
     if (dist < 160.0) {
-      float flatW = smoothstep(0.86, 0.97, nS.y) * (1.0 - rockShare);
+      // (blotch fix 2026-12-12, Farhaul's Landing: the puddle field covered every flat metre alike, so after rain green
+      // meadows wore big sky-pale mirror blotches that read as snow or frost. Rain soaks into grass and drains through
+      // sand and lies in leaf litter (forest floor — which, tinted by its biome, also reads as green grass in cleared
+      // woodland like the Landing's); it stands on bare packed ground: dirt / gravel, mud, and roads, trails and the
+      // player's roads in their ruts. The share of those layers as drawn here (after the height blend: puddles only
+      // where bare ground shows, not on grass with a little dirt under it)
+      float bareW = max(soak * (1.0 - gcCov), netCov);
+      float flatW = smoothstep(0.86, 0.97, nS.y) * (1.0 - rockShare) * smoothstep(0.45, 0.85, bareW);
       float pm = tkPuddleMask(p, wetG, flatW, 0.0) * (1.0 - smoothstep(90.0, 160.0, dist));
       if (pm > 0.01) {
         vec3 pn = vec3(0.0, 1.0, 0.0);
@@ -699,7 +710,7 @@ ${SUN_SHADOW_FNS}void main() {
         vec3 pr = reflect(-vv, pn);
         float fp = 0.02 + 0.98 * pow(1.0 - max(dot(pn, vv), 0.0), 5.0);
         vec3 pc = mix(alb * 0.3 * (uSkyCol + sunC * 0.25), skyAt(normalize(vec3(pr.x, abs(pr.y), pr.z))), 0.35 + 0.6 * fp);
-        col = mix(col, pc, pm);
+        col = mix(col, pc, pm); pmD = pm;
       }
     }
   }
@@ -721,9 +732,10 @@ ${SUN_SHADOW_FNS}void main() {
   }
   if (uDebug > 0.5) col = vec3(0.55) * (uSunCol * sun * shade + sky) * 0.35;      // ?debug=light: the light alone (no pictures)
   if (uDebug > 1.5) col = vec3(shade);                                         // ?debug=shadow: the sun's shadow alone
+  if (uDebug > 4.5) col = vec3(wetG, snowLie, pmD);                          // ?debug=weather: red wet ground, green lying snow, blue puddles
 #ifdef SUN_SHADOWS
-  if (uDebug > 2.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(fract(a.xy * 8.0), a.z); }   // ?debug=shadowuv
-  if (uDebug > 3.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(texture(uShadowNear, vec3(a.xy, a.z)), sunShadow(vWorld, n), sun); }   // ?debug=shadowmap
+  if (uDebug > 2.5 && uDebug < 4.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(fract(a.xy * 8.0), a.z); }   // ?debug=shadowuv
+  if (uDebug > 3.5 && uDebug < 4.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(texture(uShadowNear, vec3(a.xy, a.z)), sunShadow(vWorld, n), sun); }   // ?debug=shadowmap
 #endif
   col = applyAir(col, vWorld);
   gl_FragColor = vec4(col, 1.0);

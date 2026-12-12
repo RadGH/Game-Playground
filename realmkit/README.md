@@ -24,7 +24,7 @@ a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a
 **Play:** http://localhost:8401/realmkit/ on this PC (a phone on the LAN: http://192.168.1.111:8401/realmkit/).
 Another realm: `?seed=N`; made afresh (not from this browser's store) `?fresh=1`; size `?size=65536`; a world kind `?preset=continent|coast|archipelago|inland|highlands`; sea share `?sea=0.4`; world grid `?grid=1024`; lands `?region=7000` (bigger lands); `?view=walk|top`; `?time=17` (sun); W5: `?day=3`, `?wx=live|clear|cloudy|fog|rain|storm|snow`, `?clock=0|60|720` (realm seconds a second), `?clouds=low|medium|high`, `?wxmap=1` (the map opens with the weather layer);
 `?networks=0` (no towns, roads or trails: before / after); `?fauna=0` (no wildlife: before / after); `?shadows=0|1` (default: on for Medium / High, off on Low and phones); `?detail=0` (no grass, rocks or props: before / after); `?erosion=0` (the same realm without erosion, to
-compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `?warm=0` (no shader warm-up or guard:
+compare); `?debug=light|shadow|weather` (the ground's light / the sun's shadow / wet ground, lying snow and puddles alone); `?warm=0` (no shader warm-up or guard:
 before / after for freezes).
 **Next:** the lead publishes S3c and the owner walks a meadow, a wood and a lake shore, flies low over a herd and through a shower, and says what reads wrong (S7: perched birds now stand on the crowns); the lead publishes W5 and the owner watches a day go by with the clock running (Live weather), flies into a storm front and through a dawn valley fog, and says what reads wrong; the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
@@ -1214,6 +1214,25 @@ earth.
 Not done / left: Realm Kit's own roads can't be given a surface yet (the design's "upgrade a generated road" — they are
 painted from the network's own segments); bridges (H15); a real-phone check.
 
+## Puddles only on bare ground (blotch fix), 2026-12-12
+
+**What the blotches were:** W5's rain puddles. After rain (live weather) the ground shader filled the Tree Kit puddle
+field on every flat metre within 160 m of the camera, whatever the ground was, and each puddle mirrors the overcast sky
+— so green meadows (and the Landing's cleared woodland, whose forest-floor layer is tinted green) wore big pale
+blue-white mirror patches that read as snow or frost. Not snow (lying snow was 0 there), not a texture cell, not grass gaps.
+
+**Fix** (`js/groundmat.js`): puddles stand only where rain does — on bare packed ground as drawn after the height blend
+(dirt / gravel 1, mud 1, sand 0.25; grass, forest floor, rock and snow 0), under no ground-cover plants, and on roads,
+trails and the player's painted roads (their cover). Wet ground still darkens and shines everywhere it rains; river beds,
+real snow and rock are untouched; roads still collect puddles.
+
+**Debug:** `?debug=weather` — red wet ground, green lying snow, blue puddles.
+
+Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--only farhaul,meadow,road,snow,river] [--wx rain] [--seed N]`):
+`shots/blotch/{before,after}-{desk,phone}-{farhaul,meadow-rain,road-rain,snow-rain,river-rain}[-debug].jpg` (Farhaul seed
+4242's Landing in its own live rain; Realm Kit seed 1 forced rain); seeds 2 and 3 meadow + road after
+(`after-desk-{meadow,road}-s2|s3-rain`). 0 console errors. Realm Kit 116/116, Farhaul 120/120.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -1432,6 +1451,7 @@ painted from the network's own segments); bridges (H15); a real-phone check.
 
 ## History
 
+- **Blotch fix (2026-12-12, helper)** — rain puddles only on bare ground and roads, not meadows; `?debug=weather`; `tools/blotch-shots.mjs`, `shots/blotch/`.
 - **H5 painted road surfaces (2026-12-12, H5 helper, for Farhaul)** — `look.setEdits` + per-pixel dirt / gravel /
   paved in `js/groundmat.js`, `realm.edits.surfaceAt`, painted cores keep the land's layers, no grass within half a step
   of a core, map colours by surface, `?edit=1` surface button; `tests/h5.test.mjs` (2), `tools/h5-shots.mjs`, `shots/h5/`.

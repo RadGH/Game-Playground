@@ -1,0 +1,124 @@
+{
+ "phone": true,
+ "tag": "after",
+ "wx": "rain",
+ "errors": [],
+ "spots": {
+  "meadow": {
+   "at": [
+    3657,
+    4126
+   ],
+   "weather": {
+    "mode": "rain",
+    "t": 83,
+    "kind": "rain",
+    "cloud": 0.95,
+    "rain": 0.6,
+    "snow": 0,
+    "fog": 0.35,
+    "wind": 0.6,
+    "wet": 0.85,
+    "clouds": {
+     "n": 64,
+     "deckY": 1959,
+     "builds": 1,
+     "rowsLast": 64,
+     "buildMs": 1.3000000715255737,
+     "worstStepMs": 1.3000000715255737,
+     "lastBuildT": 83
+    },
+    "fx": {
+     "rain": 0.6
+    }
+   }
+  },
+  "road": {
+   "at": [
+    4000,
+    4143
+   ],
+   "weather": {
+    "mode": "rain",
+    "t": 83,
+    "kind": "rain",
+    "cloud": 0.95,
+    "rain": 0.6,
+    "snow": 0,
+    "fog": 0.35,
+    "wind": 0.6,
+    "wet": 0.85,
+    "clouds": {
+     "n": 64,
+     "deckY": 1957,
+     "builds": 1,
+     "rowsLast": 64,
+     "buildMs": 1.3000000715255737,
+     "worstStepMs": 1.3000000715255737,
+     "lastBuildT": 83
+    },
+    "fx": {
+     "rain": 0.6
+    }
+   }
+  },
+  "snow": {
+   "at": [
+    4520,
+    7976
+   ],
+   "weather": {
+    "mode": "rain",
+    "t": 83,
+    "kind": "rain",
+    "cloud": 0.95,
+    "rain": 0.6,
+    "snow": 0,
+    "fog": 0.35,
+    "wind": 0.6,
+    "wet": 0.85,
+    "clouds": {
+     "n": 64,
+     "deckY": 1957,
+     "builds": 1,
+     "rowsLast": 64,
+     "buildMs": 1.3000000715255737,
+     "worstStepMs": 1.3000000715255737,
+     "lastBuildT": 83
+    },
+    "fx": {
+     "rain": 0.6
+    }
+   }
+  },
+  "river": {
+   "at": [
+    6044,
+    3299
+   ],
+   "weather": {
+    "mode": "rain",
+    "t": 83,
+    "kind": "rain",
+    "cloud": 0.95,
+    "rain": 0.6,
+    "snow": 0,
+    "fog": 0.35,
+    "wind": 0.6,
+    "wet": 0.85,
+    "clouds": {
+     "n": 64,
+     "deckY": 1957,
+     "builds": 1,
+     "rowsLast": 64,
+     "buildMs": 1.3000000715255737,
+     "worstStepMs": 1.3000000715255737,
+     "lastBuildT": 83
+    },
+    "fx": {
+     "rain": 0.6
+    }
+   }
+  }
+ }
+}

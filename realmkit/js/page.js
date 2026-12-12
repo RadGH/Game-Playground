@@ -448,6 +448,8 @@ for (const b of document.querySelectorAll('[data-fauna]')) {
   b.addEventListener('click', () => { wildlife?.setOn(b.dataset.fauna === '1'); store.set('wildlife', b.dataset.fauna); for (const o of document.querySelectorAll('[data-fauna]')) o.classList.toggle('on', o === b); });
 }
 // R6: the frame-rate cap
+// (declared here, before the Look tab's buttons read it: see frameCap below)
+let fpsCap = +(params.get('fps') ?? store.get('fps', 60)) || 0, lastDrawT = -1e9, stillT = 0;
 segOn('#fpscap', 'data-fps', fpsCap);
 $('#fpscap').addEventListener('click', e => { const b = e.target.closest('[data-fps]'); if (!b) return; fpsCap = +b.dataset.fps; store.set('fps', fpsCap); segOn('#fpscap', 'data-fps', fpsCap); });
 for (const b of document.querySelectorAll('[data-q]')) {
@@ -466,7 +468,6 @@ const timed = (name, f) => { const t0 = performance.now(); f(); const d = perfor
 // (30 / 60 / none, default 60 — a 120–144 Hz screen drew twice as often for nothing) and an idle rate: when the camera,
 // the input and any vehicle have been still for IDLE_AFTER s, 20 frames a second until something moves. (A hidden tab
 // draws nothing: the browser stops its frames.) ?fps=30|60|0
-let fpsCap = +(params.get('fps') ?? store.get('fps', 60)) || 0, lastDrawT = -1e9, stillT = 0;
 const IDLE_AFTER = 4, IDLE_FPS = 20, lastCam = { p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion() };
 function frameCap(t) {
   const moved = camera.position.distanceToSquared(lastCam.p) > 1e-6 || 1 - Math.abs(camera.quaternion.dot(lastCam.q)) > 1e-8 || drive?.seated || input.active?.();

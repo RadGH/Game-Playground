@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -972,6 +972,41 @@ through the cliff at the top, a "horizontal waterfall" — white-water rapids dr
 joining: the fall geometry needs its own round).
 **Checks:** `tests/r6.test.mjs` (bushes per biome, the shrub flag); Realm Kit node tests 96 / 96 (boats sail through the
 new basins); browser desktop + phone 0 console errors.
+
+## Owner's list (R7), 2026-12-11
+
+The R6 leftovers and the owner's reports realmkit 305–308 (shots: `shots/r7/`, `before-*` / `after-*`, `-phone` = 390 × 844
+on Low, `report-<id>-owner|before|after.jpg` at each report's own camera; `tools/r7-shots.mjs` (+ `rock-foot`, on foot
+10 m from the face), `tools/r7-reports.mjs`, `tools/bridge-stats.mjs`).
+
+| Report | Cause | Fix |
+|---|---|---|
+| Mountain rock (third time: *"mountains are clearly tiled, any way to randomize the texture so it isn't a repeating texture?"*); from a few hundred metres one cobble pattern in two brightnesses, a scale lattice and near-black speckles at mid distance | The source picture itself: Biome Kit's granite / sandstone are cobbles of one stone size. Hex tiling (R5) and four sets of it (R6) moved the stones about, never changed their size; their dark gaps were the speckles. | **Rock no longer comes from a picture of stones.** `groundmat.js rockTex` draws it: **beds** along the tilted, wavy strata (a lit lip above each, a shaded underside: small ledges), **joints** down the fall line offset from bed to bed, both broken along their length and only near (a long dark line from afar reads as a pen stroke); **stains** down the faces; **ledges** holding scree, grit and soil; colour at ~700 m (mineral drift), the strata, ~100 m and ~30 m patches and the faces' own undulation (lit per pixel out to ~600 m). The fine detail is Realm Kit's **own rock pictures made from noise** (`tools/rock-textures.py` → `textures/rock_granite.webp` — grain, flakes, straight-ish hairline fractures in two families; `rock_sandstone.webp` — laminae of uneven thickness, cross-bedding), read without tiling (two reads at offsets chosen by slow noise) and gone once a picture is ~10 pixels across, so no repeat can show at any height. Each projection is picked on a noisy line, not blended. Every piece is hashed from where it is. Snow: a layer's own height counts only once it has some weight (a trace of snow beat the rock in its hollows). |
+| 306 *"Bottom of waterfall has dry spot behind it"* | The river below a fall started at its first point, often its own run 15–20 m out from the cliff; the bed between showed. | `water3d.js buildRibbons`: a run that starts at a fall's foot reaches back to the cliff (while the ground stays under its surface, then a metre into the rock); after a cut, the first row is the foot point itself. |
+| 307 *"Top of waterfall has water spikes clipping through the cliff"* | The lake above a fall carried its level 30 m down the cliff past its outlet (W1b's shore rule): still water floating over the drop, its edge cut into spikes by the rock, and the ground's wet-bed darkening in the same panels. | `surface.js`: by a fall's top only the lake's own cells carry its level; the still-water pass drops any surface that slopes (still water is flat); the ground's wet bed only under flat water. |
+| 308 *"Appears to be a horizontal waterfall right here. Also segments of the waterfall do not connect seamlessly"* | The sheet slid down the river's path over the cut segment (a slanted chute) and was pushed off the lip until the ground was 1.5 m under it (bed showing between river and sheet); white water was one white sheet over the whole width, streaks sliding down it. | `buildFalls`: the sheet leaves at the **lip** (the last spot where the ground is still the river's bed — the river above now runs on to it) and falls on its throw (v0 · t), clear of the cliff below the lip. Water Kit `surface-glsl.js`: **broken white water** — standing waves across the flow that stay put, foam trailing off them, dark water between (rapids and the churn below every fall; Oathwild's Water Kit rivers too). |
+| 305 *"These bridges are nonsensical. Bridges should attempt to align at 90 degrees to the water, and minimize distance"* | The crossing was wherever the grid path met the river, at any angle; a low floodplain let the deck run on (spans 2–4 × the water, up to 295 m). | `network.js squareCrossings`: every road and trail crossing looks along the river (roads ±140 m, highways ±200, trails ±60, 4 × the width on wide rivers) for the crossing **square to the flow** and **as short as the banks allow** (the deck's own dry-bank rule), with a straight lead onto the deck on each bank, the approach bending to meet it (cost: span × 12, 6 on a trail, + the extra length; legs dry, off towns, within the class's slope). The banks are points of the line, so the deck runs bank to bank. `water.near` gives the channel's direction. **GEN_VERSION `v3-r7`.** |
+
+**Bridges** (`tools/bridge-stats.mjs`, water bridges, before → after): seed 1 / 2 / 3 — angle to the flow median 79.9 / 76.6 /
+79.4° → 90 / 90 / 90°; within 15° of square 57 / 52 / 80 % → 92 / 84 / 80 %; span over the water's width median 2.0 / 2.5 / 3.6 →
+1.4 / 2.0 / 2.8, p90 4.4 / 3.6 / 4.3 → 1.7 / 2.9 / 3.6. The few left at an angle cut across the edge of a bend or a pool, where
+the slanted span is the shortest.
+**Frame time** (median ms, render + read-back of 30 frames, this PC): rock face mid, desktop Medium 13.1 → 9.4–9.6 (the
+picture reads it replaced cost more than the noise); phone-sized Low 10.8 → 11.0 (12.4 on one run; runs differ by ~1.5 ms).
+**Checks:** Realm Kit node 96 / 96 (W2: no ribbon row spans a fall, sheets clear of the cliff), Drive Kit 21 / 21, House Kit
+102 / 104 (2 skipped), Water Kit 17 / 17; browser desktop + phone 0 console errors.
+**Not done:**
+- *Cloud level steps* (seen level or from below where a peak rises through the slab): tried a per-pixel jittered slice
+  height, slices drawn at their slab's near face with a jittered occlusion test, and a fade by the height at which the
+  pixel's ray meets the mountain — none removed the lines on `clouds-side` (the steps did not follow the ground-based
+  fades; one try left a dither and a bright line at camera height), so the clouds are unchanged. The real fix is a
+  ray-marched slab (or the scene's depth for a soft fade), a bigger change than this round.
+- *Harbour arc from high*: not the basin's floor (flat −3.5 m to ~230 m, then the natural floor, no ridge), not the river
+  ribbons, the sun's shadows or the ground's detail fade (each switched off: the arc stayed); a wider calm round the rim
+  did not remove it either. Unchanged; next: the still water's swell / far-ripple terms by distance from the camera.
+- Snow on steep rock still shows some straight-sided patches (its slope rule follows the vertex normals of coarse
+  triangles).
+- A real-phone frame check.
 
 ## How it is drawn
 

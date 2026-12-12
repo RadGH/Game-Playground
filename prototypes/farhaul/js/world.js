@@ -6,6 +6,7 @@
 //   const world = await createWorld({ canvas, seed, treeEdits, tune, onStage, onMapGo, onMapClose })
 //   everything createRealmView gives (realm, ctl, trees, detail, towns, maps, hero, edits, ready, frame, placeWalker,
 //   addColliders, screenshot…), plus:
+//   world.landingFace(at)        → [x, z] the Landing's middle when `at` is within 400 m of it (face the town), else null
 //   world.landing()              → [x, y, z] the start spot: just outside the Landing's gate (Realm Kit's start-town slot,
 //                                  within 300 m of the middle — H0)
 //   world.swingBody(x, z)        the settler turns to (x, z) and swings (the chop / pick swing)
@@ -52,5 +53,11 @@ export async function createWorld({ canvas, seed, treeEdits = null, tune, qualit
     return [x, realm.groundAt(x, z), z];
   }
 
-  return Object.assign(view, { landing, swingBody: view.swing, setSpeeds: () => view.ctl.setSpeeds(speeds()) });
+  /** Where the Landing's middle is ([x, z]) when `at` is near it (within 400 m), so the settler starts facing the town. */
+  function landingFace(at) {
+    const t = realm.startTown?.(); if (!t) return null;
+    return Math.hypot(t.x - at[0], t.z - at[2]) < 400 ? [t.x, t.z] : null;
+  }
+
+  return Object.assign(view, { landing, landingFace, swingBody: view.swing, setSpeeds: () => view.ctl.setSpeeds(speeds()) });
 }

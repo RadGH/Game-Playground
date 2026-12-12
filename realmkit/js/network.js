@@ -498,6 +498,16 @@ export function planNetworks(realm, { onStage = null } = {}) {
     }
     if (!ok) towns.splice(towns.indexOf(t), 1);
   }
+  // brief.gateRoads (small realms): a gate no road was laid to gets a track out to the nearest road, so the town's
+  // paved street never stops dead in the grass at its edge (Farhaul H0 look: "a paved square floating beside the Landing")
+  if (BR.gateRoads) for (const t of towns) {
+    if (t.preset === 'farmstead') continue;
+    for (const g of t.gates) {
+      if (g.node < 0 || usedGate.has(g.node + ':' + g.x)) continue;
+      const r = search([g.node], k => roadRank[k] >= 3 && k !== g.node, roadCost('track'), () => 0, 40000);
+      if (r) { addPath(r.path, 'track'); usedGate.add(g.node + ':' + g.x); connector.push([g, 'track']); }
+    }
+  }
   mark('net-roads');
 
   // ------------------------------------------------ chains: the road graph walked into polylines

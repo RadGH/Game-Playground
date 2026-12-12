@@ -79,3 +79,21 @@ for (const [n, seed] of SEEDS.entries()) {
     assert.equal(groups.size, 1, 'one road network');
   });
 }
+
+test('every town gate has a road out (no paved street stopping in the grass)', () => {
+  // Farhaul H0 look: the Landing's third street ended at the plateau's edge with no road beyond, so it read as a paved
+  // square lying on the grass. brief.gateRoads (small default) lays a track from every gate no road reached.
+  realms.forEach((r, s) => {
+    for (const t of r.net.towns) {
+      if (t.preset === 'farmstead') continue;
+      for (const g of t.gates) {
+        const ok = r.net.roads.some(rd => { for (let i = 0; i < rd.pts.length; i += 4) if (Math.hypot(rd.pts[i] - g.x, rd.pts[i + 1] - g.z) < 3) return true; return false; });
+        assert.ok(ok, `seed ${SEEDS[s]} ${t.id} gate at ${g.x}, ${g.z} has no road`);
+      }
+    }
+  });
+  // and the check catches the old realms (gateRoads off): some gate there had none
+  const old = generateRealm({ size: 8192, gateRoads: false }, 1);
+  const openOld = old.net.towns.filter(t => t.preset !== 'farmstead').flatMap(t => t.gates).filter(g => !old.net.roads.some(rd => { for (let i = 0; i < rd.pts.length; i += 4) if (Math.hypot(rd.pts[i] - g.x, rd.pts[i + 1] - g.z) < 3) return true; return false; }));
+  assert.ok(openOld.length > 0);
+});

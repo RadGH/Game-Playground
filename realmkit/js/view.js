@@ -19,7 +19,8 @@
 //        ground · hero · edits · quality · coarse
 //   await view.ready             the ground round the walker built, every shader warmed — hide the loading screen now
 //                                (place the walker first: view.placeWalker right after createRealmView resolves)
-//   view.placeWalker([x, y, z])  stand the traveller there on the drawn ground
+//   view.placeWalker([x, y, z], { face: [x, z] }?)  stand the traveller there on the drawn ground (facing a point, the
+//                                camera behind it: e.g. a game's start town on a new world)
 //   view.addColliders(fn)        the game's own solid things: fn(x, z, r) → [[x, z, radius]] (the walker steps round them)
 //   view.frame(dt, inp, { walking, mapOpen })   one frame (inp: js/input.js shape); mapOpen: only the full map updates
 //   view.swing(faceX, faceZ)     the traveller turns to a point and swings what is in its hand (as js/chop.js does)
@@ -125,9 +126,10 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   const ctl = createControls({ THREE, camera, realm, speeds,
     colliders: (x, z, r) => { const out = [...trees.colliders(x, z, r), ...detail.colliders(x, z, r)]; for (const f of extra) out.push(...f(x, z, r)); return out; },
     boxes: (x, z, r) => towns.colliders(x, z, r) });
-  function placeWalker(at) {
+  function placeWalker(at, { face = null } = {}) {
     ctl.setMode('walk', [at[0], at[2]]);
     const W = ctl.walker; W.vx = W.vz = 0; W.vy = 0;
+    if (face && Math.hypot(face[0] - at[0], face[1] - at[2]) > 0.5) W.camYaw = W.yaw = Math.atan2(-(face[0] - at[0]), -(face[1] - at[2]));
   }
 
   // ---------------------------------------------------------------- the traveller (Planet Kit's hero, a Tabard body)

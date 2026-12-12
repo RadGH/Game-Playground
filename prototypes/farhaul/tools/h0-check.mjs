@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2), has = k => args.includes('--' + k);
 const opt = k => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
-const phone = has('phone'), tag = phone ? 'phone' : 'desktop', out = 'prototypes/farhaul/shots/h0';
+const phone = has('phone'), tag = phone ? 'phone' : 'desktop', out = process.env.OUT_DIR || 'prototypes/farhaul/shots/h0';   // OUT_DIR: another folder (the H2 fixes' after shots)
 mkdirSync(out, { recursive: true });
 const results = [], times = {}, errors = [];
 const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a);

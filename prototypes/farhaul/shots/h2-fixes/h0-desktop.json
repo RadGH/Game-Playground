@@ -1,0 +1,45 @@
+{
+ "results": [
+  {
+   "name": "an H1 (32 km) world continues on the 8 km realm",
+   "ok": true,
+   "detail": "{\"before\":{\"size\":null,\"bag\":4,\"landing\":[21225.93,17.91,21980.44]},\"w\":{\"size\":8192,\"at\":[3977,4377],\"fromMid\":305,\"start\":{\"R\":119,\"name\":\"The Landing\",\"fromMid\":226,\"fromYou\":104},\"landing\":[3976.99,422.78,4376.97]}}"
+  },
+  {
+   "name": "it wakes at the Landing with its bag",
+   "ok": true,
+   "detail": "bag 4/4, 104 m from the Landing"
+  },
+  {
+   "name": "a new world plays on the 8 km realm",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the Landing (start town) is within 300 m of the middle",
+   "ok": true,
+   "detail": "{\"R\":119,\"name\":\"The Landing\",\"fromMid\":226,\"fromYou\":104}"
+  },
+  {
+   "name": "the settler starts beside the Landing (at its gate)",
+   "ok": true,
+   "detail": "104 m from its middle (town radius 119 m), 305 m from the middle"
+  },
+  {
+   "name": "it continues from the store",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "times": {
+  "moved": 12.7,
+  "new-first": 22.1,
+  "new-again": 9.7
+ },
+ "errors": []
+}

@@ -1,11 +1,12 @@
 // Realm Kit H0 (2026-12-11) — small realms in the browser: for each seed, the whole map with the rings drawn, the start
 // town on foot, each fantasy province from the ground (Crystal Fields, Glowroot Wilds); page ready time; 0 errors.
 //   node realmkit/tools/h0-shots.mjs     SEEDS=1,2,3  PHONE=1 (390 × 844, Low)  SIZE=8192  ONLY=map,start,crystal,glow
+//   OUT_DIR=<folder> writes there instead (the H2 leftovers' after pictures: shots/h2-fixes/)
 // → realmkit/shots/h0/s<seed>[-phone]-<spot>.jpg + info[-phone].json. Takes the heavy-job lock (Playwright).
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const OUT = fileURLToPath(new URL('../shots/h0/', import.meta.url)); mkdirSync(OUT, { recursive: true });
+const OUT = process.env.OUT_DIR ? process.env.OUT_DIR.replace(/[/]?$/, '/') : fileURLToPath(new URL('../shots/h0/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const phone = !!process.env.PHONE, size = +(process.env.SIZE || 8192);
 const seeds = (process.env.SEEDS || '1,2,3').split(',').map(Number);
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null, want = k => !only || only.includes(k);

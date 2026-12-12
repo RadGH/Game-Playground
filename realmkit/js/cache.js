@@ -13,7 +13,7 @@ import { SMALL_REALM } from './layout.js';
 const DB = 'realmkit', STORE = 'realms', META = 'used', EDITS = 'edits', KEEP = 3;
 
 // (H0: small realms — 12 km and under — changed with the small defaults; bigger realms keep their keys and their stores)
-export const realmKey = (brief, seed) => `${GEN_VERSION}${(brief.size ?? 32768) <= SMALL_REALM.maxSize ? '-h0' : ''}|${seed}|${JSON.stringify(Object.keys(brief).sort().map(k => [k, brief[k]]))}`;
+export const realmKey = (brief, seed) => `${GEN_VERSION}${(brief.size ?? 32768) <= SMALL_REALM.maxSize ? '-h0b' : ''}|${seed}|${JSON.stringify(Object.keys(brief).sort().map(k => [k, brief[k]]))}`;
 
 export function realmCache() {
   let dbp = null;

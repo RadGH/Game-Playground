@@ -41,13 +41,14 @@ export const SMALL_REALM = Object.freeze({
   start: { within: 300, preset: 'farming-village' },
   towns: { 'market-town': 0, 'farming-village': { count: 2, zone: 'middle' }, 'frontier-outpost': { count: 1, zone: 'outer', near: 'crystal-fields' }, farmstead: 4 },
   townGap: 1400,
+  gateRoads: true,      // every town gate gets a road out (no paved street stopping in the grass at the town's edge)
 });
 export const ZONE_BLEND = 420;      // how far a province's look reaches over its border (js/shape.js provWeights)
 export function fillBrief(b = {}) {
   const out = { ...DEFAULT_BRIEF, ...b, rivers: { ...DEFAULT_BRIEF.rivers, ...(b.rivers || {}) } };
   if (b.edges) out.edges = { ...b.edges };
   if (out.size <= SMALL_REALM.maxSize && b.small !== false) {
-    for (const k of ['regionSize', 'preset', 'calm', 'zones', 'start', 'towns', 'townGap']) if (b[k] === undefined) out[k] = structuredClone(SMALL_REALM[k]);
+    for (const k of ['regionSize', 'preset', 'calm', 'zones', 'start', 'towns', 'townGap', 'gateRoads']) if (b[k] === undefined) out[k] = structuredClone(SMALL_REALM[k]);
     if (b.start && typeof b.start === 'object') out.start = { ...SMALL_REALM.start, ...b.start };      // e.g. { name: 'X' }
   }
   if (out.zones) for (const z of out.zones) for (const id of [...(z.provinces || []), ...(z.only || [])]) if (!PROVINCES[id]) throw new Error(`realmkit brief: zone "${z.id}" names an unknown province "${id}"`);

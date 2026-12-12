@@ -2,7 +2,10 @@
 // page's side panel and a game's data checks read this; nothing here draws.
 //
 //   modelSpec(id) → { id, implement, dims, sockets, wheels, movers, parts: [{ name, hint, tris }],
-//                     tris: { body, wheels, movers, total }, hints: [materials used], bounds: { min, max } }
+//                     tris: { body, wheels, movers, total }, hints: [materials used], bounds: { min, max },
+//                     marks: { name: { at, on?, about, tris } }, shellOf? }
+// H7: marks = the module marks (optional parts a game shows when a module is fitted; 'at' = where the part sits, e.g.
+// the drone's pad); shellOf = the model whose seats, wheels and size this one keeps exactly (a near-future shell).
 // Sockets, wheels and moving parts are the kit's contract (data/contract.json, kept exactly when the art was rebuilt
 // in K2); parts, triangles and bounds come from the painted models (models/vehicles.json — the real meshes).
 async function load(rel, bin = false) {
@@ -27,7 +30,8 @@ export function modelSpec(id) {
   const hints = [...new Set(Object.values(P.pieces).flatMap(p => p.parts.map(q => q.hint)))];
   const spec = {
     id, implement: C.implement, dims: C.dims, sockets: C.sockets, wheels: C.wheels, movers: C.movers, parts,
-    tris: { ...P.tris }, hints, tile: P.tile,
+    tris: { ...P.tris }, hints, tile: P.tile, shellOf: C.shellOf || null,
+    marks: Object.fromEntries((P.marks || []).map(m => [m.mark, { ...(C.marks?.[m.mark] || {}), on: m.on || null, tris: m.tris }])),
     bounds: { min: P.box.min.map(r2), max: P.box.max.map(r2) },
   };
   cache.set(id, spec);

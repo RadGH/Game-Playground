@@ -13,7 +13,7 @@ from vk_scene import KIT, BUILD, load, smooth_normals
 
 CAT = json.load(open(os.path.join(KIT, "data", "vehicles.json"), encoding="utf8"))
 CON = json.load(open(os.path.join(KIT, "data", "contract.json"), encoding="utf8"))
-AW, AH = 2048, 1536; BIG = 512; SMALL = 256
+AW, AH = 2048, 2048; BIG = 512; SMALL = 256   # H7: 2048 tall (14 vehicle tiles + 2 of attachments)
 
 
 def tiles():
@@ -64,11 +64,13 @@ def main():
         tri["total"] = sum(tri.values())
         box = {k: [round(x, 3) for x in M["box"][k]] for k in ("min", "max")}
         models[id_] = {"tile": [tx, ty, ts], "pieces": pieces, "scene": M["scene"], "tris": tri, "box": box}
+        if M.get("marks"):   # H7: module marks (hidden until a game shows them; not in the triangle count above)
+            models[id_]["marks"] = [{**{k: v for k, v in mk.items() if k != "m"}, "tris": pieces[mk["piece"]]["t"]} for mk in M["marks"]]
         print(f"pack {id_}: {tri['total']} tris ({tri['body']} body + {tri['wheels']} wheels + {tri['movers']} moving), tile {ts}")
     os.makedirs(os.path.join(KIT, "models"), exist_ok=True)
     atlas.save(os.path.join(KIT, "models", "vehicles.png"), optimize=True)
     open(os.path.join(KIT, "models", "vehicles.bin"), "wb").write(bytes(blob))
-    json.dump({"_doc": "Vehicle Kit painted models (K2, tools/vk_pack.py). Per piece in vehicles.bin at `off`: v × position f32[3], v × normal i8[4], v × uv u16[2] (atlas, normalised), v × role u8 (0 fixed, 1 paint, 2 trim), t × 3 indices u16 — each block padded to 4 bytes. scene = the instances (m = 4 × 4 row-major, model space).",
+    json.dump({"_doc": "Vehicle Kit painted models (K2, tools/vk_pack.py). Per piece in vehicles.bin at `off`: v × position f32[3], v × normal i8[4], v × uv u16[2] (atlas, normalised), v × role u8 (0 fixed, 1 paint, 2 trim), t × 3 indices u16 — each block padded to 4 bytes. scene = the instances (m = 4 × 4 row-major, model space); marks (H7) = optional module parts in model space, { piece, mark, on (a moving part it rides on, or null), tris }.",
                "format": "vehiclekit-2", "atlas": {"file": "vehicles.png", "w": AW, "h": AH}, "models": models},
               open(os.path.join(KIT, "models", "vehicles.json"), "w"), separators=(",", ":"))
     print(f"pack: {len(models)} models, {len(blob) / 1024:.0f} KB of meshes")

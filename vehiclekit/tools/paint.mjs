@@ -1,8 +1,10 @@
 // Vehicle Kit (K2): Codex paints one model's clay sheet (ref/<id>/base.png, tools/vk_views.py) as a hand-painted
 // Tabard-style prop — the same route as avatar-3d/tabard/tools/paint.mjs (free, usage-limited). An alignment gate
 // (tools/vk_align.py) asks again when a view drifted more than 4 %.
-//   node vehiclekit/tools/paint.mjs <id…> [--again]
+//   node vehiclekit/tools/paint.mjs <id…> [--again] [--marks]
 // Out: ref/<id>/paint.png + ref/<id>/paint.prompt.txt; Codex's log in ref/<id>/job/codex.log (not in git)
+// --marks (H7): paint the marks sheet (ref/<id>/marks_base.png: the model with every module mark shown, looks.json
+// <id>.marks) → ref/<id>/marks.png + marks.prompt.txt; the bake takes the marks' colours from it
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -17,12 +19,13 @@ const PY = process.env.PYTHON || (process.platform === 'win32'
   : 'python3');
 process.env.PYTHONUTF8 = '1';
 
-const again = process.argv.includes('--again');
+const again = process.argv.includes('--again'), MARKS = process.argv.includes('--marks');
+const NAME = MARKS ? 'marks' : 'paint', BASE = MARKS ? 'marks_base.png' : 'base.png', TAG = MARKS ? '_marks' : '';
 const ids = process.argv.slice(2).filter(a => !a.startsWith('--'));
 if (!ids.length) { console.error('usage: paint.mjs <id…> [--again]'); process.exit(2); }
 
 function prompt(id) {
-  const L = LOOKS[id];
+  const L = MARKS ? { ...LOOKS[id], look: LOOKS[id].marks + '. The base vehicle: ' + LOOKS[id].look } : LOOKS[id];
   return `Use your image generation tool to EDIT the attached base.png and save the result in the current working directory as painted.png (1536x1024 PNG). Do nothing else (do not write code, do not edit other files).
 base.png is a model sheet: the SAME plain clay 3D model of ${L.what} shown FIVE times on a flat grey background — from the LEFT SIDE, the RIGHT SIDE, the FRONT, the BACK, and the TOP (looking straight down). The clay is already coloured by material (body colour, glass, tyres, chrome, wood...).
 Task: paint this exact model as a finished game prop texture reference, as if painting directly onto the clay. Keep every part the colour its clay shows (the body stays ${L.colour}).
@@ -56,22 +59,22 @@ function runCodex(job, text) {
 
 let failed = 0;
 for (const id of ids) {
-  const dir = join(KIT, 'ref', id), job = join(dir, 'job'), out = join(dir, 'paint.png');
+  const dir = join(KIT, 'ref', id), job = join(dir, MARKS ? 'job-marks' : 'job'), out = join(dir, NAME + '.png');
   if (existsSync(out) && !again) { console.log(`${id}: already painted (use --again)`); continue; }
-  if (!LOOKS[id]) { console.error(`${id}: no entry in data/looks.json`); failed++; continue; }
+  if (!LOOKS[id] || (MARKS && !LOOKS[id].marks)) { console.error(`${id}: no ${MARKS ? 'marks ' : ''}entry in data/looks.json`); failed++; continue; }
   mkdirSync(job, { recursive: true });
-  copyFileSync(join(dir, 'base.png'), join(job, 'base.png'));
-  const text = prompt(id); writeFileSync(join(dir, 'paint.prompt.txt'), text);
+  copyFileSync(join(dir, BASE), join(job, 'base.png'));
+  const text = prompt(id); writeFileSync(join(dir, NAME + '.prompt.txt'), text);
   let ok = false;
   for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
     const t0 = Date.now();
     if (!runCodex(job, text)) { console.error(`${id}: Codex made no picture (try ${attempt}, see ${job}/codex.log)`); if (/usage limit|rate limit/i.test(readFileSync(join(job, 'codex.log'), 'utf8'))) { console.error('Codex usage limit reached'); process.exit(3); } continue; }
-    const a = spawnSync(PY, [join(KIT, 'tools', 'vk_align.py'), id, join(job, 'painted.png')], { encoding: 'utf8' });
+    const a = spawnSync(PY, [join(KIT, 'tools', 'vk_align.py'), id, join(job, 'painted.png'), ...(MARKS ? ['--marks'] : [])], { encoding: 'utf8' });
     process.stdout.write(a.stdout || a.stderr);
-    const rep = JSON.parse(readFileSync(join(KIT, 'build', `${id}_align.json`), 'utf8'));
+    const rep = JSON.parse(readFileSync(join(KIT, 'build', `${id}${TAG}_align.json`), 'utf8'));
     const worst = Math.max(...Object.values(rep).map(v => v.scale_off));
-    if (worst <= 0.04) { copyFileSync(join(job, 'painted.png'), out); ok = true; console.log(`${id}: ref/${id}/paint.png (try ${attempt}, ${Math.round((Date.now() - t0) / 1000)} s, worst ${(worst * 100).toFixed(1)}%)`); }
-    else { copyFileSync(join(job, 'painted.png'), join(dir, `paint.rejected-${attempt}.png`)); console.error(`${id}: a view is ${(worst * 100).toFixed(1)}% off on try ${attempt} — painting again`); }
+    if (worst <= 0.04) { copyFileSync(join(job, 'painted.png'), out); ok = true; console.log(`${id}: ref/${id}/${NAME}.png (try ${attempt}, ${Math.round((Date.now() - t0) / 1000)} s, worst ${(worst * 100).toFixed(1)}%)`); }
+    else { copyFileSync(join(job, 'painted.png'), join(dir, `${NAME}.rejected-${attempt}.png`)); console.error(`${id}: a view is ${(worst * 100).toFixed(1)}% off on try ${attempt} — painting again`); }
   }
   if (!ok) failed++;
 }

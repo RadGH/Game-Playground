@@ -17,5 +17,9 @@
   "mower": { "name": "Mower deck", "kind": "implement", "paints": ["tractor_green", "orange", "tractor_red"], "trims": ["mustard"], "paint": "tractor_green", "trim": "mustard" },
   "log_grapple": { "name": "Log grapple", "kind": "implement", "paints": ["mustard", "tractor_green", "orange"], "trims": ["steel_grey"], "paint": "mustard", "trim": "steel_grey" },
   "snow_plough": { "name": "Snow plough", "kind": "implement", "paints": ["orange", "mustard", "tractor_red"], "trims": ["steel_grey"], "paint": "orange", "trim": "steel_grey" },
-  "rover": {"name":"All-terrain rover","kind":"vehicle","paints":["sand","white","orange","steel_grey","olive"],"trims":["sand","steel_grey","white"],"paint":"sand","trim":"sand"}
+  "rover": {"name":"All-terrain rover","kind":"vehicle","paints":["sand","white","orange","steel_grey","olive"],"trims":["sand","steel_grey","white"],"paint":"sand","trim":"sand"},
+  "motorbike": { "name": "Trail motorbike", "kind": "vehicle", "paints": ["orange", "teal", "red", "sand", "white", "slate_blue", "copper"], "trims": ["graphite", "steel_grey", "sand"], "paint": "orange", "trim": "graphite", "note": "Farhaul's two-seat trail bike (H7): the fork turns with the steering, the back wheel rides a swingarm" },
+  "bicycle_frontier": { "name": "Trail bicycle (frontier)", "kind": "vehicle", "paints": ["teal", "orange", "green", "red", "white", "copper"], "trims": ["graphite", "steel_grey", "sand"], "paint": "teal", "trim": "graphite", "note": "The bicycle's near-future shell (H7): same seat, wheels, basket spot and size" },
+  "jeep_frontier": { "name": "Frontier jeep", "kind": "vehicle", "paints": ["sand", "olive", "teal", "slate_blue", "white", "red"], "trims": ["graphite", "white", "sand"], "paint": "sand", "trim": "graphite", "note": "The jeep's near-future shell (H7): same seats, wheels, tow hitch and size" },
+  "boxtruck_frontier": { "name": "Frontier hauler", "kind": "vehicle", "paints": ["slate_blue", "red", "teal", "orange", "olive"], "trims": ["white", "graphite", "sand"], "paint": "slate_blue", "trim": "white", "note": "The box truck's near-future shell (H7): same seats, wheels, 30 crate spaces and size" }
 }

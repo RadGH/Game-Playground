@@ -20,7 +20,11 @@ vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests. **R6 (
 in that vehicle, `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks|surfaces|grade14` at a place. **Fleet**
 (M) opens the fleet hooks (modules, cargo, health, Recover, the grip table). In Realm Kit: http://localhost:8401/realmkit/ →
 **Drive** (key 4) puts a jeep in front of you; the Drive bar adds a bicycle, motorbike, jeep, rover or truck.
-**Next:** the motorbike's own model (Vehicle Kit H7; it is the bicycle at 1.3× until then, one seat); a pedalling clip for
+**H7 (2026-12-12):** the motorbike is Vehicle Kit's own two-seat model (rider + pillion; its fork turns about the raked
+axis, its swingarm follows the back wheel), `addVehicle(id, null, { shell: 'jeep_frontier' })` draws a near-future shell
+with the same physics, `view.setMarks([...])` shows module marks; on a phone in Realm Kit the readout sits beside the
+minimap. See "The fleet (H6)" → "H7".
+**Next:** a pedalling clip for
 the bicycle rider (the sitting clip with the feet on the pedals today); water (wading drag / floating); the pickup,
 hatchback and tractors with trailers on a hinge; a gun mount + gunner seat; get-in / get-out clips.
 **Parked:** multiplayer seats (server-owned seats, driver-owned physics — Oathwild later); low gravity for the rover
@@ -100,10 +104,10 @@ recall, slots, fuel and prices are the game's (H8).
 
 | | Bicycle | Motorbike | Box truck |
 |---|---|---|---|
-| Model | Vehicle Kit `bicycle` (cranks turn with the back wheel, handlebars with the front) | **Stand-in**: the bicycle at 1.3×, red, until Vehicle Kit H7 makes the motorbike (one seat until then; the design has two) | Vehicle Kit `boxtruck` (two seats) |
+| Model | Vehicle Kit `bicycle` (cranks turn with the back wheel, handlebars with the front) | Vehicle Kit `motorbike` (H7; until then a stand-in: the bicycle at 1.3×): two seats, rider + pillion | Vehicle Kit `boxtruck` (two seats) |
 | Physics | Jolt **MotorcycleController**: its lean controller leans into turns and holds the bike up; fork rake 20°; steering lock halves at 6 m/s | the same, fork rake 25°, halves at 9 m/s | WheeledVehicleController, **four-wheel drive** 40 / 60, six gears |
 | "Engine" | the rider's pedalling: crank torque 80 N·m, 25–110 turns a minute, seven gears (2.4 … 0.5) | 38 N·m single, 1,300–8,500 rpm, five gears | diesel 700 N·m flat, 700–2,800 rpm |
-| Weight | 95 kg (bike + rider), centre of mass 0.95 m | 230 kg, 0.8 m, forward 0.15 m (no wheelies, no stoppies) | 4,200 kg empty, 1.05 m |
+| Weight | 95 kg (bike + rider), centre of mass 0.95 m | 230 kg, 0.8 m, forward 0.15 m (no wheelies, no stoppies; H7 checked a lower 0.68 m: it leaned 37° and fell braking out of a turn, so it stays) | 4,200 kg empty, 1.05 m |
 | Top speed (grass, measured) | 27.6 km/h (design 28) | 85.8 km/h (design 85) | 79.2 km/h (design 80) |
 | Health | 80 | 200 | 900 (jeep 450, rover 600) |
 
@@ -118,6 +122,19 @@ a low-rpm "engine" (pedals) slipped.
 **The 14 % grade** (`tests/h6.test.mjs`, also the track's **Gravel grade: 14 %**): the truck with 1.3 t of cargo (5.5 t)
 climbs 200 m of 14 % gravel from rest, never below ~11 km/h, in 4th; empty it is faster. The bicycle climbs it at ~5.5 km/h
 in its bottom gear.
+
+### H7: the motorbike's own model, shells, marks (2026-12-12)
+
+The motorbike preset now drives Vehicle Kit's `motorbike` (wheels 0.36 / 0.35 m instead of the stand-in's 0.442, wheelbase
+1.42 m): final drive 13.5 → 10.7 and brakes 350 / 300 → 285 / 238 N·m (the same road speed and stopping force through the
+smaller wheels), hull boxes moved down to the new seat (0.9 m), two seats (Rider, Pillion). Measured: top speed on grass
+89.5 km/h (h6 test 80–92), a 37° lean in the test turn, brakes to a stop upright; **drive score 14.61 km, 0 falls, 0 stuck,
+45.3 km/h, a wheel off 16.9 %** (stand-in: 14.6 km, 0 / 0, 44.7 km/h, 18 %). The view turns the fork about its raked axis
+by the front wheel's steer angle and swings the swingarm with the back wheel's suspension (Vehicle Kit `suspendModel`).
+`addVehicle(model, preset, { shell })` draws a Vehicle Kit shell whose contract is this model's (`shellOf`), e.g.
+`'jeep_frontier'`; `createVehicleView({ marks })` / `view.setMarks(['rack', 'mast'])` show module marks.
+Phone fix (lead's look): inside a host page (Realm Kit) on a phone the readout sits right of the 116 px minimap, a little
+smaller (`drivekit.css`, `body:not(.dk-page)`); checked at 390 × 844: no overlap. Shots: `vehiclekit/shots/h7/drive-*`.
 
 ### Ground grip by surface
 
@@ -398,10 +415,10 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 
 ## Known
 
-- H6: the motorbike is a stand-in (the bicycle at 1.3×, one seat) until Vehicle Kit H7; the bicycle rider uses the sitting
-  clip with the feet on the pedals (no pedalling clip yet). The jeep reaches ~137 km/h on the flat (the design says 100) —
-  not changed here, so V3's jeep numbers stand; a later round can gear it down. On a phone the Realm Kit dash covers the
-  minimap while driving.
+- The bicycle rider uses the sitting clip with the feet on the pedals (no pedalling clip yet); the motorbike rider uses
+  the driving clip (hands forward to the grips, feet on the pegs by leg IK). The jeep reaches ~137 km/h on the flat (the design says 100) —
+  not changed here, so V3's jeep numbers stand; a later round can gear it down. (Fixed in H7: on a phone the Realm Kit
+  dash covered the minimap.)
 
 - Phase 1 stops at the water's edge: vehicles drive along river and lake beds (no drag or floating yet).
 - The first ground patch at a spawn is built whole (48 ms in Realm Kit); later ones are sliced.
@@ -410,6 +427,10 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 - The rover's texture is coarser than the jeep's on screen (a bigger vehicle in the same 512 px atlas tile).
 
 ## History
+
+- **2026-12-12 — H7 (H7 helper, Farhaul)**: the motorbike on Vehicle Kit's own model (two seats, fork + swingarm drawn
+  from the physics), `shell` option, module marks in the view, the phone readout beside Realm Kit's minimap; score
+  re-run (0 falls, 0 stuck).
 
 - **2026-12-12 — H6 (H6 helper, Farhaul)**: bicycle + motorbike stand-in on Jolt's motorcycle controller, the box truck,
   surface grip, health / crash damage / outside hits, cargo mass, modules with readers, host statics (Build Kit), recover +

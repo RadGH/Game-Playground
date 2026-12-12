@@ -10,7 +10,8 @@ from mathutils import Vector, Matrix, Euler
 
 ROLE = {None: 0, "paint": 1, "trim": 2}
 HINTS = ["body", "trim", "chrome", "glass", "rubber", "steel", "wood", "canvas", "seat", "lamp", "taillamp", "amber",
-         "grille", "galv", "straw", "wicker", "blade", "rust", "plate", "dash", "tread", "rim", "hay", "dark"]
+         "grille", "galv", "straw", "wicker", "blade", "rust", "plate", "dash", "tread", "rim", "hay", "dark",
+         "light"]   # H7: light strips (near-future frontier shells)
 
 
 def _xf(bm, at=(0, 0, 0), rot=None, scale=None):

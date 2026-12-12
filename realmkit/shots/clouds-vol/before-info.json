@@ -1,0 +1,83 @@
+{
+ "seed": 1,
+ "phone": false,
+ "spots": {
+  "through": {
+   "cam": [
+    35928,
+    2039,
+    6832
+   ]
+  },
+  "through-out": {
+   "cam": [
+    35221,
+    2039,
+    6125
+   ]
+  }
+ },
+ "frames": {
+  "valley-medium": {
+   "median": 6.9,
+   "p90": 27.7
+  },
+  "valley-high": {
+   "median": 6.4,
+   "p90": 7
+  },
+  "distant-medium": {
+   "median": 11.6,
+   "p90": 16.9
+  },
+  "distant-high": {
+   "median": 9.5,
+   "p90": 12.5
+  },
+  "above-medium": {
+   "median": 12.1,
+   "p90": 13.8
+  },
+  "above-high": {
+   "median": 7.3,
+   "p90": 10.7
+  },
+  "inside-medium": {
+   "median": 11.4,
+   "p90": 12.4
+  },
+  "inside-high": {
+   "median": 7.2,
+   "p90": 10
+  },
+  "storm-medium": {
+   "median": 11.6,
+   "p90": 15.5
+  },
+  "storm-high": {
+   "median": 9.3,
+   "p90": 11
+  }
+ },
+ "errors": [],
+ "places": {
+  "top": {
+   "x": 29210.35795764428,
+   "z": 114.27528211886661,
+   "y": 2473
+  },
+  "valley": {
+   "x": 35574.318988323204,
+   "z": 6478.236312797794,
+   "g": 9.793279139722197,
+   "a": 0.7853981633974483
+  },
+  "far": {
+   "x": 41938.28001900214,
+   "z": 12842.19734347672,
+   "g": 0.43099035338763636
+  },
+  "deck": 1788.6238250732422
+ },
+ "framesNote": "first run, 30 frames, no warm-up (noisy); the measured pairs are in gpu-before*-info.json"
+}

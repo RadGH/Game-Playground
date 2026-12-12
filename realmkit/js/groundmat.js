@@ -111,15 +111,18 @@ uniform sampler2D uCN; uniform sampler2D uCovA; uniform sampler2D uCovB;
 uniform vec4 uCovDom;      // x0, z0, 1 / size, how far the new picture has faded in
 uniform vec4 uCloudP;      // the drift x, z (m), the deck's height, detail (0 Low, 1 Medium / High)
 vec4 coverAt(vec2 xz) { vec2 uv = (xz - uCovDom.xy) * uCovDom.z; return mix(texture2D(uCovA, uv), texture2D(uCovB, uv), uCovDom.w); }
-// the cloud's density at a point of the deck: the noise thresholded by the cover (cover 0.15: a few fair-weather heaps;
-// 0.5 half the sky; 1 a closed overcast with its own lumps)
-float cloudDensity(vec2 xz, float cov, float detail) {
+// the weather's cloud over a column (2026-12-12: the cloud volume in js/clouds3d.js is built on it, so the shadows on the
+// land come from the same cloud): x how much of the column is cloud — the noise thresholded by the cover (cover 0.15: a
+// few fair-weather heaps; 0.5 half the sky; 1 a closed overcast with its own lumps); y how deep inside a heap (0 its edge
+// … 1 its middle: the tops tower there, so every heap is a dome)
+vec2 cloudColumn(vec2 xz, float cov, float detail) {
   vec2 q = xz + uCloudP.xy;
   float n = texture2D(uCN, q / 17000.0).r * 0.58 + texture2D(uCN, q / 5300.0 + 0.37).g * 0.3;
   if (detail > 0.0) n += (texture2D(uCN, q / 1600.0 + 0.71).b - 0.5) * 0.26 * detail;
-  float th = mix(0.9, 0.08, clamp(cov, 0.0, 1.0));
-  return smoothstep(th, th + 0.07 + 0.13 * cov, n);
+  float c = clamp(cov, 0.0, 1.0), th = mix(0.9, 0.08, c);
+  return vec2(smoothstep(th, th + 0.07 + 0.13 * c, n), clamp((n - th) / (0.3 + 0.2 * (1.0 - c)), 0.0, 1.0));
 }
+float cloudDensity(vec2 xz, float cov, float detail) { return cloudColumn(xz, cov, detail).x; }
 // the sun's light through the clouds at a point on the ground (1 clear … ~0.2 under a thick cloud)
 float cloudShade(vec3 wp) {
   if (uCovDom.z <= 0.0) return 1.0;

@@ -65,7 +65,9 @@ export function describePrefab(h, S, ctx = {}, L = {}) {
   const box = (m, t, w, hh, d, x, y, z, tag, extra = {}) => add({ s: 'box', m, t, w: r3(w), h: r3(hh), d: r3(d), p: [r3(x), r3(y), r3(z)], ...extra }, tag, extra.site || null);
   const face = B.face || (h.shop ? 'shop' : 'home');
   const T = prefabTop(h, S, L), roof = T.kind, rise = T.rise;
-  const panelT = L.plaster || '#e8e6e0', doorT = L.door || '#46525e', accent = L.shutter || TEAL, frameT = L.frame || GRAPHITE;
+  // (a frontier building rolls its panel colour from its own seed: a town's lots all say plaster 0)
+  const pl = (h.culture && S.cultures[h.culture]?.plasters?.[L.style]) || S.styles[L.style]?.plasters || [];
+  const panelT = h.frontier && pl.length ? pl[Math.floor(rngFor(h.seed, 'panel')() * pl.length)] : L.plaster || '#e8e6e0', doorT = L.door || '#46525e', accent = L.shutter || TEAL, frameT = L.frame || GRAPHITE;
   const wallLook = face === 'armour' ? 'concrete' : S.styles[L.style]?.wall || 'panel', wallT = face === 'armour' ? '#e4e2dc' : panelT;
   const bays = Math.min(wc, B.bays || 0), doorCell = h.door?.cell ?? 0;
   const deco = L.deco || {};

@@ -62,9 +62,19 @@ const input = createInput({
   onAction: id => onAction(id),
 });
 app.input = input;
+// while a window or a shared dialog is open, what lies under it is out of reach (no taps or keys through the shade) and
+// hidden from screen readers (and from the screen-text checks, which would read it as text under the window)
+const COVERED = ['screens', 'hud', 'touch-host'];
+function syncCover() {
+  const on = windows.count() > 0 || !!document.querySelector('.wn-modal, .cr-modal, .gdlg-modal, .gdlg');
+  for (const id of COVERED) { const el = document.getElementById(id); el.toggleAttribute('inert', on); if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }
+  for (const el of document.querySelectorAll('.rk-mini')) { if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }
+}
+windows.onChange(syncCover);
+new MutationObserver(syncCover).observe(document.body, { childList: true });
 const screens = createScreens(app);
 app.screens = screens;
-tunePanel({ game: 'farhaul', tuning: T, onChange: (k, v) => app.link?.tune(k, v) });
+tunePanel({ game: 'farhaul', tuning: T, onChange: (k, v) => { app.link?.tune(k, v); if (k.startsWith('walk.')) app.world?.setSpeeds(); } });
 createPadNav({
   layers: `${SHARED_LAYERS}, .uk-shade`, root: () => document.getElementById('app'), keys: true,
   busy: () => app.mode === 'play' && windows.count() === 0 && !mapOpen,
@@ -107,7 +117,7 @@ async function enter({ seed, treeEdits = null, start }) {
   app.mode = 'loading';
   const ld = screens.loading('Making the land');
   const { createWorld } = await import('./world.js');
-  const world = await createWorld({ canvas: document.getElementById('view'), seed, treeEdits, onStage: k => ld.mark(k),
+  const world = await createWorld({ canvas: document.getElementById('view'), seed, treeEdits, tune, onStage: k => ld.mark(k),
     onMapGo: go => { if (go === 'map') toggleMap(true); },   // the corner map opens the full map; no travel from it (a walk is a walk)
     onMapClose: () => toggleMap(false) });
   app.world = world;
@@ -128,7 +138,7 @@ async function enter({ seed, treeEdits = null, start }) {
   const { createDrops } = await import('./play/drops.js');
   const { createGather } = await import('./play/gather.js');
   piles = createPiles({ THREE: await import('three'), scene: world.scene, realm: world.realm, seed, tune, data, BK, wind: world.wind });
-  world.extraColliders.push((x, z, r) => piles.colliders(x, z, r));
+  world.addColliders((x, z, r) => piles.colliders(x, z, r));
   drops = createDrops({ THREE: await import('three'), scene: world.scene, realm: world.realm, tune, BK, wind: world.wind, send: (t, f) => link.send(t, f), onFull: () => app.toast(reasonText('bagFull'), 'warn') });
   app.drops = drops;
   app.gather = createGather({ world, piles, link, tune, data, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d) });
@@ -178,7 +188,12 @@ function onAction(id) {
   }
 }
 app.selectBelt = slot => app.link.send('beltSelect', { slot });
-function returnHome() { if (app.link.view?.me.returning) app.link.send('cancelReturn'); else app.link.send('returnHome'); }
+// (the sim hears where you stand right now first: the wind-up is cancelled by moving from that spot, not from where you were a quarter of a second ago)
+function returnHome() {
+  if (app.link.view?.me.returning) { app.link.send('cancelReturn'); return; }
+  const W = app.world.ctl.walker; lastSent = [W.x, W.y, W.z];
+  app.link.send('move', { at: [W.x, W.y, W.z] }); app.link.send('returnHome');
+}
 function toggleMap(on = !mapOpen) {
   const w = app.world; if (!w || app.mode !== 'play') return;
   if (on === mapOpen) return;
@@ -259,7 +274,7 @@ function frame(t) {
   const W = w.ctl.walker, view = link.view;
   // the sim hears where we stand 4 times a second (reach, Return's cancel), and the clock at least once a second
   if (t - lastMoveAt > 250 && Math.hypot(W.x - lastSent[0], W.z - lastSent[2], W.y - lastSent[1]) > 0.05) { lastMoveAt = t; lastTickAt = t; lastSent = [W.x, W.y, W.z]; link.send('move', { at: [W.x, W.y, W.z] }); }
-  else if (t - lastTickAt > 1000) { lastTickAt = t; link.send('tick'); }
+  else if (t - lastTickAt > (view?.me.returning || view?.me.dead ? 100 : 1000)) { lastTickAt = t; link.send('tick'); }   // a wind-up or a wake-up lands on time
   if (w.frames % 6 === 0) piles.update(W.x, W.z, view?.piles);
   drops.update(dt, W, view);
   app.gather.update(dt, free && !view?.me.dead, free && input.held('use'));

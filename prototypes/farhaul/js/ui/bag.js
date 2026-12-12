@@ -60,7 +60,7 @@ export function createBag(app) {
     if (it?.belt) btns.push(`<button type="button" class="uk-btn uk-small" data-act="belt">Put on the belt</button>`);
     btns.push(`<button type="button" class="uk-btn uk-small uk-ghost" data-act="drop">${s.n > 1 ? 'Drop all' : 'Drop'}</button>`);
     return `<div class="fa-card"><div class="fa-card-pic">${itemIcon(s.item, it?.kind)}</div>
-      <div class="fa-card-t"><b>${esc(displayName(data, s.item, s.n))}</b><span>${s.n > 1 ? `${fmt(s.n)} of ${fmt(max)} in this stack` : esc(KIND_TEXT[it?.kind] || '')}</span>
+      <div class="fa-card-t"><b>${esc(displayName(data, s.item, s.n))}</b>${s.n > 1 ? `<span>${fmt(s.n)} of ${fmt(max)} in this stack</span>` : ''}
       <span class="fa-dim">${esc(KIND_TEXT[it?.kind] || '')}${max > 1 ? ` · stacks to ${fmt(max)}` : ''}</span></div>
       <div class="fa-card-b">${btns.join('')}</div></div>`;
   }

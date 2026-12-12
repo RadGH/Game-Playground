@@ -223,6 +223,7 @@ export default async function steps(h) {
     await clearEvents();
     await key('KeyH'); await wait(3800);
     const e2 = await events(), ret = e2.find(e => e.type === 'returned');
+    if (!ret) log('events after H', JSON.stringify(e2.filter(e => e.type !== 'bagChanged')).slice(0, 800), 'clock', (await S()).clock, JSON.stringify(await ev(() => window.gameEye.app.link.view.me.returning)), 'view clock', await ev(() => window.gameEye.app.link.view.clock));
     const at = (await S()).at;
     check('8 Return home lands at the start spot', !!ret && Math.hypot(at[0] - ret.at[0], at[2] - ret.at[2]) < 1, JSON.stringify(ret?.at));
     await clearEvents(); await key('KeyH'); await wait(500);

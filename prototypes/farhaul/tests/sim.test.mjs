@@ -107,11 +107,14 @@ test('time never runs backwards', () => {
   assert.equal(run.state.clock.now, 5000);
 });
 
-test('tuning: every entry is complete, and every number is read by the sim', () => {
+test('tuning: every entry is complete, and every number is read by the sim or the page', () => {
   const spec = data.tuning;
   const keys = Object.keys(spec).filter(k => !k.startsWith('_'));
   const dir = new URL('../js/sim/', import.meta.url);
   const src = readdirSync(dir).map(f => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  // page numbers (placement, feel) are read by the page's own modules (js/*.js, js/play, js/ui)
+  const pageDirs = ['../js/', '../js/play/', '../js/ui/'].map(d => new URL(d, import.meta.url));
+  const page = pageDirs.flatMap(d => readdirSync(d).filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(f, d), 'utf8'))).join('\n');
   const toolPrefixes = allItemIds(data).map(id => itemOf(data, id).tune).filter(Boolean);
   for (const k of keys) {
     const e = spec[k];
@@ -119,7 +122,7 @@ test('tuning: every entry is complete, and every number is read by the sim', () 
     assert.ok(e.min <= e.value && e.value <= e.max && e.step > 0, `${k} range`);
     const readByTool = toolPrefixes.some(p => k.startsWith(`${p}.`));
     const readByKind = k.startsWith('stack.') && src.includes('`stack.${it.kind}`');
-    assert.ok(src.includes(`'${k}'`) || readByTool || readByKind, `${k} is never read by js/sim`);
+    assert.ok(src.includes(`'${k}'`) || page.includes(`'${k}'`) || readByTool || readByKind, `${k} is never read by js/sim or the page`);
   }
   assert.throws(() => tune(data, 'no.such.key'));
   assert.equal(tune({ tuning: { a: 3 } }, 'a'), 3);   // the live object from shared/tune.js works too

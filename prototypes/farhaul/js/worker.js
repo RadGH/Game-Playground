@@ -1,0 +1,80 @@
+// Farhaul — the "server in a worker" (docs/haulroad.md §14.1). The page never touches the rules: it posts commands here
+// with `now` from its play-time clock and draws what comes back. The co-op server (H19) runs the same js/sim/ with the
+// same messages, so solo and online always agree.
+//
+// Page → worker                                       Worker → page
+//   { op: 'new', opts, tuning }                         { op: 'ready', view, felled }          a fresh world
+//   { op: 'load', text, tuning }                        { op: 'ready', view, felled }          an exported / stored save
+//                                                       { op: 'error', code, message }         a save that would not load
+//   { op: 'cmd', cmd }                                  { op: 'events', events, view }
+//   { op: 'tune', key, value }                          (nothing: the next command reads it)
+//   { op: 'save', id, savedAt }                         { op: 'saved', id, text, describe }
+//
+// `view` is what the page draws from: this player, the goods on the ground, the rock piles touched so far, the sacks,
+// the clock and the world settings. Small (a bag of 20 slots and a few drops), so it goes with every reply.
+import { createSim } from './sim/sim.js';
+import { exportSave, importSave, SaveError } from './sim/save.js';
+
+const ME = 'p1';
+let sim = null, state = null, data = null;
+
+async function loadData(tuning) {
+  if (data) { if (tuning) data.tuning = { ...tuning }; return data; }
+  const items = await (await fetch(new URL('../data/items.json', import.meta.url))).json();
+  // the live tuning values from the page (shared/tune.js: { key: value }); the file itself when none were sent
+  const tun = tuning || await (await fetch(new URL('../data/tuning.json', import.meta.url))).json();
+  data = { items, tuning: { ...tun } };
+  sim = createSim(data);
+  return data;
+}
+
+function view() {
+  const p = state.players[ME];
+  return {
+    me: structuredClone(p),
+    drops: structuredClone(state.drops),
+    piles: structuredClone(state.piles),
+    trees: structuredClone(state.trees),
+    sacks: structuredClone(state.sacks.filter(s => s.owner === ME)),
+    clock: state.clock.now,
+    world: structuredClone(state.world),
+  };
+}
+
+/** A few lines about the save for the title's Continue button and the export file (never an invented time). */
+function describe() {
+  const p = state.players[ME];
+  const goods = p.bag.reduce((n, s) => n + (s ? s.n : 0), 0);
+  return { seed: state.world.seed, name: state.world.name, playMs: state.clock.now, goods, felled: state.felled.length, dropGoods: state.world.settings.dropGoodsOnDeath };
+}
+
+self.onmessage = async ev => {
+  const m = ev.data || {};
+  try {
+    if (m.op === 'new') {
+      await loadData(m.tuning);
+      state = sim.newWorld({ ...m.opts, player: ME });
+      self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
+    } else if (m.op === 'load') {
+      await loadData(m.tuning);
+      try { state = importSave(data, m.text); }
+      catch (e) {
+        if (e instanceof SaveError) { self.postMessage({ op: 'error', code: e.code, message: e.message }); return; }
+        throw e;
+      }
+      if (!state.players[ME]) sim.applyInPlace(state, { type: 'join', player: ME, now: state.clock.now });
+      self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
+    } else if (m.op === 'cmd') {
+      if (!state) return;
+      const { events } = sim.applyInPlace(state, { player: ME, ...m.cmd });
+      self.postMessage({ op: 'events', seq: m.seq ?? null, events, view: view() });
+    } else if (m.op === 'tune') {
+      if (data) data.tuning[m.key] = m.value;
+    } else if (m.op === 'save') {
+      if (!state) return;
+      self.postMessage({ op: 'saved', id: m.id, text: exportSave(state, { savedAt: m.savedAt ?? null }), describe: describe() });
+    }
+  } catch (e) {
+    self.postMessage({ op: 'error', code: 'crash', message: String(e?.message || e) });
+  }
+};

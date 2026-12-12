@@ -1,0 +1,286 @@
+// Farhaul — the page: title → New world (or Continue / Import) → the realm on foot. Owns the shared kit pieces (UI Kit
+// windows, toasts, controller menus, key bindings, the bug report; What's new, Credits, the tuning panel), the sim in its
+// worker (js/simlink.js), the world (js/world.js), gathering, the bag, the HUD, the save (IndexedDB + Export / Import).
+import { stopPageZoom } from '../../../shared/no-zoom.js';
+stopPageZoom();   // iPhone ignores user-scalable=no (shared/no-zoom.js)
+import { loadTuning, tunePanel } from '../../../shared/tune.js';
+import { createWhatsNew } from '../../../shared/whats-new.js';
+import { createCredits } from '../../../shared/credits.js';
+import { account } from '../../../shared/rgs-account.js';
+import { ask, tell } from '../../../shared/dialog.js';
+import { fmt } from '../../../shared/format.js';
+import { createWindows, esc } from '../../../uikit/js/windows.js';
+import { createPadNav, SHARED_LAYERS } from '../../../uikit/js/nav.js';
+import { createToasts } from '../../../uikit/js/toast.js';
+import { createBindings } from '../../../uikit/js/bindings.js';
+import { createReporter, openReport } from '../../../uikit/js/report.js';
+import { applyTheme } from '../../../uikit/js/theme.js';
+import { KEYS, BELT } from './keys.js';
+import { createInput } from './input.js';
+import { createSimLink } from './simlink.js';
+import { createSaveStore, readImport, downloadSave, pickSaveFile } from './savestore.js';
+import { createScreens, playTime } from './ui/screens.js';
+import { createBag } from './ui/bag.js';
+import { reasonText } from './sim/text.js';
+import { displayName } from './sim/items.js';
+
+const url = p => new URL(p, import.meta.url);
+const params = new URLSearchParams(location.search);
+applyTheme({ bg: '#10161a', shade: 'rgba(8, 12, 15, .6)', panel: '#18232a', panel2: '#203039', line: '#33505c', ink: '#eef4f2', dim: '#a5b9b6', accent: '#f0b44c', accentInk: '#1a1206', good: '#7fd1a0', bad: '#ef7d64', focus: '#ffd27a', radius: '12px', font: "'Barlow', system-ui, sans-serif", head: "'Exo 2', 'Barlow', sans-serif" });
+
+// ------------------------------------------------------------------ data, tuning (live: the panel changes play at once)
+const [items, T] = await Promise.all([fetch(url('../data/items.json')).then(r => r.json()), loadTuning(url('../data/tuning.json'), { game: 'farhaul' })]);
+const data = { items, tuning: T };
+const tune = k => { const v = T[k]; if (typeof v !== 'number') throw new Error(`Farhaul tuning: no number for "${k}"`); return v; };
+
+// ------------------------------------------------------------------ shared kit pieces
+const windows = createWindows({ closeIcon: '×' });
+const toasts = createToasts();
+const news = createWhatsNew({ url: url('../data/changelog.json'), key: 'farhaul', title: "What's new" });
+const credits = createCredits({ game: 'farhaul', made: 'Farhaul by Radley Sustaire, built with Claude. The land from Realm Kit, trees from Tree Kit, the settler from Tabard.' });
+const bindings = createBindings({ game: 'farhaul', actions: KEYS });
+const keys = bindings.load();
+const store = createSaveStore();
+
+const app = {
+  data, T, tune, windows, news, credits, mode: 'title', world: null, link: null, bag: null, gather: null,
+  toast: (text, kind = 'info', ms) => toasts.toast(text, kind, ms),
+  hint: id => bindings.hint(keys, id, input?.device === 'pad' ? 'pad' : input?.device === 'touch' ? 'touch' : 'keys'),
+};
+const reporter = createReporter({
+  game: 'farhaul', context: () => ({ build: 'farhaul', state: gameState() }),
+  // through the account API (games.radgh.com from anywhere, as Realm Kit's reports)
+  fetch: async (u, o) => { await account.call('/report/farhaul', { method: 'POST', body: JSON.parse(o.body), signal: o.signal }); return { ok: true }; },
+});
+reporter.screenshot = () => app.world?.screenshot() ?? null;
+if (reporter.pending().length) setTimeout(() => reporter.send().catch(() => {}), 4000);
+
+let mapOpen = false;
+const input = createInput({
+  dom: document.getElementById('view'), touchHost: document.getElementById('touch-host'), keys: () => keys,
+  busy: () => app.mode !== 'play' || windows.count() > 0 || mapOpen || !!document.querySelector('.gdlg, .wn-modal, .cr-modal'),
+  onAction: id => onAction(id),
+});
+app.input = input;
+const screens = createScreens(app);
+app.screens = screens;
+tunePanel({ game: 'farhaul', tuning: T, onChange: (k, v) => app.link?.tune(k, v) });
+createPadNav({
+  layers: `${SHARED_LAYERS}, .uk-shade`, root: () => document.getElementById('app'), keys: true,
+  busy: () => app.mode === 'play' && windows.count() === 0 && !mapOpen,
+  back: () => { if (app.bag?.back()) return true; if (windows.back()) return true; if (screens.current === 'new') { app.toTitle(); return true; } return false; },
+});
+
+// ------------------------------------------------------------------ title, new, continue, import
+app.toTitle = async () => {
+  if (app.mode === 'play') { await saveNow(); location.href = location.pathname; return; }   // a fresh page: the realm and its workers go
+  app.mode = 'title';
+  screens.title(await store.get());
+};
+app.startNew = async ({ seed, dropGoods }) => {
+  const old = await store.get();
+  if (old && !await ask({ title: 'Start a new world?', text: `Your world (${screens.saveLine(old)}) will be replaced. Use Export in the menu first to keep a copy.`, ok: 'Start new', danger: true })) return;
+  await enter({ seed, start: landing => ({ op: 'new', opts: { seed, name: `World ${seed}`, landing, settings: { dropGoodsOnDeath: dropGoods }, createdAt: Date.now() } }) });
+};
+app.continueWorld = async () => {
+  const rec = await store.get();
+  if (!rec) { screens.title(null); return; }
+  const seed = seedOf(rec.text);
+  await enter({ seed, treeEdits: rec.treeEdits, start: () => ({ op: 'load', text: rec.text }) });
+};
+app.importWorld = async () => {
+  const text = await pickSaveFile(); if (!text) return;
+  let imp; try { imp = readImport(text); } catch (e) { tell({ title: 'Import a save', text: e.message }); return; }
+  const old = await store.get();
+  if (old && !await ask({ title: 'Load this save?', text: `It replaces your world on this device (${screens.saveLine(old)}).`, ok: 'Load it', danger: true })) return;
+  const seed = seedOf(imp.text);
+  if (seed == null) { tell({ title: 'Import a save', text: 'That file is not a Farhaul save.' }); return; }
+  await store.put({ text: imp.text, treeEdits: imp.treeEdits, describe: { seed, playMs: JSON.parse(imp.text).state?.clock?.now || 0 }, savedAt: Date.now() });
+  if (app.mode === 'play') { location.href = location.pathname + '?continue=1'; return; }
+  app.continueWorld();
+};
+function seedOf(text) { try { const s = JSON.parse(text).state.world.seed; return Number.isFinite(s) ? s : null; } catch { return null; } }
+
+// ------------------------------------------------------------------ into the world
+let lastMoveAt = 0, lastTickAt = 0, lastSent = [0, 0, 0], lastSave = 0, piles = null, drops = null;
+async function enter({ seed, treeEdits = null, start }) {
+  app.mode = 'loading';
+  const ld = screens.loading('Making the land');
+  const { createWorld } = await import('./world.js');
+  const world = await createWorld({ canvas: document.getElementById('view'), seed, treeEdits, onStage: k => ld.mark(k),
+    onMapGo: go => { if (go === 'map') toggleMap(true); },   // the corner map opens the full map; no travel from it (a walk is a walk)
+    onMapClose: () => toggleMap(false) });
+  app.world = world;
+  const link = createSimLink({ onEvents });
+  app.link = link;
+  let ready;
+  try { ready = await link.start(start(world.landing()), { ...T }); }
+  catch (e) { await tell({ title: 'That save would not load', text: e.message || 'It may be from a newer version of the game.' }); location.href = location.pathname; return; }
+  // felled trees the save knows of but the tree list doesn't (a save made elsewhere): stumps for them too
+  for (const id of ready.felled) if (!world.edits.get(id)) {
+    const m = /^(.*)@(-?\d+)_(-?\d+)$/.exec(id);
+    if (m) world.edits.set({ id, sp: m[1], x: +m[2] / 10, z: +m[3] / 10, h: 12, state: 'stump', fall: 0, lie: 'none', cause: 'chop' });
+  }
+  const me = ready.view.me;
+  world.placeWalker(me.at);
+  const BK = { ...(await import('../../../biomekit/js/kit.js')), PROPS: (await import('../../../biomekit/js/data.js')).PROPS };
+  const { createPiles } = await import('./play/piles.js');
+  const { createDrops } = await import('./play/drops.js');
+  const { createGather } = await import('./play/gather.js');
+  piles = createPiles({ THREE: await import('three'), scene: world.scene, realm: world.realm, seed, tune, data, BK, wind: world.wind });
+  world.extraColliders.push((x, z, r) => piles.colliders(x, z, r));
+  drops = createDrops({ THREE: await import('three'), scene: world.scene, realm: world.realm, tune, BK, wind: world.wind, send: (t, f) => link.send(t, f), onFull: () => app.toast(reasonText('bagFull'), 'warn') });
+  app.gather = createGather({ world, piles, link, tune, data, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d) });
+  app.bag = createBag(app);
+  piles.update(me.at[0], me.at[2], ready.view.piles);
+  await world.ready;
+  // a fresh world is saved straight away (so Continue is there even if the tab closes in the first minute)
+  await saveNow();
+  app.mode = 'play';
+  screens.play();
+  screens.updateHud(link.view);
+  input.showTouch(world.coarse);
+  link.clock.run(true);
+  document.body.dataset.ready = '1';
+}
+
+// ------------------------------------------------------------------ what the sim says
+function onEvents(events, view) {
+  for (const e of events) {
+    if (e.type === 'picked' && e.player === 'p1') screens.gain(e.item, e.n);
+    else if (e.type === 'returned' || e.type === 'woke') { app.world?.placeWalker(e.at); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
+    else if (e.type === 'returnCancelled' && e.why !== 'died') app.toast(e.why === 'moved' ? 'Return home cancelled: you moved.' : e.why === 'hit' ? 'Return home cancelled: you were hit.' : 'Return home cancelled.', 'info');
+    else if (e.type === 'died') app.toast(e.sack ? 'Knocked out. Your goods are in a sack where you fell.' : 'Knocked out. You keep everything.', 'warn', 4000);
+    else if (e.type === 'refused' && e.command === 'returnHome') {
+      app.toast(e.reason === 'cooldown' && e.readyAt ? `Return home is ready in ${fmt(Math.ceil((e.readyAt - app.link.clock.now()) / 1000))} s.` : reasonText(e.reason), 'warn');
+    }
+  }
+  screens.updateHud(view);
+  app.bag?.refresh();
+}
+
+// ------------------------------------------------------------------ actions (one key table: js/keys.js)
+function onAction(id) {
+  if (id === 'bag') { if (app.mode === 'play' && !mapOpen) app.bag.open(); return; }
+  if (id === 'map') { if (app.mode === 'play') toggleMap(); return; }
+  if (app.mode !== 'play') return;
+  if (id === 'menu') { app.openMenu(); return; }
+  if (id === 'use') { app.gather.use(); return; }
+  if (id === 'home') { returnHome(); return; }
+  const k = /^belt(\d)$/.exec(id);
+  if (k) { app.selectBelt(BELT[+k[1] - 1]); return; }
+  if (id === 'beltPrev' || id === 'beltNext') {
+    const at = BELT.indexOf(app.link.view.me.held), d = id === 'beltNext' ? 1 : -1;
+    app.selectBelt(BELT[(at + d + BELT.length) % BELT.length]);
+  }
+}
+app.selectBelt = slot => app.link.send('beltSelect', { slot });
+function returnHome() { if (app.link.view?.me.returning) app.link.send('cancelReturn'); else app.link.send('returnHome'); }
+function toggleMap(on = !mapOpen) {
+  const w = app.world; if (!w || app.mode !== 'play') return;
+  if (on === mapOpen) return;
+  mapOpen = on;
+  if (on) { windows.closeAll(); w.maps.full.open({ x: w.ctl.walker.x, z: w.ctl.walker.z }); input.showTouch(false); }
+  else { if (w.maps.full.isOpen) w.maps.full.close(); input.showTouch(w.coarse); }
+}
+app.toggleMap = () => toggleMap();
+
+// ------------------------------------------------------------------ the ☰ menu
+app.openMenu = () => {
+  const playing = app.mode === 'play';
+  windows.open({
+    id: 'menu', title: 'Farhaul', size: 'narrow', cls: 'fa-menu-win',
+    render(body) {
+      const me = app.link?.view?.me, now = app.link?.clock.now() ?? 0;
+      const cool = me && me.homeReadyAt > now ? `ready in ${fmt(Math.ceil((me.homeReadyAt - now) / 1000))} s` : 'free';
+      body.innerHTML = `<div class="fa-menu-list">
+        ${playing ? `<button type="button" class="uk-btn uk-primary" data-m="resume" data-primary>Back to the game</button>
+        <button type="button" class="uk-btn" data-m="home">Return home <span class="fa-dim">${esc(cool)}</span>${app.hint('home') ? `<kbd>${esc(app.hint('home'))}</kbd>` : ''}</button>
+        <button type="button" class="uk-btn" data-m="save">Save now</button>
+        <button type="button" class="uk-btn" data-m="export">Export save</button>
+        <button type="button" class="uk-btn" data-m="import">Import a save</button>` : ''}
+        <button type="button" class="uk-btn" data-m="report">Report a bug</button>
+        <button type="button" class="uk-btn" data-m="news">What's new</button>
+        <button type="button" class="uk-btn" data-m="credits">Credits</button>
+        ${playing ? '<button type="button" class="uk-btn uk-ghost" data-m="title">Save and go to the title</button>' : ''}
+        <a class="uk-btn uk-ghost" href="../../">Back to the Playground</a></div>`;
+      const acts = {
+        resume: () => windows.back(),
+        home: () => { windows.back(); returnHome(); },
+        save: async () => { const ok = await saveNow(); app.toast(ok ? 'Saved.' : 'Could not save on this device. Use Export to keep a copy.', ok ? 'info' : 'warn'); },
+        export: async () => { await saveNow(); const rec = await store.get(); if (rec) downloadSave(rec); else app.toast('Nothing to export yet.', 'warn'); },
+        import: () => { windows.back(); app.importWorld(); },
+        report: () => { windows.back(); openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug', withShot: 'A picture of your screen and where you are go with it.' } }); },
+        news: () => { windows.back(); news.open(); },
+        credits: () => { windows.back(); credits.open(); },
+        title: () => { windows.back(); app.toTitle(); },
+      };
+      body.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => acts[b.dataset.m]?.()));
+    },
+  });
+};
+
+// ------------------------------------------------------------------ saving (IndexedDB every 30 s, when hidden, from the menu)
+let saving = null;
+async function saveNow() {
+  if (!app.link || !app.world) return false;
+  if (saving) return saving;
+  saving = (async () => {
+    const { text, describe } = await app.link.snapshot();
+    const ok = await store.put({ text, treeEdits: app.world.edits.toJSON(), describe, savedAt: Date.now() });
+    lastSave = performance.now();
+    return ok;
+  })().finally(() => { saving = null; });
+  return saving;
+}
+addEventListener('visibilitychange', () => {
+  if (!app.link) return;
+  app.link.clock.run(!document.hidden && app.mode === 'play');
+  if (document.hidden && app.mode === 'play') saveNow();
+});
+addEventListener('pagehide', () => { if (app.mode === 'play') saveNow(); });
+
+// ------------------------------------------------------------------ the frame
+let lastT = performance.now();
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  input.pollPad();
+  const w = app.world, link = app.link;
+  if (!w || app.mode !== 'play') return;
+  link.clock.advance(dt);
+  const inp = input.read(mapOpen);
+  const free = windows.count() === 0 && !mapOpen;
+  w.frame(dt, inp, { walking: !link.view?.me.dead, mapOpen });
+  if (mapOpen) return;
+  const W = w.ctl.walker, view = link.view;
+  // the sim hears where we stand 4 times a second (reach, Return's cancel), and the clock at least once a second
+  if (t - lastMoveAt > 250 && Math.hypot(W.x - lastSent[0], W.z - lastSent[2], W.y - lastSent[1]) > 0.05) { lastMoveAt = t; lastTickAt = t; lastSent = [W.x, W.y, W.z]; link.send('move', { at: [W.x, W.y, W.z] }); }
+  else if (t - lastTickAt > 1000) { lastTickAt = t; link.send('tick'); }
+  if (w.frames % 6 === 0) piles.update(W.x, W.z, view?.piles);
+  drops.update(dt, W, view);
+  app.gather.update(dt, free && !view?.me.dead, free && input.held('use'));
+  const r = view?.me.returning;
+  screens.returning(r ? Math.min(1, (link.clock.now() - r.startedAt) / Math.max(1, r.doneAt - r.startedAt)) : null);
+  if (t - lastSave > 30000 && lastSave) saveNow();
+}
+requestAnimationFrame(frame);
+
+// ------------------------------------------------------------------ for tests and Claude's game-eye
+function gameState() {
+  const w = app.world, v = app.link?.view;
+  return {
+    mode: app.mode, screen: screens.current, map: mapOpen, windows: windows.list().map(x => x.id),
+    seed: v?.world.seed ?? null, settings: v?.world.settings ?? null, clock: app.link?.clock.now() ?? 0,
+    at: w ? [+w.ctl.walker.x.toFixed(2), +w.ctl.walker.y.toFixed(2), +w.ctl.walker.z.toFixed(2)] : null, yaw: w ? +w.ctl.walker.yaw.toFixed(3) : null,
+    health: v?.me.health ?? null, held: v?.me.held ?? null, belt: v?.me.belt ?? null,
+    bag: v ? v.me.bag.map(s => s && { item: s.item, n: s.n, name: displayName(data, s.item, s.n) }) : null,
+    drops: v?.drops.length ?? 0, target: app.gather?.target ? { kind: app.gather.target.kind, id: app.gather.target.id } : null,
+    piles: piles?.shown.length ?? 0, settled: !!w?.settled, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
+  };
+}
+window.gameEye = { state: gameState, app, saveNow, store };
+
+// ------------------------------------------------------------------ start
+if (params.get('continue') === '1' && await store.get()) app.continueWorld();
+else app.toTitle();

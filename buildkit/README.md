@@ -5,7 +5,7 @@ on a 4 m grid (3 m storeys) in three looks — **timber, stone, alloy** — on o
 cost and the reason when refused; the support rule; bases saved as compact rows; instanced drawing (one draw per piece
 kind × look); colliders the walker stands on and Drive Kit drives on; a far outline; a review page with a free-build
 sandbox on a flat pad and on a Realm Kit hillside (phone first, keys + mouse, touch, controller, ☰ menu with Report a
-bug). 16 node tests (Tabard's mesh rules 0 faults on all 57 piece looks; a jeep up the ramp in Jolt).
+bug). 17 node tests (Tabard's mesh rules 0 faults on all 57 piece looks and the 7 placed things; a jeep up the ramp in Jolt).
 
 **Play** — `http://localhost:8401/buildkit/` on this PC (LAN `http://192.168.1.111:8401/buildkit/`; a controller needs
 https: `https://192.168.1.111:8441/buildkit/`). `?scene=hill` builds on a Realm Kit hillside (8 km realm, seed 4242,
@@ -14,7 +14,7 @@ https: `https://192.168.1.111:8441/buildkit/`). `?scene=hill` builds on a Realm 
 **Next** — Farhaul H3 (the builder tool in the game, beds, crafting, costs from the bag); H4 (Realm Kit's edit layer:
 a foundation flattens the ground under it as a pad and clears the grass, trees and rocks there — today the ground stays
 as it is, the foundation reaches down to it, and Biome Kit grass shows through a low foundation's top on the hillside);
-gates that open and close; a bed piece; wall lights; a sloped valley roof (inner corner).
+gates that open and close; wall lights; a sloped valley roof (inner corner).
 
 **Parked** — free (off-grid) placement of pieces (machines are free-placed in the game, not pieces); collapse physics
 (nothing ever falls: a piece that would break the rule can't be placed or taken down); more looks per tier.
@@ -76,6 +76,16 @@ base.surfaceAt(x, z, feetY, up) · base.push(x, z, feetY, r, h, up)   // the wal
 base.driveStatics(x, z, r)              // Drive Kit: [{ key, kind: 'box', at, half, quat }]
 ```
 
+## Placed things (`js/fixtures.js`, H3 for Farhaul)
+
+Things that stand freely rather than on the grid: **workbench, crate, bed, sawmill, charcoal kiln, smelter, town board**,
+in the pieces' look (code shapes on the same atlas: timber tops, brushed panels, gunmetal trim, concrete plinths, cyan
+light strips, a warm glow where a fire burns). `fixtureShape(kind)` → `{ mesh, colliders, box }` (every part a box
+collider); `FIXTURES` lists each with its size (w along x, d along z, h; front toward −z, standing on y = 0). Drawing:
+`createFixtureView({ THREE, scene, look }).set([{ kind, at, yaw }])` (one InstancedMesh per kind, the pieces'
+material), `ghost.showFixture(kind, at, yaw, ok)`, `look.geometry(kind, 'fixture')`. Where they may stand (on the
+ground or a floor, clear of walls) is the game's rule (Farhaul's sim). Tabard's mesh rules: 0 faults on all 7.
+
 ## Drawing (`js/draw.js`)
 
 `createBuildLook({ THREE, renderer })` loads the atlas and makes the one material (Lambert, the atlas cell per part with
@@ -127,7 +137,7 @@ stock to spend (☰). The base is kept on this device per scene.
 
 ## Tests and tools
 
-- `node --test buildkit/tests/*.test.mjs` — 16: the base turns in 15° steps and edges have one slot; snap on turned
+- `node --test buildkit/tests/*.test.mjs` — 17: the base turns in 15° steps and edges have one slot; snap on turned
   bases; support (4 squares allowed, the 5th refused with its reason; removal refused while holding pieces); ground
   support; the ground rules (water, ground over the floor, which foundation reaches); costs and refunds; rows round-trip
   (rows, drawing and colliders identical, codes fixed, a bad row skipped); **colliders = drawn** on every piece × look;
@@ -150,6 +160,7 @@ stock to spend (☰). The base is kept on this device per scene.
 | `js/shapes.js` | every piece × look: parts and colliders; `KINDS`, `CELLS` |
 | `js/base.js` | the grid, the rules, rows, instances, colliders, walker queries, Drive Kit statics |
 | `js/draw.js` | atlas material, instanced base view + far outline, ghost |
+| `js/fixtures.js` | placed things (workbench, crate, bed, sawmill, kiln, smelter, town board) |
 | `js/sample.js` | the 2,000-piece test base |
 | `js/page.js`, `index.html`, `css/buildkit.css` | the review page |
 | `tools/atlas.py`, `art/atlas.*` | the atlas |
@@ -165,4 +176,6 @@ stock to spend (☰). The base is kept on this device per scene.
 
 ## History
 
+- **H3 hook (2026-12-12, Claude helper for Farhaul)** — placed things (`js/fixtures.js`), `createFixtureView`,
+  `ghost.showFixture`; the mesh rules and a size / collider test cover them (17 node tests).
 - **H2 (2026-12-11, Claude helper)** — the kit, the review page, Realm Kit `solids` hook, Drive Kit `removeStatic`.

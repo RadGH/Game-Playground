@@ -1,0 +1,132 @@
+{
+ "tag": "desktop",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "a flat open spot near the Landing",
+   "ok": true,
+   "detail": "[3939.2100415884015,419.3062083506857,4517.997212772635]"
+  },
+  {
+   "name": "the Builder in hand shows the piece menu and a hammer in the hand",
+   "ok": true,
+   "detail": "{\"held\":\"builder\",\"inHand\":\"tool_hammer\"}"
+  },
+  {
+   "name": "the ghost fits on open ground (green, with its cost)",
+   "ok": true,
+   "detail": "{\"kind\":\"piece\",\"ok\":true,\"reason\":\"\",\"row\":[0,0,0,0,\"foundation-low\"],\"base\":null}"
+  },
+  {
+   "name": "Use places the first foundation: a new base",
+   "ok": true,
+   "detail": "[{\"id\":\"b1\",\"pieces\":1}]"
+  },
+  {
+   "name": "Take down removes it and refunds the planks",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "a 3-wall hut with a flat roof (5 pieces) and a bed",
+   "ok": true,
+   "detail": "{\"base\":\"b2\",\"floor\":419.596,\"refusals\":[],\"bed\":{\"id\":\"f3\",\"at\":[3939.01,419.596,4517.7]}}"
+  },
+  {
+   "name": "aiming at the open side of the hut: a doorway fits there",
+   "ok": true,
+   "detail": "{\"kind\":\"piece\",\"ok\":true,\"reason\":\"\",\"row\":[0,1,0,0,\"wall-door\"],\"base\":\"b2\"}"
+  },
+  {
+   "name": "after a fall you wake beside the bed, on the hut floor",
+   "ok": true,
+   "detail": "0.00 m from the wake spot, feet 419.6 vs floor 419.596"
+  },
+  {
+   "name": "dying kept the whole bag (setting off)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "workbench, crate, sawmill and smelter placed",
+   "ok": true,
+   "detail": "{\"bench\":\"f4\",\"crate\":\"f5\",\"mill\":\"f6\",\"smelter\":\"f7\"}"
+  },
+  {
+   "name": "Use at the workbench opens its recipes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Planks by hand: 1 log → 2 planks in 2 s",
+   "ok": true,
+   "detail": "128 → 130"
+  },
+  {
+   "name": "\"Put all goods in\" filled the crate from the bag",
+   "ok": true,
+   "detail": "[\"plank 50\",\"plank 50\",\"plank 30\",\"log 46\",\"stone 50\",\"stone 14\",\"iron_ore 26\"]"
+  },
+  {
+   "name": "the sawmill works the yard: planks into the crate",
+   "ok": true,
+   "detail": "{\"mill\":{\"id\":\"f6\",\"kind\":\"sawmill\",\"at\":[3948.71,419.314,4520],\"status\":\"working\"},\"crateNow\":{\"plank\":138,\"log\":44,\"stone\":64,\"iron_ore\":26}}"
+  },
+  {
+   "name": "the smelter shows its sign: out of fuel",
+   "ok": true,
+   "detail": "{\"id\":\"f7\",\"kind\":\"smelter\",\"at\":[3945.71,419.154,4515.5],\"status\":\"noFuel\"}"
+  },
+  {
+   "name": "the sawmill window: sign, rate (48 planks a minute), the storage it uses",
+   "ok": true,
+   "detail": "Sawmill Logs into planks. × Working 1 Log → 4 Planks every 5 s — 48 Planks a minute Batches made: 2 Storage it uses (nearest first) Crate 3 m away · 7 of 12 slots · 44 Logs, 138 Planks"
+  },
+  {
+   "name": "moving cancels the wind-up",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the full map has a Go home button",
+   "ok": true,
+   "detail": "Go home to your bed H"
+  },
+  {
+   "name": "the wind-up runs (the bar and the ring)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Return home lands beside the bed",
+   "ok": true,
+   "detail": "0.00 m"
+  },
+  {
+   "name": "the cooldown shows on the menu row (2 min)",
+   "ok": true,
+   "detail": "Return home ready in 119 s H"
+  },
+  {
+   "name": "the Landing board: tier 1 and the first ask (60 logs · 40 stone · 10 iron ore)",
+   "ok": true,
+   "detail": "The Landing — town board × Tier 1 · Landing Next: Tier 2 · Camp Logs 0 / 60 · Stone 0 / 40 · Iron Ore 0 / 10 Logs 0 / 60 you carry 0 Stone 0 / 40 you carry 0 Iron Ore 0 / 10 you carry 0 When it is done New: Workshop "
+  },
+  {
+   "name": "the pick in hand when the pick is picked",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

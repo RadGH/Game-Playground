@@ -24,7 +24,15 @@
 //   bagDrop      { i, n? }                            drop from the bag at your feet
 //   beltSelect   { slot }                             the tool in hand (axe, pick, scanner, builder, repair)
 //   beltSwap     { i }                                put the tool in bag slot i on the belt; the old one takes its slot
-//   useBed       { bed: { id, at } }                  this bed is where you wake (beds are built in H3)
+//   useBed       { bed }                              this bed (a placed bed's id) is where you wake; placing one sets it too
+//                                                     (debug worlds also take { id, at } — the H1 tests' beds)
+//   build        { base?, at?, yaw?, row, patch? }    a Build Kit piece (row [i, j, k, face, piece, tier]) on a base, or the
+//                                                     first foundation of a new base at / yaw; costs from the bag (build.js)
+//   unbuild      { base, row, patch? }                take a piece down: 100 % back within 60 s, 75 % after
+//   place        { kind, at, yaw, patch? }            a workbench, crate, bed or yard machine (data/recipes.json fixtures)
+//   unplace      { fixture }                          take it away (a crate must be empty; a machine gives back what it held)
+//   craft        { bench, recipe, n? }                make n of a workbench recipe, one after another (yard.js)
+//   craftStop    {}                                   stop; the batch in hand comes back
 //   openSack     { sack }                             take your sack's goods back
 //   hurt         { amount }                           damage (creatures land in H17); cancels a Return wind-up
 //   die          {}                                   knocked out (the death setting decides what drops)
@@ -38,11 +46,16 @@ import { tune } from './tuning.js';
 import { flatDist, validAt, giveItem, scatterDrops, takeAll } from './drops.js';
 import { chop, mine, regrowPiles } from './gather.js';
 import { die, hurt, startReturn, cancelReturn, moveTo, advanceLife } from './life.js';
+import { build, unbuild, place, unplace, patchGround, bedWake } from './build.js';
+import { advanceYards, startCraft, stopCraft, advanceCraft } from './yard.js';
 
 const BELT = ['axe', 'pick', 'scanner', 'builder', 'repair'];
 const ALWAYS = new Set(['join', 'tick']);           // commands that work without a living player
 
-export function createSim(data) {
+/** data = { items, tuning, recipes, towns, pieces (buildkit/data/pieces.json) }; opts.ground = a ground source the sim
+ *  trusts ({ heightAt, waterAt }: the co-op server's realm, the tests'); without one, build commands carry a height patch. */
+export function createSim(data, { ground = null } = {}) {
+  const groundFor = cmd => ground || patchGround(cmd.patch);
   const refuse = (command, reason, extra = {}) => {
     if (!Object.hasOwn(REASON_TEXT, reason)) throw new Error(`Farhaul sim: reason "${reason}" has no text in text.js`);
     return { type: 'refused', command, reason, ...extra };
@@ -146,9 +159,26 @@ export function createSim(data) {
 
     useBed(state, cmd, p) {
       const bed = cmd.bed;
+      if (typeof bed === 'string') {
+        const f = Object.hasOwn(state.fixtures, bed) ? state.fixtures[bed] : null;
+        if (!f || f.kind !== 'bed') return { refused: 'noThing' };
+        if (flatDist(p.at, f.at) > tune(data, 'reach.storage')) return { refused: 'tooFar' };
+        p.bed = { id: f.id, at: bedWake(f) };
+        return { events: [{ type: 'bedSet', player: p.id, bed: f.id }] };
+      }
+      if (!state.debug) return { refused: 'notAllowed' };
       if (!bed || typeof bed.id !== 'string' || !validAt(bed.at)) return { refused: 'badPosition' };
       p.bed = { id: bed.id, at: [...bed.at] };
       return { events: [{ type: 'bedSet', player: p.id, bed: bed.id }] };
+    },
+    build: (state, cmd, p, now) => build(state, data, p, cmd, now, groundFor(cmd)),
+    unbuild: (state, cmd, p, now) => unbuild(state, data, p, cmd, now, groundFor(cmd)),
+    place: (state, cmd, p, now) => place(state, data, p, cmd, now, groundFor(cmd)),
+    unplace: (state, cmd, p, now) => unplace(state, data, p, cmd, now),
+    craft: (state, cmd, p, now) => startCraft(state, data, p, cmd, now),
+    craftStop(state, cmd, p) {
+      if (!p.crafting) return { refused: 'notCrafting' };
+      return { events: stopCraft(state, data, p, 'stopped') };
     },
     openSack(state, cmd, p) {
       const k = state.sacks.findIndex(s => s.id === cmd.sack);
@@ -191,7 +221,7 @@ export function createSim(data) {
   function advance(state, now) {
     if (typeof now === 'number' && Number.isFinite(now) && now > state.clock.now) state.clock.now = now;
     const t = state.clock.now;
-    return [...advanceLife(state, data, t), ...regrowPiles(state, data, t)];
+    return [...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t)];
   }
 
   function applyInPlace(state, command) {

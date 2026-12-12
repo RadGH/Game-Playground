@@ -6,6 +6,7 @@
 //   input.read(force)       every frame (consumes the look / zoom deltas); force = read even while busy (the full map)
 //   input.device            'keys' | 'pad' | 'touch' — what was used last (the hints follow it: lessons 18)
 //   input.showTouch(on)     the stick and the Use / Jump / Bag buttons (phones, while walking)
+//   input.building(on)      Use reads Place while the Builder is in hand
 //   input.held(id)          true while that action's key is down (hold-to-use)
 //   input.active()          anything pressed or moving (the frame-rate idle rule)
 // busy() true (a window open, the title) → keys and pad buttons go to the menus, not the walker.
@@ -24,7 +25,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
   const isTyping = e => /INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '');
   const actionsFor = code => Object.entries(keys()).filter(([, b]) => b.keys.includes(code)).map(([id]) => id);
   const padActions = btn => Object.entries(keys()).filter(([, b]) => b.pad.includes(btn)).map(([id]) => id);
-  const ONE_SHOT = new Set(['use', 'bag', 'map', 'menu', 'home', 'belt1', 'belt2', 'belt3', 'belt4', 'belt5', 'beltPrev', 'beltNext']);
+  const ONE_SHOT = new Set(['use', 'bag', 'map', 'menu', 'home', 'belt1', 'belt2', 'belt3', 'belt4', 'belt5', 'beltPrev', 'beltNext', 'buildRemove', 'buildTurn', 'buildPrev', 'buildNext']);
 
   addEventListener('keydown', e => {
     if (isTyping(e)) return;
@@ -67,6 +68,9 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
     onUp: id => { if (id === 'use') touchUse = false; },
   });
   touch.show(false);
+  /** While the Builder is in hand the big Use button reads Place (Take down and Turn sit in the piece menu on phones). */
+  function building(on) { touch.setLabel('use', on ? 'Place' : 'Use'); }
+  building(false);
 
   const held = id => {
     const b = keys()[id]; if (!b) return false;
@@ -102,6 +106,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
   return {
     touch,
     get device() { return device; },
+    building,
     showTouch(on) { touch.show(on); if (!on) { touchMove = [0, 0]; touchUse = false; } },
     held,
     active: () => down.size > 0 || dragging || touchMove[0] !== 0 || touchMove[1] !== 0,

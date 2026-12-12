@@ -139,3 +139,63 @@ kbd { margin: 0 0 0 .45em; font-size: 12px; }
 .fa-menu-list .uk-btn .fa-dim { margin-left: auto; }
 /* the bag's parts never shrink inside the window's column (the card's buttons stayed inside it on a phone) */
 .fa-belt, .fa-grid, .fa-card { flex: none; }
+
+/* ---- H3: the piece menu while the Builder is in hand, and the crosshair it aims with */
+.fa-buildbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(80px + var(--fa-safe-b)); width: min(640px, calc(100vw - 24px)); box-sizing: border-box;
+  display: grid; gap: 6px; padding: 8px; border-radius: 14px; background: var(--fa-panel); border: 1px solid var(--fa-line); pointer-events: auto; }
+.fa-buildbar[hidden] { display: none; }
+.fa-bb-groups, .fa-bb-items { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.fa-bb-g, .fa-bb-i { flex: none; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--fa-line); background: rgba(255, 255, 255, .04); color: var(--fa-ink); font: 600 14px/1 'Barlow', sans-serif; }
+.fa-bb-g { min-height: 36px; color: var(--fa-dim); }
+.fa-bb-g.on { color: var(--fa-ink); border-color: var(--fa-teal); background: rgba(111, 211, 200, .12); }
+.fa-bb-i.on { border: 2px solid var(--fa-amber); background: rgba(240, 180, 76, .14); }
+.fa-bb-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 2px 4px; font-size: 14px; }
+.fa-bb-card b { font: 700 15px/1.2 'Exo 2', sans-serif; }
+.fa-bb-cost i { font-style: normal; color: var(--fa-dim); }
+.fa-bb-cost .short { color: #ef7d64; }
+.fa-bb-why.ok { color: #7fd1a0; font-weight: 700; }
+.fa-bb-why.no { color: #ef9a84; }
+.fa-bb-keys { font-size: 13px; color: var(--fa-dim); padding: 0 4px; }
+.fa-bb-acts { display: flex; gap: 6px; }
+.fa-bb-a { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--fa-line); background: rgba(255, 255, 255, .06); color: var(--fa-ink); font: 700 14px/1 'Barlow', sans-serif; }
+.fa-bb-keys kbd { margin: 0 .2em; }
+body.fa-building #hud::after { content: ''; position: absolute; left: 50%; top: 44%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); pointer-events: none; }
+@media (pointer: coarse) {
+  .fa-buildbar { bottom: auto; top: calc(66px + var(--fa-safe-t)); left: calc(136px + var(--fa-safe-l)); right: calc(10px + var(--fa-safe-r)); width: auto; transform: none; padding: 6px; gap: 4px; }
+  .fa-bb-g, .fa-bb-i { min-height: 40px; padding: 0 10px; font-size: 13px; }
+  .fa-bb-keys { display: none; }
+}
+
+/* ---- H3: the full map's Go home button */
+.fa-map-home { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--fa-safe-b)); min-height: 48px; gap: 8px; }
+.fa-map-home span { font-weight: 500; opacity: .85; font-size: 14px; }
+
+/* ---- H3: placed things' windows (workbench, crate, machine, bed) and the town board */
+.fa-station-win h3 { margin: 14px 0 6px; font: 700 15px/1.2 'Exo 2', sans-serif; color: var(--fa-amber); }
+.fa-station-win p { margin: 6px 0; }
+.fa-recipes { display: grid; gap: 8px; }
+.fa-recipe { display: grid; grid-template-columns: 44px 1fr; gap: 6px 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--fa-line); background: rgba(255, 255, 255, .03); }
+.fa-recipe.short { opacity: .72; }
+.fa-recipe.busy { border-color: var(--fa-teal); }
+.fa-recipe-pic svg { width: 44px; height: 44px; }
+.fa-recipe-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.fa-recipe-t b { font: 700 16px/1.2 'Exo 2', sans-serif; }
+.fa-recipe-b { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.fa-bar { display: block; height: 6px; margin: 6px 0 2px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.fa-bar > i { display: block; height: 100%; background: var(--fa-teal); }
+.fa-grid-crate { grid-template-columns: repeat(6, 1fr); }
+.fa-crate-b { margin: 10px 0 4px; }
+.fa-sign { display: inline-block; padding: 6px 12px; border-radius: 10px; font: 700 15px/1.2 'Exo 2', sans-serif; border: 1px solid var(--fa-line); }
+.fa-sign.fa-good { color: #7fd1a0; border-color: rgba(127, 209, 160, .5); }
+.fa-sign.fa-bad { color: #ffb38a; border-color: rgba(239, 125, 100, .6); background: rgba(239, 125, 100, .1); }
+.fa-sign.fa-dim { color: var(--fa-dim); }
+.fa-yard { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 14px; }
+.fa-board-tier { font: 700 18px/1.2 'Exo 2', sans-serif; }
+.fa-board-ask { padding: 8px 12px; border-radius: 10px; background: rgba(240, 180, 76, .1); border: 1px solid rgba(240, 180, 76, .35); font-weight: 600; }
+.fa-board-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fa-board-list li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 2px 10px; }
+.fa-board-list li svg { width: 34px; height: 34px; grid-row: span 2; }
+.fa-board-list .fa-bar { grid-column: 2 / 3; margin: 0; }
+.fa-board-list .fa-dim { grid-row: 1; grid-column: 3; font-size: 13px; }
+.fa-board-opens { margin: 0; padding-left: 20px; display: grid; gap: 2px; font-size: 14px; }

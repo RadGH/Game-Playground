@@ -12,7 +12,8 @@
 //   { op: 'save', id, savedAt }                         { op: 'saved', id, text, describe }
 //
 // `view` is what the page draws from: this player, the goods on the ground, the rock piles touched so far, the sacks,
-// the clock and the world settings. Small (a bag of 20 slots and a few drops), so it goes with every reply.
+// the clock and the world settings; the bases (only when they changed: js/simlink.js keeps the last), the placed things,
+// storage and the towns (H3). Small (a bag of 20 slots and a few drops), so it goes with every reply.
 import { createSim } from './sim/sim.js';
 import { exportSave, importSave, SaveError } from './sim/save.js';
 import { REALM_SIZE, moveToRealm } from './sim/world.js';
@@ -22,17 +23,26 @@ let sim = null, state = null, data = null;
 
 async function loadData(tuning) {
   if (data) { if (tuning) data.tuning = { ...tuning }; return data; }
-  const items = await (await fetch(new URL('../data/items.json', import.meta.url))).json();
+  const get = u => fetch(new URL(u, import.meta.url)).then(r => r.json());
+  const [items, recipes, towns, pieces] = await Promise.all([get('../data/items.json'), get('../data/recipes.json'), get('../data/towns.json'), get('../../../buildkit/data/pieces.json')]);
   // the live tuning values from the page (shared/tune.js: { key: value }); the file itself when none were sent
   const tun = tuning || await (await fetch(new URL('../data/tuning.json', import.meta.url))).json();
-  data = { items, tuning: { ...tun } };
+  data = { items, tuning: { ...tun }, recipes, towns, pieces };
   sim = createSim(data);
   return data;
 }
 
+let basesSent = null;      // the bases go with a reply only when they changed (a big base is ~30 kB of rows)
 function view() {
   const p = state.players[ME];
+  const bj = JSON.stringify(state.bases);
+  const bases = bj === basesSent ? undefined : JSON.parse(bj);
+  basesSent = bj;
   return {
+    bases,
+    fixtures: structuredClone(state.fixtures),
+    containers: structuredClone(state.containers),
+    towns: structuredClone(state.towns),
     me: structuredClone(p),
     drops: structuredClone(state.drops),
     piles: structuredClone(state.piles),
@@ -55,10 +65,12 @@ self.onmessage = async ev => {
   try {
     if (m.op === 'new') {
       await loadData(m.tuning);
+      basesSent = null;
       state = sim.newWorld({ ...m.opts, realmSize: REALM_SIZE, player: ME });
       self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
     } else if (m.op === 'load') {
       await loadData(m.tuning);
+      basesSent = null;
       try { state = importSave(data, m.text); }
       catch (e) {
         if (e instanceof SaveError) { self.postMessage({ op: 'error', code: e.code, message: e.message }); return; }

@@ -1,0 +1,203 @@
+{
+ "at": "2026-12-12T04:57:35.977Z",
+ "errors": [],
+ "checks": [
+  {
+   "name": "every piece × look drawn beside the traveller",
+   "ok": true,
+   "detail": "18 pieces"
+  },
+  {
+   "name": "desktop: a 2,000-piece base builds by the rules",
+   "ok": true,
+   "detail": "{\"placed\":2000,\"refused\":0,\"ms\":52}"
+  },
+  {
+   "name": "desktop: far away the base is one outline",
+   "ok": true,
+   "detail": "{\"calls\":25}"
+  },
+  {
+   "name": "phone: a 2,000-piece base builds by the rules",
+   "ok": true,
+   "detail": "{\"placed\":2000,\"refused\":0,\"ms\":47}"
+  },
+  {
+   "name": "phone: far away the base is one outline",
+   "ok": true,
+   "detail": "{\"calls\":25}"
+  },
+  {
+   "name": "desktop: the ghost is green where a piece fits",
+   "ok": true,
+   "detail": "{\"ok\":true,\"reason\":\"\",\"row\":[1,1,0,0,\"wall\",\"timber\"]}"
+  },
+  {
+   "name": "desktop: the ghost is red and says why",
+   "ok": true,
+   "detail": "{\"ok\":false,\"reason\":\"Nothing here to hold it up\",\"row\":[-2,1,0,0,\"floor\",\"timber\"]}"
+  },
+  {
+   "name": "desktop: the card shows the cost and the reason",
+   "ok": true,
+   "detail": "Floor · Timber · 4 Planks · Nothing here to hold it up"
+  },
+  {
+   "name": "phone: the ghost is green where a piece fits",
+   "ok": true,
+   "detail": "{\"ok\":true,\"reason\":\"\",\"row\":[1,1,0,0,\"wall\",\"timber\"]}"
+  },
+  {
+   "name": "phone: the ghost is red and says why",
+   "ok": true,
+   "detail": "{\"ok\":false,\"reason\":\"Nothing here to hold it up\",\"row\":[-2,1,0,0,\"floor\",\"timber\"]}"
+  },
+  {
+   "name": "phone: the card shows the cost and the reason",
+   "ok": true,
+   "detail": "Floor · Timber · 4 Planks · Nothing here to hold it up"
+  },
+  {
+   "name": "walker: steps onto a 0.5 m foundation",
+   "ok": true,
+   "detail": "{\"onFoundation\":0,\"wallStop\":-5.55,\"rampTop\":3,\"rampZ\":-13.99}"
+  },
+  {
+   "name": "walker: a wall stops it",
+   "ok": true,
+   "detail": "stopped at local z -5.55 (wall at −6)"
+  },
+  {
+   "name": "walker: up the ramp to the next storey",
+   "ok": true,
+   "detail": "feet 3 m over the floor at z -13.99"
+  },
+  {
+   "name": "desktop: ☰ menu with Report a bug",
+   "ok": true,
+   "detail": "Report a bug / suggestion | Go to the hillside (a realm) | Count the goods (a stock to spend) | Build a 2,000-piece test base | Clear the base | Controls | Back to the Playground"
+  },
+  {
+   "name": "desktop: the report window opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: ☰ menu with Report a bug",
+   "ok": true,
+   "detail": "Report a bug / suggestion | Go to the hillside (a realm) | Count the goods (a stock to spend) | Build a 2,000-piece test base | Clear the base | Controls | Back to the Playground"
+  },
+  {
+   "name": "phone: the report window opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: the picker answers taps",
+   "ok": true,
+   "detail": "{\"piece\":\"wall-window\",\"tier\":\"alloy\"}"
+  },
+  {
+   "name": "phone: the Place button is on top where it shows",
+   "ok": true,
+   "detail": "place"
+  },
+  {
+   "name": "desktop: hillside foundations follow the ground",
+   "ok": true,
+   "detail": "foundation-mid@0, foundation-mid@0, foundation-mid@0, foundation-low@0, foundation-low@0, foundation-low@0, foundation-tall@1, foundation-low@0, foundation-low@0"
+  },
+  {
+   "name": "phone: hillside foundations follow the ground",
+   "ok": true,
+   "detail": "foundation-mid@0, foundation-mid@0, foundation-mid@0, foundation-low@0, foundation-low@0, foundation-low@0, foundation-tall@1, foundation-low@0, foundation-low@0"
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "numbers": {
+  "ready desktop pad": 1.5,
+  "base2000 desktop": {
+   "near": {
+    "shown": {
+     "median": 16.7,
+     "p95": 16.7,
+     "frames": 120
+    },
+    "work": {
+     "median": 2.2,
+     "p95": 2.7,
+     "frames": 90
+    }
+   },
+   "far": {
+    "shown": {
+     "median": 16.7,
+     "p95": 16.7,
+     "frames": 120
+    },
+    "work": {
+     "median": 2,
+     "p95": 2.2,
+     "frames": 90
+    }
+   },
+   "nearDraws": 68,
+   "nearTriangles": 312848,
+   "baseDraws": 42,
+   "farOutline": true,
+   "farDraws": 25,
+   "buildMs": 52,
+   "syncMs": 21.6
+  },
+  "ready phone pad": 1.5,
+  "base2000 phone tier (390 × 664, Low, CPU 4× slower)": {
+   "near": {
+    "shown": {
+     "median": 16.7,
+     "p95": 16.8,
+     "frames": 120
+    },
+    "work": {
+     "median": 8.9,
+     "p95": 11.5,
+     "frames": 90
+    }
+   },
+   "far": {
+    "shown": {
+     "median": 16.7,
+     "p95": 16.7,
+     "frames": 120
+    },
+    "work": {
+     "median": 7.3,
+     "p95": 9.3,
+     "frames": 90
+    }
+   },
+   "nearDraws": 68,
+   "nearTriangles": 312848,
+   "baseDraws": 42,
+   "farOutline": true,
+   "farDraws": 25,
+   "buildMs": 47,
+   "syncMs": 19.8
+  },
+  "ready desktop ?scene=hill": 21.5,
+  "ready phone ?scene=hill": 17.3
+ }
+}

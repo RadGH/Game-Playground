@@ -17,6 +17,7 @@ are licensed under the Creative Commons Attribution 4.0 International License
   planetkit/             Planet Kit
   realmkit/              Realm Kit
   drivekit/              Drive Kit
+  buildkit/              Build Kit
   faunakit/              Fauna Kit
   crowdkit/              Crowd Kit
   schedulekit/           Schedule Kit

@@ -1,10 +1,13 @@
 // Realm Kit — the three ways to look at a realm, and the walker.
 //
-//   const ctl = createControls({ THREE, camera, realm, colliders, boxes, speeds })
+//   const ctl = createControls({ THREE, camera, realm, colliders, boxes, speeds, solids })
 //     colliders(x, z, r) → [[x, z, radius]] (trunks, rocks); boxes(x, z, r) → [{ x, z, w, d, yaw, y0, y1, r?, under? }]
 //     (W3 / S3: the towns' houses, walls and props, the bridges' parts — the walker steps round them)
 //     speeds (R8, for games): the walker's { run, walk, swim, jump } in m/s (defaults WALKER_SPEEDS: 8.5 / 3.2 / 2.6 / 8.2);
 //     ctl.setSpeeds({ run: 5.5 }) changes any of them later (a game's tuning panel), ctl.speeds reads them
+//     solids (H2, Build Kit): a list (kept by reference: add to it later) of things to stand on and be stopped by, each
+//     { surfaceAt(x, z, feetY, stepUp) → top | null, push(x, z, feetY, radius, height, stepUp) → [x, z] } — a game's
+//     bases: floors, ramps, stairs and roofs are walked on, walls stop the walker (buildkit/js/base.js)
 //   ctl.mode                     'fly' (god view) | 'top' (map view from above) | 'walk' (third person)
 //   ctl.setMode(mode, at?)       at = [x, z] for 'walk' (where to put the traveller) or 'fly' / 'top' (where to look)
 //   ctl.update(dt, input)        input from js/input.js: { move: [x, y] (y + = forward), lift (−1..1), look: [dx, dy] px,
@@ -20,13 +23,18 @@
 export const WALKER_SPEEDS = Object.freeze({ run: 8.5, walk: 3.2, swim: 2.6, jump: 8.2 });
 const GRAVITY = 22, STEP_UP = 0.65;
 
-export function createControls({ THREE, camera, realm, colliders = null, boxes = null, speeds = null }) {
+export function createControls({ THREE, camera, realm, colliders = null, boxes = null, speeds = null, solids = null }) {
   const SP = { ...WALKER_SPEEDS };
   const setSpeeds = o => { for (const k of Object.keys(SP)) if (typeof o?.[k] === 'number' && o[k] > 0) SP[k] = o[k]; };
   setSpeeds(speeds);
   const ground = (x, z) => realm.groundAt(x, z);
   // W3: on a bridge the deck is the ground (when the feet are near it, not when swimming under it)
-  const walkGround = (x, z) => { const g = realm.groundAt(x, z), d = realm.deckAt ? realm.deckAt(x, z) : null; return d !== null && d > g && W.y > d - 1.2 ? d : g; };
+  const walkGround = (x, z) => {
+    const g = realm.groundAt(x, z), d = realm.deckAt ? realm.deckAt(x, z) : null;
+    let h = d !== null && d > g && W.y > d - 1.2 ? d : g;
+    if (solids) for (const s of solids) { const t = s.surfaceAt(x, z, W.y, STEP_UP); if (t !== null && t > h) h = t; }
+    return h;
+  };
   const S = realm.size;
   const state = { mode: 'fly' };
   const fly = { yaw: 0, pitch: -0.18 };
@@ -122,6 +130,7 @@ export function createControls({ THREE, camera, realm, colliders = null, boxes =
       if (hx - Math.abs(lx) < hz - Math.abs(lz)) ox = Math.sign(lx || 1) * hx; else oz = Math.sign(lz || 1) * hz;
       nx = b.x + ox * c + oz * s; nz = b.z - ox * s + oz * c;
     }
+    if (solids) for (const s of solids) [nx, nz] = s.push(nx, nz, W.y, 0.35, 1.7, STEP_UP);
     const ny = walkGround(nx, nz);
     // too steep to climb (a cliff): stop against it unless in the air above it
     const rise = ny - gy, run = Math.hypot(nx - W.x, nz - W.z);

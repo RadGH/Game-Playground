@@ -367,6 +367,12 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       statics.add(o);
       return o;
     },
+    /** Takes a static added by addStatic away again (Build Kit: a base's pieces come and go near the vehicles). */
+    removeStatic(o) {
+      if (!o || !statics.has(o)) return false;
+      world.removeBody(o.body); statics.delete(o);
+      return true;
+    },
     /** V3: how far the vehicle leans from upright (degrees: 0 on its wheels, 90 on its side, 180 on its roof). */
     tilt(veh) { const up = rotate(veh.cur.quat, [0, 1, 0]); return Math.acos(Math.max(-1, Math.min(1, up[1]))) * 180 / Math.PI; },
     /** V3: true when the flip-back-upright action is offered: on its side or roof (over ~55°) and nearly still. */

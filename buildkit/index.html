@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Build Kit — snap-together base pieces</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+  <link rel="stylesheet" href="../uikit/css/uikit.css">
+  <link rel="stylesheet" href="../shared/touch-guard.css">
+  <link rel="stylesheet" href="css/buildkit.css">
+  <script type="module" src="../shared/touch-guard.js"></script>
+</head>
+<body>
+  <canvas id="view" aria-label="The building site"></canvas>
+  <div id="crosshair" aria-hidden="true"></div>
+  <div id="touch-host"></div>
+
+  <header class="bk-bar">
+    <button type="button" class="bk-menu-btn" id="menu-btn" aria-label="Menu" aria-haspopup="dialog">☰</button>
+    <div class="bk-title"><b>Build Kit</b><span id="scene-name">Flat pad</span></div>
+    <div class="bk-goods" id="goods" aria-label="Goods"></div>
+  </header>
+
+  <section class="bk-picker" id="picker" aria-label="Pieces">
+    <div class="bk-groups" id="groups" role="tablist"></div>
+    <div class="bk-pieces" id="pieces"></div>
+    <div class="bk-row">
+      <div class="bk-tiers" id="tiers" role="radiogroup" aria-label="Material"></div>
+      <button type="button" class="bk-turn" id="turn-btn"><kbd>R</kbd>Turn</button>
+    </div>
+  </section>
+
+  <div class="bk-card" id="card" aria-live="polite">
+    <div class="bk-card-head"><b id="card-name">Foundation 0.5 m</b><span id="card-cost"></span></div>
+    <div class="bk-card-why" id="card-why"></div>
+  </div>
+
+  <p class="bk-hint" id="hint"></p>
+
+  <div class="bk-loading" id="loading"><div><b>Build Kit</b><span id="loading-what">Loading the pieces…</span></div></div>
+
+  <script type="module" src="js/page.js"></script>
+</body>
+</html>

@@ -50,6 +50,10 @@ done
 # the library page, Codex sheets and build tools stay home. js/recolour.js + js/recolours.js DO go out (2026-12-11: the shared
 # recolour hook; Deepmark and Dungeon Kit import it).
 EXCLUDE='^avatar-3d/chibi4/|^model-library/(index[.]html|README[.]md|css/|js/library[.]js|ref/|tools/|runs|data/spend)|(^|/)(tests|test-results|playwright-report|node_modules)/|/research/.*[.](png|jpe?g|webp)$|/assets/ref/.*[.]png$|^package(-lock)?[.]json$|^playwright[.]config[.]js$'
+# Review screenshots (shots/ folders, ~2.5 GB) are never loaded by a game: left out of the live site (owner 2026-12-12,
+# after the droplet's disk alert). Kept: shots a page links (Vehicle Kit's before/after sheets).
+SHOTS='(^|/)shots/'
+SHOTS_KEEP='^vehiclekit/shots/rebuild/'
 
 # 1. Pull TinyRTS's committed files into this repo's object store (no merge, just objects).
 git fetch -q "$TINYRTS" master:refs/tinyrts/master --force
@@ -62,7 +66,7 @@ export GIT_INDEX_FILE=$TMPIDX
 {
   git ls-tree -r --full-tree "$REF" | awk -F'\t' '$2 != "prototypes/tinyrts"'
   git ls-tree -r --full-tree refs/tinyrts/master | awk -F'\t' '{ print $1 "\tprototypes/tinyrts/" $2 }'
-} | awk -F'\t' -v re="$EXCLUDE" '$2 !~ re' > "$TMPIDX.list"
+} | awk -F'\t' -v re="$EXCLUDE" -v shots="$SHOTS" -v keep="$SHOTS_KEEP" '$2 !~ re && ($2 !~ shots || $2 ~ keep)' > "$TMPIDX.list"
 
 # 3. Optional subset (first uploads over a slow link).
 if [ -n "$ONLY" ]; then

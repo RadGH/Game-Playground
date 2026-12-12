@@ -120,6 +120,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 - Data: `data/provinces.json` (13 provinces + ocean), `data/biomes.json` (Realm Kit's own biomes).
 - Using the pieces: `js/terrain3d.js` (the LOD ground for any realm, with its still water), `js/water3d.js` (the water: still-water material, river ribbons, waterfalls),
   `js/trees3d.js` (trees), `js/controls.js` (the three views + walker), `js/worker.js` + `js/pool.js` (workers).
+- **A game's own page** (R8): `createRealmView` (`js/view.js`) puts the whole realm on a game's canvas the way the review page does — see "For games (R8)".
 
 ## World-first (W1), 2026-12-10
 
@@ -1008,6 +1009,18 @@ picture reads it replaced cost more than the noise); phone-sized Low 10.8 → 11
   triangles).
 - A real-phone frame check.
 
+## For games (R8), 2026-12-11
+
+Three hooks asked for by Farhaul (the first game on Realm Kit, `prototypes/farhaul/`). The review page is unchanged: it keeps its own assembly in `js/page.js` and the defaults below.
+
+| Hook | What it does | Where |
+|---|---|---|
+| **createRealmView** | The realm on a game's own page: made in the kit's workers and kept in its store, ground, water, sky + clouds + weather, towns, Tree Kit trees with felling (the game passes its own felled list, `treeEdits`), Biome Kit grass and rocks, the walker, a Tabard traveller (Planet Kit's hero, any look), the corner map and full map; the ground, trees and grass round the walker built and every shader warmed before `ready` resolves. Options: `brief` (size …), `quality`, `hero: { look }` or `false`, `speeds`, `travel`, `onStage`, `onMapGo` / `onMapClose`. Gives `frame(dt, inp, { walking, mapOpen })`, `placeWalker`, `addColliders` (the game's own solid things), `swing(x, z)`, `screenshot()`. No god view, panel or Drive bar: a game adds what it needs. | `js/view.js` |
+| **Walker speeds** | `createControls({ speeds: { run, walk, swim, jump } })` and `ctl.setSpeeds({ … })` (live, e.g. from a tuning panel); `ctl.speeds` reads them. Defaults `WALKER_SPEEDS`: run 8.5, walk 3.2, swim 2.6, jump 8.2 m/s (what the review page always had). | `js/controls.js` |
+| **Map without travel** | `createMaps({ travel: false })`: the place card keeps its name and distance but has no Fly here / Walk here, and a double tap does not walk there (in a game a walk is a walk). The corner map still opens the full map. | `js/mapview.js` |
+
+Tests: `tests/r8.test.mjs` (the default walker unchanged; a game's run and walk speeds; setSpeeds live; a bad number ignored). Browser: Farhaul runs on createRealmView with speeds and travel off (desktop 1366 × 860 and phone 390 × 664, 0 console errors); the review page loads and walks as before (same GL driver warnings as before, 0 errors).
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -1209,6 +1222,7 @@ picture reads it replaced cost more than the noise); phone-sized Low 10.8 → 11
 | `js/water3d.js`, `js/waterlook.js` | W2: the water — the still-water material (the ground pieces draw it), river ribbons, waterfalls (sheet, pool, mist); the still-water styles a vertex carries |
 | `js/plant.js`, `js/trees3d.js` | planting; trees near and far (V2: through Tree Kit's edits list, stumps and lying trunks, chop / impact) |
 | `js/chop.js` | V2: chop the tree in reach on foot (F / the Chop button) |
+| `js/view.js` | R8: `createRealmView` — the realm on a game's own page (Farhaul) |
 | `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture ("Lands by kind" and the Node tool's pictures) |

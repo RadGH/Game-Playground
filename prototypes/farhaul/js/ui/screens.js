@@ -41,7 +41,7 @@ export function createScreens(app) {
           <div class="fa-row fa-title-small"><span class="fa-news-slot"></span><button type="button" class="uk-btn uk-small" data-act="credits">Credits</button></div>
         </div>
       </div>`);
-    s.querySelector('.fa-news-slot').append(app.news.button({ label: "What's new" }));
+    s.querySelector('.fa-news-slot').append(app.news.button({ label: "What's new", className: 'uk-btn uk-small' }));
     wire(s, { continue: () => app.continueWorld(), new: () => newWorld(), import: () => app.importWorld(), credits: () => app.credits.open(), menu: () => app.openMenu() });
   }
   const saveLine = r => {

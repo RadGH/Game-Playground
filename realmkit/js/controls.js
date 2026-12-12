@@ -1,8 +1,10 @@
 // Realm Kit — the three ways to look at a realm, and the walker.
 //
-//   const ctl = createControls({ THREE, camera, realm, colliders, boxes })
+//   const ctl = createControls({ THREE, camera, realm, colliders, boxes, speeds })
 //     colliders(x, z, r) → [[x, z, radius]] (trunks, rocks); boxes(x, z, r) → [{ x, z, w, d, yaw, y0, y1, r?, under? }]
 //     (W3 / S3: the towns' houses, walls and props, the bridges' parts — the walker steps round them)
+//     speeds (R8, for games): the walker's { run, walk, swim, jump } in m/s (defaults WALKER_SPEEDS: 8.5 / 3.2 / 2.6 / 8.2);
+//     ctl.setSpeeds({ run: 5.5 }) changes any of them later (a game's tuning panel), ctl.speeds reads them
 //   ctl.mode                     'fly' (god view) | 'top' (map view from above) | 'walk' (third person)
 //   ctl.setMode(mode, at?)       at = [x, z] for 'walk' (where to put the traveller) or 'fly' / 'top' (where to look)
 //   ctl.update(dt, input)        input from js/input.js: { move: [x, y] (y + = forward), lift (−1..1), look: [dx, dy] px,
@@ -15,9 +17,13 @@
 // above the ground, so crossing 30 km takes seconds while skimming a ridge stays gentle.
 // Top: W is north (up the screen); the wheel zooms; drag pans; the view tilts a little to show the relief.
 // Walk: always running (hold Shift to walk); Space jumps; drag or the right stick turns the camera; the wheel zooms.
-const RUN = 8.5, WALK = 3.2, SWIM = 2.6, JUMP = 8.2, GRAVITY = 22, STEP_UP = 0.65;
+export const WALKER_SPEEDS = Object.freeze({ run: 8.5, walk: 3.2, swim: 2.6, jump: 8.2 });
+const GRAVITY = 22, STEP_UP = 0.65;
 
-export function createControls({ THREE, camera, realm, colliders = null, boxes = null }) {
+export function createControls({ THREE, camera, realm, colliders = null, boxes = null, speeds = null }) {
+  const SP = { ...WALKER_SPEEDS };
+  const setSpeeds = o => { for (const k of Object.keys(SP)) if (typeof o?.[k] === 'number' && o[k] > 0) SP[k] = o[k]; };
+  setSpeeds(speeds);
   const ground = (x, z) => realm.groundAt(x, z);
   // W3: on a bridge the deck is the ground (when the feet are near it, not when swimming under it)
   const walkGround = (x, z) => { const g = realm.groundAt(x, z), d = realm.deckAt ? realm.deckAt(x, z) : null; return d !== null && d > g && W.y > d - 1.2 ? d : g; };
@@ -86,7 +92,7 @@ export function createControls({ THREE, camera, realm, colliders = null, boxes =
     W.depth = depth;
     W.swim = depth > 1.3 ? 1 : depth > 0.05 ? depth / 1.3 : 0;
     const swimming = W.swim >= 1;
-    const target = ml < 0.05 ? 0 : (swimming ? SWIM : inp.walk ? WALK : RUN * (depth > 0.3 ? 0.6 : 1)) * ml;
+    const target = ml < 0.05 ? 0 : (swimming ? SP.swim : inp.walk ? SP.walk : SP.run * (depth > 0.3 ? 0.6 : 1)) * ml;
     let dirYaw = W.yaw;
     if (ml >= 0.05) {
       dirYaw = W.camYaw + Math.atan2(-mx, my);
@@ -126,9 +132,9 @@ export function createControls({ THREE, camera, realm, colliders = null, boxes =
     if (swimming) {
       const sy = wy - 1.3;
       W.y += (sy - W.y) * Math.min(1, 6 * dt); W.vy = 0; W.grounded = false; W.air = false;
-      if (inp.jump && depth < 1.8) { W.vy = JUMP * 0.8; W.air = true; }
+      if (inp.jump && depth < 1.8) { W.vy = SP.jump * 0.8; W.air = true; }
     } else {
-      if (inp.jump && W.grounded) { W.vy = JUMP; W.grounded = false; W.air = true; }
+      if (inp.jump && W.grounded) { W.vy = SP.jump; W.grounded = false; W.air = true; }
       W.vy -= GRAVITY * dt; W.y += W.vy * dt;
       if (W.y <= g2) {
         // follow the ground down gentle slopes while running (no little hops), land otherwise
@@ -167,6 +173,7 @@ export function createControls({ THREE, camera, realm, colliders = null, boxes =
   }
   return {
     get mode() { return state.mode; }, setMode, pick, walker: W, fly, top,
+    setSpeeds, get speeds() { return { ...SP }; },
     groundUnder: ground,
     update(dt, inp) { if (state.mode === 'fly') updateFly(dt, inp); else if (state.mode === 'top') updateTop(dt, inp); else updateWalk(dt, inp); },
   };

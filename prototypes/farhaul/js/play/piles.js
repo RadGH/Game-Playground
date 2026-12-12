@@ -12,7 +12,7 @@
 import { createRng, hashSeed } from '../sim/rng.js';
 import { pileSize } from '../sim/gather.js';
 
-export const PILE_RADIUS = 1.1;          // metres: the drawn pile's footprint (rock_cluster at 2.2 m across)
+export const PILE_RADIUS = 1.5;          // metres: the drawn pile's footprint (rock_cluster at 3 m across; big enough to see over the grass)
 
 export function pilesInCell(seed, i, j, tune, isOpen) {
   const cell = tune('pile.cell');
@@ -57,7 +57,7 @@ export function createPiles({ THREE, scene, realm, seed, tune, data, BK, wind = 
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'farhaul rock piles'; mesh.count = 0;
   mesh.frustumCulled = false;
   scene.add(mesh);
-  const TONE = { stone: new THREE.Color('#d6d0c6'), iron: new THREE.Color('#b4704c') };
+  const TONE = { stone: new THREE.Color('#9d968c'), iron: new THREE.Color('#a0583a') };
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   let shown = [];                      // [{ pile, left, size }]
   const fakeState = { world: { seed } };
@@ -83,8 +83,8 @@ export function createPiles({ THREE, scene, realm, seed, tune, data, BK, wind = 
         const share = size ? left / size : 0;
         const k = left > 0 ? 0.55 + 0.45 * Math.sqrt(share) : 0.3;
         const y = realm.groundAt(pl.x, pl.z) - 0.15;
-        const sc = (2.2 / P.ref) * k;
-        m4.compose(p.set(pl.x, y, pl.z), q.setFromAxisAngle(up, pl.yaw), s.set(sc * 1.1, sc * (left > 0 ? 1 : 0.35), sc * 1.1));
+        const sc = (3 / P.ref) * k;
+        m4.compose(p.set(pl.x, y, pl.z), q.setFromAxisAngle(up, pl.yaw), s.set(sc * 1.1, sc * (left > 0 ? 1.35 : 0.35), sc * 1.1));
         mesh.setMatrixAt(n, m4);
         mesh.setColorAt(n, TONE[pl.kind] || TONE.stone);
         n++;

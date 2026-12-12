@@ -11,6 +11,7 @@
 import { treeHp } from '../../../../treekit/js/fell.js';
 import { toolStats } from '../sim/gather.js';
 import { displayName } from '../sim/items.js';
+import { PILE_RADIUS } from './piles.js';
 
 const HIT_AT = 0.4;              // share of the swing time when the blow lands
 
@@ -23,7 +24,7 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
     const t = world.trees.find(W.x, W.z, reach);
     const p = piles.near(W.x, W.z, reach);
     const tree = t ? { kind: 'tree', id: t.id, x: t.x, y: t.y, z: t.z, radius: t.trunk, dist: t.dist, species: t.species, h: t.h, state: t.state, label: t.label, hp: treeHp(t.species, t.h, t.state) } : null;
-    const pile = p ? { kind: 'pile', id: p.id, pileKind: p.kind, x: p.x, y: p.y, z: p.z, radius: 1.1, dist: p.dist, left: p.left, size: p.size, label: data.items.piles[p.kind]?.name || 'Rock pile' } : null;
+    const pile = p ? { kind: 'pile', id: p.id, pileKind: p.kind, x: p.x, y: p.y, z: p.z, radius: PILE_RADIUS, dist: p.dist, left: p.left, size: p.size, label: data.items.piles[p.kind]?.name || 'Rock pile' } : null;
     if (tree && pile) return tree.dist <= pile.dist ? tree : pile;
     return tree || pile;
   }

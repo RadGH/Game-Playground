@@ -8,6 +8,8 @@
   "stack.rare": { "value": 20, "min": 5, "max": 100, "step": 1, "label": "Stack: rare goods", "group": "Bag", "unit": "items", "note": "Lumite, Heartwood, beast cores, tusks, scales, the Titan core." },
   "stack.ammo": { "value": 100, "min": 20, "max": 500, "step": 10, "label": "Stack: ammo", "group": "Bag", "unit": "items", "note": "Bolts and rounds." },
 
+  "walk.runSpeed": { "value": 5.5, "min": 2, "max": 14, "step": 0.1, "label": "Run speed", "group": "On foot", "unit": "m/s", "note": "Design §5.1: always running at 5.5 m/s (Realm Kit's walker, speeds option). The sprint servo chip adds 15 % in H18. Page." },
+  "walk.walkSpeed": { "value": 2.4, "min": 1, "max": 6, "step": 0.1, "label": "Walk speed (Shift held)", "group": "On foot", "unit": "m/s", "note": "Page." },
   "reach.use": { "value": 2, "min": 1, "max": 5, "step": 0.1, "label": "Gather reach", "group": "On foot", "unit": "m", "note": "From the player to the edge of a trunk or rock pile (the command gives the thing's radius)." },
   "reach.pickup": { "value": 3, "min": 1, "max": 8, "step": 0.1, "label": "Pick-up reach", "group": "On foot", "unit": "m", "note": "Drops within this fly to you." },
   "reach.storage": { "value": 4, "min": 2, "max": 12, "step": 0.5, "label": "Storage reach", "group": "On foot", "unit": "m", "note": "How close you stand to a crate to move goods in or out." },

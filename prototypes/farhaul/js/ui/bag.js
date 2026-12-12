@@ -25,11 +25,14 @@ const HOLD_MS = 520, DRAG_PX = 8;
 export function createBag(app) {
   const { windows, link, data, toast } = app;
   let sel = null, lifted = null, win = null;
+  let pressing = false, redrawLater = false;   // a redraw while a finger or the mouse is down waits for the release (goods flying in mid-drag)
+  let suppressUntil = 0;                       // the click that follows a tap (kept across redraws: a tap redraws before its click arrives)
 
   const send = async (type, fields) => {
     const ev = await link.send(type, fields);
     const r = ev.find(e => e.type === 'refused');
     if (r) toast(reasonText(r.reason), 'warn');
+    if (type === 'bagDrop') app.drops?.hold(ev.filter(e => e.type === 'dropped').map(e => e.drop.id));
     return ev;
   };
   const me = () => link.view?.me;
@@ -57,7 +60,7 @@ export function createBag(app) {
     if (it?.belt) btns.push(`<button type="button" class="uk-btn uk-small" data-act="belt">Put on the belt</button>`);
     btns.push(`<button type="button" class="uk-btn uk-small uk-ghost" data-act="drop">${s.n > 1 ? 'Drop all' : 'Drop'}</button>`);
     return `<div class="fa-card"><div class="fa-card-pic">${itemIcon(s.item, it?.kind)}</div>
-      <div class="fa-card-t"><b>${esc(displayName(data, s.item, s.n))}</b><span>${s.n > 1 ? `${fmt(s.n)} of ${fmt(max)} in this stack` : esc(KIND_TEXT[it?.kind] || '')}</span>
+      <div class="fa-card-t"><b>${esc(displayName(data, s.item, s.n))}</b>${s.n > 1 ? `<span>${fmt(s.n)} of ${fmt(max)} in this stack</span>` : ''}
       <span class="fa-dim">${esc(KIND_TEXT[it?.kind] || '')}${max > 1 ? ` · stacks to ${fmt(max)}` : ''}</span></div>
       <div class="fa-card-b">${btns.join('')}</div></div>`;
   }
@@ -73,12 +76,12 @@ export function createBag(app) {
 
   function wire(body) {
     const grid = body.querySelector('.fa-grid');
-    let press = null, suppress = false, ghost = null;
+    let press = null, ghost = null;
     const slotAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('[data-i],[data-belt]');
     grid.addEventListener('pointerdown', e => {
       const b = e.target.closest('[data-i]'); if (!b) return;
       const i = +b.dataset.i;
-      press = { i, x: e.clientX, y: e.clientY, drag: false, held: false, id: e.pointerId };
+      press = { i, x: e.clientX, y: e.clientY, drag: false, held: false, id: e.pointerId }; pressing = true;
       if (me()?.bag[i]) press.timer = setTimeout(() => { if (press && !press.drag) { press.held = true; split(i, null); } }, HOLD_MS);
     });
     addEventListener('pointermove', onMove);
@@ -95,17 +98,18 @@ export function createBag(app) {
     const up = e => {
       if (!press || e.pointerId !== press.id) return;
       clearTimeout(press.timer);
-      const pr = press; press = null; suppress = true; setTimeout(() => { suppress = false; }, 0);
+      const pr = press; press = null; pressing = false; suppressUntil = performance.now() + 450;   // the click a tap makes afterwards (later on touch screens) is the same press
+      if (redrawLater) { redrawLater = false; setTimeout(redraw, 0); }
       ghost?.remove(); ghost = null;
       if (pr.held) return;
       if (pr.drag) { const t = slotAt(e.clientX, e.clientY); if (t) dropOn(pr.i, t); return; }
       if (e.shiftKey && me()?.bag[pr.i]?.n > 1) { split(pr.i, null); return; }
-      tapSlot(pr.i);
+      tapSlot(pr.i, true);
     };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
     // keys and the controller press a slot with .click(): lift and put
     grid.addEventListener('click', e => {
-      if (suppress) return;
+      if (performance.now() < suppressUntil) return;
       const b = e.target.closest('[data-i]'); if (b) tapSlot(+b.dataset.i);
     });
     body.querySelectorAll('[data-belt]').forEach(b => b.addEventListener('click', () => {
@@ -120,11 +124,11 @@ export function createBag(app) {
   }
   const cleanups = [];
 
-  function tapSlot(i) {
+  function tapSlot(i, pointer = false) {
     const p = me(); if (!p) return;
     if (lifted != null && lifted !== i) { const from = lifted; lifted = null; sel = i; move(from, i); return; }
     if (lifted === i) { lifted = null; redraw(); return; }
-    if (sel === i && p.bag[i] && app.input.device !== 'touch') { lifted = i; redraw(); return; }   // A twice = lift (controller / keys)
+    if (!pointer && sel === i && p.bag[i]) { lifted = i; redraw(); return; }   // A twice = lift (controller / keys; a mouse drags, a finger uses Move)
     sel = i; redraw();
   }
   function dropOn(from, target) {
@@ -153,7 +157,7 @@ export function createBag(app) {
     get isOpen() { return !!win?.open; },
     /** B / Esc while a stack is lifted puts it back instead of closing. */
     back() { if (lifted != null) { lifted = null; redraw(); return true; } return false; },
-    refresh() { if (win?.open) { const s = me()?.bag; if (sel != null && !s?.[sel] && lifted == null) sel = null; redraw(); } },
+    refresh() { if (win?.open) { if (pressing) { redrawLater = true; return; } const s = me()?.bag; if (sel != null && !s?.[sel] && lifted == null) sel = null; redraw(); } },
     get selected() { return sel; }, get lifted() { return lifted; },
   };
 }

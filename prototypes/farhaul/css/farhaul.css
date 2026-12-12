@@ -12,14 +12,14 @@ body { font-family: 'Barlow', system-ui, sans-serif; color: var(--fa-ink); backg
 .fa-dim { color: var(--fa-dim); font-size: 14px; }
 .fa-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .fa-big { min-height: 56px; font-size: 18px; }
-kbd { margin: 0 0 0 .45em; }
+kbd { margin: 0 0 0 .45em; font-size: 12px; }
 
 /* ---- screens (title, new world, loading) */
 .fa-screen { position: absolute; inset: 0; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
   padding: calc(14px + var(--fa-safe-t)) calc(14px + var(--fa-safe-r)) calc(18px + var(--fa-safe-b)) calc(14px + var(--fa-safe-l)); box-sizing: border-box;
   background: radial-gradient(120% 80% at 50% 0%, #2a4552 0%, #15222a 55%, #0d1418 100%); }
 .fa-screen.fa-play { display: none; }
-.fa-title-top, .fa-new-top { width: 100%; max-width: 720px; display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.fa-title-top, .fa-new-top { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .fa-new-top h2 { flex: 1; margin: 0; font: 700 22px/1.2 'Exo 2', sans-serif; }
 .fa-title-card, .fa-new-card, .fa-load-card { width: 100%; max-width: 460px; margin: auto 0; padding: 22px 20px; box-sizing: border-box; border-radius: 16px;
   background: var(--fa-panel); border: 1px solid var(--fa-line); box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
@@ -82,7 +82,7 @@ kbd { margin: 0 0 0 .45em; }
 .fa-hot svg { width: 34px; height: 34px; }
 .fa-hot.on { border: 2px solid var(--fa-amber); box-shadow: 0 0 0 3px rgba(240, 180, 76, .25); }
 .fa-hot.empty { opacity: .65; }
-.fa-hot kbd { position: absolute; left: 3px; top: 3px; margin: 0; min-width: 0; padding: 0 4px; font-size: 11px; }
+.fa-hot kbd { position: absolute; left: 3px; top: 3px; margin: 0; min-width: 0; padding: 0 4px; font-size: 12px; }
 
 .fa-gains { position: absolute; right: calc(12px + var(--fa-safe-r)); top: calc(66px + var(--fa-safe-t)); display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .fa-gain { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 10px; background: var(--fa-panel); border: 1px solid var(--fa-line); font: 600 15px/1.2 'Barlow', sans-serif; transition: opacity .4s, transform .4s; }
@@ -98,14 +98,14 @@ kbd { margin: 0 0 0 .45em; }
   .fa-hotbar { bottom: calc(176px + var(--fa-safe-b)); }
   .fa-hot { width: 48px; height: 48px; }
   .fa-hot svg { width: 30px; height: 30px; }
-  .fa-prompt { bottom: calc(236px + var(--fa-safe-b)); }
+  /* the prompt goes up beside the corner map: off the settler and the thing being worked (lessons 15) */
+  .fa-prompt { bottom: auto; top: calc(66px + var(--fa-safe-t)); left: calc(136px + var(--fa-safe-l)); right: calc(10px + var(--fa-safe-r)); transform: none; max-width: none; }
+  .fa-gains { top: calc(136px + var(--fa-safe-t)); }
   .fa-prompt-b { display: none; }   /* the big Use button on the right does it */
   .fa-prompt-bar { right: 16px; }
 }
 @media (max-width: 420px) { .fa-health { width: 30vw; } .fa-hudbtn { padding: 0 10px; } }
 
-/* ---- the full map from Realm Kit: no travel from it in a game (a walk is a walk) */
-.rk-fm-card [data-go="fly"], .rk-fm-card [data-go="walk"] { display: none; }
 
 /* ---- the bag window */
 .fa-belt h3 { margin: 0 0 6px; font: 700 14px/1.2 'Exo 2', sans-serif; color: var(--fa-dim); text-transform: uppercase; letter-spacing: .06em; }
@@ -114,7 +114,7 @@ kbd { margin: 0 0 0 .45em; }
 .fa-belt-slot svg { width: 30px; height: 30px; }
 .fa-belt-slot span { font-size: 12px; color: var(--fa-dim); }
 .fa-belt-slot.on { border-color: var(--fa-amber); }
-.fa-belt-slot kbd { position: absolute; left: 3px; top: 3px; margin: 0; font-size: 11px; padding: 0 4px; min-width: 0; }
+.fa-belt-slot kbd { position: absolute; left: 3px; top: 3px; margin: 0; font-size: 12px; padding: 0 4px; min-width: 0; }
 .fa-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .fa-slot { position: relative; aspect-ratio: 1; min-height: 48px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--fa-line); background: rgba(0, 0, 0, .25); color: var(--fa-ink); touch-action: none; }
 .fa-slot svg { width: 62%; height: 62%; pointer-events: none; }
@@ -137,3 +137,5 @@ kbd { margin: 0 0 0 .45em; }
 .fa-menu-list { display: grid; gap: 8px; }
 .fa-menu-list .uk-btn { width: 100%; justify-content: flex-start; }
 .fa-menu-list .uk-btn .fa-dim { margin-left: auto; }
+/* the bag's parts never shrink inside the window's column (the card's buttons stayed inside it on a phone) */
+.fa-belt, .fa-grid, .fa-card { flex: none; }

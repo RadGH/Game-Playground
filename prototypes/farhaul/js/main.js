@@ -44,7 +44,7 @@ const store = createSaveStore();
 
 const app = {
   data, T, tune, windows, news, credits, mode: 'title', world: null, link: null, bag: null, gather: null,
-  toast: (text, kind = 'info', ms) => toasts.toast(text, kind, ms),
+  toast: (text, kind = 'info', ms) => toasts(text, kind, ms),
   hint: id => bindings.hint(keys, id, input?.device === 'pad' ? 'pad' : input?.device === 'touch' ? 'touch' : 'keys'),
 };
 const reporter = createReporter({
@@ -62,9 +62,19 @@ const input = createInput({
   onAction: id => onAction(id),
 });
 app.input = input;
+// while a window or a shared dialog is open, what lies under it is out of reach (no taps or keys through the shade) and
+// hidden from screen readers (and from the screen-text checks, which would read it as text under the window)
+const COVERED = ['screens', 'hud', 'touch-host'];
+function syncCover() {
+  const on = windows.count() > 0 || !!document.querySelector('.wn-modal, .cr-modal, .gdlg-modal, .gdlg');
+  for (const id of COVERED) { const el = document.getElementById(id); el.toggleAttribute('inert', on); if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }
+  for (const el of document.querySelectorAll('.rk-mini')) { if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }
+}
+windows.onChange(syncCover);
+new MutationObserver(syncCover).observe(document.body, { childList: true });
 const screens = createScreens(app);
 app.screens = screens;
-tunePanel({ game: 'farhaul', tuning: T, onChange: (k, v) => app.link?.tune(k, v) });
+tunePanel({ game: 'farhaul', tuning: T, onChange: (k, v) => { app.link?.tune(k, v); if (k.startsWith('walk.')) app.world?.setSpeeds(); } });
 createPadNav({
   layers: `${SHARED_LAYERS}, .uk-shade`, root: () => document.getElementById('app'), keys: true,
   busy: () => app.mode === 'play' && windows.count() === 0 && !mapOpen,
@@ -107,7 +117,7 @@ async function enter({ seed, treeEdits = null, start }) {
   app.mode = 'loading';
   const ld = screens.loading('Making the land');
   const { createWorld } = await import('./world.js');
-  const world = await createWorld({ canvas: document.getElementById('view'), seed, treeEdits, onStage: k => ld.mark(k),
+  const world = await createWorld({ canvas: document.getElementById('view'), seed, treeEdits, tune, onStage: k => ld.mark(k),
     onMapGo: go => { if (go === 'map') toggleMap(true); },   // the corner map opens the full map; no travel from it (a walk is a walk)
     onMapClose: () => toggleMap(false) });
   app.world = world;
@@ -128,8 +138,9 @@ async function enter({ seed, treeEdits = null, start }) {
   const { createDrops } = await import('./play/drops.js');
   const { createGather } = await import('./play/gather.js');
   piles = createPiles({ THREE: await import('three'), scene: world.scene, realm: world.realm, seed, tune, data, BK, wind: world.wind });
-  world.extraColliders.push((x, z, r) => piles.colliders(x, z, r));
+  world.addColliders((x, z, r) => piles.colliders(x, z, r));
   drops = createDrops({ THREE: await import('three'), scene: world.scene, realm: world.realm, tune, BK, wind: world.wind, send: (t, f) => link.send(t, f), onFull: () => app.toast(reasonText('bagFull'), 'warn') });
+  app.drops = drops;
   app.gather = createGather({ world, piles, link, tune, data, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d) });
   app.bag = createBag(app);
   piles.update(me.at[0], me.at[2], ready.view.piles);
@@ -145,8 +156,10 @@ async function enter({ seed, treeEdits = null, start }) {
 }
 
 // ------------------------------------------------------------------ what the sim says
+const eventLog = [];   // the last 300 sim events (tests, bug reports)
 function onEvents(events, view) {
-  for (const e of events) {
+  eventLog.push(...events); if (eventLog.length > 300) eventLog.splice(0, eventLog.length - 300);
+  for (const e of events) try {
     if (e.type === 'picked' && e.player === 'p1') screens.gain(e.item, e.n);
     else if (e.type === 'returned' || e.type === 'woke') { app.world?.placeWalker(e.at); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
     else if (e.type === 'returnCancelled' && e.why !== 'died') app.toast(e.why === 'moved' ? 'Return home cancelled: you moved.' : e.why === 'hit' ? 'Return home cancelled: you were hit.' : 'Return home cancelled.', 'info');
@@ -154,7 +167,7 @@ function onEvents(events, view) {
     else if (e.type === 'refused' && e.command === 'returnHome') {
       app.toast(e.reason === 'cooldown' && e.readyAt ? `Return home is ready in ${fmt(Math.ceil((e.readyAt - app.link.clock.now()) / 1000))} s.` : reasonText(e.reason), 'warn');
     }
-  }
+  } catch (x) { console.error('farhaul event', e.type, x); }
   screens.updateHud(view);
   app.bag?.refresh();
 }
@@ -175,7 +188,12 @@ function onAction(id) {
   }
 }
 app.selectBelt = slot => app.link.send('beltSelect', { slot });
-function returnHome() { if (app.link.view?.me.returning) app.link.send('cancelReturn'); else app.link.send('returnHome'); }
+// (the sim hears where you stand right now first: the wind-up is cancelled by moving from that spot, not from where you were a quarter of a second ago)
+function returnHome() {
+  if (app.link.view?.me.returning) { app.link.send('cancelReturn'); return; }
+  const W = app.world.ctl.walker; lastSent = [W.x, W.y, W.z];
+  app.link.send('move', { at: [W.x, W.y, W.z] }); app.link.send('returnHome');
+}
 function toggleMap(on = !mapOpen) {
   const w = app.world; if (!w || app.mode !== 'play') return;
   if (on === mapOpen) return;
@@ -256,7 +274,7 @@ function frame(t) {
   const W = w.ctl.walker, view = link.view;
   // the sim hears where we stand 4 times a second (reach, Return's cancel), and the clock at least once a second
   if (t - lastMoveAt > 250 && Math.hypot(W.x - lastSent[0], W.z - lastSent[2], W.y - lastSent[1]) > 0.05) { lastMoveAt = t; lastTickAt = t; lastSent = [W.x, W.y, W.z]; link.send('move', { at: [W.x, W.y, W.z] }); }
-  else if (t - lastTickAt > 1000) { lastTickAt = t; link.send('tick'); }
+  else if (t - lastTickAt > (view?.me.returning || view?.me.dead ? 100 : 1000)) { lastTickAt = t; link.send('tick'); }   // a wind-up or a wake-up lands on time
   if (w.frames % 6 === 0) piles.update(W.x, W.z, view?.piles);
   drops.update(dt, W, view);
   app.gather.update(dt, free && !view?.me.dead, free && input.held('use'));
@@ -279,7 +297,8 @@ function gameState() {
     piles: piles?.shown.length ?? 0, settled: !!w?.settled, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
   };
 }
-window.gameEye = { state: gameState, app, saveNow, store };
+app.reporter = reporter;
+window.gameEye = { state: gameState, app, saveNow, store, events: eventLog, pilesShown: () => piles?.shown ?? [] };
 
 // ------------------------------------------------------------------ start
 if (params.get('continue') === '1' && await store.get()) app.continueWorld();

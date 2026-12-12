@@ -6,6 +6,9 @@ import { openWin, esc } from './kit.js';
 import { glyph } from './icons.js';
 import { fmt } from '../../../../../shared/format.js';
 import { sendReport, context } from './win-report.js';
+// (2026-12-12: the window stays Oathwild's own — its look and words — and its report now carries UI Kit's device
+// details too: graphics card, WebGL, sizes, draw numbers, memory, cores, power hints, hidden-tab time, the frame cap)
+import { diagnostics } from '../../../../../uikit/js/lagreport.js';
 
 export function open(app) {
   const lag = app.lag;
@@ -27,7 +30,7 @@ export function open(app) {
         </div>
         <label class="ow-rep-label" for="ow-lag-text">What were you doing when it stalled? (optional)</label>
         <textarea id="ow-lag-text" class="ow-input ow-rep-text" rows="3" maxlength="2000" placeholder="Walking into town, casting, turning the camera…"></textarea>
-        <p class="ow-dim ow-rep-note">Sends the frame times, every stall with what the game was doing in it, your graphics settings and graphics card name. No picture.</p>
+        <p class="ow-dim ow-rep-note">Sends the frame times, every stall with what the game was doing in it, your graphics settings, and what this device and its graphics card are. No picture.</p>
         <p class="ow-rep-msg" role="status"></p>`;
       draw(body.querySelector('canvas'), lag.frames());
     },
@@ -38,7 +41,8 @@ export function open(app) {
       if (send) send.onclick = async e => {
         const msg = win.body.querySelector('.ow-rep-msg'), text = win.body.querySelector('textarea').value.trim();
         e.currentTarget.disabled = true; msg.textContent = 'Sending…';
-        const ok = await sendReport({ kind: 'lag', text: text || '(lag report)', ...context(app), ...lag.report() });
+        const diag = diagnostics(app.view?.renderer || null, { settings: app.settings, lag });
+        const ok = await sendReport({ kind: 'lag', text: text || '(lag report)', ...context(app), ...lag.report(), diag });
         msg.textContent = ok ? 'Thank you, your lag report was sent.' : 'Saved on this device. It will be sent when the game can reach the server.';
         setTimeout(() => win.close(), 1500);
       };

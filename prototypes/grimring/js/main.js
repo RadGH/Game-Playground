@@ -13,6 +13,9 @@ import { $, el, btn, toast, banner, hideBanner, sheet, topSheet, closeTopSheet }
 import { statRows, specialText, clock } from './ui/text.js';
 import { fmt } from '../../../shared/format.js';
 import { ask } from '../../../shared/dialog.js';
+import { createReporter } from '../../../uikit/js/report.js';
+import { lagPayload, lagTiles, drawLagGraph, diagnostics, LAG_TEXT } from '../../../uikit/js/lagreport.js';
+import { createLagMeter } from '../../../shared/lagmeter.js';
 
 const BUILD = '2026-11-15a';
 const data = await (await fetch(new URL('../data/fighters.json', import.meta.url))).json();
@@ -38,6 +41,8 @@ const DIFF_ORDER = ['easy', 'normal', 'hard'];
 const view = $('#view');
 const stage = createStage(view);
 stage.setQuality(settings.quality);
+// the lag recorder (shared/lagmeter.js): the last two minutes of frame times + every stall, for ☰ → Send a lag report
+const lag = createLagMeter({ play: { me: () => null }, settings }, { renderer: stage.renderer });
 const app = {
   mode: 'title', paused: false, F: null, run: null, duel: null, actors: new Map(), cast: [], acc: 0, last: performance.now(),
   phase: 'idle', phaseT: 0, introT: 0, overT: 0, plates: new Map(), lastPick: store.get('grimring.lastPick', { me: 'bandit', foe: 'skeleton_warrior', foe2: null, diff: 'normal' }),
@@ -483,6 +488,7 @@ function openMenu() {
     if (app.news) add("What's new", () => app.news.open());
     if (app.credits) add('Credits', () => app.credits.open());
     add('Report a bug', reportSheet);
+    add('Send a lag report', lagSheet);
     add(app.run ? 'Give up this Gauntlet' : 'Leave the fight', async () => {
       if (app.run && !(await ask({ title: 'Give up?', text: `This Gauntlet ends at round ${app.run.round + 1}. Your best is kept.`, ok: 'Give up', danger: true }))) return;
       if (app.run && app.F) { app.run.done = true; app.run.won = false; app.run.totals.dealt += app.F.fighters[0].stats.dealt; app.run.totals.taken += app.F.fighters[0].stats.taken; app.run.totals.time += app.F.t; showResult(); }
@@ -525,24 +531,42 @@ function reportSheet() {
     setTimeout(() => text.focus(), 30);
   });
 }
+// Sending is UI Kit's reporter (2026-12-12, "bug reports must work everywhere"): kept on the device first (same
+// grimring.reports list as before), every try gives up after 8 s, waiting reports go by themselves on start and when back online.
+const reporter = createReporter({ game: 'grimring' });
+app.lagReport = () => lagSheet();
+/** ☰ → Send a lag report (owner 2026-12-12, every game): UI Kit's lag report (graph, tiles, words, payload) in a Grimring sheet. */
+function lagSheet() {
+  sheet(LAG_TEXT.title, (m, close) => {
+    const S = lag.summary();
+    const cv = el('canvas', { class: 'gr-lag-graph', width: 640, height: 120, role: 'img', 'aria-label': 'Frame times over the last two minutes' });
+    const tiles = el('div', { class: 'gr-lag-tiles' }, ...lagTiles(S).map(t => el('div', { class: 'gr-lag-tile' + (t.warn ? ' is-warn' : '') }, el('b', {}, t.value), el('span', {}, t.label))));
+    const text = el('textarea', { rows: 3, maxlength: 2000, placeholder: LAG_TEXT.placeholder, 'aria-label': LAG_TEXT.label });
+    m.append(el('p', { class: 'hint' }, `Last ${fmt(S.seconds, { decimals: 0 })} s of play`), cv, tiles, text, el('p', { class: 'hint' }, LAG_TEXT.note),
+      el('div', { class: 'row' }, btn('Cancel', close), el('div', { class: 'grow' }), btn('Send', async () => {
+        close();
+        const ok = await reporter.send(lagPayload(reporter, text.value, lag, diagnostics(stage.renderer, { settings, lag }), { state: window.gameEye.state(), build: BUILD }));
+        toast(ok ? LAG_TEXT.sent : 'Saved — it will be sent when the game can reach the server.', ok ? 'good' : '');
+      }, 'primary')));
+    drawLagGraph(cv, lag.frames());
+    setTimeout(() => text.focus(), 30);
+  });
+}
 async function sendReport(rep) {
-  const list = store.get('grimring.reports', []); list.push(rep); const out = [];
-  for (const r of list) {
-    let ok = false;
-    for (const url of ['/api/report/grimring', '/api/inbox/grimring-report']) { try { const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); if (res.ok) { ok = true; break; } } catch { /* offline */ } }
-    if (!ok) out.push(r);
-  }
-  store.set('grimring.reports', out.slice(-10));
-  toast(out.length ? 'Saved — it will be sent when the game can reach the server.' : 'Thank you — report sent.', out.length ? '' : 'good');
+  const ok = await reporter.send(rep);
+  toast(ok ? 'Thank you — report sent.' : 'Saved — it will be sent when the game can reach the server.', ok ? 'good' : '');
 }
 
 // ------------------------------------------------------------------ the loop
 function loop(now) {
   requestAnimationFrame(loop);
+  lag.begin(now);
   const dt = Math.min(0.1, (now - app.last) / 1000); app.last = now;
   if (app.mode === 'fight') fightTick(dt);
   else { castTick(dt); if (app.mode === 'title') titleTick(dt); }
+  lag.mid();
   stage.render(dt, now / 1000);
+  lag.end();
 }
 
 // ------------------------------------------------------------------ controller in menus (padnav), What's new, credits, account

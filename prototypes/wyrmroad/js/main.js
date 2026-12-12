@@ -32,6 +32,7 @@ import { playScreen } from './ui/play.js';
 import { resultsScreen } from './ui/results.js';
 import { modelsScreen } from './ui/models.js';
 import { openMenu } from './ui/menu.js';
+import { createLagMeter } from '../../../shared/lagmeter.js';
 
 const BUILD = '2026-11-20';
 const SCREENS = { models: modelsScreen, title: titleScreen, heroes: heroesScreen, creator: creatorScreen, map: mapScreen, story: storyScreen, join: joinScreen, play: playScreen, results: resultsScreen };
@@ -74,6 +75,8 @@ async function boot() {
   app.render = await import('./render/view.js').catch(e => { console.warn('[wyrmroad] the 3D view is not ready', e?.message); return null; });
   app.view = app.render ? await app.render.createView({ canvas, data: app.data, quality: app.settings.quality, T: app.T, models: modelsOf(app.settings) }) : stubView();
   applyViewOptions();
+  // the lag recorder (shared/lagmeter.js): the last two minutes of frame times + every stall, for ☰ → Send a lag report
+  app.lag = createLagMeter({ play: { me: () => null }, settings: app.settings }, { renderer: app.view.renderer });
   addEventListener('resize', () => app.view.resize());
   account.onChange?.(u => { app.user = u || null; document.querySelectorAll('[data-acct-name]').forEach(n => { n.textContent = u ? (u.username || 'Account') : 'Sign in'; }); });
   try { app.user = await account.user?.(); } catch { app.user = null; }
@@ -160,6 +163,10 @@ let lastT = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, Math.max(0, (t - (lastT || t)) / 1000)); lastT = t; app.frames = (app.frames || 0) + 1;
+  app.lag?.begin(t);
+  try { frameStep(dt); } finally { app.lag?.mid(); app.lag?.end(); }   // (the game's update and its drawing are one call here: all counts as update)
+}
+function frameStep(dt) {
   if (app.loop) { try { app.loop(dt); } catch (e) { console.error(e); app.loop = null; } }
   else if (show) {
     // the line-up breathes: idle animations only, nobody moves

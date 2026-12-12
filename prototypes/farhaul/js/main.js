@@ -14,6 +14,8 @@ import { createPadNav, SHARED_LAYERS } from '../../../uikit/js/nav.js';
 import { createToasts } from '../../../uikit/js/toast.js';
 import { createBindings } from '../../../uikit/js/bindings.js';
 import { createReporter, openReport } from '../../../uikit/js/report.js';
+import { openLagReport } from '../../../uikit/js/lagreport.js';
+import { createLagMeter } from '../../../shared/lagmeter.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { KEYS, BELT } from './keys.js';
 import { createInput } from './input.js';
@@ -71,7 +73,7 @@ const reporter = createReporter({
   fetch: async (u, o) => { await account.call('/report/farhaul', { method: 'POST', body: JSON.parse(o.body), signal: o.signal }); return { ok: true }; },
 });
 reporter.screenshot = () => app.world?.screenshot() ?? null;
-if (reporter.pending().length) setTimeout(() => reporter.send().catch(() => {}), 4000);
+// (reports still waiting from an earlier visit go by themselves: UI Kit's reporter sends them 4 s after start + when back online)
 
 let mapOpen = false;
 const input = createInput({
@@ -150,6 +152,9 @@ async function enter({ seed, treeEdits = null, groundEdits = null, nodesVersion 
     onMapGo: go => { if (go === 'map') toggleMap(true); },   // the corner map opens the full map; no travel from it (a walk is a walk)
     onMapClose: () => toggleMap(false) });
   app.world = world;
+  // the lag recorder (shared/lagmeter.js): the last two minutes of frame times + every stall, for ☰ → Send a lag report
+  app.lag?.stop();
+  app.lag = createLagMeter({ play: { me: () => ({ x: world.ctl.walker.x, z: world.ctl.walker.z }) }, settings: { quality: world.quality } }, { renderer: world.renderer });
   const link = createSimLink({ onEvents });
   app.link = link;
   let ready;
@@ -395,6 +400,7 @@ app.openMenu = () => {
         <button type="button" class="uk-btn" data-m="export">Export save</button>
         <button type="button" class="uk-btn" data-m="import">Import a save</button>` : ''}
         <button type="button" class="uk-btn" data-m="report">Report a bug</button>
+        <button type="button" class="uk-btn" data-m="lag">Send a lag report</button>
         <button type="button" class="uk-btn" data-m="news">What's new</button>
         <button type="button" class="uk-btn" data-m="credits">Credits</button>
         ${playing ? '<button type="button" class="uk-btn uk-ghost" data-m="title">Save and go to the title</button>' : ''}
@@ -408,6 +414,7 @@ app.openMenu = () => {
         export: async () => { await saveNow(); const rec = await store.get(); if (rec) downloadSave(rec); else app.toast('Nothing to export yet.', 'warn'); },
         import: () => { windows.back(); app.importWorld(); },
         report: () => { windows.back(); openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug', withShot: 'A picture of your screen and where you are go with it.' } }); },
+        lag: () => { windows.back(); app.lagReport(); },
         news: () => { windows.back(); news.open(); },
         credits: () => { windows.back(); credits.open(); },
         title: () => { windows.back(); app.toTitle(); },
@@ -416,6 +423,10 @@ app.openMenu = () => {
     },
   });
 };
+
+/** ☰ → Send a lag report (UI Kit): the frame graph and numbers of the last two minutes, sent with the device's details. */
+app.lagReport = () => openLagReport({ reporter, lag: app.lag ?? null, open: o => windows.open(o), renderer: app.world?.renderer ?? null,
+  settings: () => ({ quality: app.world?.quality ?? null }), extra: () => ({ state: { mode: app.mode, at: gameState().at, seated: app.vehicles?.seated ?? null } }) });
 
 // ------------------------------------------------------------------ saving (IndexedDB every 30 s, when hidden, from the menu)
 let saving = null;
@@ -445,18 +456,21 @@ function frame(t) {
   input.pollPad();
   const w = app.world, link = app.link;
   if (!w || app.mode !== 'play') return;
+  const lag = app.lag;
+  lag?.begin(t);
   link.clock.advance(dt);
   const inp = input.read(mapOpen);
   const free = windows.count() === 0 && !mapOpen;
   // H8: vehicles first (physics, the drive camera), then the world draws; the repair hold (R / controller X) while on foot
   if (app.vehicles) { app.vehicles.repairHold(input.held('repair') && !app.vehicles.seated && !mapOpen, null, 'key'); app.vehicles.update(dt, inp); }
+  lag?.mid();
   w.frame(dt, inp, { walking: !link.view?.me.dead, mapOpen, riding: !!app.vehicles?.seated });
   app.mapLayers?.update();
   const held = link.view?.me.held, building = held === 'builder' && !link.view?.me.dead && !app.vehicles?.seated;
   app.fx.hold(held);
   app.buildbar.show(building && !mapOpen);
   input.building(building, held === 'scanner' && !app.vehicles?.seated);
-  if (mapOpen) return;
+  if (mapOpen) { lag?.end(); return; }
   const W = w.ctl.walker, view = link.view;
   // the sim hears where we stand 4 times a second (reach, Return's cancel), and the clock at least once a second
   if (t - lastMoveAt > 250 && Math.hypot(W.x - lastSent[0], W.z - lastSent[2], W.y - lastSent[1]) > 0.05) { lastMoveAt = t; lastTickAt = t; lastSent = [W.x, W.y, W.z]; link.send('move', { at: [W.x, W.y, W.z] }); }
@@ -480,6 +494,7 @@ function frame(t) {
   screens.returning(share);
   app.fx.update(dt, share);
   if (t - lastSave > 30000 && lastSave) saveNow();
+  lag?.end();
 }
 requestAnimationFrame(frame);
 

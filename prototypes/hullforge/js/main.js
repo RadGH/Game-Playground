@@ -36,6 +36,7 @@ import { initAudio, resumeAudio, play, lib, setVolume, setMuted, TURRET_VOICE, l
 import { createHud } from './ui/hud.js';
 import { $, el, toast, banner, credits as cr } from './ui/dom.js';
 import { installTooltips } from '../../../shared/tooltip.js';
+import { createLagMeter } from '../../../shared/lagmeter.js';
 
 export const BUILD = '2026-11-14a';
 const view = $('#view');
@@ -98,6 +99,8 @@ const views = createViews(scene);
 const fx = createFx(scene); app.fx = fx;
 const input = createInput(view);
 app.views = views; app.input = input; app.sunLight = sunLight; app.fillLight = fillLight; app.scene = scene; app.camera = camera; app.renderer = renderer;
+// the lag recorder (shared/lagmeter.js): the last two minutes of frame times + every stall, for ☰ → Send a lag report
+app.lag = createLagMeter({ play: { me: () => null }, settings: app.prefs }, { renderer });
 installTooltips();
 
 // ------------------------------------------------------------------ the camera rig (mouse aim)
@@ -284,6 +287,10 @@ app.goalDone = goalDone;
 // ------------------------------------------------------------------ the frame
 let acc = 0, lastT = performance.now(), saveT = 0;
 function frame(nowMs) {
+  app.lag.begin(nowMs);
+  try { frameStep(nowMs); } finally { app.lag.end(); }
+}
+function frameStep(nowMs) {
   const dtReal = Math.min(0.1, (nowMs - lastT) / 1000); lastT = nowMs; app.lastDt = dtReal;
   const now = nowMs / 1000;
   const inp = input.poll();
@@ -295,7 +302,8 @@ function frame(nowMs) {
   else if (app.mode === 'jump') jumpFrame(dtReal, now);
   else if (app.mode === 'dead') deadFrame(inp, dtReal, now);
   else if (app.mode === 'title' || app.mode === 'build') idleFrame(inp, dtReal, now);
-  if (app.mode === 'build') { app.builder?.frame(dtReal, inp); requestAnimationFrame(frame); return; }
+  if (app.mode === 'build') { app.lag.mid(); app.builder?.frame(dtReal, inp); requestAnimationFrame(frame); return; }
+  app.lag.mid();
   fx.update(app.w || { shots: [], beams: [], pickups: [] }, dtReal, camera, now);
   if (app.prefs.quality === 'low') renderer.render(scene, camera); else composer.render();
   if (app.G && app.mode !== 'title') { app.G.playTime += dtReal; saveT += dtReal; if (saveT > 45 && app.mode === 'fly') { saveT = 0; if (app.P && !app.P.dead) storeDamage(app.G, app.P.grid); save(app.G); } }

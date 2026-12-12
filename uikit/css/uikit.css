@@ -63,6 +63,22 @@
 .uk-rep-msg[data-state="sent"] { color: var(--uk-good); }
 .uk-rep-note { margin: 0; font-size: 14px; }
 
+/* ---- lag report window (js/lagreport.js, prefix uk) */
+.uk-lag .uk-win-body { display: flex; flex-direction: column; gap: 10px; }
+.uk-lag-lead { margin: 0; font-weight: 600; }
+.uk-lag-graph { display: block; width: 100%; height: 96px; border-radius: 8px; background: var(--uk-bg); border: 1px solid var(--uk-line); }
+.uk-lag-legend { margin: 0; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.uk-lag-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.uk-lag-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.uk-lag-key.is-ok { background: var(--uk-good); } .uk-lag-key.is-slow { background: var(--uk-accent); } .uk-lag-key.is-stall { background: var(--uk-bad); }
+.uk-lag-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.uk-lag-tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--uk-bg); border: 1px solid var(--uk-line); min-width: 0; }
+.uk-lag-tile b { font: 700 20px var(--uk-head); }
+.uk-lag-tile span { color: var(--uk-dim); font-size: 13px; line-height: 1.25; }
+.uk-lag-tile.is-warn { border-color: var(--uk-bad); }
+.uk-lag-tile.is-warn b { color: var(--uk-bad); }
+@media (max-width: 520px) { .uk-lag-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ---- controls table (js/rebind.js, prefix uk) */
 .uk-section { display: flex; flex-direction: column; gap: 8px; }
 .uk-section h3 { margin: 4px 0 0; font: 700 16px var(--uk-head); color: var(--uk-dim); }

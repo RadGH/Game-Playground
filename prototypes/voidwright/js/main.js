@@ -31,6 +31,7 @@ import { drawMinimap } from './ui/minimap.js';
 // expansion: mercenary wingmen (sim/mercs.js) and planet outposts (sim/colony.js) — hooks marked [wing] / [outpost]
 import { spawnWing, storeWing, wingTick, switchShip } from './sim/mercs.js';
 import { placeOutposts, colonyTick, planetInteract } from './sim/colony.js';
+import { createReporter } from '../../../uikit/js/report.js';
 
 const BUILD = '2026-11-13';
 const COARSE = matchMedia?.('(pointer: coarse)').matches;
@@ -857,15 +858,12 @@ function reportDialog() {
 // from GitHub Pages, which lives under /Game-Playground/.
 const REPORT_LAN = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
 const REPORT_URL = REPORT_LAN ? new URL('../../../api/inbox/voidwright-report', import.meta.url) : 'https://games.radgh.com/api/report/voidwright';
+// Sending is UI Kit's reporter (2026-12-12, "bug reports must work everywhere"): kept on the device first (same
+// voidwright.reports list), 8 s limit per try, waiting reports go by themselves on start and when back online.
+const reporter = createReporter({ game: 'voidwright', routes: [String(REPORT_URL)] });
 async function sendReport(rep) {
-  let list = []; try { list = JSON.parse(localStorage.getItem('voidwright.reports') || '[]'); } catch { /* */ }
-  list.push(rep);
-  const out = [];
-  for (const r of list) {
-    try { const res = await fetch(REPORT_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); if (!res.ok) out.push(r); } catch { out.push(r); }
-  }
-  try { localStorage.setItem('voidwright.reports', JSON.stringify(out.slice(-10))); } catch { /* */ }
-  toast('Thank you — report sent.', 'good');
+  const ok = await reporter.send(rep);
+  toast(ok ? 'Thank you — report sent.' : 'Saved — it will be sent when the game can reach the server.', ok ? 'good' : '');
 }
 function openBuild() {
   const G = app.G;

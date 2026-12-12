@@ -265,13 +265,9 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 .dm-toggle { min-height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-radius: 10px; border: 1px solid #4d3f44; background: #1d181c; color: inherit; font: 700 16px 'Alegreya Sans', sans-serif; cursor: pointer; }
 .dm-toggle b { color: var(--uk-dim, #b3a596); } .dm-toggle.dm-on b { color: #8fd18a; }
 
-/* ---------------------------------------------------------------- the lag report */
-.dm-lag-graph { width: 100%; height: auto; aspect-ratio: 640 / 120; border-radius: 8px; background: #120d10; border: 1px solid #3b2f33; }
-.dm-lag-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.dm-lag-tile { padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid #3b3035; display: flex; flex-direction: column; }
-.dm-lag-tile b { font-size: 20px; } .dm-lag-tile span { font-size: 13px; color: var(--uk-dim, #b3a596); } .dm-lag-tile.dm-warn b { color: #ee7b66; }
+/* ---------------------------------------------------------------- the lag report: UI Kit (uikit.css .uk-lag-*) */
 .dm-field textarea { min-height: 72px; padding: 8px 12px; border-radius: 10px; border: 1px solid #5d4b42; background: #171317; color: inherit; font: inherit; user-select: text; }
-.dm-small-note { font-size: 13px; margin: 0; } .dm-lag-msg { margin: 0; color: #8fd18a; }
+.dm-small-note { font-size: 13px; margin: 0; }
 
 /* ---------------------------------------------------------------- Millbridge (round D2): names, the smith, the reeve's rewards */
 .dm-spare { position: absolute; left: -6px; bottom: -4px; min-width: 22px; padding: 0 4px; border-radius: 8px; background: #2a1210; border: 1px solid #7d1d18; font: 700 11px/16px 'Alegreya Sans', sans-serif; color: #ffcfc8; }

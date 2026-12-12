@@ -1,0 +1,304 @@
+{
+ "at": "2026-12-12T16:47:02.026Z",
+ "results": [
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "the lag recorder runs in play",
+   "ok": true,
+   "detail": "358"
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "☰ has Report a bug and Send a lag report",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "four tiles with rounded numbers",
+   "ok": true,
+   "detail": "59 | 26 ms | 0 | 44 ms"
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "the graph is drawn",
+   "ok": true,
+   "detail": "4979 px"
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "the window fits the screen, no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "a plain line says what is sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "Send went to the stubbed route",
+   "ok": true,
+   "detail": "state sent, 1 posts"
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "payload: words, kind lag, frames at .lag, device at .diag",
+   "ok": true,
+   "detail": "frames 427, gpu ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11), canvas 585,996, webgl 2, 3 kB"
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "sample": {
+    "diag": {
+     "gpu": {
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "masked": false
+     },
+     "webgl": 2,
+     "maxTexture": 16384,
+     "canvas": [
+      585,
+      996
+     ],
+     "pixelRatio": 1.5,
+     "devicePixelRatio": 2,
+     "window": [
+      390,
+      664
+     ],
+     "screen": [
+      390,
+      664
+     ],
+     "settings": {
+      "quality": "low"
+     },
+     "frameCap": null,
+     "draw": {
+      "calls": 203,
+      "triangles": 633378,
+      "geometries": 251,
+      "textures": 36,
+      "programs": 50
+     },
+     "memoryMB": {
+      "used": 87,
+      "limit": 3586
+     },
+     "cores": 8,
+     "deviceMemoryGB": 32,
+     "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+     "power": {
+      "battery": {
+       "level": 100,
+       "charging": true
+      },
+      "saveData": false,
+      "reducedMotion": false
+     },
+     "hidden": {
+      "now": false,
+      "seconds": 0
+     }
+    },
+    "summary": {
+     "seconds": 7,
+     "fps": 59,
+     "frameMs": {
+      "median": 17,
+      "p95": 23,
+      "p99": 26,
+      "worst": 65
+     },
+     "stalls": {
+      "total": 1,
+      "over100": 0,
+      "over250": 0,
+      "withCompile": 0,
+      "withUploads": 0,
+      "withMemoryDrop": 0,
+      "mostlyUpdate": 0
+     }
+    },
+    "page": "farhaul"
+   }
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "nothing left waiting on the device",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "farhaul",
+   "device": "phone",
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "the lag recorder runs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "☰ has Report a bug and Send a lag report",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "four tiles with rounded numbers",
+   "ok": true,
+   "detail": "50 | 583 ms | 68 | 7,191 ms"
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "the graph is drawn",
+   "ok": true,
+   "detail": "7391 px"
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "the window fits the screen, no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "a plain line says what is sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "Send went to the stubbed route",
+   "ok": true,
+   "detail": "state sent, 1 posts"
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "payload: words, kind lag, frames at .lag, device at .diag",
+   "ok": true,
+   "detail": "frames 308, gpu ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11), canvas 585,996, webgl 2, 26 kB"
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "sample": {
+    "diag": {
+     "gpu": {
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "masked": false
+     },
+     "webgl": 2,
+     "maxTexture": 16384,
+     "canvas": [
+      585,
+      996
+     ],
+     "pixelRatio": 1.5,
+     "devicePixelRatio": 2,
+     "window": [
+      390,
+      664
+     ],
+     "screen": [
+      390,
+      664
+     ],
+     "settings": {
+      "quality": "low",
+      "fpsCap": 60
+     },
+     "frameCap": null,
+     "draw": {
+      "calls": 184,
+      "triangles": 282041,
+      "geometries": 234,
+      "textures": 38,
+      "programs": 42
+     },
+     "memoryMB": {
+      "used": 14,
+      "limit": 3586
+     },
+     "cores": 8,
+     "deviceMemoryGB": 32,
+     "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+     "power": {
+      "battery": {
+       "level": 100,
+       "charging": true
+      },
+      "saveData": false,
+      "reducedMotion": false
+     },
+     "hidden": {
+      "now": false,
+      "seconds": 0
+     }
+    },
+    "summary": {
+     "seconds": 20,
+     "fps": 22,
+     "frameMs": {
+      "median": 46,
+      "p95": 67,
+      "p99": 379,
+      "worst": 7191
+     },
+     "stalls": {
+      "total": 78,
+      "over100": 10,
+      "over250": 5,
+      "withCompile": 5,
+      "withUploads": 11,
+      "withMemoryDrop": 0,
+      "mostlyUpdate": 10
+     }
+    },
+    "page": "realmkit"
+   }
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "nothing left waiting on the device",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "page": "realmkit",
+   "device": "phone",
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

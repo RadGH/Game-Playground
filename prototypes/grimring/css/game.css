@@ -194,3 +194,11 @@ body.watching .actions, body.watching .stick { display: none !important; }
 @media (max-width: 380px) {
   .roster { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---- Send a lag report (☰; uikit/js/lagreport.js in a Grimring sheet) */
+.gr-lag-graph { display: block; width: 100%; height: 96px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); --uk-good: #7fcf8a; --uk-accent: #e2aa4c; --uk-bad: #e7776b; }
+.gr-lag-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.gr-lag-tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); min-width: 0; }
+.gr-lag-tile b { font-size: 20px; } .gr-lag-tile span { color: var(--dim); font-size: 13px; line-height: 1.25; }
+.gr-lag-tile.is-warn { border-color: #e7776b; } .gr-lag-tile.is-warn b { color: #e7776b; }
+@media (max-width: 520px) { .gr-lag-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

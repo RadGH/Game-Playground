@@ -149,6 +149,31 @@ export function lintGame(dir, { strict = false } = {}) {
   return found;
 }
 
+/**
+ * Warnings: shown by the command, never a failure (the publish gate, the hook and tests/game-quality only read lintGame).
+ *   no-lag-report  the game has a "Report a bug" entry but no "Send a lag report" (owner 2026-12-12: "standardize adding a
+ *                  lag report in games too so I can give some diagnostic data about the low fps"; game-standards §5:
+ *                  uikit/js/lagreport.js + shared/lagmeter.js). A game with no frames to measure puts a `.lint-no-lag-report` file in its folder.
+ */
+export function lintWarnings(dir) {
+  const out = [];
+  if (existsSync(join(dir, '.lint-no-lag-report'))) return out;
+  let report = null, lagReport = false;
+  (function walk(d) {
+    for (const n of readdirSync(d)) {
+      if (lagReport) return;
+      const p = join(d, n), st = statSync(p);
+      if (st.isDirectory()) { if (!SKIP_DIRS.has(n) && n !== 'server') walk(p); continue; }
+      if (!/\.(m?js|html)$/.test(n)) continue;
+      const text = readFileSync(p, 'utf8');
+      if (/send a lag report|openLagReport|lagreport\.js/i.test(text)) lagReport = true;
+      if (!report && /report a bug/i.test(text)) report = { file: relative(dir, p), line: text.split('\n').findIndex(l => /report a bug/i.test(l)) + 1 };
+    }
+  })(dir);
+  if (report && !lagReport) out.push({ rule: 'no-lag-report', file: report.file, line: report.line, text: 'Report a bug, but no Send a lag report', why: 'the ☰ menu needs "Send a lag report" next to "Report a bug": uikit/js/lagreport.js + shared/lagmeter.js (game-standards §5)', warn: true });
+  return out;
+}
+
 export function allGames(root = join(dirname(fileURLToPath(import.meta.url)), '..')) {
   const base = join(root, 'prototypes');
   return readdirSync(base).map(n => join(base, n)).filter(p => { try { return statSync(p).isDirectory() && existsSync(join(p, 'index.html')); } catch { return false; } });
@@ -163,6 +188,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   for (const g of games) {
     const found = lintGame(g, { strict }); total += found.length; all[g] = found;
     if (asJson) continue;
+    for (const w of lintWarnings(g)) console.log(`${g.replace(/\/$/, '')}/${w.file}:${w.line}  [warning: ${w.rule}] ${w.why}`);
     if (!found.length) { console.log(`game-lint: ${g} clean`); continue; }
     for (const f of found) console.log(`${g.replace(/\/$/, '')}/${f.file}:${f.line}  [${f.rule}] ${f.why}\n    ${f.text}`);
     console.log(`game-lint: ${found.length} problem(s) in ${g}\n`);

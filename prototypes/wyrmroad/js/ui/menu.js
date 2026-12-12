@@ -18,7 +18,7 @@ export function openMenu(app, { onClose = null } = {}) {
     inPlay && ['resume', 'play', 'Resume', 'wr-primary'],
     lead && (inPlay || app.screen === 'map') && ['bag', 'bag', 'Bag and gear'],
     lead && (inPlay || app.screen === 'map') && ['spells', 'book', 'Spells'],
-    ['settings', 'cog', 'Settings'], ['controls', 'keyboard', 'Controls'], ['whatsnew', 'scroll', "What's new"], ['report', 'bug', 'Report a bug'],
+    ['settings', 'cog', 'Settings'], ['controls', 'keyboard', 'Controls'], ['whatsnew', 'scroll', "What's new"], ['report', 'bug', 'Report a bug'], ['lag', 'clock', 'Send a lag report'],
     ['credits', 'star', 'Credits'], ['account', 'user', app.user ? `Sign out (${app.user.username || 'account'})` : 'Sign in'],
     inPlay ? ['leave', 'map', online ? 'Leave the room' : 'Leave chapter', 'wr-ghost'] : app.screen !== 'title' && ['title', 'back', 'Title screen', 'wr-ghost'],
   ].filter(Boolean);
@@ -41,6 +41,7 @@ export function openMenu(app, { onClose = null } = {}) {
       case 'controls': openControls(app); break;
       case 'whatsnew': app.whatsNew.open(); break;
       case 'report': (await import('./report.js')).openReport(app); break;
+      case 'lag': (await import('./report.js')).openLagReport(app); break;
       case 'credits': app.credits.open(); break;
       case 'account':
         if (app.user) { if (await ask({ title: 'Sign out?', text: 'Your heroes stay on this device.', ok: 'Sign out' })) { await account.signOut().catch(() => {}); app.user = null; sh.close(); } }

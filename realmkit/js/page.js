@@ -26,6 +26,7 @@ import { createShaderWarm } from './warm.js';
 import { account } from '../../shared/rgs-account.js';
 import { createWindows } from '../../uikit/js/windows.js';
 import { createReporter, openReport } from '../../uikit/js/report.js';
+import { openLagReport, lagPayload, diagnostics } from '../../uikit/js/lagreport.js';
 import { createMaps } from './mapview.js';
 import { createTowns } from './towns3d.js';
 import { createClouds } from './clouds3d.js';
@@ -638,10 +639,12 @@ function frame(t) {
 // ---------------------------------------------------------------- lag reports (Look tab + a toast after a long freeze)
 // Posted to games.radgh.com /api/report/realmkit (realmkit is in the API's REPORT_GAMES since 2026-12-10), kind 'lag'; no account needed.
 const lagView = () => ({ view: ctl.mode, at: [Math.round(camera.position.x), Math.round(camera.position.y), Math.round(camera.position.z)], seed: realm.seed ?? params.get('seed'), size: realm.size, quality, ua: navigator.userAgent, screen: [innerWidth, innerHeight], from: location.pathname + location.search });
+// (2026-12-12: through the UI Kit reporter like every game — kept on the device first, sent later when it cannot go now)
 async function sendLag(text) {
-  const body = { page: 'realmkit', kind: 'lag', text: text || '(lag report)', state: lagView(), ...lag.report() };
-  try { const r = await account.call('/report/realmkit', { method: 'POST', body }); window.realmkit.lagSent = { id: r?.id ?? null, body }; return true; }
-  catch (x) { window.realmkit.lagSent = { error: x?.message || String(x), body }; return false; }
+  const body = lagPayload(reporter, text, lag, diagnostics(renderer, { settings: { quality }, lag }), { state: lagView() });
+  const ok = await reporter.send(body);
+  window.realmkit.lagSent = ok ? { body } : { error: reporter.lastError, body };
+  return ok;
 }
 function drawLagSummary() {
   const S = lag.summary(), st = S.stalls;
@@ -703,15 +706,21 @@ function openMenu() {
     render(body) {
       body.innerHTML = `<div class="rk-menu-list">
         <button type="button" class="uk-btn uk-primary" data-report>Report a bug / suggestion</button>
+        <button type="button" class="uk-btn" data-lag>Send a lag report</button>
         <a class="uk-btn" href="../">Back to the Playground</a></div>`;
       body.querySelector('[data-report]').onclick = () => { windows.back(); report(); };
+      body.querySelector('[data-lag]').onclick = () => { windows.back(); lagReport(); };
     },
   });
 }
 function report() {
   openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug / suggestion', withShot: 'A picture of your screen, where you are and the realm seed go with it.' } });
 }
+// ☰ → Send a lag report (UI Kit's window: the last two minutes' frame graph, the numbers, the device)
+function lagReport() {
+  openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: () => ({ quality, fpsCap }), extra: () => ({ state: lagView() }) });
+}
 $('#menu-btn').addEventListener('click', openMenu);
 
 requestAnimationFrame(frame);
-window.realmkit = { get editLayer() { return editLayer; }, groundEdits: realm.edits, planRoad: o => planRoad(realm, o), planPad: o => planPad(realm, o), editAct, reportPreview: () => { const r = reporter.payload('(preview)'); delete r.shot; return r; }, openMenu, waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { get editLayer() { return editLayer; }, groundEdits: realm.edits, planRoad: o => planRoad(realm, o), planPad: o => planPad(realm, o), editAct, reportPreview: () => { const r = reporter.payload('(preview)'); delete r.shot; return r; }, openMenu, lagReport, reporter, waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

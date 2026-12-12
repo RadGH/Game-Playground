@@ -438,6 +438,7 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 
 ## History
 
+- **2026-12-12 (Claude)** — a ☰ menu on the review page (top bar): **Report a bug / suggestion** and **Send a lag report** (UI Kit `createReporter` + `openReport` / `openLagReport`, posted to /api/report/drivekit through the account API, kept on the device first). The page's lag recorder was already running; the lag report sends its last two minutes plus the device's details (`uikit/js/lagreport.js` `diagnostics`).
 - **2026-12-12 — H7 (H7 helper, Farhaul)**: the motorbike on Vehicle Kit's own model (two seats, fork + swingarm drawn
   from the physics), `shell` option, module marks in the view, the phone readout beside Realm Kit's minimap; score
   re-run (0 falls, 0 stuck).

@@ -1498,6 +1498,7 @@ Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--onl
 
 ## History
 
+- **2026-12-12 (Claude)** — ☰ → **Send a lag report** (UI Kit `openLagReport`: frame graph, four tiles, the device's details) beside Report a bug. Lag reports from the Look tab and the freeze toast now go through the UI Kit reporter too (kept on the device first, sent later when they cannot go now) and carry `diag` (graphics card, WebGL, sizes, draw numbers, memory, frame cap).
 - **H13 map layers (2026-12-12, H13 helper, for Farhaul)** — `js/maplayers.js` (registry, chips, pins, planner, hit test, drawing), `mapview.js`: layers on the full map + corner map, the filters panel, cards from items, the pin editor, Mark route, the game slot, controller steps; roads by surface as chips; zoom + / − as a stack; the review page's place layers; `tests/h13.test.mjs` (6), `tools/h13-shots.mjs`, `shots/h13/`.
 - **Blotch fix (2026-12-12, helper)** — rain puddles only on bare ground and roads, not meadows; `?debug=weather`; `tools/blotch-shots.mjs`, `shots/blotch/`.
 - **H5 painted road surfaces (2026-12-12, H5 helper, for Farhaul)** — `look.setEdits` + per-pixel dirt / gravel /

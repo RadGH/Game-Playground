@@ -151,8 +151,10 @@ export function createPadNav({
     if (busy() || !document.querySelector(layers)) return;
     if (e.target?.closest?.('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select')) return;
     const d = KEYS[e.key];
-    if (d) { e.preventDefault(); move(...d); return; }
-    if (e.key === 'Enter' && cur && cur !== document.activeElement) { e.preventDefault(); press(); }
+    // (a key counts as menu use like a pad press: without it the frame loop, finding no controller, cleared the
+    // highlight the arrow keys had just set — keyboard-only menu navigation showed nothing; Farhaul H11)
+    if (d) { e.preventDefault(); lastPad = performance.now(); move(...d); return; }
+    if (e.key === 'Enter' && cur && cur !== document.activeElement) { e.preventDefault(); lastPad = performance.now(); press(); }
   };
   if (keys) addEventListener('keydown', onKey);
   raf = requestAnimationFrame(frame);

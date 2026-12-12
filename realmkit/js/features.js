@@ -108,7 +108,7 @@ const LANG = { 'alpine': 'dwarf', 'high-plateau': 'elf', 'red-canyons': 'orc', '
 const LAND_FORM = { 'alpine': n => `The ${n} Range`, 'high-plateau': n => `${n} Tableland`, 'red-canyons': n => `The ${n} Breaks`, 'dune-sea': n => `The ${n} Dunes`, 'savanna': n => `${n} Plains`, 'green-lowlands': n => `${n} Vale`, 'old-forest': n => `${n} Wood`, 'marshland': n => `${n} Fens`, 'jungle': n => `The ${n} Towers`, 'taiga': n => `${n} Lakeland`, 'volcanic': n => `The ${n} Ashlands`, 'frost-wastes': n => `The ${n} Wastes`, 'sunlit-coast': n => `The ${n} Coast`, 'crystal-fields': n => `The ${n} Shardlands`, 'glowroot-wilds': n => `The ${n} Glowroot` };
 const FORM = { scarp: n => `The ${n} Scarp`, summit: n => `Mount ${n}`, pass: n => `${n} Pass`, waterfall: n => `${n} Falls`, volcano: n => `${n}, the Burning Mountain`, oasis: n => `${n} Well`, saltflat: n => `The ${n} Salt`, lake: n => `Lake ${n}`, canyon: n => `${n} Gorge`, river: n => `The ${n} River`, harbour: n => `${n} Haven`, delta: n => `The ${n} Delta` };
 // W3 / S3: towns by their House Kit preset (a market town or village is its own name)
-const TOWN_FORM = { 'frontier-outpost': n => `Fort ${n}`, farmstead: n => `${n} Farm` };
+const TOWN_FORM = { 'frontier-outpost': n => `Fort ${n}`, 'frontier-camp': n => `${n} Camp`, farmstead: n => `${n} Farm` };
 export function nameFeatures(features, forge, seed) {
   for (const f of features) {
     if (f.name) continue;

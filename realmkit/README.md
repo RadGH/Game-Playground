@@ -1039,6 +1039,13 @@ Drive Kit read them); `towns.sites(id)` lists them. Tests `tests/h9.test.mjs` (2
 → `shots/h9/` (tier 1, tier 3 with the tier-4 sites at the frame stage, tier 5; desk + phone; 0 console errors; frames
 with the tier-5 town in view on a phone-sized page, Low: 16.5 ms median / 26.4 ms at the 95th on this PC).
 
+**H10 (2026-12-12, Farhaul): any town slot can be another preset, at a tier.** A brief's `towns` entry may name a House
+Kit preset to stand in that kind's slot and the tier it is planned at: `towns: { 'frontier-outpost': { count: 1, zone:
+'outer', near: 'crystal-fields', preset: 'frontier-camp', tier: 1 }, 'farming-village': { count: 2, zone: 'middle', tier: 1 } }`
+— the placed town's `preset` is the one named (its own footprint and gates), `kind` keeps the slot's kind
+(`frontier-outpost`), `tier` its tier (then `towns.setTier` / `setStage` grow it like the start town). Names: a frontier camp is
+"<name> Camp"; map labels know `frontier-camp` and `frontier-town`. Briefs without it are unchanged (tests 116 green).
+
 ## Small realms for games (H0), 2026-12-11
 
 Asked for by Farhaul (owner: *"the world is 8 km, rare resources 3–4 km out"*, in more fantasy-themed lands further from

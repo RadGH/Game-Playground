@@ -14,12 +14,12 @@ import { TRADE_PROPS } from '../js/trades.js';
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const S = J('../data/styles.json'), PRESETS = J('../data/settlements.json');
 const IDS = settlementList(PRESETS).map(p => p.id);
-const SEEDS = { 'farming-village': [1, 2, 3], farmstead: [1, 2, 3], 'market-town': [1, 2], 'frontier-outpost': [1, 2, 3], 'frontier-town': [1, 2] };
+const SEEDS = { 'farming-village': [1, 2, 3], farmstead: [1, 2, 3], 'market-town': [1, 2], 'frontier-outpost': [1, 2, 3], 'frontier-town': [1, 2], 'frontier-camp': [1, 2] };
 const plans = {};
 const planOf = (id, seed) => (plans[id + seed] ||= planSettlement(id, S, PRESETS, { seed }));
 
 test('the four presets are there', () => {
-  assert.deepEqual(IDS.sort(), ['farming-village', 'farmstead', 'frontier-outpost', 'frontier-town', 'market-town']);
+  assert.deepEqual(IDS.sort(), ['farming-village', 'farmstead', 'frontier-camp', 'frontier-outpost', 'frontier-town', 'market-town']);
 });
 
 test('every preset at every seed: roads all joined, every anchor reachable and outside buildings, patrols walkable, vehicles fit', () => {

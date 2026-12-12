@@ -334,6 +334,14 @@ street planner's houses in the market town):
 | `market-town` | 180 × 140 m | market strip + square (8 stalls, market cross, Tue / Fri / Sat), main street both ways, two side streets — houses from the kit's street planner; forge, carpenter's yard, stable yard; day and night watch |
 | `frontier-outpost` | 160 × 120 m | a trail through a timber palisade (a gate each way, watch posts), watch tower, barracks, captain's house, trading yard (2 stalls, well), stable yard, forge; trail patrol, inner round, the wall walk |
 | `frontier-town` | 200 × 160 m | H9: the Landing — a near-future frontier town that grows in five tiers (see "Frontier towns that grow") |
+| `frontier-camp` | 144 × 104 m | H10: a small near-future camp far out (Farhaul's outer-ring outpost), frontier culture, three tiers: 1 trading post, outfitter, camp office (notice board), two homes, a dirt main street; 2 workshop, fuel stop (canopy, two pumps), a home; 3 survey office, armory, haulers' depot on a new depot lane, a comms mast. `defaultTier` 3 = the whole camp |
+
+**H10 (2026-12-12, Farhaul): the farming village grows too.** `farming-village` has `tiers: 3`, `defaultTier: 3`: with no
+tier it is exactly the village it always was (a test plans every older preset against the last commit's file); at tier 1
+the general store, seed shop, town hall, fuel station, saloon and three homes stand; the feed store, clinic and two homes
+open at tier 2; the garage, the orchard lane and its four homes at tier 3. `tests/frontier.test.mjs`: the village and the
+camp at every tier × seeds 1-3 pass every settlement check, their next tier's scaffolds keep off roads and buildings, each
+tier keeps the last one's buildings.
 
 Your own preset: the same shape as one of these (roads, pads, drives, lots with `recipe: 'home'`, workyards, farms,
 props, anchors, patrols, walls) — pass the object instead of an id. Lot anchors and props are in the lot's **front frame**:
@@ -1295,4 +1303,5 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
   loading dock, notice board; landmarks barn, garage, town hall; trades general store, seeds, feed, clinic, garage
   (`random: false`); the Settlements tab; tests/settlement.test.mjs. House Kit tests joined `npm run test:unit` (the two
   knob sweeps behind `HOUSEKIT_FULL=1`).
+- 2026-12-12 — H10 (Farhaul): `frontier-camp` preset (the outer-ring outpost, three tiers); the farming village grows in three tiers (default = the whole village, unchanged); tests.
 - 2026-12-12 — H9 (Farhaul): the frontier culture (prefab style, 18 frontier buildings incl. towers, 10 pieces), metal roofs, 7 code-painted atlas squares (atlas 2048 × 4096), growth tiers in the presets + the Landing (`frontier-town`), building sites in five stages (per-house clip in the one material, shader v5, light strips that glow), the Frontier tab, tests/frontier.test.mjs; Realm Kit grows a placed town.

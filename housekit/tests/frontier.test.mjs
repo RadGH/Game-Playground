@@ -200,8 +200,40 @@ test("the Landing grows: each tier keeps the last one's buildings and adds the d
 test('older presets are unchanged by growth (no tier = everything they always had)', () => {
   for (const id of ['farming-village', 'farmstead', 'market-town', 'frontier-outpost']) {
     const a = planSettlement(id, S, PRESETS, { seed: 2 }), b = planSettlement(id, S, PRESETS, { seed: 2, tier: 9 });
-    assert.equal(a.tier, 1); assert.equal(JSON.stringify(a.layout.boxes), JSON.stringify(b.layout.boxes));
+    assert.equal(a.tier, PRESETS.presets[id].tiers || 1); assert.equal(JSON.stringify(a.layout.boxes), JSON.stringify(b.layout.boxes));
     assert.equal(a.sites.length, 0);
   }
   assert.ok(prefabTop(rec('tower'), S).roof > 20);
+});
+
+// H10 (Farhaul): the other growing towns — the farming village (tiers 1-3, defaultTier 3 = the whole village as before)
+// and the frontier camp (the outer-ring outpost, tiers 1-3): every tier and seed passes the checks, its next tier's
+// scaffolds keep off roads and buildings, each tier keeps the last one's buildings, and with no tier given the village is
+// the whole village.
+test('the farming village and the frontier camp grow in three tiers: checks pass, scaffolds off roads, tier 3 = the whole town', () => {
+  const bad = [];
+  for (const id of ['farming-village', 'frontier-camp']) for (const seed of [1, 2, 3]) {
+    let last = null;
+    for (let tier = 1; tier <= 3; tier++) {
+      const P = planSettlement(id, S, PRESETS, { seed, tier, sites: true });
+      for (const i of checkSettlement(P, S).issues) bad.push(`${id} #${seed} tier ${tier}: ${JSON.stringify(i)}`);
+      const roads = roadKeepOut(P.layout.roads, 0, S);
+      const houses = P.layout.boxes.filter(b => b.kind === 'house');
+      for (const s of P.sites) {
+        const h = P.layout.houses.find(x => x.house.id === s.house).house;
+        for (const b of siteBoxes(h, 3, S, houseBoxes)) {
+          for (const r of roads) if (boxesOverlap(b, r, 0.05)) bad.push(`${id} #${seed} tier ${tier}: ${s.lot} ${b.kind} on road ${r.street}`);
+          for (const o of houses) if (boxesOverlap(b, o, 0.02)) bad.push(`${id} #${seed} tier ${tier}: ${s.lot} ${b.kind} in ${o.id}`);
+        }
+      }
+      const ids = new Set(planSettlement(id, S, PRESETS, { seed, tier }).layout.houses.map(h => h.house.id));
+      if (last) for (const k of last) if (!ids.has(k)) bad.push(`${id} #${seed} tier ${tier} lost ${k}`);
+      if (tier < 3) assert.ok(P.sites.length >= 3, `${id} tier ${tier}: ${P.sites.length} sites`);
+      last = ids;
+    }
+    const whole = planSettlement(id, S, PRESETS, { seed }), t3 = planSettlement(id, S, PRESETS, { seed, tier: 3 });
+    assert.equal(JSON.stringify(whole.layout.houses.map(h => h.house.id)), JSON.stringify(t3.layout.houses.map(h => h.house.id)));
+  }
+  assert.deepEqual(bad.slice(0, 15), []);
+  assert.equal(PRESETS.presets['frontier-camp'].culture, 'frontier');
 });

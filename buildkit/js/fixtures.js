@@ -18,6 +18,9 @@ export const FIXTURES = Object.freeze({
   sawmill: { label: 'Sawmill', w: 2.9, d: 1.3, h: 1.42 },
   kiln: { label: 'Charcoal kiln', w: 2.0, d: 2.0, h: 3.0 },
   smelter: { label: 'Smelter', w: 2.2, d: 2.5, h: 3.6 },
+  // H10 (Farhaul): the stone works — a block saw on a concrete plinth: a gantry with a big blade over a sled of stone,
+  // the cut blocks stacked beside it
+  stone_works: { label: 'Stone works', w: 2.8, d: 1.8, h: 2.3 },
   board: { label: 'Town board', w: 2.8, d: 0.5, h: 2.42 },
   // H8 (Farhaul): a vehicle pad — a low concrete slab a truck fits on (7.4 m), edge bands, a lane line, corner lights;
   // flat enough to walk and drive over (the game levels the ground under it)
@@ -96,6 +99,19 @@ const BUILD = {
     M.box([-0.15, 0.7, -1.22, 0.15, 0.84, -0.83], T.iron);                                   // the spout
     M.box([-0.5, 0.29, -1.4, 0.5, 0.4, -0.95], T.trim);                                      // the bar tray
     M.box([-0.875, 1.5, -0.6, -0.835, 1.56, 0.6], T.strip);                                  // side light
+  },
+  stone_works(M) {
+    M.box([-1.4, 0, -0.9, 1.4, 0.3, 0.9], T.concrete);                                      // the plinth
+    M.box([-0.95, 0.28, -0.6, 0.55, 0.62, 0.6], T.panelDark);                                // the sled bed
+    M.box([-0.8, 0.6, -0.42, 0.3, 1.02, 0.42], T.stoneDark);                                 // a stone on the sled
+    for (const x of [-1.05, 0.65]) M.box([x - 0.08, 0.29, -0.73, x + 0.08, 2.3, -0.57], T.trim);   // gantry legs, front
+    for (const x of [-1.05, 0.65]) M.box([x - 0.08, 0.29, 0.57, x + 0.08, 2.3, 0.73], T.trim);     // and back
+    for (const x of [-1.05, 0.65]) M.box([x - 0.1, 2.1, -0.76, x + 0.1, 2.26, 0.76], T.iron);      // the cross beams
+    M.box([-0.35, 1.78, -0.25, 0.15, 2.12, 0.25], T.panel);                                  // the saw head
+    M.box([-0.3, 2.0, -0.262, 0.1, 2.04, -0.24], T.strip);                                   // its light
+    M.extrude('z', disc(-0.1, 1.45, 0.4), [], -0.015, 0.015, T.iron);                         // the blade
+    for (let k = 0; k < 3; k++) M.box([0.78 + (k % 2) * 0.02, 0.29 + k * 0.3, -0.55 + k * 0.01, 1.32 - (k % 2) * 0.02, 0.6 + k * 0.3, 0.55 - k * 0.01], k % 2 ? T.stoneDark : T.stone);   // cut blocks
+    for (const x of [-1.25, 1.25]) M.box([x - 0.08, 0.29, -0.86, x + 0.08, 0.35, -0.8], T.strip);   // corner lights
   },
   vehicle_pad(M) {
     M.box([-2.6, 0, -4.6, 2.6, 0.07, 4.6], T.concrete);                                     // the slab

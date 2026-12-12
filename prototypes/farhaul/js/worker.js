@@ -4,7 +4,8 @@
 //
 // Page → worker                                       Worker → page
 //   { op: 'new', opts, tuning }                         { op: 'ready', view, felled }          a fresh world
-//   { op: 'load', text, tuning }                        { op: 'ready', view, felled }          an exported / stored save
+//   { op: 'load', text, landing, tuning }               { op: 'ready', view, felled }          an exported / stored save (landing:
+//                                                       this realm's start spot, for a save made on another size)
 //                                                       { op: 'error', code, message }         a save that would not load
 //   { op: 'cmd', cmd }                                  { op: 'events', events, view }
 //   { op: 'tune', key, value }                          (nothing: the next command reads it)
@@ -14,6 +15,7 @@
 // the clock and the world settings. Small (a bag of 20 slots and a few drops), so it goes with every reply.
 import { createSim } from './sim/sim.js';
 import { exportSave, importSave, SaveError } from './sim/save.js';
+import { REALM_SIZE, moveToRealm } from './sim/world.js';
 
 const ME = 'p1';
 let sim = null, state = null, data = null;
@@ -53,7 +55,7 @@ self.onmessage = async ev => {
   try {
     if (m.op === 'new') {
       await loadData(m.tuning);
-      state = sim.newWorld({ ...m.opts, player: ME });
+      state = sim.newWorld({ ...m.opts, realmSize: REALM_SIZE, player: ME });
       self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
     } else if (m.op === 'load') {
       await loadData(m.tuning);
@@ -62,6 +64,8 @@ self.onmessage = async ev => {
         if (e instanceof SaveError) { self.postMessage({ op: 'error', code: e.code, message: e.message }); return; }
         throw e;
       }
+      // H0: a world saved on H1's 32 km realm wakes at this realm's Landing (nothing carried or stored is lost)
+      if (m.landing) moveToRealm(state, { size: REALM_SIZE, landing: m.landing });
       if (!state.players[ME]) sim.applyInPlace(state, { type: 'join', player: ME, now: state.clock.now });
       self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
     } else if (m.op === 'cmd') {

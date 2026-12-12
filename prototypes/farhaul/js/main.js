@@ -23,6 +23,7 @@ import { createScreens, playTime } from './ui/screens.js';
 import { createBag } from './ui/bag.js';
 import { reasonText } from './sim/text.js';
 import { displayName } from './sim/items.js';
+import { REALM_SIZE } from './sim/world.js';
 
 const url = p => new URL(p, import.meta.url);
 const params = new URLSearchParams(location.search);
@@ -96,7 +97,9 @@ app.continueWorld = async () => {
   const rec = await store.get();
   if (!rec) { screens.title(null); return; }
   const seed = seedOf(rec.text);
-  await enter({ seed, treeEdits: rec.treeEdits, start: () => ({ op: 'load', text: rec.text }) });
+  // H0: a world saved on another realm size (H1's 32 km) has its felled trees on the old land: start them fresh
+  const sameLand = sizeOf(rec.text) === REALM_SIZE;
+  await enter({ seed, treeEdits: sameLand ? rec.treeEdits : null, start: landing => ({ op: 'load', text: rec.text, landing }) });
 };
 app.importWorld = async () => {
   const text = await pickSaveFile(); if (!text) return;
@@ -109,6 +112,7 @@ app.importWorld = async () => {
   if (app.mode === 'play') { location.href = location.pathname + '?continue=1'; return; }
   app.continueWorld();
 };
+function sizeOf(text) { try { return JSON.parse(text).state.world.realmSize ?? 32768; } catch { return null; } }
 function seedOf(text) { try { const s = JSON.parse(text).state.world.seed; return Number.isFinite(s) ? s : null; } catch { return null; } }
 
 // ------------------------------------------------------------------ into the world

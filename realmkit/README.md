@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -121,6 +121,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 - Using the pieces: `js/terrain3d.js` (the LOD ground for any realm, with its still water), `js/water3d.js` (the water: still-water material, river ribbons, waterfalls),
   `js/trees3d.js` (trees), `js/controls.js` (the three views + walker), `js/worker.js` + `js/pool.js` (workers).
 - **A game's own page** (R8): `createRealmView` (`js/view.js`) puts the whole realm on a game's canvas the way the review page does — see "For games (R8)".
+- **A small realm for a game** (H0): 8 km with rings of provinces from the middle, a start town, fantasy provinces past 3 km — see "Small realms for games (H0)".
 
 ## World-first (W1), 2026-12-10
 
@@ -1020,6 +1021,69 @@ Three hooks asked for by Farhaul (the first game on Realm Kit, `prototypes/farha
 | **Map without travel** | `createMaps({ travel: false })`: the place card keeps its name and distance but has no Fly here / Walk here, and a double tap does not walk there (in a game a walk is a walk). The corner map still opens the full map. | `js/mapview.js` |
 
 Tests: `tests/r8.test.mjs` (the default walker unchanged; a game's run and walk speeds; setSpeeds live; a bad number ignored). Browser: Farhaul runs on createRealmView with speeds and travel off (desktop 1366 × 860 and phone 390 × 664, 0 console errors); the review page loads and walks as before (same GL driver warnings as before, 0 errors).
+
+## Small realms for games (H0), 2026-12-11
+
+Asked for by Farhaul (owner: *"the world is 8 km, rare resources 3–4 km out"*, in more fantasy-themed lands further from
+spawn; a near-future frontier). A realm of **12 km or less** (`size: 8192`, the review page's `?size=8192` or **8 × 8 km
+(game size)** in Make) takes the kit's **small defaults** (`SMALL_REALM` in `js/layout.js`); `small: false` turns them
+off, and any one of them can be given in the brief instead. Bigger realms never see them: the 16 / 32 / 64 km realms are
+byte-for-byte what they were (heights, layout, towns, roads, places checked against the last commit on three briefs), so
+**GEN_VERSION stays `v3-r7`**; the browser store keys a small realm `v3-r7-h0` (an 8 km realm kept before this is made
+again once).
+
+| Brief key | Small default | What it does |
+|---|---|---|
+| `regionSize` | 1000 | ~1 km lands (a 6.5 km land made an 8 km realm two provinces) |
+| `preset` | `inland` | mostly land (the coast presets left most of 8 km under the sea) |
+| `calm` | `{ r: [1300, 2900] }` | gentle home ground: no mountain range, tableland or volcano within 1.3 km of the middle (`brief.center`), full strength from 2.9 km (`js/fields.js`) |
+| `zones` | home < 1.5 km, middle < 3 km, outer past 3 km | rings by distance from the middle; each lists the provinces it may wear (`provinces`). A zone's **`only`** provinces appear only there, each at least once, and only on lands whose whole look — their cell and the 420 m blend over their border, measured on the same lookup the ground uses — lies past the zone's inner edge, so not even a blend of them shows inside 3 km. `bias` pulls them wider. |
+| `start` | `{ within: 300, preset: 'farming-village' }` | the **start-town slot**: placed first, the flattest fit within 300 m of `at` (the middle), the plateau's allowed unevenness growing step by step until one fits; `name` names it (Farhaul: "The Landing"). `realm.startTown()`; its place has `start: true`. A start object is merged over the default. |
+| `towns` | market 0 · village 2 (middle) · outpost 1 (outer, near the Crystal Fields) · farmstead 4 | counts for 64 km² (`{ kind or short name: n or { count, zone, near } }`); a kind with a `zone` stands in it; an outpost with a `near` province stands as close to it as fits (no pass needed); rougher ground is tried step by step before a town is given up. Towns go to pieces of land of a fifth of the realm (not 60 km²), 400 m from the edge (not 1.4 km). |
+| `townGap` | 1400 | towns this far apart (3.5 km on big realms); farmsteads 0.3–2.5 × it from a village |
+
+**Two fantasy provinces** (`data/provinces.json`, `zoneOnly: true` — never in a realm without zones, so no old realm
+changed): **Crystal Fields** (Biome Kit `crystal_fields` with a fringe of `sky_meadow`: pale stony ground, great blue
+crystals, crystal clusters, dead snags; inselberg relief) and **Glowroot Wilds** (Biome Kit `mushroom_forest` 55 %,
+`elder_grove` 30 %, `fey_glade` 15 %: giant and glowing mushrooms, elder giants, glades; hills). Land names "The X
+Shardlands", "The X Glowroot". Every province now says what it may hold: **`holds`** (wood, stone, iron, copper, oil,
+clay, sand, salt, ice, sulphur, water, fish, crystal, glowwood — hints for a game's map; a game maps them to its own goods:
+Farhaul's Lumite is `crystal`, Heartwood `glowwood`).
+
+**For games:** `realm.startTown()`, `realm.zoneAt(x, z)` → `{ id, from, to, d }` (null without zones),
+`realm.provinceAt(x, z)` → `{ id, label, zone, holds, fantasy }`, `realm.L.zones` (`center`, `list`), each layout seed's
+`zone` and `near` (its nearest look to the middle). The full map draws the rings (dashed, "Home · 1.5 km",
+"Middle · 3.0 km"; not on the minimap). `createRealmView` and the review page leave `regionSize` to the small defaults.
+
+Found on the way: the Biome Kit's giant mushrooms drew their gill fins **black** (each fin is drawn both ways round; the
+rock kit's welded smooth normals cancelled to nothing). `highdef-3d/js/kit/rocks.js smoothNormals` now keeps a corner's
+own face normal when its neighbours cancel — the fins take their glow colour (every user of the kit's smooth props).
+
+Numbers (this PC; seeds 1 / 2 / 3, Node): made in 3.7–3.9 s; 8 towns each (the start town 244 / 226 / 136 m from the
+middle; the outpost 4.36 / 3.65 / 3.70 km out; two villages in the middle ring; four farmsteads), all on one road
+network (13.4 / 10.5 / 8.5 km of road); fantasy land from 3.08 / 3.25 / 3.14 km out (any share of its look, sampled every
+48 m). **Page ready, seed 1, first visit / again: 8 km desktop 19.7 / 6.3 s, phone-sized 16.5 / 6.3 s (512² grid,
+main heap 211 / 159 MB); 32 km desktop 31.6 / 9.1 s, phone-sized 21.3 / 7.9 s.** The 8 km realm's own making is ~2 s;
+the rest of its first visit is the same warm-up every realm has (trees, grass, shaders). Farhaul on 8 km: new world 22.4 s
+first / 9.5 s again (desktop), 18.0 / 7.4 s (phone).
+
+Checks: `node --test realmkit/tests/h0.test.mjs` — the small defaults (and none on 16 / 32 / 64 km), the fantasy
+provinces registered but zone-only, every province's `holds`; same seed, same realm (heights, provinces, towns, through
+`realm.data()`); on seeds 1, 2, 3: the start town ≤ 300 m from the middle, one outpost in the outer ring, two villages
+in the middle ring, four farmsteads, no market town; both fantasy provinces present and no share of either within 3 km;
+every town on one road network. Pictures: `node realmkit/tools/h0-shots.mjs` (`PHONE=1`, `SEEDS`, `SIZE`, `ONLY`) →
+`shots/h0/s<seed>[-phone]-{map,start,crystal,glow}.jpg` + `info*.json`: the whole map with the rings, the start town on
+foot, each fantasy province from the ground; desktop and phone 0 console errors.
+
+Not done / left:
+- **Past the edge on the map**: at 8 km the veiled world past the realm's edge shows streaks (the far ground's coarse
+  grid, 51 m cells at this size); the realm itself is clean. Not looked into.
+- **Crystal Fields ground** reads as warm sand-brown: Biome Kit `crystal_fields` asks for gravel, which Realm Kit draws
+  with its dirt picture. A cooler pale-lilac ground would need a Realm Kit look for it.
+- **Glow at night**: the fantasy pieces wear the Biome Kit's daylight look; Dungeon Kit's glow paint (for dark caves)
+  was not brought to the open world.
+- The ring label "Home · 1.5 km" can sit on a land's name on a phone (the label placer does not know the rings).
+- A real-phone check.
 
 ## How it is drawn
 

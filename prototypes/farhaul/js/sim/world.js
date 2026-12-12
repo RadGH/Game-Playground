@@ -4,9 +4,13 @@
 //   newWorld(data, opts)              a whole sim state with one player (solo) — see the shape below
 //   newPlayer(data, id, name, at)     a character as they wake for the first time
 //   addContainer(state, data, opts)   a storage container (crates arrive as build pieces in H3) → its id
+//   REALM_SIZE                        the realm's size in metres (8 km since H0) — the one place it is set
+//   moveToRealm(state, { size, landing })   a world saved on a realm of another size (H1's 32 km) moved onto this one:
+//                                     everyone and everything they own wakes at the new Landing; felled trees and
+//                                     touched rock piles start fresh (they were on the old land) → true if it moved
 //
 // State shape (every field is saved; tests/save.test.mjs checks the list against SAVED_KEYS in save.js):
-//   world       { seed, name, settings, landing: [x, y, z], createdAt }   — fixed when the world is made
+//   world       { seed, name, settings, landing: [x, y, z], createdAt, realmSize }   — fixed when the world is made
 //   online      true while the world is open to friends on the co-op server (sacks then last 60 min)
 //   debug       allows the grant command (tests, debug tools); never on in a player's world
 //   clock       { now, lastRealTime } — play-time ms (runs only while someone plays) and the real time of the last save
@@ -22,6 +26,9 @@
 import { newSlots } from './bag.js';
 import { tune } from './tuning.js';
 import { hashSeed } from './rng.js';
+
+/** The realm's size in metres: 8 km (H0, owner: "the world is 8 km, rare resources 3-4 km out"). The one place it is set. */
+export const REALM_SIZE = 8192;
 
 export function worldSettings(input = {}) {
   return { dropGoodsOnDeath: input?.dropGoodsOnDeath === true };
@@ -66,6 +73,7 @@ export function newWorld(data, opts = {}) {
       settings: worldSettings(opts.settings),
       landing,
       createdAt: opts.createdAt ?? null,
+      realmSize: typeof opts.realmSize === 'number' ? opts.realmSize : null,
     },
     online: opts.online === true,
     debug: opts.debug === true,
@@ -85,6 +93,25 @@ export function newWorld(data, opts = {}) {
 }
 
 export const nextId = (state, prefix) => `${prefix}${state.nextId++}`;
+
+/** A world made on a realm of another size (no realmSize = H1's 32 km realm) onto this one. Nothing anyone carries or
+ *  stored is lost: players, goods on the ground, sacks and containers all come to the new Landing (spread a little);
+ *  beds are cleared (their spot is gone); trees hit, felled trees and touched rock piles start fresh. */
+export function moveToRealm(state, { size, landing }) {
+  const was = state.world.realmSize ?? 32768;
+  if (was === size) return false;
+  const at = Array.isArray(landing) ? [...landing] : [0, 0, 0];
+  const near = k => [at[0] + 1.5 * Math.cos(k * 2.4), at[1], at[2] + 1.5 * Math.sin(k * 2.4)];
+  state.world.landing = [...at];
+  state.world.realmSize = size;
+  for (const p of Object.values(state.players || {})) { p.at = [...at]; p.bed = null; p.returning = null; }
+  let k = 0;
+  for (const d of state.drops || []) d.at = near(k++);
+  for (const s of state.sacks || []) s.at = near(k++);
+  for (const c of Object.values(state.containers || {})) c.at = near(k++);
+  state.trees = {}; state.felled = []; state.piles = {};
+  return true;
+}
 
 export function addContainer(state, data, { kind = 'crate', at = [0, 0, 0], size = 12 } = {}) {
   const id = nextId(state, 'c');

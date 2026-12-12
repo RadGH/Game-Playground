@@ -10,6 +10,7 @@ import { createControls } from './controls.js';
 import { createInput } from './input.js';
 import { nameFeatures, FEATURE_KINDS, FEATURE_PLURAL } from './features.js';
 import { PROVINCES } from './provinces.js';
+import { SMALL_REALM } from './layout.js';
 import { createWater } from './water3d.js';
 import { createWaterSound, falloff } from '../../waterkit/js/sound.js';
 import { createTrees } from './trees3d.js';
@@ -57,6 +58,10 @@ addEventListener('resize', resize); resize();
 // ---------------------------------------------------------------- the realm
 const seed = +(params.get('seed') || store.get('seed', 1)) || 1;
 const brief = { size: +(params.get('size') || store.get('size', 32768)), regionSize: +(params.get('region') || store.get('region', 6500)), mountains: +(params.get('mountains') || store.get('mountains', 0.5)) };
+// H0: a small realm (12 km and under, e.g. ?size=8192) takes the kit's small defaults — ~1 km lands in rings round the
+// middle, a start town, fantasy provinces past 3 km — unless the address asks for a land size
+const small = brief.size <= SMALL_REALM.maxSize;
+if (small && !params.get('region')) delete brief.regionSize;
 brief.plan = brief.size >= 49152 ? 768 : 512;
 // the world grid: 16 m cells to 2048² (32 m at 64 km); phones and Low 1024² (W1); ?grid=N sets it
 brief.grid = +(params.get('grid') || 0) || (quality === 'low' || coarse ? Math.min(1024, 2 ** Math.round(Math.log2(brief.size / 16))) : Math.min(2048, 2 ** Math.round(Math.log2(brief.size / 16))));
@@ -405,13 +410,14 @@ function flyTo(f, { back = null, lift = null, ang = null } = {}) {
 }
 // make a new realm (reloads with the settings in the address)
 $('#seed').value = seed;
-for (const [id, v] of [['size', brief.size], ['region', brief.regionSize]]) $('#' + id).value = String(v);
+for (const [id, v] of [['size', brief.size], ['region', brief.regionSize ?? 6500]]) $('#' + id).value = String(v);
 $('#mountains').value = brief.mountains; $('#mountains-out').textContent = Math.round(brief.mountains * 100) + '%';
 $('#mountains').addEventListener('input', e => { $('#mountains-out').textContent = Math.round(e.target.value * 100) + '%'; });
 function make(s, fresh = false) {
   const q = new URLSearchParams({ seed: s, size: $('#size').value, region: $('#region').value, mountains: $('#mountains').value });
+  if (+q.get('size') <= SMALL_REALM.maxSize) q.delete('region');          // small realms: the kit's own ~1 km lands
   if (fresh) q.set('fresh', '1');          // made again, not loaded from this browser's store
-  for (const k of ['seed', 'size', 'region', 'mountains']) store.set(k, q.get(k));
+  for (const k of ['seed', 'size', 'region', 'mountains']) if (q.has(k)) store.set(k, q.get(k));
   location.search = q.toString();
 }
 $('#make').addEventListener('click', () => make(Math.max(1, Math.floor(+$('#seed').value || 1)), true));

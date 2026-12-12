@@ -257,6 +257,25 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
 
   const overlay = { fn: null, on: false, label: 'Layer' };
   /** The whole picture of one view into a canvas sized w × h CSS pixels at dpr. */
+  /** H0: a realm made with zones (rings by distance from the middle) shows them on the full map: a dashed circle at
+   *  each ring's outer edge, its name and distance on the circle's top (soft ink on a pale halo, no black). */
+  function drawRings(ctx, view, w, h) {
+    const Z = realm.L.zones, cxp = (Z.center[0] - view.x) / view.mpp + w / 2, czp = (Z.center[1] - view.z) / view.mpp + h / 2;
+    ctx.save();
+    ctx.font = `600 ${Math.round(12 * fontScale())}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (const z of Z.list) {
+      if (z.to === null) continue;
+      const r = z.to / view.mpp;
+      ctx.setLineDash([9, 6]); ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, 0.75)';
+      ctx.beginPath(); ctx.arc(cxp, czp, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(92, 58, 40, 0.9)'; ctx.stroke();
+      ctx.setLineDash([]);
+      const t = `${z.id.charAt(0).toUpperCase() + z.id.slice(1)} · ${(z.to / 1000).toFixed(1)} km`;
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, 0.9)'; ctx.strokeText(t, cxp, czp - r - 4);
+      ctx.fillStyle = '#5c3a28'; ctx.fillText(t, cxp, czp - r - 4);
+    }
+    ctx.restore();
+  }
   function drawView(ctx, view, w, h, dpr, opts = {}) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -269,6 +288,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     } else missing = drawTiles(ctx, view, w, h, L);
     if (opts.net !== false) drawNet(ctx, view, w, h, dpr, !!opts.inside);
     if (overlay.fn && overlay.on && opts.overlay !== false) { ctx.save(); overlay.fn(ctx, view, w, h); ctx.restore(); }
+    if (realm.L.zones && opts.rings !== false && !opts.inside) drawRings(ctx, view, w, h);
     const names = opts.names === false ? 0 : drawLabels(ctx, view, w, h, opts);
     if (opts.you !== false) drawYou(ctx, view, w, h, opts.youScale || 1);
     return { missing, names };

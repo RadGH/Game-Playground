@@ -48,6 +48,10 @@ export function makeFields(brief, seed, pre = null) {
   const NC = makeNoise(subSeed(seed, 'crust')), NW = makeNoise(subSeed(seed, 'plate-warp')), NT = makeNoise(subSeed(seed, 'table'));
   const NM = makeNoise(subSeed(seed, 'mass')), NK = makeNoise(subSeed(seed, 'climate'));
 
+  // H0 (small realms): brief.calm { r: [r0, r1], at: [x, z] } — gentle home ground round the start: no range and no
+  // tableland within r0 of it, rising to full strength at r1 (opt-in; small realms get it by default, js/layout.js)
+  const CALM = brief.calm ? { x: (brief.calm.at || brief.center || [S / 2, S / 2])[0], z: (brief.calm.at || brief.center || [S / 2, S / 2])[1], r0: brief.calm.r[0], r1: brief.calm.r[1] } : null;
+  const calmAt = (x, z) => (CALM ? smooth(CALM.r0, CALM.r1, Math.hypot(x - CALM.x, z - CALM.z)) : 1);
   // ------------------------------------------------------------------ plates
   const PS = 11000 * Math.pow(S / 32768, 0.4);          // a plate ~11 km across at 32 km (fantasy scale: a few per realm)
   const pc0 = Math.floor(-1.5 * S / PS) - 1, pc1 = Math.ceil(2.5 * S / PS) + 1, PW = pc1 - pc0 + 1;
@@ -218,6 +222,7 @@ export function makeFields(brief, seed, pre = null) {
     for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { let s = 0; for (let k = -R; k <= R; k++) s += ker[k + R] * mass[j * FN + clamp(i + k, 0, FN - 1)]; tmp[j * FN + i] = s / ks; }
     for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { let s = 0; for (let k = -R; k <= R; k++) s += ker[k + R] * tmp[clamp(j + k, 0, FN - 1) * FN + i]; mass[j * FN + i] = s / ks; }
   }
+  if (CALM) for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { const k = j * FN + i; if (mass[k] > 0) mass[k] *= calmAt(FX0 + (i + 0.5) * FCELL, FX0 + (j + 0.5) * FCELL); }
   // the crust as metres: continents ~150–450 m, ocean floor to −900 m
   for (let k = 0; k < FN * FN; k++) {
     const c = crust[k];
@@ -239,7 +244,7 @@ export function makeFields(brief, seed, pre = null) {
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = x0 + i * step, z = z0 + j * step, k = j * nx + i;
       const wx = x + 420 * NT.fbm(x / 2600 + 5, z / 2600 - 8, 3), wz = z + 420 * NT.fbm(x / 2600 - 13, z / 2600 + 2, 3);
-      V[k] = NT.fbm(wx / TL.wave, wz / TL.wave, 2) - 0.6 * smooth(250, 900, massSample(x, z));
+      V[k] = NT.fbm(wx / TL.wave, wz / TL.wave, 2) - 0.6 * smooth(250, 900, massSample(x, z)) - (CALM ? 1.2 * (1 - calmAt(x, z)) : 0);
       GX[k] = (NT.fbm((wx + hh) / TL.wave, wz / TL.wave, 2) - NT.fbm((wx - hh) / TL.wave, wz / TL.wave, 2)) / (2 * hh);
       GZ[k] = (NT.fbm(wx / TL.wave, (wz + hh) / TL.wave, 2) - NT.fbm(wx / TL.wave, (wz - hh) / TL.wave, 2)) / (2 * hh);
     }
@@ -267,7 +272,7 @@ export function makeFields(brief, seed, pre = null) {
     // it climbs, so the cliff bands have ledges between them (owner: steep, in bands, not one sheer wall)
     const wx = x + 420 * NT.fbm(x / 2600 + 5, z / 2600 - 8, 3) + (lo < 64 ? 40 * NT.n2(x / 300, z / 300) : 0);
     const wz = z + 420 * NT.fbm(x / 2600 - 13, z / 2600 + 2, 3) + (lo < 64 ? 40 * NT.n2(x / 300 + 9, z / 300) : 0);
-    const v = NT.fbm(wx / TL.wave, wz / TL.wave, 2) - 0.6 * smooth(250, 900, m);   // never on top of a range
+    const v = NT.fbm(wx / TL.wave, wz / TL.wave, 2) - 0.6 * smooth(250, 900, m) - (CALM ? 1.2 * (1 - calmAt(x, z)) : 0);   // never on top of a range
     const eps = 0.16;
     // how wide the escarpment is HERE (eps over the noise's own slope): each riser gets at least ~2.5 × lo of it, or
     // a grid of lo/2 cells draws a riser crossing it at a slant as a staircase of triangle teeth (lead 2026-12-10,
@@ -362,6 +367,7 @@ export function makeFields(brief, seed, pre = null) {
     if (r() < 0.45) cand.push([S * (0.2 + 0.6 * r()), S * (0.2 + 0.6 * r())]);
     for (const [cx, cz] of cand) {
       const x = cx + (r() - 0.5) * 3000, z = cz + (r() - 0.5) * 3000;
+      if (CALM && calmAt(x, z) < 1) continue;
       if (x < 0.06 * S || z < 0.06 * S || x > 0.94 * S || z > 0.94 * S) continue;
       if (volcanoes.some(v => Math.hypot(v.x - x, v.z - z) < 9000) || volcanoes.length >= 3) continue;
       if (r() < 0.45) continue;

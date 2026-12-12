@@ -1,5 +1,5 @@
 {
- "_about": "Realm Kit provinces: the huge biome families a realm is made of. Each region of a realm (several km across) is one province. climate: where it fits (temp 0 cold .. 1 hot, moist 0 dry .. 1 wet). alt: base altitude in metres (the province's whole floor). relief: the shape of its ground (kinds in js/relief.js). rain: how much water it adds to rivers (desert ~0: rivers dry up). bands: Biome Kit biome by altitude above sea, lowest first ('cover' picks among several by large patches). rock: the cliff stone. river: Water Kit / Biome Kit river style per kind of stretch. features: extra things placed in it. erosion: how much rain cuts its relief into gullies and valleys (0..1, default 1; js/erosion.js). A game adds its own with registerProvince() (js/provinces.js).",
+ "_about": "Realm Kit provinces: the huge biome families a realm is made of. Each region of a realm (several km across) is one province. climate: where it fits (temp 0 cold .. 1 hot, moist 0 dry .. 1 wet). alt: base altitude in metres (the province's whole floor). relief: the shape of its ground (kinds in js/relief.js). rain: how much water it adds to rivers (desert ~0: rivers dry up). bands: Biome Kit biome by altitude above sea, lowest first ('cover' picks among several by large patches). rock: the cliff stone. river: Water Kit / Biome Kit river style per kind of stretch. features: extra things placed in it. erosion: how much rain cuts its relief into gullies and valleys (0..1, default 1; js/erosion.js). A game adds its own with registerProvince() (js/provinces.js). holds: what a place there may hold (hints for a game's map: wood, stone, iron, copper, oil, clay, sand, salt, ice, sulphur, water, fish, crystal, glowwood). zoneOnly: used only where a brief's zones name it (H0 small realms: the fantasy provinces), never in a realm without zones; fantasy: marks a made-up land.",
  "provinces": {
   "green-lowlands": {
    "label": "Green lowlands",
@@ -59,7 +59,14 @@
     "meander": true
    },
    "snowline": 2200,
-   "lakeDepth": 8
+   "lakeDepth": 8,
+   "holds": [
+    "wood",
+    "stone",
+    "iron",
+    "clay",
+    "water"
+   ]
   },
   "old-forest": {
    "label": "Old forest",
@@ -118,7 +125,13 @@
     "fast": "mountain_stream"
    },
    "snowline": 2000,
-   "lakeDepth": 10
+   "lakeDepth": 10,
+   "holds": [
+    "wood",
+    "stone",
+    "iron",
+    "water"
+   ]
   },
   "marshland": {
    "erosion": 0,
@@ -179,7 +192,13 @@
    },
    "lakeStyle": "swamp_water",
    "snowline": 3000,
-   "lakeDepth": 3
+   "lakeDepth": 3,
+   "holds": [
+    "wood",
+    "clay",
+    "oil",
+    "water"
+   ]
   },
   "dune-sea": {
    "erosion": 0,
@@ -241,7 +260,12 @@
     "saltflat": 1
    },
    "snowline": 4000,
-   "lakeDepth": 2
+   "lakeDepth": 2,
+   "holds": [
+    "sand",
+    "stone",
+    "oil"
+   ]
   },
   "red-canyons": {
    "erosion": 0,
@@ -304,7 +328,13 @@
     "arch": 2
    },
    "snowline": 3800,
-   "lakeDepth": 4
+   "lakeDepth": 4,
+   "holds": [
+    "stone",
+    "iron",
+    "copper",
+    "oil"
+   ]
   },
   "savanna": {
    "erosion": 0,
@@ -368,7 +398,12 @@
     "oasis": 1
    },
    "snowline": 3800,
-   "lakeDepth": 3
+   "lakeDepth": 3,
+   "holds": [
+    "wood",
+    "stone",
+    "iron"
+   ]
   },
   "high-plateau": {
    "erosion": 0.3,
@@ -428,7 +463,12 @@
    "lakeStyle": "clear_lake",
    "snowline": 2200,
    "edge": "cliff",
-   "lakeDepth": 14
+   "lakeDepth": 14,
+   "holds": [
+    "stone",
+    "iron",
+    "water"
+   ]
   },
   "alpine": {
    "label": "Alpine range",
@@ -495,7 +535,13 @@
    },
    "lakeStyle": "glacial_lake",
    "snowline": 2500,
-   "lakeDepth": 22
+   "lakeDepth": 22,
+   "holds": [
+    "stone",
+    "iron",
+    "copper",
+    "ice"
+   ]
   },
   "taiga": {
    "label": "Lake taiga",
@@ -551,7 +597,13 @@
    },
    "lakeStyle": "clear_lake",
    "snowline": 1900,
-   "lakeDepth": 28
+   "lakeDepth": 28,
+   "holds": [
+    "wood",
+    "stone",
+    "iron",
+    "water"
+   ]
   },
   "volcanic": {
    "label": "Volcanic wastes",
@@ -610,7 +662,12 @@
     "volcano": 1
    },
    "snowline": 2600,
-   "lakeDepth": 24
+   "lakeDepth": 24,
+   "holds": [
+    "stone",
+    "iron",
+    "sulphur"
+   ]
   },
   "jungle": {
    "erosion": 0,
@@ -669,7 +726,12 @@
    },
    "lakeStyle": "tropical_lagoon",
    "snowline": 5000,
-   "lakeDepth": 8
+   "lakeDepth": 8,
+   "holds": [
+    "wood",
+    "clay",
+    "water"
+   ]
   },
   "frost-wastes": {
    "label": "Frost wastes",
@@ -730,7 +792,12 @@
    },
    "lakeStyle": "glacial_lake",
    "snowline": 900,
-   "lakeDepth": 14
+   "lakeDepth": 14,
+   "holds": [
+    "stone",
+    "iron",
+    "ice"
+   ]
   },
   "sunlit-coast": {
    "label": "Sunlit coast",
@@ -790,7 +857,13 @@
     "fast": "mountain_stream"
    },
    "snowline": 3000,
-   "lakeDepth": 6
+   "lakeDepth": 6,
+   "holds": [
+    "wood",
+    "stone",
+    "salt",
+    "water"
+   ]
   },
   "ocean": {
    "erosion": 0,
@@ -827,7 +900,143 @@
    ],
    "river": {},
    "snowline": 9000,
-   "lakeDepth": 0
+   "lakeDepth": 0,
+   "holds": [
+    "water",
+    "fish"
+   ]
+  },
+  "crystal-fields": {
+   "label": "Crystal Fields",
+   "tier": 3,
+   "weight": 1,
+   "zoneOnly": true,
+   "fantasy": true,
+   "about": "Pale stony ground split by great glowing crystals, a thin sky meadow between them.",
+   "climate": {
+    "temp": [
+     0.15,
+     0.85
+    ],
+    "moist": [
+     0.05,
+     0.75
+    ]
+   },
+   "alt": [
+    120,
+    320
+   ],
+   "relief": {
+    "kind": "inselbergs",
+    "amp": 22,
+    "wave": 1200,
+    "fine": 2
+   },
+   "rain": 0.6,
+   "rock": "limestone",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 1300,
+     "cover": [
+      [
+       "crystal_fields",
+       0.72
+      ],
+      [
+       "sky_meadow",
+       0.28
+      ]
+     ]
+    },
+    {
+     "biome": "crystal_fields"
+    }
+   ],
+   "river": {
+    "slow": "lowland",
+    "fast": "mountain_stream"
+   },
+   "snowline": 2600,
+   "lakeDepth": 6,
+   "holds": [
+    "stone",
+    "iron",
+    "crystal",
+    "water"
+   ]
+  },
+  "glowroot-wilds": {
+   "label": "Glowroot Wilds",
+   "tier": 3,
+   "weight": 1,
+   "zoneOnly": true,
+   "fantasy": true,
+   "about": "Giant mushrooms and towering elder trees over a damp, glowing floor, bright fey glades between them.",
+   "climate": {
+    "temp": [
+     0.25,
+     0.9
+    ],
+    "moist": [
+     0.35,
+     1
+    ]
+   },
+   "alt": [
+    60,
+    220
+   ],
+   "relief": {
+    "kind": "hills",
+    "amp": 40,
+    "wave": 1000,
+    "fine": 3
+   },
+   "rain": 1.1,
+   "rock": "slate",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 1000,
+     "cover": [
+      [
+       "mushroom_forest",
+       0.55
+      ],
+      [
+       "elder_grove",
+       0.3
+      ],
+      [
+       "fey_glade",
+       0.15
+      ]
+     ]
+    },
+    {
+     "biome": "elder_grove"
+    }
+   ],
+   "river": {
+    "slow": "swamp",
+    "fast": "forest_brook"
+   },
+   "snowline": 2600,
+   "lakeDepth": 6,
+   "holds": [
+    "wood",
+    "glowwood",
+    "iron",
+    "water"
+   ]
   }
  }
 }

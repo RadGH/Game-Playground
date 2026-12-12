@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 import { realmFromData, OUTER } from './realm.js';
 import { realmCache, realmKey } from './cache.js';
+import { SMALL_REALM } from './layout.js';
 import { createPool } from './pool.js';
 import { createGroundLook } from './groundmat.js';
 import { createSky } from './sky.js';
@@ -67,6 +68,8 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
 
   // ---------------------------------------------------------------- the realm (the page's way: workers, the store)
   const brief = { size: 32768, regionSize: 6500, mountains: 0.5, ...over };
+  // H0: a small realm (12 km and under) takes the kit's small defaults (js/layout.js SMALL_REALM) unless the game sets them
+  if (brief.size <= SMALL_REALM.maxSize && over.regionSize === undefined) delete brief.regionSize;
   brief.plan ??= brief.size >= 49152 ? 768 : 512;
   brief.grid ??= quality === 'low' || coarse ? Math.min(1024, 2 ** Math.round(Math.log2(brief.size / 16))) : Math.min(2048, 2 ** Math.round(Math.log2(brief.size / 16)));
   const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));

@@ -4,11 +4,13 @@
 // is sharp at any zoom and panning only places pictures; names (js/labels.js) are placed once per zoom step for the
 // whole realm and drawn with a halo on top.
 //
-//   const maps = createMaps({ realm, pool, host, coarse, quality, you, onGo, onClose, lag })
+//   const maps = createMaps({ realm, pool, host, coarse, quality, you, onGo, onClose, lag, travel })
 //     you()                    → { x, z, yaw }   where the player / camera is and which way it faces (yaw: 0 = north,
 //                                                 clockwise, radians)
 //     onGo('fly' | 'walk', x, z)                  the map's "Fly here" / "Walk here"
 //     onClose()                                   the map asked to close (Esc, controller B, ✕)
+//     travel = false (R8, for games where a walk is a walk): no Fly here / Walk here on the card and no double-tap walk;
+//                  the card still names the place (the corner map still asks onGo('map') to open the full map)
 //   maps.full.open({ x, z, mpp }?) / close() / isOpen / view {x, z, mpp} / update(dt, inp) / region() / world() / me()
 //   maps.mini.on (get / set) / update(dt, mode)   the corner map (north up)
 //   maps.drawInto(canvas, view)                   the same picture into any canvas (the panel's map)
@@ -22,7 +24,7 @@ import { labelItems, placeLabels, STYLES } from './labels.js';
 const OUTSIDE = '#3d5560';          // past the realm's edge (a deep blue-grey: painter's rule, no black)
 const INK = '#3e2c1c', PAPER = '#f6efdc';
 
-export function createMaps({ realm, pool, host, coarse = false, quality = 'medium', you, onGo = () => {}, onClose = () => {}, lag = null }) {
+export function createMaps({ realm, pool, host, coarse = false, quality = 'medium', you, onGo = () => {}, onClose = () => {}, lag = null, travel = true }) {
   const S = realm.size, MAXL = maxLevelFor(S);
   const dprCap = quality === 'low' ? 1.5 : 2;
   const stats = { openMs: 0, sharpMs: 0, drawMs: 0, drawMax: 0, placeMs: 0, placeMax: 0, tiles: 0, tileMs: 0, tileN: 0 };
@@ -283,7 +285,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       <button type="button" data-fm="out" aria-label="Zoom out">−</button><button type="button" data-fm="in" aria-label="Zoom in">+</button>
     </div>
     <div class="rk-fm-scale" aria-hidden="true"><i></i><span></span></div>
-    <div class="rk-fm-card" hidden><div class="rk-fm-card-t"><b></b><span></span></div><div class="rk-fm-card-b"><button type="button" data-go="fly">Fly here</button><button type="button" data-go="walk">Walk here</button><button type="button" data-go="close" aria-label="Close">✕</button></div></div>`;
+    <div class="rk-fm-card" hidden><div class="rk-fm-card-t"><b></b><span></span></div><div class="rk-fm-card-b">${travel ? '<button type="button" data-go="fly">Fly here</button><button type="button" data-go="walk">Walk here</button>' : ''}<button type="button" data-go="close" aria-label="Close">✕</button></div></div>`;
   host.appendChild(el);
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
   const card = el.querySelector('.rk-fm-card'), regionChip = el.querySelector('.rk-fm-region');
@@ -401,7 +403,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     const h = Math.round(realm.heightAt(x, z, 8)), wet = realm.waterAt(x, z);
     card.querySelector('span').textContent = [f ? f.about : land?.about, wet !== null && wet > realm.heightAt(x, z, 4) ? 'water' : `${Math.max(0, h)} m up`, far > 50 ? (far >= 1000 ? `${(far / 1000).toFixed(1)} km away` : `${Math.round(far)} m away`) : 'you are here'].filter(Boolean).join(' · ');
     card.hidden = false; cardAt = [x, z]; dirty = true;
-    card.querySelector('[data-go="fly"]').focus({ preventScroll: true });
+    card.querySelector(travel ? '[data-go="fly"]' : '[data-go="close"]').focus({ preventScroll: true });
   }
   function hideCard() { card.hidden = true; cardAt = null; }
   card.addEventListener('click', e => {
@@ -442,7 +444,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     if (moved < 8 && performance.now() - downAt[2] < 500) {
       const r = el.getBoundingClientRect(), x = view.x + (e.clientX - r.left - cw / 2) * view.mpp, z = view.z + (e.clientY - r.top - ch / 2) * view.mpp;
       const now = performance.now();
-      if (now - lastTap < 350 && x > 0 && z > 0 && x < S && z < S) { hideCard(); onGo('walk', x, z); lastTap = 0; }
+      if (travel && now - lastTap < 350 && x > 0 && z > 0 && x < S && z < S) { hideCard(); onGo('walk', x, z); lastTap = 0; }
       else { if (x > 0 && z > 0 && x < S && z < S) showCard(x, z); else hideCard(); lastTap = now; }
     }
     downAt = null;

@@ -502,11 +502,81 @@ export function planNetworks(realm, { onStage = null } = {}) {
   };
   const nearestTown = (x, z) => towns.reduce((b, t) => (!b || Math.hypot(t.x - x, t.z - z) < Math.hypot(b.x - x, b.z - z) ? t : b), null);
   let maxCut = 0, maxFill = 0, deepCut = 0, roadPts = 0; const worst = {};
+  /** R7 (owner report 305: "These bridges are nonsensical. Bridges should attempt to align at 90 degrees to the water,
+   *  and minimize distance"): the router's line crossed a river wherever its grid path met it, at whatever angle, and a
+   *  low floodplain made the deck run on and on (spans 2-4 × the water's width, up to 295 m, a tenth of them under 60° to
+   *  the flow). Now every crossing looks along the river (roads ±140 m, highways ±200, trails ±60) for the place to
+   *  cross: SQUARE to the flow there (the deck runs straight across, with a straight lead onto it on each bank) and as
+   *  SHORT as the banks allow (the same dry-bank rule the deck uses), the approach bending to meet it — the cheapest by
+   *  span (a bridge metre costs 12 road metres, 6 on a trail) plus the road's extra length. The legs must stay dry,
+   *  off closed ground (towns) and within the class's slope; otherwise the crossing stays where it was. */
+  function squareCrossings(P, Tt, isTrail) {
+    const step = NET.step;
+    const wetNr = (x, z) => { const nr = water.near(x, z); return nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * 2.6 : nr.w) + 0.5 ? nr : null; };
+    const runs = [];
+    for (let i = 0; i < P.length; i++) if (wetNr(P[i][0], P[i][1])) { const last = runs[runs.length - 1]; if (last && i - last.i1 <= 2) last.i1 = i; else runs.push({ i0: i, i1: i }); }
+    if (!runs.length) return P;
+    const R = isTrail ? 60 : Tt.rank >= 5 ? 200 : 140, back = Math.round((isTrail ? 40 : 90) / step), K = isTrail ? 6 : 12, lead = isTrail ? 4 : 12;
+    const gAt = (x, z) => shape.heightAt(x, z, 8);
+    const len = (U, V) => Math.hypot(V[0] - U[0], V[1] - U[1]);
+    for (let r = runs.length - 1; r >= 0; r--) {
+      const { i0, i1 } = runs[r];
+      const ia = Math.max(0, i0 - back), ib = Math.min(P.length - 1, i1 + back), A = P[ia], B = P[ib];
+      const mid = P[(i0 + i1) >> 1], nr0 = wetNr(mid[0], mid[1]); if (!nr0 || nr0.tx === undefined) continue;
+      const s = nr0.s, reach = Math.max(R, nr0.w * 4);
+      // the line as routed: its length A → B and its deck (the dry-bank rule build() uses)
+      let a = i0 - 1, b = i1 + 1;
+      while (a > 0 && i0 - a < 8 && gAt(P[a][0], P[a][1]) < s + 0.3) a--;
+      while (b < P.length - 1 && b - i1 < 8 && gAt(P[b][0], P[b][1]) < s + 0.3) b++;
+      a = Math.max(0, a); b = Math.min(P.length - 1, b);
+      let path = 0, span0 = 0;
+      for (let i = ia; i < ib; i++) { const l = len(P[i], P[i + 1]); path += l; if (i >= a && i < b) span0 += l; }
+      let best = { cost: path + span0 * K, pts: null };
+      const origG = Math.max(Math.abs(gAt(A[0], A[1]) - gAt(P[a][0], P[a][1])) / Math.max(1, len(A, P[a])), Math.abs(gAt(B[0], B[1]) - gAt(P[b][0], P[b][1])) / Math.max(1, len(B, P[b])));
+      const legOk = (U, V) => {
+        const L = len(U, V); if (L < 1) return true;
+        for (let t = 0; t <= L; t += 5) { const x = U[0] + (V[0] - U[0]) * t / L, z = U[1] + (V[1] - U[1]) * t / L, k = nodeOf(x, z); if (wetNr(x, z) || blocked[k] || wet[k]) return false; }
+        return Math.abs(gAt(V[0], V[1]) - gAt(U[0], U[1])) / L <= Math.max(Tt.hard, origG + 0.02);       // (no steeper than the class allows or the routed line already climbed)
+      };
+      const tryAt = (cx, cz, tx, tz, w, sv) => {
+        const nx = -tz, nz = tx, sa = Math.sign((A[0] - cx) * nx + (A[1] - cz) * nz) || 1;
+        if (Math.sign((B[0] - cx) * nx + (B[1] - cz) * nz) !== -sa) return;          // A and B on the two banks here
+        const bank = sg => { for (let d = w * 0.6; d < w * 4 + 80; d += 2.5) { const x = cx + nx * d * sg, z = cz + nz * d * sg; if (!wetNr(x, z) && gAt(x, z) >= sv + 0.3) return d + 1; } return null; };
+        const da = bank(sa); if (da === null) return; const db = bank(-sa); if (db === null) return;
+        const span = da + db; if (span * K >= best.cost) return;
+        const E1 = [cx + nx * da * sa, cz + nz * da * sa], E2 = [cx - nx * db * sa, cz - nz * db * sa];
+        const E1o = [E1[0] + nx * lead * sa, E1[1] + nz * lead * sa], E2o = [E2[0] - nx * lead * sa, E2[1] - nz * lead * sa];
+        const cost = len(A, E1o) + lead * 2 + span + len(E2o, B) + span * K;
+        if (cost >= best.cost) return;
+        if (!legOk(A, E1o) || !legOk(E2o, B) || !legOk(E1o, E1) || !legOk(E2, E2o)) return;
+        best = { cost, pts: [A, E1o, E1, E2, E2o, B] };
+      };
+      tryAt(nr0.cx, nr0.cz, nr0.tx, nr0.tz, nr0.w, s);
+      for (const dir of [1, -1]) {
+        let cx = nr0.cx, cz = nr0.cz, tx = nr0.tx, tz = nr0.tz;
+        for (let o = 15; o <= reach; o += 15) {
+          const q = water.near(cx + tx * 15 * dir, cz + tz * 15 * dir); if (!q || q.seg < 0 || !q.wet || q.tx === undefined) break;
+          cx = q.cx; cz = q.cz; tx = q.tx; tz = q.tz;
+          tryAt(cx, cz, tx, tz, q.w, q.s);
+        }
+      }
+      if (!best.pts) continue;
+      // the banks are points of the line, so build() lays the deck from bank to bank exactly (not to the next 10 m point)
+      const [, E1o, E1, E2, E2o] = best.pts, n = Math.max(1, Math.ceil(len(E1, E2) / step));
+      const deck = []; for (let k = 1; k < n; k++) deck.push([E1[0] + (E2[0] - E1[0]) * k / n, E1[1] + (E2[1] - E1[1]) * k / n]);
+      // (the bends where the legs leave the routed line are rounded too: two points further out are part of the curve)
+      const ja = Math.max(0, ia - 2), jb = Math.min(P.length - 1, ib + 2);
+      const seg = resample(chaikin([P[ja], A, E1o, E1], 2), step).concat(deck, resample(chaikin([E2, E2o, B, P[jb]], 2), step));
+      P = P.slice(0, ja).concat(seg, P.slice(jb + 1));
+    }
+    return P;
+  }
   /** A polyline of [x, z] → the road / trail record: crossings, profile, flags. */
   function build(id, tier, pl, kindOf) {
     const Tt = NET.tiers[tier], isTrail = Tt.rank <= 2, step = NET.step;
     let P = resample(pl, step);
     P = switchbacks(P, Tt);
+    P = squareCrossings(P, Tt, isTrail);
     const M = P.length;
     const ys = new Float64Array(M), flag = new Uint8Array(M), pin = new Float64Array(M).fill(NaN), ground = new Float64Array(M);
     const wetAt = new Array(M);

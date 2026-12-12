@@ -123,7 +123,8 @@ test('tuning: every entry is complete, and every number is read by the sim or th
     const readByTool = toolPrefixes.some(p => k.startsWith(`${p}.`));
     const readByKind = k.startsWith('stack.') && src.includes('`stack.${it.kind}`');
     const readByMachine = /^machine.[a-z]+.(seconds|fuelEvery)$/.test(k) && Object.hasOwn(data.recipes.machines, k.split('.')[1]) && src.includes('`machine.${kind}.' + k.split('.')[2] + '`');
-    assert.ok(src.includes(`'${k}'`) || page.includes(`'${k}'`) || readByTool || readByKind || readByMachine, `${k} is never read by js/sim or the page`);
+    const readByRoad = /^road\.[a-z]+\.(width|grade)$/.test(k) && Object.hasOwn(data.recipes.roads, k.split('.')[1]) && src.includes('`road.${s}.' + k.split('.')[2] + '`');
+    assert.ok(src.includes(`'${k}'`) || page.includes(`'${k}'`) || readByTool || readByKind || readByMachine || readByRoad, `${k} is never read by js/sim or the page`);
   }
   assert.throws(() => tune(data, 'no.such.key'));
   assert.equal(tune({ tuning: { a: 3 } }, 'a'), 3);   // the live object from shared/tune.js works too

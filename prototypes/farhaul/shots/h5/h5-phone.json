@@ -1,0 +1,291 @@
+{
+ "tag": "phone",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "a 300 m line over a rise near the Landing (dirt fits, paved too steep in it)",
+   "ok": true,
+   "detail": "{\"A\":[3992.2790417963797,4127.437947547918],\"u\":[0.70699211892404,-0.7072214248587892],\"rise\":10.1,\"steepAt\":90,\"grades\":[0.18,0.116,0.181]}"
+  },
+  {
+   "name": "the Roads group: Dirt, Gravel, Paved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "aiming at open ground: \"start a road here\"",
+   "ok": true,
+   "detail": "{\"kind\":\"road\",\"mode\":\"start\",\"ok\":true,\"reason\":\"\",\"okText\":\"Use: start a road here · cost a 10 m\",\"grade\":null,\"length\":null,\"row\":null,\"base\":null}"
+  },
+  {
+   "name": "Use sets the start (a post on the ground)",
+   "ok": true,
+   "detail": "{\"x\":4050.6439703183464,\"z\":4069.054088935937,\"what\":null}"
+  },
+  {
+   "name": "the pictured ghost (60 m on) fits too",
+   "ok": true,
+   "detail": "{\"kind\":\"road\",\"mode\":\"end\",\"ok\":true,\"reason\":\"\",\"okText\":\"60 m · steepest 18 % (18 % allowed)\",\"grade\":0.181,\"length\":60.00510728973051,\"row\":null,\"base\":null}"
+  },
+  {
+   "name": "the ghost fits: green, its length, steepest grade and cost",
+   "ok": true,
+   "detail": "{\"kind\":\"road\",\"mode\":\"end\",\"ok\":true,\"reason\":\"\",\"okText\":\"58 m · steepest 18 % (18 % allowed)\",\"grade\":0.181,\"length\":58.05350118640269,\"row\":null,\"base\":null}"
+  },
+  {
+   "name": "the card shows the cost (stone) and the grade",
+   "ok": true,
+   "detail": "Dirt road 7 Stone (150) 60 m · steepest 18 % (18 % allowed)"
+  },
+  {
+   "name": "the pictured paved ghost is red: too steep for paved",
+   "ok": true,
+   "detail": "{\"kind\":\"road\",\"mode\":\"end\",\"ok\":false,\"reason\":\"Too steep: 44 % here, 10 % allowed for paved. Add a bend or go round the rise.\",\"okText\":\"90 m · steepest 44 % (10 % allowed)\",\"grade\":0.438,\"length\":90.00059489032313,\"row\":null,\"base\":null}"
+  },
+  {
+   "name": "paved on the same rise: red, \"Too steep: N % here, 10 % allowed\"",
+   "ok": true,
+   "detail": "{\"kind\":\"road\",\"mode\":\"end\",\"ok\":false,\"reason\":\"Too steep: 15 % here, 10 % allowed for paved. Add a bend or go round the rise.\",\"okText\":\"6 m · steepest 14 % (10 % allowed)\",\"grade\":0.145,\"length\":6.151828996323479,\"row\":null,\"base\":null}"
+  },
+  {
+   "name": "Turn / Stop drops the start",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "three dirt segments laid, end to end (each starts where the last ended): ~300 m",
+   "ok": true,
+   "detail": "{\"segments\":3,\"metres\":300,\"stoneUsed\":30,\"results\":[{\"ok\":true,\"reason\":\"\",\"mode\":\"end\",\"done\":true,\"okText\":\"100 m · steepest 18 % (18 % allowed)\",\"cost\":{\"stone\":10}},{\"ok\":true,\"reason\":\"\",\"mode\":\"end\",\"done\":true,\"okText\":\"100 m · steepest 12 % (18 % allowed)\",\"cost\":{\"stone\":11}},{\"ok\":true,\"reason\":\"\",\"mode\":\"end\",\"done\":true,\"okText\":\"100 m · steepest 18 % (18 % allowed)\",\"cost\":{\"stone\":10}}]}"
+  },
+  {
+   "name": "they cost 1 stone per 10 m (30 stone)",
+   "ok": true,
+   "detail": "30"
+  },
+  {
+   "name": "the sim's roads are in Realm Kit's edits (the ground)",
+   "ok": true,
+   "detail": "{\"n\":3,\"kinds\":[\"dirt\",\"dirt\",\"dirt\"]}"
+  },
+  {
+   "name": "the walked ground is the road's profile (within 15 cm: the 2 m triangles) and never over 18 % (+1 %)",
+   "ok": true,
+   "detail": "{\"points\":118,\"worstOffProfileM\":0.101,\"steepestWalked\":0.186}"
+  },
+  {
+   "name": "walked the 300 m road end to end on foot, on the road all the way",
+   "ok": true,
+   "detail": "{\"maxOff\":0,\"maxDy\":0,\"reached\":297.5,\"samples\":131,\"shot\":true,\"seconds\":54.1}"
+  },
+  {
+   "name": "an open, gentle place for three side-by-side stretches",
+   "ok": true,
+   "detail": "[3947.914280691413,4483.057711572492]"
+  },
+  {
+   "name": "a dirt and a paved stretch laid",
+   "ok": true,
+   "detail": "[{\"ok\":true,\"reason\":\"\",\"mode\":\"end\",\"done\":true,\"okText\":\"60 m · steepest 8 % (18 % allowed)\",\"cost\":{\"stone\":6}},{\"ok\":true,\"reason\":\"\",\"mode\":\"end\",\"done\":true,\"okText\":\"60 m · steepest 6 % (10 % allowed)\",\"cost\":{\"asphalt\":18,\"gravel\":12}}]"
+  },
+  {
+   "name": "aiming at a dirt road with Gravel chosen upgrades it, paying the difference (24 gravel for 60 m)",
+   "ok": true,
+   "detail": "{\"rg0\":{\"ok\":true,\"reason\":\"\",\"mode\":\"end\",\"done\":true,\"okText\":\"60 m · steepest 14 % (18 % allowed)\",\"cost\":{\"stone\":6}},\"up\":{\"mode\":\"upgrade\",\"ok\":true,\"cost\":{\"gravel\":24},\"label\":\"Upgrade to gravel\",\"done\":true},\"gUsed\":24}"
+  },
+  {
+   "name": "surfaceAt reads dirt, gravel, paved across them",
+   "ok": true,
+   "detail": "dirt,gravel,paved"
+  },
+  {
+   "name": "Take up a road: 75 % back (6 stone paid, 4 back)",
+   "ok": true,
+   "detail": "{\"paid\":6,\"back\":4}"
+  },
+  {
+   "name": "a road into the Landing is refused: \"Town land…\"",
+   "ok": true,
+   "detail": "{\"ok\":false,\"reason\":\"Town land: roads can’t cross a town’s lots and fields. End it at a gate.\"}"
+  },
+  {
+   "name": "a road across water is refused: \"Water in the way…\"",
+   "ok": true,
+   "detail": "{\"ok\":false,\"reason\":\"Water in the way: a road can’t cross a river or a lake (bridges come later).\"}"
+  },
+  {
+   "name": "a slope near the Landing (0.7-1.3 m across a 4 m square)",
+   "ok": true,
+   "detail": "{\"x\":3940.118047052907,\"z\":4407.702053069514,\"lo\":421.88164405909066,\"hi\":422.623756996493}"
+  },
+  {
+   "name": "the foundation lays a pad: the ground (the one height) flat under it, no grass there (an edit)",
+   "ok": true,
+   "detail": "{\"pad\":\"g9\",\"refused\":null,\"floor\":423.382,\"under\":{\"rec\":{\"id\":\"g9\",\"kind\":\"pad\",\"x\":3940.12,\"z\":4407.7,\"w\":4.4,\"d\":4.4,\"yaw\":0,\"y\":421.88,\"meta\":{\"base\":\"b8\"}},\"pts\":[{\"h\":421.88,\"bare\":1,\"edit\":\"g9\"},{\"h\":421.88,\"bare\":1,\"edit\":\"g9\"},{\"h\":421.88,\"bare\":1,\"edit\":\"g9\"},{\"h\":421.88,\"bare\":1,\"edit\":\"g9\"},{\"h\":421.88,\"bare\":1,\"edit\":\"g9\"}]}}"
+  },
+  {
+   "name": "the full map is open over the roads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Save → reload → Continue: every road and pad back in the ground, the road on its profile",
+   "ok": true,
+   "detail": "{\"before\":6,\"after\":6,\"same\":true,\"midOff\":0}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "numbers": {
+  "route": {
+   "A": [
+    3992.2790417963797,
+    4127.437947547918
+   ],
+   "u": [
+    0.70699211892404,
+    -0.7072214248587892
+   ],
+   "rise": 10.1,
+   "steepAt": 90,
+   "grades": [
+    0.18,
+    0.116,
+    0.181
+   ]
+  },
+  "laid": {
+   "segments": 3,
+   "metres": 300,
+   "stoneUsed": 30,
+   "results": [
+    {
+     "ok": true,
+     "reason": "",
+     "mode": "end",
+     "done": true,
+     "okText": "100 m · steepest 18 % (18 % allowed)",
+     "cost": {
+      "stone": 10
+     }
+    },
+    {
+     "ok": true,
+     "reason": "",
+     "mode": "end",
+     "done": true,
+     "okText": "100 m · steepest 12 % (18 % allowed)",
+     "cost": {
+      "stone": 11
+     }
+    },
+    {
+     "ok": true,
+     "reason": "",
+     "mode": "end",
+     "done": true,
+     "okText": "100 m · steepest 18 % (18 % allowed)",
+     "cost": {
+      "stone": 10
+     }
+    }
+   ]
+  },
+  "profile": {
+   "points": 118,
+   "worstOffProfileM": 0.101,
+   "steepestWalked": 0.186
+  },
+  "walk": {
+   "maxOff": 0,
+   "maxDy": 0,
+   "reached": 297.5,
+   "samples": 131,
+   "shot": true,
+   "seconds": 54.1
+  },
+  "upgrade": {
+   "aim": {
+    "mode": "upgrade",
+    "ok": true,
+    "cost": {
+     "gravel": 24
+    },
+    "label": "Upgrade to gravel",
+    "done": true
+   },
+   "gravelPaid": 24
+  },
+  "refusals": {
+   "town": {
+    "ok": false,
+    "reason": "Town land: roads can’t cross a town’s lots and fields. End it at a gate."
+   },
+   "water": {
+    "ok": false,
+    "reason": "Water in the way: a road can’t cross a river or a lake (bridges come later)."
+   }
+  },
+  "foundation": {
+   "pad": "g9",
+   "refused": null,
+   "floor": 423.382,
+   "under": {
+    "rec": {
+     "id": "g9",
+     "kind": "pad",
+     "x": 3940.12,
+     "z": 4407.7,
+     "w": 4.4,
+     "d": 4.4,
+     "yaw": 0,
+     "y": 421.88,
+     "meta": {
+      "base": "b8"
+     }
+    },
+    "pts": [
+     {
+      "h": 421.88,
+      "bare": 1,
+      "edit": "g9"
+     },
+     {
+      "h": 421.88,
+      "bare": 1,
+      "edit": "g9"
+     },
+     {
+      "h": 421.88,
+      "bare": 1,
+      "edit": "g9"
+     },
+     {
+      "h": 421.88,
+      "bare": 1,
+      "edit": "g9"
+     },
+     {
+      "h": 421.88,
+      "bare": 1,
+      "edit": "g9"
+     }
+    ]
+   }
+  },
+  "reload": {
+   "before": 6,
+   "after": 6,
+   "same": true,
+   "midOff": 0
+  }
+ },
+ "errors": []
+}

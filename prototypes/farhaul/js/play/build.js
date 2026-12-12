@@ -19,6 +19,7 @@ import { FIXTURES } from '../../../../buildkit/js/fixtures.js';
 import { count } from '../sim/bag.js';
 import { displayName } from '../sim/items.js';
 import { reasonText } from '../sim/text.js';
+import { createRoadTool } from './roads.js';
 
 const REACH = 34;              // the crosshair's reach from the camera (the sim's build.reach is from the settler)
 const PATCH_HALF = 16;         // the height patch sent with a placement: 33 × 33 heights, 1 m apart
@@ -31,7 +32,10 @@ export const MENU = [
   { id: 'roof', label: 'Roof', items: ['roof-flat', 'roof-slope', 'roof-corner'] },
   { id: 'yard', label: 'Yard', items: ['fence', 'gate', 'light', 'pillar'] },
   { id: 'things', label: 'Things', items: ['workbench', 'crate', 'bed', 'sawmill', 'kiln', 'smelter'], things: true },
+  // H5: roads (js/play/roads.js): Use at a start, then at an end; with your road under the crosshair, a better surface upgrades it
+  { id: 'roads', label: 'Roads', items: ['road-dirt', 'road-gravel', 'road-paved'], roads: true },
 ];
+const ROAD_REACH = 150;        // the crosshair reaches this far with a road chosen (a segment is up to 120 m)
 const TIER = 'timber';
 
 export async function createBuilder({ THREE, world, link, data, tune, toast, statics = () => [] }) {
@@ -46,6 +50,9 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
   const sel = { group: 'foundation', item: 'foundation-low', turn: 0 };
   let aim = null;                   // { kind: 'piece' | 'thing', ok, reason, cost, … } — what Use would do now
   const coarse = world.coarse;
+  const roads = createRoadTool({ THREE, world, link, data, tune, toast });
+  const roadSurface = () => sel.item.replace(/^road-/, '');
+  const onRoads = () => MENU.find(g => g.id === sel.group)?.roads;
 
   // ------------------------------------------------------------------ drawing what the sim holds
   function sync(view) {
@@ -124,7 +131,7 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
     return { t: t0, n: new THREE.Vector3(ln[0] * C + ln[2] * S, ln[1], -ln[0] * S + ln[2] * C) };
   }
   /** The first thing the crosshair meets: a piece (with its base), a placed thing, or the ground. */
-  function rayHit() {
+  function rayHit(reach = REACH) {
     ray.setFromCamera(centre, world.camera);
     const o = ray.ray.origin, d = ray.ray.direction;
     let best = null;
@@ -144,7 +151,7 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
       if (h && (!best || h.t < best.t)) best = { t: h.t, normal: h.n, thing: f, piece: false };
     }
     let prev = 0;
-    for (let t = 0.5; t <= Math.min(REACH, best ? best.t : REACH); t += 0.5) {
+    for (let t = 0.5; t <= Math.min(reach, best ? best.t : reach); t += t < 40 ? 0.5 : 1.5) {
       const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
       if (y <= R.groundAt(x, z)) {
         let a = prev, b = t; for (let k = 0; k < 12; k++) { const m = (a + b) / 2; if (o.y + d.y * m <= R.groundAt(o.x + d.x * m, o.z + d.z * m)) b = m; else a = m; }
@@ -242,6 +249,7 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
   async function place() {
     const A = aim;
     if (!A) return false;
+    if (A.kind === 'road') return roads.use();
     if (!A.ok) { toast(A.reason, 'warn'); return false; }
     await link.send('move', { at: [W.x, W.y, W.z] });
     let ev;
@@ -254,6 +262,7 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
     return true;
   }
   async function remove() {
+    if (onRoads()) return roads.remove(rayHit(ROAD_REACH));
     const hit = rayHit();
     if (!hit || (!hit.piece && !hit.thing)) { toast('Aim at a piece or a placed thing to take it down.', 'warn'); return false; }
     await link.send('move', { at: [W.x, W.y, W.z] });
@@ -278,14 +287,17 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
   const allItems = MENU.flatMap(g => g.items.map(id => ({ group: g.id, id })));
   function step(dir) {
     const k = allItems.findIndex(x => x.id === sel.item), n = allItems[(k + dir + allItems.length) % allItems.length];
+    if (n.group !== sel.group) roads.cancel();
     sel.group = n.group; sel.item = n.id; sel.turn = 0;
   }
-  function pick(id) { const n = allItems.find(x => x.id === id); if (n) { sel.group = n.group; sel.item = n.id; sel.turn = 0; } }
+  function pick(id) { const n = allItems.find(x => x.id === id); if (n) { if (n.group !== sel.group) roads.cancel(); sel.group = n.group; sel.item = n.id; sel.turn = 0; } }
 
   function update(dt, on) {
     for (const e of bases.values()) e.view.update(world.camera);
     active = on;
-    if (!on) { aim = null; ghost.hide(); return; }
+    if (!on) { aim = null; ghost.hide(); roads.hide(); return; }
+    if (onRoads()) { ghost.hide(); aim = roads.aimAt(rayHit(ROAD_REACH), roadSurface()); return; }
+    roads.hide();
     const hit = rayHit();
     if (!hit) { aim = null; ghost.hide(); return; }
     const isThing = MENU.find(g => g.id === sel.group)?.things;
@@ -308,7 +320,8 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
 
   return {
     sync, update, place, remove, step, pick, thingAt, patchAt, rayHit,
-    turn() { sel.turn = (sel.turn + 1) % 4; },
+    turn() { if (onRoads()) { roads.cancel(); return; } sel.turn = (sel.turn + 1) % 4; },
+    roads,
     get aim() { return aim; }, get active() { return active; }, get selection() { return { ...sel }; },
     get bases() { return bases; }, get fixtures() { return fixtures; }, look,
     costLine(cost) { return Object.entries(cost || {}).map(([g, n]) => `${n} ${displayName(data, g, n)}`).join(' · '); },

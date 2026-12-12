@@ -130,7 +130,45 @@ export function build(state, data, p, cmd, now, ground) {
   pay(p, r.cost);
   const n = r.row;
   state.bases[id].rows.push([n[0], n[1], n[2], n[3], PIECE_CODES.indexOf(n[4]), TIER_CODES.indexOf(n[5]), now]);
-  return { events: [{ type: 'built', player: p.id, base: id, row: n.slice(), cost: r.cost, fresh }] };
+  const events = [{ type: 'built', player: p.id, base: id, row: n.slice(), cost: r.cost, fresh }];
+  // H5: a foundation flattens the ground under it (a Realm Kit pad: no grass or bushes through the floor)
+  if (d.foundation) { const pad = layPad(state, data, base, id, n); if (pad) events.push({ type: 'padLaid', base: id, pad: pad.id }); }
+  return { events };
+}
+
+// ------------------------------------------------------------------ H5: foundations flatten pads
+// A foundation lays a Realm Kit pad (realmkit/js/groundedits.js) a little bigger than its 4 m square, at the lowest
+// ground under it (never below the foundation's own bottom): the ground inside is flat under the floor, so grass and
+// bushes no longer poke through it, and the uphill side is cut back at 1 : 1.5. Kept in state.edits with the roads
+// (js/sim/roads.js editList); taken away with the foundation. The cut is at most the foundation's depth (≤ 4.5 m, inside
+// Realm Kit's 6 m), checked here all the same.
+export const PAD_SIZE = 4.4;
+export function padFor(base, data, row) {
+  const d = data.pieces.pieces[row[4]], pl = base.place(row), top = base.at[1] + pl.y;
+  const g = base.groundUnderCell(row[0], row[1]);
+  if (!Number.isFinite(g.min)) return null;
+  const y = Math.max(g.min, top - d.depth);
+  if (top - y > 6 + 1e-6 || g.max - y > 6 + 1e-6) return null;
+  const c = base.toWorld(pl.x, pl.y, pl.z);
+  const r2 = v => Math.round(v * 100) / 100;
+  return { x: r2(c[0]), z: r2(c[2]), w: PAD_SIZE, d: PAD_SIZE, yaw: Math.round(base.yaw * 1e4) / 1e4, y: r2(y) };
+}
+function layPad(state, data, base, baseId, row) {
+  const pad = padFor(base, data, row); if (!pad) return null;
+  const id = nextId(state, 'g');
+  state.edits ||= {};
+  state.edits[id] = { id, kind: 'pad', base: baseId, cell: [row[0], row[1], row[2]], ...pad };
+  return state.edits[id];
+}
+/** Remove a base's pads (one foundation's cell, or 'all') → their ids. */
+function dropPads(state, baseId, cell) {
+  if (!cell || !state.edits) return [];
+  const out = [];
+  for (const e of Object.values(state.edits)) {
+    if (e.kind !== 'pad' || e.base !== baseId) continue;
+    if (cell === 'all' || (e.cell[0] === cell[0] && e.cell[1] === cell[1] && e.cell[2] === cell[2])) { delete state.edits[e.id]; out.push(e.id); }
+  }
+  return out;
 }
 
 /** Does a placed thing stand inside the square a floor-layer piece would fill (or block a wall's line)? */
@@ -177,10 +215,12 @@ export function unbuild(state, data, p, cmd, now, ground) {
   const pc = PIECE_CODES.indexOf(row[4]), k = rows.findIndex(r => sameRow(r, [row[0], row[1], row[2], row[3], pc]));
   const placedAt = k >= 0 ? (rows[k][6] ?? -Infinity) : -Infinity;
   if (k >= 0) rows.splice(k, 1);
+  const gone = dropPads(state, id, d.foundation ? [row[0], row[1], row[2]] : null);
   const cost = { ...(data.pieces.pieces[row[4]].cost?.[row[5]] || {}) };
   const refund = refundOf(data, cost, placedAt, now);
   const events = [{ type: 'unbuilt', player: p.id, base: id, row, refund }];
-  if (!rows.length) { delete state.bases[id]; kits.delete(id); events.push({ type: 'baseGone', base: id }); }
+  for (const pid of gone) events.push({ type: 'padGone', base: id, pad: pid });
+  if (!rows.length) { delete state.bases[id]; kits.delete(id); for (const pid of dropPads(state, id, 'all')) events.push({ type: 'padGone', base: id, pad: pid }); events.push({ type: 'baseGone', base: id }); }
   events.push(...giveBack(state, data, p, refund));
   return { events };
 }

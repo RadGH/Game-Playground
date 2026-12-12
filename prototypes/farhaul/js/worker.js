@@ -12,7 +12,7 @@
 //   { op: 'save', id, savedAt }                         { op: 'saved', id, text, describe }
 //
 // `view` is what the page draws from: this player, the goods on the ground, the rock piles touched so far, the sacks,
-// the clock and the world settings; the bases (only when they changed: js/simlink.js keeps the last), the placed things,
+// the clock and the world settings; the bases and the edits (roads, pads: H5) only when they changed (js/simlink.js keeps the last), the placed things,
 // storage and the towns (H3). Small (a bag of 20 slots and a few drops), so it goes with every reply.
 import { createSim } from './sim/sim.js';
 import { exportSave, importSave, SaveError } from './sim/save.js';
@@ -33,13 +33,18 @@ async function loadData(tuning) {
 }
 
 let basesSent = null;      // the bases go with a reply only when they changed (a big base is ~30 kB of rows)
+let editsSent = null;      // H5: the roads and pads likewise (~450 bytes a road)
 function view() {
   const p = state.players[ME];
   const bj = JSON.stringify(state.bases);
   const bases = bj === basesSent ? undefined : JSON.parse(bj);
   basesSent = bj;
+  const ej = JSON.stringify(state.edits || {});
+  const edits = ej === editsSent ? undefined : JSON.parse(ej);
+  editsSent = ej;
   return {
     bases,
+    edits,
     fixtures: structuredClone(state.fixtures),
     containers: structuredClone(state.containers),
     towns: structuredClone(state.towns),
@@ -65,12 +70,12 @@ self.onmessage = async ev => {
   try {
     if (m.op === 'new') {
       await loadData(m.tuning);
-      basesSent = null;
+      basesSent = null; editsSent = null;
       state = sim.newWorld({ ...m.opts, realmSize: REALM_SIZE, player: ME });
       self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
     } else if (m.op === 'load') {
       await loadData(m.tuning);
-      basesSent = null;
+      basesSent = null; editsSent = null;
       try { state = importSave(data, m.text); }
       catch (e) {
         if (e instanceof SaveError) { self.postMessage({ op: 'error', code: e.code, message: e.message }); return; }

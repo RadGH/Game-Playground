@@ -20,7 +20,7 @@ import { tune } from './tuning.js';
 export const SAVE_FORMAT = 'farhaul-save';
 export const SAVE_VERSION = 1;
 
-export const SAVED_KEYS = ['world', 'online', 'debug', 'clock', 'rng', 'nextId', 'players', 'trees', 'felled', 'piles', 'drops', 'sacks', 'containers', 'bases', 'fixtures', 'towns'];
+export const SAVED_KEYS = ['world', 'online', 'debug', 'clock', 'rng', 'nextId', 'players', 'trees', 'felled', 'piles', 'drops', 'sacks', 'containers', 'bases', 'fixtures', 'towns', 'edits'];
 export const PLAYER_KEYS = ['id', 'name', 'at', 'health', 'bag', 'belt', 'held', 'outfit', 'weapons', 'chips', 'level', 'xp', 'points', 'blueprints', 'pins', 'bed', 'dead', 'respawnAt', 'returning', 'homeReadyAt', 'nextSwingAt', 'crafting'];
 
 export const MIGRATIONS = {};

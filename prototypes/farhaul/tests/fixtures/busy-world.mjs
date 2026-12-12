@@ -39,6 +39,8 @@ export function busyWorld() {
   run.do('grant', { item: 'log', n: 5 });
   run.do('craft', { bench: Object.values(run.state.fixtures).find(f => f.kind === 'workbench').id, recipe: 'planks', n: 3 });
   run.state.towns.landing.given = { log: 12 };
+  // H5: a road (the foundation above laid a pad: both are state.edits)
+  run.do('road', { surface: 'dirt', pts: [20, 30, 1, 40, 30, 1, 60, 30, 1] });
   run.do('returnHome');                                                 // and one in progress again
   const p = run.state.players.p1;
   p.chips.push('backpack_frame'); p.level = 4; p.xp = 350; p.points = 3; p.blueprints.push('bicycle'); p.pins.push({ at: [100, 0, 100], shape: 'star', color: 2, label: 'Iron' });

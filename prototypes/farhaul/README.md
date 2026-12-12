@@ -1,10 +1,10 @@
 # Farhaul
 
-**Status:** H3 (2026-12-12) — the vertical slice: on foot, plus a base. The Builder (Build Kit pieces, timber) with a piece menu and a ghost, placed things (workbench, crate, bed, sawmill, charcoal kiln, smelter), yards that run, wake at your bed, Return home to it (☰, H, hold Back, the map's Go home), the Landing's town board with its first ask. 83 node tests pass (incl. the canyon test on 3 realms); the H3 browser check passes on desktop and phone (25/25 each, 0 console errors). H3 is not published yet (H0–H2 are live).
+**Status:** H5 (2026-12-12) — roads: the Builder's Roads group lays dirt, gravel and paved roads start to end (≤ 120 m a segment) that level the ground (Realm Kit's edits layer), with a ghost that shows the grade and cost or the reason in words; upgrade in place (pay the difference), take up (75 % back); no roads over water or through a town; foundations level a pad under themselves; roads painted with clean edges and on the map; saved in the sim save. 89 node tests pass; the H5 browser check passes on desktop and phone (28/28 each, 0 console errors). H3–H5 are not published yet (H0–H2 are live). H3 (base, bed, crafting) below.
 **Play:** `http://localhost:8401/prototypes/farhaul/` (dev, this PC; LAN `http://192.168.1.111:8401/prototypes/farhaul/`). Live (unlisted): `https://games.radgh.com/playground/prototypes/farhaul/`.
 **H0 (2026-12-11):** the world is 8 km (Realm Kit small realms): the Landing is Realm Kit's start town within 300 m of the middle and you start at its gate; provinces in rings (home to 1.5 km, middle to 3 km, outer past 3 km), the Crystal Fields and Glowroot Wilds only past 3 km, two villages in the middle ring, an outpost in the outer ring; an H1 world (32 km) continues and wakes at the Landing with everything it owned. Browser checks `tools/h0-check.mjs` pass on desktop and phone (0 console errors), shots in `shots/h0/`.
-**Next:** H4 (Realm Kit's edit layer: foundations flatten the ground, grass and bushes cleared under a base), then H5 roads, per `agent/haulroad-checklist.md`.
-**Parked:** everything after H3 in `agent/haulroad-checklist.md` (bases, vehicles, roads, towns, routes, creatures, co-op).
+**Next:** H6 (Drive Kit: the fleet — bicycle, motorbike, box truck, surface grip read from `realm.edits.surfaceAt`), then H8 vehicles in the game, per `agent/haulroad-checklist.md`.
+**Parked:** everything after H5 in `agent/haulroad-checklist.md` (vehicles, towns, routes, creatures, co-op).
 
 A frontier hauling game on Realm Kit + Drive Kit: start on foot with an axe and a pick, build a base, refine goods, grow
 towns, lay roads and run trade routes between outposts, alone or in co-op. Design: `docs/haulroad.md` (the working name
@@ -130,9 +130,30 @@ Browser: `node prototypes/farhaul/tools/h3-check.mjs [--phone]` — 25 checks (t
 
 H3 guesses (lead can overrule): workbench 10 logs + 6 stone; **planks by hand** at the workbench (1 log → 2 planks, 2 s; timber pieces and the sawmill both need planks, so something has to make the first ones); crate 10 planks; bed 8 planks + 2 logs (the design's 2 hide wait for hunting, H17); sawmill 20 planks + 10 stone + 4 iron ore; kiln 30 stone + 6 planks; smelter 40 stone + 10 planks; machines and steel tools are not locked behind the Camp tier yet (H10, when towns grow); only timber pieces in the menu (stone and alloy open with later tiers); placing a bed makes it yours; you wake 1.1 m beside your bed.
 
+## H5: roads (2026-12-12)
+
+The owner's pitch: "You can build (or destroy) roads by placing segments which smooths the terrain automatically."
+
+| File | What it does |
+|---|---|
+| `js/sim/roads.js` | The sim's roads: `road` (lay a segment), `unroad` (take it up: `road.refund` 75 % of everything paid, rounded down), `upgradeRoad` (the same line in a better surface, wider, the new grade checked, paying the difference good by good). `checkRoad` — length (`road.minLength` 6 … `road.maxLength` 120 m), the steepest grade per surface (dirt 18 %, gravel 14 %, paved 10 %), cut / fill ≤ 6 m, no water (bridges are H15), no town land, nothing you built in the way, reach (`road.reach` 60 m) — each refusal in its own words. Every road and every foundation pad is an entry of `state.edits`; `editList` turns them into Realm Kit records (the list a co-op server will send). |
+| `js/sim/build.js` | Foundations lay a pad (Realm Kit's edits layer) 4.4 m square at the lowest ground under them (never below their own bottom): flat under the floor, no grass or bushes through it; the pad goes with the foundation. |
+| `js/roadground.js` | The ground a road is checked on, from the realm: town land (each town's House Kit plan; Realm Kit has no fields outside towns), water, heights; the probe the page sends with a road command (values at the sim's own sample points, so the worker's sim checks the same line); Realm Kit's gates and road stretches for snapping. |
+| `js/play/roads.js` | The road tool (the Builder's Roads group): Use at a start, then at an end; Realm Kit's `planRoad` grades the line for the chosen surface; the ghost strip (green, red where a stretch is too steep, drawn over the grass) with posts at the ends; the card: length, steepest grade against the limit, cost (or the reason). A finished road's end is the next one's start; Turn (T / Stop) ends it. Ends snap to your road ends, generated roads and town gates (`road.snap` 6 m, gates 9 m). With no start, aiming at your road with a better surface chosen upgrades it; Take down (X / Take up) removes the road under the crosshair. `roads.pin` holds the end for tests and pictures. |
+| `js/world.js` `syncEdits` | The sim's edits into `realm.edits` — only what changed, in the sim's order; a save's edits are laid before the ground is built (`createWorld({ groundEdits })`). |
+| `data/recipes.json` `roads`, `data/tuning.json` `road.*` | Surfaces (goods per 10 m: dirt 1 stone, gravel 4 gravel, paved 3 asphalt + 2 gravel; rank; the tier that opens them, shown, enforced from H10); widths (4 / 6 / 7 m) and grades. |
+
+Realm Kit (kit commit a6532c8d5): player roads painted per pixel by surface with a clean edge, `realm.edits.surfaceAt` (Drive Kit's grip in H6), map colours by surface.
+
+Browser: `node prototypes/farhaul/tools/h5-check.mjs [--phone]` — 28 checks: the Roads group, a start by the crosshair (Use), the ghost green with length / grade / cost, paved on the same rise red "Too steep: N % here, 10 % allowed", Stop drops the start, **300 m of dirt road in three segments over a 10 m rise** (30 stone) in Realm Kit's ground, the walked ground on the road's profile (within 10 cm: the ground's 2 m triangles) and never over 18.6 %, **walked end to end on foot** (298 of 300 m in 54 s, on the line), a dirt, a gravel (an upgrade of dirt: 24 gravel for 60 m) and a paved stretch side by side (`surfaceAt` reads each), taking a road up (6 stone paid, 4 back), refusals through the Landing and across water with their words, a foundation on a slope with its pad (flat to 2 cm, no grass), the map, Save → reload → Continue with every road and pad back (identical list, the road on its profile), no sideways scroll, 0 console errors. Shots `shots/h5/`.
+
+H5 guesses (lead can overrule): roads are not locked behind town tiers yet (H10); gravel and asphalt are not made anywhere yet (crusher / refinery: H12–H14), tested with the debug grant; a road can't be laid shorter than 6 m; reach 60 m from the road; anyone in a world may take up or upgrade any road (co-op rules wait for H19); an upgrade keeps the road's profile (a dirt road steeper than gravel allows can't become gravel: lay a gentler one); a foundation pad sits at the lowest ground under the square (the uphill side is cut back, so a placed thing right beside a foundation's uphill edge could be left standing on the old height — not seen in the checks); the ghost strip is drawn over everything (grass, bushes and hills) so it can always be seen.
+
+Not done in H5: upgrading Realm Kit's own generated roads (they are drawn from the network, not the edits layer: a later kit round); bridges (H15); the jeep can't be driven in the game yet (vehicles are H8) — it was driven on a painted gravel road on Realm Kit's review page instead (`realmkit/tools/h5-shots.mjs`: 86 of 100 m at 77 km/h, `surfaceAt` 'gravel' under it the whole way).
+
 ## Tests
 
-`node --test "tests/*.test.mjs"` from this folder (or `npm test`; also in the root `npm run test:unit`) — 83 tests (H3: `tests/h3.test.mjs` building, placed things, the workbench, yards, rates, beds, Return; `tests/canyon.test.mjs` the deepest canyon of 3 realms → Return home and a fall both land at the Landing or the bed): items and stack sizes, bag operations and
+`node --test "tests/*.test.mjs"` from this folder (or `npm test`; also in the root `npm run test:unit`) — 89 tests (H5: `tests/h5.test.mjs` grades per surface never exceeded on the real realm and in the laid ground, refunds, an upgrade costs the difference, every refusal says why, no road across a town or water — with the realm and with the page's probe —, a foundation pad round-trips through the save and into Realm Kit; H3: `tests/h3.test.mjs` building, placed things, the workbench, yards, rates, beds, Return; `tests/canyon.test.mjs` the deepest canyon of 3 realms → Return home and a fall both land at the Landing or the bed): items and stack sizes, bag operations and
 their edge cases, the belt, full-bag overflow, felling yields, piles and regrowth, death with the setting off and on
 (solo and online sacks), waking, the Return wind-up / cancel / cooldown, a save round trip of every field (a "busy world"
 fixture with every field away from its fresh value), the first real save (`tests/fixtures/save-v1.json`, never
@@ -141,6 +162,7 @@ input, every refusal having words, every tuning number having a reader (in the s
 
 ## History
 
+- **H5 (2026-12-12, Claude helper)** — roads: the sim's road / unroad / upgradeRoad with the page's probe, state.edits, foundation pads; the road tool and ghost; Realm Kit painted surfaces (kit commit); browser check desktop + phone 28/28.
 - **H3 (2026-12-12, Claude helper)** — base, bed, crafting: the sim's build / yard rules, the builder tool, placed things, the town board, Return to the bed; Build Kit placed things (kit hook); browser check desktop + phone 25/25.
 
 - **H1b part 2 (2026-12-11, Claude helper)** — the first browser runs, desktop and phone: the 10 checks pass (fixes listed under "H1b: the browser checks"); Realm Kit R8 hooks (createRealmView, walker speeds, the map without travel) and the game moved onto them; shots in `shots/h1/`.

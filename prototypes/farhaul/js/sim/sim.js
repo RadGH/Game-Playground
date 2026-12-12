@@ -31,6 +31,10 @@
 //   unbuild      { base, row, patch? }                take a piece down: 100 % back within 60 s, 75 % after
 //   place        { kind, at, yaw, patch? }            a workbench, crate, bed or yard machine (data/recipes.json fixtures)
 //   unplace      { fixture }                          take it away (a crate must be empty; a machine gives back what it held)
+//   road         { surface, pts, probe? }             H5: lay a road segment (pts = Realm Kit planRoad's profile [x, z, y, …];
+//                                                     probe = the ground at roadSamples, from the page) — roads.js
+//   unroad       { road }                             take it up (road.refund of what it cost back)
+//   upgradeRoad  { road, surface, probe? }            the same line in a better surface (pay the difference)
 //   craft        { bench, recipe, n? }                make n of a workbench recipe, one after another (yard.js)
 //   craftStop    {}                                   stop; the batch in hand comes back
 //   openSack     { sack }                             take your sack's goods back
@@ -47,6 +51,7 @@ import { flatDist, validAt, giveItem, scatterDrops, takeAll } from './drops.js';
 import { chop, mine, regrowPiles } from './gather.js';
 import { die, hurt, startReturn, cancelReturn, moveTo, advanceLife } from './life.js';
 import { build, unbuild, place, unplace, patchGround, bedWake } from './build.js';
+import { layRoad, removeRoad, upgradeRoad } from './roads.js';
 import { advanceYards, startCraft, stopCraft, advanceCraft } from './yard.js';
 
 const BELT = ['axe', 'pick', 'scanner', 'builder', 'repair'];
@@ -175,6 +180,9 @@ export function createSim(data, { ground = null } = {}) {
     unbuild: (state, cmd, p, now) => unbuild(state, data, p, cmd, now, groundFor(cmd)),
     place: (state, cmd, p, now) => place(state, data, p, cmd, now, groundFor(cmd)),
     unplace: (state, cmd, p, now) => unplace(state, data, p, cmd, now),
+    road: (state, cmd, p, now) => layRoad(state, data, p, cmd, now, ground),
+    unroad: (state, cmd, p, now) => removeRoad(state, data, p, cmd, now),
+    upgradeRoad: (state, cmd, p, now) => upgradeRoad(state, data, p, cmd, now, ground),
     craft: (state, cmd, p, now) => startCraft(state, data, p, cmd, now),
     craftStop(state, cmd, p) {
       if (!p.crafting) return { refused: 'notCrafting' };

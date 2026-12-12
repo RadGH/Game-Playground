@@ -26,6 +26,8 @@ export function createSimLink({ onEvents = () => {} } = {}) {
     if (m.op === 'events') {
       if (m.view.bases === undefined) m.view.bases = view?.bases || {};   // the worker sends the bases only when they change
       else m.view.basesChanged = true;
+      if (m.view.edits === undefined) m.view.edits = view?.edits || {};   // and the roads and pads (H5)
+      else m.view.editsChanged = true;
       view = m.view;
       onEvents(m.events, view);
       const w = waiting.get(m.seq); if (w) { waiting.delete(m.seq); w(m.events); }

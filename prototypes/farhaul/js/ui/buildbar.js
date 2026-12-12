@@ -15,8 +15,9 @@ export function createBuildBar(app, builder) {
   const hud = () => document.getElementById('hud');
   let el = null, shown = false, lastSel = '', lastCard = '';
   const kbd = id => { const h = app.hint(id); return h ? `<kbd>${esc(h)}</kbd>` : ''; };
-  const nameOf = id => app.data.pieces.pieces[id]?.label || app.data.recipes.fixtures[id]?.name || id;
-  const SHORT = { 'foundation-low': 'Foundation 0.5 m', 'foundation-mid': 'Foundation 1.5 m', 'foundation-tall': 'Foundation 3 m', 'wall-door': 'Doorway', 'wall-window': 'Window', 'wall-half': 'Half wall', 'wall-wide': 'Wide door', 'roof-flat': 'Flat roof', 'roof-slope': 'Sloped roof', 'roof-corner': 'Roof corner', kiln: 'Kiln' };
+  const nameOf = id => app.data.pieces.pieces[id]?.label || app.data.recipes.fixtures[id]?.name || app.data.recipes.roads?.[id.replace(/^road-/, '')]?.name || id;
+  const roadsOn = () => MENU.find(x => x.id === builder.selection.group)?.roads;
+  const SHORT = { 'foundation-low': 'Foundation 0.5 m', 'foundation-mid': 'Foundation 1.5 m', 'foundation-tall': 'Foundation 3 m', 'wall-door': 'Doorway', 'wall-window': 'Window', 'wall-half': 'Half wall', 'wall-wide': 'Wide door', 'roof-flat': 'Flat roof', 'roof-slope': 'Sloped roof', 'roof-corner': 'Roof corner', kiln: 'Kiln', 'road-dirt': 'Dirt', 'road-gravel': 'Gravel', 'road-paved': 'Paved' };
 
   function build() {
     el = document.createElement('section');
@@ -40,7 +41,8 @@ export function createBuildBar(app, builder) {
       <div class="fa-bb-groups" role="tablist">${MENU.map(x => `<button type="button" role="tab" class="fa-bb-g ${x.id === s.group ? 'on' : ''}" aria-selected="${x.id === s.group}" data-group="${x.id}">${esc(x.label)}</button>`).join('')}</div>
       <div class="fa-bb-items">${g.items.map(id => `<button type="button" class="fa-bb-i ${id === s.item ? 'on' : ''}" data-item="${esc(id)}">${esc(SHORT[id] || nameOf(id))}</button>`).join('')}</div>
       <div class="fa-bb-card"><b></b><span class="fa-bb-cost"></span><span class="fa-bb-why"></span></div>
-      ${app.input.device === 'touch' ? '<div class="fa-bb-acts"><button type="button" class="fa-bb-a" data-act="remove">Take down</button><button type="button" class="fa-bb-a" data-act="turn">Turn</button></div>'
+      ${app.input.device === 'touch' ? `<div class="fa-bb-acts"><button type="button" class="fa-bb-a" data-act="remove">${roadsOn() ? 'Take up' : 'Take down'}</button><button type="button" class="fa-bb-a" data-act="turn">${roadsOn() ? 'Stop' : 'Turn'}</button></div>`
+        : roadsOn() ? `<div class="fa-bb-keys">${kbd('use')} start / end · ${kbd('buildRemove')} take up a road · ${kbd('buildTurn')} stop · ${kbd('buildPrev')}${kbd('buildNext')} surface</div>`
         : `<div class="fa-bb-keys">${kbd('use')} place · ${kbd('buildRemove')} take down · ${kbd('buildTurn')} turn · ${kbd('buildPrev')}${kbd('buildNext')} piece</div>`}`;
     lastCard = '';
     update();
@@ -50,13 +52,13 @@ export function createBuildBar(app, builder) {
     const s = builder.selection;
     if (s.item + s.group !== lastSel) { draw(); return; }
     const A = builder.aim, me = app.link.view?.me;
-    const cost = A?.cost || (app.data.recipes.fixtures[s.item]?.cost) || app.data.pieces.pieces[s.item]?.cost?.timber || {};
+    const cost = A?.cost || (app.data.recipes.fixtures[s.item]?.cost) || app.data.pieces.pieces[s.item]?.cost?.timber || app.data.recipes.roads?.[s.item.replace(/^road-/, '')]?.per10 || {};
     const costHtml = Object.entries(cost).map(([g, n]) => { const h = count(me?.bag || [], g); return `<span class="${h < n ? 'short' : ''}">${fmt(n)} ${esc(displayName(app.data, g, n))} <i>(${fmt(h)})</i></span>`; }).join(' · ');
-    const why = !A ? 'Aim at the ground or your base' : A.ok ? 'Fits' : A.reason;
+    const why = !A ? (roadsOn() ? 'Aim at the ground where the road starts' : 'Aim at the ground or your base') : A.ok ? (A.okText || 'Fits') : (A.info ? `${A.reason} (${A.info})` : A.reason);
     const sig = s.item + costHtml + why + (A?.ok ? 1 : 0);
     if (sig === lastCard) return;
     lastCard = sig;
-    el.querySelector('.fa-bb-card b').textContent = nameOf(s.item);
+    el.querySelector('.fa-bb-card b').textContent = A?.label || nameOf(s.item);
     el.querySelector('.fa-bb-cost').innerHTML = costHtml;
     const w = el.querySelector('.fa-bb-why'); w.textContent = why; w.className = `fa-bb-why ${A?.ok ? 'ok' : 'no'}`;
   }

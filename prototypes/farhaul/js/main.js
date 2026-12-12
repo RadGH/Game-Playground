@@ -26,6 +26,7 @@ import { createBuildBar } from './ui/buildbar.js';
 import { reasonText } from './sim/text.js';
 import { displayName } from './sim/items.js';
 import { REALM_SIZE } from './sim/world.js';
+import { editList, editsJSON } from './sim/roads.js';
 
 const url = p => new URL(p, import.meta.url);
 const params = new URLSearchParams(location.search);
@@ -104,7 +105,7 @@ app.continueWorld = async () => {
   const seed = seedOf(rec.text);
   // H0: a world saved on another realm size (H1's 32 km) has its felled trees on the old land: start them fresh
   const sameLand = sizeOf(rec.text) === REALM_SIZE;
-  await enter({ seed, treeEdits: sameLand ? rec.treeEdits : null, start: landing => ({ op: 'load', text: rec.text, landing }) });
+  await enter({ seed, treeEdits: sameLand ? rec.treeEdits : null, groundEdits: sameLand ? groundOf(rec.text) : null, start: landing => ({ op: 'load', text: rec.text, landing }) });
 };
 app.importWorld = async () => {
   const text = await pickSaveFile(); if (!text) return;
@@ -117,16 +118,18 @@ app.importWorld = async () => {
   if (app.mode === 'play') { location.href = location.pathname + '?continue=1'; return; }
   app.continueWorld();
 };
+/** H5: a save's roads and pads as Realm Kit's edits list (laid before the ground is built). */
+function groundOf(text) { try { return editsJSON({ edits: JSON.parse(text).state.edits || {} }); } catch { return null; } }
 function sizeOf(text) { try { return JSON.parse(text).state.world.realmSize ?? 32768; } catch { return null; } }
 function seedOf(text) { try { const s = JSON.parse(text).state.world.seed; return Number.isFinite(s) ? s : null; } catch { return null; } }
 
 // ------------------------------------------------------------------ into the world
 let lastMoveAt = 0, lastTickAt = 0, lastSent = [0, 0, 0], lastSave = 0, piles = null, drops = null;
-async function enter({ seed, treeEdits = null, start }) {
+async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
   app.mode = 'loading';
   const ld = screens.loading('Making the land');
   const { createWorld } = await import('./world.js');
-  const world = await createWorld({ canvas: document.getElementById('view'), seed, treeEdits, tune, onStage: k => ld.mark(k),
+  const world = await createWorld({ canvas: document.getElementById('view'), seed, treeEdits, groundEdits, tune, onStage: k => ld.mark(k),
     onMapGo: go => { if (go === 'map') toggleMap(true); },   // the corner map opens the full map; no travel from it (a walk is a walk)
     onMapClose: () => toggleMap(false) });
   app.world = world;
@@ -166,6 +169,7 @@ async function enter({ seed, treeEdits = null, start }) {
     onOpen: t => app.stations.open(t) });
   app.bag = createBag(app);
   app.builder.sync(ready.view);
+  world.syncEdits(editList(ready.view));
   app.fx.signs(Object.values(ready.view.fixtures || {}));
   piles.update(me.at[0], me.at[2], ready.view.piles);
   await world.ready;
@@ -198,6 +202,7 @@ function onEvents(events, view) {
     if (e.type === 'picked' && e.player === 'p1') screens.gain(e.item, e.n);
     else if (e.type === 'returned' || e.type === 'woke') { app.world?.placeWalker(e.at, { face: app.world.landingFace(e.at) }); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
     else if (e.type === 'returnCancelled' && e.why !== 'died') app.toast(e.why === 'moved' ? 'Return home cancelled: you moved.' : e.why === 'hit' ? 'Return home cancelled: you were hit.' : 'Return home cancelled.', 'info');
+    else if (e.type === 'roadRemoved' || e.type === 'roadBuilt' || e.type === 'roadUpgraded') { /* toasts come from the road tool */ }
     else if (e.type === 'placed' && e.player === 'p1') app.toast(e.kind === 'bed' ? 'Bed placed. You will wake here.' : `${data.recipes.fixtures[e.kind]?.name || 'It'} placed.`, 'info');
     else if (e.type === 'crafted' && e.player === 'p1' && e.n) screens.gain(e.item, e.n);
     else if (e.type === 'craftDone' && e.player === 'p1' && e.why === 'out') app.toast(`Out of ${displayName(data, e.item, 2)}: made ${fmt(e.done)}.`, 'info');
@@ -211,6 +216,7 @@ function onEvents(events, view) {
   screens.updateHud(view);
   app.bag?.refresh();
   if (app.builder) { app.builder.sync(view); app.fx.signs(Object.values(view.fixtures || {})); app.stations.refresh(); }
+  if (view.editsChanged && app.world) app.world.syncEdits(editList(view));     // H5: roads and pads into the ground
 }
 
 // ------------------------------------------------------------------ actions (one key table: js/keys.js)
@@ -359,7 +365,8 @@ function gameState() {
     drops: v?.drops.length ?? 0, target: app.gather?.target ? { kind: app.gather.target.kind, id: app.gather.target.id } : null,
     piles: piles?.shown.length ?? 0, settled: !!w?.settled,
     bases: v ? Object.values(v.bases || {}).map(b => ({ id: b.id, pieces: b.rows.length })) : [], things: v ? Object.values(v.fixtures || {}).map(f => ({ id: f.id, kind: f.kind, at: f.at, status: f.machine?.status ?? null })) : [],
-    bed: v?.me.bed ?? null, crafting: v?.me.crafting ?? null, aim: app.builder?.aim ? { kind: app.builder.aim.kind, ok: app.builder.aim.ok, reason: app.builder.aim.reason, row: app.builder.aim.row?.slice(0, 5) ?? null, base: app.builder.aim.base ?? null } : null, station: app.stations?.current ?? null, inHand: app.fx?.inHand ?? null, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
+    roads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'road').map(e => ({ id: e.id, surface: e.surface, w: e.w, length: e.length, ends: [[e.pts[0], e.pts[1]], [e.pts[e.pts.length - 3], e.pts[e.pts.length - 2]]] })) : [], pads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'pad').length : 0, roadStart: app.builder?.roads.start ?? null,
+    bed: v?.me.bed ?? null, crafting: v?.me.crafting ?? null, aim: app.builder?.aim ? { kind: app.builder.aim.kind, mode: app.builder.aim.mode ?? null, ok: app.builder.aim.ok, reason: app.builder.aim.reason, okText: app.builder.aim.okText ?? null, grade: app.builder.aim.grade ?? null, length: app.builder.aim.length ?? null, row: app.builder.aim.row?.slice(0, 5) ?? null, base: app.builder.aim.base ?? null } : null, station: app.stations?.current ?? null, inHand: app.fx?.inHand ?? null, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
   };
 }
 app.reporter = reporter;

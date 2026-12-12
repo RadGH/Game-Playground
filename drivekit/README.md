@@ -15,7 +15,7 @@ the car's path and is gone for good (Realm Kit's edits list). 12 Node tests. **V
 go far without getting stuck or flipping over"): a drive score** (headless, 50 routes over 3 realm seeds, km per flip /
 per stuck), Realm Kit's gentle ground smoothed at a vehicle's size, **stock presets re-tuned by a search over Jolt's own
 settings** against the score, and a **Flip back upright** action (Q · controller B · a touch button, shown only while the
-vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests.
+vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests. **R6 (2026-12-11, the owner's list): vehicles never end up inside trees (posts the drawn width, wheel guards, posts off the wheels' test, whole-footprint checks), feet rest on the floor (leg IK), railings and walls are solid, rocks up to 1 m are humps to climb, vehicles no longer near-black; see "Owner's list (R6)". 21 Node tests.**
 **Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=rover` starts in the rover,
 `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks` at a place. In Realm Kit:
 http://localhost:8401/realmkit/ → **Drive** (key 4) puts a jeep in front of you; the Drive bar adds a jeep or a rover.
@@ -84,6 +84,22 @@ It knows nothing about Realm Kit. A host plugs in a **ground source** and option
 
 `js/session.js` (`createDriveSession`) is the page glue both pages use: spawn and draw vehicles, get in / swap / out,
 riders, cameras, readout, seat chips, prompts, the Tuning panel. `js/realm-drive.js` is the Realm Kit adapter.
+
+## Owner's list (R6), 2026-12-11
+
+| Report | Cause | Fix |
+|---|---|---|
+| "Vehicles get stuck inside trees" | Five ways: (1) Realm Kit's trunk posts were 1.5–7× thinner than the drawn trunks (`tools/trunk-fit.mjs`); (2) Jolt's wheels only touch the ground under them, so a trunk between the rover's 1.28 m hull and its 2.48 m tyres went through a tyre (`tools/tree-stuck.mjs`: past a thin trunk at 96 km/h); (3) the wheels' ground test saw the posts and climbed them (the rover reared up a trunk); (4) spawn and flip-back checked a circle of the half-width round the middle, so a trunk under the bonnet passed; (5) a trunk whose tile arrived after the vehicle stopped there became a post through the body. | (1) posts the drawn width (realmkit `trees3d.js trunkOf`); (2) `vehicle.js wheelGuards`: a guard over every tyre that sticks out of the hull, strips between them and bumper plates to the drawn nose — all above the ground with the springs fully squeezed; (3) posts on their own layer (`LAYER_POST`) the wheels' test (`LAYER_WHEEL`) does not see; (4) `drive.footClear` checks the whole footprint (flip back, Realm Kit spawn spots); (5) a new post inside a vehicle moves the vehicle out first; and swept (linear-cast) body collision. |
+| "Feet stick out of the jeep" | The sit / drive clips are for a chair; the jeep's seat is 13 cm over its floor (rover 10 cm), so the feet sank 0.45 m through it — and a sword sheathed at the hip hung under the jeep. | `seats.js` gives every seat its foot spots (Vehicle Kit's driver feet; the others the same floor and reach); `riders.js twoBoneIK` bends each leg every frame so the soles rest there (knees forward and up, the foot keeps its turn); hip weapons hidden while seated. Jeep feet lowest 0.26 → 0.66–0.72 m (floor 0.72), rover 0.81 → 1.28–1.32 (floor 1.29). Shots `shots/r6/before|after-desk|phone-<vehicle>-<view>.jpg`, `sheet-seats-desk.jpg`. |
+| 312 "Bridge railing has no physics, can clip through and fall off" | Only trunks and rocks reached the physics. | `createDrive({ boxes })`: the host's boxes near a vehicle (bridge railings, walls, houses: `{ x, z, w, d, yaw, y0, y1 }`) become static boxes; Realm Kit passes its town and bridge colliders. |
+| 313 "Jeep and rover are too dark" | Vehicle Kit paints by vertex colour over its atlas: olive came out ~8 % bright, plain Lambert went black in shade. | `view.js`: the vehicles' material copy opens the painted colour (gamma 0.72), lifts it (×1.3) and keeps a share in the shade (no black). |
+| 315 "Stuck on a rock that should be no issue to drive over the top of" | A 0.8 m boulder (seed 1 at the report's spot: 0.77 / 0.86 m) was a post. | `realm-drive.js`: rocks between `LOW_ROCK` (0.5 m) and `CLIMB_ROCK` (1 m) are humps in the drive ground (`rockHump`: a dome of the rock's reach and height) — the tyres climb them; taller ones stay posts. |
+
+Drive score after (`tools/score.mjs`, 50 routes × 3 seeds): new ground unchanged (0 flips, 0 stuck for both; rover a wheel
+off 24 → 27 %); old rough ground jeep 27 → 34 flips, rover 5 → 6, stuck 1 → 0 (within the run-to-run spread).
+Tests `tests/r6.test.mjs` (8): rams at offsets and speeds never put a trunk in the body, guards above the squeezed
+ground, a trunk appearing inside a parked jeep moves it out, flip back clears a trunk under the bonnet, feet on the floor
+for every seat, the leg IK, a host railing stops the jeep straight and at an angle, rock humps.
 
 ## Tuning — Jolt's own settings
 

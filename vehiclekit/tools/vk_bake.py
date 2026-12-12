@@ -23,22 +23,48 @@ def bilinear(img, x, y):
     return (img[y0, x0] * (1 - fx) * (1 - fy) + img[y0, x0 + 1] * fx * (1 - fy) + img[y0 + 1, x0] * (1 - fx) * fy + img[y0 + 1, x0 + 1] * fx * fy)
 
 
-def bake(id_, size=512, clay=False):
-    M = load(id_)
-    meta = json.load(open(os.path.join(BUILD, id_ + "_views.json")))
-    bufs = np.load(os.path.join(BUILD, id_ + "_views.npz"))
-    src = os.path.join(REF, id_, "base.png" if clay else "paint.png")
+def _sheet(id_, tag, clay):
+    """one paint sheet: its placement, depth pictures, the picture and the alignment ("" = the model, "_marks" = H7's marks)"""
+    meta = json.load(open(os.path.join(BUILD, id_ + tag + "_views.json")))
+    bufs = np.load(os.path.join(BUILD, id_ + tag + "_views.npz"))
+    src = os.path.join(REF, id_, ("marks_base.png" if clay else "marks.png") if tag else ("base.png" if clay else "paint.png"))
     pic = np.asarray(Image.open(src).convert("RGB")).astype(np.float64) / 255
     if pic.shape[1] != meta["size"][0] or pic.shape[0] != meta["size"][1]:
         pic = np.asarray(Image.open(src).convert("RGB").resize(tuple(meta["size"]), Image.LANCZOS)).astype(np.float64) / 255
     if clay: al = {k: {"sx": 1, "sy": 1, "dx": 0, "dy": 0} for k in VIEWS}
-    else: align(id_); al = json.load(open(os.path.join(BUILD, id_ + "_align.json")))
+    else: align(id_, None, tag); al = json.load(open(os.path.join(BUILD, id_ + tag + "_align.json")))
+    return meta, bufs, pic, al
+
+
+def _sample(p, n, sheet):
+    """every view's colour at the points p (normals n), weighted by how squarely the view sees each"""
+    meta, bufs, pic, al = sheet
+    acc = np.zeros((len(p), 3)); wsum = np.zeros(len(p))
+    ppm = meta["ppm"]; tol = 0.03 + 2.5 / ppm
+    for k, (d, h, v) in VIEWS.items():
+        d, h, v = np.array(d, float), np.array(h, float), np.array(v, float)
+        V = meta["views"][k]; zb = bufs[k + "_z"]
+        px = (p @ h - V["hmin"]) * ppm + V["pad"]; py = (V["vmax"] - p @ v) * ppm + V["pad"]; dep = p @ d
+        ix = np.clip(px.astype(int), 0, V["w"] - 1); iy = np.clip(py.astype(int), 0, V["h"] - 1)
+        # seen: nothing nearer the camera at this pixel (the max over a 3 x 3 patch would hide edges; one pixel + tolerance)
+        vis = dep >= zb[iy, ix] - tol
+        f = np.clip(n @ d, 0, 1)
+        w = np.where(vis & (f > 0.12), f ** 5, 0.0)
+        a = al[k]; sx_, sy_ = V["x"] + px, V["y"] + py
+        col = bilinear(pic, sx_ * a["sx"] + a["dx"], sy_ * a["sy"] + a["dy"])
+        acc += col * w[:, None]; wsum += w
+    return acc, wsum
+
+
+def bake(id_, size=512, clay=False):
+    M = load(id_)
     # the bake triangles with their UVs, in bake placement (same order as the pieces' own lists)
     P, hint, role, own, items = world_tris(M, "bake")
     UV = np.concatenate([np.array(M["pieces"][k]["uv"]).reshape(-1, 3, 2) for k, _ in items])
     N = smooth_normals(P)
+    is_mark = np.array([k.startswith("mark:") for k, _ in items])
     T = size
-    pos = np.zeros((T, T, 3)); nrm = np.zeros((T, T, 3)); cov = np.zeros((T, T), bool); rl = np.zeros((T, T), np.int8)
+    pos = np.zeros((T, T, 3)); nrm = np.zeros((T, T, 3)); cov = np.zeros((T, T), bool); rl = np.zeros((T, T), np.int8); mk = np.zeros((T, T), bool)
     for i in range(len(P)):
         a, b, c = UV[i, 0] * T, UV[i, 1] * T, UV[i, 2] * T
         a = (a[0], T - a[1]); b = (b[0], T - b[1]); c = (c[0], T - c[1])
@@ -58,22 +84,15 @@ def bake(id_, size=512, clay=False):
         fresh = ~cov[yy, xx]
         yy, xx, L = yy[fresh], xx[fresh], L[fresh]
         pos[yy, xx] = L @ P[i]; n = L @ N[i]; nrm[yy, xx] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-        cov[yy, xx] = True; rl[yy, xx] = role[i]
-    ys, xs = np.nonzero(cov); p = pos[ys, xs]; n = nrm[ys, xs]
+        cov[yy, xx] = True; rl[yy, xx] = role[i]; mk[yy, xx] = is_mark[own[i]]
+    ys, xs = np.nonzero(cov); p = pos[ys, xs]; n = nrm[ys, xs]; m_ = mk[ys, xs]
     acc = np.zeros((len(p), 3)); wsum = np.zeros(len(p))
-    ppm = meta["ppm"]; tol = 0.03 + 2.5 / ppm
-    for k, (d, h, v) in VIEWS.items():
-        d, h, v = np.array(d, float), np.array(h, float), np.array(v, float)
-        V = meta["views"][k]; zb = bufs[k + "_z"]
-        px = (p @ h - V["hmin"]) * ppm + V["pad"]; py = (V["vmax"] - p @ v) * ppm + V["pad"]; dep = p @ d
-        ix = np.clip(px.astype(int), 0, V["w"] - 1); iy = np.clip(py.astype(int), 0, V["h"] - 1)
-        # seen: nothing nearer the camera at this pixel (the max over a 3 x 3 patch would hide edges; one pixel + tolerance)
-        vis = dep >= zb[iy, ix] - tol
-        f = np.clip(n @ d, 0, 1)
-        w = np.where(vis & (f > 0.12), f ** 5, 0.0)
-        a = al[k]; sx_, sy_ = V["x"] + px, V["y"] + py
-        col = bilinear(pic, sx_ * a["sx"] + a["dx"], sy_ * a["sy"] + a["dy"])
-        acc += col * w[:, None]; wsum += w
+    # the model's own texels from its sheet; H7: the module marks' texels from the marks sheet (the model with every mark)
+    a_, w_ = _sample(p[~m_], n[~m_], _sheet(id_, "", clay)); acc[~m_] = a_; wsum[~m_] = w_
+    if m_.any():
+        unpainted = not clay and not os.path.exists(os.path.join(REF, id_, "marks.png"))
+        if unpainted: print(f"bake {id_}: the marks sheet is not painted yet — its clay is used")
+        a_, w_ = _sample(p[m_], n[m_], _sheet(id_, "_marks", clay or unpainted)); acc[m_] = a_; wsum[m_] = w_
     seen = wsum > 1e-4
     out = np.zeros((T, T, 3)); have = np.zeros((T, T), bool)
     out[ys[seen], xs[seen]] = acc[seen] / wsum[seen, None]; have[ys[seen], xs[seen]] = True

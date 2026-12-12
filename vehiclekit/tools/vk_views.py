@@ -1,13 +1,14 @@
 """Vehicle Kit (K2): the clay paint sheet of one model — five orthographic views (left, right, front, back, top) at ONE
 scale on a 1536 x 1024 sheet, clay coloured by material (body / trim in the vehicle's default colours), soft light from
 above, dark outlines. The painter paints over it; vk_bake.py projects the painting back through the same views.
-    python vehiclekit/tools/vk_views.py <id…>      (Blender's Python works: numpy + Pillow)
+    python vehiclekit/tools/vk_views.py <id…> [--marks]     (Blender's Python works: numpy + Pillow)
+--marks (H7): the second sheet with every module mark shown → ref/<id>/marks_base.png, build/<id>_marks_views.*
 Out: ref/<id>/base.png, build/<id>_views.json (placement), build/<id>_views.npz (depth + triangle per pixel per view)."""
 import json, os, sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from vk_scene import VIEWS, CLAY, KIT, BUILD, REF, hexrgb, load, world_tris, raster, smooth_normals
+from vk_scene import VIEWS, CLAY, KIT, BUILD, REF, hexrgb, load, world_tris, raster, smooth_normals, sheet_tag
 
 SW, SH, GAP, BG = 1536, 1024, 26, (158, 158, 158)
 CAT = json.load(open(os.path.join(KIT, "data", "vehicles.json"), encoding="utf8"))
@@ -25,8 +26,11 @@ def shelf(rects, ppm):
     return pos
 
 
-def sheet(id_):
-    M = load(id_); P, hint, role, own, items = world_tris(M)
+def sheet(id_, marks=False):
+    """marks = H7's second sheet: the model with every module mark shown (painted once; the marks bake from it)"""
+    M = load(id_)
+    if marks and not M.get("marks"): print(f"sheet {id_}: no marks"); return
+    P, hint, role, own, items = world_tris(M, "marks" if marks else "scene"); tag = sheet_tag(marks)
     hints = M["hints"]
     lo, hi = P.reshape(-1, 3).min(0), P.reshape(-1, 3).max(0)
     ext = {}
@@ -82,13 +86,14 @@ def sheet(id_):
         img[y0:y0 + H, x0:x0 + W] = view; mask[y0:y0 + H, x0:x0 + W] = sel * 255
         meta["views"][k] = {"x": x0, "y": y0, "w": W, "h": H, "hmin": e[0], "vmax": e[3], "pad": 4}
     os.makedirs(os.path.join(REF, id_), exist_ok=True)
-    Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(os.path.join(REF, id_, "base.png"))
-    Image.fromarray(mask).save(os.path.join(BUILD, id_ + "_mask.png"))
-    json.dump(meta, open(os.path.join(BUILD, id_ + "_views.json"), "w"), indent=1)
-    np.savez_compressed(os.path.join(BUILD, id_ + "_views.npz"), **bufs)
+    Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(os.path.join(REF, id_, "marks_base.png" if marks else "base.png"))
+    Image.fromarray(mask).save(os.path.join(BUILD, id_ + tag + "_mask.png"))
+    json.dump(meta, open(os.path.join(BUILD, id_ + tag + "_views.json"), "w"), indent=1)
+    np.savez_compressed(os.path.join(BUILD, id_ + tag + "_views.npz"), **bufs)
     print(f"sheet {id_}: {ppm:.0f} px/m, " + ", ".join(f"{k} {v[2]}x{v[3]}" for k, v in pos.items()))
 
 
 if __name__ == "__main__":
-    ids = sys.argv[1:] or [k for k in CAT if not k.startswith("_")]
-    for i in ids: sheet(i)
+    a = sys.argv[1:]; mk = "--marks" in a
+    ids = [x for x in a if not x.startswith("--")] or [k for k in CAT if not k.startswith("_")]
+    for i in ids: sheet(i, mk)

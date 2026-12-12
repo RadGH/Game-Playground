@@ -10,13 +10,13 @@
 </head>
 <body class="vk">
 <!-- Vehicle Kit review page (js/page.js). ?mode=one|lineup ?v=<id> ?paint=<id> ?trim=<id> ?mud=0..1 ?top=1 ?sockets=1
-     ?spin=0 ?pixel=1 ?lowered=0|1. An attachment is shown on the red tractor, a trailer behind the pickup.
+     ?spin=0 ?pixel=1 ?lowered=0|1 ?marks=rack,plating|all (H7 module marks). An attachment is shown on the red tractor, a trailer behind the pickup.
      window.__vk = { ready, state, set(), stats() } for tests and screenshots (tests/shots.mjs). -->
 <header class="vk-top">
   <a class="vk-back" href="../">← Playground</a>
   <div class="vk-title">
     <h1>Vehicle Kit</h1>
-    <p>Painted country vehicles from the pre-phone years: bicycle, cars, trucks, a tractor and its attachments.</p>
+    <p>Painted vehicles: country vehicles from the pre-phone years (bicycle, cars, trucks, a tractor and its attachments) and the frontier fleet (a trail motorbike and near-future shells).</p>
   </div>
 </header>
 
@@ -49,6 +49,11 @@
       <div class="vk-swatches" id="trims" aria-label="Second colour"></div>
       <h3>Mud</h3>
       <div class="vk-seg" id="mud"></div>
+    </section>
+
+    <section class="vk-card" id="marks-card" hidden>
+      <h2>Module marks <small>parts shown when a module is fitted</small></h2>
+      <div class="vk-toggles" id="marks"></div>
     </section>
 
     <section class="vk-card">

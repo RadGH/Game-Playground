@@ -17,5 +17,9 @@
   "tractor_green": { "name": "Tractor green", "hex": "#3c7a3a" },
   "wheel_cream": { "name": "Wheel cream", "hex": "#e9dcb4" },
   "wheel_yellow": { "name": "Wheel yellow", "hex": "#e2b43a" },
-  "steel_grey": { "name": "Steel grey", "hex": "#8a8d90" }
+  "steel_grey": { "name": "Steel grey", "hex": "#8a8d90" },
+  "graphite": { "name": "Graphite", "hex": "#737b84" },
+  "teal": { "name": "Frontier teal", "hex": "#3d8088" },
+  "slate_blue": { "name": "Slate blue", "hex": "#4e6a88" },
+  "copper": { "name": "Copper", "hex": "#b36a3d" }
 }

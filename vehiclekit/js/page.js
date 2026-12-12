@@ -3,7 +3,7 @@
 // top-down view (how the game sees them), the sockets, wheels turning, and "In the world" (Larkfield's pixel-art pass).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildModel, setLook, animateModel, modelStats, CATALOG, PAINTS, ids } from './kit.js';
+import { buildModel, setLook, animateModel, modelStats, setMarks, markNames, CATALOG, PAINTS, ids } from './kit.js';
 import { modelSpec } from './spec.js';
 import { Post, applyStyle, pixelStyle } from '../../biome-styles/js/shared-style/index.js';
 
@@ -16,6 +16,7 @@ const state = {
   mud: Math.max(0, Math.min(1, +(q.get('mud') || 0))),
   top: q.get('top') === '1', sockets: q.get('sockets') === '1', spin: q.get('spin') !== '0', turn: q.get('turn') !== '0',
   pixel: q.get('pixel') === '1', lowered: q.get('lowered') !== '0',
+  marks: (q.get('marks') || '').split(',').filter(Boolean),   // H7: module marks shown (?marks=rack,plating or all)
   game: q.get('cam') === 'game',     // Larkfield's camera: looking north, pitched 50° down (the vehicle turned 35° so side + roof show)
 };
 
@@ -117,7 +118,7 @@ function rebuild() {
       const spec = modelSpec(id), H = modelSpec('pickup').sockets.hitch;
       place(id, [H[0], 0, H[2] - spec.sockets.tongue[2]], look);
       void tow;
-    } else place(id, [0, 0, 0], look);
+    } else { const m = place(id, [0, 0, 0], look); setMarks(m, state.marks.includes('all') ? markNames(id) : state.marks); }
     const all = new THREE.Box3().setFromObject(shown);
     post.position.set(all.max.x + 0.9, 0.9, (all.min.z + all.max.z) / 2);
     shown.position.z = -(all.min.z + all.max.z) / 2; post.position.z += shown.position.z;
@@ -170,7 +171,7 @@ function chipRow(el, kind) {
   el.textContent = '';
   for (const id of ids(kind)) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = CATALOG[id].name; b.dataset.v = id;
-    b.addEventListener('click', () => { state.v = id; state.paint = state.trim = null; state.mode = 'one'; rebuild(); url(); });
+    b.addEventListener('click', () => { state.v = id; state.paint = state.trim = null; state.mode = 'one'; state.marks = state.marks.filter(k => markNames(id).includes(k) || k === 'all'); rebuild(); url(); });
     el.appendChild(b);
   }
 }
@@ -201,7 +202,25 @@ function panel() {
     b.addEventListener('click', () => { state[k] = !state[k]; if (k === 'top' || k === 'game' || k === 'sockets' || k === 'pixel' || k === 'lowered') rebuild(); else panel(); url(); });
     tg.appendChild(b);
   }
+  markCard();
   facts();
+}
+// H7: the module marks (optional parts a game shows when a module is fitted)
+const MARK_LABEL = { rack: 'Cargo rack', plating: 'Plating', mast: 'Scanner mast', drone: 'Repair drone', engine: 'Tuned engine' };
+function markCard() {
+  const names = state.mode === 'one' ? markNames(state.v) : [], el = $('marks'), card = $('marks-card');
+  card.hidden = !names.length; el.textContent = '';
+  const on = state.marks.includes('all') ? names : state.marks;
+  const apply = list => { state.marks = list; const m = models.find(x => x.spec.id === state.v)?.model; if (m) setMarks(m, list); panel(); url(); };
+  for (const k of names) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = MARK_LABEL[k] || k; b.setAttribute('aria-pressed', String(on.includes(k)));
+    b.addEventListener('click', () => apply(on.includes(k) ? on.filter(x => x !== k) : [...on, k]));
+    el.appendChild(b);
+  }
+  if (names.length) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = on.length === names.length ? 'None' : 'All';
+    b.addEventListener('click', () => apply(on.length === names.length ? [] : [...names])); el.appendChild(b);
+  }
 }
 function facts() {
   const spec = modelSpec(state.v), S = spec.sockets, st = models.find(m => m.spec.id === state.v)?.model;
@@ -242,6 +261,7 @@ function url() {
   const u = new URL(location.href), p = u.searchParams;
   const set = (k, v, d) => (v === d || v == null ? p.delete(k) : p.set(k, v));
   set('mode', state.mode, 'one'); set('v', state.v, 'pickup'); set('paint', state.paint, null); set('trim', state.trim, null); set('mud', state.mud ? String(state.mud) : null, null);
+  set('marks', state.marks.length ? state.marks.join(',') : null, null);
   set('top', state.top ? '1' : null, null); set('cam', state.game ? 'game' : null, null); set('sockets', state.sockets ? '1' : null, null); set('pixel', state.pixel ? '1' : null, null); set('spin', state.spin ? null : '0', null); set('turn', state.turn ? null : '0', null);
   history.replaceState(null, '', u);
 }
@@ -272,6 +292,7 @@ requestAnimationFrame(loop);
 window.__vk = {
   ready: true, state,
   set(o) { Object.assign(state, o); rebuild(); url(); },
+  yaw(r) { state.turn = false; shown.rotation.y = r; },   // H7: turntable sheets (tests/h7-shots.mjs)
   stats: () => models.map(m => ({ id: m.spec.id, ...modelStats(m.model) })),
   calls: () => renderer.info.render.calls,
 };

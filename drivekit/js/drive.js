@@ -40,7 +40,7 @@ import { createWorld, LAYER_POST } from './world.js';
 import { createGroundPatch } from './ground.js';
 import { createVehicle } from './vehicle.js';
 import { createSeats } from './seats.js';
-import { modelSpec } from '../../vehiclekit/js/spec.js';
+import { modelSpec, CONTRACT } from '../../vehiclekit/js/spec.js';
 import { gripOf, crashDamage, pickRecoverSpot, applyModules, moduleReport, scaleSpec, MODULES, vehicleNumbers } from './fleet.js';
 export { GRIP, gripOf, crashDamage, pickRecoverSpot, applyModules, moduleReport, vehicleNumbers, MODULES } from './fleet.js';
 
@@ -152,7 +152,7 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
   let acc = 0, focus = null, treeT = 0, nextId = 1;
   const stats = { joltLoadMs: joltLoadMs(), steps: 0, physicsMs: 0, stepMs: 0, frameSteps: 0, patchMs: 0, treesMs: 0, trees: 0, patchSwaps: 0, reorigins: 0, bodies: 0, statics: 0 };
 
-  function addVehicle(modelId, preset = null, { at = null, yaw = 0, paint = null } = {}) {
+  function addVehicle(modelId, preset = null, { at = null, yaw = 0, paint = null, shell = null } = {}) {
     const pid = presetId(modelId);
     const base = pid && PRESETS[pid];
     if (!base) throw new Error(`Drive Kit: no preset for ${modelId}`);
@@ -167,7 +167,9 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     const v = createVehicle(world, def, spec, { at: [x, y, z], yaw });
     const seats = createSeats(def, spec);
     const veh = {
-      id: nextId++, model: def.model, preset: typeof preset === 'string' ? preset : pid, name: def.name, def, spec, seats, phys: v, patch, paint,
+      // H7: shell = a Vehicle Kit model with exactly this one's contract (a near-future shell, e.g. 'jeep_frontier'):
+      // drawn instead, driven the same (same sizes, seats and wheels)
+      id: nextId++, model: shell && CONTRACT[shell]?.shellOf === def.model ? shell : def.model, preset: typeof preset === 'string' ? preset : pid, name: def.name, def, spec, seats, phys: v, patch, paint,
       // H6: health, damage, cargo, modules, the ground under each wheel, the last safe spot
       maxHealth: def.health ?? 500, health: def.health ?? 500, wrecked: false, cargo: 0, modules: [], baseDef: null,
       surfaces: v.wheels.map(() => null), safe: null, safeT: 0, crash: null, lastCrash: null,

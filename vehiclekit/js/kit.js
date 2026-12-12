@@ -9,7 +9,12 @@
 //   setLook(m, { paint, trim, mud })          a swatch swap / mud (0..1) — rewrites vertex colours, never the picture
 //   animateModel(m, { roll, steer, lowered, spin })   roll = metres travelled since last call (wheels turn by roll / r);
 //                                             steer = front wheel angle (rad); lowered 0..1 (implements); spin = rotor turns
-//   modelStats(m) → { tris, draws, textured, meshes }
+//   modelStats(m) → { tris, draws, textured, meshes }   (shown meshes only: hidden marks are not counted)
+//   setMarks(m, ['rack', 'plating'])          H7: show these module marks (optional parts: rack, plating, mast, drone,
+//                                             engine — markNames(id) lists a model's), hide the rest → the names shown
+//   steerModel / animateModel turn a motorbike's fork (kind 'fork') about its raked axis; its lower legs ride on the
+//   front wheel's pivot (they follow its suspension and steering); its swingarm (kind 'swingarm') follows the back wheel
+//   with suspendModel(m, { wheel_r: dy }) (Drive Kit does this from the physics).
 // Paints: data/paints.json (id or '#rrggbb'). Sockets are in model metres (data/contract.json, js/spec.js).
 import * as THREE from 'three';
 import { PACK, BIN, CONTRACT, modelSpec } from './spec.js';
@@ -106,12 +111,24 @@ export function buildModel(id, { paint, trim, mud = 0 } = {}) {
   for (const m of C.movers) {
     const inst = P.scene.find(s => s.mover === m.name);
     if (!inst) { movers.push({ ...m, node: null }); continue; }
-    const mesh = new THREE.Mesh(geometry(id, inst.piece), mat); mesh.name = m.name;
+    const mesh = new THREE.Mesh(geometry(id, inst.piece), mat); mesh.name = m.name; mesh.castShadow = true;
     const pivot = new THREE.Group(); pivot.name = m.name + ' pivot'; pivot.position.set(...m.at);
     if (m.tilt) pivot.rotation.x = m.tilt;
-    pivot.add(mesh); holder.add(pivot); movers.push({ ...m, node: mesh }); meshes.push({ mesh, y: m.at[1] });
+    // H7: a fork's lower legs ride on their wheel's pivot (suspension + steering), placed relative to the wheel
+    const onWheel = m.kind === 'fork_lower' && wheels.find(w => w.name === m.wheel);
+    if (onWheel) { pivot.position.set(m.at[0] - onWheel.at[0], m.at[1] - onWheel.at[1], m.at[2] - onWheel.at[2]); onWheel.pivot.add(pivot); }
+    else holder.add(pivot);
+    pivot.add(mesh); movers.push({ ...m, node: mesh, rest: m.axis ? new THREE.Vector3(...m.axis).normalize() : null }); meshes.push({ mesh, y: m.at[1] });
   }
-  root.userData = { id, kind: row.kind || (C.implement ? 'implement' : 'vehicle'), sockets: C.sockets, dims: C.dims, wheels, movers, implement: C.implement, meshes, holder, roll: 0, look: {} };
+  // H7: module marks — model-space meshes, hidden until setMarks shows them; one riding on a moving part hangs under it
+  const marks = {};
+  for (const mk of P.marks || []) {
+    const mesh = new THREE.Mesh(geometry(id, mk.piece), mat); mesh.name = 'mark ' + mk.mark; mesh.visible = false; mesh.castShadow = true;
+    const host = mk.on && movers.find(m => m.name === mk.on && m.node);
+    if (host) { mesh.position.set(-host.at[0], -host.at[1], -host.at[2]); host.node.add(mesh); } else holder.add(mesh);
+    marks[mk.mark] = mesh; meshes.push({ mesh, y: 0 });
+  }
+  root.userData = { id, kind: row.kind || (C.implement ? 'implement' : 'vehicle'), sockets: C.sockets, dims: C.dims, wheels, movers, marks, implement: C.implement, meshes, holder, roll: 0, look: {} };
   setLook(root, { paint: paint || row.paint, trim: trim || row.trim, mud });
   return root;
 }
@@ -121,6 +138,29 @@ export function setLook(model, { paint, trim, mud } = {}) {
   if (paint !== undefined) L.paint = paint; if (trim !== undefined) L.trim = trim; if (mud !== undefined) L.mud = mud;
   const p = hexOf(L.paint), t = hexOf(L.trim ?? L.paint);
   for (const { mesh, y } of model.userData.meshes) colour(mesh.geometry, p, t, L.mud || 0, y);
+}
+
+/** H7: the module marks a model has (contract order). */
+export const markNames = id => (PACK.models[id]?.marks || []).map(m => m.mark);
+/** H7: show exactly these module marks (unknown names are ignored) → the names now shown. */
+export function setMarks(model, names = []) {
+  const want = new Set(names), shown = [];
+  for (const [k, mesh] of Object.entries(model.userData.marks || {})) { mesh.visible = want.has(k); if (mesh.visible) shown.push(k); }
+  return shown;
+}
+/** H7: a motorbike's fork turned by the steering angle (about its raked axis; the lower legs turn with the wheel). */
+function turnFork(m, steer) { if (m.rest) m.node.quaternion.setFromAxisAngle(m.rest, steer); }
+/** H7: wheels moved up (+) / down (-) from rest by their suspension, in metres { wheel_r: 0.05 }: the wheel pivots and a
+ *  swingarm riding on one follow (Drive Kit moves the pivots itself and calls this for the swingarm only). */
+export function suspendModel(model, travel = {}, { wheels = true } = {}) {
+  const U = model.userData;
+  for (const w of U.wheels) if (wheels && travel[w.name] != null) w.pivot.position.y = w.at[1] + travel[w.name];
+  for (const m of U.movers) {
+    if (m.kind !== 'swingarm' || !m.node || travel[m.wheel] == null) continue;
+    const w = U.wheels.find(x => x.name === m.wheel), L = Math.hypot(w.at[1] - m.at[1], w.at[2] - m.at[2]);
+    const a0 = Math.atan2(w.at[1] - m.at[1], -(w.at[2] - m.at[2])), a1 = Math.asin(Math.max(-1, Math.min(1, (w.at[1] - m.at[1] + travel[m.wheel]) / L)));
+    m.node.rotation.x = a1 - a0;   // the arm swings about its pivot so its back end follows the axle
+  }
 }
 
 /** Wheels roll with distance, front wheels steer, implements lower, rotors spin. */
@@ -134,6 +174,7 @@ export function animateModel(model, { roll = 0, steer = 0, lowered = null, spin 
   for (const m of U.movers) {
     if (!m.node) continue;
     if (m.kind === 'steering_wheel') m.node.rotation.y = -steer * 6;
+    else if (m.kind === 'fork') turnFork(m, steer);
     else if (m.kind === 'rotor' || m.kind === 'reel') m.node.rotation.x -= spin;
   }
   if (lowered != null && U.implement) U.holder.position.y = (1 - lowered) * 0.35;
@@ -141,7 +182,8 @@ export function animateModel(model, { roll = 0, steer = 0, lowered = null, spin 
 
 export function modelStats(model) {
   let tris = 0, draws = 0, textured = true, meshes = 0;
-  model.traverse(o => { if (!o.isMesh) return; meshes++; draws++; tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; const m = o.material; if (!m.map || !o.geometry.attributes.uv) textured = false; });
+  const shown = o => { for (let p = o; p && p !== model; p = p.parent) if (!p.visible) return false; return true; };
+  model.traverse(o => { if (!o.isMesh || !shown(o)) return; meshes++; draws++; tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; const m = o.material; if (!m.map || !o.geometry.attributes.uv) textured = false; });
   return { tris, draws, textured, meshes };
 }
 export { modelSpec };

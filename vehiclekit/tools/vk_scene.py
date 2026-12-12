@@ -23,11 +23,14 @@ CLAY = {  # what each hint looks like in the clay sheet (sRGB); body / trim get 
     "canvas": (176, 166, 120), "seat": (128, 52, 44), "lamp": (240, 228, 180), "taillamp": (196, 40, 32), "amber": (230, 150, 40),
     "grille": (78, 80, 84), "galv": (176, 182, 184), "straw": (214, 186, 96), "wicker": (180, 140, 84), "blade": (150, 156, 160),
     "rust": (150, 80, 40), "plate": (232, 222, 190), "dash": (60, 56, 54), "tread": (58, 56, 56), "rim": (200, 196, 186),
-    "hay": (200, 180, 90), "dark": (60, 60, 60),
+    "hay": (200, 180, 90), "dark": (60, 60, 60), "light": (150, 226, 232),
 }
 
 
 def hexrgb(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def sheet_tag(marks): return "_marks" if marks else ""   # H7: the marks sheet's files: build/<id>_marks_views.json …
 
 
 def load(id_):
@@ -37,7 +40,9 @@ def load(id_):
 def world_tris(M, where="scene"):
     """every triangle of the model in model space: P (n,3,3), hint (n,), role (n,), owner (n,) = index into the list it
     came from, plus that list: [(piece, matrix)]"""
-    items = [(s["piece"], np.array(s["m"])) for s in M["scene"]] if where == "scene" else [(k, np.array(m)) for k, m in M["bake"].items()]
+    if where == "scene": items = [(s["piece"], np.array(s["m"])) for s in M["scene"]]
+    elif where == "marks": items = [(s["piece"], np.array(s["m"])) for s in M["scene"] + M.get("marks", [])]   # H7: every mark shown
+    else: items = [(k, np.array(m)) for k, m in M["bake"].items()]
     Ps, H, R, O = [], [], [], []
     for oi, (k, m) in enumerate(items):
         pc = M["pieces"][k]

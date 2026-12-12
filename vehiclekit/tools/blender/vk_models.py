@@ -48,35 +48,73 @@ def plate(p, at, back=False):
     p.box((0.42, 0.13, 0.04), at, r=0.012, segs=1, hint="plate", name="number plate")
 
 
+def slab(p, size, at, r=None, segs=None, rot=None, role=None, hint="body", name="slab", **_):
+    """H7: a plain sharp box (light strips, plates, fins) whose long sides are cut so no face is over 6 : 1 — the
+    rounded box's caps on a long thin strip triangulate into needles (mesh QA slivers)"""
+    import bmesh
+    from vk_lib import _xf
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); lo = min(size)
+    for ax in range(3):
+        n = math.ceil(size[ax] / (6 * lo)) - 1
+        if n > 0:
+            es = [e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co)[ax]) > 0.5]
+            bmesh.ops.subdivide_edges(bm, edges=es, cuts=n, use_grid_fill=True)
+    _xf(bm, at, rot, size)
+    return p.add(bm, role, hint, name)
+
+
 # ------------------------------------------------------------------------------------------------ the vehicles
-def bicycle(C):
+def bicycle(C, fx=False):
+    """the step-through bicycle; fx = H7's near-future frontier shell (same sockets, wheels and footprint): squared
+    hydroformed tubes with light strips, a rugged cargo case for the basket, slim lamps, short angular guards"""
     p = Piece("body")
     R, BB, S, H1, H2, F = (0, 0.34, -0.525), (0, 0.3, -0.06), (0, 0.86, -0.2), (0, 0.93, 0.31), (0, 0.72, 0.35), (0, 0.34, 0.525)
-    t = lambda a, b, r=0.024: p.tube(a, b, r, segs=8, role="paint", hint="body", name="frame")
+    t = lambda a, b, r=0.024: p.tube(a, b, r * (1.3 if fx else 1), segs=6 if fx else 8, role="paint", hint="body", name="frame")
     t(BB, S); t(S, H1); t(H2, BB, 0.027); t(H2, H1, 0.03)
     for x in (0.05, -0.05):
         t((x, R[1], R[2]), (x * 0.4, BB[1], BB[2]), 0.016); t((x, R[1], R[2]), (x * 0.4, S[1] - 0.03, S[2]), 0.015)
         t((x * 0.5, H2[1], H2[2]), (x, F[1], F[2]), 0.018)
-    p.tube(H1, (0, 1.02, 0.27), 0.02, segs=6, hint="chrome", name="stem")
-    p.tube((-0.26, 1.02, 0.25), (0.26, 1.02, 0.25), 0.017, segs=6, hint="chrome", name="handlebar")
+    if fx:
+        # a light strip along the top tube (sunk into the squared tube, a few mm proud), a cover on the down tube
+        slab(p, (0.022, 0.024, 0.36), (0, 0.926, 0.051), r=0.006, segs=1, rot=(-0.137, 0, 0), hint="light", name="light strip")
+        slab(p, (0.05, 0.03, 0.3), (0, 0.49, 0.168), r=0.01, segs=1, rot=(-0.8, 0, 0), role="trim", hint="trim", name="down tube cover")
+    p.tube(H1, (0, 1.02, 0.27), 0.02, segs=6, hint="steel" if fx else "chrome", name="stem")
+    p.tube((-0.26, 1.02, 0.25), (0.26, 1.02, 0.25), 0.017, segs=6, hint="steel" if fx else "chrome", name="handlebar")
     for s in (1, -1): p.cyl(0.026, 0.11, "x", (s * 0.255, 1.02, 0.25), segs=8, bevel=0.01, hint="rubber", name="grip")
-    p.tube(S, (0, 0.96, -0.235), 0.016, segs=6, hint="chrome", name="seat post")
-    p.prism([(-0.1, -0.33), (0.1, -0.33), (0.11, -0.22), (0.03, -0.1), (-0.03, -0.1), (-0.11, -0.22)], 0.08, at=(0, 0.99, 0), plane="xz",
-            fil=0.04, r=0.025, hint="seat", name="saddle")
-    for s in (1, -1): p.cyl(0.018, 0.07, "y", (s * 0.05, 0.935, -0.3), segs=6, hint="chrome", name="saddle spring")
-    p.prism([(-0.5, 0.24), (0.06, 0.24), (0.06, 0.42), (-0.5, 0.37)], 0.03, at=(0.075, 0, 0), fil=0.05, r=0.01, segs=1, role="trim", hint="trim", name="chain guard")
-    p.cyl(0.1, 0.025, "x", (0.062, BB[1], BB[2]), segs=12, bevel=0.008, hint="chrome", name="chain ring")
+    p.tube(S, (0, 0.96, -0.235), 0.016, segs=6, hint="steel" if fx else "chrome", name="seat post")
+    if fx:
+        p.prism([(-0.09, -0.34), (0.09, -0.34), (0.1, -0.24), (0.025, -0.1), (-0.025, -0.1), (-0.1, -0.24)], 0.07, at=(0, 0.995, 0), plane="xz",
+                fil=0.03, r=0.02, hint="seat", name="saddle")
+        p.prism([(-0.5, 0.25), (0.06, 0.25), (0.06, 0.41), (-0.5, 0.36)], 0.04, at=(0.075, 0, 0), fil=0.04, r=0.012, segs=1, role="trim", hint="trim", name="drive cover")
+    else:
+        p.prism([(-0.1, -0.33), (0.1, -0.33), (0.11, -0.22), (0.03, -0.1), (-0.03, -0.1), (-0.11, -0.22)], 0.08, at=(0, 0.99, 0), plane="xz",
+                fil=0.04, r=0.025, hint="seat", name="saddle")
+        for s in (1, -1): p.cyl(0.018, 0.07, "y", (s * 0.05, 0.935, -0.3), segs=6, hint="chrome", name="saddle spring")
+        p.prism([(-0.5, 0.24), (0.06, 0.24), (0.06, 0.42), (-0.5, 0.37)], 0.03, at=(0.075, 0, 0), fil=0.05, r=0.01, segs=1, role="trim", hint="trim", name="chain guard")
+    p.cyl(0.1, 0.025, "x", (0.062, BB[1], BB[2]), segs=12, bevel=0.008, hint="steel" if fx else "chrome", name="chain ring")
     for s in (1, -1):
         q = (s * 0.12, BB[1] - s * 0.078, BB[2] + s * 0.104)
-        p.tube((s * 0.065, BB[1], BB[2]), q, 0.014, segs=5, hint="chrome", name="crank")
+        p.tube((s * 0.065, BB[1], BB[2]), q, 0.014, segs=5, hint="steel" if fx else "chrome", name="crank")
         p.box((0.1, 0.03, 0.07), (s * 0.16, q[1], q[2]), r=0.01, segs=1, hint="rubber", name="pedal")
     for zc, a0, a1 in ((R[2], 0.55, PI - 0.36), (F[2], 0.36, PI - 0.55)):   # mudguards: chunky bands over each wheel
-        p.arch(zc, R[1], 0.37, 0.405, 0, 0.09, a0=a0, a1=a1, role="trim", hint="trim", name="mudguard")
-    p.box((0.4, 0.27, 0.3), (0, 1.045, 0.5), r=0.04, segs=2, hint="wicker", name="basket")
-    p.tube((0, 0.94, 0.37), (0, 0.94, 0.5), 0.012, segs=5, hint="chrome", name="basket strut")
-    p.cyl(0.032, 0.035, "y", (0.17, 1.05, 0.25), r2=0.016, segs=10, hint="chrome", name="bell")
-    p.lamp((0, 0.98, 0.65), 0.04, 1, name="headlamp")
-    p.cyl(0.032, 0.02, "z", (0, 0.62, -0.82), segs=10, hint="taillamp", name="rear reflector")
+        if fx:   # short angular guards: a band over the top, its far end (the footprint's tip) kept
+            p.arch(zc, R[1], 0.37, 0.4, 0, 0.075, a0=a0, a1=a1, role="trim", hint="trim", name="guard", segs=7)
+        else: p.arch(zc, R[1], 0.37, 0.405, 0, 0.09, a0=a0, a1=a1, role="trim", hint="trim", name="mudguard")
+    if fx:
+        p.box((0.4, 0.27, 0.3), (0, 1.045, 0.5), r=0.05, segs=2, role="trim", hint="trim", name="cargo case")
+        slab(p, (0.32, 0.02, 0.24), (0, 1.177, 0.5), r=0.008, segs=1, hint="dark", name="case lid")
+        for s in (1, -1): p.box((0.03, 0.2, 0.05), (s * 0.205, 1.04, 0.5), r=0.01, segs=1, hint="steel", name="case latch")
+        p.tube((0, 0.94, 0.37), (0, 0.94, 0.5), 0.016, segs=5, hint="steel", name="case strut")
+        p.box((0.11, 0.055, 0.05), (0, 0.98, 0.665), r=0.015, segs=1, hint="lamp", name="headlamp")
+        p.box((0.13, 0.075, 0.03), (0, 0.98, 0.645), r=0.012, segs=1, hint="dark", name="lamp housing")
+        slab(p, (0.1, 0.028, 0.022), (0, 0.62, -0.815), r=0.008, segs=1, hint="taillamp", name="tail strip")
+        p.box((0.03, 0.12, 0.08), (0, 0.66, -0.775), r=0.01, segs=1, hint="dark", name="tail mount")
+    else:
+        p.box((0.4, 0.27, 0.3), (0, 1.045, 0.5), r=0.04, segs=2, hint="wicker", name="basket")
+        p.tube((0, 0.94, 0.37), (0, 0.94, 0.5), 0.012, segs=5, hint="chrome", name="basket strut")
+        p.cyl(0.032, 0.035, "y", (0.17, 1.05, 0.25), r2=0.016, segs=10, hint="chrome", name="bell")
+        p.lamp((0, 0.98, 0.65), 0.04, 1, name="headlamp")
+        p.cyl(0.032, 0.02, "z", (0, 0.62, -0.82), segs=10, hint="taillamp", name="rear reflector")
     return p, {}
 
 
@@ -131,7 +169,10 @@ def pickup(C):
     return p, {}
 
 
-def jeep(C):
+def jeep(C, fx=False):
+    """the open jeep; fx = H7's near-future frontier shell (same sockets, wheels, steering wheel and footprint): a hard
+    canopy with a light bar instead of the canvas, slim lamp modules with light strips, side light strips, a power cell
+    for the jerry can, seats instead of canvas"""
     p = Piece("body")
     p.box((1.42, 0.2, 2.4), (0, 0.62, -0.6), r=0.05, segs=1, role="paint", name="tub floor")
     for s in (1, -1):
@@ -139,33 +180,65 @@ def jeep(C):
                 at=(s * 0.69, 0, 0), fil=[0.08, 0.05, 0.05, 0.05, 0.08, 0.08, 0.05, 0.08], r=0.04, segs=2, role="paint", name="tub side")
         p.arch(1.15, 0.38, 0.42, 0.52, s * 0.7, 0.32, a0=0.0, a1=PI, name="front fender")
         p.arch(-1.15, 0.38, 0.42, 0.5, s * 0.735, 0.1, name="rear arch")
-        p.box((0.15, 0.06, 1.26), (s * 0.805, 0.56, -0.15), r=0.02, segs=1, hint="steel", name="running board")
+        p.box((0.15, 0.06, 1.26), (s * 0.805, 0.56, -0.15), r=0.02, segs=1, hint="dark" if fx else "steel", name="running board")
         mirror(p, s, 0.74, 1.22, 0.56, 0.88)
-        p.lamp((s * 0.38, 0.86, 1.81), 0.1, 1, name="headlamp")
-        p.lamp((s * 0.7, 0.78, -1.82), 0.06, -1, hint="taillamp", name="tail lamp")
-        p.tube((s * 0.7, 1.0, -0.62), (s * 0.7, 1.76, -0.62), 0.035, segs=6, hint="steel", name="roll bar")
-        p.tube((s * 0.7, 1.0, -1.72), (s * 0.7, 1.76, -1.72), 0.035, segs=6, hint="steel", name="roll bar")
-        p.cyl(0.075, 2.1, "z", (s * 0.775, 1.66, -0.62), segs=8, hint="canvas", name="rolled curtain")
-        p.tube((s * 0.74, 1.04, 0.6), (s * 0.74, 1.54, 0.51), 0.03, segs=6, role="paint", name="windscreen frame")
+        if fx:
+            p.box((0.24, 0.09, 0.07), (s * 0.38, 0.86, 1.82), r=0.02, segs=1, hint="lamp", name="headlamp")
+            p.cyl(0.032, 0.03, "z", (s * 0.38, 0.86, 1.855), segs=10, bevel=0.008, hint="lamp", name="lamp lens")
+            p.box((0.3, 0.14, 0.06), (s * 0.38, 0.86, 1.79), r=0.025, segs=1, hint="dark", name="lamp housing")
+            p.box((0.05, 0.16, 0.06), (s * 0.7, 0.78, -1.815), r=0.015, segs=1, hint="taillamp", name="tail lamp")
+            slab(p, (0.02, 0.03, 1.0), (s * 0.755, 0.98, -1.2), r=0.008, segs=1, hint="light", name="side light strip")
+            p.tube((s * 0.7, 1.0, -0.62), (s * 0.7, 1.7, -0.62), 0.04, segs=6, role="trim", hint="trim", name="canopy pillar")
+            p.tube((s * 0.7, 1.0, -1.72), (s * 0.7, 1.72, -1.72), 0.04, segs=6, role="trim", hint="trim", name="canopy pillar")
+            p.tube((s * 0.74, 1.04, 0.6), (s * 0.74, 1.54, 0.51), 0.035, segs=6, role="trim", hint="trim", name="windscreen frame")
+        else:
+            p.lamp((s * 0.38, 0.86, 1.81), 0.1, 1, name="headlamp")
+            p.lamp((s * 0.7, 0.78, -1.82), 0.06, -1, hint="taillamp", name="tail lamp")
+            p.tube((s * 0.7, 1.0, -0.62), (s * 0.7, 1.76, -0.62), 0.035, segs=6, hint="steel", name="roll bar")
+            p.tube((s * 0.7, 1.0, -1.72), (s * 0.7, 1.76, -1.72), 0.035, segs=6, hint="steel", name="roll bar")
+            p.cyl(0.075, 2.1, "z", (s * 0.775, 1.66, -0.62), segs=8, hint="canvas", name="rolled curtain")
+            p.tube((s * 0.74, 1.04, 0.6), (s * 0.74, 1.54, 0.51), 0.03, segs=6, role="paint", name="windscreen frame")
     p.box((1.42, 0.5, 0.12), (0, 0.8, -1.76), r=0.04, segs=2, role="paint", name="tub back")
     p.box((1.42, 0.34, 0.16), (0, 0.875, 0.55), r=0.05, segs=2, role="paint", name="cowl")
     p.prism([(0.48, 0.62), (1.78, 0.62), (1.83, 0.7), (1.83, 1.0), (1.74, 1.07), (0.48, 1.08)], 1.14, fil=[0, 0.03, 0.04, 0.1, 0.05, 0], r=0.06, role="paint", name="hood")
-    p.box((1.02, 0.34, 0.06), (0, 0.84, 1.81), r=0.02, segs=1, hint="grille", name="grille")
-    p.box((1.76, 0.16, 0.16), (0, 0.5, 1.89), r=0.05, segs=2, hint="steel", name="front bumper")
-    p.box((1.56, 0.12, 0.1), (0, 0.52, -1.84), r=0.03, segs=1, hint="steel", name="rear bumper")
+    if fx:
+        p.box((1.02, 0.3, 0.06), (0, 0.82, 1.81), r=0.02, segs=1, hint="grille", name="grille")
+        slab(p, (0.98, 0.03, 0.03), (0, 0.985, 1.835), r=0.008, segs=1, hint="light", name="grille light strip")
+        p.box((1.76, 0.16, 0.16), (0, 0.5, 1.89), r=0.04, segs=1, hint="dark", name="front bumper")
+        p.box((1.56, 0.12, 0.1), (0, 0.52, -1.84), r=0.03, segs=1, hint="dark", name="rear bumper")
+        p.box((0.06, 0.05, 1.0), (0, 1.09, 1.18), r=0.015, segs=1, role="trim", hint="trim", name="hood ridge")
+    else:
+        p.box((1.02, 0.34, 0.06), (0, 0.84, 1.81), r=0.02, segs=1, hint="grille", name="grille")
+        p.box((1.76, 0.16, 0.16), (0, 0.5, 1.89), r=0.05, segs=2, hint="steel", name="front bumper")
+        p.box((1.56, 0.12, 0.1), (0, 0.52, -1.84), r=0.03, segs=1, hint="steel", name="rear bumper")
     pane(p, 0.6, 1.08, 0.52, 1.5, 1.44)
-    p.tube((-0.74, 1.54, 0.51), (0.74, 1.54, 0.51), 0.03, segs=6, role="paint", name="windscreen frame")
-    p.prism([(-1.8, 1.7), (0.5, 1.6), (0.5, 1.66), (0.4, 1.84), (-1.66, 1.86), (-1.8, 1.8)], 1.56, fil=0.06, r=0.06, hint="canvas", name="canvas top")
-    p.box((1.48, 0.62, 0.05), (0, 1.4, -1.785), r=0.02, segs=1, hint="canvas", name="canvas back")
-    for s in (1, -1): seatbox(p, s * 0.4, 0.44, 0.72, -0.15, hint="canvas")
-    seatbox(p, 0, 1.2, 0.72, -0.95, back=0.4, hint="canvas")
-    p.box((1.3, 0.18, 0.14), (0, 0.98, 0.48), r=0.04, segs=1, hint="dash", name="dash")
-    p.box((0.3, 0.42, 0.12), (-0.5, 0.82, -1.86), r=0.03, segs=1, hint="steel", name="jerry can")
+    if fx:
+        p.tube((-0.74, 1.54, 0.51), (0.74, 1.54, 0.51), 0.035, segs=6, role="trim", hint="trim", name="windscreen frame")
+        # the hard canopy: the canvas top's outline as a panel, a light bar along its front edge
+        p.prism([(-1.8, 1.7), (0.5, 1.6), (0.5, 1.66), (0.4, 1.84), (-1.66, 1.86), (-1.8, 1.8)], 1.54, fil=0.05, r=0.05, role="trim", hint="trim", name="canopy")
+        slab(p, (1.2, 0.05, 0.06), (0, 1.75, 0.49), r=0.015, segs=1, hint="light", name="light bar")
+        p.box((1.48, 0.66, 0.05), (0, 1.385, -1.785), r=0.02, segs=1, hint="glass", name="rear window")
+        for s in (1, -1): seatbox(p, s * 0.4, 0.44, 0.72, -0.15, hint="seat")
+        seatbox(p, 0, 1.2, 0.72, -0.95, back=0.4, hint="seat")
+        p.box((1.3, 0.18, 0.14), (0, 0.98, 0.48), r=0.04, segs=1, hint="dash", name="dash")
+        slab(p, (0.32, 0.04, 0.03), (0.4, 1.075, 0.47), r=0.01, segs=1, hint="light", name="dash screen")
+        p.box((0.3, 0.42, 0.12), (-0.5, 0.82, -1.86), r=0.03, segs=1, hint="dark", name="power cell")
+        slab(p, (0.04, 0.3, 0.02), (-0.5, 0.82, -1.925), r=0.008, segs=1, hint="light", name="cell gauge")
+    else:
+        p.tube((-0.74, 1.54, 0.51), (0.74, 1.54, 0.51), 0.03, segs=6, role="paint", name="windscreen frame")
+        p.prism([(-1.8, 1.7), (0.5, 1.6), (0.5, 1.66), (0.4, 1.84), (-1.66, 1.86), (-1.8, 1.8)], 1.56, fil=0.06, r=0.06, hint="canvas", name="canvas top")
+        p.box((1.48, 0.62, 0.05), (0, 1.4, -1.785), r=0.02, segs=1, hint="canvas", name="canvas back")
+        for s in (1, -1): seatbox(p, s * 0.4, 0.44, 0.72, -0.15, hint="canvas")
+        seatbox(p, 0, 1.2, 0.72, -0.95, back=0.4, hint="canvas")
+        p.box((1.3, 0.18, 0.14), (0, 0.98, 0.48), r=0.04, segs=1, hint="dash", name="dash")
+        p.box((0.3, 0.42, 0.12), (-0.5, 0.82, -1.86), r=0.03, segs=1, hint="steel", name="jerry can")
     plate(p, (0, 0.62, 1.95))
     return p, {}
 
 
-def boxtruck(C):
+def boxtruck(C, fx=False):
+    """the cab-over box truck; fx = H7's near-future frontier shell (same sockets, wheels, steering wheel and footprint):
+    a sun visor and a light strip on the cab, slim lamp modules, ribs and a light strip on the box, dark steel trim"""
     p = Piece("body")
     p.prism([(1.6, 0.62), (3.5, 0.62), (3.64, 0.8), (3.64, 1.3), (3.5, 1.45), (1.6, 1.45)], 2.25, fil=[0, 0.06, 0.06, 0.16, 0, 0], r=0.1, role="paint", name="cab")
     p.prism([(1.62, 1.4), (3.2, 1.4), (2.92, 2.5), (1.62, 2.5)], 2.2, fil=[0, 0, 0.2, 0.08], r=0.08, role="paint", name="cab top")
@@ -175,20 +248,37 @@ def boxtruck(C):
     pane_on(p, (3.2, 1.4), (2.92, 2.5), 0.1, 0.88, 1.9)
     p.prism([(-3.62, 0.98), (1.58, 0.98), (1.58, 3.22), (-3.62, 3.22)], 2.35, fil=0.1, r=0.07, role="trim", hint="trim", name="box")
     p.box((2.37, 0.24, 5.0), (0, 1.5, -1.02), r=0.01, segs=1, role="paint", name="box stripe")
-    p.box((2.08, 2.04, 0.05), (0, 2.08, -3.63), r=0.02, segs=1, hint="canvas", name="roll-up door")
-    p.box((1.0, 0.24, 6.9), (0, 0.77, -0.1), r=0.04, segs=1, hint="steel", name="chassis")
+    p.box((2.08, 2.04, 0.05), (0, 2.08, -3.63), r=0.02, segs=1, hint="canvas" if not fx else "steel", name="roll-up door")
+    p.box((1.0, 0.24, 6.9), (0, 0.77, -0.1), r=0.04, segs=1, hint="steel" if not fx else "dark", name="chassis")
     for s in (1, -1):
         p.arch(2.25, 0.48, 0.52, 0.62, s * 1.1, 0.08, name="wheel arch")
         p.box((0.32, 0.42, 0.06), (s * 0.93, 0.5, -2.78), r=0.015, segs=1, hint="rubber", name="mud flap")
-        p.tube((s * 1.1, 1.9, 2.5), (s * 1.3, 1.95, 2.55), 0.02, segs=5, hint="chrome", name="mirror arm")
-        p.box((0.07, 0.36, 0.16), (s * 1.335, 1.85, 2.55), r=0.025, segs=1, hint="chrome", name="mirror")
+        p.tube((s * 1.1, 1.9, 2.5), (s * 1.3, 1.95, 2.55), 0.02, segs=5, hint="chrome" if not fx else "dark", name="mirror arm")
+        p.box((0.07, 0.36, 0.16), (s * 1.335, 1.85, 2.55), r=0.025, segs=1, hint="chrome" if not fx else "dark", name="mirror")
         p.box((0.22, 0.06, 0.36), (s * 1.12, 0.46, 2.1), r=0.015, segs=1, hint="steel", name="step")
-        p.lamp((s * 0.92, 1.0, 3.63), 0.13, 1, name="headlamp")
-        p.lamp((s * 1.0, 1.2, -3.63), 0.085, -1, hint="taillamp", name="tail lamp")
-        p.lamp((s * 0.8, 1.2, -3.63), 0.052, -1, hint="lamp", ring=False, name="reversing lamp")
+        if fx:
+            p.box((0.3, 0.12, 0.07), (s * 0.92, 1.0, 3.625), r=0.025, segs=1, hint="lamp", name="headlamp")
+            p.cyl(0.045, 0.03, "z", (s * 0.92, 1.0, 3.66), segs=10, bevel=0.008, hint="lamp", name="lamp lens")
+            p.box((0.38, 0.2, 0.06), (s * 0.92, 1.0, 3.6), r=0.03, segs=1, hint="dark", name="lamp housing")
+            p.box((0.1, 0.22, 0.05), (s * 1.0, 1.2, -3.64), r=0.015, segs=1, hint="taillamp", name="tail lamp")
+            p.cyl(0.03, 0.03, "z", (s * 1.0, 1.2, -3.665), segs=10, bevel=0.006, hint="taillamp", name="tail lens")
+            p.box((0.1, 0.12, 0.05), (s * 0.8, 1.2, -3.64), r=0.015, segs=1, hint="lamp", name="reversing lamp")
+            slab(p, (0.025, 0.035, 4.9), (s * 1.178, 3.08, -1.02), r=0.008, segs=1, hint="light", name="box light strip")
+            for z in (0.6, -0.9, -2.4):
+                slab(p, (0.03, 1.9, 0.14), (s * 1.18, 2.12, z), r=0.012, segs=1, role="paint", name="box rib")
+        else:
+            p.lamp((s * 0.92, 1.0, 3.63), 0.13, 1, name="headlamp")
+            p.lamp((s * 1.0, 1.2, -3.63), 0.085, -1, hint="taillamp", name="tail lamp")
+            p.lamp((s * 0.8, 1.2, -3.63), 0.052, -1, hint="lamp", ring=False, name="reversing lamp")
         p.lamp((s * 1.08, 3.1, 1.58), 0.045, 1, hint="amber", ring=False, name="marker lamp")
-    p.box((1.3, 0.42, 0.07), (0, 1.0, 3.63), r=0.03, segs=1, hint="grille", name="grille")
-    p.box((2.41, 0.2, 0.18), (0, 0.55, 3.68), r=0.06, segs=2, hint="chrome", name="front bumper")
+    if fx:
+        p.box((1.3, 0.36, 0.07), (0, 1.0, 3.63), r=0.03, segs=1, hint="grille", name="grille")
+        slab(p, (1.9, 0.035, 0.04), (0, 1.2, 3.645), r=0.01, segs=1, hint="light", name="cab light strip")
+        p.box((2.1, 0.06, 0.34), (0, 2.42, 3.0), r=0.025, segs=1, rot=(0.25, 0, 0), hint="dark", name="sun visor")
+        p.box((2.41, 0.2, 0.18), (0, 0.55, 3.68), r=0.05, segs=1, hint="dark", name="front bumper")
+    else:
+        p.box((1.3, 0.42, 0.07), (0, 1.0, 3.63), r=0.03, segs=1, hint="grille", name="grille")
+        p.box((2.41, 0.2, 0.18), (0, 0.55, 3.68), r=0.06, segs=2, hint="chrome", name="front bumper")
     p.box((2.15, 0.12, 0.32), (0, 0.55, -3.62), r=0.03, segs=1, hint="steel", name="rear step bumper")
     plate(p, (0, 0.72, 3.65)); plate(p, (0, 0.82, -3.66))
     return p, {}
@@ -436,8 +526,231 @@ def strut():
     return p
 
 
+# ------------------------------------------------------------------------------------------------ H7: Farhaul's motorbike
+def _mv(C, name): return next(m for m in C["movers"] if m["name"] == name)
+def _wh(C, name): return next(w for w in C["wheels"] if w["name"] == name)
+
+
+def motorbike(C):
+    """H7 (2026-12-12, Farhaul): a near-future dual-sport trail bike, ~2.2 m long, two seats (rider + pillion). Moving
+    parts: `fork` (the upper fork, bars, mask and headlamp) turns about the raked steering axis through the front axle
+    (no fork offset, so the lower legs, which ride on the front wheel's pivot, stay on the hub); `fork_lower` (lower legs,
+    front guard, brake) follows the front wheel's suspension and steering; `swingarm` pivots with the back wheel."""
+    p = Piece("body")
+    Fw, Rw = _wh(C, "wheel_f"), _wh(C, "wheel_r")
+    fk, sa = _mv(C, "fork"), _mv(C, "swingarm")
+    A, U = Fw["at"], fk["axis"]
+    pt = lambda t, x=0.0: (x, A[1] + U[1] * t, A[2] + U[2] * t)
+    trim = dict(role="trim", hint="trim")
+    # frame: steering head, twin spars to the swingarm plates, a down tube and cradle under the engine, subframe rails
+    p.tube(pt(0.616), pt(0.796), 0.045, segs=10, name="steering head", **trim)
+    for s in (1, -1):
+        p.tube((s * 0.04, 1.0, 0.39), (s * 0.13, 0.62, -0.17), 0.03, segs=6, name="frame spar", **trim)
+        slab(p, (0.03, 0.22, 0.12), (s * 0.145, 0.52, sa["at"][2]), r=0.012, segs=1, name="swingarm plate", **trim)
+        p.tube((s * 0.08, 0.62, -0.15), (s * 0.07, 0.84, -0.86), 0.016, segs=6, name="subframe rail", **trim)
+    p.tube((0, 0.97, 0.43), (0, 0.3, 0.24), 0.032, segs=6, name="down tube", **trim)
+    p.tube((0, 0.3, 0.24), (0, 0.24, -0.05), 0.03, segs=6, name="cradle", **trim)
+    p.tube((0, 0.24, -0.05), (0, 0.47, -0.19), 0.03, segs=6, name="cradle", **trim)
+    # the power unit: case, finned head, side cover, radiator, bash plate
+    p.box((0.24, 0.3, 0.36), (0, 0.42, 0.04), r=0.05, segs=2, hint="dark", name="engine case")
+    p.box((0.2, 0.24, 0.2), (0, 0.64, 0.1), r=0.04, segs=1, rot=(-0.3, 0, 0), hint="steel", name="cylinder")
+    for k in range(3): slab(p, (0.26, 0.016, 0.22), (0, 0.585 + k * 0.05, 0.1 + k * 0.015), rot=(-0.3, 0, 0), hint="steel", name="cooling fin")
+    p.cyl(0.1, 0.04, "x", (0.13, 0.42, 0.02), segs=12, bevel=0.012, name="side cover", **trim)
+    p.box((0.3, 0.2, 0.05), (0, 0.66, 0.3), r=0.015, segs=1, hint="grille", name="radiator")
+    p.box((0.18, 0.03, 0.3), (0, 0.24, 0.04), r=0.01, segs=1, hint="steel", name="bash plate")
+    # bodywork: tank, wing shrouds with light strips, side panels, the seat, the tail with its lamp strip
+    p.prism([(0.36, 1.0), (0.05, 0.95), (0.02, 0.74), (0.3, 0.74), (0.4, 0.86)], 0.3, fil=0.05, r=0.04, role="paint", name="tank")
+    for s in (1, -1):
+        p.prism([(0.44, 0.95), (0.1, 0.93), (0.02, 0.66), (0.2, 0.56), (0.44, 0.7)], 0.04, at=(s * 0.165, 0, 0), fil=0.0, r=0.0, segs=1, role="paint", name="shroud")
+        slab(p, (0.02, 0.025, 0.28), (s * 0.19, 0.86, 0.25), r=0.005, segs=1, hint="light", name="light strip")
+        p.prism([(-0.05, 0.86), (-0.6, 0.86), (-0.42, 0.6), (-0.08, 0.64)], 0.03, at=(s * 0.12, 0, 0), fil=0.03, r=0.01, segs=1, role="paint", name="side panel")
+    p.prism([(0.12, 0.93), (0.0, 0.905), (-0.45, 0.9), (-0.84, 0.94), (-0.88, 0.88), (-0.45, 0.83), (0.08, 0.85)], 0.27, fil=0.03, r=0.04, hint="seat", name="seat")
+    p.prism([(-0.5, 0.86), (-1.06, 0.93), (-1.08, 0.88), (-0.6, 0.76)], 0.2, fil=0.02, r=0.03, role="paint", name="tail")
+    p.box((0.14, 0.035, 0.03), (0, 0.895, -1.07), r=0.01, segs=1, hint="taillamp", name="tail lamp")
+    p.cyl(0.022, 0.03, "z", (0, 0.895, -1.075), segs=10, bevel=0.006, hint="taillamp", name="tail lens")
+    # the tail rack (the cargo spot) on four short posts
+    slab(p, (0.24, 0.025, 0.26), (0, 0.95, -0.88), r=0.01, segs=1, hint="steel", name="tail rack")
+    for s in (1, -1):
+        for z in (-0.79, -0.97): p.tube((s * 0.09, 0.86, z), (s * 0.09, 0.95, z), 0.012, segs=5, hint="steel", name="rack post")
+        p.tube((s * 0.148, 0.86, -0.55), (s * 0.148, 0.9, -0.75), 0.014, segs=5, hint="steel", name="grab handle")
+    # exhaust down the right side (-x), up into a matte can under the tail
+    p.tube((-0.07, 0.66, 0.2), (-0.15, 0.4, 0.12), 0.025, segs=6, hint="steel", name="header")
+    p.tube((-0.15, 0.4, 0.12), (-0.17, 0.42, -0.3), 0.025, segs=6, hint="steel", name="header")
+    p.tube((-0.17, 0.42, -0.3), (-0.19, 0.66, -0.55), 0.025, segs=6, hint="steel", name="header")
+    p.tube((-0.19, 0.66, -0.5), (-0.19, 0.78, -0.92), 0.058, segs=10, hint="dark", name="silencer")
+    # footpegs (rider low, pillion higher on brackets), the rear shock, a folded side stand
+    for s in (1, -1):
+        p.box((0.1, 0.03, 0.06), (s * 0.2, 0.34, -0.06), r=0.01, segs=1, hint="steel", name="footpeg")
+        p.tube((s * 0.1, 0.36, -0.1), (s * 0.16, 0.34, -0.07), 0.015, segs=5, hint="steel", name="peg bracket")
+        p.box((0.09, 0.03, 0.05), (s * 0.21, 0.5, -0.5), r=0.01, segs=1, hint="steel", name="pillion peg")
+        p.tube((s * 0.08, 0.68, -0.48), (s * 0.17, 0.5, -0.5), 0.015, segs=5, hint="steel", name="peg bracket")
+    p.tube((0, 0.8, -0.22), (0, 0.47, -0.4), 0.022, segs=6, hint="chrome", name="shock rod")
+    p.tube((0, 0.84, -0.2), (0, 0.66, -0.3), 0.042, segs=8, hint="amber", name="shock spring")
+    p.tube((0.12, 0.3, -0.12), (0.15, 0.27, -0.42), 0.014, segs=5, hint="steel", name="side stand")
+    H = fk["at"]
+    loc = lambda q: (q[0] - H[0], q[1] - H[1], q[2] - H[2])
+    R = math.atan2(-U[2], U[1])                      # the rake (radians)
+    n = (0.0, math.sin(R), math.cos(R))              # forward, square to the fork
+    def at(t, fwd=0.0, x=0.0, up=0.0):
+        q = pt(t + up, x); return (q[0], q[1] + n[1] * fwd, q[2] + n[2] * fwd)
+    f = Piece("fork")
+    for s in (1, -1):
+        f.tube(loc(pt(0.36, s * 0.095)), loc(pt(0.8, s * 0.095)), 0.024, segs=8, hint="chrome", name="stanchion")
+        f.tube(loc(pt(0.82, s * 0.04)), loc((s * 0.04, 1.14, 0.333)), 0.018, segs=6, hint="steel", name="bar riser")
+        f.cyl(0.021, 0.12, "x", loc((s * 0.35, 1.14, 0.33)), segs=8, bevel=0.008, hint="rubber", name="grip")
+        f.tube(loc((s * 0.4, 1.14, 0.33)), loc((s * 0.4, 1.15, 0.38)), 0.012, segs=5, hint="steel", name="guard arm")
+        f.box((0.1, 0.07, 0.12), loc((s * 0.38, 1.15, 0.41)), r=0.03, segs=1, name="hand guard", **trim)
+        f.tube(loc((s * 0.26, 1.14, 0.33)), loc((s * 0.3, 1.32, 0.31)), 0.01, segs=5, hint="steel", name="mirror stalk")
+        f.box((0.11, 0.065, 0.03), loc((s * 0.31, 1.335, 0.31)), r=0.012, segs=1, hint="dark", name="mirror")
+    f.tube(loc((0.405, 1.14, 0.33)), loc((-0.405, 1.14, 0.33)), 0.015, segs=6, hint="steel", name="handlebar")
+    f.box((0.27, 0.045, 0.1), loc(pt(0.59)), r=0.015, segs=1, rot=(-R, 0, 0), name="bottom clamp", **trim)
+    f.box((0.27, 0.04, 0.09), loc(pt(0.82)), r=0.015, segs=1, rot=(-R, 0, 0), name="top clamp", **trim)
+    slab(f, (0.15, 0.09, 0.03), loc(at(0.86, 0.075)), r=0.012, segs=1, rot=(-R, 0, 0), hint="dash", name="display")
+    f.box((0.26, 0.3, 0.06), loc(at(0.6, 0.05)), r=0.03, segs=2, rot=(-R, 0, 0), role="paint", name="headlamp mask")
+    f.box((0.16, 0.07, 0.04), loc(at(0.64, 0.09)), r=0.015, segs=1, rot=(-R, 0, 0), hint="lamp", name="headlamp")
+    slab(f, (0.2, 0.025, 0.02), loc(at(0.52, 0.085)), r=0.008, segs=1, rot=(-R, 0, 0), hint="light", name="light strip")
+    lo = Piece("fork lower")
+    L = lambda t, x=0.0: (x, U[1] * t, U[2] * t)
+    for s in (1, -1): lo.tube(L(-0.05, s * 0.095), L(0.4, s * 0.095), 0.036, segs=8, name="lower leg", **trim)
+    lo.cyl(0.022, 0.24, "x", (0, 0, 0), segs=8, bevel=0.006, hint="steel", name="front axle")
+    lo.arch(0, 0, 0.385, 0.41, 0, 0.13, a0=0.3, a1=2.0, role="paint", hint="body", name="front guard", segs=10)
+    lo.box((0.22, 0.04, 0.06), (0, 0.36, -0.15), r=0.012, segs=1, hint="steel", name="guard bracket")
+    lo.box((0.04, 0.11, 0.08), (0.075, 0.07, -0.1), r=0.015, segs=1, hint="steel", name="brake caliper")
+    sw = Piece("swingarm")
+    P_ = sa["at"]; ra = (0, Rw["at"][1] - P_[1], Rw["at"][2] - P_[2])
+    for s in (1, -1): sw.tube((s * 0.1, 0, -0.02), (s * 0.1, ra[1], ra[2] - 0.03), 0.028, segs=6, name="swingarm", **trim)
+    sw.tube((0.1, -0.04, -0.14), (-0.1, -0.04, -0.14), 0.022, segs=6, name="swingarm brace", **trim)
+    sw.cyl(0.035, 0.32, "x", (0, 0, 0), segs=10, bevel=0.008, hint="steel", name="pivot")
+    sw.cyl(0.022, 0.27, "x", ra, segs=8, bevel=0.006, hint="steel", name="rear axle")
+    sw.box((0.2, 0.05, 0.06), (0, -0.035, -0.22), r=0.012, segs=1, hint="steel", name="shock link")
+    sw.arch(ra[2], ra[1], 0.375, 0.395, 0, 0.16, a0=1.2, a1=2.1, role="paint", hint="body", name="hugger", segs=6)
+    slab(sw, (0.02, 0.1, 0.5), (0.135, -0.075, -0.27), r=0.008, segs=1, rot=(-0.276, 0, 0), hint="dark", name="belt cover")
+    return p, {"fork": f, "fork_lower": lo, "swingarm": sw}
+
+
+# ------------------------------------------------------------------------------------------------ H7: module marks
+# A mark is an optional part a game shows when a module is fitted (Farhaul §6.3): built in MODEL space (bake + scene
+# transform = identity); `on` (contract marks[name].on) hangs it on a moving part instead of the frame (the bike's drone
+# rides on the fork). Each mark is its own mesh, hidden until kit.js setMarks(model, [...]) shows it.
+def _drone(p, c, s=1.0, pad=None, hint="dark"):
+    """a small four-rotor repair drone sitting on a pad: body, four arms, four rotor rings, a light"""
+    x, y, z = c
+    if pad: slab(p, pad[0], pad[1], hint="dark", name="drone pad")
+    p.box((0.13 * s, 0.05 * s, 0.13 * s), (x, y, z), r=0.02 * s, segs=1, role="trim", hint="trim", name="drone body")
+    slab(p, (0.06 * s, 0.02 * s, 0.03 * s), (x, y + 0.026 * s, z + 0.03 * s), r=0.006, segs=1, hint="light", name="drone light")
+    for dx in (1, -1):
+        for dz in (1, -1):
+            tip = (x + dx * 0.1 * s, y + 0.01 * s, z + dz * 0.1 * s)
+            p.tube((x + dx * 0.03 * s, y, z + dz * 0.03 * s), (x + dx * 0.085 * s, y + 0.008 * s, z + dz * 0.085 * s), 0.01 * s, segs=5, hint="steel", name="drone arm")
+            p.cyl(0.05 * s, 0.014 * s, "y", tip, segs=10, bevel=0.003, hint=hint, name="rotor")
+    for dx in (1, -1): p.box((0.015 * s, 0.03 * s, 0.1 * s), (x + dx * 0.04 * s, y - 0.035 * s, z), r=0.004, segs=1, hint="steel", name="drone skid")
+
+
+def marks_motorbike(C):
+    rack = Piece("rack")
+    for s in (1, -1):
+        rack.box((0.11, 0.3, 0.42), (s * 0.31, 0.68, -0.75), r=0.03, segs=2, role="trim", hint="trim", name="pannier")
+        slab(rack, (0.02, 0.03, 0.3), (s * 0.366, 0.74, -0.75), r=0.006, segs=1, hint="light", name="pannier light")
+        rack.tube((s * 0.13, 0.62, -0.5), (s * 0.265, 0.62, -0.95), 0.013, segs=5, hint="steel", name="pannier frame")
+        rack.tube((s * 0.265, 0.62, -0.95), (s * 0.265, 0.86, -0.95), 0.013, segs=5, hint="steel", name="pannier frame")
+        rack.tube((s * 0.08, 0.84, -0.72), (s * 0.27, 0.8, -0.72), 0.013, segs=5, hint="steel", name="pannier frame")
+    plate = Piece("plating")
+    plate.box((0.26, 0.04, 0.5), (0, 0.2, 0.04), r=0.015, segs=1, rot=(0.08, 0, 0), hint="steel", name="skid plate")
+    for s in (1, -1):
+        slab(plate, (0.025, 0.18, 0.26), (s * 0.205, 0.74, 0.24), r=0.008, segs=1, hint="steel", name="shroud armour")
+        for z in (0.14, 0.34): plate.cyl(0.012, 0.012, "x", (s * 0.219, 0.74, z), segs=6, hint="chrome", name="rivet", caps=True)
+    drone = Piece("drone")
+    _drone(drone, (0, 1.13, 0.54), 1.0, pad=((0.24, 0.025, 0.18), (0, 1.09, 0.54)))
+    drone.box((0.04, 0.05, 0.04), (0, 1.07, 0.49), r=0.01, segs=1, hint="steel", name="pad post")
+    eng = Piece("engine")
+    eng.cyl(0.06, 0.2, "z", (0.17, 0.58, -0.25), segs=10, bevel=0.015, hint="dark", name="intake pod")
+    eng.torus(0.061, 0.01, "z", (0.17, 0.58, -0.17), segs=12, tsegs=4, hint="amber", name="pod ring")
+    slab(eng, (0.08, 0.02, 0.3), (-0.19, 0.785, -0.7), r=0.008, segs=1, rot=(0.279, 0, 0), hint="steel", name="heat shield")
+    return {"rack": rack, "plating": plate, "drone": drone, "engine": eng}
+
+
+def marks_bicycle(C):
+    rack = Piece("rack")
+    slab(rack, (0.16, 0.02, 0.34), (0, 0.84, -0.58), r=0.006, segs=1, hint="steel", name="rack plate")
+    for s in (1, -1):
+        rack.tube((s * 0.06, 0.36, -0.53), (s * 0.07, 0.835, -0.66), 0.01, segs=5, hint="steel", name="rack strut")
+        rack.tube((s * 0.03, 0.835, -0.42), (s * 0.02, 0.86, -0.25), 0.01, segs=5, hint="steel", name="rack stay")
+    rack.box((0.28, 0.2, 0.34), (0, 0.945, -0.6), r=0.03, segs=2, role="trim", hint="trim", name="cargo box")
+    slab(rack, (0.2, 0.02, 0.025), (0, 0.95, -0.775), r=0.006, segs=1, hint="light", name="box light")
+    return {"rack": rack}
+
+
+def marks_jeep(C):
+    rack = Piece("rack")
+    for s in (1, -1):
+        rack.tube((s * 0.62, 1.97, -1.5), (s * 0.62, 1.97, 0.2), 0.02, segs=6, hint="steel", name="roof rail")
+        for z in (-1.4, 0.1): rack.box((0.04, 0.14, 0.06), (s * 0.62, 1.9, z), r=0.01, segs=1, hint="steel", name="rail foot")
+    for z in (-1.5, -0.65, 0.2): rack.tube((0.62, 1.97, z), (-0.62, 1.97, z), 0.018, segs=6, hint="steel", name="cross bar")
+    rack.box((0.5, 0.3, 0.42), (0.25, 2.13, -0.9), r=0.03, segs=1, role="trim", hint="trim", name="crate")
+    rack.box((0.46, 0.26, 0.4), (-0.3, 2.11, -0.35), r=0.03, segs=1, hint="steel", name="crate")
+    plate = Piece("plating")
+    for s in (1, -1):
+        slab(plate, (0.03, 0.3, 0.6), (s * 0.765, 0.72, -0.2), r=0.01, segs=1, hint="steel", name="door plate")
+        plate.tube((s * 0.56, 0.48, 1.935), (s * 0.56, 1.0, 1.93), 0.03, segs=6, hint="steel", name="bull bar")
+    plate.tube((0.56, 1.0, 1.93), (-0.56, 1.0, 1.93), 0.03, segs=6, hint="steel", name="bull bar")
+    plate.tube((0.56, 0.74, 1.94), (-0.56, 0.74, 1.94), 0.026, segs=6, hint="steel", name="bull bar")
+    plate.box((1.0, 0.03, 0.6), (0, 0.33, 1.5), r=0.01, segs=1, hint="steel", name="skid plate")
+    mast = Piece("mast")
+    mast.tube((0.83, 0.85, -1.72), (0.83, 2.42, -1.72), 0.035, segs=8, hint="steel", name="mast")
+    for y in (1.2, 1.6): mast.box((0.14, 0.04, 0.05), (0.77, y, -1.72), r=0.01, segs=1, hint="steel", name="mast bracket")
+    mast.tube((0.83, 2.4, -1.72), (0.7, 2.46, -1.72), 0.025, segs=6, hint="steel", name="mast arm")
+    mast.cyl(0.12, 0.05, "y", (0.7, 2.49, -1.72), segs=12, bevel=0.01, role="trim", hint="trim", name="scanner ring")
+    mast.ball(0.07, (0.7, 2.54, -1.72), scale=(1, 0.8, 1), segs=10, rings=5, hint="light", name="scanner dome")
+    drone = Piece("drone")
+    _drone(drone, (-0.3, 1.15, 1.25), 1.3, pad=((0.4, 0.03, 0.34), (-0.3, 1.085, 1.25)))
+    eng = Piece("engine")
+    eng.box((0.3, 0.08, 0.44), (0.28, 1.1, 1.0), r=0.025, segs=1, hint="dark", name="hood scoop")
+    slab(eng, (0.22, 0.02, 0.03), (0.28, 1.12, 1.225), r=0.006, segs=1, hint="light", name="scoop light")
+    eng.tube((0.8, 0.9, 1.0), (0.82, 1.55, 0.62), 0.045, segs=8, hint="dark", name="snorkel")
+    eng.box((0.1, 0.08, 0.14), (0.82, 1.6, 0.64), r=0.02, segs=1, hint="dark", name="snorkel head")
+    return {"rack": rack, "plating": plate, "mast": mast, "drone": drone, "engine": eng}
+
+
+def marks_boxtruck(C):
+    rack = Piece("rack")
+    for s in (1, -1):
+        rack.tube((s * 0.9, 2.62, 1.75), (s * 0.9, 2.62, 2.75), 0.022, segs=6, hint="steel", name="roof rail")
+        for z in (1.8, 2.7): rack.box((0.05, 0.14, 0.05), (s * 0.9, 2.55, z), r=0.01, segs=1, hint="steel", name="rail foot")
+    for z in (1.78, 2.25, 2.72): rack.tube((0.9, 2.62, z), (-0.9, 2.62, z), 0.02, segs=6, hint="steel", name="cross bar")
+    rack.box((0.6, 0.32, 0.5), (0.35, 2.79, 2.2), r=0.03, segs=1, role="trim", hint="trim", name="crate")
+    rack.box((0.5, 0.28, 0.45), (-0.4, 2.77, 2.1), r=0.03, segs=1, hint="steel", name="crate")
+    plate = Piece("plating")
+    for s in (1, -1):
+        slab(plate, (0.03, 0.28, 1.2), (s * 1.14, 1.28, 2.6), r=0.01, segs=1, hint="steel", name="cab plate")
+        plate.tube((s * 0.55, 0.62, 3.72), (s * 0.55, 1.3, 3.72), 0.035, segs=6, hint="steel", name="front guard")
+        for z in (2.2, 3.0): plate.cyl(0.014, 0.012, "x", (s * 1.156, 1.28, z), segs=6, hint="chrome", name="rivet")
+    plate.tube((0.55, 1.3, 3.72), (-0.55, 1.3, 3.72), 0.035, segs=6, hint="steel", name="front guard")
+    plate.tube((0.55, 0.88, 3.72), (-0.55, 0.88, 3.72), 0.03, segs=6, hint="steel", name="front guard")
+    mast = Piece("mast")
+    mast.box((0.3, 0.04, 0.3), (-0.85, 3.235, 1.2), r=0.01, segs=1, hint="steel", name="mast base")
+    mast.tube((-0.85, 3.24, 1.2), (-0.85, 4.12, 1.2), 0.045, segs=8, hint="steel", name="mast")
+    mast.cyl(0.18, 0.06, "y", (-0.85, 4.15, 1.2), segs=14, bevel=0.012, role="trim", hint="trim", name="scanner ring")
+    mast.ball(0.09, (-0.85, 4.21, 1.2), scale=(1, 0.8, 1), segs=10, rings=5, hint="light", name="scanner dome")
+    drone = Piece("drone")
+    slab(drone, (0.05, 0.02, 0.6), (0.33, 3.265, -2.9), r=0.006, segs=1, hint="light", name="pad light")
+    slab(drone, (0.05, 0.02, 0.6), (-0.33, 3.265, -2.9), r=0.006, segs=1, hint="light", name="pad light")
+    _drone(drone, (0, 3.33, -2.9), 1.7, pad=((0.72, 0.04, 0.72), (0, 3.24, -2.9)))
+    eng = Piece("engine")
+    for s in (1, -1):
+        eng.tube((s * 1.24, 0.9, 1.66), (s * 1.24, 3.05, 1.66), 0.06, segs=10, hint="steel", name="exhaust stack")
+        eng.cyl(0.07, 0.08, "y", (s * 1.24, 3.07, 1.66), segs=10, bevel=0.015, hint="dark", name="stack cap")
+        for y in (1.3, 2.2): eng.box((0.14, 0.05, 0.05), (s * 1.16, y, 1.66), r=0.01, segs=1, hint="steel", name="stack bracket")
+    return {"rack": rack, "plating": plate, "mast": mast, "drone": drone, "engine": eng}
+
+
+MARKS = {"motorbike": marks_motorbike, "bicycle_frontier": marks_bicycle, "jeep_frontier": marks_jeep, "boxtruck_frontier": marks_boxtruck}
+# wheel looks per model (the wheel's size and kind stay the contract's)
+WHEEL_STYLE = {"bicycle_frontier": "frontier", "jeep_frontier": "frontier", "boxtruck_frontier": "frontier", "motorbike": "frontier"}
+
+
 BUILD = {
-    "rover": rover,
+    "rover": rover, "motorbike": motorbike,
+    "bicycle_frontier": lambda C: bicycle(C, True), "jeep_frontier": lambda C: jeep(C, True), "boxtruck_frontier": lambda C: boxtruck(C, True),
     "bicycle": bicycle, "hatchback": hatchback, "pickup": pickup, "jeep": jeep, "boxtruck": boxtruck,
     "tractor_red": lambda C: tractor(C, False), "tractor_cab": lambda C: tractor(C, True),
     "trailer": lambda C: trailer_body(C, False), "livestock_trailer": lambda C: trailer_body(C, True),
@@ -447,10 +760,35 @@ BUILD = {
 
 
 # ------------------------------------------------------------------------------------------------ wheels + steering wheel
-def wheel(kind, r, w):
-    """one wheel at the origin, axle along x, the outer face +x"""
+def wheel(kind, r, w, style=None):
+    """one wheel at the origin, axle along x, the outer face +x; style "frontier" = H7's near-future look (composite
+    three-spoke bicycle wheels, trim-coloured rims with dark hub caps)"""
     from vk_lib import fillet
     p = Piece("wheel")
+    fx = style == "frontier"
+    if kind == "moto":
+        # H7 motorbike: a knobbly trail tyre (two staggered rows of plain lug boxes), a disc-covered rim, a brake rotor
+        ri = r - 0.09
+        sec = fillet([(ri, -w / 2), (r - 0.022, -w / 2 - 0.006), (r - 0.022, w / 2 + 0.006), (ri, w / 2)], [0, w * 0.4, w * 0.4, 0], 2)
+        p.lathe(sec, "x", (0, 0, 0), segs=20, hint="tread", name="tyre")
+        n = 18
+        for i in range(n):
+            for row, sd in ((0, 1), (1, -1)):
+                a = (i + 0.5 * row) / n * 2 * PI - PI / 2
+                plainbox(p, (w * 0.42, 0.03, 0.05), (sd * w * 0.22, math.sin(a) * (r - 0.015), math.cos(a) * (r - 0.015)), (PI / 2 - a, 0, 0), hint="rubber", name="knob")
+        p.cyl(ri + 0.012, w * 0.7, "x", segs=16, bevel=0.01, role="trim", hint="rim", name="rim")
+        p.cyl(ri - 0.02, w * 0.74, "x", segs=14, bevel=0.012, hint="dark", name="wheel cover")
+        p.cyl(0.05, w + 0.06, "x", segs=10, bevel=0.01, hint="steel", name="hub")
+        p.cyl(0.12, 0.008, "x", (w * 0.37 + 0.012, 0, 0), segs=14, bevel=0.0, hint="chrome", name="brake disc")
+        return p
+    if kind == "bike" and fx:
+        p.torus(r - 0.027, 0.026, "x", segs=18, tsegs=6, hint="rubber", name="tyre")
+        p.torus(r - 0.058, 0.014, "x", segs=20, tsegs=4, role="trim", hint="rim", name="rim")
+        for i in range(3):
+            a = i / 3 * 2 * PI
+            p.box((0.024, r - 0.08, 0.045), (0, math.sin(a) * (r - 0.03) / 2 + 0.0, math.cos(a) * (r - 0.03) / 2), r=0.008, segs=1, rot=(PI / 2 - a, 0, 0), hint="dark", name="composite spoke")
+        p.cyl(0.035, 0.1, "x", segs=10, bevel=0.01, hint="steel", name="hub")
+        return p
     if kind == "bike":
         p.torus(r - 0.027, 0.026, "x", segs=18, tsegs=6, hint="rubber", name="tyre")
         p.torus(r - 0.058, 0.012, "x", segs=20, tsegs=4, hint="chrome", name="rim")
@@ -489,12 +827,12 @@ def wheel(kind, r, w):
     if dual: tyre(w * 0.26, w * 0.46); tyre(-w * 0.26, w * 0.46)
     else: tyre(0, w)
     span = w * (0.95 if dual else 0.82)
-    trim = "trim" if kind in ("tractor_rear", "tractor_front") else None
+    trim = "trim" if kind in ("tractor_rear", "tractor_front") or fx else None
     p.cyl(ri + 0.015, span, "x", segs=14, bevel=min(0.03, ri * 0.15), role=trim, hint="rim", name="rim")
     if tr:
         p.cyl(ri * 0.36, span + 0.05, "x", (0.0, 0, 0), segs=10, bevel=0.02, hint="steel", name="hub")
     else:
-        p.cyl(ri * 0.34, 0.04, "x", (span / 2 - 0.005, 0, 0), r2=ri * 0.22, segs=10, bevel=0.01, hint="chrome", name="hub cap")
+        p.cyl(ri * 0.34, 0.04, "x", (span / 2 - 0.005, 0, 0), r2=ri * 0.22, segs=10 if not fx else 6, bevel=0.01, hint="dark" if fx else "chrome", name="hub cap")
     return p
 
 

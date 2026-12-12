@@ -33,9 +33,10 @@ test('two-wheelers on the motorcycle controller: stand at rest, ride, lean into 
     assert.ok(d.tilt(v) < 10 && Math.abs(kmh(v)) < 3, `${m} brakes to a stop upright (${d.tilt(v).toFixed(1)}°, ${kmh(v).toFixed(1)} km/h)`);
     d.dispose();
   }
-  // the motorbike is drawn as the bicycle at 1.3x until Vehicle Kit makes it (H7)
+  // H7: the motorbike is Vehicle Kit's own model (no stand-in): its wheels, two seats (rider + pillion)
   const ms = specFor(PRESETS.motorbike);
-  assert.equal(ms.base, 'bicycle'); assert.ok(Math.abs(ms.wheels[0].r - 0.442) < 1e-3, 'stand-in wheels 1.3x');
+  assert.equal(ms.id, 'motorbike'); assert.ok(!ms.base && !PRESETS.motorbike.standIn);
+  assert.equal(ms.wheels[0].r, 0.36); assert.equal(ms.wheels[1].r, 0.35); assert.equal(ms.sockets.seats.length, 2); assert.equal(PRESETS.motorbike.seats.length, 2);
 });
 
 test('the box truck: ~80 km/h on the flat; climbs a 14 % gravel grade with 1.3 t of cargo', async () => {

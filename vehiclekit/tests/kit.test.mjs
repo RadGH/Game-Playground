@@ -27,9 +27,9 @@ function piece(id, key) {
   return { pos: Float64Array.from(pos), uv: Float64Array.from(uv16, x => x / 65535), tri: Uint32Array.from(idx), role, p };
 }
 
-test('the catalogue, the contract, the looks and the packed models list the same 18 models; every paint exists', () => {
+test('the catalogue, the contract, the looks and the packed models list the same 22 models; every paint exists', () => {
   const ids = [...ALL].sort();
-  assert.equal(ids.length, 18);   // 17 + Drive Kit's rover (2026-12-10)
+  assert.equal(ids.length, 22);   // 17 + Drive Kit's rover (2026-12-10) + H7's motorbike and three frontier shells
   assert.deepEqual(Object.keys(CONTRACT).filter(k => !k.startsWith('_')).sort(), ids);
   assert.deepEqual(Object.keys(PACK.models).sort(), ids);
   assert.deepEqual(Object.keys(LOOKS).filter(k => !k.startsWith('_')).sort(), ids);
@@ -45,6 +45,7 @@ test('the catalogue, the contract, the looks and the packed models list the same
 test('every piece samples only its own atlas tile; meshes are clean; budgets hold', () => {
   const budget = { vehicle: 8500, trailer: 7000, implement: 6000 }, AW = PACK.atlas.w, AH = PACK.atlas.h;
   const faults = [];
+  assert.equal(PACK.atlas.w, 2048); assert.equal(PACK.atlas.h, 2048);
   for (const id of ALL) {
     const [tx, ty, ts] = PACK.models[id].tile;
     const u0 = tx / AW, u1 = (tx + ts) / AW, v1 = 1 - ty / AH, v0 = 1 - (ty + ts) / AH;
@@ -71,7 +72,7 @@ test('the footprint is the contract\'s; sizes against a 1.8 m person; wheels sta
     for (const k of [0, 2]) { near(s.bounds.min[k], b.min[k], 0.01, `${id} footprint min ${'xyz'[k]}`); near(s.bounds.max[k], b.max[k], 0.01, `${id} footprint max ${'xyz'[k]}`); }
     near(s.bounds.min[1], 0, 0.005, `${id}: sits on the ground`);
   }
-  const want = { bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8], rover: [3.8, 4.4, 2.6, 3.1] };
+  const want = { motorbike: [2.0, 2.3, 1.2, 1.45], bicycle_frontier: [1.6, 1.9, 0.9, 1.25], jeep_frontier: [3.5, 4.1, 1.7, 2.0], boxtruck_frontier: [6.8, 7.8, 2.9, 3.4], bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8], rover: [3.8, 4.4, 2.6, 3.1] };
   for (const [id, [l0, l1, h0, h1]] of Object.entries(want)) {
     const s = modelSpec(id), len = s.bounds.max[2] - s.bounds.min[2], h = s.bounds.max[1];
     assert.ok(len >= l0 && len <= l1, `${id}: ${len} m long`); assert.ok(h >= h0 && h <= h1, `${id}: ${h} m tall`);
@@ -103,9 +104,12 @@ test('sockets: a driver first, seats inside the footprint, hitches at the back, 
   for (const id of IMPLEMENTS) { const S = modelSpec(id).sockets; assert.deepEqual(S.tongue, [0, 0, 0], `${id}: built from the mount point`); assert.ok(S.bar, `${id}: work bar`); }
   assert.equal(modelSpec('tiller').sockets.bar.width, 3); assert.equal(modelSpec('wide_tiller').sockets.bar.width, 5);
   assert.equal(modelSpec('pickup').sockets.pet.kind, 'bed');
-  // the lamps sit on the painted lamps: every head / tail lamp socket is within 6 cm of the body's surface points
+  // the lamps sit on the painted lamps: every head / tail lamp socket is within 6 cm of the body's surface points (or a
+  // moving part's: the motorbike's headlamp turns with its fork)
   for (const id of VEHICLES) {
-    const M = piece(id, 'body'), L = modelSpec(id).sockets.lamps;
+    const pts = [...piece(id, 'body').pos], L = modelSpec(id).sockets.lamps;
+    for (const s of PACK.models[id].scene.filter(s => s.mover)) { const q = piece(id, s.piece).pos, m = s.m; for (let i = 0; i < q.length; i += 3) pts.push(q[i] + m[0][3], q[i + 1] + m[1][3], q[i + 2] + m[2][3]); }
+    const M = { pos: pts };
     for (const p of [...L.head, ...L.tail]) {
       let best = 9; for (let i = 0; i < M.pos.length; i += 3) best = Math.min(best, Math.hypot(M.pos[i] - p[0], M.pos[i + 1] - p[1], M.pos[i + 2] - p[2]));
       assert.ok(best < 0.06, `${id}: lamp socket ${p} is ${best.toFixed(2)} m from the model`);
@@ -138,4 +142,75 @@ test('three.js models: textured, one material, a mesh per wheel and moving part,
   assert.equal(K.vehicleMaterial().userData.kind, 'vehicle');
   const t = K.buildModel('tiller'); K.animateModel(t, { lowered: 0, spin: 0.5 });
   assert.equal(t.userData.holder.position.y, 0.35); assert.equal(t.getObjectByName('rotor').rotation.x, -0.5);
+});
+
+// ------------------------------------------------------------------------------------------------ H7 (2026-12-12)
+// The contract of every model that existed before H7, frozen (sha-256 of its JSON, first 16 hex): sizes, sockets, wheels
+// and moving parts may not move — Larkfield and Drive Kit read them.
+const FROZEN = {"bicycle":"2f21ecc6aafcf363","hatchback":"56ac321d993aa4b9","pickup":"008746b4e145bea6","jeep":"9ee6ac6c339ec660","boxtruck":"ed3ae2ba44bfce3b","tractor_red":"1c18f969e4457568","tractor_cab":"83f575d485abe243","trailer":"47bbae5d1520a0af","livestock_trailer":"a92177b9352257cc","tiller":"5e4f3c1f22847f89","wide_tiller":"6f31611e4b44d4eb","seeder":"cad07094b5eeb542","waterer":"07b9211d2210f74f","harvester":"042aa6038870aa30","mower":"0ca374e789fd51f7","log_grapple":"e8b7aa857de9e3d2","snow_plough":"25d4bd955165897b","rover":"dfdc92afb3f61980"};
+const { createHash } = await import('node:crypto');
+const SHELLS = { bicycle_frontier: 'bicycle', jeep_frontier: 'jeep', boxtruck_frontier: 'boxtruck' };
+const MARKS = { motorbike: ['rack', 'plating', 'drone', 'engine'], bicycle_frontier: ['rack'], jeep_frontier: ['rack', 'plating', 'mast', 'drone', 'engine'], boxtruck_frontier: ['rack', 'plating', 'mast', 'drone', 'engine'] };
+
+test('H7: the old contracts are unchanged; each frontier shell keeps its model\'s sizes, seats, sockets, wheels and moving parts exactly', () => {
+  for (const [id, h] of Object.entries(FROZEN)) assert.equal(createHash('sha256').update(JSON.stringify(CONTRACT[id])).digest('hex').slice(0, 16), h, `${id}: contract changed`);
+  for (const [id, base] of Object.entries(SHELLS)) {
+    assert.equal(CONTRACT[id].shellOf, base);
+    for (const k of ['implement', 'dims', 'bounds', 'sockets', 'wheels', 'movers']) assert.deepEqual(CONTRACT[id][k], CONTRACT[base][k], `${id}: ${k}`);
+    const a = modelSpec(id).bounds, b = modelSpec(base).bounds;
+    for (const k of [0, 2]) { assert.ok(Math.abs(a.min[k] - b.min[k]) <= 0.01 && Math.abs(a.max[k] - b.max[k]) <= 0.01, `${id}: footprint ${'xyz'[k]}`); }
+    assert.equal(K.buildModel(id).userData.wheels.length, K.buildModel(base).userData.wheels.length);
+  }
+});
+
+test('H7: the motorbike — two seats (rider + pillion) with hands and feet, a fork that steers about its raked axis, lower legs on the front wheel, a swingarm that follows the back wheel', async () => {
+  const THREE = await import('three');
+  const s = modelSpec('motorbike'), S = s.sockets;
+  assert.equal(S.seats.length, 2); assert.equal(S.seats[0].pose, 'drive'); assert.equal(S.seats[1].pose, 'sit');
+  for (const st of S.seats) { assert.equal(st.hands.length, 2); assert.equal(st.feet.length, 2); assert.ok(st.feet.every(f => f[1] < st.at[1] - 0.3), 'feet on pegs below the seat'); }
+  assert.ok(S.seats[1].at[2] < S.seats[0].at[2] - 0.3, 'the pillion sits behind the rider');
+  const len = s.bounds.max[2] - s.bounds.min[2]; assert.ok(len > 2.05 && len < 2.3, `${len} m long (a real trail bike: ~2.2 m)`);
+  const wb = s.wheels[0].at[2] - s.wheels[1].at[2]; assert.ok(wb > 1.35 && wb < 1.5, `wheelbase ${wb}`);
+  const m = K.buildModel('motorbike'), U = m.userData;
+  const fork = U.movers.find(x => x.kind === 'fork'), lower = U.movers.find(x => x.kind === 'fork_lower'), arm = U.movers.find(x => x.kind === 'swingarm');
+  assert.ok(fork.node && lower.node && arm.node, 'three moving parts');
+  const wf = U.wheels.find(w => w.name === 'wheel_f');
+  assert.equal(lower.node.parent.parent, wf.pivot, 'the lower legs ride on the front wheel pivot');
+  // the axis passes through the front axle (no fork offset): turning the fork keeps the axle point where it is
+  const axle = new THREE.Vector3(...wf.at), local = axle.clone().sub(new THREE.Vector3(...fork.at));
+  K.animateModel(m, { steer: 0.4 }); const turned = local.clone().applyQuaternion(fork.node.quaternion);
+  assert.ok(turned.distanceTo(local) < 1e-3, 'the fork turns about the axle line'); assert.ok(Math.abs(fork.node.quaternion.w - Math.cos(0.2)) < 1e-9);
+  // swingarm: lift the back wheel 8 cm; the arm's back end follows the axle
+  const wr = U.wheels.find(w => w.name === 'wheel_r');
+  K.suspendModel(m, { wheel_r: 0.08 });
+  m.updateMatrixWorld(true);
+  const end = new THREE.Vector3(0, wr.at[1] - arm.at[1], wr.at[2] - arm.at[2]).applyEuler(arm.node.rotation).add(new THREE.Vector3(...arm.at));
+  assert.ok(Math.abs(end.y - (wr.at[1] + 0.08)) < 1e-6 && Math.abs(wr.pivot.position.y - (wr.at[1] + 0.08)) < 1e-9, `swingarm end ${end.y}`);
+});
+
+test('H7: module marks — rack / plating / mast / drone / engine where the design allows, hidden until setMarks shows them, inside the footprint, painted', () => {
+  for (const [id, want] of Object.entries(MARKS)) {
+    assert.deepEqual(K.markNames(id), want, `${id}: marks`);
+    assert.deepEqual(Object.keys(modelSpec(id).marks), want);
+    const m = K.buildModel(id), base = K.modelStats(m);
+    assert.equal(base.tris, modelSpec(id).tris.total, `${id}: marks hidden at first`);
+    assert.deepEqual(K.setMarks(m, ['rack', 'nonsense']), ['rack']);
+    assert.equal(K.modelStats(m).tris, base.tris + modelSpec(id).marks.rack.tris, `${id}: the rack shows`);
+    assert.deepEqual(K.setMarks(m, want), want);
+    const all = K.modelStats(m); assert.ok(all.draws <= 12, `${id}: ${all.draws} draws with every mark`); assert.ok(all.textured);
+    assert.ok(all.tris <= 8500 + 2500, `${id}: ${all.tris} triangles with every mark`);
+    K.setMarks(m, []); assert.equal(K.modelStats(m).tris, base.tris);
+    // inside the footprint (a mast may rise; nothing sticks out sideways or past the bumpers)
+    const b = CONTRACT[id].bounds;
+    for (const mk of PACK.models[id].marks) {
+      const P = piece(id, mk.piece).pos;
+      for (let i = 0; i < P.length; i += 3) assert.ok(P[i] >= b.min[0] - 0.01 && P[i] <= b.max[0] + 0.01 && P[i + 2] >= b.min[2] - 0.01 && P[i + 2] <= b.max[2] + 0.01 && P[i + 1] >= -0.001, `${id} ${mk.mark}: a point outside the footprint`);
+      assert.ok(CONTRACT[id].marks[mk.mark].at.length === 3, `${id} ${mk.mark}: an anchor`);
+    }
+    // paint swaps reach the marks (a trim-coloured crate turns with the trim)
+    K.setLook(m, { trim: 'copper' });
+  }
+  assert.equal(modelSpec('motorbike').marks.drone.on, 'fork', 'the bike\'s drone rides on the fork');
+  for (const id of ['bicycle_frontier']) assert.ok(!K.markNames(id).includes('mast') && !K.markNames(id).includes('drone'));
+  for (const id of ALL.filter(i => !MARKS[i])) assert.deepEqual(K.markNames(id), [], `${id}: no marks`);
 });

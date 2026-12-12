@@ -39,6 +39,15 @@
   .dk-seats button { min-height: 40px; }
   .dk-prompt { bottom: calc(176px + var(--dk-safe-b)); }
 }
+/* H7 (lead's look, 2026-12-12): inside a host page on a phone (Realm Kit: its minimap is 116 px in the top-left corner)
+   the readout sits to the right of the minimap, a little smaller, so neither covers the other */
+@media (pointer: coarse) and (max-width: 640px) {
+  body:not(.dk-page) .dk-dash { left: calc(134px + var(--dk-safe-l)); right: calc(8px + var(--dk-safe-r)); width: auto; transform: none; align-items: stretch; gap: 6px; }
+  body:not(.dk-page) .dk-read { flex-wrap: wrap; justify-content: center; gap: 4px 8px; padding: 4px 10px; }
+  body:not(.dk-page) .dk-read b { font-size: 22px; }
+  body:not(.dk-page) .dk-rpm { width: 64px; }
+  body:not(.dk-page) .dk-state { justify-content: center; flex-wrap: wrap; }
+}
 
 /* ---- the Tuning panel */
 .dk-panel { position: fixed; top: calc(66px + var(--dk-safe-t)); right: calc(10px + var(--dk-safe-r)); bottom: calc(10px + var(--dk-safe-b)); width: min(380px, calc(100vw - 20px)); overflow-y: auto; overscroll-behavior: contain;

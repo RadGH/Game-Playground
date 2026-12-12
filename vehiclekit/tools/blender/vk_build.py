@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import importlib, vk_lib, vk_models
 importlib.reload(vk_lib); importlib.reload(vk_models)
-from vk_models import BUILD, wheel, steering
+from vk_models import BUILD, wheel, steering, MARKS, WHEEL_STYLE
 
 KIT = os.path.dirname(os.path.dirname(HERE))
 CON = json.load(open(os.path.join(KIT, "data", "contract.json"), encoding="utf8"))
@@ -32,7 +32,7 @@ def build(id_):
     scene, bake = [{"piece": "body", "m": [list(r) for r in Matrix.Identity(4)]}], {"body": Matrix.Identity(4)}
     for w in C["wheels"]:
         k = wkey(w)
-        if k not in pieces: pieces[k] = wheel(w["kind"], w["r"], w["width"])
+        if k not in pieces: pieces[k] = wheel(w["kind"], w["r"], w["width"], WHEEL_STYLE.get(id_))
         ry = math.pi / 2 if w["kind"] == "spare" else (math.pi if w["side"] < 0 else 0.0)
         M = xform(w["at"], ry)
         scene.append({"piece": k, "wheel": w["name"], "m": [list(r) for r in M]})
@@ -44,6 +44,12 @@ def build(id_):
         pieces[key] = pc
         M = xform(m["at"], 0.0, m.get("tilt", 0.0))
         scene.append({"piece": key, "mover": m["name"], "m": [list(r) for r in M]}); bake[key] = M
+    # H7: module marks — optional parts in model space (identity), hidden until a game shows them; not in the scene
+    # (the clay sheet, the footprint and the triangle count are the model without marks), painted from their own sheet
+    marks = []
+    for nm, pc in (MARKS[id_](C).items() if id_ in MARKS else []):
+        key = "mark:" + nm; pieces[key] = pc; I = Matrix.Identity(4)
+        marks.append({"piece": key, "mark": nm, "on": (C.get("marks") or {}).get(nm, {}).get("on"), "m": [list(r) for r in I]}); bake[key] = I
 
     culled = sum(pc.cull() for pc in pieces.values())
     # one Blender mesh of every piece where it sits for the bake (wheels once per kind), unwrapped together
@@ -99,8 +105,11 @@ def build(id_):
     diff = max(abs(lo[0] - b["min"][0]), abs(hi[0] - b["max"][0]), abs(lo[2] - b["min"][2]), abs(hi[2] - b["max"][2]))
     print(f"RES {id_}: {tris} tris ({len(out['body']['tris'])} body, {culled} hidden faces dropped), footprint x {lo[0]:.3f}..{hi[0]:.3f} (want {b['min'][0]}..{b['max'][0]}) "
           f"z {lo[2]:.3f}..{hi[2]:.3f} (want {b['min'][2]}..{b['max'][2]}) y {lo[1]:.3f}..{hi[1]:.3f} (want ..{b['max'][1]})  worst {diff:.3f}")
+    for mk in marks:
+        vs = out[mk["piece"]]["verts"]; mlo = [min(v[i] for v in vs) for i in range(3)]; mhi = [max(v[i] for v in vs) for i in range(3)]
+        print(f"MARK {id_} {mk['mark']}: {len(out[mk['piece']]['tris'])} tris, x {mlo[0]:.3f}..{mhi[0]:.3f} z {mlo[2]:.3f}..{mhi[2]:.3f} y ..{mhi[1]:.3f}")
     from vk_lib import HINTS
-    json.dump({"id": id_, "hints": HINTS, "pieces": out, "bake": {k: [list(r) for r in M] for k, M in bake.items()}, "scene": scene,
+    json.dump({"id": id_, "hints": HINTS, "pieces": out, "bake": {k: [list(r) for r in M] for k, M in bake.items()}, "scene": scene, "marks": marks,
                "parts": {k: [{x: y for x, y in q.items() if x != "f0"} for q in pieces[k].parts] for k in names}, "box": {"min": lo, "max": hi}},
               open(os.path.join(OUT, id_ + ".json"), "w"), separators=(",", ":"))
     bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)

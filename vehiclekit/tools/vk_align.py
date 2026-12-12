@@ -17,12 +17,13 @@ def bbox(m):
     return np.quantile(xs, 0.003), np.quantile(xs, 0.997) + 1, np.quantile(ys, 0.003), np.quantile(ys, 0.997) + 1
 
 
-def align(id_, path=None):
-    meta = json.load(open(os.path.join(BUILD, id_ + "_views.json")))
-    pic = np.asarray(Image.open(path or os.path.join(REF, id_, "paint.png")).convert("RGB")).astype(np.float64)
+def align(id_, path=None, tag=""):
+    """tag "_marks" (H7) = the marks sheet (build/<id>_marks_views.json, ref/<id>/marks.png)"""
+    meta = json.load(open(os.path.join(BUILD, id_ + tag + "_views.json")))
+    pic = np.asarray(Image.open(path or os.path.join(REF, id_, "marks.png" if tag else "paint.png")).convert("RGB")).astype(np.float64)
     if pic.shape[1] != meta["size"][0] or pic.shape[0] != meta["size"][1]:
         pic = np.asarray(Image.fromarray(pic.astype(np.uint8)).resize(tuple(meta["size"]), Image.LANCZOS)).astype(np.float64)
-    clay = np.asarray(Image.open(os.path.join(BUILD, id_ + "_mask.png"))) > 127
+    clay = np.asarray(Image.open(os.path.join(BUILD, id_ + tag + "_mask.png"))) > 127
     border = np.concatenate([pic[:6].reshape(-1, 3), pic[-6:].reshape(-1, 3), pic[:, :6].reshape(-1, 3), pic[:, -6:].reshape(-1, 3)])
     bg = np.median(border, 0)
     fg = np.linalg.norm(pic - bg, axis=2) > 22
@@ -39,10 +40,11 @@ def align(id_, path=None):
         out[k] = {"sx": sx, "sy": sy, "dx": dx + x0 * (1 - sx), "dy": dy + y0 * (1 - sy), "scale_off": off,
                   "shift_px": float(max(abs(b[0] - a[0]), abs(b[2] - a[2])))}
         worst = max(worst, off)
-    json.dump(out, open(os.path.join(BUILD, id_ + "_align.json"), "w"), indent=1)
-    print(f"align {id_}: worst scale off {worst * 100:.1f}% " + " ".join(f"{k} {o['scale_off'] * 100:.1f}%/{o.get('shift_px', 0):.0f}px" for k, o in out.items()))
+    json.dump(out, open(os.path.join(BUILD, id_ + tag + "_align.json"), "w"), indent=1)
+    print(f"align {id_}{tag}: worst scale off {worst * 100:.1f}% " + " ".join(f"{k} {o['scale_off'] * 100:.1f}%/{o.get('shift_px', 0):.0f}px" for k, o in out.items()))
     return worst
 
 
 if __name__ == "__main__":
-    align(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    align(a[0], a[1] if len(a) > 1 else None, "_marks" if "--marks" in sys.argv else "")

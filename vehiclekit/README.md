@@ -1,6 +1,10 @@
 # Vehicle Kit
 
-**Status** — K2 rebuild (2026-12-04): the old box-built vehicles and their code-drawn atlas are gone. All 17 models
+**Status** — H7 (2026-12-12, Farhaul): a two-seat near-future **trail motorbike** (a fork that steers about its raked
+axis, lower legs riding the front wheel, a swingarm following the back wheel) and **near-future frontier shells** of the
+bicycle, jeep and box truck (`bicycle_frontier`, `jeep_frontier`, `boxtruck_frontier`: every size, seat, socket and
+wheel exactly their model's), **module marks** (cargo rack, plating, scanner mast, repair drone, tuned engine) shown with
+`setMarks(model, [...])`; 22 models on a 2048 × 2048 atlas, all painted by Codex (free). 8 node tests. K2 rebuild (2026-12-04): the old box-built vehicles and their code-drawn atlas are gone. All 17 models
 (9 vehicles and trailers + 8 tractor attachments) are new chunky, rounded, Tabard-style models built in Blender, with
 clean meshes and UVs, painted over a five-view clay sheet and projected back onto ONE 2048 atlas. Every seat, hand and
 foot point, hitch, mount, wheel, moving part, lamp, pet spot and crate space is exactly the old one (`data/contract.json`),
@@ -10,7 +14,8 @@ spent (the fal key on this PC was refused, 401).
 
 **Play** — `http://localhost:8401/vehiclekit/` on this PC (`http://192.168.1.111:8401/vehiclekit/` on the LAN). Deep links:
 `?v=tractor_red&top=1`, `?v=seeder` (on the tractor), `?v=trailer` (behind the pickup), `?mode=lineup`, `?v=pickup&paint=red&mud=1`,
-`?v=pickup&sockets=1`, `?v=jeep&cam=game`, `?pixel=1`. Before / after: `shots/rebuild/sheet_*.png`.
+`?v=pickup&sockets=1`, `?v=jeep&cam=game`, `?pixel=1`, `?v=motorbike&marks=all`, `?v=jeep_frontier&marks=rack,mast`. Before / after:
+`shots/rebuild/sheet_*.png`; H7: `shots/h7/`.
 
 **Next** — Round 5 (Larkfield V4): townsfolk vehicles (sedan, station wagon with wood panels, mail van, Ezra's old tractor
 as part / colour variants), the valley school bus, a railcar + carriage, ferry launch, rowboat, canoe, raft, sled — each
@@ -41,6 +46,10 @@ from `sockets.lamps`); a per-model second texture for close-ups (one 512 tile pe
 | `mower` | Mower deck with spindle covers and a roller | | | 3 m |
 | `log_grapple` | Mast, boom, claw, a cradle for 4 logs | | | |
 | `snow_plough` | Curved blade on the FRONT mount, marker rods | | | 2.6 m |
+| `motorbike` | H7: near-future dual-sport trail bike, 2.19 m long, wheels 0.36 / 0.35 m (wheelbase 1.42 m), knobbly tyres on disc wheels, wing shrouds with light strips, two-part seat, tail rack | 2 (rider + pillion, hands + feet on pegs) | 1 (tail rack) | 4,587 triangles; moving parts `fork`, `fork_lower`, `swingarm`; marks rack (panniers), plating, drone (on the fork), engine |
+| `bicycle_frontier` | H7: the bicycle's near-future shell — squared tubes, a top-tube light strip, a rugged cargo case, three-spoke wheels | 1 (pedal) | 1 (case) | same contract as `bicycle`; mark rack |
+| `jeep_frontier` | H7: the jeep's near-future shell — hard canopy with a light bar, slim lamp modules, side light strips, a power cell | 4 | 3 | same contract as `jeep`; marks rack, plating, mast, drone, engine |
+| `boxtruck_frontier` | H7: the box truck's near-future shell ("Frontier hauler") — sun visor, cab light strip, ribbed box with light strips | 2 | 30 | same contract as `boxtruck`; marks rack, plating, mast, drone, engine |
 | `rover` | Drive Kit's all-terrain rover (2026-12-10): narrow tub between six 1.1 m balloon tyres with chevron lugs, each on a vertical sliding pillar (the `strut` mover — Drive Kit clones it onto every wheel), flat fenders, roll cage with a panel roof, rear rack, dish and camera masts | 4 | 2 (rack) | 7,169 triangles; front + rear wheels steer (`steer: true`) |
 
 Sizes are against a 1.8 m person (rules 21 / 84) and the footprint is the contract's to the centimetre (tested).
@@ -79,6 +88,57 @@ models on 2026-12-04 (the old builder is in git history before the K2 commit) �
 painted body and trim surfaces into an even light shade of themselves (their painted light, shade and wear kept, the hue
 taken out), and the game tints them by vertex colour from `data/paints.json`. Glass, chrome, tyres, wood and the rest
 keep their painted colours.
+
+## H7: the motorbike, the frontier shells and the module marks (2026-12-12, Farhaul)
+
+For Farhaul's fleet (design `docs/haulroad.md` §6, plan `agent/haulroad-checklist.md` H7). Near-future frontier: sleeker
+painted panels, crisp panel lines, pale cyan light strips, graphite trim, rugged but not military.
+
+**The motorbike** (`motorbike`): sized like a ~150 kg trail bike (2.19 × 0.86 m, 1.37 m to the mirrors, seat 0.9 m,
+wheelbase 1.42 m). Seats: the rider (`drive`, hands on the grips, feet on the low pegs) and the pillion (`sit`, hands
+on the grab handles, feet on the high pegs). Moving parts:
+
+| Mover | What | How it moves |
+|---|---|---|
+| `fork` (`axis`, `wheel`) | upper fork, triple clamps, bars, grips, hand guards, mirrors, display, headlamp mask + lamp | turns by the steering angle about `axis` (25° rake) through the steering head; the axis passes the front axle (no fork offset), so it stays on the hub — `animateModel({ steer })` / Drive Kit |
+| `fork_lower` | lower legs, front guard, brake caliper | rides on the front wheel's pivot: its suspension and steering |
+| `swingarm` | arms, brace, hugger, belt cover | pivots so its back end follows the back wheel: `suspendModel(m, { wheel_r: dy })` (Drive Kit calls it from the physics) |
+
+**The frontier shells** (`bicycle_frontier`, `jeep_frontier`, `boxtruck_frontier`): new catalogue ids beside the old
+ones; their contract rows are copies of their model's (`shellOf`), tested equal. The old ids, their meshes and their
+painting are untouched (the old contracts are frozen by hash in `tests/kit.test.mjs`). Built by the same builder
+functions with `fx=True` (`vk_models.py`) and frontier wheels (`WHEEL_STYLE`). Drive Kit draws a shell with
+`drive.addVehicle('jeep', null, { shell: 'jeep_frontier' })` — same physics.
+
+**Module marks** (contract `marks`, `modelSpec(id).marks` = `{ name: { at, on, about, tris } }`): optional parts in
+model space, each its own mesh, hidden until `setMarks(model, ['rack', 'plating'])`; `markNames(id)`; a mark with
+`on` hangs on that moving part (the bike's drone rides on the fork). `at` = where the part sits (e.g. the drone's pad).
+
+| Model | rack | plating | mast | drone | engine (tuned engine) |
+|---|---|---|---|---|---|
+| motorbike | pannier cases | skid plate + shroud armour | — | on a pad over the headlamp | intake pod + silencer heat shield |
+| bicycle_frontier | rear rack + cargo box | — | — | — | — |
+| jeep_frontier | roof rails + two crates | door plates, bull bar, skid plate | scanner mast, back left | pad on the hood | hood scoop + snorkel |
+| boxtruck_frontier | cab roof rack + two crates | cab plates + front guard | scanner mast on the box roof | lit pad on the box roof | twin exhaust stacks |
+
+Grip tyres have no mark (they would need a second set of wheel meshes per model; a later round can add a tread
+variant). Every mark stays inside its model's footprint (tested), so Drive Kit's collision sizes still hold.
+
+**Painting the marks.** `vk_views.py <id> --marks` makes a second clay sheet with every mark shown
+(`ref/<id>/marks_base.png`); `paint.mjs <id> --marks` paints it (`looks.json` `<id>.marks`) → `ref/<id>/marks.png`;
+`vk_bake.py` takes the model's own texels from `paint.png` and the marks' texels from `marks.png` (so nothing behind a
+mark is lost when it is hidden). Both share the model's 512 tile.
+
+**Numbers.** Triangles (model / every mark shown): motorbike 4,587 / 5,578 · bicycle_frontier 2,209 / 2,417 ·
+jeep_frontier 5,869 / 7,776 · boxtruck_frontier 6,950 / 8,957; draws 6 / 7 / 7 / 6 (≤ 12 with every mark). Mesh QA
+(Tabard's rules) 0 faults on every piece, marks included. New shape `slab()` (a sharp box whose long sides are cut, for
+strips and plates: the rounded box's caps made needles). New swatches: graphite, frontier teal, slate blue, copper;
+new material word `light` (light strips). Codex painted all eight sheets (4 models + 4 mark sheets) first try, US$0.
+Drive score of the motorbike after the swap (Drive Kit, 50 routes × 3 seeds): 14.6 km, 0 falls, 0 stuck, 45.3 km/h.
+
+Shots (`node vehiclekit/tests/h7-shots.mjs [kit,drive]`, heavy lock): `shots/h7/lineup.jpg` (+ `-top`, phone),
+`turntable-<id>.jpg` (8 turns, top-down, game camera), `mark-<id>-<mark>.jpg` (front and back 3/4), `paint-*.jpg`,
+`old-new-*.jpg`, `motorbike-sockets.jpg`, `drive-<desk|phone>-<track|realm>-motorbike.jpg`; `report.json`.
 
 ## How a model is made (the Tabard prop route, adapted to vehicles)
 
@@ -125,10 +185,15 @@ All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser
 | `tools/vk_scene.py`, `vk_views.py`, `vk_align.py`, `vk_bake.py`, `vk_pack.py` | The clay sheet, alignment, projection bake and packing (numpy, no Blender). |
 | `tools/paint.mjs`, `tools/fal-paint.mjs` | Painting with Codex / FLUX Kontext. |
 | `tools/rebuild_sheet.py`, `tests/rebuild-shots.mjs` | Before / after sheets (`shots/rebuild/`). |
-| `tests/kit.test.mjs` | Node: catalogue = contract = models; UVs inside their tile; clean meshes (Tabard's qa-mesh checks: no stacked / squashed layers, slivers, broken edges); budgets; the contract footprint; sizes vs a person; wheels on the ground; sockets; lamps on the model; three.js models textured, one material, swaps, animation. |
+| `tests/h7-shots.mjs` | H7 pictures (line-up, turntables, marks, paint swaps, the motorbike in Drive Kit) → `shots/h7/`. |
+| `tests/kit.test.mjs` | Node (8 tests; H7: old contracts frozen, shells equal their models, the motorbike's seats / fork / swingarm, marks): catalogue = contract = models; UVs inside their tile; clean meshes (Tabard's qa-mesh checks: no stacked / squashed layers, slivers, broken edges); budgets; the contract footprint; sizes vs a person; wheels on the ground; sockets; lamps on the model; three.js models textured, one material, swaps, animation. |
 | `tests/shots.mjs`, `tests/contact.mjs` | Screenshots of every model on desktop + phone → `test-results/vehiclekit/`. |
 
 ## History
+
+- 2026-12-12 (H7, Farhaul helper) — the `motorbike` (fork / fork_lower / swingarm movers), three near-future frontier
+  shells, module marks (`setMarks`, `suspendModel`, `markNames`), the marks paint sheet, `slab()`, the atlas 2048 tall,
+  four swatches; Codex-painted; the review page's Module marks card (`?marks=`); 22 models.
 
 - 2026-12-10 (Drive Kit phase 2, helper V1) — the `rover` (`rover()` + `strut()` + the `balloon` wheel in `vk_models.py`, plain 12-triangle tread lugs), Codex-painted (free), packed into the atlas (18 models); `kit.test.mjs` counts 18 and checks the rover's size.
 

@@ -957,8 +957,9 @@ reports' own camera spots).
 | 302 "Fan spins loudly … Does it need framerate limiter?" | Every frame the screen offers was drawn (120–144 Hz screens twice as often). | Look tab **Frame rate** 30 / 60 / No limit (default 60, `?fps=`), and 20 frames a second once nothing has moved for 4 s (camera, input, vehicle). A hidden tab draws nothing. |
 | 309 "I haven't seen any birds" | Few flocks, drawn only within ~210 m and only below 320 m over the ground. | Bird flocks × 2.2 in the plan, 8 drawn at once on Medium (Low 4, High 10), and out while the god view is up to 600 m high (Low 400, High 800). |
 | 310 grass roofs in a town | Two cultures (timber village, forest hold) picked sod roofs. | House Kit: no town culture picks sod; the sod roof stays for a hermit's hut (`roofKind`). |
-| 313 town roads and bridges too dark and deep | The House Kit atlas under plain lighting reads dark next to the painted ground. | Realm Kit lifts the kit material a little (colour opened up, a share kept in the shade). Vehicles: Drive Kit. |
+| 313 town roads and bridges too dark and deep | The House Kit atlas under plain lighting reads dark next to the painted ground. | Realm Kit lifts the kit material a little (colour opened up, a little less saturated, a share kept in the shade). Vehicles: Drive Kit. Report spots: `shots/r6/report-<id>-after.jpg`. |
 | 314 covered bridge "could be a bit taller" | 2.9 m walls (the rover stands 2.95 m). | House Kit: walls 4.0 m, taller windows, steeper roof. |
+| 311 "Road segments are visibly tiling, should be continuous" | Inside two overlapping segments the first kept its "how far into the road", so its rounded end drew a darker arc inside the next one every ~20 m. | `groundmat.js netAt`: the road's middle is the most-inside of the segments at the pixel — one continuous band. |
 | 312 railings, 315 stuck on a rock | — | Drive Kit (its README). |
 
 **Frame time** (median ms, render + read-back of 30 frames, this PC, before → after; Medium desktop / phone-sized Low):
@@ -968,7 +969,7 @@ harbour from high 10.4 → 10.5 / 10.3 → –; rock face mid 11.5 → 13.1 / 10
 **Not done (reports):** 305 bridges square to the water (needs the road router to bend each crossing square and short: a
 routing change, too big for this round), 306 / 307 / 308 waterfalls (the dry spot behind a fall's foot, water spikes
 through the cliff at the top, a "horizontal waterfall" — white-water rapids drawn as a falling sheet — and sheets not
-joining: the fall geometry needs its own round), 311 road tiling (not reproduced from the report's spot yet — see Known).
+joining: the fall geometry needs its own round).
 **Checks:** `tests/r6.test.mjs` (bushes per biome, the shrub flag); Realm Kit node tests 96 / 96 (boats sail through the
 new basins); browser desktop + phone 0 console errors.
 

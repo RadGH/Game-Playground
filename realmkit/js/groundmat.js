@@ -307,7 +307,10 @@ vec4 netAt(vec2 p, float px) {
     float aa = max(px * 0.7, trail ? 0.45 : 0.2);
     float cov = (1.0 - smoothstep(hw - aa, hw + aa, d)) * min(1.0, 2.0 * hw / max(px, 0.01));
     if (trail) { cov *= cls < 0.5 ? 0.62 : 0.8; if (cov > o.y) o.y = cov; }
-    else if (cov > o.x) { o.x = cov; o.z = cls; o.w = clamp(1.0 - d / max(hw, 0.1), 0.0, 1.0); }
+    // (R6, owner report realmkit 311: "Road segments are visibly tiling, should be continuous" — inside two segments both
+    // cover 1, so the first one kept its "how far into the road": its rounded end drew a darker arc inside the next
+    // segment every ~20 m. Now the road's middle is the most-inside of the segments here: one continuous band.)
+    else { if (cov > o.x) o.x = cov; float wv = clamp(1.0 - d / max(hw, 0.1), 0.0, 1.0) * step(0.001, cov); if (wv > o.w) { o.w = wv; o.z = cls; } }
   }
   return o;
 }

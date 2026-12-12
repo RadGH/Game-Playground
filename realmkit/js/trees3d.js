@@ -113,7 +113,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
   const group = new THREE.Group(); group.name = 'trees'; scene.add(group);
   const tiles = new Map();                        // 'tx:tz' → { trees: Float32Array, kinds: [global kind index] } | 'pending'
   const kinds = [], kindIx = new Map();           // global kind list: { key, id, state, season, shape?, meshes?, imp? }
-  const stats = { tiles: 0, near: 0, far: 0, kinds: 0, felled: 0, stumps: 0 };
+  const stats = { tiles: 0, near: 0, far: 0, kinds: 0, felled: 0, stumps: 0, replanted: 0 };
   edits ||= TK.createTreeEdits();
   const globalKind = key => { let k = kindIx.get(key); if (k === undefined) { const [id, state, season] = key.split('|'); k = kinds.length; kindIx.set(key, k); kinds.push({ key, id, state, season }); } return k; };
 
@@ -362,16 +362,7 @@ void main() {
     want.sort((a, b) => a[0] - b[0]);
     for (const [, i, j, key] of want) {
       if (inflight >= 3) break;
-      inflight++; tiles.set(key, 'pending');
-      pool.call({ op: 'trees', tx: i * TILE, tz: j * TILE, size: TILE }).then(m => {
-        inflight--;
-        const T = { key, trees: m.trees, kinds: m.kinds.map(globalKind), drawn: m.drawn };
-        const n = m.trees.length / 6;
-        T.nearIx = new Int32Array(n).fill(-1); T.farIx = new Int32Array(n).fill(-1);
-        T.cut = cutOf(T);
-        tiles.set(key, T); dirty = true;
-        if (T.cut.some(v => v)) extrasDirty = true;
-      }).catch(e => { inflight--; tiles.delete(key); console.warn(e); });
+      askTile(i, j, key, false);
     }
     // forget far-away tiles
     if (tiles.size > 3000) for (const key of [...tiles.keys()]) { const [i, j] = key.split(':').map(Number); if (Math.hypot((i + 0.5) * TILE - cx, (j + 0.5) * TILE - cz) > farR * 1.4 + 500) tiles.delete(key); }
@@ -383,6 +374,35 @@ void main() {
     if (above >= 900) shared.uRkFade.value.set(-2, -1); else shared.uRkFade.value.set(F0, F1);
     dirty = false;
     stats.tiles = tiles.size; stats.kinds = kinds.length;
+  }
+  // H4 (the player edits layer): refresh(rect) plants the tiles there again (the old tile stays drawn until the new one
+  // arrives); a tile in flight when the ground changed is asked again
+  const staleT = new Set(), redoing = new Set();
+  function askTile(i, j, key, replace) {
+    inflight++;
+    if (!replace) tiles.set(key, 'pending'); else redoing.add(key);
+    pool.call({ op: 'trees', tx: i * TILE, tz: j * TILE, size: TILE }).then(m => {
+      inflight--; redoing.delete(key);
+      if (staleT.delete(key)) { const cur = tiles.get(key); askTile(i, j, key, !!cur && cur !== 'pending'); return; }
+      if (replace && !tiles.has(key)) return;                     // forgotten meanwhile
+      const T = { key, trees: m.trees, kinds: m.kinds.map(globalKind), drawn: m.drawn };
+      const n = m.trees.length / 6;
+      T.nearIx = new Int32Array(n).fill(-1); T.farIx = new Int32Array(n).fill(-1);
+      T.cut = cutOf(T);
+      tiles.set(key, T); dirty = true;
+      if (replace) { stats.replanted++; extrasDirty = true; }
+      if (T.cut.some(v => v)) extrasDirty = true;
+    }).catch(e => { inflight--; redoing.delete(key); staleT.delete(key); if (!replace) tiles.delete(key); console.warn(e); });
+  }
+  function refresh(r) {
+    let n = 0;
+    const i0 = Math.floor((r[0] - 64) / TILE), i1 = Math.floor((r[2] + 64) / TILE), j0 = Math.floor((r[1] - 64) / TILE), j1 = Math.floor((r[3] + 64) / TILE);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const key = i + ':' + j, T = tiles.get(key); if (!T) continue;
+      n++;
+      if (T === 'pending' || redoing.has(key)) staleT.add(key); else askTile(i, j, key, true);
+    }
+    return n;
   }
   function colliders(x, z, r = 3) {
     const out = [];
@@ -627,7 +647,20 @@ void main() {
   }
   return {
     group, update, stats, colliders, edits, fx, felling, find, near, perchesNear, get settled() { return inflight === 0; },
+    /** H4: the ground changed in [x0, z0, x1, z1] (a player edit): the tiles there planted again. */
+    refresh, get refreshing() { return redoing.size + staleT.size; },
     chop: (id, o) => felling.chop(id, o), impact: (id, o) => felling.impact(id, o),
+    /** Tests (H4): every tree DRAWN now inside [x0, z0, x1, z1], read back from the instance buffers themselves — the near
+     *  trees (each kind's instances, scale > 0) and the far cards (size > 0): [{ tier, id, x, y, z, h }]. */
+    drawnIn(x0, z0, x1, z1) {
+      const out = [], e = new THREE.Vector3();
+      for (const K of kinds) {
+        const m = K.meshes?.[0]; if (!m) continue;
+        for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, m4); e.setFromMatrixPosition(m4); const s2 = sc.setFromMatrixScale(m4).x; if (s2 > 0 && e.x >= x0 && e.x <= x1 && e.z >= z0 && e.z <= z1) out.push({ tier: 'near', id: K.id, shrub: K.shrub ??= isShrub(K.id), x: e.x, y: e.y, z: e.z, h: s2 }); }
+      }
+      if (farMesh) { const A = farMesh.geometry.getAttribute('aPos').array, n = farMesh.geometry.instanceCount; for (let i = 0; i < n; i++) { const x = A[i * 4], z = A[i * 4 + 2]; if (A[i * 4 + 3] > 0 && x >= x0 && x <= x1 && z >= z0 && z <= z1) out.push({ tier: 'far', x, y: A[i * 4 + 1], z, h: A[i * 4 + 3] }); } }
+      return out;
+    },
     /** Tests: how one tree is drawn now — cut, its near instance's scale (0 = hidden), its far card's size (0 = hidden). */
     drawnAt(id) {
       const p = TK.parseTreeId(id), T = p && tiles.get(Math.floor(p.x / TILE) + ':' + Math.floor(p.z / TILE));

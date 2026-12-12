@@ -9,12 +9,17 @@
 //     brief: { size: 32768, … },          brief overrides (size, regionSize, mountains, …); plan / grid follow the size and quality
 //     quality,                            'low' | 'medium' | 'high' (default: low on touch screens, else medium)
 //     treeEdits,                          Tree Kit edits.toJSON() (the game's save keeps the felled trees, not the kit's store)
+//     groundEdits,                        H4: realm.edits.toJSON() (the game's save keeps its pads and roads; trees and rocks
+//                                         they cleared are in treeEdits)
 //     hero: { look } | false,             the traveller's Tabard look (Planet Kit createHero look); false = none
 //     speeds: { run, walk, swim, jump },  the walker's speeds (js/controls.js WALKER_SPEEDS)
 //     travel: false,                      the full map without Fly here / Walk here (js/mapview.js)
 //     onStage(id),                        each loading stage as it finishes (STAGES below: realm stages, 'ground', 'traveller')
 //     onMapGo(go, x, z), onMapClose(),    the maps' callbacks (the corner map asks onGo('map'))
 //   })
+//   view.realm.edits                   H4: the player edits layer (js/groundedits.js: add / remove / list / onChange /
+//                                toJSON); view.editLayer (what an edit rebuilt, layer.busy); view.setDrive(createDrive or
+//                                Realm Kit's realm-drive) so a vehicle's ground patch follows edits too
 //   view.realm · renderer · scene · camera · ctl (walker: ctl.walker) · trees · detail · towns · maps · wind · weather ·
 //        ground · hero · edits · quality · coarse
 //   await view.ready             the ground round the walker built, every shader warmed — hide the loading screen now
@@ -48,13 +53,14 @@ import { createTowns } from './towns3d.js';
 import { createClouds } from './clouds3d.js';
 import { createWeather3D } from './weather3d.js';
 import { createTreeEdits } from '../../treekit/js/edits.js';
+import { attachEditLayer, sendEditsFirst } from './editlayer.js';
 import { createWind } from '../../treekit/js/kit.js';
 import { GC_GROUND_GLSL } from '../../biomekit/js/kit.js';
 
 export const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands from the climate', uplift: 'Mountains and tablelands', erosion: 'Rain wearing the land', water: 'Rivers, lakes, oases', carve: 'Valleys cut, hollows filled', features: 'Named places', networks: 'Towns, roads and trails', ground: 'The ground around you', traveller: 'The traveller' };
 const IDLE = { move: [0, 0], lift: 0, look: [0, 0], zoom: 0, jump: false, walk: false, boost: false, dragPan: false };
 
-export async function createRealmView({ canvas, seed, brief: over = {}, quality: q = null, treeEdits = null, hero: heroOpt = {}, speeds = null, travel = true,
+export async function createRealmView({ canvas, seed, brief: over = {}, quality: q = null, treeEdits = null, groundEdits = null, hero: heroOpt = {}, speeds = null, travel = true,
   onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const quality = q || (coarse ? 'low' : 'medium');
@@ -122,6 +128,8 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   const weather = createWeather3D({ THREE, scene, renderer, realm, quality, sky, look, wind, water, clouds, seed });
   weather.setTime(hours); weather.setDay(0); weather.setHaze(1); weather.setMode('live'); weather.setClock(0);
   const edits = createTreeEdits(treeEdits || undefined);
+  // H4: the game's ground edits (realm.edits.toJSON() from its save) into the realm and every worker before anything is built
+  await sendEditsFirst(realm, pool, groundEdits, edits);
   const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground, edits });
   const detail = await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
   const extra = [], solids = [];
@@ -148,6 +156,9 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
     onGo: (go, x, z) => onMapGo(go, x, z), onClose: () => onMapClose() });
   towns.shapes(list => maps.setHouses(list));
   maps.mini.on = true;
+  // H4: every edit (realm.edits.add / remove / load) rebuilds what it changes; view.setDrive(d) adds a Drive Kit to it
+  let driveRef = null;
+  const editLayer = attachEditLayer({ realm, pool, ground, trees, detail, maps, treeEdits: edits, drive: () => driveRef, initial: false });
 
   // ---------------------------------------------------------------- warm-up behind the game's loading screen
   const warm = createShaderWarm({ renderer, scene, camera });
@@ -217,6 +228,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
 
   return {
     realm, renderer, scene, camera, ctl, trees, detail, towns, maps, wind, weather, ground, hero, edits, quality, coarse, pool,
+    editLayer, setDrive: d => { driveRef = d; },
     ready, placeWalker, frame, swing, screenshot, addColliders: fn => { extra.push(fn); }, addSolids: s => { solids.push(s); return () => { const i = solids.indexOf(s); if (i >= 0) solids.splice(i, 1); }; },
     get settled() { return settled; }, get frames() { return frameN; },
   };

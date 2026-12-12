@@ -7,6 +7,7 @@
 //   detail.colliders(x, z, r)        the solid rocks near a point → [[x, z, radius]] (the walker steps round them)
 //   detail.stats                     { tiles, items, drawn, meshes, cover: { slots, draws }, worstMs, counts }
 //   detail.settled                   nothing near the camera waiting
+//   detail.refresh([x0, z0, x1, z1]) H4: the ground changed there (a player edit): those tiles laid again
 //
 // The cover reads the ground from a height + mask window (heights of the DRAWN ground's own lattice, so plants stand on
 // exactly the triangles you see) that follows the camera tile by tile: a texture used round-robin (a tile lands in slot
@@ -205,17 +206,35 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
   // ------------------------------------------------------------ tiles from the workers
   const tiles = new Map();
   let inflight = 0, dirty = false, frame = 0, lastX = 1e9, lastZ = 1e9, wasOn = false;
-  function ask(i, j, key) {
-    inflight++; tiles.set(key, 'pending');
+  // H4 (the player edits layer): refresh(rect) lays the tiles there again (the old one stays until the new arrives); a
+  // tile in flight when the ground changed is asked again
+  const staleD = new Set(), redoing = new Set();
+  function ask(i, j, key, replace = false) {
+    inflight++;
+    if (!replace) tiles.set(key, 'pending'); else redoing.add(key);
     pool.call({ op: 'detail', tx: i * DETAIL_TILE, tz: j * DETAIL_TILE, step: T.step, low: quality === 'low', lod: T.lod }).then(m => {
-      inflight--;
+      inflight--; redoing.delete(key);
+      if (staleD.delete(key)) { const cur = tiles.get(key); ask(i, j, key, !!cur && cur !== 'pending'); return; }
+      if (replace && !tiles.has(key)) return;
       const Tl = { x: i * DETAIL_TILE, z: j * DETAIL_TILE, h: m.h, mask: m.mask, items: m.items, cols: m.cols };
       tiles.set(key, Tl); dirty = true;
       stats.tileMs = stats.tileMs ? stats.tileMs * 0.9 + m.ms * 0.1 : m.ms;
-      for (const c in m.counts) stats.counts[c] += m.counts[c];
+      if (!replace) for (const c in m.counts) stats.counts[c] += m.counts[c];
       const slot = mod(j, N) * N + mod(i, N);
-      if (owner[slot] === key && !filled[slot]) { copyIn(slot, Tl); filled[slot] = true; }
-    }).catch(e => { inflight--; tiles.delete(key); console.warn('realmkit detail', e?.message || e); });
+      if (owner[slot] === key && (replace || !filled[slot])) { copyIn(slot, Tl); filled[slot] = true; }
+    }).catch(e => { inflight--; redoing.delete(key); staleD.delete(key); if (!replace) tiles.delete(key); console.warn('realmkit detail', e?.message || e); });
+  }
+  /** The detail quality the workers lay tiles at (the same rocks: a clearing lists them at this quality). */
+  const opts = { step: T.step, low: quality === 'low', lod: T.lod };
+  function refresh(r) {
+    let n = 0;
+    const i0 = Math.floor((r[0] - 8) / DETAIL_TILE), i1 = Math.floor((r[2] + 8) / DETAIL_TILE), j0 = Math.floor((r[1] - 8) / DETAIL_TILE), j1 = Math.floor((r[3] + 8) / DETAIL_TILE);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const key = i + ':' + j, Tl = tiles.get(key); if (!Tl) continue;
+      n++;
+      if (Tl === 'pending' || redoing.has(key)) staleD.add(key); else ask(i, j, key, true);
+    }
+    return n;
   }
   function update(camera, player = null) {
     frame++;
@@ -278,5 +297,7 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     scene.remove(g); dummy.dispose();
     try { await cover.warm(renderer, camera, scene); } catch { /* the cover builds on first sight instead */ }
   }
-  return { group, update, colliders, warm, stats, cover, get settled() { return inflight === 0; } };
+  return { group, update, colliders, warm, stats, cover, get settled() { return inflight === 0; },
+    /** H4: the ground changed in [x0, z0, x1, z1] (a player edit): those tiles laid again; opts = the workers' quality. */
+    refresh, opts, get refreshing() { return redoing.size + staleD.size; } };
 }

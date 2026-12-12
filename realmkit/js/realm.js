@@ -42,6 +42,7 @@ import { boatRoutes } from './boats.js';
 import { latticeHeights } from './nodebuild.js';
 import { PROVINCES } from './provinces.js';
 import { planNetworks, createNetQuery } from './network.js';
+import { createGroundEdits } from './groundedits.js';
 
 export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what you walk on
 /** The generator's version: a realm kept in the browser (js/cache.js) is used only when it was made by this one.
@@ -209,6 +210,10 @@ function attachNet(realm, net) {
 
 function assemble(brief, seed, F, L, shape, water, world) {
   const realm = { brief, seed, size: brief.size, fields: F, L, shape, water, world, features: [], timings: {} };
+  // H4: the player edits layer (pads, road corridors) — empty until a game adds to it; not part of realm.data() (a game
+  // saves realm.edits.toJSON() with its world, the review page with the realm in its store)
+  realm.edits = createGroundEdits();
+  shape.setEdits(realm.edits);
   realm.heightAt = (x, z, minWave = 2) => shape.heightAt(x, z, minWave);
   realm.surfaceAt = createSurface(realm);
   realm.newSurfaceOut = newSurfaceOut;

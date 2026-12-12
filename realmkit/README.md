@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -28,8 +28,8 @@ compare); `?debug=light|shadow` (the ground's light / the sun's shadow alone); `
 before / after for freezes).
 **Next:** the lead publishes S3c and the owner walks a meadow, a wood and a lake shore, flies low over a herd and through a shower, and says what reads wrong (S7: perched birds now stand on the crowns); the lead publishes W5 and the owner watches a day go by with the clock running (Live weather), flies into a storm front and through a dawn valley fog, and says what reads wrong; the lead publishes W3/S3 and the owner walks a town, drives a road over a pass and follows a trail (what reads wrong); tunnels or re-routes for the deepest cuttings, town lights at night, terraced towns (S3b); the owner looks at cliffs and falls again (C1); the owner looks at the full map, region map and minimap and says what reads wrong; the owner looks at the water (lakes, mouths, falls) and says what reads wrong; the owner flies a few seeds of the world-first generator and says what reads wrong (erosion strength is one knob: `brief.erosion =
 { K, iterations }`); boats to sail the routes (a game, or a boat kit); the near trees' refill hitch on phones ("Known"); what S2c left ("Known": drained-basin gorges, the harbour bed, rounded cliff tops and feet); what C1 left ("Cliffs + waterfalls (C1)": a cliff-face rock picture or Biome Kit cliff pieces, scree pieces, a falls sound).
-**Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing a realm by hand (it is generated:
-reroll or change the brief); multiplayer.
+**Parked:** a world wrapped on a globe (Planet Kit keeps that); flying vehicles; editing the generated realm by hand (it is
+generated: reroll or change the brief — a game's pads and roads are the edits layer, H4); multiplayer.
 
 Owner, 2026-12-09: *"I was not pleased with our planet kit. I want to focus on 2d map generation, no longer wrapping a
 globe but having far distance views like Skyrim or World of Warcraft. I want to focus on multiple biomes … more distinct
@@ -108,6 +108,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
 | `realm.settlements()`, `realm.roads()`, `realm.trails()`, `realm.bridges()`, `realm.fords()` | W3 / S3: the towns, roads (polylines with heights, classes, flags), trails, every crossing; `realm.deckAt(x, z)`, `realm.netAt(x, z)` ("Roads, trails + towns") |
 | `realm.weatherAt(x, z, t, out?)`, `realm.weather` | W5: the weather at a place and time (t = hours of realm time; t % 24 the time of day): kind, cloud, precip / rain / snow, fog, wind + gust + direction, °C, wetness, lying snow, lightning, the front; `realm.weather.systems(t)` the fronts, `.sky(x, z, t)` the cheap part, `.nextPeak(x, z, t, h)` ("Sky + weather (W5)") |
 | `realm.features` | named places `{ id, kind, x, z, y, size, about, name? }` |
+| `realm.edits` | H4: the player edits layer — pads and road corridors carved last into the one height (`add / remove / list / onChange / toJSON / load`; "The player edits layer (H4)") |
 | `realm.faunaAt(x, z, { hours })`, `realm.fauna` | S3c (after `installFauna(realm)`, `js/fauna.js`): what lives at a place (biome, the Fauna Kit matrix row, the kinds out at that hour); `realm.fauna.cellSpawns(i, j, { time, weather })` / `.spawnsNear(x, z, R, opts)` the animal groups, the same for the same place, time and weather ("Wildlife (S3c)") |
 
 ### Extending it (other games)
@@ -122,6 +123,7 @@ physical order, on ONE world heightfield that every part reads (docs/realmkit-re
   `js/trees3d.js` (trees), `js/controls.js` (the three views + walker), `js/worker.js` + `js/pool.js` (workers).
 - **A game's own page** (R8): `createRealmView` (`js/view.js`) puts the whole realm on a game's canvas the way the review page does — see "For games (R8)".
 - **A small realm for a game** (H0): 8 km with rings of provinces from the middle, a start town, fantasy provinces past 3 km — see "Small realms for games (H0)".
+- **Pads and roads the player lays** (H4): `realm.edits` — see "The player edits layer (H4)".
 
 ## World-first (W1), 2026-12-10
 
@@ -1094,6 +1096,79 @@ Not done / left:
 
 Pictures `shots/h2-fixes/s{1,2,3,4242}-{map,start,crystal}.jpg` (`OUT_DIR=… tools/h0-shots.mjs`), 0 console errors.
 
+## The player edits layer (H4), 2026-12-12
+
+Asked for by Farhaul (roads laid and removed as segments that smooth the ground, foundations that flatten pads; plan
+`agent/haulroad-checklist.md` H4). **Pads** (flat rectangles at a height) and **road corridors** (a graded profile, flat
+across) carved into the one height LAST — after the towns, the generated roads and trails and the river channels — so the
+drawn ground, the walker (`groundAt`), Drive Kit's patch rows, the trees, the grass, the rocks and the map all read the
+edited ground the same way. Both meet the ground with **1 : 1.5 banks** (rise : run; a cut bank where the ground is above
+the core, a fill bank below, out to at most 30 m); a road's profile never cuts or fills more than **6 m** under its
+centre line. With no edits nothing changes (an empty list returns the height untouched): **every existing realm is byte
+for byte what it was, GEN_VERSION unchanged.**
+
+```js
+import { planRoad, planPad } from './js/groundedits.js';
+realm.edits                        // every realm has one (js/realm.js; not in realm.data() — the game saves it)
+const p = planRoad(realm, { pts: [[x0, z0], [x1, z1], …], w: 4, grade: 0.16 })   // → { rec, ok, reason, cut, fill, grade, length }
+if (p.ok) realm.edits.add({ ...p.rec, meta: { surface: 'dirt' } })                // → the record with its id ('e1', or yours)
+planPad(realm, { x, z, w, d, yaw, y? })                                            // y: halfway between the lowest and highest ground
+realm.edits.remove(id) · .get(id) · .list() · .count · .onChange(fn) → off          // fn({ type: add | remove | load, rec, bounds })
+realm.edits.toJSON() / .load(json)  // { format: 'realmkit-ground-edits/1', edits: [rec…] } — a save, a server message
+realm.edits.at(x, z, h)             // { on, id, kind, core }: on an edit's core or a bank that cut / filled the ground
+realm.edits.suspend(fn)             // fn with every edit off (the ground as generated)
+```
+Records are small and the same on every client (sync the list, never the ground): `{ id, kind: 'pad', x, z, w, d, yaw, y }`
+and `{ id, kind: 'road', w, pts: [x, z, y, …] }` (the profile kept every 4 m; a 120 m road is ~450 bytes), rounded to the
+centimetre when added. Later edits lie over earlier ones. `planRoad` reads the ground along the line every 2 m (other
+edits included, so a road meets a pad), smooths it over ±12 m, pins the ends to the ground and relaxes the profile to the
+grade both ways inside the ±6 m box; `ok: false` with a reason a player can read ("Too steep: 22 % (the most is 16 %)",
+"Needs a 7.2 m cutting (the most is 6 m)"). The kit refuses nothing on `add` — the game decides (H5).
+
+| Part | How | Code |
+|---|---|---|
+| **One height** | `shape.heightAt` → `edits.carve(h, x, z)` last: the core at its height, the banks clamp the ground to y ± d ÷ 1.5. A 64 m grid of the edits, so a point asks only the few near it. | `js/groundedits.js`, `js/shape.js` |
+| **Cover** | `surfaceAt`: on an edit (its core, or a bank that moved the ground) no trees, canopy, grass or small things, the ground drawn as dirt (worked earth; a game paints its own surface later), `out.edit` its id. | `js/surface.js` |
+| **Trees + rocks** | A tile an edit reaches into is planted (and its rocks laid) **as the ground was made** (`edits.suspend`), then what stands on an edit or too near it (a trunk within 4 m, a shrub within 2 m — the clearance Realm Kit's own roads keep, and as far as the edit's dirt is drawn past it; a rock within its reach) is dropped and the rest stood on the edited ground: **nothing else moves and nothing new grows** (the rocks' random numbers do not shift). What was dropped is listed (`cleared`); on `add` a worker lists everything one edit takes (`editCleared`) and the page puts it into the **felled list** (Tree Kit's world edits: `state 'gone'`, cause `clear`; rocks as `rock.<kind>` records) — so it stays gone when the edit is removed. Rocks in that list are left out of every detail tile (`realm.clearedRocks` in the workers). | `js/plant.js`, `js/detail.js`, `js/worker.js` |
+| **Workers + rebuilds** | `js/editlayer.js attachEditLayer`: every change sends the whole list to every worker (`gedits`), then rebuilds over the edit's bounds: the ground pieces with a lattice vertex there (`ground.refresh`: the old piece stays drawn until its new one arrives — no hole; a piece in flight is asked again), the tree tiles, the grass / rock tiles, the map pieces (`maps.refreshArea`) and any Drive Kit ground patch (`drive.refreshGround`: under a vehicle at once, only the part inside the bounds; elsewhere a few rows a frame). `layer.last` says what was rebuilt and how long it took. | `js/editlayer.js`, `js/terrain3d.js`, `js/trees3d.js`, `js/detail3d.js`, `js/mapview.js`, `drivekit/js/drive.js`, `drivekit/js/ground.js` |
+| **Map** | The pieces are drawn again from the edited ground (dirt + the cut / fill shading); the edits themselves over the land: roads as worked-earth bands at their width (at least ~2 px), pads as rectangles. | `js/mapview.js` |
+| **Saved** | The review page keeps the list with the realm in this browser (`cache.putGround`, 1.2 s after a change; the felled list as before), loaded and sent to the workers before anything is built (`sendEditsFirst`); `?edits=0` opens without either. A game: `createRealmView({ groundEdits })` + `realm.edits.toJSON()` in its own save, `view.setDrive(drive)` for its vehicles. | `js/cache.js`, `js/page.js`, `js/view.js` |
+| **Try it** | `?edit=1` (or Realm → Look → Edit ground): a bar — **Road** (R) sets a start, then an end (on foot from where you stood to where you stand; flying, the ground at the middle of the screen), **Pad** (P) a 12 × 12 m pad 10 m ahead, **Undo** (U), **Clear**; the plan's numbers or its reason under it. | `js/page.js` |
+
+Numbers (this PC, seed 1 at 8 km; `node realmkit/tools/h4-shots.mjs`, `PHONE=1` = 390 × 664, touch, Low, CPU × 4):
+
+| | desktop | phone-sized |
+|---|---|---|
+| a 120 m road over a hill (cut 3.7 m): rebuilt everywhere | 1.2–1.3 s (28 pieces, 9 tree tiles, 16 grass tiles, 3 map pieces, 1 patch; 49 trees + 5 rocks cleared) | 1.4 s (31 pieces, 7 rocks) |
+| this thread's own work for it | 15 ms (the jeep's patch under it, 0.3 ms without a vehicle) | 76–80 ms (the patch under the jeep) |
+| frames while it rebuilds | median 16.7, p95 16.8, worst 16.8 ms | median 16.7, p95 33, worst 83–100 ms (the one frame the patch is sampled) |
+| a 14 × 14 m pad on a slope (cut 2, fill 2 m) | 0.55 s, 0.3 ms this thread, worst frame 16.7 ms | 0.6 s, 1.5 ms, worst 33 ms |
+| the jeep put down beside the hill, the road laid under it, then driven over it | 130 m of 120 at up to 77 km/h, body never under its resting height over the ground (−0.21 vs −0.49 m) | the same (−0.21 m) |
+| reload | both edits back, the road's middle on its profile to the mm | the same |
+| trees DRAWN on or near an edit, any tier (read back from the near instances and the far cards, edit settled; road twice, pad once) | 0 of 259 (249 near, 10 far) on the road, 0 of 86 on the pad | 0 of 260, 0 of 86 |
+| console errors | 0 | 0 |
+
+Checks: `node --test realmkit/tests/h4.test.mjs` — 8: the list (add / remove / ids / rounding / JSON / onChange, a road
+under 600 bytes); a pad flat at its height, banks exactly 1 : 1.5 where the ground was moved (untouched inside the bank
+line), roads on their profile, graded, cut / fill ≤ 6 m; **drawn == walked == driven at every 0.5 m along 20 random edits
+on each of 3 seeds** (the finest ground piece built as the workers build it, `groundAt`, and a ray onto Jolt's own
+heightfield: worst 0.01 cm drawn-walked, 1.2 cm driven, ~6,000 points a seed); **remove = the old ground exactly** (heights
+at every detail, the walked ground, a tree tile, a grass / rock tile byte for byte); **no tree, shrub or grass on an edit**,
+no tree within 4 m (a shrub 2 m) of one, no tree added or moved, every tree kept or cleared, no rock or prop on an edit or moved, a cleared rock gone after its edit
+is removed; edits survive a reload (JSON into a realm rebuilt from its data); no edits = the same realm; Drive Kit's patch
+under a parked jeep follows a road laid under it. Pictures `shots/h4/{desk,phone}-{road,pad}-{before,after}.jpg`, `-road-top.jpg` (straight down: the round birch in the side view stands 8.7 m off the cutting, its crown at the edge),
+`-drive.jpg` (the chase camera halfway along the fresh road), `-map.jpg`, `numbers-{desk,phone}.json`.
+
+Not done / left:
+- **Surfaces**: an edit is drawn as dirt by the ground's own vertex layers (2 m), so its edge is a soft, slightly ragged
+  line; dirt / gravel / paved painted per pixel like the generated roads (`groundmat.js` segments) is H5's.
+- **Water**: an edit over a river or lake fills it (the kit refuses nothing); the game's road tool refuses water (H5).
+- **Build Kit foundations** flatten their pads in H5 (a foundation = a pad record).
+- A real-phone check.
+- (Fixed after the lead's look at the first shots: trees stood 1.5–3 m beside the edits, in the edges of the drawn dirt —
+  the clearance was 1.5 m from the footprint. Now 4 m / 2 m, and `tools/h4-shots.mjs` reads every drawn tree of every tier
+  back from the instance buffers, `trees.drawnIn(x0, z0, x1, z1)`, and fails on one on or near an edit.)
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -1296,6 +1371,8 @@ Pictures `shots/h2-fixes/s{1,2,3,4242}-{map,start,crystal}.jpg` (`OUT_DIR=… to
 | `js/plant.js`, `js/trees3d.js` | planting; trees near and far (V2: through Tree Kit's edits list, stumps and lying trunks, chop / impact) |
 | `js/chop.js` | V2: chop the tree in reach on foot (F / the Chop button) |
 | `js/view.js` | R8: `createRealmView` — the realm on a game's own page (Farhaul) |
+| `js/groundedits.js`, `js/editlayer.js` | H4: the player edits layer — pads + road corridors in the one height, planning (pure); keeping the workers in step and rebuilding what an edit changes (page) |
+| `tests/h4.test.mjs`, `tools/h4-shots.mjs` | H4 checks; the browser run (shots, rebuild times, the jeep over a fresh road, reload) |
 | `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture ("Lands by kind" and the Node tool's pictures) |
@@ -1309,6 +1386,10 @@ Pictures `shots/h2-fixes/s{1,2,3,4242}-{map,start,crystal}.jpg` (`OUT_DIR=… to
 
 ## History
 
+- **H4 the player edits layer (2026-12-12, H4 helper, for Farhaul)** — `js/groundedits.js` (pads, graded road corridors,
+  1 : 1.5 banks, ≤ 6 m cut / fill, carved last in the one height; `realm.edits`), `js/editlayer.js` (workers + rebuilds),
+  trees / rocks planted as generated then dropped on an edit (into the felled list), map pieces drawn again, Drive Kit's
+  patch follows, saved with the realm, `?edit=1` tool; `tests/h4.test.mjs` (8), `tools/h4-shots.mjs`, `shots/h4/`.
 - **V3 fine grain on gentle ground (2026-12-11, V3 helper)** — `shape.js` `FINE_GRAIN` (detail under 16–32 m cut on
   ground the grid holds under ~20–29°), GEN_VERSION v3-1, `?grain=0`, `tools/roughness.mjs`, `tools/v3-shots.mjs`,
   `tests/v3.test.mjs` (4). With Drive Kit's drive score and re-tuned presets.

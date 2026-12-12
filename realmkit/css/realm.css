@@ -149,3 +149,14 @@ button.rk-home { padding: 0; font-size: 20px; line-height: 1; cursor: pointer; }
 .rk-menu-list { display: grid; gap: 10px; }
 .rk-menu-list .uk-btn { width: 100%; box-sizing: border-box; text-decoration: none; }
 .rk-fm-tools button.rk-fm-close { margin-left: 6px; border-left: 1px solid var(--rk-line); border-radius: 0 9px 9px 0; font-weight: 600; }
+
+/* H4: the edit-ground bar (?edit=1, or Look → Edit ground): under the Drive bar's place, phones keep it on one scroll row */
+.rk-edit { position: fixed; left: 12px; right: 12px; margin-inline: auto; width: fit-content; top: calc(112px + var(--safe-t, 0px)); display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 12px; border-radius: 12px; background: rgba(18, 24, 29, .82); border: 1px solid rgba(255, 255, 255, .14); z-index: 16; max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
+.rk-edit[hidden] { display: none; }
+.rk-edit > span { color: var(--rk-dim); font-size: 12px; margin-right: 4px; }
+.rk-edit button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.rk-edit button:hover { background: rgba(255, 255, 255, .08); }
+.rk-edit output { flex-basis: 100%; text-align: center; font-size: 12.5px; color: #f1e6cf; padding: 0 8px 3px; }
+.rk-edit output:empty { display: none; }
+@media (pointer: coarse) { .rk-edit button { min-height: 44px; } .rk-edit { top: calc(160px + var(--safe-t, 0px)); } }
+@media (max-width: 520px) { .rk-edit { padding: 3px; gap: 2px; } .rk-edit > span { display: none; } .rk-edit button { padding: 0 9px; } }

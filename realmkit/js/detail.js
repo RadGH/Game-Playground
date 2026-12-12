@@ -23,6 +23,8 @@ import { rngOf, propFootprint, rockSetOf, rockLook, seat, grassOf } from '../../
 import { GC, coverOf } from '../../biomekit/js/groundcover-plan.js';
 import { loadJSON, PROVINCES } from './provinces.js';
 import { BRAID_WATER } from './surface.js';
+import { editUnder } from './plant.js';
+import { treeId } from '../../treekit/js/edits.js';
 
 const OWN = (await loadJSON(new URL('../data/biomes.json', import.meta.url))).biomes;
 // R5 (owner 2026-12-11: "some rocks have much bigger collision than it seems"): each solid look's drawn reach band by
@@ -112,7 +114,34 @@ export function fitCols(Fit, x, y, z, c, s, sc, normal, ground, out) {
   }
 }
 
-export function detailTile(realm, tx, tz, { step = 2, low = false, lod = low ? 2 : 1 } = {}) {
+/** H4: the rock (or prop) id a clearing keeps in the felled list (Tree Kit treeId form, species 'rock.<kind>'). */
+export const rockId = (x, z, kind) => treeId(x, z, 'rock.' + kind);
+
+export function detailTile(realm, tx, tz, opts = {}) {
+  // H4 (the player edits layer, js/groundedits.js): a tile an edit reaches into lays its rocks and props as the ground
+  // was made (none moved, none added), drops what lies on an edit (cleared: [x, z, kind, edit id] — the page keeps the
+  // rocks in the felled list) and takes its heights and grass from the edited ground. realm.clearedRocks (a Set of
+  // rockId, from the felled list) are left out wherever they are, so a cleared rock stays gone when its edit goes.
+  const ge = realm.edits, CR = realm.clearedRocks;
+  const touch = !!(ge && ge.size && ge.touches(tx - 8, tz - 8, tx + DETAIL_TILE + 8, tz + DETAIL_TILE + 8));
+  if (!touch && !(CR && CR.size)) { const r = detailRaw(realm, tx, tz, opts); delete r.ireach; delete r.colItem; r.cleared = []; return r; }
+  const base = touch ? ge.suspend(() => detailRaw(realm, tx, tz, opts)) : detailRaw(realm, tx, tz, opts);
+  const out = touch ? detailRaw(realm, tx, tz, { ...opts, items: false }) : base;
+  const it = base.items, keep = new Uint8Array(it.length / ITEM), cleared = [];
+  for (let n = 0; n < keep.length; n++) {
+    const o = n * ITEM, x = it[o], z = it[o + 2], kind = PROP_KINDS[it[o + 8]], P = PROPS.kinds[kind];
+    if (CR && CR.size && P.group === 'rocks' && CR.has(rockId(x, z, kind))) continue;
+    const id = touch ? editUnder(realm, x, z, Math.max(0.3, base.ireach[n] * 0.8)) : null;
+    if (id !== null) { if (P.group === 'rocks') cleared.push([x, z, kind, id]); continue; }
+    keep[n] = 1;
+  }
+  const items = [], cols = [];
+  for (let n = 0; n < keep.length; n++) if (keep[n]) for (let q = 0; q < ITEM; q++) items.push(it[n * ITEM + q]);
+  for (let c = 0; c < base.colItem.length; c++) if (keep[base.colItem[c]]) for (let q = 0; q < 4; q++) cols.push(base.cols[c * 4 + q]);
+  return { h: out.h, mask: out.mask, items: Float32Array.from(items), cols: Float32Array.from(cols), cells: out.cells, step: out.step, counts: base.counts, cleared };
+}
+
+function detailRaw(realm, tx, tz, { step = 2, low = false, lod = low ? 2 : 1, items: withItems = true } = {}) {
   const C = Math.round(DETAIL_TILE / step), M = Math.ceil(8 / step), G = C + 2 * M + 1, wave = step * 2;
   const hs = Float32Array.from(latticeHeights(realm, tx - M * step, tz - M * step, step, G, G));      // the drawn lattice (prefiltered on steps)
   const at = (i, j) => hs[Math.max(0, Math.min(G - 1, j)) * G + Math.max(0, Math.min(G - 1, i))];
@@ -151,10 +180,11 @@ export function detailTile(realm, tx, tz, { step = 2, low = false, lod = low ? 2
     mask[o * 4] = Math.round(gs[o] * (sb / n) * 255); mask[o * 4 + 1] = Math.round((sd / n) * 255);
   }
 
+  if (!withItems) return { h, mask, items: new Float32Array(0), cols: new Float32Array(0), cells: C, step, counts: { rocks: 0, props: 0, fit: 0 }, ireach: [], colItem: [] };
   // ------------------------------------------------------------ rocks and small props
   const seed = (realm.seed | 0) * 7919;
   const r = rngOf((Math.imul(Math.round(tx / DETAIL_TILE), 73856093) ^ Math.imul(Math.round(tz / DETAIL_TILE), 19349663) ^ seed) >>> 0);
-  const items = [], cols = [], solids = [];
+  const items = [], cols = [], solids = [], ireach = [], colItem = [];
   const pad = M * step - 0.5;
   const inTile = (x, z, R) => x - R >= tx - pad && z - R >= tz - pad && x + R <= tx + DETAIL_TILE + pad && z + R <= tz + DETAIL_TILE + pad;
   const counts = { rocks: 0, props: 0, fit: 0 };
@@ -194,12 +224,15 @@ export function detailTile(realm, tx, tz, { step = 2, low = false, lod = low ? 2
       mo = moss ?? L.moss; sn = Math.max(L.snow || 0, smooth(0.2, 0.7, snowW));
     }
     items.push(x, s.y, z, rot, F.scale, s.normal[0], s.normal[1], s.normal[2], KIND_IX[kind], lk, stone, mo, sn, rgb[0], rgb[1], rgb[2]);
+    ireach.push(F.reach);
+    const nc0 = cols.length;
     if (P.solid) {
       solids.push([x, z, F.reach * 0.85]);
       const c = Math.cos(rot), sn2 = Math.sin(rot), Fit = FIT[kind]?.[lk]?.[lod];   // the shape this tier draws
       if (!Fit) for (const [lx, lz, lr] of F.cols) cols.push(x + lx * c + lz * sn2, z - lx * sn2 + lz * c, lr, F.height);
       else fitCols(Fit, x, s.y, z, c, sn2, F.scale, P.align !== 'upright' ? s.normal : null, ground, cols);
     }
+    for (let q = nc0; q < cols.length; q += 4) colItem.push(ireach.length - 1);
     if (fit) counts.fit++; else if (P.group === 'rocks') counts.rocks++; else counts.props++;
     return true;
   }
@@ -257,5 +290,5 @@ export function detailTile(realm, tx, tz, { step = 2, low = false, lod = low ? 2
       else put(bset.shapes?.boulder || 'boulder', x, z, 1 + r() * 1.2, { set: bset, prov, fit: true });
     }
   }
-  return { h, mask, items: Float32Array.from(items), cols: Float32Array.from(cols), cells: C, step, counts };
+  return { h, mask, items: Float32Array.from(items), cols: Float32Array.from(cols), cells: C, step, counts, ireach, colItem };
 }

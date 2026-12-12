@@ -3,7 +3,8 @@
 // never on water, rock, snow, a river bed or a steep face.
 //
 //   plantTile(realm, tx, tz, size = 128) → { trees: Float32Array [x, y, z, height, turn, kind] per tree, kinds: [key],
-//                                            drawn: Float32Array [4 per tree: the drawn ground at DRAWN_SPACINGS − y] }
+//                                            drawn: Float32Array [4 per tree: the drawn ground at DRAWN_SPACINGS − y],
+//                                            cleared: [[x, z, kind key, edit id]] the trees a player edit took (H4) }
 //   kind key: 'species|state|season'
 // Heights follow the owner's rule (lessons 74): a grown tree is 18–27 m (10–15× a person), conifers to ~32 m, and the
 // thick of a wood has giants of 35–50 m.
@@ -54,7 +55,44 @@ export const CROWN_GAP = 0.55;
 export const crownRadius = (id, height) => (CROWN_SHARE[id] ?? 0.3) * height;
 const MAX_REACH = 2 * 0.6 * 50 * CROWN_GAP;               // the farthest two crowns can push each other apart (two 50 m giants)
 
+/** H4: is a tree at (x, z) on a player edit (its trunk, or within r of it)? → the edit's id or null. */
+const geAt = { on: false, id: null, kind: null, core: 1e9 };
+export function editUnder(realm, x, z, r) {
+  const ge = realm.edits;
+  // the trunk's foot, then two rings (half and all of r, 8 directions)
+  for (let k = -1; k < 16; k++) {
+    const rr = k < 8 ? r * 0.5 : r, a = k * 0.7854;
+    const px = k < 0 ? x : x + rr * Math.cos(a), pz = k < 0 ? z : z + rr * Math.sin(a);
+    ge.at(px, pz, realm.heightAt(px, pz), geAt);
+    if (geAt.on) return geAt.id;
+  }
+  return null;
+}
+/** How near a player edit a trunk (or a shrub) may stand (m) — Realm Kit's own roads keep trees 4 m and shrubs 2 m off
+ *  (surface.js / plant.js W3), and the edit's dirt is drawn from 2 m vertices, so it reaches ~2 m past the edit: a tree
+ *  nearer than this stood in the drawn dirt (lead's look at H4's first shots). */
+export const EDIT_CLEAR = { tree: 4, shrub: 2 };
+
 export function plantTile(realm, tx, tz, size = 128) {
+  // H4 (the player edits layer, js/groundedits.js): a tile an edit reaches into is planted as the ground was made (the
+  // same trees, none moved, none added), then what stands on an edit is dropped (cleared: [x, z, kind key, edit id] —
+  // the page puts them in the felled list) and the rest are stood on the edited ground
+  const ge = realm.edits;
+  if (ge && ge.size && ge.touches(tx - 1, tz - 1, tx + size + 1, tz + size + 1)) {
+    const r = ge.suspend(() => plantRaw(realm, tx, tz, size)), keep = [], cleared = [];
+    for (let o = 0; o < r.out.length; o += 6) {
+      const key = r.kinds[r.out[o + 5]], x = r.out[o], z = r.out[o + 2];
+      const id = editUnder(realm, x, z, isShrub(key.split('|')[0]) ? EDIT_CLEAR.shrub : EDIT_CLEAR.tree);
+      if (id !== null) { cleared.push([Math.fround(x), Math.fround(z), key, id]); continue; }
+      keep.push(x, realm.heightAt(x, z, 4), z, r.out[o + 3], r.out[o + 4], r.out[o + 5]);
+    }
+    return { trees: Float32Array.from(keep), kinds: r.kinds, drawn: drawnOf(realm, keep, r.kinds, tx, tz, size), cleared };
+  }
+  const r = plantRaw(realm, tx, tz, size);
+  return { trees: Float32Array.from(r.out), kinds: r.kinds, drawn: drawnOf(realm, r.out, r.kinds, tx, tz, size), cleared: [] };
+}
+
+function plantRaw(realm, tx, tz, size) {
   const so = realm.newSurfaceOut();
   const out = [], kinds = [], kindIx = new Map();
   const seed = realm.seed | 0;
@@ -139,6 +177,10 @@ export function plantTile(realm, tx, tz, size = 128) {
     let k = kindIx.get(key); if (k === undefined) { k = kinds.length; kindIx.set(key, k); kinds.push(key); }
     out.push(x, h, z, height, hash2(gi, gj, seed + 16) * Math.PI * 2, k);
   }
+  return { out, kinds };
+}
+
+function drawnOf(realm, out, kinds, tx, tz, size) {
   // S2c (owner 2026-12-10: trees float until ~100 m away): the ground far off is drawn on coarser lattices, so each tree
   // learns the drawn height under it at each spacing, and the drawing slides it the way the ground slides
   // (4 and 8 m: the three corners of the tree's own triangle; trees never stand on the steep ground the lattice
@@ -168,5 +210,5 @@ export function plantTile(realm, tx, tz, size = 128) {
       drawn[t * 4 + q] = d - out[t * 6 + 1];
     }
   });
-  return { trees: Float32Array.from(out), kinds, drawn };
+  return drawn;
 }

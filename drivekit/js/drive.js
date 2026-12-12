@@ -303,6 +303,21 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       if (focus === veh) focus = vehicles[0] || null;
     },
     step,
+    /** H4 (Realm Kit's edits layer): the host's ground changed inside [x0, z0, x1, z1] — every vehicle patch over it is
+     *  sampled again: at once when the vehicle stands within 12 m of the change (a road or pad laid under it), else a
+     *  few rows a frame (the old patch drives on meanwhile). Returns how many patches. */
+    refreshGround(x0, z0, x1, z1) {
+      let n = 0;
+      for (const veh of vehicles) {
+        const P = veh.patch, c = P.centre; if (!c) continue;
+        if (c[0] + P.half < x0 || c[0] - P.half > x1 || c[1] + P.half < z0 || c[1] - P.half > z1) continue;
+        const p = veh.cur?.pos || c, under = p[0] > x0 - 12 && p[0] < x1 + 12 && p[2] > z0 - 12 && p[2] < z1 + 12;
+        P.refresh(under, [x0, z0, x1, z1]); n++;
+      }
+      return n;
+    },
+    /** H4: the ground Jolt has under a world point for this vehicle's patch (tests; null off the patch). */
+    groundY(veh, x, z) { return veh.patch.rayY(x, z); },
     /** R6: why a vehicle (or a model id, before it exists) cannot stand at x, z facing yaw — 'a tree' | 'a rock' |
      *  'another vehicle' — or null when its whole footprint is clear (spawn and flip-back use it). */
     footClear(x, z, yaw, vehOrModel, margin = 0.3) {

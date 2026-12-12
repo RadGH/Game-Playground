@@ -31,6 +31,8 @@ import { createTowns } from './towns3d.js';
 import { createClouds } from './clouds3d.js';
 import { createWeather3D } from './weather3d.js';
 import { installFauna } from './fauna.js';
+import { attachEditLayer, sendEditsFirst } from './editlayer.js';
+import { planPad, planRoad } from './groundedits.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -167,6 +169,10 @@ const edits = createTreeEdits(savedEdits);
 if (savedEdits) lag.note('felled trees loaded: ' + edits.size);
 let editsSave = 0;
 edits.on(() => { clearTimeout(editsSave); editsSave = setTimeout(() => cache.putEdits(cacheKey, edits.toJSON()), 1200); });
+// H4: the player's ground edits (pads, road corridors: js/groundedits.js), kept with the realm in this browser like the
+// felled trees (?edits=0 opens it without them); into the realm and every worker before anything near is built
+await sendEditsFirst(realm, pool, params.get('edits') === '0' ? null : await cache.getGround(cacheKey), edits);
+if (realm.edits.count) lag.note('ground edits loaded: ' + realm.edits.count);
 const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground, edits });
 // S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
 tmark('trees');
@@ -297,12 +303,55 @@ function onKey(code) {
   }
   if (drive && drive.onKey(code)) return;          // Drive Kit's keys (E get in, T tuning; all keys while seated)
   if (ctl.mode === 'walk' && chop.onKey(code)) return;   // F chops the tree in reach
+  if (editBar && !editBar.hidden) { const k = { KeyR: 'road', KeyP: 'pad', KeyU: 'undo' }[code]; if (k) { editAct(k); return; } }
   if (code === 'Digit4') { startDrive(); return; }
   if (code === 'Digit1') setView('fly'); else if (code === 'Digit2') setView('top'); else if (code === 'Digit3') setView('walk');
   else if (code === 'KeyM') togglePanel();
 }
+// ---------------------------------------------------------------- H4: try the edits layer (?edit=1, or Look → Edit ground)
+// A small bar: Road (R) sets a start, then an end — the road is planned (graded, cut / fill ≤ 6 m) and laid if it can be;
+// Pad (P) lays a 12 × 12 m pad 10 m ahead, level with the ground under it; Undo (U) removes the newest edit; Clear all.
+// On foot the road runs from where you stood to where you stand; flying, from the ground at the middle of the screen.
+let editBar = null, roadStart = null;
+function setupEditTool() {
+  editBar = document.createElement('div');
+  editBar.className = 'rk-edit'; editBar.hidden = params.get('edit') !== '1';
+  editBar.innerHTML = '<span>Edit ground</span><button type="button" data-ed="road"><kbd>R</kbd>Road</button><button type="button" data-ed="pad"><kbd>P</kbd>Pad</button><button type="button" data-ed="undo"><kbd>U</kbd>Undo</button><button type="button" data-ed="clear">Clear</button><output></output>';
+  document.body.append(editBar);                 // (not in #drive-hud: Drive Kit's session fills that one)
+  editBar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur(); editAct(b.dataset.ed); });
+  for (const b of document.querySelectorAll('[data-edittool]')) b.classList.toggle('on', !editBar.hidden);
+  for (const b of document.querySelectorAll('[data-edittool]')) b.addEventListener('click', () => { editBar.hidden = !editBar.hidden; b.classList.toggle('on', !editBar.hidden); updateHint(); });
+}
+const editSay = t => { const o = editBar?.querySelector('output'); if (o) o.textContent = t; };
+function editSpot(ahead = 0) {
+  if (ctl.mode === 'walk') { const W = ctl.walker; return [W.x - Math.sin(W.yaw) * ahead, W.z - Math.cos(W.yaw) * ahead]; }
+  const p = ctl.pick(0, ctl.mode === 'top' ? 0 : -0.2); return p ? [p[0], p[2]] : null;
+}
+function editAct(what) {
+  if (what === 'road') {
+    const at = editSpot(); if (!at) return;
+    if (!roadStart) { roadStart = at; editSay('Road from here: go to its end and press Road again'); return; }
+    const from = roadStart; roadStart = null;
+    if (Math.hypot(at[0] - from[0], at[1] - from[1]) < 8) { editSay('Too short: a road needs 8 m or more'); return; }
+    const p = planRoad(realm, { pts: [from, at], w: 4 });
+    if (!p.ok) { editSay(p.reason); return; }
+    const rec = realm.edits.add({ ...p.rec, meta: { surface: 'dirt' } });
+    editSay(`Road ${rec.id}: ${Math.round(p.length)} m, steepest ${Math.round(p.grade * 100)} %, cut ${p.cut.toFixed(1)} m, fill ${p.fill.toFixed(1)} m`);
+  } else if (what === 'pad') {
+    const at = editSpot(10); if (!at) return;
+    const yaw = ctl.mode === 'walk' ? -ctl.walker.yaw : 0;
+    const p = planPad(realm, { x: at[0], z: at[1], w: 12, d: 12, yaw });
+    if (!p.ok) { editSay(p.reason); return; }
+    const rec = realm.edits.add(p.rec);
+    editSay(`Pad ${rec.id}: 12 × 12 m at ${p.rec.y.toFixed(1)} m, cut ${p.cut.toFixed(1)} m, fill ${p.fill.toFixed(1)} m`);
+  } else if (what === 'undo') {
+    const L = realm.edits.list(); if (!L.length) { editSay('Nothing to undo'); return; }
+    realm.edits.remove(L[L.length - 1].id); editSay('Removed ' + L[L.length - 1].id);
+  } else if (what === 'clear') { realm.edits.clear(); roadStart = null; editSay('Every edit removed'); }
+}
 function updateHint() {
   if (drive?.seated) { $('#hint').textContent = 'W / S gas and brake (hold S to reverse) · A D steer · Space handbrake · E get out · X or 1–4 seats · C camera · T tuning'; return; }
+  if (editBar && !editBar.hidden && !drive?.seated) { $('#hint').textContent = 'Edit ground: R road (start, then end) · P pad ahead · U undo · ' + (ctl.mode === 'walk' ? 'W A S D run · 1 flies' : 'W A S D fly · 3 walks'); return; }
   if (drive && ctl.mode === 'walk') { $('#hint').textContent = 'W A S D run · F chop a tree · E get in a vehicle near you · T tuning · Jeep / Rover add one in front of you · 1 flies again'; return; }
   $('#hint').textContent = ctl.mode === 'fly' ? 'W A S D fly · Q / E down / up · Shift faster · drag to look · 3 walks here'
     : ctl.mode === 'top' ? 'Drag or W A S D to move · wheel, pinch or + / − to zoom · tap a place to go there · double-tap walks there · 1 flies, 3 walks at the middle · Esc back'
@@ -394,6 +443,11 @@ towns.shapes(list => maps.setHouses(list));
 maps.setOverlay((ctx, v, w, h) => weather.mapLayer(ctx, v, w, h), 'Weather');
 if (params.get('wxmap') === '1') maps.overlayOn = true;
 if (params.get('view') === 'top') setView('top');
+// H4: the edits layer — every edit rebuilds the ground, trees, grass, rocks, map pieces and Drive Kit's patch over it
+const editLayer = attachEditLayer({ realm, pool, ground, trees, detail, maps, treeEdits: edits, drive: () => drive, lag, initial: false });
+let groundSave = 0;
+realm.edits.onChange(() => { clearTimeout(groundSave); groundSave = setTimeout(() => cache.putGround(cacheKey, realm.edits.toJSON()), 1200); });
+setupEditTool();
 for (const b of document.querySelectorAll('[data-minimap]')) {
   b.classList.toggle('on', (b.dataset.minimap === '1') === maps.mini.on);
   b.addEventListener('click', () => { maps.mini.on = b.dataset.minimap === '1'; store.set('minimap', b.dataset.minimap); for (const o of document.querySelectorAll('[data-minimap]')) o.classList.toggle('on', o === b); });
@@ -626,4 +680,4 @@ function report() {
 $('#menu-btn').addEventListener('click', openMenu);
 
 requestAnimationFrame(frame);
-window.realmkit = { reportPreview: () => { const r = reporter.payload('(preview)'); delete r.shot; return r; }, openMenu, waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };
+window.realmkit = { get editLayer() { return editLayer; }, groundEdits: realm.edits, planRoad: o => planRoad(realm, o), planPad: o => planPad(realm, o), editAct, reportPreview: () => { const r = reporter.payload('(preview)'); delete r.shot; return r; }, openMenu, waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

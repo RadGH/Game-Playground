@@ -1,0 +1,112 @@
+{
+ "phone": false,
+ "seed": 1,
+ "size": 8192,
+ "errors": [],
+ "readyS": 18.6,
+ "places": {
+  "road": {
+   "A": [
+    3865,
+    4470
+   ],
+   "B": [
+    3805,
+    4574
+   ],
+   "length": 120,
+   "cut": 3.71,
+   "fill": 0.74,
+   "grade": 0.161
+  },
+  "pad": {
+   "at": [
+    4335,
+    4535
+   ],
+   "y": 814.68,
+   "cut": 2,
+   "fill": 2
+  }
+ },
+ "road": {
+  "id": "e1",
+  "addMs": 15.9,
+  "rebuiltMs": 1533,
+  "mainMs": 16.5,
+  "nodes": 28,
+  "treeTiles": 9,
+  "detailTiles": 16,
+  "mapPieces": 3,
+  "patches": 1,
+  "cleared": {
+   "trees": 49,
+   "rocks": 5
+  },
+  "frames": 92,
+  "frameMedian": 16.7,
+  "frameP95": 16.7,
+  "frameWorst": 16.8
+ },
+ "roadTrees": {
+  "checked": 259,
+  "near": 249,
+  "far": 10,
+  "onFootprint": 0,
+  "withinClearance": 0,
+  "examples": []
+ },
+ "drive": {
+  "samples": 193,
+  "reachedM": 131,
+  "roadM": 120,
+  "offLineM": 3.1,
+  "restGap": -0.49,
+  "minGap": -0.21,
+  "framesNoWheelOnGround": 0,
+  "kmh": 78.9,
+  "ok": true
+ },
+ "roadTreesAfter": {
+  "checked": 260,
+  "near": 249,
+  "far": 11,
+  "onFootprint": 0,
+  "withinClearance": 0,
+  "examples": []
+ },
+ "pad": {
+  "id": "e2",
+  "addMs": 0.1,
+  "rebuiltMs": 583,
+  "mainMs": 0.4,
+  "nodes": 11,
+  "treeTiles": 6,
+  "detailTiles": 4,
+  "mapPieces": 3,
+  "patches": 0,
+  "cleared": {
+   "trees": 3,
+   "rocks": 4
+  },
+  "frames": 34,
+  "frameMedian": 16.7,
+  "frameP95": 16.8,
+  "frameWorst": 16.8
+ },
+ "padTrees": {
+  "checked": 86,
+  "near": 84,
+  "far": 2,
+  "onFootprint": 0,
+  "withinClearance": 0,
+  "examples": []
+ },
+ "reloadS": 6.1,
+ "reload": {
+  "saved": 2,
+  "back": 2,
+  "same": true,
+  "roadMidOnProfile": 0
+ }
+}

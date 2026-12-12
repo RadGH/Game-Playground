@@ -8,6 +8,8 @@
 //   ground.stats                 { drawn, built, pending, buildMs, tris }
 //   ground.settled               true when nothing near the camera is waiting
 //   ground.setQuality(q)         'low' | 'medium' | 'high' (rebuilds)
+//   ground.refresh([x0, z0, x1, z1]) → n   H4: the ground changed there (a player edit): those pieces built again, the old
+//                                kept on screen until the new one arrives; ground.refreshing counts them
 import { createLod } from './lod.js';
 import { nodeIndices } from './nodebuild.js';
 import { note } from './lagnote.js';
@@ -39,7 +41,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
   let lod, index, morphFns;
   const built = new Map();       // key → { mesh, node, last }
   const pending = new Set();
-  const stats = { drawn: 0, built: 0, pending: 0, buildMs: 0, tris: 0, jobs: 0 };
+  const stats = { drawn: 0, built: 0, pending: 0, buildMs: 0, tris: 0, jobs: 0, rebuilt: 0 };
   function setup() {
     lod = createLod({ center: [S / 2, S / 2], rootSize, maxLevel, K: T.K, far: rootSize, range: (l, i, j, n) => est(n.x0, n.z0, n.size) });
     index = new THREE.BufferAttribute(nodeIndices(T.N), 1);
@@ -78,18 +80,37 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     return mesh;
   }
   const drop = b => { b.mesh.removeFromParent(); b.mesh.userData.water?.removeFromParent(); b.mesh.geometry.dispose(); };
-  function request(n) {
-    if (pending.has(n.key) || built.has(n.key)) return;
+  // H4 (the player edits layer): refresh(rect) builds every piece with a lattice point in the rectangle again — the
+  // old piece stays drawn until its new one arrives (no hole); a piece in flight when the ground changed is asked again
+  const stale = new Set();
+  function request(n, replace = false) {
+    if (pending.has(n.key) || (!replace && built.has(n.key))) return;
     pending.add(n.key);
     const ver = version;
     pool.call({ op: 'node', node: { level: n.level, i: n.i, j: n.j, size: n.size, x0: n.x0, z0: n.z0, N: T.N } }, undefined, undefined, true).then(m => {
       pending.delete(n.key);
       if (ver !== version) return;
+      if (stale.delete(n.key)) { request(n, built.has(n.key)); return; }
       const nd = m.node;
       stats.buildMs = stats.buildMs * 0.9 + nd.ms * 0.1;
       lod.setRange(nd.key, nd.minH - 5, nd.maxH + 5);
-      built.set(nd.key, { mesh: makeMesh(nd), node: nd, last: frame });
-    }).catch(err => { pending.delete(n.key); console.error(err); });
+      const old = built.get(nd.key);
+      const b = { mesh: makeMesh(nd), node: nd, last: old ? old.last : frame };
+      if (old) { b.mesh.visible = old.mesh.visible; if (b.mesh.userData.water) b.mesh.userData.water.visible = !!old.mesh.userData.water?.visible; drop(old); stats.rebuilt++; }
+      built.set(nd.key, b);
+    }).catch(err => { pending.delete(n.key); stale.delete(n.key); console.error(err); });
+  }
+  /** Does a piece have a lattice vertex (or its border / parent's) inside [x0, z0, x1, z1]? */
+  const hits = (nd, r) => {
+    const s = nd.size / T.N, m = 2 * s;
+    if (nd.x0 + nd.size + m < r[0] || nd.x0 - m > r[2] || nd.z0 + nd.size + m < r[1] || nd.z0 - m > r[3]) return false;
+    return nd.x0 + Math.ceil((r[0] - nd.x0) / s) * s <= r[2] && nd.z0 + Math.ceil((r[1] - nd.z0) / s) * s <= r[3];
+  };
+  function refresh(r) {
+    let n = 0;
+    for (const [k, b] of built) if (hits(b.node, r)) { n++; if (pending.has(k)) stale.add(k); else request(lod.get(b.node.level, b.node.i, b.node.j), true); }
+    for (const k of pending) if (!built.has(k)) { const [l, i, j] = k.split(':').map(Number), nd = lod.get(l, i, j); if (hits(nd, r)) { stale.add(k); n++; } }
+    return n;
   }
   let frame = 0, version = 0;
   const cam = [0, 0, 0];
@@ -118,7 +139,9 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     stats.drawn = draw.length; stats.built = built.size; stats.pending = pending.size; stats.tris = tris; stats.want = lastWant; stats.water = wet;
   }
   return {
-    group, waterGroup: wgroup, update, stats,
+    group, waterGroup: wgroup, update, stats, refresh,
+    /** H4: pieces still being built again after refresh() (0 = the edited ground is drawn everywhere it was). */
+    get refreshing() { let n = 0; for (const k of pending) if (built.has(k) || stale.has(k)) n++; return n; },
     /** The drawn pieces with their built data (tests / tools). */
     drawnNodes() { const out = []; for (const b of built.values()) if (b.mesh.visible) out.push(b.node); return out; },
     get settled() { return pending.size === 0 && lastWant === 0; },

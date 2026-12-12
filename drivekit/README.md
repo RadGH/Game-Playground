@@ -69,6 +69,11 @@ It knows nothing about Realm Kit. A host plugs in a **ground source** and option
   around each vehicle, on the world's own 2 m lattice, and rebuilds the patch a band of rows a frame (2 ms) once the
   vehicle is 56 m from its centre (centred a second ahead). Optional `rows(...)`: a batch of rows at once (Realm Kit's
   lattice: a whole patch in 48 ms instead of 580 ms point by point; matches `realm.groundAt` to 7 mm).
+- **The ground changed** (H4, Realm Kit's edits layer): `drive.refreshGround(x0, z0, x1, z1)` samples every patch over
+  that rectangle again — under a vehicle (within 12 m) at once and only the part inside the rectangle (`patch.refresh(true,
+  rect)`: a 120 m road under a parked jeep 15 ms desktop, ~76 ms phone-sized ×4), elsewhere a few rows a frame through
+  the usual follow. `drive.groundY(v, x, z)` / `patch.rayY(x, z)`: the height Jolt itself has there (a ray onto the
+  heightfield; Realm Kit's tests check it against the drawn ground: within 1.2 cm along 60 edits).
 - **Local origin**: Jolt sees `world − origin`; the origin follows the focus vehicle's patch (shifting every body), so a
   realm 64 km across drives the same as one at 0 (the tests run 30 km out).
 - `trees.near(x, z, r)` — trunks (and rocks) near a vehicle within 40 m: solid ones become static posts (slippery,

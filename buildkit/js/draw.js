@@ -7,11 +7,16 @@
 //                                                                    changed: it reads base.version), view.update(camera)
 //   view.stats → { draws, instances, triangles, far }   view.dispose()   view.meshes() (for picking)
 //   const ghost = createGhost({ THREE, scene, look })                ghost.show(base, row, ok) · ghost.hide()
+//                                                                    ghost.showFixture(kind, at, yaw, ok) (a placed thing)
+//   const things = createFixtureView({ THREE, scene, look })         placed things (js/fixtures.js): things.set([{ kind,
+//                                                                    at: [x, y, z], yaw }]) — one InstancedMesh per kind
+//   look.geometry(kind, 'fixture')                                    a placed thing's geometry
 //
 // The material: Lambert lit, the atlas sampled per part cell with its own repeat (uv in metres, wrapped inside the cell's
 // gutter: textureGrad keeps the mip level of the unwrapped uv, no seams), painted shading from the vertex colour, glow
 // cells (light strips, lamps) lit by themselves. A foundation body's uv stretches with its instance's height.
 import { shapeOf, KINDS, TIERS, GLOW_CELLS } from './shapes.js';
+import { fixtureShape, FIXTURES } from './fixtures.js';
 import { markPainted } from '../../shared/texfilter.js';
 
 const BASE_URL = new URL('../', import.meta.url);
@@ -67,7 +72,7 @@ export async function createBuildLook({ THREE, renderer = null, base = BASE_URL 
   const geometry = (kind, tier) => {
     const key = kind + '|' + tier;
     if (geos.has(key)) return geos.get(key);
-    const { mesh } = shapeOf(kind, tier);
+    const { mesh } = tier === 'fixture' ? fixtureShape(kind) : shapeOf(kind, tier);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(mesh.pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(mesh.nrm, 3));
@@ -190,6 +195,38 @@ export function createGhost({ THREE, scene, look }) {
     group.visible = true;
   }
   function hide() { group.visible = false; }
-  return { group, show, hide, materials: mats };
+  /** A placed thing (js/fixtures.js) where it would stand. */
+  function showFixture(kind, at, yaw, ok) {
+    let m = pool[0];
+    if (!m) { m = new THREE.Mesh(look.geometry(kind, 'fixture'), mats.ok); m.renderOrder = 5; pool.push(m); group.add(m); }
+    m.geometry = look.geometry(kind, 'fixture'); m.material = ok ? mats.ok : mats.no;
+    m.position.set(at[0], at[1], at[2]); m.rotation.set(0, yaw, 0); m.scale.set(1.004, 1.004, 1.004); m.visible = true;
+    for (let i = 1; i < pool.length; i++) pool[i].visible = false;
+    group.visible = true;
+  }
+  return { group, show, showFixture, hide, materials: mats };
 }
-export { KINDS, TIERS };
+/** Placed things (js/fixtures.js) on screen: one InstancedMesh per kind, all sharing the pieces' material. */
+export function createFixtureView({ THREE, scene, look }) {
+  const group = new THREE.Group(); group.name = 'buildkit placed things'; scene.add(group);
+  const meshes = new Map();
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
+  function set(list) {
+    const by = new Map();
+    for (const f of list) { if (!FIXTURES[f.kind]) continue; let l = by.get(f.kind); if (!l) by.set(f.kind, l = []); l.push(f); }
+    for (const [kind, l] of by) {
+      let m = meshes.get(kind);
+      if (!m || m.instanceMatrix.count < l.length) {
+        if (m) { group.remove(m); m.dispose(); }
+        m = new THREE.InstancedMesh(look.geometry(kind, 'fixture'), look.material, Math.max(8, 2 ** Math.ceil(Math.log2(l.length))));
+        m.name = 'fixture ' + kind; meshes.set(kind, m); group.add(m);
+      }
+      l.forEach((f, i) => { Q.setFromAxisAngle(Y, f.yaw || 0); V.set(f.at[0], f.at[1], f.at[2]); M4.compose(V, Q, S); m.setMatrixAt(i, M4); });
+      m.count = l.length; m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere();
+    }
+    for (const [kind, m] of meshes) if (!by.has(kind)) m.count = 0;
+  }
+  function dispose() { for (const m of meshes.values()) m.dispose(); scene.remove(group); }
+  return { group, set, dispose, meshes: () => [...meshes.values()] };
+}
+export { KINDS, TIERS, FIXTURES };

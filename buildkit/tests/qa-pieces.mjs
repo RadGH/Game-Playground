@@ -4,15 +4,17 @@
 //   node buildkit/tests/qa-pieces.mjs [<kind>…]        (exit 1 on any fault)
 import { checkMesh, faultOf } from '../../avatar-3d/tabard/tests/qa-mesh.mjs';
 import { shapeOf, KINDS, TIERS } from '../js/shapes.js';
+import { fixtureShape, FIXTURES } from '../js/fixtures.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function qaPieces(kinds = null) {
   const out = {};
-  for (const kind of KINDS) {
+  const looks = [...KINDS.flatMap(kind => TIERS.map(tier => [kind, tier])), ...Object.keys(FIXTURES).map(kind => [kind, 'fixture'])];
+  for (const [kind, tier] of looks) {
     if (kinds?.length && !kinds.includes(kind)) continue;
-    for (const tier of TIERS) {
-      const { mesh, box } = shapeOf(kind, tier);
+    {
+      const { mesh, box } = tier === 'fixture' ? fixtureShape(kind) : shapeOf(kind, tier);
       // checked shrunk to 2 m across: the check's 1 cm grid fits (a 4 m sloped roof's triangles span 35 million grid
       // cells at full size) and its tolerances only get stricter (as Dungeon Kit's cave mouth)
       const span = Math.max(box[3] - box[0], box[4] - box[1], box[5] - box[2]);

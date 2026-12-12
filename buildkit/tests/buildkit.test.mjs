@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createBase, fromJSON, loadPieces, snapYaw, edgeKey, PIECE_CODES, TIER_CODES } from '../js/base.js';
 import { shapeOf, KINDS, TIERS, insideCollider, CELLS } from '../js/shapes.js';
 import { qaPieces } from './qa-pieces.mjs';
+import { fixtureShape, FIXTURES } from '../js/fixtures.js';
 
 const P = await loadPieces();
 const flat = (h = 0) => ({ heightAt: () => h, waterAt: () => null });
@@ -275,5 +276,17 @@ test('Tabard mesh rules: every piece × tier has 0 faults', () => {
   const res = qaPieces();
   const bad = Object.entries(res).filter(([, r]) => Object.keys(r.faults).length).map(([id, r]) => id + ' ' + JSON.stringify(r.faults));
   assert.deepEqual(bad, []);
-  assert.equal(Object.keys(res).length, KINDS.length * TIERS.length);
+  assert.equal(Object.keys(res).length, KINDS.length * TIERS.length + Object.keys(FIXTURES).length);
+});
+
+test('placed things (fixtures.js): stand on y = 0, match their listed size, every part a collider, atlas cells only', () => {
+  for (const [kind, F] of Object.entries(FIXTURES)) {
+    const S = fixtureShape(kind), b = S.box;
+    assert.ok(Math.abs(b[1]) < 1e-9, kind + ' stands on y = 0');
+    assert.ok(Math.abs(b[3] - b[0] - F.w) < 0.02 && Math.abs(b[5] - b[2] - F.d) < 0.02 && Math.abs(b[4] - F.h) < 0.02, kind + ' size ' + b.join(','));
+    assert.ok(S.colliders.length >= 3);
+    for (const c of S.colliders) for (let a = 0; a < 3; a++) { assert.ok(c.box[a] - c.half[a] >= b[a] - 1e-6 && c.box[a] + c.half[a] <= b[a + 3] + 1e-6, kind + ' collider inside its bounds'); }
+    for (const c of S.mesh.cell.filter((_, i) => i % 2 === 0)) assert.ok(Object.values(CELLS).includes(c));
+  }
+  assert.throws(() => fixtureShape('nothing'));
 });

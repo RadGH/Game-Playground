@@ -1,0 +1,35 @@
+{
+  "_doc": "H12 nodes and the scanner (docs/haulroad.md §7.4, §11.1, §6.3). kinds: what each node gives (item), how you work it by hand (mine with the pick, or fill a canister), its look per purity (a Biome Kit prop kind, drawn at `width` metres across) and the province hints (Realm Kit provinceAt().holds) placement prefers. counts: nodes per ring, same seed = same nodes (js/nodes.js). Placement keeps `gap` metres from roads, towns and other nodes (edge to edge) and every node within reach of a jeep from the Landing. scanner: the three tiers (radius m, cooldown s, where to get it, its price) and the blueprint tiers that open the filter and the upgrades.",
+  "version": "n1",
+  "kinds": {
+    "stone":  { "name": "Stone node",    "item": "stone",    "work": "mine", "hint": "stone",  "colour": "#c9c2b0",
+      "pieces": { "normal": { "prop": "stone_node", "width": 6.5 },  "pure": { "prop": "stone_node_pure", "width": 9 } } },
+    "iron":   { "name": "Iron node",     "item": "iron_ore", "work": "mine", "hint": "iron",   "colour": "#c0603a",
+      "pieces": { "impure": { "prop": "iron_node_impure", "width": 4.2 }, "normal": { "prop": "iron_node", "width": 6 }, "pure": { "prop": "iron_node_pure", "width": 8.5 } } },
+    "oil":    { "name": "Oil seep",      "item": "crude",    "work": "fill", "hint": "oil",    "colour": "#3d3550",
+      "pieces": { "impure": { "prop": "oil_seep_impure", "width": 4 }, "normal": { "prop": "oil_seep", "width": 5.5 }, "pure": { "prop": "oil_seep_pure", "width": 7.5 } } },
+    "lumite": { "name": "Lumite cluster", "item": "lumite",  "work": "mine", "hint": "crystal", "colour": "#5fe0c8", "province": "crystal-fields",
+      "pieces": { "normal": { "prop": "lumite_cluster", "width": 4.5 }, "pure": { "prop": "lumite_cluster_pure", "width": 7 } } },
+    "water":  { "name": "Spring",        "item": "water",    "work": "fill", "hint": "water",  "colour": "#4f9fd6",
+      "pieces": { "normal": { "prop": "spring", "width": 4.5 } } }
+  },
+  "purities": { "impure": "Impure", "normal": "Normal", "pure": "Pure" },
+  "counts": {
+    "home":   { "stone": { "normal": 8 }, "iron": { "impure": 4, "normal": 2 }, "water": { "normal": 3 } },
+    "middle": { "stone": { "normal": 6, "pure": 2 }, "iron": { "impure": 2, "normal": 6, "pure": 2 }, "oil": { "impure": 2, "normal": 4 }, "water": { "normal": 3 } },
+    "outer":  { "stone": { "normal": 2, "pure": 2 }, "iron": { "normal": 2, "pure": 4 }, "oil": { "normal": 2, "pure": 2 }, "lumite": { "normal": 4, "pure": 4 }, "water": { "normal": 2 } }
+  },
+  "place": {
+    "gap": 40, "edge": 260, "trailGap": 12, "townGap": 40, "landingGap": 150, "canopy": 0.3, "steep": 0.25, "steepFill": 0.1, "tries": 900,
+    "reach": { "cell": 16, "climb": 0.42, "near": 40 },
+    "ways": { "jeep": 0.42, "climb": 0.6, "foot": 0.8 }
+  },
+  "scanner": {
+    "tiers": {
+      "1": { "name": "Scanner", "radiusKey": "scanner.t1.radius", "cooldownKey": "scanner.t1.cooldown" },
+      "2": { "name": "Scanner tier 2", "radiusKey": "scanner.t2.radius", "cooldownKey": "scanner.t2.cooldown", "unlock": 3, "cost": { "credits": 400 }, "service": "survey-office" },
+      "3": { "name": "Scanner tier 3 (Lumite lens)", "radiusKey": "scanner.t3.radius", "cooldownKey": "scanner.t3.cooldown", "unlock": 4, "cost": { "credits": 1200, "lumite": 6 }, "service": "survey-office" }
+    },
+    "unlock": { "filter": 1, "2": 3, "3": 4 }
+  }
+}

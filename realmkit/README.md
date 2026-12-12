@@ -1214,6 +1214,20 @@ earth.
 Not done / left: Realm Kit's own roads can't be given a surface yet (the design's "upgrade a generated road" — they are
 painted from the network's own segments); bridges (H15); a real-phone check.
 
+## Clear patches (H12), 2026-12-12
+
+For Farhaul's resource nodes (a big rock or a pool standing in grass, trees growing through it). A third kind in the
+player edits layer: `{ id, kind: 'clear', x, z, r, meta? }` — a round patch that **moves no ground** (`carve` passes it
+by; no banks), **keeps its land's colours** (unless `meta.surface` names one: then it is painted like a pad), and keeps
+**trees, shrubs** (the edits' usual 4 m / 2 m clearance), **grass** and **small rocks** off it; `out.road` is untouched (it
+is no road) and `edits.surfaceAt` gives null there (vehicles feel the land). Not drawn on the map. Its `bounds` are its
+own size + 6 m (a pad's are + 30 m), so adding one rebuilds little. A game that adds many at once should `edits.load`
+the whole list (one rebuild; Farhaul's `world.syncEdits` does above four).
+
+Tests: `node --test realmkit/tests/h12.test.mjs` — 2 (no height change at 40 points, land colours kept, no canopy, trees
+or road on it, no surface; no tree or shrub on it; on inside / off outside, no banks; bounds; JSON round trip, a bad record
+refused, carve untouched). Realm Kit 118/118.
+
 ## Puddles only on bare ground (blotch fix), 2026-12-12
 
 **What the blotches were:** W5's rain puddles. After rain (live weather) the ground shader filled the Tree Kit puddle

@@ -30,10 +30,10 @@ let sim = null, state = null, data = null;
 async function loadData(tuning) {
   if (data) { if (tuning) data.tuning = { ...tuning }; return data; }
   const get = u => fetch(new URL(u, import.meta.url)).then(r => r.json());
-  const [items, recipes, towns, pieces, vehicles, presets, levels] = await Promise.all([get('../data/items.json'), get('../data/recipes.json'), get('../data/towns.json'), get('../../../buildkit/data/pieces.json'), get('../data/vehicles.json'), get('../../../drivekit/data/vehicles.json'), get('../data/levels.json')]);
+  const [items, recipes, towns, pieces, vehicles, presets, levels, nodes] = await Promise.all([get('../data/items.json'), get('../data/recipes.json'), get('../data/towns.json'), get('../../../buildkit/data/pieces.json'), get('../data/vehicles.json'), get('../../../drivekit/data/vehicles.json'), get('../data/levels.json'), get('../data/nodes.json')]);
   // the live tuning values from the page (shared/tune.js: { key: value }); the file itself when none were sent
   const tun = tuning || await (await fetch(new URL('../data/tuning.json', import.meta.url))).json();
-  data = { items, tuning: { ...tun }, recipes, towns, pieces, vehicles, presets, levels };
+  data = { items, tuning: { ...tun }, recipes, towns, pieces, vehicles, presets, levels, nodes };
   const { createSim } = await import('./sim/sim.js');
   sim = createSim(data);
   return data;
@@ -97,6 +97,8 @@ self.onmessage = async ev => {
       // H10: the towns' places from this realm; a save from before the frontier Landing moves its start spots
       if (m.places) state.world.places = structuredClone(m.places);
       if (m.townLook && m.landing) moveToFrontier(state, { look: m.townLook, landing: m.landing, garage: m.garage, town: m.town });
+      // H12: the realm's nodes (a save from before them, or from another version of the placement)
+      if (Array.isArray(m.nodes)) { state.world.nodes = structuredClone(m.nodes); state.world.nodesVersion = m.nodesVersion ?? null; }
       if (!state.players[ME]) sim.applyInPlace(state, { type: 'join', player: ME, now: state.clock.now });
       self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
     } else if (m.op === 'cmd') {

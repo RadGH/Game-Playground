@@ -131,6 +131,9 @@ export function createTownUI(app) {
         return `<div class="fa-recipe ${have ? '' : 'short'}"><div class="fa-recipe-pic">${itemIcon(g, kind)}</div><div class="fa-recipe-t"><b>${gname(g, 1)}</b><span>Pays ${fmt(unit)} ${unit === 1 ? 'credit' : 'credits'} each${unit > base + 1e-9 ? ` <em class="fa-good">+${pct(unit / base - 1)}</em>` : ''}</span><span class="fa-dim">you have ${fmt(have)}</span></div>
           <div class="fa-recipe-b"><button type="button" class="uk-btn uk-small" data-sell="${esc(g)}" data-n="1" ${have ? '' : 'disabled'}>Sell 1: ${fmt(sellTotal(data, t, g, 1))} cr</button>${have > 1 ? `<button type="button" class="uk-btn uk-small uk-primary" data-sell="${esc(g)}" data-n="${have}">Sell ${fmt(have)}: ${fmt(sellTotal(data, t, g, have))} cr</button>` : ''}</div></div>`;
       }).join('')}</div>` : '<p>Buys nothing.</p>');
+    } else if (tab === 'scanner') {
+      // H12: the scanner upgrades (js/ui/scanner.js)
+      app.scanner.officeTab(body, id, svc, send);
     } else if (tab === 'respec') {
       // H11: change your blueprint choices (design §12.5: free once a game day, else respec.credits)
       const spent = spentOf(data, p), free = respecFree(data, p, now()), cost = free ? 0 : Math.round(tune('respec.credits'));
@@ -164,6 +167,7 @@ export function createTownUI(app) {
     if (t && servicesOpen(data, t).includes(svc)) {
       const M = marketOf(data, t, svc);
       if (S.respec) out.push({ id: 'respec', label: 'Blueprints' });
+      if (S.scanner) out.push({ id: 'scanner', label: 'Scanner' });
       if (S.vehicles) out.push({ id: 'vehicles', label: 'Vehicles' });
       if (M.sells.length) out.push({ id: 'buy', label: 'Buy' });
       if (M.buys.length) out.push({ id: 'sell', label: 'Sell' });

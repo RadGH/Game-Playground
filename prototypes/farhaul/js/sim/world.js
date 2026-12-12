@@ -15,7 +15,8 @@
 //                                     touched rock piles start fresh (they were on the old land) → true if it moved
 //
 // State shape (every field is saved; tests/save.test.mjs checks the list against SAVED_KEYS in save.js):
-//   world       { seed, name, settings, landing: [x, y, z], createdAt, realmSize }   — fixed when the world is made
+//   world       { seed, name, settings, landing: [x, y, z], createdAt, realmSize, nodes, nodesVersion } — fixed when the world
+//               is made (H12: nodes = js/nodes.js placeNodes from the realm, worked out once; nodesVersion = data/nodes.json's)
 //   online      true while the world is open to friends on the co-op server (sacks then last 60 min)
 //   debug       allows the grant command (tests, debug tools); never on in a player's world
 //   clock       { now, lastRealTime } — play-time ms (runs only while someone plays) and the real time of the last save
@@ -78,6 +79,9 @@ export function newPlayer(data, id, name, at = [0, 0, 0]) {
     crafting: null,
     credits: Math.floor(tune(data, 'player.startCredits')),
     repairing: null,
+    scanner: { tier: 1, readyAt: 0 },          // H12: the scanner's tier and when it can pulse again
+    found: [],                                  // H12: node ids your scans found (kept on your map for good)
+    filling: null,                              // H12: a canister being filled { node, item, at, startedAt, doneAt }
   };
 }
 
@@ -97,6 +101,8 @@ export function newWorld(data, opts = {}) {
       garage: opts.garage && Array.isArray(opts.garage.at) ? { at: [...opts.garage.at], yaw: opts.garage.yaw || 0 } : null,
       places: opts.places ? structuredClone(opts.places) : {},
       townLook: opts.townLook ?? null,
+      nodes: Array.isArray(opts.nodes) ? structuredClone(opts.nodes) : [],
+      nodesVersion: opts.nodesVersion ?? null,
     },
     online: opts.online === true,
     debug: opts.debug === true,

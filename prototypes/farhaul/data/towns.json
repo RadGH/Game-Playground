@@ -56,7 +56,7 @@
     "mill-shed": { "name": "Sawmill yard", "lot": "mill-shed", "market": { "sells": ["plank"], "buys": ["log"] }, "about": "Buys logs and sells planks." },
     "garage": { "name": "Garage", "lot": "garage", "vehicles": ["jeep"], "market": { "sells": ["fittings", "gear_set", "rubber"], "buys": [] }, "about": "Jeeps, and the parts for modules II." },
     "fuel-stop": { "name": "Fuel stop", "lot": "fuel-stop", "market": { "sells": ["fuel_can"], "buys": ["fuel_can"] }, "about": "Fuel cans." },
-    "survey-office": { "name": "Survey office", "lot": "survey-office", "respec": true, "later": "Scanner upgrades come with the scanner in a coming update.", "about": "Maps, surveys, and changing your blueprint choices." },
+    "survey-office": { "name": "Survey office", "lot": "survey-office", "respec": true, "scanner": true, "about": "Maps, surveys, scanner upgrades, and changing your blueprint choices." },
     "haulers-depot": { "name": "Haulers' depot", "lot": "haulers-depot", "later": "Trade routes can end here in a coming update: they fill the town's list first, then sell the rest for you.", "about": "Where trade routes will end." },
     "clinic": { "name": "Clinic", "lot": "clinic", "wake": true, "about": "With no bed of your own, you wake here after a fall." },
     "armory": { "name": "Armory", "lot": "armory", "later": "Ranged weapons and ammo arrive with gear in a coming update.", "about": "Weapons and ammo." },

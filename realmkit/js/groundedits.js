@@ -26,6 +26,9 @@
 //   { id, kind: 'pad',  x, z, w, d, yaw, y, meta? }    a flat rectangle w × d (along x, z before the turn yaw) at height y
 //   { id, kind: 'road', w, pts: [x, z, y, …], meta? }  a corridor w wide along the points, the centre line at the
 //                                                      profile's heights y (flat across), straight between points
+//   { id, kind: 'clear', x, z, r, meta? }              H12 (Farhaul's nodes): a round patch kept clear of trees, shrubs,
+//                                                      grass and small rocks, its ground NOT moved and its land's own
+//                                                      colours kept (meta.surface paints it like a pad); no banks
 // Both slope away from the core at 1 : 1.5 (rise : run) to meet the ground: a cut bank where the ground is above the
 // core, a fill bank where it is below, out to at most EDIT_RULES.reach metres. `meta` is the game's (surface, owner…).
 //
@@ -55,10 +58,13 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 /** A record as stored: checked, rounded (cm; the turn to 0.1 mrad), only its own keys. */
 export function normaliseEdit(r, id) {
-  if (!r || (r.kind !== 'pad' && r.kind !== 'road')) throw new Error('realmkit edits: kind must be "pad" or "road"');
+  if (!r || (r.kind !== 'pad' && r.kind !== 'road' && r.kind !== 'clear')) throw new Error('realmkit edits: kind must be "pad", "road" or "clear"');
   const out = { id: r.id ?? id, kind: r.kind };
   if (out.id == null) delete out.id; else out.id = String(out.id);
-  if (r.kind === 'pad') {
+  if (r.kind === 'clear') {
+    for (const k of ['x', 'z', 'r']) if (!Number.isFinite(+r[k])) throw new Error('realmkit edits: a clear patch needs x, z, r');
+    out.x = r2(+r.x); out.z = r2(+r.z); out.r = Math.max(0.5, r2(+r.r));
+  } else if (r.kind === 'pad') {
     for (const k of ['x', 'z', 'w', 'd', 'y']) if (!Number.isFinite(+r[k])) throw new Error('realmkit edits: a pad needs x, z, w, d, y');
     out.x = r2(+r.x); out.z = r2(+r.z); out.w = Math.max(0.5, r2(+r.w)); out.d = Math.max(0.5, r2(+r.d)); out.yaw = r4(+r.yaw || 0); out.y = r2(+r.y);
   } else {
@@ -73,6 +79,11 @@ export function normaliseEdit(r, id) {
 
 /** The prepared shape of a record: its box, and how far / at what height a point is from its core. */
 function prepare(rec) {
+  if (rec.kind === 'clear') {
+    // a circle: no height of its own (carve passes it by), no banks (`at` is on it only inside)
+    return { rec, clear: true, x0: rec.x - rec.r, z0: rec.z - rec.r, x1: rec.x + rec.r, z1: rec.z + rec.r,
+      eval(x, z, o) { o.d = Math.hypot(x - rec.x, z - rec.z) - rec.r; o.y = NaN; } };
+  }
   if (rec.kind === 'pad') {
     const c = Math.cos(rec.yaw), s = Math.sin(rec.yaw), hw = rec.w / 2, hd = rec.d / 2;
     const ex = Math.abs(hw * c) + Math.abs(hd * s), ez = Math.abs(hw * s) + Math.abs(hd * c);
@@ -120,7 +131,8 @@ export function createGroundEdits(json = null) {
     });
     for (const r of recs) { const m = /^e(\d+)$/.exec(r.id); if (m) seq = Math.max(seq, +m[1]); }
   }
-  const boundsOf = S => [S.x0 - reach, S.z0 - reach, S.x1 + reach, S.z1 + reach];
+  // a clear patch changes no ground: what it touches is itself + the trees' clearance (plant.js EDIT_CLEAR) — 6 m
+  const boundsOf = S => { const m = S.clear ? 6 : reach; return [S.x0 - m, S.z0 - m, S.x1 + m, S.z1 + m]; };
   function emit(e) { version++; for (const f of [...fns]) { try { f(e); } catch (err) { console.warn('realmkit edits listener', err); } } }
 
   const api = {
@@ -173,7 +185,7 @@ export function createGroundEdits(json = null) {
       const L = grid.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); if (!L) return h;
       for (let q = 0; q < L.length; q++) {
         const S = shapes[L[q]];
-        if (x < S.x0 - reach || x > S.x1 + reach || z < S.z0 - reach || z > S.z1 + reach) continue;
+        if (S.clear || x < S.x0 - reach || x > S.x1 + reach || z < S.z0 - reach || z > S.z1 + reach) continue;
         S.eval(x, z, ev);
         if (ev.d <= 0) h = ev.y;
         else if (ev.d < reach) { const b = ev.d * k; h = h < ev.y - b ? ev.y - b : h > ev.y + b ? ev.y + b : h; }
@@ -192,6 +204,7 @@ export function createGroundEdits(json = null) {
         S.eval(x, z, ev);
         if (ev.d < out.core) out.core = ev.d;
         if (out.on) continue;
+        if (S.clear) { if (ev.d <= 0) { out.on = true; out.id = S.rec.id; out.kind = 'clear'; } continue; }
         if (ev.d <= 0 || (ev.d < reach && Math.abs(Math.abs(h - ev.y) - ev.d * k) < R.on)) { out.on = true; out.id = S.rec.id; out.kind = S.rec.kind; }
       }
       return out;
@@ -206,7 +219,7 @@ export function createGroundEdits(json = null) {
         const S = shapes[L[q]];
         if (x < S.x0 || x > S.x1 || z < S.z0 || z > S.z1) continue;
         S.eval(x, z, ev);
-        if (ev.d <= 0) return S.rec.meta?.surface ?? (S.rec.kind === 'pad' ? 'pad' : 'worked');
+        if (ev.d <= 0) { if (S.clear && !S.rec.meta?.surface) continue; return S.rec.meta?.surface ?? (S.rec.kind === 'pad' ? 'pad' : 'worked'); }
       }
       return null;
     },

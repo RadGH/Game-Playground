@@ -77,7 +77,17 @@ function moduleTierLines(data, t) {
   return out;
 }
 
-const BY = { material: materialLines, piece: pieceLines, fixture: fixtureLines, recipe: recipeLines, road: roadLines, vehicle: vehicleLines, module: (data, t) => moduleTierLines(data, +t) };
+/** H12: the scanner's filter and tiers (radius and cooldown from tuning; the upgrade's price from data/nodes.json). */
+function scannerLines(data, id) {
+  const T1 = data.nodes.scanner.tiers;
+  const r = t => tune(data, T1[t].radiusKey), cd = t => tune(data, T1[t].cooldownKey);
+  if (id === 'filter') { const k = tune(data, 'scanner.filterBoost'); return [{ text: `Scan for one kind of node only: ${num(r(1))} → ${num(r(1) * k)} m with the first scanner (×${num(k)})`, sub: 'Pick the kind on the scanner before you pulse' }]; }
+  const t = +id, T = T1[id]; if (!T) return [];
+  const cost = Object.entries(T.cost).map(([g, n]) => (g === 'credits' ? `${num(n)} credits` : `${num(n)} ${displayName(data, g, n)}`)).join(' + ');
+  return [{ text: `${T.name}: pulses reach ${num(r(t - 1))} → ${num(r(t))} m, ready every ${num(cd(t))} s (was ${num(cd(t - 1))} s)`, sub: `Bought at the survey office for ${cost}` }];
+}
+
+const BY = { scanner: scannerLines, material: materialLines, piece: pieceLines, fixture: fixtureLines, recipe: recipeLines, road: roadLines, vehicle: vehicleLines, module: (data, t) => moduleTierLines(data, +t) };
 export function blueprintLines(data, node) {
   if (node.later) return [{ text: node.later }];
   return node.opens.flatMap(([kind, id]) => BY[kind]?.(data, id) || []);

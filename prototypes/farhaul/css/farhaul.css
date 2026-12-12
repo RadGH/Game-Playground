@@ -382,3 +382,41 @@ body.fa-driving .fa-hotbar, body.fa-driving .fa-prompt, body.fa-driving .fa-buil
   .fa-town-win .uk-win-head h2 { flex: 1 1 0; min-width: 0; }
   .fa-town-win .uk-win-sub { order: 3; flex-basis: 100%; margin-top: -4px; }
 }
+
+/* ---- H12: the scanner bar (scanner in hand), the province card, the survey office's scanner upgrades */
+.fa-scanbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(80px + var(--fa-safe-b)); width: min(560px, calc(100vw - 24px)); box-sizing: border-box;
+  display: grid; gap: 6px; padding: 8px; border-radius: 14px; background: var(--fa-panel); border: 1px solid var(--fa-line); pointer-events: auto; }
+.fa-scanbar[hidden] { display: none; }
+.fa-sb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 2px 4px; font-size: 14px; }
+.fa-sb-head b { font: 700 15px/1.2 'Exo 2', sans-serif; color: var(--fa-teal); }
+.fa-sb-ready { margin-left: auto; color: var(--fa-dim); }
+.fa-sb-ready.on { color: #7fd1a0; font-weight: 700; }
+.fa-sb-kinds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.fa-sb-k { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--fa-line); background: rgba(255, 255, 255, .04); color: var(--fa-ink); font: 600 14px/1 'Barlow', sans-serif; }
+.fa-sb-k i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid #2b1d10; }
+.fa-sb-k.on { border: 2px solid var(--fa-teal); background: rgba(111, 211, 200, .14); }
+.fa-sb-k:disabled { opacity: .5; }
+.fa-sb-acts { display: flex; justify-content: flex-end; }
+.fa-province { position: absolute; left: 50%; top: calc(64px + var(--fa-safe-t)); transform: translateX(-50%); max-width: calc(100vw - 24px); box-sizing: border-box;
+  display: grid; gap: 2px; padding: 10px 18px; border-radius: 14px; text-align: center; background: var(--fa-panel); border: 1px solid var(--fa-line);
+  pointer-events: none; transition: opacity .5s; z-index: 5; }
+.fa-province b { font: 800 19px/1.2 'Exo 2', sans-serif; color: var(--fa-amber); }
+.fa-province span { font-size: 15px; color: var(--fa-ink); }
+.fa-province.out { opacity: 0; }
+body.fa-win-open .fa-province { display: none; }
+@media (pointer: coarse) {
+  /* phones: the scanner bar at the top beside the corner map (as the piece menu), the card under the corner map; the
+     big Use button reads Pulse */
+  .fa-scanbar { bottom: auto; top: calc(66px + var(--fa-safe-t)); left: calc(136px + var(--fa-safe-l)); right: calc(10px + var(--fa-safe-r)); width: auto; transform: none; padding: 6px; gap: 4px; }
+  .fa-sb-k { min-height: 40px; padding: 0 10px; font-size: 13px; }
+  .fa-sb-acts, .fa-scanbar .fa-bb-keys { display: none; }
+  .fa-province { top: calc(66px + var(--fa-safe-t)); left: calc(136px + var(--fa-safe-l)); right: calc(10px + var(--fa-safe-r)); max-width: none; transform: none; padding: 8px 12px; }
+  body.fa-scanning .fa-province { top: calc(184px + var(--fa-safe-t)); }
+  .fa-province b { font-size: 17px; }
+  .fa-province span { font-size: 14px; }
+}
+.fa-scan-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.fa-scan-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fa-line); }
+.fa-scan-row > div { flex: 1; display: grid; gap: 2px; }
+.fa-scan-row span { font-size: 14px; color: var(--fa-dim); }
+.fa-scan-row .fa-good { color: #7fd1a0; font-weight: 700; }

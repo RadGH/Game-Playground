@@ -104,6 +104,20 @@ export const REASON_TEXT = {
   noPoints: 'Not enough blueprint points: they come with levels.',
   noRespecHere: 'Blueprints are changed at the survey office.',
   nothingToRespec: 'You have no blueprints to give back.',
+  noNode: 'That node is not here.',
+  fillHere: 'Hold Fill here with a canister: it can’t be mined.',
+  mineHere: 'Mine this one with your pick.',
+  filling: 'Already filling.',
+  notFilling: 'Not filling.',
+  nothingToFill: 'Nothing to fill from here: an oil seep, a spring or water.',
+  noCanister: 'You need an empty canister in your bag (the workbench makes them).',
+  noScanner: 'You need the scanner on your belt.',
+  badFilter: 'The scanner can’t look for that.',
+  scanCooldown: 'The scanner is charging.',
+  badScanner: 'That scanner is not sold here.',
+  scannerHave: 'Your scanner is already that good.',
+  scannerOrder: 'Get the tier before it first.',
+  missingGoods: 'You are missing some of what it costs.',
 };
 
 export const reasonText = reason => REASON_TEXT[reason] || REASON_TEXT.unknownCommand;

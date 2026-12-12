@@ -11,7 +11,7 @@ import { chunkyRock } from './chunky.js';
  * through the body, bright at the tip — the tip's colour is above 1, so the glowing materials light it. Alternate
  * faces a shade apart so the facets read.
  */
-function crystal(m, at, rot, h, r, hue, rings = true) {
+export function crystal(m, at, rot, h, r, hue, rings = true) {
   const prof = rings ? [[0, -h * 0.12], [r * 0.9, -h * 0.06], [r * 1.05, h * 0.3], [r, h * 0.64], [r * 0.86, h * 0.76], [r * 0.32, h * 0.93], [0, h]] : [[0, -h * 0.1], [r, -h * 0.05], [r, h * 0.74], [0, h]];
   const L = [0.42, 0.58, 0.86, 1.02, 1.18, 1.5, 1.6];
   lathe(m, prof, 6, (j, k) => mul3(hue, (rings ? L[j] : [0.5, 0.9, 1.4][j]) * (k % 2 ? 0.9 : 1.08)), { at, rot });

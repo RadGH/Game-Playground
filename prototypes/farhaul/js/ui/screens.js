@@ -126,8 +126,9 @@ export function createScreens(app) {
     if (!d) { el.hidden = true; return; }
     el.hidden = false;
     el.querySelector('b').textContent = d.name;
-    el.querySelector('.fa-prompt-t span').textContent = d.kind === 'tree' ? `${fmt(Math.ceil(d.left))} of ${fmt(Math.ceil(d.max))} hits left` : `${fmt(d.left)} ${d.item} left`;
-    el.querySelector('.fa-prompt-bar > i').style.width = `${Math.round(Math.max(0, d.left / Math.max(1e-6, d.max)) * 100)}%`;
+    el.querySelector('.fa-prompt-t span').textContent = d.kind === 'thing' ? d.sub : d.kind === 'tree' ? `${fmt(Math.ceil(d.left))} of ${fmt(Math.ceil(d.max))} hits left` : `${fmt(d.left)} ${d.item} left`;
+    el.querySelector('.fa-prompt-bar').hidden = d.kind === 'thing';
+    if (d.kind !== 'thing') el.querySelector('.fa-prompt-bar > i').style.width = `${Math.round(Math.max(0, d.left / Math.max(1e-6, d.max)) * 100)}%`;
     const b = el.querySelector('.fa-prompt-b');
     const label = `${kbd('use')}${esc(d.verb)}`;
     if (b.innerHTML !== label) b.innerHTML = label;

@@ -1,12 +1,12 @@
 // A world where every saved field holds something other than its fresh value: the save round-trip test uses it, and
 // tests/fixtures/save-v1.json was written from it once (2026-12-11, H1a) — never regenerate that file.
-import { setup, loadData } from '../helpers.mjs';
+import { setup, loadData, flatGround } from '../helpers.mjs';
 import { addContainer } from '../../js/sim/world.js';
 
 const data = loadData();
 
 export function busyWorld() {
-  const run = setup({ seed: 77, name: 'Ridge Claim', settings: { dropGoodsOnDeath: true }, online: true, landing: [4, 1, -6], createdAt: 1765400000000, playerName: 'Rae' });
+  const run = setup({ seed: 77, name: 'Ridge Claim', settings: { dropGoodsOnDeath: true }, online: true, landing: [4, 1, -6], createdAt: 1765400000000, playerName: 'Rae', ground: flatGround(1) });
   run.now = 1000;
   run.do('join', { player: 'p2', name: 'Tam' });
   run.do('grant', { item: 'plank', n: 64 });
@@ -26,6 +26,19 @@ export function busyWorld() {
   run.do('returnHome');                                                 // refused (cooldown)
   run.now += 200000; run.do('returnHome');                              // a wind-up in progress
   run.do('hurt', { amount: 15 });                                       // ... cancelled; health below full
+  // H3: a base, placed things, a yard machine part-way through a batch, the workbench making something
+  for (const [item, n] of [['plank', 80], ['log', 30], ['stone', 30], ['iron_ore', 4]]) run.do('grant', { item, n });
+  run.do('build', { at: [14, 1.5, 14], yaw: 0, row: [0, 0, 0, 0, 'foundation-low', 'timber'] });
+  run.do('build', { base: 'b' + (run.state.nextId - 1), row: [0, 0, 0, 0, 'wall', 'timber'] });
+  run.do('place', { kind: 'crate', at: [6, 1, 9], yaw: 0 });
+  run.do('place', { kind: 'sawmill', at: [6, 1, 12], yaw: 0.5 });
+  run.do('place', { kind: 'workbench', at: [9, 1, 11], yaw: 0 });
+  const crateId = Object.values(run.state.fixtures).find(f => f.kind === 'crate').id;
+  run.do('bagQuickMove', { from: { c: 'bag', i: run.state.players.p1.bag.findIndex(x => x?.item === 'log') }, to: crateId });
+  run.now += 100; run.do('tick');                                       // the sawmill takes a log
+  run.do('grant', { item: 'log', n: 5 });
+  run.do('craft', { bench: Object.values(run.state.fixtures).find(f => f.kind === 'workbench').id, recipe: 'planks', n: 3 });
+  run.state.towns.landing.given = { log: 12 };
   run.do('returnHome');                                                 // and one in progress again
   const p = run.state.players.p1;
   p.chips.push('backpack_frame'); p.level = 4; p.xp = 350; p.points = 3; p.blueprints.push('bicycle'); p.pins.push({ at: [100, 0, 100], shape: 'star', color: 2, label: 'Iron' });

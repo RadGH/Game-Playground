@@ -22,7 +22,10 @@
 //   piles       { [pileId]: { kind, size, left, emptiedAt } } — piles touched so far (untouched ones are full)
 //   drops       [{ id, item, n, at }] — goods on the ground (felling, mining, a full bag, dropped by hand)
 //   sacks       [{ id, owner, at, slots, createdAt, expiresAt }] — only in a world that drops goods on death
-//   containers  { [id]: { id, kind, at, slots } }
+//   containers  { [id]: { id, kind, at, slots } } — crates (a placed crate's container has the crate's id)
+//   bases       { [id]: { id, owner, at, yaw, rows } } — Build Kit bases as rows (js/sim/build.js)
+//   fixtures    { [id]: { id, kind, owner, at, yaw, placedAt, machine? } } — workbenches, crates, beds, yard machines
+//   towns       { [id]: { tier, given } } — the Landing's tier and what was delivered toward the next (delivering: H10)
 import { newSlots } from './bag.js';
 import { tune } from './tuning.js';
 import { hashSeed } from './rng.js';
@@ -58,6 +61,7 @@ export function newPlayer(data, id, name, at = [0, 0, 0]) {
     returning: null,
     homeReadyAt: 0,
     nextSwingAt: 0,
+    crafting: null,
   };
 }
 
@@ -87,6 +91,9 @@ export function newWorld(data, opts = {}) {
     drops: [],
     sacks: [],
     containers: {},
+    bases: {},
+    fixtures: {},
+    towns: { landing: { tier: 1, given: {} } },
   };
   state.players[playerId] = newPlayer(data, playerId, opts.playerName, landing);
   return state;
@@ -109,6 +116,7 @@ export function moveToRealm(state, { size, landing }) {
   for (const d of state.drops || []) d.at = near(k++);
   for (const s of state.sacks || []) s.at = near(k++);
   for (const c of Object.values(state.containers || {})) c.at = near(k++);
+  state.bases = {}; state.fixtures = {};
   state.trees = {}; state.felled = []; state.piles = {};
   return true;
 }

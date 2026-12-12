@@ -41,5 +41,14 @@
   "death.sackMinutesOnline": { "value": 60, "min": 5, "max": 600, "step": 5, "label": "Sack lasts (online)", "group": "Death and ways out", "unit": "min", "note": "Only in a world with 'Drop carried goods on death' on. Solo sacks stay for good." },
   "home.windupSeconds": { "value": 3, "min": 0, "max": 10, "step": 0.5, "label": "Return home wind-up", "group": "Death and ways out", "unit": "s", "note": "Design §5.5. Moving or being hit cancels it." },
   "home.cooldownSeconds": { "value": 120, "min": 0, "max": 600, "step": 5, "label": "Return home cooldown", "group": "Death and ways out", "unit": "s", "note": "Design §5.5: free, 2 min. Starts when you arrive; a cancelled wind-up costs nothing." },
-  "home.cancelMove": { "value": 0.5, "min": 0.1, "max": 3, "step": 0.1, "label": "Wind-up cancel distance", "group": "Death and ways out", "unit": "m", "note": "Moving farther than this from where the wind-up started cancels it." }
+  "home.cancelMove": { "value": 0.5, "min": 0.1, "max": 3, "step": 0.1, "label": "Wind-up cancel distance", "group": "Death and ways out", "unit": "m", "note": "Moving farther than this from where the wind-up started cancels it." },
+
+  "build.reach": { "value": 24, "min": 4, "max": 60, "step": 1, "label": "Build reach", "group": "Base", "unit": "m", "note": "H3: how far from you a piece or a machine may be placed or taken down (the sim checks it)." },
+  "build.refundWindow": { "value": 60, "min": 0, "max": 600, "step": 5, "label": "Full refund window", "group": "Base", "unit": "s", "note": "Design §7.1: taking a piece or a machine down gives 100 % back within this long of placing it." },
+  "build.refundLate": { "value": 0.75, "min": 0, "max": 1, "step": 0.05, "label": "Refund after the window", "group": "Base", "unit": "", "note": "Design §7.1: 75 % back after that (rounded down)." },
+  "yard.radius": { "value": 12, "min": 4, "max": 40, "step": 1, "label": "Yard reach", "group": "Machines", "unit": "m", "note": "Design decision 2: machines take from and fill any storage within this distance, nearest first." },
+  "machine.sawmill.seconds": { "value": 5, "min": 0.5, "max": 60, "step": 0.5, "label": "Sawmill: one log", "group": "Machines", "unit": "s", "note": "Design §7.2: 1 log into 4 planks every 5 s." },
+  "machine.kiln.seconds": { "value": 10, "min": 0.5, "max": 120, "step": 0.5, "label": "Kiln: one batch", "group": "Machines", "unit": "s", "note": "Design §7.2: 2 logs into 1 charcoal every 10 s." },
+  "machine.smelter.seconds": { "value": 8, "min": 0.5, "max": 120, "step": 0.5, "label": "Smelter: one bar", "group": "Machines", "unit": "s", "note": "Design §7.2: 2 iron ore into 1 iron bar every 8 s." },
+  "machine.smelter.fuelEvery": { "value": 4, "min": 1, "max": 40, "step": 1, "label": "Smelter: bars per charcoal", "group": "Machines", "unit": "bars", "note": "Design §7.2: 1 charcoal burned for every 4 bars." }
 }

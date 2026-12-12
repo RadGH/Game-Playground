@@ -4,9 +4,11 @@ import { createSim } from '../js/sim/sim.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 
-/** Fresh copies of data/items.json and data/tuning.json (tests may turn knobs on their copy). */
+const pieces = JSON.parse(readFileSync(new URL('../../../buildkit/data/pieces.json', import.meta.url), 'utf8'));
+
+/** Fresh copies of the data files (items, tuning, recipes, towns) and the Build Kit's pieces (tests may turn knobs on their copy). */
 export function loadData() {
-  return { items: read('items.json'), tuning: read('tuning.json') };
+  return { items: read('items.json'), tuning: read('tuning.json'), recipes: read('recipes.json'), towns: read('towns.json'), pieces: structuredClone(pieces) };
 }
 
 /** The data with some tuning values changed: knob(data, { 'tree.hpPerLog': 5 }). */
@@ -17,8 +19,8 @@ export function knob(data, values) {
 }
 
 /** A sim plus a little driver that keeps one state and a running clock. */
-export function setup({ data = loadData(), ...opts } = {}) {
-  const sim = createSim(data);
+export function setup({ data = loadData(), ground = null, ...opts } = {}) {
+  const sim = createSim(data, { ground });
   let state = sim.newWorld({ seed: 1234, debug: true, ...opts });
   const run = {
     sim,
@@ -40,3 +42,11 @@ export function setup({ data = loadData(), ...opts } = {}) {
 
 export const ofType = (events, type) => events.filter(e => e.type === type);
 export const refusal = events => events.find(e => e.type === 'refused')?.reason ?? null;
+
+/** A flat ground at height y (no water) for build tests; dips: [{ x, z, r, depth }] carve round holes in it. */
+export function flatGround(y = 0, dips = []) {
+  return {
+    heightAt: (x, z) => { let h = y; for (const d of dips) if (Math.hypot(x - d.x, z - d.z) < d.r) h = Math.min(h, y - d.depth); return h; },
+    waterAt: () => null,
+  };
+}

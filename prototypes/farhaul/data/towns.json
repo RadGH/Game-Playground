@@ -1,0 +1,12 @@
+{
+  "_doc": "Farhaul's towns (docs/haulroad.md §12.1, §12.2). Each tier after the first has a shopping list (needs) that the town's board shows in one line with counts; delivering it is H10 (here the board only shows it). opens = what the tier opens, in player words.",
+  "towns": {
+    "landing": {
+      "name": "The Landing",
+      "tiers": [
+        { "tier": 1, "name": "Landing", "opens": ["Trading post", "Outfitter", "Bike rack", "Timber pieces, workbench, crate and bed"] },
+        { "tier": 2, "name": "Camp", "needs": { "log": 60, "stone": 40, "iron_ore": 10 }, "sites": ["Workshop", "Sawmill yard", "2 homes"], "opens": ["Dirt roads", "Motorbike sales and repair", "The town buys logs for 10 % more"] }
+      ]
+    }
+  }
+}

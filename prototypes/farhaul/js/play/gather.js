@@ -3,7 +3,8 @@
 // moment the blow lands and draws the answer: Tree Kit's felling (chips, the shudder, the fall, the stump — the same
 // hit points: treekit/js/fell.js treeHp) and the pile getting smaller.
 //
-//   const gather = createGather({ world, piles, link, tune, data, onRefused, onTarget })
+//   const gather = createGather({ world, piles, link, tune, data, onRefused, onTarget, things, onOpen })
+//     things(x, z, reach) → { thing, dist, label, sub } | null   a placed thing or the town board in reach (H3): Use opens it
 //   gather.update(dt, active)   every frame (active = walking, no window open)
 //   gather.use()                Use (F / the Use button / controller X): one swing at what is in reach
 //   gather.target               { kind: 'tree' | 'pile', … } | null
@@ -15,7 +16,7 @@ import { PILE_RADIUS } from './piles.js';
 
 const HIT_AT = 0.4;              // share of the swing time when the blow lands
 
-export function createGather({ world, piles, link, tune, data, onRefused = () => {}, onTarget = () => {} }) {
+export function createGather({ world, piles, link, tune, data, onRefused = () => {}, onTarget = () => {}, things = () => null, onOpen = () => {} }) {
   const W = world.ctl.walker;
   let target = null, frame = 0, swing = null, readyAt = 0;
 
@@ -25,6 +26,10 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
     const p = piles.near(W.x, W.z, reach);
     const tree = t ? { kind: 'tree', id: t.id, x: t.x, y: t.y, z: t.z, radius: t.trunk, dist: t.dist, species: t.species, h: t.h, state: t.state, label: t.label, hp: treeHp(t.species, t.h, t.state) } : null;
     const pile = p ? { kind: 'pile', id: p.id, pileKind: p.kind, x: p.x, y: p.y, z: p.z, radius: PILE_RADIUS, dist: p.dist, left: p.left, size: p.size, label: data.items.piles[p.kind]?.name || 'Rock pile' } : null;
+    const th = things(W.x, W.z, reach + 0.5);
+    const thing = th ? { kind: 'thing', id: th.thing.id || th.thing.kind, thing: th.thing, x: th.thing.at[0], z: th.thing.at[2], dist: th.dist, label: th.label, sub: th.sub } : null;
+    // a placed thing within reach comes first (you built it there to use it)
+    if (thing) return thing;
     if (tree && pile) return tree.dist <= pile.dist ? tree : pile;
     return tree || pile;
   }
@@ -33,6 +38,7 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
   function describe(tg) {
     if (!tg) return null;
     const view = link.view;
+    if (tg.kind === 'thing') return { kind: 'thing', name: tg.label, sub: tg.sub || '', verb: 'Open' };
     if (tg.kind === 'tree') {
       const dmg = view?.trees?.[tg.id]?.damage || 0;
       return { kind: 'tree', name: tg.label, left: Math.max(0, tg.hp - dmg), max: tg.hp, verb: 'Chop', tool: 'axe' };
@@ -67,6 +73,7 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
     get swinging() { return !!swing; },
     use() {
       if (swing || !target || link.view?.me?.dead) return false;
+      if (target.kind === 'thing') { onOpen(target.thing); return true; }
       if (performance.now() < readyAt) return false;
       const me = link.view?.me; if (!me) return false;
       const slot = target.kind === 'tree' ? 'axe' : 'pick';
@@ -92,7 +99,7 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
         target = t;
         onTarget(describe(t));
       }
-      if (holdingUse && !swing && target) api.use();
+      if (holdingUse && !swing && target && target.kind !== 'thing') api.use();
     },
   };
   return api;

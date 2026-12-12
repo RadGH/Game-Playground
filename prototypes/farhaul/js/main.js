@@ -21,6 +21,8 @@ import { createSimLink } from './simlink.js';
 import { createSaveStore, readImport, downloadSave, pickSaveFile } from './savestore.js';
 import { createScreens, playTime } from './ui/screens.js';
 import { createBag } from './ui/bag.js';
+import { createStations, signText } from './ui/stations.js';
+import { createBuildBar } from './ui/buildbar.js';
 import { reasonText } from './sim/text.js';
 import { displayName } from './sim/items.js';
 import { REALM_SIZE } from './sim/world.js';
@@ -30,8 +32,10 @@ const params = new URLSearchParams(location.search);
 applyTheme({ bg: '#10161a', shade: 'rgba(8, 12, 15, .6)', panel: '#18232a', panel2: '#203039', line: '#33505c', ink: '#eef4f2', dim: '#a5b9b6', accent: '#f0b44c', accentInk: '#1a1206', good: '#7fd1a0', bad: '#ef7d64', focus: '#ffd27a', radius: '12px', font: "'Barlow', system-ui, sans-serif", head: "'Exo 2', 'Barlow', sans-serif" });
 
 // ------------------------------------------------------------------ data, tuning (live: the panel changes play at once)
-const [items, T] = await Promise.all([fetch(url('../data/items.json')).then(r => r.json()), loadTuning(url('../data/tuning.json'), { game: 'farhaul' })]);
-const data = { items, tuning: T };
+const getJson = u => fetch(u).then(r => r.json());
+const [items, T, recipes, towns, pieces] = await Promise.all([getJson(url('../data/items.json')), loadTuning(url('../data/tuning.json'), { game: 'farhaul' }),
+  getJson(url('../data/recipes.json')), getJson(url('../data/towns.json')), getJson(url('../../../buildkit/data/pieces.json'))]);
+const data = { items, tuning: T, recipes, towns, pieces };
 const tune = k => { const v = T[k]; if (typeof v !== 'number') throw new Error(`Farhaul tuning: no number for "${k}"`); return v; };
 
 // ------------------------------------------------------------------ shared kit pieces
@@ -91,7 +95,8 @@ app.toTitle = async () => {
 app.startNew = async ({ seed, dropGoods }) => {
   const old = await store.get();
   if (old && !await ask({ title: 'Start a new world?', text: `Your world (${screens.saveLine(old)}) will be replaced. Use Export in the menu first to keep a copy.`, ok: 'Start new', danger: true })) return;
-  await enter({ seed, start: landing => ({ op: 'new', opts: { seed, name: `World ${seed}`, landing, settings: { dropGoodsOnDeath: dropGoods }, createdAt: Date.now() } }) });
+  // ?debug=1 makes a debug world (the grant command: browser tests only; never offered on screen)
+  await enter({ seed, start: landing => ({ op: 'new', opts: { seed, name: `World ${seed}`, landing, settings: { dropGoodsOnDeath: dropGoods }, createdAt: Date.now(), debug: params.get('debug') === '1' } }) });
 };
 app.continueWorld = async () => {
   const rec = await store.get();
@@ -145,8 +150,23 @@ async function enter({ seed, treeEdits = null, start }) {
   world.addColliders((x, z, r) => piles.colliders(x, z, r));
   drops = createDrops({ THREE: await import('three'), scene: world.scene, realm: world.realm, tune, BK, wind: world.wind, send: (t, f) => link.send(t, f), onFull: () => app.toast(reasonText('bagFull'), 'warn') });
   app.drops = drops;
-  app.gather = createGather({ world, piles, link, tune, data, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d) });
+  // H3: the base — the builder (Build Kit), placed things and their windows, the town board, signs and the wind-up
+  const THREE = await import('three');
+  const { createBuilder } = await import('./play/build.js');
+  const { createEffects } = await import('./play/effects.js');
+  const bs = world.board();
+  const board = { id: 'board', kind: 'board', static: true, at: bs.at, yaw: bs.yaw };
+  app.board = board;
+  app.builder = await createBuilder({ THREE, world, link, data, tune, toast: (t, k) => app.toast(t, k), statics: () => [board] });
+  app.fx = createEffects({ THREE, world, data });
+  app.stations = createStations(app);
+  app.buildbar = createBuildBar(app, app.builder);
+  app.gather = createGather({ world, piles, link, tune, data, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d),
+    things: (x, z, r) => { const t = app.builder.thingAt(x, z, r); return t ? { ...t, ...thingLabel(t.thing) } : null; },
+    onOpen: t => app.stations.open(t) });
   app.bag = createBag(app);
+  app.builder.sync(ready.view);
+  app.fx.signs(Object.values(ready.view.fixtures || {}));
   piles.update(me.at[0], me.at[2], ready.view.piles);
   await world.ready;
   // a fresh world is saved straight away (so Continue is there even if the tab closes in the first minute)
@@ -159,6 +179,17 @@ async function enter({ seed, treeEdits = null, start }) {
   document.body.dataset.ready = '1';
 }
 
+/** What the prompt says for a placed thing in reach. */
+function thingLabel(f) {
+  const v = app.link?.view;
+  if (f.static) return { label: 'The Landing — town board', sub: 'What the town needs next' };
+  const name = data.recipes.fixtures[f.kind]?.name || 'Placed thing';
+  if (f.machine) return { label: name, sub: signText(data, f) };
+  if (f.kind === 'bed') return { label: name, sub: v?.me.bed?.id === f.id ? 'Your bed' : 'Sleep here to wake here' };
+  if (f.kind === 'crate') { const c = v?.containers?.[f.id]; return { label: name, sub: c ? `${fmt(c.slots.filter(Boolean).length)} of ${fmt(c.slots.length)} slots used` : '' }; }
+  return { label: name, sub: 'Planks by hand, parts and tools' };
+}
+
 // ------------------------------------------------------------------ what the sim says
 const eventLog = [];   // the last 300 sim events (tests, bug reports)
 function onEvents(events, view) {
@@ -167,6 +198,11 @@ function onEvents(events, view) {
     if (e.type === 'picked' && e.player === 'p1') screens.gain(e.item, e.n);
     else if (e.type === 'returned' || e.type === 'woke') { app.world?.placeWalker(e.at, { face: app.world.landingFace(e.at) }); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
     else if (e.type === 'returnCancelled' && e.why !== 'died') app.toast(e.why === 'moved' ? 'Return home cancelled: you moved.' : e.why === 'hit' ? 'Return home cancelled: you were hit.' : 'Return home cancelled.', 'info');
+    else if (e.type === 'placed' && e.player === 'p1') app.toast(e.kind === 'bed' ? 'Bed placed. You will wake here.' : `${data.recipes.fixtures[e.kind]?.name || 'It'} placed.`, 'info');
+    else if (e.type === 'crafted' && e.player === 'p1' && e.n) screens.gain(e.item, e.n);
+    else if (e.type === 'craftDone' && e.player === 'p1' && e.why === 'out') app.toast(`Out of ${displayName(data, e.item, 2)}: made ${fmt(e.done)}.`, 'info');
+    else if (e.type === 'craftStopped' && e.player === 'p1' && e.why === 'left') app.toast('You walked away from the workbench: it stopped.', 'info');
+    else if (e.type === 'bedLost' && e.player === 'p1') app.toast('Your bed is gone: you will wake at the Landing.', 'warn');
     else if (e.type === 'died') app.toast(e.sack ? 'Knocked out. Your goods are in a sack where you fell.' : 'Knocked out. You keep everything.', 'warn', 4000);
     else if (e.type === 'refused' && e.command === 'returnHome') {
       app.toast(e.reason === 'cooldown' && e.readyAt ? `Return home is ready in ${fmt(Math.ceil((e.readyAt - app.link.clock.now()) / 1000))} s.` : reasonText(e.reason), 'warn');
@@ -174,6 +210,7 @@ function onEvents(events, view) {
   } catch (x) { console.error('farhaul event', e.type, x); }
   screens.updateHud(view);
   app.bag?.refresh();
+  if (app.builder) { app.builder.sync(view); app.fx.signs(Object.values(view.fixtures || {})); app.stations.refresh(); }
 }
 
 // ------------------------------------------------------------------ actions (one key table: js/keys.js)
@@ -182,7 +219,11 @@ function onAction(id) {
   if (id === 'map') { if (app.mode === 'play') toggleMap(); return; }
   if (app.mode !== 'play') return;
   if (id === 'menu') { app.openMenu(); return; }
-  if (id === 'use') { app.gather.use(); return; }
+  const building = app.link.view?.me.held === 'builder';
+  if (id === 'use') { if (building) app.builder.place(); else app.gather.use(); return; }
+  if (id === 'buildRemove') { if (building) app.builder.remove(); return; }
+  if (id === 'buildTurn') { if (building) app.builder.turn(); return; }
+  if (id === 'buildPrev' || id === 'buildNext') { if (building) app.builder.step(id === 'buildNext' ? 1 : -1); return; }
   if (id === 'home') { returnHome(); return; }
   const k = /^belt(\d)$/.exec(id);
   if (k) { app.selectBelt(BELT[+k[1] - 1]); return; }
@@ -202,10 +243,21 @@ function toggleMap(on = !mapOpen) {
   const w = app.world; if (!w || app.mode !== 'play') return;
   if (on === mapOpen) return;
   mapOpen = on;
-  if (on) { windows.closeAll(); w.maps.full.open({ x: w.ctl.walker.x, z: w.ctl.walker.z }); input.showTouch(false); }
-  else { if (w.maps.full.isOpen) w.maps.full.close(); input.showTouch(w.coarse); }
+  if (on) { windows.closeAll(); w.maps.full.open({ x: w.ctl.walker.x, z: w.ctl.walker.z }); input.showTouch(false); mapHomeButton(true); }
+  else { if (w.maps.full.isOpen) w.maps.full.close(); input.showTouch(w.coarse); mapHomeButton(false); }
 }
 app.toggleMap = () => toggleMap();
+/** The full map's "Go home" button (design §5.5): closes the map and starts Return home (its cooldown on the button). */
+function mapHomeButton(on) {
+  document.querySelector('.fa-map-home')?.remove();
+  if (!on) return;
+  const me = app.link.view?.me, now = app.link.clock.now(), cool = me && me.homeReadyAt > now;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'uk-btn uk-primary fa-map-home';
+  b.innerHTML = `Go home <span>${cool ? `ready in ${fmt(Math.ceil((me.homeReadyAt - now) / 1000))} s` : me?.bed ? 'to your bed' : 'to the Landing'}</span>${app.hint('home') ? `<kbd>${esc(app.hint('home'))}</kbd>` : ''}`;
+  b.addEventListener('click', () => { toggleMap(false); returnHome(); });
+  document.body.append(b);
+}
 
 // ------------------------------------------------------------------ the ☰ menu
 app.openMenu = () => {
@@ -274,6 +326,10 @@ function frame(t) {
   const inp = input.read(mapOpen);
   const free = windows.count() === 0 && !mapOpen;
   w.frame(dt, inp, { walking: !link.view?.me.dead, mapOpen });
+  const held = link.view?.me.held, building = held === 'builder' && !link.view?.me.dead;
+  app.fx.hold(held);
+  app.buildbar.show(building && !mapOpen);
+  input.building(building);
   if (mapOpen) return;
   const W = w.ctl.walker, view = link.view;
   // the sim hears where we stand 4 times a second (reach, Return's cancel), and the clock at least once a second
@@ -281,9 +337,12 @@ function frame(t) {
   else if (t - lastTickAt > (view?.me.returning || view?.me.dead ? 100 : 1000)) { lastTickAt = t; link.send('tick'); }   // a wind-up or a wake-up lands on time
   if (w.frames % 6 === 0) piles.update(W.x, W.z, view?.piles);
   drops.update(dt, W, view);
-  app.gather.update(dt, free && !view?.me.dead, free && input.held('use'));
-  const r = view?.me.returning;
-  screens.returning(r ? Math.min(1, (link.clock.now() - r.startedAt) / Math.max(1, r.doneAt - r.startedAt)) : null);
+  app.gather.update(dt, free && !view?.me.dead && !building, free && input.held('use'));
+  app.builder.update(dt, free && building);
+  if (w.frames % 6 === 0) app.buildbar.update();
+  const r = view?.me.returning, share = r ? Math.min(1, (link.clock.now() - r.startedAt) / Math.max(1, r.doneAt - r.startedAt)) : null;
+  screens.returning(share);
+  app.fx.update(dt, share);
   if (t - lastSave > 30000 && lastSave) saveNow();
 }
 requestAnimationFrame(frame);
@@ -298,7 +357,9 @@ function gameState() {
     health: v?.me.health ?? null, held: v?.me.held ?? null, belt: v?.me.belt ?? null,
     bag: v ? v.me.bag.map(s => s && { item: s.item, n: s.n, name: displayName(data, s.item, s.n) }) : null,
     drops: v?.drops.length ?? 0, target: app.gather?.target ? { kind: app.gather.target.kind, id: app.gather.target.id } : null,
-    piles: piles?.shown.length ?? 0, settled: !!w?.settled, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
+    piles: piles?.shown.length ?? 0, settled: !!w?.settled,
+    bases: v ? Object.values(v.bases || {}).map(b => ({ id: b.id, pieces: b.rows.length })) : [], things: v ? Object.values(v.fixtures || {}).map(f => ({ id: f.id, kind: f.kind, at: f.at, status: f.machine?.status ?? null })) : [],
+    bed: v?.me.bed ?? null, crafting: v?.me.crafting ?? null, aim: app.builder?.aim ? { kind: app.builder.aim.kind, ok: app.builder.aim.ok, reason: app.builder.aim.reason, row: app.builder.aim.row?.slice(0, 5) ?? null, base: app.builder.aim.base ?? null } : null, station: app.stations?.current ?? null, inHand: app.fx?.inHand ?? null, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
   };
 }
 app.reporter = reporter;

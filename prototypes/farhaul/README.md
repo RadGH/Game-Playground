@@ -1,10 +1,10 @@
 # Farhaul
 
-**Status:** H1b (2026-12-11) — playable on foot in a browser: title, New world, walking the realm, chopping, rock piles, pick-ups, the bag, the tool belt, saves with Export / Import, the ☰ menu. All 10 browser checks pass on desktop and phone (0 console errors); 61 node tests pass. Not yet played by a person.
-**Play:** `http://localhost:8401/prototypes/farhaul/` (dev, this PC; LAN `http://192.168.1.111:8401/prototypes/farhaul/`). Not on games.radgh.com.
+**Status:** H3 (2026-12-12) — the vertical slice: on foot, plus a base. The Builder (Build Kit pieces, timber) with a piece menu and a ghost, placed things (workbench, crate, bed, sawmill, charcoal kiln, smelter), yards that run, wake at your bed, Return home to it (☰, H, hold Back, the map's Go home), the Landing's town board with its first ask. 83 node tests pass (incl. the canyon test on 3 realms); the H3 browser check passes on desktop and phone (25/25 each, 0 console errors). H3 is not published yet (H0–H2 are live).
+**Play:** `http://localhost:8401/prototypes/farhaul/` (dev, this PC; LAN `http://192.168.1.111:8401/prototypes/farhaul/`). Live (unlisted): `https://games.radgh.com/playground/prototypes/farhaul/`.
 **H0 (2026-12-11):** the world is 8 km (Realm Kit small realms): the Landing is Realm Kit's start town within 300 m of the middle and you start at its gate; provinces in rings (home to 1.5 km, middle to 3 km, outer past 3 km), the Crystal Fields and Glowroot Wilds only past 3 km, two villages in the middle ring, an outpost in the outer ring; an H1 world (32 km) continues and wakes at the Landing with everything it owned. Browser checks `tools/h0-check.mjs` pass on desktop and phone (0 console errors), shots in `shots/h0/`.
-**Next:** H2 (Build Kit) and H3 (base, bed, machines) per `agent/haulroad-checklist.md`.
-**Parked:** everything after H1 in `agent/haulroad-checklist.md` (bases, vehicles, roads, towns, routes, creatures, co-op).
+**Next:** H4 (Realm Kit's edit layer: foundations flatten the ground, grass and bushes cleared under a base), then H5 roads, per `agent/haulroad-checklist.md`.
+**Parked:** everything after H3 in `agent/haulroad-checklist.md` (bases, vehicles, roads, towns, routes, creatures, co-op).
 
 A frontier hauling game on Realm Kit + Drive Kit: start on foot with an axe and a pick, build a base, refine goods, grow
 towns, lay roads and run trade routes between outposts, alone or in co-op. Design: `docs/haulroad.md` (the working name
@@ -73,6 +73,8 @@ Every number is in `data/tuning.json` and read on each use (the tuning panel arr
 | `js/input.js`, `js/keys.js` | Keys, mouse drag, touch stick + Use / Jump / Bag, controller; one key table (rebindable through UI Kit bindings). |
 | `js/savestore.js` | IndexedDB (one world on this device; saved every 30 s, when the tab hides, from the menu) and the Export / Import file (the sim save + the felled trees' records under `realm`). |
 
+Controls (H3 adds building): with the Builder (4) in hand, F / E or the big button (Place on a phone) places the aimed piece, X takes down what the crosshair is on, T turns it, Z / C step through the pieces (controller: RT / X place, d-pad down take down, R3 turn, d-pad left / right pieces; phone: Take down and Turn in the piece menu). F / E at a placed thing or the town board opens it.
+
 Controls: W A S D (or the stick) walk — always running, Shift walks; Space jumps; drag turns the camera; F or E chops / mines (hold to keep swinging); 1–5 pick a tool, Q / R step through them; I or Tab the bag; M the map; H Return home; Esc the menu. Controller: left stick walks, right stick looks, X or RT uses, A jumps, Y bag, LB / RB tools, d-pad up map, hold Back Return home, Start menu.
 
 ### H1b: the browser checks (desktop 1366 × 860 and phone 390 × 664) — all pass, 2026-12-11
@@ -110,9 +112,27 @@ Found and fixed in the browser (part 2):
 - One world per device (New world asks before replacing it; Export first to keep a copy).
 - Wildlife is off in the game for now (phone budget; Realm Kit's `installFauna` can be turned on later).
 
+## H3: base, bed, crafting (2026-12-12)
+
+| File | What it does |
+|---|---|
+| `js/sim/build.js` | Bases as Build Kit rows in the sim: `build` / `unbuild` run the kit's own rules (`buildkit/js/base.js`: snap, ground, support, cost) on every placement, costs from the bag, refunds (100 % within 60 s, 75 % after); placed things (`place` / `unplace`): on the ground or a floor, clear of other things and walls, not on water or a steep slope; a crate owns a 12-slot container; a bed sets where you wake (beside it). The ground: a ground source given to the sim (tests, the co-op server's realm) or the height patch the page sends with each command (33 × 33 Realm Kit heights, 1 m apart). |
+| `js/sim/yard.js` | Yard machines: storage within 12 m, nearest first; a batch starts only with all its input (and fuel) there and room for its output; rates from tuning (`machine.<id>.seconds`, `machine.smelter.fuelEvery`); signs working / noInput / noFuel / full / noStorage; catch-up = second by second. The workbench: recipes one after another, bag first then the crates round it; walking away stops it and gives back the batch in hand. |
+| `data/recipes.json`, `data/towns.json` | Placed things (cost, size, storage, machine), machine recipes, workbench recipes; the Landing's tiers (tier 2 Camp: 60 logs · 40 stone · 10 iron ore). |
+| `js/landing.js` | The start spot at the Landing's gate and the town board's spot (pure: the page, the canyon test and later the server agree). |
+| `js/play/build.js` | The builder tool: the piece menu's data, aiming (the crosshair a little above the middle, so the settler never hides what you aim at), the ghost (the same kit checks as the sim, plus trees and rocks in the way), place / take down, every base drawn (Build Kit `createBaseView`) and every placed thing (`createFixtureView`), their colliders for the walker. |
+| `js/play/effects.js` | Signs over machines that can't work, the Return wind-up ring and beam, the tool in hand (axe / pick / hammer). |
+| `js/ui/buildbar.js`, `js/ui/stations.js` | The piece menu over the belt; the windows of the workbench, a crate, a machine, a bed and the town board. |
+
+Models: the Build Kit's placed things (`buildkit/js/fixtures.js`: code shapes on its atlas, Tabard mesh rules 0 faults); no fal.ai, no Blender.
+
+Browser: `node prototypes/farhaul/tools/h3-check.mjs [--phone]` — 25 checks (the menu and ghost, a foundation by the crosshair and taken down again, the 3-wall hut with a roof and a bed, die → wake beside the bed on the hut floor with the whole bag, the workbench, "Put all goods in", the sawmill working the yard, the smelter's out-of-fuel sign, the machine window, a cancelled wind-up, the map's Go home, home to the bed, the cooldown on the menu row, the Landing board, the pick in hand, no sideways scroll, 0 console errors). Shots `shots/h3/`.
+
+H3 guesses (lead can overrule): workbench 10 logs + 6 stone; **planks by hand** at the workbench (1 log → 2 planks, 2 s; timber pieces and the sawmill both need planks, so something has to make the first ones); crate 10 planks; bed 8 planks + 2 logs (the design's 2 hide wait for hunting, H17); sawmill 20 planks + 10 stone + 4 iron ore; kiln 30 stone + 6 planks; smelter 40 stone + 10 planks; machines and steel tools are not locked behind the Camp tier yet (H10, when towns grow); only timber pieces in the menu (stone and alloy open with later tiers); placing a bed makes it yours; you wake 1.1 m beside your bed.
+
 ## Tests
 
-`node --test "tests/*.test.mjs"` from this folder (or `npm test`; also in the root `npm run test:unit`) — 61 tests: items and stack sizes, bag operations and
+`node --test "tests/*.test.mjs"` from this folder (or `npm test`; also in the root `npm run test:unit`) — 83 tests (H3: `tests/h3.test.mjs` building, placed things, the workbench, yards, rates, beds, Return; `tests/canyon.test.mjs` the deepest canyon of 3 realms → Return home and a fall both land at the Landing or the bed): items and stack sizes, bag operations and
 their edge cases, the belt, full-bag overflow, felling yields, piles and regrowth, death with the setting off and on
 (solo and online sacks), waking, the Return wind-up / cancel / cooldown, a save round trip of every field (a "busy world"
 fixture with every field away from its fresh value), the first real save (`tests/fixtures/save-v1.json`, never
@@ -120,6 +140,8 @@ regenerated), migration hooks, bad imports, same seed = same world over a 700-co
 input, every refusal having words, every tuning number having a reader (in the sim or the page); and the page's pure parts — rock pile placement from the seed, the Export / Import file, one owner per key (`tests/page.test.mjs`). `tests/walk.mjs` (strict) is for `tools/walk-screens.mjs` (not run yet).
 
 ## History
+
+- **H3 (2026-12-12, Claude helper)** — base, bed, crafting: the sim's build / yard rules, the builder tool, placed things, the town board, Return to the bed; Build Kit placed things (kit hook); browser check desktop + phone 25/25.
 
 - **H1b part 2 (2026-12-11, Claude helper)** — the first browser runs, desktop and phone: the 10 checks pass (fixes listed under "H1b: the browser checks"); Realm Kit R8 hooks (createRealmView, walker speeds, the map without travel) and the game moved onto them; shots in `shots/h1/`.
 

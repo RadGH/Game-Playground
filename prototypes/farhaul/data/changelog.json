@@ -1,3 +1,19 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "id": "2026-12-12-a-place-of-your-own",
+      "date": "2026-12-12",
+      "title": "A place of your own",
+      "items": [
+        "Pick the Builder from your tool belt (key 4) and a menu of pieces opens: foundations, floors, walls with doors and windows, roofs, ramps, stairs, fences and lights. A see-through piece shows where it will go: green when it fits, red with the reason when it doesn't. Pieces cost planks from your bag, and taking one down gives them back (all of it in the first minute, three quarters after).",
+        "Under Things in the same menu: a workbench, a crate, a bed and three yard machines.",
+        "The workbench turns logs into planks by hand and makes fittings, gear sets, fuel cans, canisters, repair kits and steel tools. It takes from your bag first, then from crates nearby.",
+        "A crate holds 12 stacks. The sawmill (logs into planks), the charcoal kiln (logs into charcoal) and the smelter (iron ore into iron bars, burning charcoal) take what they need from crates within 12 m and put what they make back, nearest crate first. A machine that can't work shows a sign over it saying what it needs.",
+        "Sleep in a bed once (placing it counts) and you wake there after a fall. You still keep everything you carry, unless your world was made to drop goods.",
+        "Return home now takes you to your bed: from the menu, key H, holding Back on a controller, or the new Go home button on the full map. A ring of light rises while it gets ready. It's free and can be used again after 2 minutes. With no bed you go to the Landing.",
+        "The Landing has a town board by the gate. It shows what the town needs to grow into a camp: 60 logs, 40 stone and 10 iron ore. Handing goods in comes in a coming update.",
+        "The tool in your settler's hand now matches the belt: an axe, a pick, or a hammer while building."
+      ]
+    }
+  ]
 }

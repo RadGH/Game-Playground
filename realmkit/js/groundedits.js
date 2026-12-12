@@ -15,6 +15,8 @@
 //   edits.carve(h, x, z)              the ground with every edit (shape.heightAt calls it)
 //   edits.at(x, z, h, out?)           is (x, z) on an edit? { on, id, kind, core } — on its flat core, or on a bank
 //                                     (where the ground was cut or filled: h lies on the bank's line)
+//   edits.surfaceAt(x, z)             H5: the surface on an edit's core here (meta.surface: 'dirt' | 'gravel' | 'paved'…;
+//                                     'pad' / 'worked' without one) or null — Drive Kit's grip per surface (H6)
 //   edits.bounds(rec)                 what an edit can change: its core + EDIT_RULES.reach on every side
 //   edits.touches(x0, z0, x1, z1)     does any edit reach into this rectangle?
 //   edits.suspend(fn)                 run fn with every edit off (the ground as generated) — how the workers plant the
@@ -193,6 +195,20 @@ export function createGroundEdits(json = null) {
         if (ev.d <= 0 || (ev.d < reach && Math.abs(Math.abs(h - ev.y) - ev.d * k) < R.on)) { out.on = true; out.id = S.rec.id; out.kind = S.rec.kind; }
       }
       return out;
+    },
+    /** H5: the surface laid at (x, z) — the newest edit whose flat core covers the point: its meta.surface ('dirt',
+     *  'gravel', 'paved', … a game's own words), 'pad' for a pad without one, 'worked' for a road without one; null off
+     *  every core (banks are plain worked earth: null). Drive Kit's grip per surface reads this (H6). */
+    surfaceAt(x, z) {
+      if (off || !recs.length) return null;
+      const L = grid.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); if (!L) return null;
+      for (let q = L.length - 1; q >= 0; q--) {
+        const S = shapes[L[q]];
+        if (x < S.x0 || x > S.x1 || z < S.z0 || z > S.z1) continue;
+        S.eval(x, z, ev);
+        if (ev.d <= 0) return S.rec.meta?.surface ?? (S.rec.kind === 'pad' ? 'pad' : 'worked');
+      }
+      return null;
     },
   };
   if (json) api.load(json);

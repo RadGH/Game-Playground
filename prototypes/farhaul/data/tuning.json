@@ -50,5 +50,17 @@
   "machine.sawmill.seconds": { "value": 5, "min": 0.5, "max": 60, "step": 0.5, "label": "Sawmill: one log", "group": "Machines", "unit": "s", "note": "Design §7.2: 1 log into 4 planks every 5 s." },
   "machine.kiln.seconds": { "value": 10, "min": 0.5, "max": 120, "step": 0.5, "label": "Kiln: one batch", "group": "Machines", "unit": "s", "note": "Design §7.2: 2 logs into 1 charcoal every 10 s." },
   "machine.smelter.seconds": { "value": 8, "min": 0.5, "max": 120, "step": 0.5, "label": "Smelter: one bar", "group": "Machines", "unit": "s", "note": "Design §7.2: 2 iron ore into 1 iron bar every 8 s." },
-  "machine.smelter.fuelEvery": { "value": 4, "min": 1, "max": 40, "step": 1, "label": "Smelter: bars per charcoal", "group": "Machines", "unit": "bars", "note": "Design §7.2: 1 charcoal burned for every 4 bars." }
+  "machine.smelter.fuelEvery": { "value": 4, "min": 1, "max": 40, "step": 1, "label": "Smelter: bars per charcoal", "group": "Machines", "unit": "bars", "note": "Design §7.2: 1 charcoal burned for every 4 bars." },
+
+  "road.maxLength": { "value": 120, "min": 20, "max": 400, "step": 5, "label": "Road segment: longest", "group": "Roads", "unit": "m", "note": "Design §13: a road is laid start to end, up to 120 m a segment (the sim checks it)." },
+  "road.minLength": { "value": 6, "min": 2, "max": 30, "step": 1, "label": "Road segment: shortest", "group": "Roads", "unit": "m", "note": "H5 guess: shorter than this is a tap, not a road." },
+  "road.reach": { "value": 60, "min": 10, "max": 200, "step": 5, "label": "Road reach", "group": "Roads", "unit": "m", "note": "H5 guess: you stand within this of some part of the road you lay, upgrade or remove (the sim checks it)." },
+  "road.refund": { "value": 0.75, "min": 0, "max": 1, "step": 0.05, "label": "Road refund", "group": "Roads", "unit": "", "note": "Design §13: removing a road gives back 75 % of everything paid for it (rounded down)." },
+  "road.snap": { "value": 6, "min": 0, "max": 20, "step": 0.5, "label": "Road end snap", "group": "Roads", "unit": "m", "note": "Page: an end this close to a road end, a Realm Kit road or a town gate (gates: 1.5 x) moves onto it." },
+  "road.dirt.width": { "value": 4, "min": 2, "max": 10, "step": 0.5, "label": "Dirt road width", "group": "Roads", "unit": "m", "note": "Design §13." },
+  "road.dirt.grade": { "value": 0.18, "min": 0.04, "max": 0.4, "step": 0.01, "label": "Dirt road: steepest", "group": "Roads", "unit": "rise / run", "note": "Design §13: dirt up to 18 %." },
+  "road.gravel.width": { "value": 6, "min": 2, "max": 12, "step": 0.5, "label": "Gravel road width", "group": "Roads", "unit": "m", "note": "Design §13." },
+  "road.gravel.grade": { "value": 0.14, "min": 0.04, "max": 0.4, "step": 0.01, "label": "Gravel road: steepest", "group": "Roads", "unit": "rise / run", "note": "Design §13: gravel up to 14 %." },
+  "road.paved.width": { "value": 7, "min": 2, "max": 14, "step": 0.5, "label": "Paved road width", "group": "Roads", "unit": "m", "note": "Design §13." },
+  "road.paved.grade": { "value": 0.1, "min": 0.04, "max": 0.4, "step": 0.01, "label": "Paved road: steepest", "group": "Roads", "unit": "rise / run", "note": "Design §13: paved up to 10 %." }
 }

@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)") + **painted road surfaces H5** (2026-12-12: a game's dirt / gravel / paved roads painted per pixel to a clean edge, `realm.edits.surfaceAt`; see "Painted road surfaces (H5)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -1160,14 +1160,38 @@ under a parked jeep follows a road laid under it. Pictures `shots/h4/{desk,phone
 `-drive.jpg` (the chase camera halfway along the fresh road), `-map.jpg`, `numbers-{desk,phone}.json`.
 
 Not done / left:
-- **Surfaces**: an edit is drawn as dirt by the ground's own vertex layers (2 m), so its edge is a soft, slightly ragged
-  line; dirt / gravel / paved painted per pixel like the generated roads (`groundmat.js` segments) is H5's.
-- **Water**: an edit over a river or lake fills it (the kit refuses nothing); the game's road tool refuses water (H5).
-- **Build Kit foundations** flatten their pads in H5 (a foundation = a pad record).
+- (Done in H5: dirt / gravel / paved painted per pixel — "Painted road surfaces (H5)"; the game refuses water; Build
+  Kit foundations lay pads in Farhaul.)
 - A real-phone check.
 - (Fixed after the lead's look at the first shots: trees stood 1.5–3 m beside the edits, in the edges of the drawn dirt —
   the clearance was 1.5 m from the footprint. Now 4 m / 2 m, and `tools/h4-shots.mjs` reads every drawn tree of every tier
   back from the instance buffers, `trees.drawnIn(x0, z0, x1, z1)`, and fails on one on or near an edit.)
+
+## Painted road surfaces (H5), 2026-12-12
+
+Asked for by Farhaul's road tool (`agent/haulroad-checklist.md` H5). A road edit whose `meta.surface` is **dirt**,
+**gravel** or **paved** is painted **per pixel** by the ground shader from its own segments, to the exact edge of its
+flat core (antialiased by the pixel's footprint) — no more worked-earth vertex fringe 2 m past it. The banks (cut or
+fill) stay worked earth; a road without a surface and every pad look as in H4. Generated roads are unchanged.
+
+| | How | Code |
+|---|---|---|
+| **Paint** | `look.setEdits(realm.edits.list())` builds a small cell index (16 m cells over the edits' own box; points in line merged into one segment, so a straight 120 m road is one segment) → three float textures; `edAt` finds the most-inside segment at a pixel, `edPaint` draws **dirt** (packed earth, two wheel ruts), **gravel** (warm grey-buff crushed stone, darker and lighter stones near), **paved** (asphalt grey, pale edge lines, a dashed middle line 3 m on / 3 m off, measured along the road). Warm greys and browns, never black. Fades out with the generated roads' distance (2.5 km Low, 6 km otherwise). Rebuilt on every change (`createRealmView` and the review page keep it in step). | `js/groundmat.js`, `js/view.js`, `js/page.js` |
+| **Cover** | On a painted core the land's own layers stay under the paint (still no trees, canopy or grass: `bare`); the grass mask is 0 within half a lattice step of any edit's core, so no blade leans over a road's or a pad's edge. | `js/surface.js` (`PAINTED_SURFACES`), `js/detail.js` |
+| **Surface at a point** | `realm.edits.surfaceAt(x, z)` → the newest core's `meta.surface` ('dirt' / 'gravel' / 'paved' / a game's own word; 'pad' / 'worked' without one) or null (banks, off every edit). Drive Kit's grip per surface reads it in H6. | `js/groundedits.js` |
+| **Map** | Player roads cased and filled by surface (dirt tan, gravel pale grey, paved slate). | `js/mapview.js` |
+| **Try it** | `?edit=1`: the bar's surface button (Dirt → Gravel → Paved; `&surface=paved`) lays roads at that surface's width and grade (4 m 18 %, 6 m 14 %, 7 m 10 %). | `js/page.js` |
+
+Numbers (`node realmkit/tools/h5-shots.mjs`, `PHONE=1`; seed 1, 8 km): three 100 m roads side by side, a gravel road
+onto a generated road, the jeep along the gravel road: `surfaceAt` under it 'gravel' at every sample (103 desktop,
+74 phone), 86 of 100 m at 77 km/h, the body never under its resting height (0.01 m); frames median / p95 16.7 / 16.7 ms
+desktop and phone-sized (CPU × 4); 0 console errors. Shots `shots/h5/{desk,phone}-{surfaces,surfaces-top,edge,join,drive,map}.jpg`.
+Checks: `node --test realmkit/tests/h5.test.mjs` — surfaceAt (core, bank, crossing, pad, a road without a surface,
+suspended), a painted core keeps the land's layers with no grass or trees, its bank and an unpainted road stay worked
+earth.
+
+Not done / left: Realm Kit's own roads can't be given a surface yet (the design's "upgrade a generated road" — they are
+painted from the network's own segments); bridges (H15); a real-phone check.
 
 ## How it is drawn
 
@@ -1373,6 +1397,7 @@ Not done / left:
 | `js/view.js` | R8: `createRealmView` — the realm on a game's own page (Farhaul) |
 | `js/groundedits.js`, `js/editlayer.js` | H4: the player edits layer — pads + road corridors in the one height, planning (pure); keeping the workers in step and rebuilding what an edit changes (page) |
 | `tests/h4.test.mjs`, `tools/h4-shots.mjs` | H4 checks; the browser run (shots, rebuild times, the jeep over a fresh road, reload) |
+| `tests/h5.test.mjs`, `tools/h5-shots.mjs` | H5 painted road surfaces: surfaceAt, the cover under a painted road; the browser run (three surfaces, a join onto a generated road, the jeep, the map) |
 | `js/detail.js`, `js/detail3d.js` | ground detail: one tile of what grows + rocks / props / colliders (workers); the cover window, instanced rocks, colliders (page) |
 | `js/controls.js`, `js/input.js` | god / map / walk views; keys, mouse, touch, controller |
 | `js/worker.js`, `js/pool.js`, `js/mapimage.js` | workers; the map picture ("Lands by kind" and the Node tool's pictures) |
@@ -1386,6 +1411,9 @@ Not done / left:
 
 ## History
 
+- **H5 painted road surfaces (2026-12-12, H5 helper, for Farhaul)** — `look.setEdits` + per-pixel dirt / gravel /
+  paved in `js/groundmat.js`, `realm.edits.surfaceAt`, painted cores keep the land's layers, no grass within half a step
+  of a core, map colours by surface, `?edit=1` surface button; `tests/h5.test.mjs` (2), `tools/h5-shots.mjs`, `shots/h5/`.
 - **H4 the player edits layer (2026-12-12, H4 helper, for Farhaul)** — `js/groundedits.js` (pads, graded road corridors,
   1 : 1.5 banks, ≤ 6 m cut / fill, carved last in the one height; `realm.edits`), `js/editlayer.js` (workers + rebuilds),
   trees / rocks planted as generated then dropped on an edit (into the felled list), map pieces drawn again, Drive Kit's

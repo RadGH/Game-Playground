@@ -3,7 +3,10 @@
 // choices — the realm's size, the settler's look, the walker's speeds from tuning, no travel from the map — and the
 // start spot.
 //
-//   const world = await createWorld({ canvas, seed, treeEdits, tune, onStage, onMapGo, onMapClose })
+//   const world = await createWorld({ canvas, seed, treeEdits, groundEdits, tune, onStage, onMapGo, onMapClose })
+//                                groundEdits: the save's roads and pads as Realm Kit records (js/sim/roads.js editsJSON),
+//                                laid before the ground is built
+//   world.syncEdits(list)        the sim's edits list into realm.edits (only what changed: H5)
 //   everything createRealmView gives (realm, ctl, trees, detail, towns, maps, hero, edits, ready, frame, placeWalker,
 //   addColliders, screenshot…), plus:
 //   world.landingFace(at)        → [x, z] the Landing's middle when `at` is within 400 m of it (face the town), else null
@@ -27,9 +30,9 @@ export const SETTLER_LOOK = { body: 'male', items: ['farm_coveralls', 'farm_cove
 
 export const STAGES = { ...RK_STAGES, traveller: 'Your settler' };
 
-export async function createWorld({ canvas, seed, treeEdits = null, tune, quality = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
+export async function createWorld({ canvas, seed, treeEdits = null, groundEdits = null, tune, quality = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
   const speeds = () => ({ run: tune('walk.runSpeed'), walk: tune('walk.walkSpeed') });
-  const view = await createRealmView({ canvas, seed, brief: REALM_BRIEF, quality, treeEdits, hero: { look: SETTLER_LOOK }, speeds: speeds(), travel: false, onStage, onMapGo, onMapClose });
+  const view = await createRealmView({ canvas, seed, brief: REALM_BRIEF, quality, treeEdits, groundEdits, hero: { look: SETTLER_LOOK }, speeds: speeds(), travel: false, onStage, onMapGo, onMapClose });
   const { realm } = view;
 
   /** Just outside the Landing's gate (Realm Kit's start-town slot; else the town nearest the middle), on dry, gentle ground. */
@@ -42,5 +45,15 @@ export async function createWorld({ canvas, seed, treeEdits = null, tune, qualit
     return Math.hypot(t.x - at[0], t.z - at[2]) < 400 ? [t.x, t.z] : null;
   }
 
-  return Object.assign(view, { landing, board, landingFace, swingBody: view.swing, setSpeeds: () => view.ctl.setSpeeds(speeds()) });
+  /** H5: the sim's roads and pads (Realm Kit records, js/sim/roads.js editList) into realm.edits — only what changed,
+   *  in the sim's order (the newest change on top), so each change rebuilds only its own ground. */
+  function syncEdits(list) {
+    const E = realm.edits, want = new Map(list.map(r => [r.id, JSON.stringify(r)]));
+    const have = E.list();
+    for (const r of have) if (want.get(r.id) !== JSON.stringify(r)) E.remove(r.id);
+    const kept = new Set(E.list().map(r => r.id));
+    for (const r of list) if (!kept.has(r.id)) E.add(r);
+  }
+
+  return Object.assign(view, { syncEdits, landing, board, landingFace, swingBody: view.swing, setSpeeds: () => view.ctl.setSpeeds(speeds()) });
 }

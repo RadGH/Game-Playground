@@ -25,6 +25,8 @@
 //   containers  { [id]: { id, kind, at, slots } } — crates (a placed crate's container has the crate's id)
 //   bases       { [id]: { id, owner, at, yaw, rows } } — Build Kit bases as rows (js/sim/build.js)
 //   fixtures    { [id]: { id, kind, owner, at, yaw, placedAt, machine? } } — workbenches, crates, beds, yard machines
+//   edits       { [id]: road | pad } — H5: roads laid (surface, profile, paid) and the pads under foundations; the
+//               page lays them into Realm Kit's realm.edits (js/sim/roads.js editList)
 //   towns       { [id]: { tier, given } } — the Landing's tier and what was delivered toward the next (delivering: H10)
 import { newSlots } from './bag.js';
 import { tune } from './tuning.js';
@@ -93,6 +95,7 @@ export function newWorld(data, opts = {}) {
     containers: {},
     bases: {},
     fixtures: {},
+    edits: {},
     towns: { landing: { tier: 1, given: {} } },
   };
   state.players[playerId] = newPlayer(data, playerId, opts.playerName, landing);
@@ -116,7 +119,7 @@ export function moveToRealm(state, { size, landing }) {
   for (const d of state.drops || []) d.at = near(k++);
   for (const s of state.sacks || []) s.at = near(k++);
   for (const c of Object.values(state.containers || {})) c.at = near(k++);
-  state.bases = {}; state.fixtures = {};
+  state.bases = {}; state.fixtures = {}; state.edits = {};
   state.trees = {}; state.felled = []; state.piles = {};
   return true;
 }

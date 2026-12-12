@@ -158,6 +158,9 @@ function detailRaw(realm, tx, tz, { step = 2, low = false, lod = low ? 2 : 1, it
   const steepIJ = (i, j) => { const h = at(i, j), gx = Math.max(Math.abs(at(i + 1, j) - h), Math.abs(h - at(i - 1, j))) / step, gz = Math.max(Math.abs(at(i, j + 1) - h), Math.abs(h - at(i, j - 1))) / step; return 1 - 1 / Math.hypot(gx, 1, gz); };
   const steepAt = (x, z) => { const e = step, gx = (ground(x + e, z) - ground(x - e, z)) / (2 * e), gz = (ground(x, z + e) - ground(x, z - e)) / (2 * e); return 1 - 1 / Math.hypot(gx, 1, gz); };
   const so = realm.newSurfaceOut();
+  // H5: the grass mask is a lattice `step` apart, drawn between its points: a point within a step of an edit's flat core
+  // grows nothing, so no blade leans in over a road or a pad's edge (the paint draws a road to its exact line)
+  const GE = realm.edits, geNear = GE && GE.size && GE.touches(tx - step * 4, tz - step * 4, tx + DETAIL_TILE + step * 4, tz + DETAIL_TILE + step * 4), geo = { on: false, id: null, kind: null, core: 1e9 };
 
   // ------------------------------------------------------------ the lattice: heights + what grows
   // the biome's amount is softened over ~10 m across a biome border (no straight line where a meadow meets a wood);
@@ -170,7 +173,7 @@ function detailRaw(realm, tx, tz, { step = 2, low = false, lod = low ? 2 : 1, it
     const y = at(i, j), st = steepIJ(i, j);
     realm.surfaceAt(x, z, y, st, so);
     bg[j * G + i] = biomeGrass(so.biome); dry[j * G + i] = Math.min(1, grassFor(so.biome).dry || 0);
-    if (inner) { const o = (j - M) * C + (i - M); h[o] = y; gs[o] = groundShare(so, y, st); mask[o * 4 + 2] = coverFor(so.biome).row; }
+    if (inner) { const o = (j - M) * C + (i - M); h[o] = y; gs[o] = geNear && GE.at(x, z, y, geo).core < step * 0.5 ? 0 : groundShare(so, y, st); mask[o * 4 + 2] = coverFor(so.biome).row; }
   }
   const BR = Math.max(1, Math.round(5 / step));
   for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {

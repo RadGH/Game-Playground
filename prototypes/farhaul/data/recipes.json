@@ -22,5 +22,11 @@
     { "id": "repair_kit", "name": "Repair Kit", "in": { "iron_bar": 2, "plank": 2, "fittings": 2 }, "out": { "repair_kit": 1 }, "seconds": 3, "unlock": 1 },
     { "id": "steel_axe", "name": "Steel Axe", "in": { "iron_bar": 3, "plank": 2, "fittings": 2 }, "out": { "steel_axe": 1 }, "seconds": 3, "unlock": 2 },
     { "id": "steel_pick", "name": "Steel Pick", "in": { "iron_bar": 3, "plank": 2, "fittings": 2 }, "out": { "steel_pick": 1 }, "seconds": 3, "unlock": 2 }
-  ]
+  ],
+  "roads": {
+    "_doc": "H5 (design §13): the road surfaces — goods for every 10 m of road (rounded up over a segment), rank (an upgrade goes up in rank and pays the difference per good), unlock (the Landing tier that opens it; shown, enforced from H10). Width and steepest grade are tuning numbers (road.<surface>.width / .grade).",
+    "dirt": { "name": "Dirt road", "short": "Dirt", "rank": 1, "per10": { "stone": 1 }, "unlock": 2, "about": "Packed earth." },
+    "gravel": { "name": "Gravel road", "short": "Gravel", "rank": 2, "per10": { "gravel": 4 }, "unlock": 3, "about": "Crushed stone." },
+    "paved": { "name": "Paved road", "short": "Paved", "rank": 3, "per10": { "asphalt": 3, "gravel": 2 }, "unlock": 4, "about": "Asphalt over gravel." }
+  }
 }

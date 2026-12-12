@@ -49,6 +49,16 @@ export const REASON_TEXT = {
   badRecipe: 'That can’t be made here.',
   crafting: 'Already making something.',
   notCrafting: 'Nothing is being made.',
+  badRoad: 'That road can’t be laid.',
+  roadShort: 'Too short for a road.',
+  roadLong: 'Too long for one segment. Lay it in parts.',
+  roadSteep: 'Too steep for that surface. Add a bend.',
+  roadCut: 'Too deep a cutting or too high a fill. Go round it.',
+  roadWater: 'Water in the way: bridges come later.',
+  townLot: 'Town land: roads stop at a town’s gates.',
+  baseInWay: 'Something you built is in the way.',
+  noRoad: 'That road is not here any more.',
+  notBetter: 'That road is already as good or better.',
 };
 
 export const reasonText = reason => REASON_TEXT[reason] || REASON_TEXT.unknownCommand;

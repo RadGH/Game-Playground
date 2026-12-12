@@ -20,7 +20,9 @@ import { loadJSON, PROVINCES, bandBiome } from './provinces.js';
 import { makeNoise, subSeed, smooth, clamp } from './noise.js';
 import { oasisShore } from './water.js';
 import { stillIndex } from './waterlook.js';
-export const BRAID_WATER = 2.6;      // how far across its gravel bed (× the channel half-width) a braided river spreads
+/** H5: player road surfaces the ground shader paints per pixel (js/groundmat.js setEdits; meta.surface of a road edit). */
+export const PAINTED_SURFACES = new Set(['dirt', 'gravel', 'paved']);
+export const BRAID_WATER = 2.6;     // how far across its gravel bed (× the channel half-width) a braided river spreads
 
 const BK = await loadJSON(new URL('../../biomekit/data/biomes.json', import.meta.url));
 const TK = await loadJSON(new URL('../../treekit/data/biomes.json', import.meta.url));
@@ -206,7 +208,11 @@ export function createSurface(realm) {
       ge.at(x, z, h, geOut); out.edit = geOut.on ? geOut.id : null;
       if (geOut.on) {
         out.road = Math.min(out.road, -1); out.canopy = 0; out.trees = 0; out.bare = 1;
-        w.fill(0); wf.fill(0); w[2] = 1; wf[2] = 1;
+        // H5: a road's core with a painted surface (dirt / gravel / paved, js/groundmat.js setEdits) keeps the land's
+        // own layers under it — the paint draws the road to its exact edge; worked earth here would bleed a ragged
+        // 2 m vertex fringe past it. Its banks (cut or fill) stay worked earth.
+        const painted = geOut.core <= 0 && geOut.kind === 'road' && PAINTED_SURFACES.has(ge.get(geOut.id)?.meta?.surface);
+        if (!painted) { w.fill(0); wf.fill(0); w[2] = 1; wf[2] = 1; }
       }
     } else out.edit = null;
     out.water = water0;

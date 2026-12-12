@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-roads",
+      "date": "2026-12-12",
+      "title": "Lay your own roads",
+      "items": [
+        "The Builder has a Roads group: dirt, gravel and paved. Use where the road should start, then where it should end (up to 120 m a stretch). The ground is levelled along it for you, with banks cut or filled at the sides, and trees and rocks in the way are cleared.",
+        "Before you lay it, a see-through strip shows the road: green when it fits, red with the reason in words when it doesn’t (too steep, too long, water in the way, town land). The menu shows its length, its steepest climb against what that surface allows (dirt 18 %, gravel 14 %, paved 10 %) and what it costs: 1 stone for every 10 m of dirt, 4 gravel for gravel, 3 asphalt and 2 gravel for paved.",
+        "A road you finish becomes the start of the next one: keep pressing Use to go on, or Stop to end it. Ends join onto your other roads, the roads that are already there and town gates.",
+        "Aim at one of your roads with a better surface chosen to upgrade it where it lies: you pay only the difference. Take up a road to get three quarters of what it cost back.",
+        "Roads are drawn with clean edges: packed earth with wheel ruts, crushed stone, or asphalt with painted lines. They show on the map in their own colours.",
+        "Foundations now level the ground under them, so grass and bushes no longer poke up through your floor on a slope.",
+        "Gravel and asphalt are not made anywhere yet: they arrive with later updates."
+      ]
+    },
+    {
       "id": "2026-12-12-a-place-of-your-own",
       "date": "2026-12-12",
       "title": "A place of your own",

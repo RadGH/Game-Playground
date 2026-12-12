@@ -258,20 +258,26 @@ function smoothNormals(g) {
   const acc = new Map();
   const key = (i) => `${Math.round(p.getX(i) * 1e4)},${Math.round(p.getY(i) * 1e4)},${Math.round(p.getZ(i) * 1e4)}`;
   const fa = new THREE.Vector3(), fb = new THREE.Vector3(), fc = new THREE.Vector3();
+  const own = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i += 3) {
     fa.fromBufferAttribute(p, i); fb.fromBufferAttribute(p, i + 1); fc.fromBufferAttribute(p, i + 2);
     fb.sub(fa); fc.sub(fa); fb.cross(fc); // face normal, length = 2x area (so big faces weigh more)
+    const fl = fb.length() || 1;
     for (let k = 0; k < 3; k++) {
       const id = key(i + k);
-      const s = acc.get(id) || [0, 0, 0];
-      s[0] += fb.x; s[1] += fb.y; s[2] += fb.z;
+      const s = acc.get(id) || [0, 0, 0, 0];
+      s[0] += fb.x; s[1] += fb.y; s[2] += fb.z; s[3] += fl;
       acc.set(id, s);
+      own[(i + k) * 3] = fb.x / fl; own[(i + k) * 3 + 1] = fb.y / fl; own[(i + k) * 3 + 2] = fb.z / fl;
     }
   }
   for (let i = 0; i < p.count; i++) {
     const s = acc.get(key(i));
-    const len = Math.hypot(s[0], s[1], s[2]) || 1;
-    n.setXYZ(i, s[0] / len, s[1] / len, s[2] / len);
+    const len = Math.hypot(s[0], s[1], s[2]);
+    // a two-sided sheet (a fin drawn both ways round) cancels its own normals to nothing — near black under light
+    // (2026-12-11, Realm Kit H0: the giant mushrooms' gill fins); such a corner keeps its own face's normal
+    if (len < 0.05 * s[3]) n.setXYZ(i, own[i * 3], own[i * 3 + 1], own[i * 3 + 2]);
+    else n.setXYZ(i, s[0] / len, s[1] / len, s[2] / len);
   }
   n.needsUpdate = true;
 }

@@ -30,7 +30,7 @@
 //   → NETWORKS (W3 / S3, js/network.js): towns placed by fit and flattened, roads (cost A*, bridges, fords, graded
 //     profiles) and trails (worn by walkers) cut into the grid — before anything is planted.
 // Same brief + seed → the same realm in any process (tests).
-import { layoutRealm, fillBrief } from './layout.js';
+import { layoutRealm, fillBrief, zoneAt } from './layout.js';
 import { makeFields } from './fields.js';
 import { createWeather } from './weather.js';
 import { createShape } from './shape.js';
@@ -192,7 +192,7 @@ const emptyNet = () => ({ version: 1, towns: [], roads: [], trails: [], bridges:
 /** The towns as named places (kind 'town'; Name Forge names them with the rest). */
 function townFeatures(net, realm) {
   const lk = realm.shape.lookup();
-  return net.towns.map(t => { realm.shape.regionAt(t.x, t.z, lk); return { id: t.id, kind: 'town', preset: t.preset, province: realm.L.seeds[lk.id[0]]?.prov, x: t.x, z: t.z, y: t.level, size: t.pop, about: t.about, yaw: t.yaw }; });
+  return net.towns.map(t => { realm.shape.regionAt(t.x, t.z, lk); return { id: t.id, kind: 'town', preset: t.preset, province: realm.L.seeds[lk.id[0]]?.prov, x: t.x, z: t.z, y: t.level, size: t.pop, about: t.about, yaw: t.yaw, ...(t.start ? { start: true } : {}), ...(t.name ? { name: t.name } : {}) }; });
 }
 /** Hand a realm its networks: the one height reads the plateaus and corridors from now on. */
 function attachNet(realm, net) {
@@ -203,6 +203,7 @@ function attachNet(realm, net) {
   realm.bridges = () => net.bridges; realm.fords = () => net.fords;
   realm.deckAt = (x, z) => q.deckAt(x, z);
   realm.netAt = (x, z, out) => q.at(x, z, out);
+  realm.startTown = () => net.towns.find(t => t.start) || null;          // H0: the brief's start-town slot (or null)
   return realm;
 }
 
@@ -211,6 +212,13 @@ function assemble(brief, seed, F, L, shape, water, world) {
   realm.heightAt = (x, z, minWave = 2) => shape.heightAt(x, z, minWave);
   realm.surfaceAt = createSurface(realm);
   realm.newSurfaceOut = newSurfaceOut;
+  // H0: the ring at a point (realms made with zones; else null) and the province there with what it may hold
+  realm.zoneAt = (x, z) => zoneAt(L, x, z);
+  realm.provinceAt = (x, z) => {
+    const lk = shape.lookup(); shape.regionAt(x, z, lk);
+    const p = PROVINCES[L.seeds[lk.id[0]].prov] || {};
+    return { id: p.id, label: p.label, zone: zoneAt(L, x, z)?.id ?? null, holds: p.holds || [], fantasy: !!p.fantasy };
+  };
   /** The ground exactly as the finest mesh draws it: the 2 m lattice heights, split along the same diagonal. */
   const gp = new Float64Array(4);
   realm.groundAt = (x, z) => {

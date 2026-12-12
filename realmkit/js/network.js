@@ -38,6 +38,7 @@
 //      footpaths and trails (fords at low points, the road bridges shared).
 import { loadJSON } from './provinces.js';
 import { smooth, clamp, rng, subSeed } from './noise.js';
+import { zoneAt } from './layout.js';
 import { chooseCrossing } from '../../netkit/js/crossings.js';
 import { BRIDGE_KINDS } from '../../housekit/js/bridge-data.js';
 
@@ -225,7 +226,9 @@ export function planNetworks(realm, { onStage = null } = {}) {
     } }
   // every piece of 60 km²+ gets towns (a piece walled off by a range or tableland cliffs has its own roads; pieces are
   // joined wherever a road can be found between them)
-  const MINP = 60e6 / (C * C), bigComp = compSize.map(s => s >= MINP);
+  // H0: a brief with its own town counts (small realms) gives towns to pieces of a fifth of the realm or 60 km²
+  const BR = realm.brief || {}, TB = BR.towns || null;
+  const MINP = (TB ? Math.min(60e6, 0.2 * S * S) : 60e6) / (C * C), bigComp = compSize.map(s => s >= MINP);
   let landNodes = 0; compSize.forEach((s, i) => { if (bigComp[i]) landNodes += s; });
   const landKm2 = landNodes * C * C / 1e6;
 
@@ -260,7 +263,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
     return { level, range: mx - mn };
   }
   const cand = [];
-  const STEP = Math.max(1, Math.round(256 / C)), EDGE = 1400;
+  const STEP = Math.max(1, Math.round(256 / C)), EDGE = TB ? Math.min(1400, 0.04 * S) : 1400;
   for (let j = 0; j < n; j += STEP) for (let i = 0; i < n; i += STEP) {
     const k = j * n + i, x = cx(k), z = cz(k);
     if (x < EDGE || z < EDGE || x > S - EDGE || z > S - EDGE || !(comp[k] >= 0 && bigComp[comp[k]]) || wet[k] || rivW[k] > 0) continue;
@@ -269,14 +272,21 @@ export function planNetworks(realm, { onStage = null } = {}) {
     if (mx - mn > 40) continue;
     cand.push({ k, x, z, h: H[k] });
   }
-  const towns = [], siteStats = {}, why = {};
-  const tooClose = (x, z, kind) => towns.some(t => { const d = Math.hypot(t.x - x, t.z - z); return kind === 'farmstead' || t.preset === 'farmstead' ? d < (t.R + 600) : d < 3500; });
+  const towns = [], siteStats = {}, why = {}, GAP = BR.townGap ?? 3500;
+  const tooClose = (x, z, kind) => towns.some(t => { const d = Math.hypot(t.x - x, t.z - z); return kind === 'farmstead' || t.preset === 'farmstead' ? d < (t.R + 600) : d < GAP; });
   const COUNTS = {
     'market-town': Math.max(1, Math.round(landKm2 / 240)),
     'frontier-outpost': Math.min(passes.length, Math.max(1, Math.round(landKm2 / 300))),
     'farming-village': Math.max(1, Math.round(landKm2 / 110)),
     farmstead: Math.max(2, Math.round(landKm2 / 45)),
   };
+  // H0: brief.towns { kind | short name: count | { count, zone, near } } — the zone (js/layout.js zones) a kind must
+  // stand in, the province it wants to be near
+  const SHORT = { market: 'market-town', village: 'farming-village', outpost: 'frontier-outpost', farmstead: 'farmstead' };
+  const SPEC = {};
+  if (TB) for (const [k0, v] of Object.entries(TB)) { const k = SHORT[k0] || k0; if (!(k in COUNTS)) continue; const o = typeof v === 'number' ? { count: v } : { ...v }; COUNTS[k] = Math.max(0, Math.round(o.count ?? COUNTS[k])); SPEC[k] = o; }
+  const L0 = realm.L;
+  const provDist = (id, x, z) => { let b = Infinity; for (const sd of L0.seeds) if (sd.prov === id) b = Math.min(b, Math.hypot(sd.x - x, sd.z - z) - 0.5 * L0.step); return Math.max(0, b); };
   const MAXR = { 'market-town': 13, 'farming-village': 11, 'frontier-outpost': 16, farmstead: 8 };
   const groundOf = (x, z) => { realm.surfaceAt(x, z, shape.macroAt(x, z), 0, so); const w = so.w; return { sand: w[3], bare: w[5] + w[6] + w[7], grass: w[0] + 0.6 * w[1] + 0.4 * w[4], biome: so.biome, trees: so.trees }; };
   const nearest = (arr, x, z) => arr.reduce((b, p) => Math.min(b, Math.hypot(p.x - x, p.z - z)), Infinity);
@@ -293,23 +303,58 @@ export function planNetworks(realm, { onStage = null } = {}) {
       let s = (dw < 1300 ? 3 : dw < 2600 ? 1 : 0) + 2 * gr.grass - 4 * gr.sand * (oa < 1600 ? 0.2 : 1) + (oa < 1600 ? 3 : 0);
       return s - hPen;
     }
+    if (kind === 'frontier-outpost' && (SPEC[kind]?.zone || SPEC[kind]?.near)) {
+      const dp = nearest(passes, c.x, c.z), near = SPEC[kind].near;
+      return 4 + (dp < 3200 ? 2 - dp / 1600 : 0) - (near ? provDist(near, c.x, c.z) / 500 : 0) - gr.sand - hPen;
+    }
     if (kind === 'frontier-outpost') {
       const dp = nearest(passes, c.x, c.z);
       return dp < 3200 ? 6 - dp / 700 - gr.sand : -1e9;
     }
     // farmstead: open farmland near a village or a town
     const dt = towns.filter(t => t.preset !== 'farmstead').reduce((b, t) => Math.min(b, Math.hypot(t.x - c.x, t.z - c.z)), Infinity);
-    return (dt > 1200 && dt < 5500 ? 2.5 : 0) + 3 * gr.grass - 5 * gr.sand + (dw < 1500 ? 1 : 0) - hPen - (gr.trees > 50 ? 1 : 0);
+    return (TB ? (dt > 0.3 * GAP && dt < 2.5 * GAP ? 2.5 : 0) : (dt > 1200 && dt < 5500 ? 2.5 : 0)) + 3 * gr.grass - 5 * gr.sand + (dw < 1500 ? 1 : 0) - hPen - (gr.trees > 50 ? 1 : 0);
+  }
+  // H0: the start town (brief.start { at: [x, z] (the middle), within: 300 m, preset, name }) first: every routing node
+  // within reach, the flattest fit nearest the spot; the plateau's allowed unevenness grows until one fits
+  if (BR.start) {
+    const st0 = BR.start, kind = st0.preset || 'farming-village', P = PRESET_INFO[kind], at = st0.at || [S / 2, S / 2], within = st0.within ?? 300;
+    const near = [];
+    const r0 = Math.ceil(within / C) + 1, i0 = Math.floor(at[0] / C), j0 = Math.floor(at[1] / C);
+    for (let b = -r0; b <= r0; b++) for (let a = -r0; a <= r0; a++) {
+      const i = i0 + a, j = j0 + b; if (i < 0 || j < 0 || i >= n || j >= n) continue;
+      const k = j * n + i, x = cx(k), z = cz(k), d = Math.hypot(x - at[0], z - at[1]);
+      if (d > within || wet[k] || rivW[k] > 0) continue;
+      near.push({ k, x, z, d, h: H[k] });
+    }
+    const st = siteStats.start = { want: 1, cand: near.length, unfit: 0 };
+    let done = null;
+    for (const mult of [1, 1.5, 2, 3, 4.5]) {
+      let best = null, bs = -1e9;
+      for (const c of near) {
+        const fit = siteFit(c.x, c.z, P.R, MAXR[kind] * mult); if (!fit) { st.unfit++; continue; }
+        const gr = groundOf(c.x, c.z), sc = -fit.range / MAXR[kind] - c.d / within * 1.5 + gr.grass - 2 * gr.sand - (gr.bare > 0.4 ? 3 : 0) + 0.05 * R();
+        if (sc > bs) { bs = sc; best = { c, fit }; }
+      }
+      if (best) { done = best; st.mult = mult; break; }
+      st.why = { ...why };
+    }
+    if (done) {
+      const { c, fit } = done;
+      towns.push({ id: 'town' + towns.length, preset: kind, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[kind], node: c.k, about: 'the start town', start: true, ...(st0.name ? { name: String(st0.name) } : {}) });
+    }
   }
   for (const kind of ['market-town', 'frontier-outpost', 'farming-village', 'farmstead']) {
-    const P = PRESET_INFO[kind];
-    const scored = cand.map(c => ({ c, s: score(kind, c) + 0.3 * R() })).filter(o => o.s > -1e8).sort((a, b) => b.s - a.s);
+    const P = PRESET_INFO[kind], zoneWant = SPEC[kind]?.zone;
+    const scored = cand.filter(c => !zoneWant || zoneAt(L0, c.x, c.z)?.id === zoneWant).map(c => ({ c, s: score(kind, c) + 0.3 * R() })).filter(o => o.s > -1e8).sort((a, b) => b.s - a.s);
     let placed = 0; const st = siteStats[kind] = { want: COUNTS[kind], cand: scored.length, close: 0, unfit: 0 };
-    for (const { c } of scored) {
+    // (H0: a brief with its own counts lets a kind's plateau take rougher ground, step by step, before giving up)
+    for (const mult of TB ? [1, 1.5, 2, 3] : [1]) for (const { c } of scored) {
       if (placed >= COUNTS[kind]) break;
-      if (tooClose(c.x, c.z, kind)) { st.close++; continue; }
-      const fit = siteFit(c.x, c.z, P.R, MAXR[kind]);
-      if (!fit) { st.unfit++; continue; }
+      if (tooClose(c.x, c.z, kind)) { if (mult === 1) st.close++; continue; }
+      const fit = siteFit(c.x, c.z, P.R, MAXR[kind] * mult);
+      if (!fit) { if (mult === 1) st.unfit++; continue; }
+      if (mult > 1) st.mult = mult;
       towns.push({ id: 'town' + towns.length, preset: kind, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[kind], node: c.k, about: ABOUT[kind] });
       placed++;
     }

@@ -28,6 +28,11 @@
   "pile.minUnits": { "value": 24, "min": 4, "max": 200, "step": 1, "label": "Rock pile size (smallest)", "group": "Gathering", "unit": "units", "note": "Design §5.3: 24-48 units, picked per pile from the world seed." },
   "pile.maxUnits": { "value": 48, "min": 4, "max": 200, "step": 1, "label": "Rock pile size (largest)", "group": "Gathering", "unit": "units", "note": "" },
   "pile.regrowMinutes": { "value": 20, "min": 1, "max": 240, "step": 1, "label": "Rock pile regrow", "group": "Gathering", "unit": "min", "note": "Lead guess (H1a): an emptied pile comes back in the same place after this much play time. The design's 'new piles elsewhere in the biome' needs the realm's placement (H12)." },
+  "pile.cell": { "value": 48, "min": 16, "max": 200, "step": 4, "label": "Rock pile spacing", "group": "Gathering", "unit": "m", "note": "H1b placeholder placement (page, js/play/piles.js): the land is cut into squares this wide and each may hold one pile. H12 places piles by ring and biome." },
+  "pile.chance": { "value": 0.3, "min": 0, "max": 1, "step": 0.05, "label": "Rock pile chance", "group": "Gathering", "unit": "", "note": "Share of open squares that hold a pile (page). 0.3 at 48 m is about 130 a square kilometre of open ground; the design's 40 per km² comes with H12." },
+  "pile.ironShare": { "value": 0.3, "min": 0, "max": 1, "step": 0.05, "label": "Iron rubble share", "group": "Gathering", "unit": "", "note": "Of the piles, how many are iron rubble (the rest stone). Page." },
+  "pile.viewRadius": { "value": 180, "min": 40, "max": 600, "step": 10, "label": "Rock piles drawn within", "group": "Gathering", "unit": "m", "note": "Page: piles farther than this are not drawn." },
+  "pickup.flySpeed": { "value": 9, "min": 2, "max": 30, "step": 0.5, "label": "Pick-up fly speed", "group": "On foot", "unit": "m/s", "note": "Page: how fast goods in reach fly to you." },
   "drop.scatter": { "value": 1.2, "min": 0, "max": 4, "step": 0.1, "label": "Drop scatter", "group": "Gathering", "unit": "m", "note": "How far from the stump or pile a drop lands." },
 
   "death.respawnSeconds": { "value": 8, "min": 1, "max": 60, "step": 1, "label": "Wake after dying", "group": "Death and ways out", "unit": "s", "note": "Design §5.1: wake at your bed after 8 s, else at the Landing." },

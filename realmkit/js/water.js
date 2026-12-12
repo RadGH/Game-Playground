@@ -10,7 +10,7 @@
 //   W.lakes   [{ id, level, cells, x, z, area (m²), dry (salt flat), style, ring: [[x, z]…] (outline, dilated) }]
 //   W.oases   [{ id, x, z, r, level }]
 //   W.falls   [{ x, z, top, bottom, w, dir: [dx, dz], river }]
-//   W.near(x, z) → nearest channel { d, w, s (surface), depth, valley, wet } | null
+//   W.near(x, z) → nearest channel { d, w, s (surface), depth, valley, wet, tx, tz (its direction), cx, cz (centre line) } | null
 //   W.carve(h, x, z, near, lo) → the ground with the channels, valleys, canyons, oasis bowls and salt flats cut in
 //
 // Rules (README "Water"): rain from each province fills the rivers (deserts add ~none and drink a little of what passes,
@@ -742,6 +742,8 @@ export function waterIndex(D) {
       nearOut.s = SEG[o2 + 4] + (SEG[o2 + 5] - SEG[o2 + 4]) * t;
       nearOut.depth = SEG[o2 + 8] + (SEG[o2 + 9] - SEG[o2 + 8]) * t;
       nearOut.valley = SEG[o2 + 10]; nearOut.wet = SEG[o2 + 11];
+      // R7: the channel's direction and the nearest point of its centre line (bridges square to the flow: js/network.js)
+      { const ddx = SEG[o2 + 2] - SEG[o2], ddz = SEG[o2 + 3] - SEG[o2 + 1], l = Math.hypot(ddx, ddz) || 1; nearOut.tx = ddx / l; nearOut.tz = ddz / l; nearOut.cx = SEG[o2] + ddx * t; nearOut.cz = SEG[o2 + 1] + ddz * t; }
     } else { nearOut.d = 1e9; nearOut.w = 0; }
     nearOut.oasis = od;
     if (od < nearOut.d - nearOut.w) { nearOut.d = od + 1e-3; nearOut.w = 0; }

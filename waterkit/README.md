@@ -63,6 +63,14 @@ position, depth, flow, swell, the style's colours and numbers (clarity, murk, fo
 Frame time (`node waterkit/tests/s7-frames.mjs --tag before|after` → `test-results/s7/`): see the S7 line in the
 systems checklist / the report; the Water Kit page stays under 1 ms a frame on this PC.
 
+## Broken white water (Realm Kit R7, 2026-12-11)
+
+Owner report (Realm Kit 308): rapids read as "a horizontal waterfall" — `surface-glsl.js` drew white water (`I.white`) as one
+white sheet over the whole width with streaks sliding down it. Now it is broken white water: standing waves across the flow
+that stay put (the rocks under them do), foam trailing off them downstream at the flow's speed, dark water between; more
+white covers more of the surface (25 % at a trace, ~80 % at 1). Rapids and the churn below falls in Realm Kit, and any Water
+Kit river that sets `white`.
+
 ## Shader styles and switches (owner 2026-12-04)
 
 All live: a uniform per surface, never a shader rebuild, so a game can change them mid-play.

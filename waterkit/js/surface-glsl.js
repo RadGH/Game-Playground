@@ -166,7 +166,18 @@ WsOut wsSurface(WsIn I) {
     float st = wsNz((I.uv - I.flow * uWsTime * 0.9) * vec2(0.9, 0.9)) * 0.6 + nB * 0.4;
     foam = max(foam, smoothstep(0.55, 0.85, st) * I.info.z * clamp(spd / 2.2, 0.0, 1.0) * (0.3 + 0.7 * (1.0 - smoothstep(0.2, 1.2, d))));
   }
-  foam = max(foam, I.white * smoothstep(0.25, 0.6, nn + I.white * 0.3));
+  // white water (rapids, the churn below a fall). Realm Kit R7 (owner report 308: rapids read as "a horizontal
+  // waterfall" — a white sheet over the whole width, streaks sliding down it): broken white water — standing waves
+  // across the flow that stay put (the rocks under them do), foam trailing off them downstream, dark water between;
+  // the more white, the more of the surface it covers (at most ~80 %)
+  if (I.white > 0.01) {
+    vec2 fd = spd > 0.03 ? I.flow / spd : vec2(1.0, 0.0), fq = vec2(dot(I.uv, vec2(-fd.y, fd.x)), dot(I.uv, fd));
+    float sw = wsNz(vec2(fq.x * 0.21, fq.y * 0.62)) * 0.6 + wsNz(vec2(fq.x * 0.55, fq.y * 1.5) + 5.1) * 0.4;
+    float trail = wsNz(vec2(fq.x * 0.8, (fq.y - uWsTime * max(spd, 0.8) * 0.9) * 0.16) + 2.3);
+    float cover = 0.25 + 0.55 * I.white;
+    float ww = smoothstep(1.0 - cover - 0.06, 1.0 - cover + 0.14, sw * 0.62 + trail * 0.25 + nn * 0.13);
+    foam = max(foam, ww * (0.55 + 0.45 * I.white));
+  }
   foam = clamp(foam * (1.0 - lost * 0.5), 0.0, 1.0);
   vec3 foamCol = vec3(0.92, 0.95, 0.96) * (I.skyCol * 0.8 + I.sunCol * (0.3 + 0.5 * sunUp) * mix(0.55, 1.0, I.shade));
   col = mix(col, foamCol, foam);

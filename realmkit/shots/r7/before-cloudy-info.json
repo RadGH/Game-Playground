@@ -1,0 +1,77 @@
+{
+ "seed": 1,
+ "phone": false,
+ "wx": "cloudy",
+ "spots": {
+  "rock-foot": {
+   "d": 10,
+   "cam": [
+    29364,
+    2297,
+    124
+   ]
+  }
+ },
+ "frames": {},
+ "errors": [],
+ "places": {
+  "harb": {
+   "id": "harbour66",
+   "kind": "harbour",
+   "x": 14229.2,
+   "z": 22432.9,
+   "y": 0,
+   "size": 136,
+   "river": "river0",
+   "province": "sunlit-coast",
+   "about": "a basin 136 m across at a river mouth",
+   "name": "Applehollow Haven"
+  },
+  "sea": {
+   "a": 2.356194490192345,
+   "g": -4.977097918738768
+  },
+  "face": {
+   "x": 29360.35795764428,
+   "z": 114.27528211886661,
+   "y": 2314.630115644687,
+   "nx": 0.35657434545416,
+   "nz": 0.9342669512317865,
+   "slope": 2.13,
+   "summit": "summit9"
+  },
+  "coast": {
+   "x": 10722.633318400085,
+   "z": 22045.36668160036,
+   "a": 2.356194490192345
+  },
+  "edge": {
+   "x": 20773.94488498464,
+   "z": 11384.431036333293,
+   "ang": 0,
+   "b": "meadow",
+   "to": "temperate_deciduous"
+  },
+  "meadow": {
+   "x": 17189.550084849652,
+   "z": 14155.61434365952,
+   "b": "meadow"
+  },
+  "dry": {
+   "x": 19874.717034348523,
+   "z": 25077.74215585793,
+   "b": "mediterranean"
+  },
+  "top": {
+   "id": "summit9",
+   "kind": "summit",
+   "x": 29210.35795764428,
+   "z": 114.27528211886661,
+   "y": 2473,
+   "size": 2473,
+   "about": "2473 m",
+   "name": "Mount Windstead"
+  },
+  "deck": 1788.6238250732422
+ }
+}

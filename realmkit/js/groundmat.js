@@ -18,8 +18,8 @@ const SRC = {
   dirt: '../textures/ground_dirt.webp',
   sand: '../textures/ground_sand.webp',
   mud: '../textures/ground_mud.webp',
-  sandstone: '../../biomekit/textures/stone_sandstone.webp',
-  rock: '../../biomekit/textures/stone_granite.webp',
+  sandstone: '../textures/rock_sandstone.webp',       // R7: Realm Kit's own rock pictures from noise (tools/rock-textures.py; no cobbles)
+  rock: '../textures/rock_granite.webp',
   snow: '../../prototypes/oathwild/img/ground/sand.webp',
 };
 const SIZE_OF = { low: 512, medium: 1024, high: 1024 };
@@ -342,63 +342,66 @@ vec3 triTex(float i, vec3 q, vec3 w, float s, float o) {
   if (w.z > 0.01) c += texG(i, q.xy + o, gDxW.xy * s, gDyW.xy * s) * w.z;
   return c / max(0.01, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
 }
-// ---- R5 (owner 2026-12-11: "Mountains are clearly tiled, any way to randomize the texture so it isn't a repeating
-// texture?" — big faces showed one cobble picture in level rows, like knitted fabric). Rock is read HEX-TILED: the
-// picture laid on a triangle lattice (cells about one picture across), each lattice point turning it to its own angle
-// and sliding it by its own offset; a pixel blends its triangle's three points by how close it is AND by each read's
-// own brightness (the taller stone wins where cells meet: no smeared cross-fade). So rows run every which way and no
-// two neighbours repeat. The lattice is skewed by ½ (not √3) so it stays whole when the texture offset wraps
-// (TEX_WRAP repeats: uTexOff); each cell turns about its own lattice point, so a wrap moves it by whole repeats.
-// Low (phones): two reads a quarter turn apart in patches (twoWay) instead of three.
-float hexHash(vec2 o, float k) { vec2 m = mod(o, 1000.0); return hash12(m * (1.0 + 0.37 * k) + 17.0 * k); }
-// a read of the picture turned about lattice point c (in picture units) by its own angle, slid by its own offset
-float gTurn = 1.0;   // R6: how far each cell may turn (1 = any angle; the slabs keep their bedding: a small wobble)
-vec3 cellRead(float i, vec2 uv, vec2 dx, vec2 dy, vec2 c) {
-  float a = (hexHash(c, 1.0) - 0.5) * 6.2832 * gTurn; vec2 cs = vec2(cos(a), sin(a));
-  mat2 R = mat2(cs.x, cs.y, -cs.y, cs.x);
-  vec2 sh = vec2(hexHash(c, 2.0), hexHash(c, 3.0)) * 9.0;
-  return texG(i, R * (uv - c) + c + sh, R * dx, R * dy);
+// ---- R7 (owner 2026-12-11, the third time: "mountains are clearly tiled, any way to randomize the texture so it
+// isn't a repeating texture?"). R5 hex-tiled the rock picture and R6 mixed four sets of it, but the picture is cobbles
+// of one stone size, so from every height a slope still read as one even scale pattern (and its dark gaps as near-
+// black speckles from mid distance). Rock no longer comes from a picture: it is drawn here from noise, and every
+// piece of it is hashed from where it is, so nothing can repeat:
+//   • SLABS: a cell pattern laid on the face — steep rock seen from the side (across the face × up the tilted, wavy
+//     strata), gentle rock from above — stretched along the beds (sandstone long thin beds, granite squarer blocks)
+//     and warped so no joint runs straight for long. Each slab its own tone, a little warmer or cooler, its own
+//     facet tilt (lit per pixel out to ~600 m) and a soft swell from its middle;
+//   • JOINTS between the slabs, CRACKS down the fall line, finer FRACTURES inside a slab (near only): thin, darker and
+//     cool (never black), as wide as they really are and fading out as a pixel outgrows them (no speckle, no shimmer);
+//   • STAINS running down the faces, LEDGES (where the rock eases) holding scree, grit and soil;
+//   • colour at many scales: ~700 m mineral drift, the strata beds, ~100 m and ~30 m patches, the slabs, the
+//     fractures, and a fine grain under your feet (two noise octaves on camera-safe coordinates);
+//   • each projection is PICKED, not blended (a noisy seam where it switches reads as one more joint; a narrow band
+//     reads both), so most pixels build the cell pattern once.
+// Low (phones): slabs, joints, cracks, stains and ledges; no fractures, no grain, no bump.
+vec3 gRockBump = vec3(0.0); float gBumpNear = 0.0;
+// a thin line at distance e (m) from its middle, half width hw (m), drawn in a pixel px (m) wide: full where it is
+// wider than the pixel, fading as the pixel outgrows it (its share of the pixel), never a speckle
+float rockLine(float e, float hw, float px) {
+  return (1.0 - smoothstep(0.0, hw + px * 0.75, e)) * clamp(1.6 * hw / max(px, 1e-4), 0.0, 1.0);
 }
-// two reads, the second a quarter turn from the first (and slid), blended in patches by a slow noise and by their own
-// brightness: rows run across here and up there, never level for long. A quarter turn keeps whole texture repeats
-// whole, so nothing jumps when the texture offset wraps (any other fixed angle would; and a turn that changes from
-// place to place smears the picture into swirls). Low's rock, and everyone's broad scale.
-vec3 twoWay(float i, vec2 uv, vec2 dx, vec2 dy) {
-  vec3 a = texG(i, uv + vec2(0.37, 0.11), dx, dy), b = texG(i, vec2(uv.y, -uv.x) + vec2(0.71, 0.53), vec2(dx.y, -dx.x), vec2(dy.y, -dy.x));
-  float k = vnoiseP(uv * 0.35, TEX_WRAP_NOISE * 0.35 / 0.9);
-  return mix(a, b, smoothstep(0.3, 0.7, k - 0.3 * dot(a - b, vec3(0.333))));
+// a set of parallel lines across coord, about sp apart (each its own offset, so the spacing is uneven):
+// (distance to the nearest line (m), the same signed (+ = the side coord grows toward), the line's number)
+vec3 rockLines(float coord, float sp, float seed) {
+  float cu = coord / sp, cell = floor(cu), mid = 0.5 + 0.6 * (hash12(vec2(cell, seed)) - 0.5);
+  float sd = (fract(cu) - mid) * sp;
+  return vec3(abs(sd), sd, cell);
 }
-vec3 hexTex(float i, vec2 uv, vec2 dx, vec2 dy) {
-#ifdef GROUND_LOW
-  return twoWay(i, uv, dx, dy);
-#else
-  vec2 s = vec2(uv.x - 0.5 * uv.y, uv.y), b = floor(s), f = s - b;
-  vec2 s0, s1, s2; vec3 bw;
-  if (f.x + f.y < 1.0) { s0 = b; s1 = b + vec2(1.0, 0.0); s2 = b + vec2(0.0, 1.0); bw = vec3(1.0 - f.x - f.y, f.x, f.y); }
-  else { s0 = b + vec2(1.0); s1 = b + vec2(0.0, 1.0); s2 = b + vec2(1.0, 0.0); bw = vec3(f.x + f.y - 1.0, 1.0 - f.x, 1.0 - f.y); }
-  // lattice points back in picture units
-  vec2 c0 = vec2(s0.x + 0.5 * s0.y, s0.y), c1 = vec2(s1.x + 0.5 * s1.y, s1.y), c2 = vec2(s2.x + 0.5 * s2.y, s2.y);
-  vec3 a = cellRead(i, uv, dx, dy, c0), b1 = cellRead(i, uv, dx, dy, c1), b2 = cellRead(i, uv, dx, dy, c2);
-  vec3 L = vec3(0.333);
-  vec3 w = pow(bw * (vec3(dot(a, L), dot(b1, L), dot(b2, L)) + 0.55), vec3(7.0)) + 1e-6;
-  return (a * w.x + b1 * w.y + b2 * w.z) / (w.x + w.y + w.z);
-#endif
-}
-// the three projections, each hex-tiled (rock)
-vec3 triHex(float i, vec3 q, vec3 w, float s) {
-  vec3 c = vec3(0.0);
-  if (w.x > 0.01) c += hexTex(i, q.zy, gDxW.zy * s, gDyW.zy * s) * w.x;
-  if (w.y > 0.01) c += hexTex(i, q.xz, gDxW.xz * s, gDyW.xz * s) * w.y;
-  if (w.z > 0.01) c += hexTex(i, q.xy, gDxW.xy * s, gDyW.xy * s) * w.z;
-  return c / max(0.01, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
-}
-// the broad scale (a picture every 20 m): two ways (twoWay), so its rows never run level across a face either
-vec3 triBroad(float i, vec3 q, vec3 w, float s) {
-  vec3 c = vec3(0.0);
-  if (w.x > 0.01) c += twoWay(i, q.zy + 0.5, gDxW.zy * s, gDyW.zy * s) * w.x;
-  if (w.y > 0.01) c += twoWay(i, q.xz + 0.5, gDxW.xz * s, gDyW.xz * s) * w.y;
-  if (w.z > 0.01) c += twoWay(i, q.xy + 0.5, gDxW.xy * s, gDyW.xy * s) * w.z;
-  return c / max(0.01, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
+// one projection: uv (m) = (across the face, up the beds); cs = the joints' spacing (across, up) in m; near = 0..1
+// → .rgb the rock's colour as a multiple of its own, .a its height (for the layers' height blend); tilt = its relief.
+// Real rock breaks along BEDS and across them along JOINTS (nearly parallel cracks): here the beds follow the tilted,
+// wavy strata (a lit lip above each, a shadow under it: small ledges), the joints run down the fall line, and both are
+// broken along their length (most stretches closed), so they never draw a grid. Tone is smooth noise at three scales
+// (never one value per block: that drew masonry).
+vec4 rockFace(vec2 uv, vec2 cs, float px, float near, float sand, out vec2 tilt) {
+  vec2 wp = uv + (vec2(vnoise(uv / 29.0 + 1.7), vnoise(uv / 19.0 - 5.3)) - 0.5) * (sand > 0.5 ? vec2(6.0, 2.0) : vec2(8.0, 4.0));
+  float cmin = min(cs.x, cs.y);
+  float o1 = vnoise(wp / (cs * 2.6) + 0.3), o2 = vnoise(wp / cs - 4.1), o3 = vnoise(wp / (cs * 0.3) + 8.7);
+  float v2 = 1.0 - smoothstep(0.1, 0.4, px / cmin), v3 = 1.0 - smoothstep(0.1, 0.4, px / (0.3 * cmin));
+  float f = (o1 - 0.5) * 0.5 + (o2 - 0.5) * 0.3 * v2 + (o3 - 0.5) * 0.18 * v3;
+  vec3 mul = vec3(1.0 + f * 0.32);
+  tilt = vec2(o2 - 0.5, o1 - 0.5) * vec2(0.4 * v2, 0.3) + vec2(0.0, o3 - 0.5) * 0.2 * v3;
+  float h = 1.0 + f * 0.6;
+  vec3 bl = rockLines(wp.y, cs.y, 7.0);                        // beds
+  vec3 jl = rockLines(wp.x + hash12(vec2(floor(wp.y / cs.y + 0.5), 2.0)) * cs.x * 3.0, cs.x, 3.0);   // joints, offset from bed to bed
+  float bedOn = smoothstep(0.4, 0.62, vnoise(vec2(wp.x / (cs.x * 2.4), bl.z * 3.7 + 0.5)));
+  float jOn = smoothstep(0.46, 0.66, vnoise(vec2(jl.z * 2.9 + 0.5, wp.y / (cs.y * 1.3))));
+  // a bed's ledge: lit just above the crack, shaded just under it (fading with the pixel's size like the crack)
+  float lv = 1.0 - smoothstep(0.15, 0.6, px / 0.8);
+  mul *= 1.0 + bedOn * lv * (0.07 * (1.0 - smoothstep(0.0, 0.7, bl.y)) * step(0.0, bl.y) - 0.09 * (1.0 - smoothstep(0.0, 0.5, -bl.y)) * step(bl.y, 0.0));
+  // (faint, and only near: long dark lines drawn from afar read as pen strokes, not rock)
+  float line = max(rockLine(bl.x, sand > 0.5 ? 0.11 : 0.09, px) * bedOn * 0.6, rockLine(jl.x, 0.07, px) * jOn * (sand > 0.5 ? 0.25 : 0.45)) * (1.0 - smoothstep(0.04, 0.22, px));
+  mul *= mix(vec3(1.0), vec3(0.76, 0.78, 0.83), line);          // the dark of a crack is a cool shadow, not black
+  h -= 0.4 * line;
+  // stains down the face (water and lichen), long and narrow
+  float st = smoothstep(0.6, 0.9, vnoise(vec2(uv.x / 2.3, uv.y / 34.0) + 11.1)) * (1.0 - smoothstep(1.0, 4.0, px));
+  mul *= mix(vec3(1.0), vec3(0.88, 0.89, 0.91), st);
+  return vec4(mul, h);
 }
 // a soil layer on steep ground (a bank, not a cliff: cliffs are rock): the same picture seen from the side
 vec4 soilSteep(float i, vec3 w, float detail) {
@@ -407,136 +410,68 @@ vec4 soilSteep(float i, vec3 w, float detail) {
   float h = dot(t, vec3(0.333)) / dot(m, vec3(0.333));
   return vec4(mix(uNorm[int(i)], uNorm[int(i)] * soilRatio(t, m, h), detail), h);
 }
-vec3 gRockBump = vec3(0.0); float gBumpNear = 0.0;
-// the rock's own relief as a normal: its picture's brightness read at two small offsets along the main projection
-// (texture-space differences: no screen derivatives, so no 2 × 2 pixel noise and no seams)
-vec4 gRv = vec4(1.0, 0.0, 0.0, 0.0);   // R6: this pixel's rock sets (mid, big, small stones, the other picture's slabs)
-void rockBump(float i, vec3 w) {
-  // R6: the relief of the set that shows most here (its own scale and picture)
-  float s = 0.45, e0 = 1.5 / float(textureSize(uLayers, 0).x); int k = 2;
-  if (gRv.y > gRv.x && gRv.y >= gRv.z && gRv.y >= gRv.w) { s = 0.2; k = 5; }
-  else if (gRv.z > gRv.x && gRv.z >= gRv.w) { s = 0.95; k = 6; }
-  else if (gRv.w > gRv.x) { s = 0.3; k = 7; i = i > 5.5 ? 5.0 : 6.0; }
-  vec3 q = texAt(k, s);
-  vec2 uv; vec3 A, B; vec2 dx, dy;
-  if (w.x >= w.y && w.x >= w.z) { uv = q.zy; A = vec3(0.0, 0.0, 1.0); B = vec3(0.0, 1.0, 0.0); dx = gDxW.zy * s; dy = gDyW.zy * s; }
-  else if (w.y >= w.z) { uv = q.xz; A = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 0.0, 1.0); dx = gDxW.xz * s; dy = gDyW.xz * s; }
-  else { uv = q.xy; A = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 1.0, 0.0); dx = gDxW.xy * s; dy = gDyW.xy * s; }
-  // the step follows the pixel's footprint (a step smaller than a pixel only reads mip noise)
-  float e = max(e0, 1.2 * max(length(dx), length(dy)));
-  vec3 L = vec3(0.333);
-  // R5: the relief of the hex-tiled picture (as drawn), not the plain one
-  float h0 = dot(hexTex(i, uv, dx, dy), L), hu = dot(hexTex(i, uv + vec2(e, 0.0), dx, dy), L), hv = dot(hexTex(i, uv + vec2(0.0, e), dx, dy), L);
-  // brightness 0..1 ≈ 5 cm of relief; slope = Δh / (e / s metres)
-  gRockBump = -(A * (hu - h0) + B * (hv - h0)) * 0.05 * s / e;
-}
-// ---- R6 (owner 2026-12-11, after R5's hex tiling: "mountains are clearly tiled, any way to randomize the texture so
-// it isn't a repeating texture?" — rows were gone, but every stone was the same size: an even scale pattern). Rock is
-// now FOUR sets in patches, chosen by slow noise over ~40–150 m that changes along the height too (so a cliff face is
-// not one set from top to bottom): the hex-tiled cobbles at their usual size, at 2.2× (big blocks) and at ½ (scree),
-// and the OTHER rock picture (granite ↔ sandstone) as slabs at 1.5×, its brightness only, in this rock's colour.
-// Steep faces lean to slabs and big blocks, gentle slopes to scree. Sets meet by their own brightness (the taller
-// stone wins, as R5's cells do), and a set is read only where it shows (most pixels read one, a seam two).
-vec3 rockLum(float j, vec3 t) { vec3 mj = max(uMean[int(j)], vec3(0.05)); return t / dot(mj, vec3(0.333)); }
-// the sets' weights here (mid, big, small, slabs) — slow noise that changes along the height too
-vec4 rockSets(vec3 p, vec3 w) {
-  float steep = 1.0 - w.y;
-  float nA = vnoise(p.xz / 61.0 + vec2(p.y / 47.0, 3.1)) * 0.65 + vnoise(vec2(p.x + p.z, p.y * 1.7) / 23.0 + 9.7) * 0.35;
-  float nB = vnoise(p.zx / 83.0 + vec2(-p.y / 59.0, 7.7)) * 0.7 + vnoise(vec2(p.x - p.z, p.y * 1.3) / 29.0 - 4.1) * 0.3;
-  float nC = vnoise(p.xz / 151.0 + vec2(p.y / 97.0, -1.9)) * 0.7 + vnoise(vec2(p.z - p.x, p.y) / 41.0 + 2.3) * 0.3;
-  float big = smoothstep(0.55, 0.63, nA + 0.05 * steep);
-  float small = smoothstep(0.58, 0.66, nB - 0.08 * steep) * (1.0 - big);
-  float alt = smoothstep(0.6, 0.68, nC + 0.08 * steep);
-  return vec4((1.0 - big - small) * (1.0 - alt), big * (1.0 - alt), small * (1.0 - alt), alt);
-}
-// set k → its texture scale slot, scale and picture (the slabs: the other rock picture)
-void rockSetOf(int k, float i, out int slot, out float sc, out float layer) {
-  slot = k == 1 ? 5 : k == 2 ? 6 : k == 3 ? 7 : 2;
-  sc = k == 1 ? 0.2 : k == 2 ? 0.95 : k == 3 ? 0.3 : 0.45;
-  layer = k == 3 ? (i > 5.5 ? 5.0 : 6.0) : i;
-}
-vec3 rockVar(float i, vec3 p, vec3 w) {
-  vec3 m = max(uMean[int(i)], vec3(0.05)); float mL = dot(m, vec3(0.333));
-  vec4 r = rockSets(p, w);
-  gRv = r;
-  // the two sets that show most (a seam between three is rare and thin: the third is dropped)
-  int k0 = 0; float w0 = r.x;
-  if (r.y > w0) { k0 = 1; w0 = r.y; } if (r.z > w0) { k0 = 2; w0 = r.z; } if (r.w > w0) { k0 = 3; w0 = r.w; }
-  int k1 = -1; float w1 = 0.0;
-  for (int k = 0; k < 4; k++) { float v = k == 0 ? r.x : k == 1 ? r.y : k == 2 ? r.z : r.w; if (k != k0 && v > w1) { k1 = k; w1 = v; } }
-  if (w1 < 0.03) k1 = -1;
-  vec3 col[2]; float hh[2]; float ww[2];
-  for (int q = 0; q < 2; q++) {
-    int k = q == 0 ? k0 : k1;
-    col[q] = vec3(0.0); hh[q] = 0.0; ww[q] = 0.0;
-    if (k < 0) continue;
-    int slot; float sc, layer; rockSetOf(k, i, slot, sc, layer);
-    gTurn = k == 3 ? 0.06 : 1.0;
-    vec3 t = triHex(layer, texAt(slot, sc), w, sc);
-    gTurn = 1.0;
-    if (k == 3) { float l = dot(rockLum(layer, t), vec3(0.333)); col[q] = m * mix(1.0, l, 0.85); hh[q] = l; }   // its brightness only, in this rock's colour
-    else { col[q] = t; hh[q] = dot(t, vec3(0.333)) / mL; }
-    ww[q] = q == 0 ? w0 : w1;
-  }
-  // where sets meet, the taller stone wins (a narrow band, no smeared cross-fade)
-  float a0 = ww[0] * pow(max(hh[0], 0.0) + 0.35, 6.0) + 1e-5, a1 = ww[1] * pow(max(hh[1], 0.0) + 0.35, 6.0);
-  return (col[0] * a0 + col[1] * a1) / (a0 + a1);
-}
 vec4 rockTex(float i, vec3 p, vec3 w, float detail) {
-  vec3 cVar = rockVar(i, p, w);
-#ifndef GROUND_LOW
-  if (gBumpNear > 0.0) rockBump(i, w);
-#endif
-  // S2c: the rock pictures are cobbles, drawn small (every ~2.2 m: scree and broken rock, not paving), a broad scale
-  // breaking the repeats, cracks calmed from above (ledges); R3: projections from the pixel's slope normal
-  vec3 m = max(uMean[int(i)], vec3(0.05));
-  // R5: hex-tiled (each cell its own turn and offset), the broad scale turned by a slow noise
-  vec3 c = cVar;
-  // R6: the broad scale (what shows from a few hundred metres) varies too: in the slab patches it is the other
-  // picture's slabs, elsewhere the cobbles; its brightness only, and calmer (it drew the even "scales" from afar)
-  float altB = smoothstep(0.36, 0.52, vnoise(p.xz / 230.0 + vec2(p.y / 170.0, 5.3)) + 0.1 * (1.0 - w.y));
-  vec3 c2 = altB < 0.98 ? triBroad(i, texAt(3, 0.05), w, 0.05) : m;
-  if (altB > 0.02) { float j = i > 5.5 ? 5.0 : 6.0; vec3 t2 = triBroad(j, texAt(8, 0.03), w, 0.03); c2 = mix(c2, m * mix(1.0, dot(rockLum(j, t2), vec3(0.333)), 0.8), altB); }
-  float h = dot(c, vec3(0.333)) / dot(m, vec3(0.333));
-  c = mix(c, m, 0.22 + 0.35 * w.y);
-  // strata: faint bands make cliffs read as layered rock — R5: tilted and wavy (never level across a whole mountain)
-  // and coloured by height (warmer and cooler beds), with slow patches of lighter / darker stone over ~100 m. The
-  // painter's rule: never toward black — the darkest patch keeps 84 % of the colour and leans warm, not grey.
-  // (the beds wave by ±11 m over ~140 m and dip up to ~15° in a direction that turns across a range)
+  float sand = i < 5.5 ? 1.0 : 0.0;
+  vec3 nn = normalize(vN);
+  float px = max(length(gDxW), length(gDyW)) * 1.15;          // the pixel's footprint (m)
+  // strata: faint beds make cliffs read as layered rock — tilted and wavy (never level across a whole mountain),
+  // coloured warmer and cooler, of uneven thickness; slow lighter / darker patches over ~100 m and ~30 m. The
+  // painter's rule: never toward black (the darkest patch keeps 84 % of the colour and leans warm, not grey).
   float wav = (vnoise(p.xz / 140.0 + 7.3) - 0.5) * 22.0 + (vnoise(p.xz / 600.0 - 2.9) - 0.5) * 160.0;
   float sy = p.y + wav;
-  float band = 1.0 - 0.07 * smoothstep(0.4, 0.8, vnoise(p.xz / 80.0 + vec2(p.y / 60.0, 1.3))) * (0.5 + 0.5 * sin(sy * 0.9 + sin(p.x * 0.013) * 3.0));
-  // (beds of uneven thickness — noise along the height, not a sine: no evenly spaced stripes from afar)
+  float band = 1.0 - 0.045 * smoothstep(0.4, 0.8, vnoise(p.xz / 80.0 + vec2(p.y / 60.0, 1.3))) * (0.5 + 0.5 * sin(sy * 0.9 + sin(p.x * 0.013) * 3.0));
   float bed = smoothstep(0.25, 0.75, vnoise(vec2(sy / 38.0, (p.x - p.z) / 1300.0)));
   vec3 strata = mix(vec3(1.035, 0.995, 0.955), vec3(0.965, 0.995, 1.035), bed);
   float patchy = vnoise(p.xz / 95.0 + vec2(p.y / 160.0, 3.7)) * 0.6 + vnoise(p.xz / 31.0 - 2.1) * 0.4;
   vec3 tone = strata * mix(vec3(0.86, 0.84, 0.8), vec3(1.1, 1.09, 1.06), patchy);
-  // R6b (lead, from a few hundred metres up the slope still read as one cobble pattern in two brightnesses): a mountain
-  // side is not one texture. Big BARE FACES (smooth rock, the picture calmed to a soft shading), CRACKS running down
-  // the fall line (thin, broken, darker — never black), SCREE and SOIL lying on the gentler ledges, and the cobble
-  // picture itself fading back with distance (at a few hundred metres it is the faces, cracks and ledges that read).
-  vec3 nn = normalize(vN);
-  float far = smoothstep(60.0, 420.0, length(vRel));
-  float faceN = vnoise(p.xz / 97.0 + vec2(p.y / 71.0, 2.9)) * 0.6 + vnoise(vec2(p.x - p.z, p.y) / 37.0 + 6.1) * 0.4;
-  float face = smoothstep(0.48, 0.62, faceN) * (1.0 - 0.6 * w.y);
-  float calm = clamp(face * 0.85 + far * 0.7, 0.0, 0.92);
-  vec3 smoothRock = m * (0.9 + 0.22 * (vnoise(vec2(p.x + p.z, p.y) / 9.0) - 0.5) + 0.12 * (faceN - 0.5));
-  c = mix(c, smoothRock, calm);
-  // cracks down the fall line: lines along the downhill direction (constant across-slope coordinate), broken up
-  vec2 dh = nn.xz; float dl = length(dh);
-  if (dl > 0.25) {
-    vec2 across = vec2(-dh.y, dh.x) / dl;
-    float u = dot(p.xz, across) + 6.0 * (vnoise(vec2(p.y / 23.0, dot(p.xz, across) / 40.0)) - 0.5);
-    float cu = u / 5.3, cell = floor(cu), fr = fract(cu) - 0.5 + 0.3 * (hash12(vec2(cell, 7.0)) - 0.5);
-    float wdt = 0.035 + 0.05 * far;
-    float on = smoothstep(0.35, 0.6, vnoise(vec2(cell * 3.1, p.y / 17.0)));    // broken: a crack runs a while, then stops
-    float crack = (1.0 - smoothstep(wdt * 0.5, wdt, abs(fr))) * on * smoothstep(0.25, 0.5, dl) * (0.5 + 0.5 * face);
-    c *= 1.0 - (0.3 + 0.12 * far) * crack;
+  tone *= mix(vec3(1.05, 1.0, 0.93), vec3(0.95, 0.99, 1.05), vnoise(p.xz / 700.0 + 2.2));    // mineral drift
+  // which view: from above where the rock eases, else the side it faces most — picked on a noisy line
+  float sw = abs(nn.x) - abs(nn.z) + 0.35 * (vnoise(p.xz / 41.0 + vec2(p.y / 33.0, 0.7)) - 0.5);
+  float bx = smoothstep(-0.07, 0.07, sw);
+  float wt = smoothstep(0.62, 0.78, nn.y + 0.18 * (vnoise(p.xz / 27.0 - 3.3) - 0.5));
+  float wx = (1.0 - wt) * bx, wz = (1.0 - wt) * (1.0 - bx);
+  vec2 cs = sand > 0.5 ? vec2(15.0, 4.2) : vec2(9.0, 6.5);
+#ifdef GROUND_LOW
+  float near = 0.0;
+#else
+  float near = (1.0 - smoothstep(80.0, 220.0, length(vRel))) * detail;
+#endif
+  vec4 r = vec4(0.0); vec3 bump = vec3(0.0); vec2 tl;
+  if (wx > 0.002) { r += wx * rockFace(vec2(p.z, sy), cs, px, near, sand, tl); bump += wx * vec3(tl.x, tl.y, 0.0).zyx; }
+  if (wz > 0.002) { r += wz * rockFace(vec2(p.x, sy), cs, px, near, sand, tl); bump += wz * vec3(tl.x, tl.y, 0.0); }
+  if (wt > 0.002) { r += wt * rockFace(p.xz, vec2(cs.x * 0.8), px, near, sand, tl); bump += wt * vec3(tl.x, 0.0, tl.y); }
+  gRockBump = bump * 0.9;
+  vec3 mul = r.rgb;
+  float h = r.a;
+  // the fine detail: Realm Kit's own rock pictures (tools/rock-textures.py — grain, flakes, hairline fractures,
+  // sandstone laminae; no cobbles) in the view picked above, at ~3.3 m with no tiling (two reads at offsets chosen by
+  // a slow noise: texNT) and near the camera again at ~1 m; their brightness only
+  {
+    vec3 q = texAt(7, 0.3); vec2 g, dx, dy;
+    if (px < 0.35) {
+      if (wt > 0.5) { g = q.xz; dx = gDxW.xz; dy = gDyW.xz; } else if (bx > 0.5) { g = q.zy; dx = gDxW.zy; dy = gDyW.zy; } else { g = q.xy; dx = gDxW.xy; dy = gDyW.xy; }
+      float mL = dot(max(uMean[int(i)], vec3(0.05)), vec3(0.333));
+      float pic = dot(texNT(i, g, dx * 0.3 * gMip, dy * 0.3 * gMip), vec3(0.333)) / mL;
+#ifndef GROUND_LOW
+      if (near > 0.0) {
+        vec3 q2 = texAt(6, 0.95); vec2 g2 = wt > 0.5 ? q2.xz : bx > 0.5 ? q2.zy : q2.xy;
+        pic *= mix(1.0, dot(texG(i, g2 + 0.37, dx * 0.95 * gMip, dy * 0.95 * gMip), vec3(0.333)) / mL, 0.45 * near);
+      }
+#endif
+      // (gone by the time one picture is ~10 pixels across: from afar even a noise picture repeats into a weave)
+      float pk = 0.6 * (1.0 - smoothstep(0.12, 0.35, px));
+      mul *= mix(1.0, pic, pk);
+      h += (pic - 1.0) * pk * 0.8;
+    }
   }
-  // scree and soil on the gentler ledges (grit and earth where the slope eases)
-  float ledge = smoothstep(0.42, 0.75, nn.y) * smoothstep(0.35, 0.65, vnoise(p.xz / 19.0 + 4.4));
-  c = mix(c, mix(m * 1.08, uNorm[2] / max(uNorm[int(i)], vec3(0.05)) * m * 0.95, 0.55), ledge * 0.6);
-  return vec4(mix(uNorm[int(i)] * mix(vec3(1.0), tone, 0.6), c * mix(vec3(1.0), c2 / m, (0.28 + 0.1 * altB) * (1.0 - 0.5 * face) * (1.0 - 0.55 * far)) * band * tone * uNorm[int(i)] / m, detail), h);
+  // scree, grit and soil lying where the rock eases (ledges) and in its hollows
+  float ledge = smoothstep(0.42, 0.72, nn.y + 0.22 * (vnoise(p.xz / 13.0 + 4.4) - 0.5)) * smoothstep(0.3, 0.6, vnoise(p.xz / 19.0 - 1.4));
+  float grit = 0.5 + 0.5 * vnoise(p.xz / 1.7 + 0.3) * (1.0 - smoothstep(0.4, 1.5, px));
+  vec3 scree = mix(vec3(1.07), uNorm[2] / max(uNorm[int(i)], vec3(0.05)) * 0.95, 0.35 + 0.4 * grit) * (0.92 + 0.12 * grit);
+  mul = mix(mul, scree, ledge * 0.65);
+  h = mix(h, 0.9 + 0.2 * grit, ledge * 0.65);
+  vec3 col = uNorm[int(i)] * mul * band * tone;
+  return vec4(mix(uNorm[int(i)] * mix(vec3(1.0), tone, 0.6), col, detail), mix(1.0, h, detail));
 }
 ${SUN_SHADOW_FNS}void main() {
   #include <logdepthbuf_fragment>
@@ -547,6 +482,7 @@ ${SUN_SHADOW_FNS}void main() {
   vec3 tint = vTint.rgb * 2.5, rtint = vRock.rgb * 2.5;
   // R3: derivatives first, in uniform control flow; the pixel's own face (a heightfield never faces down)
   gDxW = dFdx(vRel); gDyW = dFdy(vRel);         // 12-10: from the camera-relative position (exact near the camera)
+  float gWdx = dFdx(vDepth), gWdy = dFdy(vDepth);  // R7: the still water's own surface slope (with gDxW / gDyW)
   gMip = exp2(uMipBias);
   vec3 gF = cross(gDxW, gDyW); float gl = length(gF);
   gF = gl > 1e-10 ? gF / gl : n; if (gF.y < 0.0) gF = -gF;
@@ -575,7 +511,7 @@ ${SUN_SHADOW_FNS}void main() {
   float stW = detail > 0.0 ? smoothstep(0.26, 0.34, steepP) : 0.0;
   vec3 tw = triW(nS);
   gNear = (1.0 - smoothstep(18.0, 60.0, dist)) * uNearDetail;
-  gBumpNear = uBump > 0.0 ? 1.0 - smoothstep(30.0, 120.0, dist) : 0.0;
+  gBumpNear = uBump > 0.0 ? 1.0 - smoothstep(150.0, 600.0, dist) : 0.0;   // R7: the rock's facets out to ~600 m (no picture reads: cheap)
   // each layer's colour and height; then the height blend: the taller layer wins within a narrow band (wider far
   // away, where the pictures are averaged anyway — there it is the plain weights)
   vec4 lc[8]; float hb[8]; float hmax = -1.0;
@@ -593,16 +529,19 @@ ${SUN_SHADOW_FNS}void main() {
         float l = dot(mix(sa, sb, stW), vec3(0.33));
         // R6: snow is a colour, not paper: a cool white with blue-grey hollows and drifts (slow patches), shaded by its picture
         float drift = vnoise(p / 23.0 + 5.1) * 0.6 + vnoise(p / 7.0 - 2.3) * 0.4;
-        lc[i] = vec4(mix(vec3(0.85, 0.88, 0.93), vec3(0.68, 0.75, 0.87), clamp((1.0 - l) * 0.9 * detail + 0.35 * (1.0 - drift), 0.0, 1.0)), 0.8 + 0.4 * l);
+        lc[i] = vec4(mix(vec3(0.8, 0.84, 0.9), vec3(0.62, 0.69, 0.81), clamp((1.0 - l) * 0.9 * detail + 0.35 * (1.0 - drift), 0.0, 1.0)), 0.8 + 0.4 * l);
       }
-      hb[i] = ws[i] + hk * (lc[i].a - 1.0) * (i >= 5 && i < 7 ? 1.3 : 1.0);
+      // (R7: a layer's own height counts only once it has some weight here — a trace of snow (a few %) beat the rock
+      // wherever the rock was darker than its mean, so snow showed in hard-edged white wedges down the rock's hollows)
+      hb[i] = ws[i] + hk * (lc[i].a - 1.0) * (i >= 5 && i < 7 ? 1.3 : 1.0) * smoothstep(0.0, 0.2, ws[i]);
+      if (i == 7) hb[i] += (0.3 * nzz + 0.14 * nz6) * smoothstep(0.0, 0.2, wf[7]);   // R7: the snow line wanders (not the mesh's triangles)
       hmax = max(hmax, hb[i]);
     }
   }
   vec3 c = vec3(0.0); float bt = 0.0, rockShare = 0.0;
   for (int i = 0; i < 8; i++) {
     // (R6: snow meets what it lies on over a wider band — soft edges, no cut-out)
-    float bd = band + 0.3 * smoothstep(0.0, 0.25, ws[7]);    // (every layer: where snow lies, it and what is under it share a wide band)
+    float bd = band + 0.3 * smoothstep(0.0, 0.2, wf[7]);     // (R7: by where snow CAN lie, so its very edge is soft too)    // (every layer: where snow lies, it and what is under it share a wide band)
     if (hb[i] <= hmax - bd) continue;
     float b = hb[i] - hmax + bd; b *= b;
     vec3 t = lc[i].rgb * (i < 5 ? tint : (i < 7 ? rtint : vec3(1.0)));
@@ -692,7 +631,10 @@ ${SUN_SHADOW_FNS}void main() {
     }
   }
   // W2: the bed under still water: wet and darker, a little blue-green (the water pass draws the surface over it)
-  if (vWet > 0.5 && vDepth > 0.0) col *= mix(vec3(0.78, 0.84, 0.86), vec3(0.45, 0.55, 0.6), clamp(vDepth / 3.0, 0.0, 1.0));
+  // (R7, report 307: not where the water level slopes — a triangle over a waterfall's lip carries two levels; still
+  // water is flat, so that "bed" was dark panels down the cliff with the same spikes as its water)
+  vec3 wsn = cross(gDxW + vec3(0.0, gWdx, 0.0), gDyW + vec3(0.0, gWdy, 0.0));
+  if (vWet > 0.5 && vDepth > 0.0 && abs(wsn.y) >= 0.9 * length(wsn)) col *= mix(vec3(0.78, 0.84, 0.86), vec3(0.45, 0.55, 0.6), clamp(vDepth / 3.0, 0.0, 1.0));
   // far rivers too thin for their ribbons at this distance: painted from the river picture, lit like the water (the
   // real sky in it: W2) — the ribbons (js/water3d.js) draw them nearer
   float river = 0.0;

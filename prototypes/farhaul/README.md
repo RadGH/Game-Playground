@@ -1,8 +1,8 @@
 # Farhaul
 
-**Status:** H1a (2026-12-11) — the game rules only, run and tested in Node (56 tests passing). Not playable yet: no page, no walking, no drawing.
-**Play:** nothing to play yet. H1b adds the page at `http://localhost:8401/prototypes/farhaul/` (dev); not on games.radgh.com.
-**Next:** H1b — the page and the "server in a worker" on these rules, the title and New world screens (seed + "Drop carried goods on death", off by default), walking the realm, chopping and rock piles in 3D, the bag window, save / load in IndexedDB with Export / Import, `tests/walk.mjs` (strict), the tuning panel, the ☰ menu and What's new.
+**Status:** H1b part 1 (2026-12-11) — the page is written (title, New world, walking the realm, chopping, rock piles, pick-ups, the bag, the tool belt, saves, the ☰ menu) but has NOT been opened in a browser yet: another helper held the machine's browser lock. Part 2 is the first browser run. 61 node tests pass.
+**Play:** `http://localhost:8401/prototypes/farhaul/` (dev, this PC; LAN `http://192.168.1.111:8401/prototypes/farhaul/`). Not on games.radgh.com.
+**Next:** H1b part 2 — the first browser run on desktop and phone (the list under "H1b: what part 2 checks"), then H0 (8 km realms) and H2 / H3 per `agent/haulroad-checklist.md`.
 **Parked:** everything after H1 in `agent/haulroad-checklist.md` (bases, vehicles, roads, towns, routes, creatures, co-op).
 
 A frontier hauling game on Realm Kit + Drive Kit: start on foot with an axe and a pick, build a base, refine goods, grow
@@ -56,16 +56,60 @@ Rules as built:
 
 Every number is in `data/tuning.json` and read on each use (the tuning panel arrives with the page in H1b).
 
+## The page (H1b)
+
+| File | What it does |
+|---|---|
+| `index.html`, `css/farhaul.css` | The page: canvas, HUD, screens. UI Kit's look themed in `main.js`; Realm Kit's `realm.css` for the canvas, minimap and full map. |
+| `js/main.js` | Title → New world (seed, "When you fall": keep everything / drop carried goods) or Continue / Import → the realm. The kit pieces (UI Kit windows, toasts, controller menus, key bindings, Report a bug; What's new, Credits, the tuning panel), the ☰ menu, saving, the frame, `window.gameEye`. |
+| `js/worker.js`, `js/simlink.js` | The "server in a worker": the sim runs in a Web Worker; the page sends commands stamped with the play-time clock (runs only while playing) and draws the `view` that comes back. |
+| `js/world.js` | Realm Kit's world put together as its review page does (realm made in its workers and kept in its store, ground, water, sky + weather, towns, Tree Kit trees with felling, Biome Kit grass and rocks, the walker, the corner map and full map) and the Tabard settler in a work suit (Planet Kit's `createHero`). `REALM_SIZE` is the one size constant (32 km now; 8 km at H0). |
+| `js/play/gather.js` | What is in reach (Realm Kit `trees.find`, the piles), the prompt, the swing; the sim decides each blow; Tree Kit's felling draws it with the same hit points (`treeHp`). |
+| `js/play/piles.js` | Placeholder rock piles from the seed, one 48 m cell at a time, on open ground only (dry, gentle, off roads / trails / towns, not in thick woods); Biome Kit `rock_cluster` drawn smaller as a pile empties. |
+| `js/play/drops.js` | Goods on the ground; in pick-up reach they fly to you and `pickup` is sent when they arrive; a full bag says so once. |
+| `js/ui/bag.js` | The bag window: belt, 5 × 4 grid, the picked stack's card (Move, Split half, Split one, Put on the belt, Drop), Sort. Drag (mouse / touch), hold to split, Shift-click to split, controller / keys: A lifts, A puts down, B puts back. |
+| `js/ui/screens.js`, `js/ui/icons.js` | Title, New world, loading, the HUD (☰, health, Map, Bag with slots used, the prompt, the hotbar, "+3 Logs", the Return home bar); one flat SVG icon style. |
+| `js/input.js`, `js/keys.js` | Keys, mouse drag, touch stick + Use / Jump / Bag, controller; one key table (rebindable through UI Kit bindings). |
+| `js/savestore.js` | IndexedDB (one world on this device; saved every 30 s, when the tab hides, from the menu) and the Export / Import file (the sim save + the felled trees' records under `realm`). |
+
+Controls: W A S D (or the stick) walk — always running, Shift walks; Space jumps; drag turns the camera; F or E chops / mines (hold to keep swinging); 1–5 pick a tool, Q / R step through them; I or Tab the bag; M the map; H Return home; Esc the menu. Controller: left stick walks, right stick looks, X or RT uses, A jumps, Y bag, LB / RB tools, d-pad up map, hold Back Return home, Start menu.
+
+### H1b: what part 2 checks (first browser run, desktop 1366 × 860 and phone 390 × 664)
+1. The page loads with 0 console errors; title → New world → Start makes the realm and puts the settler beside the town nearest the middle; the loading card ticks through its stages.
+2. W walks north (up the screen and up the map: lessons 26).
+3. Chop a birch: 7 swings with the hand axe, it falls (Tree Kit), 3 logs land and fly into the bag ("+3 Logs"); the prompt's hits-left bar matches.
+4. A rock pile near the start: drawn, solid, mined 2 a swing, shrinks, empties to rubble; emptied piles come back after 20 min of play.
+5. Fill the bag (tuning panel: stacks down) → "Your bag is full." once, goods stay on the ground.
+6. Bag window: drag, merge, swap, split (hold, Shift-click, buttons), Sort, Drop, Put on the belt — mouse, touch, controller.
+7. Save → reload → Continue: bag, belt, felled trees (stumps), emptied piles, position, play time all back. Export → Import on a fresh browser profile gives the same world.
+8. ☰ menu: Report a bug (posts to /api/report/farhaul), What's new, Credits, Return home (3 s bar, cancelled by walking, 2 min cooldown), back to the title.
+9. Phone: stick + Use / Jump / Bag, hotbar above them, nothing overlapping; the corner map and the full map (M); the tuning panel (` key or `?tune`).
+10. `node tools/walk-screens.mjs farhaul --strict` (tests/walk.mjs).
+
+### H1b guesses (lead can overrule)
+- The start is beside the town nearest the realm's middle (the Landing proper is H0's start-town slot).
+- Placeholder piles: one chance in 0.3 per 48 m square of open ground (≈130 per km² of open land; the design's 40 per km² comes with H12), 30 % iron rubble; drawn with Biome Kit's rock cluster.
+- Logs on the ground are Biome Kit driftwood, stone and ore Biome Kit stones (ore rust-tinted) until item models; item pictures are a flat SVG set until Icon Kit.
+- Use picks the right tool for what is in reach (the axe for a tree, the pick for a pile) and switches the belt to it.
+- The walker runs at Realm Kit's 8.5 m/s (the design says 5.5 m/s: needs a Realm Kit option).
+- The full map's Fly here / Walk here buttons are hidden by CSS (no travel from the map in a game).
+- The swing is Realm Kit's (Tabard's sword swing with the wood axe in hand); real axe / pick clips are H18.
+- Return home (key H, hold Back, the ☰ menu) is in now (the sim had it; owner ruling: never stuck), not only at H3.
+- One world per device (New world asks before replacing it; Export first to keep a copy).
+- Wildlife is off in the game for now (phone budget; Realm Kit's `installFauna` can be turned on later).
+
 ## Tests
 
-`node --test "tests/*.test.mjs"` from this folder (or `npm test`) — 56 tests: items and stack sizes, bag operations and
+`node --test "tests/*.test.mjs"` from this folder (or `npm test`; also in the root `npm run test:unit`) — 61 tests: items and stack sizes, bag operations and
 their edge cases, the belt, full-bag overflow, felling yields, piles and regrowth, death with the setting off and on
 (solo and online sacks), waking, the Return wind-up / cancel / cooldown, a save round trip of every field (a "busy world"
 fixture with every field away from its fresh value), the first real save (`tests/fixtures/save-v1.json`, never
 regenerated), migration hooks, bad imports, same seed = same world over a 700-command session, `apply` never changing its
-input, every refusal having words, every tuning number having a reader.
+input, every refusal having words, every tuning number having a reader (in the sim or the page); and the page's pure parts — rock pile placement from the seed, the Export / Import file, one owner per key (`tests/page.test.mjs`). `tests/walk.mjs` (strict) is for `tools/walk-screens.mjs` (not run yet).
 
 ## History
+
+- **H1b part 1 (2026-12-11, Claude helper)** — the page written with no browser (the heavy-job lock was held): worker + sim link, the realm and the settler, chopping, rock piles, pick-ups, the bag window, hotbar, IndexedDB + Export / Import, the ☰ menu, What's new / Credits / Report a bug / tuning panel, `tests/walk.mjs` (strict, not run yet), `tests/page.test.mjs` (pile placement, the export file, the key table).
 
 - **H1a (2026-12-11, Claude helper)** — the pure rules core, data, save format and tests. No browser work this round
   (another helper held the machine's heavy-job lock).

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10161a">
+<title>Farhaul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../shared/dialog.css">
+<link rel="stylesheet" href="../../shared/whats-new.css">
+<link rel="stylesheet" href="../../shared/credits.css">
+<link rel="stylesheet" href="../../shared/tune.css">
+<link rel="stylesheet" href="../../shared/touch-guard.css">
+<link rel="stylesheet" href="../../uikit/css/uikit.css">
+<link rel="stylesheet" href="../../realmkit/css/realm.css">
+<link rel="stylesheet" href="css/farhaul.css">
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
+<script type="module" src="../../shared/touch-guard.js"></script><!-- iPhone: no text selection, callout or page zoom in play (shared/touch-guard.js) -->
+</head>
+<body>
+<div id="app">
+  <canvas id="view" aria-label="The frontier"></canvas>
+  <div id="touch-host"></div>
+  <div id="hud" hidden></div>
+  <div id="screens"><section class="fa-screen fa-boot"><div class="fa-load-card"><h1 class="fa-logo">Farhaul</h1><p>Loading</p></div></section></div>
+  <noscript>Farhaul needs JavaScript.</noscript>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

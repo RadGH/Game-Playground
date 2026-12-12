@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)") + **painted road surfaces H5** (2026-12-12: a game's dirt / gravel / paved roads painted per pixel to a clean edge, `realm.edits.surfaceAt`; see "Painted road surfaces (H5)") + **map layers H13** (2026-12-12, for Farhaul: a game registers its own layers — pins in 8 shapes, shaded areas, lines with a rate — on the full map and the corner map, each a filter chip with its count; a tap or the controller's crosshair opens a pin's card inside the map's box; the player's own pins with a name, shape and colour; roads by surface as built-in chips; Mark route; see "Map layers (H13)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)") + **painted road surfaces H5** (2026-12-12: a game's dirt / gravel / paved roads painted per pixel to a clean edge, `realm.edits.surfaceAt`; see "Painted road surfaces (H5)") + **map layers H13** (2026-12-12, for Farhaul: a game registers its own layers — pins in 8 shapes, shaded areas, lines with a rate — on the full map and the corner map, each a filter chip with its count; a tap or the controller's crosshair opens a pin's card inside the map's box; the player's own pins with a name, shape and colour; roads by surface as built-in chips; Mark route; see "Map layers (H13)") + **volumetric clouds** (2026-12-12: one ray-marched cloud volume from the weather — heaps with flat bases and domed tops, lit toward the sun, slate below, silver edges — that mountains rise into and through and that you can fly through; see "Volumetric clouds (2026-12-12)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -727,7 +727,7 @@ the same numbers; nothing is stored — it is worked out from the realm's own W1
 |---|---|
 | **Sky** | A painterly gradient model keyed by the **sun's height** (so dawn and dusk match): zenith and horizon colours, the sun's colour; Planet Kit M6's dusk grade (a warm low sky on the sun's side, a rose band above, violet-blue opposite); **deep blue-violet nights** with stars (two layers and a faint band, twinkling, a pixel or two at any screen size) and a near-full **moon** opposite the sun that becomes the light (cool blue) — the land at night is navy and moonlit, never black. The place's air: humid → a paler, whiter horizon and more haze; dry → a deep blue zenith and long clear views; hot + dry → a warm dusty horizon; cold → crisp; high up → a deeper sky. High thin cloud far overhead (Medium / High). |
 | **The same sky everywhere** | The sun (or moon) colour lights the ground, trees, water and towns; the haze is the horizon's own colour (the far land melts into the sky); the Water Kit water reflects the same sky function (`SKY_GLSL`, now with dusk, overcast, moon and lightning); the shadows follow the moon at night. |
-| **Clouds** | The **weather picture**: a 96² (Low 64²) texture over three realms square — cloud cover, precipitation, wet ground, lying snow — worked out from the model a few rows a frame (≤ 0.6 ms; Low 0.35) whenever the clock has moved ~3 realm minutes, the old one fading into the new over a second. The **cloud deck**: a wide plane at the realm's land height + 1.6 km (lower in heavy rain: the base comes down), shaped per pixel from a tiling noise picture thresholded by the cover — a few heaps in fair weather, closed overcast in a storm — lit Planet Kit's way (sunlit tops, slate-blue bases darker under rain, silver edges, gold and rose at dusk, moonlit at night), hazed and faded into the sky at its far edge; seen from above, a sea of cloud with heaps and hollows. High: a second deck 900 m above. **Cloud shadows** move over the land (per pixel; Low uses the picture only). |
+| **Clouds** | The **weather picture**: a 96² (Low 64²) texture over three realms square — cloud cover, precipitation, wet ground, lying snow — worked out from the model a few rows a frame (≤ 0.6 ms; Low 0.35) whenever the clock has moved ~3 realm minutes, the old one fading into the new over a second. The **clouds** themselves: since 2026-12-12 a ray-marched cloud **volume** over the realm's land + 1.6 km (lower in heavy rain), shaped by the picture's cover — see "Volumetric clouds (2026-12-12)" (the W5 flat deck and R6's slab of slices are gone). **Cloud shadows** move over the land (per pixel; Low uses the picture only). |
 | **Weather here** | Sampled at the camera 5 times a second and eased (a jump in time settles in a moment, not a cut): **rain and snow** round you (Tree Kit's streaks leaning with the ONE wind, splashes, veils and ground mist near the ground — flying high only the streaks), **lightning** (Tree Kit's strikes: the sky, the cloud bases and the land flash), the **ONE wind** (Tree Kit `createWind`, shared with the grass) set from the weather's strength, gusts and direction, **wet bark and leaves** and **snow on the crowns**. |
 | **Ground** | From the picture: **wet ground** darker with the sky and the sun's glint in it; **puddles** fill the flat spots near you (Tree Kit's puddle field) with the sky in them and **rain rings**; **snow lying** on flat ground (not on rock, steep slopes or under canopy; roads stay darker). The water gets **rain rings** (Water Kit `surface-glsl.js` `WS_RAIN`, new, opt-in). |
 | **Valley fog** | A layer lying in the valleys round the camera (its top 30–120 m over the lowest ground within ~1.5 km, thinning fast above): ridges stand out of it, no white wall; rain's mist goes into the haze instead. In every material that reads the air (`AIR_GLSL` `uFog`). |
@@ -755,9 +755,8 @@ foot, valley fog at dawn, a long view in dry clear air (22 km to the highest sum
 tab, every picked kind; seed 5 for live snow on its highest peak and a moonlit night; copies + sheets in `shots/w5/`
 (`sheet-desktop.jpg`, `sheet-phone.jpg`, `sheet-seed5.jpg`).
 
-Not done (W5): the deck is one flat layer (two on High) — where a mountain rises into it the cloud meets the slope in a
-straight line, and clouds do not wrap peaks; no ray-marched clouds or scattering tables (a painterly model, as planned
-for phones); distant storms show as dark cloud bases + haze (no rain curtains drawn kilometres away); lightning is a
+Not done (W5): ~~the deck is one flat layer~~ (done 2026-12-12: a ray-marched volume, "Volumetric clouds"); no
+scattering tables (a painterly model, as planned for phones); distant storms show as dark cloud bases + haze (no rain curtains drawn kilometres away); lightning is a
 flash of sky, clouds and land (no bolt, no thunder sound); the valley fog is the camera's valley (far valleys at other
 heights do not get their own band); the grass, flowers and small rocks (Biome Kit cover) do not turn wet or snowy (the
 ground under them does); puddles show the sky, not the scene; the clock and the weather pause while the full map is open
@@ -957,7 +956,7 @@ reports' own camera spots).
 | (lead) Snow patches flat paper-white cut-outs with hard jagged edges | Snow and what it lies on met within the narrow height-blend band, on the triangles' own slope. | Snow slides off over a wider band of the smooth slope with a wandering edge; where snow lies every layer shares a wide blend band; snow is a cool white with blue-grey hollows and drifts; lying snow (weather) the same. |
 | "There is still a lack of bushes" | `plant.js` capped every biome's understory at ~75 a hectare (4 m lattice × 12 %); open ground asked for 25–40. | Each biome's shrubs × 1.6 (+40 where it has ≥ 20), up to 420 a hectare, a 3 m lattice, thickets and gaps (×0.25–1.75 by slow noise), ×1.35 where the wood thins out (edges, glades). Seed 1: temperate deciduous 68 → 244 a hectare, mediterranean 65 → 295, taiga 29 → 116. Shrubs thin out with distance in the near-tree shader (each at its own distance, 0.24–0.68 of the near ring; past it not drawn). Tree tile 13 → 21 ms (workers). |
 | "Vehicles get stuck inside trees" (Drive Kit) | The trunk posts were h × 0.022 — 1.5–7× thinner than Tree Kit draws them (oak 20 m: 0.44 m post, 0.77 m drawn; baobab 3.2 m). | `trees3d.js trunkOf`: posts, the walker's colliders and `find` use the drawn trunk 0.4 m up (Tree Kit `trunkRadiusAt`; kinds not built yet 0.034 × h). The rest is Drive Kit's (its README "Owner's list (R6)"). |
-| Volumetric clouds: "it is clear they are 2d when they collide with mountain in the distance" | One flat deck, depth-tested: a peak through it was cut along a level line. | `clouds3d.js`: the deck is a 900 m slab of slices (Medium 5, High 7) — each cloud a heap with a flat-ish base and a domed top, each slice its share of the opacity, lit on top and slate below (seen from below) — and **every slice melts into the ground under it** over 180–650 m (wandering), from a 512² half-float picture of the realm's heights, so a peak passes up through cloud with no cut line. **Low / phones: one deck with the same ground fade** (the cheap path). Not perfect: from below and edge-on the slices still show faint level steps on a peak (a ray-marched slab would remove them; not attempted for its cost). |
+| Volumetric clouds: "it is clear they are 2d when they collide with mountain in the distance" | One flat deck, depth-tested: a peak through it was cut along a level line. | `clouds3d.js`: the deck is a 900 m slab of slices (Medium 5, High 7) — each cloud a heap with a flat-ish base and a domed top, each slice its share of the opacity, lit on top and slate below (seen from below) — and **every slice melts into the ground under it** over 180–650 m (wandering), from a 512² half-float picture of the realm's heights, so a peak passes up through cloud with no cut line. **Low / phones: one deck with the same ground fade** (the cheap path). Not perfect: from below and edge-on the slices still show faint level steps on a peak (a ray-marched slab would remove them; not attempted for its cost). **Replaced 2026-12-12** by a ray-marched volume (owner: "3 identical cloud layers … copy/pasted"), see "Volumetric clouds (2026-12-12)". |
 | 302 "Fan spins loudly … Does it need framerate limiter?" | Every frame the screen offers was drawn (120–144 Hz screens twice as often). | Look tab **Frame rate** 30 / 60 / No limit (default 60, `?fps=`), and 20 frames a second once nothing has moved for 4 s (camera, input, vehicle). A hidden tab draws nothing. |
 | 309 "I haven't seen any birds" | Few flocks, drawn only within ~210 m and only below 320 m over the ground. | Bird flocks × 2.2 in the plan, 8 drawn at once on Medium (Low 4, High 10), and out while the god view is up to 600 m high (Low 400, High 800). |
 | 310 grass roofs in a town | Two cultures (timber village, forest hold) picked sod roofs. | House Kit: no town culture picks sod; the sod roof stays for a hermit's hut (`roofKind`). |
@@ -1000,7 +999,7 @@ picture reads it replaced cost more than the noise); phone-sized Low 10.8 → 11
 **Checks:** Realm Kit node 96 / 96 (W2: no ribbon row spans a fall, sheets clear of the cliff), Drive Kit 21 / 21, House Kit
 102 / 104 (2 skipped), Water Kit 17 / 17; browser desktop + phone 0 console errors.
 **Not done:**
-- *Cloud level steps* (seen level or from below where a peak rises through the slab): tried a per-pixel jittered slice
+- *Cloud level steps* — **done 2026-12-12** (the slices are gone: a ray-marched volume, "Volumetric clouds"). Was (seen level or from below where a peak rises through the slab): tried a per-pixel jittered slice
   height, slices drawn at their slab's near face with a jittered occlusion test, and a fade by the height at which the
   pixel's ray meets the mountain — none removed the lines on `clouds-side` (the steps did not follow the ground-based
   fades; one try left a dither and a bright line at camera height), so the clouds are unchanged. The real fix is a
@@ -1279,6 +1278,54 @@ Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--onl
 4242's Landing in its own live rain; Realm Kit seed 1 forced rain); seeds 2 and 3 meadow + road after
 (`after-desk-{meadow,road}-s2|s3-rain`). 0 console errors. Realm Kit 116/116, Farhaul 120/120.
 
+## Volumetric clouds (2026-12-12)
+
+Owner (12-12): *"For the realm kit I asked for volumetric clouds. What I see today is 3 identical cloud layers, which looks
+worse than before. It is obviously the same layer and looks like it was copy/pasted."* (12-11: *"it is clear they are 2d
+when they collide with mountain in the distance"*.) R6's slab was 5–7 copies of one thresholded noise picture stacked
+900 m deep — the copies showed. Now the clouds are one **ray-marched volume** (`js/clouds3d.js`).
+
+| Part | What it does |
+|---|---|
+| **Where cloud is** | The weather picture's cover (W5: the live weather or a picked kind, so cloud sits where the weather says and drifts with the ONE wind) → each column's cloud and how deep inside a heap it is (`groundmat.js cloudColumn` — the **same field the cloud shadows on the land use**) → a base and a top per column: flat bases at the cloud height (lower in rain), tops that tower in a heap's middle (domes); rain and storms make a thick, low, tall deck. |
+| **The volume's lumps** | Two tiling 3D noise pictures made once at load in a worker (`js/cloudnoise.js`, ~0.4 s desktop, off the page's thread): a billowy **Perlin-Worley 64³** carves each heap into lumps (higher up a lump must be stronger to stay cloud: cauliflower tops), a **Worley 32³** erodes the edges (wispy undersides, firmer tops; Medium / High). Procedural, nothing downloaded. |
+| **Light** | Toward the sun: 3 steps (Medium), 5 (High), worked out from the column's height on Low; Beer's law with a little deep light (never black) + powder (a heap's rim facing the sun is darker); a phase with a forward lobe — the **silver lining** looking toward the sun, gold at dusk. Ambient from the sky's own colours: **slate-blue bases** (darker under rain, never black), the sky's blue up top, a rose-violet shade at dusk, blue-grey and **moonlit** at night (the moon is the light then), lightning lights them from inside. Hazed like the land at its distance; the far cloud becomes the sky. |
+| **Mountains** | The march stops where the ray meets the ground (the realm's heights, 512² / Low 256², and the far land past the edge), so a peak rises **into and through** the cloud — no cut line, no level steps. |
+| **In front / behind** | The cloud picture is laid over the scene at the cloud's own distance (written as its depth), so a tree, a roof or a mountain nearer than the cloud stays in front of it, crisp at full size. |
+| **Flying through** | The march starts at the camera: inside a cloud you are in white-out with gaps; out of it, the bank behind you. |
+| **Cost** | Marched into a small picture (Medium / High half the screen each way, Low a quarter), the start of each ray jittered by a noise that changes every frame and blended with the last frames moved with the camera (so it holds still); clear columns are skipped in big steps; steps grow with distance (Low 32, Medium 52, High 76). |
+
+**Frame time** (this PC, seed 1, `tools/clouds-vol-shots.mjs`: GPU time of a whole frame by timer query, median of 30;
+before = the published build on 8400, same spots; "off" = the clouds hidden):
+
+| Spot | Desktop Medium: off / before / **after** | High: before / **after** | Phone-sized Low: off / before / **after** |
+|---|---|---|---|
+| valley | 4.6 / 4.6 / **4.6** | 4.7 / **4.7** | 4.3 / 4.5 / **4.5** |
+| distant mountain | 4.7 / 4.7 / **4.7** | 4.7 / **4.7** | 3.0 / 3.1 / **3.2** |
+| above the clouds | 3.2 / 4.4 / **4.4** | 4.7 / **4.5** | 2.7 / 2.9 / **3.1** |
+| at cloud height | 3.2 / 4.2 / **4.3** | 4.6 / **4.6** | 2.6 / 2.7 / **3.0** |
+| storm | 3.5–4.8 / 3.9 / **4.3** | 3.9 / **3.8** | 3.1 / 4.3 / **4.2** |
+
+The volume costs what the slices cost on Medium / High desktop (± 0.1 ms; ≤ +1.3 ms over no clouds at all, from above),
+and on the phone-sized page (Low) +0.1–0.35 ms over the old single deck on this PC's graphics card. Wall-clock frame
+(render + read back) 8–10 ms everywhere, unchanged. **Not measured on a real phone**: a phone's GPU is many times slower;
+Low is already the cheap path (a quarter-size picture, 32 steps, no light steps, no fine detail) — if a phone struggles,
+the next step is Low at 1/5 size or 24 steps (`Q.low` in `clouds3d.js`).
+
+**Shots** (`realmkit/shots/clouds-vol/`, `before-*` / `after-*`, `-phone` = 390 × 844 on Low; same camera every run,
+seed 1, Cloudy unless named): `distant` (the owner's view: a far range from 450 m up), `through-out` (just out of a cloud
+bank, the range under its base — before: see-through stacked sheets), `above`, `sunset-above`, `valley`, `sunset`,
+`through` (in the bank), `inside`, `storm`, `storm-high`, `dusk`, `dusk-above`, `night`. Measurements in
+`gpu-before*-info.json`, `after*-info.json`.
+
+**Checks:** `tests/clouds-vol.test.mjs` (the noise tiles, uses its range, same seed same noise; no slices left) — Realm
+Kit node 128 / 128; browser desktop + phone 0 console errors; Farhaul (Realm Kit's view) starts and continues a world,
+0 console errors (`prototypes/farhaul/tools/h0-check.mjs`, 5 / 5).
+**Not done / known:** where a mountain enters a flat cloud base the base reads as a level edge across it (real cloud
+bases are flat; a ragged base would need more noise there); Low's quarter-size picture shows soft, slightly blocky cloud
+edges close up and a thin halo where a cloud hole meets trees; the Tree Kit's rain curtains (a near-ground veil) stand
+out more against the lit storm cloud than against the old deck; no real-phone check.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -1395,8 +1442,7 @@ Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--onl
 
 ## Known
 
-- W5 (sky + weather): see "Sky + weather (W5)" — not done: the flat cloud deck meets a mountain in a straight line; no
-  ray-marched clouds; no rain curtains far away; lightning without a bolt or thunder; the valley fog is the camera's
+- W5 (sky + weather): see "Sky + weather (W5)" — not done: no rain curtains far away; lightning without a bolt or thunder; the valley fog is the camera's
   valley only; grass and small rocks do not turn wet or snowy; puddles show the sky only; the weather rests while the
   full map is open; no real-phone check.
 - W2 (lip and plunge pool fixed by C1): mist is soft cards (no particles, no sound); no cliff carved back behind a fall.
@@ -1469,7 +1515,8 @@ Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--onl
 | `js/realm.js` | `generateRealm`, `realmFromData`, `groundAt` |
 | `js/nodebuild.js`, `js/lod.js`, `js/terrain3d.js` | ground pieces, their choice, their meshes |
 | `js/groundmat.js`, `js/sky.js` | the ground's look, the air (+ W5 valley fog band), the shared sky / cloud GLSL; the sky, sun, moon, stars (W5) |
-| `js/weather.js`, `js/clouds3d.js`, `js/weather3d.js` | W5: the weather model (fronts from the fields; pure, Node + page); the weather picture + cloud deck; the clock and the weather drawn round the camera (rain, snow, wind, wet, fog, lightning, the map layer) |
+| `js/cloudnoise.js`, `js/cloudnoise-worker.js` | 2026-12-12: the clouds' tiling 3D noise (Perlin-Worley 64³ + Worley 32³; pure, made in a worker at load) |
+| `js/weather.js`, `js/clouds3d.js`, `js/weather3d.js` | W5: the weather model (fronts from the fields; pure, Node + page); the weather picture + the ray-marched cloud volume (2026-12-12); the clock and the weather drawn round the camera (rain, snow, wind, wet, fog, lightning, the map layer) |
 | `tests/w5.test.mjs`, `tools/w5-shots.mjs`, `tools/w5-debug.mjs` | W5 checks, pictures and a look at the numbers in the page |
 | `textures/ground_*.webp`, `data/ground-textures.json`, `tools/codex-ground.mjs`, `tools/ground-textures.py` | the soil paintings and how they were made (R3) |
 | `js/lagnote.js`, `js/warm.js` | marks for the lag recorder; shaders built ahead, new ones held, built ones kept |
@@ -1497,6 +1544,8 @@ Shots (`node realmkit/tools/blotch-shots.mjs [--phone] --tag before|after [--onl
 | `js/townbuild.js`, `js/towns3d.js` | the towns and bridges laid out in the workers (House Kit) and drawn (near pieces a few ms a frame, far blocks) |
 
 ## History
+
+- **Volumetric clouds (2026-12-12, helper; owner: "3 identical cloud layers … copy/pasted")** — `js/clouds3d.js` ray-marches one cloud volume (weather cover × column heaps × Perlin-Worley / Worley 3D noise from `js/cloudnoise.js` in a worker; light toward the sun; stops at the ground; half / quarter-size picture with jitter + blending; laid over the scene at the cloud's depth); R6's slices removed; `groundmat.js cloudColumn` shared with the cloud shadows; `tests/clouds-vol.test.mjs` (4), `tools/clouds-vol-shots.mjs`, `shots/clouds-vol/`.
 
 - **2026-12-12 (Claude)** — ☰ → **Send a lag report** (UI Kit `openLagReport`: frame graph, four tiles, the device's details) beside Report a bug. Lag reports from the Look tab and the freeze toast now go through the UI Kit reporter too (kept on the device first, sent later when they cannot go now) and carry `diag` (graphics card, WebGL, sizes, draw numbers, memory, frame cap).
 - **H13 map layers (2026-12-12, H13 helper, for Farhaul)** — `js/maplayers.js` (registry, chips, pins, planner, hit test, drawing), `mapview.js`: layers on the full map + corner map, the filters panel, cards from items, the pin editor, Mark route, the game slot, controller steps; roads by surface as chips; zoom + / − as a stack; the review page's place layers; `tests/h13.test.mjs` (6), `tools/h13-shots.mjs`, `shots/h13/`.

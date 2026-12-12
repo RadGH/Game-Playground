@@ -42,6 +42,7 @@ import { nextId } from './world.js';
 import { itemOf } from './items.js';
 import { storagesNear, yardCount } from './yard.js';
 import { tierOpen, atService, serviceDef } from './towns.js';
+import { gate } from './levels.js';
 import { applyModules, vehicleNumbers, pickRecoverSpot } from '../../../../drivekit/js/fleet.js';
 
 export const kindOf = (data, k) => (typeof k === 'string' && Object.hasOwn(data.vehicles.kinds, k) ? data.vehicles.kinds[k] : null);
@@ -236,6 +237,7 @@ export const vehicleHandlers = {
     if (flatDist(p.at, pad.at) > tune(data, 'vehicle.padReach')) return { refused: 'tooFar' };
     if (pad.job) return { refused: 'padBusy' };
     if (!tierOK(state, K.build.tier)) return { refused: 'tierLocked', tier: K.build.tier };
+    const bp = gate(state, data, p, 'vehicle', cmd.kind); if (bp) return bp;   // H11 (buying one in town needs no blueprint)
     const stores = storagesNear(state, data, pad.at);
     const short = have(p, { stores }, K.build.cost);
     if (short) return { refused: 'needGoods', ...short };
@@ -338,6 +340,7 @@ export const vehicleHandlers = {
     const tier = Math.floor(cmd.tier ?? 1);
     if (!(tier >= 1 && tier <= maxTier(M, v.kind))) return { refused: 'moduleNotFit' };
     if (!tierOK(state, M.unlock[tier - 1])) return { refused: 'tierLocked', tier: M.unlock[tier - 1] };
+    const bp = gate(state, data, p, 'module', tier); if (bp) return bp;        // H11: Modules I / II / III
     if (flatDist(p.at, v.at) > reachOf(data, v)) return { refused: 'tooFar' };
     const old = v.modules.find(m => m.id === cmd.module);
     if (old && old.tier === tier) return { refused: 'alreadyFitted' };

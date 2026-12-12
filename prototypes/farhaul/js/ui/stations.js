@@ -15,6 +15,8 @@ import { machineRate, storagesNear, yardCount } from '../sim/yard.js';
 import { count } from '../sim/bag.js';
 import { itemIcon } from './icons.js';
 import { kindOf, vehicleStats } from '../sim/vehicles.js';
+import { gateText } from '../sim/levels.js';
+import { tierLockText } from '../sim/towns.js';
 
 const SIGN = {
   working: ['Working', 'good'],
@@ -54,14 +56,16 @@ export function createStations(app) {
     const hasOf = g => count(p.bag, g) + yardCount(stores, g);
     const now = link.clock.now();
     const rows = data.recipes.workbench.map(r => {
-      const can = Math.min(...Object.entries(r.in).map(([g, n]) => Math.floor(hasOf(g) / n)));
+      // H10 / H11: a recipe waiting for the Landing's tier or for its blueprint says which
+      const lock = !(view()?.debug || (view()?.towns?.landing?.tier || 1) >= (r.unlock ?? 1)) ? tierLockText(data, r.unlock) : gateText(view(), data, 'recipe', r.id);
+      const can = lock ? 0 : Math.min(...Object.entries(r.in).map(([g, n]) => Math.floor(hasOf(g) / n)));
       const out = Object.entries(r.out)[0];
       const busy = crafting?.recipe === r.id;
       return `<div class="fa-recipe ${can ? '' : 'short'} ${busy ? 'busy' : ''}">
         <div class="fa-recipe-pic">${itemIcon(out[0], itemOf(data, out[0])?.kind)}</div>
         <div class="fa-recipe-t"><b>${esc(r.name)}</b>
           <span>${goodsLine(r.in)} → ${goodsLine(r.out)} · ${fmt(r.seconds)} s</span>
-          <span class="fa-dim">You have ${Object.keys(r.in).map(g => `${fmt(hasOf(g))} ${esc(displayName(data, g, hasOf(g)))}`).join(', ')}</span>
+          ${lock ? `<em class="fa-v-why">${esc(lock)}</em>` : ''}<span class="fa-dim">You have ${Object.keys(r.in).map(g => `${fmt(hasOf(g))} ${esc(displayName(data, g, hasOf(g)))}`).join(', ')}</span>
           ${busy ? `<i class="fa-bar"><i style="width:${Math.round(Math.min(1, Math.max(0, (now - crafting.start) / Math.max(1, crafting.end - crafting.start))) * 100)}%"></i></i><span>Making ${fmt(crafting.done + 1)} of ${fmt(crafting.done + crafting.left)}</span>` : ''}</div>
         <div class="fa-recipe-b">${busy ? `<button type="button" class="uk-btn uk-small" data-stop>Stop</button>`
           : `<button type="button" class="uk-btn uk-small ${can ? 'uk-primary' : ''}" data-make="${esc(r.id)}" data-n="1" ${can && !crafting ? '' : 'disabled'}>Make 1</button>
@@ -153,10 +157,11 @@ export function createStations(app) {
     const p = me(), stores = storages(f.at), now = link.clock.now(), job = f.job;
     const hasOf = g => count(p.bag, g) + yardCount(stores, g);
     const rows = Object.entries(data.vehicles.kinds).map(([k, K]) => {
-      const ok = open(K.build.tier), short = Object.entries(K.build.cost).filter(([g, n]) => hasOf(g) < n);
+      const bp = open(K.build.tier) ? gateText(view(), data, 'vehicle', k) : '';     // H11: building one needs its blueprint
+      const ok = open(K.build.tier) && !bp, short = Object.entries(K.build.cost).filter(([g, n]) => hasOf(g) < n);
       const can = ok && !short.length && !job;
       const need = Object.entries(K.build.cost).map(([g, n]) => `<span class="${hasOf(g) < n ? 'short' : ''}">${fmt(Math.min(hasOf(g), n))} / ${fmt(n)} ${esc(displayName(data, g, n))}</span>`).join(' · ');
-      return vehRow(k, K, `<button type="button" class="uk-btn uk-small ${can ? 'uk-primary' : ''}" data-build="${k}" ${can ? '' : 'disabled'}>Build: ${fmt(app.tune('vehicle.buildSeconds'))} s</button><span class="fa-v-need">${need}</span>${!ok ? `<em class="fa-v-why">${lockText(K.build.tier)}</em>` : ''}`);
+      return vehRow(k, K, `<button type="button" class="uk-btn uk-small ${can ? 'uk-primary' : ''}" data-build="${k}" ${can ? '' : 'disabled'}>Build: ${fmt(app.tune('vehicle.buildSeconds'))} s</button><span class="fa-v-need">${need}</span>${!ok ? `<em class="fa-v-why">${bp ? esc(bp) : lockText(K.build.tier)}</em>` : ''}`);
     }).join('');
     const bar = job ? Math.min(1, Math.max(0, (now - job.start) / Math.max(1, job.end - job.start))) : null;
     body.innerHTML = `${job ? `<div class="fa-sign fa-good">Building a ${esc(kindOf(data, job.kind).name.toLowerCase())}: ${fmt(Math.max(0, Math.ceil((job.end - now) / 1000)))} s</div><i class="fa-bar"><i style="width:${Math.round(bar * 100)}%"></i></i>` : ''}

@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-levels",
+      "date": "2026-12-12",
+      "title": "Levels and blueprints",
+      "items": [
+        "You now earn experience for the work you do: chopping and mining by hand, handing goods in to a town (the more they are worth, the more you get), making things at the workbench, what your machines make, new base pieces, placed things and roads, vehicles you build yourself, and every time a town grows a tier (everyone in the world gets that).",
+        "Your level sits beside your health at the top. Every level gives a blueprint point (every fifth level gives two): 35 points by level 30.",
+        "Blueprints (press B, tap your level, or pick it in the menu) is a tree of six branches: Build, Industry, Roads, Vehicles, Gear and Survey. Town tiers open each set; you choose what to learn first. Every card says what it opens in numbers, what it costs, and why it is locked if it is (the tier that opens it, what to learn first, or the points you still need).",
+        "Learning matters for what you make yourself: stone and alloy pieces, the wide door and ramp, the stone works, roads, building vehicles at your own pad, vehicle modules and steel tools. Buying a vehicle or a tool in town never needs a blueprint, and the free sets (timber pieces, workbench, crate, bed, the sawmill, kiln and smelter) come on their own.",
+        "Changed your mind? The survey office (the Landing’s Settlement tier) gives every point back so you can pick again: free once a game day, 50 credits after that. What you built stays.",
+        "Worlds from before this update count the work already done: you get the experience for what you have standing and for the town tiers you reached, the first time you load.",
+        "Some cards are marked “Coming update”: miners, refinery, bridges, weapons and outfits, scanner upgrades. They show what is planned; they open when those parts of the game arrive."
+      ]
+    },
+    {
       "id": "2026-12-12-towns",
       "date": "2026-12-12",
       "title": "Towns that grow",

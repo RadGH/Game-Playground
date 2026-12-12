@@ -63,7 +63,7 @@ export function servicesOpen(data, town) {
   for (const t of townDef(data, town.kind)?.tiers || []) if (t.tier <= town.tier) out.push(...(t.services || []));
   return out;
 }
-const dayOf = (data, now) => Math.floor(now / (tune(data, 'town.dayMinutes') * 60000));
+export const dayOf = (data, now) => Math.floor(now / (tune(data, 'town.dayMinutes') * 60000));
 const weekOf = (data, now) => Math.floor(dayOf(data, now) / Math.max(1, Math.floor(tune(data, 'town.weekDays'))));
 
 /** The discount off buy prices at a service: the tier's, + the weekly ask's bonus week, + the exchange's. */

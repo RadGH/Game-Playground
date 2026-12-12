@@ -42,11 +42,15 @@
 //   die          {}                                   knocked out (the death setting decides what drops)
 //   returnHome   {}  · cancelReturn {}                Return to bed / base
 //   grant        { item, n }                          debug only (a world made with debug: true)
+//   debugEnd     {}                                   debug only: the world plays by the normal rules from now on (H11 browser check)
 //   H8 vehicles (vehicles.js): vehicleBuy · vehicleBuild · vehicleEnter · vehicleExit · vehicleMove · vehicleHit · repairStart ·
 //   repairStop · vehicleRefuel · vehicleModule · vehicleModuleOff · vehicleName · vehiclePaint · vehicleYard · vehicleRecall ·
 //   vehicleRecover · grantCredits · grantVehicle (debug)
 //   H10 towns (towns.js): townDeliver { town, from } · townBuy { town, service, item, n } · townSell { town, service, item, n } ·
 //   grantTown { town, tier } (debug)
+//   H11 levels (levels.js): learnBlueprint { node } · respec { town, service } (at the survey office) · grantXp { n } (debug).
+//   XP is given after every command for what its events report (levels.js awardXp: gathering, hand-ins, crafting,
+//   machines, building past your high-water mark, vehicles built, towns' tier-ups); levelUp events follow.
 import { newWorld as makeWorld, newPlayer } from './world.js';
 import { REASON_TEXT } from './text.js';
 import { itemOf, beltSlotOf } from './items.js';
@@ -60,6 +64,7 @@ import { layRoad, removeRoad, upgradeRoad } from './roads.js';
 import { advanceYards, startCraft, stopCraft, advanceCraft } from './yard.js';
 import { vehicleHandlers, advanceVehicles } from './vehicles.js';
 import { townHandlers, advanceTowns, ensureTowns } from './towns.js';
+import { levelHandlers, awardXp, ensureLevels } from './levels.js';
 
 const BELT = ['axe', 'pick', 'scanner', 'builder', 'repair'];
 const ALWAYS = new Set(['join', 'tick']);           // commands that work without a living player
@@ -217,6 +222,12 @@ export function createSim(data, { ground = null } = {}) {
     returnHome: (state, cmd, p, now) => startReturn(state, data, p, now),
     cancelReturn: (state, cmd, p) => cancelReturn(state, data, p, 'cancelled'),
 
+    /** Debug worlds only: the normal rules from now on (tier locks, blueprints) — a browser check grants first, then plays. */
+    debugEnd(state) {
+      if (!state.debug) return { refused: 'notAllowed' };
+      state.debug = false;
+      return { events: [{ type: 'debugEnded' }] };
+    },
     grant(state, cmd, p) {
       if (!state.debug) return { refused: 'notAllowed' };
       if (!itemOf(data, cmd.item)) return { refused: 'badItem' };
@@ -235,16 +246,23 @@ export function createSim(data, { ground = null } = {}) {
   for (const [k, f] of Object.entries(vehicleHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now, ground);
   // H10: the towns (towns.js)
   for (const [k, f] of Object.entries(townHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
+  // H11: levels and blueprints (levels.js)
+  for (const [k, f] of Object.entries(levelHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
 
   /** Move the world's clock to `now` and run everything that was waiting for it. */
   function advance(state, now) {
     if (typeof now === 'number' && Number.isFinite(now) && now > state.clock.now) state.clock.now = now;
     const t = state.clock.now;
     ensureTowns(state, data);
-    return [...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t), ...advanceVehicles(state, data, t), ...advanceTowns(state, data, t)];
+    return [...ensureLevels(state, data), ...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t), ...advanceVehicles(state, data, t), ...advanceTowns(state, data, t)];
   }
 
   function applyInPlace(state, command) {
+    const out = run(state, command);
+    out.events.push(...awardXp(state, data, out.events));     // H11: XP for everything that happened (levels.js)
+    return out;
+  }
+  function run(state, command) {
     const cmd = command && typeof command === 'object' ? command : {};
     const events = advance(state, cmd.now);
     const now = state.clock.now;

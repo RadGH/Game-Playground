@@ -21,7 +21,7 @@ export const SAVE_FORMAT = 'farhaul-save';
 export const SAVE_VERSION = 1;
 
 export const SAVED_KEYS = ['world', 'online', 'debug', 'clock', 'rng', 'nextId', 'players', 'trees', 'felled', 'piles', 'drops', 'sacks', 'containers', 'bases', 'fixtures', 'towns', 'edits', 'vehicles'];
-export const PLAYER_KEYS = ['id', 'name', 'at', 'health', 'bag', 'belt', 'held', 'outfit', 'weapons', 'chips', 'level', 'xp', 'points', 'blueprints', 'pins', 'bed', 'dead', 'respawnAt', 'returning', 'homeReadyAt', 'nextSwingAt', 'crafting', 'credits', 'repairing'];
+export const PLAYER_KEYS = ['id', 'name', 'at', 'health', 'bag', 'belt', 'held', 'outfit', 'weapons', 'chips', 'level', 'xp', 'points', 'blueprints', 'best', 'respecDay', 'pins', 'bed', 'dead', 'respawnAt', 'returning', 'homeReadyAt', 'nextSwingAt', 'crafting', 'credits', 'repairing'];
 
 export const MIGRATIONS = {};
 
@@ -63,6 +63,8 @@ export function fromSave(data, save) {
     const player = {};
     for (const k of PLAYER_KEYS) player[k] = k in p ? p[k] : base[k];
     player.belt = { ...base.belt, ...player.belt };
+    // H11: a player saved before levels has no high-water mark: null = back pay on the first tick (levels.js ensureLevels)
+    if (!('best' in p)) player.best = null;
     // a bag never shrinks on load (nothing is lost); it grows when the bag size was tuned up
     if (player.bag.length < slots) player.bag = [...player.bag, ...newSlots(slots - player.bag.length)];
     state.players[id] = player;

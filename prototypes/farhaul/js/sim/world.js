@@ -66,6 +66,8 @@ export function newPlayer(data, id, name, at = [0, 0, 0]) {
     xp: 0,
     points: 0,
     blueprints: [],
+    best: { pieces: 0, things: 0, road: 0 },   // H11: the most you ever had standing (building XP pays past it)
+    respecDay: -1,                               // H11: the game day of the last free change of blueprints
     pins: [],
     bed: null,
     dead: false,

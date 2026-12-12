@@ -41,6 +41,16 @@ export function busyWorld() {
   run.state.towns.landing.given = { log: 12 };
   // H5: a road (the foundation above laid a pad: both are state.edits)
   run.do('road', { surface: 'dirt', pts: [20, 30, 1, 40, 30, 1, 60, 30, 1] });
+  // H8: a jeep with cargo, a module, a dent and a repair under way; credits spent
+  run.do('grantCredits', { n: 40 });
+  run.do('move', { at: [9, 1, 11] });
+  const jeep = run.do('grantVehicle', { kind: 'jeep', at: [10, 1, 12], yaw: 0.5 }).find(e => e.type === 'vehicleAdded').vehicle;
+  run.do('grant', { item: 'iron_bar', n: 20 }); run.do('grant', { item: 'gear_set', n: 4 });
+  run.do('vehicleModule', { vehicle: jeep, module: 'tunedEngine', tier: 1 });
+  run.do('bagQuickMove', { from: { c: 'bag', i: run.state.players.p1.bag.findIndex(x => x?.item === 'plank') }, to: jeep });
+  run.do('vehicleHit', { vehicle: jeep, amount: 90 });
+  run.do('vehicleName', { vehicle: jeep, name: 'Old Dusty' });
+  run.do('repairStart', { vehicle: jeep });
   run.do('returnHome');                                                 // and one in progress again
   const p = run.state.players.p1;
   p.chips.push('backpack_frame'); p.level = 4; p.xp = 350; p.points = 3; p.blueprints.push('bicycle'); p.pins.push({ at: [100, 0, 100], shape: 'star', color: 2, label: 'Iron' });

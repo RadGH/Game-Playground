@@ -19,6 +19,9 @@ export const FIXTURES = Object.freeze({
   kiln: { label: 'Charcoal kiln', w: 2.0, d: 2.0, h: 3.0 },
   smelter: { label: 'Smelter', w: 2.2, d: 2.5, h: 3.6 },
   board: { label: 'Town board', w: 2.8, d: 0.5, h: 2.42 },
+  // H8 (Farhaul): a vehicle pad — a low concrete slab a truck fits on (7.4 m), edge bands, a lane line, corner lights;
+  // flat enough to walk and drive over (the game levels the ground under it)
+  vehicle_pad: { label: 'Vehicle pad', w: 5.2, d: 9.2, h: 0.1 },
 });
 
 const L = (cell, tint = null) => ({ cell: CELLS[cell], tint });
@@ -93,6 +96,15 @@ const BUILD = {
     M.box([-0.15, 0.7, -1.22, 0.15, 0.84, -0.83], T.iron);                                   // the spout
     M.box([-0.5, 0.29, -1.4, 0.5, 0.4, -0.95], T.trim);                                      // the bar tray
     M.box([-0.875, 1.5, -0.6, -0.835, 1.56, 0.6], T.strip);                                  // side light
+  },
+  vehicle_pad(M) {
+    M.box([-2.6, 0, -4.6, 2.6, 0.07, 4.6], T.concrete);                                     // the slab
+    for (const x of [-2.42, 2.42]) M.box([x - 0.14, 0.05, -4.45, x + 0.14, 0.085, 4.45], T.trim);   // edge bands (sunk into it)
+    for (const z of [-4.42, 4.42]) M.box([-2.2, 0.05, z - 0.1, 2.2, 0.08, z + 0.1], T.panelDark);    // end bands
+    for (let k = 0; k < 6; k++) M.box([-0.07, 0.05, -3.6 + k * 1.44, 0.07, 0.078, -3.0 + k * 1.44], T.panel);   // the lane line, dashed
+    for (const x of [-2.42, 2.42]) for (const z of [-4.25, 4.25]) M.box([x - 0.1, 0.06, z - 0.3, x + 0.1, 0.1, z + 0.3], T.strip);   // corner lights
+    for (const z of [-1.2, 1.2]) M.box([-1.6, 0.05, z - 0.04, -1.0, 0.076, z + 0.04], T.iron);    // tie-down rails
+    for (const z of [-1.2, 1.2]) M.box([1.0, 0.05, z - 0.04, 1.6, 0.076, z + 0.04], T.iron);
   },
   board(M) {
     for (const x of [-1.2, 1.2]) M.box([x - 0.08, 0, -0.08, x + 0.08, 2.36, 0.08], T.trim);   // posts

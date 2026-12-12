@@ -4,8 +4,9 @@
 //
 // Page → worker                                       Worker → page
 //   { op: 'new', opts, tuning }                         { op: 'ready', view, felled }          a fresh world
-//   { op: 'load', text, landing, tuning }               { op: 'ready', view, felled }          an exported / stored save (landing:
-//                                                       this realm's start spot, for a save made on another size)
+//   { op: 'load', text, landing, garage, tuning }       { op: 'ready', view, felled }          an exported / stored save (landing:
+//                                                       this realm's start spot, for a save made on another size;
+//                                                       garage: the Landing's garage pad, H8, for a save made before it)
 //                                                       { op: 'error', code, message }         a save that would not load
 //   { op: 'cmd', cmd }                                  { op: 'events', events, view }
 //   { op: 'tune', key, value }                          (nothing: the next command reads it)
@@ -14,7 +15,9 @@
 // `view` is what the page draws from: this player, the goods on the ground, the rock piles touched so far, the sacks,
 // the clock and the world settings; the bases and the edits (roads, pads: H5) only when they changed (js/simlink.js keeps the last), the placed things,
 // storage and the towns (H3). Small (a bag of 20 slots and a few drops), so it goes with every reply.
-import { createSim } from './sim/sim.js';
+// (the rules core is imported when the first message comes: since H8 its graph has a top-level await — Drive Kit's
+// fleet.js reads modules.json — and a module worker whose evaluation awaits sets onmessage too late: the page's first
+// message was lost now and then and the loading screen hung)
 import { exportSave, importSave, SaveError } from './sim/save.js';
 import { REALM_SIZE, moveToRealm } from './sim/world.js';
 
@@ -24,10 +27,11 @@ let sim = null, state = null, data = null;
 async function loadData(tuning) {
   if (data) { if (tuning) data.tuning = { ...tuning }; return data; }
   const get = u => fetch(new URL(u, import.meta.url)).then(r => r.json());
-  const [items, recipes, towns, pieces] = await Promise.all([get('../data/items.json'), get('../data/recipes.json'), get('../data/towns.json'), get('../../../buildkit/data/pieces.json')]);
+  const [items, recipes, towns, pieces, vehicles, presets] = await Promise.all([get('../data/items.json'), get('../data/recipes.json'), get('../data/towns.json'), get('../../../buildkit/data/pieces.json'), get('../data/vehicles.json'), get('../../../drivekit/data/vehicles.json')]);
   // the live tuning values from the page (shared/tune.js: { key: value }); the file itself when none were sent
   const tun = tuning || await (await fetch(new URL('../data/tuning.json', import.meta.url))).json();
-  data = { items, tuning: { ...tun }, recipes, towns, pieces };
+  data = { items, tuning: { ...tun }, recipes, towns, pieces, vehicles, presets };
+  const { createSim } = await import('./sim/sim.js');
   sim = createSim(data);
   return data;
 }
@@ -47,6 +51,8 @@ function view() {
     edits,
     fixtures: structuredClone(state.fixtures),
     containers: structuredClone(state.containers),
+    vehicles: structuredClone(state.vehicles || {}),
+    debug: !!state.debug,
     towns: structuredClone(state.towns),
     me: structuredClone(p),
     drops: structuredClone(state.drops),
@@ -83,6 +89,8 @@ self.onmessage = async ev => {
       }
       // H0: a world saved on H1's 32 km realm wakes at this realm's Landing (nothing carried or stored is lost)
       if (m.landing) moveToRealm(state, { size: REALM_SIZE, landing: m.landing });
+      // H8: a save from before the garage pad gets this realm's
+      if (m.garage && !state.world.garage) state.world.garage = { at: [...m.garage.at], yaw: m.garage.yaw || 0 };
       if (!state.players[ME]) sim.applyInPlace(state, { type: 'join', player: ME, now: state.clock.now });
       self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
     } else if (m.op === 'cmd') {

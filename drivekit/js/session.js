@@ -11,6 +11,10 @@
 //   S.onAction(name) — keys / buttons from the host while walking ('enter') · S.dispose()
 //   H6: the dash shows health (a bar with numbers), the ground under the wheels and its grip; Recover (G) lifts the
 //   vehicle to the nearest road within 400 m, else its last safe spot (drive.recover); a wrecked vehicle says so
+//   H8 (a game's hooks, Farhaul): S.spawn(…, { shell, marks }) draws a Vehicle Kit shell with module marks;
+//   governor(veh, input) → input   the host changes the driver's input every frame (a top-speed cap, no fuel);
+//   actions(name, veh) → true      the host takes an action first ('recover' with its own rules, 'tuning' off);
+//   hide: ['tuning', …]            dash / touch buttons the host doesn't offer; S.enter / exit as before
 import { createVehicleView } from './view.js';
 import { createDriveInput } from './input.js';
 import { createDriveCamera } from './camera.js';
@@ -24,7 +28,7 @@ const GEAR = g => (g < 0 ? 'R' : g === 0 ? 'N' : String(g));
 const GROUND = { paved: 'Paved road', gravel: 'Gravel', dirt: 'Dirt', grass: 'Grass', mud: 'Mud', sand: 'Sand', rock: 'Rock', snow: 'Snow', pad: 'Pad', worked: 'Bare earth' };
 import { gripOf } from './fleet.js';
 
-export function createDriveSession({ THREE, scene, camera, renderer = null, drive, ground, hud, touchHost = null, walker, getHero = async () => null, quality = 'medium', lag = null, shadows = false, onSeated = () => {} }) {
+export function createDriveSession({ THREE, scene, camera, renderer = null, drive, ground, hud, touchHost = null, walker, getHero = async () => null, quality = 'medium', lag = null, shadows = false, onSeated = () => {}, governor = null, actions = null, hide = [] }) {
   const views = new Map();
   const passengers = new Map();      // vehicle → [{ rider, seat }]
   let seated = null, seat = -1, hero = null, heroPin = null, near = null, msgT = 0, statT = 0, warmed = false, lastSwitch = -1e9;
@@ -45,7 +49,8 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
     </div>
     <div class="dk-msg" data-msg hidden></div>`;
   const $ = s => hud.querySelector(s);
-  const din = createDriveInput({ touchHost, onAction: a => api.onAction(a) });
+  for (const a of hide) { const b = hud.querySelector(`.dk-btns [data-a="${a}"]`); if (b) b.remove(); }
+  const din = createDriveInput({ touchHost, onAction: a => api.onAction(a), hide });
   const panel = createTuningPanel({ host: document.body, drive, getVehicle: () => seated || near || drive.vehicles[0] || null });
   hud.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (b) { api.onAction(b.dataset.a); b.blur(); return; }
@@ -71,9 +76,9 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
   const api = {
     get seated() { return seated; }, get seat() { return seat; }, get near() { return near; },
     cam, panel, input: din, views, passengers, say,
-    spawn(model, at, yaw = 0, { paint = null, trim = null } = {}) {
-      const veh = drive.addVehicle(model, null, { at, yaw });
-      views.set(veh, createVehicleView({ THREE, veh, scene, paint, trim, shadows }));
+    spawn(model, at, yaw = 0, { paint = null, trim = null, shell = null, marks = null } = {}) {
+      const veh = drive.addVehicle(model, null, { at, yaw, shell });
+      views.set(veh, createVehicleView({ THREE, veh, scene, paint, trim, shadows, marks }));
       lag?.note?.('drive: ' + model + ' spawned');
       return veh;
     },
@@ -143,6 +148,7 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
     onAction(a) {
       // one key press reaches the drive keys and the host's walking keys: the second one (same moment) is not a new press
       if ((a === 'enter' || a === 'exit') && performance.now() - lastSwitch < 300) return;
+      if (actions && actions(a, seated) === true) return;          // H8: the host's own rules first
       if (a === 'enter') { if (seated) api.exit(); else if (near) api.enter(); return; }
       if (!seated) { if (a === 'tuning') panel.toggle(); return; }
       if (a === 'exit') api.exit();
@@ -165,7 +171,7 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
     },
     update(dt, { look = [0, 0], zoom = 0 } = {}) {
       const d = din.read(dt);
-      if (seated && seat === 0) seated.drive({ throttle: d.throttle, steer: d.steer, brake: 0, handbrake: d.handbrake });
+      if (seated && seat === 0) { const g = governor ? governor(seated, d) : d; seated.drive({ throttle: g.throttle, steer: g.steer, brake: 0, handbrake: g.handbrake }); }
       drive.step(dt);
       for (const [, v] of views) v.update();
       // riders: the passengers and you, pinned to the seats at the drawn pose

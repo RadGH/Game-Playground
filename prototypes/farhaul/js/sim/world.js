@@ -27,6 +27,8 @@
 //   fixtures    { [id]: { id, kind, owner, at, yaw, placedAt, machine? } } — workbenches, crates, beds, yard machines
 //   edits       { [id]: road | pad } — H5: roads laid (surface, profile, paid) and the pads under foundations; the
 //               page lays them into Realm Kit's realm.edits (js/sim/roads.js editList)
+//   vehicles    { [id]: vehicle } — H8: bought, built or granted vehicles (js/sim/vehicles.js; each also owns
+//               state.containers[id], its cargo); world.garage = { at, yaw } the Landing's garage pad (the page's realm)
 //   towns       { [id]: { tier, given } } — the Landing's tier and what was delivered toward the next (delivering: H10)
 import { newSlots } from './bag.js';
 import { tune } from './tuning.js';
@@ -64,6 +66,8 @@ export function newPlayer(data, id, name, at = [0, 0, 0]) {
     homeReadyAt: 0,
     nextSwingAt: 0,
     crafting: null,
+    credits: Math.floor(tune(data, 'player.startCredits')),
+    repairing: null,
   };
 }
 
@@ -80,6 +84,7 @@ export function newWorld(data, opts = {}) {
       landing,
       createdAt: opts.createdAt ?? null,
       realmSize: typeof opts.realmSize === 'number' ? opts.realmSize : null,
+      garage: opts.garage && Array.isArray(opts.garage.at) ? { at: [...opts.garage.at], yaw: opts.garage.yaw || 0 } : null,
     },
     online: opts.online === true,
     debug: opts.debug === true,
@@ -96,6 +101,7 @@ export function newWorld(data, opts = {}) {
     bases: {},
     fixtures: {},
     edits: {},
+    vehicles: {},
     towns: { landing: { tier: 1, given: {} } },
   };
   state.players[playerId] = newPlayer(data, playerId, opts.playerName, landing);
@@ -119,6 +125,7 @@ export function moveToRealm(state, { size, landing }) {
   for (const d of state.drops || []) d.at = near(k++);
   for (const s of state.sacks || []) s.at = near(k++);
   for (const c of Object.values(state.containers || {})) c.at = near(k++);
+  for (const v of Object.values(state.vehicles || {})) { v.at = state.containers[v.id] ? [...state.containers[v.id].at] : near(k++); v.recall = null; v.driver = null; v.safe = null; }
   state.bases = {}; state.fixtures = {}; state.edits = {};
   state.trees = {}; state.felled = []; state.piles = {};
   return true;

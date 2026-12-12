@@ -1,0 +1,271 @@
+{
+ "tag": "desktop",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "a new world: 250 credits, the Landing's garage pad beside the start spot",
+   "ok": true,
+   "detail": "{\"G\":{\"id\":\"garage\",\"kind\":\"vehicle_pad\",\"static\":true,\"at\":[3943.05,422.31,4410.91],\"yaw\":-0.9911},\"L\":[3976.99,422.78,4376.97]}"
+  },
+  {
+   "name": "the prompt beside the garage pad names it",
+   "ok": true,
+   "detail": "The Landing — garage pad"
+  },
+  {
+   "name": "the garage lists the four with prices; the jeep says which tier sells it... (debug world: open)",
+   "ok": true,
+   "detail": "Bicycle A trail bike: pedal power, no fuel, four slots of cargo. 28 km/h · 1 seat · 4 cargo slots · health 80 · no fuel · 1 module slot Buy: 150 credits | Motorbike Two seats, quick on trails, six slots of cargo. 85 km/h · 2 seats · 6 cargo slots · health 200 · 3 fuel cans, 10 min a can · 2 module slots Buy: 900 credits You have 250 credits | Jeep Four seats, goes almost anywhere, twelve slots of cargo. 100 km/h · 4 seats · 12 cargo slots · health 450 · 5 fuel cans, 6 min a can · 3 module slots Buy: 3,000 credits You have 250 credits | Hauler Truck The hauler: thirty slots of cargo, slow uphill when full. 80 km/h · 2 seats · 30 cargo slots · health 900 · 8 fuel cans, 4 min a can · 4 module slots Buy: 8,000 credits You have 250 credits"
+  },
+  {
+   "name": "bought: a bicycle on the garage pad, 150 credits paid",
+   "ok": true,
+   "detail": "{\"bought\":{\"id\":\"v1\",\"kind\":\"bicycle\",\"name\":\"Bicycle\",\"at\":[3943.05,422.31,4410.91],\"yaw\":-0.9911,\"health\":80,\"wrecked\":false,\"fuel\":0,\"modules\":[],\"paint\":\"teal\",\"driver\":null,\"recall\":false,\"cargo\":0},\"credits\":100}"
+  },
+  {
+   "name": "Drive Kit loaded with the first vehicle (its frontier shell drawn)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "open flat ground for a pad near the Landing",
+   "ok": true,
+   "detail": "{\"x\":3933.0971706122614,\"z\":4386.890399937164,\"y\":422.39040416285206,\"yaw\":0}"
+  },
+  {
+   "name": "a vehicle pad placed (it levels its ground)",
+   "ok": true,
+   "detail": "\"\""
+  },
+  {
+   "name": "a smelter placed (the crash wall)",
+   "ok": true,
+   "detail": "\"\""
+  },
+  {
+   "name": "the pad lists the bicycle's parts with counts (bag + yard)",
+   "ok": true,
+   "detail": "Bicycle A trail bike: pedal power, no fuel, four slots of cargo. 28 km/h · 1 seat · 4 cargo slots · health 80 · no fuel · 1 module slot Build: 30 s 12 / 12 Planks · 8 / 8 Fittings · 4 / 4 Hides"
+  },
+  {
+   "name": "the build started: 30 s",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the hide came from the crate in the yard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after 30 s a bicycle stands on the pad",
+   "ok": true,
+   "detail": "{\"id\":\"v6\",\"kind\":\"bicycle\",\"name\":\"Bicycle\",\"at\":[3933.1,422.39,4386.89],\"yaw\":0,\"health\":80,\"wrecked\":false,\"fuel\":0,\"modules\":[],\"paint\":\"teal\",\"driver\":null,\"recall\":false,\"cargo\":0}"
+  },
+  {
+   "name": "beside it the prompt says Get in, with health",
+   "ok": true,
+   "detail": "{\"b\":\"Bicycle\",\"s\":\"Health 80 / 80 · Pedal power\",\"v\":\"FGet in\"}"
+  },
+  {
+   "name": "in the saddle (Drive Kit's dash, the game's row)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "it rides: 7 s of W",
+   "ok": true,
+   "detail": "{\"kmh\":24.2,\"metres\":27}"
+  },
+  {
+   "name": "the sim follows the ride (where it is)",
+   "ok": true,
+   "detail": "[3932.93,421.08,4417.28]"
+  },
+  {
+   "name": "the bicycle crashes into the smelter (Drive Kit sees it, the sim takes the damage)",
+   "ok": true,
+   "detail": "{\"crashes\":[{\"kmh\":42.76411766923846,\"damage\":4.218977946444134}],\"health\":75.8}"
+  },
+  {
+   "name": "got off",
+   "ok": true,
+   "detail": "{\"kmh\":0}"
+  },
+  {
+   "name": "the prompt says what a repair costs",
+   "ok": true,
+   "detail": "Health 76 / 80 · Pedal power · Hold R: +25 % for 2 Planks"
+  },
+  {
+   "name": "held 3 s: +25 % (to full), 2 planks paid",
+   "ok": true,
+   "detail": "{\"before\":75.8,\"after\":80,\"planks\":2}"
+  },
+  {
+   "name": "the jeep into the smelter at ~70 km/h: real damage ((km/h − 25) × mass ÷ 400)",
+   "ok": true,
+   "detail": "{\"crashes\":[{\"kmh\":65,\"damage\":126}],\"health\":324.1}"
+  },
+  {
+   "name": "wrecked at 0: the dash says so",
+   "ok": true,
+   "detail": "{\"seated\":\"v7\",\"dashH\":\"Wrecked: it will not drive until repaired\"}"
+  },
+  {
+   "name": "a wreck does not drive",
+   "ok": true,
+   "detail": "0.02"
+  },
+  {
+   "name": "got out of the wreck",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "one repair: 25 %, no longer wrecked",
+   "ok": true,
+   "detail": "{\"h\":112.5,\"w\":false}"
+  },
+  {
+   "name": "repaired, it drives again (reverse out)",
+   "ok": true,
+   "detail": "28.0"
+  },
+  {
+   "name": "driving burns fuel",
+   "ok": true,
+   "detail": "4.99384 → 4.98853"
+  },
+  {
+   "name": "cargo: a tap sends a stack across",
+   "ok": true,
+   "detail": "plank:33"
+  },
+  {
+   "name": "cargo: a drag puts a stack in that slot",
+   "ok": true,
+   "detail": "{\"item\":\"iron_bar\",\"n\":50}"
+  },
+  {
+   "name": "the module card: before → after numbers (governed top speed, fuel, Drive Kit's pull)",
+   "ok": true,
+   "detail": "Tuned engine More top speed I II III Top speed 100 → 108 km/h (+8 %) A can lasts 6 → 5.45 min at cruise (-9 %) Fit I: 8 Iron Bars + 4 Gear Sets"
+  },
+  {
+   "name": "fitted: the mark shows on the jeep (engine), the governor rises to 108",
+   "ok": true,
+   "detail": "{\"marks\":[\"engine\"],\"modules\":[{\"id\":\"tunedEngine\",\"tier\":1}]}"
+  },
+  {
+   "name": "Refuel says what it takes, and why not (nearly full: a can would spill)",
+   "ok": true,
+   "detail": "{\"disabled\":true,\"why\":\"Refuel You have 10 Fuel Cans (bag + cargo) The tank is full.\"}"
+  },
+  {
+   "name": "renamed and painted (Vehicle Kit swatch)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Recover (G): lifted out of the pit to the road or its last safe spot; 60 s cooldown",
+   "ok": true,
+   "detail": "{\"pitDepth\":11.3,\"moved\":56,\"readyIn\":58}"
+  },
+  {
+   "name": "pressed again: \"Recover is ready in N s\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recalled: on its way (gone from the world for now)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after 20 s it is on your vehicle pad (or the garage pad)",
+   "ok": true,
+   "detail": "{\"at\":[3933.1,422.39,4386.89],\"paid\":0}"
+  },
+  {
+   "name": "the map lists your vehicles with health and fuel",
+   "ok": true,
+   "detail": "Bicycle 100 % health · 42 m away Mark route Open | Bicycle 100 % health · 35 m away Mark route Open | Dust Runner 25 % health · fuel 5 cans · 19 m away Mark route Open | Motorbike 100 % health · fuel 3 cans · 20 m away Mark route Open | Hauler Truck 100 % health · fuel 8 cans · 17 m away Mark route Open"
+  },
+  {
+   "name": "Mark route marks one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Save → reload → Continue: every vehicle back (name, paint, health, fuel, modules, cargo)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "… each where it was left (within 3 m: set down clear of the others)",
+   "ok": true,
+   "detail": "2.50"
+  },
+  {
+   "name": "and in the world again (Drive Kit)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "numbers": {
+  "ride": {
+   "kmh": 24.2,
+   "metres": 27
+  },
+  "bikeCrash": {
+   "crashes": [
+    {
+     "kmh": 42.76411766923846,
+     "damage": 4.218977946444134
+    }
+   ],
+   "health": 75.8
+  },
+  "repair": {
+   "before": 75.8,
+   "after": 80,
+   "planks": 2
+  },
+  "jeepCrash": {
+   "crashes": [
+    {
+     "kmh": 65,
+     "damage": 126
+    }
+   ],
+   "health": 324.1
+  },
+  "screen": {
+   "title": "Jeep",
+   "slots": 32,
+   "seated": null,
+   "cur": "v7"
+  },
+  "tilt": 6,
+  "recover": {
+   "pitDepth": 11.3,
+   "moved": 56,
+   "readyIn": 58
+  },
+  "recall": {
+   "paid": 0
+  }
+ },
+ "errors": []
+}

@@ -15,6 +15,9 @@
 // roads by tier, the land's layer), Recover finds the nearest road (realmRoads) and the last-safe-spot rule's "way out"
 // is a road or trail within 150 m (realmReachable); `statics` (Build Kit bases: base.driveStatics) pass through.
 //   rd.getIn() · rd.onKey(code) → true when Drive Kit used the key · rd.update(dt, inp) · rd.seated · rd.session
+// H8 (a game, Farhaul): spawnBar: false (no Bicycle / Jeep / … bar: the game owns its vehicles), governor, actions, hide
+// (createDriveSession's hooks), rd.place(model, [x, z], yaw, { shell, paint, marks }) a vehicle at a spot of the game's
+// choosing (its footprint kept clear: drive.recover's placement)
 import { createDrive } from './drive.js';
 import { createDriveSession } from './session.js';
 import { joltLoadMs } from './jolt.js';
@@ -34,7 +37,7 @@ export function rockHump(list, x, z) {
   return h;
 }
 
-export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, boxes = null, statics = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
+export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, boxes = null, statics = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {}, spawnBar = true, governor = null, actions = null, hide = [] }) {
   if (!document.querySelector('link[data-drivekit]')) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/drivekit.css', import.meta.url).href; l.dataset.drivekit = '1';
     document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; });
@@ -81,14 +84,15 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
       get pos() { return [W.x, W.y, W.z]; },
       place(at, dir) { W.x = at[0]; W.y = at[1]; W.z = at[2]; W.vx = W.vz = W.vy = 0; W.grounded = true; W.air = false; W.yaw = W.camYaw = Math.atan2(-dir[0], -dir[1]); },
     },
-    getHero,
-    onSeated: (on, veh) => { input.touch.show(!on && coarse); bar.hidden = on; onSeated(on, veh); },
+    getHero, governor, actions, hide,
+    onSeated: (on, veh, seat) => { input.touch.show(!on && coarse); bar.hidden = on || !spawnBar; onSeated(on, veh, seat); },
   });
   // the spawn bar: add a jeep or a rover in front of you
   const bar = document.createElement('div');
   bar.className = 'dk-spawn';
   bar.innerHTML = '<span>Drive</span><button type="button" data-spawn="bicycle">Bicycle</button><button type="button" data-spawn="motorbike">Motorbike</button><button type="button" data-spawn="jeep">Jeep</button><button type="button" data-spawn="rover">Rover</button><button type="button" data-spawn="boxtruck">Truck</button><button type="button" data-tune><kbd>T</kbd>Tuning</button>';
   hudHost.append(bar);
+  bar.hidden = !spawnBar;
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; b.blur();
     if (b.dataset.spawn) api.spawn(b.dataset.spawn); else if (b.dataset.tune != null) S.panel.toggle();
@@ -132,6 +136,14 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
       const m = S.views.get(veh).model;
       if (renderer.compileAsync) { m.visible = false; await renderer.compileAsync(m, camera, scene).catch(() => {}); m.visible = true; }
       lag?.note?.(`drive: ${model} at ${Math.round(at.x)}, ${Math.round(at.z)} (${at.r.toFixed(1)} m rise across it)`);
+      return veh;
+    },
+    /** H8: a vehicle of the game's at a spot (x, z) facing yaw, set down clear of trunks, rocks, walls and other vehicles. */
+    async place(model, at, yaw = 0, { shell = null, paint = null, marks = null } = {}) {
+      const veh = S.spawn(model, at, yaw, { shell, paint, marks });
+      if (drive.footClear(at[0], at[1], yaw, veh)) drive.recover(veh, { x: at[0], z: at[1], yaw, kind: 'placed' });
+      const m = S.views.get(veh).model;
+      if (renderer.compileAsync) { m.visible = false; await renderer.compileAsync(m, camera, scene).catch(() => {}); m.visible = true; }
       return veh;
     },
     /** Get into the nearest vehicle (up to 60 m away: the walker steps to its door; tests and the Get in button). */

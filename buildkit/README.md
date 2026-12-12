@@ -84,7 +84,10 @@ light strips, a warm glow where a fire burns). `fixtureShape(kind)` → `{ mesh,
 collider); `FIXTURES` lists each with its size (w along x, d along z, h; front toward −z, standing on y = 0). Drawing:
 `createFixtureView({ THREE, scene, look }).set([{ kind, at, yaw }])` (one InstancedMesh per kind, the pieces'
 material), `ghost.showFixture(kind, at, yaw, ok)`, `look.geometry(kind, 'fixture')`. Where they may stand (on the
-ground or a floor, clear of walls) is the game's rule (Farhaul's sim). Tabard's mesh rules: 0 faults on all 7.
+ground or a floor, clear of walls) is the game's rule (Farhaul's sim). Tabard's mesh rules: 0 faults on all 8.
+**H8 (2026-12-12, Farhaul):** `vehicle_pad` — a 5.2 × 9.2 m concrete slab 0.1 m high (a 7.4 m truck fits), edge and end
+bands, a dashed lane line, tie-down rails, corner lights; low enough to walk and drive over (Farhaul levels the ground
+under it with a Realm Kit pad and keeps its colliders out of Drive Kit's statics).
 
 ## Drawing (`js/draw.js`)
 
@@ -160,7 +163,7 @@ stock to spend (☰). The base is kept on this device per scene.
 | `js/shapes.js` | every piece × look: parts and colliders; `KINDS`, `CELLS` |
 | `js/base.js` | the grid, the rules, rows, instances, colliders, walker queries, Drive Kit statics |
 | `js/draw.js` | atlas material, instanced base view + far outline, ghost |
-| `js/fixtures.js` | placed things (workbench, crate, bed, sawmill, kiln, smelter, town board) |
+| `js/fixtures.js` | placed things (workbench, crate, bed, sawmill, kiln, smelter, town board, vehicle pad) |
 | `js/sample.js` | the 2,000-piece test base |
 | `js/page.js`, `index.html`, `css/buildkit.css` | the review page |
 | `tools/atlas.py`, `art/atlas.*` | the atlas |

@@ -3,6 +3,8 @@
 // put every good in / take all), a yard machine (its sign, rate, the batch under way, the storage it uses nearest
 // first and what each holds), a bed (sleep here: wake here), and the Landing's board (tier, the next tier's list with
 // counts). UI Kit windows; every change is a sim command; each window redraws from the view that comes back.
+// H8: the Landing's garage pad (buy a vehicle: price, the tier that sells it) and your vehicle pad (build one: the parts
+// from your bag and the storage within 12 m with counts, 30 s, the build under way).
 //
 //   const st = createStations(app)     st.open(thing)   (thing = a placed thing from the view, or the board static)
 //   st.refresh()                        after every sim reply (the open window redraws)
@@ -13,6 +15,7 @@ import { reasonText } from '../sim/text.js';
 import { machineRate, storagesNear, yardCount } from '../sim/yard.js';
 import { count } from '../sim/bag.js';
 import { itemIcon } from './icons.js';
+import { kindOf, vehicleStats } from '../sim/vehicles.js';
 
 const SIGN = {
   working: ['Working', 'good'],
@@ -144,9 +147,46 @@ export function createStations(app) {
         <p class="fa-dim">Handing goods in at the board comes in a coming update.</p>` : '<p>The Landing has grown as far as it can for now.</p>'}`;
   }
 
-  const KIND = { workbench: bench, crate, bed, board };
-  function render(body) { const f = thingOf(); if (!f) { body.innerHTML = '<p>That is not here any more.</p>'; return; } (KIND[f.kind] || machine)(body, f); }
-  const titleOf = f => (f.static ? 'The Landing — town board' : data.recipes.fixtures[f.kind]?.name || 'Placed thing');
+  // ------------------------------------------------------------------ H8: vehicles — numbers a row shows
+  const tierName = t => data.towns.towns.landing.tiers.find(x => x.tier === t)?.name;
+  const lockText = t => `Opens at the Landing’s tier ${fmt(t)}${tierName(t) ? ` (${esc(tierName(t))})` : ''}`;
+  const open = t => view()?.debug || (view()?.towns?.landing?.tier || 1) >= t;
+  function vehRow(k, K, right) {
+    const st = vehicleStats(data, { kind: k, modules: [] });
+    return `<div class="fa-recipe fa-v-row">
+      <div class="fa-recipe-t"><b>${esc(K.name)}</b><span>${esc(K.about)}</span>
+        <span class="fa-dim">${fmt(st.topSpeed)} km/h · ${fmt(K.seats)} ${K.seats === 1 ? 'seat' : 'seats'} · ${fmt(K.cargo)} cargo slots · health ${fmt(K.health)} · ${K.fuel ? `${fmt(K.fuel.cans)} fuel cans, ${fmt(K.fuel.minutes)} min a can` : 'no fuel'} · ${fmt(K.modules)} module ${K.modules === 1 ? 'slot' : 'slots'}</span></div>
+      <div class="fa-recipe-b">${right}</div></div>`;
+  }
+  // the Landing's garage pad: buy
+  function garage(body) {
+    const p = me(), rows = Object.entries(data.vehicles.kinds).map(([k, K]) => {
+      const ok = open(K.buy.tier), afford = (p.credits || 0) >= K.buy.credits;
+      return vehRow(k, K, `<button type="button" class="uk-btn uk-small ${ok && afford ? 'uk-primary' : ''}" data-buy="${k}" ${ok && afford ? '' : 'disabled'}>Buy: ${fmt(K.buy.credits)} credits</button>${!ok ? `<em class="fa-v-why">${lockText(K.buy.tier)}</em>` : !afford ? `<em class="fa-v-why">You have ${fmt(p.credits || 0)} credits</em>` : ''}`);
+    }).join('');
+    body.innerHTML = `<p class="fa-board-tier">You have ${fmt(p.credits || 0)} credits</p><p class="fa-dim">A vehicle you buy waits on this pad.</p><div class="fa-recipes">${rows}</div>`;
+    body.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', async () => { const ev = await send('vehicleBuy', { kind: b.dataset.buy }); if (ev.some(e => e.type === 'vehicleAdded')) toast(`Your ${kindOf(data, b.dataset.buy).name.toLowerCase()} is on the garage pad.`, 'info'); }));
+  }
+  // your vehicle pad: build
+  function vpad(body, f) {
+    const p = me(), stores = storages(f.at), now = link.clock.now(), job = f.job;
+    const hasOf = g => count(p.bag, g) + yardCount(stores, g);
+    const rows = Object.entries(data.vehicles.kinds).map(([k, K]) => {
+      const ok = open(K.build.tier), short = Object.entries(K.build.cost).filter(([g, n]) => hasOf(g) < n);
+      const can = ok && !short.length && !job;
+      const need = Object.entries(K.build.cost).map(([g, n]) => `<span class="${hasOf(g) < n ? 'short' : ''}">${fmt(Math.min(hasOf(g), n))} / ${fmt(n)} ${esc(displayName(data, g, n))}</span>`).join(' · ');
+      return vehRow(k, K, `<button type="button" class="uk-btn uk-small ${can ? 'uk-primary' : ''}" data-build="${k}" ${can ? '' : 'disabled'}>Build: ${fmt(app.tune('vehicle.buildSeconds'))} s</button><span class="fa-v-need">${need}</span>${!ok ? `<em class="fa-v-why">${lockText(K.build.tier)}</em>` : ''}`);
+    }).join('');
+    const bar = job ? Math.min(1, Math.max(0, (now - job.start) / Math.max(1, job.end - job.start))) : null;
+    body.innerHTML = `${job ? `<div class="fa-sign fa-good">Building a ${esc(kindOf(data, job.kind).name.toLowerCase())}: ${fmt(Math.max(0, Math.ceil((job.end - now) / 1000)))} s</div><i class="fa-bar"><i style="width:${Math.round(bar * 100)}%"></i></i>` : ''}
+      <p class="fa-dim">Parts come from your bag first, then from storage within ${fmt(app.tune('yard.radius'))} m (${fmt(stores.length)} here). Recalled vehicles come to this pad.</p>
+      <div class="fa-recipes">${rows}</div>`;
+    body.querySelectorAll('[data-build]').forEach(b => b.addEventListener('click', async () => { await link.send('move', { at: [app.world.ctl.walker.x, app.world.ctl.walker.y, app.world.ctl.walker.z] }); send('vehicleBuild', { pad: f.id, kind: b.dataset.build }); }));
+  }
+
+  const KIND = { workbench: bench, crate, bed, board, garage, vehicle_pad: vpad };
+  function render(body) { const f = thingOf(); if (!f) { body.innerHTML = '<p>That is not here any more.</p>'; return; } (f.id === 'garage' ? garage : KIND[f.kind] || machine)(body, f); }
+  const titleOf = f => (f.id === 'garage' ? 'The Landing — garage pad' : f.static ? 'The Landing — town board' : data.recipes.fixtures[f.kind]?.name || 'Placed thing');
 
   let tick = 0;
   return {
@@ -159,7 +199,7 @@ export function createStations(app) {
       });
       clearInterval(tick);
       // bars move while it is open (a batch or a recipe under way)
-      tick = setInterval(() => { if (win?.open) { const t = thingOf(); if (t?.machine?.job || me()?.crafting) win.render(); } }, 250);
+      tick = setInterval(() => { if (win?.open) { const t = thingOf(); if (t?.machine?.job || t?.job || me()?.crafting) win.render(); } }, 250);
     },
     refresh() { if (win?.open) win.render(); },
     get isOpen() { return !!win?.open; },

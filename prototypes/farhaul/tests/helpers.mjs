@@ -5,10 +5,11 @@ import { createSim } from '../js/sim/sim.js';
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 
 const pieces = JSON.parse(readFileSync(new URL('../../../buildkit/data/pieces.json', import.meta.url), 'utf8'));
+const presets = JSON.parse(readFileSync(new URL('../../../drivekit/data/vehicles.json', import.meta.url), 'utf8'));
 
-/** Fresh copies of the data files (items, tuning, recipes, towns) and the Build Kit's pieces (tests may turn knobs on their copy). */
+/** Fresh copies of the data files (items, tuning, recipes, towns, vehicles), the Build Kit's pieces and Drive Kit's presets (tests may turn knobs on their copy). */
 export function loadData() {
-  return { items: read('items.json'), tuning: read('tuning.json'), recipes: read('recipes.json'), towns: read('towns.json'), pieces: structuredClone(pieces) };
+  return { items: read('items.json'), tuning: read('tuning.json'), recipes: read('recipes.json'), towns: read('towns.json'), vehicles: read('vehicles.json'), pieces: structuredClone(pieces), presets: structuredClone(presets) };
 }
 
 /** The data with some tuning values changed: knob(data, { 'tree.hpPerLog': 5 }). */

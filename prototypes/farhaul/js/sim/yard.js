@@ -40,6 +40,7 @@ export function machineRate(data, kind) {
 export function storagesNear(state, data, at) {
   const R = tune(data, 'yard.radius');
   return Object.values(state.containers)
+    .filter(c => c.kind !== 'vehicle')                  // H8: a vehicle's cargo is not yard storage (its fill / empty buttons are)
     .map(c => ({ c, d: flatDist(c.at, at) }))
     .filter(o => o.d <= R + 1e-9 && Math.abs(o.c.at[1] - at[1]) < 8)
     .sort((a, b) => a.d - b.d || (a.c.id < b.c.id ? -1 : 1))

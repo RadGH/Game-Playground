@@ -1,0 +1,52 @@
+{
+  "_doc": "Farhaul's vehicles (docs/haulroad.md §5.5, §6; H8). kinds = the four (§6.1): preset = Drive Kit's preset (drivekit/data/vehicles.json: the Jolt physics), shell = the Vehicle Kit model drawn (H7's near-future shells), topSpeed = the game's governor in km/h (the design's flat top speed; a module that moves the physics' top speed moves it by the same share), cruise = the speed a can lasts fuel.minutes at, cargo = slots, seats (= the preset's), health, fuel = { cans in the tank, minutes a can lasts at cruise } (null: pedals), modules = slots, buy = { credits, tier: the Landing tier that sells it }, build = { cost (from the bag, then storage within 12 m of the pad), tier }, repair = what each +25 % costs (bag first, then the vehicle's cargo), recall = credits (free within vehicle.recallFreeRoad m of a road), halfLength = half its model's length in metres (reach is measured from its middle; a test checks it against the kit), paints = Vehicle Kit swatches of its shell (a test checks them against the kit). modules = the game side of each Drive Kit module (§6.3): costs per tier (I from the design; II and III are lead guesses: about 2× and 3× I), unlock = the Landing tier per tier (2 / 3 / 4), fits (kinds; omitted = all), tiers per kind (maxTier), what the game does with it (slots, fuelUse, tank, pulse, heal) and the Vehicle Kit mark it shows (H7 marks). Goods' weight in cargo: tuning cargo.kg.<kind>.",
+  "kinds": {
+    "bicycle": {
+      "halfLength": 0.89, "name": "Bicycle", "plural": "Bicycles", "about": "A trail bike: pedal power, no fuel, four slots of cargo.",
+      "preset": "bicycle", "shell": "bicycle_frontier", "topSpeed": 28, "cruise": 20, "cargo": 4, "seats": 1, "health": 80,
+      "fuel": null, "modules": 1,
+      "buy": { "credits": 150, "tier": 1 },
+      "build": { "cost": { "plank": 12, "fittings": 8, "hide": 4 }, "tier": 1 },
+      "repair": { "plank": 2 }, "recall": 5,
+      "paints": ["teal", "orange", "green", "red", "white", "copper"]
+    },
+    "motorbike": {
+      "halfLength": 1.1, "name": "Motorbike", "plural": "Motorbikes", "about": "Two seats, quick on trails, six slots of cargo.",
+      "preset": "motorbike", "shell": "motorbike", "topSpeed": 85, "cruise": 60, "cargo": 6, "seats": 2, "health": 200,
+      "fuel": { "cans": 3, "minutes": 10 }, "modules": 2,
+      "buy": { "credits": 900, "tier": 2 },
+      "build": { "cost": { "iron_bar": 20, "fittings": 12, "gear_set": 2, "hide": 6, "plank": 10 }, "tier": 2 },
+      "repair": { "iron_bar": 1, "plank": 2 }, "recall": 25,
+      "paints": ["orange", "teal", "red", "sand", "white", "slate_blue", "copper"]
+    },
+    "jeep": {
+      "halfLength": 1.98, "name": "Jeep", "plural": "Jeeps", "about": "Four seats, goes almost anywhere, twelve slots of cargo.",
+      "preset": "jeep", "shell": "jeep_frontier", "topSpeed": 100, "cruise": 70, "cargo": 12, "seats": 4, "health": 450,
+      "fuel": { "cans": 5, "minutes": 6 }, "modules": 3,
+      "buy": { "credits": 3000, "tier": 3 },
+      "build": { "cost": { "iron_bar": 60, "fittings": 30, "gear_set": 6, "plank": 40, "hide": 12 }, "tier": 3 },
+      "repair": { "iron_bar": 2, "plank": 3 }, "recall": 25,
+      "paints": ["sand", "olive", "teal", "slate_blue", "white", "red"]
+    },
+    "truck": {
+      "halfLength": 3.71, "name": "Hauler Truck", "plural": "Hauler Trucks", "about": "The hauler: thirty slots of cargo, slow uphill when full.",
+      "preset": "boxtruck", "shell": "boxtruck_frontier", "topSpeed": 80, "cruise": 55, "cargo": 30, "seats": 2, "health": 900,
+      "fuel": { "cans": 8, "minutes": 4 }, "modules": 4,
+      "buy": { "credits": 8000, "tier": 4 },
+      "build": { "cost": { "steel_plate": 120, "fittings": 60, "gear_set": 10, "rubber": 8, "plank": 40 }, "tier": 4 },
+      "repair": { "iron_bar": 3, "plank": 4 }, "recall": 25,
+      "paints": ["slate_blue", "red", "teal", "orange", "olive"]
+    }
+  },
+  "modules": {
+    "tunedEngine": { "name": "Tuned engine", "short": "More top speed", "costs": [{ "iron_bar": 8, "gear_set": 4 }, { "iron_bar": 16, "gear_set": 8 }, { "iron_bar": 24, "gear_set": 12 }], "unlock": [2, 3, 4], "fuelUse": [1.1, 1.2, 1.3], "mark": "engine" },
+    "lowGearing": { "name": "Low gearing", "short": "More climbing pull", "costs": [{ "iron_bar": 6, "gear_set": 4 }, { "iron_bar": 12, "gear_set": 8 }, { "iron_bar": 18, "gear_set": 12 }], "unlock": [2, 3, 4] },
+    "cargoRack": { "name": "Cargo rack", "short": "More cargo slots", "costs": [{ "plank": 10, "fittings": 6 }, { "plank": 20, "fittings": 12 }, { "plank": 30, "fittings": 18 }], "unlock": [2, 3, 4], "slots": [2, 4, 6], "maxTier": { "bicycle": 1 }, "mark": "rack" },
+    "plating": { "name": "Plating", "short": "Takes less damage", "costs": [{ "iron_bar": 12 }, { "iron_bar": 24 }, { "iron_bar": 36 }], "unlock": [2, 3, 4], "mark": "plating" },
+    "longTravel": { "name": "Long travel", "short": "Wheels stay down over dips", "costs": [{ "iron_bar": 6, "fittings": 4 }, { "iron_bar": 12, "fittings": 8 }, { "iron_bar": 18, "fittings": 12 }], "unlock": [2, 3, 4] },
+    "gripTyres": { "name": "Grip tyres", "short": "More grip off the road", "costs": [{ "hide": 4 }, { "rubber": 4 }, { "rubber": 8 }], "unlock": [2, 3, 4] },
+    "fuelTank": { "name": "Fuel tank", "short": "A bigger tank", "costs": [{ "iron_bar": 6 }, { "iron_bar": 12 }], "unlock": [2, 3], "tank": [0.5, 1.0], "fits": ["motorbike", "jeep", "truck"] },
+    "scannerMast": { "name": "Scanner mast", "short": "A scanner pulse from the vehicle", "costs": [{ "iron_bar": 4, "lumite": 1 }, { "iron_bar": 4, "lumite": 2 }, { "iron_bar": 4, "lumite": 4 }], "unlock": [2, 3, 4], "pulse": [250, 400, 600], "pulseEvery": 30, "fits": ["jeep", "truck"], "mark": "mast" },
+    "repairDrone": { "name": "Repair drone", "short": "Mends it while parked", "costs": [{ "fittings": 6, "beast_core": 2 }], "unlock": [2], "heal": 1, "parkedFor": 5, "mark": "drone" }
+  }
+}

@@ -173,6 +173,9 @@ edits.on(() => { clearTimeout(editsSave); editsSave = setTimeout(() => cache.put
 // felled trees (?edits=0 opens it without them); into the realm and every worker before anything near is built
 await sendEditsFirst(realm, pool, params.get('edits') === '0' ? null : await cache.getGround(cacheKey), edits);
 if (realm.edits.count) lag.note('ground edits loaded: ' + realm.edits.count);
+// H5: player roads with a surface painted per pixel (js/groundmat.js setEdits)
+look.setEdits(realm.edits.list());
+realm.edits.onChange(() => look.setEdits(realm.edits.list()));
 const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground, edits });
 // S2b: the Biome Kit's grass, flowers, rocks and small props near the camera (?detail=0: without, to compare)
 tmark('trees');
@@ -313,10 +316,13 @@ function onKey(code) {
 // Pad (P) lays a 12 × 12 m pad 10 m ahead, level with the ground under it; Undo (U) removes the newest edit; Clear all.
 // On foot the road runs from where you stood to where you stand; flying, from the ground at the middle of the screen.
 let editBar = null, roadStart = null;
+// H5: the surface a road is laid with (painted per pixel: js/groundmat.js setEdits) — the Surface button cycles it
+const EDIT_SURFACES = { dirt: { w: 4, grade: 0.18, label: 'Dirt' }, gravel: { w: 6, grade: 0.14, label: 'Gravel' }, paved: { w: 7, grade: 0.1, label: 'Paved' } };
+let editSurface = EDIT_SURFACES[params.get('surface')] ? params.get('surface') : 'dirt';
 function setupEditTool() {
   editBar = document.createElement('div');
   editBar.className = 'rk-edit'; editBar.hidden = params.get('edit') !== '1';
-  editBar.innerHTML = '<span>Edit ground</span><button type="button" data-ed="road"><kbd>R</kbd>Road</button><button type="button" data-ed="pad"><kbd>P</kbd>Pad</button><button type="button" data-ed="undo"><kbd>U</kbd>Undo</button><button type="button" data-ed="clear">Clear</button><output></output>';
+  editBar.innerHTML = '<span>Edit ground</span><button type="button" data-ed="road"><kbd>R</kbd>Road</button><button type="button" data-ed="surface" class="rk-edit-surf">' + EDIT_SURFACES[editSurface].label + '</button><button type="button" data-ed="pad"><kbd>P</kbd>Pad</button><button type="button" data-ed="undo"><kbd>U</kbd>Undo</button><button type="button" data-ed="clear">Clear</button><output></output>';
   document.body.append(editBar);                 // (not in #drive-hud: Drive Kit's session fills that one)
   editBar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur(); editAct(b.dataset.ed); });
   for (const b of document.querySelectorAll('[data-edittool]')) b.classList.toggle('on', !editBar.hidden);
@@ -333,10 +339,15 @@ function editAct(what) {
     if (!roadStart) { roadStart = at; editSay('Road from here: go to its end and press Road again'); return; }
     const from = roadStart; roadStart = null;
     if (Math.hypot(at[0] - from[0], at[1] - from[1]) < 8) { editSay('Too short: a road needs 8 m or more'); return; }
-    const p = planRoad(realm, { pts: [from, at], w: 4 });
+    const S = EDIT_SURFACES[editSurface];
+    const p = planRoad(realm, { pts: [from, at], w: S.w, grade: S.grade });
     if (!p.ok) { editSay(p.reason); return; }
-    const rec = realm.edits.add({ ...p.rec, meta: { surface: 'dirt' } });
-    editSay(`Road ${rec.id}: ${Math.round(p.length)} m, steepest ${Math.round(p.grade * 100)} %, cut ${p.cut.toFixed(1)} m, fill ${p.fill.toFixed(1)} m`);
+    const rec = realm.edits.add({ ...p.rec, meta: { surface: editSurface } });
+    editSay(`${S.label} road ${rec.id}: ${Math.round(p.length)} m, steepest ${Math.round(p.grade * 100)} %, cut ${p.cut.toFixed(1)} m, fill ${p.fill.toFixed(1)} m`);
+  } else if (what === 'surface') {
+    const k = Object.keys(EDIT_SURFACES); editSurface = k[(k.indexOf(editSurface) + 1) % k.length];
+    const b = editBar?.querySelector('.rk-edit-surf'); if (b) b.textContent = EDIT_SURFACES[editSurface].label;
+    editSay(`Roads are laid as ${EDIT_SURFACES[editSurface].label.toLowerCase()} (${EDIT_SURFACES[editSurface].w} m wide, ${Math.round(EDIT_SURFACES[editSurface].grade * 100)} % at most)`);
   } else if (what === 'pad') {
     const at = editSpot(10); if (!at) return;
     const yaw = ctl.mode === 'walk' ? -ctl.walker.yaw : 0;

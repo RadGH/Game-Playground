@@ -1,0 +1,70 @@
+{
+ "phone": true,
+ "seed": 1,
+ "size": 8192,
+ "errors": [],
+ "readyS": 27,
+ "place": [
+  3673,
+  4323
+ ],
+ "surfaceAt": {
+  "0": "gravel",
+  "1": "gravel",
+  "2": "gravel",
+  "3": null,
+  "4": null,
+  "5": null,
+  "6": null,
+  "7": null,
+  "8": null,
+  "9": null,
+  "10": null,
+  "11": null,
+  "12": "paved",
+  "13": "paved",
+  "14": "paved",
+  "15": "paved",
+  "16": "paved",
+  "17": "paved",
+  "18": "paved",
+  "19": null,
+  "20": null,
+  "21": null,
+  "22": null,
+  "-20": null,
+  "-19": null,
+  "-18": null,
+  "-17": null,
+  "-16": "dirt",
+  "-15": "dirt",
+  "-14": "dirt",
+  "-13": "dirt",
+  "-12": null,
+  "-11": null,
+  "-10": null,
+  "-9": null,
+  "-8": null,
+  "-7": null,
+  "-6": null,
+  "-5": null,
+  "-4": null,
+  "-3": "gravel",
+  "-2": "gravel",
+  "-1": "gravel"
+ },
+ "drive": {
+  "roadM": 100,
+  "reachedM": 86,
+  "surfaceUnder": {
+   "gravel": 74
+  },
+  "restGap": 0.01,
+  "minGap": 0.01,
+  "kmh": 76.9
+ },
+ "frames": {
+  "median": 16.7,
+  "p95": 16.7
+ }
+}

@@ -231,6 +231,8 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   // screen widths (px): the casing round a road, its fill; classes fade in as the zoom closes
   const ROAD_PX = { highway: [3.6, '#f6e7c4'], road: [2.8, '#f3e2bd'], track: [1.9, '#efdcb6'] };
   let houses = null;
+  // H5: a player road's casing and fill by its surface (meta.surface)
+  const EDIT_ROAD_COLOURS = { worked: ['#6e4a2a', '#d2ad78'], dirt: ['#6e4a2a', '#c89a63'], gravel: ['#5f5a50', '#cfc8b8'], paved: ['#3c4046', '#7d848c'] };
   // H4: the player's edits (js/groundedits.js) over the land: roads as worked-earth bands (their real width, at least
   // ~2 px), pads as filled rectangles, both with a darker edge — the pieces themselves show the cut and fill shading
   function drawEdits(ctx, view, w, h, dpr, small) {
@@ -243,8 +245,10 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       if (r.kind === 'road') {
         const P = new Path2D(); for (let i = 0; i < r.pts.length; i += 3) (i ? P.lineTo(r.pts[i], r.pts[i + 1]) : P.moveTo(r.pts[i], r.pts[i + 1]));
         const wd = Math.max(r.w, (small ? 1.6 : 2.2) * mpp);
-        ctx.strokeStyle = '#6e4a2a'; ctx.lineWidth = wd + 1.4 * mpp; ctx.stroke(P);
-        ctx.strokeStyle = '#d2ad78'; ctx.lineWidth = wd; ctx.stroke(P);
+        // H5: coloured by the surface the game laid (dirt / gravel / paved), worked earth without one
+        const [edge, fill] = EDIT_ROAD_COLOURS[r.meta?.surface] || EDIT_ROAD_COLOURS.worked;
+        ctx.strokeStyle = edge; ctx.lineWidth = wd + 1.4 * mpp; ctx.stroke(P);
+        ctx.strokeStyle = fill; ctx.lineWidth = wd; ctx.stroke(P);
       } else {
         ctx.save(); ctx.translate(r.x, r.z); ctx.rotate(r.yaw);
         const pw = Math.max(r.w, 3 * mpp), pd = Math.max(r.d, 3 * mpp);

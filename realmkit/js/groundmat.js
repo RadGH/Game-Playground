@@ -202,6 +202,10 @@ uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; un
 // list of segment numbers; each segment two texels (ax, az, bx, bz) (half-width, class, 0, 0); info = (cell m, cells a
 // side, on, how far painted)
 uniform highp sampler2D uNetIdx; uniform highp sampler2D uNetList; uniform highp sampler2D uNetSeg; uniform vec4 uNetInfo;
+// H5: the player's road edits painted per pixel (js/groundedits.js records with meta.surface): the same cell index over
+// the edits' own box — info = (cell m, cells across, on, how far painted), org = (x0, z0, cells down, 0); each segment
+// two texels (ax, az, bx, bz) (half-width, surface 1 dirt · 2 gravel · 3 paved, metres along the road at a, 0)
+uniform highp sampler2D uEdIdx; uniform highp sampler2D uEdList; uniform highp sampler2D uEdSeg; uniform vec4 uEdInfo; uniform vec4 uEdOrg;
 // S2b: the ground under the Biome Kit's plants (js/detail3d.js): their mask window, colours, and (on, reach, near layer, strength)
 uniform sampler2D uGcMask; uniform vec2 uGcGrid; uniform vec4 uGcWin; uniform vec4 uGcInfo; uniform vec3 uGcCol[16]; uniform vec2 uGcFocus;
 /*GC_GLSL*/
@@ -313,6 +317,64 @@ vec4 netAt(vec2 p, float px) {
     else { if (cov > o.x) o.x = cov; float wv = clamp(1.0 - d / max(hw, 0.1), 0.0, 1.0) * step(0.001, cov); if (wv > o.w) { o.w = wv; o.z = cls; } }
   }
   return o;
+}
+// H5: how much of this pixel is a player's road (x), its surface (y), how far into it (z: 0 at the edge … 1 on the
+// middle line) and metres along it (w). The edge is the core's own line, antialiased by the pixel's footprint: clean,
+// not the ground's 2 m vertex steps. The most-inside segment wins (a junction, a later road over an earlier one).
+vec4 edAt(vec2 p, float px) {
+  vec4 o = vec4(0.0);
+  if (uEdInfo.z < 0.5) return o;
+  ivec2 c = ivec2(floor((p - uEdOrg.xy) / uEdInfo.x));
+  if (c.x < 0 || c.y < 0 || c.x >= int(uEdInfo.y) || c.y >= int(uEdOrg.z)) return o;
+  vec2 oc = texelFetch(uEdIdx, c, 0).rg;
+  int off = int(oc.x + 0.5), cnt = int(oc.y + 0.5);
+  float best = -1.0;
+  for (int i = 0; i < 16; i++) {
+    if (i >= cnt) break;
+    int li = off + i;
+    int s = int(texelFetch(uEdList, ivec2(li % 1024, li / 1024), 0).r + 0.5);
+    vec4 A = texelFetch(uEdSeg, ivec2((2 * s) % 2048, (2 * s) / 2048), 0), B = texelFetch(uEdSeg, ivec2((2 * s + 1) % 2048, (2 * s + 1) / 2048), 0);
+    vec2 ab = A.zw - A.xy; float ll = max(dot(ab, ab), 1e-4), t = clamp(dot(p - A.xy, ab) / ll, 0.0, 1.0);
+    float d = length(p - A.xy - ab * t), hw = B.x;
+    float aa = max(px * 0.6, 0.04);
+    float cov = (1.0 - smoothstep(hw - aa, hw + aa, d)) * min(1.0, 2.0 * hw / max(px, 0.01));
+    if (cov <= 0.0) continue;
+    o.x = max(o.x, cov);
+    float wv = clamp(1.0 - d / max(hw, 0.1), 0.0, 1.0);
+    if (wv > best) { best = wv; o.y = B.y; o.z = wv; o.w = B.z + t * sqrt(ll); }
+  }
+  return o;
+}
+// H5: a player road's look — dirt (packed earth, two wheel ruts), gravel (grey-beige stones), paved (asphalt grey with
+// pale edge lines and a dashed middle line). Warm greys and browns, never black. ed = edAt(), grain = the dirt
+// picture's brightness here, detail = near detail (0 far), px = the pixel's footprint (fine lines fade with distance).
+vec3 edPaint(vec4 ed, vec2 p, float grain, float detail, float px) {
+  float x = 1.0 - ed.z;                              // 0 on the middle line … 1 at the edge
+  if (ed.y < 1.5) {
+    vec3 c = vec3(0.52, 0.41, 0.3) * mix(1.0, 0.78 + 0.44 * grain, detail);
+    float rut = exp(-pow((x - 0.5) / 0.09, 2.0)) * min(1.0, 0.6 / max(px, 0.05));
+    c *= 1.0 - 0.16 * rut * detail;
+    c *= mix(0.92, 1.04, smoothstep(0.95, 0.75, x));     // the shoulders a little darker
+    return c;
+  }
+  if (ed.y < 2.5) {
+    float s1 = vnoise(p * 2.9 + 5.1), s2 = vnoise(p * 8.3 - 2.2), s3 = vnoise(p * 0.7 + 1.9);
+    float near = detail * (1.0 - smoothstep(0.3, 1.4, px));
+    float peb = mix(1.0, 0.7 + 0.3 * s1 + 0.24 * smoothstep(0.55, 0.8, s2) - 0.18 * smoothstep(0.6, 0.85, 1.0 - s2), near);
+    // crushed stone: a warm grey-buff with darker and lighter stones, a little dust in patches
+    vec3 c = mix(vec3(0.5, 0.47, 0.41), vec3(0.56, 0.5, 0.41), s3) * peb * mix(1.0, 0.88 + 0.22 * grain, detail);
+    c *= mix(0.9, 1.05, smoothstep(1.0, 0.6, x));
+    return c;
+  }
+  vec3 c = vec3(0.3, 0.31, 0.33) * mix(1.0, 0.9 + 0.14 * vnoise(p * 3.3 + 1.7) + 0.06 * grain, detail);
+  float lineFade = min(1.0, 0.15 / max(px, 0.02));
+  // edge lines 0.35-0.5 m in from each side (x measured as a share: the shader has the share, so the line is drawn by
+  // where it falls between 0.88 and 0.93 of the half-width) and the dashed middle line: 3 m dashes, 3 m gaps
+  float edge = smoothstep(0.86, 0.875, x) * (1.0 - smoothstep(0.925, 0.94, x));
+  float mid = (1.0 - smoothstep(0.02, 0.035, x)) * step(fract(ed.w / 6.0), 0.5);
+  c = mix(c, vec3(0.82, 0.8, 0.74), edge * lineFade);
+  c = mix(c, vec3(0.86, 0.75, 0.42), mid * lineFade);
+  return c;
 }
 vec4 soil(float i, float detail) {
   vec3 m = max(uMean[int(i)], vec3(0.05));
@@ -584,6 +646,17 @@ ${SUN_SHADOW_FNS}void main() {
       netCov = max(nt.x, nt.y) * fade;
     }
   }
+  // H5: the player's roads, over everything above (a road laid onto a generated one wins)
+  if (uEdInfo.z > 0.5 && dist < uEdInfo.w) {
+    float px = max(length(gDxW), length(gDyW));
+    vec4 ed = edAt(p, px);
+    if (ed.x > 0.003) {
+      float fade = 1.0 - smoothstep(uEdInfo.w * 0.7, uEdInfo.w, dist);
+      float gl = dot(soil(2.0, detail).rgb / uNorm[2], vec3(0.333));
+      c = mix(c, edPaint(ed, p, gl, detail, px), ed.x * fade);
+      netCov = max(netCov, ed.x * fade);
+    }
+  }
   // R3: the rock's own relief lights it per pixel (near only; Medium / High)
   if (gBumpNear > 0.0) { vec3 bn = n + gRockBump * uBump * gBumpNear * rockShare * (1.0 - can); float bl = length(bn); if (bl > 1e-4) n = bn / bl; }
   // W5: the weather on the ground, from the weather picture (js/clouds3d.js): snow lying on flat ground (it slides off
@@ -689,6 +762,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     uLayers: { value: tex }, uNorm: { value: norm }, uMean: { value: mean }, uNearDetail: { value: 1 }, uBump: { value: quality === 'low' ? 0 : 1 }, uMipBias: { value: quality === 'low' ? -0.3 : -0.5 },
     uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
     uNetIdx: { value: null }, uNetList: { value: null }, uNetSeg: { value: null }, uNetInfo: { value: new THREE.Vector4(32, 1, 0, 6000) },
+    uEdIdx: { value: null }, uEdList: { value: null }, uEdSeg: { value: null }, uEdInfo: { value: new THREE.Vector4(16, 1, 0, 6000) }, uEdOrg: { value: new THREE.Vector4(0, 0, 1, 0) },
     uZenith: { value: new THREE.Color(0.17, 0.36, 0.72) }, uHorizon: { value: new THREE.Color(0.62, 0.74, 0.88) }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
     uShadowNear: { value: null }, uShadowFar: { value: null }, uShadowMatN: { value: new THREE.Matrix4() }, uShadowMatF: { value: new THREE.Matrix4() }, uShadowInfo: { value: new THREE.Vector4(0, 1, 1, 0) },
     uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() }, uSunCol: { value: new THREE.Color(3, 2.8, 2.5) },
@@ -770,6 +844,61 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
       uniforms.uNetList.value = mk(ld, 1024, LH, THREE.RedFormat);
       uniforms.uNetInfo.value.set(QC, qn, 1, far);
       return { segments: ns, cells: lists.size, list: total };
+    },
+    /** H5: the player's road edits painted per pixel (js/groundedits.js records whose meta.surface is dirt, gravel or
+     *  paved): a small cell index over the edits' own box, rebuilt on every change (a few hundred segments at most).
+     *  Roads without a painted surface and pads keep the ground's worked earth. → { segments, cells } */
+    setEdits(list, far = quality === 'low' ? 2500 : 6000) {
+      const SURF = { dirt: 1, gravel: 2, paved: 3 };
+      const seg = [];
+      for (const r of list || []) {
+        if (r.kind !== 'road' || !SURF[r.meta?.surface]) continue;
+        // (the profile is kept every 4 m; in plan a straight run is one segment: points in line are merged, so a cell
+        // holds a few long segments, not dozens of short ones)
+        const p = r.pts, n = p.length / 3; let s0 = 0, a = 0;
+        for (let i = 1; i < n; i++) {
+          const last = i === n - 1;
+          if (!last) {
+            const ux = p[i * 3] - p[a * 3], uz = p[i * 3 + 1] - p[a * 3 + 1], vx = p[i * 3 + 3] - p[a * 3], vz = p[i * 3 + 4] - p[a * 3 + 1];
+            const cross = Math.abs(ux * vz - uz * vx) / (Math.hypot(vx, vz) || 1);
+            if (cross < 0.05) continue;                      // still in line (within 5 cm) with the run from a
+          }
+          const L = Math.hypot(p[i * 3] - p[a * 3], p[i * 3 + 1] - p[a * 3 + 1]);
+          seg.push([p[a * 3], p[a * 3 + 1], p[i * 3], p[i * 3 + 1], r.w / 2, SURF[r.meta.surface], s0]); s0 += L; a = i;
+        }
+      }
+      for (const k of ['uEdIdx', 'uEdList', 'uEdSeg']) { uniforms[k].value?.dispose?.(); uniforms[k].value = null; }
+      if (!seg.length) { uniforms.uEdInfo.value.z = 0; return { segments: 0, cells: 0 }; }
+      const QC = 16;
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+      for (const g of seg) { const r = g[4] + 1; x0 = Math.min(x0, g[0] - r, g[2] - r); x1 = Math.max(x1, g[0] + r, g[2] + r); z0 = Math.min(z0, g[1] - r, g[3] - r); z1 = Math.max(z1, g[1] + r, g[3] + r); }
+      x0 = Math.floor(x0 / QC) * QC; z0 = Math.floor(z0 / QC) * QC;
+      const nx = Math.max(1, Math.ceil((x1 - x0) / QC)), nz = Math.max(1, Math.ceil((z1 - z0) / QC));
+      const SW = 2048, SH = Math.max(1, Math.ceil(seg.length * 2 / SW)), sd = new Float32Array(SW * SH * 4);
+      seg.forEach((g, s) => { sd.set([g[0], g[1], g[2], g[3]], s * 8); sd.set([g[4], g[5], g[6], 0], s * 8 + 4); });
+      // newest roads first in each cell's list: when more than 16 meet in one cell, the newest are kept
+      const lists = new Map();
+      for (let s = seg.length - 1; s >= 0; s--) {
+        const [ax, az, bx, bz, hw] = seg[s], r = hw + 1;
+        const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r - x0) / QC)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx) + r - x0) / QC));
+        const j0 = Math.max(0, Math.floor((Math.min(az, bz) - r - z0) / QC)), j1 = Math.min(nz - 1, Math.floor((Math.max(az, bz) + r - z0) / QC));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const cx = x0 + (i + 0.5) * QC, cz = z0 + (j + 0.5) * QC, dx = bx - ax, dz = bz - az, ll = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((cx - ax) * dx + (cz - az) * dz) / ll));
+          if (Math.hypot(ax + dx * t - cx, az + dz * t - cz) > r + QC * 0.71) continue;
+          const k = j * nx + i; let l = lists.get(k); if (!l) lists.set(k, l = []); if (l.length < 16) l.push(s);
+        }
+      }
+      const idx = new Float32Array(nx * nz * 2); let total = 0; for (const l of lists.values()) total += l.length;
+      const LH = Math.max(1, Math.ceil(total / 1024)), ld = new Float32Array(1024 * LH); let off = 0;
+      for (const [k, l] of lists) { idx[k * 2] = off; idx[k * 2 + 1] = l.length; for (const s of l) ld[off++] = s; }
+      const mk = (data, w, h, fmt) => { const t = new THREE.DataTexture(data, w, h, fmt, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
+      uniforms.uEdSeg.value = mk(sd, SW, SH, THREE.RGBAFormat);
+      uniforms.uEdIdx.value = mk(idx, nx, nz, THREE.RGFormat);
+      uniforms.uEdList.value = mk(ld, 1024, LH, THREE.RedFormat);
+      uniforms.uEdInfo.value.set(QC, nx, 1, far);
+      uniforms.uEdOrg.value.set(x0, z0, nz, 0);
+      return { segments: seg.length, cells: lists.size };
     },
     /** W5: share the clouds' noise and weather picture (js/clouds3d.js uniforms): cloud shadows, wet ground, lying snow. */
     setClouds(CU) { for (const k of ['uCN', 'uCovA', 'uCovB', 'uCovDom', 'uCloudP']) uniforms[k] = CU[k]; },

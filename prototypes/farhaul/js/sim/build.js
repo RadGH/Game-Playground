@@ -25,6 +25,7 @@ import { tune, tuneMs } from './tuning.js';
 import { count, remove as takeFrom, newSlots } from './bag.js';
 import { flatDist, validAt, giveOrDrop } from './drops.js';
 import { nextId } from './world.js';
+import { tierOpen } from './towns.js';
 
 const kits = new Map();      // base id → { sig, base }  (rebuilt when the rows change; never saved)
 
@@ -104,6 +105,9 @@ export function build(state, data, p, cmd, now, ground) {
   if (!Array.isArray(row0) || row0.length < 6 || !row0.slice(0, 4).every(Number.isInteger)) return { refused: 'badPiece' };
   const [, , , , piece, tier] = row0, d = pieceOf(data, piece);
   if (!d || !TIER_CODES.includes(tier)) return { refused: 'badPiece' };
+  // H10: stone pieces open at the Landing's tier 3, alloy at tier 4 (recipes.json materials)
+  const need = data.recipes.materials?.[tier] ?? 1;
+  if (!tierOpen(state, need)) return { refused: 'tierLocked', tier: need };
   if (!ground) return { refused: 'noGround' };
   let id = typeof cmd.base === 'string' ? cmd.base : null;
   let fresh = false;
@@ -254,6 +258,7 @@ function wallInWay(state, data, x, y, z, r) {
 export function place(state, data, p, cmd, now, ground) {
   const def = fixtureOf(data, cmd.kind);
   if (!def) return { refused: 'badThing' };
+  if (!tierOpen(state, def.unlock)) return { refused: 'tierLocked', tier: def.unlock };
   if (!validAt(cmd.at) || !Number.isFinite(cmd.yaw ?? 0)) return { refused: 'badPosition' };
   const [x, y, z] = cmd.at;
   if (flatDist(p.at, cmd.at) > tune(data, 'build.reach')) return { refused: 'tooFar' };

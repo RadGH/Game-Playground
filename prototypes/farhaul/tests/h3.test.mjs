@@ -356,12 +356,12 @@ test('useBed: a placed bed within reach (and only a bed)', () => {
   assert.equal(refusal(run.do('useBed', { bed: fixture(run, 'crate')[0].id })), 'noThing');
 });
 
-test('the Landing board: tier 1, the first ask is 60 logs · 40 stone · 10 iron ore; the save keeps the town', () => {
+test('the Landing board: tier 1, the first ask is logs · stone · iron ore (H10 retuned it to 100 · 60 · 20 by the pacing check); the save keeps the town', () => {
   const data = loadData();
-  const camp = data.towns.towns.landing.tiers.find(t => t.tier === 2);
-  assert.deepEqual(camp.needs, { log: 60, stone: 40, iron_ore: 10 });
+  const camp = data.towns.kinds.landing.tiers.find(t => t.tier === 2);
+  assert.deepEqual(camp.needs, { log: 100, stone: 60, iron_ore: 20 });
   const run = field();
-  assert.deepEqual(run.state.towns, { landing: { tier: 1, given: {} } });
+  assert.equal(run.state.towns.landing.tier, 1); assert.deepEqual(run.state.towns.landing.given, {});
   run.state.towns.landing.given.log = 7;
   assert.deepEqual(importSave(data, exportSave(run.state, { savedAt: 1 })).towns, run.state.towns);
 });

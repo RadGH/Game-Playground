@@ -1,8 +1,7 @@
 // Farhaul — the windows of placed things and the town board (H3): the workbench (recipes, make 1 / 5 / as many as you
 // can, the one being made with its bar, Stop), a crate (its slots beside the bag: tap a stack to send it across, or
 // put every good in / take all), a yard machine (its sign, rate, the batch under way, the storage it uses nearest
-// first and what each holds), a bed (sleep here: wake here), and the Landing's board (tier, the next tier's list with
-// counts). UI Kit windows; every change is a sim command; each window redraws from the view that comes back.
+// first and what each holds), a bed (sleep here: wake here). (The town boards are js/ui/towns.js since H10.) UI Kit windows; every change is a sim command; each window redraws from the view that comes back.
 // H8: the Landing's garage pad (buy a vehicle: price, the tier that sells it) and your vehicle pad (build one: the parts
 // from your bag and the storage within 12 m with counts, 30 s, the build under way).
 //
@@ -129,26 +128,8 @@ export function createStations(app) {
     body.querySelector('[data-sleep]')?.addEventListener('click', async () => { const ev = await send('useBed', { bed: f.id }); if (ev.some(e => e.type === 'bedSet')) toast('You will wake here.', 'info'); });
   }
 
-  // ------------------------------------------------------------------ the Landing's board
-  function board(body) {
-    const T = data.towns.towns.landing, town = view()?.towns?.landing || { tier: 1, given: {} };
-    const now = T.tiers.find(t => t.tier === town.tier), next = T.tiers.find(t => t.tier === town.tier + 1);
-    const p = me();
-    const line = next?.needs ? Object.entries(next.needs).map(([g, n]) => {
-      const got = town.given[g] || 0, carry = count(p.bag, g);
-      return `<li>${itemIcon(g, itemOf(data, g)?.kind)}<span><b>${esc(displayName(data, g, n))}</b> ${fmt(got)} / ${fmt(n)}</span><i class="fa-bar"><i style="width:${Math.round(Math.min(1, got / n) * 100)}%"></i></i><span class="fa-dim">you carry ${fmt(carry)}</span></li>`;
-    }).join('') : '';
-    body.innerHTML = `
-      <p class="fa-board-tier">Tier ${fmt(town.tier)} · ${esc(now?.name || '')}</p>
-      ${next ? `<h3>Next: Tier ${fmt(next.tier)} · ${esc(next.name)}</h3>
-        <p class="fa-board-ask">${Object.entries(next.needs).map(([g, n]) => `${esc(displayName(data, g, n))} ${fmt(town.given[g] || 0)} / ${fmt(n)}`).join(' · ')}</p>
-        <ul class="fa-board-list">${line}</ul>
-        <h3>When it is done</h3><ul class="fa-board-opens">${[...(next.sites || []).map(s => `New: ${s}`), ...(next.opens || [])].map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-        <p class="fa-dim">Handing goods in at the board comes in a coming update.</p>` : '<p>The Landing has grown as far as it can for now.</p>'}`;
-  }
-
   // ------------------------------------------------------------------ H8: vehicles — numbers a row shows
-  const tierName = t => data.towns.towns.landing.tiers.find(x => x.tier === t)?.name;
+  const tierName = t => data.towns.kinds.landing.tiers.find(x => x.tier === t)?.name;
   const lockText = t => `Opens at the Landing’s tier ${fmt(t)}${tierName(t) ? ` (${esc(tierName(t))})` : ''}`;
   const open = t => view()?.debug || (view()?.towns?.landing?.tier || 1) >= t;
   function vehRow(k, K, right) {
@@ -184,9 +165,9 @@ export function createStations(app) {
     body.querySelectorAll('[data-build]').forEach(b => b.addEventListener('click', async () => { await link.send('move', { at: [app.world.ctl.walker.x, app.world.ctl.walker.y, app.world.ctl.walker.z] }); send('vehicleBuild', { pad: f.id, kind: b.dataset.build }); }));
   }
 
-  const KIND = { workbench: bench, crate, bed, board, garage, vehicle_pad: vpad };
+  const KIND = { workbench: bench, crate, bed, garage, vehicle_pad: vpad };
   function render(body) { const f = thingOf(); if (!f) { body.innerHTML = '<p>That is not here any more.</p>'; return; } (f.id === 'garage' ? garage : KIND[f.kind] || machine)(body, f); }
-  const titleOf = f => (f.id === 'garage' ? 'The Landing — garage pad' : f.static ? 'The Landing — town board' : data.recipes.fixtures[f.kind]?.name || 'Placed thing');
+  const titleOf = f => (f.id === 'garage' ? 'The Landing — garage pad' : data.recipes.fixtures[f.kind]?.name || 'Placed thing');
 
   let tick = 0;
   return {

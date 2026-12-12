@@ -39,6 +39,12 @@ export function busyWorld() {
   run.do('grant', { item: 'log', n: 5 });
   run.do('craft', { bench: Object.values(run.state.fixtures).find(f => f.kind === 'workbench').id, recipe: 'planks', n: 3 });
   run.state.towns.landing.given = { log: 12 };
+  // H10: towns — places from the realm, the Landing building tier 3 with a site up, a village with its day's stock and an
+  // ask met at the Landing
+  run.state.world.places = { landing: { kind: 'landing', name: 'The Landing', board: [0, 1, 0], services: { 'trading-post': [3, 1, 0] } }, town2: { kind: 'village', name: 'Pine Ford', board: [900, 1, 0], services: {} } };
+  run.state.world.townLook = 'frontier-1';
+  Object.assign(run.state.towns.landing, { tier: 2, build: { tier: 3, queue: ['home-9'], sites: { garage: { stage: 2, startedAt: 50, done: false } }, startedAt: 50 }, stock: { 'trading-post': { log: 40 } }, stockDay: 0, ask: { week: 0, needs: { plank: 120 }, given: { plank: 120 }, met: true, bonus: 200 }, bonusWeek: 1 });
+  run.state.towns.town2 = { kind: 'village', tier: 2, given: { log: 3 }, build: null, stock: {}, stockDay: 0, ask: null, bonusWeek: null };
   // H5: a road (the foundation above laid a pad: both are state.edits)
   run.do('road', { surface: 'dirt', pts: [20, 30, 1, 40, 30, 1, 60, 30, 1] });
   // H8: a jeep with cargo, a module, a dent and a repair under way; credits spent

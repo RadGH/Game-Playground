@@ -12,7 +12,8 @@
 //   world.landingFace(at)        → [x, z] the Landing's middle when `at` is within 400 m of it (face the town), else null
 //   world.landing()              → [x, y, z] the start spot: just outside the Landing's gate (Realm Kit's start-town slot,
 //                                  within 300 m of the middle — H0)
-//   world.board()                → { at, yaw } the Landing's town board, beside the start spot (js/landing.js)
+//   world.board()                → { at, yaw } the spot beside the start (H3's board; since H10 the boards stand in the towns,
+//                                  js/places.js, and only the garage pad's pick still avoids this spot)
 //   world.garage()               → { at, yaw } H8: the Landing's garage pad (bought vehicles, recalls with no pad of yours)
 //   world.swingBody(x, z)        the settler turns to (x, z) and swings (the chop / pick swing)
 //   world.setSpeeds()            the walker's speeds again from tuning (the tuning panel)
@@ -22,9 +23,9 @@ import { landingSpot, boardSpot, garageSpot } from './landing.js';
 /** The realm's size in metres (8 km since H0): set in js/sim/world.js, so the worker and a co-op server read the same. */
 import { REALM_SIZE } from './sim/world.js';
 export { REALM_SIZE };
-/** The realm's brief: 8 km takes Realm Kit's small-realm defaults (rings of provinces from the middle, the fantasy
- *  provinces past 3 km, two villages, an outpost, four farmsteads) and names its start-town slot the Landing. */
-export const REALM_BRIEF = { size: REALM_SIZE, start: { name: 'The Landing' } };
+/** The realm's brief (js/brief.js): the Landing is House Kit's frontier town (H10), the villages and the outer-ring camp grow. */
+import { REALM_BRIEF } from './brief.js';
+export { REALM_BRIEF };
 
 /** The settler's look: a plain work suit (coveralls, gloves, boots) with a wood axe. No medieval gear (design §0). */
 export const SETTLER_LOOK = { body: 'male', items: ['farm_coveralls', 'farm_coverall_gloves', 'farm_coverall_legs', 'farm_black_boots', 'tool_axe'] };

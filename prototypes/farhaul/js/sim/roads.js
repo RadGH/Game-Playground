@@ -29,6 +29,7 @@ import { count, remove as takeFrom } from './bag.js';
 import { flatDist, giveOrDrop } from './drops.js';
 import { nextId } from './world.js';
 import { kitBase, fixtureOf } from './build.js';
+import { tierOpen } from './towns.js';
 
 export const ROAD_SURFACES = ['dirt', 'gravel', 'paved'];
 export const MAX_CUT = 6;                // Realm Kit's EDIT_RULES.maxCut (the deepest cut / highest fill under a road)
@@ -38,7 +39,7 @@ const r2 = v => Math.round(v * 100) / 100;
 export function surfaceOf(data, s) {
   if (!ROAD_SURFACES.includes(s)) return null;
   const R = data.recipes.roads?.[s]; if (!R) return null;
-  return { id: s, name: R.name, short: R.short, rank: R.rank, per10: R.per10, width: tune(data, `road.${s}.width`), grade: tune(data, `road.${s}.grade`) };
+  return { id: s, name: R.name, short: R.short, rank: R.rank, per10: R.per10, unlock: R.unlock ?? 1, width: tune(data, `road.${s}.width`), grade: tune(data, `road.${s}.grade`) };
 }
 
 /** Horizontal length of a profile [x, z, y, …]. */
@@ -165,6 +166,7 @@ const groundOf = (ground, rec, probe) => ground || probeGround(rec, probe);
 export function layRoad(state, data, p, cmd, now, ground) {
   const S = surfaceOf(data, cmd.surface);
   if (!S) return { refused: 'badRoad', text: 'That is not a road surface.' };
+  if (!tierOpen(state, S.unlock)) return { refused: 'tierLocked', tier: S.unlock };
   const pts = cleanPts(cmd.pts);
   if (!pts || !pts.every(Number.isFinite)) return { refused: 'badRoad', text: 'That road has no line.' };
   const rec = { surface: cmd.surface, w: S.width, pts };
@@ -200,6 +202,7 @@ export function upgradeRoad(state, data, p, cmd, now, ground) {
   if (!e || e.kind !== 'road') return { refused: 'noRoad' };
   const S = surfaceOf(data, cmd.surface), old = surfaceOf(data, e.surface);
   if (!S) return { refused: 'badRoad', text: 'That is not a road surface.' };
+  if (!tierOpen(state, S.unlock)) return { refused: 'tierLocked', tier: S.unlock };
   if (S.rank <= old.rank) return { refused: 'notBetter', text: `This road is already ${old.short.toLowerCase()}${S.rank < old.rank ? ', better than that' : ''}.` };
   const rec = { surface: cmd.surface, w: S.width, pts: e.pts };
   const r = checkRoad({ ...state, fixtures: state.fixtures }, data, rec, groundOf(ground, rec, cmd.probe), { upgrade: true, player: p });

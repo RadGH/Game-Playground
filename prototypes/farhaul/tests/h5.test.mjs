@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { generateRealm } from '../../../realmkit/js/realm.js';
 import { createGroundEdits, planRoad } from '../../../realmkit/js/groundedits.js';
 import { REALM_SIZE } from '../js/sim/world.js';
+import { REALM_BRIEF } from '../js/brief.js';
 import { landingSpot, landingTown } from '../js/landing.js';
 import { townLots, townLotAt, realmGround, roadProbe } from '../js/roadground.js';
 import { checkRoad, surfaceOf, roadCost, editList, editsJSON, roadSamples, ROAD_SURFACES } from '../js/sim/roads.js';
@@ -15,7 +16,7 @@ import { exportSave, importSave } from '../js/sim/save.js';
 import { setup, loadData, knob, flatGround, ofType, refusal } from './helpers.mjs';
 
 const data = loadData();
-const realm = generateRealm({ size: REALM_SIZE, start: { name: 'The Landing' } }, 1);
+const realm = generateRealm(REALM_BRIEF, 1);
 const lots = townLots(realm);
 const rnd = seed => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const line = (pts, w, z = 0) => pts.flatMap(([x, zz]) => [x, zz, z]);

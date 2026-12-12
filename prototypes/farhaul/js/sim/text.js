@@ -87,6 +87,15 @@ export const REASON_TEXT = {
   noStorageNear: 'No storage within 12 m of it.',
   nothingToMove: 'Nothing to move.',
   recoverCooldown: 'Recover is cooling down.',
+  noTown: 'That town is not here.',
+  noService: 'That is not open here.',
+  serviceClosed: 'That opens when the town grows.',
+  townBuilding: 'The town is building: its next list opens when the sites are finished.',
+  nothingWanted: 'The town needs none of what you carry.',
+  vehicleTooFar: 'Park the vehicle closer to the board.',
+  notSold: 'Not sold here.',
+  notBought: 'Not bought here.',
+  noStock: 'Sold out for today. Stock comes back tomorrow.',
 };
 
 export const reasonText = reason => REASON_TEXT[reason] || REASON_TEXT.unknownCommand;

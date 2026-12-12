@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { generateRealm } from '../../../realmkit/js/realm.js';
 import { landingSpot, landingTown, isGentle } from '../js/landing.js';
 import { REALM_SIZE } from '../js/sim/world.js';
+import { REALM_BRIEF } from '../js/brief.js';
 import { setup, ofType, refusal } from './helpers.mjs';
 
 const SEEDS = [1, 2, 3];
@@ -30,7 +31,7 @@ function deepestCanyon(realm) {
 
 for (const seed of SEEDS) {
   test(`canyon, seed ${seed}: Return home and a fall both bring the player out to the Landing or the bed`, () => {
-    const realm = generateRealm({ size: REALM_SIZE, start: { name: 'The Landing' } }, seed);
+    const realm = generateRealm(REALM_BRIEF, seed);
     const ground = { heightAt: (x, z) => realm.groundAt(x, z), waterAt: (x, z) => realm.waterAt(x, z) };
     const pit = deepestCanyon(realm);
     assert.ok(pit.depth > 15, `a real canyon (${pit.depth.toFixed(1)} m deep)`);

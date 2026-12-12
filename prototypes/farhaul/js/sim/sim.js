@@ -45,6 +45,8 @@
 //   H8 vehicles (vehicles.js): vehicleBuy · vehicleBuild · vehicleEnter · vehicleExit · vehicleMove · vehicleHit · repairStart ·
 //   repairStop · vehicleRefuel · vehicleModule · vehicleModuleOff · vehicleName · vehiclePaint · vehicleYard · vehicleRecall ·
 //   vehicleRecover · grantCredits · grantVehicle (debug)
+//   H10 towns (towns.js): townDeliver { town, from } · townBuy { town, service, item, n } · townSell { town, service, item, n } ·
+//   grantTown { town, tier } (debug)
 import { newWorld as makeWorld, newPlayer } from './world.js';
 import { REASON_TEXT } from './text.js';
 import { itemOf, beltSlotOf } from './items.js';
@@ -57,6 +59,7 @@ import { build, unbuild, place, unplace, patchGround, bedWake } from './build.js
 import { layRoad, removeRoad, upgradeRoad } from './roads.js';
 import { advanceYards, startCraft, stopCraft, advanceCraft } from './yard.js';
 import { vehicleHandlers, advanceVehicles } from './vehicles.js';
+import { townHandlers, advanceTowns, ensureTowns } from './towns.js';
 
 const BELT = ['axe', 'pick', 'scanner', 'builder', 'repair'];
 const ALWAYS = new Set(['join', 'tick']);           // commands that work without a living player
@@ -230,12 +233,15 @@ export function createSim(data, { ground = null } = {}) {
   };
   // H8: the vehicle commands (vehicles.js), with the sim's trusted ground (roads near: the co-op server, the tests)
   for (const [k, f] of Object.entries(vehicleHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now, ground);
+  // H10: the towns (towns.js)
+  for (const [k, f] of Object.entries(townHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
 
   /** Move the world's clock to `now` and run everything that was waiting for it. */
   function advance(state, now) {
     if (typeof now === 'number' && Number.isFinite(now) && now > state.clock.now) state.clock.now = now;
     const t = state.clock.now;
-    return [...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t), ...advanceVehicles(state, data, t)];
+    ensureTowns(state, data);
+    return [...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t), ...advanceVehicles(state, data, t), ...advanceTowns(state, data, t)];
   }
 
   function applyInPlace(state, command) {

@@ -18,9 +18,13 @@ import { newSlots, add } from './bag.js';
 import { tune, tuneMs, tuneMinutesMs } from './tuning.js';
 import { nextId } from './world.js';
 import { flatDist } from './drops.js';
+import { clinicSpot } from './towns.js';
 
-export function homeSpot(state, player) {
-  return player.bed ? { at: [...player.bed.at], where: 'bed' } : { at: [...state.world.landing], where: 'landing' };
+export function homeSpot(state, player, data = null, waking = false) {
+  if (player.bed) return { at: [...player.bed.at], where: 'bed' };
+  // H10: with no bed, a fall wakes you at the Landing's clinic once it is open (design §12.2, tier 4)
+  const c = waking && data ? clinicSpot(state, data) : null;
+  return c ? { at: c, where: 'clinic' } : { at: [...state.world.landing], where: 'landing' };
 }
 
 export function die(state, data, player, now) {
@@ -99,7 +103,7 @@ export function advanceLife(state, data, now) {
   const events = [];
   for (const player of Object.values(state.players)) {
     if (player.dead && now >= player.respawnAt) {
-      const home = homeSpot(state, player);
+      const home = homeSpot(state, player, data, true);
       player.dead = false;
       player.respawnAt = null;
       player.health = tune(data, 'player.health');

@@ -41,6 +41,7 @@ import { flatDist, validAt, giveOrDrop } from './drops.js';
 import { nextId } from './world.js';
 import { itemOf } from './items.js';
 import { storagesNear, yardCount } from './yard.js';
+import { tierOpen, atService, serviceDef } from './towns.js';
 import { applyModules, vehicleNumbers, pickRecoverSpot } from '../../../../drivekit/js/fleet.js';
 
 export const kindOf = (data, k) => (typeof k === 'string' && Object.hasOwn(data.vehicles.kinds, k) ? data.vehicles.kinds[k] : null);
@@ -201,7 +202,7 @@ export function newVehicle(state, data, { kind, owner, at, yaw = 0, now = 0 }) {
   state.containers[id] = { id, kind: 'vehicle', at: at.map(r2), slots: newSlots(K.cargo) };
   return state.vehicles[id];
 }
-const tierOK = (state, tier) => state.debug || (state.towns?.landing?.tier ?? 1) >= tier;
+const tierOK = (state, tier) => tierOpen(state, tier);
 
 function mine(state, p, cmd) {
   const v = vehicleOf(state, cmd.vehicle);
@@ -216,7 +217,11 @@ export const vehicleHandlers = {
   vehicleBuy(state, data, p, cmd, now) {
     const K = kindOf(data, cmd.kind); if (!K) return { refused: 'badKind' };
     const g = state.world.garage || { at: state.world.landing, yaw: 0 };
-    if (flatDist(p.at, g.at) > tune(data, 'vehicle.buyReach')) return { refused: 'notAtGarage' };
+    // H10: at the garage pad, or at the town service that sells it (the bike rack, the workshop, the garage, the truck yard)
+    if (cmd.service) {
+      const r = atService(state, data, p, { ...cmd, town: 'landing' }); if (r.refused) return r;
+      if (!serviceDef(data, cmd.service).vehicles?.includes(cmd.kind)) return { refused: 'notSold' };
+    } else if (flatDist(p.at, g.at) > tune(data, 'vehicle.buyReach')) return { refused: 'notAtGarage' };
     if (!tierOK(state, K.buy.tier)) return { refused: 'tierLocked', tier: K.buy.tier };
     if ((p.credits || 0) < K.buy.credits) return { refused: 'noCredits', need: K.buy.credits, have: p.credits || 0 };
     p.credits -= K.buy.credits;

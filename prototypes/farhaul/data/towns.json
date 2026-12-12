@@ -1,12 +1,129 @@
 {
-  "_doc": "Farhaul's towns (docs/haulroad.md §12.1, §12.2). Each tier after the first has a shopping list (needs) that the town's board shows in one line with counts; delivering it is H10 (here the board only shows it). opens = what the tier opens, in player words.",
-  "towns": {
+  "_doc": "Farhaul's towns (docs/haulroad.md §4.2, §12; H10). kinds = the three kinds of town that grow: the Landing (Realm Kit's start slot, House Kit preset frontier-town, tiers 1-5), the farming villages (farming-village, tiers 1-3) and the outer-ring outpost (frontier-camp, tiers 1-3). Each tier: needs = the shopping list that reaches it (the board shows it in one line with counts; other towns take the Landing's list for the same tier x listScale, rounded), sites = the House Kit lot ids that go up as building sites when the list is full (in this order, up to town.sitesAtOnce at a time, town.stageSeconds a stage; a test checks them against housekit/data/settlements.json), services = the services that stand at that tier (opened with a banner when its last site is finished), discount (off every buy price), stock (x the base stock), buys = extra pay for goods sold here (1.1 = +10 %), ask = the weekly ask runs from this tier, opens = what the tier opens, in player words. specialty = the kind's own trade (design §4.2). services = every service: its House Kit lot (the spot is its lot's first anchor, else its door), market (sells / buys: goods, or \"tier\" = the town's tier market), vehicles it sells (bought vehicles wait on the Landing's garage pad), wake (the clinic: you wake here with no bed of your own), later = what it will do in a coming update (shown, plain words). market = what a town of each tier buys and sells (design §12.3: a tier-1 Landing buys raw goods and planks only). prices = the design's sell prices in credits (§12.3; tools and parts are lead guesses); a buy costs price x town.buyMarkup x (1 - discount). stockBase = a good's daily stock by kind, before the tier's stock multiplier; stock refills each game day (town.dayMinutes of play). ask = the weekly ask (every town.weekDays game days): pools per Landing tier (one list is picked by the world's seed and the week), bonus credits per tier, the discount it adds for the next week. pacing = the assumptions of the pacing check (js/sim/pacing.js; lead guesses marked; machines not in the game yet use the design's rates, §7.2-7.3).",
+  "kinds": {
     "landing": {
       "name": "The Landing",
+      "preset": "frontier-town",
+      "board": "landing-office",
+      "listScale": 1,
       "tiers": [
-        { "tier": 1, "name": "Landing", "opens": ["Trading post", "Outfitter", "Bike rack", "Timber pieces, workbench, crate and bed"] },
-        { "tier": 2, "name": "Camp", "needs": { "log": 60, "stone": 40, "iron_ore": 10 }, "sites": ["Workshop", "Sawmill yard", "2 homes"], "opens": ["Dirt roads", "Motorbike sales and repair", "The town buys logs for 10 % more"] }
+        { "tier": 1, "name": "Landing", "discount": 0, "stock": 1, "services": ["trading-post", "outfitter", "bike-rack"],
+          "opens": ["Trading post: buy and sell goods", "Outfitter: tools and parts", "Bike rack: bicycles", "Timber pieces, workbench, crate, bed and vehicle pad"] },
+        { "tier": 2, "name": "Camp", "needs": { "log": 100, "stone": 60, "iron_ore": 20 }, "sites": ["workshop", "mill-shed", "home-4", "home-5"],
+          "services": ["workshop", "mill-shed"], "discount": 0.05, "stock": 1.25, "buys": { "log": 1.1 }, "ask": true,
+          "opens": ["Workshop: motorbikes", "Sawmill yard: buys logs for 10 % more", "Sawmill, charcoal kiln, smelter and stone works", "Dirt roads", "Steel axe and steel pick", "Vehicle modules I", "Weekly ask", "5 % off in town, more stock"] },
+        { "tier": 3, "name": "Settlement", "needs": { "plank": 300, "stone_block": 150, "iron_bar": 80, "hide": 20 }, "sites": ["garage", "fuel-stop", "survey-office", "haulers-depot", "home-6", "home-7", "home-8", "home-9"],
+          "services": ["garage", "fuel-stop", "survey-office", "haulers-depot"], "discount": 0.1, "stock": 1.5,
+          "opens": ["Garage: jeeps", "Fuel stop: fuel cans", "Survey office", "Haulers' depot", "Stone building pieces", "Gravel roads", "Vehicle modules II", "10 % off in town, more stock"] },
+        { "tier": 4, "name": "Town", "needs": { "gravel": 300, "concrete": 150, "iron_bar": 150, "fuel_can": 60, "lumite": 12 }, "sites": ["clinic", "armory", "truck-yard", "refinery", "block", "home-10", "home-11", "home-12", "home-13", "home-14", "home-15"],
+          "services": ["clinic", "armory", "truck-yard", "refinery"], "discount": 0.15, "stock": 2,
+          "opens": ["Truck yard: hauler trucks", "Clinic: you wake here", "Refinery yard: buys crude oil", "Armory", "Alloy building pieces", "Paved roads", "Vehicle modules III", "Streets paved", "15 % off in town, more stock"] },
+        { "tier": 5, "name": "Hub", "needs": { "steel_plate": 200, "concrete": 300, "asphalt": 150, "lumite": 30, "heartwood": 20, "beast_core": 6, "titan_core": 1 }, "sites": ["exchange", "tower-1", "tower-2"],
+          "services": ["exchange"], "discount": 0.2, "stock": 3,
+          "opens": ["The exchange: buys and sells every good, the best prices", "Two towers and the monument", "20 % off in town, more stock"] }
       ]
+    },
+    "village": {
+      "name": "Farming village",
+      "preset": "farming-village",
+      "board": "town-hall",
+      "listScale": 0.6,
+      "specialty": { "buys": { "hide": 1.25, "meat": 1.25, "plank": 1.25 }, "about": "Pays 25 % more for hides, meat and planks; sells fuel cans from the start." },
+      "tiers": [
+        { "tier": 1, "name": "Village", "discount": 0, "stock": 1, "services": ["general-store", "fuel-station"], "opens": ["General store", "Fuel station: fuel cans"] },
+        { "tier": 2, "name": "Market village", "sites": ["feed-store", "clinic", "home-4", "home-5"], "services": ["feed-store"], "discount": 0.05, "stock": 1.25, "opens": ["Feed store: buys hides, meat and bones", "5 % off here, more stock"] },
+        { "tier": 3, "name": "Farm town", "sites": ["garage", "home-6", "home-7", "home-8", "home-9"], "services": ["village-garage"], "discount": 0.1, "stock": 1.5, "opens": ["Garage: repair kits and vehicle parts", "10 % off here, more stock"] }
+      ]
+    },
+    "outpost": {
+      "name": "Frontier camp",
+      "preset": "frontier-camp",
+      "board": "camp-office",
+      "listScale": 0.6,
+      "specialty": { "buys": { "lumite": 1.25, "heartwood": 1.25, "beast_core": 1.25 }, "about": "Pays 25 % more for Lumite, Heartwood and beast cores; sells outer-ring gear." },
+      "tiers": [
+        { "tier": 1, "name": "Camp", "discount": 0, "stock": 1, "services": ["camp-trading-post", "camp-outfitter"], "opens": ["Trading post", "Outfitter: outer-ring gear"] },
+        { "tier": 2, "name": "Station", "sites": ["workshop", "fuel-stop", "home-3"], "services": ["camp-workshop", "camp-fuel-stop"], "discount": 0.05, "stock": 1.25, "opens": ["Workshop: vehicle parts", "Fuel stop: fuel cans", "5 % off here, more stock"] },
+        { "tier": 3, "name": "Far station", "sites": ["survey-office", "armory", "haulers-depot"], "services": ["camp-armory", "camp-depot"], "discount": 0.1, "stock": 1.5, "opens": ["Armory", "Haulers' depot", "10 % off here, more stock"] }
+      ]
+    }
+  },
+  "services": {
+    "trading-post": { "name": "Trading post", "lot": "trading-post", "market": { "sells": "tier", "buys": "tier" }, "about": "Buys and sells goods." },
+    "outfitter": { "name": "Outfitter", "lot": "outfitter", "market": { "sells": ["repair_kit", "canister", "steel_axe", "steel_pick"], "buys": [] }, "about": "Tools and kit for the road." },
+    "bike-rack": { "name": "Bike rack", "prop": "bike-rack", "vehicles": ["bicycle"], "about": "Bicycles: yours waits on the garage pad by the gate." },
+    "workshop": { "name": "Workshop", "lot": "workshop", "vehicles": ["motorbike"], "market": { "sells": ["fittings", "gear_set"], "buys": [] }, "about": "Motorbikes and vehicle parts." },
+    "mill-shed": { "name": "Sawmill yard", "lot": "mill-shed", "market": { "sells": ["plank"], "buys": ["log"] }, "about": "Buys logs and sells planks." },
+    "garage": { "name": "Garage", "lot": "garage", "vehicles": ["jeep"], "market": { "sells": ["fittings", "gear_set", "rubber"], "buys": [] }, "about": "Jeeps, and the parts for modules II." },
+    "fuel-stop": { "name": "Fuel stop", "lot": "fuel-stop", "market": { "sells": ["fuel_can"], "buys": ["fuel_can"] }, "about": "Fuel cans." },
+    "survey-office": { "name": "Survey office", "lot": "survey-office", "later": "Scanner upgrades and changing your blueprint choices come with levels and the scanner in coming updates.", "about": "Maps and surveys." },
+    "haulers-depot": { "name": "Haulers' depot", "lot": "haulers-depot", "later": "Trade routes can end here in a coming update: they fill the town's list first, then sell the rest for you.", "about": "Where trade routes will end." },
+    "clinic": { "name": "Clinic", "lot": "clinic", "wake": true, "about": "With no bed of your own, you wake here after a fall." },
+    "armory": { "name": "Armory", "lot": "armory", "later": "Ranged weapons and ammo arrive with gear in a coming update.", "about": "Weapons and ammo." },
+    "truck-yard": { "name": "Truck yard", "lot": "truck-yard", "vehicles": ["truck"], "about": "Hauler trucks." },
+    "refinery": { "name": "Refinery yard", "lot": "refinery", "market": { "sells": ["fuel_can", "asphalt", "rubber"], "buys": ["crude"] }, "about": "Buys crude oil; sells fuel, asphalt and rubber." },
+    "exchange": { "name": "The exchange", "lot": "exchange", "market": { "sells": "all", "buys": "all" }, "best": true, "about": "Buys and sells every good, at the best prices." },
+
+    "general-store": { "name": "General store", "lot": "general-store", "market": { "sells": "tier", "buys": "tier" }, "about": "Buys and sells goods." },
+    "fuel-station": { "name": "Fuel station", "lot": "fuel-station", "market": { "sells": ["fuel_can"], "buys": [] }, "about": "Fuel cans, from the start." },
+    "feed-store": { "name": "Feed store", "lot": "feed-store", "market": { "sells": ["hide"], "buys": ["hide", "meat", "bone"] }, "about": "Buys hides, meat and bones." },
+    "village-garage": { "name": "Garage", "lot": "garage", "market": { "sells": ["repair_kit", "fittings", "gear_set", "fuel_can"], "buys": [] }, "about": "Repair kits and vehicle parts." },
+
+    "camp-trading-post": { "name": "Trading post", "lot": "trading-post", "market": { "sells": "tier", "buys": "tier" }, "about": "Buys and sells goods; pays more for rare finds." },
+    "camp-outfitter": { "name": "Outfitter", "lot": "outfitter", "market": { "sells": ["steel_axe", "steel_pick", "repair_kit", "canister"], "buys": [] }, "later": "Outer-ring outfits and chips arrive with gear in a coming update.", "about": "Outer-ring gear." },
+    "camp-workshop": { "name": "Workshop", "lot": "workshop", "market": { "sells": ["fittings", "gear_set", "repair_kit"], "buys": [] }, "about": "Vehicle parts." },
+    "camp-fuel-stop": { "name": "Fuel stop", "lot": "fuel-stop", "market": { "sells": ["fuel_can"], "buys": [] }, "about": "Fuel cans." },
+    "camp-armory": { "name": "Armory", "lot": "armory", "later": "Weapons arrive with gear in a coming update.", "about": "Weapons and ammo." },
+    "camp-depot": { "name": "Haulers' depot", "lot": "haulers-depot", "later": "Trade routes can end here in a coming update.", "about": "Where trade routes will end." }
+  },
+  "market": {
+    "1": { "buys": ["log", "stone", "iron_ore", "crude", "water", "hide", "meat", "bone", "plank"], "sells": ["log", "stone", "iron_ore", "plank", "hide"] },
+    "2": { "buys": ["charcoal", "iron_bar", "stone_block", "tusk"], "sells": ["charcoal", "iron_bar", "stone_block", "water"] },
+    "3": { "buys": ["gravel", "concrete", "fuel_can", "rubber", "crystal_scale"], "sells": ["gravel", "concrete", "fuel_can", "crude"] },
+    "4": { "buys": ["steel_plate", "asphalt", "lumite", "heartwood", "beast_core"], "sells": ["steel_plate", "asphalt", "rubber"] },
+    "5": { "buys": ["titan_core"], "sells": ["lumite", "heartwood"] }
+  },
+  "prices": {
+    "log": 3, "plank": 1.2, "stone": 1, "stone_block": 3, "gravel": 0.8, "concrete": 3, "iron_ore": 3, "iron_bar": 9, "steel_plate": 26,
+    "charcoal": 4, "crude": 4, "fuel_can": 12, "asphalt": 6, "rubber": 15, "water": 0.5, "hide": 8, "meat": 4, "bone": 3, "tusk": 40,
+    "beast_core": 60, "crystal_scale": 25, "lumite": 40, "heartwood": 30, "titan_core": 2000,
+    "fittings": 3, "gear_set": 25, "canister": 20, "lumite_cell": 90, "repair_kit": 40, "steel_axe": 60, "steel_pick": 60
+  },
+  "goodTier": { "_doc": "A good a shop sells only from this town tier (steel tools open with the Camp, design §5.2).", "steel_axe": 2, "steel_pick": 2 },
+  "stockBase": { "raw": 100, "refined": 60, "part": 20, "rare": 4, "tool": 2 },
+  "ask": {
+    "pools": {
+      "2": [{ "plank": 120, "charcoal": 20 }, { "log": 120, "stone": 80 }, { "iron_bar": 30, "plank": 60 }],
+      "3": [{ "plank": 120, "iron_bar": 40 }, { "stone_block": 60, "fuel_can": 10 }, { "iron_bar": 50, "stone_block": 40 }],
+      "4": [{ "gravel": 150, "concrete": 60 }, { "iron_bar": 60, "fuel_can": 30 }, { "concrete": 80, "stone_block": 80 }],
+      "5": [{ "steel_plate": 40, "concrete": 80 }, { "asphalt": 60, "gravel": 120 }, { "steel_plate": 30, "fuel_can": 40 }]
+    },
+    "bonus": { "2": 200, "3": 400, "4": 600, "5": 800 }
+  },
+  "pacing": {
+    "_doc": "Assumptions of the pacing check (js/sim/pacing.js). treeHp: a home-ring tree's hit points on average (lead guess: birches 7, oaks 24); treeWalk / heartwoodWalk: seconds from one tree to the next, picking up included; heartwoodHp: a giant glowing tree; pileUnits: a rock pile's average (tuning pile.minUnits-maxUnits); haulMetres: base to town and back (one way); farMetres: the outer ring for Lumite and Heartwood (one way); machines: how many of each machine a player runs at once; passive: miners, pumps and tree farms (design §7.2-7.3) the player has placed, with the design's rates a minute; hunt: hides and cores a minute of hunting (H17 is not in yet: guesses); titanMinutes: the boss fight; fill: a canister's fill (design §5.3).",
+    "treeHp": 10, "treeWalk": 6, "heartwoodHp": 25, "heartwoodYield": 4, "heartwoodWalk": 10,
+    "pileUnits": 36, "haulMetres": 500, "farMetres": 3500, "machines": 2,
+    "passive": {
+      "2": { "log": 6 },
+      "3": { "log": 6, "stone": 40, "iron_ore": 40, "water": 30 },
+      "4": { "log": 12, "stone": 80, "iron_ore": 80, "water": 30, "crude": 20 }
+    },
+    "passiveCount": 2,
+    "hunt": { "hide": 3, "beast_core": 0.5 },
+    "titanMinutes": 8,
+    "fill": { "units": 10, "seconds": 5, "walk": 20 },
+    "lumitePerSwing": 1,
+    "carriers": { "1": "bicycle", "2": "motorbike", "3": "jeep", "4": "truck" },
+    "townMetres": { "village": 2400, "outpost": 3600 },
+    "designMachines": {
+      "_doc": "Machines of the design (§7.2) that come into the game with H14: the pacing check uses their recipes from the tier that opens them.",
+      "crusher": { "in": { "stone": 1 }, "out": { "gravel": 2 }, "seconds": 4, "tier": 3 },
+      "mixer": { "in": { "gravel": 2, "water": 1 }, "out": { "concrete": 2 }, "seconds": 8, "tier": 3 },
+      "steel_furnace": { "in": { "iron_bar": 2, "charcoal": 1 }, "out": { "steel_plate": 1 }, "seconds": 12, "tier": 4 },
+      "refinery_fuel": { "in": { "crude": 2 }, "out": { "fuel_can": 3 }, "seconds": 10, "tier": 4 },
+      "refinery_asphalt": { "in": { "crude": 2, "gravel": 2 }, "out": { "asphalt": 2 }, "seconds": 10, "tier": 4 },
+      "refinery_rubber": { "in": { "crude": 2 }, "out": { "rubber": 1 }, "seconds": 12, "tier": 4 }
     }
   }
 }

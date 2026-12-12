@@ -23,6 +23,7 @@
 import { tune, tuneMs } from './tuning.js';
 import { count, room, add, remove } from './bag.js';
 import { flatDist, giveOrDrop } from './drops.js';
+import { tierOpen } from './towns.js';
 
 const MAX_STEPS = 20000;           // batches a machine may run in one advance (8 h of a 5 s sawmill is 5,760)
 
@@ -137,6 +138,7 @@ export function startCraft(state, data, p, cmd, now) {
   if (!bench || bench.kind !== 'workbench') return { refused: 'noBench' };
   if (flatDist(p.at, bench.at) > benchReach(data)) return { refused: 'tooFar' };
   const r = recipeOf(data, cmd.recipe); if (!r) return { refused: 'badRecipe' };
+  if (!tierOpen(state, r.unlock)) return { refused: 'tierLocked', tier: r.unlock };
   const n = Math.floor(cmd.n ?? 1);
   if (!(n >= 1 && n <= 999)) return { refused: 'badAmount' };
   if (p.crafting) return { refused: 'crafting' };

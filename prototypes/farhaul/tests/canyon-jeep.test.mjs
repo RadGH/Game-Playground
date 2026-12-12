@@ -16,6 +16,7 @@ import { createDrive } from '../../../drivekit/js/drive.js';
 import { realmRoads, realmReachable, realmSurface } from '../../../drivekit/js/realm-ground.js';
 import { landingSpot, boardSpot, garageSpot } from '../js/landing.js';
 import { REALM_SIZE } from '../js/sim/world.js';
+import { REALM_BRIEF } from '../js/brief.js';
 import { setup, ofType, refusal } from './helpers.mjs';
 
 const SEEDS = [1, 2, 3];
@@ -63,7 +64,7 @@ const steps = (d, s, each) => { for (let i = 0; i < Math.round(s * 60); i++) { e
 
 for (const seed of SEEDS) {
   test(`canyon with a jeep, seed ${seed}: Recover, Recall and Return home each land somewhere that reaches the Landing`, async () => {
-    const realm = generateRealm({ size: REALM_SIZE, start: { name: 'The Landing' } }, seed);
+    const realm = generateRealm(REALM_BRIEF, seed);
     const landing = landingSpot(realm), garage = garageSpot(realm, landing, boardSpot(realm, landing));
     const roads = realmRoads(realm);
     const simGround = {

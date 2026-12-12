@@ -264,8 +264,10 @@ export function place(state, data, p, cmd, now, ground) {
   if (s.on === 'ground' && ground) {
     // not on a steep slope: the ground under its edge within 0.8 m of the middle
     const r = def.radius;
-    for (let a = 0; a < 6; a++) { const gx = x + Math.cos(a * 1.047) * r, gz = z + Math.sin(a * 1.047) * r; if (Math.abs(ground.heightAt(gx, gz) - s.y) > 0.8) return { refused: 'tooSteep' }; }
-  }
+    for (let a = 0; a < 6; a++) { const gx = x + Math.cos(a * 1.047) * r, gz = z + Math.sin(a * 1.047) * r; if (!def.pad && Math.abs(ground.heightAt(gx, gz) - s.y) > 0.8) return { refused: 'tooSteep' }; }
+    // H8: a vehicle pad levels the ground under it (a Realm Kit pad): its corners within padRise of the middle, dry
+    if (def.pad) for (const [cx, cz] of padCorners(cmd, def)) { const g = ground.heightAt(cx, cz), w = ground.waterAt?.(cx, cz); if (Math.abs(g - s.y) > def.padRise || (w != null && w > g + 0.05)) return { refused: 'tooSteep' }; }
+  } else if (def.pad && s.on === 'base') return { refused: 'notOnGround' };
   for (const f of Object.values(state.fixtures)) {
     const r2 = fixtureOf(data, f.kind)?.radius ?? 1;
     if (flatDist(f.at, cmd.at) < def.radius + r2 - 0.05 && Math.abs(f.at[1] - s.y) < 2) return { refused: 'thingInWay' };
@@ -281,8 +283,23 @@ export function place(state, data, p, cmd, now, ground) {
   state.fixtures[id] = f;
   const events = [{ type: 'placed', player: p.id, fixture: id, kind: cmd.kind, cost: { ...def.cost } }];
   if (def.slots) state.containers[id] = { id, kind: cmd.kind, at: [...f.at], slots: newSlots(def.slots) };
+  if (def.pad) { f.job = null; const e = fixturePad(state, f, def); events.push({ type: 'padLaid', fixture: id, pad: e.id }); }
   if (cmd.kind === 'bed') { p.bed = { id, at: bedWake(f) }; events.push({ type: 'bedSet', player: p.id, bed: id }); }
   return { events };
+}
+
+/** H8: the corners of a placed thing's levelled pad (def.pad = [w, d]) at cmd.at / yaw. */
+function padCorners(cmd, def) {
+  const [w, d] = def.pad, c = Math.cos(cmd.yaw || 0), s = Math.sin(cmd.yaw || 0), out = [];
+  for (const [a, b] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2], [0, -d / 2], [0, d / 2]]) out.push([cmd.at[0] + a * c + b * s, cmd.at[2] - a * s + b * c]);
+  return out;
+}
+/** H8: the Realm Kit pad under a vehicle pad (flat at its foot; kept in state.edits like a foundation's). */
+function fixturePad(state, f, def) {
+  const id = nextId(state, 'g');
+  state.edits ||= {};
+  state.edits[id] = { id, kind: 'pad', fixture: f.id, x: f.at[0], z: f.at[2], w: def.pad[0], d: def.pad[1], yaw: f.yaw, y: f.at[1] };
+  return state.edits[id];
 }
 
 /** Where you wake at a bed: beside it (its long side, 1.1 m out), on its floor. */
@@ -306,6 +323,9 @@ export function unplace(state, data, p, cmd, now) {
     for (const [g, n] of Object.entries(f.machine.job?.took || {})) held[g] = (held[g] || 0) + n;
     for (const s of f.machine.out) held[s.item] = (held[s.item] || 0) + s.n;
   }
+  // H8: a vehicle pad gives back the parts of a build under way, and its levelled ground goes with it
+  for (const [g, n] of Object.entries(f.job?.took || {})) held[g] = (held[g] || 0) + n;
+  for (const e of Object.values(state.edits || {})) if (e.kind === 'pad' && e.fixture === f.id) { delete state.edits[e.id]; events.push({ type: 'padGone', fixture: f.id, pad: e.id }); }
   delete state.fixtures[f.id];
   if (box) delete state.containers[f.id];
   for (const q of Object.values(state.players)) if (q.bed?.id === f.id) { q.bed = null; events.push({ type: 'bedLost', player: q.id, bed: f.id }); }

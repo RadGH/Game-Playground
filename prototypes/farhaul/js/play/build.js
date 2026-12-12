@@ -31,7 +31,7 @@ export const MENU = [
   { id: 'wall', label: 'Walls', items: ['wall', 'wall-door', 'wall-window', 'wall-half', 'wall-wide'] },
   { id: 'roof', label: 'Roof', items: ['roof-flat', 'roof-slope', 'roof-corner'] },
   { id: 'yard', label: 'Yard', items: ['fence', 'gate', 'light', 'pillar'] },
-  { id: 'things', label: 'Things', items: ['workbench', 'crate', 'bed', 'sawmill', 'kiln', 'smelter'], things: true },
+  { id: 'things', label: 'Things', items: ['workbench', 'crate', 'bed', 'sawmill', 'kiln', 'smelter', 'vehicle_pad'], things: true },
   // H5: roads (js/play/roads.js): Use at a start, then at an end; with your road under the crosshair, a better surface upgrades it
   { id: 'roads', label: 'Roads', items: ['road-dirt', 'road-gravel', 'road-paved'], roads: true },
 ];
@@ -224,7 +224,16 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
     const at = [p.x, hit.piece ? p.y : R.groundAt(p.x, p.z), p.z];
     let reason = '';
     if (R.waterAt(p.x, p.z) !== null && !hit.piece) reason = reasonText('onWater');
-    if (!reason && !hit.piece) for (let a = 0; a < 6; a++) { const gx = p.x + Math.cos(a * 1.047) * def.radius, gz = p.z + Math.sin(a * 1.047) * def.radius; if (Math.abs(R.groundAt(gx, gz) - at[1]) > 0.8) { reason = reasonText('tooSteep'); break; } }
+    if (!reason && def.pad && hit.piece) reason = reasonText('notOnGround');
+    if (!reason && !hit.piece && !def.pad) for (let a = 0; a < 6; a++) { const gx = p.x + Math.cos(a * 1.047) * def.radius, gz = p.z + Math.sin(a * 1.047) * def.radius; if (Math.abs(R.groundAt(gx, gz) - at[1]) > 0.8) { reason = reasonText('tooSteep'); break; } }
+    // H8: a vehicle pad levels its ground — the same corner rule as the sim (js/sim/build.js padCorners)
+    if (!reason && !hit.piece && def.pad) {
+      const [w, d] = def.pad, c = Math.cos(yaw), sn = Math.sin(yaw);
+      for (const [u, v] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2], [0, -d / 2], [0, d / 2]]) {
+        const gx = p.x + u * c + v * sn, gz = p.z - u * sn + v * c;
+        if (Math.abs(R.groundAt(gx, gz) - at[1]) > def.padRise || R.waterAt(gx, gz) !== null) { reason = reasonText('tooSteep'); break; }
+      }
+    }
     if (!reason) for (const f of fixtures) { const r2 = f.static ? 1.4 : (data.recipes.fixtures[f.kind]?.radius ?? 1); if (Math.hypot(f.at[0] - p.x, f.at[2] - p.z) < def.radius + r2 - 0.05 && Math.abs(f.at[1] - at[1]) < 2) { reason = reasonText('thingInWay'); break; } }
     if (!reason) for (const e of nearBases(p.x, p.z, def.radius + 1)) { const [px, pz] = e.kit.push(p.x, p.z, at[1] + 0.05, def.radius * 0.8, 1.4, 0.3); if (Math.hypot(px - p.x, pz - p.z) > 0.02) { reason = reasonText('wallInWay'); break; } }
     if (!reason && !hit.piece) {

@@ -42,6 +42,9 @@
 //   die          {}                                   knocked out (the death setting decides what drops)
 //   returnHome   {}  · cancelReturn {}                Return to bed / base
 //   grant        { item, n }                          debug only (a world made with debug: true)
+//   H8 vehicles (vehicles.js): vehicleBuy · vehicleBuild · vehicleEnter · vehicleExit · vehicleMove · vehicleHit · repairStart ·
+//   repairStop · vehicleRefuel · vehicleModule · vehicleModuleOff · vehicleName · vehiclePaint · vehicleYard · vehicleRecall ·
+//   vehicleRecover · grantCredits · grantVehicle (debug)
 import { newWorld as makeWorld, newPlayer } from './world.js';
 import { REASON_TEXT } from './text.js';
 import { itemOf, beltSlotOf } from './items.js';
@@ -53,6 +56,7 @@ import { die, hurt, startReturn, cancelReturn, moveTo, advanceLife } from './lif
 import { build, unbuild, place, unplace, patchGround, bedWake } from './build.js';
 import { layRoad, removeRoad, upgradeRoad } from './roads.js';
 import { advanceYards, startCraft, stopCraft, advanceCraft } from './yard.js';
+import { vehicleHandlers, advanceVehicles } from './vehicles.js';
 
 const BELT = ['axe', 'pick', 'scanner', 'builder', 'repair'];
 const ALWAYS = new Set(['join', 'tick']);           // commands that work without a living player
@@ -224,12 +228,14 @@ export function createSim(data, { ground = null } = {}) {
       return { events };
     },
   };
+  // H8: the vehicle commands (vehicles.js), with the sim's trusted ground (roads near: the co-op server, the tests)
+  for (const [k, f] of Object.entries(vehicleHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now, ground);
 
   /** Move the world's clock to `now` and run everything that was waiting for it. */
   function advance(state, now) {
     if (typeof now === 'number' && Number.isFinite(now) && now > state.clock.now) state.clock.now = now;
     const t = state.clock.now;
-    return [...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t)];
+    return [...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t), ...advanceVehicles(state, data, t)];
   }
 
   function applyInPlace(state, command) {

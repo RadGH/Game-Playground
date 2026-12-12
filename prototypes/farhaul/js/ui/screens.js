@@ -126,7 +126,7 @@ export function createScreens(app) {
     if (!d) { el.hidden = true; return; }
     el.hidden = false;
     el.querySelector('b').textContent = d.name;
-    el.querySelector('.fa-prompt-t span').textContent = d.kind === 'thing' ? d.sub : d.kind === 'tree' ? `${fmt(Math.ceil(d.left))} of ${fmt(Math.ceil(d.max))} hits left` : `${fmt(d.left)} ${d.item} left`;
+    el.querySelector('.fa-prompt-t span').textContent = d.kind === 'thing' ? (d.repair ? `${d.sub} · ${d.repair}` : d.sub) : d.kind === 'tree' ? `${fmt(Math.ceil(d.left))} of ${fmt(Math.ceil(d.max))} hits left` : `${fmt(d.left)} ${d.item} left`;
     el.querySelector('.fa-prompt-bar').hidden = d.kind === 'thing';
     if (d.kind !== 'thing') el.querySelector('.fa-prompt-bar > i').style.width = `${Math.round(Math.max(0, d.left / Math.max(1e-6, d.max)) * 100)}%`;
     const b = el.querySelector('.fa-prompt-b');
@@ -144,11 +144,18 @@ export function createScreens(app) {
     clearTimeout(g.t); g.el.classList.remove('out');
     g.t = setTimeout(() => { g.el.classList.add('out'); setTimeout(() => { g.el.remove(); gains.delete(item); }, 400); }, 2200);
   }
+  /** H8: the repair hold's progress on the prompt's bar (null = none). */
+  function repairBar(share) {
+    const el = hud.querySelector('.fa-prompt'); if (!el || el.hidden) return;
+    const bar = el.querySelector('.fa-prompt-bar');
+    if (share == null) { if (bar.dataset.repair) { bar.hidden = true; delete bar.dataset.repair; } return; }
+    bar.hidden = false; bar.dataset.repair = '1'; bar.querySelector('i').style.width = `${Math.round(share * 100)}%`;
+  }
   function returning(share) {
     const el = hud.querySelector('.fa-return'); if (!el) return;
     el.hidden = share == null;
     if (share != null) el.querySelector('.fa-return-bar > i').style.width = `${Math.round(share * 100)}%`;
   }
 
-  return { title, newWorld, loading, play, updateHud, prompt: showPrompt, gain, returning, get current() { return current; }, saveLine };
+  return { title, newWorld, loading, play, updateHud, prompt: showPrompt, gain, returning, repairBar, get current() { return current; }, saveLine };
 }

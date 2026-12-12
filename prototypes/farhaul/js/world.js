@@ -13,10 +13,11 @@
 //   world.landing()              → [x, y, z] the start spot: just outside the Landing's gate (Realm Kit's start-town slot,
 //                                  within 300 m of the middle — H0)
 //   world.board()                → { at, yaw } the Landing's town board, beside the start spot (js/landing.js)
+//   world.garage()               → { at, yaw } H8: the Landing's garage pad (bought vehicles, recalls with no pad of yours)
 //   world.swingBody(x, z)        the settler turns to (x, z) and swings (the chop / pick swing)
 //   world.setSpeeds()            the walker's speeds again from tuning (the tuning panel)
 import { createRealmView, STAGES as RK_STAGES } from '../../../realmkit/js/view.js';
-import { landingSpot, boardSpot } from './landing.js';
+import { landingSpot, boardSpot, garageSpot } from './landing.js';
 
 /** The realm's size in metres (8 km since H0): set in js/sim/world.js, so the worker and a co-op server read the same. */
 import { REALM_SIZE } from './sim/world.js';
@@ -38,6 +39,7 @@ export async function createWorld({ canvas, seed, treeEdits = null, groundEdits 
   /** Just outside the Landing's gate (Realm Kit's start-town slot; else the town nearest the middle), on dry, gentle ground. */
   const landing = () => landingSpot(realm);
   const board = () => boardSpot(realm, landing());
+  const garage = () => garageSpot(realm, landing(), board());
 
   /** Where the Landing's middle is ([x, z]) when `at` is near it (within 400 m), so the settler starts facing the town. */
   function landingFace(at) {
@@ -55,5 +57,5 @@ export async function createWorld({ canvas, seed, treeEdits = null, groundEdits 
     for (const r of list) if (!kept.has(r.id)) E.add(r);
   }
 
-  return Object.assign(view, { syncEdits, landing, board, landingFace, swingBody: view.swing, setSpeeds: () => view.ctl.setSpeeds(speeds()) });
+  return Object.assign(view, { syncEdits, landing, board, garage, landingFace, swingBody: view.swing, setSpeeds: () => view.ctl.setSpeeds(speeds()) });
 }

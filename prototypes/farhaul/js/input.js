@@ -9,13 +9,17 @@
 //   input.building(on)      Use reads Place while the Builder is in hand
 //   input.held(id)          true while that action's key is down (hold-to-use)
 //   input.active()          anything pressed or moving (the frame-rate idle rule)
+//   driving() (H8)          true while you sit in a vehicle: Drive Kit owns the keys and the stick; only Bag (the vehicle
+//                           screen), Map, Menu and Return home reach the game (the controller: Map, Menu, hold Back)
+//   input.showRepair(on)    the touch Repair button (beside a damaged vehicle of yours); onRepair(down) while held
 // busy() true (a window open, the title) → keys and pad buttons go to the menus, not the walker.
 import { createTouchControls } from '../../../uikit/js/touch.js';
 
 const DEAD = 0.18;
 const HOLD_HOME_MS = 700;           // the pad's Back held this long = Return home (a tap does nothing: no accidents)
 
-export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = () => false }) {
+export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = () => false, driving = () => false, onRepair = () => {} }) {
+  const DRIVE_OK = new Set(['bag', 'map', 'menu', 'home']), DRIVE_PAD = new Set(['map', 'menu']);
   const down = new Set();
   let look = [0, 0], zoom = 0, jumpQ = false, dragging = false, pid = null, last = null;
   let touchMove = [0, 0], touchUse = false;
@@ -35,6 +39,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
       for (const id of ids) {
         // the bag and the menu keys also close what they opened; everything else waits while a window is up
         if (busy() && !['bag', 'map'].includes(id)) continue;
+        if (driving() && !DRIVE_OK.has(id)) continue;
         if (id === 'jump') jumpQ = true;
         if (ONE_SHOT.has(id)) onAction(id);
       }
@@ -62,12 +67,14 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
 
   const touch = createTouchControls({
     host: touchHost,
-    layout: { stick: { size: 128 }, buttons: [{ id: 'bag', label: 'Bag' }, { id: 'jump', label: 'Jump' }, { id: 'use', label: 'Use', big: true }] },
+    layout: { stick: { size: 128 }, buttons: [{ id: 'repair', label: 'Repair' }, { id: 'bag', label: 'Bag' }, { id: 'jump', label: 'Jump' }, { id: 'use', label: 'Use', big: true }] },
     onMove: (x, y) => { device = 'touch'; touchMove = [x, -y]; },
-    onDown: id => { device = 'touch'; if (id === 'jump') jumpQ = true; else if (id === 'use') { touchUse = true; onAction('use'); } else onAction(id); },
-    onUp: id => { if (id === 'use') touchUse = false; },
+    onDown: id => { device = 'touch'; if (id === 'jump') jumpQ = true; else if (id === 'use') { touchUse = true; onAction('use'); } else if (id === 'repair') onRepair(true); else onAction(id); },
+    onUp: id => { if (id === 'use') touchUse = false; else if (id === 'repair') onRepair(false); },
   });
   touch.show(false);
+  const repairBtn = touch.el.querySelector('[data-a="repair"]');
+  if (repairBtn) repairBtn.hidden = true;
   /** While the Builder is in hand the big Use button reads Place (Take down and Turn sit in the piece menu on phones). */
   function building(on) { touch.setLabel('use', on ? 'Place' : 'Use'); }
   building(false);
@@ -96,6 +103,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
       if (!b.pressed || was) return;
       for (const id of padActions(i)) {
         if (busy() && id !== 'bag') continue;
+        if (driving() && !DRIVE_PAD.has(id)) continue;
         if (id === 'jump') jumpQ = true;
         if (ONE_SHOT.has(id)) onAction(id);
       }
@@ -107,12 +115,13 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
     touch,
     get device() { return device; },
     building,
+    showRepair(on) { if (repairBtn && repairBtn.hidden === !!on) { repairBtn.hidden = !on; if (!on) onRepair(false); } },
     showTouch(on) { touch.show(on); if (!on) { touchMove = [0, 0]; touchUse = false; } },
     held,
     active: () => down.size > 0 || dragging || touchMove[0] !== 0 || touchMove[1] !== 0,
     pollPad,
     read(force = false) {
-      const free = force || !busy();
+      const free = (force || !busy()) && !driving();
       const k = id => keys()[id]?.keys.some(c => down.has(c));
       let mx = 0, my = 0, walk = false;
       if (free) {
@@ -127,7 +136,8 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
           if (held('walk')) walk = true;
         }
       }
-      const out = { move: [Math.max(-1, Math.min(1, mx)), Math.max(-1, Math.min(1, my))], lift: 0, look: free ? look : [0, 0], zoom: free ? zoom : 0, jump: jumpQ && free, walk, boost: false, dragPan: false };
+      const seatedLook = driving() && (force || !busy());          // driving: the drag still turns the drive camera
+      const out = { move: [Math.max(-1, Math.min(1, mx)), Math.max(-1, Math.min(1, my))], lift: 0, look: free || seatedLook ? look : [0, 0], zoom: free || seatedLook ? zoom : 0, jump: jumpQ && free, walk, boost: false, dragPan: false };
       look = [0, 0]; zoom = 0; jumpQ = false;
       return out;
     },

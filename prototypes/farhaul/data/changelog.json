@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-vehicles",
+      "date": "2026-12-12",
+      "title": "Vehicles: buy, build, drive, repair",
+      "items": [
+        "A garage pad stands beside the Landing’s gate. Use it to buy a bicycle for 150 credits (you start with 250). The motorbike, jeep and hauler truck go on sale as the Landing grows.",
+        "Build a vehicle pad (Builder → Things) to make your own: it takes 30 seconds, using parts from your bag and from crates within 12 m. Vehicles you call back come to your pad.",
+        "Walk up to a vehicle and press Use to get in. Each one keeps to its real top speed: bicycle 28 km/h, motorbike 85, jeep 100, truck 80. Engines burn fuel cans (a jeep’s can lasts 6 minutes at cruise); the bicycle runs on your legs.",
+        "Crashes over 25 km/h do damage; at 0 a vehicle is wrecked and won’t drive until it is back to a quarter of its health. Hold R (controller X, or the Repair button) for 3 seconds beside it to mend a quarter — the button says what it costs and what you are missing.",
+        "Press I beside a vehicle (or the Vehicle button while driving) for its screen: its cargo next to your bag (drag or tap to move things, or fill it from and empty it into the crates nearby), health and fuel with Refuel, modules with what each one changes (for example top speed 100 → 108 km/h; they go on sale as the Landing grows), its name and paint.",
+        "Stuck? Recover (G while driving, or the vehicle screen) lifts it to the nearest road within 400 m, else back to the last safe spot it stood on — free, once a minute. Recall sends it home to your pad in 20 seconds for 25 credits (5 for the bicycle), free when it is near a road.",
+        "Your vehicles are on the map with their health and fuel; Mark route draws a line to one."
+      ]
+    },
+    {
       "id": "2026-12-12-roads",
       "date": "2026-12-12",
       "title": "Lay your own roads",

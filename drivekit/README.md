@@ -136,6 +136,16 @@ by the front wheel's steer angle and swings the swingarm with the back wheel's s
 Phone fix (lead's look): inside a host page (Realm Kit) on a phone the readout sits right of the 116 px minimap, a little
 smaller (`drivekit.css`, `body:not(.dk-page)`); checked at 390 × 844: no overlap. Shots: `vehiclekit/shots/h7/drive-*`.
 
+### H8: hooks for a game (Farhaul, 2026-12-12)
+
+A game that owns its vehicles' rules drives the kit's session with: `createDriveSession({ governor(veh, input) → input,
+actions(name, veh) → true when the host handled it, hide: ['tuning', …] })` — the governor changes the driver's input every
+frame (Farhaul: its design top speed × the modules' share, and no drive on an empty tank), `actions` takes Recover
+through the game's own cooldown and turns off Tuning and hand gears, `hide` removes dash / touch buttons;
+`S.spawn(model, at, yaw, { shell, marks })`. `createRealmDrive({ spawnBar: false, governor, actions, hide })` passes them
+through; `rd.place(model, [x, z], yaw, { shell, paint, marks })` puts a game's vehicle at its own spot, set down clear
+(recover's placement) when something stands there. Nothing changes for the review page or Realm Kit's Drive button.
+
 ### Ground grip by surface
 
 `createDrive({ surface(x, z) })` names the ground under each wheel (sampled 10× a second where it touches); that tyre's

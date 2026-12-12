@@ -22,7 +22,7 @@ export const DRIVE_KEYS = {
 const ACTIONS = ['exit', 'swap', 'camera', 'shiftUp', 'shiftDown', 'tuning', 'upright', 'recover', 'seat0', 'seat1', 'seat2', 'seat3'];
 const PAD_ACTIONS = { 3: 'exit', 2: 'swap', 1: 'upright', 5: 'camera', 12: 'shiftUp', 13: 'shiftDown', 8: 'tuning', 14: 'recover' };
 
-export function createDriveInput({ touchHost = null, onAction = () => {}, coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches } = {}) {
+export function createDriveInput({ touchHost = null, onAction = () => {}, hide = [], coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches } = {}) {
   const held = new Set();
   let active = false, steer = 0, touchMove = [0, 0], touchHand = false;
   const padPrev = {};
@@ -44,6 +44,7 @@ export function createDriveInput({ touchHost = null, onAction = () => {}, coarse
     onUp: id => { if (id === 'handbrake') touchHand = false; },
   }) : null;
   touch?.el.classList.add('dk-touch');
+  for (const a of hide) touch?.el.querySelector(`[data-a="${a}"]`)?.remove();      // H8: buttons a host doesn't offer
   touch?.show(false);
   const uprightBtn = touch?.el.querySelector('[data-a="upright"]');
   if (uprightBtn) uprightBtn.hidden = true;

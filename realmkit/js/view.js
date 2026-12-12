@@ -29,7 +29,9 @@
 //   view.addColliders(fn)        the game's own solid things: fn(x, z, r) → [[x, z, radius]] (the walker steps round them)
 //   view.addSolids(s) → remove()  things the walker stands on and is stopped by: { surfaceAt, push } (js/controls.js
 //                                solids; a Build Kit base is one)
-//   view.frame(dt, inp, { walking, mapOpen })   one frame (inp: js/input.js shape); mapOpen: only the full map updates
+//   view.frame(dt, inp, { walking, mapOpen, riding })   one frame (inp: js/input.js shape); mapOpen: only the full map
+//                                updates; riding (H8, a game's vehicle seat): the walker and the traveller are left alone
+//                                (Drive Kit pins the traveller to the seat and moves the camera), the world is drawn
 //   view.swing(faceX, faceZ)     the traveller turns to a point and swings what is in its hand (as js/chop.js does)
 //   view.screenshot()            a JPEG of the view (≤ 400 kB) for bug reports
 //   view.settled                 true once ready
@@ -198,12 +200,12 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
     renderer.render(scene, camera);
   }
 
-  function frame(dt, inp, { walking = true, mapOpen = false } = {}) {
+  function frame(dt, inp, { walking = true, mapOpen = false, riding = false } = {}) {
     frameN++;
     if (mapOpen) { maps.full.update(dt, inp); return; }
-    if (walking) ctl.update(dt, inp);
+    if (walking && !riding) ctl.update(dt, inp);
     const W = ctl.walker;
-    if (hero) {
+    if (hero && !riding) {
       hero.group.position.set(W.x, W.y, W.z);
       hero.group.rotation.set(0, W.yaw + Math.PI, 0);
       hero.set({ speed: W.speed, moving: W.moving, run: W.speed > 4, air: W.air, vy: W.vy, swim: W.swim >= 1 ? 1 : Math.min(0.99, W.swim), turn: -W.turn * 0.2, grounded: W.grounded });
@@ -213,7 +215,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
       if (drawn && swingT < 0 && (sheatheT -= dt) <= 0) { t?.sheathe?.(true); drawn = false; }
     }
     draw(dt);
-    if (settled) maps.mini.update('walk', camera.position.y - Math.max(0, realm.heightAt(camera.position.x, camera.position.z, 32)));
+    if (settled) maps.mini.update(riding ? 'drive' : 'walk', camera.position.y - Math.max(0, realm.heightAt(camera.position.x, camera.position.z, 32)));
   }
 
   function swing(faceX, faceZ) {

@@ -3,8 +3,7 @@
 //     range it reaches now (rain cuts it), ready or charging, the key hints; Use pulses (the sim decides: js/sim/nodes.js)
 //   • what a pulse found: the ring in the world (js/play/nodes.js), a toast for each new node, rock piles marked for
 //     scanner.pileMinutes on the map, nodes kept on the map for good
-//   • node pins on the full map and the corner map (a shape and colour per kind, its purity in words on the full map) and
-//     the rings running out over the map
+//   • the rings running out over the map (H13: the node pins and marked piles are the map's layers: js/ui/maplayers.js)
 //   • the province card: entering a land shows its name and "May hold: …" — only the kinds of node really placed there
 //   • the survey office's Scanner tab (the upgrades: tier 2 at the Landing's tier 3, tier 3 with the Lumite lens at tier 4)
 //
@@ -79,49 +78,19 @@ export function createScanner(app) {
     api.lastCard = { id: land.id, name: land.name, label: land.label, holds };
   }
 
-  // ------------------------------------------------------------------ the map: pins and rings
-  const SHAPE = { stone: 'square', iron: 'diamond', oil: 'drop', lumite: 'tri', water: 'circle' };
-  function pin(ctx, kind, x, y, r) {
-    ctx.beginPath();
-    const s = SHAPE[kind];
-    if (s === 'square') ctx.rect(x - r, y - r, r * 2, r * 2);
-    else if (s === 'diamond') { ctx.moveTo(x, y - r * 1.3); ctx.lineTo(x + r * 1.1, y); ctx.lineTo(x, y + r * 1.3); ctx.lineTo(x - r * 1.1, y); ctx.closePath(); }
-    else if (s === 'tri') { ctx.moveTo(x, y - r * 1.3); ctx.lineTo(x + r * 1.2, y + r * 0.9); ctx.lineTo(x - r * 1.2, y + r * 0.9); ctx.closePath(); }
-    else if (s === 'drop') { ctx.moveTo(x, y - r * 1.4); ctx.quadraticCurveTo(x + r * 1.2, y, x, y + r); ctx.quadraticCurveTo(x - r * 1.2, y, x, y - r * 1.4); }
-    else ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = data.nodes.kinds[kind].colour; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = '#2b1d10'; ctx.stroke();
-  }
+  // ------------------------------------------------------------------ the map: the rings running out
+  // (H13: the node pins and the marked rock piles are map layers now — js/maplayers.js, js/ui/maplayers.js — with filter
+  // chips; this draws only the rings, under the pins)
   function drawMap(ctx, mv, w, h) {
-    const v = view(); if (!v) return;
+    if (!view()) return;
     const sx = x => (x - mv.x) / mv.mpp + w / 2, sy = z => (z - mv.z) / mv.mpp + h / 2, big = w > 300;
-    ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-    // the rings running out now (the world's, at the same radius)
+    const now = performance.now();
+    for (let i = marks.length - 1; i >= 0; i--) if (marks[i].until < now) marks.splice(i, 1);
+    ctx.save();
     for (const p of app.nodes?.pulses || []) {
       const rr = p.r / mv.mpp; if (rr < 1) continue;
       ctx.beginPath(); ctx.arc(sx(p.at[0]), sy(p.at[2]), rr, 0, Math.PI * 2);
       ctx.lineWidth = big ? 3 : 2; ctx.strokeStyle = p.from === 'hand' ? 'rgba(80, 200, 180, .9)' : 'rgba(220, 150, 60, .9)'; ctx.stroke();
-    }
-    // rock piles a pulse marked (for a while)
-    const now = performance.now();
-    for (let i = marks.length - 1; i >= 0; i--) if (marks[i].until < now) marks.splice(i, 1);
-    for (const m of marks) {
-      const x = sx(m.x), y = sy(m.z); if (x < -10 || y < -10 || x > w + 10 || y > h + 10) continue;
-      // small and soft (piles are many; the nodes are what the map is for)
-      ctx.globalAlpha = big ? 0.8 : 0.55;
-      ctx.beginPath(); ctx.arc(x, y, big ? 3 : 1.6, 0, Math.PI * 2); ctx.fillStyle = m.kind === 'iron' ? '#a4583a' : '#8f877a'; ctx.fill();
-      if (big) { ctx.lineWidth = 1; ctx.strokeStyle = '#3a2a1c'; ctx.stroke(); }
-      ctx.globalAlpha = 1;
-    }
-    // the nodes your scans found (kept for good)
-    const found = new Set(v.me.found || []);
-    for (const n of v.world.nodes || []) {
-      if (!found.has(n.id)) continue;
-      const x = sx(n.at[0]), y = sy(n.at[2]);
-      if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue;
-      pin(ctx, n.kind, x, y, big ? 7 : 5);
-      if (!big || mv.mpp > 12) continue;
-      const t = `${cap(KIND_WORD[n.kind])} · ${PURITY[n.purity]}`;
-      ctx.font = '600 11px Barlow, system-ui, sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, .95)'; ctx.strokeText(t, x, y + 20); ctx.fillStyle = '#4a2c14'; ctx.fillText(t, x, y + 20);
     }
     ctx.restore();
   }

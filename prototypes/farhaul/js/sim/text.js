@@ -24,6 +24,8 @@ export const REASON_TEXT = {
   notATool: 'Only tools go on the belt.',
   noContainer: 'That storage is not here.',
   noSack: 'That sack is not here.',
+  badPins: 'Those map pins can’t be saved.',
+  tooManyPins: 'Your map holds 60 pins at most. Remove one first.',
   notYours: 'That sack belongs to someone else.',
   cooldown: 'Return home is cooling down.',
   busy: 'Already on the way home.',

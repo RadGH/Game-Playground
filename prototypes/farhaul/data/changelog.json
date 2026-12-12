@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-map",
+      "date": "2026-12-12",
+      "title": "A proper map",
+      "items": [
+        "The map shows everything that matters now, each with its own shape and colour: your home, your vehicles (health and fuel), your sack if you dropped one, the towns and how far each has grown, and every node your scanner found, named by kind and richness.",
+        "Filters: tap Filters on the map (controller Y) to show or hide each kind of thing. Every button says how many there are, and roads are listed by surface with their length. The map remembers what you turned off.",
+        "Tap any pin (or put the crosshair on it and press A) to see what it is, how far away it is and what you can do: Mark route draws a line to it that follows a moving vehicle, Open goes to a vehicle's screen, and Home has Go home.",
+        "Your own pins: tap a spot and choose Add pin (controller X) to name it and pick one of 8 shapes and 8 colours. Up to 60, kept with your world.",
+        "The corner map shows your home (an arrow on its edge when it is out of sight), your vehicles, towns, found nodes, your pins and the route you marked.",
+        "Zoom + and − now sit on the right side of the map so the buttons fit on a phone. The map still closes with ✕ Close, Esc, M or controller B."
+      ]
+    },
+    {
       "id": "2026-12-12-scanner",
       "date": "2026-12-12",
       "title": "The scanner and resource nodes",

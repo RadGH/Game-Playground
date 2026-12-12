@@ -32,6 +32,7 @@ import { createVehicleScreen } from './ui/vehicle.js';
 import { createTownUI } from './ui/towns.js';
 import { createBlueprints } from './ui/blueprints.js';
 import { createScanner } from './ui/scanner.js';
+import { createMapLayers } from './ui/maplayers.js';
 import { TOWN_LOOK } from './brief.js';
 import { listFor, servicesOpen, serviceDef, townDef } from './sim/towns.js';
 
@@ -41,10 +42,10 @@ applyTheme({ bg: '#10161a', shade: 'rgba(8, 12, 15, .6)', panel: '#18232a', pane
 
 // ------------------------------------------------------------------ data, tuning (live: the panel changes play at once)
 const getJson = u => fetch(u).then(r => r.json());
-const [items, T, recipes, towns, pieces, vehicles, presets, levels, nodes] = await Promise.all([getJson(url('../data/items.json')), loadTuning(url('../data/tuning.json'), { game: 'farhaul' }),
+const [items, T, recipes, towns, pieces, vehicles, presets, levels, nodes, maplayers] = await Promise.all([getJson(url('../data/items.json')), loadTuning(url('../data/tuning.json'), { game: 'farhaul' }),
   getJson(url('../data/recipes.json')), getJson(url('../data/towns.json')), getJson(url('../../../buildkit/data/pieces.json')),
-  getJson(url('../data/vehicles.json')), getJson(url('../../../drivekit/data/vehicles.json')), getJson(url('../data/levels.json')), getJson(url('../data/nodes.json'))]);
-const data = { items, tuning: T, recipes, towns, pieces, vehicles, presets, levels, nodes };
+  getJson(url('../data/vehicles.json')), getJson(url('../../../drivekit/data/vehicles.json')), getJson(url('../data/levels.json')), getJson(url('../data/nodes.json')), getJson(url('../data/maplayers.json'))]);
+const data = { items, tuning: T, recipes, towns, pieces, vehicles, presets, levels, nodes, maplayers };
 const tune = k => { const v = T[k]; if (typeof v !== 'number') throw new Error(`Farhaul tuning: no number for "${k}"`); return v; };
 
 // ------------------------------------------------------------------ shared kit pieces
@@ -224,7 +225,7 @@ async function enter({ seed, treeEdits = null, groundEdits = null, nodesVersion 
   world.syncEdits(editList(ready.view));
   app.fx.signs(Object.values(ready.view.fixtures || {}));
   piles.update(me.at[0], me.at[2], ready.view.piles);
-  world.maps.setOverlay(drawVehiclePins, 'Pins'); world.maps.overlayOn = true;
+  app.mapLayers = createMapLayers(app);         // H13: every layer, your pins and filters, Go home and the vehicle list on the map
   await world.ready;
   // a fresh world is saved straight away (so Continue is there even if the tab closes in the first minute)
   await saveNow();
@@ -358,6 +359,7 @@ function openBagOrVehicle() {
 }
 app.openBagOrVehicle = openBagOrVehicle;
 // (the sim hears where you stand right now first: the wind-up is cancelled by moving from that spot, not from where you were a quarter of a second ago)
+app.returnHome = () => returnHome();
 function returnHome() {
   if (app.link.view?.me.returning) { app.link.send('cancelReturn'); return; }
   const W = app.world.ctl.walker; lastSent = [W.x, W.y, W.z];
@@ -367,96 +369,14 @@ function toggleMap(on = !mapOpen) {
   const w = app.world; if (!w || app.mode !== 'play') return;
   if (on === mapOpen) return;
   mapOpen = on;
-  if (on) { windows.closeAll(); w.maps.full.open({ x: w.ctl.walker.x, z: w.ctl.walker.z }); input.showTouch(false); mapHomeButton(true); mapVehicles(true); }
-  else { if (w.maps.full.isOpen) w.maps.full.close(); input.showTouch(w.coarse && !app.vehicles?.seated); mapHomeButton(false); mapVehicles(false); }
+  if (on) { windows.closeAll(); w.maps.full.open({ x: w.ctl.walker.x, z: w.ctl.walker.z }); input.showTouch(false); app.mapLayers?.open(true); }
+  else { if (w.maps.full.isOpen) w.maps.full.close(); input.showTouch(w.coarse && !app.vehicles?.seated); app.mapLayers?.open(false); }
 }
 app.toggleMap = () => toggleMap();
-// ------------------------------------------------------------------ H8: vehicles on the map (design §5.5 "Find it on the map")
-let routeTo = null;
-/** Pins (name, health, fuel) and the marked route, drawn over the land by Realm Kit's map overlay (full map + corner map). */
-function drawVehiclePins(ctx, view, w, h) {
-  app.scanner?.drawMap(ctx, view, w, h);       // H12: found nodes, marked piles, the rings running out
-  drawTownPins(ctx, view, w, h);
-  const list = Object.values(app.link?.view?.vehicles || {}); if (!list.length) return;
-  const sx = x => (x - view.x) / view.mpp + w / 2, sy = z => (z - view.z) / view.mpp + h / 2;
-  const W = app.world.ctl.walker, big = w > 300;
-  if (routeTo && app.link.view.vehicles[routeTo]) {
-    const v = app.link.view.vehicles[routeTo], at = v.recall ? v.recall.to.at : v.at;
-    ctx.save(); ctx.setLineDash([10, 7]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(246, 239, 220, .85)';
-    ctx.beginPath(); ctx.moveTo(sx(W.x), sy(W.z)); ctx.lineTo(sx(at[0]), sy(at[2])); ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = '#d9822b'; ctx.stroke(); ctx.restore();
-  }
-  ctx.save(); ctx.font = '600 12px Barlow, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  for (const v of list) {
-    const at = v.recall ? v.recall.to.at : v.at, x = sx(at[0]), y = sy(at[2]);
-    if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue;
-    const K = kindOf(data, v.kind);
-    ctx.beginPath(); ctx.arc(x, y, big ? 9 : 6, 0, Math.PI * 2); ctx.fillStyle = v.wrecked ? '#c8553d' : '#d9822b'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#f6efdc'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 3.5, y + 1.5); ctx.lineTo(x + 3.5, y + 1.5); ctx.moveTo(x - 2.5, y - 2); ctx.lineTo(x + 2.5, y - 2); ctx.strokeStyle = '#2b1d10'; ctx.lineWidth = 1.6; ctx.stroke();
-    if (!big) continue;
-    const line2 = `${Math.round(v.health / K.health * 100)} % health${K.fuel ? ` · ${v.fuel.toFixed(1)} cans` : ''}${v.recall ? ' · on its way' : ''}`;
-    for (const [t, dy, f] of [[v.name, -15, '700 13px Barlow, system-ui, sans-serif'], [line2, -29, '500 11px Barlow, system-ui, sans-serif']]) {
-      ctx.font = f; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, .95)'; ctx.strokeText(t, x, y + dy); ctx.fillStyle = '#4a2c14'; ctx.fillText(t, x, y + dy);
-    }
-  }
-  ctx.restore();
-}
-/** H10: each growing town's board on the map (lessons 67: where the ask is) — its name and tier, or what it is building. */
-function drawTownPins(ctx, view, w, h) {
-  const places = app.link?.view?.world.places, towns = app.link?.view?.towns; if (!places || !towns) return;
-  const sx = x => (x - view.x) / view.mpp + w / 2, sy = z => (z - view.z) / view.mpp + h / 2, big = w > 300;
-  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  for (const [id, p] of Object.entries(places)) {
-    const t = towns[id]; if (!t) continue;
-    const x = sx(p.board[0]), y = sy(p.board[2]);
-    if (x < -60 || y < -60 || x > w + 60 || y > h + 60) continue;
-    const r = big ? 7 : 5;
-    ctx.beginPath(); ctx.rect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = t.build ? '#6fd3c8' : '#f0b44c'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#2b1d10'; ctx.stroke();
-    if (!big) continue;
-    // (Realm Kit labels the town itself: the pin adds only its tier, under the name)
-    const line = t.build ? `building tier ${fmt(t.build.tier)}` : `tier ${fmt(t.tier)} board`;
-    ctx.font = '600 11px Barlow, system-ui, sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, .95)'; ctx.strokeText(line, x, y + 20); ctx.fillStyle = '#4a2c14'; ctx.fillText(line, x, y + 20);
-  }
-  ctx.restore();
-}
-/** The full map's vehicle list: each of yours with its health and fuel, Mark route, Open (its screen). */
-function mapVehicles(on) {
-  document.querySelector('.fa-map-veh')?.remove();
-  const list = Object.values(app.link?.view?.vehicles || {}).filter(v => v.owner === 'p1');
-  if (!on || !list.length) return;
-  const el = document.createElement('div');
-  el.className = 'fa-map-veh';
-  el.innerHTML = `<h3>Your vehicles</h3><ul>${list.map(v => {
-    const K = kindOf(data, v.kind), W = app.world.ctl.walker, d = Math.hypot(v.at[0] - W.x, v.at[2] - W.z);
-    return `<li><div><b>${esc(v.name)}</b><span>${fmt(Math.round(v.health / K.health * 100))} % health${K.fuel ? ` · fuel ${fmt(v.fuel, { decimals: 1 })} cans` : ''} · ${d < 1000 ? `${fmt(Math.round(d))} m` : `${fmt(d / 1000, { decimals: 1 })} km`} away${v.recall ? ' · on its way' : v.wrecked ? ' · wrecked' : ''}</span></div>
-      <button type="button" class="uk-btn uk-small ${routeTo === v.id ? 'uk-primary' : ''}" data-route="${v.id}" aria-pressed="${routeTo === v.id}">${routeTo === v.id ? 'Route marked' : 'Mark route'}</button><button type="button" class="uk-btn uk-small" data-vopen="${v.id}">Open</button></li>`;
-  }).join('')}</ul>`;
-  el.addEventListener('click', e => {
-    const r = e.target.closest('[data-route]'), o = e.target.closest('[data-vopen]');
-    if (r) { routeTo = routeTo === r.dataset.route ? null : r.dataset.route; app.world.maps.overlayOn = true; app.world.maps.refresh(); mapVehicles(true); }
-    if (o) { toggleMap(false); app.vehicleScreen.open(o.dataset.vopen); }
-  });
-  document.body.append(el);
-}
-/** Show on map (the vehicle screen): the full map at the vehicle, its route marked. */
-app.showOnMap = id => {
-  const v = app.link.view.vehicles?.[id]; if (!v) return;
-  routeTo = id; toggleMap(true);
-  const at = v.recall ? v.recall.to.at : v.at;
-  app.world.maps.full.open({ x: at[0], z: at[2], mpp: 4 });
-};
-Object.defineProperty(app, 'routeTo', { get: () => routeTo });
-/** The full map's "Go home" button (design §5.5): closes the map and starts Return home (its cooldown on the button). */
-function mapHomeButton(on) {
-  document.querySelector('.fa-map-home')?.remove();
-  if (!on) return;
-  const me = app.link.view?.me, now = app.link.clock.now(), cool = me && me.homeReadyAt > now;
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'uk-btn uk-primary fa-map-home';
-  b.innerHTML = `Go home <span>${cool ? `ready in ${fmt(Math.ceil((me.homeReadyAt - now) / 1000))} s` : me?.bed ? 'to your bed' : 'to the Landing'}</span>${app.hint('home') ? `<kbd>${esc(app.hint('home'))}</kbd>` : ''}`;
-  b.addEventListener('click', () => { toggleMap(false); returnHome(); });
-  document.body.append(b);
-}
+// ------------------------------------------------------------------ H13: the map's layers (js/ui/maplayers.js)
+/** Show on map (the vehicle screen): the full map at the vehicle, its card, its route marked. */
+app.showOnMap = id => app.mapLayers?.showVehicle(id);
+Object.defineProperty(app, 'routeTo', { get: () => app.mapLayers?.routeTo ?? null });
 
 // ------------------------------------------------------------------ the ☰ menu
 app.openMenu = () => {
@@ -531,6 +451,7 @@ function frame(t) {
   // H8: vehicles first (physics, the drive camera), then the world draws; the repair hold (R / controller X) while on foot
   if (app.vehicles) { app.vehicles.repairHold(input.held('repair') && !app.vehicles.seated && !mapOpen, null, 'key'); app.vehicles.update(dt, inp); }
   w.frame(dt, inp, { walking: !link.view?.me.dead, mapOpen, riding: !!app.vehicles?.seated });
+  app.mapLayers?.update();
   const held = link.view?.me.held, building = held === 'builder' && !link.view?.me.dead && !app.vehicles?.seated;
   app.fx.hold(held);
   app.buildbar.show(building && !mapOpen);

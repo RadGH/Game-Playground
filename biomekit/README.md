@@ -1,6 +1,6 @@
 # Biome Kit — biomes as data: trees, ground, rocks and props
 
-**Status:** prototype, round 2 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
+**Status:** H12 (2026-12-12, for Farhaul): **resource nodes** — 11 new prop kinds in a new group "Resource nodes" (iron outcrops and stone quarry faces by purity, oil seeps, a spring, Lumite clusters), section "Resource nodes (H12)". Before: prototype, round 2 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
 from our other generators, 14 new fantasy), 62 prop kinds (28 rocks, 13 plants and fungi, 13 ruins and remains, 8
 ground patches), a pure planner, a drawing half, and the region door for the world generator. Round 2 (lead's quality
 list): a dense grass field per biome, chiselled chunky rocks, smooth painted mushrooms with gills, crystals with a
@@ -176,6 +176,27 @@ wood are `pick: false` (placed by hand or by season, never chosen by climate).
 A new kind: a builder in `js/props/rocks.js` / `plants.js` / `remains.js` (or a highdef-3d one by name), a row in
 `data/props.json`, then `node biomekit/tools/measure.mjs`. A builder must give every detail level the same outline
 (same random draws; Low drops faces and small details, never a piece you can bump into) — the tests check it.
+
+## Resource nodes (H12, 2026-12-12)
+
+Asked for by Farhaul (docs/haulroad.md §7.4: nodes are modelled, mined by hand or built upon; purity readable at a
+glance). Built in code like every kit rock (`js/props/nodes.js`, chiselled `chunkyRock` + the kit's crystal), each purity
+its own kind through `builder` + `opts` in `data/props.json` (group `nodes`, `node: true`), measured by
+`tools/measure.mjs` like the rest (colliders = drawn). Sized for a person (a 1.8 m settler beside them):
+
+| Kind | Builder | Width · height | Look |
+|---|---|---|---|
+| `iron_node_impure` / `iron_node` / `iron_node_pure` | `ore_node` | 4.2 · ~1.2 / 6 · ~2.2 / 8.5 · ~3 m | weathered grey stone with rust-red veins (wider and brighter by purity), ore lumps at the foot (2 / 4 / 7); impure small and cracked, pure two big leaning blocks |
+| `stone_node` / `stone_node_pure` | `quarry_node` | 6.5 · ~2.6 / 9 · ~3.9 m | a pale quarry face: cut benches (ledges), strata, squared blocks stacked at its foot (4 / 6) |
+| `oil_seep_impure` / `oil_seep` / `oil_seep_pure` | `seep_node` (`fluid: oil`) | 4 / 5.5 / 7.5 m · 0.7 m | a dark violet pool (never black) with a sheen, in a low mound of stained earth (it shows over grass), stained stones round the rim, tar domes; `POOL_Y` (0.45 m) = the pool's surface, where a game draws its bubble |
+| `spring` | `seep_node` (`fluid: water`) | 4.5 · 1.4 m | clear blue water over pale sand, pale stones and reeds round it |
+| `lumite_cluster` / `lumite_cluster_pure` | `lumite_node` (`glowrock`) | 4.5 · ~4.6 / 7 · ~7.8 m | tall mint-teal crystals from a violet-grey base, dark-rooted and bright to the tips (the tips over 1: the glowing material lights them — Dungeon Kit's glow paint idea in daylight), shards round the foot |
+
+Review: **Rocks & props → Resource nodes** (`?mode=gallery&group=nodes`, `&focus=iron_node_pure`). Pictures
+`shots/h12/` (`node biomekit/tests/shots.mjs --dir h12 --jobs "gallery-nodes~mode=gallery&group=nodes;…"`), 0 console
+errors desktop + phone. Tests: every kind in `tests/props.test.mjs` (builds at every level and seed, grows out of the ground,
+not mostly buried, colliders = drawn) — 61/61. `crystal` is exported from `js/props/rocks.js` (the nodes share it);
+`POOL_Y` from `js/kit.js`.
 
 ## How it plugs into world generation (next)
 
@@ -512,6 +533,7 @@ farming game would draw its own rain sprites and tint from the same `sceneTarget
 | `js/plan.js` | pure planning: biomes, sitting things on the ground, colliders, pickBiome, planRegion, groundBlend |
 | `js/build.js` | three.js: materials, instanced props, the blended ground, buildBiome |
 | `js/data.js` | loads the data (fetch in a browser, the file system in node) |
+| `js/props/nodes.js` | (H12) resource nodes: iron, stone, oil seep / spring, Lumite — section "Resource nodes (H12)" |
 | `js/props/*.js` | the models: `hd.js` (highdef-3d's kit), `rocks.js`, `plants.js`, `remains.js`, `util.js`, `index.js` (one call for every kind + the collider measure) |
 | `js/page.js`, `index.html`, `css/biomekit.css` | the review page (`?mode=biome\|gallery\|region`, `&biome=…`, `&group=…`, `&focus=<kind>`, `&lod=0\|1\|2`, `&cam=ground\|above`, `&cover=bare\|moss\|snow`, `&fantasy=0\|1`) |
 | `data/weather.json`, `js/weather.js` | weather kinds, seasons, forecast accuracy, farm rules; the pure weather (section "Weather") |

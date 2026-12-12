@@ -32,3 +32,4 @@ export { GC, coverOf, coverTiers, coverColor, speciesTable, coverageProfile, rin
 export { KINDS as WEATHER_KINDS, weatherKinds, conditionsOf, blendConditions, createWeatherState, sceneTargets, climateOf, seasonOfDay, normalTempC, forecast, forecastFor, outlook, weatherAt, farmDay, runFarm } from './weather.js';
 export { createSceneWeather } from './weather-scene.js';
 export { propGeometry, measureModel } from './props/index.js';
+export { POOL_Y } from './props/nodes.js';

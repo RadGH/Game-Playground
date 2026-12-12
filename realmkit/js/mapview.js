@@ -242,6 +242,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     ctx.setTransform(dpr / mpp, 0, 0, dpr / mpp, dpr * (w / 2 - view.x / mpp), dpr * (h / 2 - view.z / mpp));
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     for (const r of E.list()) {
+      if (r.kind === 'clear') continue;                   // H12: a clear patch is not drawn (it moves no ground)
       if (r.kind === 'road') {
         const P = new Path2D(); for (let i = 0; i < r.pts.length; i += 3) (i ? P.lineTo(r.pts[i], r.pts[i + 1]) : P.moveTo(r.pts[i], r.pts[i + 1]));
         const wd = Math.max(r.w, (small ? 1.6 : 2.2) * mpp);

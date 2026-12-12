@@ -207,12 +207,15 @@ export function createSurface(realm) {
     if (ge && ge.size) {
       ge.at(x, z, h, geOut); out.edit = geOut.on ? geOut.id : null;
       if (geOut.on) {
-        out.road = Math.min(out.road, -1); out.canopy = 0; out.trees = 0; out.bare = 1;
+        // (H12: a clear patch is no road and keeps its land's colours unless it names a surface)
+        const clear = geOut.kind === 'clear', keepLand = clear && !ge.get(geOut.id)?.meta?.surface;
+        if (!clear) out.road = Math.min(out.road, -1);
+        out.canopy = 0; out.trees = 0; out.bare = 1;
         // H5: a road's core with a painted surface (dirt / gravel / paved, js/groundmat.js setEdits) keeps the land's
         // own layers under it — the paint draws the road to its exact edge; worked earth here would bleed a ragged
         // 2 m vertex fringe past it. Its banks (cut or fill) stay worked earth.
         const painted = geOut.core <= 0 && geOut.kind === 'road' && PAINTED_SURFACES.has(ge.get(geOut.id)?.meta?.surface);
-        if (!painted) { w.fill(0); wf.fill(0); w[2] = 1; wf[2] = 1; }
+        if (!painted && !keepLand) { w.fill(0); wf.fill(0); w[2] = 1; wf[2] = 1; }
       }
     } else out.edit = null;
     out.water = water0;

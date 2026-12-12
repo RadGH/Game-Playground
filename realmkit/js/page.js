@@ -696,8 +696,7 @@ const reporter = createReporter({
 });
 // the canvas keeps no picture between frames: draw one and take it straight away
 reporter.screenshot = () => { try { renderer.render(scene, camera); let s = canvas.toDataURL('image/jpeg', 0.5); if (s.length > 400000) s = canvas.toDataURL('image/jpeg', 0.3); return s.length <= 400000 ? s : null; } catch { return null; } };
-// Reports that could not go last time (e.g. LAN pages before 2026-12-11 posted to a local API that no longer runs) go now.
-if (reporter.pending().length) setTimeout(() => reporter.send().catch(() => {}), 4000);
+// (Reports still waiting from an earlier visit go by themselves: UI Kit's reporter flushes them on start.)
 function openMenu() {
   windows.open({
     id: 'menu', title: 'Realm Kit', size: 'narrow', cls: 'rk-menu',

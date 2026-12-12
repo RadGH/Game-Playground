@@ -42,7 +42,7 @@ export function deviceContext() {
  * @param {number} [o.timeoutMs=8000] · [o.keep=10] reports kept waiting · [o.fetch] · [o.storage] · [o.base] (tests)
  */
 export function createReporter({ game, page = game, routes = [`/api/report/${game}`, `/api/inbox/${game}-report`], key = `${game}.reports`, context = () => ({}),
-  timeoutMs = 8000, keep = 10, fetch: fetchFn = null, storage = null, base = null } = {}) {
+  timeoutMs = 8000, keep = 10, fetch: fetchFn = null, storage = null, base = null, flushOnStart = true } = {}) {
   const store = () => storage || browserStore();
   const doFetch = (...a) => (fetchFn || globalThis.fetch)(...a);
   const origin = () => base || globalThis.location?.origin || 'http://localhost';
@@ -56,8 +56,15 @@ export function createReporter({ game, page = game, routes = [`/api/report/${gam
       return { kind, text: String(text ?? '').trim().slice(0, MAX_TEXT), shot: shot && shot.length <= MAX_SHOT ? shot : null, page, ...deviceContext(), ...ctx, ...extra };
     },
     pending: () => read(),
-    /** Keep it on the device, then try to send it and anything older still waiting. True when all went. */
-    async send(rep) {
+    /** Why the last send failed, in plain words ('' when it went): the server's own answer, or 'no connection'. */
+    lastError: '',
+    /** Keep it on the device, then try to send it and anything older still waiting. True when all went.
+     *  Sends never overlap (two at once would post the waiting reports twice): a send waits for the one before. */
+    send(rep) { const run = busy.then(() => sendNow(rep)); busy = run.catch(() => false); return run; },
+    screenshot: () => screenshot(),
+  };
+  let busy = Promise.resolve(true);
+  async function sendNow(rep) {
       const list = read();
       if (rep) list.push(rep);
       write(list);
@@ -68,15 +75,24 @@ export function createReporter({ game, page = game, routes = [`/api/report/${gam
           try {
             const res = await doFetch(new URL(route, origin()).href, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r), signal: AbortSignal.timeout(timeoutMs) });
             if (res.ok) { ok = true; break; }
-          } catch { /* offline or too slow */ }
+            let said = ''; try { said = (await res.json())?.error?.message || ''; } catch { said = ''; }
+            why = said ? `the server said "${said}" (${res.status})` : `the server answered ${res.status}`;
+          } catch (e) { why = e?.name === 'TimeoutError' ? 'the server took too long' : e?.message && !/fetch|network/i.test(e.message) ? e.message : 'no connection'; }
         }
         if (!ok) left.push(r);
       }
       write(left);
+      R.lastError = left.length ? why : '';
       return !left.length;
-    },
-    screenshot: () => screenshot(),
-  };
+  }
+  let why = '';
+  // Reports still waiting from an earlier visit go by themselves (owner 2026-12-12: "make sure it works everywhere"):
+  // a few seconds after the game starts, and whenever the device comes back online. Never in Node tests.
+  if (flushOnStart && typeof window !== 'undefined' && !storage && !fetchFn) {
+    const flush = () => { if (read().length) R.send(null).catch(() => {}); };
+    setTimeout(flush, 4000);
+    window.addEventListener?.('online', flush);
+  }
   return R;
 }
 
@@ -98,11 +114,11 @@ export const SENT_READ_MS = 2500;
  *   sent   → the thank-you line, a Close button, closes by itself after `closeAfter` (never under SENT_READ_MS)
  *   failed → the "saved on this device" line, Close + Try again, and it STAYS OPEN until the player closes it
  */
-export function reportOutcome(ok, { text = {}, closeAfter = 3000 } = {}) {
+export function reportOutcome(ok, { text = {}, closeAfter = 3000, why = '' } = {}) {
   const T = { ...REPORT_TEXT, ...text };
   return ok
     ? { state: 'sent', msg: T.sent, buttons: ['close'], autoClose: Math.max(SENT_READ_MS, closeAfter) }
-    : { state: 'saved', msg: T.saved, buttons: ['close', 'retry'], autoClose: null };
+    : { state: 'saved', msg: why ? `${T.saved} (Last try: ${why}.)` : T.saved, buttons: ['close', 'retry'], autoClose: null };
 }
 
 /**
@@ -134,7 +150,7 @@ export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text 
         closeBtn.onclick = () => win.close();
         try { closeBtn.focus(); } catch { /* not focusable */ }
         const r = f.querySelector('[data-retry]');
-        if (r) r.onclick = async () => { r.disabled = true; if (msgEl()) msgEl().textContent = T.sending; done(reportOutcome(await reporter.send(null), { text, closeAfter })); };
+        if (r) r.onclick = async () => { r.disabled = true; if (msgEl()) msgEl().textContent = T.sending; done(reportOutcome(await reporter.send(null), { text, closeAfter, why: reporter.lastError })); };
         if (out.autoClose) setTimeout(() => { if (win.open !== false) win.close(); }, out.autoClose);
       };
       f.innerHTML = `<button type="button" class="${p}-btn ${p}-ghost" data-cancel>${esc(T.cancel)}</button><button type="button" class="${p}-btn ${p}-primary" data-send>${sendIcon}<span>${esc(T.send)}</span></button>`;
@@ -144,7 +160,7 @@ export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text 
         if (!ta.value.trim()) { msg.textContent = T.empty; ta.focus(); return; }
         e.currentTarget.disabled = true; f.querySelector('[data-cancel]').disabled = true; msg.textContent = T.sending;
         const ok = await reporter.send(reporter.payload(ta.value, { kind, shot, ...extra() }));
-        done(reportOutcome(ok, { text, closeAfter }));
+        done(reportOutcome(ok, { text, closeAfter, why: reporter.lastError }));
       };
     },
   });

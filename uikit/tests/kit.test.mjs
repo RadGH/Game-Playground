@@ -183,6 +183,25 @@ test('report: a hanging server gives up (time limit) instead of "Sending…" for
   assert.equal(R.pending().length, 1);
 });
 
+test('report: the server refusing says why; two sends at once never post a report twice', async () => {
+  const posted = [];
+  let refuse = true;
+  const fetch = async (url, o) => {
+    await new Promise(r => setTimeout(r, 5));
+    if (refuse) return { ok: false, status: 404, json: async () => ({ error: { message: 'No such game' } }) };
+    posted.push(JSON.parse(o.body).text); return { ok: true };
+  };
+  const R = createReporter({ game: 'tr', storage: memStore(), fetch, routes: ['/api/report/tr'], base: 'http://x' });
+  assert.equal(await R.send(R.payload('a')), false);
+  assert.match(R.lastError, /No such game/);
+  assert.match(reportOutcome(false, { why: R.lastError }).msg, /No such game/, 'the window shows the reason');
+  refuse = false;
+  const [x, y] = await Promise.all([R.send(R.payload('b')), R.send(null)]);
+  assert.ok(x && y);
+  assert.deepEqual(posted.sort(), ['a', 'b'], 'each report once');
+  assert.equal(R.lastError, '');
+});
+
 test('report: at most ten wait on the device', async () => {
   const R = createReporter({ game: 'tq', storage: memStore(), fetch: async () => { throw new Error('offline'); }, base: 'http://x' });
   for (let i = 0; i < 13; i++) await R.send(R.payload(`r${i}`));

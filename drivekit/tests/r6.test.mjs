@@ -132,3 +132,14 @@ test('a railing box from the host stops a vehicle driving into it, at an angle t
     d.dispose();
   }
 });
+
+// R6 (owner report realmkit 315: "Stuck on a rock that should be no issue to drive over the top of"): a rock between
+// knee and hip height is a hump in the drive ground (the tyres climb it), not a post.
+test('rocks under CLIMB_ROCK become humps the tyres climb; taller ones stay posts', async () => {
+  const { rockHump, LOW_ROCK, CLIMB_ROCK } = await import('../js/realm-drive.js');
+  const rock = [0, 0, 1.3, 0.8];
+  assert.ok(Math.abs(rockHump([rock], 0, 0) - 0.8) < 1e-9, 'its top at the middle');
+  assert.equal(rockHump([rock], 2.5, 0), 0, 'nothing past its reach');
+  assert.equal(rockHump([[0, 0, 1.3, CLIMB_ROCK + 0.2]], 0, 0), 0, 'a tall rock is a post, no hump');
+  assert.equal(rockHump([[0, 0, 1.3, LOW_ROCK - 0.1]], 0, 0), 0, 'a low one is just driven over');
+});

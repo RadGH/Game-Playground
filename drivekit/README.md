@@ -15,7 +15,7 @@ the car's path and is gone for good (Realm Kit's edits list). 12 Node tests. **V
 go far without getting stuck or flipping over"): a drive score** (headless, 50 routes over 3 realm seeds, km per flip /
 per stuck), Realm Kit's gentle ground smoothed at a vehicle's size, **stock presets re-tuned by a search over Jolt's own
 settings** against the score, and a **Flip back upright** action (Q · controller B · a touch button, shown only while the
-vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests. **R6 (2026-12-11, the owner's list): vehicles never end up inside trees (posts the drawn width, wheel guards, posts off the wheels' test, whole-footprint checks), feet rest on the floor (leg IK), railings and walls are solid, rocks up to 1 m are humps to climb, vehicles no longer near-black; see "Owner's list (R6)". 21 Node tests.** **H6 (2026-12-12, Farhaul's fleet): the bicycle and a motorbike on Jolt's motorcycle controller (lean, pedal power), the box truck, ground grip by surface (paved / gravel / dirt / grass / mud), health and crash damage, cargo mass, modules (each a named set of Jolt settings with a before → after reader), Build Kit bases as statics, Recover to the nearest road or the last safe spot; a Fleet panel and a vehicle picker on the review page. See "The fleet (H6)". 29 Node tests.**
+vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests. **R6 (2026-12-11, the owner's list): vehicles never end up inside trees (posts the drawn width, wheel guards, posts off the wheels' test, whole-footprint checks), feet rest on the floor (leg IK), railings and walls are solid, rocks up to 1 m are humps to climb, vehicles no longer near-black; see "Owner's list (R6)". 21 Node tests.** **H6 (2026-12-12, Farhaul's fleet): the bicycle and a motorbike on Jolt's motorcycle controller (lean, pedal power), the box truck, ground grip by surface (paved / gravel / dirt / grass / mud), health and crash damage, cargo mass, modules (each a named set of Jolt settings with a before → after reader), Build Kit bases as statics, Recover to the nearest road or the last safe spot; a Fleet panel and a vehicle picker on the review page. See "The fleet (H6)". 29 Node tests.** **R320 (2026-12-12, owner report): the bicycle and motorbike were far too weak (bicycle slower than running, 5 km/h up 10°; motorbike stuck on 25° grass) — re-geared pedals and knobby motorbike tyres; see "R320" under the fleet. 31 Node tests.**
 **Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=bicycle|motorbike|jeep|rover|boxtruck` starts
 in that vehicle, `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks|surfaces|grade14` at a place. **Fleet**
 (M) opens the fleet hooks (modules, cargo, health, Recover, the grip table). In Realm Kit: http://localhost:8401/realmkit/ →
@@ -106,9 +106,9 @@ recall, slots, fuel and prices are the game's (H8).
 |---|---|---|---|
 | Model | Vehicle Kit `bicycle` (cranks turn with the back wheel, handlebars with the front) | Vehicle Kit `motorbike` (H7; until then a stand-in: the bicycle at 1.3×): two seats, rider + pillion | Vehicle Kit `boxtruck` (two seats) |
 | Physics | Jolt **MotorcycleController**: its lean controller leans into turns and holds the bike up; fork rake 20°; steering lock halves at 6 m/s | the same, fork rake 25°, halves at 9 m/s | WheeledVehicleController, **four-wheel drive** 40 / 60, six gears |
-| "Engine" | the rider's pedalling: crank torque 80 N·m, 25–110 turns a minute, seven gears (2.4 … 0.5) | 38 N·m single, 1,300–8,500 rpm, five gears | diesel 700 N·m flat, 700–2,800 rpm |
+| "Engine" | the rider's pedalling: crank torque 130 N·m, 25–130 turns a minute, ten close gears (1.8 … 0.34) (R320; was 80 N·m, 25–110, seven gears 2.4 … 0.5) | 38 N·m single, 1,300–8,500 rpm, five gears | diesel 700 N·m flat, 700–2,800 rpm |
 | Weight | 95 kg (bike + rider), centre of mass 0.95 m | 230 kg, 0.8 m, forward 0.15 m (no wheelies, no stoppies; H7 checked a lower 0.68 m: it leaned 37° and fell braking out of a turn, so it stays) | 4,200 kg empty, 1.05 m |
-| Top speed (grass, measured) | 27.6 km/h (design 28) | 85.8 km/h (design 85) | 79.2 km/h (design 80) |
+| Top speed (grass, measured) | 40.4 km/h (R320; was 27.6 — Farhaul still governs it to its design 28) | 85.8 km/h (design 85) | 79.2 km/h (design 80) |
 | Health | 80 | 200 | 900 (jeep 450, rover 600) |
 
 Measured while tuning: the motorbike first wheelied over backwards on a 17 % bank (centre of mass moved forward and lower),
@@ -121,7 +121,7 @@ a low-rpm "engine" (pedals) slipped.
 
 **The 14 % grade** (`tests/h6.test.mjs`, also the track's **Gravel grade: 14 %**): the truck with 1.3 t of cargo (5.5 t)
 climbs 200 m of 14 % gravel from rest, never below ~11 km/h, in 4th; empty it is faster. The bicycle climbs it at ~5.5 km/h
-in its bottom gear.
+in its bottom gear (R320: 14.4 km/h).
 
 ### H7: the motorbike's own model, shells, marks (2026-12-12)
 
@@ -145,6 +145,41 @@ through the game's own cooldown and turns off Tuning and hand gears, `hide` remo
 `S.spawn(model, at, yaw, { shell, marks })`. `createRealmDrive({ spawnBar: false, governor, actions, hide })` passes them
 through; `rd.place(model, [x, z], yaw, { shell, paint, marks })` puts a game's vehicle at its own spot, set down clear
 (recover's placement) when something stands there. Nothing changes for the review page or Realm Kit's Drive button.
+
+### R320: two-wheelers too weak (owner report #320, 2026-12-12)
+
+*"The dirtbike and bicycle are super weak. Dirtbikes can go up steep hills but in this game they struggle at just 10 degree
+incline. I can walk faster than the bicycle."* (Realm 47, ~1900 m up — nothing models thin air; checked.) Causes, measured
+with `tools/climb.mjs` (straight slopes with a rounded toe, full throttle): **bicycle** — the pedal "engine" sat at its red
+line almost all the time (a 110 turns-a-minute band, seven wide gears, 0.45 s per change), where its torque curve fell to
+0.38; in bottom gear (2.4) its red line is ~6 km/h, and on a slope the auto box would not change up (back wheel slipping),
+so it crawled up 10° at 5 km/h; flat top 27.6 km/h, below Realm Kit's run (8.5 m/s = 30.6 km/h). **Motorbike** — plenty
+of torque, but the back tyre lost grip once spinning (0.88 past full slip), so on grass it spun at the red line in 1st:
+20° at 13 km/h, 25° and 30° not at all. Fix (presets only, `data/vehicles.json`; jeep / truck / rover untouched):
+bicycle 130 N·m, 25–130 turns a minute, torque flat to 0.6 then falling, ten close gears 1.8 … 0.34, quick changes
+(0.08 s, 0.1 s apart), change up at 88 / down at 58, tyres [0.15 → 1.1, full slip 1.0]; motorbike tyres keep the H7 curve
+up to a locked wheel (slip 1: braking and handling unchanged) and a **spinning** wheel digs in (slip 1.6 → 1.15, knobby
+tyres). A first try with grip 1.15 at slip 1 made the bike swap ends braking hard in a lean (the h6 test caught it).
+
+| (grass unless said) | Bicycle before → after | Motorbike before → after |
+|---|---|---|
+| Top speed, flat | 27.6 → 40.4 km/h (0–25 in 12.9 → 5.8 s; passes a runner's 30.6 at ~7 s in Realm Kit) | 89.6 → 89.6 km/h (0–60 5.8 → 5.5 s) |
+| 5° (8.7 %), from rest | 11.5 → 16.8 km/h | — |
+| 10° (17.6 %), from rest | 5.0 → 14.4 km/h | 46.1 → 47.4 km/h |
+| 15° (26.8 %), from rest | stuck at 31 m (1.8 km/h) → 11.0 km/h | — |
+| 20° (36 %), from rest | stuck at 17 m → 5.0 km/h | 13.1 → 20.1 km/h (dirt 35.3 → 38.5) |
+| 25° (47 %), from rest | — | stuck → 17.7 km/h |
+| 30° (58 %), from rest / 30 m run-up | — | stuck / stuck → 16.1 / 27.7 km/h (dirt 17.8 / 39.1) |
+| 35° (70 %), 30 m run-up | — | stuck → 12.7 km/h (dirt 28.0) |
+| Drive score (50 routes × 3 seeds) | 0 falls, **7 stuck**, 15.5 km/h → 0 falls, **0 stuck**, 19.2 km/h | 0 / 0, 45.3 km/h → 0 / 0, 45.3 km/h |
+
+Realm Kit, seed 47, in the browser (`tools/r320-shots.mjs`, desktop): the walker runs 30.6 km/h; the bicycle on a dirt road
+30 km/h at 7 s, 37.7 at 16 s, passing a second traveller running beside it at 30.6; up a 9.9° slope (sand) 11–15 km/h
+from rest; the motorbike up a 19.7° slope (grass) from rest 18.7 km/h after 6 s; 0 console errors. Shots
+`shots/r320/desk-*.jpg`, numbers `report-desk.json`, `before.json` / `after.json` (climb.mjs), `score-after.json`.
+Farhaul still governs them (its `h8-drive` test): bicycle 27.3, motorbike 84.9 km/h (design 28 / 85).
+Test: `tests/r320.test.mjs` (2: the bicycle's top speed vs a runner, spin-up, 10° ≥ 10 km/h, 15° ≥ 4; the motorbike's top
+speed, 20° ≥ 15 km/h from rest on dirt and grass, no wheelie, 30° from a 20 m run-up never under 10 km/h and from rest).
 
 ### Ground grip by surface
 
@@ -366,6 +401,9 @@ degrees. The session shows the button (and a "press Q" message) only while `canR
 
 ## Tests and tools
 
+- `node --test drivekit/tests/r320.test.mjs` — 2 checks (R320, a few seconds): the two-wheelers' climb and speed targets.
+  `node drivekit/tools/climb.mjs [--models bicycle,motorbike] [--over '<preset json>'] [--json out.json]` — the climb bench
+  (Node, no lock); `node drivekit/tools/r320-shots.mjs` — the Realm Kit browser check (seed 47; heavy-job lock).
 - `node --test drivekit/tests/h6.test.mjs` — 8 checks (H6, ~1.5 min): the bicycle and motorbike stand at rest, reach their
   top speeds on grass, lean into a turn and brake to a stop upright; the truck's top speed and the loaded 14 % gravel climb;
   grip per surface (stopping distances in order, mud > 1.25 × paved); crash damage (none under 25 km/h, the formula at

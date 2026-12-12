@@ -11,7 +11,7 @@ const run = (d, s, each) => { for (let i = 0; i < Math.round(s * 60); i++) { eac
 const kmh = v => v.state.forward * 3.6;
 
 test('two-wheelers on the motorcycle controller: stand at rest, ride, lean into a turn, never fall on the flat', async () => {
-  const top = { bicycle: [25, 31], motorbike: [80, 92] };
+  const top = { bicycle: [34, 44], motorbike: [80, 92] };   // R320: the bicycle beats a runner (Realm Kit runs 30.6 km/h)
   for (const m of ['bicycle', 'motorbike']) {
     const d = await createDrive({ ground: flat, surface: () => 'grass' });
     const v = d.addVehicle(m, null, { at: FAR, yaw: 0.4 });

@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { setup, loadData, ofType, refusal, knob } from './helpers.mjs';
 import { add, count } from '../js/sim/bag.js';
 import { listFor, buyUnit, sellUnit, buyTotal, discountOf, stockFull, marketOf, servicesOpen, tierDef } from '../js/sim/towns.js';
-import { listMinutes } from '../js/sim/pacing.js';
+import { listMinutes } from './pacing.mjs';
 import { exportSave, importSave } from '../js/sim/save.js';
 import { itemOf } from '../js/sim/items.js';
 import { REASON_TEXT } from '../js/sim/text.js';

@@ -17,9 +17,9 @@
 //  - machines run beside the player (pacing.machines of each): the time is the longer of the player's active time and the
 //    busiest machine kind; then the haul to the town (the best carrier at that tier: bag + its cargo slots, a round trip of
 //    pacing.haulMetres each way, or townMetres for another town) and trips to the outer ring for Lumite and Heartwood.
-import { tune } from './tuning.js';
-import { stackMax } from './items.js';
-import { listFor, buyUnit, sellUnit, newTown } from './towns.js';
+import { tune } from '../js/sim/tuning.js';
+import { stackMax } from '../js/sim/items.js';
+import { listFor, buyUnit, sellUnit, newTown } from '../js/sim/towns.js';
 
 const CARRY = { foot: null, bicycle: 'bicycle', motorbike: 'motorbike', jeep: 'jeep', truck: 'truck' };
 

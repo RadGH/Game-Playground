@@ -1,0 +1,766 @@
+{
+ "seed": 47,
+ "readyS": 34.541,
+ "places": {
+  "road": {
+   "from": [
+    16030,
+    6785
+   ],
+   "dir": [
+    -0.8945141467786698,
+    0.44703964165701066
+   ],
+   "len": 230,
+   "tier": "road"
+  },
+  "c10": {
+   "at": [
+    19215.430432808836,
+    5317.678652273181
+   ],
+   "dir": [
+    0.3346541681515206,
+    -0.942341014568937
+   ],
+   "len": 45,
+   "grade": 17.4,
+   "deg": 9.9,
+   "from": 8.5,
+   "to": 12.8
+  },
+  "c20": {
+   "at": [
+    12865.43189299093,
+    9037.735539332443
+   ],
+   "dir": [
+    0.16304063111782022,
+    0.9866193554784455
+   ],
+   "len": 30,
+   "grade": 35.7,
+   "deg": 19.7,
+   "from": 15.3,
+   "to": 22.2
+  },
+  "check": [
+   0.94,
+   14.18,
+   155.38
+  ],
+  "checkNode": [
+   0.94,
+   14.18,
+   155.38
+  ]
+ },
+ "walker": {
+  "speedKmh": 30.6,
+  "speeds": {
+   "run": 8.5,
+   "walk": 3.2,
+   "swim": 2.6,
+   "jump": 8.2
+  }
+ },
+ "motorbike20": [
+  {
+   "grade": {
+    "at": [
+     12865.43189299093,
+     9037.735539332443
+    ],
+    "dir": [
+     0.16304063111782022,
+     0.9866193554784455
+    ],
+    "len": 30,
+    "grade": 35.7,
+    "deg": 19.7,
+    "from": 15.3,
+    "to": 22.2
+   }
+  },
+  {
+   "t": 0.5,
+   "kmh": -8.3,
+   "along": -1.8,
+   "up": -0.5,
+   "tilt": 16.5,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 1,
+   "kmh": -1,
+   "along": -2.5,
+   "up": -0.7,
+   "tilt": 12.6,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 1.5,
+   "kmh": 5.9,
+   "along": -2.1,
+   "up": -0.6,
+   "tilt": 13.7,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 2,
+   "kmh": 7.6,
+   "along": -1.3,
+   "up": -0.4,
+   "tilt": 17,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 2.5,
+   "kmh": 10.8,
+   "along": 0,
+   "up": 0,
+   "tilt": 16.5,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 3,
+   "kmh": 11.7,
+   "along": 1.5,
+   "up": 0.5,
+   "tilt": 20.8,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 3.5,
+   "kmh": 13.9,
+   "along": 3.3,
+   "up": 1.1,
+   "tilt": 22.1,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 4,
+   "kmh": 15.4,
+   "along": 5.3,
+   "up": 1.9,
+   "tilt": 22.5,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 4.5,
+   "kmh": 17,
+   "along": 7.4,
+   "up": 2.8,
+   "tilt": 23.7,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 5,
+   "kmh": 18.2,
+   "along": 9.8,
+   "up": 3.8,
+   "tilt": 22.9,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 5.5,
+   "kmh": 18.6,
+   "along": 12.2,
+   "up": 4.8,
+   "tilt": 23.2,
+   "surfaces": [
+    "grass"
+   ]
+  },
+  {
+   "t": 6,
+   "kmh": 18.7,
+   "along": 14.9,
+   "up": 5.9,
+   "tilt": 22.7,
+   "surfaces": [
+    "grass"
+   ]
+  }
+ ],
+ "bicycle10": [
+  {
+   "grade": {
+    "at": [
+     19215.430432808836,
+     5317.678652273181
+    ],
+    "dir": [
+     0.3346541681515206,
+     -0.942341014568937
+    ],
+    "len": 45,
+    "grade": 17.4,
+    "deg": 9.9,
+    "from": 8.5,
+    "to": 12.8
+   }
+  },
+  {
+   "t": 0.5,
+   "kmh": -1.6,
+   "along": -0.6,
+   "up": -0.1,
+   "tilt": 15.3,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 1,
+   "kmh": 3.5,
+   "along": -0.5,
+   "up": -0.1,
+   "tilt": 12.1,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 1.5,
+   "kmh": 4.2,
+   "along": 0.1,
+   "up": 0,
+   "tilt": 11.5,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 2,
+   "kmh": 6.8,
+   "along": 0.9,
+   "up": 0.2,
+   "tilt": 13.2,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 2.5,
+   "kmh": 8.4,
+   "along": 2,
+   "up": 0.4,
+   "tilt": 14.7,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 3,
+   "kmh": 9.5,
+   "along": 3.2,
+   "up": 0.7,
+   "tilt": 15,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 3.5,
+   "kmh": 10.6,
+   "along": 4.6,
+   "up": 1,
+   "tilt": 15.3,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 4,
+   "kmh": 11.2,
+   "along": 6.1,
+   "up": 1.4,
+   "tilt": 14.3,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 4.5,
+   "kmh": 9.8,
+   "along": 7.6,
+   "up": 1.7,
+   "tilt": 13,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 5,
+   "kmh": 9.1,
+   "along": 8.9,
+   "up": 2,
+   "tilt": 14,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 5.5,
+   "kmh": 10.6,
+   "along": 10.3,
+   "up": 2.2,
+   "tilt": 12.5,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 6,
+   "kmh": 11.6,
+   "along": 11.8,
+   "up": 2.5,
+   "tilt": 12,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 6.5,
+   "kmh": 10.9,
+   "along": 13.4,
+   "up": 2.8,
+   "tilt": 12.4,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 7,
+   "kmh": 12.4,
+   "along": 15.1,
+   "up": 3.1,
+   "tilt": 10.4,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 7.5,
+   "kmh": 12.8,
+   "along": 17.1,
+   "up": 3.4,
+   "tilt": 8.8,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 8,
+   "kmh": 13.6,
+   "along": 18.9,
+   "up": 3.6,
+   "tilt": 10.7,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 8.5,
+   "kmh": 14.3,
+   "along": 20.9,
+   "up": 4,
+   "tilt": 11.1,
+   "surfaces": [
+    "sand"
+   ]
+  },
+  {
+   "t": 9,
+   "kmh": 14.7,
+   "along": 23,
+   "up": 4.3,
+   "tilt": 10.4,
+   "surfaces": [
+    "sand"
+   ]
+  }
+ ],
+ "bicycleRoad": [
+  {
+   "t": 0.5,
+   "kmh": 6.6,
+   "along": 0.5,
+   "up": 0,
+   "tilt": 1.8,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 1,
+   "kmh": 11.8,
+   "along": 1.9,
+   "up": 0,
+   "tilt": 1.4,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 1.5,
+   "kmh": 13.6,
+   "along": 3.6,
+   "up": -0.1,
+   "tilt": 1.8,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 2,
+   "kmh": 15.3,
+   "along": 5.7,
+   "up": -0.1,
+   "tilt": 0.1,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 2.5,
+   "kmh": 17.6,
+   "along": 8.1,
+   "up": -0.2,
+   "tilt": 0.5,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 3,
+   "kmh": 19,
+   "along": 10.8,
+   "up": -0.2,
+   "tilt": 0.5,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 3.5,
+   "kmh": 20.1,
+   "along": 13.6,
+   "up": -0.3,
+   "tilt": 0.4,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 4,
+   "kmh": 21.9,
+   "along": 16.6,
+   "up": -0.3,
+   "tilt": 0.5,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 4.5,
+   "kmh": 23.6,
+   "along": 19.9,
+   "up": -0.3,
+   "tilt": 0.7,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 5,
+   "kmh": 24.7,
+   "along": 23.2,
+   "up": -0.4,
+   "tilt": 0.7,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 5.5,
+   "kmh": 26.3,
+   "along": 26.9,
+   "up": -0.4,
+   "tilt": 0.9,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 6,
+   "kmh": 27.7,
+   "along": 30.8,
+   "up": -0.4,
+   "tilt": 1.1,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 6.5,
+   "kmh": 28.9,
+   "along": 35,
+   "up": -0.4,
+   "tilt": 1.2,
+   "surfaces": [
+    "dirt"
+   ]
+  },
+  {
+   "t": 7,
+   "kmh": 30,
+   "along": 39.1,
+   "up": -0.4,
+   "tilt": 1.2,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": null
+  },
+  {
+   "t": 7.5,
+   "kmh": 31,
+   "along": 43.5,
+   "up": -0.3,
+   "tilt": 1.4,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -7.9
+  },
+  {
+   "t": 8,
+   "kmh": 31.9,
+   "along": 47.9,
+   "up": -0.3,
+   "tilt": 1.3,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -7.8
+  },
+  {
+   "t": 8.5,
+   "kmh": 32.7,
+   "along": 52.5,
+   "up": -0.3,
+   "tilt": 1.6,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -7.6
+  },
+  {
+   "t": 9,
+   "kmh": 33.4,
+   "along": 57.1,
+   "up": -0.3,
+   "tilt": 1.3,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -7.2
+  },
+  {
+   "t": 9.5,
+   "kmh": 34.1,
+   "along": 61.9,
+   "up": -0.3,
+   "tilt": 1.2,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -6.8
+  },
+  {
+   "t": 10,
+   "kmh": 34.6,
+   "along": 66.9,
+   "up": -0.2,
+   "tilt": 1.3,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -6.3
+  },
+  {
+   "t": 10.5,
+   "kmh": 35.2,
+   "along": 71.9,
+   "up": -0.2,
+   "tilt": 1.2,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -5.7
+  },
+  {
+   "t": 11,
+   "kmh": 35.6,
+   "along": 77.1,
+   "up": -0.2,
+   "tilt": 1.4,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -4.9
+  },
+  {
+   "t": 11.5,
+   "kmh": 36,
+   "along": 82.3,
+   "up": -0.1,
+   "tilt": 1.7,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -4.2
+  },
+  {
+   "t": 12,
+   "kmh": 36.3,
+   "along": 87.3,
+   "up": -0.1,
+   "tilt": 1.4,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -3.4
+  },
+  {
+   "t": 12.5,
+   "kmh": 36.7,
+   "along": 93.2,
+   "up": 0,
+   "tilt": 2.1,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -2.4
+  },
+  {
+   "t": 13,
+   "kmh": 36.9,
+   "along": 98.3,
+   "up": 0,
+   "tilt": 1.5,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -1.6
+  },
+  {
+   "t": 13.5,
+   "kmh": 37.1,
+   "along": 103.6,
+   "up": 0.1,
+   "tilt": 1.8,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": -0.7
+  },
+  {
+   "t": 14,
+   "kmh": 37.3,
+   "along": 108.8,
+   "up": 0.2,
+   "tilt": 1.6,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": 0.3
+  },
+  {
+   "t": 14.5,
+   "kmh": 37.4,
+   "along": 114.2,
+   "up": 0.2,
+   "tilt": 2.5,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": 1.3
+  },
+  {
+   "t": 15,
+   "kmh": 37.5,
+   "along": 119.4,
+   "up": 0.3,
+   "tilt": 1.7,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": 2.2
+  },
+  {
+   "t": 15.5,
+   "kmh": 37.6,
+   "along": 124.7,
+   "up": 0.4,
+   "tilt": 1.6,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": 3.2
+  },
+  {
+   "t": 16,
+   "kmh": 37.7,
+   "along": 130,
+   "up": 0.4,
+   "tilt": 1.5,
+   "surfaces": [
+    "dirt"
+   ],
+   "aheadOfRunner": 4.2
+  }
+ ],
+ "lag": {
+  "seconds": 74,
+  "fps": 59,
+  "frameMs": {
+   "median": 17,
+   "p95": 50,
+   "p99": 60,
+   "worst": 9058
+  },
+  "stalls": {
+   "total": 152,
+   "over100": 13,
+   "over250": 8,
+   "withCompile": 9,
+   "withUploads": 42,
+   "withMemoryDrop": 0,
+   "mostlyUpdate": 19
+  }
+ },
+ "errors": []
+}

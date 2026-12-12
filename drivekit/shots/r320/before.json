@@ -1,0 +1,242 @@
+{
+ "bicycle": {
+  "top_paved": {
+   "top": 27.58515613317835,
+   "tMark": 12.866666666666667
+  },
+  "top_grass": {
+   "top": 27.604936825126995,
+   "tMark": 13.05
+  },
+  "climb_5_0_paved": {
+   "deg": 5,
+   "grade": 8.7,
+   "made": true,
+   "up": 60,
+   "slow": 5.351885100615387,
+   "steady": 11.511612938932702,
+   "worst": 6.6018223001456136,
+   "fell": false,
+   "time": 20.75
+  },
+  "climb_5_0_grass": {
+   "deg": 5,
+   "grade": 8.7,
+   "made": true,
+   "up": 60,
+   "slow": 5.338657706139744,
+   "steady": 11.511285809344725,
+   "worst": 6.625187047171948,
+   "fell": false,
+   "time": 21.333333333333332
+  },
+  "climb_10_0_paved": {
+   "deg": 10,
+   "grade": 17.6,
+   "made": true,
+   "up": 60,
+   "slow": 4.41613048210868,
+   "steady": 5.064470101587732,
+   "worst": 11.580130304964706,
+   "fell": false,
+   "time": 42.53333333333333
+  },
+  "climb_10_0_grass": {
+   "deg": 10,
+   "grade": 17.6,
+   "made": true,
+   "up": 60,
+   "slow": 4.365494620766855,
+   "steady": 5.0299177729841515,
+   "worst": 11.582833383564024,
+   "fell": false,
+   "time": 42.78333333333333
+  },
+  "climb_15_0_paved": {
+   "deg": 15,
+   "grade": 26.8,
+   "made": false,
+   "up": 33.3,
+   "slow": 1.790028228882479,
+   "steady": 1.916267606366189,
+   "worst": 17.01173773200705,
+   "fell": false,
+   "time": 60
+  },
+  "climb_15_0_grass": {
+   "deg": 15,
+   "grade": 26.8,
+   "made": false,
+   "up": 31.5,
+   "slow": 1.6659653697932604,
+   "steady": 1.7995484046581118,
+   "worst": 17.007265869077504,
+   "fell": false,
+   "time": 60
+  },
+  "climb_20_0_paved": {
+   "deg": 20,
+   "grade": 36.4,
+   "made": false,
+   "up": 2.5,
+   "slow": 0,
+   "steady": 0,
+   "worst": 21.51863390048485,
+   "fell": false,
+   "time": 60
+  },
+  "climb_20_0_grass": {
+   "deg": 20,
+   "grade": 36.4,
+   "made": false,
+   "up": 17.5,
+   "slow": 0.5040807347208415,
+   "steady": 1.0353207723741569,
+   "worst": 22.596981199835003,
+   "fell": false,
+   "time": 60
+  }
+ },
+ "motorbike": {
+  "top_paved": {
+   "top": 89.6992279999412,
+   "tMark": 5.416666666666667
+  },
+  "top_grass": {
+   "top": 89.57926660208975,
+   "tMark": 5.8
+  },
+  "climb_10_0_dirt": {
+   "deg": 10,
+   "grade": 17.6,
+   "made": true,
+   "up": 60.2,
+   "slow": 9.443181702682304,
+   "steady": 53.502534436127306,
+   "worst": 12.487994953903538,
+   "fell": false,
+   "time": 7.116666666666666
+  },
+  "climb_10_0_grass": {
+   "deg": 10,
+   "grade": 17.6,
+   "made": true,
+   "up": 60.1,
+   "slow": 8.039809241213035,
+   "steady": 47.259345640637115,
+   "worst": 11.600147769508531,
+   "fell": false,
+   "time": 7.783333333333333
+  },
+  "climb_20_0_dirt": {
+   "deg": 20,
+   "grade": 36.4,
+   "made": true,
+   "up": 60.1,
+   "slow": 9.081523705084441,
+   "steady": 35.3333290649361,
+   "worst": 21.86309741608815,
+   "fell": false,
+   "time": 11.316666666666666
+  },
+  "climb_20_0_grass": {
+   "deg": 20,
+   "grade": 36.4,
+   "made": true,
+   "up": 60,
+   "slow": 7.042378145234882,
+   "steady": 13.328609243142292,
+   "worst": 20.77541317868593,
+   "fell": false,
+   "time": 22.033333333333335
+  },
+  "climb_25_0_dirt": {
+   "deg": 25,
+   "grade": 46.6,
+   "made": true,
+   "up": 60,
+   "slow": 6.232906173369127,
+   "steady": 6.833030211811065,
+   "worst": 26.376630690844454,
+   "fell": false,
+   "time": 32.85
+  },
+  "climb_25_0_grass": {
+   "deg": 25,
+   "grade": 46.6,
+   "made": false,
+   "up": 3.1,
+   "slow": -5.750384758180749,
+   "steady": 0.03328298311179413,
+   "worst": 25.77862081112242,
+   "fell": false,
+   "time": 60
+  },
+  "climb_30_0_dirt": {
+   "deg": 30,
+   "grade": 57.7,
+   "made": false,
+   "up": 2.7,
+   "slow": -7.791711529848683,
+   "steady": 0.022352244111228978,
+   "worst": 31.504098991781362,
+   "fell": false,
+   "time": 60
+  },
+  "climb_30_0_grass": {
+   "deg": 30,
+   "grade": 57.7,
+   "made": false,
+   "up": 0.8,
+   "slow": -4.8720153157821535,
+   "steady": 0.059364521061239864,
+   "worst": 30.54615913574576,
+   "fell": false,
+   "time": 60
+  },
+  "climb_30_30_dirt": {
+   "deg": 30,
+   "grade": 57.7,
+   "made": true,
+   "up": 60.1,
+   "slow": 17.66655008380721,
+   "steady": 27.373881000087966,
+   "worst": 32.620387384199184,
+   "fell": false,
+   "time": 12.283333333333333
+  },
+  "climb_30_30_grass": {
+   "deg": 30,
+   "grade": 57.7,
+   "made": false,
+   "up": 2.4,
+   "slow": -34.04829695443814,
+   "steady": 0.039556146537691704,
+   "worst": 32.542275072435146,
+   "fell": false,
+   "time": 60
+  },
+  "climb_35_30_dirt": {
+   "deg": 35,
+   "grade": 70,
+   "made": false,
+   "up": 1.1,
+   "slow": -35.27132944640868,
+   "steady": 0.05773244264553294,
+   "worst": 37.63963787894622,
+   "fell": false,
+   "time": 60
+  },
+  "climb_35_30_grass": {
+   "deg": 35,
+   "grade": 70,
+   "made": false,
+   "up": 1.3,
+   "slow": -35.383956267645914,
+   "steady": 0.06018752813346507,
+   "worst": 37.74286363743872,
+   "fell": false,
+   "time": 60
+  }
+ }
+}

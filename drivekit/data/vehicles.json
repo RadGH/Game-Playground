@@ -118,7 +118,7 @@
     "model": "bicycle",
     "kind": "bike",
     "health": 80,
-    "about": "A trail bicycle on Jolt's two-wheel (motorcycle) controller: the rider's pedalling is the engine (crank torque, cadence as rpm, six gears), the lean controller leans it into turns and holds it up. Weight = bike + rider.",
+    "about": "A trail bicycle on Jolt's two-wheel (motorcycle) controller: the rider's pedalling is the engine (crank torque, cadence as rpm, ten close gears; R320: strong enough to beat a runner and climb 10° at ~14 km/h), the lean controller leans it into turns and holds it up. Weight = bike + rider.",
     "body": { "mass": 95, "com": [0, 0.95, -0.08], "maxPitchRoll": 180, "hull": [{ "at": [0, 0.62, 0], "half": [0.1, 0.22, 0.42] }, { "at": [0, 1.25, -0.12], "half": [0.2, 0.35, 0.22] }] },
     "contact": { "tester": "cylinder", "convexFraction": 0.5 },
     "lean": { "max": 40, "spring": 2000, "damping": 400, "integration": 0, "decay": 4, "smoothing": 0.8 },
@@ -133,7 +133,7 @@
         "handbrake": 0,
         "antiRoll": 0,
         "suspension": { "min": 0.03, "max": 0.13, "preload": 0, "frequency": 2.2, "damping": 0.5 },
-        "tyre": { "long": [[0, 0], [0.1, 1], [1, 0.8]], "lat": [[0, 0], [5, 1], [90, 0.8]] },
+        "tyre": { "long": [[0, 0], [0.15, 1.1], [1, 1]], "lat": [[0, 0], [5, 1], [90, 0.8]] },
         "wheel": { "inertia": 0.3, "damping": 0.2 }
       },
       {
@@ -144,13 +144,13 @@
         "handbrake": 100,
         "antiRoll": 0,
         "suspension": { "min": 0.02, "max": 0.07, "preload": 0, "frequency": 3.5, "damping": 0.6 },
-        "tyre": { "long": [[0, 0], [0.1, 1], [1, 0.8]], "lat": [[0, 0], [5, 1], [90, 0.8]] },
+        "tyre": { "long": [[0, 0], [0.15, 1.1], [1, 1]], "lat": [[0, 0], [5, 1], [90, 0.8]] },
         "wheel": { "inertia": 0.3, "damping": 0.2 },
         "diff": { "ratio": 1, "split": 1, "limitedSlip": 1.4, "share": 1 }
       }
     ],
-    "engine": { "maxTorque": 80, "minRPM": 25, "maxRPM": 110, "curve": [[0, 1], [0.6, 0.85], [1, 0.38]], "inertia": 0.05, "damping": 0.05 },
-    "gearbox": { "mode": "auto", "gears": [2.4, 1.7, 1.25, 0.95, 0.75, 0.6, 0.5], "reverse": [-1.5], "switchTime": 0.15, "clutchReleaseTime": 0.1, "switchLatency": 0.3, "shiftUp": 95, "shiftDown": 60, "clutchStrength": 100 },
+    "engine": { "maxTorque": 130, "minRPM": 25, "maxRPM": 130, "curve": [[0, 1], [0.6, 1], [0.8, 0.7], [1, 0.25]], "inertia": 0.05, "damping": 0.05 },
+    "gearbox": { "mode": "auto", "gears": [1.8, 1.5, 1.24, 1.03, 0.86, 0.71, 0.59, 0.49, 0.41, 0.34], "reverse": [-1.5], "switchTime": 0.08, "clutchReleaseTime": 0.05, "switchLatency": 0.1, "shiftUp": 88, "shiftDown": 58, "clutchStrength": 100 },
     "drivetrain": { "axleLimitedSlip": 1.4 },
     "variants": {},
     "seats": [{ "role": "driver", "label": "Rider" }],
@@ -162,7 +162,7 @@
     "model": "motorbike",
     "kind": "bike",
     "health": 200,
-    "about": "A two-seat trail motorbike (Vehicle Kit's own model since H7: 2.19 m long, wheels 0.36 / 0.35 m) on Jolt's two-wheel (motorcycle) controller: a small single-cylinder engine, five gears, the lean controller.",
+    "about": "A two-seat trail motorbike (Vehicle Kit's own model since H7: 2.19 m long, wheels 0.36 / 0.35 m) on Jolt's two-wheel (motorcycle) controller: a small single-cylinder engine, five gears, the lean controller; R320: knobby tyres — a spinning back wheel (slip past 1, never a locked one) digs in for grip 1.15, so it climbs 30° slopes; braking is as before.",
     "body": { "mass": 230, "com": [0, 0.8, 0.15], "maxPitchRoll": 180, "hull": [{ "at": [0, 0.64, 0], "half": [0.16, 0.26, 0.6] }, { "at": [0, 1.25, -0.32], "half": [0.22, 0.35, 0.42] }] },
     "contact": { "tester": "cylinder", "convexFraction": 0.5 },
     "lean": { "max": 45, "spring": 5000, "damping": 1000, "integration": 0, "decay": 4, "smoothing": 0.8 },
@@ -177,7 +177,7 @@
         "handbrake": 0,
         "antiRoll": 0,
         "suspension": { "min": 0.08, "max": 0.3, "preload": 0, "frequency": 1.6, "damping": 0.5 },
-        "tyre": { "long": [[0, 0], [0.1, 1.1], [1, 0.8800000000000001]], "lat": [[0, 0], [5, 1.1], [90, 0.8800000000000001]] },
+        "tyre": { "long": [[0, 0], [0.1, 1.1], [1, 0.88], [1.6, 1.15]], "lat": [[0, 0], [5, 1.1], [90, 0.8800000000000001]] },
         "wheel": { "inertia": 0.5, "damping": 0.2 }
       },
       {
@@ -188,7 +188,7 @@
         "handbrake": 238,
         "antiRoll": 0,
         "suspension": { "min": 0.08, "max": 0.28, "preload": 0, "frequency": 1.8, "damping": 0.5 },
-        "tyre": { "long": [[0, 0], [0.1, 1.1], [1, 0.8800000000000001]], "lat": [[0, 0], [5, 1.1], [90, 0.8800000000000001]] },
+        "tyre": { "long": [[0, 0], [0.1, 1.1], [1, 0.88], [1.6, 1.15]], "lat": [[0, 0], [5, 1.1], [90, 0.8800000000000001]] },
         "wheel": { "inertia": 0.5, "damping": 0.2 },
         "diff": { "ratio": 10.7, "split": 1, "limitedSlip": 1.4, "share": 1 }
       }

@@ -3,24 +3,24 @@
 //   const din = createDriveInput({ touchHost, onAction })
 //   din.active = true while the player sits in a vehicle (keys are only read then; touch shows the driving layout)
 //   din.read(dt) → { throttle −1..1 (− = brake, then reverse), steer −1..1 (+ = right), handbrake 0..1, look: [dx, dy] }
-//   onAction(name): 'exit' · 'swap' · 'seat0'..'seat3' · 'camera' · 'shiftUp' · 'shiftDown' · 'tuning' · 'upright'
+//   onAction(name): 'exit' · 'swap' · 'seat0'..'seat3' · 'camera' · 'shiftUp' · 'shiftDown' · 'tuning' · 'upright' · 'recover'
 //   din.showUpright(on)   the touch "Flip back" button (shown only while the vehicle lies on its side or roof, still)
 //
 // Keys: W / ↑ gas · S / ↓ brake, then reverse · A D / ← → steer · Space handbrake · E get out · X next seat ·
-// 1–4 a seat · C camera · R / F gear up / down (gearbox set to "by hand") · T tuning · Q flip back upright (V3).
+// 1–4 a seat · C camera · R / F gear up / down (gearbox set to "by hand") · T tuning · Q flip back upright (V3) · G recover to the road / last safe spot (H6).
 // Controller: right trigger gas · left trigger brake / reverse · left stick steer · A handbrake · Y get out · X next seat ·
-// right shoulder camera · d-pad up / down gears · right stick looks round · Back (View) tuning · B flip back upright.
+// right shoulder camera · d-pad up / down gears · right stick looks round · Back (View) tuning · B flip back upright · d-pad left recover (H6).
 // Touch: the stick steers (left / right) and drives (up = gas, down = brake / reverse); buttons Handbrake, Get out,
 // Next seat, Camera, and Flip back while the vehicle lies on its side or roof.
 import { createTouchControls } from '../../uikit/js/touch.js';
 
 export const DRIVE_KEYS = {
   gas: ['KeyW', 'ArrowUp'], brake: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-  handbrake: ['Space'], exit: ['KeyE'], swap: ['KeyX'], camera: ['KeyC'], shiftUp: ['KeyR'], shiftDown: ['KeyF'], tuning: ['KeyT'], upright: ['KeyQ'],
+  handbrake: ['Space'], exit: ['KeyE'], swap: ['KeyX'], camera: ['KeyC'], shiftUp: ['KeyR'], shiftDown: ['KeyF'], tuning: ['KeyT'], upright: ['KeyQ'], recover: ['KeyG'],
   seat0: ['Digit1'], seat1: ['Digit2'], seat2: ['Digit3'], seat3: ['Digit4'],
 };
-const ACTIONS = ['exit', 'swap', 'camera', 'shiftUp', 'shiftDown', 'tuning', 'upright', 'seat0', 'seat1', 'seat2', 'seat3'];
-const PAD_ACTIONS = { 3: 'exit', 2: 'swap', 1: 'upright', 5: 'camera', 12: 'shiftUp', 13: 'shiftDown', 8: 'tuning' };
+const ACTIONS = ['exit', 'swap', 'camera', 'shiftUp', 'shiftDown', 'tuning', 'upright', 'recover', 'seat0', 'seat1', 'seat2', 'seat3'];
+const PAD_ACTIONS = { 3: 'exit', 2: 'swap', 1: 'upright', 5: 'camera', 12: 'shiftUp', 13: 'shiftDown', 8: 'tuning', 14: 'recover' };
 
 export function createDriveInput({ touchHost = null, onAction = () => {}, coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches } = {}) {
   const held = new Set();

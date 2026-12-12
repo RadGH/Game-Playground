@@ -1,0 +1,56 @@
+{
+  "_doc": "Drive Kit modules (H6, design docs/haulroad.md §6.3): each module tier is a named set of changes to the vehicle's Jolt settings (the preset in data/vehicles.json). A change is [path, op, value]: op mul | add | set; '*' in a path = every axle / every point of a tyre curve; a path missing on a vehicle is skipped (a bicycle's front axle has no differential). `armour` is the share of damage a plated vehicle does not take (drive.damage). Modules marked game: true change nothing in the physics (the game owns them: fuel tank, scanner mast, repair drone). Costs, unlocks and slots are the game's.",
+  "tunedEngine": {
+    "name": "Tuned engine",
+    "about": "More top speed: the final drive is made taller and the engine's torque raised by the same share, so pulling power stays and the top speed (rev limited) rises.",
+    "tiers": [
+      [["engine.maxTorque", "mul", 1.08], ["axles.*.diff.ratio", "mul", 0.9259]],
+      [["engine.maxTorque", "mul", 1.15], ["axles.*.diff.ratio", "mul", 0.8696]],
+      [["engine.maxTorque", "mul", 1.22], ["axles.*.diff.ratio", "mul", 0.8197]]
+    ]
+  },
+  "lowGearing": {
+    "name": "Low gearing",
+    "about": "More climbing pull in first gear, a little less top speed: shorter final drive, shorter first and second gears.",
+    "tiers": [
+      [["axles.*.diff.ratio", "mul", 1.0526], ["gearbox.gears.0", "mul", 1.0925], ["gearbox.gears.1", "mul", 1.045]],
+      [["axles.*.diff.ratio", "mul", 1.087], ["gearbox.gears.0", "mul", 1.196], ["gearbox.gears.1", "mul", 1.095]],
+      [["axles.*.diff.ratio", "mul", 1.1111], ["gearbox.gears.0", "mul", 1.305], ["gearbox.gears.1", "mul", 1.15]]
+    ]
+  },
+  "cargoRack": {
+    "name": "Cargo rack",
+    "about": "Room for more cargo (the game's slots); the rack itself weighs 40 kg a tier.",
+    "tiers": [[["body.mass", "add", 40]], [["body.mass", "add", 80]], [["body.mass", "add", 120]]]
+  },
+  "plating": {
+    "name": "Plating",
+    "about": "Armour plates: damage taken −20 / −35 / −45 %, and 120 kg a tier heavier.",
+    "tiers": [
+      [["body.mass", "add", 120], ["body.armour", "set", 0.2]],
+      [["body.mass", "add", 240], ["body.armour", "set", 0.35]],
+      [["body.mass", "add", 360], ["body.armour", "set", 0.45]]
+    ]
+  },
+  "longTravel": {
+    "name": "Long travel",
+    "about": "Longer suspension droop keeps the wheels down over dips; the body sits a little lower (centre of mass).",
+    "tiers": [
+      [["axles.*.suspension.max", "add", 0.06], ["body.com.1", "add", -0.03]],
+      [["axles.*.suspension.max", "add", 0.1], ["body.com.1", "add", -0.04]],
+      [["axles.*.suspension.max", "add", 0.14], ["body.com.1", "add", -0.05]]
+    ]
+  },
+  "gripTyres": {
+    "name": "Grip tyres",
+    "about": "Grippier tyres: the tyre grip curves (forward and sideways) × 1.10 / 1.18 / 1.25.",
+    "tiers": [
+      [["axles.*.tyre.long.*.1", "mul", 1.1], ["axles.*.tyre.lat.*.1", "mul", 1.1]],
+      [["axles.*.tyre.long.*.1", "mul", 1.18], ["axles.*.tyre.lat.*.1", "mul", 1.18]],
+      [["axles.*.tyre.long.*.1", "mul", 1.25], ["axles.*.tyre.lat.*.1", "mul", 1.25]]
+    ]
+  },
+  "fuelTank": { "name": "Fuel tank", "about": "A bigger tank (the game's fuel).", "game": true, "tiers": [[], [], []] },
+  "scannerMast": { "name": "Scanner mast", "about": "A scanner pulse from the vehicle (the game's scanner).", "game": true, "tiers": [[], [], []] },
+  "repairDrone": { "name": "Repair drone", "about": "Heals the vehicle while parked (the game's repair).", "game": true, "tiers": [[]] }
+}

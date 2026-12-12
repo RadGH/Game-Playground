@@ -9,11 +9,17 @@
 //     trees: Realm Kit's trees (near + impact); rocks(x, z, r) → [[x, z, r, top?]] solid rocks (posts that never
 //     break; one whose top is under LOW_ROCK above the ground is rolled over)
 //     (colliders(x, z, r) → [[x, z, r]] still works in place of both: posts only, nothing breaks)
-//   rd.spawn('jeep' | 'rover')     a vehicle 7 m in front of the walker, its driver's door toward you
+//   rd.spawn('jeep' | 'rover' | 'bicycle' | 'motorbike' | 'boxtruck')   a vehicle in front of the walker, its driver's
+//                                  door toward you
+// H6: each wheel's grip from the ground under it (realm-ground.js realmSurface: player roads from realm.edits, generated
+// roads by tier, the land's layer), Recover finds the nearest road (realmRoads) and the last-safe-spot rule's "way out"
+// is a road or trail within 150 m (realmReachable); `statics` (Build Kit bases: base.driveStatics) pass through.
 //   rd.getIn() · rd.onKey(code) → true when Drive Kit used the key · rd.update(dt, inp) · rd.seated · rd.session
 import { createDrive } from './drive.js';
 import { createDriveSession } from './session.js';
 import { joltLoadMs } from './jolt.js';
+import { realmSurface, realmRoads, realmReachable } from './realm-ground.js';
+import { specFor, PRESETS, presetId } from './drive.js';
 
 /** Rocks standing lower than this above the ground (metres, about knee height) are driven over, not hit. */
 export const LOW_ROCK = 0.5;
@@ -28,7 +34,7 @@ export function rockHump(list, x, z) {
   return h;
 }
 
-export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, boxes = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
+export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, boxes = null, statics = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
   if (!document.querySelector('link[data-drivekit]')) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/drivekit.css', import.meta.url).href; l.dataset.drivekit = '1';
     document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; });
@@ -65,7 +71,7 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
     },
   } : { near: (x, z, r) => posts(colliders, x, z, r) };
   // R6 (report 312): bridge railings, walls and houses as boxes the vehicles meet
-  const drive = await createDrive({ ground, trees: treeSource, boxes });
+  const drive = await createDrive({ ground, trees: treeSource, boxes, statics, surface: realmSurface(realm), roads: realmRoads(realm), reachable: realmReachable(realm) });
   lag?.note?.('drive: Jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const W = ctl.walker;
@@ -81,7 +87,7 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
   // the spawn bar: add a jeep or a rover in front of you
   const bar = document.createElement('div');
   bar.className = 'dk-spawn';
-  bar.innerHTML = '<span>Drive</span><button type="button" data-spawn="jeep">Jeep</button><button type="button" data-spawn="rover">Rover</button><button type="button" data-tune><kbd>T</kbd>Tuning</button>';
+  bar.innerHTML = '<span>Drive</span><button type="button" data-spawn="bicycle">Bicycle</button><button type="button" data-spawn="motorbike">Motorbike</button><button type="button" data-spawn="jeep">Jeep</button><button type="button" data-spawn="rover">Rover</button><button type="button" data-spawn="boxtruck">Truck</button><button type="button" data-tune><kbd>T</kbd>Tuning</button>';
   hudHost.append(bar);
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; b.blur();
@@ -92,11 +98,13 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
    *  R6: and clear of trunks, rocks and the other vehicles (a jeep used to appear round a tree and stay stuck in it). */
   function flatSpot(x, z, yaw, model = 'jeep') {
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    // H6: the model's own footprint (a 7.4 m truck, a 1.8 m bicycle)
+    const dm = specFor(PRESETS[presetId(model)]).dims, hw = dm.width / 2 + 0.25, hl = dm.length / 2 + 0.2;
     const rough = (px, pz) => {
       if (drive.footClear(px, pz, yaw, model, 0.4)) return 99;
       if (realm.waterAt(px, pz) != null && realm.waterAt(px, pz) > realm.groundAt(px, pz) - 0.2) return 99;
       let lo = Infinity, hi = -Infinity;
-      for (const [a, b] of [[0, 0], [1.4, 2.2], [-1.4, 2.2], [1.4, -2.2], [-1.4, -2.2]]) { const h = realm.groundAt(px + a * cy + b * sy, pz - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      for (const [a, b] of [[0, 0], [hw, hl], [-hw, hl], [hw, -hl], [-hw, -hl]]) { const h = realm.groundAt(px + a * cy + b * sy, pz - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
       return hi - lo;                      // metres of rise across the footprint
     };
     let best = { x, z, r: rough(x, z), d: 0 };
@@ -117,7 +125,8 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
       if (drive.vehicles.length >= MAX) { const old = drive.vehicles.find(v => v.seats.list.every(s => s.who == null)); if (old) S.remove(old); }
       const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
       const yaw = Math.atan2(fz, -fx);      // forward = the walker's left, so its left (driver's) side faces the walker
-      const at = flatSpot(W.x + fx * 7, W.z + fz * 7, yaw, model);
+      const reach = 4 + specFor(PRESETS[presetId(model)]).dims.width;
+      const at = flatSpot(W.x + fx * reach, W.z + fz * reach, yaw, model);
       if (at.steep) S.say?.('Steep ground here: it may roll');
       const veh = S.spawn(model, [at.x, at.z], yaw);
       const m = S.views.get(veh).model;

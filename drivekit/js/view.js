@@ -24,7 +24,10 @@ function liftedMaterial(THREE, m) {
 }
 
 export function createVehicleView({ THREE, veh, scene, paint = null, trim = null, shadows = false }) {
-  const model = buildModel(veh.model, { paint: paint || undefined, trim: trim || undefined });
+  // H6: a stand-in shell (the motorbike until Vehicle Kit makes it: the bicycle at 1.3×, its own paint)
+  const stand = veh.def.standIn, k = stand?.scale || 1;
+  const model = buildModel(veh.model, { paint: paint || stand?.paint || undefined, trim: trim || stand?.trim || undefined });
+  if (k !== 1) model.scale.setScalar(k);
   model.traverse(o => { if (o.isMesh && o.material?.userData?.kind === 'vehicle') o.material = liftedMaterial(THREE, o.material); });
   model.name = 'drive ' + veh.model;
   const U = model.userData;
@@ -41,6 +44,10 @@ export function createVehicleView({ THREE, veh, scene, paint = null, trim = null
     }
   }
   const steering = U.movers.find(m => m.kind === 'steering_wheel' && m.node)?.node;
+  // H6: a bicycle's handlebars turn with the front wheel, its cranks with the back wheel (pedalling)
+  const bars = U.movers.find(m => m.kind === 'handlebars' && m.node)?.node, cranks = U.movers.find(m => m.kind === 'crank' && m.node)?.node;
+  const pedal = veh.def.kind === 'bike' && !stand;
+  let lastSpin = 0;
   if (shadows) model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(model);
   const front = veh.phys.wheels.findIndex(w => veh.def.axles[w.axle].steer > 0);
@@ -52,11 +59,18 @@ export function createVehicleView({ THREE, veh, scene, paint = null, trim = null
       model.quaternion.set(P.quat[0], P.quat[1], P.quat[2], P.quat[3]);
       for (let i = 0; i < wheels.length; i++) {
         const w = wheels[i], p = P.wheels[i]; if (!w) continue;
-        w.pivot.position.y = p.y;
+        w.pivot.position.y = p.y / k;
         w.pivot.rotation.y = p.steer;
         w.spin.rotation.x = p.spin;
       }
       if (steering && front >= 0) steering.rotation.y = -P.wheels[front].steer * 5;
+      if (bars && front >= 0) bars.rotation.y = P.wheels[front].steer;
+      if (cranks && pedal) {
+        // the wheel's angle wraps round: turn the cranks by its change (a little over half the wheel's turn, a mid gear)
+        const sp = P.wheels[P.wheels.length - 1].spin; let dd = sp - lastSpin; lastSpin = sp;
+        while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+        cranks.rotation.x += dd * 0.55;
+      }
     },
     dispose() { scene.remove(model); },
   };

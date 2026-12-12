@@ -5,7 +5,7 @@
 //   cost = (flips + stucks) per km on the OLD ground at cruise speed   (hard: what the realm was before V3)
 //        + (flips + stucks) per km on the NEW ground at 1.5× cruise    (the smoothed realm, driven hard)
 //        − 0.002 × average km/h of both                                 (ties go to the faster set)
-//   node drivekit/tools/tune-search.mjs [jeep|rover] [--routes 24] [--json out.json]
+//   node drivekit/tools/tune-search.mjs [jeep|rover|boxtruck] [--routes 24] [--json out.json]
 // Takes the machine-wide heavy-job lock (CPU only, ~10 min a vehicle).
 import { PRESETS, applyVariant } from '../js/drive.js';
 import { loadRealms, makeRoutes, scoreRuns } from './score.mjs';
@@ -15,6 +15,11 @@ export const KNOBS = {
   jeep: {
     'axles.*.suspension.frequency': [0.9, 2.6], 'axles.*.suspension.damping': [0.2, 0.9], 'axles.*.suspension.max': [0.38, 0.6],
     'axles.*.antiRoll': [0, 4000], 'body.com.1': [0.45, 0.7], 'axles.*.tyre.lat.1.1': [0.9, 1.4],
+  },
+  // H6: the box truck (its springs, droop, anti-roll, centre of mass, side grip)
+  boxtruck: {
+    'axles.*.suspension.frequency': [1.0, 2.4], 'axles.*.suspension.damping': [0.2, 0.9], 'axles.*.suspension.max': [0.3, 0.5],
+    'axles.*.antiRoll': [0, 8000], 'body.com.1': [0.85, 1.2], 'axles.*.tyre.lat.1.1': [0.8, 1.2],
   },
   rover: {
     'axles.*.suspension.frequency': [0.7, 2.0], 'axles.*.suspension.damping': [0.2, 0.9], 'axles.*.suspension.max': [0.65, 0.95],

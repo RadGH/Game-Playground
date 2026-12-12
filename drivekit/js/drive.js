@@ -22,12 +22,27 @@
 //   drive.nearest(x, z, within = 6) → vehicle | null
 //   v.def (the live preset) + v.tune() after changing it; drive.setGravity(g); drive.stats; drive.dispose()
 // World coordinates in and out. Jolt sees them minus a local origin that follows the focus vehicle (far from 0 is fine).
+//
+// H6 (2026-12-12, the fleet — README "The fleet (H6)"):
+//   createDrive({ …, surface?(x, z) → 'dirt' | 'gravel' | 'paved' | 'grass' | 'mud' | … | null,
+//                 roads?: { nearest(x, z, within) → { x, z, yaw? } | null }, reachable?(x, z) → bool,
+//                 statics?(x, z, r) → [{ key, kind: 'box', at, half, quat? }] })
+//     surface: the ground under each wheel (sampled 10× a second) scales that tyre's grip (fleet.js GRIP)
+//     statics: a host's solid boxes near the vehicles (Build Kit base.driveStatics), kept as Jolt statics like `boxes`;
+//              drive.addStaticSource(fn) → remove() adds another (each base)
+//   veh.health / veh.maxHealth / veh.wrecked · drive.damage(v, amount, from) · drive.setHealth(v, hp)
+//   drive.on('damage' | 'wrecked' | 'crash', fn) → off()   crash damage from hits over 25 km/h (fleet.js crashDamage)
+//   drive.setCargo(v, kg) · drive.setModules(v, [{ id, tier }]) · drive.moduleReport(v, id, tier)
+//   drive.recover(v, spot?) → { ok, kind: 'road' | 'safe' | 'here', at, yaw }   v.safe = the last safe spot (every 5 s)
+//   'bicycle' and 'motorbike' run on Jolt's motorcycle controller (vehicle.js), 'boxtruck' is the hauler
 import { loadJolt, joltLoadMs } from './jolt.js';
 import { createWorld, LAYER_POST } from './world.js';
 import { createGroundPatch } from './ground.js';
 import { createVehicle } from './vehicle.js';
 import { createSeats } from './seats.js';
 import { modelSpec } from '../../vehiclekit/js/spec.js';
+import { gripOf, crashDamage, pickRecoverSpot, applyModules, moduleReport, scaleSpec, MODULES, vehicleNumbers } from './fleet.js';
+export { GRIP, gripOf, crashDamage, pickRecoverSpot, applyModules, moduleReport, vehicleNumbers, MODULES } from './fleet.js';
 
 async function readJson(rel) {
   const url = new URL(rel, import.meta.url);
@@ -77,7 +92,42 @@ export function rotate(q, v) {
 }
 const yawOf = q => { const f = rotate(q, [0, 0, 1]); return Math.atan2(f[0], f[2]); };
 
-export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc = null, gravity = -9.81, patchSize = 256, treeRadius = 40, maxCatchUp = 3, budgetMs = 2 } = {}) {
+/** H6: the Vehicle Kit spec a preset drives with (a stand-in shell = another model scaled until its own exists). */
+const specCache = new Map();
+export function specFor(def) {
+  if (!def.standIn?.scale) return modelSpec(def.model);
+  const k = def.model + '×' + def.standIn.scale;
+  if (!specCache.has(k)) specCache.set(k, scaleSpec(modelSpec(def.model), def.standIn.scale));
+  return specCache.get(k);
+}
+/** H6: the preset id for a model or preset name ('motorbike' → its own; 'jeep' → 'jeep'). */
+export const presetId = id => (PRESETS[id] && !id.startsWith('_') ? id : Object.keys(PRESETS).find(k => PRESETS[k].model === id) || null);
+
+/** H6: a crash = the body's flat speed changing faster than this (m/s²; hard braking is ~10, a hit on a post 100+). */
+export const CRASH_ACCEL = 35;
+/** H6: the last-safe-spot recorder: every this many seconds while driven. */
+export const SAFE_EVERY = 5, SAFE_SLOPE = 20;
+
+/** 2D boxes overlap (separating axes): a = { x, z, ux, uz (unit axis), hx, hz }, b the same. */
+function obbOverlap(a, b, margin = 0) {
+  const axes = [[a.ux, a.uz], [-a.uz, a.ux], [b.ux, b.uz], [-b.uz, b.ux]], dx = b.x - a.x, dz = b.z - a.z;
+  const ext = (o, [ax, az]) => o.hx * Math.abs(o.ux * ax + o.uz * az) + o.hz * Math.abs(-o.uz * ax + o.ux * az);
+  for (const ax of axes) if (Math.abs(dx * ax[0] + dz * ax[1]) > ext(a, ax) + ext(b, ax) + margin) return false;
+  return true;
+}
+/** A static box { at, half, quat } as a flat box + its height range (tilted ones: what covers them). */
+function flatBox(at, half, quat = [0, 0, 0, 1]) {
+  const ux0 = rotate(quat, [1, 0, 0]), l = Math.hypot(ux0[0], ux0[2]) || 1, ux = ux0[0] / l, uz = ux0[2] / l;
+  let hx = 0, hz = 0, y0 = Infinity, y1 = -Infinity;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    const c = rotate(quat, [sx * half[0], sy * half[1], sz * half[2]]);
+    hx = Math.max(hx, Math.abs(c[0] * ux + c[2] * uz)); hz = Math.max(hz, Math.abs(-c[0] * uz + c[2] * ux));
+    y0 = Math.min(y0, at[1] + c[1]); y1 = Math.max(y1, at[1] + c[1]);
+  }
+  return { x: at[0], z: at[2], ux, uz, hx, hz, y0, y1 };
+}
+
+export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc = null, statics: staticSrc = null, surface = null, roads = null, reachable = null, gravity = -9.81, patchSize = 256, treeRadius = 40, maxCatchUp = 3, budgetMs = 2 } = {}) {
   if (!ground?.heightAt) throw new Error('Drive Kit: createDrive needs ground.heightAt(x, z)');
   // the tree source: Tree Kit shaped ({ near, impact? }) or a plain function of trunks as [x, z, r]
   const trees = !treeSrc ? null : typeof treeSrc === 'function' ? { near: (x, z, r) => treeSrc(x, z, r).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) } : treeSrc;
@@ -94,14 +144,20 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
   const boxBodies = new Map();
   const softTrees = new Map();                // key → trunk (no post: saplings and bushes)
   const tried = new Map();                    // key → step number of the last impact that did not break it
+  // H6: Build Kit's bases (and any host's solid boxes) as statics near the vehicles
+  const staticSources = new Set(staticSrc ? [staticSrc] : []);
+  const staticBodies = new Map();             // key → { body, box (flat), item }
+  const listeners = { damage: new Set(), wrecked: new Set(), crash: new Set() };
+  const emit = (ev, o) => { for (const f of listeners[ev]) try { f(o); } catch (e) { console.warn('drivekit ' + ev, e); } };
   let acc = 0, focus = null, treeT = 0, nextId = 1;
-  const stats = { joltLoadMs: joltLoadMs(), steps: 0, physicsMs: 0, stepMs: 0, frameSteps: 0, patchMs: 0, treesMs: 0, trees: 0, patchSwaps: 0, reorigins: 0, bodies: 0 };
+  const stats = { joltLoadMs: joltLoadMs(), steps: 0, physicsMs: 0, stepMs: 0, frameSteps: 0, patchMs: 0, treesMs: 0, trees: 0, patchSwaps: 0, reorigins: 0, bodies: 0, statics: 0 };
 
   function addVehicle(modelId, preset = null, { at = null, yaw = 0, paint = null } = {}) {
-    const base = PRESETS[modelId] || Object.values(PRESETS).find(p => p.model === modelId);
+    const pid = presetId(modelId);
+    const base = pid && PRESETS[pid];
     if (!base) throw new Error(`Drive Kit: no preset for ${modelId}`);
     const def = typeof preset === 'string' ? mergePreset(PRESETS[preset], null) : mergePreset(base, preset);
-    const spec = modelSpec(def.model);
+    const spec = specFor(def);
     const p = at || [0, 0];
     const x = p[0], z = p.length === 3 ? p[2] : p[1];
     const y = p.length === 3 ? p[1] : ground.heightAt(x, z) + 0.15;
@@ -111,7 +167,10 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     const v = createVehicle(world, def, spec, { at: [x, y, z], yaw });
     const seats = createSeats(def, spec);
     const veh = {
-      id: nextId++, model: def.model, name: def.name, def, spec, seats, phys: v, patch, paint,
+      id: nextId++, model: def.model, preset: typeof preset === 'string' ? preset : pid, name: def.name, def, spec, seats, phys: v, patch, paint,
+      // H6: health, damage, cargo, modules, the ground under each wheel, the last safe spot
+      maxHealth: def.health ?? 500, health: def.health ?? 500, wrecked: false, cargo: 0, modules: [], baseDef: null,
+      surfaces: v.wheels.map(() => null), safe: null, safeT: 0, crash: null, lastCrash: null,
       prev: null, cur: null, pose: { pos: [x, y, z], quat: [0, 0, 0, 1], wheels: v.wheels.map(() => ({ y: 0, steer: 0, spin: 0, contact: false })) },
       get state() { return veh.cur; },
       drive(o) { v.drive(o); },
@@ -144,7 +203,26 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     }
   }
 
+  /** H6: the host's static boxes (Build Kit bases) near the moving / focus vehicles, kept in step as Jolt statics. */
+  function refreshStatics() {
+    if (!staticSources.size && !staticBodies.size) return;
+    const want = new Map();
+    for (const veh of vehicles) {
+      if (veh !== focus && veh.cur.speed < 0.2) continue;
+      const p = veh.cur.pos;
+      for (const src of staticSources) for (const s of src(p[0], p[2], treeRadius) || []) if (s.kind === 'box' || !s.kind) want.set(s.key ?? (s.at.map(n => n.toFixed(2)).join(',') + '|' + s.half.join(',')), s);
+    }
+    for (const [k, o] of staticBodies) if (!want.has(k)) { world.removeBody(o.body); staticBodies.delete(k); }
+    for (const [k, s] of want) {
+      if (staticBodies.has(k)) continue;
+      const half = s.half.map(h => Math.max(0.02, h));
+      staticBodies.set(k, { body: world.addStatic(world.box(...half), s.at, s.quat || [0, 0, 0, 1], { friction: s.friction ?? 0.9 }), box: flatBox(s.at, half, s.quat), item: s });
+    }
+    stats.statics = staticBodies.size;
+  }
+
   function refreshTrees() {
+    refreshStatics();
     if (!trees && !boxSrc) return;
     const t0 = performance.now();
     const want = new Map();
@@ -214,10 +292,70 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
         const lose = toward * (1 - k2);
         const v = new J.Vec3(vx - ux * lose, c.vel[1], vz - uz * lose); world.bi.SetLinearVelocity(veh.body.GetID(), v); J.destroy(v);
         c.vel[0] = vx - ux * lose; c.vel[2] = vz - uz * lose;
+        // H6: what the break took away is a crash (the step's own velocity check never sees it: set between steps)
+        if (lose * 3.6 > 1) crashed(veh, lose * 3.6, soft ? 'sapling' : 'tree');
         stats.broken = (stats.broken || 0) + 1;
         (stats.hits ||= []).push({ trunk: trunk.id ?? k, along: +along.toFixed(2), side: +side.toFixed(2), halfL, speed: +speed.toFixed(2), toward: +toward.toFixed(2), left: Math.round(left), vAfter: +Math.hypot(c.vel[0], c.vel[2]).toFixed(2) }); if (stats.hits.length > 8) stats.hits.shift();
       }
     }
+  }
+
+  // ---- H6: damage
+  function hurt(veh, amount, from, info = {}) {
+    if (!(amount > 0) || veh.wrecked) return 0;
+    const taken = amount * (1 - Math.min(0.95, veh.def.body.armour || 0));
+    veh.health = Math.max(0, veh.health - taken);
+    emit('damage', { vehicle: veh, amount: taken, raw: amount, from, health: veh.health, ...info });
+    if (veh.health <= 0 && !veh.wrecked) { veh.wrecked = true; emit('wrecked', { vehicle: veh, from }); }
+    return taken;
+  }
+  /** A crash that took `lostKmh` off the vehicle: design §6.4 damage over 25 km/h. */
+  function crashed(veh, lostKmh, from = 'crash') {
+    const mass = veh.phys.mass, dmg = crashDamage(lostKmh, mass);
+    veh.lastCrash = { kmh: +lostKmh.toFixed(1), damage: +dmg.toFixed(1), from, step: stats.steps };
+    emit('crash', { vehicle: veh, kmh: lostKmh, damage: dmg, from });
+    if (dmg > 0) hurt(veh, dmg, from, { kmh: lostKmh });
+  }
+  /** After each step: a sudden change of flat velocity (over CRASH_ACCEL) that slows the vehicle is a crash; its whole
+   *  velocity change counts (a glancing hit that turns it counts what it turned too). */
+  function crashCheck(veh) {
+    const a = veh.prev.vel, b = veh.cur.vel, dv = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    const C = veh.crash;
+    if (dv / STEP > CRASH_ACCEL && (!C || C.n < 20)) {
+      if (!C) veh.crash = { v0: [a[0], a[2]], v1: [b[0], b[2]], n: 1 };
+      else { C.v1[0] = b[0]; C.v1[1] = b[2]; C.n++; }
+    } else if (C) {
+      veh.crash = null;
+      // only a hit that slowed it (a host setting its speed, a push from behind, is not a crash)
+      if (Math.hypot(C.v1[0], C.v1[1]) < Math.hypot(C.v0[0], C.v0[1]) - 0.5) crashed(veh, Math.hypot(C.v1[0] - C.v0[0], C.v1[1] - C.v0[1]) * 3.6, 'crash');
+    }
+  }
+  // ---- H6: the ground under each wheel → its grip; the last safe spot
+  function sampleSurface(veh) {
+    if (!surface) return;
+    for (let i = 0; i < veh.phys.wheels.length; i++) {
+      const p = veh.phys.contactAt(i); if (!p) continue;
+      const s = surface(p[0], p[1]); veh.surfaces[i] = s; veh.phys.grip[i] = gripOf(s);
+    }
+  }
+  const onRoad = (x, z) => !!roads?.nearest?.(x, z, 3);
+  /** Why a spot is not safe to come back to (null = safe): upright, all wheels down, ground under SAFE_SLOPE, dry, a way out. */
+  function unsafe(veh) {
+    const c = veh.cur, [x, , z] = c.pos;
+    if (D.tilt(veh) > 25) return 'leaning';
+    if (c.contacts < veh.phys.wheels.length) return 'a wheel off the ground';
+    const g = Math.max(Math.abs(ground.heightAt(x + 2, z) - ground.heightAt(x - 2, z)), Math.abs(ground.heightAt(x, z + 2) - ground.heightAt(x, z - 2))) / 4;
+    if (g > Math.tan(SAFE_SLOPE * Math.PI / 180)) return 'steep';
+    const w = ground.waterAt?.(x, z); if (w != null && w > ground.heightAt(x, z) - 0.2) return 'water';
+    if (!onRoad(x, z) && reachable && !reachable(x, z)) return 'no way out';
+    return null;
+  }
+  function recordSafe(veh) {
+    if (veh.wrecked || veh.seats.driver == null) return;
+    veh.safeT -= STEP;
+    if (veh.safeT > 0) return;
+    veh.safeT = SAFE_EVERY;
+    if (!unsafe(veh)) { const f = rotate(veh.cur.quat, [0, 0, 1]); veh.safe = { x: veh.cur.pos[0], z: veh.cur.pos[2], yaw: Math.atan2(f[0], f[2]), road: onRoad(veh.cur.pos[0], veh.cur.pos[2]), step: stats.steps }; }
   }
 
   function step(dt) {
@@ -227,14 +365,19 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     const t0 = performance.now();
     while (acc >= STEP && n < maxCatchUp) {
       for (const veh of vehicles) {
-        if (veh.seats.driver == null) veh.phys.drive({ throttle: 0, steer: 0, brake: 0, handbrake: 1 });
+        // nobody driving, or wrecked (H6: it can't drive until repaired): brakes on
+        if (veh.seats.driver == null || veh.wrecked) veh.phys.drive({ throttle: 0, steer: 0, brake: veh.wrecked ? 0.6 : 0, handbrake: 1 });
         veh.phys.prePhysics();
       }
       if (trees?.impact) impacts();
       const s0 = performance.now();
       world.step(STEP);
       stats.stepMs = performance.now() - s0;
-      for (const veh of vehicles) { const t = veh.prev; veh.prev = veh.cur; veh.cur = veh.phys.read(t); }
+      for (const veh of vehicles) {
+        const t = veh.prev; veh.prev = veh.cur; veh.cur = veh.phys.read(t);
+        crashCheck(veh); recordSafe(veh);
+        if ((stats.steps + veh.id) % 6 === 0) sampleSurface(veh);
+      }
       acc -= STEP; n++; stats.steps++;
     }
     if (n >= maxCatchUp) acc = Math.min(acc, STEP);       // never spiral: drop time the page could not keep up with
@@ -279,7 +422,18 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     if (trees) for (const o of trees.near(x, z, reach + 3)) if (!o.soft && !felled.has(o.id ?? (o.x.toFixed(1) + '_' + o.z.toFixed(1))) && overlap(x, z, yaw, veh, o, margin)) return 'a tree';
     for (const o of statics) if (o.r && overlap(x, z, yaw, veh, { x: o.at[0], z: o.at[2], r: o.r }, margin)) return 'a rock';
     for (const o of vehicles) if (o !== veh && Math.hypot(o.cur.pos[0] - x, o.cur.pos[2] - z) < Math.hypot(o.spec.dims.length, o.spec.dims.width) / 2 + reach) return 'another vehicle';
+    // H6: walls, foundations, houses, railings (host boxes, Build Kit statics, boxes added by hand) under the body's height
+    const gy = ground.heightAt(x, z), me = { x, z, ux: Math.cos(yaw), uz: -Math.sin(yaw), hx: d.width / 2, hz: d.length / 2 };
+    for (const b of boxesNear(x, z, reach + 4)) if (b.y1 > gy + 0.25 && b.y0 < gy + d.height + 0.3 && obbOverlap(me, b, margin)) return 'a wall';
     return null;
+  }
+  /** H6: every solid box near a point as a flat box + height range (host boxes, static sources, addStatic boxes). */
+  function boxesNear(x, z, r) {
+    const out = [];
+    if (boxSrc) for (const b of boxSrc(x, z, r)) { const yaw = b.yaw || 0; out.push({ x: b.x, z: b.z, ux: Math.cos(yaw), uz: -Math.sin(yaw), hx: b.w / 2, hz: b.d / 2, y0: b.y0, y1: b.y1 }); }
+    for (const src of staticSources) for (const s of src(x, z, r) || []) out.push(flatBox(s.at, s.half, s.quat));
+    for (const o of statics) if (o.kind === 'box' && Math.hypot(o.at[0] - x, o.at[2] - z) < r + Math.hypot(...o.half)) out.push(o.flat ||= flatBox(o.at, o.half, o.quat));
+    return out;
   }
   function canStand(x, z, veh) {
     const y = ground.heightAt(x, z);
@@ -289,7 +443,42 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     if (trees) for (const o of trees.near(x, z, 3)) if (!o.soft && Math.hypot(o.x - x, o.z - z) < o.r + 0.45) return 'a tree';
     for (const [, o] of statics.entries()) if (o.r && Math.hypot(o.at[0] - x, o.at[2] - z) < o.r + 0.4) return 'a rock';
     for (const o of vehicles) if (inside(o, [x, y + 0.9, z], o === veh ? 0.15 : 0.35)) return 'another vehicle';
+    const pt = { x, z, ux: 1, uz: 0, hx: 0.3, hz: 0.3 };
+    for (const b of boxesNear(x, z, 4)) if (b.y1 > y + 0.4 && b.y0 < y + 1.8 && obbOverlap(pt, b)) return 'a wall';
     return null;
+  }
+  /**
+   * Set a vehicle on its wheels near (x0, z0) facing yaw: there, or the nearest spot within ~15 m that is dry, not steep
+   * (the least rise under its footprint) and clear of trunks, rocks, walls and other vehicles (V3 flip back, H6 recover).
+   */
+  function placeNear(veh, x0, z0, yaw) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const d = veh.spec.dims, hl = d.length / 2 + 0.3, hw = d.width / 2 + 0.3;
+    const foot = [[0, 0], [hw, hl], [-hw, hl], [hw, -hl], [-hw, -hl], [hw, 0], [-hw, 0], [0, hl], [0, -hl]];
+    const rough = (x, z) => {
+      let lo = Infinity, hi = -Infinity;
+      for (const [a, b] of foot) { const h = ground.heightAt(x + a * cy + b * sy, z - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      const w = ground.waterAt?.(x, z); if (w != null && w - lo > 0.6) return null;
+      // R6: the whole footprint clear of trunks and rocks (was a circle of the half-width round the middle: a trunk
+      // under the bonnet or the boot passed); H6: and walls
+      if (footClear(x, z, yaw, veh)) return null;
+      return { rise: hi - lo, top: hi };
+    };
+    let best = null;
+    for (const ring of [0, 2.5, 5, 7.5, 10, 12.5, 15]) {
+      for (let k = 0; k < (ring ? 12 : 1); k++) {
+        const a = k / 12 * Math.PI * 2, x = x0 + Math.cos(a) * ring, z = z0 + Math.sin(a) * ring, r = rough(x, z);
+        if (!r) continue;
+        const score = r.rise + ring * 0.04;
+        if (!best || score < best.score) best = { x, z, ...r, score };
+      }
+      if (best && best.rise < 0.6) break;
+    }
+    if (!best) best = { x: x0, z: z0, top: ground.heightAt(x0, z0) };
+    const at = [best.x, best.top + 0.35, best.z];
+    veh.place(at, yaw);
+    veh.crash = null;
+    return { at, yaw };
   }
 
   const D = {
@@ -402,37 +591,60 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       const f = rotate(veh.cur.quat, [0, 0, 1]), u = rotate(veh.cur.quat, [0, 1, 0]);
       // facing: the body's forward flattened; on its nose or tail the up axis (the roof) tells which way it faced
       let fx = f[0], fz = f[2]; if (Math.hypot(fx, fz) < 0.3) { fx = -u[0] * Math.sign(f[1] || 1); fz = -u[2] * Math.sign(f[1] || 1); }
-      const yaw = keepYaw ? yawOf(veh.cur.quat) : Math.atan2(fx, fz), cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const d = veh.spec.dims, hl = d.length / 2 + 0.3, hw = d.width / 2 + 0.3;
-      const foot = [[0, 0], [hw, hl], [-hw, hl], [hw, -hl], [-hw, -hl], [hw, 0], [-hw, 0], [0, hl], [0, -hl]];
-      const [x0, , z0] = veh.cur.pos;
-      const rough = (x, z) => {
-        let lo = Infinity, hi = -Infinity;
-        for (const [a, b] of foot) { const h = ground.heightAt(x + a * cy + b * sy, z - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
-        const w = ground.waterAt?.(x, z); if (w != null && w - lo > 0.6) return null;
-        // R6: the whole footprint clear of trunks and rocks (was a circle of the half-width round the middle: a trunk
-        // under the bonnet or the boot passed)
-        if (footClear(x, z, yaw, veh)) return null;
-        return { rise: hi - lo, top: hi };
-      };
-      let best = null;
-      for (const ring of [0, 2.5, 5, 7.5, 10, 12.5, 15]) {
-        for (let k = 0; k < (ring ? 12 : 1); k++) {
-          const a = k / 12 * Math.PI * 2, x = x0 + Math.cos(a) * ring, z = z0 + Math.sin(a) * ring, r = rough(x, z);
-          if (!r) continue;
-          const score = r.rise + ring * 0.04;
-          if (!best || score < best.score) best = { x, z, ...r, score };
-        }
-        if (best && best.rise < 0.6) break;
-      }
-      if (!best) best = { x: x0, z: z0, top: ground.heightAt(x0, z0) };
-      const at = [best.x, best.top + 0.35, best.z];
-      veh.place(at, yaw);
+      const yaw = keepYaw ? yawOf(veh.cur.quat) : Math.atan2(fx, fz);
+      const { at } = placeNear(veh, veh.cur.pos[0], veh.cur.pos[2], yaw);
       stats.righted = (stats.righted || 0) + 1;
       return { ok: true, at, yaw };
     },
+    // ---------------------------------------------------------------- H6: the fleet
+    /** Listen: 'damage' { vehicle, amount, raw, from, health, kmh? } · 'wrecked' { vehicle, from } · 'crash' { vehicle, kmh, damage, from }. → off() */
+    on(ev, fn) { listeners[ev].add(fn); return () => listeners[ev].delete(fn); },
+    /** An outside hit (a creature's blow, a game rule): `amount` health, less the vehicle's armour (plating). → taken */
+    damage(veh, amount, from = 'hit') { return hurt(veh, amount, from); },
+    /** Set health (a game's repair). Above 0 it can drive again. */
+    setHealth(veh, hp) { veh.health = Math.max(0, Math.min(veh.maxHealth, hp)); if (veh.health > 0) veh.wrecked = false; return veh.health; },
+    /** Cargo mass (kg) on top of the body (Jolt's own mass, live). → total mass */
+    setCargo(veh, kg) { veh.cargo = Math.max(0, +kg || 0); return veh.phys.setExtraMass(veh.cargo); },
+    /** Modules on (replaces the list): [{ id, tier }] over the vehicle's settings without modules (`base`: a new one). */
+    setModules(veh, mods = [], base = null) {
+      if (base) veh.baseDef = structuredClone(base);
+      else if (!veh.baseDef) veh.baseDef = structuredClone(veh.def);
+      veh.modules = mods.map(m => ({ id: m.id, tier: m.tier || 1 }));
+      const def = applyModules(veh.baseDef, veh.modules);
+      for (const k of Object.keys(def)) veh.def[k] = def[k];
+      const r = veh.tune();
+      veh.phys.setExtraMass(veh.cargo);
+      return r;
+    },
+    /** Before → after numbers for a module tier on this vehicle (over its settings without modules). */
+    moduleReport(veh, id, tier = 1) { return moduleReport(veh.baseDef || veh.def, veh.spec, id, tier); },
+    /** The numbers a card shows for this vehicle now (top speed, pull, weight, droop, centre of mass, grip, armour). */
+    numbers(veh) { return vehicleNumbers(veh.def, veh.spec); },
+    /** The surface the host says is at a point (null without a surface source). */
+    surfaceAt(x, z) { return surface ? surface(x, z) : null; },
+    /** Why the vehicle's spot now is not a safe one (null = it is). */
+    unsafe(veh) { return unsafe(veh); },
+    /**
+     * Recover (design §5.5): lift the vehicle to the nearest road point within 400 m (the host's `roads.nearest`), else its
+     * last safe spot (recorded every 5 s while driven), else where it is — upright, on clear ground (the flip-back rules).
+     * `spot` { x, z, yaw? } overrides the choice. → { ok, kind, at, yaw }
+     */
+    recover(veh, spot = null) {
+      const p = veh.cur.pos;
+      const pick = spot ? { kind: spot.kind || 'given', ...spot } : pickRecoverSpot({ at: [p[0], p[2]], road: roads?.nearest?.(p[0], p[2], 400) || null, safe: veh.safe });
+      let yaw = pick.yaw;
+      if (yaw == null) { const f = rotate(veh.cur.quat, [0, 0, 1]); yaw = Math.hypot(f[0], f[2]) > 0.3 ? Math.atan2(f[0], f[2]) : yawOf(veh.cur.quat); }
+      else if (pick.kind === 'road') { const f = rotate(veh.cur.quat, [0, 0, 1]); if (Math.cos(yaw - Math.atan2(f[0], f[2])) < 0) yaw += Math.PI; }  // along the road, the way it was heading
+      const { at } = placeNear(veh, pick.x, pick.z, yaw);
+      stats.recovered = (stats.recovered || 0) + 1;
+      return { ok: true, kind: pick.kind, at, yaw };
+    },
+    /** Another host static source (Build Kit: one per base): fn(x, z, r) → [{ key, kind: 'box', at, half, quat }]. → remove() */
+    addStaticSource(fn) { staticSources.add(fn); return () => { staticSources.delete(fn); refreshStatics(); }; },
+    /** The static sources' boxes are read again now (a piece placed or taken away). */
+    refreshStatics() { for (const [, o] of staticBodies) world.removeBody(o.body); staticBodies.clear(); refreshStatics(); },
     setGravity(g) { world.setGravity(g); for (const v of vehicles) v.tune(); },
-    dispose() { for (const v of [...vehicles]) D.removeVehicle(v); for (const o of statics) world.removeBody(o.body); for (const [, o] of treeBodies) world.removeBody(o.body); for (const [, o] of boxBodies) world.removeBody(o); world.dispose(); },
+    dispose() { for (const v of [...vehicles]) D.removeVehicle(v); for (const o of statics) world.removeBody(o.body); for (const [, o] of treeBodies) world.removeBody(o.body); for (const [, o] of boxBodies) world.removeBody(o); for (const [, o] of staticBodies) world.removeBody(o.body); world.dispose(); },
   };
   return D;
 }

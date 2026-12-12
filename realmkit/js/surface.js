@@ -60,7 +60,15 @@ export function createSurface(realm) {
   const seaNear = (x, z) => {
     const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell);
     if (i < 0 || j < 0 || i >= g.n || j >= g.n) return true;          // past the realm's edge, low ground is the sea
-    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const ii = clamp(i + di, 0, g.n - 1), jj = clamp(j + dj, 0, g.n - 1); if (g.sea[jj * g.n + ii]) return true; }
+    // R6 (owner: the open sea's edge at the coasts showed as steps from high above): the sea's water reached only a
+    // 5 × 5 cell window round the sea cells, so ground just under sea level past it stayed dry, its edge a staircase of
+    // cells. Now any ground under sea level within ~4.5 cells of a sea cell (a round reach, by the cells' centres)
+    if (g.sea[clamp(j, 0, g.n - 1) * g.n + clamp(i, 0, g.n - 1)]) return true;
+    const fx = x / g.cell - 0.5, fz = z / g.cell - 0.5;
+    for (let dj = -4; dj <= 4; dj++) for (let di = -4; di <= 4; di++) {
+      const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= g.n || jj >= g.n) continue;
+      if (g.sea[jj * g.n + ii] && (ii - fx) ** 2 + (jj - fz) ** 2 < 20.25) return true;
+    }
     return false;
   };
   // the nearest lake within ~1.7 cells (by distance to the lake cells' centres, so where its water reaches past the
@@ -93,7 +101,9 @@ export function createSurface(realm) {
     let water0 = -1e4, still = -1e4, stillStyle = 0, seaT = -1;
     const Tk = realm.fields ? realm.fields.tempAt(x, z, h) : null;
     // water surfaces (the far view paints them; the Water Kit draws them near)
-    if (h < 0.5 && seaNear(x, z)) { water0 = still = 0; seaT = seaTemp(x, z); stillStyle = seaT < 0.3 ? 1 : seaT > 0.8 ? 2 : 0; }
+    // (R6: low land beside the sea carries the sea level too — under its ground, so dry — so a shore triangle cuts the
+    // water along the true contour; a land corner with no water level pulled the cut to the water corners: saw teeth)
+    if (h < 2.5 && seaNear(x, z)) { water0 = still = 0; seaT = seaTemp(x, z); stillStyle = seaT < 0.3 ? 1 : seaT > 0.8 ? 2 : 0; }
     const lk = lakeNear(x, z);
     // (W1b: within 30 m under the level, was 12: lake beds are 2 m+ deep now and a steep shore cell drawn smoothly dips
     // further under the level just outside the lake's cells)

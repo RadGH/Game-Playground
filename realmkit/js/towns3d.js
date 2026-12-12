@@ -36,6 +36,14 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
   let hk = null;
   const hkReady = import('../../housekit/js/housekit.js').then(m => m.createHouseKit({ quality: hkQ })).then(k => {
     hk = k;
+    // R6 (owner report realmkit 313: "Bridges and roads inside towns are also too dark and deep colors"): in a realm the
+    // kit's atlas reads dark and deep next to the painted, sky-lit ground — its colours opened up a little (gamma 0.86 on
+    // the painted colour) and a share of each colour kept in the shade (no near-black planks or cobbles)
+    { const M = k.material, prev = M.onBeforeCompile, k0 = M.customProgramCacheKey?.bind(M);
+      M.onBeforeCompile = (sh, r) => { prev?.call(M, sh, r); sh.fragmentShader = sh.fragmentShader
+        .replace('diffuseColor *= sampledDiffuseColor;', 'diffuseColor *= sampledDiffuseColor;\n        diffuseColor.rgb = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.86));\n        diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))), diffuseColor.rgb, 0.82);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.1;'); };
+      M.customProgramCacheKey = () => (k0 ? k0() : '') + '|rk-lift'; M.needsUpdate = true; }
     // a stand-in triangle carries the kit's material from the start, so the warm-up builds its shaders behind the
     // loading screen (no stall when the first town comes into reach)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, -1e5, 0, 0.1, -1e5, 0, 0, -1e5, 0.1], 3));

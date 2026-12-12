@@ -1,0 +1,38 @@
+{
+  "_doc": "Farhaul feel and balance numbers (docs/haulroad.md; game-standards §12.3). One entry per number: { value, min, max, step, label, group, unit, note }. The sim reads them through tune(data, key) every time it uses one (js/sim/tuning.js), never copied into a constant at load, so the tuning panel (shared/tune.js, H1b) changes play live. A key the sim asks for that is missing here is an error, not a silent default.",
+
+  "bag.slots": { "value": 20, "min": 10, "max": 40, "step": 1, "label": "Bag slots", "group": "Bag", "unit": "slots", "note": "Design §5.4: 20 at start (5 x 4). Chips and the exo-suit add more in H18." },
+  "stack.raw": { "value": 50, "min": 10, "max": 200, "step": 5, "label": "Stack: raw goods", "group": "Bag", "unit": "items", "note": "Logs, stone, ore, crude, water, hide, meat, bone." },
+  "stack.refined": { "value": 50, "min": 10, "max": 200, "step": 5, "label": "Stack: refined goods", "group": "Bag", "unit": "items", "note": "Planks, bars, blocks, gravel, concrete, steel, fuel cans…" },
+  "stack.part": { "value": 20, "min": 5, "max": 100, "step": 1, "label": "Stack: parts", "group": "Bag", "unit": "items", "note": "Fittings, gear sets, canisters, Lumite cells." },
+  "stack.rare": { "value": 20, "min": 5, "max": 100, "step": 1, "label": "Stack: rare goods", "group": "Bag", "unit": "items", "note": "Lumite, Heartwood, beast cores, tusks, scales, the Titan core." },
+  "stack.ammo": { "value": 100, "min": 20, "max": 500, "step": 10, "label": "Stack: ammo", "group": "Bag", "unit": "items", "note": "Bolts and rounds." },
+
+  "reach.use": { "value": 2, "min": 1, "max": 5, "step": 0.1, "label": "Gather reach", "group": "On foot", "unit": "m", "note": "From the player to the edge of a trunk or rock pile (the command gives the thing's radius)." },
+  "reach.pickup": { "value": 3, "min": 1, "max": 8, "step": 0.1, "label": "Pick-up reach", "group": "On foot", "unit": "m", "note": "Drops within this fly to you." },
+  "reach.storage": { "value": 4, "min": 2, "max": 12, "step": 0.5, "label": "Storage reach", "group": "On foot", "unit": "m", "note": "How close you stand to a crate to move goods in or out." },
+  "player.health": { "value": 100, "min": 50, "max": 300, "step": 5, "label": "Health", "group": "On foot", "unit": "", "note": "Design §5.1. Outfit armour adds in H18." },
+  "swing.grace": { "value": 0.1, "min": 0, "max": 0.5, "step": 0.05, "label": "Swing timing grace", "group": "On foot", "unit": "s", "note": "A swing that lands this much early is still counted (network wobble)." },
+
+  "tree.hpPerLog": { "value": 2.5, "min": 1, "max": 10, "step": 0.1, "label": "Tree HP per log", "group": "Gathering", "unit": "HP", "note": "Design §5.2: logs = ceil(tree HP / this). A 7 HP birch gives 3 logs." },
+  "tool.handAxe.damage": { "value": 1, "min": 0.5, "max": 5, "step": 0.1, "label": "Hand axe damage", "group": "Gathering", "unit": "HP a swing", "note": "Design §5.2." },
+  "tool.handAxe.swing": { "value": 0.9, "min": 0.3, "max": 2, "step": 0.05, "label": "Hand axe swing", "group": "Gathering", "unit": "s", "note": "" },
+  "tool.steelAxe.damage": { "value": 1.6, "min": 0.5, "max": 5, "step": 0.1, "label": "Steel axe damage", "group": "Gathering", "unit": "HP a swing", "note": "" },
+  "tool.steelAxe.swing": { "value": 0.85, "min": 0.3, "max": 2, "step": 0.05, "label": "Steel axe swing", "group": "Gathering", "unit": "s", "note": "" },
+  "tool.chainsaw.damage": { "value": 4, "min": 1, "max": 10, "step": 0.5, "label": "Chainsaw damage", "group": "Gathering", "unit": "HP a cut", "note": "Design §5.2: 4 per 0.5 s while held. Fuel use lands in H18." },
+  "tool.chainsaw.swing": { "value": 0.5, "min": 0.2, "max": 2, "step": 0.05, "label": "Chainsaw cut time", "group": "Gathering", "unit": "s", "note": "" },
+  "tool.handPick.yield": { "value": 2, "min": 1, "max": 10, "step": 1, "label": "Hand pick: rock pile yield", "group": "Gathering", "unit": "a swing", "note": "Design §5.3." },
+  "tool.handPick.swing": { "value": 1.2, "min": 0.3, "max": 3, "step": 0.05, "label": "Hand pick swing", "group": "Gathering", "unit": "s", "note": "" },
+  "tool.steelPick.yield": { "value": 3, "min": 1, "max": 10, "step": 1, "label": "Steel pick: rock pile yield", "group": "Gathering", "unit": "a swing", "note": "" },
+  "tool.steelPick.swing": { "value": 1.2, "min": 0.3, "max": 3, "step": 0.05, "label": "Steel pick swing", "group": "Gathering", "unit": "s", "note": "" },
+  "pile.minUnits": { "value": 24, "min": 4, "max": 200, "step": 1, "label": "Rock pile size (smallest)", "group": "Gathering", "unit": "units", "note": "Design §5.3: 24-48 units, picked per pile from the world seed." },
+  "pile.maxUnits": { "value": 48, "min": 4, "max": 200, "step": 1, "label": "Rock pile size (largest)", "group": "Gathering", "unit": "units", "note": "" },
+  "pile.regrowMinutes": { "value": 20, "min": 1, "max": 240, "step": 1, "label": "Rock pile regrow", "group": "Gathering", "unit": "min", "note": "Lead guess (H1a): an emptied pile comes back in the same place after this much play time. The design's 'new piles elsewhere in the biome' needs the realm's placement (H12)." },
+  "drop.scatter": { "value": 1.2, "min": 0, "max": 4, "step": 0.1, "label": "Drop scatter", "group": "Gathering", "unit": "m", "note": "How far from the stump or pile a drop lands." },
+
+  "death.respawnSeconds": { "value": 8, "min": 1, "max": 60, "step": 1, "label": "Wake after dying", "group": "Death and ways out", "unit": "s", "note": "Design §5.1: wake at your bed after 8 s, else at the Landing." },
+  "death.sackMinutesOnline": { "value": 60, "min": 5, "max": 600, "step": 5, "label": "Sack lasts (online)", "group": "Death and ways out", "unit": "min", "note": "Only in a world with 'Drop carried goods on death' on. Solo sacks stay for good." },
+  "home.windupSeconds": { "value": 3, "min": 0, "max": 10, "step": 0.5, "label": "Return home wind-up", "group": "Death and ways out", "unit": "s", "note": "Design §5.5. Moving or being hit cancels it." },
+  "home.cooldownSeconds": { "value": 120, "min": 0, "max": 600, "step": 5, "label": "Return home cooldown", "group": "Death and ways out", "unit": "s", "note": "Design §5.5: free, 2 min. Starts when you arrive; a cancelled wind-up costs nothing." },
+  "home.cancelMove": { "value": 0.5, "min": 0.1, "max": 3, "step": 0.1, "label": "Wind-up cancel distance", "group": "Death and ways out", "unit": "m", "note": "Moving farther than this from where the wind-up started cancels it." }
+}

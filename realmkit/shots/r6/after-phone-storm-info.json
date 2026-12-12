@@ -1,0 +1,94 @@
+{
+ "seed": 1,
+ "phone": true,
+ "wx": "storm",
+ "spots": {
+  "clouds-storm-ground": {
+   "summit": 2471,
+   "cam": [
+    35574,
+    40,
+    6478
+   ]
+  },
+  "clouds-storm-high": {
+   "summit": 2471,
+   "cam": [
+    22210,
+    2800,
+    -6886
+   ]
+  }
+ },
+ "frames": {
+  "clouds-storm-ground": {
+   "median": 11.6,
+   "p90": 13.2
+  },
+  "clouds-storm-high": {
+   "median": 8.7,
+   "p90": 9.2
+  }
+ },
+ "errors": [],
+ "places": {
+  "harb": {
+   "id": "harbour62",
+   "kind": "harbour",
+   "x": 14227.4,
+   "z": 22431.7,
+   "y": 0,
+   "size": 136,
+   "river": "river0",
+   "province": "sunlit-coast",
+   "about": "a basin 136 m across at a river mouth",
+   "name": "Rainbury Haven"
+  },
+  "sea": {
+   "a": 2.356194490192345,
+   "g": -5.0272586069016025
+  },
+  "face": {
+   "x": 29360.35795764428,
+   "z": 114.27528211886661,
+   "y": 2356.9743702834853,
+   "nx": 0.9694294376878664,
+   "nz": -0.2453702617355805,
+   "slope": 1.15,
+   "summit": "summit9"
+  },
+  "coast": {
+   "x": 10648.268308477402,
+   "z": 22119.73169152081,
+   "a": 2.356194490192345
+  },
+  "edge": {
+   "x": 20773.94488498464,
+   "z": 11384.431036333293,
+   "ang": 0,
+   "b": "meadow",
+   "to": "temperate_deciduous"
+  },
+  "meadow": {
+   "x": 17189.550084849652,
+   "z": 14155.61434365952,
+   "b": "meadow"
+  },
+  "dry": {
+   "x": 19874.717034348523,
+   "z": 25077.74215585793,
+   "b": "mediterranean"
+  },
+  "top": {
+   "id": "summit9",
+   "kind": "summit",
+   "x": 29210.35795764428,
+   "z": 114.27528211886661,
+   "y": 2471,
+   "size": 2471,
+   "about": "2471 m",
+   "name": "Mount Windstead"
+  },
+  "deck": 1198.3713122449149
+ }
+}

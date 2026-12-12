@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)"). A realm of 32 × 32 km by default (a setting: 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -939,6 +939,39 @@ drawn as calm sea = `waterAt`. Realm Kit + Drive Kit node tests 108 / 108 (C1, V
 (`tools/r5-shots.mjs`, desktop + phone): 0 console errors.
 **Not done:** a real-phone frame check; Drive Kit has no browser test that a rover rolls over a low rock (the filter is
 one line on the posts and the posts are tested).
+
+## Owner's list (R6), 2026-12-11
+
+The owner's second list, the lead's look at the first R6 shots, and the owner's reports realmkit 302–315 (shots:
+`shots/r6/`, `before-*` / `after-*`, `-phone` = 390 × 844 on Low; `tools/r6-shots.mjs`, `tools/r6-reports.mjs` for the
+reports' own camera spots).
+
+| Report | Cause | Fix |
+|---|---|---|
+| Harbour basin's round edge shows from high as a lighter ring; the sea's stepped edge at coasts | A basin was the river's channel widened to 150–340 m and dug to its own depth (−7 m on seed 1): a dark round pool with a steep wall; between it and the open sea (−3.5…−4.5 m) the old coast stayed as a −0.6 m lip — the pale ring. The sea's water reached only a 5 × 5 cell window round the sea cells, and land corners carried no water level, so shore triangles were cut in saw teeth. | `water.js harbourBowl`: the basin is a bowl at the open sea's own floor depth just off its mouth (per harbour, 2.5–14 m, `rv.harbourDepth`), rising to meet the natural floor round its rim (24 ways, `rv.harbourRim`), deep to the edge toward the open sea, and the lip lowered into a fan; the river coming in keeps its channel (boats). `surface.js`: the sea reaches any ground under sea level within ~4.5 cells (round), and low shore land (< 2.5 m) carries the sea level (under its ground: dry) so a shore is cut on the true contour. **GEN_VERSION `v3-r6`.** |
+| Mountain rock still an even scale pattern up close; (lead) from a few hundred metres one cobble pattern in two brightnesses | The rock picture itself is cobbles: hex tiling (R5) removed the rows, not the stone size. | `groundmat.js`: four sets in slow patches that change with height too — cobbles at 1×, 2.2× and ½, and the other rock picture as bedded slabs (brightness only, little turn); at most two read per pixel (a loop: inlining four cost 40 ms). Big **bare faces** (the picture calmed to a soft shading), **cracks down the fall line** (thin, broken, darker — never black), **scree and soil on ledges**, the broad 20 m scale varied and calmer, the cobble picture fading back with distance. |
+| (lead) Snow patches flat paper-white cut-outs with hard jagged edges | Snow and what it lies on met within the narrow height-blend band, on the triangles' own slope. | Snow slides off over a wider band of the smooth slope with a wandering edge; where snow lies every layer shares a wide blend band; snow is a cool white with blue-grey hollows and drifts; lying snow (weather) the same. |
+| "There is still a lack of bushes" | `plant.js` capped every biome's understory at ~75 a hectare (4 m lattice × 12 %); open ground asked for 25–40. | Each biome's shrubs × 1.6 (+40 where it has ≥ 20), up to 420 a hectare, a 3 m lattice, thickets and gaps (×0.25–1.75 by slow noise), ×1.35 where the wood thins out (edges, glades). Seed 1: temperate deciduous 68 → 244 a hectare, mediterranean 65 → 295, taiga 29 → 116. Shrubs thin out with distance in the near-tree shader (each at its own distance, 0.24–0.68 of the near ring; past it not drawn). Tree tile 13 → 21 ms (workers). |
+| "Vehicles get stuck inside trees" (Drive Kit) | The trunk posts were h × 0.022 — 1.5–7× thinner than Tree Kit draws them (oak 20 m: 0.44 m post, 0.77 m drawn; baobab 3.2 m). | `trees3d.js trunkOf`: posts, the walker's colliders and `find` use the drawn trunk 0.4 m up (Tree Kit `trunkRadiusAt`; kinds not built yet 0.034 × h). The rest is Drive Kit's (its README "Owner's list (R6)"). |
+| Volumetric clouds: "it is clear they are 2d when they collide with mountain in the distance" | One flat deck, depth-tested: a peak through it was cut along a level line. | `clouds3d.js`: the deck is a 900 m slab of slices (Medium 5, High 7) — each cloud a heap with a flat-ish base and a domed top, each slice its share of the opacity, lit on top and slate below (seen from below) — and **every slice melts into the ground under it** over 180–650 m (wandering), from a 512² half-float picture of the realm's heights, so a peak passes up through cloud with no cut line. **Low / phones: one deck with the same ground fade** (the cheap path). Not perfect: from below and edge-on the slices still show faint level steps on a peak (a ray-marched slab would remove them; not attempted for its cost). |
+| 302 "Fan spins loudly … Does it need framerate limiter?" | Every frame the screen offers was drawn (120–144 Hz screens twice as often). | Look tab **Frame rate** 30 / 60 / No limit (default 60, `?fps=`), and 20 frames a second once nothing has moved for 4 s (camera, input, vehicle). A hidden tab draws nothing. |
+| 309 "I haven't seen any birds" | Few flocks, drawn only within ~210 m and only below 320 m over the ground. | Bird flocks × 2.2 in the plan, 8 drawn at once on Medium (Low 4, High 10), and out while the god view is up to 600 m high (Low 400, High 800). |
+| 310 grass roofs in a town | Two cultures (timber village, forest hold) picked sod roofs. | House Kit: no town culture picks sod; the sod roof stays for a hermit's hut (`roofKind`). |
+| 313 town roads and bridges too dark and deep | The House Kit atlas under plain lighting reads dark next to the painted ground. | Realm Kit lifts the kit material a little (colour opened up, a little less saturated, a share kept in the shade). Vehicles: Drive Kit. Report spots: `shots/r6/report-<id>-after.jpg`. |
+| 314 covered bridge "could be a bit taller" | 2.9 m walls (the rover stands 2.95 m). | House Kit: walls 4.0 m, taller windows, steeper roof. |
+| 311 "Road segments are visibly tiling, should be continuous" | Inside two overlapping segments the first kept its "how far into the road", so its rounded end drew a darker arc inside the next one every ~20 m. | `groundmat.js netAt`: the road's middle is the most-inside of the segments at the pixel — one continuous band. |
+| 312 railings, 315 stuck on a rock | — | Drive Kit (its README). |
+
+**Frame time** (median ms, render + read-back of 30 frames, this PC, before → after; Medium desktop / phone-sized Low):
+harbour from high 10.4 → 10.5 / 10.3 → –; rock face mid 11.5 → 13.1 / 10.0 → 10.4; forest edge on foot 14.7 → 15.8 / 10.9 →
+11.0; clouds from the valley 11.9 → 12.2 / 11.3 → 10.5, from 2.8 km 12.5 → 11.5 / 7.6 → 8.3; storm 13.6 → 12.6 / 9.7 → 11.6,
+10.2 → 10.8 / 7.1 → 8.7. Runs differ by ~1 ms. Not measured on a real phone.
+**Not done (reports):** 305 bridges square to the water (needs the road router to bend each crossing square and short: a
+routing change, too big for this round), 306 / 307 / 308 waterfalls (the dry spot behind a fall's foot, water spikes
+through the cliff at the top, a "horizontal waterfall" — white-water rapids drawn as a falling sheet — and sheets not
+joining: the fall geometry needs its own round).
+**Checks:** `tests/r6.test.mjs` (bushes per biome, the shrub flag); Realm Kit node tests 96 / 96 (boats sail through the
+new basins); browser desktop + phone 0 console errors.
 
 ## How it is drawn
 

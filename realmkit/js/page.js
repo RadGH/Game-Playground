@@ -273,7 +273,7 @@ async function startDrive(model = 'jeep') {
     lag.note('drive: loading');
     const [{ createRealmDrive }] = await Promise.all([import('../../drivekit/js/realm-drive.js'), loadHero()]);
     drive = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, lag, shadows: shadows.on, quality, getHero: () => loadHero(),
-      trees, rocks: detail ? (x, z, r) => detail.colliders(x, z, r) : null,
+      trees, rocks: detail ? (x, z, r) => detail.colliders(x, z, r) : null, boxes: (x, z, r) => towns.colliders(x, z, r),
       hudHost: $('#drive-hud'), touchHost: $('#touch-host'), onSeated: () => updateHint() });
     return drive;
   })();
@@ -447,6 +447,11 @@ for (const b of document.querySelectorAll('[data-fauna]')) {
   b.disabled = !wildlife;
   b.addEventListener('click', () => { wildlife?.setOn(b.dataset.fauna === '1'); store.set('wildlife', b.dataset.fauna); for (const o of document.querySelectorAll('[data-fauna]')) o.classList.toggle('on', o === b); });
 }
+// R6: the frame-rate cap
+// (declared here, before the Look tab's buttons read it: see frameCap below)
+let fpsCap = +(params.get('fps') ?? store.get('fps', 60)) || 0, lastDrawT = -1e9, stillT = 0;
+segOn('#fpscap', 'data-fps', fpsCap);
+$('#fpscap').addEventListener('click', e => { const b = e.target.closest('[data-fps]'); if (!b) return; fpsCap = +b.dataset.fps; store.set('fps', fpsCap); segOn('#fpscap', 'data-fps', fpsCap); });
 for (const b of document.querySelectorAll('[data-q]')) {
   b.classList.toggle('on', b.dataset.q === quality);
   b.addEventListener('click', () => { store.set('quality', b.dataset.q); const q = new URLSearchParams(location.search); q.set('q', b.dataset.q); location.search = q.toString(); });
@@ -459,8 +464,23 @@ const warm = createShaderWarm({ renderer, scene, camera });
 const WARM = params.get('warm') !== '0';            // ?warm=0: without the warm-up and the guard (before / after)
 // each part of the frame timed; a slow one is marked in the lag record
 const timed = (name, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; if (d > 8) lag.note(name + ' ' + Math.round(d) + ' ms'); };
+// R6 (owner report 302: "Fan spins loudly while game is running. Does it need framerate limiter?"): a frame-rate cap
+// (30 / 60 / none, default 60 — a 120–144 Hz screen drew twice as often for nothing) and an idle rate: when the camera,
+// the input and any vehicle have been still for IDLE_AFTER s, 20 frames a second until something moves. (A hidden tab
+// draws nothing: the browser stops its frames.) ?fps=30|60|0
+const IDLE_AFTER = 4, IDLE_FPS = 20, lastCam = { p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion() };
+function frameCap(t) {
+  const moved = camera.position.distanceToSquared(lastCam.p) > 1e-6 || 1 - Math.abs(camera.quaternion.dot(lastCam.q)) > 1e-8 || drive?.seated || input.active?.();
+  if (moved) { stillT = 0; lastCam.p.copy(camera.position); lastCam.q.copy(camera.quaternion); }
+  const cap = stillT > IDLE_AFTER ? (fpsCap ? Math.min(fpsCap, IDLE_FPS) : IDLE_FPS) : fpsCap;
+  if (cap && t - lastDrawT < 1000 / cap - 2) return false;
+  stillT += lastDrawT > 0 ? Math.min(0.25, (t - lastDrawT) / 1000) : 0;
+  lastDrawT = t;
+  return true;
+}
 function frame(t) {
   requestAnimationFrame(frame);
+  if (!frameCap(t)) return;
   lag.begin(t); camRef = camera;
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; frameN++;
   fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;

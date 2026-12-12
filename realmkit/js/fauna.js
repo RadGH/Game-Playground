@@ -30,7 +30,9 @@ const WATERY = new Set(['water', 'under_water', 'water_edge', 'shore']);
 /** A kind that lives only by or in water (fish, ducks, frogs, crabs…): placed from the water, never from dry land. */
 export const isWaterKind = id => { const h = FAUNA.kinds[id]?.habitat || []; return h.length > 0 && h.every(x => WATERY.has(x)) || h[0] === 'water' || h[0] === 'under_water'; };
 /** How many groups per hectare the matrix gives, × this (the matrix is for a small biome plot; a realm needs more to be seen). */
-export const DENSITY = Object.freeze({ model: 3, bird: 1.2, critter: 1 });
+// (R6, owner report realmkit 309: "I haven't seen any birds. Where are the birds?" — bird flocks × 2.2, more of them
+// drawn at once, and they stay out while the god view is up to ~600 m over the ground: WILDLIFE_TIERS)
+export const DENSITY = Object.freeze({ model: 3, bird: 2.2, critter: 1 });
 
 /** The rigged model that draws a large animal (fauna.json set: fal.ai first, plain, not a monster; a tint as the stand-in; CC0 last). */
 export function modelFor(kind) {
@@ -273,9 +275,9 @@ export function createRealmFauna(realm, { seed = realm.seed ?? 1, density = DENS
 /** How many groups are drawn near the camera, per quality tier (phones use Low): reach R (m), large animals (bodies, in
  *  at most `herds` herds of up to `perHerd`), bird flocks (each up to `birds`), small-animal groups; none above `up` m; large animals cast a sun shadow within `shadowR` m (each is its skinned body drawn again: ~0.13 ms an animal). */
 export const WILDLIFE_TIERS = Object.freeze({
-  low: { R: 150, large: 6, herds: 2, flocks: 3, critters: 4, birds: 14, up: 220, perHerd: 4, shadowR: 0 },
-  medium: { R: 210, large: 12, herds: 4, flocks: 5, critters: 7, birds: 28, up: 320, perHerd: 5, shadowR: 20 },
-  high: { R: 260, large: 18, herds: 5, flocks: 7, critters: 10, birds: 40, up: 400, perHerd: 6, shadowR: 40 },
+  low: { R: 150, large: 6, herds: 2, flocks: 4, critters: 4, birds: 14, up: 400, perHerd: 4, shadowR: 0 },
+  medium: { R: 210, large: 12, herds: 4, flocks: 8, critters: 7, birds: 28, up: 600, perHerd: 5, shadowR: 20 },
+  high: { R: 260, large: 18, herds: 5, flocks: 10, critters: 10, birds: 40, up: 800, perHerd: 6, shadowR: 40 },
 });
 
 /**

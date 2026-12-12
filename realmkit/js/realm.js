@@ -46,7 +46,7 @@ import { planNetworks, createNetQuery } from './network.js';
 export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what you walk on
 /** The generator's version: a realm kept in the browser (js/cache.js) is used only when it was made by this one.
  *  Bump it whenever a change makes the same brief + seed give a different realm. */
-export const GEN_VERSION = 'v3-r5';      // R5 2026-12-11: harbour basins at sea level (js/water.js HARBOUR_RAMP); was v3-1 (V3 fine grain)
+export const GEN_VERSION = 'v3-r6';      // R6 2026-12-11: harbour basins a gentle bowl at the coast's sea depth, the lip to the sea opened (js/water.js HARBOUR_DEPTH); was v3-r5 (R5 basins at sea level)
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 

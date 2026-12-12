@@ -17,19 +17,34 @@ import { joltLoadMs } from './jolt.js';
 
 /** Rocks standing lower than this above the ground (metres, about knee height) are driven over, not hit. */
 export const LOW_ROCK = 0.5;
+/** R6 (owner report realmkit 315: "Stuck on a rock that should be no issue to drive over the top of" — a 0.8 m boulder
+ *  was a post): rocks up to this high are no post but a HUMP in the drive ground (a dome of the rock's reach and height),
+ *  so the tyres climb it; taller ones stay posts. */
+export const CLIMB_ROCK = 1.0;
+/** The rock humps a set of rocks adds at (x, z): the highest dome (r = reach, top = how high it stands). */
+export function rockHump(list, x, z) {
+  let h = 0;
+  for (const [rx, rz, r, top] of list) { if (!(top >= LOW_ROCK && top < CLIMB_ROCK)) continue; const d = Math.hypot(x - rx, z - rz) / (r + 0.6); if (d < 1) h = Math.max(h, top * (1 - d * d) ** 0.75); }
+  return h;
+}
 
-export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
+export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, boxes = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
   if (!document.querySelector('link[data-drivekit]')) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/drivekit.css', import.meta.url).href; l.dataset.drivekit = '1';
     document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; });
   }
   const { latticeHeights } = await import('../../realmkit/js/nodebuild.js');
   const ground = {
-    heightAt: (x, z) => { const g = realm.groundAt(x, z), d = realm.deckAt ? realm.deckAt(x, z) : null; return d !== null && d > g ? d : g; },
+    heightAt: (x, z) => { const g = realm.groundAt(x, z) + (rocks ? rockHump(rocks(x, z, 3), x, z) : 0), d = realm.deckAt ? realm.deckAt(x, z) : null; return d !== null && d > g ? d : g; },
     // a batch of the 2 m lattice (exactly the corners groundAt splits into triangles, prefiltered the same way)
     // (Realm Kit W3: a bridge deck is part of the drivable ground where it spans a river — realm.deckAt)
     rows: (x0, z0, s, n, j0, j1) => {
       const h = latticeHeights(realm, x0, z0 + j0 * s, s, n, j1 - j0);
+      if (rocks) {
+        // the rocks over these rows (asked once), their humps added to the lattice
+        const zc = z0 + (j0 + j1) / 2 * s, xc = x0 + n * s / 2, list = rocks(xc, zc, Math.hypot(n * s, (j1 - j0) * s) / 2 + 3).filter(c => c[3] >= LOW_ROCK && c[3] < CLIMB_ROCK);
+        if (list.length) for (let j = 0; j < j1 - j0; j++) for (let i = 0; i < n; i++) h[j * n + i] += rockHump(list, x0 + i * s, z0 + (j0 + j) * s);
+      }
       if (realm.deckAt) for (let j = 0; j < j1 - j0; j++) for (let i = 0; i < n; i++) { const d = realm.deckAt(x0 + i * s, z0 + (j0 + j) * s); if (d !== null && d > h[j * n + i]) h[j * n + i] = d; }
       return h;
     },
@@ -38,7 +53,8 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
   // trunks (Tree Kit: they can break) and solid rocks (they never do) as posts
   // R5 (2026-12-11): a rock lower than LOW_ROCK (its 4th number, how high it stands above the ground) is no post —
   // the tyres roll over it, as they would over a knee-high stone
-  const posts = (f, x, z, r) => (f ? f(x, z, r).filter(c => !(c[3] < LOW_ROCK)).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) : []);
+  // R6: and one under CLIMB_ROCK is a hump in the ground instead (rockHump)
+  const posts = (f, x, z, r) => (f ? f(x, z, r).filter(c => !(c[3] < (f === rocks ? CLIMB_ROCK : LOW_ROCK))).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) : []);
   const treeSource = trees ? {
     near: (x, z, r) => [...trees.near(x, z, r), ...posts(rocks, x, z, r)],
     impact: (trunk, hit) => {
@@ -48,7 +64,8 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
       return r;
     },
   } : { near: (x, z, r) => posts(colliders, x, z, r) };
-  const drive = await createDrive({ ground, trees: treeSource });
+  // R6 (report 312): bridge railings, walls and houses as boxes the vehicles meet
+  const drive = await createDrive({ ground, trees: treeSource, boxes });
   lag?.note?.('drive: Jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const W = ctl.walker;

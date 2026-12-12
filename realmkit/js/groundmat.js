@@ -307,7 +307,10 @@ vec4 netAt(vec2 p, float px) {
     float aa = max(px * 0.7, trail ? 0.45 : 0.2);
     float cov = (1.0 - smoothstep(hw - aa, hw + aa, d)) * min(1.0, 2.0 * hw / max(px, 0.01));
     if (trail) { cov *= cls < 0.5 ? 0.62 : 0.8; if (cov > o.y) o.y = cov; }
-    else if (cov > o.x) { o.x = cov; o.z = cls; o.w = clamp(1.0 - d / max(hw, 0.1), 0.0, 1.0); }
+    // (R6, owner report realmkit 311: "Road segments are visibly tiling, should be continuous" — inside two segments both
+    // cover 1, so the first one kept its "how far into the road": its rounded end drew a darker arc inside the next
+    // segment every ~20 m. Now the road's middle is the most-inside of the segments here: one continuous band.)
+    else { if (cov > o.x) o.x = cov; float wv = clamp(1.0 - d / max(hw, 0.1), 0.0, 1.0) * step(0.001, cov); if (wv > o.w) { o.w = wv; o.z = cls; } }
   }
   return o;
 }
@@ -508,7 +511,32 @@ vec4 rockTex(float i, vec3 p, vec3 w, float detail) {
   vec3 strata = mix(vec3(1.035, 0.995, 0.955), vec3(0.965, 0.995, 1.035), bed);
   float patchy = vnoise(p.xz / 95.0 + vec2(p.y / 160.0, 3.7)) * 0.6 + vnoise(p.xz / 31.0 - 2.1) * 0.4;
   vec3 tone = strata * mix(vec3(0.86, 0.84, 0.8), vec3(1.1, 1.09, 1.06), patchy);
-  return vec4(mix(uNorm[int(i)] * mix(vec3(1.0), tone, 0.6), c * mix(vec3(1.0), c2 / m, 0.28 + 0.1 * altB) * band * tone * uNorm[int(i)] / m, detail), h);
+  // R6b (lead, from a few hundred metres up the slope still read as one cobble pattern in two brightnesses): a mountain
+  // side is not one texture. Big BARE FACES (smooth rock, the picture calmed to a soft shading), CRACKS running down
+  // the fall line (thin, broken, darker — never black), SCREE and SOIL lying on the gentler ledges, and the cobble
+  // picture itself fading back with distance (at a few hundred metres it is the faces, cracks and ledges that read).
+  vec3 nn = normalize(vN);
+  float far = smoothstep(60.0, 420.0, length(vRel));
+  float faceN = vnoise(p.xz / 97.0 + vec2(p.y / 71.0, 2.9)) * 0.6 + vnoise(vec2(p.x - p.z, p.y) / 37.0 + 6.1) * 0.4;
+  float face = smoothstep(0.48, 0.62, faceN) * (1.0 - 0.6 * w.y);
+  float calm = clamp(face * 0.85 + far * 0.7, 0.0, 0.92);
+  vec3 smoothRock = m * (0.9 + 0.22 * (vnoise(vec2(p.x + p.z, p.y) / 9.0) - 0.5) + 0.12 * (faceN - 0.5));
+  c = mix(c, smoothRock, calm);
+  // cracks down the fall line: lines along the downhill direction (constant across-slope coordinate), broken up
+  vec2 dh = nn.xz; float dl = length(dh);
+  if (dl > 0.25) {
+    vec2 across = vec2(-dh.y, dh.x) / dl;
+    float u = dot(p.xz, across) + 6.0 * (vnoise(vec2(p.y / 23.0, dot(p.xz, across) / 40.0)) - 0.5);
+    float cu = u / 5.3, cell = floor(cu), fr = fract(cu) - 0.5 + 0.3 * (hash12(vec2(cell, 7.0)) - 0.5);
+    float wdt = 0.035 + 0.05 * far;
+    float on = smoothstep(0.35, 0.6, vnoise(vec2(cell * 3.1, p.y / 17.0)));    // broken: a crack runs a while, then stops
+    float crack = (1.0 - smoothstep(wdt * 0.5, wdt, abs(fr))) * on * smoothstep(0.25, 0.5, dl) * (0.5 + 0.5 * face);
+    c *= 1.0 - (0.3 + 0.12 * far) * crack;
+  }
+  // scree and soil on the gentler ledges (grit and earth where the slope eases)
+  float ledge = smoothstep(0.42, 0.75, nn.y) * smoothstep(0.35, 0.65, vnoise(p.xz / 19.0 + 4.4));
+  c = mix(c, mix(m * 1.08, uNorm[2] / max(uNorm[int(i)], vec3(0.05)) * m * 0.95, 0.55), ledge * 0.6);
+  return vec4(mix(uNorm[int(i)] * mix(vec3(1.0), tone, 0.6), c * mix(vec3(1.0), c2 / m, (0.28 + 0.1 * altB) * (1.0 - 0.5 * face) * (1.0 - 0.55 * far)) * band * tone * uNorm[int(i)] / m, detail), h);
 }
 ${SUN_SHADOW_FNS}void main() {
   #include <logdepthbuf_fragment>
@@ -536,7 +564,9 @@ ${SUN_SHADOW_FNS}void main() {
   // triangles at a cliff's foot (one corner up the face) turn rock along a wobbly line instead of grass climbing the
   // wall in teeth, while a ledge above a face gets at most half a triangle of it
   float rockS = max(smoothstep(r0 - 0.03, r0 + 0.19, steepP + 0.12 * nzz + 0.1 * nz6 + 0.06 * nz2), smoothstep(0.45, 0.7, vRule.z + 0.3 * nzz));
-  float snowS = wf[7] * (1.0 - smoothstep(0.26, 0.48, steepP + 0.16 * (vnoise(p / 70.0 + 3.7) - 0.5)));
+  // R6 (lead: snow patches were flat paper-white cut-outs with hard jagged edges): snow slides off over a wider band of
+  // slope, its edge wandering on slow noise (not the pixel's own grainy slope alone)
+  float snowS = wf[7] * (1.0 - smoothstep(0.2, 0.56, (1.0 - n.y) * 0.6 + steepP * 0.4 + 0.2 * (vnoise(p / 70.0 + 3.7) - 0.5) + 0.08 * (vnoise(p / 13.0 - 1.9) - 0.5)));
   float ws[8]; float base = 0.0;
   for (int i = 0; i < 7; i++) { ws[i] = wf[i] * (1.0 - rockS); base += wf[i]; }
   float rk = rockS * base + (wf[7] - snowS);                 // steep ground's rock; snow that slid off shows rock too
@@ -561,15 +591,20 @@ ${SUN_SHADOW_FNS}void main() {
       else {
         vec3 sa = stW < 1.0 ? texG(7.0, texAt(4, 0.17).xz, gDxW.xz * 0.17, gDyW.xz * 0.17) : vec3(0.0), sb = stW > 0.0 ? triTex(7.0, texAt(4, 0.17), tw, 0.17, 0.0) : vec3(0.0);
         float l = dot(mix(sa, sb, stW), vec3(0.33));
-        lc[i] = vec4(mix(vec3(0.97, 0.98, 1.0), vec3(0.8, 0.86, 0.95), (1.0 - l) * 0.8 * detail), 0.8 + 0.4 * l);
+        // R6: snow is a colour, not paper: a cool white with blue-grey hollows and drifts (slow patches), shaded by its picture
+        float drift = vnoise(p / 23.0 + 5.1) * 0.6 + vnoise(p / 7.0 - 2.3) * 0.4;
+        lc[i] = vec4(mix(vec3(0.85, 0.88, 0.93), vec3(0.68, 0.75, 0.87), clamp((1.0 - l) * 0.9 * detail + 0.35 * (1.0 - drift), 0.0, 1.0)), 0.8 + 0.4 * l);
       }
       hb[i] = ws[i] + hk * (lc[i].a - 1.0) * (i >= 5 && i < 7 ? 1.3 : 1.0);
       hmax = max(hmax, hb[i]);
     }
   }
   vec3 c = vec3(0.0); float bt = 0.0, rockShare = 0.0;
-  for (int i = 0; i < 8; i++) if (hb[i] > hmax - band) {
-    float b = hb[i] - hmax + band; b *= b;
+  for (int i = 0; i < 8; i++) {
+    // (R6: snow meets what it lies on over a wider band — soft edges, no cut-out)
+    float bd = band + 0.3 * smoothstep(0.0, 0.25, ws[7]);    // (every layer: where snow lies, it and what is under it share a wide band)
+    if (hb[i] <= hmax - bd) continue;
+    float b = hb[i] - hmax + bd; b *= b;
     vec3 t = lc[i].rgb * (i < 5 ? tint : (i < 7 ? rtint : vec3(1.0)));
     c += b * t; bt += b; if (i == 5 || i == 6) rockShare += b;
   }
@@ -615,8 +650,10 @@ ${SUN_SHADOW_FNS}void main() {
   // W5: the weather on the ground, from the weather picture (js/clouds3d.js): snow lying on flat ground (it slides off
   // slopes and rock, roads stay darker), wet ground darker and shiny, puddles in the flat spots near the camera
   vec4 wxv = uCovDom.z > 0.0 ? coverAt(p) : vec4(0.0);
-  float snowLie = smoothstep(0.04, 0.45, wxv.a) * smoothstep(0.55, 0.85, nS.y) * (1.0 - 0.6 * rockShare) * (1.0 - 0.45 * netCov) * (1.0 - can);
-  if (snowLie > 0.0) c = mix(c, vec3(0.9, 0.93, 0.97) * (0.92 + 0.12 * dot(c, vec3(0.333))), snowLie * (0.5 + 0.5 * smoothstep(0.3, 0.9, wxv.a)));
+  // (R6: lying snow follows the smooth slope with a wandering edge — on the triangles' own faces it lay in hard-edged
+  // flat cut-outs)
+  float snowLie = smoothstep(0.04, 0.45, wxv.a) * smoothstep(0.5, 0.9, mix(n.y, nS.y, 0.25) + 0.12 * (vnoise(p / 9.0 + 1.3) - 0.5)) * (1.0 - 0.6 * rockShare) * (1.0 - 0.45 * netCov) * (1.0 - can);
+  if (snowLie > 0.0) c = mix(c, mix(vec3(0.72, 0.78, 0.88), vec3(0.9, 0.92, 0.95), 0.55 + 0.45 * vnoise(p / 17.0 - 3.3)) * (0.9 + 0.14 * dot(c, vec3(0.333))), snowLie * (0.5 + 0.5 * smoothstep(0.3, 0.9, wxv.a)));
   float wetG = vWet > 0.5 ? 0.0 : wxv.b * (1.0 - snowLie);
   vec3 alb = pow(clamp(c, 0.0, 1.5), vec3(2.2));
   alb *= 1.0 - 0.42 * wetG * (1.0 - 0.3 * rockShare);

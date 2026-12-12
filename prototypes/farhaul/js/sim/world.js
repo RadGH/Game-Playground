@@ -1,0 +1,93 @@
+// Farhaul — a new world, a new player, the world settings (docs/haulroad.md §5.1, §14.3). PURE.
+//
+//   worldSettings(input)              the settings chosen on the New world screen, cleaned: { dropGoodsOnDeath }
+//   newWorld(data, opts)              a whole sim state with one player (solo) — see the shape below
+//   newPlayer(data, id, name, at)     a character as they wake for the first time
+//   addContainer(state, data, opts)   a storage container (crates arrive as build pieces in H3) → its id
+//
+// State shape (every field is saved; tests/save.test.mjs checks the list against SAVED_KEYS in save.js):
+//   world       { seed, name, settings, landing: [x, y, z], createdAt }   — fixed when the world is made
+//   online      true while the world is open to friends on the co-op server (sacks then last 60 min)
+//   debug       allows the grant command (tests, debug tools); never on in a player's world
+//   clock       { now, lastRealTime } — play-time ms (runs only while someone plays) and the real time of the last save
+//   rng         the world's random stream position
+//   nextId      the next id number for drops, sacks and containers
+//   players     { [id]: player }
+//   trees       { [treeId]: { damage } } — trees hit but still standing
+//   felled      [treeId…] — Realm Kit's felled list (the stumps)
+//   piles       { [pileId]: { kind, size, left, emptiedAt } } — piles touched so far (untouched ones are full)
+//   drops       [{ id, item, n, at }] — goods on the ground (felling, mining, a full bag, dropped by hand)
+//   sacks       [{ id, owner, at, slots, createdAt, expiresAt }] — only in a world that drops goods on death
+//   containers  { [id]: { id, kind, at, slots } }
+import { newSlots } from './bag.js';
+import { tune } from './tuning.js';
+import { hashSeed } from './rng.js';
+
+export function worldSettings(input = {}) {
+  return { dropGoodsOnDeath: input?.dropGoodsOnDeath === true };
+}
+
+export function newPlayer(data, id, name, at = [0, 0, 0]) {
+  const start = data.items.start;
+  return {
+    id,
+    name: String(name || 'Settler'),
+    at: [...at],
+    health: tune(data, 'player.health'),
+    bag: newSlots(Math.floor(tune(data, 'bag.slots'))),
+    belt: { ...start.belt },
+    held: 'axe',
+    outfit: start.outfit,
+    weapons: { ...start.weapons },
+    chips: [],
+    level: 1,
+    xp: 0,
+    points: 0,
+    blueprints: [],
+    pins: [],
+    bed: null,
+    dead: false,
+    respawnAt: null,
+    returning: null,
+    homeReadyAt: 0,
+    nextSwingAt: 0,
+  };
+}
+
+export function newWorld(data, opts = {}) {
+  const seed = typeof opts.seed === 'number' && Number.isFinite(opts.seed) ? opts.seed >>> 0 : hashSeed(opts.seed ?? 'farhaul');
+  const landing = Array.isArray(opts.landing) ? [...opts.landing] : [0, 0, 0];
+  const now = opts.now ?? 0;
+  const playerId = opts.player ?? 'p1';
+  const state = {
+    world: {
+      seed,
+      name: String(opts.name || 'New world'),
+      settings: worldSettings(opts.settings),
+      landing,
+      createdAt: opts.createdAt ?? null,
+    },
+    online: opts.online === true,
+    debug: opts.debug === true,
+    clock: { now, lastRealTime: null },
+    rng: hashSeed(seed, 'sim'),
+    nextId: 1,
+    players: {},
+    trees: {},
+    felled: [],
+    piles: {},
+    drops: [],
+    sacks: [],
+    containers: {},
+  };
+  state.players[playerId] = newPlayer(data, playerId, opts.playerName, landing);
+  return state;
+}
+
+export const nextId = (state, prefix) => `${prefix}${state.nextId++}`;
+
+export function addContainer(state, data, { kind = 'crate', at = [0, 0, 0], size = 12 } = {}) {
+  const id = nextId(state, 'c');
+  state.containers[id] = { id, kind, at: [...at], slots: newSlots(size) };
+  return id;
+}

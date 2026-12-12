@@ -48,6 +48,8 @@ export function createInput({ dom, touchHost, onKey = () => {} }) {
   const k = name => KEYS[name].some(c => held.has(c));
   return {
     touch,
+    /** R6: is the player doing anything right now (a key or button held, a drag, the touch stick)? (the idle frame rate) */
+    active: () => held.size > 0 || dragging || touchMove[0] !== 0 || touchMove[1] !== 0 || touchLift !== 0,
     setMode(m) { mode = m; showButtons(); },
     read(m) {
       let mx = (k('right') ? 1 : 0) - (k('left') ? 1 : 0), my = (k('forward') ? 1 : 0) - (k('back') ? 1 : 0);

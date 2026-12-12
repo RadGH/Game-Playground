@@ -77,7 +77,7 @@ export function rotate(q, v) {
 }
 const yawOf = q => { const f = rotate(q, [0, 0, 1]); return Math.atan2(f[0], f[2]); };
 
-export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.81, patchSize = 256, treeRadius = 40, maxCatchUp = 3, budgetMs = 2 } = {}) {
+export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc = null, gravity = -9.81, patchSize = 256, treeRadius = 40, maxCatchUp = 3, budgetMs = 2 } = {}) {
   if (!ground?.heightAt) throw new Error('Drive Kit: createDrive needs ground.heightAt(x, z)');
   // the tree source: Tree Kit shaped ({ near, impact? }) or a plain function of trunks as [x, z, r]
   const trees = !treeSrc ? null : typeof treeSrc === 'function' ? { near: (x, z, r) => treeSrc(x, z, r).map(([tx, tz, tr]) => ({ x: tx, z: tz, r: tr })) } : treeSrc;
@@ -88,6 +88,10 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
   const riders = new Map();                   // rider → { vehicle, seat }
   const statics = new Set();
   const treeBodies = new Map();               // key → { body, x, z }
+  // R6 (owner report realmkit 312: "Bridge railing has no physics, can clip through and fall off"): the host's boxes
+  // near a vehicle — bridge railings, walls, houses: { x, z, w, d, yaw, y0, y1 } (world, w across, d along) — become
+  // static boxes (off the wheels' ground test, like the trunks)
+  const boxBodies = new Map();
   const softTrees = new Map();                // key → trunk (no post: saplings and bushes)
   const tried = new Map();                    // key → step number of the last impact that did not break it
   let acc = 0, focus = null, treeT = 0, nextId = 1;
@@ -141,13 +145,13 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
   }
 
   function refreshTrees() {
-    if (!trees) return;
+    if (!trees && !boxSrc) return;
     const t0 = performance.now();
     const want = new Map();
     for (const veh of vehicles) {
       const p = veh.cur.pos;
       if (veh !== focus && veh.cur.speed < 0.2) continue;
-      for (const o of trees.near(p[0], p[2], treeRadius)) { const k = o.id ?? (o.x.toFixed(1) + '_' + o.z.toFixed(1)); if (!felled.has(k)) want.set(k, o); }
+      if (trees) for (const o of trees.near(p[0], p[2], treeRadius)) { const k = o.id ?? (o.x.toFixed(1) + '_' + o.z.toFixed(1)); if (!felled.has(k)) want.set(k, o); }
     }
     for (const [k, o] of treeBodies) if (!want.has(k) || want.get(k).soft) { world.removeBody(o.body); treeBodies.delete(k); }
     softTrees.clear();
@@ -163,6 +167,17 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       const body = world.addStatic(world.cylinder(4, r), [x, y + 3.2, z], [0, 0, 0, 1], { friction: 0.15, layer: LAYER_POST });
       body.userData = 'tree';
       treeBodies.set(k, { body, x, z, r, trunk: o });
+    }
+    if (boxSrc) {
+      const wantB = new Map();
+      for (const veh of vehicles) { if (veh !== focus && veh.cur.speed < 0.2) continue; const p = veh.cur.pos; for (const b of boxSrc(p[0], p[2], treeRadius)) if (b.y1 - b.y0 > 0.05 && b.w > 0.01 && b.d > 0.01) wantB.set(b.x.toFixed(2) + '_' + b.z.toFixed(2) + '_' + (b.yaw || 0).toFixed(3) + '_' + b.y0.toFixed(2), b); }
+      for (const [k, o] of boxBodies) if (!wantB.has(k)) { world.removeBody(o); boxBodies.delete(k); }
+      for (const [k, b] of wantB) {
+        if (boxBodies.has(k)) continue;
+        const yaw = b.yaw || 0, h = Math.max(0.05, (b.y1 - b.y0) / 2), q = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)];
+        boxBodies.set(k, world.addStatic(world.box(Math.max(0.03, b.w / 2), h, Math.max(0.03, b.d / 2)), [b.x, (b.y0 + b.y1) / 2, b.z], q, { friction: 0.3, layer: LAYER_POST }));
+      }
+      stats.boxes = boxBodies.size;
     }
     stats.trees = treeBodies.size; stats.treesMs = performance.now() - t0;
   }
@@ -396,7 +411,7 @@ export async function createDrive({ ground, trees: treeSrc = null, gravity = -9.
       return { ok: true, at, yaw };
     },
     setGravity(g) { world.setGravity(g); for (const v of vehicles) v.tune(); },
-    dispose() { for (const v of [...vehicles]) D.removeVehicle(v); for (const o of statics) world.removeBody(o.body); for (const [, o] of treeBodies) world.removeBody(o.body); world.dispose(); },
+    dispose() { for (const v of [...vehicles]) D.removeVehicle(v); for (const o of statics) world.removeBody(o.body); for (const [, o] of treeBodies) world.removeBody(o.body); for (const [, o] of boxBodies) world.removeBody(o); world.dispose(); },
   };
   return D;
 }

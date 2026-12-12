@@ -15,13 +15,14 @@ the car's path and is gone for good (Realm Kit's edits list). 12 Node tests. **V
 go far without getting stuck or flipping over"): a drive score** (headless, 50 routes over 3 realm seeds, km per flip /
 per stuck), Realm Kit's gentle ground smoothed at a vehicle's size, **stock presets re-tuned by a search over Jolt's own
 settings** against the score, and a **Flip back upright** action (Q · controller B · a touch button, shown only while the
-vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests. **R6 (2026-12-11, the owner's list): vehicles never end up inside trees (posts the drawn width, wheel guards, posts off the wheels' test, whole-footprint checks), feet rest on the floor (leg IK), railings and walls are solid, rocks up to 1 m are humps to climb, vehicles no longer near-black; see "Owner's list (R6)". 21 Node tests.**
-**Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=rover` starts in the rover,
-`?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks` at a place. In Realm Kit:
-http://localhost:8401/realmkit/ → **Drive** (key 4) puts a jeep in front of you; the Drive bar adds a jeep or a rover.
-**Next:** water (wading drag / floating), ground grip by surface (mud, sand, snow through the ground body's friction), the
-rest of the fleet (pickup, hatchback, box truck, tractors with trailers on a hinge, the bicycle on Jolt's motorcycle
-controller), a gun mount + gunner seat, get-in / get-out clips.
+vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests. **R6 (2026-12-11, the owner's list): vehicles never end up inside trees (posts the drawn width, wheel guards, posts off the wheels' test, whole-footprint checks), feet rest on the floor (leg IK), railings and walls are solid, rocks up to 1 m are humps to climb, vehicles no longer near-black; see "Owner's list (R6)". 21 Node tests.** **H6 (2026-12-12, Farhaul's fleet): the bicycle and a motorbike on Jolt's motorcycle controller (lean, pedal power), the box truck, ground grip by surface (paved / gravel / dirt / grass / mud), health and crash damage, cargo mass, modules (each a named set of Jolt settings with a before → after reader), Build Kit bases as statics, Recover to the nearest road or the last safe spot; a Fleet panel and a vehicle picker on the review page. See "The fleet (H6)". 29 Node tests.**
+**Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=bicycle|motorbike|jeep|rover|boxtruck` starts
+in that vehicle, `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks|surfaces|grade14` at a place. **Fleet**
+(M) opens the fleet hooks (modules, cargo, health, Recover, the grip table). In Realm Kit: http://localhost:8401/realmkit/ →
+**Drive** (key 4) puts a jeep in front of you; the Drive bar adds a bicycle, motorbike, jeep, rover or truck.
+**Next:** the motorbike's own model (Vehicle Kit H7; it is the bicycle at 1.3× until then, one seat); a pedalling clip for
+the bicycle rider (the sitting clip with the feet on the pedals today); water (wading drag / floating); the pickup,
+hatchback and tractors with trailers on a hinge; a gun mount + gunner seat; get-in / get-out clips.
 **Parked:** multiplayer seats (server-owned seats, driver-owned physics — Oathwild later); low gravity for the rover
 beyond the gravity slider (the research's grip-gravity fix).
 
@@ -89,6 +90,121 @@ It knows nothing about Realm Kit. A host plugs in a **ground source** and option
 
 `js/session.js` (`createDriveSession`) is the page glue both pages use: spawn and draw vehicles, get in / swap / out,
 riders, cameras, readout, seat chips, prompts, the Tuning panel. `js/realm-drive.js` is the Realm Kit adapter.
+
+## The fleet (H6), 2026-12-12
+
+For Farhaul (design `docs/haulroad.md` §5.5, §6, §13; plan `agent/haulroad-checklist.md` H6). Kit hooks only: repair costs,
+recall, slots, fuel and prices are the game's (H8).
+
+### The new vehicles
+
+| | Bicycle | Motorbike | Box truck |
+|---|---|---|---|
+| Model | Vehicle Kit `bicycle` (cranks turn with the back wheel, handlebars with the front) | **Stand-in**: the bicycle at 1.3×, red, until Vehicle Kit H7 makes the motorbike (one seat until then; the design has two) | Vehicle Kit `boxtruck` (two seats) |
+| Physics | Jolt **MotorcycleController**: its lean controller leans into turns and holds the bike up; fork rake 20°; steering lock halves at 6 m/s | the same, fork rake 25°, halves at 9 m/s | WheeledVehicleController, **four-wheel drive** 40 / 60, six gears |
+| "Engine" | the rider's pedalling: crank torque 80 N·m, 25–110 turns a minute, seven gears (2.4 … 0.5) | 38 N·m single, 1,300–8,500 rpm, five gears | diesel 700 N·m flat, 700–2,800 rpm |
+| Weight | 95 kg (bike + rider), centre of mass 0.95 m | 230 kg, 0.8 m, forward 0.15 m (no wheelies, no stoppies) | 4,200 kg empty, 1.05 m |
+| Top speed (grass, measured) | 27.6 km/h (design 28) | 85.8 km/h (design 85) | 79.2 km/h (design 80) |
+| Health | 80 | 200 | 900 (jeep 450, rover 600) |
+
+Measured while tuning: the motorbike first wheelied over backwards on a 17 % bank (centre of mass moved forward and lower),
+then went over its front wheel braking hard from top speed (front brake 600 → 350 N·m); the bicycle could not climb steep
+grass in its old six gears (a 2.4 bottom gear and more crank torque); the truck stalled in 4th on an 18 % grade with two
+wheels on the ground — rear drive only got stuck 4 times in the score, four-wheel drive (now stock, rear drive is a variant)
+2, with the tuning search's first step (damping 0.5 → 0.675). Jolt keeps an engine's torque at its rev limit, so top speed
+comes from gearing and torque at the red line against the body's own speed damping; the clutch strength was raised where
+a low-rpm "engine" (pedals) slipped.
+
+**The 14 % grade** (`tests/h6.test.mjs`, also the track's **Gravel grade: 14 %**): the truck with 1.3 t of cargo (5.5 t)
+climbs 200 m of 14 % gravel from rest, never below ~11 km/h, in 4th; empty it is faster. The bicycle climbs it at ~5.5 km/h
+in its bottom gear.
+
+### Ground grip by surface
+
+`createDrive({ surface(x, z) })` names the ground under each wheel (sampled 10× a second where it touches); that tyre's
+grip × `GRIP[surface]` (design §13): **paved 1.15 · gravel 1.05 · dirt 1.0 · grass 0.9 · mud 0.7** (kit defaults: sand 0.8,
+snow 0.6, rock / bare earth / pad 1.0). In Realm Kit (`js/realm-ground.js realmSurface`): a player road or pad from the
+edits layer (`realm.edits.surfaceAt`, H5), else a generated road (drawn as bare earth: highways gravel, roads and tracks
+dirt; a trail dirt), else the land's strongest ground layer (grass and forest floor = grass, dirt,
+sand, mud, rock, snow; water over the ground = mud). On the test track: five lanes side by side (`?at=surfaces`).
+
+Measured (jeep braking from 50 km/h to a stop, `tests/h6.test.mjs`): **paved 9.6 m · gravel 10.4 · dirt 10.9 · grass 12.0 ·
+mud 15.2** — against paved +8 / +14 / +25 / +58 % (the grip ratios say +10 / +15 / +28 / +64 %). The dash shows the ground
+and its grip under the wheels.
+
+### Health, crashes, outside hits
+
+`veh.health` / `maxHealth` (preset `health`), `veh.wrecked`. A **crash** = the flat velocity changing faster than 35 m/s²
+while slowing; its whole speed change counts: damage = (km/h − 25) × mass (cargo included) ÷ 400 (design §6.4). A tree that
+snaps takes what the break cost the same way. `drive.damage(v, amount, from)` is the outside hit (a creature); plating's
+armour takes its share off. `drive.on('damage' | 'wrecked' | 'crash', fn)`. At 0 the vehicle is wrecked: brakes on, no
+drive until `drive.setHealth(v, hp)` (the game's repair) lifts it above 0. Measured: the jeep into a wall at 70 km/h lost
+63 km/h → 120 damage (450 → 330); under 25 km/h, none.
+
+### Cargo and modules
+
+`drive.setCargo(v, kg)` adds Jolt mass live (design §6.5: a full truck ~1.3 t). Modules (`data/modules.json`, design §6.3)
+are named sets of changes to the preset (`[path, mul | add | set, value]`): **tuned engine** (final drive taller, torque up
+by the same share: top speed +8 / +15 / +22 %), **low gearing** (pull in first +15 / +30 / +45 %, top speed −5 / −8 / −10 %),
+**cargo rack** (+40 kg a tier), **plating** (+120 kg a tier, damage taken −20 / −35 / −45 %), **long travel** (droop +0.06 /
+0.10 / 0.14 m, centre of mass −0.03 / 0.04 / 0.05 m), **grip tyres** (tyre curves × 1.10 / 1.18 / 1.25); fuel tank, scanner
+mast and repair drone change no physics (the game's). `drive.setModules(v, [{ id, tier }])` applies them over the
+vehicle's settings without modules (off = the preset exactly); `drive.moduleReport(v, id, tier)` (pure: `fleet.js
+moduleReport`) is the reader: before → after lines (top speed, pull in first gear, weight, droop, centre of mass, grip,
+damage taken), e.g. "Top speed 83 → 76 km/h (−8 %) · Pull in first gear 57.82 → 75.17 kN (+30 %)". Checked: every
+physical module has numbers on every vehicle; the truck's measured top speed with tuned engine II went 80.6 → 91.7 km/h
+(+14 %, the reader says +15 %).
+
+### Statics: House Kit and Build Kit
+
+House Kit (and bridge railings) come in through `boxes` (R6). Build Kit bases come in through
+`createDrive({ statics: base.driveStatics })` or `drive.addStaticSource(fn)` → remove() (one per base; tilted ramps
+included), kept as Jolt statics near the moving vehicles; `drive.refreshStatics()` after a piece is placed or taken away.
+Spawn, flip back, recover and getting out now keep the footprint clear of walls too (`footClear` → 'a wall'). Checked: a
+Build Kit-style wall stops the jeep; taken away, it drives on. In the browser the bicycle stopped against a town's picket
+fence in Realm Kit.
+
+### Recover and the last safe spot
+
+Every 5 s while driven, `veh.safe` is set if the vehicle stands upright (under 25°) with every wheel down, the ground
+under 20°, dry, and on a road or with a way out (`reachable(x, z)`; Realm Kit: a road or trail within 150 m). `drive.recover(v)`
+lifts it to the nearest road point within 400 m (`roads.nearest`; Realm Kit: generated roads and the player's road edits),
+else the last safe spot, else upright where it is — with flip back's placement (dry, not steep, clear of trunks, rocks,
+walls and vehicles), facing along the road the way it was heading. The pick is a pure function for the game's tests:
+`pickRecoverSpot({ at, road, safe, within = 400 })`. Keys: G, controller d-pad left, the dash button, the Fleet panel.
+Checked: dropped into a steep pit, the pit never becomes the safe spot; recover lands on the road (clear of a trunk standing
+on the road point) or, with no road, back at the safe spot, upright and safe.
+
+### Drive score (V3 harness, H6)
+
+`node drivekit/tools/score.mjs --models bicycle,motorbike,boxtruck,jeep,rover` — 50 routes × 3 seeds (~15 km), each wheel's
+grip from the realm's ground (`--surface realm`, the default on the command line now; `off` = V3's grip 1). A two-wheeler
+**falls** when it leans over 65° for a second (it leans up to ~45° in a turn).
+
+| Vehicle | km per fall / flip | km per stuck | km/h | a wheel off |
+|---|---|---|---|---|
+| Bicycle (cruise 23 km/h) | none in 14.5 km | 2.1 (7, all on 26–32 % climbs where a rider walks) | 15.5 | 0.6 % |
+| Motorbike (54 km/h) | none in 14.6 km | none | 44.7 | 18 % |
+| Box truck (47 km/h) | none | 7.3 (2) | 35.7 | 28 % |
+| Jeep, rover (surface grip on) | none | none | 46.5, 38.3 | 16, 28 % |
+
+The tuning search (`tools/tune-search.mjs boxtruck`, knobs added) was stopped after its first pass: its cost is dominated
+by the old pre-V3 ground (143 stucks in 4 km there), which no game uses; its one kept step (damping 0.675) was checked on
+the real score routes instead (4 → 2 stuck).
+
+### The review page
+
+The picker has all five; the dash shows health (a bar with numbers), the ground under the wheels with its grip, and pedal
+turns a minute on the bicycle; **Recover** (G); **Fleet** (M): health (a test hit, repair), cargo weight, each module
+Off / I / II / III with its before → after lines, the numbers now, the grip table with what is under the wheels. The Tuning
+panel shows each vehicle's own settings (a two-wheeler's **Leaning** group: Jolt's lean controller; the fork rake; ranges
+widen to the vehicle's own values). Track additions: five surface lanes (`?at=surfaces`) and a 14 % gravel grade
+(`?at=grade14`); its roads for Recover.
+
+Browser (`tools/h6-shots.mjs`, desktop 1366 × 800 and phone 390 × 844): each vehicle driven on the track and in a realm
+(shots `shots/h6/<desk|phone>-<track|realm>-<vehicle>.jpg`, the Fleet panel, the bicycle's Leaning settings, a recover on
+each), no sideways scroll; console: no errors — warnings only (Canvas2D's "willReadFrequently" hint on both pages, and
+one WebGL texture-format warning from Realm Kit's page on desktop).
 
 ## Owner's list (R6), 2026-12-11
 
@@ -223,6 +339,15 @@ degrees. The session shows the button (and a "press Q" message) only while `canR
 
 ## Tests and tools
 
+- `node --test drivekit/tests/h6.test.mjs` — 8 checks (H6, ~1.5 min): the bicycle and motorbike stand at rest, reach their
+  top speeds on grass, lean into a turn and brake to a stop upright; the truck's top speed and the loaded 14 % gravel climb;
+  grip per surface (stopping distances in order, mud > 1.25 × paved); crash damage (none under 25 km/h, the formula at
+  70 km/h), outside hits, plating, wrecked will not drive, repair; every module has a reader on every vehicle, tuned engine
+  and low gearing move the numbers by their shares, the measured top speed follows, off = the preset exactly; a host static
+  wall stops the jeep and goes away; recover (the pure pick, the safe spot never in a pit, road else safe spot, upright, clear
+  of a trunk); the track's lanes and grade.
+- `node drivekit/tools/h6-shots.mjs [track,realm]` (`PHONE=1`) — the fleet in a browser, shots and `report-<tag>.json` in
+  `shots/h6/` (takes the heavy-job lock).
 - `node --test drivekit/tests/drive.test.mjs` — 10 checks (V3: flip back upright — not offered upright, offered on its
   side, righted clear of a trunk beside it, every wheel down, at rest) (~1 s): suspension settles level with every wheel on the drawn
   ground at its sag (`g / (2πf)²`); the rover climbs a 50° slope from rest the jeep can't start up; the rover crosses the
@@ -246,6 +371,11 @@ degrees. The session shows the button (and a "press Q" message) only while `canR
 
 ## Files
 
+H6: `js/fleet.js` (grip, crash damage, recover pick, modules + readers, stand-in spec — pure), `js/realm-ground.js` (Realm
+Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel), `data/modules.json`, `tools/h6-shots.mjs`,
+`tests/h6.test.mjs`.
+
+
 | File | What |
 |---|---|
 | `js/jolt.js` | Loads `vendor/jolt/jolt-physics.wasm.js` once (single-thread WASM, no cross-origin headers) |
@@ -268,6 +398,11 @@ degrees. The session shows the button (and a "press Q" message) only while `canR
 
 ## Known
 
+- H6: the motorbike is a stand-in (the bicycle at 1.3×, one seat) until Vehicle Kit H7; the bicycle rider uses the sitting
+  clip with the feet on the pedals (no pedalling clip yet). The jeep reaches ~137 km/h on the flat (the design says 100) —
+  not changed here, so V3's jeep numbers stand; a later round can gear it down. On a phone the Realm Kit dash covers the
+  minimap while driving.
+
 - Phase 1 stops at the water's edge: vehicles drive along river and lake beds (no drag or floating yet).
 - The first ground patch at a spawn is built whole (48 ms in Realm Kit); later ones are sliced.
 - No get-in / get-out clips yet (a 0.4 s blend into the seated pose); no gunner seat (no gun mount on either model).
@@ -275,6 +410,10 @@ degrees. The session shows the button (and a "press Q" message) only while `canR
 - The rover's texture is coarser than the jeep's on screen (a bigger vehicle in the same 512 px atlas tile).
 
 ## History
+
+- **2026-12-12 — H6 (H6 helper, Farhaul)**: bicycle + motorbike stand-in on Jolt's motorcycle controller, the box truck,
+  surface grip, health / crash damage / outside hits, cargo mass, modules with readers, host statics (Build Kit), recover +
+  the last safe spot, Fleet panel, five-vehicle picker, track surface lanes + 14 % grade; score for the new three.
 
 - **2026-12-11 — V3 (V3 helper)**: drive score + tune search tools, re-tuned stock presets (old ones kept as a variant),
   flip back upright (Q / B / touch), `place` keeps its ground patch when it can; Realm Kit's fine grain on gentle ground.

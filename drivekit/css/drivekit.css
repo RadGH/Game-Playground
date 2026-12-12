@@ -27,7 +27,7 @@
 .dk-seats button.on kbd { color: #1c1408; border-color: rgba(0, 0, 0, .3); }
 .dk-seats button.taken { opacity: .55; }
 /* V3: Flip back upright: only while the vehicle lies on its side or roof (hidden otherwise, desktop + touch) */
-.dk-btns button[hidden], .dk-touch [data-a="upright"][hidden] { display: none; }
+.dk-btns button[hidden], .dk-touch [data-a="upright"][hidden], .dk-touch [data-a="swap"][hidden] { display: none; }
 .dk-btns .dk-upright { background: var(--dk-accent); color: #1c1408; font-weight: 700; border-color: transparent; }
 .dk-btns .dk-upright kbd { color: #1c1408; border-color: rgba(0, 0, 0, .3); }
 .dk-msg { position: absolute; left: 50%; top: calc(80px + var(--dk-safe-t)); transform: translateX(-50%); padding: 8px 16px; border-radius: 10px; background: var(--dk-panel); border: 1px solid var(--dk-accent); white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
@@ -116,4 +116,32 @@
 @media (pointer: coarse) {
   .dk-page .dk-btns { display: none; }
   .dk-msg { top: auto; bottom: calc(216px + var(--dk-safe-b)); }
+}
+
+/* ---- H6: the fleet — health and the ground under the wheels on the dash, the Fleet panel, five vehicles on a phone */
+.dk-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; padding: 4px 12px; border-radius: 10px; background: var(--dk-panel); border: 1px solid var(--dk-line); font-size: 12px; max-width: 100%; }
+.dk-state small { color: var(--dk-dim); font-variant-numeric: tabular-nums; }
+.dk-health { width: 96px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.dk-health i { display: block; height: 100%; width: 100%; background: var(--dk-good); border-radius: 4px; transition: width .2s; }
+.dk-ground:empty { display: none; }
+.dk-fleet h3 { margin: 10px 0 4px; font-size: 13px; }
+.dk-f-health { margin: 6px 0; font-variant-numeric: tabular-nums; }
+.dk-f-mod { border-top: 1px solid var(--dk-line); padding-top: 4px; }
+.dk-f-mod:first-child { border-top: 0; }
+.dk-f-lines { margin: 0 0 8px; padding-left: 18px; color: var(--dk-dim); font-size: 12px; }
+.dk-f-lines.on { color: var(--dk-ink); }
+.dk-p-stats dt.on, .dk-p-stats dd.on { color: var(--dk-accent); font-weight: 600; }
+.dk-fleet .dk-p-row { flex-wrap: wrap; }
+#fleet { min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--dk-line); background: var(--dk-panel); }
+.dk-spawn { max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
+/* the hint stays left of the dash's button row (six buttons since Recover) */
+.dk-page .dk-hint { max-width: min(30vw, calc(50vw - 300px)); }
+@media (max-width: 760px) {
+  .dk-pick { order: 9; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .dk-pick button { flex: none; }
+  #fleet, #riders, #tune { min-height: 44px; padding: 0 9px; }
+  .dk-place select { max-width: 92px; }
+  .dk-home { width: 36px; }
+  .dk-bar { gap: 6px; }
+  .dk-page .dk-dash { top: calc(var(--dk-bar-b, 118px) + 8px); }
 }

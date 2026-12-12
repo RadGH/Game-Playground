@@ -8,7 +8,14 @@
 //   v.read()                             pose (world), velocity, wheels (suspension length, steer, spin), readout
 //   v.tune(def)                          apply a changed preset: live where Jolt allows it, else rebuilt in place
 //   v.place([x, y, z], yaw)              teleport (resting, no speed)
+//   v.grip[i]                            H6: wheel i's ground grip (× the tyre's curve; the drive sets it from the surface)
+//   v.setExtraMass(kg) · v.extraMass     H6: cargo on top of the preset's body mass (Jolt ScaleToMass, live)
+//   v.contactAt(i) → [x, z] | null       H6: where wheel i touches the ground (world)
 //   v.dispose()
+// H6: a preset with `kind: 'bike'` (two wheels, one axle each) runs on Jolt's MotorcycleController: the same engine,
+// gearbox and tyres plus its lean controller (`lean`: max lean, the lean spring, its damping, integration and smoothing)
+// that leans the bike into a turn and holds it up; an axle's `caster` (degrees) rakes its suspension and steering axis
+// back (the fork); `steerFade` (m/s) lowers the steering lock with speed (a two-wheeler steers by leaning at speed).
 // All positions in and out are WORLD coordinates (the world's origin is subtracted inside).
 import { LAYER_WHEEL } from './world.js';
 const D2R = Math.PI / 180;
@@ -72,19 +79,26 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
   const wheels = wheelList(def, spec);
   let body = null, constraint = null, controller = null, listener = null, tester = null, applied = null, callbacks = null;
   const input = { throttle: 0, steer: 0, brake: 0, handbrake: 1 };
-  let prevForward = 1;
+  let prevForward = 1, extraMass = 0;
+  const bike = def.kind === 'bike';
+  const grip = new Float32Array(wheels.length).fill(1);
   const vRight = new J.Vec3(1, 0, 0), vUp = new J.Vec3(0, 1, 0);
 
-  function attachY(w, ax) {
-    const s = ax.suspension, sag = Math.min(s.max - s.min, sagOf(s.frequency, Math.abs(world.gravity)));
-    return w.at[1] + (s.max - sag);
-  }
+  /** The suspension's direction (model frame): straight down, or raked back by the axle's caster (the fork). */
+  const dirOf = ax => { const c = (ax.caster || 0) * D2R; return [0, -Math.cos(c), Math.sin(c)]; };
+  const restOf = ax => { const s = ax.suspension; return s.max - Math.min(s.max - s.min, sagOf(s.frequency, Math.abs(world.gravity))); };
+  function attachY(w, ax) { return w.at[1] - dirOf(ax)[1] * restOf(ax); }
+  function attachZ(w, ax) { return w.at[2] - dirOf(ax)[2] * restOf(ax); }
   function setCurve(curve, pts) { curve.Clear(); for (const [x, y] of pts) curve.AddPoint(x, y); curve.Sort(); }
 
   /** Wheel settings from the preset (used at build and live). */
   function fillWheel(ws, w) {
     const ax = def.axles[w.axle], s = ax.suspension;
-    const p = new J.Vec3(w.at[0], attachY(w, ax), w.at[2]); ws.mPosition = p; J.destroy(p);
+    const p = new J.Vec3(w.at[0], attachY(w, ax), attachZ(w, ax)); ws.mPosition = p; J.destroy(p);
+    if (ax.caster) {
+      const [dx, dy, dz] = dirOf(ax), d = new J.Vec3(dx, dy, dz), u = new J.Vec3(-dx, -dy, -dz);
+      ws.mSuspensionDirection = d; ws.mSteeringAxis = u; J.destroy(d); J.destroy(u);
+    }
     ws.mRadius = w.r; ws.mWidth = w.width;
     ws.mSuspensionMinLength = s.min; ws.mSuspensionMaxLength = s.max; ws.mSuspensionPreloadLength = s.preload;
     ws.mSuspensionSpring.mFrequency = s.frequency; ws.mSuspensionSpring.mDamping = s.damping;
@@ -92,6 +106,13 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
     ws.mInertia = ax.wheel.inertia; ws.mAngularDamping = ax.wheel.damping;
     setCurve(ws.mLongitudinalFriction, ax.tyre.long);
     setCurve(ws.mLateralFriction, ax.tyre.lat);
+  }
+  /** H6: the two-wheeler's lean controller (Jolt MotorcycleControllerSettings). */
+  function fillLean(c) {
+    const L = def.lean || {};
+    c.mMaxLeanAngle = (L.max ?? 45) * D2R; c.mLeanSpringConstant = L.spring ?? 5000; c.mLeanSpringDamping = L.damping ?? 1000;
+    c.mLeanSpringIntegrationCoefficient = L.integration ?? 0; c.mLeanSpringIntegrationCoefficientDecay = L.decay ?? 4;
+    c.mLeanSmoothingFactor = L.smoothing ?? 0.8;
   }
   function fillEngine(e) {
     const E = def.engine;
@@ -111,6 +132,8 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
   }
   function fillDiff(d, a) {
     const ax = def.axles[a], i = wheels.findIndex(w => w.axle === a);
+    // a two-wheeler: one wheel on the axle (Jolt's motorcycle: left −1, the wheel on the right, all the torque to it)
+    if (bike) { d.mLeftWheel = -1; d.mRightWheel = i; d.mDifferentialRatio = ax.diff.ratio; d.mLeftRightSplit = 1; d.mLimitedSlipRatio = ax.diff.limitedSlip; d.mEngineTorqueRatio = ax.diff.share; return; }
     d.mLeftWheel = i; d.mRightWheel = i + 1;
     d.mDifferentialRatio = ax.diff.ratio; d.mLeftRightSplit = ax.diff.split; d.mLimitedSlipRatio = ax.diff.limitedSlip;
     d.mEngineTorqueRatio = ax.diff.share;
@@ -145,7 +168,7 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
     const rp = new J.RVec3(lp[0], lp[1], lp[2]), rq = new J.Quat(q[0], q[1], q[2], q[3]);
     const cs = new J.BodyCreationSettings(shape, rp, rq, J.EMotionType_Dynamic, 1);
     cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia;
-    cs.mMassPropertiesOverride.mMass = B.mass;
+    cs.mMassPropertiesOverride.mMass = B.mass + extraMass;
     cs.mFriction = 0.5;
     // R6: swept collision for the body, so a fast vehicle cannot step past a thin trunk between two physics steps
     cs.mMotionQuality = J.EMotionQuality_LinearCast;
@@ -167,7 +190,8 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
       const i = wheels.findIndex(w => w.axle === a), bar = new J.VehicleAntiRollBar();
       bar.mLeftWheel = i; bar.mRightWheel = i + 1; bar.mStiffness = ax.antiRoll; vs.mAntiRollBars.push_back(bar);
     });
-    const cset = new J.WheeledVehicleControllerSettings();
+    const cset = bike ? new J.MotorcycleControllerSettings() : new J.WheeledVehicleControllerSettings();
+    if (bike) fillLean(cset);
     fillEngine(cset.mEngine); fillGearbox(cset.mTransmission);
     cset.mDifferentials.clear();
     def.axles.forEach((ax, a) => { if (!ax.diff || !ax.diff.share) return; const d = new J.VehicleDifferentialSettings(); fillDiff(d, a); cset.mDifferentials.push_back(d); });
@@ -183,17 +207,18 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
     // 1.0 ground into 1.38): the Tuning panel's grip numbers are the real grip, and a host's ground grip (mud, sand,
     // ice: the ground body's friction) scales it in proportion
     callbacks = new J.VehicleConstraintCallbacksJS();
-    callbacks.GetCombinedFriction = (wheelIndex, dir, tireFriction, body2) => tireFriction * J.wrapPointer(body2, J.Body).GetFriction();
+    // H6: × the wheel's ground grip (the surface under it: dirt, gravel, paved, grass, mud — set by the drive)
+    callbacks.GetCombinedFriction = (wheelIndex, dir, tireFriction, body2) => tireFriction * J.wrapPointer(body2, J.Body).GetFriction() * grip[wheelIndex];
     callbacks.OnPreStepCallback = () => {}; callbacks.OnPostCollideCallback = () => {}; callbacks.OnPostStepCallback = () => {};
     callbacks.SetVehicleConstraint(constraint);
     system.AddConstraint(constraint);
     listener = new J.VehicleConstraintStepListener(constraint);
     system.AddStepListener(listener);
-    controller = J.castObject(constraint.GetController(), J.WheeledVehicleController);
+    controller = J.castObject(constraint.GetController(), bike ? J.MotorcycleController : J.WheeledVehicleController);
     applied = structural(def);
   }
   /** The settings that need a rebuild when they change (the body's shape, centre of mass, contact test, gear count). */
-  const structural = d => JSON.stringify([d.body.hull, d.body.com, d.contact, d.gearbox.gears.length, d.gearbox.reverse.length, d.axles.map(a => !!a.antiRoll && !!a.diff?.share)]);
+  const structural = d => JSON.stringify([d.body.hull, d.body.com, d.contact, d.gearbox.gears.length, d.gearbox.reverse.length, d.axles.map(a => !!a.antiRoll && !!a.diff?.share), d.lean, d.axles.map(a => a.caster || 0)]);
 
   function teardown() {
     system.RemoveStepListener(listener); J.destroy(listener);
@@ -213,7 +238,7 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
     const bars = constraint.GetAntiRollBars(); k = 0;
     def.axles.forEach(ax => { if (ax.antiRoll) bars.at(k++).mStiffness = ax.antiRoll; });
     constraint.SetMaxPitchRollAngle(def.body.maxPitchRoll * D2R);
-    body.GetMotionProperties().ScaleToMass(def.body.mass);
+    body.GetMotionProperties().ScaleToMass(def.body.mass + extraMass);
     bi.ActivateBody(body.GetID());
   }
 
@@ -221,11 +246,18 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
   build(at, yq(yaw));
 
   const V = {
-    def, spec, wheels, input,
+    def, spec, wheels, input, grip, bike,
+    get extraMass() { return extraMass; },
+    get mass() { return def.body.mass + extraMass; },
+    /** H6: cargo (kg) on top of the preset's body mass — Jolt's own mass, live (a full truck climbs slower). */
+    setExtraMass(kg) { extraMass = Math.max(0, +kg || 0); body.GetMotionProperties().ScaleToMass(def.body.mass + extraMass); bi.ActivateBody(body.GetID()); return def.body.mass + extraMass; },
+    contactAt(i) { const wh = constraint.GetWheel(i); if (!wh.HasContact()) return null; const p = wh.GetContactPosition(); return [p.GetX() + world.origin[0], p.GetZ() + world.origin[2]]; },
     get body() { return body; }, get constraint() { return constraint; }, get controller() { return controller; },
     drive(o) { Object.assign(input, o); },
     prePhysics() {
       let forward = Math.max(-1, Math.min(1, input.throttle || 0)), right = Math.max(-1, Math.min(1, input.steer || 0));
+      // a two-wheeler at speed: less steering lock (it turns by leaning; full lock at speed would throw it down)
+      if (def.steerFade) { const sp = Math.abs(V.forwardSpeed()); right *= 1 / (1 + (sp / def.steerFade) ** 2); }
       let brake = Math.max(0, Math.min(1, input.brake || 0)), hand = Math.max(0, Math.min(1, input.handbrake || 0));
       // asking the other way while still rolling: brake first, then change direction (the Jolt demo's rule)
       if (forward !== 0 && prevForward * forward < 0) {
@@ -257,7 +289,8 @@ export function createVehicle(world, def, spec, { at = [0, 0, 0], yaw = 0 } = {}
       for (let i = 0; i < wheels.length; i++) {
         const wh = constraint.GetWheel(i), o = out.wheels[i];
         o.len = wh.GetSuspensionLength(); o.steer = wh.GetSteerAngle(); o.spin = wh.GetRotationAngle(); o.contact = wh.HasContact();
-        o.attachY = attachY(wheels[i], def.axles[wheels[i].axle]); o.y = o.attachY - o.len; o.hard = wh.HasHitHardPoint();
+        const ax = def.axles[wheels[i].axle];
+        o.attachY = attachY(wheels[i], ax); o.y = o.attachY + dirOf(ax)[1] * o.len; o.hard = wh.HasHitHardPoint();
         if (o.contact) contacts++;
       }
       out.contacts = contacts;

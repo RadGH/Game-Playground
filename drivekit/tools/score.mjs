@@ -2,13 +2,16 @@
 // over"). Headless Node: Jolt + a Realm Kit realm, no browser. Each vehicle drives the same random routes (dry land,
 // no ground steeper than ~30° along the line) on a few realm seeds with a simple autopilot: hold a cruise speed, steer
 // at the target point. Scored on
-//   km per flip    (leaning over 80° for a second; the car is then set upright where it lies and drives on)
+//   km per flip    (leaning over 80° for a second — a two-wheeler: over 65°, a FALL; the vehicle is then set upright
+//                  where it lies and drives on)
 //   km per stuck   (under 1 m of progress in 5 s while trying; the car is lifted 6 m on along the route)
 //   average speed, the share of time with a wheel off the ground, and the roughness of the ground itself
 // (realmkit/tools/roughness.mjs), so terrain and tuning can be scored apart.
 //
 //   node drivekit/tools/score.mjs [--seeds 1,2,3] [--routes 50] [--len 300] [--grain old|new] [--models jeep,rover]
-//                                 [--preset stock|<variant>] [--speed 1] [--json out.json]   (--speed: × the cruise speed)
+//                                 [--preset stock|<variant>] [--speed 1] [--surface realm|off] [--json out.json]
+//   (--speed: × the cruise speed; --surface realm (default on the command line, H6): each wheel's grip from the ground
+//   under it — roads, grass, mud — as in Realm Kit; off = grip 1 everywhere, as V3 scored)
 //   import { loadRealms, makeRoutes, scoreRuns } from './score.mjs'   (tools/tune-search.mjs)
 // CPU only, but a long run: it takes the machine-wide heavy-job lock (tools/browser-guard.cjs) for its whole run.
 import { createDrive, PRESETS, applyVariant, mergePreset, rotate } from '../js/drive.js';
@@ -16,6 +19,7 @@ import { generateRealm, realmFromData, GEN_VERSION } from '../../realmkit/js/rea
 import { latticeHeights } from '../../realmkit/js/nodebuild.js';
 import { setFineGrain, FINE_GRAIN } from '../../realmkit/js/shape.js';
 import { roughness } from '../../realmkit/tools/roughness.mjs';
+import { realmSurface } from '../js/realm-ground.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -75,19 +79,21 @@ export function makeRoutes(realm, count, len = 300, seed = 99) {
   return routes;
 }
 
-const CRUISE = { jeep: 15, rover: 12 };        // m/s the autopilot holds (54 / 43 km/h)
+const CRUISE = { jeep: 15, rover: 12, bicycle: 6.5, motorbike: 15, boxtruck: 13 };   // m/s the autopilot holds (54 / 43 / 23 / 54 / 47 km/h)
+/** Leaning over this (degrees) for a second is a flip — for a two-wheeler a fall (it leans up to ~45° in a turn). */
+export const FLIP_DEG = { bike: 65, car: 80 };
 /**
  * Drive one vehicle preset over the routes of each realm. → totals + per-route rows.
  * `grain` (old | new | an object) is set on the realm's fine grain before driving.
  */
-export async function scoreRuns(realms, routesPer, model, preset = null, { grain = 'new', log = null, speed = 1 } = {}) {
+export async function scoreRuns(realms, routesPer, model, preset = null, { grain = 'new', log = null, speed = 1, surface = false } = {}) {
   setFineGrain(typeof grain === 'string' ? GRAIN[grain] : grain);
   const tot = { km: 0, flips: 0, stucks: 0, time: 0, airTime: 0, moving: 0, routes: 0, done: 0 };
   const rows = [];
   for (let ri = 0; ri < realms.length; ri++) {
     const realm = realms[ri], ground = realmGround(realm);
     for (const route of routesPer[ri]) {
-      const drive = await createDrive({ ground });
+      const drive = await createDrive({ ground, surface: surface ? (realm._dkSurface ||= realmSurface(realm)) : null });
       const def = preset ? mergePreset(PRESETS[model], preset) : null;
       const yaw0 = Math.atan2(route.to[0] - route.from[0], route.to[1] - route.from[1]);
       const v = drive.addVehicle(model, def, { at: route.from, yaw: yaw0 });
@@ -97,6 +103,7 @@ export async function scoreRuns(realms, routesPer, model, preset = null, { grain
       const along = p => (p[0] - route.from[0]) * ux + (p[2] - route.from[1]) * uz;
       const cruise = (CRUISE[model] ?? 13) * speed, limit = Math.round((L / 3 + 20) * 60);
       let flips = 0, stucks = 0, over = 0, best = 0, bestAt = 0, air = 0, dist = 0, last = [...v.state.pos], steps = 0;
+      const flipDeg = v.def.kind === 'bike' ? FLIP_DEG.bike : FLIP_DEG.car;
       for (let i = 0; i < 30; i++) { v.drive({ throttle: 0, steer: 0, handbrake: 1 }); drive.step(1 / 60); }
       for (; steps < limit; steps++) {
         const s = v.state, p = s.pos;
@@ -116,7 +123,7 @@ export async function scoreRuns(realms, routesPer, model, preset = null, { grain
         const al = along(c.pos);
         if (al > best + 1) { best = al; bestAt = steps; }
         if (al >= L - 8) { tot.done++; break; }
-        if (drive.tilt(v) > 80) over++; else over = 0;
+        if (drive.tilt(v) > flipDeg) over++; else over = 0;
         if (over >= 60) { flips++; over = 0; drive.right(v, { force: true }); bestAt = steps; last = [...v.state.pos]; continue; }
         if (steps - bestAt > 300) {
           stucks++; bestAt = steps;
@@ -149,7 +156,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve
 if (isMain) {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
   const seeds = arg('seeds', '1,2,3').split(',').map(Number), per = +arg('routes', 50), len = +arg('len', 300);
-  const speed = +arg('speed', 1), grain = arg('grain', 'new'), models = arg('models', 'jeep,rover').split(','), presetName = arg('preset', 'stock');
+  const speed = +arg('speed', 1), grain = arg('grain', 'new'), models = arg('models', 'jeep,rover').split(','), presetName = arg('preset', 'stock'), surface = arg('surface', 'realm') === 'realm';
   const guard = (await import('../../tools/browser-guard.cjs')).default;
   await guard.acquire('drivekit-score');
   try {
@@ -157,12 +164,12 @@ if (isMain) {
     const realms = loadRealms(seeds);
     const counts = seeds.map((_, i) => Math.floor(per / seeds.length) + (i < per % seeds.length ? 1 : 0));
     const routes = realms.map((r, i) => makeRoutes(r, counts[i], len, seeds[i]));
-    const out = { when: new Date().toISOString(), seeds, len, grain, preset: presetName, ground: groundRoughness(realms, grain), vehicles: {} };
+    const out = { when: new Date().toISOString(), seeds, len, grain, preset: presetName, surface, ground: groundRoughness(realms, grain), vehicles: {} };
     for (const m of models) {
       const preset = presetName === 'stock' ? null : PRESETS[m].variants?.[presetName] ? applyVariant(PRESETS[m], PRESETS[m].variants[presetName]) : presetName === 'old' && PRESETS[m].variants?.['Old stock (V2)'] ? applyVariant(PRESETS[m], PRESETS[m].variants['Old stock (V2)']) : null;
-      const r = await scoreRuns(realms, routes, m, preset, { grain, speed });
+      const r = await scoreRuns(realms, routes, m, preset, { grain, speed, surface });
       out.vehicles[m] = r;
-      console.log(`${m.padEnd(6)} ${presetName}/${grain}${speed !== 1 ? ' ×' + speed + ' speed' : ''}: ${r.km} km, ${r.flips} flips (${r.kmPerFlip} km each), ${r.stucks} stuck (${r.kmPerStuck} km each), ${r.avgKmh} km/h, wheel off ${(r.wheelOff * 100).toFixed(1)}%, ${r.finished}/${r.routes} routes finished`);
+      console.log(`${m.padEnd(9)} ${presetName}/${grain}${surface ? '/surface' : ''}${speed !== 1 ? ' ×' + speed + ' speed' : ''}: ${r.km} km, ${r.flips} flips (${r.kmPerFlip} km each), ${r.stucks} stuck (${r.kmPerStuck} km each), ${r.avgKmh} km/h, wheel off ${(r.wheelOff * 100).toFixed(1)}%, ${r.finished}/${r.routes} routes finished`);
     }
     for (const g of out.ground) console.log(`ground seed ${g.seed}: bump p50 ${g.bump.p50} p90 ${g.bump.p90} | gentle (${g.gentle.share}) p50 ${g.gentle.bump.p50} p90 ${g.gentle.bump.p90} | grade p50 ${g.grade.p50} | roll over 22° ${g.roll.over}`);
     console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`);

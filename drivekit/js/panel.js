@@ -21,15 +21,19 @@ export function createTuningPanel({ host = document.body, drive, getVehicle, onC
   el.className = 'dk-panel'; el.hidden = true; el.setAttribute('aria-label', 'Tuning');
   host.append(el);
   let veh = null, controls = [], open = new Set(['Body']);
-  const baseOf = v => PRESETS[v.model] || Object.values(PRESETS).find(p => p.model === v.model);
+  // H6: by the vehicle's preset (the motorbike's model is the bicycle's until its own exists)
+  const baseOf = v => PRESETS[v.preset] || PRESETS[v.model] || Object.values(PRESETS).find(p => p.model === v.model);
+  const key = v => 'mine.' + (v.preset || v.model);
 
   function apply(why) {
     const r = veh.tune();
     el.querySelector('[data-note]').textContent = r === 'rebuilt' ? 'Rebuilt in place (shape, centre of mass, wheel contact or gear count changed).' : '';
-    store.set('mine.' + veh.model, veh.def);
+    store.set(key(veh), veh.def);
     onChange(why, r);
   }
   function setDef(def) {
+    // H6: modules on: the new preset is their base, the modules go back on top
+    if (veh.modules?.length) { drive.setModules(veh, veh.modules, def); onChange('preset', 'live'); render(); return; }
     // keep the same object Drive Kit holds; copy every value across
     const d = veh.def;
     for (const k of Object.keys(def)) d[k] = structuredClone(def[k]);
@@ -47,7 +51,7 @@ export function createTuningPanel({ host = document.body, drive, getVehicle, onC
       <div class="dk-p-row dk-p-presets">
         <label><span>Preset</span><select data-preset>
           <option value="stock">Stock</option>${variants.map(v => `<option value="v:${esc(v)}">${esc(v)}</option>`).join('')}
-          ${store.get('mine.' + veh.model) ? '<option value="mine">My tuning</option>' : ''}
+          ${store.get(key(veh)) ? '<option value="mine">My tuning</option>' : ''}
         </select></label>
         <button type="button" data-reset>Reset</button>
       </div>
@@ -81,7 +85,7 @@ export function createTuningPanel({ host = document.body, drive, getVehicle, onC
     if (e.target.dataset.preset == null || !veh) return;
     const p = e.target.value, base = baseOf(veh);
     if (p === 'stock') setDef(structuredClone(base));
-    else if (p === 'mine') setDef(store.get('mine.' + veh.model));
+    else if (p === 'mine') setDef(store.get(key(veh)));
     else setDef(applyVariant(base, base.variants[p.slice(2)]));
     el.querySelector('[data-preset]').value = p;
   });

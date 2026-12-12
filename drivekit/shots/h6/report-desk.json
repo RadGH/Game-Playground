@@ -1,0 +1,299 @@
+{
+ "tag": "desk",
+ "track": {
+  "readyS": 2.108,
+  "bicycle": {
+   "model": "bicycle",
+   "kmh": 15.8,
+   "tilt": 11.8,
+   "contacts": 2,
+   "surfaces": [
+    "grass",
+    "dirt"
+   ],
+   "grip": [
+    0.9,
+    1
+   ],
+   "health": 80,
+   "mass": 95,
+   "safe": true,
+   "phys": 0.608
+  },
+  "motorbike": {
+   "model": "motorbike",
+   "kmh": 47.4,
+   "tilt": 26.9,
+   "contacts": 2,
+   "surfaces": [
+    "grass"
+   ],
+   "grip": [
+    0.9,
+    0.9
+   ],
+   "health": 200,
+   "mass": 230,
+   "safe": false,
+   "phys": 0.643
+  },
+  "jeep": {
+   "model": "jeep",
+   "kmh": 42.6,
+   "tilt": 1.4,
+   "contacts": 4,
+   "surfaces": [
+    "dirt"
+   ],
+   "grip": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "health": 450,
+   "mass": 1250,
+   "safe": true,
+   "phys": 0.82
+  },
+  "rover": {
+   "model": "rover",
+   "kmh": 31.1,
+   "tilt": 5.3,
+   "contacts": 5,
+   "surfaces": [
+    "grass"
+   ],
+   "grip": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ],
+   "health": 600,
+   "mass": 1400,
+   "safe": false,
+   "phys": 0.778
+  },
+  "boxtruck": {
+   "model": "boxtruck",
+   "kmh": 28.1,
+   "tilt": 7.9,
+   "contacts": 4,
+   "surfaces": [
+    "gravel"
+   ],
+   "grip": [
+    1.05,
+    1.05,
+    1.05,
+    1.05
+   ],
+   "health": 900,
+   "mass": 5500,
+   "safe": true,
+   "phys": 0.693
+  },
+  "fleetPanel": {
+   "modules": [
+    {
+     "id": "lowGearing",
+     "tier": 2
+    }
+   ],
+   "health": 675,
+   "lines": [
+    "Top speed 83 → 76 km/h (-8 %)",
+    "Pull in first gear 57.82 → 75.17 kN (+30 %)"
+   ]
+  },
+  "recover": {
+   "ok": true,
+   "kind": "road",
+   "at": [
+    2036,
+    120.35,
+    2026
+   ],
+   "yaw": 4.71238898038469
+  },
+  "afterRecover": {
+   "model": "jeep",
+   "kmh": 0,
+   "tilt": 0.1,
+   "contacts": 4,
+   "surfaces": [
+    "grass",
+    "gravel"
+   ],
+   "grip": [
+    0.9,
+    0.9,
+    1.05,
+    1.05
+   ],
+   "health": 450,
+   "mass": 1250,
+   "safe": true,
+   "phys": 0.5
+  },
+  "noHorizontalScroll": true
+ },
+ "realm": {
+  "readyS": 35.072,
+  "at": {
+   "x": 17202,
+   "z": 9080.2,
+   "r": 0.00001465518614196526,
+   "tier": "road"
+  },
+  "bicycle": {
+   "model": "bicycle",
+   "kmh": 14.5,
+   "tilt": 16.9,
+   "contacts": 2,
+   "surfaces": [
+    "grass"
+   ],
+   "grip": [
+    0.9,
+    0.9
+   ],
+   "health": 80,
+   "mass": 95,
+   "safe": true,
+   "phys": 0.215
+  },
+  "motorbike": {
+   "model": "motorbike",
+   "kmh": 32.7,
+   "tilt": 36,
+   "contacts": 2,
+   "surfaces": [
+    "grass"
+   ],
+   "grip": [
+    0.9,
+    0.9
+   ],
+   "health": 200,
+   "mass": 230,
+   "safe": true,
+   "phys": 0.257
+  },
+  "jeep": {
+   "model": "jeep",
+   "kmh": 36,
+   "tilt": 5.8,
+   "contacts": 4,
+   "surfaces": [
+    "grass"
+   ],
+   "grip": [
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ],
+   "health": 450,
+   "mass": 1250,
+   "safe": true,
+   "phys": 0.228
+  },
+  "rover": {
+   "model": "rover",
+   "kmh": 23.2,
+   "tilt": 1.5,
+   "contacts": 6,
+   "surfaces": [
+    "grass"
+   ],
+   "grip": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ],
+   "health": 600,
+   "mass": 1400,
+   "safe": true,
+   "phys": 0.302
+  },
+  "boxtruck": {
+   "model": "boxtruck",
+   "kmh": 19.7,
+   "tilt": 0,
+   "contacts": 4,
+   "surfaces": [
+    "grass"
+   ],
+   "grip": [
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ],
+   "health": 900,
+   "mass": 4200,
+   "safe": true,
+   "phys": 0.214
+  },
+  "recover": {
+   "kind": "road",
+   "at": [
+    17202,
+    27,
+    9080
+   ]
+  },
+  "afterRecover": {
+   "model": "boxtruck",
+   "kmh": 4.7,
+   "tilt": 0.3,
+   "contacts": 4,
+   "surfaces": [
+    "grass",
+    "dirt"
+   ],
+   "grip": [
+    0.9,
+    0.9,
+    1,
+    1
+   ],
+   "health": 900,
+   "mass": 4200,
+   "safe": true,
+   "phys": 0.202
+  },
+  "lag": {
+   "seconds": 54,
+   "fps": 59,
+   "frameMs": {
+    "median": 17,
+    "p95": 50,
+    "p99": 69,
+    "worst": 8922
+   },
+   "stalls": {
+    "total": 95,
+    "over100": 13,
+    "over250": 9,
+    "withCompile": 9,
+    "withUploads": 50,
+    "withMemoryDrop": 0,
+    "mostlyUpdate": 28
+   }
+  },
+  "noHorizontalScroll": true
+ },
+ "errors": [
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning [.WebGL-0x2c5400bc4200] GL_INVALID_OPERATION: glDrawArrays: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ]
+}

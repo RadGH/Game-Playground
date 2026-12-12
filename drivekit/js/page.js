@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { createDrive } from './drive.js';
 import { createTrack } from './track.js';
 import { createDriveSession } from './session.js';
+import { createFleetPanel } from './fleetpanel.js';
 import { joltLoadMs } from './jolt.js';
 import { createControls } from '../../realmkit/js/controls.js';
 import { createInput } from '../../realmkit/js/input.js';
@@ -30,7 +31,11 @@ const lag = createLagMeter({ play: { me: () => null }, settings: { page: 'drivek
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#9fc3d8'); scene.fog = new THREE.Fog('#9fc3d8', 160, 520);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.2, 2000);
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  // H6: the header wraps on a phone (five vehicles): the dash sits under wherever it ends
+  const bar = document.querySelector('.dk-bar'); if (bar) document.documentElement.style.setProperty('--dk-bar-b', Math.ceil(bar.getBoundingClientRect().bottom) + 'px');
+}
 addEventListener('resize', resize); resize();
 scene.add(new THREE.HemisphereLight('#dfefff', '#5a6a3a', 1.6));
 const sun = new THREE.DirectionalLight('#fff3dd', 2.4); sun.position.set(60, 120, 40);
@@ -44,7 +49,7 @@ const T = createTrack({ at: [C, C], base: 120 });
   // the ground mesh: 600 m square at 2 m, coloured by zone, a faint 4 m grid for speed
   const N = 300, S = 600, geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const zoneCol = { bumps: '#b79a62', ramp: '#a58a5c', climb: '#8d8a80', moguls: '#9c8f63', rocks: '#8b8676', logs: '#7f6d4c' };
+  const zoneCol = { bumps: '#b79a62', ramp: '#a58a5c', climb: '#8d8a80', moguls: '#9c8f63', rocks: '#8b8676', logs: '#7f6d4c', paved: '#5d6066', gravel: '#a39a88', dirt: '#8a6a48', grass: '#6f9a4e', mud: '#5a4a33' };
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i) + C, z = p.getZ(i) + C; p.setY(i, T.heightAt(x, z));
     const zn = T.zones.find(o => x >= o.x0 && x <= o.x1 && z >= o.z0 && z <= o.z1);
@@ -69,7 +74,8 @@ const T = createTrack({ at: [C, C], base: 120 });
 }
 
 // ---------------------------------------------------------------- physics + the session
-const drive = await createDrive({ ground: T });
+// H6: the track's surfaces (grip per wheel) and its roads (Recover)
+const drive = await createDrive({ ground: T, surface: T.surfaceAt, roads: T.roads });
 for (const s of T.statics) drive.addStatic(s.kind, s);
 lag.note('jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
 // the walker: Realm Kit's own controls over the track's ground (a stand-in realm)
@@ -97,9 +103,17 @@ const start = T.spots[params.get('at')] || T.spots.start;
 const fx = Math.sin(start.yaw), fz = Math.cos(start.yaw);
 const jeep = S.spawn('jeep', [start.at[0] - fz * 3, start.at[1] + fx * 3], start.yaw);
 const rover = S.spawn('rover', [start.at[0] + fz * 4, start.at[1] - fx * 4], start.yaw);
+// H6: the rest of the fleet beside them
+const bicycle = S.spawn('bicycle', [start.at[0] - fz * 6.5, start.at[1] + fx * 6.5], start.yaw);
+const motorbike = S.spawn('motorbike', [start.at[0] - fz * 8.5, start.at[1] + fx * 8.5], start.yaw);
+const boxtruck = S.spawn('boxtruck', [start.at[0] + fz * 10, start.at[1] - fx * 10], start.yaw);
+const FLEET = { jeep, rover, bicycle, motorbike, boxtruck };
+const fleet = createFleetPanel({ host: document.body, drive, getVehicle: () => S.seated || S.near || current, say: S.say });
+drive.on('damage', e => { if (e.vehicle === S.seated) S.say(e.from === 'crash' || e.from === 'tree' ? `Crash at ${Math.round(e.kmh || 0)} km/h: −${Math.round(e.amount)} health` : `−${Math.round(e.amount)} health (${e.from})`, 2.2); });
+drive.on('wrecked', e => { if (e.vehicle === S.seated) S.say('Wrecked: it will not drive until repaired (Fleet → Repair)', 3.5); });
 ctl.setMode('walk', [start.at[0] - fz * 3 - fx * 0 + 2.4 * Math.cos(start.yaw), start.at[1] + 2]);
 await heroReady;
-let current = params.get('v') === 'rover' ? rover : jeep;
+let current = FLEET[params.get('v')] || jeep;
 if (params.get('walk') !== '1') S.enter(current, 0);
 await S.warm(renderer);
 
@@ -114,33 +128,35 @@ function goTo(k) {
   S.cam.snap();
 }
 function pick(model) {
-  const veh = model === 'rover' ? rover : jeep;
+  const veh = FLEET[model] || jeep;
   for (const b of document.querySelectorAll('[data-pick]')) b.classList.toggle('on', b.dataset.pick === model);
   if (S.seated === veh) return;
   if (S.seated) S.exit(true);
   current = veh;
   if (S.enter(veh, 0) < 0) S.enter(veh);
-  S.panel.refresh();
+  S.panel.refresh(); fleet.refresh(); updateHint();
 }
-for (const b of document.querySelectorAll('[data-pick]')) { b.classList.toggle('on', (b.dataset.pick === 'rover') === (current === rover)); b.addEventListener('click', () => { pick(b.dataset.pick); b.blur(); }); }
+for (const b of document.querySelectorAll('[data-pick]')) { b.classList.toggle('on', FLEET[b.dataset.pick] === current); b.addEventListener('click', () => { pick(b.dataset.pick); b.blur(); }); }
 $('#riders').addEventListener('click', e => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
   e.currentTarget.setAttribute('aria-pressed', on);
-  for (const v of [jeep, rover]) on ? S.fillSeats(v) : S.emptySeats(v);
+  for (const v of Object.values(FLEET)) on ? S.fillSeats(v) : S.emptySeats(v);
   e.currentTarget.blur();
 });
-$('#tune').addEventListener('click', e => { S.panel.toggle(); e.currentTarget.blur(); });
+$('#tune').addEventListener('click', e => { fleet.toggle(false); S.panel.toggle(); e.currentTarget.blur(); });
+$('#fleet').addEventListener('click', e => { S.panel.toggle(false); fleet.toggle(); e.currentTarget.blur(); });
 function onKey(code) {
   if (S.seated) return;                    // the drive input owns the keys while seated
-  if (code === 'KeyE') S.onAction('enter'); else if (code === 'KeyT') S.panel.toggle();
+  if (code === 'KeyE') S.onAction('enter'); else if (code === 'KeyT') S.panel.toggle(); else if (code === 'KeyM') fleet.toggle();
 }
 function updateHint() {
-  $('#hint').textContent = S.seated ? 'W / S gas and brake (hold S to reverse) · A D steer · Space handbrake · E get out · X or 1–4 seats · C camera · T tuning · drag to look'
+  const two = S.seated?.def.kind === 'bike';
+  $('#hint').textContent = S.seated ? `W / S ${S.seated.def.engine.maxRPM < 300 ? 'pedal' : 'gas'} and brake (hold S to reverse) · A D steer${two ? ' (it leans into the turn)' : ''} · Space ${two ? 'back brake' : 'handbrake'} · E get out${S.seated.seats.list.length > 1 ? ' · X or 1–' + S.seated.seats.list.length + ' seats' : ''} · G recover · C camera · T tuning · M fleet · drag to look`
     : 'W A S D walk · Shift walk slowly · Space jump · E get in · T tuning · drag to turn the camera';
 }
 updateHint();
 input.touch.show(!S.seated && coarse);
-$('#loading').classList.add('done');
+$('#loading').classList.add('done'); resize();
 
 // ---------------------------------------------------------------- the frame
 let last = performance.now(), frames = 0, fpsT = 0;
@@ -161,6 +177,7 @@ function frame(t) {
     }
   }
   S.update(dt, { look: S.seated ? inp.look : [0, 0], zoom: S.seated ? inp.zoom : 0 });
+  if (frames % 15 === 0) fleet.tick();
   // the sun's shadow follows whoever is being watched
   const f = S.seated ? S.seated.pose.pos : [ctl.walker.x, ctl.walker.y, ctl.walker.z];
   sun.position.set(f[0] + 60, f[1] + 120, f[2] + 40); sun.target.position.set(f[0], f[1], f[2]);
@@ -172,4 +189,4 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 document.body.dataset.ready = '1';
-window.drivekit = { THREE, drive, session: S, track: T, jeep, rover, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };
+window.drivekit = { THREE, drive, session: S, track: T, jeep, rover, bicycle, motorbike, boxtruck, fleet: FLEET, fleetPanel: fleet, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };

@@ -14,12 +14,25 @@ const R = (group, id, label, unit, min, max, step, path, jolt, extra = {}) => ({
 
 export function tuningControls(def) {
   const C = [];
-  C.push(R('Body', 'mass', 'Weight', 'kg', 300, 4000, 10, ['body', 'mass'], 'BodyCreationSettings.mMassPropertiesOverride.mMass'));
+  C.push(R('Body', 'mass', 'Weight', 'kg', def.body.mass < 300 ? 30 : 300, def.body.mass > 3000 ? 9000 : 4000, def.body.mass < 300 ? 1 : 10, ['body', 'mass'], 'BodyCreationSettings.mMassPropertiesOverride.mMass'));
   C.push(R('Body', 'comY', 'Centre of mass height', 'm', 0.2, 1.6, 0.01, ['body', 'com', 1], 'OffsetCenterOfMassShape (rebuilds)', { rebuild: true }));
   C.push(R('Body', 'comZ', 'Centre of mass forward', 'm', -1, 1, 0.01, ['body', 'com', 2], 'OffsetCenterOfMassShape (rebuilds)', { rebuild: true }));
   C.push(R('Body', 'tip', 'Tip-over limit (180 = off)', '°', 20, 180, 1, ['body', 'maxPitchRoll'], 'VehicleConstraintSettings.mMaxPitchRollAngle'));
+  // H6: a two-wheeler's lean controller (Jolt MotorcycleControllerSettings) — changes rebuild the vehicle in place
+  if (def.kind === 'bike') {
+    const L = def.lean || (def.lean = {});
+    for (const [k, d] of [['max', 45], ['spring', 5000], ['damping', 1000], ['integration', 0], ['decay', 4], ['smoothing', 0.8]]) if (L[k] == null) L[k] = d;
+    C.push(R('Leaning', 'lmax', 'Most lean', '°', 5, 70, 1, ['lean', 'max'], 'MotorcycleControllerSettings.mMaxLeanAngle (rebuilds)', { rebuild: true }));
+    C.push(R('Leaning', 'lk', 'Lean spring', 'N·m/rad', 100, 20000, 50, ['lean', 'spring'], 'MotorcycleControllerSettings.mLeanSpringConstant (rebuilds)', { rebuild: true }));
+    C.push(R('Leaning', 'ld', 'Lean damping', 'N·m·s/rad', 10, 5000, 10, ['lean', 'damping'], 'MotorcycleControllerSettings.mLeanSpringDamping (rebuilds)', { rebuild: true }));
+    C.push(R('Leaning', 'li', 'Lean catch-up', '', 0, 20, 0.1, ['lean', 'integration'], 'MotorcycleControllerSettings.mLeanSpringIntegrationCoefficient (rebuilds)', { rebuild: true }));
+    C.push(R('Leaning', 'lde', 'Lean catch-up fade', '', 0, 20, 0.1, ['lean', 'decay'], 'MotorcycleControllerSettings.mLeanSpringIntegrationCoefficientDecay (rebuilds)', { rebuild: true }));
+    C.push(R('Leaning', 'ls', 'Lean smoothing', '', 0, 1, 0.01, ['lean', 'smoothing'], 'MotorcycleControllerSettings.mLeanSmoothingFactor (rebuilds)', { rebuild: true }));
+    if (def.steerFade != null) C.push(R('Leaning', 'sf', 'Steering halves at', 'm/s', 1, 40, 0.5, ['steerFade'], 'Drive Kit (not a Jolt setting): the steering lock × 1 / (1 + (speed / this)²)'));
+  }
   def.axles.forEach((ax, a) => {
     const g = ax.name + ' suspension', A = ['axles', a];
+    if (ax.caster != null) C.push(R(g, `s${a}cas`, 'Fork rake (caster)', '°', 0, 45, 1, [...A, 'caster'], 'WheelSettings.mSuspensionDirection + mSteeringAxis (rebuilds)', { rebuild: true }));
     C.push(R(g, `s${a}min`, 'Shortest (bump stop)', 'm', 0.02, 0.8, 0.01, [...A, 'suspension', 'min'], 'WheelSettings.mSuspensionMinLength'));
     C.push(R(g, `s${a}max`, 'Longest (full droop)', 'm', 0.1, 1.4, 0.01, [...A, 'suspension', 'max'], 'WheelSettings.mSuspensionMaxLength'));
     C.push(R(g, `s${a}pre`, 'Preload', 'm', 0, 0.5, 0.01, [...A, 'suspension', 'preload'], 'WheelSettings.mSuspensionPreloadLength'));
@@ -68,6 +81,14 @@ export function tuningControls(def) {
   C.push(R('Gearbox', 'cs', 'Clutch strength', '', 0.5, 50, 0.5, ['gearbox', 'clutchStrength'], 'VehicleTransmissionSettings.mClutchStrength'));
   C.push({ group: 'Wheel contact', id: 'tester', label: 'How a wheel finds the ground', kind: 'select', options: [['cylinder', 'Wheel shape (cylinder)'], ['sphere', 'Ball'], ['ray', 'Line (cheapest)']], path: ['contact', 'tester'], jolt: 'VehicleCollisionTesterCastCylinder / CastSphere / Ray (rebuilds)', rebuild: true });
   C.push(R('Wheel contact', 'cvx', 'Tyre edge rounding', '', 0, 0.5, 0.01, ['contact', 'convexFraction'], 'VehicleCollisionTesterCastCylinder convex radius fraction (rebuilds)', { rebuild: true }));
+  // H6: the fleet spans a 95 kg bicycle (pedals: 25–110 turns a minute) to a 4.2 t truck — a range widens to fit the
+  // vehicle's own value (half of it to double it), so every slider starts on its real setting
+  for (const c of C) {
+    if (c.kind !== 'range') continue;
+    const v = getAt(def, c.path); if (typeof v !== 'number') continue;
+    if (v < c.min) { c.min = v > 0 ? +(v / 2).toPrecision(2) : +(v * 2).toPrecision(2); c.step = Math.min(c.step, Math.max(0.001, +(Math.abs(v) / 100).toPrecision(1))); }
+    if (v > c.max) c.max = +(v * 2).toPrecision(2);
+  }
   return C;
 }
 /** World settings (not per vehicle). */

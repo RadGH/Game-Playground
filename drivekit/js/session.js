@@ -9,6 +9,8 @@
 //   S.seated → the vehicle you sit in (null on foot) · S.near → the vehicle you could get in (null) · S.seat
 //   S.enter() · S.exit() · S.swap(i?) · S.fillSeats(veh) (passengers) · S.panel (Tuning) · S.cam (createDriveCamera)
 //   S.onAction(name) — keys / buttons from the host while walking ('enter') · S.dispose()
+//   H6: the dash shows health (a bar with numbers), the ground under the wheels and its grip; Recover (G) lifts the
+//   vehicle to the nearest road within 400 m, else its last safe spot (drive.recover); a wrecked vehicle says so
 import { createVehicleView } from './view.js';
 import { createDriveInput } from './input.js';
 import { createDriveCamera } from './camera.js';
@@ -19,6 +21,8 @@ import { fmt } from '../../shared/format.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GEAR = g => (g < 0 ? 'R' : g === 0 ? 'N' : String(g));
+const GROUND = { paved: 'Paved road', gravel: 'Gravel', dirt: 'Dirt', grass: 'Grass', mud: 'Mud', sand: 'Sand', rock: 'Rock', snow: 'Snow', pad: 'Pad', worked: 'Bare earth' };
+import { gripOf } from './fleet.js';
 
 export function createDriveSession({ THREE, scene, camera, renderer = null, drive, ground, hud, touchHost = null, walker, getHero = async () => null, quality = 'medium', lag = null, shadows = false, onSeated = () => {} }) {
   const views = new Map();
@@ -35,8 +39,9 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
     <div class="dk-prompt" data-prompt hidden><kbd>E</kbd><span></span><button type="button" data-enter>Get in</button></div>
     <div class="dk-dash" data-dash hidden>
       <div class="dk-read"><b data-speed>0</b><small>km/h</small><span class="dk-gear" data-gear>N</span><span class="dk-rpm"><i data-rpmbar></i></span><small data-rpm>0 rpm</small></div>
+      <div class="dk-state"><span class="dk-health"><i data-hbar></i></span><small data-health></small><small class="dk-ground" data-ground></small></div>
       <div class="dk-seats" data-seats></div>
-      <div class="dk-btns"><button type="button" data-a="exit"><kbd>E</kbd>Get out</button><button type="button" data-a="swap"><kbd>X</kbd>Next seat</button><button type="button" data-a="upright" class="dk-upright" hidden><kbd>Q</kbd>Flip back upright</button><button type="button" data-a="camera"><kbd>C</kbd>Camera</button><button type="button" data-a="tuning"><kbd>T</kbd>Tuning</button></div>
+      <div class="dk-btns"><button type="button" data-a="exit"><kbd>E</kbd>Get out</button><button type="button" data-a="swap"><kbd>X</kbd>Next seat</button><button type="button" data-a="upright" class="dk-upright" hidden><kbd>Q</kbd>Flip back upright</button><button type="button" data-a="recover"><kbd>G</kbd>Recover</button><button type="button" data-a="camera"><kbd>C</kbd>Camera</button><button type="button" data-a="tuning"><kbd>T</kbd>Tuning</button></div>
     </div>
     <div class="dk-msg" data-msg hidden></div>`;
   const $ = s => hud.querySelector(s);
@@ -58,7 +63,8 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
     if (!hero?.tabard || !seated) return;
     const pivot = hero.group.getObjectByName('hero-pivot'); if (pivot) { pivot.position.set(0, 0, 0); pivot.rotation.set(0, 0, 0); }
     heroPin ||= seatRider(THREE, hero.tabard, hero.group);
-    heroPin.sit(seated.seats.list[seat].role === 'driver' ? 'drive' : 'sit');
+    const st = seated.seats.list[seat];
+    heroPin.sit(st.pose === 'pedal' ? 'pedal' : st.role === 'driver' ? 'drive' : 'sit');
     hero.group.visible = true;
   }
 
@@ -85,6 +91,8 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
       seated = veh; seat = i; din.active = true; lastSwitch = performance.now(); cam.mode = 'chase'; cam.snap();
       $('[data-dash]').hidden = false; $('[data-prompt]').hidden = true;
       drawSeats(); seatHero(); panel.refresh();
+      // H6: one seat (the bicycle, the motorbike's stand-in): no "Next seat"
+      { const one = veh.seats.list.length < 2, sb = touchHost?.querySelector('[data-a="swap"]'), kb = hud.querySelector('.dk-btns [data-a="swap"]'); if (sb) sb.hidden = one; if (kb) kb.hidden = one; }
       onSeated(true, veh, i);
       lag?.note?.('drive: in ' + veh.model + ' seat ' + i);
       return i;
@@ -143,6 +151,12 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
       else if (a === 'camera') { const m = cam.toggle(); say(m === 'seat' ? (seat === 0 ? 'Hood view' : 'Seat view') : 'Chase view', 1.2); }
       else if (a === 'shiftUp' || a === 'shiftDown') { if (seated.def.gearbox.mode !== 'manual') say('Set the gearbox to "by hand" in Tuning to change gears yourself', 2.5); else seated.shift(a === 'shiftUp' ? 1 : -1); }
       else if (a === 'tuning') panel.toggle();
+      else if (a === 'recover') {
+        // H6: the nearest road within 400 m, else the last safe spot (recorded every 5 s while driving)
+        const r = drive.recover(seated);
+        say(r.kind === 'road' ? 'Lifted to the nearest road' : r.kind === 'safe' ? 'Lifted back to the last safe spot' : 'Set upright here (no road near, no safe spot yet)', 2.4);
+        lag?.note?.('drive: recovered (' + r.kind + ')'); cam.snap();
+      }
       else if (a === 'upright') {
         // V3: lift it back onto its wheels on clear ground (only while it lies on its side or roof, nearly still)
         const r = drive.canRight(seated) ? drive.right(seated) : null;
@@ -163,7 +177,13 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
         const st = seated.state;
         $('[data-speed]').textContent = fmt(Math.abs(st.forward) * 3.6, { decimals: 0 });
         $('[data-gear]').textContent = GEAR(st.gear);
-        $('[data-rpm]').textContent = fmt(Math.round(st.rpm / 50) * 50, { decimals: 0 }) + ' rpm';
+        const pedals = seated.def.kind === 'bike' && seated.def.engine.maxRPM < 300;
+        $('[data-rpm]').textContent = pedals ? fmt(Math.round(st.rpm), { decimals: 0 }) + ' pedal turns a minute' : fmt(Math.round(st.rpm / 50) * 50, { decimals: 0 }) + ' rpm';
+        // H6: health and the ground under the wheels
+        $('[data-hbar]').style.width = (seated.health / seated.maxHealth * 100).toFixed(1) + '%';
+        $('[data-health]').textContent = seated.wrecked ? 'Wrecked: it will not drive until repaired' : 'Health ' + fmt(Math.ceil(seated.health), { decimals: 0 }) + ' / ' + fmt(seated.maxHealth, { decimals: 0 });
+        const gs = [...new Set(seated.surfaces.filter(Boolean))];
+        $('[data-ground]').textContent = gs.length ? gs.map(g => (GROUND[g] || g) + ' (grip ×' + fmt(gripOf(g), { decimals: 2 }) + ')').join(' · ') : '';
         $('[data-rpmbar]').style.width = Math.min(100, st.rpm / seated.def.engine.maxRPM * 100).toFixed(0) + '%';
         // V3: the flip-back button only while it lies on its side or roof and has (nearly) stopped
         const can = drive.canRight(seated), ub = $('[data-a="upright"]');

@@ -180,6 +180,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
     for (let i = 0; i < 1800 && (i < 10 || !ground.settled || !trees.settled || !detail.settled); i++) { ctl.update(1 / 60, IDLE); draw(1 / 60); await new Promise(r => requestAnimationFrame(r)); }
     onStage('ground');
     await warm.all();
+    trees.dropWarm?.();          // #319: the tree shaders' stand-ins (built by the warm-up above)
     settled = true;
     maps.prefetch?.(2);
   })();

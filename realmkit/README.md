@@ -16,7 +16,7 @@ construction, waterfalls with their pool and mist, the Water Kit's look with no 
 that flipped and stalled the vehicles are gone from gentle ground only — 4 m bumps median 0.20 → 0.04 m — cliffs, faces,
 ridges and rims untouched to the millimetre; `?grain=0` the old ground; see "Fine grain on gentle ground (V3)") + **the owner's R5 list** (2026-12-11: rock colliders the size of the rock you
 see — knee-high rocks are driven over; a ☰ menu with Report a bug / suggestion; harbour basins at sea level, drawn by the
-sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)") + **painted road surfaces H5** (2026-12-12: a game's dirt / gravel / paved roads painted per pixel to a clean edge, `realm.edits.surfaceAt`; see "Painted road surfaces (H5)") + **map layers H13** (2026-12-12, for Farhaul: a game registers its own layers — pins in 8 shapes, shaded areas, lines with a rate — on the full map and the corner map, each a filter chip with its count; a tap or the controller's crosshair opens a pin's card inside the map's box; the player's own pins with a name, shape and colour; roads by surface as built-in chips; Mark route; see "Map layers (H13)") + **volumetric clouds** (2026-12-12: one ray-marched cloud volume from the weather — heaps with flat bases and domed tops, lit toward the sun, slate below, silver edges — that mountains rise into and through and that you can fly through; see "Volumetric clouds (2026-12-12)"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
+sea (no stripes); mountain rock hex-tiled, no repeating rows; see "Owner's list (R5)") + **the owner's R6 list** (2026-12-11: harbour basins meet the sea with no ring, mountain rock in sets with bare faces, cracks and ledges, soft snow, more bushes, trunk posts the drawn width, clouds with depth that melt into the mountains, a frame-rate cap and idle rate, more birds; see "Owner's list (R6)") + **the owner's R7 list** (2026-12-11: mountain rock drawn from noise with beds, joints, stains and ledges — no picture of stones, nothing repeats; waterfalls that leave at the lip, reach the cliff at the foot, no spikes over the drop, rapids as broken white water; bridges square to the river and short; see "Owner's list (R7)") + **the player edits layer H4** (2026-12-12, for Farhaul: pads and graded road corridors a game lays into the one height — drawn, walked, driven, trees, grass, rocks and the map all agree; removed cleanly, saved with the realm; `?edit=1` to try it; see "The player edits layer (H4)") + **painted road surfaces H5** (2026-12-12: a game's dirt / gravel / paved roads painted per pixel to a clean edge, `realm.edits.surfaceAt`; see "Painted road surfaces (H5)") + **map layers H13** (2026-12-12, for Farhaul: a game registers its own layers — pins in 8 shapes, shaded areas, lines with a rate — on the full map and the corner map, each a filter chip with its count; a tap or the controller's crosshair opens a pin's card inside the map's box; the player's own pins with a name, shape and colour; roads by surface as built-in chips; Mark route; see "Map layers (H13)") + **volumetric clouds** (2026-12-12: one ray-marched cloud volume from the weather — heaps with flat bases and domed tops, lit toward the sun, slate below, silver edges — that mountains rise into and through and that you can fly through; see "Volumetric clouds (2026-12-12)") + **lag report #319** (2026-12-12: no frame over 100 ms in a 2-minute walk / fly / view switch / every vehicle — tree kinds built from a queue, leaf pictures painted in a worker, bakes compiled off to the side, tiles packed once, ground pieces and vehicle ground a few ms a frame, rivers merged; the idle rate is no longer counted as lag; see "Lag report #319"). A realm of 32 × 32 km by default (a setting: 8 — a game-size realm with rings of provinces, a start town and fantasy lands past 3 km, see "Small realms for games (H0)" —, 16, 32, 48
 or 64 km) made from a seed in ~11 s in the page's workers (ready ~20 s the first time, ~7 s opening it again; phones / Low ~11.6 s / 5.4 s on a 1024² grid), drawn to the horizon (and ~1.5 realms past its edge) with levels of detail built in background workers,
 the water drawn from the water level at every distance, Tree Kit trees near you and pictures of the same trees further out. Three ways to look:
 a **god view** (fly with W A S D), a full-screen **map** (W4), and **walk** as a Tabard traveller (always running, jump), with a minimap in the corner.
@@ -1326,6 +1326,63 @@ bases are flat; a ragged base would need more noise there); Low's quarter-size p
 edges close up and a thin halo where a cloud hole meets trees; the Tree Kit's rain curtains (a near-ground veil) stand
 out more against the lit storm cloud than against the old deck; no real-phone check.
 
+## Lag report #319 (2026-12-12)
+
+Owner's lag report (RTX 3090 Ti, a 2560 × 1186 canvas at device pixel ratio 1.5, Medium, seed 47, 64 km realm, on foot
+near [36767, 8263] and [24007, 23059]): median frame 24 ms (42 fps), p95 38, p99 49; hitches "trees 1594 ms" with shaders
+built for a cypress / fern, "trees 643 ms" + a 621 ms draw on switching to walk, tree picture bakes 120–340 ms, several
+ground pieces in one frame, every vehicle spawn 200–450 ms; and 22 "stalls" of exactly 50 ms that were only the idle
+rate (R6).
+
+**What was costing the most.** Not the graphics card: this PC (RTX 3080 Ti) draws the same frame in 5.5–10 ms of GPU
+time at 2560 × 1186 — 4–6 ms of it the ground's per-pixel look, then trees and water; triangles (2.8 M median, 12.5 M
+peak) are cheap for it. The frame is bound by the **page's thread**: ~5–6 ms of JavaScript to hand ~700–850 draws to the
+browser (the ground's ~400 pieces, its ~140 shadow draws, 140–180 separate river pieces, ~90 still-water pieces), plus
+the work done between frames — and the hitches were all that work landing in one frame:
+
+| Hitch | Cause | Fix |
+|---|---|---|
+| "trees 0.5–1.6 s", "trees 643 ms" on switching to walk | every tree kind newly near built its Tree Kit shape in the same frame; the first tree of each leaf kind **painted** its four leaf pictures, graded and padded them on the page's thread (50–160 ms each) | `trees3d.js`: a **shape queue** — a kind is queued as soon as a far tile brings it (1–2 km out), ~one built a frame, a kind wanted near now jumps the queue; until built it is just not drawn near. Tree Kit `configureTufts({ worker: true })` (`treekit/js/tuft-worker.js`, opt-in, Oathwild unchanged): a new leaf kind is painted, graded and padded **in a worker** on an OffscreenCanvas, same painters; the picture goes up once per frame however many arrive |
+| "tree picture bake …" 120–340 ms | each bake drew its tree as plain meshes into the picture atlas — a shader form built mid-frame — two bakes a frame | bakes compile into the atlas's own target off to the side and draw when `program.isReady()`, up to ~3 ms of bakes a frame, and wait for the leaf pictures; every tree material (4 barks, leaf cards, fronds, tufts) is built behind the loading screen in its screen, shadow and bake forms (stand-ins in the tree group, `trees.dropWarm()` after the warm-up) |
+| far / near tree refills | every tile arriving (every 6th frame while flying) recomputed every far card (distance, tint per tree) and every near matrix | each tile **packs once** on arrival (cards: position + size, turn + tint, drawn ground; near: matrices + tints per kind); refills copy — whole tiles at once outside the near ring — and only the cards in use go to the graphics card; refills that only add edge tiles wait ≤ 24 frames and come together |
+| ground pieces "update 514 ms", detail rebuild 9–21 ms | worker replies made into meshes as they came; the rocks / props rebuilt every item's matrix every 12 m | `terrain3d.js`: arrivals made into meshes in `update()`, ≤ ~3 ms a frame; `detail3d.js`: each tile packs its items once, a rebuild copies (new prop shapes 4 ms a frame, was 8) |
+| vehicle spawns 200–450 ms, "Jolt loaded 1544 ms" | Drive Kit sampled the whole 256 m physics ground patch in one go (~280 ms) and searched for a flat spot in one go (~100 ms); Jolt loaded on the first Drive press | `drivekit/js/ground.js build()` + `drive.preparePatch`: the patch sampled a few rows a frame **before** the vehicle is added (it appears ~0.4–1 s later); the flat-spot search 4 ms a frame; patch batches 2 rows (8 rows were 9–22 ms on Realm Kit ground — also the "drive 50 ms" frames while a vehicle rolls away); Drive Kit + Jolt fetched and compiled at idle after the loading screen (`?drive=0` skips it) |
+| a steady ~1 ms a frame | the shader guard (`warm.js`) built material key strings for every drawn mesh each frame; `realm.groundAt` worked out 16 height samples per call (walker, weather, water sound) | the guard remembers each checked mesh (material, version, flags); `realm.groundAt` keeps its 2 m lattice points (same numbers; forgotten on a ground edit or a lattice rule change) |
+| draw calls | ~1000 river ribbon pieces, each its own mesh (140–180 drawn on foot) | merged by 2 km cell (same material, world-space points): 173 → 58 draws at B |
+| 50 ms "stalls" | the idle rate (20 fps after 4 s still) held frames back and the recorder timed them | `shared/lagmeter.js lag.skip()`: the page calls it for a frame its cap holds back; the next drawn frame is timed from the last held-back tick (a held-back tick that came late still counts). `uikit/tests/lagmeter.test.mjs` |
+
+**Before → after** (`tools/r319-perf.mjs`: a fixed 2-minute tour, uncapped (`?fps=0`, no vsync) so a frame's time is
+its real cost — walk at A turning, fly low over A, climb, map, walk at B (a far view switch), spawn all five vehicles,
+fly over B; Medium, 2560 × 1186 canvas; numbers from the page's own lag recorder; this PC, RTX 3080 Ti):
+
+| Run | median | p95 | p99 | worst | frames ≥ 50 ms | ≥ 100 ms | triangles (median / max) | draw calls (median / max) |
+|---|---|---|---|---|---|---|---|---|
+| before | 10 ms | 26 | 45 | 559 | 49 | 10 | 2.81 M / 12.6 M | 852 / 1698 |
+| **after** | **8 ms** | **19** | **25** | **91** | **3** | **0** | 2.80 M / 12.5 M | **681 / 1351** |
+
+Per view (GPU time of a frame by timer query / CPU time to hand it over / draws; `breakdown`):
+
+| View | before | after | what changed |
+|---|---|---|---|
+| walk A (dry upland) | 9.1 / 6.4 ms / 695 | 6.1 / 4.5 ms / 659 | rivers 61 → 27 draws; trees + guard CPU |
+| walk B (wooded valley) | 6.4 / 6.1 ms / 834 | 6.5 / 5.3 ms / 724 | rivers 173 → 58 draws |
+| fly B 300 m | 6.1 / 5.5 ms / 757 | 5.5 / 4.9 ms / 634 | rivers 173 → 58 |
+| fly A 2 km | 9.3 / 3.6 ms / 329 | 9.7 / 2.7 ms / 290 | rivers 63 → 24 |
+
+The ground is the biggest single cost (GPU 4–6 ms; ~400 draws, 2.3 ms CPU) and the shadows' ~190 draws ~1.5 ms CPU;
+both kept as they are (fewer ground pieces = a coarser far ground; fewer near-shadow casters = lost mountain shadows at
+dusk). Tried and dropped: a reversed depth buffer instead of the logarithmic one (no change: the ground's cost is its
+shading, not lost early depth tests). The DPR was **not** lowered on Medium: the GPU is not what holds the owner's frame.
+**Shots** (`shots/r319/before-*` / `after-*`, the same four views): identical pictures (fly A, fly B; the far trees
+are complete in the after shot because "settled" now waits for the picture bakes; one near tree at walk B's edge was
+knocked down by the rolling truck of the earlier run). Numbers in `shots/r319/before-perf.json` / `after-perf.json`.
+**Checks:** Realm Kit node 128 / 128, Tree Kit + Drive Kit + UI Kit (with `lagmeter.test.mjs`) green; 0 console errors in
+every run; Farhaul (Realm Kit's view) `h0-check` 5 / 5.
+**Not done / known:** a vehicle now appears 0.4–1 s after the button (its ground is sampled first); a parked vehicle
+spawned on a steep spot still rolls away (Drive Kit's flat-spot search); the first view switch to a new area still
+shows ~50–90 ms frames (new near-tree buffers and the leaf picture going up to the graphics card — under 100 ms); the
+p99 target (≤ 25 ms) is met only just; not measured on the owner's PC — a new lag report from him will say.
+
 ## How it is drawn
 
 - **Ground:** a quadtree (CDLOD) of 64 m – 128 km pieces, 32×32 squares each (16×16 on Low), built in 2–4 workers
@@ -1394,6 +1451,7 @@ out more against the lit storm cloud than against the old deck; no real-phone ch
   cliff at every row, spray grows with flow × drop, the tallest fall's mist and pool big); no ribbon row spans a fall. ~1 min.
 - `node realmkit/tools/w2-shots.mjs` (SEED, TAG, ONLY, PHONE, QUERY, BASE) — the water at the same spots every run → `test-results/realmkit/w2/`.
 - `node realmkit/tools/r3-shots.mjs`, `node realmkit/tools/lag-flight.mjs` — see "Crisp ground" and "Freezes".
+- `node realmkit/tools/r319-perf.mjs [run] [breakdown] [shots]` (`TAG=before|after`) — the owner's lag report #319 set-up (seed 47, 64 km, Medium, 2560 × 1186): a fixed 2-minute uncapped tour read from the lag recorder, what each system costs per view, four shots; see "Lag report #319".
 - `node realmkit/tools/fell-look.mjs` (`PHONE=1`, `ONLY=rams`) — V2 felling in a real realm: near / mid / far before and after a chop, walk away and back, reload, the jeep and the rover into small and big trees, frame times → `test-results/realmkit/fell/`; `node realmkit/tools/fell-strip.mjs <prefix> <first> <last> <out>` glues its frames into a strip.
 - `node --test realmkit/tests/s2c.test.mjs` — 7 checks (S2c): washes follow the land, the far ground keeps its height
   (mean gap at 8 / 32 m, red canyon rims), the lattice prefilter shared by the pieces and the walked ground, rivers off

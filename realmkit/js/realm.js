@@ -39,7 +39,7 @@ import { findWater, waterIndex, oasisRadius } from './water.js';
 import { createSurface, newSurfaceOut } from './surface.js';
 import { findFeatures } from './features.js';
 import { boatRoutes } from './boats.js';
-import { latticeHeights } from './nodebuild.js';
+import { latticeHeights, latticeVersion } from './nodebuild.js';
 import { PROVINCES } from './provinces.js';
 import { planNetworks, createNetQuery } from './network.js';
 import { createGroundEdits } from './groundedits.js';
@@ -225,11 +225,22 @@ function assemble(brief, seed, F, L, shape, water, world) {
     return { id: p.id, label: p.label, zone: zoneAt(L, x, z)?.id ?? null, holds: p.holds || [], fantasy: !!p.fantasy };
   };
   /** The ground exactly as the finest mesh draws it: the 2 m lattice heights, split along the same diagonal. */
-  const gp = new Float64Array(4);
+  // #319: its lattice points are kept (a point of the lattice alone is the same number as in a block: the filter reads
+  // only the point and its four neighbours) — the walker, the weather, the water sound and Drive Kit ask the same few
+  // points every frame, and each ask was 16 height samples (~1 ms a frame on foot). Forgotten when the ground is edited.
+  const gpts = new Map(), g1 = new Float64Array(1);
+  let gver = latticeVersion();
+  const GP = (i, j) => {
+    if (gver !== latticeVersion()) { gver = latticeVersion(); gpts.clear(); }
+    const k = (i + 65536) * 262144 + (j + 65536); let v = gpts.get(k);
+    if (v === undefined) { if (gpts.size > 60000) gpts.clear(); latticeHeights(realm, i * GROUND_STEP, j * GROUND_STEP, GROUND_STEP, 1, 1, g1); v = g1[0]; gpts.set(k, v); }
+    return v;
+  };
+  realm.edits.onChange(() => gpts.clear());
   realm.groundAt = (x, z) => {
     const s = GROUND_STEP, i = Math.floor(x / s), j = Math.floor(z / s), u = x / s - i, v = z / s - j;
-    latticeHeights(realm, i * s, j * s, s, 2, 2, gp);          // the same (prefiltered) lattice as the ground pieces
-    const h00 = gp[0], h10 = gp[1], h01 = gp[2], h11 = gp[3];
+    // the same (prefiltered) lattice as the ground pieces
+    const h00 = GP(i, j), h10 = GP(i + 1, j), h01 = GP(i, j + 1), h11 = GP(i + 1, j + 1);
     if (u >= v) return h00 + (h10 - h00) * u + (h11 - h10) * v;
     return h00 + (h11 - h01) * u + (h01 - h00) * v;
   };

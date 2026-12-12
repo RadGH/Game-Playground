@@ -152,7 +152,13 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
   let acc = 0, focus = null, treeT = 0, nextId = 1;
   const stats = { joltLoadMs: joltLoadMs(), steps: 0, physicsMs: 0, stepMs: 0, frameSteps: 0, patchMs: 0, treesMs: 0, trees: 0, patchSwaps: 0, reorigins: 0, bodies: 0, statics: 0 };
 
-  function addVehicle(modelId, preset = null, { at = null, yaw = 0, paint = null, shell = null } = {}) {
+  /** #319: a ground patch for a vehicle about to be added at (x, z), sampled a few rows a frame (pass it to addVehicle
+   *  as `patch`): no long stop on spawning. The world's origin is set first when this is the first vehicle. */
+  async function preparePatch(x, z, budgetMs = 4) {
+    if (!vehicles.length) world.setOrigin([x, ground.heightAt(x, z), z]);
+    return createGroundPatch(world, ground, { size: patchSize }).build(x, z, budgetMs);
+  }
+  function addVehicle(modelId, preset = null, { at = null, yaw = 0, paint = null, shell = null, patch: ready = null } = {}) {
     const pid = presetId(modelId);
     const base = pid && PRESETS[pid];
     if (!base) throw new Error(`Drive Kit: no preset for ${modelId}`);
@@ -161,9 +167,13 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     const p = at || [0, 0];
     const x = p[0], z = p.length === 3 ? p[2] : p[1];
     const y = p.length === 3 ? p[1] : ground.heightAt(x, z) + 0.15;
-    if (!vehicles.length) world.setOrigin([x, ground.heightAt(x, z), z]);
-    const patch = createGroundPatch(world, ground, { size: patchSize });
-    patch.at(x, z);
+    let patch = ready;
+    if (patch && !(patch.centre && Math.max(Math.abs(x - patch.centre[0]), Math.abs(z - patch.centre[1])) < patch.half - 40)) { patch.dispose?.(); patch = null; }
+    if (!patch) {
+      if (!vehicles.length) world.setOrigin([x, ground.heightAt(x, z), z]);
+      patch = createGroundPatch(world, ground, { size: patchSize });
+      patch.at(x, z);
+    }
     const v = createVehicle(world, def, spec, { at: [x, y, z], yaw });
     const seats = createSeats(def, spec);
     const veh = {
@@ -486,7 +496,7 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
   const D = {
     J, world, vehicles, stats, riders, PRESETS,
     get focus() { return focus; }, set focus(v) { focus = v; },
-    addVehicle,
+    addVehicle, preparePatch,
     removeVehicle(veh) {
       for (const s of veh.seats.list) if (s.who != null) riders.delete(s.who);
       veh.phys.dispose(); veh.patch.dispose();

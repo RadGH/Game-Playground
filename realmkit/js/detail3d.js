@@ -161,39 +161,59 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
   }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qy = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3(), nv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
   const byKey = new Map(), fwd = new THREE.Vector3(), focus = new THREE.Vector3();
+  /** #319: one tile's rocks and props packed once by mesh key — matrix, colour, size / moss, reach — so a rebuild (every
+   *  12 m walked, and as tiles arrive: 9-21 ms each in lag report #319) copies instead of composing every item again. */
+  function packTile(Tl) {
+    const a = Tl.items, by = new Map();
+    for (let o = 0; o < a.length; o += ITEM) { const key2 = a[o + 8] + '|' + a[o + 9] + '|' + a[o + 10]; (by.get(key2) || by.set(key2, []).get(key2)).push(o); }
+    const packs = [];
+    for (const [key2, list] of by) {
+      const k = a[list[0] + 8], P = PROPS.kinds[PROP_KINDS[k]], n = list.length;
+      const XZ = new Float32Array(n * 2), M = new Float32Array(n * 16), C = new Float32Array(n * 3), SM = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        const o = list[i];
+        qy.setFromAxisAngle(UP, a[o + 3]);
+        if (P.align !== 'upright') { nv.set(a[o + 5], a[o + 6], a[o + 7]); q.setFromUnitVectors(UP, nv).multiply(qy); } else q.copy(qy);
+        m4.compose(pv.set(a[o], a[o + 1], a[o + 2]), q, sv.setScalar(a[o + 4])).toArray(M, i * 16);
+        col.setRGB(a[o + 13], a[o + 14], a[o + 15], THREE.SRGBColorSpace); C[i * 3] = col.r; C[i * 3 + 1] = col.g; C[i * 3 + 2] = col.b;
+        SM[i * 2] = a[o + 12]; SM[i * 2 + 1] = a[o + 11]; XZ[i * 2] = a[o]; XZ[i * 2 + 1] = a[o + 2];
+      }
+      packs.push({ key2, k, n, XZ, M, C, SM });
+    }
+    Tl.packs = packs;
+    return packs;
+  }
   function rebuild(cx, cz) {
     const t0 = performance.now();
-    budget = 8; let deferred = false;
+    budget = 4; let deferred = false;               // (#319: 8 → 4 ms of new prop shapes a rebuild)
     for (const L of byKey.values()) L.length = 0;
     const reachT = T.big + DETAIL_TILE;
     for (const [key, Tl] of tiles) {
       if (Tl === 'pending' || !Tl.items.length) continue;
       if (Math.hypot(Tl.x + DETAIL_TILE / 2 - cx, Tl.z + DETAIL_TILE / 2 - cz) > reachT) continue;
-      const a = Tl.items;
-      for (let o = 0; o < a.length; o += ITEM) {
-        const k = a[o + 8], R = KR[k] + 20;
-        const dx = a[o] - cx, dz = a[o + 2] - cz;
-        if (dx * dx + dz * dz > R * R) continue;
-        const key2 = k + '|' + a[o + 9] + '|' + a[o + 10];
-        let L = byKey.get(key2); if (!L) byKey.set(key2, L = []);
-        L.push(a, o);
-      }
+      for (const p of Tl.packs || packTile(Tl)) { let L = byKey.get(p.key2); if (!L) byKey.set(p.key2, L = []); L.push(p); }
     }
     let n = 0;
     for (const M of meshes.values()) M.mesh.count = 0;
     for (const [key2, L] of byKey) {
-      const cnt = L.length / 2; if (!cnt) continue;
-      const [k, lk, st] = key2.split('|').map(Number), M = meshFor(k, lk, st, cnt);
+      if (!L.length) continue;
+      const k = L[0].k, R = KR[k] + 20, R2 = R * R;
+      // who is in reach (the count first: the mesh is made big enough)
+      let cnt = 0;
+      for (const p of L) { p.sel ||= new Uint8Array(p.n); for (let i = 0; i < p.n; i++) { const dx = p.XZ[i * 2] - cx, dz = p.XZ[i * 2 + 1] - cz; p.sel[i] = dx * dx + dz * dz <= R2 ? 1 : 0; cnt += p.sel[i]; } }
+      if (!cnt) continue;
+      const [, lk, st] = key2.split('|').map(Number), M = meshFor(k, lk, st, cnt);
       if (!M) { deferred = true; continue; }
-      const mesh = M.mesh, P = M.P;
+      const mesh = M.mesh;
       const sm = mesh.geometry.getAttribute('aSM'), fd = mesh.geometry.getAttribute('aRkFade');
-      for (let i = 0; i < cnt; i++) {
-        const a = L[i * 2], o = L[i * 2 + 1];
-        qy.setFromAxisAngle(UP, a[o + 3]);
-        if (P.align !== 'upright') { nv.set(a[o + 5], a[o + 6], a[o + 7]); q.setFromUnitVectors(UP, nv).multiply(qy); } else q.copy(qy);
-        mesh.setMatrixAt(i, m4.compose(pv.set(a[o], a[o + 1], a[o + 2]), q, sv.setScalar(a[o + 4])));
-        mesh.setColorAt(i, col.setRGB(a[o + 13], a[o + 14], a[o + 15], THREE.SRGBColorSpace));
-        sm.array[i * 2] = a[o + 12]; sm.array[i * 2 + 1] = a[o + 11]; fd.array[i] = KR[k];
+      const MA = mesh.instanceMatrix.array, CA = mesh.instanceColor.array, SA = sm.array, FA = fd.array;
+      let i = 0;
+      for (const p of L) for (let j = 0; j < p.n; j++) {
+        if (!p.sel[j]) continue;
+        for (let e = 0, s0 = j * 16, d0 = i * 16; e < 16; e++) MA[d0 + e] = p.M[s0 + e];
+        CA[i * 3] = p.C[j * 3]; CA[i * 3 + 1] = p.C[j * 3 + 1]; CA[i * 3 + 2] = p.C[j * 3 + 2];
+        SA[i * 2] = p.SM[j * 2]; SA[i * 2 + 1] = p.SM[j * 2 + 1]; FA[i] = KR[k];
+        i++;
       }
       mesh.count = cnt; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; sm.needsUpdate = true; fd.needsUpdate = true;
       n += cnt;

@@ -23,6 +23,9 @@
 //       (`single: true` = one tuft exactly r big: a conifer's spire); plan.fruit adds fruit you see in 3D.
 //   tuftAtlas() → { texture, grid, slot(kind, look) → { col, row }, cell(kind, i) → {u0,v0,u1,v1}, kinds(), use(mat) }
 //   configureTufts({ cell })   cell size in pixels before the first atlas (default 256; 128 on a phone saves memory)
+//   configureTufts({ worker: true })   new kinds are painted in a worker (js/tuft-worker.js; Realm Kit #319): slot()
+//                              still answers at once, the cells fill in a few frames later; atlas.pending counts the
+//                              kinds still being painted (wait for 0 before baking a picture of a tree)
 //   tuftMaterials(atlas, { cheap, wind }) → { color, depth }   (the depth one casts tuft-shaped shadows)
 import * as THREE from 'three';
 import { LEAVES } from './species.js';
@@ -41,7 +44,21 @@ let CELL = 256;
 /** Every tuft kind a species may name in leaves.picture (data/leaves.json "tufts"). */
 export const TUFT_KINDS = Object.freeze(Object.keys(LEAVES.tufts));
 /** Pick the cell size before the first tree (phones: 128 halves the picture's memory four times over). */
-export function configureTufts({ cell } = {}) { if (!atlasCache && cell) CELL = clamp(Math.round(cell), 64, 512); }
+export function configureTufts({ cell, worker } = {}) { if (!atlasCache && cell) CELL = clamp(Math.round(cell), 64, 512); if (worker != null) PAINT_IN_WORKER = !!worker; }
+let PAINT_IN_WORKER = false, painter = null;
+/** The worker painter (one worker, jobs in order); null where workers or OffscreenCanvas are missing. */
+function workerPainter() {
+  if (painter !== null) return painter || null;
+  try {
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') throw new Error('no worker canvas');
+    const w = new Worker(new URL('./tuft-worker.js', import.meta.url), { type: 'module' });
+    const jobs = new Map(); let next = 1;
+    w.onmessage = e => { const j = jobs.get(e.data.id); if (!j) return; jobs.delete(e.data.id); if (e.data.error) j.no(new Error(e.data.error)); else j.ok(e.data.px); };
+    w.onerror = e => { for (const j of jobs.values()) j.no(new Error(e.message || 'tuft worker')); jobs.clear(); painter = false; };
+    painter = (spec, cell, looks, pad) => new Promise((ok, no) => { const id = next++; jobs.set(id, { ok, no }); w.postMessage({ id, spec, cell, looks, pad }); });
+  } catch { painter = false; }
+  return painter || null;
+}
 let atlasCache = null;
 export function tuftAtlas() {
   if (atlasCache) return atlasCache;
@@ -51,7 +68,7 @@ export function tuftAtlas() {
   const grid = { value: new THREE.Vector3(COLS, rows, 3 / CELL) };   // columns, rows, padding (in cells)
   // the painting stays on the canvas; the texture is its graded copy (js/graded.js; T1 2026-12-10)
   const GT = gradedTexture(cv, 'leaf', { pad: 8, cell: CELL });
-  const A = { grid, canvas: cv, texture: GT.texture, get cellSize() { return CELL; } };
+  const A = { grid, canvas: cv, texture: GT.texture, pending: 0, get cellSize() { return CELL; } };
   function grow() {
     const nc = document.createElement('canvas'); nc.width = cv.width; nc.height = cv.height * 2; nc.getContext('2d', { willReadFrequently: true });
     nc.getContext('2d').drawImage(cv, 0, 0);
@@ -67,9 +84,13 @@ export function tuftAtlas() {
       i = slots.size;
       if (Math.floor(i / 2) >= rows) grow();
       slots.set(kind, i);
-      const g = cv.getContext('2d'), row = Math.floor(i / 2), c0 = (i % 2) * LOOKS;
-      for (let k = 0; k < LOOKS; k++) paintKind(g, (c0 + k) * CELL, row * CELL, CELL, LEAVES.tufts[kind], k);
-      GT.update([c0 * CELL, row * CELL, LOOKS * CELL, CELL]);
+      const row = Math.floor(i / 2), c0 = (i % 2) * LOOKS, rect = [c0 * CELL, row * CELL, LOOKS * CELL, CELL];
+      const paintHere = () => { const g = cv.getContext('2d'); for (let k = 0; k < LOOKS; k++) paintKind(g, (c0 + k) * CELL, row * CELL, CELL, LEAVES.tufts[kind], k); GT.update(rect); };
+      const P = PAINT_IN_WORKER ? workerPainter() : null;
+      if (P) {
+        A.pending++;
+        P(LEAVES.tufts[kind], CELL, LOOKS, 8).then(px => GT.put(rect, px)).catch(() => paintHere()).finally(() => { A.pending--; });
+      } else paintHere();
     }
     return { col: (i % 2) * LOOKS + (((look % LOOKS) + LOOKS) % LOOKS), row: Math.floor(i / 2) };
   };

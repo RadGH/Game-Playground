@@ -7,6 +7,13 @@
 //                                               (where the player stands), app.settings (graphics settings) go into reports
 //   lag.onStall = row => …                      (optional) called after each real stall (not a hidden-tab gap)
 //   lag.begin(t)  … game update …  lag.mid()  … view.render() …  lag.end()       (every frame)
+//   lag.skip()                                  a frame the page itself held back (its frame-rate cap or idle rate, Realm
+//                                               Kit R6): call it in place of begin…end. The wait is not lag: the next drawn
+//                                               frame is timed from the last held-back one, so a 20 fps idle rate no longer
+//                                               shows as a stream of 50 ms "stalls" (lag report #319) and the median / p95 /
+//                                               p99 are the frames' real cost. A held-back tick that itself came late (the
+//                                               browser busy, a memory clean-up) still counts: the drawn frame is at least
+//                                               that long.
 //   lag.note('what')                            mark an event in the current frame (a tile built, a model loaded…)
 //   lag.summary()                               the short numbers (every bug report carries them too)
 //   lag.report()                                the whole record for a lag report (≈ 40 KB of JSON)
@@ -36,7 +43,7 @@ export function createLagMeter(app, view) {
   let n = 0, head = 0;                               // ring buffer of frame times (total, update)
   const stalls = [];
   const notes = [];
-  let t0 = 0, tMid = 0, lastEnd = 0, hiddenAt = 0;
+  let t0 = 0, tMid = 0, lastEnd = 0, hiddenAt = 0, skipWorst = 0;
   let last = snapInfo(); last.progList = last.progs.slice();
   const started = performance.now();
   const scripts = [];                                // long-animation-frame entries (Chrome 123+)
@@ -54,8 +61,9 @@ export function createLagMeter(app, view) {
     });
     po.observe({ type: 'long-animation-frame', buffered: false });
   } catch { /* not Chrome: the stall rows still carry everything else */ }
-  const onVis = () => { if (document.hidden) hiddenAt = performance.now(); };
-  addEventListener('visibilitychange', onVis);
+  const doc = typeof document !== 'undefined' ? document : { hidden: false };
+  const onVis = () => { if (doc.hidden) hiddenAt = performance.now(); };
+  if (typeof addEventListener === 'function') addEventListener('visibilitychange', onVis);
 
   function snapInfo() {
     const i = renderer?.info || {};
@@ -79,19 +87,26 @@ export function createLagMeter(app, view) {
 
   const lag = {
     capMs: 0,                                           // the frame interval the frame-rate limit draws at now (play.js)
+    held: 0,                                            // frames held back by the page's own cap (skip())
     begin(t) { t0 = performance.now(); },
+    skip() {
+      const now = performance.now();
+      if (lastEnd) skipWorst = Math.max(skipWorst, now - lastEnd);
+      lastEnd = now; lag.held++;
+    },
     mid() { tMid = performance.now(); },
     note(what) { notes.push({ at: performance.now(), what: String(what).slice(0, 80) }); if (notes.length > 400) notes.shift(); },
     end() {
       const now = performance.now();
-      const frame = lastEnd ? now - lastEnd : 16.7;     // wall time since the last frame ended = what the player felt
-      lastEnd = now;
+      // wall time since the last frame ended (or the last tick the page held back) = what the player felt
+      const frame = lastEnd ? Math.max(now - lastEnd, skipWorst) : 16.7;
+      lastEnd = now; skipWorst = 0;
       const update = (tMid || now) - t0;
       ms[head] = frame; up[head] = update; head = (head + 1) % CAP; n = Math.min(CAP, n + 1);
       const info = snapInfo();
       if (frame >= STALL_MS && now - started > 1500) {
         // (a frame held back on purpose — the frame-rate limit while hidden / unfocused / under a window, P1 — is a gap too)
-        const gap = document.hidden || (hiddenAt && now - hiddenAt < frame + 50) || (lag.capMs >= 30 && frame < lag.capMs + 50);
+        const gap = doc.hidden || (hiddenAt && now - hiddenAt < frame + 50) || (lag.capMs >= 30 && frame < lag.capMs + 50);
         const ri = renderer?.info?.render || {};
         const me = app?.play?.me?.() ?? null;
         const row = {
@@ -131,7 +146,7 @@ export function createLagMeter(app, view) {
       };
     },
     stalls: () => withScripts(stalls.slice()),
-    stop() { try { po?.disconnect(); } catch { /* gone */ } removeEventListener('visibilitychange', onVis); },
+    stop() { try { po?.disconnect(); } catch { /* gone */ } if (typeof removeEventListener === 'function') removeEventListener('visibilitychange', onVis); },
     report() {
       const ri = renderer?.info || {};
       return {

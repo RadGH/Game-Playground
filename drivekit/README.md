@@ -469,7 +469,7 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
   dash covered the minimap.)
 
 - Phase 1 stops at the water's edge: vehicles drive along river and lake beds (no drag or floating yet).
-- The first ground patch at a spawn is built whole (48 ms in Realm Kit); later ones are sliced.
+- The first ground patch at a spawn is built whole (48 ms in Realm Kit); later ones are sliced. (Realm Kit lag report #319: on the owner's 64 km realm a whole patch was ~280 ms. `realm-drive.js spawn` now samples it a few rows a frame first — `drive.preparePatch(x, z, budgetMs)` → `addVehicle(…, { patch })`, `patch.build()` — and searches the flat spot 4 ms a frame, so a vehicle appears 0.4–1 s after the button with no stop; batches are 2 rows, not 8.)
 - No get-in / get-out clips yet (a 0.4 s blend into the seated pose); no gunner seat (no gun mount on either model).
 - On a 50° climb the rover is near its limit: it gets up from rest, slower when the frame rate wobbles.
 - The rover's texture is coarser than the jeep's on screen (a bigger vehicle in the same 512 px atlas tile).

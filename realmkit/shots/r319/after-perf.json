@@ -1,0 +1,568 @@
+{
+ "tag": "after",
+ "at": "2026-12-12T19:58:37.931Z",
+ "url": "http://localhost:8401/realmkit/?seed=47&size=65536&q=medium&fps=0&time=10.5&day=0&clock=0&wx=clear&edits=0",
+ "errors": [],
+ "loadS": 18.671,
+ "spawnMs": [
+  [
+   "jeep",
+   1024
+  ],
+  [
+   "bicycle",
+   737
+  ],
+  [
+   "motorbike",
+   1034
+  ],
+  [
+   "boxtruck",
+   1081
+  ],
+  [
+   "rover",
+   1069
+  ]
+ ],
+ "run": {
+  "frames": 7964,
+  "seconds": 107,
+  "median": 8,
+  "p95": 19,
+  "p99": 25,
+  "worst": 91,
+  "over50": 3,
+  "over100": 0,
+  "tris": {
+   "median": 2803051,
+   "max": 12534705
+  },
+  "calls": {
+   "median": 681,
+   "max": 1351
+  },
+  "worstStalls": [
+   {
+    "at": 80.2,
+    "ms": 91,
+    "update": 36,
+    "render": 55,
+    "outside": 0,
+    "programs": 0,
+    "notes": [
+     "worker reply trees",
+     "tree shape birch 23 ms",
+     "trees 24 ms",
+     "wildlife 10 ms",
+     "wildlife 10 ms"
+    ]
+   },
+   {
+    "at": 104.3,
+    "ms": 82,
+    "update": 3,
+    "render": 61,
+    "outside": 18,
+    "programs": 0,
+    "notes": []
+   },
+   {
+    "at": 22.3,
+    "ms": 51,
+    "update": 3,
+    "render": 7,
+    "outside": 41,
+    "programs": 0,
+    "notes": []
+   },
+   {
+    "at": 80.5,
+    "ms": 50,
+    "update": 14,
+    "render": 36,
+    "outside": 1,
+    "programs": 0,
+    "notes": [
+     "detail rebuild 10 ms",
+     "detail 10 ms"
+    ]
+   }
+  ],
+  "held": {
+   "warmed": 38,
+   "held": 8,
+   "released": 8,
+   "worstWaitMs": 261,
+   "load": {
+    "materials": 41,
+    "depth": 3,
+    "ms": 97
+   },
+   "log": [
+    {
+     "at": 7484,
+     "name": "town blocks",
+     "progs": 2,
+     "waitMs": 251
+    },
+    {
+     "at": 7486,
+     "name": "housekit warm",
+     "progs": 2,
+     "waitMs": 249
+    },
+    {
+     "at": 7487,
+     "name": "MeshStandardMaterial",
+     "progs": 1,
+     "waitMs": 248
+    },
+    {
+     "at": 7488,
+     "name": "MeshStandardMaterial",
+     "progs": 1,
+     "waitMs": 247
+    },
+    {
+     "at": 7732,
+     "name": "ground 0:0:0",
+     "progs": 2,
+     "waitMs": 261
+    },
+    {
+     "at": 8105,
+     "name": "far trees",
+     "progs": 1,
+     "waitMs": 69
+    },
+    {
+     "at": 8106,
+     "name": "far trees from above",
+     "progs": 1,
+     "waitMs": 68
+    },
+    {
+     "at": 18684,
+     "name": "glovecuff_trailwarden",
+     "progs": 1,
+     "waitMs": 76
+    }
+   ],
+   "kept": 43
+  },
+  "steps": [
+   [
+    "walk A",
+    22.3
+   ],
+   [
+    "fly A low",
+    43.6
+   ],
+   [
+    "climb",
+    58.5
+   ],
+   [
+    "map",
+    68.1
+   ],
+   [
+    "walk B (switch)",
+    70.6
+   ],
+   [
+    "vehicles",
+    92.1
+   ],
+   [
+    "fly B",
+    109.6
+   ],
+   [
+    "end",
+    128.8
+   ]
+  ]
+ },
+ "views": {
+  "walk-A": {
+   "frame": {
+    "calls": 659,
+    "ktris": 2155,
+    "gpu": 6.05,
+    "cpu": 4.5
+   },
+   "parts": {
+    "ground": {
+     "calls": 422,
+     "ktris": 1080,
+     "gpu": 5.56,
+     "cpu": 2.5
+    },
+    "still water": {
+     "calls": 91,
+     "ktris": 233,
+     "gpu": 0.1,
+     "cpu": 0.7
+    },
+    "rivers + falls": {
+     "calls": 27,
+     "ktris": 208,
+     "gpu": 0.01,
+     "cpu": 0.6
+    },
+    "trees near": {
+     "calls": 18,
+     "ktris": 99,
+     "gpu": 0.27,
+     "cpu": 0.2
+    },
+    "trees far": {
+     "calls": 2,
+     "ktris": 3,
+     "gpu": 0,
+     "cpu": 0
+    },
+    "grass": {
+     "calls": 8,
+     "ktris": 299,
+     "gpu": 0,
+     "cpu": 0
+    },
+    "rocks + props": {
+     "calls": 24,
+     "ktris": 92,
+     "gpu": -0.11,
+     "cpu": 0
+    },
+    "towns": {
+     "calls": 9,
+     "ktris": 41,
+     "gpu": 0.08,
+     "cpu": 0.2
+    },
+    "wildlife": {
+     "calls": 9,
+     "ktris": 57,
+     "gpu": 0.01,
+     "cpu": 0
+    },
+    "traveller": {
+     "calls": 46,
+     "ktris": 42,
+     "gpu": 0.02,
+     "cpu": -0.3
+    },
+    "clouds": {
+     "calls": 2,
+     "ktris": 0,
+     "gpu": 0.08,
+     "cpu": 0
+    },
+    "sky": {
+     "calls": 1,
+     "ktris": 2,
+     "gpu": 0.09,
+     "cpu": 0.2
+    },
+    "shadows": {
+     "calls": 186,
+     "ktris": 477,
+     "gpu": -0.22,
+     "cpu": 1.4
+    }
+   },
+   "meshes": 2221,
+   "trees": {
+    "near": 331,
+    "far": 1129
+   },
+   "groundPieces": 814
+  },
+  "walk-B": {
+   "frame": {
+    "calls": 724,
+    "ktris": 5052,
+    "gpu": 6.49,
+    "cpu": 5.3
+   },
+   "parts": {
+    "ground": {
+     "calls": 415,
+     "ktris": 1062,
+     "gpu": 4.12,
+     "cpu": 2.7
+    },
+    "still water": {
+     "calls": 83,
+     "ktris": 212,
+     "gpu": 0.36,
+     "cpu": 0.4
+    },
+    "rivers + falls": {
+     "calls": 58,
+     "ktris": 502,
+     "gpu": 0.06,
+     "cpu": 0.2
+    },
+    "trees near": {
+     "calls": 56,
+     "ktris": 2641,
+     "gpu": 0.72,
+     "cpu": 0.4
+    },
+    "trees far": {
+     "calls": 2,
+     "ktris": 21,
+     "gpu": 0.08,
+     "cpu": -0.3
+    },
+    "grass": {
+     "calls": 8,
+     "ktris": 299,
+     "gpu": 0.3,
+     "cpu": -0.3
+    },
+    "rocks + props": {
+     "calls": 36,
+     "ktris": 136,
+     "gpu": -0.01,
+     "cpu": -0.4
+    },
+    "towns": {
+     "calls": 6,
+     "ktris": 35,
+     "gpu": 0,
+     "cpu": 0.1
+    },
+    "wildlife": {
+     "calls": 11,
+     "ktris": 110,
+     "gpu": 0.02,
+     "cpu": 0.1
+    },
+    "traveller": {
+     "calls": 46,
+     "ktris": 42,
+     "gpu": 0,
+     "cpu": 0.2
+    },
+    "clouds": {
+     "calls": 2,
+     "ktris": 0,
+     "gpu": 0.16,
+     "cpu": -0.4
+    },
+    "sky": {
+     "calls": 1,
+     "ktris": 2,
+     "gpu": 0.05,
+     "cpu": 0
+    },
+    "shadows": {
+     "calls": 202,
+     "ktris": 1771,
+     "gpu": 0.37,
+     "cpu": 1.3
+    }
+   },
+   "meshes": 2038,
+   "trees": {
+    "near": 5577,
+    "far": 9121
+   },
+   "groundPieces": 769
+  },
+  "fly-B-300m": {
+   "frame": {
+    "calls": 634,
+    "ktris": 4973,
+    "gpu": 5.54,
+    "cpu": 4.9
+   },
+   "parts": {
+    "ground": {
+     "calls": 371,
+     "ktris": 950,
+     "gpu": 4.19,
+     "cpu": 1.8
+    },
+    "still water": {
+     "calls": 83,
+     "ktris": 212,
+     "gpu": 0.19,
+     "cpu": 0.4
+    },
+    "rivers + falls": {
+     "calls": 58,
+     "ktris": 502,
+     "gpu": -0.54,
+     "cpu": 0.3
+    },
+    "trees near": {
+     "calls": 56,
+     "ktris": 2641,
+     "gpu": 0.8,
+     "cpu": 0.6
+    },
+    "trees far": {
+     "calls": 2,
+     "ktris": 95,
+     "gpu": 0.41,
+     "cpu": 0
+    },
+    "grass": {
+     "calls": 8,
+     "ktris": 299,
+     "gpu": 0.01,
+     "cpu": -0.1
+    },
+    "rocks + props": {
+     "calls": 36,
+     "ktris": 137,
+     "gpu": 0.13,
+     "cpu": 0.2
+    },
+    "towns": {
+     "calls": 6,
+     "ktris": 35,
+     "gpu": 0,
+     "cpu": -0.1
+    },
+    "wildlife": {
+     "calls": 11,
+     "ktris": 110,
+     "gpu": 0.01,
+     "cpu": 0
+    },
+    "traveller": {
+     "calls": 0,
+     "ktris": 0,
+     "gpu": -0.09,
+     "cpu": 0
+    },
+    "clouds": {
+     "calls": 2,
+     "ktris": 0,
+     "gpu": 0.49,
+     "cpu": 0
+    },
+    "sky": {
+     "calls": 1,
+     "ktris": 2,
+     "gpu": 0.07,
+     "cpu": 0
+    },
+    "shadows": {
+     "calls": 153,
+     "ktris": 1685,
+     "gpu": 0.45,
+     "cpu": 0.9
+    }
+   },
+   "meshes": 1962,
+   "trees": {
+    "near": 5577,
+    "far": 25622
+   },
+   "groundPieces": 715
+  },
+  "fly-A-2km": {
+   "frame": {
+    "calls": 290,
+    "ktris": 878,
+    "gpu": 9.7,
+    "cpu": 2.7
+   },
+   "parts": {
+    "ground": {
+     "calls": 176,
+     "ktris": 451,
+     "gpu": 5.72,
+     "cpu": 0.8
+    },
+    "still water": {
+     "calls": 76,
+     "ktris": 195,
+     "gpu": 0.37,
+     "cpu": 0.3
+    },
+    "rivers + falls": {
+     "calls": 24,
+     "ktris": 184,
+     "gpu": 0.02,
+     "cpu": 0.2
+    },
+    "trees near": {
+     "calls": 0,
+     "ktris": 0,
+     "gpu": 0.25,
+     "cpu": 0.3
+    },
+    "trees far": {
+     "calls": 2,
+     "ktris": 7,
+     "gpu": 0,
+     "cpu": 0
+    },
+    "grass": {
+     "calls": 0,
+     "ktris": 0,
+     "gpu": -0.01,
+     "cpu": 0
+    },
+    "rocks + props": {
+     "calls": 0,
+     "ktris": 0,
+     "gpu": -0.77,
+     "cpu": 0.1
+    },
+    "towns": {
+     "calls": 9,
+     "ktris": 41,
+     "gpu": 0.11,
+     "cpu": 0.2
+    },
+    "wildlife": {
+     "calls": 0,
+     "ktris": 0,
+     "gpu": 0,
+     "cpu": 0
+    },
+    "traveller": {
+     "calls": 0,
+     "ktris": 0,
+     "gpu": 0.13,
+     "cpu": 0
+    },
+    "clouds": {
+     "calls": 2,
+     "ktris": 0,
+     "gpu": 0.3,
+     "cpu": 0
+    },
+    "sky": {
+     "calls": 1,
+     "ktris": 2,
+     "gpu": 0.12,
+     "cpu": 0
+    },
+    "shadows": {
+     "calls": 15,
+     "ktris": 48,
+     "gpu": 0.06,
+     "cpu": 0.4
+    }
+   },
+   "meshes": 1970,
+   "trees": {
+    "near": 0,
+    "far": 1933
+   },
+   "groundPieces": 511
+  }
+ }
+}

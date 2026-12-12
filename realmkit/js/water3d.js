@@ -541,16 +541,37 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
   const stillLook = (x, z) => (stillAt(x, z) > -9999 ? stillLooks[so.stillStyle] : null);
   const { pieces } = buildRibbons(realm, { lookOf, stillAt, stillLook });
   let ribbonVerts = 0;
+  // #319: the river pieces (~1000 on a 64 km realm, 140-180 in view on foot — each its own draw) merged by 2 km cell:
+  // one mesh per cell (same material, world-space points, so the pieces simply follow one another in one buffer)
+  const CELL = 2048, cells = new Map();
   for (const P of pieces) {
+    const n = P.position.length / 3, st = Math.max(1, n >> 3);
+    let x = 0, z = 0, c = 0;
+    for (let i = 0; i < n; i += st, c++) { x += P.position[i * 3]; z += P.position[i * 3 + 2]; }
+    const k = Math.floor(x / c / CELL) + ':' + Math.floor(z / c / CELL);
+    (cells.get(k) || cells.set(k, []).get(k)).push(P);
+  }
+  for (const [key, list] of cells) {
+    const nv = list.reduce((t, P) => t + P.position.length / 3, 0), ni = list.reduce((t, P) => t + P.index.length, 0);
+    const pos = new Float32Array(nv * 3), rib = new Float32Array(nv * 4), sh = new Float32Array(nv * 3), dp = new Float32Array(nv * 3), inf = new Float32Array(nv * 4);
+    const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let v = 0, o = 0;
+    for (const P of list) {
+      const c = P.position.length / 3;
+      pos.set(P.position, v * 3); rib.set(P.rib, v * 4); sh.set(P.shallow, v * 3); dp.set(P.deep, v * 3); inf.set(P.info, v * 4);
+      for (let i = 0; i < P.index.length; i++) idx[o + i] = P.index[i] + v;
+      v += c; o += P.index.length;
+    }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(P.position, 3));
-    g.setAttribute('aRib', new THREE.BufferAttribute(P.rib, 4));
-    g.setAttribute('aShallow', new THREE.BufferAttribute(P.shallow, 3)); g.setAttribute('aDeep', new THREE.BufferAttribute(P.deep, 3));
-    g.setAttribute('aInfo', new THREE.BufferAttribute(P.info, 4));
-    g.setIndex(new THREE.BufferAttribute(P.index, 1));
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aRib', new THREE.BufferAttribute(rib, 4));
+    g.setAttribute('aShallow', new THREE.BufferAttribute(sh, 3)); g.setAttribute('aDeep', new THREE.BufferAttribute(dp, 3));
+    g.setAttribute('aInfo', new THREE.BufferAttribute(inf, 4));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingBox(); g.boundingBox.min.y -= 2; g.boundingBox.max.y += 2; g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, rmat); m.name = 'river ' + P.river; m.renderOrder = 3; group.add(m);      // R5: after the still water (2), so a river's stretch sunk under the sea fails the depth test instead of showing through it
-    ribbonVerts += P.position.length / 3;
+    const m = new THREE.Mesh(g, rmat); m.name = 'river ' + key; m.renderOrder = 3; group.add(m);      // R5: after the still water (2), so a river's stretch sunk under the sea fails the depth test instead of showing through it
+    m.userData.pieces = list.length;
+    ribbonVerts += nv;
   }
   // waterfalls
   const fallMat = new THREE.ShaderMaterial({ name: 'realm waterfall', vertexShader: FALL_VS, fragmentShader: FALL_FS, uniforms: { ...shared }, transparent: true, depthWrite: false, side: THREE.DoubleSide });

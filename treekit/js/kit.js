@@ -56,7 +56,7 @@ export { createFallFx } from './fall-fx.js';
 export { stumpCut } from './build.js';
 export { tuftAtlas } from './tufts.js';
 export { crownPerches } from './perch.js';
-export { treeMaterials } from './materials.js';
+export { treeMaterials, BARK_PICTURES } from './materials.js';
 export { SPECIES, gameKinds } from './species.js';
 export { treeTint, lookSeed, lookOf, groupTrees };
 

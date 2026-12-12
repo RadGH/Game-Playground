@@ -25,6 +25,12 @@ const keysOf = o => (Array.isArray(o.material) ? o.material : [o.material]).filt
 
 export function createShaderWarm({ renderer, scene, camera }) {
   const built = new Set(), held = new Map(), kept = new Set();
+  // #319: the guard looked at every drawn mesh's material keys (strings) every frame, ~1 ms a frame with ~1500 meshes.
+  // A mesh checked once is remembered with its material, the material's version and the flags in its key: unchanged,
+  // it is skipped with a few comparisons.
+  const okSeen = new WeakMap();
+  const same = (o, c) => c.m === o.material && c.v === o.material.version && c.r === o.receiveShadow && c.ic === !!o.instanceColor;
+  const mark = o => { if (!Array.isArray(o.material)) okSeen.set(o, { m: o.material, v: o.material.version, r: o.receiveShadow, ic: !!o.instanceColor }); };
   const noop = () => {};
   /** keep each program o's materials use alive (see above) */
   const keep = o => o.traverse(c => {
@@ -46,13 +52,14 @@ export function createShaderWarm({ renderer, scene, camera }) {
     guard() {
       scene.traverseVisible(o => {
         if (!(o.isMesh || o.isPoints || o.isLine) || !o.material || held.has(o)) return;
+        const c = okSeen.get(o); if (c && same(o, c)) return;
         const ks = keysOf(o);
-        if (ks.every(k => built.has(k))) return;
+        if (ks.every(k => built.has(k))) { mark(o); return; }
         // ask for its shaders (screen + shadow forms): one three.js already has costs nothing; a new one is started off
         // to the side, and the mesh waits for it out of the picture
         const n0 = renderer.info.programs?.length ?? 0;
         const job = warmShaders(renderer, o, { camera, scene, into: ['screen'], timeout: 10000 });
-        if ((renderer.info.programs?.length ?? 0) === n0) { for (const k of ks) built.add(k); keep(o); return; }
+        if ((renderer.info.programs?.length ?? 0) === n0) { for (const k of ks) built.add(k); keep(o); mark(o); return; }
         // new: hold it out of the picture while its shaders are built
         const mask = o.layers.mask, t0 = performance.now();
         held.set(o, mask); o.layers.mask = 0; stats.held++;

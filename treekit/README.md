@@ -72,6 +72,7 @@ wind.update(dt);
 | `makeLeafPile({ … })` / `makeLeafPiles(list, { season, quality, wind })` | leaf piles (a mound) and leaf litter (`flat: true`, a carpet round a tree's foot), instanced, wearing the trees' snow |
 | `planBiome(id, { size, seed, season })` / `biomeList()` | a square planted like a real biome → `{ trees, shrubs, deadwood, piles, season, snow, groundColor }` for `makeForest` + `makeLeafPiles` |
 | `configureTufts({ cell })` | before the first tree: the leaf picture's cell size (256 default; 128 on phones uses a quarter of the memory) |
+| `configureTufts({ worker: true })` | (Realm Kit lag report #319, opt-in) a new leaf kind is painted, graded and padded in a worker (`js/tuft-worker.js`, OffscreenCanvas, same painters) instead of a 50-160 ms stop; `tuftAtlas().pending` counts kinds still being painted — wait for 0 before baking a picture of a tree |
 | `treeTint(x, z, vary)` | the shade `makeForest` gives a tree at x, z — for a game that instances by itself (Oathwild does) |
 | `preloadTrees(quality, wind)` | loads the pictures before the first tree (optional) |
 | `createWind`, `WIND_PRESETS`, `WEATHER_WIND`, `applyTreeWind`, `WIND_GLSL` | the ONE wind (below) — grass and rain can lean with it |

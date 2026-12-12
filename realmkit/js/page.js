@@ -576,7 +576,7 @@ function frameCap(t) {
 }
 function frame(t) {
   requestAnimationFrame(frame);
-  if (!frameCap(t)) return;
+  if (!frameCap(t)) { lag.skip(); return; }        // held back by the cap / idle rate: not lag (#319)
   lag.begin(t); camRef = camera;
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; frameN++;
   fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
@@ -622,8 +622,13 @@ function frame(t) {
     warming = true; markStage('ground'); tmark('ground');
     // (the traveller too: made behind the loading screen, not on the first walk — its shaders were a ~0.4 s stall)
     Promise.all(WARM ? [warm.all(), loadHero()] : [{ materials: 0, ms: 0 }]).then(([r]) => {
+      trees.dropWarm?.();             // #319: the tree shaders' stand-ins (built above with everything else)
       settledOnce = true; readyAt = performance.now(); tmark('ready');
       maps?.prefetch(2);              // W4: the far zoom levels drawn ahead (the first map is sharp at once) lag.note('shaders warmed ' + r.materials + ' (' + r.ms + ' ms)');
+      // #319: Drive Kit's code and Jolt Physics fetched and compiled while nothing else is going on, so the first
+      // vehicle does not wait for them (the first Drive press was a 1.5 s load on the owner's PC)
+      const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 6000 }) : setTimeout(f, 3000));
+      if (params.get('drive') !== '0') idle(() => { Promise.all([import('../../drivekit/js/realm-drive.js'), import('../../drivekit/js/jolt.js').then(m => m.loadJolt())]).then(() => lag.note('drive: preloaded')).catch(e => console.warn('realmkit drive preload', e?.message || e)); });
       $('#loading').classList.add('done'); document.body.dataset.ready = '1';
     });
   }

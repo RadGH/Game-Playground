@@ -100,7 +100,7 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
   const MAX = 3;
   /** The flattest dry spot for a 4 × 2.6 m footprint near (x, z), searching out to 40 m (nearest wins among the flat).
    *  R6: and clear of trunks, rocks and the other vehicles (a jeep used to appear round a tree and stay stuck in it). */
-  function flatSpot(x, z, yaw, model = 'jeep') {
+  async function flatSpot(x, z, yaw, model = 'jeep') {
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     // H6: the model's own footprint (a 7.4 m truck, a 1.8 m bicycle)
     const dm = specFor(PRESETS[presetId(model)]).dims, hw = dm.width / 2 + 0.25, hl = dm.length / 2 + 0.2;
@@ -113,9 +113,14 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
     };
     let best = { x, z, r: rough(x, z), d: 0 };
     if (best.r < 0.7) return best;
-    for (let ring = 4; ring <= 40; ring += 4) for (let k = 0; k < 16; k++) {
-      const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * ring, pz = z + Math.sin(a) * ring, r = rough(px, pz);
-      if (r + ring * 0.01 < best.r + best.d * 0.01) best = { x: px, z: pz, r, d: ring };
+    // (#319: searched a few milliseconds a frame — the whole search was ~100 ms in one go)
+    let t0 = performance.now();
+    for (let ring = 4; ring <= 40; ring += 4) {
+      for (let k = 0; k < 16; k++) {
+        const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * ring, pz = z + Math.sin(a) * ring, r = rough(px, pz);
+        if (r + ring * 0.01 < best.r + best.d * 0.01) best = { x: px, z: pz, r, d: ring };
+      }
+      if (performance.now() - t0 > 4) { await new Promise(r => requestAnimationFrame(() => r())); t0 = performance.now(); }
     }
     return { ...best, steep: best.r > 1.4 };
   }
@@ -130,9 +135,11 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
       const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
       const yaw = Math.atan2(fz, -fx);      // forward = the walker's left, so its left (driver's) side faces the walker
       const reach = 4 + specFor(PRESETS[presetId(model)]).dims.width;
-      const at = flatSpot(W.x + fx * reach, W.z + fz * reach, yaw, model);
+      const at = await flatSpot(W.x + fx * reach, W.z + fz * reach, yaw, model);
       if (at.steep) S.say?.('Steep ground here: it may roll');
-      const veh = S.spawn(model, [at.x, at.z], yaw);
+      // #319: its ground patch sampled a few rows a frame first (it was one 250-450 ms stop per spawn)
+      const patch = await drive.preparePatch(at.x, at.z, 4);
+      const veh = S.spawn(model, [at.x, at.z], yaw, { patch });
       const m = S.views.get(veh).model;
       if (renderer.compileAsync) { m.visible = false; await renderer.compileAsync(m, camera, scene).catch(() => {}); m.visible = true; }
       lag?.note?.(`drive: ${model} at ${Math.round(at.x)}, ${Math.round(at.z)} (${at.r.toFixed(1)} m rise across it)`);

@@ -76,8 +76,8 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
   const api = {
     get seated() { return seated; }, get seat() { return seat; }, get near() { return near; },
     cam, panel, input: din, views, passengers, say,
-    spawn(model, at, yaw = 0, { paint = null, trim = null, shell = null, marks = null } = {}) {
-      const veh = drive.addVehicle(model, null, { at, yaw, shell });
+    spawn(model, at, yaw = 0, { paint = null, trim = null, shell = null, marks = null, patch = null } = {}) {
+      const veh = drive.addVehicle(model, null, { at, yaw, shell, patch });
       views.set(veh, createVehicleView({ THREE, veh, scene, paint, trim, shadows, marks }));
       lag?.note?.('drive: ' + model + ' spawned');
       return veh;

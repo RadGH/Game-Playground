@@ -87,7 +87,14 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
     if (pending.has(n.key) || (!replace && built.has(n.key))) return;
     pending.add(n.key);
     const ver = version;
-    pool.call({ op: 'node', node: { level: n.level, i: n.i, j: n.j, size: n.size, x0: n.x0, z0: n.z0, N: T.N } }, undefined, undefined, true).then(m => {
+    pool.call({ op: 'node', node: { level: n.level, i: n.i, j: n.j, size: n.size, x0: n.x0, z0: n.z0, N: T.N } }, undefined, undefined, true).then(m => arrived.push([n, ver, m]))
+      .catch(err => { pending.delete(n.key); stale.delete(n.key); console.error(err); });
+  }
+  // #319: pieces from the workers are made into meshes in update(), at most ~3 ms of them a frame (the owner's report
+  // had several pieces landing in one frame); a piece stays "pending" until it is made
+  const arrived = [];
+  function apply(n, ver, m) {
+    {
       pending.delete(n.key);
       if (ver !== version) return;
       if (stale.delete(n.key)) { request(n, built.has(n.key)); return; }
@@ -98,7 +105,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
       const b = { mesh: makeMesh(nd), node: nd, last: old ? old.last : frame };
       if (old) { b.mesh.visible = old.mesh.visible; if (b.mesh.userData.water) b.mesh.userData.water.visible = !!old.mesh.userData.water?.visible; drop(old); stats.rebuilt++; }
       built.set(nd.key, b);
-    }).catch(err => { pending.delete(n.key); stale.delete(n.key); console.error(err); });
+    }
   }
   /** Does a piece have a lattice vertex (or its border / parent's) inside [x0, z0, x1, z1]? */
   const hits = (nd, r) => {
@@ -118,6 +125,7 @@ export function createGround({ THREE, scene, realm, pool, look, quality = 'mediu
   function update(camera) {
     frame++;
     cam[0] = camera.position.x; cam[1] = camera.position.y; cam[2] = camera.position.z;
+    for (let t0 = performance.now(), k = 0; arrived.length && (k === 0 || performance.now() - t0 < 3); k++) apply(...arrived.shift());
     const { draw, want } = lod.select(cam, k => built.has(k));
     for (const b of built.values()) { b.mesh.visible = false; if (b.mesh.userData.water) b.mesh.userData.water.visible = false; }
     let tris = 0, wet = 0;

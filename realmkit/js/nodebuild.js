@@ -103,7 +103,10 @@ function seaBy(wd, x, z) {
   return false;
 }
 /** Tools only (tools/lodgap.mjs before / after). */
-export const setLatticeFilter = on => { LATTICE_FILTER = on; };
+export const setLatticeFilter = on => { LATTICE_FILTER = on; latticeVer++; };
+let latticeVer = 0;
+/** Bumped when the lattice rule changes (setLatticeFilter): a cache of lattice heights (realm.groundAt) starts again. */
+export const latticeVersion = () => latticeVer;
 
 export function buildNode(realm, { level, i, j, size, x0, z0, N }) {
   const s = size / N, V = N + 1, B = 1;

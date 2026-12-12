@@ -2,6 +2,8 @@
 //
 //   const patch = createGroundPatch(world, source, { size: 256, spacing: 2 })
 //   patch.at(x, z)            build synchronously around a world point (first placement, a teleport)
+//   await patch.build(x, z, budgetMs = 4)   the same, a few rows an animation frame (Realm Kit lag report #319: a
+//                             spawned vehicle's patch was one 250-450 ms stop); swapped in once whole
 //   patch.follow(x, z, vx, vz, budgetMs)   each frame: when the vehicle is `rebuildAt` m from the centre, the next
 //                             patch (centred a second ahead) is sampled a few rows a frame (budgetMs), then swapped in;
 //                             if the vehicle gets close to the edge first, the rest is sampled at once
@@ -13,7 +15,8 @@
 // Optional `source.rows(x0, z0, step, n, j0, j1)` → heights of rows j0..j1-1 (n each, row-major) in one batch, when the
 // host can do it cheaper than point by point (Realm Kit: its lattice, ~15× faster than groundAt per sample).
 // Heights are stored relative to the world's origin (float precision far from 0).
-const BAND = 8;
+// #319: 2 rows a batch (8 was 9-22 ms on Realm Kit ground: the whole batch ran before the time check)
+const BAND = 2;
 export function createGroundPatch(world, source, { size = 256, spacing = 2, rebuildAt = 56, edgeMargin = 28, lead = 1.0 } = {}) {
   const { J } = world;
   const N = Math.round(size / spacing) + 1;            // samples a side (129 at 256 m / 2 m)
@@ -69,6 +72,12 @@ export function createGroundPatch(world, source, { size = 256, spacing = 2, rebu
     N, spacing, half, stats,
     get body() { return body; }, get centre() { return centre; }, get building() { return !!job; },
     at(x, z) { startJob(x, z); work(Infinity); swapIn(); return P; },
+    async build(x, z, budgetMs = 4) {
+      startJob(x, z);
+      const tick = () => new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => r()) : setTimeout(r, 0)));
+      while (!work(budgetMs)) await tick();
+      swapIn(); return P;
+    },
     /** True when a new patch was swapped in this call. */
     follow(x, z, vx = 0, vz = 0, budgetMs = 2) {
       if (!centre) { P.at(x, z); return true; }

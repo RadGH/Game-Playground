@@ -37,6 +37,13 @@ export function gradedTexture(canvas, profile, { pad = 8, cell = 0, wrap = false
       G.texture.needsUpdate = true;
       return G.texture;
     },
+    /** Already graded + padded pixels (w × h RGBA) put at rect [x, y, w, h] (js/tuft-worker.js); the picture goes up
+     *  to the graphics card once per animation frame however many arrive in it. */
+    put([x, y, w, h], px) {
+      for (let r = 0; r < h; r++) data.set(px.subarray(r * w * 4, (r + 1) * w * 4), ((y + r) * W + x) * 4);
+      if (!G.queued) { G.queued = true; const go = () => { G.queued = false; G.texture.needsUpdate = true; }; if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go); else go(); }
+      return G.texture;
+    },
     resize(next) {
       const old = data, oW = W, oH = H;
       canvas = next; W = next.width; H = next.height; data = new Uint8Array(W * H * 4);

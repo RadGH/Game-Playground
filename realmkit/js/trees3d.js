@@ -30,6 +30,17 @@
 //   trees.near(x, z, r) → [{ x, z, r, id, soft, h, y }]   standing trunks for Drive Kit (soft: saplings and bushes,
 //                                   flattened); S3c wildlife perches birds on their crowns and shelters herds under them
 //   trees.fx                        Tree Kit createFallFx (falls, leaves, chips)
+//
+// Lag report #319 (owner, 2026-12-12: "trees 1594 ms", "tree picture bake … 120-340 ms", "trees 643 ms" on switching
+// to walk): nothing heavy happens all at once any more —
+//   * a kind's Tree Kit shape is built from a queue, about one a frame (a kind is queued as soon as a tile far away
+//     brings it, so it is ready long before it comes near; a kind wanted near now goes to the front). Until it is built
+//     that kind is simply not drawn near (its picture still is, further out).
+//   * a picture bake compiles its shaders off to the side (KHR_parallel_shader_compile) and draws only when they are
+//     ready (and the kind's leaf pictures are painted): up to ~3 ms of bakes a frame, never a shader built mid-frame.
+//   * every tile packs its trees once when it arrives (far cards: position, size, tint, drawn ground; near: matrices +
+//     tints per kind), so refilling the near trees and the far cards is copying, not maths per tree; refills that only
+//     add tiles at the edge wait a few frames and come together.
 import { AIR_GLSL } from './groundmat.js';
 import { isShrub } from './plant.js';
 import { note } from './lagnote.js';
@@ -108,6 +119,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     mat.needsUpdate = true;
   }
   const TK = await import('../../treekit/js/kit.js');
+  TK.configureTufts({ worker: true });            // #319: a new leaf kind is painted in a worker (it was a 50-160 ms stop)
   const mats = await TK.treeMaterials({ cheap: quality === 'low', wind });       // the ONE wind (shared with the ground cover)
   const lod = quality === 'high' ? 0 : quality === 'medium' ? 1 : 2;
   const group = new THREE.Group(); group.name = 'trees'; scene.add(group);
@@ -115,7 +127,24 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
   const kinds = [], kindIx = new Map();           // global kind list: { key, id, state, season, shape?, meshes?, imp? }
   const stats = { tiles: 0, near: 0, far: 0, kinds: 0, felled: 0, stumps: 0, replanted: 0 };
   edits ||= TK.createTreeEdits();
-  const globalKind = key => { let k = kindIx.get(key); if (k === undefined) { const [id, state, season] = key.split('|'); k = kinds.length; kindIx.set(key, k); kinds.push({ key, id, state, season }); } return k; };
+  const globalKind = key => { let k = kindIx.get(key); if (k === undefined) { const [id, state, season] = key.split('|'); k = kinds.length; kindIx.set(key, k); const K = { key, id, state, season }; kinds.push(K); wantShape(K); } return k; };
+  // #319: shapes built from a queue (see the top); `soon` puts a kind wanted near right now at the front
+  const shapeQueue = [];
+  function wantShape(K, soon = false) {
+    if (K.shape) return;
+    if (!K.queued) { K.queued = true; if (soon) shapeQueue.unshift(K); else shapeQueue.push(K); }
+    else if (soon && shapeQueue[0] !== K) { const i = shapeQueue.indexOf(K); if (i > 0) { shapeQueue.splice(i, 1); shapeQueue.unshift(K); } }
+  }
+  /** Build queued shapes for up to `ms` this frame (at least one when `one`). → true when one was built. */
+  function buildShapes(ms, one = true) {
+    const t0 = performance.now(); let n = 0;
+    while (shapeQueue.length && (one && n === 0 || performance.now() - t0 < ms)) {
+      const K = shapeQueue.shift(); if (K.shape) continue;
+      const t1 = performance.now(); shapeOf(K); n++;
+      const d = performance.now() - t1; if (d > 12) note('tree shape ' + K.id + ' ' + Math.round(d) + ' ms');
+    }
+    return n > 0;
+  }
 
   // ------------------------------------------------------------ the real trees (near)
   function shapeOf(K) {
@@ -137,34 +166,53 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     return Math.max(0.2, TK.trunkRadiusAt(S.t.plan, 0.4 / s) * s);
   }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+  /** One tile's near trees of one kind packed once (matrices, leaf tints, drawn ground; felled trees left out). */
+  function packNear(T, k) {
+    T.nearPack ||= new Map();
+    let p = T.nearPack.get(k);
+    if (p) return p;
+    const K = kinds[k], S = K.shape, a = T.trees, idx = [];
+    for (let o = 0, i = 0; o < a.length; o += 6, i++) if (!T.cut[i] && T.kinds[a[o + 5]] === k) idx.push(i);
+    const n = idx.length, M = new Float32Array(n * 16), C = new Float32Array(n * 3), D = new Float32Array(n * 4);
+    for (let j = 0; j < n; j++) {
+      const o = idx[j] * 6;
+      q.setFromAxisAngle(UP, a[o + 4]); sc.setScalar(a[o + 3] / S.unit); ps.set(a[o], a[o + 1] - 0.15, a[o + 2]);
+      m4.compose(ps, q, sc).toArray(M, j * 16);
+      const tint = TK.treeTint(a[o], a[o + 2], 1); C[j * 3] = tint[0]; C[j * 3 + 1] = tint[1]; C[j * 3 + 2] = tint[2];
+      if (T.drawn) D.set(T.drawn.subarray(idx[j] * 4, idx[j] * 4 + 4), j * 4);
+    }
+    p = { idx: Int32Array.from(idx), M, C, D };
+    T.nearPack.set(k, p);
+    return p;
+  }
   function fillNear(nearKeys) {
-    const per = new Map();
+    const per = new Map();                         // global kind → [tile]
     for (const key of nearKeys) {
       const T = tiles.get(key); if (!T || T === 'pending') continue;
-      const a = T.trees;
       T.nearIx.fill(-1);
-      for (let o = 0; o < a.length; o += 6) { if (T.cut[o / 6]) continue; const k = T.kinds[a[o + 5]]; (per.get(k) || per.set(k, []).get(k)).push(o, T); }
+      for (const k of T.kindSet) (per.get(k) || per.set(k, []).get(k)).push(T);
     }
     let n = 0;
     for (const [k, K] of kinds.entries()) {
-      const list = per.get(k) || [];
-      const count = list.length / 2;
+      const list = per.get(k);
+      if (!list || !K.shape) { if (list) wantShape(K, true); if (K.meshes) for (const m of K.meshes) m.count = 0; continue; }
+      const packs = list.map(T => packNear(T, k));
+      const count = packs.reduce((t, p) => t + p.idx.length, 0);
       if (!count) { if (K.meshes) for (const m of K.meshes) m.count = 0; continue; }
-      const S = shapeOf(K);
+      const S = K.shape;
       if (!K.meshes || K.meshes[0].instanceMatrix.count < count) {
         if (K.meshes) for (const m of K.meshes) { m.removeFromParent(); m.dispose(); }
         const cap = Math.ceil(count * 1.4) + 16;
         K.drawn = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
-        K.meshes = S.parts.map(([g, m, leafy]) => { g.setAttribute('aDrawn', K.drawn); const im = new THREE.InstancedMesh(g, m, cap); im.frustumCulled = false; im.castShadow = im.receiveShadow = shadows; im.userData.leafy = leafy; im.name = 'tree ' + K.id; group.add(im); return im; });
+        K.meshes = S.parts.map(([g, m, leafy]) => { g.setAttribute('aDrawn', K.drawn); const im = new THREE.InstancedMesh(g, m, cap); im.frustumCulled = false; im.castShadow = im.receiveShadow = shadows; im.userData.leafy = leafy; im.name = 'tree ' + K.id; if (leafy) im.setColorAt(0, col.setRGB(1, 1, 1)); group.add(im); return im; });
       }
-      for (let i = 0; i < count; i++) {
-        const o = list[i * 2], T = list[i * 2 + 1], a = T.trees;
-        if (T.drawn) K.drawn.array.set(T.drawn.subarray(o / 6 * 4, o / 6 * 4 + 4), i * 4); else K.drawn.array.fill(0, i * 4, i * 4 + 4);
-        q.setFromAxisAngle(UP, a[o + 4]); sc.setScalar(a[o + 3] / S.unit); ps.set(a[o], a[o + 1] - 0.15, a[o + 2]);
-        m4.compose(ps, q, sc);
-        const tint = TK.treeTint(a[o], a[o + 2], 1);
-        T.nearIx[o / 6] = i;
-        for (const m of K.meshes) { m.setMatrixAt(i, m4); if (m.userData.leafy) m.setColorAt(i, col.setRGB(tint[0], tint[1], tint[2])); }
+      let i = 0;
+      for (let t = 0; t < list.length; t++) {
+        const T = list[t], p = packs[t], c = p.idx.length;
+        for (const m of K.meshes) { m.instanceMatrix.array.set(p.M, i * 16); if (m.userData.leafy) m.instanceColor.array.set(p.C, i * 3); }
+        K.drawn.array.set(p.D, i * 4);
+        for (let j = 0; j < c; j++) T.nearIx[p.idx[j]] = i + j;
+        i += c;
       }
       for (const m of K.meshes) { m.count = count; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
       K.drawn.needsUpdate = true;
@@ -181,6 +229,26 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
   const rt = mkRT(), rtTop = mkRT();
   const bakeScene = new THREE.Scene(); bakeScene.add(new THREE.AmbientLight(0xffffff, Math.PI));
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
+  // #319 ("shader held tree cypress_italian / fern_clump", a 0.6 s render on switching to walk): every material a near
+  // tree or a picture bake can use — the four barks, leaf cards, frond cards, tufts — stands in the tree group as an
+  // invisible one-instance stand-in from the start, so the loading screen's warm-up (js/warm.js) builds their screen and
+  // shadow shaders; dropWarm() removes them once that is done. The bake's own forms (plain meshes into the picture
+  // atlas) are built here, off to the side.
+  const warmParts = [...TK.BARK_PICTURES.map(p => [mats.barkFor(p), false]), [mats.leaf, true], [mats.card, true], [mats.tuft.color, true]];
+  const warmBox = new THREE.BoxGeometry(0.01, 0.01, 0.01); warmBox.setAttribute('aDrawn', new THREE.InstancedBufferAttribute(new Float32Array(4), 4));
+  const warmGroup = new THREE.Group(); warmGroup.name = 'trees (shader warm-up)';
+  for (const [m, leafy] of warmParts) {
+    patchNear(m);
+    const im = new THREE.InstancedMesh(warmBox, m, 1); im.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); im.frustumCulled = false;
+    im.castShadow = im.receiveShadow = shadows; if (leafy) im.setColorAt(0, new THREE.Color(1, 1, 1));
+    warmGroup.add(im);
+  }
+  group.add(warmGroup);
+  try {
+    const warmBake = warmParts.map(([m]) => { const me = new THREE.Mesh(warmBox, m); me.frustumCulled = false; bakeScene.add(me); return me; });
+    const prevT = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.compile(bakeScene, ortho); renderer.setRenderTarget(prevT);
+    for (const me of warmBake) bakeScene.remove(me);
+  } catch (e) { console.warn('realmkit trees bake warm-up', e?.message || e); }
   const kRect = Array.from({ length: MAXK }, () => new THREE.Vector4(0, 0, 0, 0));
   const kSize = Array.from({ length: MAXK }, () => new THREE.Vector4(1, 0, 1, 0.8));      // side size, side bottom, top size, top height (tree heights)
   let baked = 0;
@@ -193,16 +261,40 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     renderer.render(bakeScene, ortho);
     renderer.setRenderTarget(prevT); renderer.setClearColor(prevC, prevA); target.scissorTest = false;
   }
+  // #319: a bake compiles its shaders off to the side first (into the atlas's own target: the program three asks for
+  // there), then draws when they are ready — one kind at a time, its shape built from the queue first
+  let baking = null;
+  function startBake(K) {
+    if (baked >= MAXK) { K.imp = -2; return true; }
+    if (!K.shape) { wantShape(K, true); return false; }
+    if (TK.tuftAtlas().pending) return false;       // its leaves are still being painted (a worker): bake after
+    const S = K.shape;
+    const meshes = S.parts.map(([g, m]) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; bakeScene.add(me); return me; });
+    const prev = renderer.getRenderTarget();
+    let progs = [];
+    try {
+      renderer.setRenderTarget(rt);
+      const mats = renderer.compile(bakeScene, ortho);
+      progs = [...mats].map(m => renderer.properties.get(m)?.currentProgram).filter(Boolean);
+    } catch { progs = []; } finally { renderer.setRenderTarget(prev); }
+    baking = { K, meshes, progs, t0: performance.now() };
+    return true;
+  }
+  function bakeReady() {
+    if (!baking) return false;
+    if (performance.now() - baking.t0 > 8000) return true;          // a driver that never says "ready": draw anyway
+    try { return baking.progs.every(p => !p.isReady || p.isReady()); } catch { return true; }
+  }
   function bake(K) {
     note('tree picture bake ' + K.id);
-    if (baked >= MAXK) { K.imp = -2; return; }
     const S = shapeOf(K);
     const box = new THREE.Box3();
     for (const [g] of S.parts) { g.computeBoundingBox(); box.union(g.boundingBox); }
     const pad = S.t.tufts?.attributes?.aSize ? Math.max(...S.t.tufts.attributes.aSize.array) * 0.6 : 0;
     const rx = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z) + pad, y1 = box.max.y + pad, y0 = Math.min(0, box.min.y);
     const side = Math.max(y1 - y0, rx * 2) * 1.04, ym = y0 + side / 2;
-    const meshes = S.parts.map(([g, m]) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; bakeScene.add(me); return me; });
+    const meshes = baking?.K === K ? baking.meshes : S.parts.map(([g, m]) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; bakeScene.add(me); return me; });
+    baking = null;
     const idx = baked++, cx = idx % COLS, cy = Math.floor(idx / COLS);
     ortho.left = -side / 2; ortho.right = side / 2; ortho.top = side / 2; ortho.bottom = -side / 2; ortho.near = 0.1; ortho.far = 400; ortho.up.set(0, 1, 0); ortho.updateProjectionMatrix();
     ortho.position.set(0, ym, 200); ortho.lookAt(0, ym, 0); ortho.updateMatrixWorld();
@@ -218,7 +310,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     kRect[idx].set(cx / COLS + e, cy / ROWS + e, (cx + 1) / COLS - e, (cy + 1) / ROWS - e);
     // the crown's middle height for the top card: between the widest part and the top
     kSize[idx].set(side / S.unit, (ym - side / 2) / S.unit, top / S.unit, Math.max(0.3, (y1 * 0.78 + y0 * 0.22)) / S.unit);
-    K.imp = idx;
+    K.imp = idx; bakeVer++;
   }
   const impUniforms = {
     uAtlas: { value: rt.texture }, uRect: { value: kRect }, uSize: { value: kSize }, uFar: { value: new THREE.Vector2(R.far * 0.88, R.far) },
@@ -286,7 +378,36 @@ void main() {
   const topMat = new THREE.ShaderMaterial({ uniforms: { ...impUniforms, uAtlas: { value: rtTop.texture } }, vertexShader: impVS(true), fragmentShader: impFS });
   const quad = new THREE.PlaneGeometry(1, 1); quad.translate(0, 0.5, 0);
   const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
-  let farMesh = null, topMesh = null, farCap = 0;
+  let farMesh = null, topMesh = null, farCap = 0, bakeVer = 0;
+  /** One tile's far cards packed once (felled trees and shrubs left out): position + size, turn + tint, drawn ground. */
+  function packFar(T) {
+    const a = T.trees, n = a.length / 6;
+    const P = new Float32Array(n * 4), I = new Float32Array(n * 4), D = new Float32Array(n * 4), src = new Int32Array(n), gk = new Int32Array(n);
+    let m = 0;
+    for (let o = 0, i = 0; o < a.length; o += 6, i++) {
+      if (T.cut[i]) continue;
+      const k = T.kinds[a[o + 5]], K = kinds[k];
+      if (K.shrub ??= isShrub(K.id)) continue;                 // shrubs: near only (too small for the far cards)
+      P[m * 4] = a[o]; P[m * 4 + 1] = a[o + 1] - 0.2; P[m * 4 + 2] = a[o + 2]; P[m * 4 + 3] = a[o + 3];
+      const tint = TK.treeTint(a[o], a[o + 2], 1);         // [r, g, b] = (1+lit)(1+warm), (1+lit), (1+lit)(1−1.2 warm)
+      I[m * 4] = a[o + 4]; I[m * 4 + 1] = -1; I[m * 4 + 2] = tint[1] - 1; I[m * 4 + 3] = tint[0] / tint[1] - 1;
+      if (T.drawn) D.set(T.drawn.subarray(i * 4, i * 4 + 4), m * 4);
+      src[m] = i; gk[m] = k; m++;
+    }
+    T.far = { n: m, P, I, D, src, gk, ver: -1, all: false };
+    return T.far;
+  }
+  /** Its cards' picture numbers (K.imp) brought up to date after bakes; kinds not baked yet are queued for one. */
+  function farImps(F) {
+    if (F.ver === bakeVer) return;
+    let all = true;
+    for (let j = 0; j < F.n; j++) {
+      const K = kinds[F.gk[j]];
+      if (K.imp === undefined) { K.imp = -1; bakeQueue.push(K); }
+      F.I[j * 4 + 1] = K.imp; if (K.imp < 0) all = false;
+    }
+    F.ver = bakeVer; F.all = all;
+  }
   function fillFar(keys, cx, cz) {
     let total = 0;
     for (const key of keys) { const T = tiles.get(key); if (T && T !== 'pending') total += T.trees.length / 6; }
@@ -302,34 +423,44 @@ void main() {
       farMesh = mk(quad, impMat, 'far trees'); topMesh = mk(flat, topMat, 'far trees from above');
     }
     const g = farMesh.geometry, P = g.getAttribute('aPos'), I = g.getAttribute('aInfo'), D = g.getAttribute('aDrawn');
+    const PA = P.array, IA = I.array, DA = D.array;
     const skip = F0 - 160;            // well inside the near ring: never a picture there
+    const clear = skip + TILE * 0.71;  // a tile whose middle is this far is wholly outside it
     let n = 0;
     for (const key of keys) {
       const T = tiles.get(key); if (!T || T === 'pending') continue;
-      const a = T.trees;
+      const F = T.far || packFar(T);
+      farImps(F);
       T.farIx.fill(-1);
-      for (let o = 0; o < a.length; o += 6) {
-        if (T.cut[o / 6]) continue;
-        if (Math.hypot(a[o] - cx, a[o + 2] - cz) < skip) continue;
-        const K = kinds[T.kinds[a[o + 5]]];
-        if (K.shrub ??= isShrub(K.id)) continue;                 // shrubs: near only (too small for the far cards)
-        if (K.imp === undefined) { K.imp = -1; bakeQueue.push(K); }
-        if (K.imp < 0) continue;
-        P.array.set([a[o], a[o + 1] - 0.2, a[o + 2], a[o + 3]], n * 4);
-        const tint = TK.treeTint(a[o], a[o + 2], 1);         // [r, g, b] = (1+lit)(1+warm), (1+lit), (1+lit)(1−1.2 warm)
-        const lit = tint[1] - 1, warm = tint[0] / tint[1] - 1;
-        I.array[n * 4] = a[o + 4]; I.array[n * 4 + 1] = K.imp; I.array[n * 4 + 2] = lit; I.array[n * 4 + 3] = warm;
-        if (T.drawn) D.array.set(T.drawn.subarray(o / 6 * 4, o / 6 * 4 + 4), n * 4); else D.array.fill(0, n * 4, n * 4 + 4);
-        T.farIx[o / 6] = n;
+      if (!F.n) continue;
+      const [ti, tj] = T.ij;
+      const whole = F.all && Math.hypot((ti + 0.5) * TILE - cx, (tj + 0.5) * TILE - cz) > clear;
+      if (whole) {
+        // the whole tile at once
+        PA.set(F.P.subarray(0, F.n * 4), n * 4); IA.set(F.I.subarray(0, F.n * 4), n * 4); DA.set(F.D.subarray(0, F.n * 4), n * 4);
+        for (let j = 0; j < F.n; j++) T.farIx[F.src[j]] = n + j;
+        n += F.n;
+        continue;
+      }
+      for (let j = 0; j < F.n; j++) {
+        if (F.I[j * 4 + 1] < 0) continue;
+        if (Math.hypot(F.P[j * 4] - cx, F.P[j * 4 + 2] - cz) < skip) continue;
+        const s4 = j * 4, d4 = n * 4;
+        PA[d4] = F.P[s4]; PA[d4 + 1] = F.P[s4 + 1]; PA[d4 + 2] = F.P[s4 + 2]; PA[d4 + 3] = F.P[s4 + 3];
+        IA[d4] = F.I[s4]; IA[d4 + 1] = F.I[s4 + 1]; IA[d4 + 2] = F.I[s4 + 2]; IA[d4 + 3] = F.I[s4 + 3];
+        DA[d4] = F.D[s4]; DA[d4 + 1] = F.D[s4 + 1]; DA[d4 + 2] = F.D[s4 + 2]; DA[d4 + 3] = F.D[s4 + 3];
+        T.farIx[F.src[j]] = n;
         n++;
       }
     }
-    g.instanceCount = n; topMesh.geometry.instanceCount = n; P.needsUpdate = true; I.needsUpdate = true; D.needsUpdate = true;
+    g.instanceCount = n; topMesh.geometry.instanceCount = n;
+    // only the cards in use go up to the graphics card
+    for (const A of [P, I, D]) { A.clearUpdateRanges(); A.addUpdateRange(0, n * 4); A.needsUpdate = true; }
     stats.far = n;
   }
 
   // ------------------------------------------------------------ which tiles, every few frames
-  let inflight = 0, frame = 0, lastNear = '', lastFarKey = '', dirty = false;
+  let inflight = 0, frame = 0, lastNear = '', lastFarKey = '', dirty = false, nearDirty = false, farDirty = false, lastFill = -1e9;
   const nearSet = new Set();
   function update(camera, dt, env) {
     frame++;
@@ -337,8 +468,15 @@ void main() {
     if (env) { for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun']) u[k].value.copy(env[k]); u.uHazeDensity.value = env.uHazeDensity; u.uHazeFall.value = env.uHazeFall; if (env.uFog) u.uFog.value.copy(env.uFog); }
     u.uCamPos.value.copy(camera.position);
     setLevels();
-    // a few kinds baked per frame
-    for (let k = 0; k < 2 && bakeQueue.length; k++) { bake(bakeQueue.shift()); dirty = true; }
+    // #319: one picture bake at a time, drawn once its shaders are ready; shapes from the queue, ~one a frame
+    // (the bake programs are shared between kinds, so after the first one most are ready at once: up to ~3 ms of
+    // bakes a frame)
+    for (const tb = performance.now(); performance.now() - tb < 3;) {
+      if (baking && bakeReady()) { bake(baking.K); farDirty = true; continue; }
+      if (!baking && bakeQueue.length && startBake(bakeQueue[0])) { bakeQueue.shift(); continue; }
+      break;
+    }
+    if (buildShapes(3)) nearDirty = true;
     fx.update(dt);
     if (extrasDirty || Math.hypot(camera.position.x - extrasAt[0], camera.position.z - extrasAt[1]) > 40) fillExtras(camera.position.x, camera.position.z);
     if (frame % 6) return;
@@ -366,14 +504,16 @@ void main() {
     }
     // forget far-away tiles
     if (tiles.size > 3000) for (const key of [...tiles.keys()]) { const [i, j] = key.split(':').map(Number); if (Math.hypot((i + 0.5) * TILE - cx, (j + 0.5) * TILE - cz) > farR * 1.4 + 500) tiles.delete(key); }
+    // (a tile arriving or a kind built refills at most every 24 frames — they come in bursts; moving refills at once)
+    if (dirty) { nearDirty = farDirty = true; dirty = false; }
+    const late = frame - lastFill >= 24;
     const nk = nearKeys.join(',');
-    if (nk !== lastNear || dirty) { nearSet.clear(); for (const k of nearKeys) nearSet.add(k); fillNear(nearKeys); lastNear = nk; }
+    if (nk !== lastNear || (nearDirty && late)) { nearSet.clear(); for (const k of nearKeys) nearSet.add(k); fillNear(nearKeys); lastNear = nk; nearDirty = false; lastFill = frame; }
     const fk = farKeys.length + ':' + Math.round(cx / 64) + ':' + Math.round(cz / 64);
-    if (fk !== lastFarKey || dirty) { fillFar(farKeys, cx, cz); lastFarKey = fk; }
+    if (fk !== lastFarKey || (farDirty && late)) { fillFar(farKeys, cx, cz); lastFarKey = fk; farDirty = false; lastFill = frame; }
     // high up there are no near trees: the pictures take every tree
     if (above >= 900) shared.uRkFade.value.set(-2, -1); else shared.uRkFade.value.set(F0, F1);
-    dirty = false;
-    stats.tiles = tiles.size; stats.kinds = kinds.length;
+    stats.tiles = tiles.size; stats.kinds = kinds.length; stats.shapesQueued = shapeQueue.length;
   }
   // H4 (the player edits layer): refresh(rect) plants the tiles there again (the old tile stays drawn until the new one
   // arrives); a tile in flight when the ground changed is asked again
@@ -385,7 +525,8 @@ void main() {
       inflight--; redoing.delete(key);
       if (staleT.delete(key)) { const cur = tiles.get(key); askTile(i, j, key, !!cur && cur !== 'pending'); return; }
       if (replace && !tiles.has(key)) return;                     // forgotten meanwhile
-      const T = { key, trees: m.trees, kinds: m.kinds.map(globalKind), drawn: m.drawn };
+      const T = { key, ij: [i, j], trees: m.trees, kinds: m.kinds.map(globalKind), drawn: m.drawn };
+      T.kindSet = [...new Set(T.kinds)];
       const n = m.trees.length / 6;
       T.nearIx = new Int32Array(n).fill(-1); T.farIx = new Int32Array(n).fill(-1);
       T.cut = cutOf(T);
@@ -517,7 +658,7 @@ void main() {
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   function hideNow(T, o) {
     const i = o / 6, K = kinds[T.kinds[T.trees[o + 5]]];
-    T.cut[i] = 1;
+    T.cut[i] = 1; T.nearPack = null; T.far = null;          // (packed again without it at the next refill)
     if (T.nearIx[i] >= 0 && K.meshes) for (const m of K.meshes) { m.setMatrixAt(T.nearIx[i], zero); m.instanceMatrix.needsUpdate = true; }
     if (T.farIx[i] >= 0 && farMesh) { const P = farMesh.geometry.getAttribute('aPos'); P.array[T.farIx[i] * 4 + 3] = 0; P.needsUpdate = true; }
   }
@@ -573,7 +714,7 @@ void main() {
       }
     } else {
       // a whole list loaded or a record removed: every tile's filter again, one refill
-      for (const T of tiles.values()) if (T !== 'pending') T.cut = cutOf(T);
+      for (const T of tiles.values()) if (T !== 'pending') { T.cut = cutOf(T); T.nearPack = null; T.far = null; }
       dirty = true;
     }
     extrasDirty = true;
@@ -646,7 +787,9 @@ void main() {
     stats.stumps = stumps;
   }
   return {
-    group, update, stats, colliders, edits, fx, felling, find, near, perchesNear, get settled() { return inflight === 0; },
+    group, update, stats, colliders, edits, fx, felling, find, near, perchesNear, get settled() { return inflight === 0 && !bakeQueue.length && !baking; },
+    /** #319: the shader warm-up's stand-ins out (after the loading screen's warm-up). */
+    dropWarm() { warmGroup.removeFromParent(); },
     /** H4: the ground changed in [x0, z0, x1, z1] (a player edit): the tiles there planted again. */
     refresh, get refreshing() { return redoing.size + staleT.size; },
     chop: (id, o) => felling.chop(id, o), impact: (id, o) => felling.impact(id, o),

@@ -3,31 +3,33 @@
  "phone": true,
  "wx": "cloudy",
  "spots": {
-  "clouds-cloudy-ground": {
-   "summit": 2471,
+  "harbour-high": {
    "cam": [
-    35574,
-    40,
-    6478
+    14312,
+    170,
+    22347
    ]
   },
-  "clouds-cloudy-high": {
-   "summit": 2471,
+  "harbour-boat": {
+   "water": 0,
    "cam": [
-    22210,
-    2800,
-    -6886
+    14291,
+    3,
+    22368
+   ]
+  },
+  "coast-high": {
+   "cam": [
+    10860,
+    420,
+    21908
    ]
   }
  },
  "frames": {
-  "clouds-cloudy-ground": {
-   "median": 10.5,
-   "p90": 13.7
-  },
-  "clouds-cloudy-high": {
-   "median": 8.3,
-   "p90": 9.6
+  "harbour-high": {
+   "median": 8.5,
+   "p90": 12.2
   }
  },
  "errors": [],

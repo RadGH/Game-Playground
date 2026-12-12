@@ -10,7 +10,8 @@
 //             wf: Float32Array(8) the weights BEFORE the slope rules (no rock for steepness, snow as if flat),
 //             r0 (where steep rock starts, 1 − normal.y), sand (share of that rock that is sandstone),
 //             road / trail (m from the nearest road's / trail's edge, < 0 on it), town (0..1 inside a town),
-//             bare (0..1: what roads, trails and towns clear of grass and small things) }
+//             bare (0..1: what roads, trails and towns clear of grass and small things),
+//             edit (H4: the id of the player edit here — js/groundedits.js — or null) }
 //      W3 / S3: no trees or forest canopy on a road (+4 m), a trail (+1.5 m) or in a town; grass and ground detail
 //      read bare.
 //      R3 (2026-12-10): the ground shader takes wf + r0 + sand and applies the slope rules PER PIXEL (js/groundmat.js),
@@ -92,6 +93,7 @@ export function createSurface(realm) {
   const seaTemp = (x, z) => (realm.fields?.tempAt ? realm.fields.tempAt(clamp(x, 0, realm.size), clamp(z, 0, realm.size), 0) : 0.5);
   const seaStyle = (x, z) => { const t = seaTemp(x, z); return t < 0.3 ? 1 : t > 0.8 ? 2 : 0; };
   const netOut = { road: 1e9, roadTier: '', trail: 1e9, town: 0 };
+  const geOut = { on: false, id: null, kind: null, core: 1e9 };
   const nearFallTop = (x, z, lv) => { for (const f of water.falls || []) if (Math.abs(f.top - lv) < 4 && Math.abs(f.x - x) < 90 && Math.abs(f.z - z) < 90) return true; return false; };
   const lakeIn = (x, z) => { const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null; const id = g.lake[j * g.n + i]; return id >= 0 ? water.lakes[id] : null; };
   return function surfaceAt(x, z, h, steep, out) {
@@ -197,6 +199,16 @@ export function createSurface(realm) {
       if (netOut.road < 4 || netOut.trail < 1.5 || netOut.town > 0.3) { out.canopy = 0; out.trees = 0; }
       out.bare = Math.max(1 - smooth(0.2, 1.2, netOut.road), 1 - smooth(0, 0.8, netOut.trail), netOut.town);      // (a town: its paved streets and yards — no grass through the paving)
     } else { out.road = out.trail = 1e9; out.town = 0; out.bare = 0; }
+    // H4: the player's edits (js/groundedits.js) — a pad, a road corridor and their banks are worked earth: no trees,
+    // canopy, grass or small things, the ground drawn as dirt (a game paints its own surface over it)
+    const ge = realm.edits;
+    if (ge && ge.size) {
+      ge.at(x, z, h, geOut); out.edit = geOut.on ? geOut.id : null;
+      if (geOut.on) {
+        out.road = Math.min(out.road, -1); out.canopy = 0; out.trees = 0; out.bare = 1;
+        w.fill(0); wf.fill(0); w[2] = 1; wf[2] = 1;
+      }
+    } else out.edit = null;
     out.water = water0;
     // W2: the still water alone (sea, lakes, oasis pools) and its style — what the ground pieces draw as water; rivers
     // are ribbons (js/water3d.js). out.water (any water) stays what the walker and the vehicles feel.
@@ -204,4 +216,4 @@ export function createSurface(realm) {
     return out;
   };
 }
-export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, still: -1e4, stillStyle: 0, seaT: -1, calm: 0, biome: '', prov: '', trees: 0, road: 1e9, trail: 1e9, town: 0, bare: 0 });
+export const newSurfaceOut = () => ({ w: new Float32Array(8), wf: new Float32Array(8), r0: 0.3, sand: 0, tint: [1, 1, 1], rock: [1, 1, 1], canopy: 0, water: -1e4, still: -1e4, stillStyle: 0, seaT: -1, calm: 0, biome: '', prov: '', trees: 0, road: 1e9, trail: 1e9, town: 0, bare: 0, edit: null });

@@ -21,6 +21,7 @@ export function createGroundPatch(world, source, { size = 256, spacing = 2, rebu
   const stats = { builds: 0, lastMs: 0, rows: 0, swaps: 0, forced: 0, samples: N * N };
   let body = null, centre = null;
   let job = null;                                       // { cx, cz, heights: Float32Array, row }
+  let heightsNow = null;                                // the heights of the patch in Jolt now (H4: a part re-sampled)
   const snap = v => Math.round(v / spacing) * spacing;
 
   function startJob(cx, cz) { job = { cx: snap(cx), cz: snap(cz), heights: new Float32Array(N * N), row: 0, ms: 0 }; }
@@ -62,7 +63,7 @@ export function createGroundPatch(world, source, { size = 256, spacing = 2, rebu
     if (old) world.removeBody(old);
     centre = [job.cx, job.cz];
     stats.builds++; stats.swaps++; stats.lastMs = job.ms + (performance.now() - t0); stats.rows = N;
-    job = null;
+    heightsNow = job.heights; job = null;
   }
   const P = {
     N, spacing, half, stats,
@@ -82,7 +83,39 @@ export function createGroundPatch(world, source, { size = 256, spacing = 2, rebu
       if (work(nearEdge ? Infinity : budgetMs)) { swapIn(); return true; }
       return false;
     },
-    /** The patch's height at a world point (bilinear over the samples; null outside). For checks. */
+    /** H4: the ground height Jolt itself has at a world point — a ray straight down onto the patch's heightfield (its
+     *  own triangles and sample packing); null off the patch. For checks (Realm Kit's tests/h4: drawn == driven). */
+    rayY(x, z) {
+      if (!body) return null;
+      const o = world.origin, top = 3000;
+      const from = new J.RVec3(x - o[0], top, z - o[2]), dir = new J.Vec3(0, -2 * top - 20000, 0), ray = new J.RRayCast(from, dir), hit = new J.RayCastResult();
+      hit.mFraction = 1.0001;
+      body.GetTransformedShape().CastRay(ray, hit);
+      const f = hit.mFraction, y = f <= 1 ? top + (-2 * top - 20000) * f + o[1] : null;
+      J.destroy(hit); J.destroy(ray); J.destroy(dir); J.destroy(from);
+      return y;
+    },
+    /** H4: sample the patch again where it stands (the host's ground changed under it: a Realm Kit edit) — at once, or
+     *  (sync = false) a few rows a frame through follow(), the old patch kept until the new one is whole. */
+    refresh(sync = true, rect = null) {
+      if (!centre) return;
+      if (sync && rect && heightsNow && !job) {
+        // only the samples inside rect again (the rest kept): a road laid under a parked vehicle costs a part of a patch
+        const x0 = centre[0] - half, z0 = centre[1] - half;
+        const i0 = Math.max(0, Math.floor((rect[0] - x0) / spacing)), i1 = Math.min(N - 1, Math.ceil((rect[2] - x0) / spacing));
+        const j0 = Math.max(0, Math.floor((rect[1] - z0) / spacing)), j1 = Math.min(N - 1, Math.ceil((rect[3] - z0) / spacing));
+        if (i0 > i1 || j0 > j1) return;
+        const t0 = performance.now(), n = i1 - i0 + 1;
+        job = { cx: centre[0], cz: centre[1], heights: Float32Array.from(heightsNow), row: N, ms: 0 };
+        for (let j = j0; j <= j1; j += BAND) {
+          const jb = Math.min(j1 + 1, j + BAND);
+          const r = source.rows ? source.rows(x0 + i0 * spacing, z0, spacing, n, j, jb) : null;
+          for (let jj = j; jj < jb; jj++) for (let i = 0; i < n; i++) job.heights[jj * N + i0 + i] = r ? r[(jj - j) * n + i] : source.heightAt(x0 + (i0 + i) * spacing, z0 + jj * spacing);
+        }
+        job.ms = performance.now() - t0; swapIn(); return;
+      }
+      startJob(centre[0], centre[1]); if (sync) { work(Infinity); swapIn(); }
+    },
     dispose() { if (body) world.removeBody(body); body = null; job = null; },
   };
   return P;

@@ -7,6 +7,7 @@
 //   await c.get(key) → { json, buffers } | null      await c.put(key, data)      realmKey(brief, seed) → string
 //   await c.getEdits(key) → json | null              await c.putEdits(key, json)   V2: the felled trees of that realm
 //                                                    (Tree Kit edits.toJSON()), dropped with the realm when it is evicted
+//   await c.getGround(key) / c.putGround(key, json)  H4: the player's ground edits (realm.edits.toJSON()), the same way
 import { GEN_VERSION } from './realm.js';
 import { SMALL_REALM } from './layout.js';
 
@@ -44,11 +45,13 @@ export function realmCache() {
         // keep the newest few (by last use)
         const keys = await tx('readonly', (st, mt) => mt.getAllKeys()), times = await tx('readonly', (st, mt) => mt.getAll());
         const old = keys.map((k, i) => [k, times[i]]).sort((a, b) => b[1] - a[1]).slice(KEEP);
-        if (old.length) await tx('readwrite', (st, mt, et) => { for (const [k] of old) { st.delete(k); mt.delete(k); et.delete(k); } });
+        if (old.length) await tx('readwrite', (st, mt, et) => { for (const [k] of old) { st.delete(k); mt.delete(k); et.delete(k); et.delete(k + '|ground'); } });
         return true;
       } catch { return false; }
     },
     async getEdits(key) { try { return (await tx('readonly', (st, mt, et) => et.get(key))) || null; } catch { return null; } },
     async putEdits(key, json) { try { await tx('readwrite', (st, mt, et) => { et.put(json, key); }); return true; } catch { return false; } },
+    async getGround(key) { try { return (await tx('readonly', (st, mt, et) => et.get(key + '|ground'))) || null; } catch { return null; } },
+    async putGround(key, json) { try { await tx('readwrite', (st, mt, et) => { et.put(json, key + '|ground'); }); return true; } catch { return false; } },
   };
 }

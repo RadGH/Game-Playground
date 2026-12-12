@@ -17,6 +17,8 @@
 //   maps.prefetch()                               the far zoom levels drawn ahead (after the loading screen)
 //   maps.setOverlay(fn, label) / maps.overlayOn   W5: a layer drawn over the land under the names (the weather): fn(ctx,
 //                                                 view, w, h) in CSS pixels; a toggle button on the full map; maps.refresh()
+//   maps.refreshArea([x0, z0, x1, z1])          H4: the ground changed there (a player edit): those pieces drawn again;
+//                                                 the player's edits are drawn over the land (roads, pads)
 //   maps.stats                                    { openMs, sharpMs, drawMs, drawMax, placeMs, tiles, tileMs }
 import { TILE_PX, tileRect, levelFor, maxLevelFor } from './maptile.js';
 import { labelItems, placeLabels, STYLES } from './labels.js';
@@ -32,7 +34,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
 
   // ------------------------------------------------------------------ the pieces: kept, asked for, drawn by workers
   const cache = new Map();           // 'L/i/j' → { bmp, used }
-  const pending = new Set();
+  const pending = new Set(), staleP = new Set();
   let want = [];                     // [{ key, L, i, j, pri }] this frame's wish list, most wanted first
   let useN = 0;
   const MAX_TILES = coarse || quality === 'low' ? 150 : 300;
@@ -40,12 +42,13 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   function pump(limit, first) {
     for (const t of want) {
       if (pending.size >= limit) break;
-      if (cache.has(t.key) || pending.has(t.key)) continue;
+      if ((cache.has(t.key) && !cache.get(t.key).stale) || pending.has(t.key)) continue;
       pending.add(t.key);
       const r = tileRect(S, t.L, t.i, t.j);
       pool.call({ op: 'tile', opts: { x0: r.x0, z0: r.z0, span: r.span, px: TILE_PX } }, [], null, first).then(async m => {
         const bmp = await createImageBitmap(new ImageData(new Uint8ClampedArray(m.img.buffer), TILE_PX, TILE_PX));
-        cache.set(t.key, { bmp, used: ++useN, L: t.L });
+        const was = cache.get(t.key); if (was && was.bmp !== bmp) was.bmp.close?.();
+        cache.set(t.key, { bmp, used: ++useN, L: t.L, stale: staleP.delete(t.key) });
         stats.tiles = cache.size; stats.tileN++; stats.tileMs += (m.ms - stats.tileMs) / stats.tileN;
         pending.delete(t.key); dirty = true; miniDirty = true;
         if (cache.size > MAX_TILES) evict();
@@ -228,7 +231,32 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   // screen widths (px): the casing round a road, its fill; classes fade in as the zoom closes
   const ROAD_PX = { highway: [3.6, '#f6e7c4'], road: [2.8, '#f3e2bd'], track: [1.9, '#efdcb6'] };
   let houses = null;
+  // H4: the player's edits (js/groundedits.js) over the land: roads as worked-earth bands (their real width, at least
+  // ~2 px), pads as filled rectangles, both with a darker edge — the pieces themselves show the cut and fill shading
+  function drawEdits(ctx, view, w, h, dpr, small) {
+    const E = realm.edits; if (!E || !E.count) return;
+    const mpp = view.mpp;
+    ctx.save();
+    ctx.setTransform(dpr / mpp, 0, 0, dpr / mpp, dpr * (w / 2 - view.x / mpp), dpr * (h / 2 - view.z / mpp));
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const r of E.list()) {
+      if (r.kind === 'road') {
+        const P = new Path2D(); for (let i = 0; i < r.pts.length; i += 3) (i ? P.lineTo(r.pts[i], r.pts[i + 1]) : P.moveTo(r.pts[i], r.pts[i + 1]));
+        const wd = Math.max(r.w, (small ? 1.6 : 2.2) * mpp);
+        ctx.strokeStyle = '#6e4a2a'; ctx.lineWidth = wd + 1.4 * mpp; ctx.stroke(P);
+        ctx.strokeStyle = '#d2ad78'; ctx.lineWidth = wd; ctx.stroke(P);
+      } else {
+        ctx.save(); ctx.translate(r.x, r.z); ctx.rotate(r.yaw);
+        const pw = Math.max(r.w, 3 * mpp), pd = Math.max(r.d, 3 * mpp);
+        ctx.fillStyle = '#d2ad78'; ctx.fillRect(-pw / 2, -pd / 2, pw, pd);
+        ctx.strokeStyle = '#6e4a2a'; ctx.lineWidth = 1.2 * mpp; ctx.strokeRect(-pw / 2, -pd / 2, pw, pd);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
   function drawNet(ctx, view, w, h, dpr, small = false) {
+    drawEdits(ctx, view, w, h, dpr, small);
     if (!NET.roads.length && !NET.trails.length) return;
     const mpp = view.mpp, P = pathsAt(mpp);
     ctx.save();
@@ -549,6 +577,15 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     set overlayOn(v) { overlay.on = !!v; const b = el.querySelector('[data-fm="overlay"]'); b.classList.toggle('on', overlay.on); b.setAttribute('aria-pressed', overlay.on); dirty = true; miniDirty = true; },
     /** Draw again (the overlay changed). */
     refresh() { dirty = true; miniDirty = true; },
+    /** H4: the ground changed in [x0, z0, x1, z1] (a player edit): every kept piece over it is drawn again by the
+     *  workers when it is next shown (the old picture stands in meanwhile). → how many pieces. */
+    refreshArea(r) {
+      let n = 0;
+      for (const [k, v] of cache) { const [L, i, j] = k.split('/').map(Number), t = tileRect(S, L, i, j); if (t.x0 <= r[2] && t.x0 + t.span >= r[0] && t.z0 <= r[3] && t.z0 + t.span >= r[1]) { v.stale = true; n++; } }
+      for (const k of pending) { const [L, i, j] = k.split('/').map(Number), t = tileRect(S, L, i, j); if (t.x0 <= r[2] && t.x0 + t.span >= r[0] && t.z0 <= r[3] && t.z0 + t.span >= r[1]) staleP.add(k); }
+      dirty = true; miniDirty = true;
+      return n;
+    },
     /** The same picture into another canvas (the panel's map): the whole realm, or a view. */
     drawInto(canvas, v = null, opts = {}) {
       const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, dprCap);

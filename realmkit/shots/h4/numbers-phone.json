@@ -1,0 +1,88 @@
+{
+ "phone": true,
+ "seed": 1,
+ "size": 8192,
+ "errors": [],
+ "readyS": 26.7,
+ "places": {
+  "road": {
+   "A": [
+    3865,
+    4470
+   ],
+   "B": [
+    3805,
+    4574
+   ],
+   "length": 120,
+   "cut": 3.71,
+   "fill": 0.74,
+   "grade": 0.161
+  },
+  "pad": {
+   "at": [
+    4335,
+    4535
+   ],
+   "y": 814.68,
+   "cut": 2,
+   "fill": 2
+  }
+ },
+ "road": {
+  "id": "e1",
+  "addMs": 76.2,
+  "rebuiltMs": 1423,
+  "mainMs": 80.5,
+  "nodes": 31,
+  "treeTiles": 9,
+  "detailTiles": 16,
+  "mapPieces": 4,
+  "patches": 1,
+  "cleared": {
+   "trees": 42,
+   "rocks": 7
+  },
+  "frames": 66,
+  "frameMedian": 16.7,
+  "frameP95": 33.4,
+  "frameWorst": 100
+ },
+ "drive": {
+  "samples": 146,
+  "reachedM": 130,
+  "roadM": 120,
+  "offLineM": 8.7,
+  "restGap": -0.49,
+  "minGap": -0.21,
+  "framesNoWheelOnGround": 11,
+  "kmh": 67.5,
+  "ok": true
+ },
+ "pad": {
+  "id": "e2",
+  "addMs": 0.7,
+  "rebuiltMs": 598,
+  "mainMs": 1.5,
+  "nodes": 11,
+  "treeTiles": 6,
+  "detailTiles": 4,
+  "mapPieces": 4,
+  "patches": 0,
+  "cleared": {
+   "trees": 2,
+   "rocks": 3
+  },
+  "frames": 31,
+  "frameMedian": 16.7,
+  "frameP95": 33.4,
+  "frameWorst": 33.4
+ },
+ "reloadS": 14.6,
+ "reload": {
+  "saved": 2,
+  "back": 2,
+  "same": true,
+  "roadMidOnProfile": 0
+ }
+}

@@ -7,7 +7,7 @@ import { buildNode, NODE_BUFFERS } from './nodebuild.js';
 import { renderMap } from './mapimage.js';
 import { renderTile } from './maptile.js';
 import { plantTile } from './plant.js';
-import { detailTile } from './detail.js';
+import { detailTile, DETAIL_TILE } from './detail.js';
 import { townPlan, townBatch, townShapes, bridgeParts } from './townbuild.js';
 
 let realm = null;
@@ -30,6 +30,26 @@ self.onmessage = (e) => {
     } else if (m.op === 'load') {
       realm = realmFromData(m.data);
       self.postMessage({ id: m.id, ok: true });
+    } else if (m.op === 'gedits') {
+      // H4: the player edits list (js/groundedits.js toJSON) — every worker holds the same one as the page
+      realm.edits.load(m.json);
+      self.postMessage({ id: m.id, ok: true, n: realm.edits.count });
+    } else if (m.op === 'clearedRocks') {
+      // H4: rocks a clearing took (the felled list's 'rock.*' ids): left out of every detail tile, edit or none
+      realm.clearedRocks = new Set(m.ids || []);
+      self.postMessage({ id: m.id, ok: true });
+    } else if (m.op === 'editCleared') {
+      // H4: what one edit takes — every tree and shrub, and every rock (at the page's detail quality), standing on it
+      const rec = realm.edits.get(m.edit), trees = [], rocks = [];
+      if (rec) {
+        const [x0, z0, x1, z1] = realm.edits.bounds(rec), T = 128;
+        for (let j = Math.floor(z0 / T); j <= Math.floor(z1 / T); j++) for (let i = Math.floor(x0 / T); i <= Math.floor(x1 / T); i++)
+          for (const c of plantTile(realm, i * T, j * T, T).cleared) if (c[3] === rec.id) trees.push(c);
+        const D = DETAIL_TILE;
+        for (let j = Math.floor(z0 / D); j <= Math.floor(z1 / D); j++) for (let i = Math.floor(x0 / D); i <= Math.floor(x1 / D); i++)
+          for (const c of detailTile(realm, i * D, j * D, m.detail || {}).cleared) if (c[3] === rec.id) rocks.push(c);
+      }
+      self.postMessage({ id: m.id, trees, rocks });
     } else if (m.op === 'node') {
       const t0 = performance.now();
       const out = buildNode(realm, m.node);

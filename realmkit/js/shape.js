@@ -36,7 +36,7 @@ export function createShape(L, seed, F) {
   const DN = makeNoise(subSeed(seed, 'detail'));
   const o = newLookupOut();
   const briefCut = Number.isFinite(L.brief?.fineGrain) ? L.brief.fineGrain : null;      // V3: ?grain=0 (before / after)
-  let water = null, world = null, gridAt = null, cellW = 16, lakeAt = null, outerAt = null, net = null;
+  let water = null, world = null, gridAt = null, cellW = 16, lakeAt = null, outerAt = null, net = null, edits = null;
 
   const pw = { n: 0, prov: new Array(4), w: new Float64Array(4) };
   /** The provinces' shares at a point (after regionAt / look on the same lookup `lk`). */
@@ -282,6 +282,9 @@ export function createShape(L, seed, F) {
     // before the channels, so a ford's river keeps its bed and a bridge's river is never filled
     if (net) h = net.carve(h, x, z, lo);
     if (water) h = water.carve(h, x, z, near, lo);
+    // H4: the player's edits (pads, road corridors: js/groundedits.js) LAST, so a pad is flat and a road on its profile
+    // whatever lies under them; an empty list returns h untouched
+    if (edits) h = edits.carve(h, x, z);
     return h;
   }
 
@@ -294,6 +297,8 @@ export function createShape(L, seed, F) {
     setWater(W) { water = W; },
     /** The networks' query (js/network.js createNetQuery): plateaus, corridors, trails in the one height. */
     setNet(q) { net = q; },
+    /** H4: the player edits layer (js/groundedits.js createGroundEdits): carved last in the one height. */
+    setEdits(e) { edits = e; },
     /** One shift of the whole ground so the realm's sea share is exactly what was asked (js/heightfield.js). */
     setSeaShift(v) { seaShift = v; },
     get seaShift() { return seaShift; },

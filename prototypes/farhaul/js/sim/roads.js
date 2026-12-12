@@ -235,8 +235,13 @@ export function editList(state) {
     ? { id: e.id, kind: 'road', w: e.w, pts: e.pts.slice(), meta: { surface: e.surface, owner: e.owner } }
     : { id: e.id, kind: 'pad', x: e.x, z: e.z, w: e.w, d: e.d, yaw: e.yaw, y: e.y, meta: e.fixture ? { fixture: e.fixture } : { base: e.base } })
     // H8: the Landing's garage pad (the world's, not a player's: never saved as an edit)
-    .concat(state.world?.garage ? [garagePad(state.world.garage)] : []);
+    .concat(state.world?.garage ? [garagePad(state.world.garage)] : [])
+    // H12: a clear patch round every node (Realm Kit: no trees, shrubs, grass or small rocks through it; the ground and its
+    // colours unchanged) — the world's, from its nodes: never saved as an edit
+    .concat((state.world?.nodes || []).map(nodeClear));
 }
+/** H12: the patch kept clear round a node (its piece's radius + 1.5 m). */
+export const nodeClear = n => ({ id: 'node:' + n.id, kind: 'clear', x: n.at[0], z: n.at[2], r: Math.round((n.r + 1.5) * 100) / 100, meta: { node: n.id } });
 /** H8: the levelled ground under the Landing's garage pad (the vehicle_pad's size + a margin). */
 export const GARAGE_PAD = [5.6, 9.6];
 export const garagePad = g => ({ id: 'garage', kind: 'pad', x: g.at[0], z: g.at[2], w: GARAGE_PAD[0], d: GARAGE_PAD[1], yaw: g.yaw || 0, y: g.at[1], meta: { garage: true } });

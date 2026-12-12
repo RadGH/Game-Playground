@@ -7,18 +7,31 @@
 //     things(x, z, reach) → { thing, dist, label, sub } | null   a placed thing or the town board in reach (H3): Use opens it
 //   gather.update(dt, active)   every frame (active = walking, no window open)
 //   gather.use()                Use (F / the Use button / controller X): one swing at what is in reach
-//   gather.target               { kind: 'tree' | 'pile', … } | null
+//   gather.target               { kind: 'tree' | 'pile' | 'node' | 'water' | 'thing', … } | null
+// H12: nodes (js/play/nodes.js) — a stone, iron or Lumite node is mined like a pile (endless; its purity and your pick
+// decide the yield), an oil seep or a spring is held to fill a canister (Use held: fillStart, let go: fillStop), and any
+// water in front of you fills one too while you carry a canister.
 // Holding Use keeps swinging (the next swing starts when the tool is ready).
 import { treeHp } from '../../../../treekit/js/fell.js';
 import { toolStats } from '../sim/gather.js';
 import { displayName } from '../sim/items.js';
 import { PILE_RADIUS } from './piles.js';
+import { nodeYield } from '../sim/nodes.js';
+import { count } from '../sim/bag.js';
 
 const HIT_AT = 0.4;              // share of the swing time when the blow lands
 
-export function createGather({ world, piles, link, tune, data, onRefused = () => {}, onTarget = () => {}, things = () => null, onOpen = () => {} }) {
+export function createGather({ world, piles, link, tune, data, nodes = null, onRefused = () => {}, onTarget = () => {}, things = () => null, onOpen = () => {} }) {
   const W = world.ctl.walker;
-  let target = null, frame = 0, swing = null, readyAt = 0;
+  let target = null, frame = 0, swing = null, readyAt = 0, filling = false, sentAt = 0;
+  async function fillStart(tg) {
+    if (filling) return;
+    filling = true; sentAt = performance.now();
+    await link.send('move', { at: [W.x, W.y, W.z] });
+    const ev = await link.send('fillStart', tg.kind === 'water' ? { water: true, at: [tg.x, tg.y, tg.z] } : { node: tg.id });
+    const r = ev.find(e => e.type === 'refused');
+    if (r && r.reason !== 'filling') { onRefused(r); }
+  }
 
   function find() {
     const reach = tune('reach.use');
@@ -30,6 +43,14 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
     const thing = th ? { kind: 'thing', id: th.thing.id || th.thing.kind, thing: th.thing, x: th.thing.at[0], z: th.thing.at[2], dist: th.dist, label: th.label, sub: th.sub, verb: th.verb, repair: th.repair } : null;
     // a placed thing within reach comes first (you built it there to use it)
     if (thing) return thing;
+    // H12: a node in reach comes before trees and piles (you walked up to it)
+    const nd = nodes?.near(W.x, W.z, reach);
+    if (nd) { const n = nd.node, K = data.nodes.kinds[n.kind]; return { kind: 'node', id: n.id, node: n, work: K.work, x: n.at[0], y: nd.y, z: n.at[2], radius: n.r, dist: nd.dist, label: `${K.name} · ${data.nodes.purities[n.purity].toLowerCase()}` }; }
+    // any water a step ahead, while you carry a canister: fill it
+    if (!tree && !pile && count(link.view?.me?.bag || [], 'canister')) {
+      const fx = W.x + Math.sin(W.yaw ?? 0) * -2, fz = W.z + Math.cos(W.yaw ?? 0) * -2;
+      for (const [x, z] of [[W.x, W.z], [fx, fz]]) if (world.realm.waterAt(x, z) !== null) return { kind: 'water', id: 'water', x, z, y: world.realm.groundAt(x, z), radius: 0, dist: 0, label: 'Water' };
+    }
     if (tree && pile) return tree.dist <= pile.dist ? tree : pile;
     return tree || pile;
   }
@@ -39,6 +60,15 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
     if (!tg) return null;
     const view = link.view;
     if (tg.kind === 'thing') return { kind: 'thing', name: tg.label, sub: tg.sub || '', verb: tg.verb || 'Open', repair: tg.repair || null, vehicle: tg.thing.kind === 'vehicle' ? tg.thing.vehicle : null };
+    if (tg.kind === 'node' || tg.kind === 'water') {
+      const me = view?.me, fill = tg.kind === 'water' || tg.work === 'fill', item = tg.kind === 'water' ? 'water' : data.nodes.kinds[tg.node.kind].item;
+      if (fill) {
+        const has = count(me?.bag || [], 'canister') > 0;
+        return { kind: 'node', name: tg.label, sub: has ? `Hold to fill a canister: ${tune('fill.units')} ${displayName(data, item, 2).toLowerCase()} in ${tune('fill.seconds')} s` : 'Needs an empty canister in your bag (the workbench makes them)', verb: 'Fill', tool: null };
+      }
+      const pick = me?.belt.pick, y = pick ? nodeYield(data, pick, tg.node.purity) : 0;
+      return { kind: 'node', name: tg.label, sub: y ? `${y} ${displayName(data, item, y).toLowerCase()} a swing with your ${displayName(data, pick).toLowerCase()} · never runs out` : 'You need a pick on your belt', verb: 'Mine', tool: 'pick' };
+    }
     if (tg.kind === 'tree') {
       const dmg = view?.trees?.[tg.id]?.damage || 0;
       return { kind: 'tree', name: tg.label, left: Math.max(0, tg.hp - dmg), max: tg.hp, verb: 'Chop', tool: 'axe' };
@@ -62,6 +92,9 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
       const power = felled ? 1e9 : Math.max(0, tkLeft - simLeft);
       if (power > 0) world.trees.chop(tg.id, { power, from: [W.x, W.z] });
       if (felled) target = null;
+    } else if (tg.kind === 'node') {
+      const events = await link.send('mineNode', { node: tg.id });
+      const r = events.find(e => e.type === 'refused'); if (r) { onRefused(r); return; }
     } else {
       const events = await link.send('mine', { pile: tg.id, kind: tg.pileKind, at: [tg.x, tg.y, tg.z], radius: tg.radius });
       const r = events.find(e => e.type === 'refused'); if (r) { onRefused(r); return; }
@@ -71,9 +104,11 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
   const api = {
     get target() { return target; },
     get swinging() { return !!swing; },
+    get filling() { return filling; },
     use() {
       if (swing || !target || link.view?.me?.dead) return false;
       if (target.kind === 'thing') { onOpen(target.thing); return true; }
+      if (target.kind === 'water' || (target.kind === 'node' && target.work === 'fill')) { fillStart(target); return true; }
       if (performance.now() < readyAt) return false;
       const me = link.view?.me; if (!me) return false;
       const slot = target.kind === 'tree' ? 'axe' : 'pick';
@@ -99,7 +134,12 @@ export function createGather({ world, piles, link, tune, data, onRefused = () =>
         target = t;
         onTarget(describe(t));
       }
-      if (holdingUse && !swing && target && target.kind !== 'thing') api.use();
+      // H12: Fill is a hold — let go (or walk off) and it stops
+      const fillTg = target && (target.kind === 'water' || (target.kind === 'node' && target.work === 'fill'));
+      if (filling && (!holdingUse || !fillTg)) { filling = false; if (link.view?.me?.filling) link.send('fillStop'); }
+      if (filling && link.view?.me && !link.view.me.filling && performance.now() - sentAt > 600) filling = false;   // one canister done: still holding = the next
+      if (holdingUse && !swing && target && target.kind !== 'thing' && !fillTg) api.use();
+      if (holdingUse && fillTg && !filling) fillStart(target);
     },
   };
   return api;

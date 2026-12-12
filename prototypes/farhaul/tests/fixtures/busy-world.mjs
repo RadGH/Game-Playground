@@ -60,6 +60,7 @@ export function busyWorld() {
   run.do('returnHome');                                                 // and one in progress again
   const p = run.state.players.p1;
   p.chips.push('backpack_frame'); p.level = 4; p.xp = 350; p.points = 3; p.blueprints.push('bicycle'); p.best = { pieces: 9, things: 3, road: 2 }; p.respecDay = 2; p.pins.push({ at: [100, 0, 100], shape: 'star', color: 2, label: 'Iron' });
+  p.scanner = { tier: 2, readyAt: run.now + 4000 }; p.found.push('n-hstone-n0'); p.filling = { node: 'n-moil-n0', item: 'crude', at: [9, 1, 11], startedAt: run.now, doneAt: run.now + 5000 };   // H12
   p.weapons.ranged = 'bolt_driver'; p.outfit = 'ranger_rig';
   run.state.players.p2.dead = true; run.state.players.p2.respawnAt = run.now + 5000;
   return run;

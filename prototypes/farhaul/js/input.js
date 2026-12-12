@@ -6,7 +6,7 @@
 //   input.read(force)       every frame (consumes the look / zoom deltas); force = read even while busy (the full map)
 //   input.device            'keys' | 'pad' | 'touch' — what was used last (the hints follow it: lessons 18)
 //   input.showTouch(on)     the stick and the Use / Jump / Bag buttons (phones, while walking)
-//   input.building(on)      Use reads Place while the Builder is in hand
+//   input.building(on, scanning?)  Use reads Place while the Builder is in hand (H12: Pulse while the scanner is)
 //   input.held(id)          true while that action's key is down (hold-to-use)
 //   input.active()          anything pressed or moving (the frame-rate idle rule)
 //   driving() (H8)          true while you sit in a vehicle: Drive Kit owns the keys and the stick; only Bag (the vehicle
@@ -76,7 +76,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
   const repairBtn = touch.el.querySelector('[data-a="repair"]');
   if (repairBtn) repairBtn.hidden = true;
   /** While the Builder is in hand the big Use button reads Place (Take down and Turn sit in the piece menu on phones). */
-  function building(on) { touch.setLabel('use', on ? 'Place' : 'Use'); }
+  function building(on, scanning = false) { touch.setLabel('use', on ? 'Place' : scanning ? 'Pulse' : 'Use'); }
   building(false);
 
   const held = id => {

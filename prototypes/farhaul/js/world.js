@@ -22,6 +22,7 @@ import { landingSpot, boardSpot, garageSpot } from './landing.js';
 
 /** The realm's size in metres (8 km since H0): set in js/sim/world.js, so the worker and a co-op server read the same. */
 import { REALM_SIZE } from './sim/world.js';
+import { EDITS_FORMAT } from './sim/roads.js';
 export { REALM_SIZE };
 /** The realm's brief (js/brief.js): the Landing is House Kit's frontier town (H10), the villages and the outer-ring camp grow. */
 import { REALM_BRIEF } from './brief.js';
@@ -53,6 +54,8 @@ export async function createWorld({ canvas, seed, treeEdits = null, groundEdits 
   function syncEdits(list) {
     const E = realm.edits, want = new Map(list.map(r => [r.id, JSON.stringify(r)]));
     const have = E.list();
+    // many at once (H12: a world's nodes arrive with it): one load and one rebuild, not one per record
+    if (list.filter(r => !have.some(h => h.id === r.id)).length > 4) { E.load({ format: EDITS_FORMAT, edits: list }); return; }
     for (const r of have) if (want.get(r.id) !== JSON.stringify(r)) E.remove(r.id);
     const kept = new Set(E.list().map(r => r.id));
     for (const r of list) if (!kept.has(r.id)) E.add(r);

@@ -50,7 +50,7 @@ export async function createVehicles({ app, world, link, data, tune, THREE }) {
   const rd = await createRealmDrive({
     THREE, scene: world.scene, camera: world.camera, renderer: world.renderer, realm: world.realm, ctl: world.ctl,
     input: { touch: { show: on => app.input.showTouch(on) } },
-    trees: world.trees, rocks: (x, z, r) => [...world.detail.colliders(x, z, r), ...(app.piles?.colliders(x, z, r) || [])],
+    trees: world.trees, rocks: (x, z, r) => [...world.detail.colliders(x, z, r), ...(app.piles?.colliders(x, z, r) || []), ...(app.nodes?.colliders(x, z, r) || [])],
     boxes: (x, z, r) => world.towns.colliders(x, z, r), statics: staticsOf,
     getHero: async () => { await world.hero?.ready; return world.hero; }, hudHost, touchHost: document.getElementById('touch-host'),
     quality: world.quality, spawnBar: false, hide: ['tuning'],

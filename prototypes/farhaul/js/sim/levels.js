@@ -11,7 +11,7 @@
 //
 // The gate every rule asks before you make something (build.js, yard.js, roads.js, vehicles.js):
 //   gate(state, data, p, kind, id) → null (go ahead) | { refused: 'tierLocked', tier } | { refused: 'needBlueprint', blueprint }
-//   (kind: material · piece · fixture · recipe · road · vehicle · module; a thing no blueprint opens is never gated;
+//   (kind: material · piece · fixture · recipe · road · vehicle · module · scanner (H12: filter, 2, 3); a thing no blueprint opens is never gated;
 //   debug worlds skip it, as they skip the tier lock). The page asks the same function with its view (debug, towns, me).
 //
 //   xpToNext(data, L) · xpAt(data, L) (total XP to reach L) · levelOf(data, xp) · pointsAt(data, L) · spentOf(data, p)
@@ -136,6 +136,7 @@ export function awardXp(state, data, events) {
       const f = state.fixtures[e.fixture], def = f && data.recipes.machines[data.recipes.fixtures[f.kind]?.machine];
       if (def) gainXp(state, data, P(f.owner), e.batches * worth(data, def.out) * XP(data, 'machine').xp, 'machine', out);
     } else if (BUILDS.has(e.type) && e.player) built.add(e.player);
+    else if (e.type === 'nodeFound') gainXp(state, data, P(e.player), XP(data, 'nodeFound').xp, 'nodeFound', out);
     else if (e.type === 'vehicleAdded' && e.how === 'built') gainXp(state, data, P(e.player), XP(data, 'vehicle').xp[e.kind] || 0, 'vehicle', out);
     else if (e.type === 'tierDone' && !e.granted) {
       const kind = state.towns?.[e.town]?.kind || 'landing', n = XP(data, 'tierUp').xp[kind]?.[String(e.tier)] || 0;

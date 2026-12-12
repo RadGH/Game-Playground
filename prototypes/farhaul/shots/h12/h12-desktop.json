@@ -1,0 +1,201 @@
+{
+ "results": [
+  {
+   "name": "the world has the design's 68 nodes from the realm",
+   "ok": true,
+   "detail": "{\"home.stone.normal\":8,\"home.iron.impure\":4,\"home.iron.normal\":2,\"home.water.normal\":3,\"middle.stone.normal\":6,\"middle.stone.pure\":2,\"middle.iron.impure\":2,\"middle.iron.normal\":6,\"middle.iron.pure\":2,\"middle.oil.impure\":2,\"middle.oil.normal\":4,\"middle.water.normal\":3,\"outer.stone.normal\":2,\"outer.stone.pure\":2,\"outer.iron.normal\":2,\"outer.iron.pure\":4,\"outer.oil.normal\":2,\"outer.oil.pure\":2,\"outer.lumite.normal\":4,\"outer.lumite.pure\":4,\"outer.water.normal\":2}"
+  },
+  {
+   "name": "the province card shows on arrival",
+   "ok": true,
+   "detail": "{\"id\":\"land3\",\"name\":\"Wolffield Vale\",\"label\":\"Green lowlands\",\"holds\":[\"stone\",\"iron\",\"oil\",\"water\"]}"
+  },
+  {
+   "name": "iron impure: drawn beside you",
+   "ok": true,
+   "detail": "n-hiron-i0 11 drawn"
+  },
+  {
+   "name": "iron normal: drawn beside you",
+   "ok": true,
+   "detail": "n-hiron-n0 8 drawn"
+  },
+  {
+   "name": "iron pure: drawn beside you",
+   "ok": true,
+   "detail": "n-miron-p0 7 drawn"
+  },
+  {
+   "name": "lumite normal: drawn beside you",
+   "ok": true,
+   "detail": "n-olumite-n0 8 drawn"
+  },
+  {
+   "name": "lumite pure: drawn beside you",
+   "ok": true,
+   "detail": "n-olumite-p0 8 drawn"
+  },
+  {
+   "name": "oil impure: drawn beside you",
+   "ok": true,
+   "detail": "n-moil-i0 5 drawn"
+  },
+  {
+   "name": "oil normal: drawn beside you",
+   "ok": true,
+   "detail": "n-moil-n0 6 drawn"
+  },
+  {
+   "name": "oil pure: drawn beside you",
+   "ok": true,
+   "detail": "n-ooil-p0 4 drawn"
+  },
+  {
+   "name": "stone normal: drawn beside you",
+   "ok": true,
+   "detail": "n-hstone-n0 3 drawn"
+  },
+  {
+   "name": "stone pure: drawn beside you",
+   "ok": true,
+   "detail": "n-mstone-p0 2 drawn"
+  },
+  {
+   "name": "water normal: drawn beside you",
+   "ok": true,
+   "detail": "n-hwater-n0 3 drawn"
+  },
+  {
+   "name": "the scanner in hand shows its bar: range (rain: −25 %), ready, what to look for",
+   "ok": true,
+   "detail": "Scanner | 113 m · rain: −25 % | ready | All kinds | Stone | Iron | Oil | Lumite | Water | F pulse · ZC what to look for"
+  },
+  {
+   "name": "a pulse: the ring runs out over the ground",
+   "ok": true,
+   "detail": "[{\"at\":[2975.1619017353,492.2876236432475,4848.667881843208],\"r\":48,\"radius\":112.5,\"from\":\"hand\"}]"
+  },
+  {
+   "name": "it found the iron node 90 m away (kept on your map)",
+   "ok": true,
+   "detail": "[\"n-hiron-n1\"]"
+  },
+  {
+   "name": "XP for the nodes found",
+   "ok": true,
+   "detail": "0 → 10"
+  },
+  {
+   "name": "the full map opens on the scan results",
+   "ok": true,
+   "detail": "{\"canvas\":true,\"view\":{\"x\":2975.1619017353,\"z\":4848.667881843208,\"mpp\":4}}"
+  },
+  {
+   "name": "scanning for one kind reaches +50 % (tier 3: 900 m; 675 in rain)",
+   "ok": true,
+   "detail": "{\"r\":675,\"f\":\"iron\",\"seen\":1}"
+  },
+  {
+   "name": "the prompt names the node, its purity and the yield a swing",
+   "ok": true,
+   "detail": "Iron node · normal | 1 iron ore a swing with your hand pick · never runs out | FMine"
+  },
+  {
+   "name": "mining an normal iron node by hand gives 1 a swing (held: a swing every 1.2 s)",
+   "ok": true,
+   "detail": "swings [1,1,1,1], bag 0 → 4"
+  },
+  {
+   "name": "at an oil seep the prompt says Fill (10 crude in 5 s)",
+   "ok": true,
+   "detail": "Oil seep · normal | Hold to fill a canister: 10 crude oil in 5 s | FFill"
+  },
+  {
+   "name": "holding Fill 5 s fills a canister: 10 crude",
+   "ok": true,
+   "detail": "crude 10"
+  },
+  {
+   "name": "entering a land: the card says what it may hold (Lumite in the Crystal Fields)",
+   "ok": true,
+   "detail": "{\"id\":\"land10\",\"name\":\"The Brightfield Shardlands\",\"label\":\"Crystal Fields\",\"holds\":[\"lumite\"]}"
+  },
+  {
+   "name": "the survey office sells the scanner upgrades (tier 2: 300 m)",
+   "ok": true,
+   "detail": "The Landing — Survey office | Maps, surveys, scanner upgrades, and changing your blueprint choices. | × | Blueprints | Scanner |  | Your scanner sends a ring of light out over the land. Every node it passes goes on your map for good; rock piles for 10 minutes. |  | Scanner | 150 m pulses, ready every 12 s · one kind:"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "readySeconds": 15.7,
+  "nodes": 68,
+  "byKey": {
+   "home.stone.normal": 8,
+   "home.iron.impure": 4,
+   "home.iron.normal": 2,
+   "home.water.normal": 3,
+   "middle.stone.normal": 6,
+   "middle.stone.pure": 2,
+   "middle.iron.impure": 2,
+   "middle.iron.normal": 6,
+   "middle.iron.pure": 2,
+   "middle.oil.impure": 2,
+   "middle.oil.normal": 4,
+   "middle.water.normal": 3,
+   "outer.stone.normal": 2,
+   "outer.stone.pure": 2,
+   "outer.iron.normal": 2,
+   "outer.iron.pure": 4,
+   "outer.oil.normal": 2,
+   "outer.oil.pure": 2,
+   "outer.lumite.normal": 4,
+   "outer.lumite.pure": 4,
+   "outer.water.normal": 2
+  },
+  "ringSpot": {
+   "id": "n-hiron-n1",
+   "ang": 2.758967723588322,
+   "px": 2975.1619017353,
+   "pz": 4848.667881843208,
+   "wood": 0,
+   "d": 1162.2660160221496
+  },
+  "ringMid": 48,
+  "foundAfter600": 1,
+  "mined": {
+   "purity": "normal",
+   "ore": 4,
+   "events": [
+    "mined:1:",
+    "picked:1:",
+    "mined:1:",
+    "picked:1:",
+    "mined:1:",
+    "picked:1:",
+    "mined:1:",
+    "picked:1:"
+   ]
+  },
+  "lumiteWays": [
+   "climb",
+   "climb",
+   "climb",
+   "climb",
+   "climb",
+   "climb",
+   "climb",
+   "climb"
+  ]
+ }
+}

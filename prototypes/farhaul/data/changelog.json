@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-scanner",
+      "date": "2026-12-12",
+      "title": "The scanner and resource nodes",
+      "items": [
+        "Resource nodes stand out in the wild now: stone quarry faces, iron outcrops with rusty veins, oil seeps bubbling in a low mound of dark earth, clear springs, and tall glowing Lumite crystals in the Crystal Fields far from the Landing. Each one comes impure, normal or pure — the bigger it is and the more ore shows, the richer it is.",
+        "A node never runs out. Mine one with your pick: the hand pick takes 1, 1 or 2 a swing (impure, normal, pure), the steel pick 1, 2 or 3.",
+        "Oil seeps and springs are filled, not mined: carry a canister (the workbench makes them) and hold Use beside one for 5 seconds to get 10 crude oil or 10 water. Any river or lake fills a canister with water too.",
+        "Your scanner (tool 3) sends a ring of light running out over the land: 150 m to start. Every node it reaches lights up with a beam, goes on your map and the corner map for good, and gives you 10 experience the first time. Rock piles it passes show on the map for 10 minutes.",
+        "Pick one kind to look for on the scanner bar (or Z / C) and the pulse reaches half as far again. Rain cuts the range by a quarter. The scanner needs 12 seconds between pulses.",
+        "The survey office (the Landing’s Settlement tier) sells a better scanner: 300 m pulses every 10 seconds, and later the Lumite lens for 600 m every 8 seconds.",
+        "A jeep or truck with a scanner mast now pulses on its own every 30 seconds while you drive: 250, 400 or 600 m by the mast’s grade.",
+        "Walking into a new land shows its name and what it may hold — only the kinds of node really found there."
+      ]
+    },
+    {
       "id": "2026-12-12-levels",
       "date": "2026-12-12",
       "title": "Levels and blueprints",

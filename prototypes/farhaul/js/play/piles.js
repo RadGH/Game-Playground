@@ -9,6 +9,7 @@
 //   piles.update(px, pz, simPiles)     every few frames: the piles near the settler, drawn by what is left in each
 //   piles.near(x, z, r) → the nearest pile with goods left within r of (x, z) (its edge), or null
 //   piles.colliders(x, z, r) → [[x, z, radius]]     the walker steps round them
+//   piles.within(x, z, r) → [pile]       every pile within r (H12: a scanner pulse marks them)
 import { createRng, hashSeed } from '../sim/rng.js';
 import { pileSize } from '../sim/gather.js';
 
@@ -46,8 +47,8 @@ export function openGround(realm) {
   };
 }
 
-export function createPiles({ THREE, scene, realm, seed, tune, data, BK, wind = null }) {
-  const isOpen = openGround(realm);
+export function createPiles({ THREE, scene, realm, seed, tune, data, BK, wind = null, avoid = null }) {
+  const open0 = openGround(realm), isOpen = avoid ? (x, z) => !avoid(x, z) && open0(x, z) : open0;   // H12: never on a node
   const cells = new Map();             // 'i:j' → [pile]
   const P = BK.PROPS.kinds.rock_cluster;
   const geo = BK.propGeometry('rock_cluster', { look: 0, lod: 1 }).geometry;
@@ -108,6 +109,8 @@ export function createPiles({ THREE, scene, realm, seed, tune, data, BK, wind = 
       for (const e of shown) if (e.left > 0 && Math.hypot(e.pile.x - x, e.pile.z - z) < r + PILE_RADIUS) out.push([e.pile.x, e.pile.z, PILE_RADIUS * 0.8]);
       return out;
     },
+    /** H12: every pile within r of (x, z), from the seed (a scanner pulse marks them on the map). */
+    within: (x, z, r) => around(x, z, r),
     get shown() { return shown; },
   };
 }

@@ -49,6 +49,8 @@
 //   H10 towns (towns.js): townDeliver { town, from } · townBuy { town, service, item, n } · townSell { town, service, item, n } ·
 //   grantTown { town, tier } (debug)
 //   H11 levels (levels.js): learnBlueprint { node } · respec { town, service } (at the survey office) · grantXp { n } (debug).
+//   H12 nodes (nodes.js): mineNode { node } · fillStart { node? | water: true, at } · fillStop {} · scan { filter?, rain? } ·
+//   scannerBuy { town, service, tier } · setNodes { nodes } (debug); vehicle scanner masts pulse on their own (advance).
 //   XP is given after every command for what its events report (levels.js awardXp: gathering, hand-ins, crafting,
 //   machines, building past your high-water mark, vehicles built, towns' tier-ups); levelUp events follow.
 import { newWorld as makeWorld, newPlayer } from './world.js';
@@ -65,6 +67,7 @@ import { advanceYards, startCraft, stopCraft, advanceCraft } from './yard.js';
 import { vehicleHandlers, advanceVehicles } from './vehicles.js';
 import { townHandlers, advanceTowns, ensureTowns } from './towns.js';
 import { levelHandlers, awardXp, ensureLevels } from './levels.js';
+import { nodeHandlers, advanceNodes } from './nodes.js';
 
 const BELT = ['axe', 'pick', 'scanner', 'builder', 'repair'];
 const ALWAYS = new Set(['join', 'tick']);           // commands that work without a living player
@@ -248,13 +251,15 @@ export function createSim(data, { ground = null } = {}) {
   for (const [k, f] of Object.entries(townHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
   // H11: levels and blueprints (levels.js)
   for (const [k, f] of Object.entries(levelHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
+  // H12: nodes and the scanner (nodes.js)
+  for (const [k, f] of Object.entries(nodeHandlers)) handlers[k] = (state, cmd, p, now) => f(state, data, p, cmd, now);
 
   /** Move the world's clock to `now` and run everything that was waiting for it. */
   function advance(state, now) {
     if (typeof now === 'number' && Number.isFinite(now) && now > state.clock.now) state.clock.now = now;
     const t = state.clock.now;
     ensureTowns(state, data);
-    return [...ensureLevels(state, data), ...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t), ...advanceVehicles(state, data, t), ...advanceTowns(state, data, t)];
+    return [...ensureLevels(state, data), ...advanceLife(state, data, t), ...regrowPiles(state, data, t), ...advanceYards(state, data, t), ...advanceCraft(state, data, t), ...advanceVehicles(state, data, t), ...advanceTowns(state, data, t), ...advanceNodes(state, data, t)];
   }
 
   function applyInPlace(state, command) {

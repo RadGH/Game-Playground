@@ -80,6 +80,7 @@ test('the tree: six branches, 34 points in all against 35 by level 30, tiers mat
         vehicle: () => d.vehicles.kinds[id].build.tier,
         module: () => { const ts = new Set(Object.values(d.vehicles.modules).filter(M => M.unlock.length >= +id).map(M => M.unlock[+id - 1])); assert.equal(ts.size, 1, `modules ${id} open at one tier`); return [...ts][0]; },
         piece: () => n.tier,
+        scanner: () => d.nodes.scanner.unlock[id],
       }[kind];
       assert.ok(tier, `${n.id}: unknown kind ${kind}`);
       assert.equal(tier(), n.tier, `${n.id}: ${kind} ${id} opens at tier ${tier()}, the blueprint says ${n.tier}`);

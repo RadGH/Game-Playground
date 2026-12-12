@@ -31,6 +31,7 @@ import { kindOf, repairCost } from './sim/vehicles.js';
 import { createVehicleScreen } from './ui/vehicle.js';
 import { createTownUI } from './ui/towns.js';
 import { createBlueprints } from './ui/blueprints.js';
+import { createScanner } from './ui/scanner.js';
 import { TOWN_LOOK } from './brief.js';
 import { listFor, servicesOpen, serviceDef, townDef } from './sim/towns.js';
 
@@ -40,10 +41,10 @@ applyTheme({ bg: '#10161a', shade: 'rgba(8, 12, 15, .6)', panel: '#18232a', pane
 
 // ------------------------------------------------------------------ data, tuning (live: the panel changes play at once)
 const getJson = u => fetch(u).then(r => r.json());
-const [items, T, recipes, towns, pieces, vehicles, presets, levels] = await Promise.all([getJson(url('../data/items.json')), loadTuning(url('../data/tuning.json'), { game: 'farhaul' }),
+const [items, T, recipes, towns, pieces, vehicles, presets, levels, nodes] = await Promise.all([getJson(url('../data/items.json')), loadTuning(url('../data/tuning.json'), { game: 'farhaul' }),
   getJson(url('../data/recipes.json')), getJson(url('../data/towns.json')), getJson(url('../../../buildkit/data/pieces.json')),
-  getJson(url('../data/vehicles.json')), getJson(url('../../../drivekit/data/vehicles.json')), getJson(url('../data/levels.json'))]);
-const data = { items, tuning: T, recipes, towns, pieces, vehicles, presets, levels };
+  getJson(url('../data/vehicles.json')), getJson(url('../../../drivekit/data/vehicles.json')), getJson(url('../data/levels.json')), getJson(url('../data/nodes.json'))]);
+const data = { items, tuning: T, recipes, towns, pieces, vehicles, presets, levels, nodes };
 const tune = k => { const v = T[k]; if (typeof v !== 'number') throw new Error(`Farhaul tuning: no number for "${k}"`); return v; };
 
 // ------------------------------------------------------------------ shared kit pieces
@@ -60,6 +61,7 @@ const app = {
   toast: (text, kind = 'info', ms) => toasts(text, kind, ms),
   hint: id => bindings.hint(keys, id, input?.device === 'pad' ? 'pad' : input?.device === 'touch' ? 'touch' : 'keys'),
   name: (id, n) => displayName(data, id, n),
+  reasonText,
   vehicles: null, vehicleScreen: null,
 };
 const reporter = createReporter({
@@ -109,7 +111,7 @@ app.startNew = async ({ seed, dropGoods }) => {
   const old = await store.get();
   if (old && !await ask({ title: 'Start a new world?', text: `Your world (${screens.saveLine(old)}) will be replaced. Use Export in the menu first to keep a copy.`, ok: 'Start new', danger: true })) return;
   // ?debug=1 makes a debug world (the grant command: browser tests only; never offered on screen)
-  await enter({ seed, start: (landing, garage, places) => ({ op: 'new', opts: { seed, name: `World ${seed}`, landing, garage, places, townLook: TOWN_LOOK, settings: { dropGoodsOnDeath: dropGoods }, createdAt: Date.now(), debug: params.get('debug') === '1' } }) });
+  await enter({ seed, start: (landing, garage, places, town, nodes) => ({ op: 'new', opts: { seed, name: `World ${seed}`, landing, garage, places, nodes, nodesVersion: data.nodes.version, townLook: TOWN_LOOK, settings: { dropGoodsOnDeath: dropGoods }, createdAt: Date.now(), debug: params.get('debug') === '1' } }) });
 };
 app.continueWorld = async () => {
   const rec = await store.get();
@@ -117,7 +119,7 @@ app.continueWorld = async () => {
   const seed = seedOf(rec.text);
   // H0: a world saved on another realm size (H1's 32 km) has its felled trees on the old land: start them fresh
   const sameLand = sizeOf(rec.text) === REALM_SIZE;
-  await enter({ seed, treeEdits: sameLand ? rec.treeEdits : null, groundEdits: sameLand ? groundOf(rec.text) : null, start: (landing, garage, places, town) => ({ op: 'load', text: rec.text, landing, garage, places, townLook: TOWN_LOOK, town }) });
+  await enter({ seed, treeEdits: sameLand ? rec.treeEdits : null, groundEdits: sameLand ? groundOf(rec.text) : null, nodesVersion: sameLand ? nodesVersionOf(rec.text) : null, start: (landing, garage, places, town, nodes) => ({ op: 'load', text: rec.text, landing, garage, places, townLook: TOWN_LOOK, town, nodes, nodesVersion: data.nodes.version }) });
 };
 app.importWorld = async () => {
   const text = await pickSaveFile(); if (!text) return;
@@ -133,11 +135,13 @@ app.importWorld = async () => {
 /** H5: a save's roads and pads as Realm Kit's edits list (laid before the ground is built). */
 function groundOf(text) { try { const s = JSON.parse(text).state; return editsJSON({ edits: s.edits || {}, world: s.world }); } catch { return null; } }
 function sizeOf(text) { try { return JSON.parse(text).state.world.realmSize ?? 32768; } catch { return null; } }
+/** H12: the version of the nodes a save carries (null: worked out again from the realm on load). */
+function nodesVersionOf(text) { try { return JSON.parse(text).state.world.nodesVersion ?? null; } catch { return null; } }
 function seedOf(text) { try { const s = JSON.parse(text).state.world.seed; return Number.isFinite(s) ? s : null; } catch { return null; } }
 
 // ------------------------------------------------------------------ into the world
 let lastMoveAt = 0, lastTickAt = 0, lastSent = [0, 0, 0], lastSave = 0, piles = null, drops = null;
-async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
+async function enter({ seed, treeEdits = null, groundEdits = null, nodesVersion = null, start }) {
   app.mode = 'loading';
   const ld = screens.loading('Making the land');
   const { createWorld } = await import('./world.js');
@@ -152,7 +156,10 @@ async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
   const { townPlaces } = await import('./places.js');
   const places = townPlaces(world.realm, data);
   const lt = places.landing;
-  try { ready = await link.start(start(world.landing(), world.garage(), places, lt ? { x: lt.x, z: lt.z, R: lt.R } : null), { ...T }); }
+  // H12: the nodes from the realm (same seed = same nodes), worked out once a world (and again for a save from before them)
+  const { placeNodes } = await import('./nodes.js');
+  const newNodes = nodesVersion === data.nodes.version ? null : placeNodes(world.realm, data, { landing: world.landing() });
+  try { ready = await link.start(start(world.landing(), world.garage(), places, lt ? { x: lt.x, z: lt.z, R: lt.R } : null, newNodes), { ...T }); }
   catch (e) { await tell({ title: 'That save would not load', text: e.message || 'It may be from a newer version of the game.' }); location.href = location.pathname; return; }
   // felled trees the save knows of but the tree list doesn't (a save made elsewhere): stumps for them too
   for (const id of ready.felled) if (!world.edits.get(id)) {
@@ -165,7 +172,13 @@ async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
   const { createPiles } = await import('./play/piles.js');
   const { createDrops } = await import('./play/drops.js');
   const { createGather } = await import('./play/gather.js');
-  piles = createPiles({ THREE: await import('three'), scene: world.scene, realm: world.realm, seed, tune, data, BK, wind: world.wind });
+  // H12: the nodes drawn (Biome Kit pieces), their colliders, the scanner's ring; rock piles keep off them
+  const { createNodes } = await import('./play/nodes.js');
+  app.nodes = createNodes({ THREE: await import('three'), world, data, tune, BK });
+  app.nodes.set(ready.view.world.nodes);
+  world.addColliders((x, z, r) => app.nodes.colliders(x, z, r));
+  const nodeList = ready.view.world.nodes || [];
+  piles = createPiles({ THREE: await import('three'), scene: world.scene, realm: world.realm, seed, tune, data, BK, wind: world.wind, avoid: (x, z) => nodeList.some(n => Math.hypot(n.at[0] - x, n.at[2] - z) < n.r + 8) });
   world.addColliders((x, z, r) => piles.colliders(x, z, r));
   drops = createDrops({ THREE: await import('three'), scene: world.scene, realm: world.realm, tune, BK, wind: world.wind, send: (t, f) => link.send(t, f), onFull: () => app.toast(reasonText('bagFull'), 'warn') });
   app.drops = drops;
@@ -188,7 +201,8 @@ async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
   app.fx = createEffects({ THREE, world, data });
   app.stations = createStations(app);
   app.buildbar = createBuildBar(app, app.builder);
-  app.gather = createGather({ world, piles, link, tune, data, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d),
+  app.scanner = createScanner(app);
+  app.gather = createGather({ world, piles, link, tune, data, nodes: app.nodes, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d),
     things: (x, z, r) => {
       // H8: your vehicle in reach comes first (Get in), then a placed thing
       const v = app.vehicles?.near(x, z, Math.max(r, tune('vehicle.reach')));
@@ -296,6 +310,7 @@ function onEvents(events, view) {
     else if (e.type === 'repairStopped' && e.player === 'p1' && e.why === 'goods') app.toast(`Repair needs ${fmt(e.need)} ${displayName(data, e.item, e.need)} (you have ${fmt(e.have)}).`, 'warn');
     else if (/^(serviceOpened|tierDone|townBuilding|siteDone|askMet|askNew|delivered)$/.test(e.type)) app.townUI?.onEvent(e, events);
     else if (/^(levelUp|xpBackPay|respecced)$/.test(e.type)) app.blueprints?.onEvent(e, events);
+    else if (/^(scanned|nodeFound|scannerUpgraded|filled|fillStopped)$/.test(e.type)) app.scanner?.onEvent(e);
     else if (e.type === 'died') app.toast(e.sack ? 'Knocked out. Your goods are in a sack where you fell.' : 'Knocked out. You keep everything.', 'warn', 4000);
     else if (e.type === 'refused' && e.command === 'returnHome') {
       app.toast(e.reason === 'cooldown' && e.readyAt ? `Return home is ready in ${fmt(Math.ceil((e.readyAt - app.link.clock.now()) / 1000))} s.` : reasonText(e.reason), 'warn');
@@ -319,7 +334,9 @@ function onAction(id) {
   if (id === 'menu') { app.openMenu(); return; }
   if (id === 'blueprints') { if (app.blueprints?.isOpen) windows.back(); else if (windows.count() === 0 && !mapOpen) app.blueprints?.open(); return; }
   const building = app.link.view?.me.held === 'builder';
-  if (id === 'use') { if (building) app.builder.place(); else app.gather.use(); return; }
+  const scanning = app.link.view?.me.held === 'scanner';
+  if (id === 'use') { if (building) app.builder.place(); else if (scanning && app.gather.target?.kind !== 'thing') app.scanner.pulse(); else app.gather.use(); return; }
+  if ((id === 'buildPrev' || id === 'buildNext') && scanning) { app.scanner.step(id === 'buildNext' ? 1 : -1); return; }
   if (id === 'buildRemove') { if (building) app.builder.remove(); return; }
   if (id === 'buildTurn') { if (building) app.builder.turn(); return; }
   if (id === 'buildPrev' || id === 'buildNext') { if (building) app.builder.step(id === 'buildNext' ? 1 : -1); return; }
@@ -358,6 +375,7 @@ app.toggleMap = () => toggleMap();
 let routeTo = null;
 /** Pins (name, health, fuel) and the marked route, drawn over the land by Realm Kit's map overlay (full map + corner map). */
 function drawVehiclePins(ctx, view, w, h) {
+  app.scanner?.drawMap(ctx, view, w, h);       // H12: found nodes, marked piles, the rings running out
   drawTownPins(ctx, view, w, h);
   const list = Object.values(app.link?.view?.vehicles || {}); if (!list.length) return;
   const sx = x => (x - view.x) / view.mpp + w / 2, sy = z => (z - view.z) / view.mpp + h / 2;
@@ -516,7 +534,7 @@ function frame(t) {
   const held = link.view?.me.held, building = held === 'builder' && !link.view?.me.dead && !app.vehicles?.seated;
   app.fx.hold(held);
   app.buildbar.show(building && !mapOpen);
-  input.building(building);
+  input.building(building, held === 'scanner' && !app.vehicles?.seated);
   if (mapOpen) return;
   const W = w.ctl.walker, view = link.view;
   // the sim hears where we stand 4 times a second (reach, Return's cancel), and the clock at least once a second
@@ -525,10 +543,15 @@ function frame(t) {
   if (w.frames % 6 === 0) piles.update(W.x, W.z, view?.piles);
   drops.update(dt, W, view);
   const seated = !!app.vehicles?.seated;
-  app.gather.update(dt, free && !view?.me.dead && !building && !seated, free && input.held('use'));
+  app.gather.update(dt, free && !view?.me.dead && !building && !seated, free && input.held('use') && view?.me.held !== 'scanner');
+  // H12: the nodes, the scanner's ring and bar, the province card
+  app.nodes.update(dt, W.x, W.z);
+  app.scanner.show(view?.me.held === 'scanner' && !seated && !view?.me.dead && !mapOpen);
+  if (w.frames % 10 === 0) app.scanner.update();
+  if (w.frames % 60 === 0) app.scanner.card(W.x, W.z);
   // the touch Repair button: beside a damaged vehicle of yours, on foot
   if (w.frames % 10 === 0) { const tg = app.gather.target; input.showRepair(w.coarse && !seated && tg?.kind === 'thing' && !!tg.repair); }
-  const rp = view?.me.repairing;
+  const rp = view?.me.repairing || view?.me.filling;
   screens.repairBar(rp ? Math.min(1, Math.max(0, (link.clock.now() - rp.startedAt) / Math.max(1, rp.doneAt - rp.startedAt))) : null);
   app.builder.update(dt, free && building);
   if (w.frames % 6 === 0) app.buildbar.update();
@@ -553,6 +576,7 @@ function gameState() {
     bases: v ? Object.values(v.bases || {}).map(b => ({ id: b.id, pieces: b.rows.length })) : [], things: v ? Object.values(v.fixtures || {}).map(f => ({ id: f.id, kind: f.kind, at: f.at, status: f.machine?.status ?? null })) : [],
     roads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'road').map(e => ({ id: e.id, surface: e.surface, w: e.w, length: e.length, ends: [[e.pts[0], e.pts[1]], [e.pts[e.pts.length - 3], e.pts[e.pts.length - 2]]] })) : [], pads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'pad').length : 0, roadStart: app.builder?.roads.start ?? null,
     vehicles: v ? Object.values(v.vehicles || {}).map(x => ({ id: x.id, kind: x.kind, name: x.name, at: x.at, yaw: x.yaw, health: x.health, wrecked: x.wrecked, fuel: x.fuel, modules: x.modules, paint: x.paint, driver: x.driver, recall: !!x.recall, cargo: v.containers[x.id]?.slots.filter(Boolean).length ?? 0 })) : [],
+    nodes: v?.world.nodes?.length ?? 0, nodesDrawn: app.nodes?.drawn ?? 0, found: v?.me.found ?? [], scanner: v?.me.scanner ?? null, filling: v?.me.filling ?? null, scanFilter: app.scanner?.filter ?? null, pulses: app.nodes?.pulses.map(p => ({ at: p.at, r: Math.round(p.r), radius: p.radius, from: p.from })) ?? [], provinceCard: app.scanner?.lastCard ?? null,
     level: v?.me.level ?? null, xp: v?.me.xp ?? null, points: v?.me.points ?? null, blueprints: v?.me.blueprints ?? null, blueprintsOpen: !!app.blueprints?.isOpen, blueprintSel: app.blueprints?.selected ?? null,
     seated: app.vehicles?.seated ?? null, driving: app.vehicles?.driver ?? false, credits: v?.me.credits ?? null, repairing: v?.me.repairing ?? null, vehicleScreen: app.vehicleScreen?.current ?? null,
     towns: v ? Object.fromEntries(Object.entries(v.towns || {}).map(([id, t]) => [id, { kind: t.kind, tier: t.tier, given: t.given, build: t.build ? { tier: t.build.tier, queue: t.build.queue, sites: Object.fromEntries(Object.entries(t.build.sites).map(([k, s]) => [k, s.stage])) } : null, ask: t.ask ? { needs: t.ask.needs, given: t.ask.given, met: t.ask.met } : null }])) : null,

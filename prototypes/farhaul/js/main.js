@@ -44,7 +44,7 @@ const store = createSaveStore();
 
 const app = {
   data, T, tune, windows, news, credits, mode: 'title', world: null, link: null, bag: null, gather: null,
-  toast: (text, kind = 'info', ms) => toasts.toast(text, kind, ms),
+  toast: (text, kind = 'info', ms) => toasts(text, kind, ms),
   hint: id => bindings.hint(keys, id, input?.device === 'pad' ? 'pad' : input?.device === 'touch' ? 'touch' : 'keys'),
 };
 const reporter = createReporter({
@@ -130,6 +130,7 @@ async function enter({ seed, treeEdits = null, start }) {
   piles = createPiles({ THREE: await import('three'), scene: world.scene, realm: world.realm, seed, tune, data, BK, wind: world.wind });
   world.extraColliders.push((x, z, r) => piles.colliders(x, z, r));
   drops = createDrops({ THREE: await import('three'), scene: world.scene, realm: world.realm, tune, BK, wind: world.wind, send: (t, f) => link.send(t, f), onFull: () => app.toast(reasonText('bagFull'), 'warn') });
+  app.drops = drops;
   app.gather = createGather({ world, piles, link, tune, data, onRefused: r => { if (r.reason !== 'tooSoon') app.toast(reasonText(r.reason), 'warn'); }, onTarget: d => screens.prompt(d) });
   app.bag = createBag(app);
   piles.update(me.at[0], me.at[2], ready.view.piles);
@@ -145,8 +146,10 @@ async function enter({ seed, treeEdits = null, start }) {
 }
 
 // ------------------------------------------------------------------ what the sim says
+const eventLog = [];   // the last 300 sim events (tests, bug reports)
 function onEvents(events, view) {
-  for (const e of events) {
+  eventLog.push(...events); if (eventLog.length > 300) eventLog.splice(0, eventLog.length - 300);
+  for (const e of events) try {
     if (e.type === 'picked' && e.player === 'p1') screens.gain(e.item, e.n);
     else if (e.type === 'returned' || e.type === 'woke') { app.world?.placeWalker(e.at); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
     else if (e.type === 'returnCancelled' && e.why !== 'died') app.toast(e.why === 'moved' ? 'Return home cancelled: you moved.' : e.why === 'hit' ? 'Return home cancelled: you were hit.' : 'Return home cancelled.', 'info');
@@ -154,7 +157,7 @@ function onEvents(events, view) {
     else if (e.type === 'refused' && e.command === 'returnHome') {
       app.toast(e.reason === 'cooldown' && e.readyAt ? `Return home is ready in ${fmt(Math.ceil((e.readyAt - app.link.clock.now()) / 1000))} s.` : reasonText(e.reason), 'warn');
     }
-  }
+  } catch (x) { console.error('farhaul event', e.type, x); }
   screens.updateHud(view);
   app.bag?.refresh();
 }
@@ -279,7 +282,8 @@ function gameState() {
     piles: piles?.shown.length ?? 0, settled: !!w?.settled, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
   };
 }
-window.gameEye = { state: gameState, app, saveNow, store };
+app.reporter = reporter;
+window.gameEye = { state: gameState, app, saveNow, store, events: eventLog, pilesShown: () => piles?.shown ?? [] };
 
 // ------------------------------------------------------------------ start
 if (params.get('continue') === '1' && await store.get()) app.continueWorld();

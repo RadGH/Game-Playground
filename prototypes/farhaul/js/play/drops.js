@@ -6,6 +6,7 @@
 //
 //   const drops = createDrops({ THREE, scene, realm, tune, BK, wind, send, onFull })
 //   drops.update(dt, walker, view)      every frame: draw, start flights, send pick-ups
+//   drops.hold(ids)                      goods dropped by hand: left alone until the settler has walked away from them
 //   drops.stats                          { drawn, flying }
 const LOOK = {
   log: { kind: 'driftwood', size: 1.2, tone: '#b08a62' },
@@ -29,6 +30,7 @@ export function createDrops({ THREE, scene, realm, tune, BK, wind = null, send, 
   const fly = new Map();               // drop id → { x, y, z, t }
   const sent = new Set();              // pick-ups waiting for the sim's answer
   const noFit = new Map();             // drop id → the bag it did not fit in (tried again when the bag changes)
+  const held = new Set();              // dropped by hand: not picked up again until you have walked away from it once
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), e = new THREE.Euler();
   const stats = { drawn: 0, flying: 0 };
   let t = 0;
@@ -37,6 +39,8 @@ export function createDrops({ THREE, scene, realm, tune, BK, wind = null, send, 
 
   return {
     stats,
+    /** Goods the player dropped by hand stay put until they walk away (no flying straight back into the bag). */
+    hold(ids) { for (const id of ids) held.add(id); },
     update(dt, W, view) {
       t += dt;
       for (const k of Object.values(meshes)) k.n = 0;
@@ -52,8 +56,9 @@ export function createDrops({ THREE, scene, realm, tune, BK, wind = null, send, 
         let x = d.at[0], y = gy + 0.05, z = d.at[2];
         const dist = Math.hypot(W.x - x, W.z - z);
         if (noFit.has(d.id) && noFit.get(d.id) !== bagKey) noFit.delete(d.id);
+        if (held.has(d.id) && dist > reach + 0.5) held.delete(d.id);
         const f = fly.get(d.id);
-        if (!f && dist <= reach && !noFit.has(d.id) && !sent.has(d.id) && !view.me.dead) fly.set(d.id, { x, y, z, t: 0 });
+        if (!f && dist <= reach && !noFit.has(d.id) && !held.has(d.id) && !sent.has(d.id) && !view.me.dead) fly.set(d.id, { x, y, z, t: 0 });
         if (f) {
           // fly toward the settler's middle, a little arc up, faster as it goes
           f.t += dt;
@@ -81,6 +86,7 @@ export function createDrops({ THREE, scene, realm, tune, BK, wind = null, send, 
       }
       for (const id of fly.keys()) if (!live.has(id)) fly.delete(id);
       for (const id of noFit.keys()) if (!live.has(id)) noFit.delete(id);
+      for (const id of held) if (!live.has(id)) held.delete(id);
       stats.drawn = 0; stats.flying = fly.size;
       for (const k of Object.values(meshes)) {
         k.mesh.count = k.n; stats.drawn += k.n;

@@ -171,7 +171,8 @@ export async function createWorld({ canvas, seed, treeEdits = null, quality: q =
     await hero.warm(renderer, camera, scene);
     hero.group.visible = true;
     // the ground near the settler first, then every material in view built once
-    for (let i = 0; i < 600 && !ground.settled; i++) { ctl.update(1 / 60, IDLE); draw(1 / 60); await new Promise(r => requestAnimationFrame(r)); }
+    // (at least 10 frames: before its first update the ground has nothing pending and calls itself settled)
+    for (let i = 0; i < 1800 && (i < 10 || !ground.settled || !trees.settled || !detail.settled); i++) { ctl.update(1 / 60, IDLE); draw(1 / 60); await new Promise(r => requestAnimationFrame(r)); }
     onStage('ground');
     await warm.all();
     settled = true;

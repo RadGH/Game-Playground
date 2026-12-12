@@ -30,6 +30,7 @@ import { flatDist, giveOrDrop } from './drops.js';
 import { nextId } from './world.js';
 import { kitBase, fixtureOf } from './build.js';
 import { tierOpen } from './towns.js';
+import { gate } from './levels.js';
 
 export const ROAD_SURFACES = ['dirt', 'gravel', 'paved'];
 export const MAX_CUT = 6;                // Realm Kit's EDIT_RULES.maxCut (the deepest cut / highest fill under a road)
@@ -167,6 +168,7 @@ export function layRoad(state, data, p, cmd, now, ground) {
   const S = surfaceOf(data, cmd.surface);
   if (!S) return { refused: 'badRoad', text: 'That is not a road surface.' };
   if (!tierOpen(state, S.unlock)) return { refused: 'tierLocked', tier: S.unlock };
+  const bp = gate(state, data, p, 'road', cmd.surface); if (bp) return bp;     // H11
   const pts = cleanPts(cmd.pts);
   if (!pts || !pts.every(Number.isFinite)) return { refused: 'badRoad', text: 'That road has no line.' };
   const rec = { surface: cmd.surface, w: S.width, pts };
@@ -203,6 +205,7 @@ export function upgradeRoad(state, data, p, cmd, now, ground) {
   const S = surfaceOf(data, cmd.surface), old = surfaceOf(data, e.surface);
   if (!S) return { refused: 'badRoad', text: 'That is not a road surface.' };
   if (!tierOpen(state, S.unlock)) return { refused: 'tierLocked', tier: S.unlock };
+  const bp = gate(state, data, p, 'road', cmd.surface); if (bp) return bp;     // H11
   if (S.rank <= old.rank) return { refused: 'notBetter', text: `This road is already ${old.short.toLowerCase()}${S.rank < old.rank ? ', better than that' : ''}.` };
   const rec = { surface: cmd.surface, w: S.width, pts: e.pts };
   const r = checkRoad({ ...state, fixtures: state.fixtures }, data, rec, groundOf(ground, rec, cmd.probe), { upgrade: true, player: p });

@@ -20,6 +20,7 @@ import { count } from '../sim/bag.js';
 import { displayName } from '../sim/items.js';
 import { reasonText } from '../sim/text.js';
 import { viewOpen, tierLockText } from '../sim/towns.js';
+import { gateText } from '../sim/levels.js';
 import { createRoadTool } from './roads.js';
 
 const REACH = 34;              // the crosshair's reach from the camera (the sim's build.reach is from the settler)
@@ -51,6 +52,8 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
   const fresh = createBase({ at: [0, 0, 0], yaw: 0, pieces: P, ground });   // the ghost of a new base's first foundation
   const sel = { group: 'foundation', item: 'foundation-low', turn: 0, mat: 'timber' };
   const lockOf = t => (viewOpen(link.view, t) ? '' : tierLockText(data, t));
+  // H11: the tier or the blueprint a thing waits for, in words ('' = open) — the sim's own gate on the page's view
+  const gateOf = (kind, id) => (link.view ? gateText(link.view, data, kind, id) : '');
   let aim = null;                   // { kind: 'piece' | 'thing', ok, reason, cost, … } — what Use would do now
   const coarse = world.coarse;
   const roads = createRoadTool({ THREE, world, link, data, tune, toast });
@@ -211,7 +214,7 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
       } else alts.push([row[0], row[1], row[2] + 1, row[3], row[4], row[5]]);
       for (const a of alts) { const r2 = kit.check(a, { have }); if (r2.ok || r2.reason !== 'Something is already built here') { row = a; res = r2; break; } }
     }
-    let reason = lockOf(data.recipes.materials?.[sel.mat] ?? 1) || (res.ok ? '' : res.reason);
+    let reason = lockOf(data.recipes.materials?.[sel.mat] ?? 1) || gateOf('material', sel.mat) || gateOf('piece', sel.item) || (res.ok ? '' : res.reason);
     const pl = kit.place(row), w = kit.toWorld(pl.x, pl.y, pl.z);
     if (!reason) reason = natureBlocks(kit, row) || '';
     if (!reason && tooFar(w[0], w[2])) reason = reasonText('tooFar');
@@ -225,7 +228,7 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
     const face = Math.atan2(-(W.x - p.x), -(W.z - p.z));        // its front (−z) toward you
     const yaw = snapYaw(face + sel.turn * Math.PI / 2);
     const at = [p.x, hit.piece ? p.y : R.groundAt(p.x, p.z), p.z];
-    let reason = lockOf(def.unlock);
+    let reason = lockOf(def.unlock) || gateOf('fixture', kind);
     if (R.waterAt(p.x, p.z) !== null && !hit.piece) reason = reasonText('onWater');
     if (!reason && def.pad && hit.piece) reason = reasonText('notOnGround');
     if (!reason && !hit.piece && !def.pad) for (let a = 0; a < 6; a++) { const gx = p.x + Math.cos(a * 1.047) * def.radius, gz = p.z + Math.sin(a * 1.047) * def.radius; if (Math.abs(R.groundAt(gx, gz) - at[1]) > 0.8) { reason = reasonText('tooSteep'); break; } }
@@ -334,7 +337,7 @@ export async function createBuilder({ THREE, world, link, data, tune, toast, sta
     sync, update, place, remove, step, pick, thingAt, patchAt, rayHit,
     turn() { if (onRoads()) { roads.cancel(); return; } sel.turn = (sel.turn + 1) % 4; },
     setMaterial(m) { if (MATERIALS.includes(m)) sel.mat = m; },
-    lockOf,
+    lockOf, gateOf,
     roads,
     get aim() { return aim; }, get active() { return active; }, get selection() { return { ...sel }; },
     get bases() { return bases; }, get fixtures() { return fixtures; }, look,

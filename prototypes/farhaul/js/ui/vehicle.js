@@ -23,6 +23,7 @@ import { modelSpec } from '../../../../vehiclekit/js/spec.js';
 import { PAINTS } from '../../../../vehiclekit/js/kit.js';
 import { realmRoads } from '../../../../drivekit/js/realm-ground.js';
 import { itemIcon } from './icons.js';
+import { gateText } from '../sim/levels.js';
 
 const ROMAN = ['I', 'II', 'III'];
 const DRAG_PX = 8;
@@ -106,11 +107,12 @@ export function createVehicleScreen(app) {
       const phys = moduleReport(applyModules(P, others), spec, id, t).lines.filter(l => l.key !== 'topSpeed' && l.key !== 'armour');
       const lines = [...game, ...phys].map(l => `<li>${esc(l.text)}</li>`).join('');
       const locked = !debug && tierNow < M.unlock[t - 1];
+      const bpLock = locked ? '' : gateText(view(), data, 'module', t);      // H11: Modules I / II / III blueprints
       const cost = M.costs[t - 1], cargo = view().containers[v.id]?.slots || [];
       const short = Object.entries(cost).filter(([g, n]) => count(me().bag, g) + count(cargo, g) < n);
       const fitted = have && have.tier === t;
       const noSlot = !have && used >= K.modules;
-      const why = fitted ? '' : locked ? lockText(M.unlock[t - 1]) : noSlot ? 'No free module slot: remove one first.' : short.length ? `Missing ${short.map(([g, n]) => { const h = count(me().bag, g) + count(cargo, g); return `${fmt(n - h)} ${esc(displayName(data, g, n - h))}`; }).join(', ')}` : !beside(v) ? 'Stand beside it.' : '';
+      const why = fitted ? '' : locked ? lockText(M.unlock[t - 1]) : bpLock ? esc(bpLock) : noSlot ? 'No free module slot: remove one first.' : short.length ? `Missing ${short.map(([g, n]) => { const h = count(me().bag, g) + count(cargo, g); return `${fmt(n - h)} ${esc(displayName(data, g, n - h))}`; }).join(', ')}` : !beside(v) ? 'Stand beside it.' : '';
       return `<div class="fa-v-mod ${have ? 'on' : ''}">
         <div class="fa-v-mod-h"><b>${esc(M.name)}</b>${have ? `<span class="fa-v-tag">Fitted: ${ROMAN[have.tier - 1]}</span>` : ''}<span class="fa-dim">${esc(M.short)}</span></div>
         ${top > 1 ? `<div class="fa-v-tiers" role="group" aria-label="${esc(M.name)} tier">${Array.from({ length: top }, (_, k) => `<button type="button" class="fa-v-tier ${k + 1 === t ? 'on' : ''}" data-tier="${id}:${k + 1}" aria-pressed="${k + 1 === t}">${ROMAN[k]}</button>`).join('')}</div>` : ''}

@@ -59,7 +59,7 @@ export function busyWorld() {
   run.do('repairStart', { vehicle: jeep });
   run.do('returnHome');                                                 // and one in progress again
   const p = run.state.players.p1;
-  p.chips.push('backpack_frame'); p.level = 4; p.xp = 350; p.points = 3; p.blueprints.push('bicycle'); p.pins.push({ at: [100, 0, 100], shape: 'star', color: 2, label: 'Iron' });
+  p.chips.push('backpack_frame'); p.level = 4; p.xp = 350; p.points = 3; p.blueprints.push('bicycle'); p.best = { pieces: 9, things: 3, road: 2 }; p.respecDay = 2; p.pins.push({ at: [100, 0, 100], shape: 'star', color: 2, label: 'Iron' });
   p.weapons.ranged = 'bolt_driver'; p.outfit = 'ranger_rig';
   run.state.players.p2.dead = true; run.state.players.p2.respawnAt = run.now + 5000;
   return run;

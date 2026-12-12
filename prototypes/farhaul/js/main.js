@@ -30,6 +30,7 @@ import { editList, editsJSON } from './sim/roads.js';
 import { kindOf, repairCost } from './sim/vehicles.js';
 import { createVehicleScreen } from './ui/vehicle.js';
 import { createTownUI } from './ui/towns.js';
+import { createBlueprints } from './ui/blueprints.js';
 import { TOWN_LOOK } from './brief.js';
 import { listFor, servicesOpen, serviceDef, townDef } from './sim/towns.js';
 
@@ -39,10 +40,10 @@ applyTheme({ bg: '#10161a', shade: 'rgba(8, 12, 15, .6)', panel: '#18232a', pane
 
 // ------------------------------------------------------------------ data, tuning (live: the panel changes play at once)
 const getJson = u => fetch(u).then(r => r.json());
-const [items, T, recipes, towns, pieces, vehicles, presets] = await Promise.all([getJson(url('../data/items.json')), loadTuning(url('../data/tuning.json'), { game: 'farhaul' }),
+const [items, T, recipes, towns, pieces, vehicles, presets, levels] = await Promise.all([getJson(url('../data/items.json')), loadTuning(url('../data/tuning.json'), { game: 'farhaul' }),
   getJson(url('../data/recipes.json')), getJson(url('../data/towns.json')), getJson(url('../../../buildkit/data/pieces.json')),
-  getJson(url('../data/vehicles.json')), getJson(url('../../../drivekit/data/vehicles.json'))]);
-const data = { items, tuning: T, recipes, towns, pieces, vehicles, presets };
+  getJson(url('../data/vehicles.json')), getJson(url('../../../drivekit/data/vehicles.json')), getJson(url('../data/levels.json'))]);
+const data = { items, tuning: T, recipes, towns, pieces, vehicles, presets, levels };
 const tune = k => { const v = T[k]; if (typeof v !== 'number') throw new Error(`Farhaul tuning: no number for "${k}"`); return v; };
 
 // ------------------------------------------------------------------ shared kit pieces
@@ -177,6 +178,7 @@ async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
   app.towns = createTowns({ world, data, places });
   app.board = app.towns.statics.find(s => s.town === 'landing') || null;
   app.townUI = createTownUI(app);
+  app.blueprints = createBlueprints(app);           // H11: the blueprint tree
   // H8: the Landing's garage pad (bought vehicles wait on it; the world's own, from the realm: js/landing.js garageSpot)
   const gs = ready.view.world.garage || world.garage();
   const garage = { id: 'garage', kind: 'vehicle_pad', static: true, at: gs.at, yaw: gs.yaw };
@@ -293,6 +295,7 @@ function onEvents(events, view) {
     else if (e.type === 'vehicleRepaired' && e.player === 'p1') app.toast(`Repaired: ${fmt(Math.ceil(e.health))} / ${fmt(kindOf(data, view.vehicles?.[e.vehicle]?.kind)?.health || 0)}.`, 'info');
     else if (e.type === 'repairStopped' && e.player === 'p1' && e.why === 'goods') app.toast(`Repair needs ${fmt(e.need)} ${displayName(data, e.item, e.need)} (you have ${fmt(e.have)}).`, 'warn');
     else if (/^(serviceOpened|tierDone|townBuilding|siteDone|askMet|askNew|delivered)$/.test(e.type)) app.townUI?.onEvent(e, events);
+    else if (/^(levelUp|xpBackPay|respecced)$/.test(e.type)) app.blueprints?.onEvent(e, events);
     else if (e.type === 'died') app.toast(e.sack ? 'Knocked out. Your goods are in a sack where you fell.' : 'Knocked out. You keep everything.', 'warn', 4000);
     else if (e.type === 'refused' && e.command === 'returnHome') {
       app.toast(e.reason === 'cooldown' && e.readyAt ? `Return home is ready in ${fmt(Math.ceil((e.readyAt - app.link.clock.now()) / 1000))} s.` : reasonText(e.reason), 'warn');
@@ -302,6 +305,7 @@ function onEvents(events, view) {
   app.bag?.refresh();
   if (app.builder) { app.builder.sync(view); app.fx.signs(Object.values(view.fixtures || {})); app.stations.refresh(); }
   if (app.towns) { app.towns.sync(view); app.townUI.refresh(); }
+  app.blueprints?.refresh();
   if (view.editsChanged && app.world) app.world.syncEdits(editList(view));     // H5: roads and pads into the ground
   if (app.world && (app.vehicles || Object.keys(view.vehicles || {}).length)) ensureVehicles(view).catch(e => console.error('farhaul vehicles', e));
   app.vehicleScreen?.refresh();
@@ -313,6 +317,7 @@ function onAction(id) {
   if (id === 'map') { if (app.mode === 'play') toggleMap(); return; }
   if (app.mode !== 'play') return;
   if (id === 'menu') { app.openMenu(); return; }
+  if (id === 'blueprints') { if (app.blueprints?.isOpen) windows.back(); else if (windows.count() === 0 && !mapOpen) app.blueprints?.open(); return; }
   const building = app.link.view?.me.held === 'builder';
   if (id === 'use') { if (building) app.builder.place(); else app.gather.use(); return; }
   if (id === 'buildRemove') { if (building) app.builder.remove(); return; }
@@ -446,6 +451,7 @@ app.openMenu = () => {
       body.innerHTML = `<div class="fa-menu-list">
         ${playing ? `<button type="button" class="uk-btn uk-primary" data-m="resume" data-primary>Back to the game</button>
         ${app.vehicles?.seated ? '<button type="button" class="uk-btn" data-m="vehicle">Vehicle: cargo, modules, repair</button>' : ''}
+        <button type="button" class="uk-btn" data-m="blueprints">Blueprints <span class="fa-dim">level ${fmt(me?.level || 1)}${me?.points ? ` · ${fmt(me.points)} ${me.points === 1 ? 'point' : 'points'} to spend` : ''}</span>${app.hint('blueprints') ? `<kbd>${esc(app.hint('blueprints'))}</kbd>` : ''}</button>
         <button type="button" class="uk-btn" data-m="home">Return home${app.vehicles?.seated ? ' (you step out)' : ''} <span class="fa-dim">${esc(cool)}</span>${app.hint('home') ? `<kbd>${esc(app.hint('home'))}</kbd>` : ''}</button>
         <button type="button" class="uk-btn" data-m="save">Save now</button>
         <button type="button" class="uk-btn" data-m="export">Export save</button>
@@ -457,6 +463,7 @@ app.openMenu = () => {
         <a class="uk-btn uk-ghost" href="../../">Back to the Playground</a></div>`;
       const acts = {
         resume: () => windows.back(),
+        blueprints: () => { windows.back(); app.blueprints.open(); },
         home: () => { windows.back(); returnHome(); },
         vehicle: () => { windows.back(); app.vehicleScreen.open(app.vehicles.seated); },
         save: async () => { const ok = await saveNow(); app.toast(ok ? 'Saved.' : 'Could not save on this device. Use Export to keep a copy.', ok ? 'info' : 'warn'); },
@@ -546,6 +553,7 @@ function gameState() {
     bases: v ? Object.values(v.bases || {}).map(b => ({ id: b.id, pieces: b.rows.length })) : [], things: v ? Object.values(v.fixtures || {}).map(f => ({ id: f.id, kind: f.kind, at: f.at, status: f.machine?.status ?? null })) : [],
     roads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'road').map(e => ({ id: e.id, surface: e.surface, w: e.w, length: e.length, ends: [[e.pts[0], e.pts[1]], [e.pts[e.pts.length - 3], e.pts[e.pts.length - 2]]] })) : [], pads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'pad').length : 0, roadStart: app.builder?.roads.start ?? null,
     vehicles: v ? Object.values(v.vehicles || {}).map(x => ({ id: x.id, kind: x.kind, name: x.name, at: x.at, yaw: x.yaw, health: x.health, wrecked: x.wrecked, fuel: x.fuel, modules: x.modules, paint: x.paint, driver: x.driver, recall: !!x.recall, cargo: v.containers[x.id]?.slots.filter(Boolean).length ?? 0 })) : [],
+    level: v?.me.level ?? null, xp: v?.me.xp ?? null, points: v?.me.points ?? null, blueprints: v?.me.blueprints ?? null, blueprintsOpen: !!app.blueprints?.isOpen, blueprintSel: app.blueprints?.selected ?? null,
     seated: app.vehicles?.seated ?? null, driving: app.vehicles?.driver ?? false, credits: v?.me.credits ?? null, repairing: v?.me.repairing ?? null, vehicleScreen: app.vehicleScreen?.current ?? null,
     towns: v ? Object.fromEntries(Object.entries(v.towns || {}).map(([id, t]) => [id, { kind: t.kind, tier: t.tier, given: t.given, build: t.build ? { tier: t.build.tier, queue: t.build.queue, sites: Object.fromEntries(Object.entries(t.build.sites).map(([k, s]) => [k, s.stage])) } : null, ask: t.ask ? { needs: t.ask.needs, given: t.ask.given, met: t.ask.met } : null }])) : null,
     town: app.townUI?.current ?? null, places: v?.world.places ? Object.fromEntries(Object.entries(v.world.places).map(([id, p]) => [id, { kind: p.kind, board: p.board, services: p.services, name: app.towns?.name(id) }])) : null,

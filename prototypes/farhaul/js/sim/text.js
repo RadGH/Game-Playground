@@ -96,6 +96,14 @@ export const REASON_TEXT = {
   notSold: 'Not sold here.',
   notBought: 'Not bought here.',
   noStock: 'Sold out for today. Stock comes back tomorrow.',
+  needBlueprint: 'You need that blueprint first: learn it in Blueprints.',
+  badBlueprint: 'There is no such blueprint.',
+  knownAlready: 'You already know that blueprint.',
+  blueprintLater: 'That blueprint comes in a later update.',
+  needsFirst: 'Learn the blueprints before it first.',
+  noPoints: 'Not enough blueprint points: they come with levels.',
+  noRespecHere: 'Blueprints are changed at the survey office.',
+  nothingToRespec: 'You have no blueprints to give back.',
 };
 
 export const reasonText = reason => REASON_TEXT[reason] || REASON_TEXT.unknownCommand;

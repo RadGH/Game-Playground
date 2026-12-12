@@ -9,7 +9,7 @@ const presets = JSON.parse(readFileSync(new URL('../../../drivekit/data/vehicles
 
 /** Fresh copies of the data files (items, tuning, recipes, towns, vehicles), the Build Kit's pieces and Drive Kit's presets (tests may turn knobs on their copy). */
 export function loadData() {
-  return { items: read('items.json'), tuning: read('tuning.json'), recipes: read('recipes.json'), towns: read('towns.json'), vehicles: read('vehicles.json'), pieces: structuredClone(pieces), presets: structuredClone(presets) };
+  return { items: read('items.json'), tuning: read('tuning.json'), recipes: read('recipes.json'), towns: read('towns.json'), vehicles: read('vehicles.json'), levels: read('levels.json'), pieces: structuredClone(pieces), presets: structuredClone(presets) };
 }
 
 /** The data with some tuning values changed: knob(data, { 'tree.hpPerLog': 5 }). */

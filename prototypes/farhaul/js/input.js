@@ -29,7 +29,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
   const isTyping = e => /INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '');
   const actionsFor = code => Object.entries(keys()).filter(([, b]) => b.keys.includes(code)).map(([id]) => id);
   const padActions = btn => Object.entries(keys()).filter(([, b]) => b.pad.includes(btn)).map(([id]) => id);
-  const ONE_SHOT = new Set(['use', 'bag', 'map', 'menu', 'home', 'belt1', 'belt2', 'belt3', 'belt4', 'belt5', 'beltPrev', 'beltNext', 'buildRemove', 'buildTurn', 'buildPrev', 'buildNext']);
+  const ONE_SHOT = new Set(['use', 'bag', 'map', 'blueprints', 'menu', 'home', 'belt1', 'belt2', 'belt3', 'belt4', 'belt5', 'beltPrev', 'beltNext', 'buildRemove', 'buildTurn', 'buildPrev', 'buildNext']);
 
   addEventListener('keydown', e => {
     if (isTyping(e)) return;
@@ -38,7 +38,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
     if (!down.has(e.code)) {
       for (const id of ids) {
         // the bag and the menu keys also close what they opened; everything else waits while a window is up
-        if (busy() && !['bag', 'map'].includes(id)) continue;
+        if (busy() && !['bag', 'map', 'blueprints'].includes(id)) continue;
         if (driving() && !DRIVE_OK.has(id)) continue;
         if (id === 'jump') jumpQ = true;
         if (ONE_SHOT.has(id)) onAction(id);
@@ -102,7 +102,7 @@ export function createInput({ dom, touchHost, keys, onAction = () => {}, busy = 
       }
       if (!b.pressed || was) return;
       for (const id of padActions(i)) {
-        if (busy() && id !== 'bag') continue;
+        if (busy() && id !== 'bag' && id !== 'blueprints') continue;
         if (driving() && !DRIVE_PAD.has(id)) continue;
         if (id === 'jump') jumpQ = true;
         if (ONE_SHOT.has(id)) onAction(id);

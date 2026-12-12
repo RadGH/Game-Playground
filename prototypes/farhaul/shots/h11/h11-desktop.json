@@ -1,0 +1,182 @@
+{
+ "results": [
+  {
+   "name": "a normal world from here: level 1, no points, the Landing at tier 3",
+   "ok": true,
+   "detail": "[1,0,3]"
+  },
+  {
+   "name": "the HUD shows the level chip",
+   "ok": true,
+   "detail": "Lv 1"
+  },
+  {
+   "name": "placing a vehicle pad needs the Bicycle blueprint (refused, named)",
+   "ok": true,
+   "detail": "{\"type\":\"refused\",\"command\":\"place\",\"reason\":\"needBlueprint\",\"blueprint\":\"bicycle\"}"
+  },
+  {
+   "name": "50 iron bars (and 10 planks to the weekly ask) handed in: +1 XP a credit of worth, level 3, 2 points (two level-ups)",
+   "ok": true,
+   "detail": "{\"before\":0,\"xp\":462,\"level\":3,\"points\":2,\"ups\":[2,3],\"xpEvents\":[{\"type\":\"xp\",\"player\":\"p1\",\"n\":462,\"why\":\"deliver\",\"xp\":462,\"level\":3}],\"delivered\":{\"type\":\"delivered\",\"player\":\"p1\",\"town\":\"landing\",\"from\":\"bag\",\"list\":{\"iron_bar\":50},\"ask\":{\"plank\":10}},\"worth\":462}"
+  },
+  {
+   "name": "the level-up banner says the level and the points",
+   "ok": true,
+   "detail": "Level 3 | +2 points to spend · B Blueprints"
+  },
+  {
+   "name": "the chip shows level 3 and 2 points to spend",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Blueprints opens (B): six branches",
+   "ok": true,
+   "detail": "6 tabs"
+  },
+  {
+   "name": "the Build branch: tier rows, cards, lines between them; the head says level, XP and points",
+   "ok": true,
+   "detail": "{\"rows\":4,\"cards\":6,\"links\":4,\"head\":\"Level 3\\n82 / 520 XP to level 4\\n2\\npoints to spend\\n2 earned · 0 spent\"}"
+  },
+  {
+   "name": "Vehicles: Bicycle ready, Motorbike after it, Truck opens at tier 4",
+   "ok": true,
+   "detail": "[[\"bicycle\",\"ready\",\"Ready: 1 point\"],[\"motorbike\",\"needs\",\"After Bicycle and vehicle pad\"],[\"mod1\",\"needs\",\"After Bicycle and vehicle pad\"],[\"jeep\",\"needs\",\"After Motorbike\"],[\"mod2\",\"needs\",\"After Modules I\"],[\"truck\",\"tier\",\"Opens at tier 4\"],[\"mod3\",\"tier\",\"Opens at tier 4\"]]"
+  },
+  {
+   "name": "the Bicycle card's detail: what it opens in numbers, the cost, Learn",
+   "ok": true,
+   "detail": "Bicycle and vehicle pad |  | Vehicles · tier 1 (Landing) · 1 point |  | You can learn it now: 1 point of your 2 points. |  | WHAT IT OPENS | Vehicle Pad: builds vehicles from parts in your bag and the storage within 12 m (30 s). Recalled vehicles come here | Costs 30 Stone + 10 Planks | Build a bicycle at your vehicl"
+  },
+  {
+   "name": "Learn: Bicycle learned, 1 point left",
+   "ok": true,
+   "detail": "[[\"bicycle\"],1]"
+  },
+  {
+   "name": "the vehicle pad is no longer refused for its blueprint",
+   "ok": true,
+   "detail": "{\"type\":\"refused\",\"command\":\"place\",\"reason\":\"noGround\"}"
+  },
+  {
+   "name": "the menu navigation walks the cards and presses one (keys, same as the controller)",
+   "ok": true,
+   "detail": "{\"before\":\"bicycle\",\"ring\":[\"mod1\",\"motorbike\"],\"after\":\"motorbike\",\"trail\":[\"×\",\"survey\",\"mod1\"]}"
+  },
+  {
+   "name": "coming-update blueprints are shown and say so",
+   "ok": true,
+   "detail": "Miner Mk1 | 2 points | Coming update"
+  },
+  {
+   "name": "the survey office's Blueprints tab: what you learned, give back 2 points free today",
+   "ok": true,
+   "detail": "The Landing — Survey office | Maps, surveys, and changing your blueprint choices. | × |  | You have 450 credits |  | 10 % off in town |  | Level 3 · 0 points to spend · 2 spent on 2 blueprints |  | Bicycle and vehicle pad 1 point | Modules I 1 point |  | Give every blueprint back and pick again: all 2 points return. What you built stays standing and keeps working. Free once a game day: today’s is still free. |  | Give back 2 p"
+  },
+  {
+   "name": "given back: no blueprints, 2 points to spend again, credits untouched",
+   "ok": true,
+   "detail": "[[],2,450]"
+  },
+  {
+   "name": "the tree opens after the change",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a second change the same day costs 50 credits",
+   "ok": true,
+   "detail": "The Landing — Survey office | Maps, surveys, and changing your blueprint choices. | × |  | You have 450 credits |  | 10 % off in town |  | Level 3 · 1 point to spend · 1 spent on 1 blueprint |  | Bicycle and vehicle pad 1 point |  | Give every blueprint back and pick again: all 1 points return. What you built stays standing and keeps working. Today’s free change is used: 50 credits, or free again in 40 min. |  | Give back 1 "
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "handIn": {
+   "before": 0,
+   "xp": 462,
+   "level": 3,
+   "points": 2,
+   "ups": [
+    2,
+    3
+   ],
+   "xpEvents": [
+    {
+     "type": "xp",
+     "player": "p1",
+     "n": 462,
+     "why": "deliver",
+     "xp": 462,
+     "level": 3
+    }
+   ],
+   "delivered": {
+    "type": "delivered",
+    "player": "p1",
+    "town": "landing",
+    "from": "bag",
+    "list": {
+     "iron_bar": 50
+    },
+    "ask": {
+     "plank": 10
+    }
+   },
+   "worth": 462
+  },
+  "vehicleCards": [
+   [
+    "bicycle",
+    "ready",
+    "Ready: 1 point"
+   ],
+   [
+    "motorbike",
+    "needs",
+    "After Bicycle and vehicle pad"
+   ],
+   [
+    "mod1",
+    "needs",
+    "After Bicycle and vehicle pad"
+   ],
+   [
+    "jeep",
+    "needs",
+    "After Motorbike"
+   ],
+   [
+    "mod2",
+    "needs",
+    "After Modules I"
+   ],
+   [
+    "truck",
+    "tier",
+    "Opens at tier 4"
+   ],
+   [
+    "mod3",
+    "tier",
+    "Opens at tier 4"
+   ]
+  ],
+  "navTrail": [
+   "×",
+   "survey",
+   "mod1"
+  ]
+ }
+}

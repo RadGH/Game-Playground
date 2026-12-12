@@ -72,7 +72,7 @@ export function listMinutes(data, kind, tier, { townMetres = null, have: haveAt 
   const P = data.towns.pacing, have = haveAt ?? tier - 1;
   const rec = recipesAt(data, have), hand = handRates(data, have);
   const raw = {}, machineSec = {}, goods = {};
-  let benchSec = 0, buyCredits = 0;
+  let benchSec = 0, buyCredits = 0, benchBatches = 0, machineWorth = 0;   // (H11: the levels pacing counts these)
   // break a good down into raw goods (the recipe that makes the most of it per input batch; machines before the bench)
   const make = (g, n, top = false) => {
     if (n <= 0) return;
@@ -81,7 +81,7 @@ export function listMinutes(data, kind, tier, { townMetres = null, have: haveAt 
     const r = rec.filter(x => x.out[g]).sort((a, b) => (a.bench ? 1 : 0) - (b.bench ? 1 : 0) || b.out[g] - a.out[g])[0];
     if (!r) { raw[g] = (raw[g] || 0) + n; if (top) goods[g] = { n, how: hand[g] ? 'by hand' : 'no way yet' }; return; }
     const batches = Math.ceil(n / r.out[g]);
-    if (r.bench) benchSec += batches * r.seconds; else machineSec[r.id] = (machineSec[r.id] || 0) + batches * r.seconds;
+    if (r.bench) { benchSec += batches * r.seconds; benchBatches += batches; } else { machineSec[r.id] = (machineSec[r.id] || 0) + batches * r.seconds; machineWorth += batches * Object.entries(r.out).reduce((s, [o, k]) => s + (data.towns.prices[o] || 0) * k, 0); }
     if (top) goods[g] = { n, how: r.bench ? 'workbench' : r.id };
     for (const [i, k] of Object.entries(r.in)) make(i, batches * k);
     for (const [i, k] of Object.entries(r.fuel || {})) make(i, Math.ceil(batches * k));
@@ -111,5 +111,5 @@ export function listMinutes(data, kind, tier, { townMetres = null, have: haveAt 
   const far = farUnits ? Math.max(1, Math.ceil(farUnits / (car.slots * 20))) * 2 * P.farMetres / car.speed / 60 : 0;
   let T = activeFor(0);
   for (let k = 0; k < 30; k++) T = Math.max(activeFor(T), machineMin) + haul + far;
-  return { tier, kind, have, minutes: T, active: activeFor(T), machine: machineMin, haul, far, credits: buyCredits, creditMinutes: creditMin, raw, goods, carrier: car.name, need };
+  return { tier, kind, have, minutes: T, active: activeFor(T), machine: machineMin, haul, far, credits: buyCredits, creditMinutes: creditMin, raw, goods, carrier: car.name, need, benchBatches, machineWorth };
 }

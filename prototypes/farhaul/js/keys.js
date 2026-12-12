@@ -24,6 +24,7 @@ export const KEYS = [
   { group: 'Building', id: 'buildNext', name: 'Next piece', keys: ['KeyC'], pad: [15] },
   { group: 'Screens', id: 'bag', name: 'Bag', keys: ['KeyI', 'Tab'], pad: [3] },
   { group: 'Screens', id: 'map', name: 'Map', keys: ['KeyM'], pad: [12] },
+  { group: 'Screens', id: 'blueprints', name: 'Blueprints (levels)', keys: ['KeyB'], pad: [10] },
   { group: 'Screens', id: 'home', name: 'Return home', keys: ['KeyH'], pad: [8] },
   { group: 'Screens', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];

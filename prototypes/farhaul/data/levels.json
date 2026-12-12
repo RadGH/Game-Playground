@@ -1,0 +1,74 @@
+{
+  "_doc": "Farhaul levels and blueprints (docs/haulroad.md §12.5; H11). The level curve and respec numbers are tuning (data/tuning.json level.* and respec.*). xp = where experience comes from (each source's number is XP per its unit; `later` = the update that brings the thing that earns it: no reader yet, so nothing pays it). Building XP pays only past the most you ever had standing (your high-water mark), so taking something down and putting it back earns nothing. branches = the blueprint tree: six branches, each a list of blueprints. A blueprint: id, name, tier (the Landing's tier that opens it), cost (points; 0 = free: known once its tier is open — `start` ones from the first minute), needs (blueprints to learn first), opens = what it lets you make: [kind, id] with kind material (a Build Kit material), piece (a Build Kit piece in any material), fixture (a placed thing, data/recipes.json), recipe (a workbench recipe), road (a road surface), vehicle (building one at a vehicle pad; buying one at a town never needs a blueprint), module (the modules' tier, '1'-'3'); `later` = it belongs to a coming update (shown, not learnable yet: nothing in the game reads it). The tier of a blueprint must match the tier in the data of everything it opens (a test checks). Tree cost 34 against 35 points by level 30 (design: a solo player learns everything, one point spare). pacing = the levels pacing model's assumptions (tests/levels-pacing.mjs).",
+
+  "xp": {
+    "gather":    { "xp": 2,   "label": "Chopping and mining by hand", "unit": "each log, stone or ore" },
+    "deliver":   { "xp": 1,   "label": "Goods handed in to a town's list or weekly ask", "unit": "each credit the goods are worth" },
+    "craft":     { "xp": 3,   "label": "Making something at a workbench", "unit": "each one made" },
+    "machine":   { "xp": 0.4, "label": "Goods your machines make", "unit": "each credit the goods are worth" },
+    "piece":     { "xp": 4,   "label": "Base pieces built", "unit": "each piece past the most you had standing" },
+    "thing":     { "xp": 15,  "label": "Placed things (workbench, crate, machines, pads)", "unit": "each one past the most you had standing" },
+    "road":      { "xp": 3,   "label": "Roads laid", "unit": "each 10 m past the most you had (x2 gravel, x3 paved)" },
+    "vehicle":   { "xp": { "bicycle": 100, "motorbike": 300, "jeep": 800, "truck": 2000 }, "label": "A vehicle built at your pad", "unit": "each" },
+    "tierUp":    { "xp": { "landing": { "2": 500, "3": 3000, "4": 10000, "5": 20000 }, "village": { "2": 400, "3": 1500 }, "outpost": { "2": 800, "3": 2500 } }, "label": "A town reaches its next tier", "unit": "everyone in the world" },
+    "nodeFound": { "xp": 10,  "label": "A new node found with the scanner", "unit": "each", "later": "the scanner (H12)" },
+    "placeSeen": { "xp": 25,  "label": "A new place visited", "unit": "each", "later": "the map (H13)" },
+    "creature":  { "xp": { "tallback": 15, "tusker": 60, "burrower": 120, "glasswing": 80, "strider": 150, "eliteStrider": 400, "crystalTitan": 3000 }, "label": "Creatures", "unit": "each", "later": "hunting (H17)" }
+  },
+
+  "branches": [
+    { "id": "build", "name": "Build", "about": "Base pieces and storage.", "nodes": [
+      { "id": "timber", "name": "Timber pieces", "tier": 1, "cost": 0, "start": true, "opens": [["material", "timber"]] },
+      { "id": "camp", "name": "Workbench, crate and bed", "tier": 1, "cost": 0, "start": true, "opens": [["fixture", "workbench"], ["fixture", "crate"], ["fixture", "bed"]] },
+      { "id": "wide", "name": "Wide door and ramp", "tier": 2, "cost": 1, "needs": ["timber"], "opens": [["piece", "wall-wide"], ["piece", "ramp"]] },
+      { "id": "stone", "name": "Stone pieces", "tier": 3, "cost": 1, "needs": ["timber"], "opens": [["material", "stone"]] },
+      { "id": "storage", "name": "Locker and silo", "tier": 3, "cost": 1, "needs": ["camp"], "opens": [], "later": "Bigger storage: a locker (30 slots) and a silo for one good (2,000 of it). Comes with the miners (H14)." },
+      { "id": "alloy", "name": "Alloy pieces", "tier": 4, "cost": 2, "needs": ["stone"], "opens": [["material", "alloy"]] }
+    ] },
+    { "id": "industry", "name": "Industry", "about": "Machines that turn goods into better goods.", "nodes": [
+      { "id": "yard", "name": "Sawmill, charcoal kiln and smelter", "tier": 2, "cost": 0, "needs": ["camp"], "opens": [["fixture", "sawmill"], ["fixture", "kiln"], ["fixture", "smelter"]] },
+      { "id": "stoneworks", "name": "Stone works", "tier": 2, "cost": 1, "needs": ["yard"], "opens": [["fixture", "stone_works"]] },
+      { "id": "treefarm", "name": "Tree farm Mk1", "tier": 2, "cost": 1, "needs": ["yard"], "opens": [], "later": "Grows logs on its own: 6 a minute. Comes with the miners (H14)." },
+      { "id": "crusher", "name": "Crusher, mixer and water pump", "tier": 3, "cost": 1, "needs": ["stoneworks"], "opens": [], "later": "Stone into gravel, gravel and water into concrete. Comes with the miners (H14)." },
+      { "id": "miner1", "name": "Miner Mk1", "tier": 3, "cost": 2, "needs": ["yard"], "opens": [], "later": "Mines an ore node on its own, burning fuel: 20 a minute. Comes with the scanner's nodes (H14)." },
+      { "id": "furnace", "name": "Steel furnace", "tier": 4, "cost": 1, "needs": ["stoneworks"], "opens": [], "later": "Iron bars and charcoal into steel plate. Comes with the miners (H14)." },
+      { "id": "refinery", "name": "Refinery and oil pump", "tier": 4, "cost": 2, "needs": ["miner1"], "opens": [], "later": "Crude oil into fuel cans, asphalt and rubber. Comes with the miners (H14)." },
+      { "id": "mk2", "name": "Miner Mk2 and tree farm Mk2", "tier": 4, "cost": 1, "needs": ["miner1", "treefarm"], "opens": [], "later": "Twice the output of Mk1. Comes with the miners (H14)." }
+    ] },
+    { "id": "roads", "name": "Roads", "about": "Roads smooth the ground and make every trip faster.", "nodes": [
+      { "id": "dirt", "name": "Dirt roads", "tier": 2, "cost": 1, "opens": [["road", "dirt"]] },
+      { "id": "gravel", "name": "Gravel roads", "tier": 3, "cost": 1, "needs": ["dirt"], "opens": [["road", "gravel"]] },
+      { "id": "depot", "name": "Claim beacon and route depot", "tier": 3, "cost": 1, "needs": ["dirt"], "opens": [], "later": "Claim an outpost and start trade routes from it. Comes with routes (H15)." },
+      { "id": "paved", "name": "Paved roads", "tier": 4, "cost": 1, "needs": ["gravel"], "opens": [["road", "paved"]] },
+      { "id": "bridges", "name": "Bridges", "tier": 4, "cost": 1, "needs": ["paved"], "opens": [], "later": "Spans of 8-40 m over water or a gap. Comes with routes (H15)." }
+    ] },
+    { "id": "vehicles", "name": "Vehicles", "about": "Building vehicles at your own pad, and their modules. Buying one in town needs no blueprint.", "nodes": [
+      { "id": "bicycle", "name": "Bicycle and vehicle pad", "tier": 1, "cost": 1, "needs": ["camp"], "opens": [["fixture", "vehicle_pad"], ["vehicle", "bicycle"]] },
+      { "id": "motorbike", "name": "Motorbike", "tier": 2, "cost": 1, "needs": ["bicycle"], "opens": [["vehicle", "motorbike"]] },
+      { "id": "mod1", "name": "Modules I", "tier": 2, "cost": 1, "needs": ["bicycle"], "opens": [["module", "1"]] },
+      { "id": "jeep", "name": "Jeep", "tier": 3, "cost": 2, "needs": ["motorbike"], "opens": [["vehicle", "jeep"]] },
+      { "id": "mod2", "name": "Modules II", "tier": 3, "cost": 1, "needs": ["mod1"], "opens": [["module", "2"]] },
+      { "id": "truck", "name": "Truck", "tier": 4, "cost": 2, "needs": ["jeep"], "opens": [["vehicle", "truck"]] },
+      { "id": "mod3", "name": "Modules III", "tier": 4, "cost": 1, "needs": ["mod2"], "opens": [["module", "3"]] }
+    ] },
+    { "id": "gear", "name": "Gear", "about": "Tools, weapons and outfits you make yourself. The outfitter sells some of them too.", "nodes": [
+      { "id": "steel", "name": "Steel axe and steel pick", "tier": 2, "cost": 1, "opens": [["recipe", "steel_axe"], ["recipe", "steel_pick"]] },
+      { "id": "melee", "name": "Shock baton and bolt driver", "tier": 2, "cost": 1, "opens": [], "later": "A stun baton and a nail-gun sidearm. Comes with weapons (H18)." },
+      { "id": "rig", "name": "Ranger rig and forge suit", "tier": 3, "cost": 1, "opens": [], "later": "Outfits with more bag slots and heat cover. Comes with gear (H18)." },
+      { "id": "carbine", "name": "Carbine", "tier": 3, "cost": 1, "needs": ["melee"], "opens": [], "later": "The first proper rifle. Comes with weapons (H18)." },
+      { "id": "heavy", "name": "Arc maul, pulse rifle and exo-suit", "tier": 4, "cost": 2, "needs": ["carbine", "rig"], "opens": [], "later": "The heavy kit for the outer ring. Comes with weapons (H18)." }
+    ] },
+    { "id": "survey", "name": "Survey", "about": "Finding things: the scanner and the map.", "nodes": [
+      { "id": "filters", "name": "Scanner filters", "tier": 1, "cost": 0, "start": true, "opens": [], "later": "Scan for one kind of node at 1.5 times the range. Comes with the scanner (H12)." },
+      { "id": "pins", "name": "Map pins", "tier": 1, "cost": 0, "start": true, "opens": [], "later": "60 pins of your own on the map. Comes with the map (H13)." },
+      { "id": "scan2", "name": "Scanner tier 2", "tier": 3, "cost": 0, "needs": ["filters"], "opens": [], "later": "300 m pulses, bought at the survey office. Comes with the scanner (H12)." },
+      { "id": "scan3", "name": "Scanner tier 3", "tier": 4, "cost": 0, "needs": ["scan2"], "opens": [], "later": "600 m pulses, bought at the survey office. Comes with the scanner (H12)." }
+    ] }
+  ],
+
+  "pacing": {
+    "_doc": "The levels pacing model (tests/levels-pacing.mjs). phases: play minutes from the start to each Landing tier and after the last (design §3: the first hour, hours 1-4, hours 4-10). busy: the share of play that earns at the rate of the best method working on the next list (the rest is walking, looking round, driving empty). XP a minute in a phase = the XP of making and handing in the next list (the pacing check's goods: gathered by hand, made at the bench and by machines, delivered) ÷ that list's minutes × busy; plus the tier-up's XP when the phase ends; the last phase uses the tier 5 list's rate.",
+    "busy": 0.6,
+    "phases": [ { "to": 2, "minutes": 50 }, { "to": 3, "minutes": 110 }, { "to": 4, "minutes": 220 }, { "to": 5, "minutes": 220 }, { "after": 5, "minutes": 120 } ]
+  }
+}

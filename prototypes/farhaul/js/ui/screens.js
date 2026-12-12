@@ -7,6 +7,7 @@ import { itemOf, displayName } from '../sim/items.js';
 import { itemIcon, beltIcon } from './icons.js';
 import { BELT } from '../keys.js';
 import { STAGES } from '../world.js';
+import { levelCap, xpAt, xpToNext } from '../sim/levels.js';
 
 const BELT_NAME = { axe: 'Axe', pick: 'Pick', scanner: 'Scanner', builder: 'Builder', repair: 'Repair kit' };
 
@@ -90,24 +91,33 @@ export function createScreens(app) {
     hud.innerHTML = `
       <div class="fa-top">${menuBtn()}
         <div class="fa-health" aria-label="Health"><i class="fa-health-fill"></i><span class="fa-health-t"></span></div>
+        <button type="button" class="fa-level" data-act="blueprints" aria-label="Level and blueprints"><span class="fa-level-n"></span><i class="fa-level-bar"><i></i></i><b class="fa-level-pts" hidden></b></button>
         <div class="fa-top-btns"><button type="button" class="fa-hudbtn" data-act="map">Map ${kbd('map')}</button><button type="button" class="fa-hudbtn" data-act="bag">Bag ${kbd('bag')}<i class="fa-bag-n"></i></button></div>
       </div>
       <div class="fa-return" hidden><span>Going home</span><i class="fa-return-bar"><i></i></i></div>
       <div class="fa-gains" aria-live="polite"></div>
       <div class="fa-prompt" hidden><div class="fa-prompt-t"><b></b><span></span></div><i class="fa-prompt-bar"><i></i></i><button type="button" class="fa-prompt-b" data-act="use"></button></div>
       <nav class="fa-hotbar" aria-label="Tool belt"></nav>`;
-    wire(hud, { menu: () => app.openMenu(), map: () => app.toggleMap(), bag: () => app.bag.open(), use: () => app.gather.use() });
+    wire(hud, { menu: () => app.openMenu(), blueprints: () => app.blueprints?.open(), map: () => app.toggleMap(), bag: () => app.bag.open(), use: () => app.gather.use() });
     hud.querySelector('.fa-hotbar').addEventListener('click', e => { const b = e.target.closest('[data-belt]'); if (b) { b.blur(); app.selectBelt(b.dataset.belt); } });
     lastHud = '';
   }
-  let lastHud = '';
+  let lastHud = '', lastLevel = 0;
   /** Redraws only what changed (lessons H3: a HUD rewritten every frame stutters). */
   function updateHud(view) {
     if (current !== 'play' || !view) return;
     const p = view.me, max = app.T['player.health'];
-    const sig = JSON.stringify([p.health, p.belt, p.held, p.bag.filter(Boolean).length, app.input.device]);
+    const sig = JSON.stringify([p.health, p.belt, p.held, p.bag.filter(Boolean).length, app.input.device, p.level, Math.floor(p.xp || 0), p.points]);
     if (sig === lastHud) return;
     lastHud = sig;
+    // H11: the level chip — the level, the XP toward the next as a bar, the points to spend as a badge
+    const lv = hud.querySelector('.fa-level'), L = p.level || 1, cap = levelCap(app.data), into = (p.xp || 0) - xpAt(app.data, L), need = L < cap ? xpToNext(app.data, L) : 0;
+    lv.querySelector('.fa-level-n').innerHTML = `<small>Lv</small> ${fmt(L)}`;
+    lv.querySelector('.fa-level-bar > i').style.width = `${need ? Math.round(Math.min(1, into / need) * 100) : 100}%`;
+    const pts = lv.querySelector('.fa-level-pts'); pts.hidden = !(p.points > 0); pts.textContent = fmt(p.points || 0);
+    lv.setAttribute('aria-label', `Level ${L}, ${need ? `${Math.floor(into)} of ${need} XP to the next` : 'top level'}, ${p.points || 0} blueprint points: open Blueprints`);
+    if (lastLevel && L > lastLevel) { lv.classList.remove('up'); void lv.offsetWidth; lv.classList.add('up'); }
+    lastLevel = L;
     hud.querySelector('.fa-health-fill').style.width = `${Math.max(0, Math.min(100, p.health / max * 100))}%`;
     hud.querySelector('.fa-health-t').textContent = `${fmt(Math.round(p.health))} / ${fmt(max)}`;
     const used = p.bag.filter(Boolean).length;

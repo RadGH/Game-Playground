@@ -26,6 +26,7 @@ import { count, remove as takeFrom, newSlots } from './bag.js';
 import { flatDist, validAt, giveOrDrop } from './drops.js';
 import { nextId } from './world.js';
 import { tierOpen } from './towns.js';
+import { gate } from './levels.js';
 
 const kits = new Map();      // base id → { sig, base }  (rebuilt when the rows change; never saved)
 
@@ -108,6 +109,8 @@ export function build(state, data, p, cmd, now, ground) {
   // H10: stone pieces open at the Landing's tier 3, alloy at tier 4 (recipes.json materials)
   const need = data.recipes.materials?.[tier] ?? 1;
   if (!tierOpen(state, need)) return { refused: 'tierLocked', tier: need };
+  // H11: the material's and the piece's blueprints (levels.js)
+  const bp = gate(state, data, p, 'material', tier) || gate(state, data, p, 'piece', piece); if (bp) return bp;
   if (!ground) return { refused: 'noGround' };
   let id = typeof cmd.base === 'string' ? cmd.base : null;
   let fresh = false;
@@ -259,6 +262,7 @@ export function place(state, data, p, cmd, now, ground) {
   const def = fixtureOf(data, cmd.kind);
   if (!def) return { refused: 'badThing' };
   if (!tierOpen(state, def.unlock)) return { refused: 'tierLocked', tier: def.unlock };
+  const bp = gate(state, data, p, 'fixture', cmd.kind); if (bp) return bp;      // H11
   if (!validAt(cmd.at) || !Number.isFinite(cmd.yaw ?? 0)) return { refused: 'badPosition' };
   const [x, y, z] = cmd.at;
   if (flatDist(p.at, cmd.at) > tune(data, 'build.reach')) return { refused: 'tooFar' };

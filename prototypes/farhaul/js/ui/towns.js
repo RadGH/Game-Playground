@@ -13,6 +13,8 @@ import { reasonText } from '../sim/text.js';
 import { count } from '../sim/bag.js';
 import { itemIcon } from './icons.js';
 import { kindOf, vehicleStats } from '../sim/vehicles.js';
+import { ask } from '../../../../shared/dialog.js';
+import { nodeOf, spentOf, respecFree } from '../sim/levels.js';
 import { townDef, tierDef, listFor, handInPlan, buyUnit, buyTotal, sellUnit, sellTotal, stockLeft, marketOf, discountOf, servicesOpen, serviceDef, topTier } from '../sim/towns.js';
 
 const STAGE = ['Waiting for a crew', 'Staked plot', 'Foundation', 'Frame and scaffold', 'Walls', 'Finished'];
@@ -129,6 +131,20 @@ export function createTownUI(app) {
         return `<div class="fa-recipe ${have ? '' : 'short'}"><div class="fa-recipe-pic">${itemIcon(g, kind)}</div><div class="fa-recipe-t"><b>${gname(g, 1)}</b><span>Pays ${fmt(unit)} ${unit === 1 ? 'credit' : 'credits'} each${unit > base + 1e-9 ? ` <em class="fa-good">+${pct(unit / base - 1)}</em>` : ''}</span><span class="fa-dim">you have ${fmt(have)}</span></div>
           <div class="fa-recipe-b"><button type="button" class="uk-btn uk-small" data-sell="${esc(g)}" data-n="1" ${have ? '' : 'disabled'}>Sell 1: ${fmt(sellTotal(data, t, g, 1))} cr</button>${have > 1 ? `<button type="button" class="uk-btn uk-small uk-primary" data-sell="${esc(g)}" data-n="${have}">Sell ${fmt(have)}: ${fmt(sellTotal(data, t, g, have))} cr</button>` : ''}</div></div>`;
       }).join('')}</div>` : '<p>Buys nothing.</p>');
+    } else if (tab === 'respec') {
+      // H11: change your blueprint choices (design §12.5: free once a game day, else respec.credits)
+      const spent = spentOf(data, p), free = respecFree(data, p, now()), cost = free ? 0 : Math.round(tune('respec.credits'));
+      const dayLeft = tune('town.dayMinutes') * 60000 - (now() % (tune('town.dayMinutes') * 60000));
+      body.innerHTML = head + `<p>Level ${fmt(p.level || 1)} · ${fmt(p.points || 0)} ${p.points === 1 ? 'point' : 'points'} to spend · ${fmt(spent)} spent on ${fmt(p.blueprints.length)} ${p.blueprints.length === 1 ? 'blueprint' : 'blueprints'}</p>
+        ${p.blueprints.length ? `<ul class="fa-board-opens">${p.blueprints.map(id => `<li>${esc(nodeOf(data, id)?.name || id)} <span class="fa-dim">${fmt(nodeOf(data, id)?.cost || 0)} ${nodeOf(data, id)?.cost === 1 ? 'point' : 'points'}</span></li>`).join('')}</ul>` : '<p class="fa-dim">You have not learned any blueprints with points yet.</p>'}
+        <p class="fa-dim">Give every blueprint back and pick again: all ${fmt(spent)} points return. What you built stays standing and keeps working. ${free ? 'Free once a game day: today’s is still free.' : `Today’s free change is used: ${fmt(cost)} credits, or free again in ${mins(dayLeft)}.`}</p>
+        <div class="fa-row"><button type="button" class="uk-btn ${p.blueprints.length && (p.credits || 0) >= cost ? 'uk-primary' : ''}" data-respec ${p.blueprints.length && (p.credits || 0) >= cost ? '' : 'disabled'}>Give back ${fmt(spent)} ${spent === 1 ? 'point' : 'points'}: ${cost ? `${fmt(cost)} credits` : 'free'}</button><button type="button" class="uk-btn" data-bp>Open Blueprints</button></div>${S.later ? `<p class="fa-dim">${esc(S.later)}</p>` : ''}`;
+      body.querySelector('[data-respec]')?.addEventListener('click', async () => {
+        if (!await ask({ title: 'Give back your blueprints?', text: `All ${spent} points come back to spend again${cost ? ` for ${cost} credits` : ' (free today)'}. Things you built stay.`, ok: 'Give them back' })) return;
+        const ev = await send('respec', { town: id, service: svc });
+        if (ev.some(e => e.type === 'respecced')) app.blueprints?.open();
+      });
+      body.querySelector('[data-bp]')?.addEventListener('click', () => app.blueprints?.open());
     } else if (tab === 'vehicles') {
       body.innerHTML = head + `<div class="fa-recipes">${S.vehicles.map(k => {
         const K = kindOf(data, k), st = vehicleStats(data, { kind: k, modules: [] }), afford = (p.credits || 0) >= K.buy.credits;
@@ -147,13 +163,14 @@ export function createTownUI(app) {
     const S = serviceDef(data, svc), out = [];
     if (t && servicesOpen(data, t).includes(svc)) {
       const M = marketOf(data, t, svc);
+      if (S.respec) out.push({ id: 'respec', label: 'Blueprints' });
       if (S.vehicles) out.push({ id: 'vehicles', label: 'Vehicles' });
       if (M.sells.length) out.push({ id: 'buy', label: 'Buy' });
       if (M.buys.length) out.push({ id: 'sell', label: 'Sell' });
     }
     return out.length > 1 ? out : null;
   };
-  const firstTab = (t, svc) => { const S = serviceDef(data, svc), M = t ? marketOf(data, t, svc) : { sells: [], buys: [] }; return S.vehicles ? 'vehicles' : M.sells.length ? 'buy' : M.buys.length ? 'sell' : 'about'; };
+  const firstTab = (t, svc) => { const S = serviceDef(data, svc), M = t ? marketOf(data, t, svc) : { sells: [], buys: [] }; return S.respec && t && servicesOpen(data, t).includes(svc) ? 'respec' : S.vehicles ? 'vehicles' : M.sells.length ? 'buy' : M.buys.length ? 'sell' : 'about'; };
 
   function open(kind, id, svc = null) {
     if (win?.open) win.close();

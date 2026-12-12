@@ -2,7 +2,8 @@
 
 **Status:** H1b (2026-12-11) — playable on foot in a browser: title, New world, walking the realm, chopping, rock piles, pick-ups, the bag, the tool belt, saves with Export / Import, the ☰ menu. All 10 browser checks pass on desktop and phone (0 console errors); 61 node tests pass. Not yet played by a person.
 **Play:** `http://localhost:8401/prototypes/farhaul/` (dev, this PC; LAN `http://192.168.1.111:8401/prototypes/farhaul/`). Not on games.radgh.com.
-**Next:** H0 (Realm Kit small realms: 8 km, the Landing near the middle), then H2 (Build Kit) and H3 (base, bed, machines) per `agent/haulroad-checklist.md`.
+**H0 (2026-12-11):** the world is 8 km (Realm Kit small realms): the Landing is Realm Kit's start town within 300 m of the middle and you start at its gate; provinces in rings (home to 1.5 km, middle to 3 km, outer past 3 km), the Crystal Fields and Glowroot Wilds only past 3 km, two villages in the middle ring, an outpost in the outer ring; an H1 world (32 km) continues and wakes at the Landing with everything it owned. Browser checks `tools/h0-check.mjs` pass on desktop and phone (0 console errors), shots in `shots/h0/`.
+**Next:** H2 (Build Kit) and H3 (base, bed, machines) per `agent/haulroad-checklist.md`.
 **Parked:** everything after H1 in `agent/haulroad-checklist.md` (bases, vehicles, roads, towns, routes, creatures, co-op).
 
 A frontier hauling game on Realm Kit + Drive Kit: start on foot with an axe and a pick, build a base, refine goods, grow
@@ -63,7 +64,7 @@ Every number is in `data/tuning.json` and read on each use (the tuning panel arr
 | `index.html`, `css/farhaul.css` | The page: canvas, HUD, screens. UI Kit's look themed in `main.js`; Realm Kit's `realm.css` for the canvas, minimap and full map. |
 | `js/main.js` | Title → New world (seed, "When you fall": keep everything / drop carried goods) or Continue / Import → the realm. The kit pieces (UI Kit windows, toasts, controller menus, key bindings, Report a bug; What's new, Credits, the tuning panel), the ☰ menu, saving, the frame, `window.gameEye`. |
 | `js/worker.js`, `js/simlink.js` | The "server in a worker": the sim runs in a Web Worker; the page sends commands stamped with the play-time clock (runs only while playing) and draws the `view` that comes back. |
-| `js/world.js` | Realm Kit's `createRealmView` (`realmkit/js/view.js`, R8) with the game's choices: `REALM_SIZE` (the one size constant: 32 km now, 8 km at H0), the Tabard settler in a work suit, the walker's speeds from tuning (`walk.runSpeed` 5.5 m/s, `walk.walkSpeed`), no travel from the full map; and the start spot. |
+| `js/world.js` | Realm Kit's `createRealmView` (`realmkit/js/view.js`, R8) with the game's choices: `REALM_SIZE` (the one size constant, 8 km, set in `js/sim/world.js` so the worker and a co-op server read it too) and `REALM_BRIEF` (Realm Kit's small-realm defaults; the start-town slot named "The Landing"), the Tabard settler in a work suit, the walker's speeds from tuning (`walk.runSpeed` 5.5 m/s, `walk.walkSpeed`), no travel from the full map; and the start spot: just outside the Landing's gate (`realm.startTown()`). |
 | `js/play/gather.js` | What is in reach (Realm Kit `trees.find`, the piles), the prompt, the swing; the sim decides each blow; Tree Kit's felling draws it with the same hit points (`treeHp`). |
 | `js/play/piles.js` | Placeholder rock piles from the seed, one 48 m cell at a time, on open ground only (dry, gentle, off roads / trails / towns, not in thick woods); Biome Kit `rock_cluster` drawn smaller as a pile empties. |
 | `js/play/drops.js` | Goods on the ground; in pick-up reach they fly to you and `pickup` is sent when they arrive; a full bag says so once. |
@@ -126,3 +127,17 @@ input, every refusal having words, every tuning number having a reader (in the s
 
 - **H1a (2026-12-11, Claude helper)** — the pure rules core, data, save format and tests. No browser work this round
   (another helper held the machine's heavy-job lock).
+
+## H0: the 8 km realm (2026-12-11)
+
+- `js/sim/world.js` `REALM_SIZE = 8192` (the one place it is set); a new world records `world.realmSize`.
+- `js/world.js` `REALM_BRIEF = { size: REALM_SIZE, start: { name: 'The Landing' } }` → Realm Kit's small defaults (its
+  README "Small realms for games (H0)"); `landing()` stands you just outside the Landing's gate.
+- A world saved before H0 (no `realmSize`: H1's 32 km realm) is moved on load (`moveToRealm`, run in the worker with this
+  realm's landing): players, goods on the ground, sacks and containers come to the Landing; beds clear; felled trees and
+  touched rock piles start fresh (their tree list is not loaded either). `tests/realm.test.mjs`.
+- Province hints for the map later: `realm.provinceAt(x, z).holds` (Lumite = `crystal`, Heartwood = `glowwood`).
+- Browser: `node prototypes/farhaul/tools/h0-check.mjs [--phone]` — an H1 save continues at the Landing with its bag
+  (desktop; the phone profile had no H1 save), a new world starts within 300 m of the middle beside the Landing,
+  continues from the store, 0 console errors; ready new world 22.4 s first / 9.5 s again desktop, 18.0 / 7.4 s phone.
+  Shots `shots/h0/`.

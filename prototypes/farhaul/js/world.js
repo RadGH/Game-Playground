@@ -6,13 +6,18 @@
 //   const world = await createWorld({ canvas, seed, treeEdits, tune, onStage, onMapGo, onMapClose })
 //   everything createRealmView gives (realm, ctl, trees, detail, towns, maps, hero, edits, ready, frame, placeWalker,
 //   addColliders, screenshot…), plus:
-//   world.landing()              → [x, y, z] the start spot (beside the town nearest the middle; H0 adds the Landing)
+//   world.landing()              → [x, y, z] the start spot: just outside the Landing's gate (Realm Kit's start-town slot,
+//                                  within 300 m of the middle — H0)
 //   world.swingBody(x, z)        the settler turns to (x, z) and swings (the chop / pick swing)
 //   world.setSpeeds()            the walker's speeds again from tuning (the tuning panel)
 import { createRealmView, STAGES as RK_STAGES } from '../../../realmkit/js/view.js';
 
-/** The realm's size in metres. 32 km for now; H0 (Realm Kit small realms) brings it to 8 km (8192). The one place it is set. */
-export const REALM_SIZE = 32768;
+/** The realm's size in metres (8 km since H0): set in js/sim/world.js, so the worker and a co-op server read the same. */
+import { REALM_SIZE } from './sim/world.js';
+export { REALM_SIZE };
+/** The realm's brief: 8 km takes Realm Kit's small-realm defaults (rings of provinces from the middle, the fantasy
+ *  provinces past 3 km, two villages, an outpost, four farmsteads) and names its start-town slot the Landing. */
+export const REALM_BRIEF = { size: REALM_SIZE, start: { name: 'The Landing' } };
 
 /** The settler's look: a plain work suit (coveralls, gloves, boots) with a wood axe. No medieval gear (design §0). */
 export const SETTLER_LOOK = { body: 'male', items: ['farm_coveralls', 'farm_coverall_gloves', 'farm_coverall_legs', 'farm_black_boots', 'tool_axe'] };
@@ -21,14 +26,14 @@ export const STAGES = { ...RK_STAGES, traveller: 'Your settler' };
 
 export async function createWorld({ canvas, seed, treeEdits = null, tune, quality = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
   const speeds = () => ({ run: tune('walk.runSpeed'), walk: tune('walk.walkSpeed') });
-  const view = await createRealmView({ canvas, seed, brief: { size: REALM_SIZE }, quality, treeEdits, hero: { look: SETTLER_LOOK }, speeds: speeds(), travel: false, onStage, onMapGo, onMapClose });
+  const view = await createRealmView({ canvas, seed, brief: REALM_BRIEF, quality, treeEdits, hero: { look: SETTLER_LOOK }, speeds: speeds(), travel: false, onStage, onMapGo, onMapClose });
   const { realm } = view;
 
-  /** Beside the town nearest the middle (a placeholder for the Landing, H0), on dry, gentle ground. */
+  /** Just outside the Landing's gate (Realm Kit's start-town slot; else the town nearest the middle), on dry, gentle ground. */
   function landing() {
     const mid = realm.size / 2;
     const towns0 = (realm.settlements?.() || []).slice().sort((a, b) => Math.hypot(a.x - mid, a.z - mid) - Math.hypot(b.x - mid, b.z - mid));
-    const t = towns0[0];
+    const t = realm.startTown?.() || towns0[0];
     let x = mid, z = mid;
     if (t) {
       const g = t.gates?.[0];

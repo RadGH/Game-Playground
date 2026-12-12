@@ -12,6 +12,7 @@ import { createRenderer, draw, handleEvents } from './render/draw.js';
 import { initAudio, resumeAudio, setVolume, setMuted, soundEvents, play } from './audio.js';
 import { $, el, btn, fmt, dur, toast, banner, modal } from './ui/dom.js';
 import { TABS, BUILDERS, sheetSig, tabDot, reportCard } from './ui/panels.js';
+import { createReporter } from '../../../uikit/js/report.js';
 
 const BUILD = '2026-11-08';
 
@@ -390,12 +391,12 @@ function reportDialog() {
     setTimeout(() => text.focus(), 30);
   });
 }
+// Sending is UI Kit's reporter (2026-12-12, "bug reports must work everywhere"): kept on the device first (same
+// spirehold.reports list), 8 s limit per try, waiting reports go by themselves on start and when back online.
+const reporter = createReporter({ game: 'spirehold' });
 async function sendReport(rep) {
-  let list = []; try { list = JSON.parse(localStorage.getItem('spirehold.reports') || '[]'); } catch { /* */ }
-  list.push(rep); const out = [];
-  for (const r of list) { try { const res = await fetch('/api/report/spirehold', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); if (!res.ok) out.push(r); } catch { out.push(r); } }
-  try { localStorage.setItem('spirehold.reports', JSON.stringify(out.slice(-10))); } catch { /* */ }
-  toast('Thank you — report sent.', 'good');
+  const ok = await reporter.send(rep);
+  toast(ok ? 'Thank you — report sent.' : 'Saved — it will be sent when the game can reach the server.', ok ? 'good' : '');
 }
 
 // ------------------------------------------------------------------ saving when the page goes away

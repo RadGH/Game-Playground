@@ -11,6 +11,8 @@ import { createBuildLook, createBaseView, createGhost } from './draw.js';
 import { sampleBase } from './sample.js';
 import { createWindows } from '../../uikit/js/windows.js';
 import { createReporter, openReport } from '../../uikit/js/report.js';
+import { openLagReport } from '../../uikit/js/lagreport.js';
+import { createLagMeter } from '../../shared/lagmeter.js';
 import { createTouchControls } from '../../uikit/js/touch.js';
 import { createPadNav } from '../../uikit/js/nav.js';
 import { createToasts } from '../../uikit/js/toast.js';
@@ -386,7 +388,10 @@ const reporter = createReporter({
   fetch: async (url, o) => { await account.call('/report/buildkit', { method: 'POST', body: JSON.parse(o.body), signal: o.signal }); return { ok: true }; },
 });
 reporter.screenshot = () => { try { world.renderer.render(world.scene, world.camera); let s = canvas.toDataURL('image/jpeg', 0.5); if (s.length > 400000) s = canvas.toDataURL('image/jpeg', 0.3); return s.length <= 400000 ? s : null; } catch { return null; } };
-if (reporter.pending().length) setTimeout(() => reporter.send().catch(() => {}), 4000);
+// (reports still waiting from an earlier visit go by themselves: UI Kit's reporter sends them 4 s after start + when back online)
+// the lag recorder (shared/lagmeter.js): ☰ → Send a lag report
+const lag = createLagMeter({ play: { me: () => ({ x: world.ctl.walker.x, z: world.ctl.walker.z }) }, settings: { quality, scene: SCENE } }, { renderer: world.renderer });
+const lagReport = () => openLagReport({ reporter, lag, open: o => windows.open(o), renderer: world.renderer, settings: { quality, scene: SCENE }, extra: () => ({ state: { scene: SCENE, pieces: base.size } }) });
 function openMenu() {
   windows.open({
     id: 'menu', title: 'Build Kit', size: 'narrow',
@@ -394,6 +399,7 @@ function openMenu() {
       body.innerHTML = `<div class="bk-menu-list">
         <p class="bk-note">${fmt(base.size, { decimals: 0 })} pieces in this base.</p>
         <button type="button" class="uk-btn uk-primary" data-a="report">Report a bug / suggestion</button>
+        <button type="button" class="uk-btn" data-a="lag">Send a lag report</button>
         <button type="button" class="uk-btn" data-a="scene">${SCENE === 'hill' ? 'Go to the flat pad' : 'Go to the hillside (a realm)'}</button>
         <button type="button" class="uk-btn" data-a="free">${free ? 'Count the goods (a stock to spend)' : 'Free building (goods not counted)'}</button>
         ${free ? '' : '<button type="button" class="uk-btn" data-a="refill">Refill the goods</button>'}
@@ -404,6 +410,7 @@ function openMenu() {
       body.onclick = e => {
         const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
         if (a === 'report') { windows.back(); openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug / suggestion', withShot: 'A picture of your screen, where you stand and the base go with it.' } }); }
+        if (a === 'lag') { windows.back(); lagReport(); }
         if (a === 'scene') { location.search = SCENE === 'hill' ? '' : '?scene=hill'; }
         if (a === 'free') { free = !free; drawGoods(); windows.back(); openMenu(); }
         if (a === 'refill') { stock = { ...STOCK0 }; drawGoods(); toast('Goods refilled', 'good'); }
@@ -449,8 +456,10 @@ function drawCard() {
 }
 let cardSig = '';
 function frame(now) {
+  lag.begin(now);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const inp = readInput();
+  lag.mid();
   world.frame(dt, inp);
   if (view) { view.sync(); view.update(world.camera); }
   current = busy() || !ghostOn ? null : aim();
@@ -458,6 +467,7 @@ function frame(now) {
   const sig = current ? current.row.join() + current.res.ok + current.res.reason + device : '';
   if (sig !== cardSig) { cardSig = sig; drawCard(); }
   frames.push(performance.now() - now); if (frames.length > 240) frames.shift();
+  lag.end();
   requestAnimationFrame(frame);
 }
 
@@ -468,6 +478,7 @@ requestAnimationFrame(frame);
 
 // ------------------------------------------------------------------ for tests and shots
 window.buildkit = {
+  lag, lagReport, reporter,
   get base() { return base; }, get view() { return view; }, world, ghost, P, get current() { return current; },
   pick(piece, tier) { if (piece) { state.piece = piece; state.group = P.pieces[piece].group; } if (tier) state.tier = tier; drawPicker(); },
   turn, aim, place, remove, sample, clear: clearBase, setFree(v) { free = v; drawGoods(); }, showGhost(v) { ghostOn = v; },

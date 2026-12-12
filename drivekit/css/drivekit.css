@@ -154,3 +154,9 @@
   .dk-bar { gap: 6px; }
   .dk-page .dk-dash { top: calc(var(--dk-bar-b, 118px) + 8px); }
 }
+
+/* ☰ menu (Report a bug, Send a lag report — UI Kit windows) */
+.dk-menu-btn { min-width: 46px; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--dk-line); background: var(--dk-panel); font-size: 22px; }
+.dk-menu-list { display: grid; gap: 10px; }
+.dk-menu-list .uk-btn { width: 100%; box-sizing: border-box; text-decoration: none; }
+@media (max-width: 720px) { .dk-menu-btn { min-height: 44px; } }

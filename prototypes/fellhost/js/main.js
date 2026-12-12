@@ -18,6 +18,8 @@ import { createPadNav, SHARED_LAYERS } from '../../../uikit/js/nav.js';
 import { createToasts } from '../../../uikit/js/toast.js';
 import { createBindings } from '../../../uikit/js/bindings.js';
 import { createReporter, openReport } from '../../../uikit/js/report.js';
+import { openLagReport } from '../../../uikit/js/lagreport.js';
+import { createLagMeter } from '../../../shared/lagmeter.js';
 import { createTouchControls, createStick } from '../../../uikit/js/touch.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { loadRules } from './rules.js';
@@ -94,6 +96,8 @@ const app = {
   accountButton: () => accountButton({ game: 'fellhost', gameName: 'Fellhost' }),
   async toggleAccount() { if (account.known) { await account.signOut(); app.toast('Signed out'); } else openSignIn({ game: 'fellhost', gameName: 'Fellhost' }); },
   report() { openReport({ reporter, open: o => windows.open(o) }); },
+  /** ☰ → Send a lag report (UI Kit): the last two minutes' frame graph + numbers, sent with the device's details. */
+  lagReport() { openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: () => ({ quality: qualityNow(), ...settings }) }); },
   saved: () => loadSave(),
   saveLine() { const s = loadSave(); if (!s) return ''; const d = describeSaves({ save: JSON.stringify(s) }); return `${d.lines[0]} · ${d.lines[1]}`; },
   setSetting(k, v) { settings[k] = v; writeSettings(settings); if (k === 'volume') sfx?.setVolume(v); if (k === 'sound' && v) wakeSound(); },
@@ -440,11 +444,15 @@ setInterval(() => {
 
 // ------------------------------------------------------------------ the frame loop
 let last = performance.now(), hudT = 0;
+// the lag recorder (shared/lagmeter.js): the last two minutes of frame times and every stall, for ☰ → Send a lag report
+const lag = createLagMeter({ play: { me: () => (app.world?.player ? { x: app.world.player.x, z: app.world.player.z } : null) }, settings: { quality: qualityNow() } }, { renderer });
 function frame(now) {
   requestAnimationFrame(frame);
+  lag.begin(now);
   if (document.body.dataset.mode !== app.mode) document.body.dataset.mode = app.mode;   // (phone toasts sit lower in battle)
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const pad = readPad();
+  lag.mid();
   if (app.mode === 'battle' && battle) {
     battleInput(dt);
     battle.frame(dt);
@@ -460,6 +468,7 @@ function frame(now) {
   if (app.mode !== 'create') drawPreviewCopy(dt);
   if (pad && (app.mode === 'map' || app.mode === 'netmap') && !windows.count()) { if (padEdge(pad, 'map', 'wait')) mapPlay?.toggleWait(); if (padEdge(pad, 'map', 'company')) screens.companyWin(); if (padEdge(pad, 'map', 'camp')) app.toggleCamp(); if (padEdge(pad, 'map', 'menu')) screens.menu(); }
   if (pad) padPrev = pad.buttons.map(b => b.pressed);
+  lag.end();
 }
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); battle?.resize(innerWidth, innerHeight); mapPlay?.resize(innerWidth, innerHeight); });
 

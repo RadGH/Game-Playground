@@ -16,6 +16,7 @@ import { createToasts } from '../../../../uikit/js/toast.js';
 import { createBindings } from '../../../../uikit/js/bindings.js';
 import { bindingTableHtml, wireBindingTable } from '../../../../uikit/js/rebind.js';
 import { createReporter, openReport } from '../../../../uikit/js/report.js';
+import { openLagReport } from '../../../../uikit/js/lagreport.js';
 import { applyTheme } from '../../../../uikit/js/theme.js';
 import { createView } from '../../../oathwild/js/client/render/view.js';
 import { loadIconKit } from '../../../oathwild/js/client/ui/icons.js';
@@ -155,53 +156,10 @@ function placeToasts() {
 setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility) placeToasts(); }, 120);
 const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
-/**
- * Send a lag report (Oathwild's lag reports: ui/win-lag.js + lagmeter.js). The recorder (Oathwild's own lagmeter.js) keeps
- * the last two minutes of frame times and every stall with what was going on in it; this window shows the graph and the
- * numbers and posts the whole record to the same report box as Report a bug, marked kind 'lag'.
- */
-app.lagReport = () => {
-  const lag = app.lag;
-  windows.open({
-    id: 'lag', title: 'Send a lag report', size: 'narrow', cls: 'dm-lagwin', foot: () => {},
-    render(body, tab, w) {
-      if (!lag) { body.innerHTML = '<p class="dm-dim">The lag recorder starts with your first descent. Play for a minute, then open this again.</p>'; return; }
-      const S = lag.summary(), st = S.stalls, fm = S.frameMs;
-      const tile = (n, label, warn) => `<div class="dm-lag-tile${warn ? ' dm-warn' : ''}"><b>${esc(n)}</b><span>${esc(label)}</span></div>`;
-      body.innerHTML = `<p class="dm-dim">The last ${esc(fmt(S.seconds))} seconds of play</p>
-        <canvas class="dm-lag-graph" width="640" height="120" aria-label="Frame times over the last two minutes"></canvas>
-        <div class="dm-lag-tiles">${tile(S.fps != null ? fmt(S.fps) : '–', 'frames a second')}${tile(fm.p99 != null ? `${fmt(fm.p99)} ms` : '–', 'slowest 1 in 100 frames', fm.p99 > 50)}${tile(fmt(st.total), 'stalls (50 ms and more)', st.total > 0)}${tile(fm.worst != null ? `${fmt(fm.worst)} ms` : '–', 'worst frame', fm.worst > 250)}</div>
-        <label class="dm-field"><span>What were you doing when it stalled? (optional)</span><textarea class="dm-lag-text" rows="3" maxlength="2000"></textarea></label>
-        <p class="dm-dim dm-small-note">Sends the frame times, every stall with what the game was doing in it, your graphics settings and graphics card name. No picture.</p>
-        <p class="dm-lag-msg" role="status"></p>`;
-      drawLag(body.querySelector('canvas'), lag.frames());
-      if (w.footEl) {
-        w.footEl.innerHTML = '<button type="button" class="dm-btn" data-close>Close</button><button type="button" class="dm-btn dm-main" data-lag-send>Send</button>';
-        w.footEl.querySelector('[data-lag-send]').onclick = async e => {
-          const msg = body.querySelector('.dm-lag-msg'), text = body.querySelector('textarea').value.trim();
-          e.currentTarget.disabled = true; msg.textContent = 'Sending…';
-          const ok = await reporter.send(reporter.payload(text || '(lag report)', { kind: 'lag', ...lag.report() }));
-          msg.textContent = ok ? 'Thank you, your lag report was sent.' : 'Saved on this device. It will be sent when the game can reach the server.';
-          setTimeout(() => w.close(), 1500);
-        };
-      }
-    },
-  }).render();
-};
-/** Bars, newest on the right: one per frame (the worst of a few when there are more frames than pixels). */
-function drawLag(cv, frames) {
-  const g = cv?.getContext('2d'); if (!g) return;
-  const W = cv.width, H = cv.height, n = frames.length, per = Math.max(1, Math.ceil(n / W));
-  g.clearRect(0, 0, W, H);
-  const y = ms => H - Math.min(1, ms / 200) * (H - 4);
-  g.globalAlpha = 0.35; g.fillStyle = '#d8b04a'; g.fillRect(0, y(33), W, 1); g.fillStyle = '#d0503c'; g.fillRect(0, y(100), W, 1); g.globalAlpha = 1;
-  const cols = Math.ceil(n / per), x0 = W - cols;
-  for (let c = 0; c < cols; c++) {
-    let m = 0; for (let i = c * per; i < Math.min(n, (c + 1) * per); i++) m = Math.max(m, frames[i]);
-    g.fillStyle = m >= 100 ? '#d0503c' : m > 33 ? '#d8b04a' : '#6fae6a';
-    g.fillRect(x0 + c, y(m), 1, H - y(m));
-  }
-}
+/** ☰ → Send a lag report: UI Kit's lag report window (uikit/js/lagreport.js, 2026-12-12 — was a copy of Oathwild's
+ *  win-lag.js): the last two minutes' frame graph + numbers, the whole recorder record and the device's details, kind 'lag'. */
+app.lagReport = () => openLagReport({ reporter, lag: app.lag ?? null, open: o => windows.open(o), renderer: view.renderer, settings: () => ({ quality, ...(app.settings || {}) }),
+  text: { none: 'The lag recorder starts with your first descent. Play for a minute, then open this again.' } });
 app.hud = createHud(app);
 const ui = createUi(app);
 app.crafts = createCrafts(app, ui);

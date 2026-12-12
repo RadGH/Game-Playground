@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-lag-report",
+      "date": "2026-12-12",
+      "title": "Send a lag report",
+      "items": [
+        "Send a lag report (☰) has the same window as the other games now, and also says which graphics card and settings you play with, so low frame rates are easier to track down."
+      ]
+    },
+    {
       "id": "2026-12-10-high-barrens",
       "date": "2026-12-10",
       "title": "The High Barrens",

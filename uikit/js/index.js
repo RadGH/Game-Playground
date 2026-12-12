@@ -4,6 +4,7 @@ export { createStick, bindButtons, freshTouchReset, createTouchControls, stickVe
 export { createBindings, findConflicts, normalizeAction, keyName, padName, PAD_NAMES } from './bindings.js';
 export { bindingTableHtml, wireBindingTable, listenForInput } from './rebind.js';
 export { createReporter, openReport, screenshot, deviceContext, REPORT_TEXT, MAX_SHOT, MAX_TEXT } from './report.js';
+export { openLagReport, diagnostics, lagPayload, lagTiles, gpuInfo, hiddenSeconds, drawLagGraph, LAG_TEXT } from './lagreport.js';
 export { createWindows, CLASSES, SHARED_DIALOGS, keepView, restoreView, viewKey, fillsScreen, esc } from './windows.js';
 export { tapGuard, swallowClick } from './tapguard.js';
 export { createToasts, planToast } from './toast.js';

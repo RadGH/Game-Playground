@@ -6,12 +6,15 @@ import { BINDINGS, bindingText } from '../core/input.js';
 import { save, storeDamage } from '../sim/state.js';
 import { news, creditsBox } from './title.js';
 import { ask } from '../../../../shared/dialog.js';
+import { createReporter } from '../../../../uikit/js/report.js';
+import { lagPayload, lagTiles, drawLagGraph, diagnostics, LAG_TEXT } from '../../../../uikit/js/lagreport.js';
 
 export function initMenu(app) {
   app.openMenu = () => openMenu(app);
   app.openSettings = () => openSettings(app);
   app.openControls = () => openControls(app);
   app.openReport = () => openReport(app);
+  app.openLagReport = () => openLagReport(app);
 }
 
 function openMenu(app) {
@@ -32,6 +35,7 @@ function openMenu(app) {
     list.append(btn("What's new", () => { close(); news.open(); }), btn('Credits', () => { close(); creditsBox.open(); }));
     for (const it of app.menuItems) if (!it.when || it.when(app)) add(it.label, () => it.run(app));
     add('Report a bug', () => openReport(app));
+    add('Send a lag report', () => openLagReport(app));
     if (app.G) {
       add('Save game', () => { if (app.P && !app.P.dead && app.mode === 'fly') storeDamage(app.G, app.P.grid); toast(save(app.G) ? 'Saved.' : 'Could not save (storage full or blocked).', 'good'); });
       add('Save and quit to title', async () => {
@@ -94,10 +98,28 @@ function openReport(app) {
     setTimeout(() => text.focus(), 30);
   });
 }
+// Sending is UI Kit's reporter (2026-12-12, "bug reports must work everywhere"): kept on the device first (same
+// hullforge.reports list), 8 s limit per try, waiting reports go by themselves on start and when back online.
+const reporter = createReporter({ game: 'hullforge', routes: [String(REPORT_URL)] });
 async function send(rep) {
-  let list = []; try { list = JSON.parse(localStorage.getItem('hullforge.reports') || '[]'); } catch { /* */ }
-  list.push(rep); const left = [];
-  for (const r of list) { try { const res = await fetch(REPORT_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) }); if (!res.ok) left.push(r); } catch { left.push(r); } }
-  try { localStorage.setItem('hullforge.reports', JSON.stringify(left.slice(-10))); } catch { /* */ }
-  toast(left.length ? 'Saved your report — it will send when the connection is back.' : 'Thank you — report sent.', 'good');
+  const ok = await reporter.send(rep);
+  toast(ok ? 'Thank you — report sent.' : 'Saved your report — it will send when the connection is back.', ok ? 'good' : '');
+}
+/** ☰ → Send a lag report (owner 2026-12-12, every game): UI Kit's lag report (graph, tiles, words, payload) in a Hullforge box. */
+function openLagReport(app) {
+  const lag = app.lag;
+  modal(LAG_TEXT.title, (m, close) => {
+    const S = lag.summary();
+    const cv = el('canvas', { class: 'hf-lag-graph', width: 640, height: 120, role: 'img', 'aria-label': 'Frame times over the last two minutes' });
+    const tiles = el('div', { class: 'hf-lag-tiles' }, ...lagTiles(S).map(t => el('div', { class: 'hf-lag-tile' + (t.warn ? ' is-warn' : '') }, el('b', {}, t.value), el('span', {}, t.label))));
+    const text = el('textarea', { rows: 3, maxlength: 2000, placeholder: LAG_TEXT.placeholder, 'aria-label': LAG_TEXT.label });
+    m.append(el('p', { class: 'hint' }, `Last ${num(S.seconds)} s of play`), cv, tiles, text, el('p', { class: 'hint' }, LAG_TEXT.note),
+      el('div', { class: 'row end' }, btn('Cancel', close), btn('Send', async () => {
+        close();
+        const ok = await reporter.send(lagPayload(reporter, text.value, lag, diagnostics(app.renderer, { settings: app.prefs, lag }), { state: window.gameEye?.state?.() ?? null }));
+        toast(ok ? LAG_TEXT.sent : 'Saved — it will send when the connection is back.', ok ? 'good' : '');
+      }, 'primary')));
+    drawLagGraph(cv, lag.frames());
+    setTimeout(() => text.focus(), 30);
+  });
 }

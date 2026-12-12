@@ -6,6 +6,7 @@
 import { icon } from './icons.js';
 import { openSheet } from './kit.js';
 import { createReporter } from '../../../../uikit/js/report.js';
+import { lagPayload, lagTiles, drawLagGraph, diagnostics, LAG_TEXT } from '../../../../uikit/js/lagreport.js';
 
 let appRef = null;
 const reporter = createReporter({ game: 'wyrmroad', context: () => (appRef ? { build: appRef.build, device: appRef.input?.last, who: appRef.user?.username || null } : {}) });
@@ -27,6 +28,36 @@ export function openReport(app) {
     setTimeout(() => sh.close(), 1500);
   });
   setTimeout(() => ta.focus(), 40);
+  return sh;
+}
+
+/**
+ * ☰ → Send a lag report (owner 2026-12-12, every game): the UI Kit lag report's graph, tiles, words and payload
+ * (uikit/js/lagreport.js) in a Wyrmroad sheet — the last two minutes of frame times, every stall, the device's details.
+ */
+export function openLagReport(app) {
+  appRef = app;
+  const lag = app.lag;
+  if (!lag) return openSheet({ title: LAG_TEXT.title, cls: 'wr-report wr-lag', body: `<p class="wr-dim">${LAG_TEXT.none}</p>` });
+  const S = lag.summary();
+  const sh = openSheet({ title: LAG_TEXT.title, cls: 'wr-report wr-lag', body: `
+    <p class="wr-lag-lead">Last ${Math.round(S.seconds)} s of play</p>
+    <canvas class="wr-lag-graph" width="640" height="120" role="img" aria-label="Frame times over the last two minutes"></canvas>
+    <p class="wr-dim wr-lag-legend"><span class="wr-lag-item"><span class="wr-lag-key is-ok"></span>smooth</span> <span class="wr-lag-item"><span class="wr-lag-key is-slow"></span>slow</span> <span class="wr-lag-item"><span class="wr-lag-key is-stall"></span>stall (100 ms and more)</span></p>
+    <div class="wr-lag-tiles">${lagTiles(S).map(t => `<div class="wr-lag-tile${t.warn ? ' is-warn' : ''}" data-tile="${t.id}"><b>${t.value}</b><span>${t.label}</span></div>`).join('')}</div>
+    <textarea rows="3" maxlength="2000" placeholder="${LAG_TEXT.label}" aria-label="What you were doing (optional)"></textarea>
+    <p class="wr-dim">${LAG_TEXT.note}</p>
+    <div class="wr-row-btns"><button type="button" class="wr-btn wr-ghost" data-close>Cancel</button><button type="button" class="wr-btn wr-primary" data-act="send">${icon('next')}<span>Send</span></button></div>
+    <p class="wr-report-msg" role="status"></p>` });
+  drawLagGraph(sh.body.querySelector('canvas'), lag.frames());
+  const msg = sh.body.querySelector('.wr-report-msg');
+  sh.body.querySelector('[data-act="send"]').addEventListener('click', async e => {
+    e.currentTarget.disabled = true; msg.textContent = 'Sending…';
+    const diag = diagnostics(app.view?.renderer || null, { settings: { quality: app.settings?.quality, models: app.settings?.models }, lag });
+    const ok = await reporter.send(lagPayload(reporter, sh.body.querySelector('textarea').value, lag, diag, { screen: app.screen }));
+    msg.textContent = ok ? LAG_TEXT.sent : `Saved on this device. It will be sent when the game can reach the server.${reporter.lastError ? ` (Last try: ${reporter.lastError}.)` : ''}`;
+    setTimeout(() => sh.close(), ok ? 2500 : 4000);
+  });
   return sh;
 }
 

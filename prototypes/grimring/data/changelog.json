@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-lag-report",
+      "date": "2026-12-12",
+      "title": "Send a lag report",
+      "items": [
+        "☰ → Send a lag report: sends how smoothly the game ran over the last two minutes, with a graph of every frame, so slow or jerky play can be tracked down. Add a line about what you were doing if you like.",
+        "A bug report that could not be sent (no connection) now goes by itself a few seconds after you next open the game, or as soon as you are back online."
+      ]
+    },
+    {
       "id": "2026-12-06-touch",
       "date": "2026-12-06",
       "title": "Steadier touch on phones",

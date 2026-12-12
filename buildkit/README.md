@@ -181,6 +181,7 @@ stock to spend (☰). The base is kept on this device per scene.
 
 ## History
 
+- **2026-12-12 (Claude)** — the lag recorder (`shared/lagmeter.js`) around the page's frame and ☰ → **Send a lag report** (UI Kit `openLagReport`) beside Report a bug; waiting reports now go by themselves (UI Kit reporter).
 - **H3 hook (2026-12-12, Claude helper for Farhaul)** — placed things (`js/fixtures.js`), `createFixtureView`,
   `ghost.showFixture`; the mesh rules and a size / collider test cover them (17 node tests).
 - **H2 (2026-12-11, Claude helper)** — the kit, the review page, Realm Kit `solids` hook, Drive Kit `removeStatic`.

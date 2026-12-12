@@ -88,7 +88,7 @@ export function createReporter({ game, page = game, routes = [`/api/report/${gam
   let why = '';
   // Reports still waiting from an earlier visit go by themselves (owner 2026-12-12: "make sure it works everywhere"):
   // a few seconds after the game starts, and whenever the device comes back online. Never in Node tests.
-  if (flushOnStart && typeof window !== 'undefined' && !storage && !fetchFn) {
+  if (flushOnStart && typeof window !== 'undefined' && !storage) {   // (a game's own fetch too: Realm Kit, Farhaul, Build Kit send through the account API)
     const flush = () => { if (read().length) R.send(null).catch(() => {}); };
     setTimeout(flush, 4000);
     window.addEventListener?.('online', flush);

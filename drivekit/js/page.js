@@ -10,6 +10,11 @@ import { joltLoadMs } from './jolt.js';
 import { createControls } from '../../realmkit/js/controls.js';
 import { createInput } from '../../realmkit/js/input.js';
 import { createLagMeter } from '../../shared/lagmeter.js';
+import { createWindows } from '../../uikit/js/windows.js';
+import { createPadNav } from '../../uikit/js/nav.js';
+import { createReporter, openReport } from '../../uikit/js/report.js';
+import { openLagReport } from '../../uikit/js/lagreport.js';
+import { account } from '../../shared/rgs-account.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 
@@ -145,6 +150,36 @@ $('#riders').addEventListener('click', e => {
 });
 $('#tune').addEventListener('click', e => { fleet.toggle(false); S.panel.toggle(); e.currentTarget.blur(); });
 $('#fleet').addEventListener('click', e => { S.panel.toggle(false); fleet.toggle(); e.currentTarget.blur(); });
+// ---------------------------------------------------------------- ☰ menu: Report a bug + Send a lag report (owner 2026-12-12:
+// "standardize adding a lag report"; game-standards §4/§5). UI Kit's reporter + windows, posted to games.radgh.com
+// /api/report/drivekit through the account API (from anywhere, as Realm Kit and Build Kit), kept on the device first.
+const windows = createWindows({ closeIcon: '×' });
+createPadNav({ busy: () => windows.count() === 0, layers: '.uk-win' });
+const where = () => {
+  const v = S.seated, W = ctl.walker;
+  return { vehicle: v ? Object.keys(FLEET).find(k => FLEET[k] === v) || null : null, at: v ? [...v.pose.pos].map(x => +x.toFixed(1)) : [+W.x.toFixed(1), +W.y.toFixed(1), +W.z.toFixed(1)], spot: $('#place').value, url: location.pathname + location.search };
+};
+const reporter = createReporter({
+  game: 'drivekit', routes: ['/api/report/drivekit'], context: () => ({ build: 'drivekit', state: where() }),
+  fetch: async (url, o) => { await account.call('/report/drivekit', { method: 'POST', body: JSON.parse(o.body), signal: o.signal }); return { ok: true }; },
+});
+// the canvas keeps no picture between frames: draw one and take it straight away
+reporter.screenshot = () => { try { renderer.render(scene, camera); let s = canvas.toDataURL('image/jpeg', 0.5); if (s.length > 400000) s = canvas.toDataURL('image/jpeg', 0.3); return s.length <= 400000 ? s : null; } catch { return null; } };
+const lagReport = () => openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: { shadows, pixelRatio: renderer.getPixelRatio() }, extra: () => ({ state: where() }) });
+function openMenu() {
+  windows.open({
+    id: 'menu', title: 'Drive Kit', size: 'narrow', cls: 'dk-menu',
+    render(body) {
+      body.innerHTML = `<div class="dk-menu-list">
+        <button type="button" class="uk-btn uk-primary" data-m="report">Report a bug / suggestion</button>
+        <button type="button" class="uk-btn" data-m="lag">Send a lag report</button>
+        <a class="uk-btn" href="../">Back to the Playground</a></div>`;
+      body.querySelector('[data-m="report"]').onclick = () => { windows.back(); openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug / suggestion', withShot: 'A picture of your screen, the vehicle and where you are go with it.' } }); };
+      body.querySelector('[data-m="lag"]').onclick = () => { windows.back(); lagReport(); };
+    },
+  });
+}
+$('#menu-btn').addEventListener('click', e => { e.currentTarget.blur(); openMenu(); });
 function onKey(code) {
   if (S.seated) return;                    // the drive input owns the keys while seated
   if (code === 'KeyE') S.onAction('enter'); else if (code === 'KeyT') S.panel.toggle(); else if (code === 'KeyM') fleet.toggle();
@@ -189,4 +224,4 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 document.body.dataset.ready = '1';
-window.drivekit = { THREE, drive, session: S, track: T, jeep, rover, bicycle, motorbike, boxtruck, fleet: FLEET, fleetPanel: fleet, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };
+window.drivekit = { openMenu, lagReport, reporter, windows, THREE, drive, session: S, track: T, jeep, rover, bicycle, motorbike, boxtruck, fleet: FLEET, fleetPanel: fleet, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };

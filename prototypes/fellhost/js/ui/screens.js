@@ -440,6 +440,7 @@ export function createScreens(app) {
           ${app.mode === 'battle' && !app.online.net?.battle ? '<button type="button" class="fh-btn" data-act="leave">Leave the field</button>' : ''}
           ${app.online.net?.room ? '<button type="button" class="fh-btn" data-act="leaveroom">Leave the room</button>' : ''}
           <button type="button" class="fh-btn" data-act="report">Report a bug</button>
+          <button type="button" class="fh-btn" data-act="lag">Send a lag report</button>
           <button type="button" class="fh-btn" data-act="news">What's new</button>
           <button type="button" class="fh-btn" data-act="controls">Controls</button>
           <button type="button" class="fh-btn" data-act="settings">Settings</button>
@@ -449,7 +450,7 @@ export function createScreens(app) {
         </div>`;
         wire(body, {
           resume: () => W.find('menu')?.close(), company: () => { W.find('menu')?.close(); companyWin(); }, leave: () => { W.find('menu')?.close(); app.leaveField(); },
-          report: () => app.report(), news: () => app.news.open(), controls: () => controls(), settings: () => settings(), credits: () => app.credits.open(),
+          report: () => app.report(), lag: () => app.lagReport(), news: () => app.news.open(), controls: () => controls(), settings: () => settings(), credits: () => app.credits.open(),
           leaveroom: () => { W.find('menu')?.close(); app.online.leave(); },
           account: () => app.toggleAccount(), quit: () => { W.find('menu')?.close(); app.saveAndQuit(); },
         });

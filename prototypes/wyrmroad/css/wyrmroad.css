@@ -783,3 +783,17 @@ kbd:empty { display: none; }
 
 /* the pointer hides while keys / a controller play, and comes back when the mouse moves (#94, js/input/cursor.js) */
 html.wr-nocursor, html.wr-nocursor * { cursor: none !important; }
+
+/* ---- Send a lag report (☰; uikit/js/lagreport.js in a Wyrmroad sheet) */
+.wr-lag-lead { margin: 0 0 6px; font-weight: 700; }
+.wr-lag-graph { display: block; width: 100%; height: 96px; border-radius: 10px; background: #10151f; border: 1px solid var(--edge2); --uk-good: #7fcf8a; --uk-accent: #e2aa4c; --uk-bad: #e7776b; }
+.wr-lag-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 6px 0; font-size: 13px; }
+.wr-lag-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wr-lag-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.wr-lag-key.is-ok { background: #7fcf8a; } .wr-lag-key.is-slow { background: #e2aa4c; } .wr-lag-key.is-stall { background: #e7776b; }
+.wr-lag-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
+.wr-lag-tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #10151f; border: 1px solid var(--edge2); min-width: 0; }
+.wr-lag-tile b { font-size: 20px; } .wr-lag-tile span { color: var(--ink2); font-size: 13px; line-height: 1.25; }
+.wr-lag-tile.is-warn { border-color: #e7776b; } .wr-lag-tile.is-warn b { color: #e7776b; }
+.wr-lag textarea { min-height: 72px; }
+@media (max-width: 520px) { .wr-lag-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

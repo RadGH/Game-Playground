@@ -1,0 +1,36 @@
+// A world where every saved field holds something other than its fresh value: the save round-trip test uses it, and
+// tests/fixtures/save-v1.json was written from it once (2026-12-11, H1a) — never regenerate that file.
+import { setup, loadData } from '../helpers.mjs';
+import { addContainer } from '../../js/sim/world.js';
+
+const data = loadData();
+
+export function busyWorld() {
+  const run = setup({ seed: 77, name: 'Ridge Claim', settings: { dropGoodsOnDeath: true }, online: true, landing: [4, 1, -6], createdAt: 1765400000000, playerName: 'Rae' });
+  run.now = 1000;
+  run.do('join', { player: 'p2', name: 'Tam' });
+  run.do('grant', { item: 'plank', n: 64 });
+  run.do('grant', { item: 'repair_kit' });
+  run.do('grant', { item: 'steel_axe' });
+  run.do('move', { at: [1, 0, 1] });
+  run.do('chop', { tree: 't-1', hp: 24, at: [2, 0, 1] });            // a tree part chopped
+  run.now += 1000; run.do('chop', { tree: 't-sap', hp: 1, at: [1, 0, 2] }); // a felled sapling and its log
+  run.now += 1300; run.do('mine', { pile: 'r-9', kind: 'iron', at: [0, 0, 2] });
+  const crate = addContainer(run.state, data, { at: [1, 0, 0], size: 12 });
+  run.do('bagQuickMove', { from: { c: 'bag', i: 0 }, to: crate });
+  run.do('beltSelect', { slot: 'pick' });
+  run.do('useBed', { bed: { id: 'bed-1', at: [9, 1, 9] } });
+  run.do('die');                                                        // a sack (online, so it has an end time)
+  run.wait(8000);                                                       // woken at the bed
+  run.do('returnHome'); run.wait(3000);                                 // a cooldown running
+  run.do('returnHome');                                                 // refused (cooldown)
+  run.now += 200000; run.do('returnHome');                              // a wind-up in progress
+  run.do('hurt', { amount: 15 });                                       // ... cancelled; health below full
+  run.do('returnHome');                                                 // and one in progress again
+  const p = run.state.players.p1;
+  p.chips.push('backpack_frame'); p.level = 4; p.xp = 350; p.points = 3; p.blueprints.push('bicycle'); p.pins.push({ at: [100, 0, 100], shape: 'star', color: 2, label: 'Iron' });
+  p.weapons.ranged = 'bolt_driver'; p.outfit = 'ranger_rig';
+  run.state.players.p2.dead = true; run.state.players.p2.respawnAt = run.now + 5000;
+  return run;
+}
+

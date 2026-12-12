@@ -1,0 +1,281 @@
+{
+ "format": "farhaul-save",
+ "version": 1,
+ "savedAt": 1765500000000,
+ "state": {
+  "world": {
+   "seed": 77,
+   "name": "Ridge Claim",
+   "settings": {
+    "dropGoodsOnDeath": true
+   },
+   "landing": [
+    4,
+    1,
+    -6
+   ],
+   "createdAt": 1765400000000
+  },
+  "online": true,
+  "debug": true,
+  "clock": {
+   "now": 214300,
+   "lastRealTime": 1765500000000
+  },
+  "rng": 3976227719,
+  "nextId": 5,
+  "players": {
+   "p1": {
+    "id": "p1",
+    "name": "Rae",
+    "at": [
+     9,
+     1,
+     9
+    ],
+    "health": 85,
+    "bag": [
+     null,
+     null,
+     {
+      "item": "steel_axe",
+      "n": 1
+     },
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "belt": {
+     "axe": "hand_axe",
+     "pick": "hand_pick",
+     "scanner": "scanner",
+     "builder": "builder",
+     "repair": "repair_kit"
+    },
+    "held": "pick",
+    "outfit": "ranger_rig",
+    "weapons": {
+     "melee": "machete",
+     "ranged": "bolt_driver"
+    },
+    "chips": [
+     "backpack_frame"
+    ],
+    "level": 4,
+    "xp": 350,
+    "points": 3,
+    "blueprints": [
+     "bicycle"
+    ],
+    "pins": [
+     {
+      "at": [
+       100,
+       0,
+       100
+      ],
+      "shape": "star",
+      "color": 2,
+      "label": "Iron"
+     }
+    ],
+    "bed": {
+     "id": "bed-1",
+     "at": [
+      9,
+      1,
+      9
+     ]
+    },
+    "dead": false,
+    "respawnAt": null,
+    "returning": {
+     "startedAt": 214300,
+     "doneAt": 217300,
+     "from": [
+      9,
+      1,
+      9
+     ]
+    },
+    "homeReadyAt": 134300,
+    "nextSwingAt": 4500
+   },
+   "p2": {
+    "id": "p2",
+    "name": "Tam",
+    "at": [
+     4,
+     1,
+     -6
+    ],
+    "health": 100,
+    "bag": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "belt": {
+     "axe": "hand_axe",
+     "pick": "hand_pick",
+     "scanner": "scanner",
+     "builder": "builder",
+     "repair": null
+    },
+    "held": "axe",
+    "outfit": "work_suit",
+    "weapons": {
+     "melee": "machete",
+     "ranged": null
+    },
+    "chips": [],
+    "level": 1,
+    "xp": 0,
+    "points": 0,
+    "blueprints": [],
+    "pins": [],
+    "bed": null,
+    "dead": true,
+    "respawnAt": 219300,
+    "returning": null,
+    "homeReadyAt": 0,
+    "nextSwingAt": 0
+   }
+  },
+  "trees": {
+   "t-1": {
+    "damage": 1
+   }
+  },
+  "felled": [
+   "t-sap"
+  ],
+  "piles": {
+   "r-9": {
+    "kind": "iron",
+    "size": 27,
+    "left": 25,
+    "emptiedAt": null
+   }
+  },
+  "drops": [
+   {
+    "id": "d1",
+    "item": "log",
+    "n": 1,
+    "at": [
+     1.48,
+     0,
+     1.09
+    ]
+   },
+   {
+    "id": "d2",
+    "item": "iron_ore",
+    "n": 2,
+    "at": [
+     -1.03,
+     0,
+     2.32
+    ]
+   }
+  ],
+  "sacks": [
+   {
+    "id": "s4",
+    "owner": "p1",
+    "at": [
+     1,
+     0,
+     1
+    ],
+    "slots": [
+     {
+      "item": "plank",
+      "n": 14
+     },
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "createdAt": 3300,
+    "expiresAt": 3603300
+   }
+  ],
+  "containers": {
+   "c3": {
+    "id": "c3",
+    "kind": "crate",
+    "at": [
+     1,
+     0,
+     0
+    ],
+    "slots": [
+     {
+      "item": "plank",
+      "n": 50
+     },
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  }
+ }
+}

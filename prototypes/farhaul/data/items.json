@@ -1,0 +1,78 @@
+{
+  "_doc": "Every item a player can hold (docs/haulroad.md §5, §6, §7, §9, §10, §12). name / plural = what players read (never the id). kind sets the stack size through tuning stack.<kind>; tool, weapon, outfit and chip stack to 1. Tools carry belt = the tool-belt slot they live in (tools never take bag slots unless that belt slot is taken) and tune = their tuning prefix. piles maps a rock pile kind to the item it gives. start is the kit a new character wakes with.",
+  "items": {
+    "log": { "name": "Log", "plural": "Logs", "kind": "raw" },
+    "stone": { "name": "Stone", "plural": "Stone", "kind": "raw" },
+    "iron_ore": { "name": "Iron Ore", "plural": "Iron Ore", "kind": "raw" },
+    "crude": { "name": "Crude Oil", "plural": "Crude Oil", "kind": "raw" },
+    "water": { "name": "Water", "plural": "Water", "kind": "raw" },
+    "hide": { "name": "Hide", "plural": "Hides", "kind": "raw" },
+    "meat": { "name": "Meat", "plural": "Meat", "kind": "raw" },
+    "bone": { "name": "Bone", "plural": "Bones", "kind": "raw" },
+
+    "plank": { "name": "Plank", "plural": "Planks", "kind": "refined" },
+    "charcoal": { "name": "Charcoal", "plural": "Charcoal", "kind": "refined" },
+    "iron_bar": { "name": "Iron Bar", "plural": "Iron Bars", "kind": "refined" },
+    "stone_block": { "name": "Stone Block", "plural": "Stone Blocks", "kind": "refined" },
+    "gravel": { "name": "Gravel", "plural": "Gravel", "kind": "refined" },
+    "concrete": { "name": "Concrete", "plural": "Concrete", "kind": "refined" },
+    "steel_plate": { "name": "Steel Plate", "plural": "Steel Plates", "kind": "refined" },
+    "fuel_can": { "name": "Fuel Can", "plural": "Fuel Cans", "kind": "refined" },
+    "asphalt": { "name": "Asphalt", "plural": "Asphalt", "kind": "refined" },
+    "rubber": { "name": "Rubber", "plural": "Rubber", "kind": "refined" },
+
+    "fittings": { "name": "Fittings", "plural": "Fittings", "kind": "part" },
+    "gear_set": { "name": "Gear Set", "plural": "Gear Sets", "kind": "part" },
+    "canister": { "name": "Canister", "plural": "Canisters", "kind": "part" },
+    "lumite_cell": { "name": "Lumite Cell", "plural": "Lumite Cells", "kind": "part" },
+
+    "lumite": { "name": "Lumite", "plural": "Lumite", "kind": "rare" },
+    "heartwood": { "name": "Heartwood", "plural": "Heartwood", "kind": "rare" },
+    "beast_core": { "name": "Beast Core", "plural": "Beast Cores", "kind": "rare" },
+    "tusk": { "name": "Tusk", "plural": "Tusks", "kind": "rare" },
+    "crystal_scale": { "name": "Crystal Scale", "plural": "Crystal Scales", "kind": "rare" },
+    "titan_core": { "name": "Titan Core", "plural": "Titan Cores", "kind": "rare" },
+
+    "bolts": { "name": "Bolts", "plural": "Bolts", "kind": "ammo" },
+    "rounds": { "name": "Rounds", "plural": "Rounds", "kind": "ammo" },
+
+    "hand_axe": { "name": "Hand Axe", "plural": "Hand Axes", "kind": "tool", "belt": "axe", "tune": "tool.handAxe" },
+    "steel_axe": { "name": "Steel Axe", "plural": "Steel Axes", "kind": "tool", "belt": "axe", "tune": "tool.steelAxe" },
+    "chainsaw": { "name": "Chainsaw", "plural": "Chainsaws", "kind": "tool", "belt": "axe", "tune": "tool.chainsaw" },
+    "hand_pick": { "name": "Hand Pick", "plural": "Hand Picks", "kind": "tool", "belt": "pick", "tune": "tool.handPick" },
+    "steel_pick": { "name": "Steel Pick", "plural": "Steel Picks", "kind": "tool", "belt": "pick", "tune": "tool.steelPick" },
+    "scanner": { "name": "Scanner", "plural": "Scanners", "kind": "tool", "belt": "scanner" },
+    "builder": { "name": "Builder", "plural": "Builders", "kind": "tool", "belt": "builder" },
+    "repair_kit": { "name": "Repair Kit", "plural": "Repair Kits", "kind": "tool", "belt": "repair" },
+
+    "machete": { "name": "Machete", "plural": "Machetes", "kind": "weapon", "slot": "melee" },
+    "shock_baton": { "name": "Shock Baton", "plural": "Shock Batons", "kind": "weapon", "slot": "melee" },
+    "arc_maul": { "name": "Arc Maul", "plural": "Arc Mauls", "kind": "weapon", "slot": "melee" },
+    "bolt_driver": { "name": "Bolt Driver", "plural": "Bolt Drivers", "kind": "weapon", "slot": "ranged" },
+    "repeater_carbine": { "name": "Repeater Carbine", "plural": "Repeater Carbines", "kind": "weapon", "slot": "ranged" },
+    "pulse_rifle": { "name": "Pulse Rifle", "plural": "Pulse Rifles", "kind": "weapon", "slot": "ranged" },
+
+    "work_suit": { "name": "Settler Work Suit", "plural": "Settler Work Suits", "kind": "outfit" },
+    "ranger_rig": { "name": "Ranger Rig", "plural": "Ranger Rigs", "kind": "outfit" },
+    "forge_suit": { "name": "Forge Suit", "plural": "Forge Suits", "kind": "outfit" },
+    "exo_suit": { "name": "Pathfinder Exo-Suit", "plural": "Pathfinder Exo-Suits", "kind": "outfit" },
+    "warden_plate": { "name": "Warden Plate", "plural": "Warden Plates", "kind": "outfit" },
+
+    "backpack_frame": { "name": "Backpack Frame", "plural": "Backpack Frames", "kind": "chip" },
+    "sprint_servo": { "name": "Sprint Servo", "plural": "Sprint Servos", "kind": "chip" },
+    "harvester_grip": { "name": "Harvester Grip", "plural": "Harvester Grips", "kind": "chip" },
+    "shock_plate": { "name": "Shock Plate", "plural": "Shock Plates", "kind": "chip" },
+    "scanner_link": { "name": "Scanner Link", "plural": "Scanner Links", "kind": "chip" },
+    "medi_gel": { "name": "Medi-Gel", "plural": "Medi-Gels", "kind": "chip" },
+    "insulation": { "name": "Insulation", "plural": "Insulation", "kind": "chip" }
+  },
+  "piles": {
+    "stone": { "name": "Stone Pile", "item": "stone" },
+    "iron": { "name": "Iron Rubble", "item": "iron_ore" }
+  },
+  "start": {
+    "belt": { "axe": "hand_axe", "pick": "hand_pick", "scanner": "scanner", "builder": "builder", "repair": null },
+    "outfit": "work_suit",
+    "weapons": { "melee": "machete", "ranged": null }
+  }
+}

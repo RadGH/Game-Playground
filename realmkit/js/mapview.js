@@ -302,7 +302,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
     <div class="rk-fm-region" hidden></div>
     <div class="rk-fm-tools" role="toolbar" aria-label="Map">
       <button type="button" data-fm="world">World</button><button type="button" data-fm="region">Region</button><button type="button" data-fm="me">Find me</button><button type="button" data-fm="overlay" hidden aria-pressed="false"></button>
-      <button type="button" data-fm="out" aria-label="Zoom out">−</button><button type="button" data-fm="in" aria-label="Zoom in">+</button>
+      <button type="button" data-fm="out" aria-label="Zoom out">−</button><button type="button" data-fm="in" aria-label="Zoom in">+</button><button type="button" data-fm="close" class="rk-fm-close" aria-label="Close the map">✕ Close</button>
     </div>
     <div class="rk-fm-scale" aria-hidden="true"><i></i><span></span></div>
     <div class="rk-fm-card" hidden><div class="rk-fm-card-t"><b></b><span></span></div><div class="rk-fm-card-b">${travel ? '<button type="button" data-go="fly">Fly here</button><button type="button" data-go="walk">Walk here</button>' : ''}<button type="button" data-go="close" aria-label="Close">✕</button></div></div>`;
@@ -434,6 +434,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
   el.querySelector('.rk-fm-tools').addEventListener('click', e => {
     const b = e.target.closest('[data-fm]'); if (!b) return; b.blur();
     const k = b.dataset.fm;
+    if (k === 'close') { onClose(); dirty = true; return; }   // owner 12-11: a click / tap way out (Esc and B were the only ones)
     if (k === 'overlay') { overlay.on = !overlay.on; b.classList.toggle('on', overlay.on); b.setAttribute('aria-pressed', overlay.on); dirty = true; miniDirty = true; return; }
     if (k === 'world') api.world(); else if (k === 'region') api.region(); else if (k === 'me') api.me();
     else zoomAt(k === 'in' ? 0.5 : 2, cw / 2, ch / 2);

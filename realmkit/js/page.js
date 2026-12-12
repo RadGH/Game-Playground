@@ -273,7 +273,7 @@ async function startDrive(model = 'jeep') {
     lag.note('drive: loading');
     const [{ createRealmDrive }] = await Promise.all([import('../../drivekit/js/realm-drive.js'), loadHero()]);
     drive = await createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, lag, shadows: shadows.on, quality, getHero: () => loadHero(),
-      trees, rocks: detail ? (x, z, r) => detail.colliders(x, z, r) : null,
+      trees, rocks: detail ? (x, z, r) => detail.colliders(x, z, r) : null, boxes: (x, z, r) => towns.colliders(x, z, r),
       hudHost: $('#drive-hud'), touchHost: $('#touch-host'), onSeated: () => updateHint() });
     return drive;
   })();

@@ -117,3 +117,18 @@ test('two-bone leg IK puts the ankle on the target and bends the knee toward the
   const far = twoBoneIK(THREE, hip, knee, ankle, new THREE.Vector3(0, 0.9, 3), pole);
   assert.ok(far > 2 && far < 2.2, 'out of reach: the leg straightens toward it');
 });
+
+// R6 (owner report realmkit 312: "Bridge railing has no physics, can clip through and fall off"): the host's boxes
+// (railings, walls, houses) are solid for the vehicles.
+test('a railing box from the host stops a vehicle driving into it, at an angle too', async () => {
+  for (const yaw of [0, 0.6]) {
+    const rail = { x: FAR[0], z: FAR[1] + 30, w: 12, d: 0.2, yaw, y0: 250, y1: 251.1 };   // w across the jeep's path
+    const d = await createDrive({ ground: flat, boxes: (x, z, r) => (Math.hypot(rail.x - x, rail.z - z) < r + 10 ? [rail] : []) });
+    const v = d.addVehicle('jeep', null, { at: FAR, yaw: 0 });
+    d.enter(v, 'me', 0); run(d, 1);
+    run(d, 8, () => v.drive({ throttle: 0.8, steer: 0, handbrake: 0 }));
+    assert.ok(d.stats.boxes >= 1, 'the railing became a box');
+    assert.ok(v.state.pos[2] < rail.z, `stopped at the railing (yaw ${yaw}: at ${(v.state.pos[2] - FAR[1]).toFixed(1)} m, railing 30 m)`);
+    d.dispose();
+  }
+});

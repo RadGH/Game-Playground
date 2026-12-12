@@ -18,7 +18,7 @@ import { joltLoadMs } from './jolt.js';
 /** Rocks standing lower than this above the ground (metres, about knee height) are driven over, not hit. */
 export const LOW_ROCK = 0.5;
 
-export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
+export async function createRealmDrive({ THREE, scene, camera, renderer, realm, ctl, input, colliders = null, trees = null, rocks = null, boxes = null, lag, getHero, hudHost, touchHost, shadows = false, quality = 'medium', onSeated = () => {} }) {
   if (!document.querySelector('link[data-drivekit]')) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/drivekit.css', import.meta.url).href; l.dataset.drivekit = '1';
     document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; });
@@ -48,7 +48,8 @@ export async function createRealmDrive({ THREE, scene, camera, renderer, realm, 
       return r;
     },
   } : { near: (x, z, r) => posts(colliders, x, z, r) };
-  const drive = await createDrive({ ground, trees: treeSource });
+  // R6 (report 312): bridge railings, walls and houses as boxes the vehicles meet
+  const drive = await createDrive({ ground, trees: treeSource, boxes });
   lag?.note?.('drive: Jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const W = ctl.walker;

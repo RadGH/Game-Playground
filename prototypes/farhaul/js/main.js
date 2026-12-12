@@ -29,6 +29,9 @@ import { REALM_SIZE } from './sim/world.js';
 import { editList, editsJSON } from './sim/roads.js';
 import { kindOf, repairCost } from './sim/vehicles.js';
 import { createVehicleScreen } from './ui/vehicle.js';
+import { createTownUI } from './ui/towns.js';
+import { TOWN_LOOK } from './brief.js';
+import { listFor, servicesOpen, serviceDef, townDef } from './sim/towns.js';
 
 const url = p => new URL(p, import.meta.url);
 const params = new URLSearchParams(location.search);
@@ -80,6 +83,7 @@ app.input = input;
 const COVERED = ['screens', 'hud', 'touch-host', 'fa-drive-hud'];
 function syncCover() {
   const on = windows.count() > 0 || !!document.querySelector('.wn-modal, .cr-modal, .gdlg-modal, .gdlg');
+  document.body.classList.toggle('fa-win-open', windows.count() > 0);
   for (const id of COVERED) { const el = document.getElementById(id); if (!el) continue; el.toggleAttribute('inert', on); if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }
   for (const el of document.querySelectorAll('.rk-mini')) { if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }
 }
@@ -104,7 +108,7 @@ app.startNew = async ({ seed, dropGoods }) => {
   const old = await store.get();
   if (old && !await ask({ title: 'Start a new world?', text: `Your world (${screens.saveLine(old)}) will be replaced. Use Export in the menu first to keep a copy.`, ok: 'Start new', danger: true })) return;
   // ?debug=1 makes a debug world (the grant command: browser tests only; never offered on screen)
-  await enter({ seed, start: (landing, garage) => ({ op: 'new', opts: { seed, name: `World ${seed}`, landing, garage, settings: { dropGoodsOnDeath: dropGoods }, createdAt: Date.now(), debug: params.get('debug') === '1' } }) });
+  await enter({ seed, start: (landing, garage, places) => ({ op: 'new', opts: { seed, name: `World ${seed}`, landing, garage, places, townLook: TOWN_LOOK, settings: { dropGoodsOnDeath: dropGoods }, createdAt: Date.now(), debug: params.get('debug') === '1' } }) });
 };
 app.continueWorld = async () => {
   const rec = await store.get();
@@ -112,7 +116,7 @@ app.continueWorld = async () => {
   const seed = seedOf(rec.text);
   // H0: a world saved on another realm size (H1's 32 km) has its felled trees on the old land: start them fresh
   const sameLand = sizeOf(rec.text) === REALM_SIZE;
-  await enter({ seed, treeEdits: sameLand ? rec.treeEdits : null, groundEdits: sameLand ? groundOf(rec.text) : null, start: (landing, garage) => ({ op: 'load', text: rec.text, landing, garage }) });
+  await enter({ seed, treeEdits: sameLand ? rec.treeEdits : null, groundEdits: sameLand ? groundOf(rec.text) : null, start: (landing, garage, places, town) => ({ op: 'load', text: rec.text, landing, garage, places, townLook: TOWN_LOOK, town }) });
 };
 app.importWorld = async () => {
   const text = await pickSaveFile(); if (!text) return;
@@ -143,7 +147,11 @@ async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
   const link = createSimLink({ onEvents });
   app.link = link;
   let ready;
-  try { ready = await link.start(start(world.landing(), world.garage()), { ...T }); }
+  // H10: where every town's board and services stand (from the realm: js/places.js), into the sim with the start
+  const { townPlaces } = await import('./places.js');
+  const places = townPlaces(world.realm, data);
+  const lt = places.landing;
+  try { ready = await link.start(start(world.landing(), world.garage(), places, lt ? { x: lt.x, z: lt.z, R: lt.R } : null), { ...T }); }
   catch (e) { await tell({ title: 'That save would not load', text: e.message || 'It may be from a newer version of the game.' }); location.href = location.pathname; return; }
   // felled trees the save knows of but the tree list doesn't (a save made elsewhere): stumps for them too
   for (const id of ready.felled) if (!world.edits.get(id)) {
@@ -164,14 +172,16 @@ async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
   const THREE = await import('three');
   const { createBuilder } = await import('./play/build.js');
   const { createEffects } = await import('./play/effects.js');
-  const bs = world.board();
-  const board = { id: 'board', kind: 'board', static: true, at: bs.at, yaw: bs.yaw };
-  app.board = board;
+  // H10: the towns — their boards (drawn, solid), service doors, growth drawn by Realm Kit; the town windows
+  const { createTowns } = await import('./play/towns.js');
+  app.towns = createTowns({ world, data, places });
+  app.board = app.towns.statics.find(s => s.town === 'landing') || null;
+  app.townUI = createTownUI(app);
   // H8: the Landing's garage pad (bought vehicles wait on it; the world's own, from the realm: js/landing.js garageSpot)
   const gs = ready.view.world.garage || world.garage();
   const garage = { id: 'garage', kind: 'vehicle_pad', static: true, at: gs.at, yaw: gs.yaw };
   app.garage = garage;
-  app.builder = await createBuilder({ THREE, world, link, data, tune, toast: (t, k) => app.toast(t, k), statics: () => [board, garage] });
+  app.builder = await createBuilder({ THREE, world, link, data, tune, toast: (t, k) => app.toast(t, k), statics: () => [...app.towns.statics, garage] });
   app.piles = piles;
   app.fx = createEffects({ THREE, world, data });
   app.stations = createStations(app);
@@ -181,17 +191,24 @@ async function enter({ seed, treeEdits = null, groundEdits = null, start }) {
       // H8: your vehicle in reach comes first (Get in), then a placed thing
       const v = app.vehicles?.near(x, z, Math.max(r, tune('vehicle.reach')));
       if (v) return { ...v, repair: repairLine(v.thing.vehicle) };
-      const t = app.builder.thingAt(x, z, r); return t ? { ...t, ...thingLabel(t.thing) } : null;
+      const t = app.builder.thingAt(x, z, r); if (t) return { ...t, ...thingLabel(t.thing) };
+      // H10: a town service's door (Use opens its window)
+      const s = app.towns.near(x, z, Math.max(r, 3)); if (s) return { ...s, ...thingLabel(s.thing) };
+      // a building site going up: its stage (Use opens the town's board)
+      const site = app.towns.siteAt(x, z, r, app.link.view);
+      if (site && site.stage > 0) return { thing: { id: `site:${site.town}:${site.lot}`, kind: 'site', town: site.town, at: site.at }, dist: site.dist, label: `Building site: ${app.towns.siteName(site.town, site.lot)}`, sub: site.done ? 'Finished' : `Stage ${fmt(site.stage)} of 5`, verb: 'Board' };
+      return null;
     },
-    onOpen: t => { if (t.kind === 'vehicle') getIn(t.vehicle); else app.stations.open(t); } });
+    onOpen: t => { if (t.kind === 'vehicle') getIn(t.vehicle); else if (t.kind === 'board' || t.kind === 'site') app.townUI.board(t.town); else if (t.kind === 'service') app.townUI.service(t.town, t.service); else app.stations.open(t); } });
   app.vehicleScreen = createVehicleScreen(app);
   app.bag = createBag(app);
   app.builder.sync(ready.view);
+  app.towns.sync(ready.view, true);
   if (Object.keys(ready.view.vehicles || {}).length) await ensureVehicles(ready.view);
   world.syncEdits(editList(ready.view));
   app.fx.signs(Object.values(ready.view.fixtures || {}));
   piles.update(me.at[0], me.at[2], ready.view.piles);
-  world.maps.setOverlay(drawVehiclePins, 'Vehicles'); world.maps.overlayOn = true;
+  world.maps.setOverlay(drawVehiclePins, 'Pins'); world.maps.overlayOn = true;
   await world.ready;
   // a fresh world is saved straight away (so Continue is there even if the tab closes in the first minute)
   await saveNow();
@@ -232,7 +249,13 @@ async function getIn(id) {
 function thingLabel(f) {
   const v = app.link?.view;
   if (f.id === 'garage') return { label: 'The Landing — garage pad', sub: 'Buy a vehicle here' };
-  if (f.static) return { label: 'The Landing — town board', sub: 'What the town needs next' };
+  if (f.kind === 'board') return { label: `${app.towns.name(f.town)} — town board`, sub: boardLine(f.town) };
+  if (f.kind === 'service') {
+    const t = v?.towns?.[f.town], S = serviceDef(data, f.service);
+    if (t && servicesOpen(data, t).includes(f.service)) return { label: S.name, sub: S.about };
+    const at = townDef(data, t?.kind || 'landing')?.tiers.find(x => (x.services || []).includes(f.service));
+    return { label: S.name, sub: t?.build?.tier === at?.tier ? 'Being built' : `Opens at tier ${fmt(at?.tier || 0)}`, verb: 'Look' };
+  }
   if (f.kind === 'vehicle_pad') return { label: 'Vehicle pad', sub: f.job ? `Building a ${kindOf(data, f.job.kind).name.toLowerCase()}` : 'Build a vehicle here' };
   const name = data.recipes.fixtures[f.kind]?.name || 'Placed thing';
   if (f.machine) return { label: name, sub: signText(data, f) };
@@ -241,12 +264,21 @@ function thingLabel(f) {
   return { label: name, sub: 'Planks by hand, parts and tools' };
 }
 
+/** The board's one line for the prompt: the next list with counts, or what is going up. */
+function boardLine(id) {
+  const t = app.link?.view?.towns?.[id]; if (!t) return 'What the town needs next';
+  if (t.build) return `Building tier ${fmt(t.build.tier)}: ${fmt(Object.values(t.build.sites).filter(s => s.done).length)} of ${fmt(Object.keys(t.build.sites).length + t.build.queue.length)} finished`;
+  const need = listFor(data, t.kind, t.tier + 1);
+  return need ? Object.entries(need).map(([g, n]) => `${displayName(data, g, n)} ${fmt(t.given[g] || 0)} / ${fmt(n)}`).join(' · ') : 'Grown as far as it can';
+}
+
 // ------------------------------------------------------------------ what the sim says
 const eventLog = [];   // the last 300 sim events (tests, bug reports)
 function onEvents(events, view) {
   eventLog.push(...events); if (eventLog.length > 300) eventLog.splice(0, eventLog.length - 300);
   for (const e of events) try {
     if (e.type === 'picked' && e.player === 'p1') screens.gain(e.item, e.n);
+    else if (e.type === 'woke' && e.where === 'clinic') { if (app.vehicles?.seated) app.vehicles.leave(true); app.world?.placeWalker(e.at, { face: app.world.landingFace(e.at) }); app.toast('You wake at the Landing’s clinic.', 'info'); }
     else if (e.type === 'returned' || e.type === 'woke') { if (app.vehicles?.seated) app.vehicles.leave(true); app.world?.placeWalker(e.at, { face: app.world.landingFace(e.at) }); if (e.type === 'woke') app.toast(e.where === 'bed' ? 'You wake at your bed.' : 'You wake at the town.', 'info'); }
     else if (e.type === 'returnCancelled' && e.why !== 'died') app.toast(e.why === 'moved' ? 'Return home cancelled: you moved.' : e.why === 'hit' ? 'Return home cancelled: you were hit.' : 'Return home cancelled.', 'info');
     else if (e.type === 'roadRemoved' || e.type === 'roadBuilt' || e.type === 'roadUpgraded') { /* toasts come from the road tool */ }
@@ -260,6 +292,7 @@ function onEvents(events, view) {
     else if (e.type === 'vehicleWrecked' && e.owner === 'p1') app.toast(`${view.vehicles?.[e.vehicle]?.name || 'Your vehicle'} is wrecked: repair it to ${fmt(Math.round(tune('vehicle.wreckedUntil') * 100))} % to drive again.`, 'warn', 4000);
     else if (e.type === 'vehicleRepaired' && e.player === 'p1') app.toast(`Repaired: ${fmt(Math.ceil(e.health))} / ${fmt(kindOf(data, view.vehicles?.[e.vehicle]?.kind)?.health || 0)}.`, 'info');
     else if (e.type === 'repairStopped' && e.player === 'p1' && e.why === 'goods') app.toast(`Repair needs ${fmt(e.need)} ${displayName(data, e.item, e.need)} (you have ${fmt(e.have)}).`, 'warn');
+    else if (/^(serviceOpened|tierDone|townBuilding|siteDone|askMet|askNew|delivered)$/.test(e.type)) app.townUI?.onEvent(e, events);
     else if (e.type === 'died') app.toast(e.sack ? 'Knocked out. Your goods are in a sack where you fell.' : 'Knocked out. You keep everything.', 'warn', 4000);
     else if (e.type === 'refused' && e.command === 'returnHome') {
       app.toast(e.reason === 'cooldown' && e.readyAt ? `Return home is ready in ${fmt(Math.ceil((e.readyAt - app.link.clock.now()) / 1000))} s.` : reasonText(e.reason), 'warn');
@@ -268,6 +301,7 @@ function onEvents(events, view) {
   screens.updateHud(view);
   app.bag?.refresh();
   if (app.builder) { app.builder.sync(view); app.fx.signs(Object.values(view.fixtures || {})); app.stations.refresh(); }
+  if (app.towns) { app.towns.sync(view); app.townUI.refresh(); }
   if (view.editsChanged && app.world) app.world.syncEdits(editList(view));     // H5: roads and pads into the ground
   if (app.world && (app.vehicles || Object.keys(view.vehicles || {}).length)) ensureVehicles(view).catch(e => console.error('farhaul vehicles', e));
   app.vehicleScreen?.refresh();
@@ -319,6 +353,7 @@ app.toggleMap = () => toggleMap();
 let routeTo = null;
 /** Pins (name, health, fuel) and the marked route, drawn over the land by Realm Kit's map overlay (full map + corner map). */
 function drawVehiclePins(ctx, view, w, h) {
+  drawTownPins(ctx, view, w, h);
   const list = Object.values(app.link?.view?.vehicles || {}); if (!list.length) return;
   const sx = x => (x - view.x) / view.mpp + w / 2, sy = z => (z - view.z) / view.mpp + h / 2;
   const W = app.world.ctl.walker, big = w > 300;
@@ -340,6 +375,24 @@ function drawVehiclePins(ctx, view, w, h) {
     for (const [t, dy, f] of [[v.name, -15, '700 13px Barlow, system-ui, sans-serif'], [line2, -29, '500 11px Barlow, system-ui, sans-serif']]) {
       ctx.font = f; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, .95)'; ctx.strokeText(t, x, y + dy); ctx.fillStyle = '#4a2c14'; ctx.fillText(t, x, y + dy);
     }
+  }
+  ctx.restore();
+}
+/** H10: each growing town's board on the map (lessons 67: where the ask is) — its name and tier, or what it is building. */
+function drawTownPins(ctx, view, w, h) {
+  const places = app.link?.view?.world.places, towns = app.link?.view?.towns; if (!places || !towns) return;
+  const sx = x => (x - view.x) / view.mpp + w / 2, sy = z => (z - view.z) / view.mpp + h / 2, big = w > 300;
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  for (const [id, p] of Object.entries(places)) {
+    const t = towns[id]; if (!t) continue;
+    const x = sx(p.board[0]), y = sy(p.board[2]);
+    if (x < -60 || y < -60 || x > w + 60 || y > h + 60) continue;
+    const r = big ? 7 : 5;
+    ctx.beginPath(); ctx.rect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = t.build ? '#6fd3c8' : '#f0b44c'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#2b1d10'; ctx.stroke();
+    if (!big) continue;
+    // (Realm Kit labels the town itself: the pin adds only its tier, under the name)
+    const line = t.build ? `building tier ${fmt(t.build.tier)}` : `tier ${fmt(t.tier)} board`;
+    ctx.font = '600 11px Barlow, system-ui, sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, .95)'; ctx.strokeText(line, x, y + 20); ctx.fillStyle = '#4a2c14'; ctx.fillText(line, x, y + 20);
   }
   ctx.restore();
 }
@@ -494,6 +547,8 @@ function gameState() {
     roads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'road').map(e => ({ id: e.id, surface: e.surface, w: e.w, length: e.length, ends: [[e.pts[0], e.pts[1]], [e.pts[e.pts.length - 3], e.pts[e.pts.length - 2]]] })) : [], pads: v ? Object.values(v.edits || {}).filter(e => e.kind === 'pad').length : 0, roadStart: app.builder?.roads.start ?? null,
     vehicles: v ? Object.values(v.vehicles || {}).map(x => ({ id: x.id, kind: x.kind, name: x.name, at: x.at, yaw: x.yaw, health: x.health, wrecked: x.wrecked, fuel: x.fuel, modules: x.modules, paint: x.paint, driver: x.driver, recall: !!x.recall, cargo: v.containers[x.id]?.slots.filter(Boolean).length ?? 0 })) : [],
     seated: app.vehicles?.seated ?? null, driving: app.vehicles?.driver ?? false, credits: v?.me.credits ?? null, repairing: v?.me.repairing ?? null, vehicleScreen: app.vehicleScreen?.current ?? null,
+    towns: v ? Object.fromEntries(Object.entries(v.towns || {}).map(([id, t]) => [id, { kind: t.kind, tier: t.tier, given: t.given, build: t.build ? { tier: t.build.tier, queue: t.build.queue, sites: Object.fromEntries(Object.entries(t.build.sites).map(([k, s]) => [k, s.stage])) } : null, ask: t.ask ? { needs: t.ask.needs, given: t.ask.given, met: t.ask.met } : null }])) : null,
+    town: app.townUI?.current ?? null, places: v?.world.places ? Object.fromEntries(Object.entries(v.world.places).map(([id, p]) => [id, { kind: p.kind, board: p.board, services: p.services, name: app.towns?.name(id) }])) : null,
     bed: v?.me.bed ?? null, crafting: v?.me.crafting ?? null, aim: app.builder?.aim ? { kind: app.builder.aim.kind, mode: app.builder.aim.mode ?? null, ok: app.builder.aim.ok, reason: app.builder.aim.reason, okText: app.builder.aim.okText ?? null, grade: app.builder.aim.grade ?? null, length: app.builder.aim.length ?? null, row: app.builder.aim.row?.slice(0, 5) ?? null, base: app.builder.aim.base ?? null } : null, station: app.stations?.current ?? null, inHand: app.fx?.inHand ?? null, device: input.device, playTime: playTime(app.link?.clock.now() ?? 0),
   };
 }

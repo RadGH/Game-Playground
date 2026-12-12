@@ -42,7 +42,7 @@ export function createVehicleScreen(app) {
     if (r) toast(r.reason === 'needGoods' && r.item ? `Needs ${fmt(r.need)} ${displayName(data, r.item, r.need)} (you have ${fmt(r.have)})` : r.reason === 'tierLocked' ? lockText(r.tier) : r.reason === 'noCredits' ? `Needs ${fmt(r.need)} credits (you have ${fmt(r.have)})` : reasonText(r.reason), 'warn');
     return ev;
   };
-  const townName = t => data.towns.towns.landing.tiers.find(x => x.tier === t)?.name;
+  const townName = t => data.towns.kinds.landing.tiers.find(x => x.tier === t)?.name;
   const lockText = t => `Opens at the Landing’s tier ${fmt(t)}${townName(t) ? ` (${townName(t)})` : ''}`;
   const distTo = v => { const p = app.vehicles?.physOf(v.id)?.state.pos || v.at; return Math.hypot(p[0] - W().x, p[2] - W().z) - (kindOf(data, v.kind).halfLength || 1); };
   const beside = (v, r = app.tune('vehicle.reach')) => app.vehicles?.seated === v.id || distTo(v) <= r;

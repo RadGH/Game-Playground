@@ -78,8 +78,8 @@ for (const [id, P] of Object.entries(HK_PRESETS.presets)) {
   PRESET_INFO[id] = { id, bounds: P.bounds, R: Math.round(R), culture: P.culture, label: P.label, gates };
 }
 export { PRESET_INFO };
-const POP = { 'market-town': 900, 'farming-village': 260, 'frontier-outpost': 80, farmstead: 9, 'frontier-town': 300 };
-const ABOUT = { 'market-town': 'a market town', 'farming-village': 'a farming village', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead', 'frontier-town': 'a frontier town' };
+const POP = { 'market-town': 900, 'farming-village': 260, 'frontier-outpost': 80, farmstead: 9, 'frontier-town': 300, 'frontier-camp': 60 };
+const ABOUT = { 'market-town': 'a market town', 'farming-village': 'a farming village', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead', 'frontier-town': 'a frontier town', 'frontier-camp': 'a frontier camp' };
 
 /** A town's local point (the House Kit preset's frame, x east / z south before the turn) → world. */
 export function townToWorld(t, lx, lz) { const c = Math.cos(t.yaw), s = Math.sin(t.yaw); return [t.x + lx * c + lz * s, t.z - lx * s + lz * c]; }
@@ -345,7 +345,10 @@ export function planNetworks(realm, { onStage = null } = {}) {
     }
   }
   for (const kind of ['market-town', 'frontier-outpost', 'farming-village', 'farmstead']) {
-    const P = PRESET_INFO[kind], zoneWant = SPEC[kind]?.zone;
+    // H10: a kind's spec may name another House Kit preset to stand in its slot (Farhaul: the outpost is the frontier camp)
+    // and the tier it is planned at; the slot's kind stays on the record (t.kind) for names and labels
+    const pid = SPEC[kind]?.preset && PRESET_INFO[SPEC[kind].preset] ? SPEC[kind].preset : kind, tier0 = SPEC[kind]?.tier ?? null;
+    const P = PRESET_INFO[pid], zoneWant = SPEC[kind]?.zone;
     const scored = cand.filter(c => !zoneWant || zoneAt(L0, c.x, c.z)?.id === zoneWant).map(c => ({ c, s: score(kind, c) + 0.3 * R() })).filter(o => o.s > -1e8).sort((a, b) => b.s - a.s);
     let placed = 0; const st = siteStats[kind] = { want: COUNTS[kind], cand: scored.length, close: 0, unfit: 0 };
     // (H0: a brief with its own counts lets a kind's plateau take rougher ground, step by step, before giving up)
@@ -355,7 +358,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
       const fit = siteFit(c.x, c.z, P.R, MAXR[kind] * mult);
       if (!fit) { if (mult === 1) st.unfit++; continue; }
       if (mult > 1) st.mult = mult;
-      towns.push({ id: 'town' + towns.length, preset: kind, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[kind], node: c.k, about: ABOUT[kind] });
+      towns.push({ id: 'town' + towns.length, preset: pid, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[pid] ?? POP[kind], node: c.k, about: ABOUT[pid] ?? ABOUT[kind], ...(pid !== kind ? { kind } : {}), ...(tier0 ? { tier: tier0 } : {}) });
       placed++;
     }
   }

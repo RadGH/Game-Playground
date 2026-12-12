@@ -36,8 +36,8 @@ export function estimateWidth(text, style) {
 
 // signs and names shown only from this close (metres a pixel at most)
 // W3 / S3: towns by their preset (a market town from ~60 m a pixel, a farmstead only close in)
-const TOWN_CLOSE = { 'market-town': 60, 'farming-village': 32, 'frontier-outpost': 26, farmstead: 9 };
-const TOWN_PRIO = { 'market-town': 560, 'farming-village': 470, 'frontier-outpost': 430, farmstead: 250 };
+const TOWN_CLOSE = { 'market-town': 60, 'farming-village': 32, 'frontier-outpost': 26, 'frontier-camp': 26, 'frontier-town': 32, farmstead: 9 };
+const TOWN_PRIO = { 'market-town': 560, 'farming-village': 470, 'frontier-outpost': 430, 'frontier-camp': 430, 'frontier-town': 470, farmstead: 250 };
 const CLOSE = { harbour: 26, volcano: 30, summit: 13, waterfall: 9, pass: 9, oasis: 14, saltflat: 18, lake: 40, delta: 22 };
 const PRIO = { land: 1000, river: 700, lake: 600, harbour: 520, volcano: 450, summit: 400, delta: 380, oasis: 360, saltflat: 340, waterfall: 320, pass: 300 };
 

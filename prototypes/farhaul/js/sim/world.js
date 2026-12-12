@@ -5,6 +5,11 @@
 //   newPlayer(data, id, name, at)     a character as they wake for the first time
 //   addContainer(state, data, opts)   a storage container (crates arrive as build pieces in H3) → its id
 //   REALM_SIZE                        the realm's size in metres (8 km since H0) — the one place it is set
+//   moveToFrontier(state, { look, landing, garage, town })   H10: a world saved before the Landing became the frontier
+//                                     town (its gate, garage pad and board moved): the start spot and the garage pad are
+//                                     this realm's; vehicles parked on the old pad move to the new one; anyone standing on
+//                                     the new town's ground (town: { x, z, R }) or at the old start spot wakes at the new
+//                                     one → true if it moved anything
 //   moveToRealm(state, { size, landing })   a world saved on a realm of another size (H1's 32 km) moved onto this one:
 //                                     everyone and everything they own wakes at the new Landing; felled trees and
 //                                     touched rock piles start fresh (they were on the old land) → true if it moved
@@ -29,10 +34,13 @@
 //               page lays them into Realm Kit's realm.edits (js/sim/roads.js editList)
 //   vehicles    { [id]: vehicle } — H8: bought, built or granted vehicles (js/sim/vehicles.js; each also owns
 //               state.containers[id], its cargo); world.garage = { at, yaw } the Landing's garage pad (the page's realm)
-//   towns       { [id]: { tier, given } } — the Landing's tier and what was delivered toward the next (delivering: H10)
+//   towns       { [id]: town } — H10 (js/sim/towns.js): each town's tier, what was handed in toward the next, its building
+//               sites, the day's stock, the weekly ask; world.places = where each town's board and services stand (from the
+//               realm, set again on every load: js/places.js)
 import { newSlots } from './bag.js';
 import { tune } from './tuning.js';
 import { hashSeed } from './rng.js';
+import { newTown } from './towns.js';
 
 /** The realm's size in metres: 8 km (H0, owner: "the world is 8 km, rare resources 3-4 km out"). The one place it is set. */
 export const REALM_SIZE = 8192;
@@ -85,6 +93,8 @@ export function newWorld(data, opts = {}) {
       createdAt: opts.createdAt ?? null,
       realmSize: typeof opts.realmSize === 'number' ? opts.realmSize : null,
       garage: opts.garage && Array.isArray(opts.garage.at) ? { at: [...opts.garage.at], yaw: opts.garage.yaw || 0 } : null,
+      places: opts.places ? structuredClone(opts.places) : {},
+      townLook: opts.townLook ?? null,
     },
     online: opts.online === true,
     debug: opts.debug === true,
@@ -102,7 +112,7 @@ export function newWorld(data, opts = {}) {
     fixtures: {},
     edits: {},
     vehicles: {},
-    towns: { landing: { tier: 1, given: {} } },
+    towns: { landing: newTown('landing') },
   };
   state.players[playerId] = newPlayer(data, playerId, opts.playerName, landing);
   return state;
@@ -128,6 +138,23 @@ export function moveToRealm(state, { size, landing }) {
   for (const v of Object.values(state.vehicles || {})) { v.at = state.containers[v.id] ? [...state.containers[v.id].at] : near(k++); v.recall = null; v.driver = null; v.safe = null; }
   state.bases = {}; state.fixtures = {}; state.edits = {};
   state.trees = {}; state.felled = []; state.piles = {};
+  return true;
+}
+
+export function moveToFrontier(state, { look, landing, garage = null, town = null }) {
+  if (state.world.townLook === look) return false;
+  const oldLanding = state.world.landing, oldGarage = state.world.garage;
+  state.world.landing = [...landing];
+  if (garage) state.world.garage = { at: [...garage.at], yaw: garage.yaw || 0 };
+  const onTown = at => town && Math.hypot(at[0] - town.x, at[2] - town.z) < town.R + 10;
+  const near = (a, b, r) => a && b && Math.hypot(a[0] - b[0], a[2] - b[2]) < r;
+  for (const p of Object.values(state.players || {})) if (onTown(p.at) || near(p.at, oldLanding, 30)) { p.at = [...landing]; p.returning = null; }
+  for (const v of Object.values(state.vehicles || {})) {
+    if (garage && (near(v.at, oldGarage?.at, 8) || onTown(v.at))) { v.at = [...garage.at]; v.yaw = garage.yaw || 0; v.driver = null; if (state.containers[v.id]) state.containers[v.id].at = [...garage.at]; }
+    if (v.recall?.to?.where === 'garage' && garage) v.recall.to = { ...v.recall.to, at: [...garage.at], yaw: garage.yaw || 0 };
+  }
+  for (const d of state.drops || []) if (onTown(d.at)) d.at = [...landing];
+  state.world.townLook = look;
   return true;
 }
 

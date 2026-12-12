@@ -4,9 +4,12 @@
 //
 // Page → worker                                       Worker → page
 //   { op: 'new', opts, tuning }                         { op: 'ready', view, felled }          a fresh world
-//   { op: 'load', text, landing, garage, tuning }       { op: 'ready', view, felled }          an exported / stored save (landing:
-//                                                       this realm's start spot, for a save made on another size;
-//                                                       garage: the Landing's garage pad, H8, for a save made before it)
+//   { op: 'load', text, landing, garage, tuning,        { op: 'ready', view, felled }          an exported / stored save (landing:
+//     places, townLook, town }                          this realm's start spot, for a save made on another size;
+//                                                       garage: the Landing's garage pad, H8, for a save made before it;
+//                                                       H10: places = where the towns' boards and services stand (set on
+//                                                       every load: the realm decides), townLook + town = the Landing's
+//                                                       look and ground, to move an older save's start spots)
 //                                                       { op: 'error', code, message }         a save that would not load
 //   { op: 'cmd', cmd }                                  { op: 'events', events, view }
 //   { op: 'tune', key, value }                          (nothing: the next command reads it)
@@ -19,7 +22,7 @@
 // fleet.js reads modules.json — and a module worker whose evaluation awaits sets onmessage too late: the page's first
 // message was lost now and then and the loading screen hung)
 import { exportSave, importSave, SaveError } from './sim/save.js';
-import { REALM_SIZE, moveToRealm } from './sim/world.js';
+import { REALM_SIZE, moveToRealm, moveToFrontier } from './sim/world.js';
 
 const ME = 'p1';
 let sim = null, state = null, data = null;
@@ -91,6 +94,9 @@ self.onmessage = async ev => {
       if (m.landing) moveToRealm(state, { size: REALM_SIZE, landing: m.landing });
       // H8: a save from before the garage pad gets this realm's
       if (m.garage && !state.world.garage) state.world.garage = { at: [...m.garage.at], yaw: m.garage.yaw || 0 };
+      // H10: the towns' places from this realm; a save from before the frontier Landing moves its start spots
+      if (m.places) state.world.places = structuredClone(m.places);
+      if (m.townLook && m.landing) moveToFrontier(state, { look: m.townLook, landing: m.landing, garage: m.garage, town: m.town });
       if (!state.players[ME]) sim.applyInPlace(state, { type: 'join', player: ME, now: state.clock.now });
       self.postMessage({ op: 'ready', view: view(), felled: [...state.felled] });
     } else if (m.op === 'cmd') {

@@ -1,0 +1,134 @@
+{
+ "results": [
+  {
+   "name": "the realm's towns are places in the sim: the Landing, two villages, the frontier camp",
+   "ok": true,
+   "detail": "[[\"landing\",\"The Landing\"],[\"outpost\",\"Welea Camp\"],[\"village\",\"Stormcross\"],[\"village\",\"Darkdale\"]]"
+  },
+  {
+   "name": "the Landing is tier 1, its first list 100 logs · 60 stone · 20 iron ore",
+   "ok": true,
+   "detail": "{\"kind\":\"landing\",\"tier\":1,\"given\":{},\"build\":null,\"ask\":null}"
+  },
+  {
+   "name": "the Landing is House Kit's frontier town",
+   "ok": true,
+   "detail": "frontier-town"
+  },
+  {
+   "name": "at the board, Use is on the town board",
+   "ok": true,
+   "detail": "{\"kind\":\"thing\",\"id\":\"board:landing\"}"
+  },
+  {
+   "name": "the board opens: tier 1, the next list in one line with counts",
+   "ok": true,
+   "detail": "The Landing — town board\n×\n\nTier 1 of 5 · Landing\n\nNo discount yet\n\nNext: tier 2 · Camp\n\nLogs 0 / 100 · Stone 0 / 60 · Iron Ore 0 / 20\n\nLogs 0 / 100\nyou carry 0\nStone 0 / 60\nyou carry 0\nIron Ore 0 / 2"
+  },
+  {
+   "name": "the board offers \"Hand in from your bag\" with the count it takes",
+   "ok": true,
+   "detail": "Hand in from your bag: 180"
+  },
+  {
+   "name": "the full list starts the Camp's building sites: 3 at once, the fourth waits",
+   "ok": true,
+   "detail": "{\"tier\":2,\"queue\":[\"home-5\"],\"sites\":{\"workshop\":{\"stage\":1,\"startedAt\":10816,\"done\":false},\"mill-shed\":{\"stage\":1,\"startedAt\":10816,\"done\":false},\"home-4\":{\"stage\":1,\"startedAt\":10816,\"done\":false}},\"startedAt\":10816}"
+  },
+  {
+   "name": "the list took the goods from the bag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the workshop's site is drawn by Realm Kit (a House Kit building site)",
+   "ok": true,
+   "detail": "{\"at\":[-32,-12.5],\"w\":12,\"d\":9}"
+  },
+  {
+   "name": "the workshop went through stages 1-5, a picture of each",
+   "ok": true,
+   "detail": "1,2,3,4,5"
+  },
+  {
+   "name": "two (and more) sites finished",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "the last stage done: the Landing is tier 2 (Camp)",
+   "ok": true,
+   "detail": "{\"tier\":2,\"build\":false}"
+  },
+  {
+   "name": "a banner shows when the tier and its services open",
+   "ok": true,
+   "detail": "The Landing is now a Camp | Tier 2 reached"
+  },
+  {
+   "name": "at the workshop door, Use is on the Workshop",
+   "ok": true,
+   "detail": "{\"kind\":\"thing\",\"id\":\"svc:landing:workshop\"}"
+  },
+  {
+   "name": "the workshop's window: motorbikes for sale, 5 % off in town",
+   "ok": true,
+   "detail": "The Landing — Workshop | Motorbikes and vehicle parts. | × | Vehicles | Buy |  | You have 250 credits |  | 5 % off in town |  | Motorbike | Two seats, quick on trails, six slots of cargo. | 85 km/h · 2 seats · 6 cargo slots · health 200 · 3 fue"
+  },
+  {
+   "name": "a motorbike bought at the workshop waits on the garage pad",
+   "ok": true,
+   "detail": "[\"motorbike\"]"
+  },
+  {
+   "name": "the workshop sells fittings and gear sets with price and today's stock",
+   "ok": true,
+   "detail": "The Landing — Workshop | Motorbikes and vehicle parts. | × | Vehicles | Buy |  | You have 250 credits |  | 5 % off in town |  | Fittings | 7.13 credits each | 25 left today · you have "
+  },
+  {
+   "name": "a toast does not cover the window's title",
+   "ok": true,
+   "detail": "{\"overlap\":false,\"t\":[14,51],\"h\":[165.015625,236.015625]}"
+  },
+  {
+   "name": "the trading post pays 3.3 credits a log at the Camp (+10 %)",
+   "ok": true,
+   "detail": "The Landing — Trading post | Buys and sells goods. | × | Buy | Sell |  | You have 250 credits |  | 5 % off in town |  | Log | Pays 3.3 credits each +10 % | you have 10 | Sell 1: 3 cr | Sell 10: 33 cr | Stone | Pays 1 credit each | you"
+  },
+  {
+   "name": "10 logs sold for 33 credits",
+   "ok": true,
+   "detail": "250 → 283"
+  },
+  {
+   "name": "the map's Go home button clears the map's bottom bar and scale",
+   "ok": true,
+   "detail": "{\"g\":[794,842,572.2890625,793.7109375],\"hit\":false}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "landing": {
+   "x": 4064,
+   "z": 4384,
+   "yaw": 0.6,
+   "preset": "frontier-town",
+   "R": 128,
+   "level": 419.56
+  },
+  "view": [
+   4091.5832808142654,
+   4371.187403872697
+  ]
+ }
+}

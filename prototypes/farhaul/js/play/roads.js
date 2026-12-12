@@ -18,6 +18,7 @@ import { townLots, realmGround, roadProbe, roadSnaps } from '../roadground.js';
 import { count } from '../sim/bag.js';
 import { displayName } from '../sim/items.js';
 import { reasonText } from '../sim/text.js';
+import { viewOpen, tierLockText } from '../sim/towns.js';
 
 const pct = g => `${Math.round(g * 100)} %`;
 
@@ -108,6 +109,8 @@ export function createRoadTool({ THREE, world, link, data, tune, toast }) {
     if (!hit) { hide(); return (aim = null); }
     const p = snap(hit.point.x, hit.point.z);
     const label = S.name;
+    // H10: a surface the Landing hasn't opened yet
+    if (!viewOpen(link.view, S.unlock)) { hide(); return (aim = { kind: 'road', mode: 'locked', surface, ok: false, reason: tierLockText(data, S.unlock), cost: S.per10, label }); }
     if (!start) {
       // an upgrade (your road under the crosshair, a better surface chosen), else a start
       const r = roadAt(hit.point.x, hit.point.z), nearEnd = r && [0, r.pts.length - 3].some(k => Math.hypot(r.pts[k] - hit.point.x, r.pts[k + 1] - hit.point.z) < tune('road.snap'));

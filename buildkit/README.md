@@ -88,6 +88,8 @@ ground or a floor, clear of walls) is the game's rule (Farhaul's sim). Tabard's 
 **H8 (2026-12-12, Farhaul):** `vehicle_pad` — a 5.2 × 9.2 m concrete slab 0.1 m high (a 7.4 m truck fits), edge and end
 bands, a dashed lane line, tie-down rails, corner lights; low enough to walk and drive over (Farhaul levels the ground
 under it with a Realm Kit pad and keeps its colliders out of Drive Kit's statics).
+**H10 (2026-12-12, Farhaul):** `stone_works` — a block saw on a concrete plinth (a gantry with a big blade over a sled of
+stone, cut blocks stacked beside it), 2.8 × 1.8 m, 2.3 m high; mesh rules 0 faults.
 
 ## Drawing (`js/draw.js`)
 

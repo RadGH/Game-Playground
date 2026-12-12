@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-towns",
+      "date": "2026-12-12",
+      "title": "Towns that grow",
+      "items": [
+        "The Landing is now a near-future frontier town. Its board stands outside the Landing office in town: it shows what the town needs next in one line, like “Logs 30 / 100 · Stone 0 / 60 · Iron Ore 0 / 20”.",
+        "Walk up to the board and press Use to hand in goods from your bag — or park a vehicle of yours by the board and hand in its cargo with one button.",
+        "A full list starts the next tier: new buildings go up on their lots in front of you, three at a time — stakes, foundation, frame and scaffold, walls, then the finished building — about 45 seconds a stage. When the last one is done the town reaches its new tier and its new services open with a banner.",
+        "The Landing grows through five tiers (Landing, Camp, Settlement, Town, Hub). Each one opens more: the Camp brings the workshop (motorbikes), the sawmill yard, the sawmill, kiln, smelter and the new stone works, dirt roads, steel tools and the first vehicle modules; the Settlement brings the garage (jeeps), the fuel stop, stone building pieces and gravel roads; the Town brings the truck yard, the clinic and paved roads.",
+        "Shops: walk to a shop’s door and press Use to buy and sell. Each tier takes more off the town’s prices (5 % at the Camp, up to 20 %) and stocks more; stock comes back every day (40 minutes of play). The sawmill yard pays 10 % more for logs.",
+        "From the Camp, the Landing posts a weekly ask on its board: meet it for 200 to 800 credits and 5 % more off the next week. Missing it costs you nothing.",
+        "The two farming villages and the frontier camp out past the Crystal Fields grow too (three tiers each, smaller lists). Villages pay 25 % more for hides, meat and planks and sell fuel cans from the start; the camp pays 25 % more for Lumite, Heartwood and beast cores.",
+        "Machines, steel tools, road surfaces, vehicles and modules now open as the Landing grows (they were all open before). The trading post sells hides until hunting arrives.",
+        "Phones: a message no longer covers the top of an open window, and the map’s Go home button no longer sits on the map’s bottom bar.",
+        "Older worlds: the Landing has a new layout, so your start spot and the garage pad by the gate move to the new town; a vehicle parked on the old pad moves with it, and anyone standing where the new town now is wakes at the new start spot. Bases you built stay where they are."
+      ]
+    },
+    {
       "id": "2026-12-12-vehicles",
       "date": "2026-12-12",
       "title": "Vehicles: buy, build, drive, repair",

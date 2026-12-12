@@ -160,3 +160,55 @@ button.rk-home { padding: 0; font-size: 20px; line-height: 1; cursor: pointer; }
 .rk-edit output:empty { display: none; }
 @media (pointer: coarse) { .rk-edit button { min-height: 44px; } .rk-edit { top: calc(160px + var(--safe-t, 0px)); } }
 @media (max-width: 520px) { .rk-edit { padding: 3px; gap: 2px; } .rk-edit > span { display: none; } .rk-edit button { padding: 0 9px; } }
+
+/* H13 map layers (js/maplayers.js, js/mapview.js): the game's own buttons inside the map's box, the controller's crosshair,
+   the filter chips, the pin card's lines, the pin editor */
+.rk-fm-game { position: absolute; inset: 0; pointer-events: none; }
+.rk-fm-game > * { pointer-events: auto; }
+.rk-fm-cross { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; }
+.rk-fm-cross[hidden] { display: none; }
+.rk-fm-cross::before, .rk-fm-cross::after { content: ''; position: absolute; background: rgba(246, 239, 220, .95); box-shadow: 0 0 0 1px rgba(43, 29, 16, .7); }
+.rk-fm-cross::before { left: 14px; top: 0; width: 2px; height: 30px; }
+.rk-fm-cross::after { top: 14px; left: 0; height: 2px; width: 30px; }
+.rk-fm-layers { position: absolute; left: calc(12px + var(--safe-l)); top: calc(112px + var(--safe-t)); width: min(300px, calc(100vw - 24px)); max-height: calc(100% - 200px - var(--safe-t) - var(--safe-b)); display: flex; flex-direction: column; border-radius: 12px; background: var(--rk-panel); border: 1px solid var(--rk-line); backdrop-filter: blur(8px); color: var(--rk-ink); overflow: hidden; }
+.rk-fm-layers[hidden] { display: none; }
+.rk-fm-layers-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 8px 6px 12px; border-bottom: 1px solid var(--rk-line); }
+.rk-fm-layers-h b { font-size: 14px; }
+.rk-fm-layers-h span { display: flex; gap: 4px; }
+.rk-fm-layers button, .rk-fm-edit button, .rk-fm-card-b button { min-height: 40px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--rk-line); background: transparent; color: var(--rk-ink); font: inherit; font-size: 13px; cursor: pointer; }
+.rk-fm-layers .rk-primary, .rk-fm-edit .rk-primary, .rk-fm-card-b .rk-primary { background: var(--rk-accent); border-color: var(--rk-accent); color: #1c1408; font-weight: 600; }
+.rk-fm-layers-s { overflow-y: auto; padding: 6px 10px 10px; overscroll-behavior: contain; }
+.rk-fm-layers-g h4 { margin: 8px 2px 4px; font-size: 11.5px; font-weight: 600; color: var(--rk-dim); text-transform: uppercase; letter-spacing: .04em; }
+.rk-fm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.rk-fm-layers button.rk-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 7px; border-radius: 18px; opacity: .55; }
+.rk-fm-layers button.rk-chip.on { opacity: 1; background: rgba(255, 255, 255, .1); border-color: rgba(226, 179, 90, .7); }
+.rk-chip b { min-width: 1.4em; padding: 1px 6px; border-radius: 9px; background: rgba(255, 255, 255, .12); font-size: 11.5px; font-weight: 600; text-align: center; }
+.rk-chip .rk-shape { flex: none; }
+.rk-fm-card-l { margin: 0; padding: 0 4px 0 20px; font-size: 13px; color: var(--rk-ink); display: grid; gap: 2px; }
+.rk-fm-card-l[hidden] { display: none; }
+.rk-fm-card-b { flex-wrap: wrap; }
+.rk-fm-card-b button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--rk-accent); }
+.rk-fm-card-b button:disabled { opacity: .5; cursor: default; }
+.rk-fm-edit { position: absolute; left: 50%; bottom: calc(72px + var(--safe-b)); transform: translateX(-50%); width: min(400px, calc(100vw - 24px)); box-sizing: border-box; padding: 10px 12px 12px; border-radius: 12px; background: var(--rk-panel); border: 1px solid var(--rk-line); backdrop-filter: blur(8px); color: var(--rk-ink); display: flex; flex-direction: column; gap: 8px; }
+.rk-fm-edit[hidden] { display: none; }
+.rk-fm-edit-h { display: flex; justify-content: space-between; align-items: baseline; }
+.rk-fm-edit-h span { color: var(--rk-dim); font-size: 12px; }
+.rk-fm-edit-name { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--rk-dim); }
+.rk-fm-edit-name input { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--rk-line); background: rgba(0, 0, 0, .25); color: var(--rk-ink); font: inherit; font-size: 16px; }
+.rk-fm-edit-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.rk-fm-edit-row button { padding: 0; min-height: 40px; display: grid; place-items: center; }
+.rk-fm-edit-row button[aria-pressed="true"] { background: rgba(255, 255, 255, .16); border-color: var(--rk-accent); box-shadow: inset 0 0 0 1px var(--rk-accent); }
+.rk-fm-edit-b { display: flex; gap: 6px; }
+.rk-fm-edit-b button { flex: 1; }
+.rk-fullmap .rk-pad-focus { outline: 3px solid #ffd27a; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .rk-fm-tools { max-width: calc(100vw - 12px); overflow-x: auto; scrollbar-width: none; }
+  .rk-fm-layers { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); width: auto; top: calc(60px + var(--safe-t)); max-height: calc(100% - 136px - var(--safe-t) - var(--safe-b)); }
+  .rk-fm-edit { bottom: calc(66px + var(--safe-b)); }
+  .rk-fullmap.rk-fm-busy .rk-fm-game { visibility: hidden; }
+}
+/* H13: zoom + / − as their own stack at the right edge (the tool row keeps to one line on a phone) */
+.rk-fm-zoom { position: absolute; right: calc(12px + var(--safe-r)); top: calc(70px + var(--safe-t)); display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: 12px; background: var(--rk-panel); border: 1px solid var(--rk-line); }
+.rk-fm-zoom button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--rk-ink); font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; }
+.rk-fm-zoom button:hover, .rk-fm-zoom button:focus-visible { background: rgba(255, 255, 255, .08); }
+@media (max-width: 640px) { .rk-fm-zoom { right: calc(8px + var(--safe-r)); top: 50%; transform: translateY(-50%); } .rk-fm-tools button { padding: 0 9px; } }

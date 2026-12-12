@@ -59,15 +59,19 @@ const MAX_REACH = 2 * 0.6 * 50 * CROWN_GAP;               // the farthest two cr
 const geAt = { on: false, id: null, kind: null, core: 1e9 };
 export function editUnder(realm, x, z, r) {
   const ge = realm.edits;
-  for (let k = -1; k < 4; k++) {
-    const px = k < 0 ? x : x + r * Math.cos(k * 1.5708), pz = k < 0 ? z : z + r * Math.sin(k * 1.5708);
+  // the trunk's foot, then two rings (half and all of r, 8 directions)
+  for (let k = -1; k < 16; k++) {
+    const rr = k < 8 ? r * 0.5 : r, a = k * 0.7854;
+    const px = k < 0 ? x : x + rr * Math.cos(a), pz = k < 0 ? z : z + rr * Math.sin(a);
     ge.at(px, pz, realm.heightAt(px, pz), geAt);
     if (geAt.on) return geAt.id;
   }
   return null;
 }
-/** How near a player edit a trunk (or a shrub) may stand (m). */
-export const EDIT_CLEAR = { tree: 1.5, shrub: 0.6 };
+/** How near a player edit a trunk (or a shrub) may stand (m) — Realm Kit's own roads keep trees 4 m and shrubs 2 m off
+ *  (surface.js / plant.js W3), and the edit's dirt is drawn from 2 m vertices, so it reaches ~2 m past the edit: a tree
+ *  nearer than this stood in the drawn dirt (lead's look at H4's first shots). */
+export const EDIT_CLEAR = { tree: 4, shrub: 2 };
 
 export function plantTile(realm, tx, tz, size = 128) {
   // H4 (the player edits layer, js/groundedits.js): a tile an edit reaches into is planted as the ground was made (the

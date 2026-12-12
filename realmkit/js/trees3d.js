@@ -650,6 +650,17 @@ void main() {
     /** H4: the ground changed in [x0, z0, x1, z1] (a player edit): the tiles there planted again. */
     refresh, get refreshing() { return redoing.size + staleT.size; },
     chop: (id, o) => felling.chop(id, o), impact: (id, o) => felling.impact(id, o),
+    /** Tests (H4): every tree DRAWN now inside [x0, z0, x1, z1], read back from the instance buffers themselves — the near
+     *  trees (each kind's instances, scale > 0) and the far cards (size > 0): [{ tier, id, x, y, z, h }]. */
+    drawnIn(x0, z0, x1, z1) {
+      const out = [], e = new THREE.Vector3();
+      for (const K of kinds) {
+        const m = K.meshes?.[0]; if (!m) continue;
+        for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, m4); e.setFromMatrixPosition(m4); const s2 = sc.setFromMatrixScale(m4).x; if (s2 > 0 && e.x >= x0 && e.x <= x1 && e.z >= z0 && e.z <= z1) out.push({ tier: 'near', id: K.id, shrub: K.shrub ??= isShrub(K.id), x: e.x, y: e.y, z: e.z, h: s2 }); }
+      }
+      if (farMesh) { const A = farMesh.geometry.getAttribute('aPos').array, n = farMesh.geometry.instanceCount; for (let i = 0; i < n; i++) { const x = A[i * 4], z = A[i * 4 + 2]; if (A[i * 4 + 3] > 0 && x >= x0 && x <= x1 && z >= z0 && z <= z1) out.push({ tier: 'far', x, y: A[i * 4 + 1], z, h: A[i * 4 + 3] }); } }
+      return out;
+    },
     /** Tests: how one tree is drawn now — cut, its near instance's scale (0 = hidden), its far card's size (0 = hidden). */
     drawnAt(id) {
       const p = TK.parseTreeId(id), T = p && tiles.get(Math.floor(p.x / TILE) + ':' + Math.floor(p.z / TILE));

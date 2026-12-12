@@ -1129,7 +1129,7 @@ grade both ways inside the ±6 m box; `ok: false` with a reason a player can rea
 |---|---|---|
 | **One height** | `shape.heightAt` → `edits.carve(h, x, z)` last: the core at its height, the banks clamp the ground to y ± d ÷ 1.5. A 64 m grid of the edits, so a point asks only the few near it. | `js/groundedits.js`, `js/shape.js` |
 | **Cover** | `surfaceAt`: on an edit (its core, or a bank that moved the ground) no trees, canopy, grass or small things, the ground drawn as dirt (worked earth; a game paints its own surface later), `out.edit` its id. | `js/surface.js` |
-| **Trees + rocks** | A tile an edit reaches into is planted (and its rocks laid) **as the ground was made** (`edits.suspend`), then what stands on an edit (a trunk within 1.5 m, a shrub 0.6 m, a rock's reach) is dropped and the rest stood on the edited ground: **nothing else moves and nothing new grows** (the rocks' random numbers do not shift). What was dropped is listed (`cleared`); on `add` a worker lists everything one edit takes (`editCleared`) and the page puts it into the **felled list** (Tree Kit's world edits: `state 'gone'`, cause `clear`; rocks as `rock.<kind>` records) — so it stays gone when the edit is removed. Rocks in that list are left out of every detail tile (`realm.clearedRocks` in the workers). | `js/plant.js`, `js/detail.js`, `js/worker.js` |
+| **Trees + rocks** | A tile an edit reaches into is planted (and its rocks laid) **as the ground was made** (`edits.suspend`), then what stands on an edit or too near it (a trunk within 4 m, a shrub within 2 m — the clearance Realm Kit's own roads keep, and as far as the edit's dirt is drawn past it; a rock within its reach) is dropped and the rest stood on the edited ground: **nothing else moves and nothing new grows** (the rocks' random numbers do not shift). What was dropped is listed (`cleared`); on `add` a worker lists everything one edit takes (`editCleared`) and the page puts it into the **felled list** (Tree Kit's world edits: `state 'gone'`, cause `clear`; rocks as `rock.<kind>` records) — so it stays gone when the edit is removed. Rocks in that list are left out of every detail tile (`realm.clearedRocks` in the workers). | `js/plant.js`, `js/detail.js`, `js/worker.js` |
 | **Workers + rebuilds** | `js/editlayer.js attachEditLayer`: every change sends the whole list to every worker (`gedits`), then rebuilds over the edit's bounds: the ground pieces with a lattice vertex there (`ground.refresh`: the old piece stays drawn until its new one arrives — no hole; a piece in flight is asked again), the tree tiles, the grass / rock tiles, the map pieces (`maps.refreshArea`) and any Drive Kit ground patch (`drive.refreshGround`: under a vehicle at once, only the part inside the bounds; elsewhere a few rows a frame). `layer.last` says what was rebuilt and how long it took. | `js/editlayer.js`, `js/terrain3d.js`, `js/trees3d.js`, `js/detail3d.js`, `js/mapview.js`, `drivekit/js/drive.js`, `drivekit/js/ground.js` |
 | **Map** | The pieces are drawn again from the edited ground (dirt + the cut / fill shading); the edits themselves over the land: roads as worked-earth bands at their width (at least ~2 px), pads as rectangles. | `js/mapview.js` |
 | **Saved** | The review page keeps the list with the realm in this browser (`cache.putGround`, 1.2 s after a change; the felled list as before), loaded and sent to the workers before anything is built (`sendEditsFirst`); `?edits=0` opens without either. A game: `createRealmView({ groundEdits })` + `realm.edits.toJSON()` in its own save, `view.setDrive(drive)` for its vehicles. | `js/cache.js`, `js/page.js`, `js/view.js` |
@@ -1139,12 +1139,13 @@ Numbers (this PC, seed 1 at 8 km; `node realmkit/tools/h4-shots.mjs`, `PHONE=1` 
 
 | | desktop | phone-sized |
 |---|---|---|
-| a 120 m road over a hill (cut 3.7 m): rebuilt everywhere | 1.2 s (28 pieces, 9 tree tiles, 16 grass tiles, 3 map pieces, 1 patch; 42 trees + 5 rocks cleared) | 1.4 s (31 pieces, 7 rocks) |
+| a 120 m road over a hill (cut 3.7 m): rebuilt everywhere | 1.2–1.3 s (28 pieces, 9 tree tiles, 16 grass tiles, 3 map pieces, 1 patch; 49 trees + 5 rocks cleared) | 1.4 s (31 pieces, 7 rocks) |
 | this thread's own work for it | 15 ms (the jeep's patch under it, 0.3 ms without a vehicle) | 76–80 ms (the patch under the jeep) |
 | frames while it rebuilds | median 16.7, p95 16.8, worst 16.8 ms | median 16.7, p95 33, worst 83–100 ms (the one frame the patch is sampled) |
 | a 14 × 14 m pad on a slope (cut 2, fill 2 m) | 0.55 s, 0.3 ms this thread, worst frame 16.7 ms | 0.6 s, 1.5 ms, worst 33 ms |
 | the jeep put down beside the hill, the road laid under it, then driven over it | 130 m of 120 at up to 77 km/h, body never under its resting height over the ground (−0.21 vs −0.49 m) | the same (−0.21 m) |
 | reload | both edits back, the road's middle on its profile to the mm | the same |
+| trees DRAWN on or near an edit, any tier (read back from the near instances and the far cards, edit settled; road twice, pad once) | 0 of 259 (249 near, 10 far) on the road, 0 of 86 on the pad | 0 of 260, 0 of 86 |
 | console errors | 0 | 0 |
 
 Checks: `node --test realmkit/tests/h4.test.mjs` — 8: the list (add / remove / ids / rounding / JSON / onChange, a road
@@ -1153,9 +1154,9 @@ line), roads on their profile, graded, cut / fill ≤ 6 m; **drawn == walked == 
 on each of 3 seeds** (the finest ground piece built as the workers build it, `groundAt`, and a ray onto Jolt's own
 heightfield: worst 0.01 cm drawn-walked, 1.2 cm driven, ~6,000 points a seed); **remove = the old ground exactly** (heights
 at every detail, the walked ground, a tree tile, a grass / rock tile byte for byte); **no tree, shrub or grass on an edit**,
-no tree added or moved, every tree kept or cleared, no rock or prop on an edit or moved, a cleared rock gone after its edit
+no tree within 4 m (a shrub 2 m) of one, no tree added or moved, every tree kept or cleared, no rock or prop on an edit or moved, a cleared rock gone after its edit
 is removed; edits survive a reload (JSON into a realm rebuilt from its data); no edits = the same realm; Drive Kit's patch
-under a parked jeep follows a road laid under it. Pictures `shots/h4/{desk,phone}-{road,pad}-{before,after}.jpg`,
+under a parked jeep follows a road laid under it. Pictures `shots/h4/{desk,phone}-{road,pad}-{before,after}.jpg`, `-road-top.jpg` (straight down: the round birch in the side view stands 8.7 m off the cutting, its crown at the edge),
 `-drive.jpg` (the chase camera halfway along the fresh road), `-map.jpg`, `numbers-{desk,phone}.json`.
 
 Not done / left:
@@ -1164,6 +1165,9 @@ Not done / left:
 - **Water**: an edit over a river or lake fills it (the kit refuses nothing); the game's road tool refuses water (H5).
 - **Build Kit foundations** flatten their pads in H5 (a foundation = a pad record).
 - A real-phone check.
+- (Fixed after the lead's look at the first shots: trees stood 1.5–3 m beside the edits, in the edges of the drawn dirt —
+  the clearance was 1.5 m from the footprint. Now 4 m / 2 m, and `tools/h4-shots.mjs` reads every drawn tree of every tier
+  back from the instance buffers, `trees.drawnIn(x0, z0, x1, z1)`, and fails on one on or near an edit.)
 
 ## How it is drawn
 

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { generateRealm, realmFromData } from '../js/realm.js';
 import { createGroundEdits, planPad, planRoad, EDIT_RULES, GROUND_EDITS_FORMAT } from '../js/groundedits.js';
 import { buildNode } from '../js/nodebuild.js';
-import { plantTile, EDIT_CLEAR, isShrub } from '../js/plant.js';
+import { plantTile, EDIT_CLEAR, isShrub, editUnder } from '../js/plant.js';
 import { detailTile, DETAIL_TILE, ITEM, PROP_KINDS, rockId } from '../js/detail.js';
 import { latticeHeights } from '../js/nodebuild.js';
 import { createDrive } from '../../drivekit/js/drive.js';
@@ -192,6 +192,7 @@ test('no tree, shrub or grass on an edit; nothing else moves; what was cleared i
       const k = key(after.trees, o, after.kinds), x = after.trees[o], z = after.trees[o + 2];
       assert.ok(was.has(k), 'no new tree: ' + k);
       assert.equal(R.edits.at(x, z, R.heightAt(x, z)).on, false, 'no tree on an edit');
+      assert.equal(editUnder(R, x, z, isShrub(after.kinds[after.trees[o + 5]].split('|')[0]) ? EDIT_CLEAR.shrub : EDIT_CLEAR.tree), null, 'no tree within its clearance of an edit (4 m, a shrub 2 m: the dirt is drawn that far)');
       assert.ok(Math.abs(after.trees[o + 1] - R.heightAt(x, z, 4)) < 1e-4, 'stands on the edited ground');
     }
     assert.equal(after.trees.length / 6 + after.cleared.length, before.trees.length / 6, 'every tree kept or cleared');

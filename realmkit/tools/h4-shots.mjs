@@ -3,7 +3,7 @@
 // while it rebuilds), a jeep put down beside the hill, the road laid under it fresh, then driven over it (never below
 // the ground), and the edits back after a reload; 0 console errors.
 //   node realmkit/tools/h4-shots.mjs      PHONE=1 (390 × 664, touch, Low, CPU ×4)   SEED=1   SIZE=8192
-// → realmkit/shots/h4/<desk|phone>-{road,pad}-{before,after}.jpg, -map.jpg, -drive.jpg + numbers-<desk|phone>.json.
+// → realmkit/shots/h4/<desk|phone>-{road,pad}-{before,after}.jpg, -road-top.jpg, -map.jpg, -drive.jpg + numbers-<desk|phone>.json.
 // Takes the heavy-job lock (Playwright). The page's store is left without edits at the end.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -34,6 +34,18 @@ const camAt = (p, t) => page.evaluate(([p, t]) => {
   K.camera.position.set(...p); K.ctl.fly.yaw = Math.atan2(-(t[0] - p[0]), -(t[2] - p[2])); K.ctl.fly.pitch = Math.atan2(t[1] - p[1], Math.hypot(t[0] - p[0], t[2] - p[2]));
 }, [p, t]);
 const shot = async name => { await page.screenshot({ path: `${OUT}${tag}-${name}.jpg`, type: 'jpeg', quality: 85 }); console.log('shot', tag, name); };
+/** H4 (lead's look): every tree DRAWN now near an edit, of any tier, read from the instance buffers — none may stand on
+ *  the edit's footprint (its core or a bank), and none nearer than the clearance (trees 4 m, shrubs 2 m). */
+const drawnOnEdit = id => page.evaluate(id => {
+  const K = window.realmkit, R = window.realm, rec = K.groundEdits.get(id), b = K.groundEdits.bounds(rec);
+  const near = (x, z, r) => { for (let k = -1; k < 16; k++) { const rr = k < 8 ? r / 2 : r, a = k * 0.7854, px = k < 0 ? x : x + rr * Math.cos(a), pz = k < 0 ? z : z + rr * Math.sin(a); if (R.edits.at(px, pz, R.heightAt(px, pz)).on) return true; } return false; };
+  const all = K.trees.drawnIn(...b), on = [], close = [];
+  for (const t of all) {
+    if (R.edits.at(t.x, t.z, R.heightAt(t.x, t.z)).on) on.push(t);
+    else if (near(t.x, t.z, t.shrub ? 2 : 4)) close.push(t);
+  }
+  return { checked: all.length, near: all.filter(t => t.tier === 'near').length, far: all.filter(t => t.tier === 'far').length, onFootprint: on.length, withinClearance: close.length, examples: [...on, ...close].slice(0, 4) };
+}, id);
 /** Add an edit and time its rebuild: edit → every view rebuilt, this thread's share, the frames meanwhile. */
 const timedAdd = rec => page.evaluate(async rec => {
   const K = window.realmkit, frames = []; let last = performance.now(), on = true;
@@ -95,6 +107,7 @@ if (P.road) {
   await page.waitForTimeout(1500);
   N.road = await timedAdd({ ...P.road.plan.rec, meta: { surface: 'dirt' } });
   console.log('road rebuild', JSON.stringify(N.road));
+  N.roadTrees = await drawnOnEdit(N.road.id); console.log('trees drawn on the road', JSON.stringify(N.roadTrees));
   // drive it: in, throttle, steer back onto the line; the body never below the ground under it
   // (in two legs: a picture from the chase camera halfway along, on the fresh road)
   const leg = (stopAt, first) => page.evaluate(async ([A, B, stopAt, first]) => {
@@ -124,6 +137,8 @@ if (P.road) {
 
   await page.evaluate(() => { const K = window.realmkit; if (K.drive?.seated) K.drive.session.exit(true); for (const v of [...K.drive.drive.vehicles]) K.drive.session.remove(v); K.setView('fly'); });
   await camAt(cam, tgt); await settle(); await shot('road-after');
+  await camAt([mid[0] + 0.5, gm + 85, mid[1] + 0.5], [mid[0], gm, mid[1]]); await settle(); await shot('road-top');   // straight down: what stands beside the road, not over it
+  N.roadTreesAfter = await drawnOnEdit(N.road.id); console.log('trees drawn on the road (settled, after the drive)', JSON.stringify(N.roadTreesAfter));
 }
 
 // ---- the pad on a slope
@@ -134,6 +149,7 @@ if (P.pad) {
   N.pad = await timedAdd(P.pad.plan.rec);
   console.log('pad rebuild', JSON.stringify(N.pad));
   await settle(); await shot('pad-after');
+  N.padTrees = await drawnOnEdit(N.pad.id); console.log('trees drawn on the pad', JSON.stringify(N.padTrees));
 }
 
 // ---- the map over the road
@@ -155,5 +171,7 @@ console.log('reload', JSON.stringify(N.reload));
 await page.evaluate(() => { window.realmkit.groundEdits.clear(); window.realmkit.edits.clear(); });
 await page.waitForTimeout(1800);
 writeFileSync(`${OUT}numbers-${tag}.json`, JSON.stringify(N, null, 1));
+N.treesOk = [N.roadTrees, N.roadTreesAfter, N.padTrees].every(t => !t || (t.onFootprint === 0 && t.withinClearance === 0));
+console.log('no drawn tree on an edit:', N.treesOk);
 console.log('errors', errs.length, errs.slice(0, 5));
 await browser.close();

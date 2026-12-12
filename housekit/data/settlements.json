@@ -216,6 +216,1511 @@
         {"name": "Trail patrol", "hours": {"open": 7, "close": 19}, "pts": [[-75, 0], [75, 0]]},
         {"name": "Inner round", "hours": {"open": 19, "close": 7}, "pts": [[-6, -3.5], [-6, -26], [6, -26], [6, -3.5]]}
       ]
+    },
+    "frontier-town": {
+     "label": "Frontier town (the Landing)",
+     "_doc": "H9 (2026-12-12, Farhaul): a near-future frontier town that grows in five tiers (docs/haulroad.md §12.2): 1 Landing — the trading post, outfitter, landing office, bike rack and three homes on a dirt main street; 2 Camp — workshop, sawmill yard on a new lane, two homes; 3 Settlement — garage, fuel stop, survey office, haulers' depot on the new depot road, four homes on the new south road; 4 Town — clinic, armory, truck yard, refinery yard, water tower, a three-storey block, six homes, two new streets, the streets paved; 5 Hub — two towers, the exchange and the monument. Every row says the tier it opens at (`opens`); planSettlement(..., { tier, sites }) builds a tier and, with sites, the next tier's buildings as building sites.",
+     "culture": "frontier",
+     "tiers": 5,
+     "bounds": [
+      -100,
+      -80,
+      100,
+      80
+     ],
+     "surfaces": {
+      "dirt": [
+       "plaster",
+       "#b39a78"
+      ],
+      "paved": [
+       "concrete",
+       "#d2d0ca"
+      ]
+     },
+     "vehicles": [
+      "car",
+      "jeep",
+      "pickup",
+      "truck"
+     ],
+     "roads": [
+      {
+       "id": "main-street",
+       "tier": "main",
+       "width": 10,
+       "pts": [
+        [
+         -100,
+         0
+        ],
+        [
+         100,
+         0
+        ]
+       ],
+       "vehicles": "truck",
+       "paved": 4
+      },
+      {
+       "id": "yard-lane",
+       "tier": "lane",
+       "width": 6,
+       "pts": [
+        [
+         -44,
+         -5
+        ],
+        [
+         -44,
+         -60
+        ]
+       ],
+       "deadEnd": true,
+       "vehicles": "truck",
+       "opens": 2,
+       "paved": 4
+      },
+      {
+       "id": "depot-road",
+       "tier": "street",
+       "width": 8,
+       "pts": [
+        [
+         56,
+         -5
+        ],
+        [
+         56,
+         -80
+        ]
+       ],
+       "vehicles": "truck",
+       "opens": 3,
+       "paved": 4
+      },
+      {
+       "id": "south-road",
+       "tier": "street",
+       "width": 8,
+       "pts": [
+        [
+         0,
+         5
+        ],
+        [
+         0,
+         80
+        ]
+       ],
+       "vehicles": "truck",
+       "opens": 3,
+       "paved": 4
+      },
+      {
+       "id": "west-street",
+       "tier": "street",
+       "width": 8,
+       "pts": [
+        [
+         -4,
+         40
+        ],
+        [
+         -100,
+         40
+        ]
+       ],
+       "vehicles": "truck",
+       "opens": 4,
+       "paved": 4
+      },
+      {
+       "id": "east-street",
+       "tier": "street",
+       "width": 8,
+       "pts": [
+        [
+         4,
+         40
+        ],
+        [
+         100,
+         40
+        ]
+       ],
+       "vehicles": "truck",
+       "opens": 4,
+       "paved": 4
+      }
+     ],
+     "pads": [
+      {
+       "id": "post-forecourt",
+       "at": [
+        0,
+        -7
+       ],
+       "size": [
+        52,
+        4
+       ],
+       "surface": [
+        "concrete",
+        "#d8d6d0"
+       ]
+      },
+      {
+       "id": "garage-apron",
+       "at": [
+        36,
+        -8.5
+       ],
+       "size": [
+        13,
+        7
+       ],
+       "surface": [
+        "concrete",
+        "#d8d6d0"
+       ],
+       "opens": 3
+      },
+      {
+       "id": "fuel-forecourt",
+       "at": [
+        76,
+        15
+       ],
+       "size": [
+        28,
+        20
+       ],
+       "surface": [
+        "concrete",
+        "#d8d6d0"
+       ],
+       "opens": 3
+      },
+      {
+       "id": "depot-apron",
+       "at": [
+        66,
+        -34
+       ],
+       "size": [
+        12,
+        16
+       ],
+       "surface": [
+        "concrete",
+        "#d8d6d0"
+       ],
+       "opens": 3
+      },
+      {
+       "id": "mill-yard",
+       "at": [
+        -52,
+        -40
+       ],
+       "size": [
+        10,
+        26
+       ],
+       "surface": "gravel",
+       "opens": 2
+      },
+      {
+       "id": "truck-yard",
+       "at": [
+        40,
+        -40
+       ],
+       "size": [
+        24,
+        20
+       ],
+       "surface": [
+        "concrete",
+        "#d8d6d0"
+       ],
+       "opens": 4
+      },
+      {
+       "id": "refinery-yard",
+       "at": [
+        72,
+        -61
+       ],
+       "size": [
+        20,
+        22
+       ],
+       "surface": [
+        "concrete",
+        "#d8d6d0"
+       ],
+       "opens": 4
+      },
+      {
+       "id": "exchange-plaza",
+       "at": [
+        44,
+        49
+       ],
+       "size": [
+        30,
+        10
+       ],
+       "surface": [
+        "concrete",
+        "#ddd6c8"
+       ],
+       "opens": 5
+      },
+      {
+       "id": "monument-plaza",
+       "at": [
+        24,
+        53
+       ],
+       "size": [
+        12,
+        18
+       ],
+       "surface": [
+        "concrete",
+        "#ddd6c8"
+       ],
+       "opens": 5
+      },
+      {
+       "id": "tower-plaza",
+       "at": [
+        70,
+        50
+       ],
+       "size": [
+        12,
+        11
+       ],
+       "surface": [
+        "concrete",
+        "#ddd6c8"
+       ],
+       "opens": 5
+      }
+     ],
+     "lots": [
+      {
+       "id": "trading-post",
+       "label": "Trading post",
+       "role": "shop",
+       "at": [
+        -14,
+        -12
+       ],
+       "facing": 3.1416,
+       "building": {
+        "frontier": "trading-post"
+       },
+       "hours": {
+        "open": 6,
+        "close": 22
+       },
+       "staff": 2,
+       "anchors": [
+        {
+         "type": "work",
+         "name": "Trade counter porch",
+         "at": [
+          -4.5,
+          -2
+         ]
+        },
+        {
+         "type": "sit",
+         "name": "Porch bench",
+         "at": [
+          4.2,
+          -2.4
+         ],
+         "prop": "bench"
+        }
+       ]
+      },
+      {
+       "id": "outfitter",
+       "label": "Outfitter",
+       "role": "shop",
+       "at": [
+        6,
+        -12
+       ],
+       "facing": 3.1416,
+       "building": {
+        "frontier": "outfitter"
+       },
+       "hours": {
+        "open": 8,
+        "close": 18,
+        "days": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri",
+         "sat"
+        ]
+       },
+       "staff": 1,
+       "anchors": [
+        {
+         "type": "work",
+         "name": "Outfitter door",
+         "at": [
+          2.6,
+          -2
+         ]
+        }
+       ]
+      },
+      {
+       "id": "landing-office",
+       "label": "Landing office",
+       "role": "civic",
+       "at": [
+        20,
+        -12
+       ],
+       "facing": 3.1416,
+       "building": {
+        "frontier": "landing-office"
+       },
+       "hours": {
+        "open": 7,
+        "close": 19
+       },
+       "staff": 1,
+       "anchors": [
+        {
+         "type": "notice",
+         "name": "Office notice board",
+         "at": [
+          -0.2,
+          -2.6
+         ]
+        }
+       ]
+      },
+      {
+       "id": "home-1",
+       "label": "Home (Main street 1)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -24,
+        11
+       ],
+       "facing": 0,
+       "opens": 1,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home-2"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-2",
+       "label": "Home (Main street 2)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -40,
+        11
+       ],
+       "facing": 0,
+       "opens": 1,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-3",
+       "label": "Home (Main street 3)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -56,
+        11
+       ],
+       "facing": 0,
+       "opens": 1,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "workshop",
+       "label": "Workshop",
+       "role": "trade",
+       "at": [
+        -32,
+        -12.5
+       ],
+       "facing": 3.1416,
+       "opens": 2,
+       "building": {
+        "frontier": "workshop"
+       },
+       "hours": {
+        "open": 8,
+        "close": 18,
+        "days": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri",
+         "sat"
+        ]
+       },
+       "staff": 2,
+       "anchors": [
+        {
+         "type": "work",
+         "name": "Workshop bay",
+         "at": [
+          -4.5,
+          -1.6
+         ]
+        }
+       ]
+      },
+      {
+       "id": "mill-shed",
+       "label": "Sawmill yard",
+       "role": "trade",
+       "at": [
+        -56,
+        -30
+       ],
+       "facing": -1.5708,
+       "opens": 2,
+       "building": {
+        "frontier": "mill-shed"
+       },
+       "hours": {
+        "open": 8,
+        "close": 18,
+        "days": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri",
+         "sat"
+        ]
+       },
+       "staff": 2,
+       "props": [
+        [
+         "lumber-stack",
+         [
+          -10,
+          2
+         ],
+         1.5708
+        ],
+        [
+         "log-pile",
+         [
+          -18,
+          2
+         ],
+         1.5708
+        ]
+       ],
+       "anchors": [
+        {
+         "type": "work",
+         "name": "Log deck",
+         "at": [
+          3,
+          -2.2
+         ]
+        },
+        {
+         "type": "deliver",
+         "name": "Log truck",
+         "at": [
+          -14,
+          -3
+         ],
+         "facing": 1.5708,
+         "vehicle": "truck"
+        }
+       ]
+      },
+      {
+       "id": "home-4",
+       "label": "Home (Yard lane 1)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -32,
+        -34
+       ],
+       "facing": 1.5708,
+       "opens": 2,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-5",
+       "label": "Home (Yard lane 2)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -32,
+        -52
+       ],
+       "facing": 1.5708,
+       "opens": 2,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home-2"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "garage",
+       "label": "Garage",
+       "role": "trade",
+       "at": [
+        36,
+        -18
+       ],
+       "facing": 3.1416,
+       "opens": 3,
+       "building": {
+        "frontier": "garage"
+       },
+       "hours": {
+        "open": 8,
+        "close": 18,
+        "days": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri",
+         "sat"
+        ]
+       },
+       "staff": 2,
+       "anchors": [
+        {
+         "type": "parking",
+         "name": "Repair bay",
+         "at": [
+          -1.5,
+          -3.2
+         ],
+         "facing": 0,
+         "vehicle": "pickup"
+        },
+        {
+         "type": "work",
+         "name": "Mechanic",
+         "at": [
+          4.5,
+          -2.4
+         ]
+        }
+       ]
+      },
+      {
+       "id": "fuel-stop",
+       "label": "Fuel stop",
+       "role": "shop",
+       "at": [
+        76,
+        31
+       ],
+       "facing": 0,
+       "opens": 3,
+       "building": {
+        "frontier": "fuel-stop"
+       },
+       "hours": {
+        "open": 0,
+        "close": 24
+       },
+       "staff": 1,
+       "anchors": [
+        {
+         "type": "work",
+         "name": "Pump attendant",
+         "at": [
+          -2.5,
+          -2.2
+         ]
+        }
+       ]
+      },
+      {
+       "id": "survey-office",
+       "label": "Survey office",
+       "role": "service",
+       "at": [
+        -58,
+        -12
+       ],
+       "facing": 3.1416,
+       "opens": 3,
+       "building": {
+        "frontier": "survey-office"
+       },
+       "hours": {
+        "open": 8,
+        "close": 18,
+        "days": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri",
+         "sat"
+        ]
+       },
+       "staff": 2,
+       "anchors": [
+        {
+         "type": "sit",
+         "name": "Survey office bench",
+         "at": [
+          3,
+          -2.2
+         ],
+         "prop": "bench"
+        }
+       ]
+      },
+      {
+       "id": "haulers-depot",
+       "label": "Haulers' depot",
+       "role": "trade",
+       "at": [
+        76.5,
+        -34
+       ],
+       "facing": 1.5708,
+       "opens": 3,
+       "building": {
+        "frontier": "haulers-depot"
+       },
+       "hours": {
+        "open": 5,
+        "close": 23
+       },
+       "staff": 3,
+       "anchors": [
+        {
+         "type": "deliver",
+         "name": "Dock bay 1",
+         "at": [
+          -6,
+          -5.2
+         ],
+         "facing": 0,
+         "vehicle": "truck"
+        },
+        {
+         "type": "deliver",
+         "name": "Dock bay 2",
+         "at": [
+          0,
+          -5.2
+         ],
+         "facing": 0,
+         "vehicle": "truck"
+        },
+        {
+         "type": "work",
+         "name": "Dock hand",
+         "at": [
+          -3,
+          -1.8
+         ]
+        }
+       ]
+      },
+      {
+       "id": "home-6",
+       "label": "Home (South road 1)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -11,
+        20
+       ],
+       "facing": -1.5708,
+       "opens": 3,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-7",
+       "label": "Home (South road 2)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        11,
+        20
+       ],
+       "facing": 1.5708,
+       "opens": 3,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home-2"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-8",
+       "label": "Home (South road 3)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -11,
+        58
+       ],
+       "facing": -1.5708,
+       "opens": 3,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-9",
+       "label": "Home (South road 4)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        11,
+        58
+       ],
+       "facing": 1.5708,
+       "opens": 3,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "clinic",
+       "label": "Clinic",
+       "role": "service",
+       "at": [
+        -72,
+        -12
+       ],
+       "facing": 3.1416,
+       "opens": 4,
+       "building": {
+        "frontier": "clinic"
+       },
+       "hours": {
+        "open": 0,
+        "close": 24
+       },
+       "staff": 2,
+       "anchors": [
+        {
+         "type": "sit",
+         "name": "Clinic bench",
+         "at": [
+          3,
+          -2.2
+         ],
+         "prop": "bench"
+        }
+       ]
+      },
+      {
+       "id": "armory",
+       "label": "Armory",
+       "role": "shop",
+       "at": [
+        72,
+        -12.5
+       ],
+       "facing": 3.1416,
+       "opens": 4,
+       "building": {
+        "frontier": "armory"
+       },
+       "hours": {
+        "open": 8,
+        "close": 18,
+        "days": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri",
+         "sat"
+        ]
+       },
+       "staff": 1,
+       "anchors": [
+        {
+         "type": "work",
+         "name": "Armory door",
+         "at": [
+          2.6,
+          -2
+         ]
+        }
+       ]
+      },
+      {
+       "id": "truck-yard",
+       "label": "Truck yard",
+       "role": "trade",
+       "at": [
+        46,
+        -47
+       ],
+       "facing": -1.5708,
+       "opens": 4,
+       "building": {
+        "frontier": "yard-office"
+       },
+       "hours": {
+        "open": 5,
+        "close": 23
+       },
+       "staff": 2,
+       "props": [
+        [
+         "truck-shelter",
+         [
+          5,
+          12
+         ],
+         0,
+         {
+          "w": 9,
+          "d": 14
+         }
+        ]
+       ],
+       "anchors": [
+        {
+         "type": "parking",
+         "name": "Truck stand 1",
+         "at": [
+          5,
+          12
+         ],
+         "facing": 0,
+         "vehicle": "truck"
+        },
+        {
+         "type": "work",
+         "name": "Yard hand",
+         "at": [
+          -2.4,
+          -1.8
+         ]
+        }
+       ]
+      },
+      {
+       "id": "refinery",
+       "label": "Refinery yard",
+       "role": "trade",
+       "at": [
+        66,
+        -61
+       ],
+       "facing": 1.5708,
+       "opens": 4,
+       "building": {
+        "frontier": "control-hut"
+       },
+       "hours": {
+        "open": 0,
+        "close": 24
+       },
+       "staff": 2,
+       "props": [
+        [
+         "storage-tank",
+         [
+          -5,
+          11
+         ],
+         0
+        ],
+        [
+         "storage-tank",
+         [
+          5,
+          11
+         ],
+         0
+        ]
+       ],
+       "anchors": [
+        {
+         "type": "work",
+         "name": "Valve deck",
+         "at": [
+          -2.2,
+          -1.8
+         ]
+        },
+        {
+         "type": "deliver",
+         "name": "Tanker stand",
+         "at": [
+          0,
+          -6.5
+         ],
+         "facing": 1.5708,
+         "vehicle": "truck"
+        }
+       ]
+      },
+      {
+       "id": "block",
+       "label": "Three-storey block",
+       "role": "home",
+       "at": [
+        24,
+        30
+       ],
+       "facing": 3.1416,
+       "opens": 4,
+       "building": {
+        "frontier": "block"
+       },
+       "staff": 12
+      },
+      {
+       "id": "home-10",
+       "label": "Home (West street 1)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -24,
+        50
+       ],
+       "facing": 0,
+       "opens": 4,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-11",
+       "label": "Home (West street 2)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -42,
+        50
+       ],
+       "facing": 0,
+       "opens": 4,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home-2"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-12",
+       "label": "Home (West street 3)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -60,
+        50
+       ],
+       "facing": 0,
+       "opens": 4,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-13",
+       "label": "Home (West street 4)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -26,
+        30
+       ],
+       "facing": 3.1416,
+       "opens": 4,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home-2"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-14",
+       "label": "Home (West street 5)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -44,
+        30
+       ],
+       "facing": 3.1416,
+       "opens": 4,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "home-15",
+       "label": "Home (West street 6)",
+       "role": "home",
+       "recipe": "home",
+       "at": [
+        -62,
+        30
+       ],
+       "facing": 3.1416,
+       "opens": 4,
+       "front": 3,
+       "fence": "wire",
+       "vehicle": "jeep",
+       "building": {
+        "frontier": "home"
+       },
+       "driveSurface": [
+        "concrete",
+        "#cfccc4"
+       ]
+      },
+      {
+       "id": "tower-1",
+       "label": "Tower (east street)",
+       "role": "home",
+       "at": [
+        44,
+        28
+       ],
+       "facing": 3.1416,
+       "opens": 5,
+       "building": {
+        "frontier": "tower",
+        "storeys": 7
+       },
+       "staff": 30
+      },
+      {
+       "id": "tower-2",
+       "label": "Tower (plaza)",
+       "role": "home",
+       "at": [
+        70,
+        60
+       ],
+       "facing": 0,
+       "opens": 5,
+       "building": {
+        "frontier": "tower",
+        "storeys": 8
+       },
+       "staff": 34
+      },
+      {
+       "id": "exchange",
+       "label": "The exchange",
+       "role": "shop",
+       "at": [
+        44,
+        60
+       ],
+       "facing": 0,
+       "opens": 5,
+       "building": {
+        "frontier": "exchange"
+       },
+       "hours": {
+        "open": 6,
+        "close": 22
+       },
+       "staff": 6,
+       "anchors": [
+        {
+         "type": "chat",
+         "name": "Exchange steps",
+         "at": [
+          0,
+          -3.4
+         ]
+        }
+       ]
+      }
+     ],
+     "props": [
+      [
+       "bike-rack",
+       [
+        -3.5,
+        -7.6
+       ],
+       0
+      ],
+      [
+       "strip-lamp",
+       [
+        -30,
+        -6.2
+       ],
+       3.1416
+      ],
+      [
+       "strip-lamp",
+       [
+        30,
+        -6.2
+       ],
+       3.1416
+      ],
+      [
+       "strip-lamp",
+       [
+        -70,
+        6.2
+       ],
+       0
+      ],
+      [
+       "strip-lamp",
+       [
+        70,
+        6.2
+       ],
+       0
+      ],
+      [
+       "cargo-container",
+       [
+        -56,
+        -52
+       ],
+       0,
+       {
+        "opens": 2,
+        "colour": "#b36a3d"
+       }
+      ],
+      [
+       "frontier-canopy",
+       [
+        76,
+        14
+       ],
+       0,
+       {
+        "opens": 3,
+        "w": 12,
+        "d": 8
+       }
+      ],
+      [
+       "frontier-pump",
+       [
+        72.5,
+        14
+       ],
+       0,
+       {
+        "opens": 3
+       }
+      ],
+      [
+       "frontier-pump",
+       [
+        79.5,
+        14
+       ],
+       0,
+       {
+        "opens": 3
+       }
+      ],
+      [
+       "comms-mast",
+       [
+        -88,
+        -20
+       ],
+       0,
+       {
+        "opens": 3
+       }
+      ],
+      [
+       "strip-lamp",
+       [
+        50.8,
+        -30
+       ],
+       1.5708,
+       {
+        "opens": 3
+       }
+      ],
+      [
+       "strip-lamp",
+       [
+        6.2,
+        30
+       ],
+       -1.5708,
+       {
+        "opens": 3
+       }
+      ],
+      [
+       "water-tower",
+       [
+        38,
+        -64
+       ],
+       0,
+       {
+        "opens": 4
+       }
+      ],
+      [
+       "strip-lamp",
+       [
+        -30,
+        45.8
+       ],
+       0,
+       {
+        "opens": 4
+       }
+      ],
+      [
+       "strip-lamp",
+       [
+        -70,
+        45.8
+       ],
+       0,
+       {
+        "opens": 4
+       }
+      ],
+      [
+       "strip-lamp",
+       [
+        60,
+        34.2
+       ],
+       3.1416,
+       {
+        "opens": 4
+       }
+      ],
+      [
+       "cargo-container",
+       [
+        30,
+        -32
+       ],
+       1.5708,
+       {
+        "opens": 4,
+        "colour": "#4e6a88"
+       }
+      ],
+      [
+       "monument",
+       [
+        24,
+        56
+       ],
+       0,
+       {
+        "opens": 5
+       }
+      ]
+     ],
+     "anchors": [
+      {
+       "type": "chat",
+       "name": "By the bike rack",
+       "at": [
+        -3.5,
+        -6
+       ]
+      },
+      {
+       "type": "fuel",
+       "name": "Pump lane (trucks)",
+       "at": [
+        76,
+        14
+       ],
+       "facing": 0,
+       "vehicle": "truck",
+       "opens": 3
+      },
+      {
+       "type": "fuel",
+       "name": "Pump lane (outer)",
+       "at": [
+        68.6,
+        14
+       ],
+       "facing": 0,
+       "vehicle": "jeep",
+       "opens": 3
+      },
+      {
+       "type": "chat",
+       "name": "Monument",
+       "at": [
+        24,
+        62.4
+       ],
+       "opens": 5
+      }
+     ],
+     "patrols": [
+      {
+       "name": "Night round (main street)",
+       "hours": {
+        "open": 21,
+        "close": 5
+       },
+       "pts": [
+        [
+         -90,
+         -6.6
+        ],
+        [
+         90,
+         -6.6
+        ],
+        [
+         90,
+         6.6
+        ],
+        [
+         -90,
+         6.6
+        ]
+       ],
+       "opens": 3
+      }
+     ]
     }
   }
 }

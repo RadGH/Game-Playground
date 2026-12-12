@@ -72,6 +72,8 @@ if (params.get('sea')) brief.sea = +params.get('sea');
 if (params.get('erosion') === '0') brief.erosion = false;          // ?erosion=0: the realm without erosion (to compare)
 if (params.get('networks') === '0') brief.networks = false;        // ?networks=0: no towns, roads or trails (W3 before / after)
 if (params.has('grain')) brief.fineGrain = +params.get('grain');   // V3 ?grain=0: the old fine bumps on gentle ground (before / after)
+// H9: ?start=frontier-town&tier=3 — a small realm's start town as another House Kit preset (the Landing), at a tier
+if (small && params.get('start')) brief.start = { preset: params.get('start'), ...(params.get('tier') ? { tier: +params.get('tier') } : {}) };
 const pool = createPool(Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 const stagesEl = $('#stages');
 const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands from the climate', uplift: 'Mountains and tablelands', erosion: 'Rain wearing the land', water: 'Rivers, lakes, oases', carve: 'Valleys cut, hollows filled', features: 'Named places', networks: 'Towns, roads and trails' };

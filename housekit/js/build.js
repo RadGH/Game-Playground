@@ -19,6 +19,12 @@
 //   setLit(material, tag)            this house's windows lit whenever it is night (a farmhouse with someone in)
 // material.userData.kind = 'building' (the pixel-art pass reads one ink per kind).
 //
+// BUILDING SITES + LIGHT STRIPS (H9, 2026-12-12, Farhaul): more flags — 8 = a site's stakes, 16 = its scaffold, 32 = a
+// prefab's steel frame, 64 = a light strip (glows: a little by day, fully at night, in uHkStrip's colour). Up to HK_SITES
+// houses at once are building sites, each with its own clip height (js/frontier.js siteState), again uniforms only:
+//   setSite(material, tag, state)    state = siteState(house, stage, S) (null / stage 5 = finished: stakes and scaffold go)
+// A stake or scaffold vertex of a house that is not a site is never drawn.
+//
 // Texture coordinates are worked out in metres from the house's own origin, so plaster and stone courses run on
 // across neighbouring pieces and start at the floor line.
 import * as THREE from 'three';
@@ -218,7 +224,8 @@ export function atlasMaterial(tex, size, A) {
   const px = Array.isArray(size) ? size : [size, size * (A.height || A.size || size) / (A.width || A.size || size)];
   const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true });
   mat.name = 'housekit atlas';
-  const U = { uHkCut: { value: 0 }, uHkCutY: { value: 1.1 }, uHkCutBack: { value: 2.6 }, uHkNight: { value: 0 }, uHkHour: { value: 12 }, uHkLit: { value: 0 }, uHkWindow: { value: new THREE.Color('#ffd890') } };
+  const U = { uHkCut: { value: 0 }, uHkCutY: { value: 1.1 }, uHkCutBack: { value: 2.6 }, uHkNight: { value: 0 }, uHkHour: { value: 12 }, uHkLit: { value: 0 }, uHkWindow: { value: new THREE.Color('#ffd890') },
+    uHkSites: { value: Array.from({ length: HK_SITES }, () => new THREE.Vector4()) }, uHkStrip: { value: new THREE.Color('#86eaea') } };
   mat.userData.hk = U; mat.userData.kind = 'building';
   const maxLod = Math.log2(A.gutter || 32) - 0.5;
   mat.onBeforeCompile = sh => {
@@ -229,9 +236,9 @@ export function atlasMaterial(tex, size, A) {
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvTile = tile; vTUv = uv;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HK_VERT_BODY);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;\nvarying float vHkWin;\nvarying float vHkCutOff;\nuniform float uHkNight;\nuniform vec3 uHkWindow;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;\nvarying float vHkWin;\nvarying float vHkCutOff;\nvarying float vHkStrip;\nuniform float uHkNight;\nuniform vec3 uHkWindow;\nuniform vec3 uHkStrip;')
       .replace('#include <clipping_planes_fragment>', 'if (vHkCutOff > 0.999) discard;\n#include <clipping_planes_fragment>')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHkWindow * vHkWin * uHkNight;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHkWindow * vHkWin * uHkNight + uHkStrip * vHkStrip * (0.3 + 0.9 * uHkNight);')
       .replace('#include <map_fragment>', `
         vec2 hkCell = fract(vTUv);
         vec2 hkUv = vTile.xy + hkCell * vTile.zw;
@@ -240,20 +247,34 @@ export function atlasMaterial(tex, size, A) {
         vec4 sampledDiffuseColor = textureLod(map, hkUv, hkLod);
         diffuseColor *= sampledDiffuseColor;`);
   };
-  mat.customProgramCacheKey = () => 'housekit-atlas-v4';
+  mat.customProgramCacheKey = () => 'housekit-atlas-v5';
   return mat;
 }
 
 // cutaway + window lights (vertex shader; hkCut = tag, flags, floor y, seed — see the top of this file)
+export const HK_SITES = 24;
 export const HK_VERT_HEAD = `attribute vec4 hkCut;
 uniform float uHkCut; uniform float uHkCutY; uniform float uHkCutBack; uniform float uHkHour; uniform float uHkLit;
-varying float vHkWin; varying float vHkCutOff;`;
+uniform vec4 uHkSites[${HK_SITES}];
+varying float vHkWin; varying float vHkCutOff; varying float vHkStrip;`;
 export const HK_VERT_BODY = `{
   float hkF = hkCut.y;
-  bool hkHouse = mod(hkF, 2.0) > 0.5, hkBack = mod(floor(hkF / 2.0), 2.0) > 0.5, hkGlass = floor(hkF / 4.0) > 0.5;
+  bool hkHouse = mod(hkF, 2.0) > 0.5, hkBack = mod(floor(hkF / 2.0), 2.0) > 0.5, hkGlass = mod(floor(hkF / 4.0), 2.0) > 0.5;
+  bool hkStake = mod(floor(hkF / 8.0), 2.0) > 0.5, hkScaf = mod(floor(hkF / 16.0), 2.0) > 0.5, hkFrame = mod(floor(hkF / 32.0), 2.0) > 0.5;
+  vHkStrip = mod(floor(hkF / 64.0), 2.0) > 0.5 ? 1.0 : 0.0;
   // the open house: everything above the cut line comes down to it; a face ALL of whose corners were above (the roof,
   // wall tops, the ceiling) is dropped in the fragment shader (vHkCutOff = 1 at all three) instead of lying there as a lid
-  vHkCutOff = 0.0;
+  vHkCutOff = (hkStake || hkScaf) ? 1.0 : 0.0;
+  // building sites (H9): stakes / scaffold by the stage, the rest clipped at the stage's height (a prefab's frame whole from the frame stage)
+  if (hkHouse) for (int i = 0; i < ${HK_SITES}; i++) {
+    vec4 hs = uHkSites[i];
+    if (hs.x > 0.5 && abs(hkCut.x - hs.x) < 0.5) {
+      bool sStake = mod(hs.z, 2.0) > 0.5, sScaf = mod(floor(hs.z / 2.0), 2.0) > 0.5, sFrame = mod(floor(hs.z / 4.0), 2.0) > 0.5;
+      if (hkStake) vHkCutOff = sStake ? 0.0 : 1.0;
+      else if (hkScaf) vHkCutOff = sScaf ? 0.0 : 1.0;
+      else if (hs.y < 900.0 && !(hkFrame && sFrame)) { float hsTop = hkCut.z + hs.y; vHkCutOff = transformed.y > hsTop + 0.01 ? 1.0 : 0.0; transformed.y = min(transformed.y, hsTop); }
+    }
+  }
   if (hkHouse && uHkCut > 0.5 && abs(hkCut.x - uHkCut) < 0.5) { float hkTop = hkCut.z + (hkBack ? uHkCutBack : uHkCutY); vHkCutOff = transformed.y > hkTop + 0.01 ? 1.0 : 0.0; transformed.y = min(transformed.y, hkTop); }
   float hkOn = 17.5 + hkCut.w * 1.5, hkOff = 21.0 + fract(hkCut.w * 7.31) * 3.5;
   float hkH = uHkHour < 6.0 ? uHkHour + 24.0 : uHkHour;
@@ -266,6 +287,16 @@ export const HK_VERT_BODY = `{
 export function setCutaway(material, tag = 0, { cutY = 1.1, backY = 2.6 } = {}) { const U = material.userData.hk; U.uHkCut.value = tag || 0; U.uHkCutY.value = cutY; U.uHkCutBack.value = backY; }
 /** Night windows: night 0..1 (0 = day), hour 0..24 (the game clock). */
 export function setNight(material, night = 0, hour = 12) { const U = material.userData.hk; U.uHkNight.value = Math.max(0, Math.min(1, night)); U.uHkHour.value = hour; }
+/** A building site (H9): tag's house drawn at a stage — state = js/frontier.js siteState(house, stage, S); null or a finished
+ *  state (clip null, no stakes, no scaffold) clears it. Uniforms only. Up to HK_SITES sites at once. */
+export function setSite(material, tag, state) {
+  const arr = material.userData.hk.uHkSites.value;
+  let i = arr.findIndex(v => v.x === tag);
+  if (!state || (state.clip == null && !state.stakes && !state.scaffold)) { if (i >= 0) arr[i].set(0, 0, 0, 0); return; }
+  if (i < 0) i = arr.findIndex(v => v.x === 0);
+  if (i < 0) throw new Error('housekit: more than ' + HK_SITES + ' building sites at once');
+  arr[i].set(tag, state.clip == null ? 1000 : state.clip, (state.stakes ? 1 : 0) + (state.scaffold ? 2 : 0) + (state.frame ? 4 : 0), 0);
+}
 /** Keep this house's windows lit at night (someone is in); 0 = none. */
 export function setLit(material, tag = 0) { material.userData.hk.uHkLit.value = tag || 0; }
 /** The lights-on times a house seed (0..1) gives — the same numbers the shader uses: { on, off, dark } (hours; off may pass 24). */
@@ -316,6 +347,7 @@ function tintRGB(hex) {
   return c;
 }
 
+const SITE_FLAG = { stake: 8, scaffold: 16, frame: 32 };
 function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
   const P = tris.pos, N = tris.nrm, nt = P.length / 9;
   if (sink.n + nt > sink.cap) sink.grow(sink.n + nt);
@@ -391,9 +423,9 @@ function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
     if (frame?.cut) {
       const C = frame.cut, f = frame.facing || 0, hz = Math.abs(C.w / 2 * Math.sin(f)) + Math.abs(C.d / 2 * Math.cos(f));
       const cz = (sink.pos[o + 2] + sink.pos[o + 5] + sink.pos[o + 8]) / 3 - frame.at[1];
-      const flags = 1 + (Math.abs(_fn.y) < 0.5 && cz < -hz + 0.9 ? 2 : 0) + (lookId === 'glass' ? 4 : 0);
+      const flags = 1 + (Math.abs(_fn.y) < 0.5 && cz < -hz + 0.9 ? 2 : 0) + (lookId === 'glass' || lookId === 'pane' ? 4 : 0) + (SITE_FLAG[part.site] || 0) + (lookId === 'strip' ? 64 : 0);
       for (let k = 0; k < 3; k++) sink.cut.set([C.tag, flags, frame.y0 ?? 0, C.seed ?? 0], to + k * 4);
-    }
+    } else if (lookId === 'strip') for (let k = 0; k < 3; k++) sink.cut.set([0, 64, 0, 0], to + k * 4);
     for (let k = 0; k < 3; k++) {
       sink.tile[to + k * 4] = Math.round(rect[0] * 65535); sink.tile[to + k * 4 + 1] = Math.round(rect[1] * 65535);
       sink.tile[to + k * 4 + 2] = Math.round(rect[2] * 65535); sink.tile[to + k * 4 + 3] = Math.round(rect[3] * 65535);

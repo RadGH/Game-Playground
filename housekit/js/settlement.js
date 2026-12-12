@@ -14,6 +14,14 @@
 //   P.anchors    [{ id, type, name, lot?, at:[x,z], facing, hours?, vehicle?, plot?, route?, elevated? }]
 //   P.patrols    [{ id, name, pts, hours, elevated? }]   (also listed in anchors as type 'patrol')
 //   P.vehicles   { sizes: { car: [long, wide] … }, ways: [{ id, kind: road|drive, pts, width, vehicle }] }
+//   P.tier, P.tiers  the tier planned and the preset's top tier (H9: growing towns); P.sites [{ lot, label, house, opens }]
+//                the next tier's buildings as building sites when opts.sites (their stage: js/frontier.js siteState +
+//                build.js setSite; their colliders by stage: siteBoxes)
+// GROWTH (H9, 2026-12-12, Farhaul): any row of a preset (road, pad, drive, lot, prop's knobs, anchor, patrol, market,
+// workyard, farm, fence) may say `opens: n` — it is there from tier n (default 1). opts.tier (default the preset's
+// defaultTier, else its top tier `tiers`) picks what stands; opts.sites adds the lots of tier + 1 as building sites and
+// lays tier + 1's roads ("new streets are laid as the tier starts"). A road's `paved: n` paves it from tier n
+// (preset.surfaces.paved, else .dirt).
 //   checkSettlement(P, S, PRESETS)  → { ok, issues: [...], reached, cells }   every anchor reachable on foot from a road
 //                  and not inside a building; patrol routes walkable; vehicles fit their roads, drives and bays
 // A 2D / top-down game uses the same numbers: building footprints are P.layout.boxes (kind 'house…'), roads are
@@ -54,28 +62,35 @@ export function isOpen(hours, h, day = null) {
 /**
  * Plan a preset. id = a preset id or a preset object; opts: seed, groundAt, quality, walls (false = leave them off).
  */
-export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, quality = 'medium', walls = true } = {}) {
+export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, quality = 'medium', walls = true, tier = null, sites = false } = {}) {
   const pre = typeof id === 'string' ? PRESETS.presets[id] : id;
   if (!pre) throw new Error(`housekit: no settlement preset "${id}" (data/settlements.json)`);
   const presetId = typeof id === 'string' ? id : pre.id || 'custom';
+  const tiers = pre.tiers || 1, T = Math.max(1, Math.min(tiers, Math.round(tier ?? pre.defaultTier ?? tiers)));
+  const opensOf = o => (Array.isArray(o) ? o[3]?.opens : o?.opens) ?? 1;
+  const on = o => opensOf(o) <= T, next = o => !!sites && opensOf(o) === T + 1;
+  const surf = r => r.paved ? (T >= r.paved ? pre.surfaces?.paved : pre.surfaces?.dirt) : r.surface;
   const desc = {
     seed, culture: pre.culture || null, quality, bounds: pre.bounds,
-    streets: (pre.roads || []).map(r => ({ id: r.id, tier: r.tier, pts: r.pts, ...(r.width ? { width: r.width } : {}), ...(r.deadEnd ? { deadEnd: r.deadEnd } : {}), ...(r.market ? { market: true } : {}), ...(r.houses ? {} : { houses: false }) })),
-    markets: (pre.markets || []).map(({ label, hours, ...m }) => m),
-    drives: (pre.drives || []).map(d => ({ ...d })), pads: (pre.pads || []).map(p => ({ ...p })),
-    houses: [], props: [], fences: [...(pre.fences || [])],
-    workyards: (pre.workyards || []).map(({ id: _id, hours, label, ...w }) => w),
-    farms: (pre.farms || []).map(({ id: _id, label, ...f }) => f),
+    streets: (pre.roads || []).filter(r => on(r) || next(r)).map(r => ({ id: r.id, tier: r.tier, pts: r.pts, ...(surf(r) ? { surface: surf(r) } : {}), ...(r.width ? { width: r.width } : {}), ...(r.deadEnd ? { deadEnd: r.deadEnd } : {}), ...(r.market ? { market: true } : {}), ...(r.houses ? {} : { houses: false }) })),
+    markets: (pre.markets || []).filter(on).map(({ label, hours, opens, ...m }) => m),
+    drives: (pre.drives || []).filter(on).map(({ opens, ...d }) => ({ ...d })), pads: (pre.pads || []).filter(on).map(({ opens, ...p }) => ({ ...p })),
+    houses: [], props: [], fences: (pre.fences || []).filter(on).map(({ opens, ...f }) => f),
+    workyards: (pre.workyards || []).filter(on).map(({ id: _id, hours, label, opens, ...w }) => w),
+    farms: (pre.farms || []).filter(on).map(({ id: _id, label, opens, ...f }) => f),
     ...(walls && pre.walls ? { walls: pre.walls } : {}),
   };
   const lotAnchors = [];                                 // [lot, anchor spec in world]
-  const lots = [];
+  const lots = [], siteList = [];
   (pre.lots || []).forEach((lot, i) => {
-    const b = lot.building || {}, land = b.kind ? S.landmarks[b.kind] : null;
-    const [wc, dc] = land ? land.cells : b.cells || [3, 2], W = wc * S.cell, D = dc * S.cell, f = lot.facing || 0;
+    if (!on(lot) && !next(lot)) return;
+    const b = lot.building || {}, land = b.kind ? S.landmarks[b.kind] : null, fb = b.frontier ? S.frontier?.buildings?.[b.frontier] : null;
+    const [wc, dc] = land ? land.cells : b.cells || fb?.cells || [3, 2], W = wc * S.cell, D = dc * S.cell, f = lot.facing || 0;
     // the lot's FRONT frame: x along the front from the middle, z from the front wall (negative = out of the door)
     const F = (x, z) => toWorld(lot.at, f, x, -D / 2 + z);
-    desc.houses.push({ ...b, at: lot.at, facing: f, id: lot.id, seed: (seed * 7919 + i * 104729) >>> 0 });
+    // (the seed comes from the lot's place in the preset, so a tier never changes another lot's looks)
+    desc.houses.push({ ...b, at: lot.at, facing: f, id: lot.id, seed: (seed * 7919 + i * 104729) >>> 0, ...(on(lot) ? {} : { site: true }) });
+    if (!on(lot)) { siteList.push({ lot: lot.id, label: lot.label || lot.id, house: lot.id, opens: opensOf(lot) }); return; }
     for (const [kind, at, yaw = 0, extra] of lot.props || []) desc.props.push({ ...(extra || {}), kind, at: F(...at), facing: r3(f + yaw) });   // extra: a piece's own knobs (icon, goods, look…)
     for (const a of lot.anchors || []) {
       if (a.prop) desc.props.push({ kind: a.prop, at: F(...(a.propAt || a.at)), facing: r3(f + (a.propFacing || 0)) });
@@ -84,7 +99,7 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
     if (lot.recipe === 'home') homeRecipe(lot, W, D, F, f, desc, lotAnchors, pre);
     lots.push({ id: lot.id, label: lot.label || lot.id, role: lot.role || 'home', house: lot.id, at: lot.at, facing: f, hours: lot.hours || null, staff: lot.staff ?? (lot.role === 'home' ? 2 : 1), anchors: [] });
   });
-  for (const [kind, at, facing = 0, extra] of pre.props || []) desc.props.push({ ...(extra || {}), kind, at, facing });
+  for (const row of pre.props || []) { if (!on(row)) continue; const [kind, at, facing = 0, extra] = row; const { opens, ...knobs } = extra || {}; desc.props.push({ ...knobs, kind, at, facing }); }
 
   // ---- lay it out (the same call hk.build makes), walls on top
   const L = describeLayout(desc, S, { groundAt, quality });
@@ -108,9 +123,9 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
   };
   const lotOf = id => (pre.lots || []).find(l => l.id === id) || null;
   // every building's door: a lot's (home → 'home'), a workyard's, a street house's, a market shop's
-  const yardMeta = (pre.workyards || []);
+  const yardMeta = (pre.workyards || []).filter(on);
   for (const h of L.houses) {
-    const H = h.house; if (!H.door?.at) continue;
+    const H = h.house; if (!H.door?.at || H.site) continue;
     const lot = lotOf(H.id);
     const yi = /^yard(\d+)/.exec(H.id), yard = yi ? yardMeta[+yi[1] - 1] : null;
     const trade = h.look?.trade ? S.trades[h.look.trade]?.label : null;
@@ -125,7 +140,7 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
   for (const [lot, a] of lotAnchors) add(a, lot);
   // markets: a trader behind each stall, a water spot at a well, people meet round the centre piece
   (L.markets || []).forEach((m, i) => {
-    const meta = (pre.markets || [])[i] || {}, hours = meta.hours || null, label = meta.label || 'Market';
+    const meta = (pre.markets || []).filter(on)[i] || {}, hours = meta.hours || null, label = meta.label || 'Market';
     m.stallList.forEach((st, k) => add({ type: 'stall', name: `${label} stall ${k + 1}`, at: st.behind, facing: lookAt(st.behind, st.at), hours }));
     if (m.centre === 'well' || m.centre === 'fountain') {
       const c = m.centreAt, R = m.centre === 'well' ? 1.9 : 3.8, dir = [Math.sin(m.yaw), Math.cos(m.yaw)];
@@ -149,13 +164,13 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
     }
   });
   // fields: the gate (a worker walks in there) and the open plot behind it
-  (pre.farms || []).forEach((fm, i) => {
+  (pre.farms || []).filter(on).forEach((fm, i) => {
     const Fp = planFarm({ ...fm, yaw: fm.yaw || 0 }, { roads: L.roads.streets.map(s => ({ pts: s.pts, width: s.width })), store: null }, S);
     if (!Fp.gate) return;
     const g = Fp.gate, out = [g.at[0] - Math.sin(g.facing) * 1.6, g.at[1] - Math.cos(g.facing) * 1.6];
     add({ type: 'field', name: `${fm.label || 'Field ' + (i + 1)} gate`, at: out, facing: wrapA(g.facing + Math.PI), plot: { at: fm.at, size: fm.size, yaw: fm.yaw || 0 } });
   });
-  for (const a of pre.anchors || []) add({ ...a, facing: a.facing ?? 0 });
+  for (const a of pre.anchors || []) if (on(a)) { const { opens, ...rest } = a; add({ ...rest, facing: a.facing ?? 0 }); }
   // walls: a watch post inside every gate, the wall walk as a patrol (elevated: up the steps)
   const patrols = [];
   L.walls.forEach((w, wi) => {
@@ -166,16 +181,16 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
       if (pts.length > 1) patrols.push({ name: `Wall walk${L.walls.length > 1 ? ' ' + (wi + 1) : ''}`, pts, hours: { open: 0, close: 24 }, elevated: true });
     }
   });
-  for (const p of pre.patrols || []) patrols.push({ ...p });
+  for (const p of pre.patrols || []) if (on(p)) { const { opens, ...rest } = p; patrols.push(rest); }
   patrols.forEach(p => { const a = add({ type: 'patrol', name: p.name, at: p.pts[0], facing: lookAt(p.pts[0], p.pts[1] || p.pts[0]), hours: p.hours, route: p.pts, ...(p.elevated ? { elevated: true } : {}) }); p.id = a.id; });
 
   // ---- vehicles: every road / drive with the biggest vehicle it must take
   const sizes = Object.fromEntries(Object.entries(PRESETS.vehicles).filter(([k]) => !k.startsWith('_')));
   const ways = [];
-  for (const r of pre.roads || []) if (r.vehicles) { const st = L.roads.streets.find(s => s.id === r.id); if (st) ways.push({ id: r.id, kind: 'road', pts: st.pts, width: st.width, vehicle: r.vehicles, twoWay: st.width >= 2 * sizes[r.vehicles][1] + 1.0 }); }
+  for (const r of pre.roads || []) if (r.vehicles && (on(r) || next(r))) { const st = L.roads.streets.find(s => s.id === r.id); if (st) ways.push({ id: r.id, kind: 'road', pts: st.pts, width: st.width, vehicle: r.vehicles, twoWay: st.width >= 2 * sizes[r.vehicles][1] + 1.0 }); }
   for (const d of desc.drives) if (d.vehicle) ways.push({ id: d.id, kind: 'drive', pts: d.pts, width: d.width ?? 3.4, vehicle: d.vehicle });
   return {
-    id: presetId, label: pre.label, seed, culture: pre.culture, bounds: pre.bounds, desc, layout: L, lots, anchors, patrols,
+    id: presetId, label: pre.label, seed, culture: pre.culture, bounds: pre.bounds, desc, layout: L, lots, anchors, patrols, tier: T, tiers, sites: siteList,
     vehicles: { sizes, list: pre.vehicles || [], ways },
     stats: { buildings: L.houses.length, lots: lots.length, anchors: anchors.length, boxes: L.boxes.length, types: anchors.reduce((o, a) => (o[a.type] = (o[a.type] || 0) + 1, o), {}) },
   };
@@ -193,7 +208,7 @@ function homeRecipe(lot, W, D, F, f, desc, out, pre) {
   desc.fences.push({ a: F(x0, fz), b: F(x0, D - 0.3), kind: lot.fence || 'picket' });
   desc.drives.push({ id: lot.id + '-path', pts: [F(dx, zr + 0.1), F(dx, -0.2)], width: 1.2, surface: 'flagstone' });
   const xd = ds * (W / 2 + 2.2);
-  desc.drives.push({ id: lot.id + '-drive', pts: [F(xd, zr - 0.6), F(xd, D - 0.5)], width: 3.4, surface: 'gravel', vehicle: lot.vehicle || 'pickup' });
+  desc.drives.push({ id: lot.id + '-drive', pts: [F(xd, zr - 0.6), F(xd, D - 0.5)], width: 3.4, surface: lot.driveSurface || 'gravel', vehicle: lot.vehicle || 'pickup' });
   desc.props.push({ kind: 'mailbox', at: F(ds * (W / 2 + 4.4), zr + 0.5), facing: r3(f) });
   desc.props.push({ kind: 'garden', at: F(-ds * (W / 4 + 0.6), zr + 2.4), facing: r3(f) });
   const add = a => out.push([lot, a]);

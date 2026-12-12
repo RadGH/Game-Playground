@@ -70,7 +70,7 @@ const PRESET_INFO = {};
 for (const [id, P] of Object.entries(HK_PRESETS.presets)) {
   const [x0, z0, x1, z1] = P.bounds, R = Math.max(Math.hypot(x0, z0), Math.hypot(x1, z0), Math.hypot(x0, z1), Math.hypot(x1, z1));
   const gates = [];
-  for (const r of P.roads || []) for (const p of [r.pts[0], r.pts[r.pts.length - 1]]) {
+  for (const r of (P.roads || []).filter(r => (r.opens ?? 1) <= 1)) for (const p of [r.pts[0], r.pts[r.pts.length - 1]]) {   // (H9: a growing town's gates are its first tier's road ends)
     let ox = 0, oz = 0;
     if (Math.abs(p[0] - x0) < 1) ox = -1; else if (Math.abs(p[0] - x1) < 1) ox = 1; else if (Math.abs(p[1] - z0) < 1) oz = -1; else if (Math.abs(p[1] - z1) < 1) oz = 1;
     if (ox || oz) gates.push({ lx: p[0], lz: p[1], ox, oz, main: r.tier === 'main' || gates.length < 2 });
@@ -78,8 +78,8 @@ for (const [id, P] of Object.entries(HK_PRESETS.presets)) {
   PRESET_INFO[id] = { id, bounds: P.bounds, R: Math.round(R), culture: P.culture, label: P.label, gates };
 }
 export { PRESET_INFO };
-const POP = { 'market-town': 900, 'farming-village': 260, 'frontier-outpost': 80, farmstead: 9 };
-const ABOUT = { 'market-town': 'a market town', 'farming-village': 'a farming village', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead' };
+const POP = { 'market-town': 900, 'farming-village': 260, 'frontier-outpost': 80, farmstead: 9, 'frontier-town': 300 };
+const ABOUT = { 'market-town': 'a market town', 'farming-village': 'a farming village', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead', 'frontier-town': 'a frontier town' };
 
 /** A town's local point (the House Kit preset's frame, x east / z south before the turn) → world. */
 export function townToWorld(t, lx, lz) { const c = Math.cos(t.yaw), s = Math.sin(t.yaw); return [t.x + lx * c + lz * s, t.z - lx * s + lz * c]; }
@@ -287,7 +287,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
   if (TB) for (const [k0, v] of Object.entries(TB)) { const k = SHORT[k0] || k0; if (!(k in COUNTS)) continue; const o = typeof v === 'number' ? { count: v } : { ...v }; COUNTS[k] = Math.max(0, Math.round(o.count ?? COUNTS[k])); SPEC[k] = o; }
   const L0 = realm.L;
   const provDist = (id, x, z) => { let b = Infinity; for (const sd of L0.seeds) if (sd.prov === id) b = Math.min(b, Math.hypot(sd.x - x, sd.z - z) - 0.5 * L0.step); return Math.max(0, b); };
-  const MAXR = { 'market-town': 13, 'farming-village': 11, 'frontier-outpost': 16, farmstead: 8 };
+  const MAXR = { 'market-town': 13, 'farming-village': 11, 'frontier-outpost': 16, farmstead: 8, 'frontier-town': 11 };
   const groundOf = (x, z) => { realm.surfaceAt(x, z, shape.macroAt(x, z), 0, so); const w = so.w; return { sand: w[3], bare: w[5] + w[6] + w[7], grass: w[0] + 0.6 * w[1] + 0.4 * w[4], biome: so.biome, trees: so.trees }; };
   const nearest = (arr, x, z) => arr.reduce((b, p) => Math.min(b, Math.hypot(p.x - x, p.z - z)), Infinity);
   function score(kind, c) {
@@ -341,7 +341,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
     }
     if (done) {
       const { c, fit } = done;
-      towns.push({ id: 'town' + towns.length, preset: kind, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[kind], node: c.k, about: 'the start town', start: true, ...(st0.name ? { name: String(st0.name) } : {}) });
+      towns.push({ id: 'town' + towns.length, preset: kind, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[kind], node: c.k, about: 'the start town', start: true, ...(st0.name ? { name: String(st0.name) } : {}), ...(st0.tier ? { tier: st0.tier } : {}) });
     }
   }
   for (const kind of ['market-town', 'frontier-outpost', 'farming-village', 'farmstead']) {

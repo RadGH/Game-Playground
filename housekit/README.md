@@ -19,7 +19,8 @@ Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the 
 **Roads, roofs, whole towns (2026-11-30):** no stray roads (every end meets a street, a square, a bridge, a gate or the edge; T / crossing pieces, turning circles, square ways), road tiers (market strip → main → street → lane → alley), terraces with party walls and no roof clipping, `planTown` + the **City** tab (8× the Market demo), decoration slots filled from the Biome Kit, roads under every gate — see "Roads, roofs and whole towns".
 **Roof styles, trades & farm (2026-11-30):** barrel tiles (new and old, slipping off the eaves), sod, lead-ridged slate; low gables / hips, flat roofs with patios, mansards, saltboxes, cross gables, corner turrets; a Southern coast culture; 38 trade and farm pieces (open forge, charcoal kiln, butcher's rack and smokehouse, tannery, saw pit, kilns, vats, troughs, pens, byre…) and 17 workyards a planner can place — see "Roof styles, trades and farm pieces" and the **Trades & farm** tab.
 **Settlements (2026-12-01):** four ready-made places from a preset + a seed — **farming village** (general store, seed shop, garage / smithy, clinic, saloon and inn, town hall, market square with stalls, fuel station, feed store with a truck dock, nine homes with yards, driveways and mailboxes, roads for cars and a truck), **farmstead** (farmhouse, barn, silo, coop and hen run, tractor shed, two open fenced fields, well, woodpile, shipping crate, a gated drive), **market town** and **frontier outpost** — each with typed, named **activity anchors** (doors, work spots, stalls, benches, wells, pumps, docks, parking bays, field gates, patrols) and opening hours a game schedules its people on; checked: every anchor reachable from a road and outside buildings, vehicles fit — see "Settlement presets" and the **Settlements** tab. New pieces: silo, chicken coop, fuel pump, fuel canopy, mailbox, drive gate, shipping bin, loading dock, notice board; landmarks barn, garage, town hall. House Kit tests now run in `npm run test:unit` (~9 s).
-**Next:** owner look at the **Settlements** tab (farming village and farmstead first: are the lots, hours and anchors what the farming game needs?); owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
+**Frontier towns that grow (H9, 2026-12-12, Farhaul):** a near-future **frontier culture** (prefab panels on a steel frame, metal roofs, pale cyan light strips, pictogram signs; `js/frontier.js`), service buildings (workshop, garage, fuel stop, survey office, haulers' depot, clinic, armory, truck yard, refinery, exchange), towers of 6-8 storeys, water tower, masts, canopies; **growth tiers** in every settlement preset (`opens`, `paved`, `planSettlement({ tier, sites })`) and **the Landing** (`frontier-town`, tiers 1-5); **staged construction** (stakes → foundation → frame + scaffold → walls → roof by a clip height in the one material, `setStage`); Realm Kit plans a placed town at a tier — see "Frontier towns that grow" and the **Frontier** tab.
+**Next:** owner look at the **Frontier** tab (the Landing tier by tier, a building by stage — H10 puts it in Farhaul); owner look at the **Settlements** tab (farming village and farmstead first: are the lots, hours and anchors what the farming game needs?); owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
 
@@ -182,6 +183,111 @@ flat lid at floor + 1.1 m that hid the room. Now the vertex shader still lowers 
 corners were ALL above it (roof, wall tops, ceiling) is dropped in the fragment shader (`vHkCutOff`; program key
 `housekit-atlas-v4`). Uniforms only, as before.
 
+## Frontier towns that grow (H9, 2026-12-12, for Farhaul)
+
+Farhaul (a near-future frontier hauling game, `docs/haulroad.md` §4.2 and §12.1-12.2) needs towns that grow: a shopping
+list fills, building sites appear on the town's planned lots, each goes up in visible stages, and a service opens. All of it
+is kit work any game can use: a **frontier culture**, **growth tiers** in the settlement presets, **staged construction**,
+new **service buildings**, **towers** and the **Landing** preset.
+
+**The frontier look (`js/frontier.js`, style `prefab`, culture `frontier`).** Rugged and sleek, not military, not chrome:
+a concrete slab, a graphite steel frame (columns at every 3 m cell and ring beams at every storey, standing proud of the
+walls), prefab panel walls with strip windows, glazed shop fronts and curtain walls, roller doors, slit windows (the
+armory), metal roofs (flat with a parapet and coping, mono-pitch, low gable), pale cyan light strips (the colour of Vehicle
+Kit's frontier shells) that glow a little by day and fully at night, backlit pictogram signs (no letters: Town pieces'
+`SIGN_ICONS`), roof units, solar rows, lattice masts, dishes, water tanks, beacons, balconies with glass rails on blocks
+and towers. No Kenney pieces: the buildings are boxes, prisms and quads on the one atlas, so they cost one draw call per
+chunk like every kit building. A plain `style: 'prefab'` house (and the `frontier` culture's street planner) is a home or a
+shop; `frontier: <id>` picks a building from `styles.json frontier.buildings`:
+
+| Id | What | Cells, storeys | Roof |
+|---|---|---|---|
+| `home`, `home-2` | prefab homes | 3 × 2, 1 / 2 | mono / flat + solar |
+| `trading-post`, `outfitter` | shops: glazed fronts, an awning with a light strip | 4 × 2 / 3 × 2, 1 | mono |
+| `landing-office` | the Landing's office, a comms mast | 2 × 2, 2 | flat |
+| `workshop` | two roller-door bays | 4 × 3, 1 | low gable (sign on the gable end) |
+| `mill-shed` | the sawmill yard's shed, one bay | 3 × 2, 1 | mono |
+| `garage` | three roller-door bays, a repair bay in front | 4 × 3, 1 | flat |
+| `fuel-stop` | the kiosk (the canopy and pumps are pieces) | 2 × 2, 1 | flat |
+| `survey-office` | mast + dish on the roof | 3 × 2, 2 | flat |
+| `haulers-depot` | three dock bays | 5 × 3, 1 | mono |
+| `clinic` | (a teal-green plus on its sign) | 3 × 2, 2 | flat + solar |
+| `armory` | concrete walls, slit windows, one roller door, a beacon | 3 × 3, 1 | flat |
+| `yard-office`, `control-hut` | the truck yard's office, the refinery's control hut | 2 × 2, 1 | flat |
+| `block` | a three-storey block with balconies | 4 × 2, 3 | flat |
+| `tower` | 6-8 storeys (`storeys` on the lot), balconies, roof tank, mast, beacon | 3 × 3, 7 | flat |
+| `exchange` | glazed ground floor under a deep portico, 3 storeys | 5 × 4, 3 | flat |
+
+**Pieces** (`FRONTIER_PIECES`, merged into `TRADE_PROPS`: `describeProp`, `tradePropBoxes`, colliders = drawn in
+`tests/trades.test.mjs`): `strip-lamp` (the frontier street lamp; the culture's `lamp` knob puts it on planned streets),
+`water-tower` (16 m), `comms-mast`, `frontier-canopy` (`w`, `d`, `h`; 5.2 m clear: a truck fits under), `frontier-pump`,
+`bike-rack`, `storage-tank`, `cargo-container` (`colour`), `truck-shelter` (5.4 m clear), `monument` (three steel ribs to a
+beacon). The atlas grew a row (**2048 × 4096**, Low 1024 × 2048): `panel`, `metalroof`, `concrete`, `steel`, `rollerdoor`,
+`solar`, `strip` — painted in code by `tools/paint-frontier.mjs` (no Codex, no fal), then `tools/build-atlas.mjs`. Looks:
+`panel`, `metalroof`, `concrete`, `steel`, `rollerdoor`, `solar`, `strip`, `pane` (clear glass; lit at night like `glass`).
+A **metal roof kind** (`roofKind: 'metal'`, standing seam) works on any house.
+
+**Growth tiers (any preset).** Every row of a preset (road, pad, drive, lot, a prop's knobs, anchor, patrol, market,
+workyard, farm, fence) may say `opens: n`: it is there from tier n. A road's `paved: n` paves it from tier n
+(`preset.surfaces.paved`, else `.dirt`). `planSettlement(id, S, PRESETS, { tier, sites })` — `tier` defaults to the
+preset's `defaultTier`, else its top tier `tiers`; `sites: true` adds the lots of tier + 1 as **building sites** and lays
+tier + 1's roads ("new streets are laid as the tier starts"). The plan says `tier`, `tiers` and `sites: [{ lot, label,
+house, opens }]`. A lot keeps its looks at every tier (its seed is its place in the preset). The four older presets have no
+`opens`: they are exactly what they were.
+
+**The Landing (`frontier-town`, 200 × 160 m, tiers 1-5 — design §12.2).**
+
+| Tier | What stands up | Streets |
+|---|---|---|
+| 1 Landing | trading post, outfitter, landing office, 3 homes, bike rack, street lamps | the main street (10 m: two trucks pass), dirt |
+| 2 Camp | workshop, sawmill yard (shed, lumber, logs, a log-truck stand), 2 homes | yard lane (turning circle) |
+| 3 Settlement | garage (repair bay), fuel stop (canopy, two pump islands: truck lane + outer lane), survey office, haulers' depot (two truck dock bays), comms mast, 4 homes, night round | depot road, south road |
+| 4 Town | clinic, armory, truck yard (office, truck shelter, truck stand), refinery yard (control hut, two tanks, tanker stand), water tower, three-storey block, 6 homes | west street, east street; every street paved (concrete) |
+| 5 Hub | two towers (7 and 8 storeys), the exchange (plaza), the monument | — |
+
+**Staged construction.** A building site is its finished building with stakes and a scaffold added (parts flagged
+`site`), in the same chunk mesh; the stage is a per-house clip height and two switches in the ONE material — moving a stage
+rebuilds nothing (`build.js` `setSite`, up to `HK_SITES` = 24 sites at once; shader `housekit-atlas-v5`).
+
+| Stage | Drawn | Colliders |
+|---|---|---|
+| 0 lot | nothing | none |
+| 1 stakes | corner + side stakes with orange flags, the survey line | none (stepped over) |
+| 2 foundation | + the slab | the slab |
+| 3 frame + scaffold | the slab, the whole steel frame (a Kenney house: its walls to 1.2 m), the scaffold (teal tarpaulin) | slab, columns, scaffold |
+| 4 walls | the walls to the eaves, frame, scaffold | walls to the eaves, the frame above them, scaffold |
+| 5 roof | the finished building (signs, roof, extras) | the building's own |
+
+```js
+const town = await hk.settlement('frontier-town', { seed, tier: 3, sites: true });
+town.settlement.sites;                     // [{ lot: 'clinic', label: 'Clinic', house: 'clinic', opens: 4 }, …]
+const boxes = town.setStage('clinic', 3);  // draw the clinic's site at "frame and scaffold" → that stage's colliders
+// no three.js: siteState(house, n, S), siteParts(house, S), siteBoxes(house, n, S, houseBoxes), partShown(part, ys, house, n, S)
+```
+
+**Realm Kit.** A small realm's start slot can be the frontier town at a tier (`start: { preset: 'frontier-town', tier }`,
+the review page's `?start=frontier-town&tier=3`); `towns.setTier(id, tier, { sites })` plans it again (near pieces and far
+blocks), `towns.setStage(id, siteId, n)` draws a site and adds its colliders to the walker's; a growing town's gates are
+its first tier's road ends. Farhaul's Landing is still a farming village until the game switches (H10).
+
+**Checks** (`tests/frontier.test.mjs`, 8): every frontier building at 3 seeds × 3 qualities on the atlas, nothing low in
+the street, colliders = drawn; a site's stages: the steps drawn are the stage's and the highest is the stage number, each
+stage's colliders = what it draws (a Kenney house as a site too); the shader's site table; the pieces (a truck fits under
+the canopy and the shelter); **the Landing at every tier 1-5 × seeds 1-4: every settlement check passes (anchors reachable
+and outside buildings, a 2.55 m truck through every street, drive and bay), no stray road, nothing on a road, no
+overlaps, the next tier's scaffolds off the roads**; each tier keeps the last and adds the design's list; paving from tier
+4; older presets unchanged. Realm Kit `tests/h9.test.mjs` (2). Pictures + frame time: `node housekit/tests/h9-shots.mjs`
+→ `shots/h9/` (desk + phone: the Landing at tiers 1-5 from one spot, a tier-3 town with its tier-4 sites at the frame
+stage, the five stages of the survey office, the garage's frame stage with its colliders, every service building and the
+towers close up, every building + piece in a grid), `node realmkit/tools/h9-shots.mjs [PHONE=1]` → `realmkit/shots/h9/`.
+
+**Page:** **Frontier** tab (`js/page-frontier.js`, `?mode=frontier`): *Town by tier* (tier slider 1-5, the next tier's
+building sites with a stage slider; `&ftier=3&fsites=1&fstage=3`, `&flot=<lot>` flies to a lot), *One building, by stage*
+(every frontier building, stage slider 0-5, colliders as outlines; `&fview=building&fb=garage&fstage=3&fboxes=1`), *Every
+building* (`&fview=lineup`).
+
+**Cost and frame time** (`shots/h9/report.json`, measured on this PC — RTX 3080 Ti — not a real phone): the tier-5 Landing is 32 buildings, 5,534 parts, **146k triangles in 35 draw calls** for the whole view (the town in 48 m chunks; one material); a full turn round it on a phone-sized page (390 × 844 at 2x, Low): render call 0.1 ms median / 0.2 ms at the 95th, frames 16.9 ms median / 17.2 ms (the 60 fps cap) — desktop the same. In the Realm Kit (8 km realm, Low, phone-sized, the tier-5 Landing in view with everything else the realm draws): frames 16.5 ms median / 26.4 ms at the 95th, 163 draws. A real phone is still to be measured (H21 plans the base + town test). Sites add the scaffold: a tier-3 town with its 11 tier-4 sites is 121k triangles (57k parts drawn) against 107k for the finished tier 4.
+
 ## Settlement presets (2026-12-01)
 
 Codex backlog: *"House Kit settlement presets: add reusable market-town and frontier-outpost data with activity anchors
@@ -227,6 +333,7 @@ street planner's houses in the market town):
 | `farmstead` | 120 × 117 m | county road, a 4.4 m drive through a stone-pillared gate and the gravel farmyard to a turning circle; farmhouse facing the drive (porch bench, woodpile, kitchen garden, parking); barn (open bay, hay); silo (chute); tractor shed; chicken coop + hen run; water trough; well; haycart; shipping crate; mailbox; two 26 × 20 m fenced fields left open (gate on the track side, a scarecrow); evening rounds |
 | `market-town` | 180 × 140 m | market strip + square (8 stalls, market cross, Tue / Fri / Sat), main street both ways, two side streets — houses from the kit's street planner; forge, carpenter's yard, stable yard; day and night watch |
 | `frontier-outpost` | 160 × 120 m | a trail through a timber palisade (a gate each way, watch posts), watch tower, barracks, captain's house, trading yard (2 stalls, well), stable yard, forge; trail patrol, inner round, the wall walk |
+| `frontier-town` | 200 × 160 m | H9: the Landing — a near-future frontier town that grows in five tiers (see "Frontier towns that grow") |
 
 Your own preset: the same shape as one of these (roads, pads, drives, lots with `recipe: 'home'`, workyards, farms,
 props, anchors, patrols, walls) — pass the object instead of an id. Lot anchors and props are in the lot's **front frame**:
@@ -1017,6 +1124,8 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/page-trades.js` | the review page's Trades & farm tab |
 | `js/settlement.js`, `data/settlements.json` | pure: **settlement presets** — planSettlement, checkSettlement, settlementList, isOpen, **settlementFromBuild** (any town's lots + anchors; `fromBuild` table); the four presets, anchor types, vehicle sizes |
 | `js/page-settle.js` | the review page's Settlements tab |
+| `js/frontier.js`, `js/page-frontier.js` | H9: the frontier buildings (describePrefab, prefabBoxes), building sites (siteState, siteParts, siteBoxes, partShown, STAGES), FRONTIER_PIECES; the review page's Frontier tab |
+| `tools/paint-frontier.mjs` | H9: the frontier atlas squares painted in code (panel, metal roof, concrete, steel, roller door, solar, light strip) |
 | `js/stones.js` | pure: **stone styles** — houseStone, stoneDef, restoneParts, stoneStyles, stoneIds (with `data/styles.json stones`) |
 | `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
 | `js/build.js` | three.js: loadHouseKit, atlasMaterial, kitPiece, the triangle sink, houseMesh |
@@ -1186,3 +1295,4 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
   loading dock, notice board; landmarks barn, garage, town hall; trades general store, seeds, feed, clinic, garage
   (`random: false`); the Settlements tab; tests/settlement.test.mjs. House Kit tests joined `npm run test:unit` (the two
   knob sweeps behind `HOUSEKIT_FULL=1`).
+- 2026-12-12 — H9 (Farhaul): the frontier culture (prefab style, 18 frontier buildings incl. towers, 10 pieces), metal roofs, 7 code-painted atlas squares (atlas 2048 × 4096), growth tiers in the presets + the Landing (`frontier-town`), building sites in five stages (per-house clip in the one material, shader v5, light strips that glow), the Frontier tab, tests/frontier.test.mjs; Realm Kit grows a placed town.

@@ -5,6 +5,9 @@
 //   townBatch(realm, id, k)          batch k of its parts (houses + world pieces, ~1,500 parts: each decodes in a few ms
 //                                    on the page, so receiving a market town never holds a frame)
 //   bridgeParts(realm, i, quality)   one bridge's House Kit parts (world coordinates) + its colliders
+// H9 (2026-12-12): a growing town (a House Kit preset with tiers, e.g. frontier-town — the Landing) is planned at a tier:
+// the call's tier, else the town record's (brief.start.tier), else the preset's default; sites: true adds the next tier's
+// buildings as building sites (townPlan lists them; the page draws them at a stage: towns3d setStage).
 //
 // A town is planned in its own flat frame (the House Kit preset's x / z) on its plateau: the networks stage flattened the
 // ground inside the town's radius to its level exactly (js/network.js), so the plan stands on the drawn ground; the page
@@ -22,18 +25,18 @@ const plans = new Map();               // town id → { P, batches } (the last f
 /** A town's plan seed (small, so the House Kit's seed arithmetic stays exact). */
 export const townSeed = (realm, t) => ((realm.seed * 7919 + Number(t.id.replace(/\D/g, '')) * 104729) % 99991) + 1;
 
-function planOf(realm, id, quality = 'medium') {
-  const key = id + '|' + quality;
+function planOf(realm, id, quality = 'medium', tier = null, sites = false) {
+  const key = id + '|' + quality + '|' + (tier ?? '') + '|' + (sites ? 1 : 0);
   if (plans.has(key)) return plans.get(key);
   const t = realm.net.towns.find(o => o.id === id);
   if (!t) throw new Error('realmkit: no town ' + id);
-  const P = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm, t), quality, groundAt: () => t.level });
+  const P = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm, t), quality, groundAt: () => t.level, tier: tier ?? t.tier ?? null, sites: !!sites });
   // batches: whole houses (a house's parts stay together: they share its frame), then the world pieces in runs
   const batches = []; let cur = [], n = 0;
   const flush = () => { if (cur.length) batches.push(cur); cur = []; n = 0; };
   P.layout.houses.forEach((h, i) => {
     const H = h.house;
-    cur.push({ house: { at: H.at, facing: H.facing, floorY: H.floorY, w: H.w, d: H.d, tag: i + 1 }, parts: h.parts });
+    cur.push({ house: { id: H.id, at: H.at, facing: H.facing, floorY: H.floorY, baseY: H.baseY, w: H.w, d: H.d, cells: H.cells, storeys: H.storeys, style: H.style, ...(H.frontier ? { frontier: H.frontier } : {}), ...(H.site ? { site: true } : {}), tag: i + 1 }, parts: h.parts });
     n += h.parts.length; if (n > BATCH_PARTS) flush();
   });
   for (let k = 0; k < P.layout.world.length; k += 400) { cur.push({ world: P.layout.world.slice(k, k + 400) }); n += 400; if (n > BATCH_PARTS) flush(); }
@@ -44,22 +47,23 @@ function planOf(realm, id, quality = 'medium') {
   return rec;
 }
 
-export function townPlan(realm, id, quality) {
-  const { P, batches } = planOf(realm, id, quality);
+export function townPlan(realm, id, quality, tier = null, sites = false) {
+  const { P, batches } = planOf(realm, id, quality, tier, sites);
   const boxes = P.layout.boxes.map(b => ({ kind: b.kind, at: b.at, w: b.w, d: b.d, yaw: b.yaw || 0, y0: b.y0, y1: b.y1, ...(b.r ? { r: b.r } : {}), ...(b.under ? { under: true } : {}) }));
-  return { batches: batches.length, boxes, houses: P.layout.houses.length };
+  return { batches: batches.length, boxes, houses: P.layout.houses.length, tier: P.tier, tiers: P.tiers, sites: P.sites };
 }
-export function townBatch(realm, id, k, quality) { return planOf(realm, id, quality).batches[k] || []; }
+export function townBatch(realm, id, k, quality, tier = null, sites = false) { return planOf(realm, id, quality, tier, sites).batches[k] || []; }
 
 const WALL = { stone: '#b2aa9a', timber: '#c9b58f', brick: '#a8644c', plaster: '#d6ccb6' };
 const ROOF = { shingles: '#7a6250', thatch: '#b39c62', slate: '#5e6672', tiles: '#a65f45', clay: '#a65f45', 'red-tiles': '#a65f45', planks: '#7d664c', turf: '#6f7c4a' };
 /** The stand-ins of one town (world coordinates): a box and a roof per house, in their colours. */
-export function townShapes(realm, id) {
-  const { t, P } = planOf(realm, id, 'low');
+export function townShapes(realm, id, tier = null) {
+  const { t, P } = planOf(realm, id, 'low', tier);
   const c = Math.cos(t.yaw), s = Math.sin(t.yaw);
   const out = [];
   for (const h of P.layout.houses) {
     const H = h.house, look = h.look || {};
+    if (H.site) continue;                                          // (a building site has no stand-in)
     const wallTop = H.floorY + (H.storeys || 1) * (STYLES.cell || 3);
     const ridge = h.parts.filter(p => p.tag === 'ridge' || p.tag === 'roof').reduce((m, p) => Math.max(m, p.p?.[1] ?? 0), wallTop);
     const x = t.x + H.at[0] * c + H.at[1] * s, z = t.z - H.at[0] * s + H.at[1] * c;

@@ -20,6 +20,7 @@ import { houseStone, stoneDef, stoneStyles, restoneParts } from './stones.js';
 import { roofShapeOf, pickRoofShape, describeRoofShape, roofDressing } from './roofs.js';
 import { TRADE_PROPS } from './trades.js';
 import { describeMoreBridge, isMoreBridge } from './bridges.js';   // the extra bridge kinds (covered, trestle, footbridge, stepping, ford, viaduct, humpback, drawbridge, culvert)
+import { describePrefab, isPrefab } from './frontier.js';   // H9 (2026-12-12): the frontier culture's prefab buildings
 
 export const VERSION = 1;
 const CORNER_LIP = 0.01, CORNER_INSET = 0.03;   // m: front / back runs reach past a corner, side runs stop short of it (no two faces in one plane: report #156)
@@ -81,6 +82,8 @@ export function houseLook(h, S, { quality = 'medium', force = null } = {}) {
  * nothing is put behind a house that has none), quality.
  */
 export function describeHouse(h, S, ctx = {}) {
+  // a frontier prefab building (style family 'prefab' or a frontier id: js/frontier.js) — no Kenney pieces, no stone
+  if (isPrefab(h, S)) return describePrefab(h, S, ctx, houseLook(h, S, { quality: ctx.quality || 'medium', force: ctx.force }));
   // a stone style (data/styles.json stones; h.stone / its culture's / its style's): quoins and lintels in the stone's
   // trim, then every cut-stone and rubble look repainted in the stone (js/stones.js); the sandstone = the plain house
   const def = stoneDef(S, houseStone(h, S));

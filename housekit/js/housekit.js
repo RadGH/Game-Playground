@@ -10,8 +10,11 @@
 // The pure half (no three.js — for a server, a test or a bot) is js/layout.js describeLayout(): the same houses, parts
 // and boxes. README "Use it in another game" has the full list of fields.
 import * as THREE from 'three';
-import { loadHouseKit, setCutaway, setNight, setLit } from './build.js';
-export { setCutaway, setNight, setLit, lightsSchedule, windowsLit } from './build.js';
+import { loadHouseKit, setCutaway, setNight, setLit, setSite } from './build.js';
+export { setCutaway, setNight, setLit, setSite, lightsSchedule, windowsLit, HK_SITES } from './build.js';
+import { siteState, siteBoxes, STAGES } from './frontier.js';
+import { houseBoxes } from './layout.js';
+export { siteState, siteBoxes, siteParts, partShown, STAGES, prefabBoxes, prefabTop, describePrefab, FRONTIER_PIECES } from './frontier.js';
 import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
 import { describeArena } from './arena.js';
@@ -78,6 +81,11 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       group.add(mesh); triangles += sink.n;
     }
     const smoke = L.houses.flatMap(h => h.smoke);
+    // building sites (H9): each starts at stage 0 (nothing drawn); setStage(id, n) draws it at stage n (0 lot … 5 done)
+    const siteHouses = new Map(L.houses.filter(h => h.house.site).map(h => [h.house.id, { house: h.house, tag: tagOf.get(h).tag }]));
+    for (const { house, tag } of siteHouses.values()) setSite(kit.material, tag, siteState(house, 0, S));
+    /** draw building site `id` at stage n (0..5); → the colliders of what that stage draws */
+    const setStage = (id, n) => { const e = siteHouses.get(id); if (!e) throw new Error('housekit: no building site ' + id); const st = siteState(e.house, n, S); setSite(kit.material, e.tag, st.stage >= 5 ? null : st); e.stage = st.stage; return siteBoxes(e.house, st.stage, S, houseBoxes); };
     // the road network (js/roads.js) and, when asked, the places left for trees, bushes and rocks (js/decor.js)
     const roads = { streets: L.roads.streets.map(st => ({ id: st.id, tier: st.tier, width: st.width, pts: st.pts, ...(st.connector ? { connector: true } : {}), ...(st.runOn ? { runOn: st.runOn } : {}), ...(st.deadEnd ? { deadEnd: st.deadEnd } : {}) })), joins: L.roads.joins, bounds: L.roads.bounds, issues: roadIssues(L) };
     const slots = decor ? townDecor(L, S, { seed: desc.seed ?? 1, walls: W, bounds: L.roads.bounds }) : null;
@@ -87,15 +95,18 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade, kind: h.house.kind || null,
         // cutaway + doors (2026-12-01): the tag setCutaway / setLit take, the footprint, floor height, the door and the way it looks
         cutTag: tagOf.get(h).tag, lights: tagOf.get(h).seed, w: h.house.w, d: h.house.d, floorY: h.house.floorY, doorFacing: h.house.facing })),
+      sites: [...siteHouses.entries()].map(([id, e]) => ({ id, tag: e.tag, stage: () => e.stage ?? 0 })), setStage,
       /** open the building with this cut tag (0 = none) / night windows (night 0..1, hour) / keep one house lit */
       cutaway: (tag, o) => setCutaway(kit.material, tag, o), night: (n, hour) => setNight(kit.material, n, hour), lit: tag => setLit(kit.material, tag),
       stats: { houses: L.houses.length, parts, triangles, drawCalls: group.children.length, boxes: L.boxes.length },
-      dispose() { for (const m of group.children) m.geometry.dispose(); group.clear(); },
+      dispose() { for (const m of group.children) m.geometry.dispose(); group.clear(); for (const e of siteHouses.values()) setSite(kit.material, e.tag, null); },
     };
   }
 
   return {
     kit, styles: S, material: kit.material, quality,
+    /** building sites (H9): the shader table, a stage's state and colliders (js/frontier.js; a game that draws its own chunks — Realm Kit — uses these) */
+    setSite, siteState, siteBoxes, houseBoxes,
     cutaway: (tag, o) => setCutaway(kit.material, tag, o), night: (n, hour) => setNight(kit.material, n, hour), lit: tag => setLit(kit.material, tag),
     build,
     /** one house: { at, facing, cells, storeys, style, culture, seed, … } (see layout.js houseRecord) */
@@ -115,11 +126,11 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     /** a settlement preset (js/settlement.js, data/settlements.json): id ('farming-village' | 'farmstead' | 'market-town' |
      *  'frontier-outpost' | your own preset object), { seed, groundAt, chunk, shadows } → build() + { settlement: { lots,
      *  anchors, patrols, vehicles } } — the typed, named spots a game schedules its people on. Async (loads the presets once). */
-    async settlement(id, { seed = 1, presets = null, ...opts } = {}) {
+    async settlement(id, { seed = 1, presets = null, tier = null, sites = false, ...opts } = {}) {
       PRESETS = presets || PRESETS || await fetch(new URL('../data/settlements.json', import.meta.url)).then(r => r.json());
-      const P = planSettlement(id, S, PRESETS, { seed, groundAt: opts.groundAt || null, quality });
+      const P = planSettlement(id, S, PRESETS, { seed, groundAt: opts.groundAt || null, quality, tier, sites });
       const res = build(opts.tagBase != null ? { ...P.desc, tagBase: opts.tagBase } : P.desc, opts);
-      return { ...res, settlement: { id: P.id, label: P.label, bounds: P.bounds, lots: P.lots, anchors: P.anchors, patrols: P.patrols, vehicles: P.vehicles, desc: P.desc } };
+      return { ...res, settlement: { id: P.id, label: P.label, bounds: P.bounds, lots: P.lots, anchors: P.anchors, patrols: P.patrols, vehicles: P.vehicles, desc: P.desc, tier: P.tier, tiers: P.tiers, sites: P.sites } };
     },
     /** a round fighting arena (js/arena.js, data/arena.json): { at, facing, y, radius, height } → { group, boxes, gate, radius, stats } */
     arena(spec = {}, { shadows = true } = {}) {

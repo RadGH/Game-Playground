@@ -13,6 +13,7 @@ import { cityTab } from './page-city.js';
 import { stoneIds } from './stones.js';
 import { tradesTab } from './page-trades.js';
 import { settleTab } from './page-settle.js';
+import { frontierTab } from './page-frontier.js';
 import { bridgesTab } from './page-bridges.js';
 
 const $ = id => document.getElementById(id);
@@ -25,7 +26,7 @@ const DECO_NAMES = {
   nets: 'Fishing net', oars: 'Oars',
 };
 const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil', marketstall: 'Market stall', marketcross: 'Market cross', yardgate: 'Garden gate' };
-const MODES = ['one', 'gallery', 'street', 'village', 'market', 'city', 'bridge', 'bridges', 'walls', 'trades', 'settle', 'pieces'];
+const MODES = ['one', 'gallery', 'street', 'village', 'market', 'city', 'bridge', 'bridges', 'walls', 'trades', 'settle', 'frontier', 'pieces'];
 const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store',
   butcher: 'Butcher', tannery: 'Tannery', carpenter: "Carpenter's shop", cooper: 'Cooperage', pottery: 'Pottery', weaver: "Weaver's house", bakery: 'Bakery', brewery: 'Brewery', byre: 'Cattle byre' };
 /** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
@@ -46,6 +47,9 @@ const trades = tradesTab({ state, $, el, fmt, hk: () => hk, get content() { retu
   label: (text, [x, y, z], cls) => label(text, new THREE.Vector3(x, y, z), cls), v3: (x, y, z) => new THREE.Vector3(x, y, z), stageWidth: () => stage.clientWidth });
 // the Settlements tab (js/page-settle.js, 2026-12-01)
 const settle = settleTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, styles: () => kit.S, groundMesh, frame, showDesc, statRows, addBuilt, syncPanel, rebuild,
+  label: (text, [x, y, z], cls) => label(text, new THREE.Vector3(x, y, z), cls), v3: (x, y, z) => new THREE.Vector3(x, y, z) });
+// the Frontier tab (js/page-frontier.js, H9 2026-12-12): the frontier town by tier, one building by stage, every building
+const frontier = frontierTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, styles: () => kit.S, groundMesh, frame, showDesc, statRows, addBuilt, syncPanel, rebuild, url: () => writeUrl(),
   label: (text, [x, y, z], cls) => label(text, new THREE.Vector3(x, y, z), cls), v3: (x, y, z) => new THREE.Vector3(x, y, z) });
 // the Walls & castles tab (js/page-walls.js): it gets this page's stage helpers
 const city = cityTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, scene: () => scene, groundMesh, frame, phoneBack, showDesc, statRows, addBuilt, rebuild });
@@ -409,7 +413,7 @@ function syncPanel() {
   chips($('kind'), Object.entries(KIND_NAMES), () => (state.game ? '' : state.kind), v => { state.kind = v; state.game = ''; state.force = {}; });
   chips($('style'), Object.entries(S.styles).map(([k, s]) => [k, s.label]), () => state.style, v => { state.style = v; state.roofKind = S.styles[v].roofs[0]; state.force = {}; });
   chips($('rshape'), [['', 'Culture / classic'], ...Object.entries(S.roofShapes || {}).filter(([k]) => !k.startsWith('_') && k !== 'classic').map(([k, r]) => [k, r.label])], () => state.roofShape, v => { state.roofShape = v; });
-  trades.sync(); settle.sync();
+  trades.sync(); settle.sync(); frontier.sync();
   chips($('roof'), Object.entries(S.roofs).filter(([k]) => !k.startsWith('_')).map(([k, r]) => [k, r.label]), () => state.roofKind, v => { state.roofKind = v; });
   $('plaster').replaceChildren(...S.styles[state.style].plasters.map((c, i) => {
     const b = el('button', { type: 'button', class: 'hk-swatch', role: 'radio', 'aria-checked': String(state.plaster === i), 'aria-label': `Wall colour ${i + 1}`, style: { background: c } });
@@ -455,7 +459,7 @@ function syncPanel() {
 }
 
 function wire() {
-  walls.wire(); trades.wire(); settle.wire(); city.wire(); bridges.wire();
+  walls.wire(); trades.wire(); settle.wire(); frontier.wire(); city.wire(); bridges.wire();
   for (const b of $('modes').children) b.addEventListener('click', () => { state.mode = b.dataset.mode; syncPanel(); rebuild(); });
   $('slope').addEventListener('input', () => { state.slope = +$('slope').value; $('slope-v').textContent = fmt(state.slope * 100) + '%'; rebuild(true); });
   $('seed').addEventListener('change', () => { state.seed = Math.max(0, Math.min(999999, Math.round(+$('seed').value || 0))); state.force = {}; rebuild(true); });
@@ -498,13 +502,14 @@ function rebuild(keepCam = false) {
     else if (state.mode === 'walls') walls.build();
     else if (state.mode === 'trades') trades.build();
     else if (state.mode === 'settle') settle.build().catch(e => console.error(e));
+    else if (state.mode === 'frontier') { cityFog ||= [scene.fog.near, scene.fog.far]; scene.fog.near = 260; scene.fog.far = 700; frontier.build(keepCam).catch(e => console.error(e)); }
     else buildPieces();
     writeUrl();
   });
 }
 function writeUrl() {
   {
-    const u = new URL(location.href); bridges.url(u); walls.url(u); city.url(u); trades.url(u); settle.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
+    const u = new URL(location.href); bridges.url(u); walls.url(u); city.url(u); trades.url(u); settle.url(u); frontier.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
     if (state.mode === 'one' && state.hstone) u.searchParams.set('stone', state.hstone); else u.searchParams.delete('stone');
     if (state.mode === 'village' || state.mode === 'market' || state.mode === 'city') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
     history.replaceState(null, '', u);
@@ -534,7 +539,7 @@ function loop() {
 }
 
 // ---------------------------------------------------------------- start
-window.__hk = { ready: false, state, stats, settle, set: (o) => { Object.assign(state, o); syncPanel(); rebuild(); }, camera, controls };   // camera + controls: scripted close-ups (z-fighting checks)
+window.__hk = { ready: false, state, stats, settle, frontier, renderer, scene, set: (o) => { Object.assign(state, o); syncPanel(); rebuild(); }, camera, controls };   // camera + controls: scripted close-ups (z-fighting checks)
 (async () => {
   stopPageZoom();
   resize();

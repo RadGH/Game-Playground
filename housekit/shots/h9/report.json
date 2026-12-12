@@ -1,0 +1,705 @@
+{
+ "shots": [
+  {
+   "dev": "desk",
+   "name": "town-tier1",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 13,
+    "triangles": 26372,
+    "houses": 6,
+    "parts": 744,
+    "built": 10186
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "town-tier2",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 19,
+    "triangles": 38596,
+    "houses": 10,
+    "parts": 1217,
+    "built": 16298
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "town-tier3",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 27,
+    "triangles": 66268,
+    "houses": 18,
+    "parts": 2230,
+    "built": 30134
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "town-tier4",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 33,
+    "triangles": 106980,
+    "houses": 29,
+    "parts": 3776,
+    "built": 50490
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "town-tier5",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 35,
+    "triangles": 146476,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "town-tier3-sites-frame",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 31,
+    "triangles": 120580,
+    "houses": 29,
+    "parts": 4393,
+    "built": 57290
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-trading-post",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 15,
+    "triangles": 69754,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-outfitter",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 76972,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-landing-office",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 60548,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-workshop",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 21,
+    "triangles": 85836,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-mill-shed",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 16,
+    "triangles": 77098,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-garage",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 55606,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-fuel-stop",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 75978,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-survey-office",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 19,
+    "triangles": 84060,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-haulers-depot",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 52600,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-clinic",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 15,
+    "triangles": 72814,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-armory",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 49712,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-truck-yard",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 15,
+    "triangles": 48882,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-refinery",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 12,
+    "triangles": 46848,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-block",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 16,
+    "triangles": 81034,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-exchange",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 12,
+    "triangles": 76074,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-tower-2",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 82610,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lot-tower-1",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 19,
+    "triangles": 88476,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "desk",
+   "name": "lineup",
+   "ok": null,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 25,
+    "triangles": 71046,
+    "houses": 18,
+    "parts": 2865,
+    "built": 33416
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "town-tier1",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 13,
+    "triangles": 26372,
+    "houses": 6,
+    "parts": 744,
+    "built": 10186
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "town-tier2",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 19,
+    "triangles": 38596,
+    "houses": 10,
+    "parts": 1217,
+    "built": 16298
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "town-tier3",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 27,
+    "triangles": 66268,
+    "houses": 18,
+    "parts": 2230,
+    "built": 30134
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "town-tier4",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 33,
+    "triangles": 106980,
+    "houses": 29,
+    "parts": 3776,
+    "built": 50490
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "town-tier5",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 34,
+    "triangles": 138468,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "town-tier3-sites-frame",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 31,
+    "triangles": 120580,
+    "houses": 29,
+    "parts": 4393,
+    "built": 57290
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-trading-post",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 68358,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-outfitter",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 76972,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-landing-office",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 60548,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-workshop",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 19,
+    "triangles": 84176,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-mill-shed",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 16,
+    "triangles": 77098,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-garage",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 55606,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-fuel-stop",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 13,
+    "triangles": 71928,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-survey-office",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 17,
+    "triangles": 81056,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-haulers-depot",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 13,
+    "triangles": 51168,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-clinic",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 15,
+    "triangles": 72814,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-armory",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 13,
+    "triangles": 48960,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-truck-yard",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 43286,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-refinery",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 11,
+    "triangles": 33770,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-block",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 16,
+    "triangles": 81034,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-exchange",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 11,
+    "triangles": 68066,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-tower-2",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 14,
+    "triangles": 82610,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lot-tower-1",
+   "ok": true,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 19,
+    "triangles": 88476,
+    "houses": 32,
+    "parts": 5534,
+    "built": 70238
+   }
+  },
+  {
+   "dev": "phone",
+   "name": "lineup",
+   "ok": null,
+   "issues": 0,
+   "scroll": 0,
+   "stats": {
+    "drawCalls": 24,
+    "triangles": 70566,
+    "houses": 18,
+    "parts": 2853,
+    "built": 33272
+   }
+  }
+ ],
+ "perf": [
+  {
+   "dev": "desk",
+   "render50": 0.1,
+   "render95": 0.2,
+   "frame50": 16.9,
+   "frame95": 17.1,
+   "drawCalls": 35,
+   "triangles": 146476,
+   "px": [
+    1366,
+    860
+   ]
+  },
+  {
+   "dev": "phone",
+   "render50": 0.1,
+   "render95": 0.2,
+   "frame50": 16.9,
+   "frame95": 17.2,
+   "drawCalls": 35,
+   "triangles": 146476,
+   "px": [
+    780,
+    1688
+   ]
+  }
+ ],
+ "errors": []
+}

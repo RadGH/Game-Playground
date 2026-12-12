@@ -73,11 +73,11 @@ self.onmessage = (e) => {
       self.postMessage({ id: m.id, img: r.img, ms: performance.now() - t0 }, [r.img.buffer]);
     } else if (m.op === 'townShapes') {
       // W3 / S3: a town's stand-ins (js/townbuild.js), its layout (kept here), a batch of its parts, a bridge's parts
-      self.postMessage({ id: m.id, shapes: townShapes(realm, m.town) });
+      self.postMessage({ id: m.id, shapes: townShapes(realm, m.town, m.tier) });
     } else if (m.op === 'townPlan') {
-      self.postMessage({ id: m.id, ...townPlan(realm, m.town, m.quality) });
+      self.postMessage({ id: m.id, ...townPlan(realm, m.town, m.quality, m.tier, m.sites) });
     } else if (m.op === 'townBatch') {
-      self.postMessage({ id: m.id, items: townBatch(realm, m.town, m.k, m.quality) });
+      self.postMessage({ id: m.id, items: townBatch(realm, m.town, m.k, m.quality, m.tier, m.sites) });
     } else if (m.op === 'bridgeParts') {
       self.postMessage({ id: m.id, ...bridgeParts(realm, m.i, m.quality) });
     } else if (m.op === 'map') {

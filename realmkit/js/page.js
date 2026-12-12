@@ -118,7 +118,7 @@ const namesReady = Promise.all(['languages', 'concepts', 'patterns'].map(f => fe
 
 // ---------------------------------------------------------------- the world drawn
 const look = await createGroundLook({ THREE, quality, coverGlsl: GC_GROUND_GLSL });
-look.uniforms.uDebug.value = { light: 1, shadow: 2, shadowuv: 3, shadowmap: 4 }[params.get('debug')] || 0;      // ?debug=light | shadow | shadowuv: the ground's light alone
+look.uniforms.uDebug.value = { light: 1, shadow: 2, shadowuv: 3, shadowmap: 4, weather: 5 }[params.get('debug')] || 0;      // ?debug=light | shadow | shadowuv: the ground's light alone
 // W5: the clouds (the weather picture + the deck) first: the sky dome reads their noise and the ground their picture
 let cloudQ = params.get('clouds') || store.get('clouds', quality === 'low' || coarse ? 'low' : quality === 'high' ? 'high' : 'medium');
 const clouds = createClouds({ THREE, scene, realm, quality: cloudQ });

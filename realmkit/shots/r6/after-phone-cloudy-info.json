@@ -3,35 +3,31 @@
  "phone": true,
  "wx": "cloudy",
  "spots": {
-  "bush-forest": {
-   "biome": "meadow",
+  "clouds-cloudy-ground": {
+   "summit": 2471,
    "cam": [
-    20749,
-    30,
-    11384
+    35574,
+    40,
+    6478
    ]
   },
-  "bush-meadow": {
-   "biome": "meadow",
+  "clouds-cloudy-high": {
+   "summit": 2471,
    "cam": [
-    17170,
-    38,
-    14140
-   ]
-  },
-  "bush-dry": {
-   "biome": "mediterranean",
-   "cam": [
-    19856,
-    36,
-    25062
+    22210,
+    2800,
+    -6886
    ]
   }
  },
  "frames": {
-  "bush-forest": {
-   "median": 11,
+  "clouds-cloudy-ground": {
+   "median": 10.5,
    "p90": 13.7
+  },
+  "clouds-cloudy-high": {
+   "median": 8.3,
+   "p90": 9.6
   }
  },
  "errors": [],

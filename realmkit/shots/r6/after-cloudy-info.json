@@ -3,27 +3,39 @@
  "phone": false,
  "wx": "cloudy",
  "spots": {
-  "rock-near": {
-   "d": 45,
+  "clouds-cloudy-ground": {
+   "summit": 2473,
    "cam": [
-    29376,
-    2321,
-    156
+    35574,
+    40,
+    6478
    ]
   },
-  "rock-mid": {
-   "d": 260,
+  "clouds-cloudy-high": {
+   "summit": 2473,
    "cam": [
-    29453,
-    2355,
-    357
+    22210,
+    2800,
+    -6886
+   ]
+  },
+  "clouds-cloudy-side": {
+   "summit": 2473,
+   "cam": [
+    34210,
+    1849,
+    -2886
    ]
   }
  },
  "frames": {
-  "rock-mid": {
-   "median": 13.1,
-   "p90": 14.7
+  "clouds-cloudy-ground": {
+   "median": 12.2,
+   "p90": 13.5
+  },
+  "clouds-cloudy-high": {
+   "median": 11.5,
+   "p90": 15.2
   }
  },
  "errors": [],

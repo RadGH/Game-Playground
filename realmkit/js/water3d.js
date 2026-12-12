@@ -130,6 +130,14 @@ varying float vSwell; varying float vNear; varying vec3 vSh; varying vec3 vDp; v
 #endif
 void main() {
   #include <logdepthbuf_fragment>
+#ifndef RIBBON
+  // R7 (owner report 307, "water spikes clipping through the cliff" at a fall's top): a ground triangle spanning a
+  // waterfall's lip carries the water above at one corner and the pool's at another, so its still-water copy was a
+  // steep sheet down the cliff, cut into spikes where it passed under the rock. Still water is flat (the swell tilts it
+  // a few degrees at most): where this surface slopes, it is not water.
+  vec3 sfx = dFdx(vRel), sfy = dFdy(vRel), sfn = cross(sfx, sfy); float sfl = length(sfn);
+  if (sfl > 1e-12 && abs(sfn.y) < 0.9 * sfl) discard;
+#endif
   if (vDepth < 0.0) discard;                 // the ground is above the water here: the shore runs through this triangle
   WsIn I;
   I.rel = vRel; I.uv = vWorld.xz; I.depth = vDepth;
@@ -258,7 +266,7 @@ const lin = (THREE, hex) => new THREE.Color(hex);          // three.js keeps col
  * cut where it falls over a waterfall (the fall draws the drop); its last stretch sinks under the still water it
  * reaches; its ends run on under that water. Returns { pieces: [{ position, rib, shallow, deep, info, index, rows, river }] }.
  */
-export function buildRibbons(realm, { lookOf, stillAt, stillLook = null, rowsPerPiece = 220 } = {}) {
+export function buildRibbons(realm, { lookOf, stillAt, stillLook = null, rowsPerPiece = 220, groundAt = (x, z) => realm.heightAt(x, z, 4) } = {}) {
   const pieces = [], falls = realm.water.falls || [];
   const ACROSS = [-1.15, -1, -0.8, -0.5, 0, 0.5, 0.8, 1, 1.15];      // (the bank's last metres need their own columns: a wide river's edge is shallow, not cut off)
   for (const rv of realm.water.rivers) {
@@ -273,7 +281,22 @@ export function buildRibbons(realm, { lookOf, stillAt, stillLook = null, rowsPer
       const len = Math.hypot(b.x - a.x, b.z - a.z);
       const drop = a.y - b.y;
       // a waterfall step: cut (the sheet draws it)
-      if (drop > 4 && drop > len * 0.5) { rows.push(null); continue; }
+      if (drop > 4 && drop > len * 0.5) {
+        // R7 (owner reports 306 / 308: "bottom of waterfall has dry spot behind it", "segments of the waterfall do not
+        // connect"): the river above runs on to the LIP (as long as the ground under it is still its bed), so it meets
+        // the sheet there; the river below starts back at the CLIFF'S FOOT (as far back as the ground stays under its
+        // surface, then a metre into the rock), so the water reaches the cliff with no dry bed behind the fall, and its
+        // first row is the fall's own foot point (rows of a segment start after its first point).
+        const ux = (b.x - a.x) / len, uz = (b.z - a.z) / len;
+        let e = 0; for (let s = 0.5; s < len * 0.7; s += 0.5) { if (groundAt(a.x + ux * s, a.z + uz * s) < a.y - a.d - 0.4) break; e = s; }
+        if (e >= 0.5 && i > 0) rows.push({ x: a.x + ux * e, z: a.z + uz * e, y: a.y, w: a.w, d: a.d, v: a.v });
+        rows.push(null);
+        let k = 0; for (let s = 0.5; s < len * 0.95; s += 0.5) { if (groundAt(b.x - ux * s, b.z - uz * s) > b.y + 0.1) break; k = s; }
+        const back = Math.min(len * 0.95, k + 1.5);
+        rows.push({ x: b.x - ux * back, z: b.z - uz * back, y: b.y, w: b.w, d: b.d, v: b.v });
+        rows.push({ x: b.x, z: b.z, y: b.y, w: b.w, d: b.d, v: b.v });
+        continue;
+      }
       const step = Math.max(3, Math.min(25, Math.max(a.w, b.w) * 0.6));
       const n = Math.max(1, Math.ceil(len / step));
       for (let s = i === 0 ? 0 : 1; s <= n; s++) {
@@ -293,6 +316,20 @@ export function buildRibbons(realm, { lookOf, stillAt, stillLook = null, rowsPer
         const a = R[Math.max(0, k - 1)], b = R[Math.min(R.length - 1, k + 1)];
         const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
         R[k].tx = dx / l; R[k].tz = dz / l; R[k].slope = Math.max(0, (a.y - b.y) / l);
+      }
+      // R7 (report 306): a run that STARTS at a fall's foot (the river below a fall is often its own run) reaches back to
+      // the cliff — as far as the ground stays under its surface, then a metre on into the rock — and one that ENDS at a
+      // fall's top runs on to the lip (while the ground is still its bed): no dry strip behind the falling water, no
+      // bed showing between the river and the sheet
+      { const F0 = R[0], FL = R[R.length - 1];
+        if (falls.some(f => Math.hypot(F0.x - f.x, F0.z - f.z) < 80 && Math.abs(F0.y - f.bottom) < 3)) {
+          let k = 0; for (let s = 0.5; s <= 45; s += 0.5) { if (groundAt(F0.x - F0.tx * s, F0.z - F0.tz * s) > F0.y + 0.1) break; k = s; }
+          if (k > 0) { const e = k + 1; R.unshift({ ...F0, x: F0.x - F0.tx * e, z: F0.z - F0.tz * e }); }
+        }
+        if (falls.some(f => Math.hypot(FL.x - f.x, FL.z - f.z) < 80 && Math.abs(FL.y - f.top) < 3)) {
+          let k = 0; for (let s = 0.5; s <= 30; s += 0.5) { if (groundAt(FL.x + FL.tx * s, FL.z + FL.tz * s) < FL.y - FL.d - 0.4) break; k = s; }
+          if (k > 0) R.push({ ...FL, x: FL.x + FL.tx * k, z: FL.z + FL.tz * k });
+        }
       }
       for (const r of R) {
         const s = stillAt(r.x, r.z);
@@ -382,7 +419,7 @@ function fallPath(realm, f) {
   if (!best) return [{ x: f.x - f.dir[0] * 2, z: f.z - f.dir[1] * 2, y: f.top, s: 0 }, { x: f.x + f.dir[0] * 2, z: f.z + f.dir[1] * 2, y: f.bottom, s: 4 }];
   // the whole reach (a river is cut into runs of one style each; the cascade may run on into the next)
   const reach = realm.water.rivers.filter(r => r.reach === best.rv.reach && r.i0 >= best.rv.i0).sort((x, y) => x.i0 - y.i0).flatMap(r => r.pts);
-  const P = reach.length ? reach : best.rv.pts, i0 = P.indexOf(best.rv.pts[best.i]), out = [{ x: P[i0].x, z: P[i0].z, y: f.top, s: 0 }];
+  const P = reach.length ? reach : best.rv.pts, i0 = P.indexOf(best.rv.pts[best.i]), out = [{ x: P[i0].x, z: P[i0].z, y: f.top, s: 0, d: P[i0].d ?? 1 }];
   let bot = null;
   for (let k = i0 + 1; k < P.length; k++) {
     const A = out.at(-1), p = P[k];
@@ -406,22 +443,28 @@ export function buildFalls(realm, { groundAt = (x, z) => realm.heightAt(x, z, 4)
     // river until it reaches the bottom level; past its ends straight on
     const path = fallPath(realm, f);
     const L = path.at(-1).s;
-    const along = m => { const y = f.top - m; for (let k = 1; k < path.length; k++) if (path[k].y <= y) { const A = path[k - 1], B = path[k], t = (A.y - y) / Math.max(1e-6, A.y - B.y); return A.s + (B.s - A.s) * t; } return L; };
     const pointAt = d => {
       if (d <= 0) return { x: path[0].x + dx * d, z: path[0].z + dz * d, tx: dx, tz: dz };
       for (let k = 1; k < path.length; k++) if (path[k].s >= d) { const A = path[k - 1], B = path[k], l = B.s - A.s || 1, t = (d - A.s) / l; return { x: A.x + (B.x - A.x) * t, z: A.z + (B.z - A.z) * t, tx: (B.x - A.x) / l, tz: (B.z - A.z) / l }; }
       const E = path.at(-1), P2 = path.at(-2) || { x: E.x - dx, z: E.z - dz, s: E.s - 1 }, l = Math.hypot(E.x - P2.x, E.z - P2.z) || 1, tx = (E.x - P2.x) / l, tz = (E.z - P2.z) / l;
       return { x: E.x + tx * (d - L), z: E.z + tz * (d - L), tx, tz };
     };
+    // R7 (owner reports 307 / 308): the sheet leaves the river at its LIP — the last spot along the path where the ground
+    // is still the river's bed (the ribbon above runs on to the same spot, js buildRibbons) — and falls from there on its
+    // throw (v0 · t), clear of the cliff below the lip. It used to slide down the river's path over the whole cut
+    // segment (a slanted chute: the "horizontal waterfall") and to be pushed off the lip until the ground was 1.5 m under
+    // it (a gap of dry bed between the river and the sheet).
+    const bed = f.top - (path[0].d ?? 1) - 0.4;
+    let lipD = 0; for (let s = 0.5; s <= 40; s += 0.5) { const P = pointAt(s); if (groundAt(P.x, P.z) < bed) break; lipD = s; }
     const ROWS = Math.max(8, Math.min(48, Math.round(h / 5))), COLS = Math.max(3, Math.min(16, Math.round(w / 3)));
     const pos = [], fall = [], nrm = [], idx = [];
     let push = 0;
     const rows = [];
     for (let r = 0; r <= ROWS; r++) {
       const t = r / ROWS, m = h * t, y = f.top - m;
-      let d = Math.max(along(m), v0 * Math.sqrt(2 * m / 9.81)) + push, P = pointAt(d);
-      // clear of the cliff by 1.5 m at every row (and never back toward it)
-      for (let k = 0; k < 200 && groundAt(P.x, P.z) > y - 1.5; k++) { d += 1.5; push += 1.5; P = pointAt(d); }
+      let d = (r === 0 ? Math.max(0, lipD - 0.5) : lipD + v0 * Math.sqrt(2 * m / 9.81)) + push, P = pointAt(d);
+      // clear of the cliff by 1.5 m at every row below the lip (and never back toward it)
+      for (let k = 0; r > 0 && k < 200 && groundAt(P.x, P.z) > y - 1.5; k++) { d += 1.5; push += 1.5; P = pointAt(d); }
       rows.push({ y, d, t, m, P });
     }
     rows.forEach((r, ri) => {

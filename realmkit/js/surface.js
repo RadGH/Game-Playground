@@ -88,6 +88,7 @@ export function createSurface(realm) {
   const seaTemp = (x, z) => (realm.fields?.tempAt ? realm.fields.tempAt(clamp(x, 0, realm.size), clamp(z, 0, realm.size), 0) : 0.5);
   const seaStyle = (x, z) => { const t = seaTemp(x, z); return t < 0.3 ? 1 : t > 0.8 ? 2 : 0; };
   const netOut = { road: 1e9, roadTier: '', trail: 1e9, town: 0 };
+  const nearFallTop = (x, z, lv) => { for (const f of water.falls || []) if (Math.abs(f.top - lv) < 4 && Math.abs(f.x - x) < 90 && Math.abs(f.z - z) < 90) return true; return false; };
   const lakeIn = (x, z) => { const i = Math.floor(x / g.cell), j = Math.floor(z / g.cell); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return null; const id = g.lake[j * g.n + i]; return id >= 0 ? water.lakes[id] : null; };
   return function surfaceAt(x, z, h, steep, out) {
     const w = out.w; w.fill(0); const wf = out.wf; wf.fill(0); let r0a = 0, sanda = 0;
@@ -107,7 +108,9 @@ export function createSurface(realm) {
     const lk = lakeNear(x, z);
     // (W1b: within 30 m under the level, was 12: lake beds are 2 m+ deep now and a steep shore cell drawn smoothly dips
     // further under the level just outside the lake's cells)
-    if (lk && !lk.dry && (lakeIn(x, z) === lk || h > lk.level - 30)) { water0 = Math.max(water0, lk.level); if (lk.level > still) { still = lk.level; stillStyle = stillIndex(lk.style); seaT = -1; } }
+    // (R7, owner report 307: at a fall's lip the lake's level reached 30 m down the cliff beyond it — a flat sheet of
+    // water over the drop, its edge cut into spikes by the rock; by a fall's top only the lake's own cells carry it)
+    if (lk && !lk.dry && (lakeIn(x, z) === lk || (h > lk.level - 30 && (h > lk.level - 3 || !nearFallTop(x, z, lk.level))))) { water0 = Math.max(water0, lk.level); if (lk.level > still) { still = lk.level; stillStyle = stillIndex(lk.style); seaT = -1; } }
     // a braided river spreads over most of its gravel bed: the bars stand out of it as islands
     if (nr && nr.seg >= 0 && nr.wet && nr.d < (nr.valley === 1 ? nr.w * BRAID_WATER : nr.w + 1)) water0 = Math.max(water0, nr.s);
     // R5: a river come down to sea level (a harbour basin at its mouth, js/water.js) IS the sea there: the still water

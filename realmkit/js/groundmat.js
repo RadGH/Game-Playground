@@ -482,6 +482,7 @@ ${SUN_SHADOW_FNS}void main() {
   vec3 tint = vTint.rgb * 2.5, rtint = vRock.rgb * 2.5;
   // R3: derivatives first, in uniform control flow; the pixel's own face (a heightfield never faces down)
   gDxW = dFdx(vRel); gDyW = dFdy(vRel);         // 12-10: from the camera-relative position (exact near the camera)
+  float gWdx = dFdx(vDepth), gWdy = dFdy(vDepth);  // R7: the still water's own surface slope (with gDxW / gDyW)
   gMip = exp2(uMipBias);
   vec3 gF = cross(gDxW, gDyW); float gl = length(gF);
   gF = gl > 1e-10 ? gF / gl : n; if (gF.y < 0.0) gF = -gF;
@@ -630,7 +631,10 @@ ${SUN_SHADOW_FNS}void main() {
     }
   }
   // W2: the bed under still water: wet and darker, a little blue-green (the water pass draws the surface over it)
-  if (vWet > 0.5 && vDepth > 0.0) col *= mix(vec3(0.78, 0.84, 0.86), vec3(0.45, 0.55, 0.6), clamp(vDepth / 3.0, 0.0, 1.0));
+  // (R7, report 307: not where the water level slopes — a triangle over a waterfall's lip carries two levels; still
+  // water is flat, so that "bed" was dark panels down the cliff with the same spikes as its water)
+  vec3 wsn = cross(gDxW + vec3(0.0, gWdx, 0.0), gDyW + vec3(0.0, gWdy, 0.0));
+  if (vWet > 0.5 && vDepth > 0.0 && abs(wsn.y) >= 0.9 * length(wsn)) col *= mix(vec3(0.78, 0.84, 0.86), vec3(0.45, 0.55, 0.6), clamp(vDepth / 3.0, 0.0, 1.0));
   // far rivers too thin for their ribbons at this distance: painted from the river picture, lit like the water (the
   // real sky in it: W2) — the ribbons (js/water3d.js) draw them nearer
   float river = 0.0;

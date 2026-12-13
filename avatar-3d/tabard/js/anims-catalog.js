@@ -68,7 +68,7 @@ export const EXTRA = {
   // ---- hits and falls
   hit2: C('bare', 'hit', 'Get hit (stagger)', 'Hits & falls', 'keep', { tone: 'soft' }),
   fall: C('bare', 'dead', 'Fall down', 'Hits & falls', 'keep', { tone: 'full' }),
-  standUp: C('bare', 'standUp', 'Get back up', 'Hits & falls', 'keep', { tone: 'full' }),
+  standUp: C('bare', 'standUp', 'Get back up', 'Hits & falls', 'keep', { tone: 'full', kneel: true }),
   // ---- one-handed sword
   // slash, slashBack and the two-handers marked 'strike' are authored in js/anims-strike.js (owner round G: Chibi's were too
   // quick, ended in an A-pose, flipped or matched each other); the rest are Chibi 2.6's
@@ -93,9 +93,14 @@ export const EXTRA = {
   poleSweep: C('polearm', 'sweep', 'Spear sweep', 'Spear', 'two', { gap: 0.42 }),
   poleSpin: C('polearm', 'spinSweep', 'Spinning sweep', 'Spear', 'two', { gap: 0.42, tone: 'spin' }),
   // ---- staff (two hands)
-  castStaff: C('staff', 'castStaff', 'Staff cast', 'Staff', 'two', { gap: 0.4 }),
-  staffChannel: C('staff', 'channel', 'Staff channel', 'Staff', 'two', { gap: 0.4 }),
-  staffSwing: C('staff', 'sweep', 'Staff swing', 'Staff', 'two', { gap: 0.4 }),
+  // upright: Chibi's quarterstaff is the same at both ends, so its clips plant whichever end is "down" — on Tabard that was
+  // the staff's head (report 322, 2026-12-12: the crystal on the floor, the butt above the head). The staff is turned end
+  // for end in the hand (the forearm turns, not the elbow); plant: the hand slides down until the butt rests on the ground.
+  // The swing keeps Chibi's way round (its head leads the sweep) but ended with the head on the floor and flipped over on the
+  // way back to the staff idle: settle = its last seconds ease into the staff idle (head up) inside the clip.
+  castStaff: C('staff', 'castStaff', 'Staff cast', 'Staff', 'two', { gap: 0.4, upright: true, plant: true }),
+  staffChannel: C('staff', 'channel', 'Staff channel', 'Staff', 'two', { gap: 0.4, upright: true, plant: true }),
+  staffSwing: C('staff', 'sweep', 'Staff swing', 'Staff', 'two', { gap: 0.4, settle: 0.3 }),
   // ---- wand, orb, tome
   castPoint: C('wand', 'castPoint', 'Wand flick', 'Wand, orb & tome', 'one'),
   // main: cast with the main (right) hand — Chibi's casting hand is its left (owner round G: the off hand may hold a shield)
@@ -143,7 +148,9 @@ export const EXTRA = {
   laugh: C('bare', 'laugh', 'Laugh', 'Emotes', 'free', { tone: 'soft' }),
   clap: C('bare', 'clap', 'Clap', 'Emotes', 'free', { tone: 'soft', reach: { ref: 'chest', meet: true } }),
   salute: C('bare', 'salute', 'Salute', 'Emotes', 'free', { tone: 'soft', reach: { ref: 'head', sides: ['r'] } }),
-  kneel: C('bare', 'kneel', 'Kneel', 'Emotes', 'free', { tone: 'full' }),
+  // kneel: the knee that goes down is put on the ground with its shin and foot behind it (report 323, 2026-12-12: Chibi's
+  // short legs left the back foot 27 cm in the air on Tabard), and no foot goes into the ground while getting up
+  kneel: C('bare', 'kneel', 'Kneel', 'Emotes', 'free', { tone: 'full', kneel: true }),
   sitGround: C('bare', 'sitGround', 'Sit on the ground', 'Emotes', 'free', { tone: 'full' }),
   pray: C('bare', 'pray', 'Pray', 'Emotes', 'free', { tone: 'full', reach: { ref: 'chest', meet: true } }),
   dance2: C('bare', 'dance', 'Jig', 'Emotes', 'free', { tone: 'soft' }),
@@ -167,7 +174,7 @@ export const EXTRA = {
   profMine: C('bare', 'profMine', 'Mining', 'Work', 'free', { tone: 'soft' }),
   profChop: C('bare', 'profChop', 'Logging', 'Work', 'free', { tone: 'soft' }),
   profGather: C('bare', 'profGather', 'Gathering', 'Work', 'free', { tone: 'full' }),
-  profSkin: C('bare', 'profSkin', 'Skinning', 'Work', 'free', { tone: 'full' }),
+  profSkin: C('bare', 'profSkin', 'Skinning', 'Work', 'free', { tone: 'full', kneel: true }),
   profHammer: C('bare', 'profHammer', 'Smithing', 'Work', 'free', { tone: 'soft' }),
   profStitch: C('bare', 'profStitch', 'Stitching', 'Work', 'free', { tone: 'soft' }),
   profStir: C('bare', 'profStir', 'Stirring a pot', 'Work', 'free', { tone: 'soft' }),

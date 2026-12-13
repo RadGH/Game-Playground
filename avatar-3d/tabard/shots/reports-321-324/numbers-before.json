@@ -1,0 +1,6983 @@
+{
+ "male": {
+  "walk": {
+   "duration": 1.08,
+   "atReported": {
+    "l": {
+     "t": 0.26,
+     "pitch": 3.5,
+     "ballCm": 4.8,
+     "heelCm": 4.7,
+     "toeBendDeg": 0
+    },
+    "r": {
+     "t": 0.26,
+     "pitch": 0,
+     "ballCm": -2.3,
+     "heelCm": -2.1,
+     "toeBendDeg": 0
+    }
+   },
+   "leftSwingStart": [
+    {
+     "t": 0.1,
+     "pitch": -37.3,
+     "ballCm": -7.3,
+     "heelCm": -2.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.11,
+     "pitch": -37.7,
+     "ballCm": -7.4,
+     "heelCm": -2.8,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.12,
+     "pitch": -37.8,
+     "ballCm": -7.3,
+     "heelCm": -2.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.13,
+     "pitch": -37.1,
+     "ballCm": -6.8,
+     "heelCm": -2.2,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.14,
+     "pitch": -35.4,
+     "ballCm": -5.9,
+     "heelCm": -1.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.15,
+     "pitch": -33.1,
+     "ballCm": -4.7,
+     "heelCm": -0.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.16,
+     "pitch": -29.8,
+     "ballCm": -3.3,
+     "heelCm": 0.3,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.17,
+     "pitch": -26.2,
+     "ballCm": -1.8,
+     "heelCm": 1.3,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.18,
+     "pitch": -22.2,
+     "ballCm": -0.3,
+     "heelCm": 2.2,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.19,
+     "pitch": -18.1,
+     "ballCm": 1.1,
+     "heelCm": 3.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.2,
+     "pitch": -13.8,
+     "ballCm": 2.5,
+     "heelCm": 4,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.21,
+     "pitch": -9.7,
+     "ballCm": 3.6,
+     "heelCm": 4.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.22,
+     "pitch": -5.9,
+     "ballCm": 4.6,
+     "heelCm": 5.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.23,
+     "pitch": -2.5,
+     "ballCm": 5.1,
+     "heelCm": 5.5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.24,
+     "pitch": 0.2,
+     "ballCm": 5.4,
+     "heelCm": 5.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.25,
+     "pitch": 2.5,
+     "ballCm": 5.4,
+     "heelCm": 5.3,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.26,
+     "pitch": 3.5,
+     "ballCm": 4.8,
+     "heelCm": 4.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.27,
+     "pitch": 4,
+     "ballCm": 4.4,
+     "heelCm": 4.2,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.28,
+     "pitch": 4,
+     "ballCm": 4.8,
+     "heelCm": 4.5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.29,
+     "pitch": 4,
+     "ballCm": 5,
+     "heelCm": 4.8,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.3,
+     "pitch": 4,
+     "ballCm": 5.3,
+     "heelCm": 5.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.31,
+     "pitch": 4,
+     "ballCm": 5.4,
+     "heelCm": 5.2,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.32,
+     "pitch": 4,
+     "ballCm": 5.5,
+     "heelCm": 5.3,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.33,
+     "pitch": 4,
+     "ballCm": 5.6,
+     "heelCm": 5.4,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.34,
+     "pitch": 4,
+     "ballCm": 5.6,
+     "heelCm": 5.4,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.35,
+     "pitch": 4,
+     "ballCm": 5.7,
+     "heelCm": 5.4,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.36,
+     "pitch": 4.2,
+     "ballCm": 5.6,
+     "heelCm": 5.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.37,
+     "pitch": 4.5,
+     "ballCm": 5.6,
+     "heelCm": 4.9,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.38,
+     "pitch": 5,
+     "ballCm": 5.6,
+     "heelCm": 4.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.39,
+     "pitch": 5.7,
+     "ballCm": 5.5,
+     "heelCm": 4.3,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.4,
+     "pitch": 6.5,
+     "ballCm": 5.5,
+     "heelCm": 4,
+     "toeBendDeg": 0
+    }
+   ],
+   "maxHeelUpDeg": 37.8
+  },
+  "staff": {
+   "castStaff": {
+    "duration": 0.7,
+    "minHeadAboveGrip": -1.415,
+    "headDownShare": 1,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": -1.415,
+      "headY": -0.14,
+      "buttY": 2.16,
+      "elbowDeg": 90.3
+     },
+     {
+      "t": 0.07,
+      "headAboveGrip": -1.411,
+      "headY": -0.01,
+      "buttY": 2.28,
+      "elbowDeg": 116.4
+     },
+     {
+      "t": 0.14,
+      "headAboveGrip": -1.381,
+      "headY": 0.04,
+      "buttY": 2.28,
+      "elbowDeg": 117.6
+     },
+     {
+      "t": 0.21,
+      "headAboveGrip": -1.336,
+      "headY": 0.1,
+      "buttY": 2.27,
+      "elbowDeg": 119.2
+     },
+     {
+      "t": 0.28,
+      "headAboveGrip": -1.386,
+      "headY": 0.07,
+      "buttY": 2.33,
+      "elbowDeg": 119.6
+     },
+     {
+      "t": 0.35,
+      "headAboveGrip": -1.392,
+      "headY": 0.09,
+      "buttY": 2.36,
+      "elbowDeg": 121.6
+     },
+     {
+      "t": 0.42,
+      "headAboveGrip": -1.377,
+      "headY": 0.12,
+      "buttY": 2.36,
+      "elbowDeg": 123.5
+     },
+     {
+      "t": 0.49,
+      "headAboveGrip": -1.402,
+      "headY": 0.09,
+      "buttY": 2.37,
+      "elbowDeg": 123.7
+     },
+     {
+      "t": 0.56,
+      "headAboveGrip": -1.327,
+      "headY": 0.11,
+      "buttY": 2.27,
+      "elbowDeg": 117.6
+     },
+     {
+      "t": 0.63,
+      "headAboveGrip": -1.324,
+      "headY": 0.03,
+      "buttY": 2.19,
+      "elbowDeg": 90.9
+     },
+     {
+      "t": 0.7,
+      "headAboveGrip": -1.324,
+      "headY": 0.03,
+      "buttY": 2.18,
+      "elbowDeg": 89.7
+     }
+    ]
+   },
+   "staffChannel": {
+    "duration": 1.6,
+    "minHeadAboveGrip": -1.414,
+    "headDownShare": 1,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": -1.39,
+      "headY": 0.06,
+      "buttY": 2.32,
+      "elbowDeg": 118.8
+     },
+     {
+      "t": 0.16,
+      "headAboveGrip": -1.414,
+      "headY": 0.06,
+      "buttY": 2.36,
+      "elbowDeg": 118.8
+     },
+     {
+      "t": 0.32,
+      "headAboveGrip": -1.413,
+      "headY": 0.08,
+      "buttY": 2.37,
+      "elbowDeg": 120.4
+     },
+     {
+      "t": 0.48,
+      "headAboveGrip": -1.412,
+      "headY": 0.11,
+      "buttY": 2.4,
+      "elbowDeg": 123.6
+     },
+     {
+      "t": 0.64,
+      "headAboveGrip": -1.409,
+      "headY": 0.13,
+      "buttY": 2.42,
+      "elbowDeg": 126.3
+     },
+     {
+      "t": 0.8,
+      "headAboveGrip": -1.408,
+      "headY": 0.13,
+      "buttY": 2.42,
+      "elbowDeg": 126.6
+     },
+     {
+      "t": 0.96,
+      "headAboveGrip": -1.409,
+      "headY": 0.13,
+      "buttY": 2.42,
+      "elbowDeg": 125.9
+     },
+     {
+      "t": 1.12,
+      "headAboveGrip": -1.412,
+      "headY": 0.11,
+      "buttY": 2.41,
+      "elbowDeg": 124.5
+     },
+     {
+      "t": 1.28,
+      "headAboveGrip": -1.412,
+      "headY": 0.08,
+      "buttY": 2.38,
+      "elbowDeg": 121
+     },
+     {
+      "t": 1.44,
+      "headAboveGrip": -1.403,
+      "headY": 0.05,
+      "buttY": 2.34,
+      "elbowDeg": 118.7
+     },
+     {
+      "t": 1.6,
+      "headAboveGrip": -1.39,
+      "headY": 0.06,
+      "buttY": 2.32,
+      "elbowDeg": 118.8
+     }
+    ]
+   },
+   "staffSwing": {
+    "duration": 0.92,
+    "minHeadAboveGrip": -0.823,
+    "headDownShare": 0.15,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": 0.281,
+      "headY": 1.29,
+      "buttY": 0.84,
+      "elbowDeg": 43.5
+     },
+     {
+      "t": 0.09,
+      "headAboveGrip": 0.526,
+      "headY": 1.71,
+      "buttY": 0.86,
+      "elbowDeg": 113.4
+     },
+     {
+      "t": 0.18,
+      "headAboveGrip": 0.245,
+      "headY": 1.56,
+      "buttY": 1.17,
+      "elbowDeg": 82.2
+     },
+     {
+      "t": 0.28,
+      "headAboveGrip": 0.146,
+      "headY": 1.52,
+      "buttY": 1.28,
+      "elbowDeg": 78.7
+     },
+     {
+      "t": 0.37,
+      "headAboveGrip": 0.231,
+      "headY": 1.57,
+      "buttY": 1.19,
+      "elbowDeg": 81.7
+     },
+     {
+      "t": 0.46,
+      "headAboveGrip": 0.611,
+      "headY": 1.77,
+      "buttY": 0.78,
+      "elbowDeg": 118
+     },
+     {
+      "t": 0.55,
+      "headAboveGrip": 0.526,
+      "headY": 1.66,
+      "buttY": 0.8,
+      "elbowDeg": 118.6
+     },
+     {
+      "t": 0.64,
+      "headAboveGrip": 0.559,
+      "headY": 1.7,
+      "buttY": 0.79,
+      "elbowDeg": 120.8
+     },
+     {
+      "t": 0.74,
+      "headAboveGrip": 0.463,
+      "headY": 1.55,
+      "buttY": 0.8,
+      "elbowDeg": 101.5
+     },
+     {
+      "t": 0.83,
+      "headAboveGrip": -0.374,
+      "headY": 0.54,
+      "buttY": 1.15,
+      "elbowDeg": 34.7
+     },
+     {
+      "t": 0.92,
+      "headAboveGrip": -0.823,
+      "headY": 0.07,
+      "buttY": 1.41,
+      "elbowDeg": 13.2
+     }
+    ]
+   },
+   "poleIdle": {
+    "duration": 2.54,
+    "minHeadAboveGrip": 1.411,
+    "headDownShare": 0,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": 1.411,
+      "headY": 2.38,
+      "buttY": 0.08,
+      "elbowDeg": 40.6
+     },
+     {
+      "t": 0.25,
+      "headAboveGrip": 1.411,
+      "headY": 2.37,
+      "buttY": 0.08,
+      "elbowDeg": 34.4
+     },
+     {
+      "t": 0.51,
+      "headAboveGrip": 1.411,
+      "headY": 2.36,
+      "buttY": 0.07,
+      "elbowDeg": 35.8
+     },
+     {
+      "t": 0.76,
+      "headAboveGrip": 1.411,
+      "headY": 2.36,
+      "buttY": 0.06,
+      "elbowDeg": 37.5
+     },
+     {
+      "t": 1.02,
+      "headAboveGrip": 1.411,
+      "headY": 2.37,
+      "buttY": 0.07,
+      "elbowDeg": 37.4
+     },
+     {
+      "t": 1.27,
+      "headAboveGrip": 1.411,
+      "headY": 2.37,
+      "buttY": 0.08,
+      "elbowDeg": 35.7
+     },
+     {
+      "t": 1.53,
+      "headAboveGrip": 1.411,
+      "headY": 2.37,
+      "buttY": 0.08,
+      "elbowDeg": 34.3
+     },
+     {
+      "t": 1.78,
+      "headAboveGrip": 1.411,
+      "headY": 2.36,
+      "buttY": 0.07,
+      "elbowDeg": 35.9
+     },
+     {
+      "t": 2.03,
+      "headAboveGrip": 1.411,
+      "headY": 2.36,
+      "buttY": 0.06,
+      "elbowDeg": 37.6
+     },
+     {
+      "t": 2.29,
+      "headAboveGrip": 1.411,
+      "headY": 2.37,
+      "buttY": 0.08,
+      "elbowDeg": 38
+     },
+     {
+      "t": 2.54,
+      "headAboveGrip": 1.411,
+      "headY": 2.38,
+      "buttY": 0.08,
+      "elbowDeg": 40.6
+     }
+    ]
+   }
+  },
+  "kneel": {
+   "kneel": {
+    "duration": 3,
+    "worst": {
+     "t": 2.44,
+     "pelvisCm": 57.4,
+     "l": {
+      "foot": -5.1,
+      "shin": 5.5
+     },
+     "r": {
+      "foot": 17.2,
+      "shin": 13.8
+     },
+     "kneeling": "l",
+     "float": 17.2,
+     "kneelFootCm": -5.1,
+     "otherFootCm": 17.2
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 86.6,
+      "l": {
+       "foot": -2,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -6,
+       "shin": 15.5
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 69.6,
+      "l": {
+       "foot": -2,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -0.4,
+       "shin": 20.5
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 54.8,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 23.4,
+       "shin": 11.8
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.75,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 2.25,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 2.5,
+      "pelvisCm": 61.8,
+      "l": {
+       "foot": -7.2,
+       "shin": 3.5
+      },
+      "r": {
+       "foot": 5.8,
+       "shin": 16.8
+      }
+     },
+     {
+      "t": 2.75,
+      "pelvisCm": 83.2,
+      "l": {
+       "foot": -9.4,
+       "shin": 1.2
+      },
+      "r": {
+       "foot": -19,
+       "shin": 5.8
+      }
+     },
+     {
+      "t": 3,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     }
+    ]
+   },
+   "profSkin": {
+    "duration": 1.6,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.13,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.27,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.4,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.53,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.67,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.8,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.93,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.07,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.2,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.33,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.47,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1.6,
+      "pelvisCm": 51.4,
+      "l": {
+       "foot": -2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": 27.4,
+       "shin": 9.3
+      }
+     }
+    ]
+   },
+   "profGather": {
+    "duration": 2.2,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.18,
+      "pelvisCm": 92.3,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 9
+      }
+     },
+     {
+      "t": 0.37,
+      "pelvisCm": 78.8,
+      "l": {
+       "foot": -3,
+       "shin": 9.6
+      },
+      "r": {
+       "foot": -4.2,
+       "shin": 10.7
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 64.9,
+      "l": {
+       "foot": -3.8,
+       "shin": 10
+      },
+      "r": {
+       "foot": -5.6,
+       "shin": 12.3
+      }
+     },
+     {
+      "t": 0.73,
+      "pelvisCm": 61.5,
+      "l": {
+       "foot": -3.9,
+       "shin": 10.2
+      },
+      "r": {
+       "foot": -5.8,
+       "shin": 12.6
+      }
+     },
+     {
+      "t": 0.92,
+      "pelvisCm": 61.5,
+      "l": {
+       "foot": -3.9,
+       "shin": 10.2
+      },
+      "r": {
+       "foot": -5.8,
+       "shin": 12.6
+      }
+     },
+     {
+      "t": 1.1,
+      "pelvisCm": 61.5,
+      "l": {
+       "foot": -3.9,
+       "shin": 10.2
+      },
+      "r": {
+       "foot": -5.8,
+       "shin": 12.6
+      }
+     },
+     {
+      "t": 1.28,
+      "pelvisCm": 65.9,
+      "l": {
+       "foot": -3.7,
+       "shin": 9.9
+      },
+      "r": {
+       "foot": -5.5,
+       "shin": 12.2
+      }
+     },
+     {
+      "t": 1.47,
+      "pelvisCm": 78.7,
+      "l": {
+       "foot": -3,
+       "shin": 9.5
+      },
+      "r": {
+       "foot": -4.2,
+       "shin": 10.6
+      }
+     },
+     {
+      "t": 1.65,
+      "pelvisCm": 90,
+      "l": {
+       "foot": -2.2,
+       "shin": 9
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 9.2
+      }
+     },
+     {
+      "t": 1.83,
+      "pelvisCm": 93.3,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -2.2,
+       "shin": 8.5
+      }
+     },
+     {
+      "t": 2.02,
+      "pelvisCm": 94.6,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 2.2,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     }
+    ]
+   },
+   "forage": {
+    "duration": 1.4,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 86.9,
+      "l": {
+       "foot": 0.8,
+       "shin": 25.6
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.12,
+      "pelvisCm": 88,
+      "l": {
+       "foot": 1.8,
+       "shin": 26.7
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.23,
+      "pelvisCm": 88,
+      "l": {
+       "foot": 1.8,
+       "shin": 26.7
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.35,
+      "pelvisCm": 86.9,
+      "l": {
+       "foot": 0.8,
+       "shin": 25.6
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.47,
+      "pelvisCm": 85.9,
+      "l": {
+       "foot": -0.3,
+       "shin": 24.6
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.58,
+      "pelvisCm": 85.8,
+      "l": {
+       "foot": -0.3,
+       "shin": 24.5
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.7,
+      "pelvisCm": 86.9,
+      "l": {
+       "foot": 0.8,
+       "shin": 25.6
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.82,
+      "pelvisCm": 88,
+      "l": {
+       "foot": 1.8,
+       "shin": 26.7
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 0.93,
+      "pelvisCm": 88,
+      "l": {
+       "foot": 1.8,
+       "shin": 26.7
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 1.05,
+      "pelvisCm": 86.9,
+      "l": {
+       "foot": 0.8,
+       "shin": 25.6
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     },
+     {
+      "t": 1.17,
+      "pelvisCm": 86.1,
+      "l": {
+       "foot": -0.1,
+       "shin": 24.8
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.8
+      }
+     },
+     {
+      "t": 1.28,
+      "pelvisCm": 86.6,
+      "l": {
+       "foot": 0.5,
+       "shin": 25.3
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.8
+      }
+     },
+     {
+      "t": 1.4,
+      "pelvisCm": 86.9,
+      "l": {
+       "foot": 0.8,
+       "shin": 25.6
+      },
+      "r": {
+       "foot": -5.9,
+       "shin": 15.9
+      }
+     }
+    ]
+   },
+   "pray": {
+    "duration": 3,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1.75,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 2.25,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 2.5,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 2.75,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 3,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     }
+    ]
+   },
+   "fishShow": {
+    "duration": 2,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.17,
+      "pelvisCm": 94.8,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 8.5
+      }
+     },
+     {
+      "t": 0.33,
+      "pelvisCm": 94,
+      "l": {
+       "foot": -3,
+       "shin": 9.2
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.2
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -3.6,
+       "shin": 10.5
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 10.5
+      }
+     },
+     {
+      "t": 0.67,
+      "pelvisCm": 96,
+      "l": {
+       "foot": -2.3,
+       "shin": 10.1
+      },
+      "r": {
+       "foot": -2.3,
+       "shin": 10.1
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 98.5,
+      "l": {
+       "foot": 1.2,
+       "shin": 12.3
+      },
+      "r": {
+       "foot": 1.2,
+       "shin": 12.3
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 93,
+      "l": {
+       "foot": -3.7,
+       "shin": 10.9
+      },
+      "r": {
+       "foot": -3.7,
+       "shin": 10.9
+      }
+     },
+     {
+      "t": 1.17,
+      "pelvisCm": 93,
+      "l": {
+       "foot": -3.7,
+       "shin": 10.9
+      },
+      "r": {
+       "foot": -3.7,
+       "shin": 10.9
+      }
+     },
+     {
+      "t": 1.33,
+      "pelvisCm": 93,
+      "l": {
+       "foot": -3.7,
+       "shin": 10.9
+      },
+      "r": {
+       "foot": -3.7,
+       "shin": 10.9
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 93,
+      "l": {
+       "foot": -3.7,
+       "shin": 10.9
+      },
+      "r": {
+       "foot": -3.7,
+       "shin": 10.9
+      }
+     },
+     {
+      "t": 1.67,
+      "pelvisCm": 93.1,
+      "l": {
+       "foot": -3.6,
+       "shin": 10.7
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 10.7
+      }
+     },
+     {
+      "t": 1.83,
+      "pelvisCm": 94.2,
+      "l": {
+       "foot": -2.8,
+       "shin": 9
+      },
+      "r": {
+       "foot": -2.8,
+       "shin": 9
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     }
+    ]
+   },
+   "standUp": {
+    "duration": 1.5,
+    "worst": {
+     "t": 0.84,
+     "pelvisCm": 48.1,
+     "l": {
+      "foot": -2,
+      "shin": 8.6
+     },
+     "r": {
+      "foot": 6.4,
+      "shin": 3.8
+     },
+     "kneeling": "r",
+     "float": 6.4,
+     "kneelFootCm": 6.4,
+     "otherFootCm": -2
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 12.7,
+      "l": {
+       "foot": 8.9,
+       "shin": 10.2
+      },
+      "r": {
+       "foot": 8.9,
+       "shin": 10.2
+      }
+     },
+     {
+      "t": 0.13,
+      "pelvisCm": 12.3,
+      "l": {
+       "foot": 11.4,
+       "shin": 11.6
+      },
+      "r": {
+       "foot": 11.2,
+       "shin": 11.5
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 17.3,
+      "l": {
+       "foot": 26.8,
+       "shin": 23.6
+      },
+      "r": {
+       "foot": 25.7,
+       "shin": 22.6
+      }
+     },
+     {
+      "t": 0.38,
+      "pelvisCm": 23.5,
+      "l": {
+       "foot": 37.6,
+       "shin": 34.5
+      },
+      "r": {
+       "foot": 35.1,
+       "shin": 32.1
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 20.5,
+      "l": {
+       "foot": 26.6,
+       "shin": 29.1
+      },
+      "r": {
+       "foot": 21.9,
+       "shin": 24.7
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 26.1,
+      "l": {
+       "foot": 2,
+       "shin": 9
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 7.3
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 40,
+      "l": {
+       "foot": -2,
+       "shin": 7.4
+      },
+      "r": {
+       "foot": -5.7,
+       "shin": 2.3
+      }
+     },
+     {
+      "t": 0.88,
+      "pelvisCm": 50.1,
+      "l": {
+       "foot": -2.8,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": 12.7,
+       "shin": 6.1
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 58.5,
+      "l": {
+       "foot": -3.2,
+       "shin": 9.4
+      },
+      "r": {
+       "foot": 6.2,
+       "shin": 14.8
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 73.2,
+      "l": {
+       "foot": -2.9,
+       "shin": 9.2
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 20.8
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 87.6,
+      "l": {
+       "foot": -2.4,
+       "shin": 9
+      },
+      "r": {
+       "foot": -6,
+       "shin": 14
+      }
+     },
+     {
+      "t": 1.38,
+      "pelvisCm": 94.6,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -2.3,
+       "shin": 8.6
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     }
+    ]
+   },
+   "sitGround": {
+    "duration": 3.4,
+    "worst": {
+     "t": 2.9,
+     "pelvisCm": 43.7,
+     "l": {
+      "foot": -4.6,
+      "shin": 4.5
+     },
+     "r": {
+      "foot": -4.6,
+      "shin": 4.5
+     },
+     "kneeling": "l",
+     "float": -4.6,
+     "kneelFootCm": -4.6,
+     "otherFootCm": -4.6
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.28,
+      "pelvisCm": 83.4,
+      "l": {
+       "foot": -1.7,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.57,
+      "pelvisCm": 57.8,
+      "l": {
+       "foot": -1.2,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 8.6
+      }
+     },
+     {
+      "t": 0.85,
+      "pelvisCm": 31,
+      "l": {
+       "foot": -1.3,
+       "shin": 8
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 8
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 15.7,
+      "l": {
+       "foot": -2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2,
+       "shin": 7.1
+      }
+     },
+     {
+      "t": 1.42,
+      "pelvisCm": 15.1,
+      "l": {
+       "foot": -2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2,
+       "shin": 7.1
+      }
+     },
+     {
+      "t": 1.7,
+      "pelvisCm": 15.1,
+      "l": {
+       "foot": -2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2,
+       "shin": 7.1
+      }
+     },
+     {
+      "t": 1.98,
+      "pelvisCm": 15.1,
+      "l": {
+       "foot": -2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2,
+       "shin": 7.1
+      }
+     },
+     {
+      "t": 2.27,
+      "pelvisCm": 15.1,
+      "l": {
+       "foot": -2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2,
+       "shin": 7.1
+      }
+     },
+     {
+      "t": 2.55,
+      "pelvisCm": 15.1,
+      "l": {
+       "foot": -2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2,
+       "shin": 7.1
+      }
+     },
+     {
+      "t": 2.83,
+      "pelvisCm": 34.3,
+      "l": {
+       "foot": -1.6,
+       "shin": 7.2
+      },
+      "r": {
+       "foot": -1.6,
+       "shin": 7.2
+      }
+     },
+     {
+      "t": 3.12,
+      "pelvisCm": 73.5,
+      "l": {
+       "foot": -12.3,
+       "shin": -2.2
+      },
+      "r": {
+       "foot": -12.4,
+       "shin": -2.2
+      }
+     },
+     {
+      "t": 3.4,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.4
+      }
+     }
+    ]
+   },
+   "profStitch": {
+    "duration": 1.5,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 8.5
+      }
+     },
+     {
+      "t": 0.13,
+      "pelvisCm": 95.1,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -1.6,
+       "shin": 8.7
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 95.2,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.38,
+      "pelvisCm": 95.3,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 95.2,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 95.1,
+      "l": {
+       "foot": -2,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": -1.6,
+       "shin": 8.7
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 8.5
+      }
+     },
+     {
+      "t": 0.88,
+      "pelvisCm": 94.7,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -2,
+       "shin": 8.3
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 94.6,
+      "l": {
+       "foot": -2,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 94.5,
+      "l": {
+       "foot": -2,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 94.7,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1.38,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 94.9,
+      "l": {
+       "foot": -2,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 8.5
+      }
+     }
+    ]
+   },
+   "profHammer": {
+    "duration": 0.95,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.08,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.16,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.24,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.32,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.4,
+      "pelvisCm": 92.7,
+      "l": {
+       "foot": -2.4,
+       "shin": 9
+      },
+      "r": {
+       "foot": -3.1,
+       "shin": 9.8
+      }
+     },
+     {
+      "t": 0.47,
+      "pelvisCm": 89.7,
+      "l": {
+       "foot": -3.3,
+       "shin": 10.4
+      },
+      "r": {
+       "foot": -3.8,
+       "shin": 11.4
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 89.7,
+      "l": {
+       "foot": -3.3,
+       "shin": 10.4
+      },
+      "r": {
+       "foot": -3.8,
+       "shin": 11.4
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 90.9,
+      "l": {
+       "foot": -3.1,
+       "shin": 9.8
+      },
+      "r": {
+       "foot": -3.5,
+       "shin": 10.8
+      }
+     },
+     {
+      "t": 0.71,
+      "pelvisCm": 92.5,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -3.1,
+       "shin": 10
+      }
+     },
+     {
+      "t": 0.79,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.87,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.95,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.7
+      }
+     }
+    ]
+   },
+   "profStir": {
+    "duration": 1.7,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.9,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.14,
+      "pelvisCm": 93.9,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.28,
+      "pelvisCm": 93.8,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 9
+      }
+     },
+     {
+      "t": 0.42,
+      "pelvisCm": 93.6,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 9.1
+      }
+     },
+     {
+      "t": 0.57,
+      "pelvisCm": 93.3,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9.2
+      }
+     },
+     {
+      "t": 0.71,
+      "pelvisCm": 93,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9.2
+      }
+     },
+     {
+      "t": 0.85,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.99,
+      "pelvisCm": 93,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9.2
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 93.3,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9.2
+      }
+     },
+     {
+      "t": 1.27,
+      "pelvisCm": 93.6,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 9.1
+      }
+     },
+     {
+      "t": 1.42,
+      "pelvisCm": 93.8,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 9
+      }
+     },
+     {
+      "t": 1.56,
+      "pelvisCm": 93.9,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 1.7,
+      "pelvisCm": 93.9,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.9
+      }
+     }
+    ]
+   },
+   "profMine": {
+    "duration": 1.25,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 11.9
+      }
+     },
+     {
+      "t": 0.1,
+      "pelvisCm": 92.1,
+      "l": {
+       "foot": -2.5,
+       "shin": 9
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 12.2
+      }
+     },
+     {
+      "t": 0.21,
+      "pelvisCm": 92.6,
+      "l": {
+       "foot": -2.4,
+       "shin": 9
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 12.7
+      }
+     },
+     {
+      "t": 0.31,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -2.4,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -0.5,
+       "shin": 13.4
+      }
+     },
+     {
+      "t": 0.42,
+      "pelvisCm": 93.7,
+      "l": {
+       "foot": -2.4,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": 0,
+       "shin": 13.9
+      }
+     },
+     {
+      "t": 0.52,
+      "pelvisCm": 93.8,
+      "l": {
+       "foot": -2.4,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": 0.2,
+       "shin": 14
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 90,
+      "l": {
+       "foot": -3,
+       "shin": 9.8
+      },
+      "r": {
+       "foot": -3.3,
+       "shin": 12.5
+      }
+     },
+     {
+      "t": 0.73,
+      "pelvisCm": 83.3,
+      "l": {
+       "foot": -3.7,
+       "shin": 11.1
+      },
+      "r": {
+       "foot": -4.5,
+       "shin": 14.4
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 84.2,
+      "l": {
+       "foot": -3.6,
+       "shin": 10.9
+      },
+      "r": {
+       "foot": -4.5,
+       "shin": 13.9
+      }
+     },
+     {
+      "t": 0.94,
+      "pelvisCm": 88.1,
+      "l": {
+       "foot": -3.1,
+       "shin": 9.9
+      },
+      "r": {
+       "foot": -4.2,
+       "shin": 12
+      }
+     },
+     {
+      "t": 1.04,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -2.2,
+       "shin": 11.8
+      }
+     },
+     {
+      "t": 1.15,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 11.9
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 11.9
+      }
+     }
+    ]
+   },
+   "profChop": {
+    "duration": 1.1,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -3.9,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": 0.6,
+       "shin": 18.2
+      }
+     },
+     {
+      "t": 0.09,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -3.9,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": 0.6,
+       "shin": 18.2
+      }
+     },
+     {
+      "t": 0.18,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -3.9,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": 0.6,
+       "shin": 18.2
+      }
+     },
+     {
+      "t": 0.28,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -3.9,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": 0.5,
+       "shin": 18.2
+      }
+     },
+     {
+      "t": 0.37,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -3.8,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": 0.5,
+       "shin": 18.2
+      }
+     },
+     {
+      "t": 0.46,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -4,
+       "shin": 11.6
+      },
+      "r": {
+       "foot": 0.2,
+       "shin": 17.9
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 88.1,
+      "l": {
+       "foot": -4.5,
+       "shin": 13.8
+      },
+      "r": {
+       "foot": -3.2,
+       "shin": 14.4
+      }
+     },
+     {
+      "t": 0.64,
+      "pelvisCm": 87.7,
+      "l": {
+       "foot": -4.5,
+       "shin": 14.1
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 14
+      }
+     },
+     {
+      "t": 0.73,
+      "pelvisCm": 88.3,
+      "l": {
+       "foot": -4.5,
+       "shin": 13.7
+      },
+      "r": {
+       "foot": -3,
+       "shin": 14.6
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 89.8,
+      "l": {
+       "foot": -4.5,
+       "shin": 12.4
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 16.3
+      }
+     },
+     {
+      "t": 0.92,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -4,
+       "shin": 11.6
+      },
+      "r": {
+       "foot": 0.3,
+       "shin": 18
+      }
+     },
+     {
+      "t": 1.01,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -3.9,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": 0.6,
+       "shin": 18.2
+      }
+     },
+     {
+      "t": 1.1,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -3.9,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": 0.6,
+       "shin": 18.2
+      }
+     }
+    ]
+   },
+   "fishCast": {
+    "duration": 0.95,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.08,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.16,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.24,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.32,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.4,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.47,
+      "pelvisCm": 92.7,
+      "l": {
+       "foot": -2.6,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.4
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 90.8,
+      "l": {
+       "foot": -3.5,
+       "shin": 10.8
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.5
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 90.4,
+      "l": {
+       "foot": -3.7,
+       "shin": 11.2
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.5
+      }
+     },
+     {
+      "t": 0.71,
+      "pelvisCm": 90.7,
+      "l": {
+       "foot": -3.6,
+       "shin": 11
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.5
+      }
+     },
+     {
+      "t": 0.79,
+      "pelvisCm": 92,
+      "l": {
+       "foot": -3.2,
+       "shin": 10.2
+      },
+      "r": {
+       "foot": -3,
+       "shin": 9.5
+      }
+     },
+     {
+      "t": 0.87,
+      "pelvisCm": 93.5,
+      "l": {
+       "foot": -2.7,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -3.1,
+       "shin": 9.2
+      }
+     },
+     {
+      "t": 0.95,
+      "pelvisCm": 94.2,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.4,
+       "shin": 9.8
+      }
+     }
+    ]
+   },
+   "fishWait": {
+    "duration": 2,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 94.6,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 8.8
+      }
+     },
+     {
+      "t": 0.17,
+      "pelvisCm": 93.9,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.33,
+      "pelvisCm": 94.1,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.8
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 94.1,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 0.67,
+      "pelvisCm": 94.1,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.8
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 93.9,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 93.7,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9
+      }
+     },
+     {
+      "t": 1.17,
+      "pelvisCm": 93.5,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9
+      }
+     },
+     {
+      "t": 1.33,
+      "pelvisCm": 93.4,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9.1
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 93.3,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.9
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9.1
+      }
+     },
+     {
+      "t": 1.67,
+      "pelvisCm": 93.7,
+      "l": {
+       "foot": -2.3,
+       "shin": 8.7
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 9
+      }
+     },
+     {
+      "t": 1.83,
+      "pelvisCm": 94.3,
+      "l": {
+       "foot": -2.2,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8.9
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 94.6,
+      "l": {
+       "foot": -2.1,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 8.8
+      }
+     }
+    ]
+   },
+   "fishReel": {
+    "duration": 0.9,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 11.9
+      }
+     },
+     {
+      "t": 0.07,
+      "pelvisCm": 91.8,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 11.8
+      }
+     },
+     {
+      "t": 0.15,
+      "pelvisCm": 91.4,
+      "l": {
+       "foot": -2.8,
+       "shin": 9.3
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 11.6
+      }
+     },
+     {
+      "t": 0.23,
+      "pelvisCm": 90.9,
+      "l": {
+       "foot": -2.9,
+       "shin": 9.6
+      },
+      "r": {
+       "foot": -3.1,
+       "shin": 11.2
+      }
+     },
+     {
+      "t": 0.3,
+      "pelvisCm": 90.5,
+      "l": {
+       "foot": -3.1,
+       "shin": 9.9
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 10.9
+      }
+     },
+     {
+      "t": 0.38,
+      "pelvisCm": 90.1,
+      "l": {
+       "foot": -3.2,
+       "shin": 10.1
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 11
+      }
+     },
+     {
+      "t": 0.45,
+      "pelvisCm": 90,
+      "l": {
+       "foot": -3.2,
+       "shin": 10.2
+      },
+      "r": {
+       "foot": -3.7,
+       "shin": 11.1
+      }
+     },
+     {
+      "t": 0.53,
+      "pelvisCm": 90.1,
+      "l": {
+       "foot": -3.2,
+       "shin": 10.1
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 11
+      }
+     },
+     {
+      "t": 0.6,
+      "pelvisCm": 90.5,
+      "l": {
+       "foot": -3.1,
+       "shin": 9.9
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 10.9
+      }
+     },
+     {
+      "t": 0.68,
+      "pelvisCm": 90.9,
+      "l": {
+       "foot": -2.9,
+       "shin": 9.6
+      },
+      "r": {
+       "foot": -3.1,
+       "shin": 11.2
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -2.7,
+       "shin": 9.2
+      },
+      "r": {
+       "foot": -2.4,
+       "shin": 11.6
+      }
+     },
+     {
+      "t": 0.82,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -2,
+       "shin": 11.9
+      }
+     },
+     {
+      "t": 0.9,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -2.5,
+       "shin": 9.1
+      },
+      "r": {
+       "foot": -1.9,
+       "shin": 11.9
+      }
+     }
+    ]
+   }
+  },
+  "sack": {
+   "carrySackWalk": {
+    "duration": 1.08,
+    "worstDeepCm": 8,
+    "worstAt": 0.59,
+    "worstWhere": "lowerarm_r",
+    "framesInside": "65 of 65",
+    "rows": [
+     {
+      "t": 0,
+      "deepCm": 7.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.07,
+      "deepCm": 7.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.14,
+      "deepCm": 7.5,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.2,
+      "deepCm": 7.8,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.27,
+      "deepCm": 7.8,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.34,
+      "deepCm": 7.5,
+      "where": "lowerarm_r"
+     },
+     {
+      "t": 0.41,
+      "deepCm": 7.9,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.47,
+      "deepCm": 7.8,
+      "where": "lowerarm_r"
+     },
+     {
+      "t": 0.54,
+      "deepCm": 7.8,
+      "where": "lowerarm_r"
+     },
+     {
+      "t": 0.61,
+      "deepCm": 7.9,
+      "where": "lowerarm_r"
+     },
+     {
+      "t": 0.68,
+      "deepCm": 7.9,
+      "where": "lowerarm_r"
+     },
+     {
+      "t": 0.74,
+      "deepCm": 7.3,
+      "where": "lowerarm_r"
+     },
+     {
+      "t": 0.81,
+      "deepCm": 7.8,
+      "where": "lowerarm_r"
+     },
+     {
+      "t": 0.88,
+      "deepCm": 7.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.95,
+      "deepCm": 7.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.01,
+      "deepCm": 7.7,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.08,
+      "deepCm": 7.3,
+      "where": "upperarm_r"
+     }
+    ]
+   },
+   "carrySack": {
+    "duration": 2,
+    "worstDeepCm": 2.1,
+    "worstAt": 0.63,
+    "worstWhere": "hand_r",
+    "framesInside": "65 of 65",
+    "rows": [
+     {
+      "t": 0,
+      "deepCm": 1.5,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.13,
+      "deepCm": 1.5,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.25,
+      "deepCm": 1.5,
+      "where": "hand_r"
+     },
+     {
+      "t": 0.38,
+      "deepCm": 1.7,
+      "where": "hand_r"
+     },
+     {
+      "t": 0.5,
+      "deepCm": 1.9,
+      "where": "hand_r"
+     },
+     {
+      "t": 0.63,
+      "deepCm": 2.1,
+      "where": "hand_r"
+     },
+     {
+      "t": 0.75,
+      "deepCm": 2.1,
+      "where": "hand_r"
+     },
+     {
+      "t": 0.88,
+      "deepCm": 2,
+      "where": "hand_r"
+     },
+     {
+      "t": 1,
+      "deepCm": 1.9,
+      "where": "hand_r"
+     },
+     {
+      "t": 1.13,
+      "deepCm": 1.7,
+      "where": "hand_r"
+     },
+     {
+      "t": 1.25,
+      "deepCm": 1.6,
+      "where": "hand_r"
+     },
+     {
+      "t": 1.38,
+      "deepCm": 1.5,
+      "where": "hand_r"
+     },
+     {
+      "t": 1.5,
+      "deepCm": 1.6,
+      "where": "hand_r"
+     },
+     {
+      "t": 1.63,
+      "deepCm": 1.7,
+      "where": "hand_r"
+     },
+     {
+      "t": 1.75,
+      "deepCm": 1.7,
+      "where": "hand_r"
+     },
+     {
+      "t": 1.88,
+      "deepCm": 1.5,
+      "where": "hand_r"
+     },
+     {
+      "t": 2,
+      "deepCm": 1.5,
+      "where": "upperarm_r"
+     }
+    ]
+   }
+  }
+ },
+ "female": {
+  "walk": {
+   "duration": 1.08,
+   "atReported": {
+    "l": {
+     "t": 0.26,
+     "pitch": 3.5,
+     "ballCm": 5.7,
+     "heelCm": 4.7,
+     "toeBendDeg": 0
+    },
+    "r": {
+     "t": 0.26,
+     "pitch": 0,
+     "ballCm": -1.1,
+     "heelCm": -1.6,
+     "toeBendDeg": 0
+    }
+   },
+   "leftSwingStart": [
+    {
+     "t": 0.1,
+     "pitch": -37.3,
+     "ballCm": -5.9,
+     "heelCm": -2.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.11,
+     "pitch": -37.7,
+     "ballCm": -6,
+     "heelCm": -2.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.12,
+     "pitch": -37.8,
+     "ballCm": -5.9,
+     "heelCm": -2.5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.13,
+     "pitch": -37.1,
+     "ballCm": -5.4,
+     "heelCm": -2.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.14,
+     "pitch": -35.4,
+     "ballCm": -4.8,
+     "heelCm": -1.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.15,
+     "pitch": -33.1,
+     "ballCm": -3.8,
+     "heelCm": -0.8,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.16,
+     "pitch": -29.8,
+     "ballCm": -2.4,
+     "heelCm": 0.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.17,
+     "pitch": -26.2,
+     "ballCm": -0.9,
+     "heelCm": 1.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.18,
+     "pitch": -22.2,
+     "ballCm": 0.5,
+     "heelCm": 2.1,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.19,
+     "pitch": -18.1,
+     "ballCm": 1.8,
+     "heelCm": 3,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.2,
+     "pitch": -13.8,
+     "ballCm": 3.1,
+     "heelCm": 3.8,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.21,
+     "pitch": -9.7,
+     "ballCm": 4.1,
+     "heelCm": 4.5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.22,
+     "pitch": -5.9,
+     "ballCm": 4.9,
+     "heelCm": 5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.23,
+     "pitch": -2.5,
+     "ballCm": 5.6,
+     "heelCm": 5.4,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.24,
+     "pitch": 0.2,
+     "ballCm": 5.8,
+     "heelCm": 5.3,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.25,
+     "pitch": 2.5,
+     "ballCm": 5.8,
+     "heelCm": 5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.26,
+     "pitch": 3.5,
+     "ballCm": 5.7,
+     "heelCm": 4.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.27,
+     "pitch": 4,
+     "ballCm": 5.7,
+     "heelCm": 4.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.28,
+     "pitch": 4,
+     "ballCm": 6,
+     "heelCm": 5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.29,
+     "pitch": 4,
+     "ballCm": 6.2,
+     "heelCm": 5.2,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.3,
+     "pitch": 4,
+     "ballCm": 6.5,
+     "heelCm": 5.5,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.31,
+     "pitch": 4,
+     "ballCm": 6.6,
+     "heelCm": 5.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.32,
+     "pitch": 4,
+     "ballCm": 6.7,
+     "heelCm": 5.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.33,
+     "pitch": 4,
+     "ballCm": 6.8,
+     "heelCm": 5.8,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.34,
+     "pitch": 4,
+     "ballCm": 6.8,
+     "heelCm": 5.8,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.35,
+     "pitch": 4,
+     "ballCm": 6.9,
+     "heelCm": 5.9,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.36,
+     "pitch": 4.2,
+     "ballCm": 6.8,
+     "heelCm": 5.8,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.37,
+     "pitch": 4.5,
+     "ballCm": 6.8,
+     "heelCm": 5.7,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.38,
+     "pitch": 5,
+     "ballCm": 6.8,
+     "heelCm": 5.6,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.39,
+     "pitch": 5.7,
+     "ballCm": 6.8,
+     "heelCm": 5.2,
+     "toeBendDeg": 0
+    },
+    {
+     "t": 0.4,
+     "pitch": 6.5,
+     "ballCm": 6.9,
+     "heelCm": 4.9,
+     "toeBendDeg": 0
+    }
+   ],
+   "maxHeelUpDeg": 37.8
+  },
+  "staff": {
+   "castStaff": {
+    "duration": 0.7,
+    "minHeadAboveGrip": -1.35,
+    "headDownShare": 1,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": -1.35,
+      "headY": -0.11,
+      "buttY": 2.09,
+      "elbowDeg": 90.3
+     },
+     {
+      "t": 0.07,
+      "headAboveGrip": -1.347,
+      "headY": 0.01,
+      "buttY": 2.2,
+      "elbowDeg": 117.2
+     },
+     {
+      "t": 0.14,
+      "headAboveGrip": -1.318,
+      "headY": 0.06,
+      "buttY": 2.2,
+      "elbowDeg": 118.6
+     },
+     {
+      "t": 0.21,
+      "headAboveGrip": -1.275,
+      "headY": 0.12,
+      "buttY": 2.19,
+      "elbowDeg": 120.2
+     },
+     {
+      "t": 0.28,
+      "headAboveGrip": -1.323,
+      "headY": 0.09,
+      "buttY": 2.24,
+      "elbowDeg": 119.3
+     },
+     {
+      "t": 0.35,
+      "headAboveGrip": -1.329,
+      "headY": 0.12,
+      "buttY": 2.28,
+      "elbowDeg": 118
+     },
+     {
+      "t": 0.42,
+      "headAboveGrip": -1.315,
+      "headY": 0.14,
+      "buttY": 2.28,
+      "elbowDeg": 119.4
+     },
+     {
+      "t": 0.49,
+      "headAboveGrip": -1.339,
+      "headY": 0.11,
+      "buttY": 2.28,
+      "elbowDeg": 121.9
+     },
+     {
+      "t": 0.56,
+      "headAboveGrip": -1.267,
+      "headY": 0.13,
+      "buttY": 2.19,
+      "elbowDeg": 113.9
+     },
+     {
+      "t": 0.63,
+      "headAboveGrip": -1.263,
+      "headY": 0.06,
+      "buttY": 2.11,
+      "elbowDeg": 89.8
+     },
+     {
+      "t": 0.7,
+      "headAboveGrip": -1.264,
+      "headY": 0.06,
+      "buttY": 2.11,
+      "elbowDeg": 89.7
+     }
+    ]
+   },
+   "staffChannel": {
+    "duration": 1.6,
+    "minHeadAboveGrip": -1.35,
+    "headDownShare": 1,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": -1.327,
+      "headY": 0.08,
+      "buttY": 2.24,
+      "elbowDeg": 118.6
+     },
+     {
+      "t": 0.16,
+      "headAboveGrip": -1.35,
+      "headY": 0.08,
+      "buttY": 2.28,
+      "elbowDeg": 117.2
+     },
+     {
+      "t": 0.32,
+      "headAboveGrip": -1.349,
+      "headY": 0.1,
+      "buttY": 2.29,
+      "elbowDeg": 118.5
+     },
+     {
+      "t": 0.48,
+      "headAboveGrip": -1.347,
+      "headY": 0.13,
+      "buttY": 2.32,
+      "elbowDeg": 121.3
+     },
+     {
+      "t": 0.64,
+      "headAboveGrip": -1.345,
+      "headY": 0.15,
+      "buttY": 2.34,
+      "elbowDeg": 123.7
+     },
+     {
+      "t": 0.8,
+      "headAboveGrip": -1.344,
+      "headY": 0.16,
+      "buttY": 2.35,
+      "elbowDeg": 124.1
+     },
+     {
+      "t": 0.96,
+      "headAboveGrip": -1.345,
+      "headY": 0.15,
+      "buttY": 2.34,
+      "elbowDeg": 123.4
+     },
+     {
+      "t": 1.12,
+      "headAboveGrip": -1.347,
+      "headY": 0.14,
+      "buttY": 2.33,
+      "elbowDeg": 122.1
+     },
+     {
+      "t": 1.28,
+      "headAboveGrip": -1.348,
+      "headY": 0.1,
+      "buttY": 2.3,
+      "elbowDeg": 119.2
+     },
+     {
+      "t": 1.44,
+      "headAboveGrip": -1.339,
+      "headY": 0.08,
+      "buttY": 2.25,
+      "elbowDeg": 118
+     },
+     {
+      "t": 1.6,
+      "headAboveGrip": -1.327,
+      "headY": 0.08,
+      "buttY": 2.24,
+      "elbowDeg": 118.6
+     }
+    ]
+   },
+   "staffSwing": {
+    "duration": 0.92,
+    "minHeadAboveGrip": -0.78,
+    "headDownShare": 0.16,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": 0.259,
+      "headY": 1.27,
+      "buttY": 0.85,
+      "elbowDeg": 43.5
+     },
+     {
+      "t": 0.09,
+      "headAboveGrip": 0.508,
+      "headY": 1.67,
+      "buttY": 0.84,
+      "elbowDeg": 113.8
+     },
+     {
+      "t": 0.18,
+      "headAboveGrip": 0.237,
+      "headY": 1.5,
+      "buttY": 1.11,
+      "elbowDeg": 107.6
+     },
+     {
+      "t": 0.28,
+      "headAboveGrip": 0.139,
+      "headY": 1.49,
+      "buttY": 1.26,
+      "elbowDeg": 79.6
+     },
+     {
+      "t": 0.37,
+      "headAboveGrip": 0.219,
+      "headY": 1.5,
+      "buttY": 1.15,
+      "elbowDeg": 106.6
+     },
+     {
+      "t": 0.46,
+      "headAboveGrip": 0.593,
+      "headY": 1.72,
+      "buttY": 0.76,
+      "elbowDeg": 120.4
+     },
+     {
+      "t": 0.55,
+      "headAboveGrip": 0.449,
+      "headY": 1.55,
+      "buttY": 0.82,
+      "elbowDeg": 119
+     },
+     {
+      "t": 0.64,
+      "headAboveGrip": 0.525,
+      "headY": 1.64,
+      "buttY": 0.79,
+      "elbowDeg": 120.4
+     },
+     {
+      "t": 0.74,
+      "headAboveGrip": 0.329,
+      "headY": 1.38,
+      "buttY": 0.85,
+      "elbowDeg": 99.5
+     },
+     {
+      "t": 0.83,
+      "headAboveGrip": -0.41,
+      "headY": 0.49,
+      "buttY": 1.16,
+      "elbowDeg": 34.7
+     },
+     {
+      "t": 0.92,
+      "headAboveGrip": -0.78,
+      "headY": 0.11,
+      "buttY": 1.37,
+      "elbowDeg": 13.2
+     }
+    ]
+   },
+   "poleIdle": {
+    "duration": 2.54,
+    "minHeadAboveGrip": 1.347,
+    "headDownShare": 0,
+    "rows": [
+     {
+      "t": 0,
+      "headAboveGrip": 1.347,
+      "headY": 2.28,
+      "buttY": 0.09,
+      "elbowDeg": 22.1
+     },
+     {
+      "t": 0.25,
+      "headAboveGrip": 1.347,
+      "headY": 2.27,
+      "buttY": 0.08,
+      "elbowDeg": 20.1
+     },
+     {
+      "t": 0.51,
+      "headAboveGrip": 1.347,
+      "headY": 2.26,
+      "buttY": 0.07,
+      "elbowDeg": 21.3
+     },
+     {
+      "t": 0.76,
+      "headAboveGrip": 1.347,
+      "headY": 2.26,
+      "buttY": 0.07,
+      "elbowDeg": 21.9
+     },
+     {
+      "t": 1.02,
+      "headAboveGrip": 1.347,
+      "headY": 2.27,
+      "buttY": 0.08,
+      "elbowDeg": 21.7
+     },
+     {
+      "t": 1.27,
+      "headAboveGrip": 1.347,
+      "headY": 2.28,
+      "buttY": 0.09,
+      "elbowDeg": 18.4
+     },
+     {
+      "t": 1.53,
+      "headAboveGrip": 1.347,
+      "headY": 2.27,
+      "buttY": 0.08,
+      "elbowDeg": 15.6
+     },
+     {
+      "t": 1.78,
+      "headAboveGrip": 1.347,
+      "headY": 2.26,
+      "buttY": 0.07,
+      "elbowDeg": 18.9
+     },
+     {
+      "t": 2.03,
+      "headAboveGrip": 1.347,
+      "headY": 2.26,
+      "buttY": 0.07,
+      "elbowDeg": 22.1
+     },
+     {
+      "t": 2.29,
+      "headAboveGrip": 1.347,
+      "headY": 2.27,
+      "buttY": 0.08,
+      "elbowDeg": 21.2
+     },
+     {
+      "t": 2.54,
+      "headAboveGrip": 1.347,
+      "headY": 2.28,
+      "buttY": 0.09,
+      "elbowDeg": 22.1
+     }
+    ]
+   }
+  },
+  "kneel": {
+   "kneel": {
+    "duration": 3,
+    "worst": {
+     "t": 0.94,
+     "pelvisCm": 50.3,
+     "l": {
+      "foot": -1.3,
+      "shin": 5.7
+     },
+     "r": {
+      "foot": 26.8,
+      "shin": 9.7
+     },
+     "kneeling": "l",
+     "float": 26.8,
+     "kneelFootCm": -1.3,
+     "otherFootCm": 26.8
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 85,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -5.1,
+       "shin": 13.8
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 68.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -0.5,
+       "shin": 18.9
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 53.6,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 21.8,
+       "shin": 12.7
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.75,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 2.25,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 2.5,
+      "pelvisCm": 60.6,
+      "l": {
+       "foot": -6,
+       "shin": 1
+      },
+      "r": {
+       "foot": 4.1,
+       "shin": 15.2
+      }
+     },
+     {
+      "t": 2.75,
+      "pelvisCm": 81.6,
+      "l": {
+       "foot": -8.1,
+       "shin": -1.2
+      },
+      "r": {
+       "foot": -18.1,
+       "shin": 4
+      }
+     },
+     {
+      "t": 3,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 5.5
+      }
+     }
+    ]
+   },
+   "profSkin": {
+    "duration": 1.6,
+    "worst": {
+     "t": 0,
+     "pelvisCm": 50.3,
+     "l": {
+      "foot": -1.3,
+      "shin": 5.7
+     },
+     "r": {
+      "foot": 26.8,
+      "shin": 9.7
+     },
+     "kneeling": "l",
+     "float": 26.8,
+     "kneelFootCm": -1.3,
+     "otherFootCm": 26.8
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.13,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.27,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.4,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.53,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.67,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.8,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 0.93,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.07,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.2,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.33,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.47,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     },
+     {
+      "t": 1.6,
+      "pelvisCm": 50.3,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": 26.8,
+       "shin": 9.7
+      }
+     }
+    ]
+   },
+   "profGather": {
+    "duration": 2.2,
+    "worst": {
+     "t": 0,
+     "pelvisCm": 93.2,
+     "l": {
+      "foot": -1.3,
+      "shin": 5.5
+     },
+     "r": {
+      "foot": -1.3,
+      "shin": 5.5
+     },
+     "kneeling": "l",
+     "float": -1.3,
+     "kneelFootCm": -1.3,
+     "otherFootCm": -1.3
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 0.18,
+      "pelvisCm": 90.6,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.6,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.37,
+      "pelvisCm": 77.3,
+      "l": {
+       "foot": -2,
+       "shin": 6.6
+      },
+      "r": {
+       "foot": -3.1,
+       "shin": 8.2
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 63.6,
+      "l": {
+       "foot": -2.6,
+       "shin": 7.4
+      },
+      "r": {
+       "foot": -4.5,
+       "shin": 10.8
+      }
+     },
+     {
+      "t": 0.73,
+      "pelvisCm": 60.2,
+      "l": {
+       "foot": -2.7,
+       "shin": 7.6
+      },
+      "r": {
+       "foot": -4.8,
+       "shin": 11.3
+      }
+     },
+     {
+      "t": 0.92,
+      "pelvisCm": 60.2,
+      "l": {
+       "foot": -2.7,
+       "shin": 7.6
+      },
+      "r": {
+       "foot": -4.8,
+       "shin": 11.3
+      }
+     },
+     {
+      "t": 1.1,
+      "pelvisCm": 60.2,
+      "l": {
+       "foot": -2.7,
+       "shin": 7.6
+      },
+      "r": {
+       "foot": -4.8,
+       "shin": 11.3
+      }
+     },
+     {
+      "t": 1.28,
+      "pelvisCm": 64.6,
+      "l": {
+       "foot": -2.6,
+       "shin": 7.3
+      },
+      "r": {
+       "foot": -4.4,
+       "shin": 10.6
+      }
+     },
+     {
+      "t": 1.47,
+      "pelvisCm": 77.2,
+      "l": {
+       "foot": -1.9,
+       "shin": 6.6
+      },
+      "r": {
+       "foot": -3,
+       "shin": 8.1
+      }
+     },
+     {
+      "t": 1.65,
+      "pelvisCm": 88.3,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.6,
+       "shin": 6.1
+      }
+     },
+     {
+      "t": 1.83,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.5,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 2.02,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 2.2,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     }
+    ]
+   },
+   "forage": {
+    "duration": 1.4,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 85.3,
+      "l": {
+       "foot": 1.8,
+       "shin": 23.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.2
+      }
+     },
+     {
+      "t": 0.12,
+      "pelvisCm": 86.4,
+      "l": {
+       "foot": 2.8,
+       "shin": 24.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.1
+      }
+     },
+     {
+      "t": 0.23,
+      "pelvisCm": 86.4,
+      "l": {
+       "foot": 2.8,
+       "shin": 24.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.1
+      }
+     },
+     {
+      "t": 0.35,
+      "pelvisCm": 85.3,
+      "l": {
+       "foot": 1.8,
+       "shin": 23.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.2
+      }
+     },
+     {
+      "t": 0.47,
+      "pelvisCm": 84.2,
+      "l": {
+       "foot": 0.7,
+       "shin": 22.2
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.3
+      }
+     },
+     {
+      "t": 0.58,
+      "pelvisCm": 84.2,
+      "l": {
+       "foot": 0.7,
+       "shin": 22.2
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.3
+      }
+     },
+     {
+      "t": 0.7,
+      "pelvisCm": 85.3,
+      "l": {
+       "foot": 1.8,
+       "shin": 23.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.2
+      }
+     },
+     {
+      "t": 0.82,
+      "pelvisCm": 86.4,
+      "l": {
+       "foot": 2.8,
+       "shin": 24.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.1
+      }
+     },
+     {
+      "t": 0.93,
+      "pelvisCm": 86.4,
+      "l": {
+       "foot": 2.8,
+       "shin": 24.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.1
+      }
+     },
+     {
+      "t": 1.05,
+      "pelvisCm": 85.3,
+      "l": {
+       "foot": 1.8,
+       "shin": 23.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.2
+      }
+     },
+     {
+      "t": 1.17,
+      "pelvisCm": 84.5,
+      "l": {
+       "foot": 0.9,
+       "shin": 22.4
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.2
+      }
+     },
+     {
+      "t": 1.28,
+      "pelvisCm": 85,
+      "l": {
+       "foot": 1.5,
+       "shin": 23
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.2
+      }
+     },
+     {
+      "t": 1.4,
+      "pelvisCm": 85.3,
+      "l": {
+       "foot": 1.8,
+       "shin": 23.3
+      },
+      "r": {
+       "foot": -5,
+       "shin": 14.2
+      }
+     }
+    ]
+   },
+   "pray": {
+    "duration": 3,
+    "worst": {
+     "t": 0,
+     "pelvisCm": 93.2,
+     "l": {
+      "foot": -1.3,
+      "shin": 5.5
+     },
+     "r": {
+      "foot": -1.3,
+      "shin": 5.5
+     },
+     "kneeling": "l",
+     "float": -1.3,
+     "kneelFootCm": -1.3,
+     "otherFootCm": -1.3
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 1.75,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 2.25,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 2.5,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 2.75,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 3,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     }
+    ]
+   },
+   "fishShow": {
+    "duration": 2,
+    "worst": {
+     "t": 0,
+     "pelvisCm": 93.2,
+     "l": {
+      "foot": -1.3,
+      "shin": 5.5
+     },
+     "r": {
+      "foot": -1.3,
+      "shin": 5.5
+     },
+     "kneeling": "l",
+     "float": -1.3,
+     "kneelFootCm": -1.3,
+     "otherFootCm": -1.3
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 0.17,
+      "pelvisCm": 93.1,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 5.6
+      }
+     },
+     {
+      "t": 0.33,
+      "pelvisCm": 92.3,
+      "l": {
+       "foot": -1.9,
+       "shin": 6.2
+      },
+      "r": {
+       "foot": -2,
+       "shin": 6.2
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -2.4,
+       "shin": 7.5
+      },
+      "r": {
+       "foot": -2.4,
+       "shin": 7.5
+      }
+     },
+     {
+      "t": 0.67,
+      "pelvisCm": 94.3,
+      "l": {
+       "foot": -1.2,
+       "shin": 7.2
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 7.2
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 96.7,
+      "l": {
+       "foot": 2,
+       "shin": 9.3
+      },
+      "r": {
+       "foot": 2,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -2.5,
+       "shin": 7.8
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 7.8
+      }
+     },
+     {
+      "t": 1.17,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -2.5,
+       "shin": 7.8
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 7.8
+      }
+     },
+     {
+      "t": 1.33,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -2.5,
+       "shin": 7.8
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 7.8
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -2.5,
+       "shin": 7.8
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 7.8
+      }
+     },
+     {
+      "t": 1.67,
+      "pelvisCm": 91.4,
+      "l": {
+       "foot": -2.5,
+       "shin": 7.7
+      },
+      "r": {
+       "foot": -2.5,
+       "shin": 7.7
+      }
+     },
+     {
+      "t": 1.83,
+      "pelvisCm": 92.5,
+      "l": {
+       "foot": -1.8,
+       "shin": 6.1
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 6.1
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     }
+    ]
+   },
+   "standUp": {
+    "duration": 1.5,
+    "worst": {
+     "t": 0.84,
+     "pelvisCm": 47.1,
+     "l": {
+      "foot": -1.3,
+      "shin": 5.6
+     },
+     "r": {
+      "foot": 4.8,
+      "shin": 5.5
+     },
+     "kneeling": "r",
+     "float": 4.8,
+     "kneelFootCm": 4.8,
+     "otherFootCm": -1.3
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 12.1,
+      "l": {
+       "foot": 7.3,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": 7.3,
+       "shin": 7.1
+      }
+     },
+     {
+      "t": 0.13,
+      "pelvisCm": 11.7,
+      "l": {
+       "foot": 9.7,
+       "shin": 8.4
+      },
+      "r": {
+       "foot": 9.5,
+       "shin": 8.3
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 16.6,
+      "l": {
+       "foot": 24.9,
+       "shin": 19.7
+      },
+      "r": {
+       "foot": 23.7,
+       "shin": 18.7
+      }
+     },
+     {
+      "t": 0.38,
+      "pelvisCm": 22.8,
+      "l": {
+       "foot": 35.6,
+       "shin": 29.9
+      },
+      "r": {
+       "foot": 33.1,
+       "shin": 27.4
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 19.8,
+      "l": {
+       "foot": 25,
+       "shin": 24.4
+      },
+      "r": {
+       "foot": 20.4,
+       "shin": 19.9
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 25.3,
+      "l": {
+       "foot": 1.9,
+       "shin": 6
+      },
+      "r": {
+       "foot": -0.9,
+       "shin": 4.6
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 39.1,
+      "l": {
+       "foot": -1.4,
+       "shin": 4.6
+      },
+      "r": {
+       "foot": -5.5,
+       "shin": 7.6
+      }
+     },
+     {
+      "t": 0.88,
+      "pelvisCm": 49,
+      "l": {
+       "foot": -1.8,
+       "shin": 6.1
+      },
+      "r": {
+       "foot": 10.7,
+       "shin": 7.5
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 57.2,
+      "l": {
+       "foot": -2.1,
+       "shin": 6.4
+      },
+      "r": {
+       "foot": 4.7,
+       "shin": 14.5
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 71.7,
+      "l": {
+       "foot": -1.9,
+       "shin": 6.3
+      },
+      "r": {
+       "foot": -3.2,
+       "shin": 19.1
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 86,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -5,
+       "shin": 11.9
+      }
+     },
+     {
+      "t": 1.38,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.5,
+       "shin": 5.6
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     }
+    ]
+   },
+   "sitGround": {
+    "duration": 3.4,
+    "worst": {
+     "t": 2.76,
+     "pelvisCm": 25.5,
+     "l": {
+      "foot": 0.6,
+      "shin": 5.8
+     },
+     "r": {
+      "foot": 0.6,
+      "shin": 5.8
+     },
+     "kneeling": "r",
+     "float": 0.6,
+     "kneelFootCm": 0.6,
+     "otherFootCm": 0.6
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 0.28,
+      "pelvisCm": 81.9,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.7
+      }
+     },
+     {
+      "t": 0.57,
+      "pelvisCm": 56.6,
+      "l": {
+       "foot": -1,
+       "shin": 5.3
+      },
+      "r": {
+       "foot": -1,
+       "shin": 5.3
+      }
+     },
+     {
+      "t": 0.85,
+      "pelvisCm": 30.1,
+      "l": {
+       "foot": -0.5,
+       "shin": 4.8
+      },
+      "r": {
+       "foot": -0.5,
+       "shin": 4.8
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 15.1,
+      "l": {
+       "foot": -1.1,
+       "shin": 4.3
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 4.3
+      }
+     },
+     {
+      "t": 1.42,
+      "pelvisCm": 14.4,
+      "l": {
+       "foot": -1.2,
+       "shin": 4.3
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 4.3
+      }
+     },
+     {
+      "t": 1.7,
+      "pelvisCm": 14.4,
+      "l": {
+       "foot": -1.2,
+       "shin": 4.3
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 4.3
+      }
+     },
+     {
+      "t": 1.98,
+      "pelvisCm": 14.4,
+      "l": {
+       "foot": -1.2,
+       "shin": 4.3
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 4.3
+      }
+     },
+     {
+      "t": 2.27,
+      "pelvisCm": 14.4,
+      "l": {
+       "foot": -1.2,
+       "shin": 4.3
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 4.3
+      }
+     },
+     {
+      "t": 2.55,
+      "pelvisCm": 14.4,
+      "l": {
+       "foot": -1.2,
+       "shin": 4.3
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 4.3
+      }
+     },
+     {
+      "t": 2.83,
+      "pelvisCm": 33.5,
+      "l": {
+       "foot": -0.5,
+       "shin": 4.9
+      },
+      "r": {
+       "foot": -0.5,
+       "shin": 4.9
+      }
+     },
+     {
+      "t": 3.12,
+      "pelvisCm": 72,
+      "l": {
+       "foot": -11,
+       "shin": -4.4
+      },
+      "r": {
+       "foot": -11,
+       "shin": -4.4
+      }
+     },
+     {
+      "t": 3.4,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     }
+    ]
+   },
+   "profStitch": {
+    "duration": 1.5,
+    "worst": {
+     "t": 0.47,
+     "pelvisCm": 93.5,
+     "l": {
+      "foot": -1.3,
+      "shin": 5.5
+     },
+     "r": {
+      "foot": -0.8,
+      "shin": 5.9
+     },
+     "kneeling": "l",
+     "float": -0.8,
+     "kneelFootCm": -1.3,
+     "otherFootCm": -0.8
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 5.6
+      }
+     },
+     {
+      "t": 0.13,
+      "pelvisCm": 93.4,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1,
+       "shin": 5.8
+      }
+     },
+     {
+      "t": 0.25,
+      "pelvisCm": 93.5,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -0.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.38,
+      "pelvisCm": 93.6,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -0.8,
+       "shin": 6
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 93.5,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -0.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 93.4,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1,
+       "shin": 5.8
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 5.6
+      }
+     },
+     {
+      "t": 0.88,
+      "pelvisCm": 93,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.4,
+       "shin": 5.3
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 92.8,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.4
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 92.8,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.4
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 92.9,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 1.38,
+      "pelvisCm": 93.1,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 5.5
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 93.2,
+      "l": {
+       "foot": -1.3,
+       "shin": 5.5
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 5.6
+      }
+     }
+    ]
+   },
+   "profHammer": {
+    "duration": 0.95,
+    "worst": {
+     "t": 0.95,
+     "pelvisCm": 91.2,
+     "l": {
+      "foot": -1.6,
+      "shin": 5.8
+     },
+     "r": {
+      "foot": -2.1,
+      "shin": 6.6
+     },
+     "kneeling": "l",
+     "float": -1.6,
+     "kneelFootCm": -1.6,
+     "otherFootCm": -2.1
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     },
+     {
+      "t": 0.08,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     },
+     {
+      "t": 0.16,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     },
+     {
+      "t": 0.24,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     },
+     {
+      "t": 0.32,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     },
+     {
+      "t": 0.4,
+      "pelvisCm": 91,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.7
+      }
+     },
+     {
+      "t": 0.47,
+      "pelvisCm": 88.1,
+      "l": {
+       "foot": -2.3,
+       "shin": 7.4
+      },
+      "r": {
+       "foot": -2.9,
+       "shin": 8.7
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 88,
+      "l": {
+       "foot": -2.3,
+       "shin": 7.5
+      },
+      "r": {
+       "foot": -2.9,
+       "shin": 8.8
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 89.3,
+      "l": {
+       "foot": -2.1,
+       "shin": 6.6
+      },
+      "r": {
+       "foot": -2.6,
+       "shin": 8
+      }
+     },
+     {
+      "t": 0.71,
+      "pelvisCm": 90.8,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -2.2,
+       "shin": 6.9
+      }
+     },
+     {
+      "t": 0.79,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     },
+     {
+      "t": 0.87,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     },
+     {
+      "t": 0.95,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.6,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.6
+      }
+     }
+    ]
+   },
+   "profStir": {
+    "duration": 1.7,
+    "worst": {
+     "t": 0,
+     "pelvisCm": 92.2,
+     "l": {
+      "foot": -1.4,
+      "shin": 5.8
+     },
+     "r": {
+      "foot": -1.7,
+      "shin": 5.9
+     },
+     "kneeling": "l",
+     "float": -1.4,
+     "kneelFootCm": -1.4,
+     "otherFootCm": -1.7
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 92.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.14,
+      "pelvisCm": 92.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.28,
+      "pelvisCm": 92.1,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 6
+      }
+     },
+     {
+      "t": 0.42,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 6
+      }
+     },
+     {
+      "t": 0.57,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 6.1
+      }
+     },
+     {
+      "t": 0.71,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 6.2
+      }
+     },
+     {
+      "t": 0.85,
+      "pelvisCm": 91.2,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 6.2
+      }
+     },
+     {
+      "t": 0.99,
+      "pelvisCm": 91.3,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 6.2
+      }
+     },
+     {
+      "t": 1.13,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 6.1
+      }
+     },
+     {
+      "t": 1.27,
+      "pelvisCm": 91.9,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 6
+      }
+     },
+     {
+      "t": 1.42,
+      "pelvisCm": 92.1,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 1.56,
+      "pelvisCm": 92.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 1.7,
+      "pelvisCm": 92.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     }
+    ]
+   },
+   "profMine": {
+    "duration": 1.25,
+    "worst": {
+     "t": 0.55,
+     "pelvisCm": 92.1,
+     "l": {
+      "foot": -1.7,
+      "shin": 5.8
+     },
+     "r": {
+      "foot": 1,
+      "shin": 11.1
+     },
+     "kneeling": "l",
+     "float": 1,
+     "kneelFootCm": -1.7,
+     "otherFootCm": 1
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 90.2,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 9
+      }
+     },
+     {
+      "t": 0.1,
+      "pelvisCm": 90.4,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -0.8,
+       "shin": 9.3
+      }
+     },
+     {
+      "t": 0.21,
+      "pelvisCm": 90.9,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -0.3,
+       "shin": 9.8
+      }
+     },
+     {
+      "t": 0.31,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": 0.4,
+       "shin": 10.5
+      }
+     },
+     {
+      "t": 0.42,
+      "pelvisCm": 92,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": 0.9,
+       "shin": 11
+      }
+     },
+     {
+      "t": 0.52,
+      "pelvisCm": 92.1,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": 1,
+       "shin": 11.1
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 88.3,
+      "l": {
+       "foot": -2.1,
+       "shin": 6.6
+      },
+      "r": {
+       "foot": -2.3,
+       "shin": 10
+      }
+     },
+     {
+      "t": 0.73,
+      "pelvisCm": 81.7,
+      "l": {
+       "foot": -2.6,
+       "shin": 8.5
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 12.6
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 82.6,
+      "l": {
+       "foot": -2.5,
+       "shin": 8.2
+      },
+      "r": {
+       "foot": -3.6,
+       "shin": 12
+      }
+     },
+     {
+      "t": 0.94,
+      "pelvisCm": 86.5,
+      "l": {
+       "foot": -2.1,
+       "shin": 6.9
+      },
+      "r": {
+       "foot": -3.3,
+       "shin": 9.6
+      }
+     },
+     {
+      "t": 1.04,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.3,
+       "shin": 9
+      }
+     },
+     {
+      "t": 1.15,
+      "pelvisCm": 90.2,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 9
+      }
+     },
+     {
+      "t": 1.25,
+      "pelvisCm": 90.2,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 9
+      }
+     }
+    ]
+   },
+   "profChop": {
+    "duration": 1.1,
+    "worst": null,
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -2.8,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": 1.4,
+       "shin": 16
+      }
+     },
+     {
+      "t": 0.09,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -2.8,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": 1.4,
+       "shin": 16
+      }
+     },
+     {
+      "t": 0.18,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -2.8,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": 1.4,
+       "shin": 16
+      }
+     },
+     {
+      "t": 0.28,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -2.8,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": 1.4,
+       "shin": 16
+      }
+     },
+     {
+      "t": 0.37,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -2.8,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": 1.4,
+       "shin": 16
+      }
+     },
+     {
+      "t": 0.46,
+      "pelvisCm": 89.6,
+      "l": {
+       "foot": -2.9,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": 1.1,
+       "shin": 15.7
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 86.5,
+      "l": {
+       "foot": -3.3,
+       "shin": 11.6
+      },
+      "r": {
+       "foot": -2.3,
+       "shin": 12.3
+      }
+     },
+     {
+      "t": 0.64,
+      "pelvisCm": 86.1,
+      "l": {
+       "foot": -3.3,
+       "shin": 12
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 11.8
+      }
+     },
+     {
+      "t": 0.73,
+      "pelvisCm": 86.6,
+      "l": {
+       "foot": -3.3,
+       "shin": 11.5
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 12.4
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 88.2,
+      "l": {
+       "foot": -3.3,
+       "shin": 9.9
+      },
+      "r": {
+       "foot": -0.4,
+       "shin": 14.2
+      }
+     },
+     {
+      "t": 0.92,
+      "pelvisCm": 89.6,
+      "l": {
+       "foot": -2.9,
+       "shin": 8.8
+      },
+      "r": {
+       "foot": 1.2,
+       "shin": 15.8
+      }
+     },
+     {
+      "t": 1.01,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -2.8,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": 1.4,
+       "shin": 16
+      }
+     },
+     {
+      "t": 1.1,
+      "pelvisCm": 89.9,
+      "l": {
+       "foot": -2.8,
+       "shin": 8.6
+      },
+      "r": {
+       "foot": 1.4,
+       "shin": 16
+      }
+     }
+    ]
+   },
+   "fishCast": {
+    "duration": 0.95,
+    "worst": {
+     "t": 0.95,
+     "pelvisCm": 92.5,
+     "l": {
+      "foot": -1.5,
+      "shin": 5.7
+     },
+     "r": {
+      "foot": -1.5,
+      "shin": 6.8
+     },
+     "kneeling": "l",
+     "float": -1.5,
+     "kneelFootCm": -1.5,
+     "otherFootCm": -1.5
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.3
+      }
+     },
+     {
+      "t": 0.08,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.3
+      }
+     },
+     {
+      "t": 0.16,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.3
+      }
+     },
+     {
+      "t": 0.24,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.3
+      }
+     },
+     {
+      "t": 0.32,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.3
+      }
+     },
+     {
+      "t": 0.4,
+      "pelvisCm": 91.5,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.3
+      }
+     },
+     {
+      "t": 0.47,
+      "pelvisCm": 91,
+      "l": {
+       "foot": -1.7,
+       "shin": 6
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.3
+      }
+     },
+     {
+      "t": 0.55,
+      "pelvisCm": 89.1,
+      "l": {
+       "foot": -2.4,
+       "shin": 7.9
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.5
+      }
+     },
+     {
+      "t": 0.63,
+      "pelvisCm": 88.7,
+      "l": {
+       "foot": -2.6,
+       "shin": 8.3
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.5
+      }
+     },
+     {
+      "t": 0.71,
+      "pelvisCm": 89,
+      "l": {
+       "foot": -2.5,
+       "shin": 8.1
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.5
+      }
+     },
+     {
+      "t": 0.79,
+      "pelvisCm": 90.3,
+      "l": {
+       "foot": -2.2,
+       "shin": 7
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.4
+      }
+     },
+     {
+      "t": 0.87,
+      "pelvisCm": 91.8,
+      "l": {
+       "foot": -1.8,
+       "shin": 6
+      },
+      "r": {
+       "foot": -2.1,
+       "shin": 6.2
+      }
+     },
+     {
+      "t": 0.95,
+      "pelvisCm": 92.5,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.5,
+       "shin": 6.8
+      }
+     }
+    ]
+   },
+   "fishWait": {
+    "duration": 2,
+    "worst": {
+     "t": 0,
+     "pelvisCm": 92.8,
+     "l": {
+      "foot": -1.4,
+      "shin": 5.6
+     },
+     "r": {
+      "foot": -1.7,
+      "shin": 5.9
+     },
+     "kneeling": "l",
+     "float": -1.4,
+     "kneelFootCm": -1.4,
+     "otherFootCm": -1.7
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 92.8,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.17,
+      "pelvisCm": 92.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.33,
+      "pelvisCm": 92.3,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.5,
+      "pelvisCm": 92.4,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.67,
+      "pelvisCm": 92.3,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 0.83,
+      "pelvisCm": 92.2,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 1,
+      "pelvisCm": 92,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 1.17,
+      "pelvisCm": 91.8,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 6
+      }
+     },
+     {
+      "t": 1.33,
+      "pelvisCm": 91.7,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 6
+      }
+     },
+     {
+      "t": 1.5,
+      "pelvisCm": 91.6,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.8
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 6
+      }
+     },
+     {
+      "t": 1.67,
+      "pelvisCm": 92,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.7
+      },
+      "r": {
+       "foot": -1.8,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 1.83,
+      "pelvisCm": 92.6,
+      "l": {
+       "foot": -1.5,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     },
+     {
+      "t": 2,
+      "pelvisCm": 92.8,
+      "l": {
+       "foot": -1.4,
+       "shin": 5.6
+      },
+      "r": {
+       "foot": -1.7,
+       "shin": 5.9
+      }
+     }
+    ]
+   },
+   "fishReel": {
+    "duration": 0.9,
+    "worst": {
+     "t": 0.9,
+     "pelvisCm": 90.2,
+     "l": {
+      "foot": -1.7,
+      "shin": 5.9
+     },
+     "r": {
+      "foot": -1.1,
+      "shin": 9
+     },
+     "kneeling": "l",
+     "float": -1.1,
+     "kneelFootCm": -1.7,
+     "otherFootCm": -1.1
+    },
+    "frames": [
+     {
+      "t": 0,
+      "pelvisCm": 90.2,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 9
+      }
+     },
+     {
+      "t": 0.07,
+      "pelvisCm": 90.1,
+      "l": {
+       "foot": -1.7,
+       "shin": 6
+      },
+      "r": {
+       "foot": -1.2,
+       "shin": 9
+      }
+     },
+     {
+      "t": 0.15,
+      "pelvisCm": 89.7,
+      "l": {
+       "foot": -1.9,
+       "shin": 6.1
+      },
+      "r": {
+       "foot": -1.6,
+       "shin": 8.7
+      }
+     },
+     {
+      "t": 0.23,
+      "pelvisCm": 89.3,
+      "l": {
+       "foot": -2,
+       "shin": 6.4
+      },
+      "r": {
+       "foot": -2.2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.3,
+      "pelvisCm": 88.8,
+      "l": {
+       "foot": -2.1,
+       "shin": 6.8
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 8.2
+      }
+     },
+     {
+      "t": 0.38,
+      "pelvisCm": 88.4,
+      "l": {
+       "foot": -2.2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 8.3
+      }
+     },
+     {
+      "t": 0.45,
+      "pelvisCm": 88.3,
+      "l": {
+       "foot": -2.2,
+       "shin": 7.2
+      },
+      "r": {
+       "foot": -2.8,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.53,
+      "pelvisCm": 88.4,
+      "l": {
+       "foot": -2.2,
+       "shin": 7.1
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 8.3
+      }
+     },
+     {
+      "t": 0.6,
+      "pelvisCm": 88.8,
+      "l": {
+       "foot": -2.1,
+       "shin": 6.8
+      },
+      "r": {
+       "foot": -2.7,
+       "shin": 8.2
+      }
+     },
+     {
+      "t": 0.68,
+      "pelvisCm": 89.3,
+      "l": {
+       "foot": -2,
+       "shin": 6.4
+      },
+      "r": {
+       "foot": -2.2,
+       "shin": 8.4
+      }
+     },
+     {
+      "t": 0.75,
+      "pelvisCm": 89.8,
+      "l": {
+       "foot": -1.8,
+       "shin": 6
+      },
+      "r": {
+       "foot": -1.5,
+       "shin": 8.8
+      }
+     },
+     {
+      "t": 0.82,
+      "pelvisCm": 90.2,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 9
+      }
+     },
+     {
+      "t": 0.9,
+      "pelvisCm": 90.2,
+      "l": {
+       "foot": -1.7,
+       "shin": 5.9
+      },
+      "r": {
+       "foot": -1.1,
+       "shin": 9
+      }
+     }
+    ]
+   }
+  },
+  "sack": {
+   "carrySackWalk": {
+    "duration": 1.08,
+    "worstDeepCm": 4.7,
+    "worstAt": 0.93,
+    "worstWhere": "upperarm_r",
+    "framesInside": "65 of 65",
+    "rows": [
+     {
+      "t": 0,
+      "deepCm": 4.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.07,
+      "deepCm": 4.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.14,
+      "deepCm": 4.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.2,
+      "deepCm": 4.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.27,
+      "deepCm": 4.5,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.34,
+      "deepCm": 4.6,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.41,
+      "deepCm": 4.6,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.47,
+      "deepCm": 3.7,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.54,
+      "deepCm": 4.1,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.61,
+      "deepCm": 3.7,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.68,
+      "deepCm": 3.7,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.74,
+      "deepCm": 4.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.81,
+      "deepCm": 4.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.88,
+      "deepCm": 4.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.95,
+      "deepCm": 4.6,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.01,
+      "deepCm": 4.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.08,
+      "deepCm": 4.3,
+      "where": "upperarm_r"
+     }
+    ]
+   },
+   "carrySack": {
+    "duration": 2,
+    "worstDeepCm": 3.4,
+    "worstAt": 0,
+    "worstWhere": "upperarm_r",
+    "framesInside": "65 of 65",
+    "rows": [
+     {
+      "t": 0,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.13,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.25,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.38,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.5,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.63,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.75,
+      "deepCm": 3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 0.88,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.13,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.25,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.38,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.5,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.63,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.75,
+      "deepCm": 3.3,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 1.88,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     },
+     {
+      "t": 2,
+      "deepCm": 3.4,
+      "where": "upperarm_r"
+     }
+    ]
+   }
+  }
+ }
+}

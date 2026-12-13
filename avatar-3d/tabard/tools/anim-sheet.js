@@ -190,5 +190,5 @@ async function slide(body, clip) {
   return out;
 }
 
-window.H = { make, sheet, strip, compare, buildAll, slide, gearFor, RUN, ready: true };
+window.H = { make, sheet, strip, compare, buildAll, slide, gearFor, RUN, shoot, scene, ready: true };
 document.getElementById('out').textContent = 'ready';

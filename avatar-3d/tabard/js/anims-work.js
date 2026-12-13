@@ -9,6 +9,10 @@
 //            body's left, +Y up, +Z forward), scaled by the body's arm length; null = the base clip's own arm
 //   lean     forward bend of the trunk (degrees); head = the head tipped down (degrees); ease 'io' | 'in' | 'out' | 'lin'
 // base: 'idle' | 'walk' | 'seated'. A loop's last frames blend into its first; a one-shot eases into the idle at its end.
+const SACK_HAND = [-0.19, 0.0, 0.1];
+// arm: per side, pole = where the elbow points (shoulders' frame, as the hand places); wrist = degrees the hand tips back from
+// straight along the forearm (null: the base clip's own hand turn, as before)
+const SACK_ARM = { r: { pole: [-0.35, -1, 0.3], wrist: 45 } };
 export const WORK = {
   // carrying a crate in front with both hands, under its bottom corners (leaning back a touch against the weight)
   carryBox: { base: 'idle', seconds: 2.0, loop: true, keys: [
@@ -19,14 +23,17 @@ export const WORK = {
   carryBoxWalk: { base: 'walk', loop: true, keys: [
     { t: 0, l: [0.2, -0.36, 0.3], r: [-0.2, -0.36, 0.3], lean: -3, head: 4 },
   ] },
-  // a sack over the right shoulder: the right hand up holding its neck at the shoulder, the left arm swinging free
-  carrySack: { base: 'idle', seconds: 2.0, loop: true, keys: [
-    { t: 0, r: [-0.1, 0.06, 0.08], lean: 4, head: 0 },
-    { t: 1.0, r: [-0.1, 0.055, 0.08], lean: 4, head: 0, ease: 'io' },
-    { t: 2.0, r: [-0.1, 0.06, 0.08], lean: 4, head: 0, ease: 'io' },
+  // a sack over the right shoulder: the right hand up holding its neck in front of the shoulder, the left arm swinging free.
+  // (report 324, 2026-12-12: the hand was 10 cm from the middle — beside the neck — so the forearm crossed the chest and went
+  // through it, the wrist bent back by the base clip's swinging hand. Now the hand is in front of the right shoulder, the
+  // elbow points down and a little out and forward, and the wrist is kept straight, fingers over the shoulder.)
+  carrySack: { base: 'idle', seconds: 2.0, loop: true, arm: SACK_ARM, keys: [
+    { t: 0, r: SACK_HAND, lean: 4, head: 0 },
+    { t: 1.0, r: [SACK_HAND[0], SACK_HAND[1] - 0.005, SACK_HAND[2]], lean: 4, head: 0, ease: 'io' },
+    { t: 2.0, r: SACK_HAND, lean: 4, head: 0, ease: 'io' },
   ] },
-  carrySackWalk: { base: 'walk', loop: true, keys: [
-    { t: 0, r: [-0.1, 0.06, 0.08], lean: 5 },
+  carrySackWalk: { base: 'walk', loop: true, arm: SACK_ARM, keys: [
+    { t: 0, r: SACK_HAND, lean: 5 },
   ] },
   // eating: a plate or bowl held in the left hand, the right hand bringing food up to the mouth twice
   eat: { base: 'idle', seconds: 3.2, loop: true, keys: [
@@ -81,11 +88,19 @@ export function buildWork(name, ctx) {
     for (const s of ['l', 'r']) {
       const h = k[s]; if (!h) continue;
       const target = C.clone().addScaledVector(xL, h[0] * armK).addScaledVector(up, h[1] * armK).addScaledVector(fwd, h[2] * armK);
-      const hq = W['hand_' + s].q.clone();
-      const want = target.sub(gripOffset(s).applyQuaternion(hq));
-      const pole = W['lowerarm_' + s].p.clone().sub(W['upperarm_' + s].p).normalize().add(V(s === 'l' ? 0.5 : -0.5, -0.5, -0.3));
-      m['miss' + s.toUpperCase()] = ik2(W, S, 'upperarm_' + s, 'lowerarm_' + s, 'hand_' + s, want, pole, hinge['upperarm_' + s]);
-      S.setBone(W, 'hand_' + s, hq);
+      const A = P.arm?.[s];
+      let hq = W['hand_' + s].q.clone();
+      const pole = A?.pole ? fwd.clone().multiplyScalar(A.pole[2]).addScaledVector(xL, A.pole[0]).addScaledVector(up, A.pole[1])
+        : W['lowerarm_' + s].p.clone().sub(W['upperarm_' + s].p).normalize().add(V(s === 'l' ? 0.5 : -0.5, -0.5, -0.3));
+      // a straight wrist (the hand carries on along the forearm, tipped back by A.wrist): solved twice, since where the grip
+      // point sits depends on the hand's turn
+      const straight = () => Q().setFromAxisAngle(xL, -(A.wrist || 0) * DEG).multiply(W['lowerarm_' + s].q).multiply(S.bind['hand_' + s].q);
+      for (let pass = 0; pass < (A?.wrist != null ? 2 : 1); pass++) {
+        const want = target.clone().sub(gripOffset(s).applyQuaternion(hq));
+        m['miss' + s.toUpperCase()] = ik2(W, S, 'upperarm_' + s, 'lowerarm_' + s, 'hand_' + s, want, pole, hinge['upperarm_' + s]);
+        if (A?.wrist != null) hq = straight();
+        S.setBone(W, 'hand_' + s, hq);
+      }
     }
     const loc = relocal(W); loc.pelvis.p = loc0.pelvis.p.clone();
     for (const s of ['l', 'r']) handPose(loc, s, k[s] ? 0.6 : 0.3);

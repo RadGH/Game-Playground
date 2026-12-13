@@ -489,6 +489,22 @@ qa-poke cases with a weapon held (robe, belts, the glove cuff vs the bent wrist)
 `node avatar-3d/tabard/tests/anim-round.mjs idles` → `shots/weapon-idles/<weapon>_old_vs_new.png` (front, side,
 three-quarter; both bodies) and `strip_<idle>.png` (one loop).
 
+### Reports 321-324 (2026-12-12, from the guest page; the clips on every body)
+
+An outside artist's reports, seen on his model and on the Tabard man / woman. Measured with
+`node avatar-3d/tabard/tests/reports-321-324.mjs measure|shots <tag>` (both bodies; shots also on the guest page, desktop +
+phone) → `shots/reports-321-324/` (`before-*` / `after-*`, `numbers-before.json` / `numbers-after.json`).
+
+| Report | Fix | Numbers (man / woman) |
+|---|---|---|
+| 321 walk: the back foot swings up flat instead of pushing off | `anims-walk.js`: toe-off 38° → 48° heel-up; the foot stays toes-down through the first 60 % of the swing (`WALK.pushHold`, was 35 %), the shoe tip kept off the ground | trailing foot at 0.26 s: +3.5° (toes up, flat) → −19.9° (heel up); foot slide still 0.13–0.19 cm a step |
+| 322 staff cast / channel: the staff upside down, crystal on the floor | catalog `upright` + `plant`: Chibi's quarterstaff is the same at both ends, so its clips planted our staff's head. The staff is turned end for end about the forearm (twist, not the elbow) and the hand slides down until the butt rests on the ground. The swing keeps its way round (head leads) and `settle` eases its last 0.3 s into the staff idle (it ended head-down and flipped on the way back) | head above the grip: −1.41 m → +1.36 / +1.30 (cast), +1.40 / +1.33 (channel); swing never below the grip (was down 15 % of it) |
+| 323 skinning / kneel: the back foot in the air | catalog `kneel` (kneel, profSkin, standUp): the lower knee is put on the ground (the hips come down as far as Tabard's shorter thigh needs), the shin lies back, the foot toes-down with the shoe tip on the ground, blended in as the knee goes down; no sole below the ground while getting up (the kneel loop's rise sank a foot 19 cm) | back foot 27 cm → ≤ 1 cm off the ground; knee/shin 9 → 0 / 2 cm; feet while rising −19 → −4.5 cm |
+| 324 walk with a sack: forearm through the chest | `anims-work.js`: the hand in front of the right shoulder (was beside the neck), elbow down and a little out, a straight wrist tipped back 45° (`arm` per clip: pole + wrist) | forearm / hand inside the trunk: 8 / 4.7 cm in every frame → 0 (walk and standing) |
+
+Not changed: Chibi's own knee snap in getting up (standUp, a 31° one-frame thigh turn before, 35° now — qa-anim lists it,
+it does not fail); `sitGround` puts both feet ~5 cm into the ground (not a kneel; left as it was).
+
 ### Round G animation fixes (2026-12-03, checklist G9 + G15) and cape / mask rules (G1, G2)
 
 Owner round G: the sword + shield Slash ended in an A-pose and froze; Slash and Backhand were too quick; the 2h Overhead
@@ -835,7 +851,8 @@ neck for a moment, Dunewind 9.8 % at worst). Games: Oathwild `gear.js tabardItem
 heroes.offhand` (the Duelist's knife).
 
 **Walk (P1b).** `js/anims-walk.js` (`WALK`), built like the run: planned on the ground at 1.45 m/s (man's leg, scaled per
-body), cycle 1.08 s, the foot down 61 % of the time; heel strike 17° toes-up, flat, then over the ball to 38° heel-up;
+body), cycle 1.08 s, the foot down 61 % of the time; heel strike 17° toes-up, flat, then over the ball to 48° heel-up
+(was 38°), the toes staying down through the first part of the swing (report 321: the foot used to swing up flat);
 hips highest over the standing leg (±1.9 cm), sway over it, turn 7° toward the forward leg and drop 4° on the swing side;
 chest turns 6° the other way; arms swing ±24° from the shoulder, held 15° out from the trunk, elbows bending as they come
 forward. `walk` is the new one once `addAnims` is on (`walkOld` = the library's); `x.walkSpeed` = its planned speed on

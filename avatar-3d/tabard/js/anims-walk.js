@@ -17,7 +17,8 @@ export const WALK = {
   ahead: 0.36,          // m the heel lands ahead of the hips
   lift: 0.075,          // m the foot clears the ground at most in the swing
   heelStrike: 17,       // deg toes-up at heel strike
-  toeOff: 38,           // deg heel-up at toe-off
+  toeOff: 48,           // deg heel-up at toe-off (was 38: report 321 — the trailing foot should read as pushing off)
+  pushHold: 0.6,        // share of the swing the foot takes to level out after toe-off (was 0.35: it swung up flat)
   leanHips: 2,          // deg the pelvis tips forward
   leanChest: 4,         // deg the chest leans forward (world)
   hipsUpDown: 0.019,    // m the hips rise and fall (each way)
@@ -43,7 +44,8 @@ export function buildWalk({ S, R, cal, hinge, ik2, solveLocals, relocal, handPos
     const out = V(s === 'l' ? 0.01 : -0.01, 0, 0);
     const ank = R['foot_' + s].p.clone().add(out), ball = R['ball_' + s].p.clone().add(out); ball.y = 0;
     const heel = V(ank.x, 0, ank.z - 0.045 * sc);
-    return { ank, ball, heel, len: ball.z - heel.z };
+    const toe = ball.clone().add(V(0, 0.012 * sc, 0.05 * sc));       // the shoe's tip, ahead of the ball joint
+    return { ank, ball, heel, toe, len: ball.z - heel.z };
   };
   const F = { l: foot('l'), r: foot('r') };
   const TDp = WALK.heelStrike * DEG, TOp = -WALK.toeOff * DEG;
@@ -62,16 +64,20 @@ export function buildWalk({ S, R, cal, hinge, ik2, solveLocals, relocal, handPos
       const q = (ph - STANCE) / (1 - STANCE), z0 = zTD - contact + f.len, z1 = zTD;
       const m = -v * T * (1 - STANCE), q2 = q * q, q3 = q2 * q;
       const z = (2 * q3 - 3 * q2 + 1) * z0 + (q3 - 2 * q2 + q) * m + (-2 * q3 + 3 * q2) * z1 + (q3 - q2) * m;
-      // toes come off pointing down, the foot levels out through the swing and is toes-up just before the heel lands
-      pitch = q < 0.35 ? TOp + (4 * DEG - TOp) * ss(q, 0, 0.35) : 4 * DEG + (TDp - 4 * DEG) * ss(q, 0.55, 0.97);
+      // toes come off pointing down and STAY pointing down through the first part of the swing (the push-off: report 321,
+      // 2026-12-12 — the foot used to be level 0.13 s after toe-off, reading as a flat foot swung up), level out under the
+      // body and are toes-up just before the heel lands
+      const H = WALK.pushHold;
+      pitch = q < H ? TOp + (4 * DEG - TOp) * ss(q, 0.04, H) : 4 * DEG + (TDp - 4 * DEG) * ss(q, H + 0.05, 0.97);
       const hgt = WALK.lift * sc * Math.sin(Math.PI * q) ** 1.1;
-      ref = f.ball.clone().lerp(f.heel, ss(q, 0.35, 0.95)); ref.y = 0;
+      ref = f.ball.clone().lerp(f.heel, ss(q, H * 0.8, 0.95)); ref.y = 0;
       pivot = V(ref.x, hgt, z);
     }
     const rot = Q().setFromAxisAngle(V(1, 0, 0), -pitch);
     const ank = f.ank.clone().sub(ref).applyQuaternion(rot).add(pivot);
-    if (ph >= STANCE) {                                       // the swing foot never dips into the ground
-      const low = Math.min(f.heel.clone().sub(ref).applyQuaternion(rot).add(pivot).y, f.ball.clone().sub(ref).applyQuaternion(rot).add(pivot).y);
+    if (ph >= STANCE) {                                       // the swing foot never dips into the ground (toe tip too: it points down longer now)
+      const at = p => p.clone().sub(ref).applyQuaternion(rot).add(pivot).y;
+      const low = Math.min(at(f.heel), at(f.ball), at(f.toe));
       if (low < 0) ank.y -= low;
     }
     return { ank, rot, planted: ph < STANCE, pitch };

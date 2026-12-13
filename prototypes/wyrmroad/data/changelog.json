@@ -1,238 +1,246 @@
 {
- "entries": [
-  {
-    "id": "2026-12-12-lag-report",
-    "date": "2026-12-12",
-    "title": "Send a lag report",
-    "items": [
-      "☰ → Send a lag report: sends how smoothly the game ran over the last two minutes, with a graph of every frame, so slow or jerky play can be tracked down. Add a line about what you were doing if you like."
-    ]
-  },
-  {
-    "id": "2026-12-06-touch",
-    "date": "2026-12-06",
-    "title": "Steadier touch on phones",
-    "items": [
-      "On an iPhone, a long press no longer turns the screen blue or opens the copy menu, so your hero keeps moving while you hold the stick.",
-      "A quick double tap no longer zooms the page in, and if the page ever ends up zoomed it springs back on its own."
-    ]
-  },
-  {
-   "id": "2026-12-06-face-variety",
-   "date": "2026-12-06",
-   "title": "More faces: paint, marks, lips, eyes and age",
-   "items": [
-    "The hero creator's Face tab now takes up to three face marks at once, eight face paint and tattoo designs in eight colours, lip colour, eye paint (liner, winged liner, shadow) and age (fine lines, or older with grey at the temples).",
-    "With detailed models on, your hero shows them in the game, and so do your friends' heroes online."
-   ]
-  },
-  {
-   "id": "2026-12-06-beards-hair-extras",
-   "date": "2026-12-06",
-   "title": "Real beards and hair extras",
-   "items": [
-    "With detailed models on, beards have real body and follow the face, and there are eight new ones: short boxed, long full, forked, braided, chin strap, pointed goatee, handlebar moustache and side whiskers.",
-    "The hero creator's Hair tab has hair extras: a ribbon, hair beads, a flower, a headband or braid rings, in eight colours."
-   ]
-  },
-  {
-   "id": "2026-12-05-crisp-textures",
-   "date": "2026-12-05",
-   "title": "Crisp painted textures",
-   "items": [
-    "Painted clothes, armour, buildings and rocks now show their pixels as sharp little squares up close, like classic games, instead of a soft blur. Far away they still blend, so walls and stones don't sparkle as the camera moves.",
-    "Prefer the old soft look? Settings → Textures has Crisp and Smooth. It changes at once, and your pick carries over to the other games on this device."
-   ]
-  },
-  {
-   "id": "2026-12-03-two-blades-walk",
-   "date": "2026-12-03",
-   "title": "The Duelist's own knife and a new walk",
-   "items": [
-    "With detailed models on, the Duelist holds its own knife in the off hand instead of a copy of the main one, and both blades are aimed in two-blade attacks.",
-    "Detailed heroes walk with planted feet — heel, roll, toes — and the hips, shoulders and arms move with each step; at the usual brisk pace they jog instead of sliding."
-   ]
-  },
-  {
-   "id": "2026-12-03-smoother-swings",
-   "date": "2026-12-03",
-   "title": "Smoother swings and a steadier run",
-   "items": [
-    "With detailed models on, the Vanguard’s great sword swings come from over the left shoulder down past the right leg, the overhead cleave lifts in front first, and both hands stay on the grip through sweeps and spins.",
-    "Sword slashes wind up, step in and follow through, then settle back into the stance; spells are cast with the weapon hand.",
-    "Heroes run with longer, calmer strides, arms out from the body. A cape over a tabard no longer shows the back flap through it, and an open mask comes off."
-   ]
-  },
-  {
-   "id": "2026-12-03-helmet-cape-switches",
-   "date": "2026-12-03",
-   "title": "Show or hide your helmet and cape",
-   "items": [
-    "Settings has three new switches for your hero: Show helmet, Show cape and, while the helmet shows, Face cover open. They show on the detailed models.",
-    "Face cover open raises a visor or takes a mask off; closed great helms stay shut. Your hero keeps the choice, it changes at once in the middle of a chapter, and in online play the others see it too."
-   ]
-  },
-  {
-   "id": "2026-12-03-weapon-idles",
-   "date": "2026-12-03",
-   "title": "Standing ready with your weapon",
-   "items": [
-    "With detailed models on, heroes stand the way their weapon is held between fights: the Vanguard holds the great sword low across the body in both hands, and the Arcanist plants the staff upright at the side."
-   ]
-  },
-  {
-   "id": "2026-12-03-hero-moves",
-   "date": "2026-12-03",
-   "title": "New moves for detailed heroes",
-   "items": [
-    "With detailed models on, each hero now fights the way their weapon asks: the Vanguard swings a real great sword with both hands, the Duelist strikes with a blade in each hand, the Arcanist sweeps and casts with the staff, and the Warden chops with the mace and bashes with the shield.",
-    "Heroes carry the weapons from their gear more closely: great swords, great axes, war hammers, daggers, spears and staffs each look like what they are.",
-    "A new run when you dash, two different flinches when hit, and a proper fall and get-up when knocked down.",
-    "People in the story scenes cheer, kneel, pray, point and shake their heads with their own moves.",
-    "Capes swing and trail behind as you move."
-   ]
-  },
-  {
-   "id": "2026-12-03-saved-look",
-   "date": "2026-12-03",
-   "title": "Bring your saved look",
-   "items": [
-    "The new hero screen has a My saved look button when you have made a look in the dressing room or another game on this site: it brings back your body, face, hair, name and banner.",
-    "Your hero keeps their look in your save (and your account copy), banner included. With detailed models on, your banner shows on your shield and cape, also online.",
-    "Making a hero hands their face, hair and banner back as your saved look, so the next game can use it."
-   ]
-  },
-  {
-   "id": "2026-11-30-crowds",
-   "date": "2026-11-30",
-   "title": "Your ally keeps up, foes stop piling up",
-   "items": [
-    "The ally who fights beside you walks with you now, a little ahead and off to the side so it is never in your way, instead of standing still where the last fight ended.",
-    "Foes waiting for their turn spread out round you instead of standing on top of each other."
-   ]
-  },
-  {
-   "id": "2026-11-30-animal-walk",
-   "date": "2026-11-30",
-   "title": "Wolves and drakes move naturally",
-   "items": [
-    "Wolves and drakes walk and run naturally now: each foot lands in the right order and stays planted, the front legs no longer move together, and the back stays level instead of bending."
-   ]
-  },
-  {
-   "id": "2026-11-30-phone-memory",
-   "date": "2026-11-30",
-   "title": "Lighter on phones",
-   "items": [
-    "Phones use much less memory per character, so busy scenes with lots of people no longer risk closing the page."
-   ]
-  },
-  {
-   "id": "2026-11-30-smarter-arcanist",
-   "date": "2026-11-30",
-   "title": "A smarter Arcanist companion",
-   "items": [
-    "A computer-played Arcanist now keeps its distance: it fights from bolt range, Rift Steps away when a blade is coming or someone gets too close, and steps out of the way of incoming bolts.",
-    "It casts Frost Ring when it gets crowded and fights with Heavy and Fire Bolts instead of swinging its staff up close.",
-    "With an Arcanist companion, Captain Vessa's fight at Saltmere Docks is now winnable — it used to go down almost every time."
-   ]
-  },
-  {
-   "id": "2026-11-28-fairer-docks",
-   "date": "2026-11-28",
-   "title": "Fairer fights at Saltmere Docks",
-   "items": [
-    "After you get back up from a knock-down, you now have 2 seconds where hits only stagger you instead of flooring you again, so a pack can no longer keep you on the ground.",
-    "Lantern Hounds pounce less often (every 4 seconds instead of under 3), crouch a little longer before they leap so you can see it coming, and hit a little softer.",
-    "Captain Vessa is easier: less health, a slower sword swing you have more time to block, a slower shield rush, a smaller and slower arrow volley, and she calls for guards less often."
-   ]
-  },
-  {
-   "id": "2026-11-23-faces-hair",
-   "date": "2026-11-23",
-   "title": "Faces, hair and smoother moves",
-   "items": [
-    "High detail: the hero creator now shows your high-detail hero, and every choice changes it — 25 hairstyles in any colour, eye shapes and colours, brows, beards, face marks and skin tones.",
-    "High-detail heroes have real eyes that blink, and their hair is its own piece: long hair, ponytails and braids swing as you move, and hair tucks neatly under hats and helms.",
-    "Capes now move like cloth.",
-    "Fixed: knocked-down heroes no longer spin their arms in circles, and characters no longer flash into a stiff pose for a moment between moves.",
-    "Fixed: with a controller, the camera could stay stuck after a story scene so you walked off the screen. It now follows you as it should.",
-    "Better armour and weapons on high-detail heroes: staffs and big weapons are held upright, bows face the right way, helmets and hats no longer cover the eyes, maces are less oversized, and robes sit snugly at the waist."
-   ]
-  },
-  {
-   "id": "2026-11-23-high-detail-models",
-   "date": "2026-11-23",
-   "title": "High-detail heroes and monsters",
-   "items": [
-    "A new look for everyone on the road: hand-painted heroes and monsters. The first time you open the game it asks which you want, High detail or the original Legacy look, and you can switch any time in Settings.",
-    "In High detail, your hero wears the armour you find: plate, mail, leather and robes, helms, hoods, shields and weapons all show on the body.",
-    "New high-detail monsters: the Rook Gang, the Lantern Order, the Silver knights, kiln monks, root callers, drowned brutes, wolves, drakes, elementals, Aldric and Queen Isolde, with more on the way.",
-    "The floating green lantern flames are now Lantern Elementals, and the floating thorn creatures are Briar Elementals."
-   ]
-  },
-  {
-   "id": "2026-11-21-no-phone-zoom",
-   "date": "2026-11-21",
-   "title": "No more stuck zoom on phones",
-   "items": [
-    "Pinching the screen or tapping fast between the buttons no longer zooms the whole game in on an iPhone, so the controls stay where they belong."
-   ]
-  },
-  {
-   "id": "2026-11-21-acts-two-and-three",
-   "date": "2026-11-21",
-   "title": "Acts II and III: four roads, four endings",
-   "items": [
-    "The story goes on after the wyrm's crown. Whether you broke the chain or took the lantern sends you down a different Act II, with its own places, bosses and scenes.",
-    "Act II ends in a second choice, and Act III splits four ways. Each road has its own three chapters, its own final boss and its own ending. The wyrm, Ossmara, can be your friend, your weapon, or your last fight.",
-    "The map now shows the acts and the roads. Roads you have walked stay on it, roads you haven't are a dotted line of question marks, and stars mark the endings you have found.",
-    "Story scenes now put the characters in the street, moving and talking. A short scene plays before every Act II and III boss.",
-    "Giant bosses fight from the back of the street. Watch where their strikes land, then hit the part they leave on the road.",
-    "Every class has new moves on its dash and block. The Duelist can counter with a well-timed block, and the Arcanist can teleport. The Vanguard's War Shout is now Iron Gale, a spin you can hold.",
-    "Harder fights: more enemies with two or more players, tougher foes, health that only comes back between fights, and a cooldown on Breaker. Some enemies get knocked back instead of down, and bosses can't be knocked down over and over.",
-    "The Vanguard holds two-handed weapons in both hands. Masculine bodies are flat and feminine bodies are rounder (the separate chest option is gone), and faces have softer lines.",
-    "Rooftops sit properly on their houses, boats look like boats, the flamberge is taller and the ham bone sits in the meat.",
-    "Fixes: you can turn round mid-combo, the boss's long grab is now a thrown hook you can dodge, and enemies can hit you again after Breaker leaves you at 1 health.",
-    "Levels now go to 20, with gear for every new chapter."
-   ]
-  },
-  {
-   "id": "2026-11-21-controls-and-bags",
-   "date": "2026-11-21",
-   "title": "Mouse controls, co-op bags and cleaner sound",
-   "items": [
-    "Keyboard and mouse is the new way to play on a computer: WASD to walk, left click to attack, right click for Heavy, 1 and 2 for spells, Space to jump, hold Shift to block, Q to dash, E to grab and R for Breaker. The old keys-only layout is still in Settings.",
-    "The mouse pointer hides while you fight with keys or a controller and comes back as soon as you move the mouse.",
-    "Enemy and boss health bars and story lines now sit over the top of the street, so the fight never jumps in size when one appears.",
-    "In co-op, the bag has a tab for each hero, and you can give items to each other.",
-    "Your hero's numbers in the bag are shorter: point at one, or tap it, to see what it does.",
-    "The chapter map's places now line up with what you pick, on every window size.",
-    "A new chapter loads behind a cover, so you never see a flash of the last one.",
-    "New sounds: wolves and hounds sound like one animal, crates break with a light crack, spells sound like magic (no more bow twang for the Arcanist), and a won chapter ends on a low horn instead of a cartoon fanfare.",
-    "The account menu on the title screen no longer opens off the edge of the screen."
-   ]
-  },
-  {
-   "id": "2026-11-21-phone-creator",
-   "date": "2026-11-21",
-   "title": "Phone fix: making a hero",
-   "items": [
-    "On phones the Set off button now stays at the bottom of the hero creator, so you can always get past it. The rest of the screen scrolls as one page."
-   ]
-  },
-  {
-   "id": "2026-11-20-launch",
-   "date": "2026-11-20",
-   "title": "Wyrmroad sets off",
-   "items": [
-    "A side-scrolling brawl along an old road that runs over a sleeping stone wyrm: six chapters, from the village of Millbrook to the wyrm's crown.",
-    "Four heroes to make your own: the Vanguard with a great two-handed blade, the quick Duelist with two blades, the Arcanist with fire and frost, and the Warden with mace, shield and healing light.",
-    "Punchy combos, heavy blows, jumps, dashes, grabs and throws, blocks (a well-timed one staggers the attacker), two spells each and a Breaker for when you are surrounded.",
-    "A story told between chapters, with a few surprises along the way and a choice at the end.",
-    "New weapons and armour from every chapter, shown on your hero, and a Peddler who buys and sells.",
-    "Play alone, with a computer companion, with up to four people on one screen (two can share a keyboard), or online."
-   ]
-  }
- ]
+  "entries": [
+    {
+      "id": "2026-12-13-animation-fixes",
+      "date": "2026-12-13",
+      "title": "Smoother animations",
+      "items": [
+        "Walking looks more natural: the back foot now pushes off heel-first instead of swinging up flat."
+      ]
+    },
+    {
+      "id": "2026-12-12-lag-report",
+      "date": "2026-12-12",
+      "title": "Send a lag report",
+      "items": [
+        "☰ → Send a lag report: sends how smoothly the game ran over the last two minutes, with a graph of every frame, so slow or jerky play can be tracked down. Add a line about what you were doing if you like."
+      ]
+    },
+    {
+      "id": "2026-12-06-touch",
+      "date": "2026-12-06",
+      "title": "Steadier touch on phones",
+      "items": [
+        "On an iPhone, a long press no longer turns the screen blue or opens the copy menu, so your hero keeps moving while you hold the stick.",
+        "A quick double tap no longer zooms the page in, and if the page ever ends up zoomed it springs back on its own."
+      ]
+    },
+    {
+      "id": "2026-12-06-face-variety",
+      "date": "2026-12-06",
+      "title": "More faces: paint, marks, lips, eyes and age",
+      "items": [
+        "The hero creator's Face tab now takes up to three face marks at once, eight face paint and tattoo designs in eight colours, lip colour, eye paint (liner, winged liner, shadow) and age (fine lines, or older with grey at the temples).",
+        "With detailed models on, your hero shows them in the game, and so do your friends' heroes online."
+      ]
+    },
+    {
+      "id": "2026-12-06-beards-hair-extras",
+      "date": "2026-12-06",
+      "title": "Real beards and hair extras",
+      "items": [
+        "With detailed models on, beards have real body and follow the face, and there are eight new ones: short boxed, long full, forked, braided, chin strap, pointed goatee, handlebar moustache and side whiskers.",
+        "The hero creator's Hair tab has hair extras: a ribbon, hair beads, a flower, a headband or braid rings, in eight colours."
+      ]
+    },
+    {
+      "id": "2026-12-05-crisp-textures",
+      "date": "2026-12-05",
+      "title": "Crisp painted textures",
+      "items": [
+        "Painted clothes, armour, buildings and rocks now show their pixels as sharp little squares up close, like classic games, instead of a soft blur. Far away they still blend, so walls and stones don't sparkle as the camera moves.",
+        "Prefer the old soft look? Settings → Textures has Crisp and Smooth. It changes at once, and your pick carries over to the other games on this device."
+      ]
+    },
+    {
+      "id": "2026-12-03-two-blades-walk",
+      "date": "2026-12-03",
+      "title": "The Duelist's own knife and a new walk",
+      "items": [
+        "With detailed models on, the Duelist holds its own knife in the off hand instead of a copy of the main one, and both blades are aimed in two-blade attacks.",
+        "Detailed heroes walk with planted feet — heel, roll, toes — and the hips, shoulders and arms move with each step; at the usual brisk pace they jog instead of sliding."
+      ]
+    },
+    {
+      "id": "2026-12-03-smoother-swings",
+      "date": "2026-12-03",
+      "title": "Smoother swings and a steadier run",
+      "items": [
+        "With detailed models on, the Vanguard’s great sword swings come from over the left shoulder down past the right leg, the overhead cleave lifts in front first, and both hands stay on the grip through sweeps and spins.",
+        "Sword slashes wind up, step in and follow through, then settle back into the stance; spells are cast with the weapon hand.",
+        "Heroes run with longer, calmer strides, arms out from the body. A cape over a tabard no longer shows the back flap through it, and an open mask comes off."
+      ]
+    },
+    {
+      "id": "2026-12-03-helmet-cape-switches",
+      "date": "2026-12-03",
+      "title": "Show or hide your helmet and cape",
+      "items": [
+        "Settings has three new switches for your hero: Show helmet, Show cape and, while the helmet shows, Face cover open. They show on the detailed models.",
+        "Face cover open raises a visor or takes a mask off; closed great helms stay shut. Your hero keeps the choice, it changes at once in the middle of a chapter, and in online play the others see it too."
+      ]
+    },
+    {
+      "id": "2026-12-03-weapon-idles",
+      "date": "2026-12-03",
+      "title": "Standing ready with your weapon",
+      "items": [
+        "With detailed models on, heroes stand the way their weapon is held between fights: the Vanguard holds the great sword low across the body in both hands, and the Arcanist plants the staff upright at the side."
+      ]
+    },
+    {
+      "id": "2026-12-03-hero-moves",
+      "date": "2026-12-03",
+      "title": "New moves for detailed heroes",
+      "items": [
+        "With detailed models on, each hero now fights the way their weapon asks: the Vanguard swings a real great sword with both hands, the Duelist strikes with a blade in each hand, the Arcanist sweeps and casts with the staff, and the Warden chops with the mace and bashes with the shield.",
+        "Heroes carry the weapons from their gear more closely: great swords, great axes, war hammers, daggers, spears and staffs each look like what they are.",
+        "A new run when you dash, two different flinches when hit, and a proper fall and get-up when knocked down.",
+        "People in the story scenes cheer, kneel, pray, point and shake their heads with their own moves.",
+        "Capes swing and trail behind as you move."
+      ]
+    },
+    {
+      "id": "2026-12-03-saved-look",
+      "date": "2026-12-03",
+      "title": "Bring your saved look",
+      "items": [
+        "The new hero screen has a My saved look button when you have made a look in the dressing room or another game on this site: it brings back your body, face, hair, name and banner.",
+        "Your hero keeps their look in your save (and your account copy), banner included. With detailed models on, your banner shows on your shield and cape, also online.",
+        "Making a hero hands their face, hair and banner back as your saved look, so the next game can use it."
+      ]
+    },
+    {
+      "id": "2026-11-30-crowds",
+      "date": "2026-11-30",
+      "title": "Your ally keeps up, foes stop piling up",
+      "items": [
+        "The ally who fights beside you walks with you now, a little ahead and off to the side so it is never in your way, instead of standing still where the last fight ended.",
+        "Foes waiting for their turn spread out round you instead of standing on top of each other."
+      ]
+    },
+    {
+      "id": "2026-11-30-animal-walk",
+      "date": "2026-11-30",
+      "title": "Wolves and drakes move naturally",
+      "items": [
+        "Wolves and drakes walk and run naturally now: each foot lands in the right order and stays planted, the front legs no longer move together, and the back stays level instead of bending."
+      ]
+    },
+    {
+      "id": "2026-11-30-phone-memory",
+      "date": "2026-11-30",
+      "title": "Lighter on phones",
+      "items": [
+        "Phones use much less memory per character, so busy scenes with lots of people no longer risk closing the page."
+      ]
+    },
+    {
+      "id": "2026-11-30-smarter-arcanist",
+      "date": "2026-11-30",
+      "title": "A smarter Arcanist companion",
+      "items": [
+        "A computer-played Arcanist now keeps its distance: it fights from bolt range, Rift Steps away when a blade is coming or someone gets too close, and steps out of the way of incoming bolts.",
+        "It casts Frost Ring when it gets crowded and fights with Heavy and Fire Bolts instead of swinging its staff up close.",
+        "With an Arcanist companion, Captain Vessa's fight at Saltmere Docks is now winnable — it used to go down almost every time."
+      ]
+    },
+    {
+      "id": "2026-11-28-fairer-docks",
+      "date": "2026-11-28",
+      "title": "Fairer fights at Saltmere Docks",
+      "items": [
+        "After you get back up from a knock-down, you now have 2 seconds where hits only stagger you instead of flooring you again, so a pack can no longer keep you on the ground.",
+        "Lantern Hounds pounce less often (every 4 seconds instead of under 3), crouch a little longer before they leap so you can see it coming, and hit a little softer.",
+        "Captain Vessa is easier: less health, a slower sword swing you have more time to block, a slower shield rush, a smaller and slower arrow volley, and she calls for guards less often."
+      ]
+    },
+    {
+      "id": "2026-11-23-faces-hair",
+      "date": "2026-11-23",
+      "title": "Faces, hair and smoother moves",
+      "items": [
+        "High detail: the hero creator now shows your high-detail hero, and every choice changes it — 25 hairstyles in any colour, eye shapes and colours, brows, beards, face marks and skin tones.",
+        "High-detail heroes have real eyes that blink, and their hair is its own piece: long hair, ponytails and braids swing as you move, and hair tucks neatly under hats and helms.",
+        "Capes now move like cloth.",
+        "Fixed: knocked-down heroes no longer spin their arms in circles, and characters no longer flash into a stiff pose for a moment between moves.",
+        "Fixed: with a controller, the camera could stay stuck after a story scene so you walked off the screen. It now follows you as it should.",
+        "Better armour and weapons on high-detail heroes: staffs and big weapons are held upright, bows face the right way, helmets and hats no longer cover the eyes, maces are less oversized, and robes sit snugly at the waist."
+      ]
+    },
+    {
+      "id": "2026-11-23-high-detail-models",
+      "date": "2026-11-23",
+      "title": "High-detail heroes and monsters",
+      "items": [
+        "A new look for everyone on the road: hand-painted heroes and monsters. The first time you open the game it asks which you want, High detail or the original Legacy look, and you can switch any time in Settings.",
+        "In High detail, your hero wears the armour you find: plate, mail, leather and robes, helms, hoods, shields and weapons all show on the body.",
+        "New high-detail monsters: the Rook Gang, the Lantern Order, the Silver knights, kiln monks, root callers, drowned brutes, wolves, drakes, elementals, Aldric and Queen Isolde, with more on the way.",
+        "The floating green lantern flames are now Lantern Elementals, and the floating thorn creatures are Briar Elementals."
+      ]
+    },
+    {
+      "id": "2026-11-21-no-phone-zoom",
+      "date": "2026-11-21",
+      "title": "No more stuck zoom on phones",
+      "items": [
+        "Pinching the screen or tapping fast between the buttons no longer zooms the whole game in on an iPhone, so the controls stay where they belong."
+      ]
+    },
+    {
+      "id": "2026-11-21-acts-two-and-three",
+      "date": "2026-11-21",
+      "title": "Acts II and III: four roads, four endings",
+      "items": [
+        "The story goes on after the wyrm's crown. Whether you broke the chain or took the lantern sends you down a different Act II, with its own places, bosses and scenes.",
+        "Act II ends in a second choice, and Act III splits four ways. Each road has its own three chapters, its own final boss and its own ending. The wyrm, Ossmara, can be your friend, your weapon, or your last fight.",
+        "The map now shows the acts and the roads. Roads you have walked stay on it, roads you haven't are a dotted line of question marks, and stars mark the endings you have found.",
+        "Story scenes now put the characters in the street, moving and talking. A short scene plays before every Act II and III boss.",
+        "Giant bosses fight from the back of the street. Watch where their strikes land, then hit the part they leave on the road.",
+        "Every class has new moves on its dash and block. The Duelist can counter with a well-timed block, and the Arcanist can teleport. The Vanguard's War Shout is now Iron Gale, a spin you can hold.",
+        "Harder fights: more enemies with two or more players, tougher foes, health that only comes back between fights, and a cooldown on Breaker. Some enemies get knocked back instead of down, and bosses can't be knocked down over and over.",
+        "The Vanguard holds two-handed weapons in both hands. Masculine bodies are flat and feminine bodies are rounder (the separate chest option is gone), and faces have softer lines.",
+        "Rooftops sit properly on their houses, boats look like boats, the flamberge is taller and the ham bone sits in the meat.",
+        "Fixes: you can turn round mid-combo, the boss's long grab is now a thrown hook you can dodge, and enemies can hit you again after Breaker leaves you at 1 health.",
+        "Levels now go to 20, with gear for every new chapter."
+      ]
+    },
+    {
+      "id": "2026-11-21-controls-and-bags",
+      "date": "2026-11-21",
+      "title": "Mouse controls, co-op bags and cleaner sound",
+      "items": [
+        "Keyboard and mouse is the new way to play on a computer: WASD to walk, left click to attack, right click for Heavy, 1 and 2 for spells, Space to jump, hold Shift to block, Q to dash, E to grab and R for Breaker. The old keys-only layout is still in Settings.",
+        "The mouse pointer hides while you fight with keys or a controller and comes back as soon as you move the mouse.",
+        "Enemy and boss health bars and story lines now sit over the top of the street, so the fight never jumps in size when one appears.",
+        "In co-op, the bag has a tab for each hero, and you can give items to each other.",
+        "Your hero's numbers in the bag are shorter: point at one, or tap it, to see what it does.",
+        "The chapter map's places now line up with what you pick, on every window size.",
+        "A new chapter loads behind a cover, so you never see a flash of the last one.",
+        "New sounds: wolves and hounds sound like one animal, crates break with a light crack, spells sound like magic (no more bow twang for the Arcanist), and a won chapter ends on a low horn instead of a cartoon fanfare.",
+        "The account menu on the title screen no longer opens off the edge of the screen."
+      ]
+    },
+    {
+      "id": "2026-11-21-phone-creator",
+      "date": "2026-11-21",
+      "title": "Phone fix: making a hero",
+      "items": [
+        "On phones the Set off button now stays at the bottom of the hero creator, so you can always get past it. The rest of the screen scrolls as one page."
+      ]
+    },
+    {
+      "id": "2026-11-20-launch",
+      "date": "2026-11-20",
+      "title": "Wyrmroad sets off",
+      "items": [
+        "A side-scrolling brawl along an old road that runs over a sleeping stone wyrm: six chapters, from the village of Millbrook to the wyrm's crown.",
+        "Four heroes to make your own: the Vanguard with a great two-handed blade, the quick Duelist with two blades, the Arcanist with fire and frost, and the Warden with mace, shield and healing light.",
+        "Punchy combos, heavy blows, jumps, dashes, grabs and throws, blocks (a well-timed one staggers the attacker), two spells each and a Breaker for when you are surrounded.",
+        "A story told between chapters, with a few surprises along the way and a choice at the end.",
+        "New weapons and armour from every chapter, shown on your hero, and a Peddler who buys and sells.",
+        "Play alone, with a computer companion, with up to four people on one screen (two can share a keyboard), or online."
+      ]
+    }
+  ]
 }

@@ -586,6 +586,14 @@ Lessons (each one cost a round of pictures):
   shoulder when out of reach, and the hand lets go where it still can't reach.
 - **Spins must keep the whole turn**: a toned-down turn past 180° flips the other way (an 80° one-frame pop).
 - **Loops must meet themselves**: Chibi's guard starts from rest — the last 25 % blends into the first frame.
+- **Chibi's quarterstaff has two equal ends** (report 322): its clips plant whichever end is "down", which on Tabard
+  was the staff's head. `upright` turns the staff end for end about the forearm (cheap twist, the elbow keeps its line),
+  `plant` slides the hand down to rest the butt; a swing keeps its way round and `settle` eases its end into the idle.
+- **Chibi's kneel doesn't reach Tabard's floor** (report 323): its short legs leave the knee high and the back foot 27 cm
+  up. `kneel` lowers the hips by what the thigh can't reach and lays the shin down. Read the blend weight before
+  lowering the hips (read after, it fed on itself), give it a wide band and a speed limit (Chibi snaps the knee down in
+  one sample), take "behind" from the pelvis (from Chibi's ankle it flipped as the ankle passed under the knee), and blend
+  the foot the way round nearest the last frame — each of those was a 45–95° one-frame foot turn.
 - **Foot sliding at touchdown**: the swing path ended on the ball while the foot landed on the heel (1.3 cm skid in the
   last 1/100 s). The swing path now moves from ball (toe-off) to heel (landing), both at ground speed: 0.4–0.5 cm per step.
 

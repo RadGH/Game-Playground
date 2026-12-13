@@ -333,6 +333,74 @@ export async function addAnims(t, opts = {}) {
     }
     return err;
   }
+  // ---- kneeling (report 323): Chibi's legs are short and thick, so on Tabard a kneeling knee hovered and its shin
+  // pointed up with the foot in the air. A knee lower than KNEEL.from (scaled to the leg) is put on the ground, the shin
+  // back along it and the foot behind, toes down and the shoe's tip on the ground — blended in as the knee goes down —
+  // and no sole goes below the ground (getting up sank a foot 19 cm into it).
+  const legK = (S.len('thigh_r', 'calf_r') + S.len('calf_r', 'foot_r')) / 0.885;
+  // from / full: knee heights where the pass starts / is whole; kneeH: the knee joint's height on the ground; toeDown: the
+  // back foot's toes-down angle; tipH: the shoe tip's height; hips: pelvis heights where it may start / is whole (lying down
+  // — the start of getting up — is left alone)
+  const KNEEL = { from: 0.42, full: 0.17, kneeH: 0.045, toeDown: 58, tipH: 0.03, hips: [0.27, 0.36], rate: 4 };
+  const footRest = {};
+  for (const s of ['l', 'r']) {
+    const inv = R['foot_' + s].q.clone().invert(), ank = R['foot_' + s].p, ball = R['ball_' + s].p;
+    const tip = V(ball.x, 0, ball.z + 0.07);           // the shoe's tip (measured against the mesh: 5 cm left the toes 4 cm in the ground)
+    footRest[s] = { heel: V(ank.x, 0, ank.z - 0.045).sub(ank).applyQuaternion(inv), ball: V(ball.x, 0, ball.z).sub(ank).applyQuaternion(inv),
+      tip: tip.clone().sub(ank).applyQuaternion(inv), fwd: ball.clone().sub(ank).setY(0).normalize() };
+  }
+  const soleLow = (W, s, q = W['foot_' + s].q, p = W['foot_' + s].p) => Math.min(...['heel', 'ball', 'tip'].map(k => footRest[s][k].clone().applyQuaternion(q).add(p).y));
+  // (the lower knee only: the front knee of a kneel stays at standing height; a wide band, so the foot turns over ~0.4 s)
+  const kneelW = (W, s) => ss(W['calf_' + (s === 'l' ? 'r' : 'l')].p.y - W['calf_' + s].p.y, 0, 0.12 * legK) * (1 - ss(W['calf_' + s].p.y, KNEEL.full * legK, KNEEL.from * legK)) * ss(W.pelvis.p.y, KNEEL.hips[0] * legK, KNEEL.hips[1] * legK);
+  /** how far the hips must come down for a kneeling knee to reach the ground (Tabard's thigh is shorter than Chibi's kneel asks) */
+  const kneelDrop = (W, kws) => Math.max(0, ...['l', 'r'].map(s => kws[s] * (W['thigh_' + s].p.y - S.len('thigh_' + s, 'calf_' + s) * 0.97 - KNEEL.kneeH * legK)));
+  // kws: each leg's kneel weight, read from Chibi's pose before the hips are lowered (read after, it fed on itself)
+  const kneelPrev = {};
+  function kneelLegs(W, kws) {
+    const out = { kw: 0, lift: 0 };
+    for (const s of ['l', 'r']) {
+      const th = 'thigh_' + s, ca = 'calf_' + s, fo = 'foot_' + s;
+      const hip = W[th].p.clone(), knee = W[ca].p.clone(), ank = W[fo].p.clone(), L1 = S.len(th, ca), L2 = S.len(ca, fo);
+      const kw = kws[s];
+      let target = ank, pole = knee.clone().sub(hip.clone().add(ank).multiplyScalar(0.5)), footQ = W[fo].q.clone();
+      if (kw > 0) {
+        out.kw = Math.max(out.kw, kw);
+        // the body's forward on the ground (from the pelvis): the shin lies back along its opposite — taken from Chibi's ankle
+        // it flipped round as the ankle passed under the knee (an 86° one-frame turn of the foot)
+        const fb = V(0, 0, 1).applyQuaternion(W.pelvis.q.clone().multiply(R.pelvis.q.clone().invert())).setY(0);
+        if (fb.lengthSq() < 1e-6) fb.set(0, 0, 1); fb.normalize();
+        // the knee on the ground, keeping its heading from the hip (leaning forward when the knee is nearly under the hip)
+        const hd = V(knee.x - hip.x, 0, knee.z - hip.z).addScaledVector(fb, 0.06).normalize();
+        const K = V(0, Math.max(KNEEL.kneeH * legK, hip.y - L1 * 0.999), 0);
+        K.addScaledVector(hd, Math.sqrt(Math.max(0, L1 * L1 - (hip.y - K.y) ** 2))).add(V(hip.x, 0, hip.z));
+        // the foot behind the knee, toes down (the shoe's tip on the ground): its turn first, then where the ankle must be
+        const bd = fb.clone().negate();
+        const f1 = bd.clone().multiplyScalar(Math.cos(KNEEL.toeDown * DEG)).add(V(0, -Math.sin(KNEEL.toeDown * DEG), 0)).normalize();
+        const side = V().crossVectors(f1, V(0, 1, 0)).normalize(), u1 = V().crossVectors(side, f1).normalize();
+        const f0 = footRest[s].fwd.clone(), s0 = V().crossVectors(f0, V(0, 1, 0)).normalize(), u0 = V().crossVectors(s0, f0).normalize();
+        const turn = Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, u1, f1).multiply(new THREE.Matrix4().makeBasis(s0, u0, f0).invert()));
+        const kneelQ = turn.multiply(R[fo].q);
+        // ankle: L2 from the knee, behind it, at the height that puts the shoe's tip on the ground
+        const tipOff = footRest[s].tip.clone().applyQuaternion(kneelQ);
+        const ay = KNEEL.tipH - tipOff.y, dy = Math.min(L2 * 0.98, Math.abs(K.y - ay));
+        const A = K.clone().addScaledVector(bd, Math.sqrt(L2 * L2 - dy * dy)); A.y = ay;
+        target = ank.clone().lerp(A, kw);
+        pole.lerp(K.clone().sub(hip.clone().add(A).multiplyScalar(0.5)), kw);
+        // the way round that stays nearest the last frame's foot (Chibi's foot and the kneeling one are nearly opposite: the
+        // shortest way swapped sides mid-blend, a 46° one-frame turn)
+        const nq = kneelQ.clone().set(-kneelQ.x, -kneelQ.y, -kneelQ.z, -kneelQ.w);
+        const a1 = slerpFixed(footQ, kneelQ, kw), a2 = slerpFixed(footQ, nq, kw), pf = kneelPrev[s];
+        footQ = !pf || a1.angleTo(pf) <= a2.angleTo(pf) ? a1 : a2;
+        kneelPrev[s] = footQ.clone();
+      }
+      // no sole below the ground (only where the foot is not kneeling: a kneeling foot stands on its toes)
+      const low = soleLow(W, s, footQ, target) * (1 - kw);
+      if (low < 0) { target = target.clone(); target.y -= low; out.lift = Math.max(out.lift, -low); }
+      if (kw <= 0) delete kneelPrev[s];
+      if (kw > 0 || low < 0) { ik2(W, S, th, ca, fo, target, pole, hinge[th]); S.setBone(W, fo, footQ); }
+    }
+    return out;
+  }
   function solveLocals(tw, pelvisP) {
     const loc = {}, W = {};
     for (const n of S.order) {
@@ -551,7 +619,7 @@ export async function addAnims(t, opts = {}) {
     const dual = hands === 'dual';
     // (and out to its own side, clear of a thigh stepping forward)
     const dualDown = (d, side) => { if (!dual || !d) return d; const k = ss(-d.y / d.length(), 0.3, 0.9); return k > 0 ? d.clone().normalize().add(V((side === 'l' ? 0.45 : -0.45) * k, 0.3 * k, 0.8 * k)).normalize() : d; };
-    delete prevHand.r; delete prevHand.l; delete prevHand.offL;
+    delete prevHand.r; delete prevHand.l; delete prevHand.offL; for (const k of ['l', 'r', 'wl', 'wr']) delete kneelPrev[k];
     // where the off hand takes the handle: spec.gap metres from the main fist along the weapon (a great sword: just
     // below it, toward the pommel; a spear or staff: well up the shaft; a crossbow: under the front). Chibi's own off hand
     // only hovers beside the haft (its ball hands are 20-35 cm off it at Tabard's size), so it is not copied.
@@ -578,6 +646,14 @@ export async function addAnims(t, opts = {}) {
       shrug(tw, W); ({ W } = solveLocals(tw, pelvisP));
       const m = { u };
       m.legErr = plantFeet(W, feet);
+      if (spec.kneel) {
+        // (at most KNEEL.rate a second each way: Chibi's getting-up snaps the knee to the ground in one sample, and the foot
+        // turning over with it was a 95° one-frame turn)
+        const kws = {}; for (const s of ['l', 'r']) { const w = kneelW(W, s), p = kneelPrev['w' + s], st = KNEEL.rate * duration / N; kws[s] = p == null ? w : THREE.MathUtils.clamp(w, p - st, p + st); kneelPrev['w' + s] = kws[s]; }
+        const drop = kneelDrop(W, kws);
+        if (drop > 0.002) { pelvisP.y -= drop; ({ W } = solveLocals(tw, pelvisP)); shrug(tw, W); ({ W } = solveLocals(tw, pelvisP)); m.legErr = plantFeet(W, feet); }
+        const k = kneelLegs(W, kws); m.kneel = k.kw; m.lift = k.lift; m.drop = drop;
+      }
       // a weapon held low with both hands: the main fist comes in toward the middle and out in front of the belly
       // (Chibi's short arms hang it at the hip), so the off hand can reach the handle (test A's twohand; spears too)
       if (twoHanded) {
@@ -599,6 +675,21 @@ export async function addAnims(t, opts = {}) {
           // back through the palm (owner round G: "the right hand turns inside out and backwards")
           const fore = W.hand_r.p.clone().sub(W.lowerarm_r.p).normalize(), up = V(0, 1, 0).addScaledVector(fore, -fore.y);
           m.wristR = aimWeapon(W, 'r', { ...wr, rollCost: 0.2 }, fore.clone().add(V(0, 0.15, 0.1)).normalize(), up.lengthSq() > 1e-6 ? up : V(0, 0, 1), 45 * DEG, false);
+        } else if (spec.upright) {
+          // a staff turned end for end (report 322): its head goes where Chibi's "down" end is not. The turn is taken about
+          // the forearm (cheap twist), so the elbow keeps Chibi's line instead of swinging round
+          const wU = { ...wr, twistCost: 0.25 }, dir = grip.r.down.clone().negate(), edge = edgeOf(grip.r, hold.edgeR);
+          m.wristR = aimWeapon(W, 'r', wU, dir, edge);
+          // plant: the hand slides down (or up) until the butt rests on the ground, the elbow pointing out and back
+          if (spec.plant) for (let pass = 0; pass < 2; pass++) {
+            const H = holderWorld(W, 'r', wr), butt = H.p.clone().addScaledVector(wr.long.clone().applyQuaternion(H.q), wr.butt * H.s);
+            const dy = THREE.MathUtils.clamp(0.015 - butt.y, -0.9, 0.3);
+            if (Math.abs(dy) < 0.004) break;
+            const hq = W.hand_r.q.clone(), pole = W.lowerarm_r.p.clone().sub(W.upperarm_r.p).normalize().add(V(-0.6, -0.2, -0.5));
+            m.plant = ik2(W, S, 'upperarm_r', 'lowerarm_r', 'hand_r', W.hand_r.p.clone().add(V(0, dy, 0)), pole, hinge.upperarm_r);
+            S.setBone(W, 'hand_r', hq);
+            m.wristR = aimWeapon(W, 'r', wU, dir, edge, 55 * DEG, false);
+          }
         } else m.wristR = hold.right === 'crossbow' ? aimWeapon(W, 'r', wr, grip.r.z, grip.r.x) : aimWeapon(W, 'r', wr, dualDown(grip.r.down, 'r'), edgeOf(grip.r, hold.edgeR));
         // dual: the fist (and the hilt in it: weaponPts leaves out the 13 cm round the grip) kept 7 cm off the trunk — Chibi
         // rests its off hand on the hip, which pressed the off-hand blade's hilt into it
@@ -666,8 +757,22 @@ export async function addAnims(t, opts = {}) {
       for (let i = from; i < n; i++) {
         const k = ss(i, from, n - 1);
         for (const b of S.order) { const L = poses[i].loc[b], F = poses[0].loc[b]; L.q = L.q.clone().slerp(F.q, k); if (b === 'pelvis') L.p = L.p.clone().lerp(F.p, k); }
+        // a kneel loop rises back to its first (standing) frame here, joint by joint: that pushed the feet up to 19 cm into
+        // the ground (report 323) — each sole is lifted back onto it
+        if (spec.kneel) {
+          const W = S.fk(poses[i].loc); let moved = false;
+          for (const s of ['l', 'r']) {
+            const low = soleLow(W, s); if (low >= -0.002) continue;
+            const fo = 'foot_' + s, fq = W[fo].q.clone(), hip = W['thigh_' + s].p, ank = W[fo].p;
+            ik2(W, S, 'thigh_' + s, 'calf_' + s, fo, ank.clone().add(V(0, -low, 0)), W['calf_' + s].p.clone().sub(hip.clone().add(ank).multiplyScalar(0.5)), hinge['thigh_' + s]);
+            S.setBone(W, fo, fq); moved = true;
+          }
+          if (moved) { const pp = poses[i].loc.pelvis.p.clone(), loc = fillLoc(relocal(W)); loc.pelvis.p = pp; poses[i].loc = loc; }
+        }
       }
     }
+    // settle (report 322, the staff swing): the end eases into the idle the hands call for, blended in the body's frame
+    if (once && spec.settle) easeToIdle(poses, duration, spec.settle, 0, settleTarget(), true);
     const clip = toClip(name, poses, duration);
     clip.userData.once = once;
     return clip;

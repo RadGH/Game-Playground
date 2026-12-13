@@ -21,8 +21,11 @@ async function open(viewport, mock = null, query = '') {
   const page = await browser.newPage({ viewport, deviceScaleFactor: viewport.width < 500 ? 2 : 1, isMobile: viewport.width < 500, hasTouch: viewport.width < 500 });
   page.on('pageerror', e => errors.push('pageerror ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console ' + m.text()); });
-  // the account server (games.radgh.com on the live site) is not on this PC: answer signed out unless a test mocks more
-  await page.route('http://localhost:8600/api/**', mock || (r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: null }) })));
+  // the account server: LAN pages post to the LIVE API (games.radgh.com) since 86a88773a. Catch every API call here so a
+  // test never lands in the real report inbox (#325 did, 2026-12-13); answer signed out unless a test mocks more.
+  const api = mock || (r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: null }) }));
+  await page.route('http://localhost:8600/api/**', api);
+  await page.route('https://games.radgh.com/api/**', api);
   await page.goto(URL0 + query);
   await page.waitForFunction(() => window.__guest?.ready, null, { timeout: 180000 });
   return page;

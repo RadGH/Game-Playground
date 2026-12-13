@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-13-animation-fixes",
+      "date": "2026-12-13",
+      "title": "Smoother animations",
+      "items": [
+        "Walking looks more natural: the back foot now pushes off heel-first instead of swinging up flat.",
+        "Kneeling keeps both feet on the ground, and townsfolk carrying sacks no longer have their arm through their chest."
+      ]
+    },
+    {
       "id": "2026-12-12-lag-report",
       "date": "2026-12-12",
       "title": "Send a lag report",

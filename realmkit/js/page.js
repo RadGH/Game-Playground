@@ -712,7 +712,7 @@ function openMenu() {
       body.innerHTML = `<div class="rk-menu-list">
         <button type="button" class="uk-btn uk-primary" data-report>Report a bug / suggestion</button>
         <button type="button" class="uk-btn" data-lag>Send a lag report</button>
-        <a class="uk-btn" href="../">Back to the Playground</a></div>`;
+        <a class="uk-btn" href="https://games.radgh.com/tools/">Back to tools</a></div>`;
       body.querySelector('[data-report]').onclick = () => { windows.back(); report(); };
       body.querySelector('[data-lag]').onclick = () => { windows.back(); lagReport(); };
     },

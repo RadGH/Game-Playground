@@ -173,7 +173,7 @@ function openMenu() {
       body.innerHTML = `<div class="dk-menu-list">
         <button type="button" class="uk-btn uk-primary" data-m="report">Report a bug / suggestion</button>
         <button type="button" class="uk-btn" data-m="lag">Send a lag report</button>
-        <a class="uk-btn" href="../">Back to the Playground</a></div>`;
+        <a class="uk-btn" href="https://games.radgh.com/tools/">Back to tools</a></div>`;
       body.querySelector('[data-m="report"]').onclick = () => { windows.back(); openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug / suggestion', withShot: 'A picture of your screen, the vehicle and where you are go with it.' } }); };
       body.querySelector('[data-m="lag"]').onclick = () => { windows.back(); lagReport(); };
     },

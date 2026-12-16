@@ -1270,6 +1270,7 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); softer grass on the review page.
 - 2026-11-26 — round 1: the house builder moved out of Oathwild into the kit; Codex-painted atlas, one material.
 - 2026-11-28 — round 2: public entry point, two styles, four cultures, hipped roofs, gablets, bridges on the atlas.
 - 2026-11-29 — round 3: the landmarks became Oathwild's real town buildings (inn, smithy, tower, chapel, stable, water

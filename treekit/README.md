@@ -647,6 +647,7 @@ was the best base, so it moved here and grew:
 
 ## History
 
+- **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); the 1.8 m person is a Tabard traveller (baked still, instanced: one draw per material however many stand).
 - **2026-12-10** — V2 felling (Realm Kit / Drive Kit helper): `js/edits.js`, `js/fell.js`, `js/fall-fx.js`,
   `data/wood.json`, the `felled` state, the Felling view; 8 + 1 tests; Realm Kit and Drive Kit wired.
 - **2026-12-10** — T1 (Realm Kit helper): the colour pass (no black, lifted, hued darks), colour padded into leaf edges,

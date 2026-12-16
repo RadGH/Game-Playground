@@ -1,0 +1,987 @@
+{
+ "housekit": {
+  "desktop": {
+   "ms": 10779,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 13,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10425,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 13,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "treekit": {
+  "desktop": {
+   "ms": 10882,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 6,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10780,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 6,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "biomekit": {
+  "desktop": {
+   "ms": 9849,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 4,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10372,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 4,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "drivekit": {
+  "desktop": {
+   "ms": 10677,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 56
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 5,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10499,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 114
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 5,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "faunakit": {
+  "desktop": {
+   "ms": 9781,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10301,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "crowdkit": {
+  "desktop": {
+   "ms": 9870,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10326,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "iconkit": {
+  "desktop": {
+   "ms": 9633,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 107
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 9,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": false,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10150,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "spellkit": {
+  "desktop": {
+   "ms": 9781,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10210,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "sfx": {
+  "desktop": {
+   "ms": 9630,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 120
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 16,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 194,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": false,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10129,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 194,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "worldbuild": {
+  "desktop": {
+   "ms": 9623,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 76
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 16,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10027,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "namegen": {
+  "desktop": {
+   "ms": 9640,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 76
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 16,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 12,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": false,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10074,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 12,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "tune-demo": {
+  "desktop": {
+   "ms": 9975,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 54
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10029,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 54
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ }
+}

@@ -1,0 +1,2236 @@
+{
+ "tabard": {
+  "desktop": {
+   "ms": 17186,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "pad": {
+     "focus": "Show capeNo cape worn",
+     "tab": [
+      "Dressing room",
+      "Armour sets"
+     ],
+     "menu": true,
+     "menuFocus": true,
+     "closed": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/avatar-3d/tabard/?tab=dress",
+     "url": "http://localhost:8401/avatar-3d/tabard/?tab=dress"
+    },
+    "picture": {
+     "name": "tabard-dressing-room-2026-12-15.png",
+     "bytes": 291216
+    },
+    "news": {
+     "entries": 7,
+     "fresh": 7
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "tabard",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10260,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "housekit": {
+  "desktop": {
+   "ms": 16113,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 107
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 9,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 13,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "pad": {
+     "focus": "Butcher",
+     "tab": [
+      "One house",
+      "Gallery"
+     ],
+     "menu": true,
+     "menuFocus": true,
+     "closed": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/housekit/?mode=one",
+     "url": "http://localhost:8401/housekit/?mode=one"
+    },
+    "picture": {
+     "name": "housekit-one-house-2026-12-15.png",
+     "bytes": 1516573
+    },
+    "news": {
+     "entries": 8,
+     "fresh": 8
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "housekit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10411,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 13,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "treekit": {
+  "desktop": {
+   "ms": 15529,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 6,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/treekit/?live=0&mode=one&tree=oak",
+     "url": "http://localhost:8401/treekit/?live=0&mode=one&tree=oak"
+    },
+    "picture": {
+     "name": "treekit-one-tree-2026-12-15.png",
+     "bytes": 1030011
+    },
+    "news": {
+     "entries": 8,
+     "fresh": 8
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "treekit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 11462,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 6,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "biomekit": {
+  "desktop": {
+   "ms": 13429,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 4,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/biomekit/?mode=biome&biome=temperate_deciduous",
+     "url": "http://localhost:8401/biomekit/?mode=biome&biome=temperate_deciduous"
+    },
+    "picture": {
+     "name": "biomekit-biomes-2026-12-15.png",
+     "bytes": 1488645
+    },
+    "news": {
+     "entries": 8,
+     "fresh": 8
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "biomekit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10379,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 4,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "biome-styles": {
+  "desktop": {
+   "ms": 13075,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 61
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/biome-styles/?style=cel&biome=temperate_deciduous&view=walk",
+     "url": "http://localhost:8401/biome-styles/?style=cel&biome=temperate_deciduous&view=walk"
+    },
+    "picture": {
+     "name": "biome-styles-2026-12-15.png",
+     "bytes": 1756330
+    },
+    "news": {
+     "entries": 7,
+     "fresh": 7
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "biome-styles",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10360,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "waterkit": {
+  "desktop": {
+   "ms": 13324,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 61
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/waterkit/",
+     "url": "http://localhost:8401/waterkit/"
+    },
+    "picture": {
+     "name": "waterkit-2026-12-15.png",
+     "bytes": 1042265
+    },
+    "news": {
+     "entries": 6,
+     "fresh": 6
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "waterkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10248,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "dungeonkit": {
+  "desktop": {
+   "ms": 13272,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 61
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "pad": {
+     "focus": "Whole floor",
+     "menu": true,
+     "menuFocus": true,
+     "closed": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/dungeonkit/?site=sunken-keep&seed=42",
+     "url": "http://localhost:8401/dungeonkit/?site=sunken-keep&seed=42"
+    },
+    "picture": {
+     "name": "dungeonkit-2026-12-15.png",
+     "bytes": 1069998
+    },
+    "news": {
+     "entries": 7,
+     "fresh": 7
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "dungeonkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10411,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "planetkit": {
+  "desktop": {
+   "ms": 39350,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 54
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/planetkit/",
+     "url": "http://localhost:8401/planetkit/"
+    },
+    "picture": {
+     "name": "planetkit-2026-12-15.png",
+     "bytes": 1825354
+    },
+    "news": {
+     "entries": 7,
+     "fresh": 7
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "planetkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 36476,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 54
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "realmkit": {
+  "desktop": {
+   "ms": 43493,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 54
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 4,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/realmkit/?seed=1&at=22684%2C24853&alt=1108&yaw=-0.26&pitch=-0.12",
+     "url": "http://localhost:8401/realmkit/?seed=1&at=22684%2C24853&alt=1108&yaw=-0.26&pitch=-0.12"
+    },
+    "picture": {
+     "name": "realmkit-god-view-2026-12-15.png",
+     "bytes": 1292653
+    },
+    "news": {
+     "entries": 7,
+     "fresh": 7
+    }
+   }
+  },
+  "phone": {
+   "ms": 41405,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 114
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 4,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "drivekit": {
+  "desktop": {
+   "ms": 12329,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 56
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 5,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/drivekit/?v=jeep&at=start",
+     "url": "http://localhost:8401/drivekit/?v=jeep&at=start"
+    },
+    "picture": {
+     "name": "drivekit-jeep-2026-12-15.png",
+     "bytes": 2331957
+    },
+    "news": {
+     "entries": 8,
+     "fresh": 8
+    }
+   }
+  },
+  "phone": {
+   "ms": 10460,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 114
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 5,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "faunakit": {
+  "desktop": {
+   "ms": 13252,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/faunakit/?view=birds&mode=lineup",
+     "url": "http://localhost:8401/faunakit/?view=birds&mode=lineup"
+    },
+    "picture": {
+     "name": "faunakit-birds-2026-12-15.png",
+     "bytes": 798809
+    },
+    "news": {
+     "entries": 8,
+     "fresh": 8
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "faunakit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10399,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "crowdkit": {
+  "desktop": {
+   "ms": 13542,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/crowdkit/?demo=herd",
+     "url": "http://localhost:8401/crowdkit/?demo=herd"
+    },
+    "picture": {
+     "name": "crowdkit-in-3d-2026-12-15.png",
+     "bytes": 1294936
+    },
+    "news": {
+     "entries": 6,
+     "fresh": 6
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "crowdkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10332,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "schedulekit": {
+  "desktop": {
+   "ms": 14544,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/schedulekit/?place=farming-village&seed=3&n=100&hour=8.34&speed=10&wx=clear&season=spring",
+     "url": "http://localhost:8401/schedulekit/?place=farming-village&seed=3&n=100&hour=8.34&speed=10&wx=clear&season=spring"
+    },
+    "picture": {
+     "name": "schedulekit-town-in-3d-2026-12-15.png",
+     "bytes": 1930948
+    },
+    "news": {
+     "entries": 5,
+     "fresh": 5
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "schedulekit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10459,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "uikit": {
+  "desktop": {
+   "ms": 11674,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 61
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/uikit/?look=dusk",
+     "url": "http://localhost:8401/uikit/?look=dusk"
+    },
+    "news": {
+     "entries": 5,
+     "fresh": 5
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "uikit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10034,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "netkit": {
+  "desktop": {
+   "ms": 12167,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 3,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/netkit/?seed=7&size=1024&towns=4&rivers=2",
+     "url": "http://localhost:8401/netkit/?seed=7&size=1024&towns=4&rivers=2"
+    },
+    "picture": {
+     "name": "netkit-map-2026-12-15.png",
+     "bytes": 852351
+    },
+    "news": {
+     "entries": 4,
+     "fresh": 4
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "netkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10338,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 3,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "vehiclekit": {
+  "desktop": {
+   "ms": 13293,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/vehiclekit/",
+     "url": "http://localhost:8401/vehiclekit/"
+    },
+    "picture": {
+     "name": "vehiclekit-one-vehicle-2026-12-16.png",
+     "bytes": 1205845
+    },
+    "news": {
+     "entries": 5,
+     "fresh": 5
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "vehiclekit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10249,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "iconkit": {
+  "desktop": {
+   "ms": 11913,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 107
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 9,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 10,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": false,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/iconkit/#abilities",
+     "url": "http://localhost:8401/iconkit/#abilities"
+    },
+    "news": {
+     "entries": 6,
+     "fresh": 6
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "iconkit",
+     "shot": false
+    }
+   }
+  },
+  "phone": {
+   "ms": 10234,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 10,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "spellkit": {
+  "desktop": {
+   "ms": 13428,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/avatar-3d/spellkit/?spell=fire_bolt",
+     "url": "http://localhost:8401/avatar-3d/spellkit/?spell=fire_bolt"
+    },
+    "picture": {
+     "name": "spellkit-spell-lab-2026-12-16.png",
+     "bytes": 1199421
+    },
+    "news": {
+     "entries": 8,
+     "fresh": 8
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "spellkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10262,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "sfx": {
+  "desktop": {
+   "ms": 11776,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 120
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 16,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": false,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/sfx/",
+     "url": "http://localhost:8401/sfx/"
+    },
+    "news": {
+     "entries": 7,
+     "fresh": 7
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "sfx",
+     "shot": false
+    }
+   }
+  },
+  "phone": {
+   "ms": 10232,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "worldbuild": {
+  "desktop": {
+   "ms": 12127,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 76
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 16,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/worldbuild/",
+     "url": "http://localhost:8401/worldbuild/"
+    },
+    "picture": {
+     "name": "worldbuild-2026-12-16.png",
+     "bytes": 1766250
+    },
+    "news": {
+     "entries": 5,
+     "fresh": 5
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "worldbuild",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10107,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "namegen": {
+  "desktop": {
+   "ms": 11822,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 76
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 16,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": false,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/namegen/?race=elf&kind=person.full&map=1",
+     "url": "http://localhost:8401/namegen/?race=elf&kind=person.full&map=1"
+    },
+    "news": {
+     "entries": 4,
+     "fresh": 4
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "namegen",
+     "shot": false
+    }
+   }
+  },
+  "phone": {
+   "ms": 10234,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "tune-demo": {
+  "desktop": {
+   "ms": 12946,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 54
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/shared/tune-demo.html",
+     "url": "http://localhost:8401/shared/tune-demo.html"
+    },
+    "picture": {
+     "name": "tune-demo-2026-12-16.png",
+     "bytes": 913808
+    },
+    "news": {
+     "entries": 4,
+     "fresh": 4
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "tune-demo",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10069,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 54
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ }
+}

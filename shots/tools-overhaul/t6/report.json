@@ -1,0 +1,142 @@
+[
+ {
+  "name": "vehicle-rowboat-front",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-rowboat-front",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-rowboat-back",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-rowboat-back",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-rowboat-top",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-rowboat-top",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-canoe-front",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-canoe-front",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-canoe-back",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-canoe-back",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-canoe-top",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-canoe-top",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-raft-front",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-raft-front",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-raft-back",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-raft-back",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-raft-top",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-raft-top",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-sled-front",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-sled-front",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-sled-back",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-sled-back",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-sled-top",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-sled-top",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-rowboat-rowing",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-rowboat-rowing",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "vehicle-lineup",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "vehicle-lineup",
+  "dev": "phone",
+  "errors": []
+ }
+]

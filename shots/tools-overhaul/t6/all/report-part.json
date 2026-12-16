@@ -1,0 +1,205 @@
+{
+ "drivekit": {
+  "desktop": {
+   "ms": 12404,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 56
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 8,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/drivekit/?v=jeep&at=start",
+     "url": "http://localhost:8401/drivekit/?v=jeep&at=start"
+    },
+    "picture": {
+     "name": "drivekit-jeep-2026-12-16.png",
+     "bytes": 2332177
+    },
+    "news": {
+     "entries": 9,
+     "fresh": 9
+    }
+   }
+  },
+  "phone": {
+   "ms": 10510,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 114
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 8,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "vehiclekit": {
+  "desktop": {
+   "ms": 13457,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/vehiclekit/",
+     "url": "http://localhost:8401/vehiclekit/"
+    },
+    "picture": {
+     "name": "vehiclekit-one-vehicle-2026-12-16.png",
+     "bytes": 1230296
+    },
+    "news": {
+     "entries": 6,
+     "fresh": 6
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "vehiclekit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10262,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ }
+}

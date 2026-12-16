@@ -95,7 +95,7 @@ function surface(kind, at, spec) {
   const L = spec.bounds.max[2] - spec.bounds.min[2], W = spec.bounds.max[0] - spec.bounds.min[0];
   const r = Math.max(L, W) * 0.62 + 0.6;
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), kind === 'boat' ? WATER : SNOW);
-  m.rotation.x = -Math.PI / 2; m.position.set(at.x, kind === 'boat' ? 0.03 : 0.012, at.z);   // just over the keel: at the real waterline it would cover the inside of an open boat m.receiveShadow = true; m.name = kind + ' surface';
+  m.rotation.x = -Math.PI / 2; m.position.set(at.x, kind === 'boat' ? 0.008 : 0.004, at.z);   // just over the keel: at the real waterline it would cover the inside of an open boat m.receiveShadow = true; m.name = kind + ' surface';
   shown.add(m);
 }
 function rebuild() {

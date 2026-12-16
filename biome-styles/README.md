@@ -253,3 +253,5 @@ done):
   with a model are drawn (the 14 "needs a paid model" kinds are not — no stand-ins, rule 77). The animals are planned for
   day, so Moonlit ink shows the day crowd, not bats and owls. Touch was checked only in a phone-sized Playwright window,
   not on a real iPhone.
+
+- **Tools overhaul T2 (2026-12-15)** — What's new moved from the page's own button into the shared tool header (same `data/changelog.json`, same seen marker); Share, Picture, Report a bug (slug `tools`); controller menus wait while the ranger walks.

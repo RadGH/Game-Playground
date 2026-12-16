@@ -1,0 +1,59 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-08-world",
+   "date": "2026-12-08",
+   "title": "A generated world",
+   "items": [
+    "The planet is laid out with landforms, landmarks and roads that follow the land.",
+    "Every lake, river and sea wears the shared water, and far trees keep their size and colour into the distance."
+   ]
+  },
+  {
+   "id": "2026-12-05-together",
+   "date": "2026-12-05",
+   "title": "Play together, and a better sky",
+   "items": [
+    "Open a room and share its code, link or QR code so others can join.",
+    "Softer painted clouds, sunsets and night colours, town lights, and sea foam with glints."
+   ]
+  },
+  {
+   "id": "2026-12-04-on-foot",
+   "date": "2026-12-04",
+   "title": "Step out on foot",
+   "items": [
+    "Land and step out as a traveller: walk the ground, cross bridges, wade and swim."
+   ]
+  },
+  {
+   "id": "2026-12-04-skyship",
+   "date": "2026-12-04",
+   "title": "A planet and its moon",
+   "items": [
+    "A 600 km planet and its moon that you can see from standing height all the way to orbit.",
+    "A painted skyship flies from the launch pad into orbit and lands on the moon."
+   ]
+  }
+ ]
+}

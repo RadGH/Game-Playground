@@ -18,7 +18,7 @@
     // the shared header first, so the loading card always has its back button; page.js adds its ☰ rows
     import { toolHeader } from '../shared/tool-header.js';
     toolHeader({
-      id: 'drivekit', title: 'Drive Kit', subId: 'sub', sub: 'loading Jolt…', mode: 'overlay', accent: '#e2b35a',
+      id: 'drivekit', news: 'data/changelog.json', report: false, title: 'Drive Kit', subId: 'sub', sub: 'loading Jolt…', mode: 'overlay', accent: '#e2b35a',
       tabs: '.dk-pick', tools: ['.dk-place', '#riders', '#fleet', '#tune'], hint: '#hint', hintStays: true,
       help: {
         about: 'Vehicles on real physics: suspension, tyre grip, engine, gearbox and differentials, with up to four riders. Pick a vehicle, walk up to it and get in.',

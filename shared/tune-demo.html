@@ -13,7 +13,7 @@
 <script type="module">
 import { toolHeader } from './tool-header.js';
 toolHeader({
-  id: 'tune-demo', title: 'Tuning panel', mode: 'overlay', hint: '#hint',
+  id: 'tune-demo', news: { url: 'data/changelog-tune-demo.json', key: 'tune-demo' }, padPage: true, title: 'Tuning panel', mode: 'overlay', hint: '#hint',
   sub: "The shared tuning panel: live sliders for a game's numbers",
   help: {
     about: "Every new game reads its feel numbers (speeds, sizes, gravity) from one tuning file. The panel turns them into live sliders, so a number can be tried while playing; Save copies the new values for the game's tuning file. Here the sliders drive a bouncing ball.",

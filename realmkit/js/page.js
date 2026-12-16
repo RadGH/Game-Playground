@@ -727,6 +727,13 @@ function lagReport() {
   openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: () => ({ quality, fpsCap }), extra: () => ({ state: lagView() }) });
 }
 // ☰ is the shared tool header's menu (shared/tool-header.js): its rows open this page's UI Kit windows
+// Share (the tool header) puts the view in the address: the realm, where the camera is, which way it looks, the view
+currentHeader()?.setState(() => {
+  const c = camera.position, g = Math.max(0, realm.heightAt(c.x, c.z, 16));
+  return { seed: realm.seed ?? seed, at: `${Math.round(c.x)},${Math.round(c.z)}`, alt: Math.max(20, Math.round(c.y - g)), yaw: ctl.fly.yaw.toFixed(2), pitch: ctl.fly.pitch.toFixed(2), view: ctl.mode === 'walk' || ctl.mode === 'top' ? ctl.mode : null };
+});
+// Picture (the tool header): draw one frame and read it straight away (the canvas keeps no picture between frames)
+currentHeader()?.setShot(() => { renderer.render(scene, camera); return canvas.toDataURL('image/png'); });
 currentHeader()?.addMenu(
   { label: 'Report a bug / suggestion', primary: true, run: () => report() },
   { label: 'Send a lag report', run: () => lagReport() },

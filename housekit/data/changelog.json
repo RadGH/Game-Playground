@@ -1,0 +1,60 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-12-frontier",
+   "date": "2026-12-12",
+   "title": "Frontier towns",
+   "items": [
+    "A near-future frontier style: concrete and prefab buildings for towns that grow over time.",
+    "A frontier camp in three sizes, from a first outpost to a settled camp."
+   ]
+  },
+  {
+   "id": "2026-12-11-bridges-roofs",
+   "date": "2026-12-11",
+   "title": "Taller covered bridges, no grass roofs in town",
+   "items": [
+    "Covered bridges stand taller, with taller windows and a steeper roof.",
+    "Town buildings no longer get grass roofs."
+   ]
+  },
+  {
+   "id": "2026-12-08-bridges",
+   "date": "2026-12-08",
+   "title": "Five new bridge kinds",
+   "items": [
+    "New bridges: flat timber, flat stone, multi-arch, long timber and a wide road bridge.",
+    "An All bridges tab shows every kind side by side at the span, road width and detail you choose, with roads on both banks."
+   ]
+  },
+  {
+   "id": "2026-12-01-settlements",
+   "date": "2026-12-01",
+   "title": "Settlement presets",
+   "items": [
+    "Market town, frontier outpost, farming village and farmstead, each with marked spots for stalls, workyards, stables and patrols.",
+    "A Settlements tab shows each one and where its people work."
+   ]
+  }
+ ]
+}

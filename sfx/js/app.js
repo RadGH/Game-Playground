@@ -2,11 +2,14 @@
 // the A/B compare and the loudness table. Tests drive it through window.sfxDemo.
 import { Sfx, METHODS, METHOD_ORDER } from './sfx.js';
 import { el, downloadJSON, toast } from '../../shared/ui.js';
+import { currentHeader } from '../../shared/tool-header.js';
 
 const $ = id => document.getElementById(id);
 const status = $('status');
 
-let sfx = await Sfx.create({ method: 'hybrid', volume: 0.8 });
+const urlMethod = new URLSearchParams(location.search).get('method');   // a shared link (the tool header's Share) opens on its method
+let sfx = await Sfx.create({ method: METHOD_ORDER.includes(urlMethod) ? urlMethod : 'hybrid', volume: 0.8 });
+currentHeader()?.setState(() => ({ method: sfx.method() === 'hybrid' ? null : sfx.method() }));
 let playAllStop = false;
 
 // ---- method dropdown -------------------------------------------------------------------------

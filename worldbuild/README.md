@@ -243,3 +243,5 @@ Towns are planned by Oathwild's planner on the **House Kit** (`housekit/data/sty
 Reuses: World Forge's noise (`worldgen/js/noise.js`); Oathwild's terrain (pinned piece, lines, reach flood), town
 planner, scatter + storybook trees + tufts, town and bridge drawing, ground pictures, edit layer; the high-detail kit's
 surfaces and rocks.
+
+- **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share, Picture, What's new (`data/changelog.json`), Report a bug (slug `tools`), controller menus (they wait while the fly view is open).

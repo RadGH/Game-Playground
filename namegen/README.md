@@ -54,3 +54,5 @@ Name Forge: per-race languages (phonology + concept dictionary, 12 races, 268 ta
 **Status / key files:** done 2026-09-10
 
 **Status / key files:** `namegen/README.md`, `js/namegen.js`, `data/{languages,concepts,patterns}.json`
+
+- **Tools overhaul T2 (2026-12-15)** — a shared link (the tool header's Share) opens on its race, kind of name, gender and seed (`?race=&kind=&gender=&seed=`); What's new (`data/changelog.json`), Report a bug (slug `tools`), controller menus.

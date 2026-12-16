@@ -1,0 +1,48 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-04-abilities",
+   "date": "2026-12-04",
+   "title": "215 painted ability icons",
+   "items": [
+    "The ability library is 215 hand-painted pictures, one per ability, with no frames or plates around them."
+   ]
+  },
+  {
+   "id": "2026-12-01-coverage",
+   "date": "2026-12-01",
+   "title": "Coverage tab",
+   "items": [
+    "See which of a game's icons have their own art, which use old or generic pictures, which are missing, and which pictures repeat on the hotbar."
+   ]
+  },
+  {
+   "id": "2026-11-28-legacy",
+   "date": "2026-11-28",
+   "title": "The old icon sets brought in",
+   "items": [
+    "The older spell and button icons from earlier games are now part of the kit."
+   ]
+  }
+ ]
+}

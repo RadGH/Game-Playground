@@ -584,7 +584,7 @@ Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1
 | `data/props.json` `wpn_*`, `tests/qa-weapons-shots.mjs` | the weapons round (WORKFLOW §2j): 53 weapons / held items (`chibi` = the Chibi 2.6 part recreated); in-hand sheets → `shots/weapons-round/` |
 | `tests/qa-chibi-thumbs.mjs`, `tools/blender/tb_chibi_sheet.py` | Chibi 2.6 originals from the Armory (piece alone) and the before / after sheets → `shots/chibi-weapons/` |
 | `js/heraldry.js`, `data/factions.json` | the game API (`equipBanner`, `resolveBanner`, `factionSoldier`, `loadFactions`); six example factions + the armour sets their soldiers wear |
-| `js/banner-page.js`, `js/pad-nav.js` | the Banner and Factions tabs; controller navigation for the side panel (D-pad / stick, A, LB / RB tabs) |
+| `js/banner-page.js` | the Banner and Factions tabs (controller navigation: the shared tool header, `shared/tool-header.js` — D-pad / stick, A, sliders take left / right, LB / RB tabs) |
 | `tests/banner.test.js`, `tests/banner.spec.js`, `tests/qa-banner-shots.mjs` | format / code / generator / factions / areas / preset v2; the editor + factions on desktop and phone; the review sheets → `shots/banners/` |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
 
@@ -1639,3 +1639,5 @@ Frame time hardly moves on this PC (texture memory, not drawing, was the problem
 (`?tab=crowd&n=48&outfits=repeat&share=1`, then `share=0`): does 48 still crash, and the frames per second.
 Known old test mismatch (not this change): tabard.spec.js "hair … a hat tucks it" expects the kettle helm to tuck hair
 `under`; the Oathwild gear round (9a4b160b) made it `hide`.
+
+- **Tools overhaul T2 (2026-12-15)** — `js/pad-nav.js` removed: the shared tool header runs UI Kit's `createPadNav` (sliders take left / right, LB / RB tabs); Share, Picture, What's new (`data/changelog.json`), Report a bug (slug `tools`).

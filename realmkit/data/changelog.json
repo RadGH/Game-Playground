@@ -1,0 +1,59 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-12-clouds",
+   "date": "2026-12-12",
+   "title": "Real clouds and smoother running",
+   "items": [
+    "One deep cloud layer replaces three flat copies of the same clouds.",
+    "A tour around the realm runs much more smoothly, without the long stalls."
+   ]
+  },
+  {
+   "id": "2026-12-11-waterfalls",
+   "date": "2026-12-11",
+   "title": "Waterfalls, bridges and rock",
+   "items": [
+    "Better waterfalls, bridges that cross the water straight and short, and mountain rock without a cobblestone pattern.",
+    "The full map has a ✕ Close button."
+   ]
+  },
+  {
+   "id": "2026-12-11-sky",
+   "date": "2026-12-11",
+   "title": "Painted sky and weather",
+   "items": [
+    "The sky changes with the sun's height, the place and the weather, with a moon, stars and deep blue nights.",
+    "Weather moves across the land in fronts."
+   ]
+  },
+  {
+   "id": "2026-12-10-towns",
+   "date": "2026-12-10",
+   "title": "Towns, roads and trails",
+   "items": [
+    "Towns joined by roads and trails across the realm."
+   ]
+  }
+ ]
+}

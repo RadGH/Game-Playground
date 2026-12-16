@@ -1,0 +1,60 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-11-back-gear",
+   "date": "2026-12-11",
+   "title": "Back gear rests on the cape",
+   "items": [
+    "A quiver or a weapon worn on the back now lies on top of a hanging cape instead of disappearing into it.",
+    "Stormvane's helm and shoulder guards now match the blue steel of the armour; the old dark look is kept as its own set."
+   ]
+  },
+  {
+   "id": "2026-12-08-town-clothes",
+   "date": "2026-12-08",
+   "title": "Townsfolk dressed by wealth",
+   "items": [
+    "Everyday clothes come in five tiers, from Plain and Common up to Fine, Rich and Splendid.",
+    "Townsfolk dress by how well off they are, and patterned gowns have new skirts."
+   ]
+  },
+  {
+   "id": "2026-12-06-beards",
+   "date": "2026-12-06",
+   "title": "Fuller beards and hair extras",
+   "items": [
+    "Beards have real volume, a long full beard hangs in strands down the chest, and braids hang without kinks.",
+    "Beards tuck under hoods and show cleanly under an open visor."
+   ]
+  },
+  {
+   "id": "2026-12-05-endgame",
+   "date": "2026-12-05",
+   "title": "Endgame armour and a Pause button",
+   "items": [
+    "Four endgame armour sets with glowing stones: Glasswing, Drakehide, Gryphonmark and Goldmane.",
+    "Pause / Play on the stage holds every character's pose so you can look closely."
+   ]
+  }
+ ]
+}

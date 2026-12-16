@@ -148,3 +148,5 @@ Address: `?place=market-town&seed=3&n=200&day=5&hour=10.5&speed=60&wx=rain&seaso
 - **Vehicles:** nobody drives (the farming village's parking bays and truck lanes are unused); Larkfield / Oddhaven bring their own drivers.
 - **Splat Town's day now takes 24 minutes** (was 4) so walking looks like walking; a faster day would need people to hurry or skip walks.
 - **Oathwild:** its villager loops in `js/world/town.js` (`makeVillagers` routes) are still planned and tested but only the road travellers use them now; they can go once the owner is happy with the days.
+
+- **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share puts the town, people, day, hour, speed, weather, season and the followed person in the address; Picture, What's new (`data/changelog.json`), Report a bug (slug `tools`), controller menus.

@@ -3,7 +3,7 @@
 //   node --test uikit/tests/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickNext, createRepeater, padMenuState } from '../js/nav.js';
+import { pickNext, createRepeater, padMenuState, nudgeRange } from '../js/nav.js';
 import { createBindings, findConflicts, keyName, padName, normalizeAction } from '../js/bindings.js';
 import { createReporter, MAX_SHOT } from '../js/report.js';
 import { stickVector } from '../js/touch.js';
@@ -72,6 +72,13 @@ const TABLE = [
   ['Fight', 'attack', 'Attack', ['Mouse0', 'KeyJ'], [2], 'hold'],
   { group: 'Menus', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];
+
+test('nav: a highlighted slider takes left / right as its value, inside its range (tool pages: ranges: true)', () => {
+  assert.equal(nudgeRange({ value: '5', min: '0', max: '10', step: '1' }, 1), 6);
+  assert.equal(nudgeRange({ value: '10', min: '0', max: '10', step: '1' }, 1), 10, 'stops at the top');
+  assert.equal(nudgeRange({ value: '0.3', min: '0', max: '1', step: '0.1' }, -1), 0.2, 'no float crumbs');
+  assert.equal(nudgeRange({ value: '50', min: '', max: '', step: 'any' }, -1), 49, 'browser defaults: 0-100, step 1');
+});
 
 test('bindings: defaults, saved per game (only the changes), loaded back', () => {
   const storage = memStore();

@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSpellKit } from './spellkit.js';
 import { ELEMENT_PALETTE, elementName } from '../../js/spellfx.js';
 import { fmt } from '../../../shared/format.js';
+import { currentHeader } from '../../../shared/tool-header.js';
 
 const Q = new URLSearchParams(location.search);
 const BARE = Q.has('bare');
@@ -163,6 +164,7 @@ const GROUPS = [
   ['On the body', ['nature_heal', 'heal_generic', 'buff_generic', 'shapeshift_puff', 'aura_burning', 'aura_frozen', 'aura_blessed', 'aura_poisoned', 'aura_haste', 'aura_warded', 'aura_cursed']],
 ];
 let cur = Q.get('spell') || 'fire_bolt', curSchool = null, curScale = 1, curName = null;
+currentHeader()?.setState(() => ({ spell: cur, quality: quality === 'low' ? 'low' : null }));   // Share (the tool header): the spell on the stage
 const ref = () => ({ visual: cur, ...(curSchool ? { school: curSchool } : {}), ...(curScale !== 1 ? { scale: curScale } : {}) });
 const def = () => data.visuals[cur];
 
@@ -483,14 +485,14 @@ addEventListener('keydown', e => {
   if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName)) { e.preventDefault(); castAll(); }
 });
 
-// controller: A = cast, LB/RB = previous/next spell
+// controller: A = cast (or press the highlighted control), LB/RB = previous/next spell
 const allIds = () => GROUPS.flatMap(g => g[1]).filter(id => data.visuals[id]);
 let padPrev = [];
 function pollPad() {
   const p = navigator.getGamepads?.()[0];
   if (p) {
     const down = i => p.buttons[i]?.pressed && !padPrev[i];
-    if (down(0)) castAll();
+    if (down(0) && !currentHeader()?.pad?.current) castAll();   // (A on a highlighted control presses it instead: the header's pad navigation)
     if (down(4) || down(5)) { const ids = allIds(), i = ids.indexOf(cur); pick(ids[(i + (down(5) ? 1 : ids.length - 1)) % ids.length]); }
     padPrev = p.buttons.map(b => b.pressed);
   }

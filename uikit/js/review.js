@@ -5,6 +5,7 @@ import {
   createReporter, openReport, createTouchControls, applyTheme, loadThemes, ask, askCheck, askText, esc,
 } from './index.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
+import { currentHeader } from '../../shared/tool-header.js';
 
 stopPageZoom();
 const W = createWindows();
@@ -17,9 +18,12 @@ const themes = await loadThemes();
 const sel = document.getElementById('rv-theme');
 sel.innerHTML = Object.entries(themes).filter(([k]) => !k.startsWith('_')).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join('');
 let saved = 'dusk'; try { saved = localStorage.getItem('uikit.review.theme') || 'dusk'; } catch { /* private window */ }
+const lookInUrl = new URLSearchParams(location.search).get('look');   // a shared link opens on its look
+if (lookInUrl && themes[lookInUrl]) saved = lookInUrl;
 if (!themes[saved]) saved = 'dusk';
 sel.value = saved; applyTheme(themes[saved]);
 sel.onchange = () => { applyTheme(themes[sel.value]); try { localStorage.setItem('uikit.review.theme', sel.value); } catch { /* */ } };
+currentHeader()?.setState(() => ({ look: sel.value }));   // Share (the tool header) puts the look in the address
 
 // ---- controller
 const nav = createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, keys: true, back: () => W.back() });

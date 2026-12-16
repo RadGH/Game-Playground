@@ -7,6 +7,7 @@
 
 import { STAGES } from './pipeline.js';
 import { describeBrief, normaliseBrief } from './brief.js';
+import { currentHeader } from '../../shared/tool-header.js';
 
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); } for (const k of kids) e.append(k); return e; };
@@ -221,6 +222,7 @@ $('#map').addEventListener('click', e => {
 
 // ---------------------------------------------------------------- the fly view
 let fly = null;
+currentHeader()?.padBusy(() => !!fly);   // flying: the controller steers, the tool header's menu navigation waits
 async function openFlyAt(x, z) {
   if (!info) return;
   closeFly();

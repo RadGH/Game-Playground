@@ -12,7 +12,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
-import { createWhatsNew } from '../../shared/whats-new.js';
 import { biomeList, weatherKinds, forecast, outlook, runFarm, riverStyles, riverStyleOf, WATER_SCENES, WATER_LOOK_FOR_STYLE } from '../../biomekit/js/kit.js';
 import { styleFor } from '../../waterkit/js/styles.js';
 import { createWorld } from './world.js';
@@ -23,10 +22,9 @@ import { STYLES, styleById, COST_WORDS } from './styles/index.js';
 import { createHero } from './hero.js';
 import { createCreatures } from './creatures.js';
 import { createPlay } from './play-cam.js';
+import { currentHeader } from '../../shared/tool-header.js';
 
 stopPageZoom();
-const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'biome-styles', title: "What's new" });
-document.getElementById('news-slot').append(news.button({ label: "What's new" }));
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const phone = () => innerWidth <= 820;
@@ -81,6 +79,8 @@ const H = createHero(W);
 const heroLoad = H.load().catch(e => { console.error('ranger:', e); });
 const C = createCreatures(W);
 const PLAY = createPlay({ canvas: renderer.domElement, wrap: stage.parentElement, pcam, hero: H, W, onSwap: () => setCam(state.cam === 'first' ? 'third' : 'first') });
+// the controller walks the ranger while a play camera is on: the tool header's menu navigation waits (tools overhaul T2)
+currentHeader()?.padBusy(() => !!PLAY.mode);
 PLAY.bob = state.bob;
 
 const ctx = { renderer, W, P, pcam, cam: pcam, knobs: {}, cost: { calls: 0, triangles: 0 }, scale: 1, dpr: 1, px: 1, time: 0, lowSize: null };

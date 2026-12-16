@@ -14,7 +14,6 @@ import { farmPage } from './farm-page.js';
 import { tradesPage } from './trades-page.js';
 import { tiersPage } from './tiers-page.js';
 import { loadTrades, dressFor } from './trades.js';
-import { padNav } from './pad-nav.js';
 import { getTextureFilter, setTextureFilter, trackTextureFilter } from '../../../shared/texfilter.js';
 import { addAnims } from './anims-extra.js';
 import { CLOTH_STYLE, setClothWind } from './cloth.js';
@@ -713,5 +712,5 @@ T.stats = () => T.actors.map(a => a.stats());
   if (q.get('pause') === '1') T.__freeze = true;
   show();
 }
-padNav({ root: document.querySelector('.tb-side'), tabs: document.querySelector('.tb-tabs') });
+// controller: the shared tool header runs UI Kit's pad navigation (sliders take left / right, LB / RB switch tabs)
 await setTab(SHOW[q.get('tab')] ? q.get('tab') : 'dress');

@@ -182,13 +182,14 @@
   background: rgba(8, 9, 12, .42); animation: th-fade .14s ease-out;
 }
 .th-shade[hidden] { display: none; }
-.th-shade[data-kind="help"] { justify-content: center; align-items: center; padding-top: calc(12px + var(--th-safe-t)); }
+.th-shade[data-kind="help"], .th-shade[data-kind="report"], .th-shade[data-kind="link"] { justify-content: center; align-items: center; padding-top: calc(12px + var(--th-safe-t)); }
 .th-sheet {
   display: flex; flex-direction: column; width: min(380px, 100%); max-height: 100%; overflow: hidden;
   background: var(--th-panel); border: 1px solid var(--th-line-2); border-radius: 16px; color: var(--th-ink);
   box-shadow: 0 18px 48px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .02) inset; animation: th-rise .16s ease-out;
 }
 .th-sheet-help { width: min(560px, 100%); }
+.th-sheet-report, .th-sheet-link { width: min(500px, 100%); }
 .th-sheet-head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-bottom: 1px solid var(--th-line); flex: none; }
 .th-sheet-head h2 { flex: 1; margin: 0; font: 600 18px/1.2 var(--th-serif); color: var(--th-ink); text-transform: none; letter-spacing: 0; }
 .th-shade .th-btn {
@@ -233,9 +234,63 @@
 
 @media (max-width: 699px) {
   .th-shade { padding: calc(8px + var(--th-safe-t)) 8px calc(8px + var(--th-safe-b)); align-items: flex-end; justify-content: stretch; }
-  .th-shade[data-kind="help"] { align-items: flex-end; }
-  .th-sheet, .th-sheet-help { width: 100%; max-height: min(86vh, 100%); border-radius: 18px; }
+  .th-shade[data-kind="help"], .th-shade[data-kind="report"], .th-shade[data-kind="link"] { align-items: flex-end; }
+  .th-sheet, .th-sheet-help, .th-sheet-report, .th-sheet-link { width: 100%; max-height: min(86vh, 100%); border-radius: 18px; }
 }
 @keyframes th-fade { from { opacity: 0; } }
 @keyframes th-rise { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .th-shade, .th-sheet { animation: none; } .th .th-tabs > *::after { transition: none; } }
+
+/* ---------------------------------------------------------------- T2: Share, Picture, What's new, Report, toast, pad */
+.th .th-extra[hidden] { display: none; }
+.th .th-news-btn.th-unread::after, .th .th-menu-btn.th-news-unread::after { /* something new since the last look */
+  content: ""; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%;
+  background: #ffd24a; box-shadow: 0 0 0 2px var(--th-bg), 0 0 8px rgba(255, 210, 74, .7);
+}
+.th .th-menu-btn.th-news-unread::after { display: none; }   /* only while What's new is folded into ☰ (below) */
+@media (max-width: 1179px) { .th .th-extra { padding: 0; width: 44px; } .th .th-extra .th-btn-txt { display: none; } }
+@media (max-width: 699px) {
+  .th .th-extra { display: none; }
+  .th .th-menu-btn.th-news-unread::after { display: block; }
+}
+.th.th-overlay .th-extra { display: none; }
+.th.th-overlay .th-menu-btn.th-news-unread::after { display: block; }
+
+.th-shade .th-row-btn > .th-ico:first-child { opacity: .8; }
+.th-shade .th-badge { flex: none; padding: 2px 8px; border-radius: 9px; background: #ffd24a; color: #2a1600; font: 800 11px/1.3 var(--th-font); font-style: normal; text-transform: uppercase; letter-spacing: .04em; }
+.th-shade .th-input {
+  width: 100%; min-height: 46px; margin: 0; padding: 10px 12px; border-radius: 10px;
+  font: 14.5px/1.4 var(--th-font); color: var(--th-ink); background: var(--th-bg); border: 1px solid var(--th-line-2);
+}
+.th-shade .th-input:focus { outline: 3px solid var(--th-accent); outline-offset: 1px; }
+.th-shade .th-textarea { min-height: 130px; resize: vertical; }
+.th-shade .th-report, .th-shade .th-link { display: flex; flex-direction: column; gap: 10px; }
+.th-shade .th-label { font: 600 14px/1.3 var(--th-font); color: var(--th-ink); }
+.th-shade .th-note { margin: 0; font-size: 13px; color: var(--th-dim); }
+.th-shade .th-msg { margin: 0; min-height: 1.3em; font-size: 14px; color: var(--th-ink); }
+.th-shade .th-msg[data-state="sent"] { color: #9fd98a; }
+.th-shade .th-msg[data-state="saved"] { color: #f0c46a; }
+.th-shade .th-foot { display: flex; gap: 8px; justify-content: flex-end; }
+.th-shade .th-foot .th-row-btn { width: auto; min-width: 110px; justify-content: center; text-align: center; }
+.th-shade .th-foot .th-row-btn > span { flex: none; }
+
+.th-toast {
+  position: fixed; z-index: 1000; left: 50%; bottom: calc(22px + var(--th-safe-b)); max-width: min(92vw, 460px);
+  padding: 11px 18px; border-radius: 999px; pointer-events: none; text-align: center;
+  font: 600 14px/1.35 var(--th-font); color: var(--th-ink); background: rgba(27, 29, 35, .96); border: 1px solid var(--th-line-2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4); opacity: 0; transform: translate(-50%, 10px); transition: opacity .18s, transform .18s;
+}
+.th-toast.th-toast-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* the controller's highlight on tool pages (UI Kit's pad navigation) */
+.pad-focus { outline: 3px solid var(--th-accent-page, #e8a54b); outline-offset: 2px; }
+
+/* What's new on a tool page: the tools' dark look */
+.wn-modal { --wn-bg: #1b1d23; --wn-ink: #ece8df; --wn-edge: #3a3e49; --wn-accent: #e8a54b; }
+.wn-modal .wn-panel { border-width: 1px; border-radius: 16px; }
+.wn-modal .wn-head, .wn-modal .wn-foot { border-color: #2d3039; }
+.wn-modal .wn-head h2 { font-family: Georgia, "Iowan Old Style", serif; font-weight: 600; }
+.wn-modal .wn-entry { background: #23262e; border: 1px solid #2d3039; }
+.wn-modal .wn-entry.new { background: rgba(232, 165, 75, .1); border-color: rgba(232, 165, 75, .6); }
+.wn-modal .wn-x { border-width: 1px; border-color: #3a3e49; }
+.wn-modal .wn-entry h3 { margin: 4px 0 6px; font: 600 16px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; text-transform: none; letter-spacing: 0; color: var(--wn-ink); }

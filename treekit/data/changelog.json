@@ -1,0 +1,58 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-10-felling",
+   "date": "2026-12-10",
+   "title": "Trees that fall",
+   "items": [
+    "Trees can now be chopped down or knocked over by a vehicle, and they topple to the ground.",
+    "Fallen trees show bare roots splaying from the trunk instead of a flat disc of dirt."
+   ]
+  },
+  {
+   "id": "2026-12-10-colours",
+   "date": "2026-12-10",
+   "title": "No black in the trees",
+   "items": [
+    "Shaded leaves and bark are deep, rich colours instead of black, and leaf edges no longer show dark fringes."
+   ]
+  },
+  {
+   "id": "2026-11-30-seasons",
+   "date": "2026-11-30",
+   "title": "Seasons, blossom and fruit",
+   "items": [
+    "Every species has its own leaf, and fantasy trees get forked crowns.",
+    "Seasons with snow, falling leaves, bushes and fruit trees."
+   ]
+  },
+  {
+   "id": "2026-11-30-rain",
+   "date": "2026-11-30",
+   "title": "Rain on the trees",
+   "items": [
+    "Rain with splashes and mist; the ground turns wet and shiny and puddles reflect the trees."
+   ]
+  }
+ ]
+}

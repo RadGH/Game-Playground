@@ -152,26 +152,47 @@ export async function mount(ctx) {
     const person = personMarker(THREE, ctx.figure); person.position.set(-0.55, 0, 0); root.add(person); extras.push(person);
     label('Person', '1.8 m', new THREE.Vector3(-0.55, 1.98, 0));
     let maxH = 1.8;
+    // T5 (tools overhaul): on a narrow (upright phone) screen the row folds into rows one behind the other — smallest in
+    // front, the person at the front row's left — so the birds stay big enough to see (one row of 12 put them ~25 m
+    // away: 10-20 px birds). A desktop keeps the single row.
+    const aspect = (ctx.stage.clientWidth || 1) / (ctx.stage.clientHeight || 1);
+    const made = [];
     for (const k of list) {
       const K = BIRDS[k], looks = st.kind === 'all' ? [0] : K.looks.map((_, i) => i);
       for (const li of looks) {
         const b = makeBird(k, { seed: 1, look: li, quality: st.quality });
-        const w = flying ? b.wingSpan : Math.max(b.height * 0.6, (BIRDS[k].real.length * b.spec.rel) * 0.75);
-        x += w / 2 + gap * (flying ? 1 : 0.6);
-        const y = flying ? 1.95 + w * 0.1 : 0;
-        b.base = { at: [x, y, 0], scale: 1 };
-        root.add(b.object); items.push(b);
-        const realLen = K.real.length * b.spec.rel, realSpan = K.real.span * b.spec.rel;
-        label(st.kind === 'all' ? K.label : K.looks[li].name, `${cm(realLen)} long · ${cm(realSpan)} span`, new THREE.Vector3(x, y + (flying ? 0.35 : b.height) + 0.12 + (items.length % 2) * (flying ? 0.3 : 0.22), 0));   // every other label a step higher so neighbours don't hide each other
-        maxH = Math.max(maxH, y + b.height);
-        x += w / 2;
+        made.push({ k, K, li, b, w: flying ? b.wingSpan : Math.max(b.height * 0.6, (BIRDS[k].real.length * b.spec.rel) * 0.75) });
       }
     }
+    const pad = it => it.w + gap * (flying ? 2 : 1.2);
+    const total = made.reduce((a, it) => a + pad(it), 0);
+    const nRows = aspect < 0.9 && made.length > 3 ? Math.min(4, Math.ceil(made.length / 3)) : 1;
+    const rowW = total / nRows, rowGap = flying ? 2.2 : 1.25;
+    let row = 0; x = 0;
+    for (const it of made) {
+      if (nRows > 1 && x > 0 && x + pad(it) / 2 > rowW * 1.08 && row < nRows - 1) { row++; x = 0; }
+      const { k, K, li, b, w } = it, z = -row * rowGap;
+      x += w / 2 + gap * (flying ? 1 : 0.6);
+      const y = flying ? 1.95 + w * 0.1 : 0;
+      b.base = { at: [x, y, z], scale: 1 };
+      root.add(b.object); items.push(b);
+      const realLen = K.real.length * b.spec.rel, realSpan = K.real.span * b.spec.rel;
+      // rows (phone): a short label just over the bird (name + length), so it never covers the row behind
+      if (nRows > 1) label(st.kind === 'all' ? K.label : K.looks[li].name, cm(realLen), new THREE.Vector3(x, y + (flying ? 0.3 : b.height) + 0.06, z));
+      else label(st.kind === 'all' ? K.label : K.looks[li].name, `${cm(realLen)} long · ${cm(realSpan)} span`, new THREE.Vector3(x, y + (flying ? 0.35 : b.height) + 0.12 + (items.length % 2) * (flying ? 0.3 : 0.22), z));   // every other label a step higher so neighbours don't hide each other
+      maxH = Math.max(maxH, y + b.height);
+      x += w / 2;
+      it.end = x;
+    }
+    x = Math.max(...made.map(it => it.end || 0), 0.5);
+    const depth = (nRows - 1) * rowGap;
     const left = -0.95, mid = (x + left) / 2, wide = x - left;
-    const g = groundDisc(Math.max(12, wide), 'grass', 16); g.position.x = mid; root.add(g); extras.push(g);
+    const g = groundDisc(Math.max(12, wide, depth * 2), 'grass', 16); g.position.x = mid; g.position.z = -depth / 2; root.add(g); extras.push(g);
     // far enough that the whole row fits the screen's width (a phone is narrow)
-    const fitW = (wide / 2 + 0.4) / (Math.tan(camera.fov * Math.PI / 360) * Math.max(0.3, (ctx.stage.clientWidth || 1) / (ctx.stage.clientHeight || 1))), dist = Math.max(3.6, wide * 0.72, fitW);
-    if (flying) { camera.position.set(mid, 4.6, dist * 0.8); controls.target.set(mid, 1.5, 0); }   // flying: from a little above, so the wings show
+    const fitW = (wide / 2 + 0.4) / (Math.tan(camera.fov * Math.PI / 360) * Math.max(0.3, aspect)), dist = Math.max(3.6, wide * 0.72, fitW);
+    if (nRows > 1) {   // rows: from in front and above, so the back rows show over the front one
+      camera.position.set(mid, (flying ? 4.2 : 1.5) + depth * 1.0, dist * 0.66 + 0.4); controls.target.set(mid, flying ? 1.6 : 0.35, -depth * 0.5);
+    } else if (flying) { camera.position.set(mid, 4.6, dist * 0.8); controls.target.set(mid, 1.5, 0); }   // flying: from a little above, so the wings show
     else { camera.position.set(mid, Math.min(1.4, maxH * 0.55), dist); controls.target.set(mid, maxH * 0.42, 0); }
     frameSun(new THREE.Vector3(mid, 0, 0), Math.max(6, wide * 0.7));
     controls.update();

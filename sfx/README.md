@@ -1,5 +1,7 @@
 # Sound Lab — `sfx/`
 
+**Status:** done; T5 (2026-12-15, tools overhaul): Scenes, waveforms, display names, the tools' look and a phone layout. **Play:** games.radgh.com/tools → Sound Lab. **Next:** —. **Parked:** —
+
 Sound effects for a game, with four interchangeable ways of making them and one loudness for
 everything. Open `sfx/index.html` (served: `./serve.sh --bg`, then `http://<LAN-IP>:8400/sfx/`).
 
@@ -423,4 +425,5 @@ Sound Lab: sound effects over a catalog of 164 logical ids (11 elements × launc
 
 **Status / key files:** `sfx/README.md`, `js/sfx.js`, `js/loudness.js`, `js/methods/*.js`, `data/catalog.json`, `tools/build-catalog.py`, `assets/kenney/README.md`
 
+- **Tools overhaul T5 (2026-12-15)** — the tools' shared look (`shared/tool-look.css`, also on Music); **Scenes** (`js/scenes.js`: a woodland walk, a cave fight, a town in the rain — beds + timed hits at the levelled loudness); a **waveform** on every built sound and in the compare cells (`peaksOf`, `Sfx.cached()`); display names in the compare picker (grouped by category), the loudness table and the status line (lessons rule 2; source tags as Recording / Synth / Retro); no `title=` / dead `data-tip`; phone: one column, the levels table not its own scroller. `tests/scenes.test.js`.
 - **Tools overhaul T2 (2026-12-15)** — a shared link opens on its method (`?method=synth|library|retro`); What's new (`data/changelog.json`, shared by Sounds and Music), Report a bug (slug `tools`), controller menus — all from the shared tool header.

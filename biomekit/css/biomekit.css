@@ -82,3 +82,6 @@
 /* Water card (2026-12-08) */
 .bk-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 #b-wview-row[hidden] { display: none; }
+
+/* T5: a long fact ("Came from") reads as words: body font, left-aligned, the full width under its label */
+.bk-facts dd.bk-words, dl dd.bk-words { font-family: inherit; text-align: left; grid-column: 1 / -1; line-height: 1.4; margin-top: -2px; }

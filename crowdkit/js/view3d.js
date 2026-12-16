@@ -22,7 +22,7 @@ import { PROPS, LOOKS } from '../../biomekit/js/data.js';
 import { makeForest, createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 
 export { TREE_FOR, treeForRadius, agentPose } from './place3d.js';
-import { treeForRadius, agentPose } from './place3d.js';
+import { treeForRadius, agentPose, clearView } from './place3d.js';
 const TRAVELLER = ['trailwarden_head', 'shoulders_trailwarden', 'chest_trailwarden', 'belt_trailwarden', 'bracers_trailwarden', 'hands_trailwarden', 'legs_trailwarden', 'feet_trailwarden', 'sword_arming', 'cape_wanderer'];
 
 export function createCrowd3D({ host, canvas, stats = false, onTap = () => {} } = {}) {
@@ -111,7 +111,13 @@ export function createCrowd3D({ host, canvas, stats = false, onTap = () => {} } 
       place.add(forest.group);
       const props = buildProps(rocks, { quality: 'medium', wind }).group; props.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); place.add(props);
       st.trees = list.length;
-      { const tx = demo.h1.cx, tz = demo.h1.cz; let best = null; for (let i = 0; i < 16; i++) { const yaw = i / 16 * Math.PI * 2, cx = tx + Math.sin(yaw) * 20, cz = tz + Math.cos(yaw) * 20; let clear = Infinity; for (const o of demo.obs) for (let k = 1; k <= 6; k++) { const f = k / 6; clear = Math.min(clear, Math.hypot(o.x - (tx + (cx - tx) * f), o.z - (tz + (cz - tz) * f)) - o.r); } if (!best || clear > best.clear) best = { clear, yaw }; } view(phone ? 15 : 22, phone ? 0.36 : 0.3, best.yaw, [tx, 0.8, tz]); }
+      {   // T5: the side with no trunk or rock in the picture, at the distance the view really uses (js/place3d.js clearView)
+        resize();
+        const tx = demo.h1.cx, tz = demo.h1.cz, pitch = phone ? 0.36 : 0.3, dist = phone ? 15 : 22, d = dist / Math.min(1, camera.aspect * 1.15);
+        const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+        const v = clearView(demo.obs, [tx, 0.8, tz], { d, pitch, hfov });
+        view(dist * v.d / d, pitch, v.yaw, [tx, 0.8, tz]);
+      }
       // the animals: the Fauna Kit's own models and gait (the models the In a biome view uses)
       const [{ FAUNA }, { loadAnimal }] = await Promise.all([import('../../faunakit/js/plan.js'), import('../../faunakit/js/models.js')]);
       const modelOf = kind => { const s = FAUNA.kinds[kind]?.set; if (!s) return null; const m = s.fal.find(x => x.role !== 'monster' && x.dress !== 'saddled' && !x.tint) || s.fal.find(x => x.tint) || s.cc0[0] || s.fal[0]; return m?.model || null; };

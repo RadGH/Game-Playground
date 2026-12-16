@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Name Forge</title>
 <link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/tool-look.css">
 <link rel="stylesheet" href="namegen.css">
 <link rel="stylesheet" href="../shared/tool-header.css">
 </head>
@@ -15,8 +16,9 @@ toolHeader({
   id: 'namegen', news: 'data/changelog.json', title: 'Name Forge', accent: '#e8a54b', status: '#status', sticky: true,
   sub: 'Names for people, factions, places, artifacts and mottos, per race, with meanings and pronunciations.',
   help: {
-    keys: [['Click a name', 'see its meaning and how to say it'], ['Star', 'keep it in your favourites']],
-    touch: [['Tap a name', 'see its meaning and how to say it'], ['Star', 'keep it in your favourites']],
+    about: 'Every race has its own language: sound rules and a dictionary of meanings. Each name shows what it means and how to say it. Map labels names a small land in the chosen language.',
+    keys: [['Click a name', 'keep it and copy it'], ['Keep', 'keep it in Kept names'], ['Copy', 'copy it only']],
+    touch: [['Tap a name', 'keep it and copy it'], ['Keep', 'keep it in Kept names'], ['Copy', 'copy it only']],
   },
 });
 </script>

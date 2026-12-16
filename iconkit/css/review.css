@@ -236,3 +236,43 @@ body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
   .ikr-covlist { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
   .ikr-covlist > h3 { grid-column: 1 / -1; }
 }
+
+/* ---- Ability pictures + hotbar preview (tools overhaul T5) ---- */
+.ikr-hb { position: relative; aspect-ratio: 16 / 7; min-height: 210px; max-height: min(400px, 52vh); width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #10131a; box-shadow: 0 10px 30px #0007; margin-bottom: 14px; }
+.ikr-hb-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ikr-hb-shade { position: absolute; inset: 0; background: linear-gradient(180deg, #0000 45%, #000a 100%); }
+.ikr-hb-cap { position: absolute; left: 14px; top: 12px; margin: 0; padding: 5px 10px; border-radius: 999px; background: #0009; color: #e9e3cf; font-size: 12px; backdrop-filter: blur(4px); }
+.ikr-hb-bar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 5px; padding: 6px; border-radius: 12px; background: #0c0e13d9; border: 1px solid #ffffff1f; box-shadow: 0 6px 20px #0009; max-width: calc(100% - 16px); }
+.ikr-hb-slot { position: relative; width: var(--hb); height: var(--hb); min-height: 0; padding: 0; flex: none; border-radius: 8px; overflow: hidden; background: #1a1d25; border: 1px solid #3a3f4c; cursor: pointer; }
+.ikr-hb-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ikr-hb-slot kbd { position: absolute; right: 3px; top: 2px; font: 700 10px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.ikr-hb-slot.is-on { outline: 2px solid var(--gold); outline-offset: 1px; }
+.ikr-hb-slot.is-repeat::after { content: ""; position: absolute; inset: 0; border: 2px solid #ff7a6a; border-radius: 8px; }
+.ikr-hb-sweep { position: absolute; inset: 0; background: conic-gradient(#000b calc(var(--cd, 1) * 360deg), #0000 0); }
+.ikr-hb-secs { position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(var(--hb) * .38)/1 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; }
+.ikr-ab-filters { grid-template-columns: repeat(auto-fit, minmax(200px, max-content)); align-items: end; }
+.ikr-ab-filters .ikr-grow { min-width: min(320px, 100%); }
+.ikr-ab-filters input[type=search] { min-height: 36px; width: 100%; }
+.ikr-ab-fams { grid-column: 1 / -1; }
+.ikr-seg.ikr-seg-wrap { flex-wrap: wrap; gap: 6px; border: 0; background: none; overflow: visible; }
+.ikr-seg.ikr-seg-wrap button { border: 1px solid var(--line); border-radius: 999px; background: var(--ink); }
+.ikr-seg.ikr-seg-wrap button + button { border-left: 1px solid var(--line); }
+.ikr-seg-wrap button[style] { box-shadow: inset 0 -2px 0 var(--fam); }
+.ikr-ab .ikr-lead { margin: 12px 0 0; }
+.ikr-warn { color: #ff9a8a; font-weight: 600; }
+.ikr-abgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
+.ikr-abcell { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 9px; min-height: 0; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--fg); cursor: pointer; text-align: center; }
+.ikr-abcell img { width: 84px; height: 84px; border-radius: 10px; display: block; box-shadow: 0 3px 10px #0008; }
+.ikr-abcell b { font-size: 12.5px; font-weight: 600; line-height: 1.25; margin-top: 4px; }
+.ikr-abcell small { font-size: 10.5px; color: var(--fg2); line-height: 1.2; }
+.ikr-abcell:hover { border-color: var(--gold2); }
+.ikr-abcell.is-on { border-color: var(--gold); background: linear-gradient(#2a2416, var(--card)); }
+@media (max-width: 700px) {
+  .ikr-hb { aspect-ratio: 4 / 3; min-height: 0; }
+  .ikr-hb-bar { gap: 3px; padding: 4px; bottom: 8px; }
+  .ikr-hb-slot { width: min(var(--hb), calc((100vw - 104px) / 10)); height: min(var(--hb), calc((100vw - 104px) / 10)); border-radius: 6px; }
+  .ikr-hb-cap { font-size: 11px; left: 8px; top: 8px; right: 8px; }
+  .ikr-ab-filters { grid-template-columns: 1fr; }
+  .ikr-abgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ikr-abcell img { width: 72px; height: 72px; }
+}

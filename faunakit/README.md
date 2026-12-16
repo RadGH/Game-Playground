@@ -1,6 +1,6 @@
 # Fauna Kit — who lives in every biome, and the animals themselves
 
-**Status:** prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
+**Status:** **T5 (2026-12-15, tools overhaul):** the bird line-up folds into rows on a phone. prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
 looks built in code, 22 small-animal kinds with 86 looks, a four-leg gait for any rigged model (the fix for the fal
 animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. Birds round 2: seamless necks, true sizes beside a person,
 flight that flexes and banks, and a reusable flocking system (Birds → Flocking). Oathwild draws its hunted animals with it (fal set + the kit hen, rat and bat, 2026-12-01).
@@ -615,3 +615,8 @@ animals, deer, elk, moose, reindeer, fox, wolf, bear and the savanna animals rea
 Weak spots: the shaggiest ones (yak, musk ox, mammoth, polar bear) come back with spiky hair fringes Tripo cut into
 flaps; the mammoth's trunk and the otter's long body move only with the head and tail bones; the cat and dog are small
 enough that a 4,000-triangle budget is generous. None needed a redo.
+
+
+## History
+
+- **Tools overhaul T5 (2026-12-15)** — Birds line-up on an upright phone folds into 2-3 rows (smallest in front, the person at the front left), framed from in front and above: the birds are about three times larger on a phone.

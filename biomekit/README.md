@@ -1,6 +1,6 @@
 # Biome Kit — biomes as data: trees, ground, rocks and props
 
-**Status:** H12 (2026-12-12, for Farhaul): **resource nodes** — 11 new prop kinds in a new group "Resource nodes" (iron outcrops and stone quarry faces by purity, oil seeps, a spring, Lumite clusters), section "Resource nodes (H12)". Before: prototype, round 2 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
+**Status:** **T5 (2026-12-15, tools overhaul):** "Came from" in display words. H12 (2026-12-12, for Farhaul): **resource nodes** — 11 new prop kinds in a new group "Resource nodes" (iron outcrops and stone quarry faces by purity, oil seeps, a spring, Lumite clusters), section "Resource nodes (H12)". Before: prototype, round 2 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
 from our other generators, 14 new fantasy), 62 prop kinds (28 rocks, 13 plants and fungi, 13 ruins and remains, 8
 ground patches), a pure planner, a drawing half, and the region door for the world generator. Round 2 (lead's quality
 list): a dense grass field per biome, chiselled chunky rocks, smooth painted mushrooms with gills, crystals with a
@@ -592,3 +592,8 @@ Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (
 - **Fantasy leaf colours** (blighted purple leaves, frost-blue needles): the Tree Kit's `makeForest(species)` override
   could do it; not wired.
 - **Big-world streaming**: blocks per tile (like `makeForest`'s `cell`) and draw distances — with the world generator round.
+
+
+## History
+
+- **Tools overhaul T5 (2026-12-15)** — "Came from" in display words (`js/names.js` `sourceLine`: Tree Kit labels, plain words for code ids, developer notes dropped; `tests/names.test.mjs` checks all 46).

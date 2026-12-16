@@ -1,5 +1,5 @@
-/* World Build — page styles (shared/style.css gives the colours and the top bar). One scroller: the page itself. */
-:root { --wb-gap: 16px; --wb-card: #1c1f26; --wb-line: #2d323d; --wb-soft: #232731; --wb-ok: #5ad48a; --wb-bad: #ff7070; --wb-run: #ffc35a; }
+/* World Build — page styles (shared/style.css + shared/tool-look.css give the tools' colours). One scroller: the page itself. */
+:root { --wb-gap: 16px; --wb-card: var(--th-panel, #1b1d23); --wb-line: var(--th-line, #2d3039); --wb-soft: var(--th-panel-2, #23262e); --wb-ok: #5ad48a; --wb-bad: #ff7070; --wb-run: #ffc35a; }
 html, body { background: var(--bg); }
 body { min-height: 100vh; }
 .wb { max-width: 1320px; margin: 0 auto; padding: var(--wb-gap); display: grid; gap: var(--wb-gap); }
@@ -16,7 +16,7 @@ body { min-height: 100vh; }
 .wb-seed input { width: 110px; }
 .wb-inline { grid-auto-flow: column; align-items: center; gap: 8px; }
 .wb-primary, .wb-ghost { min-height: 38px; padding: 0 18px; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
-.wb-primary { background: #4f9de8; color: #08131f; border: 1px solid #6eb1f0; }
+.wb-primary { background: var(--accent); color: var(--th-accent-ink, #1a1408); border: 1px solid var(--accent); }
 .wb-primary:disabled { opacity: 0.55; cursor: progress; }
 .wb-ghost { background: transparent; color: var(--fg); border: 1px solid var(--wb-line); }
 .wb-primary:hover:not(:disabled), .wb-ghost:hover { filter: brightness(1.12); }
@@ -37,7 +37,7 @@ body { min-height: 100vh; }
 .wb-maphead h2 { margin: 0; }
 .wb-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .wb-tabs button { padding: 6px 11px; min-height: 32px; border-radius: 16px; background: var(--wb-soft); color: var(--fg2); border: 1px solid var(--wb-line); font: inherit; font-size: 12px; cursor: pointer; }
-.wb-tabs button[aria-selected="true"] { background: #2e4f70; color: #fff; border-color: #4f86b8; }
+.wb-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--wb-soft)); color: var(--fg); border-color: var(--accent); }
 .wb-tabs button:disabled { opacity: 0.4; cursor: default; }
 .wb-mapbody { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--wb-gap); align-items: start; }
 .wb-mapwrap { position: relative; aspect-ratio: 1 / 1; background: #10141a; border-radius: 8px; overflow: hidden; }
@@ -56,7 +56,7 @@ body { min-height: 100vh; }
 .wb-pic .wb-pichead { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
 .wb-pic .wb-pichead span { color: var(--fg2); font-weight: 400; font-variant-numeric: tabular-nums; }
 .wb-pic p { margin: 0; font-size: 12px; color: var(--fg2); line-height: 1.35; }
-.wb-pic.on { border-color: #4f86b8; }
+.wb-pic.on { border-color: var(--accent); }
 
 /* checks */
 .wb-report { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -68,7 +68,7 @@ body { min-height: 100vh; }
 .wb-report .fail { border-color: #6a3434; }
 .wb-report p { margin: 0; font-size: 12px; color: var(--fg2); }
 .wb-report ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
-.wb-report ul button { background: none; border: 0; color: #9cc8f2; font: inherit; font-size: 12px; padding: 2px 0; cursor: pointer; text-align: left; }
+.wb-report ul button { background: none; border: 0; color: var(--accent); font: inherit; font-size: 12px; padding: 2px 0; cursor: pointer; text-align: left; }
 .badge.ok { color: var(--wb-ok); border-color: var(--wb-ok); }
 .badge.bad { color: var(--wb-bad); border-color: var(--wb-bad); }
 
@@ -124,3 +124,12 @@ body { min-height: 100vh; }
   .wb-flyhelp { display: none; }
 }
 @media (pointer: coarse) { .wb-climb { display: flex; } }
+
+/* T5: the baked sample the page opens on */
+.wb-sample { margin: 10px 0 0; padding: 9px 12px; border-radius: 9px; font-size: 13px; color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 12%, var(--wb-soft)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--wb-line)); }
+.wb-card > h2, .wb-maphead h2, .wb-build h2 { font-family: var(--th-serif, Georgia, serif); font-weight: 600; font-size: 16px; }
+.wb-more { margin-top: 10px; }
+.wb-more summary { cursor: pointer; color: var(--fg2); font-size: 13px; min-height: 32px; display: flex; align-items: center; }
+.wb-more summary:hover { color: var(--fg); }
+.wb-more[open] summary { margin-bottom: 6px; }

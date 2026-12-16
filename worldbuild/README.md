@@ -1,6 +1,6 @@
 # World Build (`worldbuild/`)
 
-**Status:** built 2026-11-26 (Oathwild world-tools round, item 3). Pipeline, checks, workflow page, streamed 3D fly view,
+**Status:** **T5 (2026-12-15, tools overhaul):** opens on a baked 4 km sample (no empty map), the tools' look. built 2026-11-26 (Oathwild world-tools round, item 3). Pipeline, checks, workflow page, streamed 3D fly view,
 Node build tool and tests done; the 4 × 4 km sample passes every check. Oathwild's live map is untouched.
 **Play:** `http://<LAN-IP>:8401/worldbuild/` (dev) — pick a brief, Build, click any spot, "Fly here in 3D".
 Node: `node worldbuild/tools/build.mjs worldbuild/data/briefs/oathwild-4k.json [--seed N] [--out dir]`.
@@ -244,4 +244,5 @@ Reuses: World Forge's noise (`worldgen/js/noise.js`); Oathwild's terrain (pinned
 planner, scatter + storybook trees + tufts, town and bridge drawing, ground pictures, edit layer; the high-detail kit's
 surfaces and rocks.
 
+- **Tools overhaul T5 (2026-12-15)** — opens on a **baked sample** (`sample/`: the Oathwild 4 × 4 km seed 4242 build's seven stage pictures as WebP + checks + numbers, made by `tools/bake-sample.mjs`; ~1 MB) instead of an empty black map; Build makes it live (spots + fly view). The tools' shared look (amber, not blue). tools-look checks its Picture again. Spec: `opens on the baked sample`.
 - **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share, Picture, What's new (`data/changelog.json`), Report a bug (slug `tools`), controller menus (they wait while the fly view is open).

@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-t5",
+   "date": "2026-12-15",
+   "title": "Scenes, waveforms and a new look",
+   "items": [
+    "Scenes: a few seconds of a woodland walk, a cave fight or a rainy town, mixed from the catalog at its levelled loudness.",
+    "Every sound you have played shows its waveform.",
+    "Sounds show their names everywhere (also in the compare list), and the page wears the tools' look and fits a phone."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

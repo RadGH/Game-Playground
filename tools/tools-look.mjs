@@ -40,8 +40,8 @@ const FRAMES = !!flag('--frames');
 // --query stage=0 adds to every page's address (e.g. the pages as they were before tool-stage)
 const QUERY = flag('--query') || '';
 // pages with no picture to take (text tools) and pages that keep their own Report row (Realm, Drive: their own slug)
-// (World Build opens on an empty map until Build is pressed — T5 opens it on its baked sample; then take it off here)
-const NO_PICTURE = new Set(['namegen', 'sfx', 'uikit', 'iconkit', 'worldbuild']);
+// (World Build opens on its baked sample since T5, so its Picture is checked too)
+const NO_PICTURE = new Set(['namegen', 'sfx', 'uikit', 'iconkit']);
 const OWN_REPORT = new Set(['realmkit', 'drivekit']);
 // What's new keys (shared/whats-new.js: <key>.whatsnew.seen) — the header uses the page id unless the page names one
 const NEWS_KEY = { 'tune-demo': 'tune-demo' };

@@ -1,0 +1,382 @@
+{
+ "_doc": "Baked by worldbuild/tools/bake-sample.mjs from oathwild-4k-4242 (node worldbuild/tools/build.mjs). The page opens on it.",
+ "brief": "oathwild-4k",
+ "name": "Oathwild, 4 x 4 km",
+ "seed": 4242,
+ "fingerprint": "98537f88",
+ "ok": true,
+ "totalMs": 42467,
+ "stages": [
+  {
+   "id": "brief",
+   "label": "Brief",
+   "ms": 1385
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "ms": 6906
+  },
+  {
+   "id": "regions",
+   "label": "Regions & biomes",
+   "ms": 846
+  },
+  {
+   "id": "places",
+   "label": "Places",
+   "ms": 1790
+  },
+  {
+   "id": "roads",
+   "label": "Roads",
+   "ms": 9420
+  },
+  {
+   "id": "detail",
+   "label": "Detail",
+   "ms": 3527
+  },
+  {
+   "id": "checks",
+   "label": "Checks",
+   "ms": 10161
+  },
+  {
+   "id": "edits",
+   "label": "Hand fixes",
+   "ms": 42
+  }
+ ],
+ "numbers": {
+  "sizeKm": [
+   4,
+   4
+  ],
+  "regions": [
+   {
+    "id": "brightwater_vale",
+    "name": "Brightwater Vale",
+    "levels": [
+     1,
+     5
+    ],
+    "theme": "farmland",
+    "pinned": true
+   },
+   {
+    "id": "thornmere_wilds",
+    "name": "Thornmere Wilds",
+    "levels": [
+     5,
+     10
+    ],
+    "theme": "oldwood",
+    "pinned": true
+   },
+   {
+    "id": "amberfield",
+    "name": "Amberfield Downs",
+    "levels": [
+     10,
+     14
+    ],
+    "theme": "farmland",
+    "pinned": false
+   },
+   {
+    "id": "greyfell",
+    "name": "the Greyfell Moors",
+    "levels": [
+     10,
+     16
+    ],
+    "theme": "moor",
+    "pinned": false
+   },
+   {
+    "id": "elderwood",
+    "name": "the Elderwood",
+    "levels": [
+     14,
+     19
+    ],
+    "theme": "oldwood",
+    "pinned": false
+   },
+   {
+    "id": "mirrorfens",
+    "name": "the Mirror Fens",
+    "levels": [
+     14,
+     19
+    ],
+    "theme": "fen",
+    "pinned": false
+   },
+   {
+    "id": "saltcliff",
+    "name": "the Saltcliff Coast",
+    "levels": [
+     13,
+     18
+    ],
+    "theme": "coast",
+    "pinned": false
+   },
+   {
+    "id": "redrock",
+    "name": "the Redrock Barrens",
+    "levels": [
+     17,
+     23
+    ],
+    "theme": "badlands",
+    "pinned": false
+   },
+   {
+    "id": "frostcrown",
+    "name": "the Frostcrown Peaks",
+    "levels": [
+     20,
+     26
+    ],
+    "theme": "alpine",
+    "pinned": false
+   },
+   {
+    "id": "cinderwaste",
+    "name": "the Cinder Waste",
+    "levels": [
+     22,
+     28
+    ],
+    "theme": "ashland",
+    "pinned": false
+   }
+  ],
+  "places": {
+   "town": 17,
+   "landmark": 26,
+   "camp": 38,
+   "shrine": 22,
+   "pass": 1,
+   "dungeon": 12
+  },
+  "generatedPlaces": 85,
+  "roadKm": {
+   "road": 15.3,
+   "trail": 22.2,
+   "boardwalk": 0.3
+  },
+  "newRoadKm": {
+   "road": 13.9,
+   "trail": 20.1
+  },
+  "bridges": 16,
+  "fords": 2,
+  "newBridges": 13,
+  "newFords": 1,
+  "rivers": 8,
+  "streams": 11,
+  "riverKm": 19.6,
+  "lakes": 9,
+  "trees": 15684,
+  "giants": 362,
+  "decor": 65301,
+  "medianTreeM": 22.62,
+  "treeSpecies": {
+   "pine-b": 2405,
+   "pine-a": 2494,
+   "dead-tree": 799,
+   "oak-a": 2126,
+   "birch": 2148,
+   "marsh-tree": 1175,
+   "willow": 1123,
+   "oak-b": 3052,
+   "ancient-oak": 283,
+   "giant-spruce": 79
+  },
+  "houses": 384,
+  "newHouses": 308,
+  "fields": 8,
+  "setPieces": 72,
+  "switchbacks": 4,
+  "gateCells": 1073
+ },
+ "checks": [
+  {
+   "id": "reach",
+   "title": "Every place can be reached on foot",
+   "pass": true,
+   "summary": "116 of 116 places reached; 10.3 km² walkable from Larkford",
+   "problems": [],
+   "count": 0,
+   "reachableKm2": 10.3
+  },
+  {
+   "id": "brief",
+   "title": "Everything the brief asks for has a place",
+   "pass": true,
+   "summary": "85 of 85 places the brief asks for were placed",
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "bridges",
+   "title": "Every road that crosses water has a bridge or a ford",
+   "pass": true,
+   "summary": "14 crossings on new roads, 16 bridges and 2 fords in all",
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "clear",
+   "title": "Nothing stands on a road",
+   "pass": true,
+   "summary": "13813 trees, 308 buildings and stalls, 694 set-piece parts checked",
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "grades",
+   "title": "Roads climb 14% at most (paths to camps and landmarks 20%); places stand on walkable ground",
+   "pass": true,
+   "summary": "steepest new road 14.5% near 498, 33; 0 road points in a cutting or bank over 6 m; 4 switchbacks",
+   "problems": [],
+   "count": 0,
+   "steepest": 14.5
+  },
+  {
+   "id": "levels",
+   "title": "Levels rise smoothly from the start",
+   "pass": true,
+   "summary": "largest jump along a road: 2.5 levels; level follows the walk from the start (0.93, 1 = always)",
+   "problems": [],
+   "count": 0,
+   "worstJump": 2.5,
+   "trend": 0.93,
+   "regionTrend": {
+    "amberfield": 0.93,
+    "greyfell": 0.96,
+    "elderwood": 0.86,
+    "mirrorfens": 0.79,
+    "saltcliff": 0.92,
+    "redrock": 0.85,
+    "frostcrown": 0.73,
+    "cinderwaste": 0.48
+   }
+  },
+  {
+   "id": "pinned",
+   "title": "The hand-made map is unchanged",
+   "pass": true,
+   "summary": "201,448 ground points compared, 0 changed; 1073 points re-graded by the 2 gate roads (fingerprint 75509cbb = 75509cbb)",
+   "problems": [],
+   "count": 0,
+   "compared": 201448,
+   "gateCells": 1073,
+   "fingerprint": "75509cbb",
+   "fingerprintPinned": "75509cbb"
+  },
+  {
+   "id": "rivers",
+   "title": "Rivers only run downhill, lie in their beds and end in water",
+   "pass": true,
+   "summary": "17 rivers and streams, 9 lakes",
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "links",
+   "title": "Every road joins the network at both ends",
+   "pass": true,
+   "summary": "123 new roads, 148 in all; 148 joined to the start",
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "trees",
+   "title": "Trees are big (10-15x a person, giants in the woods)",
+   "pass": true,
+   "summary": "15,684 trees, median 22.62 m, tallest 50.32 m, 362 giants",
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "towns",
+   "title": "Every town has houses along its streets",
+   "pass": true,
+   "summary": "Harrowby 44, Wheatley 29, Harrowfield 12, Fellwick 28, Fellhold 11, Oakhollow 28, Reedby 29, Heronholm 8, Gullhaven 41, Sandford 28, Dustwell 27, Highcairn 18, Ashgate 5",
+   "problems": [],
+   "count": 0,
+   "housesPerTown": {
+    "harrowby": 44,
+    "wheatley": 29,
+    "harrowfield": 12,
+    "fellwick": 28,
+    "fellhold": 11,
+    "oakhollow": 28,
+    "reedby": 29,
+    "heronholm": 8,
+    "gullhaven": 41,
+    "sandford": 28,
+    "dustwell": 27,
+    "highcairn": 18,
+    "ashgate": 5
+   }
+  }
+ ],
+ "leftovers": [],
+ "pictures": [
+  {
+   "id": "brief",
+   "file": "stage-1-brief.webp",
+   "w": 900,
+   "h": 900,
+   "ms": 1385
+  },
+  {
+   "id": "shape",
+   "file": "stage-2-shape.webp",
+   "w": 900,
+   "h": 900,
+   "ms": 6906
+  },
+  {
+   "id": "regions",
+   "file": "stage-3-regions.webp",
+   "w": 900,
+   "h": 900,
+   "ms": 846
+  },
+  {
+   "id": "places",
+   "file": "stage-4-places.webp",
+   "w": 900,
+   "h": 900,
+   "ms": 1790
+  },
+  {
+   "id": "roads",
+   "file": "stage-5-roads.webp",
+   "w": 900,
+   "h": 900,
+   "ms": 9420
+  },
+  {
+   "id": "detail",
+   "file": "stage-6-detail.webp",
+   "w": 900,
+   "h": 900,
+   "ms": 3527
+  },
+  {
+   "id": "checks",
+   "file": "stage-7-checks.webp",
+   "w": 900,
+   "h": 900,
+   "ms": 10161
+  }
+ ]
+}

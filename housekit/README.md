@@ -1,6 +1,6 @@
 # House Kit — modular houses, villages and bridges for any game
 
-**Status:** prototype, in the game — every Oathwild town building, bridge and farm is drawn by this kit; round 2
+**Status:** **T5 (2026-12-15, tools overhaul):** Day / Dusk / Night and ground to the horizon. prototype, in the game — every Oathwild town building, bridge and farm is drawn by this kit; round 2
 (2026-11-28) made it a kit any game can use: one entry point (`js/housekit.js`), a JSON description + a seed → a
 village, its collision boxes and its numbers. Round 3 (2026-11-29): the landmarks are the game's real town buildings
 (inn, smithy, tower, chapel, stable, water mill…), one-storey cottages / workshops / long houses, farms (fence, open
@@ -1270,6 +1270,7 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-15** — Tools overhaul T5: **Day / Dusk / Night** in the header (☰ on a phone; `js/light.js`: sky, fill, sun and the kit's own night windows through `setNight`; `?light=`, kept per device); the ground no longer ends at each tab's patch: an apron from the patch's exact edge out under the haze (only outside the patch, so never through a brook, moat or hill). `tests/light.test.mjs`.
 - **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); softer grass on the review page.
 - 2026-11-26 — round 1: the house builder moved out of Oathwild into the kit; Codex-painted atlas, one material.
 - 2026-11-28 — round 2: public entry point, two styles, four cultures, hipped roofs, gablets, bridges on the atlas.

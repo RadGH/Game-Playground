@@ -16,8 +16,9 @@
       id: 'iconkit', news: 'data/changelog.json', title: 'Icon Kit', accent: '#e3b65c', tabs: '.ikr-tabs', tools: '.ikr-art', sticky: true,
       sub: 'Spell and ability icons for every game: painted pictures, layered frames and glyphs, and how each game uses them.',
       help: {
-        keys: [['Click an icon', 'see it larger with its details'], ['Painted / Drawn', 'switch which art is shown']],
-        touch: [['Tap an icon', 'see it larger with its details'], ['☰', 'Painted / Drawn art']],
+        about: 'Ability pictures is the kit as games use it now: one painted picture per ability, with a hotbar preview over a real game picture. Frame builder and the other tabs show the older layered icons and how each game picks its pictures.',
+        keys: [['Click a slot, then a picture', 'try it on the hotbar'], ['Click an icon', 'see it larger with its details'], ['Painted / Drawn', 'switch which art is shown']],
+        touch: [['Tap a slot, then a picture', 'try it on the hotbar'], ['Tap an icon', 'see it larger with its details'], ['☰', 'Painted / Drawn art']],
       },
     });
   </script>
@@ -26,7 +27,8 @@
       <button type="button" data-art="placeholder">Drawn</button>
     </div>
   <nav class="ikr-tabs" role="tablist" aria-label="Icon Kit views">
-    <button type="button" role="tab" data-tab="builder">Builder</button>
+    <button type="button" role="tab" data-tab="abilities">Ability pictures</button>
+    <button type="button" role="tab" data-tab="builder">Frame builder</button>
     <button type="button" role="tab" data-tab="compare">Compare</button>
     <button type="button" role="tab" data-tab="status">Status</button>
     <button type="button" role="tab" data-tab="items">Items</button>

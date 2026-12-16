@@ -1,17 +1,67 @@
-.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
-.name { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; cursor: pointer; }
-.name:hover { border-color: var(--accent); }
-.name .t { font-size: 15px; font-weight: 600; }
-.name .g { font-size: 11px; color: var(--fg2); font-family: var(--mono); }
-.name .f { font-size: 11px; color: var(--fg2); }
-.fav .name { border-color: var(--accent2); }
-.race-chips .chip { text-transform: capitalize; }
-#json { font-family: var(--mono); font-size: 11px; min-height: 260px; }
-.lang-info td { font-size: 12px; font-family: var(--mono); }
-.grid-all td { font-size: 12px; vertical-align: top; }
-.grid-all th { text-transform: capitalize; }
-
-/* the shared tool header (T1) sits above the three columns */
+/* Name Forge on the tools' shared look (shared/tool-look.css, T5 2026-12-15) */
 .layout { min-height: calc(100vh - var(--th-height, 62px)); }
 .sidebar { max-height: calc(100vh - var(--th-height, 62px)); }
-@media (max-width: 900px) { .sidebar { max-height: none; } }
+.layout.three { grid-template-columns: 300px minmax(0, 1fr) 320px; }
+
+/* race chips: buttons, a sideways row on a phone */
+.race-chips { gap: 6px; }
+.race-chips .chip { font: inherit; font-size: 13px; color: var(--fg); }
+.ng-what .row > label { min-width: 96px; }
+.ng-what select { flex: 1; min-width: 0; }
+.panel .row > input[type=text] { min-width: 0; }
+.panel > button.primary { width: 100%; margin-top: 4px; }
+.ng-lang { font-size: 13px; color: var(--fg2); }
+.ng-lang b { color: var(--fg); }
+.lang-info th { width: 72px; font-size: 12px; font-weight: 600; padding: 4px 6px 4px 0; }
+.lang-info td { font-size: 12px; font-family: var(--mono); word-break: break-word; }
+
+/* the names */
+.ng-bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.ng-bar h3 { margin: 0; }
+.ng-tip { flex: 1; min-width: 160px; }
+.ng-exports { display: flex; gap: 6px; }
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.name {
+  position: relative; display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+  background: linear-gradient(180deg, var(--bg3), color-mix(in srgb, var(--bg3) 70%, var(--bg2)));
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px 10px;
+  transition: border-color .12s, transform .12s;
+}
+.name:hover { border-color: color-mix(in srgb, var(--accent) 70%, var(--border)); }
+.name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.name.kept { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent) inset; }
+.name .t { font: 600 20px/1.2 var(--th-serif, Georgia, serif); color: var(--fg); margin-bottom: 4px; overflow-wrap: anywhere; }
+.name .g { font-size: 13px; color: var(--fg); }
+.name .f { font-size: 12px; color: var(--fg2); margin-top: 2px; }
+.ng-k { display: inline-block; min-width: 52px; margin-right: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--fg2); }
+.ng-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.ng-acts button { min-height: 32px; padding: 3px 11px; font-size: 12.5px; }
+.ng-keep { display: inline-flex; align-items: center; gap: 6px; }
+.ng-star { width: 12px; height: 12px; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: var(--fg2); }
+.ng-keep.on { border-color: var(--accent); color: var(--accent); }
+.ng-keep.on .ng-star { background: var(--accent); }
+.fav { grid-template-columns: 1fr; }
+
+/* map labels */
+.ng-mappanel .row { justify-content: flex-start; }
+.ng-mapseed { min-width: 64px; text-align: center; font-family: var(--mono); font-size: 13px; }
+.ng-map { display: block; width: 100%; max-width: 760px; border-radius: 10px; margin: 6px 0 10px; background: #c9b68a; box-shadow: 0 4px 18px rgba(0, 0, 0, .35); }
+.ng-maplist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; font-size: 13px; }
+.ng-maplist li { padding: 3px 0; border-bottom: 1px solid var(--border); }
+.ng-maplist .ng-k { min-width: 74px; }
+
+/* overview + JSON */
+.ng-all { overflow-x: auto; }
+.grid-all { min-width: 640px; }
+.grid-all td { font-size: 12.5px; vertical-align: top; }
+#json { font-family: var(--mono); font-size: 11px; min-height: 240px; }
+
+/* phone: one column, one scroller (lessons rule 11); the race chips are one sideways row */
+@media (max-width: 900px) {
+  .sidebar { max-height: none; }
+  .race-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin: 0 -2px; }
+  .race-chips::-webkit-scrollbar { display: none; }
+  .race-chips .chip { flex: none; }
+  .names { grid-template-columns: 1fr; }
+  .name .t { font-size: 22px; }
+}

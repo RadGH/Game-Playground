@@ -15,8 +15,11 @@
      ?live=0 skips the live channel. window.__tk = { ready, state, set(), stats(), wind } for tests. -->
 <script type="module">
 import { toolHeader } from '../shared/tool-header.js';
+import { liveWanted } from './js/live-client.js';
+// the live channel (editing with Claude) is for this PC only: localhost or ?live=1; public visits never see its pill
+const devLive = liveWanted();
 toolHeader({
-  id: "treekit", news: 'data/changelog.json', title: "Tree Kit", accent: "#9fcf6a", tabs: "#modes", tools: ["#live"], hint: '#hint',
+  id: "treekit", news: 'data/changelog.json', title: "Tree Kit", accent: "#9fcf6a", tabs: "#modes", tools: devLive ? ["#live"] : [], hint: '#hint',
   sub: "Oathwild's trees built from parts — trunk, roots, branches, leaf clumps, bark, wind — the same builder the game uses.",
   help: {
     keys: [["Drag","turn the view"],["Right-drag","move the view"],["Wheel","zoom in and out"]],
@@ -33,7 +36,7 @@ toolHeader({
   <button type="button" role="tab" data-mode="biome">Biomes</button>
   <button type="button" role="tab" data-mode="fell">Felling</button>
 </nav>
-<button type="button" class="tk-live" id="live" aria-live="polite"><i></i><span>Live channel…</span></button>
+<button type="button" class="tk-live tk-dev" id="live" aria-live="polite"><i></i><span>Live channel…</span></button>
 
 <main class="tk-main">
   <section class="tk-stage-wrap">
@@ -62,6 +65,7 @@ toolHeader({
       </div>
       <div class="tk-row tk-row-top"><span class="tk-lbl">State</span><div class="tk-chips tk-chips-s" id="o-state" role="radiogroup" aria-label="State"></div></div>
       <div class="tk-row"><span class="tk-lbl">Season</span><div class="tk-seg" id="o-season" role="radiogroup" aria-label="Season"></div></div>
+      <div class="tk-row"><span class="tk-lbl"></span><button type="button" class="tk-btn ghost" id="o-seasons">All four seasons side by side</button></div>
       <div class="tk-row"><label class="tk-lbl" for="o-snow">Snow</label><input type="range" id="o-snow" class="tk-range" min="0" max="1" step="0.05" value="0"><b id="o-snow-v" class="tk-val">0%</b></div>
       <div class="tk-row"><span class="tk-lbl">Camera</span><div class="tk-seg" id="o-cam" role="radiogroup" aria-label="Camera"><button type="button" data-v="ground">From the ground</button><button type="button" data-v="above">From above</button></div></div>
       <div class="tk-row"><span class="tk-lbl">Seed</span>
@@ -74,14 +78,14 @@ toolHeader({
     <section class="tk-card" data-for="one">
       <div class="tk-card-head"><h2>Parts</h2><span class="tk-dirty" id="dirty" hidden>Unsaved</span></div>
       <div id="knobs" class="tk-knobs"></div>
-      <div class="tk-actions">
+      <div class="tk-actions tk-dev">
         <button type="button" class="tk-btn" id="save">Save for the game</button>
         <button type="button" class="tk-btn ghost" id="revert">Back to saved</button>
       </div>
-      <p class="tk-note-s" id="save-msg"></p>
+      <p class="tk-note-s tk-dev" id="save-msg"></p>
     </section>
 
-    <section class="tk-card" data-for="one">
+    <section class="tk-card tk-dev" data-for="one">
       <div class="tk-card-head"><h2>Notes for Claude</h2><span class="tk-count" id="note-count"></span></div>
       <div class="tk-pin-new">
         <textarea id="note-text" rows="2" maxlength="400" placeholder="Trunk too thin, leaves too dark…" aria-label="Note text"></textarea>

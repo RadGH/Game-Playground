@@ -21,7 +21,7 @@ import { plantTrees } from './plant.js';
 import { createWind, WIND_PRESETS, WEATHER_WIND, WIND_GLSL } from './wind.js';
 import { sheafGeometry } from '../../proctown/js/propkit-three.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
-import { connectLive } from './live-client.js';
+import { connectLive, liveWanted } from './live-client.js';
 import { STATES, SEASONS, LIVING_STATES, DEADWOOD, STATE_LABEL, SEASON_LABEL, stateHeight } from './states.js';
 import { planBiome, biomeList } from './biome.js';
 import { createFallingLeaves, makeLeafPiles, treeSource } from './effects.js';
@@ -436,6 +436,8 @@ function setMode(m) {
   rebuild();
 }
 for (const b of $('modes').querySelectorAll('button')) b.onclick = () => setMode(b.dataset.mode);
+// T5: One tree → its group in the Matrix with a column per season (spring, summer, autumn, winter, winter with snow)
+$('o-seasons').onclick = () => { state.mGroup = GIANTS.includes(state.id) ? 'giants' : groupOf(state.id); state.mCols = 'seasons'; panelMatrix(); setMode('matrix'); };
 
 function speciesChips() {
   const el = $('species'); el.textContent = '';
@@ -596,8 +598,10 @@ $('rain').oninput = () => { state.rain = +$('rain').value / 100; $('rain-v').tex
 // ---------------------------------------------------------------- live channel, saving, notes
 const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 10 ? 'just now' : s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 let notes = [], dirty = new Set(), lastChange = null;
+const devLive = liveWanted();
+document.body.classList.toggle('tk-devlive', devLive);
 const live = connectLive({
-  enabled: q.get('live') !== '0',
+  enabled: devLive,
   onStatus(s) {
     const el = $('live'); el.classList.toggle('on', s.on); el.classList.toggle('off', !s.on);
     el.querySelector('span').textContent = s.on ? 'Live with Claude' : s.reason;

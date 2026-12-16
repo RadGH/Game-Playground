@@ -70,3 +70,20 @@ test('phone 360 x 640: one scroller, nothing wider than the screen, the fly view
   expect(errors).toEqual([]);
   await page.close();
 });
+
+// T5 (tools overhaul): with no brief in the address the page opens on its baked sample (worldbuild/sample/), not an empty map
+test('opens on the baked sample: seven stage pictures, the checks and the numbers, a picture on the map', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto('/worldbuild/');
+  await expect(page.locator('.wb-pic')).toHaveCount(7, { timeout: 30_000 });
+  await expect(page.locator('#sample-note')).toBeVisible();
+  expect(await page.locator('#report > li.pass').count()).toBeGreaterThanOrEqual(10);
+  expect(await page.locator('.wb-num').count()).toBeGreaterThan(8);
+  const lit = await page.evaluate(() => { const c = document.querySelector('#map'); const d = c.getContext('2d').getImageData(c.width / 2 - 20, c.height / 2 - 20, 40, 40).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4); });
+  expect(lit, 'the map shows a picture, not black').toBeGreaterThan(60);
+  await page.locator('#map').click();
+  await expect(page.locator('#spot')).toContainText('Build it live');
+  expect(errors).toEqual([]);
+});

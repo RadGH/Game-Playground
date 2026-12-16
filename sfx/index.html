@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sound Lab</title>
 <link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/tool-look.css">
 <link rel="stylesheet" href="sfx.css">
 <link rel="stylesheet" href="../shared/tool-header.css">
 </head>
@@ -16,7 +17,8 @@ toolHeader({
   tabs: [{ label: 'Sounds', href: './', current: true }, { label: 'Music', href: 'music.html' }],
   help: {
     keys: [['Click a sound', 'play it'], ['Method', 'how every sound in the catalog is made'], ['Volume', 'master and per-group levels']],
-    touch: [['Tap a sound', 'play it']],
+    touch: [['Tap a sound', 'play it'], ['Scenes', 'a few seconds of a place, mixed at the measured levels']],
+    about: 'Every sound name in the catalog, made four ways (recordings, synth, retro, or the best of both), measured and levelled so none is much louder or quieter than its neighbours. A sound shows its waveform once it is built; Measure all builds every one.',
   },
 });
 </script>
@@ -27,7 +29,7 @@ toolHeader({
     <div class="panel">
       <h3>Method</h3>
       <div class="method-pick">
-        <select id="method" data-tip="How every sound in the catalog is produced"></select>
+        <select id="method" aria-label="How every sound in the catalog is made"></select>
         <div id="method-card" class="method-card"></div>
       </div>
     </div>
@@ -44,22 +46,28 @@ toolHeader({
 
     <div class="panel">
       <h3>A/B compare</h3>
-      <p class="small muted" style="margin:0 0 6px">Same sound id through every method, with the level each one measured at.</p>
-      <select id="ab-id" style="width:100%"></select>
+      <p class="small muted" style="margin:0 0 6px">One sound made every way, with the level each one measured at.</p>
+      <select id="ab-id" style="width:100%" aria-label="Sound to compare"></select>
       <div class="row" style="margin-top:6px"><button id="ab-run" class="small">Build + play all</button></div>
       <div id="ab-out" class="ab-grid" style="margin-top:8px"></div>
     </div>
   </div>
 
-  <div>
-    <div class="panel">
+  <div class="sfx-main">
+    <div class="panel sfx-scenes">
+      <h3>Scenes</h3>
+      <p class="small muted" style="margin:0 0 8px">A few seconds of a place, mixed from the catalog at the levels below — nothing should jump out or drop away.</p>
+      <div id="scenes" class="scenes"></div>
+    </div>
+
+    <div class="panel" style="margin-top:12px">
       <div class="sfx-toolbar">
-        <button id="play-all" class="primary" data-tip="Play the whole catalog in order, one after another">▶ Play all</button>
+        <button id="play-all" class="primary">▶ Play all</button>
         <button id="stop" class="small">■ Stop</button>
-        <input id="filter" type="search" placeholder="filter ids…">
-        <label class="small">pan <input id="pan" type="range" min="-1" max="1" step="0.1" value="0" style="width:90px"></label>
-        <button id="build-all" class="small" data-tip="Render and measure every sound so the loudness table is complete">Measure all</button>
-        <button id="export" class="small">Export levels JSON</button>
+        <input id="filter" type="search" placeholder="Find a sound…" aria-label="Find a sound">
+        <label class="small sfx-pan">Pan <input id="pan" type="range" min="-1" max="1" step="0.1" value="0" style="width:90px"></label>
+        <button id="build-all" class="small">Measure all</button>
+        <button id="export" class="small">Save levels as JSON</button>
         <span id="built" class="small muted"></span>
       </div>
       <div id="grid"></div>
@@ -69,7 +77,7 @@ toolHeader({
       <h3>Loudness, before and after</h3>
       <p class="small muted" style="margin:0 0 6px">Measured with a K-weighted loudness estimate (the BS.1770 pre-filters over 400&nbsp;ms blocks; short clips get one ungated block). <b>Before</b> is what the method handed us, <b>after</b> is what plays. The peak ceiling is −1&nbsp;dBFS, and a limiter sits on the master bus for the moments when six sounds land together.</p>
       <div class="levels-wrap"><table class="levels" id="levels"><thead><tr>
-        <th>id</th><th>source</th><th>before LUFS</th><th>before peak</th><th>gain</th><th>after LUFS</th><th>after peak</th><th>aim</th><th>ms</th>
+        <th>Sound</th><th>Made by</th><th>before LUFS</th><th>before peak</th><th>gain</th><th>after LUFS</th><th>after peak</th><th>aim</th><th>ms</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
   </div>

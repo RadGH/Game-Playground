@@ -1,0 +1,64 @@
+/* Tool look (tools overhaul T5, 2026-12-15): the older text tools (Sound Lab, Name Forge, World Build) are built on
+   shared/style.css, whose default look is a blue accent with plain browser links and small form controls. Loaded
+   AFTER shared/style.css (and before the page's own css), this puts them on the tools' shared look: the header's
+   palette (shared/tool-header.css: dark panels, warm ink, the kit's one accent), Georgia panel heads, amber links,
+   44 px buttons and inputs on a phone, chips as pills. Nothing here is page specific.
+   Tokens come from tool-header.css (--th-*); the fallbacks keep a page right if that file loads late. */
+
+:root {
+  --bg: var(--th-bg, #16171c); --bg2: var(--th-panel, #1b1d23); --bg3: var(--th-panel-2, #23262e);
+  --fg: var(--th-ink, #ece8df); --fg2: var(--th-dim, #a29d93); --border: var(--th-line, #2d3039);
+  --accent: var(--th-accent, #e8a54b); --accent2: #d58a4f; --radius: 10px;
+  --ok: #7fd18b; --warn: #e8b54b; --bad: #e57368;
+  --font: var(--th-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+html, body { background: var(--bg); color: var(--fg); }
+
+/* links: the accent, underlined only on hover — never the browser's blue */
+a { color: var(--accent); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+/* panels: the tools' card look */
+.panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 0 rgba(255, 255, 255, .025) inset; }
+.panel > h3, h3 { font: 600 15px/1.3 var(--th-serif, Georgia, serif); color: var(--fg); text-transform: none; letter-spacing: 0; }
+.panel.collapsible > h3::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 1px; border: solid var(--fg2); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.panel.collapsible.closed > h3::before { content: ""; transform: rotate(-45deg); }
+.sidebar { background: var(--bg); }
+
+/* buttons and fields */
+button, select, input[type=text], input[type=number], input[type=search], textarea {
+  background: var(--bg3); color: var(--fg); border: 1px solid var(--th-line-2, #3a3e49); border-radius: 9px; min-height: 34px; padding: 6px 11px;
+}
+button { font-weight: 600; transition: border-color .12s, background .12s; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--th-accent-ink, #1a1408); border-color: var(--accent); }
+button.primary:hover { filter: brightness(1.08); }
+button.small { min-height: 30px; padding: 3px 10px; font-size: 12.5px; }
+select { padding-right: 28px; appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--fg2) 50%), linear-gradient(135deg, var(--fg2) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+input[type=range] { accent-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--fg2) 75%, transparent); }
+label { color: var(--fg2); }
+
+/* chips: pills with the accent when chosen */
+.chip { padding: 5px 12px; border-radius: 999px; font-size: 13px; background: var(--bg3); border: 1px solid var(--th-line-2, #3a3e49); }
+.chip:hover { border-color: var(--accent); }
+.chip.on { background: color-mix(in srgb, var(--accent) 22%, var(--bg3)); color: var(--fg); border-color: var(--accent); }
+.badge { border-radius: 999px; }
+table th { color: var(--fg2); }
+.toast { background: var(--bg2); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+
+/* phone: 44 px targets, no column is its own scroller (lessons rule 11: one scroller per screen) */
+@media (max-width: 900px) {
+  .layout, .layout.three { display: block; min-height: 0; }
+  .sidebar, .sidebar.right, .main { max-height: none; overflow: visible; border: 0; }
+  .sidebar { padding: 10px 12px 0; }
+  .main { padding: 10px 12px; }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  button, select, input[type=text], input[type=number], input[type=search] { min-height: 44px; }
+  button.small { min-height: 40px; }
+  .chip { min-height: 38px; display: inline-flex; align-items: center; }
+}

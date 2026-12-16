@@ -16,6 +16,8 @@ import { settleTab } from './page-settle.js';
 import { frontierTab } from './page-frontier.js';
 import { bridgesTab } from './page-bridges.js';
 import { adoptStage } from '../../shared/tool-stage.js';
+import { setNight } from './build.js';
+import { LIGHTS, LIGHT_IDS } from './light.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -35,6 +37,7 @@ const isType = k => !!kit?.S.types?.[k];
 
 const state = {
   mode: MODES.includes(Q.get('mode')) ? Q.get('mode') : 'one',
+  light: LIGHT_IDS.includes(Q.get('light')) ? Q.get('light') : (() => { try { const v = localStorage.getItem('housekit.light'); return LIGHT_IDS.includes(v) ? v : 'day'; } catch { return 'day'; } })(),
   kind: 'house', style: 'timber', wc: 3, dc: 2, storeys: 2, roofKind: 'clay', roofShape: Q.get('roofshape') || '', plaster: 0, slope: 0.15, seed: 4127,
   trade: '', jetty: true, chimney: true, quality: ['low', 'medium', 'high'].includes(Q.get('quality')) ? Q.get('quality') : 'medium',
   game: Q.get('house') || '', force: {}, mseed: 1,
@@ -72,7 +75,7 @@ scene.fog = new THREE.Fog('#bcd3e2', 120, 320);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 800);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
-scene.add(new THREE.HemisphereLight('#e8f0ff', '#6a5a40', 1.15));
+const hemi = new THREE.HemisphereLight('#e8f0ff', '#6a5a40', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff1d6', 2.1);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
@@ -87,8 +90,10 @@ function grassTexture() {
   x.fillStyle = '#7d9a52'; x.fillRect(0, 0, 256, 256);
   const r = rng(7);
   // T3: softer grass (it read as noisy pixels): gentle patches, then fine blades, in a narrow band of greens
-  for (let i = 0; i < 260; i++) { x.fillStyle = `hsla(${80 + r() * 18}, ${30 + r() * 12}%, ${27 + r() * 12}%, 0.4)`; x.beginPath(); x.arc(r() * 256, r() * 256, 8 + r() * 22, 0, Math.PI * 2); x.fill(); }
-  for (let i = 0; i < 2600; i++) { x.fillStyle = `hsla(${76 + r() * 24}, ${32 + r() * 14}%, ${25 + r() * 15}%, 0.6)`; x.fillRect(r() * 256, r() * 256, 1, 2 + r() * 3); }
+  // T5: drawn wrapped (each blob also across the edges it crosses), so the tile is seamless — the ground now runs to the
+  // horizon and a seam showed as a grid there
+  for (let i = 0; i < 260; i++) { x.fillStyle = `hsla(${80 + r() * 18}, ${30 + r() * 12}%, ${27 + r() * 12}%, 0.4)`; const cx = r() * 256, cy = r() * 256, rad = 8 + r() * 22; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { if (Math.abs(cx + ox - 128) > 128 + rad || Math.abs(cy + oy - 128) > 128 + rad) continue; x.beginPath(); x.arc(cx + ox, cy + oy, rad, 0, Math.PI * 2); x.fill(); } }
+  for (let i = 0; i < 2600; i++) { x.fillStyle = `hsla(${76 + r() * 24}, ${32 + r() * 14}%, ${25 + r() * 15}%, 0.6)`; const bx = r() * 256, by = r() * 256, bh = 2 + r() * 3; x.fillRect(bx, by, 1, bh); if (by + bh > 256) x.fillRect(bx, by - 256, 1, bh); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
@@ -100,7 +105,43 @@ function groundMesh(x0, z0, x1, z1, f, step = 2) {
   const P = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < P.count; i++) { P.setY(i, f(P.getX(i), P.getZ(i))); uv.setXY(i, P.getX(i) / 6, P.getZ(i) / 6); }
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, grassMat); m.receiveShadow = true; return m;
+  const m = new THREE.Mesh(g, grassMat); m.receiveShadow = true;
+  // T5: the ground no longer stops at the patch's edge — an apron runs from the edge (its exact heights, so no seam or
+  // step) out under the haze, easing to the edges' usual height. It lies only OUTSIDE the patch, so it can never poke
+  // through a brook, a moat or a hill inside it. Same material (a tab that recolours the ground recolours it too).
+  const apron = new THREE.Mesh(apronGeometry(x0, z0, x1, z1, f, step), grassMat); apron.receiveShadow = true; apron.name = 'ground-apron';
+  m.add(apron);
+  let mat = grassMat;
+  Object.defineProperty(m, 'material', { get: () => mat, set: v => { mat = v; apron.material = v; }, configurable: true });
+  return m;
+}
+/** the ring of ground round a patch: the patch's edge, a band easing to the edges' median height, then far out */
+function apronGeometry(x0, z0, x1, z1, f, step = 2) {
+  const span = Math.max(x1 - x0, z1 - z0);
+  const edge = [];   // round the rectangle, every ~step metres
+  const n = (a, b) => Math.max(2, Math.ceil(Math.abs(b - a) / Math.max(step, 1.5)));
+  for (let i = 0, k = n(x0, x1); i < k; i++) edge.push([x0 + (x1 - x0) * i / k, z0]);
+  for (let i = 0, k = n(z0, z1); i < k; i++) edge.push([x1, z0 + (z1 - z0) * i / k]);
+  for (let i = 0, k = n(x0, x1); i < k; i++) edge.push([x1 - (x1 - x0) * i / k, z1]);
+  for (let i = 0, k = n(z0, z1); i < k; i++) edge.push([x0, z1 - (z1 - z0) * i / k]);
+  const hs = edge.map(([x, z]) => f(x, z)).sort((a, b) => a - b), mid = hs[Math.floor(hs.length / 2)];
+  const rings = [[0, 0], [Math.max(8, span * 0.12), 0.75], [Math.max(30, span * 0.5), 1], [Math.max(500, span * 4), 1]];   // [metres out, how far to the median height]
+  const pos = [], uv = [], idx = [];
+  for (const [out, t] of rings) for (const [x, z] of edge) {
+    // push out square-ish: along the side's outward normal (corners diagonally), so the band keeps its width
+    const nx = x <= x0 + 1e-6 ? -1 : x >= x1 - 1e-6 ? 1 : 0, nz = z <= z0 + 1e-6 ? -1 : z >= z1 - 1e-6 ? 1 : 0;
+    const px = x + nx * out, pz = z + nz * out, y = f(x, z) * (1 - t) + mid * t;
+    pos.push(px, y, pz); uv.push(px / 6, pz / 6);
+  }
+  const E = edge.length;
+  for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < E; i++) {
+    const a = r * E + i, b = r * E + (i + 1) % E, c = (r + 1) * E + i, d = (r + 1) * E + (i + 1) % E;
+    idx.push(a, b, c, b, d, c);   // faces up
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 function resize() {
@@ -142,8 +183,23 @@ function houseInto(sink, h, ctx) {
   built.houses++; built.parts += d.parts.length;
   return d;
 }
+// ---------------------------------------------------------------- T5: Day / Dusk / Night (js/light.js): sky, sun, fill and
+// the kit's own lit windows (its night uniform); kept in the address (?light=dusk) and on this device
+const sunAt = { r: 20, c: new THREE.Vector3() };
+function applyLight() {
+  const L = LIGHTS[state.light] || LIGHTS.day;
+  scene.background.set(L.sky); scene.fog.color.set(L.sky);
+  hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
+  sun.color.set(L.sun[0]); sun.intensity = L.sun[1];
+  const [ox, oy, oz] = L.sunDir, r = sunAt.r, c = sunAt.c;
+  sun.position.set(c.x + r * ox, c.y + r * oy, c.z + r * oz); sun.target.position.copy(c);
+  for (const m of new Set([kit?.material, hk?.material].filter(Boolean))) if (m.userData?.hk) setNight(m, L.night, L.hour);
+  for (const b of document.querySelectorAll('#light [data-v]')) { const on = b.dataset.v === state.light; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }
+}
 function frame(radius, centre = new THREE.Vector3(), keep = false) {
-  sun.position.set(centre.x + radius * 0.7, centre.y + radius * 1.4, centre.z + radius * 0.9); sun.target.position.copy(centre);
+  sunAt.r = radius; sunAt.c.copy(centre);
+  const D = (LIGHTS[state.light] || LIGHTS.day).sunDir;
+  sun.position.set(centre.x + radius * D[0], centre.y + radius * D[1], centre.z + radius * D[2]); sun.target.position.copy(centre);
   const s = sun.shadow.camera; s.left = s.bottom = -radius * 1.2; s.right = s.top = radius * 1.2; s.near = 1; s.far = radius * 4; s.updateProjectionMatrix();
   if (keep) return;
   controls.target.copy(centre);
@@ -513,13 +569,19 @@ function rebuild(keepCam = false) {
     else if (state.mode === 'frontier') { cityFog ||= [scene.fog.near, scene.fog.far]; scene.fog.near = 260; scene.fog.far = 700; frontier.build(keepCam).catch(e => console.error(e)); }
     else buildPieces();
     writeUrl();
+    applyLight();
   });
 }
+for (const b of document.querySelectorAll('#light [data-v]')) b.addEventListener('click', () => {
+  state.light = b.dataset.v; try { localStorage.setItem('housekit.light', state.light); } catch { /* private window */ }
+  applyLight(); writeUrl();
+});
 function writeUrl() {
   {
     const u = new URL(location.href); bridges.url(u); walls.url(u); city.url(u); trades.url(u); settle.url(u); frontier.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
     if (state.mode === 'one' && state.hstone) u.searchParams.set('stone', state.hstone); else u.searchParams.delete('stone');
     if (state.mode === 'village' || state.mode === 'market' || state.mode === 'city') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
+    if (state.light !== 'day') u.searchParams.set('light', state.light); else u.searchParams.delete('light');
     history.replaceState(null, '', u);
   }
 }

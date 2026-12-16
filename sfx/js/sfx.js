@@ -226,6 +226,8 @@ export class Sfx {
 
   /** Catalog entry for an id, or null. */
   entry(id) { return this.byId.get(id) || null; }
+  /** a take already built under this method (for drawing its waveform), or null */
+  cached(id, variant = 0) { const r = this._cache.get(this._key(id, variant)); return r && !(r instanceof Promise) ? r : null; }
   /** Every id, in catalog order. */
   ids() { return this.catalog.sounds.map(s => s.id); }
   /** Ids grouped by category, in catalog order. */

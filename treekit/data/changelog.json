@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-t5",
+   "date": "2026-12-15",
+   "title": "No developer pill for visitors",
+   "items": [
+    "The Live channel pill and the Save / Notes cards (tools for editing trees with Claude on the home PC) no longer show on the public page."
+   ]
+  },
+  {
    "id": "2026-12-15-stage",
    "date": "2026-12-15",
    "title": "Nicer stage and a real person for scale",

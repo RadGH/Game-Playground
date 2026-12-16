@@ -178,3 +178,6 @@
 .tk-hp { height: 8px; margin: 10px 0 2px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 .tk-hp > i { display: block; height: 100%; width: 100%; background: #7cc48a; transition: width .15s; }
 .tk-hp.hurt > i { background: var(--amber); }
+
+/* T5: the live channel, Save for the game and Notes for Claude are developer tools (this PC, or ?live=1) */
+body:not(.tk-devlive) .tk-dev { display: none !important; }

@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-t5",
+   "date": "2026-12-15",
+   "title": "Opens on the painted ability pictures, with a hotbar",
+   "items": [
+    "The page opens on Ability pictures: all 215 painted pictures by family, with search.",
+    "A hotbar preview over a picture from Oathwild: tap a slot, then pictures to fill it; one slot shows a cooldown. Pictures used twice are marked."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

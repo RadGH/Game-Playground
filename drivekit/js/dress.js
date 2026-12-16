@@ -187,6 +187,21 @@ export function nearBoxes(boxes) {
   return (x, z, rr) => list.filter(b => Math.hypot(b.at[0] - x, b.at[2] - z) < rr + b.reach);
 }
 
+/**
+ * T5 (tools overhaul, lead review: "you can walk through the new buildings and fences on foot"): the same dressing as
+ * the walker's (Realm Kit controls) two sources — trunks and boulders as circles, House Kit buildings and fences as
+ * turned boxes (Realm Kit's box format, the same boxes the vehicles hit). Pure.
+ *   walkSolids(D, boxes) → { colliders(x, z, r) → [[x, z, radius]], boxes(x, z, r) → [{ x, z, w, d, yaw, y0, y1 }] }
+ */
+export function walkSolids(D, boxes = []) {
+  const circles = [...D.trees.map(t => [t.x, t.z, Math.max(0.25, t.r)]), ...D.rocks.map(k => [k.x, k.z, Math.max(0.3, Math.min(k.reach * 0.8, k.reach))])];
+  const list = boxes.filter(b => b.y1 - b.y0 > 0.2).map(b => ({ x: b.at[0], z: b.at[1], w: b.w, d: b.d, yaw: b.yaw || 0, y0: b.y0, y1: b.y1, reach: Math.hypot(b.w, b.d) / 2 }));
+  return {
+    colliders: (x, z, r) => circles.filter(([cx, cz, cr]) => Math.abs(cx - x) < r + cr && Math.abs(cz - z) < r + cr),
+    boxes: (x, z, r) => list.filter(b => Math.hypot(b.x - x, b.z - z) < r + b.reach),
+  };
+}
+
 /** The rock garden's physics spheres drawn as Biome Kit boulders (as wide as the sphere, seated on the ground). */
 export function trackRock(s, i, groundAt) {
   const r = rngOf(1000 + i), kind = i % 3 ? 'boulder' : 'mossy_boulder', look = i % LOOKS, P = PROPS.kinds[kind];

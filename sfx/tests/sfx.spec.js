@@ -254,4 +254,23 @@ test.describe('sound lab', () => {
     expect(await page.evaluate(async () => !!(await window.sfxDemo.sfx.play('ui.click')))).toBe(true);
     expect(errors).toEqual([]);
   });
+
+  // T5 (tools overhaul): a scene plays its bed and hits, then every sound it used shows a waveform; display names in the
+  // compare picker; no browser tooltips
+  test('a scene plays, its sounds then show waveforms; the compare picker shows names, not ids', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('sfx/');
+    await page.waitForFunction(() => !!window.sfxDemo);
+    await page.locator('.scene').first().click();
+    await expect(page.locator('.scene.playing')).toHaveCount(1, { timeout: 30_000 });
+    await expect.poll(() => page.evaluate(() => window.sfxDemo.sfx.loopingIds()), { timeout: 30_000 }).toContain('ambience.forest');
+    await expect(page.locator('.scene.playing')).toHaveCount(0, { timeout: 30_000 });
+    expect(await page.locator('.sound canvas.wave').count()).toBeGreaterThanOrEqual(8);
+    const opt = await page.locator('#ab-id option:checked').textContent();
+    expect(opt).toBe('Fire impact');
+    expect(await page.locator('#ab-id optgroup').count()).toBeGreaterThanOrEqual(8);
+    expect(await page.locator('[title]').count(), 'no browser title tooltips').toBe(0);
+    expect(errors).toEqual([]);
+  });
 });

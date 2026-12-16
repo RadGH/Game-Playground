@@ -39,3 +39,20 @@ test('helpers: syllabify, respell, pluralize', () => {
   assert.equal(respellOf('Thalen Ashvine'), 'THA-len ASH-vine');
   assert.equal(pluralize('wolf'), 'wolves'); assert.equal(pluralize('fox'), 'foxes'); assert.equal(pluralize('company'), 'companies'); assert.equal(pluralize('tooth'), 'teeth');
 });
+
+// T5 (tools overhaul): Map labels — a small land named in one race's language
+import { planMap } from '../js/mapnames.js';
+test('map labels: every race names a land the same way twice, labels kept apart, places on land', () => {
+  for (const race of gen.races) {
+    const a = planMap(gen, { race, seed: 9 }), b = planMap(gen, { race, seed: 9 });
+    assert.deepEqual(a.places.map(p => p.name), b.places.map(p => p.name), race);
+    assert.ok(a.places.length >= 5 && a.marks.length >= 2, `${race}: ${a.places.length} places, ${a.marks.length} landmarks`);
+    assert.ok(a.region.name && a.faction.name && a.motto, race);
+    const all = [...a.places, ...a.marks];
+    for (const p of all) assert.ok(a.land(p.x, p.y) >= 0.5, `${race}: ${p.name} in the sea`);
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const p = all[i], q = all[j];
+      assert.ok(Math.abs(p.x - q.x) > 80 || Math.abs(p.y - q.y) > 30, `${race}: ${p.name} and ${q.name} overlap`);
+    }
+  }
+});

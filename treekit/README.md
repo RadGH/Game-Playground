@@ -1,6 +1,6 @@
 # Tree Kit — Oathwild's trees, built from parts, in one wind
 
-**Status:** prototype, in the game and ready for other games. Round 3 (2026-11-30, owner, with a picture of a painted fantasy forest:
+**Status:** **T5 (2026-12-15, tools overhaul):** the Live channel shows only on this PC. prototype, in the game and ready for other games. Round 3 (2026-11-30, owner, with a picture of a painted fantasy forest:
 *"this is how trees should look … Fantasy"*): 57 species (fruit trees, bushes, giants, biome trees), every species its own
 painted leaf, forked fantasy crowns, pointed conifers, states (sapling … ancient, bare, dead, stump, fallen, log), seasons and
 snow, falling leaves and leaf piles, 17 real-world biomes, and a Matrix view of all of it. **Round 4 (2026-11-30): softer
@@ -647,6 +647,7 @@ was the best base, so it moved here and grew:
 
 ## History
 
+- **2026-12-15** — Tools overhaul T5: the Live channel (pill, Save for the game, Notes for Claude) only on this PC (`liveWanted()`: localhost / the live port / `?live=1`); public visits never see it or log a refused connection (`tests/live-wanted.test.mjs`).
 - **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); the 1.8 m person is a Tabard traveller (baked still, instanced: one draw per material however many stand).
 - **2026-12-10** — V2 felling (Realm Kit / Drive Kit helper): `js/edits.js`, `js/fell.js`, `js/fall-fx.js`,
   `data/wood.json`, the `felled` state, the Felling view; 8 + 1 tests; Realm Kit and Drive Kit wired.

@@ -1,3 +1,10 @@
-html, body { margin: 0; height: 100%; background: #121a20; color: #e8eef2; font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
+html, body { margin: 0; height: 100%; background: #1b2733; color: #e8eef2; font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
 canvas { position: fixed; inset: 0; display: block; }
 .hint { position: fixed; top: 12px; left: 16px; right: 16px; margin: 0; color: #9fb0bc; }
+
+/* T5: what the page shows, under the header pills; the live numbers under it */
+.td-card { position: fixed; top: calc(var(--th-bottom, 64px) + 10px); left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); box-sizing: border-box;
+  padding: 11px 15px; border-radius: 12px; background: rgba(22, 24, 30, .78); border: 1px solid rgba(255, 255, 255, .08); backdrop-filter: blur(6px);
+  color: #e8e3d8; font-size: 14px; line-height: 1.45; pointer-events: none; }
+.td-card b { color: #fff; }
+.td-read { display: block; margin-top: 5px; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #f0c27a; }

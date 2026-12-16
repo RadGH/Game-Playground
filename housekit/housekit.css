@@ -118,3 +118,7 @@
 .hk-bkind small { color: var(--fg2); font-size: 12px; line-height: 1.4; opacity: .85; }
 .hk-bkind[aria-pressed="true"] { border-color: var(--gold); background: #3a2d1a; }
 .hk-bkind:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* T5: Day / Dusk / Night (in the header on a wide screen, in ☰ on a phone) */
+.hk-light button { min-height: 36px; color: var(--fg2, #a8adb8); }
+.hk-light button.on { background: color-mix(in srgb, var(--gold, #e9c27a) 25%, #1c1712); color: var(--gold, #e9c27a); }

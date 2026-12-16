@@ -13,6 +13,9 @@ import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS, rockSets, rockSetOf, rockLook, loadKitTextures, WATER_SCENES, planWaterScene, buildWaterScene, riverStyleOf } from './kit.js';
 import { styleFor } from '../../waterkit/js/styles.js';
 import { adoptStage, createScaleFigure } from '../../shared/tool-stage.js';
+import { sourceLine } from './names.js';
+import { BIOMES as TREE_BIOMES } from '../../treekit/js/species.js';
+const TREE_LABELS = Object.fromEntries(Object.entries(TREE_BIOMES.biomes).map(([id, b]) => [id, b.label]));
 // K11: the ground cover (painted plants in near / mid / far layers); ?cover=0 = the old blade field (before / after)
 const COVER = new URLSearchParams(location.search).get('cover') !== '0';
 import { ROCKS } from './data.js';
@@ -164,7 +167,7 @@ async function viewBiome() {
   $('b-about').textContent = B.about;
   facts($('b-facts'), [['Trees', n0(plan.counts.trees)], ['Bushes', n0(plan.counts.shrubs)], ['Fallen trees and stumps', n0(plan.counts.deadwood)],
     ['Rocks', n0(plan.counts.rocks)], ['Other props', n0(plan.counts.props)], ['Things you bump into', n0(plan.counts.colliders)],
-    ['Climate', `${climateWord(B.climate)}`], ['Came from', B.sources], ...(P ? [['Water', `${P.label}: ${P.styleLabel}`], ['On its shore', n0(water.plan.items.length + water.plan.shrubs.length) + ' plants, stones and things']] : [])]);
+    ['Climate', `${climateWord(B.climate)}`], ['Came from', sourceLine(B.sources, TREE_LABELS)], ...(P ? [['Water', `${P.label}: ${P.styleLabel}`], ['On its shore', n0(water.plan.items.length + water.plan.shrubs.length) + ' plants, stones and things']] : [])]);
   waterNote(P);
   $('b-seed-v').textContent = `Planting ${n0(state.seed)}`;
 }
@@ -424,7 +427,8 @@ function onRoad(plan, M) { let n = 0; for (const k of ['trees', 'rocks', 'props'
 
 function facts(dl, rows) {
   dl.textContent = '';
-  for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); }
+  // (T5: a long line of words — "Came from" — reads as text, not as a number column)
+  for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; if (String(b).length > 28) dd.className = 'bk-words'; dl.append(dt, dd); }
 }
 
 // ---------------------------------------------------------------- building, one at a time

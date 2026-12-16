@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-t5",
+   "date": "2026-12-15",
+   "title": "Plain names where a biome came from",
+   "items": [
+    "A biome's “Came from” line says Broadleaf wood, Temperate forest and so on, never code names."
+   ]
+  },
+  {
    "id": "2026-12-15-stage",
    "date": "2026-12-15",
    "title": "Nicer stage and a real person for scale",

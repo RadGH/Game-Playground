@@ -1,8 +1,9 @@
-// Icon Kit review page: Builder, Compare, Status, Items, Class sheet, In game (Oathwild), Coverage (per game), Old library, Glyph matrix.
+// Icon Kit review page: Ability pictures (T5: the 215 painted pictures + a hotbar preview, the page opens here), Builder, Compare, Status, Items, Class sheet, In game (Oathwild), Coverage (per game), Old library, Glyph matrix.
 // Reads Oathwild's spell and class data read-only (its own rules/spells.js builds the catalogue) and its current icon
 // code, and the old SVG icon library — nothing here writes to a game.
 import { loadKit, SHAPES, STATES, SIZES, DISPELS, ITEM_STATES } from './iconkit.js';
 import { collectGame, SOURCES, GROUPS, pct } from './coverage.js';
+import { abilityGroups, fillHotbar, HOTBAR_SLOTS, BACKDROPS } from './hotbar.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,12 +14,13 @@ const store = {
 };
 
 const kit = await loadKit();
-const TABS = ['builder', 'compare', 'status', 'items', 'classes', 'oathwild', 'coverage', 'library', 'matrix'];
+const TABS = ['abilities', 'builder', 'compare', 'status', 'items', 'classes', 'oathwild', 'coverage', 'library', 'matrix'];
 const B_DEFAULT = { glyph: 'fireball', plate: 'stone', cls: 'mage', glowFrom: 'fire', custom: false, tint: '#38469a', glowColor: '#ff9a3a', glyphTint: '#ff8a30', strength: 0.65,
   glow: 'soft', frame: 'gold', frameColor: 'gold', frameHex: '#e2b85a', size: 64, state: 'ready', dispel: '',
   cd: 0, secs: 0, cast: -1, castStyle: 'bottom', stacks: 0, maxStacks: 5, dur: 0, animate: true };
 const state = {
-  tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'builder',
+  tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'abilities',
+  ab: Object.assign({ q: '', fam: '', backdrop: 'vale', size: 52, slot: 0, bar: null }, store.get('abilities', {}), { q: '' }),
   art: store.get('art', 'best'),
   shape: store.get('shape', 'circle'),
   b: Object.assign({}, B_DEFAULT, store.get('builder2', {})),
@@ -101,7 +103,7 @@ function setTab(t) {
 }
 function render() {
   stopLoop();
-  ({ builder: renderBuilder, compare: renderCompare, status: renderStatus, items: renderItems, classes: renderClasses, oathwild: renderOathwild, coverage: renderCoverage, library: renderLibrary, matrix: renderMatrix })[state.tab]();
+  ({ abilities: renderAbilities, builder: renderBuilder, compare: renderCompare, status: renderStatus, items: renderItems, classes: renderClasses, oathwild: renderOathwild, coverage: renderCoverage, library: renderLibrary, matrix: renderMatrix })[state.tab]();
 }
 document.querySelector('.ikr-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 document.querySelector('.ikr-art').addEventListener('click', e => {
@@ -477,6 +479,64 @@ async function renderOathwild() {
   f.addEventListener('change', e => { if (e.target.name === 'cls') { o.cls = e.target.value; renderOathwild(); } });
   f.addEventListener('input', e => { if (e.target.name === 'q') { o.q = e.target.value; clearTimeout(renderOathwild.t); renderOathwild.t = setTimeout(() => { renderOathwild().then(() => { const s = $('input[name=q]', view); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }); }, 200); } });
   onSeg(f, 'only', v => { o.only = v === 'true'; renderOathwild(); });
+}
+
+// ---- Ability pictures (tools overhaul T5) ------------------------------------------------------------------------------
+// The kit's current look: one painted picture per ability (data/abilities.json, no frame or ring — owner 2026-12-04),
+// by family with search, and a HOTBAR PREVIEW over a picture from a real game (Oathwild's region pictures) to judge
+// icons where a player meets them: tap a slot, then tap pictures to fill it; a cooldown sweeps over one slot.
+const AB = kit.data.abilities || null;
+let abData = null;
+const loadAbilities = () => abData ??= (AB ? Promise.resolve(AB) : fetch(new URL('../data/abilities.json', import.meta.url)).then(r => r.json()));
+const abUrl = f => new URL('../' + f, import.meta.url).href;
+async function renderAbilities() {
+  const data = await loadAbilities();
+  if (state.tab !== 'abilities') return;
+  const a = state.ab, fam = data.families;
+  const byId = new Map(data.icons.map(i => [i.id, i]));
+  a.bar = fillHotbar(a.bar, data.icons);
+  const save = () => store.set('abilities', { fam: a.fam, backdrop: a.backdrop, size: a.size, slot: a.slot, bar: a.bar });
+  const groups = abilityGroups(data, { q: a.q, family: a.fam });
+  const shown = groups.reduce((n, g) => n + g.icons.length, 0);
+  const bd = BACKDROPS.find(b => b.id === a.backdrop) || BACKDROPS[0];
+  const repeats = new Set(a.bar.filter((id, i) => id && a.bar.indexOf(id) !== i));
+  view.innerHTML = `<section class="ikr-ab">
+    <div class="ikr-hb" style="--hb:${a.size}px">
+      <img class="ikr-hb-bg" src="${esc(new URL(bd.file, import.meta.url).href)}" alt="" decoding="async">
+      <div class="ikr-hb-shade"></div>
+      <p class="ikr-hb-cap">${esc(bd.name)} · tap a slot, then tap pictures below to fill it</p>
+      <div class="ikr-hb-bar" role="group" aria-label="Hotbar preview">
+        ${a.bar.map((id, i) => { const ic = byId.get(id); return `<button type="button" class="ikr-hb-slot${i === a.slot ? ' is-on' : ''}${repeats.has(id) ? ' is-repeat' : ''}${i === 2 ? ' is-cd' : ''}" data-slot="${i}" aria-label="Slot ${(i + 1) % 10}: ${esc(ic?.name || 'empty')}">
+          ${ic ? `<img src="${esc(abUrl(ic.file))}" alt="" decoding="async">` : ''}<kbd>${(i + 1) % 10}</kbd>${i === 2 ? '<i class="ikr-hb-sweep"></i><b class="ikr-hb-secs">4</b>' : ''}</button>`; }).join('')}
+      </div>
+    </div>
+    <div class="ikr-filters ikr-ab-filters">
+      <div class="ikr-field"><span>Backdrop</span>${seg('backdrop', BACKDROPS.map(b => [b.id, b.short]), a.backdrop)}</div>
+      <div class="ikr-field"><span>Slot size</span>${seg('size', [[40, 'Small'], [52, 'Game'], [64, 'Large']], a.size)}</div>
+      <div class="ikr-field"><span>Hotbar</span><div class="ikr-seg"><button type="button" data-ab="shuffle">Fill with others</button><button type="button" data-ab="clear">Empty it</button></div></div>
+      <label class="ikr-field ikr-grow"><span>Search</span><input type="search" name="q" value="${esc(a.q)}" placeholder="Name or tag: fire, heal, bow…" autocomplete="off"></label>
+      <div class="ikr-field ikr-ab-fams"><span>Family</span><div class="ikr-seg ikr-seg-wrap" data-seg="fam"><button type="button" data-v="" class="${a.fam ? '' : 'is-on'}">All ${data.icons.length}</button>${Object.entries(fam).map(([k, f]) => `<button type="button" data-v="${k}" class="${a.fam === k ? 'is-on' : ''}" style="--fam:${f.ring}">${esc(f.name)}</button>`).join('')}</div></div>
+    </div>
+    <p class="ikr-lead">${shown} painted pictures${a.q || a.fam ? ' match' : ''} — one per ability, named for what it does so any game can use it. ${repeats.size ? `<b class="ikr-warn">${repeats.size} picture${repeats.size > 1 ? 's' : ''} twice on the bar.</b>` : ''}</p>
+    ${shown ? '' : '<p class="ikr-empty">No pictures match.</p>'}
+    ${groups.map(g => `<article class="ikr-abfam"><h2><span class="ikr-swatch" style="--sw:${g.ring}"></span>${esc(g.name)} <small>${g.icons.length}</small></h2>
+      <div class="ikr-abgrid">${g.icons.map(i => `<button type="button" class="ikr-abcell${a.bar.includes(i.id) ? ' is-on' : ''}" data-ab-id="${esc(i.id)}"><img src="${esc(abUrl(i.file))}" alt="" loading="lazy" decoding="async"><b>${esc(i.name)}</b><small>${esc(i.tags.slice(0, 3).join(' · '))}</small></button>`).join('')}</div></article>`).join('')}
+  </section>`;
+  const sec = $('.ikr-ab', view);
+  sec.addEventListener('click', e => {
+    const slot = e.target.closest('[data-slot]');
+    if (slot) { a.slot = +slot.dataset.slot; save(); renderAbilities(); return; }
+    const cell = e.target.closest('[data-ab-id]');
+    if (cell) { a.bar[a.slot] = cell.dataset.abId; a.slot = (a.slot + 1) % HOTBAR_SLOTS; save(); const y = scrollY; renderAbilities().then(() => window.scrollTo(0, y)); return; }
+    const act = e.target.closest('[data-ab]');
+    if (act) { a.bar = act.dataset.ab === 'clear' ? Array(HOTBAR_SLOTS).fill('') : fillHotbar(null, data.icons, Math.floor(Math.random() * 1e6)); a.slot = 0; save(); renderAbilities(); }
+  });
+  onSeg(sec, 'backdrop', v => { a.backdrop = v; save(); renderAbilities(); });
+  onSeg(sec, 'size', v => { a.size = +v; save(); renderAbilities(); });
+  onSeg(sec, 'fam', v => { a.fam = v; save(); renderAbilities(); });
+  sec.addEventListener('input', e => { if (e.target.name === 'q') { a.q = e.target.value; clearTimeout(renderAbilities.t); renderAbilities.t = setTimeout(() => { renderAbilities().then(() => { const s = $('input[name=q]', view); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }); }, 200); } });
+  // one cooldown on slot 3 sweeps round and counts down (the one animation loop, stopped on a tab change)
+  let t = 0; timer = setInterval(() => { t = (t + 0.1) % 4; const s = $('.ikr-hb-slot.is-cd', view); if (!s) return; s.style.setProperty('--cd', String(1 - t / 4)); $('.ikr-hb-secs', s).textContent = Math.ceil(4 - t); }, 100);
 }
 
 // ---- Coverage (Codex backlog row "Icon Kit", 2026-12-01) -----------------------------------------------------------

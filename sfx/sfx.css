@@ -1,4 +1,4 @@
-/* Sound Lab gallery. Dark, dense, built for scanning 118 rows — not for looking pretty. */
+/* Sound Lab gallery: dense, built for scanning ~200 sounds; on the tools' shared look (shared/tool-look.css, T5). */
 
 .sfx-wrap { padding: 12px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (max-width: 900px) { .sfx-wrap { grid-template-columns: minmax(0, 1fr); } .sfx-side { position: static; } }
@@ -64,3 +64,40 @@ table.levels td.off { color: #e0b060; }
 .ab-cell { background: #1b1e25; border: 1px solid #2c313c; border-radius: 6px; padding: 6px; font-size: 11px; }
 .ab-cell h4 { margin: 0 0 4px; font-size: 12px; }
 .ab-cell .lvl { color: #8a94a6; }
+
+/* T5 (tools overhaul): the shared look's palette, waveforms, scenes, phone layout */
+.sound { background: var(--bg3); border-color: var(--border); border-radius: 10px; padding: 7px 9px; grid-template-columns: 34px minmax(0, 1fr); }
+.sound:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.sound button.go { width: 32px; height: 32px; min-height: 32px; font-size: 12px; }
+.sound .name { font-size: 13px; color: var(--fg); }
+.sound .sub { font-size: 11px; color: var(--fg2); }
+.sound .sub .src.library { color: #8fd6a6; } .sound .sub .src.synth { color: #f0c27a; } .sound .sub .src.retro { color: #e59a7a; }
+.sound-body { min-width: 0; }
+canvas.wave { display: block; width: 100%; height: 22px; margin-top: 3px; }
+.cat-head h3 { font-size: 15px; }
+.cat-head .target { color: var(--fg2); }
+.ab-cell { background: var(--bg3); border-color: var(--border); border-radius: 10px; }
+.ab-cell .lvl { color: var(--fg2); }
+.ab-cell canvas.wave { margin: 4px 0; }
+table.levels th { background: var(--bg2); color: var(--fg2); }
+table.levels th, table.levels td { border-color: var(--border); }
+.levels-wrap { border-color: var(--border); }
+.scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.scene { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; min-height: 0; font-weight: 400;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--bg3)), var(--bg3)); border-radius: 12px; }
+.scene b { font: 600 15px/1.25 var(--th-serif, Georgia, serif); color: var(--fg); }
+.scene span { font-size: 12.5px; color: var(--fg2); }
+.scene i { font-style: normal; font-size: 11px; color: var(--accent); }
+.scene.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.scene.playing i::after { content: " · playing — tap to stop"; }
+.sfx-pan { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 900px) {
+  /* phone: Scenes first, then the method / volume / compare cards, then the sounds and the table */
+  .sfx-wrap { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .sfx-side, .sfx-main { display: contents; }
+  .sfx-scenes { order: -1; }
+  .sfx-wrap .panel { margin: 0 !important; }
+  .sfx-toolbar input[type=search] { flex: 1; min-width: 0; width: auto; }
+  .levels-wrap { max-height: none; overflow: visible; overflow-x: auto; }
+  .sound-grid { grid-template-columns: minmax(0, 1fr); }
+}

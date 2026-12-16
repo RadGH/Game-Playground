@@ -3,6 +3,7 @@
 import { Sfx, METHODS, METHOD_ORDER } from './sfx.js';
 import { el, downloadJSON, toast } from '../../shared/ui.js';
 import { currentHeader } from '../../shared/tool-header.js';
+import { SCENES, peaksOf, sourceWord } from './scenes.js';
 
 const $ = id => document.getElementById(id);
 const status = $('status');
@@ -32,7 +33,7 @@ function renderMethod() {
     el('div', {}, el('span', { class: 'badge ' + badgeClass(m), text: m.badge }), document.createTextNode(' ' + m.license)),
     el('ul', { class: 'pros' }, ...m.pros.map(p => el('li', { class: 'good', text: p }))),
     el('ul', { class: 'cons' }, ...m.cons.map(p => el('li', { class: 'bad', text: p }))),
-    el('p', { class: 'muted', style: 'margin:0', text: `${covered} of ${sfx.ids().length} ids use recorded samples under this method; the rest are synthesized.` }),
+    el('p', { class: 'muted', style: 'margin:0', text: `${covered} of ${sfx.ids().length} sounds use recordings under this method; the rest are synthesized.` }),
   );
 }
 
@@ -72,12 +73,25 @@ function soundRow(entry) {
   const src = sfx.sourceOf(entry.id) || 'synth';
   const lvl = sfx.levels(entry.id, 0);
   const sub = el('div', { class: 'sub' },
-    el('span', { class: 'src ' + src, text: src }),
-    el('span', { class: 'lv', text: lvl ? `${lvl.after.lufs.toFixed(1)} LUFS` : '' }));
-  const node = el('div', { class: 'sound' + (entry.loop ? ' loopish' : ''), 'data-id': entry.id },
-    el('button', { class: 'go', text: entry.loop ? '⟲' : '▶', onclick: () => hit(entry.id, node) }),
-    el('div', {}, el('div', { class: 'name', text: entry.label, title: entry.id }), sub, meterBar(lvl, sfx.targetFor(entry.id))));
+    el('span', { class: 'src ' + src, text: sourceWord(src) }),
+    el('span', { class: 'lv', text: lvl ? `${lvl.after.lufs.toFixed(1)} LUFS` : 'not built yet' }));
+  const rec = sfx.cached(entry.id, 0);
+  const node = el('div', { class: 'sound' + (entry.loop ? ' loopish' : '') + (rec ? ' built' : ''), 'data-id': entry.id },
+    el('button', { class: 'go', text: entry.loop ? '⟲' : '▶', 'aria-label': `Play ${entry.label}`, onclick: () => hit(entry.id, node) }),
+    el('div', { class: 'sound-body' }, el('div', { class: 'name', text: entry.label }), sub, rec ? wave(rec) : meterBar(lvl, sfx.targetFor(entry.id))));
   return node;
+}
+
+// the clip's waveform (min / max per slice of the levelled buffer), coloured by how close it sits to its target
+function wave(rec) {
+  const c = el('canvas', { class: 'wave', width: 240, height: 34, 'aria-hidden': 'true' });
+  const { min, max } = peaksOf(rec.buffer.getChannelData(0), 120);
+  const g = c.getContext('2d'), mid = 17;
+  g.fillStyle = 'rgba(255, 255, 255, .05)'; g.fillRect(0, mid, 240, 1);
+  const grad = g.createLinearGradient(0, 0, 0, 34); grad.addColorStop(0, '#f0c27a'); grad.addColorStop(0.5, '#e8a54b'); grad.addColorStop(1, '#b8722c');
+  g.fillStyle = grad;
+  for (let i = 0; i < 120; i++) { const t = Math.max(1, (max[i] - min[i]) * 16); g.fillRect(i * 2, mid - max[i] * 16, 1.4, t); }
+  return c;
 }
 
 async function hit(id, node) {
@@ -107,7 +121,7 @@ function renderGrid() {
     wrap.append(el('div', { class: 'cat-block' },
       el('div', { class: 'cat-head' },
         el('h3', { text: CAT_LABEL(cat) }),
-        el('span', { class: 'target', text: `target ${sfx.categories[cat].target} LUFS · bus ${sfx.categories[cat].bus} · ${rows.length} sounds` })),
+        el('span', { class: 'target', text: `aim ${sfx.categories[cat].target} LUFS · ${({ sfx: 'Effects', ui: 'Interface', ambience: 'Ambience' })[sfx.categories[cat].bus] || sfx.categories[cat].bus} slider · ${rows.length} sounds` })),
       el('div', { class: 'sound-grid' }, ...rows.map(soundRow))));
   }
   $('grid').replaceChildren(wrap);
@@ -122,30 +136,30 @@ $('play-all').onclick = async () => {
   const ids = sfx.ids().filter(id => !sfx.entry(id).loop);
   for (const id of ids) {
     if (playAllStop) break;
-    status.textContent = 'playing ' + id;
+    status.textContent = 'Playing ' + (sfx.entry(id)?.label || id);
     const node = document.querySelector(`.sound[data-id="${CSS.escape(id)}"]`);
     node?.classList.add('playing');
     const h = await sfx.play(id, { pan: +$('pan').value });
     if (h) await Promise.race([h.done, new Promise(r => setTimeout(r, 1400))]);
     node?.classList.remove('playing');
   }
-  status.textContent = 'done';
+  status.textContent = 'Done';
   renderGrid(); renderLevels();
 };
 
-$('stop').onclick = () => { playAllStop = true; sfx.stopAll(); status.textContent = 'stopped'; };
+$('stop').onclick = () => { playAllStop = true; stopScene(); sfx.stopAll(); status.textContent = 'Stopped'; };
 
 $('build-all').onclick = async () => {
-  status.textContent = 'measuring…';
+  status.textContent = 'Measuring…';
   const t0 = performance.now();
   await sfx.preload(null, { variants: 1 });
-  status.textContent = `measured ${sfx.normalizationTable().length} clips in ${Math.round(performance.now() - t0)} ms`;
+  status.textContent = `Measured ${sfx.normalizationTable().length} clips in ${Math.round(performance.now() - t0)} ms`;
   renderGrid(); renderLevels();
 };
 
 $('export').onclick = () => {
   const rows = sfx.normalizationTable();
-  if (!rows.length) return toast('Nothing measured yet — press “Measure all”.');
+  if (!rows.length) return toast('Nothing measured yet: press Measure all first.');
   downloadJSON({ method: sfx.method(), peakCeilingDb: sfx.ceiling, categories: sfx.categories, rows }, `sfx-levels-${sfx.method()}.json`);
 };
 
@@ -157,8 +171,8 @@ function renderLevels() {
   body.replaceChildren(...rows.map(r => {
     const off = Math.abs((r.afterLufs ?? 0) - r.aim) > 3;
     return el('tr', {},
-      el('td', { text: r.id }),
-      el('td', { text: r.via + (r.file ? ' · ' + r.file.split('/').pop() : '') }),
+      el('td', { text: sfx.entry(r.id)?.label || r.id }),
+      el('td', { text: sourceWord(r.via) + (r.file ? ' · ' + r.file.split('/').pop() : '') }),
       el('td', { text: fmt(r.beforeLufs) }), el('td', { text: fmt(r.beforePeakDb) }),
       el('td', { text: (r.gainDb > 0 ? '+' : '') + fmt(r.gainDb) }),
       el('td', { class: off ? 'off' : 'ok', text: fmt(r.afterLufs) }),
@@ -174,7 +188,7 @@ const fmt = v => v == null ? '—' : v.toFixed(1);
 
 function renderAbIds() {
   const sel = $('ab-id');
-  sel.replaceChildren(...sfx.ids().map(id => el('option', { value: id, text: id })));
+  sel.replaceChildren(...[...sfx.byCategory()].map(([cat, list]) => el('optgroup', { label: CAT_LABEL(cat) }, ...list.map(s => el('option', { value: s.id, text: s.label })))));
   sel.value = 'spell.fire.impact';
 }
 
@@ -190,8 +204,9 @@ $('ab-run').onclick = async () => {
     const cell = el('div', { class: 'ab-cell' },
       el('h4', { text: METHODS[m].meta.name }),
       el('div', { class: 'lvl', text: rec ? `${rec.levels.before.lufs.toFixed(1)} → ${rec.levels.after.lufs.toFixed(1)} LUFS (${rec.gainDb > 0 ? '+' : ''}${rec.gainDb.toFixed(1)} dB)` : 'not available' }),
-      el('div', { class: 'lvl', text: rec ? `via ${rec.via}${rec.file ? ' · ' + rec.file.split('/').pop() : ''}` : '' }),
-      el('button', { class: 'small', text: '▶ play', disabled: rec ? null : '', onclick: async () => { const was = sfx.method(); sfx.setMethod(m); await sfx.play(id, { variant: 0 }); sfx.setMethod(was); } }));
+      el('div', { class: 'lvl', text: rec ? `${sourceWord(rec.via)}${rec.file ? ' · ' + rec.file.split('/').pop() : ''}` : '' }),
+      rec ? wave(rec) : null,
+      el('button', { class: 'small', text: '▶ Play', disabled: rec ? null : '', onclick: async () => { const was = sfx.method(); sfx.setMethod(m); await sfx.play(id, { variant: 0 }); sfx.setMethod(was); } }));
     out.append(cell);
     if (rec) { await sfx.play(id, { variant: 0 }); await new Promise(r => setTimeout(r, Math.min(1200, rec.levels.before.dur * 1000 + 220))); }
   }
@@ -200,12 +215,35 @@ $('ab-run').onclick = async () => {
   renderLevels();
 };
 
+// ---- scenes: a few seconds of a place mixed from the catalog at its levels ----------------------
+
+let sceneTimers = [];
+function stopScene() { for (const t of sceneTimers) clearTimeout(t); sceneTimers = []; for (const id of sfx.loopingIds()) sfx.stopLoop(id); document.querySelectorAll('.scene.playing').forEach(n => n.classList.remove('playing')); }
+async function playScene(sc, node) {
+  stopScene(); playAllStop = true;
+  node.classList.add('playing');
+  status.textContent = `Building ${sc.label.toLowerCase()}…`;
+  await sfx.preload([...sc.beds, ...sc.hits.map(h => h[1])], { variants: 1 });   // build first, so the scene plays in time
+  status.textContent = `Playing ${sc.label.toLowerCase()}`;
+  for (const b of sc.beds) sfx.play(b, { gain: 0.8 });
+  for (const [t, id, pan] of sc.hits) sceneTimers.push(setTimeout(() => sfx.play(id, { pan: pan || 0 }), t * 1000));
+  sceneTimers.push(setTimeout(() => { stopScene(); status.textContent = `${sc.label} — done`; renderGrid(); renderLevels(); }, sc.length * 1000));
+}
+function renderScenes() {
+  $('scenes').replaceChildren(...SCENES.map(sc => {
+    const node = el('button', { type: 'button', class: 'scene', onclick: () => node.classList.contains('playing') ? stopScene() : playScene(sc, node) },
+      el('b', { text: sc.label }), el('span', { text: sc.about }), el('i', { text: `${sc.length} s · ${sc.beds.length + sc.hits.length} sounds` }));
+    return node;
+  }));
+}
+
 // ---- boot ------------------------------------------------------------------------------------
 
 renderMethod();
+renderScenes();
 renderAbIds();
 renderGrid();
-status.textContent = `${sfx.ids().length} sounds · ${Object.keys(sfx.categories).length} categories · click a sound to build and play it`;
+status.textContent = `${sfx.ids().length} sounds · ${Object.keys(sfx.categories).length} groups · tap a sound to build and play it`;
 
 /** Test / console handle. */
 window.sfxDemo = {

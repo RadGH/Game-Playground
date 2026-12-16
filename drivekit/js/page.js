@@ -18,7 +18,7 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { currentHeader } from '../../shared/tool-header.js';
 import { adoptStage } from '../../shared/tool-stage.js';
-import { planDressing, groundPaint, nearTrees, nearBoxes, trackRock } from './dress.js';
+import { planDressing, groundPaint, nearTrees, nearBoxes, trackRock, walkSolids } from './dress.js';
 import { makeGround, buildProps } from '../../biomekit/js/build.js';
 import { makeForest, createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { createHouseKit } from '../../housekit/js/housekit.js';
@@ -128,7 +128,11 @@ for (const k of D?.rocks || []) { const r = Math.min(k.reach * 0.75, k.height * 
 lag.note('jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
 // the walker: Realm Kit's own controls over the track's ground (a stand-in realm)
 const fakeRealm = { size: SIZE, groundAt: T.heightAt, heightAt: (x, z) => T.heightAt(x, z), planH: (x, z) => T.heightAt(x, z), waterAt: () => null };
-const ctl = createControls({ THREE, camera, realm: fakeRealm, colliders: (x, z, r) => drive.vehicles.filter(v => Math.hypot(v.state.pos[0] - x, v.state.pos[2] - z) < r + 3).map(v => [v.state.pos[0], v.state.pos[2], 1.2]) });
+// T5: on foot the dressing is solid too — trunks and boulders as circles, buildings and fences as their House Kit boxes
+const onFoot = D ? walkSolids(D, dressBoxes) : null;
+const ctl = createControls({ THREE, camera, realm: fakeRealm,
+  colliders: (x, z, r) => [...drive.vehicles.filter(v => Math.hypot(v.state.pos[0] - x, v.state.pos[2] - z) < r + 3).map(v => [v.state.pos[0], v.state.pos[2], 1.2]), ...(onFoot ? onFoot.colliders(x, z, r) : [])],
+  ...(onFoot ? { boxes: (x, z, r) => onFoot.boxes(x, z, r) } : {}) });
 const input = createInput({ dom: canvas, touchHost: $('#touch-host'), onKey });
 input.setMode('walk');                     // the walker's touch layout (Jump), not the god view's Up / Down
 let hero = null;

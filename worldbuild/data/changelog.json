@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-t5",
+   "date": "2026-12-15",
+   "title": "Opens on a finished world",
+   "items": [
+    "The page opens on a finished 4 × 4 km world: every stage's picture, the checks and the numbers, instead of an empty black map. Build makes it live to look at spots and fly.",
+    "The page wears the tools' look."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

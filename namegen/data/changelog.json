@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-t5",
+   "date": "2026-12-15",
+   "title": "A new look and map labels",
+   "items": [
+    "Name Forge wears the same look as the other tools and fits a phone in one column.",
+    "Each name is a card: the name big, what it means and how to say it under it, with Keep, Copy and Add to library buttons.",
+    "Map labels: a small hand-drawn land named in the chosen language — its region, towns, landmarks, a faction and its motto. Previous / Next land for another."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

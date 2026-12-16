@@ -10,6 +10,7 @@
 <body>
 <canvas id="c"></canvas>
 <p class="hint" id="hint">Press <b>`</b> or tap <b>Tune</b> to open the tuning panel.</p>
+<div class="td-card" role="note"><b>Live sliders for a game's numbers.</b> Open <b>Tune</b> (bottom left, or the <b>`</b> key) and drag a slider: the ball changes at once. <span id="readout" class="td-read"></span></div>
 <script type="module">
 import { toolHeader } from './tool-header.js';
 toolHeader({
@@ -26,20 +27,50 @@ const T = await loadTuning(new URL('./test/tune-demo/tuning.json', import.meta.u
 window.tuning = T;
 window.panel = tunePanel({ game: 'tune-demo', tuning: T, button: true });
 const c = document.getElementById('c'), x = c.getContext('2d');
-const ball = { x: 80, y: 80, vx: 1, vy: 0 };
-let last = performance.now();
+// T5 (tools overhaul): the ball in a small dressed room — a dusk wall, a wooden floor, the ball's shadow shrinking as
+// it rises, a fading trail, and the live numbers on a card, so a slider's change is seen at once.
+const ball = { x: 80, y: 80, vx: 1, vy: 0 }, trail = [];
+let last = performance.now(), bounces = 0, flash = 0;
+const fmt = (v, d = 0) => Number(v).toFixed(d);
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  c.width = innerWidth; c.height = innerHeight;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const floor = H - Math.max(70, H * 0.16);
   ball.vy += T.gravity * 60 * dt;
   ball.x += ball.vx * T.ballSpeed * dt; ball.y += ball.vy * 60 * dt;
   const r = T.ballSize;
-  if (ball.x < r || ball.x > c.width - r) { ball.vx *= -1; ball.x = Math.max(r, Math.min(c.width - r, ball.x)); }
-  if (ball.y > c.height - r) { ball.y = c.height - r; ball.vy *= -T.bounce; if (Math.abs(ball.vy) < 1) ball.vy = -14; }
-  x.fillStyle = '#121a20'; x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = '#ffc95a'; x.beginPath(); x.arc(ball.x, ball.y, r, 0, Math.PI * 2); x.fill();
+  if (ball.x < r || ball.x > W - r) { ball.vx *= -1; ball.x = Math.max(r, Math.min(W - r, ball.x)); }
+  if (ball.y > floor - r) { ball.y = floor - r; ball.vy *= -T.bounce; if (Math.abs(ball.vy) < 1) ball.vy = -14; bounces++; flash = 1; }
+  trail.push([ball.x, ball.y]); if (trail.length > 26) trail.shift();
+  flash = Math.max(0, flash - dt * 3);
+  // wall: a dusk gradient with a soft window of light
+  const wall = x.createLinearGradient(0, 0, 0, floor); wall.addColorStop(0, '#1b2733'); wall.addColorStop(1, '#2c3540');
+  x.fillStyle = wall; x.fillRect(0, 0, W, floor);
+  const glow = x.createRadialGradient(W * 0.7, floor * 0.35, 10, W * 0.7, floor * 0.35, Math.max(W, H) * 0.6);
+  glow.addColorStop(0, 'rgba(255, 196, 120, .16)'); glow.addColorStop(1, 'rgba(255, 196, 120, 0)'); x.fillStyle = glow; x.fillRect(0, 0, W, floor);
+  // floor: boards in perspective-free stripes, a skirting line
+  const fl = x.createLinearGradient(0, floor, 0, H); fl.addColorStop(0, '#5a4330'); fl.addColorStop(1, '#3b2b1f'); x.fillStyle = fl; x.fillRect(0, floor, W, H - floor);
+  x.strokeStyle = 'rgba(0, 0, 0, .22)'; x.lineWidth = 1;
+  for (let i = 1; i < 6; i++) { const y = floor + (H - floor) * (i / 6) ** 1.3; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+  for (let i = 0; i < W; i += 140) { x.beginPath(); x.moveTo(i + ((i / 140) % 2) * 70, floor); x.lineTo(i + ((i / 140) % 2) * 70, H); x.stroke(); }
+  x.fillStyle = '#21170f'; x.fillRect(0, floor - 3, W, 4);
+  // shadow: smaller and fainter the higher the ball
+  const up = Math.min(1, (floor - r - ball.y) / Math.max(1, floor * 0.8));
+  x.fillStyle = `rgba(0, 0, 0, ${0.42 * (1 - up * 0.7)})`; x.beginPath(); x.ellipse(ball.x, floor + 2, r * (1.25 - up * 0.6), r * 0.32 * (1 - up * 0.5), 0, 0, Math.PI * 2); x.fill();
+  // trail
+  for (let i = 0; i < trail.length - 1; i++) { const t = i / trail.length; x.fillStyle = `rgba(255, 201, 90, ${t * 0.28})`; x.beginPath(); x.arc(trail[i][0], trail[i][1], r * (0.35 + t * 0.55), 0, Math.PI * 2); x.fill(); }
+  // the ball, lit from the window, squashed a little on a bounce
+  const sq = 1 + flash * 0.18;
+  x.save(); x.translate(ball.x, ball.y); x.scale(sq, 1 / sq);
+  const g = x.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r); g.addColorStop(0, '#fff2c4'); g.addColorStop(0.45, '#ffc95a'); g.addColorStop(1, '#c47a1e');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill(); x.restore();
+  // the live numbers
+  readout.textContent = `Speed ${fmt(T.ballSpeed)} px/s · Size ${fmt(T.ballSize)} px · Gravity ${fmt(T.gravity, 2)} · Bounce ${fmt(T.bounce, 2)} · ${bounces} bounces`;
   requestAnimationFrame(frame);
 }
+const readout = document.getElementById('readout');
 requestAnimationFrame(frame);
 </script>
 </body>

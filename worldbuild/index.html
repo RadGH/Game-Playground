@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>World Build — big worlds from a brief, checked and streamed</title>
 <link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/tool-look.css">
 <link rel="stylesheet" href="worldbuild.css">
 <link rel="stylesheet" href="../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
@@ -39,7 +40,8 @@ toolHeader({
       <button type="button" id="go" class="wb-primary">Build</button>
     </div>
     <p id="brief-note" class="small muted wb-note"></p>
-    <ul id="brief-lines" class="wb-lines small"></ul>
+    <p id="sample-note" class="wb-sample" hidden><b>Showing a finished world</b> — <span id="sample-name"></span>, saved as pictures. <b>Build</b> makes a live world from the brief: click any spot, then fly over it.</p>
+    <details class="wb-more"><summary>What the brief asks for (<span id="brief-more-n">0</span> lines)</summary><ul id="brief-lines" class="wb-lines small"></ul></details>
   </section>
 
   <ol id="steps" class="wb-steps" aria-label="Stages"></ol>

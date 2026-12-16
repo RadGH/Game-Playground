@@ -64,6 +64,7 @@ async function showBrief() {
   $('#seed').value = store.get('seed:' + file) ?? current.seed;
   const lines = describeBrief(normaliseBrief(current));
   $('#brief-lines').replaceChildren(...lines.slice(1).map(l => el('li', {}, l)));
+  $('#brief-more-n').textContent = String(lines.length - 1);
 }
 
 // ---------------------------------------------------------------- steps, tabs, pictures
@@ -91,6 +92,7 @@ function select(id) {
 function paintPic(canvas, pic, { labels = true } = {}) {
   canvas.width = pic.w; canvas.height = pic.h;
   const cx = canvas.getContext('2d');
+  if (pic.img) { cx.drawImage(pic.img, 0, 0, pic.w, pic.h); return; }   // the baked sample: its labels are in the picture
   cx.putImageData(new ImageData(new Uint8ClampedArray(pic.rgba.buffer, pic.rgba.byteOffset, pic.rgba.byteLength), pic.w, pic.h), 0, 0);
   if (!labels) return;
   const fs = Math.max(11, Math.round(pic.w / 70));
@@ -129,7 +131,7 @@ async function build() {
   const file = $('#brief').value, seed = Number($('#seed').value) >>> 0;
   store.set('brief', file); store.set('seed:' + file, String(seed));
   history.replaceState(null, '', `?brief=${file.replace(/\.json$/, '')}&seed=${seed}${params.get('fly') ? '&fly=' + params.get('fly') : ''}${params.get('bench') ? '&bench=1' : ''}`);
-  pics = {}; info = null; spot = null;
+  pics = {}; info = null; spot = null; sample = null; $('#sample-note').hidden = true;
   $('#pics').replaceChildren();
   $('#report').replaceChildren(el('li', { class: 'muted small' }, 'Building…'));
   $('#numbers').replaceChildren(el('p', { class: 'muted small' }, 'Building…'));
@@ -215,10 +217,43 @@ async function showSpot(x, z) {
     el('button', { type: 'button', class: 'wb-primary', onclick: () => openFlyAt(x, z) }, 'Fly here in 3D'));
 }
 $('#map').addEventListener('click', e => {
+  if (!info && sample) { sampleSpot(); return; }
   if (!info) return;
   const r = e.currentTarget.getBoundingClientRect(), B = info.bounds;
   showSpot(B.minX + (e.clientX - r.left) / r.width * (B.maxX - B.minX), B.minZ + (e.clientY - r.top) / r.height * (B.maxZ - B.minZ));
 });
+
+// ---------------------------------------------------------------- the baked sample (T5): the page opens on a finished world
+// worldbuild/sample/ (worldbuild/tools/bake-sample.mjs): the stage pictures, checks and numbers of one real build, so
+// the page never opens on an empty map. Build makes it live (spots and the fly view need the live world).
+let sample = null;
+async function showSample() {
+  try { sample = await (await fetch(new URL('../sample/sample.json', import.meta.url))).json(); } catch { return false; }
+  const b = briefs.find(x => x.file === sample.brief + '.json');
+  // the picker shows the sample's brief and seed (a phone keeps its own small brief: 4 km needs a desktop's memory)
+  if (b && !phone) { $('#brief').value = b.file; await showBrief(); $('#seed').value = String(sample.seed); }
+  const state = {};
+  for (const s of STAGES) { const st = sample.stages.find(x => x.id === s.id); state[s.id] = st ? { cls: 'done', text: `${fmt(st.ms)} ms` } : null; }
+  drawSteps(state);
+  await Promise.all(sample.pictures.map(async p => {
+    const img = new Image(); img.decoding = 'async'; img.src = new URL('../sample/' + p.file, import.meta.url).href;
+    await img.decode().catch(() => {});
+    return { ...p, img };
+  })).then(list => { for (const p of list) addPicCard(p.id, { img: p.img, w: p.w, h: p.h }, p.ms); });
+  select(sample.pictures.some(p => p.id === 'places') ? 'places' : sample.pictures[0].id);
+  showReport({ report: { checks: sample.checks, ok: sample.ok, leftovers: sample.leftovers } });
+  showNumbers({ numbers: sample.numbers, regions: sample.numbers.regions || [] });
+  $('#sample-note').hidden = false;
+  $('#sample-name').textContent = `${sample.name}, seed ${sample.seed}`;
+  setStatus(`A finished world: ${sample.name}, seed ${sample.seed} — ${sample.ok ? 'every check passes' : 'some checks fail'}. Build makes it live to look at spots and fly.`);
+  sampleSpot(true);
+  return true;
+}
+function sampleSpot(quiet = false) {
+  $('#spot').replaceChildren(el('h3', {}, 'A spot'),
+    el('p', { class: 'small muted' }, quiet ? 'This is a finished world, saved as pictures. Build a live world to click any spot and fly over it in 3D.' : 'Spots and the fly view need a live world: build one first (a few seconds for the small valley, about a minute for 4 km on a desktop).'),
+    el('button', { type: 'button', class: 'wb-primary', onclick: () => build() }, phone ? 'Build the brief above' : 'Build it live'));
+}
 
 // ---------------------------------------------------------------- the fly view
 let fly = null;
@@ -275,3 +310,4 @@ $('#go').addEventListener('click', build);
 drawSteps(); drawTabs();
 await loadBriefs();
 if (params.get('brief')) build();
+else await showSample();

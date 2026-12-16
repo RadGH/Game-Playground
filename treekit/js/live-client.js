@@ -6,6 +6,16 @@
 //   live.on   live.set(id, path, value)   live.save()   live.revert(id)   live.addNote({ species, text, at })   live.note({ id, … })
 export const LIVE_PORT = 8670;
 
+// The live channel is a developer tool: it is only looked for on this PC (localhost, the live port itself) or when the
+// address asks for it (?live=1). Public visits (games.radgh.com, GitHub Pages, the LAN) never see the pill, the Save /
+// Notes cards or a refused connection in the console. ?live=0 switches it off everywhere.
+export function liveWanted(loc = location) {
+  const q = new URLSearchParams(loc.search || '');
+  if (q.get('live') === '0') return false;
+  if (q.get('live') === '1') return true;
+  return ['localhost', '127.0.0.1', '[::1]', '::1'].includes(loc.hostname) || String(loc.port) === String(LIVE_PORT);
+}
+
 export function connectLive(h) {
   const self = { on: false, base: '' };
   const status = (on, reason = '') => { self.on = on; h.onStatus?.({ on, reason }); };

@@ -16,7 +16,7 @@
 <script type="module">
 import { toolHeader } from '../shared/tool-header.js';
 toolHeader({
-  id: 'housekit', news: 'data/changelog.json', title: 'House Kit', accent: '#e9c27a', tabs: '#modes', hint: '#hint',
+  id: 'housekit', news: 'data/changelog.json', title: 'House Kit', accent: '#e9c27a', tabs: '#modes', hint: '#hint', tools: ['#light'],
   sub: "Modular houses, villages and bridges on one painted texture — Oathwild's towns use it, and any game can.",
   help: {
     keys: [['Drag', 'turn the view'], ['Right-drag', 'move the view'], ['Wheel', 'zoom in and out']],
@@ -25,6 +25,9 @@ toolHeader({
 });
 </script>
 
+<div class="hk-seg hk-light" id="light" role="radiogroup" aria-label="Light">
+  <button type="button" role="radio" data-v="day">Day</button><button type="button" role="radio" data-v="dusk">Dusk</button><button type="button" role="radio" data-v="night">Night</button>
+</div>
 <nav class="hk-modes" id="modes" role="tablist" aria-label="View">
   <button type="button" role="tab" data-mode="one">One house</button>
   <button type="button" role="tab" data-mode="gallery">Gallery</button>

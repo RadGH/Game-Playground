@@ -8,6 +8,7 @@ import { ELEMENT_PALETTE, elementName } from '../../js/spellfx.js';
 import { fmt } from '../../../shared/format.js';
 import { currentHeader } from '../../../shared/tool-header.js';
 import { adoptStage } from '../../../shared/tool-stage.js';
+import { paintedGround, rangeProps, trainingDummy } from './range-dress.js';
 
 const Q = new URLSearchParams(location.search);
 const BARE = Q.has('bare');
@@ -40,56 +41,23 @@ controls.target.set(0, 1, 3.8); controls.enableDamping = true; controls.maxPolar
 controls.update();
 const camBase = new THREE.Vector3();
 
-scene.add(new THREE.HemisphereLight(0x8090c0, 0x30281c, 1.1));
-const sun = new THREE.DirectionalLight(0xffd8b0, 1.4); sun.position.set(-8, 12, -4); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x8a98c4, 0x3a3020, 1.15));
+const sun = new THREE.DirectionalLight(0xffd8b0, 1.55); sun.position.set(-8, 12, -4); scene.add(sun);
 // T3: the shared stage — a night-blue sky dome fading to the haze, a little environment light, Reset view, the readout
 // in a small pill, Picture quality and Full screen in ☰ (no shadows here: the stage leaves them off)
 const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: stage.parentElement, stats: $('hud'), env: 0.25, shadows: false });
 
+// T5 (tools overhaul): the Biome Kit's painted ground with a worn earth path, its textured rocks and grass tufts, and
+// straw-and-sacking dummies built in code (js/range-dress.js) — in place of the flat vertex-coloured plane, bare grey
+// stones (lessons rule 77) and plain pegs. ?bare keeps the caster out, as before.
 function terrain() {
-  const g = new THREE.PlaneGeometry(44, 44, 160, 160); g.rotateX(-Math.PI / 2);
-  const p = g.attributes.position, col = new Float32Array(p.count * 3);
-  const a = new THREE.Color(0x3c5a2c), b = new THREE.Color(0x5a6a34), dirt = new THREE.Color(0x6a5638), c = new THREE.Color();
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), y = heightAt(x, z); p.setY(i, y);
-    const n = 0.5 + 0.5 * Math.sin(x * 2.3 + Math.sin(z * 1.7) * 2) * Math.cos(z * 1.9 + x * 0.4);
-    c.copy(a).lerp(b, n);
-    const path = Math.exp(-((x * 0.9 - Math.sin(z * 0.3) * 1.2) ** 2) / 1.6);   // a worn path toward the dummies
-    c.lerp(dirt, Math.min(0.85, path * 0.9 + (y > 0.45 ? 0.15 : 0)));
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
-  m.name = 'ground';
+  const m = paintedGround(heightAt);
   scene.add(m);
-  // a few stones for scale
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x7a7468, roughness: 0.9, flatShading: true });
-  for (const [x, z, s] of [[-4, 6, 0.6], [4.5, 3, 0.45], [-2.5, 11, 0.8], [5, 10, 0.7], [-5.5, 1, 0.4]]) {
-    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), stoneMat);
-    r.position.set(x, heightAt(x, z) + s * 0.4, z); r.rotation.set(x, z, 0.3); r.scale.y = 0.7; scene.add(r);
-  }
+  scene.add(rangeProps(heightAt).group);
   return m;
 }
 const ground = terrain();
-
-/** a training dummy: post, straw body, sack head, cross-bar arms (a real object, not a stand-in blob) */
-function dummy(x, z, s = 1) {
-  const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z);
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.9 });
-  const straw = new THREE.MeshStandardMaterial({ color: 0xc8a860, roughness: 1 });
-  const sack = new THREE.MeshStandardMaterial({ color: 0xb09a78, roughness: 1 });
-  const rope = new THREE.MeshStandardMaterial({ color: 0x5a4a30, roughness: 1 });
-  const add = (geo, mat, y, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.scale.set(sx, sy, sz); g.add(m); return m; };
-  add(new THREE.CylinderGeometry(0.06, 0.08, 1.9, 8), wood, 0.95);
-  add(new THREE.CapsuleGeometry(0.3, 0.55, 4, 12), straw, 1.15, 1, 1, 0.8);
-  add(new THREE.SphereGeometry(0.2, 14, 10), sack, 1.72);
-  add(new THREE.BoxGeometry(1.2, 0.07, 0.07), wood, 1.38);
-  for (const y of [0.92, 1.38]) add(new THREE.TorusGeometry(0.29, 0.025, 6, 20), rope, y).rotation.x = Math.PI / 2;
-  g.scale.setScalar(s);
-  scene.add(g);
-  return g;
-}
+function dummy(x, z, s = 1) { const g = trainingDummy(heightAt, x, z, s); scene.add(g); return g; }
 const dummies = [dummy(0, 7.5), dummy(2.6, 10, 0.9), dummy(-2.6, 10.6, 0.9)];
 
 // ---------------------------------------------------------------------------------------------- caster

@@ -50,3 +50,24 @@ test('the painted ground: each zone its own surface, a verge at its edge, meadow
   assert.ok(far.weights[SURFACES.indexOf('grass')] > 0.6, 'meadow');
   for (const g of [mid, verge, far]) assert.ok(Math.abs(g.weights.reduce((a, b) => a + b, 0) - 1) < 0.05, 'weights add up');
 });
+
+// T5 (tools overhaul): on foot the dressing is solid — the walker (Realm Kit controls) gets every trunk and boulder as a
+// circle and every building / fence box. Walked here with the walker's own push-out rule (realmkit/js/controls.js).
+import { walkSolids } from '../js/dress.js';
+test('walkSolids: a walker heading through a building, a fence or a trunk is stopped outside it', () => {
+  const D = planDressing(T, { seed: 5 });
+  const boxes = [{ at: [100, 100], w: 8, d: 6, yaw: 0.5, y0: 0, y1: 5 }, { at: [120, 100], w: 6, d: 0.2, yaw: 0, y0: 0, y1: 1.2 }, { at: [0, 0], w: 3, d: 3, yaw: 0, y0: 0, y1: 0.1 }];
+  const S = walkSolids(D, boxes);
+  assert.equal(S.boxes(0, 0, 2).length, 0, 'a flat slab is not a wall');
+  // the walker's own box rule (pushed out along the shallower side)
+  const push = (nx, nz) => { for (const b of S.boxes(nx, nz, 2)) { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = nx - b.x, dz = nz - b.z, lx = dx * c - dz * s, lz = dx * s + dz * c, hx = b.w / 2 + 0.35, hz = b.d / 2 + 0.35; if (Math.abs(lx) >= hx || Math.abs(lz) >= hz) continue; let ox = lx, oz = lz; if (hx - Math.abs(lx) < hz - Math.abs(lz)) ox = Math.sign(lx || 1) * hx; else oz = Math.sign(lz || 1) * hz; nx = b.x + ox * c + oz * s; nz = b.z - ox * s + oz * c; } for (const [tx, tz, tr] of S.colliders(nx, nz, 2)) { const dx = nx - tx, dz = nz - tz, d = Math.hypot(dx, dz), need = tr + 0.4; if (d < need && d > 1e-4) { nx = tx + dx / d * need; nz = tz + dz / d * need; } } return [nx, nz]; };
+  const walk = (from, to) => { let [x, z] = from; const sx = (to[0] - from[0]) / 200, sz = (to[1] - from[1]) / 200; for (let i = 1; i <= 200; i++) [x, z] = push(x + sx, z + sz); return [x, z]; };   // steps as the walker moves
+  // straight at the building: never inside it
+  const end = walk([100, 90], [100, 100]); const b = boxes[0], c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = end[0] - 100, dz = end[1] - 100;
+  assert.ok(Math.abs(dx * c - dz * s) >= b.w / 2 || Math.abs(dx * s + dz * c) >= b.d / 2, 'stopped at the wall');
+  // into the fence from one side: still on that side
+  assert.ok(walk([120, 97], [120, 100])[1] < 100, 'stopped at the fence');
+  // into a trunk
+  const t = D.trees[0], e2 = walk([t.x - 4, t.z], [t.x, t.z]);
+  assert.ok(Math.hypot(e2[0] - t.x, e2[1] - t.z) >= t.r, 'stopped at the trunk');
+});

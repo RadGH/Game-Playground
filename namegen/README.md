@@ -1,5 +1,7 @@
 # Name Forge — procedural names per race
 
+**Status:** done; T5 (2026-12-15, tools overhaul): the tools' look, name cards, one column on a phone, Map labels. **Play:** games.radgh.com/tools → Name Forge. **Next:** names on a real World Forge map. **Parked:** —
+
 Dwarf-Fortress-style name generation: every race has a **language** (sound rules + a dictionary of concepts), and names are built from patterns that either translate concepts into that language ("Kazak Tolm" = iron hammer, Dwarvish) or compound them in plain English ("Ironfist"). The same concept always translates to the same word in a language, so a world stays consistent, and every result carries its meaning (gloss), extra forms (plural, adjective, people, possessive, short name) and a pronunciation respelling that the Voice Lab can speak.
 
 Open: `http://<LAN-IP>:8400/namegen/`. Engine: `js/namegen.js`. Data: `data/languages.json`, `data/concepts.json`, `data/patterns.json`.
@@ -55,4 +57,5 @@ Name Forge: per-race languages (phonology + concept dictionary, 12 races, 268 ta
 
 **Status / key files:** `namegen/README.md`, `js/namegen.js`, `data/{languages,concepts,patterns}.json`
 
+- **Tools overhaul T5 (2026-12-15)** — the tools' shared look (`shared/tool-look.css`: the header's palette, Georgia heads, amber links, 44 px controls on a phone); one column and one scroller on a phone (race chips one sideways row, Language and JSON closed); name cards (the name big, Means / Say it, Keep / Copy / Add to library buttons — no `title=` tooltips); **Map labels**: a small parchment land named in the race's language (`js/mapnames.js` `planMap`, pure: region, city, towns, villages, landmarks, a faction + motto; labels kept apart, places on land; `?map=N`), test in `tests/namegen.test.js`.
 - **Tools overhaul T2 (2026-12-15)** — a shared link (the tool header's Share) opens on its race, kind of name, gender and seed (`?race=&kind=&gender=&seed=`); What's new (`data/changelog.json`), Report a bug (slug `tools`), controller menus.

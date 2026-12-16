@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "date": "2026-12-15",
+   "id": "2026-12-15-track",
+   "title": "A dressed test track",
+   "items": [
+    "The test track now sits in countryside: woods of tall trees, big boulders, wooden fences along the lanes, a garage, a fuel stop, a workshop, a barn and a hay store.",
+    "Painted ground: grass, gravel, dirt and mud that look like what they are, with worn edges where tyres run off the lanes.",
+    "The rock garden has real boulders.",
+    "Everything is off the lanes and the runs between them, and solid: drive off the track into a tree, a rock, a fence or a building and you stop."
+   ]
+  },
+  {
    "id": "2026-12-15-stage",
    "date": "2026-12-15",
    "title": "Quality and full screen in the menu",

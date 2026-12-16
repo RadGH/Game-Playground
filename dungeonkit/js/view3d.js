@@ -108,7 +108,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     stats.buildMs = Math.round(performance.now() - t0);
     applyLevel();
     applyLighting();
-    frameAll(false);
+    frameStart(true);
     built.plantTrees(() => plan === next);
     placeMonsters(next);
     return stats;
@@ -239,10 +239,11 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   }
   function applyLighting() {
     const day = lighting === 'day';
-    hemi.intensity = day ? 2.6 : 1.6;
-    sun.intensity = day ? 1.8 : 0.55;
-    bakeUniform.value = day ? 0.35 : 1.5;
-    renderer.toneMappingExposure = day ? 1.0 : 1.1;
+    // (T4: torchlight a little brighter — the stone and the painted pieces read at the opening view; still firelit)
+    hemi.intensity = day ? 2.6 : 2.2;
+    sun.intensity = day ? 1.8 : 0.7;
+    bakeUniform.value = day ? 0.35 : 1.6;
+    renderer.toneMappingExposure = day ? 1.0 : 1.22;
     if (scene.fog) { scene.fog.near = day ? 200 : 60; scene.fog.far = day ? 900 : 420; }
   }
 
@@ -273,6 +274,24 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     const aspect = Math.max(0.4, canvas.clientWidth / Math.max(1, canvas.clientHeight));
     const span = Math.max(size.z, size.x / aspect);
     flyTo(centre, span * 0.78 + 14, !animate);
+  }
+  // T4 (tools overhaul): the view opens on the entrance room, close, from behind the way in (looking across the room to
+  // its door) at a 3/4 angle — it opened on a far top-down of every floor, too small and too dark to read. "Whole floor"
+  // still frames them all.
+  function frameStart(instant = true) {
+    const grid = plan?.grid; if (!grid?.rooms?.length) return;
+    const e = grid.entrances?.find(x => x.id === 'main') ?? grid.entrances?.[0];
+    const room = grid.rooms.find(r => r.id === e?.room) ?? grid.rooms[0];
+    const [x0, z0, x1, z1] = room.rect;
+    const hx = room.heart?.[0] ?? (x0 + x1) / 2, hz = room.heart?.[1] ?? (z0 + z1) / 2;
+    const target = new THREE.Vector3(hx, room.y, hz);
+    const aspect = Math.max(0.45, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+    const dist = (Math.max(x1 - x0, z1 - z0) * 0.85 + 9) / Math.min(1, aspect * 1.2);
+    let vx = (e?.at?.[0] ?? hx) - hx, vz = (e?.at?.[1] ?? hz) - hz;
+    const L = Math.hypot(vx, vz); if (L < 1) { vx = 0.45; vz = 0.9; } else { vx /= L; vz /= L; }
+    const to = target.clone().addScaledVector(new THREE.Vector3(vx * 0.72, 0.8, vz * 0.72).normalize(), dist);
+    if (instant) { anim = null; controls.target.copy(target); camera.position.copy(to); controls.update(); return; }
+    anim = { t: 0, fromTarget: controls.target.clone(), toTarget: target, fromPos: camera.position.clone(), toPos: to };
   }
   function focus(roomId) {
     const room = plan?.grid?.rooms.find(r => r.id === roomId);
@@ -388,7 +407,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   }
 
   return {
-    setPlan, render, focus, frameAll, stats, controls, camera,
+    setPlan, render, focus, frameAll, frameStart, stats, controls, camera,
     startWalk, stopWalk: endWalk,
     walking: () => !!freeWalk?.active,
     walker: () => (freeWalk?.active ? freeWalk.state : null),

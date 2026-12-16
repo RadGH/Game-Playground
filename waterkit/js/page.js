@@ -7,7 +7,13 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWind, WIND_PRESETS } from '../../treekit/js/wind.js';
 import { createWeather } from '../../treekit/js/weather-fx.js';
-import { carveRiver } from '../../biomekit/js/rivers.js';
+import * as VALLEY from './valley.js';
+import { planBanks } from './banks.js';
+import { buildProps } from '../../biomekit/js/build.js';
+import { makeForest } from '../../treekit/js/kit.js';
+import { createHouseKit } from '../../housekit/js/housekit.js';
+import { describeBridge } from '../../housekit/js/describe.js';
+import { LAKE, POND, SEA_X, PUDDLES, LAKE_LEVEL, POND_LEVEL, SEA_LEVEL, PATH, R, FALL_X, ledge, groundAt, riverSurf, pathAt, ROCKS, STONES, BODY } from './valley.js';
 import { warmShaders } from '../../shared/shader-warm.js';
 import { createWaterWorld, createWaterView, createWaterSound, waterLevels, waterStyles, waterStyle, KINDS, LOOKS, REFLECTIONS, WAVE_MODES } from './kit.js';
 import { adoptStage } from '../../shared/tool-stage.js';
@@ -46,39 +52,7 @@ const state = {
 };
 for (const k of KINDS) { const v = q.get(k); state.styles[k] = v && waterStyles(k).some(s => s.id === v) ? v : DEFAULT_STYLE[k]; }
 
-// ---------------------------------------------------------------- the valley (pure numbers; drawn and asked alike)
-const hills = (x, z) => 3.6 + 1.5 * Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.027) + 0.7 * Math.sin(x * 0.063 + z * 0.041) + 0.25 * Math.sin(x * 0.17 - z * 0.13);
-const LAKE = { x: -52, z: -36, r: 24 }, POND = { x: 18, z: -44, r: 8 }, SEA_X = 86;
-const PUDDLES = [[-14, 6, 0.9], [-9, 8.5, 0.6], [-4, 5.5, 1.2], [2, 8, 0.7], [7, 6.5, 1.0], [12, 9, 0.55], [17, 6, 0.8]];
-const rim = (c, k) => { let m = Infinity; for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; m = Math.min(m, hills(c.x + Math.cos(a) * c.r * k, c.z + Math.sin(a) * c.r * k)); } return m; };
-const LAKE_LEVEL = rim(LAKE, 1.25) - 0.5, POND_LEVEL = rim(POND, 1.3) - 0.35, SEA_LEVEL = 0;
-function land(x, z) {
-  let h = hills(x, z);
-  const dl = Math.hypot(x - LAKE.x, z - LAKE.z), dp = Math.hypot(x - POND.x, z - POND.z);
-  h = Math.min(h, Math.max(LAKE_LEVEL - 4.5, LAKE_LEVEL + (dl - LAKE.r) * 0.24));
-  h = Math.min(h, Math.max(POND_LEVEL - 1.4, POND_LEVEL + (dp - POND.r) * 0.32));
-  h = Math.min(h, Math.max(SEA_LEVEL - 7, SEA_LEVEL + (SEA_X - x) * 0.13 + Math.sin(z * 0.05) * 0.6));
-  // a dirt track with dips that hold rain
-  if (Math.abs(z - 7) < 3.5 && x > -22 && x < 24) for (const [px, pz, r] of PUDDLES) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.3) h -= 0.13 * (1 - (d / (r * 1.3)) ** 2); }
-  return h;
-}
-// (S7: the head of the river runs straight down the x axis, so the falls cross it square)
-const pathZ = x => 44 - 16 * Math.sin(Math.max(x, -92) * 0.024 + 0.4) - Math.max(x, -92) * 0.08;
-const PATH = []; for (let x = -130; x <= 96; x += 4) PATH.push([x, pathZ(x)]);
-const R = carveRiver(land, PATH, { width: 10, depth: 1.5, bank: 3, blend: 10, drop: 0.7 });
-// S7: a rock ledge across the head of the valley — the river pours over it (a 2.4 m fall: the Falls view)
-const FALL_X = -108, FALL_H = 2.4;
-const ledge = x => { const t = Math.max(0, Math.min(1, (x - FALL_X + 1.3) / 2.6)); return FALL_H * (1 - t * t * (3 - 2 * t)); };
-const groundAt = (x, z) => R.groundAt(x, z) + ledge(x);
-const riverSurf = (x, z) => R.near(x, z).surf + ledge(x);
-const pathAt = s => { const n = Math.round(s * (PATH.length - 1)); return PATH[Math.max(0, Math.min(PATH.length - 1, n))]; };
-// rocks standing in the river (white water round them) and a ford of stepping stones
-const ROCKS = [], FORD = (() => { const [x, z] = pathAt(0.36); return { x, z, r: 4 }; })();
-for (const [s, off, r] of [[0.12, 2.2, 0.9], [0.16, -1.5, 0.6], [0.22, 0.4, 1.1], [0.27, -2.8, 0.7], [0.45, 2.6, 0.8], [0.52, -0.8, 1.2], [0.6, 1.8, 0.6], [0.66, -2.4, 0.9]]) {
-  const i = Math.round(s * (PATH.length - 1)), [x0, z0] = PATH[i], [x1, z1] = PATH[i + 1], l = Math.hypot(x1 - x0, z1 - z0);
-  ROCKS.push({ x: x0 - (z1 - z0) / l * off, z: z0 + (x1 - x0) / l * off, r });
-}
-const STONES = []; { const i = Math.round(0.36 * (PATH.length - 1)), [x0, z0] = PATH[i], [x1, z1] = PATH[i + 1], l = Math.hypot(x1 - x0, z1 - z0); for (let k = -2; k <= 2; k++) STONES.push({ x: x0 - (z1 - z0) / l * k * 1.9, z: z0 + (x1 - x0) / l * k * 1.9, r: 0.55 }); }
+// the valley (pure numbers; drawn and asked alike): js/valley.js (T4: shared with the bank dressing and its tests)
 
 // ---------------------------------------------------------------- three.js
 const stage = $('stage');
@@ -148,12 +122,6 @@ scene.add(buildGround(phone() ? 2 : 1.2));
 
 // ---------------------------------------------------------------- the water
 const world = createWaterWorld({ groundAt });
-const BODY = {
-  lake: () => ({ id: 'lake', kind: 'lake', level: LAKE_LEVEL, shape: { x: LAKE.x, z: LAKE.z, r: LAKE.r + 3.5, wobble: 0.12, seed: 3 }, margin: 3 }),
-  pond: () => ({ id: 'pond', kind: 'pond', level: POND_LEVEL, shape: { x: POND.x, z: POND.z, r: POND.r + 1.6, wobble: 0.15, seed: 5 }, margin: 2 }),
-  river: () => ({ id: 'river', kind: 'river', path: PATH.filter(p => p[0] < SEA_X + 6), width: 10, surface: riverSurf, obstacles: [...ROCKS, ...STONES], fords: [FORD], margin: 1.6 }),
-  sea: () => ({ id: 'sea', kind: 'sea', level: SEA_LEVEL, bounds: [SEA_X - 30, -300, 380, 300], dir: Math.PI + 0.25 }),
-};
 const bodies = {};
 function addBodies(kind) {
   if (kind === 'puddle') { bodies.puddle = PUDDLES.map(([x, z, r], i) => world.add({ id: 'puddle' + i, kind: 'puddle', style: state.styles.puddle, x, z, r, depth: 0.08 })); return; }
@@ -210,6 +178,30 @@ const VIEWS = {
   const zf = PATH.find(p => p[0] >= FALL_X)[1]; VIEWS.falls[1] = [FALL_X + 21, riverSurf(FALL_X + 21, zf) + 4.5, zf + 9]; VIEWS.falls[2] = [FALL_X + 1, riverSurf(FALL_X + 1, zf) + 0.6, zf]; }
 const FOCUS_VIEW = { river: 'river', lake: 'lake', pond: 'pond', sea: 'sea', puddle: 'puddles' };
 function setView(v) { state.view = v; const [, p, t] = VIEWS[v]; camera.position.set(...p); controls.target.set(...t); controls.update(); toolStage.homeHere(); }
+
+// ---------------------------------------------------------------- the banks (T4): Biome Kit rocks + reeds, Tree Kit trees,
+// a House Kit water mill and jetty — planned in js/banks.js (pure, tested), drawn here through each kit's own door.
+// ?banks=0 = the bare valley (before / after pictures).
+const banks = q.get('banks') === '0' ? null : planBanks({ ...VALLEY }, world, {
+  seed: 7, clear: Object.entries(VIEWS).filter(([k]) => k !== 'overview').map(([, [, p, t]]) => [[p[0], p[2]], [t[0], t[2]], 7]),
+});
+const bankStats = { props: 0, trees: 0, draws: 0 };
+async function dressBanks() {
+  if (!banks) return;
+  const q3 = state.quality === 'high' ? 'medium' : state.quality;
+  const props = buildProps(banks.props, { quality: q3, wind }).group;
+  props.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  props.name = 'bank props'; scene.add(props);
+  const forest = await makeForest(banks.trees, { quality: q3, wind });
+  forest.group.name = 'bank trees'; scene.add(forest.group);
+  const hk = await createHouseKit({ quality: q3 });
+  const M = banks.mill, built = hk.build({ seed: 11, houses: [{ id: 'mill', kind: 'mill', at: M.at, facing: M.facing, wheelSide: M.wheelSide, seed: 23 }] }, { groundAt });
+  built.group.name = 'water mill'; scene.add(built.group);
+  // the jetty: the House Kit's wood bridge alone (through build() a loose bridge end gets a road laid on from it)
+  const sink = hk.kit.sink(); hk.kit.addParts(sink, describeBridge(banks.jetty, hk.styles).parts);
+  const jetty = new THREE.Mesh(sink.geometry(), hk.material); jetty.name = 'jetty'; jetty.castShadow = jetty.receiveShadow = true; scene.add(jetty);
+  Object.assign(bankStats, { props: banks.props.length, trees: banks.trees.length, draws: props.children.length + forest.stats.meshes + built.stats.drawCalls + 1 });
+}
 
 // ---------------------------------------------------------------- panel
 const seg = (el, opts, cur, on) => {
@@ -344,7 +336,7 @@ function frame(now) {
 }
 
 window.__wk = {
-  ready: false, state, world, renderer, get view() { return view; }, floaters,
+  ready: false, banks, bankStats, state, world, renderer, get view() { return view; }, floaters,
   async set(o = {}) {
     if (o.view) setView(o.view);
     if (o.rain) state.rain = o.rain;
@@ -385,6 +377,7 @@ async function warmAll() {
   renderer.domElement.style.visibility = shown;
 }
 resize(); setView(state.view); panel();
+await dressBanks().catch(e => console.warn('waterkit: banks not dressed —', e.message));
 await warmAll();
 $('loading').classList.add('gone');
 window.__wk.ready = true;

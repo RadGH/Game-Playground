@@ -7,26 +7,30 @@
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/schedulekit.css">
 <link rel="stylesheet" href="../shared/tool-header.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<script type="module" src="../shared/touch-guard.js"></script>
 </head>
 <body class="sk">
+<div class="sk-views" id="views" role="tablist" aria-label="View"><button type="button" role="tab" data-view="3d" aria-selected="true">Town in 3D</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button></div>
 <!-- Schedule Kit review (js/page.js): a House Kit settlement and its people living a whole day, seen from above.
      ?place=farming-village|farmstead|market-town|frontier-outpost&seed=3&n=100&day=0&hour=8&speed=10&wx=clear&season=spring&who=<id>
      window.__sk = { ready, stats(), frame (ms, rolling), setClock(day, minute), setSpeed(x), select(id), life } for tests (tests/look.mjs). -->
 <script type="module">
 import { toolHeader } from '../shared/tool-header.js';
 toolHeader({
-  id: "schedulekit", news: 'data/changelog.json', title: "Schedule Kit", accent: "#e8b45a", hint: '#hint',
+  id: "schedulekit", tabs: "#views", news: 'data/changelog.json', title: "Schedule Kit", accent: "#e8b45a", hint: '#hint',
   sub: "Townsfolk with whole days — work, meals, errands, chats, home and bed — on any House Kit town.",
   help: {
-    keys: [["Click a person","follow their day"],["Drag","move the map"],["Wheel","zoom"],["Fit","show the whole town"]],
-    touch: [["Tap a person","follow their day"],["Drag","move the map"],["Pinch","zoom"]],
+    keys: [["Click a person","follow their day"],["Drag","turn the 3D town / move the map"],["Right-drag","move the 3D town"],["Wheel","zoom"],["Fit","show the whole town"]],
+    touch: [["Tap a person","follow their day"],["Drag","turn the 3D town / move the map"],["Two fingers","move and zoom"]],
   },
 });
 </script>
 
 <main class="sk-main">
   <section class="sk-stage-wrap">
-    <canvas id="stage" class="sk-stage" aria-label="Top-down view of the town: tap a person to follow their day; drag to move, wheel or pinch to zoom"></canvas>
+    <canvas id="stage3d" class="sk-stage" aria-label="The town in 3D: tap a person to follow their day; drag to turn, pinch or wheel to zoom"></canvas>
+    <canvas id="stage" class="sk-stage" hidden aria-label="Top-down view of the town: tap a person to follow their day; drag to move, wheel or pinch to zoom"></canvas>
     <div class="sk-clock" id="clock" aria-live="off"></div>
     <dl class="sk-hud" id="hud"></dl>
     <div class="sk-zoom">
@@ -78,7 +82,7 @@ toolHeader({
 
     <section class="sk-card">
       <h2>In your game</h2>
-      <pre class="sk-code" id="code"></pre>
+      <pre class="sk-code" id="code" data-selectable></pre>
       <p class="sk-muted">The module is <code>shared/schedule.js</code> with its data in <code>shared/schedule-data.js</code> — pure, no three.js, runs on game servers too. Read <code>schedulekit/README.md</code>.</p>
     </section>
   </aside>

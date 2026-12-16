@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "date": "2026-12-15",
+   "id": "2026-12-15-3d",
+   "title": "The town in 3D",
+   "items": [
+    "The town now opens in 3D: the houses, market and streets with trees in the yards and on the green, and everyone who is out and about walking their day.",
+    "The sun follows the clock: long warm light in the morning and evening, and at night the windows light up.",
+    "The people nearest the middle of the view are full characters dressed for their job; the rest walk as simpler figures so 200 people stay smooth.",
+    "Tap someone to read their day, then Follow to walk along with them. Fit shows the whole town; the flat map is still under Map.",
+    "The clock now runs at 10× when you first open the page, instead of starting paused."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

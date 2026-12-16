@@ -1,6 +1,6 @@
 # Fauna Kit — who lives in every biome, and the animals themselves
 
-**Status:** **T6 (2026-12-16, tools overhaul):** the **seal** and the **monkey** are built in code (`js/wild.js`), the last two matrix animals with no model — every animal in the matrix is now drawn (see "Code-built large animals (T6)"). **T5 (2026-12-15, tools overhaul):** the bird line-up folds into rows on a phone. prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
+**Status:** **F2 (2026-12-16, tools overhaul follow-up): animals keep to their ground** — In a biome, coast and river biomes get their water (the Biome Kit water scene: a sea shore for beach / tide shore / sea cliffs / mangrove / glacier, a river for riparian and the rainforests, a pond for swamp / fen / haunted marsh); `js/shore.js` samples it (depth, metres to the water) and the habitat rules place every group: water animals in water ≥ 0.3 m, shore animals within 5 m of it (seals on the beach, never on the cliff top), water-edge ones within 5 m, land animals only on dry ground; the large animals keep to it as they move (Crowd Kit `blocked(x, z, agent)`). **T6 (2026-12-16, tools overhaul):** the **seal** and the **monkey** are built in code (`js/wild.js`), the last two matrix animals with no model — every animal in the matrix is now drawn (see "Code-built large animals (T6)"). **T5 (2026-12-15, tools overhaul):** the bird line-up folds into rows on a phone. prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
 looks built in code, 22 small-animal kinds with 86 looks, a four-leg gait for any rigged model (the fix for the fal
 animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. Birds round 2: seamless necks, true sizes beside a person,
 flight that flexes and banks, and a reusable flocking system (Birds → Flocking). Oathwild draws its hunted animals with it (fal set + the kit hen, rat and bat, 2026-12-01).
@@ -641,6 +641,8 @@ enough that a 4,000-triangle budget is generous. None needed a redo.
 
 
 ## History
+
+- **2026-12-16 (tools overhaul F2)** — `js/shore.js` (waterGrid, habitatFits, standsOn, keepOff; pure, `tests/shore.test.mjs` 3), `planFauna({ waterGrid })`, the biome view's water scenes (`WATER_FOR`), per-animal crowd blocking, water-side model animals always shown by the water, the camera on the land side for them. Owner: seals stood in cliff-top grass.
 
 - **Tools overhaul T6 (2026-12-16)** — the seal and the monkey built in code (`js/wild.js`, `js/wild-motion.js`), three looks each, Tabard mesh rules clean at every quality (`tests/wild.test.mjs`); the Animals view shows every look and takes `?model=`; the biome view draws code-built models; the stale "needs a paid model" table corrected.
 - **Tools overhaul T5 (2026-12-15)** — Birds line-up on an upright phone folds into 2-3 rows (smallest in front, the person at the front left), framed from in front and above: the birds are about three times larger on a phone.

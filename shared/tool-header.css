@@ -112,6 +112,8 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, .3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .th.th-overlay .th-left { flex: 0 1 auto; padding-right: 14px; }
+/* the title never shrinks to "Driv…" beside a long tab row: the tabs scroll instead (F1, 12-16) */
+@media (min-width: 700px) { .th.th-overlay .th-left { flex: none; } .th.th-overlay .th-sub { max-width: 24ch; } }
 .th.th-overlay .th-titles { padding-left: 10px; }
 .th.th-overlay .th-title { font-size: 17px; }
 .th.th-overlay .th-sub { font-size: 12px; max-width: 34ch; }

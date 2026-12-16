@@ -19,10 +19,10 @@
     import { toolHeader } from '../shared/tool-header.js';
     toolHeader({
       id: 'drivekit', news: 'data/changelog.json', report: false, title: 'Drive Kit', subId: 'sub', sub: 'loading Jolt…', mode: 'overlay', accent: '#e2b35a',
-      tabs: '.dk-pick', tools: ['.dk-place', '#riders', '#fleet', '#tune'], hint: '#hint', hintStays: true,
+      tabs: '.dk-pick', tools: ['.dk-place', '#riders', '#fleet', '#tune'], hint: '#hint',
       help: {
-        about: 'Vehicles on real physics: suspension, tyre grip, engine, gearbox and differentials, with up to four riders. Pick a vehicle, walk up to it and get in.',
-        keys: [['W A S D', 'walk; in a vehicle: gas, brake, steer'], ['E', 'get in / get out'], ['Space', 'jump; in a vehicle: handbrake'], ['X / 1–4', 'change seat'], ['G', 'recover a vehicle on its side'], ['C', 'camera'], ['T', 'Tuning'], ['M', 'Fleet'], ['Drag', 'turn the camera']],
+        about: 'Vehicles on real physics: suspension, tyre grip, engine, gearbox and differentials, with up to four riders. Pick a vehicle, walk up to it and get in. The rowboat, canoe and log raft float on the lake (moored at the jetty): row, paddle or pole them, and they ground on the shore. The cargo sled glides on the snow field: kick it along from the runners.',
+        keys: [['W A S D', 'walk; in a vehicle: gas, brake, steer; in a boat: row / paddle / pole, back water, turn; on the sled: kick, brake, steer'], ['E', 'get in / get out'], ['Space', 'jump; in a vehicle: handbrake'], ['X / 1–4', 'change seat'], ['G', 'recover a vehicle on its side'], ['C', 'camera'], ['T', 'Tuning'], ['M', 'Fleet'], ['Drag', 'turn the camera']],
         touch: [['Stick', 'walk or steer'], ['Buttons', 'gas, brake, get in / out'], ['Drag', 'turn the camera']],
         pad: [['Left stick', 'walk or steer'], ['Triggers', 'gas and brake'], ['Select', 'menu']],
       },
@@ -41,6 +41,10 @@
       <button type="button" data-pick="sedan">Sedan</button>
       <button type="button" data-pick="wagon">Wagon</button>
       <button type="button" data-pick="mailvan">Mail van</button>
+      <button type="button" data-pick="rowboat">Rowboat</button>
+      <button type="button" data-pick="canoe">Canoe</button>
+      <button type="button" data-pick="raft">Raft</button>
+      <button type="button" data-pick="sled">Sled</button>
     </nav>
   <div id="hud"></div>
   <div class="dk-hint" id="hint"></div>

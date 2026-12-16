@@ -128,3 +128,5 @@
 .dk-menu-btn { min-width: 46px; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--dk-line); background: var(--dk-panel); font-size: 22px; }
 .dk-menu-list { display: grid; gap: 10px; }
 .dk-menu-list .uk-btn { width: 100%; box-sizing: border-box; text-decoration: none; }
+/* F1 (2026-12-16): the Go to picker no wider than it needs on a desktop bar, so the vehicle tabs keep their room */
+.th .th-tools .dk-place select { max-width: 210px; text-overflow: ellipsis; }

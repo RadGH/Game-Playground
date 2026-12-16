@@ -2,6 +2,7 @@
 // which turns a Biome Kit plan (planBiome or planRegion) into a spawn list. Runs in a browser, in node, on a server.
 // Same plan + same seed → the same spawn list.
 import { makeRng, hashStr, clamp } from './rng.js';
+import { habitatFits } from './shore.js';
 
 async function load(file) {
   if (typeof process !== 'undefined' && process.versions?.node && typeof window === 'undefined') {
@@ -77,11 +78,14 @@ const WATER_BIOMES = new Set(['swamp_wetland', 'mangrove_coast', 'riparian', 'fe
  *   plan     planBiome(...) output ({ id, size, center, trees, rocks, props }) or planRegion(...) ({ bounds, biomes:[{ id, share }], … })
  *   opts     seed, time ('day' | 'night' | 'dusk' | 'any'), density (1 = the matrix's numbers), groundAt(x, z), avoid(x, z) → true to keep clear,
  *            water: [{ x, z, r, y }] extra pools / rivers the game knows about, roofs: [{ x, y, z }] extra perches (valley-draw.js perchesFromRoofs: House Kit ridges), fences: [{ x, y, z }] (valley.js perchesFromFences), classes: ['bird', …] to keep,
- *            maxGroups (default 120)
+ *            maxGroups (default 120),
+ *            waterGrid: faunakit/js/shore.js waterGrid(...) of the place's water (F2): every group's spot must fit its habitat there —
+ *            water animals in water deep enough, shore / edge animals near it, land animals on dry ground; its shore and water spots
+ *            (and rocks within a few metres of the water) are where shore and water animals look first
  * → { spawns: [{ id, kind, label, drawn, class, biome, count, x, y, z, radius, habitat, move, active, temper, status, seed, perches?, water? }], counts }
  */
 export function planFauna(plan, opts = {}) {
-  const { seed = 1, time = 'day', density = 1, groundAt = null, avoid = null, water = [], roofs = [], fences = [], classes = null, maxGroups = 120 } = opts;
+  const { seed = 1, time = 'day', density = 1, groundAt = null, avoid = null, water = [], roofs = [], fences = [], classes = null, maxGroups = 120, waterGrid: WG = null } = opts;
   let x0, z0, x1, z1;
   if (plan.bounds) [x0, z0, x1, z1] = plan.bounds;
   else { const s = plan.size || 100, c = plan.center || [0, 0]; x0 = c[0] - s / 2; z0 = c[1] - s / 2; x1 = c[0] + s / 2; z1 = c[1] + s / 2; }
@@ -98,11 +102,11 @@ export function planFauna(plan, opts = {}) {
     const mine = it => !it.b || it.b === b.id || !plan.biomes;
     const trees = items('trees').filter(mine), rocks = items('rocks').filter(mine), props = items('props').filter(mine);
     const waterSpots = props.filter(p => WATER_PROPS.test(p.kind)).map(p => ({ x: p.x, z: p.z, y: p.y, r: 3 }))
-      .concat(water);
+      .concat(water, WG ? WG.waterSpots : []);
     const flowerSpots = props.filter(p => FLOWER_PROPS.test(p.kind));
-    const shoreSpots = props.filter(p => SHORE_PROPS.test(p.kind));
+    const shoreSpots = props.filter(p => SHORE_PROPS.test(p.kind)).concat(WG ? WG.shoreSpots.concat(rocks.filter(r => WG.at(r.x, r.z).dist <= 5)) : []);
     const anyItem = trees.length + rocks.length + props.length ? [...trees, ...rocks, ...props] : null;
-    const wet = WATER_BIOMES.has(b.id);
+    const wet = WATER_BIOMES.has(b.id) && !WG;   // (with the place's water known, "anywhere" is never the answer for a water animal)
     for (const f of faunaFor(b.id, { time })) {
       const k = FAUNA.kinds[f.id];
       if (classes && !classes.includes(f.drawn) && !classes.includes(f.class)) continue;
@@ -113,14 +117,15 @@ export function planFauna(plan, opts = {}) {
         const hab = pickHabitat(k.habitat, { trees, rocks, waterSpots, flowerSpots, shoreSpots, wet }, rng);
         if (!hab) break;                                    // e.g. fish with no water in this square
         let at = null;
-        for (let tries = 0; tries < 8 && !at; tries++) {
+        for (let tries = 0; tries < (WG ? 16 : 8) && !at; tries++) {
           let x, z, y = null;
           const src = hab.list?.length ? hab.list[Math.floor(rng() * hab.list.length)] : null;
           if (src) { const a = rng() * Math.PI * 2, r = (hab.near ?? 4) * rng(); x = src.x + Math.cos(a) * r; z = src.z + Math.sin(a) * r; if (src.y != null && hab.id === 'under_water') y = src.y; }
           else if (plan.biomes && anyItem) { const s = anyItem[Math.floor(rng() * anyItem.length)]; x = s.x + (rng() - 0.5) * 10; z = s.z + (rng() - 0.5) * 10; }
           else { x = x0 + (x1 - x0) * (0.06 + 0.88 * rng()); z = z0 + (z1 - z0) * (0.06 + 0.88 * rng()); }
           if (!inside(x, z)) continue;
-          if (avoid && avoid(x, z) && hab.id !== 'sky') continue;
+          if (avoid && avoid(x, z) && hab.id !== 'sky' && !(WG && hab.id === 'shore')) continue;
+          if (WG && !habitatFits(hab.id, WG.at(x, z))) continue;   // a seal never in cliff-top grass, a deer never in the sea
           at = { x, z, y: y ?? yAt(x, z, src?.y ?? 0) };
         }
         if (!at) continue;

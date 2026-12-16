@@ -25,8 +25,16 @@ import { fmt } from '../../shared/format.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GEAR = g => (g < 0 ? 'R' : g === 0 ? 'N' : String(g));
-const GROUND = { paved: 'Paved road', gravel: 'Gravel', dirt: 'Dirt', grass: 'Grass', mud: 'Mud', sand: 'Sand', rock: 'Rock', snow: 'Snow', pad: 'Pad', worked: 'Bare earth' };
+const GROUND = { water: 'Afloat', aground: 'Aground', paved: 'Paved road', gravel: 'Gravel', dirt: 'Dirt', grass: 'Grass', mud: 'Mud', sand: 'Sand', rock: 'Rock', snow: 'Snow', pad: 'Pad', worked: 'Bare earth' };
 import { gripOf } from './fleet.js';
+/** A seat faces its own way in the vehicle (a rower faces the stern): the vehicle's turn × the seat's yaw. */
+function seatQuat(q, yaw) {
+  if (!yaw) return q;
+  const s = Math.sin(yaw / 2), c = Math.cos(yaw / 2), [x, y, z, w] = q;
+  return [x * c - z * s, y * c + w * s, z * c + x * s, w * c - y * s];
+}
+/** F4: the clip a seat's pose plays (craft seats name their own: row, paddle, stand). */
+const poseOf = st => (['pedal', 'row', 'paddle', 'stand'].includes(st.pose) ? st.pose : st.role === 'driver' ? 'drive' : 'sit');
 
 export function createDriveSession({ THREE, scene, camera, renderer = null, drive, ground, hud, touchHost = null, walker, getHero = async () => null, quality = 'medium', lag = null, shadows = false, onSeated = () => {}, governor = null, actions = null, hide = [] }) {
   const views = new Map();
@@ -69,7 +77,7 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
     const pivot = hero.group.getObjectByName('hero-pivot'); if (pivot) { pivot.position.set(0, 0, 0); pivot.rotation.set(0, 0, 0); }
     heroPin ||= seatRider(THREE, hero.tabard, hero.group);
     const st = seated.seats.list[seat];
-    heroPin.sit(st.pose === 'pedal' ? 'pedal' : st.role === 'driver' ? 'drive' : 'sit');
+    heroPin.sit(poseOf(st));
     hero.group.visible = true;
   }
 
@@ -133,7 +141,7 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
         list.push({ rider, seat: k }); n--;
         rider.ready.then(async () => {
           // its shaders built before it shows (no mid-drive stall)
-          rider.pin.sit('sit', 0); { const sp = drive.seatPose(veh, k); rider.pin.place(sp.pos, veh.pose.quat, 1 / 60, sp.feet); }
+          rider.pin.sit(poseOf(veh.seats.list[k]) === 'drive' ? 'sit' : poseOf(veh.seats.list[k]), 0); { const sp = drive.seatPose(veh, k); rider.pin.place(sp.pos, seatQuat(veh.pose.quat, sp.yaw), 1 / 60, sp.feet); }
           if (renderer?.compileAsync) await renderer.compileAsync(rider.group, camera, scene).catch(() => {});
           scene.add(rider.group);
         }).catch(e => console.warn('drivekit passenger', e));
@@ -175,22 +183,27 @@ export function createDriveSession({ THREE, scene, camera, renderer = null, driv
       drive.step(dt);
       for (const [, v] of views) v.update();
       // riders: the passengers and you, pinned to the seats at the drawn pose
-      for (const [veh, list] of passengers) for (const p of list) if (p.rider.pin) { const sp = drive.seatPose(veh, p.seat); p.rider.pin.place(sp.pos, veh.pose.quat, dt, sp.feet); }
+      for (const [veh, list] of passengers) for (const p of list) if (p.rider.pin) { const sp = drive.seatPose(veh, p.seat), cr = views.get(veh)?.crew?.(p.seat); p.rider.pin.place(sp.pos, seatQuat(veh.pose.quat, sp.yaw), dt, cr?.feet || sp.feet, cr); }
       if (seated) {
         const sp = drive.seatPose(seated, seat);
-        if (heroPin && hero) { heroPin.place(sp.pos, seated.pose.quat, dt, sp.feet); hero.group.visible = cam.mode !== 'seat'; }
+        const cr = views.get(seated)?.crew?.(seat);
+        if (heroPin && hero) { heroPin.place(sp.pos, seatQuat(seated.pose.quat, sp.yaw), dt, cr?.feet || sp.feet, cr); hero.group.visible = cam.mode !== 'seat'; }
         cam.update(dt, seated, { seatPos: sp.pos, seat: seated.seats.list[seat], look: [look[0] + d.look[0], look[1] + d.look[1]], zoom });
         const st = seated.state;
         $('[data-speed]').textContent = fmt(Math.abs(st.forward) * 3.6, { decimals: 0 });
-        $('[data-gear]').textContent = GEAR(st.gear);
-        const pedals = seated.def.kind === 'bike' && seated.def.engine.maxRPM < 300;
-        $('[data-rpm]').textContent = pedals ? fmt(Math.round(st.rpm), { decimals: 0 }) + ' pedal turns a minute' : fmt(Math.round(st.rpm / 50) * 50, { decimals: 0 }) + ' rpm';
+        const craft = seated.craft;
+        $('[data-gear]').textContent = craft ? (st.gear > 0 ? 'F' : st.gear < 0 ? 'B' : 'N') : GEAR(st.gear);
+        const pedals = !craft && seated.def.kind === 'bike' && seated.def.engine.maxRPM < 300;
+        $('[data-rpm]').textContent = craft ? fmt(Math.round(st.rpm), { decimals: 0 }) + (craft === 'sled' ? ' kicks a minute' : seated.def.drive.style === 'pole' ? ' pole pushes a minute' : ' strokes a minute')
+          : pedals ? fmt(Math.round(st.rpm), { decimals: 0 }) + ' pedal turns a minute' : fmt(Math.round(st.rpm / 50) * 50, { decimals: 0 }) + ' rpm';
         // H6: health and the ground under the wheels
         $('[data-hbar]').style.width = (seated.health / seated.maxHealth * 100).toFixed(1) + '%';
         $('[data-health]').textContent = seated.wrecked ? 'Wrecked: it will not drive until repaired' : 'Health ' + fmt(Math.ceil(seated.health), { decimals: 0 }) + ' / ' + fmt(seated.maxHealth, { decimals: 0 });
         const gs = [...new Set(seated.surfaces.filter(Boolean))];
-        $('[data-ground]').textContent = gs.length ? gs.map(g => (GROUND[g] || g) + ' (grip ×' + fmt(gripOf(g), { decimals: 2 }) + ')').join(' · ') : '';
-        $('[data-rpmbar]').style.width = Math.min(100, st.rpm / seated.def.engine.maxRPM * 100).toFixed(0) + '%';
+        $('[data-ground]').textContent = craft === 'boat' ? (st.aground ? 'Aground: back it off the shore' : 'Afloat · ' + fmt(st.depth, { decimals: 1 }) + ' m deep')
+          : craft === 'sled' ? (st.grounded ? (GROUND[st.surface] || st.surface || '') + (st.surface === 'snow' ? ' · gliding' : ' · grinding: no snow') : 'In the air')
+            : gs.length ? gs.map(g => (GROUND[g] || g) + ' (grip ×' + fmt(gripOf(g), { decimals: 2 }) + ')').join(' · ') : '';
+        $('[data-rpmbar]').style.width = Math.min(100, st.rpm / (craft ? seated.def.drive.rate : seated.def.engine.maxRPM) * 100).toFixed(0) + '%';
         // V3: the flip-back button only while it lies on its side or roof and has (nearly) stopped
         const can = drive.canRight(seated), ub = $('[data-a="upright"]');
         if (ub.hidden === can) { ub.hidden = !can; din.showUpright(can); if (can && !coarse) say('On its side: press Q (controller B) to flip back upright', 3); }   // (phones: the big Flip back button says it)

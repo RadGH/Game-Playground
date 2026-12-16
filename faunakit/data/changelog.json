@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-16-f",
+   "date": "2026-12-16",
+   "title": "Seals on the shore",
+   "items": [
+    "In a biome: coast and river biomes now have their water — a sea shore with a sandy beach, a river or a pond — and the animals keep to their own ground.",
+    "Seals lie on the beach by the water instead of up in the cliff-top grass; otters stay by the river or pond; deer, boars and the rest never walk into the water.",
+    "Picking a water-side animal in the list shows it from the land, with the water behind it."
+   ]
+  },
+  {
    "id": "2026-12-16-t6",
    "date": "2026-12-16",
    "title": "A seal and a monkey",

@@ -1,0 +1,42 @@
+{
+  "_doc": "F4 (2026-12-16): craft without wheels on Jolt Physics (js/craft.js). A boat floats on the host's water (ground.waterAt): float points over its bottom push up by the water they push aside (buoyancy, rho g A h), damped in the water; drag along and across its hull (a keel: it goes where it points); the rower / paddler / poler pushes it in strokes; turning is a torque that grows with speed. It stops at the shore (no push once it is out of the water: beaching). The sled glides on snow (runners: almost no drag forward, a firm bite sideways), the driver kicks it along from the runner tails and steers by the handlebar; off the snow it grinds to a stop. Body boxes in the model frame (+z front, +x left, y up from the keel / runners).",
+  "rowboat": {
+    "name": "Rowboat", "model": "rowboat", "craft": "boat", "health": 260,
+    "about": "Vehicle Kit's clinker rowboat: the rower sits facing back and pulls two oars; steady and slow, it turns by pulling one oar harder.",
+    "body": { "mass": 190, "com": [0, 0.22, -0.1], "friction": 0.55, "hull": [{ "at": [0, 0.28, -0.15], "half": [0.6, 0.28, 1.75] }] },
+    "float": { "length": 3.5, "beam": 1.18, "fill": 0.78, "keel": 0.02, "height": 0.62, "points": [5, 3], "damping": 900 },
+    "water": { "dragForward": 38, "dragForwardLinear": 25, "dragSide": 650, "dragSideLinear": 260, "dragTurn": 520, "dragTurnLinear": 320 },
+    "drive": { "style": "row", "thrust": 290, "reverse": 0.6, "turn": 470, "turnAtRest": 0.45, "rate": 26, "pulse": 0.65, "topSpeed": 2.7 },
+    "seats": [{ "role": "driver", "label": "Rower" }, { "role": "passenger", "label": "Stern seat" }, { "role": "passenger", "label": "Bow seat" }],
+    "variants": { "Light (one aboard)": { "body.mass": 150 }, "Strong rower": { "drive.thrust": 380, "drive.rate": 32 } }
+  },
+  "canoe": {
+    "name": "Canoe", "model": "canoe", "craft": "boat", "health": 180,
+    "about": "Vehicle Kit's open canoe: long, narrow and quick; paddled from the stern, it turns well but leans in a hard turn.",
+    "body": { "mass": 40, "com": [0, 0.16, 0], "friction": 0.5, "hull": [{ "at": [0, 0.24, 0], "half": [0.36, 0.24, 2.25] }] },
+    "float": { "length": 4.5, "beam": 0.78, "fill": 0.7, "keel": 0.01, "height": 0.55, "points": [6, 2], "damping": 700 },
+    "water": { "dragForward": 16, "dragForwardLinear": 12, "dragSide": 420, "dragSideLinear": 160, "dragTurn": 240, "dragTurnLinear": 150 },
+    "drive": { "style": "paddle", "thrust": 210, "reverse": 0.55, "turn": 260, "turnAtRest": 0.6, "rate": 40, "pulse": 0.55, "topSpeed": 3.4 },
+    "seats": [{ "role": "driver", "label": "Stern paddler" }, { "role": "passenger", "label": "Bow paddler" }],
+    "variants": { "Two paddling": { "drive.thrust": 330 } }
+  },
+  "raft": {
+    "name": "Log raft", "model": "raft", "craft": "boat", "health": 400,
+    "about": "Vehicle Kit's log raft: seven lashed logs, poled from the back. The pole needs the bottom: in water deeper than three metres the steersman sculls with the sweep, much slower.",
+    "body": { "mass": 560, "com": [0, 0.16, -0.45], "friction": 0.6, "hull": [{ "at": [0, 0.17, -0.5], "half": [1.0, 0.17, 2.1] }] },
+    "float": { "length": 4.1, "beam": 1.95, "fill": 0.9, "keel": 0.0, "height": 0.34, "points": [4, 3], "damping": 1300, "centre": -0.5 },
+    "water": { "dragForward": 140, "dragForwardLinear": 120, "dragSide": 520, "dragSideLinear": 300, "dragTurn": 1500, "dragTurnLinear": 900 },
+    "drive": { "style": "pole", "thrust": 420, "reverse": 0.7, "turn": 900, "turnAtRest": 0.6, "rate": 14, "pulse": 0.8, "topSpeed": 1.6, "poleDepth": 3, "deepShare": 0.35 },
+    "seats": [{ "role": "driver", "label": "Steersman" }, { "role": "passenger", "label": "Left" }, { "role": "passenger", "label": "Right" }],
+    "variants": { "Loaded with logs": { "body.mass": 900 } }
+  },
+  "sled": {
+    "name": "Cargo sled", "model": "sled", "craft": "sled", "health": 220,
+    "about": "Vehicle Kit's wooden cargo sled, a kick-sled: the driver stands on the runner tails, holds the handlebar and kicks it along; it glides far on snow, steers by the runners and stops dead on grass.",
+    "body": { "mass": 55, "com": [0, 0.3, 0.05], "friction": 0.0001, "hull": [{ "at": [0, 0.2, 0.1], "half": [0.4, 0.2, 1.2] }] },
+    "snow": { "glide": 0.03, "bite": 0.65, "grind": 0.5 },
+    "drive": { "style": "kick", "kick": 2.3, "topSpeed": 6, "brake": 0.45, "back": 1.0, "turn": 1.3, "turnAtRest": 0.5, "rate": 48, "pulse": 0.7 },
+    "seats": [{ "role": "driver", "label": "Driver (on the runners)" }, { "role": "passenger", "label": "On the deck" }],
+    "variants": { "Loaded": { "body.mass": 160 }, "Icy runners": { "snow.glide": 0.02, "snow.bite": 0.45 } }
+  }
+}

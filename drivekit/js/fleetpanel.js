@@ -23,7 +23,24 @@ export function createFleetPanel({ host = document.body, drive, getVehicle, say 
   function render() {
     veh = getVehicle();
     if (!veh) { el.innerHTML = '<div class="dk-p-head"><b>Fleet</b><button type="button" data-close aria-label="Close">×</button></div><p class="dk-p-note">Get in a vehicle (or stand by one).</p>'; return; }
-    const n = drive.numbers(veh), cmax = veh.def.cargoMax ?? 500;
+    const n = drive.numbers(veh), cmax = veh.def.cargoMax ?? (veh.craft ? 300 : 500);
+    if (veh.craft) {   // F4: a craft has health, cargo and recover; no engine / tyre / suspension modules
+      el.innerHTML = `
+      <div class="dk-p-head"><b>Fleet · ${esc(veh.name)}</b><button type="button" data-close aria-label="Close">×</button></div>
+      <details open><summary>Health</summary><div class="dk-p-group"><p class="dk-f-health" data-fh></p>
+        <div class="dk-p-row"><button type="button" data-hit>Hit it (−25 %)</button><button type="button" data-repair>Repair fully</button><button type="button" data-recover>Recover</button></div></div></details>
+      <details open><summary>Cargo</summary><div class="dk-p-group">
+        <label class="dk-p-ctl"><span>Cargo weight</span><input type="range" data-cargo min="0" max="${cmax}" step="5" value="${veh.cargo}"><output>${fmt(veh.cargo, { decimals: 0 })} kg</output></label>
+        <p class="dk-p-note" data-mass></p></div></details>
+      <details open><summary>Numbers now</summary><div class="dk-p-group"><dl class="dk-p-stats">
+        <dt>Top speed</dt><dd>${fmt(n.top, { decimals: 0 })} km/h${n.kind === 'sled' ? ' kicking (faster downhill)' : ' on still water'}</dd>
+        <dt>Weight with a driver</dt><dd>${fmt(n.mass, { decimals: 0 })} kg</dd>
+        ${n.kind === 'boat' ? `<dt>Sits in the water</dt><dd>${fmt(n.draft * 100, { decimals: 0 })} cm</dd><dt>Push a stroke</dt><dd>${fmt(n.push, { decimals: 0 })} N</dd>` : `<dt>Kick</dt><dd>${fmt(n.push, { decimals: 0 })} N</dd>`}
+      </dl></div></details>`;
+      const h = el.querySelector('[data-fh]'); h.textContent = `Health ${fmt(Math.ceil(veh.health), { decimals: 0 })} / ${fmt(veh.maxHealth, { decimals: 0 })}`;
+      el.querySelector('[data-mass]').textContent = `Weight ${fmt(veh.phys.mass, { decimals: 0 })} kg (the craft, its riders and cargo)`;
+      return;
+    }
     el.innerHTML = `
       <div class="dk-p-head"><b>Fleet · ${esc(veh.name)}</b><button type="button" data-close aria-label="Close">×</button></div>
       <p class="dk-p-note">Drive Kit's hooks for a game: health and damage, cargo, modules (each a set of Jolt settings), recover, ground grip.</p>
@@ -52,7 +69,8 @@ export function createFleetPanel({ host = document.body, drive, getVehicle, say 
     if (el.hidden || !veh) return;
     const h = el.querySelector('[data-fh]'); if (!h) return;
     h.textContent = veh.wrecked ? `Wrecked (0 / ${veh.maxHealth}): repair it to drive` : `Health ${fmt(Math.ceil(veh.health), { decimals: 0 })} / ${fmt(veh.maxHealth, { decimals: 0 })}${veh.lastCrash ? ` · last hit ${fmt(veh.lastCrash.kmh, { decimals: 0 })} km/h → −${fmt(veh.lastCrash.damage, { decimals: 0 })}` : ''}`;
-    el.querySelector('[data-mass]').textContent = `Weight ${fmt(veh.phys.mass, { decimals: 0 })} kg (the vehicle ${fmt(veh.def.body.mass, { decimals: 0 })} + cargo ${fmt(veh.cargo, { decimals: 0 })})`;
+    el.querySelector('[data-mass]').textContent = veh.craft ? `Weight ${fmt(veh.phys.mass, { decimals: 0 })} kg (the craft, its riders and cargo)` : `Weight ${fmt(veh.phys.mass, { decimals: 0 })} kg (the vehicle ${fmt(veh.def.body.mass, { decimals: 0 })} + cargo ${fmt(veh.cargo, { decimals: 0 })})`;
+    if (veh.craft) return;
     const now = new Set(veh.surfaces.filter(Boolean));
     el.querySelector('[data-grip]').innerHTML = Object.entries(GRIP).filter(([k]) => GROUND[k] && k !== 'pad').map(([k, g]) => `<dt${now.has(k) ? ' class="on"' : ''}>${GROUND[k]}${now.has(k) ? ' · under the wheels' : ''}</dt><dd${now.has(k) ? ' class="on"' : ''}>× ${fmt(g, { decimals: 2 })}</dd>`).join('');
   }

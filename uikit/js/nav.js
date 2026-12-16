@@ -64,6 +64,13 @@ export function padMenuState(pad) {
   return { u: B(12) || ay < -0.6, d: B(13) || ay > 0.6, l: B(14) || ax < -0.6, r: B(15) || ax > 0.6, a: B(0), b: B(1) };
 }
 
+/** A slider's value one step along (`dir` ±1), kept inside min / max (the pad's left / right on a focused slider). */
+export function nudgeRange({ value, min = 0, max = 100, step = 1 }, dir) {
+  const st = Number(step) > 0 ? Number(step) : 1, lo = min === '' ? 0 : Number(min), hi = max === '' ? 100 : Number(max);
+  const v = Math.min(hi, Math.max(lo, Number(value) + st * dir));
+  return Number.isFinite(v) ? +v.toFixed(6) : Number(value);
+}
+
 const visibleDefault = el => {
   const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
   const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && s.pointerEvents !== 'none';
@@ -83,12 +90,14 @@ const visibleDefault = el => {
  * @param {Function} [o.readPad] the pad to read (default: the first connected navigator gamepad)
  * @param {Function} [o.isVisible] override the visibility test (tests)
  * @param {boolean} [o.excludeLayersFromRoot] on the screen, skip buttons that sit inside a layer (Tumblefair style)
+ * @param {boolean} [o.ranges]  left / right on a highlighted slider change its value instead of moving (tool pages)
+ * @param {string} [o.focusable] what counts as a control (default FOCUSABLE; tool pages add `summary` section heads)
  */
 export function createPadNav({
   layers = SHARED_LAYERS, top = null, root = () => document.getElementById('ui') || document.body, busy = () => false,
   back = () => false, capture = '[data-pad-capture]', keys = false, follow = true,
   readPad = () => [...(navigator.getGamepads?.() || [])].find(p => p && p.connected) || null,
-  isVisible = visibleDefault, excludeLayersFromRoot = false,
+  isVisible = visibleDefault, excludeLayersFromRoot = false, ranges = false, focusable = FOCUSABLE,
 } = {}) {
   let cur = null, curSig = '', raf = 0, lastPad = 0, lastAe = null, stopped = false;
   const rep = createRepeater();
@@ -96,7 +105,7 @@ export function createPadNav({
   const layer = () => (top && document.querySelector(top)) || [...document.querySelectorAll(layers)].filter(isVisible).pop() || root() || document.body;
   const items = () => {
     const L = layer(), onRoot = !L.matches?.(layers);
-    return [...L.querySelectorAll(FOCUSABLE)].filter(el => isVisible(el) && !(excludeLayersFromRoot && onRoot && el.closest(layers)));
+    return [...L.querySelectorAll(focusable)].filter(el => isVisible(el) && !(excludeLayersFromRoot && onRoot && el.closest(layers)));
   };
   function mark(el) {
     if (cur === el) return;
@@ -108,6 +117,11 @@ export function createPadNav({
     }
   }
   function move(dx, dy) {
+    if (ranges && dx && cur?.type === 'range' && cur.isConnected) {   // a slider takes left / right as its value
+      cur.value = String(nudgeRange(cur, dx));
+      cur.dispatchEvent(new Event('input', { bubbles: true })); cur.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
     const all = items(); if (!all.length) return mark(null);
     if (!cur || !all.includes(cur)) return mark(all[0]);
     const wrapped = all.map(el => ({ el, rect: el.getBoundingClientRect() }));
@@ -122,6 +136,7 @@ export function createPadNav({
       return;
     }
     if (cur.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(cur.type)) { cur.focus(); return; }
+    if (cur.tagName === 'SUMMARY') { cur.parentElement.open = !cur.parentElement.open; return; }   // a section head opens / closes
     cur.click();
   }
   function frame(t) {

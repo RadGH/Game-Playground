@@ -1,0 +1,32 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-09-10-new",
+   "date": "2026-09-10",
+   "title": "Names in twelve languages",
+   "items": [
+    "Names for people, places and more in twelve race languages, each with its own sounds.",
+    "Every name shows what it means and how to say it."
+   ]
+  }
+ ]
+}

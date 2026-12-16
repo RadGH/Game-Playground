@@ -1,5 +1,5 @@
 // UI Kit — one import for the shared UI and input pieces every game was copying (README.md).
-export { createPadNav, pickNext, createRepeater, padMenuState, FOCUSABLE, SHARED_LAYERS } from './nav.js';
+export { createPadNav, pickNext, createRepeater, padMenuState, nudgeRange, FOCUSABLE, SHARED_LAYERS } from './nav.js';
 export { createStick, bindButtons, freshTouchReset, createTouchControls, stickVector } from './touch.js';
 export { createBindings, findConflicts, normalizeAction, keyName, padName, PAD_NAMES } from './bindings.js';
 export { bindingTableHtml, wireBindingTable, listenForInput } from './rebind.js';

@@ -4,6 +4,7 @@ import { planSettlement } from '../../housekit/js/settlement.js';
 import { createTown, townFromSettlement, makeRoster, createTownLife, checkDay, planDay, dayName, clockText, DAYS, SEASONS } from '../../shared/schedule.js';
 import DATA from '../../shared/schedule-data.js';
 import { loadTrades, dressFor } from '../../avatar-3d/tabard/js/trades.js';
+import { currentHeader } from '../../shared/tool-header.js';
 // what each person wears: Tabard's town & trades wardrobe dresses them by job (games draw it; here it is named)
 let WARDROBE = null; loadTrades().then(w => { WARDROBE = w; }).catch(() => {});
 const wearsOf = npc => { if (!WARDROBE) return ''; const d = dressFor(npc, WARDROBE, {}); return d.outfit ? ` · wears ${d.name}${d.colour ? ' (' + (WARDROBE.palette[d.colour]?.name || d.colour).toLowerCase() + ')' : ''}` : ''; };
@@ -30,6 +31,8 @@ const S = {
   season: SEASONS.includes(q.get('season')) ? q.get('season') : 'spring',
   selected: q.get('who') || null, follow: false, find: '',
 };
+// Share (the tool header) puts the view in the address: the town, the people, the day and hour, the weather, who is followed
+currentHeader()?.setState(() => ({ place: S.place, seed: S.seed, n: S.n, day: S.day || null, hour: +(S.minute / 60).toFixed(2), speed: S.speed, wx: S.weather, season: S.season, who: S.selected || null }));
 const $ = id => document.getElementById(id);
 const canvas = $('stage'), g = canvas.getContext('2d');
 let STYLES = null, PRESETS = null, P = null, town = null, roster = [], life = null, checks = null;

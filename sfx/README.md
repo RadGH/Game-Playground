@@ -422,3 +422,5 @@ Sound Lab: sound effects over a catalog of 164 logical ids (11 elements × launc
 **Status / key files:** done 2026-09-13
 
 **Status / key files:** `sfx/README.md`, `js/sfx.js`, `js/loudness.js`, `js/methods/*.js`, `data/catalog.json`, `tools/build-catalog.py`, `assets/kenney/README.md`
+
+- **Tools overhaul T2 (2026-12-15)** — a shared link opens on its method (`?method=synth|library|retro`); What's new (`data/changelog.json`, shared by Sounds and Music), Report a bug (slug `tools`), controller menus — all from the shared tool header.

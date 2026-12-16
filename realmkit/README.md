@@ -1697,3 +1697,5 @@ p99 target (≤ 25 ms) is met only just; not measured on the owner's PC — a ne
   near and far, the three views, the review page, tests. Fixed after looking: alpine pits flooding into lakes, one
   province swallowing the map, sheer 400 m cliff walls and their far "picket fences", needle mountains, canal rivers,
   rivers lifted onto 500 m walls, water sheets on dry land, bad lake polygons on phones, washed-out colours.
+
+- **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share puts the realm, the camera's place, height and heading and the view in the address (read back on load); Picture, What's new (`data/changelog.json`); Report a bug and the lag report stay this page's own (slug `realmkit`).

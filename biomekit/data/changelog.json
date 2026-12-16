@@ -1,0 +1,58 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-08-water",
+   "date": "2026-12-08",
+   "title": "Water in any biome",
+   "items": [
+    "Add a river, a pond, a lake, a sea shore or rain puddles to any biome."
+   ]
+  },
+  {
+   "id": "2026-12-05-ground-cover",
+   "date": "2026-12-05",
+   "title": "Painted ground cover",
+   "items": [
+    "Twenty hand-painted plants make up the ground cover, mixed to suit each biome.",
+    "Plants now reach much further from the camera, so meadows no longer end in a bare ring."
+   ]
+  },
+  {
+   "id": "2026-12-04-rocks",
+   "date": "2026-12-04",
+   "title": "Rocks, moss and river views",
+   "items": [
+    "Rocks come in families with hand-painted stone and moss, and look less blocky up close.",
+    "A River view looks down along the water from just above it."
+   ]
+  },
+  {
+   "id": "2026-12-01-weather",
+   "date": "2026-12-01",
+   "title": "Weather",
+   "items": [
+    "Nine kinds of weather, from clear to storm, fog and snow, changing smoothly over the trees, ground, grass and light."
+   ]
+  }
+ ]
+}

@@ -7,7 +7,6 @@
   background: radial-gradient(ellipse at 15% 0%, #2a2c33 0%, #121316 70%);
   min-height: 100vh; color: var(--fg, #e8e8e8);
 }
-.bs-news { margin-left: auto; }
 
 .bs-main { display: grid; grid-template-columns: 1fr 380px; height: calc(100vh - var(--th-height, 62px)); }
 .bs-stage-wrap { position: relative; min-height: 0; overflow: hidden; background: #0d0e10; }

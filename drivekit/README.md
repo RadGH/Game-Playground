@@ -494,3 +494,5 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 - **2026-12-10 — phase 1 + 2 (Claude helper)**: Jolt vendored; the kit; jeep + rover (new Vehicle Kit model, Blender +
   Codex paint); seats, riders, cameras, inputs; Tuning panel; test track + review page; Realm Kit's Drive button;
   tree source shaped for Tree Kit (owner: felling belongs in Tree Kit); 9 tests; browser runs desktop + phone.
+
+- **Tools overhaul T2 (2026-12-15)** — Share puts the vehicle, the spot and on foot / seated in the address; Picture, What's new (`data/changelog.json`); controller menus now come from the shared tool header (its own `createPadNav` call removed); Report a bug and the lag report stay this page's own (slug `drivekit`).

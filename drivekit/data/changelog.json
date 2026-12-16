@@ -1,0 +1,49 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-12-bikes",
+   "date": "2026-12-12",
+   "title": "Bicycle and motorbike",
+   "items": [
+    "A bicycle and a motorbike join the vehicles, with better climbing and speed."
+   ]
+  },
+  {
+   "id": "2026-12-11-solid",
+   "date": "2026-12-11",
+   "title": "Vehicles meet the world properly",
+   "items": [
+    "Vehicles no longer end up inside trees, and railings, walls and houses are solid.",
+    "Small rocks are bumps the wheels climb, drivers' feet rest on the floor, and vehicles show their real colours instead of near-black."
+   ]
+  },
+  {
+   "id": "2026-12-10-first",
+   "date": "2026-12-10",
+   "title": "Drive the jeep and the rover",
+   "items": [
+    "Drive a jeep or a new all-terrain rover over real terrain, with proper physics."
+   ]
+  }
+ ]
+}

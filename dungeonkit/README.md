@@ -158,3 +158,5 @@ Files: `js/freewalk.js` (walker, camera, use), `js/walkinput.js` (keys, mouse, t
 - **Round 1 (Codex, 2026-12-01)** — the shared `dungeonkit/1` route format, Blackpine Camp, the Catacombs adapter, the schematic reviewer with guided travel, lifts, a ferry and a turn-based duel.
 - **Round 3 (Claude, 2026-12-04, K1 + K4)** — Oathwild's Glowroot Caverns from the kit; the painted atlas and pieces; Oathwild's monster models in the review; the shared scene builder.
 - **Round 2 (Claude, 2026-12-01)** — tile-accurate themed layouts on Oathwild's grid, the dressing pass, the validator, three themes, the dressed Catacombs, the 3D and plan review page.
+
+- **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share, Picture, What's new (`data/changelog.json`), Report a bug (slug `tools`); the page's own `createPadNav` call is replaced by the header's (whole page, header included), which waits while walking (`padBusy`).

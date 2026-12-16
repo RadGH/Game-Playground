@@ -8,7 +8,7 @@ import { createSession, platformModes } from './session.js';
 import { createPlanView, drawMark, MARKS, PURPOSE_HUE } from './planview.js';
 import { fmt } from '../../shared/format.js';
 import { createWalkInput, walkHint } from './walkinput.js';
-import { createPadNav } from '../../uikit/js/nav.js';
+import { currentHeader } from '../../shared/tool-header.js';
 
 const $ = id => document.getElementById(id);
 const THEMES = ['sunken-keep', 'glowroot-caverns', 'ashfang-lair', 'hoarfrost-barrow'];
@@ -390,7 +390,7 @@ try {
 } catch (error) { view3dError = '3D view unavailable on this device. The plan, rooms and checks still work.'; console.warn(error); viewMode = 'plan'; }
 if (view3d) walkInput = createWalkInput({ canvas: $('view3d'), host: document.querySelector('.canvas-wrap'), onLeave: () => { void setWalk(false); }, onDevice: d => { $('walk-hint').textContent = walkHint(d); if (walkOn) walkInput.showTouch(d === 'touch' || matchMedia('(pointer: coarse)').matches); hudText = null; } });
 // a controller walks the page's menus too (UI Kit); while walking the pad is the walker's
-createPadNav({ busy: () => walkOn, root: () => document.querySelector('main') });
+currentHeader()?.padBusy(() => walkOn);   // (the shared tool header runs UI Kit's pad navigation over the whole page, header included)
 try {
   const { createView } = await import('./view.js');
   routeView = createView($('route-view'), $('map-labels'));

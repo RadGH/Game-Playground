@@ -11,7 +11,6 @@ import { createControls } from '../../realmkit/js/controls.js';
 import { createInput } from '../../realmkit/js/input.js';
 import { createLagMeter } from '../../shared/lagmeter.js';
 import { createWindows } from '../../uikit/js/windows.js';
-import { createPadNav } from '../../uikit/js/nav.js';
 import { createReporter, openReport } from '../../uikit/js/report.js';
 import { openLagReport } from '../../uikit/js/lagreport.js';
 import { account } from '../../shared/rgs-account.js';
@@ -154,7 +153,7 @@ $('#fleet').addEventListener('click', e => { S.panel.toggle(false); fleet.toggle
 // "standardize adding a lag report"; game-standards §4/§5). UI Kit's reporter + windows, posted to games.radgh.com
 // /api/report/drivekit through the account API (from anywhere, as Realm Kit and Build Kit), kept on the device first.
 const windows = createWindows({ closeIcon: '×' });
-createPadNav({ busy: () => windows.count() === 0, layers: '.uk-win' });
+// (controller menus: the shared tool header runs UI Kit's pad navigation; over the 3D view it waits unless a window is open)
 const where = () => {
   const v = S.seated, W = ctl.walker;
   return { vehicle: v ? Object.keys(FLEET).find(k => FLEET[k] === v) || null : null, at: v ? [...v.pose.pos].map(x => +x.toFixed(1)) : [+W.x.toFixed(1), +W.y.toFixed(1), +W.z.toFixed(1)], spot: $('#place').value, url: location.pathname + location.search };
@@ -179,6 +178,10 @@ function openMenu() {
     },
   });
 }
+// Share (the tool header) puts the view in the address: the vehicle, the spot on the track, on foot or in the seat
+currentHeader()?.setState(() => { const v = S.seated || S.near || current; return { v: Object.keys(FLEET).find(k => FLEET[k] === v) || null, at: $('#place').value || null, walk: S.seated ? null : '1' }; });
+// Picture (the tool header): draw one frame and read it straight away (the canvas keeps no picture between frames)
+currentHeader()?.setShot(() => { renderer.render(scene, camera); return canvas.toDataURL('image/png'); });
 // ☰ is the shared tool header's menu (shared/tool-header.js): its rows open this page's UI Kit windows
 currentHeader()?.addMenu(
   { label: 'Report a bug / suggestion', primary: true, run: () => openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug / suggestion', withShot: 'A picture of your screen, the vehicle and where you are go with it.' } }) },

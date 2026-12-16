@@ -17,7 +17,7 @@
 <script type="module">
 import { toolHeader } from '../shared/tool-header.js';
 toolHeader({
-  id: "biome-styles", title: "Biome Styles", accent: "#e3b25f", tools: ["#news-slot"], hint: '#hint',
+  id: "biome-styles", news: 'data/changelog.json', title: "Biome Styles", accent: "#e3b25f", hint: '#hint',
   sub: "One place from the Biome Kit, drawn eight different ways — switch live, same camera. Walk a ranger round it.",
   help: {
     keys: [["Drag","turn the view"],["Wheel","zoom in and out"],["W A S D","walk the ranger (when walking)"],["Shift","run"],["V","switch first / third person"]],
@@ -25,7 +25,6 @@ toolHeader({
   },
 });
 </script>
-<div class="bs-news" id="news-slot"></div>
 
 <main class="bs-main">
   <section class="bs-stage-wrap">

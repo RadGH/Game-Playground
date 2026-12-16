@@ -4,6 +4,7 @@ import { makeStore } from '../../shared/store.js';
 import { NameGen } from './namegen.js';
 import { Library } from '../../library/js/library.js';
 import { loadDeps, makeCharacter } from '../../library/js/make.js';
+import { currentHeader } from '../../shared/tool-header.js';
 const LIB = await Library.open('../library/'); let DEPS = null;
 
 const store = makeStore('namegen', 1);
@@ -11,6 +12,13 @@ const gen = await NameGen.load('data/');
 const status = document.getElementById('status');
 const CATS = { 'person.full': 'Person (full name)', 'person.given': 'Given name', 'person.family': 'Family name', 'person.epithet': 'Epithet / title', faction: 'Faction', region: 'Region / realm', settlement: 'Settlement', landmark: 'Landmark', object: 'Artifact / object', motto: 'Motto' };
 const state = { race: store.get('race', 'elf'), category: store.get('category', 'person.full'), gender: store.get('gender', 'any'), count: 12, seed: '', favs: store.get('favs', []) };
+// a shared link (the tool header's Share) opens on its race, kind of name, gender and seed
+const Q = new URLSearchParams(location.search);
+if (gen.races.includes(Q.get('race'))) state.race = Q.get('race');
+if (CATS[Q.get('kind')]) state.category = Q.get('kind');
+if (['any', 'm', 'f', 'n'].includes(Q.get('gender'))) state.gender = Q.get('gender');
+if (Q.get('seed')) state.seed = Q.get('seed').slice(0, 40);
+currentHeader()?.setState(() => ({ race: state.race, kind: state.category, gender: state.gender === 'any' ? null : state.gender, seed: state.seed.trim() || null }));
 
 // ---------- left: controls ----------
 const left = document.getElementById('left');
@@ -19,7 +27,7 @@ function renderRaces() { raceChips.replaceChildren(...gen.races.map(r => el('spa
 const catSel = select('Category', Object.entries(CATS).map(([value, label]) => ({ value, label })), state.category, v => { state.category = v; store.set('category', v); go(); });
 const genderSel = select('Gender', [{ value: 'any', label: 'any' }, { value: 'm', label: 'masc' }, { value: 'f', label: 'fem' }, { value: 'n', label: 'neutral' }], state.gender, v => { state.gender = v; store.set('gender', v); go(); });
 const countK = knob('How many', { min: 1, max: 60, step: 1, value: 12 }, v => state.count = v);
-const seedIn = textInput('Seed', '', v => state.seed = v, { placeholder: 'blank = random (same seed = same names)' });
+const seedIn = textInput('Seed', state.seed, v => state.seed = v, { placeholder: 'blank = random (same seed = same names)' });
 const langInfo = el('div');
 function renderLang() {
   const L = gen.lang(state.race); const ph = L.phonology;

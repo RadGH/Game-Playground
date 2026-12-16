@@ -1,0 +1,41 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-15-share",
+   "date": "2026-12-15",
+   "title": "Share, save a picture, report a bug",
+   "items": [
+    "Share copies a link to exactly what you are looking at.",
+    "Picture saves the view as an image.",
+    "What's new (this list) shows what changed, with a dot when something is new since your last visit.",
+    "Report a bug in the ☰ menu sends your words and a picture of the screen."
+   ]
+  },
+  {
+   "id": "2026-12-15-header",
+   "date": "2026-12-15",
+   "title": "Clearer header and a Back to tools button on every page",
+   "items": [
+    "Every tool now has the same header: a Back to tools button top left, the tool's name, and one row of tabs that scrolls sideways on a phone.",
+    "The ? Help button lists the controls for keyboard, touch and a controller."
+   ]
+  },
+  {
+   "id": "2026-12-05-towns",
+   "date": "2026-12-05",
+   "title": "Towns are back",
+   "items": [
+    "Towns are built with the House Kit again."
+   ]
+  },
+  {
+   "id": "2026-11-26-new",
+   "date": "2026-11-26",
+   "title": "Build a whole world",
+   "items": [
+    "Pick a brief and Build: the land, regions, places and roads of a 4 by 4 km world appear stage by stage.",
+    "Click any spot and Fly here in 3D to see it up close."
+   ]
+  }
+ ]
+}

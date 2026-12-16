@@ -1,6 +1,6 @@
 # Fauna Kit — who lives in every biome, and the animals themselves
 
-**Status:** **T5 (2026-12-15, tools overhaul):** the bird line-up folds into rows on a phone. prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
+**Status:** **T6 (2026-12-16, tools overhaul):** the **seal** and the **monkey** are built in code (`js/wild.js`), the last two matrix animals with no model — every animal in the matrix is now drawn (see "Code-built large animals (T6)"). **T5 (2026-12-15, tools overhaul):** the bird line-up folds into rows on a phone. prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
 looks built in code, 22 small-animal kinds with 86 looks, a four-leg gait for any rigged model (the fix for the fal
 animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. Birds round 2: seamless necks, true sizes beside a person,
 flight that flexes and banks, and a reusable flocking system (Birds → Flocking). Oathwild draws its hunted animals with it (fal set + the kit hen, rat and bat, 2026-12-01).
@@ -81,9 +81,9 @@ it needs. The "Who lives where" view shows it as a coloured table with each anim
 | Status | Animals |
 |---|---|
 | **Ready, made here (34)** | birds: songbird, crow / raven, gull, hawk / eagle, owl, duck, goose / swan, heron / stork, parrot, hen / rooster, bat, spirit bird · small: rabbit, hare, squirrel, rat / mouse, frog / toad, fish shoal, butterfly, moth, fireflies, dragonfly, midge swarm, snake, lizard, crab, beetle, scorpion · fantasy: moon hare, spore toad, glow moth, ember salamander, crystal beetle, sky ray |
-| **Ready, fal model we already have (7)** | wolf, bear, boar, mountain lion, camel (new), shadow hound (the wolf, tinted), and the riding horse (saddled — a mount) |
-| **Free model, blocky (5)** | deer (Quaternius stag), wild horse, sheep, cow, bull, raccoon — what Oathwild shows now |
-| **Needs a paid model (14)** | fox (+ frost fox as a tint), elk, badger, goat, pig, antelope, seal, mammoth, ibex, yak, monkey, otter, fey deer |
+| **Ready, fal model (Round 3)** | every other large animal: deer, elk, moose, reindeer, fox (+ frost fox as a tint), wolf, boar, bear, polar bear, badger, raccoon, otter, goat, ibex, mountain goat, yak, musk ox, mammoth, antelope, zebra, lion, warthog, camel, horse, pony, donkey, llama, cow, bull, ox, pig, sheep, village dog and cat, fey deer, shadow hound (the wolf, tinted) — see Round 3 below |
+| **Ready, rigged model made here (2, T6)** | seal (3 coats), monkey (3 coats) — `js/wild.js` |
+| **Needs a model** | none (2026-12-16). This table said "14 need a paid model" until T6, but Round 3 had already bought 12 of them. |
 
 ## Birds (`js/birds.js`, `js/flock.js`)
 
@@ -516,6 +516,28 @@ optional (a game that never calls them is unchanged):
 Test: `tests/bodies.test.mjs` (2) — a duck flock, a gull flock, a rabbit group and a midge swarm made after handBody draw the
 handed bodies (marked triangle counts through a structuredClone, as from a worker); prepareKinds runs without a page.
 
+## Code-built large animals (T6, 2026-12-16)
+
+The research round listed "14 matrix animals not drawn" from the table above, which was out of date: Round 3's fal.ai set had
+already drawn 12 of them. The two left with nothing — **seal** and **monkey**, both called risky for the four-leg rig — are
+built here, the free way, like the camel: `js/wild.js` (pure: plain arrays + bones) → `loadAnimal('seal_code' | 'monkey_code', { look })`.
+
+| | Seal (`seal_code`) | Monkey (`monkey_code`) |
+|---|---|---|
+| Size | 1.7 m nose to hind flippers, 0.43 m high lying | 0.42 m at the shoulder, 0.45 m body + 0.6 m tail |
+| Looks | spotted grey (harbour), dark grey (pale rings), white pup | brown (pink face), golden (dark face, pale ring), black and white (white face ring, mantle, tail tip) |
+| Body | one seamless tube from the hind end to a flat nose pad (rings packed toward the face), whisker pads and pale whiskers, big wet eyes (iris, pupil and glint painted on one ball), ear holes, short fore flippers with five dark claws, two fanned hind flippers with digit ridges | round skull, a bare painted face (a heart shape round the eyes and muzzle), brow ridge, soft muzzle with nostrils and mouth, forward eyes, round ears, arms and legs on even-spaced paths, flat hands and feet with four fingers / toes and a thumb, the tail in a question mark |
+| Moves | `js/wild-motion.js` `createSealMotion`: humps along (an inchworm arch down the back, the chest lifting and landing ahead, fore flippers pushing), rests its chin (`graze`), breathes, looks round, lifts head and flippers together now and then | the four-leg gait with primate knees: `poles` in its rigs.json row (elbows back, knees forward) |
+| Triangles | 6,700 (Low 2,700) | 9,000 (Low 3,800) |
+
+Both are skinned to our quad_rig bone names, so every tool that reads that rig works. **Checks** (`tests/wild.test.mjs`): every
+look at High / Medium / Low builds, repeats, has the rig's bones, stands on the ground and passes Tabard's mesh rules (0 flat /
+stacked / sliver / degenerate / broken / flipped / repeated faces); real sizes; the matrix rows point at them; the seal humps and
+rests; the monkey's elbows bend back and knees forward on the gait. **Verdict:** they read clearly as a seal and a monkey from
+every side and sit well beside the camel; up close they are simpler than the fal set (no drawn fur detail). A fal model can
+still replace either (`set.longTerm` stays fal). **Known:** in the biome view seals are placed like any big animal (in a
+cliff-top meadow's grass), not on the shore. Pictures: `shots/tools-overhaul/t6/fauna-*.png` (playground root).
+
 ## Files
 
 | File | What it does |
@@ -525,6 +547,7 @@ handed bodies (marked triangle counts through a structuredClone, as from a worke
 | `js/young.js` | three.js: young farm animals by bone scale (`loadYoung`; `youngBones` / `reground` in `js/models.js`) |
 | `js/valley.js` / `js/valley-draw.js` | pure valley-bird plan + fence perches / drawing + House Kit roof perches |
 | `tests/bodies.test.mjs` | bodies handed in from a worker are the ones drawn (`bodiesFor` / `handBody`), `prepareKinds` |
+| `js/wild.js`, `js/wild-motion.js` | T6: the code-built seal and monkey (pure) / the seal's own motion (three.js) |
 | `js/pets.js` | pure: the code-built pet kit (`buildPet`; `loadPet` in `js/models.js`) |
 | `js/views/farm.js` | the Farm tab: farm day, poses, young, valley birds, pet test; Larkfield camera |
 | `assets/pets-cc0/<source>-<model>/` | the CC0 pet downloads, one folder each with `LICENCE.txt` |
@@ -548,8 +571,8 @@ handed bodies (marked triangle counts through a structuredClone, as from a worke
 ## Not done (round 1)
 
 - **Oathwild uses it for its hunted animals** (2026-12-01, report #195); ambient birds and small animals (step 1 above) are not in Oathwild yet.
-- **Large animals without a good model** (fox, elk, goat, pig, antelope… — 14 kinds) are listed in the matrix and the
-  biome view's "Living here" list but not drawn (no stand-ins: rule 77); the proposal above would cover them.
+- **Large animals without a good model:** none since T6 (2026-12-16) — Round 3's fal set drew 12 of the 14, the seal and the monkey
+  are code-built. The code-built pair are simpler than the fal set up close (see T6).
 - **The gait has no attack / hit / death** — those stay in beast.js until a game swaps over. (Turning on the spot and bends
   no longer slide the feet: fixed 2026-12-01, see "Herd + mount check".)
 - **Our procedural camel** is the weakest part visually next to the fal one (see the verdict); not polished further
@@ -619,4 +642,5 @@ enough that a 4,000-triangle budget is generous. None needed a redo.
 
 ## History
 
+- **Tools overhaul T6 (2026-12-16)** — the seal and the monkey built in code (`js/wild.js`, `js/wild-motion.js`), three looks each, Tabard mesh rules clean at every quality (`tests/wild.test.mjs`); the Animals view shows every look and takes `?model=`; the biome view draws code-built models; the stale "needs a paid model" table corrected.
 - **Tools overhaul T5 (2026-12-15)** — Birds line-up on an upright phone folds into 2-3 rows (smallest in front, the person at the front left), framed from in front and above: the birds are about three times larger on a phone.

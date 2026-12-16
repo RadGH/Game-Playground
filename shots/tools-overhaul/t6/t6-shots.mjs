@@ -36,7 +36,8 @@ FAUNA.push(['fauna-seal-hump', 'faunakit/?view=animals&source=procedural&mode=tr
 FAUNA.push(['fauna-monkey-walk', 'faunakit/?view=animals&source=procedural&mode=walk&model=monkey_code%3Abrown', async p => { await fkReady(p); await fkAim(p, 'monkey_code:brown', 'side', 0.8); await wait(900); }]);
 FAUNA.push(['fauna-monkey-face', 'faunakit/?view=animals&source=procedural&mode=stand&model=monkey_code%3Abrown', async p => { await fkReady(p); await fkAim(p, 'monkey_code:brown', 'face', 0.4, [0.33, 0.5]); await wait(800); }]);
 FAUNA.push(['fauna-seal-face', 'faunakit/?view=animals&source=procedural&mode=stand&model=seal_code%3Aharbour', async p => { await fkReady(p); await fkAim(p, 'seal_code:harbour', 'face', 0.75, [0.62, 0.28]); await wait(800); }]);
-FAUNA.push(['fauna-biome-coast', 'faunakit/?view=biome&biome=coastal_cliffs', async p => { await fkReady(p); await wait(3000); }]);
+FAUNA.push(['fauna-biome-jungle', 'faunakit/?view=biome&biome=tropical_rainforest', async p => { await fkReady(p); await wait(3000); await p.evaluate(() => document.querySelector('.fk-pick[data-id="monkey"]')?.click()); await wait(1500); }]);
+FAUNA.push(['fauna-biome-coast', 'faunakit/?view=biome&biome=sea_cliffs', async p => { await fkReady(p); await wait(3000); await p.evaluate(() => document.querySelector('.fk-pick[data-id="seal"]')?.click()); await wait(1500); }]);
 
 let VEHICLES = [];
 try { VEHICLES = (await import('./t6-vehicles.mjs')).SHOTS; } catch { /* the vehicle shots come later */ }

@@ -18,6 +18,10 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { currentHeader } from '../../shared/tool-header.js';
 import { adoptStage } from '../../shared/tool-stage.js';
+import { planDressing, groundPaint, nearTrees, nearBoxes, trackRock } from './dress.js';
+import { makeGround, buildProps } from '../../biomekit/js/build.js';
+import { makeForest, createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
+import { createHouseKit } from '../../housekit/js/housekit.js';
 
 stopPageZoom();                         // no iPhone page zoom (pinch / double tap) in play
 const $ = s => document.querySelector(s);
@@ -52,7 +56,38 @@ adoptStage({ THREE, renderer, scene, camera, el: canvas.parentElement, sky: fals
 // ---------------------------------------------------------------- the track (far from 0: the local origin at work)
 const SIZE = 4000, C = SIZE / 2;
 const T = createTrack({ at: [C, C], base: 120 });
-{
+// T4 (tools overhaul): the track dressed — the Biome Kit's painted ground with worn verges, Tree Kit trees, Biome Kit
+// boulders, House Kit fences and buildings, all off the driving places (js/dress.js, tested) and solid to the vehicles.
+// ?dress=0 = the bare track as it was (before / after pictures, frame times).
+const DRESS = params.get('dress') !== '0';
+const D = DRESS ? planDressing(T, { seed: 5 }) : null;
+let dressBoxes = [];
+if (DRESS) {
+  const ground = makeGround({ size: 600, center: [C, C], groundAt: T.heightAt, biome: 'meadow', res: coarse ? 2.5 : 2 });
+  // repaint it: each zone its own surface, a dirt verge round it, meadow elsewhere (the kit's material, our weights)
+  const G = ground.geometry, P = G.attributes.position, A0 = G.attributes.aW0, A1 = G.attributes.aW1, TI = G.attributes.aTint, GC = G.attributes.aGc;
+  const lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  for (let i = 0; i < P.count; i++) {
+    const g = groundPaint(T, P.getX(i), P.getZ(i)), w = g.weights;
+    A0.setXYZW(i, w[0], w[1], w[2], w[3]); A1.setXYZW(i, w[4], w[5], w[6], w[7]);
+    TI.setXYZ(i, lin(g.color[0]), lin(g.color[1]), lin(g.color[2]));
+    GC.setW(i, GC.getW(i) * (w[0] + w[1] * 0.5));
+  }
+  for (const at of [A0, A1, TI, GC]) at.needsUpdate = true;
+  ground.receiveShadow = true; scene.add(ground);
+  // trees, boulders, tufts
+  const wind = createWind({ seed: 3, ...WIND_PRESETS.breeze, angle: 0.6 });
+  const q3 = coarse ? 'low' : 'medium';
+  const props = buildProps([...D.rocks, ...D.small], { quality: q3, wind }).group;
+  props.traverse(o => { if (o.isMesh) { o.castShadow = shadows; o.receiveShadow = true; } }); scene.add(props);
+  const forest = await makeForest(D.trees, { quality: q3, wind, shadows });
+  scene.add(forest.group);
+  // fences and buildings (House Kit), their collision boxes handed to the physics
+  const hk = await createHouseKit({ quality: q3 });
+  const built = hk.build({ seed: 9, houses: D.buildings.map((b, i) => ({ id: 'dress' + i, ...(b.frontier ? { frontier: b.frontier } : { kind: b.kind }), at: b.at, facing: b.facing, seed: 31 + i * 7 })), fences: D.fences }, { groundAt: T.heightAt, shadows });
+  scene.add(built.group); dressBoxes = built.boxes;
+  let wt = 0; const tickWind = () => { const now = performance.now() / 1000, dt = Math.min(0.1, now - (wt || now)); wt = now; wind.update(dt); requestAnimationFrame(tickWind); }; requestAnimationFrame(tickWind);
+} else {
   // the ground mesh: 600 m square at 2 m, coloured by zone, a faint 4 m grid for speed
   const N = 300, S = 600, geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -70,9 +105,13 @@ const T = createTrack({ at: [C, C], base: 120 });
   const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(S / 4, S / 4); tex.anisotropy = 8; tex.colorSpace = THREE.SRGBColorSpace;
   const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: tex }));
   ground.position.set(C, 0, C); ground.receiveShadow = true; scene.add(ground);
-  // rocks and logs
+}
+{
+  // rocks and logs (dressed: the rock garden's rocks are Biome Kit boulders over the same physics spheres)
   const rockMat = new THREE.MeshLambertMaterial({ color: '#8a8478', flatShading: true }), logMat = new THREE.MeshLambertMaterial({ color: '#7a5a3a' }), endMat = new THREE.MeshLambertMaterial({ color: '#c9a77a' });
+  if (D) scene.add(buildProps(T.statics.filter(s => s.kind === 'sphere').map((s, i) => trackRock(s, i, T.heightAt)), { quality: coarse ? 'low' : 'medium' }).group);
   for (const s of T.statics) {
+    if (D && s.kind === 'sphere') continue;
     const m = s.kind === 'sphere' ? new THREE.Mesh(new THREE.IcosahedronGeometry(s.r, 1), rockMat)
       : new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, s.halfH * 2, 14), [logMat, endMat, endMat]);
     m.position.set(...s.at); if (s.quat) m.quaternion.set(...s.quat);
@@ -82,8 +121,10 @@ const T = createTrack({ at: [C, C], base: 120 });
 
 // ---------------------------------------------------------------- physics + the session
 // H6: the track's surfaces (grip per wheel) and its roads (Recover)
-const drive = await createDrive({ ground: T, surface: T.surfaceAt, roads: T.roads });
+const drive = await createDrive({ ground: T, surface: T.surfaceAt, roads: T.roads, ...(D ? { trees: nearTrees(D), statics: nearBoxes(dressBoxes) } : {}) });
 for (const s of T.statics) drive.addStatic(s.kind, s);
+// (T4) the boulders: a sphere each, as tall and wide as the rock (trunks and buildings come from the sources above)
+for (const k of D?.rocks || []) { const r = Math.min(k.reach * 0.75, k.height * 0.55); drive.addStatic('sphere', { at: [k.x, k.y + k.height - r, k.z], r }); }
 lag.note('jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
 // the walker: Realm Kit's own controls over the track's ground (a stand-in realm)
 const fakeRealm = { size: SIZE, groundAt: T.heightAt, heightAt: (x, z) => T.heightAt(x, z), planH: (x, z) => T.heightAt(x, z), waterAt: () => null };

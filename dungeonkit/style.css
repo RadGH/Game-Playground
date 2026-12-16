@@ -121,8 +121,12 @@ label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 li[data-done="true"] { color: var(--mint); }
 
 @media (max-width: 900px) {
-  .workspace { grid-template-columns: 1fr; }
-  .stage { position: static; }
+  /* T4 (tools overhaul): on a phone the 3D view comes first, then the dungeon / seed form, then the cards */
+  main { display: flex; flex-direction: column; gap: 14px; padding-top: 10px; }
+  .workspace { display: contents; }
+  .stage { position: static; order: 1; }
+  .toolbar { order: 2; margin-bottom: 0; }
+  .panel { order: 3; }
   .canvas-wrap canvas { height: clamp(300px, 56vh, 560px); }
 }
 @media (max-width: 520px) {

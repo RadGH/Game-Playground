@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "date": "2026-12-15",
+   "id": "2026-12-15-start",
+   "title": "A better first look",
+   "items": [
+    "The 3D view now opens close on the entrance room, looking in across it, instead of a far, dark view of every floor. Whole floor still shows them all.",
+    "Torchlight is a little brighter, so stone and furniture read at a glance.",
+    "On a phone the 3D view comes first, above the dungeon and seed choices."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

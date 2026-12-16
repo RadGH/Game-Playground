@@ -4,8 +4,11 @@
 //   doorway   thirty walkers queue through a gap in a wall
 //   party     a hero and three companions: tap to walk; In front / Flanking / Behind / Free; shapes; a narrow pass; a fight
 //   birds     a flock on the same core: swarm (boids, 7 nearest), V formation, soaring circles
+import { createCrowd3D } from './view3d.js';
+import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createCrowd, SpatialHash3, boids3, vSlot, circleAt, FORMATION_SHAPES, FOLLOW_MODES, SHAPE_LABEL, MODE_LABEL, crowdRng } from '../../shared/crowd.js';
 
+stopPageZoom();                         // (a 3D view: pinch zooms the view, never the page)
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const canvas = $('stage'), g = canvas.getContext('2d');
@@ -251,7 +254,7 @@ let demo = null, name = DEMOS[q.get('demo')] ? q.get('demo') : 'herd', stepMs = 
 window.__ck = { ready: false, demo: name };
 function pick(n) {
   name = n; demo = DEMOS[n]; window.__ck.demo = n;
-  view.half = demo.half; view.cx = 0; view.cz = 0; fit();
+  view.half = demo.half; view.cx = 0; view.cz = 0; if (mode === 'top') fit();
   demo.build();
   $('about').textContent = demo.about; $('hint').textContent = demo.hint; $('code').textContent = demo.code;
   const box = $('controls'); box.innerHTML = ''; demo.controls ? demo.controls(box) : (box.textContent = '—');
@@ -269,7 +272,21 @@ canvas.addEventListener('pointerdown', e => {
   const [x, z] = toWorld((e.clientX - r.left) * k, (e.clientY - r.top) * k);
   demo?.tap?.(x, z);
 });
-addEventListener('resize', fit);
+addEventListener('resize', () => { if (mode === 'top') fit(); });
+
+// ------------------------------------------------------------------------------------------------ T4: the demos in 3D (js/view3d.js)
+let mode = q.get('view') === 'top' ? 'top' : '3d', built3d = null;
+const t3 = createCrowd3D({ host: canvas.parentElement, canvas: $('stage3d'), stats: $('hud'), onTap: (x, z) => demo?.tap?.(x, z) });
+function setView(v) {
+  mode = v === 'top' ? 'top' : '3d';
+  for (const b of document.querySelectorAll('#views [data-view]')) b.setAttribute('aria-selected', String(b.dataset.view === mode));
+  t3.active = mode === '3d'; canvas.hidden = mode === '3d';
+  if (mode === 'top') fit();
+  const u = new URL(location.href); if (mode === 'top') u.searchParams.set('view', 'top'); else u.searchParams.delete('view'); history.replaceState(null, '', u);
+}
+for (const b of document.querySelectorAll('#views [data-view]')) b.onclick = () => setView(b.dataset.view);
+setView(mode);
+window.__ck.setView = setView; Object.defineProperty(window.__ck, 'view', { get: () => mode }); window.__ck.view3d = t3;
 
 function hud() {
   const list = demo.agents(), crowd = demo.crowd;
@@ -287,7 +304,8 @@ let last = performance.now(), hudT = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const t0 = performance.now(); demo.tick(dt); stepMs = stepMs * 0.9 + (performance.now() - t0) * 0.1;
-  ground(); demo.draw();
+  if (mode === '3d') { const key = demo.crowd || demo.birds; if (built3d !== key) { built3d = key; t3.setDemo(name, demo).catch(e => console.warn('crowdkit 3D:', e.message)); } t3.frame(dt, demo); }
+  else { ground(); demo.draw(); }
   if ((hudT -= dt) <= 0) { hudT = 0.25; hud(); }
   requestAnimationFrame(frame);
 }

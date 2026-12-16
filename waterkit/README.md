@@ -1,6 +1,6 @@
 # Water Kit (`waterkit/`) — lakes, ponds, rivers, seas and puddles
 
-**Status:** S7 polish (2026-12-11): **ice** (frozen lake, thin ice, drift ice, frozen puddle — you stand on solid ice),
+**Status:** T4 (2026-12-15, tools overhaul): **dressed banks** — reed beds, boulders, willows and woods of 18-27 m trees, a House Kit jetty on the lake and a water mill on the river (`js/banks.js`, checked: nothing floats, sinks or stands in water it does not belong in). S7 polish (2026-12-11): **ice** (frozen lake, thin ice, drift ice, frozen puddle — you stand on solid ice),
 **waterfalls in the kit** (a river over a drop pours as a white sheet with a foam pool at its foot; the review page has a
 ledge and a Falls view), **the sound of water** (river murmur, falls roar, surf — made in code), **no black** (the dark
 styles lifted to coloured darks, a hue-keeping floor in the shader), the water takes the sun's shadow (Realm Kit too),
@@ -190,6 +190,10 @@ vertex])` — use `gridWater(grid)` to get shore distance and downhill flow from
   water, a tap splash, each quality; 0 errors, no shader built after showing, frame times → `shots/frames/review.json`.
 - `node waterkit/tests/frames-biome-styles.mjs --tag before|after` — Biome Styles River view frame time.
 - `node prototypes/oathwild/tests/ui/water-look.mjs` — Oathwild before / after at three water spots, desktop + phone.
+
+## History
+
+- **T4 (2026-12-15, tools overhaul)** — the review valley moved to `js/valley.js` (pure, shared with the tests); `js/banks.js` plans the banks (pure): the Biome Kit's `planRiverBank` (lowland style) on the river, reed / cattail beds 0.05-0.55 m deep and boulders round the lake and pond, willows by the water, copses of oak / beech / pine / birch at 18-27 m, a House Kit water mill (landmark `mill`, wheel on the river side) and a wood jetty (`describeBridge` alone — `build()` lays a road on from a loose bridge end); drawn with `buildProps`, `makeForest`, `createHouseKit`. `checkBanks` = 0 problems on 5 seeds (`tests/banks.test.mjs`). `?banks=0` = the bare valley. Phone-size frame (uncapped median): 0.7 → 1.5 ms; 43 → ~150 draws.
 
 ## Weak spots
 

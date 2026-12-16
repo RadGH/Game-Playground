@@ -7,25 +7,29 @@
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/crowdkit.css">
 <link rel="stylesheet" href="../shared/tool-header.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<script type="module" src="../shared/touch-guard.js"></script>
 </head>
 <body class="ck">
+<div class="ck-views" id="views" role="tablist" aria-label="View"><button type="button" role="tab" data-view="3d" aria-selected="true">In 3D</button><button type="button" role="tab" data-view="top" aria-selected="false">From above</button></div>
 <!-- Crowd Kit review (js/review.js): every behaviour of shared/crowd.js, seen from above. ?demo=herd|crossing|doorway|party|birds
-     window.__ck = { ready, demo, stats(), walk(points), scare() } for tests (tests/look.mjs). -->
+     window.__ck = { ready, demo, stats(), walk(points), scare(), view, setView(v), view3d } for tests (tests/look.mjs). -->
 <script type="module">
 import { toolHeader } from '../shared/tool-header.js';
 toolHeader({
-  id: "crowdkit", news: 'data/changelog.json', title: "Crowd Kit", accent: "#e8b45a", hint: '#hint',
+  id: "crowdkit", tabs: "#views", news: 'data/changelog.json', title: "Crowd Kit", accent: "#e8b45a", hint: '#hint',
   sub: "Creatures that never walk through each other — herds, crowds, companions in formation and bird flocks, from one module.",
   help: {
-    keys: [["Click","send the hero there, or scare the herd"]],
-    touch: [["Tap","send the hero there, or scare the herd"]],
+    keys: [["Click","send the hero there, or scare the herd"],["Drag","turn the 3D view"],["Wheel","zoom"]],
+    touch: [["Tap","send the hero there, or scare the herd"],["Drag","turn the 3D view"],["Pinch","zoom"]],
   },
 });
 </script>
 
 <main class="ck-main">
   <section class="ck-stage-wrap">
-    <canvas id="stage" class="ck-stage" aria-label="Top-down view: tap or click to send the hero or scare the herd"></canvas>
+    <canvas id="stage3d" class="ck-stage" aria-label="The demo in 3D: tap the ground to send the hero or scare the herd; drag to turn"></canvas>
+    <canvas id="stage" class="ck-stage" hidden aria-label="Top-down view: tap or click to send the hero or scare the herd"></canvas>
     <dl class="ck-hud" id="hud"></dl>
     <p class="ck-hint" id="hint"></p>
   </section>
@@ -42,7 +46,7 @@ toolHeader({
     </section>
     <section class="ck-card">
       <h2>In your game</h2>
-      <pre class="ck-code" id="code"></pre>
+      <pre class="ck-code" id="code" data-selectable></pre>
       <p class="ck-muted">The module is <code>shared/crowd.js</code> — pure, no three.js, runs on game servers too. Read <code>crowdkit/README.md</code>.</p>
     </section>
   </aside>

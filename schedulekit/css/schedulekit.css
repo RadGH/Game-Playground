@@ -59,3 +59,7 @@
   .sk-side { overflow-y: auto; border-left: 1px solid var(--sk-line); }
   .sk-list .what { max-width: 180px; }
 }
+
+/* T4: the town in 3D (js/view3d.js) and the map share the stage; the header holds the two view tabs */
+.sk-stage[hidden], .sk-zoom button[hidden] { display: none; }
+.sk-stage-wrap .ts-pill { top: auto; bottom: 62px; right: 10px; }

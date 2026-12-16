@@ -1,10 +1,12 @@
 // Schedule Kit review page: a House Kit settlement and its people living whole days, seen from above (2D canvas, cheap
 // on phones). Everything the page shows comes from shared/schedule.js — the page only draws and offers the controls.
 import { planSettlement } from '../../housekit/js/settlement.js';
+import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createTown, townFromSettlement, makeRoster, createTownLife, checkDay, planDay, dayName, clockText, DAYS, SEASONS } from '../../shared/schedule.js';
 import DATA from '../../shared/schedule-data.js';
 import { loadTrades, dressFor } from '../../avatar-3d/tabard/js/trades.js';
 import { currentHeader } from '../../shared/tool-header.js';
+import { createTown3D } from './view3d.js';
 // what each person wears: Tabard's town & trades wardrobe dresses them by job (games draw it; here it is named)
 let WARDROBE = null; loadTrades().then(w => { WARDROBE = w; }).catch(() => {});
 const wearsOf = npc => { if (!WARDROBE) return ''; const d = dressFor(npc, WARDROBE, {}); return d.outfit ? ` · wears ${d.name}${d.colour ? ' (' + (WARDROBE.palette[d.colour]?.name || d.colour).toLowerCase() + ')' : ''}` : ''; };
@@ -26,13 +28,15 @@ const S = {
   n: COUNTS.includes(Number(q.get('n'))) ? Number(q.get('n')) : 100,
   day: Math.max(0, Number(q.get('day')) | 0),
   minute: q.has('hour') ? Math.round(Number(q.get('hour')) * 60) : 8 * 60,
-  speed: SPEEDS.some(s => s[0] === Number(q.get('speed'))) ? Number(q.get('speed')) : 10,
+  speed: q.has('speed') && SPEEDS.some(s => s[0] === Number(q.get('speed'))) ? Number(q.get('speed')) : 10,   // (T4: no ?speed read as 0 = paused)
   weather: WEATHERS.some(w => w[0] === q.get('wx')) ? q.get('wx') : 'clear',
   season: SEASONS.includes(q.get('season')) ? q.get('season') : 'spring',
   selected: q.get('who') || null, follow: false, find: '',
+  view: q.get('view') === 'map' ? 'map' : '3d',          // T4: the town in 3D by default; the map a tab away
 };
 // Share (the tool header) puts the view in the address: the town, the people, the day and hour, the weather, who is followed
-currentHeader()?.setState(() => ({ place: S.place, seed: S.seed, n: S.n, day: S.day || null, hour: +(S.minute / 60).toFixed(2), speed: S.speed, wx: S.weather, season: S.season, who: S.selected || null }));
+currentHeader()?.setState(() => ({ place: S.place, seed: S.seed, n: S.n, day: S.day || null, hour: +(S.minute / 60).toFixed(2), speed: S.speed, wx: S.weather, season: S.season, who: S.selected || null, view: S.view === 'map' ? 'map' : null }));
+stopPageZoom();                         // (a 3D view: pinch zooms the view, never the page)
 const $ = id => document.getElementById(id);
 const canvas = $('stage'), g = canvas.getContext('2d');
 let STYLES = null, PRESETS = null, P = null, town = null, roster = [], life = null, checks = null;
@@ -55,6 +59,7 @@ function build() {
   roster = makeRoster(town, DATA, { seed: S.seed, count: S.n });
   life = createTownLife({ town, data: DATA, roster, rate: DATA.rate, weather: S.weather, season: S.season, near: 45, seed: S.seed });
   life.update(0, { day: S.day, minute: S.minute, focus: focusPoint() });
+  t3?.setTown(P, life, S.seed).catch(e => console.warn('schedulekit: 3D town —', e.message));
   runChecks();
   window.__sk.buildMs = performance.now() - t0;
   fit(); staticKey = '';
@@ -85,7 +90,7 @@ function fit() {
 const sx = x => (x - view.ox) * view.s + view.w / 2, sz = z => (z - view.oz) * view.s + view.h / 2;
 const wx = px => (px - view.w / 2) / view.s + view.ox, wz = py => (py - view.h / 2) / view.s + view.oz;
 function zoomAt(k, px = view.w / 2, py = view.h / 2) { const x = wx(px), z = wz(py); view.s = Math.max(0.6, Math.min(40, view.s * k)); view.ox = x - (px - view.w / 2) / view.s; view.oz = z - (py - view.h / 2) / view.s; staticKey = ''; }
-const focusPoint = () => [view.ox, view.oz];
+const focusPoint = () => (S.view === '3d' && t3 ? [t3.controls.target.x, t3.controls.target.z] : [view.ox, view.oz]);
 
 // drag to pan, wheel / pinch to zoom, tap to pick a person
 const pts = new Map(); let moved = 0, pinch = null;
@@ -102,7 +107,7 @@ const up = e => {
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; });
 canvas.addEventListener('wheel', e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-$('zoom-in').onclick = () => zoomAt(1.3); $('zoom-out').onclick = () => zoomAt(1 / 1.3); $('zoom-fit').onclick = () => { S.follow = false; fit(); };
+$('zoom-in').onclick = () => zoomAt(1.3); $('zoom-out').onclick = () => zoomAt(1 / 1.3); $('zoom-fit').onclick = () => { S.follow = false; if (S.view === '3d') t3.fit(); else fit(); };
 function pick(px, py) {
   let best = null, bd = 16;
   for (const p of life.people) { if (p.inside) continue; const d = Math.hypot(sx(p.x) - px, sz(p.z) - py); if (d < bd) { bd = d; best = p; } }
@@ -204,7 +209,8 @@ function frame(now) {
     const u0 = performance.now();
     life.update(dt, { day: S.day, minute: S.minute, focus: focusPoint() });
     const um = performance.now() - u0;
-    draw();
+    if (S.view === '3d') t3.frame(dt, { life, minute: S.minute, weather: S.weather, follow: S.follow && S.selected });
+    else draw();
     const fm = performance.now() - t0;
     perf.update = perf.n ? perf.update * 0.95 + um * 0.05 : um; perf.frame = perf.n ? perf.frame * 0.95 + fm * 0.05 : fm; perf.n++;
     listT -= dt;
@@ -248,14 +254,14 @@ $('seed-prev').onclick = () => { S.seed = Math.max(1, S.seed - 1); build(); };
 $('seed-next').onclick = () => { S.seed++; build(); };
 $('time').oninput = e => { S.minute = Number(e.target.value); life.update(0, { day: S.day, minute: S.minute, focus: focusPoint() }); drawHud(); };
 $('find').oninput = e => { S.find = e.target.value.trim().toLowerCase(); drawLists(); };
-$('follow').onclick = () => { S.follow = !S.follow; if (S.follow && view.s < 5) { view.s = 6; staticKey = ''; } drawPerson(); };
+$('follow').onclick = () => { S.follow = !S.follow; if (S.follow && S.view === '3d') { const p = life.find(S.selected); if (p) t3.frameOn(p); } if (S.follow && view.s < 5) { view.s = 6; staticKey = ''; } drawPerson(); };
 $('unselect').onclick = () => select(null);
 
 function drawLists() {
   const f = S.find;
   const list = life.people.filter(p => !f || `${p.npc.label} ${p.label} ${p.npc.id}`.toLowerCase().includes(f));
   $('people').innerHTML = list.map(p => `<li data-id="${p.npc.id}" aria-selected="${p.npc.id === S.selected}"><span class="dot" style="background:${colourOf(p.act)}"></span><span class="who">${p.npc.label}</span><span class="what">${p.label}${p.inside ? ' · inside' : ''}</span></li>`).join('') || '<li><span></span><span class="who">Nobody by that name</span><span></span></li>';
-  $('people').querySelectorAll('li[data-id]').forEach(li => li.onclick = () => { select(li.dataset.id); S.follow = true; if (view.s < 5) { view.s = 6; staticKey = ''; } });
+  $('people').querySelectorAll('li[data-id]').forEach(li => li.onclick = () => { select(li.dataset.id); S.follow = true; if (S.view === '3d') { const p = life.find(li.dataset.id); if (p) t3.frameOn(p); } if (view.s < 5) { view.s = 6; staticKey = ''; } });
   const lots = town.lots.filter(l => l.role !== 'home' && l.hours);
   $('lots').innerHTML = lots.map(l => {
     const open = life.isOpen(l.id), staffed = life.staffed(l.id), here = life.atLot(l.id).length;
@@ -290,8 +296,23 @@ window.__sk = {
   setSpeed(x) { S.speed = x; drawControls(); },
   select(id) { select(id); S.follow = true; if (view.s < 5) { view.s = 6; staticKey = ''; } },
   resetPerf() { perf.n = 0; perf.frame = 0; perf.update = 0; },
+  get view3d() { return t3; }, setView: v => setView(v), get view() { return S.view; },
 };
-addEventListener('resize', () => { resize(); fit(); });
+addEventListener('resize', () => { if (S.view === 'map') { resize(); fit(); } });
+
+// ---------------------------------------------------------------- T4: the town in 3D (js/view3d.js) and the view tabs
+const t3 = createTown3D({ host: canvas.parentElement, canvas: $('stage3d'), onPick: id => select(id), stats: $('hud') });
+function setView(v) {
+  S.view = v === 'map' ? 'map' : '3d';
+  for (const b of document.querySelectorAll('#views [data-view]')) b.setAttribute('aria-selected', String(b.dataset.view === S.view));
+  t3.active = S.view === '3d'; canvas.hidden = S.view === '3d';
+  $('zoom-in').hidden = $('zoom-out').hidden = S.view === '3d';
+  $('hint').textContent = S.view === '3d' ? 'Tap a person to follow their day · drag to turn' : 'Tap a person to follow their day.';
+  if (S.view === 'map') { resize(); fit(); }
+  else if (S.follow && S.selected) { const p = life?.find(S.selected); if (p) t3.frameOn(p); }
+}
+for (const b of document.querySelectorAll('#views [data-view]')) b.onclick = () => setView(b.dataset.view);
+setView(S.view);
 resize();
 await load();
 window.__sk.ready = true;

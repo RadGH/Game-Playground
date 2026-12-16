@@ -26,7 +26,7 @@ test('every animal lives somewhere and says where its model comes from', () => {
   const farmOnly = ['cow', 'bull', 'raccoon', 'dog', 'cat', 'chick', 'duckling', 'bee'];   // farm / village animals: placed by towns, not by biome
   for (const [id, k] of Object.entries(FAUNA.kinds)) {
     assert.ok(used.has(id) || farmOnly.includes(id), `${id} lives nowhere`);
-    assert.ok(['procedural', 'fal', 'quaternius', 'needs-paid'].includes(k.source.kind), `${id}: source`);
+    assert.ok(['procedural', 'code', 'fal', 'quaternius', 'needs-paid'].includes(k.source.kind), `${id}: source`);
     assert.ok(['ready', 'free-model', 'needs-paid'].includes(k.status), `${id}: status`);
     assert.ok(k.recommend && k.variations.length && k.anims.length, `${id}: recommend / variations / anims`);
     assert.ok(k.group[0] >= 1 && k.group[1] >= k.group[0] && k.perHa > 0, `${id}: group / perHa`);

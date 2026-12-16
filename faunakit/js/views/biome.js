@@ -14,7 +14,7 @@ import { createCrowd } from '../../../shared/crowd.js';
 
 // which rigged model draws a large animal here (only good ones: fal models; the Quaternius stag for deer until a fal one is bought)
 // the model each large animal uses today (fauna.json set: fal.ai by default, CC0 as the fallback; plain, not saddled)
-const modelOf = kind => { const s = FAUNA.kinds[kind]?.set; if (!s) return null; const m = s.fal.find(x => x.role !== 'monster' && x.dress !== 'saddled' && !x.tint) || s.fal.find(x => x.tint) || s.cc0[0] || s.fal[0]; return m?.model || null; };
+const modelOf = kind => { const s = FAUNA.kinds[kind]?.set; if (!s) return null; const m = s.fal.find(x => x.role !== 'monster' && x.dress !== 'saddled' && !x.tint) || s.fal.find(x => x.tint) || s.cc0[0] || s.fal[0] || s.procedural.find(x => x.model); return m?.model || null; };
 const MODEL_FOR = new Proxy({}, { get: (_, k) => modelOf(k) });
 const TINT = { shadow_hound: '#2a2238' };
 const PACK = new Set(['wolf', 'shadow_hound']);

@@ -1053,6 +1053,44 @@
    "treat": "cc0",
    "role": "pet",
    "source": "https://poly.pizza/m/1gXKv15ik8"
+  },
+  "seal_code": {
+   "label": "Harbour seal (our code)",
+   "kind": "seal",
+   "procedural": "wild",
+   "rig": "quad_rig",
+   "height": 0.43,
+   "hip": 0.22,
+   "motion": "seal",
+   "paint": "skin",
+   "look": "harbour",
+   "style": {},
+   "licence": "ours (code)",
+   "cost": 0,
+   "source": "faunakit/js/wild.js",
+   "role": "scenery"
+  },
+  "monkey_code": {
+   "label": "Monkey (our code)",
+   "kind": "monkey",
+   "procedural": "wild",
+   "rig": "quad_rig",
+   "height": 0.76,
+   "hip": 0.44,
+   "poles": {
+    "lf": -1,
+    "rf": -1,
+    "lh": 1,
+    "rh": 1
+   },
+   "style": {
+    "noGallop": false
+   },
+   "look": "brown",
+   "licence": "ours (code)",
+   "cost": 0,
+   "source": "faunakit/js/wild.js",
+   "role": "scenery"
   }
  }
 }

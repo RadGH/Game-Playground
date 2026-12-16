@@ -53,7 +53,7 @@ export async function mount(ctx) {
     const K = FAUNA.kinds[k.id], r = h('tr');
     r.appendChild(h('td', null, K.label));
     const s = h('td'); s.appendChild(h('span', 'fk-tag ' + K.status, STATUS_LABEL[K.status])); r.appendChild(s);
-    r.appendChild(h('td', null, K.source.kind === 'procedural' ? 'built in code here' : K.source.kind === 'fal' ? 'fal.ai model (paid already)' : K.source.kind === 'quaternius' ? 'free Quaternius model (blocky)' : 'none'));
+    r.appendChild(h('td', null, K.source.kind === 'procedural' ? 'built in code here' : K.source.kind === 'code' ? 'rigged model built in code here' : K.source.kind === 'fal' ? 'fal.ai model (paid already)' : K.source.kind === 'quaternius' ? 'free Quaternius model (blocky)' : 'none'));
     r.appendChild(h('td', null, K.recommend));
     r.appendChild(h('td', null, K.variations.length + ''));
     sb.appendChild(r);

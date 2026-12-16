@@ -1,6 +1,19 @@
 {
  "entries": [
   {
+   "id": "2026-12-16-f",
+   "date": "2026-12-16",
+   "title": "A lake, a jetty and a snow field",
+   "items": [
+    "A lake south-west of the start pad with a wooden jetty: the rowboat, the canoe and the log raft are moored there. Pick them in the vehicle row or walk out on the jetty and get in.",
+    "Boats float properly: they sit in the water by their weight (lower with three aboard), bob and settle, and go where they point. Row, paddle or pole with W, back water with S, turn with A and D. Run one at the shore and it grounds and stops; back it off while its stern still floats.",
+    "The rower pulls the oars, the canoe paddler sweeps a paddle along the side, the raft is poled (slower out in deep water, where the pole cannot reach the bottom).",
+    "A snow field on the rise north-west for the cargo sled: stand on the runners and kick it along, steer with the handlebar, drag a foot to stop. It glides far on snow and stops dead on grass.",
+    "You can wade and swim in the lake on foot. Go to has two new places: The lake and The snow field.",
+    "The title at the top no longer gets cut short, and the old line of key hints in the corner is gone: every key is in Help."
+   ]
+  },
+  {
    "id": "2026-12-16-t6",
    "date": "2026-12-16",
    "title": "Three more cars to drive",

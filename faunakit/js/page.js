@@ -146,6 +146,7 @@ async function show(name) {
   toolStage.homeHere();   // Reset view returns to the view's own camera
   $('loading').classList.add('gone');
   window.__fk.stats = () => view?.stats?.() || {};
+  window.__fk.habitats = () => view?.habitats?.() || [];   // F2: the biome view's placements against their habitats
   setTimeout(() => { if (my === token) window.__fk.ready = true; }, 400);
 }
 for (const b of $('tabs').children) b.onclick = () => { q.delete('kind'); q.delete('mode'); q.delete('biome'); show(b.dataset.view); };

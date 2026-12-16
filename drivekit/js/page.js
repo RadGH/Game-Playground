@@ -22,6 +22,9 @@ import { planDressing, groundPaint, nearTrees, nearBoxes, trackRock, walkSolids 
 import { makeGround, buildProps } from '../../biomekit/js/build.js';
 import { makeForest, createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { createHouseKit } from '../../housekit/js/housekit.js';
+import { describeBridge } from '../../housekit/js/describe.js';
+import { buildWaterScene } from '../../biomekit/js/water-draw.js';
+import { createSnowField } from './snow.js';
 
 stopPageZoom();                         // no iPhone page zoom (pinch / double tap) in play
 const $ = s => document.querySelector(s);
@@ -60,7 +63,8 @@ const T = createTrack({ at: [C, C], base: 120 });
 // boulders, House Kit fences and buildings, all off the driving places (js/dress.js, tested) and solid to the vehicles.
 // ?dress=0 = the bare track as it was (before / after pictures, frame times).
 const DRESS = params.get('dress') !== '0';
-const D = DRESS ? planDressing(T, { seed: 5 }) : null;
+// (F3, phone frame check: a phone plants 60 % of the trees and rocks — the far copses thinner, the lanes as dressed)
+const D = DRESS ? planDressing(T, { seed: 5, density: coarse ? 0.6 : 1 }) : null;
 let dressBoxes = [];
 if (DRESS) {
   const ground = makeGround({ size: 600, center: [C, C], groundAt: T.heightAt, biome: 'meadow', res: coarse ? 2.5 : 2 });
@@ -80,13 +84,21 @@ if (DRESS) {
   const q3 = coarse ? 'low' : 'medium';
   const props = buildProps([...D.rocks, ...D.small], { quality: q3, wind }).group;
   props.traverse(o => { if (o.isMesh) { o.castShadow = shadows; o.receiveShadow = true; } }); scene.add(props);
-  const forest = await makeForest(D.trees, { quality: q3, wind, shadows });
+  // (F4: the trees by the snow field wear snow and winter: their own wind with snow on it)
+  const byField = t => { const sx = Math.max(0, Math.abs(t.x - (T.at[0] - 107)) - 45), sz = Math.max(0, Math.abs(t.z - (T.at[1] - 107)) - 41); return Math.hypot(sx, sz) < 26; };
+  const forest = await makeForest(D.trees.filter(t => !byField(t)), { quality: q3, wind, shadows });
   scene.add(forest.group);
+  const windW = createWind({ seed: 4, ...WIND_PRESETS.breeze, angle: 0.6 }); windW.setSnow?.(1, { now: true });
+  const winter = await makeForest(D.trees.filter(byField), { quality: q3, wind: windW, shadows, season: 'winter' });
+  scene.add(winter.group);
   // fences and buildings (House Kit), their collision boxes handed to the physics
   const hk = await createHouseKit({ quality: q3 });
   const built = hk.build({ seed: 9, houses: D.buildings.map((b, i) => ({ id: 'dress' + i, ...(b.frontier ? { frontier: b.frontier } : { kind: b.kind }), at: b.at, facing: b.facing, seed: 31 + i * 7 })), fences: D.fences }, { groundAt: T.heightAt, shadows });
   scene.add(built.group); dressBoxes = built.boxes;
-  let wt = 0; const tickWind = () => { const now = performance.now() / 1000, dt = Math.min(0.1, now - (wt || now)); wt = now; wind.update(dt); requestAnimationFrame(tickWind); }; requestAnimationFrame(tickWind);
+  // F4: the jetty (the House Kit's wood bridge alone, as Water Kit's banks draw theirs)
+  const sink = hk.kit.sink(); hk.kit.addParts(sink, describeBridge(T.lake.jetty, hk.styles).parts);
+  const jettyMesh = new THREE.Mesh(sink.geometry(), hk.material); jettyMesh.name = 'jetty'; jettyMesh.castShadow = shadows; jettyMesh.receiveShadow = true; scene.add(jettyMesh);
+  let wt = 0; const tickWind = () => { const now = performance.now() / 1000, dt = Math.min(0.1, now - (wt || now)); wt = now; wind.update(dt); windW.update(dt); requestAnimationFrame(tickWind); }; requestAnimationFrame(tickWind);
 } else {
   // the ground mesh: 600 m square at 2 m, coloured by zone, a faint 4 m grid for speed
   const N = 300, S = 600, geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2);
@@ -106,6 +118,11 @@ if (DRESS) {
   const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: tex }));
   ground.position.set(C, 0, C); ground.receiveShadow = true; scene.add(ground);
 }
+// F4: the lake — the Water Kit's water and the Biome Kit's shore (sand, reeds, stones) drawn in the track's own frame
+// F4 polish: the snow field as snow — drifts, blue shade, glitter, a melting edge, runner tracks, snow-capped rocks and logs
+const snowField = createSnowField({ THREE, T, quality: coarse ? 'low' : 'medium', shadows }); scene.add(snowField.group);
+const lakeView = await buildWaterScene(T.lake.scene, { quality: coarse ? 'low' : 'medium', seed: 3 });
+lakeView.group.position.set(T.at[0], 0, T.at[1]); scene.add(lakeView.group);
 {
   // rocks and logs (dressed: the rock garden's rocks are Biome Kit boulders over the same physics spheres)
   const rockMat = new THREE.MeshLambertMaterial({ color: '#8a8478', flatShading: true }), logMat = new THREE.MeshLambertMaterial({ color: '#7a5a3a' }), endMat = new THREE.MeshLambertMaterial({ color: '#c9a77a' });
@@ -123,11 +140,16 @@ if (DRESS) {
 // H6: the track's surfaces (grip per wheel) and its roads (Recover)
 const drive = await createDrive({ ground: T, surface: T.surfaceAt, roads: T.roads, ...(D ? { trees: nearTrees(D), statics: nearBoxes(dressBoxes) } : {}) });
 for (const s of T.statics) drive.addStatic(s.kind, s);
+for (const s of snowField.solids) drive.addStatic(s.kind, s);
+// F4: the jetty's deck is solid (boats bump it; the walker stands on it through T.deckAt)
+{ const J = T.lake.jetty, mx = (J.a[0] + J.b[0]) / 2, mz = (J.a[1] + J.b[1]) / 2, yaw = Math.atan2(J.b[0] - J.a[0], J.b[1] - J.a[1]);
+  drive.addStatic('box', { at: [mx, J.y - 0.15, mz], half: [J.width / 2, 0.15, Math.hypot(J.b[0] - J.a[0], J.b[1] - J.a[1]) / 2], quat: [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)], friction: 0.6 }); }
 // (T4) the boulders: a sphere each, as tall and wide as the rock (trunks and buildings come from the sources above)
 for (const k of D?.rocks || []) { const r = Math.min(k.reach * 0.75, k.height * 0.55); drive.addStatic('sphere', { at: [k.x, k.y + k.height - r, k.z], r }); }
 lag.note('jolt loaded ' + Math.round(joltLoadMs()) + ' ms');
 // the walker: Realm Kit's own controls over the track's ground (a stand-in realm)
-const fakeRealm = { size: SIZE, groundAt: T.heightAt, heightAt: (x, z) => T.heightAt(x, z), planH: (x, z) => T.heightAt(x, z), waterAt: () => null };
+// (F4: the lake — wading and swimming — and the jetty's deck)
+const fakeRealm = { size: SIZE, groundAt: T.heightAt, heightAt: (x, z) => T.heightAt(x, z), planH: (x, z) => T.heightAt(x, z), waterAt: T.waterAt, deckAt: T.deckAt };
 // T5: on foot the dressing is solid too — trunks and boulders as circles, buildings and fences as their House Kit boxes
 const onFoot = D ? walkSolids(D, dressBoxes) : null;
 const ctl = createControls({ THREE, camera, realm: fakeRealm,
@@ -162,7 +184,10 @@ const boxtruck = S.spawn('boxtruck', [start.at[0] + fz * 10, start.at[1] - fx * 
 // T6: the townsfolk cars (Vehicle Kit's sedan, station wagon and mail van) parked beside the others, facing the same way
 const beside = side => [start.at[0] + fz * side, start.at[1] - fx * side];
 const sedan = S.spawn('sedan', beside(-12), start.yaw), wagon = S.spawn('wagon', beside(-15.5), start.yaw), mailvan = S.spawn('mailvan', beside(14.5), start.yaw);
-const FLEET = { jeep, rover, bicycle, motorbike, boxtruck, sedan, wagon, mailvan };
+// F4: the boats moored at the jetty (bows out over the lake), the sled at the snow field's edge
+const [rowboat, canoe, raft] = ['rowboat', 'canoe', 'raft'].map((m, i) => S.spawn(m, T.lake.moor[i], T.lake.jettyYaw));
+const sled = S.spawn('sled', T.spots.snow.at, T.spots.snow.yaw);
+const FLEET = { jeep, rover, bicycle, motorbike, boxtruck, sedan, wagon, mailvan, rowboat, canoe, raft, sled };
 const fleet = createFleetPanel({ host: document.body, drive, getVehicle: () => S.seated || S.near || current, say: S.say });
 drive.on('damage', e => { if (e.vehicle === S.seated) S.say(e.from === 'crash' || e.from === 'tree' ? `Crash at ${Math.round(e.kmh || 0)} km/h: −${Math.round(e.amount)} health` : `−${Math.round(e.amount)} health (${e.from})`, 2.2); });
 drive.on('wrecked', e => { if (e.vehicle === S.seated) S.say('Wrecked: it will not drive until repaired (Fleet → Repair)', 3.5); });
@@ -178,6 +203,9 @@ $('#place').innerHTML = Object.entries(T.spots).map(([k, s]) => `<option value="
 $('#place').addEventListener('change', e => { goTo(e.target.value); e.target.blur(); });
 function goTo(k) {
   const s = T.spots[k], veh = S.seated || current;
+  // F4: a boat lives on the lake — 'The lake' puts it back at the jetty; elsewhere you go there on foot
+  if (veh.craft === 'boat' && S.seated === veh && k !== 'jetty') { S.say('Boats stay on the lake: get out at the jetty first', 2.4); $('#place').value = 'jetty'; return; }
+  if (veh.craft === 'boat') { const i = ['rowboat', 'canoe', 'raft'].indexOf(veh.model), m = T.lake.moor[Math.max(0, i)]; veh.place([m[0], T.lake.level - 0.05, m[1]], T.lake.jettyYaw); S.cam.snap(); return; }
   veh.place([s.at[0], T.heightAt(s.at[0], s.at[1]) + 0.3, s.at[1]], s.yaw);
   if (!S.seated) { const W = ctl.walker; W.x = s.at[0] + 3; W.z = s.at[1] + 3; W.y = T.heightAt(W.x, W.z); }
   S.cam.snap();
@@ -244,6 +272,7 @@ function onKey(code) {
 }
 function updateHint() {
   const two = S.seated?.def.kind === 'bike';
+  if (S.seated?.craft) { $('#hint').textContent = S.seated.craft === 'sled' ? 'W kick · S drag a foot (brake), then walk it back · A D steer · Space dig in · E get off · C camera' : `W ${S.seated.def.drive.style === 'pole' ? 'pole' : S.seated.def.drive.style === 'paddle' ? 'paddle' : 'row'} · S back water · A D turn · E get out (at the shore or the jetty) · G recover · C camera`; return; }
   $('#hint').textContent = S.seated ? `W / S ${S.seated.def.engine.maxRPM < 300 ? 'pedal' : 'gas'} and brake (hold S to reverse) · A D steer${two ? ' (it leans into the turn)' : ''} · Space ${two ? 'back brake' : 'handbrake'} · E get out${S.seated.seats.list.length > 1 ? ' · X or 1–' + S.seated.seats.list.length + ' seats' : ''} · G recover · C camera · T tuning · M fleet · drag to look`
     : 'W A S D walk · Shift walk slowly · Space jump · E get in · T tuning · drag to turn the camera';
 }
@@ -265,11 +294,13 @@ function frame(t) {
     if (hero) {
       hero.group.visible = true;
       hero.group.position.set(W.x, W.y, W.z); hero.group.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), W.yaw + Math.PI);
-      hero.set({ speed: W.speed, moving: W.moving, run: W.speed > 4, air: W.air, vy: W.vy, swim: 0, turn: -W.turn * 0.2, grounded: W.grounded });
+      hero.set({ speed: W.speed, moving: W.moving, run: W.speed > 4, air: W.air, vy: W.vy, swim: W.swim || 0, turn: -W.turn * 0.2, grounded: W.grounded });
       hero.update(dt);
     }
   }
   S.update(dt, { look: S.seated ? inp.look : [0, 0], zoom: S.seated ? inp.zoom : 0 });
+  lakeView.update(t / 1000, { wind: 0.3, sky: scene.fog.color });
+  snowField.update(dt, sled);
   if (frames % 15 === 0) fleet.tick();
   // the sun's shadow follows whoever is being watched
   const f = S.seated ? S.seated.pose.pos : [ctl.walker.x, ctl.walker.y, ctl.walker.z];
@@ -282,4 +313,4 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 document.body.dataset.ready = '1';
-window.drivekit = { openMenu, lagReport, reporter, windows, THREE, drive, session: S, track: T, jeep, rover, bicycle, motorbike, boxtruck, sedan, wagon, mailvan, fleet: FLEET, fleetPanel: fleet, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };
+window.drivekit = { snowField, openMenu, lagReport, reporter, windows, THREE, drive, session: S, track: T, jeep, rover, bicycle, motorbike, boxtruck, sedan, wagon, mailvan, rowboat, canoe, raft, sled, lakeView, fleet: FLEET, fleetPanel: fleet, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };

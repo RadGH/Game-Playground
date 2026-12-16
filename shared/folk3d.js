@@ -54,7 +54,9 @@ export function pickNear(poses, focus, max, inR, outR = inR, current = new Set()
   return new Set(near.slice(0, max).map(n => n[1]));
 }
 /** How many Tabard bodies, and how near, by quality (phones: Low / Medium). */
-export const FOLK_TABARD = { low: { max: 3, in: 16, out: 20 }, medium: { max: 6, in: 22, out: 26 }, high: { max: 10, in: 28, out: 32 } };
+// (F3, phone frame check: a body is built over several frames but still spikes a slow phone — Low swaps bodies less often:
+// a wider gap between taking one on and letting it go, and more spare bodies kept for people who come back)
+export const FOLK_TABARD = { low: { max: 3, in: 14, out: 24, spare: 10 }, medium: { max: 6, in: 22, out: 26, spare: 4 }, high: { max: 10, in: 28, out: 32, spare: 4 } };
 
 const FADE_S = 0.45;
 const DITHER = 'if (FADE < 0.999 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= FADE) discard;';
@@ -207,7 +209,8 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     }
     // keep a few spare bodies for people who come back; drop the oldest beyond that
     const spare = [...tab].filter(([i, e]) => e.body && e.fade === 0 && !want.has(i));
-    if (tab.size > TAB.max + 4) for (const [i, e] of spare.slice(0, tab.size - TAB.max - 4)) { drop(e); tab.delete(i); }
+    const keep = TAB.spare ?? 4;
+    if (tab.size > TAB.max + keep) for (const [i, e] of spare.slice(0, tab.size - TAB.max - keep)) { drop(e); tab.delete(i); }
     // everyone else: the simple figure (fading out under a body)
     const A = mesh.geometry.attributes;
     let k = 0;

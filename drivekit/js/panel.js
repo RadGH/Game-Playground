@@ -5,7 +5,7 @@
 //   const panel = createTuningPanel({ host, drive, getVehicle: () => veh, onChange })
 //   panel.toggle(on?) · panel.refresh() (another vehicle) · panel.el
 import { tuningControls, getAt, setAt, WORLD_CONTROLS } from './tuning.js';
-import { PRESETS, applyVariant } from './drive.js';
+import { PRESETS, CRAFT, applyVariant } from './drive.js';
 import { fmt } from '../../shared/format.js';
 
 const store = {
@@ -22,7 +22,7 @@ export function createTuningPanel({ host = document.body, drive, getVehicle, onC
   host.append(el);
   let veh = null, controls = [], open = new Set(['Body']);
   // H6: by the vehicle's preset (the motorbike's model is the bicycle's until its own exists)
-  const baseOf = v => PRESETS[v.preset] || PRESETS[v.model] || Object.values(PRESETS).find(p => p.model === v.model);
+  const baseOf = v => (v.craft ? CRAFT[v.preset] || CRAFT[v.model] : null) || PRESETS[v.preset] || PRESETS[v.model] || Object.values(PRESETS).find(p => p.model === v.model);
   const key = v => 'mine.' + (v.preset || v.model);
 
   function apply(why) {
@@ -55,7 +55,7 @@ export function createTuningPanel({ host = document.body, drive, getVehicle, onC
         </select></label>
         <button type="button" data-reset>Reset</button>
       </div>
-      <p class="dk-p-note">Jolt Physics' own vehicle settings. Changes apply at once.</p>
+      <p class="dk-p-note">${veh.craft ? 'Drive Kit\'s own craft settings on a Jolt body (buoyancy, drag, strokes). Changes apply at once.' : 'Jolt Physics\' own vehicle settings. Changes apply at once.'}</p>
       <p class="dk-p-note dk-p-rebuilt" data-note></p>
       ${groups.map(g => `<details data-g="${esc(g)}"${open.has(g) ? ' open' : ''}><summary>${esc(g)}</summary><div class="dk-p-group">${
         g === 'World' ? WORLD_CONTROLS.map(c => row(c, -drive.world.gravity, 'w:' + c.id)).join('') + '<div class="dk-p-row"><button type="button" data-g0="9.81">Normal gravity</button><button type="button" data-g0="1.62">Light (a moon)</button></div>'

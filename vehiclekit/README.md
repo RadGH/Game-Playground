@@ -155,7 +155,7 @@ Shots (`node vehiclekit/tests/h7-shots.mjs [kit,drive]`, heavy lock): `shots/h7/
 **Craft** (`kind: boat | sled` in the catalogue and `contract[id].kind`): no wheels, no hitch, no lamps; a boat's keel and a
 sled's runners stand on y = 0 (a game floats a boat by putting its waterline — about 0.14 m — on the water and draws no water inside the hull; the review page lays its water patch just over the keel line instead). The review page
 shows them under **Boats and sleds**, on a patch of water or snow, and in a back row of the line-up; **Oars rowing** (the
-Wheels turning button on a boat) rows the oars. Drive Kit drives none of them (it has no water or snow yet).
+Wheels turning button on a boat) rows the oars. Drive Kit drives all four since F4 (2026-12-16): the boats on its test-track lake, the sled on its snow field (drivekit/README.md "Water and snow (F4)").
 
 **Hulls** (`hull()` in `vk_models.py`): stations (z, half beam, keel height, gunwale height) from stern to bow; each
 cross-section a U round the keel (`power` rounds the bilge, `flare` leans the sides out); an outer skin, an inner skin

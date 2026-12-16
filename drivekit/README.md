@@ -1,6 +1,6 @@
 # Drive Kit — vehicles with real suspension (Jolt Physics)
 
-**Status:** **T6 (2026-12-16, tools overhaul):** three townsfolk road cars from Vehicle Kit — **sedan**, **station wagon**, **mail van** — with their own presets (rear-wheel drive, road tyres, four-speed automatic; the van heavier, firmer and low-geared), parked beside the fleet on the test track and in the vehicle row. **T5 (2026-12-15, tools overhaul):** on foot the dressing is solid. T4 (2026-12-15, tools overhaul): **the test track is dressed** — the Biome Kit's painted ground with worn verges, woods of 18-27 m trees, boulders, fences, a garage, fuel stop, workshop, barn and hay store, all off the lanes and solid (`js/dress.js`). Experiment, phase 1 + 2 + 3 (2026-12-10, owner approved the plan in `docs/vehicle-physics-research.md`). The
+**Status:** **F4 (2026-12-16, tools overhaul follow-up): water and snow** — a lake with a House Kit jetty and a snow field on the track; Vehicle Kit's **rowboat, canoe and log raft float and are rowed / paddled / poled** (buoyancy at float points, keel drag, strokes, beaching) and the **cargo sled is kicked along on snow** (runners: glide, bite, grind off the snow), all on Jolt (`js/craft.js`, `data/craft.json`); riders row, paddle, pole and kick (arm IK to the oars / paddle / handlebar on the sitting and idle clips). See "Water and snow (F4)". **T6 (2026-12-16, tools overhaul):** three townsfolk road cars from Vehicle Kit — **sedan**, **station wagon**, **mail van** — with their own presets (rear-wheel drive, road tyres, four-speed automatic; the van heavier, firmer and low-geared), parked beside the fleet on the test track and in the vehicle row. **T5 (2026-12-15, tools overhaul):** on foot the dressing is solid. T4 (2026-12-15, tools overhaul): **the test track is dressed** — the Biome Kit's painted ground with worn verges, woods of 18-27 m trees, boulders, fences, a garage, fuel stop, workshop, barn and hay store, all off the lanes and solid (`js/dress.js`). Experiment, phase 1 + 2 + 3 (2026-12-10, owner approved the plan in `docs/vehicle-physics-research.md`). The
 **jeep** (Vehicle Kit) and a new **all-terrain rover** (six 1.1 m balloon tyres on long-travel pillar suspension, front
 and rear wheels steer, very high grip; built in Vehicle Kit's Blender path and painted by Codex) drive on Jolt Physics'
 own car model: real springs and dampers, tyre grip curves, engine with a torque curve, gearbox, differentials and
@@ -16,8 +16,8 @@ go far without getting stuck or flipping over"): a drive score** (headless, 50 r
 per stuck), Realm Kit's gentle ground smoothed at a vehicle's size, **stock presets re-tuned by a search over Jolt's own
 settings** against the score, and a **Flip back upright** action (Q · controller B · a touch button, shown only while the
 vehicle lies on its side or roof). See "Drive score (V3)". 13 Node tests. **R6 (2026-12-11, the owner's list): vehicles never end up inside trees (posts the drawn width, wheel guards, posts off the wheels' test, whole-footprint checks), feet rest on the floor (leg IK), railings and walls are solid, rocks up to 1 m are humps to climb, vehicles no longer near-black; see "Owner's list (R6)". 21 Node tests.** **H6 (2026-12-12, Farhaul's fleet): the bicycle and a motorbike on Jolt's motorcycle controller (lean, pedal power), the box truck, ground grip by surface (paved / gravel / dirt / grass / mud), health and crash damage, cargo mass, modules (each a named set of Jolt settings with a before → after reader), Build Kit bases as statics, Recover to the nearest road or the last safe spot; a Fleet panel and a vehicle picker on the review page. See "The fleet (H6)". 29 Node tests.** **R320 (2026-12-12, owner report): the bicycle and motorbike were far too weak (bicycle slower than running, 5 km/h up 10°; motorbike stuck on 25° grass) — re-geared pedals and knobby motorbike tyres; see "R320" under the fleet. 31 Node tests.**
-**Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=bicycle|motorbike|jeep|rover|boxtruck|sedan|wagon|mailvan` starts
-in that vehicle, `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks|surfaces|grade14` at a place. **Fleet**
+**Play:** http://localhost:8401/drivekit/ (LAN: http://192.168.1.111:8401/drivekit/) — `?v=bicycle|motorbike|jeep|rover|boxtruck|sedan|wagon|mailvan|rowboat|canoe|raft|sled` starts
+in that vehicle, `?walk=1` on foot, `?at=logs|bumps|ramp|slope30|slope50|moguls|rocks|surfaces|grade14|jetty|snow` at a place. **Fleet**
 (M) opens the fleet hooks (modules, cargo, health, Recover, the grip table). In Realm Kit: http://localhost:8401/realmkit/ →
 **Drive** (key 4) puts a jeep in front of you; the Drive bar adds a bicycle, motorbike, jeep, rover or truck.
 **H7 (2026-12-12):** the motorbike is Vehicle Kit's own two-seat model (rider + pillion; its fork turns about the raked
@@ -25,7 +25,7 @@ axis, its swingarm follows the back wheel), `addVehicle(id, null, { shell: 'jeep
 with the same physics, `view.setMarks([...])` shows module marks; on a phone in Realm Kit the readout sits beside the
 minimap. See "The fleet (H6)" → "H7".
 **Next:** a pedalling clip for
-the bicycle rider (the sitting clip with the feet on the pedals today); water (wading drag / floating); the pickup,
+the bicycle rider (the sitting clip with the feet on the pedals today); wading drag for wheeled vehicles in water; craft in Realm Kit's rivers and lakes; the pickup,
 hatchback and tractors with trailers on a hinge; a gun mount + gunner seat; get-in / get-out clips.
 **Parked:** multiplayer seats (server-owned seats, driver-owned physics — Oathwild later); low gravity for the rover
 beyond the gravity slider (the research's grip-gravity fix).
@@ -268,6 +268,20 @@ Browser (`tools/h6-shots.mjs`, desktop 1366 × 800 and phone 390 × 844): each v
 each), no sideways scroll; console: no errors — warnings only (Canvas2D's "willReadFrequently" hint on both pages, and
 one WebGL texture-format warning from Realm Kit's page on desktop).
 
+## Water and snow (F4), 2026-12-16
+
+Owner: "add water and snow so the T6 rowboat, canoe and log raft can be driven on water and the cargo sled on snow".
+
+| | |
+|---|---|
+| **The place** | `js/track.js`: a lake south-west of the pad (~70 m across, 3.5 m deep, a wobbly shore cut into the ground: `T.waterAt` = its level, `T.lakeDist`), a jetty 13 m out from the shore facing the pad (`T.deckAt` = its deck; drawn with House Kit `describeBridge`, solid to boats as a static box), the boats moored beside it (`T.lake.moor`); a snow field on the rising ground north-west (`T.snowAt`, surface `snow`). The lake is the Biome Kit's water scene (`buildWaterScene`: Water Kit water in the biome's lake style, the sand / reed / stone shore) built in the track's frame; the ground is painted with a sand / mud bed and snow; snow drifts and ice chunks round the field. Go to: **The lake** (boats back to the jetty), **The snow field**. On foot you wade and swim (Realm Kit walker over `waterAt`) and stand on the jetty (`deckAt`). |
+| **Boats** (`data/craft.json` rowboat / canoe / raft) | A Jolt body (hull boxes, centre of mass, mass + 75 kg a rider) with Drive Kit's own forces each step: **buoyancy** at a grid of float points over the bottom (ρ·g·area·depth, at the point: sits level at its draft, rights itself), each damped by its own vertical speed; **drag** along the hull (small) and across it (the keel: large) — it goes where it points; turning drag; roll / pitch damping. **Strokes**: the push pulses at the stroke rate (rowboat 26 / min, canoe 40, raft 14), its average the preset's thrust; S backs water (weaker). **Turning**: a yaw torque growing with speed. **Beaching**: the push fades as the hull leaves the water, the hull is a solid box on the lake bed — it grounds at the shore and stops; reverse while its stern floats. The **raft's pole needs the bottom**: deeper than 3 m it sculls with the sweep at 35 %. Top speed on still water: rowboat ~9 km/h, canoe ~12, raft ~5. No stepping out in deep water ("row to the shore or the jetty"); onto the jetty deck yes. Recover puts a boat back on open water (its last safe spot afloat, else where it was moored). |
+| **The sled** | A kick-sled (Vehicle Kit's design: the driver stands on the runner tails, hands on the bent handlebar): almost no contact friction, the runners' rules instead — **glide** 0.03 × weight on snow, **bite** sideways up to 0.65 × weight (it carves where it points), **kick** 2.3 m/s² pulses up to 6 m/s (faster downhill), S drags a foot (brake) then walks it back, Space digs in; off the snow (grass, gravel, dirt) it **grinds** (0.5 × weight): stops within a few metres. |
+| **Riders** | The rower faces the stern (seat yaw applied: every seat faces its own way now), hands on the oars' handles (found from each oar's mesh, following `animateModel({ row })`), leaning back on the pull; the canoe paddler holds a code-built paddle (shaft, T-grip, blade) that sweeps along the side and lifts on the way forward; the raft's steersman stands on the deck (feet on the deck, Idle clip), hands on the sweep; the sled driver stands on the runners, hands on the handlebar, one foot kicking back along the snow. Two-bone IK on the arms (elbows out and down) over the sitting / idle clips (`riders.js` `place(…, crew)`): Tabard has no rowing or paddling clips, so this is the stand-in. |
+| **No water in the hull** | A depth-only cover at the gunwale-low water line (drawn after the hull and riders, before the water) hides the lake inside the rowboat and the canoe. |
+| **Readout** | km/h, F / N / B, strokes / pole pushes / kicks a minute, "Afloat · 2.3 m deep" or "Aground: back it off the shore", "Snow · gliding" / "grinding: no snow". Tuning shows each craft's own settings (buoyancy, drag, push, strokes, turning; runners' glide / bite / grind, kick); Fleet: health, cargo, numbers (top speed, how deep it sits). |
+| **Tests** | `node --test drivekit/tests/craft.test.mjs` — 6: presets on the Vehicle Kit models; every boat floats level at its draft (within 4 cm) and stops drifting; rowing 6-11 km/h, turns right, sits lower with the rower in; beaching (grounds by the shore, never far up it); no getting out in deep water, onto the jetty yes; the raft's pole slower over deep water; the sled kicks to 12-23 km/h, glides on, doesn't slide sideways, stops within 8 m of the snow's end. Browser: `shots/tools-overhaul/f/f-shots.mjs drive*` (rowing, paddling, poling, beaching, kicking; afloat / moving / aground checked). |
+
 ## Owner's list (R6), 2026-12-11
 
 | Report | Cause | Fix |
@@ -454,6 +468,8 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 | `js/session.js`, `js/realm-drive.js` | Page glue (both pages); the Realm Kit adapter |
 | `js/track.js`, `js/page.js`, `index.html`, `css/drivekit.css` | The test track and the review page |
 | `data/vehicles.json` | The presets (Jolt settings per vehicle), variants, seat roles |
+| `js/snow.js` | F4 polish: the snow field's look (surface, edge, tracks, capped rocks / logs) |
+| `js/craft.js`, `data/craft.json` | F4: boats and the sled on a Jolt body: buoyancy, drag, strokes, beaching; runners on snow |
 
 ## Licences
 
@@ -468,13 +484,18 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
   not changed here, so V3's jeep numbers stand; a later round can gear it down. (Fixed in H7: on a phone the Realm Kit
   dash covered the minimap.)
 
-- Phase 1 stops at the water's edge: vehicles drive along river and lake beds (no drag or floating yet).
+- Wheeled vehicles still drive along river and lake beds (no wading drag). Craft float (F4) but only on the test track's lake: Realm Kit's Drive bar has no boats yet.
+- The rowing / paddling / poling / kicking poses are arm and leg IK over the sitting and idle clips (Tabard has no such clips); the canoe's two spare paddles stay lying in it while one is in use.
 - The first ground patch at a spawn is built whole (48 ms in Realm Kit); later ones are sliced. (Realm Kit lag report #319: on the owner's 64 km realm a whole patch was ~280 ms. `realm-drive.js spawn` now samples it a few rows a frame first — `drive.preparePatch(x, z, budgetMs)` → `addVehicle(…, { patch })`, `patch.build()` — and searches the flat spot 4 ms a frame, so a vehicle appears 0.4–1 s after the button with no stop; batches are 2 rows, not 8.)
 - No get-in / get-out clips yet (a 0.4 s blend into the seated pose); no gunner seat (no gun mount on either model).
 - On a 50° climb the rover is near its limit: it gets up from rest, slower when the frame rate wobbles.
 - The rover's texture is coarser than the jeep's on screen (a bigger vehicle in the same 512 px atlas tile).
 
 ## History
+
+- **2026-12-16 (F4 polish, lead review: "a flat grey slab with a hard edge")** — `js/snow.js`: the snow field drawn as snow over the unchanged physics ground — soft drifts (to ~0.12 m), wind ripples and bumps as a bend in the normal, blue in shade and hollows, glitter (not on Low), a patchy melting edge (noise against `T.snowAt`, which is now noisy too: the grip follows the visible edge), damp grass under the fringe; runner tracks laid as the sled moves on snow; snow-capped rocks (solid) and fallen logs (a snow-on-upward-faces material); the pines round the field under a full snow wind; the flat Biome Kit drift discs removed; the sled starts 16 m into the field. Phone cost unchanged (17.2 ms median, emulated).
+- **2026-12-16 (tools overhaul F3, phone frame check — emulated: phone-sized view, Chrome CPU 4× slower, desktop GPU)** — a phone plants 60 % of the dressing's trees and rocks; the lake's shore test is skipped far from the lake (the ground patches ask it thousands of times); a resting boat or sled sleeps (its forces no longer wake it). Median frame 19.9 → 17.4 ms on the pad, 21.6 → 18.3 ms rowing.
+- **2026-12-16 (tools overhaul F1 + F4)** — F1: the header title keeps its whole name beside the vehicle tabs (shared header: an overlay page's title never shrinks), the old key-hint line is gone (Help has every key), the Go to picker capped at 210 px. F4: water and snow — `js/craft.js` + `data/craft.json` (rowboat, canoe, raft, sled), the lake / jetty / snow field (`js/track.js`, `js/dress.js`), craft in `drive.js` (spawn on the water, rider weight, recover / safe spots / getting out for boats, a jetty deck), rider IK (`riders.js`), oars / paddles / kick / hull water cover (`view.js`), x
 
 - **2026-12-16 (tools overhaul T6)** — presets `sedan`, `wagon`, `mailvan` (`data/vehicles.json`; variants: Sports springs / Snow tyres, Loaded for a trip, Full of parcels / Four-wheel drive), parked beside the fleet on the test track and in the vehicle row. Vehicle Kit's rowboat, canoe, raft and sled are not drivable here (no water or snow physics yet).
 - **2026-12-15 (tools overhaul T5)** — on foot the dressing is solid: `walkSolids(D, boxes)` (`js/dress.js`) gives the walker (Realm Kit controls) every trunk and boulder as a circle and every House Kit building / fence box; tested by walking into each.

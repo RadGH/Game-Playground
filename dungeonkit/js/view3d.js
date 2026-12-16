@@ -24,7 +24,9 @@ import { createFreeWalk } from './freewalk.js';
 
 const ROLE_COLOR = { boss: '#ff4d5e', leader: '#ff9a3c', brute: '#e8664a', melee: '#e65a5a', ranged: '#f2c94c', caster: '#b67cff', skirmisher: '#5fd0c0', minion: '#c9a0a0' };
 export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium' } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // F3 (2026-12-16, phone frame check): on Low (phones) no MSAA, half the light pool, only nearby monsters breathe
+  const low = quality === 'low';
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'low' ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -42,12 +44,24 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   const sun = new THREE.DirectionalLight('#ffe6c4', 0.5);
   sun.position.set(-60, 120, 40);
   scene.add(hemi, sun, sun.target);
-  const pool = Array.from({ length: 8 }, () => { const light = new THREE.PointLight('#ffb36b', 0, 14, 2); scene.add(light); return light; });
+  const pool = Array.from({ length: low ? 4 : 8 }, () => { const light = new THREE.PointLight('#ffb36b', 0, 14, 2); scene.add(light); return light; });
   let bakeUniform = { value: 1 };
   const world = new THREE.Group();
   scene.add(world);
   let plan = null, levelGroups = new Map(), disposables = [], markers = new Map(), flames = null, glows = null;
   let lightList = [], level = 'all', cutaway = true, lighting = 'torch', layers = { monsters: true, traps: true, events: true, objectives: true };
+  // F3: on Low a monster far from where you look stands still — its bones are neither moved nor re-sent to the GPU every
+  // frame (three re-uploads a skinned mesh's bone texture each render: 53 monsters were most of a phone's frame)
+  function freeze(b, still) {
+    if (!b.skeletons) {
+      b.skeletons = [];
+      b.group.traverse(o => { if (o.isSkinnedMesh && !b.skeletons.includes(o.skeleton)) { const sk = o.skeleton, up = sk.update.bind(sk); sk.dirty = true; sk.update = () => { if (sk.dirty) { up(); sk.dirty = false; } }; b.skeletons.push(sk); } });
+    }
+    if (still === !!b.still) return;
+    b.still = still;
+    if (still) b.group.updateMatrixWorld(true);
+    b.group.traverse(o => { o.matrixAutoUpdate = o.matrixWorldAutoUpdate = !still; });
+  }
   let anim = null, poolTimer = 0, hero = null, freeWalk = null, walkInp = {}, walkSaved = null;
   const stats = { triangles: 0, meshes: 0, props: 0, lights: 0, buildMs: 0 };
 
@@ -352,7 +366,16 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     for (const group of markers.values()) for (const child of group.children) if (child.userData.bob) child.position.y += Math.sin(time * 3 + child.position.x) * 0.004;
     // the monsters breathe (their idle clips), at most every other frame and only the shown ones
     animT += dt;
-    if (animT > 0.033) { for (const b of monsterBodies) if (b.group.visible && b.group.parent?.visible) b.update(animT); animT = 0; }
+    if (animT > 0.033) {
+      const at = freeWalk?.active ? freeWalk.state.at : null, cx = at ? at[0] : controls.target.x, cz = at ? at[2] : controls.target.z;
+      for (const b of monsterBodies) {
+        if (!(b.group.visible && b.group.parent?.visible)) continue;
+        const near = !low || Math.hypot(b.group.position.x - cx, b.group.position.z - cz) < 40;
+        if (low) freeze(b, !near);
+        if (near) { b.update(animT); for (const sk of b.skeletons || []) sk.dirty = true; }
+      }
+      animT = 0;
+    }
     // the light pool follows the camera's target
     poolTimer -= dt;
     if (poolTimer <= 0 && lightList.length) {

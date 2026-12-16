@@ -52,7 +52,7 @@ export function clearance(T, x, z, cor = corridors(T)) {
 export function groundPaint(T, x, z) {
   const w = new Array(SURFACES.length).fill(0);
   let best = null, bd = Infinity;
-  for (const zn of T.zones) { const d = rectDist(zn, x, z); if (d < bd) { bd = d; best = zn; } }
+  for (const zn of T.zones) { if (zn.kind === 'lake' || zn.kind === 'snow') continue; const d = rectDist(zn, x, z); if (d < bd) { bd = d; best = zn; } }
   const pad = Math.hypot(x - T.at[0], z - T.at[1]) - PAD.r;
   // meadow: grass with a little forest floor in patches, the tint drifting slowly
   const n = 0.5 + 0.5 * Math.sin(x * 0.031 + 1.7) * Math.cos(z * 0.027 - 0.4), n2 = 0.5 + 0.5 * Math.sin(x * 0.11 - z * 0.07);
@@ -69,6 +69,11 @@ export function groundPaint(T, x, z) {
   if (edge > 0 && edge < 3.5) mix('dirt', 'grass', 0.5, '#8d7a55', 0.55 * (1 - edge / 3.5));
   if (best && bd <= 0.6) { const P = ZONE_PAINT[best.kind] || ZONE_PAINT.dirt; mix(P[0], P[1], P[2], P[3], Math.min(1, (0.6 - bd) / 1.2)); }
   if (pad <= 0.6) mix('gravel', null, 0, '#c4bdab', Math.min(1, (0.6 - pad) / 1.2));
+  // F4: the lake's bed (sand in the shallows, mud deeper; the Biome Kit shore ribbon lies over its edge) and the snow field
+  if (T.lakeDist) { const ld = T.lakeDist(x, z); if (ld > -6) { const k = Math.min(1, (ld + 6) / 6); mix('sand', 'mud', Math.min(0.7, Math.max(0, ld) * 0.06), ld > 0 ? '#9c8b66' : '#c9b68c', k); } }
+  // (the snow itself is js/snow.js's own surface over this: here the ground under it — damp, darker grass at the melting
+  // fringe, snow-white under the field so no green shows through a gap)
+  if (T.snowAt) { const k = T.snowAt(x, z); if (k > 0) { mix('mud', 'grass', 0.6, '#6f7f5e', Math.min(1, k * 2.2) * 0.55); if (k > 0.6) mix('snow', null, 0, '#e9eef3', (k - 0.6) / 0.4); } }
   return { weights: w, color: col };
 }
 
@@ -131,6 +136,11 @@ export function planDressing(T, { seed = 5, density = 1 } = {}) {
       if (plant(sp, cx + x0 + Math.cos(a) * d, cz + z0 + Math.sin(a) * d, h0 + r() * (h1 - h0))) made++;
     }
   }
+  // F4: snowy pines round the snow field (the page draws the ones by the snow with snow on them)
+  if (T.snowAt) for (const [x0, z0] of [[-158, -150], [-60, -150], [-165, -70], [-110, -160]]) {
+    const n = Math.round(8 * density);
+    for (let k = 0, made = 0; k < n * 5 && made < n; k++) { const a = r() * TAU, d = 3 + Math.sqrt(r()) * 16; if (plant(r() < 0.85 ? 'pine' : 'birch', cx + x0 + Math.cos(a) * d, cz + z0 + Math.sin(a) * d, 18 + r() * 8)) made++; }
+  }
   for (let k = 0; k < 160 && trees.length < 150 * density; k++) {   // lone trees over the open grass
     const a = r() * TAU, d = 40 + r() * 210;
     plant(['oak', 'beech', 'pine', 'birch'][k % 4], cx + Math.cos(a) * d, cz + Math.sin(a) * d, 18 + r() * 7);
@@ -143,15 +153,27 @@ export function planDressing(T, { seed = 5, density = 1 } = {}) {
     if (!clear(x, z, it.reach) || hits(x, z, it.reach) || slope(x, z, it.reach) > it.reach * 0.6) continue;
     rocks.push(it); busy.push([x, z, it.reach + 0.5]);
   }
+  // ---------------- F4: snow drifts round the snow field's edge (soft: nothing collides with them)
+  const drifts = [];
+  if (T.snowAt) {
+    for (let k = 0; k < 160 && drifts.length < 26 * density; k++) {
+      const x = cx - 150 + r() * 90, z = cz - 146 + r() * 78, e = T.snowAt(x, z);
+      if (e <= 0.15 || e >= 0.85 || hits(x, z, 1.5)) continue;
+      const kind = r() < 0.8 ? 'snow_drift' : 'ice_chunk', P = PROPS.kinds[kind], look = Math.floor(r() * LOOKS), size = (kind === 'snow_drift' ? 1.6 : 0.7) + r() * 1.2, F = propFootprint(kind, look, size), st = seat(groundAt, x, z, F.reach * 0.9, P.align);
+      drifts.push({ kind, x, y: st.y, z, rot: r() * TAU, size, scale: F.scale, look, normal: st.normal, tone: P.tone, b: 'tundra', solid: false });
+    }
+  }
   // ---------------- grass tufts and stones round the trees and rocks (nothing collides with them)
   const small = [];
   for (const t of [...trees.slice(0, 90), ...rocks]) for (let k = 0; k < 2; k++) {
     const a = r() * TAU, d = 1.5 + r() * 4, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d, kind = r() < 0.7 ? 'grass_tuft' : 'flower_patch';
-    if (!clear(x, z, 0.5)) continue;
+    if (!clear(x, z, 0.5) || (T.snowAt && T.snowAt(x, z) > 0)) continue;
     const P = PROPS.kinds[kind], look = Math.floor(r() * LOOKS), size = 0.8 + r() * 0.5, F = propFootprint(kind, look, size), st = seat(groundAt, x, z, F.reach * 0.9, P.align);
     small.push({ kind, x, y: st.y, z, rot: r() * TAU, size, scale: F.scale, look, normal: st.normal, tone: P.tone, b: 'hills', solid: false });
   }
-  const counts = { trees: trees.length, rocks: rocks.length, fences: fences.length, buildings: buildings.length, small: small.length };
+  // (the Biome Kit drifts read as flat grey discs beside js/snow.js's own snow surface: only the ice chunks stay)
+  small.push(...drifts.filter(d => d.kind === 'ice_chunk'));
+  const counts = { trees: trees.length, rocks: rocks.length, fences: fences.length, buildings: buildings.length, small: small.length, drifts: drifts.length };
   return { trees, rocks, small, fences, buildings, counts };
 }
 

@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-12-16-f3",
+   "date": "2026-12-16",
+   "title": "Smoother town on phones",
+   "items": [
+    "On a phone the town in 3D stutters less: the people lists refresh a little less often, and the few close-up townsfolk are swapped less often as people walk by."
+   ]
+  },
+  {
    "date": "2026-12-15",
    "id": "2026-12-15-3d",
    "title": "The town in 3D",

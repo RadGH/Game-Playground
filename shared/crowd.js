@@ -200,7 +200,7 @@ const _grid = new SpatialHash(2);
 /**
  * HARD rule: no two bodies overlap. Pushes overlapping pairs apart by their overlap, shared by mass (mass Infinity /
  * fixed: true never moves — a player hero), a few passes, then out of obstacles / back inside bounds / off blocked
- * ground (blocked(x, z) → true; slides back toward px / pz, the position before this step, when it has one).
+ * ground (blocked(x, z, agent) → true — the agent lets one kind keep to the shore and another off the water; slides back toward px / pz, the position before this step, when it has one).
  * opts: { iterations = 4, gap = 0.02, obstacles (Obstacles or a list), blocked, bounds, grid, count, skip(a) }
  */
 export function resolveOverlaps(list, opts = {}) {
@@ -237,8 +237,8 @@ function settleOne(a, obs, blocked, bounds) {
   if (invMass(a) === 0) return;
   if (obs) obs.push(a);
   keepInBounds(a, bounds);
-  if (blocked && blocked(a.x, a.z) && a.px != null) {
-    if (!blocked(a.x, a.pz)) a.z = a.pz; else if (!blocked(a.px, a.z)) a.x = a.px; else { a.x = a.px; a.z = a.pz; }
+  if (blocked && blocked(a.x, a.z, a) && a.px != null) {
+    if (!blocked(a.x, a.pz, a)) a.z = a.pz; else if (!blocked(a.px, a.z, a)) a.x = a.px; else { a.x = a.px; a.z = a.pz; }
   }
 }
 
@@ -579,7 +579,7 @@ export function createCrowd(opts = {}) {
     setObstacles(list) { obstacles = list ? (list instanceof Obstacles ? list : new Obstacles(list)) : null; },
     blocked: opts.blocked || null,
     bounds: opts.bounds || null,
-    isFree(x, z, r = 0.4) { return inBounds(x, z, r, crowd.bounds) && !(obstacles && obstacles.hit(x, z, r)) && !(crowd.blocked && crowd.blocked(x, z)); },
+    isFree(x, z, r = 0.4, who = null) { return inBounds(x, z, r, crowd.bounds) && !(obstacles && obstacles.hit(x, z, r)) && !(crowd.blocked && crowd.blocked(x, z, who)); },
     /** Can a body of radius r walk straight from (x0, z0) to (x1, z1)? (samples every 0.7 r along the line) */
     canWalk(x0, z0, x1, z1, r = 0.4) {
       const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), n = Math.ceil(L / Math.max(0.15, r * 0.7));
@@ -688,7 +688,7 @@ function desire(crowd, a, h, out) {
       if (a.waitT > 0) { a.waitT -= h; break; }
       if (a.arrived) {
         // a new spot within the home ring that can be stood on (a few tries)
-        for (let k = 0; k < 6; k++) { const ang = crowd.rng() * TAU, r = Math.sqrt(crowd.rng()) * a.wanderR, x = a.home[0] + Math.cos(ang) * r, z = a.home[1] + Math.sin(ang) * r; if (crowd.isFree(x, z, a.r)) { a.tx = x; a.tz = z; break; } }
+        for (let k = 0; k < 6; k++) { const ang = crowd.rng() * TAU, r = Math.sqrt(crowd.rng()) * a.wanderR, x = a.home[0] + Math.cos(ang) * r, z = a.home[1] + Math.sin(ang) * r; if (crowd.isFree(x, z, a.r, a)) { a.tx = x; a.tz = z; break; } }
         a.arrived = false;
       }
       const d = arriveInto(a, a.tx, a.tz, a.speed * 0.45, 1, out);
@@ -731,7 +731,7 @@ function probeObstacles(crowd, a, d) {
 }
 
 function clearAhead(crowd, a, cx, cz, L) {
-  return crowd.isFree(a.x + cx * L, a.z + cz * L, a.r * 0.9) && crowd.isFree(a.x + cx * L * 0.5, a.z + cz * L * 0.5, a.r * 0.9);
+  return crowd.isFree(a.x + cx * L, a.z + cz * L, a.r * 0.9, a) && crowd.isFree(a.x + cx * L * 0.5, a.z + cz * L * 0.5, a.r * 0.9, a);
 }
 function stuckCheck(crowd, a, h) {
   const wish = Math.hypot(a.dx, a.dz), got = Math.hypot(a.vx, a.vz);
@@ -781,7 +781,7 @@ function makeHerd(crowd, members, o) {
     if (G.state === 'graze') {
       G.ax += (cx - G.ax) * Math.min(1, h * 0.3); G.az += (cz - G.az) * Math.min(1, h * 0.3);   // the spot settles where they stand
       if (G.timer < 0) {
-        if (rng() < G.roam) { for (let k = 0; k < 8; k++) { const a = rng() * TAU, r = (0.35 + rng() * 0.65) * G.radius, x = G.home[0] + Math.cos(a) * r, z = G.home[1] + Math.sin(a) * r; if (crowd.isFree(x, z, G.spread)) { G.moveTo(x, z); break; } } }
+        if (rng() < G.roam) { for (let k = 0; k < 8; k++) { const a = rng() * TAU, r = (0.35 + rng() * 0.65) * G.radius, x = G.home[0] + Math.cos(a) * r, z = G.home[1] + Math.sin(a) * r; if (crowd.isFree(x, z, G.spread, G.members[0])) { G.moveTo(x, z); break; } } }
         if (G.state === 'graze') G.timer = G.graze[0] + rng() * (G.graze[1] - G.graze[0]);
       }
     } else {
@@ -804,8 +804,8 @@ function makeHerd(crowd, members, o) {
         dx /= L; dz /= L;
         const lag = Math.hypot(cx - G.ax, cz - G.az), wait = clamp(1.6 - lag / (G.spread * 1.5), 0.15, 1);
         let nx = G.ax + dx * sp * wait * h, nz = G.az + dz * sp * wait * h;
-        if (!crowd.isFree(nx, nz, 0.3)) {   // the centre slides round still things too
-          for (const ang of [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) { const c = Math.cos(ang), s = Math.sin(ang), rx = dx * c + dz * s, rz = -dx * s + dz * c; if (crowd.isFree(G.ax + rx * sp * h * 4, G.az + rz * sp * h * 4, 0.3)) { nx = G.ax + rx * sp * wait * h; nz = G.az + rz * sp * wait * h; break; } }
+        if (!crowd.isFree(nx, nz, 0.3, G.members[0])) {   // the centre slides round still things too
+          for (const ang of [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) { const c = Math.cos(ang), s = Math.sin(ang), rx = dx * c + dz * s, rz = -dx * s + dz * c; if (crowd.isFree(G.ax + rx * sp * h * 4, G.az + rz * sp * h * 4, 0.3, G.members[0])) { nx = G.ax + rx * sp * wait * h; nz = G.az + rz * sp * wait * h; break; } }
         }
         G.hx += (dx - G.hx) * Math.min(1, h * 2); G.hz += (dz - G.hz) * Math.min(1, h * 2);
         G.ax = nx; G.az = nz;

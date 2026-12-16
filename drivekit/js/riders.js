@@ -10,7 +10,7 @@
 //                                     and up) so the feet rest there — the sitting clips are for a chair, and these
 //                                     vehicles' seats are 10–15 cm over the floor: the feet went through it
 //   createPassenger({ THREE, seed, quality }) → { ready, group, tabard, dispose }   a dressed townsperson for a seat
-export const SIT_CLIP = { drive: 'Driving_Loop', sit: 'Sitting_Idle_Loop', pedal: 'Sitting_Idle_Loop', stand: 'Idle_Loop' };
+export const SIT_CLIP = { drive: 'Driving_Loop', sit: 'Sitting_Idle_Loop', pedal: 'Sitting_Idle_Loop', stand: 'Idle_Loop', row: 'Sitting_Idle_Loop', paddle: 'Sitting_Idle_Loop' };
 const TABARD = '../../avatar-3d/tabard/js/';
 
 /** R6: how high the ankle (the foot bone) stands over the sole, metres. */
@@ -51,6 +51,11 @@ export function seatRider(THREE, tabard, group) {
   const inv = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion();
   const B = tabard.bones, legs = [['thigh_l', 'calf_l', 'foot_l'], ['thigh_r', 'calf_r', 'foot_r']].map(n => n.map(k => B[k]));
   const hasLegs = legs.every(l => l.every(Boolean));
+  // F4 (craft): the arms reach for the oars / paddle / handlebar (two-bone IK on the arms, elbows out and down), the back
+  // leans with the stroke; a standing rider (raft, sled) stands on the feet points (the pelvis over the seat point)
+  const arms = [['upperarm_l', 'lowerarm_l', 'hand_l'], ['upperarm_r', 'lowerarm_r', 'hand_r']].map(n => n.map(k => B[k]));
+  const hasArms = arms.every(l => l.every(Boolean)), spine = B.spine_01 || null;
+  const right = new THREE.Vector3(), sh = new THREE.Vector3();
   const tgt = new THREE.Vector3(), pole = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3();
   let pose = null;
   // R6: a weapon sheathed at the hip hangs point-down from the pelvis — seated, it stuck through the floor under the
@@ -66,7 +71,7 @@ export function seatRider(THREE, tabard, group) {
     sit(p = 'sit', fade = 0.4) { hideHip(true); if (p === pose) return; pose = p; tabard.play(SIT_CLIP[p] || SIT_CLIP.sit, fade); },
     get pose() { return pose; },
     stand() { pose = null; hideHip(false); },
-    place(seatPos, quat, dt = 0, feet = null) {
+    place(seatPos, quat, dt = 0, feet = null, crew = null) {
       if (dt) tabard.update(dt);
       q.set(quat[0], quat[1], quat[2], quat[3]);
       group.quaternion.copy(q);
@@ -75,8 +80,14 @@ export function seatRider(THREE, tabard, group) {
       // the pelvis in the group's own frame (the clip moves it), then the group placed so it lands on the seat
       v.setFromMatrixPosition(pel.matrixWorld).applyMatrix4(inv.copy(group.matrixWorld).invert());
       v.applyQuaternion(q);
-      group.position.set(seatPos[0] - v.x, seatPos[1] - v.y, seatPos[2] - v.z);
+      if (pose === 'stand' && feet && hasLegs) {
+        // standing: the lowest foot bone at the feet points' height (+ the ankle), the pelvis over the seat point
+        let fy = Infinity; for (const l of legs) fy = Math.min(fy, l[2].getWorldPosition(tgt).applyMatrix4(inv).y);
+        const floor = Math.min(feet[0][1], feet[1][1]) + ANKLE_H, dy = floor - fy;
+        group.position.set(seatPos[0] - v.x, 0, seatPos[2] - v.z); group.position.y = dy;
+      } else group.position.set(seatPos[0] - v.x, seatPos[1] - v.y, seatPos[2] - v.z);
       group.updateMatrixWorld(true);
+      if (crew?.lean && spine) { right.set(-1, 0, 0).applyQuaternion(q); spine.rotateOnWorldAxis(right, crew.lean); spine.updateMatrixWorld(true); }
       if (feet && hasLegs) {
         fwd.set(0, 0, 1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q);
         legs.forEach(([th, ca, ft], k) => {
@@ -85,6 +96,16 @@ export function seatRider(THREE, tabard, group) {
           // the knee bends forward and up, a little out to its own side
           th.getWorldPosition(pole).addScaledVector(fwd, 1).addScaledVector(up, 1.2);
           twoBoneIK(THREE, th, ca, ft, tgt, pole);
+        });
+      }
+      if (crew?.hands && hasArms) {
+        fwd.set(0, 0, 1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q); right.set(-1, 0, 0).applyQuaternion(q);
+        arms.forEach(([ua, la, hd], k) => {
+          const h = crew.hands[k]; if (!h) return;
+          tgt.set(h[0], h[1], h[2]);
+          // the elbow bends out to its own side and down a little
+          ua.getWorldPosition(sh); pole.copy(sh).addScaledVector(right, k ? 0.6 : -0.6).addScaledVector(up, -0.5).addScaledVector(fwd, -0.2);
+          twoBoneIK(THREE, ua, la, hd, tgt, pole);
         });
       }
     },

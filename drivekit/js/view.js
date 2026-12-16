@@ -4,7 +4,7 @@
 //   const view = createVehicleView({ THREE, veh, scene, paint })   veh = drive.addVehicle(...)
 //   view.update()             each frame after drive.step (reads veh.pose)
 //   view.model, view.dispose()
-import { buildModel, suspendModel, setMarks } from '../../vehiclekit/js/kit.js';
+import { buildModel, suspendModel, setMarks, animateModel } from '../../vehiclekit/js/kit.js';
 
 // R6 (owner report 313: "Jeep and rover are too dark compared to the rest of the environment"; painter's rule: no
 // black). Vehicle Kit paints by vertex colour over its atlas: olive × the atlas came out ~8 % bright, and plain Lambert
@@ -52,6 +52,71 @@ export function createVehicleView({ THREE, veh, scene, paint = null, trim = null
   const forkAxis = fork ? new THREE.Vector3(...fork.axis).normalize() : null;
   if (marks) setMarks(model, marks);
   const pedal = veh.def.kind === 'bike' && !stand;
+  // ---- F4: craft. The rowboat's oars row with the stroke; the rower's hands ride their handles (the inboard end of each
+  // oar, found from its own mesh); a canoe paddler holds a code-built paddle that sweeps along the side; the sled's
+  // driver kicks. No water inside a boat's hull: a depth-only cover at the gunwale-low water line hides it.
+  const V3 = () => new THREE.Vector3();
+  const oars = (U.movers || []).filter(m => m.kind === 'oar' && m.node).map(m => {
+    const g = m.node.geometry; g.computeBoundingBox();
+    const b = g.boundingBox, size = b.getSize(V3()), ax = size.x >= size.y && size.x >= size.z ? 'x' : size.y >= size.z ? 'y' : 'z';
+    const lo = b.getCenter(V3()), hi = lo.clone(); lo[ax] = b.min[ax]; hi[ax] = b.max[ax];
+    const handle = (Math.abs(b.min[ax]) < Math.abs(b.max[ax]) ? lo : hi).clone().lerp(b.getCenter(V3()), 0.05);
+    return { m, handle };
+  });
+  let mask = null;
+  if (veh.def.craft === 'boat' && veh.def.float && veh.model !== 'raft') {
+    const F = veh.def.float, sh = new THREE.Shape();
+    sh.absellipse(0, 0, F.beam * 0.47, F.length * 0.47, 0, Math.PI * 2, false, 0);
+    const geo = new THREE.ShapeGeometry(sh, 24).rotateX(-Math.PI / 2);
+    mask = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false }));
+    mask.position.set(0, 0.2, F.centre || 0); mask.renderOrder = 1;   // (after the hull and riders — before them it hid the floor too — and before the water) mask.name = 'no water in the hull';
+    model.add(mask);
+  }
+  const paddleMat = new THREE.MeshLambertMaterial({ color: '#b07f4f' }), bladeMat = new THREE.MeshLambertMaterial({ color: '#9a6a3c' });
+  const paddles = new Map();      // seat index → the paddle held there
+  function paddle() {
+    const g = new THREE.Group(); g.name = 'paddle';
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 1.18, 8), paddleMat); shaft.position.y = -0.55; g.add(shaft);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.035, 0.035), paddleMat); grip.position.y = 0.04; g.add(grip);
+    const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.5, 10, 1).scale(1, 1, 0.2), bladeMat); blade.position.y = -1.32; g.add(blade);
+    if (shadows) g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    model.add(g); return g;
+  }
+  const crew = new Map();         // seat index → { hands: [l, r] world, feet?: [l, r] world, lean } (session pins the rider with it)
+  const seatsOf = veh.seats?.list || [];
+  const toW = (x, y, z) => model.localToWorld(V3().set(x, y, z));
+  function craftPose() {
+    const st = veh.state; if (!st) return;
+    const ph = st.stroke || 0, pull = Math.sin(ph) > 0;
+    if (oars.length) {
+      animateModel(model, { row: ph });
+      model.updateMatrixWorld(true);
+      const hw = oars.map(o => o.m.node.localToWorld(o.handle.clone()));
+      const seat = seatsOf.find(s => s.pose === 'row');
+      // (the rower faces the stern: their left hand holds the oar on the boat's right, -x)
+      if (seat) crew.set(seat.i, { hands: (oars[0].m.side < 0 ? [hw[0], hw[1]] : [hw[1], hw[0]]).map(v => [v.x, v.y, v.z]), lean: -0.32 * Math.cos(ph) });
+    }
+    for (const s of seatsOf) {
+      if (s.pose === 'paddle' && s.who != null) {
+        const z0 = s.at[2], zc = 0.36 * Math.cos(ph), lift = pull ? 0 : 0.12 * -Math.sin(ph), side = s.role === 'driver' ? 1 : -1;
+        const low = [side * 0.34, 0.3 + lift, z0 + 0.3 + zc], top = [side * 0.07, 0.74 + lift * 0.5, z0 + 0.28 + zc * 0.55];
+        const P = paddles.get(s.i) || paddles.set(s.i, paddle()).get(s.i);
+        const a = V3().set(...top), b = V3().set(...low), d = b.clone().sub(a).normalize();
+        P.position.copy(a); P.quaternion.setFromUnitVectors(V3().set(0, -1, 0), d); P.visible = true;
+        crew.set(s.i, { hands: [low, top].map(h => toW(...h)).map(v => [v.x, v.y, v.z]), lean: 0.12 * Math.cos(ph) });
+        if (side < 0) { const c = crew.get(s.i); c.hands.reverse(); }
+      } else if (paddles.has(s.i)) paddles.get(s.i).visible = false;
+      if (s.pose === 'stand' && veh.def.craft === 'sled' && s.role === 'driver') {
+        const H = veh.spec.sockets.seats[s.i].hands, F = s.feet;
+        // the kick: one foot pushes back along the snow on the stroke, comes forward lifted
+        const k = st.rpm > 1 ? 1 : 0, back = k * (pull ? 0.55 * (1 - Math.cos(ph)) / 2 + 0.0 : 0.55 * (1 + Math.cos(ph)) / 2 * 0.6);
+        const foot = [F[1][0] - 0.06 * k, k ? (pull ? 0.0 : 0.16 * -Math.sin(ph) + 0.02) : F[1][1], F[1][2] - back];
+        crew.set(s.i, { hands: H.map(h => toW(...h)).map(v => [v.x, v.y, v.z]), feet: [toW(...F[0]), toW(...foot)].map(v => [v.x, v.y, v.z]), lean: 0.1 + 0.08 * k });
+      } else if (s.pose === 'stand' && veh.spec.sockets.seats[s.i].hands) {
+        crew.set(s.i, { hands: veh.spec.sockets.seats[s.i].hands.map(h => toW(...h)).map(v => [v.x, v.y, v.z]), lean: 0.05 * Math.sin(ph * 0.5) });
+      }
+    }
+  }
   let lastSpin = 0;
   if (shadows) model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(model);
@@ -80,7 +145,10 @@ export function createVehicleView({ THREE, veh, scene, paint = null, trim = null
         while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
         cranks.rotation.x += dd * 0.55;
       }
+      if (veh.def.craft) { model.updateMatrixWorld(true); craftPose(); }
     },
-    dispose() { scene.remove(model); },
+    /** F4: how a craft's rider holds on at seat i — { hands, feet?, lean } in world terms (null: an ordinary seat). */
+    crew(i) { return crew.get(i) || null; },
+    dispose() { scene.remove(model); mask?.geometry.dispose(); for (const [, g] of paddles) g.traverse(o => o.geometry?.dispose()); },
   };
 }

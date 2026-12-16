@@ -39,6 +39,7 @@ import { loadJolt, joltLoadMs } from './jolt.js';
 import { createWorld, LAYER_POST } from './world.js';
 import { createGroundPatch } from './ground.js';
 import { createVehicle } from './vehicle.js';
+import { createCraft, craftNumbers } from './craft.js';
 import { createSeats } from './seats.js';
 import { modelSpec, CONTRACT } from '../../vehiclekit/js/spec.js';
 import { gripOf, crashDamage, pickRecoverSpot, applyModules, moduleReport, scaleSpec, MODULES, vehicleNumbers } from './fleet.js';
@@ -50,6 +51,9 @@ async function readJson(rel) {
   return (await fetch(url)).json();
 }
 export const PRESETS = await readJson('../data/vehicles.json');
+/** F4 (2026-12-16): craft without wheels — the rowboat, canoe and log raft on water, the cargo sled on snow (js/craft.js). */
+export const CRAFT = await readJson('../data/craft.json');
+export const isCraft = id => !!CRAFT[id] && !id.startsWith('_');
 export const STEP = 1 / 60;
 
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
@@ -159,14 +163,17 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     return createGroundPatch(world, ground, { size: patchSize }).build(x, z, budgetMs);
   }
   function addVehicle(modelId, preset = null, { at = null, yaw = 0, paint = null, shell = null, patch: ready = null } = {}) {
-    const pid = presetId(modelId);
-    const base = pid && PRESETS[pid];
+    const craft = isCraft(modelId), table = craft ? CRAFT : PRESETS;
+    const pid = craft ? modelId : presetId(modelId);
+    const base = pid && table[pid];
     if (!base) throw new Error(`Drive Kit: no preset for ${modelId}`);
-    const def = typeof preset === 'string' ? mergePreset(PRESETS[preset], null) : mergePreset(base, preset);
+    const def = typeof preset === 'string' ? mergePreset(table[preset], null) : mergePreset(base, preset);
     const spec = specFor(def);
     const p = at || [0, 0];
     const x = p[0], z = p.length === 3 ? p[2] : p[1];
-    const y = p.length === 3 ? p[1] : ground.heightAt(x, z) + 0.15;
+    // F4: a boat is set on the water (its keel just in it), everything else just over the ground
+    const wy = craft && def.craft === 'boat' ? ground.waterAt?.(x, z) : null;
+    const y = p.length === 3 ? p[1] : wy != null ? Math.max(wy - 0.06, ground.heightAt(x, z) + 0.05) : ground.heightAt(x, z) + 0.15;
     let patch = ready;
     if (patch && !(patch.centre && Math.max(Math.abs(x - patch.centre[0]), Math.abs(z - patch.centre[1])) < patch.half - 40)) { patch.dispose?.(); patch = null; }
     if (!patch) {
@@ -174,7 +181,8 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       patch = createGroundPatch(world, ground, { size: patchSize });
       patch.at(x, z);
     }
-    const v = createVehicle(world, def, spec, { at: [x, y, z], yaw });
+    const v = craft ? createCraft(world, def, spec, { at: [x, y, z], yaw, ground, surface }) : createVehicle(world, def, spec, { at: [x, y, z], yaw });
+    if (craft) v.setRiders(0);
     const seats = createSeats(def, spec);
     const veh = {
       // H7: shell = a Vehicle Kit model with exactly this one's contract (a near-future shell, e.g. 'jeep_frontier'):
@@ -182,7 +190,8 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       id: nextId++, model: shell && CONTRACT[shell]?.shellOf === def.model ? shell : def.model, preset: typeof preset === 'string' ? preset : pid, name: def.name, def, spec, seats, phys: v, patch, paint,
       // H6: health, damage, cargo, modules, the ground under each wheel, the last safe spot
       maxHealth: def.health ?? 500, health: def.health ?? 500, wrecked: false, cargo: 0, modules: [], baseDef: null,
-      surfaces: v.wheels.map(() => null), safe: null, safeT: 0, crash: null, lastCrash: null,
+      craft: def.craft || null, home: { x, z, yaw },
+      surfaces: craft ? [null] : v.wheels.map(() => null), safe: null, safeT: 0, crash: null, lastCrash: null,
       prev: null, cur: null, pose: { pos: [x, y, z], quat: [0, 0, 0, 1], wheels: v.wheels.map(() => ({ y: 0, steer: 0, spin: 0, contact: false })) },
       get state() { return veh.cur; },
       drive(o) { v.drive(o); },
@@ -355,6 +364,9 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
   function unsafe(veh) {
     const c = veh.cur, [x, , z] = c.pos;
     if (D.tilt(veh) > 25) return 'leaning';
+    // F4: a boat's safe spot is afloat in open water; a sled's on its runners
+    if (veh.craft === 'boat') return c.afloat > 0.6 && !c.aground ? null : 'aground';
+    if (veh.craft === 'sled' && !c.grounded) return 'off its runners';
     if (c.contacts < veh.phys.wheels.length) return 'a wheel off the ground';
     const g = Math.max(Math.abs(ground.heightAt(x + 2, z) - ground.heightAt(x - 2, z)), Math.abs(ground.heightAt(x, z + 2) - ground.heightAt(x, z - 2))) / 4;
     if (g > Math.tan(SAFE_SLOPE * Math.PI / 180)) return 'steep';
@@ -379,7 +391,7 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       for (const veh of vehicles) {
         // nobody driving, or wrecked (H6: it can't drive until repaired): brakes on
         if (veh.seats.driver == null || veh.wrecked) veh.phys.drive({ throttle: 0, steer: 0, brake: veh.wrecked ? 0.6 : 0, handbrake: 1 });
-        veh.phys.prePhysics();
+        veh.phys.prePhysics(STEP);
       }
       if (trees?.impact) impacts();
       const s0 = performance.now();
@@ -388,6 +400,7 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       for (const veh of vehicles) {
         const t = veh.prev; veh.prev = veh.cur; veh.cur = veh.phys.read(t);
         crashCheck(veh); recordSafe(veh);
+        if (veh.craft) veh.surfaces[0] = veh.craft === 'sled' ? veh.cur.surface : veh.cur.afloat > 0.3 ? 'water' : 'aground';
         if ((stats.steps + veh.id) % 6 === 0) sampleSurface(veh);
       }
       acc -= STEP; n++; stats.steps++;
@@ -447,11 +460,13 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     for (const o of statics) if (o.kind === 'box' && Math.hypot(o.at[0] - x, o.at[2] - z) < r + Math.hypot(...o.half)) out.push(o.flat ||= flatBox(o.at, o.half, o.quat));
     return out;
   }
+  /** F4: where a person stands at (x, z): a host's deck (a jetty) or the ground. */
+  const standY = (x, z) => ground.deckAt?.(x, z) ?? ground.heightAt(x, z);
   function canStand(x, z, veh) {
-    const y = ground.heightAt(x, z);
-    for (const [dx, dz] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (Math.abs(ground.heightAt(x + dx, z + dz) - y) > 0.55) return 'too steep';
+    const deck = ground.deckAt?.(x, z), y = deck ?? ground.heightAt(x, z);
+    if (deck == null) for (const [dx, dz] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (Math.abs(ground.heightAt(x + dx, z + dz) - y) > 0.55) return 'too steep';
+    const w = deck == null ? ground.waterAt?.(x, z) : null; if (w != null && w - y > 0.9) return 'deep water';
     if (Math.abs(y - veh.cur.pos[1]) > 2.5) return 'a drop';
-    const w = ground.waterAt?.(x, z); if (w != null && w - y > 0.9) return 'deep water';
     if (trees) for (const o of trees.near(x, z, 3)) if (!o.soft && Math.hypot(o.x - x, o.z - z) < o.r + 0.45) return 'a tree';
     for (const [, o] of statics.entries()) if (o.r && Math.hypot(o.at[0] - x, o.at[2] - z) < o.r + 0.4) return 'a rock';
     for (const o of vehicles) if (inside(o, [x, y + 0.9, z], o === veh ? 0.15 : 0.35)) return 'another vehicle';
@@ -470,11 +485,13 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     const rough = (x, z) => {
       let lo = Infinity, hi = -Infinity;
       for (const [a, b] of foot) { const h = ground.heightAt(x + a * cy + b * sy, z - a * sy + b * cy); lo = Math.min(lo, h); hi = Math.max(hi, h); }
-      const w = ground.waterAt?.(x, z); if (w != null && w - lo > 0.6) return null;
+      const w = ground.waterAt?.(x, z);
+      if (veh.craft === 'boat') { if (w == null || w - hi < 0.6) return null; }      // F4: a boat goes back on open water
+      else if (w != null && w - lo > 0.6) return null;
       // R6: the whole footprint clear of trunks and rocks (was a circle of the half-width round the middle: a trunk
       // under the bonnet or the boot passed); H6: and walls
       if (footClear(x, z, yaw, veh)) return null;
-      return { rise: hi - lo, top: hi };
+      return veh.craft === 'boat' ? { rise: 0, top: w - 0.3 } : { rise: hi - lo, top: hi };
     };
     let best = null;
     for (const ring of [0, 2.5, 5, 7.5, 10, 12.5, 15]) {
@@ -493,8 +510,10 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     return { at, yaw };
   }
 
+  /** F4: a craft carries its riders' weight (75 kg each: a boat sits lower with three aboard). */
+  function riderMass(veh) { if (veh.phys.setRiders) veh.phys.setRiders(veh.seats.list.filter(s => s.who != null).length || 0); }
   const D = {
-    J, world, vehicles, stats, riders, PRESETS,
+    J, world, vehicles, stats, riders, PRESETS, CRAFT,
     get focus() { return focus; }, set focus(v) { focus = v; },
     addVehicle, preparePatch,
     removeVehicle(veh) {
@@ -537,7 +556,7 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
       if (seat === 'nearest') { const m = fromXZ ? toModel(veh, [fromXZ[0], veh.cur.pos[1], fromXZ[1]]) : [0, 0, 0]; i = veh.seats.pick([m[0], m[2]]); }
       if (i < 0 || !veh.seats.sit(i, rider)) return -1;
       riders.set(rider, { vehicle: veh, seat: i });
-      focus = veh;
+      focus = veh; riderMass(veh);
       return i;
     },
     /** Move to another free seat (seat given, or the next free one). */
@@ -559,14 +578,15 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
         const bad = canStand(w[0], w[2], veh);
         if (bad) { why = bad; continue; }
         veh.seats.leave(r.seat); riders.delete(rider);
-        return { ok: true, at: [w[0], ground.heightAt(w[0], w[2]), w[2]], yaw, seat: r.seat };
+        riderMass(veh);
+        return { ok: true, at: [w[0], standY(w[0], w[2]), w[2]], yaw, seat: r.seat };
       }
       if (force) {   // nowhere good: on top of the vehicle's middle
-        veh.seats.leave(r.seat); riders.delete(rider);
+        veh.seats.leave(r.seat); riders.delete(rider); riderMass(veh);
         const w = toWorld(veh, [0, veh.spec.dims.height, 0]);
         return { ok: true, at: w, yaw, seat: r.seat, roof: true };
       }
-      return { ok: false, reason: 'No room to get out here (' + why + ')' };
+      return { ok: false, reason: veh.craft === 'boat' && why === 'deep water' ? 'Too deep to step out: row to the shore or the jetty' : 'No room to get out here (' + why + ')' };
     },
     seatOf(rider) { const r = riders.get(rider); return r ? { vehicle: r.vehicle, seat: r.seat } : null; },
     /** A seat's world transform at the drawn pose: { pos (the hip point), quat, feet: [left, right] soles (R6) }. */
@@ -619,6 +639,7 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     setCargo(veh, kg) { veh.cargo = Math.max(0, +kg || 0); return veh.phys.setExtraMass(veh.cargo); },
     /** Modules on (replaces the list): [{ id, tier }] over the vehicle's settings without modules (`base`: a new one). */
     setModules(veh, mods = [], base = null) {
+      if (veh.craft) return 'none';          // (modules are engine / tyre / suspension settings: none on a craft)
       if (base) veh.baseDef = structuredClone(base);
       else if (!veh.baseDef) veh.baseDef = structuredClone(veh.def);
       veh.modules = mods.map(m => ({ id: m.id, tier: m.tier || 1 }));
@@ -631,7 +652,7 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
     /** Before → after numbers for a module tier on this vehicle (over its settings without modules). */
     moduleReport(veh, id, tier = 1) { return moduleReport(veh.baseDef || veh.def, veh.spec, id, tier); },
     /** The numbers a card shows for this vehicle now (top speed, pull, weight, droop, centre of mass, grip, armour). */
-    numbers(veh) { return vehicleNumbers(veh.def, veh.spec); },
+    numbers(veh) { return veh.craft ? craftNumbers(veh.def, veh.spec, veh.cargo) : vehicleNumbers(veh.def, veh.spec); },
     /** The surface the host says is at a point (null without a surface source). */
     surfaceAt(x, z) { return surface ? surface(x, z) : null; },
     /** Why the vehicle's spot now is not a safe one (null = it is). */
@@ -643,7 +664,8 @@ export async function createDrive({ ground, trees: treeSrc = null, boxes: boxSrc
      */
     recover(veh, spot = null) {
       const p = veh.cur.pos;
-      const pick = spot ? { kind: spot.kind || 'given', ...spot } : pickRecoverSpot({ at: [p[0], p[2]], road: roads?.nearest?.(p[0], p[2], 400) || null, safe: veh.safe });
+      // F4: craft never go to a road: the last safe spot, else where they were launched
+      const pick = spot ? { kind: spot.kind || 'given', ...spot } : veh.craft && !veh.safe ? { kind: 'home', ...veh.home } : pickRecoverSpot({ at: [p[0], p[2]], road: veh.craft ? null : roads?.nearest?.(p[0], p[2], 400) || null, safe: veh.safe });
       let yaw = pick.yaw;
       if (yaw == null) { const f = rotate(veh.cur.quat, [0, 0, 1]); yaw = Math.hypot(f[0], f[2]) > 0.3 ? Math.atan2(f[0], f[2]) : yawOf(veh.cur.quat); }
       else if (pick.kind === 'road') { const f = rotate(veh.cur.quat, [0, 0, 1]); if (Math.cos(yaw - Math.atan2(f[0], f[2])) < 0) yaw += Math.PI; }  // along the road, the way it was heading

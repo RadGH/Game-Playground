@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-12-16-f3",
+   "date": "2026-12-16",
+   "title": "Smoother on phones",
+   "items": [
+    "On a phone the 3D view runs much smoother: monsters far from where you look stand still (the near ones still breathe), and fewer moving lights and no edge smoothing keep each frame light."
+   ]
+  },
+  {
    "date": "2026-12-15",
    "id": "2026-12-15-start",
    "title": "A better first look",

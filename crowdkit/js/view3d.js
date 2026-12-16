@@ -193,11 +193,19 @@ export function createCrowd3D({ host, canvas, stats = false, onTap = () => {} } 
 
   let time = 0;
   const lead = new THREE.Vector3();
+  let flip = false;
   function frame(dt, demo) {
     if (!active) return;
     resize(); time += dt; wind.update(dt);
     if (name === 'herd') {
-      for (const a of animals) { const p = agentPose(a.agent); a.group.position.set(p.x, 0, p.z); a.group.rotation.y = p.heading; a.update(dt, { speed: p.speed }); }
+      // F3 (phone frame check): on a phone each animal's gait (bones + planted feet) is worked every other frame, half the
+      // herd one frame and half the next, with the time it missed — the herd still moves every frame
+      flip = !flip;
+      animals.forEach((a, i) => {
+        const p = agentPose(a.agent); a.group.position.set(p.x, 0, p.z); a.group.rotation.y = p.heading;
+        a.dtAcc = (a.dtAcc || 0) + dt;
+        if (!phone || (i % 2 === 0) === flip) { a.update(a.dtAcc, { speed: p.speed }); a.dtAcc = 0; }
+      });
       if (scare) { const s = demo.scareAt; scare.visible = !!s && s.t > 0; if (scare.visible) { scare.position.set(s.x, 0.05, s.z); scare.scale.setScalar(1 + (1.2 - s.t) * 3.5); scare.material.opacity = Math.max(0, s.t); } }
     } else if (name === 'crossing' || name === 'doorway') {
       const poses = demo.list.map(agentPose);

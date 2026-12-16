@@ -12,7 +12,33 @@ export function setAt(o, p, v) { const last = p[p.length - 1]; const t = p.slice
 
 const R = (group, id, label, unit, min, max, step, path, jolt, extra = {}) => ({ group, id, label, unit, min, max, step, path, jolt, kind: 'range', ...extra });
 
+/** F4: a craft's settings (data/craft.json; js/craft.js reads them every step — Drive Kit's own, not Jolt's car settings). */
+export function craftControls(def) {
+  const C = [];
+  C.push(R('Body', 'mass', 'Weight (empty)', 'kg', 10, def.body.mass * 3, 1, ['body', 'mass'], 'BodyCreationSettings mass (+ 75 kg a rider)'));
+  C.push(R('Body', 'comY', 'Centre of mass height', 'm', 0, 1, 0.01, ['body', 'com', 1], 'OffsetCenterOfMassShape (rebuilds)', { rebuild: true }));
+  if (def.craft === 'boat') {
+    C.push(R('Floating', 'fill', 'Bottom fullness (buoyancy)', '', 0.3, 1, 0.01, ['float', 'fill'], 'Drive Kit: water pushes up ρ·g × bottom area × depth at each float point'));
+    C.push(R('Floating', 'fdamp', 'Bobbing damping', 'N·s/m³', 0, 4000, 10, ['float', 'damping'], 'Drive Kit: each float point damped by its own vertical speed'));
+    C.push(R('Water drag', 'df', 'Drag along the hull', 'N·s²/m²', 1, 400, 1, ['water', 'dragForward'], 'Drive Kit: × speed² ahead'));
+    C.push(R('Water drag', 'ds', 'Drag across the hull (keel)', 'N·s²/m²', 10, 2000, 5, ['water', 'dragSide'], 'Drive Kit: × speed² sideways'));
+    C.push(R('Water drag', 'dt', 'Turning drag', 'N·m·s²', 10, 4000, 10, ['water', 'dragTurn'], 'Drive Kit: × turn rate²'));
+    C.push(R('Rowing', 'thr', 'Push (average a stroke)', 'N', 20, 1500, 5, ['drive', 'thrust'], 'Drive Kit: Jolt AddForce at the stroke rate'));
+    C.push(R('Rowing', 'rate', 'Strokes a minute', '', 6, 70, 1, ['drive', 'rate'], 'Drive Kit'));
+    C.push(R('Rowing', 'turn', 'Turning push', 'N·m', 20, 4000, 10, ['drive', 'turn'], 'Drive Kit: Jolt AddTorque, more with speed'));
+  } else {
+    C.push(R('Runners', 'glide', 'Glide (snow friction)', '× weight', 0, 0.3, 0.005, ['snow', 'glide'], 'Drive Kit: against the way it moves'));
+    C.push(R('Runners', 'bite', 'Sideways bite', '× weight', 0.05, 1.5, 0.01, ['snow', 'bite'], 'Drive Kit: the runners carve'));
+    C.push(R('Runners', 'grind', 'Off the snow', '× weight', 0, 1.5, 0.01, ['snow', 'grind'], 'Drive Kit: grass, gravel, dirt'));
+    C.push(R('Driver', 'kick', 'Kick', 'm/s²', 0.2, 6, 0.05, ['drive', 'kick'], 'Drive Kit: pulses at the kick rate'));
+    C.push(R('Driver', 'top', 'Kicks up to', 'm/s', 1, 12, 0.1, ['drive', 'topSpeed'], 'Drive Kit'));
+    C.push(R('Driver', 'turn', 'Turn rate', 'rad/s', 0.2, 3, 0.05, ['drive', 'turn'], 'Drive Kit: Jolt AddTorque toward it'));
+  }
+  return C;
+}
+
 export function tuningControls(def) {
+  if (def.craft) return craftControls(def);
   const C = [];
   C.push(R('Body', 'mass', 'Weight', 'kg', def.body.mass < 300 ? 30 : 300, def.body.mass > 3000 ? 9000 : 4000, def.body.mass < 300 ? 1 : 10, ['body', 'mass'], 'BodyCreationSettings.mMassPropertiesOverride.mMass'));
   C.push(R('Body', 'comY', 'Centre of mass height', 'm', 0.2, 1.6, 0.01, ['body', 'com', 1], 'OffsetCenterOfMassShape (rebuilds)', { rebuild: true }));

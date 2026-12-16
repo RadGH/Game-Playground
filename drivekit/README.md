@@ -476,6 +476,7 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 
 ## History
 
+- **2026-12-15 (tools overhaul T1)** — the top bar is the shared tool header (`shared/tool-header.js`, overlay look): a visible back button to the Tools page (also on the loading card), the vehicles as one sideways row on a phone, Go to / Passengers / Fleet / Tuning in ☰ on a phone, Help with every key; ☰ keeps Report a bug and Send a lag report.
 - **2026-12-12 (Claude)** — a ☰ menu on the review page (top bar): **Report a bug / suggestion** and **Send a lag report** (UI Kit `createReporter` + `openReport` / `openLagReport`, posted to /api/report/drivekit through the account API, kept on the device first). The page's lag recorder was already running; the lag report sends its last two minutes plus the device's details (`uikit/js/lagreport.js` `diagnostics`).
 - **2026-12-12 — H7 (H7 helper, Farhaul)**: the motorbike on Vehicle Kit's own model (two seats, fork + swingarm drawn
   from the physics), `shell` option, module marks in the view, the phone readout beside Realm Kit's minimap; score

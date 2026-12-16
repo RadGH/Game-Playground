@@ -88,9 +88,10 @@ function loadLibrary() {
 // ---- tabs ----------------------------------------------------------------------------------------------------------
 const view = $('#view');
 // the sticky bars are placed from their measured heights, never fixed numbers (lessons rule 14)
-const topBar = $('.ikr-top'), tabBar = $('.ikr-tabs');
-const placeBars = () => { const a = topBar.offsetHeight, b = tabBar.offsetHeight; document.documentElement.style.setProperty('--ikr-top', a + 'px'); document.documentElement.style.setProperty('--ikr-bars', a + b + 'px'); };
-new ResizeObserver(placeBars).observe(topBar); new ResizeObserver(placeBars).observe(tabBar); placeBars();
+// (the shared tool header holds the title and the tab row: one sticky bar)
+const topBar = $('header.th') || $('.ikr-tabs');
+const placeBars = () => { const a = topBar.offsetHeight; document.documentElement.style.setProperty('--ikr-top', a + 'px'); document.documentElement.style.setProperty('--ikr-bars', a + 'px'); };
+new ResizeObserver(placeBars).observe(topBar); placeBars();
 function setTab(t) {
   state.tab = t;
   history.replaceState(null, '', '#' + t);

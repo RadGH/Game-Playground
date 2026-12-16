@@ -21,7 +21,7 @@
 .tb-pane.on { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 
 @media (min-width: 900px) {
-  .tb-main { grid-template-columns: minmax(0, 1fr) 380px; height: calc(100vh - 71px); }
+  .tb-main { grid-template-columns: minmax(0, 1fr) 380px; height: calc(100vh - var(--th-height, 106px)); }
   .tb-stage-wrap { height: auto; border-bottom: 0; border-right: 1px solid var(--line); }
   .tb-side { overflow-y: auto; padding: 14px 16px 40px; }
 }

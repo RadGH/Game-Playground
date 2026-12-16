@@ -6,19 +6,25 @@
 <title>Spell Lab — layered spell visuals</title>
 <link rel="stylesheet" href="../../shared/style.css">
 <link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="../../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
 </head>
 <body class="sl">
 <!-- Spell Lab: the Spell Kit (js/spellkit.js) on a Tabard caster. ?spell=<visual id> ?quality=low ?bare=1 (no
      character model, for tests). window.__lab = { ready, kit, cast(), advance(), storm(), stats() } (tests/). -->
-<header class="sl-top">
-  <a class="sl-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="sl-title">
-    <h1>Spell Lab</h1>
-    <p>Spells in layers: hands that light up, a targeting ring, the missile, the impact, area storms and emitters.</p>
-  </div>
-  <a class="sl-back" href="range/">Recipe Range →</a>
-</header>
+<script type="module">
+import { toolHeader } from '../../shared/tool-header.js';
+toolHeader({
+  id: 'spellkit', title: 'Spell Lab', accent: '#e9b45e',
+  sub: 'Spells in layers: hands that light up, a targeting ring, the missile, the impact, area storms and emitters.',
+  tabs: [{ label: 'Spell Lab', href: './', current: true }, { label: 'Recipe Range', href: 'range/' }],
+  help: {
+    about: 'Spells in layers: hands that light up, a targeting ring, the missile, the impact, area storms and emitters. Pick a spell on the right to cast it; ground and area spells land where you click on the stage.',
+    keys: [['Click a spell', 'cast it'], ['Click the stage', 'aim a ground or area spell'], ['Space / Enter', 'cast again'], ['Drag', 'turn the view']],
+    touch: [['Tap a spell', 'cast it'], ['Tap the stage', 'aim a ground or area spell'], ['Drag', 'turn the view']],
+  },
+});
+</script>
 
 <main class="sl-main">
   <section class="sl-stage-wrap">

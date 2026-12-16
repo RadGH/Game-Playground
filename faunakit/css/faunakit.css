@@ -8,20 +8,9 @@
   background: radial-gradient(ellipse at 20% 0%, #26302a 0%, #111411 70%);
   min-height: 100vh; color: var(--fg, #e8e8e8);
 }
-.fk-top { display: flex; align-items: center; gap: 18px; padding: 10px 18px; background: linear-gradient(180deg, #232b25, #1a201b); border-bottom: 1px solid var(--line); }
-.fk-back { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; }
-.fk-back:hover { color: var(--amber); }
-.fk-title h1 { margin: 0; font-size: 19px; letter-spacing: .02em; color: var(--amber); font-weight: 650; }
-.fk-title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 
-.fk-bar { display: flex; align-items: flex-end; gap: 10px; padding: 8px 18px 0; background: #1a201b; border-bottom: 1px solid var(--line); overflow-x: auto; }
-.fk-tabs { display: flex; gap: 4px; flex-wrap: nowrap; }
-.fk-tabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: transparent; color: var(--muted); padding: 8px 15px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-.fk-tabs button:hover { color: var(--cream); }
-.fk-tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--line); color: var(--amber); margin-bottom: -1px; }
-.fk-tabs button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 
-.fk-main { display: grid; grid-template-columns: 1fr 400px; height: calc(100vh - 104px); }
+.fk-main { display: grid; grid-template-columns: 1fr 400px; height: calc(100vh - var(--th-height, 106px)); }
 .fk-main.wide { grid-template-columns: 1fr; }
 .fk-stage-wrap { position: relative; min-height: 0; overflow: hidden; }
 .fk-stage { position: absolute; inset: 0; }
@@ -108,10 +97,6 @@ table.fk-plain { border-collapse: collapse; width: 100%; font-size: 13px; }
 .fk-key i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 8px; }
 
 @media (max-width: 820px) {
-  .fk-top { padding: 8px 14px; }
-  .fk-title p { display: none; }
-  .fk-bar { padding: 6px 10px 0; }
-  .fk-tabs button { padding: 7px 11px; font-size: 13px; }
   .fk-main { display: block; height: auto; }
   .fk-stage-wrap { height: 56vh; min-height: 300px; }
   .fk-side { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 12px; }

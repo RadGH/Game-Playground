@@ -6,16 +6,36 @@
   <title>UI Kit — menus, controller, touch, key bindings, bug reports</title>
   <link rel="stylesheet" href="css/uikit.css">
   <link rel="stylesheet" href="css/review.css">
+  <link rel="stylesheet" href="../shared/tool-header.css">
 </head>
 <body>
-  <header class="rv-top">
-    <a class="rv-home" href="https://games.radgh.com/tools/" aria-label="Back to tools">‹ Back to tools</a>
-    <h1>UI Kit</h1>
-    <label class="rv-theme">Look <select id="rv-theme" aria-label="Look"></select></label>
-  </header>
+  <script type="module">
+    import { toolHeader } from '../shared/tool-header.js';
+    toolHeader({
+      id: 'uikit', title: 'UI Kit', accent: '#e8a54b', tools: '.rv-theme', phoneTools: 'row', sticky: true,
+      sub: 'The shared menus and controls every game uses: windows, questions, controller and touch controls, key bindings, Report a bug.',
+      help: {
+        keys: [['Tab / arrows', 'move through the controls'], ['Enter', 'press'], ['Esc', 'close the top window']],
+        touch: [['Tap', 'press'], ['Stick', 'try the touch stick']],
+        pad: [['D-pad', 'move the highlight'], ['A', 'press'], ['B', 'back / close']],
+      },
+    });
+    document.getElementById('th-help')?.addEventListener('click', () => window.__toolHeader.openHelp());
+    document.getElementById('th-menu')?.addEventListener('click', () => window.__toolHeader.openMenu());
+  </script>
+  <label class="rv-theme">Look <select id="rv-theme" aria-label="Look"></select></label>
   <main id="ui" class="rv-main">
     <p class="rv-lede">The shared menus and controls every game was copying. Try each one with a mouse, a phone, the keyboard or a controller (d-pad moves the highlight, A presses, B goes back).</p>
     <div class="rv-pad" id="rv-pad" role="status">No controller yet: press any button on one to wake it.</div>
+
+    <section class="rv-card" data-mod="tool-header">
+      <h2>Tool header</h2>
+      <p class="uk-dim">The bar at the top of this page is the one header every tool on the Tools page shares (<code>shared/tool-header.js</code>): the same back button, the title, tabs on one sideways row, Help and ☰.</p>
+      <div class="uk-row">
+        <button type="button" class="uk-btn uk-primary" id="th-help">Open Help</button>
+        <button type="button" class="uk-btn" id="th-menu">Open ☰</button>
+      </div>
+    </section>
 
     <section class="rv-card" data-mod="windows">
       <h2>Windows</h2>

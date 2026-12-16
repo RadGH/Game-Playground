@@ -7,20 +7,9 @@
   background: radial-gradient(ellipse at 20% 0%, #26303a 0%, #121518 70%);
   min-height: 100vh; color: var(--fg, #e8e8e8);
 }
-.bk-top { display: flex; align-items: center; gap: 18px; padding: 10px 18px; background: linear-gradient(180deg, #252d33, #1b2125); border-bottom: 1px solid var(--line); }
-.bk-back { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; }
-.bk-back:hover { color: var(--sand); }
-.bk-title h1 { margin: 0; font-size: 19px; letter-spacing: .02em; color: var(--sand); font-weight: 650; }
-.bk-title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 
-.bk-bar { display: flex; align-items: flex-end; gap: 10px; padding: 8px 18px 0; background: #1b2125; border-bottom: 1px solid var(--line); }
-.bk-modes { display: flex; gap: 4px; flex-wrap: wrap; }
-.bk-modes button { border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: transparent; color: var(--muted); padding: 8px 16px; font-size: 13.5px; font-weight: 600; }
-.bk-modes button:hover { color: var(--cream); }
-.bk-modes button[aria-selected="true"] { background: var(--slate); border-color: var(--line); color: var(--sand); margin-bottom: -1px; }
-.bk-modes button:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
 
-.bk-main { display: grid; grid-template-columns: 1fr 390px; height: calc(100vh - 104px); }
+.bk-main { display: grid; grid-template-columns: 1fr 390px; height: calc(100vh - var(--th-height, 106px)); }
 .bk-stage-wrap { position: relative; min-height: 0; overflow: hidden; }
 .bk-stage { position: absolute; inset: 0; }
 .bk-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }

@@ -7,20 +7,25 @@
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="../shared/whats-new.css">
 <link rel="stylesheet" href="css/biome-styles.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
 <body class="bs">
 <!-- Biome Styles (js/main.js): a Biome Kit biome drawn in a style you switch live — cel, ink & wash, watercolour,
      low-poly, pixel art, retro PS1, storybook, moonlit ink, plain. ?style= ?biome= ?seed= ?view=walk|overlook|close|shore|over ?water=river|pond|lake|sea|puddles ?river= ?fly=1 ?k.<knob>=
      window.__bs = { ready, state, set(), stats(), play(), place(), creatures() } for tests. ?cam=third|first ?creatures=0 ?bob=0 -->
-<header class="bs-top">
-  <a class="bs-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="bs-title">
-    <h1>Biome Styles</h1>
-    <p>One place from the Biome Kit, drawn eight different ways — switch live, same camera. Walk a ranger round it.</p>
-  </div>
-  <div class="bs-news" id="news-slot"></div>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: "biome-styles", title: "Biome Styles", accent: "#e3b25f", tools: ["#news-slot"], hint: '#hint',
+  sub: "One place from the Biome Kit, drawn eight different ways — switch live, same camera. Walk a ranger round it.",
+  help: {
+    keys: [["Drag","turn the view"],["Wheel","zoom in and out"],["W A S D","walk the ranger (when walking)"],["Shift","run"],["V","switch first / third person"]],
+    touch: [["Drag","turn the view"],["Pinch","zoom"],["Stick","walk the ranger; push to the rim to run"]],
+  },
+});
+</script>
+<div class="bs-news" id="news-slot"></div>
 
 <main class="bs-main">
   <section class="bs-stage-wrap">

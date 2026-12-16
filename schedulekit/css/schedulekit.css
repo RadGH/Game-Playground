@@ -1,10 +1,5 @@
 /* Schedule Kit review page. Phone-first: the town on top, the cards below; side by side from 900 px. */
 .sk { --sk-gold: #e8b45a; --sk-card: #1c1f26; --sk-line: #2f3440; min-height: 100vh; background: #121419; }
-.sk-top { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--sk-line); background: #171a20; }
-.sk-back { color: var(--fg2); text-decoration: none; white-space: nowrap; font-size: 13px; }
-.sk-back:hover { color: var(--fg); }
-.sk-title h1 { margin: 0; color: var(--sk-gold); font-size: 20px; }
-.sk-title p { margin: 2px 0 0; color: var(--fg2); font-size: 13px; }
 
 .sk-main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .sk-stage-wrap { position: relative; height: 58vh; min-height: 320px; background: #2f3b2a; overflow: hidden; touch-action: none; }
@@ -59,7 +54,7 @@
 .sk-day li.now time { color: #fff2d6; }
 
 @media (min-width: 900px) {
-  .sk-main { grid-template-columns: minmax(0, 1fr) 380px; height: calc(100vh - 66px); }
+  .sk-main { grid-template-columns: minmax(0, 1fr) 380px; height: calc(100vh - var(--th-height, 62px)); }
   .sk-stage-wrap { height: 100%; }
   .sk-side { overflow-y: auto; border-left: 1px solid var(--sk-line); }
   .sk-list .what { max-width: 180px; }

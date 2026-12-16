@@ -1,7 +1,7 @@
 /* Sound Lab — the music review page. Same dark panels as the sound gallery (sfx.css). */
 .mu-wrap { padding: 12px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (max-width: 900px) { .mu-wrap { grid-template-columns: minmax(0, 1fr); } }
-.mu-side { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 10px; }
+.mu-side { position: sticky; top: calc(var(--th-height, 62px) + 8px); display: flex; flex-direction: column; gap: 10px; }
 @media (max-width: 900px) { .mu-side { position: static; } }
 .mu-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .mu-help { margin: 0 0 8px; }
@@ -40,4 +40,3 @@
 .mu-track .mu-meta { color: #8a94a6; font-size: 11px; font-variant-numeric: tabular-nums; }
 .mu-track a { color: #9fb4e8; }
 /* a phone: the top bar keeps the way back and the title only */
-@media (max-width: 600px) { .topbar > span.small { display: none; } }

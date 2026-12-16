@@ -6,17 +6,22 @@
 <title>Crowd Kit — herds, crowds, companions and flocks</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/crowdkit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 </head>
 <body class="ck">
 <!-- Crowd Kit review (js/review.js): every behaviour of shared/crowd.js, seen from above. ?demo=herd|crossing|doorway|party|birds
      window.__ck = { ready, demo, stats(), walk(points), scare() } for tests (tests/look.mjs). -->
-<header class="ck-top">
-  <a class="ck-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="ck-title">
-    <h1>Crowd Kit</h1>
-    <p>Creatures that never walk through each other — herds, crowds, companions in formation and bird flocks, from one module.</p>
-  </div>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: "crowdkit", title: "Crowd Kit", accent: "#e8b45a", hint: '#hint',
+  sub: "Creatures that never walk through each other — herds, crowds, companions in formation and bird flocks, from one module.",
+  help: {
+    keys: [["Click","send the hero there, or scare the herd"]],
+    touch: [["Tap","send the hero there, or scare the herd"]],
+  },
+});
+</script>
 
 <main class="ck-main">
   <section class="ck-stage-wrap">

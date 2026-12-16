@@ -1,10 +1,5 @@
 /* Crowd Kit review page. Phone-first: the view on top, the cards below; side by side from 900 px. */
 .ck { --ck-gold: #e8b45a; --ck-card: #1c1f26; --ck-line: #2f3440; min-height: 100vh; background: #121419; }
-.ck-top { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--ck-line); background: #171a20; }
-.ck-back { color: var(--fg2); text-decoration: none; white-space: nowrap; font-size: 13px; }
-.ck-back:hover { color: var(--fg); }
-.ck-title h1 { margin: 0; color: var(--ck-gold); font-size: 20px; }
-.ck-title p { margin: 2px 0 0; color: var(--fg2); font-size: 13px; }
 
 .ck-main { display: grid; grid-template-columns: 1fr; }
 .ck-stage-wrap { position: relative; height: 62vh; min-height: 320px; background: #2b3a26; overflow: hidden; touch-action: none; }
@@ -33,7 +28,7 @@
 .ck-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media (min-width: 900px) {
-  .ck-main { grid-template-columns: 1fr 360px; height: calc(100vh - 66px); }
+  .ck-main { grid-template-columns: 1fr 360px; height: calc(100vh - var(--th-height, 62px)); }
   .ck-stage-wrap { height: 100%; }
   .ck-side { overflow-y: auto; border-left: 1px solid var(--ck-line); }
 }

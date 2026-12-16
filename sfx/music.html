@@ -6,15 +6,22 @@
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="sfx.css">
 <link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 </head>
 <body>
-<div class="topbar">
-  <a href="./" class="muted">← Sound Lab</a>
-  <h1>Music</h1>
-  <span class="muted small">Moods that cross-fade on the beat, stingers over the top, ducking under dialog. Every track is public domain (CC0).</span>
-  <span class="spacer"></span>
-  <span id="status" class="small muted">loading…</span>
-</div>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: 'sfx-music', title: 'Music', accent: '#e8a54b', status: '#status', sticky: true,
+  sub: 'Moods that cross-fade on the beat, stingers over the top, ducking under dialog. Every track is public domain (CC0).',
+  tabs: [{ label: 'Sounds', href: './' }, { label: 'Music', href: 'music.html', current: true }],
+  help: {
+    keys: [['Click a mood', 'cross-fade to it on the beat'], ['Click a stinger', 'play it over the music']],
+    touch: [['Tap a mood', 'cross-fade to it on the beat'], ['Tap a stinger', 'play it over the music']],
+  },
+});
+</script>
+<span id="status" class="small muted">loading…</span>
 
 <div class="mu-wrap">
   <aside class="mu-side">

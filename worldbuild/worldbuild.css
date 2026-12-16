@@ -2,7 +2,6 @@
 :root { --wb-gap: 16px; --wb-card: #1c1f26; --wb-line: #2d323d; --wb-soft: #232731; --wb-ok: #5ad48a; --wb-bad: #ff7070; --wb-run: #ffc35a; }
 html, body { background: var(--bg); }
 body { min-height: 100vh; }
-.wb-top h1 { font-size: 17px; letter-spacing: 0.2px; }
 .wb { max-width: 1320px; margin: 0 auto; padding: var(--wb-gap); display: grid; gap: var(--wb-gap); }
 .wb-card { background: var(--wb-card); border: 1px solid var(--wb-line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
 .wb-card > h2, .wb-maphead h2, .wb-build h2 { font-size: 15px; margin: 0 0 12px; font-weight: 650; letter-spacing: 0.2px; }
@@ -108,9 +107,6 @@ body { min-height: 100vh; }
 }
 @media (max-width: 640px) {
   :root { --wb-gap: 12px; }
-  .wb-top { flex-wrap: wrap; row-gap: 4px; }
-  .wb-top .spacer { display: none; }
-  .wb-top #status { flex-basis: 100%; order: 3; }
   .wb { padding: 12px 16px 28px; }
   .wb-card { padding: 14px; }
   .wb-build-row { display: grid; grid-template-columns: 1fr 1fr; }

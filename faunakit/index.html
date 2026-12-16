@@ -6,32 +6,35 @@
 <title>Fauna Kit — birds, small animals and who lives where</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/faunakit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
 <body class="fk">
 <!-- Fauna Kit review page (js/page.js + js/views/*.js). ?view=birds|critters|biome|riding|matrix|camels|gaits &kind=<id> &biome=<id>
      &mode=<flight mode> &q=high|medium|low &time=day|night. window.__fk = { ready, view, stats() } for tests and screenshots. -->
-<header class="fk-top">
-  <a class="fk-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="fk-title">
-    <h1>Fauna Kit</h1>
-    <p>Birds, small animals and who lives in every biome — painted, animated, hundreds at once.</p>
-  </div>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: "faunakit", title: "Fauna Kit", accent: "#a7cf78", tabs: "#tabs", hint: '#hint',
+  sub: "Birds, small animals and who lives in every biome — painted, animated, hundreds at once.",
+  help: {
+    keys: [["Drag","turn the view"],["Right-drag","move the view"],["Wheel","zoom in and out"]],
+    touch: [["Drag","turn the view"],["Two fingers","pinch to zoom, drag to move"]],
+  },
+});
+</script>
 
-<div class="fk-bar">
-  <nav class="fk-tabs" id="tabs" role="tablist" aria-label="View">
-    <button type="button" role="tab" data-view="birds">Birds</button>
-    <button type="button" role="tab" data-view="critters">Small animals</button>
-    <button type="button" role="tab" data-view="animals">Animals</button>
-    <button type="button" role="tab" data-view="farm">Farm</button>
-    <button type="button" role="tab" data-view="biome">In a biome</button>
-    <button type="button" role="tab" data-view="riding">Herd + rider</button>
-    <button type="button" role="tab" data-view="matrix">Who lives where</button>
-    <button type="button" role="tab" data-view="camels">Camel test</button>
-    <button type="button" role="tab" data-view="gaits">Four-leg walking</button>
-  </nav>
-</div>
+<nav class="fk-tabs" id="tabs" role="tablist" aria-label="View">
+  <button type="button" role="tab" data-view="birds">Birds</button>
+  <button type="button" role="tab" data-view="critters">Small animals</button>
+  <button type="button" role="tab" data-view="animals">Animals</button>
+  <button type="button" role="tab" data-view="farm">Farm</button>
+  <button type="button" role="tab" data-view="biome">In a biome</button>
+  <button type="button" role="tab" data-view="riding">Herd + rider</button>
+  <button type="button" role="tab" data-view="matrix">Who lives where</button>
+  <button type="button" role="tab" data-view="camels">Camel test</button>
+  <button type="button" role="tab" data-view="gaits">Four-leg walking</button>
+</nav>
 
 <main class="fk-main" id="main">
   <section class="fk-stage-wrap" id="stage-wrap">

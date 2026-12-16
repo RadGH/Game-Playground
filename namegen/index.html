@@ -6,15 +6,21 @@
 <title>Name Forge</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="namegen.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 </head>
 <body>
-<div class="topbar">
-  <a href="https://games.radgh.com/tools/" class="muted">← Back to tools</a>
-  <h1>Name Forge</h1>
-  <span class="muted small">Procedural names for people, factions, places, artifacts and mottos, per race, with meanings and pronunciations.</span>
-  <span class="spacer"></span>
-  <span id="status" class="small muted">loading…</span>
-</div>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: 'namegen', title: 'Name Forge', accent: '#e8a54b', status: '#status', sticky: true,
+  sub: 'Names for people, factions, places, artifacts and mottos, per race, with meanings and pronunciations.',
+  help: {
+    keys: [['Click a name', 'see its meaning and how to say it'], ['Star', 'keep it in your favourites']],
+    touch: [['Tap a name', 'see its meaning and how to say it'], ['Star', 'keep it in your favourites']],
+  },
+});
+</script>
+<span id="status" class="small muted">loading…</span>
 <div class="layout three">
   <aside class="sidebar" id="left"></aside>
   <main class="main" id="main"></main>

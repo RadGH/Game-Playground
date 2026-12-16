@@ -35,24 +35,19 @@ a { color: var(--accent); }
 .bar { width: 240px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin: 0 auto; }
 .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sky), var(--accent)); transition: width 0.3s; }
 
-.hud-top {
-  position: fixed; top: calc(10px + var(--safe-t)); left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r));
-  display: flex; align-items: center; gap: 12px; z-index: 5; pointer-events: none;
-}
-.hud-top > * { pointer-events: auto; }
-.back, .chip {
+.chip {
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 22px;
   background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font: inherit; cursor: pointer;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.chip { margin-left: auto; }
-.alt-read { display: flex; align-items: baseline; gap: 8px; padding: 6px 14px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); min-height: 44px; }
+/* the height readout is the shared header's status line (shared/tool-header.js) */
+.th .alt-read { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .alt-label { color: var(--muted); font-size: 13px; }
-.alt-read strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.alt-read strong { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .alt-sub { color: var(--muted); font-size: 13px; }
 
 .panel {
-  position: fixed; top: calc(68px + var(--safe-t)); right: calc(12px + var(--safe-r)); width: 330px; max-height: calc(100% - 84px - var(--safe-t) - var(--safe-b));
+  position: fixed; top: calc(var(--th-bottom, 64px) + 8px); right: calc(12px + var(--safe-r)); width: 330px; max-height: calc(100% - 84px - var(--safe-t) - var(--safe-b));
   overflow-y: auto; z-index: 5; display: grid; gap: 18px; padding: 18px; border-radius: var(--radius);
   background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   touch-action: pan-y;
@@ -91,7 +86,6 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
 /* phones: the panel becomes a sheet along the bottom, beside the stick */
 @media (max-width: 640px) {
   .panel { top: auto; bottom: calc(10px + var(--safe-b)); left: calc(160px + var(--safe-l)); right: calc(10px + var(--safe-r)); width: auto; max-height: 46%; padding: 14px; gap: 14px; }
-  .alt-read strong { font-size: 17px; }
   .alt-sub { display: none; }
   h1 { font-size: 26px; }
 }
@@ -101,7 +95,7 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
 
 /* the ship's instruments: top left under the height, small and quiet */
 .shiphud {
-  position: fixed; top: calc(64px + var(--safe-t)); left: calc(12px + var(--safe-l)); z-index: 5; min-width: 220px; max-width: calc(100% - 24px);
+  position: fixed; top: calc(var(--th-bottom, 64px) + 8px); left: calc(12px + var(--safe-l)); z-index: 5; min-width: 220px; max-width: calc(100% - 24px);
   padding: 10px 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 14px; font-variant-numeric: tabular-nums; pointer-events: none;
 }

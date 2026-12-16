@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-stage",
+   "date": "2026-12-15",
+   "title": "A night sky over the range",
+   "items": [
+    "A night-blue sky that fades into the haze at the horizon, and soft light from all around.",
+    "Reset view (top right, or in the ☰ menu on a phone) takes the camera back to where the view started.",
+    "Picture quality in the ☰ menu: Low, Medium or High (sharpness and shadows); your choice is remembered on this device.",
+    "Full screen in the ☰ menu."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

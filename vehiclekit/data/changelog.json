@@ -1,6 +1,19 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-stage",
+   "date": "2026-12-15",
+   "title": "A traveller beside the vehicles, nicer light",
+   "items": [
+    "A dressed 1.8 m traveller now stands beside the striped post, so you see a person next to each vehicle.",
+    "Softer light from all around: paint and chrome catch real highlights; a sky that fades into the haze.",
+    "Reset view (top right, or in the ☰ menu on a phone) takes the camera back to where the view started.",
+    "Picture quality in the ☰ menu: Low, Medium or High (sharpness and shadows); your choice is remembered on this device.",
+    "Full screen in the ☰ menu.",
+    "The numbers that sat over the view (frame rate, draw calls) are now one small pill; tap it to see them all."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

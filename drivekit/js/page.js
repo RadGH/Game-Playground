@@ -17,6 +17,7 @@ import { account } from '../../shared/rgs-account.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { currentHeader } from '../../shared/tool-header.js';
+import { adoptStage } from '../../shared/tool-stage.js';
 
 stopPageZoom();                         // no iPhone page zoom (pinch / double tap) in play
 const $ = s => document.querySelector(s);
@@ -45,6 +46,8 @@ scene.add(new THREE.HemisphereLight('#dfefff', '#5a6a3a', 1.6));
 const sun = new THREE.DirectionalLight('#fff3dd', 2.4); sun.position.set(60, 120, 40);
 if (shadows) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 }); sun.shadow.bias = -0.0004; }
 scene.add(sun, sun.target);
+// T3: Picture quality (sharpness: pixel ratio) and Full screen in ☰ — its own renderer, sky and light stay as they are
+adoptStage({ THREE, renderer, scene, camera, el: canvas.parentElement, sky: false, env: 0, tone: false, stats: false, reset: false, shadows: false, autoHome: false });
 
 // ---------------------------------------------------------------- the track (far from 0: the local origin at work)
 const SIZE = 4000, C = SIZE / 2;

@@ -11,8 +11,6 @@
 // working copy: a change from either side redraws here within a second, marked with who made it.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { DATA, SPECIES, knobsFor, getKnob, setKnob, forget } from './species.js';
@@ -30,6 +28,7 @@ import { createFallingLeaves, makeLeafPiles, treeSource } from './effects.js';
 import { createWeather, wetGroundMaterial } from './weather-fx.js';
 import { weatherNumbers, createLightning, WEATHER_KINDS, QUALITY_NAMES } from './weather.js';
 import { createFellView, heightOf } from './fell-view.js';
+import { adoptStage, createScaleFigure, footprints } from '../../shared/tool-stage.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
 const $ = id => document.getElementById(id);
@@ -75,7 +74,7 @@ const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -114,33 +113,12 @@ const groundColor = c => ground.material.color.set(c || '#9fb486');
 const held = q.get('wind');
 if (held && WIND_PRESETS[held]) { state.preset = held; wind.now(WIND_PRESETS[held]); }
 
-// ---------------------------------------------------------------- a 1.8 m person (the game's textured body, not a 2D cut-out)
-let personSrc = null;
-const personReady = new GLTFLoader().loadAsync('../avatar-3d/fal/models/final/male.glb').then(g => {
-  const root = g.scene; root.updateMatrixWorld(true);
-  relaxArms(root);
-  const box = new THREE.Box3().setFromObject(root), h = box.max.y - box.min.y;
-  root.scale.setScalar(PERSON / h); root.position.y = -box.min.y * PERSON / h;
-  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-  personSrc = new THREE.Group(); personSrc.add(root);
-}).catch(e => console.warn('treekit: person model', e.message));
-/** The body comes in a T-pose: swing each upper arm down to hang at the side (a person standing, not a scarecrow). */
-function relaxArms(root) {
-  for (const side of ['l', 'r']) {
-    const up = root.getObjectByName('upperarm_' + side), lo = root.getObjectByName('lowerarm_' + side);
-    if (!up || !lo || !up.parent) continue;
-    root.updateMatrixWorld(true);
-    const a = up.getWorldPosition(new THREE.Vector3()), b = lo.getWorldPosition(new THREE.Vector3());
-    const from = b.sub(a).normalize(), to = new THREE.Vector3(0, -1, 0.08).normalize();
-    const delta = new THREE.Quaternion().setFromUnitVectors(from, to);
-    const wq = up.getWorldQuaternion(new THREE.Quaternion()), pq = up.parent.getWorldQuaternion(new THREE.Quaternion());
-    up.quaternion.copy(pq.invert().multiply(delta.multiply(wq)));
-  }
-  root.updateMatrixWorld(true);
-}
+// ---------------------------------------------------------------- a 1.8 m person: a Tabard traveller (T3, shared/tool-stage.js)
+// the look made in the Tabard dressing room, else a Trailwarden; baked still (cheap to repeat); a capsule until it is in
+const figure = createScaleFigure({ THREE, renderer, camera, scene });
+const personReady = Promise.resolve();
 function person(x, z, rot = 0.4) {
-  if (!personSrc) return null;
-  const p = SkeletonUtils.clone(personSrc); p.position.set(x, 0, z); p.rotation.y = rot; return p;
+  const p = figure.make(); p.position.set(x, 0, z); p.rotation.y = rot; return p;
 }
 
 // ---------------------------------------------------------------- grass that leans in the same wind (forest view)
@@ -244,7 +222,9 @@ async function buildOne() {
   }
   const reach = Math.max(2, t.radius * k);
   const trunkR = (kindsOf(state.id).find(([kk]) => kk === state.kind)?.[1].trunk) || sp.trunk.radius * k;
-  const pz = person(trunkR + 1.4, 1.2, -0.9); if (pz) group.add(pz);   // right beside the trunk: the scale reads at a glance
+  // right beside the trunk (the scale reads at a glance), clear of its roots / buttresses: their reach below head height
+  const foot = Math.max(trunkR, footprints(THREE, group, [[0, 0]], { maxY: 2 })[0]);
+  const pz = person((foot + 0.6) * 0.8, (foot + 0.6) * 0.6, -0.9); if (pz) group.add(pz);
   const tris = Object.values(t.tris).reduce((a, b) => a + b, 0);
   view = { group, meshes, t, k, h, tris, dispose() { for (const g of [t.bark, t.foliage, t.tufts]) g?.dispose(); }, labels: [] };
   scene.add(group);
@@ -274,9 +254,11 @@ async function buildGallery() {
   const f = await plantTrees(list, { lod: state.gLod, cheap: state.gLod === 2, wind, looks: 1 });
   const group = f.group;
   const labels = [];
-  for (const r of list) {
-    const tr = (r.kind && GAME().trees[r.kind]?.trunk) || 0.3;
-    const pz = person(r.x + tr + 1.3, 1.5, -0.3); if (pz) group.add(pz);
+  // each person clear of its tree's trunk, roots and low leaves (their reach below head height, measured)
+  const reach = footprints(THREE, group, list.map(r => [r.x, 0]), { maxY: 2 });
+  for (const [i, r] of list.entries()) {
+    const tr = Math.max((r.kind && GAME().trees[r.kind]?.trunk) || 0.3, Math.min(reach[i], Math.max(3, r.crown) + 2));
+    const pz = person(r.x + (tr + 0.6) * 0.85, (tr + 0.6) * 0.53, -0.3); if (pz) group.add(pz);
     // labels in two staggered rows so neighbours never sit on each other
     labels.push(label(SPECIES[r.id].label, `${r.kind ? r.kind + ' · ' : ''}${m1(r.h)} m · ${fmt(r.h / PERSON, { decimals: 0 })}× a person`, new THREE.Vector3(r.x, -0.2, (list.indexOf(r) % 2 ? 22 : 8))));
   }
@@ -423,6 +405,7 @@ async function rebuild() {
       if (state.mode !== 'biome') groundColor(null);
       if (state.mode === 'one') await buildOne(); else if (state.mode === 'gallery') await buildGallery(); else if (state.mode === 'matrix') await buildMatrix(); else if (state.mode === 'biome') await buildBiome(); else if (state.mode === 'fell') await buildFell(); else await buildForest();
       rebuilt++;
+      toolStage.homeHere();   // Reset view returns to the view's own camera
     } while (again);
     building = null;
     $('loading').classList.add('gone');
@@ -721,6 +704,8 @@ const v3 = new THREE.Vector3();
 let lastT = performance.now(), hudT = 0, fps = 60;
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
+// T3: the shared stage — sky dome from the weather's sky + fog, soft environment light, Reset view, stats pill, Quality
+const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: hud.parentElement, stats: hud });
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   fps += ((1 / Math.max(1e-3, dt)) - fps) * 0.05;

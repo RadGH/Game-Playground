@@ -10,6 +10,7 @@ import { createWeather } from '../../treekit/js/weather-fx.js';
 import { carveRiver } from '../../biomekit/js/rivers.js';
 import { warmShaders } from '../../shared/shader-warm.js';
 import { createWaterWorld, createWaterView, createWaterSound, waterLevels, waterStyles, waterStyle, KINDS, LOOKS, REFLECTIONS, WAVE_MODES } from './kit.js';
+import { adoptStage } from '../../shared/tool-stage.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -84,7 +85,7 @@ const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: !phone(), powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, phone() ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 stage.append(renderer.domElement);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog('#b9d3e4', 140, 520);
@@ -104,6 +105,9 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.Shad
   fragmentShader: 'uniform vec3 uTop; uniform vec3 uHor; varying vec3 vD; void main(){ float y = max(vD.y, 0.0); gl_FragColor = vec4(mix(uHor, uTop, pow(y, 0.6)), 1.0); }',
 }));
 sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+// T3: the shared stage (its own sky kept: the water reflects it) — soft environment light, Reset view, stats pill,
+// Picture quality and Full screen in ☰
+const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: stage, sky: false, env: 0.3, stats: $('readout') });
 
 // the ground: one mesh, coloured by what it is (grass, sand, bank, the beds under each kind of water)
 function buildGround(step) {
@@ -205,7 +209,7 @@ const VIEWS = {
 { const [x, z] = pathAt(0.36); VIEWS.ford[1] = [x + 9, riverSurf(x, z) + 4.5, z + 9]; VIEWS.ford[2] = [x, riverSurf(x, z), z];
   const zf = PATH.find(p => p[0] >= FALL_X)[1]; VIEWS.falls[1] = [FALL_X + 21, riverSurf(FALL_X + 21, zf) + 4.5, zf + 9]; VIEWS.falls[2] = [FALL_X + 1, riverSurf(FALL_X + 1, zf) + 0.6, zf]; }
 const FOCUS_VIEW = { river: 'river', lake: 'lake', pond: 'pond', sea: 'sea', puddle: 'puddles' };
-function setView(v) { state.view = v; const [, p, t] = VIEWS[v]; camera.position.set(...p); controls.target.set(...t); controls.update(); }
+function setView(v) { state.view = v; const [, p, t] = VIEWS[v]; camera.position.set(...p); controls.target.set(...t); controls.update(); toolStage.homeHere(); }
 
 // ---------------------------------------------------------------- panel
 const seg = (el, opts, cur, on) => {

@@ -6,14 +6,13 @@
 //   Region          a 360 m map of climate cells → pickBiome → planRegion, soft borders, a road and a town square kept clear
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS, rockSets, rockSetOf, rockLook, loadKitTextures, WATER_SCENES, planWaterScene, buildWaterScene, riverStyleOf } from './kit.js';
 import { styleFor } from '../../waterkit/js/styles.js';
+import { adoptStage, createScaleFigure } from '../../shared/tool-stage.js';
 // K11: the ground cover (painted plants in near / mid / far layers); ?cover=0 = the old blade field (before / after)
 const COVER = new URLSearchParams(location.search).get('cover') !== '0';
 import { ROCKS } from './data.js';
@@ -47,7 +46,7 @@ const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -81,26 +80,11 @@ const wind = createWind({ seed: 3, ...WIND_PRESETS.breeze, angle: 0.5 });
 // ---------------------------------------------------------------- the land: rolling ground (each biome's `relief` scales it)
 const groundFn = (amp) => (x, z) => amp * (3 * Math.sin(x * 0.035 + 1.3) * Math.cos(z * 0.028 - 0.4) + 1.4 * Math.sin(x * 0.085 + z * 0.06) + 0.45 * Math.sin(x * 0.21 - z * 0.17));
 
-// ---------------------------------------------------------------- a 1.8 m person (the game's textured body), for scale
-let personSrc = null;
-const personReady = new GLTFLoader().loadAsync('../avatar-3d/fal/models/final/male.glb').then(g => {
-  const root = g.scene; root.updateMatrixWorld(true);
-  for (const side of ['l', 'r']) {   // T-pose → arms down at the sides
-    const up = root.getObjectByName('upperarm_' + side), lo = root.getObjectByName('lowerarm_' + side);
-    if (!up || !lo || !up.parent) continue;
-    root.updateMatrixWorld(true);
-    const a = up.getWorldPosition(new THREE.Vector3()), b = lo.getWorldPosition(new THREE.Vector3());
-    const delta = new THREE.Quaternion().setFromUnitVectors(b.sub(a).normalize(), new THREE.Vector3(0, -1, 0.08).normalize());
-    const wq = up.getWorldQuaternion(new THREE.Quaternion()), pq = up.parent.getWorldQuaternion(new THREE.Quaternion());
-    up.quaternion.copy(pq.invert().multiply(delta.multiply(wq)));
-  }
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root), h = box.max.y - box.min.y;
-  root.scale.setScalar(PERSON / h); root.position.y = -box.min.y * PERSON / h;
-  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-  personSrc = new THREE.Group(); personSrc.add(root);
-}).catch(e => console.warn('biomekit: person model', e.message));
-function person(x, y, z, rot = 0.4) { if (!personSrc) return null; const p = SkeletonUtils.clone(personSrc); p.position.set(x, y, z); p.rotation.y = rot; return p; }
+// ---------------------------------------------------------------- a 1.8 m person: a Tabard traveller (T3, shared/tool-stage.js)
+// the look made in the Tabard dressing room, else a Trailwarden; baked still (cheap to repeat); a capsule until it is in
+const figure = createScaleFigure({ THREE, renderer, camera, scene });
+const personReady = Promise.resolve();
+function person(x, y, z, rot = 0.4) { const p = figure.make(); p.position.set(x, y, z); p.rotation.y = rot; return p; }
 
 // ---------------------------------------------------------------- labels over the scene
 const labelsEl = $('labels');
@@ -457,6 +441,7 @@ async function rebuild() {
       try {
         if (state.mode === 'biome') await viewBiome(); else if (state.mode === 'gallery') await viewGallery(); else if (state.mode === 'rocks') await viewRocks(); else await viewRegion();
       } catch (e) { console.error(e); $('loading').textContent = 'Something went wrong building this view.'; }
+      toolStage.homeHere();   // Reset view returns to the view's own camera
     } while (again);
     building = null;
     $('loading').classList.add('gone'); setTimeout(() => { if (!building) $('loading').style.display = 'none'; }, 450);
@@ -560,6 +545,8 @@ new ResizeObserver(resize).observe(stage); resize();
 const clock = new THREE.Clock();
 const hud = $('hud');
 let hudT = 0;
+// T3: the shared stage — sky dome from the biome's sky + fog, soft environment light, Reset view, stats pill, Quality
+const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: hud.parentElement, stats: hud });
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
   wind.update(dt); controls.update();

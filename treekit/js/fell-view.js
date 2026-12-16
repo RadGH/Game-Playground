@@ -12,6 +12,7 @@ import { treeMaterials } from './materials.js';
 import { createTreeEdits, treeId } from './edits.js';
 import { createFelling, treeHp, breakEnergy, trunkDiameter, woodHardness, leafColours, isShrubby } from './fell.js';
 import { createFallFx } from './fall-fx.js';
+import { footprints } from '../../shared/tool-stage.js';
 
 /** A tree's height at each size, the way Realm Kit plants them (grown 1.6× the species' own size, 5–32 m). */
 export const FELL_SIZES = { sapling: 0.3, young: 0.6, grown: 1, ancient: 1.35 };
@@ -73,7 +74,9 @@ export function createFellView({ THREE, scene, camera, controls, wind, person, f
           } });
       },
     });
-    const p = person(1.4, 1.2, Math.PI + 0.9);
+    // clear of the trunk and its roots (an ancient or buttressed tree reaches well past 1.4 m)
+    const foot = Math.max(1.2, footprints(THREE, tree, [[0, 0]], { maxY: 2 })[0] + 0.6);
+    const p = person(foot * 0.76, foot * 0.65, Math.PI + 0.9);
     if (p) { p.name = 'person'; group.add(p); }
     cur.person = p;
     scene.add(group);

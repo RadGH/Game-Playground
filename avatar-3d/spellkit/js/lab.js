@@ -7,6 +7,7 @@ import { createSpellKit } from './spellkit.js';
 import { ELEMENT_PALETTE, elementName } from '../../js/spellfx.js';
 import { fmt } from '../../../shared/format.js';
 import { currentHeader } from '../../../shared/tool-header.js';
+import { adoptStage } from '../../../shared/tool-stage.js';
 
 const Q = new URLSearchParams(location.search);
 const BARE = Q.has('bare');
@@ -41,6 +42,9 @@ const camBase = new THREE.Vector3();
 
 scene.add(new THREE.HemisphereLight(0x8090c0, 0x30281c, 1.1));
 const sun = new THREE.DirectionalLight(0xffd8b0, 1.4); sun.position.set(-8, 12, -4); scene.add(sun);
+// T3: the shared stage — a night-blue sky dome fading to the haze, a little environment light, Reset view, the readout
+// in a small pill, Picture quality and Full screen in ☰ (no shadows here: the stage leaves them off)
+const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: stage.parentElement, stats: $('hud'), env: 0.25, shadows: false });
 
 function terrain() {
   const g = new THREE.PlaneGeometry(44, 44, 160, 160); g.rotateX(-Math.PI / 2);

@@ -33,6 +33,7 @@ import { createShipView } from './shipview.js';
 import { createSea } from './sea.js';
 import { createLandmarkDraw } from './landmarkdraw.js';
 import { nameLandmarks } from './landmarks.js';
+import { stageMenu } from '../../shared/tool-stage.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -213,6 +214,8 @@ function showSky() {
   $('cover-read').textContent = `${Math.round(cover * 100)}%`;
 }
 showSky();
+// T3: the same choice in the header's ☰ (shared/tool-stage.js stageMenu) + Full screen
+stageMenu({ quality: { value: () => tierId, pick: id => document.querySelector(`#quality button[data-q="${id}"]`)?.click(), note: 'Sharper and further, or faster. The planet is made again.' } });
 for (const b of document.querySelectorAll('#quality button')) {
   b.setAttribute('role', 'radio');
   b.setAttribute('aria-checked', String(b.dataset.q === tierId));

@@ -15,6 +15,7 @@ import { tradesTab } from './page-trades.js';
 import { settleTab } from './page-settle.js';
 import { frontierTab } from './page-frontier.js';
 import { bridgesTab } from './page-bridges.js';
+import { adoptStage } from '../../shared/tool-stage.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -76,12 +77,18 @@ const sun = new THREE.DirectionalLight('#fff1d6', 2.1);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
 const content = new THREE.Group(); scene.add(content);
+// T3: the shared stage — a sky dome fading to the haze at the horizon, soft environment light, Reset view, the stats in a
+// small pill, Picture quality and Full screen in ☰
+// (tone: false — the painted atlas was tuned without tone mapping, as before)
+const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: $('hud').parentElement, stats: $('hud'), tone: false });
 
 function grassTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
   x.fillStyle = '#7d9a52'; x.fillRect(0, 0, 256, 256);
   const r = rng(7);
-  for (let i = 0; i < 1400; i++) { x.fillStyle = `hsl(${78 + r() * 26}, ${32 + r() * 20}%, ${30 + r() * 22}%)`; x.fillRect(r() * 256, r() * 256, 2 + r() * 5, 2 + r() * 5); }
+  // T3: softer grass (it read as noisy pixels): gentle patches, then fine blades, in a narrow band of greens
+  for (let i = 0; i < 260; i++) { x.fillStyle = `hsla(${80 + r() * 18}, ${30 + r() * 12}%, ${27 + r() * 12}%, 0.4)`; x.beginPath(); x.arc(r() * 256, r() * 256, 8 + r() * 22, 0, Math.PI * 2); x.fill(); }
+  for (let i = 0; i < 2600; i++) { x.fillStyle = `hsla(${76 + r() * 24}, ${32 + r() * 14}%, ${25 + r() * 15}%, 0.6)`; x.fillRect(r() * 256, r() * 256, 1, 2 + r() * 3); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
@@ -142,6 +149,7 @@ function frame(radius, centre = new THREE.Vector3(), keep = false) {
   controls.target.copy(centre);
   camera.position.set(centre.x - radius * 0.9, centre.y + radius * 0.65, centre.z - radius * 1.25);
   controls.update();
+  toolStage.homeHere();   // Reset view returns here
 }
 
 /** The house the knobs describe (or a landmark, or a game house snapshot). */

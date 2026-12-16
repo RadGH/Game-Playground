@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-stage",
+   "date": "2026-12-15",
+   "title": "Quality and full screen in the menu",
+   "items": [
+    "Picture quality in the ☰ menu: Low, Medium or High sharpness; remembered on this device.",
+    "Full screen in the ☰ menu."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

@@ -6,7 +6,7 @@ export function createScene(container, { background = 0x1e2128, ground = true, p
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer });
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = shadows; renderer.shadowMap.type = THREE.PCFShadowMap;
   container.append(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(background);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100); camera.position.set(0, 1.4, 4.2);

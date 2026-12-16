@@ -191,6 +191,7 @@ All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser
 
 ## History
 
+- **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); a Tabard traveller stands beside the 1.8 m post.
 - 2026-12-12 (H7, Farhaul helper) — the `motorbike` (fork / fork_lower / swingarm movers), three near-future frontier
   shells, module marks (`setMarks`, `suspendModel`, `markNames`), the marks paint sheet, `slab()`, the atlas 2048 tall,
   four swatches; Codex-painted; the review page's Module marks card (`?marks=`); 22 models.

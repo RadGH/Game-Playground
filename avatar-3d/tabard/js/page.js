@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createScene } from '../../js/scene.js';
+import { adoptStage } from '../../../shared/tool-stage.js';
 import { createTabard, loadTabardData, CLIPS, CLIP_NAMES, TEXTURE_SHARING, sharedTextureStats, MATERIALS, ARMOUR_SLOTS, setMaterials, faceCoverOf } from './tabard.js';
 import { FACE_OPTIONS, defaultLook, marksOf, withMark } from './face.js';
 import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY, displayOf } from './preset.js';
@@ -37,8 +38,11 @@ T.view = view;   // tests/qa-shots.mjs drives the camera
 view.renderer.toneMapping = THREE.NoToneMapping;
 // painted textures carry their own shading: a soft, even fill so they read as painted, with a gentle key light
 view.scene.add(new THREE.AmbientLight(0xfff4e6, 1.1));
-const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshLambertMaterial({ color: 0x2b3039 }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; view.scene.add(floor);
+// T3: the shared stage, studio look — no tone mapping (painted textures carry their own shading), a soft-edged floor
+// that fades into the backdrop instead of a hard-edged disc, a gentle backdrop gradient, a little environment light,
+// Reset view, a stats pill, Picture quality and Full screen in ☰
+const toolStage = adoptStage({ THREE, renderer: view.renderer, scene: view.scene, camera: view.camera, controls: view.controls, el: $('#stage'), tone: false, env: 0.2, ground: { radius: 7, color: '#2d323c' }, pillAt: 'left' });
+T.stage = toolStage;
 const BODY_NAMES = { male: 'Man', female: 'Woman' };
 // Motion picker (animation round 2026-12-03): every clip, grouped by kind; 'Fits what you hold' first. Library names
 // (js/tabard.js CLIP_NAMES) and the extras (js/anims-catalog.js EXTRA) side by side; one-shots repeat after a short pause.

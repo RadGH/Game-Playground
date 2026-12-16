@@ -404,4 +404,5 @@ Browser test: every area/emitter spell ends cleanly, 0 shader programs compiled,
 - `kit.clear()` hands pooled ground items back; an indicator handle kept by the page must go dead too, or its next
   `set()` repaints an item a decal now owns.
 
+- **Tools overhaul T3 (2026-12-15)** — the Spell Lab stage on `shared/tool-stage.js`: a night-blue sky dome to the haze, a little environment light, Reset view, the readout in a pill, Picture quality + Full screen in ☰.
 - **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share (`?spell=`), Picture, What's new (`data/changelog.json`, shared with the Recipe Range), Report a bug (slug `tools`), controller menus; A casts unless the menu highlight is on a control (then it presses it).

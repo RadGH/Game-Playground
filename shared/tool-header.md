@@ -81,6 +81,10 @@ the page's code runs and before any 3D loads. A page script that loads later add
 `addTools`, `setHelp`, `openHelp`, `openMenu`, `close`, `el`, and (T2) `setState`, `padBusy`, `toast`, `share`, `picture`,
 `openReport`, `pad` (UI Kit's pad navigation, once a controller is used), `news`.
 
+T3 (2026-12-15): `addAction({ id, label, icon, run })` adds a header button that folds into a ☰ row on a phone and over a
+full-screen view (tool-stage's Reset view), and a menu row may be a choice row: `{ seg: true, label, options: [[id, text]],
+value: () => id, pick: id => …, note }` (tool-stage's Picture quality). A row's `badge` may be a function (Full screen: On).
+
 Layout hooks: bar pages size their main area with `height: calc(100vh - var(--th-height))`; overlay pages place
 whatever sits under the pills with `top: calc(var(--th-bottom) + 8px)`. Both are kept up to date by the module.
 

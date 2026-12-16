@@ -28,7 +28,7 @@ import { createFallingLeaves, makeLeafPiles, treeSource } from './effects.js';
 import { createWeather, wetGroundMaterial } from './weather-fx.js';
 import { weatherNumbers, createLightning, WEATHER_KINDS, QUALITY_NAMES } from './weather.js';
 import { createFellView, heightOf } from './fell-view.js';
-import { adoptStage, createScaleFigure } from '../../shared/tool-stage.js';
+import { adoptStage, createScaleFigure, footprints } from '../../shared/tool-stage.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
 const $ = id => document.getElementById(id);
@@ -222,7 +222,9 @@ async function buildOne() {
   }
   const reach = Math.max(2, t.radius * k);
   const trunkR = (kindsOf(state.id).find(([kk]) => kk === state.kind)?.[1].trunk) || sp.trunk.radius * k;
-  const pz = person(trunkR + 1.4, 1.2, -0.9); if (pz) group.add(pz);   // right beside the trunk: the scale reads at a glance
+  // right beside the trunk (the scale reads at a glance), clear of its roots / buttresses: their reach below head height
+  const foot = Math.max(trunkR, footprints(THREE, group, [[0, 0]], { maxY: 2 })[0]);
+  const pz = person((foot + 0.6) * 0.8, (foot + 0.6) * 0.6, -0.9); if (pz) group.add(pz);
   const tris = Object.values(t.tris).reduce((a, b) => a + b, 0);
   view = { group, meshes, t, k, h, tris, dispose() { for (const g of [t.bark, t.foliage, t.tufts]) g?.dispose(); }, labels: [] };
   scene.add(group);
@@ -252,9 +254,11 @@ async function buildGallery() {
   const f = await plantTrees(list, { lod: state.gLod, cheap: state.gLod === 2, wind, looks: 1 });
   const group = f.group;
   const labels = [];
-  for (const r of list) {
-    const tr = (r.kind && GAME().trees[r.kind]?.trunk) || 0.3;
-    const pz = person(r.x + tr + 1.3, 1.5, -0.3); if (pz) group.add(pz);
+  // each person clear of its tree's trunk, roots and low leaves (their reach below head height, measured)
+  const reach = footprints(THREE, group, list.map(r => [r.x, 0]), { maxY: 2 });
+  for (const [i, r] of list.entries()) {
+    const tr = Math.max((r.kind && GAME().trees[r.kind]?.trunk) || 0.3, Math.min(reach[i], Math.max(3, r.crown) + 2));
+    const pz = person(r.x + (tr + 0.6) * 0.85, (tr + 0.6) * 0.53, -0.3); if (pz) group.add(pz);
     // labels in two staggered rows so neighbours never sit on each other
     labels.push(label(SPECIES[r.id].label, `${r.kind ? r.kind + ' · ' : ''}${m1(r.h)} m · ${fmt(r.h / PERSON, { decimals: 0 })}× a person`, new THREE.Vector3(r.x, -0.2, (list.indexOf(r) % 2 ? 22 : 8))));
   }

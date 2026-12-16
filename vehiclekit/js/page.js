@@ -6,7 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildModel, setLook, animateModel, modelStats, setMarks, markNames, CATALOG, PAINTS, ids } from './kit.js';
 import { modelSpec } from './spec.js';
 import { Post, applyStyle, pixelStyle } from '../../biome-styles/js/shared-style/index.js';
-import { adoptStage, createScaleFigure } from '../../shared/tool-stage.js';
+import { adoptStage, createScaleFigure, footprints } from '../../shared/tool-stage.js';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -72,7 +72,8 @@ const post = heightPost(); scene.add(post);
 // a 1.8 m Tabard traveller beside the post (a capsule until it is in)
 const figure = createScaleFigure({ THREE, renderer, camera: cam, scene });
 const traveller = figure.make(); traveller.name = 'traveller'; scene.add(traveller);
-function placeTraveller() { traveller.position.set(post.position.x + 0.55, 0, post.position.z + 0.15); traveller.rotation.y = 0.5; }
+// beside the post, on the side away from the vehicles (one vehicle: right of the post; line-up: left of it)
+function placeTraveller() { const away = state.mode === 'lineup' ? -1 : 1; traveller.position.set(post.position.x + away * 0.6, 0, post.position.z + 0.1); traveller.rotation.y = 0.5; }
 
 const shown = new THREE.Group(); shown.name = 'shown'; scene.add(shown);
 const markers = new THREE.Group(); markers.name = 'sockets'; scene.add(markers);
@@ -110,7 +111,9 @@ function rebuild() {
       z -= depth > 4 ? 4.6 : 3.6;
     }
     shown.position.z = -z / 2 - 1.8;
-    post.position.set(models[0].model.position.x - 1.2, 0.9, shown.position.z);
+    // the post and the traveller left of the whole line-up (rows are centred, so a long row starts further left)
+    const box = new THREE.Box3().setFromObject(shown);
+    post.position.set(box.min.x - 1.0, 0.9, (box.min.z + box.max.z) / 2);
   } else {
     shown.position.set(0, 0, 0);
     if (kind === 'implement') {
@@ -128,8 +131,10 @@ function rebuild() {
       void tow;
     } else { const m = place(id, [0, 0, 0], look); setMarks(m, state.marks.includes('all') ? markNames(id) : state.marks); }
     const all = new THREE.Box3().setFromObject(shown);
-    post.position.set(all.max.x + 0.9, 0.9, (all.min.z + all.max.z) / 2);
-    shown.position.z = -(all.min.z + all.max.z) / 2; post.position.z += shown.position.z;
+    shown.position.z = -(all.min.z + all.max.z) / 2;
+    // the post and the traveller clear of everything the turntable sweeps: the reach round the turning point + a margin
+    const reach = footprints(THREE, shown, [[0, shown.position.z]], { minY: -1, maxY: 50 })[0];
+    post.position.set(reach + 0.45, 0.9, shown.position.z);
   }
   if (state.sockets) drawSockets();
   if (state.pixel) applyStyle(scene, pixelStyle.patch(PIX)); else applyStyle(scene, null);

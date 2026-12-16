@@ -409,6 +409,38 @@ export function createScaleFigure({ THREE, renderer = null, camera = null, scene
 }
 
 /**
+ * How far each subject reaches from its middle along the ground: for every point [x, z] in centers, the largest
+ * horizontal distance of any vertex (meshes and instanced meshes under root) between minY and maxY that lies nearest
+ * that point. Used to stand the scale traveller CLEAR of a vehicle, a buttressed trunk or a root flare (and of a vehicle
+ * turning on its turntable: the reach is measured round the turning point). Centers in a row are matched by x.
+ */
+export function footprints(THREE, root, centers, { minY = 0.05, maxY = 2.2 } = {}) {
+  root.updateMatrixWorld(true);
+  const out = centers.map(() => 0), v = new THREE.Vector3(), im = new THREE.Matrix4(), w = new THREE.Matrix4();
+  const order = centers.map((c, i) => i).sort((a, b) => centers[a][0] - centers[b][0]);
+  const nearest = (x, z) => {
+    if (centers.length < 6) { let best = 0, bd = Infinity; centers.forEach((c, i) => { const d = (c[0] - x) ** 2 + (c[1] - z) ** 2; if (d < bd) { bd = d; best = i; } }); return best; }
+    let lo = 0, hi = order.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (centers[order[mid]][0] < x) lo = mid; else hi = mid; }
+    return Math.abs(centers[order[lo]][0] - x) <= Math.abs(centers[order[hi]][0] - x) ? order[lo] : order[hi];
+  };
+  root.traverse(o => {
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position || o.name === 'scale figures' || o.parent?.name === 'scale figure') return;
+    const p = o.geometry.attributes.position, n = o.isInstancedMesh ? o.count : 1;
+    for (let i = 0; i < n; i++) {
+      if (o.isInstancedMesh) { o.getMatrixAt(i, im); w.multiplyMatrices(o.matrixWorld, im); } else w.copy(o.matrixWorld);
+      for (let j = 0; j < p.count; j++) {
+        v.fromBufferAttribute(p, j).applyMatrix4(w);
+        if (v.y < minY || v.y > maxY) continue;
+        const k = nearest(v.x, v.z), d = Math.hypot(v.x - centers[k][0], v.z - centers[k][1]);
+        if (d > out[k]) out[k] = d;
+      }
+    }
+  });
+  return out;
+}
+
+/**
  * Fewer draws: every part that shares one material becomes one mesh (a traveller is ~25 parts but far fewer
  * materials). Parts keep position / normal / uv; a part with a list of materials stays on its own.
  */

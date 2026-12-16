@@ -63,4 +63,16 @@ export const SHOTS = [
     await p.keyboard.up('KeyW');
   }],
   ['drive-sled-chase', 'drivekit/?v=sled', async (p, dev, errors) => { await ready(p); await p.keyboard.down('KeyW'); await p.keyboard.down('KeyA'); await wait(4000); await p.keyboard.up('KeyA'); await wait(1500); await p.keyboard.up('KeyW'); }],
+  ['drive-snow-overview', 'drivekit/?v=sled', async (p, dev, errors) => {
+    await ready(p); await wait(1000);
+    await p.evaluate(() => { const D = window.drivekit, T = D.track; D.session.cam.update = () => {}; const cx = T.at[0] - 107, cz = T.at[1] - 107; D.camera.position.set(cx + 58, T.heightAt(cx, cz) + 22, cz + 46); D.camera.lookAt(cx - 4, T.heightAt(cx, cz) + 1, cz - 6); });
+    await wait(800);
+  }],
+  ['drive-sled-tracks', 'drivekit/?v=sled', async (p, dev, errors) => {
+    await ready(p); await wait(1000);
+    await p.keyboard.down('KeyW'); await wait(2500); await p.keyboard.down('KeyD'); await wait(1800); await p.keyboard.up('KeyD'); await wait(1500); await p.keyboard.up('KeyW'); await wait(1500);
+    const n = await p.evaluate(() => window.drivekit.snowField.stats.tracks());
+    check(errors, n > 10, 'runner tracks laid (' + n + ')');
+    await aim(p, 'sled', [1.5, 5.5, -9], [0, 0, 4]); await wait(400);
+  }],
 ];

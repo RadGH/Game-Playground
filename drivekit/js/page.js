@@ -24,6 +24,7 @@ import { makeForest, createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { createHouseKit } from '../../housekit/js/housekit.js';
 import { describeBridge } from '../../housekit/js/describe.js';
 import { buildWaterScene } from '../../biomekit/js/water-draw.js';
+import { createSnowField } from './snow.js';
 
 stopPageZoom();                         // no iPhone page zoom (pinch / double tap) in play
 const $ = s => document.querySelector(s);
@@ -87,7 +88,7 @@ if (DRESS) {
   const byField = t => { const sx = Math.max(0, Math.abs(t.x - (T.at[0] - 107)) - 45), sz = Math.max(0, Math.abs(t.z - (T.at[1] - 107)) - 41); return Math.hypot(sx, sz) < 26; };
   const forest = await makeForest(D.trees.filter(t => !byField(t)), { quality: q3, wind, shadows });
   scene.add(forest.group);
-  const windW = createWind({ seed: 4, ...WIND_PRESETS.breeze, angle: 0.6 }); windW.setSnow?.(0.75, { now: true });
+  const windW = createWind({ seed: 4, ...WIND_PRESETS.breeze, angle: 0.6 }); windW.setSnow?.(1, { now: true });
   const winter = await makeForest(D.trees.filter(byField), { quality: q3, wind: windW, shadows, season: 'winter' });
   scene.add(winter.group);
   // fences and buildings (House Kit), their collision boxes handed to the physics
@@ -118,6 +119,8 @@ if (DRESS) {
   ground.position.set(C, 0, C); ground.receiveShadow = true; scene.add(ground);
 }
 // F4: the lake — the Water Kit's water and the Biome Kit's shore (sand, reeds, stones) drawn in the track's own frame
+// F4 polish: the snow field as snow — drifts, blue shade, glitter, a melting edge, runner tracks, snow-capped rocks and logs
+const snowField = createSnowField({ THREE, T, quality: coarse ? 'low' : 'medium', shadows }); scene.add(snowField.group);
 const lakeView = await buildWaterScene(T.lake.scene, { quality: coarse ? 'low' : 'medium', seed: 3 });
 lakeView.group.position.set(T.at[0], 0, T.at[1]); scene.add(lakeView.group);
 {
@@ -137,6 +140,7 @@ lakeView.group.position.set(T.at[0], 0, T.at[1]); scene.add(lakeView.group);
 // H6: the track's surfaces (grip per wheel) and its roads (Recover)
 const drive = await createDrive({ ground: T, surface: T.surfaceAt, roads: T.roads, ...(D ? { trees: nearTrees(D), statics: nearBoxes(dressBoxes) } : {}) });
 for (const s of T.statics) drive.addStatic(s.kind, s);
+for (const s of snowField.solids) drive.addStatic(s.kind, s);
 // F4: the jetty's deck is solid (boats bump it; the walker stands on it through T.deckAt)
 { const J = T.lake.jetty, mx = (J.a[0] + J.b[0]) / 2, mz = (J.a[1] + J.b[1]) / 2, yaw = Math.atan2(J.b[0] - J.a[0], J.b[1] - J.a[1]);
   drive.addStatic('box', { at: [mx, J.y - 0.15, mz], half: [J.width / 2, 0.15, Math.hypot(J.b[0] - J.a[0], J.b[1] - J.a[1]) / 2], quat: [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)], friction: 0.6 }); }
@@ -296,6 +300,7 @@ function frame(t) {
   }
   S.update(dt, { look: S.seated ? inp.look : [0, 0], zoom: S.seated ? inp.zoom : 0 });
   lakeView.update(t / 1000, { wind: 0.3, sky: scene.fog.color });
+  snowField.update(dt, sled);
   if (frames % 15 === 0) fleet.tick();
   // the sun's shadow follows whoever is being watched
   const f = S.seated ? S.seated.pose.pos : [ctl.walker.x, ctl.walker.y, ctl.walker.z];
@@ -308,4 +313,4 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 document.body.dataset.ready = '1';
-window.drivekit = { openMenu, lagReport, reporter, windows, THREE, drive, session: S, track: T, jeep, rover, bicycle, motorbike, boxtruck, sedan, wagon, mailvan, rowboat, canoe, raft, sled, lakeView, fleet: FLEET, fleetPanel: fleet, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };
+window.drivekit = { snowField, openMenu, lagReport, reporter, windows, THREE, drive, session: S, track: T, jeep, rover, bicycle, motorbike, boxtruck, sedan, wagon, mailvan, rowboat, canoe, raft, sled, lakeView, fleet: FLEET, fleetPanel: fleet, ctl, camera, renderer, scene, lag, frameMs, pick, goTo, get hero() { return hero; }, loadMs: performance.now() - T0 };

@@ -468,6 +468,7 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 | `js/session.js`, `js/realm-drive.js` | Page glue (both pages); the Realm Kit adapter |
 | `js/track.js`, `js/page.js`, `index.html`, `css/drivekit.css` | The test track and the review page |
 | `data/vehicles.json` | The presets (Jolt settings per vehicle), variants, seat roles |
+| `js/snow.js` | F4 polish: the snow field's look (surface, edge, tracks, capped rocks / logs) |
 | `js/craft.js`, `data/craft.json` | F4: boats and the sled on a Jolt body: buoyancy, drag, strokes, beaching; runners on snow |
 
 ## Licences
@@ -492,6 +493,7 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 
 ## History
 
+- **2026-12-16 (F4 polish, lead review: "a flat grey slab with a hard edge")** — `js/snow.js`: the snow field drawn as snow over the unchanged physics ground — soft drifts (to ~0.12 m), wind ripples and bumps as a bend in the normal, blue in shade and hollows, glitter (not on Low), a patchy melting edge (noise against `T.snowAt`, which is now noisy too: the grip follows the visible edge), damp grass under the fringe; runner tracks laid as the sled moves on snow; snow-capped rocks (solid) and fallen logs (a snow-on-upward-faces material); the pines round the field under a full snow wind; the flat Biome Kit drift discs removed; the sled starts 16 m into the field. Phone cost unchanged (17.2 ms median, emulated).
 - **2026-12-16 (tools overhaul F3, phone frame check — emulated: phone-sized view, Chrome CPU 4× slower, desktop GPU)** — a phone plants 60 % of the dressing's trees and rocks; the lake's shore test is skipped far from the lake (the ground patches ask it thousands of times); a resting boat or sled sleeps (its forces no longer wake it). Median frame 19.9 → 17.4 ms on the pad, 21.6 → 18.3 ms rowing.
 - **2026-12-16 (tools overhaul F1 + F4)** — F1: the header title keeps its whole name beside the vehicle tabs (shared header: an overlay page's title never shrinks), the old key-hint line is gone (Help has every key), the Go to picker capped at 210 px. F4: water and snow — `js/craft.js` + `data/craft.json` (rowboat, canoe, raft, sled), the lake / jetty / snow field (`js/track.js`, `js/dress.js`), craft in `drive.js` (spawn on the water, rider weight, recover / safe spots / getting out for boats, a jetty deck), rider IK (`riders.js`), oars / paddles / kick / hull water cover (`view.js`), x
 

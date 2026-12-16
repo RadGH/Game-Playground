@@ -71,7 +71,9 @@ export function groundPaint(T, x, z) {
   if (pad <= 0.6) mix('gravel', null, 0, '#c4bdab', Math.min(1, (0.6 - pad) / 1.2));
   // F4: the lake's bed (sand in the shallows, mud deeper; the Biome Kit shore ribbon lies over its edge) and the snow field
   if (T.lakeDist) { const ld = T.lakeDist(x, z); if (ld > -6) { const k = Math.min(1, (ld + 6) / 6); mix('sand', 'mud', Math.min(0.7, Math.max(0, ld) * 0.06), ld > 0 ? '#9c8b66' : '#c9b68c', k); } }
-  if (T.snowAt) { const k = T.snowAt(x, z); if (k > 0) mix('snow', null, 0, '#eef1f4', k); }
+  // (the snow itself is js/snow.js's own surface over this: here the ground under it — damp, darker grass at the melting
+  // fringe, snow-white under the field so no green shows through a gap)
+  if (T.snowAt) { const k = T.snowAt(x, z); if (k > 0) { mix('mud', 'grass', 0.6, '#6f7f5e', Math.min(1, k * 2.2) * 0.55); if (k > 0.6) mix('snow', null, 0, '#e9eef3', (k - 0.6) / 0.4); } }
   return { weights: w, color: col };
 }
 
@@ -169,7 +171,8 @@ export function planDressing(T, { seed = 5, density = 1 } = {}) {
     const P = PROPS.kinds[kind], look = Math.floor(r() * LOOKS), size = 0.8 + r() * 0.5, F = propFootprint(kind, look, size), st = seat(groundAt, x, z, F.reach * 0.9, P.align);
     small.push({ kind, x, y: st.y, z, rot: r() * TAU, size, scale: F.scale, look, normal: st.normal, tone: P.tone, b: 'hills', solid: false });
   }
-  small.push(...drifts);
+  // (the Biome Kit drifts read as flat grey discs beside js/snow.js's own snow surface: only the ice chunks stay)
+  small.push(...drifts.filter(d => d.kind === 'ice_chunk'));
   const counts = { trees: trees.length, rocks: rocks.length, fences: fences.length, buildings: buildings.length, small: small.length, drifts: drifts.length };
   return { trees, rocks, small, fences, buildings, counts };
 }

@@ -30,6 +30,12 @@ const GRADE_X0 = 60, GRADE_X1 = 160, GRADE_Z0 = 20, GRADE_Z1 = 32, GRADE = 0.14;
 const D2R = Math.PI / 180;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+/** Smooth value noise in -1..1 (pure: the same everywhere). */
+export function vnoise(x, z) {
+  const h = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return (n - Math.floor(n)) * 2 - 1; };
+  const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
+}
 const sideOf = (pts, x, z) => {
   let best = { d: Infinity, i: 0 };
   for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), d = Math.hypot(x - ax - dx * t, z - az - dz * t); if (d < best.d) best = { d, i }; }
@@ -115,7 +121,14 @@ export function createTrack({ at = [0, 0], base = 0 } = {}) {
       shore: { path: shorePath, closed: true, waterSide: sideOf(shorePath, L.x, L.z), inner: L.r, outer: (bankStyle.bank.width ?? 3) + 1.2, look: bankStyle },
       bank: { style: bankStyle, path: innerPath, width: half * 2, sides: [-sideOf(innerPath, L.x, L.z)], waterAt: () => level } },
   };
-  const snowK = (x, z) => { const d = Math.max(SNOW.x0 - x, x - SNOW.x1, SNOW.z0 - z, z - SNOW.z1); return d >= 0 ? 0 : Math.min(1, -d / SNOW.fade); };
+  // the snow's cover 0..1: full inside, a patchy melting fringe ~14 m wide round it (two scales of noise move the edge in
+  // and out, so it is never a straight line); the look (js/snow.js) and the surface (sled grip) read the same number
+  const snowK = (x, z) => {
+    const d = Math.max(SNOW.x0 - x, x - SNOW.x1, SNOW.z0 - z, z - SNOW.z1);       // < 0 inside the rectangle
+    if (d > 16) return 0;
+    const e = -d + 6 * vnoise(x * 0.06, z * 0.06) + 2.5 * vnoise(x * 0.22 + 7, z * 0.22 - 3) - 1;
+    return Math.max(0, Math.min(1, (e + 4) / 10));
+  };
   const spot = (x, z, yaw, about) => ({ at: [ox + x, oz + z], yaw, about });
   return {
     at, statics,
@@ -137,7 +150,7 @@ export function createTrack({ at = [0, 0], base = 0 } = {}) {
       surfaces: spot(LANE_X0 - 6, LANE_Z0 + LANE_W * 2.5, Math.PI / 2, 'Surfaces: paved, gravel, dirt, grass, mud'),
       grade14: spot(GRADE_X0 - 18, (GRADE_Z0 + GRADE_Z1) / 2, Math.PI / 2, 'Gravel grade: 14 %'),
       jetty: { at: [jetty.a[0] - jx * 2.2, jetty.a[1] - jz * 2.2], yaw: Math.atan2(jx, jz), about: 'The lake: boats at the jetty' },
-      snow: spot(SNOW.x1 - 8, (SNOW.z0 + SNOW.z1) / 2, -Math.PI / 2, 'The snow field: the sled'),
+      snow: spot(SNOW.x1 - 16, (SNOW.z0 + SNOW.z1) / 2, -Math.PI / 2, 'The snow field: the sled'),
     },
     roads: {
       nearest(x, z, within = 400) {

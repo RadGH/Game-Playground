@@ -1,0 +1,33 @@
+{
+ "tag": "after-snow",
+ "rate": 4,
+ "note": "EMULATED phone: 390x844, DPR 2, CPU throttled 4x via CDP; desktop GPU (RTX 3080 Ti) — not a real phone",
+ "pages": {
+  "drivekit": {
+   "median": 17.2,
+   "p90": 20.5,
+   "frames": 282,
+   "pr": 2,
+   "canvas": [
+    585,
+    1266
+   ],
+   "quality": null,
+   "fps": 58,
+   "errors": []
+  },
+  "drivekit-lake": {
+   "median": 18.3,
+   "p90": 34.9,
+   "frames": 259,
+   "pr": 2,
+   "canvas": [
+    585,
+    1266
+   ],
+   "quality": null,
+   "fps": 55,
+   "errors": []
+  }
+ }
+}

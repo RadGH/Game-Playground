@@ -134,6 +134,11 @@ export function planDressing(T, { seed = 5, density = 1 } = {}) {
       if (plant(sp, cx + x0 + Math.cos(a) * d, cz + z0 + Math.sin(a) * d, h0 + r() * (h1 - h0))) made++;
     }
   }
+  // F4: snowy pines round the snow field (the page draws the ones by the snow with snow on them)
+  if (T.snowAt) for (const [x0, z0] of [[-158, -150], [-60, -150], [-165, -70], [-110, -160]]) {
+    const n = Math.round(8 * density);
+    for (let k = 0, made = 0; k < n * 5 && made < n; k++) { const a = r() * TAU, d = 3 + Math.sqrt(r()) * 16; if (plant(r() < 0.85 ? 'pine' : 'birch', cx + x0 + Math.cos(a) * d, cz + z0 + Math.sin(a) * d, 18 + r() * 8)) made++; }
+  }
   for (let k = 0; k < 160 && trees.length < 150 * density; k++) {   // lone trees over the open grass
     const a = r() * TAU, d = 40 + r() * 210;
     plant(['oak', 'beech', 'pine', 'birch'][k % 4], cx + Math.cos(a) * d, cz + Math.sin(a) * d, 18 + r() * 7);

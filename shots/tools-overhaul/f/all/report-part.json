@@ -1,0 +1,516 @@
+{
+ "dungeonkit": {
+  "desktop": {
+   "ms": 13760,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 61
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "pad": {
+     "focus": "Whole floor",
+     "menu": true,
+     "menuFocus": true,
+     "closed": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/dungeonkit/?site=sunken-keep&seed=42",
+     "url": "http://localhost:8401/dungeonkit/?site=sunken-keep&seed=42"
+    },
+    "picture": {
+     "name": "dungeonkit-2026-12-16.png",
+     "bytes": 1070122
+    },
+    "news": {
+     "entries": 8,
+     "fresh": 8
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "dungeonkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10348,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 53
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": null,
+   "nTabs": 0,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "drivekit": {
+  "desktop": {
+   "ms": 12595,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 56
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 15,
+    "y": 15,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 12,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/drivekit/?v=jeep&at=start",
+     "url": "http://localhost:8401/drivekit/?v=jeep&at=start"
+    },
+    "picture": {
+     "name": "drivekit-jeep-2026-12-16.png",
+     "bytes": 2317094
+    },
+    "news": {
+     "entries": 10,
+     "fresh": 10
+    }
+   }
+  },
+  "phone": {
+   "ms": 10461,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "overlay",
+    "h": 114
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 13,
+    "y": 13,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 12,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Full screen",
+     ":Report a bug / suggestion",
+     ":Send a lag report",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "faunakit": {
+  "desktop": {
+   "ms": 13937,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/faunakit/?view=birds&mode=lineup",
+     "url": "http://localhost:8401/faunakit/?view=birds&mode=lineup"
+    },
+    "picture": {
+     "name": "faunakit-birds-2026-12-16.png",
+     "bytes": 799972
+    },
+    "news": {
+     "entries": 10,
+     "fresh": 10
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "faunakit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10399,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 9,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "crowdkit": {
+  "desktop": {
+   "ms": 13561,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/crowdkit/?demo=herd",
+     "url": "http://localhost:8401/crowdkit/?demo=herd"
+    },
+    "picture": {
+     "name": "crowdkit-in-3d-2026-12-16.png",
+     "bytes": 1293235
+    },
+    "news": {
+     "entries": 7,
+     "fresh": 7
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "crowdkit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10334,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ },
+ "schedulekit": {
+  "desktop": {
+   "ms": 15013,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 105
+   },
+   "back": {
+    "w": 81,
+    "h": 44,
+    "x": 12,
+    "y": 8,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "reset": 0,
+   "actions": {
+    "folded": false,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true,
+    "buttons": {
+     "share": true,
+     "picture": true,
+     "news": true
+    },
+    "share": {
+     "toast": "Link copied — it opens this same view",
+     "clip": "http://localhost:8401/schedulekit/?place=farming-village&seed=3&n=100&hour=8.32&speed=10&wx=clear&season=spring",
+     "url": "http://localhost:8401/schedulekit/?place=farming-village&seed=3&n=100&hour=8.32&speed=10&wx=clear&season=spring"
+    },
+    "picture": {
+     "name": "schedulekit-town-in-3d-2026-12-16.png",
+     "bytes": 1932357
+    },
+    "news": {
+     "entries": 6,
+     "fresh": 6
+    },
+    "report": {
+     "state": "sent",
+     "slug": "tools",
+     "tool": "schedulekit",
+     "shot": true
+    }
+   }
+  },
+  "phone": {
+   "ms": 10429,
+   "problems": [],
+   "errors": [],
+   "early": {
+    "onTop": true
+   },
+   "sideways": false,
+   "header": {
+    "mode": "bar",
+    "h": 97
+   },
+   "back": {
+    "w": 44,
+    "h": 44,
+    "x": 8,
+    "y": 4,
+    "href": "https://games.radgh.com/tools/",
+    "visible": true,
+    "text": "Tools"
+   },
+   "tabsOneRow": true,
+   "nTabs": 2,
+   "titles": 0,
+   "actions": {
+    "folded": true,
+    "help": true,
+    "menu": [
+     ":Report a bug",
+     ":Full screen",
+     "th-act-row:Reset view",
+     "th-share-row:Copy a link to this view",
+     "th-shot-row:Save a picture",
+     "th-news-row:What's newNew",
+     ":Help and controls",
+     "th-home:Back to tools"
+    ],
+    "newsDot": true
+   }
+  }
+ }
+}

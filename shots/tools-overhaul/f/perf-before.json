@@ -1,0 +1,267 @@
+{
+ "tag": "before",
+ "rate": 4,
+ "note": "EMULATED phone: 390x844, DPR 2, CPU throttled 4x via CDP; desktop GPU (RTX 3080 Ti) — not a real phone",
+ "pages": {
+  "tabard": {
+   "median": 3.1,
+   "p90": 3.9,
+   "frames": 1534,
+   "pr": 2,
+   "canvas": [
+    1024,
+    1024
+   ],
+   "quality": null,
+   "fps": 323,
+   "errors": []
+  },
+  "housekit": {
+   "median": 1.3,
+   "p90": 2,
+   "frames": 3600,
+   "pr": 2,
+   "canvas": [
+    585,
+    658
+   ],
+   "quality": null,
+   "fps": 769,
+   "errors": []
+  },
+  "treekit": {
+   "median": 3,
+   "p90": 4,
+   "frames": 1559,
+   "pr": 2,
+   "canvas": [
+    585,
+    658
+   ],
+   "quality": null,
+   "fps": 333,
+   "errors": []
+  },
+  "biomekit": {
+   "median": 10.5,
+   "p90": 14.3,
+   "frames": 442,
+   "pr": 2,
+   "canvas": [
+    585,
+    709
+   ],
+   "quality": null,
+   "fps": 95,
+   "errors": []
+  },
+  "biome-styles": {
+   "median": 19.7,
+   "p90": 24.9,
+   "frames": 246,
+   "pr": 2,
+   "canvas": [
+    585,
+    735
+   ],
+   "quality": null,
+   "fps": 51,
+   "errors": []
+  },
+  "waterkit": {
+   "median": 6.6,
+   "p90": 8.5,
+   "frames": 720,
+   "pr": 2,
+   "canvas": [
+    585,
+    709
+   ],
+   "quality": null,
+   "fps": 152,
+   "errors": []
+  },
+  "dungeonkit": {
+   "median": 35.9,
+   "p90": 77.4,
+   "frames": 58,
+   "pr": 2,
+   "canvas": [
+    455,
+    591
+   ],
+   "quality": null,
+   "fps": 28,
+   "errors": []
+  },
+  "planetkit": {
+   "median": 25.8,
+   "p90": 54.3,
+   "frames": 144,
+   "pr": 2,
+   "canvas": [
+    487,
+    1055
+   ],
+   "quality": null,
+   "fps": 39,
+   "errors": []
+  },
+  "realmkit": {
+   "median": 17.9,
+   "p90": 18.4,
+   "frames": 313,
+   "pr": 2,
+   "canvas": [
+    585,
+    1266
+   ],
+   "quality": null,
+   "fps": 56,
+   "errors": []
+  },
+  "drivekit": {
+   "median": 19.9,
+   "p90": 29.4,
+   "frames": 219,
+   "pr": 2,
+   "canvas": [
+    585,
+    1266
+   ],
+   "quality": null,
+   "fps": 50,
+   "errors": []
+  },
+  "drivekit-lake": {
+   "median": 21.6,
+   "p90": 29.7,
+   "frames": 208,
+   "pr": 2,
+   "canvas": [
+    585,
+    1266
+   ],
+   "quality": null,
+   "fps": 46,
+   "errors": []
+  },
+  "faunakit": {
+   "median": 4.6,
+   "p90": 5.3,
+   "frames": 1057,
+   "pr": 2,
+   "canvas": [
+    585,
+    709
+   ],
+   "quality": null,
+   "fps": 217,
+   "errors": []
+  },
+  "faunakit-biome": {
+   "median": 7,
+   "p90": 8.9,
+   "frames": 682,
+   "pr": 2,
+   "canvas": [
+    585,
+    709
+   ],
+   "quality": null,
+   "fps": 143,
+   "errors": []
+  },
+  "crowdkit": {
+   "median": 19.6,
+   "p90": 35.9,
+   "frames": 256,
+   "pr": 2,
+   "canvas": [
+    585,
+    784
+   ],
+   "quality": null,
+   "fps": 51,
+   "errors": []
+  },
+  "schedulekit": {
+   "median": 11,
+   "p90": 35.6,
+   "frames": 169,
+   "pr": 2,
+   "canvas": [
+    585,
+    735
+   ],
+   "quality": null,
+   "fps": 91,
+   "errors": []
+  },
+  "netkit": {
+   "median": 18.2,
+   "p90": 18.5,
+   "frames": 276,
+   "pr": 2,
+   "canvas": [
+    780,
+    1047
+   ],
+   "quality": null,
+   "fps": 55,
+   "errors": []
+  },
+  "vehiclekit": {
+   "median": 2.9,
+   "p90": 3.5,
+   "frames": 1678,
+   "pr": 2,
+   "canvas": [
+    585,
+    735
+   ],
+   "quality": null,
+   "fps": 345,
+   "errors": []
+  },
+  "spellkit": {
+   "median": 4.6,
+   "p90": 5.4,
+   "frames": 1029,
+   "pr": 2,
+   "canvas": [
+    585,
+    582
+   ],
+   "quality": null,
+   "fps": 217,
+   "errors": []
+  },
+  "worldbuild": {
+   "median": 18.3,
+   "p90": 18.5,
+   "frames": 276,
+   "pr": 2,
+   "canvas": [
+    900,
+    900
+   ],
+   "quality": null,
+   "fps": 55,
+   "errors": []
+  },
+  "tune-demo": {
+   "median": 1.1,
+   "p90": 1.5,
+   "frames": 4415,
+   "pr": 2,
+   "canvas": [
+    780,
+    1688
+   ],
+   "quality": null,
+   "fps": 909,
+   "errors": []
+  }
+ }
+}

@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-12-16-f3",
+   "date": "2026-12-16",
+   "title": "Smoother herd on phones",
+   "items": [
+    "On a phone the herd in 3D runs smoother: each animal’s legs are worked every other frame (half the herd at a time); they still move every frame."
+   ]
+  },
+  {
    "id": "2026-12-15-t5",
    "date": "2026-12-15",
    "title": "The herd in clear view",

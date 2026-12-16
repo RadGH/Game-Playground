@@ -128,3 +128,15 @@ test('the sled: glides on snow, kicks to its speed, carves, grinds to a stop on 
   assert.ok(v.state.pos[0] > x0, 'it glided on');
   d.dispose();
 });
+
+test('the test track: a lake with water at every mooring, a jetty over the water from dry land, a snow field', async () => {
+  const { createTrack } = await import('../js/track.js');
+  const T = createTrack({ at: [2000, 2000], base: 120 }), L = T.lake, J = L.jetty;
+  for (const m of L.moor) assert.ok(T.waterAt(...m) != null && L.level - T.heightAt(...m) > 1, 'a mooring in water over a metre deep');
+  assert.equal(T.waterAt(...J.a), null, 'the jetty starts on land');
+  assert.ok(T.waterAt(...J.b) != null, 'and ends over water');
+  assert.equal(T.deckAt((J.a[0] + J.b[0]) / 2, (J.a[1] + J.b[1]) / 2), J.y);
+  assert.equal(T.surfaceAt(...T.spots.snow.at), 'snow');
+  assert.equal(T.waterAt(...T.spots.start.at), null);
+  assert.ok(T.zones.some(z => z.kind === 'lake') && T.zones.some(z => z.kind === 'snow'), 'the dressing keeps off both');
+});

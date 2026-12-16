@@ -92,12 +92,14 @@ export function createCraft(world, def, spec, { at = [0, 0, 0], yaw = 0, ground,
     const p = body.GetPosition(), r = body.GetRotation(), v = body.GetLinearVelocity(), w = body.GetAngularVelocity(), c = body.GetCenterOfMassPosition();
     return { pos: [p.GetX(), p.GetY(), p.GetZ()], com: [c.GetX(), c.GetY(), c.GetZ()], q: [r.GetX(), r.GetY(), r.GetZ(), r.GetW()], v: [v.GetX(), v.GetY(), v.GetZ()], w: [w.GetX(), w.GetY(), w.GetZ()] };
   }
+  // (F3: forces never wake a resting craft by themselves — a moored boat or a parked sled sleeps until it is driven or hit)
+  let wake = J.EActivation_Activate;
   function force(f, atLocal = null) {
     tv.Set(f[0], f[1], f[2]);
-    if (atLocal) { tr.Set(atLocal[0], atLocal[1], atLocal[2]); bi.AddForce(body.GetID(), tv, tr, J.EActivation_Activate); }
-    else bi.AddForce(body.GetID(), tv, J.EActivation_Activate);
+    if (atLocal) { tr.Set(atLocal[0], atLocal[1], atLocal[2]); bi.AddForce(body.GetID(), tv, tr, wake); }
+    else bi.AddForce(body.GetID(), tv, wake);
   }
-  function torqueY(t) { tv.Set(0, t, 0); bi.AddTorque(body.GetID(), tv, J.EActivation_Activate); }
+  function torqueY(t) { tv.Set(0, t, 0); bi.AddTorque(body.GetID(), tv, wake); }
   /** the stroke's push 0..: an average of 1 over a stroke, peaking mid-pull (oars, paddle, pole, kick) */
   const pulse = k => (1 - k) + k * Math.PI * Math.max(0, Math.sin(phase));
 
@@ -140,8 +142,8 @@ export function createCraft(world, def, spec, { at = [0, 0, 0], yaw = 0, ground,
     const turn = -st * D.turn * (D.turnAtRest + (1 - D.turnAtRest) * sp) * dir * wetPush;
     torqueY(turn - (Wt.dragTurn * wy * Math.abs(wy) + Wt.dragTurnLinear * wy) * Math.max(0.15, k));
     // water damps a roll or a pitch
-    if (k > 0.05) { tv.Set(-P.w[0] * 60 * k * mass() / 100, 0, -P.w[2] * 60 * k * mass() / 100); bi.AddTorque(body.GetID(), tv, J.EActivation_Activate); }
-    last.aground = afloat < 0.6 && last.depth < 0.35;
+    if (k > 0.05) { tv.Set(-P.w[0] * 60 * k * mass() / 100, 0, -P.w[2] * 60 * k * mass() / 100); bi.AddTorque(body.GetID(), tv, wake); }
+    last.aground = afloat < 0.75 && last.depth < 0.4;     // (the bow up on the shore: part of the hull out of the water, the bed close under it)
   }
 
   function sledStep(P, h) {
@@ -187,6 +189,9 @@ export function createCraft(world, def, spec, { at = [0, 0, 0], yaw = 0, ground,
     contactAt() { return null; },
     drive(o) { Object.assign(input, o); },
     prePhysics(h = 1 / 60) {
+      const busy = Math.abs(input.throttle || 0) > 0.02 || Math.abs(input.steer || 0) > 0.02;
+      if (!busy && !bi.IsActive(body.GetID())) { strokeRate = 0; return; }        // asleep: nothing to do
+      wake = busy ? J.EActivation_Activate : J.EActivation_DontActivate;
       const P = pose();
       if (isBoat) boatStep(P, h); else sledStep(P, h);
     },

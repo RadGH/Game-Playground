@@ -42,7 +42,9 @@ export function createTrack({ at = [0, 0], base = 0 } = {}) {
   const L = LAKE, poly = wobblyRing({ x: L.x, z: L.z, r: L.r, wobble: 0.12, seed: 11, points: 72 });
   let level = Infinity; for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; level = Math.min(level, land(L.x + Math.cos(a) * L.r * 1.3, L.z + Math.sin(a) * L.r * 1.3)); }
   level -= 0.35;
-  const lakeD = (x, z) => polyDistance(poly, x, z);          // > 0 inside the shore
+  // > 0 inside the shore (F3: far from the lake a plain distance — the shore test walks 72 edges, and the ground patches
+  // and the boats ask it thousands of times a second)
+  const lakeD = (x, z) => { const d = Math.hypot(x - L.x, z - L.z); return d > L.r * 1.2 + 14 ? L.r * 1.2 - d : polyDistance(poly, x, z); };
   function local(x, z) {
     const g = land(x, z), sd = lakeD(x, z);
     if (sd > -12) {

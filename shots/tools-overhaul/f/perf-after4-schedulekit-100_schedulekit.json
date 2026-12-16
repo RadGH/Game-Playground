@@ -1,0 +1,33 @@
+{
+ "tag": "after4",
+ "rate": 4,
+ "note": "EMULATED phone: 390x844, DPR 2, CPU throttled 4x via CDP; desktop GPU (RTX 3080 Ti) — not a real phone",
+ "pages": {
+  "schedulekit": {
+   "median": 15.4,
+   "p90": 34.2,
+   "frames": 125,
+   "pr": 2,
+   "canvas": [
+    585,
+    735
+   ],
+   "quality": null,
+   "fps": 65,
+   "errors": []
+  },
+  "schedulekit-100": {
+   "median": 11.4,
+   "p90": 30.2,
+   "frames": 183,
+   "pr": 2,
+   "canvas": [
+    585,
+    735
+   ],
+   "quality": null,
+   "fps": 88,
+   "errors": []
+  }
+ }
+}

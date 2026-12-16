@@ -69,6 +69,8 @@ followVelocity(companion, speed);                              // a velocity tow
 
 ## History
 
+- **2026-12-16 (tools overhaul F3, phone frame check — emulated)** — the 3D Herd on a phone works each animal's gait every other frame (half the herd a frame, with the time it missed): median 19.6 → 11.6 ms, 90th percentile 35.9 → 12.8 ms at 4× slower CPU.
+
 - **2026-12-16 (tools overhaul F2)** — `blocked(x, z, agent)`: the crowd's blocked ground now gets the agent (or a herd's first member) as a third argument, so one kind can keep to the shore and another off the water (Fauna Kit's biome view). Older two-argument functions work as before.
 
 - 2026-12-15 — tools overhaul T5: the Herd view opens from the side with no trunk or rock between the camera and the herd, at the distance the view really uses (`clearView` in `js/place3d.js`: every yaw scored by obstacles in the view's wedge, nearer = worse; closer in when every side is blocked; tested).

@@ -62,7 +62,8 @@ const T = createTrack({ at: [C, C], base: 120 });
 // boulders, House Kit fences and buildings, all off the driving places (js/dress.js, tested) and solid to the vehicles.
 // ?dress=0 = the bare track as it was (before / after pictures, frame times).
 const DRESS = params.get('dress') !== '0';
-const D = DRESS ? planDressing(T, { seed: 5 }) : null;
+// (F3, phone frame check: a phone plants 60 % of the trees and rocks — the far copses thinner, the lanes as dressed)
+const D = DRESS ? planDressing(T, { seed: 5, density: coarse ? 0.6 : 1 }) : null;
 let dressBoxes = [];
 if (DRESS) {
   const ground = makeGround({ size: 600, center: [C, C], groundAt: T.heightAt, biome: 'meadow', res: coarse ? 2.5 : 2 });
@@ -82,8 +83,13 @@ if (DRESS) {
   const q3 = coarse ? 'low' : 'medium';
   const props = buildProps([...D.rocks, ...D.small], { quality: q3, wind }).group;
   props.traverse(o => { if (o.isMesh) { o.castShadow = shadows; o.receiveShadow = true; } }); scene.add(props);
-  const forest = await makeForest(D.trees, { quality: q3, wind, shadows });
+  // (F4: the trees by the snow field wear snow and winter: their own wind with snow on it)
+  const byField = t => { const sx = Math.max(0, Math.abs(t.x - (T.at[0] - 107)) - 45), sz = Math.max(0, Math.abs(t.z - (T.at[1] - 107)) - 41); return Math.hypot(sx, sz) < 26; };
+  const forest = await makeForest(D.trees.filter(t => !byField(t)), { quality: q3, wind, shadows });
   scene.add(forest.group);
+  const windW = createWind({ seed: 4, ...WIND_PRESETS.breeze, angle: 0.6 }); windW.setSnow?.(0.75, { now: true });
+  const winter = await makeForest(D.trees.filter(byField), { quality: q3, wind: windW, shadows, season: 'winter' });
+  scene.add(winter.group);
   // fences and buildings (House Kit), their collision boxes handed to the physics
   const hk = await createHouseKit({ quality: q3 });
   const built = hk.build({ seed: 9, houses: D.buildings.map((b, i) => ({ id: 'dress' + i, ...(b.frontier ? { frontier: b.frontier } : { kind: b.kind }), at: b.at, facing: b.facing, seed: 31 + i * 7 })), fences: D.fences }, { groundAt: T.heightAt, shadows });
@@ -91,7 +97,7 @@ if (DRESS) {
   // F4: the jetty (the House Kit's wood bridge alone, as Water Kit's banks draw theirs)
   const sink = hk.kit.sink(); hk.kit.addParts(sink, describeBridge(T.lake.jetty, hk.styles).parts);
   const jettyMesh = new THREE.Mesh(sink.geometry(), hk.material); jettyMesh.name = 'jetty'; jettyMesh.castShadow = shadows; jettyMesh.receiveShadow = true; scene.add(jettyMesh);
-  let wt = 0; const tickWind = () => { const now = performance.now() / 1000, dt = Math.min(0.1, now - (wt || now)); wt = now; wind.update(dt); requestAnimationFrame(tickWind); }; requestAnimationFrame(tickWind);
+  let wt = 0; const tickWind = () => { const now = performance.now() / 1000, dt = Math.min(0.1, now - (wt || now)); wt = now; wind.update(dt); windW.update(dt); requestAnimationFrame(tickWind); }; requestAnimationFrame(tickWind);
 } else {
   // the ground mesh: 600 m square at 2 m, coloured by zone, a faint 4 m grid for speed
   const N = 300, S = 600, geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2);

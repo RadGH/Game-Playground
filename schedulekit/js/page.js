@@ -197,6 +197,7 @@ function draw() {
 }
 
 // ---------------------------------------------------------------- the loop
+const PHONE = matchMedia('(max-width: 820px)').matches || matchMedia('(pointer: coarse)').matches;
 let last = performance.now(), listT = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -214,7 +215,8 @@ function frame(now) {
     const fm = performance.now() - t0;
     perf.update = perf.n ? perf.update * 0.95 + um * 0.05 : um; perf.frame = perf.n ? perf.frame * 0.95 + fm * 0.05 : fm; perf.n++;
     listT -= dt;
-    if (listT <= 0) { listT = 0.5; drawHud(); drawLists(); drawPerson(true); }
+    // (F3: the side lists are rebuilt every half second; on a phone every second and a half — the rebuild was the frame spike)
+    if (listT <= 0) { listT = PHONE ? 1.5 : 0.5; drawHud(); drawLists(); drawPerson(true); }
   }
   requestAnimationFrame(frame);
 }

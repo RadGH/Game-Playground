@@ -1,0 +1,72 @@
+{
+ "tag": "after",
+ "rate": 4,
+ "note": "EMULATED phone: 390x844, DPR 2, CPU throttled 4x via CDP; desktop GPU (RTX 3080 Ti) — not a real phone",
+ "pages": {
+  "dungeonkit": {
+   "median": 31.5,
+   "p90": 34.4,
+   "frames": 156,
+   "pr": 2,
+   "canvas": [
+    455,
+    591
+   ],
+   "quality": null,
+   "fps": 32,
+   "errors": []
+  },
+  "drivekit": {
+   "median": 19.6,
+   "p90": 29,
+   "frames": 227,
+   "pr": 2,
+   "canvas": [
+    585,
+    1266
+   ],
+   "quality": null,
+   "fps": 51,
+   "errors": []
+  },
+  "drivekit-lake": {
+   "median": 21.3,
+   "p90": 29.7,
+   "frames": 207,
+   "pr": 2,
+   "canvas": [
+    585,
+    1266
+   ],
+   "quality": null,
+   "fps": 47,
+   "errors": []
+  },
+  "crowdkit": {
+   "median": 11.7,
+   "p90": 12.6,
+   "frames": 425,
+   "pr": 2,
+   "canvas": [
+    585,
+    784
+   ],
+   "quality": null,
+   "fps": 85,
+   "errors": []
+  },
+  "schedulekit": {
+   "median": 16.5,
+   "p90": 35.1,
+   "frames": 123,
+   "pr": 2,
+   "canvas": [
+    585,
+    735
+   ],
+   "quality": null,
+   "fps": 61,
+   "errors": []
+  }
+ }
+}

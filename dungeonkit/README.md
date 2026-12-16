@@ -153,6 +153,8 @@ Files: `js/freewalk.js` (walker, camera, use), `js/walkinput.js` (keys, mouse, t
 
 ## History
 
+- **2026-12-16 (tools overhaul F3, phone frame check — an emulation: phone-sized view, Chrome CPU 4× slower, desktop GPU)** — on Low (phones) no MSAA, a 4-light pool (was 8), and monsters more than 40 m from where you look stand still: their bones are neither posed nor re-sent to the GPU (three re-uploads every skinned mesh's bone texture each render; 53 monsters were most of the frame). Median frame 35.9 → 19.4 ms, 90th percentile 77 → 34 ms.
+
 - **T4 (tools overhaul, 2026-12-15)** — `view3d.frameStart()` frames the main entrance's room for the view's shape (camera beyond the entrance, looking across the room to its door) instead of `frameAll` on every floor; torch mode hemi 1.6 → 2.2, exposure 1.1 → 1.22, bake 1.5 → 1.6; under 900 px the page is one column: 3D view, then the form, then the cards (`style.css`). Phone-size frame (uncapped median): 7.7 → 6.8 ms.
 - **S6 (Claude helper, 2026-12-11)** — fungus and crystals painted for the dark; the Hoarfrost Barrow; free walk; containers can't wall each other off.
 

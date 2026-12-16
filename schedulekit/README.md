@@ -151,3 +151,7 @@ Address: `?place=market-town&seed=3&n=200&day=5&hour=10.5&speed=60&wx=rain&seaso
 
 - **Tools overhaul T4 (2026-12-15)** — the town in 3D, the default view (`js/view3d.js`, pure half `js/sun.js`): `hk.build(P.desc, { decor: true })` + `fillDecor` (Biome Kit / Tree Kit), the Biome Kit's painted ground, a sun from the clock (`sunAt`) and `hk.night` windows, people through `shared/folk3d.js` (100-200 in one instanced draw that walks in the shader; up to 6 Tabard bodies dressed by job near the middle of the view, 3 on a phone), opening on the busiest street from the side with the clearest line of sight; tap a person, Follow keeps them in the middle; Fit / Reset view = the whole town. The page opens at 10× (no `?speed` used to read as paused). Phone-size frame (uncapped median): 0.4 → 3.1 ms; JS per frame 3-7 ms with 100-200 people (`tests/look.mjs`). Tests: `tests/view3d.test.mjs`.
 - **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share puts the town, people, day, hour, speed, weather, season and the followed person in the address; Picture, What's new (`data/changelog.json`), Report a bug (slug `tools`), controller menus.
+
+## History
+
+- **2026-12-16 (tools overhaul F3, phone frame check — emulated)** — on a phone the side lists rebuild every 1.5 s (was 0.5 s) and folk3d Low swaps Tabard bodies less often (in 14 m / out 24 m, 10 spare bodies kept). Median ~11 ms at 4× slower CPU before and after; the spikes (a body being dressed, ~30 ms) remain.

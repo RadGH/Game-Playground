@@ -1,0 +1,32 @@
+[
+ {
+  "name": "drive-rowboat",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "drive-rowboat",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "drive-canoe",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "drive-canoe",
+  "dev": "phone",
+  "errors": []
+ },
+ {
+  "name": "drive-raft",
+  "dev": "desktop",
+  "errors": []
+ },
+ {
+  "name": "drive-raft",
+  "dev": "phone",
+  "errors": []
+ }
+]

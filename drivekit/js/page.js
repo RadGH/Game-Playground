@@ -159,9 +159,9 @@ const rover = S.spawn('rover', [start.at[0] + fz * 4, start.at[1] - fx * 4], sta
 const bicycle = S.spawn('bicycle', [start.at[0] - fz * 6.5, start.at[1] + fx * 6.5], start.yaw);
 const motorbike = S.spawn('motorbike', [start.at[0] - fz * 8.5, start.at[1] + fx * 8.5], start.yaw);
 const boxtruck = S.spawn('boxtruck', [start.at[0] + fz * 10, start.at[1] - fx * 10], start.yaw);
-// T6: the townsfolk cars (Vehicle Kit's sedan, station wagon and mail van) parked in a row behind the others
-const back = (k, side) => [start.at[0] - fx * k + fz * side, start.at[1] - fz * k - fx * side];
-const sedan = S.spawn('sedan', back(9, -3), start.yaw), wagon = S.spawn('wagon', back(9, 0.5), start.yaw), mailvan = S.spawn('mailvan', back(9, 4.2), start.yaw);
+// T6: the townsfolk cars (Vehicle Kit's sedan, station wagon and mail van) parked beside the others, facing the same way
+const beside = side => [start.at[0] + fz * side, start.at[1] - fx * side];
+const sedan = S.spawn('sedan', beside(-12), start.yaw), wagon = S.spawn('wagon', beside(-15.5), start.yaw), mailvan = S.spawn('mailvan', beside(14.5), start.yaw);
 const FLEET = { jeep, rover, bicycle, motorbike, boxtruck, sedan, wagon, mailvan };
 const fleet = createFleetPanel({ host: document.body, drive, getVehicle: () => S.seated || S.near || current, say: S.say });
 drive.on('damage', e => { if (e.vehicle === S.seated) S.say(e.from === 'crash' || e.from === 'tree' ? `Crash at ${Math.round(e.kmh || 0)} km/h: −${Math.round(e.amount)} health` : `−${Math.round(e.amount)} health (${e.from})`, 2.2); });

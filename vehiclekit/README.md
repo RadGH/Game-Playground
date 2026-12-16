@@ -144,7 +144,7 @@ Shots (`node vehiclekit/tests/h7-shots.mjs [kit,drive]`, heavy lock): `shots/h7/
 
 | id | What | Seats | Load | Notes |
 |---|---|---|---|---|
-| `sedan` | Round-lamp four-door sedan: hood, cabin and boot, chrome side trim, round headlamps, two-tone roof | 4 | 4 (boot) | 4.62 × 1.92 m (mirrors), 1.42 m; Drive Kit preset (rear drive, road tyres) |
+| `sedan` | Round-lamp four-door sedan: hood, cabin and boot, chrome side trim, round headlamps, two-tone roof | 4 | 4 (boot) | 4.62 × 1.92 m (mirrors), 1.48 m; Drive Kit preset (rear drive, road tyres) |
 | `wagon` | Station wagon: a long roof to the tailgate, wood-grain side panels in a light frame, chrome roof rails + rack bars | 4 | 6 (load bay) | 4.88 m; pet in the load bay; Drive Kit preset |
 | `mailvan` | Mail van: short hood and tall box body in one, a band of the second colour, a plain sign board over the windscreen (no lettering), sliding kerb-side door, twin back doors, a step | 2 | 12 (van) | 5.05 × 2.17 m; Drive Kit preset (heavier, low gearing) |
 | `rowboat` | Clinker-look rowboat: double-walled hull (outer skin in the body colour, the inside varnished wood whatever the swatch), transom, stem post, keel following the bottom, three thwarts, floorboards, oarlocks | rower (`row`, facing aft, hands on the oars) + 2 | 2 (hull) | 3.8 m hull; movers `oar_l` / `oar_r` (`kind: oar`): `animateModel(m, { row: phase })` swings them out and sweeps; `sockets.oarlocks` |
@@ -153,7 +153,7 @@ Shots (`node vehiclekit/tests/h7-shots.mjs [kit,drive]`, heavy lock): `shots/h7/
 | `sled` | Wooden cargo sled: runners curling up at the front, slatted deck, side rails, a bent handlebar, a lashed canvas bundle, a tow bar | driver standing on the runner tails (`stand`) + 1 | 4 (deck) | `sockets.pull` = where it is towed from |
 
 **Craft** (`kind: boat | sled` in the catalogue and `contract[id].kind`): no wheels, no hitch, no lamps; a boat's keel and a
-sled's runners stand on y = 0 (a game floats a boat by putting its waterline — about 0.14 m — on the water). The review page
+sled's runners stand on y = 0 (a game floats a boat by putting its waterline — about 0.14 m — on the water and draws no water inside the hull; the review page lays its water patch just over the keel line instead). The review page
 shows them under **Boats and sleds**, on a patch of water or snow, and in a back row of the line-up; **Oars rowing** (the
 Wheels turning button on a boat) rows the oars. Drive Kit drives none of them (it has no water or snow yet).
 

@@ -869,12 +869,12 @@ def sedan(C):
     """a rounded 1960s-70s four-door sedan: three boxes (hood, cabin, boot), round twin-ring headlamps, chrome trim"""
     p = Piece("body"); W = 1.7
     p.prism([(-2.2, 0.3), (2.2, 0.3), (2.22, 0.76), (1.95, 0.9), (-1.98, 0.93), (-2.22, 0.66)], W, fil=[0.14, 0.16, 0.2, 0.2, 0.2, 0.14], r=0.1, role="paint", name="body")
-    p.prism([(-1.36, 0.86), (1.12, 0.86), (0.48, 1.42), (-0.76, 1.42)], W - 0.18, fil=[0, 0, 0.16, 0.16], r=0.08, role="trim", hint="trim", name="cabin")
-    sidewin(p, [(-1.2, 0.96), (0.98, 0.96), (0.48, 1.29), (-0.72, 1.29)], W - 0.155)
+    p.prism([(-1.36, 0.86), (1.12, 0.86), (0.44, 1.48), (-0.8, 1.48)], W - 0.18, fil=[0, 0, 0.16, 0.16], r=0.08, role="trim", hint="trim", name="cabin")
+    sidewin(p, [(-1.2, 0.96), (0.98, 0.96), (0.46, 1.35), (-0.75, 1.35)], W - 0.155)
     for z in (-0.13,):
-        for s in (1, -1): p.box((0.07, 0.4, 0.09), (s * 0.775, 1.15, z), r=0.02, segs=1, role="trim", hint="trim", name="door pillar")
-    pane_on(p, (1.12, 0.86), (0.48, 1.42), 0.1, 0.88, 1.36)
-    pane_on(p, (-1.36, 0.86), (-0.76, 1.42), 0.1, 0.86, 1.3, name="rear window")
+        for s in (1, -1): p.box((0.07, 0.44, 0.09), (s * 0.775, 1.17, z), r=0.02, segs=1, role="trim", hint="trim", name="door pillar")
+    pane_on(p, (1.12, 0.86), (0.44, 1.48), 0.1, 0.88, 1.36)
+    pane_on(p, (-1.36, 0.86), (-0.8, 1.48), 0.1, 0.86, 1.3, name="rear window")
     p.box((0.86, 0.22, 0.07), (0, 0.6, 2.2), r=0.03, segs=1, hint="grille", name="grille")
     for s in (1, -1):
         p.lamp((s * 0.6, 0.66, 2.2), 0.1, 1, name="headlamp")
@@ -893,12 +893,12 @@ def wagon(C):
     """a 1970s station wagon: a long roof to the tailgate, wood-grain side panels framed in light trim, a roof rack"""
     p = Piece("body"); W = 1.74
     p.prism([(-2.34, 0.3), (2.34, 0.3), (2.36, 0.78), (2.05, 0.92), (-2.3, 0.95), (-2.36, 0.62)], W, fil=[0.12, 0.16, 0.2, 0.2, 0.12, 0.12], r=0.1, role="paint", name="body")
-    p.prism([(-2.3, 0.88), (1.22, 0.88), (0.58, 1.44), (-2.2, 1.46), (-2.3, 1.3)], W - 0.16, fil=[0, 0, 0.16, 0.1, 0.08], r=0.08, role="paint", name="cabin")
-    sidewin(p, [(-2.1, 0.98), (1.08, 0.98), (0.6, 1.33), (-2.04, 1.34)], W - 0.135)
+    p.prism([(-2.3, 0.88), (1.22, 0.88), (0.54, 1.5), (-2.2, 1.52), (-2.3, 1.34)], W - 0.16, fil=[0, 0, 0.16, 0.1, 0.08], r=0.08, role="paint", name="cabin")
+    sidewin(p, [(-2.1, 0.98), (1.08, 0.98), (0.58, 1.39), (-2.04, 1.4)], W - 0.135)
     for z in (-0.06, -1.15):
-        for s in (1, -1): p.box((0.07, 0.42, 0.1), (s * 0.802, 1.17, z), r=0.02, segs=1, role="paint", name="window pillar")
-    pane_on(p, (1.22, 0.88), (0.58, 1.44), 0.1, 0.88, 1.4)
-    p.box((1.36, 0.42, 0.05), (0, 1.17, -2.31), r=0.02, segs=1, hint="glass", name="tailgate window")
+        for s in (1, -1): p.box((0.07, 0.46, 0.1), (s * 0.802, 1.19, z), r=0.02, segs=1, role="paint", name="window pillar")
+    pane_on(p, (1.22, 0.88), (0.54, 1.5), 0.1, 0.88, 1.4)
+    p.box((1.36, 0.46, 0.05), (0, 1.19, -2.31), r=0.02, segs=1, hint="glass", name="tailgate window")
     p.box((0.92, 0.24, 0.07), (0, 0.62, 2.35), r=0.03, segs=1, hint="grille", name="grille")
     for s in (1, -1):
         # the wood-grain panel along the side, in a light frame
@@ -910,9 +910,9 @@ def wagon(C):
         p.box((0.1, 0.26, 0.06), (s * 0.66, 0.78, -2.345), r=0.02, segs=1, hint="taillamp", name="tail lamp")
         p.lamp((s * 0.44, 0.78, -2.35), 0.04, -1, hint="lamp", ring=False, name="reversing lamp")
         _car_side(p, s, 1.48, -1.42, 0.31, 0.35, 0.44, 0.84, (0.83, 1.0, 0.82, 0.98))
-        p.tube((s * 0.62, 1.44, 0.3), (s * 0.62, 1.44, -2.0), 0.022, segs=6, hint="chrome", name="roof rail")
-        for z in (0.25, -1.95): p.box((0.05, 0.08, 0.06), (s * 0.62, 1.44, z), r=0.015, segs=1, hint="chrome", name="rail foot")
-    for z in (-0.3, -1.3): p.tube((0.62, 1.47, z), (-0.62, 1.47, z), 0.02, segs=6, hint="chrome", name="rack bar")
+        p.tube((s * 0.62, 1.5, 0.3), (s * 0.62, 1.5, -2.0), 0.022, segs=6, hint="chrome", name="roof rail")
+        for z in (0.25, -1.95): p.box((0.05, 0.08, 0.06), (s * 0.62, 1.5, z), r=0.015, segs=1, hint="chrome", name="rail foot")
+    for z in (-0.3, -1.3): p.tube((0.62, 1.53, z), (-0.62, 1.53, z), 0.02, segs=6, hint="chrome", name="rack bar")
     p.box((1.8, 0.13, 0.13), (0, 0.38, 2.38), r=0.05, segs=2, hint="chrome", name="front bumper")
     p.box((1.8, 0.13, 0.13), (0, 0.4, -2.38), r=0.05, segs=2, hint="chrome", name="rear bumper")
     plate(p, (0, 0.52, 2.402)); plate(p, (0, 0.58, -2.372))

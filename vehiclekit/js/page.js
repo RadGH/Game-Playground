@@ -88,14 +88,14 @@ function place(id, at = [0, 0, 0], look = {}) {
   models.push({ model, spec: modelSpec(id) });
   return model;
 }
-// T6: a patch of water under a boat (its waterline) or of snow under the sled; part of what the turntable turns
+// T6: a patch of water under a boat or of snow under the sled; part of what the turntable turns
 const WATER = new THREE.MeshStandardMaterial({ color: 0x3d7f95, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.82 });
 const SNOW = new THREE.MeshStandardMaterial({ color: 0xf2f5f7, roughness: 0.95 });
 function surface(kind, at, spec) {
   const L = spec.bounds.max[2] - spec.bounds.min[2], W = spec.bounds.max[0] - spec.bounds.min[0];
   const r = Math.max(L, W) * 0.62 + 0.6;
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), kind === 'boat' ? WATER : SNOW);
-  m.rotation.x = -Math.PI / 2; m.position.set(at.x, kind === 'boat' ? 0.14 : 0.012, at.z); m.receiveShadow = true; m.name = kind + ' surface';
+  m.rotation.x = -Math.PI / 2; m.position.set(at.x, kind === 'boat' ? 0.03 : 0.012, at.z);   // just over the keel: at the real waterline it would cover the inside of an open boat m.receiveShadow = true; m.name = kind + ' surface';
   shown.add(m);
 }
 function rebuild() {

@@ -177,7 +177,7 @@ export function animateModel(model, { roll = 0, steer = 0, lowered = null, spin 
     else if (m.kind === 'fork') turnFork(m, steer);
     else if (m.kind === 'rotor' || m.kind === 'reel') m.node.rotation.x -= spin;
     // T6: a rowboat's oars — row = the stroke's phase (radians): swung out from trailing, sweeping, blade dipped on the pull
-    else if (m.kind === 'oar' && row != null) { m.node.rotation.y = -m.side * (1.2 + 0.42 * Math.sin(row)); m.node.rotation.z = m.side * (0.1 + 0.1 * Math.cos(row)); }
+    else if (m.kind === 'oar' && row != null) { m.node.rotation.y = -m.side * (1.2 + 0.42 * Math.sin(row)); m.node.rotation.z = -m.side * (0.2 + 0.11 * Math.cos(row)); }   // blades dipped on the pull, lifted on the way back
   }
   if (lowered != null && U.implement) U.holder.position.y = (1 - lowered) * 0.35;
 }

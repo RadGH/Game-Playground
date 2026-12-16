@@ -5,11 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tuning panel demo</title>
 <link rel="stylesheet" href="tune-demo.css">
+<link rel="stylesheet" href="tool-header.css">
 </head>
 <body>
 <canvas id="c"></canvas>
-<p class="hint">Press <b>`</b> or tap <b>Tune</b> to open the tuning panel.</p>
+<p class="hint" id="hint">Press <b>`</b> or tap <b>Tune</b> to open the tuning panel.</p>
 <script type="module">
+import { toolHeader } from './tool-header.js';
+toolHeader({
+  id: 'tune-demo', title: 'Tuning panel', mode: 'overlay', hint: '#hint',
+  sub: "The shared tuning panel: live sliders for a game's numbers",
+  help: {
+    about: "Every new game reads its feel numbers (speeds, sizes, gravity) from one tuning file. The panel turns them into live sliders, so a number can be tried while playing; Save copies the new values for the game's tuning file. Here the sliders drive a bouncing ball.",
+    keys: [['`', 'open or close the tuning panel']],
+    touch: [['Tune', 'open the tuning panel (bottom left)']],
+  },
+});
 import { loadTuning, tunePanel } from './tune.js';
 const T = await loadTuning(new URL('./test/tune-demo/tuning.json', import.meta.url));
 window.tuning = T;

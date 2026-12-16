@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../uikit/css/uikit.css">
   <link rel="stylesheet" href="../shared/touch-guard.css">
   <link rel="stylesheet" href="css/realm.css">
+  <link rel="stylesheet" href="../shared/tool-header.css">
   <script type="module" src="../shared/touch-guard.js"></script>
 </head>
 <body>
@@ -15,17 +16,26 @@
   <div id="touch-host"></div>
   <div id="drive-hud"></div>
 
-  <header class="rk-bar">
-    <button type="button" class="rk-home" id="menu-btn" aria-label="Menu" aria-haspopup="dialog">☰</button>
-    <div class="rk-title"><b id="realm-name">Realm Kit</b><span id="realm-sub">generating…</span></div>
-    <nav class="rk-views" aria-label="View">
+  <script type="module">
+    // the shared header first, so "Making the realm" always has its back button; page.js adds its ☰ rows
+    import { toolHeader } from '../shared/tool-header.js';
+    toolHeader({
+      id: 'realmkit', title: 'Realm Kit', titleId: 'realm-name', subId: 'realm-sub', sub: 'generating…', mode: 'overlay', accent: '#e2b35a',
+      tabs: '.rk-views', tools: '#panel-btn', phoneTools: 'row', hint: '#hint', hintStays: true,
+      help: {
+        about: 'Huge generated flat worlds seen to the horizon: provinces, mountain ranges with passes, rivers, towns and forests. Fly over it, open the map, walk it as a traveller or drive it.',
+        keys: [['1 / 2 / 3 / 4', 'God view / Map / Walk / Drive'], ['M', 'the Realm panel'], ['W A S D', 'fly or walk'], ['Q / E', 'down / up (flying)'], ['Shift', 'faster'], ['F', 'chop a tree (walking)'], ['E', 'get in a vehicle'], ['Drag', 'look round']],
+        touch: [['Stick', 'move'], ['Drag', 'look round'], ['Pinch', 'zoom'], ['Map', 'tap to fly there, double-tap to walk there']],
+      },
+    });
+  </script>
+  <nav class="rk-views" aria-label="View">
       <button type="button" data-view="fly" class="on"><kbd>1</kbd>God view</button>
       <button type="button" data-view="top"><kbd>2</kbd>Map view</button>
       <button type="button" data-view="walk"><kbd>3</kbd>Walk</button>
       <button type="button" data-drive><kbd>4</kbd>Drive</button>
     </nav>
-    <button type="button" class="rk-panel-btn" id="panel-btn" aria-expanded="false"><kbd>M</kbd>Realm</button>
-  </header>
+  <button type="button" class="rk-panel-btn" id="panel-btn" aria-expanded="false"><kbd>M</kbd>Realm</button>
 
   <aside class="rk-panel" id="panel" hidden>
     <div class="rk-tabs" role="tablist">

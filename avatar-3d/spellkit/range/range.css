@@ -2,9 +2,6 @@
 :root { --gold: #e6c14a; --card: #1c2029; --line: #333a48; --soft: #b8beca; }
 html, body { background: var(--bg); }
 body.rr { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
-.rr-top { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px max(16px, env(safe-area-inset-left)); background: #14171ef0; border-bottom: 1px solid var(--line); }
-.rr-top h1 { margin: 0; flex: 1; font-size: 18px; color: var(--gold); }
-.rr-back { color: var(--soft); text-decoration: none; font-size: 13px; }
 .rr-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
 .rr-tog { min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--soft); background: #10131a; }
 .rr-tog[aria-pressed="true"] { color: #1a1406; background: var(--gold); border-color: var(--gold); }

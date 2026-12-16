@@ -17,6 +17,7 @@ import { openLagReport } from '../../uikit/js/lagreport.js';
 import { account } from '../../shared/rgs-account.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
+import { currentHeader } from '../../shared/tool-header.js';
 
 stopPageZoom();                         // no iPhone page zoom (pinch / double tap) in play
 const $ = s => document.querySelector(s);
@@ -38,8 +39,7 @@ scene.background = new THREE.Color('#9fc3d8'); scene.fog = new THREE.Fog('#9fc3d
 const camera = new THREE.PerspectiveCamera(60, 1, 0.2, 2000);
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  // H6: the header wraps on a phone (five vehicles): the dash sits under wherever it ends
-  const bar = document.querySelector('.dk-bar'); if (bar) document.documentElement.style.setProperty('--dk-bar-b', Math.ceil(bar.getBoundingClientRect().bottom) + 'px');
+  // (the dash on a phone sits under the shared header: --th-bottom, kept by shared/tool-header.js)
 }
 addEventListener('resize', resize); resize();
 scene.add(new THREE.HemisphereLight('#dfefff', '#5a6a3a', 1.6));
@@ -179,7 +179,11 @@ function openMenu() {
     },
   });
 }
-$('#menu-btn').addEventListener('click', e => { e.currentTarget.blur(); openMenu(); });
+// ☰ is the shared tool header's menu (shared/tool-header.js): its rows open this page's UI Kit windows
+currentHeader()?.addMenu(
+  { label: 'Report a bug / suggestion', primary: true, run: () => openReport({ reporter, open: o => windows.open(o), text: { title: 'Report a bug / suggestion', withShot: 'A picture of your screen, the vehicle and where you are go with it.' } }) },
+  { label: 'Send a lag report', run: () => lagReport() },
+);
 function onKey(code) {
   if (S.seated) return;                    // the drive input owns the keys while seated
   if (code === 'KeyE') S.onAction('enter'); else if (code === 'KeyT') S.panel.toggle(); else if (code === 'KeyM') fleet.toggle();

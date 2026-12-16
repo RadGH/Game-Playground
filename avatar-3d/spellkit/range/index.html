@@ -7,20 +7,29 @@
 <link rel="stylesheet" href="../../../shared/style.css">
 <link rel="stylesheet" href="../../../iconkit/css/iconkit.css">
 <link rel="stylesheet" href="range.css">
+<link rel="stylesheet" href="../../../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
 </head>
 <body class="rr">
 <!-- Recipe Range: a small consumer of the Spell Kit's presentation recipes (../data/recipes.json) with its own trivial
      combat rules (rules.json). window.__range = { ready, cast(id), state(), errors } for tests. -->
-<header class="rr-top">
-  <a class="rr-back" href="../">← Spell Lab</a>
-  <h1>Recipe Range</h1>
-  <div class="rr-toggles" role="group" aria-label="Settings">
+<script type="module">
+import { toolHeader } from '../../../shared/tool-header.js';
+toolHeader({
+  id: 'spellkit-range', title: 'Recipe Range', accent: '#e9b45e', tools: '#rr-toggles',
+  sub: "The Spell Kit's presentation recipes on a practice range, with their own simple combat rules.",
+  tabs: [{ label: 'Spell Lab', href: '../' }, { label: 'Recipe Range', href: './', current: true }],
+  help: {
+    keys: [['Number keys', 'cast the spell on that slot'], ['Click the ground', 'aim']],
+    touch: [['Tap a slot', 'cast it'], ['Tap the ground', 'aim']],
+  },
+});
+</script>
+<div class="rr-toggles" id="rr-toggles" role="group" aria-label="Settings">
     <button type="button" class="rr-tog" id="t-sound" aria-pressed="true">Sound</button>
     <button type="button" class="rr-tog" id="t-shake" aria-pressed="true">Camera shake</button>
     <button type="button" class="rr-tog" id="t-slow" aria-pressed="false">Slow motion</button>
-  </div>
-</header>
+</div>
 <main class="rr-main">
   <section class="rr-stage-wrap">
     <div id="stage" class="rr-stage" aria-label="Practice range. Tap the ground to aim."></div>

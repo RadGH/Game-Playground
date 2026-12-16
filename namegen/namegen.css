@@ -10,3 +10,8 @@
 .lang-info td { font-size: 12px; font-family: var(--mono); }
 .grid-all td { font-size: 12px; vertical-align: top; }
 .grid-all th { text-transform: capitalize; }
+
+/* the shared tool header (T1) sits above the three columns */
+.layout { min-height: calc(100vh - var(--th-height, 62px)); }
+.sidebar { max-height: calc(100vh - var(--th-height, 62px)); }
+@media (max-width: 900px) { .sidebar { max-height: none; } }

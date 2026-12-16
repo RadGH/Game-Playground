@@ -1,9 +1,9 @@
 /* Sound Lab gallery. Dark, dense, built for scanning 118 rows — not for looking pretty. */
 
-.sfx-wrap { padding: 12px; display: grid; grid-template-columns: 300px 1fr; gap: 12px; align-items: start; }
-@media (max-width: 900px) { .sfx-wrap { grid-template-columns: 1fr; } }
+.sfx-wrap { padding: 12px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 900px) { .sfx-wrap { grid-template-columns: minmax(0, 1fr); } .sfx-side { position: static; } }
 
-.sfx-side { position: sticky; top: 8px; }
+.sfx-side { position: sticky; top: calc(var(--th-height, 62px) + 8px); }
 .sfx-side .panel + .panel { margin-top: 10px; }
 
 .method-pick { display: flex; flex-direction: column; gap: 6px; }

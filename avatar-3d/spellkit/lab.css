@@ -4,16 +4,8 @@
   background: radial-gradient(ellipse at 30% 0%, #1d2230 0%, #11141b 60%);
   min-height: 100vh;
 }
-.sl-top {
-  display: flex; align-items: center; gap: 18px; padding: 10px 18px;
-  background: linear-gradient(180deg, #1b1f29, #161a22); border-bottom: 1px solid var(--line);
-}
-.sl-back { color: var(--fg2); text-decoration: none; font-size: 13px; white-space: nowrap; }
-.sl-back:hover { color: var(--gold); }
-.sl-title h1 { margin: 0; font-size: 19px; letter-spacing: .02em; color: var(--gold); font-weight: 650; }
-.sl-title p { margin: 2px 0 0; color: var(--fg2); font-size: 13px; }
 
-.sl-main { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 58px); }
+.sl-main { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - var(--th-height, 106px)); }
 .sl-stage-wrap { position: relative; min-height: 0; }
 .sl-stage { position: absolute; inset: 0; }
 .sl-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -77,8 +69,6 @@
 .sl-stats dd.warn { color: var(--warn); }
 
 @media (max-width: 820px) {
-  .sl-top { padding: 8px 16px; gap: 12px; }
-  .sl-title p { display: none; }
   .sl-main { display: block; height: auto; }
   .sl-stage-wrap { height: 56vh; min-height: 300px; }
   .sl-side { border-left: 0; border-top: 1px solid var(--line); padding: 12px 16px 24px; overflow: visible; }

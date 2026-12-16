@@ -6,31 +6,34 @@
 <title>Tree Kit — trees from parts</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/treekit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
 <body class="tk">
 <!-- Tree Kit review page: the exact builder, tufts, materials and wind Oathwild draws its trees with (js/build.js,
      js/tufts.js, js/materials.js, js/wind.js). ?mode=one|gallery|forest|matrix|biome  ?tree=<id>  ?state=<state> ?season=<season> ?biome=<id>  ?wind=calm|breeze|windy|gale|storm
      ?live=0 skips the live channel. window.__tk = { ready, state, set(), stats(), wind } for tests. -->
-<header class="tk-top">
-  <a class="tk-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="tk-title">
-    <h1>Tree Kit</h1>
-    <p>Oathwild's trees built from parts — trunk, roots, branches, leaf clumps, bark, wind — the same builder the game uses.</p>
-  </div>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: "treekit", title: "Tree Kit", accent: "#9fcf6a", tabs: "#modes", tools: ["#live"], hint: '#hint',
+  sub: "Oathwild's trees built from parts — trunk, roots, branches, leaf clumps, bark, wind — the same builder the game uses.",
+  help: {
+    keys: [["Drag","turn the view"],["Right-drag","move the view"],["Wheel","zoom in and out"]],
+    touch: [["Drag","turn the view"],["Two fingers","pinch to zoom, drag to move"]],
+  },
+});
+</script>
 
-<div class="tk-bar">
-  <nav class="tk-modes" id="modes" role="tablist" aria-label="View">
-    <button type="button" role="tab" data-mode="one">One tree</button>
-    <button type="button" role="tab" data-mode="gallery">Species</button>
-    <button type="button" role="tab" data-mode="forest">Forest in the wind</button>
-    <button type="button" role="tab" data-mode="matrix">Matrix</button>
-    <button type="button" role="tab" data-mode="biome">Biomes</button>
-    <button type="button" role="tab" data-mode="fell">Felling</button>
-  </nav>
-  <button type="button" class="tk-live" id="live" aria-live="polite"><i></i><span>Live channel…</span></button>
-</div>
+<nav class="tk-modes" id="modes" role="tablist" aria-label="View">
+  <button type="button" role="tab" data-mode="one">One tree</button>
+  <button type="button" role="tab" data-mode="gallery">Species</button>
+  <button type="button" role="tab" data-mode="forest">Forest in the wind</button>
+  <button type="button" role="tab" data-mode="matrix">Matrix</button>
+  <button type="button" role="tab" data-mode="biome">Biomes</button>
+  <button type="button" role="tab" data-mode="fell">Felling</button>
+</nav>
+<button type="button" class="tk-live" id="live" aria-live="polite"><i></i><span>Live channel…</span></button>
 
 <main class="tk-main">
   <section class="tk-stage-wrap">

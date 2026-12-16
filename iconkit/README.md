@@ -204,7 +204,7 @@ The swirl glow (painted) reads as a white smoke squiggle, so it is optional and 
   filter the list, a bar per kind, and the pictures repeated on one hotbar (section above).
 - **Glyph matrix**: elements × kinds, showing painted / tinted-only / missing, how many Oathwild spells need each pair, and the painting to-do list.
 
-The "Painted / Drawn" switch in the top bar flips every tab between the Codex art and the SVG stand-ins.
+The "Painted / Drawn" switch in the top bar (in ☰ on a phone; the shared tool header since 2026-12-15) flips every tab between the Codex art and the SVG stand-ins.
 
 ## Checks
 

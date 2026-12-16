@@ -5,16 +5,22 @@
 <title>Sound Lab</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="sfx.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 </head>
 <body>
-<div class="topbar">
-  <a href="https://games.radgh.com/tools/" class="muted">← Back to tools</a>
-  <h1>Sound Lab</h1>
-  <span class="muted small">One catalog of logical sound ids, four ways of making them, and every clip measured and levelled so nothing is too quiet or too loud.</span>
-  <a href="music.html" class="small">Music →</a>
-  <span class="spacer"></span>
-  <span id="status" class="small muted">loading…</span>
-</div>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: 'sfx', title: 'Sound Lab', accent: '#e8a54b', status: '#status', sticky: true,
+  sub: 'One catalog of sound names, four ways of making them, and every clip measured and levelled so nothing is too quiet or too loud.',
+  tabs: [{ label: 'Sounds', href: './', current: true }, { label: 'Music', href: 'music.html' }],
+  help: {
+    keys: [['Click a sound', 'play it'], ['Method', 'how every sound in the catalog is made'], ['Volume', 'master and per-group levels']],
+    touch: [['Tap a sound', 'play it']],
+  },
+});
+</script>
+<span id="status" class="small muted">loading…</span>
 
 <div class="sfx-wrap">
   <div class="sfx-side">

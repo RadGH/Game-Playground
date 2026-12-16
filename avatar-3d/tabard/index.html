@@ -6,17 +6,25 @@
 <title>Tabard — hand-painted characters with swappable armour</title>
 <link rel="stylesheet" href="../../shared/style.css">
 <link rel="stylesheet" href="tabard.css">
+<link rel="stylesheet" href="../../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
 </head>
 <body class="tb">
 <!-- Tabard review page. ?tab=dress|sets|tiers|banner|factions|compare|crowd  (factions: ?fset=<armour set>&fview=turn|front|back|shield&fclip=)  (banner: ?bview=)  (sets: ?pilot=<set id>&mode=after|both&view=front|side|back|turn)  ?body=male|female  ?set=bare|cloth|leather|plate  ?clip=walk
      window.__tabard = { ready, tab, actors, stats(), errors } for tests (tests/tabard.spec.js). -->
-<header class="tb-top">
-  <div class="tb-title">
-    <h1>Tabard</h1>
-    <p>Low-poly bodies, hand-painted textures, armour you can swap piece by piece.</p>
-  </div>
-  <nav class="tb-tabs" role="tablist">
+<script type="module">
+import { toolHeader } from '../../shared/tool-header.js';
+toolHeader({
+  id: 'tabard', title: 'Tabard', accent: '#e2b45a', tabs: '.tb-tabs',
+  sub: "Low-poly bodies, hand-painted textures, armour you can swap piece by piece.",
+  help: {
+    keys: [['Drag', 'turn the view'], ['Wheel', 'zoom in and out'], ['Right-drag', 'move the view']],
+    touch: [['Drag', 'turn the view'], ['Pinch', 'zoom']],
+    pad: [['LB / RB', 'switch tabs'], ['D-pad', 'move through the controls'], ['A', 'press'], ['B', 'back']],
+  },
+});
+</script>
+<nav class="tb-tabs" role="tablist" aria-label="View">
     <button role="tab" data-tab="dress">Dressing room</button>
     <button role="tab" data-tab="sets">Armour sets</button>
     <button role="tab" data-tab="farm">Farm &amp; town</button>
@@ -27,7 +35,6 @@
     <button role="tab" data-tab="crowd">Crowd test</button>
     <button role="tab" data-tab="avatar">Avatar</button>
   </nav>
-</header>
 
 <main class="tb-main">
   <section class="tb-stage-wrap">

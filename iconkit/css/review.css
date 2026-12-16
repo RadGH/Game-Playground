@@ -2,17 +2,10 @@
 :root { --gold: #e6c14a; --gold2: #a9862f; --ink: #0f1116; --card: #1b1e26; --card2: #232733; --line: #343a48; --soft: #b9bfcc; }
 html, body { background: radial-gradient(1200px 600px at 50% -200px, #262a3a, var(--bg) 70%) fixed, var(--bg); }
 body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
-.ikr-top { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 12px; padding: 10px max(16px, env(safe-area-inset-left)); background: #14161dee; border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
-.ikr-top h1 { margin: 0; flex: 1; font-size: 19px; letter-spacing: .02em; color: var(--gold); }
-.ikr-home { color: var(--soft); text-decoration: none; font-size: 13px; white-space: nowrap; }
 .ikr-art, .ikr-seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--ink); }
 .ikr-art button, .ikr-seg button { border: 0; border-radius: 0; background: transparent; color: var(--soft); min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .ikr-art button + button, .ikr-seg button + button { border-left: 1px solid var(--line); }
 .ikr-art button.is-on, .ikr-seg button.is-on { background: linear-gradient(#3a3220, #2a2416); color: var(--gold); }
-.ikr-tabs { position: sticky; top: var(--ikr-top, 57px); z-index: 5; display: flex; gap: 4px; padding: 8px 16px; background: #14161de6; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-.ikr-tabs::-webkit-scrollbar { display: none; }
-.ikr-tabs button { flex: none; border: 1px solid transparent; background: transparent; color: var(--soft); border-radius: 999px; min-height: 36px; padding: 6px 14px; font-size: 13.5px; }
-.ikr-tabs button.is-on { border-color: var(--gold2); color: var(--gold); background: #2a2416; }
 .ikr-view { max-width: 1280px; margin: 0 auto; padding: 18px 16px 48px; }
 .ikr-loading, .ikr-empty { color: var(--soft); padding: 40px 0; text-align: center; }
 .ikr-err { color: var(--bad); font-size: 12px; }

@@ -6,15 +6,22 @@
 <title>World Build — big worlds from a brief, checked and streamed</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="worldbuild.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
 <body>
-<header class="topbar wb-top">
-  <a href="https://games.radgh.com/tools/" class="muted">← Back to tools</a>
-  <h1>World Build</h1>
-  <span class="spacer"></span>
-  <span id="status" class="muted small" role="status">Pick a brief and build.</span>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: 'worldbuild', title: 'World Build', accent: '#e8a54b', status: '#status', sticky: true,
+  sub: 'A brief becomes a world: shape, regions, places, roads, detail and checks, with pictures of every stage and a 3D fly view.',
+  help: {
+    keys: [['Build', 'make the world from the brief and seed'], ['Click the map', 'see what is there'], ['Drag / wheel', 'move and zoom the map']],
+    touch: [['Build', 'make the world from the brief and seed'], ['Tap the map', 'see what is there'], ['Pinch', 'zoom the map']],
+  },
+});
+</script>
+<span id="status" class="muted small" role="status">Pick a brief and build.</span>
 
 <main class="wb" id="main">
   <section class="wb-card wb-build" aria-labelledby="build-h">

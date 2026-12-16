@@ -34,6 +34,7 @@ import { createWeather3D } from './weather3d.js';
 import { installFauna } from './fauna.js';
 import { attachEditLayer, sendEditsFirst } from './editlayer.js';
 import { planPad, planRoad } from './groundedits.js';
+import { currentHeader } from '../../shared/tool-header.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -725,7 +726,11 @@ function report() {
 function lagReport() {
   openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: () => ({ quality, fpsCap }), extra: () => ({ state: lagView() }) });
 }
-$('#menu-btn').addEventListener('click', openMenu);
+// ☰ is the shared tool header's menu (shared/tool-header.js): its rows open this page's UI Kit windows
+currentHeader()?.addMenu(
+  { label: 'Report a bug / suggestion', primary: true, run: () => report() },
+  { label: 'Send a lag report', run: () => lagReport() },
+);
 
 requestAnimationFrame(frame);
 window.realmkit = { get editLayer() { return editLayer; }, groundEdits: realm.edits, planRoad: o => planRoad(realm, o), planPad: o => planPad(realm, o), editAct, reportPreview: () => { const r = reporter.payload('(preview)'); delete r.shot; return r; }, openMenu, lagReport, reporter, waterSound: { start: () => waterSound.start(), get on() { return waterSound.on; }, levels: () => waterSoundLevels(camera.position) }, weather, clouds, realm, camera, ctl, towns, get maps() { return maps; }, closeMap, ground, look, lag, sendLag, get warm() { return warm.stats; }, trees, edits, chop, detail, wind, wildlife, water, waterNear, shadows, scene, setView, sky, renderer, flyTo, startDrive, get drive() { return drive; }, get settled() { return ground.settled && trees.settled && (!detail || detail.settled); } };

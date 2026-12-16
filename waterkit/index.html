@@ -6,19 +6,24 @@
 <title>Water Kit — lakes, ponds, rivers, seas and puddles</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/waterkit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
 <body class="wk">
 <!-- Water Kit review page (js/page.js). ?view=overview|lake|river|ford|sea|pond|puddles ?quality=low|medium|high
      ?rain=off|light|heavy|storm ?wind=calm|breeze|gale ?flow=0 ?river=<style> ?lake=<style> ?pond=<style> ?sea=<style>
      ?puddle=<style> ?look=realistic|cartoon|pixel|clear ?refl=off|sky|mirror ?waves=style|calm|ripples|rolling. window.__wk = { ready, state, set(o), stats(), world, view } for tests (tests/review-shots.mjs). -->
-<header class="wk-top">
-  <a class="wk-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="wk-title">
-    <h1>Water Kit</h1>
-    <p>One kind of water for every game: lakes, ponds, rivers that flow, seas with surf, and rain puddles.</p>
-  </div>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: "waterkit", title: "Water Kit", accent: "#62c6d6", hint: '#hint',
+  sub: "One kind of water for every game: lakes, ponds, rivers that flow, seas with surf, and rain puddles.",
+  help: {
+    keys: [["Click the water","splash"],["Drag","look round"],["Wheel","zoom in and out"]],
+    touch: [["Tap the water","splash"],["Drag","look round"],["Pinch","zoom"]],
+  },
+});
+</script>
 
 <main class="wk-main">
   <section class="wk-stage-wrap" aria-label="3D view">

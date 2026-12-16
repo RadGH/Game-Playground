@@ -8,27 +8,37 @@
   <link rel="stylesheet" href="../uikit/css/uikit.css">
   <link rel="stylesheet" href="../shared/touch-guard.css">
   <link rel="stylesheet" href="css/drivekit.css">
+  <link rel="stylesheet" href="../shared/tool-header.css">
   <script type="module" src="../shared/touch-guard.js"></script>
 </head>
 <body class="dk-page">
   <canvas id="view" aria-label="The test track"></canvas>
   <div id="touch-host"></div>
-  <header class="dk-bar">
-    <a class="dk-home" href="https://games.radgh.com/tools/" aria-label="Back to tools" title="Back to tools">◂</a>
-    <div class="dk-title"><b>Drive Kit</b><span id="sub">loading Jolt…</span></div>
-    <nav class="dk-pick" aria-label="Vehicle">
+  <script type="module">
+    // the shared header first, so the loading card always has its back button; page.js adds its ☰ rows
+    import { toolHeader } from '../shared/tool-header.js';
+    toolHeader({
+      id: 'drivekit', title: 'Drive Kit', subId: 'sub', sub: 'loading Jolt…', mode: 'overlay', accent: '#e2b35a',
+      tabs: '.dk-pick', tools: ['.dk-place', '#riders', '#fleet', '#tune'], hint: '#hint', hintStays: true,
+      help: {
+        about: 'Vehicles on real physics: suspension, tyre grip, engine, gearbox and differentials, with up to four riders. Pick a vehicle, walk up to it and get in.',
+        keys: [['W A S D', 'walk; in a vehicle: gas, brake, steer'], ['E', 'get in / get out'], ['Space', 'jump; in a vehicle: handbrake'], ['X / 1–4', 'change seat'], ['G', 'recover a vehicle on its side'], ['C', 'camera'], ['T', 'Tuning'], ['M', 'Fleet'], ['Drag', 'turn the camera']],
+        touch: [['Stick', 'walk or steer'], ['Buttons', 'gas, brake, get in / out'], ['Drag', 'turn the camera']],
+        pad: [['Left stick', 'walk or steer'], ['Triggers', 'gas and brake'], ['Select', 'menu']],
+      },
+    });
+  </script>
+  <label class="dk-place"><span>Go to</span><select id="place"></select></label>
+  <button type="button" id="riders" aria-pressed="false">Passengers</button>
+  <button type="button" id="fleet"><kbd>M</kbd>Fleet</button>
+  <button type="button" id="tune"><kbd>T</kbd>Tuning</button>
+  <nav class="dk-pick" aria-label="Vehicle">
       <button type="button" data-pick="bicycle">Bicycle</button>
       <button type="button" data-pick="motorbike">Motorbike</button>
       <button type="button" data-pick="jeep">Jeep</button>
       <button type="button" data-pick="rover">Rover</button>
       <button type="button" data-pick="boxtruck">Truck</button>
     </nav>
-    <label class="dk-place"><span>Go to</span><select id="place"></select></label>
-    <button type="button" id="riders" aria-pressed="false">Passengers</button>
-    <button type="button" id="fleet"><kbd>M</kbd>Fleet</button>
-    <button type="button" id="tune"><kbd>T</kbd>Tuning</button>
-    <button type="button" id="menu-btn" class="dk-menu-btn" aria-label="Menu" aria-haspopup="dialog">☰</button>
-  </header>
   <div id="hud"></div>
   <div class="dk-hint" id="hint"></div>
   <div class="dk-loading" id="loading"><b>Loading the physics engine…</b></div>

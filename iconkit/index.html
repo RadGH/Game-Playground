@@ -7,16 +7,24 @@
   <link rel="stylesheet" href="../shared/style.css">
   <link rel="stylesheet" href="css/iconkit.css">
   <link rel="stylesheet" href="css/review.css">
+  <link rel="stylesheet" href="../shared/tool-header.css">
 </head>
 <body>
-  <header class="ikr-top">
-    <a class="ikr-home" href="https://games.radgh.com/tools/">← Back to tools</a>
-    <h1>Icon Kit</h1>
+  <script type="module">
+    import { toolHeader } from '../shared/tool-header.js';
+    toolHeader({
+      id: 'iconkit', title: 'Icon Kit', accent: '#e3b65c', tabs: '.ikr-tabs', tools: '.ikr-art', sticky: true,
+      sub: 'Spell and ability icons for every game: painted pictures, layered frames and glyphs, and how each game uses them.',
+      help: {
+        keys: [['Click an icon', 'see it larger with its details'], ['Painted / Drawn', 'switch which art is shown']],
+        touch: [['Tap an icon', 'see it larger with its details'], ['☰', 'Painted / Drawn art']],
+      },
+    });
+  </script>
     <div class="ikr-art" role="group" aria-label="Which art to show">
       <button type="button" data-art="best" class="is-on">Painted</button>
       <button type="button" data-art="placeholder">Drawn</button>
     </div>
-  </header>
   <nav class="ikr-tabs" role="tablist" aria-label="Icon Kit views">
     <button type="button" role="tab" data-tab="builder">Builder</button>
     <button type="button" role="tab" data-tab="compare">Compare</button>

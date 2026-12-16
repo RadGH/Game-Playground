@@ -6,28 +6,31 @@
 <title>Biome Kit — biomes, rocks and props</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/biomekit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
 <body class="bk">
 <!-- Biome Kit review page (js/page.js): every biome as a square of land, every rock and prop in a gallery, and a region of
      many biomes with a road kept clear. ?mode=biome|gallery|rocks|region ?biome=<id> ?water=river|pond|lake|sea|puddles ?wview=shore|over ?group=rocks|plants|remains|ground
      ?lod=0|1|2 ?cam=ground|above ?seed=<n> ?fantasy=0|1. window.__bk = { ready, state, set(), stats() } for tests. -->
-<header class="bk-top">
-  <a class="bk-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="bk-title">
-    <h1>Biome Kit</h1>
-    <p>Biomes as data: the Tree Kit's planting, painted ground, rocks and props — ready for the world generator.</p>
-  </div>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: "biomekit", title: "Biome Kit", accent: "#8cc7b5", tabs: "#modes", hint: '#hint',
+  sub: "Biomes as data: the Tree Kit's planting, painted ground, rocks and props — ready for the world generator.",
+  help: {
+    keys: [["Drag","turn the view"],["Right-drag","move the view"],["Wheel","zoom in and out"]],
+    touch: [["Drag","turn the view"],["Two fingers","pinch to zoom, drag to move"]],
+  },
+});
+</script>
 
-<div class="bk-bar">
-  <nav class="bk-modes" id="modes" role="tablist" aria-label="View">
-    <button type="button" role="tab" data-mode="biome">Biomes</button>
-    <button type="button" role="tab" data-mode="gallery">Rocks &amp; props</button>
-    <button type="button" role="tab" data-mode="rocks">Rock sets</button>
-    <button type="button" role="tab" data-mode="region">Region</button>
-  </nav>
-</div>
+<nav class="bk-modes" id="modes" role="tablist" aria-label="View">
+  <button type="button" role="tab" data-mode="biome">Biomes</button>
+  <button type="button" role="tab" data-mode="gallery">Rocks &amp; props</button>
+  <button type="button" role="tab" data-mode="rocks">Rock sets</button>
+  <button type="button" role="tab" data-mode="region">Region</button>
+</nav>
 
 <main class="bk-main">
   <section class="bk-stage-wrap">

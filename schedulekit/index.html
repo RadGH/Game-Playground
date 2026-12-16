@@ -6,18 +6,23 @@
 <title>Schedule Kit — townsfolk's days</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="css/schedulekit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
 </head>
 <body class="sk">
 <!-- Schedule Kit review (js/page.js): a House Kit settlement and its people living a whole day, seen from above.
      ?place=farming-village|farmstead|market-town|frontier-outpost&seed=3&n=100&day=0&hour=8&speed=10&wx=clear&season=spring&who=<id>
      window.__sk = { ready, stats(), frame (ms, rolling), setClock(day, minute), setSpeed(x), select(id), life } for tests (tests/look.mjs). -->
-<header class="sk-top">
-  <a class="sk-back" href="https://games.radgh.com/tools/">← Back to tools</a>
-  <div class="sk-title">
-    <h1>Schedule Kit</h1>
-    <p>Townsfolk with whole days — work, meals, errands, chats, home and bed — on any House Kit town.</p>
-  </div>
-</header>
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: "schedulekit", title: "Schedule Kit", accent: "#e8b45a", hint: '#hint',
+  sub: "Townsfolk with whole days — work, meals, errands, chats, home and bed — on any House Kit town.",
+  help: {
+    keys: [["Click a person","follow their day"],["Drag","move the map"],["Wheel","zoom"],["Fit","show the whole town"]],
+    touch: [["Tap a person","follow their day"],["Drag","move the map"],["Pinch","zoom"]],
+  },
+});
+</script>
 
 <main class="sk-main">
   <section class="sk-stage-wrap">

@@ -252,6 +252,7 @@ class Piece:
         V = [Vector(v) for v in self.V]
         trees = []
         for k, pt in enumerate(self.parts):
+            if pt.get("open"): trees.append(None); continue   # T6: an open surface (a hull's skin) has no inside to hide things in
             fs = self.F[pt["f0"]:pt["f0"] + pt["faces"]]
             used = sorted({i for f in fs for i in f}); remap = {i: j for j, i in enumerate(used)}
             vs = [V[i] for i in used]
@@ -259,7 +260,9 @@ class Piece:
             trees.append((BVHTree.FromPolygons(vs, [[remap[i] for i in f] for f in fs]), lo, hi))
 
         def inside(q, skip):
-            for k, (t, lo, hi) in enumerate(trees):
+            for k, tr in enumerate(trees):
+                if tr is None: continue
+                t, lo, hi = tr
                 if k == skip or not (lo.x <= q.x <= hi.x and lo.y <= q.y <= hi.y and lo.z <= q.z <= hi.z): continue
                 loc, n, _, d = t.find_nearest(q)
                 if loc is not None and (q - loc).dot(n) < -1e-5: return True

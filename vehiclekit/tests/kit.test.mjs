@@ -27,25 +27,25 @@ function piece(id, key) {
   return { pos: Float64Array.from(pos), uv: Float64Array.from(uv16, x => x / 65535), tri: Uint32Array.from(idx), role, p };
 }
 
-test('the catalogue, the contract, the looks and the packed models list the same 22 models; every paint exists', () => {
+test('the catalogue, the contract, the looks and the packed models list the same 29 models; every paint exists', () => {
   const ids = [...ALL].sort();
-  assert.equal(ids.length, 22);   // 17 + Drive Kit's rover (2026-12-10) + H7's motorbike and three frontier shells
+  assert.equal(ids.length, 29);   // 17 + Drive Kit's rover (2026-12-10) + H7's motorbike and three frontier shells + T6's 3 cars, 3 boats, a sled
   assert.deepEqual(Object.keys(CONTRACT).filter(k => !k.startsWith('_')).sort(), ids);
   assert.deepEqual(Object.keys(PACK.models).sort(), ids);
   assert.deepEqual(Object.keys(LOOKS).filter(k => !k.startsWith('_')).sort(), ids);
   for (const id of ids) {
     for (const p of [...CAT[id].paints, ...CAT[id].trims, CAT[id].paint, CAT[id].trim]) assert.ok(PAINTS[p]?.hex?.match(/^#[0-9a-f]{6}$/), `${id}: paint ${p}`);
     assert.ok(CAT[id].paints.includes(CAT[id].paint) && CAT[id].trims.includes(CAT[id].trim), `${id}: default colours are in its lists`);
-    assert.equal(CAT[id].kind, CONTRACT[id].implement ? 'implement' : /trailer/.test(id) ? 'trailer' : 'vehicle');
+    assert.equal(CAT[id].kind, CONTRACT[id].kind || (CONTRACT[id].implement ? 'implement' : /trailer/.test(id) ? 'trailer' : 'vehicle'));
   }
   assert.ok(existsSync(new URL('../models/vehicles.png', import.meta.url)), 'the atlas picture');
   for (const old of ['atlas.js', 'geo.js', 'models.js']) assert.ok(!existsSync(new URL('../js/' + old, import.meta.url)), `the old code-built ${old} is gone`);
 });
 
 test('every piece samples only its own atlas tile; meshes are clean; budgets hold', () => {
-  const budget = { vehicle: 8500, trailer: 7000, implement: 6000 }, AW = PACK.atlas.w, AH = PACK.atlas.h;
+  const budget = { vehicle: 8500, trailer: 7000, implement: 6000, boat: 6000, sled: 6000 }, AW = PACK.atlas.w, AH = PACK.atlas.h;
   const faults = [];
-  assert.equal(PACK.atlas.w, 2048); assert.equal(PACK.atlas.h, 2048);
+  assert.equal(PACK.atlas.w, 2048); assert.equal(PACK.atlas.h, 3072);   // T6: 3072 tall
   for (const id of ALL) {
     const [tx, ty, ts] = PACK.models[id].tile;
     const u0 = tx / AW, u1 = (tx + ts) / AW, v1 = 1 - ty / AH, v0 = 1 - (ty + ts) / AH;
@@ -60,7 +60,7 @@ test('every piece samples only its own atlas tile; meshes are clean; budgets hol
     }
     const s = modelSpec(id), kind = CAT[id].kind;
     assert.ok(s.tris.total <= budget[kind], `${id}: ${s.tris.total} triangles (budget ${budget[kind]})`);
-    assert.ok(s.hints.length >= 3, `${id}: ${s.hints.length} materials`);
+    assert.ok(s.hints.length >= (id === 'raft' ? 2 : 3), `${id}: ${s.hints.length} materials`);   // the raft is all wood and rope by design
   }
   assert.deepEqual(faults, [], 'mesh faults');
 });
@@ -72,7 +72,7 @@ test('the footprint is the contract\'s; sizes against a 1.8 m person; wheels sta
     for (const k of [0, 2]) { near(s.bounds.min[k], b.min[k], 0.01, `${id} footprint min ${'xyz'[k]}`); near(s.bounds.max[k], b.max[k], 0.01, `${id} footprint max ${'xyz'[k]}`); }
     near(s.bounds.min[1], 0, 0.005, `${id}: sits on the ground`);
   }
-  const want = { motorbike: [2.0, 2.3, 1.2, 1.45], bicycle_frontier: [1.6, 1.9, 0.9, 1.25], jeep_frontier: [3.5, 4.1, 1.7, 2.0], boxtruck_frontier: [6.8, 7.8, 2.9, 3.4], bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8], rover: [3.8, 4.4, 2.6, 3.1] };
+  const want = { motorbike: [2.0, 2.3, 1.2, 1.45], bicycle_frontier: [1.6, 1.9, 0.9, 1.25], jeep_frontier: [3.5, 4.1, 1.7, 2.0], boxtruck_frontier: [6.8, 7.8, 2.9, 3.4], bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8], rover: [3.8, 4.4, 2.6, 3.1], sedan: [4.4, 4.8, 1.3, 1.5], wagon: [4.6, 5.0, 1.38, 1.6], mailvan: [4.8, 5.2, 2.0, 2.3], rowboat: [3.9, 4.4, 0.7, 0.9], canoe: [4.5, 5.0, 0.55, 0.75], raft: [3.8, 4.6, 1.0, 1.3], sled: [2.3, 2.8, 0.9, 1.15] };
   for (const [id, [l0, l1, h0, h1]] of Object.entries(want)) {
     const s = modelSpec(id), len = s.bounds.max[2] - s.bounds.min[2], h = s.bounds.max[1];
     assert.ok(len >= l0 && len <= l1, `${id}: ${len} m long`); assert.ok(h >= h0 && h <= h1, `${id}: ${h} m tall`);
@@ -86,10 +86,11 @@ test('sockets: a driver first, seats inside the footprint, hitches at the back, 
   for (const id of VEHICLES.filter(v => !/trailer/.test(v))) {
     const s = modelSpec(id), S = s.sockets;
     assert.ok(S.seats.length >= 1, `${id}: has seats`);
-    assert.ok(['drive', 'pedal'].includes(S.seats[0].pose), `${id}: seat 0 is the driver`);
+    const craft = ['boat', 'sled'].includes(CAT[id].kind);
+    assert.ok((craft ? ['row', 'paddle', 'stand'] : ['drive', 'pedal']).includes(S.seats[0].pose), `${id}: seat 0 is the driver`);
     for (const st of S.seats) {
       assert.ok(Math.abs(st.at[0]) <= s.dims.width / 2 && Math.abs(st.at[2]) <= s.dims.length / 2, `${id}: a seat outside the footprint`);
-      assert.ok(st.at[1] > 0.5 && st.at[1] < 1.8, `${id}: seat height ${st.at[1]}`);
+      assert.ok(st.at[1] > (craft ? 0.15 : 0.5) && st.at[1] < 1.8, `${id}: seat height ${st.at[1]}`);   // a boat's thwart is low
     }
     assert.equal(S.seats[0].hands.length, 2, `${id}: two hand points`);
     if (S.hitch) assert.ok(S.hitch[2] < s.bounds.min[2] + 0.4, `${id}: the hitch is at the back`);
@@ -213,4 +214,27 @@ test('H7: module marks — rack / plating / mast / drone / engine where the desi
   assert.equal(modelSpec('motorbike').marks.drone.on, 'fork', 'the bike\'s drone rides on the fork');
   for (const id of ['bicycle_frontier']) assert.ok(!K.markNames(id).includes('mast') && !K.markNames(id).includes('drone'));
   for (const id of ALL.filter(i => !MARKS[i])) assert.deepEqual(K.markNames(id), [], `${id}: no marks`);
+});
+
+// ------------------------------------------------------------------------------------------------ T6 (2026-12-16)
+test('T6: the townsfolk cars are road cars; the boats and the sled have no wheels; the rowboat rows', () => {
+  for (const id of ['sedan', 'wagon', 'mailvan']) {
+    const s = modelSpec(id);
+    assert.equal(s.wheels.length, 4, id); assert.equal(s.wheels.filter(w => w.steer).length, 2, id);
+    assert.ok(s.sockets.hitch && s.sockets.lamps.head.length === 2 && s.sockets.lamps.tail.length === 2, id);
+    assert.ok(CONTRACT[id].movers.some(m => m.kind === 'steering_wheel'), id + ': a steering wheel');
+  }
+  assert.ok(modelSpec('sedan').sockets.seats.length === 4 && modelSpec('wagon').sockets.bed.slots.length === 6 && modelSpec('mailvan').sockets.bed.slots.length === 12);
+  for (const id of ['rowboat', 'canoe', 'raft', 'sled']) {
+    const s = modelSpec(id);
+    assert.equal(s.wheels.length, 0, id); assert.equal(s.sockets.hitch, null, id);
+    for (const st of s.sockets.seats) assert.ok(Math.abs(st.at[0]) < s.dims.width / 2 && st.at[2] > s.bounds.min[2] && st.at[2] < s.bounds.max[2], id + ': seat aboard');
+  }
+  assert.ok(modelSpec('sled').sockets.pull[2] > modelSpec('sled').bounds.max[2] - 0.4, 'the sled is pulled from the front');
+  const boat = K.buildModel('rowboat'), oars = boat.userData.movers.filter(m => m.kind === 'oar');
+  assert.equal(oars.length, 2); assert.ok(oars.every(m => m.node));
+  K.animateModel(boat, { row: 0 }); const a = oars[0].node.rotation.y;
+  K.animateModel(boat, { row: Math.PI / 2 }); assert.notEqual(oars[0].node.rotation.y, a, 'the oars sweep');
+  assert.ok(Math.sign(oars[0].node.rotation.y) !== Math.sign(oars[1].node.rotation.y), 'the two oars mirror each other');
+  assert.equal(boat.userData.kind, 'boat');
 });

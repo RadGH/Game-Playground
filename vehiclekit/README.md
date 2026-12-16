@@ -1,6 +1,6 @@
 # Vehicle Kit
 
-**Status** — H7 (2026-12-12, Farhaul): a two-seat near-future **trail motorbike** (a fork that steers about its raked
+**Status** — T6 (2026-12-16, tools overhaul): Round 5's townsfolk vehicles and craft — a **sedan**, a **station wagon** with wood-grain panels and a **mail van** (all three drivable in Drive Kit), and a **rowboat** (oars that row), an **open canoe**, a **log raft** and a **wooden cargo sled**: same Blender → Codex paint → bake route, 29 models on a 2048 × 3072 atlas; see "T6". H7 (2026-12-12, Farhaul): a two-seat near-future **trail motorbike** (a fork that steers about its raked
 axis, lower legs riding the front wheel, a swingarm following the back wheel) and **near-future frontier shells** of the
 bicycle, jeep and box truck (`bicycle_frontier`, `jeep_frontier`, `boxtruck_frontier`: every size, seat, socket and
 wheel exactly their model's), **module marks** (cargo rack, plating, scanner mast, repair drone, tuned engine) shown with
@@ -14,13 +14,13 @@ spent (the fal key on this PC was refused, 401).
 
 **Play** — `http://localhost:8401/vehiclekit/` on this PC (`http://192.168.1.111:8401/vehiclekit/` on the LAN). Deep links:
 `?v=tractor_red&top=1`, `?v=seeder` (on the tractor), `?v=trailer` (behind the pickup), `?mode=lineup`, `?v=pickup&paint=red&mud=1`,
-`?v=pickup&sockets=1`, `?v=jeep&cam=game`, `?pixel=1`, `?v=motorbike&marks=all`, `?v=jeep_frontier&marks=rack,mast`. Before / after:
+`?v=pickup&sockets=1`, `?v=jeep&cam=game`, `?pixel=1`, `?v=motorbike&marks=all`, `?v=jeep_frontier&marks=rack,mast`, `?v=rowboat&spin=1` (T6: oars rowing), `?v=sled`. Before / after:
 `shots/rebuild/sheet_*.png`; H7: `shots/h7/`.
 
-**Next** — Round 5 (Larkfield V4): townsfolk vehicles (sedan, station wagon with wood panels, mail van, Ezra's old tractor
-as part / colour variants), the valley school bus, a railcar + carriage, ferry launch, rowboat, canoe, raft, sled — each
-one is a function in `tools/blender/vk_models.py` + a row in `data/vehicles.json`, `data/looks.json` and the contract
-(new sockets), then the pipeline below.
+**Next** — the rest of Round 5 (Larkfield V4): Ezra's old tractor (a part / colour variant), the valley school bus, a railcar +
+carriage, the ferry launch — each one a function in `tools/blender/vk_models.py` + a row in `data/vehicles.json`,
+`data/looks.json` and the contract, then the pipeline below (`tools/fit-bounds.mjs` sets a new model's footprint from the build).
+Seated rowing / paddling clips for Tabard riders (the seats name the poses `row` and `paddle`).
 
 **Parked** — Opening doors and tailgates; a steering front fork on the bicycle (the wheel steers, the bars are part of the
 body); interiors of the closed cabs (you look at roofs from the game's camera); headlight beams (the game lights them
@@ -140,6 +140,35 @@ Shots (`node vehiclekit/tests/h7-shots.mjs [kit,drive]`, heavy lock): `shots/h7/
 `turntable-<id>.jpg` (8 turns, top-down, game camera), `mark-<id>-<mark>.jpg` (front and back 3/4), `paint-*.jpg`,
 `old-new-*.jpg`, `motorbike-sockets.jpg`, `drive-<desk|phone>-<track|realm>-motorbike.jpg`; `report.json`.
 
+## T6: townsfolk cars, boats and a sled (2026-12-16, tools overhaul)
+
+| id | What | Seats | Load | Notes |
+|---|---|---|---|---|
+| `sedan` | Round-lamp four-door sedan: hood, cabin and boot, chrome side trim, round headlamps, two-tone roof | 4 | 4 (boot) | 4.62 × 1.92 m (mirrors), 1.48 m; Drive Kit preset (rear drive, road tyres) |
+| `wagon` | Station wagon: a long roof to the tailgate, wood-grain side panels in a light frame, chrome roof rails + rack bars | 4 | 6 (load bay) | 4.88 m; pet in the load bay; Drive Kit preset |
+| `mailvan` | Mail van: short hood and tall box body in one, a band of the second colour, a plain sign board over the windscreen (no lettering), sliding kerb-side door, twin back doors, a step | 2 | 12 (van) | 5.05 × 2.17 m; Drive Kit preset (heavier, low gearing) |
+| `rowboat` | Clinker-look rowboat: double-walled hull (outer skin in the body colour, the inside varnished wood whatever the swatch), transom, stem post, keel following the bottom, three thwarts, floorboards, oarlocks | rower (`row`, facing aft, hands on the oars) + 2 | 2 (hull) | 3.8 m hull; movers `oar_l` / `oar_r` (`kind: oar`): `animateModel(m, { row: phase })` swings them out and sweeps; `sockets.oarlocks` |
+| `canoe` | Open canoe: raised stems, small end decks, cane seats, a yoke, two paddles lying inside | 2 (`paddle`) | 2 | 4.8 m |
+| `raft` | Log raft: seven peeled logs, two lashed cross logs, a crutch post + steering sweep, a crate, a rope coil, a punting pole | steersman (`stand`) + 2 | 4 (deck) | nothing to recolour (all wood and rope) |
+| `sled` | Wooden cargo sled: runners curling up at the front, slatted deck, side rails, a bent handlebar, a lashed canvas bundle, a tow bar | driver standing on the runner tails (`stand`) + 1 | 4 (deck) | `sockets.pull` = where it is towed from |
+
+**Craft** (`kind: boat | sled` in the catalogue and `contract[id].kind`): no wheels, no hitch, no lamps; a boat's keel and a
+sled's runners stand on y = 0 (a game floats a boat by putting its waterline — about 0.14 m — on the water and draws no water inside the hull; the review page lays its water patch just over the keel line instead). The review page
+shows them under **Boats and sleds**, on a patch of water or snow, and in a back row of the line-up; **Oars rowing** (the
+Wheels turning button on a boat) rows the oars. Drive Kit drives none of them (it has no water or snow yet).
+
+**Hulls** (`hull()` in `vk_models.py`): stations (z, half beam, keel height, gunwale height) from stern to bow; each
+cross-section a U round the keel (`power` rounds the bilge, `flare` leans the sides out); an outer skin, an inner skin
+`t` inside it, the gunwale tops and the two end bands — one closed shell of quads, extra stations so no gunwale strip is a
+needle; `hull()` returns the inner half-width at (z, height) so seats and decks meet the skin exactly (a seat takes the
+narrower of its two ends). The transom and stem posts cover the end bands. It is two parts that meet along the gunwale (welded by position in the mesh checks): the outer skin takes the body colour, the inside (inner skin, gunwale tops, end bands) is fixed wood, so a swatch never tints the varnished inside; both are flagged `open` so `Piece.cull` neither hides them nor hides anything inside them (vk_lib.py).
+
+**Numbers:** triangles sedan 4,183 · wagon 5,646 · mail van 4,451 · rowboat 2,670 (oars included) · canoe 1,870 · raft 2,378 ·
+sled 3,090. Mesh QA (Tabard's rules) 0 faults on every piece. Codex painted all seven first try, US$0. The atlas grew to
+2048 × 3072 (every UV is normalised, so nothing that loads it changed). New tool: `tools/fit-bounds.mjs <id…>` writes a NEW
+model's footprint and sizes into the contract from what Blender built (frozen models are refused).
+Pictures: `shots/tools-overhaul/t6/vehicle-*.png` (playground root).
+
 ## How a model is made (the Tabard prop route, adapted to vehicles)
 
 All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser-guard.cjs`), never run two at once.
@@ -184,6 +213,7 @@ All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser
 | `tools/blender/vk_lib.py`, `vk_models.py`, `vk_build.py` | Shapes, the 17 models, the Blender build + UVs. |
 | `tools/vk_scene.py`, `vk_views.py`, `vk_align.py`, `vk_bake.py`, `vk_pack.py` | The clay sheet, alignment, projection bake and packing (numpy, no Blender). |
 | `tools/paint.mjs`, `tools/fal-paint.mjs` | Painting with Codex / FLUX Kontext. |
+| `tools/fit-bounds.mjs` | T6: a new model's contract footprint + sizes from its Blender build |
 | `tools/rebuild_sheet.py`, `tests/rebuild-shots.mjs` | Before / after sheets (`shots/rebuild/`). |
 | `tests/h7-shots.mjs` | H7 pictures (line-up, turntables, marks, paint swaps, the motorbike in Drive Kit) → `shots/h7/`. |
 | `tests/kit.test.mjs` | Node (8 tests; H7: old contracts frozen, shells equal their models, the motorbike's seats / fork / swingarm, marks): catalogue = contract = models; UVs inside their tile; clean meshes (Tabard's qa-mesh checks: no stacked / squashed layers, slivers, broken edges); budgets; the contract footprint; sizes vs a person; wheels on the ground; sockets; lamps on the model; three.js models textured, one material, swaps, animation. |
@@ -191,6 +221,7 @@ All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser
 
 ## History
 
+- **2026-12-16** — Tools overhaul T6: sedan, station wagon, mail van (Drive Kit presets), rowboat (rowing oars), canoe, log raft, cargo sled; `hull()`, craft kinds `boat` / `sled`, the review page's Boats and sleds group with water / snow patches, the atlas 2048 × 3072, `tools/fit-bounds.mjs`; 29 models.
 - **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); a Tabard traveller stands beside the 1.8 m post.
 - 2026-12-12 (H7, Farhaul helper) — the `motorbike` (fork / fork_lower / swingarm movers), three near-future frontier
   shells, module marks (`setMarks`, `suspendModel`, `markNames`), the marks paint sheet, `slab()`, the atlas 2048 tall,

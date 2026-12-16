@@ -164,7 +164,7 @@ export function suspendModel(model, travel = {}, { wheels = true } = {}) {
 }
 
 /** Wheels roll with distance, front wheels steer, implements lower, rotors spin. */
-export function animateModel(model, { roll = 0, steer = 0, lowered = null, spin = 0 } = {}) {
+export function animateModel(model, { roll = 0, steer = 0, lowered = null, spin = 0, row = null } = {}) {
   const U = model.userData;
   for (const w of U.wheels) {
     if (w.fixed) continue;
@@ -176,6 +176,8 @@ export function animateModel(model, { roll = 0, steer = 0, lowered = null, spin 
     if (m.kind === 'steering_wheel') m.node.rotation.y = -steer * 6;
     else if (m.kind === 'fork') turnFork(m, steer);
     else if (m.kind === 'rotor' || m.kind === 'reel') m.node.rotation.x -= spin;
+    // T6: a rowboat's oars — row = the stroke's phase (radians): swung out from trailing, sweeping, blade dipped on the pull
+    else if (m.kind === 'oar' && row != null) { m.node.rotation.y = -m.side * (1.2 + 0.42 * Math.sin(row)); m.node.rotation.z = -m.side * (0.2 + 0.11 * Math.cos(row)); }   // blades dipped on the pull, lifted on the way back
   }
   if (lowered != null && U.implement) U.holder.position.y = (1 - lowered) * 0.35;
 }

@@ -246,5 +246,192 @@
     "seats": [{ "role": "driver", "label": "Driver" }, { "role": "passenger", "label": "Passenger" }],
     "gunner": "none",
     "cargoMax": 1500
+  },
+  "sedan": {
+    "name": "Sedan",
+    "model": "sedan",
+    "health": 420,
+    "about": "T6 (2026-12-16): Vehicle Kit's round-lamp four-door sedan, a townsfolk road car: rear-wheel drive, a soft comfortable ride on road tyres, a four-speed automatic. Happiest on roads and gravel; grass slopes and mud are hard work.",
+    "body": {
+      "mass": 1150,
+      "com": [0, 0.5, 0.05],
+      "maxPitchRoll": 180,
+      "hull": [{ "at": [0, 0.62, 0], "half": [0.84, 0.31, 2.22] }, { "at": [0, 1.15, -0.12], "half": [0.74, 0.27, 1] }]
+    },
+    "contact": { "tester": "cylinder", "convexFraction": 0.1 },
+    "axles": [
+      {
+        "name": "Front",
+        "wheels": ["wheel_fl", "wheel_fr"],
+        "steer": 36,
+        "brake": 1600,
+        "handbrake": 0,
+        "antiRoll": 900,
+        "suspension": { "min": 0.1, "max": 0.38, "preload": 0, "frequency": 1.35, "damping": 0.42 },
+        "tyre": { "long": [[0, 0], [0.08, 1.1], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.05], [20, 0.88], [90, 0.78]] },
+        "wheel": { "inertia": 0.8, "damping": 0.2 },
+        "diff": { "ratio": 3.55, "split": 0.5, "limitedSlip": 1.4, "share": 0 }
+      },
+      {
+        "name": "Rear",
+        "wheels": ["wheel_rl", "wheel_rr"],
+        "steer": 0,
+        "brake": 1300,
+        "handbrake": 3500,
+        "antiRoll": 500,
+        "suspension": { "min": 0.1, "max": 0.38, "preload": 0, "frequency": 1.3, "damping": 0.42 },
+        "tyre": { "long": [[0, 0], [0.08, 1.1], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.05], [20, 0.88], [90, 0.78]] },
+        "wheel": { "inertia": 0.8, "damping": 0.2 },
+        "diff": { "ratio": 3.55, "split": 0.5, "limitedSlip": 1.4, "share": 1 }
+      }
+    ],
+    "engine": { "maxTorque": 240, "minRPM": 800, "maxRPM": 5600, "curve": [[0, 0.7], [0.55, 1], [1, 0.82]], "inertia": 0.4, "damping": 0.2 },
+    "gearbox": {
+      "mode": "auto",
+      "gears": [3.4, 2.1, 1.4, 1],
+      "reverse": [-3.3],
+      "switchTime": 0.4,
+      "clutchReleaseTime": 0.3,
+      "switchLatency": 0.5,
+      "shiftUp": 4600,
+      "shiftDown": 2000,
+      "clutchStrength": 10
+    },
+    "drivetrain": { "axleLimitedSlip": 1.4 },
+    "variants": {
+      "Sports springs": { "axles.*.suspension.frequency": 1.9, "axles.*.suspension.damping": 0.6, "axles.*.antiRoll": 1800 },
+      "Snow tyres": { "axles.*.tyre.long.1.1": 1.25, "axles.*.tyre.lat.1.1": 1.18 }
+    },
+    "seats": [
+      { "role": "driver", "label": "Driver" },
+      { "role": "passenger", "label": "Front passenger" },
+      { "role": "passenger", "label": "Back left" },
+      { "role": "passenger", "label": "Back right" }
+    ],
+    "gunner": "none: a townsfolk vehicle",
+    "cargoMax": 300
+  },
+  "wagon": {
+    "name": "Station wagon",
+    "model": "wagon",
+    "health": 440,
+    "about": "T6 (2026-12-16): Vehicle Kit's wood-panelled station wagon: the sedan's running gear with a longer body, a heavier back end and a bigger load; a little more engine for it.",
+    "body": {
+      "mass": 1320,
+      "com": [0, 0.53, -0.05],
+      "maxPitchRoll": 180,
+      "hull": [{ "at": [0, 0.63, 0], "half": [0.86, 0.32, 2.36] }, { "at": [0, 1.17, -0.5], "half": [0.78, 0.28, 1.72] }]
+    },
+    "contact": { "tester": "cylinder", "convexFraction": 0.1 },
+    "axles": [
+      {
+        "name": "Front",
+        "wheels": ["wheel_fl", "wheel_fr"],
+        "steer": 35,
+        "brake": 1700,
+        "handbrake": 0,
+        "antiRoll": 900,
+        "suspension": { "min": 0.1, "max": 0.38, "preload": 0, "frequency": 1.35, "damping": 0.44 },
+        "tyre": { "long": [[0, 0], [0.08, 1.1], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.05], [20, 0.88], [90, 0.78]] },
+        "wheel": { "inertia": 0.8, "damping": 0.2 },
+        "diff": { "ratio": 3.7, "split": 0.5, "limitedSlip": 1.4, "share": 0 }
+      },
+      {
+        "name": "Rear",
+        "wheels": ["wheel_rl", "wheel_rr"],
+        "steer": 0,
+        "brake": 1400,
+        "handbrake": 3800,
+        "antiRoll": 600,
+        "suspension": { "min": 0.1, "max": 0.38, "preload": 0, "frequency": 1.45, "damping": 0.45 },
+        "tyre": { "long": [[0, 0], [0.08, 1.1], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.05], [20, 0.88], [90, 0.78]] },
+        "wheel": { "inertia": 0.8, "damping": 0.2 },
+        "diff": { "ratio": 3.7, "split": 0.5, "limitedSlip": 1.4, "share": 1 }
+      }
+    ],
+    "engine": { "maxTorque": 270, "minRPM": 800, "maxRPM": 5200, "curve": [[0, 0.75], [0.5, 1], [1, 0.82]], "inertia": 0.45, "damping": 0.2 },
+    "gearbox": {
+      "mode": "auto",
+      "gears": [3.4, 2.1, 1.4, 1],
+      "reverse": [-3.3],
+      "switchTime": 0.4,
+      "clutchReleaseTime": 0.3,
+      "switchLatency": 0.5,
+      "shiftUp": 4300,
+      "shiftDown": 1900,
+      "clutchStrength": 10
+    },
+    "drivetrain": { "axleLimitedSlip": 1.4 },
+    "variants": {
+      "Loaded for a trip": { "body.mass": 1650, "body.com": [0, 0.6, -0.4], "axles.1.suspension.frequency": 1.6 },
+      "Snow tyres": { "axles.*.tyre.long.1.1": 1.25, "axles.*.tyre.lat.1.1": 1.18 }
+    },
+    "seats": [
+      { "role": "driver", "label": "Driver" },
+      { "role": "passenger", "label": "Front passenger" },
+      { "role": "passenger", "label": "Back left" },
+      { "role": "passenger", "label": "Back right" }
+    ],
+    "gunner": "none: a townsfolk vehicle",
+    "cargoMax": 500
+  },
+  "mailvan": {
+    "name": "Mail van",
+    "model": "mailvan",
+    "health": 600,
+    "about": "T6 (2026-12-16): Vehicle Kit's mail van: tall and boxy, two seats and a load bay; rear-wheel drive with low gearing for stop-and-go rounds, long soft springs for country lanes, a high centre of mass (take bends gently).",
+    "body": {
+      "mass": 1750,
+      "com": [0, 0.72, 0.2],
+      "maxPitchRoll": 180,
+      "hull": [{ "at": [0, 0.74, 0], "half": [0.92, 0.37, 2.42] }, { "at": [0, 1.6, -0.4], "half": [0.9, 0.5, 1.95] }]
+    },
+    "contact": { "tester": "cylinder", "convexFraction": 0.1 },
+    "axles": [
+      {
+        "name": "Front",
+        "wheels": ["wheel_fl", "wheel_fr"],
+        "steer": 34,
+        "brake": 2600,
+        "handbrake": 0,
+        "antiRoll": 900,
+        "suspension": { "min": 0.1, "max": 0.46, "preload": 0, "frequency": 1.3, "damping": 0.42 },
+        "tyre": { "long": [[0, 0], [0.08, 1.1], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.05], [20, 0.88], [90, 0.78]] },
+        "wheel": { "inertia": 1.2, "damping": 0.2 },
+        "diff": { "ratio": 4.1, "split": 0.5, "limitedSlip": 1.4, "share": 0 }
+      },
+      {
+        "name": "Rear",
+        "wheels": ["wheel_rl", "wheel_rr"],
+        "steer": 0,
+        "brake": 2100,
+        "handbrake": 6000,
+        "antiRoll": 600,
+        "suspension": { "min": 0.1, "max": 0.46, "preload": 0, "frequency": 1.4, "damping": 0.45 },
+        "tyre": { "long": [[0, 0], [0.08, 1.1], [0.25, 0.95], [1, 0.8]], "lat": [[0, 0], [5, 1.05], [20, 0.88], [90, 0.78]] },
+        "wheel": { "inertia": 1.2, "damping": 0.2 },
+        "diff": { "ratio": 4.1, "split": 0.5, "limitedSlip": 1.4, "share": 1 }
+      }
+    ],
+    "engine": { "maxTorque": 330, "minRPM": 750, "maxRPM": 4600, "curve": [[0, 0.8], [0.45, 1], [1, 0.8]], "inertia": 0.55, "damping": 0.15 },
+    "gearbox": {
+      "mode": "auto",
+      "gears": [3.6, 2.2, 1.45, 1],
+      "reverse": [-3.3],
+      "switchTime": 0.4,
+      "clutchReleaseTime": 0.3,
+      "switchLatency": 0.5,
+      "shiftUp": 3800,
+      "shiftDown": 1700,
+      "clutchStrength": 10
+    },
+    "drivetrain": { "axleLimitedSlip": 1.4 },
+    "variants": {
+      "Full of parcels": { "body.mass": 2300, "body.com": [0, 0.82, -0.3], "axles.1.suspension.frequency": 1.85 },
+      "Four-wheel drive": { "axles.0.diff.share": 0.4, "axles.1.diff.share": 0.6 }
+    },
+    "seats": [{ "role": "driver", "label": "Driver" }, { "role": "passenger", "label": "Passenger" }],
+    "gunner": "none: a townsfolk vehicle",
+    "cargoMax": 900
   }
 }

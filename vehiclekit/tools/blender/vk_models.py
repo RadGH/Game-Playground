@@ -850,3 +850,291 @@ def steering(R):
     p.box((R * 2, 0.025, 0.035), (0, 0, 0), r=0.008, segs=1, hint="chrome", name="spoke")
     p.cyl(0.045, 0.06, "y", segs=8, bevel=0.012, hint="chrome", name="hub")
     return p
+
+
+# ------------------------------------------------------------------------------------------------ T6 (2026-12-16)
+import bmesh
+from mathutils import Vector
+
+
+# Round 5 for the tools overhaul: three townsfolk cars (Larkfield V4: sedan, station wagon with wood panels, mail van)
+# and four craft without wheels (rowboat, canoe, log raft, sled — Larkfield's lake, regatta and winter). Same route:
+# chunky closed parts sunk into each other, Codex paint sheet, projection bake, the shared atlas.
+def _car_side(p, s, zf, zr, yc, r_in, r_out, x, mirror_at):
+    for zc in (zf, zr): p.arch(zc, yc, r_in, r_out, s * x, 0.08, name="wheel arch")
+    mirror(p, s, *mirror_at)
+
+
+def sedan(C):
+    """a rounded 1960s-70s four-door sedan: three boxes (hood, cabin, boot), round twin-ring headlamps, chrome trim"""
+    p = Piece("body"); W = 1.7
+    p.prism([(-2.2, 0.3), (2.2, 0.3), (2.22, 0.76), (1.95, 0.9), (-1.98, 0.93), (-2.22, 0.66)], W, fil=[0.14, 0.16, 0.2, 0.2, 0.2, 0.14], r=0.1, role="paint", name="body")
+    p.prism([(-1.36, 0.86), (1.12, 0.86), (0.44, 1.48), (-0.8, 1.48)], W - 0.18, fil=[0, 0, 0.16, 0.16], r=0.08, role="trim", hint="trim", name="cabin")
+    sidewin(p, [(-1.2, 0.96), (0.98, 0.96), (0.46, 1.35), (-0.75, 1.35)], W - 0.155)
+    for z in (-0.13,):
+        for s in (1, -1): p.box((0.07, 0.44, 0.09), (s * 0.775, 1.17, z), r=0.02, segs=1, role="trim", hint="trim", name="door pillar")
+    pane_on(p, (1.12, 0.86), (0.44, 1.48), 0.1, 0.88, 1.36)
+    pane_on(p, (-1.36, 0.86), (-0.8, 1.48), 0.1, 0.86, 1.3, name="rear window")
+    p.box((0.86, 0.22, 0.07), (0, 0.6, 2.2), r=0.03, segs=1, hint="grille", name="grille")
+    for s in (1, -1):
+        p.lamp((s * 0.6, 0.66, 2.2), 0.1, 1, name="headlamp")
+        p.lamp((s * 0.68, 0.44, 2.19), 0.04, 1, hint="amber", ring=False, name="indicator")
+        p.lamp((s * 0.62, 0.74, -2.2), 0.075, -1, hint="taillamp", name="tail lamp")
+        p.lamp((s * 0.42, 0.74, -2.2), 0.045, -1, hint="lamp", ring=False, name="reversing lamp")
+        _car_side(p, s, 1.38, -1.32, 0.31, 0.35, 0.44, 0.83, (0.82, 0.98, 0.7, 0.96))
+        slab(p, (0.025, 0.035, 3.2), (s * 0.855, 0.68, 0.02), r=0.008, segs=1, hint="chrome", name="side trim")
+    p.box((1.78, 0.13, 0.13), (0, 0.36, 2.24), r=0.05, segs=2, hint="chrome", name="front bumper")
+    p.box((1.78, 0.13, 0.13), (0, 0.4, -2.24), r=0.05, segs=2, hint="chrome", name="rear bumper")
+    plate(p, (0, 0.5, 2.25)); plate(p, (0, 0.56, -2.232))
+    return p, {}
+
+
+def wagon(C):
+    """a 1970s station wagon: a long roof to the tailgate, wood-grain side panels framed in light trim, a roof rack"""
+    p = Piece("body"); W = 1.74
+    p.prism([(-2.34, 0.3), (2.34, 0.3), (2.36, 0.78), (2.05, 0.92), (-2.3, 0.95), (-2.36, 0.62)], W, fil=[0.12, 0.16, 0.2, 0.2, 0.12, 0.12], r=0.1, role="paint", name="body")
+    p.prism([(-2.3, 0.88), (1.22, 0.88), (0.54, 1.5), (-2.2, 1.52), (-2.3, 1.34)], W - 0.16, fil=[0, 0, 0.16, 0.1, 0.08], r=0.08, role="paint", name="cabin")
+    sidewin(p, [(-2.1, 0.98), (1.08, 0.98), (0.58, 1.39), (-2.04, 1.4)], W - 0.135)
+    for z in (-0.06, -1.15):
+        for s in (1, -1): p.box((0.07, 0.46, 0.1), (s * 0.802, 1.19, z), r=0.02, segs=1, role="paint", name="window pillar")
+    pane_on(p, (1.22, 0.88), (0.54, 1.5), 0.1, 0.88, 1.4)
+    p.box((1.36, 0.46, 0.05), (0, 1.19, -2.31), r=0.02, segs=1, hint="glass", name="tailgate window")
+    p.box((0.92, 0.24, 0.07), (0, 0.62, 2.35), r=0.03, segs=1, hint="grille", name="grille")
+    for s in (1, -1):
+        # the wood-grain panel along the side, in a light frame
+        slab(p, (0.03, 0.37, 4.05), (s * 0.878, 0.655, -0.075), hint="wood", name="wood panel")
+        slab(p, (0.03, 0.035, 4.0), (s * 0.892, 0.86, -0.08), r=0.008, segs=1, role="trim", hint="trim", name="panel frame")
+        slab(p, (0.03, 0.035, 4.0), (s * 0.892, 0.45, -0.08), r=0.008, segs=1, role="trim", hint="trim", name="panel frame")
+        p.lamp((s * 0.6, 0.68, 2.35), 0.1, 1, name="headlamp")
+        p.lamp((s * 0.72, 0.45, 2.34), 0.04, 1, hint="amber", ring=False, name="indicator")
+        p.box((0.1, 0.26, 0.06), (s * 0.66, 0.78, -2.345), r=0.02, segs=1, hint="taillamp", name="tail lamp")
+        p.lamp((s * 0.44, 0.78, -2.35), 0.04, -1, hint="lamp", ring=False, name="reversing lamp")
+        _car_side(p, s, 1.48, -1.42, 0.31, 0.35, 0.44, 0.84, (0.83, 1.0, 0.82, 0.98))
+        p.tube((s * 0.62, 1.5, 0.3), (s * 0.62, 1.5, -2.0), 0.022, segs=6, hint="chrome", name="roof rail")
+        for z in (0.25, -1.95): p.box((0.05, 0.08, 0.06), (s * 0.62, 1.5, z), r=0.015, segs=1, hint="chrome", name="rail foot")
+    for z in (-0.3, -1.3): p.tube((0.62, 1.53, z), (-0.62, 1.53, z), 0.02, segs=6, hint="chrome", name="rack bar")
+    p.box((1.8, 0.13, 0.13), (0, 0.38, 2.38), r=0.05, segs=2, hint="chrome", name="front bumper")
+    p.box((1.8, 0.13, 0.13), (0, 0.4, -2.38), r=0.05, segs=2, hint="chrome", name="rear bumper")
+    plate(p, (0, 0.52, 2.402)); plate(p, (0, 0.58, -2.372))
+    return p, {}
+
+
+def mailvan(C):
+    """a 1970s mail van: a short hood and a tall box body in one, a sliding side door, twin back doors, a roof-front
+    sign board (no lettering), a band of the second colour round the body"""
+    p = Piece("body"); W = 1.86
+    p.prism([(-2.4, 0.36), (2.36, 0.36), (2.42, 0.62), (2.42, 1.02), (2.0, 1.12), (1.55, 1.18), (1.55, 1.1), (-2.4, 1.1)], W, fil=[0.08, 0.08, 0.12, 0.14, 0.08, 0, 0, 0.08], r=0.1, role="paint", name="lower body")
+    p.prism([(-2.4, 1.04), (1.62, 1.04), (1.2, 2.08), (-2.38, 2.1)], W - 0.04, fil=[0.06, 0, 0.18, 0.12], r=0.09, role="paint", name="box body")
+    slab(p, (W + 0.012, 0.16, 3.95), (0, 1.22, -0.43), r=0.01, segs=1, role="trim", hint="trim", name="colour band")
+    sidewin(p, [(0.62, 1.34), (1.5, 1.34), (1.24, 1.94), (0.62, 1.94)], W - 0.015)
+    pane_on(p, (1.62, 1.04), (1.2, 2.08), 0.18, 0.9, 1.6)
+    for s in (1, -1):
+        p.box((0.05, 0.64, 0.08), (s * 0.925, 1.64, 0.58), r=0.015, segs=1, role="paint", name="door pillar")
+        p.lamp((s * 0.66, 0.9, 2.41), 0.11, 1, name="headlamp")
+        p.lamp((s * 0.66, 0.66, 2.41), 0.04, 1, hint="amber", ring=False, name="indicator")
+        p.box((0.12, 0.3, 0.06), (s * 0.82, 0.86, -2.405), r=0.02, segs=1, hint="taillamp", name="tail lamp")
+        p.lamp((s * 0.82, 1.96, 1.24), 0.035, 1, hint="amber", ring=False, name="marker lamp")
+        for zc in (1.55, -1.5): p.arch(zc, 0.34, 0.38, 0.48, s * 0.93, 0.08, name="wheel arch")
+        mirror(p, s, 0.92, 1.36, 1.5, 1.06)
+    # the sliding side door (the kerb side) and the twin back doors: seams as thin dark slabs, handles
+    slab(p, (0.02, 0.95, 0.03), (-0.935, 1.55, 0.5), r=0.006, segs=1, hint="dark", name="door seam")
+    slab(p, (0.02, 0.95, 0.03), (-0.935, 1.55, -0.55), r=0.006, segs=1, hint="dark", name="door seam")
+    p.box((0.04, 0.04, 0.16), (-0.94, 1.45, -0.4), r=0.01, segs=1, hint="chrome", name="door handle")
+    p.box((0.03, 0.04, 0.16), (0.94, 1.36, 0.9), r=0.01, segs=1, hint="chrome", name="door handle")
+    slab(p, (0.03, 1.5, 0.02), (0, 1.32, -2.405), r=0.006, segs=1, hint="dark", name="back door seam")
+    for s in (1, -1):
+        slab(p, (0.36, 0.4, 0.03), (s * 0.42, 1.62, -2.41), hint="glass", name="back window")
+        p.box((0.04, 0.16, 0.04), (s * 0.08, 1.2, -2.43), r=0.01, segs=1, hint="chrome", name="back handle")
+    p.box((1.1, 0.26, 0.06), (0, 2.04, 1.28), r=0.03, segs=1, rot=(0.38, 0, 0), role="trim", hint="trim", name="sign board")
+    p.box((1.2, 0.3, 0.07), (0, 0.84, 2.41), r=0.03, segs=1, hint="grille", name="grille")
+    p.box((1.94, 0.16, 0.16), (0, 0.42, 2.44), r=0.05, segs=2, hint="chrome", name="front bumper")
+    p.box((1.9, 0.14, 0.18), (0, 0.44, -2.44), r=0.04, segs=1, hint="steel", name="rear step bumper")
+    p.box((0.2, 0.06, 0.4), (0.86, 0.34, 1.06), r=0.015, segs=1, hint="steel", name="step")
+    plate(p, (0, 0.6, 2.43)); plate(p, (0, 0.68, -2.42))
+    return p, {}
+
+
+def hull(p, stations, n=12, t=0.035, flare=0.12, power=0.62, role=None, hint="wood", name="hull", inner="wood"):
+    """a boat's double-walled hull: stations [(z, half beam, keel y, gunwale y)] from stern to bow; each cross-section a
+    U from the left gunwale down round the keel to the right one (power < 1 = a rounder bilge, flare = sides leaning
+    out). Outer skin, inner skin t inside it, the gunwale tops joining them and the two ends closed as bands of quads
+    (a transom or stem post covers them) — one closed shell, all quads"""
+    # extra stations between the given ones (same straight sides), so the gunwale tops are never long needles
+    given, stations = stations, []
+    for i in range(len(given) - 1):
+        a, b_ = given[i], given[i + 1]; m = max(1, math.ceil((b_[0] - a[0]) / (12 * t)))
+        for j in range(m): u = j / m; stations.append(tuple(a[q] + (b_[q] - a[q]) * u for q in range(4)))
+    stations.append(given[-1])
+    def U(b, y0, g, k):
+        ph = math.pi * k / n; c, s_ = math.cos(ph), math.sin(ph)
+        depth = (g - y0) * (abs(s_) ** power)
+        return b * c * (1.0 - flare * (depth / max(1e-6, g - y0))), g - depth
+    Oc = [[(x, y, z) for x, y in (U(b, y0, g, k) for k in range(n + 1))] for z, b, y0, g in stations]
+    Ic = [[(x, y, z) for x, y in (U(b - t, y0 + t, g, k) for k in range(n + 1))] for z, b, y0, g in stations]
+    S = len(stations)
+    # two parts that meet along the gunwale edges (welded by position): the outer skin takes the body colour, the inside
+    # (inner skin, gunwale tops, end bands) stays fixed wood — a swatch never tints the varnished inside
+    bo = bmesh.new(); O = [[bo.verts.new(Vector(p)) for p in row] for row in Oc]
+    for i in range(S - 1):
+        for k in range(n): bo.faces.new([O[i][k], O[i][k + 1], O[i + 1][k + 1], O[i + 1][k]])
+    bmesh.ops.recalc_face_normals(bo, faces=bo.faces)
+    bi = bmesh.new(); I = [[bi.verts.new(Vector(p)) for p in row] for row in Ic]
+    E = [[bi.verts.new(Vector(row[k])) for k in range(n + 1)] for row in Oc]     # the outer rim + end band corners
+    for i in range(S - 1):
+        for k in range(n): bi.faces.new([I[i][k], I[i + 1][k], I[i + 1][k + 1], I[i][k + 1]])
+        for k in (0, n): bi.faces.new([E[i][k], E[i + 1][k], I[i + 1][k], I[i][k]])
+    for i in (0, S - 1):
+        for k in range(n): bi.faces.new([E[i][k], E[i][k + 1], I[i][k + 1], I[i][k]])
+    # unused outer points (they belong to the outer skin) go: only the rim and the end bands keep theirs
+    used = {v for f in bi.faces for v in f.verts}
+    bmesh.ops.delete(bi, geom=[v for v in bi.verts if v not in used], context="VERTS")
+    # normals: the inside faces point inward (toward the boat's middle line), i.e. away from the outer skin
+    bmesh.ops.recalc_face_normals(bi, faces=bi.faces)
+    p.add(bo, role, "body" if role else hint, name + " skin"); p.parts[-1]["open"] = True; _orient(p, -1)    # the skin under the keel faces down
+    p.add(bi, None, inner, name + " inside"); p.parts[-1]["open"] = True; _orient(p, 1)    # the inside floor faces up
+    return lambda z, y: _hull_half(stations, z, y, t, n, flare, power)
+
+
+def _orient(p, want):
+    """an open surface's winding after Piece.add's guess: the lowest faces of the last part must face up (want 1) or
+    down (want -1); otherwise every face of the part is turned over"""
+    pt = p.parts[-1]; fs = range(pt["f0"], pt["f0"] + pt["faces"])
+    V = p.V
+    def ny(f):
+        a, b, c = (Vector(V[i]) for i in p.F[f][:3]); return (b - a).cross(c - a).normalized().y
+    low = sorted(fs, key=lambda f: sum(V[i][1] for i in p.F[f]) / len(p.F[f]))[:12]
+    if sum(ny(f) for f in low) * want < 0:
+        for f in fs: p.F[f] = p.F[f][::-1]
+
+
+def _hull_half(stations, z, y, t, n, flare, power):
+    """the inner half-width of a hull at (z, height y) — where a seat or board meets the inner skin"""
+    for i in range(len(stations) - 1):
+        z0, b0, a0, g0 = stations[i]; z1, b1, a1, g1 = stations[i + 1]
+        if z0 <= z <= z1:
+            u = (z - z0) / (z1 - z0); b, y0, g = b0 + (b1 - b0) * u, a0 + (a1 - a0) * u, g0 + (g1 - g0) * u
+            break
+    else: return 0.0
+    bi, yi = b - t, y0 + t
+    frac = max(0.0, min(1.0, (g - y) / max(1e-6, g - yi)))      # depth share = |sin|^power → |sin|
+    s_ = frac ** (1 / power); c = math.sqrt(max(0.0, 1 - s_ * s_))
+    return bi * c * (1.0 - flare * frac)
+
+
+def rowboat(C):
+    """a clinker-look wooden rowboat: a transom stern, a raised bow, three thwarts, floorboards, oarlocks; two oars"""
+    p = Piece("body")
+    st = [(-1.9, 0.5, 0.170, 0.650), (-1.7, 0.57, 0.110, 0.630), (-1.3, 0.64, 0.060, 0.610), (-0.7, 0.68, 0.030, 0.595), (0.0, 0.69, 0.020, 0.595),
+          (0.6, 0.66, 0.030, 0.605), (1.05, 0.57, 0.055, 0.635), (1.4, 0.44, 0.100, 0.680), (1.62, 0.3, 0.160, 0.730), (1.78, 0.17, 0.230, 0.770),
+          (1.88, 0.075, 0.300, 0.805)]
+    half = hull(p, st, role="paint", hint="body", name="hull")
+    # the gunwale band of the second colour and the strakes' lines (painted on the clay sheet as trim)
+    p.prism([(-0.5, 0.17), (0.5, 0.17), (0.5, 0.65), (-0.5, 0.65)], 0.06, at=(0, 0, -1.9), plane="xy", fil=[0.1, 0.1, 0.04, 0.04], r=0.02, segs=1, hint="wood", name="transom")
+    p.prism([(-0.06, 0.28), (0.06, 0.28), (0.05, 0.82), (-0.05, 0.82)], 0.14, at=(0, 0, 1.89), plane="xy", fil=0.02, r=0.015, segs=1, hint="wood", name="stem post")
+    # the keel follows the bottom line: its top inside the planking, its foot 2 cm below
+    kz = [q for q in st if -1.75 <= q[0] <= 1.7]
+    p.prism([(z, max(0.0, y0 - 0.02)) for z, b, y0, g in kz] + [(z, y0 + 0.028) for z, b, y0, g in kz[::-1]], 0.06, fil=0.0, r=0.01, segs=1, hint="wood", name="keel")
+    slab(p, (0.6, 0.024, 2.1), (0, 0.105, -0.25), hint="wood", name="floorboards")
+    for z, y in ((0.1, 0.42), (-1.25, 0.4), (1.15, 0.42)):
+        w = min(half(z - 0.13, y), half(z + 0.13, y)) + 0.008     # the narrower end of the seat meets the skin
+        p.box((2 * w, 0.045, 0.26), (0, y, z), r=0.015, segs=1, hint="wood", name="thwart")
+    for s in (1, -1):
+        p.cyl(0.022, 0.08, "y", (s * 0.67, 0.67, -0.22), segs=8, bevel=0.006, hint="steel", name="oarlock")
+    def oar(side):
+        o = Piece("oar_" + ("l" if side > 0 else "r"))
+        # trailed along the hull: the grip forward inside, the blade aft outside; origin = the oarlock
+        a = Vector((side * -0.4, 0.02, 0.62)); b = Vector((side * 0.3, -0.12, -1.55))
+        o.tube(tuple(a), tuple(b), 0.022, segs=8, hint="wood", name="oar shaft")
+        o.cyl(0.026, 0.16, "z", tuple(a + (b - a).normalized() * 0.06), segs=8, bevel=0.008, hint="wood", name="grip")
+        d = (b - a).normalized(); bc = b + d * 0.26
+        q = Vector((0, 0, 1)).rotation_difference(d).to_euler("XYZ")
+        slab(o, (0.15, 0.02, 0.56), tuple(bc), rot=tuple(q), hint="wood", name="blade")
+        o.cyl(0.03, 0.05, "z", tuple(a + d * 0.42), segs=8, bevel=0.008, rot=tuple(q), hint="rubber", name="leather")
+        return o
+    return p, {"oar_l": oar(1), "oar_r": oar(-1)}
+
+
+def canoe(C):
+    """an open canoe: long, narrow, raised stems at both ends, small end decks, two cane seats, a centre yoke, two
+    paddles lying inside"""
+    p = Piece("body")
+    st = [(-2.36, 0.06, 0.32, 0.66), (-2.24, 0.12, 0.19, 0.61), (-2.0, 0.23, 0.08, 0.52), (-1.5, 0.35, 0.02, 0.43), (-0.8, 0.42, 0.0, 0.39),
+          (0.0, 0.44, 0.0, 0.38), (0.8, 0.42, 0.0, 0.39), (1.5, 0.35, 0.02, 0.43), (2.0, 0.23, 0.08, 0.52), (2.24, 0.12, 0.19, 0.61), (2.36, 0.06, 0.32, 0.66)]
+    half = hull(p, st, n=12, t=0.025, flare=0.05, power=0.5, role="paint", hint="body", name="hull")
+    for zs in (1, -1):
+        p.prism([(-0.04, 0.3), (0.04, 0.3), (0.03, 0.69), (-0.03, 0.69)], 0.07, at=(0, 0, zs * 2.36), plane="xy", fil=0.015, r=0.012, segs=1, role="trim", hint="trim", name="stem")
+    for zs in (1, -1):
+        z0, z1 = zs * 2.0, zs * 2.3
+        w0 = half(z0, 0.53) + 0.012
+        bm = bmesh.new()
+        pts = [Vector((-w0, 0.0, z0)), Vector((w0, 0.0, z0)), Vector((0.0, 0.0, z1))]
+        top = [bm.verts.new(v + Vector((0, 0.545, 0))) for v in pts]; bot = [bm.verts.new(v + Vector((0, 0.515, 0))) for v in pts]
+        bm.faces.new(top); bm.faces.new(bot[::-1])
+        for i in range(3): bm.faces.new([bot[i], bot[(i + 1) % 3], top[(i + 1) % 3], top[i]])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        p.add(bm, None, "wood", "end deck")
+    for z, y, d in ((-1.65, 0.24, 0.3), (1.45, 0.24, 0.3)):
+        w = min(half(z - d / 2, y), half(z + d / 2, y)) + 0.006
+        p.box((2 * w, 0.04, d), (0, y, z), r=0.012, segs=1, hint="wicker", name="cane seat")
+    w = min(half(-0.05, 0.33), half(0.05, 0.33)) + 0.006
+    p.box((2 * w, 0.05, 0.1), (0, 0.33, 0.0), r=0.02, segs=1, hint="wood", name="yoke")
+    for x, z, sd in ((0.14, -0.55, 1), (-0.14, 0.45, -1)):
+        a = Vector((x, 0.07, z - 0.6 * sd)); b = Vector((x * 0.8, 0.08, z + 0.6 * sd))
+        p.tube(tuple(a), tuple(b), 0.016, segs=8, hint="wood", name="paddle shaft")
+        d = (b - a).normalized(); q = Vector((0, 0, 1)).rotation_difference(d).to_euler("XYZ")
+        slab(p, (0.17, 0.02, 0.46), tuple(b + d * 0.22), rot=tuple(q), hint="wood", name="paddle blade")
+        p.box((0.11, 0.03, 0.03), tuple(a - d * 0.01), r=0.01, segs=1, hint="wood", name="paddle grip")
+    return p, {}
+
+
+def raft(C):
+    """a log raft: seven peeled logs lashed to two cross logs with rope, a crutch post and a steering sweep at the back,
+    a crate and a coiled rope on the deck, a punting pole"""
+    p = Piece("body")
+    xs = [-0.84, -0.56, -0.28, 0.0, 0.28, 0.56, 0.84]
+    for i, x in enumerate(xs):
+        r = 0.135 + 0.01 * ((i * 37) % 3 - 1); L = 3.0 + 0.12 * ((i * 53) % 3)
+        p.cyl(r, L, "z", (x, r, 0.06 * ((i * 29) % 3 - 1)), segs=12, bevel=0.035, hint="wood", name="log")
+    for z in (1.05, -1.05):
+        p.cyl(0.085, 2.12, "x", (0, 0.31, z), segs=10, bevel=0.03, hint="wood", name="cross log")
+        for x in xs:
+            p.box((0.06, 0.05, 0.22), (x + 0.1, 0.285, z), r=0.015, segs=1, rot=(0, 0, 0.5), hint="canvas", name="lashing")
+    p.tube((0.0, 0.2, -1.32), (0.0, 1.02, -1.36), 0.045, segs=8, hint="wood", name="crutch post")
+    p.box((0.16, 0.1, 0.06), (0.0, 1.03, -1.36), r=0.02, segs=1, hint="wood", name="crutch")
+    a = Vector((0.32, 1.12, -0.85)); b = Vector((-0.05, 0.62, -2.15))
+    p.tube(tuple(a), tuple(b), 0.03, segs=8, hint="wood", name="sweep")
+    d = (b - a).normalized(); q = Vector((0, 0, 1)).rotation_difference(d).to_euler("XYZ")
+    p.box((0.05, 0.3, 0.6), tuple(b + d * 0.25), r=0.012, segs=1, rot=tuple(q), hint="wood", name="sweep blade")
+    p.box((0.46, 0.36, 0.4), (-0.42, 0.44, -0.35), r=0.03, segs=1, rot=(0, 0.25, 0), hint="wood", name="crate")
+    p.torus(0.15, 0.04, "y", (0.45, 0.31, -0.45), segs=12, tsegs=5, hint="canvas", name="coiled rope")
+    p.tube((0.62, 0.3, 1.35), (0.5, 0.31, -1.3), 0.025, segs=6, hint="wood", name="punting pole")
+    return p, {}
+
+
+def sled(C):
+    """a wooden cargo sled: runners curling up at the front, slatted deck on stanchions, side rails, a handlebar at the
+    back for the driver standing on the runner tails, a canvas bundle lashed on the deck, a towing bar"""
+    p = Piece("body")
+    run = [(-1.2, 0.0), (0.85, 0.0), (1.05, 0.04), (1.2, 0.14), (1.27, 0.28), (1.24, 0.42), (1.15, 0.47), (1.13, 0.42),
+           (1.18, 0.3), (1.13, 0.18), (1.0, 0.1), (0.85, 0.055), (-1.17, 0.055), (-1.2, 0.04)]
+    for s in (1, -1):
+        p.prism(run, 0.05, at=(s * 0.4, 0, 0), fil=[0.02, 0, 0.06, 0.06, 0.06, 0.04, 0.02, 0.02, 0.04, 0.04, 0.04, 0, 0.02, 0.01], r=0.012, segs=1, hint="wood", name="runner")
+        for z in (-0.6, -0.1, 0.4, 0.85):
+            p.box((0.05, 0.3, 0.06), (s * 0.4, 0.2, z), r=0.015, segs=1, hint="wood", name="stanchion")
+        p.box((0.05, 0.06, 1.75), (s * 0.43, 0.55, 0.12), r=0.02, segs=1, role="paint", name="side rail")
+        for z in (-0.6, 0.4): p.box((0.04, 0.22, 0.04), (s * 0.43, 0.44, z), r=0.012, segs=1, role="paint", name="rail post")
+        p.tube((s * 0.4, 0.34, -0.82), (s * 0.3, 1.02, -0.95), 0.025, segs=8, role="paint", hint="body", name="handlebar post")
+    p.tube((0.31, 1.0, -0.95), (-0.31, 1.0, -0.95), 0.025, segs=8, role="paint", hint="body", name="handlebar")
+    for i in range(9):
+        z = -0.72 + i * 0.2
+        p.box((0.92, 0.03, 0.15), (0, 0.36, z), r=0.01, segs=1, hint="wood", name="deck slat")
+    p.box((0.84, 0.05, 0.05), (0, 0.27, -0.6), r=0.015, segs=1, hint="wood", name="cross bar")
+    p.box((0.84, 0.05, 0.05), (0, 0.27, 0.85), r=0.015, segs=1, hint="wood", name="cross bar")
+    p.box((0.56, 0.3, 0.7), (0, 0.53, 0.2), r=0.1, segs=2, hint="canvas", name="canvas bundle")
+    for z in (0.0, 0.4): slab(p, (0.6, 0.32, 0.04), (0, 0.53, z), hint="rubber", name="strap")
+    p.tube((0.38, 0.42, 1.12), (0.0, 0.3, 1.42), 0.02, segs=6, hint="steel", name="tow bar")
+    p.tube((-0.38, 0.42, 1.12), (0.0, 0.3, 1.42), 0.02, segs=6, hint="steel", name="tow bar")
+    return p, {}
+
+
+BUILD.update({"sedan": sedan, "wagon": wagon, "mailvan": mailvan, "rowboat": rowboat, "canoe": canoe, "raft": raft, "sled": sled})

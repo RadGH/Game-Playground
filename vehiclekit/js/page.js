@@ -88,6 +88,16 @@ function place(id, at = [0, 0, 0], look = {}) {
   models.push({ model, spec: modelSpec(id) });
   return model;
 }
+// T6: a patch of water under a boat or of snow under the sled; part of what the turntable turns
+const WATER = new THREE.MeshStandardMaterial({ color: 0x3d7f95, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.82 });
+const SNOW = new THREE.MeshStandardMaterial({ color: 0xf2f5f7, roughness: 0.95 });
+function surface(kind, at, spec) {
+  const L = spec.bounds.max[2] - spec.bounds.min[2], W = spec.bounds.max[0] - spec.bounds.min[0];
+  const r = Math.max(L, W) * 0.62 + 0.6;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), kind === 'boat' ? WATER : SNOW);
+  m.rotation.x = -Math.PI / 2; m.position.set(at.x, kind === 'boat' ? 0.008 : 0.004, at.z);   // just over the keel: at the real waterline it would cover the inside of an open boat m.receiveShadow = true; m.name = kind + ' surface';
+  shown.add(m);
+}
 function rebuild() {
   shown.clear(); markers.clear(); models = [];
   shown.rotation.y = state.game ? -0.6 : 0;
@@ -96,7 +106,7 @@ function rebuild() {
   if (state.mode === 'lineup') {
     // row 1: vehicles by length; row 2: trailers; row 3: attachments
     const chunk = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
-    const rows = [...chunk(ids('vehicle').sort((x, y) => modelSpec(x).dims.length - modelSpec(y).dims.length), 4), [...ids('trailer'), 'tiller', 'wide_tiller'], ...chunk(ids('implement').filter(i => !/tiller/.test(i)), 3)];
+    const rows = [...chunk(ids('vehicle').sort((x, y) => modelSpec(x).dims.length - modelSpec(y).dims.length), 4), [...ids('trailer'), 'tiller', 'wide_tiller'], ...chunk(ids('implement').filter(i => !/tiller/.test(i)), 3), [...ids('boat'), ...ids('sled')]];
     let z = 0;
     for (const row of rows) {
       const specs = row.map(i => modelSpec(i));
@@ -108,6 +118,8 @@ function rebuild() {
         x += (s.bounds.max[2] - s.bounds.min[2]) + 0.9;
       }
       for (const { model } of models.slice(-specs.length)) model.position.x -= x / 2;
+      // T6: boats float on a strip of water, the sled stands on snow
+      if (specs.every(s => ['boat', 'sled'].includes(kindOf(s.id)))) for (const { model, spec } of models.slice(-specs.length)) surface(kindOf(spec.id), model.position, spec);
       z -= depth > 4 ? 4.6 : 3.6;
     }
     shown.position.z = -z / 2 - 1.8;
@@ -129,7 +141,7 @@ function rebuild() {
       const spec = modelSpec(id), H = modelSpec('pickup').sockets.hitch;
       place(id, [H[0], 0, H[2] - spec.sockets.tongue[2]], look);
       void tow;
-    } else { const m = place(id, [0, 0, 0], look); setMarks(m, state.marks.includes('all') ? markNames(id) : state.marks); }
+    } else { const m = place(id, [0, 0, 0], look); setMarks(m, state.marks.includes('all') ? markNames(id) : state.marks); if (kind === 'boat' || kind === 'sled') surface(kind, m.position, modelSpec(id)); }
     const all = new THREE.Box3().setFromObject(shown);
     shown.position.z = -(all.min.z + all.max.z) / 2;
     // the post and the traveller clear of everything the turntable sweeps: the reach round the turning point + a margin
@@ -145,7 +157,7 @@ function rebuild() {
 }
 
 // socket markers (a debug overlay, plain colours on purpose)
-const MK = { drive: '#3b82f6', sit: '#22d3ee', pedal: '#22c55e', stand: '#a3e635', hitch: '#f97316', tongue: '#fb923c', mount: '#eab308', pet: '#ec4899', slot: '#facc15', lamp: '#ffffff', hand: '#93c5fd' };
+const MK = { drive: '#3b82f6', sit: '#22d3ee', pedal: '#22c55e', stand: '#a3e635', hitch: '#f97316', tongue: '#fb923c', mount: '#eab308', pet: '#ec4899', slot: '#facc15', row: '#3b82f6', paddle: '#3b82f6', lamp: '#ffffff', hand: '#93c5fd' };
 function drawSockets() {
   const ball = (p, col, r = 0.07) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: col, depthTest: false, transparent: true, opacity: 0.9 })); m.position.copy(p); m.renderOrder = 10; markers.add(m); };
   shown.updateMatrixWorld(true);
@@ -184,7 +196,7 @@ const ctx = { renderer, W: { scene, skyScene, litRef: () => 1 }, P, pcam: cam, c
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString();
 function chipRow(el, kind) {
   el.textContent = '';
-  for (const id of ids(kind)) {
+  for (const id of [].concat(kind).flatMap(k => ids(k))) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = CATALOG[id].name; b.dataset.v = id;
     b.addEventListener('click', () => { state.v = id; state.paint = state.trim = null; state.mode = 'one'; state.marks = state.marks.filter(k => markNames(id).includes(k) || k === 'all'); rebuild(); url(); });
     el.appendChild(b);
@@ -213,7 +225,7 @@ function panel() {
   const tg = $('toggles'); tg.textContent = '';
   for (const [k, label] of TOGGLES) {
     if (k === 'lowered' && kindOf(state.v) !== 'implement') continue;
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(!!state[k]));
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = k === 'spin' && kindOf(state.v) === 'boat' ? 'Oars rowing' : label; b.setAttribute('aria-pressed', String(!!state[k]));
     b.addEventListener('click', () => { state[k] = !state[k]; if (k === 'top' || k === 'game' || k === 'sockets' || k === 'pixel' || k === 'lowered') rebuild(); else panel(); url(); });
     tg.appendChild(b);
   }
@@ -249,7 +261,7 @@ function facts() {
       ['Draw calls', ms ? ms.draws : '—'], ['Textured', ms?.textured ? 'yes: hand-painted, one atlas' : 'NO'], ['Materials', spec.hints.length]];
   const dl = $('facts'); dl.textContent = '';
   for (const [k, v] of rows) { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); }
-  $('note').textContent = state.mode === 'lineup' ? 'Vehicles in the front row, trailers behind, attachments at the back.' : CATALOG[state.v].note || '';
+  $('note').textContent = state.mode === 'lineup' ? 'Vehicles in the front rows, then trailers, attachments, and the boats and sled at the back.' : CATALOG[state.v].note || '';
   const sl = $('sockets'); sl.textContent = '';
   const li = (col, label, val) => { const l = document.createElement('li'); const a = document.createElement('span'); const b = document.createElement('b'); b.style.background = col; a.append(b, label); const c = document.createElement('span'); c.textContent = val; l.append(a, c); sl.appendChild(l); };
   const P3 = p => p.map(v => fmt(v, 2)).join(', ');
@@ -281,7 +293,7 @@ function url() {
   history.replaceState(null, '', u);
 }
 for (const b of document.querySelectorAll('#modes button')) b.addEventListener('click', () => { state.mode = b.dataset.mode; rebuild(); url(); });
-chipRow($('chips-vehicle'), 'vehicle'); chipRow($('chips-trailer'), 'trailer'); chipRow($('chips-implement'), 'implement');
+chipRow($('chips-vehicle'), 'vehicle'); chipRow($('chips-trailer'), 'trailer'); chipRow($('chips-implement'), 'implement'); chipRow($('chips-craft'), ['boat', 'sled']);
 
 // ------------------------------------------------------------------ the loop
 function resize() {
@@ -294,7 +306,7 @@ let last = performance.now(), t = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
   if (state.turn && !state.top && !state.game && state.mode === 'one') shown.rotation.y += dt * 0.3;
-  if (state.spin) for (const { model } of models) animateModel(model, { roll: dt * 1.6, steer: Math.sin(t * 0.8) * 0.35, spin: dt * 6 });
+  if (state.spin) for (const { model } of models) animateModel(model, { roll: dt * 1.6, steer: Math.sin(t * 0.8) * 0.35, spin: dt * 6, row: t * 2.2 });
   controls.update();
   if (state.pixel) { ctx.cost.calls = 0; ctx.cost.triangles = 0; pixelStyle.frame(ctx); }
   else { renderer.setRenderTarget(null); renderer.autoClear = true; renderer.setClearColor(SKY, 1); renderer.clear(); renderer.render(scene, cam); }

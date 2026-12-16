@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const FA = new URL('../data/fauna.json', import.meta.url), RI = new URL('../data/rigs.json', import.meta.url);
 const D = JSON.parse(readFileSync(FA, 'utf8')), R = JSON.parse(readFileSync(RI, 'utf8'));
 const BIRD = ['songbird', 'crow', 'gull', 'hawk', 'owl', 'duck', 'goose', 'heron', 'parrot', 'hen', 'bat', 'spirit_bird'];
-const FARM = ['cow', 'bull', 'pig', 'sheep', 'goat', 'hen', 'dog', 'cat', 'donkey', 'llama'];
+const FARM = ['cow', 'bull', 'pig', 'sheep', 'goat', 'hen', 'dog', 'cat', 'donkey', 'llama', 'chick', 'duckling', 'bee'];
 const MONSTER = ['shadow_hound'];
 // new kinds (owner 2026-11-30: farm animals for villages; the savanna's animals)
 const NEW = {
@@ -54,6 +54,7 @@ for (const [id, k] of Object.entries(D.kinds)) {
   if (!drawn) {
     if (today === 'fal') { const f = regularFal[0] || sets.fal[0]; k.source = { ...k.source, kind: 'fal', model: f.file, licence: 'ours (paid, fal.ai Tripo P1)' }; k.status = 'ready'; }
     else if (today === 'cc0') { k.source = { ...k.source, kind: 'quaternius' }; k.status = 'ready'; }
+    else if (today === 'procedural') { const p = sets.procedural[0]; k.source = { kind: 'code', model: p.id, file: p.file, licence: 'ours (code)' }; k.status = 'ready'; k.recommend = `built in code here (T6, 2026-12-16): ${sets.procedural.map(m => m.id).join(', ')} — rigged to our four-leg rig; a fal model could still replace it.`; }
     else { k.status = 'needs-paid'; }
     if (today === 'fal') k.recommend = `fal.ai model (default for regular animals since 2026-11-30): ${regularFal.map(m => m.id).join(', ') || sets.fal.map(m => m.id).join(', ')}${sets.cc0.length ? `; free CC0 fallback: ${sets.cc0.map(m => m.id).join(', ')}` : ''}${sets.fal.some(m => m.role === 'monster') ? `; monster version: ${sets.fal.filter(m => m.role === 'monster').map(m => m.id).join(', ')}` : ''}.`;
   }

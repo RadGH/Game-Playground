@@ -14,6 +14,8 @@ import { tidyLegWeights } from './tidy.js';
 export { tidyLegWeights };
 import { buildCamel } from './camel.js';
 import { buildPet } from './pets.js';
+import { buildWild } from './wild.js';
+import { createSealMotion } from './wild-motion.js';
 import { faunaMaterial, skinnedFrom, linColor } from './material.js';
 import { hex } from './rng.js';
 
@@ -46,7 +48,13 @@ export async function loadAnimal(id, { groundAt = null, quality = 'high', look, 
   const rig = RIGS.rigs[def.rig];
   const group = new THREE.Group(); group.name = id;
   let stats, tidied = 0;
-  if (def.procedural === 'camel') {
+  if (def.procedural === 'wild') {   // T6: the seal and the monkey, built in code (js/wild.js)
+    const w = buildWild(def.kind, { quality, look: look || def.look, seed: def.seed || 1 });
+    const mat = faunaMaterial({ instanced: false, kind: def.paint || 'fur', seed: 11 });
+    const u = mat.userData.fk; u.uColA.value.copy(linColor(w.colors.a)); u.uColB.value.copy(linColor(w.colors.b)); u.uColC.value.copy(linColor(w.colors.c));
+    group.add(skinnedFrom(w.arrays, w.bones, mat));
+    stats = { triangles: w.triangles, texture: 'painted in code (colour regions + brush picture)', licence: def.licence, cost: def.cost };
+  } else if (def.procedural === 'camel') {
     const c = buildCamel({ quality, look });
     const mat = faunaMaterial({ instanced: false, kind: 'fur', seed: 5 });
     const u = mat.userData.fk; u.uColA.value.copy(linColor(c.colors.a)); u.uColB.value.copy(linColor(c.colors.b)); u.uColC.value.copy(linColor(c.colors.c));
@@ -92,7 +100,7 @@ export async function loadAnimal(id, { groundAt = null, quality = 'high', look, 
     reground(model);
     stats.young = { ...young };
   }
-  const gait = createGait(group, rig, { hip, style: def.style || {}, groundAt });
+  const gait = def.motion === 'seal' ? createSealMotion(group, rig, { hip }) : createGait(group, rig, { hip, style: def.style || {}, groundAt, poles: def.poles || null });
   stats.tidied = tidied;
   return { id, def, group, gait, stats, update: (dt, o) => gait.update(dt, o) };
 }

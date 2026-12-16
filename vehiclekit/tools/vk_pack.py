@@ -1,7 +1,7 @@
 """Vehicle Kit (K2): pack every baked model into what the game loads.
     python vehiclekit/tools/vk_pack.py
 In:  build/<id>.json (meshes + UVs), build/<id>_tex.png (the baked painting)
-Out: models/vehicles.png (ONE 2048 atlas: a 512 tile per vehicle / trailer, a 256 tile per attachment),
+Out: models/vehicles.png (ONE 2048 × 3072 atlas: a 512 tile per vehicle / trailer, a 256 tile per attachment),
      models/vehicles.bin (every piece: positions f32, normals i8, atlas UVs u16, role u8, triangles u16),
      models/vehicles.json (per model: tile, pieces with byte offsets + counts + their part list, the instances (wheels,
      moving parts), triangle counts, the footprint box). js/kit.js and js/spec.js read these."""
@@ -13,7 +13,7 @@ from vk_scene import KIT, BUILD, load, smooth_normals
 
 CAT = json.load(open(os.path.join(KIT, "data", "vehicles.json"), encoding="utf8"))
 CON = json.load(open(os.path.join(KIT, "data", "contract.json"), encoding="utf8"))
-AW, AH = 2048, 2048; BIG = 512; SMALL = 256   # H7: 2048 tall (14 vehicle tiles + 2 of attachments)
+AW, AH = 2048, 3072; BIG = 512; SMALL = 256   # T6: 3072 tall (21 vehicle / craft tiles + 2 of attachments; H7 was 2048)
 
 
 def tiles():

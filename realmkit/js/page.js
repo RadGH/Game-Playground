@@ -35,6 +35,7 @@ import { installFauna } from './fauna.js';
 import { attachEditLayer, sendEditsFirst } from './editlayer.js';
 import { planPad, planRoad } from './groundedits.js';
 import { currentHeader } from '../../shared/tool-header.js';
+import { stageMenu } from '../../shared/tool-stage.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -734,6 +735,8 @@ currentHeader()?.setState(() => {
 });
 // Picture (the tool header): draw one frame and read it straight away (the canvas keeps no picture between frames)
 currentHeader()?.setShot(() => { renderer.render(scene, camera); return canvas.toDataURL('image/png'); });
+// T3: Picture quality (its own: the realm is made again at the new one) + Full screen in ☰ (shared/tool-stage.js)
+stageMenu({ quality: { value: () => quality, pick: q => { if (q === quality) return; store.set('quality', q); const u = new URL(location.href); u.searchParams.set('q', q); location.href = u.toString(); }, note: 'Sharper and further, or faster. The realm is made again.' } });
 currentHeader()?.addMenu(
   { label: 'Report a bug / suggestion', primary: true, run: () => report() },
   { label: 'Send a lag report', run: () => lagReport() },

@@ -149,7 +149,7 @@ export async function mount(ctx) {
     const list = st.kind === 'all' ? [...kinds].sort((a, b) => BIRDS[a].real.length - BIRDS[b].real.length) : [st.kind];
     const gap = 0.25;
     let x = 0;
-    const person = personMarker(THREE); person.position.set(-0.55, 0, 0); root.add(person); extras.push(person);
+    const person = personMarker(THREE, ctx.figure); person.position.set(-0.55, 0, 0); root.add(person); extras.push(person);
     label('Person', '1.8 m', new THREE.Vector3(-0.55, 1.98, 0));
     let maxH = 1.8;
     for (const k of list) {
@@ -326,32 +326,17 @@ function centroid(birds) {
   return n ? [x / n, y / n, z / n] : [0, 10, 0];
 }
 
-/** A 1.8 m person (a plain carved figure) and a measuring post banded every 10 cm, for judging the birds' sizes. */
-function personMarker(THREE) {
+/** A 1.8 m person (a Tabard traveller: shared/tool-stage.js createScaleFigure, T3) and a measuring post banded every
+ * 10 cm, for judging the birds' sizes. The traveller's meshes are shared by every copy: only the post is disposed. */
+function personMarker(THREE, figure) {
   const g = new THREE.Group(); g.name = 'person-marker';
   const cv = document.createElement('canvas'); cv.width = 16; cv.height = 256;
   const c2 = cv.getContext('2d');
   for (let i = 0; i < 18; i++) { c2.fillStyle = i % 5 === 4 ? '#c0392b' : i % 2 ? '#2b2f33' : '#efe8d6'; c2.fillRect(0, 256 - (i + 1) * 256 / 18, 16, 256 / 18); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.8, 10), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
-  post.position.set(0.32, 0.9, 0); post.castShadow = true; g.add(post);
-  // the figure: wooden-mannequin pieces (wood grain painted by colour bands), 1.8 m to the top of the head
-  const mc = document.createElement('canvas'); mc.width = 64; mc.height = 64; const m2 = mc.getContext('2d');
-  m2.fillStyle = '#b89a74'; m2.fillRect(0, 0, 64, 64); for (let i = 0; i < 18; i++) { m2.fillStyle = `rgba(90,60,30,${0.08 + (i % 3) * 0.04})`; m2.fillRect(0, i * 3.6 + Math.sin(i) * 2, 64, 1.4); }
-  const wt = new THREE.CanvasTexture(mc); wt.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.75 });
-  const part = (geo, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true; g.add(m); return m; };
-  part(new THREE.SphereGeometry(0.115, 18, 14), 0, 1.685, 0).scale.set(0.85, 1.05, 0.95);
-  part(new THREE.CylinderGeometry(0.05, 0.055, 0.09, 10), 0, 1.53, 0);
-  part(new THREE.CapsuleGeometry(0.17, 0.34, 6, 14), 0, 1.22, 0).scale.set(1, 1, 0.62);
-  part(new THREE.CapsuleGeometry(0.14, 0.12, 6, 12), 0, 0.93, 0).scale.set(1, 1, 0.7);
-  for (const s of [1, -1]) {
-    part(new THREE.CapsuleGeometry(0.06, 0.34, 6, 10), s * 0.1, 0.62, 0);
-    part(new THREE.CapsuleGeometry(0.05, 0.36, 6, 10), s * 0.1, 0.24, 0);
-    part(new THREE.BoxGeometry(0.1, 0.06, 0.24), s * 0.1, 0.03, 0.05);
-    part(new THREE.CapsuleGeometry(0.045, 0.27, 6, 10), s * 0.235, 1.2, 0, 0, s * 0.12);
-    part(new THREE.CapsuleGeometry(0.04, 0.25, 6, 10), s * 0.27, 0.88, 0.02, 0, s * 0.05);
-  }
-  g.userData.dispose = () => g.traverse(o => { o.geometry?.dispose?.(); });
+  post.position.set(0.36, 0.9, 0); post.castShadow = true; g.add(post);
+  const person = figure.make(); person.rotation.y = 0.35; g.add(person);   // feet at 0, facing the camera, turned a little
+  g.userData.dispose = () => { post.geometry.dispose(); post.material.dispose(); tex.dispose(); };
   return g;
 }

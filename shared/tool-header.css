@@ -294,3 +294,13 @@
 .wn-modal .wn-entry.new { background: rgba(232, 165, 75, .1); border-color: rgba(232, 165, 75, .6); }
 .wn-modal .wn-x { border-width: 1px; border-color: #3a3e49; }
 .wn-modal .wn-entry h3 { margin: 4px 0 6px; font: 600 16px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; text-transform: none; letter-spacing: 0; color: var(--wn-ink); }
+
+/* T3: a row of choices in ☰ (tool-stage's Quality Low / Medium / High) */
+.th-shade .th-seg-row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; padding: 8px 14px; border-radius: 12px; background: var(--th-panel-2); border: 1px solid var(--th-line); }
+.th-shade .th-seg-label { font: 600 14.5px/1.2 var(--th-font); color: var(--th-ink); }
+.th-shade .th-seg { display: flex; justify-self: end; border: 1px solid var(--th-line); border-radius: 10px; overflow: hidden; }
+.th-shade .th-seg > button { min-height: 40px; min-width: 64px; padding: 0 10px; margin: 0; border: 0; border-left: 1px solid var(--th-line); background: transparent; color: var(--th-dim); font: 600 13.5px/1 var(--th-font); cursor: pointer; }
+.th-shade .th-seg > button:first-child { border-left: 0; }
+.th-shade .th-seg > button[aria-checked="true"] { background: color-mix(in srgb, var(--th-accent) 24%, transparent); color: var(--th-ink); }
+.th-shade .th-seg > button:hover, .th-shade .th-seg > button:focus-visible, .th-shade .th-seg > button.pad-focus { outline: none; color: var(--th-ink); box-shadow: inset 0 0 0 2px var(--th-accent); }
+.th-shade .th-seg-note { grid-column: 1 / -1; margin: 0; font: 12.5px/1.35 var(--th-font); color: var(--th-dim); }

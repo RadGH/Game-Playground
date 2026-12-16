@@ -150,6 +150,7 @@ export function toolHeader(opts = {}) {
   const newsBtn = o.news ? extra('th-news-btn', ICON.news, "What's new") : null;
   if (shotBtn) shotBtn.hidden = true;            // until the page has something to take a picture of
   actions.append(...[shareBtn, shotBtn, newsBtn].filter(Boolean), helpBtn, menuBtn);
+  const extraActions = [];   // T3: page buttons added later (tool-stage's Reset view): { btn, label, icon, run }
   const helpSeenKey = `th.help.${o.id || location.pathname}`;
   if (!store.get(helpSeenKey)) helpBtn.classList.add('th-unseen');
 
@@ -303,7 +304,8 @@ export function toolHeader(opts = {}) {
     }
     const list = h('div', 'th-menu-list');
     const rowBtn = (row, extraCls = '') => {
-      const b = h(row.href ? 'a' : 'button', `th-row-btn${row.primary ? ' th-primary' : ''}${extraCls}`, `${row.icon || ''}<span>${esc(row.label)}</span>${row.badge ? `<em class="th-badge">${esc(row.badge)}</em>` : ''}${ICON.go}`);
+      const badge = typeof row.badge === 'function' ? row.badge() : row.badge;
+      const b = h(row.href ? 'a' : 'button', `th-row-btn${row.primary ? ' th-primary' : ''}${extraCls}`, `${row.icon || ''}<span>${esc(row.label)}</span>${badge ? `<em class="th-badge">${esc(badge)}</em>` : ''}${ICON.go}`);
       if (row.href) b.href = row.href; else b.type = 'button';
       if (row.run) b.addEventListener('click', e => { if (!row.href) e.preventDefault(); close(false); row.run(); });
       return b;
@@ -311,8 +313,10 @@ export function toolHeader(opts = {}) {
     const report = o.report !== false ? [{ label: 'Report a bug', primary: true, icon: ICON.bug, run: () => api.openReport() }] : [];
     for (const row of [...report, ...o.menu]) {
       if (row.when && !row.when()) continue;
-      list.append(rowBtn(row));
+      list.append(row.seg ? segRow(row) : rowBtn(row));
     }
+    // T3: the page's extra header buttons (Reset view…) folded away here become rows too
+    for (const a of extraActions) if (getComputedStyle(a.btn).display === 'none' && !a.btn.hidden) list.append(rowBtn({ label: a.label, icon: a.icon, run: a.run }, ' th-act-row'));
     // the header's own buttons that are folded away here (a phone, a full-screen 3D view) become rows
     const folded = b => b && !b.hidden && getComputedStyle(b).display === 'none';
     if (folded(shareBtn)) list.append(rowBtn({ label: 'Copy a link to this view', icon: ICON.share, run: () => api.share() }, ' th-share-row'));
@@ -324,6 +328,21 @@ export function toolHeader(opts = {}) {
     list.append(help, home);
     body.append(list);
     frame('menu', o.title || 'Menu', body);
+  }
+  // T3: a row of choices in ☰ (Quality Low / Medium / High): { seg: true, label, options: [[id, text]], value(), pick(id), note }
+  function segRow(row) {
+    const box = h('div', 'th-seg-row');
+    const lab = h('span', 'th-seg-label'); lab.textContent = row.label; box.append(lab);
+    const seg = h('div', 'th-seg'); seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', row.label);
+    const mark = () => { for (const b of seg.children) b.setAttribute('aria-checked', String(b.dataset.v === String(row.value()))); };
+    for (const [v, text] of row.options) {
+      const b = h('button'); b.type = 'button'; b.dataset.v = v; b.textContent = text; b.setAttribute('role', 'radio');
+      b.addEventListener('click', () => { row.pick(v); mark(); });
+      seg.append(b);
+    }
+    mark(); box.append(seg);
+    if (row.note) { const n = h('p', 'th-seg-note'); n.textContent = row.note; box.append(n); }
+    return box;
   }
   function parkTools() {
     delete toolsBox.dataset.inMenu;
@@ -543,6 +562,15 @@ export function toolHeader(opts = {}) {
     setSub(t) { sub.textContent = t; sub.hidden = !t; },
     setTab(id) { if (!tabs) return; for (const b of tabs.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === id)); },
     addMenu(...rows) { o.menu.push(...rows.flat()); if (open?.kind === 'menu') renderMenu(); },
+    /** T3: one more header button (an icon + word on a wide bar, a ☰ row on a phone / over a full-screen view). */
+    addAction({ id, label, icon = '', run }) {
+      if (extraActions.some(a => a.id === id)) return;
+      const btn = extra(`th-act-${id}`, icon, label);
+      btn.addEventListener('click', () => run());
+      actions.insertBefore(btn, shareBtn || shotBtn || newsBtn || helpBtn);
+      extraActions.push({ id, btn, label, icon, run });
+      return btn;
+    },
     addTools(...els) { for (const e of els.flat()) { const x = $(e); if (x) toolsBox.append(x); } toolsBox.hidden = !toolsBox.children.length; },
     setHelp(help) { o.help = { ...o.help, ...help }; if (open?.kind === 'help') renderHelp(); },
     openHelp() { show('help', helpBtn); },

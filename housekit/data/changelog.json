@@ -1,6 +1,19 @@
 {
  "entries": [
   {
+   "id": "2026-12-15-stage",
+   "date": "2026-12-15",
+   "title": "Softer grass, a real sky",
+   "items": [
+    "The grass is softer and less speckled.",
+    "A sky that fades into the haze at the horizon and soft light from all around, so shiny things catch highlights.",
+    "Reset view (top right, or in the ☰ menu on a phone) takes the camera back to where the view started.",
+    "Picture quality in the ☰ menu: Low, Medium or High (sharpness and shadows); your choice is remembered on this device.",
+    "Full screen in the ☰ menu.",
+    "The numbers that sat over the view (frame rate, draw calls) are now one small pill; tap it to see them all."
+   ]
+  },
+  {
    "id": "2026-12-15-share",
    "date": "2026-12-15",
    "title": "Share, save a picture, report a bug",

@@ -8,7 +8,7 @@
 // What's new shows its dot (an old "seen" marker is planted), opens with New entries and clears the dot, and a report
 // is sent to the mocked API under the `tools` slug with the kit id in it. --no-actions skips the presses.
 //
-//   node tools/tools-look.mjs [ids,comma,separated] [--out shots/tools-overhaul/t1] [--help] [--wait 9000] [--no-actions]
+//   node tools/tools-look.mjs [ids,comma,separated] [--out shots/tools-overhaul/t1] [--help] [--wait 9000] [--no-actions] [--frames]
 //
 // Exit code 1 when any page fails a check. report.json lands next to the pictures.
 import { createRequire } from 'node:module';
@@ -35,6 +35,10 @@ const flag = n => { const i = args.indexOf(n); return i < 0 ? null : (args[i + 1
 const OUT = resolve(ROOT, flag('--out') || 'shots/tools-overhaul/look');
 const HELP = !!flag('--help');
 const ACTIONS = !flag('--no-actions');
+// T3: --frames measures frame time for 4 s after the wait (requestAnimationFrame gaps: median and 90th percentile, ms)
+const FRAMES = !!flag('--frames');
+// --query stage=0 adds to every page's address (e.g. the pages as they were before tool-stage)
+const QUERY = flag('--query') || '';
 // pages with no picture to take (text tools) and pages that keep their own Report row (Realm, Drive: their own slug)
 // (World Build opens on an empty map until Build is pressed — T5 opens it on its baked sample; then take it off here)
 const NO_PICTURE = new Set(['namegen', 'sfx', 'uikit', 'iconkit', 'worldbuild']);
@@ -52,7 +56,8 @@ mkdirSync(OUT, { recursive: true });
 
 const report = {};
 let failed = 0;
-const browser = await chromium.launch();
+// --frames: frames are not held to the screen's 60 Hz, so the gap is the real cost of a frame
+const browser = await chromium.launch(FRAMES ? { args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] } : undefined);
 try {
   for (const [id, path] of TOOL_PAGES) {
     if (only && !only.includes(id)) continue;
@@ -84,7 +89,7 @@ try {
       const t0 = Date.now();
       let early = null;
       try {
-        await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await page.goto(BASE + path + (QUERY ? (path.includes('?') ? '&' : '?') + QUERY : ''), { waitUntil: 'domcontentloaded', timeout: 45000 });
         // the back button must be there while the page is still loading (Planet / Realm loading cards)
         await page.waitForSelector('.th .th-back', { timeout: 8000 }).catch(() => {});
         early = await page.evaluate(() => { const b = document.querySelector('.th .th-back'); if (!b) return null; const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { onTop: !!top && b.contains(top) }; }).catch(() => null);
@@ -108,6 +113,11 @@ try {
           titles: document.querySelectorAll('[title]').length,
         };
       }, TOOLS_URL).catch(e => ({ evalError: e.message }));
+      if (FRAMES) info.frames = await page.evaluate(() => new Promise(done => {
+        const gaps = []; let last = performance.now(); const end = last + 4000;
+        const step = now => { gaps.push(now - last); last = now; if (now < end) requestAnimationFrame(step); else { gaps.sort((a, b) => a - b); const at = f => +gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * f))].toFixed(1); done({ median: at(0.5), p90: at(0.9), n: gaps.length }); } };
+        requestAnimationFrame(step);
+      })).catch(() => null);
       await page.screenshot({ path: `${OUT}/${id}-${dev}.png` }).catch(e => errs.push('SHOT ' + e.message.slice(0, 80)));
       if (HELP && info.back) {
         await page.click('.th .th-help-btn').catch(() => {});
@@ -116,6 +126,20 @@ try {
         await page.keyboard.press('Escape');
       }
       const problems = [];
+      // T3: pages on the shared stage (shared/tool-stage.js): Reset view takes a moved camera back home (desktop button)
+      if (ACTIONS && dev === 'desktop') {
+        const moved = await page.evaluate(() => { const s = window.__toolStage; if (!s?.controls || s.off) return null; s.homeHere(); const h = s.home.position.clone(); s.controls.dispatchEvent({ type: "start" }); s.camera.position.multiplyScalar(1.6).add({ x: 3, y: 2, z: -2 }); s.controls.update(); s.controls.dispatchEvent({ type: "end" }); return h.toArray(); }).catch(() => null);
+        if (moved) {
+          const btn = await page.$('.th .th-act-reset');
+          if (!btn || !(await btn.isVisible())) problems.push('no Reset view button');
+          else {
+            await btn.click(); await page.waitForTimeout(1200);
+            const back = await page.evaluate(h => window.__toolStage.camera.position.distanceTo({ x: h[0], y: h[1], z: h[2] }), moved).catch(() => 99);
+            info.reset = +back.toFixed(3);
+            if (back > 0.05) problems.push(`Reset view left the camera ${back.toFixed(2)} m from home`);
+          }
+        }
+      }
       const act = info.back ? await headerActions(page, id, dev, posts, problems).catch(e => (problems.push('actions: ' + e.message.slice(0, 120)), null)) : null;
       if (!info.header) problems.push('no shared header');
       if (!info.back) problems.push('no back button');
@@ -130,7 +154,7 @@ try {
       if (errs.length) problems.push(`${errs.length} console errors`);
       if (problems.length) failed++;
       report[id][dev] = { ms: Date.now() - t0, problems, errors: errs.slice(0, 8), early, ...info, actions: act };
-      console.log(`${problems.length ? 'FAIL' : 'ok  '} ${id} ${dev}${problems.length ? ': ' + problems.join(', ') : ''}`);
+      console.log(`${problems.length ? 'FAIL' : 'ok  '} ${id} ${dev}${info.frames ? ` frame ${info.frames.median} ms (p90 ${info.frames.p90})` : ''}${problems.length ? ': ' + problems.join(', ') : ''}`);
       await ctx.close();
     }
   }

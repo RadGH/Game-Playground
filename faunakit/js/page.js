@@ -6,6 +6,7 @@ import { stopPageZoom } from '../../shared/no-zoom.js';
 import { fmt } from '../../shared/format.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { update as faunaUpdate } from './draw.js';
+import { adoptStage, createScaleFigure } from '../../shared/tool-stage.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -18,7 +19,7 @@ const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 3000);
@@ -113,7 +114,11 @@ const ui = {
   n0: v => fmt(v, { decimals: 0 }), n1: v => fmt(v, { decimals: 1 }), n2: v => fmt(v, { decimals: 2 }),
 };
 
-const ctx = { THREE, scene, camera, controls, renderer, sun, hemi, frameSun, groundDisc, setDay, label, ui, q, $, stage, setHint: t => { $('hint').textContent = t; } };
+// T3: the shared stage (sky dome from the time of day's sky + fog, soft environment light, Reset view, stats pill, Quality)
+// and the 1.8 m scale person as a Tabard traveller
+const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: $('hud').parentElement, stats: $('hud') });
+const figure = createScaleFigure({ THREE, renderer, camera, scene });
+const ctx = { THREE, scene, camera, controls, renderer, figure, sun, hemi, frameSun, groundDisc, setDay, label, ui, q, $, stage, setHint: t => { $('hint').textContent = t; } };
 window.__fk.look = (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); };   // tests and screenshots aim the camera
 
 let view = null, current = null, token = 0;
@@ -123,7 +128,7 @@ async function show(name) {
   for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.view === name));
   if (view) { try { view.dispose?.(); } catch (e) { console.warn(e); } view = null; }
   // clear what the last view left
-  for (const o of [...scene.children]) if (o !== hemi && o !== sun && o !== sun.target) { scene.remove(o); o.traverse?.(c => { if (c.userData?.disposable) { c.geometry?.dispose(); } }); }
+  for (const o of [...scene.children]) if (o !== hemi && o !== sun && o !== sun.target && !o.userData.toolStage) { scene.remove(o); o.traverse?.(c => { if (c.userData?.disposable) { c.geometry?.dispose(); } }); }
   labels.forEach(l => l.el.remove()); labels = [];
   $('side').replaceChildren(); $('hud').replaceChildren(); $('sheet').replaceChildren();
   const sheet = SHEET.has(name);
@@ -138,6 +143,7 @@ async function show(name) {
     if (my !== token) { view?.dispose?.(); return; }
   } catch (e) { console.error(e); $('loading').textContent = 'This view did not load: ' + e.message; return; }
   resize();
+  toolStage.homeHere();   // Reset view returns to the view's own camera
   $('loading').classList.add('gone');
   window.__fk.stats = () => view?.stats?.() || {};
   setTimeout(() => { if (my === token) window.__fk.ready = true; }, 400);

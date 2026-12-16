@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildModel, setLook, animateModel, modelStats, setMarks, markNames, CATALOG, PAINTS, ids } from './kit.js';
 import { modelSpec } from './spec.js';
 import { Post, applyStyle, pixelStyle } from '../../biome-styles/js/shared-style/index.js';
+import { adoptStage, createScaleFigure } from '../../shared/tool-stage.js';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -24,7 +25,7 @@ const state = {
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // lessons rule 95
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene(), skyScene = new THREE.Scene();
@@ -40,6 +41,9 @@ const sun = new THREE.DirectionalLight('#fff1da', 2.2);
 sun.position.set(8, 14, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 });
 scene.add(sun, sun.target);
+// T3: the shared stage — a sky dome from the yard's haze, soft environment light (the paint and chrome pick it up),
+// Reset view, a stats pill, Quality and Full screen in ☰
+const toolStage = adoptStage({ THREE, renderer, scene, camera: cam, controls, el: stage, env: 0.45, tone: false });   // (no tone mapping, as before: the yard stays deep green)
 
 // a painted yard: grass with a gravel strip (a canvas picture, never a flat colour)
 function yardTexture() {
@@ -65,6 +69,10 @@ function heightPost() {
   return m;
 }
 const post = heightPost(); scene.add(post);
+// a 1.8 m Tabard traveller beside the post (a capsule until it is in)
+const figure = createScaleFigure({ THREE, renderer, camera: cam, scene });
+const traveller = figure.make(); traveller.name = 'traveller'; scene.add(traveller);
+function placeTraveller() { traveller.position.set(post.position.x + 0.55, 0, post.position.z + 0.15); traveller.rotation.y = 0.5; }
 
 const shown = new THREE.Group(); shown.name = 'shown'; scene.add(shown);
 const markers = new THREE.Group(); markers.name = 'sockets'; scene.add(markers);
@@ -125,7 +133,9 @@ function rebuild() {
   }
   if (state.sockets) drawSockets();
   if (state.pixel) applyStyle(scene, pixelStyle.patch(PIX)); else applyStyle(scene, null);
+  placeTraveller();
   frameCamera();
+  toolStage.homeHere();   // Reset view returns to this view's camera
   panel();
 }
 

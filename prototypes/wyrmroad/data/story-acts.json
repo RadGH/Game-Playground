@@ -11,7 +11,14 @@
     "undermaw": { "name": "The Undermaw", "voice": "deep" },
     "herald": { "name": "Royal Herald", "look": { "body": { "skin": "#e9c3a0" }, "hair": { "id": "short", "color": "#6a4a2a" }, "top": { "id": "tunic", "color": "#2f4a8a" }, "bottom": { "id": "leggings", "color": "#d8d8e0" }, "shoes": { "id": "boots", "color": "#2a2a30" }, "hat": { "id": "feather_cap", "color": "#2f4a8a" } } },
     "wraith_vessa": { "name": "Vessa", "boss": "vessa_wraith" },
-    "tamsin_foe": { "name": "Tamsin", "boss": "tamsin_last" }
+    "tamsin_foe": { "name": "Tamsin", "boss": "tamsin_last" },
+    "pim": { "name": "Old Pim the glowcap-picker", "look": { "body": { "skin": "#d8b898", "build": "thin" }, "hair": { "id": "messy", "color": "#d8d4c8" }, "facialHair": { "id": "long", "color": "#d8d4c8" }, "hat": { "id": "hood", "color": "#3a5a52" }, "top": { "id": "tunic", "color": "#4a6a5a" }, "bottom": { "id": "breeches", "color": "#3a4234" }, "shoes": { "id": "boots", "color": "#2a2418" }}},
+    "bryony": { "name": "Bryony the shepherd", "look": { "body": { "skin": "#e2b896", "form": "fem" }, "hair": { "id": "long_braid", "color": "#6a3a22" }, "hat": { "id": "hood", "color": "#6a5a44" }, "top": { "id": "tunic", "color": "#7a6a4a" }, "bottom": { "id": "long_skirt", "color": "#4a4436" }, "shoes": { "id": "boots", "color": "#2a2418" }}},
+    "rootmother": { "name": "The Rootmother", "boss": "rootmother" },
+    "aubel": { "name": "Sir Aubel", "boss": "aubel" },
+    "nan": { "name": "Nan Saltjaw", "boss": "nan_saltjaw" },
+    "reeve": { "name": "The Bone Reeve", "boss": "bone_reeve" },
+    "knuckle": { "name": "Old Knuckle", "boss": "knuckle" }
   },
   "scenes": {
     "br_intro": { "place": "Brokenreach, three days later", "cast": ["grell", "tamsin", "maud"], "lines": [
@@ -392,6 +399,85 @@
       ["tamsin", "The bells are ringing. All the way back to Millbrook.", {"fx": "bell"}],
       ["grell", "No lanterns, no leashes, no Order. Just a road.", {"anim": "cheer"}],
       ["ossmara", "AND A WYRM WHO REMEMBERS WHO BROKE THE GLASS.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "burrow", "wait": 1}]]
+    ] },
+    "glw_intro": { "place": "Glowroot Hollow, under the hills", "cast": ["maud", "grell"], "lines": [
+      ["maud", "Bellwater lies past this hollow. Under it, mind. Not over."],
+      ["grell", "Mushrooms the size of houses. And they glow. I hate it already."],
+      ["maud", "The Undermaw's roots run through here to the lake. Something down here feeds them.", { "anim": "point" }],
+      ["hero", "Then we cut them before we reach her."],
+      ["maud", "And mind what you eat, little blade. Glowcaps quicken the hand and thin the blood."]
+    ] },
+    "glw_boss": { "place": "The Rootmother's bed", "cast": ["rootmother", "grell"], "lines": [
+      ["rootmother", "Little warm things. You trod on my children all the way down."],
+      ["hero", "You're feeding the roots that hold Ossmara."],
+      ["rootmother", "The Undermaw is hungry. I am its mother, and mothers feed.", { "anim": "point" }],
+      ["grell", "Right. It's a mushroom with a mouth. Cut it."]
+    ] },
+    "glw_outro": { "place": "The Rootmother's bed, gone quiet", "cast": ["maud", "grell"], "lines": [
+      ["maud", "The roots are letting go. Listen. The hollow has stopped breathing."],
+      ["grell", "Good. It was breathing on me."],
+      ["maud", "The roots on Ossmara will be thinner now. Not gone. Bellwater is through that crack.", { "anim": "point" }],
+      ["hero", "Then she has a chance."]
+    ] },
+    "gal_intro": { "place": "Gallows Moor, in the fog", "cast": ["bryony"], "lines": [
+      ["bryony", "Off the road, stranger! The Queen's hounds are out on the moor."],
+      ["hero", "Hunting outlaws?"],
+      ["bryony", "Hunting you. Sir Aubel's hounds have had your scent since dawn.", { "anim": "point" }],
+      ["voice", "let them come, child. hounds are only dogs. we have a wyrm."],
+      ["hero", "Quiet. I'll walk through them. Nobody burns."]
+    ] },
+    "gal_boss": { "place": "The crossroads gibbet", "cast": ["aubel"], "lines": [
+      ["aubel", "Kneel, outlaw. My hounds have run you across three counties."],
+      ["hero", "Your hounds are tired, Sir Aubel. Take them home."],
+      ["aubel", "The Queen wants the lantern and the hand that holds it. I will bring her both.", { "anim": "point" }],
+      ["voice", "he talks a great deal for a dog-keeper."]
+    ] },
+    "gal_outro": { "place": "The crossroads, the fog lifting", "cast": ["aubel", "bryony"], "lines": [
+      ["aubel", "Enough. The hounds won't run for me now. Go on, then."],
+      ["hero", "Tell the Queen I'm not her enemy."],
+      ["aubel", "She knows what you carry. That is enough for her.", { "mood": "angry" }],
+      ["bryony", "The marsh road runs east to Rookhaven. The Rooks hide there. So does your Millbrook girl, they say.", { "anim": "point" }]
+    ] },
+    "tc_intro": { "place": "The Tide Caves, at low tide", "cast": ["nell"], "lines": [
+      ["nell", "The Rooks don't bring every stone to the docks. Some go to the tide caves under the cliff."],
+      ["nell", "Nan Saltjaw keeps them there. She lights false lamps on the rocks to wreck the fishing boats.", { "anim": "point" }],
+      ["hero", "Then I'll put her lamps out."],
+      ["nell", "Be quick about it. When the tide turns, the caves fill to the roof."]
+    ] },
+    "tc_outro": { "place": "The wreckers' cave", "cast": ["nan", "nell"], "lines": [
+      ["nan", "Take what you like from the hoard, dearie. The sea takes the rest at high tide."],
+      ["hero", "No more false lamps, Nan."],
+      ["nell", "The fishing boats will come home by the true light tonight. Pick something. You've earned it."]
+    ] },
+    "bf_intro": { "place": "The Bone Fields, past the Spine", "cast": ["grell"], "lines": [
+      ["grell", "Smell that? Bone dust. The Order digs up old wyrm bones out here."],
+      ["hero", "Digs them up for what?"],
+      ["grell", "Ground fine, they go into the lantern glass. Green and bright.", { "anim": "point" }],
+      ["grell", "And the bones don't like it. They get up and walk."]
+    ] },
+    "bf_outro": { "place": "The Bone Fields, quiet", "cast": ["grell"], "lines": [
+      ["grell", "The Reeve's dust now. Nothing walks out here any more."],
+      ["hero", "Let the old wyrms sleep."],
+      ["grell", "The diggers left a cart of gear. Take your pick. They won't be back for it."]
+    ] },
+    "pw_intro": { "place": "The Petrified Wood", "cast": ["tamsin", "maud"], "lines": [
+      ["tamsin", "The old wood past the trench turned to stone the night she rose. Every tree."],
+      ["maud", "Not only the trees. There was a bear in there the size of a cart. Old Flint, the charcoal-burners called him."],
+      ["hero", "And now?"],
+      ["maud", "Now he's stone too. And the roots have woken him.", { "anim": "point" }]
+    ] },
+    "pw_outro": { "place": "The Petrified Wood, still", "cast": ["maud", "tamsin"], "lines": [
+      ["maud", "Sleep, old bear. The roots won't wake you again."],
+      ["tamsin", "The burners left their stores in the hut. Take what helps. They would want you to."]
+    ] },
+    "fw_intro": { "place": "The Frostwood", "cast": ["tamsin", "grell"], "lines": [
+      ["tamsin", "The foundry fires need charcoal. The burners in the Frostwood stopped sending carts a week ago."],
+      ["grell", "Frost goblins. And wolves. The cold came down off the hills when she woke."],
+      ["hero", "Then we fetch the charcoal ourselves."]
+    ] },
+    "fw_outro": { "place": "The burners' camp", "cast": ["tamsin", "grell"], "lines": [
+      ["tamsin", "The burners are safe. The carts will reach the foundry by morning."],
+      ["grell", "And Old Knuckle's hoard is ours. Take your pick before the goblins come back for it."]
     ] }
   },
   "lines": {
@@ -491,6 +577,32 @@
     "lantern_wraith_start": [["voice", "COME HERE, CHILD."]],
     "lantern_wraith_phase": [["ossmara", "NOW I BURN!"]],
     "lantern_wraith_phase2": [["voice", "I WILL NOT GO DARK!"]],
-    "lantern_wraith_end": [["voice", "...rest..."]]
+    "lantern_wraith_end": [["voice", "...rest..."]],
+    "glw_b1": [["grell", "Hollow folk. They grow out of the mushrooms like weeds."]],
+    "glw_b2": [["hero", "The roots are moving. They know we're here."]],
+    "rootmother_start": [["rootmother", "Sleep, little warm thing."]],
+    "rootmother_phase": [["rootmother", "Spores! Breathe deep!"]],
+    "rootmother_end": [["rootmother", "My children... let go..."]],
+    "gal_b1": [["hero", "Silver patrols. They're sweeping the moor in lines."]],
+    "gal_b2": [["hero", "Hounds! They hunt in threes. Keep your back to something."]],
+    "aubel_start": [["aubel", "Loose the hounds!"]],
+    "aubel_phase": [["aubel", "To me, my beauties! All of you!"]],
+    "aubel_end": [["aubel", "Call them off... call them off..."]],
+    "tc_b1": [["hero", "False lamps on the rocks. Nan is out here somewhere."]],
+    "nan_saltjaw_start": [["nan", "Mind the tide, dearie!"]],
+    "nan_saltjaw_phase": [["nan", "Lads! Out of the boats!"]],
+    "nan_saltjaw_end": [["nan", "All right! The lamps go out!"]],
+    "bf_b1": [["grell", "Bone-carts. And the bones are climbing off them."]],
+    "bone_reeve_start": [["reeve", "Back into the ground, all of you."]],
+    "bone_reeve_phase": [["reeve", "Up, old bones! Up!"]],
+    "bone_reeve_end": [["reeve", "Dust... to dust..."]],
+    "pw_b1": [["tamsin", "Stone trees, stone leaves. Even the moss is stone."]],
+    "old_flint_start": [["hero", "Here he comes. Mind the claws!"]],
+    "old_flint_phase": [["hero", "He's cracking. Keep at him!"]],
+    "old_flint_end": [["hero", "He's lying down. Rest, old bear."]],
+    "fw_b1": [["grell", "Wolves first. The goblins follow the wolves."]],
+    "knuckle_start": [["knuckle", "My wood! My fire!"]],
+    "knuckle_phase": [["knuckle", "Wolves! Come eat!"]],
+    "knuckle_end": [["knuckle", "Too cold... too cold..."]]
   }
 }

@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-17-side-paths",
+      "date": "2026-12-17",
+      "title": "Two more chapters in Act II, and four side paths",
+      "items": [
+        "New chapter on the free road, between the Underway and Bellwater: Glowroot Hollow — a cavern of giant mushrooms and crystals that glow teal and violet in the dark, the Undermaw's roots creeping down the walls. Old Pim the glowcap-picker offers you a glowcap: your spell charges 25% faster for the rest of Act II, but you lose a tenth of your health. The boss, the Rootmother, snares you with roots and fills the air with spores.",
+        "New chapter on the hold road, between the Kingsway and Rookhaven: Gallows Moor — open moor in a low fog, heather, standing stones, empty gibbets at the crossroads and beacon fires on the hills. The Queen's Silver patrols hunt you with packs of warhounds, and Sir Aubel, her hound-master, nets you, blows his horn and looses his hounds.",
+        "Side paths: short, optional adventures off the road, never needed for the story. Each is a story scene, one or two fights and a smaller boss, and at the end you pick one of three pieces of gear for your class — Rare or better the first time you clear it. Find them on the map as signposts on a dotted track: the Tide Caves after Saltmere (Nan Saltjaw and her false lamps), the Bone Fields after the Spine (the Bone Reeve and his walking bones), the Petrified Wood after Brokenreach (Old Flint, a bear turned to stone) and the Frostwood after Ashfall (Old Knuckle the frost troll, frost wolves and goblins).",
+        "New enemies: sporelings that puff stinging spores, the Queen's warhounds, bone walkers and bone archers, frost wolves and frost goblins.",
+        "Act II chapters are now levels 12–15 and Act III 16–18, so the new chapters fit. Heroes who were already past a new chapter keep their place; it is open to play but never in the way.",
+        "Online rooms can play the host's open side paths too; each player picks their own reward.",
+        "In co-op, the extra squads' sergeants never share a name with a named officer in the same chapter any more."
+      ]
+    },
+    {
       "id": "2026-12-17-choices",
       "date": "2026-12-17",
       "title": "Choices with a price, and two new chapters",

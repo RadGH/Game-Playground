@@ -17,7 +17,8 @@ import { hp as whole } from '../../../../shared/format.js';
 import { Net } from '../net/client.js';
 import { MAX_SEATS, cleanCode, CODE_LENGTH } from '../net/protocol.js';
 import { createNetSession } from '../net/session.js';
-import { applyChoice, progressOf } from '../sim/route.js';
+import { applyChoice, progressOf, isSide, normStory } from '../sim/route.js';
+import { pickSideReward } from './sidereward.js';
 import { chapterCleared, BAG_SIZE } from '../save.js';
 import { lineShown, isAsk, choiceOf, cond, grantChoice, choiceItem } from '../sim/choices.js';
 import { openChoice } from './choice.js';
@@ -191,6 +192,7 @@ function createOnline(ctx0) {
     const h = S.hero, mine = res.players.find(p => p.pid === S.room?.you);
     if (C().onResult) { try { C().onResult(res, mine); } catch (e) { console.error(e); } return; }
     if (!h || res.outcome !== 'won') return;
+    const firstSide = isSide(chapterOf(res.chapter)) && !normStory(h.story).done.includes(res.chapter);   // R8: before it counts as done
     // the room walked the host's road: your hero's save follows it (chapterCleared puts you on that road), and a
     // choice made at the end of this chapter is the host's choice for everyone (the results screen says so)
     chapterCleared(C().data, h, res.chapter, res.time);
@@ -198,6 +200,8 @@ function createOnline(ctx0) {
     if (res.finale) { h.story.finale = res.finale; if (!h.story.endings.includes(res.finale)) h.story.endings.push(res.finale); }
     C().saveNow();
     sendMe();
+    // R8: a side path: your own hero picks one of three pieces of gear (each device for its own hero)
+    if (isSide(chapterOf(res.chapter))) pickSideReward({ data: C().data, audio: C().app?.audio, saveNow: C().saveNow }, h, res.chapter, { first: firstSide }).then(() => sendMe()).catch(e => console.error('[wyrmroad] side reward', e));
   }
 
   // ---------------------------------------------------------------- the screen
@@ -482,9 +486,15 @@ function createOnline(ctx0) {
     box.innerHTML = `<h2 class="wo-h-small">${icon('map')}Chapter</h2><ol class="wo-ch-list">${list.map((c, i) => {
       const open = r.pickable.includes(c.id);
       return `<li><button type="button" class="wo-ch ${c.id === r.pick ? 'wo-on' : ''}" data-ch="${esc(c.id)}" ${open ? '' : 'disabled'} aria-pressed="${c.id === r.pick}"><span class="wo-ch-no">${whole(i + 1)}</span><span class="wo-ch-name"><b>${esc(c.name)}</b><small>${open ? esc(c.sub || '') : 'Reach it in your own story first'}</small></span>${open ? '' : icon('lock')}</button></li>`;
-    }).join('')}</ol>`;
+    }).join('')}</ol>${sideList(r)}`;
     box.querySelector('.wo-ch-list').scrollTop = keep;
     box.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => { click(); S.net.send({ t: 'pick', chapter: b.dataset.ch }); }));
+  }
+  /** R8: the host's open side paths, under the road (optional chapters; a reward is picked at the end). */
+  function sideList(r) {
+    const list = (r.sides || []).map(chapterOf).filter(Boolean);
+    if (!list.length) return '';
+    return `<h3 class="wo-h-small wo-side-h">${icon('map')}Side paths</h3><ol class="wo-ch-list wo-side-list">${list.map(c => `<li><button type="button" class="wo-ch ${c.id === r.pick ? 'wo-on' : ''}" data-ch="${esc(c.id)}" aria-pressed="${c.id === r.pick}"><span class="wo-ch-no">${icon('star')}</span><span class="wo-ch-name"><b>${esc(c.name)}</b><small>${esc(placeShort(C().data, c.id))} · a reward to pick at the end</small></span></button></li>`).join('')}</ol>`;
   }
   function bigQr() {
     const sh = openSheet({ title: `Room ${S.room.code}`, body: `<div class="wo-bigqr">${S.qr.svg}</div><p class="wo-bigqr-code">${esc(S.room.code)}</p><p class="wo-dim wo-center">Scan with a phone camera to join.</p>` });

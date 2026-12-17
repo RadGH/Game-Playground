@@ -8,8 +8,8 @@
   "routes": {
     "act1": ["millbrook", "thornwood", "fenmere", "saltmere", "greyspire", "highpass", "spine", "crownhollow"],
     "act2": {
-      "free": ["brokenreach", "underway", "bellwater"],
-      "hold": ["kingsway", "rookhaven", "kiln"]
+      "free": ["brokenreach", "underway", "glowroot", "bellwater"],
+      "hold": ["kingsway", "gallows", "rookhaven", "kiln"]
     },
     "act3": {
       "free.bond": ["halvenhold", "wyrmback", "undermaw"],
@@ -29,7 +29,7 @@
     { "id": "brokenreach", "act": 2, "path": "free", "name": "Brokenreach", "sub": "Where the wyrm lay", "theme": "rift", "tier": 6, "length": 180, "level": 12,
       "intro": "br_intro", "bossScene": "br_boss", "outro": "br_outro", "ally": "grell_ally",
       "spots": [{ "choice": "blood_bell", "x": 31, "z": -2.0, "look": "bell", "label": "Ring the bell", "perHero": true }],
-      "rewardK": 0.8, "sergeants": ["Merrick", "Ulric", "Kestra", "Dorian", "Orin", "Adela", "Roland", "Risard"],
+      "rewardK": 0.8, "sergeants": ["Kestra", "Dorian", "Orin", "Adela", "Roland", "Risard", "Simkin", "Thurstan"],
       "sections": [
         { "at": 16, "banter": "br_b1", "squads": [{"officer": {"kind": "thug", "name": "Merrick", "title": "Hollow sergeant"}, "troops": {"hollowborn": 2, "shade": 5}, "from": "r", "form": "wedge"},{"troops": {"hollowborn": 1, "knifer": 1, "shade": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 46, "squads": [{"officer": {"kind": "bruiser", "name": "Mossjaw", "title": "Hollow brute"}, "troops": {"hollowborn": 2, "rootcaster": 1, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"rootcaster": 1, "hollowborn": 1, "shade": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 40, "z": -1.6, "holds": "weapon:chain"},{"x": 42, "z": 1.8, "holds": "random"}] },
@@ -39,7 +39,7 @@
       ] },
     { "id": "underway", "act": 2, "path": "free", "name": "The Underway", "sub": "Under the road", "theme": "underway", "tier": 7, "length": 185, "level": 13,
       "intro": "uw_intro", "bossScene": "uw_boss", "outro": "uw_outro", "ally": "grell_ally",
-      "rewardK": 0.74, "sergeants": ["Ivo", "Welan", "Maud", "Ulric", "Emmet", "Enid", "Tran", "Seliwin"],
+      "rewardK": 0.74, "sergeants": ["Ulric", "Emmet", "Enid", "Tran", "Seliwin", "Ambrose", "Anselm", "Avice"],
       "sections": [
         { "at": 16, "banter": "uw_b1", "squads": [{"officer": {"kind": "hollowborn", "name": "Ivo", "title": "Hollow sergeant"}, "troops": {"rootcaster": 1, "hollowborn": 1, "shade": 5}, "from": "r", "form": "wedge"},{"troops": {"hollowborn": 1, "wingspawn": 1, "shade": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "drowned", "name": "Drowned Hollis", "title": "Bell-keeper of the deep"}, "troops": {"wingspawn": 1, "hollowborn": 2, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"wingspawn": 1, "rootcaster": 1, "shade": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": 1.6, "holds": "weapon:scale"},{"x": 44, "z": -2, "holds": "random"}] },
@@ -47,9 +47,9 @@
         { "at": 142, "squads": [{"officer": {"kind": "drowned", "name": "Old Silt", "title": "Hollow root-tender"}, "troops": {"wingspawn": 1, "golem": 2, "hollowborn": 1, "drowned": 1, "shade": 3}, "from": "r", "form": "wedge"},{"troops": {"rootcaster": 2, "hollowborn": 2, "shade": 4}, "from": "l", "form": "wedge"},{"troops": {"rootcaster": 1, "hollowborn": 3, "shade": 3}, "from": "r", "form": "box"}], "crates": [{"x": 136, "z": 0, "holds": "food"},{"x": 106, "z": -1.4, "holds": "gold"},{"x": 107, "z": 1.9, "holds": "random"}] },
         { "at": 168, "boss": "aldric_hollow", "helpers": [{ "if": "marrow_fate=spare", "foe": "hollowborn", "n": 2, "hp": 1.6, "dmg": 0.8, "name": "Marrow's dead" }], "squads": [{"troops": {"hollowborn": 1, "rootcaster": 1, "shade": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 160, "z": 1.5, "holds": "food"},{"x": 162, "z": -1.8, "holds": "food"}] }
       ] },
-    { "id": "bellwater", "act": 2, "path": "free", "name": "Bellwater", "sub": "The drowned bells", "theme": "lake", "tier": 8, "length": 185, "level": 14,
+    { "id": "bellwater", "act": 2, "path": "free", "name": "Bellwater", "sub": "The drowned bells", "theme": "lake", "tier": 8, "length": 185, "level": 15,
       "intro": "bw_intro", "bossScene": "bw_boss", "outro": "bw_outro", "ally": "grell_ally",
-      "rewardK": 0.77, "sergeants": ["Godwin", "Ned", "Delia", "Besard", "Dorothea", "Saiton", "Ulric", "Rhona"],
+      "rewardK": 0.77, "sergeants": ["Delia", "Besard", "Dorothea", "Saiton", "Ulric", "Rhona", "Cecily", "Colin"],
       "sections": [
         { "at": 16, "banter": "bw_b1", "squads": [{"officer": {"kind": "hollowborn", "name": "Godwin", "title": "Hollow sergeant"}, "troops": {"drowned": 2, "shade": 5}, "from": "r", "form": "wedge"},{"troops": {"drowned": 1, "rootcaster": 1, "shade": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "drowned", "name": "Toller Wenna", "title": "Drowned bell-ringer"}, "troops": {"wyrmling": 1, "hollowborn": 1, "wingspawn": 1, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"wyrmling": 1, "wingspawn": 1, "shade": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:anchor"},{"x": 44, "z": 1.8, "holds": "random"}] },
@@ -61,7 +61,7 @@
     { "id": "kingsway", "act": 2, "path": "hold", "name": "Kingsway", "sub": "The new Lamplord", "theme": "kingsway", "tier": 6, "length": 180, "level": 12,
       "intro": "kw_intro", "bossScene": "kw_boss", "outro": "kw_outro",
       "spots": [{ "choice": "blood_bell", "x": 31, "z": -2.0, "look": "bell", "label": "Ring the bell", "perHero": true }],
-      "rewardK": 0.76, "sergeants": ["Tidnal", "Piers", "Gwen", "Walt", "Merrick", "Ilya", "Edric", "Emmet"],
+      "rewardK": 0.76, "sergeants": ["Gwen", "Walt", "Merrick", "Ilya", "Edric", "Emmet", "Elspeth", "Emlyn"],
       "sections": [
         { "at": 16, "banter": "kw_b1", "squads": [{"officer": {"kind": "hunter", "name": "Tidnal", "title": "Queen's Silver sergeant"}, "troops": {"knight": 1, "hunter": 1, "levy": 5}, "from": "r", "form": "wedge"},{"troops": {"archer": 1, "knight": 1, "levy": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 46, "squads": [{"officer": {"kind": "knight", "name": "Sir Ralston", "title": "Queen's Silver knight-captain"}, "troops": {"knight": 1, "hound": 1, "hunter": 1, "levy": 4}, "from": "r", "form": "line"},{"troops": {"archer": 2, "hound": 1, "levy": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 40, "z": -1.6, "holds": "weapon:pitchfork"},{"x": 42, "z": 1.8, "holds": "random"}] },
@@ -69,9 +69,9 @@
         { "at": 138, "squads": [{"officer": {"kind": "knight", "name": "Huntmaster Coyle", "title": "The Queen's bounty master"}, "troops": {"knight": 2, "archer": 2, "hound": 1, "levy": 3}, "from": "r", "form": "line"},{"troops": {"knight": 3, "archer": 1, "hound": 1, "levy": 3}, "from": "l", "form": "wedge"},{"troops": {"hunter": 1, "priest": 2, "hound": 1, "levy": 3}, "from": "r", "form": "box"}], "crates": [{"x": 132, "z": 1.4, "holds": "food"},{"x": 104, "z": -2, "holds": "gold"},{"x": 105, "z": 1.9, "holds": "random"}] },
         { "at": 164, "boss": "orsolya", "squads": [{"troops": {"knight": 1, "archer": 1, "levy": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 156, "z": -1.5, "holds": "food"},{"x": 158, "z": 1.7, "holds": "food"}] }
       ] },
-    { "id": "rookhaven", "act": 2, "path": "hold", "name": "Rookhaven", "sub": "Grell's last hideout", "theme": "marsh", "tier": 7, "length": 200, "level": 13,
+    { "id": "rookhaven", "act": 2, "path": "hold", "name": "Rookhaven", "sub": "Grell's last hideout", "theme": "marsh", "tier": 7, "length": 200, "level": 14,
       "intro": "rh_intro", "bossScene": "rh_boss", "outro": "rh_outro",
-      "rewardK": 0.74, "sergeants": ["Teodor", "Walt", "Hilde", "Thonard", "Tetard", "Linewen", "Lucan", "Aldous"],
+      "rewardK": 0.74, "sergeants": ["Hilde", "Thonard", "Tetard", "Linewen", "Lucan", "Aldous", "Harold", "Hodge"],
       "sections": [
         { "at": 16, "banter": "rh_b1", "squads": [{"officer": {"kind": "thug", "name": "Teodor", "title": "Rook Gang sergeant"}, "troops": {"knifer": 2, "bruiser": 1, "footpad": 4}, "from": "r", "form": "wedge"},{"troops": {"thug": 1, "knifer": 1, "footpad": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "bruiser", "name": "Mags Ironteeth", "title": "Rook Gang dock boss"}, "troops": {"hunter": 1, "knifer": 2, "footpad": 4}, "from": "r", "form": "wedge"},{"troops": {"thug": 1, "bruiser": 1, "footpad": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": 1.6, "holds": "weapon:log"},{"x": 44, "z": -2, "holds": "random"}] },
@@ -80,9 +80,9 @@
         { "at": 168, "boss": "grell_free", "squads": [{"troops": {"knifer": 1, "thug": 1, "footpad": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 160, "z": 1.5, "holds": "food"},{"x": 162, "z": -1.8, "holds": "food"}] },
         { "at": 182, "spot": { "choice": "grell_chase", "x": 4.2, "z": -1.9, "who": "grell", "label": "Stop him", "then": { "go": { "skip": true }, "chase": { "squads": [{"officer": {"kind": "knifer", "name": "Pike", "title": "Grell's boat crew"}, "troops": {"knifer": 1, "thug": 1, "footpad": 5}, "from": "r", "form": "wedge"},{"troops": {"thug": 1, "bruiser": 1, "footpad": 4}, "from": "l", "form": "wedge"}], "drop": { "base": "leg_rook_ring", "rarity": "legendary" } } } }, "squads": [], "crates": [{"x": 176, "z": 1.2, "holds": "food"}] }
       ] },
-    { "id": "kiln", "act": 2, "path": "hold", "name": "The Kiln", "sub": "Where lanterns are made", "theme": "kiln", "tier": 8, "length": 185, "level": 14, "quake": true,
+    { "id": "kiln", "act": 2, "path": "hold", "name": "The Kiln", "sub": "Where lanterns are made", "theme": "kiln", "tier": 8, "length": 185, "level": 15, "quake": true,
       "intro": "kiln_intro", "bossScene": "kiln_boss", "outro": "kiln_outro",
-      "rewardK": 0.83, "sergeants": ["Merrick", "Walt", "Sabine", "Aldric", "Teodor", "Bryn", "Sodiric", "Greason"],
+      "rewardK": 0.83, "sergeants": ["Sabine", "Teodor", "Bryn", "Sodiric", "Greason", "Lambert", "Lettice", "Mabyn"],
       "sections": [
         { "at": 16, "banter": "kiln_b1", "squads": [{"officer": {"kind": "guard", "name": "Merrick", "title": "Kiln sergeant"}, "troops": {"glassmonk": 2, "novice": 5}, "from": "r", "form": "line"},{"troops": {"zealot": 2, "novice": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "zealot", "name": "Glass-Father Orme", "title": "Kiln master"}, "troops": {"zealot": 1, "golem": 1, "priest": 1, "novice": 4}, "from": "r", "form": "wedge"},{"troops": {"glassmonk": 2, "novice": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:candelabra"},{"x": 44, "z": 1.8, "holds": "random"}] },
@@ -91,9 +91,9 @@
         { "at": 168, "boss": "sabel", "squads": [{"troops": {"glassmonk": 1, "zealot": 1, "novice": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 160, "z": -1.5, "holds": "food"},{"x": 162, "z": 1.7, "holds": "food"}] }
       ] },
 
-    { "id": "halvenhold", "act": 3, "path": "free.bond", "name": "Halvenhold", "sub": "The capital at night", "theme": "capital", "tier": 9, "length": 190, "level": 15,
+    { "id": "halvenhold", "act": 3, "path": "free.bond", "name": "Halvenhold", "sub": "The capital at night", "theme": "capital", "tier": 9, "length": 190, "level": 16,
       "intro": "hh_intro", "bossScene": "hh_boss", "outro": "hh_outro", "sky": { "who": "ossmara", "fire": "gold", "every": 16 },
-      "rewardK": 0.78, "sergeants": ["Corin", "Bran", "Nith", "Godwin", "Sonhe", "Greta", "Hawin", "Judhot"],
+      "rewardK": 0.78, "sergeants": ["Nith", "Godwin", "Sonhe", "Greta", "Hawin", "Judhot", "Oswin", "Philippa"],
       "sections": [
         { "at": 16, "banter": "hh_b1", "squads": [{"officer": {"kind": "hollowborn", "name": "Corin", "title": "Hollow sergeant"}, "troops": {"hollowborn": 1, "rootcaster": 1, "wingspawn": 1, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"hollowborn": 2, "shade": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "knight", "name": "Sir Dunmore the Hollow", "title": "Fallen knight"}, "troops": {"hollowborn": 1, "drowned": 1, "wingspawn": 1, "shade": 4}, "from": "r", "form": "line"},{"troops": {"hollowborn": 1, "rootcaster": 1, "wingspawn": 1, "shade": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:anchor"},{"x": 44, "z": 1.8, "holds": "random"}] },
@@ -101,9 +101,9 @@
         { "at": 146, "squads": [{"officer": {"kind": "knight", "name": "Root-Mother Asha", "title": "Hollow speaker"}, "troops": {"wingspawn": 1, "rootcaster": 2, "hollowborn": 1, "drowned": 1, "shade": 3}, "from": "r", "form": "line"},{"troops": {"wingspawn": 2, "golem": 1, "knight": 1, "hollowborn": 1, "shade": 3}, "from": "l", "form": "wedge"},{"troops": {"wingspawn": 1, "golem": 1, "knight": 1, "drowned": 1, "hollowborn": 1, "shade": 2}, "from": "r", "form": "box"}], "crates": [{"x": 140, "z": 1.4, "holds": "food"},{"x": 110, "z": -2, "holds": "gold"},{"x": 111, "z": 1.9, "holds": "random"}] },
         { "at": 172, "boss": "isolde_hollow", "squads": [{"troops": {"hollowborn": 1, "knight": 1, "shade": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 164, "z": -1.5, "holds": "food"},{"x": 166, "z": 1.7, "holds": "food"}] }
       ] },
-    { "id": "wyrmback", "act": 3, "path": "free.bond", "name": "On the Wyrm's Back", "sub": "Through the mountain", "theme": "sky", "tier": 10, "length": 170, "level": 16, "quake": true,
+    { "id": "wyrmback", "act": 3, "path": "free.bond", "name": "On the Wyrm's Back", "sub": "Through the mountain", "theme": "sky", "tier": 10, "length": 170, "level": 17, "quake": true,
       "intro": "wb_intro", "bossScene": "wb_boss", "outro": "wb_outro", "sky": { "who": "ossmara", "fire": "gold", "every": 20 },
-      "rewardK": 0.72, "sergeants": ["Rafe", "Benedikt", "Rema", "Garrick", "Grarard", "Dorothea", "Bran", "Heric"],
+      "rewardK": 0.72, "sergeants": ["Rema", "Garrick", "Grarard", "Dorothea", "Bran", "Heric", "Thurstan", "Ursula"],
       "sections": [
         { "at": 16, "banter": "wb_b1", "squads": [{"officer": {"kind": "hollowborn", "name": "Rafe", "title": "Hollow sergeant"}, "troops": {"wingspawn": 3, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"wingspawn": 2, "hollowborn": 1, "shade": 4}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "drowned", "name": "Gullet", "title": "Hollow brood-leader"}, "troops": {"rootcaster": 1, "wingspawn": 1, "drowned": 1, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"wingspawn": 2, "hollowborn": 1, "shade": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": 1.6, "holds": "weapon:scale"}] },
@@ -111,9 +111,9 @@
         { "at": 112, "squads": [{"officer": {"kind": "drowned", "name": "Scraw", "title": "Hollow root-tender"}, "troops": {"hollowborn": 1, "rootcaster": 1, "wingspawn": 1, "shade": 5}, "from": "r", "form": "wedge"},{"troops": {"hollowborn": 1, "wingspawn": 2, "shade": 5}, "from": "l", "form": "wedge"},{"troops": {"hollowborn": 1, "golem": 1, "shade": 5}, "from": "r", "form": "box"}], "crates": [{"x": 106, "z": -1.4, "holds": "gold"}] },
         { "at": 150, "boss": "gloomwing", "squads": [{"troops": {"wingspawn": 2, "shade": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 142, "z": 1.5, "holds": "food"},{"x": 144, "z": -1.8, "holds": "food"}] }
       ] },
-    { "id": "undermaw", "act": 3, "path": "free.bond", "name": "The Undermaw", "sub": "The bottom of the pit", "theme": "maw", "tier": 11, "length": 170, "level": 17, "quake": true, "ending": "friend",
+    { "id": "undermaw", "act": 3, "path": "free.bond", "name": "The Undermaw", "sub": "The bottom of the pit", "theme": "maw", "tier": 11, "length": 170, "level": 18, "quake": true, "ending": "friend",
       "intro": "um_intro", "bossScene": "um_boss", "outro": "um_outro", "sky": { "who": "ossmara", "fire": "gold", "every": 18 },
-      "rewardK": 0.75, "sergeants": ["Ivo", "Welan", "Maud", "Ulric", "Emmet", "Enid", "Tran", "Seliwin"],
+      "rewardK": 0.75, "sergeants": ["Ulric", "Emmet", "Enid", "Tran", "Seliwin", "Anselm", "Avice", "Baldwin"],
       "sections": [
         { "at": 16, "banter": "um_b1", "squads": [{"officer": {"kind": "hollowborn", "name": "Ivo", "title": "Hollow sergeant"}, "troops": {"hollowborn": 2, "rootcaster": 1, "drowned": 1, "shade": 3}, "from": "r", "form": "wedge"},{"troops": {"rootcaster": 1, "drowned": 1, "wingspawn": 1, "shade": 4}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 50, "squads": [{"officer": {"kind": "drowned", "name": "The Gnawed King", "title": "Hollow lord of the pit"}, "troops": {"golem": 1, "hollowborn": 1, "wingspawn": 2, "shade": 3}, "from": "r", "form": "wedge"},{"troops": {"rootcaster": 1, "hollowborn": 1, "wingspawn": 1, "shade": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 44, "z": -1.6, "holds": "weapon:chain"},{"x": 46, "z": 1.8, "holds": "food"}] },
@@ -122,9 +122,9 @@
         { "at": 150, "boss": "undermaw", "squads": [], "crates": [{"x": 142, "z": 1.5, "holds": "food"},{"x": 144, "z": -1.8, "holds": "food"}] }
       ] },
 
-    { "id": "ashfall", "act": 3, "path": "free.seal", "name": "Ashfall", "sub": "Her brood burns the fields", "theme": "ashfall", "tier": 9, "length": 190, "level": 15,
+    { "id": "ashfall", "act": 3, "path": "free.seal", "name": "Ashfall", "sub": "Her brood burns the fields", "theme": "ashfall", "tier": 9, "length": 190, "level": 16,
       "intro": "af_intro", "bossScene": "af_boss", "outro": "af_outro", "ally": "grell_ally",
-      "rewardK": 0.68, "sergeants": ["Rafe", "Osric", "Gearelle", "Tealard", "Silas", "Mara", "Aldric", "Tomas"],
+      "rewardK": 0.68, "sergeants": ["Gearelle", "Tealard", "Silas", "Mara", "Tomas", "Colin", "Constance", "Crispin"],
       "sections": [
         { "at": 16, "banter": "af_b1", "squads": [{"officer": {"kind": "drake", "name": "Rafe", "title": "Brood sergeant"}, "troops": {"ash_imp": 2, "whelp": 5}, "from": "r", "form": "wedge"},{"troops": {"ash_imp": 2, "whelp": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "drake", "name": "Scorchtail", "title": "Brood elder"}, "troops": {"ash_imp": 1, "thug": 1, "drake": 1, "whelp": 4}, "from": "r", "form": "wedge"},{"troops": {"ash_imp": 1, "knifer": 1, "whelp": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:pitchfork"},{"x": 44, "z": 1.8, "holds": "random"}] },
@@ -132,9 +132,9 @@
         { "at": 146, "squads": [{"officer": {"kind": "drake", "name": "Cinderback", "title": "Ashback lead boar"}, "troops": {"drake": 1, "ash_imp": 4, "whelp": 3}, "from": "r", "form": "wedge"},{"troops": {"drake": 2, "ash_imp": 2, "zealot": 1, "whelp": 3}, "from": "l", "form": "wedge"},{"troops": {"ash_imp": 2, "drake": 1, "zealot": 1, "crossbow": 1, "whelp": 2}, "from": "r", "form": "box"}], "crates": [{"x": 140, "z": 1.4, "holds": "food"},{"x": 110, "z": -2, "holds": "gold"},{"x": 111, "z": 1.9, "holds": "random"}] },
         { "at": 172, "boss": "brood_mother", "squads": [{"troops": {"ash_imp": 2, "whelp": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 164, "z": -1.5, "holds": "food"},{"x": 166, "z": 1.7, "holds": "food"}] }
       ] },
-    { "id": "foundry", "act": 3, "path": "free.seal", "name": "The Bell Foundry", "sub": "Casting the Great Bell", "theme": "foundry", "tier": 10, "length": 185, "level": 16,
+    { "id": "foundry", "act": 3, "path": "free.seal", "name": "The Bell Foundry", "sub": "Casting the Great Bell", "theme": "foundry", "tier": 10, "length": 185, "level": 17,
       "intro": "fd_intro", "bossScene": "fd_boss", "outro": "fd_outro", "ally": "grell_ally",
-      "rewardK": 0.72, "sergeants": ["Rowan", "Teodor", "Ysolde", "Godwin", "Halden", "Ilya", "Wanlon", "Tamsin"],
+      "rewardK": 0.72, "sergeants": ["Ysolde", "Godwin", "Halden", "Ilya", "Wanlon", "Emlyn", "Fulke", "Gervase"],
       "sections": [
         { "at": 16, "banter": "fd_b1", "squads": [{"officer": {"kind": "guard", "name": "Rowan", "title": "Lantern Order sergeant"}, "troops": {"zealot": 2, "glassmonk": 1, "acolyte": 4}, "from": "r", "form": "line"},{"troops": {"crossbow": 1, "zealot": 1, "acolyte": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "drake", "name": "Foreman Grist", "title": "Bell Foundry master"}, "troops": {"wyrmling": 1, "guard": 1, "priest": 1, "acolyte": 4}, "from": "r", "form": "wedge"},{"troops": {"wyrmling": 1, "guard": 1, "crossbow": 1, "acolyte": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": 1.6, "holds": "weapon:anchor"},{"x": 44, "z": -2, "holds": "random"}] },
@@ -142,9 +142,9 @@
         { "at": 142, "squads": [{"officer": {"kind": "drake", "name": "Brother Anvil", "title": "Lantern Order smith-captain"}, "troops": {"drake": 1, "guard": 1, "glassmonk": 1, "zealot": 1, "golem": 1, "crossbow": 1, "acolyte": 2}, "from": "r", "form": "wedge"},{"troops": {"wyrmling": 1, "guard": 1, "zealot": 2, "golem": 1, "acolyte": 3}, "from": "l", "form": "wedge"},{"troops": {"wyrmling": 1, "glassmonk": 1, "zealot": 1, "priest": 1, "crossbow": 1, "acolyte": 2}, "from": "r", "form": "box"}], "crates": [{"x": 136, "z": 0, "holds": "food"},{"x": 106, "z": -1.4, "holds": "gold"},{"x": 107, "z": 1.9, "holds": "random"}] },
         { "at": 168, "boss": "bronze_warden", "squads": [{"troops": {"zealot": 1, "guard": 1, "acolyte": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 160, "z": 1.5, "holds": "food"},{"x": 162, "z": -1.8, "holds": "food"}] }
       ] },
-    { "id": "belltower", "act": 3, "path": "free.seal", "name": "The Great Bell Tower", "sub": "She comes for you", "theme": "belltower", "tier": 11, "length": 160, "level": 17, "quake": true, "ending": "song",
+    { "id": "belltower", "act": 3, "path": "free.seal", "name": "The Great Bell Tower", "sub": "She comes for you", "theme": "belltower", "tier": 11, "length": 160, "level": 18, "quake": true, "ending": "song",
       "intro": "bt_intro", "bossScene": "bt_boss", "outro": "bt_outro",
-      "rewardK": 0.66, "sergeants": ["Godwin", "Ned", "Delia", "Besard", "Dorothea", "Saiton", "Ulric", "Rhona"],
+      "rewardK": 0.66, "sergeants": ["Delia", "Besard", "Dorothea", "Saiton", "Ulric", "Rhona", "Hodge", "Humphrey"],
       "sections": [
         { "at": 16, "banter": "bt_b1", "squads": [{"officer": {"kind": "drake", "name": "Godwin", "title": "Brood sergeant"}, "troops": {"ash_imp": 2, "drake": 1, "whelp": 4}, "from": "r", "form": "wedge"},{"troops": {"ash_imp": 2, "drake": 1, "whelp": 4}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 50, "squads": [{"officer": {"kind": "drake", "name": "Ashmaw", "title": "Brood elder"}, "troops": {"ash_imp": 2, "drake": 1, "whelp": 4}, "from": "r", "form": "wedge"},{"troops": {"ash_imp": 1, "drake": 2, "whelp": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 44, "z": -1.6, "holds": "weapon:scale"},{"x": 46, "z": 1.8, "holds": "food"}] },
@@ -153,9 +153,9 @@
         { "at": 142, "boss": "ossmara_wrath", "squads": [], "crates": [{"x": 134, "z": 1.5, "holds": "food"},{"x": 136, "z": -1.8, "holds": "food"}] }
       ] },
 
-    { "id": "siege", "act": 3, "path": "hold.crown", "name": "The Siege of Halvenhold", "sub": "You march on the capital", "theme": "siege", "tier": 9, "length": 190, "level": 15,
+    { "id": "siege", "act": 3, "path": "hold.crown", "name": "The Siege of Halvenhold", "sub": "You march on the capital", "theme": "siege", "tier": 9, "length": 190, "level": 16,
       "intro": "sg_intro", "bossScene": "sg_boss", "outro": "sg_outro", "sky": { "who": "ossmara", "fire": "green", "every": 16 },
-      "rewardK": 0.83, "sergeants": ["Merrick", "Rowan", "Hilde", "Mewin", "Hamon", "Eira", "Trason", "Mason"],
+      "rewardK": 0.83, "sergeants": ["Hilde", "Mewin", "Hamon", "Eira", "Trason", "Mason", "Lettice", "Mabyn"],
       "sections": [
         { "at": 16, "banter": "sg_b1", "squads": [{"officer": {"kind": "hunter", "name": "Merrick", "title": "Queen's Silver sergeant"}, "troops": {"knight": 2, "archer": 1, "levy": 4}, "from": "r", "form": "wedge"},{"if": "!orsolya_fate=spare", "troops": {"knight": 1, "hunter": 1, "levy": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "knight", "name": "Marshal Corvane", "title": "Queen's Silver siege-marshal"}, "troops": {"knight": 1, "archer": 2, "levy": 4}, "from": "r", "form": "line"},{"if": "!orsolya_fate=spare", "troops": {"knight": 1, "archer": 1, "hound": 1, "levy": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:anchor"},{"x": 44, "z": 1.8, "holds": "random"}] },
@@ -163,10 +163,10 @@
         { "at": 146, "squads": [{"officer": {"kind": "bruiser", "name": "Sir Hedrick", "title": "Queen's Silver standard-bearer"}, "troops": {"knight": 3, "priest": 1, "hunter": 1, "archer": 1, "levy": 2}, "from": "r", "form": "wedge"},{"troops": {"knight": 2, "archer": 1, "priest": 1, "bruiser": 1, "levy": 3}, "from": "l", "form": "wedge"},{"if": "!orsolya_fate=spare", "troops": {"knight": 1, "archer": 2, "hunter": 2, "levy": 2}, "from": "r", "form": "box"}], "crates": [{"x": 140, "z": 1.4, "holds": "food"},{"x": 110, "z": -2, "holds": "gold"},{"x": 111, "z": 1.9, "holds": "random"}] },
         { "at": 172, "boss": "isolde", "squads": [{"troops": {"knight": 1, "archer": 1, "levy": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 164, "z": -1.5, "holds": "food"},{"x": 166, "z": 1.7, "holds": "food"}] }
       ] },
-    { "id": "homefront", "act": 3, "path": "hold.crown", "name": "Millbrook Bars the Gate", "sub": "Home, barred against you", "theme": "village_night", "tier": 10, "length": 170, "level": 16,
+    { "id": "homefront", "act": 3, "path": "hold.crown", "name": "Millbrook Bars the Gate", "sub": "Home, barred against you", "theme": "village_night", "tier": 10, "length": 170, "level": 17,
       "intro": "ls_intro", "bossScene": "ls_boss", "outro": "ls_outro", "sky": { "who": "ossmara", "fire": "green", "every": 20 },
       "boost": [{ "if": "grell_chase=chase", "health": 1.2, "power": 1.1 }],
-      "rewardK": 0.74, "sergeants": ["Quill", "Marek", "Dorothea", "Therard", "Trairnos", "Nolyn", "Tonowin", "Lulard"],
+      "rewardK": 0.74, "sergeants": ["Dorothea", "Therard", "Trairnos", "Nolyn", "Tonowin", "Lulard", "Philippa", "Ralf"],
       "sections": [
         { "at": 16, "banter": "ls_b1", "squads": [{"officer": {"kind": "thug", "name": "Quill", "title": "Rook Gang sergeant"}, "troops": {"thug": 1, "knifer": 1, "hunter": 1, "footpad": 4}, "from": "r", "form": "wedge"},{"troops": {"knifer": 1, "bruiser": 1, "thug": 1, "footpad": 4}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "bruiser", "name": "Big Hollin", "title": "Rook Gang enforcer"}, "troops": {"knight": 1, "thug": 1, "knifer": 1, "footpad": 4}, "from": "r", "form": "wedge"},{"troops": {"knight": 1, "bruiser": 1, "knifer": 1, "footpad": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": 1.6, "holds": "weapon:pitchfork"}] },
@@ -174,9 +174,9 @@
         { "at": 112, "squads": [{"officer": {"kind": "bruiser", "name": "Nettle", "title": "Rook Gang cutthroat"}, "troops": {"bruiser": 1, "knifer": 1, "archer": 1, "footpad": 5}, "from": "r", "form": "wedge"},{"troops": {"bruiser": 1, "knifer": 1, "footpad": 6}, "from": "l", "form": "wedge"},{"troops": {"knifer": 2, "footpad": 5}, "from": "r", "form": "box"}], "crates": [{"x": 106, "z": -1.4, "holds": "gold"}] },
         { "at": 150, "boss": "grell_last", "squads": [{"troops": {"thug": 1, "knifer": 1, "footpad": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 142, "z": 1.5, "holds": "food"},{"x": 144, "z": -1.8, "holds": "food"}] }
       ] },
-    { "id": "lanternvoid", "act": 3, "path": "hold.crown", "name": "Inside the Lantern", "sub": "The glass burns your hand", "theme": "lanternvoid", "tier": 11, "length": 160, "level": 17, "ending": "crown",
+    { "id": "lanternvoid", "act": 3, "path": "hold.crown", "name": "Inside the Lantern", "sub": "The glass burns your hand", "theme": "lanternvoid", "tier": 11, "length": 160, "level": 18, "ending": "crown",
       "intro": "lv_intro", "bossScene": "lv_boss", "outro": "lv_outro",
-      "rewardK": 0.72, "sergeants": ["Orin", "Yorick", "Sethelyn", "Varen", "Jedon", "Menewen", "Jory", "Kelon"],
+      "rewardK": 0.72, "sergeants": ["Sethelyn", "Varen", "Jedon", "Menewen", "Jory", "Kelon", "Ursula", "Wat"],
       "sections": [
         { "at": 16, "banter": "lv_b1", "squads": [{"officer": {"kind": "wraith", "name": "Orin", "title": "Order Wraith sergeant"}, "troops": {"wisp": 2, "wraith": 1, "ordershade": 4}, "from": "r", "form": "wedge"},{"troops": {"wisp": 2, "wraith": 1, "ordershade": 4}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 50, "squads": [{"officer": {"kind": "wraith", "name": "The Lantern-Bearer", "title": "Order Wraith captain"}, "troops": {"zealot": 1, "glassmonk": 1, "wisp": 1, "wraith": 1, "ordershade": 3}, "from": "r", "form": "wedge"},{"troops": {"zealot": 1, "golem": 1, "wisp": 1, "ordershade": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 44, "z": -1.6, "holds": "weapon:candelabra"},{"x": 46, "z": 1.8, "holds": "food"}] },
@@ -185,9 +185,9 @@
         { "at": 142, "boss": "aldric_eternal", "squads": [], "crates": [{"x": 134, "z": 1.5, "holds": "food"},{"x": 136, "z": -1.8, "holds": "food"}] }
       ] },
 
-    { "id": "wildwyrm", "act": 3, "path": "hold.break", "name": "The Wild Wyrm", "sub": "Half mad from the leash", "theme": "highlands", "tier": 9, "length": 185, "level": 15,
+    { "id": "wildwyrm", "act": 3, "path": "hold.break", "name": "The Wild Wyrm", "sub": "Half mad from the leash", "theme": "highlands", "tier": 9, "length": 185, "level": 16,
       "intro": "ww_intro", "bossScene": "ww_boss", "outro": "ww_outro", "ally": "grell_ally",
-      "rewardK": 0.72, "sergeants": ["Rafe", "Benedikt", "Rema", "Garrick", "Grarard", "Dorothea", "Bran", "Heric"],
+      "rewardK": 0.72, "sergeants": ["Rema", "Garrick", "Grarard", "Dorothea", "Bran", "Heric", "Avice", "Baldwin"],
       "sections": [
         { "at": 16, "banter": "ww_b1", "squads": [{"officer": {"kind": "drake", "name": "Rafe", "title": "Brood sergeant"}, "troops": {"wyrmling": 1, "wisp": 2, "whelp": 4}, "from": "r", "form": "wedge"},{"troops": {"wyrmling": 1, "wisp": 1, "whelp": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "drake", "name": "Thornhide", "title": "Ashback lead boar"}, "troops": {"wolf": 2, "drake": 1, "whelp": 4}, "from": "r", "form": "wedge"},{"troops": {"wolf": 1, "wyrmling": 1, "wisp": 1, "whelp": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:log"},{"x": 44, "z": 1.8, "holds": "random"}] },
@@ -195,9 +195,9 @@
         { "at": 140, "squads": [{"officer": {"kind": "drake", "name": "Shrike", "title": "Stoneling brood-leader"}, "troops": {"wisp": 3, "wyrmling": 2, "drake": 1, "whelp": 2}, "from": "r", "form": "column"},{"troops": {"wisp": 1, "drake": 2, "wolf": 1, "wyrmling": 1, "whelp": 3}, "from": "l", "form": "wedge"},{"troops": {"wisp": 1, "wyrmling": 3, "drake": 1, "whelp": 2}, "from": "r", "form": "box"}], "crates": [{"x": 134, "z": 1.4, "holds": "food"},{"x": 106, "z": -2, "holds": "gold"},{"x": 107, "z": 1.9, "holds": "random"}] },
         { "at": 166, "boss": "ossmara_mad", "squads": [], "crates": [{"x": 158, "z": -1.5, "holds": "food"},{"x": 160, "z": 1.7, "holds": "food"}] }
       ] },
-    { "id": "wraithlight", "act": 3, "path": "hold.break", "name": "Wraithlight Abbey", "sub": "The dead Order rises", "theme": "abbey_wraith", "tier": 10, "length": 185, "level": 16,
+    { "id": "wraithlight", "act": 3, "path": "hold.break", "name": "Wraithlight Abbey", "sub": "The dead Order rises", "theme": "abbey_wraith", "tier": 10, "length": 185, "level": 17,
       "intro": "wl_intro", "bossScene": "wl_boss", "outro": "wl_outro", "ally": "grell_ally", "sky": { "who": "ossmara", "fire": "gold", "every": 22 },
-      "rewardK": 0.79, "sergeants": ["Walt", "Lucan", "Isolde", "Teodor", "Rowan", "Sodilyn", "Greason", "Bran"],
+      "rewardK": 0.79, "sergeants": ["Teodor", "Rowan", "Sodilyn", "Greason", "Bran", "Constance", "Crispin", "Denholm"],
       "sections": [
         { "at": 16, "banter": "wl_b1", "squads": [{"officer": {"kind": "wraith", "name": "Walt", "title": "Order Wraith sergeant"}, "troops": {"wraith": 2, "wisp": 1, "ordershade": 4}, "from": "r", "form": "wedge"},{"troops": {"wraith": 1, "wisp": 1, "ordershade": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "wraith", "name": "Sir Mourne", "title": "Order Wraith knight"}, "troops": {"wraith": 1, "golem": 1, "wisp": 1, "ordershade": 4}, "from": "r", "form": "wedge"},{"troops": {"glassmonk": 1, "wisp": 1, "wraith": 1, "ordershade": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": 1.6, "holds": "weapon:candelabra"},{"x": 44, "z": -2, "holds": "random"}] },
@@ -205,9 +205,9 @@
         { "at": 142, "squads": [{"officer": {"kind": "wraith", "name": "The Choir-Master", "title": "Order Wraith"}, "troops": {"wraith": 2, "glassmonk": 1, "wisp": 3, "ordershade": 2}, "from": "r", "form": "column"},{"troops": {"wraith": 3, "golem": 1, "wisp": 2, "ordershade": 2}, "from": "l", "form": "wedge"},{"troops": {"glassmonk": 2, "golem": 2, "wisp": 1, "ordershade": 2}, "from": "r", "form": "box"}], "crates": [{"x": 136, "z": 0, "holds": "food"},{"x": 106, "z": -1.4, "holds": "gold"},{"x": 107, "z": 1.9, "holds": "random"}] },
         { "at": 168, "boss": "vessa_wraith", "squads": [{"troops": {"wraith": 2, "ordershade": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 160, "z": 1.5, "holds": "food"},{"x": 162, "z": -1.8, "holds": "food"}] }
       ] },
-    { "id": "burningcrown", "act": 3, "path": "hold.break", "name": "The Burning Crown", "sub": "Crownhollow, on fire", "theme": "crown_burning", "tier": 11, "length": 160, "level": 17, "quake": true, "ending": "unbound",
+    { "id": "burningcrown", "act": 3, "path": "hold.break", "name": "The Burning Crown", "sub": "Crownhollow, on fire", "theme": "crown_burning", "tier": 11, "length": 160, "level": 18, "quake": true, "ending": "unbound",
       "intro": "bc_intro", "bossScene": "bc_boss", "outro": "bc_outro", "sky": { "who": "ossmara", "fire": "gold", "every": 18 },
-      "rewardK": 0.73, "sergeants": ["Grainaric", "Rowan", "Hilde", "Perrin", "Teodor", "Braidelle", "Tesmal", "Marek"],
+      "rewardK": 0.73, "sergeants": ["Hilde", "Perrin", "Teodor", "Braidelle", "Tesmal", "Marek", "Fulke", "Gervase"],
       "sections": [
         { "at": 16, "banter": "bc_b1", "squads": [{"officer": {"kind": "wraith", "name": "Grainaric", "title": "Order Wraith sergeant"}, "troops": {"wraith": 2, "wisp": 1, "zealot": 1, "ordershade": 3}, "from": "r", "form": "wedge"},{"troops": {"wisp": 1, "zealot": 1, "wraith": 1, "ordershade": 4}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 50, "squads": [{"officer": {"kind": "wraith", "name": "Sir Lantern-Eyes", "title": "Order Wraith captain"}, "troops": {"golem": 1, "wisp": 1, "wraith": 1, "glassmonk": 1, "ordershade": 3}, "from": "r", "form": "wedge"},{"troops": {"wisp": 1, "wraith": 2, "ordershade": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 44, "z": -1.6, "holds": "weapon:chain"},{"x": 46, "z": 1.8, "holds": "food"}] },
@@ -217,7 +217,7 @@
       ] },
     { "id": "fenmere", "act": 1, "added": "r7", "name": "Fenmere Crossing", "sub": "The stones go by water", "theme": "fen", "tier": 1, "foeTier": 1.5, "length": 180, "level": 4,
       "intro": "fen_intro", "bossScene": "fen_boss", "outro": "fen_outro",
-      "rewardK": 0.52, "sergeants": ["Wat", "Osric", "Brida", "Hamm", "Lisle", "Dunn", "Ottilie", "Cobb"],
+      "rewardK": 0.52, "sergeants": ["Osric", "Brida", "Hamm", "Lisle", "Dunn", "Ottilie", "Cobb", "Humphrey"],
       "sections": [
         { "at": 16, "banter": "fen_b1", "squads": [{"officer": {"kind": "smuggler", "name": "Wat Blackwater", "title": "Rook Gang boatman"}, "troops": {"smuggler": 1, "footpad": 5}, "from": "r", "form": "wedge"},{"troops": {"bogfolk": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 46, "squads": [{"officer": {"kind": "boglurker", "name": "Old Gullet", "title": "Bog folk headman"}, "troops": {"bogfolk": 6}, "from": "r", "form": "wedge"},{"troops": {"smuggler": 2, "footpad": 4}, "from": "l", "form": "line"}], "crates": [{"x": 40, "z": 1.6, "holds": "weapon:anchor"},{"x": 42, "z": -2, "holds": "random"}] },
@@ -228,13 +228,66 @@
       ] },
     { "id": "highpass", "act": 1, "added": "r7", "name": "The High Pass", "sub": "The stones go up the mountain", "theme": "highpass", "tier": 3, "foeTier": 3.5, "length": 185, "level": 8, "ally": "grell_ally",
       "intro": "hp_intro", "bossScene": "hp_boss", "outro": "hp_outro",
-      "rewardK": 0.54, "sergeants": ["Fenwick", "Brenna", "Gorm", "Aske", "Hilda", "Tobias", "Ysolde", "Merton"],
+      "rewardK": 0.54, "sergeants": ["Hilda", "Tobias", "Ysolde", "Merton", "Mabyn", "Martin", "Matilda", "Miles"],
       "sections": [
         { "at": 16, "banter": "hp_b1", "squads": [{"officer": {"kind": "caravan_guard", "name": "Brother Fenwick", "title": "Caravan outrider"}, "troops": {"caravan_guard": 1, "acolyte": 6}, "from": "r", "form": "line"},{"troops": {"zealot": 2, "acolyte": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "caravan_guard", "name": "Sister Brenna", "title": "Caravan shield-sister"}, "troops": {"caravan_guard": 2, "crossbow": 1, "acolyte": 4}, "from": "r", "form": "line"},{"troops": {"hound": 1, "zealot": 1, "acolyte": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:log"},{"x": 44, "z": 1.8, "holds": "random"}] },
         { "at": 80, "banter": "hp_b2", "squads": [{"officer": {"kind": "zealot", "name": "Gorm", "title": "Caravan muleteer"}, "troops": {"zealot": 2, "acolyte": 5}, "from": "r", "form": "wedge"},{"troops": {"caravan_guard": 1, "crossbow": 1, "acolyte": 5}, "from": "l", "form": "column"},{"troops": {"priest": 1, "zealot": 1, "acolyte": 4}, "from": "r", "form": "box"}], "crates": [{"x": 74, "z": 0.8, "holds": "food"}] },
         { "at": 138, "squads": [{"officer": {"kind": "caravan_guard", "name": "Brother Aske", "title": "Caravan rearguard"}, "troops": {"caravan_guard": 2, "priest": 1, "acolyte": 4}, "from": "r", "form": "line"},{"troops": {"zealot": 1, "hound": 1, "crossbow": 1, "acolyte": 4}, "from": "l", "form": "wedge"},{"troops": {"caravan_guard": 1, "zealot": 1, "golem": 1, "acolyte": 3}, "from": "r", "form": "box"}], "crates": [{"x": 132, "z": 1.4, "holds": "food"},{"x": 104, "z": -2, "holds": "gold"},{"x": 105, "z": 1.9, "holds": "random"}] },
         { "at": 164, "boss": "halloran", "squads": [{"troops": {"caravan_guard": 1, "acolyte": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 156, "z": -1.5, "holds": "food"},{"x": 158, "z": 1.7, "holds": "food"}] }
+      ] },
+    { "id": "glowroot", "act": 2, "path": "free", "added": "r8", "name": "Glowroot Hollow", "sub": "Where the roots glow", "theme": "glowroot", "tier": 7, "foeTier": 7.5, "length": 185, "level": 14, "ally": "grell_ally",
+      "intro": "glw_intro", "bossScene": "glw_boss", "outro": "glw_outro",
+      "spots": [{ "choice": "glowcap", "x": 31, "z": -2, "who": "pim", "label": "Talk", "perHero": true }],
+      "rewardK": 0.76, "sergeants": ["Ysmay", "Bertil", "Odo", "Edwy", "Cuthbert", "Linnet", "Hamlin", "Rosamund"],
+      "sections": [
+        { "at": 16, "banter": "glw_b1", "squads": [{"officer": {"kind": "hollowborn", "name": "Teague", "title": "Hollow sergeant"}, "troops": {"sporeling": 1, "hollowborn": 1, "shade": 5}, "from": "r", "form": "wedge"},{"troops": {"rootcaster": 1, "wingspawn": 1, "shade": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
+        { "at": 48, "squads": [{"officer": {"kind": "rootcaster", "name": "Mother Lichen", "title": "Root-tender of the hollow"}, "troops": {"sporeling": 2, "hollowborn": 1, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"wingspawn": 1, "hollowborn": 1, "shade": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:log"},{"x": 44, "z": 1.8, "holds": "random"}] },
+        { "at": 80, "banter": "glw_b2", "squads": [{"officer": {"kind": "drowned", "name": "Corran", "title": "Hollow sergeant"}, "troops": {"sporeling": 1, "wingspawn": 1, "shade": 5}, "from": "r", "form": "wedge"},{"troops": {"drowned": 1, "hollowborn": 1, "shade": 5}, "from": "l", "form": "wedge"},{"troops": {"rootcaster": 1, "sporeling": 1, "shade": 4}, "from": "r", "form": "box"}], "crates": [{"x": 74, "z": 0.8, "holds": "food"}] },
+        { "at": 142, "squads": [{"officer": {"kind": "hollowborn", "name": "The Pale Gardener", "title": "Keeper of the glowcaps"}, "troops": {"sporeling": 2, "golem": 1, "hollowborn": 1, "shade": 3}, "from": "r", "form": "wedge"},{"troops": {"rootcaster": 2, "hollowborn": 1, "shade": 4}, "from": "l", "form": "wedge"},{"troops": {"sporeling": 1, "hollowborn": 2, "shade": 3}, "from": "r", "form": "box"}], "crates": [{"x": 136, "z": 0, "holds": "food"},{"x": 106, "z": -1.4, "holds": "gold"},{"x": 107, "z": 1.9, "holds": "random"}] },
+        { "at": 168, "boss": "rootmother", "squads": [{"troops": {"sporeling": 1, "hollowborn": 1, "shade": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 160, "z": 1.5, "holds": "food"},{"x": 162, "z": -1.8, "holds": "food"}] }
+      ] },
+    { "id": "gallows", "act": 2, "path": "hold", "added": "r8", "name": "Gallows Moor", "sub": "The Queen's hounds", "theme": "gallows", "tier": 6, "foeTier": 6.5, "length": 185, "level": 13,
+      "intro": "gal_intro", "bossScene": "gal_boss", "outro": "gal_outro",
+      "rewardK": 0.76, "sergeants": ["Bertram", "Agnes", "Coll", "Hew", "Maddox", "Tilda", "Warin", "Perrin"],
+      "sections": [
+        { "at": 16, "banter": "gal_b1", "squads": [{"officer": {"kind": "hunter", "name": "Cray", "title": "Queen's Silver sergeant"}, "troops": {"warhound": 2, "levy": 5}, "from": "r", "form": "wedge"},{"troops": {"archer": 1, "hunter": 1, "levy": 5}, "from": "r", "form": "line"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
+        { "at": 48, "squads": [{"officer": {"kind": "knight", "name": "Sir Penhallow", "title": "Aubel's kennel-knight"}, "troops": {"knight": 1, "warhound": 2, "levy": 4}, "from": "r", "form": "wedge"},{"troops": {"archer": 1, "warhound": 1, "levy": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:chain"},{"x": 44, "z": 1.8, "holds": "random"}] },
+        { "at": 80, "banter": "gal_b2", "squads": [{"officer": {"kind": "hunter", "name": "Lisbet", "title": "Queen's Silver sergeant"}, "troops": {"warhound": 2, "hunter": 1, "levy": 4}, "from": "r", "form": "wedge"},{"troops": {"warhound": 2, "levy": 5}, "from": "l", "form": "wedge"},{"troops": {"knight": 1, "archer": 1, "levy": 4}, "from": "r", "form": "box"}], "crates": [{"x": 74, "z": 0.8, "holds": "food"}] },
+        { "at": 140, "squads": [{"officer": {"kind": "knight", "name": "Sir Gaunt", "title": "Master of the moor watch"}, "troops": {"knight": 2, "archer": 1, "warhound": 1, "levy": 3}, "from": "r", "form": "line"},{"troops": {"warhound": 3, "hunter": 1, "levy": 3}, "from": "l", "form": "wedge"},{"troops": {"priest": 1, "archer": 1, "warhound": 1, "levy": 3}, "from": "r", "form": "box"}], "crates": [{"x": 134, "z": 1.4, "holds": "food"},{"x": 106, "z": -2, "holds": "gold"},{"x": 107, "z": 1.9, "holds": "random"}] },
+        { "at": 166, "boss": "aubel", "squads": [{"troops": {"warhound": 2, "levy": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 158, "z": -1.5, "holds": "food"},{"x": 160, "z": 1.7, "holds": "food"}] }
+      ] },
+    { "id": "tidecaves", "act": 1, "side": {"after": "saltmere"}, "name": "The Tide Caves", "sub": "The wreckers' cove", "theme": "tidecaves", "tier": 2, "foeTier": 2.5, "length": 125, "level": 6,
+      "intro": "tc_intro", "outro": "tc_outro",
+      "rewardK": 0.35, "sergeants": ["Abel", "Cade", "Dunstan", "Fitch", "Idris", "Mabel", "Osgar", "Wilmot"],
+      "sections": [
+        { "at": 16, "banter": "tc_b1", "squads": [{"officer": {"kind": "smuggler", "name": "Gull Harlow", "title": "Wrecker crew boss"}, "troops": {"smuggler": 1, "footpad": 5}, "from": "r", "form": "wedge"},{"troops": {"bogfolk": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
+        { "at": 52, "squads": [{"officer": {"kind": "bruiser", "name": "Barnacle Bett", "title": "Keeper of the false lamps"}, "troops": {"knifer": 1, "smuggler": 1, "footpad": 4}, "from": "r", "form": "wedge"},{"troops": {"bogfolk": 5, "boglurker": 1}, "from": "l", "form": "wedge"},{"troops": {"crossbow": 1, "footpad": 5}, "from": "r", "form": "box"}], "crates": [{"x": 46, "z": -1.6, "holds": "weapon:anchor"},{"x": 48, "z": 1.8, "holds": "gold"}] },
+        { "at": 98, "boss": "nan_saltjaw", "squads": [{"troops": {"smuggler": 1, "bogfolk": 3}, "from": "l", "form": "wedge"}], "crates": [{"x": 90, "z": 1.5, "holds": "food"},{"x": 92, "z": -1.8, "holds": "food"}] }
+      ] },
+    { "id": "bonefields", "act": 1, "side": {"after": "spine"}, "name": "The Bone Fields", "sub": "Where the old wyrms lie", "theme": "bonefields", "tier": 4, "foeTier": 4.5, "length": 125, "level": 10, "ally": "grell_ally",
+      "intro": "bf_intro", "outro": "bf_outro",
+      "rewardK": 0.35, "sergeants": ["Amis", "Bram", "Clem", "Ewan", "Gil", "Jago", "Leofric", "Rudd"],
+      "sections": [
+        { "at": 16, "banter": "bf_b1", "squads": [{"officer": {"kind": "zealot", "name": "Brother Quarry", "title": "Bone-cart master"}, "troops": {"zealot": 1, "acolyte": 5}, "from": "r", "form": "wedge"},{"troops": {"bonewalker": 6, "bonearcher": 1}, "from": "l", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
+        { "at": 52, "squads": [{"officer": {"kind": "guard", "name": "Sister Marl", "title": "Bone-grinder of the Order"}, "troops": {"priest": 1, "crossbow": 1, "acolyte": 4}, "from": "r", "form": "line"},{"troops": {"bonewalker": 5, "bonearcher": 2}, "from": "l", "form": "wedge"},{"troops": {"golem": 1, "bonewalker": 5}, "from": "r", "form": "box"}], "crates": [{"x": 46, "z": 1.6, "holds": "weapon:scale"},{"x": 48, "z": -1.8, "holds": "gold"}] },
+        { "at": 98, "boss": "bone_reeve", "squads": [{"troops": {"bonewalker": 4, "bonearcher": 1}, "from": "l", "form": "wedge"}], "crates": [{"x": 90, "z": -1.5, "holds": "food"},{"x": 92, "z": 1.7, "holds": "food"}] }
+      ] },
+    { "id": "petrified", "act": 2, "side": {"after": "brokenreach"}, "name": "The Petrified Wood", "sub": "A forest turned to stone", "theme": "petrified", "tier": 6, "foeTier": 6.5, "length": 125, "level": 13, "ally": "grell_ally",
+      "intro": "pw_intro", "outro": "pw_outro",
+      "rewardK": 0.38, "sergeants": ["Ansel", "Bess", "Dace", "Elric", "Kit", "Laurel", "Lorne", "Quentin"],
+      "sections": [
+        { "at": 16, "banter": "pw_b1", "squads": [{"officer": {"kind": "hollowborn", "name": "Rennick", "title": "Hollow sergeant"}, "troops": {"hollowborn": 1, "shade": 5}, "from": "r", "form": "wedge"},{"troops": {"wyrmling": 1, "sporeling": 1, "shade": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
+        { "at": 52, "squads": [{"officer": {"kind": "rootcaster", "name": "Granny Burr", "title": "Root-caller of the stone wood"}, "troops": {"rootcaster": 1, "hollowborn": 1, "shade": 4}, "from": "r", "form": "wedge"},{"troops": {"wyrmling": 2, "shade": 5}, "from": "l", "form": "wedge"},{"troops": {"golem": 1, "sporeling": 1, "shade": 4}, "from": "r", "form": "box"}], "crates": [{"x": 46, "z": -1.6, "holds": "weapon:log"},{"x": 48, "z": 1.8, "holds": "gold"}] },
+        { "at": 98, "boss": "old_flint", "squads": [{"troops": {"wyrmling": 1, "shade": 4}, "from": "l", "form": "wedge"}], "crates": [{"x": 90, "z": 1.5, "holds": "food"},{"x": 92, "z": -1.8, "holds": "food"}] }
+      ] },
+    { "id": "frostwood", "act": 3, "side": {"after": "ashfall"}, "name": "The Frostwood", "sub": "Charcoal for the bell", "theme": "frostwood", "tier": 9, "foeTier": 9.5, "length": 125, "level": 17, "ally": "grell_ally",
+      "intro": "fw_intro", "outro": "fw_outro",
+      "rewardK": 0.32, "sergeants": ["Arlo", "Cedric", "Joss", "Oda", "Sefa", "Wystan", "Yves", "Hamlin"],
+      "sections": [
+        { "at": 16, "banter": "fw_b1", "squads": [{"officer": {"kind": "frostwolf", "name": "Greyfang", "title": "Wolf pack leader"}, "troops": {"frostwolf": 2, "frostgoblin": 4}, "from": "r", "form": "wedge"},{"troops": {"frostgoblin": 6, "sprite": 1}, "from": "l", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
+        { "at": 52, "squads": [{"officer": {"kind": "frostwolf", "name": "Old Snowcoat", "title": "Wolf mother"}, "troops": {"frostwolf": 2, "frostgoblin": 4}, "from": "r", "form": "wedge"},{"troops": {"sprite": 1, "frostwolf": 1, "frostgoblin": 5}, "from": "l", "form": "wedge"},{"troops": {"golem": 1, "frostgoblin": 5}, "from": "r", "form": "box"}], "crates": [{"x": 46, "z": -1.6, "holds": "weapon:log"},{"x": 48, "z": 1.8, "holds": "gold"}] },
+        { "at": 98, "boss": "knuckle", "squads": [{"troops": {"frostwolf": 1, "frostgoblin": 4}, "from": "l", "form": "wedge"}], "crates": [{"x": 90, "z": 1.5, "holds": "food"},{"x": 92, "z": -1.8, "holds": "food"}] }
       ] }
   ]
 }

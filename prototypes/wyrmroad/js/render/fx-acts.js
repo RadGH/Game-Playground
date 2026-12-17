@@ -32,6 +32,10 @@ export const ZONE_LOOKS = {
   skyfire_gold: { warn: '#ffd040', land: 'flames', color: '#ffb030', core: '#fff4c0', big: true },
   skyfire_green: { warn: '#6aff6a', land: 'flames', color: '#3aff5a', core: '#e8ffd0', big: true },
   arrows: { warn: '#ff6a40', land: 'arrows', color: '#d8d0c0' },
+  // R8: the Rootmother's spore clouds, the Bone Reeve's bone spikes, Old Knuckle's frost
+  spores: { warn: '#5affd0', land: 'rings', color: '#7affd8', patch: '#0e3a32' },
+  bones: { warn: '#ff5a3a', land: 'spikes', color: '#e8dcc0', tip: '#ffffff' },
+  frost: { warn: '#8ad8ff', land: 'rings', color: '#c8ecff', patch: '#2a4a6a' },
 };
 const lookOf = l => ZONE_LOOKS[l] || null;
 

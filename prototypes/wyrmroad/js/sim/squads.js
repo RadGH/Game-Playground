@@ -21,6 +21,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sgn = v => (v < 0 ? -1 : 1);
 const SHAPES = { wedge: ['wedge', 'behind', 1.5], line: ['line', 'front', 1.15], column: ['column', 'behind', 1.3], box: ['box', 'behind', 1.3] };
 
+// R8: officer and sergeant names in one chapter never clash (R7 met "Brother Fenwick" and a co-op "Sergeant Fenwick" in
+// one fight): the words that tell a person apart, titles dropped — tests/sim/squads.test.mjs checks every chapter.
+const TITLE_WORDS = new Set(['brother', 'sister', 'sir', 'dame', 'old', 'captain', 'sergeant', 'mother', 'father', 'high', 'marshal', 'huntmaster',
+  'the', 'of', 'lady', 'lord', 'master', 'granny', 'foreman', 'toller', 'glass', 'root', 'big', 'little', 'young']);
+/** The words of a name that tell its bearer apart ("Brother Fenwick" → ['fenwick']). */
+export const nameWords = n => String(n || '').toLowerCase().replace(/[^a-z' -]/g, '').split(/[\s-]+/).filter(w => w && !TITLE_WORDS.has(w));
+
 /** How many bodies a squad brings (officer included). */
 export const squadSize = s => (s.officer ? 1 : 0) + Object.values(s.troops || {}).reduce((a, n) => a + n, 0);
 

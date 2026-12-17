@@ -13,7 +13,7 @@ import { hp as n } from '../../../../shared/format.js';
 import { openPeddler } from './peddler.js';
 import { companionFor } from './looks.js';
 import { COLORS } from './party.js';
-import { progressOf } from '../sim/route.js';
+import { progressOf, sidePaths, sideOpen } from '../sim/route.js';
 import { choiceHere, choicesFor } from './boons.js';
 
 const W = 1000, H = 560;
@@ -37,16 +37,18 @@ const GLYPH = {   // the place markers, drawn in the map's own ink
   unknown: '<path d="M-4-4a4 4 0 1 1 5 4c-1 .5-1 1.5-1 3"/><circle cx="0" cy="7" r=".9"/>',
   boat: '<path d="M-9 2h18l-4 5h-10zM0 2V-9l7 8H0M-7 9c2 1 4 1 6 0s4-1 6 0"/>',
   peak: '<path d="M-10 8 -3-5 1 0 4-6 10 8zM-5-2l2 1 2-2M2-3l2 1 1-1"/>',
+  sign: '<path d="M-1 10V-9M-1-7h9l3 3-3 3h-9M-1 0h-8l-3 3 3 3h8"/>',   // R8: a fingerpost — a side path
 };
-/** The places of Acts II and III, in the drawing's own units. A road lists its three places in order. */
+/** The places of Acts II and III, in the drawing's own units. A road lists its places in order (R8: four on each Act II
+ *  road — Glowroot Hollow, Gallows Moor). */
 const ROADS = {
-  2: { free: [[330, 168], [575, 132], [830, 172]], hold: [[330, 402], [575, 432], [830, 396]] },
+  2: { free: [[300, 172], [490, 128], [680, 150], [860, 178]], hold: [[300, 400], [490, 436], [680, 418], [860, 394]] },
   3: { 'free.bond': [[330, 70], [585, 60], [850, 82]], 'free.seal': [[330, 222], [585, 236], [850, 212]],
     'hold.crown': [[330, 344], [585, 330], [850, 352]], 'hold.break': [[330, 494], [585, 502], [850, 488]] },
 };
 const FORKS = { 2: { '': [95, 285] }, 3: { free: [90, 146], hold: [90, 418] } };   // where each act's roads start
 const ROAD_INK = { free: '#7fb4e0', hold: '#9ad06a', 'free.bond': '#f2c14e', 'free.seal': '#e07a5a', 'hold.crown': '#8fe07a', 'hold.break': '#f0a050' };
-const ACT_GLYPH = { brokenreach: 'skull', underway: 'nature', bellwater: 'bell', kingsway: 'crown', rookhaven: 'anchor', kiln: 'lantern',
+const ACT_GLYPH = { brokenreach: 'skull', underway: 'nature', glowroot: 'nature', bellwater: 'bell', kingsway: 'crown', gallows: 'skull', rookhaven: 'anchor', kiln: 'lantern',
   halvenhold: 'tower', wyrmback: 'wing', undermaw: 'flame', ashfall: 'flame', foundry: 'bell', belltower: 'bell',
   siege: 'tower', homefront: 'map', lanternvoid: 'lantern', wildwyrm: 'wing', wraithlight: 'skull', burningcrown: 'crown' };
 
@@ -78,6 +80,21 @@ function smooth(pts) {
  *     state: 'done' | 'current' | 'open' | 'locked' (ahead on your road) | 'walked' (another road, walked before) | 'unknown'
  *   roads: [{ key, pts, lit (your road), known (yours or walked) }]
  */
+/** R8: where each side path's fingerpost stands, from the place it leaves (drawing units). A side path hangs off its
+ *  `after` chapter on that chapter's act map, joined by a dotted spur; shown once that place is known (never for a road
+ *  the hero has not walked). */
+const SIDE_AT = { tidecaves: [36, 74], bonefields: [-34, -92], petrified: [92, -96], frostwood: [120, -76] };
+const SIDE_INK = '#8fd8c8';
+function addSides(data, story, act, nodes) {
+  const done = new Set(progressOf(data, story).done);
+  for (const c of sidePaths(data)) {
+    if ((c.act || 1) !== act) continue;
+    const from = nodes.find(nd => nd.id === c.side.after && !nd.start); if (!from) continue;
+    const [dx, dy] = SIDE_AT[c.id] || [0, 80];
+    nodes.push({ key: c.id, id: c.id, x: from.x + dx, y: from.y + dy, state: done.has(c.id) ? 'done' : sideOpen(data, story, c.id) ? 'open' : 'locked', road: 'side', side: true, from: [from.x, from.y] });
+  }
+  return nodes;
+}
 export function layout(data, story, act) {
   const A = data.acts, P = progressOf(data, story), route = P.route, done = new Set(P.done);
   const stateOf = id => {
@@ -90,7 +107,7 @@ export function layout(data, story, act) {
   if (act === 1 || !A) {
     const ids = A ? A.routes.act1 : data.chapters.chapters.slice(0, 6).map(c => c.id), Pt = points();
     ids.forEach((id, i) => nodes.push(node(id, Pt[i].x, Pt[i].y, 'act1', { final: i === ids.length - 1 })));
-    return { act: 1, nodes, roads, P };
+    return { act: 1, nodes: addSides(data, story, 1, nodes), roads, P };
   }
   if (act === 2) {
     const [fx, fy] = FORKS[2][''];
@@ -101,7 +118,7 @@ export function layout(data, story, act) {
       const lit = route.includes(ids[0]), known = lit || ids.some(id => done.has(id));
       roads.push({ key: path, pts: [[fx, fy], ...pts], lit, known });
     }
-    return { act: 2, nodes, roads, P };
+    return { act: 2, nodes: addSides(data, story, 2, nodes), roads, P };
   }
   for (const [p1, [fx, fy]] of Object.entries(FORKS[3])) nodes.push(node(A.routes.act2[p1].at(-1), fx, fy, p1, { start: true }));
   for (const [path, ids] of Object.entries(A.routes.act3)) {
@@ -110,7 +127,7 @@ export function layout(data, story, act) {
     const lit = route.includes(ids[0]), known = lit || ids.some(id => done.has(id));
     roads.push({ key: path, pts: [[fx, fy], ...pts], lit, known });
   }
-  return { act: 3, nodes, roads, P };
+  return { act: 3, nodes: addSides(data, story, 3, nodes), roads, P };
 }
 
 /** The act a hero's map opens on: the act of the place they stand. */
@@ -180,15 +197,24 @@ function nodesSvg(m, sel) {
   const at = m.P.route[m.P.reached];
   return m.nodes.map(nd => {
     const on = nd.key === sel, glyph = nd.state === 'unknown' ? GLYPH.unknown : nd.state === 'locked' ? GLYPH.lock
-      : GLYPH[m.act === 1 ? PLACE_ICON[nd.id] || 'map' : ACT_GLYPH[nd.id] || (nd.final ? 'crown' : 'tower')] || GLYPH.map;
-    const r = nd.state === 'unknown' ? 15 : nd.final ? 26 : 23;
-    return `<g class="wr-map-node st-${nd.state}${on ? ' sel' : ''}${nd.final ? ' final' : ''}" transform="translate(${nd.x} ${nd.y})" style="--ink:${ROAD_INK[nd.road] || '#e3cf9b'}">
+      : nd.side ? GLYPH.sign : GLYPH[m.act === 1 ? PLACE_ICON[nd.id] || 'map' : ACT_GLYPH[nd.id] || (nd.final ? 'crown' : 'tower')] || GLYPH.map;
+    const r = nd.state === 'unknown' ? 15 : nd.side ? 19 : nd.final ? 26 : 23;
+    return `<g class="wr-map-node st-${nd.state}${on ? ' sel' : ''}${nd.final ? ' final' : ''}${nd.side ? ' wr-map-side' : ''}" transform="translate(${nd.x} ${nd.y})" style="--ink:${nd.side ? SIDE_INK : ROAD_INK[nd.road] || '#e3cf9b'}">
       ${on ? `<circle r="${r + 11}" class="wr-map-halo"/>` : ''}
       <circle r="${r}" class="wr-map-disc"/>
       <g class="wr-map-glyph" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ${nd.state === 'unknown' ? 'transform="scale(.8)"' : ''}>${glyph}</g>
       ${nd.state === 'done' || nd.state === 'walked' ? `<g class="wr-map-check" transform="translate(${r - 6} ${-r + 6})"><circle r="9"/><path d="m-4 0 3 3 5-6" fill="none" stroke-width="2.4" stroke-linecap="round"/></g>` : ''}
       ${nd.id && nd.id === at ? '<g class="wr-map-me" transform="translate(0 -40)"><path d="M0 14 L-10 -2 A11 11 0 1 1 10 -2z"/><circle cy="-5" r="4.5"/></g>' : ''}
     </g>`;
+  }).join('');
+}
+/** R8: the side paths' spurs — a dotted track from the place it leaves to its fingerpost, a small flag halfway. */
+function spursSvg(m) {
+  return m.nodes.filter(nd => nd.side).map(nd => {
+    const [ax, ay] = nd.from, mx = (ax + nd.x) / 2 + (nd.y - ay) * 0.18, my = (ay + nd.y) / 2 - (nd.x - ax) * 0.18;
+    const d = `M${ax} ${ay} Q${mx.toFixed(1)} ${my.toFixed(1)} ${nd.x} ${nd.y}`, open = nd.state !== 'locked';
+    return `<path d="${d}" fill="none" stroke="#1e1c1a" stroke-width="11" stroke-linecap="round" opacity=".55"/>
+      <path d="${d}" fill="none" stroke="${SIDE_INK}" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round" opacity="${open ? 0.95 : 0.45}"/>`;
   }).join('');
 }
 /** Where the Peddler's cart stands: just below-left or below-right of the hero's place (never on another place). */
@@ -202,6 +228,7 @@ function mapSvg(m, sel) {
   return `<svg class="wr-map-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <defs>${DEFS}</defs>
     ${m.act === 1 ? art1() : artFork(m)}
+    ${spursSvg(m)}
     ${nodesSvg(m, sel)}
     ${c ? `<g class="wr-map-cart" transform="translate(${c.x} ${c.y})">${CART}</g>` : ''}
   </svg>`;
@@ -270,7 +297,7 @@ export function mapScreen(app, opts = {}) {
     const c = cartAt(model);
     root.querySelector('.wr-map-hits').innerHTML = model.nodes.map(nd => {
       const name = nd.id ? byId(nd.id)?.name : null;
-      return `<button type="button" class="wr-map-hit${nd.key === st.sel ? ' on' : ''}${nd.id ? '' : ' wr-map-hit-other'}" data-ch="${esc(nd.key)}" style="left:${nd.x / W * 100}%;top:${nd.y / H * 100}%" aria-label="${esc(name || 'Another road')}${nd.state === 'locked' ? ' (locked)' : ''}"><span>${esc(name || 'Another road')}</span></button>`;
+      return `<button type="button" class="wr-map-hit${nd.key === st.sel ? ' on' : ''}${nd.id ? '' : ' wr-map-hit-other'}${nd.side ? ' wr-map-hit-side' : ''}" data-ch="${esc(nd.key)}" style="left:${nd.x / W * 100}%;top:${nd.y / H * 100}%" aria-label="${esc(name || 'Another road')}${nd.side ? ' (side path)' : ''}${nd.state === 'locked' ? ' (locked)' : ''}"><span>${nd.side ? '<small>Side path</small>' : ''}${esc(name || 'Another road')}</span></button>`;
     }).join('') + (c ? `<button type="button" class="wr-map-hit wr-map-hit-cart" data-act="peddler" style="left:${c.x / W * 100}%;top:${c.y / H * 100}%" aria-label="The Peddler"><span>Peddler</span></button>` : '');
     tabs(); panel();
   }
@@ -287,7 +314,7 @@ export function mapScreen(app, opts = {}) {
     const locked = nd.state === 'locked', other = nd.state === 'walked';
     const low = lead.level < c.level, ps = party(), solo = ps.filter(s => !s.bot).length === 1;
     const comp = solo && st.companion ? companionFor(data, lead, i, app.save.heroes.length) : null;
-    const prev = model.P.route[model.P.route.indexOf(c.id) - 1], E = c.ending && lead.story.endings?.includes(c.ending) ? endingOf(data, c.ending) : null;
+    const prev = c.side ? c.side.after : model.P.route[model.P.route.indexOf(c.id) - 1], E = c.ending && lead.story.endings?.includes(c.ending) ? endingOf(data, c.ending) : null;
     box.innerHTML = `
       <p class="wr-kicker">${esc(placeLine(data, c.id))}</p>
       <h3>${esc(c.name)}</h3><p class="wr-sub">${esc(c.sub || '')}</p>
@@ -299,15 +326,23 @@ export function mapScreen(app, opts = {}) {
         ${c.sky ? `<li>${icon('breaker')}<span>Ossmara sends fire up through the road onto your foes</span></li>` : ''}
         ${E ? `<li class="wr-ending">${icon('star')}<span>Ending found: ${esc(E.name)}</span></li>` : ''}
         ${choiceHere(data, c.id) ? `<li class="wr-cx-hint-li">${icon('scroll')}<span>A choice with a price waits here</span></li>` : ''}
+        ${c.side ? sideFacts(c, isDone) : ''}
       </ul>
       ${choicesFor(data, lead, c)}
       <div class="wr-party">${ps.map((s, k) => `<span class="wr-chip" style="--pc:${s.color || COLORS[k]}">${esc(s.hero.name)} · level ${n(s.hero.level)} ${esc(CLASS_NAMES[s.hero.cls])}</span>`).join('')}
         ${comp ? `<span class="wr-chip wr-chip-bot">${esc(comp.name)} · level ${n(comp.level)} ${esc(CLASS_NAMES[comp.cls])} (companion)</span>` : ''}</div>
       ${other ? `<p class="wr-road-other">${icon('swap')}<span>A road you walked before. Setting off here puts you back on it: ${esc(chapterPlace(data, c.id).road)}.</span></p>` : ''}
-      ${locked ? `<p class="wr-locked">${icon('lock')}<span>Clear ${esc(byId(prev)?.name || 'the chapter before')} to open this road.</span></p>` : `
+      ${locked ? `<p class="wr-locked">${icon('lock')}<span>Clear ${esc(byId(prev)?.name || 'the chapter before')} to open this ${c.side ? 'side path' : 'road'}.</span></p>` : `
         ${solo ? `<button type="button" class="wr-btn wr-toggle-btn${st.companion ? ' on' : ''}" data-act="companion" aria-pressed="${st.companion}">${icon('people')}<span>Bring a companion</span><i class="wr-switch"></i></button>` : ''}
         <button type="button" class="wr-btn wr-big wr-primary" data-act="start">${icon('play')}<span><b>${isDone ? 'Play again' : 'Set off'}</b><small>${esc(c.name)}</small></span></button>
         ${isDone ? `<button type="button" class="wr-btn wr-ghost" data-act="story">${icon('scroll')}<span>Hear the story again</span></button>` : ''}`}`;
+  }
+  /** R8: what a side path holds, said on its card: optional, its fights and mini-boss, the reward picked at its end. */
+  function sideFacts(c, isDone) {
+    const boss = c.sections.find(x => x.boss)?.boss, B = boss && data.enemies.bosses[boss], fights = c.sections.filter(x => !x.boss).length;
+    return `<li class="wr-side-li">${icon('map')}<span>A side path: off the road, never needed for the story</span></li>
+        <li>${icon('skull')}<span>${n(fights)} fights, then ${esc(B?.name || 'a mini-boss')}${B?.title ? `, ${esc(B.title)}` : ''}</span></li>
+        <li class="wr-good">${icon('bag')}<span>At the end: pick one of three pieces of gear for your class (${isDone ? 'Fine or better on a replay' : 'Rare or better the first time'})</span></li>`;
   }
   function start() {
     const c = byId(st.sel); if (!c) return;

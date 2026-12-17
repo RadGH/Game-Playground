@@ -193,3 +193,6 @@
 @media (prefers-reduced-motion: reduce) {
   .rw-item.rw-pick, .rw-item.rw-picked { transition: none; transform: none; }
 }
+
+/* opt-in item picture in place of the rarity gem (rewards.js `picture`, 2026-12-17) */
+.rw-item .gem.rw-picture { width: 84px; height: 64px; background-size: contain; background-position: center; background-repeat: no-repeat; }

@@ -50,7 +50,7 @@ export function normStory(st = {}) {
 
 export function routeFor(data, choices = {}) {
   const R = (data.acts || {}).routes;
-  if (!R) return data.chapters.chapters.filter(c => (c.act || 1) === 1 && !c.added).map(c => c.id);
+  if (!R) return data.chapters.chapters.filter(c => (c.act || 1) === 1 && !c.added && !c.side).map(c => c.id);
   const ids = [...R.act1];
   if (choices.act1 && R.act2[choices.act1]) {
     ids.push(...R.act2[choices.act1]);
@@ -109,4 +109,23 @@ export function progressOf(data, story) {
   if (reached < 0) reached = route.length - 1;
   const act = actOf(data, route[reached]);
   return { route, reached, done: st.done, act, choices: st.choices, finale: st.finale };
+}
+
+// ------------------------------------------------------------------------------------------------ R8: side paths
+// A side path (acts.json chapter with `side: { after }`) is optional and off the road: never on a route (so never in
+// progressOf's way, never needed for an ending). It opens once its `after` chapter is cleared; a reward is picked at
+// its end (js/sim/sides.js). Its own `act` says which map it hangs off.
+export const isSide = c => !!c?.side;
+/** Every side path, in data order. */
+export const sidePaths = data => data.chapters.chapters.filter(isSide);
+/** Is this side path open for a hero's story (its `after` chapter cleared)? */
+export function sideOpen(data, story, id) {
+  const c = data.chapters.chapters.find(x => x.id === id);
+  return !!c?.side && normStory(story).done.includes(c.side.after);
+}
+/** The side paths open for a road position (the room server knows a hero's choices + reached, not their done list):
+ *  open when its `after` chapter lies behind `reached` on that road. */
+export function sidesOpenAt(data, choices = {}, reached = 0) {
+  const road = routeFor(data, choices);
+  return sidePaths(data).filter(c => { const i = road.indexOf(c.side.after); return i >= 0 && i < reached; }).map(c => c.id);
 }

@@ -9,6 +9,8 @@
 //   fauna     Fauna Kit flocks / critters: { bird | critter, count, z, r, y (flight floor) } — one group per ~70 m
 //   wind      a weather kind for the ONE Tree Kit wind (calm / breezy / windy / storm)
 //   night     House Kit night windows 0..1 (lit windows on a night street)
+//   glowCave  R8: the street is underground — its Biome Kit fungus and crystals are repainted to glow in the dark by the
+//             Dungeon Kit (dungeonkit/js/glowpaint.js, the same paint as its caverns; Glowroot Hollow, the Underway)
 // Trees keep the Tree Kit's real sizes (lessons rule 74: 18–27 m, giants 35–50 m), so the back rows stand over the street.
 export const STREET_KITS = {
   // ---- Act I
@@ -56,6 +58,23 @@ export const STREET_KITS = {
     bands: [], fauna: [{ bird: 'heron', count: 3, z: -10, r: 10 }, { critter: 'frog', count: 8, z: 4.5, r: 3 }, { critter: 'midges', count: 10, z: -4, r: 6 }] },
   kiln: { culture: 'stone-town', rock: 'obsidian_shard', wind: 'calm', night: 0.5,
     bands: [], verge: 'crystal_fields', fauna: [] },
+  // R8: one more chapter on each Act II road
+  glowroot: { culture: 'frontier', rock: 'mossy_boulder', wind: 'calm', glowCave: true,
+    bands: [{ biome: 'mushroom_forest', z: [-16, -9.5], density: 0.85, trees: false }, { biome: 'crystal_fields', z: [-24, -15], density: 0.7, trees: false }],
+    verge: 'crystal_fields', fauna: [{ bird: 'bat', count: 6, z: -6, r: 8, y: 5 }, { critter: 'firefly', count: 16, z: -2, r: 8 }] },
+  gallows: { culture: 'frontier', broad: ['dead_snag', 'birch'], conifer: 'pine', rock: 'boulder', fence: 'stone', wind: 'windy',
+    bands: [{ biome: 'moor', z: [-36, -9.5], density: 0.95 }, { biome: 'gloom_hills', z: [-100, -38], density: 0.55 }],
+    verge: 'moor', fauna: [{ bird: 'crow', count: 7, z: -16, r: 14 }] },
+  // ---- R8 side paths
+  tidecaves: { culture: 'fishing-hamlet', broad: ['mangrove'], rock: 'tide_rock', wind: 'breezy',
+    bands: [{ biome: 'tide_shore', z: [-10.5, -5], density: 0.5, trees: false }, { biome: 'mangrove_coast', z: [-60, -24], density: 0.5 }],
+    verge: 'tide_shore', fauna: [{ bird: 'gull', count: 9, z: -12, r: 16 }, { critter: 'crab', count: 5, z: 4.4, r: 2 }] },
+  bonefields: { culture: 'frontier', broad: ['dead_snag'], rock: 'cracked_boulder', wind: 'breezy',
+    bands: [{ biome: 'bone_fields', z: [-40, -14], density: 0.6 }], verge: 'bone_fields', fauna: [{ bird: 'crow', count: 6, z: -14, r: 14 }, { bird: 'hawk', count: 1, z: -30, r: 30, y: 16 }] },
+  petrified: { culture: 'frontier', broad: ['dead_snag'], conifer: 'dead_pine', rock: 'cracked_boulder', wind: 'calm',
+    bands: [{ biome: 'petrified_forest', z: [-60, -16], density: 0.6 }], verge: 'petrified_forest', fauna: [{ bird: 'crow', count: 4, z: -14, r: 12 }] },
+  frostwood: { culture: 'frontier', conifer: 'spruce', season: 'winter', rock: 'boulder', wind: 'windy',
+    bands: [{ biome: 'frostwood', z: [-70, -17], density: 0.35 }], fauna: [{ bird: 'owl', count: 1, z: -14, r: 10 }] },
   // ---- Act III
   sky: { culture: 'frontier', rock: 'boulder', wind: 'windy', bands: [], fauna: [] },
   maw: { culture: 'frontier', rock: 'cracked_boulder', wind: 'calm',

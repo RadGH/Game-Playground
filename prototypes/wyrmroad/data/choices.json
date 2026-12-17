@@ -120,6 +120,16 @@
         { "id": "finish", "label": "Take the glass staff", "pic": "weapon", "blurb": "Take it before she can blow another lantern.",
           "gains": [{ "item": { "slot": "weapon", "rarity": "storied" } }], "costs": [{ "text": "No blessing from her" }] }
       ]
+    },
+    "glowcap": {
+      "chapter": "glowroot", "at": "spot", "who": "pim", "place": "Glowroot Hollow",
+      "title": "The glowcap", "prompt": "Old Pim holds out a glowing blue mushroom. Eat it, he says, and your hands will never be slow again.",
+      "options": [
+        { "id": "eat", "label": "Eat the glowcap", "pic": "star", "blurb": "It tastes of cold stone. Your fingers tingle; your heart thins.",
+          "gains": [{ "boon": "charge", "k": -0.25, "act": [2] }], "costs": [{ "boon": "hp", "k": -0.1, "act": [2] }] },
+        { "id": "refuse", "label": "No, thank you", "pic": "offhand", "blurb": "Hand it back. Pim shrugs and eats it himself.",
+          "gains": [{ "text": "Keep your full health" }], "costs": [{ "text": "Your spell charges as usual" }] }
+      ]
     }
   }
 }

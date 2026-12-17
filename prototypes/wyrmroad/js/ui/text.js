@@ -156,7 +156,7 @@ export const spellCharge = (S, T = {}) => `Charges in ${fmt(S.charge, { decimals
 export function kitText(K, power = null) {
   const dmg = m => (power ? `about ${whole(m * power)} damage` : `${fmt(m, { decimals: 2 })}× your power`);
   switch (K.kind) {
-    case 'shove': return `Your roll shoves aside the enemies it passes, for ${dmg(K.dmg)}, staggering them for ${fmt(K.stun, { decimals: 1 })} s.`;
+    case 'shove': return `Your roll pushes aside the enemies it passes, for ${dmg(K.dmg)}, staggering them for ${fmt(K.stun, { decimals: 1 })} s.`;
     case 'brace': return `After a roll you stand firm for ${fmt(K.time, { decimals: 1 })} s: blows can't stagger or knock you down.`;
     case 'riposte': return `Your counter after a perfect dodge hits harder: ${dmg(K.dmg)}${K.r ? `, and everyone within ${fmt(K.r, { decimals: 1 })} m is hit too` : ''}.`;
     case 'slip': return `Nothing can hit you for ${fmt(K.safe, { decimals: 2 })} s from the start of a roll.`;
@@ -196,14 +196,17 @@ export function chapterPlace(data, id) {
   if (!c) return { act: 1, actName: 'Act I', road: '', n: 1, of: 1, path: null };
   if (!A) { const i = data.chapters.chapters.indexOf(c); return { act: 1, actName: 'Act I', road: 'The Wyrmroad', n: i + 1, of: data.chapters.chapters.length, path: null }; }
   const act = c.act || 1, path = c.path || null;
+  // R8: a side path hangs off a chapter of its act, off the road (never counted in it)
+  if (c.side) return { act, actName: A.acts?.[act - 1]?.name || `Act ${act}`, road: 'A side path', n: 1, of: 1, path: null, side: true, after: c.side.after };
   const list = act === 1 ? A.routes.act1 : act === 2 ? A.routes.act2[path] : A.routes.act3[path];
   const t = A.acts?.[act - 1]?.title;
   const road = typeof t === 'string' ? t : (t && t[path]) || '';
   return { act, actName: A.acts?.[act - 1]?.name || `Act ${act}`, road, n: (list || []).indexOf(id) + 1, of: (list || []).length, path };
 }
 /** "Act II · The Undermaw · chapter 2 of 3" */
-export const placeLine = (data, id) => { const p = chapterPlace(data, id); return `${p.actName} · ${p.road} · chapter ${whole(p.n)} of ${whole(p.of)}`; };
+const sideLine = (data, p) => `${p.actName} · side path off ${data.chapters.chapters.find(c => c.id === p.after)?.name || 'the road'}`;
+export const placeLine = (data, id) => { const p = chapterPlace(data, id); if (p.side) return sideLine(data, p); return `${p.actName} · ${p.road} · chapter ${whole(p.n)} of ${whole(p.of)}`; };
 /** An ending's name and line (data/acts.json endings), or null. */
 export const endingOf = (data, id) => (id && data.acts?.endings?.[id]) || null;
 /** "Act II · chapter 2 of 3" */
-export const placeShort = (data, id) => { const p = chapterPlace(data, id); return `${p.actName} · chapter ${whole(p.n)} of ${whole(p.of)}`; };
+export const placeShort = (data, id) => { const p = chapterPlace(data, id); if (p.side) return sideLine(data, p); return `${p.actName} · chapter ${whole(p.n)} of ${whole(p.of)}`; };

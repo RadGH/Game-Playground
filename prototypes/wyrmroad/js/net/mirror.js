@@ -56,6 +56,9 @@ export function createMirror({ data, T, chapter, delay = INTERP_DELAY, immediate
       const rb = frameB?.get(id);
       Object.assign(o, ra);
       if (kind === 'foes' && ra.kind && !o.def) o.def = data.enemies.foes[ra.kind] || data.enemies.bosses[ra.kind] || null;
+      // R10: a hero is a hero (the snapshot carries no side: the renderer picks a hero's Tabard body by side 'hero' — without
+      // it every online hero was drawn as the stand-in capsule since R2 removed the old fallback body)
+      if (kind === 'heroes') { o.side = 'hero'; o.team = 0; }
       if (rb && a > 0) {
         const far = Math.abs((rb.x ?? 0) - (ra.x ?? 0)) > 3 || Math.abs((rb.z ?? 0) - (ra.z ?? 0)) > 3;
         if (!far) for (const k of POS) if (typeof ra[k] === 'number' && typeof rb[k] === 'number') o[k] = lerp(ra[k], rb[k], a);

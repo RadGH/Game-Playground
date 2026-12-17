@@ -1466,7 +1466,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       if (lodCtl) {   // P2: far: no hair / cloth / flaps, and the clip steps every second frame
         if (lodCam) { group.getWorldPosition(_lp); lodDist = Math.hypot(_lp.x - lodCam.position.x, _lp.z - lodCam.position.z); }
         far = !lodCtl.update(dt, lodDist);
-        if (far) { dt = lodCtl.mixerStep(dt); if (dt === 0) return; }
+        if (far) { dt = lodCtl.mixerStep(dt); if (dt === 0) return false; }   // false: nothing moved this frame (a game may skip the body's matrices)
       }
       // three.js only writes a bone when the blended clip value CHANGED since the last frame. A clip held on its last
       // frame (death, lying down) writes nothing, so the calm turn below landed on top of last frame's calm turn and the

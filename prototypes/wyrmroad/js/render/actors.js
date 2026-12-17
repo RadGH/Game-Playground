@@ -43,7 +43,7 @@ function outlineBase(skinned) {
  * biggest share of the phone frame's matrix work). The actor's own nodes (group → yaw → pivot → holder) are rebuilt only
  * when their transform really changes, and the body below them (bones AND its meshes) is walked only on frames its
  * clip stepped or it moved: a foe standing in the ring between two steps of its clip is skipped whole (its skin, meshes
- * and bones agree — nothing of it changed); a moving one is walked every frame, so motion stays smooth. The blob,
+ * and bones agree — nothing of it changed); a moving one is walked every frame, so motion stays smooth. The blob shadows (one instanced draw),
  * rings and labels beside the body keep updating themselves.
  */
 function stepGate(obj) {
@@ -170,6 +170,20 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
   const atlas = glyphAtlas();
   const blobMat = new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, color: 0xffffff });
   const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  // R10.3: every body's blob shadow in ONE instanced draw (was a draw each: 20 in a squad fight); placed after each sync
+  const BLOBS = 64, blobs = new THREE.InstancedMesh(blobGeo, blobMat, BLOBS);
+  blobs.name = 'blob shadows'; blobs.renderOrder = 1; blobs.frustumCulled = false; blobs.count = 0; root.add(blobs);
+  const _bm = new THREE.Matrix4(), _bp = new THREE.Vector3(), _bs = new THREE.Vector3(), _bq = new THREE.Quaternion();
+  function placeBlobs() {
+    let n = 0;
+    for (const a of actors.values()) {
+      if (!a.group.visible || n >= BLOBS) continue;
+      const g = a.group.position;
+      _bm.compose(_bp.set(g.x, 0.025, g.z), _bq, _bs.set(a.blobW, 1, a.blobD));
+      blobs.setMatrixAt(n++, _bm);
+    }
+    blobs.count = n; blobs.instanceMatrix.needsUpdate = true;
+  }
   const ringGeo = new THREE.RingGeometry(0.42, 0.5, 40).rotateX(-Math.PI / 2);
   const reviveGeo = new THREE.RingGeometry(0.62, 0.8, 48).rotateX(-Math.PI / 2);
   const clockGeo = new THREE.RingGeometry(0.86, 0.94, 48).rotateX(-Math.PI / 2);
@@ -203,7 +217,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
         // heroes' capes on Tabard's fine cloth grid (at most 4); a body built while the chapter loads waits a frame
         // between its heavy steps (Tabard `pace`), so the loading cover keeps moving
         // on Low, story people and Tabard foes past 13 m from the camera are drawn as Tabard's two-mesh far model (P2)
-        const lod = low && e.side !== 'hero' && camera ? { far: 13, band: 2, camera } : null;
+        const lod = low && camera ? { far: e.side === 'hero' ? 9 : 13, band: 2, camera } : null;
         try { return await hd.build(spec, { hull, low, lod, clothDetail: e.side === 'hero' && !low ? 'high' : 'low', pace: paced ? nextFrame : null }); }
         catch (err) { console.error('[wyrmroad] a model failed to build:', spec.body || spec.giant, err?.message); return standIn('#6a7050', 1.7); }
       },
@@ -231,7 +245,6 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     const pivot = new THREE.Group(); yawG.add(pivot);          // tumbles and spins (rotates about mid-height)
     const holder = new THREE.Group(); pivot.add(holder);
     pivot.position.y = height * 0.5; holder.position.y = -height * 0.5;
-    const blob = new THREE.Mesh(blobGeo, blobMat); blob.position.y = 0.025; blob.renderOrder = 1; group.add(blob);
     let ring = null, revive = null, clock = null;
     if (hero || e.side === 'ally' || e.officer) {   // (R4: an officer stands on a gold ring — the one to fell to break his squad)
       ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: e.officer && !hero ? '#f0c040' : color, transparent: true, opacity: 0.9, depthWrite: false })); ring.position.y = 0.03; ring.renderOrder = 2; group.add(ring);
@@ -251,7 +264,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     let hitRing = null;
     if (def?.backEdge) { hitRing = new THREE.Mesh(reviveGeo, new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.9, depthWrite: false })); hitRing.visible = false; hitRing.renderOrder = 3; root.add(hitRing); }
     const a = {
-      id: e.id, hero, side: e.side, kind: e.kind, def, height, group, yawG, pivot, holder, blob, ring, revive, clock, tell, color, hitRing, back: !!def?.backEdge, bz: null,
+      id: e.id, hero, side: e.side, kind: e.kind, def, height, group, yawG, pivot, holder, blobW: 0.8, blobD: 0.48, ring, revive, clock, tell, color, hitRing, back: !!def?.backEdge, bz: null,
       body: null, spec: null, wantKey: '',
       yaw: (e.dir || 1) > 0 ? Math.PI / 2 : -Math.PI / 2, shotT: 0, shotAnim: null, prevState: e.state, stateT: 0,
       flash: 0, flashColor: new THREE.Color(1, 1, 1), windT: 0, windDur: 0, fade: 1, spin: 0, lean: 0, scale: 1, lastTint: '',
@@ -395,14 +408,18 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     a.animAcc = (a.animAcc || 0) + (e.freezeT > 0 ? 0 : dt);
     const busy = a.hero || a.shotT > 0 || lying || st === 'hurt' || st === 'held' || a.flash > 0;
     const off = !a.hero && G.camX != null && Math.abs(x - G.camX) > (G.T?.viewWidth || 17) / 2 + 2;
-    const every = busy || !crowd ? 1 : off ? 8 : a.speed < 0.3 ? (big ? 4 : 3) : 2;
-    const stepped = !!body && (every === 1 || (a.id + frameNo) % every === 0);
-    if (stepped) { body.update(a.animAcc); a.animAcc = 0; body.bonesDirty?.(); }
+    const every = a.hero || !crowd ? 1 : off ? 8 : busy ? (big ? 2 : 1) : a.speed < 0.3 ? (big ? 4 : 3) : 2;
+    let stepped = !!body && (every === 1 || (a.id + frameNo) % every === 0);
+    if (stepped) {
+      // a far Tabard body steps its clip every second frame (Tabard P2): on the others nothing of it moved (R10.3)
+      if (body.update(a.animAcc) === false) stepped = false; else body.bonesDirty?.();
+      a.animAcc = 0;
+    }
     settle(a, stepped);
 
     // blob shadow shrinks with height; hero ring
     const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'giant' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
-    a.blob.position.y = 0.025 - y; a.blob.scale.set(bw * hs, 1, bw * 0.6 * hs);
+    a.blobW = bw * hs; a.blobD = bw * 0.6 * hs;   // (drawn with the others in placeBlobs)
     if (a.ring) { a.ring.position.y = 0.03 - y; a.ring.visible = st !== 'gone' && st !== 'dead' && !G.cinematic; }
     // R3: blocking with a ward focus (the Arcanist's Mana Ward) shows a shell of light in front — there is no shield to raise
     if (a.hero) {
@@ -497,6 +514,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
       for (const e of G.foes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
       for (const e of extra) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
       for (const a of [...actors.values()]) if (!seen.has(a.id)) removeActor(a);
+      placeBlobs();
     },
     /** One-shot clips, flashes and tells from this frame's events. */
     handle(events, G) {
@@ -547,7 +565,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
       } finally { paced = false; }
       return { warm, done: () => { for (const [spec, b] of warm) { b.obj.position.set(0, 0, 0); release(spec, b); } } };
     },
-    clear() { for (const a of [...actors.values()]) removeActor(a); },
+    clear() { for (const a of [...actors.values()]) removeActor(a); placeBlobs(); },
     /** The models are loaded (the first chapter waits for this). */
     ready: () => loadHd(),
     setVisible(on) { root.visible = on; },

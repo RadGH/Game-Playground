@@ -51,7 +51,9 @@ export const CLIPS = [
 // The curl turns each finger joint toward the palm (palms face down in the rest T-pose), about its own axis.
 const GRIP = { thumb: [0.35, 0.55, 0.45], index: [1.25, 1.45, 0.95], middle: [1.3, 1.5, 1.0], ring: [1.3, 1.5, 1.0], pinky: [1.25, 1.45, 0.95] };
 const OPEN = 0.7;   // how far an empty hand relaxes back toward the open pose
-function handRig(root, bones) {
+const STILL_CURL = 0.3;   // fingers: false — an empty hand's fixed curl (from the open hand toward a fist)
+const FINGER = /^(thumb|index|middle|ring|pinky)_0\d(_leaf)?_[lr]$/;
+function handRig(root, bones, still = false) {
   root.updateMatrixWorld(true);
   const inv = new THREE.Quaternion(); root.getWorldQuaternion(inv); inv.invert();
   const down = new THREE.Vector3(0, -1, 0), wp = new THREE.Vector3(), cp = new THREE.Vector3(), wq = new THREE.Quaternion();
@@ -71,14 +73,25 @@ function handRig(root, bones) {
     side[m[3]].push({ b, rest, fist: rest.clone().multiply(new THREE.Quaternion().setFromAxisAngle(local, angle)), angle });
   }
   const held = { l: new Set(), r: new Set() };
-  const q = new THREE.Quaternion();
+  // still (fingers: false): the clips carry no finger tracks; each hand is posed once — a fist round what it holds, else
+  // a loose curl — and again only when what it holds changes
+  let posed = false;
   return {
     has: side.r.length + side.l.length > 0,
     hold(slot, grip) {
       for (const s of ['l', 'r']) held[s].delete(slot);
       if (grip === 'palm_r') held.r.add(slot); else if (grip === 'palm_l' || grip === 'forearm_l') held.l.add(slot);
+      posed = false;
     },
+    /** which hands hold something now */
+    get held() { return { l: held.l.size > 0, r: held.r.size > 0 }; },
     update() {
+      if (still) {
+        if (posed) return;
+        posed = true;
+        for (const s of ['l', 'r']) for (const f of side[s]) f.b.quaternion.copy(f.rest).slerp(f.fist, held[s].size > 0 ? 1 : STILL_CURL);
+        return;
+      }
       for (const s of ['l', 'r']) {
         const grip = held[s].size > 0;
         for (const f of side[s]) {
@@ -113,7 +126,12 @@ function paintedMaterial(src) {
   return new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : src.color, side: THREE.DoubleSide });
 }
 
-export async function createFalCharacter(bodyId) {
+/**
+ * opts.fingers (default true): false = the clips carry no finger tracks and the fingers hold one pose (a fist round a held
+ * piece, else a loose curl) — for crowds seen from afar (Wyrmroad on phones, R10): 40 of the 65 bones never move, so a game
+ * may fold them into the hands and drop them from the skeleton (the result's `fingerBones` lists them).
+ */
+export async function createFalCharacter(bodyId, { fingers = true } = {}) {
   const cat = await loadCatalog();
   const def = cat.bodies.find(b => b.id === bodyId);
   if (!def) throw new Error('no body ' + bodyId);
@@ -138,7 +156,7 @@ export async function createFalCharacter(bodyId) {
   const clips = {};
   for (const [key, name] of CLIPS) {
     const c = A.clips[name]; if (!c) continue;
-    const tracks = c.tracks.map(t => {
+    const tracks = c.tracks.filter(t => fingers || !FINGER.test(t.name.split('.')[0])).map(t => {
       if (t.name !== 'pelvis.position') return t;
       const v = t.values.slice(); for (let i = 0; i < v.length; i++) v[i] *= k;
       return new THREE.VectorKeyframeTrack(t.name, t.times, v);
@@ -146,7 +164,7 @@ export async function createFalCharacter(bodyId) {
     clips[key] = new THREE.AnimationClip(name, c.duration, tracks);
   }
   const mixer = new THREE.AnimationMixer(root);
-  const hands = handRig(root, bones);
+  const hands = handRig(root, bones, !fingers);
   let action = null, clipKey = null;
   function play(key, fade = 0.25) {
     const c = clips[key]; if (!c) return;
@@ -221,6 +239,9 @@ export async function createFalCharacter(bodyId) {
   return {
     group, bones, regions, def, worn, play, equip, stats,
     get clip() { return clipKey; },
+    /** fingers: false — the finger bones (no clip moves them); `held`: which hands hold something */
+    fingerBones: fingers ? [] : Object.values(bones).filter(b => FINGER.test(b.name)),
+    get held() { return hands.held; },
     update(dt) { mixer.update(dt); hands.update(); },
   };
 }

@@ -98,6 +98,8 @@ test('playing: inputs move your hero on the server, the browser mirror equals th
     const L = c.session.mirror.latest;
     assert.equal(L.heroes.size, R.G.heroes.length);
     for (const h of R.G.heroes) { const m = L.heroes.get(h.id); assert.ok(Math.abs(m.x - h.x) < 0.01 && Math.abs(m.z - h.z) < 0.01, 'hero position'); assert.equal(m.hp, Math.round(h.hp)); assert.equal(m.state, h.state); assert.equal(m.level, h.level); assert.equal(m.lives, h.lives); }
+    // R10: the heroes the view draws are heroes (side 'hero' — the renderer picks the Tabard body by it), on every device
+    for (const h of c.session.G.heroes) { assert.equal(h.side, 'hero', 'a mirrored hero is drawn as a hero'); assert.equal(h.team, 0); }
     assert.equal(L.foes.size, R.G.foes.length, 'foe count');
     for (const f of R.G.foes) { const m = L.foes.get(f.id); assert.ok(m, 'foe ' + f.id); assert.ok(Math.abs(m.x - f.x) < 0.01 && Math.abs(m.z - f.z) < 0.01 && Math.abs(m.y - f.y) < 0.01, 'foe position'); assert.equal(m.hp, Math.round(f.hp)); assert.equal(m.state, f.state); assert.equal(m.anim, f.anim); }
     assert.equal(L.props.size, R.G.props.length, 'props');

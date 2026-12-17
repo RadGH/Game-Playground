@@ -3492,7 +3492,7 @@
   },
   {
    "id": "wyrmfriend_vanguard_weapon",
-   "name": "Wing-bone Greatsword",
+   "name": "Spine-bone Greatsword",
    "slot": "weapon",
    "cls": [
     "vanguard"
@@ -3810,7 +3810,7 @@
   },
   {
    "id": "wyrmfriend_warden_offhand",
-   "name": "Wing-plate Shield",
+   "name": "Spine-plate Shield",
    "slot": "offhand",
    "cls": [
     "warden"

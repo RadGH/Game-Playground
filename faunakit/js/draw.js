@@ -101,6 +101,7 @@ export class Instances {
   colors(i, c) {
     const p = rgb => packRGB(rgb[0], rgb[1], rgb[2]);
     this.col.setXYZ(i, p(c.a), p(c.b || c.a), p(c.c || c.a));
+    this.colDirty = true;
   }
   set(i, p, yaw, pitch, roll, scale, a, b, c = ZERO4) {
     _e.set(pitch, yaw, roll); _q.setFromEuler(_e); _p.set(p[0], p[1], p[2]); _s.setScalar(scale);
@@ -110,7 +111,7 @@ export class Instances {
   commit(n) {
     this.mesh.count = n;
     this.mesh.instanceMatrix.needsUpdate = true; this.anim.needsUpdate = true; this.anim2.needsUpdate = true; this.anim3.needsUpdate = true;
-    this.col.needsUpdate = true;
+    if (this.colDirty) { this.col.needsUpdate = true; this.colDirty = false; }   // colours are set once: sent again only when changed (Wyrmroad R10.3)
   }
   dispose() { this.mesh.geometry.dispose(); this.mesh.dispose?.(); }
 }

@@ -333,6 +333,58 @@ export function mergeGroup(group, { material = null, shadows = true } = {}) {
  * and sparks were ~130 draw calls, one per sprite; now two.
  *   const b = spriteBatch({ map, additive, depthTest, renderOrder, capacity }); root.add(b.mesh); const o = b.make(); … b.flush();
  */
+/**
+ * R10.3: the same idea for unlit mesh pieces (a flame tongue of Ossmara's fire through the road): proxies with position,
+ * rotation, scale and material { color, opacity } drawn as ONE instanced mesh (the Siege's fire passes put up to 60
+ * separate flame draws on a phone frame). flush() once a frame; warm(on) for the shader warm-up.
+ */
+export function meshBatch({ geometry, additive = true, capacity = 128, name = 'pieces', renderOrder = 0, side = THREE.FrontSide }) {
+  const geo = geometry.clone();
+  const aCol = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); aCol.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aCol', aCol);
+  const m = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), fog: true,
+    transparent: true, depthWrite: false, side, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    vertexShader: `attribute vec4 aCol; varying vec4 vCol;
+      #include <fog_pars_vertex>
+      void main() { vCol = aCol; vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `varying vec4 vCol;
+      #include <fog_pars_fragment>
+      void main() { gl_FragColor = vCol;
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  const mesh = new THREE.InstancedMesh(geo, m, capacity);
+  mesh.frustumCulled = false; mesh.renderOrder = renderOrder; mesh.name = name; mesh.count = 0; mesh.visible = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const items = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+  return {
+    mesh, items,
+    make() {
+      const o = { isFake: true, visible: false, position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1), rotation: new THREE.Euler(), renderOrder,
+        material: { color: new THREE.Color(1, 1, 1), opacity: 1 } };
+      items.push(o); return o;
+    },
+    flush() {
+      let k = 0;
+      for (const o of items) {
+        if (!o.visible || o.material.opacity <= 0.003) continue;
+        if (k >= capacity) break;
+        mesh.setMatrixAt(k, M.compose(o.position, Q.setFromEuler(o.rotation), o.scale));
+        const c = o.material.color; aCol.setXYZW(k, c.r, c.g, c.b, o.material.opacity);
+        k++;
+      }
+      mesh.count = k; mesh.visible = k > 0;
+      if (k) mesh.instanceMatrix.needsUpdate = aCol.needsUpdate = true;
+    },
+    warm(on) { mesh.count = on ? 1 : 0; mesh.visible = on; },
+    dispose() { geo.dispose(); m.dispose(); },
+  };
+}
+
 export function spriteBatch({ map, additive = false, depthTest = true, renderOrder = 0, capacity = 256, name = 'sprites' }) {
   const geo = new THREE.PlaneGeometry(1, 1);
   const aCol = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4), aUv = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);

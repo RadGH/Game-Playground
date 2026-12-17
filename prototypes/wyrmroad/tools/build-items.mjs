@@ -82,10 +82,10 @@ const SETS = [
     warden: { weapon: ['Glass Sceptre', 'g5_crownsceptre', '#9affb8'], offhand: ['Furnace Door', 'tower_shield', '#2e4a32'], head: ['Kiln Plate Helm', 'plate_helm'], chest: ['Kiln Hauberk', 'hauberk'], legs: ['Kiln Chausses', 'g5_mail_chausses'], feet: ['Kiln Splints', 'g5_mail_splints'] },
   } },
   { ch: 9, set: 'Wyrmfriend', pal: ['#6a4a2a', '#ffc860'], cls: {
-    vanguard: { weapon: ['Wing-bone Greatsword', 'greatsword', '#fff0c8'], head: ['Wyrmfriend Helm', 'dragon_helm'], chest: ['Gold-scale Plate', 'scale_plate'], legs: ['Gold-scale Greaves', 'greaves'], feet: ['Talon Sabatons', 'g5_plate_sabatons'] },
+    vanguard: { weapon: ['Spine-bone Greatsword', 'greatsword', '#fff0c8'], head: ['Wyrmfriend Helm', 'dragon_helm'], chest: ['Gold-scale Plate', 'scale_plate'], legs: ['Gold-scale Greaves', 'greaves'], feet: ['Talon Sabatons', 'g5_plate_sabatons'] },
     duelist: { weapon: ['Ember-tooth', 'g5_kris', '#ffd080'], offhand: ['Ember-tooth Twin', 'g5_kris', '#ffc060'], head: ['Wind Mask', 'war_helm'], chest: ['Scale Duster', 'open_coat'], legs: ['Scale Leggings', 'leggings'], feet: ['Rider Boots', 'knee_boots'] },
     arcanist: { weapon: ['Horn of the Old Wyrm', 'g5_staff_horn', '#ffe0a0'], head: ['Sunhorn Circlet', 'circlet'], chest: ['Flight Robe', 'sash_robe'], legs: ['Flight Pleats', 'g5_cloth_pleats'], feet: ['Flight Curltoes', 'g5_cloth_curltoes'] },
-    warden: { weapon: ['Sunscale Mallet', 'g5_mallet', '#ffd080'], offhand: ['Wing-plate Shield', 'g5_scutcheon', '#6a4a2a', 'sun'], head: ['Crested Wyrm Helm', 'horned_helm'], chest: ['Wyrmfriend Hauberk', 'g5_mail_hauberk'], legs: ['Wyrmfriend Chausses', 'g5_mail_chausses'], feet: ['Wyrmfriend Splints', 'g5_mail_splints'] },
+    warden: { weapon: ['Sunscale Mallet', 'g5_mallet', '#ffd080'], offhand: ['Spine-plate Shield', 'g5_scutcheon', '#6a4a2a', 'sun'], head: ['Crested Wyrm Helm', 'horned_helm'], chest: ['Wyrmfriend Hauberk', 'g5_mail_hauberk'], legs: ['Wyrmfriend Chausses', 'g5_mail_chausses'], feet: ['Wyrmfriend Splints', 'g5_mail_splints'] },
   } },
   { ch: 10, set: 'Bellwright', pal: ['#8a5a2a', '#f0d090'], cls: {
     vanguard: { weapon: ['Clapper Hammer', 'g5_stonemaul', '#d0a060'], head: ['Bell Helm', 'great_helm'], chest: ['Bronze Plate', 'g5_plate_cuirass'], legs: ['Bronze Cuisses', 'g5_plate_cuisses'], feet: ['Bronze Sabatons', 'g5_plate_sabatons'] },

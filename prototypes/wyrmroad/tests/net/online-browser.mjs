@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Two real browsers play online through the real play screen: a desktop host and a phone guest who joins with the
 // ?code= link. Needs the dev page server (8401) and the dev room server (tools/game-servers.sh start wyrmroad-dev).
-//   node prototypes/wyrmroad/tests/net/online-browser.mjs [http://192.168.1.34:8401]
+//   node prototypes/wyrmroad/tests/net/online-browser.mjs [http://localhost:8401]
+// (Windows, R10: start the dev room server by hand — `node prototypes/wyrmroad/server/main.mjs --port 8641` — and stop it after.)
 // Checks: both reach the play screen with two heroes, the host's keys move the host's hero on BOTH screens, the guest's
-// stick moves the guest's hero, zero console errors. Shots land in tests/shots/online/.
+// stick moves the guest's hero, the guest's FOUR BUTTONS (R10: Light, Heavy, Defend, Spell — tapped on the phone) each
+// start their move and both screens see it, zero console errors. Shots land in tests/shots/online/.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { newHero, freshSave, SAVE_KEY } from '../../js/save.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BASE = process.argv[2] || 'http://192.168.1.34:8401';
+const BASE = process.argv[2] || 'http://localhost:8401';
 const URL0 = `${BASE}/prototypes/wyrmroad/`;
 const SHOTS = resolve(HERE, '../shots/online'); mkdirSync(SHOTS, { recursive: true });
 const D = resolve(HERE, '../../data');
@@ -73,6 +75,13 @@ try {
   const hs = await until(host, s => s.screen === 'play' && (s.players?.length || 0) >= 2, 'host on the play screen with 2 heroes', 60000);
   const gs = await until(guest, s => s.screen === 'play' && (s.players?.length || 0) >= 2, 'guest on the play screen with 2 heroes', 60000);
   ok(`both playing: ${hs.players.map(h => h.name).join(' + ')}`);
+  // R10: every hero drawn with its real body on both screens (never left on the stand-in capsule); anything still on one is listed
+  for (const [p, who] of [[host, 'host'], [guest, 'guest']]) {
+    const res = await p.waitForFunction(() => { const A = [...(window.app.view.actors?.actors?.values() || [])]; const heroes = A.filter(a => a.hero); return heroes.length >= 2 && heroes.every(a => a.body && a.body.kind !== 'stand') ? true : null; }, null, { timeout: 45000 }).then(() => true).catch(() => false);
+    const stand = await p.evaluate(() => [...window.app.view.actors.actors.values()].filter(a => !a.body || a.body.kind === 'stand').map(a => `${a.id}:${a.side}:${a.kind || a.e?.speaker || a.e?.who || ''}`));
+    if (res) ok(`${who}: both heroes drawn with their own bodies`); else fail(`${who}: a hero is still a stand-in capsule`);
+    if (stand.length) console.log(`  note ${who}: still on a stand-in: ${stand.join(', ')}`);
+  }
   const hx = s => s.players.find(h => h.name === 'Hostia')?.x, gx = s => s.players.find(h => h.name === 'Guesto')?.x;
   const h0 = hx(await state(host));
   await host.keyboard.down('KeyD'); await host.waitForTimeout(1500); await host.keyboard.up('KeyD');
@@ -95,6 +104,22 @@ try {
     const g1 = gx(await state(guest)), g1h = gx(await state(host));
     if (g1 > g0 + 1.5) ok(`guest walked right with the stick (${g0?.toFixed(1)} → ${g1?.toFixed(1)})`); else fail(`guest did not move (${g0} → ${g1})`);
     if (Math.abs(g1 - g1h) < 1.0) ok('the host sees the guest in the same place'); else fail(`host sees guest at ${g1h}, guest at ${g1}`);
+  }
+  // R10: the phone guest plays with the four buttons; each move must start (a 'move' event of its kind for the guest's
+  // hero) and the host's screen must see it too
+  for (const p of [host, guest]) await p.evaluate(() => { window.__mv = []; const v = window.app.view, h = v.handle.bind(v); v.handle = evs => { for (const e of evs || []) if (e.type === 'move') window.__mv.push([e.id, e.kind || e.anim]); return h(evs); }; });
+  const gid = await guest.evaluate(() => window.app.session?.G?.heroes.find(h => h.name === 'Guesto')?.id);
+  const tapBtn = async (sel, after) => { const b = guest.locator(sel).first(); await b.waitFor({ state: 'visible', timeout: 10000 }); await b.tap(); await guest.waitForTimeout(after); };
+  await tapBtn('.wr-tb-attack', 700);
+  await tapBtn('.wr-tb-heavy', 1300);
+  await tapBtn('.wr-tb-defend', 1000);
+  await guest.waitForSelector('.wr-tb-spell:not(.wr-tb-off)', { timeout: 20000 }).catch(() => {});
+  await tapBtn('.wr-tb-spell', 1500);
+  await guest.screenshot({ path: `${SHOTS}/guest-four-buttons.png` }); await host.screenshot({ path: `${SHOTS}/host-sees-guest-buttons.png` });
+  for (const [p, who] of [[guest, 'guest'], [host, 'host']]) {
+    const kinds = new Set((await p.evaluate(() => window.__mv)).filter(([id]) => id === gid).map(([, k]) => k));
+    for (const [k, name] of [['combo', 'Light'], ['heavy', 'Heavy'], ['dodge', 'Defend (dodge)'], ['spell', 'Spell']])
+      if (kinds.has(k)) ok(`${who} screen: the guest's ${name} button started its move`); else fail(`${who} screen: no ${name} move from the guest (saw ${[...kinds].join(', ') || 'nothing'})`);
   }
   // fight a little: host swings
   for (let i = 0; i < 8; i++) { await host.keyboard.press('KeyJ'); await host.waitForTimeout(250); }

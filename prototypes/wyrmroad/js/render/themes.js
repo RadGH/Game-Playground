@@ -9,8 +9,9 @@
 //   const th = await buildTheme('village', { length, chIndex, quality, chapter });
 //   scene.add(th.group); th.env → sky, fog, lights; th.update(dt, t, camX, quakeT); th.dispose()
 import * as THREE from 'three';
-import { Batch, prim, mat, texMat, canvasTex, skyTex, rng, glowTex, mixHex } from './kit.js';
+import { Batch, prim, mat, texMat, canvasTex, skyTex, rng, glowTex, mixHex, scenery } from './kit.js';
 import { ACT_THEMES } from './themes-acts.js';
+import { buildKitStreet, kitQueue, kitSpec, pickTree, loadKits } from './kitstreet.js';
 
 const breathe = () => new Promise(r => setTimeout(r, 0));
 const ROAD_HALF = 2.9;
@@ -122,10 +123,10 @@ function groundTex(kind, base) {
   return t;
 }
 
-function ctxFor({ length, quality, seed }) {
+function ctxFor({ length, quality, seed, id }) {
   const low = quality === 'low';
   return {
-    low, L: length, x0: -30, x1: length + 40, rand: rng(seed),
+    low, L: length, x0: -30, x1: length + 40, rand: rng(seed), seed, kit: kitQueue(), kitSpec: kitSpec(id), keepOut: [],
     near: new Batch(32), far: new Batch(64), glow: new Batch(32), mist: new Batch(64),
     group: new THREE.Group(), updates: [], disposables: [], buildings: [], grounds: [],
   };
@@ -146,7 +147,18 @@ const boxRec = b => ({ x0: b.min.x, x1: b.max.x, y0: b.min.y, y1: b.max.y, z0: b
 /** A walkable / standable top surface (the road, the ground beyond it, a quay deck): the test grounds buildings on these. */
 const surface = (C, x0, x1, z0, z1, y, kind) => { C.grounds.push({ x0, x1, z0, z1, y, kind }); };
 
+/**
+ * A house facing the road (R6): a House Kit house in the street's culture (street-kits.js), its door to the road, about
+ * the size asked (3 m cells; two storeys when taller than 3.1 m). `o.kind` a House Kit landmark (mill, chapel, inn…).
+ * `o.code` keeps the old code-built house (drowned / mirrored houses that need their own geometry).
+ */
 function house(C, x, z, o) {
+  if (!o.code) {
+    const cells = [Math.max(1, Math.min(5, Math.round(o.w / 3))), Math.max(1, Math.min(3, Math.round((o.d || 3.6) / 3)))];
+    C.kit.houses.push({ at: [x, z], facing: Math.PI, cells, storeys: o.h > 3.1 ? 2 : 1, seed: Math.floor(C.rand() * 1e6), ...(o.kind ? { kind: o.kind } : {}), ...(o.style ? { style: o.style } : {}), ...(o.wheelSide ? { wheelSide: o.wheelSide } : {}) });
+    C.keepOut.push([x - cells[0] * 1.5 - 1.5, x + cells[0] * 1.5 + 1.5, z - cells[1] * 1.5 - 4, z + cells[1] * 1.5 + 1.5]);
+    return;
+  }
   const { near, glow, rand } = C;
   const w = o.w, d = o.d || 3.6, h = o.h, front = z + d / 2;
   const wall = box(near, x, -SINK, z, w, h + SINK, d, o.wall, { jitter: 0.06, rand });
@@ -167,26 +179,25 @@ function house(C, x, z, o) {
     if (o.flowers) { box(near, px, 0.9, front + 0.2, 0.8, 0.18, 0.25, '#6a4228'); for (let i = 0; i < 4; i++) ball(near, px - 0.3 + i * 0.2, 1.12, front + 0.22, 0.09, ['#e85a6a', '#f2d04a', '#f08ab0', '#ffffff'][i % 4]); }
   }
 }
-function roundTree(C, b, x, z, s, trunk, leaves) {
-  const r = C.rand;
-  cyl(b, x, 0, z, 0.18 * s, 2.2 * s, trunk, 6);
-  for (let i = 0; i < 4; i++) ball(b, x + (r() - 0.5) * 1.3 * s, (2.4 + r() * 1.0) * s, z + (r() - 0.5) * 0.9 * s, (0.9 + r() * 0.4) * s, leaves[i % leaves.length], 1, 0.85, 1, { jitter: 0.08, rand: r });
+/** A broadleaf tree (R6): a Tree Kit tree of the street's kind at its real size (lessons rule 74: 18–27 m). */
+function roundTree(C, b, x, z, s) {
+  C.kit.trees.push({ id: pickTree(C, 'broad'), x, z, h: Math.min(28, (b === C.far ? 19 : 16) * Math.max(1, s) * (0.9 + C.rand() * 0.25)), rot: C.rand() * 6.28 });
 }
-function pine(C, b, x, z, s, trunk, leaf) {
-  cyl(b, x, 0, z, 0.15 * s, 1 * s, trunk, 6);
-  for (let i = 0; i < 3; i++) cone(b, x, (0.7 + i * 0.9) * s, z, (1.3 - i * 0.3) * s, 1.6 * s, leaf, 7, { jitter: 0.05, rand: C.rand });
+/** A conifer (R6): a Tree Kit conifer of the street's kind, 20–30 m. */
+function pine(C, b, x, z, s) {
+  C.kit.trees.push({ id: pickTree(C, 'conifer'), x, z, h: Math.min(30, 20 * Math.max(1, s) * (0.9 + C.rand() * 0.3)), rot: C.rand() * 6.28 });
 }
-function fence(C, b, x0, x1, z, c, h = 0.9) {
-  for (let x = x0; x <= x1; x += 0.5) box(b, x, 0, z, 0.1, h + (Math.round(x * 2) % 2) * 0.05, 0.06, c);
-  box(b, (x0 + x1) / 2, h * 0.3, z - 0.04, x1 - x0, 0.08, 0.04, c); box(b, (x0 + x1) / 2, h * 0.72, z - 0.04, x1 - x0, 0.08, 0.04, c);
-}
-function rock(C, b, x, y, z, s, c) { b.add(prim('dodeca'), { x, y: y + s * 0.4, z, sx: s * (1 + C.rand() * 0.5), sy: s * (0.6 + C.rand() * 0.4), sz: s, ry: C.rand() * 6 }, c, { jitter: 0.1, rand: C.rand }); }
+/** A fence along the road (R6): a House Kit fence of the street's kind. */
+function fence(C, b, x0, x1, z) { C.kit.fences.push({ a: [x0, z], b: [x1, z], kind: C.kitSpec.fence || 'picket' }); }
+/** A rock (R6): a Biome Kit rock of the street's kind (painted stone, measured), about 2·s across. */
+function rock(C, b, x, y, z, s) { C.kit.props.push({ kind: C.kitSpec.rock || 'boulder', x, y, z, size: Math.max(0.4, s * 2) }); }
 /** A low rolling hill: kept under the horizon line so the wyrm's spine always shows above the far land. */
 function hill(C, b, x, z, w, h, c) { const d = 15 - z, sy = Math.min(h, (3.8 + d * 0.004) / 0.7); b.add(prim('sphere', 10, 6), { x, y: -sy * 0.3, z, sx: w, sy, sz: w * 0.4 }, c, { jitter: 0.05, rand: C.rand }); }
+/** A street lamp (R6): the House Kit lantern post, its lamp glowing (a halo at the lamp). */
 function lampPost(C, x, z, light = '#ffc060', post = '#2a2420', h = 2.6) {
-  cyl(C.near, x, 0, z, 0.07, h, post, 6); box(C.near, x + 0.22, h - 0.06, z, 0.5, 0.06, 0.06, post);
-  box(C.near, x + 0.42, h - 0.55, z, 0.26, 0.4, 0.26, post); box(C.glow, x + 0.42, h - 0.5, z, 0.2, 0.3, 0.28, light); cone(C.near, x + 0.42, h - 0.18, z, 0.22, 0.2, post, 4);
-  C.halos.push([x + 0.42, h - 0.35, z, light, 1.6]);
+  C.kit.hkProps.push({ kind: 'lantern', at: [x, z], facing: Math.PI });
+  C.halos.push([x, 2.3, z + 0.3, light, 1.6]);
+  void post; void h;
 }
 /** Curbs, verges and the ground under everything. */
 function streetBase(C, o) {
@@ -205,7 +216,7 @@ function streetBase(C, o) {
     C.disposables.push(tex);
     for (const [a, b] of spans) {
       const t = tex.clone(); t.repeat.set((b - a) / 6, (z1 - z0) / 6); t.needsUpdate = true; C.disposables.push(t);
-      const g = new THREE.Mesh(new THREE.PlaneGeometry(b - a, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ map: t, gradientMap: mat('batch').gradientMap }));
+      const g = new THREE.Mesh(new THREE.PlaneGeometry(b - a, z1 - z0).rotateX(-Math.PI / 2), scenery({ map: t, gradientMap: mat('batch').gradientMap }));
       g.position.set((a + b) / 2, y, (z0 + z1) / 2); g.receiveShadow = true; C.group.add(g); C.disposables.push(g.geometry, g.material);
       surface(C, a, b, z0, z1, y, 'ground');
     }
@@ -255,12 +266,12 @@ function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1
   const gm = mat('batch').gradientMap;
   // near (chapters 5–6) the body shows its scales; far away it is a clean silhouette faded toward the sky
   const near = d < 70, scales = near ? roadTex('scales', 5) : null;
-  const bodyMat = new THREE.MeshToonMaterial({ map: scales, color: new THREE.Color(mixHex(color, fog, fade)).multiplyScalar(near ? 2.4 : 1), gradientMap: gm, fog: false });
+  const bodyMat = scenery({ map: scales, color: new THREE.Color(mixHex(color, fog, fade)).multiplyScalar(near ? 2.4 : 1), gradientMap: gm, fog: false });
   if (scales) C.disposables.push(scales);
   const body = new THREE.Mesh(geo, bodyMat); body.frustumCulled = false;
   // plates
   const step = Math.max(3, d * 0.055), n = Math.ceil((to - from) / step);
-  const plates = new THREE.InstancedMesh(prim('cone', 4), new THREE.MeshToonMaterial({ color: new THREE.Color(mixHex(plate, fog, fade)), gradientMap: gm, fog: false }), n);
+  const plates = new THREE.InstancedMesh(prim('cone', 4), scenery({ color: new THREE.Color(mixHex(plate, fog, fade)), gradientMap: gm, fog: false }), n);
   plates.frustumCulled = false;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   const pk = i => [1, 0.62, 0.74][i % 3] * plateK;
@@ -282,20 +293,93 @@ function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1
 /** Soft glows (lantern halos, windows) as additive sprites. */
 function addHalos(C) {
   if (!C.halos.length) return;
-  const m = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55, fog: true });
-  for (const [x, y, z, c, s] of C.halos) { const sp = new THREE.Sprite(m.clone()); sp.material.color.set(c); sp.position.set(x, y, z); sp.scale.setScalar(s); C.group.add(sp); C.disposables.push(sp.material); }
-  C.disposables.push(m);
+  // R6.5: every halo in ONE instanced draw (was a sprite + a material each): camera-facing quads, additive, fogged
+  const n = C.halos.length, geo = new THREE.PlaneGeometry(1, 1);
+  const m = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: glowTex() } }]), fog: true,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec2 vUv; varying vec3 vCol;
+      #include <fog_pars_vertex>
+      void main() { vUv = uv; vCol = instanceColor;
+        vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        float s = length(instanceMatrix[0].xyz); mvPosition.xy += position.xy * s;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec3 vCol;
+      #include <fog_pars_fragment>
+      void main() { vec4 t = texture2D(map, vUv); gl_FragColor = vec4(vCol * t.rgb, t.a * 0.55);
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  const inst = new THREE.InstancedMesh(geo, m, n), M = new THREE.Matrix4(), col = new THREE.Color();
+  C.halos.forEach(([x, y, z, c, s], i) => { M.makeScale(s, s, s).setPosition(x, y, z); inst.setMatrixAt(i, M); inst.setColorAt(i, col.set(c)); });
+  inst.frustumCulled = false; inst.name = 'halos'; inst.matrixAutoUpdate = false;
+  C.group.add(inst); C.disposables.push(geo, m);
 }
-function clouds(C, color, n = 10, yMin = 22, yMax = 55) {
-  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), fog: false, transparent: true, opacity: 0.55, depthWrite: false });
-  C.disposables.push(m);
-  for (let i = 0; i < n; i++) {
-    const x = C.x0 - 80 + C.rand() * (C.x1 - C.x0 + 160), y = yMin + C.rand() * (yMax - yMin), z = -230 - C.rand() * 60;
-    const g = new THREE.Group();
-    for (let k = 0; k < 4; k++) { const s = new THREE.Mesh(prim('sphere', 10, 6), m); s.scale.set(14 + C.rand() * 12, 4 + C.rand() * 3, 4); s.position.set((k - 1.5) * 12 + C.rand() * 6, C.rand() * 3, 0); g.add(s); }
-    g.position.set(x, y, z); C.group.add(g);
-    const sp = 0.4 + C.rand() * 0.6; C.updates.push(dt => { g.position.x += dt * sp; });
-  }
+/** R6.3: the painted sky card carries the clouds now (kit.js skyTex); the old code puffs are gone. */
+function clouds() { }
+
+let flameT = null;
+/** A painted flame (a tall tongue: white-hot core, soft edges), white — tinted per fire in the shader. */
+function flameTex() {
+  if (flameT) return flameT;
+  flameT = canvasTex(64, 128, (g, W, H) => {
+    const tongue = (cx, w, top, a) => {
+      g.beginPath(); g.moveTo(cx, top);
+      g.bezierCurveTo(cx + w * 0.25, H * 0.35, cx + w * 0.62, H * 0.62, cx + w * 0.45, H * 0.86);
+      g.bezierCurveTo(cx + w * 0.3, H * 0.99, cx - w * 0.3, H * 0.99, cx - w * 0.45, H * 0.86);
+      g.bezierCurveTo(cx - w * 0.62, H * 0.62, cx - w * 0.25, H * 0.35, cx, top); g.closePath();
+      const gr = g.createLinearGradient(0, top, 0, H);
+      gr.addColorStop(0, `rgba(255,255,255,0)`); gr.addColorStop(0.35, `rgba(255,255,255,${a * 0.6})`); gr.addColorStop(1, `rgba(255,255,255,${a})`);
+      g.fillStyle = gr; g.fill();
+    };
+    g.filter = 'blur(3px)';
+    tongue(W * 0.5, W * 0.95, H * 0.04, 0.55); tongue(W * 0.38, W * 0.5, H * 0.22, 0.5); tongue(W * 0.62, W * 0.5, H * 0.28, 0.5); tongue(W * 0.5, W * 0.45, H * 0.42, 1);
+  }, { srgb: false });
+  return flameT;
+}
+/**
+ * Fires (R6): painted flame cards facing the camera, all in ONE instanced draw, flickering on the GPU (no per-frame
+ * work on the CPU — the old cones re-sent every matrix each frame). list: [x, y, z, size]; colors = [outer, core].
+ */
+function flames(C, list, colors = ['#ff7a20', '#ffe080'], halo = true) {
+  if (!list.length) return;
+  const n = list.length * 2, geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const T = { value: 0 };
+  const m = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: flameTex() }, uOuter: { value: new THREE.Color(colors[0]) }, uCore: { value: new THREE.Color(colors[1]) } }]), fog: true,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uTime; varying vec2 vUv; varying float vCore;
+      #include <fog_pars_vertex>
+      void main() { vUv = uv; float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 0.9; vCore = instanceColor.r;
+        float f = 0.82 + sin(uTime * 11.0 + ph) * 0.13 + sin(uTime * 23.0 + ph * 2.0) * 0.08, w = 1.0 + sin(uTime * 17.0 + ph * 3.1) * 0.1;
+        vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        float s = length(instanceMatrix[0].xyz);
+        float sway = sin(uTime * 7.0 + ph + position.y * 3.0) * 0.08 * position.y;
+        mvPosition.xy += vec2((position.x * w * 0.62 + sway) * s, position.y * s * f * 1.25);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 uOuter, uCore; varying vec2 vUv; varying float vCore;
+      #include <fog_pars_fragment>
+      void main() { float a = texture2D(map, vUv).a; vec3 c = mix(uOuter, uCore, vCore * smoothstep(0.25, 1.0, a));
+        gl_FragColor = vec4(c * a * (0.75 + vCore * 0.4), a);
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  m.uniforms.uTime = T;
+  const inst = new THREE.InstancedMesh(geo, m, n), M = new THREE.Matrix4(), col = new THREE.Color();
+  list.forEach(([x, y, z, sz], i) => {
+    M.makeScale(sz, sz, sz).setPosition(x, y - 0.05 * sz, z); inst.setMatrixAt(i * 2, M); inst.setColorAt(i * 2, col.setRGB(0, 0, 0));          // the outer flame
+    M.makeScale(sz * 0.55, sz * 0.55, sz * 0.55).setPosition(x, y - 0.04 * sz, z + 0.05); inst.setMatrixAt(i * 2 + 1, M); inst.setColorAt(i * 2 + 1, col.setRGB(1, 1, 1));   // the hot core
+  });
+  inst.frustumCulled = false; inst.matrixAutoUpdate = false; inst.name = 'flames';
+  C.group.add(inst); C.disposables.push(geo, m);
+  if (halo) for (const [x, y, z, sz] of list) C.halos.push([x, y + 0.6 * sz, z + 0.2, colors[0], 2.4 * sz]);
+  C.updates.push((dt, t) => { T.value = t; });
 }
 
 // ------------------------------------------------------------------------------------------------ 1 · Millbrook (village at dawn)
@@ -346,9 +430,9 @@ function village(C) {
   scatter(C, 20, L - 20, 22, x => lampPost(C, x, -3.5, '#ffc060'));
 
   // the mill + the river that crosses the road at the end (the mill bridge)
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(bw - 1.4, 200).rotateX(-Math.PI / 2), mat('water', { vertexColors: false, color: new THREE.Color('#5a7a9a') }));
-  water.position.set(bx, -0.5, -60); C.group.add(water); C.disposables.push(water.geometry);
-  const water2 = water.clone(); water2.position.z = 0; water2.scale.z = 0.3; water2.position.z = 30; C.group.add(water2);
+  // the river (Water Kit): flowing from the hills down under the bridge toward the camera; its bed is the dark channel
+  C.kit.water.push({ kind: 'river', level: -0.5, width: bw - 1.2, path: [[bx, -160], [bx, -40], [bx, 0], [bx, 45]], biome: 'riparian',
+    bedAt: (x, z) => (Math.abs(x - bx) < bw / 2 - 0.4 && (z < -ROAD_HALF - 0.5 || z > ROAD_HALF + 0.5) ? -1.8 : null) });
   for (const s of [-1, 1]) {
     box(near, bx + s * (bw / 2), -1.2, -20, 0.9, 1.25, 40, '#7a7264');                           // river banks (stone)
     box(near, bx + s * (bw / 2), -1.2, 20, 0.9, 1.25, 30, '#7a7264');
@@ -357,15 +441,9 @@ function village(C) {
   box(near, bx, -1.8, -40, bw - 1.2, 1.1, 75, '#2a3a48'); box(near, bx, -1.8, 22, bw - 1.2, 1.1, 36, '#2a3a48');   // river bed, under the water
   // parapets of the bridge (front one low so it never hides a fighter's feet)
   for (let k = 0; k < 9; k++) { box(near, bx - bw / 2 + 0.5 + k * (bw - 1) / 8, 0, -ROAD_HALF - 0.45, (bw - 1) / 8 - 0.06, 0.95, 0.5, '#a8a090', { jitter: 0.06, rand }); box(near, bx - bw / 2 + 0.5 + k * (bw - 1) / 8, 0, ROAD_HALF + 0.42, (bw - 1) / 8 - 0.06, 0.45, 0.45, '#a8a090', { jitter: 0.06, rand }); }
-  // mill house upstream with a turning wheel
-  const mx = bx - 9, mz = -9;
-  house(C, mx, mz, { w: 6, d: 4.5, h: 3.4, wall: '#c8b89a', roof: '#6a4a3a', roofH: 2.2, timber: '#4a3424', chimney: '#6a5a4a', lit: '#ffc068' });
-  const wheel = new THREE.Group(); wheel.position.set(mx + 3.6, 1.6, mz + 0.4);
-  const wm = mat('batch'); const wb = new Batch(64);
-  wb.add(prim('torus', 0.08, 18), { s: 1.75, ry: Math.PI / 2 }, '#5a3a22'); wb.add(prim('torus', 0.08, 18), { s: 1.75, ry: Math.PI / 2, x: 0.35 }, '#5a3a22');
-  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; wb.add(prim('box'), { y: Math.sin(a) * 0.9, z: Math.cos(a) * 0.9, x: 0.18, sx: 0.06, sy: 1.75, sz: 0.1, rx: -a }, '#6a4a2a'); wb.add(prim('box'), { y: Math.sin(a) * 1.75, z: Math.cos(a) * 1.75, x: 0.18, sx: 0.5, sy: 0.5, sz: 0.08, rx: -a }, '#7a5a3a'); }
-  const wheelMesh = wb.build(wm); wheel.add(wheelMesh); wheel.rotation.y = Math.PI / 2; C.group.add(wheel);
-  C.updates.push(dt => { wheelMesh.rotation.x -= dt * 0.8; });
+  // the House Kit mill upstream, its wheel on the river side
+  const mx = bx - 10.5, mz = -9;
+  house(C, mx, mz, { w: 6, d: 4.5, h: 3.4, kind: 'mill', wheelSide: 'left' });   // (the kit's 'left' wheel faces +x: the river)
 
   // beyond the gardens: crop fields, hedges, trees, hills
   for (let k = 0; k < 14; k++) {
@@ -378,7 +456,6 @@ function village(C) {
   scatter(C, C.x0, C.x1, 14, x => roundTree(C, far, x, -18 - rand() * 30, 1.2 + rand() * 0.6, '#4a3020', ['#4a7a3a', '#5a8a3a']));
   scatter(C, C.x0 - 60, C.x1 + 60, 26, x => hill(C, far, x, -80 - rand() * 50, 30 + rand() * 25, 9 + rand() * 9, rand() < 0.5 ? '#6a8a62' : '#7a9a6a'));
   // foreground: verge flowers, posts, a few low stones (all under 0.6 m)
-  scatter(C, C.x0, C.x1, 3, x => { const z = 3.4 + rand() * 1.6; if (rand() < 0.5) ball(near, x, 0.15, z, 0.18, ['#e8e05a', '#ffffff', '#e86a8a'][Math.floor(rand() * 3)], 1, 0.6, 1); else box(near, x, 0, z, 0.08, 0.45, 0.08, '#e8e0d0'); });
   scatter(C, C.x0, C.x1, 7, x => rock(C, near, x, 0, 4.6 + rand() * 2, 0.35, '#8a8a7a'));
   C.ridge = { z: -170, elev: 2.6, color: '#6a7488', plate: '#7a8498', fade: 0.4, moving: 0 };
   C.env = {
@@ -395,26 +472,23 @@ function forest(C) {
   const bark = ['#3a2e24', '#4a3a2a', '#32281e'];
   // giant trunks behind the path, their tops above the screen; roots flare onto the ground
   scatter(C, C.x0, C.x1, 7.5, x => {
-    const z = -6 - rand() * 9, r = 0.8 + rand() * 0.9, c = bark[Math.floor(rand() * 3)];
-    cyl(near, x, 0, z, r, 34, c, 9, { jitter: 0.08, rand });
-    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + rand(); near.add(prim('sphere', 6, 4), { x: x + Math.cos(a) * r * 1.05, y: 0.05, z: z + Math.sin(a) * r * 1.05, sx: r * 0.75, sy: 0.35, sz: r * 0.3, ry: -a }, c); }
-    ball(near, x + r * 0.6, 2 + rand() * 4, z + r * 0.7, r * 0.35, '#4a6a2a', 1, 1.4, 0.4);    // moss
+    const z = -7 - rand() * 9, r = 1.2; void bark;
+    C.kit.trees.push({ id: rand() < 0.6 ? 'ancient_oak' : 'redwood', x, z, h: 34 + rand() * 14, rot: rand() * 6.28, keep: true });   // the giants (rule 74: 35–50 m)
     if (rand() < 0.4) { box(glow, x + (rand() - 0.5) * r, 0.3, z + r + 0.05, 0.12, 0.18, 0.12, '#9af0c0'); ball(glow, x + (rand() - 0.5) * r, 0.5, z + r + 0.1, 0.16, '#7ae8d0', 1, 0.5, 1); C.halos.push([x, 0.6, z + r + 0.3, '#7ae8d0', 1.2]); }
   });
   // canopy blobs high up (they darken the top of the screen)
-  scatter(C, C.x0, C.x1, 5, x => ball(near, x, 9 + rand() * 4, -6 - rand() * 12, 3.5 + rand() * 2, rand() < 0.5 ? '#2a4a2a' : '#22402a', 1.4, 0.7, 1, { jitter: 0.1, rand }));
   // undergrowth: ferns, bushes, briars along the back curb
   scatter(C, C.x0, C.x1, 1.6, x => {
     const z = -3.5 - rand() * 2;
-    if (rand() < 0.45) { for (let k = 0; k < 5; k++) cone(near, x + (rand() - 0.5) * 0.6, 0, z, 0.08, 0.9 + rand() * 0.4, '#4a7a3a', 3, { rz: (k - 2) * 0.35 }); }
-    else if (rand() < 0.6) ball(near, x, 0.4, z - 0.4, 0.7 + rand() * 0.3, rand() < 0.5 ? '#3a5a2a' : '#2e4a24', 1.2, 0.8, 1, { jitter: 0.1, rand });
+    if (rand() < 0.45) C.kit.trees.push({ id: 'fern_clump', x, z, h: 1.1 + rand() * 0.5, rot: rand() * 6.28, keep: true });
+    else if (rand() < 0.6) C.kit.trees.push({ id: rand() < 0.5 ? 'shrub' : 'holly', x, z: z - 0.4, h: 1.6 + rand() * 0.8, rot: rand() * 6.28, keep: true });
     else briar(C, near, x, z);
   });
   // foreground briars and ferns (low)
-  scatter(C, C.x0, C.x1, 3.5, x => { const z = 3.5 + rand() * 1.5; if (rand() < 0.5) briar(C, near, x, z, 0.55); else for (let k = 0; k < 4; k++) cone(near, x + (rand() - 0.5) * 0.5, 0, z, 0.07, 0.55, '#3e6a32', 3, { rz: (k - 1.5) * 0.4 }); });
-  scatter(C, C.x0, C.x1, 18, x => { box(near, x, 0, 3.6 + rand(), 2.2, 0.4, 0.45, '#4a3a2a', { ry: rand() - 0.5 }); });   // fallen logs
+  scatter(C, C.x0, C.x1, 3.5, x => { const z = 3.9 + rand() * 1.5; if (rand() < 0.5) briar(C, near, x, z, 0.4); else C.kit.trees.push({ id: 'fern_clump', x, z, h: 0.6, rot: rand() * 6.28, keep: true }); });
+  scatter(C, C.x0, C.x1, 18, x => C.kit.trees.push({ id: 'oak', state: 'log', x, z: 5.6 + rand() * 0.8, h: 7, rot: Math.PI / 2 + (rand() - 0.5) * 0.5, keep: true }));   // fallen logs (Tree Kit)
   // further trunks into the mist
-  scatter(C, C.x0 - 40, C.x1 + 40, 4, x => cyl(far, x, 0, -20 - rand() * 50, 0.9 + rand() * 1.2, 40, '#2a3424', 7));
+  scatter(C, C.x0 - 40, C.x1 + 40, 9, x => C.kit.trees.push({ id: rand() < 0.5 ? 'redwood' : 'ancient_oak', x, z: -40 - rand() * 40, h: 36 + rand() * 12, rot: rand() * 6.28 }));
   // mist layers
   for (const [z, op] of [[-9, 0.12], [-16, 0.18], [-28, 0.26]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 80, 5), new THREE.MeshBasicMaterial({ map: mistTex().clone(), color: '#9ac090', transparent: true, opacity: op, depthWrite: false, fog: true }));
@@ -434,11 +508,8 @@ function forest(C) {
     fog: ['#4e7050', 16, 160], hemi: ['#a0c8b0', '#3a4228', 1.25], sun: ['#d8f0a8', 2.0], sunDir: [-0.4, 0.8, 0.6], lamp: ['#8af0c0', 3], exposure: 1.35,
   };
 }
-function briar(C, b, x, z, s = 1) {
-  for (let k = 0; k < 6; k++) { const a = C.rand() * Math.PI; cyl(b, x + (C.rand() - 0.5) * 0.8 * s, 0, z + (C.rand() - 0.5) * 0.4, 0.035, 1.2 * s, '#5a2a22', 4, { rz: Math.cos(a) * 0.9, rx: (C.rand() - 0.5) * 0.4 }); }
-  for (let k = 0; k < 8; k++) cone(b, x + (C.rand() - 0.5) * 0.9 * s, 0.2 + C.rand() * 0.6 * s, z + 0.1, 0.03, 0.14, '#8a4a3a', 3, { rz: C.rand() * 6 });
-  if (C.rand() < 0.4) ball(b, x, 0.6 * s, z + 0.12, 0.06, '#c83a5a');
-}
+/** Briars (R6): the Biome Kit thorn bramble. */
+function briar(C, b, x, z, s = 1) { C.kit.props.push({ kind: 'thorn_bramble', x, z, size: 1.3 * s }); }
 let mistT = null;
 function mistTex() {
   if (mistT) return mistT;
@@ -466,10 +537,8 @@ function docks(C) {
   box(near, (C.x0 + C.x1) / 2, -0.3, ROAD_HALF + 0.2, C.x1 - C.x0, 0.36, 0.42, '#4a3424');
   for (let x = C.x0; x < C.x1; x += 2.2) cyl(near, x, -2.5, ROAD_HALF + 0.25, 0.2, 2.3, '#3a2a1e', 7);
   for (let x = C.x0 + 3; x < C.x1; x += 7.5) { cyl(near, x, 0.06, ROAD_HALF + 0.22, 0.17, 0.45, '#2a2a2e', 8); cyl(near, x, 0.5, ROAD_HALF + 0.22, 0.22, 0.08, '#2a2a2e', 8); }
-  const wt = waterTex();
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 600, 500).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ map: wt, color: '#ffffff', gradientMap: mat('batch').gradientMap }));
-  water.position.set((C.x0 + C.x1) / 2, -0.7, -150); C.group.add(water); C.disposables.push(water.geometry, water.material, wt);
-  C.updates.push((dt, t) => { wt.offset.set(t * 0.01, t * 0.004); });
+  // the harbour (Water Kit sea): in front of the quay and behind it, out to the far shore
+  C.kit.water.push({ kind: 'sea', level: -0.7, bounds: [C.x0 - 300, -400, C.x1 + 300, 60], dir: Math.PI / 2, biome: 'beach' });
   // cargo along the back of the quay
   scatter(C, C.x0, C.x1, 3.2, x => {
     const z = -3.5 - rand() * 0.6, k = rand();
@@ -483,14 +552,8 @@ function docks(C) {
   let x = C.x0, i = 0;
   while (x < C.x1) {
     if (i % 2 === 0) {
-      const w = 12 + rand() * 6, h = 3.4 + rand() * 0.8;
-      const wall = box(near, x + w / 2, -SINK, -7.6, w, h + SINK, 4, ['#6a5a4a', '#5a5048', '#7a6a58'][i % 3], { jitter: 0.04, rand });
-      // a low-pitched slate roof the full length of the warehouse, overhanging 0.2 m at the ends and 0.3 m at the eaves
-      building(C, 'warehouse', wall, roof(near, x + w / 2, h, -7.6, w + 0.4, 1.1, 4.6, '#4a4e5a'));
-      box(near, x + w / 2, h - 0.25, -5.5, w + 0.5, 0.25, 0.2, '#3a2e24');
-      for (let k = 0; k < Math.floor(w / 1.1); k++) box(near, x + 0.55 + k * 1.1, 0, -5.58, 0.06, h, 0.06, '#4a3e34');
-      box(near, x + w * 0.35, 0, -5.56, 2.4, 2.6, 0.06, '#2a221c'); box(glow, x + w * 0.35, 0.05, -5.54, 2.0, 2.3, 0.04, '#5a3a20');
-      for (const wx of [0.12, 0.65, 0.85]) { box(near, x + w * wx, 1.52, -5.57, 1.06, 0.76, 0.05, '#2a2018'); box(glow, x + w * wx, 1.6, -5.53, 0.9, 0.6, 0.04, '#ff9a40'); box(near, x + w * wx, 1.6, -5.5, 0.06, 0.6, 0.04, '#2a2018'); C.halos.push([x + w * wx, 1.9, -5.2, '#ffa050', 1.4]); }
+      const w = 12 + rand() * 6;
+      house(C, x + w / 2, -7.6, { w: Math.min(w, 12), d: 3.5, h: 3, style: 'fisher' });
       x += w + 2;
     } else {
       const w = 16 + rand() * 10;
@@ -512,9 +575,9 @@ function docks(C) {
   cyl(glow, lx, 13.3, -90, 1.6, 2, '#ffe8a0', 8); C.halos.push([lx, 14.2, -88, '#ffe0a0', 10]);
   scatter(C, C.x0 - 100, C.x1 + 100, 30, x => hill(C, far, x, -120 - rand() * 30, 40 + rand() * 20, 10 + rand() * 8, '#3a3050'));
   // gulls wheeling over the water
-  const gullM = new THREE.MeshToonMaterial({ color: '#f4f0ea', gradientMap: mat('batch').gradientMap, side: THREE.DoubleSide });
+  const gullM = scenery({ color: '#f4f0ea', gradientMap: mat('batch').gradientMap, side: THREE.DoubleSide });
   C.disposables.push(gullM);
-  for (let g = 0; g < (C.low ? 5 : 12); g++) {
+  for (let g = 0; g < 0; g++) {   // R6: the gulls are the Fauna Kit's (street-kits.js)
     const gull = new THREE.Group();
     const wingG = new THREE.PlaneGeometry(0.5, 0.14); wingG.translate(0.25, 0, 0);
     const wl = new THREE.Mesh(wingG, gullM), wr = new THREE.Mesh(wingG, gullM); wr.rotation.y = Math.PI;
@@ -689,7 +752,7 @@ function spine(C) {
   C.group.add(cb.build(cloudM));
   scatter(C, C.x0 - 100, C.x1 + 100, 25, x => cone(far, x, -10, -90 - rand() * 60, 10 + rand() * 8, 22 + rand() * 14, '#6a7088', 5));
   // the dorsal plates of the waking wyrm right behind the road: they rise and settle like breathing
-  const n = Math.ceil((C.x1 - C.x0) / 5.5), plates = new THREE.InstancedMesh(prim('cone', 4), new THREE.MeshToonMaterial({ color: '#6a7478', gradientMap: mat('batch').gradientMap }), n);
+  const n = Math.ceil((C.x1 - C.x0) / 5.5), plates = new THREE.InstancedMesh(prim('cone', 4), scenery({ color: '#6a7478', gradientMap: mat('batch').gradientMap }), n);
   plates.castShadow = !C.low; plates.receiveShadow = true; C.group.add(plates); C.disposables.push(plates.material);
   const base = Array.from({ length: n }, (_, i) => ({ x: C.x0 + i * 5.5 + (rand() - 0.5), h: 3.5 + (i % 3 === 0 ? 3 : rand() * 1.6), z: -6.5 - rand() * 1.5 }));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
@@ -729,18 +792,13 @@ function crown(C) {
   // rocky crown ridges along the back, spiked
   scatter(C, C.x0, C.x1, 2.2, x => { rock(C, near, x, 0, -3.7 - rand(), 0.5 + rand() * 0.6, '#7a6454'); if (rand() < 0.5) cone(near, x + 0.4, 0, -4.2, 0.25, 1.2 + rand(), '#9a8470', 4); });
   // braziers of lantern fire
-  const flames = [];
+  const braziers = [];
   scatter(C, C.x0 + 4, C.x1, 9, x => {
     const z = -4.1;
-    cyl(near, x, 0, z, 0.16, 1.1, '#3a3028', 6); cyl(near, x, 1.1, z, 0.45, 0.3, '#5a4a38', 8); flames.push([x, 1.35, z]);
+    cyl(near, x, 0, z, 0.16, 1.1, '#3a3028', 6); cyl(near, x, 1.1, z, 0.45, 0.3, '#5a4a38', 8); braziers.push([x, 1.35, z]);
     C.halos.push([x, 1.8, z + 0.3, '#d8ff6a', 2.6]);
   });
-  const fm = new THREE.MeshBasicMaterial({ color: '#d8ff6a' }), fm2 = new THREE.MeshBasicMaterial({ color: '#fff0a0' });
-  C.disposables.push(fm, fm2);
-  const fl = new THREE.InstancedMesh(prim('cone', 6), fm, flames.length), fl2 = new THREE.InstancedMesh(prim('cone', 6), fm2, flames.length);
-  C.group.add(fl, fl2);
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
-  C.updates.push((dt, t) => { flames.forEach(([x, y, z], i) => { const f = 0.8 + Math.sin(t * 11 + i) * 0.15 + Math.sin(t * 23 + i * 2) * 0.1; P.set(x, y + 0.4 * f, z); S.set(0.32, 0.8 * f, 0.32); M.compose(P, Q, S); fl.setMatrixAt(i, M); P.set(x, y + 0.25 * f, z + 0.05); S.set(0.16, 0.45 * f, 0.16); M.compose(P, Q, S); fl2.setMatrixAt(i, M); }); fl.instanceMatrix.needsUpdate = fl2.instanceMatrix.needsUpdate = true; });
+  flames(C, braziers.map(([x, y, z]) => [x, y, z, 1.0]), ['#b8f040', '#fff4a0'], false);
   // the last chain: a great ring post near the end with links rising into the sky
   const cx = L - 8;
   box(near, cx, 0, -5.5, 2, 1.2, 2, '#4a4038'); near.add(prim('torus', 0.2, 16), { x: cx, y: 1.7, z: -5.5, s: 0.9 }, '#3a3a40');
@@ -756,16 +814,22 @@ function crown(C) {
 }
 
 /** Everything the Acts II/III streets are built from (themes-acts.js). */
-export const K = { box, cyl, cone, ball, roof, house, roundTree, pine, fence, rock, hill, lampPost, streetBase, scatter, clouds, briar, mistTex, waterTex, boat, building, surface, roadTex, groundTex, SINK, ROAD_HALF, village, forest, docks, abbey, spine, crown };
+export const K = { flames, box, cyl, cone, ball, roof, house, roundTree, pine, fence, rock, hill, lampPost, streetBase, scatter, clouds, briar, mistTex, waterTex, boat, building, surface, roadTex, groundTex, SINK, ROAD_HALF, village, forest, docks, abbey, spine, crown };
 const THEMES = { village, forest, docks, abbey, spine, crown, ...ACT_THEMES };
 /** Every street id this file can build (tests walk them all). */
 export const THEME_IDS = Object.keys(THEMES);
 
 /** Build a chapter's street. Async: gives the thread back between layers. */
 export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'high', chapter = null } = {}) {
-  const C = ctxFor({ length, quality, seed: 1000 + chIndex * 77 });
+  const C = ctxFor({ length, quality, seed: 1000 + chIndex * 77, id: THEMES[id] ? id : 'village' });
   C.halos = [];
+  const [{ loadGrain }] = await Promise.all([import('./kit.js'), loadKits()]);
+  await loadGrain();
   (THEMES[id] || village)(C);
+  await breathe();
+  // R6: the kit pieces the theme queued + its bands, verge, water and wildlife (kitstreet.js)
+  let kit = null;
+  try { kit = await buildKitStreet(C, THEMES[id] ? id : 'village'); C.group.add(kit.frozen, kit.live); } catch (e) { console.error('[wyrmroad] kit street', id, e); }
   await breathe();
   const shadows = !C.low;
   C.group.add(C.near.build(mat('batch'), { shadows, receive: true, name: 'near' }));
@@ -780,10 +844,12 @@ export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'hig
   return {
     group: C.group, env: C.env, length, id,
     /** What the geometry test measures (tests/render-geometry.mjs): drawn building boxes and the surfaces they stand on. */
-    buildings: C.buildings, grounds: C.grounds, gap: C.gap || null,
+    buildings: C.buildings, grounds: C.grounds, gap: C.gap || null, kitBoxes: kit?.boxes || [],
     marks: C.marks || {},
-    update(dt, t, camX, quake) { for (const f of C.updates) f(dt, t, camX, quake); },
+    kit: kit?.stats || null,
+    update(dt, t, camX, quake, camera) { for (const f of C.updates) f(dt, t, camX, quake); kit?.update(dt, t, camera); },
     dispose() {
+      kit?.dispose();
       C.group.traverse(o => { if (o.isMesh && o.geometry && !o.geometry.parameters) o.geometry.dispose(); });
       for (const d of C.disposables) d.dispose?.();
       C.env.sky.dispose();

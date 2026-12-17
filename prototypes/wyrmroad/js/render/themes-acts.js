@@ -8,7 +8,7 @@
 //   hold road  kingsway · marsh (Rookhaven) · kiln · siege · village_night · lanternvoid · highlands · abbey_wraith ·
 //              crown_burning
 import * as THREE from 'three';
-import { Batch, prim, mat, texMat, skyTex, glowTex, mixHex } from './kit.js';
+import { Batch, prim, mat, texMat, skyTex, glowTex, mixHex, scenery } from './kit.js';
 import { K } from './themes.js';
 
 const RH = 2.9;   // road half-width (themes.js ROAD_HALF)
@@ -17,18 +17,14 @@ const RH = 2.9;   // road half-width (themes.js ROAD_HALF)
 /** A textured ground plane (recorded as a surface the geometry test stands buildings on). */
 function groundPlane(C, x0, x1, z0, z1, color, kind = 'rock', y = -0.02) {
   const tex = K.groundTex(kind, color); tex.repeat.set((x1 - x0) / 6, (z1 - z0) / 6); tex.needsUpdate = true;
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ map: tex, gradientMap: mat('batch').gradientMap }));
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), scenery({ map: tex, gradientMap: mat('batch').gradientMap }));
   g.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); g.receiveShadow = true; C.group.add(g); C.disposables.push(g.geometry, g.material, tex);
   K.surface(C, x0, x1, z0, z1, y, 'ground');
 }
-/** A flat water sheet (night lake, marsh, harbour) with a moving texture; `see` makes it see-through for reflections. */
-function waterSheet(C, y, colors, { see = 0, z0 = -400, z1 = 100 } = {}) {
-  const t = waterTexOf(colors);
-  const m = new THREE.MeshToonMaterial({ map: t, gradientMap: mat('batch').gradientMap, transparent: see > 0, opacity: see > 0 ? 1 - see : 1, depthWrite: !see });
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 600, z1 - z0).rotateX(-Math.PI / 2), m);
-  w.position.set((C.x0 + C.x1) / 2, y, (z0 + z1) / 2); C.group.add(w); C.disposables.push(w.geometry, m, t);
-  C.updates.push((dt, tt) => { t.offset.set(tt * 0.008, tt * 0.003); });
-  return w;
+/** Still water over the whole street (night lake, marsh): a Water Kit body (R6) at height y, its look from the biome. */
+function waterSheet(C, y, colors, { z0 = -400, z1 = 100, biome = 'riparian' } = {}) {
+  void colors;
+  C.kit.water.push({ kind: 'sea', styleKind: 'lake', level: y, bounds: [C.x0 - 300, z0, C.x1 + 300, z1], dir: Math.PI / 2, biome });
 }
 function waterTexOf([a, b, glint]) {
   return K.roadTex ? (() => {
@@ -38,26 +34,8 @@ function waterTexOf([a, b, glint]) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(120, 100); return t;
   })() : null;
 }
-/** Flickering fires (two nested cone layers, instanced): list of [x, y, z, size]. `colors` = [outer, core]. */
-function fires(C, list, colors = ['#ff7a20', '#ffe080'], halo = true) {
-  if (!list.length) return;
-  // additive, see-through layers: a fire reads as light, not as a solid yellow cone
-  const [m1, m2] = colors.map((c, i) => new THREE.MeshBasicMaterial({ color: c, fog: true, transparent: true, opacity: i ? 0.95 : 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
-  C.disposables.push(m1, m2);
-  const a = new THREE.InstancedMesh(prim('cone', 6), m1, list.length), b = new THREE.InstancedMesh(prim('cone', 6), m2, list.length);
-  a.frustumCulled = b.frustumCulled = false; C.group.add(a, b);
-  if (halo) for (const [x, y, z, s] of list) C.halos.push([x, y + 0.6 * s, z + 0.2, colors[0], 2.4 * s]);
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
-  C.updates.push((dt, t) => {
-    list.forEach(([x, y, z, s], i) => {
-      const f = 0.8 + Math.sin(t * 11 + i * 1.7) * 0.15 + Math.sin(t * 23 + i) * 0.1;
-      const w = 1 + Math.sin(t * 17 + i * 3.1) * 0.12;
-      P.set(x, y + 0.45 * s * f, z); S.set(0.42 * s * w, 0.95 * s * f, 0.42 * s / w); M.compose(P, Q, S); a.setMatrixAt(i, M);
-      P.set(x, y + 0.28 * s * f, z + 0.04); S.set(0.22 * s, 0.55 * s * f, 0.22 * s); M.compose(P, Q, S); b.setMatrixAt(i, M);
-    });
-    a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true;
-  });
-}
+/** Flickering fires: painted flame cards (themes.js flames, R6): list of [x, y, z, size]. `colors` = [outer, core]. */
+function fires(C, list, colors = ['#ff7a20', '#ffe080'], halo = true) { K.flames(C, list, colors, halo); }
 /** Rising particles: smoke (dark, normal blending, big) or embers / wisps / spores (additive, small). */
 function particles(C, { n, color, size, area, rise = 1.2, life = 4, additive = false, opacity = 0.6, sway = 0.6, sources = null }) {
   n = C.low ? Math.ceil(n * 0.5) : n;
@@ -241,7 +219,7 @@ function lake(C) {
   }
   const mm = mirror.build(mat('batch', { transparent: true, opacity: 0.32, depthWrite: false }), { name: 'mirror' });
   mm.scale.y = -1; mm.position.y = -1.2; C.group.add(mm);                                // reflected about the water (y = −0.6)
-  waterSheet(C, -0.6, ['#141c34', '#24304e', '#c8d8ff'], { see: 0.35 });
+  waterSheet(C, -0.6, null, { biome: 'riparian' });
   // the moon and its path on the water
   const moon = pulseGlow(C, C.L * 0.5, 34, -160, '#e8f0ff', 26, { rate: 0 }); void moon;
   const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 24), new THREE.MeshBasicMaterial({ color: '#f4f6ff', fog: false })); disc.position.set(C.L * 0.5, 34, -161); C.group.add(disc); C.disposables.push(disc.geometry, disc.material);
@@ -262,9 +240,9 @@ function kingsway(C) {
   const { near, far, rand } = C;
   K.streetBase(C, { road: 'flag', curb: '#9a9078', backGround: '#8a7a40', frontGround: '#8a7a3e', ground: 'grass' });
   const leaves = [['#c8582a', '#d8782a', '#e0a040'], ['#b04020', '#d06030', '#c8902a'], ['#d8a040', '#e0b84a', '#c88a2a']];
-  K.scatter(C, C.x0, C.x1, 7, x => K.roundTree(C, near, x, -5.4 - rand() * 2.5, 1.1 + rand() * 0.4, '#4a3020', leaves[Math.floor(rand() * 3)]));
+  K.scatter(C, C.x0, C.x1, 15, x => K.roundTree(C, near, x, -8.5 - rand() * 3, 1.1 + rand() * 0.4, '#4a3020', leaves[Math.floor(rand() * 3)]));
   // banners: tall poles every few metres, the realm's blue with a silver bar, the tails moving in the wind
-  const bm = new THREE.MeshToonMaterial({ color: '#2f4a8a', gradientMap: mat('batch').gradientMap, side: THREE.DoubleSide }); C.disposables.push(bm);
+  const bm = scenery({ color: '#2f4a8a', gradientMap: mat('batch').gradientMap, side: THREE.DoubleSide }); C.disposables.push(bm);
   const flags = [];
   K.scatter(C, C.x0 + 4, C.x1, 9, x => {
     K.cyl(near, x, 0, -3.6, 0.07, 5.2, '#3a3028', 6); K.ball(near, x, 5.25, -3.6, 0.12, '#d8c890');
@@ -295,7 +273,7 @@ function marsh(C) {
   K.surface(C, C.x0 - 300, C.x1 + 300, -400, 100, -1.6, 'marsh bed');
   for (const zz of [RH + 0.2, -RH - 0.2]) K.box(near, (C.x0 + C.x1) / 2, -0.3, zz, C.x1 - C.x0, 0.32, 0.36, '#3a3022');
   for (let x = C.x0; x < C.x1; x += 2.2) { K.cyl(near, x, -1.6, RH + 0.25, 0.15, 1.5, '#2e2618', 6); K.cyl(near, x, -1.6, -RH - 0.25, 0.15, 1.5, '#2e2618', 6); }
-  waterSheet(C, -0.45, ['#1e2a1a', '#2e3a22', '#8aa070']);
+  waterSheet(C, -0.45, null, { biome: 'swamp_wetland' });
   // stilt houses on decks, rope bridges between the decks
   const decks = [];
   let x = C.x0 + 4;
@@ -403,15 +381,15 @@ function sky(C) {
   // her back curves away on both sides: rows of moss-grown stone plates stepping down into the dust
   for (const side of [1, -1]) for (let row = 0; row < 6; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.3, z: side * (RH + 0.35 + row * 0.75), sx: 0.62, sy: 0.18, sz: 0.55, rx: side * (0.35 + row * 0.18) }, ['#6e6a5c', '#5e6450', '#56584a', '#4a4c40', '#403f36', '#36352e'][row], { jitter: 0.08, rand });
   // the ridge of stone shards behind the road, swaying as she surges
-  const n = Math.ceil((C.x1 - C.x0) / 4.5), plates = new THREE.InstancedMesh(prim('cone', 4), new THREE.MeshToonMaterial({ color: '#7a7466', gradientMap: mat('batch').gradientMap }), n);
+  const n = Math.ceil((C.x1 - C.x0) / 4.5), plates = new THREE.InstancedMesh(prim('cone', 4), scenery({ color: '#7a7466', gradientMap: mat('batch').gradientMap }), n);
   plates.castShadow = !C.low; C.group.add(plates); C.disposables.push(plates.material);
   const base = Array.from({ length: n }, (_, i) => ({ x: C.x0 + i * 4.5, h: 3.5 + (i % 3 === 0 ? 2.2 : rand()) }));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   // the mountainside she tears through: a rock face streaming past behind her (and stones breaking off it)
-  const wallM = new THREE.MeshToonMaterial({ color: '#4a4640', gradientMap: mat('batch').gradientMap }); C.disposables.push(wallM);
+  const wallM = scenery({ color: '#4a4640', gradientMap: mat('batch').gradientMap }); C.disposables.push(wallM);
   const NW = C.low ? 26 : 48, wall = new THREE.InstancedMesh(prim('dodeca'), wallM, NW); C.group.add(wall);
   const wb = Array.from({ length: NW }, () => ({ x: rand() * 140 - 70, y: -2 + rand() * 16, z: -16 - rand() * 10, s: 5 + rand() * 7, r: rand() * 6 }));
-  const roofM = new THREE.MeshToonMaterial({ color: '#36332e', gradientMap: mat('batch').gradientMap }); C.disposables.push(roofM);
+  const roofM = scenery({ color: '#36332e', gradientMap: mat('batch').gradientMap }); C.disposables.push(roofM);
   const NR = C.low ? 14 : 26, roof = new THREE.InstancedMesh(prim('dodeca'), roofM, NR); C.group.add(roof);
   const rb = Array.from({ length: NR }, () => ({ x: rand() * 140 - 70, y: 17 + rand() * 6, z: -12 + rand() * 18, s: 6 + rand() * 6, r: rand() * 6 }));
   C.updates.push((dt, t, camX, quake) => {
@@ -482,7 +460,7 @@ function ashfall(C) {
   const tower = K.cyl(near, mx, -K.SINK, mz, 2.2, 8 + K.SINK, '#6a5e50', 10);
   K.building(C, 'mill', tower, K.cone(near, mx, 8, mz, 2.7, 3, '#2a1e18', 10));
   const sails = new THREE.Group(); sails.position.set(mx, 6.8, mz + 2.4); C.group.add(sails);
-  const sm = new THREE.MeshToonMaterial({ color: '#3a2a20', gradientMap: mat('batch').gradientMap }); C.disposables.push(sm);
+  const sm = scenery({ color: '#3a2a20', gradientMap: mat('batch').gradientMap }); C.disposables.push(sm);
   for (let k = 0; k < 4; k++) { const a = new THREE.Mesh(prim('box'), sm); a.scale.set(0.3, 6, 0.08); a.position.set(Math.sin(k * Math.PI / 2) * 3, Math.cos(k * Math.PI / 2) * 3, 0); a.rotation.z = -k * Math.PI / 2; sails.add(a); }
   C.updates.push(dt => { sails.rotation.z -= dt * 0.35; });
   fl.push([mx, 8.5, mz, 2.4], [mx + 1, 4, mz + 1.8, 1.4]); smokeAt.push([mx, 10, mz]);
@@ -542,7 +520,7 @@ function belltower(C) {
   K.streetBase(C, { road: 'flag', curb: null });
   K.surface(C, C.x0 - 10, C.x1 + 10, -8.4, -RH, 0, 'tower top');
   K.box(near, (C.x0 + C.x1) / 2, -40, -3.2, C.x1 - C.x0 + 20, 39.95, 10.6, '#4a4e58');          // the tower itself, going down
-  const deck = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 20, 5.5).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: '#5a5e68', gradientMap: mat('batch').gradientMap }));
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 20, 5.5).rotateX(-Math.PI / 2), scenery({ color: '#5a5e68', gradientMap: mat('batch').gradientMap }));
   deck.position.set((C.x0 + C.x1) / 2, -0.01, -5.65); C.group.add(deck); C.disposables.push(deck.geometry, deck.material);
   // battlements: low in front (never hiding feet), merlons behind
   for (let x = C.x0; x < C.x1; x += 0.9) K.box(near, x, 0, RH + 0.3, 0.86, 0.5, 0.45, '#5a5e68', { jitter: 0.06, rand });
@@ -641,7 +619,7 @@ function lanternvoid(C) {
   for (const [x, , z, s] of tongues) if (rand() < 0.5) pulseGlow(C, x, s * 0.5, z, '#3aff6a', s * 2.2, { rate: 0.3 + rand() * 0.3 });
   // drifting chains and glass shards
   const drift = new THREE.Group(); C.group.add(drift);
-  const chainM = new THREE.MeshToonMaterial({ color: '#2a3a30', gradientMap: mat('batch').gradientMap }), shardM = new THREE.MeshBasicMaterial({ color: '#7aff9a', transparent: true, opacity: 0.75, fog: true });
+  const chainM = scenery({ color: '#2a3a30', gradientMap: mat('batch').gradientMap }), shardM = new THREE.MeshBasicMaterial({ color: '#7aff9a', transparent: true, opacity: 0.75, fog: true });
   C.disposables.push(chainM, shardM);
   const items = [];
   for (let k = 0; k < (C.low ? 18 : 40); k++) {

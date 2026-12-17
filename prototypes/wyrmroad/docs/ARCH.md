@@ -93,6 +93,45 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
 // view.js builds Ossmara's stone body (surging behind the street while her fire comes up through the road) with a sky chapter. View state read: foes' hidden, part, homeZ, state rise/calm.
 ```
 
+### Streets on the kits (R6, 2026-12-16)
+
+- **The pieces:** a theme (`themes.js` / `themes-acts.js`) queues kit pieces in `C.kit` while it runs and
+  `js/render/kitstreet.js buildKitStreet(C, themeId)` builds them after it: `house()` → a House Kit house facing the
+  road in the street's culture (`o.kind` a landmark: the Millbrook mill is the kit mill, wheel in the river), `fence()`
+  / `lampPost()` → House Kit fences / lantern posts, `roundTree()` / `pine()` → Tree Kit trees at their real size
+  (18–30 m, rule 74; Thornwood's giants 34–48 m), `rock()` / `briar()` → Biome Kit rocks / thorn brambles,
+  `waterSheet()` and the Millbrook river / Saltmere harbour → Water Kit bodies. Per street (`js/render/street-kits.js`,
+  plain data): the House Kit culture, the tree and rock kinds, back-strip **bands** (Biome Kit `planBiome` in squares
+  along the street, kept off the road, the code buildings, the kit houses and the river gap), a **verge** of low plants
+  and stones in front (≤ 0.6 m, never a tree: `VERGE_KINDS`), **fauna** (Fauna Kit flocks / critters, one group per
+  ~70 m), the ONE Tree Kit wind (`wind`: calm / breezy / windy / storm) and House Kit **night** windows.
+  What is special to one place stays code-built (the empty bell frame, the quay, the cloister, the wyrm's spine,
+  horns, ribs, teeth, the siege engines), on the painted material below.
+- **The look (D5):** `kit.js mat()` / `scenery()` / `texMat()` are `MeshStandardMaterial` (no toon ramp) wearing the
+  Biome Kit's painted limestone as a world-space grain (`loadGrain()`, triplanar, normalised by the picture's mean:
+  colour kept, brush texture added — rule 77); one shader program for every code piece. The sky is a painted card
+  (`skyTex`: the theme's gradient + cloud banks, brush streaks, sun / moon glow, stars at night, horizon haze); the
+  old code cloud puffs are gone. Fires (`themes.js flames`, used by `fires()` and Crownhollow's braziers) are painted
+  flame cards flickering on the GPU; halos are one instanced draw.
+- **Speed (R6.5):** the kit street's static part is frozen (matrices once, `matrixWorldAutoUpdate = false`); every
+  kit draws instanced / merged; Low keeps the street's five commonest kinds of tree, one look each, no band shrubs.
+  `view.js skipHidden(root)` — the per-frame matrix pass skips a pool's hidden members (fx, props, Spell Kit: ~970
+  objects). `actors.js settle()` — an actor's nodes rebuild only when they really move (> 3 mm) and a standing body
+  between two steps of its clip is skipped whole. `kit.js spriteBatch()` — damage-number glyphs and sparks are two
+  instanced draws (a live fight had ~130 fx draw calls). A full squad fight on Low steps the waiting ring every 4th
+  frame. The theme result carries `kit` (stats) and `kitBoxes` (House Kit colliders) — `tests/render-geometry.mjs`
+  checks no kit piece stands on the road, in the river gap or inside a code building.
+- **Portrait framing (R6.6):** a portrait canvas (aspect < 0.7) shows 7.5 m of road from 31° above, the frame's
+  bottom meeting the ground at z = 7 (the verge, where the touch band sits), so the road sits in the middle and the
+  houses and trees behind it fill the top (R0: the street was the bottom fifth, the rest sky and grass).
+- **Shots:** `node prototypes/wyrmroad/tests/r6-shots.mjs [--device desktop|phone|small|all] [--only …]` (every
+  street mid-fight) and `tests/contact-sheet.mjs <folder> --match <prefix>`.
+- **R6 public copy adds:** `housekit/js` + `data` + `textures` and `assets/kenney/fantasy-town/` +
+  `assets/kenney/survival/` (the House Kit finds them at `../assets/kenney/`), `waterkit/js` + `data` (and
+  `biomekit/data/rivers.json`), `faunakit/js` + `data`, `treekit/js` + `data`, and what those import: `highdef-3d/js/kit/` (+ its bark / leaf pictures), `proctown/js/propkit-three.js`,
+  `vehiclekit/js`, `shared/crowd.js`; `biomekit/textures/stone_limestone.webp` (+ `index.json`). No `tools/` folder is loaded. The room server
+  imports nothing new (render only).
+
 ## Bodies (R2 2026-12-16: Tabard, fal and the kit-built giants — nothing else)
 
 - No models setting: `createView({ canvas, data, quality, T })`, `createPreview(canvas, { data, quality })`,

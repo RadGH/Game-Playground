@@ -10,6 +10,8 @@
 // R4: exactly --foes foes (the chapter's own are cleared, demo exact=1) unless --loose (R2's way: the extras on top of
 // the chapter's first fight); --kinds a,b,c the foes' kinds (R4: a squad's mix); --live lets the fight run (bots, the
 // beat, hits, damage numbers) instead of holding it still; --profile adds the top functions by self time over the measured frames (CDP profiler).
+// R6: --ch <chapter> (default thornwood) measures another street; the result also counts the scene's visible objects and how
+// many recompute their matrix every frame (objects, autoObjects).
 // --legacy-hd: for measuring the code from before R2 (stable, 8400): asks for its high-detail models (models=hd) and
 // gives the crowd its old-style look. Takes the machine-wide heavy lock through the Playwright hook (browser-guard.cjs).
 import { chromium } from 'playwright';
@@ -19,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const BASE = flag('--base', 'http://localhost:8401'), Q = flag('--q', 'low'), FOES = +flag('--foes', 16), CROWD = +flag('--crowd', 12);
 const CPU = +flag('--cpu', 4), SECS = +flag('--secs', 8), LABEL = flag('--label', null), OLD = args.includes('--legacy-hd');
-const DIR = flag('--dir', 'r3-r2'), EXACT = !args.includes('--loose'), PROFILE = args.includes('--profile'), KINDS = flag('--kinds', null), LIVE = args.includes('--live');
+const CH = flag('--ch', 'thornwood'), DIR = flag('--dir', 'r3-r2'), EXACT = !args.includes('--loose'), PROFILE = args.includes('--profile'), KINDS = flag('--kinds', null), LIVE = args.includes('--live');
 
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
@@ -27,7 +29,7 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-const url = `${BASE}/prototypes/wyrmroad/tests/render-demo.html?ch=thornwood&n=4&skip=8&foes=${FOES}&q=${Q}${LIVE ? '&tough=1' : '&pause=1'}${EXACT ? '&exact=1' : ''}${KINDS ? '&kinds=' + KINDS : ''}${OLD ? '&models=hd' : ''}`;
+const url = `${BASE}/prototypes/wyrmroad/tests/render-demo.html?ch=${CH}&n=4&skip=8&foes=${FOES}&q=${Q}${LIVE ? '&tough=1' : '&pause=1'}${EXACT ? '&exact=1' : ''}${KINDS ? '&kinds=' + KINDS : ''}${OLD ? '&models=hd' : ''}`;
 const t0 = Date.now();
 await page.goto(url);
 await page.waitForFunction(() => window.demo?.ready, null, { timeout: 240000 });
@@ -57,8 +59,9 @@ const res = await page.evaluate(secs => new Promise(done => {
     const s = [...times].sort((a, b) => a - b), q = p => s[Math.min(s.length - 1, Math.floor(p * s.length))];
     const st = window.demo.view.stats(), A = [...window.demo.view.actors.actors.values()];
     const kinds = {}; for (const a of A) kinds[a.body?.kind || 'none'] = (kinds[a.body?.kind || 'none'] || 0) + 1;
-    done({ frames: times.length, median: q(0.5), p90: q(0.9), worst: s.at(-1), calls: st.calls, triangles: st.triangles, textures: st.textures, geometries: st.geometries, programs: st.programs,
-      sync: st.timing.actors, render: st.timing.render, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, bodies: kinds });
+    let objects = 0, autoObjects = 0; window.demo.view.scene.traverseVisible(o => { objects++; if (o.matrixAutoUpdate) autoObjects++; });
+    done({ objects, autoObjects, frames: times.length, median: q(0.5), p90: q(0.9), worst: s.at(-1), calls: st.calls, triangles: st.triangles, textures: st.textures, geometries: st.geometries, programs: st.programs,
+      sync: st.timing.actors, world: st.timing.world, render: st.timing.render, cpuMs: window.demo.stamp?.cpuMs ?? null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, bodies: kinds });
   }
   requestAnimationFrame(f);
 }), SECS);

@@ -25,6 +25,7 @@ import { recolourBody } from '../../../../model-library/js/recolour.js';
 import { buildGiant, flameAura } from './giants.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSwing } from './hang.js';
+import { paintedGlow } from './glow.js';
 
 // ------------------------------------------------------------------------------------------------ worn at the hip (R3)
 // An Arcanist's focus (a tome, a lantern, an orb) or a Warden's censer is worn at the hip: the staff / the shield keeps
@@ -130,13 +131,18 @@ function mergeParts(c, bodyId) {
   return m;
 }
 
-/** Make every material fade-able without a shader rebuild (alphaHash, as the old bodies) and remember its base look. */
-function prepMats(obj) {
+/**
+ * Make every material fade-able without a shader rebuild (alphaHash, as the old bodies), remember its base look, and
+ * (R6.7) make its emissive light the painting instead of covering it with one flat colour (js/render/glow.js) — the
+ * hit flash, tells, burn and ice tints of actors.js then never turn a body into a flat tan / white cut-out.
+ */
+export function prepMats(obj) {
   const mats = new Set();
   obj.traverse(o => {
     if (!o.isMesh || !o.material || o.userData.outline) return;
     for (const m of [].concat(o.material)) {
       m.alphaHash = true;
+      paintedGlow(m);
       m.userData.baseColor = m.color?.clone();
       if (m.emissive) { m.userData.baseEmissive = m.emissive.clone(); m.userData.baseEI = m.emissiveIntensity ?? 1; }
       mats.add(m);
@@ -218,12 +224,53 @@ const LIB_CLIPS = {
 };
 const LIB_LEN = { attack: 1.0, cast: 1.2, hit: 0.6, death: 1.4 };
 const LIB_LOOP = { idle: 'idle', ready: 'ready', walk: 'walk', run: 'run', block: 'ready', jump: 'idle', cheer: 'ready', guard: 'ready' };
-async function buildLibrary(spec, { hull = null } = {}) {
+// R6.8 (lessons rule 77: no untextured models): the troops hold painted props, not Grimring's code-built weapons — the
+// fal weapon ids (avatar-3d/fal/data/catalog.json, each one a painted Tabard held prop, models/props/held_<id>.glb; the
+// same models the fal foes hold). A prop file is long along its own +Y (Blender +Z), the grip (the middle of the fist) at
+// its origin; turned onto +Z it follows Grimring's convention for the Meshy hands (grimring/js/render/weapons.js HOLD:
+// the grip 7 cm down the hand bone, the weapon along the bone's +Z), so the same grip numbers hold it — in the RightHand
+// / LeftHand bone, with the clone's scale undone so a sword is a sword's size. `LIB_GRIP` = which of Grimring's holds
+// a prop uses (clubs hang forward from the fist, staves stand up beside the caster), else the plain hand hold.
+const LIB_GRIP = { 'spiked-club': 'club', 'bone-club': 'club', mace: 'club', 'glass-pipe': 'rodstaff', staff: 'rodstaff', 'root-staff': 'rodstaff', 'hag-staff': 'rodstaff' };
+let GRIM = null;
+async function armLibrary(c, weapon, H, height) {
+  const sides = Object.entries(weapon || {}).filter(([, id]) => id && H?.weapons.has(id));
+  if (!sides.length) return;
+  GRIM ??= import('../../../grimring/js/render/weapons.js');
+  const { HOLD } = await GRIM;
+  const sizeK = Math.max(0.7, Math.min(1.6, height / 1.75));        // as library-mobs.js sizes Grimring's weapons
+  for (const [side, id] of sides) {
+    const hand = side === 'left' ? c.bones.hand_l : c.bones.hand_r; if (!hand) continue;
+    const it = H.weapons.get(id);
+    const g = await falGlb(it.file);
+    const inner = g.scene.clone(true); inner.rotation.x = Math.PI / 2;       // the file's +Y (its length) onto +Z
+    inner.traverse(m => {
+      if (!m.isMesh) return;
+      const src = m.material, map = src.map || src.emissiveMap || null;
+      if (map) map.colorSpace = THREE.SRGBColorSpace;
+      m.material = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : src.color, side: THREE.DoubleSide });   // its own copy: the body's flash and fade
+      m.material.name = 'held:' + id; m.castShadow = true; m.frustumCulled = false;
+    });
+    c.group.updateMatrixWorld(true);
+    const hold = HOLD[LIB_GRIP[id]] || HOLD[side] || HOLD.right;
+    const s = hand.getWorldScale(new THREE.Vector3()).x;
+    const holder = new THREE.Group(); holder.name = 'held:' + side;
+    holder.scale.setScalar(sizeK / s);
+    holder.position.set(hold.pos[0] / s, hold.pos[1] / s * sizeK, hold.pos[2] / s);
+    holder.rotation.set(...hold.rot);
+    holder.add(inner); hand.add(holder);
+  }
+}
+
+async function buildLibrary(kit, spec, { hull = null } = {}) {
   LIBMOD ??= import('../../../oathwild/js/client/render/library-mobs.js');
-  const c = await (await LIBMOD).createLibraryBody({ model: spec.model, height: spec.height, clips: LIB_CLIPS[spec.model] || null, weapon: spec.weapon || {} });
+  // empty hands from the loader (no Grimring code weapons), then the painted props (armLibrary)
+  const c = await (await LIBMOD).createLibraryBody({ model: spec.model, height: spec.height, clips: LIB_CLIPS[spec.model] || null, weapon: {} });
   let skin = null;
   c.group.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.frustumCulled = false; if (o.isSkinnedMesh && !skin) skin = o; } });
   if (spec.recolour) recolourBody(c.group, spec.recolour);
+  // (armed after the recolour: the props keep their own painting)
+  try { await armLibrary(c, spec.weapon, kit?.H, spec.height); } catch (e) { console.warn('[wyrmroad] troop weapon', JSON.stringify(spec.weapon), e?.message || e); }
   const obj = new THREE.Group(); obj.name = 'hd:lib-' + spec.model; obj.add(c.group);
   const mats = prepMats(obj);
   if (hull && skin) { const om = hull(skin); if (om) mats.push(om); }
@@ -371,5 +418,5 @@ export async function buildHd(spec, opts = {}) {
   if (spec.type === 'bat') return buildBat(spec, opts);
   const kit = await loadHdKit();
   if (!kit) throw new Error('the character models are not available');
-  return spec.type === 'tabard' ? buildTabard(kit, spec, opts) : spec.type === 'library' ? buildLibrary(spec, opts) : buildFal(kit, spec, opts);
+  return spec.type === 'tabard' ? buildTabard(kit, spec, opts) : spec.type === 'library' ? buildLibrary(kit, spec, opts) : buildFal(kit, spec, opts);
 }

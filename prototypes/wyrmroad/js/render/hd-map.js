@@ -8,7 +8,7 @@
 //       { key, type: 'tabard', body, items, look, banner?, bannerOn?, display?, dual? }   heroes (e.cls + e.gear + e.preset), story people
 //     | { key, type: 'fal', body, weapon, offhand, tint, tintK, glow, recolour?, aura?, ghost? }   enemies, bosses, a fal speaker
 //     | { key, type: 'giant', giant: 'serpent' | 'undermaw' | 'roothand', mood? }           the giants behind the street
-//     | { key, type: 'library', model, height, weapon, recolour? }                         R4 fodder: Model Library troops
+//     | { key, type: 'library', model, height, weapon, recolour? }                         R4 fodder: Model Library troops (weapon: fal ids, R6.8)
 //     | { key, type: 'bat', look, span, height, colors? }                                   R5: the Fauna Kit's bat (Wingspawn, Gloomwing)
 // R5.2: an entry may list `variants` (each a partial entry over the base): a foe picks one by its id, so a squad of the same
 // kind is not one body repeated (render only — the sim never sees it; online both ends pick the same by id).
@@ -177,11 +177,17 @@ function falSpec(H, entry) {
   return s;
 }
 
-/** A Model Library troop (R4 fodder): the Meshy model, its height, the Grimring weapons in its empty hands, a recolour. */
+/**
+ * A Model Library troop (R4 fodder): the Meshy model, its height, a recolour, and (R6.8) the painted props in its hands —
+ * fal weapon ids ({ right, left }; each a painted Tabard held prop, js/render/hd.js armLibrary). An id that is not a fal
+ * weapon is dropped (empty hand): no code-built, untextured weapon is ever drawn (lessons rule 77).
+ */
 export const LIBRARY_MODELS = ['goblin_warrior', 'goblin_shaman', 'goblin_guard', 'skeleton_warrior', 'skeleton_archer', 'zombie', 'orc_warrior', 'ogre', 'bandit', 'bandit_archer', 'cultist', 'lizardfolk'];
-function librarySpec(entry, def) {
+function librarySpec(H, entry, def) {
   if (!LIBRARY_MODELS.includes(entry.library)) return null;
-  const s = { type: 'library', model: entry.library, height: entry.height || def.height || 1.7, weapon: entry.weapon || {} };
+  const weapon = {};
+  for (const side of ['right', 'left']) { const id = entry.weapon?.[side]; if (id && H.weapons.has(id)) weapon[side] = id; }
+  const s = { type: 'library', model: entry.library, height: entry.height || def.height || 1.7, weapon };
   if (entry.recolour) s.recolour = entry.recolour;
   return s;
 }
@@ -226,7 +232,7 @@ export function hdSpecFor(H, data, e) {
     entry = variantOf(entry, e);
     if (entry.giant) spec = { type: 'giant', giant: entry.giant, ...(entry.mood ? { mood: entry.mood } : {}) };
     else if (entry.tabard) spec = def.look ? { type: 'tabard', ...tabardFromLook(H, def.look) } : null;
-    else if (entry.library) spec = librarySpec(entry, def);
+    else if (entry.library) spec = librarySpec(H, entry, def);
     else if (entry.kit === 'bat') spec = { type: 'bat', look: entry.look ?? 0, span: entry.span || def.height * 2.2, height: def.height || 1, ...(def.look?.colors ? { colors: def.look.colors } : {}) };
     else if (entry.body) spec = falSpec(H, entry);
   }

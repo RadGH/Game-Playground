@@ -1,4 +1,4 @@
-// Wyrmroad render kit: the one toon material family, a batch builder that merges hundreds of low-poly pieces into a few
+// Wyrmroad render kit: the painted scenery material family (R6: no more toon), a batch builder that merges hundreds of low-poly pieces into a few
 // meshes (one draw call per ~32 m chunk of road), small canvas textures (sky, road surfaces, soft blobs, angle masks)
 // and the glyph atlas the damage numbers are drawn from. Everything here is made once and shared — no material is
 // created or disposed per hit (lessons rule 29).
@@ -12,8 +12,54 @@ export function rng(seed = 1) {
 }
 
 // ------------------------------------------------------------------------------------------------ materials
+const matCache = new Map();
+// R6 (D5, lead 2026-12-16): the streets drop the toon look for the kits' painted, normally lit look. Every code-built
+// piece (the batches, road and ground planes, the spine) is a MeshStandardMaterial wearing a painted grain: the Biome
+// Kit's painted limestone picture, read in world space from three sides (triplanar) and normalised by its mean, so a
+// piece keeps its own colour and gains painted brush texture (lessons rule 77: no untextured models). One shader
+// program for all of them (customProgramCacheKey).
+const GRAIN = { tex: { value: null }, mean: { value: 0.6 }, scale: { value: 0.25 }, amt: { value: 0.0 } };
+let grainLoading = null;
+/** Load the painted grain (once, before the first street). Until it arrives the pieces are plain colour. */
+export function loadGrain() {
+  if (grainLoading) return grainLoading;
+  const base = new URL('../../../../biomekit/textures/', import.meta.url);
+  grainLoading = (async () => {
+    try {
+      const idx = await fetch(new URL('index.json', base)).then(r => r.json());
+      const t = await new THREE.TextureLoader().loadAsync(new URL('stone_limestone.webp', base).href);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
+      GRAIN.tex.value = t; GRAIN.mean.value = idx.stone_limestone?.mean || 0.6; GRAIN.scale.value = 1 / (idx.stone_limestone?.metres || 4); GRAIN.amt.value = 0.55;
+    } catch (e) { console.warn('[wyrmroad] painted grain not loaded', e?.message); }
+  })();
+  return grainLoading;
+}
+function grained(m) {
+  if (!GRAIN.tex.value) { const d = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); d.needsUpdate = true; GRAIN.tex.value = d; }
+  m.onBeforeCompile = sh => {
+    sh.uniforms.tWyGrain = GRAIN.tex; sh.uniforms.uWyMean = GRAIN.mean; sh.uniforms.uWyScale = GRAIN.scale; sh.uniforms.uWyAmt = GRAIN.amt;
+    sh.vertexShader = 'varying vec3 vWyW; varying vec3 vWyN;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      { mat4 wyM = modelMatrix;
+        #ifdef USE_INSTANCING
+          wyM = modelMatrix * instanceMatrix;
+        #endif
+        vWyW = (wyM * vec4(transformed, 1.0)).xyz; vWyN = normalize(mat3(wyM) * objectNormal); }`);
+    sh.fragmentShader = 'varying vec3 vWyW; varying vec3 vWyN; uniform sampler2D tWyGrain; uniform float uWyMean, uWyScale, uWyAmt;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 bw = pow(abs(normalize(vWyN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z + 1e-4);
+        vec3 q = vWyW * uWyScale;
+        float gl = dot(texture2D(tWyGrain, q.zy).rgb, vec3(0.299, 0.587, 0.114)) * bw.x + dot(texture2D(tWyGrain, q.xz).rgb, vec3(0.299, 0.587, 0.114)) * bw.y + dot(texture2D(tWyGrain, q.xy).rgb, vec3(0.299, 0.587, 0.114)) * bw.z;
+        diffuseColor.rgb *= mix(1.0, clamp(gl / uWyMean, 0.45, 1.6), uWyAmt); }`);
+  };
+  m.customProgramCacheKey = () => 'wy-grain';
+  return m;
+}
+/** A painted scenery material (D5): MeshStandardMaterial + the painted grain. Takes MeshToonMaterial's options (its gradientMap is ignored). */
+export function scenery(o = {}) {
+  const { gradientMap, ...rest } = o; void gradientMap;
+  return grained(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...rest }));
+}
+/** The old toon ramp (kept for the effects that still use a toon body). */
 let gradient = null;
-/** Three-step light ramp shared by every toon material (soft, storybook banding). */
 export function toonRamp() {
   if (gradient) return gradient;
   const px = new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 235, 235, 235, 255, 255, 255, 255, 255]);
@@ -21,24 +67,23 @@ export function toonRamp() {
   gradient.minFilter = gradient.magFilter = THREE.NearestFilter; gradient.generateMipmaps = false; gradient.needsUpdate = true;
   return gradient;
 }
-const matCache = new Map();
-/** The toon family. `kind`: 'batch' (vertex colours, flat), 'smooth' (vertex colours, smooth), 'glow' (unlit vertex colours). */
+/** The scenery family. `kind`: 'batch' (vertex colours, faceted), 'smooth' (vertex colours, smooth), 'glow' (unlit vertex colours), 'water', 'mist'. */
 export function mat(kind = 'batch', o = {}) {
   const key = kind + JSON.stringify(o);
   if (matCache.has(key)) return matCache.get(key);
   let m;
   if (kind === 'glow') m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, toneMapped: false, ...o });   // lit glass keeps its colour
-  else if (kind === 'water') m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp(), transparent: true, opacity: 0.86, depthWrite: false, ...o });
+  else if (kind === 'water') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.86, depthWrite: false, ...o });
   else if (kind === 'mist') m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.32, depthWrite: false, fog: true, ...o });
-  else m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp(), ...o });
+  else m = scenery({ vertexColors: true, ...o });
   matCache.set(key, m);
   return m;
 }
-/** A toon material with a texture (road surfaces). Cached by texture. */
+/** A painted material with a texture (road surfaces). Cached by texture. */
 const texMats = new WeakMap();
 export function texMat(map) {
   if (texMats.has(map)) return texMats.get(map);
-  const m = new THREE.MeshToonMaterial({ map, gradientMap: toonRamp() });
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 });
   texMats.set(map, m);
   return m;
 }
@@ -140,13 +185,53 @@ export function canvasTex(w, h, draw, { repeat = null, srgb = true, nearest = fa
   t.anisotropy = 4;
   return t;
 }
-/** Vertical sky gradient (stops: [[0..1, '#hex'], ...], top first). */
+/**
+ * The sky card behind a street (R6.3): the theme's gradient (stops: [[0..1, '#hex'], ...], top first) painted over with
+ * soft cloud banks lit from below by the horizon colour, long brush streaks, a sun / moon glow low over the horizon and,
+ * on a night sky, stars; a haze settles over the horizon. Same stops → the same picture (seeded by the colours).
+ */
 export function skyTex(stops) {
-  return canvasTex(4, 256, (g) => {
-    const gr = g.createLinearGradient(0, 0, 0, 256);
+  const W = 1024, H = 512;
+  let seed = 7; for (const [, c] of stops) for (const ch of c) seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) >>> 0;
+  const r = rng(seed), top = new THREE.Color(stops[0][1]), bot = new THREE.Color(stops.at(-1)[1]);
+  const lum = c => 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, night = lum(top) < 0.1 && lum(bot) < 0.4;
+  const css = (c, a) => `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`;
+  const at = k => { // the gradient's colour at height k (0 top … 1 horizon)
+    let i = 0; while (i < stops.length - 2 && stops[i + 1][0] < k) i++;
+    const [k0, c0] = stops[i], [k1, c1] = stops[Math.min(stops.length - 1, i + 1)];
+    return new THREE.Color(c0).lerp(new THREE.Color(c1), k1 > k0 ? Math.max(0, Math.min(1, (k - k0) / (k1 - k0))) : 0);
+  };
+  const t = canvasTex(W, H, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, H);
     for (const [k, c] of stops) gr.addColorStop(k, c);
-    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (night) for (let i = 0; i < 320; i++) { const y = Math.pow(r(), 1.6) * H * 0.72; g.fillStyle = `rgba(255,250,235,${(0.25 + r() * 0.65) * (1 - y / (H * 0.75))})`; const s = r() < 0.08 ? 2.2 : 1.2; g.fillRect(r() * W, y, s, s); }
+    // the sun or moon: a soft glow low over the horizon
+    const sx = W * (0.22 + r() * 0.56), sy = H * (night ? 0.3 : 0.74), glow = night ? new THREE.Color('#e8eeff') : bot.clone().lerp(new THREE.Color('#fff6dc'), 0.55);
+    const sg = g.createRadialGradient(sx, sy, 0, sx, sy, H * 0.55);
+    sg.addColorStop(0, css(glow, night ? 0.35 : 0.55)); sg.addColorStop(0.18, css(glow, night ? 0.12 : 0.25)); sg.addColorStop(1, css(glow, 0));
+    g.fillStyle = sg; g.fillRect(0, 0, W, H);
+    if (night) { g.fillStyle = css(new THREE.Color('#f2f4ff'), 0.9); g.beginPath(); g.arc(sx, sy, 13, 0, Math.PI * 2); g.fill(); }
+    // cloud banks: overlapping soft brush dabs, shaded underneath, lit on top by the sky low down
+    for (const [band, n, size] of [[0.28, 7, 1.25], [0.5, 10, 1], [0.68, 14, 0.75]]) {
+      for (let i = 0; i < n; i++) {
+        const cx = r() * W, cy = H * (band + (r() - 0.5) * 0.12), w = (90 + r() * 170) * size, h = (16 + r() * 18) * size;
+        const here = at(cy / H), shade = here.clone().lerp(top, 0.35).multiplyScalar(0.9), lit = here.clone().lerp(bot, 0.6).lerp(new THREE.Color(night ? '#8a96b8' : '#ffffff'), night ? 0.15 : 0.35);
+        for (let k = 0; k < 9; k++) {
+          const dx = (r() - 0.5) * w, dy = (r() - 0.5) * h * 0.6, rw = w * (0.18 + r() * 0.25), rh = h * (0.5 + r() * 0.5);
+          g.fillStyle = css(shade, 0.22); g.beginPath(); g.ellipse(cx + dx, cy + dy + rh * 0.25, rw, rh * 0.8, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = css(lit, 0.2); g.beginPath(); g.ellipse(cx + dx - rw * 0.1, cy + dy - rh * 0.2, rw * 0.8, rh * 0.6, 0, 0, Math.PI * 2); g.fill();
+        }
+        for (let k = 0; k < 3; k++) { g.fillStyle = css(lit, 0.08); g.beginPath(); g.ellipse(cx + (r() - 0.5) * w * 1.6, cy + (r() - 0.5) * h, w * (0.8 + r()), 2 + r() * 3, 0, 0, Math.PI * 2); g.fill(); }   // long brush streaks
+      }
+    }
+    // haze over the horizon
+    const hz = g.createLinearGradient(0, H * 0.62, 0, H);
+    hz.addColorStop(0, css(bot, 0)); hz.addColorStop(1, css(bot, 0.55));
+    g.fillStyle = hz; g.fillRect(0, H * 0.62, W, H * 0.38);
   });
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
 }
 let blob = null;
 /** Soft round dark blob (shadows under characters). */
@@ -239,4 +324,61 @@ export function mergeGroup(group, { material = null, shadows = true } = {}) {
   const mesh = out.children[0];
   mesh.matrixAutoUpdate = true;
   return mesh;
+}
+
+/**
+ * R6.5: many sprites in ONE draw. Returns stand-in sprites (`make()`: position, scale, rotation, visible,
+ * material.color / opacity / map.offset / map.repeat — what fx.js sets on a THREE.Sprite) and an InstancedMesh that
+ * draws every visible one as a camera-facing quad after `flush()` (once a frame). A live fight's damage-number glyphs
+ * and sparks were ~130 draw calls, one per sprite; now two.
+ *   const b = spriteBatch({ map, additive, depthTest, renderOrder, capacity }); root.add(b.mesh); const o = b.make(); … b.flush();
+ */
+export function spriteBatch({ map, additive = false, depthTest = true, renderOrder = 0, capacity = 256, name = 'sprites' }) {
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const aCol = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4), aUv = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+  aCol.setUsage(THREE.DynamicDrawUsage); aUv.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aCol', aCol); geo.setAttribute('aUv', aUv);
+  const m = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: map } }]), fog: !!additive,
+    transparent: true, depthWrite: false, depthTest, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    vertexShader: `attribute vec4 aCol; attribute vec4 aUv; varying vec2 vUv; varying vec4 vCol;
+      #include <fog_pars_vertex>
+      void main() { vUv = aUv.xy + uv * aUv.zw; vCol = aCol;
+        vec4 mvPosition = modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0);
+        mvPosition.xy += position.xy * vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz));
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec4 vCol;
+      #include <fog_pars_fragment>
+      void main() { vec4 t = texture2D(map, vUv); gl_FragColor = vec4(t.rgb * vCol.rgb, t.a * vCol.a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  const mesh = new THREE.InstancedMesh(geo, m, capacity);
+  mesh.frustumCulled = false; mesh.renderOrder = renderOrder; mesh.name = name; mesh.count = 0; mesh.visible = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const items = [], M = new THREE.Matrix4();
+  return {
+    mesh, items,
+    make() {
+      const o = { isFake: true, visible: false, position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1), rotation: new THREE.Euler(), renderOrder,
+        material: { color: new THREE.Color(1, 1, 1), opacity: 1, map: { offset: new THREE.Vector2(0, 0), repeat: new THREE.Vector2(1, 1) } } };
+      items.push(o); return o;
+    },
+    flush() {
+      let k = 0;
+      for (const o of items) {
+        if (!o.visible || o.material.opacity <= 0.003) continue;
+        if (k >= capacity) break;
+        M.makeScale(o.scale.x, o.scale.y, 1).setPosition(o.position); mesh.setMatrixAt(k, M);
+        const c = o.material.color, u = o.material.map; aCol.setXYZW(k, c.r, c.g, c.b, o.material.opacity); aUv.setXYZW(k, u.offset.x, u.offset.y, u.repeat.x, u.repeat.y);
+        k++;
+      }
+      mesh.count = k; mesh.visible = k > 0; mesh.instanceMatrix.needsUpdate = aCol.needsUpdate = aUv.needsUpdate = true;
+    },
+    warm(on) { mesh.count = on ? 1 : 0; mesh.visible = on; },
+    dispose() { geo.dispose(); m.dispose(); },
+  };
 }

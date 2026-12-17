@@ -38,6 +38,36 @@ function outlineBase(skinned) {
 }
 
 /**
+ * R6.5: the matrix pass skips a body that did not move. The crowd throttle steps most foes every 2nd / 3rd / 8th frame,
+ * but three.js still walked and multiplied every bone of every body every frame (~1,200 bones in a 16-foe fight — the
+ * biggest share of the phone frame's matrix work). The actor's own nodes (group → yaw → pivot → holder) are rebuilt only
+ * when their transform really changes, and the body below them (bones AND its meshes) is walked only on frames its
+ * clip stepped or it moved: a foe standing in the ring between two steps of its clip is skipped whole (its skin, meshes
+ * and bones agree — nothing of it changed); a moving one is walked every frame, so motion stays smooth. The blob,
+ * rings and labels beside the body keep updating themselves.
+ */
+function stepGate(obj) {
+  if (obj.userData.wyGate) return;
+  obj.userData.wyGate = true;
+  const up = obj.updateMatrixWorld;
+  obj.updateMatrixWorld = function (force) { if (this.userData.wyStep === false) return; up.call(this, force); };
+}
+const _settle = new THREE.Matrix4();
+function settle(a, stepped) {
+  let moved = false;
+  for (const o of a.chain || (a.chain = [a.group, a.yawG, a.pivot, a.holder])) {
+    if (o.matrixAutoUpdate) { o.matrixAutoUpdate = false; o.updateMatrix(); o.matrixWorldNeedsUpdate = true; moved = true; continue; }
+    _settle.compose(o.position, o.quaternion, o.scale);
+    // a millimetre-scale nudge (the ring's spacing pass, interpolation) is not a move: the body stays where it is drawn
+    const e = _settle.elements, m = o.matrix.elements;
+    let d = 0; for (let i = 0; i < 16; i++) d = Math.max(d, Math.abs(e[i] - m[i]));
+    if (d > 0.003) { o.matrix.copy(_settle); o.matrixWorldNeedsUpdate = true; moved = true; }
+  }
+  // moving bodies are walked every frame (smooth), standing ones only on the frames their clip steps
+  if (a.body) { stepGate(a.body.obj); a.body.obj.userData.wyStep = stepped || moved; }
+}
+
+/**
  * Bones sent to the GPU only on frames the body moved (R2.7, the Dungeon Kit F3 lesson: three re-sends every skinned
  * mesh's bone texture each render — with the crowd throttle half the foes move every other frame, so the other half of
  * the uploads were the same pose again). body.bonesDirty() after each update; the renderer's skeleton.update then runs.
@@ -235,7 +265,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
 
   function setBody(a, body, spec) {
     if (a.body) { a.holder.remove(a.body.obj); release(a.spec, a.body); }
-    a.body = body; a.spec = spec; a.holder.add(body.obj);
+    a.body = body; a.spec = spec; a.holder.add(body.obj); body.obj.userData.wyStep = true; a.holder.matrixWorldNeedsUpdate = true;
     a.scale = a.height / body.h; body.obj.scale.setScalar(a.scale);
     if (a.def?.render && !body.hinted) { applyHints(body, a.def.render); body.hinted = true; }
     lazyBones(body); body.bonesDirty?.();
@@ -273,7 +303,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
 
   // ---------------------------------------------------------------------------------------------- per-frame
   const tmpC = new THREE.Color();
-  let frameNo = 0, crowd = false;   // the view never writes to G
+  let frameNo = 0, crowd = false, big = false;   // the view never writes to G
   function loopFor(a, e, G, speed) {
     switch (e.state) {
       case 'roll': return ['run', 1.5];   // after the roll's own clip (a 'move' event) ends
@@ -365,8 +395,10 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     a.animAcc = (a.animAcc || 0) + (e.freezeT > 0 ? 0 : dt);
     const busy = a.hero || a.shotT > 0 || lying || st === 'hurt' || st === 'held' || a.flash > 0;
     const off = !a.hero && G.camX != null && Math.abs(x - G.camX) > (G.T?.viewWidth || 17) / 2 + 2;
-    const every = busy || !crowd ? 1 : off ? 8 : a.speed < 0.3 ? 3 : 2;
-    if (body && (every === 1 || (a.id + frameNo) % every === 0)) { body.update(a.animAcc); a.animAcc = 0; body.bonesDirty?.(); }
+    const every = busy || !crowd ? 1 : off ? 8 : a.speed < 0.3 ? (big ? 4 : 3) : 2;
+    const stepped = !!body && (every === 1 || (a.id + frameNo) % every === 0);
+    if (stepped) { body.update(a.animAcc); a.animAcc = 0; body.bonesDirty?.(); }
+    settle(a, stepped);
 
     // blob shadow shrinks with height; hero ring
     const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'giant' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
@@ -458,6 +490,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
       frameNo++;
       let bodies = 0; for (const x of actors.values()) if (x.body && x.body.kind !== 'stand') bodies++;
       crowd = bodies > (low ? 6 : 8);
+      big = low && bodies > 14;   // R6.5: a full squad fight on a phone — the waiting ring steps every 4th frame
       const seen = new Set();
       for (const e of G.heroes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
       for (const e of G.foes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }

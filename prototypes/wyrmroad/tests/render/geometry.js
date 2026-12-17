@@ -7,7 +7,7 @@ const acts = await (await fetch(new URL('../../data/acts.json', import.meta.url)
 const out = [];
 for (const [i, ch] of [...chapters.chapters, ...acts.chapters].entries()) {
   const th = await buildTheme(ch.theme, { length: ch.length, chIndex: i, quality: 'high', chapter: ch });
-  out.push({ chapter: ch.id, theme: ch.theme, buildings: th.buildings, grounds: th.grounds, gap: th.gap });
+  out.push({ chapter: ch.id, theme: ch.theme, buildings: th.buildings, grounds: th.grounds, gap: th.gap, kitBoxes: th.kitBoxes || [] });
   th.dispose();
 }
 window.geometry = out;

@@ -42,7 +42,20 @@ for (const { chapter, buildings, grounds, gap } of all) {
     if (bad) fails.push(`${name}: ${bad}`);
   }
 }
+// R6: the kit pieces (House Kit houses, fences, lamps, yard pieces — their colliders are what the kit drew) never stand
+// on the road, in the river gap (a mill's wheel turns in it), or inside a code-built building (lessons rules 22, 76, 83)
+let kitCount = 0;
+for (const { chapter, buildings, gap, kitBoxes } of all) {
+  for (const b of kitBoxes || []) {
+    kitCount++;
+    const c = Math.abs(Math.cos(b.yaw)), s = Math.abs(Math.sin(b.yaw)), hx = (b.w * c + b.d * s) / 2, hz = (b.w * s + b.d * c) / 2;
+    const x0 = b.at[0] - hx, x1 = b.at[0] + hx, z0 = b.at[1] - hz, z1 = b.at[1] + hz, name = `${chapter} kit ${b.kind || 'piece'} at x ${b.at[0].toFixed(1)} z ${b.at[1].toFixed(1)}`;
+    if (z1 > -3.0 && z0 < 3.0 && b.y1 > 0.05) fails.push(`${name}: on the road (z ${z0.toFixed(2)}..${z1.toFixed(2)})`);
+    if (gap && b.kind !== 'mill wheel' && x1 > gap[0] && x0 < gap[1] && b.y1 - b.y0 > 1) fails.push(`${name}: in the river gap`);
+    if (b.y1 - b.y0 > 2.5) for (const w of buildings) { const W = w.wall; if (x1 > W.x0 + 0.1 && x0 < W.x1 - 0.1 && z1 > W.z0 + 0.1 && z0 < W.z1 - 0.1) fails.push(`${name}: inside the code ${w.kind} at x ${W.x0.toFixed(1)}`); }
+  }
+}
 const perCh = all.map(o => `${o.chapter} ${o.buildings.length}`).join(', ');
 if (errors.length) fails.push(...errors.map(e => 'console: ' + e));
 if (fails.length) { console.log(`FAIL (${fails.length}) over ${count} buildings (${perCh}):\n` + fails.join('\n')); process.exit(1); }
-console.log(`ok: ${count} buildings (${perCh}) — every roof covers its walls and sits on the wall top; every wall stands on the ground`);
+console.log(`ok: ${count} buildings + ${kitCount} kit pieces (${perCh}) — every roof covers its walls and sits on the wall top; every wall stands on the ground`);

@@ -26,6 +26,26 @@ import { portraitWho } from './hd-map.js';
 import { trackTextureFilter } from '../../../../shared/texfilter.js';
 
 export { HERO_COLORS };
+
+/**
+ * R6.5: the scene's per-frame matrix pass skips a pool's hidden members. fx, props and the Spell Kit keep hundreds of
+ * pooled meshes / sprites under their roots (~970 in a fight), almost all hidden; three.js would still walk and multiply
+ * every one of them every frame. Shown again, a member's own matrix is rebuilt that frame (its matrixAutoUpdate sets
+ * matrixWorldNeedsUpdate), and the roots never move, so nothing is ever drawn with a stale matrix.
+ */
+export function skipHidden(root) {
+  if (!root || root.userData.wySkipHidden) return root;
+  root.userData.wySkipHidden = true;
+  root.updateMatrixWorld = function (force) {
+    if (this.matrixAutoUpdate) this.updateMatrix();
+    if (this.matrixWorldNeedsUpdate || force) {
+      if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+      this.matrixWorldNeedsUpdate = false; force = true;
+    }
+    for (const c of this.children) if (c.visible && (c.matrixWorldAutoUpdate === true || force === true)) c.updateMatrixWorld(force);
+  };
+  return root;
+}
 const DEFAULT_T = { viewWidth: 17, camHeight: 3.2, camDistance: 15, reviveTime: 2, downTime: 6 };
 
 export async function createView({ canvas, data, quality = 'high', T = null }) {
@@ -57,6 +77,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     actors = createActors({ scene, data, quality: q, camera });
     fx = createFx({ scene, data, quality: q, camera, size: () => ({ w: cam.w, h: cam.h }) });
     props = createProps({ scene, data, quality: q, fx });
+    skipHidden(fx.root); skipHidden(props.root);
     if (look) fx.useSpellKit(look);
     partsQuality = q;
   }
@@ -64,7 +85,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   // R5: spells, shots and boss areas on the Spell Kit (js/render/spell-look.js); until it loads (or if it cannot) fx.js
   // draws them the old way
   createSpellLook({ THREE, scene, camera, renderer, data, quality, onShake: k => { cam.shake = Math.max(cam.shake, Math.min(0.4, k)); } })
-    .then(l => { look = l; if (l) fx.useSpellKit(l); }).catch(e => console.warn('[wyrmroad] spell look', e?.message));
+    .then(l => { look = l; if (l) { fx.useSpellKit(l); scene.traverse(o => { if (o.name === 'spellkit') skipHidden(o); }); } }).catch(e => console.warn('[wyrmroad] spell look', e?.message));
   /** Quality from the settings: shadows and sharpness change at once; bodies, outlines and street detail on the next chapter load. */
   function applyQuality(q) {
     if (q !== 'low' && q !== 'high') return;
@@ -94,10 +115,12 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     // Heroes at least ~70 px tall: a hero's height on screen is 1.75 m × canvas width ÷ road width, so the road width
     // is at most width/40 px-metres (≥ 8 m). A wide desktop keeps the whole locked screen (viewWidth) and the tuning's
     // own camera; a portrait or short canvas ("narrow") follows the heroes and frames the depth strip to its height.
-    cam.width = Math.max(8, Math.min(V, cam.w / 48));     // /48 not /40: the narrow camera sits higher, so the road is a little farther than the fit point
+    cam.width = Math.max(aspect < 0.7 ? 7.5 : 8, Math.min(V, cam.w / 48));   // R6.6: a portrait phone 7.5 m (heroes ~90 px tall)     // /48 not /40: the narrow camera sits higher, so the road is a little farther than the fit point
     cam.narrow = cam.width < V - 0.01 || aspect < 1.2;
     if (!cam.narrow) { cam.pitch = null; cam.lookY = 1.4; }
-    else cam.pitch = THREE.MathUtils.degToRad(aspect < 0.7 ? 26 : 20);
+    // R6.6: a portrait phone looks down steeper (31°) so the street and the houses / trees behind it fill the picture
+    // and the sky is only a strip at the top (R0: the street was the bottom fifth); a squarer narrow canvas 24°
+    else cam.pitch = THREE.MathUtils.degToRad(aspect < 0.7 ? 31 : aspect < 1 ? 27 : 22);
     const ch0 = cam.pitch == null ? (tun.camHeight || 3.2) : dist * Math.tan(cam.pitch);
     const D = Math.hypot(dist, ch0), hf = Math.atan((cam.width / 2) / D), vh = Math.atan(Math.tan(hf) / aspect);
     camera.fov = THREE.MathUtils.radToDeg(2 * vh);
@@ -105,8 +128,8 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     if (cam.narrow) {
       // the bottom edge of the picture meets the ground a little past the road's front lip (z ≈ 5), so the street fills
       // the canvas from the bottom up and the backdrop takes the rest — no empty foreground
-      const camY = (dist - 5) * Math.tan(cam.pitch + vh);
-      cam.lookY = Math.max(1.0, Math.min(4.5, camY - ch0));
+      const camY = (dist - (aspect < 0.7 ? 7 : 5)) * Math.tan(cam.pitch + vh);   // R6.6: on a portrait phone the verge in front shows too, so the road sits higher
+      cam.lookY = Math.max(1.0, Math.min(6.5, camY - ch0));
     }
   }
 
@@ -212,6 +235,8 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     /** Set by the UI: { shake, damageNumbers, quality }. Read every frame. */
     options: { shake: true, damageNumbers: true, quality },
     get chapter() { return chapterId; },
+    /** The street being drawn (its id, kit stats: R6 checks). */
+    get theme() { return theme; },
     get loading() { return !!loading; },
     setChapter,
     /** The pids this device plays (session.localPids): only their xp/gold pops up. */
@@ -236,7 +261,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       }
       const t1 = performance.now();
       placeCamera(G, dt);
-      if (theme) theme.update(dt, cam.t, cam.x, G?.quakeT || 0);
+      if (theme) theme.update(dt, cam.t, cam.x, G?.quakeT || 0, camera);
       fx.update(dt, camera);
       if (look) { look.setShake(op.shake); look.update(cam.scenic ? 0 : dt); }
       const t2 = performance.now();

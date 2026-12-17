@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { hp as fmtHp } from '../../../../shared/format.js';
-import { glowTex, glyphAtlas, clamp01, mergeGroup } from './kit.js';
+import { glowTex, glyphAtlas, clamp01, mergeGroup, spriteBatch } from './kit.js';
 import { createActsFx } from './fx-acts.js';
 
 const SHOT_LOOKS = {
@@ -33,7 +33,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   const root = new THREE.Group(); root.name = 'fx'; scene.add(root);
   const atlas = glyphAtlas();
   const live = [];            // { o, t, life, upd(k, dt, e), done() }
-  const add = (o) => { o.visible = false; root.add(o); return o; };
+  const add = (o) => { o.visible = false; if (!o.isFake) root.add(o); return o; };
 
   // ---------------------------------------------------------------- pools
   const pools = {};
@@ -42,7 +42,6 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   function give(name, o) { o.visible = false; o.position.set(0, -50, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); pools[name].free.push(o); }
 
   const glow = glowTex();
-  const addMat = (c = '#ffffff') => new THREE.SpriteMaterial({ map: glow, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   const flat = (geo, additive = true, side = THREE.DoubleSide) => () => new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
   const ringG = new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2);
   const discG = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2);
@@ -53,7 +52,12 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   const plankG = new THREE.BoxGeometry(0.5, 0.06, 0.14);
   const rockG = new THREE.DodecahedronGeometry(0.16, 0);
   const beamG = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0, 0);
-  pool('spark', () => new THREE.Sprite(addMat()), low ? 90 : 200);
+  // R6.5: sparks and damage-number glyphs are stand-in sprites drawn by two instanced batches (kit.js spriteBatch):
+  // one draw each instead of one per sprite (a live fight had ~130 fx draw calls)
+  const sparkB = spriteBatch({ map: glow, additive: true, capacity: low ? 160 : 320, name: 'sparks' });
+  const glyphB = spriteBatch({ map: atlas.tex, additive: false, depthTest: false, renderOrder: 30, capacity: low ? 120 : 260, name: 'glyphs' });
+  root.add(sparkB.mesh, glyphB.mesh);
+  pool('spark', () => sparkB.make(), low ? 90 : 200);
   pool('ring', flat(ringG), 24);
   pool('disc', flat(discG, false), 16);
   pool('col', flat(colG), 10);
@@ -63,7 +67,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   pool('beam', flat(beamG), 3);
   pool('plank', () => { const m = new THREE.Mesh(plankG, new THREE.MeshToonMaterial({ color: 0x9a6a3a })); m.castShadow = false; return m; }, 30);
   pool('rock', () => new THREE.Mesh(rockG, new THREE.MeshToonMaterial({ color: 0x7a6a5a })), 30);
-  pool('glyph', () => { const t = atlas.tex.clone(); t.needsUpdate = true; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.renderOrder = 30; return s; }, low ? 60 : 140);
+  pool('glyph', () => glyphB.make(), low ? 60 : 140);
 
   // ---------------------------------------------------------------- primitives
   function spawn(name, life, upd, setup) {
@@ -566,6 +570,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     get labelCount() { return labels.length; },
     update(dt) {
       updateLabels(dt); acts.update(dt);
+      sparkB.flush(); glyphB.flush();
       for (let i = live.length - 1; i >= 0; i--) {
         const L = live[i]; L.t += dt;
         const k = L.t < 0 ? 0 : Math.min(1, L.t / L.life);
@@ -594,9 +599,9 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
       beams.clear(); acts.clear();
     },
     /** Show every pooled object for one compile pass (shader warm-up), then hide them again. */
-    warm(on) { for (const p of Object.values(pools)) for (const o of p.all) if (p.free.includes(o)) { o.visible = on; if (on) o.position.set(0, -30, 0); } },
+    warm(on) { for (const p of Object.values(pools)) for (const o of p.all) if (p.free.includes(o)) { o.visible = on; if (on) o.position.set(0, -30, 0); } sparkB.warm(on); glyphB.warm(on); },
     setVisible(on) { visible = on; root.visible = on; },
-    dispose() { this.clear(); scene.remove(root); },
+    dispose() { this.clear(); scene.remove(root); sparkB.dispose(); glyphB.dispose(); },
     get liveCount() { return live.length; },
   };
   return api;

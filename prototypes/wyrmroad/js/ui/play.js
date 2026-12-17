@@ -134,6 +134,8 @@ export function playScreen(app, opts = {}) {
     }
     const { events, alpha } = session.tick(dt * (app.speed || 1), inputs);   // app.speed: tests run the clock faster
     try { app.view.update(G, alpha, dt); if (events.length) app.view.handle(events); } catch (e) { console.error(e); }
+    // R5 music: the fight music while a fight holds the screen, the boss music while a boss stands, else the street's bed
+    app.audio.musicFight?.(G.phase === 'fight' ? (G.foes.some(f => f.team !== 0 && data.enemies.bosses[f.kind] && f.state !== 'dead' && f.state !== 'gone') ? 'boss' : 'combat') : null);
     if (events.length) {
       app.recent = (app.recent || []).concat(events.map(e => ({ ...e, item: undefined, at: G.t }))).slice(-300);   // for game-eye + tests
       soundEvents(G, events, pan);
@@ -209,6 +211,6 @@ export function playScreen(app, opts = {}) {
     bscene?.close(); app.bossScene = null; app.testBossScene = null;
     app.session = null; app.leaveChapter = null; app.hud = null;
     app.saveNow();
-    app.audio.ambience(null);
+    app.audio.ambience(null); app.audio.musicFight?.(null);
   };
 }

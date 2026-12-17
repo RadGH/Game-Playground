@@ -115,6 +115,29 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
   heavy steps (`pace`); bones re-sent to the GPU only when the body moved (`lazyBones`); hair / capes calm away from the
   camera; Tabard's far model (P2 `lod`) for non-heroes on Low.
 - Portrait specs: `{ hero: { cls, gear, preset } }` | `{ who: speaker / foe / boss id }` (`app.heroSpec(h)` makes the first).
+- **R5 (2026-12-16) — real art:** `hdSpecFor` also gives `{ type: 'bat', look, span, height, colors? }` (the Fauna Kit bat:
+  Wingspawn, Gloomwing; `hd.js buildBat`) and picks an entry's `variants` by the foe's id (`variantOf`: a squad of one
+  kind is several bodies; render only, the same on every screen online; `actors.preload` builds one of each). Hip props
+  hang from a point on the hip bone as a damped pendulum (`js/render/hang.js createSwing`; the story's belt lantern too).
+- **Spells on the Spell Kit:** `js/render/spell-look.js createSpellLook` (made once by the view; until it loads, or if it
+  cannot, fx.js draws the old way): `handle(events)` — `spell` (wind-up on the Tabard hand bones, then the impact over the
+  rule's true disc / ring / line / spin / cuts and the lingering ground), `zoneWarn` (the hero Meteor's stone falls onto
+  its circle), `zoneHit` (a hero Meteor / Smite, a shot's blast, an enemy area's look by `data/spell-looks.json zones`,
+  a hazard's ground for its seconds), `move` channel ticks (Iron Gale); `sync(G)` flies a kit missile on each sim shot
+  whose look is in `spell-looks.json shots` (fx.js then draws no sprites for it). Data: `data/spell-looks.json`.
+- **Road props:** `js/render/props.js` — Dungeon Kit crate (its planks: fx.js `useCrateArt`), the fal loot sack, Biome Kit
+  food (`FOOD_OF`), the road weapons' Tabard props (chapters.json pickups `tabard`; the same model thrown: fx.js
+  `useWeapons`, and held: hd-models.json `heroes.held` / `offhand`); `preload()` + `warm()` behind the loading cover.
+- **Pictures:** `js/ui/pictures.js` (`loadPictures()` at boot: the Icon Kit ability library through
+  `iconkit/data/ability-maps/wyrmroad.json` + its painted jewellery) → `pic(id)` on the four buttons, the HUD spell
+  slot, the creator's spell / Defend rows and the Bag's "what it gives" lines; `trinketPicture(base)`. Gear pictures are
+  baked ahead by `tools/item-icons.mjs` (`img/items/<base>.webp`, `data/item-icons.json`); `js/render/item-icons.js` shows
+  the file at once and draws in the page only what nothing baked. Music: `js/audio.js musicPlace / musicFight` (Sound
+  Lab `sfx/js/music.js`, the medieval set).
+- R5 public copy adds: `avatar-3d/spellkit/**`, `faunakit/js`, `dungeonkit/js` + `art` + `models`, `biomekit/js/food.js`
+  + `data/food-look.json`, `avatar-3d/fal/models/final/scenery/loot-sack.glb`, `iconkit/data/abilities.json` +
+  `ability-maps/` + `layers/abilities/` + `layers/codex/item-*`, `sfx/js/music*.js` + `data/music.json` + its tracks,
+  `prototypes/wyrmroad/img/items/` (new folder). The room server imports nothing new.
 - Public copy: the page loads `avatar-3d/fal/**`, `avatar-3d/tabard/**`, `biomekit/js` + `data` + `textures`,
   `treekit/js` + `data`, `model-library/js/recolour.js` and `iconkit/data/items.json` + `iconkit/layers/tabard/**` from the
   playground snapshot (all committed). The room server imports `avatar-3d/tabard/js/preset.js` + `banner.js`

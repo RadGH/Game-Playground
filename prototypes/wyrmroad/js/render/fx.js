@@ -4,6 +4,7 @@
 // crate planks, swing arcs and enemy beams. Every object is pooled: made at load, shown and hidden, never disposed mid-
 // fight, and no light is ever added or hidden (lessons rule 29).
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { hp as fmtHp } from '../../../../shared/format.js';
 import { glowTex, glyphAtlas, clamp01, mergeGroup } from './kit.js';
 import { createActsFx } from './fx-acts.js';
@@ -187,15 +188,34 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   const shots = new Map(), warns = new Map(), domes = new Map(), beams = new Map();
   function makeShot(s) {
     const L = s.look?.startsWith('thrown:') ? null : (SHOT_LOOKS[s.look] || SHOT_LOOKS.spark);
+    const kit = !!(L && kitOn?.shots.has(s.look));          // R5: the Spell Kit flies this one (no sprites of our own)
     const core = take('spark'), halo = take('spark');
     core.material.color.set(L ? L.core : '#ffffff'); halo.material.color.set(L ? L.color : '#ffd890');
-    core.material.opacity = 1; halo.material.opacity = 0.85;
+    core.material.opacity = 1; halo.material.opacity = 0.85; core.visible = halo.visible = !kit;
     let body = null;
     if (!L) body = thrownMesh(s.look.slice(7));
-    else if (L.mesh) body = shotMesh(L.mesh, L.color);
-    return { core, halo, body, L, lastTrail: 0, x: s.x, y: s.y, z: s.z, chain: L?.chain ? chainMesh() : null };
+    else if (s.look === 'blade') body = knifeMesh() || shotMesh(L.mesh, L.color);   // R5: a thrown knife is a painted dagger
+    else if (L.mesh && !kit) body = shotMesh(L.mesh, L.color);
+    return { core, halo, body, L: kit ? null : L, kit, lastTrail: 0, x: s.x, y: s.y, z: s.z, chain: L?.chain ? chainMesh() : null };
+  }
+  // R5: knives (Blade Fan, a knifer's throw) fly as Tabard's painted Rondel Dagger, point first (one load, pooled)
+  const knives = [];
+  let knifeSrc = null;
+  new GLTFLoader().loadAsync(new URL('../../../../avatar-3d/tabard/models/props/wpn_dagger_rondel.glb', import.meta.url).href).then(g => {
+    const m = g.scene, box = new THREE.Box3().setFromObject(m), k = 0.55 / Math.max(0.05, box.max.y - box.min.y);
+    m.scale.setScalar(k); m.position.y = -(box.min.y + box.max.y) / 2 * k;
+    const w = new THREE.Group(); w.add(m); w.rotation.z = -Math.PI / 2;     // its length (+y) along +x: the way it flies
+    knifeSrc = new THREE.Group(); knifeSrc.add(w);
+  }).catch(e => console.warn('[wyrmroad] knife model', e?.message));
+  function knifeMesh() {
+    if (!knifeSrc) return null;
+    let m = knives.pop();
+    if (!m) { m = knifeSrc.clone(true); m.userData.kind = 'knife'; root.add(m); }
+    m.visible = true; return m;
   }
   const meshCache = { blade: [], thorn: [], bolt: [], hook: [], net: [], shard: [] }, thrownCache = new Map();
+  let weaponArt = null, crateArt = false;
+  let kitOn = null;   // R5: the Spell Kit draws spells, these shot looks and hero areas (js/render/spell-look.js)
   // a hook's chain: a thin rod from the thrower's hand to the hook, stretched every frame (owner from the 'shot' event)
   const shotOwner = new Map(), chainCache = [];
   function chainMesh() {
@@ -224,13 +244,14 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     const pid = Object.keys(data.chapters.pickups).find(k => data.chapters.pickups[k].held === part) || 'log';
     const list = thrownCache.get(pid) || []; thrownCache.set(pid, list);
     let m = list.pop();
-    if (!m) { m = mergeGroup(groundWeaponMesh(pid, data.chapters.pickups[pid]?.color)); m.userData.thrown = pid; root.add(m); }
+    // R5: the road weapon's own Tabard prop (props.js useWeapons), the code shape only if that could not load
+    if (!m) { m = weaponArt?.(pid, { thrown: true }) || mergeGroup(groundWeaponMesh(pid, data.chapters.pickups[pid]?.color)); m.userData.thrown = pid; root.add(m); }
     m.visible = true; return m;
   }
   function dropShot(v) {
     give('spark', v.core); give('spark', v.halo);
     if (v.chain) { v.chain.visible = false; chainCache.push(v.chain); }
-    if (v.body) { v.body.visible = false; if (v.body.userData.thrown) thrownCache.get(v.body.userData.thrown).push(v.body); else meshCache[v.body.userData.kind].push(v.body); }
+    if (v.body) { v.body.visible = false; if (v.body.userData.thrown) thrownCache.get(v.body.userData.thrown).push(v.body); else if (v.body.userData.kind === 'knife') knives.push(v.body); else meshCache[v.body.userData.kind].push(v.body); }
   }
 
   function syncShots(G, dt) {
@@ -270,8 +291,10 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         if (!d) { d = { dome: take('dome'), ring: take('ring'), disc: take('disc') }; domes.set(zn.id, d); d.dome.material.color.set('#ffe9a0'); d.ring.material.color.set('#fff2c0'); d.disc.material.color.set('#ffe08a'); }
         const life = zn.life || 7, k = zn.t / life, fade = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, zn.t * 3);
         // the sanctuary's rule is a true circle on the ground (brawl.js stepZones), so it is drawn as one
-        d.dome.position.set(zn.x, 0, zn.z); d.dome.scale.set(zn.r, zn.r * 0.75, zn.r); d.dome.material.opacity = 0.16 * fade + 0.04 * Math.sin(zn.t * 4) * fade;
-        d.ring.position.set(zn.x, 0.05, zn.z); d.ring.scale.set(zn.r, 1, zn.r); d.ring.material.opacity = 0.8 * fade;
+        // (R5: under the Spell Kit's holy rune the dome and rim only mark the rule — fainter)
+        const kd = kitOn ? 0.45 : 1;
+        d.dome.position.set(zn.x, 0, zn.z); d.dome.scale.set(zn.r, zn.r * 0.75, zn.r); d.dome.material.opacity = (0.16 * fade + 0.04 * Math.sin(zn.t * 4) * fade) * kd;
+        d.ring.position.set(zn.x, 0.05, zn.z); d.ring.scale.set(zn.r, 1, zn.r); d.ring.material.opacity = 0.8 * fade * kd;
         d.disc.position.set(zn.x, 0.04, zn.z); d.disc.scale.set(zn.r, 1, zn.r); d.disc.material.opacity = 0.12 * fade;
         if (Math.random() < 0.25) sparks(zn.x + (Math.random() - 0.5) * zn.r * 1.6, 0.2, zn.z + (Math.random() - 0.5) * zn.r, '#fff0b0', 1, { speed: 0.2, up: 2.4, grav: -1, life: 0.9, size: 0.14 });
         continue;
@@ -285,7 +308,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         w = { ring: take('ring'), disc: take('disc'), fill: take('disc') };
         w.ring.material.color.set(c); w.disc.material.color.set(c); w.fill.material.color.set(c);
         warns.set(zn.id, w);
-        if (zn.team === 0 && zn.r >= 3) meteorFall(zn);
+        if (zn.team === 0 && zn.r >= 3 && !kitOn) meteorFall(zn);   // (the Spell Kit's stone falls instead)
       }
       const k = clamp01(zn.t / zn.delay), rz = 1 / 1.2;     // the sim measures depth 1.2× (hit test), so the circle is squashed to match
       w.ring.position.set(zn.x, 0.07, zn.z); w.ring.scale.set(zn.r, 1, zn.r * rz); w.ring.material.opacity = 0.75 + 0.25 * Math.sin(zn.t * 18);
@@ -377,6 +400,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
 
   // ---------------------------------------------------------------- spells by fx key
   function spellFx(ev, G, actors) {
+    if (kitOn) return;                 // R5: the Spell Kit draws every spell (js/render/spell-look.js)
     const h = G.heroes.find(o => o.id === ev.id) || G.foes.find(o => o.id === ev.id); if (!h) return;
     const a = actors.get(ev.id); const S = data.classes.spells[ev.spell]; const wind = S?.t?.[0] || 0.2;
     const at = () => (a ? a.group.position : h);
@@ -467,7 +491,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         case 'food': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 0.8, p.z, '#ffb0a0', 8, { speed: 1, up: 2.4, grav: -0.5, life: 0.7, size: 0.2 }); text(p.x, p.y + 2.2, p.z + 0.2, '+' + fmtHp(ev.amount), '#8cf0a0', 0.4, { kind: 'gain' }); } break; }
         case 'pickup': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 1.0, p.z, '#ffe8a0', 8, { speed: 2, up: 2, size: 0.16 }); } break; }
         case 'pickupBreak': { const a = actors.get(ev.id); if (a) { const p = a.group.position; debris('plank', p.x + (a.yaw > 0 ? 0.5 : -0.5), p.y + 1.1, p.z, 4, data.chapters.pickups[ev.pickup]?.color || '#8a6a44', { speed: 3, up: 3 }); } break; }
-        case 'crate': debris('plank', ev.x, 0.5, ev.z, low ? 4 : 7, '#9a6a3a', { speed: 5, up: 5 }); sparks(ev.x, 0.5, ev.z, '#d8c098', 6, { speed: 2, up: 1, grav: 1, size: 0.35, life: 0.5 }); break;
+        case 'crate': debris('plank', ev.x, 0.5, ev.z, low ? 4 : 7, crateArt ? '#f2ece4' : '#9a6a3a', { speed: 5, up: 5 }); sparks(ev.x, 0.5, ev.z, '#d8c098', 6, { speed: 2, up: 1, grav: 1, size: 0.35, life: 0.5 }); break;
         case 'shot': { if (ev.look === 'hook') shotOwner.set(ev.id, ev.owner); const f = G.foes.find(o => o.id === ev.owner) || G.heroes.find(o => o.id === ev.owner); const L = SHOT_LOOKS[ev.look]; if (f) flash(ev.x, 1.1 + (f.def?.float || 0) * 0.3, ev.z + 0.1, L ? L.color : '#ffd890', 0.9, 0.1); break; }
         case 'zoneHit': {
           if (acts.handle(ev, G, actors)) break;
@@ -475,8 +499,8 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
           const c = look ? (SHOT_LOOKS[look]?.color || '#ffd890') : (team === 1 ? '#ff7a40' : '#ffe08a');
           ring(ev.x, ev.z, ev.r, c, 0.5); ring(ev.x, ev.z, ev.r * 0.7, '#ffffff', 0.35, { opacity: 0.6 });
           sparks(ev.x, 0.3, ev.z, c, Math.round(6 + ev.r * 4), { speed: 2 + ev.r * 1.6, up: 3, size: 0.3, life: 0.6, grav: 4 });
-          if (team === 0 && !look && ev.r < 3) column(ev.x, ev.z, ev.r * 0.6, 7, '#fff4c0', 0.5);                   // smite
-          if (team === 0 && !look && ev.r >= 3) { debris('rock', ev.x, 0.3, ev.z, 6, '#5a4038', { speed: 8, up: 7 }); flash(ev.x, 0.8, ev.z, '#ffb040', 4, 0.3); }   // meteor
+          if (team === 0 && !look && ev.r < 3 && !kitOn) column(ev.x, ev.z, ev.r * 0.6, 7, '#fff4c0', 0.5);                   // smite
+          if (team === 0 && !look && ev.r >= 3 && !kitOn) { debris('rock', ev.x, 0.3, ev.z, 6, '#5a4038', { speed: 8, up: 7 }); flash(ev.x, 0.8, ev.z, '#ffb040', 4, 0.3); }   // meteor
           if (team === 1 && !look) debris('rock', ev.x, 0.2, ev.z, low ? 2 : 4, '#6a6058', { speed: 4, up: 4 });
           break;
         }
@@ -550,6 +574,17 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
       }
     },
     text, sparks, ring, flash, debris, column, after,
+    /** R5: the crate's planks fly as the Dungeon Kit crate's own painted wood ({ geo, mat } from props.js) */
+    useCrateArt({ geo, mat }) {
+      if (crateArt) return; crateArt = true;
+      for (const o of pools.plank.all) { const m = mat.clone(); m.onBeforeCompile = mat.onBeforeCompile; m.customProgramCacheKey = mat.customProgramCacheKey; o.material.dispose(); o.geometry = geo; o.material = m; }
+      const make = pools.plank.make;
+      pools.plank.make = () => { const o = make(); const m = mat.clone(); m.onBeforeCompile = mat.onBeforeCompile; m.customProgramCacheKey = mat.customProgramCacheKey; o.material.dispose(); o.geometry = geo; o.material = m; return o; };
+    },
+    /** R5: the Spell Kit draws spells, hero areas and these shot looks (spell-look.js: { shotLooks }) */
+    useSpellKit(look) { kitOn = { shots: look.shotLooks }; },
+    /** R5: thrown road weapons are their Tabard prop (props.js: (pickupId, { thrown }) → Object3D | null) */
+    useWeapons(fn) { weaponArt = fn; },
     clear() {
       for (const L of live) if (L.o) give(L.name, L.o); live.length = 0;
       while (labels.length) dropLabel(labels[0]);

@@ -501,7 +501,8 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
       // mid-fight; built behind the chapter's loading cover, a frame between each Tabard body's heavy steps (R2.7)
       const warm = [], specs = [];
       for (const h of heroes) { const s = bodyKeyFor({ ...h, side: 'hero' }); if (s) specs.push(['hero ' + (h.name || h.cls), s]); }
-      for (const k of kinds) { const s = bodyKeyFor({ side: 'foe', kind: k }); if (s) specs.push([k, s]); }
+      // (R5.2: a kind drawn in several variants — picked by the foe's id — gets one of each)
+      for (const k of kinds) { const keys = new Set(); for (let id = 0; id < 8; id++) { const s = bodyKeyFor({ side: 'foe', kind: k, id }); if (s && !keys.has(s.key)) { keys.add(s.key); specs.push([k, s]); } } }
       paced = true;
       try {
         for (const [what, spec] of specs) {

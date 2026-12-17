@@ -807,3 +807,17 @@ html.wr-nocursor, html.wr-nocursor * { cursor: none !important; }
 .wr-outdated { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b)); background: radial-gradient(120% 90% at 50% 20%, #2c3850, #121722 70%); text-align: center; z-index: 5; }
 .wr-outdated h2 { font-size: clamp(24px, 5vw, 34px); color: var(--amber2); }
 .wr-outdated p { max-width: 34em; color: var(--ink2); font-size: 17px; }
+
+/* R5: painted pictures (js/ui/pictures.js — the Icon Kit's ability library + painted jewellery). Drawn as they are, with
+   rounded corners; the slot or button round them is the UI's frame (lessons rule 17). */
+.wr-pic { display: block; flex: none; width: 32px; height: 32px; border-radius: 22%; object-fit: cover; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.wr-tb .wr-pic { width: 38px; height: 38px; border-radius: 50%; position: relative; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+.wr-tb-big .wr-pic { width: 46px; height: 46px; }
+.wr-tb-spell .wr-pic { width: 34px; height: 34px; }
+.wr-tb-off .wr-pic { filter: grayscale(.55) brightness(.75); }
+.wr-sp-ic .wr-pic { width: 32px; height: 32px; border-radius: 50%; }
+.wr-sp:not(.wr-sp-ready) .wr-sp-ic .wr-pic { filter: grayscale(.6) brightness(.7); }
+.wr-class-kit li > .wr-pic { width: 40px; height: 40px; border-radius: 10px; margin-top: 1px; }
+.wr-gives .wr-pic { width: 30px; height: 30px; border-radius: 7px; }
+.wr-item-icon { border-radius: 8px; }
+.wr-class-kit li > .wr-item-icon { width: 40px; height: 40px; flex: none; }

@@ -6,6 +6,10 @@ import { progressOf } from '../sim/route.js';
 import { rollItem, rollRarity, baseOf, canUse, SLOTS, priceOf, sellPrice, PRICE } from '../sim/items.js';
 import { rng } from '../sim/rng.js';
 import { icon } from './icons.js';
+import { pic, defendPic, trinketPicture } from './pictures.js';
+import { BLOCK_KINDS } from '../sim/items.js';
+/** R5: the painted picture of what a piece gives you — its Defend kind, or its spell / change. */
+const givesPic = b => (b.slot === 'offhand' ? pic(defendPic(BLOCK_KINDS.has(b.offKind) ? 'block' : 'dodge'), { fallback: 'block' }) : trinketPicture(b) ? `<img class="wr-pic" src="${trinketPicture(b)}" alt="" draggable="false" decoding="async">` : icon('spell'));
 import { esc, itemCardHtml, itemName, rarityColor, slotGives, SLOT_NAMES } from './text.js';
 import { openSheet } from './kit.js';
 import { BAG_SIZE } from '../save.js';
@@ -49,8 +53,8 @@ export function openPeddler(app, h, { onChange = null } = {}) {
   const gives = (it, b) => {
     if (!b || !canUse(data.items, h.cls, it) || (b.slot !== 'offhand' && b.slot !== 'trinket')) return '';
     const was = slotGives(data, h, b.slot), now = slotGives(data, { ...h, gear: { ...h.gear, [b.slot]: it } }, b.slot);
-    return was === now ? `<p class="wr-gives wr-gives-same">${icon(b.slot === 'offhand' ? 'block' : 'spell')}<span>${esc(now)} — the same as now</span></p>`
-      : `<p class="wr-gives">${icon(b.slot === 'offhand' ? 'block' : 'spell')}<span>${esc(was)} <b>→</b> <strong>${esc(now.replace(/^[^:]+: /, ''))}</strong></span></p>`;
+    return was === now ? `<p class="wr-gives wr-gives-same">${givesPic(b)}<span>${esc(now)} — the same as now</span></p>`
+      : `<p class="wr-gives">${givesPic(b)}<span>${esc(was)} <b>→</b> <strong>${esc(now.replace(/^[^:]+: /, ''))}</strong></span></p>`;
   };
   function draw() {
     const stock = h.shop.stock, it = sel && (sel.from === 'shop' ? stock : h.bag).find(x => x.uid === sel.uid);

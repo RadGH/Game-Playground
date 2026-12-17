@@ -11,6 +11,9 @@ import { heroStats, baseOf, canUse, itemStats, sellPrice, BLOCK_KINDS } from '..
 import { ask } from '../../../../shared/dialog.js';
 import { hp as n } from '../../../../shared/format.js';
 import { icon } from './icons.js';
+import { pic, defendPic, trinketPicture } from './pictures.js';
+/** R5: the painted picture of what a piece gives you — its Defend kind, or its spell / change. */
+const givesPic = b => (b.slot === 'offhand' ? pic(defendPic(BLOCK_KINDS.has(b.offKind) ? 'block' : 'dodge'), { fallback: 'block' }) : trinketPicture(b) ? `<img class="wr-pic" src="${trinketPicture(b)}" alt="" draggable="false" decoding="async">` : icon('spell'));
 import { esc, itemCardHtml, itemName, rarityColor, sheetRows, statAmount, slotGives, SLOT_NAMES, SLOT_JOB, CLASS_NAMES } from './text.js';
 import { openSheet } from './kit.js';
 import { equip, unequip, giveItem, BAG_SIZE } from '../save.js';
@@ -126,8 +129,8 @@ export function openInventory(app, h0, { live = false, onChange = null } = {}) {
     const after = { ...h, gear: { ...h.gear, [b.slot]: it } };
     const was = slotGives(data, h, b.slot), now = slotGives(data, after, b.slot);
     if (b.slot !== 'offhand' && b.slot !== 'trinket') return '';
-    return was === now ? `<p class="wr-gives wr-gives-same">${icon(b.slot === 'offhand' ? 'block' : 'spell')}<span>${esc(now)} — the same as now</span></p>`
-      : `<p class="wr-gives">${icon(b.slot === 'offhand' ? 'block' : 'spell')}<span>${esc(was)} <b>→</b> <strong>${esc(now.replace(/^[^:]+: /, ''))}</strong></span></p>`;
+    return was === now ? `<p class="wr-gives wr-gives-same">${givesPic(b)}<span>${esc(now)} — the same as now</span></p>`
+      : `<p class="wr-gives">${givesPic(b)}<span>${esc(was)} <b>→</b> <strong>${esc(now.replace(/^[^:]+: /, ''))}</strong></span></p>`;
   }
   function detail() {
     const box = root.querySelector('.wr-inv-detail');

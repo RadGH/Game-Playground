@@ -123,7 +123,8 @@
   }
  },
  "maps": {
-  "oathwild": "data/ability-maps/oathwild.json"
+  "oathwild": "data/ability-maps/oathwild.json",
+  "wyrmroad": "data/ability-maps/wyrmroad.json"
  },
  "icons": [
   {

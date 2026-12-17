@@ -1,55 +1,95 @@
-// Things on the road from G.props: breakable crates, food (bread, apple, roast, pie), gold bags and ground weapons. Each
-// kind is built once and pooled; pickups bob and glint so they read against the street.
+// Things on the road from G.props: breakable crates, food, gold and road weapons. Since R5 (2026-12-16, owner: "All the
+// placeholder art should be improved and replaced with real assets if they are available") every one is a painted kit
+// piece, never a code-drawn toon shape:
+//   crate        the Dungeon Kit's painted crate (dungeonkit models/props.glb + its atlas; its planks fly as the same wood)
+//   gold         the fal.ai loot sack (an allowed fal scenery piece: "loot bag", playground CLAUDE.md)
+//   food         the Biome Kit's dishes (biomekit/js/food.js): bread = honey loaf on a board, apple, roast = a ham on the
+//                bone (both rows added to the kit for this), pie = apple pie — drawn 2.6× (a pickup has to read from the
+//                street camera ~15 m off)
+//   weapons      the road weapon's own Tabard prop (chapters.json pickups `tabard`: tool_fork, road_log, road_anchor,
+//                road_candelabra, road_scale, road_chain — avatar-3d/tabard models/props) — the SAME model lies on the
+//                ground, flies when thrown (fx.js) and is held (hd-models.json heroes.held / offhand)
+// Each kind is built once and pooled; pickups bob and glint so they read against the street. The kit models load once
+// per page (preload() behind the chapter's loading cover); until then — the first frames of a page only — a pickup shows
+// its old shape as a loading stand-in and swaps in place when the model is there (like a body's capsule).
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { groundWeaponMesh } from './fx.js';
 import { blobTex, mergeGroup } from './kit.js';
 
-const toon = c => new THREE.MeshToonMaterial({ color: c });
-function crateMesh() {
-  const g = new THREE.Group();
-  const wood = toon('#a0703e'), dark = toon('#6a4624'), iron = toon('#4a4a50');
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), wood); box.position.y = 0.4; g.add(box);
-  for (const y of [0.08, 0.72]) for (const z of [-0.41, 0.41]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.1, 0.03), dark); b.position.set(0, y, z); g.add(b); }
-  for (const x of [-0.41, 0.41]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.84), dark); b.position.set(x, 0.72, 0); g.add(b); }
-  const diag = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.09, 0.03), dark); diag.position.set(0, 0.4, 0.415); diag.rotation.z = 0.78; g.add(diag);
-  for (const x of [-0.36, 0.36]) for (const y of [0.08, 0.72]) { const n = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.04), iron); n.position.set(x, y, 0.43); g.add(n); }
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return g;
+const FOOD_OF = { bread: 'honey_bread', apple: 'apple', roast: 'ham', pie: 'apple_pie' };
+const FOOD_SCALE = 2.6;
+const GOLD_H = 0.62;
+const CRATE_SIZE = 0.8;       // the sim's crate (data: 0.8 m); the kit's is 0.92
+const loader = new GLTFLoader();
+
+// ------------------------------------------------------------------------------------------------ the kit models (once)
+let ART = null, ARTV = null;
+/** Every kit model the road's props use; resolves to { crate(), plank, gold(), food(kind), weapon(pickupId) } builders. */
+export function loadPropArt(data) {
+  ART ??= (async () => {
+    const soft = (what, p) => p.catch(e => { console.warn('[wyrmroad] prop art:', what, e?.message || e); return null; });
+    const [dk, sack, food, ...weps] = await Promise.all([
+      soft('dungeon kit', import('../../../../dungeonkit/js/art.js').then(m => m.loadDungeonArt().then(a => ({ m, a })))),
+      soft('loot sack', loader.loadAsync(new URL('../../../../avatar-3d/fal/models/final/scenery/loot-sack.glb', import.meta.url).href)),
+      soft('biome kit food', import('../../../../biomekit/js/food.js')),
+      ...Object.entries(data.chapters.pickups).map(([id, P]) => soft('road weapon ' + id, P.tabard
+        ? loader.loadAsync(new URL(`../../../../avatar-3d/tabard/models/props/${P.tabard}.glb`, import.meta.url).href).then(g => [id, g.scene, P])
+        : Promise.resolve(null))),
+    ]);
+    const out = {};
+    if (dk) {
+      const mat = dk.a.pieceMaterial({ value: 0 });
+      const crateGeo = dk.a.pieces.get('crate');
+      if (crateGeo) {
+        const k = CRATE_SIZE / 0.92;
+        out.crate = () => { const g = dk.m.instancePieces(dk.a, [{ id: 'crate', at: [0, 0, 0], scale: k }], mat); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
+        // the crate's planks: the crate's own painted wood, squashed into a board (fx.js debris 'plank')
+        const pg = crateGeo.clone(); pg.applyMatrix4(new THREE.Matrix4().makeScale(0.55, 0.07, 0.16)); pg.translate(0, -0.03, 0);
+        pg.setAttribute('iBake', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3), 3));
+        out.plank = { geo: pg, mat };
+      }
+    }
+    if (sack) {
+      const s = sack.scene, box = new THREE.Box3().setFromObject(s), k = GOLD_H / Math.max(0.05, box.max.y - box.min.y);
+      s.scale.setScalar(k); s.position.y = -box.min.y * k;
+      out.gold = () => { const g = new THREE.Group(); g.add(s.clone(true)); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+    }
+    if (food) {
+      const mat = food.foodMaterial();
+      out.food = kind => { const id = FOOD_OF[kind] || 'apple_pie'; const m = new THREE.Mesh(food.foodGeometry(id), mat); m.scale.setScalar(FOOD_SCALE); m.castShadow = true; const g = new THREE.Group(); g.add(m); return g; };
+    }
+    const wmap = new Map(weps.filter(Boolean).map(([id, scene, P]) => [id, { scene, P }]));
+    out.weapon = (id, { thrown = false } = {}) => {
+      const w = wmap.get(id); if (!w) return null;
+      const m = w.scene.clone(true);
+      // a prop file runs its length along +y (the fist at the origin); a shield shows its face along +z
+      const shield = /targe|shield|scutcheon/.test(w.P.held);
+      const g = new THREE.Group(), inner = new THREE.Group(); inner.add(m); g.add(inner);
+      if (shield) inner.rotation.set(-Math.PI / 2, 0, 0); else inner.rotation.set(0, 0, -Math.PI / 2);
+      g.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3());
+      inner.position.set(-c.x, -box.min.y, -c.z);     // lying on the ground, centred
+      if (thrown) inner.position.y -= (box.max.y - box.min.y) / 2;
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      return g;
+    };
+    return out;
+  })();
+  ART.then(a => { ARTV = a; });
+  return ART;
 }
-function foodMesh(kind) {
+/** The loaded art now, or null (still loading). */
+export const propArt = () => ARTV;
+
+function standIn(p, data) {
+  // the old shapes: a loading stand-in only (the first frames of a page), swapped for the kit model when it is there
   const g = new THREE.Group();
-  const add = (geo, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geo, toon(c)); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; g.add(o); return o; };
-  add(new THREE.CylinderGeometry(0.34, 0.3, 0.05, 14), '#e8e0d0', 0, 0.03, 0);      // a plate so food never reads as rubbish
-  if (kind === 'bread') { add(new THREE.SphereGeometry(0.22, 10, 8), '#d8a050', 0, 0.16, 0, 1.4, 0.7, 0.9); for (const x of [-0.12, 0, 0.12]) add(new THREE.BoxGeometry(0.03, 0.02, 0.2), '#a86a2a', x, 0.29, 0); }
-  else if (kind === 'apple') { add(new THREE.SphereGeometry(0.16, 12, 10), '#d83a2a', -0.08, 0.2, 0); add(new THREE.SphereGeometry(0.14, 12, 10), '#9ac83a', 0.13, 0.18, 0.05); add(new THREE.CylinderGeometry(0.01, 0.01, 0.08, 4), '#5a3a1a', -0.08, 0.38, 0); }
-  else if (kind === 'roast') {
-    // A HAM ON THE BONE (owner #106: "the bone is angled and not connected to the meat and tip of the bone properly").
-    // Everything is laid along ONE axis `d` (out to the right and a little up): the round of meat, the narrower shank it
-    // tapers into, the bone shaft coming out of the shank's end, and the bone's knuckle — two round knobs side by side —
-    // capping the shaft's tip.
-    const d = new THREE.Vector3(1, 0.32, 0).normalize(), c0 = new THREE.Vector3(-0.08, 0.19, 0);
-    const at = k => c0.clone().addScaledVector(d, k);
-    const along = o => { o.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d); return o; };
-    along(add(new THREE.SphereGeometry(0.17, 14, 10), '#a8542a', c0.x, c0.y, c0.z, 1.25, 0.95, 1));         // the round
-    const sh = at(0.2); along(add(new THREE.SphereGeometry(0.1, 12, 8), '#9a4a24', sh.x, sh.y, sh.z, 1.4, 0.9, 0.95));   // the shank
-    const glaze = at(-0.02); along(add(new THREE.SphereGeometry(0.12, 10, 8), '#c06a34', glaze.x, glaze.y + 0.07, glaze.z, 1.3, 0.5, 0.85));   // crisp top
-    const b0 = at(0.27), b1 = at(0.42), mid = b0.clone().add(b1).multiplyScalar(0.5);
-    const shaft = add(new THREE.CylinderGeometry(0.028, 0.034, b0.distanceTo(b1), 8), '#f0e8d8', mid.x, mid.y, mid.z);
-    shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
-    for (const s of [-1, 1]) { const k = at(0.44); add(new THREE.SphereGeometry(0.042, 10, 8), '#f4ecdc', k.x, k.y, k.z + s * 0.032); }
-  }
-  else { add(new THREE.CylinderGeometry(0.26, 0.24, 0.14, 14), '#d89a50', 0, 0.12, 0); add(new THREE.CylinderGeometry(0.22, 0.24, 0.02, 14), '#8a2a3a', 0, 0.2, 0); for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.44, 0.02, 0.04), '#e8b060', 0, 0.215, -0.15 + i * 0.1); }
-  return g;
-}
-function goldMesh() {
-  const g = new THREE.Group();
-  const bag = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), toon('#8a6a3a')); bag.scale.set(1, 0.9, 1); bag.position.y = 0.2; g.add(bag);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.1, 8), toon('#6a4a2a')); neck.position.y = 0.4; g.add(neck);
-  const tie = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 4, 10), toon('#d8b050')); tie.rotation.x = Math.PI / 2; tie.position.y = 0.38; g.add(tie);
-  const coin = new THREE.MeshToonMaterial({ color: '#f2c43a', emissive: '#6a4a00', emissiveIntensity: 0.4 });
-  for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 10), coin); c.position.set(0.18 + (i % 3) * 0.08, 0.02 + Math.floor(i / 3) * 0.022, (i % 2) * 0.1 - 0.05); g.add(c); }
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  return g;
+  const m = c => new THREE.MeshToonMaterial({ color: c });
+  if (p.type === 'crate') { const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), m('#a0703e')); b.position.y = 0.4; g.add(b); }
+  else if (p.type === 'weapon') { const w = groundWeaponMesh(p.pickup, data.chapters.pickups[p.pickup]?.color); w.position.y = 0.12; g.add(w); }
+  else { const b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), m(p.type === 'gold' ? '#c8a040' : '#d8a050')); b.position.y = 0.2; g.add(b); }
+  return mergeGroup(g);
 }
 
 export function createProps({ scene, data, quality = 'high', fx }) {
@@ -58,14 +98,21 @@ export function createProps({ scene, data, quality = 'high', fx }) {
   const shadowMat = new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false });
   const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const keyOf = p => p.type === 'food' ? 'food:' + p.kind : p.type === 'weapon' ? 'weapon:' + p.pickup : p.type;
+  loadPropArt(data).then(a => { if (a.plank) fx?.useCrateArt?.(a.plank); if (a.weapon) fx?.useWeapons?.(a.weapon); });
+  function model(p) {
+    const A = ARTV; if (!A) return null;
+    return p.type === 'crate' ? A.crate?.() : p.type === 'food' ? A.food?.(p.kind) : p.type === 'gold' ? A.gold?.() : A.weapon?.(p.pickup);
+  }
+  function fill(g, p) {
+    const inner = g.userData.inner;
+    inner.clear();
+    const m = model(p);
+    if (m) { inner.add(m); g.userData.stand = false; } else { inner.add(standIn(p, data)); g.userData.stand = true; }
+  }
   function make(p) {
     const g = new THREE.Group();
-    let m;
-    if (p.type === 'crate') m = crateMesh();
-    else if (p.type === 'food') m = foodMesh(p.kind);
-    else if (p.type === 'gold') m = goldMesh();
-    else { m = new THREE.Group(); const w = groundWeaponMesh(p.pickup, data.chapters.pickups[p.pickup]?.color); w.position.y = 0.12; m.add(w); }
-    const inner = new THREE.Group(); inner.add(mergeGroup(m)); g.add(inner); g.userData.inner = inner;
+    const inner = new THREE.Group(); g.add(inner); g.userData.inner = inner;
+    fill(g, p);
     const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.scale.set(p.type === 'crate' ? 1.3 : 0.9, 1, p.type === 'crate' ? 1.0 : 0.6); sh.position.y = 0.02; g.add(sh);
     root.add(g); return g;
   }
@@ -82,11 +129,12 @@ export function createProps({ scene, data, quality = 'high', fx }) {
           const o = list.pop() || make(p); o.visible = true; o.userData.key = k;
           v = { o, born: t, glintT: Math.random() }; live.set(p.id, v);
         }
+        if (v.o.userData.stand && ARTV) fill(v.o, p);        // the kit model arrived: swap the loading stand-in
         v.o.position.set(p.x, 0, p.z);
         const inner = v.o.userData.inner;
         if (p.type !== 'crate') {
           const age = t - v.born, pop = Math.min(1, age * 4);
-          inner.position.y = (p.type === 'weapon' ? 0.05 : 0.05) + Math.abs(Math.sin(t * 2.4 + p.id)) * 0.08 + (1 - pop) * 0.6;
+          inner.position.y = 0.05 + Math.abs(Math.sin(t * 2.4 + p.id)) * 0.08 + (1 - pop) * 0.6;
           inner.rotation.y = p.type === 'weapon' ? 0.5 + Math.sin(t * 1.3 + p.id) * 0.3 : t * 0.8 + p.id;
           v.glintT -= dt;
           if (v.glintT <= 0 && fx) { v.glintT = 0.7 + Math.random() * 0.6; fx.flash(p.x + (Math.random() - 0.5) * 0.4, 0.45, p.z + 0.2, p.type === 'food' ? '#fff0d0' : '#fff6c0', 0.6, 0.25); }
@@ -97,6 +145,18 @@ export function createProps({ scene, data, quality = 'high', fx }) {
         const list = pools.get(v.o.userData.key) || []; pools.set(v.o.userData.key, list); list.push(v.o);
       }
     },
+    /** Load the kit models and keep one of each kind the chapter can drop in the pool, shown for the shader warm-up. */
+    async preload() {
+      await loadPropArt(data);
+      const kinds = [{ type: 'crate' }, { type: 'gold' }, ...Object.keys(FOOD_OF).map(kind => ({ type: 'food', kind })), ...Object.keys(data.chapters.pickups).map(pickup => ({ type: 'weapon', pickup }))];
+      for (const p of kinds) {
+        const k = keyOf(p), list = pools.get(k) || []; pools.set(k, list);
+        if (!list.length) { const o = make(p); o.userData.key = k; o.visible = false; list.push(o); }
+        else for (const o of list) if (o.userData.stand) fill(o, p);
+      }
+    },
+    /** The pooled props visible (under the street) for the renderer's shader warm-up, then hidden again. */
+    warm(on) { for (const list of pools.values()) for (const o of list) { o.visible = on; if (on) o.position.set(0, -30, 0); } },
     clear() { for (const [id, v] of live) { v.o.visible = false; const list = pools.get(v.o.userData.key) || []; pools.set(v.o.userData.key, list); list.push(v.o); } live.clear(); },
     setVisible(on) { root.visible = on; },
   };

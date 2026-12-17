@@ -20,6 +20,7 @@ import { createActors, HERO_COLORS } from './actors.js';
 import { buildTheme } from './themes.js';
 import { createFx } from './fx.js';
 import { createProps } from './props.js';
+import { createSpellLook } from './spell-look.js';
 import { skyTex } from './kit.js';
 import { portraitWho } from './hd-map.js';
 import { trackTextureFilter } from '../../../../shared/texfilter.js';
@@ -50,14 +51,20 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
 
   // the parts that depend on quality (body detail, outlines, effect counts) are rebuilt when quality changes
   let actors, fx, props, partsQuality = null;
+  let look = null;   // R5: the Spell Kit look (made below, once)
   function makeParts(q) {
     if (actors) { actors.clear(); scene.remove(actors.root); fx.dispose(); props.clear(); scene.remove(props.root); }
     actors = createActors({ scene, data, quality: q, camera });
     fx = createFx({ scene, data, quality: q, camera, size: () => ({ w: cam.w, h: cam.h }) });
     props = createProps({ scene, data, quality: q, fx });
+    if (look) fx.useSpellKit(look);
     partsQuality = q;
   }
   makeParts(quality);
+  // R5: spells, shots and boss areas on the Spell Kit (js/render/spell-look.js); until it loads (or if it cannot) fx.js
+  // draws them the old way
+  createSpellLook({ THREE, scene, camera, renderer, data, quality, onShake: k => { cam.shake = Math.max(cam.shake, Math.min(0.4, k)); } })
+    .then(l => { look = l; if (l) fx.useSpellKit(l); }).catch(e => console.warn('[wyrmroad] spell look', e?.message));
   /** Quality from the settings: shadows and sharpness change at once; bodies, outlines and street detail on the next chapter load. */
   function applyQuality(q) {
     if (q !== 'low' && q !== 'high') return;
@@ -176,9 +183,10 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       sun.color.set(env.sun[0]); sun.intensity = env.sun[1];
       for (const l of lamps) { l.color.set(env.lamp[0]); l.intensity = env.lamp[1]; }
       renderer.toneMappingExposure = env.exposure || 1.08;
-      fx.clear(); props.clear(); actors.clear();
+      fx.clear(); props.clear(); actors.clear(); look?.clear();
       cam.x = 8; cam.scenicT = 0;
       const warm = await actors.preload(ch, lastG?.heroes || []);
+      try { await props.preload(); } catch (err) { console.error('wyrmroad: road props', err); }   // R5: the kit's crate, loot sack, food, road weapons
       // a chapter with Ossmara's fire: her stone back, which surges through the ground behind the street as the road cracks
       // and burns (fx-acts.js) — built now so its first pass compiles nothing
       if (ch.sky && !flyer) {
@@ -187,9 +195,9 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       fx.acts.setFlyer(ch.sky && flyer ? { obj: flyer.obj, update: dt => flyer.update(dt) } : null);
       if (ch.sky && flyer) { flyer.obj.visible = true; flyer.obj.position.set(cam.x, 8, -12); }
       // shader warm-up: every pooled effect and one body per foe kind are compiled now, not on their first hit
-      fx.warm(true);
+      fx.warm(true); props.warm(true); look?.warm();
       try { await renderer.compileAsync(scene, camera); } catch { /* older drivers: compiled on first draw */ }
-      fx.warm(false); warm?.done(); if (flyer) flyer.obj.visible = false;
+      fx.warm(false); props.warm(false); warm?.done(); if (flyer) flyer.obj.visible = false;
     })();
     loading = job;
     await job;
@@ -224,11 +232,13 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
         actors.sync(G, alpha, dt);
         props.sync(G, dt);
         fx.sync(G, alpha, dt, actors);
+        look?.sync(G, dt);
       }
       const t1 = performance.now();
       placeCamera(G, dt);
       if (theme) theme.update(dt, cam.t, cam.x, G?.quakeT || 0);
       fx.update(dt, camera);
+      if (look) { look.setShake(op.shake); look.update(cam.scenic ? 0 : dt); }
       const t2 = performance.now();
       draw();
       const t3 = performance.now(), k = 0.05;
@@ -239,6 +249,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       actors.handle(events, lastG);
       if (lastG?.cinematic) return;            // a story stage: gestures only (no swing trails, no shake)
       fx.handle(events, lastG, actors);
+      look?.handle(events, lastG, actors);
       for (const ev of events) {
         if (ev.type === 'hit' && (ev.heavy || ev.crit)) cam.shake = Math.max(cam.shake, ev.heavy ? 0.16 : 0.08);
         else if (ev.type === 'perfect' && ev.dodge) cam.shake = Math.max(cam.shake, 0.1);

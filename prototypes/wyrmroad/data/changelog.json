@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-16-real-art",
+      "date": "2026-12-16",
+      "title": "Real art everywhere: spells, icons, bosses and the road",
+      "items": [
+        "Every spell is a real spell now: your hands light up as you cast, Fireballs roar through the air and explode, Ground Slam cracks the road, Frost Ring freezes the ground, a Meteor falls out of the sky onto its circle, Smite calls down lightning, and the ground keeps burning, frosted or glowing for a moment after.",
+        "Enemy bolts, arrows and fire fly as real missiles; boss attacks burst out of the ground as roots, flames and spikes where their circles were.",
+        "Painted pictures for everything you press and pick: your spell, Light, Heavy, Block and Dodge, every Defend skill, every charm. Every bag and Peddler item shows its own picture the moment the bag opens.",
+        "New bodies for bosses that were borrowing others: Maud is a marsh hag, Corwen a shrine cultist, Marrow a barrow ghoul, Orsolya and Sabel look like themselves, Gloomwing and the Wingspawn are real bats, and the Bronze Warden is bronze.",
+        "Squads of foot soldiers are no longer copies of each other: footpads, acolytes, levies and shades come in a few different builds and weapons.",
+        "Crates, gold bags and food on the road are hand-painted now (a ham on the bone, apples, a honey loaf, apple pie), and the six road weapons are real: a pitchfork, a mossy log, a boat anchor, a candelabra, a wyrm scale and a broken chain — the same one on the ground, in your hands and flying when you throw it.",
+        "Thrown knives fly as real daggers.",
+        "Books, lanterns and censers worn at the hip now hang and swing as you walk, instead of sticking to your side.",
+        "Music: a quiet tune on the title and map, the road's own music while you walk, fight music when the screen locks and boss music when a boss stands."
+      ]
+    },
+    {
       "id": "2026-12-16-squads",
       "date": "2026-12-16",
       "title": "Squads: bigger fights you can read",

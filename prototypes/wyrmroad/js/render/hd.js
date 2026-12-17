@@ -24,11 +24,14 @@ import { kindsOf, extraFor, clipsFor } from './hd-clips.js';
 import { recolourBody } from '../../../../model-library/js/recolour.js';
 import { buildGiant, flameAura } from './giants.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createSwing } from './hang.js';
 
 // ------------------------------------------------------------------------------------------------ worn at the hip (R3)
 // An Arcanist's focus (a tome, a lantern, an orb) or a Warden's censer is worn at the hip: the staff / the shield keeps
-// the hands. The Tabard prop's own painted model (models/props/<id>.glb), scaled to HIP_H, hung by its top from the
-// hip bone on the left side — it sways with the hips. One load per prop, cloned per body.
+// the hands. The Tabard prop's own painted model (models/props/<id>.glb), scaled to HIP_H, hung by its top from a point
+// that rides with the hip bone on the left side — and (R5, lead: "they sway with the hips at a fixed offset") it HANGS
+// from there: a damped pendulum (js/render/hang.js) that a walk sets swaying, a roll flings and a stop lets settle, never
+// tipped by the hip's own rocking. One load per prop, cloned per body.
 const HIP_H = 0.3, hipModels = new Map();
 function hipModel(id) {
   if (!hipModels.has(id)) hipModels.set(id, new GLTFLoader().loadAsync(new URL(`../../../../avatar-3d/tabard/models/props/${id}.glb`, import.meta.url).href).then(g => {
@@ -39,22 +42,33 @@ function hipModel(id) {
   }));
   return hipModels.get(id);
 }
-const _hm = new THREE.Matrix4(), _hv = new THREE.Vector3(), _hq = new THREE.Quaternion();
-/** Hang a prop at the body's left hip (body space: +z ahead, +x its left), parented to the hip bone. */
+const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _he = new THREE.Euler();
+/**
+ * Hang a prop at the body's left hip (body space: +z ahead, +x its left). The hang point is fixed in the hip bone's own
+ * space (it rides the hip through a twist); the prop's pivot lives in the body's root and swings under that point.
+ * → { pivot, step(dt) } — step after the body's bones are posed (every frame for a hero).
+ */
 function hangAtHip(t, prop) {
   const bone = t.bones?.pelvis || t.bones?.spine_01; if (!bone) return null;
   t.group.updateMatrixWorld(true);
   const at = t.group.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
   at.x += 0.2; at.y += 0.02; at.z += 0.05;
-  t.group.localToWorld(_hv.copy(at));
-  t.group.getWorldQuaternion(_hq);
-  _hm.compose(_hv, _hq, new THREE.Vector3(1, 1, 1));
-  const local = bone.matrixWorld.clone().invert().multiply(_hm);
-  const pivot = new THREE.Group(); pivot.name = 'hip-pivot';
-  local.decompose(pivot.position, pivot.quaternion, pivot.scale);
-  pivot.add(prop); bone.add(pivot);
+  const off = bone.worldToLocal(t.group.localToWorld(at.clone()));     // the hang point in the hip bone's space
+  const pivot = new THREE.Group(); pivot.name = 'hip-pivot'; pivot.position.copy(at);
+  pivot.add(prop); t.group.add(pivot);
   prop.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-  return pivot;
+  const sw = createSwing({ length: HIP_H * 0.75, damping: 5, max: 0.6, push: 0.35 });   // (tied close at the belt: a short, damped swing)
+  return {
+    pivot, swing: sw,
+    step(dt) {
+      bone.updateWorldMatrix(true, false);
+      _hp.copy(off).applyMatrix4(bone.matrixWorld);
+      t.group.getWorldQuaternion(_hq); _he.setFromQuaternion(_hq, 'YXZ');
+      const { fwd, side } = sw.step(dt, [_hp.x, _hp.y, _hp.z], _he.y);
+      pivot.position.copy(t.group.worldToLocal(_hp));
+      pivot.rotation.set(-fwd, 0, side);
+    },
+  };
 }
 
 let STROKES = {}, strokesP = null;
@@ -228,6 +242,61 @@ async function buildLibrary(spec, { hull = null } = {}) {
   };
 }
 
+// ------------------------------------------------------------------------------------------------ the bat (R5.1)
+// Wingspawn and Gloomwing are the Fauna Kit's bat (faunakit makeBird('bat'): painted fur, a leather membrane between its
+// finger bones, ears; one instanced mesh, the wing beat in its own shader) at a monster's size: its wingspan = the
+// entry's `span` (m). It always flies, wings beating; a swoop strikes with big fast strokes and a dive, a hit throws
+// it sideways, the fallen glide down on their side. Its own material clone (same program) so its flash and fade are its own.
+let FAUNA = null;
+const BAT_SEED = 7;
+const packRGB = c => Math.round(c.r * 255) * 65536 + Math.round(c.g * 255) * 256 + Math.round(c.b * 255);
+async function buildBat(spec) {
+  FAUNA ??= import('../../../../faunakit/js/draw.js');
+  const K = await FAUNA;
+  const one = K.makeBird('bat', { seed: BAT_SEED, look: spec.look ?? 0, quality: 'high' });
+  const mesh = one.object, base = mesh.material;
+  const m = base.clone(); m.onBeforeCompile = base.onBeforeCompile; m.customProgramCacheKey = base.customProgramCacheKey;
+  m.defines = { ...(base.defines || {}) }; m.userData = { ...base.userData };
+  mesh.material = m; mesh.castShadow = true; mesh.frustumCulled = false;
+  // the creature's own colours (enemies.json look.colors: body, belly, accent) on the three paint slots
+  const C = spec.colors;
+  if (C) {
+    const col = mesh.geometry.getAttribute('iCol'), c = new THREE.Color();
+    // lifted so a night creature still reads against a dark street (lessons rule 104): body ≥ 30 % light, belly ≥ 42 %
+    const hsl = { h: 0, s: 0, l: 0 };
+    const srgb = (hex, minL) => { c.set(hex); c.getHSL(hsl); if (hsl.l < minL) c.setHSL(hsl.h, Math.min(1, hsl.s * 1.15), minL); c.convertLinearToSRGB(); return packRGB(c); };
+    col.setXYZ(0, srgb(C.body || '#5a4030', 0.3), srgb(C.belly || C.body || '#8a6a50', 0.42), srgb(C.accent || '#2e221c', 0.22)); col.needsUpdate = true;
+  }
+  const span = one.wingSpan || 0.3, k = spec.span / span;       // drawn scale: wingspan → spec.span
+  const h = (spec.height || 1) / k;                              // so actors.js scales it by height / h = k
+  const lift = new THREE.Group(); lift.add(mesh); lift.position.y = h * 0.35;
+  const obj = new THREE.Group(); obj.name = 'hd:bat'; obj.add(lift);
+  const mats = prepMats(obj);
+  let cur = 'idle', t = Math.random() * 4, once = 0, onceLen = 0.5, onceName = '', dead = false, moving = 0;
+  const pose = () => {
+    const strike = once > 0 && onceName === 'attack', hit = once > 0 && onceName === 'hit';
+    const u = onceLen > 0 ? 1 - once / onceLen : 1;
+    const mode = dead ? 'glide' : strike ? 'takeoff' : 'flap';
+    const pitch = dead ? -1.1 : strike ? 0.55 * Math.sin(Math.PI * u) : moving * 0.25;
+    const bank = dead ? 1.3 : hit ? 0.7 * Math.sin(Math.PI * u) : 0.12 * Math.sin(t * 1.7);
+    one.pose({ mode, t, at: [0, dead ? -h * 0.3 : 0, 0], yaw: 0, pitch, bank });
+  };
+  pose();
+  return {
+    obj, kind: 'bat', h, mats, hd: true,
+    get anim() { return cur; },
+    play(name, { dur = 0 } = {}) {
+      cur = name;
+      if (name === 'dead') { dead = true; return; }
+      dead = false;
+      onceName = name === 'hit' ? 'hit' : 'attack'; onceLen = once = Math.max(0.25, dur || 0.5);
+    },
+    loop(name, rate = 1, fade, speed = null) { cur = name; if (name !== 'dead') dead = false; moving = speed != null ? Math.min(1, speed / 4) : name === 'walk' || name === 'run' ? 1 : 0; },
+    update(dt) { if (!dead) t += dt * (1 + moving * 0.6 + (once > 0 && onceName === 'attack' ? 0.5 : 0)); once = Math.max(0, once - dt); pose(); },
+    dispose() { for (const x of mats) x.dispose(); one.dispose(); },
+  };
+}
+
 // ------------------------------------------------------------------------------------------------ Tabard people
 async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace = null, lod = null } = {}) {
   // lod (Tabard P2): far from the camera a person is drawn as two meshes (actors.js asks for it on Low for everyone but heroes)
@@ -237,7 +306,8 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace =
   t.group.position.y = -m0.minY;
   t.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   // R3: a focus or censer at the hip (its own materials, so it fades with the body)
-  if (spec.hip) { try { const m = await hipModel(spec.hip); const c = m.clone(true); c.traverse(o => { if (o.isMesh) o.material = o.material.clone(); }); hangAtHip(t, c); } catch (e) { console.warn('[wyrmroad] hip', spec.hip, e?.message || e); } }
+  let hip = null;
+  if (spec.hip) { try { const m = await hipModel(spec.hip); const c = m.clone(true); c.traverse(o => { if (o.isMesh) o.material = o.material.clone(); }); hip = hangAtHip(t, c); } catch (e) { console.warn('[wyrmroad] hip', spec.hip, e?.message || e); } }
   const mats = prepMats(obj);
   let body = null; t.group.traverse(o => { if (o.isSkinnedMesh && o.visible && !body) body = o; });
   if (hull && body) { const om = hull(body); if (om) mats.push(om); }
@@ -277,7 +347,10 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace =
     obj, kind: 'tabard', h: m0.h, mats, tabard: t, hd: true, baseKey: spec.baseKey,
     /** Restyle face + hair in place (same body and gear). New layer materials are made fade-able like the rest. */
     async setLook(look) { await t.setLook(look); for (const m of prepMats(obj)) if (!mats.includes(m)) mats.push(m); },
-    get anim() { return d.anim; }, play: d.play, loop: d.loop, update: d.update,
+    get anim() { return d.anim; }, play: d.play, loop: d.loop,
+    update(dt) { d.update(dt); hip?.step(dt); },
+    /** the hip prop's hanger (R5: a pendulum under the hip point) — shots and tests read its swing */
+    get hip() { return hip; },
     /** getting up from the ground (Tabard standUp, fitted to `dur`); false = no clip, the old blend to standing */
     standUp(dur = 0.6) { if (!x?.clipFor('standUp')) return false; d.playKey('standUp', dur); return true; },
     /** Story scenes: the mouth moves like speech while a line is written; a mood on the face (Tabard's own expressions). */
@@ -295,6 +368,7 @@ const MOOD_FACE = { neutral: 'neutral', happy: 'smile', sad: 'sad', angry: 'angr
 /** Build the body a spec names (throws when the model cannot load: the caller keeps the stand-in and says so). */
 export async function buildHd(spec, opts = {}) {
   if (spec.type === 'giant') return buildGiant(spec, opts);
+  if (spec.type === 'bat') return buildBat(spec, opts);
   const kit = await loadHdKit();
   if (!kit) throw new Error('the character models are not available');
   return spec.type === 'tabard' ? buildTabard(kit, spec, opts) : spec.type === 'library' ? buildLibrary(spec, opts) : buildFal(kit, spec, opts);

@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HERO_HEIGHT } from './actors.js';
+import { createSwing } from './hang.js';
 import { glowTex } from './kit.js';
 
 /** Where a scene stands on each street when the scene says nothing: the chapter's start, or its end (the boss's ground). */
@@ -323,7 +324,10 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     hips.getWorldPosition(_hp);
     const yaw = ac.yaw ?? 0, ox = 0.28, oz = 0.12;      // the hero's left hip, a little forward (clear of a held weapon's hilt)
     L.g.position.set(_hp.x + Math.cos(yaw) * ox + Math.sin(yaw) * oz, _hp.y + 0.04, _hp.z - Math.sin(yaw) * ox + Math.cos(yaw) * oz);
-    L.g.rotation.y = yaw;
+    // (R5: it hangs — a pendulum under its hook that a step or a turn sets swinging, js/render/hang.js)
+    L.swing ??= createSwing({ length: 0.24, damping: 4, max: 0.8, push: 0.5 });
+    const { fwd, side } = L.swing.step(dt, [L.g.position.x, L.g.position.y, L.g.position.z], yaw);
+    L.g.rotation.set(-fwd, yaw, side, 'YXZ');
     L.t = (L.t || 0) + dt;
     const talking = voiceLine && shown < lineText.length + 2, pulse = talking ? 1.6 + 0.6 * Math.abs(Math.sin(L.t * 9)) : 0.9 + 0.1 * Math.sin(L.t * 2);
     L.halo.scale.setScalar(0.55 * pulse); L.halo.material.opacity = talking ? 1 : 0.7;

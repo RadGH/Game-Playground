@@ -9,6 +9,9 @@
 //     | { key, type: 'fal', body, weapon, offhand, tint, tintK, glow, recolour?, aura?, ghost? }   enemies, bosses, a fal speaker
 //     | { key, type: 'giant', giant: 'serpent' | 'undermaw' | 'roothand', mood? }           the giants behind the street
 //     | { key, type: 'library', model, height, weapon, recolour? }                         R4 fodder: Model Library troops
+//     | { key, type: 'bat', look, span, height, colors? }                                   R5: the Fauna Kit's bat (Wingspawn, Gloomwing)
+// R5.2: an entry may list `variants` (each a partial entry over the base): a foe picks one by its id, so a squad of the same
+// kind is not one body repeated (render only — the sim never sees it; online both ends pick the same by id).
 //   heroTabard(H, data, { cls, gear, preset, pickup }) → { body, items, look, … }   a hero: looks from the preset, gear on top
 //   wornOf(data, { cls, gear, pickup }) → the parts the hero's gear shows (items.json `look`: Wyrmroad's own part ids)
 //   tabardWear(H, worn) → { items, dual }                // those parts → Tabard items (data/hd-models.json `heroes`)
@@ -46,8 +49,10 @@ export function wornOf(data, { cls, gear = {}, pickup = null } = {}) {
   }
   const P = pickup && data.chapters?.pickups?.[pickup.id];
   if (P) {
-    if (/targe|shield|scutcheon/.test(P.held)) out.offhand = { id: P.held, color: P.color };
-    else { out.held = { id: P.held, color: P.color }; if (!/morningstar|scepter|club/.test(P.held)) out.offhand = { id: 'none' }; }
+    // R5: the road weapon's own Tabard prop (chapters.json pickups `tabard`) — the same model lies on the road and flies
+    const id = P.tabard || P.held;
+    if (/targe|shield|scutcheon/.test(P.held)) out.offhand = { id, color: P.color };
+    else { out.held = { id, color: P.color }; if (!/morningstar|scepter|club/.test(P.held)) out.offhand = { id: 'none' }; }
   }
   return out;
 }
@@ -181,6 +186,20 @@ function librarySpec(entry, def) {
   return s;
 }
 
+/**
+ * R5.2: the variant a foe is drawn as — entry.variants (partial entries over the base, the base itself is variant 0), picked
+ * by the foe's id (same id = same body on every screen). No id (a portrait, a preload): the base. Variants carry no
+ * `variants` of their own.
+ */
+export function variantOf(entry, e) {
+  const vs = entry?.variants;
+  if (!Array.isArray(vs) || !vs.length || !Number.isFinite(e?.id)) return entry;
+  const i = Math.abs(Math.trunc(e.id) * 7 + 3) % (vs.length + 1);
+  if (!i) return entry;
+  const { variants, ...base } = entry;
+  return { ...base, ...vs[i - 1] };
+}
+
 /** The entity hdSpecFor reads for a portrait spec: { hero: { cls, gear, preset } } or { who: speaker / foe / boss id }. */
 export function portraitWho(data, spec) {
   if (spec?.hero) return { side: 'hero', cls: spec.hero.cls, gear: spec.hero.gear || {}, preset: spec.hero.preset || null };
@@ -202,11 +221,13 @@ export function hdSpecFor(H, data, e) {
     else if (entry?.body) spec = falSpec(H, entry);
   } else {
     const def = data.enemies.foes[e.kind] || data.enemies.bosses[e.kind];
-    const entry = H.map.foes?.[e.kind] || H.map.bosses?.[e.kind];
+    let entry = H.map.foes?.[e.kind] || H.map.bosses?.[e.kind];
     if (!def || !entry) return null;
+    entry = variantOf(entry, e);
     if (entry.giant) spec = { type: 'giant', giant: entry.giant, ...(entry.mood ? { mood: entry.mood } : {}) };
     else if (entry.tabard) spec = def.look ? { type: 'tabard', ...tabardFromLook(H, def.look) } : null;
     else if (entry.library) spec = librarySpec(entry, def);
+    else if (entry.kit === 'bat') spec = { type: 'bat', look: entry.look ?? 0, span: entry.span || def.height * 2.2, height: def.height || 1, ...(def.look?.colors ? { colors: def.look.colors } : {}) };
     else if (entry.body) spec = falSpec(H, entry);
   }
   if (!spec) return null;

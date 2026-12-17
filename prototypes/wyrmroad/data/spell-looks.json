@@ -1,0 +1,43 @@
+{
+  "_doc": "How Wyrmroad's spells, shots and boss areas LOOK, drawn by the Spell Kit (avatar-3d/spellkit: the kit's own painted visuals, data/visuals.json) — R5, 2026-12-16. Only the look: the shape, size and timing always come from the rules (data/classes.json spells, enemies.json moves; js/render/spell-look.js reads them), so what you see is exactly what was hit (game-standards §14). A look = a kit visual id or { visual, school (the kit's colour set: fire, ice, holy, nature, arcane, shadow, lightning, poison, physical, fel, dawn, moon, haste, blood), scale }. spells: per spell id — cast (the hands' wind-up and the release), impact (where it lands, over its true shape: disc = the area, ring = its rim, line = a dash, arc = in front, none), linger (the ground that stays ≥ 1.3 s: a visual with a linger phase), seconds (how long). Visuals copied from the Spell Kit's Oathwild catalogue (data/oathwild-catalogue.json) where Oathwild has the same spell. shots: a sim shot's look → the missile that flies it (the kit missile follows the sim's own path); burst = its blast where it lands. zones: an enemy or boss area's look (enemies.json move look) → its impact over the true circle or strip, and for a lasting hazard its ground.",
+  "spells": {
+    "ground_slam": { "cast": "ground_slam", "impact": { "look": "ground_slam", "shape": "disc" }, "linger": { "visual": "meteor", "school": "physical", "scale": 0.8 }, "seconds": 1.6 },
+    "shadow_step": { "cast": { "visual": "dash_generic", "school": "shadow" }, "impact": { "look": { "visual": "shadow_bolt" }, "shape": "line" }, "linger": { "visual": "thunder_strike", "school": "shadow", "scale": 0.5 }, "seconds": 1.4 },
+    "fire_bolt": { "cast": "fireball", "impact": { "look": "fireball", "shape": "disc" }, "linger": { "visual": "meteor", "scale": 0.8 }, "seconds": 2 },
+    "holy_light": { "cast": "heal_generic", "impact": { "look": "heal_generic", "shape": "ring" }, "linger": { "visual": "ring_of_dawn" }, "seconds": 1.8 },
+    "iron_gale": { "cast": "whirlwind", "impact": { "look": "whirlwind", "shape": "spin" }, "linger": { "visual": "arrow_rain", "school": "physical", "scale": 0.4 }, "seconds": 1.3 },
+    "iron_skin": { "cast": { "visual": "buff_generic", "school": "physical" }, "impact": { "look": { "visual": "buff_generic", "school": "physical" }, "shape": "none" }, "aura": { "visual": "aura_warded", "school": "physical" } },
+    "blade_fan": { "cast": { "visual": "melee_slash", "school": "physical" }, "impact": { "look": { "visual": "melee_slash", "school": "physical" }, "shape": "none" } },
+    "hundred_cuts": { "cast": { "visual": "melee_slash", "school": "haste" }, "impact": { "look": { "visual": "melee_slash", "school": "haste" }, "shape": "cuts" }, "linger": { "visual": "thunder_strike", "school": "haste", "scale": 0.55 }, "seconds": 1.4 },
+    "frost_ring": { "cast": "frost_nova", "impact": { "look": "frost_nova", "shape": "ring" }, "linger": { "visual": "ring_of_dawn", "school": "ice" }, "seconds": 2.8 },
+    "meteor": { "cast": "meteor", "impact": { "look": "meteor", "shape": "disc" }, "linger": { "visual": "meteor" }, "seconds": 3 },
+    "smite": { "cast": { "visual": "thunder_strike", "school": "holy" }, "impact": { "look": { "visual": "thunder_strike", "school": "holy" }, "shape": "disc" }, "linger": { "visual": "thunder_strike", "school": "holy" }, "seconds": 1.6 },
+    "sanctuary": { "cast": "heal_generic", "impact": { "look": "heal_generic", "shape": "ring" }, "linger": { "visual": "ring_of_dawn" } }
+  },
+  "shots": {
+    "fire": { "visual": "fireball", "burst": "fireball", "scorch": { "visual": "meteor", "scale": 0.7 } },
+    "wyrmfire": { "visual": "fire_bolt", "burst": "fire_bolt" },
+    "spark": { "visual": "arcane_missile", "school": "ice" },
+    "arcane": { "visual": "arcane_missile" },
+    "thorn": { "visual": "nature_bolt" },
+    "lantern": { "visual": "fire_bolt", "school": "fel" },
+    "bluelamp": { "visual": "frost_bolt" },
+    "glass": { "visual": "orb_shard", "school": "fel" },
+    "bolt": { "visual": "arrow" },
+    "arrow": { "visual": "arrow" }
+  },
+  "zones": {
+    "fire": { "visual": "fireball" },
+    "molten": { "visual": "meteor" },
+    "embers": { "visual": "fire_wall" },
+    "glassfire": { "visual": "fire_wall", "school": "fel" },
+    "greenfire": { "visual": "fire_wall", "school": "fel" },
+    "roots": { "visual": "ice_spikes", "school": "nature" },
+    "glass": { "visual": "ice_spikes", "school": "fel" },
+    "quake": { "visual": "ground_slam" },
+    "arrows": { "visual": "arrow_rain" },
+    "wispburst": { "visual": "frost_nova", "school": "fel" },
+    "shriek": { "visual": "frost_nova", "school": "shadow" },
+    "toll": { "visual": "ground_slam", "school": "arcane" }
+  }
+}

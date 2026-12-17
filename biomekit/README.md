@@ -1,6 +1,7 @@
 # Biome Kit — biomes as data: trees, ground, rocks and props
 
 **Status:** **T5 (2026-12-15, tools overhaul):** "Came from" in display words. H12 (2026-12-12, for Farhaul): **resource nodes** — 11 new prop kinds in a new group "Resource nodes" (iron outcrops and stone quarry faces by purity, oil seeps, a spring, Lumite clusters), section "Resource nodes (H12)". Before: prototype, round 2 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
+**Food rows added 2026-12-16 (Wyrmroad R5):** `apple` (a red apple with its stem and a leaf) and `ham` (a glazed ham on the bone on a board) in `data/food-look.json` — Wyrmroad's road food (bread = `honey_bread`, pie = `apple_pie`); `tests/food.test.mjs` green (81 rows).
 from our other generators, 14 new fantasy), 62 prop kinds (28 rocks, 13 plants and fungi, 13 ruins and remains, 8
 ground patches), a pure planner, a drawing half, and the region door for the world generator. Round 2 (lead's quality
 list): a dense grass field per biome, chiselled chunky rocks, smooth painted mushrooms with gills, crystals with a

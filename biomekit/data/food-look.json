@@ -81,6 +81,8 @@
     "truffle": {"v": "none", "fill": [{"f": "heap", "n": 1, "r": 0.025, "sy": 0.85, "col": "#3a2a20", "cell": "bumpy", "spread": 0}]},
     "wool": {"v": "none", "fill": [{"f": "fluff", "col": "#e8dcc4", "r": 0.035, "n": 5}]},
     "soft_wool": {"v": "none", "fill": [{"f": "fluff", "col": "#fbf8f0", "r": 0.03, "n": 7}]},
-    "feather": {"v": "none", "fill": [{"f": "feather", "col": "#e8dcc8", "tip": "#a8784a"}]}
+    "feather": {"v": "none", "fill": [{"f": "feather", "col": "#e8dcc8", "tip": "#a8784a"}]},
+    "apple": {"v": "none", "parts": [{"k": "ball", "r": 0.042, "sy": 0.9, "n": 8, "m": 5, "col": "#c8302a", "top": "#a8241e", "cell": "skin", "at": [0, 0.038, 0]}, {"k": "stem", "a": [0, 0.07, 0], "b": [0.006, 0.09, 0], "r": 0.0035, "col": "#5a3a1a", "cell": "wood", "sides": 3}, {"k": "leaf", "len": 0.04, "wid": 0.022, "rise": 0.25, "droop": 0.35, "col": "#5a9a3a", "at": [0.004, 0.084, 0], "rot": [0, 0.9, 0]}]},
+    "ham": {"v": "board", "vc": "#9a7048", "parts": [{"k": "ball", "r": 0.075, "sx": 1.3, "sy": 0.72, "n": 8, "m": 5, "col": "#a8542a", "top": "#c86a34", "cell": "crust", "at": [-0.03, 0.074, 0]}, {"k": "ball", "r": 0.042, "sx": 1.4, "sy": 0.8, "n": 7, "m": 4, "col": "#9a4a24", "top": "#b85a2c", "cell": "crust", "at": [0.06, 0.06, 0]}, {"k": "stem", "a": [0.1, 0.064, 0], "b": [0.15, 0.086, 0], "r": 0.012, "r2": 0.011, "col": "#f0e8d8", "cell": "ceramic", "sides": 6}, {"k": "ball", "r": 0.016, "n": 6, "m": 3, "col": "#f4ecdc", "cell": "ceramic", "at": [0.155, 0.09, 0.011]}, {"k": "ball", "r": 0.016, "n": 6, "m": 3, "col": "#f4ecdc", "cell": "ceramic", "at": [0.155, 0.09, -0.011]}]}
   }
 }

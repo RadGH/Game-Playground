@@ -5,8 +5,7 @@
 // Round 3 (four buttons): a shield hero blocks wind-ups and shots coming at it (Defend held); everyone else dodge-rolls
 // out of them (Defend pressed — sometimes just in time, which readies a counter, then Light strikes back); the one spell
 // goes off when it is charged and worth it; a road weapon is picked up with Spell/Action.
-import { nearestFoe, alive, spellReady, DEPTH, inZone, defendKind, kitMove } from './brawl.js';
-import { rankedSpell } from './spells.js';
+import { nearestFoe, alive, spellReady, DEPTH, inZone, defendKind, kitMove, spellOf } from './brawl.js';
 
 const sgn = v => (v < 0 ? -1 : 1);
 
@@ -85,11 +84,12 @@ export function botInput(G, h) {
   if (near >= 3 && h.hp < h.max * 0.5 && !shield && G.rand() < 0.05 && dodge(h, inp, sgn(h.x - t.x), h.z > 0 ? -1 : 1)) return inp;
   // 6. the spell when it is charged and worth it
   if (spellReady(G, h).ok && b.gap <= 0 && h.state === 'idle') {
-    const S = rankedSpell(G.data.classes, h.spell, h.level);
+    const S = spellOf(G, h);
     const worth = S.heal ? G.heroes.some(o => alive(o) && o.hp < o.max * 0.6) || (S.aoe && near >= 2)
       : S.channel || S.buff ? near >= 2
       : S.aoe?.at === 'self' ? near >= 2 || (near >= 1 && t.def?.heavy)
       : S.step ? adz < 0.6 && adx < (S.step.dist || 5) && adx > 0.8
+      : S.reach && !S.shot && !S.fan ? adz < 0.6 && adx < S.reach    // a close flurry (Hundred Cuts): only in reach
       : adz < 0.6 && adx < 8;
     if (worth && G.rand() < 0.08) { h.dir = sgn(dx); inp.spell = true; inp.spellHeld = true; b.gap = 0.5; return inp; }
   }
@@ -132,6 +132,13 @@ function rangedPlay(G, h, b, t, inp) {
   const free = h.state === 'idle';
   const roomTo = dir => (dir > 0 ? right - h.x : h.x - left);
   const blink = kitMove(G, h, 'blink'), reach = blink ? blink.dist : G.T.rollDist;
+  // 0. a spell that isn't a shot (a trinket's: Frost Ring round you, a Meteor ahead): when it would catch someone
+  const S = spellReady(G, h).ok && free && b.gap <= 0 ? spellOf(G, h) : null;
+  if (S && !S.shot) {
+    const around = S.aoe?.at === 'self' ? foes.filter(f => Math.hypot(f.x - h.x, (f.z - h.z) * 1.2) < S.aoe.r * 0.85).length : 0;
+    const ahead = S.aoe?.at === 'ahead' ? foes.find(f => Math.abs(f.z - h.z) < S.aoe.r * 0.6 && Math.abs(Math.abs(f.x - h.x) - S.aoe.ahead) < S.aoe.r * 0.6) : null;
+    if (around >= 2 || (around >= 1 && (swing || close)) || ahead) { if (ahead) h.dir = sgn(ahead.x - h.x); inp.spell = true; inp.spellHeld = true; b.gap = 0.3; return inp; }
+  }
   // 1. get out: a swing coming or someone at arm's length
   const threat = swing || close;
   if (threat && free) {
@@ -162,11 +169,13 @@ function rangedPlay(G, h, b, t, inp) {
   else if (adx < want - 1.2 && roomTo(-sgn(dx)) > 1) inp.mx = -sgn(dx);
   if (adz > 0.3) inp.mz = sgn(dz);
   if (Math.abs(h.z) > DEPTH - 0.2) inp.mz = -sgn(h.z);
+  // mid-shot, never steer backwards: a held direction turns a wind-up round (the shot then flew away from the foe and
+  // a crossbowman at the screen's edge was never hit — found with the Frost Lens, R3)
+  if (h.state === 'move' && (h.mvKind === 'heavy' || h.mvKind === 'combo')) inp.mx = 0;
   // 4. shoot when lined up and out of arm's reach: the Fireball when charged, else Heavy
   if (adz < 0.45 && adx < 8.6 && b.gap <= 0 && free) {
     h.dir = sgn(dx);
-    const S = G.data.classes.spells[h.spell];
-    if (S?.shot && spellReady(G, h).ok && adx <= S.shot.range - 0.3) { inp.mx = 0; inp.spell = true; inp.spellHeld = true; b.gap = 0.25; return inp; }
+    if (S?.shot && adx <= S.shot.range - 0.3) { inp.mx = 0; inp.spell = true; inp.spellHeld = true; b.gap = 0.25; return inp; }
     inp.mx = 0;
     if (adx < 1.6) inp.attack = true; else inp.heavy = true;
     b.gap = 0.15;

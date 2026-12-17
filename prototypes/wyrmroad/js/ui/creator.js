@@ -6,9 +6,9 @@
 // extras). The rows edit the hero's Tabard appearance preset directly (the look the save keeps and online sends); on
 // the Face and Hair tabs the camera glides in to the head and shoulders. Tapping a row's value opens the whole list.
 // Works by mouse, thumb, keyboard and controller (the pad walks the buttons).
-import { heroStats, starterGear, baseOf } from '../sim/items.js';
+import { heroStats, starterGear, baseOf, BLOCK_KINDS } from '../sim/items.js';
 import { icon } from './icons.js';
-import { esc, CLASS_NAMES, spellText, spellCharge, kitText, itemName, holdLine } from './text.js';
+import { esc, CLASS_NAMES, spellText, spellCharge, kitText, itemName, slotGives, SLOT_NAMES } from './text.js';
 import { rankedSpell } from '../sim/spells.js';
 import { HAIR, HAIR_COLOURS, randomPreset, randomName } from './looks.js';
 import { newHero } from '../save.js';
@@ -133,7 +133,8 @@ export function creatorScreen(app, opts = {}) {
   }
   function classTab() {
     const C = data.classes.classes[st.cls], s = heroStats(data.classes, data.items, { cls: st.cls, level: 1, gear: gearOf(st.cls) });
-    const g = gearOf(st.cls), block = (g.offhand ? baseOf(data.items, g.offhand)?.offKind : C.offhand) === 'shield';
+    const g = gearOf(st.cls), block = BLOCK_KINDS.has(g.offhand ? baseOf(data.items, g.offhand)?.offKind : C.offhand);
+    const kit = { cls: st.cls, level: 1, gear: g };
     return `<div class="wr-class-pick" role="radiogroup" aria-label="Class">${CLASS_ORDER.map(c => `<button type="button" class="wr-class-btn${c === st.cls ? ' on' : ''}" role="radio" aria-checked="${c === st.cls}" data-cls="${c}">${icon(CLASS_ICON[c])}<span>${CLASS_NAMES[c]}</span></button>`).join('')}</div>
       <div class="wr-class-detail">
         <p class="wr-class-line">${esc(C.line)}</p>
@@ -143,7 +144,9 @@ export function creatorScreen(app, opts = {}) {
           <div><span>${icon('attack')}Power</span><b>${n(s.power)}</b></div>
           <div><span>${icon('block')}Defence</span><b>${n(s.def)}</b></div>
         </div>
-        <p class="wr-class-gear">${icon('weapon')}<span>${esc(itemName(data.items, g.weapon))} · ${esc(holdLine(data.items, g.weapon))}${g.offhand ? ` + ${esc(itemName(data.items, g.offhand))}` : ''}</span></p>
+        <h4>Starting gear</h4>
+        <ul class="wr-class-kit">${['armour', 'weapon', 'offhand', 'trinket'].map(s => `<li>${icon(s)}<div><small>${esc(SLOT_NAMES[s])}</small><b>${g[s] ? esc(itemName(data.items, g[s])) : 'Found on the road'}</b><span>${esc(slotGives(data, kit, s))}</span></div></li>`).join('')}</ul>
+        <p class="wr-class-note">${icon('info')}<span>Gear changes your buttons: an off hand decides Block or Dodge (shields, bucklers and ward foci block), and a trinket can change your spell or swap it for another.</span></p>
         <h4>Spell</h4>
         <ul class="wr-spell-list">${spellRow(C, s)}</ul>
         <h4>Defend: ${block ? 'Block' : 'Dodge'}</h4>

@@ -23,7 +23,7 @@ const cache = new Map();           // base id → Promise<url>
 const ready = new Map();           // base id → url
 const queue = [];
 let busy = false;
-const SLOT_OF = { weapon: 'mainhand', offhand: 'offhand', head: 'head', chest: 'chest', legs: 'legs', feet: 'feet' };
+const SLOT_OF = { weapon: 'mainhand', offhand: 'offhand', armour: 'armour' };
 // plain clothes under the one piece shown (Tabard's own underwear: nobody is bare)
 const PLAIN = { chest: 'tunic_wanderer', legs: 'leggings_wanderer', feet: 'shoes_wanderer' };
 // bones to aim at, how far round them to show (× the body's height), from which side
@@ -32,7 +32,11 @@ const FRAMES = {
   chest: { bones: ['spine_03'], lift: -0.03, radius: 0.2, yaw: 0.3, pitch: 0.05 },
   legs: { bones: ['calf_l', 'calf_r'], lift: 0.06, radius: 0.24, yaw: 0.45, pitch: 0.05 },
   feet: { bones: ['foot_l', 'foot_r'], lift: 0.02, radius: 0.11, yaw: 0.7, pitch: 0.3 },
+  // R3: an armour set is the whole outfit (helm to boots) framed from the chest up; bracers on the forearm
+  armour: { bones: ['Head', 'spine_02'], lift: -0.02, radius: 0.27, yaw: 0.35, pitch: 0.08 },
+  bracers: { bones: ['lowerarm_l', 'hand_l'], lift: 0, radius: 0.1, yaw: 1.2, pitch: 0.15 },
 };
+const PROPS = id => new URL(`../../../../avatar-3d/tabard/models/props/${id}.glb`, import.meta.url).href;
 
 let K = null;
 /** The Tabard runtime, its data, the hero tables (hd.js) and the Icon Kit's picture list — loaded once. */
@@ -100,11 +104,14 @@ async function propModel(D, id) {
 async function draw(b) {
   const { H, D, T, pics } = await kit();
   if (!H) return null;
-  const slot = SLOT_OF[b.slot]; if (!slot) return null;                 // a trinket: no Tabard piece (its glyph stays)
-  const ids = tabardWear(H, b.look || {}).items;
-  const id = ids.find(x => H.items[x]?.slot === slot) || (b.slot === 'chest' ? ids.find(x => H.items[x]?.slot === 'shoulders') : null);
+  let slot = SLOT_OF[b.slot]; if (!slot) return null;                   // a trinket: no Tabard piece (its glyph stays)
+  const worn = tabardWear(H, b.look || {}), ids = worn.items;
+  // R3 off hands: a focus / censer at the hip is the Tabard prop itself; bracers are a worn piece
+  if (slot === 'offhand' && worn.hip) return drawProp(await loader.loadAsync(PROPS(worn.hip)).then(g => g.scene).catch(() => null), { upright: true });
+  if (slot === 'offhand' && b.look?.bracers) slot = 'bracers';
+  const id = slot === 'armour' ? ids.find(x => H.items[x]?.slot === 'chest') : ids.find(x => H.items[x]?.slot === slot);
   if (!id) return null;
-  if (pics.has(id)) return pics.get(id);                                 // the Icon Kit's painted Tabard picture
+  if (pics.has(id) && slot !== 'armour') return pics.get(id);            // the Icon Kit's painted Tabard picture
   const { scene, camera } = stage();
   if (slot === 'mainhand' || slot === 'offhand') {
     const m = await propModel(D, id).catch(() => null);
@@ -119,8 +126,8 @@ async function draw(b) {
     aim(camera, c, Math.max(s.x, s.y, s.z) * (shield ? 0.56 : 0.5), 0.25, 0.1);
     try { return await shoot(); } finally { scene.remove(group); group.traverse(o => { o.geometry?.dispose?.(); }); }
   }
-  // a worn piece on a plain Tabard body (bald, so a helm is seen whole)
-  const items = Object.entries(PLAIN).filter(([s]) => s !== slot).map(([, x]) => x).concat(id);
+  // a worn piece on a plain Tabard body (bald, so a helm is seen whole); an armour set: all of it
+  const items = slot === 'armour' ? ids.filter(x => !['mainhand', 'offhand'].includes(H.items[x]?.slot)) : Object.entries(PLAIN).filter(([s]) => s !== slot).map(([, x]) => x).concat(id);
   const actor = await T.createTabard({ body: 'male', items, clip: 'idle', calm: 0.4, look: { hair: { id: 'bald' }, facialHair: { id: 'none' } }, texSize: 512 });
   try {
     scene.add(actor.group);
@@ -134,6 +141,19 @@ async function draw(b) {
     aim(camera, target, Hgt * F.radius, F.yaw, F.pitch ?? 0.12);
     return await shoot();
   } finally { scene.remove(actor.group); actor.dispose(); }
+}
+
+/** A prop on its own (a hip focus, a censer): upright, framed whole. */
+async function drawProp(m, { upright = false } = {}) {
+  if (!m) return null;
+  const { scene, camera } = stage();
+  const group = new THREE.Group(); group.add(m);
+  group.rotation.set(0, upright ? 0.6 : 0, upright ? 0 : -Math.PI * 0.25);
+  scene.add(group); group.updateMatrixWorld(true);
+  _box.setFromObject(group);
+  const c = _box.getCenter(new THREE.Vector3()), s = _box.getSize(new THREE.Vector3());
+  aim(camera, c, Math.max(s.x, s.y, s.z) * 0.56, 0.25, 0.12);
+  try { return await shoot(); } finally { scene.remove(group); }
 }
 
 async function pump() {

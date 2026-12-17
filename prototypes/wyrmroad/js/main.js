@@ -14,7 +14,7 @@ import { accountButton, openSignIn } from '../../../shared/rgs-signin.js';
 import { account } from '../../../shared/rgs-account.js';
 import { createBrawl, step } from './sim/brawl.js';
 import { mergeActs } from './sim/route.js';
-import { loadSave, writeSave, loadSettings, writeSettings, SAVE_KEY, describeSaves } from './save.js';
+import { loadSaveInfo, writeSave, loadSettings, writeSettings, SAVE_KEY, describeSaves, acceptCloud, keepMatchesMain } from './save.js';
 import { createInput } from './input/devices.js';
 import { setKeyboardLayout } from './input/bindings.js';
 import { installCursor } from './input/cursor.js';
@@ -58,7 +58,12 @@ async function boot() {
   app.data = mergeActs({ classes, enemies, chapters, items, story, acts, storyActs });   // Acts II/III join the chapter list + story (js/sim/route.js)
   app.T = await loadTuning('data/tuning.json', { game: 'wyrmroad' });
   tunePanel({ game: 'wyrmroad', tuning: app.T });
-  app.save = loadSave(app.data);
+  // which copy to play (R3.8): a save from a newer version makes this page read-only; a lost main save comes back from
+  // the keep copy (an out-of-date tab elsewhere may have written "no heroes" over it)
+  const info = loadSaveInfo(app.data);
+  app.save = info.save;
+  if (info.newer) { app.noSave = true; app.readOnly = true; }
+  else if (info.restored) { writeSave(app.save, false); app.restoredNote = true; }
   app.whatsNew = createWhatsNew({ url: 'data/changelog.json', key: 'wyrmroad' });
   app.whatsNew.ensure();
   app.credits = createCredits({ game: 'wyrmroad', made: 'Wyrmroad is made by Radley Sustaire with Claude.' });
@@ -78,11 +83,24 @@ async function boot() {
   addEventListener('resize', () => app.view.resize());
   account.onChange?.(u => { app.user = u || null; document.querySelectorAll('[data-acct-name]').forEach(n => { n.textContent = u ? (u.username || 'Account') : 'Sign in'; }); });
   try { app.user = await account.user?.(); } catch { app.user = null; }
-  startCloud();
+  if (!app.readOnly) startCloud();
   loading?.classList.add('hidden');
   requestAnimationFrame(frame);
+  if (app.readOnly) { outOfDate(); return; }
   const code = new URLSearchParams(location.search).get('code');
   if (code) { go('title'); openOnline(); } else go('title');
+  if (app.restoredNote) note('Restored your heroes');
+}
+
+/** This page is older than the save on this device (R3.8): it plays nothing and writes nothing until it is reloaded. */
+function outOfDate() {
+  ui.replaceChildren();
+  const box = document.createElement('section');
+  box.className = 'wr-outdated'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-labelledby', 'wr-outdated-h');
+  box.innerHTML = '<h2 id="wr-outdated-h">A newer version of Wyrmroad is out</h2><p>Your heroes were saved by the newer version. Reload the page to play them — this old page will not change your save.</p><button type="button" class="wr-btn wr-primary wr-big">Reload the page</button>';
+  box.querySelector('button').addEventListener('click', () => location.reload());
+  ui.appendChild(box);
+  box.querySelector('button').focus();
 }
 
 /** Graphics/shake/damage-number settings the renderer reads (it owns the drawing; we only say what the player chose). */
@@ -204,7 +222,9 @@ function startCloud() {
     app.cloud = cloudSave({
       game: 'wyrmroad', keys: { save: SAVE_KEY }, describe: v => describeSaves(v, app.data),
       canRestore: () => app.screen !== 'play',
-      onRestore: () => { app.noSave = true; location.reload(); },
+      // never quietly take an account copy with fewer heroes (an out-of-date tab elsewhere may have uploaded none): ask
+      accept: (cloud, local) => acceptCloud(cloud, local),
+      onRestore: () => { app.noSave = true; keepMatchesMain(); location.reload(); },
     });
   }).catch(e => console.info('[wyrmroad] cloud saves unavailable', e?.message));
 }

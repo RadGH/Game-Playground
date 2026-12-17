@@ -67,7 +67,7 @@ export function companionFor(data, lead, chIndex, seed = 7) {
   const order = ['warden', 'arcanist', 'vanguard', 'duelist'];
   const cls = order.find(c => c !== lead.cls) || 'warden';
   const gear = starterGear(data.items, cls);
-  for (const slot of ['head', 'chest', 'legs', 'feet']) {
+  for (const slot of ['armour']) {
     const it = rollItem(data.items, { chapter: data.chapters.chapters[chIndex]?.tier ?? chIndex, cls, rand, slot, upTo: true });
     if (it) gear[slot] = { ...it, rarity: 'common', bonus: [] };
   }

@@ -5,10 +5,10 @@
 // the range the loot roller can make. The class's one spell comes with the class (round 3). Pure: the server, the browser and
 // the tests import it. Modelled on Overdrive Frame's js/net/protocol.js (round 4).
 import { normStory, routeFor } from '../sim/route.js';
-import { SLOTS, baseOf } from '../sim/items.js';
+import { SLOTS, baseOf, bonusCap } from '../sim/items.js';
 import { normalizePreset, PRESET_FORMAT } from '../../../../avatar-3d/tabard/js/preset.js';
 
-export const PROTOCOL = 3;                    // 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
+export const PROTOCOL = 4;                    // 4: four gear slots (armour, weapon, off hand, trinket) and spell charms (R3); 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
 export const STEP_HZ = 60;                    // the server runs every room's brawl 60 steps a second (the sim's own step)
 export const SNAP_EVERY = 3;                  // ...and sends a snapshot every 3rd step: 20 a second (events go every step)
 export const INPUT_BATCH = 1;                 // a browser sends its input every step: 60 tiny messages a second (two at a time measured 15-25 ms slower)
@@ -47,7 +47,8 @@ export function cleanPreset(p) {
 /**
  * One owned item made safe, or null. The base must exist, fit the slot and the class; the rarity must exist; bonus
  * lines are the roller's stats, one per stat, no more than the rarity gives, each within what the roller can make
- * for that base's chapter (min × scale … max × scale, a little slack for rounding).
+ * for that base (items.js bonusCap: its chapter, an armour set's bigger lines, a charm found up to the last tier;
+ * a little slack for rounding).
  */
 export function cleanItem(ITEMS, item, slot, cls) {
   if (!item || typeof item !== 'object') return null;
@@ -55,7 +56,7 @@ export function cleanItem(ITEMS, item, slot, cls) {
   if (!b || (slot && b.slot !== slot) || (cls && !b.cls.includes(cls))) return null;
   const R = ITEMS.rarity.find(r => r.id === item.rarity); if (!R) return null;
   if (b.legendary && R.id !== 'legendary') return null;
-  const lines = b.legendary ? 1 : R.lines, scale = 1 + b.chapter * 0.6, bonus = [], taken = new Set();
+  const lines = b.legendary ? 1 : R.lines, scale = bonusCap(ITEMS, b), bonus = [], taken = new Set();
   for (const ln of Array.isArray(item.bonus) ? item.bonus : []) {
     const o = ln && ITEMS.bonus.find(x => x.stat === ln.stat);
     if (!o || taken.has(o.stat) || !Number.isFinite(ln.v)) return null;

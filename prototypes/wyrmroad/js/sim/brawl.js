@@ -20,8 +20,8 @@
 // Round 3 (owner: "too long spent waiting for enemies to get up"): enemies lie down T.knockdownTime, are safe only
 // T.foeGetUpGrace after, and one knocked down in the last T.foeDownGuard s is only staggered (no floor chains).
 import { rng } from './rng.js';
-import { heroStats, rollItem, levelFor, baseOf } from './items.js';
-import { spellIdOf, rankedSpell, spellGrowth } from './spells.js';
+import { heroStats, rollItem, levelFor, baseOf, BLOCK_KINDS } from './items.js';
+import { heroSpell, rankedSpell, spellGrowth } from './spells.js';
 import { thinkFoe, bossPhaseCheck } from './foes.js';
 import { stageStep, stageStart, bossArrives } from './stage.js';
 import { botInput } from './bots.js';
@@ -37,11 +37,20 @@ export const EVENTS = ['move', 'hit', 'block', 'perfect', 'shieldblock', 'armor'
 
 /** Input presses (edges); `defend` is held and its press is found by the sim (h.defWas). */
 export const EDGES = ['attack', 'heavy', 'spell'];
-/** Block or dodge, from the off hand: a shield (or, from the gear round, a ward focus) blocks; anything else — another
- *  blade, nothing at all — dodge-rolls. The Warden starts with a shield. */
+/** Block or dodge, from the off hand (R3): a shield, a buckler, a strapped arm-shield or a ward focus blocks; anything
+ *  else — another blade, bracers, a focus, a censer, nothing at all — dodge-rolls. The Warden starts with a shield. */
 export function defendKind(G, h) {
   const it = h.gear?.offhand, b = it && baseOf(G.data.items, it);
-  return b && (b.offKind === 'shield' || b.offKind === 'ward') ? 'block' : 'dodge';
+  return b && BLOCK_KINDS.has(b.offKind) && b.cls.includes(h.cls) ? 'block' : 'dodge';
+}
+/** New gear on a hero in a chapter (the bag mid-chapter, tests): numbers, the spell it casts, how long it charges. */
+export function regear(G, e, gear) {
+  const st = heroStats(G.data.classes, G.data.items, { cls: e.cls, level: e.level, gear });
+  const r = e.hp / (e.max || 1);
+  e.gear = gear; e.stats = st; e.max = st.hp; if (e.hp > 0) e.hp = Math.max(1, Math.round(st.hp * r));
+  if (e.spell !== st.spellId) { e.spell = st.spellId; e.charge = Math.min(e.charge, heroSpell(G.data.classes, st, e.level)?.charge || 1); }
+  e.chargeMax = heroSpell(G.data.classes, st, e.level)?.charge || 1;
+  return e;
 }
 /** The hero's Defend upgrade of this kind at their level (classes.json kit.defend: the highest of that kind at or below
  *  the level, only when it fits the hero's Defend — `on` — and off hand — `needs`), or null. */
@@ -78,7 +87,7 @@ export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, a
   const G = {
     t: 0, rand: rng(seed), seed, T, data, ch, chIndex, tier: ch.tier ?? chIndex, hold: null, heroes: [], foes: [], props: [], shots: [], zones: [], events: [],
     nextId: 1, phase: 'walk', secI: section, waveI: 0, camX: 0, quakeT: 0, over: false, outcome: null, said: new Set(),
-    stats: { kills: 0, time: 0, damage: {} },
+    stats: { kills: 0, time: 0, damage: {}, spellDamage: {} },
   };
   heroes.forEach((h, i) => addHero(G, h, i));
   if (ally && ch.ally && G.heroes.length === 1) addAlly(G, ch.ally);
@@ -94,10 +103,11 @@ export function addHero(G, h, i = G.heroes.length) {
     side: 'hero', team: 0, kind: h.cls, pid: h.pid, name: h.name || data.classes.classes[h.cls].name, ctrl: h.ctrl || 'player',
     x: (G.phase === 'fight' ? G.camX - 3 : startX) - i * 0.8, z: [0.8, -0.8, 1.9, -1.9][i % 4], hp: st.hp, max: st.hp,
   });
-  const spell = spellIdOf(data.classes, h);
+  // the spell (R3): the class's own, or the one its trinket gives; charged from the start
+  const spell = st.spellId;
   Object.assign(e, {
     stats: st, cls: h.cls, level: h.level || 1, xp: h.xp || 0, gear: h.gear || {}, preset: h.preset || null,
-    spell, charge: 0, chargeMax: data.classes.spells[spell]?.charge || 1,
+    spell, charge: 0, chargeMax: heroSpell(data.classes, st, h.level || 1)?.charge || 1, mendLeft: 0,
     lives: T.lives + (st.effects.some(f => f.id === 'extralife') ? 1 : 0), combo: 0, comboT: 0,
     buf: Object.fromEntries([...EDGES, 'defend'].map(k => [k, 0])), defWas: false, blockT: 0, pickup: null, reviveT: 0, downClock: 0,
     roll: null, rollCd: 0, counterT: 0, gold: 0, xpGained: 0, kills: 0, inputs: {}, chan: null, pull: null, ward: 0,
@@ -210,6 +220,7 @@ export function step(G, inputs = {}) {
     stepHero(G, h, inp, dt);
   }
   for (const f of G.foes) stepFoe(G, f, dt);
+  if (G.later?.length) stepLater(G);
   stepShots(G, dt); stepZones(G, dt); stepProps(G, dt);
   separate(G);
   stageStep(G, dt);
@@ -228,7 +239,7 @@ function timers(G, e, dt) {
   for (const k of ['stunT', 'invT', 'freezeT', 'slowT', 'guardT', 'downGuardT']) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt);
   // a knockdown-resist meter fills back up after a quiet spell (enemies.json down.refill)
   if (e.meterT > 0) { e.meterT -= dt; if (e.meterT <= 0 && e.def?.down?.resist) { e.downMeter = e.def.down.resist; G.events.push({ type: 'stagger', id: e.id, what: 'ready', left: e.downMeter, of: e.downMeter }); } }
-  if (e.burnT > 0) { e.burnT -= dt; e.burnAcc = (e.burnAcc || 0) + dt; if (e.burnAcc >= 0.5) { e.burnAcc = 0; dealRaw(G, e, Math.max(1, Math.round(e.max * 0.02)), e.burnBy); } }
+  if (e.burnT > 0) { e.burnT -= dt; e.burnAcc = (e.burnAcc || 0) + dt; if (e.burnAcc >= 0.5) { e.burnAcc = 0; dealRaw(G, e, e.burnDmg || Math.max(1, Math.round(e.max * 0.02)), e.burnBy); } }
   if (e.buffs.length) e.buffs = e.buffs.filter(b => (b.until > G.t));
 }
 const buffSum = (e, k) => e.buffs.reduce((a, b) => a + (b[k] || 0), 0);
@@ -458,13 +469,16 @@ function stepChannel(G, h, inp, dt) {
   if (ch.tick <= 0) {
     ch.tick = c.tick;
     const pw = powerOf(h, { spell: false });
-    for (const o of foesOf(G, h)) if ((hittable(o) || o.state === 'air') && Math.hypot(o.x - h.x, (o.z - h.z) * 1.3) <= c.r) deal(G, h, o, { dmg: c.dmg, kb: c.kb, stun: c.stun, up: o.state === 'air' ? 1.5 : 0 }, { pw });
+    for (const o of foesOf(G, h)) if ((hittable(o) || o.state === 'air') && Math.hypot(o.x - h.x, (o.z - h.z) * 1.3) <= c.r) deal(G, h, o, { dmg: c.dmg, kb: c.kb, stun: c.stun, up: o.state === 'air' ? 1.5 : 0, ...spTags(c) }, { pw });
     for (const p of G.props) if (p.type === 'crate' && !p.broken && Math.hypot(p.x - h.x, p.z - h.z) <= c.r) breakCrate(G, p, h);
   }
   physics(G, h, dt, { friction: 0 }); clampToView(G, h);
 }
 function endChannel(G, h) {
   if (h.chan) G.events.push({ type: 'channel', id: h.id, pid: h.pid, spell: h.mv?.id, on: false });
+  // Echo Stone: the spin rings out once more where it ended (half of three ticks)
+  const c = h.mv?.channel, E = h.mv?.mod?.echo && !h.mv.echoed ? h.mv.mod : null;
+  if (h.chan && c && E) addZone(G, h, { x: h.x, z: h.z, r: c.r, delay: E.delay, def: { dmg: c.dmg * 3 * E.echo, kb: c.kb, stun: c.stun, ...spTags(c) }, pw: powerOf(h, { spell: false }) });
   h.chan = null; h.vx = 0; h.vz = 0;
   h.state = 'move'; h.mv = { anim: 'ready', t: [0, 0, h.mv?.channel?.rec ?? 0.25] }; h.mvKind = 'chanEnd'; h.st = 0; h.hitSet = new Set(); h.fired = true; h.windMul = 1;
 }
@@ -519,13 +533,21 @@ export function stepMove(G, e, dt) {
     if (mv.beam) beamHits(G, e, mv);
   }
   // a finisher: one burst around you as the hitting part ends (Hundred Cuts)
-  if ((ph === 'rec' || ph === 'end') && mv.finish && !e.finished) { e.finished = true; addZone(G, e, { x: e.x + e.dir * (mv.finish.ahead || 0), z: e.z, r: mv.finish.r, delay: 0, def: mv.finish, pw: powerOf(e, mv) }); }
+  if ((ph === 'rec' || ph === 'end') && mv.finish && !e.finished) {
+    e.finished = true; addZone(G, e, { x: e.x + e.dir * (mv.finish.ahead || 0), z: e.z, r: mv.finish.r, delay: 0, def: mv.finish, pw: powerOf(e, mv) });
+    const E = mv.mod?.echo && !mv.echoed ? mv.mod : null;     // Echo Stone: the burst goes off again
+    if (E) addZone(G, e, { x: e.x + e.dir * (mv.finish.ahead || 0), z: e.z, r: mv.finish.r, delay: E.delay, def: mv.finish, pw: powerOf(e, mv) * E.echo });
+  }
   if (ph === 'end') endMove(G, e);
 }
 
 /** Effects that start once when a move's hitting part begins: shots, fans, areas, steps, heals, buffs, zones, rain. */
 function fireMove(G, e, mv) {
   const pw = powerOf(e, mv);
+  // Echo Stone (R3): the spell goes off again a moment later, where it was cast, at a part of its strength
+  if (e.side === 'hero' && mv.spell && mv.mod?.echo && !mv.echoed && (mv.shot || mv.fan || mv.aoe || mv.step || mv.heal)) {
+    (G.later || (G.later = [])).push({ at: G.t + mv.mod.delay, id: e.id, x: e.x, z: e.z, dir: e.dir, mv: echoOf(mv, mv.mod.echo) });
+  }
   if (mv.shot) { const s = fireShot(G, e, mv.shot, 0, pw); s.basic = e.side === 'hero' && BASIC.has(e.mvKind); }
   if (mv.fan) { const n = mv.fan.n; for (let i = 0; i < n; i++) fireShot(G, e, mv.fan, n === 1 ? 0 : (i / (n - 1) - 0.5) * mv.fan.spread, pw); }
   if (mv.aoe) {
@@ -551,18 +573,19 @@ function fireMove(G, e, mv) {
     const t = nearestFoe(G, e, 99) || e;
     for (let i = 0; i < mv.rain.n; i++) addZone(G, e, { x: t.x + (G.rand() - 0.5) * mv.rain.spread, z: clamp(t.z + (G.rand() - 0.5) * 4, -DEPTH, DEPTH), r: mv.rain.r, delay: mv.rain.delay + i * 0.12, def: mv.rain, pw });
   }
-  if (mv.step) {   // Shadow Step: pass through everyone in front, hitting each
-    const from = e.x, to = clampViewX(G, e.x + e.dir * mv.step.dist);
+  if (mv.step) {   // Shadow Step: pass through everyone in front, hitting each (an echo cuts the same path again, standing still)
+    const from = mv.echoed ? mv.from : e.x, to = mv.echoed ? mv.to : clampViewX(G, e.x + e.dir * mv.step.dist);
+    if (!mv.echoed && mv.mod?.echo) { const job = G.later?.[G.later.length - 1]; if (job?.id === e.id) Object.assign(job.mv, { from, to }); }
     for (const o of foesOf(G, e)) if (hittable(o) && (o.x - from) * e.dir > -0.3 && (o.x - to) * e.dir < 0.3 && Math.abs(o.z - e.z) < 1.0) {
       for (let c = 0; c < (mv.step.cuts || 1); c++) if (alive(o)) deal(G, e, o, mv.step, { pw });
       // the cuts left behind open a moment later where each enemy stood
       if (mv.step.echo) addZone(G, e, { x: o.x, z: o.z, r: mv.step.echo.r, delay: mv.step.echo.delay, def: mv.step.echo, pw });
     }
-    e.x = to; e.invT = Math.max(e.invT, 0.3);
+    if (!mv.echoed) { e.x = to; e.invT = Math.max(e.invT, 0.3); }
   }
-  if (mv.heal) for (const o of [...G.heroes, ...G.foes.filter(f => f.team === 0)]) if (alive(o) && o.team === e.team && Math.hypot(o.x - e.x, o.z - e.z) <= mv.heal.r) { const amt = Math.round(o.max * mv.heal.amount + (e.stats?.spell || 0) * 0.5); o.hp = Math.min(o.max, o.hp + amt); G.events.push({ type: 'heal', id: o.id, amount: amt }); }
+  if (mv.heal) for (const o of [...G.heroes, ...G.foes.filter(f => f.team === 0)]) if (alive(o) && o.team === e.team && Math.hypot(o.x - e.x, o.z - e.z) <= mv.heal.r) { const amt = Math.round((o.max * mv.heal.amount + (e.stats?.spell || 0) * 0.5) * (mv.healK || 1)); o.hp = Math.min(o.max, o.hp + amt); G.events.push({ type: 'heal', id: o.id, amount: amt }); }
   if (mv.healFoes) for (const o of G.foes) if (alive(o) && o.team === e.team && o !== e && Math.hypot(o.x - e.x, o.z - e.z) <= mv.healFoes.r) { const amt = Math.round(o.max * mv.healFoes.amount); o.hp = Math.min(o.max, o.hp + amt); G.events.push({ type: 'heal', id: o.id, amount: amt }); }
-  if (mv.buff) {
+  if (mv.buff && !mv.echoed) {
     const who = mv.buff.who === 'party' ? [...G.heroes, ...G.foes.filter(f => f.team === 0)].filter(o => alive(o) && Math.hypot(o.x - e.x, o.z - e.z) <= mv.buff.r) : [e];
     for (const o of who) {
       o.buffs.push({ ...mv.buff, until: G.t + mv.buff.time, from: mv.name });
@@ -571,7 +594,7 @@ function fireMove(G, e, mv) {
       G.events.push({ type: 'buff', id: o.id, name: mv.name, time: mv.buff.time, shield: o.ward || 0 });
     }
   }
-  if (mv.zone) G.zones.push({ id: G.nextId++, kind: 'sanctuary', owner: e.id, team: e.team, x: e.x, z: e.z, r: mv.zone.r, t: 0, life: mv.zone.time, def: mv.zone });
+  if (mv.zone && !mv.echoed) G.zones.push({ id: G.nextId++, kind: 'sanctuary', owner: e.id, team: e.team, x: e.x, z: e.z, r: mv.zone.r, t: 0, life: mv.zone.time, def: mv.zone });
   if (mv.summon) summonFoes(G, mv.summon);
   // a wisp's burst: the blast is the last thing it does
   if (mv.selfDestruct && e.side === 'foe') { e.selfBurst = true; killed(G, e); }
@@ -722,6 +745,7 @@ export function deal(G, a, o, hit, opts = {}) {
   if (o.side === 'hero' && o.ward > 0) { const soak = Math.min(o.ward, dmg); o.ward -= soak; dmg -= soak; if (dmg <= 0) { G.events.push({ type: 'block', id: o.id, by: a?.id, dmg: 0, x: o.x, y: 1.1, z: o.z, ward: true }); return 0; } }
   o.hp -= dmg;
   G.stats.damage[a?.pid || a?.id] = (G.stats.damage[a?.pid || a?.id] || 0) + dmg;
+  if (hit.sp && a?.side === 'hero') G.stats.spellDamage[a.pid || a.id] = (G.stats.spellDamage[a.pid || a.id] || 0) + dmg;   // what the spell did (Results, the spell sim)
   G.events.push({ type: 'hit', id: o.id, by: a?.id, dmg, crit, x: o.x, y: o.y + 1.1, z: o.z, heavy: !!(hit.down || hit.up > 3) });
   // Iron Skin's thorns: whoever strikes you in melee takes some back
   if (o.side === 'hero' && a && a.side !== 'hero' && !opts.isShot && !opts.thorns) { const th = buffSum(o, 'thorns'); if (th > 0 && alive(a)) deal(G, o, a, { dmg: th, kb: 2, stun: 0.3 }, { pw: o.stats.power, thorns: true }); }
@@ -734,8 +758,10 @@ export function deal(G, a, o, hit, opts = {}) {
   // hit pause on solid blows
   if (hit.down || hit.up > 3 || crit) { o.hs = T.hitStop; if (a) a.hs = T.hitStop; }
   if (hit.freeze) { o.freezeT = Math.max(o.freezeT, hit.freeze); o.shatterK = hit.shatter || 0; }
-  if (hit.slow) { o.slowT = 2; o.slowK = hit.slow; }
-  if (hit.burn) { o.burnT = hit.burn; o.burnBy = a; }
+  if (hit.slow) { const was = o.slowT > 0 ? o.slowK || 0 : 0; o.slowT = Math.max(o.slowT || 0, hit.slowT || 2); o.slowK = Math.max(was, hit.slow); }
+  if (hit.burn) { o.burnT = hit.burn; o.burnBy = a; o.burnDmg = hit.burnK ? Math.max(1, Math.round((opts.pw ?? a?.stats?.spell ?? 10) * hit.burnK), hit.burnOwn ? Math.round(o.max * 0.02) : 0) : 0; }
+  // Mender's Ring (R3): each enemy the spell hits heals the caster, a few a cast
+  if (hit.mend && a?.side === 'hero' && a.mendLeft > 0 && alive(a) && o.side !== 'hero') { a.mendLeft--; const amt = Math.max(1, Math.round(a.max * hit.mend)); a.hp = Math.min(a.max, a.hp + amt); G.events.push({ type: 'heal', id: a.id, amount: amt }); }
   // a fight that ends when she calms down (Ossmara, Maddened): no death, the section is won
   if (o.def?.calmAt && o.team === 1 && o.hp <= o.max * o.def.calmAt) { o.hp = Math.max(1, Math.round(o.max * o.def.calmAt)); calmDown(G, o); return dmg; }
   if (o.def && isBig(o.def)) { if (o.hp <= 0) { o.hp = 0; killed(G, o); } return dmg; }   // a body too big to knock about
@@ -890,7 +916,9 @@ export function levelUp(G, h, lv) {
 }
 
 function dropFor(G, h, { minRarity = 'common', bossSet = false }, o) {
-  const it = rollItem(G.data.items, { chapter: G.tier, cls: h.cls, rand: G.rand, minRarity });
+  // a boss drops its chapter's armour set for your class (R3); everyone else a piece for one of the four slots
+  const set = bossSet && G.data.items.items.find(b => b.slot === 'armour' && b.chapter === G.tier && b.cls.includes(h.cls));
+  const it = set ? rollItem(G.data.items, { chapter: G.tier, cls: h.cls, rand: G.rand, minRarity, base: set.id }) : rollItem(G.data.items, { chapter: G.tier, cls: h.cls, rand: G.rand, minRarity });
   if (it) G.events.push({ type: 'loot', pid: h.pid, item: it, x: o.x, z: o.z, boss: bossSet });
   // a boss also has a small chance at this chapter's legendary for your class
   if (bossSet) {
@@ -937,8 +965,15 @@ export function spellReady(G, h) {
 function castSpell(G, h) {
   const id = h.spell, r = spellReady(G, h);
   if (!r.ok) { G.events.push({ type: 'cooldown', id: h.id, pid: h.pid, spell: id, left: r.left || 0 }); return false; }
-  const S = rankedSpell(G.data.classes, id, h.level);
+  const S = spellOf(G, h);
   h.charge = h.chargeMax = S.charge || 1;
+  // a censer (R3): healing done +10%
+  const hb = h.stats.effects.filter(f => f.id === 'healbonus').reduce((a, f) => a + f.amount, 0);
+  if (hb) S.healK = (S.healK || 1) * (1 + hb);
+  if (S.zone && S.healK) S.zone.heal = Math.round(S.zone.heal * S.healK * 10000) / 10000;
+  // a trinket's change that rides on every blow of the spell (burning, slowing, mending)
+  tagSpell(S, S.mod || {});
+  if (S.mod) { if (S.mod.mend) h.mendLeft = S.mod.most || 3; if (S.mod.echo && S.buff) S.buff.time *= 1 + S.mod.echo; if (S.mod.echo && S.zone) S.zone.time *= 1 + S.mod.echo; }
   const mv = { ...S, spell: true, id };
   // Staff of Three Flames: the Fireball splits
   if (id === 'fire_bolt' && h.stats.effects.some(f => f.id === 'splitbolt')) { mv.fan = { ...S.shot, n: 3, spread: 1.4 }; delete mv.shot; }
@@ -946,6 +981,41 @@ function castSpell(G, h) {
   startMove(G, h, mv, 'spell', { name: S.name });
   G.events.push({ type: 'spell', id: h.id, pid: h.pid, spell: id, fx: S.fx });
   return true;
+}
+
+/** The spell a hero in a chapter casts now: h.spell (its trinket may have made it another) at their level, with the
+ *  trinket's change — a fresh copy (the bots, the cast and the HUD read it). */
+export const spellOf = (G, h) => rankedSpell(G.data.classes, h.spell, h.level, h.stats?.spellMod);
+/** A trinket's change rides on every blow of a spell: each object in it that deals damage carries the mark. */
+function tagSpell(o, mod, depth = 0) {
+  if (!o || typeof o !== 'object' || Array.isArray(o) || depth > 4) return;
+  if (o.dmg != null) {
+    o.sp = true;
+    if (mod.burn) { if (o.burn) o.burnOwn = true; o.burn = Math.max(o.burn || 0, mod.burn); o.burnK = mod.burnK; }
+    if (mod.slow) { o.slow = Math.max(o.slow || 0, mod.slow); o.slowT = mod.slowTime; }
+    if (mod.mend) o.mend = mod.mend;
+  }
+  for (const [k, v] of Object.entries(o)) if (k !== 'mod' && k !== 't' && v && typeof v === 'object') tagSpell(v, mod, depth + 1);
+}
+/** The marks a blow made from a spell's part keeps (a spin's tick, a burning patch, a split blast). */
+const spTags = d => (d?.sp ? { sp: true, burn: d.burn, burnK: d.burnK, burnOwn: d.burnOwn, slowT: d.slowT, mend: d.mend, ...(d.slow ? { slow: d.slow } : {}) } : {});
+/** Echo Stone: the same cast at a part of its strength (damage and healing), marked so it doesn't echo again; it
+ *  never knocks anyone down (the knock-down budget, R1). */
+function echoOf(mv, k) {
+  const soft = o => { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) return o.slice(); const c = {}; for (const [key, v] of Object.entries(o)) c[key] = key === 'mod' ? v : soft(v); if (c.down) { c.down = false; c.up = 0; c.stun = Math.max(c.stun || 0, 0.5); } return c; };
+  return { ...soft(mv), echoed: true, power: (mv.power || 1) * k, healK: (mv.healK || 1) * k };
+}
+/** Spells that go off later (Echo Stone): from where they were cast, the way the hero faced then. */
+function stepLater(G) {
+  const due = G.later.filter(j => G.t >= j.at); if (!due.length) return;
+  G.later = G.later.filter(j => G.t < j.at);
+  for (const j of due) {
+    const h = byId(G, j.id); if (!h || !alive(h)) continue;
+    const keep = { x: h.x, z: h.z, dir: h.dir };
+    h.x = j.x; h.z = j.z; h.dir = j.dir;
+    try { fireMove(G, h, j.mv); } finally { h.x = keep.x; h.z = keep.z; h.dir = keep.dir; }
+    G.events.push({ type: 'spell', id: h.id, pid: h.pid, spell: h.spell, fx: j.mv.fx, echo: true, x: j.x, z: j.z });
+  }
 }
 
 /** A foe holding a hero (a bruiser's grab) lets go. */
@@ -1087,7 +1157,7 @@ function burst(G, s, owner) {
   const sp = s.def.split;
   if (sp && owner) for (let i = 0; i < sp.n; i++) {
     const a = (i / sp.n) * Math.PI * 2;
-    addZone(G, owner, { x: s.x + Math.cos(a) * sp.gap, z: s.z + Math.sin(a) * sp.gap * 0.6, r: sp.r, delay: sp.delay, def: { dmg: sp.dmg, kb: sp.kb, stun: sp.stun, look: s.look }, pw: s.pw, team: s.team });
+    addZone(G, owner, { x: s.x + Math.cos(a) * sp.gap, z: s.z + Math.sin(a) * sp.gap * 0.6, r: sp.r, delay: sp.delay, def: { dmg: sp.dmg, kb: sp.kb, stun: sp.stun, look: s.look, ...spTags(sp) }, pw: s.pw, team: s.team });
   }
 }
 /** Round 3: a blow with downR knocks down only near its centre; further out it pushes and staggers. */
@@ -1147,7 +1217,7 @@ function stepZones(G, dt) {
       zn.tick = (zn.tick || 0) + dt;
       for (const o of [...G.heroes, ...G.foes]) if (alive(o) && Math.hypot(o.x - zn.x, o.z - zn.z) <= zn.r) {
         if (o.team === zn.team) { if (zn.tick >= 0.5) o.hp = Math.min(o.max, o.hp + Math.round(o.max * zn.def.heal)); }
-        else { o.slowT = 0.3; o.slowK = zn.def.slow; if (zn.def.dmg && zn.tick >= 0.5) { const ow = byId(G, zn.owner); deal(G, ow, o, { dmg: zn.def.dmg }, { pw: ow?.stats?.spell ?? 10, noReact: true }); } }
+        else { o.slowT = 0.3; o.slowK = zn.def.slow; if (zn.def.dmg && zn.tick >= 0.5) { const ow = byId(G, zn.owner); deal(G, ow, o, { dmg: zn.def.dmg, ...spTags(zn.def) }, { pw: ow?.stats?.spell ?? 10, noReact: true }); } }
       }
       if (zn.tick >= 0.5) zn.tick = 0;
       if (zn.t >= zn.life) zn.done = true;
@@ -1159,7 +1229,7 @@ function stepZones(G, dt) {
         const owner = byId(G, zn.owner);
         const targets = zn.team === 1 ? [...G.heroes, ...G.foes.filter(f => f.team === 0)] : G.foes.filter(f => f.team === 1);
         for (const o of targets) if (hittable(o) && o.y < 0.6 && inZone(zn, o)) {
-          deal(G, owner, o, { dmg: zn.def.dmg || 0.3, slow: zn.def.slow }, { pw: zn.pw, noReact: true, ground: true });
+          deal(G, owner, o, { dmg: zn.def.dmg || 0.3, ...spTags(zn.def), slow: zn.def.slow }, { pw: zn.pw, noReact: true, ground: true });
           if (zn.def.slow) { o.slowT = 0.6; o.slowK = zn.def.slow; }
         }
       }

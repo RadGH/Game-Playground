@@ -23,6 +23,39 @@ import { EXTRA } from '../../../../avatar-3d/tabard/js/anims-catalog.js';
 import { kindsOf, extraFor, clipsFor } from './hd-clips.js';
 import { recolourBody } from '../../../../model-library/js/recolour.js';
 import { buildGiant, flameAura } from './giants.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ------------------------------------------------------------------------------------------------ worn at the hip (R3)
+// An Arcanist's focus (a tome, a lantern, an orb) or a Warden's censer is worn at the hip: the staff / the shield keeps
+// the hands. The Tabard prop's own painted model (models/props/<id>.glb), scaled to HIP_H, hung by its top from the
+// hip bone on the left side — it sways with the hips. One load per prop, cloned per body.
+const HIP_H = 0.3, hipModels = new Map();
+function hipModel(id) {
+  if (!hipModels.has(id)) hipModels.set(id, new GLTFLoader().loadAsync(new URL(`../../../../avatar-3d/tabard/models/props/${id}.glb`, import.meta.url).href).then(g => {
+    const m = g.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+    const k = HIP_H / Math.max(0.05, size.y, size.x, size.z);
+    m.scale.setScalar(k); m.position.set(-(box.min.x + box.max.x) / 2 * k, -box.max.y * k, -(box.min.z + box.max.z) / 2 * k);
+    const wrap = new THREE.Group(); wrap.name = 'hip:' + id; wrap.add(m); return wrap;
+  }));
+  return hipModels.get(id);
+}
+const _hm = new THREE.Matrix4(), _hv = new THREE.Vector3(), _hq = new THREE.Quaternion();
+/** Hang a prop at the body's left hip (body space: +z ahead, +x its left), parented to the hip bone. */
+function hangAtHip(t, prop) {
+  const bone = t.bones?.pelvis || t.bones?.spine_01; if (!bone) return null;
+  t.group.updateMatrixWorld(true);
+  const at = t.group.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
+  at.x += 0.2; at.y += 0.02; at.z += 0.05;
+  t.group.localToWorld(_hv.copy(at));
+  t.group.getWorldQuaternion(_hq);
+  _hm.compose(_hv, _hq, new THREE.Vector3(1, 1, 1));
+  const local = bone.matrixWorld.clone().invert().multiply(_hm);
+  const pivot = new THREE.Group(); pivot.name = 'hip-pivot';
+  local.decompose(pivot.position, pivot.quaternion, pivot.scale);
+  pivot.add(prop); bone.add(pivot);
+  prop.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  return pivot;
+}
 
 let STROKES = {}, strokesP = null;
 /** Tabard's measured strokes: where each attack clip lands its blow (s) — the one-shot is sped so it meets the wind-up. */
@@ -165,6 +198,8 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace =
   const obj = new THREE.Group(); obj.name = 'hd:tabard-' + spec.body; obj.add(t.group);
   t.group.position.y = -m0.minY;
   t.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  // R3: a focus or censer at the hip (its own materials, so it fades with the body)
+  if (spec.hip) { try { const m = await hipModel(spec.hip); const c = m.clone(true); c.traverse(o => { if (o.isMesh) o.material = o.material.clone(); }); hangAtHip(t, c); } catch (e) { console.warn('[wyrmroad] hip', spec.hip, e?.message || e); } }
   const mats = prepMats(obj);
   let body = null; t.group.traverse(o => { if (o.isSkinnedMesh && o.visible && !body) body = o; });
   if (hull && body) { const om = hull(body); if (om) mats.push(om); }

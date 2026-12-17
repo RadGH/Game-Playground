@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-16-four-gear-slots",
+      "date": "2026-12-16",
+      "title": "Four gear slots, and charms that change your spell",
+      "items": [
+        "Gear is simpler: Armour, Weapon, Off hand and Trinket. Armour is one whole outfit, helm to boots, so a single find changes your whole look.",
+        "Each slot drives one thing. Your weapon is your Light and Heavy, your off hand decides whether Defend blocks or dodges, and your trinket is your spell.",
+        "Every hero can block or dodge now. Shields, bucklers, strapped arm-shields and the Arcanist's ward foci block; second blades, bracers, foci and censers dodge. Vanguards wear bracers or an arm-shield with their great blade, and Arcanists carry a book, lantern or orb at the hip.",
+        "Spell charms: eight trinkets swap your spell for another one (spin with Iron Gale, call down a Meteor, ring a Sanctuary…), and six change it for any hero: bigger, faster to charge, burning, slowing, healing you or casting twice.",
+        "An Arcanist with a ward focus blocks behind a shell of light. A Warden's censer makes your heals 10% stronger.",
+        "The Bag is new: four big slots around your hero, each saying what it gives you, filter buttons for the bag, and the picked item side by side with what you wear, including how it changes your Defend or spell. Helmet, cape and face cover switches moved here from Settings.",
+        "Bosses drop their chapter's armour. The Peddler sells all four kinds.",
+        "Your heroes carry over: their four armour pieces become one set (at the best rarity they had), old spare pieces are sold for you, and a spell you had picked in the old spell book comes back as its charm in your bag.",
+        "Enemies get up a little faster after a knock-down, and the Fireball charges in 6 seconds."
+      ]
+    },
+    {
       "id": "2026-12-16-one-set-of-heroes",
       "date": "2026-12-16",
       "title": "Every hero hand-painted, and a new Ossmara",

@@ -46,6 +46,12 @@ step(G, { [pid]: { mx, mz, attack, heavy, spell, defend, spellHeld } });   // 1/
 - Animation: an entity's `anim` is its looping clip (`idle walk run block`); one-shot clips arrive as `move`
   events `{ id, anim, kind, dur, wind }` (play `anim` for `dur` seconds, its hit lands after `wind`). `hit` events flash
   and flinch; states `hurt air down out dead held roll` each have a look (see render helper brief).
+- Gear (R3): `heroStats` gives `spellId` (the class's spell, or the one a trinket gives) and `spellMod` (a trinket's
+  change); a hero's `h.spell` is that id and `spellOf(G, h)` the spell it casts now (`spells.js rankedSpell` → ranks →
+  `applyMod`: sizes, damage, healing, charge time). At the cast every part of the spell that deals damage is marked
+  (`sp`, plus burning / slowing / mending from the trinket) so `deal` applies them and counts `G.stats.spellDamage`;
+  an Echo Stone queues the same cast at half strength in `G.later` (plain data). `defendKind` = Block for the off-hand
+  kinds in `items.js BLOCK_KINDS`; `regear(G, h, gear)` changes a hero's gear mid-chapter (the Bag).
 
 ## Session contract (local: `js/game.js`, UI helper; online: `js/net/session.js`, net helper)
 
@@ -125,16 +131,29 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
 
 ## Save (UI helper — `js/save.js`)
 
-localStorage key `wyrmroad.save.v1`, cloud saves through `shared/rgs-cloudsave.js` with the full conflict kit
-(game-standards §3). Shape (SAVE_VERSION 2 since R2; a version-1 save loads: each hero's old Chibi-shaped `look` becomes its
-`preset` once and is dropped): `{ v: 2, playedAt, heroes: [{ id, name, cls, preset (Tabard look preset), level, xp, gold, gear: { slot: item },
-bag: [item], spells: [id, id], story: { reached, done: [ids], ending: act1 choice (old readers), choices: { act1, act2 }, finale,
+localStorage key `wyrmroad.save.v1` + its **keep copy** `wyrmroad.save.keep` (R3.8: every write goes to both; code from before
+version 3 never touches the keep key, so an out-of-date tab that reads a newer save as "no heroes" and writes that back
+cannot lose them — `loadSaveInfo` / `chooseSave` play the keep copy when the main one is missing, unreadable, has fewer
+heroes or was played earlier, with the note "Restored your heroes"; a save from a LATER version than the page makes it
+read-only: nothing loads, nothing is written locally or to the account, "A newer version of Wyrmroad is out" + Reload;
+the account copy replaces this device quietly only when it loses no heroes — `acceptCloud` through the cloud kit's new
+`accept` hook, else the side-by-side choice — and an account copy with no heroes never becomes the keep copy), cloud saves through `shared/rgs-cloudsave.js` with the full conflict kit
+(game-standards §3). Shape (SAVE_VERSION 3 since R3; versions 1 and 2 load, chained: 1 → 2 each hero's old Chibi-shaped `look`
+becomes its `preset` once and is dropped; 2 → 3 `gearStep` folds the gear into four slots — armour = the set of the
+chest piece worn (else the newest worn piece's set) at the best rarity of the four, their bonus lines merged (the
+best the rarity holds, mana lines → spell power, each held to what the online check accepts); bag chest pieces →
+their set, other old pieces → gold at the Peddler's price; a slotted spell that was not the class's own → its charm
+(Fine) in the bag; a Vanguard / Arcanist with no off hand gets the starting bracers / focus; the shop stock likewise; a
+later version starts fresh): `{ v: 3, playedAt, heroes: [{ id, name, cls, preset (Tabard look preset), level, xp, gold, gear: { armour, weapon, offhand, trinket },
+bag: [item], story: { reached, done: [ids], ending: act1 choice (old readers), choices: { act1, act2 }, finale,
 endings: [ids] }, playTime }],
 settings }`. Items are `{ uid, base, rarity, bonus }` (js/sim/items.js).
 
 ## Online (net helper)
 
 Room server `server/main.mjs` on 8640 (stable) / 8641 (dev), wss 8642 / 8643 with the playground's self-signed cert;
-live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. The server runs `js/sim` at 60
+live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 4 (R3):** gear is the four
+slots; `cleanItem` checks bonus lines against `items.js bonusCap` (an armour set's bigger lines, a charm found up to the
+last tier); the hero's spell (a charm may replace it) travels in the snapshot field `S` as before. The server runs `js/sim` at 60
 steps/s; clients send inputs, get snapshots (changes only) + events. Copy the shape of Overdrive Frame round 4
 (`prototypes/overdrive-frame/server/`, `js/net/`).

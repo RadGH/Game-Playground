@@ -8,6 +8,7 @@
 //       { key, type: 'tabard', body, items, look, banner?, bannerOn?, display?, dual? }   heroes (e.cls + e.gear + e.preset), story people
 //     | { key, type: 'fal', body, weapon, offhand, tint, tintK, glow, recolour?, aura?, ghost? }   enemies, bosses, a fal speaker
 //     | { key, type: 'giant', giant: 'serpent' | 'undermaw' | 'roothand', mood? }           the giants behind the street
+//     | { key, type: 'library', model, height, weapon, recolour? }                         R4 fodder: Model Library troops
 //   heroTabard(H, data, { cls, gear, preset, pickup }) → { body, items, look, … }   a hero: looks from the preset, gear on top
 //   wornOf(data, { cls, gear, pickup }) → the parts the hero's gear shows (items.json `look`: Wyrmroad's own part ids)
 //   tabardWear(H, worn) → { items, dual }                // those parts → Tabard items (data/hd-models.json `heroes`)
@@ -51,8 +52,22 @@ export function wornOf(data, { cls, gear = {}, pickup = null } = {}) {
   return out;
 }
 
-/** Worn parts → Tabard items through the tables in hd-models.json `heroes` (one item per slot; the last listed wins). */
+/**
+ * Worn parts → Tabard items through the tables in hd-models.json `heroes` (one item per slot; the last listed wins).
+ * Remembered per look (R4.8: it searched every Tabard item for each part, and the heroes asked every frame — 40% of a
+ * phone frame's script time with 4 heroes + 16 foes).
+ */
+const wearMemo = new WeakMap();
 export function tabardWear(H, look = {}) {
+  let memo = wearMemo.get(H); if (!memo) wearMemo.set(H, memo = new Map());
+  const mk = JSON.stringify(look), hit = memo.get(mk);
+  if (hit) return { ...hit, items: hit.items.slice() };
+  const res = tabardWearNow(H, look);
+  if (memo.size > 400) memo.clear();
+  memo.set(mk, res);
+  return { ...res, items: res.items.slice() };
+}
+function tabardWearNow(H, look) {
   const T = H.map.heroes || {}, items = H.items;
   const has = id => !!items[id];
   const out = [];
@@ -157,6 +172,15 @@ function falSpec(H, entry) {
   return s;
 }
 
+/** A Model Library troop (R4 fodder): the Meshy model, its height, the Grimring weapons in its empty hands, a recolour. */
+export const LIBRARY_MODELS = ['goblin_warrior', 'goblin_shaman', 'goblin_guard', 'skeleton_warrior', 'skeleton_archer', 'zombie', 'orc_warrior', 'ogre', 'bandit', 'bandit_archer', 'cultist', 'lizardfolk'];
+function librarySpec(entry, def) {
+  if (!LIBRARY_MODELS.includes(entry.library)) return null;
+  const s = { type: 'library', model: entry.library, height: entry.height || def.height || 1.7, weapon: entry.weapon || {} };
+  if (entry.recolour) s.recolour = entry.recolour;
+  return s;
+}
+
 /** The entity hdSpecFor reads for a portrait spec: { hero: { cls, gear, preset } } or { who: speaker / foe / boss id }. */
 export function portraitWho(data, spec) {
   if (spec?.hero) return { side: 'hero', cls: spec.hero.cls, gear: spec.hero.gear || {}, preset: spec.hero.preset || null };
@@ -182,6 +206,7 @@ export function hdSpecFor(H, data, e) {
     if (!def || !entry) return null;
     if (entry.giant) spec = { type: 'giant', giant: entry.giant, ...(entry.mood ? { mood: entry.mood } : {}) };
     else if (entry.tabard) spec = def.look ? { type: 'tabard', ...tabardFromLook(H, def.look) } : null;
+    else if (entry.library) spec = librarySpec(entry, def);
     else if (entry.body) spec = falSpec(H, entry);
   }
   if (!spec) return null;

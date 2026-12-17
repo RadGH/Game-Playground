@@ -34,14 +34,14 @@ export function createHud(app, session, partyIn, root) {
       el.style.setProperty('--pc', s.color || '#ccc');
       el.innerHTML = `<div class="wr-portrait wr-portrait-sm"><span class="wr-portrait-wait"></span></div>
         <div class="wr-hp-main">
-          <p class="wr-hp-name"><b>${esc(h.name)}</b><span class="wr-hp-lv"></span><span class="wr-hp-lives"></span></p>
+          <p class="wr-hp-name"><b>${esc(h.name)}</b><span class="wr-hp-lv"></span><span class="wr-hp-lives"></span><span class="wr-hp-ko"></span></p>
           <div class="wr-meter wr-meter-hp"><i></i><span></span></div>
           <p class="wr-hp-note"></p>
         </div>
         <div class="wr-hp-acts"><div class="wr-sp" data-sp="0"><i class="wr-sp-ring"></i><span class="wr-sp-ic"></span><small class="wr-sp-mp"></small><kbd></kbd></div></div>`;
       top.append(el);
       const P = { el, h, s, last: {}, q: sel => el.querySelector(sel) };
-      P.lv = P.q('.wr-hp-lv'); P.lives = P.q('.wr-hp-lives'); P.hpI = P.q('.wr-meter-hp i'); P.hpT = P.q('.wr-meter-hp span'); P.note = P.q('.wr-hp-note');
+      P.lv = P.q('.wr-hp-lv'); P.lives = P.q('.wr-hp-lives'); P.ko = P.q('.wr-hp-ko'); P.hpI = P.q('.wr-meter-hp i'); P.hpT = P.q('.wr-meter-hp span'); P.note = P.q('.wr-hp-note');
       P.sp = { el: P.q('[data-sp="0"]'), ic: P.q('.wr-sp-ic'), ring: P.q('.wr-sp-ring'), mp: P.q('.wr-sp-mp'), kbd: P.q('[data-sp="0"] kbd') };
       panels.set(h.id, P);
       app.portrait({ hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } }, 96).then(url => { if (url) P.q('.wr-portrait').innerHTML = `<img src="${url}" alt="">`; });
@@ -64,6 +64,8 @@ export function createHud(app, session, partyIn, root) {
     for (const h of G().heroes) {
       const P = panels.get(h.id); if (!P) continue;
       set(P, 'lv', h.level, v => { P.lv.textContent = `Level ${n(v)}`; });
+      // R4: the KO count — every foe this hero has felled this chapter
+      set(P, 'ko', h.kills || 0, v => { P.ko.textContent = `KOs ${n(v)}`; });
       set(P, 'lives', h.lives, v => { P.lives.textContent = `Lives ${n(Math.max(0, v))}`; P.lives.classList.toggle('wr-low', v <= 1); });
       const hp = Math.max(0, Math.round(h.hp));
       set(P, 'hp', `${hp}/${h.max}`, () => { P.hpI.style.width = `${Math.max(0, Math.min(100, hp / h.max * 100))}%`; P.hpT.textContent = `${n(hp)} / ${n(h.max)}`; P.el.classList.toggle('wr-hp-low', hp < h.max * 0.3); });
@@ -129,8 +131,27 @@ export function createHud(app, session, partyIn, root) {
     bosses.push({ id: e.id, el, bar: el.querySelector('i'), calm: false, goneT: 0 });
   }
   let foeId = null, foeT = 0;
+  // R4: an officer's own bar (name, title, health) while he stands — at most two, under the boss bars; found from the
+  // foes themselves, so an online player who joins mid-fight sees them too
+  const officers = [];                // { id, el, bar, goneT }
+  function updateOfficers(g, dt) {
+    const live = g.foes.filter(f => f.officer && f.team === 1 && f.state !== 'dead' && f.state !== 'gone' && Math.abs(f.x - g.camX) < (app.T.viewWidth || 17) / 2 + 3);
+    for (const f of live) {
+      if (officers.some(O => O.id === f.id) || officers.filter(O => !O.goneT).length >= (root.clientWidth < 600 ? 1 : 2)) continue;   // (one on a phone: the street stays in view)
+      const el = document.createElement('div'); el.className = 'wr-bossbar wr-offbar';
+      el.innerHTML = `<p><b>${esc(f.name)}</b><span>${esc(f.officer)}</span></p><div class="wr-meter wr-meter-off"><i></i></div>`;
+      bossBox.append(el); officers.push({ id: f.id, el, bar: el.querySelector('i'), goneT: 0 });
+    }
+    for (const O of [...officers]) {
+      const f = g.foes.find(x => x.id === O.id);
+      if (f && f.state !== 'dead') O.bar.style.width = `${Math.max(0, f.hp / f.max * 100)}%`;
+      else if (!O.goneT) { O.goneT = 0.8; O.bar.style.width = '0%'; O.el.classList.add('wr-off-down'); }
+      if (O.goneT) { O.goneT -= dt; if (O.goneT <= 0) { O.el.remove(); officers.splice(officers.indexOf(O), 1); } }
+    }
+  }
   function updateBars(dt) {
     const g = G();
+    updateOfficers(g, dt);
     for (const B of [...bosses]) {
       const f = g.foes.find(x => x.id === B.id);
       if (f && f.state === 'calm' && !B.calm) { B.calm = true; B.el.classList.add('wr-boss-calm'); B.el.querySelector('span').textContent = 'Calm: the fight is over'; B.goneT = 3; }
@@ -138,10 +159,10 @@ export function createHud(app, session, partyIn, root) {
       if ((!f || f.state === 'dead') && !B.goneT) B.goneT = 0.6;
       if (B.goneT) { B.goneT -= dt; if (B.goneT <= 0) { B.el.remove(); bosses.splice(bosses.indexOf(B), 1); } }
     }
-    bossBox.hidden = !bosses.length;
+    bossBox.hidden = !bosses.length && !officers.length;
     foeT -= dt;
     const f = foeId != null && g.foes.find(x => x.id === foeId);
-    if (f && !bosses.some(B => B.id === f.id) && (f.state !== 'dead' || foeT > 1.5) && foeT > 0) {
+    if (f && !bosses.some(B => B.id === f.id) && !officers.some(O => O.id === f.id) && (f.state !== 'dead' || foeT > 1.5) && foeT > 0) {
       fb.el.hidden = false; fb.name.textContent = f.name; fb.hp.textContent = `${n(Math.max(0, f.hp))} / ${n(f.max)}`;
       fb.bar.style.width = `${Math.max(0, f.hp / f.max * 100)}%`;
     } else fb.el.hidden = true;
@@ -180,6 +201,7 @@ export function createHud(app, session, partyIn, root) {
     while (toasts.children.length > 3) toasts.firstElementChild.remove();
   }
   const goldSum = new Map();
+  let volleySeen = false;
   function showBanner(text, sub = '') { banner.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`; banner.hidden = false; bannerT = 2.6; }
 
   // ---------------------------------------------------------- events
@@ -193,7 +215,11 @@ export function createHud(app, session, partyIn, root) {
         case 'calm': { const f = G().foes.find(x => x.id === e.id), nm = f?.name || data.enemies.bosses[e.kind]?.name || 'The wyrm'; showBanner(`${nm.split(',')[0]} calms`, 'The fight is over'); break; }
         case 'hit': { const by = heroById(e.by); if (by && G().foes.some(f => f.id === e.id && f.team === 1)) { foeId = e.id; foeT = 4; } break; }
         case 'go': goT = 5; goEl.hidden = false; break;
-        case 'fight': goT = 0; goEl.hidden = true; break;
+        case 'fight': goT = 0; goEl.hidden = true; volleySeen = false; break;
+        // R4: squads — an officer comes on, an officer falls (his squad breaks), the first volley of a fight
+        case 'officer': if (bannerT > 1) toast(`<b>${esc(e.name)}</b> <span>${esc(e.title || 'Officer')}</span>`, '#f0c040'); else showBanner('Officer approaches', `${e.name} · ${e.title || 'Officer'}`); break;
+        case 'squadBreak': showBanner('Officer defeated', `${e.name} falls${e.fled ? ` · ${n(e.fled)} of his squad run` : ' · his squad fights on'}`); break;
+        case 'volley': if (!volleySeen && e.n >= 2) { volleySeen = true; toast(`<b>Volley!</b> <span>Step out of the glowing lane, or block</span>`, '#ff7a5a', 'volley'); } break;
         case 'loot': {
           const h = G().heroes.find(x => x.pid === e.pid); if (!h || h.ctrl === 'bot') break;
           toast(`${app.render?.itemIconHtml(data, e.item, 28) || ''}${multi ? `<em>${esc(h.name)}</em> ` : ''}<b>${esc(itemName(data.items, e.item))}</b> <span>${esc(rarityName(data.items, e.item))}</span>`, rarityColor(data.items, e.item));

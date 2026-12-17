@@ -1,6 +1,10 @@
 // Stop-and-go: the road scrolls on until the lead hero reaches a section's fight; the screen locks there until every
-// wave (and the boss) is beaten, then GO points on. Pure — called once per step from brawl.js.
-import { addCrate, spawnFoe, riseFoe, alive, viewHalf, heroCount, edgeK } from './brawl.js';
+// squad (and the boss) is beaten, then GO points on. Pure — called once per step from brawl.js.
+// R4: a fight is SQUADS (squads.js) — the first comes on when the fight starts, the next once the street is down to
+// T.squadNext foes (+ T.squadNextCoop for each extra hero), never past T.maxFoes on screen: 8–12 at once alone, 12–16
+// in co-op. The fallen fade in 1.2 s.
+import { addCrate, spawnFoe, alive, viewHalf, heroCount } from './brawl.js';
+import { squadsFor, squadSize, spawnSquad } from './squads.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -8,13 +12,24 @@ export function stageStart(G) {
   for (const s of G.ch.sections) for (const c of s.crates || []) if (s.at > (G.ch.sections[G.secI - 1]?.at ?? -1)) addCrate(G, c);
   G.camX = Math.max(viewHalf(G), (G.ch.sections[G.secI - 1]?.at ?? 0) + 2);
   G.phase = 'walk'; G.waveI = 0;
+  G.xpShare = xpShareOf(G);
+}
+
+/** Co-op brings more squads: each kill is worth solo foes ÷ this party's foes, so a chapter gives the same experience. */
+function xpShareOf(G) {
+  const n = heroCount(G); if (n <= 1) return 1;
+  let solo = 0, party = 0;
+  const was = G.secI;
+  G.ch.sections.forEach((sec, i) => { G.secI = i; const base = sec.squads || []; solo += base.reduce((a, s) => a + squadSize(s), 0); party += squadsFor(G, sec).reduce((a, s) => a + squadSize(s), 0); });
+  G.secI = was;
+  return party > 0 && solo > 0 ? solo / party : 1;
 }
 
 export function stageStep(G, dt) {
   const sec = G.ch.sections[G.secI];
   const up = G.heroes.filter(alive);
   // clear away the fallen after a moment
-  G.foes = G.foes.filter(f => !(f.state === 'dead' && f.st > 2.5));
+  G.foes = G.foes.filter(f => !(f.state === 'dead' && f.st > (G.T.deadFade || 1.2)) && f.state !== 'gone');
 
   if (G.heroes.length && G.heroes.every(h => h.state === 'gone')) {
     G.over = true; G.outcome = 'lost';
@@ -33,19 +48,20 @@ export function stageStep(G, dt) {
   }
   if (G.phase === 'fight') {
     G.camX += (sec.at - G.camX) * Math.min(1, dt * 3);
-    const left = G.foes.filter(f => f.team === 1 && alive(f));   // a calmed boss is done too
-    if (left.length === 0) {
-      if (G.waveI < sec.waves.length) spawnWave(G, sec, G.waveI++);
-      else clearSection(G, sec);
-    } else if (G.waveI < sec.waves.length && left.length <= 1 && !left.some(f => f.boss) && G.waveTime > 6) {
-      spawnWave(G, sec, G.waveI++);   // keep the pressure up: the next group arrives while the last straggler stands
-    }
+    const left = G.foes.filter(f => f.team === 1 && alive(f) && f.state !== 'flee').length;   // a calmed boss is done too; fodder running off don't hold the fight
+    const list = G.sqList || [];
+    if (G.waveI < list.length) {
+      const n = heroCount(G), next = list[G.waveI];
+      const at = (G.T.squadNext ?? 3) + (G.T.squadNextCoop ?? 3) * (n - 1);
+      if (left === 0 || (left <= at && G.waveTime > 2.5 && left + squadSize(next) <= (G.T.maxFoes || 16))) callSquad(G, sec, G.waveI++);
+    } else if (left === 0) clearSection(G, sec);
     G.waveTime = (G.waveTime || 0) + dt;
   }
 }
 
 function startFight(G, sec) {
-  G.phase = 'fight'; G.waveI = 0; G.waveTime = 0;
+  G.phase = 'fight'; G.waveI = 0; G.waveTime = 0; G.sqList = squadsFor(G, sec);
+  G.volleyAt = G.t + (G.T.beat || 0.9) * 2; G.beatAt = {};
   G.events.push({ type: 'fight', section: G.secI, at: sec.at, boss: sec.boss || null });
   if (sec.banter && !G.said.has(sec.banter)) { G.said.add(sec.banter); G.events.push({ type: 'line', line: sec.banter }); }
   // Acts II/III: a story scene before the boss walks in — everything holds until releaseHold(G) (brawl.js)
@@ -73,38 +89,14 @@ export function bossArrives(G, sec) {
       G.events.push({ type: 'boss', id: p.id, boss: def.partner, name: P.name, title: P.title, partnerOf: b.id });
     }
   }
-  if (sec.waves.length) spawnWave(G, sec, G.waveI++);
+  if (G.sqList?.length) callSquad(G, sec, G.waveI++);
 }
 
-/**
- * A wave as the chapter lists it, grown for co-op: every hero after the first adds T.coopFoes × the wave's size more
- * enemies (taken from the same list, in order), never past T.maxFoes on screen at once.
- */
-export function waveFor(G, wave) {
-  const n = heroCount(G), extra = Math.round(wave.length * G.T.coopFoes * (n - 1));
-  const room = Math.max(wave.length, G.T.maxFoes - G.foes.filter(f => f.team === 1 && f.state !== 'dead').length);
-  const out = [...wave];
-  for (let k = 0; k < extra && out.length < room; k++) {
-    const [type, side] = wave[k % wave.length].split('@');
-    out.push(`${type}@${side === 'l' ? 'r' : side === 'r' ? 'l' : (k % 2 ? 'l' : 'r')}`);   // the extras come from the other side
-  }
-  return out;
-}
-
-function spawnWave(G, sec, i) {
-  const wave = waveFor(G, sec.waves[i]); G.waveTime = 0;
-  const half = G.T.viewWidth / 2;
-  wave.forEach((spec, k) => {
-    const [type, side] = spec.split('@');
-    // ground-risers climb out on the street itself (riseFoe keeps them off the heroes and warns first)
-    if (G.data.enemies.foes[type]?.rise) { riseFoe(G, type, sec.at + (G.rand() - 0.5) * (G.T.viewWidth - 4), clamp((G.rand() - 0.5) * 4.4, -2.3, 2.3)); return; }
-    const fromLeft = side === 'l';
-    const z = clamp((G.rand() - 0.5) * 4.4, -2.4, 2.4);
-    // just out of sight at its depth (the far lanes show more road: the camera looks from T.camDistance), then a quick run in
-    const x = sec.at + (fromLeft ? -1 : 1) * (half * edgeK(G, z) + 0.4 + k * 0.3);
-    spawnFoe(G, type, x, z);
-  });
-  G.events.push({ type: 'wave', section: G.secI, wave: i, count: wave.length });
+/** The next squad of this fight comes on (squads.js). */
+function callSquad(G, sec, i) {
+  G.waveTime = 0;
+  const S = spawnSquad(G, sec, G.sqList[i]);
+  G.events.push({ type: 'wave', section: G.secI, wave: i, count: S.members.length });
 }
 
 function clearSection(G, sec) {

@@ -25,7 +25,8 @@ export const H_FIELDS = [['p', 'pid', 's'], ['n', 'name', 's'], ['c', 'cls', 's'
   ['g', 'gold', 'i'], ['G', 'gear', 'j'], ['o', 'preset', 'j'], ['t', 'ctrl', 's'], ['K', 'kills', 'i']];
 export const F_FIELDS = [['k', 'kind', 's'], ['e', 'side', 's'], ['T', 'team', 'i'], ['n', 'name', 's'], ['b', 'boss', 'b'],
   ['x', 'x', 'q'], ['y', 'y', 'q'], ['z', 'z', 'q'], ['f', 'dir', 'i'], ['s', 'state', 's'], ['a', 'anim', 's'],
-  ['h', 'hp', 'i'], ['H', 'max', 'i'], ['v', 'invT', 'd'], ['r', 'freezeT', 'd'], ['u', 'burnT', 'd']];
+  ['h', 'hp', 'i'], ['H', 'max', 'i'], ['v', 'invT', 'd'], ['r', 'freezeT', 'd'], ['u', 'burnT', 'd'],
+  ['O', 'officer', 's']];   // R4: an officer's title (his name is n) — protocol 5
 const PROP_KEYS = ['type', 'x', 'z', 'kind', 'pickup', 'holds', 'amount', 'broken'];
 export const POS = new Set(['x', 'y', 'z']);
 

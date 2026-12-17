@@ -13,7 +13,7 @@
 // Spell/Action: use / talk to what is in reach, else pick up a road weapon, else cast the class's one spell, which
 // charges (landed Light / Heavy hits speed it up) and grows with level (js/sim/spells.js).
 //
-// Round 2 rules (owner play-test 2026-11-21): waves grow with the number of heroes (stage.js, T.coopFoes); gear regen
+// Round 2 rules (owner play-test 2026-11-21): co-op brings more enemies (R4: one more squad per extra hero, squads.js); gear regen
 // works only between fights; enemies have knockdown kinds from enemies.json `down` (resist meter, stay standing,
 // quick get-up, guard + counter on get-up, a boss knockdown limit) shown by `stagger` events; reach grabs are thrown
 // hooks (a shot with `pull`) you can dodge through or block; heroes turn between combo hits.
@@ -22,7 +22,8 @@
 import { rng } from './rng.js';
 import { heroStats, rollItem, levelFor, baseOf, BLOCK_KINDS } from './items.js';
 import { heroSpell, rankedSpell, spellGrowth } from './spells.js';
-import { thinkFoe, bossPhaseCheck } from './foes.js';
+import { thinkFoe, bossPhaseCheck, breakString, beatOpen, takeBeat } from './foes.js';
+import { stepSquads, officerDown, stepFlee, crowdSeparate } from './squads.js';
 import { stageStep, stageStart, bossArrives } from './stage.js';
 import { botInput } from './bots.js';
 import { stepBig, isBig, skyStep } from './big.js';
@@ -33,7 +34,7 @@ export const EVENTS = ['move', 'hit', 'block', 'perfect', 'shieldblock', 'armor'
   'respawn', 'gone', 'loot', 'gold', 'xp', 'levelUp', 'food', 'pickup', 'pickupBreak', 'crate', 'shot', 'zoneWarn', 'zoneHit',
   'spell', 'fight', 'wave', 'go', 'boss', 'bossPhase', 'line', 'sectionClear', 'chapterClear', 'chapterLost', 'grab',
   'land', 'heal', 'buff', 'cooldown', 'quake', 'stagger', 'hook', 'channel', 'riposte', 'kit', 'roll', 'use',
-  'rise', 'expose', 'sky', 'gust', 'calm', 'bossScene', 'enrage'];
+  'rise', 'expose', 'sky', 'gust', 'calm', 'bossScene', 'enrage', 'squad', 'officer', 'engage', 'squadBreak', 'fled', 'volley'];
 
 /** Input presses (edges); `defend` is held and its press is found by the sim (h.defWas). */
 export const EDGES = ['attack', 'heavy', 'spell'];
@@ -88,6 +89,7 @@ export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, a
     t: 0, rand: rng(seed), seed, T, data, ch, chIndex, tier: ch.tier ?? chIndex, hold: null, heroes: [], foes: [], props: [], shots: [], zones: [], events: [],
     nextId: 1, phase: 'walk', secI: section, waveI: 0, camX: 0, quakeT: 0, over: false, outcome: null, said: new Set(),
     stats: { kills: 0, time: 0, damage: {}, spellDamage: {} },
+    squads: [], beatAt: {}, volleyAt: 0, volleyNow: false, xpShare: 1,
   };
   heroes.forEach((h, i) => addHero(G, h, i));
   if (ally && ch.ally && G.heroes.length === 1) addAlly(G, ch.ally);
@@ -142,7 +144,7 @@ export const heroCount = G => Math.max(1, G.heroes.filter(h => h.state !== 'gone
 
 /**
  * A foe (or the ally) from enemies.json. tier scales health and power by chapter; every hero after the first adds
- * T.coopHealth (bosses T.coopBossHealth) of health and T.coopDamage of power — the waves also grow (stage.js).
+ * T.coopHealth (bosses T.coopBossHealth) of health and T.coopDamage of power — co-op also brings more squads (squads.js squadsFor).
  */
 export function makeFoe(G, type, def, x, z, o = {}) {
   const { T } = G, tier = G.ch.tier, n = heroCount(G), boss = def.ai === 'boss', ally = o.team === 0;
@@ -151,7 +153,7 @@ export function makeFoe(G, type, def, x, z, o = {}) {
   return baseEntity(G, {
     side: o.side || 'foe', team: o.team ?? 1, kind: type, def, name: o.name || def.name, x, z, y: def.float || 0, hp: max, max,
     power: def.power * tierK(tier, 0.22) * (o.dmgMul || 1) * (ally ? 1 : 1 + T.coopDamage * (n - 1)), cut: def.def / (def.def + 60), boss,
-    ai: { think: 0.3 + G.rand() * 0.5, cd: {}, token: false, target: null, strafe: G.rand() < 0.5 ? -1 : 1, wait: 0, phase: 0, angry: null },
+    ai: { think: 0.3 + G.rand() * 0.5, cd: {}, target: null, wait: 0, phase: 0, angry: null, pi: 0, stepT: 0, turn: false, askT: null, inString: false },
     poiseDmg: 0, state: o.team === 0 ? 'idle' : 'enter', enterT: 0.9, dir: -1,
     downMeter: def.down?.resist || 0, meterT: 0, downs: [], guardT: 0, counter: null,
   });
@@ -210,6 +212,12 @@ export function step(G, inputs = {}) {
   if (G.hold) { if (!G.hold.go) return G; const sec = G.hold.sec; G.hold = null; bossArrives(G, sec); }
   G.t += dt; G.stats.time += dt;
   if (G.quakeT > 0) G.quakeT -= dt;
+  // where everyone stood before this step (the Crowd Kit bends walkers round each other from there)
+  for (const e of G.heroes) { e.sx = e.x; e.sz = e.z; }
+  for (const e of G.foes) { e.sx = e.x; e.sz = e.z; }
+  // the volley beat (R4): every T.volleyBeats beats the ranged foes that are ready aim together
+  G.volleyNow = false; if (G.volleyIds) G.volleyIds.length = 0;
+  if (G.phase === 'fight' && G.t >= G.volleyAt) { G.volleyNow = true; G.volleyAt = G.t + (G.T.beat || 0.9) * (G.T.volleyBeats || 3); }
   for (const h of G.heroes) {
     const inp = h.ctrl === 'bot' ? botInput(G, h) : (inputs[h.pid] || {});
     h.inputs = inp;
@@ -219,10 +227,12 @@ export function step(G, inputs = {}) {
     if (dPress) h.buf.defend = G.T.inputBuffer + dt; else h.buf.defend = Math.max(0, h.buf.defend - dt);
     stepHero(G, h, inp, dt);
   }
+  stepSquads(G, dt);
   for (const f of G.foes) stepFoe(G, f, dt);
+  if (G.volleyIds?.length) G.events.push({ type: 'volley', ids: G.volleyIds.slice(), n: G.volleyIds.length });
   if (G.later?.length) stepLater(G);
   stepShots(G, dt); stepZones(G, dt); stepProps(G, dt);
-  separate(G);
+  crowdSeparate(G, dt);
   stageStep(G, dt);
   skyStep(G, dt);
   return G;
@@ -493,7 +503,7 @@ function startCombo(G, h) {
 
 /** Begin any move (attack, spell, foe attack). Lane-align: nudge up/down toward the foe you face. */
 export function startMove(G, e, mv, kind, opts = {}) {
-  e.state = 'move'; e.mv = mv; e.mvKind = kind; e.st = 0; e.hitSet = new Set(); e.fired = false; e.finished = false; e.floored = null; e.vx = 0; e.vz = 0;
+  e.state = 'move'; e.mv = mv; e.mvKind = kind; e.st = 0; e.hitSet = new Set(); e.hitPick = null; e.fired = false; e.finished = false; e.floored = null; e.vx = 0; e.vz = 0;
   e.windMul = e.side === 'foe' ? G.T.foeWindup : 1;
   e.alignZ = null;
   if (mv.reach > 0 || mv.shot) {
@@ -515,7 +525,6 @@ const moveRecovering = e => phaseOf(e) === 'rec';
 
 function endMove(G, e) {
   if (e.side === 'hero' && e.mvKind === 'combo') e.comboT = G.T.comboWindow;
-  if (e.side !== 'hero' && e.ai) e.ai.token = false;
   e.swoopY = null;
   setIdle(e);
 }
@@ -605,7 +614,7 @@ function fireMove(G, e, mv) {
 }
 
 function powerOf(e, mv) {
-  const base = e.side === 'hero' ? (mv.spell ? e.stats.spell * (mv.power || 1) : e.stats.power) : e.power;
+  const base = e.side === 'hero' ? (mv.spell ? e.stats.spell * (mv.power || 1) : e.stats.power) : e.power * (e.squadK || 1);   // a squad with its officer standing hits harder (R4, squads.js)
   return base * (1 + buffSum(e, 'power'));
 }
 
@@ -625,7 +634,14 @@ function meleeTargets(G, e, mv) {
 function meleeHits(G, e, mv) {
   const n = mv.hits || 1, [a, b] = mv.t, w = a * (e.windMul || 1);
   const slice = Math.min(n - 1, Math.floor(((e.st - w) / b) * n));
-  for (const o of meleeTargets(G, e, mv)) {
+  let targets = meleeTargets(G, e, mv);
+  // R4.7: a Light swing (maxHits) catches the nearest two in front — the same two for every slice of the swing
+  if (mv.maxHits && targets.length) {
+    const pick = e.hitPick || (e.hitPick = new Set());
+    if (pick.size < mv.maxHits) for (const o of [...targets].sort((p, q) => (Math.abs(p.x - e.x) + Math.abs(p.z - e.z)) - (Math.abs(q.x - e.x) + Math.abs(q.z - e.z)))) { if (pick.size >= mv.maxHits) break; pick.add(o.id); }
+    targets = targets.filter(o => pick.has(o.id));
+  }
+  for (const o of targets) {
     const key = slice + ':' + o.id;
     if (e.hitSet.has(key)) continue;
     e.hitSet.add(key);
@@ -686,7 +702,7 @@ export function deal(G, a, o, hit, opts = {}) {
   if (o.side === 'hero' && o.state === 'block' && facingAttacker && !hit.guardBreak && !opts.ground) {
     const ward = kitMove(G, o, 'ward');
     if (o.blockT <= (ward?.window || T.perfectBlock) && a && a.state === 'move' && facingAttacker) {
-      a.stunT = 0.9; a.state = 'hurt'; a.st = 0; a.mv = null; if (a.ai) a.ai.token = false;
+      a.stunT = 0.9; a.state = 'hurt'; a.st = 0; a.mv = null; if (a.ai) breakString(a);
       G.events.push({ type: 'perfect', id: o.id, pid: o.pid, by: a.id });
       return 0;
     }
@@ -802,7 +818,8 @@ function react(G, a, o, hit, from, opts = {}) {
     o.state = 'hurt'; o.st = 0; o.mv = null; o.stunT = Math.min(0.3, hit.stun || 0.3); o.vx = from * Math.min(hit.kb || 0, 3) * 0.6; o.anim = 'hit';
     return;
   }
-  if (o.state === 'move' && o.ai) o.ai.token = false;
+  // a blow that lands breaks the foe's string: it gives up the hero's turn and goes to its rest (R4)
+  if (o.ai && o.team === 1) breakString(o);
   const kb = hit.kb || 0, airborne = o.state === 'air' || (!o.def?.float && o.y > 0.05);   // a flyer at its height is not airborne
   // round 3: a Heavy into a raised shield breaks the guard — a long stagger to follow up on, not a body on the floor
   if (hit.down && hit.guardBreak && !airborne && o.side !== 'hero' && !o.boss && o.def?.shield === 'front' && a && sgn(a.x - o.x) === o.dir && o.hp > 0) {
@@ -866,11 +883,12 @@ function downAllowed(G, o, hit, opts) {
 function killed(G, o) {
   if (o.side === 'hero') return heroDown(G, o);
   if (o.state === 'dead') return;
-  o.state = 'dead'; o.st = 0; o.hp = 0; o.ai && (o.ai.token = false); o.hidden = false;
+  o.state = 'dead'; o.st = 0; o.hp = 0; o.ai && breakString(o, false); o.hidden = false;
   if (o.team === 0) return;   // the ally just falls
   G.stats.kills++;
   const def = o.def;
-  G.events.push({ type: 'kill', id: o.id, kind: o.kind, boss: o.boss, x: o.x, z: o.z, burst: !!o.selfBurst });
+  G.events.push({ type: 'kill', id: o.id, kind: o.kind, boss: o.boss, x: o.x, z: o.z, burst: !!o.selfBurst, by: o.lastHitBy ?? null, ...(o.officer ? { officer: o.officer, name: o.name } : {}) });
+  if (o.officer) officerDown(G, o);   // the squad breaks (squads.js)
   if (def.deathBurst) addZone(G, o, { x: o.x, z: o.z, r: def.deathBurst.r, delay: def.deathBurst.delay, def: def.deathBurst, pw: o.power, team: 1 });
   reward(G, o);
   // a pair boss: the one left standing fights harder
@@ -882,7 +900,7 @@ function killed(G, o) {
 /** Ossmara, Maddened: at def.calmAt of her health the fight is over — no kill, the heroes still get the boss rewards. */
 function calmDown(G, o) {
   if (o.state === 'calm') return;
-  o.state = 'calm'; o.st = 0; o.mv = null; o.hidden = false; o.ai && (o.ai.token = false);
+  o.state = 'calm'; o.st = 0; o.mv = null; o.hidden = false; o.ai && breakString(o, false);
   G.events.push({ type: 'calm', id: o.id, kind: o.kind, boss: o.boss, x: o.x, z: o.z });
   for (const z of G.zones) if (z.owner === o.id) z.done = true;   // her fire stops with her
   reward(G, o);
@@ -891,16 +909,19 @@ function calmDown(G, o) {
 /** Experience, gold, loot — every hero gets their own share and their own roll. */
 function reward(G, o) {
   const def = o.def;
+  // R4: many more foes a chapter (squads of fodder) — the chapter's rewardK keeps its experience, gold and loot where they
+  // were (chapters.json: old waves ÷ new squads), and co-op's extra squads share out the same (G.xpShare)
+  const rk = o.boss ? 1 : (G.ch.rewardK ?? 1) * (G.xpShare || 1);
   for (const h of G.heroes) {
     if (h.state === 'gone') continue;
-    // co-op waves are bigger (stage.js waveFor), so each kill is worth a matching share: a chapter gives the same xp
-    const xp = Math.round(def.xp * G.T.xpScale / (o.boss ? 1 : 1 + G.T.coopFoes * (heroCount(G) - 1))); h.xp += xp; h.xpGained += xp;
-    const [g0, g1] = def.gold || [0, 0], gold = Math.round(g0 + (g1 - g0) * G.rand()); h.gold += gold;
+    // (R4: co-op brings extra squads — G.xpShare = solo foes ÷ this party's foes for the chapter, stage.js)
+    const xp = Math.round(def.xp * G.T.xpScale * rk); h.xp += xp; h.xpGained += xp;
+    const [g0, g1] = def.gold || [0, 0], gold = Math.round((g0 + (g1 - g0) * G.rand()) * rk); h.gold += gold;
     G.events.push({ type: 'xp', pid: h.pid, amount: xp }); if (gold) G.events.push({ type: 'gold', pid: h.pid, amount: gold, x: o.x, z: o.z });
     const lv = levelFor(G.data.classes, h.xp);
     if (lv > h.level) levelUp(G, h, lv);
     if (o.boss) dropFor(G, h, { minRarity: 'rare', bossSet: true }, o);
-    else if (G.rand() < G.T.dropChance * (def.heavy ? 2 : 1)) dropFor(G, h, {}, o);
+    else if (G.rand() < G.T.dropChance * (def.heavy ? 2 : 1) * (o.officer ? 3 : def.rank === 'fodder' ? 0.25 : 1) * rk) dropFor(G, h, {}, o);
   }
   const killer = G.heroes.find(h => h.id === o.lastHitBy); if (killer) killer.kills++;
 }
@@ -1050,6 +1071,10 @@ function stepFoe(G, f, dt) {
       return;
     }
     case 'held': return;
+    // R4: a squad marching in (squads.js sets the pace; it can be hit) and fodder running off when their officer falls
+    case 'march': f.x += f.vx * dt; f.z = clamp(f.z + f.vz * dt, -DEPTH + 0.2, DEPTH - 0.2); return;
+    case 'flee': stepFlee(G, f, dt); return;
+    case 'gone': return;
     case 'air': physics(G, f, dt, { friction: 0 }); clampToView(G, f, 0.2); return;
     case 'down': physics(G, f, dt); if (f.dying) { killed(G, f); return; } if (f.st >= G.T.knockdownTime * (f.def.down?.getUp ?? (f.boss ? 0.6 : 1))) getUp(G, f); return;
     case 'hurt': physics(G, f, dt); clampToView(G, f, 0.3); if (f.stunT <= 0 && f.freezeT <= 0) setIdle(f); return;
@@ -1057,7 +1082,13 @@ function stepFoe(G, f, dt) {
       stepMove(G, f, dt); physics(G, f, dt, { friction: 6 }); if (G.phase === 'fight') clampToView(G, f, 0.5); return;
   }
   // a counter-attack queued on getting up starts once the raised guard drops (its wind-up still shows — rule 39)
-  if (f.counter && f.guardT <= 0 && f.team === 1) { const m = f.def.moves.find(x => x.id === f.counter); f.counter = null; const t = nearestFoe(G, f, 6); if (m && t) { f.dir = sgn(t.x - f.x); startMove(G, f, m, 'foe', { name: m.id }); return; } }
+  // (R4: on the beat like every wind-up — it waits up to a second for it, else it is dropped)
+  if (f.counter && f.guardT <= 0 && f.team === 1) {
+    const m = f.def.moves.find(x => x.id === f.counter), own = byId(G, f.ai?.target), t = own && alive(own) && Math.abs(own.x - f.x) < 6 ? own : nearestFoe(G, f, 6);
+    f.counterWait = (f.counterWait || 0) + dt;
+    if (!m || !t || f.counterWait > 1) { f.counter = null; f.counterWait = 0; }
+    else if (f.boss || beatOpen(G, t)) { f.counter = null; f.counterWait = 0; f.dir = sgn(t.x - f.x); startMove(G, f, m, 'foe', { name: m.id }); if (!f.boss) takeBeat(G, t); return; }
+  }
   // idle: the brain picks what to do
   thinkFoe(G, f, dt);
   physics(G, f, dt);
@@ -1291,13 +1322,3 @@ function throwPickup(G, h) {
 export function byId(G, id) { return G.heroes.find(h => h.id === id) || G.foes.find(f => f.id === id) || null; }
 export function clampViewX(G, x, pad = 0.5) { return clamp(x, G.camX - viewHalf(G) + pad, G.camX + viewHalf(G) - pad); }
 function clampToView(G, e, pad = 0.5) { e.x = clampViewX(G, e.x, pad); }
-function separate(G) {
-  // a rolling hero passes through bodies (round 3)
-  const all = [...G.heroes.filter(h => alive(h) && h.state !== 'held' && h.state !== 'roll'), ...G.foes.filter(f => alive(f) && f.state !== 'held' && f.state !== 'enter' && f.state !== 'rise' && !isBig(f.def))];
-  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {   // two passes: a body squeezed between two others still comes out (owner 2026-11-30: no stacking)
-    const a = all[i], b = all[j];
-    if (a.team === b.team && a.side === 'hero' && b.side === 'hero') continue;   // heroes pass through each other
-    const dx = b.x - a.x, dz = (b.z - a.z) * 1.6, d = Math.hypot(dx, dz), min = 0.55;
-    if (d > 0.0001 && d < min) { const push = (min - d) / 2, nx = dx / d, nz = dz / d / 1.6; a.x -= nx * push; b.x += nx * push; a.z = clamp(a.z - nz * push, -DEPTH, DEPTH); b.z = clamp(b.z + nz * push, -DEPTH, DEPTH); }
-  }
-}

@@ -120,7 +120,8 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   // ---------------------------------------------------------------- labels: rising text that never sits on other text
   // Every floating number or word is ONE label (its glyph sprites move together). A new label that would land within
   // ~40 px of a live one is lifted above it (rule 15), and at most MAX_LABELS live at once: over the cap the oldest
-  // GAIN label (xp/gold, heals, food) goes first; damage numbers and combat words are never dropped (rule 42).
+  // GAIN label (xp/gold, heals, food) goes first; then (R4.8: twelve foes at once) the oldest damage number — never more
+  // than 12 labels on screen; combat words are never dropped (rule 42).
   const labels = [], MAX_LABELS = 12, NEAR_PX = 40;
   const pv = new THREE.Vector3();
   const screen = (x, y, z) => { pv.set(x, y, z).project(camera); const s2 = size(); return { x: (pv.x * 0.5 + 0.5) * s2.w, y: (-pv.y * 0.5 + 0.5) * s2.h }; };
@@ -132,6 +133,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     if (labels.length >= MAX_LABELS) {
       const oldGain = labels.find(L => L.kind === 'gain');
       if (oldGain) dropLabel(oldGain); else if (kind === 'gain') return;
+      else { const oldD = labels.find(L => L.kind === 'damage'); if (oldD) dropLabel(oldD); else if (kind === 'damage') return; }
     }
     const keys = word ? [str] : [...String(str)].filter(c => atlas.rects[c] || c === ' ');
     if (word && !atlas.rects[str]) { console.warn('wyrmroad: no glyph for the word', str); return; }   // kit.js WORDS lists every word
@@ -323,6 +325,19 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     } });
   }
 
+  /** The lane a foe is aiming down, lit on the ground through the wind-up (rule 39: a volley you can see coming). */
+  function aimTell(G, ev, a) {
+    const f = G.foes.find(o => o.id === ev.id); const mv = f?.def?.moves?.find(m => m.id === ev.mv);
+    const shot = mv && !mv.reach && (mv.shot || mv.fan); if (!shot || f.team !== 1) return false;
+    // two strips: a wide warm glow and a bright core line that sharpens as the shot comes (readable on any street)
+    const len = Math.min(shot.range || 10, 12), dir = f.dir || 1, w = mv.fan ? 0.55 : 0.24;
+    for (const [c, ww, op] of [[TEAM_WARN[1], w, 0.5], ['#ffe2a0', w * 0.28, 0.85]]) {
+      const o = take('disc'); o.material.color.set(c);
+      live.push({ o, name: 'disc', t: 0, life: ev.wind, upd: (oo, k) => { const p = a.group.position; oo.position.set(p.x + dir * (len / 2 + 0.4), 0.06, p.z); oo.scale.set(len / 2, 1, ww * (0.7 + 0.3 * k)); oo.material.opacity = op * (0.3 + 0.7 * k); } });
+    }
+    return true;
+  }
+
   // swing arcs in front of a hero's strike, in the class colour, at the moment the hit lands
   function swingArc(a, e, ev, G) {
     if (!a || !e) return;
@@ -472,6 +487,8 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
           const a = actors.get(ev.id); if (!a) break;
           if (a.hero) swingArc(a, G.heroes.find(h => h.id === ev.id), ev, G);
           else if (ev.mv && G.foes.find(f => f.id === ev.id)?.def?.moves?.find(m => m.id === ev.mv)?.beam) beamFor(G, ev, actors);
+          // a shot being aimed (R4: the volley — several at once): its lane glows on the ground until it flies
+          else if (ev.mv && ev.wind > 0.3 && aimTell(G, ev, a)) { /* drawn */ }
           // a foe's area slam: show its circle during the wind-up (rule 39 — never punish what can't be seen)
           else if (ev.mv && ev.wind > 0.3) {
             const f = G.foes.find(o => o.id === ev.id); const mv = f?.def?.moves?.find(m => m.id === ev.mv);

@@ -227,6 +227,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       scene.background = env.sky; scene.fog.color.set(env.fog[0]); scene.fog.near = env.fog[1]; scene.fog.far = env.fog[2];
       hemi.color.set(env.hemi[0]); hemi.groundColor.set(env.hemi[1]); hemi.intensity = env.hemi[2];
       sun.color.set(env.sun[0]); sun.intensity = env.sun[1];
+      sun.shadow.intensity = env.shadow ?? 1; scene.backgroundIntensity = env.skyK ?? 1;   // R6b.3: overcast → soft shadows, a darker sky
       for (const l of lamps) { l.color.set(env.lamp[0]); l.intensity = env.lamp[1]; }
       renderer.toneMappingExposure = env.exposure || 1.08;
       fx.clear(); props.clear(); actors.clear(); look?.clear();

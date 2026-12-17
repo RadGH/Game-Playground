@@ -3,7 +3,7 @@
 // — and this file builds them after it, together with the theme's back-strip planting, verge and wildlife from
 // js/render/street-kits.js:
 //
-//   const q = kitQueue();                       // ctx.kit: { trees, props, houses, hkProps, fences, water, bridges }
+//   const q = kitQueue();                       // ctx.kit: { trees, props, houses, hkProps, fences, water, bridges, walls, castles, groundAt }
 //   const k = await buildKitStreet(C, themeId); // → { group, live, update(dt, t, camera), dispose(), stats }
 //
 // Built for a phone (R6.5): every kit draws instanced or merged (one draw per tree species / prop kind / 48 m House Kit
@@ -16,6 +16,13 @@ import { STREET_KITS, VERGE_KINDS } from './street-kits.js';
 import { rng } from './kit.js';
 
 const ROAD_CLEAR = 3.7;           // nothing planted within this of the road's middle line (the road is ±2.9, curbs to ±3.1)
+/**
+ * R6b.4: nothing in front of the road may cover a fighter. The flattest view is the desktop camera (eye 4.6 m up, 15 m
+ * out: js/render/view.js); the line from it to the feet of a fighter on the road's front edge (z 2.9) rises 0.38 m a
+ * metre toward the camera. A piece standing at z in front stays under that line, + 0.25 m (a tuft may hide a boot,
+ * never a leg); the phone camera looks down steeper, so it has more room. Behind the road (z ≤ 2.9): no limit.
+ */
+export const frontRoom = z => (z <= 2.9 ? Infinity : 0.25 + (z - 2.9) * 0.38);
 let KITS = null;
 /** The kits' doors, loaded once (dynamic, so a page that never draws a street never fetches them). */
 export function loadKits() {
@@ -45,8 +52,38 @@ async function glowStreet(group, parts, updates) {
   return gp.paintGlow(group, { materials: mats, bakeAt: () => CAVE_BAKE }).count;
 }
 
+// R6b: the street's own painted pieces — Ossmara's dorsal plates and the bells (models/street-pieces.glb, built in
+// Blender by tools/blender/wr_pieces.py on the Dungeon Kit's atlas) and the Dungeon Kit's own pieces (chains…), drawn
+// with the kit's piece material: loaded once with the kits, before a theme runs (themes use them as they build).
+let PIECES = null;
+export function loadStreetPieces() {
+  PIECES ||= import('../../../../dungeonkit/js/art.js').then(async m => {
+    const [art, mine] = await Promise.all([m.loadDungeonArt(), m.loadPieceFile(new URL('../../models/street-pieces.glb', import.meta.url).href)]);
+    const unit = new Map();
+    return {
+      material: art.pieceMaterial({ value: 0 }),          // lit by the street's own sun, sky and lamps (no baked fire)
+      has: id => mine.has(id) || art.pieces.has(id),
+      geo: id => mine.get(id) || art.pieces.get(id),
+      /** the piece fitted into the unit box the old code shapes filled (x and z −1..1, y −0.5..0.5), so a theme can swap
+       *  a cone for it and keep its own placing numbers */
+      unit(id) {
+        if (!unit.has(id)) { const g = (mine.get(id) || art.pieces.get(id)).clone(); g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.scale(2 / z.x, 1 / z.y, 2 / z.z); unit.set(id, g); }
+        return unit.get(id);
+      },
+    };
+  });
+  return PIECES;
+}
+/** An InstancedMesh of a painted piece (count copies), no baked fire light (`iBake` zero). */
+export function pieceMesh(P, id, count, { unit = false } = {}) {
+  const g = (unit ? P.unit(id) : P.geo(id)).clone();
+  g.setAttribute('iBake', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
+  const m = new THREE.InstancedMesh(g, P.material, count); m.name = 'piece ' + id;
+  return m;
+}
+
 /** The queue a theme fills (themes.js ctxFor). */
-export function kitQueue() { return { trees: [], props: [], houses: [], hkProps: [], fences: [], water: [], bridges: [] }; }
+export function kitQueue() { return { trees: [], props: [], houses: [], hkProps: [], fences: [], water: [], bridges: [], walls: [], castles: [], groundAt: null, pieces: [] }; }
 /** The spec of a theme (street-kits.js), {} when it has none. */
 export const kitSpec = id => STREET_KITS[id] || {};
 
@@ -72,9 +109,12 @@ export async function buildKitStreet(C, themeId) {
   // 1 · houses, fences, lamps and yard pieces (House Kit) — first, so the planting keeps off them
   let hkBoxes = [];
   const Q = C.kit;
-  if (Q.houses.length || Q.hkProps.length || Q.fences.length || Q.bridges.length) {
+  if (Q.houses.length || Q.hkProps.length || Q.fences.length || Q.bridges.length || Q.walls.length || Q.castles.length) {
     const H = await houseKitFor(q, hk);
-    const res = H.build({ seed: C.seed || 1, culture: S.culture || 'timber-village', houses: Q.houses, props: Q.hkProps, fences: Q.fences, bridges: Q.bridges }, { chunk: 48, shadows: !C.low });   // R7: House Kit footbridges / stepping stones (Fenmere)
+    // R7: House Kit footbridges / stepping stones (Fenmere); R6b: town walls + gatehouse (the Siege) and a lone castle on
+    // its hill (the Kingsway) from the kit's castle builder (housekit/js/castle.js), on the theme's own ground (groundAt)
+    const res = H.build({ seed: C.seed || 1, culture: S.culture || 'timber-village', houses: Q.houses, props: Q.hkProps, fences: Q.fences, bridges: Q.bridges, walls: Q.walls, castles: Q.castles },
+      { chunk: 48, shadows: !C.low, ...(Q.groundAt ? { groundAt: Q.groundAt } : {}) });
     res.night(S.night || 0, 21);          // the one atlas material: every build sets its own street's night
     frozen.add(res.group); parts.push(res); hkBoxes = res.boxes || []; stats.houses = res.stats?.houses || 0;
   }
@@ -101,12 +141,29 @@ export async function buildKitStreet(C, themeId) {
       props.push(...P.rocks, ...P.props);
     }
   });
-  if (S.verge) for (const P of planStrip(S.verge, ROAD_CLEAR + 0.05, 7.2, 1.2, () => true, 911)) props.push(...[...P.rocks, ...P.props].filter(p => VERGE_KINDS.has(p.kind) && (p.size ?? 0.5) <= 0.9));
-  // the theme's own rocks and plants: a look and the measured scale for each (Biome Kit propFootprint)
+  // the verge: low plants and stones only, each under the fighters' line (frontRoom)
+  const front = [];         // what stands in front of the road, with its drawn height (tests/render-geometry.mjs checks it)
+  const fits = p => { try { const h = bk.propFootprint(p.kind, p.look ?? 0, p.size ?? 0.5).height; if (h > frontRoom(p.z)) return false; front.push({ kind: p.kind, z: p.z, h }); return true; } catch { return false; } };
+  if (S.verge) for (const P of planStrip(S.verge, ROAD_CLEAR + 0.05, 7.2, 1.2, () => true, 911)) props.push(...[...P.rocks, ...P.props].filter(p => VERGE_KINDS.has(p.kind) && (p.size ?? 0.5) <= 0.9 && fits(p)));
+  // the theme's own rocks and plants: a look and the measured scale for each (Biome Kit propFootprint); one in front of
+  // the road is shrunk to fit under the fighters' line (R6b.4)
   for (const it of Q.props) {
-    const look = it.look ?? Math.floor(rand() * 3), F = bk.propFootprint(it.kind, look, it.size);
-    props.push({ kind: it.kind, x: it.x, y: (it.y ?? 0) - 0.04, z: it.z, rot: it.rot ?? rand() * Math.PI * 2, size: it.size, scale: F.scale, look, tone: it.tone, b: it.b || null, solid: true });
+    const look = it.look ?? Math.floor(rand() * 3);
+    let size = it.size, F = bk.propFootprint(it.kind, look, size);
+    const room = frontRoom(it.z - (F.reach || 0));
+    if (F.height > room) { size *= room / F.height; F = bk.propFootprint(it.kind, look, size); }
+    if (it.z > 2.9) front.push({ kind: it.kind, z: it.z - (F.reach || 0), h: F.height });
+    props.push({ kind: it.kind, x: it.x, y: (it.y ?? 0) - 0.04, z: it.z, rot: it.rot ?? rand() * Math.PI * 2, size, scale: F.scale, look, tone: it.tone, b: it.b || null, solid: true });
   }
+  // the theme's trees and plants in front of the road (ferns, shrubs): no taller than the fighters' line; a fallen log lies low
+  trees = trees.filter(t => {
+    if (t.state === 'log' || t.z <= 2.9) return true;
+    const room = frontRoom(t.z - 0.6);
+    if (room < 0.3) return false;
+    if ((t.h ?? 1) > room) t.h = room;
+    front.push({ kind: t.id, z: t.z - 0.6, h: t.h ?? 1 });
+    return true;
+  });
   if (S.season) for (const t of trees) t.season ||= S.season;
   // Low (phones): the street's five commonest kinds of tree only (each kind is a few draws) + the theme's own
   if (C.low) {
@@ -136,6 +193,25 @@ export async function buildKitStreet(C, themeId) {
     updates.push(dt => view.update(dt, { sky: fog }));
   }
 
+  // 3b · R6b: the street's still painted pieces (plates, bells, Dungeon Kit chains) — one instanced draw per kind
+  //   Q.pieces: { id, at: [x, y, z], scale (number | [x, y, z]), ry, rx, rz, tint ('#rrggbb' or 0..1.2: multiplies the painting) }
+  if (Q.pieces.length && C.pieces) {
+    const byId = new Map();
+    for (const it of Q.pieces) if (C.pieces.has(it.id)) (byId.get(it.id) || byId.set(it.id, []).get(it.id)).push(it);
+    const M = new THREE.Matrix4(), Qt = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
+    for (const [id, list] of byId) {
+      const mesh = pieceMesh(C.pieces, id, list.length);
+      const tint = new THREE.Color();
+      list.forEach((it, i) => {
+        const sc = it.scale ?? 1; M.compose(P.set(...it.at), Qt.setFromEuler(E.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ')), Array.isArray(sc) ? S.set(...sc) : S.setScalar(sc)); mesh.setMatrixAt(i, M);
+        if (list.some(o => o.tint != null)) mesh.setColorAt(i, typeof it.tint === 'string' ? tint.set(it.tint) : tint.setScalar(it.tint ?? 1));   // a bell's bronze, a darker casting…
+      });
+      mesh.castShadow = !C.low; mesh.receiveShadow = true; mesh.computeBoundingSphere();
+      frozen.add(mesh); parts.push({ dispose: () => mesh.geometry.dispose() });
+      stats.pieces = (stats.pieces || 0) + list.length;
+    }
+  }
+
   // 4 · wildlife (Fauna Kit): one group per ~70 m of street, behind the road (birds above it)
   for (const [i, f] of (S.fauna || []).entries()) {
     for (let x = C.x0 + 20 + i * 11; x < C.x1; x += 70) {
@@ -154,7 +230,7 @@ export async function buildKitStreet(C, themeId) {
   frozen.traverse(o => { o.matrixAutoUpdate = false; });
   frozen.matrixWorldAutoUpdate = false;
   return {
-    frozen, live, stats,
+    frozen, live, stats, front,
     /** the House Kit colliders = what it drew ({ kind, at, w, d, yaw, y0, y1 }): tests/render-geometry.mjs checks them */
     boxes: hkBoxes.map(b => ({ kind: b.kind, at: b.at, w: b.w, d: b.d, yaw: b.yaw || 0, y0: b.y0 ?? 0, y1: b.y1 ?? 3 })),
     update(dt, t, camera) { wind.update(dt); for (const f of updates) f(dt, t, camera); },

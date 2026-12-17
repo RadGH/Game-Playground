@@ -55,7 +55,15 @@ for (const { chapter, buildings, gap, kitBoxes } of all) {
     if (b.y1 - b.y0 > 2.5) for (const w of buildings) { const W = w.wall; if (x1 > W.x0 + 0.1 && x0 < W.x1 - 0.1 && z1 > W.z0 + 0.1 && z0 < W.z1 - 0.1) fails.push(`${name}: inside the code ${w.kind} at x ${W.x0.toFixed(1)}`); }
   }
 }
+// R6b.4: nothing in front of the road covers a fighter — every plant, stone and log there stays under the line from the
+// desktop camera to a fighter's feet on the road's front edge (js/render/kitstreet.js frontRoom)
+let frontCount = 0;
+const frontRoom = z => (z <= 2.9 ? Infinity : 0.25 + (z - 2.9) * 0.38);
+for (const { chapter, front } of all) for (const p of front || []) {
+  frontCount++;
+  if (p.h > frontRoom(p.z) + 0.02) fails.push(`${chapter}: ${p.kind} in front of the road at z ${p.z.toFixed(2)} is ${p.h.toFixed(2)} m tall (room ${frontRoom(p.z).toFixed(2)} m): it covers the fight`);
+}
 const perCh = all.map(o => `${o.chapter} ${o.buildings.length}`).join(', ');
 if (errors.length) fails.push(...errors.map(e => 'console: ' + e));
 if (fails.length) { console.log(`FAIL (${fails.length}) over ${count} buildings (${perCh}):\n` + fails.join('\n')); process.exit(1); }
-console.log(`ok: ${count} buildings + ${kitCount} kit pieces (${perCh}) — every roof covers its walls and sits on the wall top; every wall stands on the ground`);
+console.log(`ok: ${count} buildings + ${kitCount} kit pieces + ${frontCount} front plants under the fighters' line (${perCh}) — every roof covers its walls and sits on the wall top; every wall stands on the ground`);

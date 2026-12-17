@@ -11,7 +11,8 @@
 import * as THREE from 'three';
 import { Batch, prim, mat, texMat, canvasTex, skyTex, rng, glowTex, mixHex, scenery } from './kit.js';
 import { ACT_THEMES } from './themes-acts.js';
-import { buildKitStreet, kitQueue, kitSpec, pickTree, loadKits } from './kitstreet.js';
+import { buildKitStreet, kitQueue, kitSpec, pickTree, loadKits, loadStreetPieces, pieceMesh } from './kitstreet.js';
+import { weatherLight } from './street-weather.js';
 
 const breathe = () => new Promise(r => setTimeout(r, 0));
 const ROAD_HALF = 2.9;
@@ -253,7 +254,7 @@ function scatter(C, x0, x1, step, f) {
  * swells and dips slowly) crowned with a regular row of dorsal plates, big-small-small like a sleeping beast.
  * `elev` = how many degrees above the horizon its plates reach from the camera; `moving` (0..1) makes it heave.
  */
-function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1 }) {
+function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1, snow = false }) {
   const d = 15 - z, top = 4.6 + d * Math.tan(elev * Math.PI / 180);
   const halfVis = (d / 15) * 13, from = -halfVis - 20, to = C.L + halfVis + 30;
   const bodyH = top * (d < 70 ? 0.5 : 0.7), width = Math.max(6, d * 0.12);
@@ -278,14 +279,24 @@ function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1
   shape(0); geo.computeBoundingSphere();
   const gm = mat('batch').gradientMap;
   // near (chapters 5–6) the body shows its scales; far away it is a clean silhouette faded toward the sky
-  const near = d < 70, scales = near ? roadTex('scales', 5) : null;
-  const bodyMat = scenery({ map: scales, color: new THREE.Color(mixHex(color, fog, fade)).multiplyScalar(near ? 2.4 : 1), gradientMap: gm, fog: false });
+  const near = d < 70, scales = near && !snow ? roadTex('scales', 5) : null;
+  // R6b.4: a snowbound pass (the High Pass) — her back lies under snow: the speckled snow picture, no stone grain (the
+  // grain on a pale grey read as cracked paving)
+  const snowT = snow ? groundTex('snow', '#eef2f8') : null;
+  if (snowT) { snowT.repeat.set(1, 1); snowT.needsUpdate = true; }
+  const bodyMat = snow ? new THREE.MeshStandardMaterial({ map: snowT, color: new THREE.Color(mixHex('#f4f7fb', fog, fade * 0.6)), roughness: 0.95, fog: false })
+    : scenery({ map: scales, color: new THREE.Color(mixHex(color, fog, fade)).multiplyScalar(near ? 2.4 : 1), gradientMap: gm, fog: false });
   if (scales) C.disposables.push(scales);
+  if (snowT) C.disposables.push(snowT);
   const body = new THREE.Mesh(geo, bodyMat); body.frustumCulled = false;
   // plates
   const step = Math.max(3, d * 0.055), n = Math.ceil((to - from) / step);
-  const plates = new THREE.InstancedMesh(prim('cone', 4), scenery({ color: new THREE.Color(mixHex(plate, fog, fade)), gradientMap: gm, fog: false }), n);
-  plates.frustumCulled = false;
+  // R6b.2: the plates are the painted plates' shapes (Blender, tools/blender/wr_pieces.py; three of them in turn), their
+  // own shading kept, coloured toward the sky with distance like the body
+  const plateMat = scenery({ color: new THREE.Color(mixHex(plate, fog, fade)), vertexColors: !!C.pieces, gradientMap: gm, fog: false });
+  const kinds = [C.pieces ? 'wr-plate-a-far' : null];   // the light copy (100 triangles a plate), one draw for the whole row
+  const meshes = kinds.map((id, k) => new THREE.InstancedMesh(id ? C.pieces.unit(id) : prim('cone', 4), plateMat, Math.ceil((n - k) / kinds.length)));
+  for (const m of meshes) m.frustumCulled = false;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   const pk = i => [1, 0.62, 0.74][i % 3] * plateK;
   function place(t) {
@@ -293,13 +304,13 @@ function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1
       const x = from + i * step + step / 2, heave = moving ? Math.sin(x * 0.045 - t * 0.55) * bodyH * 0.1 * moving : 0;
       const h0 = prof(x) * 0.86 + heave, ph = Math.max(top * 0.25, top - bodyH * 0.8) * pk(i);
       E.set(0, 0, -0.18 + (moving ? Math.sin(x * 0.05 - t * 0.55 + 1) * 0.07 * moving : 0)); Q.setFromEuler(E);
-      P.set(x, h0 + ph * 0.42, z); S.set(step * 0.3, ph, step * 0.07); M.compose(P, Q, S); plates.setMatrixAt(i, M);
+      P.set(x, h0 + ph * 0.42, z); S.set(step * 0.3, ph, step * 0.07); M.compose(P, Q, S); meshes[i % meshes.length].setMatrixAt(Math.floor(i / meshes.length), M);
     }
-    plates.instanceMatrix.needsUpdate = true;
+    for (const m of meshes) m.instanceMatrix.needsUpdate = true;
   }
   place(0);
-  C.group.add(body, plates);
-  C.disposables.push(geo, bodyMat, plates.material);
+  C.group.add(body, ...meshes);
+  C.disposables.push(geo, bodyMat, plateMat);
   if (moving) C.updates.push((dt, t) => { shape(t); place(t); });
   return { top, z };
 }
@@ -576,16 +587,20 @@ function docks(C) {
       for (let k = 1; k < 8; k++) box(near, px - 1.2 + k * 0.3, -0.006, (pz0 + pz1) / 2, 0.025, 0.004, pz0 - pz1, '#2e2216');   // plank seams along the pier
       for (let z = pz0 - 1.5; z > pz1; z -= 2.5) { cyl(near, px - 1.15, -2.4, z, 0.16, 2.6, '#3a2a1e', 6); cyl(near, px + 1.15, -2.4, z, 0.16, 2.6, '#3a2a1e', 6); }
       boat(C, px + 2.35, -17 - rand() * 3, rand(), 'row', Math.PI / 2);
-      if (rand() < 0.75) boat(C, x + w * 0.85, -30 - rand() * 12, rand(), 'sail');
+      // R6b: every other mooring has a merchant ship riding at anchor (House Kit ship-moored, on the water line)
+      if (i % 4 === 1) C.kit.hkProps.push({ kind: 'ship-moored', at: [x + w * 0.7, -31 - rand() * 4], facing: Math.PI + (rand() - 0.5) * 0.3, y: -0.7, len: 12 + rand() * 3 });
+      else if (rand() < 0.75) boat(C, x + w * 0.85, -30 - rand() * 12, rand(), 'sail');
       x += w;
     }
     i++;
   }
   // far shore: town silhouettes, a lighthouse, hills
   scatter(C, C.x0 - 80, C.x1 + 80, 6, x => { const hh = 3 + rand() * 4; box(far, x, -0.7, -95 - rand() * 10, 4 + rand() * 5, hh, 4, rand() < 0.5 ? '#3e344e' : '#463c56'); if (rand() < 0.5) box(glow, x, hh * 0.5, -92.9, 0.6, 0.5, 0.05, '#ffb060'); });
+  // R6b: the harbour light on the far shore — the House Kit lighthouse (its lantern glass lights like a window at night)
   const lx = L * 0.55;
-  cyl(far, lx, -0.7, -90, 2.2, 14, '#e8e0d8', 10); for (let k = 0; k < 3; k++) cyl(far, lx, 2 + k * 4, -90, 2.25, 1.2, '#b83a3a', 10);
-  cyl(glow, lx, 13.3, -90, 1.6, 2, '#ffe8a0', 8); C.halos.push([lx, 14.2, -88, '#ffe0a0', 10]);
+  C.kit.hkProps.push({ kind: 'lighthouse', at: [lx, -70], facing: Math.PI, y: -0.7 });   // (on the near side of the far shore: in front of her back on the horizon)
+  for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + 0.3; C.kit.props.push({ kind: 'tide_rock', x: lx + Math.cos(a) * 4.2, y: -1.1, z: -70 + Math.sin(a) * 3.6, size: 2.2 + rand() * 1.4 }); }   // its skerry
+  C.halos.push([lx, 16.4, -68.6, '#ffe0a0', 10]);
   scatter(C, C.x0 - 100, C.x1 + 100, 30, x => hill(C, far, x, -120 - rand() * 30, 40 + rand() * 20, 10 + rand() * 8, '#3a3050'));
   // gulls wheeling over the water
   const gullM = scenery({ color: '#f4f0ea', gradientMap: mat('batch').gradientMap, side: THREE.DoubleSide });
@@ -748,6 +763,20 @@ function abbey(C) {
 }
 
 // ------------------------------------------------------------------------------------------------ 5 · The Spine (the wyrm's back, awake)
+/**
+ * R6b.2: a row of n of Ossmara's dorsal plates behind the road — the painted Blender plates (three shapes in turn, the
+ * unit box the old cones filled, so a theme keeps its numbers), one instanced draw per shape, moved every frame by the
+ * theme: plates.set(i, matrix) … plates.done(). Without the painted pieces (a failed load) nothing is drawn.
+ */
+function wyrmPlates(C, n) {
+  const ids = C.pieces ? ['wr-plate-a', 'wr-plate-b', 'wr-plate-c'].map(id => (C.low ? id + '-lo' : id)) : [];   // Low (phones): the lighter copies
+  const meshes = ids.map((id, k) => pieceMesh(C.pieces, id, Math.max(1, Math.ceil((n - k) / ids.length)), { unit: true }));
+  for (const m of meshes) { m.castShadow = !C.low; m.receiveShadow = true; m.frustumCulled = false; C.group.add(m); C.disposables.push(m.geometry); }
+  return {
+    set(i, M) { if (meshes.length) meshes[i % meshes.length].setMatrixAt(Math.floor(i / meshes.length), M); },
+    done() { for (const m of meshes) m.instanceMatrix.needsUpdate = true; },
+  };
+}
 function spine(C) {
   const { near, far, rand, L } = C;
   const cb0 = [];       // cloud puffs far below the front edge
@@ -763,19 +792,20 @@ function spine(C) {
   for (const [x, y, z] of cb0) cb.add(prim('sphere', 10, 6), { x, y, z, sx: 12 + rand() * 8, sy: 3 + rand() * 2, sz: 8 }, rand() < 0.5 ? '#f4ece4' : '#e0d8d4');
   for (let x = C.x0 - 120; x < C.x1 + 120; x += 9) cb.add(prim('sphere', 10, 6), { x, y: -8 + rand() * 3, z: -40 - rand() * 120, sx: 14 + rand() * 10, sy: 4 + rand() * 3, sz: 10 }, rand() < 0.5 ? '#f0e8e0' : '#d8d0d0');
   C.group.add(cb.build(cloudM));
-  scatter(C, C.x0 - 100, C.x1 + 100, 25, x => cone(far, x, -10, -90 - rand() * 60, 10 + rand() * 8, 22 + rand() * 14, '#6a7088', 5));
+  // R6b.4: the peaks through the cloud sea are Biome Kit rock needles (painted stone), not plain cones
+  scatter(C, C.x0 - 100, C.x1 + 100, 25, x => C.kit.props.push({ kind: 'rock_spire', x, y: -10, z: -90 - rand() * 60, size: 28 + rand() * 16, rot: rand() * 6.28, tone: '#8a90a6' }));
   // the dorsal plates of the waking wyrm right behind the road: they rise and settle like breathing
-  const n = Math.ceil((C.x1 - C.x0) / 5.5), plates = new THREE.InstancedMesh(prim('cone', 4), scenery({ color: '#6a7478', gradientMap: mat('batch').gradientMap }), n);
-  plates.castShadow = !C.low; plates.receiveShadow = true; C.group.add(plates); C.disposables.push(plates.material);
+  // (R6b.2: the painted plates — rock, moss and roots, three shapes in turn — Blender pieces on the Dungeon Kit atlas)
+  const n = Math.ceil((C.x1 - C.x0) / 5.5), plates = wyrmPlates(C, n);
   const base = Array.from({ length: n }, (_, i) => ({ x: C.x0 + i * 5.5 + (rand() - 0.5), h: 3.5 + (i % 3 === 0 ? 3 : rand() * 1.6), z: -6.5 - rand() * 1.5 }));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   C.updates.push((dt, t, camX, quake) => {
     for (let i = 0; i < n; i++) {
       const b = base[i], breathe = Math.sin(t * 0.8 - b.x * 0.06) * 0.25 + (quake > 0 ? Math.sin(t * 30 + i) * 0.15 : 0);
       E.set(0.1, 0, -0.25 + Math.sin(t * 0.5 - b.x * 0.05) * 0.06); Q.setFromEuler(E);
-      P.set(b.x, b.h / 2 - 0.4 + breathe, b.z); S.set(1.5, b.h, 0.4); M.compose(P, Q, S); plates.setMatrixAt(i, M);
+      P.set(b.x, b.h / 2 - 0.4 + breathe, b.z); S.set(1.5, b.h, 0.45); M.compose(P, Q, S); plates.set(i, M);
     }
-    plates.instanceMatrix.needsUpdate = true;
+    plates.done();
   });
   // wind streaks racing past
   const N = C.low ? 10 : 26, streak = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.03), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.28, depthWrite: false }), N);
@@ -800,10 +830,11 @@ function crown(C) {
   const { near, far, glow, rand, L } = C;
   streetBase(C, { road: 'gold', curb: '#8a7058', backGround: '#9a7c62', frontGround: '#9a7a5e', ground: 'rock' });
   // horn spires rising out of the crown (their tips leave the top of the screen)
-  scatter(C, C.x0, C.x1, 17, x => { const s = 2.6 + rand() * 2.6, z = -10 - rand() * 12; near.add(prim('horn'), { x, y: -0.5, z, sx: s, sy: s * (4 + rand() * 2.5), sz: s, ry: (rand() < 0.5 ? 0 : Math.PI) + (rand() - 0.5) * 0.6 }, rand() < 0.5 ? '#d8ccb4' : '#c4b69c', { jitter: 0.05, rand }); });
-  scatter(C, C.x0 - 40, C.x1 + 40, 9, x => far.add(prim('horn'), { x, y: -1, z: -40 - rand() * 40, sx: 6, sy: 30 + rand() * 20, sz: 6, ry: rand() * 6 }, '#a08878'));
+  // (R6b.4: Biome Kit rock needles in the crown's warm stone, not plain cones and horn shapes)
+  scatter(C, C.x0, C.x1, 17, x => C.kit.props.push({ kind: 'rock_spire', x, y: -0.5, z: -10 - rand() * 12, size: 12 + rand() * 16, rot: rand() * 6.28, tone: rand() < 0.5 ? '#d8ccb4' : '#c4b69c' }));
+  scatter(C, C.x0 - 40, C.x1 + 40, 9, x => C.kit.props.push({ kind: 'rock_spire', x, y: -1, z: -40 - rand() * 40, size: 30 + rand() * 20, rot: rand() * 6.28, tone: '#a08878' }));
   // rocky crown ridges along the back, spiked
-  scatter(C, C.x0, C.x1, 2.2, x => { rock(C, near, x, 0, -3.7 - rand(), 0.5 + rand() * 0.6, '#7a6454'); if (rand() < 0.5) cone(near, x + 0.4, 0, -4.2, 0.25, 1.2 + rand(), '#9a8470', 4); });
+  scatter(C, C.x0, C.x1, 2.2, x => { rock(C, near, x, 0, -3.7 - rand(), 0.5 + rand() * 0.6, '#7a6454'); if (rand() < 0.5) C.kit.props.push({ kind: 'rock_spire', x: x + 0.4, z: -4.4, size: 1.3 + rand() * 1.1, rot: rand() * 6.28, tone: '#9a8470' }); });
   // braziers of lantern fire
   const braziers = [];
   scatter(C, C.x0 + 4, C.x1, 9, x => {
@@ -827,7 +858,7 @@ function crown(C) {
 }
 
 /** Everything the Acts II/III streets are built from (themes-acts.js). */
-export const K = { flames, box, cyl, cone, ball, roof, house, roundTree, pine, fence, rock, hill, lampPost, streetBase, scatter, clouds, briar, mistTex, waterTex, boat, building, surface, roadTex, groundTex, SINK, ROAD_HALF, village, forest, docks, abbey, spine, crown };
+export const K = { wyrmPlates, pieceMesh, flames, box, cyl, cone, ball, roof, house, roundTree, pine, fence, rock, hill, lampPost, streetBase, scatter, clouds, briar, mistTex, waterTex, boat, building, surface, roadTex, groundTex, SINK, ROAD_HALF, village, forest, docks, abbey, spine, crown };
 const THEMES = { village, forest, docks, abbey, spine, crown, ...ACT_THEMES };
 /** Every street id this file can build (tests walk them all). */
 export const THEME_IDS = Object.keys(THEMES);
@@ -836,8 +867,9 @@ export const THEME_IDS = Object.keys(THEMES);
 export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'high', chapter = null } = {}) {
   const C = ctxFor({ length, quality, seed: 1000 + chIndex * 77, id: THEMES[id] ? id : 'village' });
   C.halos = [];
-  const [{ loadGrain }] = await Promise.all([import('./kit.js'), loadKits()]);
+  const [{ loadGrain }, , pieces] = await Promise.all([import('./kit.js'), loadKits(), loadStreetPieces().catch(e => { console.error('[wyrmroad] street pieces', e); return null; })]);
   await loadGrain();
+  C.pieces = pieces;           // R6b: the painted plates / bells / Dungeon Kit pieces (kitstreet.js loadStreetPieces)
   (THEMES[id] || village)(C);
   await breathe();
   // R6: the kit pieces the theme queued + its bands, verge, water and wildlife (kitstreet.js)
@@ -852,12 +884,15 @@ export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'hig
   addHalos(C);
   // shadows never go black: the sky fill is at least 1.15 and the sun sits high enough for short shadows
   C.env.hemi[2] = Math.max(1.15, C.env.hemi[2] * 1.15); C.env.sunDir[1] = Math.max(C.env.sunDir[1], 0.75);
+  // R6b.3: the street's weather (street-kits.js weather / weatherK) darkens, greys and tints its light — the Biome Kit's
+  // own numbers (lessons rule 109; street-weather.js); a clear street is unchanged
+  C.env = weatherLight(C.env, C.kitSpec.weather, { amount: C.kitSpec.weatherK ?? 1 });
   const R = C.ridge;
   if (R) wyrmSpine(C, { ...R, fog: C.env.fog[0] });      // null where she is not on the horizon (risen, flying, or indoors)
   return {
-    group: C.group, env: C.env, length, id,
+    group: C.group, env: C.env, length, id, weather: C.env.weather,
     /** What the geometry test measures (tests/render-geometry.mjs): drawn building boxes and the surfaces they stand on. */
-    buildings: C.buildings, grounds: C.grounds, gap: C.gap || null, kitBoxes: kit?.boxes || [],
+    buildings: C.buildings, grounds: C.grounds, gap: C.gap || null, kitBoxes: kit?.boxes || [], front: kit?.front || [],
     marks: C.marks || {},
     kit: kit?.stats || null,
     update(dt, t, camX, quake, camera) { for (const f of C.updates) f(dt, t, camX, quake); kit?.update(dt, t, camera); },

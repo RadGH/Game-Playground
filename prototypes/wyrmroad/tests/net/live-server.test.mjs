@@ -47,6 +47,8 @@ test('the real server over real sockets', { skip: !HAVE_WS && 'run npm install i
   const url = `ws://127.0.0.1:${port}/ws/wyrmroad`;
   const mk = () => { const n = new Net(url, { WebSocketImpl: WebSocket, storage: store() }); const c = { n, room: null, starts: [], scenes: [] }; n.on('room', m => { c.room = m; }); n.on('start', m => c.starts.push(m)); n.on('scene', m => c.scenes.push(m)); return c; };
   const a = mk(), b = mk();
+  // the clients reconnect by themselves when the line drops: stop them, or the test process never exits (it hung 8 h on Windows)
+  t.after(() => { for (const c of [a, b]) { try { c.n.close(); } catch { /* gone */ } } });
 
   await t.test('a chapter over real sockets: rooms, heroes, scene, play, a press comes back as a swing', async () => {
     await a.n.connect(); await b.n.connect();
@@ -100,7 +102,8 @@ test('the real server over real sockets', { skip: !HAVE_WS && 'run npm install i
     await sleep(100);
   });
 
-  await t.test('graceful restart: everyone is told, sockets close as "restarting"', async () => {
+  // Windows has no SIGTERM: kill() ends the process at once, so the graceful path can only be checked on Linux (the droplet)
+  await t.test('graceful restart: everyone is told, sockets close as "restarting"', { skip: process.platform === 'win32' && 'Windows has no SIGTERM (kill ends the server at once)' }, async () => {
     let closed = null, code = null;
     a.n.on('closed', m => { closed = m; });
     a.n.ws.on('close', c => { code = c; });

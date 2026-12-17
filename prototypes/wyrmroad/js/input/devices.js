@@ -5,7 +5,7 @@
 // schemes share one key listener; the keyboard-and-mouse layout also takes left / right clicks on the street (never on
 // a button or a window) and keeps the browser's right-click menu shut while it plays. Controllers are polled. Keys
 // come only from bindings.js.
-import { SCHEMES, EDGE_ACTIONS, schemeFor } from './bindings.js';
+import { SCHEMES, EDGE_ACTIONS, schemeFor, bindVersion } from './bindings.js';
 
 /** A click that belongs to the page, not the fight: buttons, fields, windows, the shared panels. */
 const UI_TARGET = 'button, a, input, select, textarea, label, [data-act], .wr-sheet, .wr-bscene, .modal, .rgs-signin, .wn-root, .cr-root, .tune-panel, .tipbox, #wr-note';
@@ -37,12 +37,12 @@ export function createInput({ target = window } = {}) {
   /** A keyboard reader for one scheme ('kb' = the whole keyboard in the layout picked in Settings | 'kbL' | 'kbR'). */
   function keyboard(scheme) {
     const edges = {};
-    let S = null, actOf = null;
+    let S = null, actOf = null, ver = -1;
     // the picked layout is read on every use, so a change in Settings (even from the pause menu) applies at once
     const cur = () => {
       const want = SCHEMES[schemeFor(scheme)];
-      if (want !== S) {
-        S = want; actOf = new Map();
+      if (want !== S || ver !== bindVersion()) {
+        S = want; ver = bindVersion(); actOf = new Map();
         for (const [a, codes] of Object.entries(S.keys)) for (const c of codes) actOf.set(c, a);
       }
       return S;

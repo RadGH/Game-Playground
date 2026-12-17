@@ -70,7 +70,14 @@ function spotPeople(G) {
   return out;
 }
 let spotData = null;
+// Graphics tiers (R9.2): High — full bodies and streets, 2048 shadows, up to 1.75 pixels per screen pixel; Medium — the
+// same bodies and streets, 1024 shadows, one pixel per screen pixel (a sharp desktop screen draws up to 3× fewer); Low —
+// the light bodies and streets, no shadows, no smoothing of edges. Parts take 'high' for Medium (only Low thins them).
+const partsQ = q => (q === 'low' ? 'low' : 'high');
+const PIXELS = { high: 1.75, medium: 1, low: 1 };
+const SHADOW = { high: 2048, medium: 1024, low: 1024 };
 export async function createView({ canvas, data, quality = 'high', T = null }) {
+  if (!PIXELS[quality]) quality = 'high';
   const low = quality === 'low';
   spotData = data;   // R7: spot people read the story speakers (the online mirror has no G.data)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
@@ -86,7 +93,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   // the light rig: made once, re-coloured per chapter, never added/removed/hidden mid-game
   const hemi = new THREE.HemisphereLight(0xbfd0ff, 0x6a5040, 1.1); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffd8a8, 2.4);
-  sun.castShadow = !low; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+  sun.castShadow = !low; sun.shadow.mapSize.set(SHADOW[quality], SHADOW[quality]); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 10, bottom: -10, near: 1, far: 70 });
   scene.add(sun, sun.target);
   const lamps = [new THREE.PointLight(0xffb060, 0, 16, 1.6), new THREE.PointLight(0xffb060, 0, 16, 1.6)];
@@ -97,12 +104,12 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   let look = null;   // R5: the Spell Kit look (made below, once)
   function makeParts(q) {
     if (actors) { actors.clear(); scene.remove(actors.root); fx.dispose(); props.clear(); scene.remove(props.root); }
-    actors = createActors({ scene, data, quality: q, camera });
-    fx = createFx({ scene, data, quality: q, camera, size: () => ({ w: cam.w, h: cam.h }) });
-    props = createProps({ scene, data, quality: q, fx });
+    actors = createActors({ scene, data, quality: partsQ(q), camera });
+    fx = createFx({ scene, data, quality: partsQ(q), camera, size: () => ({ w: cam.w, h: cam.h }) });
+    props = createProps({ scene, data, quality: partsQ(q), fx });
     skipHidden(fx.root); skipHidden(props.root);
     if (look) fx.useSpellKit(look);
-    partsQuality = q;
+    partsQuality = partsQ(q);
   }
   makeParts(quality);
   // R5: spells, shots and boss areas on the Spell Kit (js/render/spell-look.js); until it loads (or if it cannot) fx.js
@@ -111,9 +118,10 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     .then(l => { look = l; if (l) { fx.useSpellKit(l); scene.traverse(o => { if (o.name === 'spellkit') skipHidden(o); }); } }).catch(e => console.warn('[wyrmroad] spell look', e?.message));
   /** Quality from the settings: shadows and sharpness change at once; bodies, outlines and street detail on the next chapter load. */
   function applyQuality(q) {
-    if (q !== 'low' && q !== 'high') return;
+    if (!PIXELS[q]) return;
     quality = q; const lowNow = q === 'low';
     renderer.shadowMap.enabled = !lowNow; sun.castShadow = !lowNow;
+    if (!lowNow && sun.shadow.mapSize.x !== SHADOW[q]) { sun.shadow.mapSize.set(SHADOW[q], SHADOW[q]); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; });   // a settings change, not mid-fight
     cam.w = 0; resize();
   }
@@ -127,7 +135,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     if (!w || !h) return;
     if (w === cam.w && h === cam.h) return;
     cam.w = w; cam.h = h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PIXELS[quality] || 1));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     fitCamera();
@@ -221,7 +229,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       const next = await buildTheme(ch.theme, { length: ch.length, chIndex, quality, chapter: ch });   // quality read now: a change applies here
       if (chapterId !== ch.id) { next.dispose(); return; }
       if (theme) { scene.remove(theme.group); theme.dispose(); }
-      if (partsQuality !== quality) makeParts(quality);
+      if (partsQuality !== partsQ(quality)) makeParts(quality);
       theme = next; themeId = ch.theme; scene.add(theme.group);
       const env = theme.env;
       scene.background = env.sky; scene.fog.color.set(env.fog[0]); scene.fog.near = env.fog[1]; scene.fog.far = env.fog[2];

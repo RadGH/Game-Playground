@@ -15,6 +15,7 @@ import { createBrawl, step as stepBrawl, addHero, releaseHold, chooseSpot } from
 import { choiceOf, optionOf } from '../js/sim/choices.js';
 import { routeFor, choiceAt, sidesOpenAt, isSide } from '../js/sim/route.js';
 
+export const MAX_WATCHERS = 4;              // R9.10: "Just watch" seats (a TV, a friend looking in) on top of the four heroes
 export const TIMES = { EMPTY_MS: 60000, LOAD_MS: 30000, BOSS_SCENE_LINE_MS: 6000, BOSS_SCENE_MIN_MS: 8000, BOSS_SCENE_MAX_MS: 60000 };
 /** How long a pre-boss scene may hold the room before the boss walks in anyway (the host may be gone or idle). */
 export function bossSceneLimit(data, sceneId) {
@@ -37,6 +38,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   const all = obj => { const d = JSON.stringify(obj); for (const s of seats) send(s, d); };
   const hostSeat = () => seats.find(s => s.host);
   const here = () => seats.filter(s => !s.away);
+  const players = () => seats.filter(s => !s.watch);          // R9.10: watchers take no seat
   const heroOf = s => G?.heroes.find(h => h.pid === s.pid && h.state !== 'gone') || null;
   const chIndex = id => CH.findIndex(c => c.id === id);
   const reachOf = s => s?.hero ? s.hero.reached : 0;
@@ -49,7 +51,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
 
   function seatView(s) {
     const h = s.hero;
-    return { pid: s.pid, name: s.name, ready: s.ready, host: s.host, away: s.away, votes: s.votes.size, skip: s.skip, inGame: !!heroOf(s), waiting: !!s.dropIn,
+    return { pid: s.pid, name: s.name, ready: s.ready, host: s.host, away: s.away, watch: !!s.watch, votes: s.votes.size, skip: s.skip, inGame: !!heroOf(s), waiting: !!s.dropIn,
       hero: h ? { cls: h.cls, level: heroOf(s)?.level ?? h.level, preset: h.preset, gear: h.gear } : null };
   }
   function roomMsg(seat) {
@@ -60,7 +62,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   const announce = () => { for (const s of seats) send(s, roomMsg(s)); };
 
   // ---- seats -------------------------------------------------------------------------------------------------
-  function join({ token, send: sendFn }) {
+  function join({ token, send: sendFn, watch = false }) {
     if (kicked.has(token)) { sendFn(JSON.stringify({ t: 'err', code: 'kicked', msg: 'You were removed from this room.' })); return null; }
     let seat = seats.find(s => s.token === token);
     if (seat) {
@@ -68,16 +70,17 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
       const h = heroOf(seat); if (h) h.ctrl = 'player';                 // back: the bot hands the hero back
       log('room.back', { code, pid: seat.pid });
     } else {
-      if (seats.length >= MAX_SEATS) { sendFn(JSON.stringify({ t: 'err', code: 'full', msg: 'That room is full (4 heroes).' })); return null; }
-      seat = { pid: 'p' + (nextPid++), token, name: 'Hero', hero: null, ready: false, host: !seats.length, away: false, awayAt: 0, send: sendFn,
+      if (watch && seats.filter(s => s.watch).length >= MAX_WATCHERS) { sendFn(JSON.stringify({ t: 'err', code: 'full', msg: 'That room has all the watchers it can take (4).' })); return null; }
+      if (!watch && players().length >= MAX_SEATS) { sendFn(JSON.stringify({ t: 'err', code: 'full', msg: 'That room is full (4 heroes). You can still watch it.' })); return null; }
+      seat = { pid: 'p' + (nextPid++), token, name: watch ? 'Watching' : 'Hero', hero: null, ready: false, host: !watch && !players().some(s => s.host), watch: !!watch, away: false, awayAt: 0, send: sendFn,
         loaded: false, inputs: [], last: null, ack: 0, lastSeq: 0, owed: 0, missed: 0, carry: {}, win: 0, minQ: 99, needFull: false, votes: new Set(), skip: false, dropIn: false };
       seats.push(seat);
       log('room.join', { code, pid: seat.pid });
     }
-    emptySince = null;
+    if (!seat.watch) emptySince = null;   // a room with only watchers left closes like an empty one
     send(seat, roomMsg(seat));
     if (phase === 'intro' || phase === 'outro') send(seat, { t: 'scene', id: scene.id, kind: scene.kind, until: until - now() });
-    if (phase === 'play' && seat.hero) sendStart(seat);
+    if (phase === 'play' && (seat.hero || seat.watch)) sendStart(seat);
     announce();
     return { id: seat.pid };
   }
@@ -92,10 +95,10 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
     const i = seats.indexOf(seat); if (i < 0) return;
     seats.splice(i, 1);
     if (G) heroLeaves(seat);
-    if (seat.host && seats.length) { const next = seats.find(s => !s.away) || seats[0]; next.host = true; log('room.host', { code, pid: next.pid }); keepPickValid(); }
+    if (seat.host && players().length) { const next = players().find(s => !s.away) || players()[0]; next.host = true; log('room.host', { code, pid: next.pid }); keepPickValid(); }
     for (const s of seats) s.votes.delete(seat.pid);
     log('room.leave', { code, pid: seat.pid, why });
-    if (!seats.length) emptySince = now();
+    if (!players().length) emptySince = now();
     announce();
   }
   function remove(dev) { const s = seats.find(x => x.pid === dev.id); if (s) dropSeat(s, 'left'); }
@@ -103,7 +106,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
     const s = seats.find(x => x.pid === dev.id); if (!s) return;
     s.away = true; s.awayAt = now(); s.send = null; s.loaded = false;
     const h = heroOf(s); if (h) h.ctrl = 'bot';                         // a bot plays the hero while they're gone
-    if (!seats.some(x => !x.away)) emptySince = now();
+    if (!players().some(x => !x.away)) emptySince = now();
     log('room.away', { code, pid: s.pid });
     announce();
   }
@@ -118,6 +121,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
     const isHost = seat.host;
     switch (msg.t) {
       case 'me': {
+        if (seat.watch) return send(seat, { t: 'err', code: 'watching', msg: 'You are watching: pick Play to bring a hero.' });
         if (phase !== 'lobby' && phase !== 'results' && seat.hero && !seat.dropIn) return send(seat, { t: 'err', code: 'busy', msg: 'Change heroes back in the room.' });
         const h = cleanHero(data, msg.hero);
         if (h.error) return send(seat, { t: 'err', code: 'hero', msg: h.error });
@@ -131,6 +135,22 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
         const put = P => { if (!P || typeof P !== 'object') return null; const o = { ...P }; for (const [k, f] of [['showHelm', 'helm'], ['showCape', 'cape'], ['faceOpen', 'face']]) if (typeof msg[f] === 'boolean') o[k] = msg[f]; return cleanPreset(o); };
         seat.hero.preset = put(seat.hero.preset || normalizePreset({})) || seat.hero.preset;
         const h = heroOf(seat); if (h) h.preset = put(h.preset || seat.hero.preset) || h.preset;   // a new object: the snapshot sends it
+        return announce();
+      }
+      case 'watch': {   // R9.10: watching ↔ playing (a player who watches leaves the fight; a watcher takes a free seat)
+        if (msg.on === !!seat.watch) return;
+        if (msg.on) {
+          if (G) heroLeaves(seat);
+          seat.watch = true; seat.hero = null; seat.ready = false; seat.dropIn = false; seat.name = 'Watching';
+          if (seat.host) { seat.host = false; const next = players().find(s => !s.away) || players()[0]; if (next) { next.host = true; keepPickValid(); } }
+          if (!players().length) emptySince = now();
+        } else {
+          if (players().length >= MAX_SEATS) return send(seat, { t: 'err', code: 'full', msg: 'Every hero seat is taken: keep watching for now.' });
+          seat.watch = false; seat.name = 'Hero';
+          if (!players().some(s => s.host)) seat.host = true;
+          emptySince = null;
+        }
+        log('room.watch', { code, pid: seat.pid, on: msg.on });
         return announce();
       }
       case 'opt': if (isHost && msg.key === 'public') { opts.public = msg.value; announce(); } return;
@@ -190,9 +210,9 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
       case 'end': if (isHost && phase !== 'lobby' && phase !== 'results') { all({ t: 'ended', why: 'The host called everyone back to the room.' }); toLobby(); } return;
       case 'kick': { const t = seats.find(s => s.pid === msg.pid); if (t && t !== seat && isHost) kick(t); return; }
       case 'vote': {
-        const t = seats.find(s => s.pid === msg.pid); if (!t || t === seat) return;
+        const t = seats.find(s => s.pid === msg.pid); if (!t || t === seat || seat.watch) return;   // watchers don't vote
         t.votes.add(seat.pid);
-        const voters = seats.filter(s => s !== t && !s.away).length;
+        const voters = players().filter(s => s !== t && !s.away).length;
         if (t.votes.size * 2 > voters) return kick(t);
         return announce();
       }
@@ -231,7 +251,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   function checkSkip() {
     if (phase !== 'intro' && phase !== 'outro') return;
     if (scene?.choice) return;                       // the host's choice ends this one
-    const people = here();
+    const people = here().filter(s => !s.watch);
     if (people.length && people.every(s => s.skip)) afterScene();
   }
   function afterScene() {
@@ -263,7 +283,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
     for (const s of seats) { s.inputs = []; s.last = null; s.ack = 0; s.lastSeq = 0; s.owed = 0; s.missed = 0; s.carry = {}; s.skip = false; s.ready = false; s.dropIn = false; s.levelUps = 0; }
     phase = 'play'; loading = true; loadUntil = now() + TIMES.LOAD_MS;
     log('room.launch', { code, chapter: pick, section, heroes: heroes.length, retry: !!retry });
-    for (const s of seats) if (s.hero) sendStart(s);
+    for (const s of seats) if (s.hero || s.watch) sendStart(s);
     announce();
   }
   function toLobby() {
@@ -377,13 +397,13 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   function listing() {
     if (!opts.public) return null;
     const ch = pick && CH[chIndex(pick)];
-    return { code, host: hostSeat()?.name || '', players: seats.length, seats: MAX_SEATS, phase, chapter: ch ? ch.name : null, chapterNo: ch && !isSide(ch) ? roadIndex(pick) + 1 : null };
+    return { code, host: hostSeat()?.name || '', players: players().length, watching: seats.length - players().length, seats: MAX_SEATS, phase, chapter: ch ? ch.name : null, chapterNo: ch && !isSide(ch) ? roadIndex(pick) + 1 : null };
   }
   return {
     join, remove, disconnect, message, choose, step, listing, kick,
     close(why = 'closed') { for (const s of seats) send(s, { t: 'closed', why }); seats.length = 0; },
     get size() { return seats.length; },
-    get emptyFor() { return seats.some(s => !s.away) ? 0 : emptySince ? now() - emptySince : 0; },
+    get emptyFor() { return players().some(s => !s.away) ? 0 : emptySince ? now() - emptySince : 0; },
     get phase() { return phase; }, get G() { return G; }, get loading() { return loading; }, get pick() { return pick; },
     code, opts, seats, stats, devices: { has: id => seats.some(s => s.pid === id) },
   };

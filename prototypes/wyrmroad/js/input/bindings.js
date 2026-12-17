@@ -13,7 +13,7 @@
 //                LB / LT / RT Defend (held buttons under the fingers); Start the menu
 //   SCHEMES.touch  on-screen stick + four buttons in a diamond (one player)
 //
-import { keyName, padName } from '../../../../uikit/js/bindings.js';
+import { keyName, padName, createBindings } from '../../../../uikit/js/bindings.js';
 
 // Moves: `up` is UP the screen (into the street, mz −), `down` toward the camera (mz +). W = up (rule 26).
 export const ACTIONS = ['attack', 'heavy', 'spell', 'defend'];
@@ -75,8 +75,8 @@ let layout = 'kbm';
 export function setKeyboardLayout(id) { layout = KEYBOARD_LAYOUTS.includes(id) ? id : 'kbm'; }
 export const keyboardLayout = () => layout;
 export const schemeFor = device => (device === 'kb' ? layout : device);
-export const MOUSE_LABELS = { 0: 'Left click', 2: 'Right click' };
-export const MOUSE_SHORT = { 0: 'LMB', 2: 'RMB' };
+export const MOUSE_LABELS = { 0: 'Left click', 1: 'Middle click', 2: 'Right click', 3: 'Back button', 4: 'Forward button' };
+export const MOUSE_SHORT = { 0: 'LMB', 1: 'MMB', 2: 'RMB', 3: 'M4', 4: 'M5' };
 // how keys and pad buttons are written on screen: the playground UI Kit's names (uikit/js/bindings.js), one list for
 // every game ('KeyJ' → 'J', 'ShiftRight' → 'Right Shift', 12 → 'D-pad up')
 export { keyName, padName };
@@ -105,3 +105,67 @@ export function keyOwners(schemes = ['kbm']) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// R9.3 (2026-12-17): every button can be changed, per way of playing — the whole keyboard (each of its two layouts), the
+// left and right halves (two on one keyboard) and the controller — through the playground UI Kit (createBindings: the
+// player's changes saved on this device under wyrmroad.bindings.<scheme>, only what differs from the default; a key
+// moves from whatever action had it). The changes are written into SCHEMES itself, so every reader, hint, the Controls
+// screen and the one-owner rule all read one table (rule 34). Esc always opens the menu and can't be taken.
+const clone = o => JSON.parse(JSON.stringify(o));
+const DEFAULTS = clone(Object.fromEntries(['kbm', 'kb', 'kbL', 'kbR', 'pad'].map(id => [id, SCHEMES[id]])));
+export const REBIND_SCHEMES = ['kbm', 'kb', 'kbL', 'kbR', 'pad'];
+export const MOVE_ROWS = [['up', 'Up the street'], ['left', 'Left'], ['down', 'Down the street'], ['right', 'Right']];
+/** The rows a scheme's Controls table shows (move first on keyboards; the controller walks with its stick / d-pad). */
+export function rebindRows(id) {
+  const D = DEFAULTS[id]; if (!D) return [];
+  const acts = ACTIONS.map(a => ({ group: 'Buttons', id: a, name: ACTION_NAMES[a], keys: D.kind === 'pad' ? [] : [...(D.keys[a] || []), ...(D.mouse && D.buttons?.[a] != null ? ['Mouse' + D.buttons[a]] : [])], pad: D.kind === 'pad' ? [...(D.buttons[a] || [])] : [] }));
+  if (D.kind === 'pad') return [...acts, { group: 'Buttons', id: 'pause', name: ACTION_NAMES.pause, keys: [], pad: [...D.buttons.pause] }];
+  return [...MOVE_ROWS.map(([d, name]) => ({ group: 'Move', id: d, name, keys: [...D.move[d]], pad: [] })), ...acts];
+}
+const BIND = {};
+/** The UI Kit's binding helper for one scheme (three keys an action — Defend had Space and both Shifts —, four pad buttons). */
+export function bindingsFor(id, storage = null) {
+  if (!BIND[id] || storage) { const B = createBindings({ game: 'wyrmroad', key: `wyrmroad.bindings.${id}`, actions: rebindRows(id), max: DEFAULTS[id].kind === 'pad' ? 4 : 3, storage }); if (storage) return B; BIND[id] = B; }
+  return BIND[id];
+}
+let version = 0;
+/** Goes up whenever a binding changes (the keyboard readers rebuild their key map). */
+export const bindVersion = () => version;
+/** Write a scheme's bindings (B.load() shape) into SCHEMES. */
+export function applyBindings(id, b) {
+  const S = SCHEMES[id], D = DEFAULTS[id]; if (!S || !b) return;
+  if (D.kind === 'pad') { for (const a of [...ACTIONS, 'pause']) if (b[a]) S.buttons[a] = [...b[a].pad]; version++; return; }
+  for (const [d] of MOVE_ROWS) if (b[d]) S.move[d] = b[d].keys.filter(c => !c.startsWith('Mouse'));
+  if (S.mouse) S.buttons = {};
+  for (const a of ACTIONS) {
+    if (!b[a]) continue;
+    S.keys[a] = b[a].keys.filter(c => !c.startsWith('Mouse'));
+    const m = b[a].keys.find(c => c.startsWith('Mouse'));
+    if (S.mouse && m) S.buttons[a] = +m.slice(5);
+  }
+  // joining from Local co-op is the action's own Light key (kbL F, kbR K by default)
+  if (id === 'kbL' || id === 'kbR') S.join = S.keys.attack.length ? [S.keys.attack[0]] : [];   // no Light key: that half can't join until it has one
+  version++;
+}
+/** At start: this device's saved changes for every scheme. */
+export function loadAllBindings() { for (const id of REBIND_SCHEMES) { try { applyBindings(id, bindingsFor(id).load()); } catch { /* a broken store keeps the defaults */ } } }
+// two people on one keyboard: a key given to one half (or to the mouse layout, which can share with the right half) is
+// taken from the other — one owner per key across the players at the same keyboard
+const PARTNERS = { kbL: ['kbR'], kbR: ['kbL', 'kbm'], kbm: ['kbR'], kb: [], pad: [] };
+/** Give `code` to scheme `id`'s action `action`; saved, applied. → the [scheme, action] pairs it was taken from. */
+export function rebindAction(id, action, code, { pad = false } = {}) {
+  const B = bindingsFor(id), b = B.load();
+  const taken = B.wouldTake(b, action, code, { pad }).map(a => [id, a]);
+  B.rebind(b, action, code, { pad }); B.save(b); applyBindings(id, b);
+  if (!pad) for (const p of PARTNERS[id] || []) {
+    const P = bindingsFor(p), pb = P.load();
+    for (const a of Object.keys(pb)) { const i = pb[a].keys.indexOf(code); if (i >= 0) { pb[a].keys.splice(i, 1); taken.push([p, a]); } }
+    P.save(pb); applyBindings(p, pb);
+  }
+  return taken;
+}
+/** Back to the default buttons for these schemes. */
+export function resetBindings(ids = REBIND_SCHEMES) { for (const id of ids) applyBindings(id, bindingsFor(id).reset()); }
+/** Has this scheme been changed from its defaults? */
+export function bindingsChanged(id) { try { return JSON.stringify(bindingsFor(id).load()) !== JSON.stringify(bindingsFor(id).defaults()); } catch { return false; } }

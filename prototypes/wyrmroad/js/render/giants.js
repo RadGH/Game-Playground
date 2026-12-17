@@ -41,7 +41,7 @@ function own(m) {
 }
 
 /** n instances of one Biome Kit prop kind, centred on their middle (not their foot), moss and tone per piece. */
-function rockSet(bk, kind, n, { look = 0, quality = 'high', moss = 0.6, snow = 0, tone = null, stone = null, centre = true } = {}) {
+export function rockSet(bk, kind, n, { look = 0, quality = 'high', moss = 0.6, snow = 0, tone = null, stone = null, centre = true } = {}) {
   const proto = bk.makeProp(kind, { look, quality, stone, moss });
   const geo = proto.geometry.clone();
   const h = proto.userData.height || 1;

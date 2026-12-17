@@ -9,7 +9,7 @@ import { cleanFlags } from '../sim/choices.js';
 import { SLOTS, baseOf, bonusCap } from '../sim/items.js';
 import { normalizePreset, PRESET_FORMAT } from '../../../../avatar-3d/tabard/js/preset.js';
 
-export const PROTOCOL = 7;                    // 7: side paths (R8) — the room message lists the host's open side paths, which the host may pick; 6: choices with a price (R7) — the hero brings story.flags, `choose` answers a choice in the street, props carry spots; 5: squads — foes carry their officer title (R4); 4: four gear slots (armour, weapon, off hand, trinket) and spell charms (R3); 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
+export const PROTOCOL = 8;                    // 8: Just watch (R9.10) — `join` may ask to watch (a seat with no hero that sees the room and the fight, never counted among the four), `watch` switches between watching and playing;                     // 7: side paths (R8) — the room message lists the host's open side paths, which the host may pick; 6: choices with a price (R7) — the hero brings story.flags, `choose` answers a choice in the street, props carry spots; 5: squads — foes carry their officer title (R4); 4: four gear slots (armour, weapon, off hand, trinket) and spell charms (R3); 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
 export const STEP_HZ = 60;                    // the server runs every room's brawl 60 steps a second (the sim's own step)
 export const SNAP_EVERY = 3;                  // ...and sends a snapshot every 3rd step: 20 a second (events go every step)
 export const INPUT_BATCH = 1;                 // a browser sends its input every step: 60 tiny messages a second (two at a time measured 15-25 ms slower)
@@ -126,7 +126,7 @@ export const clearPresses = inp => { const o = { ...inp }; for (const k of EDGES
 export const CLIENT_MSGS = Object.freeze({
   hello:  { fields: { v: 'int', token: '?str:64' }, rate: 2, burst: 4 },
   create: { fields: { public: '?bool' }, rate: 0.5, burst: 3 },
-  join:   { fields: { code: 'str:8' }, rate: 1, burst: 6 },
+  join:   { fields: { code: 'str:8', watch: '?bool' }, rate: 1, burst: 6 },       // watch (R9.10): a seat that only watches (TV / big screen)
   leave:  { fields: {}, rate: 1, burst: 3 },
   rooms:  { fields: {}, rate: 1, burst: 4 },
   me:     { fields: { hero: 'obj' }, rate: 2, burst: 6 },                       // the hero you bring (cleanHero on the server)
@@ -146,6 +146,7 @@ export const CLIENT_MSGS = Object.freeze({
   end:    { fields: {}, rate: 1, burst: 3 },                                    // host: stop the chapter, everyone back to the room
   ping:   { fields: { at: 'num' }, rate: 2, burst: 6 },
   display: { fields: { helm: '?bool', cape: '?bool', face: '?bool' }, rate: 3, burst: 8 },
+  watch:  { fields: { on: 'bool' }, rate: 1, burst: 4 },                        // R9.10: switch between watching and playing
   choose: { fields: { choice: 'str:24', pick: 'str:16' }, rate: 2, burst: 4 },              // R7: your answer to a choice in the street (a world one: the host's only)   // your hero's helmet / cape / face cover (F12): in play too
 });
 

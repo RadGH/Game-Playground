@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
 import { WebSocketServer } from 'ws';
 import { createHub } from './hub.js';
-import { createAdminFeed } from './admin.js';
+import { createAdminFeed, createTally } from './admin.js';
 import { loadData, loadTuning } from './data.js';
 import { MAX_FRAME, STEP_HZ } from '../js/net/protocol.js';
 
@@ -32,7 +32,8 @@ const log = (what, d) => console.log(new Date().toISOString(), what, JSON.string
 // --test-hooks: tests only (a picked chapter may start at a later fight); never on the live server
 const hub = createHub({ data: loadData(), T: loadTuning(), build, log, randomToken: () => randomBytes(18).toString('base64url'), testHooks: process.argv.includes('--test-hooks') });
 const started = Date.now(), cpu0 = process.cpuUsage();
-const admin = createAdminFeed({ game: 'wyrmroad', build, hub, started });
+const tally = createTally({ log });   // R9.10: the insights tally (js/ui/insights.js posts to /tally)
+const admin = createAdminFeed({ game: 'wyrmroad', build, hub, started, tally });
 
 // The visitor's address: behind Caddy every peer is loopback, so the proxy's header is believed — only from loopback.
 const ipOf = req => {
@@ -49,6 +50,21 @@ function onRequest(req, res) {
     const up = (Date.now() - started) / 1000, c = process.cpuUsage(cpu0);
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     res.end(JSON.stringify({ server: 'wyrmroad', build, uptime: Math.round(up), cpuPct: Math.round((c.user + c.system) / 1e4 / Math.max(1, up) * 10) / 10, rssMB: Math.round(process.memoryUsage().rss / 1048576), stepHz: STEP_HZ, ...hub.status() }));
+    return;
+  }
+  if (path === '/tally' || path === '/ws/wyrmroad/tally') {
+    // the insights tally: a page's batch of events (text/plain, no cookies, nothing naming a player); 8 kB at most
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' };
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
+    if (req.method !== 'POST') { res.writeHead(405, cors); res.end(); return; }
+    let size = 0, over = false; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > 8192) { over = true; req.destroy(); } else chunks.push(c); });
+    req.on('end', () => {
+      if (over) return;
+      let list = null; try { list = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { /* not ours */ }
+      const n = tally.take(list, ipOf(req));
+      res.writeHead(n ? 204 : 400, cors); res.end();
+    });
     return;
   }
   res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found');

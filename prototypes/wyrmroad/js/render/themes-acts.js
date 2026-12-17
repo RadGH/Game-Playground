@@ -378,7 +378,8 @@ function capital(C) {
 function sky(C) {
   const { near, rand } = C;
   K.streetBase(C, { road: 'scales', curb: null });
-  // her back curves away on both sides: rows of moss-grown stone plates stepping down into the dust
+  // her back curves away on both sides, down into the dust (R9.13: her painted flank and rocks — K.flank)
+  K.flank(C, 1); K.flank(C, -1, { depth: 7, drop: 4.4 });
   for (const side of [1, -1]) for (let row = 0; row < 6; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.3, z: side * (RH + 0.35 + row * 0.75), sx: 0.62, sy: 0.18, sz: 0.55, rx: side * (0.35 + row * 0.18) }, ['#6e6a5c', '#5e6450', '#56584a', '#4a4c40', '#403f36', '#36352e'][row], { jitter: 0.08, rand });
   // the ridge of stone shards behind the road, swaying as she surges
   // (R6b.2: the painted plates — rock, moss and roots; Blender pieces on the Dungeon Kit atlas)
@@ -386,19 +387,21 @@ function sky(C) {
   const base = Array.from({ length: n }, (_, i) => ({ x: C.x0 + i * 4.5, h: 3.5 + (i % 3 === 0 ? 2.2 : rand()) }));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   // the mountainside she tears through: a rock face streaming past behind her (and stones breaking off it)
-  const wallM = scenery({ color: '#4a4640', gradientMap: mat('batch').gradientMap }); C.disposables.push(wallM);
-  const NW = C.low ? 26 : 48, wall = new THREE.InstancedMesh(prim('dodeca'), wallM, NW); C.group.add(wall);
-  const wb = Array.from({ length: NW }, () => ({ x: rand() * 140 - 70, y: -2 + rand() * 16, z: -16 - rand() * 10, s: 5 + rand() * 7, r: rand() * 6 }));
-  const roofM = scenery({ color: '#36332e', gradientMap: mat('batch').gradientMap }); C.disposables.push(roofM);
-  const NR = C.low ? 14 : 26, roof = new THREE.InstancedMesh(prim('dodeca'), roofM, NR); C.group.add(roof);
-  const rb = Array.from({ length: NR }, () => ({ x: rand() * 140 - 70, y: 17 + rand() * 6, z: -12 + rand() * 18, s: 6 + rand() * 6, r: rand() * 6 }));
+  // (R9.13: painted Biome Kit rocks — split, mossy and plain boulders in two instanced sets each — were plain dodecahedra)
+  const NW = C.low ? 26 : 48, NR = C.low ? 14 : 26;
+  const rockSets = (kinds, N, tone) => (C.rocks ? kinds.map((k, j) => C.rocks(k, Math.ceil(N / kinds.length), { look: j, moss: 0.35, tone })) : [{ mesh: new THREE.InstancedMesh(prim('dodeca'), scenery({ color: tone, gradientMap: mat('batch').gradientMap }), N), size: new THREE.Vector3(2, 2, 2) }]);
+  const wallSets = rockSets(['cracked_boulder', 'boulder'], NW, '#8a847a'), roofSets = rockSets(['cracked_boulder', 'slab'], NR, '#6e6a62');
+  for (const r of [...wallSets, ...roofSets]) { r.mesh.frustumCulled = false; r.mesh.castShadow = false; C.group.add(r.mesh); if (!C.rocks) C.disposables.push(r.mesh.material); }
+  const wb = Array.from({ length: NW }, (_, i) => ({ x: rand() * 140 - 70, y: -2 + rand() * 16, z: -16 - rand() * 10, s: 5 + rand() * 7, r: rand() * 6, set: wallSets[i % wallSets.length], k: Math.floor(i / wallSets.length) }));
+  const rb = Array.from({ length: NR }, (_, i) => ({ x: rand() * 140 - 70, y: 17 + rand() * 6, z: -12 + rand() * 18, s: 6 + rand() * 6, r: rand() * 6, set: roofSets[i % roofSets.length], k: Math.floor(i / roofSets.length) }));
   C.updates.push((dt, t, camX, quake) => {
     for (let i = 0; i < n; i++) { const b = base[i], br = Math.sin(t * 0.9 - b.x * 0.05) * 0.3; E.set(0.12, 0, -0.3 + br * 0.15); Q.setFromEuler(E); P.set(b.x, b.h / 2 - 0.4 + br, -4.6); S.set(1.4, b.h, 0.6); M.compose(P, Q, S); plates.set(i, M); }
     plates.done();
-    for (const [list, mesh, speed] of [[wb, wall, 9], [rb, roof, 9]]) {
-      list.forEach((b, i) => { b.x -= speed * dt; if (b.x < -70) b.x = 70; E.set(b.r, b.r * 0.7, 0); Q.setFromEuler(E); P.set(camX + b.x, b.y, b.z); S.set(b.s, b.s * 0.8, b.s * 0.7); M.compose(P, Q, S); mesh.setMatrixAt(i, M); });
-      mesh.instanceMatrix.needsUpdate = true;
-    }
+    for (const list of [wb, rb]) list.forEach(b => {
+      b.x -= 9 * dt; if (b.x < -70) b.x = 70;
+      const sz = b.set.size, k = b.s / Math.max(0.1, sz.x, sz.z); E.set(b.r, b.r * 0.7, 0); Q.setFromEuler(E); P.set(camX + b.x, b.y, b.z); S.set(k, k, k);   // each rock keeps its own shape M.compose(P, Q, S); b.set.mesh.setMatrixAt(b.k, M);
+    });
+    for (const r of [...wallSets, ...roofSets]) r.mesh.instanceMatrix.needsUpdate = true;
     C.group.position.y = Math.sin(t * 0.9) * 0.05 + (quake > 0 ? Math.sin(t * 22) * 0.04 : 0);
   });
   // dust and grit shaken loose, streaming past; daylight breaking in through the gaps she tears

@@ -1,12 +1,14 @@
 /* Wyrmroad online co-op screens (js/ui/online.js). Loaded by online.js itself the first time the screens open.
    Look: the storybook kingdom at dusk — cold blue panels over the live 3D street, warm lantern-gold accents.
    Buttons are the game's own .wr-btn (css/wyrmroad.css); this file lays out the screens and adds the online parts.
-   Phone first (402×780 portrait): one column, one scroller (.wo-scroll) per screen; wider screens get columns. */
+   Phone first (402×780 portrait): one column; wider screens get columns. R9.4 (2026-12-17, lessons rule 11): the PAGE is
+   the one scroller (#ui) — a scroll box inside it may not scroll on an iPhone — with the bar (back, title, connection,
+   ☰) kept at the top; only the story scene is a fixed stage (it never scrolls). */
 .wo-screen {
   --wo-ink: #f1e8d6; --wo-dim: #b9b2a4; --wo-gold: #f0b04a; --wo-gold-soft: rgba(240, 176, 74, .16);
   --wo-panel: rgba(18, 24, 38, .86); --wo-panel-2: rgba(30, 38, 58, .9); --wo-line: rgba(240, 220, 180, .14);
   --wo-ok: #8ad06a; --wo-warn: #e8b04a; --wo-bad: #e8705a; --wo-blue: #5ab8e8;
-  position: fixed; inset: 0; display: flex; flex-direction: column; color: var(--wo-ink);
+  position: relative; min-height: 100%; display: flex; flex-direction: column; color: var(--wo-ink);
   font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.35;
   background: linear-gradient(180deg, rgba(10, 14, 24, .55), rgba(10, 14, 24, .25) 30%, rgba(10, 14, 24, .7));
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -20,7 +22,10 @@
 .wo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 /* top bar: back, title, the connection dot (detail in its tooltip and the ☰ menu — never over the game) */
-.wo-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; flex: none; }
+.wo-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; flex: none; position: sticky; top: 0; z-index: 3; background: linear-gradient(180deg, rgba(10, 14, 24, .92), rgba(10, 14, 24, .72)); backdrop-filter: blur(4px); }
+.wo-bar-end { background: none; backdrop-filter: none; pointer-events: none; } .wo-bar-end > * { pointer-events: auto; }
+.wo-menu { flex: none; }
+.wo-scene { position: fixed; inset: 0; }
 .wo-bar h1 { flex: 1; font-size: 1.45rem; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wo-code { color: var(--wo-gold); letter-spacing: .18em; font-family: 'Alegreya SC', Georgia, serif; }
 .wo-dot { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--wo-dim); padding: 4px 10px; border-radius: 99px; background: rgba(0, 0, 0, .35); flex: none; }
@@ -28,8 +33,8 @@
 .wo-dot[data-state="open"] i { background: var(--wo-ok); }
 .wo-dot[data-state="slow"] i, .wo-dot[data-state="connecting"] i { background: var(--wo-warn); }
 
-/* the one scroller */
-.wo-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* the screen's content (the page scrolls it) */
+.wo-scroll { flex: 1 0 auto; }
 .wo-wrap { max-width: 1120px; margin: 0 auto; padding: 4px 16px 28px; display: flex; flex-direction: column; gap: 16px; }
 .wo-panel { background: var(--wo-panel); border: 1px solid var(--wo-line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
 .wo-note { min-height: 1.35em; margin: 0; color: var(--wo-warn); text-align: center; }
@@ -203,3 +208,12 @@
 .wo-choice-made { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 10px 0; color: var(--wo-dim); }
 .wo-choice-made b { color: var(--amber2, #f2c14e); }
 .wo-choice-made .ic { width: 18px; height: 18px; flex: none; }
+/* R9.10: Just watch — a Watch button on each public room, the watchers line under the seats */
+.wo-room-li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.wo-room-watch { flex-direction: column; justify-content: center; min-width: 76px; }
+.wo-room-watch small { font-size: .75rem; opacity: .85; }
+.wo-watch-note { font-size: .88rem; }
+.wo-code-form { flex-wrap: wrap; }
+.wo-watchers { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.wo-watchers p { display: flex; align-items: center; gap: 8px; margin: 0; }
+.wo-watch-me { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--wo-gold-soft); border: 1px solid rgba(240, 176, 74, .35); }

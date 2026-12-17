@@ -27,11 +27,12 @@ export function titleScreen(app) {
         ${save.heroes.length ? `<button type="button" class="wr-btn wr-big" data-act="heroes">${icon('user')}<span><b>Heroes</b><small>${n(save.heroes.length)} saved</small></span></button>` : ''}
         <div class="wr-title-pair">
           <button type="button" class="wr-btn wr-big" data-act="local">${icon('people')}<span><b>Local co-op</b><small>2–4 on this screen</small></span></button>
-          <button type="button" class="wr-btn wr-big" data-act="online">${icon('globe')}<span><b>Online co-op</b><small>Play with friends</small></span></button>
+          <button type="button" class="wr-btn wr-big" data-act="online">${icon('globe')}<span><b>Online co-op</b><small>Play with friends, or watch</small></span></button>
         </div>
       </nav>
       <div class="wr-title-extra">
         <button type="button" class="wr-btn wr-small" data-act="settings">${icon('cog')}<span>Settings</span></button>
+        <button type="button" class="wr-btn wr-small" data-act="stats">${icon('trophy')}<span>My games</span></button>
         <button type="button" class="wr-btn wr-small wr-wn" data-act="whatsnew">${icon('scroll')}<span>What's new</span><i class="wr-dot" hidden></i></button>
         <button type="button" class="wr-btn wr-small" data-act="credits">${icon('star')}<span>Credits</span></button>
       </div>
@@ -53,6 +54,7 @@ export function titleScreen(app) {
       case 'online': app.openOnline(); break;
       case 'settings': (await import('./menu.js')).openSettings(app); break;
       case 'whatsnew': app.whatsNew.open(); break;
+      case 'stats': (await import('./stats.js')).openStats(app); break;
       case 'credits': app.credits.open(); break;
       case 'menu': app.openMenu(); break;
     }

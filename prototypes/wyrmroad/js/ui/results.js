@@ -1,32 +1,35 @@
-// Results after a cleared chapter: time (and a new best), defeats, then a card per hero — damage, defeats, experience
-// and levels gained, gold, every item found in its rarity colour. Then a thumbs up/down with reasons that say what kind
-// of good or bad (game-standards §5) and a "Tell us more" box — sent like a report (kind 'rating', rgs-api
-// playground.reports) and kept on this device. Continue plays the closing scene, then the map.
+// Results after a cleared chapter (R9, 2026-12-17 — game-standards §5: no rating here, that is for party minigames
+// only; the feedback road is ☰ → Report a bug). The head: the place, the chapter, then four tiles — time (and a new
+// best / the best so far), KOs, gold and experience for the whole party. A card per hero: portrait, name and class,
+// KOs / damage / experience / gold, the level line, every item found as its own picture in its rarity frame, and the
+// choices with a price at work in this chapter. An ending card at the end of a road. Continue plays the closing
+// scene, then the map.
 import { hp as n } from '../../../../shared/format.js';
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES, itemName, rarityName, rarityColor, timeText, placeShort, chapterPlace, endingOf } from './text.js';
-import { sendReport, context } from './report.js';
 import { pickSideReward } from './sidereward.js';
-
-const GOOD = ['Great fights', 'The story', 'Good loot', 'Right difficulty', 'Looked lovely', 'The boss'];
-const BAD = ['Too hard', 'Too easy', 'Too long', 'Confusing', 'Controls felt off', 'Unfair boss', 'Not enough loot'];
-const RATINGS = 'wyrmroad.ratings';
+import { choiceLines } from './boons.js';
+import { logEvent } from './insights.js';
 
 export function resultsScreen(app, { result, leadId, party } = {}) {
   const { data } = app;
   if (!result) { app.go('title'); return; }
   const ch = data.chapters.chapters.find(c => c.id === result.chapter) || data.chapters.chapters[result.chIndex];
   const lead = app.hero(leadId);
-  const mine = result.rows.filter(r => !r.bot), first = mine.length > 0 && mine.every(r => !r.best), newBest = !first && mine.some(r => r.best && Math.round(result.time) < r.best);
-  const vote = { up: null, reasons: new Set(), sent: false };
-  /** The end of an Act III road: which ending this was, how many of the four this hero has found, and where the other
-   *  roads begin (a choice chapter played again asks again). Heroes put on another hero's road say so (co-op). */
+  const mine = result.rows.filter(r => !r.bot);
+  const secs = Math.round(result.time);
+  const first = mine.length > 0 && mine.every(r => !r.best);
+  const best = mine.map(r => r.best).filter(Boolean).sort((a, b) => a - b)[0] || null;     // the best before this clear
+  const newBest = !first && best != null && secs < best;
+  const sum = k => result.rows.reduce((a, r) => a + (r[k] || 0), 0);
   /** The choice chapters this hero has walked (only roads they know are named). */
   const forks = () => {
     const outros = new Set(Object.values(data.acts?.choices || {}));
     const names = data.chapters.chapters.filter(c => outros.has(c.outro) && lead?.story?.done?.includes(c.id)).map(c => c.name);
     return names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}` : names[0] || 'a choice chapter';
   };
+  /** The end of an Act III road: which ending this was, how many of the four this hero has found, and where the other
+   *  roads begin (a choice chapter played again asks again). Heroes put on another hero's road say so (co-op). */
   function endingCard() {
     const fin = result.rows.find(r => r.finale)?.finale || (ch.ending || null), E = endingOf(data, fin);
     const moved = result.rows.filter(r => r.roadChanged && !r.bot);
@@ -40,71 +43,56 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
       <p class="wr-ending-hint">${icon('swap')}<span>Walk another road: play ${esc(forks())} again from the map and choose differently.</span></p>
     </section>${movedHtml}`;
   }
-  const itemsHtml = r => (r.items.length ? r.items.map(it => `<span class="wr-res-item" style="--rar:${rarityColor(data.items, it)}">${esc(itemName(data.items, it))} <small>${esc(rarityName(data.items, it))}</small></span>`).join('') : '<span class="wr-dim">No gear found this time</span>');
+  // every item found: its own picture (baked from its Tabard model, R5) in a frame of its rarity's colour, name under it
+  const itemHtml = it => `<li class="wr-res-item" style="--rar:${rarityColor(data.items, it)}"><span class="wr-res-pic" data-icon-base="${esc(it.base)}" data-icon-px="56">${icon('bag')}</span><b>${esc(itemName(data.items, it))}</b><small>${esc(rarityName(data.items, it))}</small></li>`;
+  const itemsHtml = r => (r.items.length ? `<ul class="wr-res-items">${r.items.map(itemHtml).join('')}</ul>` : '<p class="wr-res-none wr-dim">No gear found this time</p>');
+  // the choices with a price working in this chapter (R7's boons): one printer, boons.js
+  const choicesHtml = r => {
+    const h = r.bot ? null : app.hero(r.heroId);
+    const L = h ? choiceLines(data, h, ch) : [];
+    return L.length ? `<div class="wr-res-boons"><p class="wr-boons-h">Your choices at work</p><ul class="wr-boons">${L.map(l => `<li class="wr-cx-${l.cls}"><b>${l.cls === 'gain' ? '+' : '−'}</b><span>${esc(l.text)}${l.from ? ` <small class="wr-dim">(${esc(l.from)})</small>` : ''}</span></li>`).join('')}</ul></div>` : '';
+  };
+  const timeNote = first ? '<em class="wr-res-tag">First clear</em>' : newBest ? `<em class="wr-res-tag">New best</em><small>was ${timeText(best)}</small>` : best != null ? `<small>Best ${timeText(best)}</small>` : '';
   app.ui.innerHTML = `<section class="wr-screen wr-results">
     <header class="wr-results-head">
       <p class="wr-kicker">${esc(placeShort(data, ch.id))} cleared</p>
       <h2>${esc(ch.name)}</h2>
-      <div class="wr-results-sum">
-        <span>${icon('clock')}<b>${timeText(result.time)}</b>${first ? '<em>First clear</em>' : newBest ? '<em>New best</em>' : ''}</span>
-        <span>${icon('skull')}<b>${n(result.kills)}</b> defeated</span>
-      </div>
       <button type="button" class="wr-icon-btn wr-results-menu" data-act="menu" aria-label="Menu">${icon('menu')}</button>
     </header>
+    <ul class="wr-res-tiles" aria-label="This chapter">
+      <li class="wr-res-tile${newBest || first ? ' wr-res-tile-hi' : ''}">${icon('clock')}<span><b>${timeText(secs)}</b><small>Time</small></span>${timeNote ? `<span class="wr-res-tile-note">${timeNote}</span>` : ''}</li>
+      <li class="wr-res-tile">${icon('skull')}<span><b>${n(result.kills ?? sum('kills'))}</b><small>KOs</small></span></li>
+      <li class="wr-res-tile">${icon('gold')}<span><b>+${n(sum('gold'))}</b><small>Gold</small></span></li>
+      <li class="wr-res-tile">${icon('arrowUp')}<span><b>+${n(sum('xp'))}</b><small>Experience</small></span></li>
+    </ul>
     <div class="wr-results-rows">${result.rows.map((r, i) => `<article class="wr-res-card" style="--pc:${r.color || '#ccc'}">
-      <div class="wr-portrait wr-portrait-md" data-p="${i}"><span class="wr-portrait-wait"></span></div>
-      <div class="wr-res-main">
-        <h3>${esc(r.name)} <small>${esc(CLASS_NAMES[r.cls])}${r.bot ? ' · companion' : ''}</small></h3>
-        <ul class="wr-res-nums">
-          <li><b>${n(r.damage)}</b><span>damage</span></li><li><b>${n(r.kills)}</b><span>defeated</span></li>
-          <li><b>+${n(r.xp)}</b><span>experience</span></li><li><b>+${n(r.gold)}</b><span>gold</span></li>
-        </ul>
-        ${r.to > r.from ? `<p class="wr-res-lv">${icon('arrowUp')}<span>Level ${n(r.from)} → <b>${n(r.to)}</b></span></p>` : `<p class="wr-res-lv wr-dim">Level ${n(r.to || r.from)}</p>`}
-        ${r.bot ? '' : `<div class="wr-res-items">${itemsHtml(r)}</div>`}
+      <div class="wr-res-who">
+        <div class="wr-portrait wr-portrait-md" data-p="${i}"><span class="wr-portrait-wait"></span></div>
+        <div><h3>${esc(r.name)}</h3><p class="wr-dim">${esc(CLASS_NAMES[r.cls])}${r.bot ? ' · companion' : ''}</p>
+          ${r.to > r.from ? `<p class="wr-res-lv">${icon('arrowUp')}<span>Level ${n(r.from)} → <b>${n(r.to)}</b></span></p>` : `<p class="wr-res-lv wr-res-lv-same">Level ${n(r.to || r.from)}</p>`}</div>
       </div>
+      <ul class="wr-res-nums">
+        <li><b>${n(r.kills)}</b><span>KOs</span></li><li><b>${n(r.damage)}</b><span>Damage</span></li>
+        <li><b>+${n(r.xp)}</b><span>Experience</span></li><li><b>+${n(r.gold)}</b><span>Gold</span></li>
+      </ul>
+      ${r.bot ? '' : `<div class="wr-res-found"><p class="wr-boons-h">Found</p>${itemsHtml(r)}</div>${choicesHtml(r)}`}
     </article>`).join('')}</div>
     ${endingCard()}
-    <section class="wr-rate" aria-label="Rate this chapter">
-      <h3>How was ${esc(ch.name)}?</h3>
-      <div class="wr-rate-thumbs"><button type="button" class="wr-thumb" data-vote="up" aria-pressed="false">${icon('thumbUp')}<span>Liked it</span></button><button type="button" class="wr-thumb" data-vote="down" aria-pressed="false">${icon('thumbDown')}<span>Not for me</span></button></div>
-      <div class="wr-rate-more" hidden><p class="wr-rate-q"></p><div class="wr-chips"></div>
-        <textarea rows="2" maxlength="800" placeholder="Tell us more (optional)" aria-label="Tell us more"></textarea>
-        <button type="button" class="wr-btn wr-small" data-act="send">${icon('next')}<span>Send</span></button></div>
-      <p class="wr-rate-msg" role="status"></p>
-    </section>
     <footer class="wr-results-foot"><button type="button" class="wr-btn wr-big wr-primary" data-act="next">${icon('next')}<span><b>Continue</b><small>${ch.outro ? 'What happens next' : 'Chapter map'}</small></span></button></footer>
   </section>`;
   const root = app.ui.firstElementChild;
+  app.render?.paintItemIcons?.(root, data);
   result.rows.forEach((r, i) => {
     const h = r.bot ? null : app.hero(r.heroId);
     const spec = h ? app.heroSpec(h) : r.spec || null;
     if (spec) app.portrait(spec, 160).then(url => { const el = root.querySelector(`[data-p="${i}"]`); if (el && url) el.innerHTML = `<img src="${url}" alt="">`; });
   });
-  function chips() {
-    const more = root.querySelector('.wr-rate-more');
-    more.hidden = vote.up == null;
-    root.querySelector('.wr-rate-q').textContent = vote.up ? 'What did you like?' : 'What was wrong?';
-    root.querySelector('.wr-chips').innerHTML = (vote.up ? GOOD : BAD).map(r => `<button type="button" class="wr-chip-btn${vote.reasons.has(r) ? ' on' : ''}" data-reason="${esc(r)}" aria-pressed="${vote.reasons.has(r)}">${esc(r)}</button>`).join('');
-    root.querySelectorAll('[data-vote]').forEach(b => { const on = (b.dataset.vote === 'up') === vote.up && vote.up != null; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  }
-  async function send() {
-    if (vote.sent || vote.up == null) return;
-    vote.sent = true;
-    const more = root.querySelector('textarea').value.trim();
-    const rec = { chapter: ch.id, up: vote.up, reasons: [...vote.reasons], more, at: Date.now(), time: Math.round(result.time), players: result.rows.length };
-    try { const list = JSON.parse(localStorage.getItem(RATINGS) || '[]'); list.push(rec); localStorage.setItem(RATINGS, JSON.stringify(list.slice(-50))); } catch { /* blocked */ }
-    root.querySelector('.wr-rate-msg').textContent = 'Thank you!';
-    root.querySelector('.wr-rate-more').hidden = true;
-    sendReport({ kind: 'rating', text: `${vote.up ? 'Liked' : 'Disliked'} ${ch.name}${rec.reasons.length ? `: ${rec.reasons.join(', ')}` : ''}${more ? ` — ${more}` : ''}`, rating: rec, ...context(app) }).catch(() => {});
-  }
+  // the insights log (game-standards §5, on this device): how long each chapter took, who played, what was found
+  logEvent('clear', { chapter: ch.id, time: secs, kos: result.kills ?? sum('kills'), heroes: mine.length, bots: result.rows.length - mine.length, items: mine.reduce((a, r) => a + r.items.length, 0), first, newBest, online: !!result.online });
   root.addEventListener('click', e => {
-    const v = e.target.closest('[data-vote]'); if (v) { vote.up = v.dataset.vote === 'up'; vote.reasons.clear(); vote.sent = false; root.querySelector('.wr-rate-msg').textContent = ''; chips(); app.audio.play('ui.click'); return; }
-    const r = e.target.closest('[data-reason]'); if (r) { const k = r.dataset.reason; if (vote.reasons.has(k)) vote.reasons.delete(k); else vote.reasons.add(k); chips(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'menu') return app.openMenu();
-    if (b.dataset.act === 'send') return send();
     if (b.dataset.act === 'next') {
-      if (vote.up != null && !vote.sent) send();
       const toMap = () => app.go('map', { heroId: lead?.id });
       // R7: the party's own heroes come along — a choice in the closing scene is asked of each of them
       const heroes = (party || []).filter(x => !x.bot && x.heroId && x.heroId !== lead?.id).map(x => app.hero(x.heroId)).filter(Boolean);
@@ -119,7 +107,7 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
       const it = await pickSideReward(app, h, ch.id, { first: !r.best });
       if (!it || !root.isConnected) continue;
       r.items.push(it);
-      const box = root.querySelectorAll('.wr-res-card')[i]?.querySelector('.wr-res-items'); if (box) box.innerHTML = itemsHtml(r);
+      const box = root.querySelectorAll('.wr-res-card')[i]?.querySelector('.wr-res-found'); if (box) { box.innerHTML = `<p class="wr-boons-h">Found</p>${itemsHtml(r)}`; app.render?.paintItemIcons?.(box, data); }
     }
   })().catch(e => console.error('[wyrmroad] side reward', e));
   app.view.scenic(true);

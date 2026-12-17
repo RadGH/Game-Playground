@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-17-screens-settings",
+      "date": "2026-12-17",
+      "title": "Every screen tidied, new settings, and a seat to just watch",
+      "items": [
+        "Settings are in three groups. Sound has its own Effects and Music sliders. Graphics has High, Medium and Low (a new device starts on what its graphics card can take), a frame-rate limit of 30, 60 or no limit, and Crisp or Smooth textures.",
+        "Every button can be changed: Controls lets you pick a new key, mouse button or controller button for each action, for the keyboard, both halves of a shared keyboard and the controller, with a Default buttons reset. The Controller tab shows a picture of the pad with each button's job, the Touch tab a picture of the phone controls.",
+        "Results show your time and your best, the party's KOs, gold and experience, and each hero's KOs, damage and every item found as its own picture, plus the choices working for you in that chapter. The thumbs-up rating is gone: use Report a bug from the menu instead.",
+        "My games (on the title and in the menu): chapters cleared, endings and side paths found, KOs, time played, your best time on every chapter, what happened lately and the choices you made.",
+        "Online co-op: Just watch takes no seat, so a TV or a big screen can show a room's fight for everyone, and anyone in a room can switch between playing and watching. Public rooms have a Watch button, and a full room can still be watched. The online screens have the menu button and scroll as one page.",
+        "The road map shows a picture of each place's own street on its marker, and its bar at the bottom carries your hero, the Bag (with how much you carry) and the Peddler.",
+        "A tip while each chapter loads, in the words of the buttons you are using.",
+        "Two to four heroes on a phone: the hero panels are compact, two to a row, so the street stays in view.",
+        "The Warden hits harder and Holy Light now burns the enemies around her as it heals, so she clears a chapter as fast as the others.",
+        "The Spine: Ossmara's back plates on the horizon are carved stone, her scaled flank curves away in front of the road with mossy rocks on it, and the pale far needles are gone. On the Wyrm's Back the mountainside streaming past is real rock. Saltmere's rowboats are painted wooden boats."
+      ]
+    },
+    {
       "id": "2026-12-17-street-pieces",
       "date": "2026-12-17",
       "title": "Lighthouses, siege camps and real weather",

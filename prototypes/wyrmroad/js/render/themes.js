@@ -10,6 +10,7 @@
 //   scene.add(th.group); th.env → sky, fog, lights; th.update(dt, t, camX, quakeT); th.dispose()
 import * as THREE from 'three';
 import { Batch, prim, mat, texMat, canvasTex, skyTex, rng, glowTex, mixHex, scenery } from './kit.js';
+import { rockSet } from './giants.js';
 import { ACT_THEMES } from './themes-acts.js';
 import { buildKitStreet, kitQueue, kitSpec, pickTree, loadKits, loadStreetPieces, pieceMesh } from './kitstreet.js';
 import { weatherLight } from './street-weather.js';
@@ -294,8 +295,12 @@ function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1
   // R6b.2: the plates are the painted plates' shapes (Blender, tools/blender/wr_pieces.py; three of them in turn), their
   // own shading kept, coloured toward the sky with distance like the body
   const plateMat = scenery({ color: new THREE.Color(mixHex(plate, fog, fade)), vertexColors: !!C.pieces, gradientMap: gm, fog: false });
-  const kinds = [C.pieces ? 'wr-plate-a-far' : null];   // the light copy (100 triangles a plate), one draw for the whole row
-  const meshes = kinds.map((id, k) => new THREE.InstancedMesh(id ? C.pieces.unit(id) : prim('cone', 4), plateMat, Math.ceil((n - k) / kinds.length)));
+  // R9.13: where she lies near (the Spine, Crownhollow) the horizon plates are the painted pieces themselves in their atlas
+  // (the middle copies, the light ones on Low) — the flat-coloured light copy read as a row of pale cones there
+  const painted = near && !snow && !!C.pieces;
+  const kinds = painted ? (C.low ? ['wr-plate-a-far'] : ['a', 'b', 'c'].map(k => `wr-plate-${k}-lo`)) : [C.pieces ? 'wr-plate-a-far' : null];   // far: the light copy (100 triangles a plate), one draw for the whole row
+  const meshes = kinds.map((id, k) => (painted ? pieceMesh(C.pieces, id, Math.ceil((n - k) / kinds.length), { unit: true }) : new THREE.InstancedMesh(id ? C.pieces.unit(id) : prim('cone', 4), plateMat, Math.ceil((n - k) / kinds.length))));
+  if (painted) for (const m of meshes) C.disposables.push(m.geometry);
   for (const m of meshes) m.frustumCulled = false;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   const pk = i => [1, 0.62, 0.74][i % 3] * plateK;
@@ -670,6 +675,16 @@ function transomGeo(inner = false) {
   return g;
 }
 function boat(C, x, z, r, kind = 'row', ry = 0) {
+  // R9.13: a rowboat is the Vehicle Kit's painted wooden rowboat (its oars shipped), riding on the harbour's water line
+  // (y −0.7, as the House Kit's moored ships); the sailing boats keep the clinker hull below (the kit has no sail boat)
+  if (kind === 'row' && C.vk) {
+    const PA = ['white', 'sky', 'green', 'red', 'sage', 'navy'], TR = ['red', 'navy', 'green', 'mustard', 'cream'];
+    const m = C.vk.buildModel('rowboat', { paint: PA[Math.floor(r * PA.length) % PA.length], trim: TR[Math.floor(r * 37) % TR.length] });
+    m.traverse(o => { if (o.isMesh) { o.castShadow = !C.low; o.receiveShadow = true; } });
+    const g = new THREE.Group(); g.add(m); m.scale.setScalar(1.15); g.rotation.y = ry; g.position.set(x, -1.02, z); C.group.add(g);
+    const ph = r * 10; C.updates.push((dt, t) => { g.position.y = -1.02 + Math.sin(t * 1.1 + ph) * 0.05; g.rotation.z = Math.sin(t * 0.9 + ph) * 0.035; g.rotation.x = Math.sin(t * 0.7 + ph) * 0.025; });
+    return;
+  }
   const b = new Batch(64);
   const paint = [['#7a3a2a', '#8a4632'], ['#2a4a6a', '#345878'], ['#4e5a3a', '#5a6844'], ['#e0d6c0', '#cfc4ac']][Math.floor(r * 4) % 4];
   const strakes = 6;
@@ -768,6 +783,34 @@ function abbey(C) {
  * unit box the old cones filled, so a theme keeps its numbers), one instanced draw per shape, moved every frame by the
  * theme: plates.set(i, matrix) … plates.done(). Without the painted pieces (a failed load) nothing is drawn.
  */
+/**
+ * R9.13: her scaled flank curving down from the road's edge (side 1 = toward the camera, −1 = behind) — one bent strip
+ * in the road's own scale picture — with painted Biome Kit slabs and mossy boulders resting on it, sunk low (kitstreet's
+ * frontRoom keeps each one in front under the fighters' line). Replaces rows of plain 12-sided lumps that floated over
+ * the cloud sea once they were thinned. → yAt(z) for anything else that sits on it.
+ */
+function flank(C, side = 1, { depth = 6, drop = 3.6, color = '#7a7666', rows = 3 } = {}) {
+  const { rand } = C, W = C.x1 - C.x0 + 60, nx = 30, nz = 12, z0 = ROAD_HALF - 0.15;   // tucked under the road's edge: no seam
+  const yAt = z => { const u = Math.min(1, Math.max(0, (Math.abs(z) - z0) / depth)); return -0.05 - u * u * drop; };
+  const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const x = C.x0 - 30 + W * i / nx, dz = depth * j / nz, z = side * (z0 + dz);
+    pos.push(x, yAt(z), z); uv.push(x / 5, dz / 5);
+  }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; if (side > 0) idx.push(a, b, a + 1, b, b + 1, a + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const tex = roadTex('scales', 7), m = scenery({ map: tex, color });
+  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; C.group.add(mesh); C.disposables.push(g, m, tex);
+  for (let row = 0; row < rows; row++) {
+    const dz = 0.7 + row * (depth - 1.2) / Math.max(1, rows - 1) * 0.8;
+    for (let x = C.x0 + rand() * 2; x < C.x1; x += 2.2 + rand() * 1.6) {
+      const z = side * (z0 + dz + (rand() - 0.5) * 0.6);
+      // two kinds, one look each: two instanced draws for the whole band (phones keep their draw count)
+      C.kit.props.push({ kind: row === 0 ? 'slab' : 'mossy_boulder', look: row === 0 ? 0 : 1, x, y: yAt(z) - 0.12, z, size: 0.9 + rand() * 0.5 + row * 0.35, rot: rand() * 6.28, tone: row === 0 ? '#8a8a80' : '#7c7a6e' });
+    }
+  }
+  return yAt;
+}
 function wyrmPlates(C, n) {
   const ids = C.pieces ? ['wr-plate-a', 'wr-plate-b', 'wr-plate-c'].map(id => (C.low ? id + '-lo' : id)) : [];   // Low (phones): the lighter copies
   const meshes = ids.map((id, k) => pieceMesh(C.pieces, id, Math.max(1, Math.ceil((n - k) / ids.length)), { unit: true }));
@@ -781,8 +824,8 @@ function spine(C) {
   const { near, far, rand, L } = C;
   const cb0 = [];       // cloud puffs far below the front edge
   streetBase(C, { road: 'scales', curb: null, backGround: '#7a8488', frontGround: null, ground: 'rock' });
-  // the back curves down in front: rows of moss-grown stone plates stepping down toward the drop
-  for (let row = 0; row < 5; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.32, z: ROAD_HALF + 0.35 + row * 0.75, sx: 0.62, sy: 0.18, sz: 0.55, rx: 0.35 + row * 0.18 }, ['#6e6a5c', '#5e6450', '#56584a', '#4a4c40', '#403f36'][row], { jitter: 0.08, rand });
+  // the back curves down in front toward the drop (R9.13: her painted flank and rocks — K.flank)
+  flank(C, 1);
   for (let x = C.x0 - 120; x < C.x1 + 120; x += 10) cb0.push([x, -14 + rand() * 4, 20 + rand() * 40]);
   // boulders and rubble along the back
   scatter(C, C.x0, C.x1, 2.5, x => rock(C, near, x, 0, -3.6 - rand() * 1.5, 0.4 + rand() * 0.5, '#6a6e70'));
@@ -793,7 +836,8 @@ function spine(C) {
   for (let x = C.x0 - 120; x < C.x1 + 120; x += 9) cb.add(prim('sphere', 10, 6), { x, y: -8 + rand() * 3, z: -40 - rand() * 120, sx: 14 + rand() * 10, sy: 4 + rand() * 3, sz: 10 }, rand() < 0.5 ? '#f0e8e0' : '#d8d0d0');
   C.group.add(cb.build(cloudM));
   // R6b.4: the peaks through the cloud sea are Biome Kit rock needles (painted stone), not plain cones
-  scatter(C, C.x0 - 100, C.x1 + 100, 25, x => C.kit.props.push({ kind: 'rock_spire', x, y: -10, z: -90 - rand() * 60, size: 28 + rand() * 16, rot: rand() * 6.28, tone: '#8a90a6' }));
+  // (R9.13: no far needles any more — through the haze they read as a row of pale cones; her painted plates fill the
+  // horizon now and the peaks below are the Biome Kit mountain-rock band)
   // the dorsal plates of the waking wyrm right behind the road: they rise and settle like breathing
   // (R6b.2: the painted plates — rock, moss and roots, three shapes in turn — Blender pieces on the Dungeon Kit atlas)
   const n = Math.ceil((C.x1 - C.x0) / 5.5), plates = wyrmPlates(C, n);
@@ -858,7 +902,7 @@ function crown(C) {
 }
 
 /** Everything the Acts II/III streets are built from (themes-acts.js). */
-export const K = { wyrmPlates, pieceMesh, flames, box, cyl, cone, ball, roof, house, roundTree, pine, fence, rock, hill, lampPost, streetBase, scatter, clouds, briar, mistTex, waterTex, boat, building, surface, roadTex, groundTex, SINK, ROAD_HALF, village, forest, docks, abbey, spine, crown };
+export const K = { flank, wyrmPlates, pieceMesh, flames, box, cyl, cone, ball, roof, house, roundTree, pine, fence, rock, hill, lampPost, streetBase, scatter, clouds, briar, mistTex, waterTex, boat, building, surface, roadTex, groundTex, SINK, ROAD_HALF, village, forest, docks, abbey, spine, crown };
 const THEMES = { village, forest, docks, abbey, spine, crown, ...ACT_THEMES };
 /** Every street id this file can build (tests walk them all). */
 export const THEME_IDS = Object.keys(THEMES);
@@ -870,6 +914,10 @@ export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'hig
   const [{ loadGrain }, , pieces] = await Promise.all([import('./kit.js'), loadKits(), loadStreetPieces().catch(e => { console.error('[wyrmroad] street pieces', e); return null; })]);
   await loadGrain();
   C.pieces = pieces;           // R6b: the painted plates / bells / Dungeon Kit pieces (kitstreet.js loadStreetPieces)
+  // R9.13: painted Biome Kit rocks a theme can move every frame (the Wyrm's Back's rock face): instanced sets, giants.js rockSet
+  const bkb = await import('../../../../biomekit/js/build.js').catch(() => null);
+  C.vk = id === 'docks' ? await import('../../../../vehiclekit/js/kit.js').catch(e => { console.warn('[wyrmroad] vehicle kit', e?.message); return null; }) : null;   // R9.13: Saltmere's rowboats
+  C.rocks = bkb ? (kind, n, o = {}) => { const s = rockSet(bkb, kind, n, { quality: C.low ? 'medium' : 'high', centre: true, ...o }); C.disposables.push(s.geo, s.mat); return s; } : null;
   (THEMES[id] || village)(C);
   await breathe();
   // R6: the kit pieces the theme queued + its bands, verge, water and wildlife (kitstreet.js)

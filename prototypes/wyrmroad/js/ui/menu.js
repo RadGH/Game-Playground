@@ -7,9 +7,9 @@ import { icon } from './icons.js';
 import { esc } from './text.js';
 import { fmt } from '../../../../shared/format.js';
 import { openSheet } from './kit.js';
+import { openControls } from './controls.js';
 import { displayOfHero, setDisplay } from '../render/tabard-look.js';
 import { getTextureFilter, setTextureFilter } from '../../../../shared/texfilter.js';
-import { SCHEMES, ACTION_NAMES, ACTION_HELP, keyName, padName, KEYBOARD_LAYOUTS, MOUSE_LABELS } from '../input/bindings.js';
 
 export function openMenu(app, { onClose = null } = {}) {
   const inPlay = app.screen === 'play', online = !!app.session?.online;
@@ -18,8 +18,8 @@ export function openMenu(app, { onClose = null } = {}) {
     inPlay && ['resume', 'play', 'Resume', 'wr-primary'],
     lead && (inPlay || app.screen === 'map') && ['bag', 'bag', 'Bag and gear'],
     ['settings', 'cog', 'Settings'], ['controls', 'keyboard', 'Controls'], ['whatsnew', 'scroll', "What's new"], ['report', 'bug', 'Report a bug'], ['lag', 'clock', 'Send a lag report'],
-    ['credits', 'star', 'Credits'], ['account', 'user', app.user ? `Sign out (${app.user.username || 'account'})` : 'Sign in'],
-    inPlay ? ['leave', 'map', online ? 'Leave the room' : 'Leave chapter', 'wr-ghost'] : app.screen !== 'title' && ['title', 'back', 'Title screen', 'wr-ghost'],
+    ['stats', 'trophy', 'My games'], ['credits', 'star', 'Credits'], ['account', 'user', app.user ? `Sign out (${app.user.username || 'account'})` : 'Sign in'],
+    inPlay ? ['leave', 'map', online ? 'Leave the room' : 'Leave chapter', 'wr-ghost'] : app.screen !== 'title' && ['title', 'back', app.screen === 'online' ? 'Leave online co-op' : 'Title screen', 'wr-ghost'],
   ].filter(Boolean);
   const sh = openSheet({ title: inPlay ? (online ? 'Menu (the fight goes on)' : 'Paused') : 'Menu', cls: 'wr-menu', onClose, closeLabel: inPlay ? 'Resume' : 'Close',
     body: `<nav class="wr-menu-list">${items.map(([act, ic, label, cls = '']) => `<button type="button" class="wr-btn wr-menu-item ${cls}" data-act="${act}">${icon(ic)}<span>${esc(label)}</span>${act === 'whatsnew' ? '<i class="wr-dot" hidden></i>' : ''}</button>`).join('')}</nav>` });
@@ -41,6 +41,7 @@ export function openMenu(app, { onClose = null } = {}) {
       case 'report': (await import('./report.js')).openReport(app); break;
       case 'lag': (await import('./report.js')).openLagReport(app); break;
       case 'credits': app.credits.open(); break;
+      case 'stats': (await import('./stats.js')).openStats(app); break;
       case 'account':
         if (app.user) { if (await ask({ title: 'Sign out?', text: 'Your heroes stay on this device.', ok: 'Sign out' })) { await account.signOut().catch(() => {}); app.user = null; sh.close(); } }
         else { sh.close(); app.signIn(); }
@@ -49,7 +50,7 @@ export function openMenu(app, { onClose = null } = {}) {
         if (online ? await ask({ title: 'Leave the room?', text: 'What you found and the levels you gained are kept. The others play on without you.', ok: 'Leave the room', danger: true })
           : await ask({ title: 'Leave this chapter?', text: 'What you found and the levels you gained are kept. The chapter starts from the beginning next time.', ok: 'Leave chapter', danger: true })) app.leaveChapter?.();
         break;
-      case 'title': app.go('title'); break;
+      case 'title': if (app.screen === 'online' && app.leaveOnline) { sh.close(); app.leaveOnline(); } else app.go('title'); break;
     }
   });
   return sh;
@@ -63,34 +64,56 @@ function currentHero(app) {
   return app.hero(app.screenOpts?.heroId) || app.hero(app.save.lastHero);
 }
 
+/**
+ * Settings (R9.2, 2026-12-17), in three groups: Sound — Effects and Music, each its own slider (Music 0 is silent);
+ * Graphics — High / Medium / Low (the starting pick follows this device's graphics chip, lessons rule 99; the line under
+ * it says so until the player picks), the frame-rate limit (30 / 60 / no limit) and Textures; Play — screen shake and
+ * damage numbers. Controls has its own window (four buttons, rebindable). One scroller: the sheet's body.
+ */
+const QUALITY_TEXT = { high: 'Shadows at their sharpest and every pixel on a sharp screen', medium: 'Shadows and full detail, a lighter load on sharp screens', low: 'No shadows, lighter streets and people: for phones and older computers' };
+const FPS_TEXT = { 30: 'Cooler and quieter, lighter on the battery', 60: 'Smooth on most screens (recommended)', 0: 'As fast as the screen goes: more heat and fan noise' };
 export function openSettings(app) {
   const S = app.settings;
   const sw = (k, label, sub) => `<div class="wr-set-row"><div><b>${esc(label)}</b><small>${esc(sub)}</small></div><button type="button" class="wr-btn wr-toggle-btn${S[k] ? ' on' : ''}" data-flag="${k}" aria-pressed="${!!S[k]}"><span>${S[k] ? 'On' : 'Off'}</span><i class="wr-switch"></i></button></div>`;
+  const slider = (k, label, sub) => `<div class="wr-set-row"><div><b>${esc(label)}</b><small>${esc(sub)}</small></div>
+      <div class="wr-range"><input type="range" min="0" max="1" step="0.05" value="${S[k]}" data-vol="${k}" aria-label="${esc(label)} volume"><output>${fmt(Math.round(S[k] * 100))}%</output></div></div>`;
+  const seg = (attr, list, cur, label) => `<div class="wr-toggle" role="group" aria-label="${esc(label)}">${list.map(([v, t]) => `<button type="button" class="${String(cur) === String(v) ? 'on' : ''}" data-${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${esc(t)}</button>`).join('')}</div>`;
+  const qSub = () => (S.qualityAuto ? `Picked for this device: ${({ high: 'High', medium: 'Medium', low: 'Low' })[S.quality]}. ${QUALITY_TEXT[S.quality]}` : QUALITY_TEXT[S.quality]);
   const sh = openSheet({ title: 'Settings', cls: 'wr-settings', body: `
-    <div class="wr-set-row"><div><b>Sound</b><small>Fights, footsteps and the places you pass</small></div>
-      <div class="wr-range"><input type="range" min="0" max="1" step="0.05" value="${S.volume}" aria-label="Sound volume"><output>${fmt(Math.round(S.volume * 100))}%</output></div></div>
-    <div class="wr-set-row"><div><b>Graphics</b><small>Low is lighter on phones and older computers (used the next time the game opens)</small></div>
-      <div class="wr-toggle">${['high', 'low'].map(q => `<button type="button" class="${S.quality === q ? 'on' : ''}" data-q="${q}" aria-pressed="${S.quality === q}">${q === 'high' ? 'High' : 'Low'}</button>`).join('')}</div></div>
-    <div class="wr-set-row"><div><b>Textures</b><small data-tex-sub>${esc(TEX_TEXT[getTextureFilter()])}</small></div>
-      <div class="wr-toggle" role="group" aria-label="Textures">${['crisp', 'smooth'].map(m => `<button type="button" class="${getTextureFilter() === m ? 'on' : ''}" data-tex="${m}" aria-pressed="${getTextureFilter() === m}">${m === 'crisp' ? 'Crisp' : 'Smooth'}</button>`).join('')}</div></div>
-    ${layoutRow(S)}
-    ${sw('shake', 'Screen shake', 'Big hits and the waking road shake the view')}
-    ${sw('damageNumbers', 'Damage numbers', 'Numbers float up from every hit')}
-    <p class="wr-set-note">${icon('bag')}<span>Helmet, cape and face cover: each hero's own, in their Bag.</span></p>
-    <button type="button" class="wr-btn" data-act="controls">${icon('keyboard')}<span>Controls</span></button>
+    <section class="wr-set-group"><h3>${icon('sound')}Sound</h3>
+      ${slider('volume', 'Effects', 'Blows, spells, footsteps and the places you pass')}
+      ${slider('musicVolume', 'Music', 'The road’s music, the fights and the bosses')}
+    </section>
+    <section class="wr-set-group"><h3>${icon('star')}Graphics</h3>
+      <div class="wr-set-row wr-set-stack"><div><b>Detail</b><small data-q-sub>${esc(qSub())}</small></div>
+        ${seg('q', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']], S.quality, 'Detail')}</div>
+      <div class="wr-set-row wr-set-stack"><div><b>Frame rate</b><small data-fps-sub>${esc(FPS_TEXT[S.fpsCap])}</small></div>
+        ${seg('fps', [[30, '30 a second'], [60, '60 a second'], [0, 'No limit']], S.fpsCap, 'Frame rate limit')}</div>
+      <div class="wr-set-row"><div><b>Textures</b><small data-tex-sub>${esc(TEX_TEXT[getTextureFilter()])}</small></div>
+        ${seg('tex', [['crisp', 'Crisp'], ['smooth', 'Smooth']], getTextureFilter(), 'Textures')}</div>
+    </section>
+    <section class="wr-set-group"><h3>${icon('attack')}Play</h3>
+      ${sw('shake', 'Screen shake', 'Big hits and the waking road shake the view')}
+      ${sw('damageNumbers', 'Damage numbers', 'Numbers float up from every hit')}
+      <button type="button" class="wr-btn wr-set-controls" data-act="controls">${icon('keyboard')}<span><b>Controls</b><small>Keys, controller and touch; change any button</small></span></button>
+      <p class="wr-set-note">${icon('bag')}<span>Helmet, cape and face cover: each hero's own, in their Bag.</span></p>
+    </section>
     ${backupRow(app)}` });
-  const range = sh.body.querySelector('input[type=range]'), out = sh.body.querySelector('output');
-  range.addEventListener('input', () => { app.setSetting('volume', +range.value); out.textContent = `${fmt(Math.round(+range.value * 100))}%`; });
-  range.addEventListener('change', () => app.audio.play('ui.click'));
+  const mark = (attr, v) => sh.body.querySelectorAll(`[data-${attr}]`).forEach(b => { const on = b.dataset[attr] === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  sh.body.querySelectorAll('[data-vol]').forEach(range => {
+    const out = range.parentElement.querySelector('output');
+    range.addEventListener('input', () => { app.setSetting(range.dataset.vol, +range.value); out.textContent = `${fmt(Math.round(+range.value * 100))}%`; });
+    range.addEventListener('change', () => app.audio.play('ui.click'));
+  });
   sh.body.addEventListener('click', e => {
     const f = e.target.closest('[data-flag]');
     if (f) { const k = f.dataset.flag; app.setSetting(k, !S[k]); f.classList.toggle('on', S[k]); f.setAttribute('aria-pressed', S[k]); f.querySelector('span').textContent = S[k] ? 'On' : 'Off'; app.audio.play('ui.click'); return; }
-    const L = e.target.closest('[data-layout]');
-    if (L) { pickLayout(app, sh.body, L.dataset.layout); return; }
     const tx = e.target.closest('[data-tex]');
-    if (tx) { setTextureFilter(tx.dataset.tex); app.audio.play('ui.click'); sh.body.querySelectorAll('[data-tex]').forEach(b => { const on = b.dataset.tex === getTextureFilter(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); sh.body.querySelector('[data-tex-sub]').textContent = TEX_TEXT[getTextureFilter()]; return; }
+    if (tx) { setTextureFilter(tx.dataset.tex); app.audio.play('ui.click'); mark('tex', getTextureFilter()); sh.body.querySelector('[data-tex-sub]').textContent = TEX_TEXT[getTextureFilter()]; return; }
     const q = e.target.closest('[data-q]');
-    if (q) { app.setSetting('quality', q.dataset.q); sh.body.querySelectorAll('[data-q]').forEach(b => { const on = b.dataset.q === S.quality; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
+    if (q) { app.setSetting('quality', q.dataset.q); app.audio.play('ui.click'); mark('q', S.quality); sh.body.querySelector('[data-q-sub]').textContent = qSub(); return; }
+    const fp = e.target.closest('[data-fps]');
+    if (fp) { app.setSetting('fpsCap', +fp.dataset.fps); app.audio.play('ui.click'); mark('fps', S.fpsCap); sh.body.querySelector('[data-fps-sub]').textContent = FPS_TEXT[S.fpsCap]; return; }
     if (e.target.closest('[data-act="controls"]')) openControls(app);
     if (e.target.closest('[data-act="restore"]')) restore(app);
   });
@@ -120,18 +143,6 @@ export function heroLookFlip(app, k, h = currentHero(app)) {
 /** Textures (owner O9 2026-12-05): kept on this device for every game (shared/texfilter.js), applied live. */
 const TEX_TEXT = { crisp: 'Painted pixels stay sharp up close, like classic games', smooth: 'Painted pixels blend softly up close' };
 
-/** The keyboard layout choice (owner #93): keyboard and mouse is the default; the round-1 keys-only layout stays. */
-const LAYOUT_TEXT = { kbm: ['Keyboard and mouse', 'WASD to walk, left click Light, right click Heavy, E Spell, Space Defend'], kb: ['Keyboard only', 'WASD or arrows to walk, J Light, K Heavy, L Spell, Space Defend'] };
-function layoutRow(S) {
-  return `<div class="wr-set-row"><div><b>Keyboard layout</b><small data-layout-sub>${esc(LAYOUT_TEXT[S.keys]?.[1] || '')}</small></div>
-    <div class="wr-toggle" role="group" aria-label="Keyboard layout">${KEYBOARD_LAYOUTS.map(id => `<button type="button" class="${S.keys === id ? 'on' : ''}" data-layout="${id}" aria-pressed="${S.keys === id}">${id === 'kbm' ? 'With mouse' : 'Keys only'}</button>`).join('')}</div></div>`;
-}
-function pickLayout(app, root, id) {
-  app.setSetting('keys', id); app.audio.play('ui.click');
-  root.querySelectorAll('[data-layout]').forEach(b => { const on = b.dataset.layout === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  root.querySelectorAll('[data-layout-sub]').forEach(n => { n.textContent = LAYOUT_TEXT[id][1]; });
-}
-
 /** "Bring these saves back" (game-standards §3): the copy a sync replaced is kept in this browser; this puts it back. */
 function backupRow(app) {
   const b = app.cloud?.backup?.();
@@ -145,43 +156,5 @@ async function restore(app) {
   if (yes) { app.noSave = true; await app.cloud.restoreBackup(); }
 }
 
-/** Every control, from the one binding table (rule 34), for each way to play: six rows — Move, Light, Heavy,
- *  Spell / Action, Defend, Menu (round 3: four buttons). */
-export function openControls(app) {
-  const acts = ['move', 'attack', 'heavy', 'spell', 'defend', 'pause'];
-  const HELP = { ...ACTION_HELP, move: 'Along the street and up or down it (up walks into the street)' };
-  const keysOf = (id, a) => {
-    const S = SCHEMES[id];
-    if (a === 'move') return [['up', 'left', 'down', 'right'].map(d => keyName(S.move[d][0])).join(' '), ...(S.move.up[1] ? [['up', 'left', 'down', 'right'].map(d => keyName(S.move[d][1])).join(' ')] : [])];
-    const list = (S.keys?.[a] || []).map(keyName);
-    if (S.mouse && S.buttons?.[a] != null) list.unshift(MOUSE_LABELS[S.buttons[a]]);
-    return [...new Set(list)];
-  };
-  const padOf = a => (a === 'move' ? ['Left stick', 'D-pad'] : (SCHEMES.pad.buttons[a] || []).map(padName));
-  const tab = (id, label) => `<button type="button" role="tab" class="wr-tab" data-ctab="${id}">${label}</button>`;
-  const sh = openSheet({ title: 'Controls', wide: true, cls: 'wr-controls', body: `<div class="wr-tabs" role="tablist">${tab('kb', 'Keyboard')}${tab('two', 'Two on one keyboard')}${tab('pad', 'Controller')}${tab('touch', 'Touch')}</div><div class="wr-ctl-body"></div>` });
-  const body = sh.body.querySelector('.wr-ctl-body');
-  const kbd = list => list.map(k => `<kbd>${esc(k)}</kbd>`).join(' ');
-  const table = cols => `<table class="wr-ctl"><thead><tr><th>Action</th>${cols.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${acts.map(a => `<tr><th scope="row"><b>${esc(ACTION_NAMES[a])}</b>${HELP[a] ? `<small>${esc(HELP[a])}</small>` : ''}</th>${cols.map(c => `<td>${kbd(c[1](a))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const reviveLine = 'Stand beside a fallen partner to help them up.';
-  function show(id) {
-    sh.body.querySelectorAll('[data-ctab]').forEach(t => { const on = t.dataset.ctab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
-    if (id === 'kb') {
-      const L = app.settings.keys;
-      body.innerHTML = `${layoutRow(app.settings)}${table([[LAYOUT_TEXT[L][0], a => keysOf(L, a)]])}<p class="wr-dim">${reviveLine}</p>`;
-    }
-    else if (id === 'two') body.innerHTML = table([['Left player', a => keysOf('kbL', a)], ['Right player', a => keysOf('kbR', a)]]) + '<p class="wr-dim">Join from Local co-op with F (left keys) and K (right keys). With the mouse layout, the mouse player can share the keyboard with the right-keys player.</p>';
-    else if (id === 'pad') body.innerHTML = table([['Controller', padOf]]) + `<p class="wr-dim">The bumpers and triggers are there too: RB is Spell / Action, LB, LT and RT are Defend. In menus: the d-pad or stick moves, A presses, B goes back. ${reviveLine}</p>`;
-    else body.innerHTML = `<ul class="wr-touch-help"><li>${icon('touch')}<span><b>Stick</b> bottom left: walk, and up or down the street</span></li>
-      <li>${icon('attack')}<span><b>Light</b> (the big button) and <b>Heavy</b> beside it</span></li>
-      <li>${icon('spell')}<span><b>Spell / Action</b> on top shows your spell's name and fills as it charges. Near a road weapon it reads Pick up</span></li>
-      <li>${icon('block')}<span><b>Block</b> or <b>Dodge</b> on the right: hold it to block with a shield, tap it to roll without one</span></li>
-      <li>${icon('heart')}<span>${reviveLine}</span></li></ul>`;
-  }
-  sh.body.addEventListener('click', e => {
-    const t = e.target.closest('[data-ctab]'); if (t) show(t.dataset.ctab);
-    const L = e.target.closest('[data-layout]'); if (L) { pickLayout(app, sh.body, L.dataset.layout); show('kb'); sh.body.querySelector(`[data-layout="${L.dataset.layout}"]`)?.focus({ preventScroll: true }); }
-  });
-  show(app.input.last === 'pad' ? 'pad' : app.input.last === 'touch' ? 'touch' : 'kb');
-  return sh;
-}
+/** Controls (R9.3): js/ui/controls.js — rebindable, with pictures of the pad and the phone controls. */
+export { openControls };

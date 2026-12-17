@@ -20,6 +20,9 @@ import { BAG_SIZE } from '../save.js';
 import { keyLabel } from '../input/bindings.js';
 import { openBossScene } from './bossscene.js';
 import { hintScheme } from './party.js';
+import { logEvent } from './insights.js';
+import { pickTip } from './tips.js';
+import { defendKind } from '../sim/brawl.js';
 
 /** Online: the party is the room's heroes — this device's keep their saved hero, the rest are drawn from the room. */
 function onlineParty(session, mine) {
@@ -51,13 +54,15 @@ export function playScreen(app, opts = {}) {
   const G = session.G;
   const start = { levels: Object.fromEntries(party.map(s => [s.pid, (s.bot || app.hero(s.heroId))?.level || 1])), best: Object.fromEntries(party.map(s => [s.pid, s.bot ? null : app.hero(s.heroId)?.best?.[ch.id] || null])), section: G.secI };
   const found = {};                 // pid → items found this run
+  // the insights log (R9.10): a chapter started — how many heroes, which classes (never a name)
+  logEvent('start', { chapter: ch.id, section: G.secI, heroes: party.filter(s => !s.bot).length, bots: party.filter(s => s.bot && !s.remote).length, cls: G.heroes[0]?.cls || '', online: !!session.online });
 
   // a touch player, or one player on a touch screen
   const touchSlot = party.find(s => s.device === 'touch') || (party.length && party.filter(s => !s.bot).length === 1 && matchMedia('(pointer: coarse)').matches ? party.find(s => s.device === 'solo' && !s.bot) || null : null);
   app.ui.innerHTML = `<section class="wr-play${touchSlot ? ' wr-touch-on' : ''}${party.filter(s => !s.bot).length > 2 ? ' wr-play-many' : ''}">
     <div class="wr-hud-top"><div class="wr-panels"></div><button type="button" class="wr-icon-btn wr-pause-btn" data-act="pause" aria-label="Menu">${icon('menu')}</button></div>
-    <div class="wr-stage" aria-label="${ch.name}"><div class="wr-stage-top"><div class="wr-hud-info"></div></div>
-      <div class="wr-stage-cover" role="status"><div class="wr-spinner"></div><p><small>${esc(placeShort(data, ch.id))}</small><b>${esc(ch.name)}</b></p></div></div>
+    <div class="wr-stage" aria-label="${ch.name}"><div class="wr-stage-top"><div class="wr-hud-info"></div>${opts.watch ? `<p class="wr-watch-pill">${icon('play')}<span>Watching</span></p>` : ''}</div>
+      <div class="wr-stage-cover" role="status"><div class="wr-spinner"></div><p><small>${esc(placeShort(data, ch.id))}</small><b>${esc(ch.name)}</b></p><p class="wr-cover-tip"></p></div></div>
     <div class="wr-touch-band"></div>
   </section>`;
   const root = app.ui.firstElementChild, stage = root.querySelector('.wr-stage');
@@ -67,6 +72,11 @@ export function playScreen(app, opts = {}) {
   // the street is built behind a cover and shown only when it is ready (#104: a flash of the last chapter showed
   // first); the fight does not run while it is covered
   const cover = root.querySelector('.wr-stage-cover');
+  { // R9.9: a tip while the street is built, in the words of this device's buttons
+    const mine = G.heroes.find(h => session.localPids.includes(h.pid)), slot = party.find(s => s.pid === mine?.pid);
+    const tip = pickTip(data, { scheme: slot ? hintScheme(slot, app.input.last) : 'kbm', defend: mine ? defendKind(G, mine) : 'dodge', heroes: G.heroes.length, act: ch.act || 1 });
+    const el = cover.querySelector('.wr-cover-tip'); if (el) { el.textContent = tip; el.hidden = !tip; }
+  }
   let ready = false, shownFrames = 0;
   (async () => {
     try { await app.view.setChapter(ch.id); } catch (e) { console.warn(e); }
@@ -130,6 +140,7 @@ export function playScreen(app, opts = {}) {
   function chosen(e) {
     const h = heroOfPid(e.pid), o = optionOf(data, e.choice, e.pick); if (!o) return;
     if (h) {
+      logEvent('choice', { choice: e.choice, pick: e.pick, chapter: ch.id });
       const res = grantChoice(data, h, e.choice, e.pick, { makeItem: spec => choiceItem(data, spec, h, ch.id) });
       for (const it of res.items) { if (h.bag.length >= BAG_SIZE) h.gold += sellPrice(data.items, it); else h.bag.push(it); (found[e.pid] ||= []).push(it); }
       app.saveNow();
@@ -247,6 +258,7 @@ export function playScreen(app, opts = {}) {
     lost();
   }
   function lost() {
+    logEvent('lost', { chapter: ch.id, section: start.lostAt ?? G.secI, time: Math.round(G.stats.time), online: !!session.online });
     const sec = start.lostAt ?? G.secI;
     let picked = false;
     const sh = openSheet({ title: 'The road beat you this time', cls: 'wr-lost', closeLabel: 'Back to the map', body: `
@@ -263,7 +275,7 @@ export function playScreen(app, opts = {}) {
       else app.go('map', { heroId: opts.leadId || party.find(s => !s.bot)?.heroId });
     });
   }
-  app.leaveChapter = () => { session.leave(); app.saveNow(); if (session.online) { app.go('title'); return; } app.go('map', { heroId: opts.leadId || party.find(s => !s.bot)?.heroId }); };
+  app.leaveChapter = () => { logEvent('leave', { chapter: ch.id, section: G.secI, time: Math.round(G.stats.time), online: !!session.online }); session.leave(); app.saveNow(); if (session.online) { app.go('title'); return; } app.go('map', { heroId: opts.leadId || party.find(s => !s.bot)?.heroId }); };
 
   return () => {
     ro.disconnect(); hud.destroy(); touch?.destroy();

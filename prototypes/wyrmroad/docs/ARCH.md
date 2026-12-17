@@ -184,12 +184,12 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
 
 ## Acts II/III (round 2)
 
-- **Data:** `data/acts.json` (acts, routes, choice scenes, endings, 18 chapters) + `data/story-acts.json` (speakers,
+- **Data:** `data/acts.json` (acts, routes, choice scenes, endings, 18 chapters + R7's two Act I chapters at the end, `act: 1`, `added`) + `data/story-acts.json` (speakers,
   scenes, banter, boss lines) are kept apart from the Act I files and merged once at load by `mergeActs(data)`
   (`js/sim/route.js`) — in `js/main.js`, `server/data.js` and every test loader. A loader that forgets it sees only Act I.
 - **The road:** `routeFor(data, choices)` = Act I + `routes.act2[act1]` + `routes.act3["act1.act2"]`. A chapter's
   `path` ("free", "free.bond"…) says which road it is on; `progressOf` gives `reached` = first chapter not done on that
-  road. `choiceAt` finds the chapter whose outro holds a choice; `applyChoice` sets it (a new Act I choice clears Act II).
+  road (R7: an `added` chapter behind one already cleared is passed by). `choiceAt` finds the chapter whose outro holds a choice; `applyChoice` sets it (a new Act I choice clears Act II).
 - **Pre-boss hold:** a chapter with `bossScene` stops the sim before its boss (`G.hold`; nothing moves, no clock) until
   `releaseHold(G)`. Locally `js/ui/bossscene.js` plays the lines and releases; online only the host's `release`
   message counts, and the server releases by itself after 8 s + 6 s per line (60 s at most).
@@ -197,6 +197,31 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
   Chapter `sky` = Ossmara's fire up through the road on foes only, warned first (she is a stone serpent in the earth).
 - **Gear:** loot uses the chapter's `tier` (6–11 for Acts II/III), not its place in the list; levels go to 20, the 4th
   class move opens at 13.
+
+## Choices with a price (R7, 2026-12-17)
+
+- **Data:** `data/choices.json` (loaded as `data.choices` by main.js, server/data.js, tools/botrun.mjs — a loader
+  without it sees no boons and asks nothing). Each choice: chapter, `at` (outro | spot), `if`, `who`, `world`,
+  options with gains / costs as effects (gold, item, boon, ally, text) — the card's words come from the effects
+  (`effectText`), never typed twice.
+- **Pure core** `js/sim/choices.js`: `cond` (conditions on flags), `boonsFor` → heroStats `boons` (damage, spell
+  damage, max health, food, spell charge — the ONE stat function; the Peddler reads the price boon through
+  js/ui/boons.js), `allyBoost` (the story ally), `grantChoice` (the save: flag, gold, gear once — `story.got`),
+  `choiceItem`, `lineShown` / `isAsk` (scene lines).
+- **In a chapter:** `createBrawl({ flags })` = the WORLD's choices (lead hero locally, the host online; default the
+  first player hero's) → `G.flags`; each hero brings their own `flags` (→ `h.boons`). Data reads `G.flags`: a
+  section / squad `if`, a section's `helpers` (allies with the boss), a chapter `boost` (enemy health / power), the
+  ally boost. **Spots** (G.props type 'spot'): a section's `spot` holds its fight (`G.waitSpot`) until answered
+  (then `then[pick]`: skip / squads / crates / drop); a chapter's `spots` are optional, one answer per hero. Spell/Action
+  on a spot emits `use` { choice }; `chooseSpot(G, pid, choice, pick)` answers it (in reach; the screen locally, the
+  room's `choose` message online — a world choice only from the host), its `chosen` event goes out with the next step
+  (`G.outbox`); a bot answers at once (the option marked `bot`), a room nobody answers goes on after 90 s.
+- **Screens:** `js/ui/choice.js` (the card), `js/ui/story.js` (asks + conditional lines in closing scenes, each party
+  hero in turn), `js/ui/bossscene.js` (conditional lines), `js/ui/online.js` (each device asks its own hero),
+  `js/ui/play.js` (spots: the card, the HUD toast, the save's side on `chosen`), `js/ui/boons.js` (map panel + Bag
+  lines, the Peddler's price). Render: `js/render/props.js` (the spot's ring + marker, the Blood Bell shrine),
+  `js/render/view.js spotPeople` (the person at a spot, drawn by the actors).
+- **Tests:** `tests/sim/choices.test.mjs`, `tests/net/choices.test.mjs`; pictures `tests/r7-shots.mjs`.
 
 ## Save (UI helper — `js/save.js`)
 
@@ -207,7 +232,8 @@ heroes or was played earlier, with the note "Restored your heroes"; a save from 
 read-only: nothing loads, nothing is written locally or to the account, "A newer version of Wyrmroad is out" + Reload;
 the account copy replaces this device quietly only when it loses no heroes — `acceptCloud` through the cloud kit's new
 `accept` hook, else the side-by-side choice — and an account copy with no heroes never becomes the keep copy), cloud saves through `shared/rgs-cloudsave.js` with the full conflict kit
-(game-standards §3). Shape (SAVE_VERSION 3 since R3; versions 1 and 2 load, chained: 1 → 2 each hero's old Chibi-shaped `look`
+(game-standards §3). Shape (SAVE_VERSION 4 since R7 — a hero's story keeps `flags` + `got`, the choices with a price; a version-3 save needs
+no step, a version-3 page reads a version-4 save as newer and goes read-only. Before that 3 since R3; versions 1, 2 and 3 load, chained: 1 → 2 each hero's old Chibi-shaped `look`
 becomes its `preset` once and is dropped; 2 → 3 `gearStep` folds the gear into four slots — armour = the set of the
 chest piece worn (else the newest worn piece's set) at the best rarity of the four, their bonus lines merged (the
 best the rarity holds, mana lines → spell power, each held to what the online check accepts); bag chest pieces →
@@ -215,13 +241,16 @@ their set, other old pieces → gold at the Peddler's price; a slotted spell tha
 (Fine) in the bag; a Vanguard / Arcanist with no off hand gets the starting bracers / focus; the shop stock likewise; a
 later version starts fresh): `{ v: 3, playedAt, heroes: [{ id, name, cls, preset (Tabard look preset), level, xp, gold, gear: { armour, weapon, offhand, trinket },
 bag: [item], story: { reached, done: [ids], ending: act1 choice (old readers), choices: { act1, act2 }, finale,
-endings: [ids] }, playTime }],
+endings: [ids], flags: { choiceId: optionId }, got: ['choiceId:optionId'] }, playTime }],
 settings }`. Items are `{ uid, base, rarity, bonus }` (js/sim/items.js).
 
 ## Online (net helper)
 
 Room server `server/main.mjs` on 8640 (stable) / 8641 (dev), wss 8642 / 8643 with the playground's self-signed cert;
-live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 5 (R4):** a foe's snapshot
+live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 6 (R7):** the hero brings `story.flags` (cleaned: known choices only); the host's
+choices shape the chapter (`createBrawl({ flags })`); `choose` { choice, pick } answers a spot (a world one: the host
+only); snapshot props carry spots (choice, who, label, look, used, perHero, by, sec); the room server imports nothing new.
+**Protocol 5 (R4):** a foe's snapshot
 row carries `O` = its officer title (the HUD's officer bars; an older tab is told to reload). The room server imports
 nothing new (the Crowd Kit was already in `shared/`; the squads' names are baked into the chapter data). **Protocol 4 (R3):** gear is the four
 slots; `cleanItem` checks bonus lines against `items.js bonusCap` (an armour set's bigger lines, a charm found up to the

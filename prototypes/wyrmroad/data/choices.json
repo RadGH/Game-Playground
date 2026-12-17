@@ -1,0 +1,125 @@
+{
+  "_doc": "R7 (owner 2026-12-16: \"Choices could effect outcome or grant benefits for trade off\"): choices with a price, read by js/sim/choices.js (pure: the sim, the server, the screens). Each choice: chapter (where it is asked), at: 'outro' (an @ask line in that chapter's closing scene, data/story*.json) | 'spot' (a thing or person in the street you use with Spell/Action: chapters' `spot` / `spots`), if (asked only when this holds: 'choice=option', '!choice' = not chosen yet), who (the portrait on the card: a story speaker id), place + title + prompt (the card), world (the option changes the chapter itself — skipped fights, squads, chests: the lead hero's / the online host's pick decides it; everything else is each hero's own, on each device). options: id, label, blurb, pic (an icon id), gains / costs: lists of effects shown green / red with their numbers (js/sim/choices.js effectText), story (a later scene that changes; shown in gold). Effects: { gold: n } now (a payment when negative) · { item: { slot, rarity } } a piece of this chapter's tier for the hero's class, now · { item: { base, rarity } } that piece, now · { boon: power | spell | hp | food | charge | price, k, act: [acts] } while playing a chapter of those acts (heroStats; the Peddler for price) · { ally: chapters.json allies id, k, act } that story ally fights k stronger (− weaker) · { text } a plain line (what a chapter's own data does: chapters' `if` on sections / squads, `helpers`, `boost`). One-off gains (gold, items) are given the first time an option is picked (story.got), never again on a replay; payments are paid each time.",
+  "choices": {
+    "grell_fate": {
+      "chapter": "millbrook", "at": "outro", "who": "grell", "place": "The mill bridge",
+      "title": "Grell is down", "prompt": "He can't get up yet. What do you do with him?",
+      "options": [
+        { "id": "spare", "label": "Let him get up", "pic": "heart", "blurb": "A thief can still be talked to. Let him keep his blade and go.",
+          "gains": [{ "ally": "grell_ally", "k": 0.25, "act": [1] }], "costs": [{ "text": "No gear from him" }], "story": "Grell remembers it at Saltmere" },
+        { "id": "finish", "label": "Take his sabre", "pic": "weapon", "blurb": "Knock him flat, take his sabre, let the Rooks drag him off.",
+          "gains": [{ "item": { "slot": "weapon", "rarity": "storied" } }], "costs": [{ "ally": "grell_ally", "k": -0.2, "act": [1] }], "story": "Grell holds a grudge at Saltmere" }
+      ]
+    },
+    "millbrook_purse": {
+      "chapter": "millbrook", "at": "outro", "who": "tamsin", "place": "The mill bridge",
+      "title": "The Rooks' purse", "prompt": "Grell dropped a purse full of Millbrook's coin. Nobody saw it fall but you.",
+      "options": [
+        { "id": "take", "label": "Keep the purse", "pic": "gold", "blurb": "You earned it. Millbrook will find out, though.",
+          "gains": [{ "gold": 150 }], "costs": [{ "boon": "price", "k": 0.15, "act": [1] }] },
+        { "id": "leave", "label": "Give it back", "pic": "heart", "blurb": "Tamsin hands it round the square. The Peddler is from Millbrook too.",
+          "gains": [{ "boon": "price", "k": -0.1, "act": [1] }], "costs": [{ "text": "No gold from it" }] }
+      ]
+    },
+    "maud_fate": {
+      "chapter": "thornwood", "at": "outro", "who": "maud", "place": "The Briar Hollow",
+      "title": "Maud yields", "prompt": "The witch of Thornwood is on her knees in the brambles.",
+      "options": [
+        { "id": "spare", "label": "Let her go", "pic": "heart", "blurb": "She told you the truth. Let her keep her staff.",
+          "gains": [{ "text": "Two of her wolves fight beside you against Hobb at Fenmere Crossing" }, { "text": "She offers you a gift" }], "costs": [{ "text": "No gear from her" }] },
+        { "id": "finish", "label": "Take her cloak", "pic": "armour", "blurb": "Drive her out of the hollow and take her thorn-woven cloak.",
+          "gains": [{ "item": { "slot": "armour", "rarity": "storied" } }], "costs": [{ "text": "No wolves at Fenmere, no gift" }], "story": "Maud remembers it at Brokenreach" }
+      ]
+    },
+    "thorn_mark": {
+      "chapter": "thornwood", "at": "outro", "if": "maud_fate=spare", "who": "maud", "place": "The Briar Hollow",
+      "title": "The thorn-mark", "prompt": "Maud draws a thorn across your palm. It will sting for as long as it lasts.",
+      "options": [
+        { "id": "take", "label": "Take the thorn-mark", "pic": "star", "blurb": "Your spell bites harder. So does every hit you take.",
+          "gains": [{ "boon": "spell", "k": 0.2, "act": [1] }], "costs": [{ "boon": "hp", "k": -0.1, "act": [1] }] },
+        { "id": "refuse", "label": "Refuse it", "pic": "offhand", "blurb": "Thank her, and keep your blood to yourself.",
+          "gains": [{ "text": "Keep your full health" }], "costs": [{ "text": "No spell bonus" }] }
+      ]
+    },
+    "fenmere_ferry": {
+      "chapter": "fenmere", "at": "spot", "world": true, "who": "tollman", "place": "Hobb's ferry",
+      "title": "The deep water", "prompt": "Hobb's toll-man holds the only ferry over the deep water. Pay, or take it.",
+      "options": [
+        { "id": "pay", "label": "Pay the toll", "pic": "gold", "blurb": "The crew poles you over the deep water. Nobody gets hurt.",
+          "gains": [{ "text": "Skip the third fight: the ferry carries you past it" }], "costs": [{ "gold": -120 }], "needGold": 120 },
+        { "id": "fight", "label": "Fight the ferry crew", "pic": "weapon", "blurb": "Take the ferry. The crew keep a strongbox under the deck.",
+          "gains": [{ "text": "The crew's strongbox: a piece of gear for every hero" }], "costs": [{ "text": "One more squad in this fight" }], "bot": true }
+      ]
+    },
+    "vessa_fate": {
+      "chapter": "saltmere", "at": "outro", "who": "vessa", "place": "The burning pier",
+      "title": "Captain Vessa", "prompt": "Vessa stands at the end of the pier with nowhere left to go.",
+      "options": [
+        { "id": "spare", "label": "Let her go", "pic": "heart", "blurb": "Let her jump. Half her guard will follow her, not the Lamplord.",
+          "gains": [{ "text": "One fewer Lantern squad in each fight at Greyspire Abbey" }], "costs": [{ "text": "No sword" }], "story": "Her words change at Wraithlight Abbey" },
+        { "id": "finish", "label": "Take her sword", "pic": "weapon", "blurb": "Knock the sword out of her hand before she goes over.",
+          "gains": [{ "item": { "slot": "weapon", "rarity": "storied" } }], "costs": [{ "text": "Greyspire Abbey at full strength" }] }
+      ]
+    },
+    "caravan": {
+      "chapter": "highpass", "at": "outro", "who": "halloran", "place": "The top of the High Pass",
+      "title": "The Order's caravan", "prompt": "The last carts stand at the edge of the drop, roped to the rock. One of them holds a strongbox.",
+      "options": [
+        { "id": "ropes", "label": "Cut the ropes", "pic": "breaker", "blurb": "The carts go down the mountain, lamp oil and all. The strongbox with them.",
+          "gains": [{ "text": "One fewer zealot squad in each fight on the Spine" }], "costs": [{ "text": "The strongbox falls with the carts" }] },
+        { "id": "chest", "label": "Take the strongbox", "pic": "trinket", "blurb": "Open it and leave the carts. The zealots get their lamp oil.",
+          "gains": [{ "item": { "slot": "trinket", "rarity": "storied" } }], "costs": [{ "text": "The Spine at full strength" }] }
+      ]
+    },
+    "blood_bell": {
+      "chapter": "brokenreach|kingsway", "at": "spot", "who": null, "place": "A shrine on the road",
+      "title": "The Blood Bell", "prompt": "A red bell hangs in a roadside shrine. Ring it, and the old soldiers say you fight like three men and feast like none.",
+      "options": [
+        { "id": "ring", "label": "Ring the Blood Bell", "pic": "sound", "blurb": "Every blow lands harder for the rest of the act. Food tastes of ash.",
+          "gains": [{ "boon": "power", "k": 0.15, "act": [2] }], "costs": [{ "boon": "food", "k": -0.3, "act": [2] }] },
+        { "id": "pass", "label": "Leave it be", "pic": "next", "blurb": "Walk on. Some bells are better left alone.",
+          "gains": [{ "text": "Food heals you as usual" }], "costs": [{ "text": "No damage bonus" }] }
+      ]
+    },
+    "grell_chase": {
+      "chapter": "rookhaven", "at": "spot", "world": true, "who": "grell", "place": "The Rookhaven jetty",
+      "title": "Grell runs", "prompt": "Grell is at his boat with the last of his crew. He'll be gone in a breath.",
+      "options": [
+        { "id": "go", "label": "Let him go", "pic": "next", "blurb": "Let the water have him. The road home stays as it is.",
+          "gains": [{ "text": "Millbrook Bars the Gate as it stands" }], "costs": [{ "text": "No Lucky Hook" }] },
+        { "id": "chase", "label": "Chase him", "pic": "weapon", "blurb": "Over the jetty after him. His crew will make you work for it.",
+          "gains": [{ "item": { "base": "leg_rook_ring", "rarity": "legendary" } }], "costs": [{ "text": "One more fight, now" }, { "text": "Millbrook Bars the Gate is harder: +20% enemy health, +10% enemy damage" }], "bot": true }
+      ]
+    },
+    "marrow_fate": {
+      "chapter": "brokenreach", "at": "outro", "who": "marrow", "place": "The trench's edge",
+      "title": "Sexton Marrow", "prompt": "The gravekeeper sways at the lip of the trench, listening to the ground.",
+      "options": [
+        { "id": "spare", "label": "Let him be", "pic": "heart", "blurb": "He has listened to the dark for forty years. Leave him his lantern.",
+          "gains": [{ "text": "Two of his hollowborn fight beside you against Aldric in the Underway" }], "costs": [{ "text": "No gear from him" }] },
+        { "id": "finish", "label": "Take his lantern", "pic": "trinket", "blurb": "Break his hold on the dead and take the grave-lantern.",
+          "gains": [{ "item": { "slot": "trinket", "rarity": "storied" } }], "costs": [{ "text": "Nobody beside you in the Underway" }] }
+      ]
+    },
+    "orsolya_fate": {
+      "chapter": "kingsway", "at": "outro", "who": "orsolya", "place": "The Silver Bridge",
+      "title": "Dame Orsolya", "prompt": "The Queen's champion is down on one knee, her lance broken.",
+      "options": [
+        { "id": "spare", "label": "Let her keep her shield", "pic": "offhand", "blurb": "She is only doing her duty. Let her ride home.",
+          "gains": [{ "text": "One fewer Silver squad in each fight at the Siege of Halvenhold" }], "costs": [{ "text": "No gear from her" }], "story": "She speaks for you at the Siege" },
+        { "id": "finish", "label": "Take her shield", "pic": "offhand", "blurb": "The Queen's Wall is no use to a beaten knight.",
+          "gains": [{ "item": { "slot": "offhand", "rarity": "storied" } }], "costs": [{ "text": "The Siege at full strength" }] }
+      ]
+    },
+    "sabel_fate": {
+      "chapter": "kiln", "at": "outro", "who": "sabel", "place": "The furnace floor",
+      "title": "Mother Sabel", "prompt": "The Kilnkeeper's glass staff lies cracked on the furnace floor.",
+      "options": [
+        { "id": "spare", "label": "Leave her the staff", "pic": "heart", "blurb": "She blew every lantern the Order ever lit. She knows what you carry.",
+          "gains": [{ "boon": "charge", "k": -0.15, "act": [3] }], "costs": [{ "text": "No gear from her" }], "story": "She speaks again at the end of your road" },
+        { "id": "finish", "label": "Take the glass staff", "pic": "weapon", "blurb": "Take it before she can blow another lantern.",
+          "gains": [{ "item": { "slot": "weapon", "rarity": "storied" } }], "costs": [{ "text": "No blessing from her" }] }
+      ]
+    }
+  }
+}

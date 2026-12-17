@@ -14,11 +14,13 @@ import { openPeddler } from './peddler.js';
 import { companionFor } from './looks.js';
 import { COLORS } from './party.js';
 import { progressOf } from '../sim/route.js';
+import { choiceHere, choicesFor } from './boons.js';
 
 const W = 1000, H = 560;
 const BODY = 'M70 470 C150 525 250 420 340 418 S500 505 590 392 S700 238 790 226 S880 214 905 182';
-const AT = [0.05, 0.235, 0.43, 0.615, 0.79, 0.975];
-const PLACE_ICON = ['map', 'nature', 'anchor', 'tower', 'scale', 'crown'];
+// R7: eight places along her back (Fenmere Crossing after Thornwood, The High Pass after Greyspire)
+const AT = [0.04, 0.175, 0.305, 0.435, 0.57, 0.705, 0.84, 0.975];
+const PLACE_ICON = { millbrook: 'map', thornwood: 'nature', fenmere: 'boat', saltmere: 'anchor', greyspire: 'tower', highpass: 'peak', spine: 'scale', crownhollow: 'crown' };
 const GLYPH = {   // the place markers, drawn in the map's own ink
   map: '<path d="M-8 6V-2l8-6 8 6v8zM-3 6V1h6v5"/>',
   nature: '<path d="M0-9-7 2h4l-5 6h16l-5-6h4zM0 8v3"/>',
@@ -33,6 +35,8 @@ const GLYPH = {   // the place markers, drawn in the map's own ink
   skull: '<path d="M-7 1a7 7 0 1 1 14 0v3h-3v4h-8V4h-3z"/><circle cx="-3" cy="0" r="1.4"/><circle cx="3" cy="0" r="1.4"/>',
   lock: '<rect x="-7" y="-1" width="14" height="10" rx="2"/><path d="M-4-1v-4a4 4 0 0 1 8 0v4"/>',
   unknown: '<path d="M-4-4a4 4 0 1 1 5 4c-1 .5-1 1.5-1 3"/><circle cx="0" cy="7" r=".9"/>',
+  boat: '<path d="M-9 2h18l-4 5h-10zM0 2V-9l7 8H0M-7 9c2 1 4 1 6 0s4-1 6 0"/>',
+  peak: '<path d="M-10 8 -3-5 1 0 4-6 10 8zM-5-2l2 1 2-2M2-3l2 1 1-1"/>',
 };
 /** The places of Acts II and III, in the drawing's own units. A road lists its three places in order. */
 const ROADS = {
@@ -176,7 +180,7 @@ function nodesSvg(m, sel) {
   const at = m.P.route[m.P.reached];
   return m.nodes.map(nd => {
     const on = nd.key === sel, glyph = nd.state === 'unknown' ? GLYPH.unknown : nd.state === 'locked' ? GLYPH.lock
-      : GLYPH[m.act === 1 ? PLACE_ICON[Math.max(0, m.nodes.indexOf(nd))] : ACT_GLYPH[nd.id] || (nd.final ? 'crown' : 'tower')] || GLYPH.map;
+      : GLYPH[m.act === 1 ? PLACE_ICON[nd.id] || 'map' : ACT_GLYPH[nd.id] || (nd.final ? 'crown' : 'tower')] || GLYPH.map;
     const r = nd.state === 'unknown' ? 15 : nd.final ? 26 : 23;
     return `<g class="wr-map-node st-${nd.state}${on ? ' sel' : ''}${nd.final ? ' final' : ''}" transform="translate(${nd.x} ${nd.y})" style="--ink:${ROAD_INK[nd.road] || '#e3cf9b'}">
       ${on ? `<circle r="${r + 11}" class="wr-map-halo"/>` : ''}
@@ -292,9 +296,11 @@ export function mapScreen(app, opts = {}) {
         <li>${icon('clock')}<span>${best ? `Best time ${timeText(best)}` : 'No best time yet'}</span></li>
         ${isDone ? `<li class="wr-good">${icon('check')}<span>Cleared</span></li>` : ''}
         ${c.ally && solo ? `<li>${icon('people')}<span>Grell fights beside a lone hero here</span></li>` : ''}
-        ${c.sky ? `<li>${icon('breaker')}<span>Ossmara breathes fire on your foes from the sky</span></li>` : ''}
+        ${c.sky ? `<li>${icon('breaker')}<span>Ossmara sends fire up through the road onto your foes</span></li>` : ''}
         ${E ? `<li class="wr-ending">${icon('star')}<span>Ending found: ${esc(E.name)}</span></li>` : ''}
+        ${choiceHere(data, c.id) ? `<li class="wr-cx-hint-li">${icon('scroll')}<span>A choice with a price waits here</span></li>` : ''}
       </ul>
+      ${choicesFor(data, lead, c)}
       <div class="wr-party">${ps.map((s, k) => `<span class="wr-chip" style="--pc:${s.color || COLORS[k]}">${esc(s.hero.name)} · level ${n(s.hero.level)} ${esc(CLASS_NAMES[s.hero.cls])}</span>`).join('')}
         ${comp ? `<span class="wr-chip wr-chip-bot">${esc(comp.name)} · level ${n(comp.level)} ${esc(CLASS_NAMES[comp.cls])} (companion)</span>` : ''}</div>
       ${other ? `<p class="wr-road-other">${icon('swap')}<span>A road you walked before. Setting off here puts you back on it: ${esc(chapterPlace(data, c.id).road)}.</span></p>` : ''}

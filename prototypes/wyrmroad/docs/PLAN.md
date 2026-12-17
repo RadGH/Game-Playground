@@ -32,7 +32,7 @@ Owner: "you design everything" — so every choice below is Claude's and is list
 - **Signature:** the Wyrm's spine — a stone ridge that runs along the horizon in every chapter and gets closer (and
   starts to move) as the story goes on.
 
-## Story — Act I (6 chapters, 3 twists). Acts II and III: docs/STORY.md
+## Story — Act I (8 chapters since R7, 3 twists). Acts II and III: docs/STORY.md
 
 Kingdom of Halvenmark. The old road east, the **Wyrmroad**, runs along the spine of a stone wyrm that fell asleep
 before anyone remembers. Each village along it keeps a **bell-stone** in its square.
@@ -43,17 +43,28 @@ before anyone remembers. Each village along it keeps a **bell-stone** in its squ
 2. **Thornwood** — you chase the gang into the forest; wolves and gang scouts. The gang's pay chests carry the Lantern
    Order's seal. Boss: **Maud of the Briars**, a hedge witch who fights with thorns and fire and warns you the stones
    are "the only thing holding it down".
+2½. **Fenmere Crossing** (R7, 2026-12-17) — the gang moves the stones by water at night: a causeway over the fen,
+   smugglers and bog folk, Hobb's ferry (pay his toll or fight his crew). Boss: **Hobb the Ferryman** (pole sweeps, a
+   boat hook that pulls you in). He names who pays: Captain Vessa, at Saltmere.
 3. **Saltmere Docks** — **Twist 1:** the Rook Gang aren't thieves for profit. Grell has been hiding the bell-stones
    from the Order. Order soldiers raid the docks to take them. Boss: **Captain Vessa** of the Lantern Guard. Grell
    joins you (an ally who fights beside you in chapters 4–5 if you are alone).
 4. **Greyspire Abbey** — **Twist 2:** Brother Aldric is the **Lamplord**, the head of the Order. He sent you out so
    you would fetch the stones for him. He takes every stone and the Abbey's lantern golem is set on you. Boss:
    **the Lantern Golem**.
+4½. **The High Pass** (R7) — the stones go up to the Spine on the Order's mule carts: a snowy pass, caravan guards in
+   shield walls, zealots. Boss: **Brother Halloran**, caravan master (shield wall, lantern beam). At the top: cut the
+   caravan loose or take its strongbox.
 5. **The Spine** — the stones are lit; the wyrm wakes and the road itself moves. Fight the Order's zealots along its
    back while the ground shakes. **Twist 3:** the wyrm isn't the danger — it was chained here, and the bell-stones are
    its chains. Aldric wants to bind it to his lantern. Boss: **High Zealot Corwen**.
 6. **Crownhollow** — at the wyrm's head, Aldric, swollen with lantern fire, fights you. Beat him and choose to break
    the last chain; the wyrm rises and flies, and the road is just a road. Final boss: **the Lamplord** (two phases).
+
+**Choices with a price (R7, owner 2026-12-16: "Choices could effect outcome or grant benefits for trade off"):** twelve
+choices (data/choices.json, js/sim/choices.js, docs/STORY.md "Choices with a price") — spare a beaten boss or take
+their gear, keep a purse or give it back, take a thorn-mark, pay a toll or fight, ring the Blood Bell — each shown on a
+designed card with what you gain (green) and what it costs (red) in numbers.
 
 Story is told in short scenes before/after chapters and mid-chapter **banter lines** (two-line speech boxes at the
 top, never over the fight). Each scene is 3–8 lines, skippable, readable by controller.

@@ -20,6 +20,13 @@ export function botInput(G, h) {
   const b = h.bot || (h.bot = { gap: 0, blockT: 0 });
   const half = G.T.viewWidth / 2, seen = p => p.x > G.camX - half + 0.6 && p.x < G.camX + half - 0.6;   // the road only scrolls forward
   b.gap -= 1 / 60;
+  // R7: a choice in the street holds the fight — the lead (when it is a bot: tests, an away host) walks up and answers it
+  if (G.waitSpot) {
+    const lead = G.heroes.find(x => x.state !== 'gone' && x.state !== 'out');
+    const sp = G.props.find(p => p.type === 'spot' && p.sec === G.secI && !p.used);
+    if (sp && lead === h) { walkTo(h, sp.x - 0.6, sp.z, inp); if (Math.hypot(sp.x - h.x, (sp.z - h.z) * 1.3) < 1.1 && b.gap <= 0) { inp.mx = 0; inp.mz = 0; inp.spell = true; b.gap = 0.5; } }
+    return inp;
+  }
   const shield = defendKind(G, h) === 'block';
   // spinning (Iron Gale): keep the button held while enemies are close, drifting toward them
   if (h.state === 'move' && h.mv?.channel) {

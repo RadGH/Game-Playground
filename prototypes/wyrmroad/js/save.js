@@ -15,6 +15,7 @@
 // `reached` is the index on THE HERO'S OWN ROAD (routeFor), always worked out again from done + choices.
 import { starterGear, levelFor, SLOTS, baseOf, bonusCap, priceFor } from './sim/items.js';
 import { normStory, progressOf } from './sim/route.js';
+import { cleanFlags, cleanGot } from './sim/choices.js';
 import { normalizePreset, PRESET_FORMAT } from '../../../avatar-3d/tabard/js/preset.js';
 import { presetFromLook } from './render/tabard-look.js';
 
@@ -24,10 +25,12 @@ export const SAVE_KEY = 'wyrmroad.save.v1';
  *  empty save back — cannot take the heroes with it. loadSaveInfo() brings this copy back when the main one lost. */
 export const KEEP_KEY = 'wyrmroad.save.keep';
 export const SETTINGS_KEY = 'wyrmroad.settings.v1';
-/** 3 (R3, 2026-12-16): four gear slots (armour, weapon, off hand, trinket) — an older hero's gear goes through
+/** 4 (R7, 2026-12-16): each hero's story keeps the choices with a price — story.flags { choiceId: optionId } and
+ *  story.got (one-off gains already given) — a version-3 save simply has none (no step needed; a version-3 page would drop
+ *  them, so this page writes version 4 and an older page goes read-only — R3.8). 3 (R3, 2026-12-16): four gear slots (armour, weapon, off hand, trinket) — an older hero's gear goes through
  *  gearStep once. 2 (R2): hero.preset is the only look; a version-1 hero's Chibi-shaped `look` is turned into a preset
- *  once (tabard-look.js presetFromLook) and dropped. Versions 1 → 2 → 3 are chained: 1 and 2 saves load. */
-export const SAVE_VERSION = 3;
+ *  once (tabard-look.js presetFromLook) and dropped. Versions 1 → 2 → 3 → 4 are chained: 1, 2 and 3 saves load. */
+export const SAVE_VERSION = 4;
 export const BAG_SIZE = 36;
 
 // (a `models` value from before R2 — high detail or the old models — is ignored: Tabard and fal are the only models)
@@ -154,8 +157,10 @@ export function gearStep(data, h) {
   return out;
 }
 
+/** A save version this page reads (1 … SAVE_VERSION; 3 → 4 needs no step: a version-3 story has no choices yet). */
+const okVersion = v => Number.isInteger(v) && v >= 1 && v <= SAVE_VERSION;
 export function upgradeSave(data, raw) {
-  if (!raw || typeof raw !== 'object' || !(raw.v === 1 || raw.v === 2 || raw.v === SAVE_VERSION)) return freshSave();
+  if (!raw || typeof raw !== 'object' || !okVersion(raw.v)) return freshSave();
   const s = { ...freshSave(), ...raw, v: SAVE_VERSION };
   // 1 → 2: the look (fixHero, below); 2 → 3: the gear (gearStep) — a version-1 save takes both
   const heroes = (Array.isArray(raw.heroes) ? raw.heroes : []).map(h => (raw.v < 3 ? gearStep(data, h) : h));
@@ -182,8 +187,8 @@ export const isNewer = raw => !!raw && Number.isFinite(raw.v) && raw.v > SAVE_VE
  */
 export function chooseSave(data, main, keep) {
   if (isNewer(main) || (!main && isNewer(keep))) return { save: freshSave(), newer: true, restored: false, from: 'none' };
-  const okMain = main && (main.v === 1 || main.v === 2 || main.v === SAVE_VERSION) && Array.isArray(main.heroes);
-  const okKeep = keep && keep.v === SAVE_VERSION && Array.isArray(keep.heroes);
+  const okMain = main && okVersion(main.v) && Array.isArray(main.heroes);
+  const okKeep = keep && keep.v >= 3 && okVersion(keep.v) && Array.isArray(keep.heroes);   // the keep copy exists since version 3
   const useKeep = okKeep && (!okMain || heroCount(main) < heroCount(keep) || (+main.playedAt || 0) < (+keep.playedAt || 0));
   if (useKeep) return { save: upgradeSave(data, keep), newer: false, restored: heroCount(keep) > (okMain ? heroCount(main) : 0), from: 'keep' };
   if (okMain) return { save: upgradeSave(data, main), newer: false, restored: false, from: 'main' };
@@ -247,6 +252,7 @@ function storyOf(data, st) {
   const ends = new Set(Object.keys(data.acts?.endings || {}));
   story.endings = story.endings.filter(e => ends.has(e));
   if (story.finale && !ends.has(story.finale)) story.finale = null;
+  story.flags = cleanFlags(data, story.flags); story.got = cleanGot(data, story.got);   // R7: known choices only
   story.reached = progressOf(data, story).reached;
   return story;
 }

@@ -2,7 +2,7 @@
 // press (phones allow sound only after one, and iPhone needs a nudge on later taps — lessons rule 30). One-shots only,
 // except one ambience bed per chapter (game-standards §4: only ambience loops).
 let sfx = null, starting = null, volume = 0.8, bed = null, wantBed = null;   // (music: below)
-const AMBIENCE = { millbrook: 'ambience.town', thornwood: 'ambience.forest', saltmere: 'ambience.wind', greyspire: 'ambience.cave', spine: 'ambience.mountain', crownhollow: 'ambience.storm' };
+const AMBIENCE = { millbrook: 'ambience.town', thornwood: 'ambience.forest', fenmere: 'ambience.forest', highpass: 'ambience.mountain', saltmere: 'ambience.wind', greyspire: 'ambience.cave', spine: 'ambience.mountain', crownhollow: 'ambience.storm' };
 const LOOT = { common: 'loot.common', fine: 'loot.uncommon', rare: 'loot.rare', storied: 'loot.epic', legendary: 'loot.legendary' };
 // every spell's own sound (owner #108: no crowd sounds; #113: spells never sound like a bow). A spell fx missing here
 // gets a plain cast sound, and tests/ui/sound-map.test.mjs fails until it has one.

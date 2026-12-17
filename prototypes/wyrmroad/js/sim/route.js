@@ -8,7 +8,10 @@
 //   applyChoice(story, key, pick)      sets a choice (and clears the later one if the road changed)
 //   progressOf(data, story)            → { route, reached, done, act, ending } (reached = first chapter not done)
 //   actOf(data, chapterId)             → 1 | 2 | 3
-//   normStory(story)                   cleans a saved story object (old saves: `ending` was the Act I choice)
+//   normStory(story)                   cleans a saved story object (old saves: `ending` was the Act I choice); keeps R7's
+//                                      flags { choiceId: optionId } + got [ 'choiceId:optionId' ] (js/sim/choices.js)
+// R7: chapters added to a road later carry `added` (Fenmere Crossing, The High Pass): a hero who has already cleared a
+// chapter after one keeps their place — the added chapter is open to play, never in the way (progressOf).
 
 const ACT1 = ['free', 'hold'];
 const ACT2 = { free: ['bond', 'seal'], hold: ['crown', 'break'] };
@@ -40,12 +43,14 @@ export function normStory(st = {}) {
     choices,
     finale: typeof st.finale === 'string' ? st.finale : null,
     endings: Array.isArray(st.endings) ? [...new Set(st.endings.filter(x => typeof x === 'string'))] : [],
+    flags: st.flags && typeof st.flags === 'object' && !Array.isArray(st.flags) ? Object.fromEntries(Object.entries(st.flags).filter(([k, v]) => typeof k === 'string' && typeof v === 'string')) : {},
+    got: Array.isArray(st.got) ? [...new Set(st.got.filter(x => typeof x === 'string'))] : [],
   };
 }
 
 export function routeFor(data, choices = {}) {
   const R = (data.acts || {}).routes;
-  if (!R) return data.chapters.chapters.slice(0, 6).map(c => c.id);
+  if (!R) return data.chapters.chapters.filter(c => (c.act || 1) === 1 && !c.added).map(c => c.id);
   const ids = [...R.act1];
   if (choices.act1 && R.act2[choices.act1]) {
     ids.push(...R.act2[choices.act1]);
@@ -96,7 +101,11 @@ export function progressOf(data, story) {
   const st = normStory(story);
   const route = routeFor(data, st.choices);
   // A choice chapter with no choice yet ends the road, so "all done" lands on it and the map offers it again.
-  let reached = route.findIndex(id => !st.done.includes(id));
+  // R7: a chapter added to the road later (`added`) is skipped over when a chapter after it is already done (an old
+  // save keeps its place; the new chapter stays open to play).
+  const byId = new Map(data.chapters.chapters.map(c => [c.id, c]));
+  let last = -1; route.forEach((id, i) => { if (st.done.includes(id)) last = i; });
+  let reached = route.findIndex((id, i) => !st.done.includes(id) && !(byId.get(id)?.added && i < last));
   if (reached < 0) reached = route.length - 1;
   const act = actOf(data, route[reached]);
   return { route, reached, done: st.done, act, choices: st.choices, finale: st.finale };

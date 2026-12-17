@@ -104,7 +104,9 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
     if (b.dataset.act === 'next') {
       if (vote.up != null && !vote.sent) send();
       const toMap = () => app.go('map', { heroId: lead?.id });
-      if (ch.outro) app.go('story', { scene: ch.outro, chapter: ch.id, heroId: lead?.id, then: toMap, afterEnding: toMap });
+      // R7: the party's own heroes come along — a choice in the closing scene is asked of each of them
+      const heroes = (party || []).filter(x => !x.bot && x.heroId && x.heroId !== lead?.id).map(x => app.hero(x.heroId)).filter(Boolean);
+      if (ch.outro) app.go('story', { scene: ch.outro, chapter: ch.id, heroId: lead?.id, heroes, then: toMap, afterEnding: toMap });
       else toMap();
     }
   });

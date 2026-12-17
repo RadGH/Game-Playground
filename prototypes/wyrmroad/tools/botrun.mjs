@@ -13,7 +13,7 @@ import { starterGear, chapterGear } from '../js/sim/items.js';
 const D = resolve(dirname(fileURLToPath(import.meta.url)), '../data');
 /** Every data file, with Acts II/III merged in (24 chapters). */
 export const loadData = () => {
-  const d = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story', 'acts'].map(k => [k, JSON.parse(readFileSync(`${D}/${k}.json`, 'utf8'))]));
+  const d = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'choices'].map(k => [k, JSON.parse(readFileSync(`${D}/${k}.json`, 'utf8'))]));
   d.storyActs = JSON.parse(readFileSync(`${D}/story-acts.json`, 'utf8'));
   return mergeActs(d);
 };

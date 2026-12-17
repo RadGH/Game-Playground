@@ -56,9 +56,9 @@ async function boot() {
   say('Loading the road…');
   const json = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(`data/${n}.json ${r.status}`); return r.json(); });
   const pictures = loadPictures();   // R5: the Icon Kit's painted pictures for spells, buttons and charms (never blocks: line icons stay)
-  const [classes, enemies, chapters, items, story, acts, storyActs] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'story-acts'].map(json));
+  const [classes, enemies, chapters, items, story, acts, storyActs, choices] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'story-acts', 'choices'].map(json));
   await pictures;
-  app.data = mergeActs({ classes, enemies, chapters, items, story, acts, storyActs });   // Acts II/III join the chapter list + story (js/sim/route.js)
+  app.data = mergeActs({ classes, enemies, chapters, items, story, acts, storyActs, choices });   // Acts II/III join the chapter list + story (js/sim/route.js); choices: R7 (js/sim/choices.js)
   app.T = await loadTuning('data/tuning.json', { game: 'wyrmroad' });
   tunePanel({ game: 'wyrmroad', tuning: app.T });
   // which copy to play (R3.8): a save from a newer version makes this page read-only; a lost main save comes back from

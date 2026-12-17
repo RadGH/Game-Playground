@@ -75,7 +75,7 @@ browser draws (lessons rule 22). `insideBox(box, x, z)` is a quick point test.
 | `farms[]` | `at`, `size` [wide, deep], `yaw`, `fence` (wood / hedge / stone), `store` (a house spec for the barn, default `{ kind: 'haystore' }`; false = none) — see "Town buildings and farms" |
 | `props[]` | `kind` (any of `hk.names().props`), `at`, `facing` |
 | `fences[]` | `a`, `b`, `kind` (wood / hedge / stone) |
-| `bridges[]` | `a`, `b`, `y` or `ya` / `yb` (deck height at each end), `kind` (wood / stone, or one of the nine more kinds below: covered / trestle / footbridge / stepping / ford / viaduct / humpback / drawbridge / culvert), `width`, `arch` (hump), `base` (water or ground under it), `spans` (stone arches), `rails` (false = a jetty / bare deck), `water` (the surface: stepping stones, fords), `raised` (drawbridge) |
+| `bridges[]` | `a`, `b`, `y` or `ya` / `yb` (deck height at each end), `kind` (wood / stone, or one of the nine more kinds below: covered / trestle / footbridge / stepping / ford / viaduct / humpback / drawbridge / culvert), `width`, `arch` (hump), `base` (water or ground under it), `spans` (stone arches), `rails` (false = a jetty / bare deck), `water` (the surface: stepping stones, fords), `raised` (drawbridge), `road` (false = no road is laid on from a loose end: the game has its own path there — Wyrmroad's Fenmere footbridges start on its causeway, 2026-12-17) |
 
 **Outside the playground:** copy `housekit/` (js, data, textures) and `assets/kenney/fantasy-town/` + `assets/kenney/survival/`
 (CC0; the kit finds them at `../assets/kenney/` from `housekit/`), and give the page an import map for three.js r16x.

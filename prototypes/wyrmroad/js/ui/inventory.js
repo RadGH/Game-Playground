@@ -18,6 +18,8 @@ import { esc, itemCardHtml, itemName, rarityColor, sheetRows, statAmount, slotGi
 import { openSheet } from './kit.js';
 import { equip, unequip, giveItem, BAG_SIZE } from '../save.js';
 import { regear } from '../sim/brawl.js';
+import { boonsFor } from '../sim/choices.js';
+import { actHere, boonsNow } from './boons.js';
 import { heroLookFlip, displayOfHero } from './menu.js';
 
 const LEFT = ['armour', 'weapon'], RIGHT = ['offhand', 'trinket'];
@@ -109,19 +111,23 @@ export function openInventory(app, h0, { live = false, onChange = null } = {}) {
   }
   /** The six numbers; with a bag item picked, what wearing it would change (green / red). */
   function sheet() {
-    const rows = sheetRows(data.classes, data.items, h, app.T).filter(r => SHOWN.includes(r.k));
-    const regen = sheetRows(data.classes, data.items, h, app.T).find(r => r.k === 'regen');
+    // R7: the numbers carry the boons and costs of the hero's choices in the act they stand in (listed under them)
+    const boons = boonsFor(data, h.story?.flags || {}, actHere(data, h)), hb = { ...h, boons };
+    const rows = sheetRows(data.classes, data.items, hb, app.T).filter(r => SHOWN.includes(r.k));
+    const regen = sheetRows(data.classes, data.items, hb, app.T).find(r => r.k === 'regen');
     let after = null;
     const it = sel?.uid && h.bag.find(x => x.uid === sel.uid);
-    if (it && canUse(data.items, h.cls, it)) { const b = baseOf(data.items, it); after = heroStats(data.classes, data.items, { cls: h.cls, level: h.level, gear: { ...h.gear, [b.slot]: it } }); }
+    if (it && canUse(data.items, h.cls, it)) { const b = baseOf(data.items, it); after = heroStats(data.classes, data.items, { cls: h.cls, level: h.level, gear: { ...h.gear, [b.slot]: it }, boons }); }
     root.querySelector('.wr-sheetstats').innerHTML = `<h3>${icon('info')}${mates.length > 1 ? `${esc(h.name)}’s numbers` : 'Your numbers'}</h3><div class="wr-stats">${rows.map(r => {
       const d = after ? Math.round(((after[r.k] || 0) - r.total) * 10) / 10 : 0;
-      const parts = r.gear ? `${statAmount(r.k, r.base, { sign: false })} <i class="${r.gear > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, r.gear)}</i>` : '';
+      // R7: what a choice adds or takes is its own part of the sum (the thorn-mark's −10% health…)
+      const bo = Math.round((r.total - r.base - r.gear) * 10) / 10;
+      const parts = r.gear || bo ? `${statAmount(r.k, r.base, { sign: false })}${r.gear ? ` <i class="${r.gear > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, r.gear)}</i>` : ''}${bo ? ` <i class="${bo > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, bo)}</i>` : ''}` : '';
       const text = r.k === 'hp' && regen?.total ? `${r.text ? r.text + '. ' : ''}${regen.text}` : r.text;
-      const tip = `<b>${esc(r.name)} ${statAmount(r.k, r.total, { sign: false })}</b>${r.gear ? `<br>${statAmount(r.k, r.base, { sign: false })} from your level, ${statAmount(r.k, r.gear)} from gear` : ''}${text ? `<br>${esc(text)}` : ''}${d ? `<br>Wearing the picked item: ${statAmount(r.k, d)}` : ''}`;
+      const tip = `<b>${esc(r.name)} ${statAmount(r.k, r.total, { sign: false })}</b>${r.gear ? `<br>${statAmount(r.k, r.base, { sign: false })} from your level, ${statAmount(r.k, r.gear)} from gear` : ''}${bo ? `<br>${statAmount(r.k, bo)} from your choices` : ''}${text ? `<br>${esc(text)}` : ''}${d ? `<br>Wearing the picked item: ${statAmount(r.k, d)}` : ''}`;
       const open = openStat === r.k;
       return `<button type="button" class="wr-stat${r.gear > 0 ? ' wr-stat-up' : r.gear < 0 ? ' wr-stat-down' : ''}${open ? ' open' : ''}" data-stat="${r.k}" aria-expanded="${open}" data-tip-html="${esc(tip)}"><span class="wr-stat-name">${esc(r.name)}</span><span class="wr-stat-val"><b>${statAmount(r.k, r.total, { sign: false })}</b>${parts ? ` <span class="wr-parts">(${parts})</span>` : ''}${d ? ` <em class="${d > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, d)}</em>` : ''}</span><span class="wr-stat-more">${esc(text || (r.gear ? `${statAmount(r.k, r.gear)} from gear` : 'From your level'))}</span></button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${boonsNow(data, h)}`;
   }
   /** What wearing an item changes on your four buttons: "Defend: Dodge → Block", "Spell: Ground Slam → Iron Gale". */
   function changesHtml(it) {

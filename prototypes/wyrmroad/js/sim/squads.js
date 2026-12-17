@@ -15,6 +15,7 @@
 // of one of the section's own from the other edge, led by a sergeant (chapter `sergeants`, names baked from the Name Forge).
 import { createFormation, followVelocity, steerMoves } from '../../../../shared/crowd.js';
 import { spawnFoe, riseFoe, viewHalf, edgeK, heroCount, alive, DEPTH } from './brawl.js';
+import { cond } from './choices.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sgn = v => (v < 0 ? -1 : 1);
@@ -25,7 +26,8 @@ export const squadSize = s => (s.officer ? 1 : 0) + Object.values(s.troops || {}
 
 /** A section's squads for this many heroes (co-op: one more squad per extra hero, from the other edge, a sergeant leading). */
 export function squadsFor(G, sec) {
-  const base = sec.squads || (sec.waves || []).map(waveSquad);
+  // R7: a squad with `if` comes only when the world's choices say so (Vessa spared: one fewer Lantern squad at Greyspire)
+  const base = (sec.squads || (sec.waves || []).map(waveSquad)).filter(s => cond(G.flags, s.if));
   const n = heroCount(G);
   if (n <= 1 || !base.length) return base;
   const extra = [], names = G.ch.sergeants || [];

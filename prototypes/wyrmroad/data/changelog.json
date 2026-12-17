@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-17-choices",
+      "date": "2026-12-17",
+      "title": "Choices with a price, and two new chapters",
+      "items": [
+        "The story now stops to ask you things that matter. Each choice shows what you gain in green and what it costs in red, with the numbers, before you pick.",
+        "Spare or rob the bosses you beat — Grell at the mill bridge, Maud in Thornwood, Captain Vessa on the pier, Sexton Marrow, Dame Orsolya and Mother Sabel. Take their gear now, or let them go and see them help you later: Grell fights harder beside you, Maud's wolves come to your aid, half of Vessa's guard stays home from Greyspire, and later scenes change.",
+        "Keep the purse the Rooks dropped in Millbrook (150 gold, but the Peddler charges more for the rest of Act I) or give it back (and pay less). Take Maud's thorn-mark (a stronger spell, a little less health). Ring the Blood Bell on the road into Act II (more damage, food heals less).",
+        "New chapter after Thornwood: Fenmere Crossing — a causeway across the fen at dusk, plank bridges, Hobb's ferry, smugglers and bog folk. Pay Hobb's toll to skip a fight, or take the ferry by force and open the crew's strongbox. Hobb the Ferryman swings a long pole and pulls you in with his boat hook.",
+        "New chapter after Greyspire: The High Pass — a snowy cart track up to the Spine, the Lantern Order's caravan and its shield-walls, hawks over the peaks. Brother Halloran hides behind his tower shield and burns you with his lantern. At the top, cut the caravan loose (fewer zealots on the Spine) or take its strongbox.",
+        "In Rookhaven, Grell runs for his boat after the fight: let him go, or chase him for his Lucky Hook — at a price later, at home.",
+        "The map shows the new places, and for each place what your choices change there. Your Bag lists the bonuses and costs your choices give you right now.",
+        "Old heroes keep their place: if you were already past the new chapters, they are open to play but never in your way."
+      ]
+    },
+    {
       "id": "2026-12-16-streets",
       "date": "2026-12-16",
       "title": "Every street rebuilt: real houses, giant trees, water and wildlife",

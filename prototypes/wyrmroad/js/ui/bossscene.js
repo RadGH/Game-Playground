@@ -11,12 +11,15 @@
 import { icon } from './icons.js';
 import { esc } from './text.js';
 import { keyLabel, SCHEMES, schemeFor } from '../input/bindings.js';
+import { lineShown, isAsk } from '../sim/choices.js';
 
 const CPS = 70;                      // letters a second as a line appears
 
-export function openBossScene(app, { host, sceneId, lead = null, canSkip = true, onDone = () => {}, scheme = 'kb' }) {
+export function openBossScene(app, { host, sceneId, lead = null, canSkip = true, onDone = () => {}, scheme = 'kb', flags = {} }) {
   const { data } = app;
-  const scene = data.story.scenes[sceneId];
+  const raw = data.story.scenes[sceneId];
+  // R7: lines that depend on the hero's choices (4th element) are left out when they do not hold
+  const scene = raw && { ...raw, lines: (raw.lines || []).filter(l => !isAsk(l) && lineShown(l, flags)) };
   if (!scene || !scene.lines?.length) { onDone(); return { open: false, next() {}, skip() {}, close() {} }; }
   const el = document.createElement('div');
   el.className = 'wr-bscene';

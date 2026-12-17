@@ -13,7 +13,11 @@ import { sellPrice } from './peddler.js';
 import { icon } from './icons.js';
 import { anySheet, openSheet } from './kit.js';
 import { soundEvents } from '../audio.js';
-import { releaseHold } from '../sim/brawl.js';
+import { releaseHold, chooseSpot } from '../sim/brawl.js';
+import { choiceOf, optionOf, grantChoice, choiceItem, effectText, effectGood } from '../sim/choices.js';
+import { openChoice } from './choice.js';
+import { BAG_SIZE } from '../save.js';
+import { keyLabel } from '../input/bindings.js';
 import { openBossScene } from './bossscene.js';
 import { hintScheme } from './party.js';
 
@@ -38,7 +42,7 @@ export function playScreen(app, opts = {}) {
   if (!session) {
     const heroes = party.map(s => {
       const h = s.bot || app.hero(s.heroId);
-      return { pid: s.pid, name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, preset: h.preset || null, ctrl: s.bot ? 'bot' : 'player' };
+      return { pid: s.pid, name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, preset: h.preset || null, flags: s.bot ? {} : h.story?.flags || {}, ctrl: s.bot ? 'bot' : 'player' };
     });
     session = createLocalSession({ data, T, chapter: ch.id, heroes, section: opts.section || 0, seed: (Math.random() * 1e9) >>> 0 });
   }
@@ -99,11 +103,41 @@ export function playScreen(app, opts = {}) {
     const me = party.find(s => !s.bot && !s.remote), leadHero = me && G.heroes.find(h => h.pid === me.pid);
     const host = !session.online || session.isHost?.();
     bscene = openBossScene(app, { host: stage, sceneId: e.scene, lead: leadHero ? { name: leadHero.name, hero: { cls: leadHero.cls, gear: leadHero.gear || {}, preset: leadHero.preset || null } } : null, canSkip: host,
-      scheme: me ? hintScheme(me, app.input.last) : 'kb',
+      scheme: me ? hintScheme(me, app.input.last) : 'kb', flags: leadHero?.flags || {},
       onDone: () => { if (!session.online) releaseHold(session.G); else if (host) session.release?.(); } });
     app.bossScene = bscene;
   }
   app.testBossScene = id => bossScene({ scene: id || ch.bossScene });   // tests + the screen walk
+
+  // R7: a choice in the street (a spot: the ferry's toll-man, the Blood Bell, Grell at his boat). The hero who used it
+  // answers on the choice card; locally the street holds still meanwhile, online it goes on. A choice that changes the
+  // chapter is the host's online. The save's side (gold, gear) follows the sim's 'chosen' event (chosen() below).
+  let cx = null, cxPid = null, cxMx = {};
+  function spotUsed(e) {
+    if (cx?.open || !e.choice) return;
+    const slot = party.find(x => x.pid === e.pid && !x.bot && !x.remote); if (!slot) return;
+    const C = choiceOf(data, e.choice); if (!C) return;
+    if (session.online && C.world && !session.isHost?.()) { hud.toast?.(`${icon('people')}<b>The host answers this one</b> <span>for the party</span>`, '#eaa94c'); return; }
+    const h = heroOfPid(e.pid) || { name: G.heroes.find(x => x.pid === e.pid)?.name || 'Hero', gold: 0, story: {} };
+    const pr = G.props.find(p => p.id === e.prop), optional = !pr || pr.sec == null;   // a fight's spot must be answered; one along the road can wait
+    if (!session.online) session.pause();
+    cxPid = e.pid; cxMx = {};
+    cx = openChoice(app, { choiceId: e.choice, hero: h, host: stage, scheme: hintScheme(slot, app.input.last), ownKeys: false, canCancel: optional,
+      onPick: pick => { cx = null; if (session.online) session.choose?.(e.choice, pick); else chooseSpot(session.G, e.pid, e.choice, pick); if (!session.online && !menu) session.resume(); },
+      onCancel: () => { cx = null; if (!session.online && !menu) session.resume(); } });
+  }
+  /** The sim took an answer: this device's hero pays / gets what the option says (once for gains), and the HUD says so. */
+  function chosen(e) {
+    const h = heroOfPid(e.pid), o = optionOf(data, e.choice, e.pick); if (!o) return;
+    if (h) {
+      const res = grantChoice(data, h, e.choice, e.pick, { makeItem: spec => choiceItem(data, spec, h, ch.id) });
+      for (const it of res.items) { if (h.bag.length >= BAG_SIZE) h.gold += sellPrice(data.items, it); else h.bag.push(it); (found[e.pid] ||= []).push(it); }
+      app.saveNow();
+    }
+    const lines = [...(o.gains || []), ...(o.costs || [])].filter(x => x.boon || x.gold != null).map(x => `<span class="${effectGood(x) ? 'wr-cx-gain' : 'wr-cx-cost'}">${esc(effectText(data, x))}</span>`).join(' ');
+    hud.toast?.(`${icon('star')}<b>${esc(o.label)}</b> ${lines}`, '#eaa94c', null, 'wr-toast-choice');
+  }
+  app.testSpot = (choice, pick) => { const h = G.heroes.find(x => session.localPids.includes(x.pid)); return h ? chooseSpot(G, h.pid, choice, pick) : false; };   // tests
 
   let heroCount = G.heroes.length;
   app.loop = dt => {
@@ -116,6 +150,16 @@ export function playScreen(app, opts = {}) {
     const busy = anySheet();
     for (const [pid, r] of Object.entries(readers)) {
       const inp = r.read();
+      if (cx?.open) {
+        // the choice card takes the buttons of the hero who opened it: stick left / right looks, Light / Spell picks, Defend is "Not now"
+        if (pid === cxPid && !busy) {
+          const dir = Math.abs(inp.mx) > 0.5 ? Math.sign(inp.mx) : Math.abs(inp.mz) > 0.5 ? Math.sign(inp.mz) : 0;
+          if (dir && dir !== cxMx[pid]) cx.move(dir); cxMx[pid] = dir;
+          if (inp.attack || inp.spell) cx.pick(); else if (inp.defend && !r._defWas) cx.cancel(); else if (inp.pause) cx.cancel();
+          r._defWas = !!inp.defend;
+        }
+        inputs[pid] = { mx: 0, mz: 0 }; continue;
+      }
       if (bscene?.open && !busy) {
         // the scene takes the buttons: Light / Spell read on, Esc / Start skips (the host's choice online)
         if (inp.attack || inp.spell) bscene.next(); else if (inp.pause) bscene.skip();
@@ -144,6 +188,8 @@ export function playScreen(app, opts = {}) {
       hud.handle(events); for (const nt of notes) hud.note(nt);
       for (const e of events) {
         if (e.type === 'bossScene') bossScene(e);
+        else if (e.type === 'use' && e.choice) spotUsed(e);
+        else if (e.type === 'chosen') chosen(e);
         else if ((e.type === 'boss' || e.type === 'fight') && bscene?.open && session.online && !session.isHost?.()) bscene.close();   // the host let the boss in
       }
       for (const e of events) {
@@ -153,12 +199,27 @@ export function playScreen(app, opts = {}) {
       }
     }
     hud.update(dt);
+    spotHint();
     if (touch) touch.sync(G, G.heroes.find(h => h.pid === touchSlot.pid));
     if (!session.paused) for (const s of party) { const h = heroOfPid(s.pid); if (h) h.playTime += dt; }
     saveClock += dt; if (saveClock > 10) { saveClock = 0; app.saveNow(); }
     if (ended && ended !== 'done' && performance.now() >= endT) {   // real time: a slow frame rate never stretches the pause
     const how = ended; ended = 'done'; finish(how); }
   };
+
+  // a choice in the street that holds the fight: say who to talk to and with which button
+  let hintEl = null;
+  function spotHint() {
+    const sp = G.phase === 'fight' ? G.props.find(p => p.type === 'spot' && p.sec === G.secI && !p.used) : null;
+    if (!sp || cx?.open) { if (hintEl) { hintEl.remove(); hintEl = null; } return; }
+    if (!hintEl) {
+      hintEl = document.createElement('div'); hintEl.className = 'wr-spot-hint';
+      const me = party.find(x => !x.bot && !x.remote), sc = me ? hintScheme(me, app.input.last) : 'kb', key = sc === 'touch' ? 'the Spell button' : sc === 'pad' ? 'Y' : keyLabel(sc, 'spell') || 'E';
+      const who = sp.who ? data.story.speakers[sp.who]?.name : null, C = choiceOf(data, sp.choice);
+      hintEl.textContent = `${C?.title || 'A choice'}: walk to ${who || 'it'} and press ${key}`;
+      stage.append(hintEl);
+    }
+  }
 
   function finish(how) {
     app.loop = () => { try { app.view.update(G, 1, 1 / 60); } catch { /* fine */ } };
@@ -208,7 +269,7 @@ export function playScreen(app, opts = {}) {
     ro.disconnect(); hud.destroy(); touch?.destroy();
     for (const r of Object.values(readers)) r.release();
     try { session.leave(); } catch { /* fine */ }
-    bscene?.close(); app.bossScene = null; app.testBossScene = null;
+    bscene?.close(); app.bossScene = null; app.testBossScene = null; cx?.close(); hintEl?.remove(); app.testSpot = null;
     app.session = null; app.leaveChapter = null; app.hud = null;
     app.saveNow();
     app.audio.ambience(null); app.audio.musicFight?.(null);

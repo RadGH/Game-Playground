@@ -3,7 +3,7 @@
 // — and this file builds them after it, together with the theme's back-strip planting, verge and wildlife from
 // js/render/street-kits.js:
 //
-//   const q = kitQueue();                       // ctx.kit: { trees, props, houses, hkProps, fences, water }
+//   const q = kitQueue();                       // ctx.kit: { trees, props, houses, hkProps, fences, water, bridges }
 //   const k = await buildKitStreet(C, themeId); // → { group, live, update(dt, t, camera), dispose(), stats }
 //
 // Built for a phone (R6.5): every kit draws instanced or merged (one draw per tree species / prop kind / 48 m House Kit
@@ -32,7 +32,7 @@ let WIND = null;
 export function streetWind(tk) { return (WIND ||= tk.createWind({ strength: 0.3, gust: 0.4 })); }
 
 /** The queue a theme fills (themes.js ctxFor). */
-export function kitQueue() { return { trees: [], props: [], houses: [], hkProps: [], fences: [], water: [] }; }
+export function kitQueue() { return { trees: [], props: [], houses: [], hkProps: [], fences: [], water: [], bridges: [] }; }
 /** The spec of a theme (street-kits.js), {} when it has none. */
 export const kitSpec = id => STREET_KITS[id] || {};
 
@@ -58,9 +58,9 @@ export async function buildKitStreet(C, themeId) {
   // 1 · houses, fences, lamps and yard pieces (House Kit) — first, so the planting keeps off them
   let hkBoxes = [];
   const Q = C.kit;
-  if (Q.houses.length || Q.hkProps.length || Q.fences.length) {
+  if (Q.houses.length || Q.hkProps.length || Q.fences.length || Q.bridges.length) {
     const H = await houseKitFor(q, hk);
-    const res = H.build({ seed: C.seed || 1, culture: S.culture || 'timber-village', houses: Q.houses, props: Q.hkProps, fences: Q.fences }, { chunk: 48, shadows: !C.low });
+    const res = H.build({ seed: C.seed || 1, culture: S.culture || 'timber-village', houses: Q.houses, props: Q.hkProps, fences: Q.fences, bridges: Q.bridges }, { chunk: 48, shadows: !C.low });   // R7: House Kit footbridges / stepping stones (Fenmere)
     res.night(S.night || 0, 21);          // the one atlas material: every build sets its own street's night
     frozen.add(res.group); parts.push(res); hkBoxes = res.boxes || []; stats.houses = res.stats?.houses || 0;
   }

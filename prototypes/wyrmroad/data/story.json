@@ -1,5 +1,5 @@
 {
-  "_doc": "Story scenes and lines. A scene is shown between chapters: a list of [speaker, text] lines, a place and who stands on stage. 'hero' = the leading player's hero (their own name is shown). Lines (banter + boss lines) are said during play in a speech strip at the top of the screen, never over the fight. choice: the last scene's two endings. speakers: who each speaker is and how they look (a foe/boss id to borrow the 3D look from, or a Chibi look).",
+  "_doc": "Story scenes and lines. A scene is shown between chapters: a list of [speaker, text] lines, a place and who stands on stage. 'hero' = the leading player's hero (their own name is shown). R7: a line's 4th element is a condition on the hero's choices (js/sim/choices.js cond: 'grell_fate=spare', '!grell_fate'); a line [@ask, choiceId] asks that choice there (data/choices.json — a designed card, js/ui/choice.js), so the lines after it can follow what was picked. Lines (banter + boss lines) are said during play in a speech strip at the top of the screen, never over the fight. choice: the last scene's two endings. speakers: who each speaker is and how they look (a foe/boss id to borrow the 3D look from, or a Chibi look).",
   "speakers": {
     "aldric": { "name": "Brother Aldric", "look": { "body": { "skin": "#f6d7bd" }, "hair": { "id": "long", "color": "#e8e4dc" }, "facialHair": { "id": "long", "color": "#e8e4dc" }, "top": { "id": "cassock", "color": "#4a4236", "color2": "#c6e05a" }, "shoes": { "id": "sandals", "color": "#6a5a44" }, "decor": { "id": "g5_hexlantern", "color": "#f2d070" }, "held": { "id": "staff_crook", "color": "#7a5a3a" } } },
     "lamplord": { "name": "The Lamplord", "boss": "lamplord" },
@@ -9,7 +9,11 @@
     "corwen": { "name": "High Zealot Corwen", "boss": "corwen" },
     "golem": { "name": "The Lantern Golem", "boss": "golem_boss" },
     "tamsin": { "name": "Tamsin", "look": { "body": { "skin": "#e7b48f", "form": "fem" }, "hair": { "id": "curly_bob", "color": "#c86a2a" }, "top": { "id": "apron", "color": "#8a6a4a" }, "bottom": { "id": "long_skirt", "color": "#5a4a3a" }, "shoes": { "id": "boots", "color": "#3a2a1a" } } },
-    "wyrm": { "name": "The Wyrm", "voice": "deep" }
+    "wyrm": { "name": "The Wyrm", "voice": "deep" },
+    "hobb": { "name": "Hobb the Ferryman", "boss": "hobb" },
+    "halloran": { "name": "Brother Halloran", "boss": "halloran" },
+    "nell": { "name": "Nell the reed-cutter", "look": { "body": { "skin": "#d9a882", "form": "fem" }, "hair": { "id": "long_braid", "color": "#8a6a3a" }, "top": { "id": "tunic", "color": "#5a6a3a" }, "bottom": { "id": "long_skirt", "color": "#4a4a32" }, "shoes": { "id": "boots", "color": "#2a2418" }, "hat": { "id": "bandana", "color": "#7a8a4a" } } },
+    "tollman": { "name": "Hobb's toll-man", "look": { "body": { "skin": "#c98e66" }, "hair": { "id": "messy", "color": "#3a2a1e" }, "facialHair": { "id": "goatee", "color": "#3a2a1e" }, "top": { "id": "vest", "color": "#3a4a5a" }, "bottom": { "id": "breeches", "color": "#2e3640" }, "shoes": { "id": "knee_boots", "color": "#22201c" }, "hat": { "id": "tricorn", "color": "#2a2420" } } }
   },
   "scenes": {
     "ch1_intro": { "place": "Millbrook, at dawn", "cast": ["aldric", "tamsin"], "lines": [
@@ -24,8 +28,15 @@
       ["grell", "Enough! You hit like a mule, I'll give you that."],
       ["hero", "The stone. Now."],
       ["grell", "You think you're the hero of this, don't you? Ask your priest who's paying for what."],
-      ["grell", "Rooks! Out, over the river!"],
-      ["hero", "He's running for Thornwood. With the stone."]
+      ["@ask", "grell_fate"],
+      ["grell", "Ha. Soft. I'll remember that, farm-hand.", null, "grell_fate=spare"],
+      ["hero", "I'll keep the sabre. You won't need it where you're going.", { "anim": "point" }, "grell_fate=finish"],
+      ["grell", "Rooks! Out, over the river!", [{ "anim": "point", "mood": "angry" }, { "who": "grell", "to": "off", "wait": 1.2 }]],
+      ["hero", "He's running for Thornwood. With the stone."],
+      ["tamsin", "He dropped this on the bridge. It's the square's money box. Every coin Millbrook had.", { "enter": "left" }],
+      ["@ask", "millbrook_purse"],
+      ["tamsin", "...Right. I'll say the river took it.", { "mood": "sad" }, "millbrook_purse=take"],
+      ["tamsin", "You're giving it back? I'll carry it round the square myself.", { "mood": "happy" }, "millbrook_purse=leave"]
     ] },
     "ch2_intro": { "place": "The edge of Thornwood", "cast": ["aldric"], "lines": [
       ["aldric", "The Rooks have gone to ground in the old forest. There's a witch in there who gives them shelter."],
@@ -38,10 +49,19 @@
       ["hero", "A lantern. That's the Order's seal."],
       ["maud", "Someone is paying good silver for those stones. And the stones are the only thing holding it down."],
       ["hero", "Holding what down?"],
-      ["maud", "Walk east, down to the docks at Saltmere. You'll see who comes for them."]
+      ["maud", "Walk east, through the fen to the docks at Saltmere. The Rooks move the stones by water. You'll see who comes for them."],
+      ["@ask", "maud_fate"],
+      ["maud", "Kind. Foolish, but kind. Here, then. A gift, if you want it.", { "anim": "point" }, "maud_fate=spare"],
+      ["@ask", "thorn_mark"],
+      ["maud", "It will sting until the last stone is home.", null, "thorn_mark=take"],
+      ["maud", "Suit yourself, little blade.", null, "thorn_mark=refuse"],
+      ["hero", "I'll take the cloak. You won't need it to hide in.", null, "maud_fate=finish"],
+      ["maud", "Take it, then. My wolves will remember your smell.", { "mood": "angry" }, "maud_fate=finish"]
     ] },
     "ch3_intro": { "place": "Saltmere Docks, evening", "cast": ["grell"], "lines": [
-      ["grell", "You again. Fine. Since you're here, you might as well see it."],
+      ["grell", "You again. Fine. Since you're here, you might as well see it.", null, "!grell_fate"],
+      ["grell", "You again. You let me walk away at the mill, so I'll hear you out.", null, "grell_fate=spare"],
+      ["grell", "You again. My head still rings from that bridge. Fine. Look.", { "mood": "angry" }, "grell_fate=finish"],
       ["grell", "Seven bell-stones, crated under the fish. We've been stealing them before the Order can."],
       ["hero", "The Order? Brother Aldric's Order?"],
       ["grell", "Lantern Guard's coming up the pier now. Pick a side, farm-hand."]
@@ -50,6 +70,10 @@
       ["vessa", "You fool. The Lamplord promised you'd bring the stones to us yourself."],
       ["hero", "The Lamplord?"],
       ["vessa", "Ask your teacher what he calls himself at Greyspire."],
+      ["@ask", "vessa_fate"],
+      ["vessa", "...You'd let me go? Then half my guard goes with me. Not to Greyspire.", null, "vessa_fate=spare"],
+      ["hero", "The sword. Drop it.", { "anim": "point" }, "vessa_fate=finish"],
+      ["vessa", "Keep it. You'll need it more than I will.", { "mood": "angry" }, "vessa_fate=finish"],
       ["grell", "She's gone off the end of the pier. Come on. If your priest is who I think he is, you'll want me with you."]
     ] },
     "ch4_intro": { "place": "The road to Greyspire Abbey", "cast": ["aldric", "grell"], "lines": [
@@ -57,7 +81,8 @@
       ["hero", "Brother, the Guard said you are the Lamplord."],
       ["aldric", "I'm sorry, child. I needed someone who wouldn't ask questions until the work was done."],
       ["lamplord", "Take them up to the lantern. And keep my student busy."],
-      ["grell", "Told you. Told you!"]
+      ["grell", "Told you. Told you!"],
+      ["grell", "And the Lantern Guard's thin on this road. Half of them went back to the docks with Vessa.", null, "vessa_fate=spare"]
     ] },
     "ch4_outro": { "place": "The lantern tower", "cast": ["lamplord"], "lines": [
       ["lamplord", "Too late. Seven stones, seven chains, and every one of them is mine now."],
@@ -69,7 +94,47 @@
       ["grell", "The road's moving. The whole road is moving!"],
       ["wyrm", "...CHAINS. ALWAYS CHAINS."],
       ["hero", "It's talking."],
-      ["grell", "Of course it's talking. Climb!"]
+      ["grell", "Of course it's talking. Climb!"],
+      ["grell", "And their carts never made it up. Fewer zealots, fewer lamps.", null, "caravan=ropes"]
+    ] },
+    "fen_intro": { "place": "Fenmere Crossing, at dusk", "cast": ["nell"], "lines": [
+      ["nell", "You're after the Rooks? Then you're after their boats. They came through at midnight, low in the water."],
+      ["hero", "Low in the water. Something heavy."],
+      ["nell", "Round stones wrapped in sacking. Hobb the Ferryman poles them out to the sea road.", { "anim": "point" }],
+      ["nell", "Hobb has the only ferry over the deep water. You'll pay his toll, or you'll fight his crew for it."],
+      ["hero", "Then I'll see which one he deserves."]
+    ] },
+    "fen_boss": { "place": "Hobb's landing", "cast": ["hobb"], "lines": [
+      ["hobb", "Turn round, farm-hand. The fen keeps what falls in it."],
+      ["hero", "Where are the stones going, Hobb?"],
+      ["hobb", "Down the sea road to Saltmere. A captain with a lantern on her coat pays double for every one."],
+      ["maud", "Off my paths, Hobb. This one is with me.", { "enter": "left" }, "maud_fate=spare"],
+      ["hobb", "Boat hooks out, lads! Nobody leaves the landing."]
+    ] },
+    "fen_outro": { "place": "The ferry landing, at night", "cast": ["hobb", "nell"], "lines": [
+      ["hobb", "All right! I only carry what I'm paid to carry."],
+      ["hero", "And who pays for stones?"],
+      ["hobb", "A captain of the Lantern Guard. Vessa. She meets the boats at Saltmere docks."],
+      ["nell", "The tide road runs to Saltmere by morning. Take my punt. Hobb won't be needing his.", { "anim": "point" }]
+    ] },
+    "hp_intro": { "place": "The High Pass, snow on the wind", "cast": ["grell"], "lines": [
+      ["grell", "Cart tracks. Deep ones. Mules, and something heavy on the carts."],
+      ["hero", "The stones. He's taking them up to the Spine."],
+      ["grell", "That's Brother Halloran's caravan. Thirty winters on this pass and he's never lost a load."],
+      ["hero", "He will today."]
+    ] },
+    "hp_boss": { "place": "The caravan at the top of the pass", "cast": ["halloran"], "lines": [
+      ["halloran", "Halt. These carts go up the mountain, and you go down it."],
+      ["hero", "Those stones are chains, Brother. Do you know what they hold?"],
+      ["halloran", "I know my orders. Shields!", { "anim": "point" }]
+    ] },
+    "hp_outro": { "place": "The top of the High Pass", "cast": ["halloran", "grell"], "lines": [
+      ["halloran", "Go on, then. The stones went ahead of me. You'll never catch them on the Spine."],
+      ["grell", "The last carts are still here, roped to the rock. We can still slow them down."],
+      ["@ask", "caravan"],
+      ["grell", "Down they go. That's a week of lamp oil for the zealots, gone.", null, "caravan=ropes"],
+      ["grell", "Heavy. Gold, or worse. Take it, then.", null, "caravan=chest"],
+      ["hero", "The Spine, then. Before the road wakes up."]
     ] },
     "ch5_outro": { "place": "The wyrm's shoulder", "cast": ["corwen", "grell"], "lines": [
       ["corwen", "You don't understand. It was never asleep. It was held."],
@@ -142,6 +207,16 @@
     "lamplord_start": [["lamplord", "Come here, child."]],
     "lamplord_phase": [["lamplord", "Then burn with it!"]],
     "lamplord_end": [["lamplord", "No... no, it's mine..."]],
-    "revive": [["grell", "Up you get!"]]
+    "revive": [["grell", "Up you get!"]],
+    "fen_b1": [["hero", "Bog folk. The Rooks must pay them in fish."]],
+    "fen_b2": [["hero", "The ferry. Hobb's crew are holding it."]],
+    "hp_b1": [["grell", "Hawks circling. Means the pass is open. Means they are ahead of us."]],
+    "hp_b2": [["grell", "Shield line! Go round it, not through it."]],
+    "hobb_start": [["hobb", "Mind the hook!"]],
+    "hobb_phase": [["hobb", "Everyone in the water!"]],
+    "hobb_end": [["hobb", "Take the ferry! Take it!"]],
+    "halloran_start": [["halloran", "Shields up! Hold the line!"]],
+    "halloran_phase": [["halloran", "Lantern! Burn them back!"]],
+    "halloran_end": [["halloran", "...The carts. Save the carts."]]
   }
 }

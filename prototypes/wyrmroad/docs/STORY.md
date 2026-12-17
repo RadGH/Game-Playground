@@ -11,7 +11,7 @@ Every name, place and line below is original (playground rule: no third-party na
 ## Shape
 
 ```
-Act I  The Wyrmroad (6 chapters, unchanged)  ── choice at the wyrm's crown ──┐
+Act I  The Wyrmroad (8 chapters: R7 added Fenmere Crossing + The High Pass)  ── choice at the wyrm's crown ──┐
                                                                               │
      ┌──────────── "Break the chain" (free) ─────────────┐   ┌──── "Take the lantern" (hold) ────┐
 Act II  The Undermaw: Brokenreach → The Underway → Bellwater   The Lantern Crown: Kingsway → Rookhaven → The Kiln
@@ -28,7 +28,7 @@ Act III  The Land Awake    The Wyrm's Wrath                     Crown of Lantern
          fights beside you)                                      leashed, beside you)
 ```
 
-24 chapters in all; any one play-through is 12 (6 + 3 + 3). Four endings. 18 new bosses. The wyrm (her name is
+26 chapters in all; any one play-through is 14 (8 + 3 + 3). Four endings. 18 new bosses. The wyrm (her name is
 **Ossmara**, learned in Act II) is a friend on two paths, a leashed weapon on one, and the final boss on one.
 
 **Her body (owner 2026-12-16, D4: "Dragons would not go well")**: Ossmara is NOT a dragon. She is a wingless serpent of
@@ -41,8 +41,64 @@ the same story beats.
 Progress follows the hero's choices (`js/sim/route.js`). A choice is made when its scene is reached in play; replaying
 that chapter lets the hero choose again (the road after it changes; chapters done on the other road stay done).
 
+## Act I, R7 (2026-12-17): two new chapters
+
+Millbrook → Thornwood → **Fenmere Crossing** → Saltmere Docks → Greyspire Abbey → **The High Pass** → The Spine →
+Crownhollow (levels 1, 3, 4, 5, 7, 8, 9, 11; every Act I chapter gives three quarters of its old experience, so eight
+chapters bring a hero to the same level six did). Old saves keep their place: an added chapter (`added` in
+data/acts.json) that lies behind a chapter already cleared is open to play but never in the way (`progressOf`).
+
+- **Fenmere Crossing** — "The stones go by water". After Thornwood Maud sends you east through the fen; Nell the
+  reed-cutter tells you the Rooks' boats went through at midnight, low in the water, and that Hobb the Ferryman holds the
+  only ferry over the deep water. A plank-and-mud causeway across the fen at dusk (Water Kit fen water both sides,
+  House Kit plank footbridges to the reed-cutters' island, fishing huts, racks, boats, Hobb's moored ferry, Biome Kit
+  reeds / cattails / lily pads, willows and snags, herons, frogs, midges). Rook smugglers (pole fighters), **bog folk**
+  (the Model Library lizardfolk, with painted spears, clubs and hatchets) and **bog lurkers** (fal). At the third
+  fight the toll-man stands by the ferry: **pay** (120 gold, the ferry carries you past the fight) or **fight the crew**
+  (one more squad, their strongbox). Boss **Hobb the Ferryman** (Tabard): pole jabs and sweeps, a thrown boat hook that
+  pulls you in, a pole slam into the mud, his crew called in. If you spared Maud she walks in before the fight with two
+  of her wolves. Outro: Hobb names who pays for the stones — Captain Vessa of the Lantern Guard, at Saltmere.
+- **The High Pass** — "The stones go up the mountain". After Greyspire, Grell finds deep cart tracks: Brother
+  Halloran's caravan is taking the stones up to the Spine. A cart track through snow (House Kit carts, hay carts, crates,
+  sacks, waystones; Tree Kit pines behind; Biome Kit snow drifts, ice and rock spires; falling snow and
+  wind; hawks over the peaks; the wyrm's spine close now). Caravan guards in shield walls (a pale Lantern Guard), zealots,
+  acolytes, hounds, crossbows. Boss **Brother Halloran** (Tabard, tower shield): mace, shield rush, a lantern beam, a
+  shield wall of guards. Outro: the last carts on the edge — **cut the ropes** (fewer zealots on the Spine) or **take the
+  strongbox**.
+
+## Choices with a price (R7)
+
+Owner 2026-12-16: "Choices could effect outcome or grant benefits for trade off." Twelve choices (data/choices.json,
+js/sim/choices.js). Each is a designed card (js/ui/choice.js): who asks, the question, two options side by side (stacked
+on a phone) with what you GAIN in green and what it COSTS in red, in numbers, and the later scene it changes in gold.
+A choice is asked in a closing scene (an `["@ask", id]` line; the lines after it follow what was picked) or by a spot
+in the street (a person or a shrine you use with Spell/Action). Each hero keeps their own (`story.flags`); one that
+changes the chapter itself (the ferry, the chase) is the lead hero's — online, the host's. Gold and gear are given the
+first time only; a toll is paid each time. Replaying a chapter asks again.
+
+| Where | Choice | Gain | Cost |
+|---|---|---|---|
+| Millbrook (end) | Grell: let him get up / take his sabre | Grell fights beside you +25% in Act I · a Storied weapon now | no gear · Grell −20% in Act I; his Saltmere line changes |
+| Millbrook (end) | The Rooks' purse: keep / give back | +150 gold · the Peddler −10% in Act I | the Peddler +15% in Act I · no gold |
+| Thornwood (end) | Maud: let her go / take her cloak | her wolves at Fenmere, a gift · a Storied armour set | no gear · no wolves, no gift; she mentions it at Brokenreach |
+| Thornwood (end, if spared) | The thorn-mark: take / refuse | +20% spell damage in Act I · full health | −10% max health in Act I · no bonus |
+| Fenmere (spot) | The ferry: pay / fight the crew | skip the third fight · the crew's strongbox (gear for everyone) | 120 gold · one more squad |
+| Saltmere (end) | Vessa: let her go / take her sword | one fewer Lantern squad in each Greyspire fight · a Storied weapon | no sword · Greyspire at full strength; her Wraithlight lines change |
+| High Pass (end) | The caravan: cut the ropes / take the strongbox | one fewer zealot squad in each Spine fight · a Storied trinket | the strongbox falls · the Spine at full strength |
+| Brokenreach / Kingsway (spot) | The Blood Bell: ring / leave it | +15% damage in Act II · food as usual | food heals 30% less in Act II · no bonus |
+| Brokenreach (end) | Marrow: let him be / take his lantern | two of his hollowborn beside you against Aldric · a Storied trinket | no gear · nobody beside you |
+| Kingsway (end) | Orsolya: let her keep her shield / take it | one fewer Silver squad in each Siege fight; she speaks for you there · a Storied off hand | no gear · the Siege at full strength |
+| Rookhaven (spot, after the boss) | Grell runs: let him go / chase him | — · Grell's Lucky Hook for certain | no hook · one more fight now; Millbrook Bars the Gate +20% enemy health, +10% damage |
+| The Kiln (end, before the lantern) | Sabel: leave her the staff / take it | your spell charges 15% faster in Act III; she is remembered at the road's end · a Storied weapon | no gear · no blessing |
+
+(Glowroot Hollow's glowcap, choice 8 of the plan, comes with R8.) "Finish" never kills: every boss who is beaten and
+robbed still has their later scenes — Grell, Maud, Vessa, Orsolya and Sabel appear again.
+
 ## The cast (new)
 
+- **Hobb the Ferryman** (R7) — runs the Rooks' boats across Fenmere; carries what he is paid to carry.
+- **Brother Halloran** (R7) — the Lantern Order's caravan master: thirty winters on the High Pass, never lost a load.
+- **Nell the reed-cutter** (R7) — lives on the fen island; lends you her punt.
 - **Ossmara** — the wyrm. Old, vast, slow to speak, speaks in capitals. Not a monster: the land's oldest guardian.
 - **The Undermaw** — the thing under the road. A hunger of roots and teeth that Ossmara lay on for an age. It whispers.
 - **Queen Isolde** — Halvenmark's queen at Halvenhold. Hard, fair, frightened of lanterns and wyrms alike.
@@ -134,6 +190,10 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 | drake | Ashback Boar | fal boar, recoloured ash (no dragons: R2) | charges, fire spit; heavy |
 | ash_imp | Ash Imp | fal winged imp, recoloured (R2) | the Imp Queen's brood: fire spit, claw (the stoneling's numbers) |
 | wisp | Lantern Elemental | creature (elemental, green lantern fire; high detail: the fire elemental) | floats, explodes near you after a wind-up |
+| smuggler | Rook Smuggler (R7) | fal knifer, sea-blue, a long pole | pole jab, jab, sweep |
+| bogfolk | Bog Folk (R7) | Model Library lizardfolk (spear / club / hatchet) | fodder: one jab |
+| boglurker | Bog Lurker (R7) | fal bog lurker | elite: slam, slam, grab |
+| caravan_guard | Caravan Guard (R7) | fal Lantern Guard, pale | shield up, spear, bash |
 | wraith | Order Wraith | chibi (ghostly green, translucent) | guard brain, passes through crates, fades in |
 
 ## New bosses

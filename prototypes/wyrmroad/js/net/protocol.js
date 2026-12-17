@@ -5,10 +5,11 @@
 // the range the loot roller can make. The class's one spell comes with the class (round 3). Pure: the server, the browser and
 // the tests import it. Modelled on Overdrive Frame's js/net/protocol.js (round 4).
 import { normStory, routeFor } from '../sim/route.js';
+import { cleanFlags } from '../sim/choices.js';
 import { SLOTS, baseOf, bonusCap } from '../sim/items.js';
 import { normalizePreset, PRESET_FORMAT } from '../../../../avatar-3d/tabard/js/preset.js';
 
-export const PROTOCOL = 5;                    // 5: squads — foes carry their officer title (R4); 4: four gear slots (armour, weapon, off hand, trinket) and spell charms (R3); 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
+export const PROTOCOL = 6;                    // 6: choices with a price (R7) — the hero brings story.flags, `choose` answers a choice in the street, props carry spots; 5: squads — foes carry their officer title (R4); 4: four gear slots (armour, weapon, off hand, trinket) and spell charms (R3); 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
 export const STEP_HZ = 60;                    // the server runs every room's brawl 60 steps a second (the sim's own step)
 export const SNAP_EVERY = 3;                  // ...and sends a snapshot every 3rd step: 20 a second (events go every step)
 export const INPUT_BATCH = 1;                 // a browser sends its input every step: 60 tiny messages a second (two at a time measured 15-25 ms slower)
@@ -70,7 +71,7 @@ export function cleanItem(ITEMS, item, slot, cls) {
 
 /**
  * The hero a browser brings, made safe — or { error } saying what was wrong (the screen shows it).
- *   { name, cls, level, xp, gear: { slot: item }, preset, story: { reached, choices } }   (an old page's spells are ignored)
+ *   { name, cls, level, xp, gear: { slot: item }, preset, story: { reached, choices, flags } }   (an old page's spells are ignored)
  * Returns { name, cls, level, xp, gear, preset, reached, choices } (reached = a place on the hero's own road). The server works out every number itself (heroStats).
  */
 export function cleanHero(data, h) {
@@ -92,7 +93,9 @@ export function cleanHero(data, h) {
   const choices = normStory({ choices: h.story?.choices, ending: h.story?.ending }).choices;
   const road = routeFor(data, choices);
   const reached = Number.isInteger(h.story?.reached) ? Math.max(0, Math.min(road.length - 1, h.story.reached)) : 0;
-  return { name: cleanName(h.name) || C.name, cls: h.cls, level: h.level, xp, gear, preset: cleanPreset(h.preset), reached, choices };
+  // R7: the hero's own choices with a price (their boons; the host's also shape the chapter — js/sim/choices.js)
+  const flags = cleanFlags(data, h.story?.flags);
+  return { name: cleanName(h.name) || C.name, cls: h.cls, level: h.level, xp, gear, preset: cleanPreset(h.preset), reached, choices, flags };
 }
 
 // ------------------------------------------------------------------------------------------------ inputs
@@ -142,7 +145,8 @@ export const CLIENT_MSGS = Object.freeze({
   host:   { fields: { pid: 'str:12' }, rate: 1, burst: 3 },                     // host: pass host to someone
   end:    { fields: {}, rate: 1, burst: 3 },                                    // host: stop the chapter, everyone back to the room
   ping:   { fields: { at: 'num' }, rate: 2, burst: 6 },
-  display: { fields: { helm: '?bool', cape: '?bool', face: '?bool' }, rate: 3, burst: 8 },   // your hero's helmet / cape / face cover (F12): in play too
+  display: { fields: { helm: '?bool', cape: '?bool', face: '?bool' }, rate: 3, burst: 8 },
+  choose: { fields: { choice: 'str:24', pick: 'str:16' }, rate: 2, burst: 4 },              // R7: your answer to a choice in the street (a world one: the host's only)   // your hero's helmet / cape / face cover (F12): in play too
 });
 
 function typeOk(v, type) {

@@ -63,7 +63,9 @@ export function xpToNext(CLASSES, xp) {
  * A hero's numbers, every source added once: class base × level growth, then gear. `parts` keeps where each number
  * came from so the sheet can print "Power 31 (24 base +7 gear)".
  */
-export function heroStats(CLASSES, ITEMS, { cls, level = 1, gear = {} }) {
+/** boons (R7, js/sim/choices.js boonsFor): the hero's choices active in this act — damage, spell damage, max health, food,
+ *  spell charge time (the Peddler's price is read by the Peddler). Applied here only: the ONE stat function (lessons 33). */
+export function heroStats(CLASSES, ITEMS, { cls, level = 1, gear = {}, boons = null }) {
   const C = CLASSES.classes[cls], g = CLASSES.perLevel, lv = Math.max(1, level) - 1;
   const base = {
     hp: Math.round(C.hp * (1 + g.hp * lv)), power: Math.round(C.power * (1 + g.power * lv)),
@@ -82,11 +84,17 @@ export function heroStats(CLASSES, ITEMS, { cls, level = 1, gear = {} }) {
   }
   const total = {};
   for (const k of STAT_KEYS) total[k] = k === 'regen' ? r2((base[k] || 0) + (fromGear[k] || 0)) : Math.round((base[k] || 0) + (fromGear[k] || 0));
+  // R7: a choice's lasting boon or cost
+  const B = { power: 0, spell: 0, hp: 0, food: 0, charge: 0 };
+  for (const b of boons || []) if (b && b.boon in B) B[b.boon] += b.k || 0;
+  if (B.hp) total.hp = Math.max(1, Math.round(total.hp * (1 + B.hp)));
+  if (B.power) total.power = Math.round(total.power * (1 + B.power));
+  if (B.power || B.spell) total.spell = Math.round(total.spell * (1 + B.power + B.spell));
   total.crit = Math.min(60, total.crit);
   // Damage cut from defence: def / (def + 60) — 20 def = 25%, 60 def = 50%. Capped at 75%.
   total.cut = Math.min(0.75, total.def / (total.def + 60));
   total.blockCut = Math.min(0.95, (C.blockBonus || 0) + total.block / 100);
-  return { ...total, base, gear: fromGear, effects, speed: C.speed, spellId, spellMod };
+  return { ...total, base, gear: fromGear, effects, speed: C.speed, spellId, spellMod, boons: boons || [], foodK: Math.max(0, 1 + B.food), chargeK: Math.max(0.2, 1 + B.charge) };
 }
 
 // ---- prices (the Peddler's; the sell-back price is a share of it)

@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { groundWeaponMesh } from './fx.js';
-import { blobTex, mergeGroup } from './kit.js';
+import { blobTex, mergeGroup, scenery } from './kit.js';
 
 const FOOD_OF = { bread: 'honey_bread', apple: 'apple', roast: 'ham', pie: 'apple_pie' };
 const FOOD_SCALE = 2.6;
@@ -82,6 +82,38 @@ export function loadPropArt(data) {
 /** The loaded art now, or null (still loading). */
 export const propArt = () => ARTV;
 
+// R7: a choice in the street (G.props type 'spot'): a warm ring on the road and a slowly turning gold marker over it
+// (over the head of whoever stands there — the person is drawn by the actors, view.js spotPeople); the Blood Bell's own
+// roadside shrine (look 'bell'): two stone posts, a beam and a small roof, a red bronze bell — painted grain (kit.js).
+let BELL = null;
+function bellShrine() {
+  if (!BELL) {
+    const stone = scenery({ color: '#8a8478' }), wood = scenery({ color: '#5a3e28' }), bronze = scenery({ color: '#8a2a1e', roughness: 0.45, metalness: 0.55, emissive: '#3a0806' });
+    const g = new THREE.Group();
+    for (const x of [-0.62, 0.62]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.1, 0.26), stone); post.position.set(x, 1.05, 0); g.add(post); }
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 0.6), stone); base.position.y = 0.09; g.add(base);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.16, 0.22), wood); beam.position.y = 2.12; g.add(beam);
+    const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 1.15, 0.55, 4, 1), wood); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.5); roof.position.y = 2.48; g.add(roof);
+    const pts = [[0, 0], [0.34, 0.02], [0.33, 0.08], [0.27, 0.18], [0.22, 0.34], [0.2, 0.5], [0.14, 0.56], [0, 0.58]].map(([r, y]) => new THREE.Vector2(r, y));
+    const bell = new THREE.Mesh(new THREE.LatheGeometry(pts, 16), bronze); bell.position.y = 1.4; g.add(bell);
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    BELL = g;
+  }
+  return BELL.clone(true);
+}
+const markerMat = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#c88a20', emissiveIntensity: 1.1, roughness: 0.35, metalness: 0.3 });
+const markerGeo = new THREE.OctahedronGeometry(0.17);
+const spotRingMat = new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0.7, depthWrite: false });
+const spotRingGeo = new THREE.RingGeometry(0.72, 0.88, 40).rotateX(-Math.PI / 2);
+function spotModel(p) {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(spotRingGeo, spotRingMat); ring.position.y = 0.035; ring.renderOrder = 2; g.add(ring);
+  const gem = new THREE.Mesh(markerGeo, markerMat); gem.position.y = p.who ? 2.4 : p.look === 'bell' ? 3.05 : 1.6; g.add(gem);
+  if (p.look === 'bell') { const sh = bellShrine(); sh.position.z = -0.55; g.add(sh); }
+  g.userData.gem = gem; g.userData.ring = ring;
+  return g;
+}
+
 function standIn(p, data) {
   // the old shapes: a loading stand-in only (the first frames of a page), swapped for the kit model when it is there
   const g = new THREE.Group();
@@ -97,9 +129,10 @@ export function createProps({ scene, data, quality = 'high', fx }) {
   const live = new Map(), pools = new Map();
   const shadowMat = new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false });
   const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const keyOf = p => p.type === 'food' ? 'food:' + p.kind : p.type === 'weapon' ? 'weapon:' + p.pickup : p.type;
+  const keyOf = p => p.type === 'food' ? 'food:' + p.kind : p.type === 'weapon' ? 'weapon:' + p.pickup : p.type === 'spot' ? 'spot:' + (p.look || '') + (p.who ? ':who' : '') : p.type;
   loadPropArt(data).then(a => { if (a.plank) fx?.useCrateArt?.(a.plank); if (a.weapon) fx?.useWeapons?.(a.weapon); });
   function model(p) {
+    if (p.type === 'spot') return spotModel(p);
     const A = ARTV; if (!A) return null;
     return p.type === 'crate' ? A.crate?.() : p.type === 'food' ? A.food?.(p.kind) : p.type === 'gold' ? A.gold?.() : A.weapon?.(p.pickup);
   }
@@ -113,7 +146,7 @@ export function createProps({ scene, data, quality = 'high', fx }) {
     const g = new THREE.Group();
     const inner = new THREE.Group(); g.add(inner); g.userData.inner = inner;
     fill(g, p);
-    const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.scale.set(p.type === 'crate' ? 1.3 : 0.9, 1, p.type === 'crate' ? 1.0 : 0.6); sh.position.y = 0.02; g.add(sh);
+    if (p.type !== 'spot') { const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.scale.set(p.type === 'crate' ? 1.3 : 0.9, 1, p.type === 'crate' ? 1.0 : 0.6); sh.position.y = 0.02; g.add(sh); }
     root.add(g); return g;
   }
   return {
@@ -121,7 +154,7 @@ export function createProps({ scene, data, quality = 'high', fx }) {
     sync(G, dt) {
       const seen = new Set(), t = G.t;
       for (const p of G.props) {
-        if (p.broken || p.taken) continue;
+        if (p.broken || p.taken || (p.type === 'spot' && p.used && !p.look)) continue;   // (an answered shrine stays; its marker goes)
         seen.add(p.id);
         let v = live.get(p.id);
         if (!v) {
@@ -132,7 +165,10 @@ export function createProps({ scene, data, quality = 'high', fx }) {
         if (v.o.userData.stand && ARTV) fill(v.o, p);        // the kit model arrived: swap the loading stand-in
         v.o.position.set(p.x, 0, p.z);
         const inner = v.o.userData.inner;
-        if (p.type !== 'crate') {
+        if (p.type === 'spot') {
+          const m = inner.children[0]?.userData; if (m?.gem) { m.gem.visible = m.ring.visible = !p.used; }
+          if (m?.gem && !p.used) { m.gem.position.y += (((p.who ? 2.4 : p.look === 'bell' ? 3.05 : 1.6) + Math.sin(t * 2.2) * 0.1) - m.gem.position.y); m.gem.rotation.y = t * 1.6; m.ring.material.opacity = 0.5 + Math.sin(t * 3) * 0.2; }
+        } else if (p.type !== 'crate') {
           const age = t - v.born, pop = Math.min(1, age * 4);
           inner.position.y = 0.05 + Math.abs(Math.sin(t * 2.4 + p.id)) * 0.08 + (1 - pop) * 0.6;
           inner.rotation.y = p.type === 'weapon' ? 0.5 + Math.sin(t * 1.3 + p.id) * 0.3 : t * 0.8 + p.id;

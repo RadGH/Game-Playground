@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-12-17-bridge-road",
+   "date": "2026-12-17",
+   "title": "Bridges that start on your own path",
+   "items": [
+    "A bridge can now be told not to grow a lane from its ends, for a game that lays its own path up to it (Wyrmroad’s plank footbridges in the fen start right on its causeway)."
+   ]
+  },
+  {
    "id": "2026-12-15-t5",
    "date": "2026-12-15",
    "title": "Day, dusk and night; ground to the horizon",

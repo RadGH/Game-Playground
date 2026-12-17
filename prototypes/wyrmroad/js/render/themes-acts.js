@@ -684,7 +684,85 @@ function crown_burning(C) {
   C.env = { ...C.env, sky: skyTex([[0, '#140404'], [0.45, '#4a1208'], [0.78, '#b84a18'], [1, '#f08a30']]), fog: ['#6a2a14', 25, 200], hemi: ['#ffb080', '#3a1a10', 1.1], sun: ['#ff9a50', 2.3], lamp: ['#ff8a3a', 8], exposure: 1.15 };
 }
 
+// ------------------------------------------------------------------------------------------------ R7: two new Act I streets
+/** FENMERE CROSSING (between Thornwood and Saltmere): a plank-and-mud causeway across the fen at dusk. Still water on both
+ *  sides (Water Kit, the fen's style), a channel behind the road crossed by House Kit plank footbridges to the reed-cutters'
+ *  island, Hobb's moored ferry and the Rooks' boats, reeds and cattails, willows and dead snags,
+ *  herons, frogs and midges; the wyrm's spine low on the horizon. */
+function fen(C) {
+  const { near, glow, rand } = C;
+  K.streetBase(C, { road: 'mud', curb: null });
+  K.surface(C, C.x0 - 300, C.x1 + 300, -400, 100, -1.6, 'fen bed');
+  // the causeway's log edging, its posts in the water
+  for (const zz of [RH + 0.22, -RH - 0.22]) K.box(near, (C.x0 + C.x1) / 2, -0.32, zz, C.x1 - C.x0, 0.34, 0.4, '#4a3a26');
+  for (let x = C.x0; x < C.x1; x += 2.6) { K.cyl(near, x, -1.6, RH + 0.3, 0.14, 1.7, '#3a2e1e', 6); K.cyl(near, x + 1.3, -1.6, -RH - 0.3, 0.14, 1.7, '#3a2e1e', 6); }
+  // water in front of the road and in the channel behind it; the island beyond the channel
+  waterSheet(C, -0.45, null, { z0: RH + 0.3, z1: 120, biome: 'fen' });
+  waterSheet(C, -0.45, null, { z0: -15, z1: -RH - 0.3, biome: 'fen' });
+  groundPlane(C, C.x0 - 300, C.x1 + 300, -400, -15, '#4e5a36', 'grass', -0.05);
+  // plank footbridges over the channel to the island, every ~38 m (House Kit), and stepping stones out front
+  for (let x = C.x0 + 22; x < C.x1 - 10; x += 34 + rand() * 10) C.kit.bridges.push({ a: [x, -RH - 0.2], b: [x, -15.4], ya: 0.05, yb: 0.05, kind: 'footbridge', width: 1.4, base: -1.6, water: -0.45, road: false });
+  // (no stepping stones in front of the road: anything there sits between the camera and the fight)
+  // reed-cutters' huts on the island (fishing hamlet), their racks, nets and boats
+  let x = C.x0 + 8, i = 0;
+  while (x < C.x1) { const w = 4 + rand() * 2.5; if (i % 2 === 0) K.house(C, x + w / 2, -19.5 - rand() * 2, { w, h: 2.7, d: 3.6 }); else C.kit.hkProps.push({ kind: rand() < 0.5 ? 'fishrack' : 'netrack', at: [x + w / 2, -17.2], facing: Math.PI }); x += w + 5 + rand() * 7; i++; }
+  for (let k = 0, xx = C.x0 + 30; xx < C.x1; xx += 44 + rand() * 18, k++) C.kit.hkProps.push({ kind: 'boat', at: [xx, -15.9], facing: Math.PI / 2 + (rand() - 0.5) * 0.3 });   // (the kit's boat stands on trestles: drawn up on the island's shore, not in the water)
+  C.kit.hkProps.push({ kind: 'ferry-moored', at: [86.5, -8.8], facing: Math.PI / 2 });                          // Hobb's ferry, at the third fight
+  C.kit.hkProps.push({ kind: 'signpost', at: [80.5, -3.6], facing: Math.PI });
+  K.scatter(C, C.x0 + 6, C.x1, 16, xx => K.lampPost(C, xx, -3.4, '#ffb860'));
+  // reeds and cattails along the causeway and the island's edge (Biome Kit); lily pads on the still water
+  K.scatter(C, C.x0, C.x1, 1.4, xx => { const front = rand() < 0.45; C.kit.props.push({ kind: rand() < 0.55 ? 'reeds' : 'cattails', x: xx, y: -0.4, z: front ? RH + 0.9 + rand() * 1.6 : -RH - 0.8 - rand() * 2.5, size: 0.7 + rand() * 0.5 }); });
+  K.scatter(C, C.x0, C.x1, 3.2, xx => C.kit.props.push({ kind: 'lily_pads', x: xx, y: -0.43, z: rand() < 0.5 ? RH + 2 + rand() * 6 : -6 - rand() * 7, size: 1 + rand() }));
+  K.scatter(C, C.x0, C.x1, 9, xx => C.kit.props.push({ kind: 'driftwood', x: xx, y: -0.38, z: -9 - rand() * 4, size: 1.4 }));
+  K.scatter(C, C.x0, C.x1, 11, xx => K.roundTree(C, near, xx, -24 - rand() * 14, 1));                                // willows and snags on the island
+  // the Rooks' red lanterns on poles in the channel, fireflies over the water, mist on the fen
+  K.scatter(C, C.x0 + 10, C.x1, 23, xx => { K.cyl(near, xx, -1.6, -6.5, 0.07, 3.6, '#2a2218', 5); K.box(near, xx, 1.7, -6.5, 0.3, 0.4, 0.3, '#1e1814'); K.box(glow, xx, 1.77, -6.5, 0.22, 0.28, 0.32, '#ff6a2a'); C.halos.push([xx, 1.9, -6.2, '#ff6a2a', 1.5]); });
+  particles(C, { n: 60, color: '#d8ff9a', size: 0.12, area: { x0: C.x0, x1: C.x1, y0: 0.1, y1: 2.6, z0: -12, z1: 5 }, rise: 0.12, life: 7, additive: true, opacity: 0.8, sway: 1 });
+  mistBands(C, '#9aa890', [[-6, 0.0, 0.22, 2.5], [-16, 0.4, 0.28, 4], [7, -0.2, 0.18, 2]]);
+  K.scatter(C, C.x0 - 80, C.x1 + 80, 24, xx => K.hill(C, C.far, xx, -80 - rand() * 40, 30 + rand() * 20, 6 + rand() * 4, '#46503a'));
+  C.ridge = { z: -150, elev: 3, color: '#4a5048', plate: '#5a6258', fade: 0.45, moving: 0 };
+  env(C, [[0, '#1e2434'], [0.45, '#4a5a6a'], [0.78, '#b89a6a'], [1, '#e8b878']], { fog: ['#8a8a6a', 30, 200], hemi: ['#d0d8c0', '#3a3a2a', 1.15], sun: ['#ffc890', 2.2], sunDir: [-0.5, 0.5, 0.6], lamp: ['#ffa860', 5], exposure: 1.2 });
+}
+
+/** THE HIGH PASS (between Greyspire and the Spine): a cart track through snow up to the Spine, the Order's caravan carts
+ *  and crates along it, pines and krummholz in the snow behind (Tree Kit), snow drifts and ice (Biome Kit),
+ *  hawks over the peaks, falling snow and wind; the wyrm's spine near now, its plates over the
+ *  ridge. */
+function highpass(C) {
+  const { near, far, rand } = C;
+  K.streetBase(C, { road: 'snow', curb: '#7a7e86' });
+  // the snowfields: their own speckled snow texture, without the painted stone grain (it reads as cracked paving on snow)
+  for (const [z0, z1, col] of [[-400, -RH, '#e4e9f0'], [RH, 60, '#dde3eb']]) {
+    const tex = K.groundTex('snow', col); tex.repeat.set((C.x1 - C.x0 + 600) / 6, (z1 - z0) / 6); tex.needsUpdate = true;
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 600, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+    g.position.set((C.x0 + C.x1) / 2, -0.02, (z0 + z1) / 2); g.receiveShadow = true; C.group.add(g); C.disposables.push(g.geometry, g.material, tex);
+    K.surface(C, C.x0 - 300, C.x1 + 300, z0, z1, -0.02, 'snow');
+  }
+  // the caravan: carts, hay carts, crates and sacks along the back of the track (House Kit)
+  K.scatter(C, C.x0 + 8, C.x1, 13, xx => { const k = rand(); C.kit.hkProps.push({ kind: k < 0.4 ? 'cart' : k < 0.6 ? 'haycart' : k < 0.8 ? 'crate' : 'sacks', at: [xx, -4.6 - rand() * 1.2], facing: Math.PI / 2 + (rand() - 0.5) * 0.4 }); });
+  K.scatter(C, C.x0 + 14, C.x1, 40, xx => C.kit.hkProps.push({ kind: 'waystone', at: [xx, -5.6], facing: Math.PI }));
+  // snow drifts and ice on the verges, boulders and spires behind (Biome Kit)
+  K.scatter(C, C.x0, C.x1, 3.2, xx => C.kit.props.push({ kind: 'snow_drift', x: xx, z: -6.5 - rand() * 4, size: 0.6 + rand() * 0.4 }));   // (behind the road only: nothing tall in front of the fight)
+  K.scatter(C, C.x0, C.x1, 5, xx => K.rock(C, near, xx, 0, -7 - rand() * 4, 0.6 + rand() * 0.5));
+  K.scatter(C, C.x0, C.x1, 14, xx => C.kit.props.push({ kind: rand() < 0.5 ? 'ice_chunk' : 'rock_spire', x: xx, z: -12 - rand() * 8, size: 1.6 + rand() * 1.4 }));
+  // (no near pines: the Biome Kit treeline band stands far back, so the peaks and the wyrm's spine show over it)
+  // the drop in front: the snow falls away to a sea of cloud, peaks through it
+  K.scatter(C, C.x0, C.x1, 4.5, xx => C.kit.props.push({ kind: rand() < 0.5 ? 'pebble' : 'scree_patch', x: xx, z: RH + 1.2 + rand() * 3, size: 0.4 }));   // low stones on the verge
+  K.scatter(C, C.x0 - 100, C.x1 + 100, 22, xx => K.cone(far, xx, -12, -90 - rand() * 70, 12 + rand() * 8, 28 + rand() * 16, rand() < 0.5 ? '#e8ecf2' : '#c8d0dc', 5));
+  K.scatter(C, C.x0 - 100, C.x1 + 100, 18, xx => K.cone(far, xx, -18, 40 + rand() * 40, 14 + rand() * 8, 22 + rand() * 10, '#dfe4ec', 5));
+  // falling snow and the wind
+  const sn = C.low ? 90 : 180, pos = new Float32Array(sn * 3), seeds = Array.from({ length: sn }, () => ({ x: (rand() - 0.5) * 40, y: rand() * 12, z: -10 + rand() * 16, s: 0.8 + rand() * 0.9, j: rand() * 6 }));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ map: glowTex(), color: '#ffffff', size: 0.16, transparent: true, opacity: 0.9, depthWrite: false, fog: true });
+  const pts = new THREE.Points(geo, m); pts.frustumCulled = false; C.group.add(pts); C.disposables.push(geo, m);
+  C.updates.push((dt, t, camX) => { for (let i = 0; i < sn; i++) { const q = seeds[i]; q.y -= q.s * dt; q.x -= 2.2 * dt; if (q.y < 0) { q.y = 12; q.x = (rand() - 0.5) * 40; } pos[i * 3] = camX + q.x + Math.sin(t + q.j) * 0.3; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z; } geo.attributes.position.needsUpdate = true; });
+  windStreaks(C, 18, '#ffffff', 0.22, 16);
+  C.ridge = { z: -95, elev: 5.5, color: '#5a6064', plate: '#7a8288', fade: 0.3, moving: 0.2, plateK: 1 };
+  env(C, [[0, '#3a4a6a'], [0.45, '#7a8aa6'], [0.8, '#c8ccd8'], [1, '#e4ded6']], { fog: ['#b4bccb', 40, 240], hemi: ['#d4dcf0', '#5a5a64', 1.0], sun: ['#ffe8d0', 1.8], sunDir: [-0.45, 0.7, 0.55], lamp: ['#ffb060', 0], exposure: 0.94 });
+}
+
 export const ACT_THEMES = {
   rift, underway, lake, kingsway, marsh, kiln, capital, sky, maw, ashfall, foundry, belltower, siege, village_night,
   lanternvoid, highlands, abbey_wraith, crown_burning,
+  fen, highpass,   // R7: the two new Act I streets (Fenmere Crossing, The High Pass)
 };

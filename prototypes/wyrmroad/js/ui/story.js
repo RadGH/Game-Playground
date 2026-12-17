@@ -49,11 +49,20 @@
 // street, at its start for an intro and at its end (where its boss fell) for an outro or an ending. "cast" lists who is
 // standing there when the scene opens (in order, from the centre outward to the right); speakers with "voice" (the
 // wyrm) have no body — their lines use the "sky" shot.
+// R7 (choices with a price): a line's 4th element is a condition on the lead hero's choices (js/sim/choices.js cond) —
+// the line is left out when it does not hold; a line ["@ask", choiceId] stops the scene for that choice (the choice card,
+// js/ui/choice.js) — each hero of the party in turn, when its `if` holds for them — and the lines after it follow
+// what was picked. Skip jumps to the next question, never past it.
 // ---------------------------------------------------------------------------------------------------------------------
 import { icon } from './icons.js';
 import { esc } from './text.js';
 import { keyLabel } from '../input/bindings.js';
 import { choiceAt, applyChoice } from '../sim/route.js';
+import { lineShown, isAsk, choiceOf, cond, grantChoice, choiceItem, optionOf, effectText } from '../sim/choices.js';
+import { openChoice } from './choice.js';
+import { BAG_SIZE } from '../save.js';
+import { sellPrice } from './peddler.js';
+import { hintScheme } from './party.js';
 
 /** Each choice's icon (its colour is the matching .wr-choice-<id> rule in css/wyrmroad.css). */
 const CHOICE_ICON = { free: 'breaker', hold: 'holy_light', bond: 'heart', seal: 'lock', crown: 'star', break: 'breaker' };
@@ -84,7 +93,10 @@ export function storyScreen(app, opts = {}) {
   if (!stage) { app.view.setChapter(chapterId); app.view.scenic(true); }
   app.audio.ambience(chapterId);
 
-  let i = 0, shown = 0, t0 = performance.now(), choosing = false, done = false;
+  let i = 0, shown = 0, t0 = performance.now(), choosing = false, done = false, asking = null;
+  const flags = () => lead?.story?.flags || {};
+  const shownAt = k => k < scene.lines.length && !isAsk(scene.lines[k]) && lineShown(scene.lines[k], flags());
+  const visible = () => scene.lines.filter((l, k) => shownAt(k));
   app.padBusy = true;                  // the pad talks to the scene, not to the Skip button, until the choice
   app.ui.innerHTML = `<section class="wr-story" data-scene="${esc(opts.scene)}">
     <header class="wr-story-top"><p class="wr-story-place">${esc(scene.place)}</p><div class="wr-grow"></div>
@@ -118,7 +130,8 @@ export function storyScreen(app, opts = {}) {
     const sp = speaker(who);
     nameEl.textContent = sp.name; nameEl.classList.toggle('wr-voice', !!sp.voice);
     root.querySelector('.wr-story-box').classList.toggle('wr-story-voice', !!sp.voice);
-    root.querySelector('.wr-story-count').textContent = `${i + 1} / ${scene.lines.length}`;
+    const vis = visible(), at = vis.indexOf(scene.lines[i]);
+    root.querySelector('.wr-story-count').textContent = `${at + 1} / ${vis.length}`;
     face.innerHTML = sp.voice ? '<span class="wr-voice-mark"></span>' : '<span class="wr-portrait-wait"></span>';
     if (sp.spec) app.portrait(sp.spec, 192).then(url => { if (url && scene.lines[i]?.[0] === who) face.innerHTML = `<img src="${url}" alt="">`; });
     shown = 0; t0 = performance.now(); textEl.textContent = ''; textEl.dataset.full = text;
@@ -136,8 +149,38 @@ export function storyScreen(app, opts = {}) {
     const full = textEl.dataset.full || '';
     if (shown < full.length) { shown = full.length; textEl.textContent = full; return; }
     app.audio.play('ui.click');
-    if (++i < scene.lines.length) return line();
+    advance(i + 1);
+  }
+  /** Go on from line k: the next line shown for these choices, or the next question, or the end. */
+  function advance(k) {
+    for (; k < scene.lines.length; k++) {
+      if (isAsk(scene.lines[k])) { i = k; return ask(scene.lines[k][1]); }
+      if (shownAt(k)) { i = k; return line(); }
+    }
     finish();
+  }
+  /** A choice with a price (R7): each hero of the party whose condition holds answers on the choice card. */
+  function ask(choiceId) {
+    const C = choiceOf(data, choiceId);
+    const party = [lead, ...(opts.heroes || []).map(h => app.hero(h.id)).filter(h => h && h !== lead)].filter(Boolean);
+    const who = C ? party.filter(h => cond(h.story?.flags || {}, C.if)) : [];
+    const next = () => {
+      const h = who.shift();
+      if (!h) { asking = null; app.padBusy = true; root.querySelector('.wr-story-box').hidden = false; root.querySelector('.wr-story-top').style.visibility = ''; return advance(i + 1); }
+      root.querySelector('.wr-story-box').hidden = true; root.querySelector('.wr-story-top').style.visibility = 'hidden'; app.padBusy = false; stage?.wide();   // (the card is the screen: the place line and Skip step aside)
+      asking = openChoice(app, { choiceId, hero: h, host: root, scheme: hintScheme({ device: 'solo' }, app.input.last),
+        onPick: pick => { applyPick(h, choiceId, pick); next(); } });
+    };
+    next();
+  }
+  /** The hero's save takes the pick: the flag, the gold, the gear (a full bag sells it on the spot). */
+  function applyPick(h, choiceId, pick) {
+    const res = grantChoice(data, h, choiceId, pick, { makeItem: spec => choiceItem(data, spec, h, chapterId) });
+    for (const it of res.items) { if (h.bag.length >= BAG_SIZE) h.gold += sellPrice(data.items, it); else h.bag.push(it); }
+    app.saveNow();
+    const o = optionOf(data, choiceId, pick);
+    // (a note only when something came into the bag or the purse: the lines after the card show the rest)
+    if (res.items.length || res.gold) app.note?.(`${h.name}: ${o?.label || pick}${res.items.length ? ` — ${res.items.length} new piece${res.items.length > 1 ? 's' : ''} in the bag` : ''}${res.gold ? ` · ${res.gold > 0 ? '+' : ''}${res.gold} gold` : ''}`);
   }
   function finish() {
     if (scene.choice) return choose();
@@ -152,6 +195,7 @@ export function storyScreen(app, opts = {}) {
     setTimeout(() => box.querySelector('button')?.focus({ preventScroll: true }), 40);
   }
   root.addEventListener('click', e => {
+    if (e.target.closest('.wr-cx')) return;      // R7: the choice card handles its own taps
     const p = e.target.closest('[data-pick]');
     if (p) {
       const o = scene.choice.options.find(x => x.id === p.dataset.pick);
@@ -164,12 +208,16 @@ export function storyScreen(app, opts = {}) {
     }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'menu') return app.openMenu();
-    if (b.dataset.act === 'skip') { if (scene.choice) { i = scene.lines.length - 1; shown = 1e9; return choose(); } done = true; return then(); }
+    if (b.dataset.act === 'skip') {
+      if (asking) return;
+      const q = scene.lines.findIndex((l, k) => k > i && isAsk(l));
+      if (q >= 0) { i = q; return ask(scene.lines[q][1]); }   // a question is never skipped
+      if (scene.choice) { i = scene.lines.length - 1; shown = 1e9; return choose(); } done = true; return then(); }
     next();
   });
   // keys + controller: A / Y / Space / Enter next, Esc / Start skip (the pad's menu nav is busy on this screen only while talking)
   const offKey = app.input.onKey(code => {
-    if (document.querySelector('.wr-sheet, .modal') || choosing) return;
+    if (document.querySelector('.wr-sheet, .modal') || choosing || asking?.open) return;
     if (code === 'Space' || code === 'Enter' || code === 'KeyJ') next();
     else if (code === 'Escape') root.querySelector('[data-act="skip"]').click();
   });
@@ -177,12 +225,12 @@ export function storyScreen(app, opts = {}) {
   app.loop = dt => {
     const full = textEl.dataset.full || '';
     if (shown < full.length) { shown = Math.min(full.length, Math.floor((performance.now() - t0) / 1000 * CPS)); textEl.textContent = full.slice(0, shown); }
-    if (!document.querySelector('.wr-sheet, .modal') && !choosing) for (const p of pads) { const r = p.read(); if (r.attack || r.spell) next(); else if (r.pause) root.querySelector('[data-act="skip"]').click(); if (done) break; }
+    if (!document.querySelector('.wr-sheet, .modal') && !choosing && !asking?.open) for (const p of pads) { const r = p.read(); if (r.attack || r.spell) next(); else if (r.pause) root.querySelector('[data-act="skip"]').click(); if (done) break; }
     if (done) return;            // a pad press just ended the scene: the next screen owns the view now (#123/#124)
     if (stage) { stage.reveal(shown); stage.update(dt); }
     else app.view.update(app.sceneG(chapterId), 1, dt);
   };
-  line();
+  advance(0);
   if (stage) app.storyStage = stage;      // tests read where everyone stands (stage.cast())
-  return () => { offKey(); offDev(); removeEventListener('resize', safe); for (const p of pads) p.release(); stage?.dispose(); if (app.storyStage === stage) app.storyStage = null; };
+  return () => { asking?.close(); offKey(); offDev(); removeEventListener('resize', safe); for (const p of pads) p.release(); stage?.dispose(); if (app.storyStage === stage) app.storyStage = null; };
 }

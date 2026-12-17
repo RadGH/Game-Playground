@@ -26,7 +26,7 @@ function sample() {
   const b = S.newHero(data, { name: 'Bryn', cls: 'arcanist' });
   a.gold = 123; a.xp = 200; a.level = 3; a.bag.push({ uid: 'x1', base: 'briarwood_vanguard_weapon', rarity: 'rare', bonus: [{ stat: 'crit', v: 2 }, { stat: 'hp', v: 9 }] });
   // Acts II/III: both choices, an ending found on another road earlier (rule 36: every new field round-trips)
-  a.story = { reached: 11, done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'brokenreach', 'underway', 'bellwater', 'ashfall'],
+  a.story = { reached: 12, done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'brokenreach', 'underway', 'bellwater', 'ashfall'],
     ending: 'free', choices: { act1: 'free', act2: 'bond' }, finale: 'song', endings: ['song'],
     flags: { grell_fate: 'spare', millbrook_purse: 'take', blood_bell: 'ring' }, got: ['millbrook_purse:take'] };   // R7: choices with a price
   b.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null, choices: {}, finale: null, endings: [], flags: {}, got: [] }; a.playTime = 1234.5; a.best = { millbrook: 301 };
@@ -117,7 +117,7 @@ test('Acts II/III: old saves, choices, the road, the finale and every ending fou
   assert.equal(routeFor(data, h.story.choices)[h.story.reached], 'kingsway', 'an old hold-road hero stands at Kingsway');
   // play the hold road to the Kiln, choose "break", walk Act III to its end
   for (const id of ['kingsway', 'rookhaven', 'kiln']) S.chapterCleared(data, h, id, 300);
-  assert.equal(h.story.reached, 10, 'the Kiln waits for its choice');
+  assert.equal(h.story.reached, 11, 'the Kiln waits for its choice (R8: Gallows Moor, added behind it, is passed by)');
   h.story.choices.act2 = 'break';
   for (const id of ['wildwyrm', 'wraithlight']) assert.deepEqual(S.chapterCleared(data, h, id, 300), { finale: null });
   assert.deepEqual(S.chapterCleared(data, h, 'burningcrown', 300), { finale: 'unbound' });

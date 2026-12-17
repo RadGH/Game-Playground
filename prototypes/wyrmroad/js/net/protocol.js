@@ -9,7 +9,7 @@ import { cleanFlags } from '../sim/choices.js';
 import { SLOTS, baseOf, bonusCap } from '../sim/items.js';
 import { normalizePreset, PRESET_FORMAT } from '../../../../avatar-3d/tabard/js/preset.js';
 
-export const PROTOCOL = 6;                    // 6: choices with a price (R7) — the hero brings story.flags, `choose` answers a choice in the street, props carry spots; 5: squads — foes carry their officer title (R4); 4: four gear slots (armour, weapon, off hand, trinket) and spell charms (R3); 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
+export const PROTOCOL = 7;                    // 7: side paths (R8) — the room message lists the host's open side paths, which the host may pick; 6: choices with a price (R7) — the hero brings story.flags, `choose` answers a choice in the street, props carry spots; 5: squads — foes carry their officer title (R4); 4: four gear slots (armour, weapon, off hand, trinket) and spell charms (R3); 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
 export const STEP_HZ = 60;                    // the server runs every room's brawl 60 steps a second (the sim's own step)
 export const SNAP_EVERY = 3;                  // ...and sends a snapshot every 3rd step: 20 a second (events go every step)
 export const INPUT_BATCH = 1;                 // a browser sends its input every step: 60 tiny messages a second (two at a time measured 15-25 ms slower)

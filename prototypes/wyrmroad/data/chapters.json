@@ -3,7 +3,7 @@
   "chapters": [
     { "id": "millbrook", "name": "Millbrook", "sub": "The bell-stone is gone", "theme": "village", "tier": 0, "length": 150,
       "intro": "ch1_intro", "outro": "ch1_outro", "level": 1,
-      "rewardK": 0.41, "sergeants": ["Rafe", "Piers", "Kestra", "Tobin", "Roland", "Brinith", "Halden", "Orin"],
+      "rewardK": 0.41, "sergeants": ["Kestra", "Roland", "Brinith", "Halden", "Orin", "Alys", "Ambrose", "Anselm"],
       "sections": [
         { "at": 16, "banter": "ch1_b1", "squads": [{"officer": {"kind": "thug", "name": "Rafe", "title": "Rook Gang sergeant"}, "troops": {"thug": 1, "knifer": 1, "footpad": 3}, "from": "r", "form": "wedge"},{"troops": {"thug": 1, "footpad": 4}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.4, "holds": "food"}] },
         { "at": 40, "squads": [{"officer": {"kind": "thug", "name": "Brask the Lamp-Breaker", "title": "Rook Gang heavy"}, "troops": {"knifer": 2, "footpad": 3}, "from": "r", "form": "wedge"},{"troops": {"thug": 1, "knifer": 1, "footpad": 4}, "from": "l", "form": "wedge"}], "crates": [{"x": 35, "z": 1.6, "holds": "weapon:pitchfork"},{"x": 37, "z": -2, "holds": "random"}] },
@@ -13,7 +13,7 @@
       ] },
     { "id": "thornwood", "name": "Thornwood", "sub": "Into the old forest", "theme": "forest", "tier": 1, "length": 170,
       "intro": "ch2_intro", "outro": "ch2_outro", "level": 3,
-      "rewardK": 0.5, "sergeants": ["Juriwin", "Lewin", "Anneke", "Breathon", "Bran", "Wren", "Wealan", "Varen"],
+      "rewardK": 0.5, "sergeants": ["Anneke", "Breathon", "Bran", "Wren", "Wealan", "Varen", "Beatrix", "Cecily"],
       "sections": [
         { "at": 16, "banter": "ch2_b1", "squads": [{"officer": {"kind": "thug", "name": "Juriwin", "title": "Rook Gang sergeant"}, "troops": {"wolf": 2, "footpad": 4}, "from": "r", "form": "wedge"},{"troops": {"wolf": 1, "footpad": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1, "holds": "food"}] },
         { "at": 44, "squads": [{"officer": {"kind": "thug", "name": "Fenna Snare", "title": "Rook Gang tracker"}, "troops": {"sprite": 1, "knifer": 1, "wolf": 1, "footpad": 3}, "from": "r", "form": "wedge"},{"troops": {"thug": 1, "sprite": 1, "footpad": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 40, "z": -1.6, "holds": "weapon:log"}] },
@@ -23,7 +23,7 @@
       ] },
     { "id": "saltmere", "name": "Saltmere Docks", "sub": "Who are the thieves?", "theme": "docks", "tier": 2, "length": 175,
       "intro": "ch3_intro", "outro": "ch3_outro", "level": 5,
-      "rewardK": 0.51, "sergeants": ["Godwin", "Ned", "Delia", "Besard", "Dorothea", "Saiton", "Ulric", "Rhona"],
+      "rewardK": 0.51, "sergeants": ["Delia", "Besard", "Dorothea", "Saiton", "Ulric", "Rhona", "Edmund", "Elspeth"],
       "sections": [
         { "at": 16, "banter": "ch3_b1", "squads": [{"officer": {"kind": "guard", "name": "Godwin", "title": "Lantern Order sergeant"}, "troops": {"thug": 1, "guard": 1, "acolyte": 5}, "from": "r", "form": "line"},{"troops": {"crossbow": 1, "acolyte": 6}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 46, "squads": [{"officer": {"kind": "guard", "name": "Sergeant Pell", "title": "Lantern Order dock watch"}, "troops": {"guard": 1, "crossbow": 1, "thug": 1, "acolyte": 4}, "from": "r", "form": "line"},{"troops": {"knifer": 1, "crossbow": 1, "acolyte": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 40, "z": 1.6, "holds": "weapon:anchor"},{"x": 42, "z": -2, "holds": "random"}] },
@@ -33,7 +33,7 @@
       ] },
     { "id": "greyspire", "name": "Greyspire Abbey", "sub": "The Lamplord's house", "theme": "abbey", "tier": 3, "length": 180, "ally": "grell_ally",
       "intro": "ch4_intro", "outro": "ch4_outro", "level": 7,
-      "rewardK": 0.53, "sergeants": ["Retiwin", "Dorian", "Bryn", "Jory", "Beran", "Jenna", "Tathon", "Briruwin"],
+      "rewardK": 0.53, "sergeants": ["Bryn", "Jory", "Beran", "Jenna", "Tathon", "Briruwin", "Gunnar", "Harold"],
       "sections": [
         { "at": 16, "banter": "ch4_b1", "squads": [{"officer": {"kind": "guard", "name": "Retiwin", "title": "Lantern Order sergeant"}, "troops": {"zealot": 2, "acolyte": 5}, "from": "r", "form": "line"},{"if": "!vessa_fate=spare", "troops": {"priest": 1, "zealot": 1, "acolyte": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 46, "squads": [{"officer": {"kind": "guard", "name": "Sister Varra", "title": "Lantern Order zealot-mother"}, "troops": {"hound": 1, "crossbow": 1, "priest": 1, "acolyte": 4}, "from": "r", "form": "line"},{"if": "!vessa_fate=spare", "troops": {"hound": 1, "guard": 1, "acolyte": 6}, "from": "l", "form": "wedge"}], "crates": [{"x": 40, "z": -1.6, "holds": "weapon:candelabra"}] },
@@ -43,7 +43,7 @@
       ] },
     { "id": "spine", "name": "The Spine", "sub": "The road wakes up", "theme": "spine", "tier": 4, "length": 185, "ally": "grell_ally", "quake": true,
       "intro": "ch5_intro", "outro": "ch5_outro", "level": 9,
-      "rewardK": 0.55, "sergeants": ["Merrick", "Rowan", "Hilde", "Mewin", "Hamon", "Eira", "Trason", "Mason"],
+      "rewardK": 0.55, "sergeants": ["Hilde", "Mewin", "Hamon", "Eira", "Trason", "Mason", "Joan", "Lambert"],
       "sections": [
         { "at": 16, "banter": "ch5_b1", "squads": [{"officer": {"kind": "guard", "name": "Merrick", "title": "Lantern Order sergeant"}, "troops": {"wyrmling": 1, "zealot": 1, "acolyte": 5}, "from": "r", "form": "line"},{"if": "!caravan=ropes", "troops": {"zealot": 2, "acolyte": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": -1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "zealot", "name": "Captain Moraine", "title": "Lantern Order quarry boss"}, "troops": {"wyrmling": 1, "crossbow": 1, "acolyte": 5}, "from": "r", "form": "wedge"},{"if": "!caravan=ropes", "troops": {"wyrmling": 1, "zealot": 1, "golem": 1, "acolyte": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": 1.6, "holds": "weapon:scale"},{"x": 44, "z": -2, "holds": "random"}] },
@@ -53,7 +53,7 @@
       ] },
     { "id": "crownhollow", "name": "Crownhollow", "sub": "At the wyrm's head", "theme": "crown", "tier": 5, "length": 160, "quake": true,
       "intro": "ch6_intro", "outro": "ch6_outro", "level": 11,
-      "rewardK": 0.52, "sergeants": ["Osric", "Rafe", "Anneke", "Nadan", "Marek", "Ledewen", "Aldric", "Jema"],
+      "rewardK": 0.52, "sergeants": ["Anneke", "Nadan", "Marek", "Ledewen", "Jema", "Nicolas", "Oswin", "Philippa"],
       "sections": [
         { "at": 16, "banter": "ch6_b1", "squads": [{"officer": {"kind": "guard", "name": "Osric", "title": "Lantern Order sergeant"}, "troops": {"guard": 1, "zealot": 1, "wyrmling": 1, "acolyte": 4}, "from": "r", "form": "line"},{"troops": {"priest": 1, "zealot": 1, "acolyte": 5}, "from": "r", "form": "wedge"}], "crates": [{"x": 12, "z": 1.2, "holds": "food"}] },
         { "at": 48, "squads": [{"officer": {"kind": "zealot", "name": "High Brother Sefton", "title": "The Lamplord's guard"}, "troops": {"golem": 1, "crossbow": 1, "hound": 1, "acolyte": 4}, "from": "r", "form": "wedge"},{"troops": {"crossbow": 1, "hound": 1, "priest": 1, "acolyte": 5}, "from": "l", "form": "wedge"}], "crates": [{"x": 42, "z": -1.6, "holds": "weapon:chain"},{"x": 44, "z": 1.8, "holds": "food"}] },

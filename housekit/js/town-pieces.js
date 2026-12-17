@@ -11,7 +11,7 @@
 //   shop fronts shop-sign (icon: SIGN_ICONS) · awning (colour, w) · window-display (goods: WINDOW_GOODS, w)
 //   town        glasshouse (bays 1 | 2) · dye-shed · pier (len) · lookout-tower · timber-pile · cellar-door (look open) ·
 //               strongbox · enchanting-table (2026-12-06, Deepmark: the inn's stash, the enchanter) ·
-//               waystone (2026-12-06, Deepmark's town)
+//               waystone (2026-12-06, Deepmark's town) · gibbet · beacon (2026-12-17, Wyrmroad's Gallows Moor)
 // Sizes against a 1.8 m person: a desk 0.76 m, a pew 0.9, a shop sign hangs at 2.4–2.9 m (walk under it).
 import { r3, W_TINT, W_DARK, STONE, pen, fsize, FW, FD, shelfGoods } from './pen.js';
 
@@ -568,6 +568,41 @@ export const TOWN_PIECES = {
     for (const sz of [-1, 1]) for (let i = 0; i < 4; i++) k.box('paint', '#9fd8ff', i % 2 ? 0.34 : 0.06, i % 2 ? 0.05 : 0.38, 0.02, (i % 2 ? 0 : (i === 0 ? -0.12 : 0.12)), 0.7 + i * 0.42, sz * 0.26, 'waystone rune', { r: [0, 0.12, 0] });
     for (let i = 0; i < 7; i++) { const t = i / 7 * Math.PI * 2 + 0.3; k.blob('stone', '#b0a898', 0.14 + (i % 3) * 0.03, Math.sin(t) * (R - 0.2), 0.3, Math.cos(t) * (R - 0.2), 'waystone pebble'); }
     k.solid(0, 0, R * 2 + 0.1, R * 2 + 0.1, 0.25 + H + 0.15);
+    return k;
+  },
+  /** A crossroads gibbet (2026-12-17, for Wyrmroad's Gallows Moor; any moor or march road): a tall tarred post on a
+   *  stone footing, an arm braced out over the road (+x) and an EMPTY iron cage hanging from it on a short chain — a
+   *  warning, never a body. 1.4 m footing, 4.2 m tall; the cage swings clear at 2.4–3.3 m (walk under the arm). */
+  gibbet(r) {
+    const k = pen(), H = 4.2, arm = 1.7, tar = '#3a3028';
+    k.cyl('stone', STONE, 0.7, 0.75, 0.35, 0, 0.175, 0, 'gibbet footing', { n: 10 });
+    k.box('timber', tar, 0.26, H, 0.26, 0, 0.35 + H / 2, 0, 'gibbet post');
+    k.box('timber', tar, arm + 0.2, 0.2, 0.2, arm / 2, 0.35 + H - 0.2, 0, 'gibbet arm');
+    k.box('timber', tar, 0.14, 1.1, 0.14, 0.42, 0.35 + H - 0.62, 0, 'gibbet brace', { r: [0, 0, r3(-Math.PI / 4)] });
+    const cx = arm - 0.1, top = 0.35 + H - 0.3;
+    k.box('iron', '#2e2e32', 0.04, 0.42, 0.04, cx, top - 0.21, 0, 'gibbet chain');
+    const c0 = top - 0.42, ch = 0.95, cr = 0.34;                     // the cage: hoops + bars, open between them
+    for (const y of [c0, c0 - ch / 2, c0 - ch]) k.cyl('iron', '#3a3a3e', cr, cr, 0.04, cx, y, 0, 'gibbet cage hoop', { n: 12 });
+    for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2; k.box('iron', '#3a3a3e', 0.035, ch, 0.035, cx + Math.cos(t) * cr, c0 - ch / 2, Math.sin(t) * cr, 'gibbet cage bar'); }
+    k.cone('iron', '#3a3a3e', cr + 0.02, 0.18, cx, c0 + 0.02, 0, 'gibbet cage cap', { n: 12 });
+    k.solid(0, 0, 1.5, 1.5, 0.35 + H);
+    void r;
+    return k;
+  },
+  /** A moor beacon (2026-12-17, for Wyrmroad's Gallows Moor; hilltops, borders, watch roads): three tarred poles leaning
+   *  together over a round stone step, an iron fire basket where they meet, its coals glowing. 1.8 m across, 3.4 m tall. */
+  beacon(r) {
+    const k = pen(), H = 3.1, R = 0.75, tar = '#3e3228';
+    k.cyl('stone', STONE, 0.9, 0.95, 0.22, 0, 0.11, 0, 'beacon step', { n: 12 });
+    for (let i = 0; i < 3; i++) {
+      const t = i / 3 * Math.PI * 2 + 0.4, lean = Math.atan2(R, H);
+      k.box('timber', tar, 0.14, H + 0.2, 0.14, Math.cos(t) * R / 2, 0.22 + H / 2, Math.sin(t) * R / 2, 'beacon pole', { r: [r3(Math.sin(t) * lean), 0, r3(-Math.cos(t) * lean)] });
+    }
+    k.cyl('iron', '#2e2e32', 0.36, 0.22, 0.4, 0, 0.22 + H + 0.05, 0, 'beacon basket', { n: 10 });
+    k.cyl('charcoal', '#ffffff', 0.32, 0.32, 0.06, 0, 0.22 + H + 0.24, 0, 'beacon coals', { n: 10 });
+    k.blob('glass', '#ffb050', 0.24, 0, 0.22 + H + 0.3, 0, 'beacon glow', { sc: [1.2, 0.5, 1.2] });
+    k.solid(0, 0, 1.9, 1.9, 0.22 + H + 0.4);
+    void r;
     return k;
   },
   /** A strongbox (2026-12-06, for Deepmark's inn: the hero's stash): a heavy plank chest with a rounded lid, iron bands

@@ -761,8 +761,178 @@ function highpass(C) {
   env(C, [[0, '#3a4a6a'], [0.45, '#7a8aa6'], [0.8, '#c8ccd8'], [1, '#e4ded6']], { fog: ['#b4bccb', 40, 240], hemi: ['#d4dcf0', '#5a5a64', 1.0], sun: ['#ffe8d0', 1.8], sunDir: [-0.45, 0.7, 0.55], lamp: ['#ffb060', 0], exposure: 0.94 });
 }
 
+// ------------------------------------------------------------------------------------------------ R8: two Act II streets + four side paths
+/** Falling snow round the camera (drifting with the wind). */
+function snowfall(C, n = 160, size = 0.16) {
+  const { rand } = C, sn = C.low ? Math.ceil(n / 2) : n, pos = new Float32Array(sn * 3);
+  const seeds = Array.from({ length: sn }, () => ({ x: (rand() - 0.5) * 40, y: rand() * 12, z: -10 + rand() * 16, s: 0.8 + rand() * 0.9, j: rand() * 6 }));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ map: glowTex(), color: '#ffffff', size, transparent: true, opacity: 0.9, depthWrite: false, fog: true });
+  const pts = new THREE.Points(geo, m); pts.frustumCulled = false; C.group.add(pts); C.disposables.push(geo, m);
+  C.updates.push((dt, t, camX) => { for (let i = 0; i < sn; i++) { const q = seeds[i]; q.y -= q.s * dt; q.x -= 1.4 * dt; if (q.y < 0) { q.y = 12; q.x = (rand() - 0.5) * 40; } pos[i * 3] = camX + q.x + Math.sin(t + q.j) * 0.3; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z; } geo.attributes.position.needsUpdate = true; });
+}
+/** Snowfields both sides of the road: their own speckled snow, no stone grain (R7: grain read as paving on snow). */
+function snowFields(C, back = '#e4e9f0', front = '#dde3eb') {
+  for (const [z0, z1, col] of [[-400, -RH, back], [RH, 60, front]]) {
+    const tex = K.groundTex('snow', col); tex.repeat.set((C.x1 - C.x0 + 600) / 6, (z1 - z0) / 6); tex.needsUpdate = true;
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 600, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+    g.position.set((C.x0 + C.x1) / 2, -0.02, (z0 + z1) / 2); g.receiveShadow = true; C.group.add(g); C.disposables.push(g.geometry, g.material, tex);
+    K.surface(C, C.x0 - 300, C.x1 + 300, z0, z1, -0.02, 'snow');
+  }
+}
+/** Glowing roots creeping down a cave wall (the Undermaw's): wandering lines, the thin ends lit. */
+function wallRoots(C, { step = 2.2, z = [-6.5, -9], dark = '#2a3a3a', lit = '#3ae0c0', halo = 0.4 } = {}) {
+  const { near, glow, rand } = C;
+  K.scatter(C, C.x0, C.x1, step, x => {
+    const zz = z[0] + (z[1] - z[0]) * rand(); let px = x, py = 7 + rand() * 4, a = Math.PI + (rand() - 0.5) * 0.5;
+    for (let k = 0; k < 8 && py > 0; k++) {
+      const len = 0.7 + rand() * 0.6, nx = px + Math.sin(a) * len * 0.6, ny = py - len;
+      K.cyl(k > 4 ? glow : near, (px + nx) / 2, (py + ny) / 2 - len / 2, zz, 0.11 - k * 0.008, len, k > 4 ? lit : dark, 5, { rz: Math.atan2(-(nx - px), ny - py) });
+      px = nx; py = ny; a += (rand() - 0.5) * 0.9;
+    }
+    if (rand() < halo) C.halos.push([px, Math.max(0.4, py), zz + 0.4, lit, 1.4]);
+  });
+}
+
+/** GLOWROOT HOLLOW (free road, between the Underway and Bellwater): a cavern of giant mushrooms and the Undermaw's roots,
+ *  everything that grows down here glowing teal and violet (Biome Kit mushroom forest + crystal fields, repainted for the
+ *  dark by the Dungeon Kit's glow paint — street-kits.js glowCave). Huge fallen roots behind the road, spores drifting. */
+function glowroot(C) {
+  const { near, far, rand } = C;
+  K.streetBase(C, { road: 'dirt', curb: '#2e3a36', backGround: '#1e2a28', frontGround: '#22302c', ground: 'litter' });
+  // the cave's back wall and its roof, out of sight above
+  K.scatter(C, C.x0 - 30, C.x1 + 30, 3.4, x => K.rock(C, near, x, -1, -14 - rand() * 4, 3 + rand() * 2.5));
+  K.scatter(C, C.x0 - 30, C.x1 + 30, 6, x => K.rock(C, far, x, 4, -19 - rand() * 6, 5 + rand() * 3));
+  K.scatter(C, C.x0, C.x1, 2.6, x => K.cone(near, x, 8 + rand() * 3, -6 - rand() * 8, 0.3 + rand() * 0.4, 1.5 + rand() * 2.5, '#2e3a3a', 5, { rx: Math.PI }));
+  wallRoots(C, { step: 2, z: [-7, -11] });
+  // the Undermaw's roots lying through the hollow: great fallen trunks behind the road (Tree Kit logs)
+  K.scatter(C, C.x0, C.x1, 24, x => C.kit.trees.push({ id: 'ancient_oak', state: 'log', x, z: -9 - rand() * 3, h: 11, rot: (rand() - 0.5) * 0.7, keep: true }));
+  // giant mushrooms and glowcaps behind the road, small clusters and crystals in front (all glow-painted)
+  K.scatter(C, C.x0, C.x1, 7.5, x => C.kit.props.push({ kind: 'giant_mushroom', x, z: -5.4 - rand() * 4, size: 4.5 + rand() * 3.5 }));
+  K.scatter(C, C.x0, C.x1, 4, x => C.kit.props.push({ kind: 'glow_mushroom', x, z: -4.2 - rand() * 3, size: 1.6 + rand() * 1.4 }));
+  K.scatter(C, C.x0, C.x1, 2.2, x => C.kit.props.push({ kind: 'mushroom_cluster', x, z: RH + 0.9 + rand() * 2.2, size: 0.4 + rand() * 0.3 }));
+  K.scatter(C, C.x0, C.x1, 9, x => C.kit.props.push({ kind: 'crystal_cluster', x, z: -4 - rand() * 2, size: 0.9 + rand() * 0.6 }));
+  particles(C, { n: 120, color: '#8affe0', size: 0.15, area: { x0: C.x0, x1: C.x1, y0: 0.2, y1: 6, z0: -9, z1: 3 }, rise: 0.22, life: 8, additive: true, opacity: 0.8, sway: 1.3 });
+  particles(C, { n: 50, color: '#c8a0ff', size: 0.12, area: { x0: C.x0, x1: C.x1, y0: 0.5, y1: 4, z0: -7, z1: 2 }, rise: 0.15, life: 9, additive: true, opacity: 0.7, sway: 1 });
+  mistBands(C, '#2a8a7a', [[-6, 0.6, 0.18, 2.5], [-12, 1.6, 0.24, 4]]);
+  C.ridge = null;
+  env(C, [[0, '#020606'], [0.6, '#081814'], [1, '#12302a']], { fog: ['#0a1e1a', 12, 95], hemi: ['#7ad8c0', '#141c1a', 1.25], sun: ['#9ae8d0', 1.35], sunDir: [-0.3, 0.9, 0.4], lamp: ['#4ae0c0', 6], exposure: 1.5 });
+}
+
+/** GALLOWS MOOR (hold road, between Kingsway and Rookhaven): open moor in a low fog — heather and gorse (Biome Kit moor),
+ *  gloomy hills behind, a drystone wall, empty crossroads gibbets and beacon fires on the rises (House Kit), standing
+ *  stones, crows. The Queen's patrols sweep it in lines. */
+function gallows(C) {
+  const { near, far, rand } = C;
+  K.streetBase(C, { road: 'dirt', curb: '#6a6454', backGround: '#6e6650', frontGround: '#6a624c', ground: 'grass' });
+  for (let x = C.x0; x < C.x1; x += 0.7) K.rock(C, near, x, 0, -8.5 + Math.sin(x * 0.04) * 1.2, 0.32);          // a drystone wall
+  K.scatter(C, C.x0 + 10, C.x1, 34, x => C.kit.hkProps.push({ kind: 'gibbet', at: [x, -4.9], facing: Math.PI }));
+  const bf = [];
+  K.scatter(C, C.x0 + 24, C.x1, 44, x => { const z = -15 - rand() * 6; C.kit.hkProps.push({ kind: 'beacon', at: [x, z], facing: Math.PI }); bf.push([x, 3.55, z, 0.9]); });
+  K.scatter(C, C.x0 + 20, C.x1, 52, x => C.kit.hkProps.push({ kind: 'waystone', at: [x, -11 - rand() * 2], facing: Math.PI }));
+  K.scatter(C, C.x0, C.x1, 31, x => { const z = -12 - rand() * 4; for (let k = 0; k < 3; k++) K.box(near, x + k * 1.4, 0, z + (k - 1) * 0.5, 0.8, 2.2 + rand(), 0.6, '#8a867a', { rz: (rand() - 0.5) * 0.15 }); });
+  K.scatter(C, C.x0 - 80, C.x1 + 80, 24, x => K.hill(C, far, x, -70 - rand() * 50, 34 + rand() * 25, 9 + rand() * 6, rand() < 0.5 ? '#4e4a50' : '#56504e'));
+  fires(C, bf);   // the beacons' flames: painted flame cards on the House Kit baskets
+  mistBands(C, '#b8bac0', [[-6, 0.1, 0.14, 2.5], [-22, 0.6, 0.2, 5]]);
+  windStreaks(C, 14, '#e0e0e8', 0.16, 12);
+  C.ridge = null;
+  env(C, [[0, '#3e4656'], [0.5, '#6a7080'], [0.85, '#9a9a9e'], [1, '#b4aea4']], { fog: ['#8e9096', 20, 150], hemi: ['#d0d4dc', '#4a4440', 1.2], sun: ['#e0d8c8', 1.8], sunDir: [-0.4, 0.75, 0.6], lamp: ['#ffb060', 5], exposure: 1.12 });
+}
+
+/** THE TIDE CAVES (side path off Saltmere): a wreckers' cove at low tide — wet sand, the sea in front, a cliff behind
+ *  with dark cave mouths, Nan Saltjaw's false lamps on poles among the tide rocks, boats drawn up on the sand, nets and
+ *  lobster pots (House Kit), shells and pools (Biome Kit tide shore + mangrove coast), gulls and crabs. */
+function tidecaves(C) {
+  const { near, far, glow, rand } = C;
+  K.streetBase(C, { road: 'sand', curb: null, backGround: null, frontGround: null });
+  K.surface(C, C.x0 - 300, C.x1 + 300, RH, 160, -1.4, 'sea bed');
+  // the beach: the road's own wet-sand picture, darker, without the stone grain (grain on sand reads as cracked mud)
+  for (const [z0, z1, tint] of [[-60, -RH, '#c8b8a0'], [RH, RH + 1.4, '#bca88a']]) {
+    const tex = K.roadTex('sand', 11); tex.repeat.set((C.x1 - C.x0 + 600) / 5, (z1 - z0) / 5); tex.needsUpdate = true;
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 600, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, color: tint, roughness: 0.92 }));
+    g.position.set((C.x0 + C.x1) / 2, -0.03, (z0 + z1) / 2); g.receiveShadow = true; C.group.add(g); C.disposables.push(g.geometry, g.material, tex);
+    K.surface(C, C.x0 - 300, C.x1 + 300, z0, z1, -0.03, 'sand');
+  }
+  waterSheet(C, -0.25, null, { z0: RH + 1.2, z1: 160, biome: 'tide_shore' });
+  // the cliff behind: a dark rock face far back, Biome Kit cliff rocks heaped along its foot, the caves' dark mouths
+  for (let x = C.x0 - 40; x < C.x1 + 40; x += 9 + rand() * 4) K.box(far, x, -0.5, -24 - rand() * 2, 10 + rand() * 4, 10 + rand() * 6, 5, rand() < 0.5 ? '#3e3a36' : '#46413b', { jitter: 0.06, rand });
+  K.scatter(C, C.x0 - 10, C.x1 + 10, 4.2, x => C.kit.props.push({ kind: 'cliff_chunk', x, z: -17 - rand() * 3, size: 6 + rand() * 4 }));
+  K.scatter(C, C.x0, C.x1, 3.4, x => C.kit.props.push({ kind: rand() < 0.6 ? 'tide_rock' : 'boulder', x, z: -11 - rand() * 2.5, size: 1.4 + rand() * 1.6 }));
+  for (let x = C.x0 + 16; x < C.x1; x += 30 + rand() * 12) C.halos.push([x, 1.4, -14.6, '#ffb060', 2.2]);   // lamplight from the caves between the rocks
+  // the wreckers' boats, pots and nets on the sand behind the road
+  K.scatter(C, C.x0 + 10, C.x1, 21, x => C.kit.hkProps.push({ kind: rand() < 0.5 ? 'boat' : rand() < 0.5 ? 'lobsterpots' : 'netrack', at: [x, -6.6 - rand() * 2], facing: Math.PI / 2 + (rand() - 0.5) * 0.4 }));
+  // Nan's false lamps on poles among the rocks behind the road (orange — the wreckers' trick; never in front of the fight)
+  K.scatter(C, C.x0 + 8, C.x1, 17, x => { const z = -9.5 - rand() * 1.5; K.cyl(near, x, 0, z, 0.07, 3.2, '#2a2218', 5); K.box(near, x, 3, z, 0.3, 0.4, 0.3, '#1e1814'); K.box(glow, x, 3.07, z, 0.22, 0.28, 0.32, '#ffa040'); C.halos.push([x, 3.2, z + 0.3, '#ffa040', 1.6]); });
+  K.scatter(C, C.x0, C.x1, 3, x => C.kit.props.push({ kind: rand() < 0.6 ? 'shells' : 'pebble', x, y: -0.03, z: RH + 0.5 + rand() * 1.6, size: 0.5 }));
+  K.scatter(C, C.x0 - 80, C.x1 + 80, 30, x => K.hill(C, far, x, -70 - rand() * 30, 30 + rand() * 20, 9 + rand() * 6, '#4a4640'));
+  mistBands(C, '#c0c4c8', [[-13, 1.2, 0.16, 3]]);
+  C.ridge = null;
+  env(C, [[0, '#2a3048'], [0.45, '#5a6478'], [0.78, '#c89a78'], [1, '#f0c08a']], { fog: ['#9a948a', 30, 200], hemi: ['#d8dce8', '#4a4438', 1.15], sun: ['#ffd0a0', 2.0], sunDir: [-0.5, 0.55, 0.6], lamp: ['#ffa060', 5], exposure: 1.15 });
+}
+
+/** THE BONE FIELDS (side path off the Spine): a dry yellow plain where old wyrms lie — giant ribcages and skulls (Biome
+ *  Kit bone fields), the Order's bone-carts and their green lanterns along the track, bone dust in the air, the Spine's
+ *  ridge close behind. */
+function bonefields(C) {
+  const { near, far, glow, rand } = C;
+  K.streetBase(C, { road: 'dirt', curb: '#8a7a5a', backGround: '#a08e62', frontGround: '#a49264', ground: 'rock' });
+  K.scatter(C, C.x0, C.x1, 19, x => C.kit.props.push({ kind: 'ribcage', x, z: -9 - rand() * 4, size: 6 + rand() * 3 }));
+  K.scatter(C, C.x0 + 8, C.x1, 27, x => C.kit.props.push({ kind: 'beast_skull', x, z: -6.2 - rand() * 2, size: 1.8 + rand() * 1 }));
+  K.scatter(C, C.x0, C.x1, 3.2, x => C.kit.props.push({ kind: 'bone_scatter', x, z: RH + 1 + rand() * 3, size: 1 }));
+  // the bone-carts and their sacks, green lanterns on poles
+  K.scatter(C, C.x0 + 10, C.x1, 24, x => C.kit.hkProps.push({ kind: rand() < 0.6 ? 'cart' : 'feed-sacks', at: [x, -4.8 - rand()], facing: Math.PI / 2 + (rand() - 0.5) * 0.3 }));
+  K.scatter(C, C.x0 + 6, C.x1, 16, x => { K.cyl(near, x, 0, -3.6, 0.06, 2.4, '#2a2e2a', 6); K.box(near, x, 2.1, -3.6, 0.26, 0.34, 0.26, '#2a2e2a'); K.box(glow, x, 2.16, -3.6, 0.2, 0.24, 0.28, '#c6ff5a'); C.halos.push([x, 2.3, -3.3, '#c6ff5a', 1.3]); });
+  particles(C, { n: 70, color: '#e8d8a8', size: 0.12, area: { x0: C.x0, x1: C.x1, y0: 0.2, y1: 4, z0: -10, z1: 4 }, rise: 0.1, life: 8, opacity: 0.5, sway: 1.6 });
+  K.scatter(C, C.x0 - 60, C.x1 + 60, 22, x => K.hill(C, far, x, -60 - rand() * 40, 30 + rand() * 20, 7 + rand() * 4, '#8a7a5a'));
+  windStreaks(C, 14, '#f0e4c8', 0.18, 14);
+  C.ridge = { z: -90, elev: 6, color: '#6a6458', plate: '#8a8478', fade: 0.3, moving: 0, plateK: 1 };
+  env(C, [[0, '#4a5a78'], [0.5, '#9aa0a8'], [0.82, '#d8c8a0'], [1, '#f0dca8']], { fog: ['#c8b890', 34, 220], hemi: ['#f0e8d8', '#6a5a40', 1.1], sun: ['#fff0c8', 2.1], sunDir: [-0.45, 0.7, 0.55], lamp: ['#c6ff5a', 3], exposure: 1.05 });
+}
+
+/** THE PETRIFIED WOOD (side path off Brokenreach): an old forest turned to stone the night Ossmara rose — grey snags and
+ *  pines, stone logs (Biome Kit petrified forest), lichen, a charcoal-burners' hut and kiln (House Kit) left behind,
+ *  pale dust in a flat grey light. */
+function petrified(C) {
+  const { far, rand } = C;
+  K.streetBase(C, { road: 'dirt', curb: '#7a7468', backGround: '#8a847a', frontGround: '#8e877c', ground: 'rock' });
+  K.scatter(C, C.x0, C.x1, 9, x => K.roundTree(C, C.near, x, -7 - rand() * 6, 1));
+  K.scatter(C, C.x0, C.x1, 11, x => K.pine(C, C.near, x, -9 - rand() * 8, 1));
+  K.scatter(C, C.x0, C.x1, 7, x => C.kit.props.push({ kind: 'petrified_log', x, z: -5 - rand() * 3, size: 3 + rand() * 3 }));
+  K.scatter(C, C.x0, C.x1, 3, x => C.kit.props.push({ kind: rand() < 0.5 ? 'lichen_patch' : 'pebble', x, z: RH + 1 + rand() * 3, size: 0.6 }));
+  // the charcoal-burners' camp, left when the wood turned
+  C.kit.hkProps.push({ kind: 'charcoal-hut', at: [C.L * 0.3, -9], facing: Math.PI }, { kind: 'charcoal-kiln', at: [C.L * 0.3 + 7, -8.5], facing: Math.PI }, { kind: 'log-stack', at: [C.L * 0.7, -6], facing: Math.PI });
+  particles(C, { n: 60, color: '#d8d4c8', size: 0.1, area: { x0: C.x0, x1: C.x1, y0: 0.2, y1: 4, z0: -10, z1: 4 }, rise: 0.08, life: 9, opacity: 0.45, sway: 1.2 });
+  K.scatter(C, C.x0 - 60, C.x1 + 60, 22, x => K.hill(C, far, x, -70 - rand() * 40, 30 + rand() * 20, 7 + rand() * 4, '#6e6a64'));
+  mistBands(C, '#c8c4bc', [[-8, 0.5, 0.18, 3], [-18, 1, 0.24, 5]]);
+  C.ridge = null;
+  env(C, [[0, '#505864'], [0.5, '#8a8e94'], [0.85, '#b8b4ac'], [1, '#d0ccc0']], { fog: ['#a8a49c', 26, 180], hemi: ['#e0e0e4', '#5a5650', 1.15], sun: ['#f0ece0', 1.7], sunDir: [-0.4, 0.8, 0.5], lamp: ['#ffb060', 0], exposure: 1.05 });
+}
+
+/** THE FROSTWOOD (side path off Ashfall): a snowbound spruce forest (Tree Kit in winter, Biome Kit frostwood) where the
+ *  foundry's charcoal is burned — the burners' kilns and log stacks (House Kit), ice spikes and drifts, glowcaps in the
+ *  snow, snow falling. */
+function frostwood(C) {
+  const { far, rand } = C;
+  K.streetBase(C, { road: 'snow', curb: '#7a7e86' });
+  snowFields(C, '#e6ecf2', '#dfe6ee');
+  K.scatter(C, C.x0, C.x1, 8, x => K.pine(C, C.near, x, -8 - rand() * 8, 1));
+  K.scatter(C, C.x0, C.x1, 3.6, x => C.kit.props.push({ kind: 'snow_drift', x, z: -5.2 - rand() * 3, size: 0.7 + rand() * 0.4 }));
+  K.scatter(C, C.x0, C.x1, 11, x => C.kit.props.push({ kind: rand() < 0.6 ? 'ice_spike' : 'ice_chunk', x, z: -6 - rand() * 4, size: 1.4 + rand() * 1.2 }));
+  K.scatter(C, C.x0, C.x1, 4, x => C.kit.props.push({ kind: rand() < 0.5 ? 'pebble' : 'glowcap', x, z: RH + 1 + rand() * 3, size: 0.4 }));
+  // the charcoal-burners' camp: kilns smoking, log stacks
+  const smoke = [];
+  K.scatter(C, C.x0 + 20, C.x1, 38, x => { C.kit.hkProps.push({ kind: rand() < 0.5 ? 'charcoal-kiln' : 'log-stack', at: [x, -7.5], facing: Math.PI }); smoke.push([x, 2, -7.5]); });
+  particles(C, { n: 50, color: '#5a5a60', size: 3, sources: smoke.length ? smoke : [[C.L / 2, 2, -8]], rise: 1.6, life: 6, opacity: 0.3, sway: 1.6 });
+  snowfall(C, 170);
+  K.scatter(C, C.x0 - 100, C.x1 + 100, 20, x => K.cone(far, x, -12, -90 - rand() * 60, 12 + rand() * 8, 26 + rand() * 14, rand() < 0.5 ? '#e8ecf2' : '#c8d0dc', 5));
+  windStreaks(C, 12, '#ffffff', 0.18, 12);
+  C.ridge = null;
+  env(C, [[0, '#2a3450'], [0.45, '#5a6a88'], [0.8, '#a8b4c8'], [1, '#d8dce4']], { fog: ['#a8b4c4', 24, 170], hemi: ['#d0dcf0', '#4a5060', 1.0], sun: ['#e8eeff', 1.6], sunDir: [-0.45, 0.75, 0.5], lamp: ['#ffb060', 0], exposure: 0.95 });
+}
+
 export const ACT_THEMES = {
   rift, underway, lake, kingsway, marsh, kiln, capital, sky, maw, ashfall, foundry, belltower, siege, village_night,
   lanternvoid, highlands, abbey_wraith, crown_burning,
   fen, highpass,   // R7: the two new Act I streets (Fenmere Crossing, The High Pass)
+  glowroot, gallows, tidecaves, bonefields, petrified, frostwood,   // R8: two Act II streets + four side paths
 };

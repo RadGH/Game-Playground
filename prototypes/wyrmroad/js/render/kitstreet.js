@@ -31,6 +31,20 @@ let WIND = null;
 /** The ONE wind every street's trees, grass and reeds lean in (Tree Kit). */
 export function streetWind(tk) { return (WIND ||= tk.createWind({ strength: 0.3, gust: 0.4 })); }
 
+// R8: an underground street's fungus and crystals glow in the dark — the Dungeon Kit's own glow paint (dungeonkit/js/
+// glowpaint.js: its cavern palettes, glowing gills and crystal cores, a slow pulse), swapped onto the street's copy of
+// the Biome Kit meshes (the kit's geometry and materials stay as they are for everyone else). Two materials, one shader.
+let GLOW = null;
+const CAVE_BAKE = [0.1, 0.16, 0.15];   // the cave's faint fill light, baked into every piece (a dungeon bakes its torches)
+async function glowStreet(group, parts, updates) {
+  GLOW ||= Promise.all([import('../../../../dungeonkit/js/glowpaint.js'), import('../../../../dungeonkit/js/art.js').then(m => m.loadDungeonArt())]);
+  const [gp, art] = await GLOW;
+  const mats = gp.glowMaterials(art, { value: 1 });
+  parts.push({ dispose() { mats.fungus.dispose(); mats.crystal.dispose(); } });
+  updates.push((dt, t) => gp.tickGlow(t));
+  return gp.paintGlow(group, { materials: mats, bakeAt: () => CAVE_BAKE }).count;
+}
+
 /** The queue a theme fills (themes.js ctxFor). */
 export function kitQueue() { return { trees: [], props: [], houses: [], hkProps: [], fences: [], water: [], bridges: [] }; }
 /** The spec of a theme (street-kits.js), {} when it has none. */
@@ -101,7 +115,10 @@ export async function buildKitStreet(C, themeId) {
     trees = trees.filter(t => t.keep || keep.has(t.id + '|' + (t.state || '')));
   }
   if (trees.length) { const f = await tk.makeForest(trees, { quality: q, wind, shadows: !C.low, vary: 0.35, looks: C.low ? 1 : 2 }); frozen.add(f.group); parts.push(f); stats.trees = trees.length; }
-  if (props.length) { const p = bk.buildProps(props, { quality: q, wind }); frozen.add(p.group); parts.push(p); stats.props = props.length; }
+  if (props.length) {
+    const p = bk.buildProps(props, { quality: q, wind }); frozen.add(p.group); parts.push(p); stats.props = props.length;
+    if (S.glowCave) try { stats.glowing = await glowStreet(p.group, parts, updates); } catch (e) { console.warn('[wyrmroad] glow paint', e?.message || e); }
+  }
 
   // 3 · water (Water Kit): the theme says where (themes.js waterBody / waterSheet)
   if (Q.water.length) {

@@ -6,6 +6,7 @@ import { hp as n } from '../../../../shared/format.js';
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES, itemName, rarityName, rarityColor, timeText, placeShort, chapterPlace, endingOf } from './text.js';
 import { sendReport, context } from './report.js';
+import { pickSideReward } from './sidereward.js';
 
 const GOOD = ['Great fights', 'The story', 'Good loot', 'Right difficulty', 'Looked lovely', 'The boss'];
 const BAD = ['Too hard', 'Too easy', 'Too long', 'Confusing', 'Controls felt off', 'Unfair boss', 'Not enough loot'];
@@ -39,6 +40,7 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
       <p class="wr-ending-hint">${icon('swap')}<span>Walk another road: play ${esc(forks())} again from the map and choose differently.</span></p>
     </section>${movedHtml}`;
   }
+  const itemsHtml = r => (r.items.length ? r.items.map(it => `<span class="wr-res-item" style="--rar:${rarityColor(data.items, it)}">${esc(itemName(data.items, it))} <small>${esc(rarityName(data.items, it))}</small></span>`).join('') : '<span class="wr-dim">No gear found this time</span>');
   app.ui.innerHTML = `<section class="wr-screen wr-results">
     <header class="wr-results-head">
       <p class="wr-kicker">${esc(placeShort(data, ch.id))} cleared</p>
@@ -58,7 +60,7 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
           <li><b>+${n(r.xp)}</b><span>experience</span></li><li><b>+${n(r.gold)}</b><span>gold</span></li>
         </ul>
         ${r.to > r.from ? `<p class="wr-res-lv">${icon('arrowUp')}<span>Level ${n(r.from)} → <b>${n(r.to)}</b></span></p>` : `<p class="wr-res-lv wr-dim">Level ${n(r.to || r.from)}</p>`}
-        ${r.bot ? '' : `<div class="wr-res-items">${r.items.length ? r.items.map(it => `<span class="wr-res-item" style="--rar:${rarityColor(data.items, it)}">${esc(itemName(data.items, it))} <small>${esc(rarityName(data.items, it))}</small></span>`).join('') : '<span class="wr-dim">No gear found this time</span>'}</div>`}
+        ${r.bot ? '' : `<div class="wr-res-items">${itemsHtml(r)}</div>`}
       </div>
     </article>`).join('')}</div>
     ${endingCard()}
@@ -110,6 +112,16 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
       else toMap();
     }
   });
+  // R8: a side path ends in a reward picked from three (each of the party's own heroes in turn); it joins the hero's card
+  if (ch.side) (async () => {
+    for (const [i, r] of result.rows.entries()) {
+      const h = r.bot ? null : app.hero(r.heroId); if (!h) continue;
+      const it = await pickSideReward(app, h, ch.id, { first: !r.best });
+      if (!it || !root.isConnected) continue;
+      r.items.push(it);
+      const box = root.querySelectorAll('.wr-res-card')[i]?.querySelector('.wr-res-items'); if (box) box.innerHTML = itemsHtml(r);
+    }
+  })().catch(e => console.error('[wyrmroad] side reward', e));
   app.view.scenic(true);
   app.audio.play('quest.complete');
   setTimeout(() => root.querySelector('[data-act="next"]')?.focus({ preventScroll: true }), 60);

@@ -48,7 +48,7 @@ test('every enemy and boss the new chapters name exists, every boss has its line
   for (const [id, B] of Object.entries(E.bosses)) for (const l of Object.values(B.lines || {})) assert.ok(data.story.lines[l], `${id}: ${l}`);
   // the summoned and hazard looks are named, and every route reaches a real chapter
   for (const r of [{ act1: 'free', act2: 'bond' }, { act1: 'free', act2: 'seal' }, { act1: 'hold', act2: 'crown' }, { act1: 'hold', act2: 'break' }]) for (const id of routeFor(data, r)) assert.ok(byCh(id), id);
-  assert.equal(data.chapters.chapters.length, 26);   // R7: Fenmere Crossing and The High Pass joined Act I
+  assert.equal(data.chapters.chapters.length, 32);   // R7: Fenmere Crossing and The High Pass joined Act I; R8: Glowroot Hollow, Gallows Moor + four side paths
 });
 
 // ------------------------------------------------------------------------------------------------ new enemy mechanics

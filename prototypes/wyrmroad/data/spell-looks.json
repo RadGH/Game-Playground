@@ -38,6 +38,9 @@
     "arrows": { "visual": "arrow_rain" },
     "wispburst": { "visual": "frost_nova", "school": "fel" },
     "shriek": { "visual": "frost_nova", "school": "shadow" },
-    "toll": { "visual": "ground_slam", "school": "arcane" }
+    "toll": { "visual": "ground_slam", "school": "arcane" },
+    "spores": { "visual": "poison_cloud", "school": "nature" },
+    "bones": { "visual": "ice_spikes", "school": "physical" },
+    "frost": { "visual": "frost_nova", "school": "ice" }
   }
 }

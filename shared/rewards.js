@@ -148,8 +148,11 @@ export function showRewards(spec = {}, opts = {}) {
       if (it.tipItem) n.dataset.tipItem = it.tipItem;
       if (it.tipClass) n.dataset.tipClass = it.tipClass;
     }
-    if (TAG[rc]) n.append(el('span', { class: 'tag', text: TAG[rc] }));
-    n.append(el('div', { class: 'gem', style: `background-image:url("${base}/${it.icon ? it.icon : GEM[rc] || 'rarity_common'}.svg")` }));
+    // opt-in (2026-12-17, Wyrmroad's side-path pick): `tag` = the game's own rarity word on the ribbon ("Storied"),
+    // `picture` = a full URL of the item's own picture in place of the gem. Callers that pass neither get the old card.
+    const tag = it.tag ?? TAG[rc];
+    if (tag) n.append(el('span', { class: 'tag', text: tag }));
+    n.append(el('div', { class: 'gem' + (it.picture ? ' rw-picture' : ''), style: `background-image:url("${it.picture ? it.picture : `${base}/${it.icon ? it.icon : GEM[rc] || 'rarity_common'}.svg`}")` }));
     n.append(el('div', { class: 'name', text: it.name || 'Item' }));
     if (it.slot) n.append(el('div', { class: 'slot', text: it.slot }));
     if (it.lines?.length) n.append(el('div', { class: 'lines' }, ...it.lines.slice(0, 3).map(l => el('div', { text: l, title: l }))));

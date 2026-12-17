@@ -227,6 +227,15 @@ kbd:empty { display: none; }
 .wr-map-node.st-done .wr-map-disc { fill: #3a3424; stroke: #f0c060; }
 .wr-map-node.st-locked .wr-map-disc { fill: #22252c; stroke: #6a6a6a; }
 .wr-map-node.st-locked .wr-map-glyph { stroke: #9a9a9a; }
+/* R8: side paths — a fingerpost off the road, in their own sea-green ink */
+.wr-map-node.wr-map-side .wr-map-disc { fill: #1e3430; stroke: #8fd8c8; stroke-dasharray: 5 3; }
+.wr-map-node.wr-map-side .wr-map-glyph { stroke: #c8f4ea; }
+.wr-map-node.wr-map-side.st-done .wr-map-disc { fill: #24403a; stroke: #b8f0e0; stroke-dasharray: none; }
+.wr-map-node.wr-map-side.st-locked .wr-map-disc { fill: #22282a; stroke: #5a7a72; }
+.wr-map-hit-side { width: 54px; height: 54px; }
+.wr-map-hit-side span { font-size: 13px; background: rgba(14, 34, 30, .78); }
+.wr-map-hit-side span small { display: block; font: 600 12px var(--body, sans-serif); letter-spacing: .06em; text-transform: uppercase; color: #8fd8c8; text-align: center; }
+.wr-side-li { color: #b8f0e0; }
 .wr-map-node.st-walked .wr-map-disc { fill: #262a33; stroke: var(--ink); stroke-dasharray: 5 4; opacity: .85; }
 .wr-map-node.st-walked .wr-map-glyph { stroke: #c8c0ac; }
 .wr-map-node.st-unknown .wr-map-disc { fill: #1c1f26; stroke: #7a7a7a; stroke-dasharray: 3 4; }

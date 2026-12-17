@@ -34,15 +34,21 @@ test('the room lists the host\'s own road, and only that', () => {
   const env = setup();
   const a = env.client('Ann');
   a.send({ t: 'create' });
-  a.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { story: { reached: 9, choices: { act1: 'hold' } } }) });
+  a.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { story: { reached: 10, choices: { act1: 'hold' } } }) });
   const r = a.room;
-  assert.deepEqual(r.road.slice(8), ['kingsway', 'rookhaven', 'kiln'], 'the hold road follows Act I');
+  assert.deepEqual(r.road.slice(8), ['kingsway', 'gallows', 'rookhaven', 'kiln'], 'the hold road follows Act I');   // R8: Gallows Moor
   assert.ok(!r.road.includes('brokenreach'), 'the other road is not named');
-  assert.deepEqual(r.pickable, r.road.slice(0, 10));
+  assert.deepEqual(r.pickable, r.road.slice(0, 11));
   a.send({ t: 'pick', chapter: 'brokenreach' });
   assert.ok(a.errs.some(e => e.code === 'pick'), 'a chapter off the host\'s road is refused');
   a.send({ t: 'pick', chapter: 'rookhaven' });
   assert.equal(a.room.pick, 'rookhaven');
+  // R8 (protocol 7): the host's open side paths are listed and can be picked; one off another road cannot
+  assert.deepEqual(a.room.sides, ['tidecaves', 'bonefields']);
+  a.send({ t: 'pick', chapter: 'petrified' });
+  assert.equal(a.room.pick, 'rookhaven', 'a side path off the free road is refused on the hold road');
+  a.send({ t: 'pick', chapter: 'tidecaves' });
+  assert.equal(a.room.pick, 'tidecaves');
 });
 
 test('a pre-boss scene holds the fight until the host reads it; a guest cannot let the boss in', async () => {
@@ -91,4 +97,21 @@ test('the host\'s choice at a fork: the result carries it and the road\'s next c
   assert.equal(res.next, 'kingsway', 'the next chapter is on the chosen road');
   assert.deepEqual(b.results.at(-1).result.choice, res.choice, 'the guest is told the same road');
   assert.ok(a.room.road.includes('kingsway') && a.room.pickable.includes('kingsway'), 'the room\'s list follows the host\'s new road');
+});
+
+test('R8: a side path in a room — the host picks it, it plays, its result names no next chapter, the road stays', async () => {
+  const env = setup();
+  const host = { story: { reached: 5, choices: {} } };                   // past Saltmere: the Tide Caves are open
+  const { a, b, R } = await room(env, { host, chapter: 'tidecaves', section: 0 });
+  assert.equal(R.phase, 'play'); assert.equal(R.G.ch.id, 'tidecaves');
+  R.G.over = true; R.G.outcome = 'won';
+  env.run(0.1);
+  for (const c of [a, b]) c.send({ t: 'ready', on: true });              // skip the closing scene
+  env.run(61);
+  const res = a.results.at(-1)?.result;
+  assert.ok(res && res.outcome === 'won' && res.chapter === 'tidecaves');
+  assert.equal(res.next, null, 'a side path leads nowhere on the road');
+  assert.equal(res.choice, null);
+  assert.ok(a.room.sides.includes('tidecaves'), 'still open to play again');
+  assert.equal(a.room.pickable.length, 6, 'the host\'s place on the road did not move');
 });

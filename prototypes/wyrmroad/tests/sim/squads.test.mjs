@@ -30,7 +30,7 @@ test('ranks: fodder, soldiers, elites; every kind has a pattern whose steps it k
   const E = data.enemies;
   const rank = r => Object.entries(E.foes).filter(([, d]) => d.rank === r).map(([k]) => k);
   assert.deepEqual(rank('elite').sort(), ['boglurker', 'bruiser', 'drake', 'drowned', 'golem', 'knight']);
-  assert.deepEqual(rank('fodder').sort(), ['acolyte', 'bogfolk', 'footpad', 'levy', 'novice', 'ordershade', 'shade', 'whelp']);   // R7: Fenmere's bog folk
+  assert.deepEqual(rank('fodder').sort(), ['acolyte', 'bogfolk', 'bonewalker', 'footpad', 'frostgoblin', 'levy', 'novice', 'ordershade', 'shade', 'whelp']);   // R7: Fenmere's bog folk; R8: bone walkers, frost goblins
   for (const [k, d] of Object.entries(E.foes)) {
     assert.ok(['fodder', 'soldier', 'elite'].includes(d.rank), `${k}: rank`);
     const pat = patternOf(d, 0);

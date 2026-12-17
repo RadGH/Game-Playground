@@ -105,6 +105,12 @@ function roadTex(kind, seed = 3) {
         g.fillStyle = `hsl(${128 + r() * 20}, ${30 + r() * 30}%, ${l}%)`; g.fillRect(i * 32 + 2, row * 32 + 2, 28, 28);
         if (r() < 0.25) { g.fillStyle = `rgba(160,255,170,${0.15 + r() * 0.25})`; g.fillRect(i * 32 + 4, row * 32 + 4, 10 + r() * 14, 2); }
       }
+    } else if (kind === 'sand') {   // R8: the Tide Caves' wet sand at low tide — ripples, shell bits, damp patches
+      fill('#a8957a');
+      for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? `rgba(90,74,54,${0.1 + r() * 0.12})` : `rgba(230,214,180,${0.08 + r() * 0.12})`; g.beginPath(); g.ellipse(r() * W, r() * H, 8 + r() * 24, 3 + r() * 8, r() * 3, 0, Math.PI * 2); g.fill(); }
+      g.lineWidth = 2;
+      for (let y = 8; y < H; y += 14 + r() * 6) { g.strokeStyle = `rgba(110,92,68,${0.25 + r() * 0.2})`; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 16) g.lineTo(x, y + Math.sin(x * 0.07 + y) * 3); g.stroke(); }
+      for (let i = 0; i < 50; i++) { g.fillStyle = r() < 0.5 ? '#efe6d6' : '#d8c8b0'; g.beginPath(); g.ellipse(r() * W, r() * H, 1.5 + r() * 2.5, 1 + r() * 1.5, r() * 3, 0, Math.PI * 2); g.fill(); }
     } else if (kind === 'roots') {
       fill('#3a1e22');
       for (let i = 0; i < 60; i++) { g.strokeStyle = `hsl(${350 + r() * 20}, ${30 + r() * 20}%, ${14 + r() * 14}%)`; g.lineWidth = 3 + r() * 9; g.beginPath(); let x = r() * W, y = r() * H; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (r() - 0.5) * 80; y += (r() - 0.5) * 80; g.lineTo(x, y); } g.stroke(); }

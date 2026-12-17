@@ -13,7 +13,7 @@ import { createPacker, packEvents } from '../js/net/snap.js';
 import { normalizePreset } from '../../../avatar-3d/tabard/js/preset.js';
 import { createBrawl, step as stepBrawl, addHero, releaseHold, chooseSpot } from '../js/sim/brawl.js';
 import { choiceOf, optionOf } from '../js/sim/choices.js';
-import { routeFor, choiceAt } from '../js/sim/route.js';
+import { routeFor, choiceAt, sidesOpenAt, isSide } from '../js/sim/route.js';
 
 export const TIMES = { EMPTY_MS: 60000, LOAD_MS: 30000, BOSS_SCENE_LINE_MS: 6000, BOSS_SCENE_MIN_MS: 8000, BOSS_SCENE_MAX_MS: 60000 };
 /** How long a pre-boss scene may hold the room before the boss walks in anyway (the host may be gone or idle). */
@@ -43,6 +43,9 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   // the host's own road (Acts II/III follow the host's choices): what the room can pick, and what comes next
   const road = () => routeFor(data, hostSeat()?.hero?.choices || {});
   const roadIndex = id => road().indexOf(id);
+  // R8: the side paths open for the host (off the road; the room can play them too)
+  const sides = () => { const h = hostSeat()?.hero; return h ? sidesOpenAt(data, h.choices || {}, h.reached || 0) : []; };
+  const pickOk = id => { const i = roadIndex(id); return (i >= 0 && i <= reachOf(hostSeat())) || sides().includes(id); };
 
   function seatView(s) {
     const h = s.hero;
@@ -51,7 +54,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   }
   function roomMsg(seat) {
     return { t: 'room', code, phase, you: seat.pid, host: hostSeat()?.pid || null, public: opts.public, pick,
-      pickable: road().slice(0, reachOf(hostSeat()) + 1), road: road(), left: until ? Math.max(0, Math.round((until - now()) / 1000)) : null,
+      pickable: road().slice(0, reachOf(hostSeat()) + 1), road: road(), sides: sides(), left: until ? Math.max(0, Math.round((until - now()) / 1000)) : null,
       scene, result, lost: lostAt, seats: seats.map(seatView) };
   }
   const announce = () => { for (const s of seats) send(s, roomMsg(s)); };
@@ -106,7 +109,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   }
   function keepPickValid() {
     const max = reachOf(hostSeat()), R = road();
-    if (pick == null || roadIndex(pick) < 0 || roadIndex(pick) > max) pick = R[Math.min(max, R.length - 1)];
+    if (pick == null || !pickOk(pick)) pick = R[Math.min(max, R.length - 1)];
   }
 
   // ---- messages ----------------------------------------------------------------------------------------------
@@ -133,8 +136,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
       case 'opt': if (isHost && msg.key === 'public') { opts.public = msg.value; announce(); } return;
       case 'pick': {
         if (!isHost || phase !== 'lobby') return;
-        const i = roadIndex(msg.chapter);
-        if (i < 0 || i > reachOf(seat)) return send(seat, { t: 'err', code: 'pick', msg: 'That chapter is not open for you yet.' });
+        if (!pickOk(msg.chapter)) return send(seat, { t: 'err', code: 'pick', msg: 'That chapter is not open for you yet.' });
         pick = msg.chapter; for (const s of seats) s.ready = false;
         firstSection = testHooks && Number.isInteger(msg.section) ? Math.max(0, msg.section) : 0;   // tests only: start at a later fight
         return announce();
@@ -282,7 +284,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
     if (hs && outcome === 'won') { hs.choices = hostRoad; const at = R.indexOf(g.ch.id); if (at >= 0) hs.reached = Math.max(hs.reached || 0, Math.min(R.length - 1, at + 1)); }
     result = { outcome, chapter: g.ch.id, name: g.ch.name, time: Math.round(g.stats.time), kills: g.stats.kills, ending: outcome === 'won' ? ending : null,
       choice: fork && ending ? { key: fork.key, pick: ending } : null, finale: outcome === 'won' ? (g.ch.ending || null) : null,
-      next: outcome === 'won' ? (R[R.indexOf(g.ch.id) + 1] ?? null) : null,
+      next: outcome === 'won' && !isSide(g.ch) ? (R[R.indexOf(g.ch.id) + 1] ?? null) : null,
       players: g.heroes.filter(h => !h.left).map(h => ({ pid: h.pid, name: h.name, cls: h.cls, level: h.level, xp: h.xp, xpGained: h.xpGained, gold: h.gold, kills: h.kills, lives: h.lives })) };
     phase = 'results'; until = now() + RESULTS_MS; scene = null;
     log('room.result', { code, outcome, chapter: g.ch.id, time: result.time });
@@ -375,7 +377,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   function listing() {
     if (!opts.public) return null;
     const ch = pick && CH[chIndex(pick)];
-    return { code, host: hostSeat()?.name || '', players: seats.length, seats: MAX_SEATS, phase, chapter: ch ? ch.name : null, chapterNo: ch ? roadIndex(pick) + 1 : null };
+    return { code, host: hostSeat()?.name || '', players: seats.length, seats: MAX_SEATS, phase, chapter: ch ? ch.name : null, chapterNo: ch && !isSide(ch) ? roadIndex(pick) + 1 : null };
   }
   return {
     join, remove, disconnect, message, choose, step, listing, kick,

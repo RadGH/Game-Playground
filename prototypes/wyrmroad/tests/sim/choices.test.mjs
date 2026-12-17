@@ -185,7 +185,7 @@ test('the two new Act I chapters: on the road in order, their scenes, a boss, le
   // a whole old Act I + the hold road: still at Kingsway
   P = progressOf(data, { done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow'], choices: { act1: 'hold' } });
   assert.equal(P.route[P.reached], 'kingsway');
-  assert.equal(routeFor(data, { act1: 'hold' }).length, 11);
+  assert.equal(routeFor(data, { act1: 'hold' }).length, 12);   // R8: four chapters on each Act II road
 });
 
 test('bots win both new chapters alone (every class) and with 2 and 4', () => {

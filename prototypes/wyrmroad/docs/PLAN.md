@@ -1,6 +1,7 @@
 # Wyrmroad — plan
 
-Side-scrolling 3D beat 'em up with Chibi 2.6 heroes, melee + magic (Thousandvale-style classes), an evolving story with
+Side-scrolling 3D beat 'em up with Tabard heroes (Chibi 2.6 until Round 3 — owner 2026-12-16: "get rid of old chibi
+system and optimize our use of tabard instead"), melee + magic (Thousandvale-style classes), an evolving story with
 twists, new weapons and armour along the way, and co-op for 1–4 players on one screen or online.
 
 Owner's ask (2026-11-20): "Build a side scroller beat em up with multiplayer local or online using chibi 2.6 models
@@ -20,17 +21,44 @@ Owner: "you design everything" — so every choice below is Claude's and is list
 | Feel | Heavy-ish arcade: punchy 3-hit combos whose last hit knocks the enemy back, lane-align so a swing never misses by a hair. Round 3 (owner 2026-12-16: "too long spent waiting for enemies to get up"): four buttons, far fewer knock-downs — one floor per blow, short time on the floor, no floor chains. |
 | Genre lead | Beat 'em up leads crowds, combos and stop-and-go; the RPG half leads levels and gear; the brawling stays simple. |
 
+### Round 3 rulings (owner 2026-12-16 — the whole request is quoted in `agent/wyrmroad-r3-checklist.md`)
+
+| Ruling | What it means in the game |
+|---|---|
+| Four buttons | **Light, Heavy, Spell / Action, Defend** (+ the menu). Jump, dash, grab, Breaker and the second spell are gone. Spell / Action is the class spell, or the thing in reach (pick up, talk, use). Defend = block with a shield off hand, else a dodge roll. |
+| One spell per class | Ground Slam, Shadow Step, Fireball, Holy Light; no mana — the spell charges by itself and faster as hits land; it grows at levels 4 / 8 / 13 / 17. Trinkets (charms) replace it (8) or change it (6). |
+| Four gear slots | Armour (one whole set), weapon, off hand (decides block or dodge), trinket (the spell). Old saves fold their seven slots into four. |
+| Far fewer knock-downs | One floor per blow, a short time on the floor, no floor chains (`tools/kd.mjs` budget: ≤ 12 % of an enemy's life unhittable, ≤ 8 knock-downs a minute). |
+| Fights of ~12 | Squads with a named officer marching in as formations; every kind runs a fixed pattern; one wind-up per hero per beat; volleys together. Game-standards §13.4 ("never packs of five") does not apply to beat 'em ups (D9). |
+| Choices with a price | Twelve choices, each option a gain AND a cost in numbers (`data/choices.json`); spare-or-finish bosses change later scenes. |
+| Tabard only | No Chibi anywhere; heroes and story people are Tabard, enemies fal / Model Library bodies, giants built from the kits. |
+| **No dragons, no wings on the wyrm** (owner: "Dragons would not go well") | **Ossmara is a wingless stone serpent** — the land itself, a spine of mossy boulders and rock shards that rises from the earth behind the street; her "sky fire" is fire bursting up through cracks in the road. The Brood Mother is the **Imp Queen** with ash imps; the fal drake became the Ashback Boar and the wyrmling the Spine Stoneling. No dragon body, no wing on the wyrm and no dragon word in player text (hd-models test refuses the drake). |
+
+**Lead calls on the owner decisions (2026-12-16; the owner can overrule):**
+
+| | Decision |
+|---|---|
+| D1 Revive | Automatic: stand beside a downed partner (a button would steal the spell at the worst moment). |
+| D2 Mana | Gone; the one spell charges from time and from landing hits. |
+| D3 Model Library troops | Yes — the free Meshy troops are fodder (bandits, cultists, zombies, skeletons, lizardfolk bog folk), holding painted fal / Tabard props. |
+| D4 Ossmara + Brood Mother | Owner: "Dragons would not go well" → the stone serpent and the Imp Queen above (no paid models). |
+| D5 Street look | The toon shading is dropped; streets are the kits' painted look (House, Tree, Biome, Water, Fauna Kits). |
+| D6 Controller | A Light, X Heavy, Y Spell / Action (RB too), B Defend (LB, LT, RT too), Start the menu. |
+| D7 New screens | Yes: "Just watch" seats online, My games (stats), an insights log. |
+| D8 How much new story | Two Act I chapters (Fenmere Crossing, The High Pass), one more on each Act II road (Glowroot Hollow, Gallows Moor), four side paths (Tide Caves, Bone Fields, Petrified Wood, Frostwood). |
+| D9 Game-standards §13.4 | Overridden for this beat 'em up (12-enemy fights); the standards say "beat 'em ups excepted". |
+
 **Look (art direction, guessed):**
 - **Mood:** a storybook kingdom gone rough — warm lantern light against cold blue dusk.
 - **Camera and scale:** perspective camera from the side, slightly high (≈12°), heroes ~1/5 of screen height on desktop.
-- **Shapes:** round, chunky Chibi heroes; angular, spiky enemies of the Lantern Order; soft rounded scenery.
+- **Shapes:** painted low-poly Tabard heroes; angular, spiky enemies of the Lantern Order; the kits' painted streets.
 - **Values:** heroes and enemies brightest; backdrop layers fade toward the sky colour with distance.
 - **Palette:** heroes warm (gold, red, teal accents), threats in sickly lantern-green and black iron, ground earthy
   brown/grey, accent amber. Shadows cool blue, lights warm.
 - **Detail:** on characters, weapons and breakable crates; kept out of the far backdrop.
-- **Rules:** one flat-shaded toon material family, soft outline on characters only.
+- **Rules:** painted materials everywhere (Round 3, D5: the toon street look was dropped), soft outline on characters only (High / Medium).
 - **Signature:** the Wyrm's spine — a stone ridge that runs along the horizon in every chapter and gets closer (and
-  starts to move) as the story goes on.
+  starts to move) as the story goes on: Ossmara, a wingless serpent of stone, moss and roots.
 
 ## Story — Act I (8 chapters since R7, 3 twists). Acts II and III: docs/STORY.md
 
@@ -77,7 +105,7 @@ top, never over the fight). Each scene is 3–8 lines, skippable, readable by co
 - **Heavy** — slow and strong: breaks a raised shield (the guard is broken, a long stagger), knocks one enemy down.
   With a road weapon in hand it throws it.
 - **Spell / Action** — what is in reach first (talk / use a spot — the choices of R7; a road weapon at your feet:
-  pick it up), else the class's one spell. The spell charges (no mana); every Light or Heavy that lands takes 0.2 s off.
+  pick it up), else the class's one spell. The spell charges (no mana); every Light or Heavy that lands takes 0.15 s off (R4: a crowd gives many more hits).
 - **Defend** — from the off hand: a shield **blocks** (hold; a block in its first 0.15 s staggers the attacker); anything
   else **dodge-rolls** (tap; 3.2 m toward the stick, safe 0.28 s; a roll that starts just before a blow lands readies a
   **counter** — the next Light; Light at the end of a roll is the **roll attack**).
@@ -87,8 +115,8 @@ Revive is automatic: stand beside a fallen partner. Jump, dash, grab / throw, Br
 |---|---|---|---|
 | **Vanguard** — heavy armour, big swings | greatsword / great-axe / maul (two-handed) | dodge | Ground Slam (6 s): wider · aftershock ring · cracks that slow · +30 % |
 | **Duelist** — fast, light armour | twin blades (one-handed ×2) | dodge | Shadow Step (4 s): a second cut · longer · cuts burst · +30 % |
-| **Arcanist** — robes, staff | staff (two-handed) | dodge (blink from 3) | Fireball (5 s; flies and explodes): bigger blast · burning ground · splits in three · +30 % |
-| **Warden** — mail, mace + shield | mace/sword (one-handed) + shield (off hand) | block | Holy Light (9 s; heals partners): more healing · push ring · a shield of light · +30 % |
+| **Arcanist** — robes, staff | staff (two-handed) | dodge (blink from 3) | Fireball (6 s since R3; flies and explodes): bigger blast · burning ground · splits in three · +30 % |
+| **Warden** — mail, mace + shield | mace/sword (one-handed) + shield (off hand) | block | Holy Light (8 s since R9; heals partners and burns foes within 3 m): more healing · push ring · a shield of light · +30 % |
 
 The other eight spells (Iron Gale, Iron Skin, Blade Fan, Hundred Cuts, Frost Ring, Meteor, Smite, Sanctuary) stay in
 `classes.json spells` for the trinkets of the gear round (R3). Levels 1–20. Each level: +health, +power.
@@ -143,7 +171,7 @@ Game-standards §13.4 ("never packs of five") is overridden here — beat 'em up
 Rook thug (fists), Rook knifer (fast, low health), Rook bruiser (big, grabs you), wolf (low, lunges), Briar elemental
 (caster, floats), Order guard (shield: hit from behind or break with Heavy), Order crossbow (keeps distance), lantern
 priest (heals others — kill first), zealot (charges, explodes into fire on death), lantern hound, stone-skin golem
-(armoured: knockdown-immune until broken), Spine wyrmling. Bosses per chapter (above).
+(armoured: knockdown-immune until broken), Spine stoneling (R2: no dragon bodies — owner D4). Bosses per chapter (above).
 
 ## Rounds
 
@@ -156,5 +184,12 @@ priest (heals others — kill first), zealot (charges, explodes into fire on dea
   mid-combo; real two-handed holds; mouse + keys default; co-op bag tabs + Give; 23 live reports fixed.
   Owner rulings this round: "add act 2 and 3 … entirely different paths, different bosses, different cinematics";
   masculine = flat, feminine = round, no chest option; keep the temporary ground weapons as they are (#102).
+- **Round 3 (2026-12-16/17, owner request quoted in `agent/wyrmroad-r3-checklist.md`):** R1 four buttons, one spell,
+  far fewer knock-downs · R2 Tabard only (Chibi removed), the stone serpent and the Imp Queen · R3 four gear slots and
+  spell charms (save v3) · R4 squads with officers, fixed patterns, the beat and volleys · R5 painted spells, icons,
+  bosses, props, music · R6 + R6b streets on the kits (House, Tree, Biome, Water, Fauna, Vehicle, Dungeon Kits) · R7
+  choices with a price + Fenmere Crossing and The High Pass (save v4) · R8 Glowroot Hollow, Gallows Moor and four side
+  paths · R9 every screen and setting (Effects / Music, High / Medium / Low, rebindable Controls, My games, Just watch,
+  insights; protocol 8) · R10 the whole-game check, the phone frame, docs and the audit.
 - **Later (genre sheet "grow it"):** enemy groups whose roles work together beyond lantern priests; bonus stages
   (a cart ride along the Spine); a New Game+ with harder gear; more heroes.

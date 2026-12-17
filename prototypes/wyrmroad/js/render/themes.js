@@ -674,15 +674,15 @@ function transomGeo(inner = false) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
-function boat(C, x, z, r, kind = 'row', ry = 0) {
+function boat(C, x, z, r, kind = 'row', ry = 0, y = -1.02) {
   // R9.13: a rowboat is the Vehicle Kit's painted wooden rowboat (its oars shipped), riding on the harbour's water line
   // (y −0.7, as the House Kit's moored ships); the sailing boats keep the clinker hull below (the kit has no sail boat)
   if (kind === 'row' && C.vk) {
     const PA = ['white', 'sky', 'green', 'red', 'sage', 'navy'], TR = ['red', 'navy', 'green', 'mustard', 'cream'];
     const m = C.vk.buildModel('rowboat', { paint: PA[Math.floor(r * PA.length) % PA.length], trim: TR[Math.floor(r * 37) % TR.length] });
     m.traverse(o => { if (o.isMesh) { o.castShadow = !C.low; o.receiveShadow = true; } });
-    const g = new THREE.Group(); g.add(m); m.scale.setScalar(1.15); g.rotation.y = ry; g.position.set(x, -1.02, z); C.group.add(g);
-    const ph = r * 10; C.updates.push((dt, t) => { g.position.y = -1.02 + Math.sin(t * 1.1 + ph) * 0.05; g.rotation.z = Math.sin(t * 0.9 + ph) * 0.035; g.rotation.x = Math.sin(t * 0.7 + ph) * 0.025; });
+    const g = new THREE.Group(); g.add(m); m.scale.setScalar(1.15); g.rotation.y = ry; g.position.set(x, y, z); C.group.add(g);
+    const ph = r * 10; C.updates.push((dt, t) => { g.position.y = y + Math.sin(t * 1.1 + ph) * 0.05; g.rotation.z = Math.sin(t * 0.9 + ph) * 0.035; g.rotation.x = Math.sin(t * 0.7 + ph) * 0.025; });
     return;
   }
   const b = new Batch(64);
@@ -916,7 +916,7 @@ export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'hig
   C.pieces = pieces;           // R6b: the painted plates / bells / Dungeon Kit pieces (kitstreet.js loadStreetPieces)
   // R9.13: painted Biome Kit rocks a theme can move every frame (the Wyrm's Back's rock face): instanced sets, giants.js rockSet
   const bkb = await import('../../../../biomekit/js/build.js').catch(() => null);
-  C.vk = id === 'docks' ? await import('../../../../vehiclekit/js/kit.js').catch(e => { console.warn('[wyrmroad] vehicle kit', e?.message); return null; }) : null;   // R9.13: Saltmere's rowboats
+  C.vk = id === 'docks' || id === 'marsh' ? await import('../../../../vehiclekit/js/kit.js').catch(e => { console.warn('[wyrmroad] vehicle kit', e?.message); return null; }) : null;   // R9.13: Saltmere's rowboats
   C.rocks = bkb ? (kind, n, o = {}) => { const s = rockSet(bkb, kind, n, { quality: C.low ? 'medium' : 'high', centre: true, ...o }); C.disposables.push(s.geo, s.mat); return s; } : null;
   (THEMES[id] || village)(C);
   await breathe();

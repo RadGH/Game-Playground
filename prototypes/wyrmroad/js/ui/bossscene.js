@@ -1,7 +1,7 @@
 // The short story scene before an Act II/III boss (chapter `bossScene`, data/story-acts.json), played ON the street
 // while the fight holds (the sim's `bossScene` event; js/sim/brawl.js releaseHold). The street stays in view behind a
 // speech box at the bottom of the stage: portrait (from the 3D model), name, the line revealed quickly, "3 / 5", a
-// place line on the first line. Advance: Attack / Jump (A / Space / Enter / a click or tap on the box); the first
+// place line on the first line. Advance: Light / Spell (A / Y, E or J / L, a click or tap on the box); the first
 // press finishes the line. Skip: Esc / Start / the Skip button.
 // Online the host reads it for everyone: guests see the same scene with "The host is reading" and no Skip; the room
 // goes on when the host finishes (or after the scene's time, server/room.js — a room never freezes).
@@ -10,7 +10,7 @@
 //   sc.next(); sc.skip(); sc.close();  sc.open
 import { icon } from './icons.js';
 import { esc } from './text.js';
-import { keyLabel } from '../input/bindings.js';
+import { keyLabel, SCHEMES, schemeFor } from '../input/bindings.js';
 
 const CPS = 70;                      // letters a second as a line appears
 
@@ -22,6 +22,8 @@ export function openBossScene(app, { host, sceneId, lead = null, canSkip = true,
   el.className = 'wr-bscene';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', scene.place || 'Before the fight');
   const k = a => (scheme === 'touch' ? '' : keyLabel(scheme, a));
+  // Light or Spell reads on (with the mouse layout Light is a click on the street, so its key hint is the Spell key)
+  const nextKey = k(SCHEMES[schemeFor(scheme)]?.mouse ? 'spell' : 'attack');
   el.innerHTML = `<div class="wr-bscene-box">
       <div class="wr-portrait wr-portrait-md wr-bscene-face"></div>
       <div class="wr-bscene-main">
@@ -29,7 +31,7 @@ export function openBossScene(app, { host, sceneId, lead = null, canSkip = true,
         <p class="wr-bscene-text" aria-live="polite"></p>
         <div class="wr-bscene-acts">
           ${canSkip ? `<button type="button" class="wr-btn wr-small wr-ghost" data-bs="skip">${icon('next')}<span>Skip</span>${k('pause') ? `<kbd>${esc(k('pause'))}</kbd>` : ''}</button>` : '<span class="wr-bscene-wait">The host is reading</span>'}
-          <button type="button" class="wr-btn wr-small wr-primary" data-bs="next">${icon('play')}<span>Next</span>${k('jump') ? `<kbd>${esc(k('jump'))}</kbd>` : ''}</button>
+          <button type="button" class="wr-btn wr-small wr-primary" data-bs="next">${icon('play')}<span>Next</span>${nextKey ? `<kbd>${esc(nextKey)}</kbd>` : ''}</button>
         </div>
       </div>
     </div>`;

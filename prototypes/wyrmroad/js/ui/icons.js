@@ -10,6 +10,8 @@ const P = {
   heavy: '<path d="M6 18 15 9M12 5.5l6.5 6.5M14.5 3.5l6 6-2.5 2.5-6-6z"/>',
   jump: '<path d="M12 19V6M6.5 11 12 5.5l5.5 5.5M7 20h10"/>',
   dash: '<path d="M4 7l5 5-5 5M11 7l5 5-5 5M18 7v10"/>',
+  // Defend without a shield: a dodge roll (a body tucked into a circle, with its trail)
+  dodge: '<circle cx="14" cy="12" r="5.5"/><path d="M14 8.5a3.5 3.5 0 0 1 0 7M3 9h4M2.5 12h4.5M3 15h4"/>',
   block: '<path d="M12 3.5 5 6v5.5c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6z"/>',
   grab: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v6M14 10.5V7a1.5 1.5 0 0 1 3 0v6.5c0 3.6-2.4 6.5-6 6.5-2.6 0-4.1-1.5-5.6-3.8L4 13.4a1.4 1.4 0 0 1 2.3-1.6L8 13.5"/>',
   spell: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/><circle cx="12" cy="12" r="2"/>',
@@ -57,7 +59,10 @@ const P = {
   ground_slam: '<path d="M4 19h16M12 4v8M8.5 9 12 12.5 15.5 9M5 15.5l2.5-2M19 15.5l-2.5-2M12 15.5V17"/>',
   // Iron Gale (replaced War Shout): a great blade whirling, with its sweep lines
   iron_gale: '<path d="M12 12 18.5 5.5M12 12 5.5 18.5"/><path d="M17 4.5l2.5 2.5M4.5 17l2.5 2.5"/><path d="M4.5 9.5A8 8 0 0 1 9.5 4.5M19.5 14.5a8 8 0 0 1-5 5"/><circle cx="12" cy="12" r="1.6"/>',
-  // class kit moves (dash / block upgrades by level, classes.json kit — shown on the Spells screen's Moves)
+  // Defend upgrades by level (classes.json kit.defend — shown on the creator's Class tab and the level-up banner)
+  shove: '<path d="M4 12h9M10 8l4 4-4 4"/><path d="M15.5 6.5h2.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2.5"/>',
+  riposte: '<path d="M5 19 15 9M9 5l10 10M15 5h4v4"/><path d="M5 15v4h4"/>',
+  blink: '<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3" stroke-dasharray="2 2"/><path d="M10 12h4"/>',
   charge: '<path d="M4 12h9M10 8l4 4-4 4"/><path d="M15.5 6.5h2.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2.5"/>',
   brace: '<path d="M12 3.5 5 6v5.5c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6z"/><path d="M9 12h6M12 9v6"/>',
   parry: '<path d="M5 19 15 9M9 5l10 10M15 5h4v4"/><path d="M5 15v4h4"/>',

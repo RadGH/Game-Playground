@@ -1,10 +1,12 @@
 // Real controls in a real browser (lessons rules 26, 31): the keys a player presses, the taps a phone player makes, and
 // a (mocked) game controller — each must change the game, not just call a function.
-//   W walks the hero UP the screen, S down, D right; with the default keyboard-and-mouse layout (owner #93) a left click
-//   on the street swings, a right click is Heavy (and never opens the browser menu), 1 casts, holding 1 sends the held
-//   flag a channelled spell reads; the keys-only layout picked in Settings swings with J; the pointer hides when keys are
-//   used and comes back when the mouse moves (#94); Esc pauses; on a phone the stick walks and the Attack / Jump buttons
-//   act; a controller pressing A on Local co-op takes a seat beside the keyboard player.
+//   W walks the hero UP the screen, S down, D right; FOUR BUTTONS (round 3): with the default keyboard-and-mouse layout
+//   (owner #93) a left click on the street is Light, a right click is Heavy (and never opens the browser menu), E is
+//   Spell / Action (holding it sends the held flag a spinning spell reads), Space is Defend (a roll for a hero without a
+//   shield), Left Shift is Defend too; the keys-only layout picked in Settings: J K L Space; the pointer hides when keys
+//   are used and comes back when the mouse moves (#94); Esc pauses; a controller: A Light, X Heavy, Y Spell, B Defend;
+//   on a phone the stick walks and the four buttons (a diamond, 64 px or more, under the street) act; a controller
+//   pressing A on Local co-op takes a seat beside the keyboard player.
 //   node prototypes/wyrmroad/tests/controls-browser.mjs [--base http://localhost:8401]
 import { chromium } from 'playwright';
 import { chooseModels } from './models-choice.mjs';
@@ -78,27 +80,33 @@ async function startChapter(page, phone) {
   ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.kind === 'heavy')), 'a right click is Heavy');
   ok(await page.evaluate(() => window.__ctx.length > 0 && window.__ctx.every(Boolean)), 'right click never opens the browser menu in a fight');
   await page.waitForTimeout(900);
-  await page.evaluate(() => { const h = window.app.session.G.heroes[0]; h.mp = h.mpMax; });
-  await page.keyboard.down('Digit1'); await page.waitForTimeout(250);
-  const held = await page.evaluate(() => Object.values(window.app.lastInputs || {})[0]?.spell1Held === true);
-  await page.keyboard.up('Digit1'); await page.waitForTimeout(300);
-  ok(await page.evaluate(() => (window.app.recent || []).some(e => ['spell', 'nomana', 'cooldown'].includes(e.type))), '1 casts the first spell');
-  ok(held, 'holding 1 sends the held flag a channelled spell reads');
-  await page.waitForTimeout(900);
-  await page.waitForTimeout(700); m0 = await moves(page); await page.keyboard.press('Space'); await page.waitForTimeout(400);
-  ok((await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.anim === 'jump'))), 'Space jumps');
-  await page.waitForFunction(() => ['idle', 'walk'].includes(window.app.session.G.heroes[0].state) && window.app.session.G.heroes[0].y < 0.01, null, { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(300);   // land first: a dash starts from the ground
+  await page.evaluate(() => { const h = window.app.session.G.heroes[0]; h.charge = 0; });
+  await page.keyboard.down('KeyE'); await page.waitForTimeout(250);
+  const held = await page.evaluate(() => Object.values(window.app.lastInputs || {})[0]?.spellHeld === true);
+  await page.keyboard.up('KeyE'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'spell')), 'E casts the spell (Spell / Action)');
+  ok(held, 'holding E sends the held flag a spinning spell reads');
+  await page.waitForTimeout(1200);
+  const rolls = () => page.evaluate(() => (window.app.recent || []).filter(e => e.type === 'roll').length);
+  let r0 = await rolls(); await page.keyboard.press('Space'); await page.waitForTimeout(500);
+  ok((await rolls()) > r0, 'Space is Defend: a hero without a shield dodge-rolls');
+  await page.waitForTimeout(400);
+  r0 = await rolls(); await page.keyboard.press('ShiftLeft'); await page.waitForTimeout(500);
+  ok((await rolls()) > r0, 'Left Shift is Defend too');
+  await page.waitForTimeout(400);
   a = await me(page); await page.keyboard.press('KeyD'); await page.waitForTimeout(60); await page.keyboard.press('KeyD'); await page.waitForTimeout(300);
-  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.kind === 'dash')), 'tapping D twice dashes');
+  ok(!(await page.evaluate(() => (window.app.recent || []).some(e => e.kind === 'dash'))), 'tapping D twice no longer dashes (four buttons)');
   const kb = await page.evaluate(() => [...document.querySelectorAll('.wr-hp kbd')].map(k => k.textContent).filter(Boolean));
-  ok(kb.includes('1') && kb.includes('2') && kb.includes('R'), `the HUD shows the spell and Breaker keys (${kb.join(' ')})`);
+  ok(kb.includes('E') && kb.length === 1, `the HUD shows the one spell's key (${kb.join(' ')})`);
   // the keys-only layout, picked in Settings, still works and its keys show on the HUD
   await page.evaluate(() => window.app.setSetting('keys', 'kb')); await page.waitForTimeout(200);
   const kb2 = await page.evaluate(() => [...document.querySelectorAll('.wr-hp kbd')].map(k => k.textContent).filter(Boolean));
-  ok(kb2.includes('U') && kb2.includes('I') && kb2.includes('O'), `keys-only layout: the HUD shows U I O (${kb2.join(' ')})`);
+  ok(kb2.includes('L'), `keys-only layout: the HUD shows L for the spell (${kb2.join(' ')})`);
   m0 = await moves(page); await page.keyboard.press('KeyJ'); await page.waitForTimeout(400);
-  ok((await moves(page)) > m0, 'keys-only layout: J swings');
+  ok((await moves(page)) > m0, 'keys-only layout: J is Light');
+  await page.waitForTimeout(700);
+  m0 = await moves(page); await page.keyboard.press('KeyK'); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.kind === 'heavy')), 'keys-only layout: K is Heavy');
   await page.evaluate(() => window.app.setSetting('keys', 'kbm')); await page.waitForTimeout(700);
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => window.gameEye.state().paused && !!document.querySelector('.wr-menu')), 'Esc pauses and opens the menu');
@@ -107,11 +115,22 @@ async function startChapter(page, phone) {
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => !window.gameEye.state().paused), 'Esc again resumes');
   // the pad works in the fight too (the same player in solo play)
+  await page.waitForTimeout(700);
   m0 = await moves(page); await press(page, 0); await page.waitForTimeout(300);
-  ok((await moves(page)) > m0, 'controller A swings in solo play');
+  ok((await moves(page)) > m0, 'controller A is Light in solo play');
+  await page.waitForTimeout(800);
+  await press(page, 2); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.kind === 'heavy')), 'controller X is Heavy');
+  await page.waitForTimeout(1000);
+  r0 = await rolls(); await press(page, 1, 120); await page.waitForTimeout(400);
+  ok((await rolls()) > r0, 'controller B is Defend (a roll)');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { const h = window.app.session.G.heroes[0]; h.charge = 0; });
+  await press(page, 3, 200); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'spell')), 'controller Y is Spell / Action');
   await page.waitForTimeout(100);
   const hints = await page.evaluate(() => [...document.querySelectorAll('.wr-hp kbd')].map(k => k.textContent).filter(Boolean));
-  ok(hints.includes('LT') && hints.includes('RT'), `after a controller press the hints show its buttons (${hints.join(' ')})`);
+  ok(hints.includes('Y'), `after a controller press the hints show its buttons (${hints.join(' ')})`);
   // local co-op: the keyboard takes seat 1, a controller's A takes seat 2
   await page.evaluate(() => window.app.go('join'));
   await page.waitForFunction(() => window.gameEye.state().screen === 'join');
@@ -158,7 +177,14 @@ async function startChapter(page, phone) {
   await startChapter(page, true);
   ok(await page.locator('.wr-stick').isVisible(), 'the stick is on screen');
   const sizes = await page.evaluate(() => [...document.querySelectorAll('.wr-tb')].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
-  ok(sizes.length >= 8 && sizes.every(s => s >= 44), `every touch button is at least 44 px (${sizes.map(Math.round).join(', ')})`);
+  ok(sizes.length === 4 && sizes.every(s => s >= 64), `four touch buttons, each at least 64 px (${sizes.map(Math.round).join(', ')})`);
+  const diamond = await page.evaluate(() => { const c = a => { const r = document.querySelector('.wr-tb-' + a).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }; }; return { L: c('attack'), H: c('heavy'), S: c('spell'), D: c('defend') }; });
+  ok(diamond.S.y < diamond.H.y && diamond.H.y < diamond.L.y && diamond.H.x < diamond.L.x && diamond.D.x > diamond.L.x && diamond.L.w > diamond.H.w, 'a diamond: Spell on top, Heavy left, Defend right, Light (the biggest) at the bottom');
+  const over = await page.evaluate(() => { const rs = [...document.querySelectorAll('.wr-tb')].map(b => b.getBoundingClientRect()); let n = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j]; const d = Math.hypot((a.x + a.width / 2) - (b.x + b.width / 2), (a.y + a.height / 2) - (b.y + b.height / 2)); if (d < (a.width + b.width) / 2 - 1) n++; } return n; });
+  ok(!over, 'no two buttons overlap');
+  const band = await page.evaluate(() => { const t = document.querySelector('.wr-touch').getBoundingClientRect(); return { h: t.height, vh: innerHeight }; });
+  ok(band.h < band.vh * 0.25, `the band under the street is shorter than a quarter of the screen (${Math.round(band.h)} of ${band.vh} px)`);
+  ok(await page.evaluate(() => /Dodge|Block/.test(document.querySelector('.wr-tb-defend').textContent)), 'Defend says Dodge or Block');
   const cut = () => page.evaluate(() => [...document.querySelectorAll('.wr-tb')].filter(b => b.offsetParent).filter(b => { const t = b.querySelector('span'), r = b.getBoundingClientRect(), q = t.getBoundingClientRect(); return t.scrollWidth > t.clientWidth + 1 || q.left < r.left - 1 || q.right > r.right + 1; }).map(b => b.textContent.trim()));
   await page.waitForTimeout(600);
   let c0 = await cut(); ok(!c0.length, `every touch label fits its button at 402 px (${c0.join(', ') || 'all fit'})`);
@@ -187,9 +213,26 @@ async function startChapter(page, phone) {
   c = await me(page);
   ok(c.sy < a.sy - 3, `pushing the stick up walks up the screen (${a.sy.toFixed(0)} → ${c.sy.toFixed(0)})`);
   const m0 = await moves(page); await page.locator('.wr-tb-attack').tap(); await page.waitForTimeout(400);
-  ok((await moves(page)) > m0, 'tapping Attack swings');
-  await page.locator('.wr-tb-jump').tap(); await page.waitForTimeout(400);
-  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.anim === 'jump')), 'tapping Jump jumps');
+  ok((await moves(page)) > m0, 'tapping Light swings');
+  await page.waitForTimeout(700);
+  await page.locator('.wr-tb-heavy').tap(); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.kind === 'heavy')), 'tapping Heavy swings a Heavy');
+  await page.waitForTimeout(1000);
+  const rolls = () => page.evaluate(() => (window.app.recent || []).filter(e => e.type === 'roll').length);
+  const r0 = await rolls(); await page.locator('.wr-tb-defend').tap(); await page.waitForTimeout(500);
+  ok((await rolls()) > r0, 'tapping Dodge rolls');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { const h = window.app.session.G.heroes[0]; h.charge = 0; });
+  ok(await page.evaluate(() => { const h = window.app.session.G.heroes[0]; return document.querySelector('.wr-tb-spell').textContent.includes(window.app.data.classes.spells[h.spell].name) || document.querySelector('.wr-tb-spell').textContent.includes('Spell'); }), 'the Spell button names the spell');
+  await page.locator('.wr-tb-spell').tap(); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'spell')), 'tapping the Spell button casts');
+  // a road weapon at the hero's feet: the Spell button says Pick up, and picks it up
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => { const G = window.app.session.G, h = G.heroes[0]; G.props.push({ id: 99999, type: 'weapon', x: h.x + 0.3, z: h.z, pickup: 'pitchfork' }); });
+  await page.waitForTimeout(300);
+  ok(await page.evaluate(() => /Pick up/.test(document.querySelector('.wr-tb-spell').textContent)), 'near a road weapon the Spell button says Pick up');
+  await page.locator('.wr-tb-spell').tap(); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => window.app.session.G.heroes[0].pickup?.id === 'pitchfork'), 'and picks it up');
   const keys = await page.evaluate(() => [...document.querySelectorAll('.wr-hp kbd')].filter(k => k.offsetParent && k.textContent).length);
   ok(keys === 0, 'no keyboard letters on a phone');
   await page.locator('.wr-pause-btn').tap(); await page.waitForTimeout(300);

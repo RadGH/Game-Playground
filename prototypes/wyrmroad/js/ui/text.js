@@ -7,7 +7,8 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 
 export const STAT_NAMES = { power: 'Power', spell: 'Spell power', def: 'Defence', hp: 'Health', mp: 'Mana', crit: 'Crit chance',
   block: 'Block', regen: 'Health regen between fights', mpRegen: 'Mana regen' };
-export const STAT_ORDER = ['power', 'spell', 'def', 'hp', 'mp', 'crit', 'block', 'regen', 'mpRegen'];
+// mana lines on old items are hidden (round 3: no mana; the gear round rebuilds the items)
+export const STAT_ORDER = ['power', 'spell', 'def', 'hp', 'crit', 'block', 'regen'];
 export const SLOT_NAMES = { weapon: 'Weapon', offhand: 'Off hand', head: 'Head', chest: 'Chest', legs: 'Legs', feet: 'Feet', trinket: 'Trinket' };
 export const CLASS_NAMES = { vanguard: 'Vanguard', duelist: 'Duelist', arcanist: 'Arcanist', warden: 'Warden' };
 export const HAND_TEXT = { one: 'One-handed', two: 'Two-handed', main: 'Main hand only', off: 'Off hand only' };
@@ -80,57 +81,66 @@ export function itemCardHtml(ITEMS, it, { cls = null, vs = null, expand = false,
   </div>`;
 }
 
-/** What a spell does, with its numbers (power = the caster's power, for "about 31 damage"). */
+/** What a spell does, with its numbers (power = the caster's spell power, for "about 31 damage"). S = the spell at the
+ *  hero's level (js/sim/spells.js rankedSpell), so it already holds what the level ranks added. */
 export function spellText(S, power = null, spellPower = null) {
-  const dmg = m => (power ? `${fmt(m, { decimals: 2 })}× your power (about ${whole(m * power)})` : `${fmt(m, { decimals: 2 })}× your power`);
+  const k = S.power || 1;
+  const dmg = m => (power ? `about ${whole(m * k * power)} damage` : `${fmt(m * k, { decimals: 2 })}× your spell power`);
+  const floor = r => (r ? `; within ${fmt(r, { decimals: 1 })} m of the centre the nearest enemy is knocked down` : '');
   const parts = [];
   if (S.aoe) {
-    const a = S.aoe, where = a.at === 'self' ? `everyone within ${fmt(a.r)} m of you` : a.at === 'foe' ? `the nearest enemy up to ${fmt(a.ahead)} m ahead and anyone within ${fmt(a.r)} m of them` : `a circle ${fmt(a.r)} m wide ${fmt(a.ahead)} m in front of you`;
-    if (a.dmg) parts.push(`Hits ${where} for ${dmg(a.dmg)}${a.delay ? ` after ${fmt(a.delay, { decimals: 2 })} s` : ''}${a.down ? ', knocking them down' : ''}`);
+    const a = S.aoe, where = a.at === 'self' ? `everyone within ${fmt(a.r, { decimals: 1 })} m of you` : a.at === 'foe' ? `the nearest enemy up to ${fmt(a.ahead)} m ahead and anyone within ${fmt(a.r, { decimals: 1 })} m of them` : `a circle ${fmt(a.r, { decimals: 1 })} m wide ${fmt(a.ahead)} m in front of you`;
+    if (a.dmg) parts.push(`Hits ${where} for ${dmg(a.dmg)}${a.delay ? ` after ${fmt(a.delay, { decimals: 2 })} s` : ''}, pushing them back${floor(a.down && a.downR)}`);
     else if (a.stun) parts.push(`Stuns ${where} for ${fmt(a.stun)} s`);
-    if (a.dmg && a.stun) parts.push(`Stuns for ${fmt(a.stun)} s`);
     if (a.freeze) parts.push(`Freezes them for ${fmt(a.freeze)} s${a.shatter ? `; frozen enemies take ${pct(a.shatter)} more damage from you` : ''}`);
     if (a.burn) parts.push(`Sets them burning for ${fmt(a.burn)} s`);
-    if (a.after) parts.push(`${fmt(a.after.delay, { decimals: 2 })} s later a wider ring (${fmt(a.after.r)} m) hits for ${dmg(a.after.dmg)}${a.after.stun ? ` and stuns for ${fmt(a.after.stun)} s` : ''}`);
+    if (a.after) parts.push(`${fmt(a.after.delay, { decimals: 2 })} s later a wider ring (${fmt(a.after.r, { decimals: 1 })} m) hits for ${dmg(a.after.dmg)}${a.after.stun ? ` and stuns for ${fmt(a.after.stun, { decimals: 1 })} s` : ''}`);
+    if (a.leave) parts.push(`Leaves cracks for ${fmt(a.leave.time)} s that slow enemies ${pct(a.leave.slow || 0)}`);
   }
   if (S.channel) {
     const c = S.channel;
-    parts.push(`Spins for as long as you hold the button (at least ${fmt(c.min, { decimals: 1 })} s, up to ${fmt(c.max)} s), hitting everyone within ${fmt(c.r)} m ${fmt(1 / c.tick)} times a second for ${dmg(c.dmg)} each`);
+    parts.push(`Spins for as long as you hold the button (at least ${fmt(c.min, { decimals: 1 })} s, up to ${fmt(c.max)} s), hitting everyone within ${fmt(c.r, { decimals: 1 })} m ${fmt(1 / c.tick)} times a second for ${dmg(c.dmg)} each`);
     parts.push(`You can walk at ${pct(c.speed)} speed while spinning`);
   }
-  if (S.shot) parts.push(`A bolt that flies up to ${fmt(S.shot.range)} m and hits for ${dmg(S.shot.dmg)}${S.shot.burst ? `, bursting over ${fmt(S.shot.burst)} m` : ''}${S.shot.down ? ', knocking down' : ''}${S.shot.burn ? `, and sets them burning for ${fmt(S.shot.burn)} s` : ''}`);
+  if (S.shot) {
+    const B = S.shot;
+    parts.push(`A ball of fire that flies up to ${fmt(B.range)} m and explodes where it lands: ${dmg(B.dmg)} to the one it hits${B.burst ? `, ${dmg(B.dmg * 0.6)} to everyone within ${fmt(B.burst, { decimals: 1 })} m` : ''}${B.down ? '; the one it hits is knocked down' : ''}${B.burn ? `; sets them burning for ${fmt(B.burn)} s` : ''}`);
+    if (B.leave) parts.push(`The ground burns for ${fmt(B.leave.time)} s`);
+    if (B.split) parts.push(`${fmt(B.split.n)} small blasts burst out around it for ${dmg(B.split.dmg)} each`);
+  }
   if (S.fan) parts.push(`Throws ${fmt(S.fan.n)} blades in a fan, each up to ${fmt(S.fan.range)} m for ${dmg(S.fan.dmg)}${S.fan.pierce ? ', going through everyone in the way' : ''}`);
-  if (S.step) parts.push(`Steps ${fmt(S.step.dist)} m forward through enemies, hitting each for ${dmg(S.step.dmg)} and stunning for ${fmt(S.step.stun)} s`);
-  if (S.step?.echo) parts.push(`${fmt(S.step.echo.delay, { decimals: 2 })} s later the cuts open where each one stood, for ${dmg(S.step.echo.dmg)} more${S.step.echo.down ? ', knocking them down' : ''}`);
-  if (S.hits && S.dmg) parts.push(`${fmt(S.hits)} quick hits of ${dmg(S.dmg)} within ${fmt(S.reach)} m in front${S.lastDown ? '; the last knocks down' : ''}`);
-  if (S.finish) parts.push(`Ends with a burst ${fmt(S.finish.r)} m wide for ${dmg(S.finish.dmg)}${S.finish.down ? ' that knocks everyone down' : ''}`);
+  if (S.step) parts.push(`Steps ${fmt(S.step.dist, { decimals: 1 })} m forward through enemies, cutting each ${S.step.cuts > 1 ? `${fmt(S.step.cuts)} times ` : ''}for ${dmg(S.step.dmg)} and stunning for ${fmt(S.step.stun, { decimals: 1 })} s`);
+  if (S.step?.echo) parts.push(`${fmt(S.step.echo.delay, { decimals: 2 })} s later the cuts burst where each one stood, for ${dmg(S.step.echo.dmg)} more`);
+  if (S.hits && S.dmg) parts.push(`${fmt(S.hits)} quick hits of ${dmg(S.dmg)} within ${fmt(S.reach, { decimals: 1 })} m in front`);
+  if (S.finish) parts.push(`Ends with a burst ${fmt(S.finish.r, { decimals: 1 })} m wide for ${dmg(S.finish.dmg)}`);
+  if (S.heal) parts.push(`Heals you and every partner within ${fmt(S.heal.r)} m for ${pct(S.heal.amount)} of their health${spellPower ? ` + ${whole(spellPower * 0.5)}` : ' + half your spell power'}`);
   if (S.buff) {
     const B = S.buff, who = B.who === 'party' ? `you and every partner within ${fmt(B.r)} m` : 'you';
     if (B.power) parts.push(`${pct(B.power)} more power for ${who} for ${fmt(B.time)} s`);
     if (B.guard) parts.push(`${pct(B.guard)} less damage taken${B.steady ? ' and no flinching' : ''} for ${fmt(B.time)} s`);
     if (B.thorns) parts.push(`Anyone who strikes you up close takes ${dmg(B.thorns)} back`);
+    if (B.shield) parts.push(`A shield of light on ${who} soaks blows worth ${pct(B.shield * k)} of their health for ${fmt(B.time)} s`);
   }
-  if (S.heal && S.aoe) parts.push('The light also throws back enemies close to you');
-  if (S.heal) parts.push(`Heals you and every partner within ${fmt(S.heal.r)} m for ${pct(S.heal.amount)} of their health${spellPower ? ` + ${whole(spellPower * 0.5)}` : ' + half your spell power'}`);
-  if (S.zone) parts.push(`Lights a circle ${fmt(S.zone.r)} m wide for ${fmt(S.zone.time)} s: partners inside heal ${pct(S.zone.heal * 2)} of their health a second, enemies inside are slowed ${pct(S.zone.slow)}${S.zone.dmg ? ` and burn for ${dmg(S.zone.dmg * 2)} a second` : ''}`);
+  if (S.zone) parts.push(`Lights a circle ${fmt(S.zone.r, { decimals: 1 })} m wide for ${fmt(S.zone.time)} s: partners inside heal ${pct(S.zone.heal * 2)} of their health a second, enemies inside are slowed ${pct(S.zone.slow)}${S.zone.dmg ? ` and burn for ${dmg(S.zone.dmg * 2)} a second` : ''}`);
   if (S.steady) parts.push('You can’t be knocked about while it plays');
   return parts.join('. ') + '.';
 }
-export const spellCost = S => `${whole(S.mp)} mana${S.channel ? `, then ${whole(S.channel.mpPerSec)} a second while held` : ''} · ${fmt(S.cd, { decimals: 1 })} s cooldown`;
+/** How the spell charges (round 3: no mana). */
+export const spellCharge = (S, T = {}) => `Charges in ${fmt(S.charge, { decimals: 1 })} s; every Light or Heavy that lands takes ${fmt(T.spellChargeOnHit ?? 0.2, { decimals: 1 })} s off`;
 
 /**
- * A dash or block upgrade (classes.json kit) in plain words with its numbers. power = the hero's power for "about N".
+ * A Defend upgrade (classes.json kit.defend) in plain words with its numbers. power = the hero's power for "about N".
  */
 export function kitText(K, power = null) {
-  const dmg = m => (power ? `${fmt(m, { decimals: 2 })}× your power (about ${whole(m * power)})` : `${fmt(m, { decimals: 2 })}× your power`);
+  const dmg = m => (power ? `about ${whole(m * power)} damage` : `${fmt(m, { decimals: 2 })}× your power`);
   switch (K.kind) {
-    case 'charge': return `Your dash carries the enemies it meets along with you, then knocks them all down for ${dmg(K.dmg)}. Big enemies are hit instead of carried.`;
-    case 'brace': return 'While you block, hits from every side are stopped, even ones that break a guard, and nothing can knock you down or grab you.';
-    case 'parry': return `Block within ${fmt(K.window, { decimals: 2 })} s of a hit landing to parry it and strike back at once for ${dmg(K.dmg)}, knocking the attacker down.`;
-    case 'slip': return `Your dash slips through attacks: nothing can hit you for ${fmt(K.safe, { decimals: 2 })} s after it starts.`;
-    case 'teleport': return `Your dash vanishes and reappears ${fmt(K.dist, { decimals: 1 })} m ahead, through enemies, and nothing can hit you for ${fmt(K.safe, { decimals: 2 })} s.${K.dmg ? ` Where you left, a burst ${fmt(K.r, { decimals: 1 })} m wide hits for ${dmg(K.dmg)}.` : ''}`;
-    case 'ward': return `While you block, a hit from the front costs ${whole(K.mp)} mana instead of health. With too little mana it is an ordinary block.`;
-    case 'rush': return `Your dash puts your shield first: everyone you run into is knocked down for ${dmg(K.dmg)}, and shots from the front bounce off.`;
+    case 'shove': return `Your roll shoves aside the enemies it passes, for ${dmg(K.dmg)}, staggering them for ${fmt(K.stun, { decimals: 1 })} s.`;
+    case 'brace': return `After a roll you stand firm for ${fmt(K.time, { decimals: 1 })} s: blows can't stagger or knock you down.`;
+    case 'riposte': return `Your counter after a perfect dodge hits harder: ${dmg(K.dmg)}${K.r ? `, and everyone within ${fmt(K.r, { decimals: 1 })} m is hit too` : ''}.`;
+    case 'slip': return `Nothing can hit you for ${fmt(K.safe, { decimals: 2 })} s from the start of a roll.`;
+    case 'blink': return `Your dodge vanishes and reappears ${fmt(K.dist, { decimals: 1 })} m on, through enemies, and nothing can hit you for ${fmt(K.safe, { decimals: 2 })} s.${K.dmg ? ` Where you left, a burst ${fmt(K.r, { decimals: 1 })} m wide hits for ${dmg(K.dmg)}.` : ''}`;
+    case 'ward': return 'With a ward focus, a block stops a hit from the front whole.';
+    case 'rush': return `Heavy while you block: run forward behind your shield, knocking back everyone you meet for ${dmg(K.dmg)}; shots from the front bounce off.`;
     case 'wall': return `While you block, partners standing up to ${fmt(K.r, { decimals: 1 })} m behind you are covered too: hits from your front are cut as if they blocked.`;
     default: return '';
   }
@@ -146,9 +156,8 @@ export function sheetRows(CLASSES, ITEMS, hero, T = {}) {
     else if (k === 'block') what = `A block stops ${pct(Math.min(0.95, (T.blockCut ?? 0.8) + s.blockCut))} of a hit`;
     else if (k === 'crit') what = `${pct(total / 100)} of hits deal extra damage`;
     else if (k === 'power') what = 'Sets the damage of every attack';
-    else if (k === 'spell') what = 'Adds to heals';
+    else if (k === 'spell') what = 'Sets the damage of your spell and adds to its heals';
     else if (k === 'regen') what = total ? `Heals ${statAmount(k, total * (T.regenOutside ?? 3), { sign: false })} between fights (not during a fight)` : 'Health comes back from food';
-    else if (k === 'mpRegen') what = 'On top of the mana every hero gets back';
     return { k, name: STAT_NAMES[k], total, base, gear, text: what };
   });
 }

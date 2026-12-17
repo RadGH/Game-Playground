@@ -31,13 +31,13 @@ export function freshSave() { return { v: SAVE_VERSION, playedAt: 0, heroes: [],
 let uidN = 0;
 const uid = () => `h${Date.now().toString(36)}${(++uidN).toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 
-/** A brand-new hero: level 1, the class's starter kit, its first two spells (the second unlocks at its level). */
+/** A brand-new hero: level 1, the class's starter kit (the class's one spell comes with the class — round 3). */
 export function newHero(data, { name, cls, look = {}, preset = null }) {
   const C = data.classes.classes[cls];
   const nm = String(name || C.name).slice(0, 16);
   return {
     id: uid(), name: nm, cls, look: JSON.parse(JSON.stringify(look)), preset: heroPreset({ name: nm, look, preset }), level: 1, xp: 0, gold: 0,
-    gear: starterGear(data.items, cls), bag: [], spells: C.spells.slice(0, 2),
+    gear: starterGear(data.items, cls), bag: [],
     story: normStory({}), playTime: 0, best: {}, shop: { turn: 0, stock: [] }, created: Date.now(),
   };
 }
@@ -50,7 +50,6 @@ export function fixHero(data, h) {
     id: h.id || uid(), name: String(h.name || C.name).slice(0, 16), cls: h.cls, look: h.look && typeof h.look === 'object' ? h.look : {},
     level: 1, xp: Math.max(0, +h.xp || 0), gold: Math.max(0, Math.round(+h.gold || 0)),
     gear: {}, bag: Array.isArray(h.bag) ? h.bag.filter(okItem) : [],
-    spells: Array.isArray(h.spells) && h.spells.length === 2 ? h.spells.map(s => data.classes.renamed?.[s] || s).map(s => (C.spells.includes(s) ? s : null)) : C.spells.slice(0, 2),
     story: storyOf(data, h.story),
     playTime: Math.max(0, +h.playTime || 0), best: h.best && typeof h.best === 'object' ? { ...h.best } : {},
     shop: { turn: +h.shop?.turn || 0, stock: Array.isArray(h.shop?.stock) ? h.shop.stock.filter(okItem) : [] }, created: +h.created || 0,
@@ -63,7 +62,9 @@ export function fixHero(data, h) {
   // lives in the preset; the look carries its short code for drawing (a look that lost it gets it back from the preset)
   out.preset = heroPreset({ name: out.name, look: out.look, preset: h.preset });
   if (out.preset.banner && !out.look.banner) { out.look.banner = encodeBanner(out.preset.banner); out.look.bannerOn = out.preset.bannerOn.join(' '); }
-  if (!out.spells[0]) out.spells[0] = C.spells[0];
+  // the two spell slots before round 3 (one spell per class now): kept as saved for the gear round, which gives a hero
+  // the trinket of a spell they had slotted
+  if (Array.isArray(h.spells)) out.spells = h.spells.filter(s => typeof s === 'string' && data.classes.spells[data.classes.renamed?.[s] || s]).map(s => data.classes.renamed?.[s] || s).slice(0, 2);
   return out;
 }
 /** A hero's Tabard look preset (avatar-3d/tabard/js/preset.js): the saved one, else one made from the Chibi look

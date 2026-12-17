@@ -131,7 +131,7 @@ export function openInventory(app, h0, { live = false, onChange = null } = {}) {
     const slot = (app.party || []).find(p => p.heroId === h.id), e = slot && s.G.heroes.find(x => x.pid === slot.pid); if (!e) return;
     const st = heroStats(data.classes, data.items, { cls: h.cls, level: e.level, gear: h.gear });
     const r = e.hp / e.max;
-    e.gear = h.gear; e.stats = st; e.max = st.hp; e.mpMax = st.mp; e.hp = Math.max(1, Math.round(st.hp * r)); e.mp = Math.min(e.mp, st.mp);
+    e.gear = h.gear; e.stats = st; e.max = st.hp; e.hp = Math.max(1, Math.round(st.hp * r));
     e.look = dressedLook(data.classes, data.items, { cls: h.cls, look: h.look, gear: h.gear });
   }
   root.addEventListener('click', async e => {

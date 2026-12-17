@@ -51,14 +51,14 @@ export function soundEvents(G, events, pan = () => 0) {
     switch (e.type) {
       case 'move':
         if (e.kind === 'channel') play1('blade.whirl', p);    // one whirl per turn of a held spin (Iron Gale)
-        else if ((e.kind === 'combo' || e.kind === 'heavy' || e.kind === 'dash' || e.kind === 'air' || e.kind === 'pickup') && !castsShot(G, who, e)) play1('melee.swing', p);
+        else if ((e.kind === 'combo' || e.kind === 'heavy' || e.kind === 'roll' || e.kind === 'counter' || e.kind === 'rush' || e.kind === 'pickup') && !castsShot(G, who, e)) play1('melee.swing', p);
         break;
       case 'hit': if (hits++ < 3) play(e.crit ? 'melee.crit' : e.heavy ? 'fragment.crash.small' : 'melee.hit', p); break;
       case 'block': play('melee.block', p); break;
       case 'shieldblock': play('melee.block', p); break;
       case 'perfect': play('status.deflect.apply', p); break;
       case 'armor': play('status.block.apply', p); break;
-      case 'throw': play('melee.swing', p); break;
+      case 'roll': play(e.blink ? 'spell.arcane.launch' : 'travel.step.soft', p); break;
       case 'land': if (e.hard) play('travel.step', p); break;
       case 'kill': play(e.boss ? 'death.construct' : who?.def?.body === 'creature' ? 'death.beast' : 'death.humanoid', p); break;
       case 'spell': play1(SPELL[e.fx] || 'cast.start', p); break;
@@ -73,9 +73,8 @@ export function soundEvents(G, events, pan = () => 0) {
       case 'go': play('ui.open'); break;
       case 'heroDown': play('death.humanoid', p); break;
       case 'revive': case 'respawn': play('revive', p); break;
-      case 'breaker': play('explosion.small', p); break;
       case 'heal': break;
-      case 'nomana': play('ui.error'); break;
+      case 'cooldown': play('ui.error'); break;
       case 'pickup': play('equip', p); break;
       case 'quake': play('quake.rumble'); break;
       case 'chapterClear': play('victory.horn'); break;

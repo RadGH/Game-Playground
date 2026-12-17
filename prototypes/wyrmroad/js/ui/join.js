@@ -1,6 +1,6 @@
 // Local co-op join ("press to join"): four seats. Join with the whole keyboard (Enter), the keyboard's left half (F) or
 // right half (K) for two people on one keyboard, up to four controllers (A), or touch (one player). Each seat picks a
-// saved hero (← →) or makes a quick one, then readies up (Attack). Jump / B leaves the seat. Mouse and touch work on
+// saved hero (← →) or makes a quick one, then readies up (Light). Defend / B leaves the seat. Mouse and touch work on
 // every card too. Start when everyone seated is ready; the first seat's hero leads on the chapter map.
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES } from './text.js';
@@ -93,7 +93,7 @@ export function joinScreen(app) {
         </div>
         <h3>${h ? esc(h.name) : 'Quick hero'}</h3>
         <p class="wr-seat-cls">${h ? `Level ${n(h.level)} ${esc(CLASS_NAMES[h.cls])}` : 'A new hero of a random class'}</p>
-        ${sch !== 'touch' ? `<p class="wr-seat-keys"><kbd>${esc(k('left'))} ${esc(k('right'))}</kbd> hero <kbd>${esc(k('attack'))}</kbd> ${s.ready ? 'not ready' : h ? 'ready' : 'make'} <kbd>${esc(k('jump'))}</kbd> leave</p>` : ''}
+        ${sch !== 'touch' ? `<p class="wr-seat-keys"><kbd>${esc(k('left'))} ${esc(k('right'))}</kbd> hero <kbd>${esc(k('attack'))}</kbd> ${s.ready ? 'not ready' : h ? 'ready' : 'make'} <kbd>${esc(k('defend'))}</kbd> leave</p>` : ''}
         <div class="wr-seat-btns">
           <button type="button" class="wr-btn ${s.ready ? 'on' : 'wr-primary'}" data-ready="${i}">${icon(s.ready ? 'check' : h ? 'check' : 'dice')}<span>${s.ready ? 'Ready' : h ? 'Ready up' : 'Make hero'}</span></button>
           <button type="button" class="wr-btn wr-ghost" data-leave="${i}">${icon('close')}<span>Leave</span></button>
@@ -133,7 +133,7 @@ export function joinScreen(app) {
       if (S.move.left.includes(code)) { e.preventDefault(); return cycle(i, -1); }
       if (S.move.right.includes(code)) { e.preventDefault(); return cycle(i, 1); }
       if (S.keys.attack.includes(code) || (s.device === 'kb' && code === 'Enter')) { e.preventDefault(); return ready(i); }
-      if (S.keys.jump.includes(code)) { e.preventDefault(); return leave(i); }
+      if (S.keys.defend.includes(code)) { e.preventDefault(); return leave(i); }
     }
     if (code === 'Escape') return app.go('title');
     if (code === 'Enter' || code === 'KeyJ') { if (!kbTaken()) join('kb'); else if (seats.filter(Boolean).every(s => s.ready)) go(); return; }

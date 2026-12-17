@@ -65,3 +65,12 @@ test('a shield blocks with the shield clip, a knock-down falls and gets up, nobo
   // story people's poses use Tabard's emotes by name
   for (const n of ['cheer', 'kneel', 'pray', 'point', 'sleep', 'headShake', 'lookAround']) assert.equal(extraFor(n, kindsOf(null, null, items)), n);
 });
+
+test('the dodge roll (round 3) plays Tabard\'s own Roll clip on a high-detail hero, never an extra by name', async () => {
+  const { LIBRARY_GROUPS } = await import('../../../../avatar-3d/tabard/js/anims-catalog.js');
+  assert.equal(map.clips.roll?.[0], 'roll', 'hd-models.json maps the roll to the library Roll first');
+  assert.ok(Object.values(LIBRARY_GROUPS).flat().includes('roll'), 'Tabard has a Roll clip');
+  for (const k of [kindsOf('sword_arming', null, items), kindsOf(null, null, items)]) assert.equal(extraFor('roll', k), null);
+  // every class's moves (the roll attack, the counter, the Warden's shield rush) still fit the weapon held
+  for (const C of Object.values(classes.classes)) for (const m of [C.roll, C.counter, C.rush].filter(Boolean)) assert.equal(typeof m.anim, 'string');
+});

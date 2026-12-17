@@ -1,32 +1,33 @@
 // THE one binding table (lessons rule 34: every key has one owner). Every scheme a player can join with, every action
 // it has, the keys/buttons for it and the short label shown on buttons and hints (rule 18: hints follow the device).
+// FOUR BUTTONS (round 3, owner 2026-12-16: "simplify controls to just four buttons"): Light, Heavy, Spell/Action (the
+// class spell, or what is in reach: pick up, talk, open) and Defend (block with a shield, else a dodge roll). Revive is
+// automatic (stand beside a partner).
 //
-//   SCHEMES.kbm  keyboard + mouse (one player, THE DEFAULT — owner #93): WASD walk, left click attack, right click heavy,
-//                1 / 2 spells, Space jump, Shift (hold) block, Q dash, E grab, R Breaker. Block is Shift, never Ctrl:
-//                Ctrl+W closes the browser tab. These keys never touch the arrows or the right-half keys, so a second
-//                player can share the keyboard on the right half.
-//   SCHEMES.kb   keyboard only, the round-1 layout (J K L U I O H) — still picked in Settings → Controls
-//   SCHEMES.kbL / kbR   left / right half (two people, one keyboard)
-//   SCHEMES.pad  a game controller (standard mapping button numbers)   SCHEMES.touch  on-screen buttons (one player)
+//   SCHEMES.kbm  keyboard + mouse (one player, THE DEFAULT — owner #93): WASD walk, left click Light, right click Heavy,
+//                E Spell/Action, Space Defend (Left Shift too, for old hands). Never Ctrl: Ctrl+W closes the browser tab.
+//                These keys never touch the arrows or the right-half keys, so a second player can share the keyboard.
+//   SCHEMES.kb   keyboard only: J Light, K Heavy, L Spell/Action, Space Defend (both Shifts too) — picked in Settings
+//   SCHEMES.kbL / kbR   left / right half (two people, one keyboard): F G R C · K L I Period
+//   SCHEMES.pad  a game controller (standard mapping): A Light, X Heavy, Y Spell/Action, B Defend; RB Spell/Action,
+//                LB / LT / RT Defend (held buttons under the fingers); Start the menu
+//   SCHEMES.touch  on-screen stick + four buttons in a diamond (one player)
 //
 import { keyName, padName } from '../../../../uikit/js/bindings.js';
 
 // Moves: `up` is UP the screen (into the street, mz −), `down` toward the camera (mz +). W = up (rule 26).
-export const ACTIONS = ['attack', 'heavy', 'jump', 'dash', 'block', 'grab', 'spell1', 'spell2', 'breaker'];
-export const EDGE_ACTIONS = ['attack', 'heavy', 'jump', 'dash', 'grab', 'spell1', 'spell2', 'breaker'];
+export const ACTIONS = ['attack', 'heavy', 'spell', 'defend'];
+/** Actions read as presses (`defend` is held: a shield keeps its guard up; a roll starts on the press). */
+export const EDGE_ACTIONS = ['attack', 'heavy', 'spell'];
 export const ACTION_NAMES = {
-  attack: 'Attack', heavy: 'Heavy', jump: 'Jump', dash: 'Dash', block: 'Block', grab: 'Grab', spell1: 'Spell 1', spell2: 'Spell 2',
-  breaker: 'Breaker', pause: 'Pause', left: 'Left', right: 'Right', up: 'Up the street', down: 'Down the street',
+  attack: 'Light', heavy: 'Heavy', spell: 'Spell / Action', defend: 'Defend', pause: 'Menu',
+  left: 'Left', right: 'Right', up: 'Up the street', down: 'Down the street', move: 'Move',
 };
 export const ACTION_HELP = {
-  attack: 'Three hits in a row; the third knocks down',
-  heavy: 'Slow, breaks a guard, launches. Throws a held weapon',
-  jump: 'Jump; attack in the air for a jump attack',
-  dash: 'Dash forward (or tap a direction twice); attack while dashing',
-  block: 'Hold to block; block just as a hit lands to stagger the attacker',
-  grab: 'Pick up a weapon from the ground. Walk into a dazed enemy to grab them',
-  spell1: 'Cast the spell in slot 1; hold it to keep a spinning spell going', spell2: 'Cast the spell in slot 2; hold it to keep a spinning spell going',
-  breaker: 'Knock back everyone around you for a share of your health',
+  attack: 'Three quick hits in a row; the last one knocks the enemy back',
+  heavy: 'Slow and strong: breaks a raised shield, knocks the enemy down. Throws a road weapon you hold',
+  spell: 'Casts your spell when it is charged. Picks up a road weapon at your feet, or talks to and opens what is in reach',
+  defend: 'With a shield: hold to block (block just as a hit lands to stagger the attacker). Without one: tap to dodge-roll; roll just as a blow lands to ready a counter, then Light strikes back',
   pause: 'Open the menu',
 };
 
@@ -35,37 +36,32 @@ export const SCHEMES = {
   kbm: {
     name: 'Keyboard and mouse', short: 'Keyboard and mouse', kind: 'keyboard', mouse: true,
     move: { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'] },
-    keys: { attack: [], heavy: [], jump: ['Space'], dash: ['KeyQ'], block: ['ShiftLeft'], grab: ['KeyE'],
-      spell1: ['Digit1'], spell2: ['Digit2'], breaker: ['KeyR'], pause: ['Escape'] },
+    keys: { attack: [], heavy: [], spell: ['KeyE'], defend: ['Space', 'ShiftLeft'], pause: ['Escape'] },
     buttons: { attack: 0, heavy: 2 },      // MouseEvent.button: 0 left, 2 right
     join: ['Enter'],
   },
   kb: {
     name: 'Keyboard only', short: 'Keyboard', kind: 'keyboard',
     move: { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'] },
-    keys: { attack: ['KeyJ'], heavy: ['KeyK'], jump: ['Space'], dash: ['KeyL'], block: ['ShiftLeft', 'ShiftRight'], grab: ['KeyH'],
-      spell1: ['KeyU'], spell2: ['KeyI'], breaker: ['KeyO'], pause: ['Escape'] },
+    keys: { attack: ['KeyJ'], heavy: ['KeyK'], spell: ['KeyL'], defend: ['Space', 'ShiftLeft', 'ShiftRight'], pause: ['Escape'] },
     join: ['Enter', 'KeyJ'],
   },
   kbL: {
     name: 'Keyboard, left half', short: 'Left keys', kind: 'keyboard',
     move: { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'] },
-    keys: { attack: ['KeyF'], heavy: ['KeyG'], jump: ['KeyV'], dash: ['KeyB'], block: ['KeyC'], grab: ['KeyE'],
-      spell1: ['KeyR'], spell2: ['KeyT'], breaker: ['KeyQ'], pause: ['Escape'] },
+    keys: { attack: ['KeyF'], heavy: ['KeyG'], spell: ['KeyR'], defend: ['KeyC'], pause: ['Escape'] },
     join: ['KeyF'],
   },
   kbR: {
     name: 'Keyboard, right half', short: 'Right keys', kind: 'keyboard',
     move: { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'] },
-    keys: { attack: ['KeyK'], heavy: ['KeyL'], jump: ['KeyM'], dash: ['Comma'], block: ['Period'], grab: ['KeyJ'],
-      spell1: ['KeyI'], spell2: ['KeyO'], breaker: ['KeyP'], pause: ['Escape'] },
+    keys: { attack: ['KeyK'], heavy: ['KeyL'], spell: ['KeyI'], defend: ['Period'], pause: ['Escape'] },
     join: ['KeyK'],
   },
   pad: {
     name: 'Controller', short: 'Controller', kind: 'pad',
     // standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Back, 9 Start, 10 L3, 11 R3, 12-15 d-pad
-    buttons: { attack: [0], heavy: [2], jump: [1], dash: [5], block: [4], grab: [3], spell1: [6], spell2: [7], breaker: [8], pause: [9] },
-    chord: { breaker: [10, 11] },          // L3 + R3 together also break
+    buttons: { attack: [0], heavy: [2], spell: [3, 5], defend: [1, 4, 6, 7], pause: [9] },
     dpad: { up: 12, down: 13, left: 14, right: 15 },
     join: [0, 9],
   },

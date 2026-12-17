@@ -1,12 +1,13 @@
 // Icon coverage adapter: Wyrmroad (read-only).
 // Wyrmroad does not use the Icon Kit: it has one hand-drawn line icon set (js/ui/icons.js, lessons rule 17) and draws
-// gear pictures from the worn 3D model (js/render/item-icons.js, rule 20). Reads: data/classes.json (spells, dash /
-// block moves), data/items.json (gear), js/ui/icons.js (which line glyphs exist), js/input/touch.js `BTNS` (the
-// buttons on the touch bar; the same actions are the keyboard / pad bar).
+// gear pictures from the worn 3D model (js/render/item-icons.js, rule 20). Reads: data/classes.json (each class's one
+// spell, its Defend upgrades, the trinket spells kept for the gear round), data/items.json (gear), js/ui/icons.js
+// (which line glyphs exist), js/input/touch.js `BTNS` (the four buttons — Light, Heavy, Spell / Action, Defend; the
+// same four are the keyboard / pad bar).
 //
 //   spell / move / button with its own line glyph   legacy (made for it, the game's simple line set — no kit art yet)
 //   a missing glyph                                  generic (icons.js draws the "info" mark; a move falls back to
-//                                                    its slot's dash / block glyph)
+//                                                    the dodge / block glyph)
 //   gear with a `look` part                          authored (drawn from the model it puts on you)
 //   gear without one                                 generic (the slot outline)
 import { arrayLiteral } from '../coverage.js';
@@ -33,24 +34,25 @@ export async function collect({ root, readJson, readText, importModule }) {
     };
   };
 
-  // the bar: the fixed action buttons (touch.js BTNS, minus the two spell slots, which show the slotted spell)
-  const btns = (arrayLiteral(touch, 'BTNS') || []).filter(([a]) => !/^spell\d$/.test(a));
+  // the bar: the four buttons (touch.js BTNS; the Spell / Action button shows the class's spell, so it is listed there)
+  const btns = (arrayLiteral(touch, 'BTNS') || []).filter(([a]) => a !== 'spell');
   const clsIds = Object.keys(classes.classes);
   for (const cls of clsIds) bars[`bar:${cls}`] = { name: `${classes.classes[cls].name} bar` };
   const allBars = clsIds.map(c => `bar:${c}`);
   for (const [a, label, ic] of btns) entries.push(glyphEntry({ id: `btn.${a}`, name: label, group: 'button', bars: allBars, sub: 'Action bar' }, label, ic, 'info'));
 
   for (const [cls, c] of Object.entries(classes.classes)) {
-    // spells: any two of the class's three sit in Spell 1 / Spell 2 on the bar
-    for (const id of c.spells || []) {
-      const S = classes.spells[id] || {};
-      entries.push(glyphEntry({ id, name: S.name || id, group: 'spell', bars: [`bar:${cls}`], sub: `${c.name} · level ${S.level ?? 1}` }, S.name, id, 'info'));
-    }
-    // moves: the dash / block upgrades (spells screen; the bar keeps the Dash / Block buttons)
-    for (const slot of ['dash', 'block']) for (const k of c.kit?.[slot] || []) {
-      entries.push(glyphEntry({ id: `${cls}.${k.id}`, name: k.name, group: 'move', bars: [], sub: `${c.name} · ${slot} upgrade, level ${k.level}` }, k.name, k.kind, slot));
+    // the class's one spell sits on the Spell / Action button (round 3)
+    if (c.spell) { const S = classes.spells[c.spell] || {}; entries.push(glyphEntry({ id: c.spell, name: S.name || c.spell, group: 'spell', bars: [`bar:${cls}`], sub: `${c.name} · its spell` }, S.name, c.spell, 'info')); }
+    // moves: the Defend upgrades by level (creator Class tab, level-up banner; the bar keeps the Defend button)
+    for (const k of c.kit?.defend || []) {
+      const on = k.on === 'block' ? 'block' : 'dodge';
+      entries.push(glyphEntry({ id: `${cls}.${k.id}`, name: k.name, group: 'move', bars: [], sub: `${c.name} · ${on} upgrade, level ${k.level}` }, k.name, k.kind, on));
     }
   }
+  // the other spells wait for the gear round's trinkets (on no bar yet)
+  const classSpells = new Set(Object.values(classes.classes).map(c => c.spell));
+  for (const [id, S] of Object.entries(classes.spells || {})) if (!classSpells.has(id)) entries.push(glyphEntry({ id, name: S.name || id, group: 'spell', bars: [], sub: 'a trinket spell (gear round)' }, S.name, id, 'info'));
 
   // gear: drawn from the worn model when the base has a look part
   for (const b of items.items || []) {

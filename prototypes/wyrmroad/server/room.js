@@ -79,7 +79,6 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
 
   function heroLeaves(seat) {
     const h = heroOf(seat); if (!h) return;
-    if (h.state === 'grab') { const o = G.foes.find(f => f.id === h.grab); if (o && o.state === 'held') { o.state = 'hurt'; o.stunT = 0.2; o.heldBy = null; } h.grab = null; }
     if (h.state === 'held') { const g = G.foes.find(f => f.id === h.heldBy); if (g) { g.grabbing = null; g.state = 'idle'; } }
     h.state = 'gone'; h.ctrl = 'bot'; h.hp = 0; h.left = true;
     evBuf.push({ type: 'gone', id: h.id, pid: h.pid, left: true });
@@ -234,7 +233,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   // ---- a chapter ---------------------------------------------------------------------------------------------
   function heroSpec(s, carry) {
     const h = s.hero, was = carry?.find(x => x.pid === s.pid);
-    return { pid: s.pid, name: s.name, cls: h.cls, level: was?.level ?? h.level, xp: was?.xp ?? h.xp, gear: h.gear, spells: h.spells, look: h.look, ctrl: s.away ? 'bot' : 'player' };
+    return { pid: s.pid, name: s.name, cls: h.cls, level: was?.level ?? h.level, xp: was?.xp ?? h.xp, gear: h.gear, look: h.look, ctrl: s.away ? 'bot' : 'player' };
   }
   function sendStart(seat) {
     if (!G) return;

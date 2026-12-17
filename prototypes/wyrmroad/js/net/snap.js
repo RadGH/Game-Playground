@@ -20,8 +20,8 @@ const roundDeep = o => {
 // [wire key, property, kind] — q = hundredths, d = tenths, i = whole number, s = text, b = flag, j = JSON (sent when it changes)
 export const H_FIELDS = [['p', 'pid', 's'], ['n', 'name', 's'], ['c', 'cls', 's'], ['L', 'level', 'i'], ['X', 'xp', 'i'],
   ['x', 'x', 'q'], ['y', 'y', 'q'], ['z', 'z', 'q'], ['f', 'dir', 'i'], ['s', 'state', 's'], ['a', 'anim', 's'],
-  ['h', 'hp', 'i'], ['H', 'max', 'i'], ['m', 'mp', 'i'], ['M', 'mpMax', 'i'], ['l', 'lives', 'i'], ['k', 'pickup', 'j'],
-  ['v', 'invT', 'd'], ['B', 'buffs', 'j'], ['S', 'spells', 'j'], ['C', 'cds', 'j'], ['r', 'reviveT', 'd'], ['w', 'downClock', 'd'],
+  ['h', 'hp', 'i'], ['H', 'max', 'i'], ['m', 'charge', 'd'], ['M', 'chargeMax', 'd'], ['l', 'lives', 'i'], ['k', 'pickup', 'j'],
+  ['v', 'invT', 'd'], ['B', 'buffs', 'j'], ['S', 'spell', 's'], ['C', 'counterT', 'd'], ['r', 'reviveT', 'd'], ['w', 'downClock', 'd'],
   ['g', 'gold', 'i'], ['G', 'gear', 'j'], ['o', 'look', 'j'], ['t', 'ctrl', 's'], ['K', 'kills', 'i']];
 export const F_FIELDS = [['k', 'kind', 's'], ['e', 'side', 's'], ['T', 'team', 'i'], ['n', 'name', 's'], ['b', 'boss', 'b'],
   ['x', 'x', 'q'], ['y', 'y', 'q'], ['z', 'z', 'q'], ['f', 'dir', 'i'], ['s', 'state', 's'], ['a', 'anim', 's'],
@@ -33,8 +33,6 @@ const enc = (v, k) => k === 'q' ? q(v) : k === 'd' ? d(v) : k === 'i' ? Math.rou
 const dec = (v, k) => k === 'q' ? v / 100 : k === 'd' ? v / 10 : k === 'b' ? !!v : k === 'j' ? JSON.parse(v) : k === 's' ? (v === '' ? null : v) : v;
 const zoneLook = z => z.def?.look || z.def?.fx || null;
 
-/** A hero's cooldowns to tenths (the HUD's ring), without the spent ones. */
-const cdsOf = h => { const o = {}; for (const [k, v] of Object.entries(h.cds || {})) if (v > 0) o[k] = Math.round(v * 10) / 10; return o; };
 const buffsOf = (G, h) => (h.buffs || []).map(b => ({ ...b, left: Math.max(0, Math.round((b.until - G.t) * 10) / 10) }));
 
 /** The server's packer for one room's brawl. pack(G) is the shared change list (it remembers what it sent);
@@ -63,7 +61,7 @@ export function createPacker() {
       const out = { k: step, cx: q(G.camX), qk: d(G.quakeT) };
       const top = JSON.stringify([G.phase, G.secI, G.over, G.outcome, G.ch.id]);
       if (full || top !== lastTop) { out.top = top; if (!full) lastTop = top; }
-      const H = table(G.heroes, H_FIELDS, lastH, full, h => ({ ...h, cds: cdsOf(h), buffs: buffsOf(G, h) }));
+      const H = table(G.heroes, H_FIELDS, lastH, full, h => ({ ...h, buffs: buffsOf(G, h) }));
       if (H.length) out.h = H;
       const F = table(G.foes, F_FIELDS, lastF, full);
       if (F.length) out.f = F;

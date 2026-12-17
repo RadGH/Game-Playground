@@ -154,18 +154,23 @@ test('the local session never drops a press that lands between steps', () => {
   const T = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(D, 'tuning.json'), 'utf8'))).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, v.value]));
   const s = createLocalSession({ data, T, chapter: 'millbrook', heroes: [{ pid: 'p1', name: 'A', cls: 'duelist', level: 1 }], seed: 5 });
   // a 144 Hz frame: no step yet, but the press is remembered…
-  let r = s.tick(1 / 144, { p1: { jump: true } });
+  let r = s.tick(1 / 144, { p1: { heavy: true } });
   assert.equal(r.events.length, 0);
-  // …and the next frame's step jumps
+  // …and the next frame's step swings it
   r = s.tick(1 / 60, { p1: {} });
-  assert.ok(r.events.some(e => e.type === 'move' && e.anim === 'jump'), 'the jump pressed between steps happened');
+  assert.ok(r.events.some(e => e.type === 'move' && e.kind === 'heavy'), 'the Heavy pressed between steps happened');
+  // a Defend tap that is up again before the next step still rolls (a dodge) — once the Heavy is over
+  for (let k = 0; k < 6; k++) s.tick(0.2, { p1: {} });
+  s.tick(1 / 144, { p1: { defend: true } });
+  r = s.tick(1 / 60, { p1: {} });
+  assert.ok(r.events.some(e => e.type === 'roll'), 'the quick Defend tap rolled');
   assert.ok(r.alpha >= 0 && r.alpha < 1);
   const h = s.G.heroes[0];
   assert.ok('px' in h && 'pz' in h, 'previous positions are set for smooth drawing');
   // paused: presses are not kept for later
-  s.pause(); s.tick(1 / 60, { p1: { dash: true } }); s.resume();
+  s.pause(); s.tick(1 / 60, { p1: { attack: true } }); s.resume();
   r = s.tick(1 / 30, { p1: {} });
-  assert.ok(!r.events.some(e => e.kind === 'dash'), 'a press during the pause does not fire after it');
+  assert.ok(!r.events.some(e => e.kind === 'combo'), 'a press during the pause does not fire after it');
 });
 
 test('co-op trading: Give moves a bag item (or a worn one) to the other hero, and the save keeps it (#111)', () => {

@@ -2,9 +2,8 @@
 // accumulator, sets px/py/pz on every entity before each step (the renderer draws between the last two — lessons rule
 // 28), and carries every edge press that arrives between two steps into the next step, so no press is ever dropped.
 // The online session (js/net/session.js) has the same shape, so the play loop and the HUD don't care which one runs.
-import { createBrawl, step, STEP } from './sim/brawl.js';
+import { createBrawl, step, STEP, EDGES } from './sim/brawl.js';
 
-const EDGES = ['attack', 'heavy', 'jump', 'dash', 'grab', 'spell1', 'spell2', 'breaker'];
 const MAX_FRAME = 0.25;             // a long stall (a hidden tab) never runs more than this much game time at once
 
 export function createLocalSession({ data, T, chapter, heroes, seed = (Math.random() * 1e9) >>> 0, section = 0, ally = true }) {
@@ -21,7 +20,7 @@ export function createLocalSession({ data, T, chapter, heroes, seed = (Math.rand
     pause() { paused = true; },
     resume() { paused = false; for (const k in carry) carry[k] = {}; },
     leave() { left = true; paused = true; },
-    /** Run 0..n steps for this much real time. inputs: { pid: { mx, mz, block, attack, … } }. */
+    /** Run 0..n steps for this much real time. inputs: { pid: { mx, mz, defend, spellHeld, attack, heavy, spell } }. */
     tick(dtReal, inputs = {}) {
       const events = [];
       if (paused || left || G.over) return { events, alpha: 1 };
@@ -29,6 +28,7 @@ export function createLocalSession({ data, T, chapter, heroes, seed = (Math.rand
       for (const [pid, inp] of Object.entries(inputs)) {
         const c = carry[pid] || (carry[pid] = {});
         for (const k of EDGES) if (inp[k]) c[k] = true;
+        if (inp.defend) c.defend = true;   // a Defend tap shorter than a step still reaches the sim (a dodge)
       }
       acc += Math.min(MAX_FRAME, Math.max(0, dtReal));
       while (acc >= STEP) {
@@ -37,7 +37,7 @@ export function createLocalSession({ data, T, chapter, heroes, seed = (Math.rand
         for (const e of G.foes) snap(e);
         const now = {};
         for (const [pid, inp] of Object.entries(inputs)) {
-          now[pid] = { mx: inp.mx || 0, mz: inp.mz || 0, block: !!inp.block, spell1Held: !!inp.spell1Held, spell2Held: !!inp.spell2Held };
+          now[pid] = { mx: inp.mx || 0, mz: inp.mz || 0, defend: !!inp.defend || !!carry[pid]?.defend, spellHeld: !!inp.spellHeld };
           const c = carry[pid] || {};
           for (const k of EDGES) now[pid][k] = !!c[k];
           carry[pid] = {};

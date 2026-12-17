@@ -3,7 +3,7 @@
 // and snapshots: a changes-only stream applied in order equals a full snapshot of the same moment.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CODE_ALPHABET, newCode, cleanCode, cleanHero, cleanItem, cleanName, packInput, unpackInput, mergePresses, parseFrame, createBuckets, validate } from '../../js/net/protocol.js';
+import { CODE_ALPHABET, newCode, cleanCode, cleanHero, cleanItem, cleanName, packInput, unpackInput, mergePresses, BITS, PROTOCOL, parseFrame, createBuckets, validate } from '../../js/net/protocol.js';
 import { serverUrl } from '../../js/net/client.js';
 import { createPacker, createLatest, applySnap } from '../../js/net/snap.js';
 import { rollItem, starterGear } from '../../js/sim/items.js';
@@ -24,13 +24,13 @@ test('names: markup and control characters stripped, 16 characters at most', () 
   assert.equal(cleanName('   '), null);
 });
 
-test('a real hero passes: starter kit, rolled loot of every rarity, the spells it has learned', () => {
+test('a real hero passes: starter kit, rolled loot of every rarity; old spell slots are ignored', () => {
   const r = rng(9);
   for (const cls of Object.keys(data.classes.classes)) {
     const gear = starterGear(data.items, cls);
     for (let ch = 0; ch < 6; ch++) for (let k = 0; k < 30; k++) { const it = rollItem(data.items, { chapter: ch, cls, rand: r, minRarity: k % 2 ? 'storied' : 'common' }); if (it) { assert.ok(cleanItem(data.items, it, null, cls), JSON.stringify(it)); } }
-    const h = cleanHero(data, { name: 'Ash', cls, level: 8, xp: data.classes.levels[7] + 5, gear, spells: data.classes.classes[cls].spells.slice(1, 3), look: { hair: { id: 'short', color: '#222222' }, skin: '#c08060' }, story: { reached: 3 } });
-    assert.ok(!h.error, h.error); assert.equal(h.level, 8); assert.equal(h.reached, 3); assert.equal(h.spells.length, 2);
+    const h = cleanHero(data, { name: 'Ash', cls, level: 8, xp: data.classes.levels[7] + 5, gear, spells: ['frost_ring', 'whatever'], look: { hair: { id: 'short', color: '#222222' }, skin: '#c08060' }, story: { reached: 3 } });
+    assert.ok(!h.error, h.error); assert.equal(h.level, 8); assert.equal(h.reached, 3); assert.equal(h.spells, undefined, 'the one spell comes with the class');
   }
   // legendary bases roll as legendary and pass
   const leg = data.items.items.find(b => b.legendary);
@@ -50,8 +50,6 @@ test('junk heroes are refused, each with a reason the screen can show', () => {
     { ...ok, gear: { weapon: { ...ok.gear.weapon, rarity: 'rare', bonus: [{ stat: 'power', v: 2 }, { stat: 'power', v: 2 }] } } },
     { ...ok, gear: { weapon: { ...ok.gear.weapon, rarity: 'rare', bonus: [{ stat: 'speed', v: 2 }] } } },
     { ...ok, gear: { wings: ok.gear.weapon } }, { ...ok, gear: [] },
-    { ...ok, spells: ['fire_bolt'] }, { ...ok, spells: ['iron_skin'] }, { ...ok, spells: ['ground_slam', 'ground_slam'] }, { ...ok, spells: [] },
-    { ...ok, spells: ['ground_slam', 'war_shout', 'iron_skin'] },
   ];
   for (const h of bad) { const r = cleanHero(data, h); assert.ok(r.error, 'refused: ' + JSON.stringify(h)?.slice(0, 120)); assert.equal(typeof r.error, 'string'); }
   // odd but harmless fields are cleaned, not refused
@@ -61,13 +59,16 @@ test('junk heroes are refused, each with a reason the screen can show', () => {
 });
 
 test('inputs: packed small, presses survive being used together', () => {
-  const i = { mx: 0.5, mz: -1, block: true, attack: true, spell2: true };
+  // four buttons (round 3): Light, Heavy, Spell / Action presses; Defend + a held spell button as held bits
+  const i = { mx: 0.5, mz: -1, defend: true, attack: true, spell: true, spellHeld: true };
   const u = unpackInput(packInput(i));
-  assert.equal(u.mx, 0.5); assert.equal(u.mz, -1); assert.ok(u.block && u.attack && u.spell2 && !u.jump);
+  assert.equal(u.mx, 0.5); assert.equal(u.mz, -1); assert.ok(u.defend && u.attack && u.spell && u.spellHeld && !u.heavy);
+  assert.deepEqual(Object.keys(BITS).sort(), ['attack', 'defend', 'heavy', 'spell', 'spellHeld'], 'no old buttons on the wire');
+  assert.ok(PROTOCOL >= 2, 'the four-button protocol: an older page is told to reload');
   assert.equal(unpackInput([0, 0]), null); assert.equal(unpackInput([0.5, 0, 0]), null);
   assert.equal(unpackInput([900, -900, 0]).mx, 1, 'clamped');
-  const m = mergePresses({ mx: 1, jump: false }, { mx: -1, jump: true, block: true });
-  assert.equal(m.mx, 1); assert.ok(m.jump); assert.ok(!m.block, 'held keys come from the newer input only');
+  const m = mergePresses({ mx: 1, heavy: false }, { mx: -1, heavy: true, defend: true });
+  assert.equal(m.mx, 1); assert.ok(m.heavy); assert.ok(!m.defend, 'held keys come from the newer input only');
 });
 
 test('messages: unknown types, extra fields, wrong types and oversized frames are refused', () => {

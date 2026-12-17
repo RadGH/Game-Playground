@@ -134,9 +134,8 @@ function createOnline(ctx0) {
 
   /** The hero you bring, as the server checks it (js/net/protocol.js cleanHero). */
   function heroSummary(h) {
-    const D = C().data, Cl = D.classes.classes[h.cls];
-    const spells = (h.spells || []).filter(s => s && Cl.spells.includes(s) && D.classes.spells[s].level <= h.level);
-    return { name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, spells: spells.length ? spells : Cl.spells.slice(0, 1),
+    const D = C().data;
+    return { name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear,
       look: dressedLook(D.classes, D.items, { cls: h.cls, look: h.look, gear: h.gear }), story: { reached: h.story?.reached || 0, choices: h.story?.choices || {} } };
   }
   function sendMe() { if (S.hero) S.net?.send({ t: 'me', hero: heroSummary(S.hero) }); }

@@ -50,8 +50,6 @@ await closeSheet();
 await tap('.wr-map-foot [data-act="bag"]'); await shot('bag', 2500);
 await tap('.wr-inv [data-slot="weapon"]'); await shot('bag-weapon', 600);
 await closeSheet();
-await tap('.wr-map-foot [data-act="spells"]'); await shot('spells', 600);
-await closeSheet();
 await tap('[data-act="start"]');
 await page.waitForFunction(() => window.gameEye.state().screen === 'story');
 await shot('story', 2500);

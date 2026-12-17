@@ -5,7 +5,7 @@ import { account } from '../../../../shared/rgs-account.js';
 import { ask } from '../../../../shared/dialog.js';
 import { icon } from './icons.js';
 import { esc } from './text.js';
-import { fmt, pct } from '../../../../shared/format.js';
+import { fmt } from '../../../../shared/format.js';
 import { openSheet } from './kit.js';
 import { displayOfLook, setDisplay } from '../render/tabard-look.js';
 import { getTextureFilter, setTextureFilter } from '../../../../shared/texfilter.js';
@@ -17,7 +17,6 @@ export function openMenu(app, { onClose = null } = {}) {
   const items = [
     inPlay && ['resume', 'play', 'Resume', 'wr-primary'],
     lead && (inPlay || app.screen === 'map') && ['bag', 'bag', 'Bag and gear'],
-    lead && (inPlay || app.screen === 'map') && ['spells', 'book', 'Spells'],
     ['settings', 'cog', 'Settings'], ['controls', 'keyboard', 'Controls'], ['whatsnew', 'scroll', "What's new"], ['report', 'bug', 'Report a bug'], ['lag', 'clock', 'Send a lag report'],
     ['credits', 'star', 'Credits'], ['account', 'user', app.user ? `Sign out (${app.user.username || 'account'})` : 'Sign in'],
     inPlay ? ['leave', 'map', online ? 'Leave the room' : 'Leave chapter', 'wr-ghost'] : app.screen !== 'title' && ['title', 'back', 'Title screen', 'wr-ghost'],
@@ -36,7 +35,6 @@ export function openMenu(app, { onClose = null } = {}) {
     switch (b.dataset.act) {
       case 'resume': sh.close(); break;
       case 'bag': (await import('./inventory.js')).openInventory(app, lead, { live: inPlay }); break;
-      case 'spells': (await import('./spells.js')).openSpells(app, lead, { live: inPlay }); break;
       case 'settings': openSettings(app); break;
       case 'controls': openControls(app); break;
       case 'whatsnew': app.whatsNew.open(); break;
@@ -57,7 +55,7 @@ export function openMenu(app, { onClose = null } = {}) {
   return sh;
 }
 
-/** The hero the menu's Bag / Spells open: the first local player's (in a chapter) or the map's hero. */
+/** The hero the menu's Bag opens: the first local player's (in a chapter) or the map's hero. */
 function currentHero(app) {
   const s = app.session;
   if (s) { const slot = (app.party || []).find(p => !p.bot && s.localPids?.includes(p.pid)) || (app.party || []).find(p => !p.bot); return slot ? app.hero(slot.heroId) : null; }
@@ -138,7 +136,7 @@ const TEX_TEXT = { crisp: 'Painted pixels stay sharp up close, like classic game
 const MODELS_TEXT = { hd: 'Hand-painted heroes and monsters', legacy: 'The original round heroes and monsters' };
 
 /** The keyboard layout choice (owner #93): keyboard and mouse is the default; the round-1 keys-only layout stays. */
-const LAYOUT_TEXT = { kbm: ['Keyboard and mouse', 'WASD to walk, left click attacks, right click is Heavy, 1 and 2 cast'], kb: ['Keyboard only', 'WASD or arrows to walk, J attacks, K is Heavy, U and I cast'] };
+const LAYOUT_TEXT = { kbm: ['Keyboard and mouse', 'WASD to walk, left click Light, right click Heavy, E Spell, Space Defend'], kb: ['Keyboard only', 'WASD or arrows to walk, J Light, K Heavy, L Spell, Space Defend'] };
 function layoutRow(S) {
   return `<div class="wr-set-row"><div><b>Keyboard layout</b><small data-layout-sub>${esc(LAYOUT_TEXT[S.keys]?.[1] || '')}</small></div>
     <div class="wr-toggle" role="group" aria-label="Keyboard layout">${KEYBOARD_LAYOUTS.map(id => `<button type="button" class="${S.keys === id ? 'on' : ''}" data-layout="${id}" aria-pressed="${S.keys === id}">${id === 'kbm' ? 'With mouse' : 'Keys only'}</button>`).join('')}</div></div>`;
@@ -162,38 +160,38 @@ async function restore(app) {
   if (yes) { app.noSave = true; await app.cloud.restoreBackup(); }
 }
 
-/** Every control, from the one binding table (rule 34), for each way to play. */
+/** Every control, from the one binding table (rule 34), for each way to play: six rows — Move, Light, Heavy,
+ *  Spell / Action, Defend, Menu (round 3: four buttons). */
 export function openControls(app) {
-  const HELP = { ...ACTION_HELP, breaker: `Knock back everyone around you for ${pct(app.T.breakerCost)} of your health` };
-  const acts = ['left', 'right', 'up', 'down', 'attack', 'heavy', 'jump', 'dash', 'block', 'grab', 'spell1', 'spell2', 'breaker', 'pause'];
+  const acts = ['move', 'attack', 'heavy', 'spell', 'defend', 'pause'];
+  const HELP = { ...ACTION_HELP, move: 'Along the street and up or down it (up walks into the street)' };
   const keysOf = (id, a) => {
-    const S = SCHEMES[id]; const list = (S.move?.[a] || S.keys?.[a] || []).map(keyName);
+    const S = SCHEMES[id];
+    if (a === 'move') return [['up', 'left', 'down', 'right'].map(d => keyName(S.move[d][0])).join(' '), ...(S.move.up[1] ? [['up', 'left', 'down', 'right'].map(d => keyName(S.move[d][1])).join(' ')] : [])];
+    const list = (S.keys?.[a] || []).map(keyName);
     if (S.mouse && S.buttons?.[a] != null) list.unshift(MOUSE_LABELS[S.buttons[a]]);
     return [...new Set(list)];
   };
-  const padOf = a => {
-    const S = SCHEMES.pad;
-    if (a in S.dpad) return ['Left stick', `D-pad ${a === 'up' ? '↑' : a === 'down' ? '↓' : a === 'left' ? '←' : '→'}`];
-    const out = (S.buttons[a] || []).map(padName); if (a === 'breaker') out.push('L3 + R3'); return out;
-  };
+  const padOf = a => (a === 'move' ? ['Left stick', 'D-pad'] : (SCHEMES.pad.buttons[a] || []).map(padName));
   const tab = (id, label) => `<button type="button" role="tab" class="wr-tab" data-ctab="${id}">${label}</button>`;
   const sh = openSheet({ title: 'Controls', wide: true, cls: 'wr-controls', body: `<div class="wr-tabs" role="tablist">${tab('kb', 'Keyboard')}${tab('two', 'Two on one keyboard')}${tab('pad', 'Controller')}${tab('touch', 'Touch')}</div><div class="wr-ctl-body"></div>` });
   const body = sh.body.querySelector('.wr-ctl-body');
   const kbd = list => list.map(k => `<kbd>${esc(k)}</kbd>`).join(' ');
   const table = cols => `<table class="wr-ctl"><thead><tr><th>Action</th>${cols.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${acts.map(a => `<tr><th scope="row"><b>${esc(ACTION_NAMES[a])}</b>${HELP[a] ? `<small>${esc(HELP[a])}</small>` : ''}</th>${cols.map(c => `<td>${kbd(c[1](a))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const reviveLine = 'Stand beside a fallen partner to help them up.';
   function show(id) {
     sh.body.querySelectorAll('[data-ctab]').forEach(t => { const on = t.dataset.ctab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     if (id === 'kb') {
       const L = app.settings.keys;
-      body.innerHTML = `${layoutRow(app.settings)}${table([[LAYOUT_TEXT[L][0], a => keysOf(L, a)]])}<p class="wr-dim">Tap a direction twice to dash. W walks up the street, S walks toward you.${L === 'kbm' ? ' Hold 1 or 2 to keep a spinning spell going.' : ''}</p>`;
+      body.innerHTML = `${layoutRow(app.settings)}${table([[LAYOUT_TEXT[L][0], a => keysOf(L, a)]])}<p class="wr-dim">${reviveLine}</p>`;
     }
     else if (id === 'two') body.innerHTML = table([['Left player', a => keysOf('kbL', a)], ['Right player', a => keysOf('kbR', a)]]) + '<p class="wr-dim">Join from Local co-op with F (left keys) and K (right keys). With the mouse layout, the mouse player can share the keyboard with the right-keys player.</p>';
-    else if (id === 'pad') body.innerHTML = table([['Controller', padOf]]) + '<p class="wr-dim">In menus: the d-pad or stick moves, A presses, B goes back. Flick the stick twice to dash.</p>';
+    else if (id === 'pad') body.innerHTML = table([['Controller', padOf]]) + `<p class="wr-dim">The bumpers and triggers are there too: RB is Spell / Action, LB, LT and RT are Defend. In menus: the d-pad or stick moves, A presses, B goes back. ${reviveLine}</p>`;
     else body.innerHTML = `<ul class="wr-touch-help"><li>${icon('touch')}<span><b>Stick</b> bottom left: walk, and up or down the street</span></li>
-      <li>${icon('attack')}<span><b>Attack, Heavy, Jump, Dash, Block</b>: hold Block to keep your guard up</span></li>
-      <li>${icon('spell')}<span><b>Spell buttons</b> show the spell's name; greyed out while it recharges or you lack mana. Hold one to keep a spinning spell going</span></li>
-      <li>${icon('breaker')}<span><b>Breaker</b> knocks everyone around you back for ${pct(app.T.breakerCost)} of your health</span></li>
-      <li>${icon('grab')}<span><b>Grab</b> appears when a road weapon is at your feet</span></li></ul>`;
+      <li>${icon('attack')}<span><b>Light</b> (the big button) and <b>Heavy</b> beside it</span></li>
+      <li>${icon('spell')}<span><b>Spell / Action</b> on top shows your spell's name and fills as it charges. Near a road weapon it reads Pick up</span></li>
+      <li>${icon('block')}<span><b>Block</b> or <b>Dodge</b> on the right: hold it to block with a shield, tap it to roll without one</span></li>
+      <li>${icon('heart')}<span>${reviveLine}</span></li></ul>`;
   }
   sh.body.addEventListener('click', e => {
     const t = e.target.closest('[data-ctab]'); if (t) show(t.dataset.ctab);

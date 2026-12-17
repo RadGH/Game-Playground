@@ -11,7 +11,7 @@ export const data = loadData();
 export const T = loadTuning();
 
 export const heroOf = (cls, name, o = {}) => ({ name, cls, level: 2, xp: data.classes.levels[1], gear: starterGear(data.items, cls),
-  spells: data.classes.classes[cls].spells.slice(0, 1), look: { hair: { id: 'short', color: '#3a2a1a' } }, story: { reached: 2 }, ...o });
+  look: { hair: { id: 'short', color: '#3a2a1a' } }, story: { reached: 2 }, ...o });
 
 export function setup({ seed = 7, maxRooms, testHooks = true } = {}) {
   let t = 1e6;

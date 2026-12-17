@@ -11,7 +11,7 @@ const menu = (name, act, wait) => ({
   close: esc,
 });
 const hero = () => window.app.save.heroes[0]?.id;
-// a touch player's real input: drag the stick right, then tap Attack
+// a touch player's real input: drag the stick right, then tap Light
 const stickRight = async page => {
   const box = await page.locator('.wr-stick').boundingBox();
   const s = page.locator('.wr-stick'), at = (x, y) => ({ pointerId: 9, clientX: x, clientY: y, isPrimary: true, pointerType: 'touch' });
@@ -64,15 +64,12 @@ export default {
       input: async (page, ctx) => { await click(page, '.wr-shop [data-from="shop"]', ctx); await page.waitForTimeout(300); }, close: esc },
     { name: 'bag', open: async (page, ctx) => { await page.evaluate(() => { const h = window.app.save.heroes[0]; h.gold = 400; h.bag.push({ uid: 'walk1', base: 'briarwood_duelist_weapon', rarity: 'rare', bonus: [{ stat: 'crit', v: 2 }] }, { uid: 'walk2', base: 'leg_bellbreaker', rarity: 'legendary', bonus: [{ stat: 'power', v: 4 }] }); }); await click(page, '.wr-map-foot [data-act="bag"]', ctx); await page.waitForSelector('.wr-inv .wr-slot'); await page.waitForTimeout(2500); },
       input: async (page, ctx) => { await click(page, '.wr-bag [data-uid]', ctx); await page.waitForTimeout(400); }, close: esc },
-    { name: 'spells', open: async (page, ctx) => { await click(page, '.wr-map-foot [data-act="spells"]', ctx); await page.waitForSelector('.wr-spell-card'); },
-      input: async (page, ctx) => { await click(page, '.wr-spell-slot[data-slot="1"]', ctx); await page.waitForTimeout(200); }, close: esc },
     { name: 'story', open: async (page, ctx) => { await click(page, '[data-act="start"]', ctx); await screen(page, 'story'); await page.waitForTimeout(2500); },
       input: ['Space', 'Space', 'wait:600'], inputPhone: async page => { await page.locator('.wr-story-box').tap(); await page.locator('.wr-story-box').tap(); await page.waitForTimeout(600); } },
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-act="skip"]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().players.length > 0); await page.waitForTimeout(3000); },
       live: true, input: ['KeyD:900', 'Space', 'wait:300'], inputPhone: stickRight },
     { name: 'pause', open: async (page, ctx) => { await click(page, '.wr-pause-btn', ctx); await page.waitForSelector('.wr-menu'); }, close: esc },
     menu('play-bag', 'bag', '.wr-inv .wr-slot'),
-    menu('play-spells', 'spells', '.wr-spell-card'),
     { name: 'results', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.test.win()); await screen(page, 'results', 30000); await page.waitForTimeout(2500); },
       input: async (page, ctx) => { await click(page, '[data-vote="down"]', ctx); await page.waitForTimeout(300); } },
     { name: 'outro', open: async (page, ctx) => { await click(page, '.wr-results-foot [data-act="next"]', ctx); await screen(page, 'story'); await page.waitForTimeout(2500); },

@@ -11,7 +11,7 @@ import { createBrawl, step, spawnFoe } from '../../js/sim/brawl.js';
 import { starterGear } from '../../js/sim/items.js';
 
 const VIEW = { G: ['camX', 'phase', 'secI', 'ch', 'quakeT', 't', 'over', 'outcome'],
-  hero: 'id pid name cls level xp gear look x y z px py pz dir state anim hp max mp mpMax lives pickup invT buffs spells cds reviveT downClock gold'.split(' '),
+  hero: 'id pid name cls level xp gear look x y z px py pz dir state anim hp max charge chargeMax lives pickup invT buffs spell counterT reviveT downClock gold'.split(' '),
   foe: 'id kind side team name boss x y z px py pz dir state anim hp max invT freezeT burnT'.split(' ') };
 
 /** Run the room: Ann's inputs come from `inputA(i)`, Ben's from the client-side bot; both sessions tick every step. */

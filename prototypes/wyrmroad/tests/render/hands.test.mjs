@@ -18,8 +18,8 @@ const { CHIBI2_CLIP_SECONDS } = await import('../../../../avatar-3d/js/chibi2-mo
 const items = JSON.parse(readFileSync(new URL('../../data/items.json', import.meta.url))).items;
 const classes = JSON.parse(readFileSync(new URL('../../data/classes.json', import.meta.url)));
 const twoHanded = [...new Set(items.filter(i => i.slot === 'weapon' && i.hand === 'two').map(i => i.look.held.id))];
-// every clip a two-hander plays in the game: Vanguard / Arcanist moves + spells, the loops, hurt and jump
-const C = classes.classes, moveClips = cls => [...C[cls].combo.map(m => m.anim), C[cls].heavy.anim, C[cls].air.anim, C[cls].dash.anim, C[cls].grabHit.anim, ...C[cls].spells.map(s => classes.spells[s].anim)];
+// every clip a two-hander plays in the game: Vanguard / Arcanist moves + their spell, the loops, hurt and jump (a legacy roll)
+const C = classes.classes, moveClips = cls => [...C[cls].combo.map(m => m.anim), C[cls].heavy.anim, C[cls].roll.anim, C[cls].counter.anim, classes.spells[C[cls].spell].anim];
 const LOOPS = ['idle', 'walk', 'run', 'ready', 'guard', 'block', 'jump', 'hit'];
 const LEFT_FREE = new Set(['cast', 'castPoint', 'throw', 'dead', 'cheer', 'pray', 'kick', 'punch', 'talk']);
 

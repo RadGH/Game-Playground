@@ -20,7 +20,7 @@ this tree). If `git commit` hits `index.lock`, wait a few seconds and retry.
 
 ```js
 import { createBrawl, step, STEP, DEPTH } from './js/sim/brawl.js';
-const G = createBrawl({ data, T, chapter: 'millbrook', heroes: [{ pid, name, cls, level, xp, gear, look, ctrl }], seed });
+const G = createBrawl({ data, T, chapter: 'millbrook', heroes: [{ pid, name, cls, level, xp, gear, preset, ctrl }], seed });
 step(G, { [pid]: { mx, mz, attack, heavy, spell, defend, spellHeld } });   // 1/60 s — four buttons (round 3)
 ```
 - `data` = `{ classes, enemies, chapters, items, story }` (the five JSON files). `T` = plain tuning values (`loadTuning` object).
@@ -33,7 +33,7 @@ step(G, { [pid]: { mx, mz, attack, heavy, spell, defend, spellHeld } });   // 1/
 
 ### What the renderer and HUD may read (the VIEW STATE — the online mirror reproduces exactly these)
 - `G.camX`, `G.phase` ('walk' | 'fight'), `G.secI`, `G.ch` (chapter def), `G.quakeT`, `G.t`, `G.over`, `G.outcome`.
-- `G.heroes[]`: `id pid name cls level xp gear look x y z px py pz dir state anim hp max charge chargeMax lives pickup
+- `G.heroes[]`: `id pid name cls level xp gear preset x y z px py pz dir state anim hp max charge chargeMax lives pickup
   invT buffs spell counterT reviveT downClock gold` (state `roll` = a dodge roll; `charge` = seconds until the spell is ready).
 - `G.foes[]`: `id kind side team name boss x y z px py pz dir state anim hp max invT freezeT burnT` (side 'ally' = Grell
   fighting beside you).
@@ -72,31 +72,40 @@ view.scenic(on)                     // map/creator backdrops: slow pan over the 
 view.setShot({ pos, target, fov } | null)   // a directed camera (story stage, review pages); null gives it back
 const st = createStage(view, { data, scene, chapter, where, heroes })   // story scenes acted in the street (stage.js):
 st.line(i); st.reveal(n); st.safe({ top, bottom }); st.wide(); st.update(dt); st.dispose()   // directions: top of js/ui/story.js
-const p = await createPreview(canvas);  p.setLook(look, cls); p.setAnim('idle' | 'cheer' | …); p.spin(on)
-const url = await renderPortrait({ look } | { creature }, { size: 128 })   // portrait drawn from the 3D model
-// hands.js: two-handers held in both hands in every clip (left-hand reach + w2_ strikes + w2s_ staff carries) and
-// WEAPON_LENGTH (least drawn length per weapon kind, also used by item icons); actors.js bodyShape: form decides the chest
+const p = await createPreview(canvas, { data });  p.setHero({ cls, gear, preset }); p.setAnim('idle' | 'cheer' | …); p.spin(on); p.setFocus('face' | 'body')
+const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, { size: 128, data })   // from the 3D model
 // Acts II/III: themes-acts.js (18 streets, built with themes.js K), fx-acts.js (strips 'col'/'row', zone looks, hazard
 // patches, rise/expose/sky/gust/calm/enrage/burst; ZONE_LOOKS), actors.js giants (def.backEdge: behind the street,
 // lunging to e.x/e.z with a gold ring while `part` is down) + render hints (ghost/glass/veins/pale/wet/tint),
-// view.js builds Ossmara's fly-over body with a sky chapter. View state read: foes' hidden, part, homeZ, state rise/calm.
+// view.js builds Ossmara's stone body (surging behind the street while her fire comes up through the road) with a sky chapter. View state read: foes' hidden, part, homeZ, state rise/calm.
 ```
 
-## High-detail models (2026-11-23)
+## Bodies (R2 2026-12-16: Tabard, fal and the kit-built giants — nothing else)
 
-- `settings.models` ('hd' | 'legacy' | null = ask: `js/ui/models.js` on the first start) → `createView({ models })` and
-  `view.options.models` (read every frame; a change calls `actors.setModels`, every actor rebuilds, the old body stays
-  until the new one is built). `createPreview(canvas, { models })`, `renderPortrait(spec, { data, models })`.
-- `js/render/hd-map.js` (pure, node-tested): `hdIndex(map, falCatalog, tabardData)`, `hdSpecFor(H, data, e, look)` →
-  `{ type: 'fal', body, weapon, offhand, tint, glow } | { type: 'tabard', body, items } | null` (null = legacy body),
-  `tabardFromLook(H, look)`, `pickClip(H, name, has)`. Data: `data/hd-models.json`.
+- No models setting: `createView({ canvas, data, quality, T })`, `createPreview(canvas, { data, quality })`,
+  `renderPortrait(spec, { size, data })`. A settings `models` value from before R2 is ignored.
+- `js/render/hd-map.js` (pure, node-tested): `hdIndex(map, falCatalog, tabardData)`, `hdSpecFor(H, data, e)` →
+  `{ type: 'tabard', body, items, look, banner?, bannerOn?, display?, dual? }` (heroes: `e.cls + e.gear + e.preset (+ e.pickup)`,
+  `heroTabard`; story people: `e.side 'npc' + e.speaker`) | `{ type: 'fal', body, weapon, offhand, tint, recolour?, glow,
+  aura?, ghost? }` | `{ type: 'giant', giant: 'serpent' | 'undermaw' | 'roothand', mood? }` | null (nothing mapped: the
+  hd-models test keeps that from happening). Also `wornOf(data, { cls, gear, pickup })` (the parts gear shows),
+  `tabardWear(H, worn)`, `tabardFromLook(H, look)` (story people in data, old saves), `portraitWho(data, spec)`,
+  `pickClip(H, name, has)`. Data: `data/hd-models.json`.
 - `js/render/hd.js`: `loadHdKit()` (the map + `avatar-3d/fal` catalog + `avatar-3d/tabard` data, imported in place),
-  `buildHd(spec, { hull })` → a body with the legacy body's shape (`obj kind h mats anim play loop update dispose`),
-  `kind` 'fal' | 'tabard', `hd: true`. One-shots: `play(name, { dur, wind })` — the model clip's blow (`strike`) meets
-  the sim's `wind`. `actors.js` loads hd.js only when HD is chosen (`import()`), so the legacy path never loads it.
-- Public copy: the page loads `avatar-3d/fal/js/fal.js`, `fal/data/catalog.json`, `fal/models/final/**` and
-  `avatar-3d/tabard/js/tabard.js`, `tabard/data/*`, `tabard/models/**` from the playground snapshot (all committed; none
-  under tools/publish-pages.sh EXCLUDE). New models must be committed to ship.
+  `buildHd(spec, { hull, low, pace, lod, clothDetail })` → a body `{ obj kind h mats anim play loop update dispose }`,
+  `kind` 'fal' | 'tabard' | 'giant'. Tabard bodies also `setLook(look)` (restyle in place), `standUp(dur)`, `talk(on)`,
+  `mood(name)`, `hips` (the belt lantern's bone). One-shots: `play(name, { dur, wind })` — the model clip's blow
+  (`strike`) meets the sim's `wind`.
+- `js/render/giants.js`: `buildGiant(spec, { low })` (Biome Kit rocks + Tree Kit bark, instanced) and `flameAura`.
+- `js/render/actors.js`: one body per actor from hd.js (a capsule only while the first builds); bodies pooled by spec
+  key; `preload(ch, heroes)` builds one per foe kind + each hero behind the loading cover, a frame between Tabard's
+  heavy steps (`pace`); bones re-sent to the GPU only when the body moved (`lazyBones`); hair / capes calm away from the
+  camera; Tabard's far model (P2 `lod`) for non-heroes on Low.
+- Portrait specs: `{ hero: { cls, gear, preset } }` | `{ who: speaker / foe / boss id }` (`app.heroSpec(h)` makes the first).
+- Public copy: the page loads `avatar-3d/fal/**`, `avatar-3d/tabard/**`, `biomekit/js` + `data` + `textures`,
+  `treekit/js` + `data`, `model-library/js/recolour.js` and `iconkit/data/items.json` + `iconkit/layers/tabard/**` from the
+  playground snapshot (all committed). The room server imports `avatar-3d/tabard/js/preset.js` + `banner.js`
+  (`cleanPreset`): the RGS release list for wyrmroad must carry them.
 
 ## Acts II/III (round 2)
 
@@ -110,14 +119,15 @@ const url = await renderPortrait({ look } | { creature }, { size: 128 })   // po
   `releaseHold(G)`. Locally `js/ui/bossscene.js` plays the lines and releases; online only the host's `release`
   message counts, and the server releases by itself after 8 s + 6 s per line (60 s at most).
 - **Giants:** enemies with `backEdge: true` live behind the street and expose parts to be hit (`js/sim/big.js`, header).
-  Chapter `sky` = Ossmara's fire on foes only, warned first.
+  Chapter `sky` = Ossmara's fire up through the road on foes only, warned first (she is a stone serpent in the earth).
 - **Gear:** loot uses the chapter's `tier` (6–11 for Acts II/III), not its place in the list; levels go to 20, the 4th
   class move opens at 13.
 
 ## Save (UI helper — `js/save.js`)
 
 localStorage key `wyrmroad.save.v1`, cloud saves through `shared/rgs-cloudsave.js` with the full conflict kit
-(game-standards §3). Shape: `{ v: 1, playedAt, heroes: [{ id, name, cls, look, level, xp, gold, gear: { slot: item },
+(game-standards §3). Shape (SAVE_VERSION 2 since R2; a version-1 save loads: each hero's old Chibi-shaped `look` becomes its
+`preset` once and is dropped): `{ v: 2, playedAt, heroes: [{ id, name, cls, preset (Tabard look preset), level, xp, gold, gear: { slot: item },
 bag: [item], spells: [id, id], story: { reached, done: [ids], ending: act1 choice (old readers), choices: { act1, act2 }, finale,
 endings: [ids] }, playTime }],
 settings }`. Items are `{ uid, base, rarity, bonus }` (js/sim/items.js).

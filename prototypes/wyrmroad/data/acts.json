@@ -1,9 +1,9 @@
 {
-  "_doc": "Acts and routes (docs/STORY.md). Act I's chapters live in chapters.json; Acts II and III here, same chapter shape (sections, waves, crates, banter, tier, level, theme) plus: act (2|3), path (the route key), bossScene (story scene played when the boss section's fight starts, before the boss walks in), sky (Ossmara breathes fire on foes: { who, fire: 'gold'|'green', every: seconds }), ending (the finale's ending id, for the last chapter of each Act III road). routes: act1 = chapter ids; act2[act1 choice] = ids; act3['<act1>.<act2>'] = ids. choices: the scene whose `choice` decides each act's road. endings: id → name + line shown on the map and hero card.",
+  "_doc": "Acts and routes (docs/STORY.md). Act I's chapters live in chapters.json; Acts II and III here, same chapter shape (sections, waves, crates, banter, tier, level, theme) plus: act (2|3), path (the route key), bossScene (story scene played when the boss section's fight starts, before the boss walks in), sky (Ossmara sends fire up through cracks in the road onto foes — she is a stone serpent in the earth, never in the sky: { who, fire: 'gold'|'green', every: seconds }), ending (the finale's ending id, for the last chapter of each Act III road). routes: act1 = chapter ids; act2[act1 choice] = ids; act3['<act1>.<act2>'] = ids. choices: the scene whose `choice` decides each act's road. endings: id → name + line shown on the map and hero card.",
   "acts": [
     { "n": 1, "name": "Act I", "title": "The Wyrmroad" },
     { "n": 2, "name": "Act II", "title": { "free": "The Undermaw", "hold": "The Lantern Crown" } },
-    { "n": 3, "name": "Act III", "title": { "free.bond": "The Wyrm Beneath Halvenmark", "free.seal": "The Wyrm's Wrath", "hold.crown": "Crown of Lanterns", "hold.break": "Unbound Fire" } }
+    { "n": 3, "name": "Act III", "title": { "free.bond": "The Land Awake", "free.seal": "The Wyrm's Wrath", "hold.crown": "Crown of Lanterns", "hold.break": "Unbound Fire" } }
   ],
   "routes": {
     "act1": ["millbrook", "thornwood", "saltmere", "greyspire", "spine", "crownhollow"],

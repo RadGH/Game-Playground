@@ -339,10 +339,11 @@ export async function createPreview(canvas, { data = null, quality = 'high', bac
     let hy = H * 0.88, hz = 0;
     const hb = body?.tabard?.bones?.Head || body?.tabard?.bones?.head;
     if (hb) { hb.getWorldPosition(_head); hy = _head.y; hz = _head.z * 0.5; }
-    const span = 0.62, dh = Math.max(span / 2 / Math.tan(vfov / 2), (span * 0.62) / aspect / Math.tan(vfov / 2));
+    // head and shoulders with room above the hair: the stage's own buttons sit over its top edge (a short, wide phone stage)
+    const span = 0.8, dh = Math.max(span / 2 / Math.tan(vfov / 2), (span * 0.62) / aspect / Math.tan(vfov / 2));
     const k = camK * camK * (3 - 2 * camK);
-    camera.position.set(0, H * 0.6 + (hy + 0.03 - H * 0.6) * k, d + (dh + hz - d) * k);
-    camera.lookAt(0, H * 0.5 + (hy - 0.02 - H * 0.5) * k, hz * k);
+    camera.position.set(0, H * 0.6 + (hy + 0.12 - H * 0.6) * k, d + (dh + hz - d) * k);
+    camera.lookAt(0, H * 0.5 + (hy + 0.08 - H * 0.5) * k, hz * k);   // (the Head bone sits at the skull's base: aim above it)
   }
   function loop() {
     if (disposed) return;

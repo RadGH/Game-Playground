@@ -47,7 +47,7 @@ export default {
     { name: 'creator-hair', open: async (page, ctx) => { await click(page, '[data-tab="hair"]', ctx); await page.waitForTimeout(600); },
       input: async (page, ctx) => { await click(page, '[data-row="hair"] [data-step="1"]', ctx); await page.waitForTimeout(1500); } },
     { name: 'creator-body', open: async (page, ctx) => { await click(page, '[data-tab="body"]', ctx); await page.waitForTimeout(600); },
-      input: async (page, ctx) => { await click(page, '[data-toggle="form"][data-v="fem"]', ctx); await page.waitForTimeout(1500); } },
+      input: async (page, ctx) => { await click(page, '[data-toggle="body"][data-v="female"]', ctx); await click(page, '[data-banner="new"]', ctx); await page.waitForTimeout(1500); } },
     { name: 'creator-list', open: async (page, ctx) => { await click(page, '[data-tab="hair"]', ctx); await click(page, '[data-list="hair"]', ctx); await page.waitForSelector('.wr-pick-grid'); }, close: esc },
     { name: 'map', open: async (page, ctx) => { await click(page, '[data-act="create"]', ctx); await screen(page, 'map'); await page.waitForTimeout(1200); },
       input: async (page, ctx) => { await click(page, '[data-ch="saltmere"]', ctx); await page.waitForTimeout(400); },

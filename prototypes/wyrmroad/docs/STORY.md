@@ -18,7 +18,7 @@ Act II  The Undermaw: Brokenreach → The Underway → Bellwater   The Lantern C
      ── choice at Bellwater ──┐                                 ── choice in the Kiln ──┐
      "Ring the bells"  "Chain her over the pit"                 "Keep the lantern"  "Smash the lantern"
          (bond)              (seal)                                  (crown)              (break)
-Act III  Wings over         The Wyrm's Wrath                     Crown of Lanterns     Unbound Fire
+Act III  The Land Awake    The Wyrm's Wrath                     Crown of Lanterns     Unbound Fire
          Halvenmark         Ashfall → Bell Foundry →             Siege of Halvenhold → The Wild Wyrm →
          Halvenhold → On    The Great Bell Tower                 Millbrook's Last      Wraithlight Abbey →
          the Wyrm's Back →  FINAL: Ossmara the                   the Gate → Inside the    The Burning Crown
@@ -30,6 +30,13 @@ Act III  Wings over         The Wyrm's Wrath                     Crown of Lanter
 
 24 chapters in all; any one play-through is 12 (6 + 3 + 3). Four endings. 18 new bosses. The wyrm (her name is
 **Ossmara**, learned in Act II) is a friend on two paths, a leashed weapon on one, and the final boss on one.
+
+**Her body (owner 2026-12-16, D4: "Dragons would not go well")**: Ossmara is NOT a dragon. She is a wingless serpent of
+stone, moss and roots — the land itself; the Wyrmroad runs along her back. She moves through the earth: she rises out of
+the ground, sinks back into it and surges through hills and mountainsides. Her fire comes UP through cracks in the road,
+never down from the sky. Her brood on the wrath road are ash imps led by the Imp Queen (the Brood Mother); the creatures
+of her spine are stonelings. Lines that said she flies, has wings or fights "above the clouds" were rewritten (R2) with
+the same story beats.
 
 Progress follows the hero's choices (`js/sim/route.js`). A choice is made when its scene is reached in play; replaying
 that chapter lets the hero choose again (the road after it changes; chapters done on the other road stay done).
@@ -81,21 +88,24 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 
 ## Act III — four roads
 
-**Free + bond: "Wings over Halvenmark"** (Ossmara breathes fire on your foes from the sky in every fight)
+**Free + bond: "The Land Awake"** (in every fight Ossmara sends fire up through cracks in the road onto your foes)
 - 10 **Halvenhold** — the capital at night, the Undermaw's hollowborn pouring up through the streets. Boss **Queen Isolde,
   Hollow-ridden** (you free her by beating her).
-- 11 **On the Wyrm's Back** — a fight on Ossmara's back above the clouds; wingspawn drop aboard. Boss **Gloomwing**.
+- 11 **On the Wyrm's Back** — a fight on Ossmara's back as she surges through a mountainside, the rock face streaming
+  past; wingspawn follow through the stone. Boss **Gloomwing**.
 - 12 **The Undermaw** — the pit's floor: a ring of roots and teeth around a beating heart. **FINAL: the Undermaw**
-  (roots → the eye → the heart; Ossmara dives in for phase 3). Ending **"The Wyrm's Friend"**.
+  (roots → the eye → the heart; Ossmara bursts up through the pit floor for phase 3). Ending **"The Wyrm's Friend"**.
 
 **Free + seal: "The Wyrm's Wrath"** (Ossmara is the enemy)
-- 10 **Ashfall** — burning fields; her brood burns the villages. Boss **the Brood Mother**.
+- 10 **Ashfall** — burning fields; ash imps pour out of the cracks she leaves and burn the villages. Boss **the Imp Queen**
+  (id brood_mother: the winged imp, giant and recoloured, calling her ash imps).
 - 11 **The Bell Foundry** — casting the Great Bell, the only song she might remember. Boss **the Bronze Warden**.
-- 12 **The Great Bell Tower** — storm, the tower's top, Ossmara circling. **FINAL: Ossmara the Unforgiving** (claws,
-  breath lines, wing gusts, dives). Ending **"The Last Song"**: you ring the bell; she remembers it, and lies down to
+- 12 **The Great Bell Tower** — storm, the tower's top, Ossmara coiled round its foot, rearing out of the hill.
+  **FINAL: Ossmara the Unforgiving** (coil strikes, fire through the cracks, quakes that shake stones loose, into the
+  earth and up under you). Ending **"The Last Song"**: you ring the bell; she remembers it, and lies down to
   sleep for good, becoming a new range of hills.
 
-**Hold + crown: "Crown of Lanterns"** (Ossmara, leashed, breathes green fire for you — a grim help)
+**Hold + crown: "Crown of Lanterns"** (Ossmara, leashed, sends green fire up through the road for you — a grim help)
 - 10 **The Siege of Halvenhold** — you march on the capital. Boss **Queen Isolde** (silver armour, the real queen).
 - 11 **Millbrook Bars the Gate** — home, at night, barricaded against you. Boss **Grell and Tamsin** together.
 - 12 **Inside the Lantern** — the lantern burns your hand; you fight inside the glass. **FINAL: Aldric Eternal**.
@@ -107,7 +117,7 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 - 11 **Wraithlight Abbey** — Greyspire at night, ghost-green: Aldric's freed spirit raises the dead Order. Boss
   **Vessa, Wraith-bound**.
 - 12 **The Burning Crown** — Crownhollow again, on fire. **FINAL: the Lantern Wraith** (Ossmara joins in phase 2).
-  Ending **"Unbound"**: the wraith burns out; Aldric's last words are kind; Ossmara flies; Grell comes back.
+  Ending **"Unbound"**: the wraith burns out; Aldric's last words are kind; Ossmara sinks into the land, free; Grell comes back.
 
 ## New enemies (Acts II–III)
 
@@ -121,7 +131,8 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 | hunter | Bounty Hunter | chibi (leather, net) | skirmisher; throws a net (slows) |
 | glassmonk | Kiln Monk | chibi (green-glass robe) | throws glass that shatters into a small burning zone |
 | wingspawn | Wingspawn | creature (bat, dark) | flies in, swoops, floats |
-| drake | Brood Drake | creature (big wyrmling) | charges, fire spit; heavy |
+| drake | Ashback Boar | fal boar, recoloured ash (no dragons: R2) | charges, fire spit; heavy |
+| ash_imp | Ash Imp | fal winged imp, recoloured (R2) | the Imp Queen's brood: fire spit, claw (the stoneling's numbers) |
 | wisp | Lantern Elemental | creature (elemental, green lantern fire; high detail: the fire elemental) | floats, explodes near you after a wind-up |
 | wraith | Order Wraith | chibi (ghostly green, translucent) | guard brain, passes through crates, fades in |
 
@@ -131,15 +142,18 @@ marrow · aldric_hollow · maw_hand · orsolya · grell_free · sabel · isolde_
 brood_mother · bronze_warden · ossmara_wrath (FINAL) · isolde · grell_last + tamsin_last (pair) · aldric_eternal (FINAL)
 · ossmara_mad · vessa_wraith · lantern_wraith (FINAL).
 
-Big bodies (render): Ossmara (wyrm head, neck and claws at the play area's back edge — she is too big to stand on the
-road), the Undermaw (ring of roots + heart), the Undermaw's Hand (giant root hand from the lake), Gloomwing (big winged
-root-bat), the Brood Mother (big wyrmling), the Bronze Warden (bronze golem), Aldric Eternal / the Lantern Wraith (giant
-green flame ghost, half body). The rest are Chibi looks.
+Big bodies (render, R2: js/render/giants.js + data/hd-models.json): Ossmara (a stone serpent rising out of the ground
+at the play area's back edge — she is too big to stand on the road), the Undermaw (ring of bark roots + eye + heart),
+the Undermaw's Hand (giant root hand from the lake), Gloomwing (big winged root-bat), the Imp Queen (giant winged
+imp), the Bronze Warden (bronze golem), Aldric Eternal / the Lantern Wraith (giant green see-through ghosts with a flame
+aura). Everyone else is a fal body (monsters) or a Tabard character (people). The Spine Wyrmling is drawn as a
+moss-grown stoneling (an earth elemental).
 
-## Sky ally (bond, crown, break-from-ch11)
+## Her fire through the road (bond, crown, break-from-ch11)
 
-A chapter may carry `sky: { who: 'ossmara', fire: 'gold'|'green', every: s }`: Ossmara passes overhead and breathes a
-line of fire across the street on the foes — a warning line first (rule 39: allies' fire never hurts heroes, but foes
+A chapter may carry `sky: { who: 'ossmara', fire: 'gold'|'green', every: s }` (the id stays): the road cracks open along
+one lane while her stone back surges through the ground behind the street, and fire bursts up through the crack on the
+foes — a warning line first (rule 39: allies' fire never hurts heroes, but foes
 get the same warning look so it reads).
 
 ## Pre-boss scenes

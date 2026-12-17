@@ -49,6 +49,8 @@ async function startChapter(page, phone) {
   await page.waitForFunction(() => window.gameEye.state().screen === 'story');
   await (phone ? page.locator('[data-act="skip"]').tap() : page.keyboard.press('Escape'));
   await page.waitForFunction(() => window.gameEye.state().screen === 'play' && window.gameEye.state().players.length);
+  // the chapter's bodies are built behind its loading cover first (R2: Tabard bodies, a frame between heavy steps)
+  await page.waitForFunction(() => !window.app.view.loading, null, { timeout: 120000 });
   await page.waitForTimeout(1500);
 }
 

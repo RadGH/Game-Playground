@@ -141,6 +141,10 @@ now take a 4th element — the piece's own knobs: `["shop-sign", [2.4, -0.05], 0
   rising to a stone hump, ring handles, a lantern post; −z is the side you walk up to; `look: 'open'` flings the right leaf
   back and shows the dark stair (2.8 × 3 m) — and `waystone`, a dressed standing stone with pale blue rune grooves on a
   round step (2.4 m across, 2.6 m tall). Both on Trades & farm → Town & rooms; colliders = drawn (tests/trades.test.mjs).
+  **2026-12-17 (Wyrmroad's Gallows Moor; any moor or march road):** `gibbet` — a tall tarred post on a stone footing, an arm
+  braced out over the road (+x) and an EMPTY iron cage on a short chain (a warning, never a body; 1.5 m footing, 4.5 m tall,
+  walk under the arm); `beacon` — three tarred poles leaning together over a round stone step, an iron fire basket with
+  glowing coals at the top (1.9 m across, 3.7 m tall). Both on Trades & farm → Town & rooms; colliders = drawn.
   **2026-12-06 (Deepmark D3):** `strongbox` — a heavy plank chest with a rounded lid, iron bands and corner caps, hasp and
   padlock on its front (−z), on two skids (1.2 × 0.75 m, 0.9 m tall; a hero's stash); `enchanting-table` — a
   cloth-draped table with a stone bowl and its pale glow, an open book, candles and a row of jars at the back (+z, where

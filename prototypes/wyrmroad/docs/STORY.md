@@ -14,7 +14,8 @@ Every name, place and line below is original (playground rule: no third-party na
 Act I  The Wyrmroad (8 chapters: R7 added Fenmere Crossing + The High Pass)  ── choice at the wyrm's crown ──┐
                                                                               │
      ┌──────────── "Break the chain" (free) ─────────────┐   ┌──── "Take the lantern" (hold) ────┐
-Act II  The Undermaw: Brokenreach → The Underway → Bellwater   The Lantern Crown: Kingsway → Rookhaven → The Kiln
+Act II  The Undermaw: Brokenreach → The Underway →              The Lantern Crown: Kingsway → Gallows Moor →
+        Glowroot Hollow → Bellwater (R8)                         Rookhaven → The Kiln (R8)
      ── choice at Bellwater ──┐                                 ── choice in the Kiln ──┐
      "Ring the bells"  "Chain her over the pit"                 "Keep the lantern"  "Smash the lantern"
          (bond)              (seal)                                  (crown)              (break)
@@ -28,7 +29,7 @@ Act III  The Land Awake    The Wyrm's Wrath                     Crown of Lantern
          fights beside you)                                      leashed, beside you)
 ```
 
-26 chapters in all; any one play-through is 14 (8 + 3 + 3). Four endings. 18 new bosses. The wyrm (her name is
+28 chapters in all (R8: Glowroot Hollow, Gallows Moor) and four optional side paths; any one play-through is 15 (8 + 4 + 3). Four endings. 18 new bosses (+ 2 in R8, + 4 side-path mini-bosses). The wyrm (her name is
 **Ossmara**, learned in Act II) is a friend on two paths, a leashed weapon on one, and the final boss on one.
 
 **Her body (owner 2026-12-16, D4: "Dragons would not go well")**: Ossmara is NOT a dragon. She is a wingless serpent of
@@ -68,7 +69,7 @@ data/acts.json) that lies behind a chapter already cleared is open to play but n
 
 ## Choices with a price (R7)
 
-Owner 2026-12-16: "Choices could effect outcome or grant benefits for trade off." Twelve choices (data/choices.json,
+Owner 2026-12-16: "Choices could effect outcome or grant benefits for trade off." Thirteen choices (R8: the glowcap; data/choices.json,
 js/sim/choices.js). Each is a designed card (js/ui/choice.js): who asks, the question, two options side by side (stacked
 on a phone) with what you GAIN in green and what it COSTS in red, in numbers, and the later scene it changes in gold.
 A choice is asked in a closing scene (an `["@ask", id]` line; the lines after it follow what was picked) or by a spot
@@ -90,15 +91,62 @@ first time only; a toll is paid each time. Replaying a chapter asks again.
 | Kingsway (end) | Orsolya: let her keep her shield / take it | one fewer Silver squad in each Siege fight; she speaks for you there · a Storied off hand | no gear · the Siege at full strength |
 | Rookhaven (spot, after the boss) | Grell runs: let him go / chase him | — · Grell's Lucky Hook for certain | no hook · one more fight now; Millbrook Bars the Gate +20% enemy health, +10% damage |
 | The Kiln (end, before the lantern) | Sabel: leave her the staff / take it | your spell charges 15% faster in Act III; she is remembered at the road's end · a Storied weapon | no gear · no blessing |
+| Glowroot Hollow (spot, R8) | The glowcap from Old Pim: eat it / no | your spell charges 25% faster in Act II · full health | −10% max health in Act II · the spell as usual |
 
-(Glowroot Hollow's glowcap, choice 8 of the plan, comes with R8.) "Finish" never kills: every boss who is beaten and
+"Finish" never kills: every boss who is beaten and
 robbed still has their later scenes — Grell, Maud, Vessa, Orsolya and Sabel appear again.
+
+## Act II, R8 (2026-12-17): one more chapter on each road
+
+Levels re-spread so the new ones fit: Act II 12, 13, 14, 15 on both roads, Act III 16, 17, 18 (the cap stays 20); each
+new chapter's gear is its neighbour's tier, its enemies halfway to the next (`foeTier`). Old saves keep their place
+(`added`: a hero already past it finds it open, never in the way).
+
+- **Glowroot Hollow** (free road, between the Underway and Bellwater) — "Where the roots glow". Maud leads the way
+  under the hills to Bellwater: a cavern of giant mushrooms and crystals glowing teal and violet (Biome Kit mushroom
+  forest + crystal fields, repainted for the dark by the Dungeon Kit's glow paint), the Undermaw's roots down the walls
+  and fallen through the hollow (Tree Kit), spores drifting. Hollowborn, root callers, shades, wingspawn and the new
+  **sporelings**. **Old Pim the glowcap-picker** offers a glowcap (choice 8). Boss **the Rootmother** ("the hollow's
+  heart", a root caller grown huge): root lashes, root snares, a spore cloud that lingers, sprouts more of her children,
+  spore rain in her second phase. Outro: the roots let go; the ones on Ossmara are thinner now.
+- **Gallows Moor** (hold road, between the Kingsway and Rookhaven) — "The Queen's hounds". Bryony the shepherd warns
+  you off the road: the Queen's patrols sweep the moor and Sir Aubel's hounds have your scent. Open moor in a low fog
+  (Biome Kit moor + gloom hills), a drystone wall, empty crossroads gibbets and beacon fires (two new House Kit pieces),
+  standing stones, crows. The Queen's Silver (knights, archers, bounty hunters, levies) and the new **warhounds**.
+  Boss **Sir Aubel**, the Queen's hound-master (Tabard): spear, a thrown net that slows, hounds loosed, a horn blast
+  and a charge in his second phase. Outro: the hounds will not run for him now; Bryony points east to Rookhaven.
+
+## Side paths (R8)
+
+Optional chapters off the road (`side: { after }` in data/acts.json): on no route, never needed for an ending, open
+once the chapter they leave is cleared, shown on that chapter's map as a fingerpost on a dotted spur. A short story
+scene, one or two fights, a mini-boss, then each hero picks ONE of three pieces of gear for their class (Rare or better
+the first time, Fine or better on a replay).
+
+| Side path | Off | Place (kits) | Enemies | Mini-boss |
+|---|---|---|---|---|
+| **The Tide Caves** — "The wreckers' cove" | Saltmere Docks (Act I, level 6) | a cove at low tide: wet sand, the Water Kit sea, a cliff of Biome Kit rocks, House Kit boats / pots / nets, Nan's false lamps | Rook smugglers, footpads, bog folk, a bog lurker, a crossbow | **Nan Saltjaw**, wrecker of the tide caves (Tabard): hook knife, a lantern on a line that pulls you in, a slosh that knocks you down, her crew |
+| **The Bone Fields** — "Where the old wyrms lie" | The Spine (Act I, level 10) | Biome Kit bone fields: ribcages and skulls of older wyrms, the Order's bone-carts and green lanterns, the Spine's ridge | Lantern zealots, acolytes, a priest, a crossbow, a stoneskin, **bone walkers** and **bone archers** | **The Bone Reeve** (fal barrow king, bone-white): scythe, bone spikes, raises walkers + an archer, bone rain |
+| **The Petrified Wood** — "A forest turned to stone" | Brokenreach (Act II free, level 13) | Biome Kit petrified forest, grey snags and pines, a House Kit charcoal-burners' camp | hollowborn, root callers, shades, stonelings, sporelings, a stoneskin | **Old Flint**, the stone bear (fal bear, stone-grey): swipes, a maul charge, a roar, falling rocks |
+| **The Frostwood** — "Charcoal for the bell" | Ashfall (Act III seal road, level 17) | Biome Kit frostwood, Tree Kit spruces in winter, House Kit charcoal kilns + log stacks, ice spikes, falling snow | **frost wolves**, **frost goblins**, briar elementals, a stoneskin | **Old Knuckle**, the frost troll (fal troll, ice-blue): club, a stomp, a thrown ice lump that leaves frost, calls wolves and goblins |
+
+The Tide Caves: Nell knows the Rooks keep stones in the caves under the cliff, where Nan lights false lamps to wreck the
+fishing boats. The Bone Fields: Grell — the Order digs up old wyrm bones and grinds them into the lantern glass; the bones
+get up and walk. The Petrified Wood: Tamsin and Maud — the old wood turned to stone the night Ossmara rose, and the
+roots have woken Old Flint. The Frostwood: the Bell Foundry needs charcoal; the burners in the Frostwood went quiet.
+
+Co-op sergeant names (R8): a sergeant leading an extra co-op squad never shares a name with a named officer of the same
+chapter, nor with a story person (R7 met "Brother Fenwick" and "Sergeant Fenwick" in one fight).
 
 ## The cast (new)
 
 - **Hobb the Ferryman** (R7) — runs the Rooks' boats across Fenmere; carries what he is paid to carry.
 - **Brother Halloran** (R7) — the Lantern Order's caravan master: thirty winters on the High Pass, never lost a load.
 - **Nell the reed-cutter** (R7) — lives on the fen island; lends you her punt.
+- **Old Pim the glowcap-picker** (R8) — lives in Glowroot Hollow; eats what he picks.
+- **Bryony the shepherd** (R8) — keeps her flock on Gallows Moor and the Queen's patrols off it.
+- **Sir Aubel** (R8) — the Queen's hound-master; has run outlaws down across three counties.
+- **The Rootmother** (R8) — what grew where the Undermaw's roots meet: it feeds them.
 - **Ossmara** — the wyrm. Old, vast, slow to speak, speaks in capitals. Not a monster: the land's oldest guardian.
 - **The Undermaw** — the thing under the road. A hunger of roots and teeth that Ossmara lay on for an age. It whispers.
 - **Queen Isolde** — Halvenmark's queen at Halvenhold. Hard, fair, frightened of lanterns and wyrms alike.
@@ -194,13 +242,20 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 | bogfolk | Bog Folk (R7) | Model Library lizardfolk (spear / club / hatchet) | fodder: one jab |
 | boglurker | Bog Lurker (R7) | fal bog lurker | elite: slam, slam, grab |
 | caravan_guard | Caravan Guard (R7) | fal Lantern Guard, pale | shield up, spear, bash |
+| sporeling | Sporeling (R8) | fal thornling, teal, glowing | caster: a spore puff that stings and lingers, a swipe |
+| warhound | Queen's Warhound (R8) | fal wolf, silver-grey | circles, pounces, bites (Sir Aubel's packs) |
+| bonewalker | Bone Walker (R8) | Model Library skeleton, bone-white | fodder: one club blow |
+| bonearcher | Bone Archer (R8) | fal skeleton warrior with a bow | aims, shoots on the volley beat, reloads |
+| frostwolf | Frost Wolf (R8) | fal wolf, ice-white | circles, pounces, bites |
+| frostgoblin | Frost Goblin (R8) | Model Library goblin, ice-blue | fodder: one chop |
 | wraith | Order Wraith | chibi (ghostly green, translucent) | guard brain, passes through crates, fades in |
 
 ## New bosses
 
 marrow · aldric_hollow · maw_hand · orsolya · grell_free · sabel · isolde_hollow · gloomwing · undermaw (FINAL) ·
 brood_mother · bronze_warden · ossmara_wrath (FINAL) · isolde · grell_last + tamsin_last (pair) · aldric_eternal (FINAL)
-· ossmara_mad · vessa_wraith · lantern_wraith (FINAL).
+· ossmara_mad · vessa_wraith · lantern_wraith (FINAL) · R8: rootmother · aubel; side-path mini-bosses nan_saltjaw ·
+bone_reeve · old_flint · knuckle.
 
 Big bodies (render, R2: js/render/giants.js + data/hd-models.json): Ossmara (a stone serpent rising out of the ground
 at the play area's back edge — she is too big to stand on the road), the Undermaw (ring of bark roots + eye + heart),

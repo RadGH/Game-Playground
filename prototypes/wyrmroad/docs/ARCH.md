@@ -223,6 +223,37 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
   `js/render/view.js spotPeople` (the person at a spot, drawn by the actors).
 - **Tests:** `tests/sim/choices.test.mjs`, `tests/net/choices.test.mjs`; pictures `tests/r7-shots.mjs`.
 
+## Act II chapters and side paths (R8, 2026-12-17)
+
+- **Data:** `data/acts.json` — Glowroot Hollow (`glowroot`, free) and Gallows Moor (`gallows`, hold) at the end of
+  the chapter list with `added: 'r8'` (older streets keep their seeds), placed in `routes.act2`; four side paths with
+  `side: { after }` (`tidecaves`, `bonefields`, `petrified`, `frostwood`): never in `routes`, so `routeFor` /
+  `progressOf` / endings never see them. Levels: Act II 12–15, Act III 16–18. Six new foes, two bosses, four
+  mini-bosses in `data/enemies.json`; bodies in `data/hd-models.json`; zone looks `spores`, `bones`, `frost`
+  (`data/spell-looks.json`, `js/render/fx-acts.js`).
+- **Side paths, pure:** `js/sim/route.js` `isSide` / `sidePaths` / `sideOpen(data, story, id)` (its `after` chapter
+  done) / `sidesOpenAt(data, choices, reached)` (the room server's view: `after` lies behind `reached` on that road);
+  `js/sim/sides.js sideReward` — three pieces, three different slots, the class's, at the side path's tier, Rare+ the
+  first clear (no best time yet), Fine+ after. `chapterCleared` adds a side path to `done` and changes no road (no
+  `path`); the save shape is unchanged (version 4).
+- **Screens:** `js/ui/map.js` (`addSides`: a fingerpost node on a dotted spur off its `after` place, shown when that
+  place is; its panel says optional / fights / mini-boss / the reward), `js/ui/results.js` + `js/ui/online.js` →
+  `js/ui/sidereward.js pickSideReward` (the shared `rewards.js` chooser, each of the party's own heroes in turn; the
+  pick goes in the bag, a full bag sells it). `shared/rewards.js` got two opt-in card fields for it: `picture` (the
+  item's baked picture) and `tag` (our rarity word) — other callers unchanged.
+- **Glowcap** (choice 8): `data/choices.json glowcap` — a per-hero spot in Glowroot (`who: 'pim'`), boons `charge −0.25`
+  and `hp −0.1` in Act II.
+- **Streets:** `js/render/themes-acts.js` glowroot / gallows / tidecaves / bonefields / petrified / frostwood,
+  `js/render/street-kits.js`; a street with `glowCave` has its Biome Kit fungus + crystals repainted by the Dungeon
+  Kit's glow paint (`kitstreet.js glowStreet`: `dungeonkit/js/glowpaint.js` + its painted atlas, one shader, a pulse
+  clock; the Underway too). House Kit: `gibbet`, `beacon` (housekit/js/town-pieces.js). A `sand` road (`themes.js`).
+- **Names:** `js/sim/squads.js nameWords` — a co-op sergeant never shares a name word with a named officer of the
+  same chapter or a story person (tests/sim/sides.test.mjs).
+- **R8 public copy adds:** `dungeonkit/js/glowpaint.js` (dungeonkit/js, art and models are already public since R5),
+  `shared/rewards.js` + `shared/rewards.css` (shared/ is public) and the chooser's pictures `assets/data/ui/`
+  (`rarity_*.svg`, `chest_*.svg`, `rays.svg`, `ribbon.svg` …) — curl them after publishing.
+- **Tests:** `tests/sim/sides.test.mjs`, `tests/net/acts.test.mjs` (side picks in a room); pictures `tests/r8-shots.mjs`.
+
 ## Save (UI helper — `js/save.js`)
 
 localStorage key `wyrmroad.save.v1` + its **keep copy** `wyrmroad.save.keep` (R3.8: every write goes to both; code from before
@@ -247,7 +278,7 @@ settings }`. Items are `{ uid, base, rarity, bonus }` (js/sim/items.js).
 ## Online (net helper)
 
 Room server `server/main.mjs` on 8640 (stable) / 8641 (dev), wss 8642 / 8643 with the playground's self-signed cert;
-live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 6 (R7):** the hero brings `story.flags` (cleaned: known choices only); the host's
+live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 7 (R8):** the room message carries `sides` (the host's open side paths, `sidesOpenAt`); the host may `pick` one; a side path's result has no `next`; each device picks its own hero's reward after the result. The room server imports nothing new. **Protocol 6 (R7):** the hero brings `story.flags` (cleaned: known choices only); the host's
 choices shape the chapter (`createBrawl({ flags })`); `choose` { choice, pick } answers a spot (a world one: the host
 only); snapshot props carry spots (choice, who, label, look, used, perHero, by, sec); the room server imports nothing new.
 **Protocol 5 (R4):** a foe's snapshot

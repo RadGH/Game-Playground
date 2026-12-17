@@ -44,10 +44,28 @@ function outlineBase(skinned) {
  */
 function lazyBones(body) {
   if (body.bonesDirty) return;
+  shareSkeletons(body.obj);
   const sks = [];
   body.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton && !sks.includes(o.skeleton)) sks.push(o.skeleton); });
   for (const sk of sks) { const up = sk.update.bind(sk); sk.wrDirty = true; sk.update = () => { if (sk.wrDirty) { up(); sk.wrDirty = false; } }; }
   body.bonesDirty = () => { for (const sk of sks) sk.wrDirty = true; };
+}
+
+/**
+ * One skeleton for every garment of a body (R4.8): a Tabard person is ~7 skinned meshes (body, face, hair, each piece
+ * worn), each with its OWN Skeleton over the SAME bones — so every frame the same 65 bone matrices were worked out and
+ * sent to the GPU seven times. Meshes whose skeleton has the same bones (the same objects, in order) and the same bind
+ * inverses now draw from the first one. Nothing else changes: the bones, the clips and the bind matrices stay.
+ */
+function shareSkeletons(obj) {
+  const seen = [];
+  obj.traverse(o => {
+    if (!o.isSkinnedMesh || !o.skeleton) return;
+    const sk = o.skeleton;
+    const same = seen.find(s => s !== sk && s.bones.length === sk.bones.length && s.bones.every((b, i) => b === sk.bones[i])
+      && s.boneInverses.every((m, i) => m.elements.every((v, k) => Math.abs(v - sk.boneInverses[i].elements[k]) < 1e-5)));
+    if (same) o.skeleton = same; else if (!seen.includes(sk)) seen.push(sk);
+  });
 }
 
 /** A capsule in the actor's colour, shown only until the first real body is ready (never an empty spot). */
@@ -176,7 +194,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
   function makeActor(e, G) {
     const hero = e.side === 'hero';
     const def = hero || e.side === 'npc' ? null : (data.enemies.foes[e.kind] || data.enemies.bosses[e.kind]);
-    const height = hero ? HERO_HEIGHT : (e.height || def?.height || 1.7);
+    const height = hero ? HERO_HEIGHT : (e.height || (def?.height || 1.7) * (e.officer ? 1.1 : 1));
     const color = hero ? HERO_COLORS[(G.heroes.indexOf(e)) % 4] : (e.side === 'ally' ? '#c8a060' : '#6a7050');
     const group = new THREE.Group(); group.name = 'actor:' + e.id; root.add(group);
     const yawG = new THREE.Group(); group.add(yawG);            // facing
@@ -185,8 +203,9 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     pivot.position.y = height * 0.5; holder.position.y = -height * 0.5;
     const blob = new THREE.Mesh(blobGeo, blobMat); blob.position.y = 0.025; blob.renderOrder = 1; group.add(blob);
     let ring = null, revive = null, clock = null;
-    if (hero || e.side === 'ally') {
-      ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false })); ring.position.y = 0.03; ring.renderOrder = 2; group.add(ring);
+    if (hero || e.side === 'ally' || e.officer) {   // (R4: an officer stands on a gold ring — the one to fell to break his squad)
+      ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: e.officer && !hero ? '#f0c040' : color, transparent: true, opacity: 0.9, depthWrite: false })); ring.position.y = 0.03; ring.renderOrder = 2; group.add(ring);
+      if (e.officer && !hero) ring.scale.setScalar(1.35);
     }
     if (hero) {
       const mk = (geo, c) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, alphaMap: angleMaskTex(), alphaTest: 0.999, side: THREE.DoubleSide, depthWrite: false })); m.position.y = 0.04; m.visible = false; m.renderOrder = 3; group.add(m); return m; };
@@ -260,12 +279,15 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
       case 'roll': return ['run', 1.5];   // after the roll's own clip (a 'move' event) ends
       case 'block': return [e.cls === 'warden' || a.def?.shield ? 'block' : 'guard', 1];
       case 'enter': return ['walk', Math.max(0.7, Math.min(1.8, speed / 2.2))];
+      case 'march': return ['walk', Math.max(0.7, Math.min(1.6, speed / 2.2))];   // a squad walking in in its shape (R4)
+      case 'flee': return ['run', 1.2];                                            // fodder running off when their officer fell
       case 'held': return ['hit', 0.6];
       case 'rise': return [a.body?.kind === 'giant' ? 'idle' : 'jump', 0.5];
       case 'calm': return ['idle', 0.6];
       default: break;
     }
     const an = e.anim || 'idle';
+    if (an === 'block' && !a.hero) return ['block', 1];   // a guard edging in behind its shield (R4 pattern step)
     if (an === 'walk' || speed > 0.6) return speed > 5.5 ? ['run', Math.max(0.8, Math.min(1.6, speed / 6))] : ['walk', Math.max(0.6, Math.min(2, speed / (a.height * 1.25)))];
     if (an === 'run') return ['run', 1];
     if (an === 'jump' || e.y > 0.05) return [a.body?.kind === 'giant' ? 'idle' : 'jump', 1];
@@ -287,9 +309,17 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     a.riseK = e.state === 'rise' ? Math.min(1, a.stateT / Math.max(0.2, a.def?.rise || 1)) : 1;
     if (e.state === 'rise' && (a.def?.riseHow || 'ground') === 'ground') a.group.position.y = y - a.height * 0.95 * (1 - a.riseK) ** 1.5;
 
-    // rebuild when the look changes (gear, look, a ground weapon picked up or broken)
+    // rebuild when the look changes (gear, look, a ground weapon picked up or broken) — asked only when one of those
+    // changed (R4.8: working out a hero's spec every frame was most of a phone frame's script time)
     a.e = e;
-    if (a.hero) requestBody(a, e);
+    if (a.hero) {
+      const pk = e.pickup?.id || '';
+      if (e.gear !== a.seenGear || e.preset !== a.seenPreset || pk !== a.seenPick || e.cls !== a.seenCls) {
+        const sig = JSON.stringify([e.cls, e.gear, e.preset, pk]);
+        a.seenGear = e.gear; a.seenPreset = e.preset; a.seenPick = pk; a.seenCls = e.cls;
+        if (sig !== a.seenSig) { a.seenSig = sig; requestBody(a, e); }
+      }
+    }
 
     // facing: heroes partly toward the camera; foes a little; giants side-on
     const turn = a.back ? Math.PI / 2 : e.turn ?? (a.hero ? TURN : (a.body?.kind === 'giant' ? 0.12 : 0.28));   // giants face the street; a story stage sets its own
@@ -329,11 +359,14 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     a.pivot.rotation.x = spin + (a.giantLean || 0);
     a.pivot.rotation.z = 0;
     a.holder.rotation.x = a.lean;
-    // crowd throttle: with many bodies on screen, foes that are only idling or walking animate on alternate frames
-    // (twice the step) — heroes, and anyone striking, hurt or falling, every frame
+    // crowd throttle: with many bodies on screen, foes that are only walking animate on alternate frames (twice the
+    // step), foes standing in the ring every third (R4.8: twelve of them wait at once), foes still off screen (a squad
+    // marching in) every eighth — heroes, and anyone striking, hurt or falling, every frame
     a.animAcc = (a.animAcc || 0) + (e.freezeT > 0 ? 0 : dt);
     const busy = a.hero || a.shotT > 0 || lying || st === 'hurt' || st === 'held' || a.flash > 0;
-    if (body && (busy || !crowd || ((a.id + frameNo) & 1) === 0)) { body.update(a.animAcc); a.animAcc = 0; body.bonesDirty?.(); }
+    const off = !a.hero && G.camX != null && Math.abs(x - G.camX) > (G.T?.viewWidth || 17) / 2 + 2;
+    const every = busy || !crowd ? 1 : off ? 8 : a.speed < 0.3 ? 3 : 2;
+    if (body && (every === 1 || (a.id + frameNo) % every === 0)) { body.update(a.animAcc); a.animAcc = 0; body.bonesDirty?.(); }
 
     // blob shadow shrinks with height; hero ring
     const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'giant' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
@@ -378,7 +411,8 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     let vis = st !== 'gone';
     if (e.invT > 0 && st !== 'out' && st !== 'dead' && st !== 'down') vis = vis && (Math.floor(G.t * 14) % 2 === 0);
     a.group.visible = vis;
-    if (st === 'dead') a.fade = Math.max(0, 1 - Math.max(0, a.stateT - 1.1) / 1.2); else a.fade = 1;
+    // the fallen fade out inside the sim's T.deadFade (1.2 s, R4.8: fewer bodies to draw in a crowd)
+    if (st === 'dead') { const D = G.T?.deadFade || 1.2; a.fade = Math.max(0, 1 - Math.max(0, a.stateT - D * 0.45) / (D * 0.5)); } else a.fade = 1;
     if (st === 'rise' && a.def?.riseHow === 'fade') a.fade *= a.riseK;
     a.fade *= a.body?.alpha ?? 1;
     tint(a, e, G, dt);
@@ -460,7 +494,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     async preload(ch, heroes = []) {
       await loadHd();
       const kinds = new Set();
-      for (const s of ch.sections) { for (const w of s.waves) for (const f of w) kinds.add(f.split('@')[0]); if (s.boss) kinds.add(s.boss); }
+      for (const s of ch.sections) { for (const q of s.squads || []) { if (q.officer) kinds.add(q.officer.kind); for (const k of Object.keys(q.troops || {})) kinds.add(k); } for (const w of s.waves || []) for (const f of w) kinds.add(f.split('@')[0]); if (s.boss) kinds.add(s.boss); }
       if (ch.ally) kinds.add(data.chapters.allies[ch.ally]?.foe);
       for (const b of Object.values(data.enemies.bosses)) for (const mv of b.moves || []) for (const s of mv.summon || []) if (kinds.has(Object.keys(data.enemies.bosses).find(k => data.enemies.bosses[k] === b))) kinds.add(s);
       // one ready body per foe kind (and each hero) waits in the pool, so the first spawn never builds (or compiles)

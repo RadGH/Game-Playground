@@ -179,7 +179,7 @@ test('one spell per class: Spell / Action casts it when charged; it charges agai
   run(G, data.classes.spells.fire_bolt.charge + 0.2);
   assert.ok(run(G, 0.3, i => (i === 0 ? press('spell') : {})).some(e => e.type === 'spell'), 'charged again');
   // a Light hit takes T.spellChargeOnHit off; an empty swing does not
-  const a = arena('vanguard'); a.h.charge = 5; a.h.chargeMax = 6;
+  const a = arena('vanguard'); a.h.charge = 5; a.h.chargeMax = 6; a.h.stats = { ...a.h.stats, crit: 0 };   // (no crit: its hit pause would hold the clock)
   const f = foe(a.G, 'thug', 9.6); f.max = f.hp = 9999;
   run(a.G, 0.5, i => (i === 0 ? press('attack') : {}));
   const b = arena('vanguard'); b.h.charge = 5; b.h.chargeMax = 6;
@@ -214,16 +214,7 @@ test('Spell / Action: talks to / uses what is in reach first, then picks up a ro
   assert.ok(ev.some(e => e.type === 'spell' && e.spell === 'holy_light'));
 });
 
-test('no more than the token count of enemies swing at one hero at once', () => {
-  const G = createBrawl({ data, T: T0, chapter: 'saltmere', seed: 4, heroes: [{ pid: 'p', cls: 'warden', level: 5, gear: starterGear(data.items, 'warden'), ctrl: 'bot' }] });
-  let worst = 0;
-  for (let i = 0; i < 60 * 120 && !G.over; i++) {
-    step(G, {});
-    const melee = G.foes.filter(f => f.team === 1 && f.state === 'move' && f.ai?.token && !f.boss).length;
-    worst = Math.max(worst, melee);
-  }
-  assert.ok(worst <= T0.attackTokens, `${worst} at once`);
-});
+// (R4: 'no more than the token count swing at once' became the beat — tests/sim/squads.test.mjs)
 
 test('a partner standing beside a downed hero revives them without losing a life; alone, a life is lost', () => {
   const two = arena('vanguard', { more: [{ pid: 'q', cls: 'warden', level: 1, gear: starterGear(data.items, 'warden') }] });
@@ -305,7 +296,7 @@ test('every clip the data names exists, and every story id the chapters name exi
   const S = data.story;
   for (const ch of data.chapters.chapters) {
     for (const k of [ch.intro, ch.outro]) assert.ok(S.scenes[k], `${ch.id} scene ${k}`);
-    for (const s of ch.sections) { if (s.banter) assert.ok(S.lines[s.banter], s.banter); for (const w of s.waves) for (const f of w) assert.ok(data.enemies.foes[f.split('@')[0]], f); if (s.boss) assert.ok(data.enemies.bosses[s.boss], s.boss); }
+    for (const s of ch.sections) { if (s.banter) assert.ok(S.lines[s.banter], s.banter); for (const q of s.squads || []) for (const f of [...(q.officer ? [q.officer.kind] : []), ...Object.keys(q.troops)]) assert.ok(data.enemies.foes[f], f); if (s.boss) assert.ok(data.enemies.bosses[s.boss], s.boss); }
   }
   for (const b of Object.values(data.enemies.bosses)) for (const l of Object.values(b.lines || {})) assert.ok(S.lines[l], l);
   for (const sc of Object.values(S.scenes)) {

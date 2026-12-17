@@ -7,7 +7,7 @@
 //   kit.specFor(data, e) → spec | null        // hd-map.js hdSpecFor
 //   const body = await buildHd(spec, { hull, pace, low })   // hull(mesh) → its outline material (actors.js), or null;
 //                                             // pace: awaited between a Tabard build's heavy steps (a frame each)
-// Every body has one shape: { obj, kind: 'fal' | 'tabard' | 'giant', h, mats, anim, play(name, { dur, wind }),
+// Every body has one shape: { obj, kind: 'fal' | 'tabard' | 'giant' | 'library', h, mats, anim, play(name, { dur, wind }),
 // loop(name, rate, fade), update(dt), dispose() } — so the rest of the drawing code does not care which model it moves. Wyrmroad clip names map to the model's clips through hd-models.json `clips`; a one-shot is
 // sped up so the model clip's blow (hd-models.json `strike`) lands on the sim's wind-up, or fitted to its duration.
 // Enemy bodies arrive as ~10 body-part meshes on one skeleton and one texture: they are merged into ONE skinned mesh
@@ -190,6 +190,44 @@ async function buildFal(kit, spec, { hull = null } = {}) {
   };
 }
 
+// ------------------------------------------------------------------------------------------------ Model Library troops (R4)
+// The squads' fodder (owner D3: "use the free Model Library troops"): a Meshy model from model-library/, loaded and
+// armed exactly as Oathwild draws its library monsters (its js/client/render/library-mobs.js, Grimring's loader and
+// weapons — imported, never copied), wrapped in the same body shape as a fal body. One 8k-triangle mesh on 24 bones:
+// cheaper than a fal body. Each body gets its own copies of the shared material (its hit flash and dead fade are its own).
+let LIBMOD = null;
+const LIB_CLIPS = {
+  bandit: { idle: 'idle', ready: 'ready', walk: 'walk', run: 'run', attack: 'attack', cast: 'attack2', channel: 'ready', hit: 'hit', death: 'death' },
+  cultist: { idle: 'idle', ready: 'idle', walk: 'walk', run: 'run', attack: 'attack', cast: 'cast2', channel: 'cast2', hit: 'hit', death: 'death' },
+  zombie: { idle: 'idle', ready: 'idle', walk: 'shamble', run: 'walk', attack: 'attack', cast: 'scream', channel: 'scream', hit: 'hit', death: 'death' },
+  skeleton_warrior: { idle: 'idle', ready: 'ready', walk: 'walk', run: 'run', attack: 'attack', cast: 'attack2', channel: 'ready', hit: 'hit', death: 'death' },
+};
+const LIB_LEN = { attack: 1.0, cast: 1.2, hit: 0.6, death: 1.4 };
+const LIB_LOOP = { idle: 'idle', ready: 'ready', walk: 'walk', run: 'run', block: 'ready', jump: 'idle', cheer: 'ready', guard: 'ready' };
+async function buildLibrary(spec, { hull = null } = {}) {
+  LIBMOD ??= import('../../../oathwild/js/client/render/library-mobs.js');
+  const c = await (await LIBMOD).createLibraryBody({ model: spec.model, height: spec.height, clips: LIB_CLIPS[spec.model] || null, weapon: spec.weapon || {} });
+  let skin = null;
+  c.group.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.frustumCulled = false; if (o.isSkinnedMesh && !skin) skin = o; } });
+  if (spec.recolour) recolourBody(c.group, spec.recolour);
+  const obj = new THREE.Group(); obj.name = 'hd:lib-' + spec.model; obj.add(c.group);
+  const mats = prepMats(obj);
+  if (hull && skin) { const om = hull(skin); if (om) mats.push(om); }
+  const d = driver(null, {
+    has: k => k in LIB_LEN || k in LIB_LOOP,
+    direct: (name, once) => (name === 'dead' ? 'death' : name === 'hit' ? 'hit' : !once ? LIB_LOOP[name] || 'idle' : /cast|shoot|throw|pray|point|channel|summon/i.test(name) ? 'cast' : 'attack'),
+    strike: k => (k === 'attack' || k === 'cast' ? 0.42 : null),
+    len: k => LIB_LEN[k] || 0.8,
+    play: (k, fade) => c.play(k, fade),
+    update: dt => c.update(dt),
+  }, null);
+  return {
+    obj, kind: 'library', h: spec.height, mats, hd: true,
+    get anim() { return d.anim; }, play: d.play, loop: d.loop, update: d.update,
+    dispose() { for (const m of mats) m.dispose(); },
+  };
+}
+
 // ------------------------------------------------------------------------------------------------ Tabard people
 async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace = null, lod = null } = {}) {
   // lod (Tabard P2): far from the camera a person is drawn as two meshes (actors.js asks for it on Low for everyone but heroes)
@@ -259,5 +297,5 @@ export async function buildHd(spec, opts = {}) {
   if (spec.type === 'giant') return buildGiant(spec, opts);
   const kit = await loadHdKit();
   if (!kit) throw new Error('the character models are not available');
-  return spec.type === 'tabard' ? buildTabard(kit, spec, opts) : buildFal(kit, spec, opts);
+  return spec.type === 'tabard' ? buildTabard(kit, spec, opts) : spec.type === 'library' ? buildLibrary(spec, opts) : buildFal(kit, spec, opts);
 }

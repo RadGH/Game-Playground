@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrawl, step, spawnFoe, alive, STEP, startMove, deal, levelUp, kitMove, fireShot } from '../../js/sim/brawl.js';
-import { waveFor } from '../../js/sim/stage.js';
+import { squadsFor, squadSize } from '../../js/sim/squads.js';
 import { starterGear } from '../../js/sim/items.js';
 import { loadData, loadT } from '../../tools/botrun.mjs';
 
@@ -33,15 +33,13 @@ const press = (k, extra = {}) => ({ p: { [k]: true, ...extra } });
 const tough = f => { f.max = f.hp = 99999; return f; };
 
 // ------------------------------------------------------------------------------------------------ 1. co-op scaling
-test('co-op: waves grow and enemies get tougher with each hero, by the tuning knobs', () => {
-  const wave = ['thug', 'knifer', 'thug@l'];
-  const solo = arena('vanguard').G, four = arena('vanguard', { n: 4 }).G;
-  assert.equal(waveFor(solo, wave).length, 3, 'a lone hero meets the wave as written');
-  assert.ok(waveFor(four, wave).length >= 3 + Math.round(3 * T0.coopFoes * 3) - 0, `four heroes: ${waveFor(four, wave).length}`);
-  const off = arena('vanguard', { n: 4, T: { coopFoes: 0 } }).G;
-  assert.equal(waveFor(off, wave).length, 3, 'coopFoes 0 = no extra enemies');
-  const capped = arena('vanguard', { n: 4, T: { maxFoes: 4 } }).G;
-  assert.equal(waveFor(capped, wave).length, 4, 'maxFoes caps the extras');
+test('co-op: each extra hero brings one more squad to every fight (R4), and enemies get tougher, by the tuning knobs', () => {
+  const sec = data.chapters.chapters[1].sections[1];
+  const solo = arena('vanguard').G, two = arena('vanguard', { n: 2 }).G, four = arena('vanguard', { n: 4 }).G;
+  assert.equal(squadsFor(solo, sec).length, sec.squads.length, 'a lone hero meets the squads as written');
+  assert.equal(squadsFor(two, sec).length, sec.squads.length + 1, 'two heroes: one more squad');
+  assert.equal(squadsFor(four, sec).length, sec.squads.length + 3, 'four heroes: three more');
+  for (const q of squadsFor(four, sec).filter(q => q.coop)) assert.ok(!q.officer || q.officer.title === 'Sergeant', 'an extra squad is led by a sergeant');
   // toughness: health and damage per extra hero; bosses use their own knob
   const a = foe(solo, 'thug', 12), b = foe(four, 'thug', 12);
   assert.ok(b.max > a.max * 1.5 && b.power > a.power, `thug ${a.max}/${a.power.toFixed(1)} → ${b.max}/${b.power.toFixed(1)}`);
@@ -49,10 +47,15 @@ test('co-op: waves grow and enemies get tougher with each hero, by the tuning kn
   assert.ok(Math.abs(gb.max / ga.max - (1 + 3 * T0.coopBossHealth)) < 0.02, 'boss health follows coopBossHealth');
   const hp2 = foe(arena('vanguard', { T: { foeHealth: 2 } }).G, 'thug', 12).max;
   assert.ok(Math.abs(hp2 / a.max - 2 / T0.foeHealth) < 0.05, 'foeHealth scales every enemy');
-  // a whole co-op wave really spawns bigger in play
-  const G = createBrawl({ data, T: T0, chapter: 'millbrook', seed: 2, heroes: CLS.map((c, i) => ({ pid: 'p' + i, cls: c, level: 1, gear: starterGear(data.items, c), ctrl: 'bot' })) });
-  let first = null; for (let i = 0; i < 60 * 60 && !first; i++) { step(G, {}); first = G.events.find(e => e.type === 'wave'); }
-  assert.ok(first && first.count > data.chapters.chapters[0].sections[0].waves[0].length, `first co-op wave: ${first?.count}`);
+  // in play: four heroes see more foes on the street at once than one, never past maxFoes
+  const most = n => {
+    const G = createBrawl({ data, T: T0, chapter: 'saltmere', seed: 2, heroes: CLS.slice(0, n).map((c, i) => ({ pid: 'p' + i, cls: c, level: 5, gear: starterGear(data.items, c), ctrl: 'bot' })) });
+    let m = 0; for (let i = 0; i < 60 * 90 && !G.over; i++) { step(G, {}); m = Math.max(m, G.foes.filter(f => f.team === 1 && f.state !== 'dead' && f.state !== 'gone').length); }
+    return m;
+  };
+  const m1 = most(1), m4 = most(4);
+  assert.ok(m4 > m1 && m4 <= T0.maxFoes, `most at once: alone ${m1}, four heroes ${m4} (max ${T0.maxFoes})`);
+  assert.ok(squadSize(sec.squads[0]) >= 5, 'a squad is a crowd');
 });
 
 // ------------------------------------------------------------------------------------------------ 2. regen between fights

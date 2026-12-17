@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-16-squads",
+      "date": "2026-12-16",
+      "title": "Squads: bigger fights you can read",
+      "items": [
+        "Fights are bigger: squads march onto the street in formation — a wedge behind their officer, a wall of shields, a column of crossbows — so you face 8 to 12 enemies at once (12 to 16 with friends, who each bring one more squad).",
+        "Every enemy fights in a set pattern you can learn. A thug punches twice, then kicks. A knifer darts in, stabs twice and hops back. Wolves circle before they pounce. Crossbows aim, shoot, then reload.",
+        "Only one enemy starts an attack on you at a time, on a steady beat; the rest wait their turn in a ring around you instead of shuffling about.",
+        "Archers and casters fire together in volleys. The lane each one is aiming down glows on the ground: step out of it, or block.",
+        "New foot soldiers on every side (footpads, acolytes, levies, shades and more) go down to one Light combo or one Heavy.",
+        "Officers lead each squad, with a name, a gold ring and their own health bar. Their squad hits harder while they stand. Knock an officer down and the squad breaks: the foot soldiers run for it.",
+        "Your panel counts your KOs. Light swings catch two enemies, Heavy reaches further into the crowd, and spells are sized for a ring of foes.",
+        "Fights run smoother on phones: a crowd of 16 costs about a third of what it did."
+      ]
+    },
+    {
       "id": "2026-12-16-four-gear-slots",
       "date": "2026-12-16",
       "title": "Four gear slots, and charms that change your spell",

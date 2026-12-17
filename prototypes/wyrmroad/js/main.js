@@ -270,7 +270,7 @@ window.gameEye = {
   app,
   // test helpers (the screen walk + the tour use them to reach the results and lost screens quickly)
   test: {
-    win() { const G = app.session?.G; if (!G) return; G.secI = G.ch.sections.length - 1; G.phase = 'fight'; G.waveI = G.ch.sections[G.secI].waves.length; G.foes = G.foes.filter(f => f.team === 0); },
+    win() { const G = app.session?.G; if (!G) return; G.secI = G.ch.sections.length - 1; G.phase = 'fight'; G.sqList = []; G.waveI = 0; G.foes = G.foes.filter(f => f.team === 0); },
     boss() { const G = app.session?.G; if (!G) return; const k = G.ch.sections.findIndex(s => s.boss); G.secI = k; G.phase = 'walk'; G.foes = G.foes.filter(f => f.team === 0); const at = G.ch.sections[k].at; G.camX = at - 4; for (const h of G.heroes) { h.x = h.px = at - 3; } },
     lose() { const G = app.session?.G; if (!G) return; for (const h of G.heroes) { h.state = 'gone'; h.lives = 0; } },
   },

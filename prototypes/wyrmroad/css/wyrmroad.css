@@ -444,6 +444,14 @@ kbd:empty { display: none; }
 .wr-bossbar b { font: 700 18px var(--head); color: #ffd0b0; }
 .wr-bossbar span { color: #d8b8a0; font-size: 14px; }
 .wr-meter-boss { height: 14px; }
+/* R4: an officer's bar (smaller than a boss's, gold) and the KO count on each hero panel */
+.wr-offbar { align-self: flex-end; width: min(100%, 460px); border-color: #8a6a2a; background: linear-gradient(180deg, rgba(40, 34, 24, .9), rgba(28, 26, 30, .9)); padding: 4px 10px; gap: 3px; }
+.wr-offbar b { font: 700 15px var(--head); color: #f6d88a; }
+.wr-offbar span { color: #d8c49a; font-size: 13px; }
+.wr-meter-off { height: 9px; }
+.wr-meter-off i { background: linear-gradient(180deg, #f0c860, #b8862a); }
+.wr-off-down { opacity: .5; }
+.wr-hp-ko { color: #ffd0a0; font-weight: 700; margin-left: auto; }
 .wr-meter-boss i { background: linear-gradient(180deg, #f07050, #b03020); }
 .wr-meter-boss em s { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 240, 210, .85); }
 

@@ -2,7 +2,7 @@
 //   tests/render-demo.html?ch=thornwood&n=4&skip=20&foes=12&q=low&seed=3&pause=1
 // gear / forms (below) · ch: chapter id · n: heroes (1–4) · sec: start at this section (the boss is the last) · skip: seconds simulated before
 // drawing · foes: extra foes spawned at the first fight · q: quality · pause: stop the sim (the frame keeps drawing)
-// · scenic: story-scene pan · out=1: the first hero is down and being revived · pickup=<id>: the first hero holds a ground
+// · kinds=a,b,c: the extra foes' kinds · tough=1: nobody falls · exact=1: only the extra foes (the chapter's own are cleared when they arrive) · scenic: story-scene pan · out=1: the first hero is down and being revived · pickup=<id>: the first hero holds a ground
 // weapon. window.demo exposes G, view, timing.
 import { loadTuning } from '../../../../shared/tune.js';
 import { createBrawl, step, spawnFoe, STEP, releaseHold } from '../../js/sim/brawl.js';
@@ -33,19 +33,23 @@ let G = createBrawl({ data, T, chapter: ch.id, heroes, seed: +(q.get('seed') || 
 const view = await createView({ canvas: document.getElementById('view'), data, quality: q.get('q') || 'high', T });
 await view.setChapter(ch.id);
 
-const extra = +(q.get('foes') || 0);
+const extra = +(q.get('foes') || 0), exact = q.get('exact') === '1';   // exact=1: the extras are the only foes (frame-cost measures: tools/tabard-cost.mjs)
 let extraDone = false;
 function addExtras() {
   if (extraDone || !extra) return;
   extraDone = true;
-  const kinds = Object.keys(data.enemies.foes).filter(k => ['thug', 'knifer', 'bruiser', 'wolf', 'guard', 'crossbow', 'priest', 'zealot', 'hound', 'wyrmling', 'sprite', 'golem'].includes(k));
+  if (exact) { G.foes = G.foes.filter(f => f.team === 0); G.ch = { ...G.ch, sections: G.ch.sections.map((s, i) => (i === G.secI ? { ...s, waves: [], squads: [] } : s)) }; }
+  // kinds=a,b,c: the foes to place (R4: a squad's mix — Model Library fodder + fal soldiers); else the R2 measure's twelve
+  const kinds = q.get('kinds') ? q.get('kinds').split(',').filter(k => data.enemies.foes[k]) : Object.keys(data.enemies.foes).filter(k => ['thug', 'knifer', 'bruiser', 'wolf', 'guard', 'crossbow', 'priest', 'zealot', 'hound', 'wyrmling', 'sprite', 'golem'].includes(k));
   for (let i = 0; i < extra; i++) spawnFoe(G, kinds[i % kinds.length], G.camX + 3 + (i % 6) * 1.1, -2.2 + Math.floor(i / 6) * 1.6 + (i % 2) * 0.4).state = 'idle';
+  // tough=1: nobody falls (a live fight held at this size for a frame measure)
+  if (q.get('tough') === '1') { for (const f of G.foes) if (f.team === 1) f.max = f.hp = 1e6; for (const h of G.heroes) h.max = h.hp = 1e7; }
 }
 function simStep() {
   for (const e of [...G.heroes, ...G.foes]) { e.px = e.x; e.py = e.y; e.pz = e.z; }
   step(G, {});
   if (G.hold) releaseHold(G);          // a pre-boss story scene (played by the play screen in the game): the demo goes straight on
-  if (G.phase === 'fight') addExtras();
+  if (G.phase === 'fight' && !exact) addExtras();
   return G.events;
 }
 // fast-forward (no drawing) so a screenshot can land mid-fight

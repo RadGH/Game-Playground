@@ -10,7 +10,7 @@ import { bossSceneLimit } from '../../server/room.js';
 
 const FREE = { story: { reached: 8, choices: { act1: 'free' } } };      // at Bellwater on the free road
 
-async function room(env, { host = FREE, chapter = 'brokenreach', section = 5 } = {}) {
+async function room(env, { host = FREE, chapter = 'brokenreach', section = data.chapters.chapters.find(c => c.id === 'brokenreach').sections.findIndex(s => s.boss) } = {}) {
   const a = env.client('Ann'), b = env.client('Ben');
   a.send({ t: 'create' });
   const code = a.room.code;

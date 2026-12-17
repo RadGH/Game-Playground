@@ -39,8 +39,8 @@ test('every fal body and weapon the table names is in the fal catalog', () => {
       const list = [].concat(e.body || []);
       if (list.length) assert.ok(bodies.has(list.at(-1)), `${group}.${id}: fal body "${list.at(-1)}" is not in avatar-3d/fal/data/catalog.json`);
       for (const b of list) if (!bodies.has(b)) waiting.add(b);
-      for (const k of ['weapon', 'offhand']) if (e[k]) assert.ok(weapons.has(e[k]), `${group}.${id}: fal ${k} "${e[k]}" is not in the catalog`);
-      assert.ok(e.body || e.giant || e.tabard, `${group}.${id} says nothing (body, giant or tabard)`);
+      if (!e.library) for (const k of ['weapon', 'offhand']) if (e[k]) assert.ok(weapons.has(e[k]), `${group}.${id}: fal ${k} "${e[k]}" is not in the catalog`);
+      assert.ok(e.body || e.giant || e.tabard || e.library, `${group}.${id} says nothing (body, giant, tabard or library)`);
       assert.ok(!e.legacy, `${group}.${id}: no old models any more (R2)`);
     }
   }
@@ -111,7 +111,8 @@ test('R2: every enemy, boss and story person has a Tabard, fal or kit-built body
   for (const [kind, def] of [...Object.entries(data.enemies.foes), ...Object.entries(data.enemies.bosses)]) {
     const s = hdSpecFor(H, data, { side: 'foe', kind });
     assert.ok(s, `${kind} has no model`);
-    assert.ok(['fal', 'tabard', 'giant'].includes(s.type), `${kind}: ${s.type}`);
+    assert.ok(['fal', 'tabard', 'giant', 'library'].includes(s.type), `${kind}: ${s.type}`);
+    if (s.type === 'library') assert.equal(def.rank, 'fodder', `${kind}: Model Library troops are the squads' fodder (R4)`);
     if (def.backEdge) assert.equal(s.type, 'giant', `${kind} stands at the back edge: a kit-built giant`);
     assert.notEqual(s.body, 'drake', `${kind} is drawn as a dragon (owner D4: no dragons)`);
   }
@@ -124,6 +125,14 @@ test('R2: every enemy, boss and story person has a Tabard, fal or kit-built body
   for (const [id, sp] of Object.entries(data.story.speakers)) {
     if (sp.look) { const s = hdSpecFor(H, data, { side: 'npc', speaker: id }); assert.ok(s && (s.type === 'tabard' || s.type === 'fal'), `speaker ${id}`); }
     if (sp.look || sp.boss) assert.ok(hdSpecFor(H, data, portraitWho(data, { who: id })), `portrait of ${id}`);
+  }
+  // R4 (owner D3): the fodder are Model Library troops — each model is in the library, with a .glb, each weapon a Grimring one
+  const lib = JSON.parse(readFileSync(new URL('../../../../model-library/data/models.json', import.meta.url), 'utf8'));
+  const grim = readFileSync(new URL('../../../grimring/js/render/weapons.js', import.meta.url), 'utf8');
+  for (const [k, e] of lists(MAP.foes)) if (e.library) {
+    const m = lib.models.find(x => x.id === e.library); assert.ok(m && m.status === 'ready', `${k}: library model ${e.library}`);
+    assert.ok(existsSync(new URL(`../../../../model-library/${m.glb}`, import.meta.url)), `${k}: ${m.glb}`);
+    for (const w of Object.values(e.weapon || {})) assert.ok(grim.includes(`  ${w}: `) || grim.includes(`  ${w}()`), `${k}: weapon ${w}`);
   }
   // heroes: always Tabard, with or without a preset
   for (const cls of Object.keys(data.classes.classes)) assert.equal(hdSpecFor(H, data, { side: 'hero', cls, gear: {}, preset: null }).type, 'tabard');

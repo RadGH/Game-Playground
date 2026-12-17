@@ -12,6 +12,9 @@ const data = loadData();
 const T0 = loadT();
 const T = (o = {}) => ({ ...T0, ...o });
 const byCh = id => data.chapters.chapters.find(c => c.id === id);
+const bossAt = id => byCh(id).sections.findIndex(s => s.boss);
+/** Every foe kind a section names (R4: its squads — officers and troops). */
+const kindsOf = s => (s.squads || []).flatMap(q => [...(q.officer ? [q.officer.kind] : []), ...Object.keys(q.troops || {})]);
 
 /** A quiet street in any chapter: heroes, the screen locked at x = 10, no waves. */
 function arena(chapter = 'brokenreach', o = {}) {
@@ -31,7 +34,7 @@ const moveOf = (f, id) => f.def.moves.find(m => m.id === id);
 test('every enemy and boss the new chapters name exists, every boss has its lines, finales have three phases', () => {
   const E = data.enemies;
   for (const ch of data.acts.chapters) for (const s of ch.sections) {
-    for (const w of s.waves) for (const spec of w) assert.ok(E.foes[spec.split('@')[0]], `${ch.id}: ${spec}`);
+    for (const k of kindsOf(s)) assert.ok(E.foes[k], `${ch.id}: ${k}`);
     if (s.boss) {
       const B = E.bosses[s.boss]; assert.ok(B, `${ch.id}: boss ${s.boss}`);
       for (const k of ['start', 'end']) assert.ok(data.story.lines[`${s.boss}_${k}`] && B.lines[k] === `${s.boss}_${k}`, `${s.boss}_${k}`);
@@ -138,7 +141,7 @@ test('finales: three phases with their own lines, adds when a phase starts, and 
 
 // ------------------------------------------------------------------------------------------------ pair + calm
 test('a boss pair: both arrive, share one set of phase lines, the survivor gets angry, and both must fall', () => {
-  const G = createBrawl({ data, T: T0, chapter: 'homefront', seed: 4, section: 4, heroes: [{ pid: 'p', cls: 'warden', level: 17, gear: chapterGear(data.items, 'warden', 9) }], ally: false });
+  const G = createBrawl({ data, T: T0, chapter: 'homefront', seed: 4, section: bossAt('homefront'), heroes: [{ pid: 'p', cls: 'warden', level: 17, gear: chapterGear(data.items, 'warden', 9) }], ally: false });
   let ev = []; for (let i = 0; i < 600 && !ev.some(e => e.type === 'boss'); i++) { if (G.hold) releaseHold(G); step(G, { p: { mx: 1 } }); ev.push(...G.events); }
   const bosses = ev.filter(e => e.type === 'boss').map(e => e.boss);
   assert.deepEqual(bosses.sort(), ['grell_last', 'tamsin_last']);
@@ -155,7 +158,7 @@ test('a boss pair: both arrive, share one set of phase lines, the survivor gets 
 });
 
 test('Ossmara, Maddened: the fight ends when she calms, with no kill — and the chapter is won', () => {
-  const G = createBrawl({ data, T: T0, chapter: 'wildwyrm', seed: 4, section: 5, heroes: [{ pid: 'p', cls: 'vanguard', level: 15, gear: chapterGear(data.items, 'vanguard', 8) }], ally: false });
+  const G = createBrawl({ data, T: T0, chapter: 'wildwyrm', seed: 4, section: bossAt('wildwyrm'), heroes: [{ pid: 'p', cls: 'vanguard', level: 15, gear: chapterGear(data.items, 'vanguard', 8) }], ally: false });
   let ev = []; for (let i = 0; i < 900 && !G.foes.some(f => f.kind === 'ossmara_mad'); i++) { if (G.hold) releaseHold(G); step(G, { p: { mx: 1 } }); ev.push(...G.events); }
   const o = G.foes.find(f => f.kind === 'ossmara_mad');
   G.foes.filter(f => !f.boss).forEach(f => { f.state = 'dead'; });
@@ -198,7 +201,7 @@ test('a pre-boss scene holds everything until it is released', () => {
   releaseHold(G); ev = run(G, 0.2);
   assert.ok(ev.some(e => e.type === 'boss' && e.boss === 'marrow') && G.t > t, 'released: the boss walks in');
   // a chapter without a scene never holds
-  const a1 = createBrawl({ data, T: T0, chapter: 'millbrook', section: 4, heroes: [{ pid: 'p', cls: 'duelist', level: 11 }] });
+  const a1 = createBrawl({ data, T: T0, chapter: 'millbrook', section: bossAt('millbrook'), heroes: [{ pid: 'p', cls: 'duelist', level: 11 }] });
   for (let i = 0; i < 1200; i++) { step(a1, { p: { mx: 1 } }); assert.ok(!a1.hold); }
 });
 
@@ -243,7 +246,7 @@ test('the Arcanist bot keeps away from Captain Vessa (bolt range, Rift Step out 
   // 2026-11-29: the old bot stood in her sword range and won 0 of 16 Saltmere runs
   let wins = 0, cutDmg = 0, steps = 0;
   for (let seed = 1; seed <= 8; seed++) {
-    const G = createBrawl({ data, T: T0, chapter: 'saltmere', seed, section: 5, heroes: [{ pid: 'p', cls: 'arcanist', level: 5, gear: chapterGear(data.items, 'arcanist', 1), ctrl: 'bot' }], ally: false });
+    const G = createBrawl({ data, T: T0, chapter: 'saltmere', seed, section: bossAt('saltmere'), heroes: [{ pid: 'p', cls: 'arcanist', level: 5, gear: chapterGear(data.items, 'arcanist', 1), ctrl: 'bot' }], ally: false });
     const h = G.heroes[0];
     while (!G.over && G.t < 400) {
       if (G.hold) releaseHold(G);

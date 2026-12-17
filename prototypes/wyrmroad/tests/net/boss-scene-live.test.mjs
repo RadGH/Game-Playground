@@ -37,7 +37,7 @@ test('a pre-boss scene over the real server: held until the host has read it', {
   a.n.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { story: { reached: 6, choices: { act1: 'free' } } }) });
   b.n.send({ t: 'me', hero: heroOf('duelist', 'Ben') });
   await until(() => a.room.road?.includes('brokenreach'), 3000, 'the host\'s road');
-  a.n.send({ t: 'pick', chapter: 'brokenreach', section: 5 }); a.n.send({ t: 'start' });
+  a.n.send({ t: 'pick', chapter: 'brokenreach', section: data.chapters.chapters.find(c => c.id === 'brokenreach').sections.findIndex(s => s.boss) }); a.n.send({ t: 'start' });
   await until(() => a.room.phase === 'ready', 3000, 'ready check');
   b.n.send({ t: 'ready', on: true });
   await until(() => a.scenes.length, 3000, 'the intro');

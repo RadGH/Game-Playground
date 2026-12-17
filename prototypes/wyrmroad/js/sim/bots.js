@@ -5,6 +5,8 @@
 // Round 3 (four buttons): a shield hero blocks wind-ups and shots coming at it (Defend held); everyone else dodge-rolls
 // out of them (Defend pressed — sometimes just in time, which readies a counter, then Light strikes back); the one spell
 // goes off when it is charged and worth it; a road weapon is picked up with Spell/Action.
+// R4 (squads): the bots read the patterns' tells — a shot being aimed down their lane (the volley) is blocked or
+// stepped out of before it flies, and an officer within reach is the one they go for (his squad breaks when he falls).
 import { nearestFoe, alive, spellReady, DEPTH, inZone, defendKind, kitMove, spellOf } from './brawl.js';
 
 const sgn = v => (v < 0 ? -1 : 1);
@@ -49,6 +51,9 @@ export function botInput(G, h) {
   let t = nearestFoe(G, h);
   const was = b.target && G.foes.find(f => f.id === b.target && alive(f) && f.team === 1 && f.state !== 'down' && f.state !== 'enter');
   if (t && was && was !== t && Math.abs(was.x - h.x) < Math.abs(t.x - h.x) + 1.5) t = was;
+  // an officer close by first (R4: his fodder run when he falls)
+  const officer = G.foes.find(f => f.team === 1 && f.officer && alive(f) && f.state !== 'march' && f.state !== 'down' && Math.abs(f.x - h.x) < 3.5 && Math.abs(f.z - h.z) < 1.2);
+  if (officer && t && !t.officer && t.def?.rank !== 'elite') t = officer;
   // healers first (the loading-screen tip says so): a priest within reach beats the one in front
   const healer = G.foes.find(f => f.team === 1 && f.def?.ai === 'healer' && f.state !== 'enter' && f.state !== 'down' && alive(f) && f.invT <= 0 && Math.abs(f.x - h.x) < 7);
   if (healer && t && t !== healer && t.def?.heavy) t = healer;
@@ -71,6 +76,11 @@ export function botInput(G, h) {
     const left = threat.mv.t[0] * (threat.windMul || 1) - threat.st;
     if (left < 0.18 && G.rand() < 0.35) { const out = h.z > 0 ? -1 : 1; if (dodge(h, inp, -sgn(threat.x - h.x) * 0.4, out)) return inp; }
   }
+  // a shot being aimed down our lane (the volley's wind-up — R4): a shield turns to it, the rest step out of the lane
+  const aim = G.foes.find(f => f.team === 1 && f.state === 'move' && f.mv && (f.mv.shot || f.mv.fan) && !f.mv.reach && f.st < f.mv.t[0] * (f.windMul || 1) && Math.abs(f.z - h.z) < 0.55 && sgn(h.x - f.x) === f.dir && Math.abs(f.x - h.x) < 12);
+  // (a shield simply blocks the shot as it comes, below — raising it for the whole aim held the Warden still too long)
+  if (aim && !shield && h.state === 'idle' && b.blockT <= 0 && G.rand() < 0.12) { b.sideT = 0.45; b.sideZ = Math.abs(h.z) > DEPTH - 0.8 ? -sgn(h.z) : (h.z >= aim.z ? 1 : -1); }
+  if (b.sideT > 0) { b.sideT -= 1 / 60; inp.mz = b.sideZ; if (Math.abs(t.x - h.x) > 1.4) inp.mx = sgn(t.x - h.x) * 0.5; return inp; }
   // a shot flying at us in our lane: a shield turns to it and blocks; the rest roll out of its lane
   const incoming = G.shots.find(s => s.team === 1 && Math.abs(s.z - h.z) < 0.6 && sgn(h.x - s.x) === sgn(s.vx) && Math.abs(h.x - s.x) < 3.2);
   if (incoming && b.blockT <= 0 && G.rand() < 0.35) {

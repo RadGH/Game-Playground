@@ -230,15 +230,35 @@
     "unit": "s",
     "note": "Light in the last part of a roll is a roll attack"
   },
-  "attackTokens": {
+  "beat": {
+    "value": 0.9,
+    "min": 0.3,
+    "max": 2.5,
+    "step": 0.05,
+    "label": "Enemy beat",
+    "group": "Enemies",
+    "unit": "s",
+    "note": "One enemy wind-up may start on a hero this often (whoever swings); the rest hold their place in the ring"
+  },
+  "turnHolders": {
     "value": 2,
     "min": 1,
     "max": 6,
     "step": 1,
-    "label": "Enemies attacking at once",
+    "label": "Enemies with a turn",
     "group": "Enemies",
     "unit": "",
-    "note": "Per hero: the rest circle and wait their turn"
+    "note": "Per hero: how many enemies may be on their attack string at once (they take turns on the beat); the rest wait in the ring"
+  },
+  "volleyBeats": {
+    "value": 3,
+    "min": 1,
+    "max": 8,
+    "step": 1,
+    "label": "Volley every",
+    "group": "Enemies",
+    "unit": "beats",
+    "note": "Archers and casters aim together on every this-many beats: a volley you can see coming"
   },
   "foeDamage": {
     "value": 1.3,
@@ -290,15 +310,65 @@
     "unit": "",
     "note": "Extra boss health per hero after the first"
   },
-  "coopFoes": {
-    "value": 0.6,
+  "squadNext": {
+    "value": 3,
     "min": 0,
-    "max": 1.5,
+    "max": 12,
+    "step": 1,
+    "label": "Next squad at",
+    "group": "Enemies",
+    "unit": "foes",
+    "note": "The next squad comes on when this few are left on the street (alone)"
+  },
+  "squadNextCoop": {
+    "value": 3,
+    "min": 0,
+    "max": 8,
+    "step": 1,
+    "label": "Next squad, co-op",
+    "group": "Enemies",
+    "unit": "foes",
+    "note": "…plus this many for each hero after the first (co-op also brings one more squad per extra hero)"
+  },
+  "officerHealth": {
+    "value": 3,
+    "min": 1,
+    "max": 8,
+    "step": 0.1,
+    "label": "Officer health",
+    "group": "Enemies",
+    "unit": "×",
+    "note": "An officer is his kind with this much more health"
+  },
+  "officerPower": {
+    "value": 1.15,
+    "min": 1,
+    "max": 2,
     "step": 0.05,
-    "label": "Co-op crowd size",
+    "label": "Officer power",
+    "group": "Enemies",
+    "unit": "×",
+    "note": ""
+  },
+  "squadBonus": {
+    "value": 0.15,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Squad bonus",
     "group": "Enemies",
     "unit": "",
-    "note": "Extra enemies in each wave per hero after the first, as a share of the wave"
+    "note": "A squad hits this much harder while its officer stands; when he falls the fodder run"
+  },
+  "engageDist": {
+    "value": 5,
+    "min": 1,
+    "max": 12,
+    "step": 0.5,
+    "label": "Squad engages at",
+    "group": "Enemies",
+    "unit": "m",
+    "note": "A marching squad breaks into the fight this close to a hero (or when hit, or after 6 s)"
   },
   "coopDamage": {
     "value": 0.15,
@@ -311,14 +381,24 @@
     "note": "Extra enemy damage per hero after the first"
   },
   "maxFoes": {
-    "value": 14,
+    "value": 16,
     "min": 4,
     "max": 30,
     "step": 1,
     "label": "Most enemies at once",
     "group": "Enemies",
     "unit": "",
-    "note": "Co-op extras stop at this many on screen"
+    "note": "No squad comes on past this many on screen"
+  },
+  "deadFade": {
+    "value": 1.2,
+    "min": 0.3,
+    "max": 4,
+    "step": 0.1,
+    "label": "Fallen fade after",
+    "group": "Enemies",
+    "unit": "s",
+    "note": "A defeated enemy is cleared from the street after this long"
   },
   "riseClear": {
     "value": 2,
@@ -491,13 +571,13 @@
     "note": "Time the warning line shows before her fire lands"
   },
   "spellChargeOnHit": {
-    "value": 0.2,
+    "value": 0.15,
     "min": 0,
     "max": 1,
     "step": 0.05,
     "label": "Spell charge per hit",
     "group": "Magic",
     "unit": "s",
-    "note": "Every landed Light or Heavy hit takes this off the spell's charge time"
+    "note": "Every landed Light or Heavy hit takes this off the spell's charge time (R4: 0.2 → 0.15 — a crowd of fodder gives many more hits, and the spell came round too often)"
   }
 }

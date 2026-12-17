@@ -23,14 +23,14 @@ export async function createNetSession({ net, data, T, start, now = () => perfor
   const pid = start.you;
   let ownId = start.heroId ?? null;
   const ownIdOf = () => { if (ownId == null) for (const h of mirror.latest.heroes.values()) if (h.pid === pid) ownId = h.id; return ownId; };
-  const OWN_NOW = new Set(['move', 'spell', 'nomana', 'cooldown', 'breaker', 'buff', 'pickup', 'pickupBreak', 'grab', 'throw']);
+  const OWN_NOW = new Set(['move', 'spell', 'cooldown', 'roll', 'buff', 'pickup', 'pickupBreak', 'grab']);
   const immediate = e => (e.pid === pid && e.type !== 'hit') || (OWN_NOW.has(e.type) && e.id != null && e.id === ownIdOf());
   const mirror = createMirror({ data, T, chapter: start.chapter, immediate });
-  let seq = 0, acc = 0, ack = 0, batch = [], batchS = 0, edges = {}, paused = false, closed = false;
+  let seq = 0, acc = 0, ack = 0, batch = [], batchS = 0, edges = {}, tapDef = false, paused = false, closed = false;
   const pending = [];                                  // { s, inp } sent but not yet used by the server
   let ready = [];                                      // events handed out at once (own moves), waiting for tick()
   const netStats = { snaps: 0, corrections: 0, lastFix: 0, sent: 0, moveDelayMs: [] };
-  const presses = [];                                  // local times of recent presses (attack, jump…)
+  const presses = [];                                  // local times of recent presses (Light, Heavy, Spell)
   // the drawn position of your hero: server position (+ prediction), plus an offset that fades
   const shown = { x: 0, y: 0, z: 0 }, off = { x: 0, y: 0, z: 0 };
   let fresh = false;
@@ -115,12 +115,12 @@ export async function createNetSession({ net, data, T, start, now = () => perfor
     /** Run 0..n fixed steps of your controls (sent + predicted), then build the view state for this frame. */
     tick(dtReal, inputsByPid = {}) {
       const inp = inputsByPid[pid] || {};
-      if (!paused) { let any = false; for (const k of EDGES) if (inp[k]) { edges[k] = true; any = true; } if (any) presses.push(now()); }
+      if (!paused) { let any = false; for (const k of EDGES) if (inp[k]) { edges[k] = true; any = true; } if (inp.defend) tapDef = true; if (any) presses.push(now()); }
       acc += Math.min(0.25, Math.max(0, dtReal));
       let steps = 0;
       while (acc >= STEP && steps < 8) {
-        const use = paused ? { mx: 0, mz: 0 } : { mx: inp.mx || 0, mz: inp.mz || 0, block: !!inp.block, spell1Held: !!inp.spell1Held, spell2Held: !!inp.spell2Held, ...edges };
-        edges = {};
+        const use = paused ? { mx: 0, mz: 0 } : { mx: inp.mx || 0, mz: inp.mz || 0, defend: !!inp.defend || tapDef, spellHeld: !!inp.spellHeld, ...edges };
+        edges = {}; tapDef = false;   // a Defend tap shorter than a step still goes out (a dodge)
         const sq = ++seq;
         if (!batch.length) batchS = sq;
         batch.push(packInput(use));

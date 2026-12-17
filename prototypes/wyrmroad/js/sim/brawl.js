@@ -2,22 +2,26 @@
 // play whole chapters in memory.
 //
 //   const G = createBrawl({ data, T, chapter: 'millbrook', heroes: [{ pid: 'p1', name: 'Ash', cls: 'vanguard', level: 1, gear }], seed: 7 });
-//   step(G, { p1: { mx, mz, attack, heavy, jump, dash, block, grab, spell1, spell2, breaker } });   // one 1/60 s step
+//   step(G, { p1: { mx, mz, attack, heavy, spell, defend, spellHeld } });   // one 1/60 s step
 //   G.events → what happened this step ({ type: 'hit' | 'kill' | 'move' | … }, see EVENTS below)
 //
 // World (metres): x runs along the road (right = +), z is the depth strip (−DEPTH..+DEPTH, + is toward the camera),
 // y is height. `dir` is +1 facing right, −1 facing left. A move's numbers come from data (classes.json / enemies.json).
-// Input edges (attack, heavy, jump, dash, grab, spell1, spell2, breaker) are "pressed since the last step"; block is held,
-// and spell1Held / spell2Held say the spell button is still down (a channelled spell such as Iron Gale keeps going while
-// it is held; without the flags it spins for its minimum time).
+// FOUR BUTTONS (round 3, owner 2026-12-16): attack (Light), heavy, spell (Spell/Action) are edges "pressed since the last
+// step"; defend is held (a shield blocks while it is held; everyone else dodge-rolls on its press — the sim finds the
+// press itself) and spellHeld says the spell button is still down (a held spin such as Iron Gale keeps going).
+// Spell/Action: use / talk to what is in reach, else pick up a road weapon, else cast the class's one spell, which
+// charges (landed Light / Heavy hits speed it up) and grows with level (js/sim/spells.js).
 //
 // Round 2 rules (owner play-test 2026-11-21): waves grow with the number of heroes (stage.js, T.coopFoes); gear regen
-// works only between fights; Breaker has a short cooldown and costs more when used back to back (heat); enemies have
-// knockdown kinds from enemies.json `down` (resist meter, stay standing, quick get-up, guard + counter on get-up, a
-// boss knockdown limit) shown by `stagger` events; reach grabs are thrown hooks (a shot with `pull`) you can jump, dash
-// through or block; heroes turn between combo hits; each class has dash/block upgrades by level (classes.json `kit`).
+// works only between fights; enemies have knockdown kinds from enemies.json `down` (resist meter, stay standing,
+// quick get-up, guard + counter on get-up, a boss knockdown limit) shown by `stagger` events; reach grabs are thrown
+// hooks (a shot with `pull`) you can dodge through or block; heroes turn between combo hits.
+// Round 3 (owner: "too long spent waiting for enemies to get up"): enemies lie down T.knockdownTime, are safe only
+// T.foeGetUpGrace after, and one knocked down in the last T.foeDownGuard s is only staggered (no floor chains).
 import { rng } from './rng.js';
-import { heroStats, rollItem, levelFor } from './items.js';
+import { heroStats, rollItem, levelFor, baseOf } from './items.js';
+import { spellIdOf, rankedSpell, spellGrowth } from './spells.js';
 import { thinkFoe, bossPhaseCheck } from './foes.js';
 import { stageStep, stageStart, bossArrives } from './stage.js';
 import { botInput } from './bots.js';
@@ -27,26 +31,46 @@ export const STEP = 1 / 60;
 export const DEPTH = 2.6;
 export const EVENTS = ['move', 'hit', 'block', 'perfect', 'shieldblock', 'armor', 'kill', 'heroDown', 'revive', 'lifeLost',
   'respawn', 'gone', 'loot', 'gold', 'xp', 'levelUp', 'food', 'pickup', 'pickupBreak', 'crate', 'shot', 'zoneWarn', 'zoneHit',
-  'spell', 'fight', 'wave', 'go', 'boss', 'bossPhase', 'line', 'sectionClear', 'chapterClear', 'chapterLost', 'grab', 'throw',
-  'land', 'heal', 'buff', 'nomana', 'cooldown', 'breaker', 'quake', 'stagger', 'hook', 'channel', 'riposte', 'kit',
+  'spell', 'fight', 'wave', 'go', 'boss', 'bossPhase', 'line', 'sectionClear', 'chapterClear', 'chapterLost', 'grab',
+  'land', 'heal', 'buff', 'cooldown', 'quake', 'stagger', 'hook', 'channel', 'riposte', 'kit', 'roll', 'use',
   'rise', 'expose', 'sky', 'gust', 'calm', 'bossScene', 'enrage'];
 
-const EDGES = ['attack', 'heavy', 'jump', 'dash', 'grab', 'spell1', 'spell2', 'breaker'];
-/** The dash / block upgrade this hero has at their level (classes.json kit: the highest entry at or below the level). */
-export function kitMove(G, h, slot) {
-  const list = G.data.classes.classes[h.cls]?.kit?.[slot] || [];
-  let best = null; for (const k of list) if (k.level <= h.level && (!best || k.level >= best.level)) best = k;
+/** Input presses (edges); `defend` is held and its press is found by the sim (h.defWas). */
+export const EDGES = ['attack', 'heavy', 'spell'];
+/** Block or dodge, from the off hand: a shield (or, from the gear round, a ward focus) blocks; anything else — another
+ *  blade, nothing at all — dodge-rolls. The Warden starts with a shield. */
+export function defendKind(G, h) {
+  const it = h.gear?.offhand, b = it && baseOf(G.data.items, it);
+  return b && (b.offKind === 'shield' || b.offKind === 'ward') ? 'block' : 'dodge';
+}
+/** The hero's Defend upgrade of this kind at their level (classes.json kit.defend: the highest of that kind at or below
+ *  the level, only when it fits the hero's Defend — `on` — and off hand — `needs`), or null. */
+export function kitMove(G, h, kind) {
+  const list = G.data.classes.classes[h.cls]?.kit?.defend || [], on = defendKind(G, h);
+  const off = h.gear?.offhand && baseOf(G.data.items, h.gear.offhand)?.offKind;
+  let best = null;
+  for (const k of list) if (k.kind === kind && k.level <= h.level && (!k.on || k.on === on) && (!k.needs || k.needs === off) && (!best || k.level >= best.level)) best = k;
   return best;
 }
-/** Kit moves first learned when going from level `from` to level `to` (the level-up banner names them). */
+/** Defend upgrades first learned when going from level `from` to level `to` (the level-up banner names them). */
 export function kitLearned(CLASSES, cls, from, to) {
   const K = CLASSES.classes[cls]?.kit || {};
-  return Object.values(K).flat().filter(k => k.level > from && k.level <= to);
+  return Object.values(K).flat().filter(k => k.level > from && k.level <= to && !k.needs);
+}
+/** What Spell/Action does for this hero right now: use a spot, pick up a road weapon, or cast. The HUD and the touch
+ *  button read the same answer ("Talk", "Pick up", the spell's name). */
+export function actionOf(G, h) {
+  const spot = G.props.find(p => p.type === 'spot' && !p.used && Math.hypot(p.x - h.x, (p.z - h.z) * 1.3) <= 1.2);
+  if (spot) return { kind: 'use', prop: spot, label: spot.label || 'Use' };
+  const wpn = !h.pickup && G.props.find(p => p.type === 'weapon' && !p.taken && Math.abs(p.x - h.x) <= 1.1 && Math.abs(p.z - h.z) <= 0.8);
+  if (wpn) return { kind: 'pickup', prop: wpn, label: 'Pick up' };
+  const S = G.data.classes.spells[h.spell];
+  return { kind: 'spell', label: S?.name || 'Spell' };
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sgn = v => (v < 0 ? -1 : 1);
 
-/** Start a chapter. heroes: [{ pid, name, cls, level, xp, gear, spells: [id, id], ctrl: 'player' | 'bot', look }] */
+/** Start a chapter. heroes: [{ pid, name, cls, level, xp, gear, ctrl: 'player' | 'bot', look }] */
 export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, ally = true }) {
   const ch = data.chapters.chapters.find(c => c.id === chapter) || data.chapters.chapters[0];
   const chIndex = data.chapters.chapters.indexOf(ch);
@@ -70,12 +94,13 @@ export function addHero(G, h, i = G.heroes.length) {
     side: 'hero', team: 0, kind: h.cls, pid: h.pid, name: h.name || data.classes.classes[h.cls].name, ctrl: h.ctrl || 'player',
     x: (G.phase === 'fight' ? G.camX - 3 : startX) - i * 0.8, z: [0.8, -0.8, 1.9, -1.9][i % 4], hp: st.hp, max: st.hp,
   });
+  const spell = spellIdOf(data.classes, h);
   Object.assign(e, {
     stats: st, cls: h.cls, level: h.level || 1, xp: h.xp || 0, gear: h.gear || {}, look: h.look || null,
-    mp: st.mp, mpMax: st.mp, spells: (h.spells || data.classes.classes[h.cls].spells.slice(0, 2)).map(id => data.classes.renamed?.[id] || id),
-    lives: T.lives + (st.effects.some(f => f.id === 'extralife') ? 1 : 0), combo: 0, comboT: 0, cds: {},
-    buf: Object.fromEntries(EDGES.map(k => [k, 0])), blocking: false, blockT: 0, pickup: null, reviveT: 0, downClock: 0,
-    airUsed: false, dashT: 0, contactT: 0, gold: 0, xpGained: 0, kills: 0, inputs: {}, brkHeat: 0, chan: null, pull: null, carry: null,
+    spell, charge: 0, chargeMax: data.classes.spells[spell]?.charge || 1,
+    lives: T.lives + (st.effects.some(f => f.id === 'extralife') ? 1 : 0), combo: 0, comboT: 0,
+    buf: Object.fromEntries([...EDGES, 'defend'].map(k => [k, 0])), defWas: false, blockT: 0, pickup: null, reviveT: 0, downClock: 0,
+    roll: null, rollCd: 0, counterT: 0, gold: 0, xpGained: 0, kills: 0, inputs: {}, chan: null, pull: null, ward: 0,
   });
   G.heroes.push(e);
   return e;
@@ -159,10 +184,13 @@ export function summonFoes(G, list) {
 }
 
 export const alive = e => e.state !== 'dead' && e.state !== 'out' && e.state !== 'gone' && e.state !== 'calm';
-export const hittable = e => alive(e) && e.state !== 'enter' && e.state !== 'rise' && !e.hidden && e.invT <= 0 && e.state !== 'down' && e.state !== 'held' && e.state !== 'thrown';
+// a riser (climbing out of the ground / fading in) can be hit once half out (round 3: no waiting), but acts only when up
+export const hittable = e => alive(e) && e.state !== 'enter' && (e.state !== 'rise' || e.riseT <= (e.def?.rise || 0) * 0.5) && !e.hidden && e.invT <= 0 && e.state !== 'down' && e.state !== 'held';
 /** Everyone on the other team who can still be fought. */
 export const foesOf = (G, e) => (e.team === 0 ? G.foes.filter(f => f.team === 1) : [...G.heroes, ...G.foes.filter(f => f.team === 0)]).filter(alive);
 export const viewHalf = G => G.T.viewWidth / 2;
+/** How much wider the seen road is at depth z than at the middle (the camera stands T.camDistance in front of z = 0). */
+export const edgeK = (G, z) => ((G.T.camDistance || 15) - z) / (G.T.camDistance || 15);
 
 // ------------------------------------------------------------------------------------------------ the step
 export function step(G, inputs = {}) {
@@ -176,6 +204,9 @@ export function step(G, inputs = {}) {
     const inp = h.ctrl === 'bot' ? botInput(G, h) : (inputs[h.pid] || {});
     h.inputs = inp;
     for (const k of EDGES) { if (inp[k]) h.buf[k] = G.T.inputBuffer + dt; else h.buf[k] = Math.max(0, h.buf[k] - dt); }
+    // Defend is held; its press (for a dodge) is the step where it goes down
+    const dPress = !!inp.defend && !h.defWas; h.defWas = !!inp.defend;
+    if (dPress) h.buf.defend = G.T.inputBuffer + dt; else h.buf.defend = Math.max(0, h.buf.defend - dt);
     stepHero(G, h, inp, dt);
   }
   for (const f of G.foes) stepFoe(G, f, dt);
@@ -204,7 +235,7 @@ const buffSum = (e, k) => e.buffs.reduce((a, b) => a + (b[k] || 0), 0);
 const steady = e => e.buffs.some(b => b.steady) || (e.mv && e.mv.steady && e.state === 'move');
 
 function physics(G, e, dt, { friction = 10 } = {}) {
-  const T = G.T, flung = e.state === 'air' || e.state === 'thrown', wasAir = flung || e.y > 0.001 || e.vy > 0;
+  const T = G.T, flung = e.state === 'air', wasAir = flung || e.y > 0.001 || e.vy > 0;
   const floats = e.def?.float && !flung && e.state !== 'down' && e.state !== 'dead';
   const swooping = e.state === 'move' && e.mv?.swoop && e.swoopY != null;   // an interrupted swoop goes back up
   if (floats) e.y += ((swooping ? e.swoopY : e.def.float) - e.y) * Math.min(1, dt * (swooping ? 6 : 3));
@@ -215,10 +246,12 @@ function physics(G, e, dt, { friction = 10 } = {}) {
 
 function landed(G, e, v) {
   e.juggle = 0;
-  if (e.state === 'air') { e.state = 'down'; e.st = 0; e.vx *= 0.3; G.events.push({ type: 'land', id: e.id, x: e.x, z: e.z, hard: true }); if (e.hp <= 0) killed(G, e); }
-  else if (e.state === 'thrown') { const w = e.thrownBy; e.state = 'down'; e.st = 0; e.vx *= 0.2; G.events.push({ type: 'land', id: e.id, x: e.x, z: e.z, hard: true }); deal(G, w, e, { dmg: G.T.throwDamage, down: true, kb: 0 }, { isThrow: true, noReact: true }); }
-  else if (e.side === 'hero' && e.state !== 'move') { e.airUsed = false; G.events.push({ type: 'land', id: e.id, x: e.x, z: e.z }); }
-  else if (e.state === 'move') { e.airUsed = false; if (e.mvKind === 'air') endMove(G, e); }
+  if (e.state === 'air') {
+    // a launch with no knock-down (a small hop from a stagger blow) lands on its feet, staggered
+    if (!e.airDown && e.hp > 0) { e.state = 'hurt'; e.st = 0; e.stunT = 0.25; e.vx *= 0.3; G.events.push({ type: 'land', id: e.id, x: e.x, z: e.z }); return; }
+    e.state = 'down'; e.st = 0; e.vx *= 0.3; e.downAt = G.t; G.events.push({ type: 'land', id: e.id, x: e.x, z: e.z, hard: true }); if (e.hp <= 0) killed(G, e);
+  }
+  else if (e.side === 'hero' && e.state !== 'move') G.events.push({ type: 'land', id: e.id, x: e.x, z: e.z });
 }
 
 // ------------------------------------------------------------------------------------------------ heroes
@@ -226,78 +259,66 @@ function stepHero(G, h, inp, dt) {
   const T = G.T, C = G.data.classes.classes[h.cls];
   timers(G, h, dt);
   if (h.hs > 0) { h.hs -= dt; return; }
-  for (const k in h.cds) if (h.cds[k] > 0) h.cds[k] -= dt;
   if (h.comboT > 0) { h.comboT -= dt; if (h.comboT <= 0) h.combo = 0; }
+  if (h.counterT > 0) h.counterT -= dt;
+  if (h.rollCd > 0) h.rollCd -= dt;
   if (h.state === 'gone') return;
   if (h.chan && !(h.state === 'move' && h.mv?.channel)) { G.events.push({ type: 'channel', id: h.id, pid: h.pid, on: false }); h.chan = null; }
   if (h.state === 'out') return stepOut(G, h, dt);
-  // mana regen always; gear health regen only between fights (owner: regen in a fight "trivialized the game")
+  // the spell charges all the time; gear health regen only between fights (owner: regen in a fight "trivialized the game")
   if (alive(h)) {
-    h.mp = Math.min(h.mpMax, h.mp + (T.manaRegen + (h.stats.mpRegen || 0)) * dt);
+    if (h.charge > 0) h.charge = Math.max(0, h.charge - dt);
     if (h.stats.regen && G.phase === 'walk') h.hp = Math.min(h.max, h.hp + h.stats.regen * T.regenOutside * dt);
   }
-  if (h.brkHeat > 0) h.brkHeat = Math.max(0, h.brkHeat - dt / T.breakerCool);
+  if (h.ward > 0 && h.wardUntil <= G.t) h.ward = 0;
   if (h.windT > 0) { h.windT -= dt; if (alive(h) && h.state !== 'held') h.x = clampViewX(G, h.x + h.windV * dt, 0.4); }
-  // Breaker works from almost anywhere: being surrounded is never being stuck. A panic button, not a strategy: a
-  // short cooldown, and each use soon after another costs more health (it still never kills).
-  if (take(h, 'breaker') && ['idle', 'move', 'hurt', 'block', 'held', 'dash', 'grab'].includes(h.state)) {
-    if ((h.cds.breaker || 0) > 0) G.events.push({ type: 'cooldown', id: h.id, pid: h.pid, spell: 'breaker', left: h.cds.breaker });
-    else if (h.hp > 1) { breaker(G, h); return; }
-  }
 
   switch (h.state) {
     case 'hurt':
       if (h.pull) { stepPulled(G, h, dt); return; }
       if (h.stunT <= 0 && h.freezeT <= 0) setIdle(h); physics(G, h, dt); return;
     case 'air': physics(G, h, dt, { friction: 0 }); return;
-    case 'down': physics(G, h, dt); if (h.st >= T.knockdownTime) { setIdle(h); h.invT = T.getUpGrace; h.downGuardT = T.getUpGrace + (T.downGuard || 0); G.events.push({ type: 'move', id: h.id, anim: 'getup' }); } return;
-    case 'held': return;
+    case 'down': physics(G, h, dt); if (h.st >= (T.heroKnockdownTime ?? T.knockdownTime)) { setIdle(h); h.invT = T.getUpGrace; h.downGuardT = T.getUpGrace + (T.downGuard || 0); G.events.push({ type: 'move', id: h.id, anim: 'getup' }); } return;
+    case 'held': if (!G.foes.some(f => f.grabbing === h.id && alive(f))) { setIdle(h); h.heldBy = null; h.y = 0; } return;   // never held by nobody
+    case 'roll': stepRoll(G, h, inp, dt); return;
     case 'move':
       if (h.mv?.channel) { stepChannel(G, h, inp, dt); return; }
       // turn to the held direction during a swing's wind-up and between combo hits (owner #109: stuck facing left)
       if (TURNABLE.has(h.mvKind) && Math.abs(inp.mx || 0) > 0.2 && sgn(inp.mx) !== h.dir && (phaseOf(h) === 'wind' || moveRecovering(h))) turnHero(G, h, sgn(inp.mx));
       stepMove(G, h, dt); physics(G, h, dt, { friction: 6 });
-      // chain the combo / cancel into a spell from the recovery part of a move
+      // from the recovery part of a move: chain the combo, cancel into Spell/Action or into a dodge
       if (h.state === 'move' && moveRecovering(h)) {
         if (h.mvKind === 'combo' && want(h, 'attack') && h.combo < C.combo.length) { take(h, 'attack'); if (Math.abs(inp.mx || 0) > 0.2) h.dir = sgn(inp.mx); startCombo(G, h); }
-        else if (want(h, 'spell1') || want(h, 'spell2')) { const k = want(h, 'spell1') ? 'spell1' : 'spell2'; take(h, k); castSpell(G, h, h.spells[k === 'spell1' ? 0 : 1], k); }
+        else if (want(h, 'spell')) { take(h, 'spell'); action(G, h); }
+        else if (want(h, 'defend') && defendKind(G, h) === 'dodge' && h.rollCd <= 0 && h.mvKind !== 'spell') { take(h, 'defend'); startRoll(G, h, inp); }
       }
-      return;
-    case 'grab': return stepGrab(G, h, inp, dt);
-    case 'dash':
-      h.dashT -= dt;
-      if (h.kitDash) stepDashKit(G, h, h.kitDash);
-      if (take(h, 'attack')) { dropCarry(G, h); startMove(G, h, h.pickup ? pickupMove(G, h) : C.dash, 'dash'); return; }
-      if (take(h, 'jump') && h.y <= 0) { h.vy = T.jumpSpeed; h.vx = h.dir * T.dashSpeed * 0.8; h.state = 'idle'; return; }
-      h.vx = h.dir * T.dashSpeed * h.stats.speed; physics(G, h, dt, { friction: 0 });
-      if (h.dashT <= 0) { h.vx *= 0.3; dropCarry(G, h); setIdle(h); }
       return;
     case 'block':
       h.blockT += dt;
-      if (!inp.block) { setIdle(h); return; }
+      if (!inp.defend) { setIdle(h); return; }
+      // Shield Rush: Heavy while blocking runs forward behind the shield
+      if (take(h, 'heavy')) { const K = kitMove(G, h, 'rush'); if (K) { startMove(G, h, { ...C.rush, dmg: K.dmg, kb: K.kb }, 'rush', { name: K.id }); G.events.push({ type: 'kit', id: h.id, pid: h.pid, move: K.id, kind: 'rush' }); return; } }
       physics(G, h, dt); return;
   }
-  // idle / walking / airborne-by-jump
+  // idle / walking (a hero dropped back in after losing a life lands first)
   const air = h.y > 0.001 || h.vy > 0;
   const sp = T.walkSpeed * h.stats.speed * (h.slowT > 0 ? 1 - h.slowK : 1) * (h.freezeT > 0 ? 0 : 1);
   const mx = clamp(inp.mx || 0, -1, 1), mz = clamp(inp.mz || 0, -1, 1);
-  if (!air) { h.vx = mx * sp; h.vz = mz * T.depthSpeed * h.stats.speed * (h.slowT > 0 ? 1 - h.slowK : 1); }
-  else { h.vx += (mx * sp - h.vx) * Math.min(1, dt * 3); h.vz = mz * T.depthSpeed * 0.5; }
-  if (Math.abs(mx) > 0.2 && !air) h.dir = sgn(mx);
-  h.anim = air ? 'jump' : (Math.abs(mx) > 0.1 || Math.abs(mz) > 0.1 ? 'walk' : 'idle');
-  // actions
-  if (air) {
-    if (take(h, 'attack') && !h.airUsed) { h.airUsed = true; startMove(G, h, h.pickup ? pickupMove(G, h) : C.air, 'air'); }
-    else if ((want(h, 'spell1') || want(h, 'spell2'))) { const k = want(h, 'spell1') ? 'spell1' : 'spell2'; take(h, k); castSpell(G, h, h.spells[k === 'spell1' ? 0 : 1], k); }
-  } else if (inp.block && h.freezeT <= 0) { h.state = 'block'; h.blockT = 0; h.st = 0; h.vx = 0; h.vz = 0; G.events.push({ type: 'move', id: h.id, anim: 'block' }); }
-  else if (take(h, 'jump')) { h.vy = T.jumpSpeed; G.events.push({ type: 'move', id: h.id, anim: 'jump' }); }
-  else if (take(h, 'dash')) { if (Math.abs(mx) > 0.2) h.dir = sgn(mx); startDash(G, h); }
-  else if (take(h, 'grab') && !tryPickup(G, h)) { /* nothing on the floor: a grab only happens by walking into someone */ }
+  h.vx = mx * sp; h.vz = mz * T.depthSpeed * h.stats.speed * (h.slowT > 0 ? 1 - h.slowK : 1) * (air ? 0.5 : 1);
+  if (Math.abs(mx) > 0.2) h.dir = sgn(mx);
+  h.anim = Math.abs(mx) > 0.1 || Math.abs(mz) > 0.1 ? 'walk' : 'idle';
+  // the four buttons
+  const kind = defendKind(G, h);
+  if (air) { /* nothing until the feet are down */ }
+  else if (kind === 'block' && inp.defend && h.freezeT <= 0) { h.buf.defend = 0; h.state = 'block'; h.blockT = 0; h.st = 0; h.vx = 0; h.vz = 0; G.events.push({ type: 'move', id: h.id, anim: 'block' }); }
+  else if (kind === 'dodge' && want(h, 'defend') && h.rollCd <= 0 && h.freezeT <= 0) { take(h, 'defend'); startRoll(G, h, inp); return; }
   else if (take(h, 'heavy')) { if (h.pickup) throwPickup(G, h); else startMove(G, h, C.heavy, 'heavy'); }
-  else if (take(h, 'attack')) { if (h.pickup) startMove(G, h, pickupMove(G, h), 'pickup'); else { h.combo = h.comboT > 0 ? h.combo : 0; startCombo(G, h); } }
-  else if (want(h, 'spell1') || want(h, 'spell2')) { const k = want(h, 'spell1') ? 'spell1' : 'spell2'; take(h, k); castSpell(G, h, h.spells[k === 'spell1' ? 0 : 1], k); }
-  else if (!air && Math.abs(mx) > 0.2) tryGrab(G, h, dt);
-  else h.contactT = 0;
+  else if (take(h, 'attack')) {
+    if (h.counterT > 0) startCounter(G, h);
+    else if (h.pickup) startMove(G, h, pickupMove(G, h), 'pickup');
+    else { h.combo = h.comboT > 0 ? h.combo : 0; startCombo(G, h); }
+  }
+  else if (take(h, 'spell')) action(G, h);
   physics(G, h, dt);
   clampToView(G, h);
 }
@@ -305,7 +326,9 @@ function stepHero(G, h, inp, dt) {
 function setIdle(e) { e.state = 'idle'; e.st = 0; e.mv = null; e.mvKind = null; e.anim = 'idle'; }
 
 // Hero moves a held direction may turn: in their wind-up, and in the recovery before the next combo hit.
-const TURNABLE = new Set(['combo', 'heavy', 'pickup', 'dash']);
+const TURNABLE = new Set(['combo', 'heavy', 'pickup', 'roll', 'counter']);
+/** Light / Heavy moves: each hit they land takes T.spellChargeOnHit s off the spell's charge. */
+const BASIC = new Set(['combo', 'heavy', 'pickup', 'roll', 'counter']);
 function turnHero(G, h, dir) {
   h.dir = dir; h.alignZ = null;
   // re-pick the lane to line up with on the new side
@@ -316,39 +339,94 @@ function turnHero(G, h, dir) {
   }
 }
 
-// ------------------------------------------------------------------------------------------------ dash and block kit
-function startDash(G, h) {
-  const K = kitMove(G, h, 'dash');
-  h.state = 'dash'; h.dashT = 0.32; h.st = 0; h.kitDash = K; h.carry = null; h.dashHit = new Set();
-  if (K?.kind === 'teleport') {   // Rift Step: gone and back a few metres on, through anyone in the way
-    const from = h.x, to = clampViewX(G, h.x + h.dir * K.dist);
-    h.x = to; h.invT = Math.max(h.invT, K.safe); h.dashT = 0.12;
-    G.events.push({ type: 'kit', id: h.id, pid: h.pid, move: K.id, kind: K.kind, from, to, z: h.z });
-    G.events.push({ type: 'move', id: h.id, anim: 'castPoint', kind: 'teleport', dur: 0.2 });
-    if (K.dmg) addZone(G, h, { x: from, z: h.z, r: K.r, delay: 0, def: { dmg: K.dmg, kb: 4, stun: 0.5 }, pw: h.stats.spell + h.stats.power * 0.5 });
+// ------------------------------------------------------------------------------------------------ Defend: the dodge roll
+/**
+ * A dodge roll toward the stick (else where the hero faces): T.rollDist m in T.rollTime s, nothing can hit the hero for
+ * T.rollSafe s from its start (Slipstream: longer), T.rollRecover s of standing after, the next roll T.rollEvery s after
+ * this one started. Light in the roll's last T.rollAttackWindow s (or its recovery) = the roll attack. Upgrades
+ * (classes.json kit.defend): Rift Step blinks instead (and Rift Burst leaves a burst behind), Shoulder Roll pushes the
+ * foes it rolls past (no knock-down), Brace stands firm for a moment after.
+ */
+function startRoll(G, h, inp) {
+  const T = G.T, mx = clamp(inp.mx || 0, -1, 1), mz = clamp(inp.mz || 0, -1, 1);
+  let nx = h.dir, nz = 0;
+  if (Math.hypot(mx, mz) > 0.2) { const l = Math.hypot(mx, mz); nx = mx / l; nz = mz / l; }
+  if (Math.abs(nx) > 0.2) h.dir = sgn(nx);
+  h.mv = null; h.mvKind = null; h.combo = 0; h.comboT = 0;
+  h.state = 'roll'; h.st = 0; h.rollCd = T.rollEvery;
+  const slip = kitMove(G, h, 'slip'), blink = kitMove(G, h, 'blink');
+  const safe = Math.max(T.rollSafe, slip?.safe || 0, blink?.safe || 0);
+  h.roll = { at: G.t, nx, nz, perfect: false, pushed: new Set(), blink: !!blink, time: blink ? 0.2 : T.rollTime, sp: T.rollDist / T.rollTime };
+  h.invT = Math.max(h.invT, safe);
+  if (blink) {   // Rift Step: gone and back a few metres on, through anyone in the way
+    const from = h.x, fz = h.z;
+    h.x = clampViewX(G, h.x + nx * blink.dist); h.z = clamp(h.z + nz * blink.dist * 0.5, -DEPTH, DEPTH); h.vx = 0; h.vz = 0;
+    G.events.push({ type: 'kit', id: h.id, pid: h.pid, move: blink.id, kind: 'teleport', from, to: h.x, z: h.z, fromZ: fz });
+    G.events.push({ type: 'move', id: h.id, anim: 'castPoint', kind: 'dodge', dur: 0.2 });
+    if (blink.dmg) addZone(G, h, { x: from, z: fz, r: blink.r, delay: 0, def: { dmg: blink.dmg, kb: 4, stun: 0.5 }, pw: h.stats.spell + h.stats.power * 0.5 });
+  } else {
+    const sp = T.rollDist / T.rollTime;
+    h.vx = nx * sp; h.vz = nz * sp * 0.75;
+    G.events.push({ type: 'move', id: h.id, anim: 'roll', kind: 'dodge', dur: T.rollTime + T.rollRecover });
+  }
+  G.events.push({ type: 'roll', id: h.id, pid: h.pid, blink: !!blink, safe });
+}
+function stepRoll(G, h, inp, dt) {
+  const T = G.T, R = h.roll, C = G.data.classes.classes[h.cls];
+  if (!R) { setIdle(h); return; }
+  const travel = R.time, end = travel + T.rollRecover;
+  // the roll attack: Light in the roll's last part (or while getting up from it)
+  if (h.st >= travel - T.rollAttackWindow && want(h, 'attack')) {
+    take(h, 'attack'); h.roll = null; h.vx = 0; h.vz = 0;
+    if (h.counterT > 0) startCounter(G, h);
+    else startMove(G, h, h.pickup ? pickupMove(G, h) : C.roll, 'roll');
     return;
   }
-  if (K?.safe) h.invT = Math.max(h.invT, K.safe);
-  if (K) G.events.push({ type: 'kit', id: h.id, pid: h.pid, move: K.id, kind: K.kind });
-  G.events.push({ type: 'move', id: h.id, anim: 'run', kind: 'dash' });
-}
-/** Shoulder Charge carries the enemies it meets; Shield Rush knocks them down as it runs through. */
-function stepDashKit(G, h, K) {
-  if (K.kind === 'teleport') return;
-  for (const o of foesOf(G, h)) {
-    if (!hittable(o) || h.dashHit.has(o.id)) continue;
-    const dx = (o.x - h.x) * h.dir;
-    if (dx < -0.1 || dx > 0.95 || Math.abs(o.z - h.z) > 0.7) continue;
-    h.dashHit.add(o.id);
-    if (K.kind === 'charge' && !o.def?.heavy) { (h.carry ||= []).push(o.id); o.state = 'hurt'; o.stunT = 1; o.st = 0; o.mv = null; if (o.ai) o.ai.token = false; }
-    else deal(G, h, o, { dmg: K.dmg, kb: K.kb, down: true, up: 2 }, { pw: h.stats.power });
+  if (h.st <= travel + 1e-6 && !R.blink) {
+    h.vx = R.nx * R.sp; h.vz = R.nz * R.sp * 0.75;   // a steady roll: rollDist in rollTime
+    // Shoulder Roll: the foes the roll passes are shoved aside (no knock-down)
+    const K = kitMove(G, h, 'shove');
+    if (K) for (const o of foesOf(G, h)) {
+      if (!hittable(o) || R.pushed.has(o.id) || Math.abs(o.x - h.x) > 0.9 || Math.abs(o.z - h.z) > 0.8) continue;
+      R.pushed.add(o.id); deal(G, h, o, { dmg: K.dmg, kb: K.kb, stun: K.stun }, { pw: h.stats.power });
+    }
+    physics(G, h, dt, { friction: 0 }); clampToView(G, h);
+    return;
   }
-  for (const id of h.carry || []) { const o = byId(G, id); if (o && alive(o) && o.state === 'hurt') { o.x = h.x + h.dir * 0.8; o.z += (h.z - o.z) * 0.3; o.stunT = Math.max(o.stunT, 0.2); } }
+  h.vx = 0; h.vz = 0;
+  if (h.st >= end) {
+    h.roll = null; setIdle(h);
+    const B = kitMove(G, h, 'brace');   // Brace: stands firm for a moment after the roll
+    if (B) { h.buffs.push({ steady: true, until: G.t + B.time, from: B.name }); G.events.push({ type: 'kit', id: h.id, pid: h.pid, move: B.id, kind: 'brace' }); }
+  }
 }
-function dropCarry(G, h) {
-  const K = h.kitDash;
-  for (const id of h.carry || []) { const o = byId(G, id); if (o && alive(o)) deal(G, h, o, { dmg: K.dmg, kb: K.kb, up: 3, down: true }, { pw: h.stats.power }); }
-  h.carry = null; h.kitDash = null;
+/**
+ * A blow would have landed on a rolling hero: if the roll started within T.perfectDodge s of it, that was a perfect
+ * dodge — the next Light within T.counterTime s is a counter strike. Called wherever a hit skips a hero who can't be hit.
+ */
+function evaded(G, a, o) {
+  if (!o || o.side !== 'hero' || !a || a.team === o.team) return;
+  const R = o.roll; if (!R || R.perfect || o.state !== 'roll') return;
+  if (G.t - R.at > G.T.perfectDodge) return;
+  R.perfect = true; o.counterT = G.T.counterTime;
+  G.events.push({ type: 'perfect', id: o.id, pid: o.pid, by: a.id, dodge: true });
+}
+/** The counter strike after a perfect dodge (Riposte / Storm Riposte make it bigger; Storm Riposte hits all round). */
+function startCounter(G, h) {
+  const C = G.data.classes.classes[h.cls], K = kitMove(G, h, 'riposte');
+  h.counterT = 0;
+  const mv = { ...C.counter };
+  if (K) { mv.dmg = K.dmg; mv.kb = K.kb; if (K.r) mv.finish = { r: K.r, dmg: K.dmg * 0.5, kb: K.kb, stun: 0.6 }; }
+  startMove(G, h, mv, 'counter', { name: K?.id || 'counter' });
+  G.events.push({ type: 'riposte', id: h.id, pid: h.pid, move: K?.id || 'counter' });
+}
+
+/** Spell/Action: use what is in reach, else pick up a road weapon, else cast the spell. */
+function action(G, h) {
+  const A = actionOf(G, h);
+  if (A.kind === 'use') { A.prop.used = true; G.events.push({ type: 'use', id: h.id, pid: h.pid, prop: A.prop.id, what: A.prop.what || null }); return; }
+  if (A.kind === 'pickup') { tryPickup(G, h); return; }
+  castSpell(G, h);
 }
 
 /** Pulled by a hook: dragged toward the thrower, stunned until close. */
@@ -363,16 +441,15 @@ function stepPulled(G, h, dt) {
 }
 
 // ------------------------------------------------------------------------------------------------ channelled spells
-/** Iron Gale: spins while the spell button is held, spending mana each second; you can drift slowly while spinning. */
+/** Iron Gale: spins while the spell button is held (up to channel.max s, then the full charge time); you can drift slowly while spinning. */
 function stepChannel(G, h, inp, dt) {
   const mv = h.mv, c = mv.channel, T = G.T;
   if (h.st < mv.t[0]) { physics(G, h, dt); return; }   // wind-up
   if (!h.chan) { h.chan = { t: 0, tick: 0, anim: 0 }; G.events.push({ type: 'channel', id: h.id, pid: h.pid, spell: mv.id, on: true, fx: mv.fx }); }
-  const ch = h.chan, held = inp[h.chanKey];
-  const go = (held || ch.t < c.min) && ch.t < c.max && h.mp > 0 && h.freezeT <= 0 && h.state === 'move';
+  const ch = h.chan, held = inp.spellHeld;
+  const go = (held || ch.t < c.min) && ch.t < c.max && h.freezeT <= 0 && h.state === 'move';
   if (!go) { endChannel(G, h); return; }
   ch.t += dt;
-  if (ch.t > c.min) h.mp = Math.max(0, h.mp - c.mpPerSec * dt);
   const mx = clamp(inp.mx || 0, -1, 1), mz = clamp(inp.mz || 0, -1, 1), sp = T.walkSpeed * h.stats.speed * c.speed;
   h.vx = mx * sp; h.vz = mz * T.depthSpeed * h.stats.speed * c.speed;
   if (Math.abs(mx) > 0.2) h.dir = sgn(mx);
@@ -381,7 +458,7 @@ function stepChannel(G, h, inp, dt) {
   if (ch.tick <= 0) {
     ch.tick = c.tick;
     const pw = powerOf(h, { spell: false });
-    for (const o of foesOf(G, h)) if ((hittable(o) || o.state === 'air') && Math.hypot(o.x - h.x, (o.z - h.z) * 1.3) <= c.r) deal(G, h, o, { dmg: c.dmg, kb: c.kb, stun: c.stun, up: o.state === 'air' ? 1.5 : 0 }, { pw, noMana: true });
+    for (const o of foesOf(G, h)) if ((hittable(o) || o.state === 'air') && Math.hypot(o.x - h.x, (o.z - h.z) * 1.3) <= c.r) deal(G, h, o, { dmg: c.dmg, kb: c.kb, stun: c.stun, up: o.state === 'air' ? 1.5 : 0 }, { pw });
     for (const p of G.props) if (p.type === 'crate' && !p.broken && Math.hypot(p.x - h.x, p.z - h.z) <= c.r) breakCrate(G, p, h);
   }
   physics(G, h, dt, { friction: 0 }); clampToView(G, h);
@@ -402,7 +479,7 @@ function startCombo(G, h) {
 
 /** Begin any move (attack, spell, foe attack). Lane-align: nudge up/down toward the foe you face. */
 export function startMove(G, e, mv, kind, opts = {}) {
-  e.state = 'move'; e.mv = mv; e.mvKind = kind; e.st = 0; e.hitSet = new Set(); e.fired = false; e.finished = false; e.vx = 0; e.vz = 0;
+  e.state = 'move'; e.mv = mv; e.mvKind = kind; e.st = 0; e.hitSet = new Set(); e.fired = false; e.finished = false; e.floored = null; e.vx = 0; e.vz = 0;
   e.windMul = e.side === 'foe' ? G.T.foeWindup : 1;
   e.alignZ = null;
   if (mv.reach > 0 || mv.shot) {
@@ -449,7 +526,7 @@ export function stepMove(G, e, dt) {
 /** Effects that start once when a move's hitting part begins: shots, fans, areas, steps, heals, buffs, zones, rain. */
 function fireMove(G, e, mv) {
   const pw = powerOf(e, mv);
-  if (mv.shot) fireShot(G, e, mv.shot, 0, pw);
+  if (mv.shot) { const s = fireShot(G, e, mv.shot, 0, pw); s.basic = e.side === 'hero' && BASIC.has(e.mvKind); }
   if (mv.fan) { const n = mv.fan.n; for (let i = 0; i < n; i++) fireShot(G, e, mv.fan, n === 1 ? 0 : (i / (n - 1) - 0.5) * mv.fan.spread, pw); }
   if (mv.aoe) {
     let x = e.x, z = e.z;
@@ -477,7 +554,7 @@ function fireMove(G, e, mv) {
   if (mv.step) {   // Shadow Step: pass through everyone in front, hitting each
     const from = e.x, to = clampViewX(G, e.x + e.dir * mv.step.dist);
     for (const o of foesOf(G, e)) if (hittable(o) && (o.x - from) * e.dir > -0.3 && (o.x - to) * e.dir < 0.3 && Math.abs(o.z - e.z) < 1.0) {
-      deal(G, e, o, mv.step, { pw });
+      for (let c = 0; c < (mv.step.cuts || 1); c++) if (alive(o)) deal(G, e, o, mv.step, { pw });
       // the cuts left behind open a moment later where each enemy stood
       if (mv.step.echo) addZone(G, e, { x: o.x, z: o.z, r: mv.step.echo.r, delay: mv.step.echo.delay, def: mv.step.echo, pw });
     }
@@ -487,7 +564,12 @@ function fireMove(G, e, mv) {
   if (mv.healFoes) for (const o of G.foes) if (alive(o) && o.team === e.team && o !== e && Math.hypot(o.x - e.x, o.z - e.z) <= mv.healFoes.r) { const amt = Math.round(o.max * mv.healFoes.amount); o.hp = Math.min(o.max, o.hp + amt); G.events.push({ type: 'heal', id: o.id, amount: amt }); }
   if (mv.buff) {
     const who = mv.buff.who === 'party' ? [...G.heroes, ...G.foes.filter(f => f.team === 0)].filter(o => alive(o) && Math.hypot(o.x - e.x, o.z - e.z) <= mv.buff.r) : [e];
-    for (const o of who) { o.buffs.push({ ...mv.buff, until: G.t + mv.buff.time, from: mv.name }); G.events.push({ type: 'buff', id: o.id, name: mv.name, time: mv.buff.time }); }
+    for (const o of who) {
+      o.buffs.push({ ...mv.buff, until: G.t + mv.buff.time, from: mv.name });
+      // a shield (Holy Light, rank 3): a share of max health that soaks blows until it runs out or the time is up
+      if (mv.buff.shield) { o.ward = Math.round(o.max * mv.buff.shield * (mv.power || 1)); o.wardUntil = G.t + mv.buff.time; }
+      G.events.push({ type: 'buff', id: o.id, name: mv.name, time: mv.buff.time, shield: o.ward || 0 });
+    }
   }
   if (mv.zone) G.zones.push({ id: G.nextId++, kind: 'sanctuary', owner: e.id, team: e.team, x: e.x, z: e.z, r: mv.zone.r, t: 0, life: mv.zone.time, def: mv.zone });
   if (mv.summon) summonFoes(G, mv.summon);
@@ -495,23 +577,24 @@ function fireMove(G, e, mv) {
   if (mv.selfDestruct && e.side === 'foe') { e.selfBurst = true; killed(G, e); }
   if (mv.grab) {   // a bruiser's grab: catch the hero in front, slam them down
     const t = meleeTargets(G, e, mv)[0];
-    if (t && t.side === 'hero' && t.state !== 'block') { if (t.state === 'grab') releaseGrab(G, t); t.pull = null; t.state = 'held'; t.heldBy = e.id; t.st = 0; e.grabbing = t.id; e.grabSlamT = 0.7; G.events.push({ type: 'grab', id: e.id, target: t.id }); }
+    if (t && t.side === 'hero' && t.state !== 'block') { t.pull = null; t.roll = null; t.state = 'held'; t.heldBy = e.id; t.st = 0; e.grabbing = t.id; e.grabSlamT = 0.7; e.grabDmg = mv.dmg; G.events.push({ type: 'grab', id: e.id, target: t.id }); }
   }
 }
 
 function powerOf(e, mv) {
-  const base = e.side === 'hero' ? (mv.spell ? e.stats.spell : e.stats.power) : e.power;
+  const base = e.side === 'hero' ? (mv.spell ? e.stats.spell * (mv.power || 1) : e.stats.power) : e.power;
   return base * (1 + buffSum(e, 'power'));
 }
 
 function meleeTargets(G, e, mv) {
   const out = [];
   for (const o of foesOf(G, e)) {
-    if (!hittable(o) && o.state !== 'air') continue;
-    if (o.invT > 0) continue;
     const dx = (o.x - e.x) * e.dir, dz = Math.abs(o.z - e.z);
     const back = mv.back ? -(mv.reach * 0.8) : -0.35;
-    if (dx >= back && dx <= mv.reach + 0.35 && dz <= (mv.depth || 0.75) && o.y < 2.2 + e.y) out.push(o);
+    if (!(dx >= back && dx <= mv.reach + 0.35 && dz <= (mv.depth || 0.75) && o.y < 2.2 + e.y)) continue;
+    if (o.invT > 0) { evaded(G, e, o); continue; }   // a rolling hero: a dodge (perfect when it was just in time)
+    if (!hittable(o) && o.state !== 'air') continue;
+    out.push(o);
   }
   return out;
 }
@@ -525,7 +608,15 @@ function meleeHits(G, e, mv) {
     e.hitSet.add(key);
     const last = slice === n - 1;
     const hit = { ...mv, dmg: mv.dmg / (n > 1 ? Math.max(1, n * 0.7) : 1), down: mv.down && (last || !mv.lastDown) || (mv.lastDown && last), kb: last ? mv.kb : (mv.kb || 0) * 0.3, up: last ? mv.up : 0 };
-    deal(G, e, o, hit, { pw: powerOf(e, mv) });
+    // round 3: a hero's swing floors ONE enemy (the first it fells, on its last hit); everyone else it catches is
+    // knocked back and staggered — fewer bodies on the floor in a crowd
+    if (e.side === 'hero' && hit.down) {
+      if (last && (e.floored == null || e.floored === o.id)) e.floored = o.id;
+      else Object.assign(hit, noDown(hit));
+    }
+    // the spell charges once per Light / Heavy that lands (a sweep through three is still one hit)
+    const basic = e.side === 'hero' && BASIC.has(e.mvKind) && !e.hitSet.has('charged');
+    if (deal(G, e, o, hit, { pw: powerOf(e, mv), basic }) > 0 && basic) e.hitSet.add('charged');
   }
   // crates break under any hero blow
   if (e.side === 'hero') for (const p of G.props) if (p.type === 'crate' && !p.broken && (p.x - e.x) * e.dir >= -0.3 && (p.x - e.x) * e.dir <= mv.reach + 0.4 && Math.abs(p.z - e.z) < 0.9) breakCrate(G, p, e);
@@ -559,31 +650,25 @@ export function nearestFoe(G, e, within = 99) {
 // ------------------------------------------------------------------------------------------------ damage
 /**
  * One blow lands. hit = move-like numbers ({ dmg, kb, up, down, stun, guardBreak, freeze, slow, burn }); opts.pw = the
- * attacker's power for this blow; opts.isThrow / isShot change what blocks it; opts.noReact = damage only.
+ * attacker's power for this blow; opts.isShot / ground change what blocks it; opts.basic = a Light / Heavy hit (charges
+ * the spell); opts.noReact = damage only.
  */
 export function deal(G, a, o, hit, opts = {}) {
   if (!o || !alive(o) || o.dying) return 0;
   const T = G.T;
   const from = a ? sgn(o.x - a.x) : -o.dir;          // the side the blow comes from, as seen from the target: o is hit FROM -from
   const facingAttacker = a ? sgn(a.x - o.x) === o.dir : false;
-  // blocking hero (kit: Brace blocks from every side and can't be broken; Riposte widens the perfect window and strikes
-  // back; Mana Ward spends mana instead of health)
-  const bk = o.side === 'hero' && o.state === 'block' ? kitMove(G, o, 'block') : null;
-  const braced = bk?.kind === 'brace';
-  if (o.side === 'hero' && o.state === 'block' && (facingAttacker || braced) && (!hit.guardBreak || braced) && !opts.isThrow && !opts.ground) {
-    const perfectWin = bk?.kind === 'parry' ? bk.window : T.perfectBlock;
-    if (o.blockT <= perfectWin && a && a.state === 'move' && facingAttacker) {
+  // blocking hero (a shield in the off hand): frontal blows are cut; blocking just before one lands staggers the
+  // attacker; a ward focus (Mana Ward / Glass Ward, round 3) stops them whole
+  if (o.side === 'hero' && o.state === 'block' && facingAttacker && !hit.guardBreak && !opts.ground) {
+    const ward = kitMove(G, o, 'ward');
+    if (o.blockT <= (ward?.window || T.perfectBlock) && a && a.state === 'move' && facingAttacker) {
       a.stunT = 0.9; a.state = 'hurt'; a.st = 0; a.mv = null; if (a.ai) a.ai.token = false;
-      G.events.push({ type: 'perfect', id: o.id, by: a.id });
-      if (bk?.kind === 'parry' && alive(a)) {
-        G.events.push({ type: 'riposte', id: o.id, pid: o.pid, by: a.id, move: bk.id });
-        G.events.push({ type: 'move', id: o.id, anim: 'parry', kind: 'riposte', dur: 0.35, wind: 0.05 });
-        deal(G, o, a, { dmg: bk.dmg, kb: bk.kb, up: 3, down: true }, { pw: o.stats.power });
-      }
+      G.events.push({ type: 'perfect', id: o.id, pid: o.pid, by: a.id });
       return 0;
     }
-    if (bk?.kind === 'ward' && o.mp >= bk.mp) {
-      o.mp -= bk.mp; o.vx = from * (hit.kb || 1) * 0.2;
+    if (ward) {
+      o.vx = from * (hit.kb || 1) * 0.2;
       G.events.push({ type: 'block', id: o.id, by: a?.id, dmg: 0, x: o.x, y: 1.1, z: o.z, ward: true });
       return 0;
     }
@@ -594,15 +679,15 @@ export function deal(G, a, o, hit, opts = {}) {
     G.events.push({ type: 'block', id: o.id, by: a?.id, dmg, x: o.x, y: 1.1, z: o.z });
     return dmg;
   }
-  // Shield Rush: a dashing Warden's shield stops shots from the front
-  if (o.side === 'hero' && o.state === 'dash' && o.kitDash?.kind === 'rush' && facingAttacker && opts.isShot) {
+  // Shield Rush: a rushing Warden's shield stops shots from the front
+  if (o.side === 'hero' && o.state === 'move' && o.mvKind === 'rush' && facingAttacker && opts.isShot) {
     G.events.push({ type: 'block', id: o.id, by: a?.id, dmg: 0, x: o.x, y: 1.1, z: o.z });
     return 0;
   }
   // Shield Wall: a blocking Warden covers partners standing just behind them
-  if (o.side === 'hero' && o.state !== 'block' && a && !hit.guardBreak && !opts.isThrow && !opts.ground) {
-    const w = G.heroes.find(q => q !== o && q.state === 'block' && alive(q) && kitMove(G, q, 'block')?.kind === 'wall' && sgn(a.x - q.x) === q.dir
-      && (o.x - q.x) * q.dir < 0.2 && Math.abs(o.x - q.x) <= kitMove(G, q, 'block').r && Math.abs(o.z - q.z) <= 1.2);
+  if (o.side === 'hero' && o.state !== 'block' && a && !hit.guardBreak && !opts.ground) {
+    const w = G.heroes.find(q => q !== o && q.state === 'block' && alive(q) && kitMove(G, q, 'wall') && sgn(a.x - q.x) === q.dir
+      && (o.x - q.x) * q.dir < 0.2 && Math.abs(o.x - q.x) <= kitMove(G, q, 'wall').r && Math.abs(o.z - q.z) <= 1.2);
     if (w) {
       const cut = Math.min(0.95, T.blockCut + (w.stats.blockCut || 0));
       const dmg = Math.max(1, Math.round(rawDamage(G, a, o, hit, opts) * (1 - cut)));
@@ -612,7 +697,7 @@ export function deal(G, a, o, hit, opts = {}) {
     }
   }
   // an enemy that has just got up with its guard raised (enemies.json down.guard) turns aside everything from the front
-  if (o.side !== 'hero' && o.guardT > 0 && facingAttacker && !opts.isThrow) {
+  if (o.side !== 'hero' && o.guardT > 0 && facingAttacker) {
     const dmg = Math.max(1, Math.round(rawDamage(G, a, o, hit, opts) * 0.1));
     o.hp = Math.max(1, o.hp - dmg);
     G.events.push({ type: 'shieldblock', id: o.id, by: a?.id, dmg, x: o.x, y: 1.1, z: o.z, guard: true });
@@ -620,7 +705,7 @@ export function deal(G, a, o, hit, opts = {}) {
     return dmg;
   }
   // shield-bearing foe: frontal light blows bounce off
-  if (o.def?.shield === 'front' && facingAttacker && !hit.guardBreak && !opts.isThrow && !hit.pierce && o.state !== 'hurt' && o.state !== 'air' && o.state !== 'move') {
+  if (o.def?.shield === 'front' && facingAttacker && !hit.guardBreak && !hit.pierce && o.state !== 'hurt' && o.state !== 'air' && o.state !== 'move') {
     const dmg = Math.max(1, Math.round(rawDamage(G, a, o, hit, opts) * 0.1));
     o.hp = Math.max(1, o.hp - dmg);
     G.events.push({ type: 'shieldblock', id: o.id, by: a?.id, dmg, x: o.x, y: 1.1, z: o.z });
@@ -633,13 +718,15 @@ export function deal(G, a, o, hit, opts = {}) {
   if (a?.side === 'hero' && G.rand() * 100 < a.stats.crit) { crit = true; dmg *= 1.6; }
   if (o.freezeT > 0 && o.shatterK && a?.side === 'hero') dmg *= 1 + o.shatterK;   // Frost Ring: frozen enemies take more
   dmg = Math.max(1, Math.round(dmg));
+  // a shield of light (Holy Light rank 3) soaks the blow first
+  if (o.side === 'hero' && o.ward > 0) { const soak = Math.min(o.ward, dmg); o.ward -= soak; dmg -= soak; if (dmg <= 0) { G.events.push({ type: 'block', id: o.id, by: a?.id, dmg: 0, x: o.x, y: 1.1, z: o.z, ward: true }); return 0; } }
   o.hp -= dmg;
   G.stats.damage[a?.pid || a?.id] = (G.stats.damage[a?.pid || a?.id] || 0) + dmg;
   G.events.push({ type: 'hit', id: o.id, by: a?.id, dmg, crit, x: o.x, y: o.y + 1.1, z: o.z, heavy: !!(hit.down || hit.up > 3) });
   // Iron Skin's thorns: whoever strikes you in melee takes some back
-  if (o.side === 'hero' && a && a.side !== 'hero' && !opts.isShot && !opts.thorns) { const th = buffSum(o, 'thorns'); if (th > 0 && alive(a)) deal(G, o, a, { dmg: th, kb: 2, stun: 0.3 }, { pw: o.stats.power, thorns: true, noMana: true }); }
+  if (o.side === 'hero' && a && a.side !== 'hero' && !opts.isShot && !opts.thorns) { const th = buffSum(o, 'thorns'); if (th > 0 && alive(a)) deal(G, o, a, { dmg: th, kb: 2, stun: 0.3 }, { pw: o.stats.power, thorns: true }); }
   if (a?.side === 'hero') {
-    if (!opts.noMana) a.mp = Math.min(a.mpMax, a.mp + T.manaOnHit);
+    if (opts.basic && a.charge > 0) a.charge = Math.max(0, a.charge - (T.spellChargeOnHit || 0));
     const lee = a.stats.effects.find(f => f.id === 'leech'); if (lee) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(dmg * lee.amount)));
     const echo = a.stats.effects.find(f => f.id === 'echo'); if (echo && !opts.echo && G.rand() < echo.chance && o.hp > 0) deal(G, a, o, { ...hit, kb: 0, up: 0, down: false }, { ...opts, echo: true });
     const sw = a.stats.effects.find(f => f.id === 'shockwave'); if (sw && hit.down && !opts.wave) for (const q of foesOf(G, a)) if (q !== o && hittable(q) && Math.hypot(q.x - o.x, q.z - o.z) < sw.r) deal(G, a, q, { dmg: sw.dmg, kb: 4, down: true }, { ...opts, wave: true, pw: opts.pw });
@@ -673,8 +760,7 @@ function dealRaw(G, o, dmg, by) {
 }
 
 function react(G, a, o, hit, from, opts = {}) {
-  // release grabs either way
-  if (o.state === 'grab') releaseGrab(G, o);
+  // a foe holding a hero lets go
   if (o.grabbing) dropHeld(G, o);
   // heavy foes and steady heroes shrug off light hits
   if (o.side !== 'hero' && o.def?.poise) {
@@ -691,7 +777,19 @@ function react(G, a, o, hit, from, opts = {}) {
     return;
   }
   if (o.state === 'move' && o.ai) o.ai.token = false;
-  const kb = hit.kb || 0, airborne = o.y > 0.05 || o.state === 'air';
+  const kb = hit.kb || 0, airborne = o.state === 'air' || (!o.def?.float && o.y > 0.05);   // a flyer at its height is not airborne
+  // round 3: a Heavy into a raised shield breaks the guard — a long stagger to follow up on, not a body on the floor
+  if (hit.down && hit.guardBreak && !airborne && o.side !== 'hero' && !o.boss && o.def?.shield === 'front' && a && sgn(a.x - o.x) === o.dir && o.hp > 0) {
+    o.state = 'hurt'; o.st = 0; o.mv = null; o.stunT = 0.8; o.vx = from * Math.max(kb, 2) * 0.4; o.anim = 'hit';
+    G.events.push({ type: 'stagger', id: o.id, what: 'break', left: 0, of: 0, x: o.x, z: o.z });
+    return;
+  }
+  // round 3: an enemy (not a boss) floored in the last T.foeDownGuard s is only staggered — no knock-down chains
+  if ((hit.down || (hit.up || 0) > 0) && !airborne && o.side !== 'hero' && !o.boss && !o.dying && o.hp > 0 && o.downAt != null && G.t - o.downAt < (G.T.foeDownGuard || 0)) {
+    o.state = 'hurt'; o.st = 0; o.mv = null; o.stunT = Math.max(0.35, Math.min(0.6, hit.stun || 0.45)); o.vx = from * Math.max(kb, 2) * 0.5; o.anim = 'hit';
+    G.events.push({ type: 'stagger', id: o.id, what: 'stand', left: 0, of: 0, x: o.x, z: o.z });
+    return;
+  }
   // knockdown kinds (enemies.json `down`): some soak knockdowns on a meter, some stay standing, bosses have a limit
   if ((hit.down || (hit.up || 0) > 0) && !airborne && o.side !== 'hero' && o.def?.down && !o.dying && o.hp > 0 && !downAllowed(G, o, hit, opts)) {
     const stand = o.def.down.stand;
@@ -702,6 +800,7 @@ function react(G, a, o, hit, from, opts = {}) {
     const big = o.def?.heavy && !hit.guardBreak && !o.dying && o.hp > 0;
     if (big && !hit.down) { o.state = 'hurt'; o.stunT = hit.stun || 0.3; o.st = 0; o.vx = from * kb * 0.3; return; }
     o.state = 'air'; o.st = 0; o.mv = null;
+    o.airDown = airborne ? (o.airDown || !!hit.down) : !!hit.down || o.hp <= 0;   // a launch without a knock-down lands on its feet
     // juggles: each air hit lifts less, and after three the body just falls
     o.juggle = airborne ? (o.juggle || 0) + 1 : 0;
     const lift = o.juggle >= 3 ? 0 : (hit.up || 3) * (big ? 0.5 : (airborne ? 0.75 / (1 + o.juggle * 0.5) : 1));
@@ -715,8 +814,8 @@ function react(G, a, o, hit, from, opts = {}) {
 }
 
 /**
- * May this blow knock the enemy down? Reads enemies.json `down`: { resist: knockdowns soaked before it falls (Heavy,
- * throws and Breaker count 2), refill: s until the meter is full again, stand: knocked back but stays up while the
+ * May this blow knock the enemy down? Reads enemies.json `down`: { resist: knockdowns soaked before it falls (a Heavy
+ * counts 2), refill: s until the meter is full again, stand: knocked back but stays up while the
  * meter holds (or always, with no meter), limit + window: at most `limit` knockdowns in `window` s (bosses) }.
  * Each refusal is a `stagger` event the renderer shows (what: resist | break | stand | limit).
  */
@@ -728,7 +827,7 @@ function downAllowed(G, o, hit, opts) {
   }
   if (K.resist) {
     if (o.downMeter > 0) {
-      o.downMeter = Math.max(0, o.downMeter - (hit.guardBreak || opts.isThrow ? 2 : 1));
+      o.downMeter = Math.max(0, o.downMeter - (hit.guardBreak ? 2 : 1));
       o.meterT = K.refill;
       if (o.downMeter > 0) { ev('resist'); return false; }
       ev('break');
@@ -784,11 +883,10 @@ export function levelUp(G, h, lv) {
   const was = h.level;
   h.level = lv;
   const st = heroStats(G.data.classes, G.data.items, { cls: h.cls, level: lv, gear: h.gear });
-  const dhp = st.hp - h.max; h.stats = st; h.max = st.hp; h.mpMax = st.mp; h.hp = Math.min(h.max, h.hp + dhp + Math.round(h.max * 0.25));
-  // learnedMove: the dash/block upgrade(s) this level brings, by name, for the level-up banner (null when none)
-  const moves = kitLearned(G.data.classes, h.cls, was, lv), C = G.data.classes;
-  const spells = C.classes[h.cls].spells.filter(id => C.spells[id].level > was && C.spells[id].level <= lv).map(id => C.spells[id].name);
-  G.events.push({ type: 'levelUp', pid: h.pid, id: h.id, level: lv, learnedMove: moves.map(k => k.name).join(' and ') || null, learnedSpell: spells.join(' and ') || null });
+  const dhp = st.hp - h.max; h.stats = st; h.max = st.hp; h.hp = Math.min(h.max, h.hp + dhp + Math.round(h.max * 0.25));
+  // for the level-up banner: the Defend upgrade(s) this level brings, by name, and what grew in the spell (null when none)
+  const moves = kitLearned(G.data.classes, h.cls, was, lv), grew = spellGrowth(G.data.classes, h.spell, was, lv);
+  G.events.push({ type: 'levelUp', pid: h.pid, id: h.id, level: lv, learnedMove: moves.map(k => k.name).join(' and ') || null, spellGrew: grew.join(' · ') || null });
 }
 
 function dropFor(G, h, { minRarity = 'common', bossSet = false }, o) {
@@ -806,10 +904,9 @@ function dropFor(G, h, { minRarity = 'common', bossSet = false }, o) {
 // ------------------------------------------------------------------------------------------------ heroes down, revive, lives
 function heroDown(G, h) {
   if (h.state === 'out' || h.state === 'gone') return;
-  if (h.state === 'grab') releaseGrab(G, h);
   // dying marks a body still in the air; a hero who is down is no longer dying. Leaving it set made a revived hero
-  // untouchable for good (owner #112: Breaker to 1 health, fell, came back, and nothing could hit them).
-  h.dying = false; h.pull = null; h.carry = null; h.kitDash = null; h.juggle = 0;
+  // untouchable for good (owner #112: fell at 1 health, came back, and nothing could hit them).
+  h.dying = false; h.pull = null; h.roll = null; h.counterT = 0; h.juggle = 0; h.ward = 0;
   h.state = 'out'; h.st = 0; h.hp = 0; h.downClock = G.T.downTime; h.reviveT = 0; h.vx = 0; h.vz = 0; h.pickup = null;
   G.events.push({ type: 'heroDown', id: h.id, pid: h.pid });
 }
@@ -823,93 +920,35 @@ function stepOut(G, h, dt) {
     h.lives--;
     G.events.push({ type: 'lifeLost', id: h.id, pid: h.pid, lives: h.lives });
     if (h.lives > 0) {
-      h.state = 'idle'; h.hp = h.max; h.mp = h.mpMax; h.invT = G.T.respawnGrace; h.y = 2.5; h.vy = 0.1;
+      h.state = 'idle'; h.hp = h.max; h.invT = G.T.respawnGrace; h.y = 2.5; h.vy = 0.1;
       G.events.push({ type: 'respawn', id: h.id, pid: h.pid });
     } else { h.state = 'gone'; G.events.push({ type: 'gone', id: h.id, pid: h.pid }); }
   }
 }
 
-/** Breaker's health cost right now: the base share, plus T.breakerRamp for each recent use (heat cools by 1 every T.breakerCool s). */
-export const breakerCostOf = (G, h) => Math.round(h.max * (G.T.breakerCost + G.T.breakerRamp * h.brkHeat));
-function breaker(G, h) {
-  const cost = breakerCostOf(G, h);
-  h.hp = Math.max(1, h.hp - cost);
-  h.brkHeat += 1; h.cds.breaker = G.T.breakerCooldown;
-  h.pull = null; dropCarry(G, h);
-  if (h.state === 'grab') releaseGrab(G, h);
-  if (h.state === 'held') { const g = G.foes.find(f => f.id === h.heldBy); if (g) dropHeld(G, g); }
-  setIdle(h); h.invT = 0.45; h.y = 0; h.vy = 0;
-  G.events.push({ type: 'breaker', id: h.id, cost, x: h.x, z: h.z });
-  G.events.push({ type: 'move', id: h.id, anim: 'whirl', kind: 'breaker', dur: 0.45 });
-  for (const o of foesOf(G, h)) if (hittable(o) && Math.hypot(o.x - h.x, (o.z - h.z) * 1.3) <= G.T.breakerRadius) deal(G, h, o, { dmg: 1.0, kb: 6, up: 5, down: true, guardBreak: true }, { pw: h.stats.power });
-  h.state = 'move'; h.mv = { anim: 'whirl', t: [0, 0.15, 0.3] }; h.mvKind = 'breaker'; h.st = 0; h.hitSet = new Set(); h.fired = true; h.windMul = 1;
-}
-
-// ------------------------------------------------------------------------------------------------ spells
-export function spellReady(G, h, id) {
-  const S = G.data.classes.spells[id];
+// ------------------------------------------------------------------------------------------------ the one spell
+/** Is the hero's spell ready? { ok } or { ok: false, why: 'none' | 'charging', left } */
+export function spellReady(G, h) {
+  const S = G.data.classes.spells[h.spell];
   if (!S) return { ok: false, why: 'none' };
-  if (S.level > h.level) return { ok: false, why: 'level' };
-  if ((h.cds[id] || 0) > 0) return { ok: false, why: 'cooldown', left: h.cds[id] };
-  if (h.mp < S.mp) return { ok: false, why: 'mana' };
+  if (h.charge > 0) return { ok: false, why: 'charging', left: h.charge };
   return { ok: true };
 }
-function castSpell(G, h, id, key = 'spell1') {
-  const r = spellReady(G, h, id);
-  if (!r.ok) { G.events.push({ type: r.why === 'mana' ? 'nomana' : 'cooldown', id: h.id, pid: h.pid, spell: id }); return false; }
-  const S = G.data.classes.spells[id];
-  h.mp -= S.mp; h.cds[id] = S.cd;
+function castSpell(G, h) {
+  const id = h.spell, r = spellReady(G, h);
+  if (!r.ok) { G.events.push({ type: 'cooldown', id: h.id, pid: h.pid, spell: id, left: r.left || 0 }); return false; }
+  const S = rankedSpell(G.data.classes, id, h.level);
+  h.charge = h.chargeMax = S.charge || 1;
   const mv = { ...S, spell: true, id };
-  // Staff of Three Flames: Fire Bolt splits
+  // Staff of Three Flames: the Fireball splits
   if (id === 'fire_bolt' && h.stats.effects.some(f => f.id === 'splitbolt')) { mv.fan = { ...S.shot, n: 3, spread: 1.4 }; delete mv.shot; }
-  h.chan = null; h.chanKey = key + 'Held';
+  h.chan = null;
   startMove(G, h, mv, 'spell', { name: S.name });
   G.events.push({ type: 'spell', id: h.id, pid: h.pid, spell: id, fx: S.fx });
   return true;
 }
 
-// ------------------------------------------------------------------------------------------------ grabs and throws
-const grabbable = o => o.side === 'foe' && !o.def.heavy && !o.def.float && (o.state === 'idle' || o.state === 'hurt') && o.y < 0.1 && o.invT <= 0;
-function tryGrab(G, h, dt) {
-  const o = G.foes.find(f => f.team === 1 && alive(f) && grabbable(f) && (f.x - h.x) * h.dir > 0 && (f.x - h.x) * h.dir < 0.95 && Math.abs(f.z - h.z) < 0.5);
-  if (!o) { h.contactT = 0; return; }
-  h.contactT += dt;
-  if (h.contactT < 0.12) return;
-  h.contactT = 0; h.state = 'grab'; h.grab = o.id; h.grabT = 0; h.st = 0; h.grabHits = 0; h.vx = 0; h.vz = 0;
-  o.state = 'held'; o.heldBy = h.id; o.st = 0; o.mv = null; o.ai.token = false; o.dir = -h.dir;
-  G.events.push({ type: 'grab', id: h.id, target: o.id });
-}
-function stepGrab(G, h, inp, dt) {
-  const C = G.data.classes.classes[h.cls];
-  const o = G.foes.find(f => f.id === h.grab);
-  if (!o || !alive(o) || o.state !== 'held') { releaseGrab(G, h); return; }
-  h.grabT += dt;
-  o.x = h.x + h.dir * 0.75; o.z = h.z; o.y = 0;
-  if (h.grabMoveT > 0) { h.grabMoveT -= dt; return; }
-  const back = (inp.mx || 0) * h.dir < -0.5;
-  if (take(h, 'heavy') || (back && take(h, 'attack')) || h.grabHits >= 3) { doThrow(G, h, o, back ? -h.dir : h.dir); return; }
-  if (take(h, 'attack')) {
-    h.grabHits++; h.grabMoveT = C.grabHit.t[0] + C.grabHit.t[1] + C.grabHit.t[2];
-    G.events.push({ type: 'move', id: h.id, anim: C.grabHit.anim, kind: 'grabHit', dur: h.grabMoveT });
-    deal(G, h, o, { ...C.grabHit, stun: 0.3, kb: 0 }, { pw: h.stats.power, noReact: true });
-    if (o.hp <= 0) { releaseGrab(G, h); return; }
-    o.state = 'held';
-    return;
-  }
-  if (h.grabT >= G.T.grabHold) { releaseGrab(G, h); o.state = 'hurt'; o.stunT = 0.2; o.vx = h.dir * 3; }
-}
-function doThrow(G, h, o, dir) {
-  h.dir = dir; h.state = 'move'; h.mv = { anim: 'throw', t: [0.05, 0.1, 0.3] }; h.mvKind = 'throw'; h.st = 0; h.hitSet = new Set(); h.fired = true; h.windMul = 1;
-  h.grab = null;
-  o.state = 'thrown'; o.heldBy = null; o.thrownBy = h; o.vx = dir * G.T.throwSpeed; o.vy = 4.5; o.y = 0.6; o.x = h.x + dir * 0.6; o.dir = -dir; o.st = 0; o.throwHit = new Set();
-  G.events.push({ type: 'throw', id: h.id, target: o.id, dir });
-  G.events.push({ type: 'move', id: h.id, anim: 'throw', kind: 'throw', dur: 0.45 });
-}
-function releaseGrab(G, h) {
-  const o = G.foes.find(f => f.id === h.grab);
-  if (o && o.state === 'held') { o.state = 'hurt'; o.stunT = 0.2; o.heldBy = null; }
-  h.grab = null; if (h.state === 'grab') setIdle(h);
-}
+/** A foe holding a hero (a bruiser's grab) lets go. */
 function dropHeld(G, f) {
   const t = G.heroes.find(h => h.id === f.grabbing);
   if (t && t.state === 'held') { t.state = 'idle'; t.heldBy = null; t.invT = 0.5; }
@@ -923,33 +962,28 @@ function stepFoe(G, f, dt) {
   if (f.state === 'calm' || f.state === 'dead') { f.vx *= 0.9; return; }
   if (isBig(f.def)) return stepBig(G, f, dt);
   if (f.boss && f.team === 1) { bossHazards(G, f, dt); if (f.state !== 'enter') bossPhaseCheck(G, f); }
+  // holding a hero (a bruiser's grab): slam them after a moment — whatever the move is doing by then (a grab that
+  // outlived its move held the hero for good once the panic button was gone, round 3)
+  if (f.grabbing) {
+    const t = G.heroes.find(h => h.id === f.grabbing);
+    f.grabSlamT -= dt;
+    if (!t || t.state !== 'held') f.grabbing = null;
+    else if (!['move', 'idle'].includes(f.state)) dropHeld(G, f);
+    else { t.x = f.x + f.dir * 0.8; t.z = f.z; t.y = 0.4; if (f.grabSlamT <= 0) { t.state = 'idle'; t.heldBy = null; t.y = 0; f.grabbing = null; deal(G, f, t, { dmg: f.grabDmg || 2, kb: 6, up: 5, down: true }, {}); } }
+  }
   switch (f.state) {
     case 'rise': f.riseT -= dt; f.anim = 'idle'; if (f.riseT <= 0) { f.state = 'idle'; f.st = 0; f.invT = 0; } return;
-    case 'enter': {   // walk in from the screen edge
-      const target = clamp(f.x, G.camX - viewHalf(G) + 1.2, G.camX + viewHalf(G) - 1.2);
-      f.dir = sgn(target - f.x); f.x += f.dir * Math.min(Math.abs(target - f.x), f.def.speed * dt * 1.2); f.anim = 'walk';
-      f.enterT -= dt; if (Math.abs(target - f.x) < 0.05 || f.enterT <= -2) { f.state = 'idle'; f.st = 0; }
+    case 'enter': {   // come in from the screen edge at a run (round 3: no waiting for them), into the fight once on screen
+      const target = clamp(f.x, G.camX - viewHalf(G) + 0.6, G.camX + viewHalf(G) - 0.6);
+      f.dir = sgn(target - f.x); f.x += f.dir * Math.min(Math.abs(target - f.x), Math.max(f.def.speed * 3, 6) * dt); f.anim = 'walk';
+      f.enterT -= dt; if (Math.abs(target - f.x) < 0.05 || Math.abs(f.x - G.camX) < viewHalf(G) * edgeK(G, f.z) - 0.1 || f.enterT <= -2) { f.state = 'idle'; f.st = 0; }
       return;
     }
     case 'held': return;
-    case 'thrown': {
-      physics(G, f, dt, { friction: 0 });
-      for (const o of G.foes) if (o !== f && o.team === 1 && hittable(o) && !f.throwHit.has(o.id) && Math.abs(o.x - f.x) < 0.9 && Math.abs(o.z - f.z) < 0.8) {
-        f.throwHit.add(o.id); deal(G, f.thrownBy, o, { dmg: G.T.throwDamage, kb: 7, up: 4, down: true }, { isThrow: true });
-      }
-      if (f.state === 'thrown' && Math.abs(f.x - G.camX) > viewHalf(G) + 0.5) { f.x = clamp(f.x, G.camX - viewHalf(G) + 0.3, G.camX + viewHalf(G) - 0.3); f.vx = -f.vx * 0.3; }
-      return;
-    }
     case 'air': physics(G, f, dt, { friction: 0 }); clampToView(G, f, 0.2); return;
     case 'down': physics(G, f, dt); if (f.dying) { killed(G, f); return; } if (f.st >= G.T.knockdownTime * (f.def.down?.getUp ?? (f.boss ? 0.6 : 1))) getUp(G, f); return;
     case 'hurt': physics(G, f, dt); clampToView(G, f, 0.3); if (f.stunT <= 0 && f.freezeT <= 0) setIdle(f); return;
     case 'move':
-      if (f.grabbing) {   // holding a hero: slam them after a moment
-        const t = G.heroes.find(h => h.id === f.grabbing);
-        f.grabSlamT -= dt;
-        if (!t || t.state !== 'held') { f.grabbing = null; }
-        else { t.x = f.x + f.dir * 0.8; t.z = f.z; t.y = 0.4; if (f.grabSlamT <= 0) { t.state = 'idle'; t.heldBy = null; t.y = 0; f.grabbing = null; deal(G, f, t, { dmg: f.mv.dmg || 2, kb: 6, up: 5, down: true }, {}); } }
-      }
       stepMove(G, f, dt); physics(G, f, dt, { friction: 6 }); if (G.phase === 'fight') clampToView(G, f, 0.5); return;
   }
   // a counter-attack queued on getting up starts once the raised guard drops (its wind-up still shows — rule 39)
@@ -983,7 +1017,7 @@ export function bossHazards(G, f, dt) {
 
 /** An enemy stands up: some raise their guard for a moment, some swing straight back (enemies.json down.guard / counter). */
 function getUp(G, f) {
-  setIdle(f); f.invT = G.T.getUpGrace;
+  setIdle(f); f.invT = G.T.foeGetUpGrace ?? G.T.getUpGrace;
   const K = f.def.down; if (!K) return;
   if (K.guard) { f.guardT = K.guard; G.events.push({ type: 'stagger', id: f.id, what: 'guard', time: K.guard, x: f.x, z: f.z }); }
   if (K.counter) { f.counter = K.counter; G.events.push({ type: 'stagger', id: f.id, what: 'counter', move: K.counter, x: f.x, z: f.z }); }
@@ -1008,17 +1042,20 @@ function stepShots(G, dt) {
     if (s.gone > s.def.range) { s.dead = true; if (s.def.burst) burst(G, s, owner); if (s.def.leave) leaveHazard(G, s, owner); continue; }
     const targets = s.team === 1 ? [...G.heroes, ...G.foes.filter(f => f.team === 0)] : G.foes.filter(f => f.team === 1);
     for (const o of targets) {
-      if (!hittable(o) && o.state !== 'air') continue;
       if (s.hitSet.has(o.id)) continue;
-      // a hook flies low and straight: jump over it or dash through it
-      if (s.def.pull && (o.y > s.def.pull.over || o.state === 'dash')) continue;
       if (Math.abs(o.x - s.x) < 0.6 && Math.abs(o.z - s.z) < 0.6 && s.y < o.y + (o.def?.height || 1.7) + 0.3) {
+        // a rolling hero lets it fly past (a hook too: dodge through it or block it)
+        if (o.invT > 0) { evaded(G, owner, o); continue; }
+        if (!hittable(o) && o.state !== 'air') continue;
         s.hitSet.add(o.id);
         const blocked = o.side === 'hero' && o.state === 'block' && owner && sgn(owner.x - o.x) === o.dir;
-        deal(G, owner, o, s.def, { pw: s.pw, isShot: true });
+        // a hero's shot floors one enemy at most (the first it hits); the rest are knocked back and staggered
+        let def = s.def;
+        if (s.team === 0 && def.down) { if (s.floored == null) s.floored = o.id; else if (s.floored !== o.id) def = noDown(def); }
+        if (deal(G, owner, o, def, { pw: s.pw, isShot: true, basic: s.basic }) > 0) s.basic = false;   // charges once per shot
         if (s.def.pull) {
           G.events.push({ type: 'hook', id: s.owner, target: o.id, shot: s.id, hit: !blocked && alive(o) });
-          if (!blocked && alive(o) && owner && o.side === 'hero' && o.state === 'hurt') { o.pull = { by: owner.id, speed: s.def.pull.speed, stop: s.def.pull.stop }; o.pullStun = s.def.pull.stun; if (o.grab) releaseGrab(G, o); }
+          if (!blocked && alive(o) && owner && o.side === 'hero' && o.state === 'hurt') { o.pull = { by: owner.id, speed: s.def.pull.speed, stop: s.def.pull.stop }; o.pullStun = s.def.pull.stun; }
           s.dead = true; break;
         }
         if (s.def.burst) burst(G, s, owner);
@@ -1039,8 +1076,23 @@ function burst(G, s, owner) {
   if (s.burstDone) return; s.burstDone = true;
   G.events.push({ type: 'zoneHit', x: s.x, z: s.z, r: s.def.burst, look: s.look });
   const targets = s.team === 1 ? G.heroes : G.foes.filter(f => f.team === 1);
-  for (const o of targets) if (hittable(o) && !s.hitSet.has(o.id) && Math.hypot(o.x - s.x, o.z - s.z) <= s.def.burst) deal(G, owner, o, { ...s.def, dmg: (s.def.dmg || 1) * 0.6 }, { pw: s.pw, isShot: true });
+  for (const o of targets) {
+    const d = Math.hypot(o.x - s.x, o.z - s.z);
+    if (!hittable(o) || s.hitSet.has(o.id) || d > s.def.burst) continue;
+    let def = atCentre({ ...s.def, dmg: (s.def.dmg || 1) * 0.6 }, d);
+    if (s.team === 0 && def.down) { if (s.floored == null) s.floored = o.id; else def = noDown(def); }
+    deal(G, owner, o, def, { pw: s.pw, isShot: true });
+  }
+  // Fireball rank 3: three small blasts burst out around the first
+  const sp = s.def.split;
+  if (sp && owner) for (let i = 0; i < sp.n; i++) {
+    const a = (i / sp.n) * Math.PI * 2;
+    addZone(G, owner, { x: s.x + Math.cos(a) * sp.gap, z: s.z + Math.sin(a) * sp.gap * 0.6, r: sp.r, delay: sp.delay, def: { dmg: sp.dmg, kb: sp.kb, stun: sp.stun, look: s.look }, pw: s.pw, team: s.team });
+  }
 }
+/** Round 3: a blow with downR knocks down only near its centre; further out it pushes and staggers. */
+function atCentre(def, d) { return def.downR == null || d <= def.downR ? def : noDown(def); }
+const noDown = def => ({ ...def, down: false, up: 0, stun: Math.max(def.stun || 0, 0.6) });
 /**
  * A warned area. shape: 'circle' (r), 'col' (a strip ACROSS the street, r = half its width — a claw slam, a wing sweep)
  * or 'row' (a strip ALONG the street at depth z: half-depth r, length def.len — a breath line). The zoneWarn / zoneHit
@@ -1072,8 +1124,15 @@ function resolveZone(G, zn) {
   const owner = byId(G, zn.owner);
   G.events.push({ type: 'zoneHit', id: zn.id, x: zn.x, z: zn.z, r: zn.r, team: zn.team, shape: zn.shape, len: zn.len, look: zn.look });
   const targets = zn.team === 1 ? [...G.heroes, ...G.foes.filter(f => f.team === 0)] : G.foes.filter(f => f.team === 1);
-  for (const o of targets) if ((hittable(o) || o.state === 'air') && inZone(zn, o)) {
-    if (zn.def.dmg || zn.def.stun || zn.def.freeze) deal(G, owner, o, zn.def.dmg ? zn.def : { ...zn.def, dmg: 0.01 }, { pw: zn.pw });
+  // a hero's area floors one enemy at most: the one nearest its centre (round 3); the rest are pushed and staggered
+  let floored = zn.team !== 0 || !zn.def.down;
+  const near = targets.filter(o => inZone(zn, o)).sort((p, q) => Math.hypot(p.x - zn.x, p.z - zn.z) - Math.hypot(q.x - zn.x, q.z - zn.z));
+  for (const o of near) {
+    if (o.invT > 0) { evaded(G, owner, o); continue; }
+    if (!hittable(o) && o.state !== 'air') continue;
+    let def = atCentre(zn.def, Math.hypot(o.x - zn.x, o.z - zn.z));
+    if (zn.team === 0 && def.down) { if (floored) def = noDown(def); floored = true; }
+    if (def.dmg || def.stun || def.freeze) deal(G, owner, o, def.dmg ? def : { ...def, dmg: 0.01 }, { pw: zn.pw });
   }
   if (zn.team === 0) for (const p of G.props) if (p.type === 'crate' && !p.broken && inZone(zn, p)) breakCrate(G, p, owner);
   // a follow-up circle (Ground Slam's aftershock, Smite's ring): warned like any other
@@ -1088,7 +1147,7 @@ function stepZones(G, dt) {
       zn.tick = (zn.tick || 0) + dt;
       for (const o of [...G.heroes, ...G.foes]) if (alive(o) && Math.hypot(o.x - zn.x, o.z - zn.z) <= zn.r) {
         if (o.team === zn.team) { if (zn.tick >= 0.5) o.hp = Math.min(o.max, o.hp + Math.round(o.max * zn.def.heal)); }
-        else { o.slowT = 0.3; o.slowK = zn.def.slow; if (zn.def.dmg && zn.tick >= 0.5) { const ow = byId(G, zn.owner); deal(G, ow, o, { dmg: zn.def.dmg }, { pw: ow?.stats?.spell ?? 10, noReact: true, noMana: true }); } }
+        else { o.slowT = 0.3; o.slowK = zn.def.slow; if (zn.def.dmg && zn.tick >= 0.5) { const ow = byId(G, zn.owner); deal(G, ow, o, { dmg: zn.def.dmg }, { pw: ow?.stats?.spell ?? 10, noReact: true }); } }
       }
       if (zn.tick >= 0.5) zn.tick = 0;
       if (zn.t >= zn.life) zn.done = true;
@@ -1100,7 +1159,7 @@ function stepZones(G, dt) {
         const owner = byId(G, zn.owner);
         const targets = zn.team === 1 ? [...G.heroes, ...G.foes.filter(f => f.team === 0)] : G.foes.filter(f => f.team === 1);
         for (const o of targets) if (hittable(o) && o.y < 0.6 && inZone(zn, o)) {
-          deal(G, owner, o, { dmg: zn.def.dmg || 0.3, slow: zn.def.slow }, { pw: zn.pw, noReact: true, noMana: true, ground: true });
+          deal(G, owner, o, { dmg: zn.def.dmg || 0.3, slow: zn.def.slow }, { pw: zn.pw, noReact: true, ground: true });
           if (zn.def.slow) { o.slowT = 0.6; o.slowK = zn.def.slow; }
         }
       }
@@ -1163,7 +1222,8 @@ export function byId(G, id) { return G.heroes.find(h => h.id === id) || G.foes.f
 export function clampViewX(G, x, pad = 0.5) { return clamp(x, G.camX - viewHalf(G) + pad, G.camX + viewHalf(G) - pad); }
 function clampToView(G, e, pad = 0.5) { e.x = clampViewX(G, e.x, pad); }
 function separate(G) {
-  const all = [...G.heroes.filter(h => alive(h) && h.state !== 'held'), ...G.foes.filter(f => alive(f) && f.state !== 'held' && f.state !== 'thrown' && f.state !== 'enter' && f.state !== 'rise' && !isBig(f.def))];
+  // a rolling hero passes through bodies (round 3)
+  const all = [...G.heroes.filter(h => alive(h) && h.state !== 'held' && h.state !== 'roll'), ...G.foes.filter(f => alive(f) && f.state !== 'held' && f.state !== 'enter' && f.state !== 'rise' && !isBig(f.def))];
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {   // two passes: a body squeezed between two others still comes out (owner 2026-11-30: no stacking)
     const a = all[i], b = all[j];
     if (a.team === b.team && a.side === 'hero' && b.side === 'hero') continue;   // heroes pass through each other

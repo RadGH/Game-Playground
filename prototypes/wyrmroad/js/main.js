@@ -244,7 +244,7 @@ window.gameEye = {
       hero: hero(app.save?.lastHero)?.name || null, heroes: app.save?.heroes.length || 0,
       chapter: G?.ch?.id || app.screenOpts?.chapter || null, section: G?.secI ?? null, phase: G?.phase || null, over: G?.over || false, outcome: G?.outcome || null,
       paused: s?.paused || false, online: !!s?.online,
-      players: G ? G.heroes.map(h => ({ pid: h.pid, name: h.name, cls: h.cls, hp: Math.round(h.hp), max: h.max, mp: Math.round(h.mp), state: h.state, x: +h.x.toFixed(2), z: +h.z.toFixed(2), lives: h.lives, level: h.level, ctrl: h.ctrl })) : [],
+      players: G ? G.heroes.map(h => ({ pid: h.pid, name: h.name, cls: h.cls, hp: Math.round(h.hp), max: h.max, charge: +(h.charge || 0).toFixed(1), state: h.state, x: +h.x.toFixed(2), z: +h.z.toFixed(2), lives: h.lives, level: h.level, ctrl: h.ctrl })) : [],
       foes: G ? G.foes.filter(f => f.team === 1 && f.state !== 'dead').length : 0,
       kinds: G ? [...new Set(G.foes.filter(f => f.team === 1 && f.state !== 'dead').map(f => f.kind))] : [],
       props: G ? G.props.map(p => p.type) : [], camX: G ? +G.camX.toFixed(2) : null, view: app.view?.stub ? 'missing' : 'ready',

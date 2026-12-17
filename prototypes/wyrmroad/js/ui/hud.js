@@ -1,7 +1,7 @@
-// The play HUD. One row of hero panels ABOVE the street (portrait from the 3D model, name, level, lives, health + mana
-// with numbers, both spells with a cooldown sweep, mana cost and this player's key, Breaker with its key) — fixed
-// height: nothing that comes and goes changes it. Over the top edge of the street (owner #91: the street must never
-// change size when a bar appears) a see-through info row — the speech strip (story lines, queued, never the same line
+// The play HUD. One row of hero panels ABOVE the street (portrait from the 3D model, name, level, lives, health with
+// numbers, and the hero's one spell in a round slot whose ring fills as it charges, with this player's key — round 3:
+// no mana, no second spell, no Breaker) — fixed height: nothing that comes and goes changes it. Over the top edge of
+// the street (owner #91: the street must never change size when a bar appears) a see-through info row — the speech strip (story lines, queued, never the same line
 // twice at once — rule 42), the last enemy hit and the boss bar (name, title, phase marks) — with the level-up banner
 // stacked under it. Elsewhere on the street only small things at its edges: GO →, arrows to heroes and enemies off
 // screen, at most three loot toasts. Updated in place every frame (no redraws — lessons H3).
@@ -9,6 +9,7 @@ import { icon } from './icons.js';
 import { esc, itemName, rarityName, rarityColor } from './text.js';
 import { hp as n } from '../../../../shared/format.js';
 import { keyLabel } from '../input/bindings.js';
+import { actionOf } from '../sim/brawl.js';
 import { hintScheme } from './party.js';
 
 const LINE_TIME = 3.4;
@@ -35,16 +36,13 @@ export function createHud(app, session, partyIn, root) {
         <div class="wr-hp-main">
           <p class="wr-hp-name"><b>${esc(h.name)}</b><span class="wr-hp-lv"></span><span class="wr-hp-lives"></span></p>
           <div class="wr-meter wr-meter-hp"><i></i><span></span></div>
-          <div class="wr-meter wr-meter-mp"><i></i><span></span></div>
           <p class="wr-hp-note"></p>
         </div>
-        <div class="wr-hp-acts">${[0, 1].map(k => `<div class="wr-sp" data-sp="${k}"><span class="wr-sp-ic"></span><i class="wr-sp-cd"></i><small class="wr-sp-mp"></small><kbd></kbd></div>`).join('')}
-          <div class="wr-sp wr-sp-brk" data-sp="b">${icon('breaker')}<small class="wr-sp-mp">Breaker</small><kbd></kbd></div></div>`;
+        <div class="wr-hp-acts"><div class="wr-sp" data-sp="0"><i class="wr-sp-ring"></i><span class="wr-sp-ic"></span><small class="wr-sp-mp"></small><kbd></kbd></div></div>`;
       top.append(el);
       const P = { el, h, s, last: {}, q: sel => el.querySelector(sel) };
-      P.lv = P.q('.wr-hp-lv'); P.lives = P.q('.wr-hp-lives'); P.hpI = P.q('.wr-meter-hp i'); P.hpT = P.q('.wr-meter-hp span'); P.mpI = P.q('.wr-meter-mp i'); P.mpT = P.q('.wr-meter-mp span'); P.note = P.q('.wr-hp-note');
-      P.sp = [0, 1].map(k => ({ el: P.q(`[data-sp="${k}"]`), ic: P.q(`[data-sp="${k}"] .wr-sp-ic`), cd: P.q(`[data-sp="${k}"] .wr-sp-cd`), mp: P.q(`[data-sp="${k}"] .wr-sp-mp`), kbd: P.q(`[data-sp="${k}"] kbd`) }));
-      P.brkKbd = P.q('.wr-sp-brk kbd');
+      P.lv = P.q('.wr-hp-lv'); P.lives = P.q('.wr-hp-lives'); P.hpI = P.q('.wr-meter-hp i'); P.hpT = P.q('.wr-meter-hp span'); P.note = P.q('.wr-hp-note');
+      P.sp = { el: P.q('[data-sp="0"]'), ic: P.q('.wr-sp-ic'), ring: P.q('.wr-sp-ring'), mp: P.q('.wr-sp-mp'), kbd: P.q('[data-sp="0"] kbd') };
       panels.set(h.id, P);
       app.portrait({ look: h.look || app.heroLook({ cls: h.cls, look: {}, gear: h.gear }) }, 96).then(url => { if (url) P.q('.wr-portrait').innerHTML = `<img src="${url}" alt="">`; });
     }
@@ -55,9 +53,7 @@ export function createHud(app, session, partyIn, root) {
     for (const P of panels.values()) {
       const sch = P.s.bot || P.h.ctrl === 'bot' ? 'touch' : hintScheme(P.s, app.input.last);
       const hide = sch === 'touch';
-      P.sp[0].kbd.textContent = hide ? '' : keyLabel(sch, 'spell1');
-      P.sp[1].kbd.textContent = hide ? '' : keyLabel(sch, 'spell2');
-      P.brkKbd.textContent = hide ? '' : (sch === 'pad' ? 'Back' : keyLabel(sch, 'breaker'));
+      P.sp.kbd.textContent = hide ? '' : keyLabel(sch, 'spell');
       P.el.classList.toggle('wr-hp-nokeys', hide);
     }
   }
@@ -69,19 +65,16 @@ export function createHud(app, session, partyIn, root) {
       const P = panels.get(h.id); if (!P) continue;
       set(P, 'lv', h.level, v => { P.lv.textContent = `Level ${n(v)}`; });
       set(P, 'lives', h.lives, v => { P.lives.textContent = `Lives ${n(Math.max(0, v))}`; P.lives.classList.toggle('wr-low', v <= 1); });
-      const hp = Math.max(0, Math.round(h.hp)), mp = Math.max(0, Math.round(h.mp));
+      const hp = Math.max(0, Math.round(h.hp));
       set(P, 'hp', `${hp}/${h.max}`, () => { P.hpI.style.width = `${Math.max(0, Math.min(100, hp / h.max * 100))}%`; P.hpT.textContent = `${n(hp)} / ${n(h.max)}`; P.el.classList.toggle('wr-hp-low', hp < h.max * 0.3); });
-      set(P, 'mp', `${mp}/${h.mpMax}`, () => { P.mpI.style.width = `${Math.max(0, Math.min(100, mp / h.mpMax * 100))}%`; P.mpT.textContent = `${n(mp)} / ${n(h.mpMax)}`; });
-      h.spells.forEach((id, k) => {
-        const S = data.classes.spells[id], E = P.sp[k];
-        if (!S) { set(P, `s${k}`, 'none', () => { E.el.className = 'wr-sp wr-sp-none'; E.ic.innerHTML = ''; E.mp.textContent = ''; }); return; }
-        const locked = S.level > h.level, cd = Math.max(0, h.cds?.[id] || 0), frac = locked ? 0 : cd / S.cd;
-        set(P, `s${k}`, `${id}|${locked}`, () => { E.ic.innerHTML = icon(locked ? 'lock' : id); E.mp.textContent = locked ? `Level ${n(S.level)}` : `${n(S.mp)} mana`; E.el.dataset.name = S.name; });
-        E.el.classList.toggle('wr-sp-locked', locked);
-        E.el.classList.toggle('wr-sp-nomp', !locked && h.mp < S.mp);
-        E.el.classList.toggle('wr-sp-ready', !locked && cd <= 0 && h.mp >= S.mp);
-        set(P, `c${k}`, Math.round(frac * 40), v => { E.cd.style.setProperty('--cd', v / 40); });
-      });
+      // the one spell: its ring fills as it charges; ready = lit. Something in reach (a road weapon at your feet, from the
+      // choices round a spot to talk to) takes the button: the slot says what it does now ("Pick up")
+      const S = data.classes.spells[h.spell], E = P.sp, left = Math.max(0, h.charge || 0), frac = S ? 1 - left / (h.chargeMax || S.charge || 1) : 0;
+      const A = h.state === 'out' || h.state === 'gone' ? null : actionOf(G(), h), act = A && A.kind !== 'spell' ? A : null;
+      set(P, 'sp', act ? 'act:' + act.kind : h.spell, () => { E.ic.innerHTML = icon(act ? (act.kind === 'pickup' ? 'weapon' : 'next') : S ? h.spell : 'spell'); E.el.dataset.name = act ? act.label : S?.name || ''; });
+      set(P, 'spt', act ? act.label : left > 0 ? Math.ceil(left) : 0, v => { E.mp.textContent = typeof v === 'string' ? v : v ? `${n(v)} s` : 'Ready'; });
+      E.el.classList.toggle('wr-sp-ready', !!act || left <= 0);
+      set(P, 'spf', act ? 40 : Math.round(frac * 40), v => { E.ring.style.setProperty('--fill', v / 40); });
       // the note line: down / reviving / out of lives / holding a road weapon
       let note = '', cls = '';
       if (h.state === 'gone') { note = 'Out of lives'; cls = 'wr-bad'; }
@@ -214,19 +207,16 @@ export function createHud(app, session, partyIn, root) {
         }
         case 'levelUp': {
           const h = heroById(e.id) || G().heroes.find(x => x.pid === e.pid); if (!h) break;
-          // what this level brought: a new spell (the sim names it; older events: looked up by level) and a new
-          // dash / block move (round 2 class kit — `learnedMove`)
-          const spell = data.classes.classes[h.cls].spells.map(id => [id, data.classes.spells[id]]).find(([, S]) => S.level === e.level);
-          const spellName = e.learnedSpell || spell?.[1].name || null;
-          const unslotted = spell && !h.spells.includes(spell[0]);
+          // what this level brought: what grew in the spell (round 3: one spell that grows — classes.json spellRanks)
+          // and a new Defend move (`learnedMove`)
           const parts = [];
-          if (spellName) parts.push(`Learned ${spellName}${unslotted ? ' (put it in a slot from Spells)' : ''}`);
+          if (e.spellGrew) parts.push(e.spellGrew);
           if (e.learnedMove) parts.push(`New move: ${e.learnedMove}`);
-          showBanner(`${h.name} reached level ${n(e.level)}`, parts.join(' · ') || `Health ${n(h.max)}, mana ${n(h.mpMax)}`);
+          showBanner(`${h.name} reached level ${n(e.level)}`, parts.join(' · ') || `Health ${n(h.max)}, power ${n(h.stats?.power || 0)}`);
           break;
         }
         case 'pickup': { const pk = data.chapters.pickups[e.pickup]; const h = heroById(e.id); if (pk && h) toast(`${icon('weapon')}<b>${esc(pk.name)}</b> <span>${multi ? esc(h.name) : 'picked up'}</span>`, '#d8c8a0'); break; }
-        case 'nomana': { const P = panels.get(e.id); if (P) { const k = P.h.spells.indexOf(e.spell); P.sp[k]?.el.classList.add('wr-sp-shake'); setTimeout(() => P.sp[k]?.el.classList.remove('wr-sp-shake'), 350); } break; }
+        case 'cooldown': { const P = panels.get(e.id); if (P) { P.sp.el.classList.add('wr-sp-shake'); setTimeout(() => P.sp.el.classList.remove('wr-sp-shake'), 350); } break; }
       }
     }
   }

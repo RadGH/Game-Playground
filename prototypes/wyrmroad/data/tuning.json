@@ -20,25 +20,55 @@
     "unit": "m/s",
     "note": "Moving into and out of the screen"
   },
-  "dashSpeed": {
-    "value": 8.5,
-    "min": 4,
-    "max": 14,
-    "step": 0.25,
-    "label": "Dash speed",
-    "group": "Movement",
-    "unit": "m/s",
-    "note": ""
-  },
-  "jumpSpeed": {
-    "value": 7.2,
-    "min": 4,
-    "max": 12,
+  "rollDist": {
+    "value": 3.2,
+    "min": 1.5,
+    "max": 6,
     "step": 0.1,
-    "label": "Jump strength",
+    "label": "Dodge roll length",
     "group": "Movement",
-    "unit": "m/s",
-    "note": "Upward speed at take-off"
+    "unit": "m",
+    "note": "How far one dodge roll carries you (toward the stick, else where you face)"
+  },
+  "rollTime": {
+    "value": 0.3,
+    "min": 0.15,
+    "max": 0.6,
+    "step": 0.01,
+    "label": "Dodge roll time",
+    "group": "Movement",
+    "unit": "s",
+    "note": "Seconds the roll takes to cover its length"
+  },
+  "rollSafe": {
+    "value": 0.28,
+    "min": 0,
+    "max": 0.6,
+    "step": 0.01,
+    "label": "Dodge safe time",
+    "group": "Movement",
+    "unit": "s",
+    "note": "Nothing can hit you for this long from the start of a roll"
+  },
+  "rollRecover": {
+    "value": 0.12,
+    "min": 0,
+    "max": 0.5,
+    "step": 0.01,
+    "label": "Dodge recovery",
+    "group": "Movement",
+    "unit": "s",
+    "note": "Standing still after the roll before you can act"
+  },
+  "rollEvery": {
+    "value": 0.45,
+    "min": 0.2,
+    "max": 1.5,
+    "step": 0.01,
+    "label": "Dodge again after",
+    "group": "Movement",
+    "unit": "s",
+    "note": "Seconds from the start of one roll before the next can start"
   },
   "gravity": {
     "value": 22,
@@ -91,34 +121,64 @@
     "note": "Freeze on a solid hit"
   },
   "knockdownTime": {
-    "value": 1.1,
-    "min": 0.4,
+    "value": 0.6,
+    "min": 0.2,
     "max": 2.5,
     "step": 0.05,
-    "label": "Time on the floor",
+    "label": "Enemy time on the floor",
+    "group": "Combat",
+    "unit": "s",
+    "note": "Round 3 (owner: too long waiting for enemies to get up): was 1.1"
+  },
+  "heroKnockdownTime": {
+    "value": 0.9,
+    "min": 0.3,
+    "max": 2.5,
+    "step": 0.05,
+    "label": "Hero time on the floor",
     "group": "Combat",
     "unit": "s",
     "note": ""
+  },
+  "foeGetUpGrace": {
+    "value": 0.25,
+    "min": 0,
+    "max": 1.5,
+    "step": 0.05,
+    "label": "Enemy get-up safety",
+    "group": "Combat",
+    "unit": "s",
+    "note": "An enemy can't be hit just after standing up"
   },
   "getUpGrace": {
     "value": 0.7,
     "min": 0,
     "max": 2,
     "step": 0.05,
-    "label": "Get-up safety",
+    "label": "Hero get-up safety",
     "group": "Combat",
     "unit": "s",
-    "note": "Can’t be hit just after standing up"
+    "note": "A hero can't be hit just after standing up"
   },
   "downGuard": {
     "value": 2,
     "min": 0,
     "max": 5,
     "step": 0.25,
-    "label": "Can’t be floored again",
+    "label": "Hero can't be floored again",
     "group": "Combat",
     "unit": "s",
-    "note": "After the get-up safety ends, blows only stagger you for this long (no second knock-down)"
+    "note": "After the get-up safety ends, blows only stagger a hero for this long (no second knock-down)"
+  },
+  "foeDownGuard": {
+    "value": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.25,
+    "label": "Enemy can't be floored again",
+    "group": "Combat",
+    "unit": "s",
+    "note": "A (non-boss) enemy knocked down this recently is only staggered: no knock-down chains"
   },
   "blockCut": {
     "value": 0.8,
@@ -140,105 +200,35 @@
     "unit": "s",
     "note": "Blocking this soon before a hit staggers the attacker"
   },
-  "throwSpeed": {
-    "value": 11,
-    "min": 5,
-    "max": 20,
-    "step": 0.5,
-    "label": "Throw speed",
-    "group": "Combat",
-    "unit": "m/s",
-    "note": ""
-  },
-  "throwDamage": {
-    "value": 1.4,
-    "min": 0.5,
-    "max": 3,
-    "step": 0.1,
-    "label": "Throw damage",
-    "group": "Combat",
-    "unit": "×",
-    "note": "Times your power, to the thrown enemy and anyone it hits"
-  },
-  "grabHold": {
-    "value": 2.4,
-    "min": 1,
-    "max": 5,
-    "step": 0.1,
-    "label": "Grab hold time",
-    "group": "Combat",
-    "unit": "s",
-    "note": "How long you can hold an enemy before it breaks free"
-  },
-  "breakerCost": {
-    "value": 0.08,
+  "perfectDodge": {
+    "value": 0.15,
     "min": 0,
-    "max": 0.25,
+    "max": 0.4,
     "step": 0.01,
-    "label": "Breaker health cost",
-    "group": "Combat",
-    "unit": "",
-    "note": "Share of max health the Breaker costs (never kills)"
-  },
-  "breakerRadius": {
-    "value": 2.8,
-    "min": 1.5,
-    "max": 5,
-    "step": 0.1,
-    "label": "Breaker reach",
-    "group": "Combat",
-    "unit": "m",
-    "note": ""
-  },
-  "breakerCooldown": {
-    "value": 1.5,
-    "min": 0,
-    "max": 6,
-    "step": 0.1,
-    "label": "Breaker cooldown",
+    "label": "Perfect dodge window",
     "group": "Combat",
     "unit": "s",
-    "note": "Wait before the next Breaker"
+    "note": "A roll that starts this soon before a blow lands readies a counter"
   },
-  "breakerRamp": {
-    "value": 0.06,
+  "counterTime": {
+    "value": 0.8,
+    "min": 0.2,
+    "max": 2,
+    "step": 0.05,
+    "label": "Counter ready for",
+    "group": "Combat",
+    "unit": "s",
+    "note": "After a perfect dodge, the next Light within this time is a counter strike"
+  },
+  "rollAttackWindow": {
+    "value": 0.15,
     "min": 0,
-    "max": 0.2,
+    "max": 0.4,
     "step": 0.01,
-    "label": "Breaker repeat cost",
-    "group": "Combat",
-    "unit": "",
-    "note": "Extra share of max health for each Breaker used recently"
-  },
-  "breakerCool": {
-    "value": 4,
-    "min": 1,
-    "max": 15,
-    "step": 0.5,
-    "label": "Breaker cool-off",
+    "label": "Roll attack window",
     "group": "Combat",
     "unit": "s",
-    "note": "Seconds for one recent Breaker to stop adding to the cost"
-  },
-  "manaRegen": {
-    "value": 2.5,
-    "min": 0,
-    "max": 10,
-    "step": 0.25,
-    "label": "Mana regen",
-    "group": "Magic",
-    "unit": "/s",
-    "note": ""
-  },
-  "manaOnHit": {
-    "value": 2,
-    "min": 0,
-    "max": 8,
-    "step": 0.5,
-    "label": "Mana per hit",
-    "group": "Magic",
-    "unit": "",
-    "note": "Mana gained each time you land a hit"
+    "note": "Light in the last part of a roll is a roll attack"
   },
   "attackTokens": {
     "value": 2,
@@ -499,5 +489,15 @@
     "group": "Allies",
     "unit": "s",
     "note": "Time the warning line shows before her fire lands"
+  },
+  "spellChargeOnHit": {
+    "value": 0.2,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Spell charge per hit",
+    "group": "Magic",
+    "unit": "s",
+    "note": "Every landed Light or Heavy hit takes this off the spell's charge time"
   }
 }

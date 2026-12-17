@@ -1,16 +1,16 @@
-// Every input device as a "reader": read() → { mx, mz, block, spell1Held, spell2Held, attack, heavy, jump, dash, grab,
-// spell1, spell2, breaker, pause } where the edges are true when the action was pressed since the last read (never
-// dropped: the session carries them to the next sim step) and block / spell1Held / spell2Held are held buttons (a held
-// spell button keeps a channelled spell going). Keyboard schemes share one key listener; the keyboard-and-mouse layout
-// also takes left / right clicks on the street (never on a button or a window) and keeps the browser's right-click menu
-// shut while it plays. Controllers are polled. Double-tapping a direction also dashes. Keys come only from bindings.js.
+// Every input device as a "reader": read() → { mx, mz, defend, spellHeld, attack, heavy, spell, pause } where the edges
+// (attack, heavy, spell, pause) are true when the action was pressed since the last read (never dropped: the session
+// carries them to the next sim step) and defend / spellHeld are held buttons (a shield blocks while Defend is held, a
+// roll starts on its press — the sim sees the press; a held spell button keeps a spinning spell going). Keyboard
+// schemes share one key listener; the keyboard-and-mouse layout also takes left / right clicks on the street (never on
+// a button or a window) and keeps the browser's right-click menu shut while it plays. Controllers are polled. Keys
+// come only from bindings.js.
 import { SCHEMES, EDGE_ACTIONS, schemeFor } from './bindings.js';
 
 /** A click that belongs to the page, not the fight: buttons, fields, windows, the shared panels. */
 const UI_TARGET = 'button, a, input, select, textarea, label, [data-act], .wr-sheet, .wr-bscene, .modal, .rgs-signin, .wn-root, .cr-root, .tune-panel, .tipbox, #wr-note';
 export const isUiTarget = t => !!t?.closest?.(UI_TARGET);
 
-const DOUBLE_TAP = 0.26;            // seconds between two taps of a direction that make a dash
 const DEAD = 0.28;                  // stick dead zone
 
 export function createInput({ target = window } = {}) {
@@ -36,15 +36,14 @@ export function createInput({ target = window } = {}) {
 
   /** A keyboard reader for one scheme ('kb' = the whole keyboard in the layout picked in Settings | 'kbL' | 'kbR'). */
   function keyboard(scheme) {
-    const edges = {}, tap = { dir: 0, t: -9 };
-    let S = null, actOf = null, dirOf = null;
+    const edges = {};
+    let S = null, actOf = null;
     // the picked layout is read on every use, so a change in Settings (even from the pause menu) applies at once
     const cur = () => {
       const want = SCHEMES[schemeFor(scheme)];
       if (want !== S) {
-        S = want; actOf = new Map(); dirOf = new Map();
+        S = want; actOf = new Map();
         for (const [a, codes] of Object.entries(S.keys)) for (const c of codes) actOf.set(c, a);
-        for (const [d, codes] of Object.entries(S.move)) for (const c of codes) dirOf.set(c, d);
       }
       return S;
     };
@@ -63,17 +62,13 @@ export function createInput({ target = window } = {}) {
         if (!down) return;
         cur();
         const a = actOf.get(code); if (a) edges[a] = true;
-        const d = dirOf.get(code);
-        if (d === 'left' || d === 'right') {
-          const now = performance.now() / 1000, dir = d === 'left' ? -1 : 1;
-          if (tap.dir === dir && now - tap.t < DOUBLE_TAP) { edges.dash = true; tap.t = -9; } else { tap.dir = dir; tap.t = now; }
-        }
       },
       read() {
         const K = cur();
         const on = d => K.move[d].some(c => held.has(c)), hold = a => (K.keys[a] || []).some(c => held.has(c));
         const out = { mx: (on('right') ? 1 : 0) - (on('left') ? 1 : 0), mz: (on('down') ? 1 : 0) - (on('up') ? 1 : 0),
-          block: hold('block'), spell1Held: hold('spell1'), spell2Held: hold('spell2') };
+          defend: hold('defend') || !!edges.defend, spellHeld: hold('spell') };   // a Defend tap within one frame still counts
+        edges.defend = false;
         for (const a of [...EDGE_ACTIONS, 'pause']) { out[a] = !!edges[a]; edges[a] = false; }
         return out;
       },
@@ -86,12 +81,15 @@ export function createInput({ target = window } = {}) {
   /** A controller reader for the pad at this index (navigator.getGamepads()[index]). */
   function pad(index) {
     const S = SCHEMES.pad;
-    let prev = [], tap = { dir: 0, t: -9 }, stickWas = 0;
+    // a button already down when the reader starts is not a press: Start held from skipping a story scene must not
+    // pause the chapter it opens (round 3: skip = Start), A held from the last screen must not swing
+    const p0 = navigator.getGamepads?.()[index];
+    let prev = p0?.connected ? p0.buttons.map(b => !!b && (b.pressed || b.value > 0.5)) : [];
     const r = {
       scheme: 'pad', kind: 'pad', index,
       read() {
         const p = navigator.getGamepads?.()[index];
-        const out = { mx: 0, mz: 0, block: false, spell1Held: false, spell2Held: false };
+        const out = { mx: 0, mz: 0, defend: false, spellHeld: false };
         for (const a of [...EDGE_ACTIONS, 'pause']) out[a] = false;
         if (!p || !p.connected) return out;
         const B = i => { const b = p.buttons[i]; return !!b && (b.pressed || b.value > 0.5); };
@@ -102,17 +100,9 @@ export function createInput({ target = window } = {}) {
         if (Math.hypot(ax, ay) < DEAD) { ax = 0; ay = 0; }
         if (now[S.dpad.left]) ax = -1; if (now[S.dpad.right]) ax = 1; if (now[S.dpad.up]) ay = -1; if (now[S.dpad.down]) ay = 1;
         out.mx = Math.max(-1, Math.min(1, ax)); out.mz = Math.max(-1, Math.min(1, ay));
-        out.block = S.buttons.block.some(i => now[i]);
-        out.spell1Held = S.buttons.spell1.some(i => now[i]); out.spell2Held = S.buttons.spell2.some(i => now[i]);
-        for (const [a, list] of Object.entries(S.buttons)) if (a !== 'block' && list.some(rose)) out[a] = true;
-        if (S.chord.breaker.every(i => now[i]) && S.chord.breaker.some(rose)) out.breaker = true;
-        // a flick of the stick (or d-pad) twice in one direction dashes
-        const dir = out.mx > 0.7 ? 1 : out.mx < -0.7 ? -1 : 0;
-        if (dir && dir !== stickWas) {
-          const t = performance.now() / 1000;
-          if (tap.dir === dir && t - tap.t < DOUBLE_TAP) { out.dash = true; tap.t = -9; } else { tap.dir = dir; tap.t = t; }
-        }
-        stickWas = dir;
+        out.defend = S.buttons.defend.some(i => now[i]);
+        out.spellHeld = S.buttons.spell.some(i => now[i]);
+        for (const [a, list] of Object.entries(S.buttons)) if (a !== 'defend' && list.some(rose)) out[a] = true;
         if (now.some(Boolean) || Math.abs(ax) + Math.abs(ay) > 0.5) setLast('pad');
         prev = now;
         return out;
@@ -125,12 +115,13 @@ export function createInput({ target = window } = {}) {
 
   /** A touch reader fed by the on-screen controls (js/input/touch.js sets state / presses). */
   function touch() {
-    const st = { mx: 0, mz: 0, block: false, spell1Held: false, spell2Held: false }, edges = {};
+    const st = { mx: 0, mz: 0, defend: false, spellHeld: false }, edges = {};
     const r = {
       scheme: 'touch', kind: 'touch', state: st,
       press(a) { edges[a] = true; setLast('touch'); },
       read() {
-        const out = { mx: st.mx, mz: st.mz, block: st.block, spell1Held: st.spell1Held, spell2Held: st.spell2Held };
+        const out = { mx: st.mx, mz: st.mz, defend: st.defend || !!edges.defend, spellHeld: st.spellHeld };
+        edges.defend = false;
         for (const a of [...EDGE_ACTIONS, 'pause']) { out[a] = !!edges[a]; edges[a] = false; }
         return out;
       },

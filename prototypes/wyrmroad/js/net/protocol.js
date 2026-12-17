@@ -2,12 +2,12 @@
 // browser is checked field by field against CLIENT_MSGS (unknown type, unknown field, wrong type or too long → dropped
 // and counted) and rate-limited per type before a room sees it. cleanHero makes a hero a browser brings safe: the class
 // exists, the level is 1–12, every item is a real base for that slot and class with a real rarity and bonus lines in
-// the range the loot roller can make, spells belong to the class and are unlocked. Pure: the server, the browser and
+// the range the loot roller can make. The class's one spell comes with the class (round 3). Pure: the server, the browser and
 // the tests import it. Modelled on Overdrive Frame's js/net/protocol.js (round 4).
 import { normStory, routeFor } from '../sim/route.js';
 import { SLOTS, baseOf } from '../sim/items.js';
 
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;                    // 2: four buttons, one spell (round 3) — an older tab is told to reload
 export const STEP_HZ = 60;                    // the server runs every room's brawl 60 steps a second (the sim's own step)
 export const SNAP_EVERY = 3;                  // ...and sends a snapshot every 3rd step: 20 a second (events go every step)
 export const INPUT_BATCH = 1;                 // a browser sends its input every step: 60 tiny messages a second (two at a time measured 15-25 ms slower)
@@ -70,8 +70,8 @@ export function cleanItem(ITEMS, item, slot, cls) {
 
 /**
  * The hero a browser brings, made safe — or { error } saying what was wrong (the screen shows it).
- *   { name, cls, level, xp, gear: { slot: item }, spells: [id, id], look, story: { reached, choices } }
- * Returns { name, cls, level, xp, gear, spells, look, reached, choices } (reached = a place on the hero's own road). The server works out every number itself (heroStats).
+ *   { name, cls, level, xp, gear: { slot: item }, look, story: { reached, choices } }   (an old page's spells are ignored)
+ * Returns { name, cls, level, xp, gear, look, reached, choices } (reached = a place on the hero's own road). The server works out every number itself (heroStats).
  */
 export function cleanHero(data, h) {
   if (!h || typeof h !== 'object' || Array.isArray(h)) return { error: 'No hero.' };
@@ -88,26 +88,19 @@ export function cleanHero(data, h) {
     const c = cleanItem(data.items, it, slot, h.cls); if (!c) return { error: 'An item in your gear is not valid.' };
     gear[slot] = c;
   }
-  // a save from before a spell was replaced carries its old id (classes.json renamed: war_shout → iron_gale)
-  const spells = (Array.isArray(h.spells) ? h.spells : C.spells.slice(0, 2)).map(s => (typeof s === 'string' && Object.hasOwn(data.classes.renamed || {}, s) ? data.classes.renamed[s] : s));
-  if (spells.length < 1 || spells.length > 2 || new Set(spells).size !== spells.length) return { error: 'Carry one or two different spells.' };
-  for (const s of spells) {
-    if (typeof s !== 'string' || !C.spells.includes(s)) return { error: 'A spell does not belong to this class.' };
-    if (data.classes.spells[s].level > h.level) return { error: 'A spell is not learned yet.' };
-  }
   // the hero's road (Acts II/III follow their choices — js/sim/route.js); reached is a place on that road
   const choices = normStory({ choices: h.story?.choices, ending: h.story?.ending }).choices;
   const road = routeFor(data, choices);
   const reached = Number.isInteger(h.story?.reached) ? Math.max(0, Math.min(road.length - 1, h.story.reached)) : 0;
-  return { name: cleanName(h.name) || C.name, cls: h.cls, level: h.level, xp, gear, spells: [...spells], look: cleanLook(h.look), reached, choices };
+  return { name: cleanName(h.name) || C.name, cls: h.cls, level: h.level, xp, gear, look: cleanLook(h.look), reached, choices };
 }
 
 // ------------------------------------------------------------------------------------------------ inputs
-/** Input packed small: [mx, mz, bits] — move in hundredths, the held buttons (block, spell1Held / spell2Held for a
- *  channelled spell) + the press edges as bits. */
-export const EDGES = ['attack', 'heavy', 'jump', 'dash', 'grab', 'spell1', 'spell2', 'breaker'];
-export const BITS = Object.freeze({ block: 1, attack: 2, heavy: 4, jump: 8, dash: 16, grab: 32, spell1: 64, spell2: 128, breaker: 256, spell1Held: 512, spell2Held: 1024 });
-export const HELD = ['block', 'spell1Held', 'spell2Held'];
+/** Input packed small: [mx, mz, bits] — move in hundredths, the held buttons (defend: a shield's guard / the press that
+ *  starts a roll; spellHeld for a held spin) + the press edges as bits. Four buttons (round 3, protocol 2). */
+export const EDGES = ['attack', 'heavy', 'spell'];
+export const BITS = Object.freeze({ defend: 1, attack: 2, heavy: 4, spell: 8, spellHeld: 16 });
+export const HELD = ['defend', 'spellHeld'];
 export function packInput(inp = {}) {
   let b = 0;
   for (const k of [...HELD, ...EDGES]) if (inp[k]) b |= BITS[k];

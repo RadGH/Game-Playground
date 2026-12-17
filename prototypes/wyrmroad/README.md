@@ -1,8 +1,8 @@
 # Wyrmroad
 
-**Status:** 2026-12-06 (Tabard O16): the creator's Face tab takes up to three face marks (a row offers only marks that do not clash), face paint / tattoo designs + colour, lips, eye paint + colour and age (`js/ui/looks.js LOOK`, `render/hd-map.js faceLook` passes them, the online look cleaner keeps the marks list; test `tests/ui/preset-save.test.mjs`). Before that 2026-12-06 (Tabard O15): the creator lists Tabard's 14 beards (8 new, with volume in high detail) and a Hair tab "Hair extras" + colour (`js/ui/looks.js LOOK.hairExtra`, `render/hd-map.js faceLook` passes `hairExtra`). Before that 2026-12-03 night (Tabard P1): the Duelist holds its own off-hand knife in high detail (`hd-models.json heroes.offhand` -> Tabard `off:<id>`), high-detail heroes walk with Tabard's planted-feet walk at ground speed and jog at the usual 4.2 m/s walking pace (hd.js `gait`). Earlier: high-detail heroes move with Tabard's extra clips (2026-12-03, section below): moves by the weapon held, two blades for the Duelist, the new run, fall + get-up, story poses. Earlier: Arcanist bot keeps its distance (2026-11-29): kites at bolt range, Rift Steps out of a coming blade, shoots with Heavy + Fire Bolt — beats Captain Vessa 16/16 (was 0/16), every chapter solo. Fairer fights (2026-11-28, owner report #122): 2 s knock-down guard after getting up, Lantern Hounds pounce less, Captain Vessa (Saltmere Docks) softened. high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
+**Status:** 2026-12-16 Round 3, R1 (owner: "simplify controls to just four buttons … each class gets one spell … reduce the amount of knockdown"; plan `agent/wyrmroad-r3-checklist.md`): four buttons — Light, Heavy, Spell / Action, Defend (a shield blocks, everyone else dodge-rolls, a just-in-time roll readies a counter); jump, dash, grab / throw, Breaker, mana and the second spell are gone; one spell per class that charges and grows at levels 4 / 8 / 13 / 17 (Fire Bolt became the Fireball); far fewer knock-downs (bots, five chapters, every class: enemies unhittable 26–56 % of their life → at most 11.4 %, 4–31.5 → at most 7.2 knock-downs a minute, `tools/kd.mjs`); the phone's four-button diamond makes the band under the street shorter; online protocol 2. Before that 2026-12-06 (Tabard O16): the creator's Face tab takes up to three face marks (a row offers only marks that do not clash), face paint / tattoo designs + colour, lips, eye paint + colour and age (`js/ui/looks.js LOOK`, `render/hd-map.js faceLook` passes them, the online look cleaner keeps the marks list; test `tests/ui/preset-save.test.mjs`). Before that 2026-12-06 (Tabard O15): the creator lists Tabard's 14 beards (8 new, with volume in high detail) and a Hair tab "Hair extras" + colour (`js/ui/looks.js LOOK.hairExtra`, `render/hd-map.js faceLook` passes `hairExtra`). Before that 2026-12-03 night (Tabard P1): the Duelist holds its own off-hand knife in high detail (`hd-models.json heroes.offhand` -> Tabard `off:<id>`), high-detail heroes walk with Tabard's planted-feet walk at ground speed and jog at the usual 4.2 m/s walking pace (hd.js `gait`). Earlier: high-detail heroes move with Tabard's extra clips (2026-12-03, section below): moves by the weapon held, two blades for the Duelist, the new run, fall + get-up, story poses. Earlier: Arcanist bot keeps its distance (2026-11-29): kites at bolt range, Rift Steps out of a coming blade, shoots with Heavy + Fire Bolt — beats Captain Vessa 16/16 (was 0/16), every chapter solo. Fairer fights (2026-11-28, owner report #122): 2 s knock-down guard after getting up, Lantern Hounds pounce less, Captain Vessa (Saltmere Docks) softened. high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
 **Play:** LAN stable http://192.168.1.34:8400/prototypes/wyrmroad/ (https for controllers: https://192.168.1.34:8442/prototypes/wyrmroad/) · dev 8401 · public https://games.radgh.com/wyrmroad/ · online rooms: LAN dev `tools/game-servers.sh start wyrmroad-dev` (8641 / wss 8643; stable 8640 / 8642), live wss://games.radgh.com/ws/wyrmroad
-**Next:** owner tries Saltmere Docks again (hounds + Vessa, #122); if the owner still finds the Arcanist too weak there, the bot now wins without any class change, so look at how a player is told to kite (Rift Step has no cooldown). owner looks at the high-detail models (choice screen, a chapter, the bag) and the play-test of round 2 (feel, difficulty, phone frame rate on a real device); read in-game reports first.
+**Next:** Round 3 R2 — the old Chibi system goes, Tabard for everyone (`agent/wyrmroad-r3-checklist.md`); owner plays the four buttons on a phone and a controller (feel of the roll, the counter, the spell charge). Read in-game reports first.
 **Parked:** high-detail leftovers (below: giants and flame ghosts stay legacy, the creator and item icons are legacy); enemy groups that work together beyond healers, a cart-ride bonus stage, New Game+, more heroes (genre sheet "grow it" list — docs/PLAN.md Rounds). Model Library Meshy enemies not used (owner decides).
 
 ## UI Kit (K3, 2026-12-04)
@@ -29,31 +29,36 @@ Radley Sustaire.
 Read first: `docs/PLAN.md` (§0: every decision, the story, classes, gear), `docs/ARCH.md` (code map + contracts).
 
 ## How it plays
-- **Controls (PC):** WASD to move, left mouse = Attack, right mouse = Heavy, 1/2 = spells, Space = jump, Shift =
-  block, Q = dash, E = grab, R = Breaker. The old key layout is one switch away in Controls. The mouse pointer hides
+- **Four buttons** (round 3): **Light**, **Heavy**, **Spell / Action**, **Defend**. Keyboard and mouse (the default):
+  WASD, left click, right click, E, Space (Left Shift is Defend too). Keys only (Settings → Controls): J K L Space.
+  Two on one keyboard: F G R C and K L I Period. Controller: A Light, X Heavy, Y Spell (RB too), B Defend (LB, LT, RT
+  too), Start the menu. Phone: the stick and a diamond of four big buttons under the street. The mouse pointer hides
   while you play with keys or a controller.
-- **Move** along the street and up/down its depth (W = up the screen). You can turn round mid-combo. **Attack** strings three hits; the third knocks
-  the enemy off their feet. **Heavy** breaks shields and launches. **Jump** + Attack strikes from the air; **Dash**
-  (or double-tap a direction) + Attack lunges. Walk into an enemy to **grab** it — Attack knees, Heavy throws, and a
-  thrown enemy bowls over whoever it hits. **Block** (hold) cuts frontal blows; block just before a hit to stagger
-  the attacker. Two **spells** use mana (mana also comes back from landing hits). **Breaker** clears everyone around
-  you for a little of your health — it never kills you; it has a short cooldown and costs more if you spam it.
-- **Class moves** (every class upgrades its dash and block): Vanguard — Shoulder Charge, Brace, and the channelled
-  **Iron Gale** spin; Duelist — Slipstream, and **Riposte** (block at the right moment to counter); Arcanist — **Rift
-  Step** (teleport dash), Mana Ward, Rift Burst; Warden — Shield Rush, Shield Wall. A fourth move opens at level 13;
-  levels go to 20.
+- **Move** along the street and up/down its depth (W = up the screen). You can turn round mid-combo. **Light** strings
+  three hits; the last knocks the enemy back and staggers it. **Heavy** is slow and strong: it breaks a raised shield
+  and knocks one enemy down; with a road weapon in hand it throws it.
+- **Spell / Action**: picks up a road weapon at your feet (and, from the choices round, talks to and opens what is in
+  reach); otherwise it casts your class's one spell — Ground Slam, Shadow Step, Fireball or Holy Light. The spell
+  charges by itself and faster as your hits land; it grows at levels 4, 8, 13 and 17 (the level-up says how).
+- **Defend** follows your off hand: a shield **blocks** (hold; block just as a hit lands to stagger the attacker);
+  anything else **dodge-rolls** (tap; nothing can hit you for a moment). Roll just as a blow lands and your next Light
+  is a **counter**; Light at the end of a roll is the roll attack. Upgrades by level: Vanguard Shoulder Roll, Brace,
+  Landslide Roll; Duelist Riposte, Slipstream, Storm Riposte; Arcanist Rift Step (the roll becomes a blink), Rift
+  Burst; Warden Shield Rush (Heavy while blocking), Shield Wall, Bell Rush. Levels go to 20.
+- **Few knock-downs:** a blow floors one enemy at most, an enemy lies down only briefly and can't be floored again for
+  a few seconds; the rest of a crowd is pushed back and staggered — no waiting for enemies to get up.
 - **Co-op scales:** more players means more enemies at once, tougher foes and bosses. Health comes back between fights,
   not during them. Each hero has their own bag and gear, and heroes can trade items.
 - **Stop and go:** the screen locks at each fight until every wave is beaten, then GO points on. Crates hold food,
   gold, gear or a weapon to pick up for a few swings (pitchfork, mossy log, anchor, candelabra, wyrm scale, chain).
-- **Lives:** three per chapter. A downed hero can be picked up by a partner standing beside them; otherwise they lose a
+- **Lives:** three per chapter. A downed hero is picked up by a partner standing beside them (no button); otherwise they lose a
   life and come straight back. Out of lives → retry from the last fight.
 - **Enemies** each have one job: thugs brawl, knifers dart in, bruisers grab, wolves and hounds pounce, briar elementals
   float and shoot, Lantern guards hold a shield to the front (hit from behind or use Heavy), crossbows line up a shot,
   priests heal the others (hit them first), zealots charge and burst into fire when they fall, stoneskins shrug off
   light blows, wyrmlings spit fire. Only two enemies swing at one hero at a time; the rest circle. Every attack winds
-  up visibly first. Some get knocked back instead of down, some get up quickly; bosses can't be knocked down over and
-  over. Acts II–III add hollowborn, root callers, drowned ringers, Silver knights and archers, bounty hunters, kiln
+  up visibly first; a roll through it or a shield beats it (a thrown hook too). Some get knocked back instead of down,
+  some get up quickly; bosses can't be knocked down over and over. Acts II–III add hollowborn, root callers, drowned ringers, Silver knights and archers, bounty hunters, kiln
   monks, wingspawn, brood drakes, lantern elementals and Order wraiths, plus giant bosses at the back of the street.
 - **Story:** cinematics stage the characters in the street. A short scene plays before every Act II/III boss. Two
   choices (end of Act I, end of Act II) pick the road; the map shows the roads you have walked and the endings found.
@@ -87,7 +92,8 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
 ## Files
 | Path | What |
 |---|---|
-| `js/sim/brawl.js` | the rules: state, step, moves, damage, blocks, grabs/throws, spells, Breaker, crates, pickups, lives/revive |
+| `js/sim/brawl.js` | the rules: state, step, the four buttons (combo, heavy, Spell / Action, block or dodge roll + counter), damage, knock-downs, the one spell, crates, pickups, lives/revive |
+| `js/sim/spells.js` | one spell per class: which one, its numbers at a level (`spellRanks`), what grew |
 | `js/sim/foes.js` | enemy brains (attack tokens, slots, ranged spacing, boss phases, summons) |
 | `js/sim/stage.js` | stop-and-go sections, waves (scaled by player count), bosses, pre-boss hold, chapter won/lost |
 | `js/sim/big.js` | giant bosses at the back edge (exposed weak points) and Ossmara's sky fire on the friendly roads |
@@ -96,7 +102,7 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
 | `js/sim/items.js` | THE stat function (`heroStats`), item numbers, loot rolls, the dressed Chibi look |
 | `data/` | classes + spells + class moves, enemies + bosses, chapters (+ ground weapons, ally), story (scenes, lines, speakers, choice), `acts.json` + `story-acts.json` (Acts II/III, merged at load), items (generated), tuning |
 | `tools/build-items.mjs` | the gear design tables → `data/items.json` |
-| `tools/botrun.mjs`, `tools/stall.mjs` | bots play chapters; find fights that never end |
+| `tools/botrun.mjs`, `tools/stall.mjs`, `tools/kd.mjs` | bots play chapters (`node tools/botrun.mjs all 1 1 all` = every chapter by one bot of each class); find fights that never end; how long enemies spend unhittable and knock-downs a minute |
 | `js/render/` | three.js drawing: `view.js` (createView, createPreview, renderPortrait, renderItemIcon), `actors.js`, `hd.js` + `hd-map.js` (high-detail models), `themes.js` (Act I streets) + `themes-acts.js` (18 Act II/III streets), `hands.js` (two-handed grips), `stage.js` (staged cinematics), `fx.js`, `props.js`, `kit.js` |
 | `js/main.js`, `js/game.js`, `js/save.js`, `js/ui/`, `js/input/`, `js/audio.js` | screens (map with acts and roads: `js/ui/map.js`; pre-boss scenes: `js/ui/bossscene.js`), local session, saves + cloud conflict kit, HUD, touch/keys/pads/mouse (one table: `js/input/bindings.js`; pointer hiding: `js/input/cursor.js`), sound |
 | `server/`, `js/net/`, `js/ui/online.js`, `ops/` | online rooms — see `docs/ONLINE.md` |
@@ -104,8 +110,9 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
 ## Tests
 - `node --test prototypes/wyrmroad/tests/sim/` (in `npm run test:unit`) — rule tests: every one of the 24 chapters
   finished by one bot and by four, every road's route and choices (`route.test.js`, `acts.test.mjs`), round 2 rules
-  (`round2.test.mjs`: co-op scaling, Breaker cooldown, knockdown kinds, kit moves, the 1-HP bug), same seed = same chapter, W = up the screen, combos, lane-align, blocks/perfect blocks, shields,
-  grabs and throws, Breaker, spells, attack tokens, revives, tuning numbers are read, crates/pickups, gear rules
+  (`round2.test.mjs`: co-op scaling, Defend upgrades, knockdown kinds, the 1-HP bug), the knock-down budget and its rules
+  (`knockdowns.test.mjs`), same seed = same chapter, W = up the screen, combos, lane-align, blocks/perfect blocks, shields,
+  dodge rolls / counters / roll attacks, the one spell and its charge, Spell / Action, attack tokens, revives, tuning numbers are read, crates/pickups, gear rules
   (rarer = stronger, legendary > rare, stats add up once), every clip and story id exists.
 
 - `node --test prototypes/wyrmroad/tests/net/` — online tests (rooms, snapshots, rejoin, drop-in, host tools, live server,

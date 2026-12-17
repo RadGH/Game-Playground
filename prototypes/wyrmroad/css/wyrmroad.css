@@ -209,6 +209,8 @@ kbd:empty { display: none; }
 .wr-class-nums div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 10px; background: #1b2232; border: 1px solid var(--edge); }
 .wr-class-nums span { display: flex; align-items: center; gap: 4px; color: var(--ink2); font-size: 13px; }
 .wr-class-nums .ic { width: 15px; height: 15px; }
+.wr-class-nums span { white-space: nowrap; }
+@media (max-width: 420px) { .wr-class-nums .ic { display: none; } .wr-class-nums span { font-size: 12px; } }
 .wr-class-nums b { font-size: 20px; }
 .wr-class-gear { display: flex; gap: 8px; align-items: center; color: var(--ink2); font-size: 15px; }
 .wr-class-detail h4 { font-size: 17px; margin-top: 2px; }
@@ -396,26 +398,21 @@ kbd:empty { display: none; }
 .wr-meter i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .12s linear; }
 .wr-meter span { position: relative; display: block; text-align: center; font: 700 12px/14px var(--body); color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .wr-meter-hp i { background: linear-gradient(180deg, var(--hp2), var(--hp)); }
-.wr-meter-mp { height: 14px; }
-.wr-meter-mp span { line-height: 12px; }
-.wr-meter-mp i { background: linear-gradient(180deg, var(--mp2), var(--mp)); }
 .wr-hp-low .wr-meter-hp { box-shadow: 0 0 0 2px rgba(240, 128, 110, .6); animation: wr-pulse 1s ease-in-out infinite; }
 .wr-hp-note { height: 16px; font-size: 12px; line-height: 16px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* always one line: the panel never grows (#91) */
 .wr-hp-note.wr-bad { color: var(--red); font-weight: 700; }
 .wr-hp-out .wr-portrait { filter: grayscale(1) brightness(.7); }
 .wr-hp-acts { display: flex; gap: 4px; }
-.wr-sp { position: relative; width: 50px; height: 56px; border-radius: 10px; background: #222b3c; border: 1px solid #3a465c; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 5px; overflow: hidden; }
-.wr-sp .ic, .wr-sp-ic .ic { width: 24px; height: 24px; color: var(--amber2); }
-.wr-sp-cd { position: absolute; inset: 0; background: conic-gradient(rgba(8, 10, 16, .72) calc(var(--cd, 0) * 360deg), transparent 0); pointer-events: none; }
-.wr-sp-mp { position: relative; font-size: 12px; color: #9cc6f4; font-weight: 700; white-space: nowrap; }
-.wr-sp kbd { position: absolute; right: 2px; top: 2px; min-width: 18px; height: 18px; font-size: 12px; padding: 0 4px; }
-.wr-sp-brk .wr-sp-mp { color: var(--ink2); font-size: 12px; }
-.wr-sp-brk .ic { color: #f0a080; }
-.wr-sp-ready { border-color: #7a6a44; }
-.wr-sp-nomp .ic { color: #6c7a90; }
-.wr-sp-locked .ic { color: #6c7a90; }
-.wr-sp-locked .wr-sp-mp { color: var(--ink2); }
-.wr-sp-none { visibility: hidden; }
+/* the one spell (round 3): a round slot whose ring fills as it charges; lit when ready */
+.wr-sp { position: relative; width: 56px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; }
+.wr-sp-ring { position: absolute; left: 50%; top: 0; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%; background: conic-gradient(var(--amber2) calc(var(--fill, 1) * 360deg), #2c3548 0); pointer-events: none; }
+.wr-sp-ic { position: relative; width: 32px; height: 32px; margin-top: 3px; border-radius: 50%; background: #1a2130; display: grid; place-items: center; }
+.wr-sp .ic, .wr-sp-ic .ic { width: 20px; height: 20px; color: #8a96aa; }
+.wr-sp-ready .wr-sp-ic { background: #3a3020; box-shadow: 0 0 10px rgba(240, 192, 96, .45); }
+.wr-sp-ready .ic { color: var(--amber2); }
+.wr-sp-mp { position: relative; font-size: 12px; color: var(--ink2); font-weight: 700; white-space: nowrap; }
+.wr-sp-ready .wr-sp-mp { color: var(--amber2); }
+.wr-sp kbd { position: absolute; right: -2px; top: -2px; min-width: 18px; height: 18px; font-size: 12px; padding: 0 4px; }
 .wr-sp-shake { animation: wr-shake .3s; border-color: var(--red); }
 @keyframes wr-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .wr-hp-bot { opacity: .92; }
@@ -502,25 +499,35 @@ kbd:empty { display: none; }
 .wr-stick { position: relative; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02) 60%); border: 2px solid #3a465c; touch-action: none; }
 .wr-stick-ring { position: absolute; inset: 22%; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .15); }
 .wr-stick-knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #5a6a86, #2c3548); border: 2px solid #7a8aa6; box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
-.wr-tbtns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 6px; }
-.wr-tb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px; border-radius: 12px; border: 1px solid #4a5670; background: linear-gradient(180deg, #2b3549, #1d2534); color: var(--ink); font: 700 12px var(--body); touch-action: none; padding: 2px; overflow: hidden; }
-.wr-tb span { white-space: nowrap; }
-.wr-tb .ic { width: 20px; height: 20px; }
+/* the four buttons in a diamond, like a controller's face buttons (round 3): Spell top, Heavy left, Defend right,
+   Light (the biggest) at the bottom; every button 64 px or more, never overlapping; a flat diamond keeps the band under
+   the street short */
+.wr-tbtns { position: relative; width: 204px; height: 136px; justify-self: end; }
+.wr-tb { position: absolute; width: 64px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 50%; border: 1px solid #4a5670; background: radial-gradient(circle at 50% 35%, #34405a, #1d2534); color: var(--ink); font: 700 12px var(--body); touch-action: none; padding: 2px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.wr-tb span { white-space: nowrap; max-width: 60px; overflow: hidden; }
+/* a two-word spell name takes two lines on its button ("Shadow / Step") rather than a stand-in word */
+.wr-tb-spell span { display: block; white-space: normal; text-align: center; line-height: 1.05; max-width: 58px; overflow-wrap: normal; }
+.wr-tb-spell .ic { width: 18px; height: 18px; }
+.wr-tb .ic { width: 22px; height: 22px; position: relative; }
 .wr-tb.on { background: #4a3f2a; border-color: var(--amber); }
-.wr-tb-big { grid-row: span 2; background: linear-gradient(180deg, #f4bd62, #d98f34); color: var(--amber-ink); border-color: #f6cf85; font-size: 15px; }
-.wr-tb-big .ic { width: 30px; height: 30px; }
+.wr-tb-spell { left: 70px; top: 0; }
+.wr-tb-heavy { left: 0; top: 34px; }
+.wr-tb-def { left: 140px; top: 34px; }
+.wr-tb-big { left: 66px; top: 64px; width: 72px; height: 72px; background: radial-gradient(circle at 50% 35%, #f6c878, #d98f34); color: var(--amber-ink); border-color: #f6cf85; font-size: 14px; }
+.wr-tb-big .ic { width: 28px; height: 28px; }
 .wr-tb-spell .ic { color: var(--amber2); }
-.wr-tb-off { opacity: .55; }
-.wr-tb-brk .ic { color: #f0a080; }
-.wr-tb-grab { display: none; }
-.wr-touch-grab .wr-tb-grab { display: flex; border-color: var(--amber2); }
+.wr-tb-act { border-color: var(--amber2); background: radial-gradient(circle at 50% 35%, #5a4a2a, #2a2418); }
+.wr-tb-ring { display: none; }
+/* the spell's charge fills a ring round its button */
+.wr-tb-spell .wr-tb-ring { display: block; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; background: conic-gradient(var(--amber2) calc(var(--fill, 1) * 360deg), rgba(255, 255, 255, .08) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }
+.wr-tb-off { opacity: .6; }
+.wr-tb-off .ic, .wr-tb-off span { opacity: .7; }
 @media (orientation: landscape) and (max-height: 560px) {
   .wr-touch-on.wr-play { grid-template-rows: auto minmax(0, 1fr); }
   .wr-touch-on .wr-touch-band { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
   .wr-touch { background: none; grid-template-columns: 1fr auto; align-items: end; padding: 0 calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l)); pointer-events: none; }
   .wr-stick, .wr-tbtns { pointer-events: auto; opacity: .9; }
   .wr-stick { width: 120px; height: 120px; }
-  .wr-tbtns { grid-template-columns: repeat(5, 64px); grid-auto-rows: 46px; }
   .wr-hp { padding: 4px 6px; }
 }
 @media (max-width: 560px) {
@@ -674,31 +681,6 @@ kbd:empty { display: none; }
 .wr-shop-hint { padding: 12px 0; }
 @media (max-width: 760px) { .wr-shop-cols { grid-template-columns: 1fr; } }
 
-/* spells */
-.wr-spell-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.wr-spell-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; min-height: 108px; border-radius: 14px; border: 2px solid #3a465c; background: #1a2130; color: var(--ink); cursor: pointer; }
-.wr-spell-slot.on { border-color: var(--amber); background: #2a2820; }
-.wr-spell-slot small { color: var(--ink2); font-weight: 700; display: flex; gap: 6px; align-items: center; }
-.wr-spell-slot .ic { width: 32px; height: 32px; color: var(--amber2); }
-.wr-spell-slot b { font: 700 18px var(--head); }
-.wr-spell-slot em { font-style: normal; font-size: 13px; color: var(--amber2); }
-.wr-spell-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.wr-spell-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #161c29; border: 1px solid #323d52; }
-.wr-spell-card.wr-in { border-color: #7a6a44; }
-.wr-spell-card.wr-locked { opacity: .8; }
-.wr-spell-card header { display: flex; gap: 10px; align-items: center; }
-.wr-spell-card header .ic { width: 34px; height: 34px; color: var(--amber2); }
-.wr-spell-card h3 { font-size: 20px; }
-.wr-spell-card header p { color: #9cc6f4; font-size: 14px; }
-.wr-spell-what { color: #ddd2bd; font-size: 15px; flex: 1; }
-.wr-spell-card footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink2); font-size: 14px; }
-.wr-spell-card footer .wr-good { display: inline-flex; gap: 4px; align-items: center; font-weight: 700; }
-
-/* the Moves section under the spells: a titled band of its own */
-.wr-moves-title { display: flex; align-items: center; gap: 10px; margin: 22px 0 4px; padding-top: 16px; border-top: 1px solid #323d52; font: 700 20px var(--head); color: var(--amber2); }
-.wr-moves-title + .wr-dim { margin-bottom: 10px; font-size: 14px; }
-.wr-moves .wr-spell-card header p { color: #c8b48a; }
-
 /* lost */
 .wr-lost-lead { color: #ddd2bd; }
 .wr-lost-acts { display: flex; flex-direction: column; gap: 10px; }
@@ -776,9 +758,6 @@ kbd:empty { display: none; }
   .wr-touch { grid-template-columns: 112px 1fr; gap: 8px; padding: 8px; }
   .wr-stick { width: 108px; height: 108px; }
   .wr-stick-knob { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
-  .wr-tbtns { gap: 5px; }
-  .wr-tb { font-size: 12px; padding: 2px 1px; }
-  .wr-tb-big { font-size: 14px; }
 }
 
 /* the pointer hides while keys / a controller play, and comes back when the mouse moves (#94, js/input/cursor.js) */

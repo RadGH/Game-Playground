@@ -21,7 +21,7 @@ import { hintScheme } from './party.js';
 function onlineParty(session, mine) {
   return session.G.heroes.map((h, i) => (session.localPids.includes(h.pid)
     ? { pid: h.pid, device: 'solo', heroId: mine, color: COLORS[i % 4] }
-    : { pid: h.pid, device: 'remote', remote: true, color: COLORS[i % 4], bot: { name: h.name, cls: h.cls, level: h.level, gear: h.gear || {}, look: h.look || {}, spells: h.spells || [] } }));
+    : { pid: h.pid, device: 'remote', remote: true, color: COLORS[i % 4], bot: { name: h.name, cls: h.cls, level: h.level, gear: h.gear || {}, look: h.look || {} } }));
 }
 
 export function playScreen(app, opts = {}) {
@@ -38,7 +38,7 @@ export function playScreen(app, opts = {}) {
   if (!session) {
     const heroes = party.map(s => {
       const h = s.bot || app.hero(s.heroId);
-      return { pid: s.pid, name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, spells: h.spells, look: app.heroLook(h), ctrl: s.bot ? 'bot' : 'player' };
+      return { pid: s.pid, name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, look: app.heroLook(h), ctrl: s.bot ? 'bot' : 'player' };
     });
     session = createLocalSession({ data, T, chapter: ch.id, heroes, section: opts.section || 0, seed: (Math.random() * 1e9) >>> 0 });
   }
@@ -117,8 +117,8 @@ export function playScreen(app, opts = {}) {
     for (const [pid, r] of Object.entries(readers)) {
       const inp = r.read();
       if (bscene?.open && !busy) {
-        // the scene takes the buttons: Attack / Jump read on, Esc / Start skips (the host's choice online)
-        if (inp.attack || inp.jump) bscene.next(); else if (inp.pause) bscene.skip();
+        // the scene takes the buttons: Light / Spell read on, Esc / Start skips (the host's choice online)
+        if (inp.attack || inp.spell) bscene.next(); else if (inp.pause) bscene.skip();
         inputs[pid] = { mx: 0, mz: 0 }; continue;
       }
       if (inp.pause && !busy) pause();

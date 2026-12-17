@@ -1,5 +1,5 @@
 // Everything that flashes, flies and fades: shots by look, warning circles that fill until they land, bursts, the
-// sanctuary dome, spell effects by `fx` key, Breaker, hit sparks, damage numbers (whole numbers via shared/format.js,
+// sanctuary dome, spell effects by `fx` key, dodge rolls, hit sparks, damage numbers (whole numbers via shared/format.js,
 // crits bigger, "Blocked" / "Perfect!"), level-up, loot that flies to its hero in its rarity colour, gold, food,
 // crate planks, swing arcs and enemy beams. Every object is pooled: made at load, shown and hidden, never disposed mid-
 // fight, and no light is ever added or hidden (lessons rule 29).
@@ -326,9 +326,9 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   // swing arcs in front of a hero's strike, in the class colour, at the moment the hit lands
   function swingArc(a, e, ev, G) {
     if (!a || !e) return;
-    const mvDef = ev.kind === 'combo' || ev.kind === 'heavy' || ev.kind === 'air' || ev.kind === 'dash' || ev.kind === 'pickup';
+    const mvDef = ev.kind === 'combo' || ev.kind === 'heavy' || ev.kind === 'roll' || ev.kind === 'counter' || ev.kind === 'rush' || ev.kind === 'pickup';
     if (!mvDef) return;
-    const color = CLASS_ARC[e.cls] || '#ffffff', big = ev.kind === 'heavy' || ev.kind === 'dash';
+    const color = CLASS_ARC[e.cls] || '#ffffff', big = ev.kind === 'heavy' || ev.kind === 'counter' || ev.kind === 'rush';
     const delay = ev.wind || 0.1, life = 0.2;
     const o = take('arc'); o.visible = false; o.material.color.set(color);
     const tilt = (Math.random() - 0.5) * 0.9;
@@ -431,7 +431,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
           flash(p.x, p.y + 1.1, p.z + 0.2, '#ffe28a', 2.4, 0.22);
           ring(p.x, p.z, 1.6, '#ffe28a', 0.4); ring(p.x, p.z, 1.6, '#ffffff', 0.35, { y: 1.1, vertical: true, face: 0 });
           sparks(p.x, p.y + 1.1, p.z, '#ffe28a', 14, { speed: 5, size: 0.18 });
-          text(p.x, p.y + 2.3, p.z + 0.2, 'Perfect!', '#ffe28a', 0.46, { word: true, life: 1.0, kind: 'word' });
+          text(p.x, p.y + 2.3, p.z + 0.2, ev.dodge ? 'Counter ready' : 'Perfect!', '#ffe28a', 0.46, { word: true, life: 1.0, kind: 'word' });
           break;
         }
         case 'armor': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 1.2, p.z + 0.3, '#d0d8e0', 5, { speed: 3, size: 0.12 }); } break; }
@@ -466,10 +466,8 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
           break;
         }
         case 'spell': spellFx(ev, G, actors); break;
-        case 'breaker': { const a = actors.get(ev.id); const p = a ? a.group.position : ev; ring(p.x, p.z, 3.6, '#fff4d0', 0.5); ring(p.x, p.z, 2.6, '#ffd36a', 0.4); flash(p.x, (p.y || 0) + 1, p.z, '#ffffff', 3.5, 0.2); sparks(p.x, 1, p.z, '#fff0c0', 20, { speed: 8, up: 2, size: 0.2 }); break; }
         case 'grab': { const a = actors.get(ev.target); if (a) { const p = a.group.position; flash(p.x, p.y + 1.1, p.z + 0.2, '#ffffff', 0.8, 0.1); } break; }
-        case 'throw': { const a = actors.get(ev.id); if (a) { const p = a.group.position; ring(p.x + (ev.dir || 1) * 0.8, p.z, 1, '#ffffff', 0.3, { y: 1, vertical: true, face: 1, opacity: 0.6 }); } break; }
-        case 'nomana': { const a = actors.get(ev.id); if (a && (!a.nomanaT || G.t - a.nomanaT > 1)) { a.nomanaT = G.t; const p = a.group.position; text(p.x, p.y + 2.2, p.z + 0.2, 'No mana', '#8ab8ff', 0.3, { word: true, life: 0.8, rise: 0.4, kind: 'word' }); } break; }
+        case 'roll': { const a = actors.get(ev.id); if (a && !ev.blink) { const p = a.group.position; sparks(p.x, 0.15, p.z, '#c8b8a0', 5, { speed: 2, up: 0.6, grav: 1, life: 0.35, size: 0.3 }); } break; }
         case 'move': {
           const a = actors.get(ev.id); if (!a) break;
           if (a.hero) swingArc(a, G.heroes.find(h => h.id === ev.id), ev, G);
@@ -481,7 +479,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
           }
           break;
         }
-        // round 2 sim events (SIM helper): knockdown kinds, hook, held spin, riposte, dash/block upgrades
+        // sim events: knockdown kinds, hook, held spin, the counter, Defend upgrades (round 3: roll, blink, rush, brace)
         case 'stagger': {
           const a = actors.get(ev.id); if (!a) break; const p = a.group.position;
           if (ev.what === 'resist' || ev.what === 'stand') { ring(p.x, p.z, 0.9, '#d0d8e0', 0.3, { y: 1.1, vertical: true, face: -(a.yaw > 0 ? 1 : -1), opacity: 0.8 }); sparks(p.x, p.y + 1.2, p.z + 0.3, '#e8eef4', 6, { speed: 3, size: 0.14 }); }
@@ -494,9 +492,9 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         }
         case 'hook': { const a = actors.get(ev.target); if (a && ev.hit) { const p = a.group.position; flash(p.x, p.y + 1.1, p.z + 0.2, '#e0e4ea', 1.2, 0.15); sparks(p.x, p.y + 1.1, p.z, '#c8ccd2', 8, { speed: 3, size: 0.12 }); } break; }
         case 'channel': { const a = actors.get(ev.id); if (a && ev.on) { const p = a.group.position; ring(p.x, p.z, 2.4, '#ffd27a', 0.4); } break; }
-        case 'riposte': { const a = actors.get(ev.id); if (a) { const p = a.group.position; flash(p.x, p.y + 1.2, p.z + 0.2, '#9ff0e8', 2.2, 0.2); text(p.x, p.y + 2.4, p.z + 0.2, 'Riposte!', '#9ff0e8', 0.4, { word: true, life: 0.8, rise: 0.6, kind: 'word' }); } break; }
+        case 'riposte': { const a = actors.get(ev.id); if (a) { const p = a.group.position; flash(p.x, p.y + 1.2, p.z + 0.2, '#9ff0e8', 2.2, 0.2); text(p.x, p.y + 2.4, p.z + 0.2, 'Counter!', '#9ff0e8', 0.4, { word: true, life: 0.8, rise: 0.6, kind: 'word' }); } break; }
         case 'kit': {
-          if (ev.kind === 'teleport') { for (const x of [ev.from, ev.to]) { flash(x, 1.0, ev.z, '#c78cff', 2.0, 0.25); sparks(x, 1.0, ev.z, '#8a5ad8', 10, { speed: 3, up: 2, size: 0.16 }); } }
+          if (ev.kind === 'teleport') { for (const [x, z] of [[ev.from, ev.fromZ ?? ev.z], [ev.to, ev.z]]) { flash(x, 1.0, z, '#c78cff', 2.0, 0.25); sparks(x, 1.0, z, '#8a5ad8', 10, { speed: 3, up: 2, size: 0.16 }); } }
           else { const a = actors.get(ev.id); if (a) { const p = a.group.position; ring(p.x, p.z, 1.0, CLASS_ARC[G.heroes.find(h => h.id === ev.id)?.cls] || '#ffffff', 0.3); } }
           break;
         }

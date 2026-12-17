@@ -1,11 +1,12 @@
 // Hero creator (its own screen — lessons rule 13): the live 3D hero (wearing the class's starter kit) stays in view on
 // phone and desktop; beside/below it a name with a random-name button, then four tabs of ‹ › rows — Class (the four
-// classes with their numbers and spells), Face, Hair, Body. Tapping a row's value opens the whole list. Works by
+// classes with their numbers, their one spell and their Defend), Face, Hair, Body. Tapping a row's value opens the whole list. Works by
 // mouse, thumb, keyboard and controller (the pad walks the buttons). Starting points: Oddhaven creator.js + design.js
 // (rows, tabs, body always visible) and Tumblefair editor.js (character visible on phones).
-import { heroStats, starterGear } from '../sim/items.js';
+import { heroStats, starterGear, baseOf } from '../sim/items.js';
 import { icon } from './icons.js';
-import { esc, CLASS_NAMES, spellText, spellCost, itemName, holdLine } from './text.js';
+import { esc, CLASS_NAMES, spellText, spellCharge, kitText, itemName, holdLine } from './text.js';
+import { rankedSpell } from '../sim/spells.js';
 import { LOOK, randomLook, randomName, classLook } from './looks.js';
 import { newHero } from '../save.js';
 import { readTraveller, writeTraveller, withLook, cleanMarks, MARK_KIND } from '../../../../avatar-3d/tabard/js/preset.js';
@@ -107,21 +108,36 @@ export function creatorScreen(app, opts = {}) {
     form: { list: LOOK.form, get: () => st.look.body.form, set: v => { st.look.body.form = v; delete st.look.body.chestSize; }, label: 'Body form' },
   };
 
+  /** The class's one spell: what it does at level 1, how it charges, what it gains with level (round 3). */
+  function spellRow(C, s) {
+    const S = rankedSpell(data.classes, C.spell, 1), ranks = data.classes.spellRanks?.[C.spell] || [];
+    return `<li>${icon(C.spell)}<div><b>${esc(S.name)}</b><small>${esc(spellCharge(S, app.T))}</small><p>${esc(spellText(S, s.spell, s.spell))}</p>${ranks.length ? `<p class="wr-dim">${ranks.map(r => `Level ${n(r.level)}: ${esc(r.grow.replace(/^[^:]+: /, ''))}`).join(' · ')}</p>` : ''}</div></li>`;
+  }
+  /** Defend: block with a shield, else a dodge roll; then the upgrades this Defend gets by level. */
+  function defendRows(C, s, block) {
+    const first = block ? 'Hold to block: frontal blows are cut by most of their damage; block just as one lands to stagger the attacker.'
+      : 'Tap to roll out of the way: nothing can hit you for a moment. Roll just as a blow lands and your next Light is a counter strike.';
+    const ups = (C.kit?.defend || []).filter(k => k.on === (block ? 'block' : 'dodge') && !k.needs);
+    return `<li>${icon(block ? 'block' : 'dodge')}<div><b>${block ? 'Block' : 'Dodge'}</b><small>From the start</small><p>${esc(first)}</p></div></li>`
+      + ups.map(k => `<li>${icon(k.kind)}<div><b>${esc(k.name)}</b><small>Level ${n(k.level)}</small><p>${esc(kitText(k, s.power))}</p></div></li>`).join('');
+  }
   function classTab() {
     const C = data.classes.classes[st.cls], s = heroStats(data.classes, data.items, { cls: st.cls, level: 1, gear: gearOf(st.cls) });
-    const g = gearOf(st.cls);
+    const g = gearOf(st.cls), block = (g.offhand ? baseOf(data.items, g.offhand)?.offKind : C.offhand) === 'shield';
     return `<div class="wr-class-pick" role="radiogroup" aria-label="Class">${CLASS_ORDER.map(c => `<button type="button" class="wr-class-btn${c === st.cls ? ' on' : ''}" role="radio" aria-checked="${c === st.cls}" data-cls="${c}">${icon(CLASS_ICON[c])}<span>${CLASS_NAMES[c]}</span></button>`).join('')}</div>
       <div class="wr-class-detail">
         <p class="wr-class-line">${esc(C.line)}</p>
         <div class="wr-class-nums">
           <div><span>${icon('heart')}Health</span><b>${n(s.hp)}</b></div>
-          <div><span>${icon('mana')}Mana</span><b>${n(s.mp)}</b></div>
+          <div><span>${icon('spell')}Spell power</span><b>${n(s.spell)}</b></div>
           <div><span>${icon('attack')}Power</span><b>${n(s.power)}</b></div>
           <div><span>${icon('block')}Defence</span><b>${n(s.def)}</b></div>
         </div>
         <p class="wr-class-gear">${icon('weapon')}<span>${esc(itemName(data.items, g.weapon))} · ${esc(holdLine(data.items, g.weapon))}${g.offhand ? ` + ${esc(itemName(data.items, g.offhand))}` : ''}</span></p>
-        <h4>Spells</h4>
-        <ul class="wr-spell-list">${C.spells.map(id => { const S = data.classes.spells[id]; return `<li>${icon(id)}<div><b>${esc(S.name)}</b><small>${S.level === 1 ? 'From the start' : `Learned at level ${n(S.level)}`} · ${esc(spellCost(S))}</small><p>${esc(spellText(S, s.power, s.spell))}</p></div></li>`; }).join('')}</ul>
+        <h4>Spell</h4>
+        <ul class="wr-spell-list">${spellRow(C, s)}</ul>
+        <h4>Defend: ${block ? 'Block' : 'Dodge'}</h4>
+        <ul class="wr-spell-list">${defendRows(C, s, block)}</ul>
       </div>`;
   }
   function draw() {

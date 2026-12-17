@@ -96,10 +96,9 @@ export function companionFor(data, lead, chIndex, seed = 7) {
     const it = rollItem(data.items, { chapter: data.chapters.chapters[chIndex]?.tier ?? chIndex, cls, rand, slot, upTo: true });
     if (it) gear[slot] = { ...it, rarity: 'common', bonus: [] };
   }
-  const C = data.classes.classes[cls], unlocked = C.spells.filter(s => data.classes.spells[s].level <= lead.level);
   return {
     id: 'companion', name: randomName(rand, [lead.name]), cls, look: randomLook(data.classes, cls, rand), level: lead.level,
-    xp: data.classes.levels[lead.level - 1] || 0, gold: 0, gear, bag: [], spells: unlocked.length >= 2 ? unlocked.slice(-2) : C.spells.slice(0, 2),
+    xp: data.classes.levels[lead.level - 1] || 0, gold: 0, gear, bag: [],
     story: { reached: 5, done: [], ending: null }, playTime: 0, best: {}, bot: true,
   };
 }

@@ -5,7 +5,7 @@
 // act; the row beside them counts the endings found. Every place is a node in one list (`layout()`); its button sits on
 // its drawing in a box exactly the drawing's size (fit(), #98 — tests/ui/layout-browser.mjs). The details panel names
 // the act and road, the suggested level, best time and the ending a final chapter gave; the Peddler's cart stands by
-// the hero's place. Start a chapter (its opening scene plays the first time), or open the bag, spells or Peddler.
+// the hero's place. Start a chapter (its opening scene plays the first time), or open the bag or the Peddler.
 // For the lead: a new road is a new entry in data/acts.json routes + its node positions in ROADS below.
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES, timeText, placeLine, chapterPlace, endingOf } from './text.js';
@@ -231,7 +231,6 @@ export function mapScreen(app, opts = {}) {
     </div>
     <footer class="wr-map-foot">
       <button type="button" class="wr-btn" data-act="bag">${icon('bag')}<span>Bag</span></button>
-      <button type="button" class="wr-btn" data-act="spells">${icon('book')}<span>Spells</span></button>
       <button type="button" class="wr-btn" data-act="peddler">${icon('shop')}<span>Peddler</span></button>
     </footer>
   </section>`;
@@ -333,7 +332,6 @@ export function mapScreen(app, opts = {}) {
       case 'story': { const c = byId(st.sel); app.go('story', { scene: c.intro, chapter: c.id, heroId: lead.id, then: () => app.go('map', { heroId: lead.id, act: st.act }) }); break; }
       case 'peddler': openPeddler(app, lead, { onChange: draw }); break;
       case 'bag': (await import('./inventory.js')).openInventory(app, lead, { onChange: draw }); break;
-      case 'spells': (await import('./spells.js')).openSpells(app, lead); break;
     }
   });
   draw();

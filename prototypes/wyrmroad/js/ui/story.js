@@ -168,7 +168,7 @@ export function storyScreen(app, opts = {}) {
     if (b.dataset.act === 'skip') { if (scene.choice) { i = scene.lines.length - 1; shown = 1e9; return choose(); } done = true; return then(); }
     next();
   });
-  // keys + controller: A / Space / Enter next, Esc / B skip (the pad's menu nav is busy on this screen only while talking)
+  // keys + controller: A / Y / Space / Enter next, Esc / Start skip (the pad's menu nav is busy on this screen only while talking)
   const offKey = app.input.onKey(code => {
     if (document.querySelector('.wr-sheet, .modal') || choosing) return;
     if (code === 'Space' || code === 'Enter' || code === 'KeyJ') next();
@@ -178,7 +178,7 @@ export function storyScreen(app, opts = {}) {
   app.loop = dt => {
     const full = textEl.dataset.full || '';
     if (shown < full.length) { shown = Math.min(full.length, Math.floor((performance.now() - t0) / 1000 * CPS)); textEl.textContent = full.slice(0, shown); }
-    if (!document.querySelector('.wr-sheet, .modal') && !choosing) for (const p of pads) { const r = p.read(); if (r.attack) next(); else if (r.jump) root.querySelector('[data-act="skip"]').click(); if (done) break; }
+    if (!document.querySelector('.wr-sheet, .modal') && !choosing) for (const p of pads) { const r = p.read(); if (r.attack || r.spell) next(); else if (r.pause) root.querySelector('[data-act="skip"]').click(); if (done) break; }
     if (done) return;            // a pad press just ended the scene: the next screen owns the view now (#123/#124)
     if (stage) { stage.reveal(shown); stage.update(dt); }
     else app.view.update(app.sceneG(chapterId), 1, dt);

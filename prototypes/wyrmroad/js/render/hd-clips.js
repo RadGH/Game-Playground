@@ -20,7 +20,7 @@ export const BY_KIND = {
   none: {},
 };
 /** Moves never taken from Tabard's extras by name (the library has the better one, or the game's own pose). */
-const KEEP = new Set(['idle', 'walk', 'ready', 'jump', 'talk', 'punch', 'hit', 'dead', 'getup', 'rise', 'fly', 'roar', 'block']);
+const KEEP = new Set(['idle', 'walk', 'ready', 'jump', 'roll', 'talk', 'punch', 'hit', 'dead', 'getup', 'rise', 'fly', 'roar', 'block']);   // roll: the library's Roll (hd-models.json clips)
 
 export function kindsOf(mainId, offId, items = {}, dual = false) {
   const main = mainId ? weaponKind(mainId, items[mainId]?.name) : 'none';

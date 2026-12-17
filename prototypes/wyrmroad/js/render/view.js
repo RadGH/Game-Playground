@@ -242,7 +242,7 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
       fx.handle(events, lastG, actors);
       for (const ev of events) {
         if (ev.type === 'hit' && (ev.heavy || ev.crit)) cam.shake = Math.max(cam.shake, ev.heavy ? 0.16 : 0.08);
-        else if (ev.type === 'breaker') cam.shake = Math.max(cam.shake, 0.22);
+        else if (ev.type === 'perfect' && ev.dodge) cam.shake = Math.max(cam.shake, 0.1);
         else if (ev.type === 'land' && ev.hard) cam.shake = Math.max(cam.shake, 0.06);
         else if (ev.type === 'kill' && ev.boss) cam.shake = Math.max(cam.shake, 0.35);
         else if (ev.type === 'zoneHit' && ev.r >= 3) cam.shake = Math.max(cam.shake, 0.14);

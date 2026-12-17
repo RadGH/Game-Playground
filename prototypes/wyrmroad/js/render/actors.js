@@ -159,6 +159,7 @@ async function buildChibi(look, { low, anims = CHIBI_ANIMS, outline = true } = {
 }
 function fallbackClip(name, anims) {
   if (name === 'getup') return 'ready';
+  if (name === 'roll') return anims.includes('jump') ? 'jump' : 'idle';   // the dodge roll (Tabard bodies have their own Roll)
   if (/cast|channel|pray/.test(name) && anims.includes('cast')) return 'cast';
   return anims.includes('attack') ? 'attack' : 'idle';
 }
@@ -542,9 +543,8 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
   let frameNo = 0, crowd = false;   // the view never writes to G
   function loopFor(a, e, G, speed) {
     switch (e.state) {
-      case 'dash': return ['run', 1.5];
+      case 'roll': return ['run', 1.5];   // after the roll's own clip (a 'move' event) ends
       case 'block': return [e.cls === 'warden' || a.def?.shield ? 'block' : 'guard', 1];
-      case 'grab': return ['ready', 1];
       case 'enter': return ['walk', Math.max(0.7, Math.min(1.8, speed / 2.2))];
       case 'held': return ['hit', 0.6];
       case 'rise': return [a.body?.kind === 'creature' ? 'idle' : 'jump', 0.5];
@@ -591,10 +591,10 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
 
     const body = a.body;
     if (a.shotT > 0) a.shotT -= dt;
-    const lying = st === 'down' || st === 'out' || st === 'dead' || st === 'air' || st === 'thrown';
+    const lying = st === 'down' || st === 'out' || st === 'dead' || st === 'air';
     if (lying) {
       a.shotT = 0;
-      if (body && body.anim !== 'dead') body.play('dead', { dur: st === 'air' || st === 'thrown' ? 0.45 : 0.6, fade: 0.06 });
+      if (body && body.anim !== 'dead') body.play('dead', { dur: st === 'air' ? 0.45 : 0.6, fade: 0.06 });
     } else if (st === 'hurt' || st === 'held') {
       a.shotT = 0;
       if (body && (body.anim !== 'hit' || a.hitAgain)) body.play('hit', { dur: 0.45, fade: 0.05 });
@@ -606,10 +606,9 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     }
     a.hitAgain = false;
 
-    // tumbles: thrown spins, held dangles, frozen stops
-    let spin = 0, lean = 0;
-    if (st === 'thrown') { a.spin += dt * 14; spin = a.spin; }
-    else { a.spin = 0; }
+    // tumbles: held dangles, frozen stops
+    const spin = 0; let lean = 0;
+    a.spin = 0;
     if (st === 'held') lean = -0.35;
     if (st === 'hurt') lean = Math.max(0, 0.25 - a.stateT) * -1.2;
     a.lean += (lean - a.lean) * Math.min(1, dt * 14);

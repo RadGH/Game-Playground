@@ -68,7 +68,7 @@ Oathwild's dungeon runtime (`prototypes/oathwild/js/world/dungeon/`) already con
 | `tools/finish-art.py` | Each sheet seamless (slow light flattened, edges blended), packed into `art/props-atlas.webp` (4 × 4 cells of 512 px, 32 px wrapped gutters) + `art/props-atlas.json`; `art/cave-mouth.png` for Oathwild's open world |
 | `tools/blender/dk_props.py`, `tools/build-props.sh` | The pieces from code shapes (bevelled boxes, round-edged cylinders, lumpy stones), each part a closed shell sunk into what it sits on, UVs made per part (grain along the long side), a cell per part (TEXCOORD_1), painted shading baked into vertex colour (rays against the piece). Out: `models/props.glb` + `props.json`, `models/cave-mouth.glb`. Takes the machine-wide heavy-job lock. |
 | `tests/qa-props.mjs` | Tabard's mesh rules per piece: 0 flat / stacked / sliver / degenerate / broken / flipped / repeated faces. (Tabard's relayout step is for projection-painted gear; these are painted by sheets, their UVs are clean at build.) |
-| `js/art.js` | Loads the atlas + pieces; the shell material (House Kit tile shader, looks pointing into this atlas, baked light per vertex) and the piece material (instanced, baked light per instance); `PIECE_OF` maps the plan's kinds to pieces |
+| `js/art.js` | Loads the atlas + pieces (and, since 2026-12-17, `loadPieceFile(url)`: another tool's pieces built the same way on THIS atlas — Wyrmroad's wyrm plates and bells, `prototypes/wyrmroad/tools/blender/wr_pieces.py`, which imports `dk_props.py`'s parts: its build runs only as a script); the shell material (House Kit tile shader, looks pointing into this atlas, baked light per vertex) and the piece material (instanced, baked light per instance); `PIECE_OF` maps the plan's kinds to pieces |
 | `js/scene3d.js` | The one builder: a plan → per-level meshes (shell, roof when inside a game, instanced pieces, Biome Kit pieces, trees), the movers (portcullis, bar, slab, lever arm), the baked light |
 | `js/monsters3d.js` | A monster id → Oathwild's model the way the game finds it (Model Library, fal body + recolour, critter); a named recolour variant (`model-library/data/recolours.json`, e.g. `frost-goblin`) works as an id too, and `make(id, { recolour })` takes a spec or a variant name |
 
@@ -152,6 +152,8 @@ Files: `js/freewalk.js` (walker, camera, use), `js/walkinput.js` (keys, mouse, t
 - A brief room may carry its own boss `events` (the Glowroot troll's hollow is a plain cavern with an entry seal, adds, phase two and collapse).
 
 ## History
+
+- **2026-12-17 (Wyrmroad R6b)** — `loadPieceFile(url)` in `js/art.js` (more painted pieces on the kit's atlas from another tool) and `dk_props.py` importable (its build behind `if __name__ == '__main__'`): Wyrmroad builds its dorsal plates and bells with the kit's parts, cells and baked shading. The kit's own pieces are unchanged (`qa-props` 65/65).
 
 - **2026-12-16 (tools overhaul F3, phone frame check — an emulation: phone-sized view, Chrome CPU 4× slower, desktop GPU)** — on Low (phones) no MSAA, a 4-light pool (was 8), and monsters more than 40 m from where you look stand still: their bones are neither posed nor re-sent to the GPU (three re-uploads every skinned mesh's bone texture each render; 53 monsters were most of the frame). Median frame 35.9 → 19.4 ms, 90th percentile 77 → 34 ms.
 

@@ -254,6 +254,35 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
   (`rarity_*.svg`, `chest_*.svg`, `rays.svg`, `ribbon.svg` …) — curl them after publishing.
 - **Tests:** `tests/sim/sides.test.mjs`, `tests/net/acts.test.mjs` (side picks in a room); pictures `tests/r8-shots.mjs`.
 
+### R6b — the street pieces R6 left (2026-12-17)
+
+- **House Kit pieces** (`housekit/js/camp-pieces.js`, documented there): Saltmere's lighthouse on its skerry and merchant ships
+  at anchor (`lighthouse`, `ship-moored` on the water line, y −0.7), Rookhaven's stilt houses (`stilt-house`, `deck` = the code's
+  deck height so the rope bridges still meet the decks), the Siege's camp (`trebuchet`, `tent` in three looks, `cookfire`,
+  `mantlet`, `stake-barrier`, `shot-pile`), Millbrook Bars the Gate's barricades (the kit's `cart` / `crate` / `barrel` /
+  `sacks`; the garden fence is cut where one stands). Castle builder (`housekit/js/castle.js`): the Siege's town wall +
+  gatehouse (`C.kit.walls`, hugging a line of points 43–64 m back) and the Kingsway's castle on its hill (`C.kit.castles`,
+  `C.kit.groundAt` = the hill drawn under it).
+- **Painted Blender pieces** (`tools/blender/wr_pieces.py`, `tools/build-pieces.sh` — heavy lock, `-t 4`; the Dungeon Kit's
+  parts, atlas cells and baked shading, imported from `dungeonkit/tools/blender/dk_props.py`) → `models/street-pieces.glb` +
+  `.json`: `wr-plate-a/b/c` (Ossmara's dorsal plates: tapering fins of layered rock, moss and roots — no wings), their `-lo`
+  (a phone's near plates, 360–500 triangles) and `-far` (the horizon's silhouettes, 100) copies, `wr-bell` /
+  `wr-bell-cracked` (the iron cell, tinted bronze per bell). Loaded with the kits before a theme runs (`kitstreet.js
+  loadStreetPieces` → `C.pieces`; `dungeonkit/js/art.js loadPieceFile`); still pieces go in `C.kit.pieces` (one instanced draw
+  per kind, frozen), moving plates through `themes.js wyrmPlates`. Inside the Lantern's chains are the Dungeon Kit's `chains`
+  (drifting, and hanging in columns). Mesh check: `node tests/qa-pieces.mjs` (Tabard's mesh rules, 0 faults).
+- **Weather light** (`js/render/street-weather.js`, `street-kits.js` `weather` / `weatherK`): the Biome Kit's `sceneTargets`
+  numbers dim, grey and tint the theme's sun, sky fill, fog, shadows and sky picture (lessons 109); fog never starts nearer
+  than 13 m (the fight stays clear). `view.js` applies `env.shadow` and `env.skyK`. Test: `tests/render/street-weather.test.mjs`.
+- **Front rule** (`kitstreet.js frontRoom`): in front of the road (z > 2.9) a piece stays under the line from the desktop
+  camera to a fighter's feet (0.25 m + 0.38 m a metre); verge plants over it are left out, the theme's own rocks, reeds and
+  ferns are shrunk; `tests/render-geometry.mjs` checks every front piece. Rock spires: the Spine / Crownhollow / Undermaw /
+  High Pass cones are Biome Kit `rock_spire`; the High Pass's spine lies under snow (`wyrmSpine` `snow`). Lake and marsh
+  reeds are Biome Kit `reeds` / `cattails`.
+- **R6b public copy adds:** `prototypes/wyrmroad/models/street-pieces.glb` + `street-pieces.json` (a NEW folder in the game),
+  `housekit/js/camp-pieces.js`, `prototypes/wyrmroad/js/render/street-weather.js` — curl them after publishing. Room server:
+  nothing new (render only).
+
 ## Save (UI helper — `js/save.js`)
 
 localStorage key `wyrmroad.save.v1` + its **keep copy** `wyrmroad.save.keep` (R3.8: every write goes to both; code from before

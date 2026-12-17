@@ -1,0 +1,93 @@
+{
+ "_doc": "Wyrmroad street pieces (tools/blender/wr_pieces.py) on the Dungeon Kit atlas: one node per piece in street-pieces.glb; size [w, h, d] metres; js/render/kitstreet.js draws them (dungeonkit/js/art.js loadPieceFile).",
+ "pieces": {
+  "wr-plate-a": {
+   "size": [
+    3.25,
+    4.15,
+    1.81
+   ],
+   "triangles": 1780
+  },
+  "wr-plate-b": {
+   "size": [
+    3.27,
+    4.37,
+    1.83
+   ],
+   "triangles": 1880
+  },
+  "wr-plate-c": {
+   "size": [
+    3.24,
+    3.44,
+    1.8
+   ],
+   "triangles": 1680
+  },
+  "wr-plate-a-lo": {
+   "size": [
+    2.78,
+    4.1,
+    1.37
+   ],
+   "triangles": 400
+  },
+  "wr-plate-b-lo": {
+   "size": [
+    2.59,
+    4.32,
+    1.51
+   ],
+   "triangles": 500
+  },
+  "wr-plate-c-lo": {
+   "size": [
+    2.63,
+    3.41,
+    1.42
+   ],
+   "triangles": 360
+  },
+  "wr-plate-a-far": {
+   "size": [
+    2.78,
+    4.1,
+    1.24
+   ],
+   "triangles": 100
+  },
+  "wr-plate-b-far": {
+   "size": [
+    2.59,
+    4.32,
+    1.23
+   ],
+   "triangles": 100
+  },
+  "wr-plate-c-far": {
+   "size": [
+    2.63,
+    3.41,
+    1.23
+   ],
+   "triangles": 100
+  },
+  "wr-bell": {
+   "size": [
+    2.02,
+    1.77,
+    2.02
+   ],
+   "triangles": 1892
+  },
+  "wr-bell-cracked": {
+   "size": [
+    2.02,
+    1.77,
+    2.07
+   ],
+   "triangles": 1940
+  }
+ }
+}

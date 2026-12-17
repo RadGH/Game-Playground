@@ -14,6 +14,7 @@
 //   art.shellMaterial(bakeU)  art.pieceMaterial(bakeU)  (bakeU = { value: 1 } shared uniform)
 //   instancePieces(art, items, material, bakeAt) → THREE.Group      items: [{ id, at: [x, y, z], facing, scale }]
 //   PIECE_OF[kind]                                      the plan's asset / loot / light kind → a piece id
+//   loadPieceFile(url) → Map id → geometry              another tool's pieces on this atlas (R6b, Wyrmroad's plates + bells)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { atlasMaterial } from '../../housekit/js/build.js';
@@ -58,25 +59,41 @@ export function loadDungeonArt({ base = BASE } = {}) {
     const rectOf = ([cx, cy]) => [(cx * A.cell + A.gutter) / S, (cy * A.cell + A.gutter) / S, inner / S, inner / S];
     const looks = {};
     for (const [name, [cell, metres]] of Object.entries(LOOK_CELL)) looks[name] = { rect: rectOf(A.cells[cell].cell), metres, mode: 'wrap' };
-    const pieces = new Map();
-    gltf.scene.traverse(o => {
-      if (!o.isMesh) return;
-      const g = o.geometry.clone();
-      g.applyMatrix4(o.matrixWorld);
-      // the cell each corner paints from → the tile shader's rect (u0, v0, du, dv)
-      const c = g.getAttribute('uv1'), n = g.getAttribute('position').count, tile = new Float32Array(n * 4);
-      // (the glTF exporter stores v as 1 - v: the cell row Blender wrote is 1 - what is read here)
-      for (let i = 0; i < n; i++) tile.set(rectOf([Math.round(c.getX(i)), Math.round(1 - c.getY(i))]), i * 4);
-      g.setAttribute('tile', new THREE.BufferAttribute(tile, 4));
-      g.deleteAttribute('uv1');
-      g.computeBoundingSphere();
-      pieces.set(o.name, g);
-    });
+    const pieces = piecesOf(gltf, rectOf);
     const shellMaterial = bakeU => withBake(atlasMaterial(tex, S, A), bakeU, 'bake', 'dungeonkit-shell-v1');
     const pieceMaterial = bakeU => withBake(atlasMaterial(tex, S, A), bakeU, 'iBake', 'dungeonkit-piece-v1');
-    return { tex, A, looks, pieces, sizes: meta.pieces, shellMaterial, pieceMaterial };
+    return { tex, A, looks, pieces, sizes: meta.pieces, shellMaterial, pieceMaterial, rectOf };
   })();
   return cache;
+}
+
+/** A loaded .glb's pieces (one node each) → Map id → geometry with its `tile` rects (the cell each corner paints from). */
+function piecesOf(gltf, rectOf) {
+  const pieces = new Map();
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);
+    // the cell each corner paints from → the tile shader's rect (u0, v0, du, dv)
+    const c = g.getAttribute('uv1'), n = g.getAttribute('position').count, tile = new Float32Array(n * 4);
+    // (the glTF exporter stores v as 1 - v: the cell row Blender wrote is 1 - what is read here)
+    for (let i = 0; i < n; i++) tile.set(rectOf([Math.round(c.getX(i)), Math.round(1 - c.getY(i))]), i * 4);
+    g.setAttribute('tile', new THREE.BufferAttribute(tile, 4));
+    g.deleteAttribute('uv1');
+    g.computeBoundingSphere();
+    pieces.set(o.name, g);
+  });
+  return pieces;
+}
+
+/** More painted pieces on THIS atlas, from another tool built the same way (its parts name atlas cells in TEXCOORD_1,
+ *  shading in COLOR_0 — e.g. Wyrmroad's wyrm plates and bells, prototypes/wyrmroad/tools/blender/wr_pieces.py):
+ *  url of the .glb → Map id → geometry, drawn with `art.pieceMaterial` like the kit's own. Cached per url. */
+const files = new Map();
+export function loadPieceFile(url) {
+  if (!files.has(url)) files.set(url, Promise.all([loadDungeonArt(), new GLTFLoader().loadAsync(url)]).then(([art, gltf]) => piecesOf(gltf, art.rectOf)));
+  return files.get(url);
 }
 
 /** The atlas material + the baked fire light as an emissive term: per vertex (`bake`) or per instance (`iBake`). */

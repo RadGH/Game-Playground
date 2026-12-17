@@ -93,15 +93,11 @@ function farFlyer(C, { color = '#2a2228', size = 6, y = 30, z = -120, r = 50, sp
   const cx = (C.x0 + C.x1) / 2;
   C.updates.push((dt, t, camX) => { const a = t * speed; g.position.set(camX + Math.cos(a) * r, y + Math.sin(t * 0.4) * 3, z + Math.sin(a) * r * 0.25); g.rotation.y = -a + Math.PI / 2; const f = Math.sin(t * 2.2) * 0.5; wl.rotation.x = f; wr.rotation.x = -f; void cx; });
 }
-/** A bell (lathe): flared lip, waist, crown. */
-let bellG = null;
-function bellGeo() {
-  if (bellG) return bellG;
-  const pts = [[0, 0], [1, 0.02], [0.98, 0.1], [0.82, 0.22], [0.66, 0.42], [0.6, 0.7], [0.58, 0.88], [0.42, 1], [0, 1.04]].map(([r, y]) => new THREE.Vector2(r, y));
-  bellG = new THREE.LatheGeometry(pts, 14); bellG.computeVertexNormals();
-  return bellG;
-}
-const bell = (b, x, y, z, r, c, o = {}) => b.add(bellGeo(), { x, y, z, sx: r, sy: r * 1.25, sz: r, rz: o.rz || 0 }, c).last;
+/** A bell (R6b.2): the painted bronze bell (Blender, tools/blender/wr_pieces.py — hollow, banded, its crown and clapper;
+ *  'cracked' split up one side), lip radius r, the lip's middle at (x, y, z); `c` a darker or lighter casting
+ *  ('#8a6a30' darker, '#c89a4a' bright). Drawn with the street's other painted pieces (kitstreet.js). */
+const BRONZE = { '#8a6a30': '#c8945a', '#c89a4a': '#ffe2a8' };   // a darker / a bright casting; else plain bronze
+const bell = (C, x, y, z, r, c, o = {}) => C.kit.pieces.push({ id: o.cracked ? 'wr-bell-cracked' : 'wr-bell', at: [x, y, z], scale: r, rz: o.rz || 0, ry: o.ry ?? C.rand() * 6.28, tint: BRONZE[c] || '#ffc47a' });
 /** A tower: a stone shaft, an open belfry on four posts with a bell, a pyramid roof — recorded as a building. */
 function bellTower(C, x, z, { w = 2.4, h = 9, stone = '#8a8e96', roofC = '#3e4656', y0 = 0, bellC = '#b08a3a', split = false } = {}) {
   const { near } = C;
@@ -110,13 +106,13 @@ function bellTower(C, x, z, { w = 2.4, h = 9, stone = '#8a8e96', roofC = '#3e465
   if (split) {
     // the tower split down its middle when the wyrm rose: two halves leaning apart, the bell hanging cracked between
     K.box(near, x - w * 0.3, h, z, w * 0.42, 2.6, w, stone, { rz: 0.16 }); K.box(near, x + w * 0.3, h, z, w * 0.42, 2.2, w, stone, { rz: -0.22 });
-    bell(near, x + 0.1, h - 0.4, z, w * 0.32, bellC, { rz: 0.25 });
+    bell(C, x + 0.1, h - 0.4, z, w * 0.32, bellC, { rz: 0.25, cracked: true });
     return null;
   }
   const cap = K.box(near, x, h, z, w + 0.2, 0.25, w + 0.2, mixHex(stone, '#000000', 0.15));
   for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.box(near, x + ox * (w / 2 - 0.12), h + 0.25, z + oz * (w / 2 - 0.12), 0.24, 2, 0.24, stone);
   const top = K.box(near, x, h + 2.25, z, w + 0.3, 0.25, w + 0.3, mixHex(stone, '#000000', 0.15));
-  bell(near, x, h + 0.7, z, w * 0.3, bellC);
+  bell(C, x, h + 0.55, z, w * 0.3, bellC);
   const rf = K.cone(near, x, h + 2.5, z, (w + 0.7) * 0.72, w * 1.3, roofC, 4, { ry: Math.PI / 4 });
   K.building(C, 'bell tower', shaft.clone().union(cap).union(top), rf);
   return shaft;
@@ -225,7 +221,8 @@ function lake(C) {
   const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 24), new THREE.MeshBasicMaterial({ color: '#f4f6ff', fog: false })); disc.position.set(C.L * 0.5, 34, -161); C.group.add(disc); C.disposables.push(disc.geometry, disc.material);
   K.box(glow, C.L * 0.5, -0.58, -60, 3, 0.01, 80, '#3a4a78');
   // reeds and lily pads at the boardwalk's edges, mist on the water
-  K.scatter(C, C.x0, C.x1, 1.4, xx => { const z = (rand() < 0.5 ? -1 : 1) * (RH + 0.9 + rand() * 1.5); for (let k = 0; k < 4; k++) K.cone(near, xx + (rand() - 0.5) * 0.5, -0.6, z, 0.05, 0.9 + rand() * 0.7, '#3a5040', 3, { rz: (rand() - 0.5) * 0.4 }); });
+  // reeds at the lake's edge (R6b.4: Biome Kit reeds, not code cones; in front of the road they stay under the fighters' line)
+  K.scatter(C, C.x0, C.x1, 1.4, xx => { const z = (rand() < 0.5 ? -1 : 1) * (RH + 0.9 + rand() * 1.5); C.kit.props.push({ kind: 'reeds', x: xx, y: -0.5, z, size: 0.8 + rand() * 0.5, tone: '#5a7060' }); });
   K.scatter(C, C.x0, C.x1, 2.2, xx => K.cyl(near, xx, -0.59, RH + 1.2 + rand() * 2, 0.35, 0.02, '#3a6a4a', 8));
   mistBands(C, '#c8d8f0', [[-6, -0.3, 0.16, 2], [-16, 0, 0.2, 3]]);
   K.scatter(C, C.x0 - 80, C.x1 + 80, 26, xx => K.hill(C, C.far, xx, -110 - rand() * 40, 40 + rand() * 20, 7 + rand() * 6, '#1a2234'));
@@ -255,10 +252,12 @@ function kingsway(C) {
   K.scatter(C, C.x0, C.x1, 3.2, x => K.ball(near, x, 0.3, 4.4 + rand(), 0.42, rand() < 0.5 ? '#8a6a2a' : '#7a5a24', 1.3, 0.6, 0.8));
   for (let k = 0; k < 16; k++) { const fx = C.x0 + k * ((C.x1 - C.x0) / 16), fw = (C.x1 - C.x0) / 16 - 1.2; for (let r = 0; r < 5; r++) K.box(far, fx, -0.04, -16 - r * 1.6, fw, 0.14, 1, r % 2 ? '#c8a84a' : '#b8983e'); }
   K.scatter(C, C.x0, C.x1, 16, x => K.roundTree(C, far, x, -26 - rand() * 20, 1.4, '#3a2618', leaves[Math.floor(rand() * 3)]));
-  // Halvenhold on its hill
-  const cx = C.L * 0.6; K.hill(C, far, cx, -140, 60, 12, '#7a7040');
-  for (const [ox, h] of [[-12, 14], [-5, 20], [3, 24], [10, 16], [17, 12]]) { K.cyl(far, cx + ox, 2, -140, 1.6, h, '#c8c0b0', 8); K.cone(far, cx + ox, 2 + h, -140, 2.1, 5, '#3a4a8a', 8); }
-  K.box(far, cx + 2, 2, -141, 30, 9, 2, '#b8b0a0');
+  // Halvenhold's castle on its hill (R6b: the House Kit castle builder — keep, bailey curtain with round towers and its
+  // gatehouse, the hall and chapel in the yard — standing on the hill's own height, groundAt = the hill drawn below)
+  const cx = C.L * 0.6, hz = -140; K.hill(C, far, cx, hz, 60, 12, '#7a7040');
+  const hy = Math.min(12, (3.8 + (15 - hz) * 0.004) / 0.7);      // = K.hill's height for this hill
+  C.kit.groundAt = (x, z) => { const u = 1 - ((x - cx) / 60) ** 2 - ((z - hz) / 24) ** 2; return u > 0 ? Math.max(0, -hy * 0.3 + hy * Math.sqrt(u)) : 0; };
+  C.kit.castles.push({ style: 'castle', stone: 'limestone', keep: { at: [cx + 2, hz + 2], shape: 'square', roof: 'pyramid', toward: [cx, 0] } });
   K.scatter(C, C.x0 - 60, C.x1 + 60, 26, x => K.hill(C, far, x, -90 - rand() * 50, 30 + rand() * 25, 8 + rand() * 6, rand() < 0.5 ? '#8a7a48' : '#7a6a3a'));
   C.ridge = { z: -150, elev: 2.6, color: '#6a6878', plate: '#7a7888', fade: 0.45, moving: 0 };
   env(C, [[0, '#4a6aa8'], [0.5, '#a8b8d0'], [0.8, '#f0c890'], [1, '#ffd8a0']], { fog: ['#e8c8a0', 40, 260], hemi: ['#d8dcf0', '#8a6a40', 1.1], sun: ['#ffd090', 2.6], sunDir: [-0.5, 0.6, 0.6], lamp: ['#ffb060', 0], exposure: 1.05 });
@@ -274,17 +273,17 @@ function marsh(C) {
   for (const zz of [RH + 0.2, -RH - 0.2]) K.box(near, (C.x0 + C.x1) / 2, -0.3, zz, C.x1 - C.x0, 0.32, 0.36, '#3a3022');
   for (let x = C.x0; x < C.x1; x += 2.2) { K.cyl(near, x, -1.6, RH + 0.25, 0.15, 1.5, '#2e2618', 6); K.cyl(near, x, -1.6, -RH - 0.25, 0.15, 1.5, '#2e2618', 6); }
   waterSheet(C, -0.45, null, { biome: 'swamp_wetland' });
-  // stilt houses on decks, rope bridges between the decks
+  // stilt houses on decks (R6b: the House Kit stilt house — piles down to the marsh bed, a thatched hut, a ladder to the
+  // water, a lit window), rope bridges between the decks
   const decks = [];
   let x = C.x0 + 4;
   while (x < C.x1 + 10) {
     const w = 3.6 + rand() * 1.8, d = 3.2, z = -7 - rand() * 3, dy = 1.4 + rand() * 0.6, dw = w + 1.6, dd = d + 1.4;
-    for (const ox of [-dw / 2 + 0.2, dw / 2 - 0.2]) for (const oz of [-dd / 2 + 0.2, dd / 2 - 0.2]) K.cyl(near, x + ox, -1.6, z + oz, 0.13, dy + 1.6, '#3a2e20', 6);
-    K.box(near, x, dy - 0.18, z, dw, 0.18, dd, '#5a4630'); K.surface(C, x - dw / 2, x + dw / 2, z - dd / 2, z + dd / 2, dy, 'deck');
-    const wall = K.box(near, x, dy - K.SINK, z, w, 2.2 + K.SINK, d, rand() < 0.5 ? '#6a5a40' : '#5e5038', { jitter: 0.06, rand });
-    K.building(C, 'stilt house', wall, K.roof(near, x, dy + 2.2, z, w + 0.5, 1.6, d + 0.7, rand() < 0.5 ? '#8a7a4a' : '#7a6a40'));   // thatch
-    K.box(near, x - w * 0.15, dy, z + d / 2 + 0.03, 0.8, 1.6, 0.06, '#2a2016');
-    if (rand() < 0.7) { K.box(glow, x + w * 0.25, dy + 1.1, z + d / 2 + 0.04, 0.6, 0.5, 0.04, '#ffa860'); C.halos.push([x + w * 0.25, dy + 1.3, z + d / 2 + 0.3, '#ff9a50', 1.4]); }
+    C.kit.hkProps.push({ kind: 'stilt-house', at: [x, z], facing: Math.PI, deck: dy, bed: 1.6, w, d });
+    K.surface(C, x - dw / 2, x + dw / 2, z - dd / 2, z + dd / 2, dy, 'deck');
+    // the piece's window (its glass lights at night) and lamp, turned to face the road: halos where they are drawn
+    if (rand() < 0.7) C.halos.push([x - w * 0.25, dy + 1.3, z + d / 2 - 0.2, '#ff9a50', 1.4]);
+    C.halos.push([x + w / 2 + 0.4, dy + 1.85, z + d / 2 - 0.15, '#ffb060', 1.1]);
     decks.push({ x, z, dy, dw }); x += w + 4 + rand() * 4;
   }
   for (let k = 1; k < decks.length; k++) {
@@ -296,7 +295,8 @@ function marsh(C) {
     }
   }
   // reeds and cattails, the Rooks' red lanterns
-  K.scatter(C, C.x0, C.x1, 1.1, xx => { const z = (rand() < 0.35 ? 1 : -1) * (RH + 0.8 + rand() * 2.2); for (let k = 0; k < 5; k++) K.cone(near, xx + (rand() - 0.5) * 0.6, -0.45, z, 0.05, 1 + rand() * 0.9, rand() < 0.5 ? '#5a6a3a' : '#7a7a44', 3, { rz: (rand() - 0.5) * 0.35 }); if (rand() < 0.4) K.cyl(near, xx, 0.6, z, 0.06, 0.25, '#4a2e1a', 5); });
+  // (R6b.4: Biome Kit reeds and cattails, as in Fenmere; in front of the road they stay under the fighters' line)
+  K.scatter(C, C.x0, C.x1, 1.1, xx => { const z = (rand() < 0.35 ? 1 : -1) * (RH + 0.8 + rand() * 2.2); C.kit.props.push({ kind: rand() < 0.55 ? 'reeds' : 'cattails', x: xx, y: -0.4, z, size: 0.8 + rand() * 0.6 }); });
   K.scatter(C, C.x0 + 5, C.x1, 10, xx => { K.cyl(near, xx, 0, -3.5, 0.06, 2.4, '#2a2218', 5); K.box(near, xx, 1.9, -3.5, 0.3, 0.42, 0.3, '#1e1814'); K.box(glow, xx, 1.97, -3.5, 0.22, 0.3, 0.32, '#ff6a2a'); C.halos.push([xx, 2.1, -3.2, '#ff6a2a', 1.6]); });
   particles(C, { n: 70, color: '#c8ff8a', size: 0.14, area: { x0: C.x0, x1: C.x1, y0: 0.2, y1: 3, z0: -10, z1: 4 }, rise: 0.15, life: 7, additive: true, opacity: 0.8, sway: 1 });
   mistBands(C, '#8aa080', [[-5, 0.1, 0.25, 3], [-14, 0.4, 0.3, 4]]);
@@ -381,8 +381,8 @@ function sky(C) {
   // her back curves away on both sides: rows of moss-grown stone plates stepping down into the dust
   for (const side of [1, -1]) for (let row = 0; row < 6; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.3, z: side * (RH + 0.35 + row * 0.75), sx: 0.62, sy: 0.18, sz: 0.55, rx: side * (0.35 + row * 0.18) }, ['#6e6a5c', '#5e6450', '#56584a', '#4a4c40', '#403f36', '#36352e'][row], { jitter: 0.08, rand });
   // the ridge of stone shards behind the road, swaying as she surges
-  const n = Math.ceil((C.x1 - C.x0) / 4.5), plates = new THREE.InstancedMesh(prim('cone', 4), scenery({ color: '#7a7466', gradientMap: mat('batch').gradientMap }), n);
-  plates.castShadow = !C.low; C.group.add(plates); C.disposables.push(plates.material);
+  // (R6b.2: the painted plates — rock, moss and roots; Blender pieces on the Dungeon Kit atlas)
+  const n = Math.ceil((C.x1 - C.x0) / 4.5), plates = K.wyrmPlates(C, n);
   const base = Array.from({ length: n }, (_, i) => ({ x: C.x0 + i * 4.5, h: 3.5 + (i % 3 === 0 ? 2.2 : rand()) }));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   // the mountainside she tears through: a rock face streaming past behind her (and stones breaking off it)
@@ -393,8 +393,8 @@ function sky(C) {
   const NR = C.low ? 14 : 26, roof = new THREE.InstancedMesh(prim('dodeca'), roofM, NR); C.group.add(roof);
   const rb = Array.from({ length: NR }, () => ({ x: rand() * 140 - 70, y: 17 + rand() * 6, z: -12 + rand() * 18, s: 6 + rand() * 6, r: rand() * 6 }));
   C.updates.push((dt, t, camX, quake) => {
-    for (let i = 0; i < n; i++) { const b = base[i], br = Math.sin(t * 0.9 - b.x * 0.05) * 0.3; E.set(0.12, 0, -0.3 + br * 0.15); Q.setFromEuler(E); P.set(b.x, b.h / 2 - 0.4 + br, -4.6); S.set(1.4, b.h, 0.6); M.compose(P, Q, S); plates.setMatrixAt(i, M); }
-    plates.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < n; i++) { const b = base[i], br = Math.sin(t * 0.9 - b.x * 0.05) * 0.3; E.set(0.12, 0, -0.3 + br * 0.15); Q.setFromEuler(E); P.set(b.x, b.h / 2 - 0.4 + br, -4.6); S.set(1.4, b.h, 0.6); M.compose(P, Q, S); plates.set(i, M); }
+    plates.done();
     for (const [list, mesh, speed] of [[wb, wall, 9], [rb, roof, 9]]) {
       list.forEach((b, i) => { b.x -= speed * dt; if (b.x < -70) b.x = 70; E.set(b.r, b.r * 0.7, 0); Q.setFromEuler(E); P.set(camX + b.x, b.y, b.z); S.set(b.s, b.s * 0.8, b.s * 0.7); M.compose(P, Q, S); mesh.setMatrixAt(i, M); });
       mesh.instanceMatrix.needsUpdate = true;
@@ -422,7 +422,7 @@ function maw(C) {
   K.streetBase(C, { road: 'roots', curb: null, backGround: '#2a1618', frontGround: '#2e181a', ground: 'rock' });
   K.scatter(C, C.x0 - 10, C.x1 + 10, 2.6, x => {
     const z = -7.5 - rand() * 4;
-    if (rand() < 0.45) K.cone(near, x, -0.5, z, 0.9 + rand() * 0.8, 6 + rand() * 6, '#e8dcc0', 6, { rz: (rand() - 0.5) * 0.4, rx: 0.2 });       // teeth
+    if (rand() < 0.45) C.kit.props.push({ kind: 'rock_spire', x, y: -0.5, z, size: 6 + rand() * 6, rot: rand() * 6.28, tone: '#e8dcc0' });       // old teeth (R6b.4: Biome Kit rock needles in bone, not plain cones)
     else near.add(prim('horn'), { x, y: -0.8, z, sx: 1.6 + rand(), sy: 8 + rand() * 6, sz: 1.6 + rand(), ry: Math.PI / 2 + (rand() - 0.5) }, rand() < 0.5 ? '#4a2a2a' : '#3a2024', { jitter: 0.08, rand });
   });
   K.scatter(C, C.x0 - 30, C.x1 + 30, 4, x => near.add(prim('horn'), { x, y: -2, z: -15 - rand() * 6, sx: 3, sy: 16 + rand() * 8, sz: 3, ry: Math.PI / 2 + (rand() - 0.5) }, '#2a161a'));
@@ -496,7 +496,7 @@ function foundry(C) {
       const r = 1.6 + rand() * 0.8, fh = r * 2.6 + 1.5;
       for (const s of [-1, 1]) { K.box(near, x + s * (r + 0.8), 0, -6.5, 0.4, fh, 0.4, '#4a3424', { rz: s * 0.08 }); }
       K.box(near, x, fh - 0.2, -6.5, r * 2 + 2.2, 0.45, 0.5, '#4a3424');
-      bell(near, x, fh - 0.4 - r * 1.3, -6.5, r, rand() < 0.5 ? '#b0803a' : '#8a6a30');
+      bell(C, x, fh - 0.4 - r * 1.75, -6.5, r, rand() < 0.5 ? '#b0803a' : '#8a6a30');
       x += r * 2 + 8;
     }
     i++;
@@ -530,9 +530,8 @@ function belltower(C) {
   const bx = C.L - 6;                 // just past the last fight's screen: it frames the closing scene, never the fight with her
   for (const s of [-1, 1]) K.box(near, bx + s * 4.2, 0, -5.8, 0.8, 9, 0.8, '#4a3a2a');
   K.box(near, bx, 9, -5.8, 9.2, 0.8, 1, '#4a3a2a');
-  bell(near, bx, 3.8, -5.8, 2.8, '#c89a4a');
+  bell(C, bx, 3.8, -5.8, 2.8, '#c89a4a', { ry: 0.4 });
   C.marks = { bell: [bx, 5.4, -5.8] };
-  K.box(near, bx, 3.5, -5.8, 0.25, 0.9, 0.25, '#3a2e20');
   // the land far below
   K.scatter(C, C.x0 - 120, C.x1 + 120, 14, x => K.hill(C, far, x, -100 - rand() * 80, 30 + rand() * 20, 6, rand() < 0.5 ? '#3a4a3a' : '#2e3e34'));
   // rain and lightning (a flash in the sky — no light is ever added or changed)
@@ -560,22 +559,31 @@ function belltower(C) {
 function siege(C) {
   const { near, far, rand } = C;
   K.streetBase(C, { road: 'dirt', curb: '#6a5a44', backGround: '#5a6a3a', frontGround: '#5e6e3c', ground: 'grass' });
-  // the city wall, set back so its battlements and towers show against the sky
-  K.box(near, (C.x0 + C.x1) / 2, -K.SINK, -26, C.x1 - C.x0 + 80, 8 + K.SINK, 3, '#948c7c', { jitter: 0.03, rand });
-  for (let y = 1; y < 8; y += 1) K.box(near, (C.x0 + C.x1) / 2, y, -24.48, C.x1 - C.x0 + 80, 0.05, 0.05, '#7a7262');
-  for (let x = C.x0 - 40; x < C.x1 + 40; x += 1.8) K.box(near, x, 8, -24.8, 1, 1, 0.8, '#8a8272');
-  const green = [];
-  K.scatter(C, C.x0, C.x1, 22, x => { const t = K.cyl(near, x, -K.SINK, -25, 2.6, 11 + K.SINK, '#a09888', 12); K.building(C, 'wall tower', t, K.cone(near, x, 11, -25, 3.1, 4.5, '#3a4a8a', 12)); if (rand() < 0.5) green.push([x + 1, 7, -22.4, 1.6]); });
-  const gx = C.L * 0.5; near.add(prim('arch'), { x: gx, y: 0, z: -24.4, sx: 6, sy: 7, sz: 2 }, '#6a6254');
-  // the Order's camp: trebuchets, tents, stakes; green fire in the grass and on the wall
-  K.scatter(C, C.x0 + 6, C.x1, 26, x => {
-    const z = -7.5;
-    for (const s of [-1, 1]) K.box(near, x + s * 1.2, 0, z, 0.3, 3.4, 2.2, '#5a4028', { rz: s * 0.15 });
-    K.box(near, x, 3.2, z, 0.3, 0.3, 2.4, '#4a3420'); K.box(near, x - 1.2, 3.3, z, 6, 0.22, 0.22, '#5a4028', { rz: 0.5 }); K.box(near, x - 3.3, 1.6, z, 0.7, 0.7, 0.7, '#3a3028');
+  // R6b: Halvenhold's town wall from the House Kit castle builder (housekit/js/castle.js: stepped curtain, round towers,
+  // battlements, a gatehouse where the old road runs in) — it hugs a line of points behind the camp, so its front runs
+  // about 26–31 m behind the road; the far side of the ring is lost in the haze
+  const green = [], gx = C.L * 0.5, wallPts = [];
+  for (let x = C.x0 - 50; x <= C.x1 + 50; x += 6) wallPts.push([x, -43], [x, -64]);
+  C.kit.walls.push({ style: 'town', keep: false, enclose: { points: wallPts }, roads: [{ pts: [[gx, -6], [gx, -70]], width: 4.4, draw: false }] });
+  K.scatter(C, C.x0, C.x1, 22, x => { if (rand() < 0.5) green.push([x + 1, 8.5, -27, 1.6]); });
+  // the Order's camp (R6b: House Kit camp and siege pieces): trebuchets aimed at the wall, tents of three kinds with cook
+  // fires between, mantlets and stake barriers on the line in front of the engines
+  K.scatter(C, C.x0 + 6, C.x1, 30, x => C.kit.hkProps.push({ kind: 'trebuchet', at: [x, -15 - rand() * 2], facing: rand() < 0.5 ? 0.62 : Math.PI - 0.62, look: rand() < 0.3 ? 'loosed' : 'cocked' }));
+  let ti = 0, lastTent = -1e9;
+  const cook = [];
+  K.scatter(C, C.x0 + 16, C.x1, 14, x => {
+    if (x - lastTent < 9) return;                      // two tents (with their guy ropes) never overlap
+    const look = ['bell', 'ridge', 'pavilion', 'ridge'][ti++ % 4];
+    C.kit.hkProps.push({ kind: 'tent', at: [x, look === 'pavilion' ? -9.4 : -8.4], facing: look === 'ridge' ? Math.PI / 2 : Math.PI, look, ...(look === 'pavilion' ? { colour: '#e8e0c8', stripe: '#3a6a3a', banner: '#2e5a3a' } : {}) });
+    lastTent = x;
+    if (ti % 2) cook.push([x + 4.6, 0.25, -5.4, 0.55]);
   });
-  K.scatter(C, C.x0 + 18, C.x1, 26, x => { const z = -4.8; K.cone(near, x, 0, z, 1.3, 2, rand() < 0.5 ? '#c8d0a8' : '#d8d0b8', 4, { ry: Math.PI / 4 }); });
+  for (const [x, , z] of cook) { C.kit.hkProps.push({ kind: 'cookfire', at: [x, z] }); C.halos.push([x, 0.6, z + 0.3, '#ffa040', 1.6]); }
+  K.scatter(C, C.x0 + 10, C.x1, 17, x => C.kit.hkProps.push(rand() < 0.5 ? { kind: 'mantlet', at: [x, -11.8], facing: 0 } : { kind: 'shot-pile', at: [x, -12.2], facing: rand() * 6 }));
+  K.scatter(C, C.x0 + 4, C.x1, 15, x => { const len = 4 + rand() * 2; if (!cook.some(c => Math.abs(c[0] - x) < len / 2 + 1.3)) C.kit.hkProps.push({ kind: 'stake-barrier', at: [x, -4.7], facing: 0, len }); });
+  fires(C, cook);
   K.scatter(C, C.x0, C.x1, 1.4, x => K.box(near, x, 0, RH + 1.2, 0.12, 0.55, 0.12, '#5a4028', { rx: 0.4 }));
-  K.scatter(C, C.x0, C.x1, 8, x => green.push([x, 0, -10 - rand() * 3, 0.9 + rand() * 0.8]));
+  K.scatter(C, C.x0, C.x1, 8, x => green.push([x, 0, -20 - rand() * 3, 0.9 + rand() * 0.8]));
   K.scatter(C, C.x0, C.x1, 14, x => green.push([x, 0, RH + 2 + rand() * 2, 0.6]));
   fires(C, green, ['#3aff6a', '#e0ffc0']);
   particles(C, { n: 120, color: '#3a5a3a', size: 4, sources: green.filter((_, i) => i % 2 === 0).map(([x, y, z, s]) => [x, y + s * 1.5, z]), rise: 2.4, life: 6, opacity: 0.35, sway: 1.4 });
@@ -591,11 +599,21 @@ function siege(C) {
 function village_night(C) {
   K.village(C);
   const { near, rand } = C, fl = [];
+  // the barricades (R6b: House Kit pieces — a cart broadside, or crates, a barrel and sacks — with sharpened stakes in
+  // front); the garden fence is taken down where a barricade stands (it was pulled into the barricade)
+  const gaps = [];
   K.scatter(C, C.x0 + 14, C.x1 - 20, 15, x => {
-    const z = -3.6 - rand() * 0.5;
-    if (rand() < 0.5) { K.box(near, x, 0.35, z, 2.2, 0.7, 1, '#6a4a2a', { ry: (rand() - 0.5) * 0.3 }); for (const s of [-1, 1]) K.cyl(near, x + s * 0.8, 0.35, z + 0.55, 0.35, 0.08, '#3a2818', 10, { rx: Math.PI / 2 }); }
-    else for (let k = 0; k < 3; k++) K.box(near, x + (k - 1) * 0.75, k === 1 ? 0.7 : 0, z, 0.7, 0.7, 0.7, '#8a6038', { ry: rand() * 0.4 });
-    for (let k = 0; k < 4; k++) K.box(near, x - 1.2 + k * 0.8, 0, z + 0.9, 0.1, 1.2, 0.1, '#5a3e24', { rx: 0.5 });
+    const z = -4.05 - rand() * 0.15;
+    if (rand() < 0.5) C.kit.hkProps.push({ kind: 'cart', at: [x, z], facing: Math.PI + (rand() - 0.5) * 0.16 });
+    else ['crate', 'barrel', 'crate', 'sacks'].forEach((kind, k) => C.kit.hkProps.push({ kind, at: [x - 1.2 + k * 0.8, z + 0.1], facing: rand() * 0.6 }));
+    for (let k = 0; k < 4; k++) K.box(near, x - 1.2 + k * 0.8, 0, -3.25, 0.1, 1.0, 0.1, '#5a3e24', { rx: 0.5 });
+    gaps.push([x - 2.2, x + 2.2]);
+  });
+  C.kit.fences = C.kit.fences.flatMap(fc => {
+    if (fc.a[1] !== fc.b[1]) return [fc];
+    let runs = [[Math.min(fc.a[0], fc.b[0]), Math.max(fc.a[0], fc.b[0])]];
+    for (const [g0, g1] of gaps) runs = runs.flatMap(([r0, r1]) => (g1 <= r0 || g0 >= r1 ? [[r0, r1]] : [[r0, g0], [g1, r1]].filter(([u, v]) => v - u > 0.8)));
+    return runs.map(([u, v]) => ({ ...fc, a: [u, fc.a[1]], b: [v, fc.b[1]] }));
   });
   K.scatter(C, C.x0 + 8, C.x1, 9, x => { K.cyl(near, x, 0, -3.4, 0.06, 2.2, '#2a2018', 5); fl.push([x, 2.2, -3.4, 0.45]); });
   fires(C, fl);
@@ -617,19 +635,26 @@ function lanternvoid(C) {
   for (let x = C.x0 - 60; x < C.x1 + 60; x += 14) tongues.push([x + rand() * 6, -0.5, -45 - rand() * 40, 6 + rand() * 6]);
   fires(C, tongues, ['#1aff5a', '#c8ffd0'], false);
   for (const [x, , z, s] of tongues) if (rand() < 0.5) pulseGlow(C, x, s * 0.5, z, '#3aff6a', s * 2.2, { rate: 0.3 + rand() * 0.3 });
-  // drifting chains and glass shards
+  // drifting chains (R6b.2: the Dungeon Kit's painted iron chains, one instanced draw) and glass shards
   const drift = new THREE.Group(); C.group.add(drift);
-  const chainM = scenery({ color: '#2a3a30', gradientMap: mat('batch').gradientMap }), shardM = new THREE.MeshBasicMaterial({ color: '#7aff9a', transparent: true, opacity: 0.75, fog: true });
-  C.disposables.push(chainM, shardM);
-  const items = [];
+  const shardM = new THREE.MeshBasicMaterial({ color: '#7aff9a', transparent: true, opacity: 0.75, fog: true });
+  C.disposables.push(shardM);
+  const items = [], links = [];
   for (let k = 0; k < (C.low ? 18 : 40); k++) {
-    const g = new THREE.Group(), chain = rand() < 0.4;
-    if (chain) for (let j = 0; j < 5; j++) { const l = new THREE.Mesh(prim('torus', 0.25, 8), chainM); l.scale.setScalar(0.35); l.position.y = j * 0.55; l.rotation.y = j % 2 ? Math.PI / 2 : 0; g.add(l); }
-    else { const s = new THREE.Mesh(prim('box'), shardM); s.scale.set(0.08, 0.5 + rand(), 0.3 + rand() * 0.4); g.add(s); }
-    g.userData = { x: C.x0 + rand() * (C.x1 - C.x0), y: 2 + rand() * 9, z: -5 - rand() * 20, r: rand() * 6, s: 0.3 + rand() * 0.5 };
-    drift.add(g); items.push(g);
+    const u = { x: C.x0 + rand() * (C.x1 - C.x0), y: 2 + rand() * 9, z: -5 - rand() * 20, r: rand() * 6, s: 0.3 + rand() * 0.5 };
+    if (rand() < 0.4) { links.push(u); continue; }
+    const g = new THREE.Group(), sh = new THREE.Mesh(prim('box'), shardM); sh.scale.set(0.08, 0.5 + rand(), 0.3 + rand() * 0.4); g.add(sh);
+    g.userData = u; drift.add(g); items.push(g);
   }
-  C.updates.push((dt, t) => { for (const g of items) { const u = g.userData; g.position.set(u.x + Math.sin(t * 0.2 + u.r) * 2, u.y + Math.sin(t * u.s + u.r) * 0.8, u.z); g.rotation.set(t * 0.1 * u.s, t * 0.2 + u.r, Math.sin(t * 0.3 + u.r) * 0.4); } });
+  const chains = C.pieces && links.length ? K.pieceMesh(C.pieces, 'chains', links.length) : null;
+  if (chains) { chains.frustumCulled = false; drift.add(chains); C.disposables.push(chains.geometry); }
+  const cM = new THREE.Matrix4(), cQ = new THREE.Quaternion(), cE = new THREE.Euler(), cP = new THREE.Vector3(), cS = new THREE.Vector3(1.3, 1.3, 1.3);
+  C.updates.push((dt, t) => {
+    for (const g of items) { const u = g.userData; g.position.set(u.x + Math.sin(t * 0.2 + u.r) * 2, u.y + Math.sin(t * u.s + u.r) * 0.8, u.z); g.rotation.set(t * 0.1 * u.s, t * 0.2 + u.r, Math.sin(t * 0.3 + u.r) * 0.4); }
+    if (chains) { links.forEach((u, i) => { cE.set(Math.sin(t * 0.25 + u.r) * 0.35, t * 0.2 * u.s + u.r, Math.sin(t * 0.3 + u.r) * 0.4); cM.compose(cP.set(u.x + Math.sin(t * 0.2 + u.r) * 2, u.y + Math.sin(t * u.s + u.r) * 0.8, u.z), cQ.setFromEuler(cE), cS); chains.setMatrixAt(i, cM); }); chains.instanceMatrix.needsUpdate = true; }
+  });
+  // great chains hanging out of the dark far behind (the Lantern's own, still): Dungeon Kit chains stacked in columns
+  K.scatter(C, C.x0 - 10, C.x1 + 10, 11, x => { const z = -14 - rand() * 16, n = 3 + Math.floor(rand() * 3), sc = 2.2 + rand() * 0.6, ry = rand() * 6.28; for (let j = 0; j < n; j++) C.kit.pieces.push({ id: 'chains', at: [x, 16 - j * 1.85 * sc * 0.92, z], scale: sc, ry }); });
   // the wick: a great black cord at the end with the flame on it
   const wx = C.L - 16;
   K.cyl(near, wx, -0.1, -16, 0.9, 10, '#141414', 10); fires(C, [[wx, 10, -16, 4]], ['#3aff6a', '#f0fff0']); pulseGlow(C, wx, 12, -15.5, '#5aff7a', 16, { rate: 0.8, depth: 0.25 });
@@ -748,8 +773,8 @@ function highpass(C) {
   // (no near pines: the Biome Kit treeline band stands far back, so the peaks and the wyrm's spine show over it)
   // the drop in front: the snow falls away to a sea of cloud, peaks through it
   K.scatter(C, C.x0, C.x1, 4.5, xx => C.kit.props.push({ kind: rand() < 0.5 ? 'pebble' : 'scree_patch', x: xx, z: RH + 1.2 + rand() * 3, size: 0.4 }));   // low stones on the verge
-  K.scatter(C, C.x0 - 100, C.x1 + 100, 22, xx => K.cone(far, xx, -12, -90 - rand() * 70, 12 + rand() * 8, 28 + rand() * 16, rand() < 0.5 ? '#e8ecf2' : '#c8d0dc', 5));
-  K.scatter(C, C.x0 - 100, C.x1 + 100, 18, xx => K.cone(far, xx, -18, 40 + rand() * 40, 14 + rand() * 8, 22 + rand() * 10, '#dfe4ec', 5));
+  // (R6b.4: the snowy needles through the cloud are Biome Kit rock spires in snow-pale stone, not plain cones)
+  K.scatter(C, C.x0 - 100, C.x1 + 100, 22, xx => C.kit.props.push({ kind: 'rock_spire', x: xx, y: -12, z: -90 - rand() * 70, size: 30 + rand() * 16, rot: rand() * 6.28, tone: rand() < 0.5 ? '#eef1f6' : '#d4dae4' }));
   // falling snow and the wind
   const sn = C.low ? 90 : 180, pos = new Float32Array(sn * 3), seeds = Array.from({ length: sn }, () => ({ x: (rand() - 0.5) * 40, y: rand() * 12, z: -10 + rand() * 16, s: 0.8 + rand() * 0.9, j: rand() * 6 }));
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -757,7 +782,7 @@ function highpass(C) {
   const pts = new THREE.Points(geo, m); pts.frustumCulled = false; C.group.add(pts); C.disposables.push(geo, m);
   C.updates.push((dt, t, camX) => { for (let i = 0; i < sn; i++) { const q = seeds[i]; q.y -= q.s * dt; q.x -= 2.2 * dt; if (q.y < 0) { q.y = 12; q.x = (rand() - 0.5) * 40; } pos[i * 3] = camX + q.x + Math.sin(t + q.j) * 0.3; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z; } geo.attributes.position.needsUpdate = true; });
   windStreaks(C, 18, '#ffffff', 0.22, 16);
-  C.ridge = { z: -95, elev: 5.5, color: '#5a6064', plate: '#7a8288', fade: 0.3, moving: 0.2, plateK: 1 };
+  C.ridge = { z: -95, elev: 5.5, color: '#5a6064', plate: '#7a8288', fade: 0.3, moving: 0.2, plateK: 1, snow: true };   // R6b.4: her back under snow
   env(C, [[0, '#3a4a6a'], [0.45, '#7a8aa6'], [0.8, '#c8ccd8'], [1, '#e4ded6']], { fog: ['#b4bccb', 40, 240], hemi: ['#d4dcf0', '#5a5a64', 1.0], sun: ['#ffe8d0', 1.8], sunDir: [-0.45, 0.7, 0.55], lamp: ['#ffb060', 0], exposure: 0.94 });
 }
 

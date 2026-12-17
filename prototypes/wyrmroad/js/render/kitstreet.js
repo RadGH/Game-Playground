@@ -173,7 +173,9 @@ export async function buildKitStreet(C, themeId) {
   }
   if (trees.length) { const f = await tk.makeForest(trees, { quality: q, wind, shadows: !C.low, vary: 0.35, looks: C.low ? 1 : 2 }); frozen.add(f.group); parts.push(f); stats.trees = trees.length; }
   if (props.length) {
-    const p = bk.buildProps(props, { quality: q, wind }); frozen.add(p.group); parts.push(p); stats.props = props.length;
+    // Low (R10.3): one shape per prop kind (the kit draws one instanced mesh per kind × shape — Thornwood's verge was 16
+    // draws for grass, pebbles and brambles, now 7); each piece keeps its own size, turn and colour
+    const p = bk.buildProps(C.low ? props.map(it => ({ ...it, look: 0 })) : props, { quality: q, wind }); frozen.add(p.group); parts.push(p); stats.props = props.length;
     if (S.glowCave) try { stats.glowing = await glowStreet(p.group, parts, updates); } catch (e) { console.warn('[wyrmroad] glow paint', e?.message || e); }
   }
 
@@ -212,18 +214,24 @@ export async function buildKitStreet(C, themeId) {
     }
   }
 
-  // 4 · wildlife (Fauna Kit): one group per ~70 m of street, behind the road (birds above it)
+  // 4 · wildlife (Fauna Kit): one group per ~70 m of street, behind the road (birds above it). R10.3: only the groups
+  // near the camera are drawn — the kit never culls them, so every group along the street sent its five instance buffers
+  // to the graphics card each frame (Thornwood: 7 groups, ~35 uploads a frame on a phone)
+  const nearOnly = [];
   for (const [i, f] of (S.fauna || []).entries()) {
     for (let x = C.x0 + 20 + i * 11; x < C.x1; x += 70) {
       const area = { x, z: f.z ?? -12, r: f.r ?? 10 };
       try {
         const g = f.bird ? fk.makeFlock({ kind: f.bird, count: f.count || 6, area, quality: q, seed: 7 + i * 13 + Math.round(x), wind, ...(f.y ? { minY: f.y } : {}) })
           : fk.makeCritter(f.critter, { count: f.count || 6, area, quality: q, seed: 9 + i * 13 + Math.round(x), groundAt: () => 0 });
-        live.add(g.group); parts.push(g); stats.flocks++;
+        live.add(g.group); parts.push(g); stats.flocks++; nearOnly.push([g.group, area]);
       } catch (e) { console.warn('[wyrmroad] fauna', f.bird || f.critter, e?.message); }
     }
   }
-  if (stats.flocks) updates.push((dt, t, camera) => fk.update(dt, camera));
+  if (stats.flocks) updates.push((dt, t, camera) => {
+    fk.update(dt, camera);
+    if (camera) for (const [g, a] of nearOnly) g.visible = Math.abs(a.x - camera.position.x) < 34 + a.r;
+  });
 
   // the static part is frozen: matrices once, then skipped by the scene's per-frame pass (R6.5)
   frozen.updateMatrixWorld(true);

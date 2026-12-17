@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { hp as fmtHp } from '../../../../shared/format.js';
-import { glowTex, glyphAtlas, clamp01, mergeGroup, spriteBatch } from './kit.js';
+import { glowTex, glyphAtlas, clamp01, mergeGroup, spriteBatch, meshBatch } from './kit.js';
 import { createActsFx } from './fx-acts.js';
 
 const SHOT_LOOKS = {
@@ -58,12 +58,17 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   const glyphB = spriteBatch({ map: atlas.tex, additive: false, depthTest: false, renderOrder: 30, capacity: low ? 120 : 260, name: 'glyphs' });
   root.add(sparkB.mesh, glyphB.mesh);
   pool('spark', () => sparkB.make(), low ? 90 : 200);
-  pool('ring', flat(ringG), 24);
-  pool('disc', flat(discG, false), 16);
+  // R10.3: the flat pieces a fight is full of (warning rings + discs, swing arcs; fx-acts' strips and streaks) are proxies
+  // drawn by one instanced mesh per shape (kit.js meshBatch) — a busy fight had 12–20 of them as separate draws. Rings
+  // over discs as before (renderOrder); room for more than each pool (take() makes extras).
+  const batches = [];
+  const batched = (geo, additive = true, capacity = 64, order = 0) => { const b = meshBatch({ geometry: geo, additive, capacity, name: 'fx pieces', renderOrder: order, side: THREE.DoubleSide }); root.add(b.mesh); batches.push(b); return () => b.make(); };
+  pool('ring', batched(ringG, true, 64, 1), 24);
+  pool('disc', batched(discG, false, 64, 0), 16);
   pool('col', flat(colG), 10);
   pool('dome', flat(domeG, true, THREE.DoubleSide), 3);
   pool('shell', flat(shellG), 6);
-  pool('arc', flat(arcG), 14);
+  pool('arc', batched(arcG, true, 48, 2), 14);
   pool('beam', flat(beamG), 3);
   pool('plank', () => { const m = new THREE.Mesh(plankG, new THREE.MeshToonMaterial({ color: 0x9a6a3a })); m.castShadow = false; return m; }, 30);
   pool('rock', () => new THREE.Mesh(rockG, new THREE.MeshToonMaterial({ color: 0x7a6a5a })), 30);
@@ -113,7 +118,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   }
 
   // Acts II/III: strips, looks, hazards, rises, giants, the sky fire (fx-acts.js); its pools are made here, at load
-  const actsKit = () => ({ root, pool, take, give, spawn, sparks, flash, ring, column, debris, text, after, low, flat, glow });
+  const actsKit = () => ({ root, pool, take, give, spawn, sparks, flash, ring, column, debris, text, after, low, flat, glow, batched });
   let acts = null;
 
   // ---------------------------------------------------------------- text (glyph sprites)
@@ -570,7 +575,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     get labelCount() { return labels.length; },
     update(dt) {
       updateLabels(dt); acts.update(dt);
-      sparkB.flush(); glyphB.flush();
+      sparkB.flush(); glyphB.flush(); for (const b of batches) b.flush();
       for (let i = live.length - 1; i >= 0; i--) {
         const L = live[i]; L.t += dt;
         const k = L.t < 0 ? 0 : Math.min(1, L.t / L.life);
@@ -599,9 +604,9 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
       beams.clear(); acts.clear();
     },
     /** Show every pooled object for one compile pass (shader warm-up), then hide them again. */
-    warm(on) { for (const p of Object.values(pools)) for (const o of p.all) if (p.free.includes(o)) { o.visible = on; if (on) o.position.set(0, -30, 0); } sparkB.warm(on); glyphB.warm(on); },
+    warm(on) { for (const p of Object.values(pools)) for (const o of p.all) if (p.free.includes(o)) { o.visible = on; if (on) o.position.set(0, -30, 0); } sparkB.warm(on); glyphB.warm(on); for (const b of batches) b.warm(on); acts.warm?.(on); },
     setVisible(on) { visible = on; root.visible = on; },
-    dispose() { this.clear(); scene.remove(root); sparkB.dispose(); glyphB.dispose(); },
+    dispose() { this.clear(); scene.remove(root); sparkB.dispose(); glyphB.dispose(); for (const b of batches) b.dispose(); },
     get liveCount() { return live.length; },
   };
   return api;

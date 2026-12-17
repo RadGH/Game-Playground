@@ -132,6 +132,76 @@ function mergeParts(c, bodyId) {
 }
 
 /**
+ * R10.3 (phone frame): on Low a fal body's fingers are folded into its hands. The body is built with `fingers: false`
+ * (fal.js: no finger tracks in its clips, the fingers held in one pose — a fist round a weapon, else a loose curl), so 40
+ * of its 65 bones never move: each finger point is put where that pose holds it, its weight goes to the hand, and the
+ * finger bones leave the skeleton and the scene. Every frame then walks, poses and sends 25 bones instead of 65 (16 foes:
+ * ~640 bones fewer) and the drawn body is the same at a phone's size. One folded geometry per body and grip, shared.
+ */
+const foldedGeo = new Map();
+const _fm = new THREE.Matrix4(), _fi = new THREE.Matrix4(), _fv = new THREE.Vector3(), _fn = new THREE.Vector3(), _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
+function foldFingers(c, mesh, bodyId) {
+  const fingers = new Set(c.fingerBones || []);
+  if (!fingers.size || !mesh?.skeleton) return false;
+  // only when the merged body is the one skinned mesh on these bones (a worn skinned piece would still need the fingers)
+  let others = false;
+  c.group.traverse(o => { if (o.isSkinnedMesh && o !== mesh && o.skeleton?.bones.some(b => fingers.has(b))) others = true; });
+  if (others) return false;
+  c.update(0);                                   // the fingers take their held pose
+  c.group.updateMatrixWorld(true);
+  const sk = mesh.skeleton, bones = sk.bones;
+  const handOf = b => { let p = b.parent; while (p && !/^hand_[lr]$/.test(p.name)) p = p.parent; return p; };
+  const held = c.held || { l: false, r: false };
+  const key = `${bodyId}|${held.l ? 1 : 0}${held.r ? 1 : 0}`;
+  let f = foldedGeo.get(key);
+  if (!f) {
+    const n = bones.length, kept = [], newIdx = new Int32Array(n).fill(-1), to = new Int32Array(n);
+    for (let i = 0; i < n; i++) if (!fingers.has(bones[i])) { newIdx[i] = kept.length; kept.push(i); }
+    // per finger bone: the transform that carries a point from the finger's pose to the same place moved by its hand
+    // (S = bone world × bone inverse; X = S_hand⁻¹ × S_finger, in the mesh's own space through its bind matrix)
+    const X = new Array(n).fill(null);
+    for (let i = 0; i < n; i++) {
+      if (!fingers.has(bones[i])) { to[i] = i; continue; }
+      const h = handOf(bones[i]), hi = bones.indexOf(h);
+      if (hi < 0) return false;
+      to[i] = hi;
+      const sh = new THREE.Matrix4().multiplyMatrices(h.matrixWorld, sk.boneInverses[hi]);
+      const sf = new THREE.Matrix4().multiplyMatrices(bones[i].matrixWorld, sk.boneInverses[i]);
+      X[i] = new THREE.Matrix4().copy(mesh.bindMatrixInverse).multiply(sh.invert()).multiply(sf).multiply(mesh.bindMatrix);
+    }
+    const geo = mesh.geometry.clone();
+    const pos = geo.attributes.position, nor = geo.attributes.normal, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+    const e = new Float32Array(16);
+    for (let v = 0; v < pos.count; v++) {
+      let fw = 0, tw = 0;
+      for (let k = 0; k < 4; k++) { const w = sw.getComponent(v, k); tw += w; if (w > 0 && X[si.getComponent(v, k)]) fw += w; }
+      if (fw > 0) {
+        // the point under its pose: the weighted mix of where each finger holds it and where the rest of its bones leave it
+        e.fill(0);
+        for (let k = 0; k < 4; k++) {
+          const w = sw.getComponent(v, k); if (!(w > 0)) continue;
+          const m = X[si.getComponent(v, k)]; const el = m ? m.elements : null;
+          for (let q = 0; q < 16; q++) e[q] += w * (el ? el[q] : (q % 5 === 0 ? 1 : 0));
+        }
+        _fm.fromArray(e).multiplyScalar(1 / Math.max(1e-6, tw));
+        _fv.fromBufferAttribute(pos, v).applyMatrix4(_fm); pos.setXYZ(v, _fv.x, _fv.y, _fv.z);
+        if (nor) { _fn.fromBufferAttribute(nor, v).transformDirection(_fm); nor.setXYZ(v, _fn.x, _fn.y, _fn.z); }
+      }
+      for (let k = 0; k < 4; k++) si.setComponent(v, k, newIdx[to[si.getComponent(v, k)]]);
+    }
+    pos.needsUpdate = true; if (nor) nor.needsUpdate = true; si.needsUpdate = true;
+    geo.computeBoundingSphere();
+    f = { geo, kept };
+    foldedGeo.set(key, f);
+  }
+  const skel = new THREE.Skeleton(f.kept.map(i => bones[i]), f.kept.map(i => sk.boneInverses[i].clone()));
+  mesh.geometry = f.geo;
+  mesh.bind(skel, mesh.bindMatrix);
+  for (const b of fingers) if (!fingers.has(b.parent)) b.removeFromParent();   // (the finger chains leave the scene)
+  return true;
+}
+
+/**
  * Make every material fade-able without a shader rebuild (alphaHash, as the old bodies), remember its base look, and
  * (R6.7) make its emissive light the painting instead of covering it with one flat colour (js/render/glow.js) — the
  * hit flash, tells, burn and ice tints of actors.js then never turn a body into a flat tan / white cut-out.
@@ -173,13 +243,14 @@ function driver(H, impl, strike) {
     },
     /** a one-shot by its model clip key (the get-up), fitted to `dur` seconds */
     playKey(k, dur = 0, fade = 0.12) { impl.play(k, fade); key = k; cur = k; const len = impl.len(k) || 0.6; rate = dur > 0 ? Math.min(4, Math.max(0.5, len / dur)) : 1; },
-    update(dt) { impl.update(dt * rate); },
+    /** false when the body did not move this frame (a far Tabard person between its clip steps) */
+    update(dt) { return impl.update(dt * rate); },
   };
 }
 
 // ------------------------------------------------------------------------------------------------ fal enemies
-async function buildFal(kit, spec, { hull = null } = {}) {
-  const c = await createFalCharacter(spec.body);
+async function buildFal(kit, spec, { hull = null, low = false } = {}) {
+  const c = await createFalCharacter(spec.body, { fingers: !low });   // (Low: fingers held still, then folded — foldFingers)
   const m0 = measure('fal:' + spec.body, c.group);
   const merged = mergeParts(c, spec.body);
   // the body's own weapon, or the one hd-models.json names (null: empty hands)
@@ -187,6 +258,7 @@ async function buildFal(kit, spec, { hull = null } = {}) {
   if (spec.weapon) jobs.push(c.equip('weapon', spec.weapon).catch(e => console.warn('[wyrmroad] weapon', spec.weapon, e?.message)));
   if (spec.offhand) jobs.push(c.equip('offhand', spec.offhand).catch(e => console.warn('[wyrmroad] offhand', spec.offhand, e?.message)));
   await Promise.all(jobs);
+  if (low && merged) foldFingers(c, merged, spec.body);
   const obj = new THREE.Group(); obj.name = 'hd:' + spec.body; obj.add(c.group);
   c.group.position.y = -m0.minY;                       // feet on the ground
   if (spec.recolour) recolourBody(c.group, spec.recolour);   // a hue shift that keeps the painting (before the materials are listed)
@@ -370,6 +442,9 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace =
     x.warm(clipsFor(Object.keys(kit.H.map.clips || {}), k0)).catch(() => {});
   } catch (e) { console.warn('[wyrmroad] Tabard extra clips:', e?.message || e); x = null; }
   const kinds = () => kindsOf(t.worn.mainhand, t.worn.offhand, kit.H.items, !!spec.dual);
+  // R10.3: the face keeps small pictures for its expressions, painted the first time one shows — a whole face repaint
+  // (~0.4 s on a slowed phone) the first time a hero cheers mid-fight. Painted now, behind the loading cover.
+  try { t.layers?.face?.setEmoteExpression?.('smile'); t.layers?.face?.setEmoteExpression?.(null); } catch { /* an older face layer */ }
   const d = driver(kit.H, {
     has: k => k in TABARD_CLIPS,
     direct: (name, once) => {
@@ -391,11 +466,14 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace =
     update: dt => t.update(dt),
   }, kit.H.map.strike);
   return {
-    obj, kind: 'tabard', h: m0.h, mats, tabard: t, hd: true, baseKey: spec.baseKey,
+    obj, kind: 'tabard', h: m0.h, tabard: t, hd: true, baseKey: spec.baseKey,
+    /** the body's materials (flash, tells, burn, ice, fade); R10.3: with the far model (Low) its one material joins once
+     *  it is built, so a hero drawn far still flashes when hit (a colour change only: no shader is rebuilt) */
+    get mats() { const fm = t.lod?.meshes?.[0]?.material; if (fm && !mats.includes(fm)) mats.push(fm); return mats; },
     /** Restyle face + hair in place (same body and gear). New layer materials are made fade-able like the rest. */
     async setLook(look) { await t.setLook(look); for (const m of prepMats(obj)) if (!mats.includes(m)) mats.push(m); },
     get anim() { return d.anim; }, play: d.play, loop: d.loop,
-    update(dt) { d.update(dt); hip?.step(dt); },
+    update(dt) { const moved = d.update(dt); hip?.step(dt); return moved; },   // (false: far, between clip steps — R10.3)
     /** the hip prop's hanger (R5: a pendulum under the hip point) — shots and tests read its swing */
     get hip() { return hip; },
     /** getting up from the ground (Tabard standUp, fitted to `dur`); false = no clip, the old blend to standing */

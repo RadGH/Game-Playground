@@ -65,19 +65,24 @@ export async function createSpellLook({ THREE, scene, camera, renderer, data, qu
     kit.wait(Math.max(0.25, wind)).then(() => { if (held.get(a.id) === h) { kit.release(h); held.delete(a.id); } });   // (§14.2: ≥ 0.25 s at the hands, an instant spell too)
   }
   /** The impact over the true shape, then the ground that stays. */
+  // R10: every kit call says which way is "along" (the street, or the caster's facing). The kit's default direction is
+  // +z — toward the camera — so a line-shaped look (fire_wall: the green fire of a Lantern priest's flare, embers,
+  // glass fire) on a round zone or a blast stood as a wall of flame running out of the street to the bottom of the
+  // screen (seen in every R6–R10 street shot with a priest in the fight).
+  const ALONG = { x: 1, z: 0 };
   function land(R, at, dir, sh, { scale = 1 } = {}) {
     const imp = R.impact || {}, look = vis(imp.look) || vis(R.cast);
     if (scale !== 1) look.scale = (look.scale || 1) * scale;
     const r = (sh.r || 2) * scale, p = V(at.x, 0.05, at.z), d = { x: dir, z: 0 };
     switch (imp.shape) {
-      case 'disc': kit.impact(V(at.x, 0.5, at.z), look, { radius: r }); kit.spread(look, { shape: 'disc', at: p, dir: d, radius: r, n: Math.max(9, Math.min(16, Math.round(r * 2.4))) }); break;
+      case 'disc': kit.impact(V(at.x, 0.5, at.z), look, { radius: r, dir: d }); kit.spread(look, { shape: 'disc', at: p, dir: d, radius: r, n: Math.max(9, Math.min(16, Math.round(r * 2.4))) }); break;
       // a wide ring (Holy Light's 7 m): the burst at the caster stays hand-sized, the rim carries the true size — a
       // screen-wide flash washed the picture out (lessons rule 75)
-      case 'ring': kit.impact(V(at.x, 0.5, at.z), look, { radius: Math.min(r, 2) }); kit.spread(look, { shape: 'ring', at: p, dir: d, radius: r, n: 12 }); break;
+      case 'ring': kit.impact(V(at.x, 0.5, at.z), look, { radius: Math.min(r, 2), dir: d }); kit.spread(look, { shape: 'ring', at: p, dir: d, radius: r, n: 12 }); break;
       case 'line': { const len = (sh.len || 5) * scale; kit.spread(look, { shape: 'line', at: V(at.x - dir * len, 0.05, at.z), dir: d, length: len, n: Math.max(6, Math.round(len * 1.6)), every: 0.02 }); kit.impact(V(at.x, 0.9, at.z), look, { radius: 1.4 }); break; }
       default: break;
     }
-    if (R.linger) kit.ground(p, vis(R.linger), { radius: Math.max(1.2, r), seconds: Math.max(MIN_LINGER, sh.seconds || R.seconds || MIN_LINGER) });   // (a Sanctuary stays its whole life)
+    if (R.linger) kit.ground(p, vis(R.linger), { dir: d, radius: Math.max(1.2, r), seconds: Math.max(MIN_LINGER, sh.seconds || R.seconds || MIN_LINGER) });   // (a Sanctuary stays its whole life)
   }
 
   /** A hero (or an Echo Stone's second) casts. */
@@ -95,7 +100,7 @@ export async function createSpellLook({ THREE, scene, camera, renderer, data, qu
       if (imp === 'line') land(R, at(), dir, sh, { scale });
       else if (imp === 'spin') spin(R, at(), sh);
       else if (imp === 'cuts') cuts(R, a, h, sh);
-      else if (imp === 'none') { if (R.aura && a) kit.aura(a.group, vis(R.aura), { seconds: sh.seconds || 6 }); else kit.impact(V(at().x, 1.1, at().z), vis(R.impact?.look || R.cast), { radius: 1.2 }); }
+      else if (imp === 'none') { if (R.aura && a) kit.aura(a.group, vis(R.aura), { seconds: sh.seconds || 6 }); else kit.impact(V(at().x, 1.1, at().z), vis(R.impact?.look || R.cast), { radius: 1.2, dir: { x: dir, z: 0 } }); }
       else if (S?.shot || S?.fan) { /* the shot flies (sync); its burst lands it */ }
       else land(R, at(), dir, sh, { scale });
       if (R.aura && a && imp !== 'none') kit.aura(a.group, vis(R.aura), { seconds: sh.seconds || 6 });
@@ -105,7 +110,7 @@ export async function createSpellLook({ THREE, scene, camera, renderer, data, qu
   function spin(R, at, sh) {
     const look = vis(R.impact?.look || R.cast), r = sh.r || 2.8;
     kit.swing(V(at.x, 0.05, at.z), look, { dir: { x: 1, z: 0 }, radius: r, angle: Math.PI * 2, seconds: Math.max(0.2, sh.tick || 0.25) });
-    kit.spread(look, { shape: 'ring', at: V(at.x, 0.05, at.z), radius: r, n: 8 });
+    kit.spread(look, { shape: 'ring', at: V(at.x, 0.05, at.z), dir: ALONG, radius: r, n: 8 });
   }
   /** Hundred Cuts: a slash in front for each cut over its seconds, the finishing burst on the last. */
   function cuts(R, a, h, sh) {
@@ -133,9 +138,9 @@ export async function createSpellLook({ THREE, scene, camera, renderer, data, qu
   function zoneHit(ev, G) {
     if (ev.id == null && ev.look && shotL[ev.look]?.burst) {       // a shot's blast (Fireball)
       const S = shotL[ev.look], p = V(ev.x, 0.05, ev.z);
-      kit.impact(V(ev.x, 0.6, ev.z), vis(S.burst), { radius: ev.r });
-      kit.spread(vis(S.burst), { shape: 'disc', at: p, radius: ev.r, n: Math.max(9, Math.round(ev.r * 3)) });
-      if (S.scorch) kit.ground(p, vis(S.scorch), { radius: ev.r * 0.8, seconds: 2 });
+      kit.impact(V(ev.x, 0.6, ev.z), vis(S.burst), { radius: ev.r, dir: ALONG });
+      kit.spread(vis(S.burst), { shape: 'disc', at: p, dir: ALONG, radius: ev.r, n: Math.max(9, Math.round(ev.r * 3)) });
+      if (S.scorch) kit.ground(p, vis(S.scorch), { dir: ALONG, radius: ev.r * 0.8, seconds: 2 });
       return;
     }
     if (ev.team === 0 && !ev.look) {                                   // a hero's Meteor / Smite landing
@@ -150,8 +155,8 @@ export async function createSpellLook({ THREE, scene, camera, renderer, data, qu
     const look = vis(Z), p = V(ev.x, 0.05, ev.z);
     if (ev.shape === 'col') kit.spread(look, { shape: 'line', at: V(ev.x, 0.05, -2.6), dir: { x: 0, z: 1 }, length: 5.2, n: 7, every: 0.015 });
     else if (ev.shape === 'row') kit.spread(look, { shape: 'line', at: V(ev.x - (ev.len || 6) / 2, 0.05, ev.z), dir: { x: 1, z: 0 }, length: ev.len || 6, n: Math.max(6, Math.round((ev.len || 6) * 1.2)), every: 0.015 });
-    else { kit.impact(V(ev.x, 0.5, ev.z), look, { radius: ev.r }); kit.spread(look, { shape: 'disc', at: p, radius: ev.r, n: Math.max(7, Math.min(14, Math.round(ev.r * 2.6))) }); }
-    if (ev.hazard > 0) kit.ground(p, look, { radius: Math.max(1, ev.r), seconds: ev.hazard, ...(ev.shape === 'row' ? { dir: { x: 1, z: 0 }, length: ev.len } : {}) });
+    else { kit.impact(V(ev.x, 0.5, ev.z), look, { radius: ev.r, dir: ALONG }); kit.spread(look, { shape: 'disc', at: p, dir: ALONG, radius: ev.r, n: Math.max(7, Math.min(14, Math.round(ev.r * 2.6))) }); }
+    if (ev.hazard > 0) kit.ground(p, look, { radius: Math.max(1, ev.r), seconds: ev.hazard, ...(ev.shape === 'row' ? { dir: ALONG, length: ev.len } : { dir: ALONG, length: Math.max(2, ev.r * 2) }) });
   }
 
   return {

@@ -81,6 +81,9 @@ export function playScreen(app, opts = {}) {
   (async () => {
     try { await app.view.setChapter(ch.id); } catch (e) { console.warn(e); }
     for (let i = 0; i < 600 && app.view.loading; i++) await new Promise(r => setTimeout(r, 30));   // a build already under way (the map started it)
+    // R10: the faces of the people at this chapter's choice spots, drawn behind the cover (the Spell button shows the face
+    // when you walk up — never a portrait build mid-fight); the same size the choice card asks for, so it is cached once
+    try { const G0 = session.G; for (const p of G0?.props || []) if (p.type === 'spot' && p.who) await app.portrait({ who: p.who }, 160); } catch { /* a face is a nicety */ }
     ready = true;
   })();
   app.audio.ambience(ch.id);

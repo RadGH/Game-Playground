@@ -39,6 +39,11 @@ never down from the sky. Her brood on the wrath road are ash imps led by the Imp
 of her spine are stonelings. Lines that said she flies, has wings or fights "above the clouds" were rewritten (R2) with
 the same story beats.
 
+**Saved and online (Round 3):** each hero's story lives in its save (save **v4** since R7: `story.reached`, `done`,
+the two road choices, endings, and `flags` + `got` — every choice with a price and what it gave; older saves load and keep
+their place, an added chapter behind one already cleared is passed by). Online (**protocol 8**) each device answers for its
+own hero; the choices that change the chapter or the road are the host's; a "Just watch" seat is never asked.
+
 Progress follows the hero's choices (`js/sim/route.js`). A choice is made when its scene is reached in play; replaying
 that chapter lets the hero choose again (the road after it changes; chapters done on the other road stay done).
 
@@ -227,17 +232,17 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 
 | id | name | body | job |
 |---|---|---|---|
-| hollowborn | Hollowborn | chibi (pale, root-veined) | rises out of the ground; slow grab-and-bite brawler |
-| rootcaster | Root Caller | chibi (hooded, pale) | caster: root snares under your feet (warning circle) |
-| drowned | Drowned Ringer | chibi (sodden, bell) | slow, tough, bell swing knocks down; heavy |
-| knight | Silver Knight | chibi (silver plate, halberd) | shield front + halberd sweep (guard brain) |
-| archer | Royal Archer | chibi (silver + blue) | keeps distance, arrow volleys |
-| hunter | Bounty Hunter | chibi (leather, net) | skirmisher; throws a net (slows) |
-| glassmonk | Kiln Monk | chibi (green-glass robe) | throws glass that shatters into a small burning zone |
-| wingspawn | Wingspawn | creature (bat, dark) | flies in, swoops, floats |
+| hollowborn | Hollowborn | fal hollowborn (pale, root-veined) | rises out of the ground; slow grab-and-bite brawler |
+| rootcaster | Root Caller | fal root caller (hooded, pale) | caster: root snares under your feet (warning circle) |
+| drowned | Drowned Ringer | fal drowned brute (sodden, bell) | slow, tough, bell swing knocks down; heavy |
+| knight | Silver Knight | fal silver knight (plate, halberd) | shield front + halberd sweep (guard brain) |
+| archer | Royal Archer | fal royal archer (silver + blue) | keeps distance, arrow volleys |
+| hunter | Bounty Hunter | fal bounty hunter (leather, net) | skirmisher; throws a net (slows) |
+| glassmonk | Kiln Monk | fal kiln monk (green-glass robe) | throws glass that shatters into a small burning zone |
+| wingspawn | Wingspawn | Fauna Kit bat, 2 m wingspan (R5) | flies in, swoops, floats |
 | drake | Ashback Boar | fal boar, recoloured ash (no dragons: R2) | charges, fire spit; heavy |
 | ash_imp | Ash Imp | fal winged imp, recoloured (R2) | the Imp Queen's brood: fire spit, claw (the stoneling's numbers) |
-| wisp | Lantern Elemental | creature (elemental, green lantern fire; high detail: the fire elemental) | floats, explodes near you after a wind-up |
+| wisp | Lantern Elemental | fal fire elemental, recoloured lantern green (R5) | floats, explodes near you after a wind-up |
 | smuggler | Rook Smuggler (R7) | fal knifer, sea-blue, a long pole | pole jab, jab, sweep |
 | bogfolk | Bog Folk (R7) | Model Library lizardfolk (spear / club / hatchet) | fodder: one jab |
 | boglurker | Bog Lurker (R7) | fal bog lurker | elite: slam, slam, grab |
@@ -248,7 +253,7 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 | bonearcher | Bone Archer (R8) | fal skeleton warrior with a bow | aims, shoots on the volley beat, reloads |
 | frostwolf | Frost Wolf (R8) | fal wolf, ice-white | circles, pounces, bites |
 | frostgoblin | Frost Goblin (R8) | Model Library goblin, ice-blue | fodder: one chop |
-| wraith | Order Wraith | chibi (ghostly green, translucent) | guard brain, passes through crates, fades in |
+| wraith | Order Wraith | fal wraith knight (ghostly green, see-through) | guard brain, passes through crates, fades in |
 
 ## New bosses
 
@@ -261,7 +266,7 @@ Big bodies (render, R2: js/render/giants.js + data/hd-models.json): Ossmara (a s
 at the play area's back edge — she is too big to stand on the road), the Undermaw (ring of bark roots + eye + heart),
 the Undermaw's Hand (giant root hand from the lake), Gloomwing (big winged root-bat), the Imp Queen (giant winged
 imp), the Bronze Warden (bronze golem), Aldric Eternal / the Lantern Wraith (giant green see-through ghosts with a flame
-aura). Everyone else is a fal body (monsters) or a Tabard character (people). The Spine Wyrmling is drawn as a
+aura). Everyone else is a fal body (monsters) or a Tabard character (people). The Spine Stoneling (id `wyrmling`) is drawn as a
 moss-grown stoneling (an earth elemental).
 
 ## Her fire through the road (bond, crown, break-from-ch11)

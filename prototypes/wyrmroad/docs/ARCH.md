@@ -317,7 +317,7 @@ chest piece worn (else the newest worn piece's set) at the best rarity of the fo
 best the rarity holds, mana lines → spell power, each held to what the online check accepts); bag chest pieces →
 their set, other old pieces → gold at the Peddler's price; a slotted spell that was not the class's own → its charm
 (Fine) in the bag; a Vanguard / Arcanist with no off hand gets the starting bracers / focus; the shop stock likewise; a
-later version starts fresh): `{ v: 3, playedAt, heroes: [{ id, name, cls, preset (Tabard look preset), level, xp, gold, gear: { armour, weapon, offhand, trinket },
+later version starts fresh): `{ v: 4, playedAt, heroes: [{ id, name, cls, preset (Tabard look preset), level, xp, gold, gear: { armour, weapon, offhand, trinket },
 bag: [item], story: { reached, done: [ids], ending: act1 choice (old readers), choices: { act1, act2 }, finale,
 endings: [ids], flags: { choiceId: optionId }, got: ['choiceId:optionId'] }, playTime }],
 settings }`. Items are `{ uid, base, rarity, bonus }` (js/sim/items.js).
@@ -325,7 +325,7 @@ settings }`. Items are `{ uid, base, rarity, bonus }` (js/sim/items.js).
 ## Online (net helper)
 
 Room server `server/main.mjs` on 8640 (stable) / 8641 (dev), wss 8642 / 8643 with the playground's self-signed cert;
-live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 7 (R8):** the room message carries `sides` (the host's open side paths, `sidesOpenAt`); the host may `pick` one; a side path's result has no `next`; each device picks its own hero's reward after the result. The room server imports nothing new. **Protocol 6 (R7):** the hero brings `story.flags` (cleaned: known choices only); the host's
+live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 8 (R9, current):** `join { watch }` and `watch { on }` — a watcher takes no seat among the four (up to 4 watchers), is never host, never readied, never asked a choice, moves no hero, gets the street + snapshots; a room left to watchers closes like an empty one (`tests/net/watch.test.mjs`); insights post cookie-free to `/tally` (`server/admin.js createTally`). The room server imports nothing new. **Protocol 7 (R8):** the room message carries `sides` (the host's open side paths, `sidesOpenAt`); the host may `pick` one; a side path's result has no `next`; each device picks its own hero's reward after the result. The room server imports nothing new. **Protocol 6 (R7):** the hero brings `story.flags` (cleaned: known choices only); the host's
 choices shape the chapter (`createBrawl({ flags })`); `choose` { choice, pick } answers a spot (a world one: the host
 only); snapshot props carry spots (choice, who, label, look, used, perHero, by, sec); the room server imports nothing new.
 **Protocol 5 (R4):** a foe's snapshot
@@ -335,3 +335,52 @@ slots; `cleanItem` checks bonus lines against `items.js bonusCap` (an armour set
 last tier); the hero's spell (a charm may replace it) travels in the snapshot field `S` as before. The server runs `js/sim` at 60
 steps/s; clients send inputs, get snapshots (changes only) + events. Copy the shape of Overdrive Frame round 4
 (`prototypes/overdrive-frame/server/`, `js/net/`).
+
+## R10 (2026-12-17): the phone frame, and what Round 3 ships
+
+**Phone frame** (`tools/tabard-cost.mjs --live --crowd 0`: the render demo at 390×844, Graphics Low, Chrome's CPU slowed
+4× through CDP, the desktop GPU; 4 Tabard heroes + 16 foes fighting, nobody dies; numbers `tests/shots/r3-r10/cost-*.json`):
+the live fight went from median 33.3 / 90th 33.4 ms to **16.7 / 16.7–16.8 ms** in Thornwood, Millbrook, Saltmere and the
+Siege (CPU a frame 24–29 → 14–18 ms, draws 128–228 → 84–114). What R6 found was right — the characters were the cost:
+
+| Lever | Where | What it saves |
+|---|---|---|
+| Heroes on Tabard's far model on Low (one draw, no hair / cloth / flap updates, clip every 2nd frame) | `actors.js bodyKeyFor` (`lod.far` 9 m for heroes, 13 m for others), `hd.js buildTabard` (`mats` getter adds the far material, so the hit flash still shows) | ~57 draws, the heroes' per-frame Tabard work |
+| A far body that did not step is skipped by the matrix pass | `tabard.js update` returns `false` between far steps → `actors.js` `stepped = false` | ~half the heroes' bone walks |
+| fal foes' fingers folded into the hands on Low | `avatar-3d/fal/js/fal.js` `fingers: false` (opt-in: no finger tracks, one held pose), `hd.js foldFingers` (each finger point moved to where the pose holds it, weight to the hand, bones dropped: 65 → 25 a body; one folded geometry per body + grip) | ~640 bones a 16-foe frame: matrices, bone uploads, mixer tracks |
+| Busy foes pose every 2nd frame in a full Low fight | `actors.js` crowd throttle (`big`) | mixer + bone work |
+| Blob shadows in one instanced draw | `actors.js placeBlobs` | ~20 draws |
+| fx rings / discs / arcs, fx-acts strips / streaks and Ossmara's flame tongues as proxies on one instanced mesh per shape | `kit.js meshBatch`, `fx.js batched`, `fx-acts.js` | up to ~45 draws in the Siege's fire passes |
+| Fauna Kit groups drawn only near the camera; flock colours sent once | `kitstreet.js nearOnly`, `faunakit/js/draw.js colDirty` | ~35 buffer uploads a frame |
+| One Biome Kit prop shape per kind on Low | `kitstreet.js` (`look: 0`) | ~10 draws a street |
+| Face expression pictures painted at build | `hd.js buildTabard` | a 0.4 s hitch the first time a hero cheered |
+
+Look trade (Low only, pictures `tests/shots/r3-r10/frame/`, `node tests/r10-shots.mjs`): at the phone's size the fight
+looks the same; zoomed 4–6× the far hero loses small detail (a mace's spikes, curly hair reads flatter) and a foe's empty
+hand holds one loose curl. High and Medium are unchanged (the batching is the same picture with fewer draws). Medium on
+the same slowed phone is still 33–50 ms — it is the desktop tier; phones start on Low (R9.2).
+
+**The Spell / Action button's pictures (R10.5):** "Pick up" shows the road weapon at your feet (`img/items/road-<id>.webp`, baked from its Tabard prop by `tools/item-icons.mjs` through `item-icons.js renderPropIcon`), "Talk" the person's portrait (`js/ui/pictures.js actionPic` + `fillActionFace`, the portrait source set in `main.js` at the choice card's 160 px so it is one cached picture; `play.js` draws the chapter's spot faces behind the loading cover); touch button and HUD spell slot. Test `tests/ui/action-pictures.test.mjs`. New public files: the six `img/items/road-*.webp`.
+
+**Effects along the street (R10):** every Spell Kit call in `spell-look.js` passes a direction (`ALONG` = the street's axis, or the caster's facing) — the kit's default is +z, toward the camera, so a line-shaped look on a round zone (`fire_wall`: the Lantern priest's green fire, embers, glass fire) stood as a wall of flame from the road to the bottom of the screen in every street shot since R6 (lessons rule 111). `view.look` is exposed for tests.
+
+**Grell's boat (R10):** Rookhaven's grell_chase spot (section at 182 + 4.2) has the Vehicle Kit rowboat moored behind the road on the marsh water line (`themes-acts.js marsh` → `themes.js boat(…, y)`; the theme loads the Vehicle Kit for `marsh` as for `docks`).
+
+**Online fix:** the browser mirror's heroes carry `side: 'hero'` (`js/net/mirror.js`) — the snapshot never had it, and
+since R2 removed the old fallback body every online hero was drawn as the stand-in capsule. `tests/net/room.test.mjs`
+checks it; `tests/net/online-browser.mjs` checks both screens draw both heroes and that the phone guest's four buttons
+each start their move on both screens.
+
+**Round 3 versions:** save **v4** (R7; v1 → v2 → v3 chained, the keep copy and read-only newer-save guard of R3.8),
+online **protocol 8** (R9). R10 changes neither, and the room server imports nothing new (`tools/server-imports.mjs`
+with the RGS ALLOW: R2 added `avatar-3d/tabard/js/preset.js` + `banner.js`, already on the release list).
+
+**Round 3 public copy** (curl after publishing; each round's own list is above): R5 `prototypes/wyrmroad/img/items/`,
+`avatar-3d/spellkit/**`, `faunakit/js`, `dungeonkit/js` + `art` + `models`, `biomekit/js/food.js`, the Icon Kit ability
+map, the Tabard road props; R6 `housekit/js` + `data` + `textures`, `assets/kenney/fantasy-town/` + `survival/`,
+`waterkit/`, `faunakit/data`, `treekit/`, `highdef-3d/js/kit`, `proctown/js/propkit-three.js`, `vehiclekit/js`,
+`biomekit/textures`; R6b `prototypes/wyrmroad/models/` (`street-pieces.glb` + `.json`), `housekit/js/camp-pieces.js`,
+`js/render/street-weather.js`; R8 `dungeonkit/js/glowpaint.js`, `shared/rewards.js` + `rewards.css`,
+`assets/data/ui/*.svg`, `js/sim/sides.js`, `js/ui/sidereward.js`; R9 `prototypes/wyrmroad/img/places/`, `data/tips.json`,
+`js/ui/{controls,insights,stats,tips}.js`, Oathwild's `js/client/render/frame-pace.js` + `gpu-bench.js`; R10 `prototypes/wyrmroad/img/items/road-*.webp` (six, in the already public folder)
+(changed: `avatar-3d/fal/js/fal.js`, `avatar-3d/tabard/js/tabard.js`, `faunakit/js/draw.js` and the game's own files).

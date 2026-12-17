@@ -8,7 +8,7 @@
 //   const acts = createActsFx(fxKit);   acts.handle(ev, G, actors) → true when handled · acts.syncZones(G) ·
 //   acts.update(dt, G) · acts.setFlyer(body | null) · acts.clear()
 import * as THREE from 'three';
-import { clamp01 } from './kit.js';
+import { clamp01, meshBatch } from './kit.js';
 
 const DEPTH = 2.6;
 /** Each zone look: warning tint, what its landing does, its colours, and how a lasting patch of it looks. */
@@ -39,19 +39,21 @@ export const ZONE_LOOKS = {
 };
 const lookOf = l => ZONE_LOOKS[l] || null;
 
-export function createActsFx({ root, pool, take, give, spawn, sparks, flash, ring, column, debris, text, after, low, flat, glow }) {
+export function createActsFx({ root, pool, take, give, spawn, sparks, flash, ring, column, debris, text, after, low, flat, glow, batched = null }) {
   // ---------------------------------------------------------------- pools of our own (made at load)
   const rectG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const frameG = new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
   const spikeG = new THREE.ConeGeometry(0.16, 1, 6).translate(0, 0.5, 0);
   const flameG = new THREE.ConeGeometry(0.3, 1, 7).translate(0, 0.5, 0);
   const streakG = new THREE.PlaneGeometry(1, 0.05);
-  pool('rect', flat(rectG, false), 24);
+  pool('rect', batched ? batched(rectG, false, 64, 0) : flat(rectG, false), 24);
   pool('frame', () => new THREE.LineSegments(frameG, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })), 16);
   pool('spike', () => new THREE.Mesh(spikeG, new THREE.MeshToonMaterial({ color: 0xffffff })), low ? 40 : 90);
-  pool('flame', () => new THREE.Mesh(flameG, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), low ? 60 : 140);
+  // R10.3: the flame tongues are proxies drawn by one instanced mesh (kit.js meshBatch) — they were a draw each
+  const flameB = meshBatch({ geometry: flameG, additive: true, capacity: low ? 160 : 320, name: 'flames' }); root.add(flameB.mesh);   // (room for more than the pool: take() makes extras as before)
+  pool('flame', () => flameB.make(), low ? 60 : 140);
   pool('puff', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffffff, transparent: true, depthWrite: false })), low ? 30 : 70);
-  pool('streak', flat(streakG), 40);
+  pool('streak', batched ? batched(streakG, true, 96, 2) : flat(streakG), 40);
 
   // a zone's shape → points inside it (where its landing plays)
   function pointsIn(zn, step = 0.9) {
@@ -256,7 +258,8 @@ export function createActsFx({ root, pool, take, give, spawn, sparks, flash, rin
   return {
     handle, syncZones, ZONE_LOOKS,
     get flyer() { return flyer; }, get passes() { return passes.length; },
-    update(dt) { updatePasses(dt); },
+    update(dt) { updatePasses(dt); flameB.flush(); },
+    warm(on) { flameB.warm(on); },
     /** Ossmara's body that surges behind the street (view.js builds it with a chapter that has her fire); null to drop it. */
     setFlyer(b) { if (flyer?.obj) flyer.obj.visible = false; flyer = b; if (b) { b.obj.visible = false; root.add(b.obj); } },
     clear() {

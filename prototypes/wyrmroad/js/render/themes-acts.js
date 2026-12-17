@@ -273,6 +273,9 @@ function marsh(C) {
   for (const zz of [RH + 0.2, -RH - 0.2]) K.box(near, (C.x0 + C.x1) / 2, -0.3, zz, C.x1 - C.x0, 0.32, 0.36, '#3a3022');
   for (let x = C.x0; x < C.x1; x += 2.2) { K.cyl(near, x, -1.6, RH + 0.25, 0.15, 1.5, '#2e2618', 6); K.cyl(near, x, -1.6, -RH - 0.25, 0.15, 1.5, '#2e2618', 6); }
   waterSheet(C, -0.45, null, { biome: 'swamp_wetland' });
+  // R10: Grell's boat, moored behind the road where he makes for it (data/acts.json rookhaven: the grell_chase spot at
+  // 182 + 4.2) — the Vehicle Kit rowboat on the marsh's water line (R7 left him standing by water with no boat)
+  if (C.vk) K.boat(C, 187.4, -RH - 1.9, 0.62, 'row', 0.12, -0.77);
   // stilt houses on decks (R6b: the House Kit stilt house — piles down to the marsh bed, a thatched hut, a ladder to the
   // water, a lit window), rope bridges between the decks
   const decks = [];

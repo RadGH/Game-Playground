@@ -107,7 +107,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `prototypes/arcline/` | SimCity 4-style iso cyber city builder + wall/turret defence (plan in docs/PLAN.md) | planning — round 0 = `citykit/` |
 | `prototypes/overdrive-frame/` | Iso co-op mech action in a neon city; fully prerendered (City Kit + Mech Kit); co-op room server 8620/8621 | live, round 4 |
 | `prototypes/grimring/` | Arena with the Model Library Meshy fighters (1-2 foes at a time) | live |
-| `prototypes/wyrmroad/` | Side-scrolling 3D beat 'em up, Chibi 2.6, story + gear, co-op 1–4 local/online, own server 8640/8641 | live |
+| `prototypes/wyrmroad/` | Side-scrolling 3D beat 'em up, Tabard heroes (Round 3: four buttons, squads, choices, kit streets), story + gear, co-op 1–4 local/online, own server 8640/8641 | live |
 | `prototypes/oathwild/` | Third-person co-op open-world RPG, own server 8660/8661; tools: `editor/` (map editor), with `housekit/`, `treekit/`, `worldbuild/` (README "Tools") | live |
 | `prototypes/larkfield/` | Farming life-sim in one valley, Tabard people in the Biome Styles pixel-art look, 1–4 co-op later (plan in docs/PLAN.md) | round 0 (scaffold + contracts) |
 | `prototypes/fellhost/` | Open-world army game: hundreds of Tabard soldiers in three render tiers (full / baked VAT instanced / cards), Oathwild hero + chain lightning, dragons (plan in docs/PLAN.md) | M0 army tech |

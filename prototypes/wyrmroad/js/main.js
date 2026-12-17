@@ -30,7 +30,7 @@ import { joinScreen } from './ui/join.js';
 import { playScreen } from './ui/play.js';
 import { resultsScreen } from './ui/results.js';
 import { openMenu } from './ui/menu.js';
-import { loadPictures } from './ui/pictures.js';
+import { loadPictures, setPortraitSource } from './ui/pictures.js';
 import { createLagMeter } from '../../../shared/lagmeter.js';
 import { logEvent } from './ui/insights.js';
 // R9.2 (lessons rule 99): Oathwild's frame pacer + starting-tier rules (pure modules, shared rather than copied)
@@ -70,6 +70,7 @@ async function boot() {
   installTooltips();
   say('Loading the road…');
   const json = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(`data/${n}.json ${r.status}`); return r.json(); });
+  setPortraitSource(spec => portrait(spec, 160));   // R10: the Spell button's "Talk" shows the person (the choice card's size: one cached picture)
   const pictures = loadPictures();   // R5: the Icon Kit's painted pictures for spells, buttons and charms (never blocks: line icons stay)
   const [classes, enemies, chapters, items, story, acts, storyActs, choices, tips] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'story-acts', 'choices', 'tips'].map(json));
   await pictures;

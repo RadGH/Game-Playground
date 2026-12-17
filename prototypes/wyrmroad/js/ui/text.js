@@ -170,7 +170,7 @@ export function kitText(K, power = null) {
 
 /** The hero's sheet rows: [{ k, name, total, base, gear, text }] — every number from heroStats (the one stat function). */
 export function sheetRows(CLASSES, ITEMS, hero, T = {}) {
-  const s = heroStats(CLASSES, ITEMS, { cls: hero.cls, level: hero.level, gear: hero.gear });
+  const s = heroStats(CLASSES, ITEMS, { cls: hero.cls, level: hero.level, gear: hero.gear, boons: hero.boons || null });   // R7: a hero's active boons (js/ui/boons.js)
   return STAT_ORDER.map(k => {
     const base = s.base[k] || 0, gear = s.gear[k] || 0, total = s[k] || 0;
     let what = '';

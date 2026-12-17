@@ -195,9 +195,9 @@ export function createHud(app, session, partyIn, root) {
     for (let i = k; i < pool.length; i++) pool[i].hidden = true;
   }
   const lastToast = new Map();
-  function toast(html, color, key = null) {
+  function toast(html, color, key = null, cls = '') {
     if (key && lastToast.get(key)?.isConnected) { const t = lastToast.get(key); t.innerHTML = html; t.dataset.t = performance.now(); return; }
-    const t = document.createElement('div'); t.className = 'wr-toast'; t.style.setProperty('--tc', color); t.innerHTML = html; t.dataset.t = performance.now();
+    const t = document.createElement('div'); t.className = 'wr-toast' + (cls ? ' ' + cls : ''); t.style.setProperty('--tc', color); t.innerHTML = html; t.dataset.t = performance.now();
     toasts.append(t); if (key) lastToast.set(key, t);
     while (toasts.children.length > 3) toasts.firstElementChild.remove();
   }
@@ -252,7 +252,7 @@ export function createHud(app, session, partyIn, root) {
   buildPanels();
   let goldClock = 0;
   return {
-    handle, note, keys, rebuild(p) { if (p) party = p; buildPanels(); },
+    handle, note, keys, toast, rebuild(p) { if (p) party = p; buildPanels(); },
     update(dt) {
       updatePanels(); updateSpeech(dt); updateBars(dt); updatePointers();
       if (goT > 0) { goT -= dt; if (goT <= 0 || G().phase === 'fight') goEl.hidden = true; }

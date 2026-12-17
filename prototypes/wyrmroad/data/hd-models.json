@@ -93,7 +93,11 @@
     "levy": { "library": "bandit", "height": 1.72, "weapon": { "right": "guard-spear" }, "recolour": { "hue": "#5a78a8", "mix": 0.55, "sat": 0.6, "val": 1.05 }, "variants": [ { "weapon": { "right": "axe" }, "recolour": { "hue": "#7a8ab8", "mix": 0.5, "sat": 0.55, "val": 1.1 } } ] },
     "novice": { "library": "cultist", "height": 1.72, "weapon": { "right": "glass-pipe" }, "recolour": { "hue": "#4ac88a", "mix": 0.55, "sat": 0.8, "val": 1.25, "lift": 0.12 } },
     "whelp": { "body": "winged-imp", "recolour": { "hue": "#b0402a", "mix": 0.75, "sat": 0.9, "val": 0.85, "lift": 0.06 } },
-    "ordershade": { "library": "skeleton_warrior", "height": 1.72, "weapon": { "right": "barrow-blade" }, "recolour": { "hue": "#7affa0", "mix": 0.5, "sat": 0.5, "val": 1.05 }, "variants": [ { "weapon": { "right": "bone-club" }, "recolour": { "hue": "#5ae0c0", "mix": 0.5, "sat": 0.5, "val": 1.05 } } ] }
+    "ordershade": { "library": "skeleton_warrior", "height": 1.72, "weapon": { "right": "barrow-blade" }, "recolour": { "hue": "#7affa0", "mix": 0.5, "sat": 0.5, "val": 1.05 }, "variants": [ { "weapon": { "right": "bone-club" }, "recolour": { "hue": "#5ae0c0", "mix": 0.5, "sat": 0.5, "val": 1.05 } } ] },
+    "smuggler": { "body": "knifer", "weapon": "guard-spear", "recolour": { "hue": "#3a5a7a", "mix": 0.45, "sat": 0.7, "val": 1.0 } },
+    "bogfolk": { "library": "lizardfolk", "height": 1.78, "weapon": { "right": "guard-spear" }, "variants": [ { "weapon": { "right": "bone-club" }, "recolour": { "hue": "#6a7a3a", "mix": 0.35, "sat": 0.8, "val": 1.0 } }, { "weapon": { "right": "hunter-hatchet" }, "recolour": { "hue": "#4a6a5a", "mix": 0.35, "sat": 0.8, "val": 1.05 } } ] },
+    "boglurker": { "body": "bog-lurker" },
+    "caravan_guard": { "body": "lantern-guard", "recolour": { "hue": "#c8ccc4", "mix": 0.55, "sat": 0.35, "val": 1.25, "lift": 0.12 } }
   },
   "bosses": {
     "_doc": "A boss is drawn on its own fal body, a recolour of one (a hue shift that keeps the painting — never a multiply tint, R5.1), from its own look with Tabard parts (tabard: true), the Fauna Kit bat (kit: bat) or a kit-built giant.",
@@ -121,12 +125,16 @@
     "ossmara_mad": { "giant": "serpent", "mood": "mad" },
     "aldric_eternal": { "body": "aldric", "recolour": { "hue": "#5aff8a", "mix": 0.8, "sat": 0.85, "val": 1.15, "lift": 0.18 }, "glow": "#2aa04a", "aura": "#7affa0", "ghost": 0.78 },
     "lantern_wraith": { "body": [ "wraith-knight", "silver-knight" ], "recolour": { "hue": "#c6ff5a", "mix": 0.85, "sat": 0.9, "val": 1.1, "lift": 0.15 }, "glow": "#4a7a10", "aura": "#c6ff5a", "ghost": 0.8 },
-    "tamsin_last": { "tabard": true }
+    "tamsin_last": { "tabard": true },
+    "hobb": { "tabard": true },
+    "halloran": { "tabard": true }
   },
   "speakers": {
     "aldric": { "body": "aldric" },
     "tamsin": { "tabard": true },
-    "herald": { "tabard": true }
+    "herald": { "tabard": true },
+    "nell": { "tabard": true },
+    "tollman": { "tabard": true }
   },
   "heroes": {
     "body": { "masc": "male", "fem": "female" },

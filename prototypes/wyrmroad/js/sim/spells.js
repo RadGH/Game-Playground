@@ -19,7 +19,9 @@ export function spellIdOf(CLASSES, h, ITEMS = null) {
   return C?.spell || null;
 }
 /** The spell a hero casts at this level: the class's spell (or the trinket's) with its ranks, then the trinket's change. */
-export const heroSpell = (CLASSES, stats, level = 1) => rankedSpell(CLASSES, stats.spellId, level, stats.spellMod);
+export const heroSpell = (CLASSES, stats, level = 1) => chargeBoon(rankedSpell(CLASSES, stats.spellId, level, stats.spellMod), stats);
+/** R7: a choice that makes the spell charge faster or slower (heroStats chargeK). */
+export function chargeBoon(S, stats) { if (S && stats?.chargeK && stats.chargeK !== 1) S.charge = Math.round(S.charge * stats.chargeK * 100) / 100; return S; }
 
 // every size a spell has (a radius, a reach, a step's length, a fan's spread) — Wide Bell grows them all
 const SIZES = ['aoe.r', 'aoe.downR', 'aoe.after.r', 'aoe.leave.r', 'shot.burst', 'shot.downR', 'shot.leave.r', 'shot.split.r', 'shot.split.gap',

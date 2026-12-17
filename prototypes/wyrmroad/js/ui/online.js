@@ -18,7 +18,9 @@ import { Net } from '../net/client.js';
 import { MAX_SEATS, cleanCode, CODE_LENGTH } from '../net/protocol.js';
 import { createNetSession } from '../net/session.js';
 import { applyChoice, progressOf } from '../sim/route.js';
-import { chapterCleared } from '../save.js';
+import { chapterCleared, BAG_SIZE } from '../save.js';
+import { lineShown, isAsk, choiceOf, cond, grantChoice, choiceItem } from '../sim/choices.js';
+import { openChoice } from './choice.js';
 import { qrSvg } from '../../../tumblefair/js/client/qr.js';
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES, timeText, placeShort } from './text.js';
@@ -135,7 +137,7 @@ function createOnline(ctx0) {
   function heroSummary(h) {
     const D = C().data;
     return { name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear,
-      preset: h.preset || null, story: { reached: h.story?.reached || 0, choices: h.story?.choices || {} } };
+      preset: h.preset || null, story: { reached: h.story?.reached || 0, choices: h.story?.choices || {}, flags: h.story?.flags || {} } };
   }
   function sendMe() { if (S.hero) S.net?.send({ t: 'me', hero: heroSummary(S.hero) }); }
   function lookSpec(h) { return h ? { hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } } : null; }
@@ -152,7 +154,7 @@ function createOnline(ctx0) {
     if (S.wantRoom || first) { S.wantRoom = false; S.busy = false; }
     show();
   }
-  function onScene(m) { S.scene = { id: m.id, kind: m.kind }; S.line = 0; S.shownChars = 0; S.lineAt = performance.now(); }   // the room update right after it moves the screen
+  function onScene(m) { S.asked = new Set(); S.asking?.close(); S.asking = null; S.scene = { id: m.id, kind: m.kind }; S.line = 0; S.shownChars = 0; S.lineAt = performance.now(); }   // the room update right after it moves the screen
   async function onStart(m) {
     // back after a dropped line, same chapter still running: the session carries on (a full picture comes first)
     if (S.session && !S.session.closed && S.start && S.start.chapter === m.chapter && S.start.seed === m.seed) { S.start = m; S.net.send({ t: 'loaded' }); return; }
@@ -163,6 +165,7 @@ function createOnline(ctx0) {
     session.onLeave = () => leaveAll();          // the play screen's ☰ menu asks first
     session.isHost = () => isHost();               // a pre-boss scene: the host reads it for the room (play.js)
     session.release = () => S.net?.send({ t: 'release' });
+    session.choose = (choice, pick) => S.net?.send({ t: 'choose', choice, pick });   // R7: a choice in the street (play.js)
     S.session = session;
     if (C().save && S.hero?.id) C().save.lastHero = S.hero.id;            // the play screen saves loot to the hero you brought
     takeScreen('play');
@@ -566,23 +569,46 @@ function createOnline(ctx0) {
       if (n !== S.shownChars) { S.shownChars = n; t.textContent = full.slice(0, n); }
     }, 30);
   }
+  // R7: lines that depend on this device's hero's choices are left out; an @ask line asks this device's hero (each device
+  // answers for its own hero, the road choice stays the host's)
+  const myFlags = () => S.hero?.story?.flags || {};
+  const shownLine = (sc, k) => k < sc.lines.length && (isAsk(sc.lines[k]) || lineShown(sc.lines[k], myFlags()));
+  const nextShown = (sc, k) => { while (k < sc.lines.length && !shownLine(sc, k)) k++; return k; };
+  const lastShown = sc => { let k = sc.lines.length - 1; while (k > 0 && (!shownLine(sc, k) || isAsk(sc.lines[k]))) k--; return k; };
+  function askHere(sc) {
+    const id = sc.lines[S.line][1], C0 = choiceOf(C().data, id), h = S.hero;
+    if (S.asking?.open || S.asked?.has(S.scene.id + ':' + S.line)) return;
+    (S.asked ||= new Set()).add(S.scene.id + ':' + S.line);
+    const go = () => { S.asking = null; S.line = nextShown(sc, S.line + 1); S.lineAt = performance.now(); S.shownChars = 0; drawLine(); };
+    if (!C0 || !h || !cond(h.story?.flags || {}, C0.if)) return go();
+    const root = C().root.querySelector('.wo-scene');
+    S.asking = openChoice(C().app, { choiceId: id, hero: h, host: root, scheme: C().app?.input?.last === 'pad' ? 'pad' : C().app?.input?.last === 'touch' ? 'touch' : 'kb',
+      onPick: pick => {
+        const D = C().data, res = grantChoice(D, h, id, pick, { makeItem: spec => choiceItem(D, spec, h, S.room?.pick) });
+        for (const it of res.items) { if (h.bag.length >= BAG_SIZE) h.gold += 1; else h.bag.push(it); }
+        C().saveNow(); go();
+      } });
+  }
   function drawLine() {
     const sc = C().data.story.scenes[S.scene.id], el = C().root.querySelector('.wo-scene'); if (!sc || !el) return;
+    S.line = nextShown(sc, S.line);
+    if (S.line < sc.lines.length && isAsk(sc.lines[S.line])) { askHere(sc); return; }
     const last = S.line >= sc.lines.length;
-    const [who, text] = sc.lines[Math.min(S.line, sc.lines.length - 1)];
+    const vis = sc.lines.filter((l, k) => shownLine(sc, k) && !isAsk(l));
+    const [who, text] = sc.lines[Math.min(S.line, lastShown(sc))];
     const sp = speaker(who);
     el.querySelector('.wo-scene-name').textContent = sp.name;
     el.querySelector('.wo-scene-box').classList.toggle('wo-voice', !!sp.voice);
-    el.querySelector('.wo-scene-count').textContent = `${whole(Math.min(S.line + 1, sc.lines.length))} / ${whole(sc.lines.length)}`;
+    el.querySelector('.wo-scene-count').textContent = `${whole(Math.max(1, vis.indexOf(sc.lines[Math.min(S.line, lastShown(sc))]) + 1))} / ${whole(vis.length)}`;
     const t = el.querySelector('.wo-scene-text'); t.dataset.full = text; if (last) t.textContent = text;
-    const li = Math.min(S.line, sc.lines.length - 1);
+    const li = Math.min(S.line, lastShown(sc));
     if (S.stage && S.stageLine !== li) { S.stageLine = li; try { S.stage.line(li); } catch (e) { console.error(e); } }
     const f = el.querySelector('.wo-face-story');
     f.innerHTML = sp.voice ? '<span class="wo-voice-mark"></span>' : `<span class="wo-initial">${esc(sp.name[0] || '?')}</span>`;
     if (sp.spec) C().portrait(sp.spec, 192).then(url => { if (url && f.isConnected && el.querySelector('.wo-scene-name').textContent === sp.name) f.innerHTML = `<img src="${url}" alt="">`; });
     // the last chapter's choice: the host's two buttons; everyone else waits for it
     const ch = el.querySelector('.wo-scene-choice'), choice = S.room?.scene?.choice;
-    const atEnd = S.line >= sc.lines.length - 1;
+    const atEnd = S.line >= lastShown(sc) && !S.asking?.open && !sc.lines.slice(S.line + 1).some(isAsk);
     ch.hidden = !(choice && atEnd);
     if (choice && atEnd) ch.innerHTML = `<p class="wo-choice-prompt">${esc(choice.prompt)}</p>${isHost() ? `<div class="wo-row wo-center">${choice.options.map(o => { const blurb = o.blurb || sc.choice?.options?.find(x => x.id === o.id)?.blurb || ''; return `<button type="button" class="wr-btn wr-big wo-choice-opt ${o === choice.options[0] ? 'wr-primary' : ''}" data-act="end" data-id="${esc(o.id)}"><span>${esc(o.label)}</span>${blurb ? `<small>${esc(blurb)}</small>` : ''}</button>`; }).join('')}</div>` : '<p class="wo-dim wo-center">The host makes this choice for the party.</p>'}`;
     stageSafe();
@@ -592,10 +618,16 @@ function createOnline(ctx0) {
     const t = C().root.querySelector('.wo-scene-text');
     if (t && S.shownChars < (t.dataset.full || '').length) { S.lineAt = -1e9; return; }      // the first press finishes the line
     click();
-    if (S.line < sc.lines.length - 1) { S.line++; S.lineAt = performance.now(); S.shownChars = 0; drawLine(); return; }
+    if (S.asking?.open) return;
+    const nx = nextShown(sc, S.line + 1);
+    if (nx < sc.lines.length) { S.line = nx; S.lineAt = performance.now(); S.shownChars = 0; drawLine(); return; }
     if (!S.room?.scene?.choice) skipVote();
   }
-  function skipVote() { if (S.room?.scene?.choice && isHost()) return; const mine = me(); if (!mine?.skip) S.net?.send({ t: 'ready', on: true }); }
+  function skipVote() {
+    // R7: a question of this hero's in the scene is never skipped — the skip goes to it first
+    const sc = C().data.story.scenes[S.scene?.id];
+    if (sc && !S.asking?.open) { const q = sc.lines.findIndex((l, k) => k > S.line && isAsk(l) && !S.asked?.has(S.scene.id + ':' + k)); if (q >= 0 && cond(myFlags(), choiceOf(C().data, sc.lines[q][1])?.if)) { S.line = q; drawLine(); return; } }
+    if (S.room?.scene?.choice && isHost()) return; const mine = me(); if (!mine?.skip) S.net?.send({ t: 'ready', on: true }); }
   function drawSceneWait() {
     const w = C().root.querySelector('.wo-scene-wait'); if (!w || !S.room) return;
     if (S.room.scene?.id && S.scene?.id !== S.room.scene.id) { S.scene = { id: S.room.scene.id, kind: S.room.scene.kind }; S.line = 0; S.lineAt = performance.now(); drawLine(); }

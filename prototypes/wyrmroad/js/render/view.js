@@ -48,8 +48,31 @@ export function skipHidden(root) {
 }
 const DEFAULT_T = { viewWidth: 17, camHeight: 3.2, camDistance: 15, reviveTime: 2, downTime: 6 };
 
+// R7: the person standing at a choice in the street (a spot's `who`: Hobb's toll-man, Grell at his boat) — a story person
+// drawn by the actors like the stage's cast, facing the road; gone once the choice is answered. Stable objects per spot.
+const spotMen = new Map();
+function spotPeople(G) {
+  const out = [];
+  for (const p of G?.props || []) {
+    if (p.type !== 'spot' || !p.who || p.used) continue;
+    let e = spotMen.get(p.id);
+    if (!e || e.who !== p.who || e.ch !== G.ch?.id) {
+      const sp = G.data?.story?.speakers?.[p.who] || spotData?.story?.speakers?.[p.who];
+      const kind = sp?.boss || p.who;
+      e = { id: 'spot-' + p.id, who: p.who, ch: G.ch?.id, ...(sp?.look ? { side: 'npc', speaker: p.who } : { side: 'foe', kind }), team: 0, x: p.x, y: 0, z: p.z, px: p.x, py: 0, pz: p.z,
+        dir: -1, state: 'idle', anim: 'idle', hp: 1, max: 1, invT: 0, freezeT: 0, burnT: 0, slowT: 0, npc: true };
+      spotMen.set(p.id, e);
+    }
+    e.x = e.px = p.x; e.z = e.pz = p.z;
+    const h = G.heroes?.find(x => x.state !== 'gone'); if (h) e.dir = h.x < p.x ? -1 : 1;
+    out.push(e);
+  }
+  return out;
+}
+let spotData = null;
 export async function createView({ canvas, data, quality = 'high', T = null }) {
   const low = quality === 'low';
+  spotData = data;   // R7: spot people read the story speakers (the online mirror has no G.data)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
@@ -254,7 +277,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       resize();
       const t0 = performance.now();
       if (G && !cam.scenic && !loading) {
-        actors.sync(G, alpha, dt);
+        actors.sync(G, alpha, dt, spotPeople(G));
         props.sync(G, dt);
         fx.sync(G, alpha, dt, actors);
         look?.sync(G, dt);

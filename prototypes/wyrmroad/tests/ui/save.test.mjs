@@ -26,9 +26,10 @@ function sample() {
   const b = S.newHero(data, { name: 'Bryn', cls: 'arcanist' });
   a.gold = 123; a.xp = 200; a.level = 3; a.bag.push({ uid: 'x1', base: 'briarwood_vanguard_weapon', rarity: 'rare', bonus: [{ stat: 'crit', v: 2 }, { stat: 'hp', v: 9 }] });
   // Acts II/III: both choices, an ending found on another road earlier (rule 36: every new field round-trips)
-  a.story = { reached: 9, done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'brokenreach', 'underway', 'bellwater', 'ashfall'],
-    ending: 'free', choices: { act1: 'free', act2: 'bond' }, finale: 'song', endings: ['song'] };
-  b.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null, choices: {}, finale: null, endings: [] }; a.playTime = 1234.5; a.best = { millbrook: 301 };
+  a.story = { reached: 11, done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'brokenreach', 'underway', 'bellwater', 'ashfall'],
+    ending: 'free', choices: { act1: 'free', act2: 'bond' }, finale: 'song', endings: ['song'],
+    flags: { grell_fate: 'spare', millbrook_purse: 'take', blood_bell: 'ring' }, got: ['millbrook_purse:take'] };   // R7: choices with a price
+  b.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null, choices: {}, finale: null, endings: [], flags: {}, got: [] }; a.playTime = 1234.5; a.best = { millbrook: 301 };
   a.shop = { turn: 3, stock: [{ uid: 's1', base: 'homespun_vanguard_armour', rarity: 'fine', bonus: [{ stat: 'def', v: 1 }] }] };
   save.heroes.push(a, b); save.lastHero = a.id;
   return save;
@@ -63,7 +64,7 @@ test('describe() shows heroes, levels and chapters, and never invents a time', (
   const d = S.describeSaves({ save: JSON.stringify(save) }, data);
   assert.equal(d.playedAt, 1_700_000_000_000);
   assert.match(d.lines[0], /^Ash: level 3 Vanguard, at Halvenhold, 123 gold$/);
-  assert.match(d.lines[1], /^Bryn: level 1 Arcanist, at Saltmere Docks/);
+  assert.match(d.lines[1], /^Bryn: level 1 Arcanist, at Fenmere Crossing/);   // R7: the new chapter after Thornwood
   assert.match(d.lines.at(-1), /12 chapters cleared, 21 min played/);
   const noTime = S.describeSaves({ save: JSON.stringify({ ...save, playedAt: undefined }) }, data);
   assert.equal(noTime.playedAt, 0);
@@ -101,7 +102,8 @@ test('clearing a chapter marks it, opens the next place on the hero\'s own road 
   S.chapterCleared(data, h, 'millbrook', 400); S.chapterCleared(data, h, 'millbrook', 350); S.chapterCleared(data, h, 'millbrook', 500);
   assert.deepEqual(h.story.done, ['millbrook']); assert.equal(h.story.reached, 1); assert.equal(h.best.millbrook, 350);
   for (const id of ['thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow']) S.chapterCleared(data, h, id, 600);
-  assert.equal(h.story.reached, 5, 'no choice made yet: the road ends at Crownhollow, which offers the choice again');
+  assert.equal(h.story.reached, 7, 'no choice made yet: the road ends at Crownhollow, which offers the choice again');
+  assert.equal(progressOf(data, h.story).route[7], 'crownhollow', 'R7: the two added chapters were passed by, not in the way');
 });
 
 test('Acts II/III: old saves, choices, the road, the finale and every ending found (rule 36)', () => {
@@ -115,7 +117,7 @@ test('Acts II/III: old saves, choices, the road, the finale and every ending fou
   assert.equal(routeFor(data, h.story.choices)[h.story.reached], 'kingsway', 'an old hold-road hero stands at Kingsway');
   // play the hold road to the Kiln, choose "break", walk Act III to its end
   for (const id of ['kingsway', 'rookhaven', 'kiln']) S.chapterCleared(data, h, id, 300);
-  assert.equal(h.story.reached, 8, 'the Kiln waits for its choice');
+  assert.equal(h.story.reached, 10, 'the Kiln waits for its choice');
   h.story.choices.act2 = 'break';
   for (const id of ['wildwyrm', 'wraithlight']) assert.deepEqual(S.chapterCleared(data, h, id, 300), { finale: null });
   assert.deepEqual(S.chapterCleared(data, h, 'burningcrown', 300), { finale: 'unbound' });

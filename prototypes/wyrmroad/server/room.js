@@ -11,7 +11,8 @@
 import { cleanPreset, cleanHero, cleanName, unpackInput, mergePresses, clearPresses, MAX_SEATS, AWAY_MS, READY_MS, SCENE_MS, RESULTS_MS, SNAP_EVERY } from '../js/net/protocol.js';
 import { createPacker, packEvents } from '../js/net/snap.js';
 import { normalizePreset } from '../../../avatar-3d/tabard/js/preset.js';
-import { createBrawl, step as stepBrawl, addHero, releaseHold } from '../js/sim/brawl.js';
+import { createBrawl, step as stepBrawl, addHero, releaseHold, chooseSpot } from '../js/sim/brawl.js';
+import { choiceOf, optionOf } from '../js/sim/choices.js';
 import { routeFor, choiceAt } from '../js/sim/route.js';
 
 export const TIMES = { EMPTY_MS: 60000, LOAD_MS: 30000, BOSS_SCENE_LINE_MS: 6000, BOSS_SCENE_MIN_MS: 8000, BOSS_SCENE_MAX_MS: 60000 };
@@ -154,6 +155,13 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
         return;
       }
       case 'ending': return choose(dev, msg.id);
+      case 'choose': {   // R7: a choice in the street — each hero answers their own; one that changes the chapter is the host's
+        const h = heroOf(seat); if (phase !== 'play' || !G || !h) return;
+        const C = choiceOf(data, msg.choice); if (!C || !optionOf(data, msg.choice, msg.pick)) return;
+        if (C.world && !isHost) return send(seat, { t: 'err', code: 'choose', msg: 'The host answers this one for the party.' });
+        if (chooseSpot(G, seat.pid, msg.choice, msg.pick) && seat.hero) { seat.hero.flags = { ...(seat.hero.flags || {}), [msg.choice]: msg.pick }; log('room.choose', { code, pid: seat.pid, choice: msg.choice, pick: msg.pick }); }
+        return;
+      }
       case 'release': if (isHost && phase === 'play' && G?.hold) { releaseHold(G); holdUntil = 0; log('room.release', { code, by: 'host' }); } return;   // the host read the pre-boss scene
       case 'loaded': {
         if (phase !== 'play' || seat.loaded) return;
@@ -233,7 +241,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   // ---- a chapter ---------------------------------------------------------------------------------------------
   function heroSpec(s, carry) {
     const h = s.hero, was = carry?.find(x => x.pid === s.pid);
-    return { pid: s.pid, name: s.name, cls: h.cls, level: was?.level ?? h.level, xp: was?.xp ?? h.xp, gear: h.gear, preset: h.preset, ctrl: s.away ? 'bot' : 'player' };
+    return { pid: s.pid, name: s.name, cls: h.cls, level: was?.level ?? h.level, xp: was?.xp ?? h.xp, gear: h.gear, preset: h.preset, flags: h.flags || {}, ctrl: s.away ? 'bot' : 'player' };
   }
   function sendStart(seat) {
     if (!G) return;
@@ -247,7 +255,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
     const carry = retry && G ? G.heroes.map(h => ({ pid: h.pid, level: h.level, xp: h.xp })) : null;
     const heroes = seats.filter(s => s.hero).map(s => heroSpec(s, carry));
     seedN = (Math.imul(seedN, 1664525) + 1013904223) >>> 0;
-    G = createBrawl({ data, T, chapter: pick, heroes, seed: seedN % 1e9, section });
+    G = createBrawl({ data, T, chapter: pick, heroes, seed: seedN % 1e9, section, flags: hostSeat()?.hero?.flags || {} });   // R7: the host's choices shape the chapter
     G.startSection = section;
     packer = createPacker(); tick = 0; evBuf = []; result = null; lostAt = null; scene = null; until = 0; if (!retry) ending = null;
     for (const s of seats) { s.inputs = []; s.last = null; s.ack = 0; s.lastSeq = 0; s.owed = 0; s.missed = 0; s.carry = {}; s.skip = false; s.ready = false; s.dropIn = false; s.levelUps = 0; }

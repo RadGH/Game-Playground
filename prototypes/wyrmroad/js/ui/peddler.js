@@ -17,6 +17,9 @@ import { hp as n } from '../../../../shared/format.js';
 
 // (prices live in js/sim/items.js — pure, so the save's gear step can price old pieces too)
 export { priceOf, sellPrice, PRICE } from '../sim/items.js';
+import { priceK } from './boons.js';
+/** What the Peddler asks THIS hero (R7: a purse kept at Millbrook costs 15% more in Act I, a purse given back 10% less). */
+export const askPrice = (data, h, it) => Math.max(5, Math.round(priceOf(data.items, it) * priceK(data, h) / 5) * 5);
 
 /** The peddler's wares for this hero now (rolled again after every chapter cleared). */
 export function stockFor(data, h) {
@@ -47,7 +50,7 @@ export function openPeddler(app, h, { onChange = null } = {}) {
 
   const cell = (it, from) => {
     const b = baseOf(data.items, it), ok = canUse(data.items, h.cls, it);
-    return `<button type="button" class="wr-cell${sel?.uid === it.uid ? ' on' : ''}${ok ? '' : ' wr-cell-off'}" data-from="${from}" data-uid="${esc(it.uid)}" style="--rar:${rarityColor(data.items, it)};--tint:${b?.look ? Object.values(b.look)[0]?.color || '#999' : '#999'}" ${b ? `data-icon-base="${esc(b.id)}"` : ''} aria-label="${esc(itemName(data.items, it))}">${icon(b?.slot || 'bag')}${from === 'shop' ? `<small>${n(priceOf(data.items, it))}</small>` : ''}</button>`;
+    return `<button type="button" class="wr-cell${sel?.uid === it.uid ? ' on' : ''}${ok ? '' : ' wr-cell-off'}" data-from="${from}" data-uid="${esc(it.uid)}" style="--rar:${rarityColor(data.items, it)};--tint:${b?.look ? Object.values(b.look)[0]?.color || '#999' : '#999'}" ${b ? `data-icon-base="${esc(b.id)}"` : ''} aria-label="${esc(itemName(data.items, it))}">${icon(b?.slot || 'bag')}${from === 'shop' ? `<small>${n(askPrice(data, h, it))}</small>` : ''}</button>`;
   };
   /** What wearing it would change on your buttons (an off hand: Block or Dodge; a trinket: the spell). */
   const gives = (it, b) => {
@@ -59,7 +62,7 @@ export function openPeddler(app, h, { onChange = null } = {}) {
   function draw() {
     const stock = h.shop.stock, it = sel && (sel.from === 'shop' ? stock : h.bag).find(x => x.uid === sel.uid);
     const b = it && baseOf(data.items, it), worn = b ? h.gear[b.slot] : null;
-    const price = it ? (sel.from === 'shop' ? priceOf(data.items, it) : sellPrice(data.items, it)) : 0;
+    const price = it ? (sel.from === 'shop' ? askPrice(data, h, it) : sellPrice(data.items, it)) : 0;
     const can = it && sel.from === 'shop' ? (h.gold >= price ? (h.bag.length < BAG_SIZE ? '' : 'Your bag is full') : `You need ${n(price - h.gold)} more gold`) : '';
     root.innerHTML = `<div class="wr-shop-gold">${icon('gold')}<b>${n(h.gold)}</b><span>gold</span></div>
       <div class="wr-shop-cols">
@@ -82,7 +85,7 @@ export function openPeddler(app, h, { onChange = null } = {}) {
     if (c) { sel = { from: c.dataset.from, uid: c.dataset.uid }; app.audio.play('ui.click'); draw(); root.querySelector('[data-act]')?.focus({ preventScroll: true }); return; }
     const a = e.target.closest('[data-act]'); if (!a || !sel) return;
     if (a.dataset.act === 'buy') {
-      const i = h.shop.stock.findIndex(x => x.uid === sel.uid), it = h.shop.stock[i], p = priceOf(data.items, it);
+      const i = h.shop.stock.findIndex(x => x.uid === sel.uid), it = h.shop.stock[i], p = askPrice(data, h, it);
       if (h.gold < p || h.bag.length >= BAG_SIZE) return;
       h.gold -= p; h.shop.stock.splice(i, 1);
       const owned = { ...it, uid: `b${Date.now().toString(36)}${i}` };

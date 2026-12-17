@@ -27,7 +27,7 @@ export const F_FIELDS = [['k', 'kind', 's'], ['e', 'side', 's'], ['T', 'team', '
   ['x', 'x', 'q'], ['y', 'y', 'q'], ['z', 'z', 'q'], ['f', 'dir', 'i'], ['s', 'state', 's'], ['a', 'anim', 's'],
   ['h', 'hp', 'i'], ['H', 'max', 'i'], ['v', 'invT', 'd'], ['r', 'freezeT', 'd'], ['u', 'burnT', 'd'],
   ['O', 'officer', 's']];   // R4: an officer's title (his name is n) — protocol 5
-const PROP_KEYS = ['type', 'x', 'z', 'kind', 'pickup', 'holds', 'amount', 'broken'];
+const PROP_KEYS = ['type', 'x', 'z', 'kind', 'pickup', 'holds', 'amount', 'broken', 'choice', 'who', 'label', 'look', 'used', 'perHero', 'by', 'sec'];   // R7: spots (choices in the street)
 export const POS = new Set(['x', 'y', 'z']);
 
 const enc = (v, k) => k === 'q' ? q(v) : k === 'd' ? d(v) : k === 'i' ? Math.round(v || 0) : k === 'b' ? (v ? 1 : 0) : k === 'j' ? JSON.stringify(v == null ? null : roundDeep(v)) : (v ?? '');

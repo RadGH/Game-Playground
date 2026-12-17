@@ -29,8 +29,8 @@ const run = (G, secs, inp = {}, each = null) => { const out = []; for (let i = 0
 test('ranks: fodder, soldiers, elites; every kind has a pattern whose steps it knows; bosses have one loop per phase', () => {
   const E = data.enemies;
   const rank = r => Object.entries(E.foes).filter(([, d]) => d.rank === r).map(([k]) => k);
-  assert.deepEqual(rank('elite').sort(), ['bruiser', 'drake', 'drowned', 'golem', 'knight']);
-  assert.deepEqual(rank('fodder').sort(), ['acolyte', 'footpad', 'levy', 'novice', 'ordershade', 'shade', 'whelp']);
+  assert.deepEqual(rank('elite').sort(), ['boglurker', 'bruiser', 'drake', 'drowned', 'golem', 'knight']);
+  assert.deepEqual(rank('fodder').sort(), ['acolyte', 'bogfolk', 'footpad', 'levy', 'novice', 'ordershade', 'shade', 'whelp']);   // R7: Fenmere's bog folk
   for (const [k, d] of Object.entries(E.foes)) {
     assert.ok(['fodder', 'soldier', 'elite'].includes(d.rank), `${k}: rank`);
     const pat = patternOf(d, 0);

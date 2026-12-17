@@ -35,7 +35,7 @@ test('a room: make, join by code, heroes, the host picks from their own chapters
   b.send({ t: 'join', code: code.toLowerCase() });
   assert.equal(b.room.code, code);
   a.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { story: { reached: 1 } }) });
-  b.send({ t: 'me', hero: heroOf('warden', 'Ben', { story: { reached: 5 } }) });
+  b.send({ t: 'me', hero: heroOf('warden', 'Ben', { story: { reached: 7 } }) });
   assert.deepEqual(a.room.pickable, ['millbrook', 'thornwood'], "the host's unlocked chapters, not the guest's");
   a.send({ t: 'pick', chapter: 'saltmere' });
   assert.ok(a.errs.some(e => e.code === 'pick'), 'a chapter the host has not reached is refused');
@@ -249,7 +249,7 @@ test('the last chapter: the host chooses the ending and everyone sees it', async
   const env = setup();
   const a = env.client('Ann'), b = env.client('Ben');
   a.send({ t: 'create' }); b.send({ t: 'join', code: a.room.code });
-  a.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { level: 10, xp: data.classes.levels[9], story: { reached: 5 } }) });
+  a.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { level: 10, xp: data.classes.levels[9], story: { reached: 7 } }) });
   b.send({ t: 'me', hero: heroOf('arcanist', 'Ben') });
   a.send({ t: 'pick', chapter: 'crownhollow' }); a.send({ t: 'start' }); b.send({ t: 'ready', on: true });
   a.send({ t: 'ready', on: true }); b.send({ t: 'ready', on: true });
@@ -284,7 +284,7 @@ test('public rooms are listed (players + chapter), invite-only ones are not', ()
   c.send({ t: 'rooms' });
   const list = c.inbox.filter(m => m.t === 'rooms').at(-1).list;
   assert.equal(list.length, 1);
-  assert.equal(list[0].code, a.room.code); assert.equal(list[0].host, 'Ann'); assert.equal(list[0].players, 1); assert.equal(list[0].chapter, data.chapters.chapters[2].name, "the host's furthest chapter until they pick");
+  assert.equal(list[0].code, a.room.code); assert.equal(list[0].host, 'Ann'); assert.equal(list[0].players, 1); assert.equal(list[0].chapter, data.chapters.chapters.find(c => c.id === data.acts.routes.act1[2]).name, "the host's furthest chapter until they pick");
 });
 
 test('the step cost: 4 heroes and 14 foes', () => {

@@ -486,7 +486,8 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
   // ---------------------------------------------------------------------------------------------- api
   return {
     root, actors,
-    sync(G, alpha, dt) {
+    /** extra: R7's people standing at a spot in the street (view.js spotPeople) — drawn like story people, never fought. */
+    sync(G, alpha, dt, extra = []) {
       frameNo++;
       let bodies = 0; for (const x of actors.values()) if (x.body && x.body.kind !== 'stand') bodies++;
       crowd = bodies > (low ? 6 : 8);
@@ -494,6 +495,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
       const seen = new Set();
       for (const e of G.heroes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
       for (const e of G.foes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
+      for (const e of extra) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
       for (const a of [...actors.values()]) if (!seen.has(a.id)) removeActor(a);
     },
     /** One-shot clips, flashes and tells from this frame's events. */

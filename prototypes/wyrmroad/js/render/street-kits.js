@@ -29,6 +29,13 @@ export const STREET_KITS = {
     fauna: [{ bird: 'hawk', count: 2, z: -30, r: 30, y: 14 }] },
   crown: { culture: 'frontier', broad: ['dead_snag'], rock: 'lava_rock', wind: 'breezy',
     bands: [{ biome: 'volcanic_ashlands', z: [-44, -12], density: 0.55 }], verge: 'volcanic_ashlands', fauna: [] },
+  // R7: the two new Act I streets
+  fen: { culture: 'fishing-hamlet', broad: ['willow', 'dead_snag'], rock: 'mossy_boulder', wind: 'calm',
+    bands: [{ biome: 'fen', z: [-44, -24], density: 0.6 }, { biome: 'swamp_wetland', z: [-95, -46], density: 0.5 }],
+    fauna: [{ bird: 'heron', count: 2, z: -9, r: 8 }, { critter: 'frog', count: 8, z: 4.6, r: 3 }, { critter: 'midges', count: 10, z: -5, r: 6 }, { critter: 'dragonfly', count: 5, z: 4, r: 4 }] },
+  highpass: { culture: 'frontier', conifer: 'krummholz', rock: 'boulder', wind: 'windy',
+    bands: [{ biome: 'alpine_treeline', z: [-78, -46], density: 0.22 }, { biome: 'snow_peaks', z: [-130, -80], density: 0.5, trees: false }],
+    fauna: [{ bird: 'hawk', count: 2, z: -30, r: 30, y: 16 }] },
   crown_burning: { culture: 'frontier', broad: ['dead_snag'], rock: 'lava_rock', wind: 'windy',
     bands: [{ biome: 'volcanic_ashlands', z: [-44, -12], density: 0.7 }], verge: 'ash_plain', fauna: [{ bird: 'crow', count: 6, z: -16, r: 16 }] },
   // ---- Act II, free road

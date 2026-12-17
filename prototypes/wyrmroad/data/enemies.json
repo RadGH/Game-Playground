@@ -163,6 +163,27 @@
     "ordershade": {"name": "Order Shade", "body": "library", "ai": "brawler", "rank": "fodder", "faction": "order", "pattern": ["touch", "back 1", "wait 0.8"], "hp": 20, "power": 6, "def": 0, "speed": 2.9, "height": 1.7, "xp": 2, "gold": [0, 1], "down": {"getUp": 0.5}, "render": {"ghost": true, "tint": "#7affa0"},
       "moves": [
         {"id": "touch", "anim": "punch", "t": [0.4,0.1,0.35], "dmg": 0.9, "reach": 1.4, "kb": 1.5, "stun": 0.3, "cd": 1}
+      ] },
+    "smuggler": {"name": "Rook Smuggler", "body": "chibi", "ai": "brawler", "rank": "soldier", "faction": "rook", "pattern": ["pole", "pole", "sweep", "back 1.5", "wait 0.8"], "hp": 65, "power": 8, "def": 2, "speed": 2.5, "height": 1.75, "xp": 12, "gold": [3, 6], "down": {"getUp": 0.6},
+      "look": {"body": {"skin": "#c98e66"}, "hair": {"id": "short", "color": "#3a2a1e"}, "hat": {"id": "bandana", "color": "#2a3a4a"}, "top": {"id": "vest", "color": "#3a4a5a"}, "bottom": {"id": "breeches", "color": "#2e3640"}, "shoes": {"id": "knee_boots", "color": "#22201c"}, "held": {"id": "fh_spear", "color": "#8a6a44"}},
+      "moves": [
+        {"id": "pole", "anim": "thrust", "t": [0.45, 0.1, 0.4], "dmg": 1.0, "reach": 2.1, "kb": 2, "stun": 0.35, "cd": 1.3, "w": 3},
+        {"id": "sweep", "anim": "sweep", "t": [0.6, 0.12, 0.5], "dmg": 1.2, "reach": 2.2, "depth": 1.0, "kb": 5, "stun": 0.5, "cd": 3, "w": 1}
+      ] },
+    "bogfolk": {"name": "Bog Folk", "body": "library", "ai": "brawler", "rank": "fodder", "faction": "bog", "pattern": ["jab", "back 1", "wait 0.8"], "hp": 20, "power": 6, "def": 0, "speed": 3.0, "height": 1.75, "xp": 2, "gold": [0, 1], "down": {"getUp": 0.5},
+      "moves": [
+        {"id": "jab", "anim": "thrust", "t": [0.4, 0.1, 0.35], "dmg": 0.9, "reach": 1.6, "kb": 1.5, "stun": 0.3, "cd": 1}
+      ] },
+    "boglurker": {"name": "Bog Lurker", "body": "chibi", "ai": "grabber", "rank": "elite", "faction": "bog", "pattern": ["slam", "slam", "grab", "wait 1.2"], "hp": 150, "power": 12, "def": 6, "speed": 2.0, "height": 2.1, "heavy": true, "poise": 14, "xp": 30, "gold": [5, 11], "down": {"resist": 2, "refill": 6, "stand": true, "counter": "slam"},
+      "moves": [
+        {"id": "slam", "anim": "smash", "t": [0.62, 0.12, 0.5], "dmg": 1.6, "reach": 1.9, "kb": 7, "down": true, "cd": 2.2, "w": 2},
+        {"id": "grab", "anim": "throw", "t": [0.5, 0.15, 0.6], "dmg": 2.1, "reach": 1.4, "grab": true, "cd": 5, "w": 1}
+      ] },
+    "caravan_guard": {"name": "Caravan Guard", "body": "chibi", "ai": "guard", "rank": "soldier", "faction": "lantern", "pattern": ["guard 2", "spear", "wait 1", "guard 2", "spear", "shieldbash", "wait 1"], "hp": 95, "power": 10, "def": 12, "speed": 2.2, "height": 1.8, "shield": "front", "xp": 24, "gold": [4, 9], "down": {"getUp": 0.8, "guard": 1.2, "counter": "shieldbash"},
+      "look": {"body": {"skin": "#e7b48f"}, "hat": {"id": "great_helm", "color": "#8a8e86"}, "top": {"id": "chainmail", "color": "#9aa09a"}, "bottom": {"id": "greaves", "color": "#6a6e66"}, "shoes": {"id": "heavy", "color": "#3a3a36"}, "cape": {"id": "long_cloak", "color": "#d8d8d0"}, "held": {"id": "fh_spear", "color": "#b0b4a0"}, "offhand": {"id": "fh_kite_shield", "color": "#e8e4d8", "emblem": "sun"}},
+      "moves": [
+        {"id": "spear", "anim": "thrust", "t": [0.48, 0.1, 0.4], "dmg": 1.2, "reach": 2.2, "kb": 3, "stun": 0.4, "cd": 1.6, "w": 3},
+        {"id": "shieldbash", "anim": "bash", "t": [0.5, 0.1, 0.5], "dmg": 1.0, "reach": 1.3, "kb": 7, "stun": 0.5, "cd": 4, "w": 1}
       ] }
   },
   "bosses": {
@@ -370,6 +391,23 @@
         {"id": "wail", "anim": "talk", "t": [1.0, 0.1, 0.6], "cd": 7, "w": 2, "aoe": {"at": "self", "r": 3.8, "dmg": 0.8, "stun": 1.0, "look": "shriek"}},
         {"id": "firestorm", "anim": "talk", "t": [0.9, 0.1, 0.6], "cd": 7, "w": 2, "phase": 1, "rain": {"n": 9, "r": 1.4, "delay": 1.0, "dmg": 1.4, "spread": 10, "down": true, "look": "greenfire", "leave": {"time": 2.5, "dmg": 0.35, "look": "greenfire"}}},
         {"id": "sweep", "anim": "attack", "t": [1.1, 0.1, 0.6], "cd": 8, "w": 3, "phase": 2, "cols": {"n": 7, "w": 1.3, "gap": 2.0, "delay": 1.2, "step": 0.14, "dmg": 1.6, "kb": 6, "up": 3, "down": true, "look": "greenfire", "dirX": -1}}
+      ] },
+    "hobb": {"name": "Hobb the Ferryman", "title": "Rook Gang ferry master", "body": "chibi", "ai": "boss", "patterns": [["jab", "jab", "boathook", "jab", "sweep"], ["jab", "jab", "boathook", "jab", "sweep", "dunk", "jab", "jab", "crew"]], "hp": 560, "power": 11, "def": 6, "speed": 2.7, "height": 2.0, "heavy": true, "poise": 28, "xp": 140, "gold": [36, 56], "down": {"resist": 2, "refill": 5, "limit": 2, "window": 9, "getUp": 0.55, "counter": "sweep"}, "phases": [0.5], "lines": {"start": "hobb_start", "phase": "hobb_phase", "end": "hobb_end"},
+      "look": {"body": {"skin": "#b98260", "build": "broad"}, "hair": {"id": "messy", "color": "#6a6a60"}, "facialHair": {"id": "full", "color": "#6a6a60"}, "hat": {"id": "bandana", "color": "#2a3a4a"}, "top": {"id": "duster", "color": "#3e4a3a"}, "bottom": {"id": "breeches", "color": "#2e3428"}, "shoes": {"id": "knee_boots", "color": "#1e1c18"}, "held": {"id": "fh_spear", "color": "#7a5a3a"}},
+      "moves": [
+        {"id": "jab", "anim": "thrust", "t": [0.45, 0.1, 0.4], "dmg": 1.1, "reach": 2.5, "kb": 2.5, "stun": 0.4, "cd": 1.2, "w": 3},
+        {"id": "sweep", "anim": "sweep", "t": [0.65, 0.14, 0.5], "dmg": 1.3, "reach": 2.6, "depth": 1.2, "back": true, "kb": 6, "stun": 0.5, "cd": 3.5, "w": 2},
+        {"id": "boathook", "anim": "throw", "t": [0.8, 0.05, 0.5], "cd": 5, "w": 2, "range": [3, 10], "shot": {"speed": 12, "range": 10, "dmg": 0.8, "stun": 0.3, "look": "hook", "pull": {"speed": 12, "stop": 1.3, "stun": 0.7}}},
+        {"id": "dunk", "anim": "smash", "t": [0.9, 0.1, 0.6], "cd": 7, "w": 2, "phase": 1, "aoe": {"at": "foe", "ahead": 0, "r": 1.7, "delay": 1.1, "dmg": 1.4, "kb": 5, "up": 3, "down": true, "look": "quake"}},
+        {"id": "crew", "anim": "point", "t": [0.5, 0.1, 0.4], "cd": 15, "w": 2, "phase": 1, "summon": ["smuggler", "bogfolk", "bogfolk"]}
+      ] },
+    "halloran": {"name": "Brother Halloran", "title": "Caravan master of the Lantern Order", "body": "chibi", "ai": "boss", "patterns": [["mace", "mace", "rush", "mace", "mace", "beam"], ["mace", "mace", "rush", "beam", "mace", "mace", "wall", "beam"]], "hp": 720, "power": 13, "def": 14, "speed": 2.4, "height": 1.95, "heavy": true, "poise": 36, "shield": "front", "xp": 230, "gold": [55, 80], "down": {"resist": 2, "refill": 5, "limit": 2, "window": 9, "getUp": 0.6, "guard": 1, "counter": "mace"}, "phases": [0.5], "lines": {"start": "halloran_start", "phase": "halloran_phase", "end": "halloran_end"},
+      "look": {"body": {"skin": "#e0b494", "build": "broad"}, "hair": {"id": "short", "color": "#c8c0b0"}, "facialHair": {"id": "full", "color": "#c8c0b0"}, "top": {"id": "g5_plate_cuirass", "color": "#a8aca4", "color2": "#c6e05a"}, "bottom": {"id": "g5_plate_cuisses", "color": "#7a7e76"}, "shoes": {"id": "g5_plate_sabatons", "color": "#3a3a36"}, "cape": {"id": "long_cloak", "color": "#e8e4d8"}, "decor": {"id": "belt_lantern", "color": "#d8ff6a"}, "held": {"id": "g5_morningstar", "color": "#b0b4a0"}, "offhand": {"id": "tower_shield", "color": "#e8e4d8", "emblem": "sun"}},
+      "moves": [
+        {"id": "mace", "anim": "smash", "t": [0.5, 0.12, 0.4], "dmg": 1.2, "reach": 1.9, "kb": 4, "stun": 0.45, "cd": 1.6, "w": 3},
+        {"id": "rush", "anim": "bash", "t": [0.8, 0.5, 0.5], "dmg": 1.3, "reach": 1.5, "kb": 7, "down": true, "move": 9, "cd": 5.5, "w": 2, "range": [3, 9]},
+        {"id": "beam", "anim": "point", "t": [1.1, 1.0, 0.6], "cd": 8, "w": 2, "beam": {"len": 11, "depth": 0.7, "dmg": 0.45, "hits": 6, "kb": 3}},
+        {"id": "wall", "anim": "point", "t": [0.5, 0.1, 0.4], "cd": 16, "w": 2, "phase": 1, "summon": ["caravan_guard", "caravan_guard"]}
       ] }
   }
 }

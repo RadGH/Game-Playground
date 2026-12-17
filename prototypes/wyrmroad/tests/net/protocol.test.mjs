@@ -55,7 +55,7 @@ test('junk heroes are refused, each with a reason the screen can show', () => {
   // odd but harmless fields are cleaned, not refused
   const r = cleanHero(data, { ...ok, name: '', xp: 1e12, preset: { format: 'tabard-look', hair: { id: 'x'.repeat(80), color: '#fff' }, 'bad key': 1, deep: { a: { b: 1 } }, slots: { mainhand: { item: 'legend_blade' } } }, story: { reached: 99 } });
   assert.ok(!r.error); assert.equal(r.name, 'Vanguard'); assert.equal(r.xp, data.classes.levels[2] - 1, 'xp kept inside the level');
-  assert.equal(r.reached, 5, 'no choices yet: the road ends at Crownhollow (Acts II/III follow choices)'); assert.equal(r.preset.hair.color, '#3b2618', 'a bad colour → the default'); assert.equal(r.preset.hair.id, 'short', 'an over-long id → the default'); assert.equal(r.preset.deep, undefined); assert.equal(r.preset.slots, undefined, 'no gear claims');
+  assert.equal(r.reached, 7, 'no choices yet: the road ends at Crownhollow (Acts II/III follow choices)'); assert.equal(r.preset.hair.color, '#3b2618', 'a bad colour → the default'); assert.equal(r.preset.hair.id, 'short', 'an over-long id → the default'); assert.equal(r.preset.deep, undefined); assert.equal(r.preset.slots, undefined, 'no gear claims');
   assert.equal(cleanHero(data, { ...ok, preset: { look: 'not a preset' } }).preset, null, 'not a preset: a default traveller is drawn');
 });
 

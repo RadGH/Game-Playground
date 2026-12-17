@@ -21,10 +21,11 @@
 // T.foeGetUpGrace after, and one knocked down in the last T.foeDownGuard s is only staggered (no floor chains).
 import { rng } from './rng.js';
 import { heroStats, rollItem, levelFor, baseOf, BLOCK_KINDS } from './items.js';
-import { heroSpell, rankedSpell, spellGrowth } from './spells.js';
+import { heroSpell, rankedSpell, spellGrowth, chargeBoon } from './spells.js';
+import { boonsFor, allyBoost, cond, optionOf, choiceOf, cleanFlags } from './choices.js';
 import { thinkFoe, bossPhaseCheck, breakString, beatOpen, takeBeat } from './foes.js';
 import { stepSquads, officerDown, stepFlee, crowdSeparate } from './squads.js';
-import { stageStep, stageStart, bossArrives } from './stage.js';
+import { stageStep, stageStart, bossArrives, spotChosen } from './stage.js';
 import { botInput } from './bots.js';
 import { stepBig, isBig, skyStep } from './big.js';
 
@@ -34,7 +35,7 @@ export const EVENTS = ['move', 'hit', 'block', 'perfect', 'shieldblock', 'armor'
   'respawn', 'gone', 'loot', 'gold', 'xp', 'levelUp', 'food', 'pickup', 'pickupBreak', 'crate', 'shot', 'zoneWarn', 'zoneHit',
   'spell', 'fight', 'wave', 'go', 'boss', 'bossPhase', 'line', 'sectionClear', 'chapterClear', 'chapterLost', 'grab',
   'land', 'heal', 'buff', 'cooldown', 'quake', 'stagger', 'hook', 'channel', 'riposte', 'kit', 'roll', 'use',
-  'rise', 'expose', 'sky', 'gust', 'calm', 'bossScene', 'enrage', 'squad', 'officer', 'engage', 'squadBreak', 'fled', 'volley'];
+  'rise', 'expose', 'sky', 'gust', 'calm', 'bossScene', 'enrage', 'squad', 'officer', 'engage', 'squadBreak', 'fled', 'volley', 'chosen', 'spotWait'];
 
 /** Input presses (edges); `defend` is held and its press is found by the sim (h.defWas). */
 export const EDGES = ['attack', 'heavy', 'spell'];
@@ -46,7 +47,7 @@ export function defendKind(G, h) {
 }
 /** New gear on a hero in a chapter (the bag mid-chapter, tests): numbers, the spell it casts, how long it charges. */
 export function regear(G, e, gear) {
-  const st = heroStats(G.data.classes, G.data.items, { cls: e.cls, level: e.level, gear });
+  const st = heroStats(G.data.classes, G.data.items, { cls: e.cls, level: e.level, gear, boons: e.boons });
   const r = e.hp / (e.max || 1);
   e.gear = gear; e.stats = st; e.max = st.hp; if (e.hp > 0) e.hp = Math.max(1, Math.round(st.hp * r));
   if (e.spell !== st.spellId) { e.spell = st.spellId; e.charge = Math.min(e.charge, heroSpell(G.data.classes, st, e.level)?.charge || 1); }
@@ -70,7 +71,7 @@ export function kitLearned(CLASSES, cls, from, to) {
 /** What Spell/Action does for this hero right now: use a spot, pick up a road weapon, or cast. The HUD and the touch
  *  button read the same answer ("Talk", "Pick up", the spell's name). */
 export function actionOf(G, h) {
-  const spot = G.props.find(p => p.type === 'spot' && !p.used && Math.hypot(p.x - h.x, (p.z - h.z) * 1.3) <= 1.2);
+  const spot = G.props.find(p => p.type === 'spot' && spotOpen(G, p, h) && Math.hypot(p.x - h.x, (p.z - h.z) * 1.3) <= (p.reach || 1.2));
   if (spot) return { kind: 'use', prop: spot, label: spot.label || 'Use' };
   const wpn = !h.pickup && G.props.find(p => p.type === 'weapon' && !p.taken && Math.abs(p.x - h.x) <= 1.1 && Math.abs(p.z - h.z) <= 0.8);
   if (wpn) return { kind: 'pickup', prop: wpn, label: 'Pick up' };
@@ -79,9 +80,45 @@ export function actionOf(G, h) {
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sgn = v => (v < 0 ? -1 : 1);
+/** R7: can this hero use this spot now? (a section's spot only in its own fight; a per-hero spot once per hero) */
+export function spotOpen(G, p, h) {
+  if (p.used || (p.perHero && p.by?.includes(h.pid))) return false;
+  if (p.sec != null && (p.sec !== G.secI || G.phase !== 'fight')) return false;   // (the online mirror reads this too)
+  return alive(h) && h.state !== 'held';
+}
+/** The option a bot (or a room nobody answers) picks: the one marked bot, else the first. */
+export const botPick = (G, choiceId) => { const c = choiceOf(G.data, choiceId); return (c?.options.find(o => o.bot) || c?.options[0])?.id || null; };
+/**
+ * R7: a hero answered a spot's choice in the street (js/ui/choice.js locally; the room's 'choose' message online — a
+ * world choice only from the lead hero / the host, the caller checks). The hero's own flags take it at once (a boon
+ * changes their numbers now); a world choice also goes into G.flags and plays out in this fight (stage.js spotChosen).
+ * → true when taken. The save's side (gold paid, items) follows the 'chosen' event on the device that owns the hero.
+ */
+export function chooseSpot(G, pid, choiceId, pick) {
+  const h = G.heroes.find(x => x.pid === pid), o = optionOf(G.data, choiceId, pick), C = choiceOf(G.data, choiceId);
+  // in reach (with a little slack: the card was opened in reach, an online answer arrives a moment later)
+  const p = G.props.find(x => x.type === 'spot' && x.choice === choiceId && h && spotOpen(G, x, h) && Math.hypot(x.x - h.x, (x.z - h.z) * 1.3) <= (x.reach || 1.2) + 1);
+  if (!h || !o || !p) return false;
+  if (p.perHero) { (p.by ||= []).push(pid); if (G.heroes.every(x => x.state === 'gone' || p.by.includes(x.pid))) p.used = true; }
+  else p.used = true;
+  h.flags = { ...(h.flags || {}), [choiceId]: pick };
+  refreshBoons(G, h);
+  if (C.world) G.flags = { ...G.flags, [choiceId]: pick };
+  // (an answer arrives between steps — the screen, the room server — so its event goes out with the next step)
+  (G.outbox ||= []).push({ type: 'chosen', id: h.id, pid, choice: choiceId, pick, world: !!C.world, x: p.x, z: p.z });
+  if (C.world || p.sec != null) spotChosen(G, p, pick);
+  return true;
+}
+/** A hero's boons from their choices for this chapter's act, and their numbers again (a choice made mid-chapter). */
+export function refreshBoons(G, h) {
+  h.boons = boonsFor(G.data, h.flags || {}, G.ch.act || 1);
+  const r = h.hp / (h.max || 1), st = heroStats(G.data.classes, G.data.items, { cls: h.cls, level: h.level, gear: h.gear, boons: h.boons });
+  h.stats = st; h.max = st.hp; if (h.hp > 0) h.hp = Math.max(1, Math.round(st.hp * r));
+  h.chargeMax = heroSpell(G.data.classes, st, h.level)?.charge || 1; h.charge = Math.min(h.charge || 0, h.chargeMax);
+}
 
 /** Start a chapter. heroes: [{ pid, name, cls, level, xp, gear, ctrl: 'player' | 'bot', preset }] (preset: the Tabard look, only drawn) */
-export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, ally = true }) {
+export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, ally = true, flags = null }) {
   const ch = data.chapters.chapters.find(c => c.id === chapter) || data.chapters.chapters[0];
   const chIndex = data.chapters.chapters.indexOf(ch);
   // tier = the chapter's strength step (loot, gold, enemy numbers); chIndex is only its place in the full list of 24
@@ -90,6 +127,8 @@ export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, a
     nextId: 1, phase: 'walk', secI: section, waveI: 0, camX: 0, quakeT: 0, over: false, outcome: null, said: new Set(),
     stats: { kills: 0, time: 0, damage: {}, spellDamage: {} },
     squads: [], beatAt: {}, volleyAt: 0, volleyNow: false, xpShare: 1,
+    // R7: the world's choices (the lead hero's locally, the host's online): which squads come, skipped fights, chests
+    flags: cleanFlags(data, flags || heroes.find(h => (h.ctrl || 'player') === 'player')?.flags || heroes[0]?.flags || {}),
   };
   heroes.forEach((h, i) => addHero(G, h, i));
   if (ally && ch.ally && G.heroes.length === 1) addAlly(G, ch.ally);
@@ -99,7 +138,8 @@ export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, a
 
 export function addHero(G, h, i = G.heroes.length) {
   const { data, T } = G;
-  const st = heroStats(data.classes, data.items, { cls: h.cls, level: h.level || 1, gear: h.gear || {} });
+  const flags = cleanFlags(data, h.flags || {}), boons = boonsFor(data, flags, G.ch.act || 1);
+  const st = heroStats(data.classes, data.items, { cls: h.cls, level: h.level || 1, gear: h.gear || {}, boons });
   const startX = (G.ch.sections[G.secI - 1]?.at ?? 0) + 2 + (G.secI ? 2 : 0);
   const e = baseEntity(G, {
     side: 'hero', team: 0, kind: h.cls, pid: h.pid, name: h.name || data.classes.classes[h.cls].name, ctrl: h.ctrl || 'player',
@@ -108,7 +148,7 @@ export function addHero(G, h, i = G.heroes.length) {
   // the spell (R3): the class's own, or the one its trinket gives; charged from the start
   const spell = st.spellId;
   Object.assign(e, {
-    stats: st, cls: h.cls, level: h.level || 1, xp: h.xp || 0, gear: h.gear || {}, preset: h.preset || null,
+    stats: st, flags, boons, cls: h.cls, level: h.level || 1, xp: h.xp || 0, gear: h.gear || {}, preset: h.preset || null,
     spell, charge: 0, chargeMax: heroSpell(data.classes, st, h.level || 1)?.charge || 1, mendLeft: 0,
     lives: T.lives + (st.effects.some(f => f.id === 'extralife') ? 1 : 0), combo: 0, comboT: 0,
     buf: Object.fromEntries([...EDGES, 'defend'].map(k => [k, 0])), defWas: false, blockT: 0, pickup: null, reviveT: 0, downClock: 0,
@@ -120,7 +160,9 @@ export function addHero(G, h, i = G.heroes.length) {
 
 function addAlly(G, allyId) {
   const a = G.data.chapters.allies[allyId], def = G.data.enemies.bosses[a.foe];
-  const e = makeFoe(G, a.foe, def, G.heroes[0].x - 1.2, -1.2, { team: 0, side: 'ally', hpMul: a.hpMul, dmgMul: a.dmgMul, name: a.name });
+  const k = 1 + allyBoost(G.data, G.flags, allyId, G.ch.act || 1);   // R7: Grell spared or robbed at the mill bridge
+  const e = makeFoe(G, a.foe, def, G.heroes[0].x - 1.2, -1.2, { team: 0, side: 'ally', hpMul: a.hpMul * k, dmgMul: a.dmgMul * k, name: a.name });
+  e.boostK = k;
   e.state = 'idle';
   G.foes.push(e);
 }
@@ -147,17 +189,21 @@ export const heroCount = G => Math.max(1, G.heroes.filter(h => h.state !== 'gone
  * T.coopHealth (bosses T.coopBossHealth) of health and T.coopDamage of power — co-op also brings more squads (squads.js squadsFor).
  */
 export function makeFoe(G, type, def, x, z, o = {}) {
-  const { T } = G, tier = G.ch.tier, n = heroCount(G), boss = def.ai === 'boss', ally = o.team === 0;
-  const hpMul = (o.hpMul || 1) * (ally ? 1 : T.foeHealth * tierK(tier, 0.32) * (1 + (boss ? T.coopBossHealth : T.coopHealth) * (n - 1)));
+  const { T } = G, tier = G.ch.foeTier ?? G.ch.tier, n = heroCount(G), boss = def.ai === 'boss', ally = o.team === 0;
+  const bo = ally ? null : chapterBoost(G);
+  const hpMul = (o.hpMul || 1) * (ally ? 1 : T.foeHealth * tierK(tier, 0.32) * (1 + (boss ? T.coopBossHealth : T.coopHealth) * (n - 1))) * (bo?.health || 1);
   const max = Math.round(def.hp * hpMul);
   return baseEntity(G, {
     side: o.side || 'foe', team: o.team ?? 1, kind: type, def, name: o.name || def.name, x, z, y: def.float || 0, hp: max, max,
-    power: def.power * tierK(tier, 0.22) * (o.dmgMul || 1) * (ally ? 1 : 1 + T.coopDamage * (n - 1)), cut: def.def / (def.def + 60), boss,
+    power: def.power * tierK(tier, 0.22) * (o.dmgMul || 1) * (ally ? 1 : 1 + T.coopDamage * (n - 1)) * (bo?.power || 1), cut: def.def / (def.def + 60), boss,
     ai: { think: 0.3 + G.rand() * 0.5, cd: {}, target: null, wait: 0, phase: 0, angry: null, pi: 0, stepT: 0, turn: false, askT: null, inString: false },
     poiseDmg: 0, state: o.team === 0 ? 'idle' : 'enter', enterT: 0.9, dir: -1,
     downMeter: def.down?.resist || 0, meterT: 0, downs: [], guardT: 0, counter: null,
   });
 }
+
+/** R7: a chapter made harder (or easier) by a world choice: chapter `boost`: [{ if, health, power }] (the first that holds). */
+export function chapterBoost(G) { return (G.ch.boost || []).find(b => cond(G.flags, b.if)) || null; }
 
 export function spawnFoe(G, type, x, z) {
   const def = G.data.enemies.foes[type] || G.data.enemies.bosses[type];
@@ -207,6 +253,7 @@ export const edgeK = (G, z) => ((G.T.camDistance || 15) - z) / (G.T.camDistance 
 // ------------------------------------------------------------------------------------------------ the step
 export function step(G, inputs = {}) {
   const dt = STEP; G.events.length = 0;
+  if (G.outbox?.length) { G.events.push(...G.outbox); G.outbox.length = 0; }   // R7: answers given between steps
   if (G.over) return G;
   // a pre-boss story scene holds everything (no clock, no moves) until releaseHold(G)
   if (G.hold) { if (!G.hold.go) return G; const sec = G.hold.sec; G.hold = null; bossArrives(G, sec); }
@@ -445,7 +492,15 @@ function startCounter(G, h) {
 /** Spell/Action: use what is in reach, else pick up a road weapon, else cast the spell. */
 function action(G, h) {
   const A = actionOf(G, h);
-  if (A.kind === 'use') { A.prop.used = true; G.events.push({ type: 'use', id: h.id, pid: h.pid, prop: A.prop.id, what: A.prop.what || null }); return; }
+  if (A.kind === 'use') {
+    const p = A.prop;
+    if (p.choice) {   // R7: a choice in the street — the screen asks the player; a bot answers at once
+      G.events.push({ type: 'use', id: h.id, pid: h.pid, prop: p.id, choice: p.choice, world: !!choiceOf(G.data, p.choice)?.world });
+      if (h.ctrl === 'bot') chooseSpot(G, h.pid, p.choice, botPick(G, p.choice));
+      return;
+    }
+    p.used = true; G.events.push({ type: 'use', id: h.id, pid: h.pid, prop: p.id, what: p.what || null }); return;
+  }
   if (A.kind === 'pickup') { tryPickup(G, h); return; }
   castSpell(G, h);
 }
@@ -929,7 +984,7 @@ function reward(G, o) {
 export function levelUp(G, h, lv) {
   const was = h.level;
   h.level = lv;
-  const st = heroStats(G.data.classes, G.data.items, { cls: h.cls, level: lv, gear: h.gear });
+  const st = heroStats(G.data.classes, G.data.items, { cls: h.cls, level: lv, gear: h.gear, boons: h.boons });
   const dhp = st.hp - h.max; h.stats = st; h.max = st.hp; h.hp = Math.min(h.max, h.hp + dhp + Math.round(h.max * 0.25));
   // for the level-up banner: the Defend upgrade(s) this level brings, by name, and what grew in the spell (null when none)
   const moves = kitLearned(G.data.classes, h.cls, was, lv), grew = spellGrowth(G.data.classes, h.spell, was, lv);
@@ -1006,7 +1061,7 @@ function castSpell(G, h) {
 
 /** The spell a hero in a chapter casts now: h.spell (its trinket may have made it another) at their level, with the
  *  trinket's change — a fresh copy (the bots, the cast and the HUD read it). */
-export const spellOf = (G, h) => rankedSpell(G.data.classes, h.spell, h.level, h.stats?.spellMod);
+export const spellOf = (G, h) => chargeBoon(rankedSpell(G.data.classes, h.spell, h.level, h.stats?.spellMod), h.stats);
 /** A trinket's change rides on every blow of a spell: each object in it that deals damage carries the mark. */
 function tagSpell(o, mod, depth = 0) {
   if (!o || typeof o !== 'object' || Array.isArray(o) || depth > 4) return;
@@ -1289,7 +1344,7 @@ function stepProps(G, dt) {
         if (!alive(h) || Math.abs(h.x - p.x) > 0.7 || Math.abs(h.z - p.z) > 0.6 || h.y > 0.5) continue;
         if (p.type === 'food' && h.hp >= h.max) continue;   // leave food for someone who needs it
         p.taken = true;
-        if (p.type === 'food') { const amt = Math.round(h.max * G.T.foodHeal); h.hp = Math.min(h.max, h.hp + amt); G.events.push({ type: 'food', id: h.id, pid: h.pid, amount: amt, kind: p.kind }); }
+        if (p.type === 'food') { const amt = Math.round(h.max * G.T.foodHeal * (h.stats.foodK ?? 1)); h.hp = Math.min(h.max, h.hp + amt); G.events.push({ type: 'food', id: h.id, pid: h.pid, amount: amt, kind: p.kind }); }
         else { h.gold += p.amount; G.events.push({ type: 'gold', pid: h.pid, amount: p.amount, x: p.x, z: p.z }); }
         break;
       }

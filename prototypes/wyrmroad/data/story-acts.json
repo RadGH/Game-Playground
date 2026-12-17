@@ -19,6 +19,7 @@
       ["grell", "Where she lay, the ground's split open. It breathes. Cold, like a cellar."],
       ["hero", "She's gone. Aldric's gone. What's left to be afraid of?"],
       ["maud", "Whatever she was lying on, little blade."],
+      ["maud","You took my cloak in Thornwood, little blade. I am still here, and I still know more than you.",null,"maud_fate=finish"],
       ["maud", "You think the first Lamplords chained a wyrm for fun? She wasn't their prisoner. She was the lid.", {"anim": "point", "cam": "two"}],
       ["grell", "And you lifted it. Lovely. Rooks, with me.", [{"anim": "point"}, {"who": "grell", "exit": true, "wait": 1.4}]]
     ] },
@@ -33,6 +34,10 @@
       ["marrow", "The other half said 'and then I will be free'."],
       ["hero", "What is it? What's down there?"],
       ["marrow", "The Undermaw. Go and see. It will be so pleased to meet you."],
+      ["@ask","marrow_fate"],
+      ["marrow","You leave me my lantern? Then my dead will remember your face.",null,"marrow_fate=spare"],
+      ["hero","The lantern. Give it here.",{"anim":"point"},"marrow_fate=finish"],
+      ["marrow","Take it. The dark has no need of a lantern.",null,"marrow_fate=finish"],
       ["grell", "He jumped. He just... jumped in."],
       ["maud", "Then so do we. There are steps cut in the wall. Old ones."]
     ] },
@@ -48,7 +53,8 @@
       ["hollow_aldric", "Child. You came down. Of course you did. I taught you that."],
       ["hero", "Brother? You're... your skin. There are roots in your skin."],
       ["hollow_aldric", "It caught me when I fell. It is very kind. It only wants a little of you."],
-      ["hollow_aldric", "Come here. Let me show you how warm it is."]
+      ["hollow_aldric", "Come here. Let me show you how warm it is."],
+      ["hero","Marrow's dead... they're climbing out on our side.",{"anim":"point"},"marrow_fate=spare"]
     ] },
     "uw_outro": { "place": "The root chamber", "cast": ["hollow_aldric", "maud"], "lines": [
       ["hollow_aldric", "...The roots let go. I can hear myself again."],
@@ -113,7 +119,10 @@
       ["orsolya", "The Queen will not let a second Lamplord rise. Not while I breathe."],
       ["voice", "THEN STOP HER BREATHING."],
       ["hero", "Aldric. That's Aldric's voice. Inside the glass."],
-      ["voice", "where else would I be, child? I poured myself in as I fell. we are going to do great things."]
+      ["voice", "where else would I be, child? I poured myself in as I fell. we are going to do great things."],
+      ["@ask","orsolya_fate"],
+      ["orsolya","You would let me ride home armed? Then I will tell the Queen what I saw here.",null,"orsolya_fate=spare"],
+      ["orsolya","Take it. It never stopped anything that mattered.",{"mood":"angry"},"orsolya_fate=finish"]
     ] },
     "rh_intro": { "place": "Rookhaven, on the marsh", "cast": ["tamsin", "grell"], "lines": [
       ["tamsin", "Turn round. Please. Millbrook came here. We're Rooks now, all of us."],
@@ -128,6 +137,7 @@
     ] },
     "rh_outro": { "place": "Rookhaven", "cast": ["grell", "tamsin"], "lines": [
       ["voice", "finish him."],
+      ["grell","You ran me down the whole jetty. Keep the hook. It was never lucky for me.",null,"grell_chase=chase"],
       ["hero", "No."],
       ["voice", "...weak. then come to the Kiln, where the glass was blown. I will make you strong."],
       ["tamsin", "Who are you talking to?"],
@@ -145,6 +155,9 @@
     ] },
     "kiln_outro": { "place": "The furnace floor", "cast": ["sabel"], "lines": [
       ["sabel", "...Do it, then. Choose. Everyone has to, in the end."],
+      ["@ask","sabel_fate"],
+      ["sabel","Keep your mercy warm. You will need it at the end of your road.",null,"sabel_fate=spare"],
+      ["sabel","Take it. Glass breaks. Everything breaks.",null,"sabel_fate=finish"],
       ["voice", "pour yourself in. the wyrm obeys forever. no one ever kneels to anyone else again."],
       ["ossmara", "SMALL ONE. I HAVE WORN THIS LEASH FOR AN AGE. I WILL NOT BEG."]
     ],
@@ -276,6 +289,8 @@
     "sg_boss": { "place": "The throne yard", "cast": ["isolde", "orsolya"], "lines": [
       ["isolde", "So. The farm-hand with the leash."],
       ["isolde", "My mother fought the last Lamplord. I suppose it's my turn."],
+      ["orsolya","Majesty, this one let me ride home. Half the Silver will not draw on them.",null,"orsolya_fate=spare"],
+      ["isolde","Then I will do it myself.",{"mood":"angry"},"orsolya_fate=spare"],
       ["voice", "she has no wyrm. we do."]
     ] },
     "sg_outro": { "place": "The throne yard", "cast": ["isolde"], "lines": [
@@ -287,6 +302,7 @@
     "ls_intro": { "place": "Millbrook, at night", "cast": ["tamsin", "grell"], "lines": [
       ["tamsin", "Barricades on the mill bridge. Pitchforks. Everyone we grew up with."],
       ["grell", "We're not letting you take Millbrook. Not this one."],
+      ["grell","You chased me across my own marsh. You won't chase me out of Millbrook.",{"mood":"angry"},"grell_chase=chase"],
       ["hero", "I don't want to take it. I want to come home."],
       ["voice", "you can't go home with me in your hand, child."]
     ] },
@@ -305,6 +321,7 @@
       ["hero", "Where... is this?"],
       ["voice", "home. mine. it's warm, isn't it? green and warm.", {"cam": "voice"}],
       ["voice", "a lantern only needs one mind. i was here first."],
+      ["voice","the Kilnkeeper sent her blessing with you. how sweet. it will not save you.",null,"sabel_fate=spare"],
       ["hero", "Then I'll put you out.", {"cam": "low"}]
     ] },
     "lv_boss": { "place": "The lantern's wick", "cast": ["voice"], "lines": [
@@ -323,6 +340,7 @@
       ["grell", "Heard you smashed it. Heard it right across the marsh."],
       ["hero", "You came back."],
       ["grell", "You put it down. That's all I wanted. Now look at her."],
+      ["maud","Sabel's monks let us through the Kiln road. They said you spared their mother.",null,"sabel_fate=spare"],
       ["maud", "The leash cut deep. She doesn't know friend from foe. She's burning the fells."],
       ["ossmara", "CHAINS— NO MORE— GET OFF— GET OFF ME—"]
     ] },
@@ -345,11 +363,13 @@
     ] },
     "wl_boss": { "place": "The lantern tower, ruined", "cast": ["wraith_vessa"], "lines": [
       ["wraith_vessa", "The Lamplord promised. The Lamplord always keeps his promises."],
+      ["wraith_vessa","You. You let me go at the pier. Why won't you let me go now?",null,"vessa_fate=spare"],
       ["corwen", "That's Vessa. She drowned off the pier at Saltmere."],
       ["hero", "Then let's give her some rest."]
     ] },
     "wl_outro": { "place": "Greyspire", "cast": ["wraith_vessa", "corwen"], "lines": [
       ["wraith_vessa", "...cold. I was so cold. Thank you."],
+      ["wraith_vessa","You spared me twice now. I will not forget it, wherever I am going.",null,"vessa_fate=spare"],
       ["wraith_vessa", "He's gone to the Crown. To make a new lantern. From her heart."],
       ["ossmara", "LET HIM TRY."],
       ["corwen", "Crownhollow, then. Where it all started."]

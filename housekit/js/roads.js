@@ -147,7 +147,7 @@ export function connectRoads(desc, S, { bounds = null } = {}) {
   const R = S.roads;
   const streets = (desc.streets || []).map((st, i) => ({ ...st, id: st.id || 'street' + (i + 1), pts: streetLine(st), width: widthOf(st, S), tier: tierOf(st) }));
   const squares = [...(desc.markets || []), ...(desc.squares || [])].map((m, i) => ({ id: m.id || 'market' + (i + 1), at: m.at || [0, 0], size: m.size || S.market.size, yaw: m.yaw || 0, shops: m.shops ?? S.market.shops }));
-  const bridges = (desc.bridges || []).map((b, i) => ({ id: 'bridge' + (i + 1), a: b.a, b: b.b, width: b.width ?? S.bridges?.[b.kind || 'wood']?.width ?? 3.2 }));
+  const bridges = (desc.bridges || []).map((b, i) => ({ id: 'bridge' + (i + 1), a: b.a, b: b.b, width: b.width ?? S.bridges?.[b.kind || 'wood']?.width ?? 3.2, road: b.road }));
   const B = desc.bounds || bounds || autoBounds(desc, streets, R.exitMargin);
   const net = { streets, squares, bridges, gates: [], exits: desc.exits || [], bounds: B, joins: [] };
   // forward along the ray from an end: the nearest street centre line, square edge or the plot's edge
@@ -241,6 +241,7 @@ export function connectRoads(desc, S, { bounds = null } = {}) {
   // nearest street must lie ahead of the end)
   const drives = net.drives = (desc.drives || []).filter(dv => dv.pts?.length > 1).map(dv => ({ pts: dv.pts, width: dv.width ?? 3.4 }));
   for (const br of net.bridges) for (const [p, q] of [[br.a, br.b], [br.b, br.a]]) {
+    if (br.road === false) continue;   // the game lays its own path to this bridge (Wyrmroad's Fenmere causeway, 2026-12-17)
     const touch = [...net.streets, ...drives].some(st => [0, 1].some(e => dist(endPt(st, e), p) <= Math.max(1.5, br.width / 2 + 0.3)) || lineClosest(st.pts, p).d <= st.width / 2 + 0.3);
     if (touch) continue;
     const d = unit(sub(p, q)), ahead = castRay(p, d, null), nb = nearestStreet(p, null, d);

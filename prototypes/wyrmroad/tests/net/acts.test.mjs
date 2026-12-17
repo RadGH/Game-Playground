@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { setup, heroOf, data } from './harness.mjs';
 import { bossSceneLimit } from '../../server/room.js';
 
-const FREE = { story: { reached: 8, choices: { act1: 'free' } } };      // at Bellwater on the free road
+const FREE = { story: { reached: 10, choices: { act1: 'free' } } };     // at Bellwater on the free road (R7: eight Act I chapters)
 
 async function room(env, { host = FREE, chapter = 'brokenreach', section = data.chapters.chapters.find(c => c.id === 'brokenreach').sections.findIndex(s => s.boss) } = {}) {
   const a = env.client('Ann'), b = env.client('Ben');
@@ -34,11 +34,11 @@ test('the room lists the host\'s own road, and only that', () => {
   const env = setup();
   const a = env.client('Ann');
   a.send({ t: 'create' });
-  a.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { story: { reached: 7, choices: { act1: 'hold' } } }) });
+  a.send({ t: 'me', hero: heroOf('vanguard', 'Ann', { story: { reached: 9, choices: { act1: 'hold' } } }) });
   const r = a.room;
-  assert.deepEqual(r.road.slice(6), ['kingsway', 'rookhaven', 'kiln'], 'the hold road follows Act I');
+  assert.deepEqual(r.road.slice(8), ['kingsway', 'rookhaven', 'kiln'], 'the hold road follows Act I');
   assert.ok(!r.road.includes('brokenreach'), 'the other road is not named');
-  assert.deepEqual(r.pickable, r.road.slice(0, 8));
+  assert.deepEqual(r.pickable, r.road.slice(0, 10));
   a.send({ t: 'pick', chapter: 'brokenreach' });
   assert.ok(a.errs.some(e => e.code === 'pick'), 'a chapter off the host\'s road is refused');
   a.send({ t: 'pick', chapter: 'rookhaven' });
@@ -75,7 +75,7 @@ test('a pre-boss scene never freezes the room: past its time the boss walks in w
 
 test('the host\'s choice at a fork: the result carries it and the road\'s next chapter', async () => {
   const env = setup();
-  const { a, b, R } = await room(env, { host: { story: { reached: 5, choices: {} } }, chapter: 'crownhollow', section: 0 });
+  const { a, b, R } = await room(env, { host: { story: { reached: 7, choices: {} } }, chapter: 'crownhollow', section: 0 });
   assert.equal(R.phase, 'play');
   R.G.over = true; R.G.outcome = 'won';                                   // as if the last fight just fell
   env.run(0.1);

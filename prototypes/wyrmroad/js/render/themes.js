@@ -74,6 +74,13 @@ function roadTex(kind, seed = 3) {
       g.strokeStyle = 'rgba(240,190,60,0.7)'; g.lineWidth = 2;
       for (let i = 0; i < 5; i++) { g.beginPath(); let x = r() * W, y = 0; g.moveTo(x, y); while (y < H) { y += 16; x += (r() - 0.5) * 22; g.lineTo(x, y); } g.stroke(); }
     }
+    // ---- R7: the High Pass — packed snow with two brown cart ruts and hoof marks between them
+    else if (kind === 'snow') {
+      fill('#d6dbe2');
+      for (let i = 0; i < 700; i++) { g.fillStyle = r() < 0.5 ? `rgba(150,160,180,${0.08 + r() * 0.12})` : `rgba(255,255,255,${0.2 + r() * 0.3})`; g.beginPath(); g.ellipse(r() * W, r() * H, 2 + r() * 9, 1 + r() * 4, r() * 3, 0, Math.PI * 2); g.fill(); }
+      for (const y0 of [70, 186]) { g.fillStyle = 'rgba(96,74,52,0.62)'; g.fillRect(0, y0, W, 20); g.fillStyle = 'rgba(60,44,30,0.4)'; for (let x = 0; x < W; x += 6) g.fillRect(x, y0 + 4 + r() * 10, 4, 3); }
+      for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(120,96,70,0.35)'; g.beginPath(); g.ellipse(r() * W, 110 + r() * 50, 4, 5, 0, 0, Math.PI * 2); g.fill(); }
+    }
     // ---- Acts II/III surfaces (themes-acts.js)
     else if (kind === 'cracked' || kind === 'ash' || kind === 'mud' || kind === 'bronze') {
       const base = { cracked: '#4a4c56', ash: '#3a3432', mud: '#3e3a26', bronze: '#4a3a2c' }[kind];

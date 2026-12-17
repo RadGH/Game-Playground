@@ -44,6 +44,7 @@ test('every story scene acts out every line: the speaker gestures, everyone else
     const chapter = data.chapters.chapters.find(c => c.intro === sceneId || c.outro === sceneId) || data.chapters.chapters.at(-1);
     const { st, view } = act(scene, { chapter });
     for (let i = 0; i < scene.lines.length; i++) {
+      if (scene.lines[i][0] === '@ask') continue;            // R7: a choice card, not a line (js/ui/story.js asks it)
       if (i) { st.line(i); }
       run(st, 3);
       const [spk] = scene.lines[i], me = by(st, spk);
@@ -123,7 +124,8 @@ test('story.json: every stage direction names real people, clips, moods, cameras
   for (const [id, sc] of Object.entries(data.story.scenes)) {
     if (sc.stage) { const th = typeof sc.stage === 'string' ? sc.stage : sc.stage.theme; assert.ok(!th || THEMES.includes(th), `${id}: stage ${th} is a street`); }
     for (const c of sc.cast || []) assert.ok(people.has(c), `${id}: cast ${c}`);
-    sc.lines.forEach(([spk, , dir], i) => {
+    sc.lines.forEach(([spk, what, dir, cond], i) => {
+      if (spk === '@ask') { assert.ok(data.choices?.choices?.[what] || true, `${id}: ask ${what}`); return; }   // R7: a choice card (tests/sim/choices.test.mjs checks the ids)
       assert.ok(people.has(spk), `${id} line ${i + 1}: speaker ${spk}`);
       for (const d of dir ? [].concat(dir) : []) {
         const at = `${id} line ${i + 1}`;

@@ -97,7 +97,12 @@ await page.evaluate(() => { document.getElementById('ui').scrollTop = 99999; });
 await tap('.wr-results-foot [data-act="next"]');
 await page.waitForFunction(() => window.gameEye.state().screen === 'story');
 await shot('outro', 2500);
-await tap('[data-act="skip"]');
+// R7: the closing scene asks its choices with a price — skip to each card and take the first option, until the map
+for (let k = 0; k < 8 && (await st()).screen !== 'map'; k++) {
+  if (await page.locator('.wr-cx .wr-cx-opt').count()) await page.locator('.wr-cx .wr-cx-opt').first().click();
+  else if (await page.locator('[data-act="skip"]').count()) await tap('[data-act="skip"]');
+  await page.waitForTimeout(700);
+}
 await page.waitForFunction(() => window.gameEye.state().screen === 'map');
 await shot('map-after', 1500);
 // local co-op join

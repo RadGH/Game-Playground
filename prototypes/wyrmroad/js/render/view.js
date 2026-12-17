@@ -1,6 +1,6 @@
 // Wyrmroad's 3D view (the render contract in docs/ARCH.md):
 //
-//   const view = await createView({ canvas, data, quality: 'high' | 'low', T, models: 'legacy' | 'hd' });   // models: js/render/hd.js
+//   const view = await createView({ canvas, data, quality: 'high' | 'low', T });   // bodies: js/render/hd.js (Tabard, fal, giants)
 //   await view.setChapter('millbrook');     // builds the street + backdrop and every body the chapter needs
 //   view.update(G, alpha, dtReal);          // every animation frame: actors, props, shots, zones, camera, draw
 //   view.handle(events);                    // fx, one-shot clips, damage numbers for this frame's events
@@ -8,26 +8,26 @@
 //   view.scenic(true);                      // story scenes: slow pan over the chapter, no actors
 //   view.setLocalPids(session.localPids);   // xp/gold labels only for this device's heroes
 //   view.resize(); view.dispose();
-//   const p = await createPreview(canvas, { data });  p.setLook(look, cls, gear); p.setAnim('cheer'); p.spin(true)
-//   const url = await renderPortrait({ look } | { creature }, { size: 128 });   // head and shoulders from the 3D model
-//   portraitSpec(data, speakerId | foeId)   → { look } | { creature } for renderPortrait (story speakers, bosses, foes)
+//   const p = await createPreview(canvas, { data });  p.setHero({ cls, gear, preset }); p.setAnim('cheer'); p.spin(true); p.setFocus('face')
+//   const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: speakerId | foeId | bossId }, { size: 128, data });
+//   portraitSpec(data, speakerId | foeId)   → { who } for renderPortrait (story speakers, bosses, foes), null if unknown
 //
 // Side camera, ~12° above the road, fitting `T.viewWidth` metres of road to the canvas width (≥ 10 m on a narrow phone,
 // where it follows the drawn heroes inside the locked screen). It follows the DRAWN camX (rule 51) and shakes on heavy
 // hits and while `G.quakeT > 0`. Lights are made once and only re-coloured (rule 29).
 import * as THREE from 'three';
-import { createActors, buildChibi, buildCreature, HERO_COLORS, CHIBI_ANIMS } from './actors.js';
+import { createActors, HERO_COLORS } from './actors.js';
 import { buildTheme } from './themes.js';
 import { createFx } from './fx.js';
 import { createProps } from './props.js';
-import { dressedLook } from '../sim/items.js';
 import { skyTex } from './kit.js';
+import { portraitWho } from './hd-map.js';
 import { trackTextureFilter } from '../../../../shared/texfilter.js';
 
 export { HERO_COLORS };
 const DEFAULT_T = { viewWidth: 17, camHeight: 3.2, camDistance: 15, reviveTime: 2, downTime: 6 };
 
-export async function createView({ canvas, data, quality = 'high', T = null, models = 'legacy' }) {
+export async function createView({ canvas, data, quality = 'high', T = null }) {
   const low = quality === 'low';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -52,7 +52,7 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
   let actors, fx, props, partsQuality = null;
   function makeParts(q) {
     if (actors) { actors.clear(); scene.remove(actors.root); fx.dispose(); props.clear(); scene.remove(props.root); }
-    actors = createActors({ scene, data, quality: q, models });
+    actors = createActors({ scene, data, quality: q, camera });
     fx = createFx({ scene, data, quality: q, camera, size: () => ({ w: cam.w, h: cam.h }) });
     props = createProps({ scene, data, quality: q, fx });
     partsQuality = q;
@@ -179,10 +179,10 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
       fx.clear(); props.clear(); actors.clear();
       cam.x = 8; cam.scenicT = 0;
       const warm = await actors.preload(ch, lastG?.heroes || []);
-      // a chapter with sky fire: Ossmara's body for the fly-over, built now so its first pass compiles nothing
+      // a chapter with Ossmara's fire: her stone back, which surges through the ground behind the street as the road cracks
+      // and burns (fx-acts.js) — built now so its first pass compiles nothing
       if (ch.sky && !flyer) {
-        const def = data.enemies.bosses.ossmara_wrath;
-        if (def) try { const b = await buildCreature(def.look, { low: quality === 'low', outline: false }); b.obj.scale.setScalar(7 / b.h); b.loop('fly'); flyer = b; } catch (err) { console.error('wyrmroad: flyer', err); }
+        try { const hd = await import('./hd.js'); const b = await hd.buildHd({ type: 'giant', giant: 'serpent', mood: 'ally' }, { low: quality === 'low' }); b.obj.scale.setScalar(7 / b.h); b.loop('idle'); flyer = b; } catch (err) { console.error('wyrmroad: Ossmara (sky fire)', err); }
       }
       fx.acts.setFlyer(ch.sky && flyer ? { obj: flyer.obj, update: dt => flyer.update(dt) } : null);
       if (ch.sky && flyer) { flyer.obj.visible = true; flyer.obj.position.set(cam.x, 8, -12); }
@@ -201,8 +201,8 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
   const view = {
     renderer, scene, camera,
     get actors() { return actors; }, get fx() { return fx; }, get props() { return props; },
-    /** Set by the UI: { shake, damageNumbers, quality, models }. Read every frame (models: 'hd' | 'legacy', switches live). */
-    options: { shake: true, damageNumbers: true, quality, models },
+    /** Set by the UI: { shake, damageNumbers, quality }. Read every frame. */
+    options: { shake: true, damageNumbers: true, quality },
     get chapter() { return chapterId; },
     get loading() { return !!loading; },
     setChapter,
@@ -215,7 +215,6 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
       const op = view.options || {};
       fx.showDamage = op.damageNumbers !== false;
       if (op.quality && op.quality !== quality) applyQuality(op.quality);
-      if (op.models && op.models !== models) { models = op.models; actors.setModels(models); }
       cam.t += dt;
       if (G) { lastG = G; if (G.T && G.T !== tun) { tun = G.T; fitCamera(); } }
       if (G && G.ch && G.ch.id !== chapterId) setChapter(G.ch.id);
@@ -295,12 +294,15 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
 
 // ------------------------------------------------------------------------------------------------ preview
 /**
- * One character on a small stage (title, hero select, creator, inventory paper-doll).
- *   const p = await createPreview(canvas, { data });   p.setLook(look, cls, gear); p.setAnim('cheer'); p.spin(true); p.dispose()
- * `look` is the hero's own look; with `cls` (and `gear`) it is dressed through items.js dressedLook. A look that is
- * already dressed can be passed with no cls. `{ creature: spec }` shows a creature.
+ * One character on a small stage (creator, bag paper-doll, review pages).
+ *   const p = await createPreview(canvas, { data });
+ *   p.setHero({ cls, gear, preset })   a hero: looks from the Tabard preset, gear drawn on top (hd-map.js heroTabard)
+ *   p.setWho(id)                       a story person / foe / boss by id
+ *   p.setAnim('cheer'); p.spin(true); p.setYaw(r); p.setFocus('face' | 'body'); p.dispose()
+ * A change of face or hair only (same body and gear) restyles the body in place — no rebuild (the creator's rows).
+ * setFocus('face'): the camera glides in to the head and shoulders (the creator's Face and Hair tabs); 'body': whole.
  */
-export async function createPreview(canvas, { data = null, quality = 'high', background = null, models = 'legacy' } = {}) {
+export async function createPreview(canvas, { data = null, quality = 'high', background = null } = {}) {
   const low = quality === 'low';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !background });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
@@ -317,10 +319,12 @@ export async function createPreview(canvas, { data = null, quality = 'high', bac
   scene.add(key, rim);
   // the stage: a round plinth of warm stone with a brass rim
   const stage = new THREE.Group(); scene.add(stage);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.02, 0.14, 40), new THREE.MeshToonMaterial({ color: 0x8a7462 })); top.position.y = -0.07; top.receiveShadow = true; stage.add(top);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.985, 0.028, 6, 48), new THREE.MeshToonMaterial({ color: 0xc8a050 })); band.rotation.x = Math.PI / 2; band.position.y = -0.005; stage.add(band);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.02, 0.14, 40), new THREE.MeshStandardMaterial({ color: 0x8a7462, roughness: 0.85 })); top.position.y = -0.07; top.receiveShadow = true; stage.add(top);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.985, 0.028, 6, 48), new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.4, metalness: 0.6 })); band.rotation.x = Math.PI / 2; band.position.y = -0.005; stage.add(band);
   const holder = new THREE.Group(); stage.add(holder);
   let body = null, wantKey = '', spinning = false, yaw = 0.35, anim = 'idle', raf = 0, disposed = false, last = performance.now();
+  let focus = 'body', camK = 0;                          // 0 = whole body, 1 = head and shoulders (eased between)
+  const _head = new THREE.Vector3();
   function resize() {
     const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
     if (!w || !h) return;
@@ -329,43 +333,53 @@ export async function createPreview(canvas, { data = null, quality = 'high', bac
   }
   function frameCamera() {
     const H = 1.8, aspect = camera.aspect || 1;
-    const vfov = THREE.MathUtils.degToRad(camera.fov), need = Math.max(H * 1.32, (H * 0.95) / aspect);
-    const d = (need / 2) / Math.tan(vfov / 2);
-    camera.position.set(0, H * 0.6, d); camera.lookAt(0, H * 0.5, 0);
+    const vfov = THREE.MathUtils.degToRad(camera.fov);
+    const need = Math.max(H * 1.32, (H * 0.95) / aspect), d = (need / 2) / Math.tan(vfov / 2);
+    // the head: the Tabard head bone when there is one (its height and how far forward it leans), else ~1.6 m
+    let hy = H * 0.88, hz = 0;
+    const hb = body?.tabard?.bones?.Head || body?.tabard?.bones?.head;
+    if (hb) { hb.getWorldPosition(_head); hy = _head.y; hz = _head.z * 0.5; }
+    // head and shoulders with room above the hair: the stage's own buttons sit over its top edge (a short, wide phone stage)
+    const span = 0.8, dh = Math.max(span / 2 / Math.tan(vfov / 2), (span * 0.62) / aspect / Math.tan(vfov / 2));
+    const k = camK * camK * (3 - 2 * camK);
+    camera.position.set(0, H * 0.6 + (hy + 0.12 - H * 0.6) * k, d + (dh + hz - d) * k);
+    camera.lookAt(0, H * 0.5 + (hy + 0.08 - H * 0.5) * k, hz * k);   // (the Head bone sits at the skull's base: aim above it)
   }
   function loop() {
     if (disposed) return;
     raf = requestAnimationFrame(loop);
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (canvas.clientWidth && (canvas.width !== Math.round(canvas.clientWidth * renderer.getPixelRatio()))) { resize(); frameCamera(); }
+    if (canvas.clientWidth && (canvas.width !== Math.round(canvas.clientWidth * renderer.getPixelRatio()))) resize();
     if (spinning) yaw += dt * 0.6;
     holder.rotation.y = yaw;
+    camK += ((focus === 'face' ? 1 : 0) - camK) * Math.min(1, dt * 5);
     if (body) body.update(dt);
+    frameCamera();
     texKeep.tick(now);
     renderer.render(scene, camera);
   }
   resize(); frameCamera(); loop();
+  async function show(entity) {
+    const hd = await import('./hd.js'), kit = await hd.loadHdKit();
+    if (!kit || disposed) return;
+    const s = kit.specFor(data, entity);
+    if (!s || s.key === wantKey) return;
+    // same body and gear, another face or hair (the creator's rows): restyle in place, no rebuild
+    if (body?.setLook && body.baseKey === s.baseKey) { wantKey = s.key; await body.setLook(s.look); return; }
+    wantKey = s.key;
+    const b = await hd.buildHd(s, { clothDetail: 'high', low });
+    if (disposed || wantKey !== s.key) { b.dispose(); return; }
+    if (body) { holder.remove(body.obj); body.dispose(); }
+    body = b; body.obj.scale.setScalar(1.75 / body.h); holder.add(body.obj);
+    body.obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    body.loop(anim === 'idle' || anim === 'ready' || anim === 'walk' ? anim : 'idle');
+    if (anim !== 'idle' && anim !== 'ready' && anim !== 'walk') body.play(anim);
+  }
   return {
-    async setLook(look, cls = null, gear = null) {
-      let spec;
-      if (look && look.creature) spec = { key: 'c' + JSON.stringify(look.creature), make: () => buildCreature(look.creature, { low }) };
-      else {
-        const dressed = cls && data ? dressedLook(data.classes, data.items, { cls, look: look || {}, gear: gear || {} }) : look;
-        spec = { key: 'h' + JSON.stringify(dressed), make: () => buildChibi(dressed, { low, outline: !low }) };
-        if (models === 'hd') spec = (await hdBodySpec(data, dressed, spec)) || spec;     // high detail: the Tabard hero
-      }
-      if (spec.key === wantKey) return;
-      // high detail, same body and gear, another face or hair (the creator's rows): restyle in place, no rebuild
-      if (spec.baseKey && body?.setLook && body.baseKey === spec.baseKey) { wantKey = spec.key; await body.setLook(spec.look); return; }
-      wantKey = spec.key;
-      const b = await spec.make();
-      if (disposed || wantKey !== spec.key) { b.dispose(); return; }
-      if (body) { holder.remove(body.obj); body.dispose(); }
-      body = b; body.obj.scale.setScalar(1.75 / body.h); holder.add(body.obj);
-      body.obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      body.loop(anim === 'idle' || anim === 'ready' || anim === 'walk' ? anim : 'idle');
-      if (anim !== 'idle' && anim !== 'ready' && anim !== 'walk') body.play(anim);
-    },
+    /** A hero: { cls, gear, preset } (preset: the Tabard look; gear drawn on top). */
+    setHero(h) { return show({ side: 'hero', cls: h.cls, gear: h.gear || {}, preset: h.preset || null, pickup: h.pickup || null }); },
+    /** A story person, foe or boss by id (as portraits name them). */
+    setWho(id) { const e = data && portraitWho(data, { who: id }); return e ? show(e) : Promise.resolve(); },
     setAnim(name = 'idle') {
       anim = name;
       if (!body) return;
@@ -374,6 +388,9 @@ export async function createPreview(canvas, { data = null, quality = 'high', bac
     },
     spin(on = true) { spinning = !!on; },
     setYaw(r) { yaw = r; },
+    /** 'face': the camera glides in to the head and shoulders; 'body': the whole hero. */
+    setFocus(f) { focus = f === 'face' ? 'face' : 'body'; },
+    get body() { return body; },
     resize() { resize(); frameCamera(); },
     dispose() { disposed = true; cancelAnimationFrame(raf); if (body) body.dispose(); renderer.dispose(); },
   };
@@ -396,63 +413,33 @@ function portraitRig() {
   pr = { canvas, renderer, scene, camera, queue: Promise.resolve() };
   return pr;
 }
-/**
- * High detail (js/render/hd.js): the body spec for a look or creature as the old renderer would draw it — a story person,
- * foe or boss whose look this is gets its own high-detail model (data/hd-models.json), any other look is a hero (Tabard).
- * null = no high-detail model: draw the old one. `old` (a legacy { make }) is the fallback if the model fails to load.
- */
-let whoByLook = null;
-async function hdBodySpec(data, look, old = null, creature = null) {
-  try {
-    const hd = await import('./hd.js'), kit = await hd.loadHdKit(); if (!kit) return null;
-    if (data && !whoByLook) {
-      whoByLook = new Map();
-      for (const [k, d] of [...Object.entries(data.enemies.foes), ...Object.entries(data.enemies.bosses)]) if (d.look) whoByLook.set(JSON.stringify(d.look), { side: 'foe', kind: k });
-      for (const [id, sp] of Object.entries(data.story?.speakers || {})) if (sp.look) whoByLook.set(JSON.stringify(sp.look), { side: 'npc', lookDirect: sp.look, speaker: id });
-    }
-    const who = whoByLook?.get(JSON.stringify(creature || look)) || (creature ? null : { side: 'hero' });
-    const s = who && kit.specFor(data, who, look);
-    if (!s) return null;
-    return { key: s.key, baseKey: s.baseKey, look: s.look, hd: true, make: () => hd.buildHd(s, {}).catch(e => { console.warn('[wyrmroad] high-detail model failed:', e?.message); if (old) return old.make(); throw e; }) };
-  } catch (e) { console.warn('[wyrmroad] high-detail models:', e?.message); return null; }
-}
 
-/** A head-and-shoulders portrait from the real 3D model, as a PNG data URL (cached by look). models: 'hd' draws high detail. */
-export function renderPortrait(spec, { size = 128, yaw = 0.42, data = null, models = 'legacy' } = {}) {
-  const key = JSON.stringify(spec) + '|' + size + '|' + yaw + '|' + models;
+/**
+ * A head-and-shoulders portrait from the real 3D model (Tabard or fal; a giant from its head end), as a PNG data URL,
+ * cached by its spec. spec: { hero: { cls, gear, preset } } | { who: speaker / foe / boss id }. null when nothing maps.
+ */
+export function renderPortrait(spec, { size = 128, yaw = 0.42, data = null } = {}) {
+  const key = JSON.stringify(spec) + '|' + size + '|' + yaw;
   if (portraitCache.has(key)) return portraitCache.get(key);
   const R = portraitRig();
   const job = R.queue.then(async () => {
-    const hdSpec = models === 'hd' ? await hdBodySpec(data, spec.look || null, null, spec.creature || null) : null;
-    const body = hdSpec ? await hdSpec.make() : spec.creature ? await buildCreature(spec.creature, { outline: false }) : await buildChibi(spec.look || {}, { anims: ['idle', 'ready'], outline: false });
+    const hd = await import('./hd.js'), kit = await hd.loadHdKit();
+    const who = kit && data ? portraitWho(data, spec) : null, s = who && kit.specFor(data, who);
+    if (!s) return null;
+    const body = await hd.buildHd(s, {});
     const g = new THREE.Group(); g.add(body.obj); R.scene.add(g);
     try {
       body.loop('idle'); body.update(0.01);
-      g.rotation.y = spec.creature ? 0.55 : yaw;
+      g.rotation.y = s.type === 'giant' ? 0.4 : yaw;
       g.updateMatrixWorld(true);
       R.renderer.setSize(size, size, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
-      let cx = 0, cy, cz = 0, span;
-      if (body.hd) {
-        // a high-detail model: its head bone (UAL skeleton 'Head'), else the top of its bounding box
-        body.obj.updateMatrixWorld(true);
-        let head = null; body.obj.traverse(o => { if (!head && o.isBone && /^head$/i.test(o.name)) head = o; });
-        const box = new THREE.Box3().setFromObject(body.obj), H = body.h || (box.max.y - box.min.y);
-        span = Math.max(0.3, H * 0.3);
-        const hp = head ? head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, H - span * 0.4, 0);
-        cx = hp.x; cy = hp.y - span * 0.08; cz = hp.z;
-      } else if (spec.creature) {
-        // a beast: its head end, from the bounding box (creatures have no parked parts)
-        const box = new THREE.Box3().setFromObject(body.obj), H = box.max.y - box.min.y;
-        const head = body.creature.parts?.head, hp = head ? head.getWorldPosition(new THREE.Vector3()) : null;
-        span = hp ? Math.max(0.35, H * 0.62) : Math.max(H * 0.8, (box.max.x - box.min.x) * 0.55);
-        if (hp) { cx = hp.x; cy = Math.min(hp.y, box.max.y - span * 0.4); cz = hp.z; }
-        else { cy = box.max.y - span * 0.5; cx = (box.max.x + box.min.x) / 2; cz = (box.max.z + box.min.z) / 2; }
-      } else {
-        // a person: head and shoulders from the rig's own numbers (a Chibi parks unused parts far below its feet,
-        // so a bounding box can reach y = -100)
-        const m = body.chibi.metrics(), top = m.height * 1.03, head = m.headHeight || m.height * 0.2;
-        span = Math.max(0.6, head * 2.05); cy = top - span * 0.5;
-      }
+      body.obj.updateMatrixWorld(true);
+      // the head bone (Tabard / UAL skeleton 'Head'), else the top of the bounding box (a giant: its front, up high)
+      let head = null; body.obj.traverse(o => { if (!head && o.isBone && /^head$/i.test(o.name)) head = o; });
+      const box = new THREE.Box3().setFromObject(body.obj), H = body.h || (box.max.y - box.min.y);
+      const span = s.type === 'giant' ? Math.max(2.6, H * 0.42) : Math.max(0.3, H * 0.3);
+      const hp = head ? head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3((box.max.x + box.min.x) / 2, box.max.y - span * 0.45, box.max.z - span * 0.4);
+      const cx = hp.x, cy = hp.y - span * 0.08, cz = hp.z;
       const d = (span / 2) / Math.tan(THREE.MathUtils.degToRad(R.camera.fov) / 2) * 1.08;
       R.camera.position.set(cx, cy + span * 0.06, cz + d); R.camera.lookAt(cx, cy, cz);
       R.renderer.render(R.scene, R.camera);
@@ -465,15 +452,9 @@ export function renderPortrait(spec, { size = 128, yaw = 0.42, data = null, mode
   portraitCache.set(key, job);
   return job;
 }
-/** Who a story speaker / foe / boss is, as a renderPortrait spec. `hero` speakers are the player's own look (pass it). */
+/** Who a story speaker / foe / boss is, as a renderPortrait spec (null: nobody, or a voice with no body). */
 export function portraitSpec(data, id) {
-  const sp = data.story?.speakers?.[id];
-  if (sp?.look) return { look: sp.look };
-  const foeId = sp?.boss || sp?.foe || id;
-  const def = data.enemies.bosses[foeId] || data.enemies.foes[foeId];
-  if (!def) return null;
-  return def.body === 'creature' ? { creature: def.look } : { look: def.look };
+  return portraitWho(data, { who: id }) ? { who: id } : null;
 }
-export { CHIBI_ANIMS };
 export { renderItemIcon, itemIconUrl, itemIconHtml, paintItemIcons } from './item-icons.js';
 export { createStage } from './stage.js';

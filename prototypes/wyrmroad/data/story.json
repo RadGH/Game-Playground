@@ -95,7 +95,7 @@
         ] } },
     "end_free": { "place": "Above the Wyrmroad", "cast": ["grell", "tamsin"], "lines": [
       ["wyrm", "FREE."],
-      ["grell", "It's... flying. The whole mountain is flying."],
+      ["grell", "It's... moving. The whole mountain is moving."],
       ["tamsin", "The bells are ringing in every village. All by themselves."],
       ["hero", "Then the road's just a road now."],
       ["grell", "A road with a lot of Rooks on it who could use honest work. Coming?"],

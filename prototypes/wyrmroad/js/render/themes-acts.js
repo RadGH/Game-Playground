@@ -105,7 +105,7 @@ function windStreaks(C, n, color = '#ffffff', opacity = 0.25, speed = 18) {
     s.instanceMatrix.needsUpdate = true;
   });
 }
-/** A far winged silhouette circling in the sky (Ossmara or her brood, far off). */
+/** A far winged silhouette circling in the sky (imps of the Imp Queen's brood, far off; small — no dragons). */
 function farFlyer(C, { color = '#2a2228', size = 6, y = 30, z = -120, r = 50, speed = 0.12 } = {}) {
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color, fog: false, side: THREE.DoubleSide }); C.disposables.push(m);
   const body = new THREE.Mesh(prim('cone', 5), m); body.scale.set(size * 0.12, size, size * 0.12); body.rotation.z = Math.PI / 2; g.add(body);
@@ -393,47 +393,48 @@ function capital(C) {
   env(C, [[0, '#04060e'], [0.55, '#101830'], [0.85, '#24304a'], [1, '#3a4660']], { fog: ['#1a2238', 22, 200], hemi: ['#8aa0d8', '#22242e', 1.1], sun: ['#b8c8ff', 1.5], sunDir: [0.3, 0.8, 0.5], lamp: ['#ffb060', 7], exposure: 1.35 });
 }
 
-/** ON THE WYRM'S BACK: the floor is Ossmara's scaled back, her dorsal plates rising and falling as she flies, her wing
- *  beating behind, clouds tearing past below and around. */
+/** ON THE WYRM'S BACK (owner D4, 2026-12-16: Ossmara is a wingless stone serpent that is the land itself): the floor
+ *  is her back of mossy stone plates; a ridge of stone shards rises and falls behind the road as she surges THROUGH A
+ *  MOUNTAINSIDE — the rock face streams past behind her, stones and dust shake loose, daylight breaks in through the
+ *  gaps she tears. (R6 rebuilds every street on the kits; this keeps the chapter true to her new body until then.) */
 function sky(C) {
   const { near, rand } = C;
   K.streetBase(C, { road: 'scales', curb: null });
-  // her back curves away on both sides: rows of scales stepping down into the cloud
-  for (const side of [1, -1]) for (let row = 0; row < 6; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.3, z: side * (RH + 0.35 + row * 0.75), sx: 0.62, sy: 0.16, sz: 0.55, rx: side * (0.35 + row * 0.18) }, ['#5e6c72', '#52606a', '#485660', '#3e4c56', '#36444e', '#2e3c46'][row], { jitter: 0.07, rand });
-  // the dorsal plates behind the road, swaying with her wingbeat
-  const n = Math.ceil((C.x1 - C.x0) / 4.5), plates = new THREE.InstancedMesh(prim('cone', 4), new THREE.MeshToonMaterial({ color: '#7a8a96', gradientMap: mat('batch').gradientMap }), n);
+  // her back curves away on both sides: rows of moss-grown stone plates stepping down into the dust
+  for (const side of [1, -1]) for (let row = 0; row < 6; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.3, z: side * (RH + 0.35 + row * 0.75), sx: 0.62, sy: 0.18, sz: 0.55, rx: side * (0.35 + row * 0.18) }, ['#6e6a5c', '#5e6450', '#56584a', '#4a4c40', '#403f36', '#36352e'][row], { jitter: 0.08, rand });
+  // the ridge of stone shards behind the road, swaying as she surges
+  const n = Math.ceil((C.x1 - C.x0) / 4.5), plates = new THREE.InstancedMesh(prim('cone', 4), new THREE.MeshToonMaterial({ color: '#7a7466', gradientMap: mat('batch').gradientMap }), n);
   plates.castShadow = !C.low; C.group.add(plates); C.disposables.push(plates.material);
-  const base = Array.from({ length: n }, (_, i) => ({ x: C.x0 + i * 4.5, h: 4 + (i % 3 === 0 ? 2.5 : rand()) }));
+  const base = Array.from({ length: n }, (_, i) => ({ x: C.x0 + i * 4.5, h: 3.5 + (i % 3 === 0 ? 2.2 : rand()) }));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
-  // the wing at her shoulders: bones fanning out of her back and a membrane between them, beating slowly
-  const wing = new THREE.Group(), wx = C.L * 0.35; wing.position.set(wx, -1, -6.5); C.group.add(wing);
-  const wm = new THREE.MeshToonMaterial({ color: '#4a5866', gradientMap: mat('batch').gradientMap, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }), bmat = new THREE.MeshToonMaterial({ color: '#2e3a46', gradientMap: mat('batch').gradientMap });
-  C.disposables.push(wm, bmat);
-  const fan = [[-22, 16], [-12, 22], [-2, 24], [8, 20], [16, 14]], pos = [];
-  for (const [fx, fy] of fan) { const bone = new THREE.Mesh(prim('cyl', 5), bmat); const L = Math.hypot(fx, fy); bone.scale.set(0.35, L, 0.35); bone.position.set(fx / 2, fy / 2, 0); bone.rotation.z = -Math.atan2(fx, fy); wing.add(bone); }
-  for (let k = 0; k < fan.length - 1; k++) pos.push(0, 0, 0, ...fan[k], -1, ...fan[k + 1], -1);
-  const memG = new THREE.BufferGeometry(); memG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); memG.computeVertexNormals();
-  wing.add(new THREE.Mesh(memG, wm)); C.disposables.push(memG);
+  // the mountainside she tears through: a rock face streaming past behind her (and stones breaking off it)
+  const wallM = new THREE.MeshToonMaterial({ color: '#4a4640', gradientMap: mat('batch').gradientMap }); C.disposables.push(wallM);
+  const NW = C.low ? 26 : 48, wall = new THREE.InstancedMesh(prim('dodeca'), wallM, NW); C.group.add(wall);
+  const wb = Array.from({ length: NW }, () => ({ x: rand() * 140 - 70, y: -2 + rand() * 16, z: -16 - rand() * 10, s: 5 + rand() * 7, r: rand() * 6 }));
+  const roofM = new THREE.MeshToonMaterial({ color: '#36332e', gradientMap: mat('batch').gradientMap }); C.disposables.push(roofM);
+  const NR = C.low ? 14 : 26, roof = new THREE.InstancedMesh(prim('dodeca'), roofM, NR); C.group.add(roof);
+  const rb = Array.from({ length: NR }, () => ({ x: rand() * 140 - 70, y: 17 + rand() * 6, z: -12 + rand() * 18, s: 6 + rand() * 6, r: rand() * 6 }));
   C.updates.push((dt, t, camX, quake) => {
-    const beat = Math.sin(t * 0.9);
-    for (let i = 0; i < n; i++) { const b = base[i], br = Math.sin(t * 0.9 - b.x * 0.05) * 0.3; E.set(0.12, 0, -0.3 + br * 0.15); Q.setFromEuler(E); P.set(b.x, b.h / 2 - 0.4 + br, -4.6); S.set(1.6, b.h, 0.45); M.compose(P, Q, S); plates.setMatrixAt(i, M); }
+    for (let i = 0; i < n; i++) { const b = base[i], br = Math.sin(t * 0.9 - b.x * 0.05) * 0.3; E.set(0.12, 0, -0.3 + br * 0.15); Q.setFromEuler(E); P.set(b.x, b.h / 2 - 0.4 + br, -4.6); S.set(1.4, b.h, 0.6); M.compose(P, Q, S); plates.setMatrixAt(i, M); }
     plates.instanceMatrix.needsUpdate = true;
-    wing.rotation.x = -0.35 + beat * 0.35; wing.position.y = -1 + beat * 1.2;
+    for (const [list, mesh, speed] of [[wb, wall, 9], [rb, roof, 9]]) {
+      list.forEach((b, i) => { b.x -= speed * dt; if (b.x < -70) b.x = 70; E.set(b.r, b.r * 0.7, 0); Q.setFromEuler(E); P.set(camX + b.x, b.y, b.z); S.set(b.s, b.s * 0.8, b.s * 0.7); M.compose(P, Q, S); mesh.setMatrixAt(i, M); });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
     C.group.position.y = Math.sin(t * 0.9) * 0.05 + (quake > 0 ? Math.sin(t * 22) * 0.04 : 0);
   });
-  // clouds: a sea far below, banks racing past at her height
-  const cm = new THREE.MeshBasicMaterial({ color: '#f4ece4', fog: true }), cm2 = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false, fog: true });
-  C.disposables.push(cm, cm2);
-  const cb = new Batch(80);
-  for (let x = C.x0 - 120; x < C.x1 + 120; x += 9) cb.add(prim('sphere', 10, 6), { x, y: -14 + rand() * 4, z: -30 - rand() * 120, sx: 16 + rand() * 10, sy: 4 + rand() * 3, sz: 12 }, rand() < 0.5 ? '#f4ece4' : '#e4dcd8');
-  for (let x = C.x0 - 60; x < C.x1 + 60; x += 7) cb.add(prim('sphere', 10, 6), { x, y: -9 + rand() * 3, z: 10 + rand() * 30, sx: 12 + rand() * 8, sy: 3 + rand() * 2, sz: 9 }, rand() < 0.5 ? '#f8f0e8' : '#ece4e0');   // and below her, in front
-  C.group.add(cb.build(cm));
-  const puffs = [];
-  for (let k = 0; k < (C.low ? 10 : 24); k++) { const p = new THREE.Mesh(prim('sphere', 10, 6), cm2); p.scale.set(6 + rand() * 6, 1.6 + rand() * 1.5, 4); p.userData = { x: rand() * 120 - 60, y: -6 + rand() * 18, z: (rand() < 0.4 ? 1 : -1) * (12 + rand() * 30), s: 14 + rand() * 18 }; C.group.add(p); puffs.push(p); }
-  C.updates.push((dt, t, camX) => { for (const p of puffs) { const u = p.userData; u.x -= u.s * dt; if (u.x < -70) u.x = 70; p.position.set(camX + u.x, u.y, u.z); } });
-  windStreaks(C, 34, '#ffffff', 0.3, 26);
+  // dust and grit shaken loose, streaming past; daylight breaking in through the gaps she tears
+  particles(C, { n: C.low ? 60 : 140, color: '#8a7a68', size: 0.5, area: { x0: C.x0, x1: C.x1, y0: 0, y1: 10, z0: -14, z1: 4 }, rise: -0.8, life: 5, opacity: 0.35, sway: 2 });
+  windStreaks(C, 26, '#c8b8a0', 0.22, 22);
+  for (let k = 0; k < 4; k++) glowShaft(C, C.x0 + (k + 0.5) * (C.x1 - C.x0) / 4 + rand() * 8, '#ffe0a8');
   C.ridge = null;
-  env(C, [[0, '#2a4a8a'], [0.45, '#7aa0d8'], [0.8, '#f0d8b0'], [1, '#ffe8c0']], { fog: ['#e8e0e0', 50, 280], hemi: ['#d8e4ff', '#7a7068', 1.1], sun: ['#fff0d0', 2.6], sunDir: [-0.4, 0.7, 0.6], lamp: ['#ffb060', 0], exposure: 1.05 });
+  env(C, [[0, '#1e1a18'], [0.5, '#3a322a'], [0.85, '#6a5a44'], [1, '#9a8060']], { fog: ['#4a4038', 22, 120], hemi: ['#d8c8b0', '#4a4036', 1.15], sun: ['#ffe0b0', 2.2], sunDir: [-0.3, 0.9, 0.4], lamp: ['#ffb060', 3], exposure: 1.15 });
+}
+/** A shaft of daylight slanting down through a gap in the rock (additive, still). */
+function glowShaft(C, x, color) {
+  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  C.disposables.push(m);
+  const s = new THREE.Mesh(prim('cyl', 8), m); s.scale.set(2.2, 26, 2.2); s.position.set(x, 10, -8); s.rotation.z = 0.35; C.group.add(s);
 }
 
 /** THE UNDERMAW'S PIT: the floor of the pit, a ring of roots and old teeth closing round, the heart's glow beating
@@ -488,8 +489,9 @@ function ashfall(C) {
   fires(C, fl);
   particles(C, { n: 140, color: '#2a2420', size: 4.5, sources: smokeAt, area: null, rise: 3, life: 6, opacity: 0.45, sway: 1.5 });
   particles(C, { n: 160, color: '#ff9a3a', size: 0.16, area: { x0: C.x0, x1: C.x1, y0: 0, y1: 4, z0: -14, z1: 4 }, rise: 1.6, life: 4, additive: true, opacity: 0.9, sway: 1.2 });
-  farFlyer(C, { color: '#1e1414', size: 5, y: 28, z: -110, r: 60, speed: 0.15 });
-  farFlyer(C, { color: '#221616', size: 3, y: 22, z: -80, r: 40, speed: -0.2 });
+  // imps of the Imp Queen's brood wheeling over the smoke (small: imps, never a dragon — owner D4)
+  farFlyer(C, { color: '#1e1414', size: 1.4, y: 18, z: -70, r: 30, speed: 0.4 });
+  farFlyer(C, { color: '#221616', size: 1.1, y: 14, z: -55, r: 22, speed: -0.55 });
   K.scatter(C, C.x0 - 60, C.x1 + 60, 26, xx => K.hill(C, far, xx, -90 - rand() * 50, 30 + rand() * 25, 8 + rand() * 6, '#3a2a22'));
   C.ridge = null;
   env(C, [[0, '#1a0a08'], [0.45, '#5a2010'], [0.78, '#c85a20'], [1, '#f0a050']], { fog: ['#8a4a2a', 25, 200], hemi: ['#ffc090', '#3a2018', 1.1], sun: ['#ff9a50', 2.4], sunDir: [0.5, 0.5, 0.6], lamp: ['#ff8a3a', 6], exposure: 1.15 });

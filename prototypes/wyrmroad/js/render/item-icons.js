@@ -1,37 +1,52 @@
-// Item icons drawn from the worn model (lessons rule 20), after Thousandvale's ui/item-icons.js:
-//   weapons and off-hand pieces   built on their own by the very gear builders the hands hold (chibi2-gear.js / gear5)
-//                                 — a weapon laid on the diagonal, a shield face-on
-//   head / chest / legs / feet / trinket   a plain matte mannequin (Chibi 2.6, `mannequin: true`) wearing ONLY that
-//                                 item's `look` part, framed on the part (helm close-up, torso, legs, feet, neck)
+// Item icons from Tabard (R2.8, 2026-12-16; lessons rule 20: icons drawn from the model the item puts on a body):
+//   1. the Icon Kit's pre-rendered Tabard picture of that piece, when it has one (iconkit/data/items.json `render:
+//      'tabard'`, its `tabard` list names the piece) — painted, lit and framed the same way for every game;
+//   2. else weapons and off-hand pieces: the Tabard prop itself (its own .glb, or the fal weapon Tabard wears), laid on
+//      the diagonal (a shield face-on);
+//   3. else worn pieces (head / chest / legs / feet): a plain Tabard body wearing that piece over plain clothes, framed on
+//      it (the helm close-up, the torso, the legs, the boots).
+// Which Tabard piece an item is: hd-map.js tabardWear on the item's `look` (the same table the hero is dressed by, so the
+// icon is the thing you see worn). A trinket has no Tabard piece yet: its glyph stays (R5 paints the icons).
 // One small renderer of our own, one icon at a time with a breath between them (the bag never stalls), cached by base id.
 //
-//   renderItemIcon(data, item, { size }) → Promise<url>      (an object URL of a PNG)
+//   renderItemIcon(data, item, { size }) → Promise<url | null>
 //   itemIconUrl(data, item) → url | null                     (cached now, else starts the render and returns null)
 //   paintItemIcons(root, data)                               (swaps each [data-icon-base] element's svg for its icon
 //                                                             as soon as it is ready; the tinted svg stays until then)
 import * as THREE from 'three';
-import { createChibi2Character } from '../../../../avatar-3d/js/chibi2.js';
-import { buildHeld, buildOffhand } from '../../../../avatar-3d/js/chibi2-gear.js';
-import { G5_WEAPON_BUILDERS, G5_OFFHAND_BUILDERS } from '../../../../avatar-3d/js/chibi2-gear5.js';
-import { isG5, G5_HELD, G5_OFFHAND } from '../../../../avatar-3d/js/chibi2-gear5-ids.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { baseOf } from '../sim/items.js';
-import { lengthScale } from './hands.js';
+import { tabardWear } from './hd-map.js';
 
 const PX = 128;
-const MANNEQUIN = '#b9b2a6';       // the dummy's one matte colour: dark leather still reads on it, steel still shines
 const cache = new Map();           // base id → Promise<url>
 const ready = new Map();           // base id → url
 const queue = [];
 let busy = false;
-
-// bones to aim at, how far around them to show, from which side (Thousandvale PART_FRAMES, tuned for Chibi 2.6)
+const SLOT_OF = { weapon: 'mainhand', offhand: 'offhand', head: 'head', chest: 'chest', legs: 'legs', feet: 'feet' };
+// plain clothes under the one piece shown (Tabard's own underwear: nobody is bare)
+const PLAIN = { chest: 'tunic_wanderer', legs: 'leggings_wanderer', feet: 'shoes_wanderer' };
+// bones to aim at, how far round them to show (× the body's height), from which side
 const FRAMES = {
-  head: { bones: ['head'], lift: 0.14, radius: 0.22, yaw: 0.35, pitch: 0.16 },      // the helm close-up (a Chibi head is big: 0.2 × height)
-  chest: { bones: ['chest'], lift: -0.02, radius: 0.22, yaw: 0.3, pitch: 0.05 },
-  legs: { bones: ['kneeL', 'kneeR'], lift: 0.03, radius: 0.21, yaw: 0.45 },
-  feet: { bones: ['footL', 'footR'], lift: 0.03, radius: 0.17, yaw: 0.7, pitch: 0.35 },
-  trinket: { bones: ['chest'], lift: 0.1, radius: 0.14, yaw: 0.2, pitch: 0.1 },
+  head: { bones: ['Head'], lift: 0.02, radius: 0.13, yaw: 0.35, pitch: 0.12 },
+  chest: { bones: ['spine_03'], lift: -0.03, radius: 0.2, yaw: 0.3, pitch: 0.05 },
+  legs: { bones: ['calf_l', 'calf_r'], lift: 0.06, radius: 0.24, yaw: 0.45, pitch: 0.05 },
+  feet: { bones: ['foot_l', 'foot_r'], lift: 0.02, radius: 0.11, yaw: 0.7, pitch: 0.3 },
 };
+
+let K = null;
+/** The Tabard runtime, its data, the hero tables (hd.js) and the Icon Kit's picture list — loaded once. */
+function kit() {
+  if (!K) K = (async () => {
+    const [hd, T, ik] = await Promise.all([import('./hd.js'), import('../../../../avatar-3d/tabard/js/tabard.js'),
+      fetch(new URL('../../../../iconkit/data/items.json', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null)]);
+    const hk = await hd.loadHdKit(), D = await T.loadTabardData();
+    const pics = new Map();
+    for (const rec of ik?.items || []) if (rec.render === 'tabard' && rec.small && rec.tabard?.length) pics.set(rec.tabard[0], new URL('../../../../iconkit/' + (rec.file || rec.small), import.meta.url).href);
+    return { H: hk?.H, D, T, pics };
+  })();
+  return K;
+}
 
 let R = null;
 function stage() {
@@ -69,80 +84,54 @@ function shoot() {
   return new Promise(res => c.toBlob(b => res(b ? URL.createObjectURL(b) : c.toDataURL('image/png')), 'image/png'));
 }
 
-/** A weapon or off-hand piece built on its own by the gear builders the hand holds. */
-function pieceModel(part, held) {
-  const group = new THREE.Group(), cloth = [], metal = [];
-  const add = (geometry, bone, color, { position = [0, 0, 0], scale = [1, 1, 1], rotation = [0, 0, 0], metal: isMetal = false } = {}) => {
-    if (held && bone && !/hand|grip|elbow/.test(bone)) return;          // a bow also hangs a quiver on the hips
-    const m = new THREE.Matrix4().compose(new THREE.Vector3(...position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation)), new THREE.Vector3(...scale));
-    const geo = geometry.clone(); geo.applyMatrix4(m);
-    (isMetal ? metal : cloth).push([geo, color]);
-  };
-  const a = { held: { id: 'none' }, offhand: { id: 'none' }, body: {} };
-  const c = { add, trim: '#d9b477', leather: '#493c36', steel: '#c4d4d6', darkSteel: '#536a73', W: 1, T: 1, H: 1, A: 1, LW: 1, hipsZ: 0.13, rig: null };
-  const p = { quality: 1, ...part };
-  if (isG5(p.id)) {
-    if (held || (G5_HELD[p.id] && !G5_OFFHAND[p.id])) { a.held = p; G5_WEAPON_BUILDERS[p.id]?.(c, p.color || '#c8ccd6', p.quality ?? 0, a, a.held); held = true; }
-    else { a.offhand = p; G5_OFFHAND_BUILDERS[p.id]?.(c, p.color || G5_OFFHAND[p.id]?.color || '#9aa3ad', p.quality ?? 0, a, a.offhand); }
-  } else if (held) { a.held = p; buildHeld(a, c); }
-  else { a.offhand = p; buildOffhand(a, c); if (!cloth.length && !metal.length) { a.held = p; a.offhand = { id: 'none' }; buildHeld(a, c); held = true; } }   // a second blade
-  if (!cloth.length && !metal.length) return null;
-  for (const [list, metalish] of [[cloth, false], [metal, true]]) for (const [geo, color] of list) {
-    if (!geo.attributes.normal) geo.computeVertexNormals();
-    group.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, emissive: new THREE.Color(color).multiplyScalar(metalish ? 0.18 : 0.04) })));
-  }
-  // a weapon drawn shorter than its kind is lengthened along the blade, exactly as it is in the hand (hands.js)
-  if (held) {
-    _box.setFromObject(group);
-    const k = lengthScale(p.id, _box.max.y - _box.min.y);
-    if (k !== 1) group.traverse(o => { if (o.isMesh) o.geometry.scale(1, k, 1); });
-  }
-  // weapons lie on the diagonal pointing up-right (hand space runs the blade along -y); a shield faces -x, so a
-  // quarter turn shows its face
-  if (held) group.rotation.set(0, 0, Math.PI * 0.75); else group.rotation.set(0, Math.PI / 2, 0);
-  return { group, held };
-}
-
-/** The plain dummy wearing exactly one part. */
-function mannequinLook(slotKey, part) {
-  const look = {
-    body: { build: 'average', skin: MANNEQUIN }, skin: { color: MANNEQUIN }, hair: { id: 'bald' }, facialHair: { id: 'none' },
-    hat: { id: 'none' }, cape: { id: 'none' }, decor: { id: 'none' }, accessory: { id: 'none' }, held: { id: 'none' }, offhand: { id: 'none' },
-    top: { id: 'tunic', color: MANNEQUIN }, bottom: { id: 'pants', color: MANNEQUIN }, shoes: { id: 'boots', color: MANNEQUIN },
-  };
-  look[slotKey] = JSON.parse(JSON.stringify(part));
-  return look;
+const loader = new GLTFLoader();
+/** A Tabard hand piece's own model: its prop .glb (the first, for a piece made of several), or the fal weapon it is. */
+async function propModel(D, id) {
+  let it = D.items.items[id]; if (!it) return null;
+  if (it.offOf) it = D.items.items[it.offOf] || it;             // a second blade: the main-hand piece it mirrors
+  const fi = it.fal && D.fal?.items?.[it.fal];
+  const url = fi ? new URL('../../../../avatar-3d/fal/' + fi.file, import.meta.url).href
+    : it.attach ? new URL(`../../../../avatar-3d/tabard/models/props/${[].concat(it.attach)[0]}.glb`, import.meta.url).href : null;
+  if (!url) return null;
+  const g = await loader.loadAsync(url);
+  return g.scene;
 }
 
 async function draw(b) {
-  const [slotKey, part] = Object.entries(b.look || {})[0] || [];
-  if (!part) return null;
+  const { H, D, T, pics } = await kit();
+  if (!H) return null;
+  const slot = SLOT_OF[b.slot]; if (!slot) return null;                 // a trinket: no Tabard piece (its glyph stays)
+  const ids = tabardWear(H, b.look || {}).items;
+  const id = ids.find(x => H.items[x]?.slot === slot) || (b.slot === 'chest' ? ids.find(x => H.items[x]?.slot === 'shoulders') : null);
+  if (!id) return null;
+  if (pics.has(id)) return pics.get(id);                                 // the Icon Kit's painted Tabard picture
   const { scene, camera } = stage();
-  if (b.slot === 'weapon' || b.slot === 'offhand') {
-    // a second blade in the off hand (the Duelist's) is a weapon, not a shield: build it as one
-    const m = pieceModel(part, b.slot === 'weapon' || b.offKind === 'blade');
-    if (m) {
-      scene.add(m.group); m.group.updateMatrixWorld(true);
-      _box.setFromObject(m.group);
-      const c = _box.getCenter(new THREE.Vector3()), s = _box.getSize(new THREE.Vector3());
-      aim(camera, c, Math.max(s.x, s.y, s.z) * (m.held ? 0.5 : 0.56), 0.25, 0.1);
-      const url = await shoot();
-      scene.remove(m.group); m.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });
-      return url;
-    }
+  if (slot === 'mainhand' || slot === 'offhand') {
+    const m = await propModel(D, id).catch(() => null);
+    if (!m) return null;
+    const group = new THREE.Group(); group.add(m);
+    // weapons lie on the diagonal pointing up-right (a prop file runs its length along +y); a shield shows its face
+    const shield = slot === 'offhand' && !D.items.items[id]?.offOf;
+    if (shield) group.rotation.set(0, Math.PI / 2, 0); else group.rotation.set(0, 0, -Math.PI * 0.25);
+    scene.add(group); group.updateMatrixWorld(true);
+    _box.setFromObject(group);
+    const c = _box.getCenter(new THREE.Vector3()), s = _box.getSize(new THREE.Vector3());
+    aim(camera, c, Math.max(s.x, s.y, s.z) * (shield ? 0.56 : 0.5), 0.25, 0.1);
+    try { return await shoot(); } finally { scene.remove(group); group.traverse(o => { o.geometry?.dispose?.(); }); }
   }
-  // worn pieces (and any hand piece without a model of its own): on the mannequin
-  const actor = await createChibi2Character(mannequinLook(slotKey, part), { v25: true, v26: true, mannequin: true, anims: ['idle'] });
+  // a worn piece on a plain Tabard body (bald, so a helm is seen whole)
+  const items = Object.entries(PLAIN).filter(([s]) => s !== slot).map(([, x]) => x).concat(id);
+  const actor = await T.createTabard({ body: 'male', items, clip: 'idle', calm: 0.4, look: { hair: { id: 'bald' }, facialHair: { id: 'none' } }, texSize: 512 });
   try {
     scene.add(actor.group);
-    actor.setAnim('idle', 0); for (let i = 0; i < 4; i++) actor.update(0.15);
+    for (let i = 0; i < 4; i++) actor.update(0.15);
     actor.group.updateMatrixWorld(true);
-    const F = FRAMES[b.slot] || (b.slot === 'weapon' || b.slot === 'offhand' ? { bones: [b.slot === 'weapon' ? 'handR' : 'handL'], lift: 0, radius: 0.45, yaw: 0.45, pitch: 0.08 } : FRAMES.chest);
-    const H = actor.metrics().height, target = new THREE.Vector3(); let n = 0;
-    for (const name of F.bones) { const bone = actor.parts[name]; if (bone) { bone.getWorldPosition(_v); target.add(_v); n++; } }
-    if (n) target.multiplyScalar(1 / n); else target.set(0, H * 0.6, 0);
-    target.y += H * F.lift;
-    aim(camera, target, H * F.radius, F.yaw, F.pitch ?? 0.12);
+    _box.setFromObject(actor.group); const Hgt = Math.max(1, _box.max.y - _box.min.y);
+    const F = FRAMES[slot] || FRAMES.chest, target = new THREE.Vector3(); let n = 0;
+    for (const name of F.bones) { const bone = actor.bones?.[name]; if (bone) { bone.getWorldPosition(_v); target.add(_v); n++; } }
+    if (n) target.multiplyScalar(1 / n); else target.set(0, Hgt * 0.6, 0);
+    target.y += Hgt * F.lift;
+    aim(camera, target, Hgt * F.radius, F.yaw, F.pitch ?? 0.12);
     return await shoot();
   } finally { scene.remove(actor.group); actor.dispose(); }
 }
@@ -159,7 +148,7 @@ async function pump() {
   } finally { busy = false; }
 }
 
-/** The icon of an item's base, drawn from the model it puts on a body. Cached by base id. */
+/** The icon of an item's base, drawn from the Tabard piece it puts on a body. Cached by base id. */
 export function renderItemIcon(data, item, { size = PX } = {}) {
   const b = baseOf(data.items, item);
   if (!b) return Promise.resolve(null);

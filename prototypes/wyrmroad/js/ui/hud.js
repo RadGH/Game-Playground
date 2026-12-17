@@ -44,7 +44,7 @@ export function createHud(app, session, partyIn, root) {
       P.lv = P.q('.wr-hp-lv'); P.lives = P.q('.wr-hp-lives'); P.hpI = P.q('.wr-meter-hp i'); P.hpT = P.q('.wr-meter-hp span'); P.note = P.q('.wr-hp-note');
       P.sp = { el: P.q('[data-sp="0"]'), ic: P.q('.wr-sp-ic'), ring: P.q('.wr-sp-ring'), mp: P.q('.wr-sp-mp'), kbd: P.q('[data-sp="0"] kbd') };
       panels.set(h.id, P);
-      app.portrait({ look: h.look || app.heroLook({ cls: h.cls, look: {}, gear: h.gear }) }, 96).then(url => { if (url) P.q('.wr-portrait').innerHTML = `<img src="${url}" alt="">`; });
+      app.portrait({ hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } }, 96).then(url => { if (url) P.q('.wr-portrait').innerHTML = `<img src="${url}" alt="">`; });
     }
     keys();
   }
@@ -99,10 +99,10 @@ export function createHud(app, session, partyIn, root) {
     for (const [who, text] of lines) { const key = `${id}|${text}`; if (said.has(key) || queue.some(q => q.key === key) || speaking?.key === key) continue; queue.push({ key, who, text }); }
   }
   function speaker(who) {
-    if (who === 'hero') { const h = G().heroes.find(x => x.ctrl !== 'bot') || G().heroes[0]; return { name: h?.name || 'You', spec: h?.look ? { look: h.look } : null }; }
+    if (who === 'hero') { const h = G().heroes.find(x => x.ctrl !== 'bot') || G().heroes[0]; return { name: h?.name || 'You', spec: h ? { hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } } : null }; }
     const s = data.story.speakers[who] || { name: 'Someone' };
-    if (s.boss) { const b = data.enemies.bosses[s.boss]; return { name: s.name, spec: b?.body === 'creature' ? { creature: b.look } : { look: b?.look } }; }
-    return { name: s.name, spec: s.look ? { look: s.look } : null, voice: !s.look };
+    const face = s.boss || s.look ? { who } : null;
+    return { name: s.name, spec: face, voice: !face };
   }
   function updateSpeech(dt) {
     if (speaking) { speakT -= dt; if (speakT > 0) return; said.add(speaking.key); speaking = null; sp.el.hidden = true; }

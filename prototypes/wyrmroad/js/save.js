@@ -1,11 +1,12 @@
 // Wyrmroad's save on this device (docs/ARCH.md "Save"): every hero with their gear, bag, gold, level, story, play
-// time and saved Tabard look preset (hero.preset, js/render/tabard-look.js). The
+// time and their look: the Tabard appearance preset (hero.preset — body, skin, face, hair, banner, display toggles;
+// avatar-3d/tabard/js/preset.js), the only look a hero has since R2 (2026-12-16). The
 // localStorage key is `wyrmroad.save.v1`, wrapped so a blocked store never breaks the game; the account copy
 // (shared/rgs-cloudsave.js) carries the same key and describeSaves() tells the "which save?" choice what each side holds.
 // Settings live per device in their own key (they never travel to another device).
 //
 //   const save = loadSave(data);   writeSave(save);               // stamp: playedAt = this was play (never "now" for reads)
-//   const h = newHero(data, { name, cls, look });  save.heroes.push(h);
+//   const h = newHero(data, { name, cls, preset });  save.heroes.push(h);   // preset: the Tabard look (null: a default traveller)
 //   applyEvents(save, data, heroOfPid, events) → [{ kind: 'bagFull', item, gold } …]   (loot / gold / xp / levelUp)
 //   chapterCleared(data, h, chapterId, secs) → { finale } when this win ended the hero's road (an ending found)
 //   heroStory(data, h) → { route, reached, act, choices, finale, endings }   where the hero is on their road
@@ -16,15 +17,16 @@ import { starterGear, levelFor, SLOTS } from './sim/items.js';
 import { normStory, progressOf } from './sim/route.js';
 import { normalizePreset, PRESET_FORMAT } from '../../../avatar-3d/tabard/js/preset.js';
 import { presetFromLook } from './render/tabard-look.js';
-import { encodeBanner } from '../../../avatar-3d/tabard/js/banner.js';
 
 export const SAVE_KEY = 'wyrmroad.save.v1';
 export const SETTINGS_KEY = 'wyrmroad.settings.v1';
-export const SAVE_VERSION = 1;
+/** 2 (R2, 2026-12-16): hero.preset is the only look; an old hero's Chibi-shaped `look` is turned into a preset once
+ *  (tabard-look.js presetFromLook) and dropped. R3 adds its gear step to the same version. Version 1 saves load. */
+export const SAVE_VERSION = 2;
 export const BAG_SIZE = 36;
 
-// models: 'hd' | 'legacy' | null (not asked yet: the first start asks, js/ui/models.js)
-export const DEFAULT_SETTINGS = { volume: 0.8, quality: 'high', shake: true, damageNumbers: true, music: true, keys: 'kbm', models: null };
+// (a `models` value from before R2 — high detail or the old models — is ignored: Tabard and fal are the only models)
+export const DEFAULT_SETTINGS = { volume: 0.8, quality: 'high', shake: true, damageNumbers: true, music: true, keys: 'kbm' };
 
 export function freshSave() { return { v: SAVE_VERSION, playedAt: 0, heroes: [], lastHero: null }; }
 
@@ -32,11 +34,11 @@ let uidN = 0;
 const uid = () => `h${Date.now().toString(36)}${(++uidN).toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 
 /** A brand-new hero: level 1, the class's starter kit (the class's one spell comes with the class — round 3). */
-export function newHero(data, { name, cls, look = {}, preset = null }) {
+export function newHero(data, { name, cls, preset = null }) {
   const C = data.classes.classes[cls];
   const nm = String(name || C.name).slice(0, 16);
   return {
-    id: uid(), name: nm, cls, look: JSON.parse(JSON.stringify(look)), preset: heroPreset({ name: nm, look, preset }), level: 1, xp: 0, gold: 0,
+    id: uid(), name: nm, cls, preset: heroPreset({ name: nm, preset }), level: 1, xp: 0, gold: 0,
     gear: starterGear(data.items, cls), bag: [],
     story: normStory({}), playTime: 0, best: {}, shop: { turn: 0, stock: [] }, created: Date.now(),
   };
@@ -47,7 +49,7 @@ export function fixHero(data, h) {
   const C = data.classes.classes[h?.cls];
   if (!C) return null;
   const out = {
-    id: h.id || uid(), name: String(h.name || C.name).slice(0, 16), cls: h.cls, look: h.look && typeof h.look === 'object' ? h.look : {},
+    id: h.id || uid(), name: String(h.name || C.name).slice(0, 16), cls: h.cls,
     level: 1, xp: Math.max(0, +h.xp || 0), gold: Math.max(0, Math.round(+h.gold || 0)),
     gear: {}, bag: Array.isArray(h.bag) ? h.bag.filter(okItem) : [],
     story: storyOf(data, h.story),
@@ -56,29 +58,33 @@ export function fixHero(data, h) {
   };
   out.level = Math.max(levelFor(data.classes, out.xp), Math.min(data.classes.levels.length, +h.level || 1));
   for (const s of SLOTS) if (okItem(h.gear?.[s])) out.gear[s] = h.gear[s];
-  // heroes made before 2026-11-20's fix kept their skin only in skin.color, which the 3D body never read
-  if (out.look.skin?.color && out.look.body && !out.look.body.skin) out.look.body.skin = out.look.skin.color;
-  // the saved Tabard look preset (2026-12-03): kept as saved; heroes from before get one made from their look. The banner
-  // lives in the preset; the look carries its short code for drawing (a look that lost it gets it back from the preset)
-  out.preset = heroPreset({ name: out.name, look: out.look, preset: h.preset });
-  if (out.preset.banner && !out.look.banner) { out.look.banner = encodeBanner(out.preset.banner); out.look.bannerOn = out.preset.bannerOn.join(' '); }
+  // the look (R2): the saved Tabard preset; a hero from before 2026-12-03 has only its old Chibi-shaped `look`, turned
+  // into a preset here once (face, hair, skin, body form, banner, display toggles); the old look is not kept
+  out.preset = heroPreset({ name: out.name, look: oldLook(h.look), preset: h.preset });
   // the two spell slots before round 3 (one spell per class now): kept as saved for the gear round, which gives a hero
   // the trinket of a spell they had slotted
   if (Array.isArray(h.spells)) out.spells = h.spells.filter(s => typeof s === 'string' && data.classes.spells[data.classes.renamed?.[s] || s]).map(s => data.classes.renamed?.[s] || s).slice(0, 2);
   return out;
 }
-/** A hero's Tabard look preset (avatar-3d/tabard/js/preset.js): the saved one, else one made from the Chibi look
- *  (worn Chibi parts become 'chibi26' refs; the creator adds the Tabard items when the high-detail data is loaded). */
-export function heroPreset({ name = null, look = {}, preset = null } = {}) {
+/** A hero's Tabard look preset (avatar-3d/tabard/js/preset.js): the saved one, else one made from an old save's look
+ *  (save version 1), else a default traveller. */
+export function heroPreset({ name = null, look = null, preset = null } = {}) {
   const p = preset && typeof preset === 'object' && preset.format === PRESET_FORMAT ? normalizePreset(preset) : presetFromLook(null, look || {});
   if (name) p.name = String(name).slice(0, 40);
   return p;
 }
+/** An old save's look made whole for the one conversion (skin kept only in skin.color before 2026-11-20's fix). */
+function oldLook(L) {
+  if (!L || typeof L !== 'object') return {};
+  const o = { ...L };
+  if (o.skin?.color && !o.body?.skin) o.body = { ...(o.body || {}), skin: o.skin.color };
+  return o;
+}
 const okItem = it => !!it && typeof it === 'object' && typeof it.base === 'string' && typeof it.uid === 'string';
 
 export function upgradeSave(data, raw) {
-  if (!raw || typeof raw !== 'object' || raw.v !== SAVE_VERSION) return freshSave();
-  const s = { ...freshSave(), ...raw };
+  if (!raw || typeof raw !== 'object' || !(raw.v === 1 || raw.v === SAVE_VERSION)) return freshSave();
+  const s = { ...freshSave(), ...raw, v: SAVE_VERSION };
   s.heroes = (Array.isArray(raw.heroes) ? raw.heroes : []).map(h => fixHero(data, h)).filter(Boolean);
   s.playedAt = Number.isFinite(raw.playedAt) ? raw.playedAt : 0;
   if (!s.heroes.some(h => h.id === s.lastHero)) s.lastHero = s.heroes[0]?.id || null;

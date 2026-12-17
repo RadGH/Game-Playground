@@ -1,7 +1,7 @@
 // Wyrmroad: the page. Loads the data, the save, the 3D view (js/render, render helper), the inputs and the sound, then
 // runs one frame loop and routes between screens (js/ui/*). Every screen is its own module; this file only wires them.
 //
-//   app.go('models' | 'title' | 'heroes' | 'creator' | 'map' | 'story' | 'join' | 'play' | 'results', opts)
+//   app.go('title' | 'heroes' | 'creator' | 'map' | 'story' | 'join' | 'play' | 'results', opts)
 //   app.loop = fn(dt)          the active screen's per-frame work (the play screen runs the session here)
 //   window.gameEye.state()      what Claude's game-eye tool reads (screen, chapter, section, heroes, foes, props)
 import { loadTuning, tunePanel } from '../../../shared/tune.js';
@@ -12,7 +12,6 @@ import { createWhatsNew } from '../../../shared/whats-new.js';
 import { createCredits } from '../../../shared/credits.js';
 import { accountButton, openSignIn } from '../../../shared/rgs-signin.js';
 import { account } from '../../../shared/rgs-account.js';
-import { dressedLook } from './sim/items.js';
 import { createBrawl, step } from './sim/brawl.js';
 import { mergeActs } from './sim/route.js';
 import { loadSave, writeSave, loadSettings, writeSettings, SAVE_KEY, describeSaves } from './save.js';
@@ -30,12 +29,11 @@ import { storyScreen } from './ui/story.js';
 import { joinScreen } from './ui/join.js';
 import { playScreen } from './ui/play.js';
 import { resultsScreen } from './ui/results.js';
-import { modelsScreen } from './ui/models.js';
 import { openMenu } from './ui/menu.js';
 import { createLagMeter } from '../../../shared/lagmeter.js';
 
 const BUILD = '2026-11-20';
-const SCREENS = { models: modelsScreen, title: titleScreen, heroes: heroesScreen, creator: creatorScreen, map: mapScreen, story: storyScreen, join: joinScreen, play: playScreen, results: resultsScreen };
+const SCREENS = { title: titleScreen, heroes: heroesScreen, creator: creatorScreen, map: mapScreen, story: storyScreen, join: joinScreen, play: playScreen, results: resultsScreen };
 const ui = document.getElementById('ui');
 const canvas = document.getElementById('view');
 const loading = document.getElementById('loading');
@@ -44,7 +42,7 @@ const say = t => { const p = loading?.querySelector('p'); if (p) p.textContent =
 const app = {
   build: BUILD, ui, canvas, data: null, T: null, save: null, settings: loadSettings(), input: createInput(), view: null, render: null,
   screen: 'loading', screenOpts: null, loop: null, cleanup: null, session: null, party: [], audio,
-  go, saveNow, hero, heroLook, portrait, openMenu: (o) => openMenu(app, o), closeAllSheets, note,
+  go, saveNow, hero, heroSpec, portrait, openMenu: (o) => openMenu(app, o), closeAllSheets, note,
   showcase, viewBox, signIn: () => openSignIn({ game: 'wyrmroad', gameName: 'Wyrmroad' }), user: null, noSave: false,
 };
 window.app = app;
@@ -73,7 +71,7 @@ async function boot() {
 
   say('Setting the stage…');
   app.render = await import('./render/view.js').catch(e => { console.warn('[wyrmroad] the 3D view is not ready', e?.message); return null; });
-  app.view = app.render ? await app.render.createView({ canvas, data: app.data, quality: app.settings.quality, T: app.T, models: modelsOf(app.settings) }) : stubView();
+  app.view = app.render ? await app.render.createView({ canvas, data: app.data, quality: app.settings.quality, T: app.T }) : stubView();
   applyViewOptions();
   // the lag recorder (shared/lagmeter.js): the last two minutes of frame times + every stall, for ☰ → Send a lag report
   app.lag = createLagMeter({ play: { me: () => null }, settings: app.settings }, { renderer: app.view.renderer });
@@ -84,16 +82,13 @@ async function boot() {
   loading?.classList.add('hidden');
   requestAnimationFrame(frame);
   const code = new URLSearchParams(location.search).get('code');
-  if (!app.settings.models) go('models', { then: code ? 'online' : 'title' });   // asked once: high detail or legacy models
-  else if (code) { go('title'); openOnline(); } else go('title');
+  if (code) { go('title'); openOnline(); } else go('title');
 }
 
 /** Graphics/shake/damage-number settings the renderer reads (it owns the drawing; we only say what the player chose). */
 export function applyViewOptions() {
-  app.view.options = { shake: !!app.settings.shake, damageNumbers: !!app.settings.damageNumbers, quality: app.settings.quality, models: modelsOf(app.settings) };
+  app.view.options = { shake: !!app.settings.shake, damageNumbers: !!app.settings.damageNumbers, quality: app.settings.quality };
 }
-/** The character models the view draws ('hd' | 'legacy'); legacy until the player has chosen. */
-function modelsOf(s) { return s.models === 'hd' ? 'hd' : 'legacy'; }
 app.applyViewOptions = applyViewOptions;
 app.setSetting = (k, v) => { app.settings[k] = v; writeSettings(app.settings); if (k === 'volume') audio.setVolume(v); if (k === 'keys') { setKeyboardLayout(v); app.hud?.keys?.(); } applyViewOptions(); };
 
@@ -134,13 +129,14 @@ new ResizeObserver(() => placeView()).observe(document.documentElement);
 
 function saveNow(stamp = true) { if (app.noSave) return; writeSave(app.save, stamp); app.cloud?.saveSoon?.(); }
 function hero(id) { return app.save?.heroes.find(h => h.id === id) || null; }
-function heroLook(h) { return dressedLook(app.data.classes, app.data.items, { cls: h.cls, look: h.look, gear: h.gear }); }
+/** A hero as a portrait spec: their Tabard preset (face, hair, banner) wearing their gear. */
+function heroSpec(h) { return h ? { hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } } : null; }
 
 const portraits = new Map();
-/** A portrait drawn from the 3D model ({ look } or { creature }); cached by its look. Resolves null when no view yet. */
+/** A portrait drawn from the 3D model ({ hero } or { who }); cached by its spec. Resolves null when no view yet. */
 function portrait(spec, size = 128) {
-  const models = modelsOf(app.settings), key = JSON.stringify([spec, size, models]);   // high-detail portraits come from the same models as the street
-  if (!portraits.has(key)) portraits.set(key, app.render?.renderPortrait ? app.render.renderPortrait(spec, { size, data: app.data, models }).catch(e => { console.warn('[wyrmroad] portrait', e?.message); return null; }) : Promise.resolve(null));
+  const key = JSON.stringify([spec, size]);
+  if (!portraits.has(key)) portraits.set(key, app.render?.renderPortrait ? app.render.renderPortrait(spec, { size, data: app.data }).catch(e => { console.warn('[wyrmroad] portrait', e?.message); return null; }) : Promise.resolve(null));
   return portraits.get(key);
 }
 
@@ -148,7 +144,7 @@ function portrait(spec, size = 128) {
 let show = null;
 function showcase(heroes) {
   if (!heroes) { show = null; return; }
-  const G = createBrawl({ data: app.data, T: app.T, chapter: 'millbrook', heroes: heroes.map((h, i) => ({ pid: 's' + i, name: h.name, cls: h.cls, level: h.level, gear: h.gear, look: heroLook(h) })), seed: 3, ally: false });
+  const G = createBrawl({ data: app.data, T: app.T, chapter: 'millbrook', heroes: heroes.map((h, i) => ({ pid: 's' + i, name: h.name, cls: h.cls, level: h.level, gear: h.gear, preset: h.preset || null })), seed: 3, ally: false });
   const n = G.heroes.length;
   const off = innerWidth > 720 ? Math.min(4, innerWidth / innerHeight * 1.6) : 0;   // desktop: the line-up stands right of the menu
   G.heroes.forEach((e, i) => { e.x = G.camX + off + (i - (n - 1) / 2) * 1.7; e.z = innerWidth > 720 ? 0.6 - (i % 2) * 0.9 : -1.8 - (i % 2) * 0.6;   /* phone: far side of the street, above the menu */ e.dir = i < n / 2 ? 1 : -1; e.px = e.x; e.py = e.y; e.pz = e.z; });

@@ -5,7 +5,7 @@
 // per stat (owner #103: fits a 1280x720 desktop); each line's meaning opens by hover / keyboard or controller focus
 // (shared/tooltip.js) and by a tap on the row. Local co-op (#111): a tab per hero on this screen (controller: the d-pad
 // reaches them, A picks), and Give hands a bag item — or a worn one, taken off first — to another hero's bag.
-import { heroStats, baseOf, canUse, SLOTS, dressedLook } from '../sim/items.js';
+import { heroStats, baseOf, canUse, SLOTS } from '../sim/items.js';
 import { ask } from '../../../../shared/dialog.js';
 import { hp as n } from '../../../../shared/format.js';
 import { icon } from './icons.js';
@@ -49,8 +49,8 @@ export function openInventory(app, h0, { live = false, onChange = null } = {}) {
       </section>
     </div>`, onClose: () => { closed = true; preview?.dispose?.(); } });
   const root = sh.body;
-  if (app.render?.createPreview) app.render.createPreview(root.querySelector('.wr-preview'), { data, quality: app.settings.quality, models: app.settings.models === 'hd' ? 'hd' : 'legacy' }).then(p => { if (closed) { p.dispose?.(); return; } preview = p; p.setAnim('idle'); p.spin(false); look(); }).catch(e => console.warn(e));
-  const look = () => { try { preview?.setLook(h.look, h.cls, h.gear); } catch (e) { console.warn(e); } };
+  if (app.render?.createPreview) app.render.createPreview(root.querySelector('.wr-preview'), { data, quality: app.settings.quality }).then(p => { if (closed) { p.dispose?.(); return; } preview = p; p.setAnim('idle'); p.spin(false); look(); }).catch(e => console.warn(e));
+  const look = () => { try { preview?.setHero(h); } catch (e) { console.warn(e); } };
 
   const cellHtml = (it, attrs) => {
     const b = baseOf(data.items, it), ok = canUse(data.items, h.cls, it);
@@ -132,7 +132,7 @@ export function openInventory(app, h0, { live = false, onChange = null } = {}) {
     const st = heroStats(data.classes, data.items, { cls: h.cls, level: e.level, gear: h.gear });
     const r = e.hp / e.max;
     e.gear = h.gear; e.stats = st; e.max = st.hp; e.hp = Math.max(1, Math.round(st.hp * r));
-    e.look = dressedLook(data.classes, data.items, { cls: h.cls, look: h.look, gear: h.gear });
+    e.preset = h.preset;     // (the body is drawn from gear + preset: the new gear shows at once)
   }
   root.addEventListener('click', async e => {
     const tab = e.target.closest('[data-hero]');

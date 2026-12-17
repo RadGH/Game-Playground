@@ -42,7 +42,7 @@
       ["hero", "What happened to them?"],
       ["undermaw", "...I HAPPENED TO THEM."],
       ["maud", "It ate them. One by one, for a thousand years. She's the last."],
-      ["grell", "And she flew off without us. Brilliant."]
+      ["grell", "And she went off through the ground without us. Brilliant."]
     ] },
     "uw_boss": { "place": "The root chamber", "cast": ["hollow_aldric"], "lines": [
       ["hollow_aldric", "Child. You came down. Of course you did. I taught you that."],
@@ -55,7 +55,7 @@
       ["hollow_aldric", "I heard it too, child. Years ago. I thought a leash on the wyrm was safer than an open door."],
       ["hero", "You could have told me."],
       ["hollow_aldric", "You'd have freed her sooner. You did anyway. You were always better than me.", {"mood": "sad"}],
-      ["hollow_aldric", "She's hurt. She flew to Bellwater to die. Ossmara. Her name is Ossmara.", {"mood": "sad", "anim": "kneel"}],
+      ["hollow_aldric", "She's hurt. She went down under Bellwater to die. Ossmara. Her name is Ossmara.", {"mood": "sad", "anim": "kneel"}],
       ["maud", "He's gone. Rest, old man.", [{"anim": "pray"}, {"who": "hollow_aldric", "loop": "sleep"}]]
     ] },
     "bw_intro": { "place": "Bellwater, a drowned village", "cast": ["tamsin", "grell"], "lines": [
@@ -118,7 +118,7 @@
     "rh_intro": { "place": "Rookhaven, on the marsh", "cast": ["tamsin", "grell"], "lines": [
       ["tamsin", "Turn round. Please. Millbrook came here. We're Rooks now, all of us."],
       ["hero", "Tamsin? You left home?"],
-      ["tamsin", "Home is under that thing's shadow every time it flies over. You fly it."],
+      ["tamsin", "Home shakes every time that thing turns over under it. And you hold its leash."],
       ["grell", "Rooks! Nobody touches the farm-hand. I'll do it myself."]
     ] },
     "rh_boss": { "place": "The hanging hall", "cast": ["grell"], "lines": [
@@ -181,19 +181,19 @@
     "hh_outro": { "place": "The palace steps", "cast": ["isolde", "ossmara"], "lines": [
       ["isolde", "...I could hear it. In my own voice. Telling my knights to kneel."],
       ["isolde", "Its heart is under the Old Crown, the first city. It's buried under this one."],
-      ["ossmara", "THEN WE GO DOWN. HOLD ON TO MY SCALES, SMALL ONE."]
+      ["ossmara", "THEN WE GO DOWN. HOLD ON TO MY STONES, SMALL ONE."]
     ] },
-    "wb_intro": { "place": "Above the clouds", "cast": ["ossmara", "grell"], "lines": [
-      ["grell", "I am not. Looking. Down.", {"anim": "lookAround"}],
-      ["ossmara", "THEY FOLLOW. THINGS WITH WINGS, MADE OF ROOT."],
-      ["hero", "Then we fight up here."],
-      ["ossmara", "STAND WIDE. I CANNOT BREATHE ON MY OWN BACK."]
+    "wb_intro": { "place": "Through the mountain", "cast": ["ossmara", "grell"], "lines": [
+      ["grell", "I am not. Looking. At the rock going past.", {"anim": "lookAround"}],
+      ["ossmara", "THEY FOLLOW US THROUGH THE STONE. THINGS WITH WINGS, MADE OF ROOT."],
+      ["hero", "Then we fight right here, on your back."],
+      ["ossmara", "STAND WIDE. MY FIRE CANNOT COME UP THROUGH MY OWN BACK."]
     ] },
     "wb_boss": { "place": "Ossmara's shoulders", "cast": ["ossmara"], "lines": [
-      ["ossmara", "THE BIG ONE. IT TORE THE WING OFF MY SISTER, LONG AGO."],
-      ["hero", "Then it doesn't get yours."]
+      ["ossmara", "THE BIG ONE. IT TORE MY SISTER OUT OF HER HILL, LONG AGO."],
+      ["hero", "Then it doesn't get you."]
     ] },
-    "wb_outro": { "place": "The pit, falling", "cast": ["ossmara", "grell"], "lines": [
+    "wb_outro": { "place": "The pit, diving", "cast": ["ossmara", "grell"], "lines": [
       ["ossmara", "NOW. INTO THE DARK. FOLD YOUR ARMS."],
       ["grell", "If I die I'm haunting you. Both of you."],
       ["ossmara", "THE HEART IS AT THE BOTTOM. WHEN IT OPENS, I WILL BE THERE."]
@@ -213,21 +213,21 @@
       ["ossmara", "IT IS DONE. FOR THE FIRST TIME IN AN AGE, NOTHING IS HUNGRY UNDER THE WORLD.", {"fx": "dawn", "cam": "ossmara"}],
       ["tamsin", "Every bell in Halvenmark is ringing.", {"fx": "bell", "anim": "point"}],
       ["grell", "Rooks, the lot of us, and we saved the kingdom. Someone write that down.", {"anim": "cheer"}],
-      ["ossmara", "SMALL ONE. WHERE YOU WALK, I WILL FLY. CALL, AND I WILL COME.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "fly", "wait": 1.4}]]
+      ["ossmara", "SMALL ONE. WHERE YOU WALK, I AM THE GROUND UNDER YOU. CALL, AND I WILL COME.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "burrow", "wait": 1.4}]]
     ] },
 
     "af_intro": { "place": "Ashfall, the southern fields", "cast": ["tamsin", "grell"], "lines": [
       ["tamsin", "She broke the chains in a day. A day."],
       ["grell", "And she's not hunting the Undermaw. The pit's shut tight. She's hunting us."],
-      ["tamsin", "Her brood's burning the fields from here to the sea."],
+      ["tamsin", "Imps are pouring out of the cracks she leaves. They're burning the fields from here to the sea."],
       ["ossmara", "SMALL ONE. I KNOW YOUR SMELL NOW. I AM COMING."]
     ] },
     "af_boss": { "place": "The burning mill", "cast": ["grell"], "lines": [
-      ["grell", "That's no wyrmling. That's their mother."],
+      ["grell", "That's no ordinary imp. That's their queen."],
       ["hero", "Keep her off the village."]
     ] },
     "af_outro": { "place": "Ashfall", "cast": ["maud", "tamsin"], "lines": [
-      ["maud", "Fighting her brood won't end it. She'll come herself, and nothing on this road can stand against her."],
+      ["maud", "Fighting her imps won't end it. She'll come herself, and nothing on this road can stand against her."],
       ["hero", "Then what?"],
       ["maud", "The bell-stones' song is what the old Lamplords used. A whisper of it. Cast a bell big enough, and she might hear the whole song."],
       ["tamsin", "The Great Bell. There's a foundry outside the capital that could cast it."]
@@ -245,11 +245,11 @@
     "fd_outro": { "place": "The casting pit", "cast": ["maud", "corwen", "grell"], "lines": [
       ["maud", "The Bell's cast. Seven stones in the bronze."],
       ["corwen", "Take it to the tower. I'll hold the Order off. I owe you one wyrm."],
-      ["grell", "She's here. Look at the sky. She's here."],
+      ["grell", "She's here. Feel the ground. She's here."],
       ["ossmara", "SMALL ONE. COME UP THE TOWER. COME AND ANSWER FOR IT."]
     ] },
     "bt_intro": { "place": "The Great Bell Tower, in the storm", "cast": ["ossmara", "grell"], "lines": [
-      ["grell", "Her brood's on the stairs. All of them."],
+      ["grell", "Her imps are on the stairs. All of them."],
       ["hero", "Get the Bell to the top. I'll clear the way."],
       ["ossmara", "I GAVE YOU MY NAME, AND YOU GAVE ME A CHAIN.", {"anim": "roar", "mood": "angry", "cam": "ossmara"}]
     ] },
@@ -335,7 +335,7 @@
       ["hero", "I did. I'm sorry it took so long."],
       ["ossmara", "SOMETHING CAME OUT OF THE GLASS WHEN IT BROKE. IT WENT TO GREYSPIRE."],
       ["maud", "Aldric. What's left of him."],
-      ["ossmara", "THEN WE GO TO GREYSPIRE. I FLY ABOVE. YOU WALK BELOW.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "fly", "wait": 1.2}]]
+      ["ossmara", "THEN WE GO TO GREYSPIRE. I GO BENEATH. YOU WALK ABOVE.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "burrow", "wait": 1.2}]]
     ] },
     "wl_intro": { "place": "Greyspire Abbey, at night", "cast": ["grell", "corwen"], "lines": [
       ["corwen", "The dead are walking the cloisters. Brothers I buried myself."],
@@ -371,7 +371,7 @@
       ["ossmara", "THE LAST LANTERN IS ASH. THE SKY IS OPEN.", {"fx": "dawn", "cam": "ossmara"}],
       ["tamsin", "The bells are ringing. All the way back to Millbrook.", {"fx": "bell"}],
       ["grell", "No lanterns, no leashes, no Order. Just a road.", {"anim": "cheer"}],
-      ["ossmara", "AND A WYRM WHO REMEMBERS WHO BROKE THE GLASS.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "fly", "wait": 1}]]
+      ["ossmara", "AND A WYRM WHO REMEMBERS WHO BROKE THE GLASS.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "burrow", "wait": 1}]]
     ] }
   },
   "lines": {
@@ -435,21 +435,21 @@
     "isolde_hollow_start": [["isolde", "Kneel!"]],
     "isolde_hollow_phase": [["isolde", "My knights! Kneel with me!"]],
     "isolde_hollow_end": [["isolde", "...get it out of me..."]],
-    "gloomwing_start": [["ossmara", "THERE! ON MY WING!"]],
+    "gloomwing_start": [["ossmara", "THERE! ON MY BACK!"]],
     "gloomwing_phase": [["ossmara", "IT IS TEARING! HURRY!"]],
     "gloomwing_end": [["ossmara", "GONE. GOOD."]],
     "undermaw_start": [["undermaw", "OPEN WIDE."]],
     "undermaw_phase": [["ossmara", "THE EYE! IT OPENS!"]],
     "undermaw_phase2": [["ossmara", "THE HEART! NOW, SMALL ONE, NOW!"]],
     "undermaw_end": [["undermaw", "BURNING..."]],
-    "brood_mother_start": [["grell", "Here she comes!"]],
+    "brood_mother_start": [["grell", "The Imp Queen! Here she comes!"]],
     "brood_mother_phase": [["grell", "She's calling the little ones!"]],
     "brood_mother_end": [["tamsin", "She's down!"]],
     "bronze_warden_start": [["maud", "Old rules. Beat it."]],
     "bronze_warden_phase": [["maud", "It's heating up!"]],
     "bronze_warden_end": [["maud", "It bows. The foundry is ours."]],
     "ossmara_wrath_start": [["ossmara", "BURN."]],
-    "ossmara_wrath_phase": [["ossmara", "INTO THE SKY, THEN DOWN ON YOU!"]],
+    "ossmara_wrath_phase": [["ossmara", "INTO THE EARTH, THEN UP UNDER YOU!"]],
     "ossmara_wrath_phase2": [["grell", "The Bell! Get to the Bell!"]],
     "ossmara_wrath_end": [["ossmara", "...THAT SONG..."]],
     "isolde_start": [["isolde", "For Halvenmark!"]],

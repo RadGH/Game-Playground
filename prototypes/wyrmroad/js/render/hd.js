@@ -1,14 +1,14 @@
-// HIGH-DETAIL BODIES (settings.models = 'hd'): enemies are fal.ai models (avatar-3d/fal, js/fal.js), heroes and the story
-// people built from a look are Tabard characters (avatar-3d/tabard, js/tabard.js). Who gets which model: hd-map.js +
-// data/hd-models.json. Both runtimes and their catalogs are imported straight from avatar-3d, never copied, so a model
-// fixed or added there shows up here as is.
+// THE BODIES (since R2, 2026-12-16: the only ones): enemies are fal.ai models (avatar-3d/fal, js/fal.js), heroes and
+// story people are Tabard characters (avatar-3d/tabard, js/tabard.js), the giants are built from the kits
+// (js/render/giants.js). Who gets which model: hd-map.js + data/hd-models.json. Both runtimes and their catalogs are
+// imported straight from avatar-3d, never copied, so a model fixed or added there shows up here as is.
 //
-//   const kit = await loadHdKit();            // null when the catalogs cannot load (everything stays on the old models)
-//   kit.specFor(data, e, look) → spec | null  // hd-map.js hdSpecFor
-//   const body = await buildHd(spec, { hull })   // hull(mesh) → its outline material (actors.js), or null for none
-// A body has the same shape as the old ones (actors.js buildChibi): { obj, kind: 'fal' | 'tabard', h, mats, anim,
-// play(name, { dur, wind }), loop(name, rate, fade), update(dt), dispose() } — so the rest of the drawing code does not
-// care which model it moves. Wyrmroad clip names map to the model's clips through hd-models.json `clips`; a one-shot is
+//   const kit = await loadHdKit();            // null when the catalogs cannot load (stand-ins stay; a console warning)
+//   kit.specFor(data, e) → spec | null        // hd-map.js hdSpecFor
+//   const body = await buildHd(spec, { hull, pace, low })   // hull(mesh) → its outline material (actors.js), or null;
+//                                             // pace: awaited between a Tabard build's heavy steps (a frame each)
+// Every body has one shape: { obj, kind: 'fal' | 'tabard' | 'giant', h, mats, anim, play(name, { dur, wind }),
+// loop(name, rate, fade), update(dt), dispose() } — so the rest of the drawing code does not care which model it moves. Wyrmroad clip names map to the model's clips through hd-models.json `clips`; a one-shot is
 // sped up so the model clip's blow (hd-models.json `strike`) lands on the sim's wind-up, or fitted to its duration.
 // Enemy bodies arrive as ~10 body-part meshes on one skeleton and one texture: they are merged into ONE skinned mesh
 // (one draw call; the merged geometry is shared by every enemy of that body).
@@ -21,6 +21,8 @@ import { hdIndex, hdSpecFor, pickClip } from './hd-map.js';
 import { addAnims } from '../../../../avatar-3d/tabard/js/anims-extra.js';
 import { EXTRA } from '../../../../avatar-3d/tabard/js/anims-catalog.js';
 import { kindsOf, extraFor, clipsFor } from './hd-clips.js';
+import { recolourBody } from '../../../../model-library/js/recolour.js';
+import { buildGiant, flameAura } from './giants.js';
 
 let STROKES = {}, strokesP = null;
 /** Tabard's measured strokes: where each attack clip lands its blow (s) — the one-shot is sped so it meets the wind-up. */
@@ -38,7 +40,7 @@ export function loadHdKit() {
     if (!H.ok) return null;
     const falLen = {};
     for (const c of anims?.animations || []) falLen[c.name] = c.duration;
-    return { H, falLen, specFor: (data, e, look) => hdSpecFor(H, data, e, look) };
+    return { H, falLen, specFor: (data, e) => hdSpecFor(H, data, e) };
   })();
   return KIT;
 }
@@ -134,26 +136,31 @@ async function buildFal(kit, spec, { hull = null } = {}) {
   await Promise.all(jobs);
   const obj = new THREE.Group(); obj.name = 'hd:' + spec.body; obj.add(c.group);
   c.group.position.y = -m0.minY;                       // feet on the ground
+  if (spec.recolour) recolourBody(c.group, spec.recolour);   // a hue shift that keeps the painting (before the materials are listed)
   const mats = prepMats(obj);
   const bodyMats = mats.filter(m => merged ? m === merged.material : true);
   if (spec.tint) { const t = new THREE.Color(spec.tint); for (const m of bodyMats) { m.color.lerp(t, spec.tintK); m.userData.baseColor = m.color.clone(); } }
   if (spec.glow) for (const m of bodyMats) { m.emissive.set(spec.glow); m.emissiveIntensity = 0.55; m.userData.baseEmissive = m.emissive.clone(); m.userData.baseEI = 0.55; }
-  if (hull && merged) { const om = hull(merged); if (om) mats.push(om); }
+  if (hull && merged && !spec.ghost) { const om = hull(merged); if (om) mats.push(om); }
+  // a giant ghost (Aldric Eternal, the Lantern Wraith): tongues of flame licking up round its body
+  const aura = spec.aura ? flameAura(c.group, new THREE.Box3().setFromObject(c.group), spec.aura) : null;
   const beast = kit.H.bodies.get(spec.body)?.skeleton === 'quadruped';
   const clipsOf = beast
     ? { has: k => BEAST_CLIPS.includes(k), len: k => BEAST_LEN[k] || 1 }
     : { has: k => FAL_KEYS.has(k) && !!kit.falLen[FAL_KEYS.get(k)], len: k => kit.falLen[FAL_KEYS.get(k)] || 0 };
   const d = driver(kit.H, { ...clipsOf, play: (k, fade) => c.play(k, fade), update: dt => c.update(dt) }, kit.H.map.strike);
   return {
-    obj, kind: 'fal', h: m0.h, mats, fal: c, hd: true,
-    get anim() { return d.anim; }, play: d.play, loop: d.loop, update: d.update,
-    dispose() { for (const m of mats) m.dispose(); },
+    obj, kind: 'fal', h: m0.h, mats, fal: c, hd: true, alpha: spec.ghost || 1,
+    get anim() { return d.anim; }, play: d.play, loop: d.loop,
+    update(dt) { d.update(dt); aura?.update(dt); },
+    dispose() { for (const m of mats) m.dispose(); aura?.dispose(); },
   };
 }
 
 // ------------------------------------------------------------------------------------------------ Tabard people
-async function buildTabard(kit, spec, { hull = null, clothDetail = 'low' } = {}) {
-  const t = await createTabard({ body: spec.body, items: spec.items, clip: 'idle', calm: 0.35, look: spec.look || null, banner: spec.banner || null, bannerOn: spec.bannerOn || null, clothDetail, ...(spec.display || {}) });   // a hero's banner + helmet / cape / face cover (its saved look)
+async function buildTabard(kit, spec, { hull = null, clothDetail = 'low', pace = null, lod = null } = {}) {
+  // lod (Tabard P2): far from the camera a person is drawn as two meshes (actors.js asks for it on Low for everyone but heroes)
+  const t = await createTabard({ body: spec.body, items: spec.items, clip: 'idle', calm: 0.35, look: spec.look || null, banner: spec.banner || null, bannerOn: spec.bannerOn || null, clothDetail, pace, lod, ...(spec.display || {}) });   // a hero's banner + helmet / cape / face cover (its saved look)
   const m0 = measure('tabard:' + spec.body, t.group);
   const obj = new THREE.Group(); obj.name = 'hd:tabard-' + spec.body; obj.add(t.group);
   t.group.position.y = -m0.minY;
@@ -200,13 +207,22 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low' } = {})
     get anim() { return d.anim; }, play: d.play, loop: d.loop, update: d.update,
     /** getting up from the ground (Tabard standUp, fitted to `dur`); false = no clip, the old blend to standing */
     standUp(dur = 0.6) { if (!x?.clipFor('standUp')) return false; d.playKey('standUp', dur); return true; },
+    /** Story scenes: the mouth moves like speech while a line is written; a mood on the face (Tabard's own expressions). */
+    talk(on) { if (!!on !== !!t.talking) t.setTalking(!!on); },
+    mood(name) { const e = MOOD_FACE[name] || 'neutral'; if (t.expression !== e) t.setExpression(e); },
+    /** The hip bone (the belt lantern hangs there) */
+    get hips() { return t.bones?.pelvis || t.bones?.spine_01 || null; },
     dispose() { for (const m of mats) m.dispose(); t.dispose(); },
   };
 }
 
-/** Build the body a spec names (throws when the model cannot load: the caller falls back to the old model). */
+/** Story moods → Tabard's face expressions (js/face.js EXPRESSIONS). */
+const MOOD_FACE = { neutral: 'neutral', happy: 'smile', sad: 'sad', angry: 'angry', surprised: 'surprised', afraid: 'surprised' };
+
+/** Build the body a spec names (throws when the model cannot load: the caller keeps the stand-in and says so). */
 export async function buildHd(spec, opts = {}) {
+  if (spec.type === 'giant') return buildGiant(spec, opts);
   const kit = await loadHdKit();
-  if (!kit) throw new Error('high-detail models are not available');
+  if (!kit) throw new Error('the character models are not available');
   return spec.type === 'tabard' ? buildTabard(kit, spec, opts) : buildFal(kit, spec, opts);
 }

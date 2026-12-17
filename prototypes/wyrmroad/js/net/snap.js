@@ -22,7 +22,7 @@ export const H_FIELDS = [['p', 'pid', 's'], ['n', 'name', 's'], ['c', 'cls', 's'
   ['x', 'x', 'q'], ['y', 'y', 'q'], ['z', 'z', 'q'], ['f', 'dir', 'i'], ['s', 'state', 's'], ['a', 'anim', 's'],
   ['h', 'hp', 'i'], ['H', 'max', 'i'], ['m', 'charge', 'd'], ['M', 'chargeMax', 'd'], ['l', 'lives', 'i'], ['k', 'pickup', 'j'],
   ['v', 'invT', 'd'], ['B', 'buffs', 'j'], ['S', 'spell', 's'], ['C', 'counterT', 'd'], ['r', 'reviveT', 'd'], ['w', 'downClock', 'd'],
-  ['g', 'gold', 'i'], ['G', 'gear', 'j'], ['o', 'look', 'j'], ['t', 'ctrl', 's'], ['K', 'kills', 'i']];
+  ['g', 'gold', 'i'], ['G', 'gear', 'j'], ['o', 'preset', 'j'], ['t', 'ctrl', 's'], ['K', 'kills', 'i']];
 export const F_FIELDS = [['k', 'kind', 's'], ['e', 'side', 's'], ['T', 'team', 'i'], ['n', 'name', 's'], ['b', 'boss', 'b'],
   ['x', 'x', 'q'], ['y', 'y', 'q'], ['z', 'z', 'q'], ['f', 'dir', 'i'], ['s', 'state', 's'], ['a', 'anim', 's'],
   ['h', 'hp', 'i'], ['H', 'max', 'i'], ['v', 'invT', 'd'], ['r', 'freezeT', 'd'], ['u', 'burnT', 'd']];

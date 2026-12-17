@@ -17,7 +17,6 @@ import { hp as whole } from '../../../../shared/format.js';
 import { Net } from '../net/client.js';
 import { MAX_SEATS, cleanCode, CODE_LENGTH } from '../net/protocol.js';
 import { createNetSession } from '../net/session.js';
-import { dressedLook } from '../sim/items.js';
 import { applyChoice, progressOf } from '../sim/route.js';
 import { chapterCleared } from '../save.js';
 import { qrSvg } from '../../../tumblefair/js/client/qr.js';
@@ -82,7 +81,7 @@ function createOnline(ctx0) {
     result: null, listTimer: 0, pingTimer: 0, offs: [], wantRoom: false, pending: null, busy: false, sceneTimer: 0,
   };
   const C = () => S.ctx;
-  // Settings' helmet / cape / face cover toggles reach the room this way (also mid-chapter: the server puts it in the look)
+  // Settings' helmet / cape / face cover toggles reach the room this way (also mid-chapter: the server puts it in the preset)
   if (ctx0.app) ctx0.app.sendOnline = m => { if (!S.net) return false; S.net.send(m); return true; };
   const click = () => C().sfx('ui.click');
   const chapters = () => C().data.chapters.chapters;
@@ -136,10 +135,12 @@ function createOnline(ctx0) {
   function heroSummary(h) {
     const D = C().data;
     return { name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear,
-      look: dressedLook(D.classes, D.items, { cls: h.cls, look: h.look, gear: h.gear }), story: { reached: h.story?.reached || 0, choices: h.story?.choices || {} } };
+      preset: h.preset || null, story: { reached: h.story?.reached || 0, choices: h.story?.choices || {} } };
   }
   function sendMe() { if (S.hero) S.net?.send({ t: 'me', hero: heroSummary(S.hero) }); }
-  function lookSpec(h) { const D = C().data; return h ? { look: dressedLook(D.classes, D.items, { cls: h.cls, look: h.look, gear: h.gear }) } : null; }
+  function lookSpec(h) { return h ? { hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } } : null; }
+  /** A seat's hero (as the room sends it) as a portrait spec. */
+  function seatSpec(h) { return h ? { hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } } : null; }
 
   // ---------------------------------------------------------------- messages that move the screens
   function onRoom(m) {
@@ -436,10 +437,10 @@ function createOnline(ctx0) {
         <div class="wo-seat-who"><b>${esc(s.name)}${s.pid === r.you ? ' <small>(you)</small>' : ''}</b><span>${h ? `Level ${whole(h.level)} ${esc(CLASS_NAMES[h.cls] || '')}` : 'No hero yet'}</span></div>
         <div class="wo-badges">${seatBadges(s, r)}</div>${tools ? `<div class="wo-seat-tools">${tools}</div>` : ''}`;
       if (h) {
-        const f = li.querySelector('.wo-face'), key = JSON.stringify(h.look);
+        const f = li.querySelector('.wo-face'), key = JSON.stringify(seatSpec(h));
         const cached = S.faces?.get(key);
         if (cached) f.innerHTML = `<img src="${cached}" alt="">`;
-        else C().portrait({ look: h.look }, 128).then(url => { if (!url) return; (S.faces ||= new Map()).set(key, url); const cur = C().root.querySelector(`.wo-seat [data-look="${CSS.escape(s.pid)}"]`); if (cur) cur.innerHTML = `<img src="${url}" alt="">`; });
+        else C().portrait(seatSpec(h), 128).then(url => { if (!url) return; (S.faces ||= new Map()).set(key, url); const cur = C().root.querySelector(`.wo-seat [data-look="${CSS.escape(s.pid)}"]`); if (cur) cur.innerHTML = `<img src="${url}" alt="">`; });
       }
       return li;
     });
@@ -496,10 +497,9 @@ function createOnline(ctx0) {
   // ---------------------------------------------------------------- story scenes
   function speaker(id) {
     const D = C().data;
-    if (id === 'hero') { const hs = S.room?.seats.find(s => s.host)?.hero ? S.room.seats.find(s => s.host) : me(); return { name: hs?.name || 'You', spec: hs?.hero ? { look: hs.hero.look } : null }; }
+    if (id === 'hero') { const hs = S.room?.seats.find(s => s.host)?.hero ? S.room.seats.find(s => s.host) : me(); return { name: hs?.name || 'You', spec: hs?.hero ? seatSpec(hs.hero) : null }; }
     const sp = D.story.speakers[id] || { name: 'Someone' };
-    if (sp.boss) { const b = D.enemies.bosses[sp.boss]; return { name: sp.name, spec: b?.body === 'creature' ? { creature: b.look } : b ? { look: b.look } : null }; }
-    if (sp.look) return { name: sp.name, spec: { look: sp.look } };
+    if (sp.boss || sp.look) return { name: sp.name, spec: { who: id } };
     return { name: sp.name, spec: null, voice: true };
   }
   /** The staged scene (js/render/stage.js — the same director as the local story screen): the party walks on and the
@@ -517,7 +517,7 @@ function createOnline(ctx0) {
     if (!sc || !app?.render?.createStage || !app.view || app.view.stub) return;
     const ch = D.chapters.chapters.find(c => c.id === chId);
     const seats = (S.room?.seats || []).filter(s => s.hero && !s.away).sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0));
-    const heroes = seats.map(s => ({ id: s.pid, name: s.name, cls: s.hero.cls, look: s.hero.look, gear: s.hero.gear }));
+    const heroes = seats.map(s => ({ id: s.pid, name: s.name, cls: s.hero.cls, preset: s.hero.preset || null, gear: s.hero.gear }));
     try { S.stage = app.render.createStage(app.view, { data: D, scene: sc, chapter: ch, where: ch?.intro === S.scene.id ? 'start' : 'end', heroes }); }
     catch (e) { console.error(e); S.stage = null; }
     if (!S.stage) return;
@@ -645,7 +645,7 @@ function createOnline(ctx0) {
       <ol class="wo-res-list">${rows}</ol>
       <div class="wo-row wo-center">${isHost() ? `<button type="button" class="wr-btn wr-big wr-primary" data-act="back" data-primary>${icon('people')}<span>Back to the room</span>${kbd('ok')}</button>` : `<p class="wo-wait">Back to the room in ${whole(S.room.left ?? 0)} s, or when the host is ready.</p>`}</div>`;
     card.querySelector('[data-act="back"]')?.addEventListener('click', () => { click(); S.net.send({ t: 'back' }); });
-    for (const p of res.players) { const seat = S.room.seats.find(s => s.pid === p.pid); const f = card.querySelector(`[data-res="${CSS.escape(p.pid)}"]`); if (seat?.hero && f) C().portrait({ look: seat.hero.look }, 128).then(url => { if (url && f.isConnected) f.innerHTML = `<img src="${url}" alt="">`; }); }
+    for (const p of res.players) { const seat = S.room.seats.find(s => s.pid === p.pid); const f = card.querySelector(`[data-res="${CSS.escape(p.pid)}"]`); if (seat?.hero && f) C().portrait(seatSpec(seat.hero), 128).then(url => { if (url && f.isConnected) f.innerHTML = `<img src="${url}" alt="">`; }); }
     setTimeout(() => card.querySelector('[data-primary]')?.focus({ preventScroll: true }), 40);
   }
 

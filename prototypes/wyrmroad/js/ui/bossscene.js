@@ -40,10 +40,9 @@ export function openBossScene(app, { host, sceneId, lead = null, canSkip = true,
   let i = 0, shown = 0, t0 = 0, open = true, raf = 0;
 
   function speaker(id) {
-    if (id === 'hero') return { name: lead?.name || 'You', spec: lead?.look ? { look: lead.look } : null };
+    if (id === 'hero') return { name: lead?.name || 'You', spec: lead?.hero ? { hero: lead.hero } : null };
     const sp = data.story.speakers[id] || { name: 'Someone' };
-    if (sp.boss) { const b = data.enemies.bosses[sp.boss]; return { name: sp.name, spec: b?.body === 'creature' ? { creature: b.look } : b ? { look: b.look } : null }; }
-    if (sp.look) return { name: sp.name, spec: { look: sp.look } };
+    if (sp.boss || sp.look) return { name: sp.name, spec: { who: id } };
     return { name: sp.name, spec: null, voice: true };
   }
   function line() {

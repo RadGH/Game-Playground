@@ -1,9 +1,9 @@
 # Wyrmroad
 
-**Status:** 2026-12-16 Round 3, R1 (owner: "simplify controls to just four buttons … each class gets one spell … reduce the amount of knockdown"; plan `agent/wyrmroad-r3-checklist.md`): four buttons — Light, Heavy, Spell / Action, Defend (a shield blocks, everyone else dodge-rolls, a just-in-time roll readies a counter); jump, dash, grab / throw, Breaker, mana and the second spell are gone; one spell per class that charges and grows at levels 4 / 8 / 13 / 17 (Fire Bolt became the Fireball); far fewer knock-downs (bots, five chapters, every class: enemies unhittable 26–56 % of their life → at most 11.4 %, 4–31.5 → at most 7.2 knock-downs a minute, `tools/kd.mjs`); the phone's four-button diamond makes the band under the street shorter; online protocol 2. Before that 2026-12-06 (Tabard O16): the creator's Face tab takes up to three face marks (a row offers only marks that do not clash), face paint / tattoo designs + colour, lips, eye paint + colour and age (`js/ui/looks.js LOOK`, `render/hd-map.js faceLook` passes them, the online look cleaner keeps the marks list; test `tests/ui/preset-save.test.mjs`). Before that 2026-12-06 (Tabard O15): the creator lists Tabard's 14 beards (8 new, with volume in high detail) and a Hair tab "Hair extras" + colour (`js/ui/looks.js LOOK.hairExtra`, `render/hd-map.js faceLook` passes `hairExtra`). Before that 2026-12-03 night (Tabard P1): the Duelist holds its own off-hand knife in high detail (`hd-models.json heroes.offhand` -> Tabard `off:<id>`), high-detail heroes walk with Tabard's planted-feet walk at ground speed and jog at the usual 4.2 m/s walking pace (hd.js `gait`). Earlier: high-detail heroes move with Tabard's extra clips (2026-12-03, section below): moves by the weapon held, two blades for the Duelist, the new run, fall + get-up, story poses. Earlier: Arcanist bot keeps its distance (2026-11-29): kites at bolt range, Rift Steps out of a coming blade, shoots with Heavy + Fire Bolt — beats Captain Vessa 16/16 (was 0/16), every chapter solo. Fairer fights (2026-11-28, owner report #122): 2 s knock-down guard after getting up, Lantern Hounds pounce less, Captain Vessa (Saltmere Docks) softened. high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
+**Status:** 2026-12-16 Round 3, R2 (owner: "Let's get rid of old chibi system and optimize our use of tabard instead"; "Dragons would not go well"): every person is a Tabard character and every monster a fal body — the Legacy models, the first-start choice and Settings → Characters are gone; the hero's look is its Tabard preset (save version 2 converts old heroes, online protocol 3); the creator offers Tabard's own face, hair (all 35 styles) and banner options with the camera close on the face; Ossmara is a wingless stone serpent of rock, moss and roots that rises out of the ground (her fire comes up through cracks in the road), the Brood Mother is the Imp Queen with an ash-imp brood, no dragon bodies left; the Undermaw and its Hand on Tree Kit bark; the giant ghosts are see-through recoloured bodies with a green flame aura; belt lantern on the hero in story scenes; item icons and portraits from Tabard; on a phone the characters cost half the frame time (Low, 4 heroes + 16 foes + 12 story people: median 66.6 → 33.4 ms). Before that R1 (owner: "simplify controls to just four buttons … each class gets one spell … reduce the amount of knockdown"; plan `agent/wyrmroad-r3-checklist.md`): four buttons — Light, Heavy, Spell / Action, Defend (a shield blocks, everyone else dodge-rolls, a just-in-time roll readies a counter); jump, dash, grab / throw, Breaker, mana and the second spell are gone; one spell per class that charges and grows at levels 4 / 8 / 13 / 17 (Fire Bolt became the Fireball); far fewer knock-downs (bots, five chapters, every class: enemies unhittable 26–56 % of their life → at most 11.4 %, 4–31.5 → at most 7.2 knock-downs a minute, `tools/kd.mjs`); the phone's four-button diamond makes the band under the street shorter; online protocol 2. Before that 2026-12-06 (Tabard O16): the creator's Face tab takes up to three face marks (a row offers only marks that do not clash), face paint / tattoo designs + colour, lips, eye paint + colour and age (`js/ui/looks.js LOOK`, `render/hd-map.js faceLook` passes them, the online look cleaner keeps the marks list; test `tests/ui/preset-save.test.mjs`). Before that 2026-12-06 (Tabard O15): the creator lists Tabard's 14 beards (8 new, with volume in high detail) and a Hair tab "Hair extras" + colour (`js/ui/looks.js LOOK.hairExtra`, `render/hd-map.js faceLook` passes `hairExtra`). Before that 2026-12-03 night (Tabard P1): the Duelist holds its own off-hand knife in high detail (`hd-models.json heroes.offhand` -> Tabard `off:<id>`), high-detail heroes walk with Tabard's planted-feet walk at ground speed and jog at the usual 4.2 m/s walking pace (hd.js `gait`). Earlier: high-detail heroes move with Tabard's extra clips (2026-12-03, section below): moves by the weapon held, two blades for the Duelist, the new run, fall + get-up, story poses. Earlier: Arcanist bot keeps its distance (2026-11-29): kites at bolt range, Rift Steps out of a coming blade, shoots with Heavy + Fire Bolt — beats Captain Vessa 16/16 (was 0/16), every chapter solo. Fairer fights (2026-11-28, owner report #122): 2 s knock-down guard after getting up, Lantern Hounds pounce less, Captain Vessa (Saltmere Docks) softened. high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
 **Play:** LAN stable http://192.168.1.34:8400/prototypes/wyrmroad/ (https for controllers: https://192.168.1.34:8442/prototypes/wyrmroad/) · dev 8401 · public https://games.radgh.com/wyrmroad/ · online rooms: LAN dev `tools/game-servers.sh start wyrmroad-dev` (8641 / wss 8643; stable 8640 / 8642), live wss://games.radgh.com/ws/wyrmroad
-**Next:** Round 3 R2 — the old Chibi system goes, Tabard for everyone (`agent/wyrmroad-r3-checklist.md`); owner plays the four buttons on a phone and a controller (feel of the roll, the counter, the spell charge). Read in-game reports first.
-**Parked:** high-detail leftovers (below: giants and flame ghosts stay legacy, the creator and item icons are legacy); enemy groups that work together beyond healers, a cart-ride bonus stage, New Game+, more heroes (genre sheet "grow it" list — docs/PLAN.md Rounds). Model Library Meshy enemies not used (owner decides).
+**Next:** Round 3 R3 — four gear slots (armour set, weapon, off hand, trinket) and items that change the spell or Defend (`agent/wyrmroad-r3-checklist.md`); owner looks at the new Ossmara and the Imp Queen, plays the four buttons on a phone and a controller. Read in-game reports first.
+**Parked:** enemy groups that work together beyond healers, a cart-ride bonus stage, New Game+, more heroes (genre sheet "grow it" list — docs/PLAN.md Rounds). Model Library Meshy enemies not used (owner decides).
 
 ## UI Kit (K3, 2026-12-04)
 
@@ -13,13 +13,13 @@ Sheets, controller menus, the touch stick and buttons, Report a bug sending and 
 
 Tabard bodies (high detail) get Tabard's extra clips (`avatar-3d/tabard/js/anims-extra.js`) in `js/render/hd.js`. `js/render/hd-clips.js` turns each Wyrmroad move name into a clip that fits what is held: the Vanguard's great sword (hd-models.json `heroes.held` now lists the weapons-round two-handers, daggers, spears and staffs first) swings two-handed (twohand, smash2h, overhead2h, sweep, slam, whirl), the Duelist's two blades (its own off-hand knife since Tabard P1: `heroes.offhand` -> `off:<id>`; `heroes.offhandBlades` mirrors the main one only when none is found) dualStabR / dualStabL / dualFlurry, the Arcanist's staff staffSwing / thrust2h / castStaff, the Warden's mace chop / smash / hack / uppercut and the shield bash and block; any other move whose name Tabard has (overhead, kick, throw, cheer, kneel, pray, point …) plays that clip — story people included. A one-shot's blow meets the sim's wind-up from Tabard's measured strokes (`data/anims/strokes.json` `contact`). The dash runs the new run at the hero's speed (planned speed scaled), hits take turns between two staggers, a knock-down plays `fall` and the get-up `standUp` (through the get-up grace). Heroes' capes use Tabard's fine cloth grid. Only the clip data for the kinds held is fetched; no new network traffic (everything follows the sim's existing move events). Tests: `tests/render/hd-clips.test.mjs` (every class move on its weapon), browser `tests/ui/hero-anims.mjs` (four classes on desktop, the Duelist on a phone: walk, dash, three attacks, a heavy; 0 errors; `tests/shots/hero-anims/`).
 
-## Saved look (2026-12-03, Tabard helper)
+## Saved look (Tabard preset; R2 2026-12-16: the only look)
 
-Every hero keeps a Tabard look preset (`hero.preset` in the save, so the account copy carries it; `js/save.js heroPreset`, `js/render/tabard-look.js`). The creator's **My saved look** loads the traveller the Tabard dressing room or Oathwild left (localStorage `tabard.look`): body, face, hair, name and banner over the class's clothes; a new hero hands its looks back. The banner rides in the Chibi look as its short code (`look.banner`, `look.bannerOn`; `net/protocol.js cleanLook` lets it through) and shows on high-detail heroes (`hd-map.js` → `hd.js`). The legacy Chibi models do not draw banners. Old heroes get a preset made from their look. Tests `tests/ui/preset-save.test.mjs`.
+A hero's look IS its Tabard appearance preset (`hero.preset`: body, skin, face, hair, hair extra, banner, display toggles; `avatar-3d/tabard/js/preset.js`), kept in the save and the account copy. The creator edits it directly; **My saved look** loads the traveller the Tabard dressing room or Oathwild left (localStorage `tabard.look`) over the class's clothes, and a new hero hands its looks back. **Save version 2** (`js/save.js`; R3 adds its gear step to the same version): a version-1 hero's old Chibi-shaped `look` is turned into its preset once (`tabard-look.js presetFromLook`: face, hair, skin — also the pre-2026-11-20 `skin.color` —, body form, banner, display toggles) and dropped; a preset it already had wins. **Online (protocol 3):** the hero brings its preset; the server cleans it with Tabard's own `normalizePreset` (`net/protocol.js cleanPreset`: no slots — a hero is drawn wearing the gear the server checked —, at most 4,000 characters) and every snapshot carries it when it changes. Tests `tests/ui/preset-save.test.mjs`.
 
-**Helmet / cape / face cover (Tabard F12, 2026-12-03)**: ☰ → Settings has *<hero>: show helmet / show cape / face cover open* for the current hero. They live in the hero's look (`showHelm`, `showCape`, `faceOpen`, only non-defaults; `tabard-look.js setDisplay`) and preset (v3), so the save and the account copy keep them. `hd-map.js` puts them in the high-detail spec (a different key: the body rebuilds or comes from the pool). Mid-chapter: this device's heroes change at once; online the client message `display` sets the hero's look on the server and every snapshot carries it. Legacy Chibi models ignore them. Tests `tests/net/display.test.mjs`.
+**Helmet / cape / face cover (Tabard F12, 2026-12-03)**: ☰ → Settings has *<hero>: show helmet / show cape / face cover open* for the current hero, kept in the preset (`tabard-look.js setDisplay`); the body spec draws them (a different key: the body rebuilds or comes from the pool). Mid-chapter this device's heroes change at once; online the message `display` sets the hero's preset on the server and every snapshot carries it. Tests `tests/net/display.test.mjs`.
 
-A side-scrolling 3D beat 'em up. Four Chibi 2.6 heroes — Vanguard, Duelist, Arcanist, Warden — fight down the
+A side-scrolling 3D beat 'em up. Four Tabard heroes — Vanguard, Duelist, Arcanist, Warden — fight down the
 Wyrmroad, an old road that runs along the back of a sleeping stone wyrm, chasing the gang that stole Millbrook's
 bell-stone. Act I: six chapters and three twists; then the hero's choices pick one of four roads through Acts II and III
 (docs/STORY.md), each with its own chapters, bosses, cinematics and ending. Every chapter has its own weapons and armour, worn on the body.
@@ -63,31 +63,48 @@ Read first: `docs/PLAN.md` (§0: every decision, the story, classes, gear), `doc
 - **Story:** cinematics stage the characters in the street. A short scene plays before every Act II/III boss. Two
   choices (end of Act I, end of Act II) pick the road; the map shows the roads you have walked and the endings found.
 
-## High-detail models (2026-11-23)
-Owner: "ask if you want high detail models or legacy … Generate new enemies and consider the old ones as legacy … when we
-make those improvements they automatically go into Wyrmroad." The first start asks (`js/ui/models.js`, two picture cards
-from `tools/model-cards.mjs`); Settings → Characters switches it live (`settings.models` = `'hd' | 'legacy'`).
-- **Enemies and bosses** are fal.ai models (`avatar-3d/fal`, `js/fal.js` + `data/catalog.json`), **heroes** and look-built
-  story people are Tabard characters (`avatar-3d/tabard`, `js/tabard.js`). Both are imported straight from avatar-3d,
-  never copied: a model fixed or added there shows up in Wyrmroad as is.
-- **One table:** `data/hd-models.json` — enemy/boss/speaker id → fal body (+ weapon, tint, glow), or `legacy`, or `tabard`
-  (built from their own look). `body` may list several: the first in the fal catalog is drawn, so a planned model
-  (bruiser, grell, vessa, thornling, stone golem…) replaces its stand-in the moment it is added to avatar-3d/fal.
-  Bosses without a model of their own reuse their faction's, scaled by their height and tinted. Four-legged bodies
-  (wolf, drake) move by `avatar-3d/fal/js/beast.js`. Heroes: each look part their gear dresses them in (`dressedLook`) names outfit paints
-  (cloth / leather / mail / plate / sage — a new Tabard outfit of that paint is used with no change here), helms,
-  shoulders, weapons (`fal:<id>` = any fal weapon) and shields; the form picks the male or female body. `clips` maps every
-  Wyrmroad clip to the model clips; `strike` times a model's blow to the sim's wind-up.
-- **Code:** `js/render/hd-map.js` (pure: who gets what), `js/render/hd.js` (builds bodies with the same shape as the
-  legacy ones: drawn height = data height, facing, wind-up glow, hit flash, dead fade, outline; enemy body parts merged
-  into one mesh shared by every enemy of that kind). `actors.js` asks for an HD body first and falls back to the legacy
-  one for anything without a model, or when a model fails to load. Portraits and the bag's 3D hero use HD too.
-- **Stays legacy, on purpose:** the giants at the back edge (Undermaw, its hand, Ossmara) and the two flame ghosts
-  (Aldric Eternal, the Lantern Wraith); the hero creator (its face, hair and skin choices are Chibi features) and the
-  item icons. (Since Tabard P1, 2026-12-03, the Duelist's second blade is drawn in HD as its own knife.)
-- **Tests:** `tests/render/hd-models.test.mjs` (every id exists in the real catalogs, every gear look and every clip is
-  covered, gear changes the body, no wisps), the walk picks High detail and walks every screen with it,
-  `tests/render-shots.mjs --models hd`.
+## Characters: Tabard, fal and the kits (R2, 2026-12-16)
+Owner: "Let's get rid of old chibi system and optimize our use of tabard instead" (and on the dragons: "Dragons would not
+go well" → Ossmara is a stone serpent, the Brood Mother an Imp Queen). Since R2 there is ONE set of models — no first-start
+choice, no Settings → Characters, no Chibi 2.6 anywhere (old saves are converted, see Saved look).
+- **Heroes and story people** are Tabard characters (`avatar-3d/tabard`, `js/tabard.js`): a hero is its saved preset (body,
+  skin, face, hair, banner, display toggles) wearing its gear (`js/render/hd-map.js heroTabard`: each item's `look` part →
+  Tabard items through `data/hd-models.json heroes`; the outfit paints, helms, shoulders, weapons (`fal:<id>` = any fal
+  weapon) and shields). Story people with a look are drawn from it (`speakers`, `tabard: true`).
+- **Enemies and bosses** are fal.ai bodies (`avatar-3d/fal`), imported straight from avatar-3d, never copied: a model fixed
+  or added there shows up as is. `body` may list several (the first in the catalog is drawn). Bosses without a body of
+  their own reuse their faction's, scaled by their height and tinted or **recoloured** (`recolour` = a
+  `model-library/js/recolour.js` hue shift that keeps the painting: the Imp Queen, the stoneling, the ash imps, the boar,
+  Gloomwing, the two giant ghosts). Four-legged bodies (wolf, boar) move by `avatar-3d/fal/js/beast.js`. **No body reads
+  as a dragon** (owner D4): the fal drake is not used (the hd-models test fails if it comes back).
+- **The giants** (`js/render/giants.js`, `giant:` in hd-models.json) are built from the kits, no paid models, no fal
+  scenery: **Ossmara**, a wingless stone serpent that is the land itself — humps of Biome Kit mossy and split boulders
+  along a swaying spine that dips under the ground, a ridge of rock shards, a head of split stone with a slab jaw, shard
+  teeth and horns, roots hanging from her jaw (Tree Kit bark) and eyes in her mood's colour (wrath orange, mad green,
+  ally gold); **the Undermaw** (nine Tree Kit bark roots arching out of the pit with Biome Kit shard teeth, moss-grown
+  boulders round the lip, the eye and the heart that come down to be hit) and **its Hand** (a forearm and five knuckled
+  fingers of bark, moss-grown stones grown into it, glowing fingertips). **Aldric Eternal / the Lantern Wraith** are fal
+  bodies recoloured green, drawn see-through with a green flame aura (`aura`, `ghost`). Review page:
+  `tests/render/giants.html?g=serpent|undermaw|roothand&mood=…&anim=…&view=…`, pictures `node tests/giants-shots.mjs`.
+- **Her fire** (`sky` on the friendly roads, `js/render/fx-acts.js`): the road cracks open along one lane (a dark split
+  that glows hotter as the warning runs out, stones thrown up) and fire bursts up through it while her stone back surges
+  through the ground behind the street. Same numbers and timing as the old fly-over.
+- **Code:** `js/render/hd-map.js` (pure: who gets what), `js/render/hd.js` (builds every body with one shape: drawn
+  height = data height, facing, wind-up glow, hit flash, dead fade, outline; fal body parts merged into one mesh shared
+  by every enemy of that kind), `js/render/giants.js`. A brief capsule stands in only while the first body builds.
+- **Tabard used well (R2.7, measured with `tools/tabard-cost.mjs`):** bodies are built behind the chapter's loading cover
+  with a frame between each Tabard body's heavy steps (Tabard `pace`); one body per foe kind and each hero waits in the
+  pool; bones are sent to the GPU only on frames the body moved (with the crowd throttle half the idle foes move every
+  other frame); hair and capes swing only for the heroes (everyone else is ~15 m from the camera: calm); on Low, story
+  people and Tabard foes use Tabard's two-mesh far model past 13 m (close story shots stay full); repeated story outfits
+  share one body texture and one face texture (Tabard `TEXTURE_SHARING`). Phone-sized page, Low, CPU 4× slower, 4 heroes
+  + 16 fal foes + a story crowd of 12: frame median 66.6 → 33.4 ms, 90th percentile 66.7 → 50 ms, draw calls 265 → 137.
+- **Item icons and portraits** come from Tabard / fal (`js/render/item-icons.js`: the Icon Kit's painted Tabard picture
+  when it has one, else the Tabard prop itself or a plain Tabard body wearing the piece; `view.js renderPortrait` takes
+  `{ hero: { cls, gear, preset } }` or `{ who: speaker / foe / boss id }`).
+- **Tests:** `tests/render/hd-models.test.mjs` (every id exists in the real catalogs, every enemy / boss / speaker has a
+  Tabard, fal or giant body, no dragon, every gear look and clip covered, the creator lists Tabard's own options),
+  `tests/ui/preset-save.test.mjs` (save v1 → v2), `tests/net/display.test.mjs`.
 
 ## Files
 | Path | What |
@@ -99,11 +116,11 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
 | `js/sim/big.js` | giant bosses at the back edge (exposed weak points) and Ossmara's sky fire on the friendly roads |
 | `js/sim/route.js` | the hero's road: Act I + the two choices → chapter list, progress, old-save migration |
 | `js/sim/bots.js` | hero bots (solo companion, dropped online players, tests) |
-| `js/sim/items.js` | THE stat function (`heroStats`), item numbers, loot rolls, the dressed Chibi look |
+| `js/sim/items.js` | THE stat function (`heroStats`), item numbers, loot rolls (what gear shows on the body: `js/render/hd-map.js wornOf`) |
 | `data/` | classes + spells + class moves, enemies + bosses, chapters (+ ground weapons, ally), story (scenes, lines, speakers, choice), `acts.json` + `story-acts.json` (Acts II/III, merged at load), items (generated), tuning |
 | `tools/build-items.mjs` | the gear design tables → `data/items.json` |
 | `tools/botrun.mjs`, `tools/stall.mjs`, `tools/kd.mjs` | bots play chapters (`node tools/botrun.mjs all 1 1 all` = every chapter by one bot of each class); find fights that never end; how long enemies spend unhittable and knock-downs a minute |
-| `js/render/` | three.js drawing: `view.js` (createView, createPreview, renderPortrait, renderItemIcon), `actors.js`, `hd.js` + `hd-map.js` (high-detail models), `themes.js` (Act I streets) + `themes-acts.js` (18 Act II/III streets), `hands.js` (two-handed grips), `stage.js` (staged cinematics), `fx.js`, `props.js`, `kit.js` |
+| `js/render/` | three.js drawing: `view.js` (createView, createPreview, renderPortrait, renderItemIcon), `actors.js`, `hd.js` + `hd-map.js` (Tabard / fal bodies: who gets what), `giants.js` (Ossmara, the Undermaw and its Hand from the kits), `item-icons.js` (icons from Tabard), `tabard-look.js` (old looks → presets), `themes.js` (Act I streets) + `themes-acts.js` (18 Act II/III streets), `stage.js` (staged cinematics), `fx.js`, `props.js`, `kit.js` |
 | `js/main.js`, `js/game.js`, `js/save.js`, `js/ui/`, `js/input/`, `js/audio.js` | screens (map with acts and roads: `js/ui/map.js`; pre-boss scenes: `js/ui/bossscene.js`), local session, saves + cloud conflict kit, HUD, touch/keys/pads/mouse (one table: `js/input/bindings.js`; pointer hiding: `js/input/cursor.js`), sound |
 | `server/`, `js/net/`, `js/ui/online.js`, `ops/` | online rooms — see `docs/ONLINE.md` |
 
@@ -118,14 +135,15 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
 - `node --test prototypes/wyrmroad/tests/net/` — online tests (rooms, snapshots, rejoin, drop-in, host tools, live server,
   the host's road, pre-boss scene hold + release over real sockets).
 - `node --test prototypes/wyrmroad/tests/ui/` — save round-trip (old saves → Act I choice), conflict summary, loot to the
-  right hero, sound map. Render: `tests/render/` (stage director, two-handed grips), `tests/render-geometry.mjs` (roofs
+  right hero, sound map. Render: `tests/render/` (stage director, models table, Tabard clips; `giants.html` review page), `tests/render-geometry.mjs` (roofs
   sit on walls).
 - `tests/ui/layout-browser.mjs` — map places line up with their buttons at 8 window sizes, no layout shift from boss bars.
-- Browser: `tests/walk.mjs` (strict, 34 screens × desktop + phone; starts on the models choice and plays in High detail), `tests/controls-browser.mjs` (keys, touch, pads),
-  `tests/net/online-browser.mjs` (desktop host + phone guest through the real play screen), `tests/render-shots.mjs`,
+- Browser: `tests/walk.mjs` (strict, every screen × desktop + phone; opens on the title — no models choice since R2), `tests/controls-browser.mjs` (keys, touch, pads),
+  `tests/net/online-browser.mjs` (desktop host + phone guest through the real play screen), `tests/render-shots.mjs` (`--part chapters|acts|story|story-acts|creator|stress --out <dir>`), `tests/giants-shots.mjs`, `tools/tabard-cost.mjs` (what the characters cost on a phone-sized page),
   `tests/ui/tour.mjs`, `tests/card-shot.mjs` (the games.radgh.com picture).
 
 ## History
+- 2026-12-16 — Round 3 R2 (owner: "get rid of old chibi system and optimize our use of tabard"; "Dragons would not go well" → a stone serpent and an Imp Queen): Tabard and fal only, the preset as the look (save v2, protocol 3), the creator on Tabard's options, the kit-built giants, fire through the road, the story lines for a serpent in the earth, item icons and portraits from Tabard, the characters' phone cost halved. Numbers and checks: `agent/wyrmroad-r3-checklist.md` "R2 results".
 - 2026-11-28 — owner report #122 (Saltmere Docks: "the dogs knocking me down", "can't beat the final boss"). Cause: two
   hounds took turns pouncing (knock-down, cd 2.6 s) and the 0.7 s get-up safety was shorter than their cycle, so a
   player could be floored 7 times in a row; Vessa's sword cut (every 1.2 s) did most of her damage. Fix: `downGuard`

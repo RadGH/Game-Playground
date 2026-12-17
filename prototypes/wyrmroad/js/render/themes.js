@@ -51,13 +51,18 @@ function roadTex(kind, seed = 3) {
       for (let row = 0; row < 4; row++) { let x = (row % 2) * -30; while (x < W) { const w = 50 + r() * 40, l = 42 + r() * 12; g.fillStyle = `hsl(${150 + r() * 40}, ${4 + r() * 6}%, ${l}%)`; g.fillRect(x + 3, row * 64 + 3, w - 6, 58); g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(x + 3 + r() * w * 0.5, row * 64 + 10 + r() * 30, 12 + r() * 16, 6 + r() * 10); x += w; } }
       for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(90,120,60,0.35)'; g.fillRect(r() * W, Math.floor(r() * 4) * 64, 8 + r() * 14, 3); }
     } else if (kind === 'scales') {
-      fill('#3a4448');
+      // the wyrm's back (owner D4: a serpent of rock, moss and roots — the land itself): overlapping stone plates, moss
+      // in their seams and roots running across them
+      fill('#3e3a32');
       for (let row = 0; row < 11; row++) for (let i = -1; i < 9; i++) {
-        const x = i * 32 + (row % 2) * 16, y = row * 24, l = 34 + r() * 14;
-        g.fillStyle = `hsl(${180 + r() * 30}, ${10 + r() * 8}%, ${l}%)`; g.beginPath(); g.arc(x + 16, y, 17, 0, Math.PI); g.fill();
-        g.strokeStyle = 'rgba(15,20,24,0.6)'; g.lineWidth = 2; g.beginPath(); g.arc(x + 16, y, 17, 0, Math.PI); g.stroke();
-        g.fillStyle = 'rgba(220,240,255,0.08)'; g.beginPath(); g.arc(x + 12, y + 6, 6, 0, Math.PI * 2); g.fill();
+        const x = i * 32 + (row % 2) * 16, y = row * 24, l = 36 + r() * 14;
+        g.fillStyle = `hsl(${35 + r() * 25}, ${6 + r() * 8}%, ${l}%)`; g.beginPath(); g.arc(x + 16, y, 17, 0, Math.PI); g.fill();
+        g.strokeStyle = 'rgba(20,18,12,0.6)'; g.lineWidth = 2; g.beginPath(); g.arc(x + 16, y, 17, 0, Math.PI); g.stroke();
+        if (r() < 0.45) { g.fillStyle = `hsla(${85 + r() * 25}, 38%, ${28 + r() * 10}%, 0.75)`; g.beginPath(); g.arc(x + 4 + r() * 24, y + 14, 4 + r() * 5, 0, Math.PI * 2); g.fill(); }   // moss in the seam
+        g.fillStyle = 'rgba(255,240,210,0.07)'; g.beginPath(); g.arc(x + 12, y + 6, 6, 0, Math.PI * 2); g.fill();
       }
+      g.strokeStyle = 'rgba(60,42,28,0.75)'; g.lineWidth = 3;   // roots across the plates
+      for (let k = 0; k < 4; k++) { g.beginPath(); let x = 0, y = r() * H; g.moveTo(x, y); while (x < W) { x += 18; y += (r() - 0.5) * 16; g.lineTo(x, y); } g.stroke(); }
     } else if (kind === 'gold') {
       fill('#8a7a62');
       for (let row = 0; row < 6; row++) for (let i = 0; i < 5; i++) {
@@ -671,8 +676,8 @@ function spine(C) {
   const { near, far, rand, L } = C;
   const cb0 = [];       // cloud puffs far below the front edge
   streetBase(C, { road: 'scales', curb: null, backGround: '#7a8488', frontGround: null, ground: 'rock' });
-  // the back curves down in front: rows of scales stepping down toward the drop
-  for (let row = 0; row < 5; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.32, z: ROAD_HALF + 0.35 + row * 0.75, sx: 0.62, sy: 0.16, sz: 0.55, rx: 0.35 + row * 0.18 }, ['#5e6c72', '#52606a', '#485660', '#3e4c56', '#36444e'][row], { jitter: 0.07, rand });
+  // the back curves down in front: rows of moss-grown stone plates stepping down toward the drop
+  for (let row = 0; row < 5; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.32, z: ROAD_HALF + 0.35 + row * 0.75, sx: 0.62, sy: 0.18, sz: 0.55, rx: 0.35 + row * 0.18 }, ['#6e6a5c', '#5e6450', '#56584a', '#4a4c40', '#403f36'][row], { jitter: 0.08, rand });
   for (let x = C.x0 - 120; x < C.x1 + 120; x += 10) cb0.push([x, -14 + rand() * 4, 20 + rand() * 40]);
   // boulders and rubble along the back
   scatter(C, C.x0, C.x1, 2.5, x => rock(C, near, x, 0, -3.6 - rand() * 1.5, 0.4 + rand() * 0.5, '#6a6e70'));

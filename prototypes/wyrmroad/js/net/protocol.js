@@ -6,8 +6,9 @@
 // the tests import it. Modelled on Overdrive Frame's js/net/protocol.js (round 4).
 import { normStory, routeFor } from '../sim/route.js';
 import { SLOTS, baseOf } from '../sim/items.js';
+import { normalizePreset, PRESET_FORMAT } from '../../../../avatar-3d/tabard/js/preset.js';
 
-export const PROTOCOL = 2;                    // 2: four buttons, one spell (round 3) — an older tab is told to reload
+export const PROTOCOL = 3;                    // 3: the hero's look travels as its Tabard preset (R2); 2: four buttons, one spell — an older tab is told to reload
 export const STEP_HZ = 60;                    // the server runs every room's brawl 60 steps a second (the sim's own step)
 export const SNAP_EVERY = 3;                  // ...and sends a snapshot every 3rd step: 20 a second (events go every step)
 export const INPUT_BATCH = 1;                 // a browser sends its input every step: 60 tiny messages a second (two at a time measured 15-25 ms slower)
@@ -25,24 +26,22 @@ export const newCode = rand => { let c = ''; for (let i = 0; i < CODE_LENGTH; i+
 export const cleanName = s => { const n = String(s ?? '').replace(/[\u0000-\u001f\u007f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); return n.length ? n : null; };
 
 // ------------------------------------------------------------------------------------------------ the hero a player brings
-const ID = /^[A-Za-z0-9_-]{1,48}$/, HEX = /^#[0-9a-fA-F]{3,8}$/;
-/** A short list of short words (Tabard O16a: the face marks, extras.list). */
-const LOOK_LIST = v => Array.isArray(v) && v.length <= 4 && v.every(x => typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x));
-const LOOK_VAL = v => (typeof v === 'string' && v.length <= 40) || (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 100) || typeof v === 'boolean';
-/** A Chibi look: { part: { id, color, color2, … } | value }. Bounded in size; anything odd is dropped. */
-export function cleanLook(look) {
-  if (!look || typeof look !== 'object' || Array.isArray(look)) return null;
-  const out = {};
-  for (const [k, v] of Object.entries(look).slice(0, 32)) {
-    if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) continue;
-    if (k === 'banner') { if (typeof v === 'string' && /^[\x21-\x7e]{1,240}$/.test(v)) out.banner = v; continue; }   // the hero's banner short code (Tabard js/banner.js)
-    if (LOOK_VAL(v)) { out[k] = v; continue; }
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      const o = {}; for (const [kk, vv] of Object.entries(v).slice(0, 10)) if (/^[A-Za-z0-9_]{1,24}$/.test(kk) && (LOOK_VAL(vv) || LOOK_LIST(vv))) o[kk] = vv;
-      out[k] = o;
-    }
-  }
-  return out;
+const ID = /^[A-Za-z0-9_-]{1,48}$/;
+/** The most a hero's look may weigh on the wire (JSON characters; a banner with many charges is the big part). */
+export const PRESET_MAX = 4000;
+/**
+ * A hero's look as it travels (R2): the Tabard appearance preset (avatar-3d/tabard/js/preset.js), cleaned by Tabard's
+ * own normalizePreset (unknown or malformed fields dropped, every value checked), without its slots (a hero is drawn
+ * wearing the gear the server checked, never gear a browser claims) and without its name (the seat has one). Too big,
+ * or not a preset at all → null (a default traveller is drawn).
+ */
+export function cleanPreset(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) || p.format !== PRESET_FORMAT) return null;
+  let raw = ''; try { raw = JSON.stringify(p); } catch { return null; }
+  if (raw.length > PRESET_MAX * 2) return null;
+  const out = normalizePreset({ ...p, slots: {} });
+  delete out.slots; delete out.name;
+  return JSON.stringify(out).length <= PRESET_MAX ? out : null;
 }
 
 /**
@@ -70,8 +69,8 @@ export function cleanItem(ITEMS, item, slot, cls) {
 
 /**
  * The hero a browser brings, made safe — or { error } saying what was wrong (the screen shows it).
- *   { name, cls, level, xp, gear: { slot: item }, look, story: { reached, choices } }   (an old page's spells are ignored)
- * Returns { name, cls, level, xp, gear, look, reached, choices } (reached = a place on the hero's own road). The server works out every number itself (heroStats).
+ *   { name, cls, level, xp, gear: { slot: item }, preset, story: { reached, choices } }   (an old page's spells are ignored)
+ * Returns { name, cls, level, xp, gear, preset, reached, choices } (reached = a place on the hero's own road). The server works out every number itself (heroStats).
  */
 export function cleanHero(data, h) {
   if (!h || typeof h !== 'object' || Array.isArray(h)) return { error: 'No hero.' };
@@ -92,7 +91,7 @@ export function cleanHero(data, h) {
   const choices = normStory({ choices: h.story?.choices, ending: h.story?.ending }).choices;
   const road = routeFor(data, choices);
   const reached = Number.isInteger(h.story?.reached) ? Math.max(0, Math.min(road.length - 1, h.story.reached)) : 0;
-  return { name: cleanName(h.name) || C.name, cls: h.cls, level: h.level, xp, gear, look: cleanLook(h.look), reached, choices };
+  return { name: cleanName(h.name) || C.name, cls: h.cls, level: h.level, xp, gear, preset: cleanPreset(h.preset), reached, choices };
 }
 
 // ------------------------------------------------------------------------------------------------ inputs

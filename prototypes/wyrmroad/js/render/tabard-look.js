@@ -1,17 +1,13 @@
 // Wyrmroad <-> the shared Tabard appearance preset (avatar-3d/tabard/js/preset.js). Pure: no three.js.
-// Wyrmroad keeps its own mapping (data/hd-models.json `heroes`: Chibi 2.6 part ids -> Tabard items, read by
-// hd-map.js tabardFromLook); a hero's worn Chibi parts travel in the preset as 'chibi26' refs, the Tabard items it is
-// drawn with as `item`, so the same traveller loads in the Tabard dressing room and Oathwild.
-// Saves (2026-12-03): every hero keeps its preset as `hero.preset` in the save (js/save.js; the account copy carries
-// the same save), beside its Chibi look. The banner rides in the look as its short code (`look.banner`) plus the
-// pieces that show it (`look.bannerOn`, words split by spaces), so online co-op sends it like any look field.
-//   wyrmroadMap(H)                              -> resolvePreset mapping for 'chibi26' refs
-//   presetFromLook(H, look, tabardData)         -> preset of a (dressed) Chibi look (H may be null: refs only)
-//   lookFromPreset(preset, base)                -> a Chibi 2.6 look for the creator (base: the class look's extras)
-//   bannerOfLook(look)                          -> { banner, bannerOn } for createTabard
-//   displayOfLook(look)                         -> { showHelm, showCape, faceOpen } (F12; the look keeps only what differs
-//                                                  from the default: Settings writes it, hd-map.js draws it)
-//   setDisplay(hero, key, on)                   -> change one toggle on a saved hero (its look and its preset)
+// Since R2 (2026-12-16) a hero's look IS its preset (hero.preset: body, skin, face, hair, banner, display toggles) — the
+// creator edits it, the save keeps it, online sends it (net/protocol.js cleanPreset), hd-map.js heroTabard draws it with
+// the hero's gear on top. What is left here is the bridge to the older look shape (Chibi 2.6 field names and worn part
+// ids, saved by heroes before R2 and used by the story people in data/story.json):
+//   presetFromLook(H, look, tabardData)   -> the preset of an old look (save version 1 → 2; H may be null: refs only)
+//   wyrmroadMap(H)                        -> resolvePreset mapping for the 'chibi26' part refs such a preset carries
+//   lookFromPreset(preset, base)          -> the old look shape again (the Tabard preset test checks the round trip)
+//   displayOfHero(hero)                   -> { showHelm, showCape, faceOpen } of a saved hero
+//   setDisplay(hero, key, on)             -> change one toggle on a saved hero's preset; returns the new display
 import { tabardFromLook } from './hd-map.js';
 import { migratePreset, normalizePreset, chibiLook, BANNER_SLOTS, displayOf, displayDiff, DISPLAY_DEFAULT } from '../../../../avatar-3d/tabard/js/preset.js';
 import { encodeBanner, normalizeBanner } from '../../../../avatar-3d/tabard/js/banner.js';
@@ -19,7 +15,7 @@ import { encodeBanner, normalizeBanner } from '../../../../avatar-3d/tabard/js/b
 export const GAME = 'chibi26';
 const PART = { head: 'hat', chest: 'top', legs: 'bottom', feet: 'shoes', back: 'cape', mainhand: 'held', offhand: 'offhand' };
 
-/** One Chibi part id in a slot -> the Tabard item Wyrmroad draws it with (null = no mapping: a stand-in shows). */
+/** One old part id in a slot -> the Tabard item Wyrmroad draws it with (null = no mapping: a stand-in shows). */
 export function wyrmroadMap(H) {
   return (slot, id) => {
     const part = PART[slot]; if (!part) return null;
@@ -28,14 +24,14 @@ export function wyrmroadMap(H) {
   };
 }
 
-/** The banner a Chibi look carries (its short code and the pieces that show it). */
-export function bannerOfLook(look) {
+/** The banner an old look carries (its short code and the pieces that show it). */
+function bannerOfLook(look) {
   const banner = look?.banner ? normalizeBanner(look.banner) : null;
   const on = typeof look?.bannerOn === 'string' ? look.bannerOn.split(/\s+/) : Array.isArray(look?.bannerOn) ? look.bannerOn : null;
   return { banner, bannerOn: banner && on ? BANNER_SLOTS.filter(s => on.includes(s)) : null };
 }
 
-/** A Wyrmroad hero's look (dressed or not) as a preset. */
+/** An old Wyrmroad look (dressed or not) as a preset. */
 export function presetFromLook(H, look, tabardData) {
   const p = migratePreset(look || {}, tabardData);
   const b = bannerOfLook(look);
@@ -48,7 +44,7 @@ export function presetFromLook(H, look, tabardData) {
   return normalizePreset(p);
 }
 
-/** A preset as a Chibi 2.6 look (Wyrmroad's creator and save format), banner included. */
+/** A preset as the old look shape, banner included (kept for the shared Tabard preset test's round trip). */
 export function lookFromPreset(preset, base = {}) {
   const p = normalizePreset(preset);
   const L = chibiLook(p, base);
@@ -58,14 +54,12 @@ export function lookFromPreset(preset, base = {}) {
   return Object.assign(L, displayDiff(p));
 }
 
-/** The display toggles a Chibi look carries (missing = default). */
-export const displayOfLook = look => displayOf(look);
+/** The display toggles of a saved hero (its preset; missing = the defaults). */
+export const displayOfHero = hero => displayOf(hero?.preset);
 
-/** One display toggle on a saved hero: its look (only non-defaults kept) and its preset. Returns the new display. */
+/** One display toggle on a saved hero's preset. Returns the new display. */
 export function setDisplay(hero, key, on) {
   if (!hero || !(key in DISPLAY_DEFAULT)) return null;
-  hero.look = hero.look || {};
-  if (on === DISPLAY_DEFAULT[key]) delete hero.look[key]; else hero.look[key] = !!on;
-  if (hero.preset && typeof hero.preset === 'object') hero.preset[key] = !!on;
-  return displayOf(hero.look);
+  hero.preset = normalizePreset({ ...(hero.preset || {}), [key]: !!on });
+  return displayOf(hero.preset);
 }

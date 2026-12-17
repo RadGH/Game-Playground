@@ -65,7 +65,8 @@
         {"id": "pound", "anim": "attack", "t": [0.8, 0.14, 0.6], "dmg": 1.8, "reach": 2.0, "depth": 1.0, "kb": 8, "down": true, "cd": 2.4, "w": 2},
         {"id": "quake", "anim": "attack", "t": [1.1, 0.1, 0.8], "cd": 6, "w": 1, "aoe": {"at": "self", "r": 3.2, "dmg": 1.4, "up": 5, "down": true}}
       ] },
-    "wyrmling": {"name": "Spine Wyrmling", "body": "creature", "ai": "caster", "hp": 70, "power": 11, "def": 4, "speed": 3.0, "height": 1.2, "xp": 26, "gold": [3, 8], "down": {"getUp": 0.6},
+    "ash_imp": {"name": "Ash Imp", "body": "creature", "ai": "caster", "hp": 70, "power": 11, "def": 4, "speed": 3, "height": 1.2, "xp": 26, "gold": [3,8], "down": {"getUp": 0.6}, "moves": [{"id": "spit", "anim": "attack", "t": [0.65,0.05,0.5], "cd": 2.2, "w": 2, "range": [3,8], "shot": {"speed": 10, "range": 10, "dmg": 1.2, "kb": 3, "stun": 0.4, "burst": 1.2, "look": "wyrmfire"}},{"id": "tail", "anim": "attack", "t": [0.45,0.12,0.4], "dmg": 1.2, "reach": 1.6, "kb": 5, "stun": 0.5, "cd": 2.5, "w": 1}]},
+    "wyrmling": {"name": "Spine Stoneling", "body": "creature", "ai": "caster", "hp": 70, "power": 11, "def": 4, "speed": 3.0, "height": 1.2, "xp": 26, "gold": [3, 8], "down": {"getUp": 0.6},
       "look": {"type": "drake", "size": 0.8, "colors": {"body": "#5a6a78", "belly": "#a8b8c0", "accent": "#2a3440", "eyes": "#ffd060"}},
       "moves": [
         {"id": "spit", "anim": "attack", "t": [0.65, 0.05, 0.5], "cd": 2.2, "w": 2, "range": [3, 8], "shot": {"speed": 10, "range": 10, "dmg": 1.2, "kb": 3, "stun": 0.4, "burst": 1.2, "look": "wyrmfire"}},
@@ -117,7 +118,7 @@
       "moves": [
         {"id": "swoop", "anim": "attack", "t": [0.6, 0.25, 0.5], "dmg": 1.0, "reach": 1.4, "kb": 3, "stun": 0.4, "move": 6, "swoop": true, "cd": 2.4, "w": 1, "range": [1.5, 4.5]}
       ] },
-    "drake": {"name": "Brood Drake", "body": "creature", "ai": "charger", "hp": 175, "power": 13, "speed": 2.6, "height": 1.4, "heavy": true, "poise": 20, "xp": 90, "gold": [6, 12], "down": {"resist": 2, "refill": 6}, "def": 8,
+    "drake": {"name": "Ashback Boar", "body": "creature", "ai": "charger", "hp": 175, "power": 13, "speed": 2.6, "height": 1.4, "heavy": true, "poise": 20, "xp": 90, "gold": [6, 12], "down": {"resist": 2, "refill": 6}, "def": 8,
       "look": {"type": "drake", "size": 1.5, "colors": {"body": "#7a3a2a", "belly": "#e0a060", "accent": "#3a1a10", "eyes": "#ffd040"}},
       "moves": [
         {"id": "charge", "anim": "attack", "t": [0.8, 0.5, 0.5], "dmg": 1.5, "reach": 1.5, "kb": 7, "down": true, "move": 9, "cd": 3.5, "w": 2, "range": [3, 8]},
@@ -262,13 +263,13 @@
         {"id": "heartbeat", "anim": "talk", "t": [1.2, 0.1, 0.6], "cd": 6, "w": 3, "phase": 2, "cols": {"n": 7, "w": 1.2, "gap": 2.2, "delay": 1.3, "step": 0.12, "dmg": 1.5, "kb": 6, "up": 3, "down": true, "look": "pulse"}, "expose": {"part": "heart", "time": 4.5, "delay": 1.6}},
         {"id": "swallow", "anim": "attack", "t": [1.0, 0.1, 0.6], "cd": 9, "w": 2, "phase": 2, "rain": {"n": 7, "r": 1.3, "delay": 1.1, "dmg": 1.4, "spread": 9, "down": true, "look": "roots"}}
       ] },
-    "brood_mother": {"name": "The Brood Mother", "title": "Ossmara's eldest", "body": "creature", "hp": 1300, "power": 17, "speed": 2.4, "height": 3.0, "heavy": true, "poise": 40, "xp": 1000, "gold": [120, 170], "render": {"big": "brood_mother"}, "down": {"resist": 3, "refill": 5, "limit": 2, "window": 9, "getUp": 0.55, "stand": true, "counter": "tail"}, "phases": [0.5], "ai": "boss", "lines": {"start": "brood_mother_start", "phase": "brood_mother_phase", "end": "brood_mother_end"}, "def": 12,
+    "brood_mother": {"name": "The Imp Queen", "title": "queen of the ash imps", "body": "creature", "hp": 1300, "power": 17, "speed": 2.4, "height": 3.0, "heavy": true, "poise": 40, "xp": 1000, "gold": [120, 170], "render": {"big": "brood_mother"}, "down": {"resist": 3, "refill": 5, "limit": 2, "window": 9, "getUp": 0.55, "stand": true, "counter": "tail"}, "phases": [0.5], "ai": "boss", "lines": {"start": "brood_mother_start", "phase": "brood_mother_phase", "end": "brood_mother_end"}, "def": 12,
       "look": {"type": "dragon", "size": 2.2, "colors": {"body": "#8a3a22", "belly": "#f0b060", "accent": "#3a1408", "eyes": "#ffe040"}},
       "moves": [
         {"id": "bite", "anim": "attack", "t": [0.6, 0.14, 0.45], "dmg": 1.4, "reach": 2.4, "depth": 1.0, "kb": 4, "stun": 0.45, "cd": 1.5, "w": 3},
         {"id": "tail", "anim": "attack", "t": [0.7, 0.2, 0.5], "dmg": 1.3, "reach": 2.6, "depth": 1.2, "back": true, "kb": 7, "down": true, "cd": 4, "w": 2},
         {"id": "flame", "anim": "attack", "t": [1.0, 0.1, 0.6], "cd": 5, "w": 2, "range": [2, 10], "aoe": {"at": "foe", "ahead": 0, "shape": "row", "len": 10, "r": 0.8, "delay": 1.1, "dmg": 1.5, "kb": 4, "burn": 2, "look": "fire", "leave": {"time": 3, "dmg": 0.35, "look": "embers"}}},
-        {"id": "eggs", "anim": "talk", "t": [0.7, 0.1, 0.4], "cd": 13, "w": 2, "summon": ["wyrmling", "wyrmling", "wyrmling"]},
+        {"id": "eggs", "anim": "talk", "t": [0.7, 0.1, 0.4], "cd": 13, "w": 2, "summon": ["ash_imp", "ash_imp", "ash_imp"]},
         {"id": "charge", "anim": "run", "t": [0.9, 0.5, 0.6], "dmg": 1.7, "reach": 2.0, "kb": 8, "down": true, "move": 10, "cd": 5, "w": 2, "phase": 1, "range": [3, 10]}
       ] },
     "bronze_warden": {"name": "The Bronze Warden", "title": "guardian of the Bell Foundry", "body": "creature", "hp": 1400, "power": 17, "speed": 1.9, "height": 3.4, "heavy": true, "poise": 50, "xp": 1100, "gold": [130, 180], "render": {"big": "bronze_warden"}, "down": {"resist": 3, "refill": 5, "limit": 2, "window": 10, "getUp": 0.55, "stand": true, "counter": "stomp"}, "phases": [0.5], "ai": "boss", "lines": {"start": "bronze_warden_start", "phase": "bronze_warden_phase", "end": "bronze_warden_end"}, "def": 18,

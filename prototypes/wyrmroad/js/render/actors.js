@@ -1,21 +1,13 @@
-// Everyone on the road: heroes (Chibi 2.6, dressed from their gear), Rook Gang / Lantern Order foes (Chibi looks from
-// enemies.json) and creatures (avatar-3d creatures.js). Each actor follows the sim's view state: drawn between steps
+// Everyone on the road: heroes (Tabard, dressed from their gear, looking as their saved preset), story people (Tabard),
+// the Rook Gang / Lantern Order foes and the beasts (fal.ai bodies) and the giants (built from the kits, giants.js) —
+// since R2 (2026-12-16) there is no other kind of body. Each actor follows the sim's view state: drawn between steps
 // (lerp p → now, rule 28), facing its `dir` with heroes turned ~25° toward the camera, one clip per state and one-shot
 // clips from `move` events timed to their `dur`. Enemy wind-ups glow and show a "!" (rule 39). Drawn height = data height
-// (rule 21). Bodies are built sliced (prepareChibi2) and cached by look; while a new look builds the old body (or a
-// stand-in) stays on screen.
+// (rule 21). Bodies are cached by their spec and pooled; while a new one builds the old body (or a brief stand-in capsule
+// on the very first frames) stays on screen.
 import * as THREE from 'three';
-import { createChibi2Character, prepareChibi2 } from '../../../../avatar-3d/js/chibi2.js';
-import { CHIBI2_COMBAT_ALL, CHIBI2_MELEE_ANIMS, CHIBI2_EMOTE_ANIMS, CHIBI2_CLIP_SECONDS } from '../../../../avatar-3d/js/chibi2-motion.js';
-import { createCreature } from '../../../../avatar-3d/js/creatures.js';
-import { compactCreature } from '../../../../avatar-3d/js/mesh-merge.js';
-import { holdFor } from '../../../../avatar-3d/js/chibi2-weapon-ids.js';
-import { dressedLook } from '../sim/items.js';
-import { blobTex, angleMaskTex, glyphAtlas, glowTex } from './kit.js';
-import { handsFor, clipFor, twoHandClips } from './hands.js';
+import { blobTex, angleMaskTex, glyphAtlas } from './kit.js';
 
-/** Every clip a Wyrmroad Chibi is built with (classes.json / enemies.json name only clips from these lists). */
-export const CHIBI_ANIMS = [...new Set([...CHIBI2_COMBAT_ALL, ...CHIBI2_MELEE_ANIMS, ...CHIBI2_EMOTE_ANIMS])];
 /** Player colours (ring under each hero; the HUD uses the same four). */
 export const HERO_COLORS = ['#f2c14e', '#3ec7c0', '#ef5b4c', '#a77df0'];
 export const HERO_HEIGHT = 1.75;
@@ -23,7 +15,8 @@ const THREAT = new THREE.Color('#ff6a3a');
 const FRIEND_TELL = new THREE.Color('#ffd36a');
 const ICE = new THREE.Color('#5aa8ff');
 const HITME = new THREE.Color('#ffe08a'), CALM = new THREE.Color('#fff0c8');
-const breathe = () => new Promise(r => setTimeout(r, 0));
+/** A Tabard build's pace: its heavy steps (clone, face + hair, paint) one animation frame apart (R2.7, Tabard `pace`). */
+const nextFrame = () => new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => r()) : setTimeout(r, 0)));
 const TURN = 0.44;   // ~25°: heroes face partly toward the camera so faces read
 
 // ------------------------------------------------------------------------------------------------ outline (inverted hull)
@@ -43,291 +36,21 @@ function outlineBase(skinned) {
   if (!OUTLINE[k]) OUTLINE[k] = outlineMaterial(skinned, skinned ? 0.011 : 0.016);
   return OUTLINE[k];
 }
-function cloneMat(m) {
-  const c = m.clone();
-  if (m.onBeforeCompile) c.onBeforeCompile = m.onBeforeCompile;
-  if (m.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey;
-  return c;
+
+/**
+ * Bones sent to the GPU only on frames the body moved (R2.7, the Dungeon Kit F3 lesson: three re-sends every skinned
+ * mesh's bone texture each render — with the crowd throttle half the foes move every other frame, so the other half of
+ * the uploads were the same pose again). body.bonesDirty() after each update; the renderer's skeleton.update then runs.
+ */
+function lazyBones(body) {
+  if (body.bonesDirty) return;
+  const sks = [];
+  body.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton && !sks.includes(o.skeleton)) sks.push(o.skeleton); });
+  for (const sk of sks) { const up = sk.update.bind(sk); sk.wrDirty = true; sk.update = () => { if (sk.wrDirty) { up(); sk.wrDirty = false; } }; }
+  body.bonesDirty = () => { for (const sk of sks) sk.wrDirty = true; };
 }
 
-// ------------------------------------------------------------------------------------------------ body shape
-/**
- * The form alone decides the chest (owner 2026-11-21: "Masculine should always be flat and Feminine should always be
- * round, and could be even a little more pronounced"): 'fem' → Chibi 2.6's fuller 'full' curve, anything else flat. A
- * saved look's own body.chestSize (round 1 had a separate Chest row) is ignored. Applies to every Chibi we draw.
- */
-export function bodyShape(look) {
-  if (!look || !look.body) return look;
-  const want = look.body.form === 'fem' ? 'full' : 'flat';
-  return look.body.chestSize === want ? look : { ...look, body: { ...look.body, chestSize: want } };
-}
-
-// ------------------------------------------------------------------------------------------------ outline hull minus the face
-/**
- * The toon outline is an inverted hull: the body drawn again, a little fatter, back faces only, in ink. On a face that
- * outlined every small feature — each lip, the nose, the brows, the lids — so a mouth read as 3–4 separate lines (owner
- * 2026-11-21: "reduce the cell shading effect on facial details"). The hull keeps the body, clothes, hair and the head's
- * silhouette and leaves out the face's features: every piece riding the eye, pupil, lid, mouth or jaw bones, and every
- * small piece on the head bone that sits on the front of the face (smaller than about half the head). Pieces are found
- * as connected parts of the merged mesh. One hull index per geometry (bodies of one look share it).
- */
-const FACE_BONES = /^(eye|pupil|eyelid|mouth|jaw)/;
-const hullIndexOf = new WeakMap();
-function hullGeometry(mesh, headSize) {
-  const g = mesh.geometry;
-  if (hullIndexOf.has(g)) return hullIndexOf.get(g);
-  const idx = g.index.array, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = pos.count;
-  const names = mesh.skeleton.bones.map(b => b.name);
-  const head = names.indexOf('head'), headZ = head >= 0 ? new THREE.Vector3().setFromMatrixPosition(mesh.skeleton.boneInverses[head].clone().invert().premultiply(new THREE.Matrix4().copy(mesh.bindMatrixInverse))).z : 0;
-  const parent = new Int32Array(n); for (let i = 0; i < n; i++) parent[i] = i;
-  const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
-  for (let t = 0; t < idx.length; t += 3) { const r = find(idx[t]); parent[find(idx[t + 1])] = r; parent[find(idx[t + 2])] = r; }
-  const parts = new Map();
-  for (let i = 0; i < n; i++) {
-    const r = find(i); let P = parts.get(r);
-    if (!P) parts.set(r, P = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity, face: 0, head: 0, n: 0 });
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    if (x < P.x0) P.x0 = x; if (x > P.x1) P.x1 = x; if (y < P.y0) P.y0 = y; if (y > P.y1) P.y1 = y; if (z < P.z0) P.z0 = z; if (z > P.z1) P.z1 = z;
-    const b = names[si.getX(i)] || '', w = sw.getX(i);
-    if (FACE_BONES.test(b)) P.face += w; else if (b === 'head') P.head += w;
-    P.n++;
-  }
-  const drop = new Set();
-  for (const [r, P] of parts) {
-    const size = Math.max(P.x1 - P.x0, P.y1 - P.y0, P.z1 - P.z0);
-    if (P.face > P.n * 0.5) drop.add(r);
-    else if (P.head + P.face > P.n * 0.5 && size < headSize * 0.55 && (P.z0 + P.z1) / 2 > headZ + 0.03) drop.add(r);
-  }
-  let out = g;
-  if (drop.size) {
-    const keep = [];
-    for (let t = 0; t < idx.length; t += 3) if (!drop.has(find(idx[t]))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
-    out = new THREE.BufferGeometry();
-    for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) if (g.attributes[k]) out.setAttribute(k, g.attributes[k]);
-    out.setIndex(keep); out.boundingSphere = g.boundingSphere; out.boundingBox = g.boundingBox;
-  }
-  hullIndexOf.set(g, out);
-  return out;
-}
-
-// ------------------------------------------------------------------------------------------------ bodies
-/**
- * A body: { obj, kind, h (native height), play(name, { dur, fade, restart }), loop(name, rate), update(dt), mats, dispose() }.
- * Materials are per-actor clones (same shader program) so one actor can flash without flashing every look-alike.
- * A body that holds a two-hander also gets the two-handed strikes and the left hand's reach (hands.js); a weapon drawn
- * shorter than its kind is lengthened there too.
- */
-async function buildChibi(look, { low, anims = CHIBI_ANIMS, outline = true } = {}) {
-  look = bodyShape(look);
-  const h0 = holdFor(look), twoKind = h0.right === 'staff' && h0.left === 'none' ? 'staff' : (h0.twoHand ? 'two' : null);
-  if (twoKind && anims.length > 4) anims = [...anims, ...twoHandClips(twoKind)];
-  const o = { v25: true, v26: true, anims, park: true, ...(low ? { graphics: 'low' } : {}) };
-  try { await prepareChibi2(look, { ...o, slice: breathe, budget: 8 }); } catch { /* the build below reports it */ }
-  const c = await createChibi2Character(look, o);
-  const hands = handsFor(c, look);
-  const mats = [], outlines = [];
-  const skinned = []; c.group.traverse(n => { if (n.isSkinnedMesh) skinned.push(n); });
-  const headSize = c.metrics().headHeight || c.metrics().height * 0.2;
-  for (const n of skinned) {
-    const m = cloneMat(n.material); m.alphaHash = true; n.material = m; n.castShadow = true; mats.push(m);
-    if (outline) {
-      const om = outlineBase(true).clone(); om.onBeforeCompile = outlineBase(true).onBeforeCompile; om.customProgramCacheKey = outlineBase(true).customProgramCacheKey;
-      const hull = new THREE.SkinnedMesh(hullGeometry(n, headSize), om); hull.castShadow = false; hull.boundingSphere = n.boundingSphere; hull.userData.outline = true;
-      hull.bind(n.skeleton, n.bindMatrix); n.parent.add(hull); outlines.push(om); mats.push(om);
-    }
-  }
-  const h = c.metrics().height || 1.3;
-  const two = hands?.kind || null;
-  let cur = '', clip = 'idle';           // '' until the first loop/play: the character starts on Chibi's own idle, which a two-hander swaps for w2_idle
-  const pick = name => { const k = clipFor(name, two); return anims.includes(k) ? k : name; };
-  return {
-    obj: c.group, kind: 'chibi', h, mats, outlines, chibi: c, hands,
-    get anim() { return cur; },
-    play(name, { dur = 0, fade = 0.08, restart = true } = {}) {
-      if (!anims.includes(name)) name = fallbackClip(name, anims);
-      clip = pick(name); c.setAnim(clip, fade, restart); cur = name;
-      const len = CHIBI2_CLIP_SECONDS[clip] || CHIBI2_CLIP_SECONDS[name] || 0.6;
-      c.setRate(dur > 0 ? len / dur : 1);
-    },
-    loop(name, rate = 1, fade = 0.15) {
-      if (!anims.includes(name)) name = fallbackClip(name, anims);
-      if (cur !== name) { clip = pick(name); c.setAnim(clip, fade, false); } cur = name; c.setRate(rate);
-    },
-    update(dt) { hands?.pre(); c.update(dt); hands?.update(dt, clip); },
-    dispose() { for (const m of mats) m.dispose(); c.dispose(); },
-  };
-}
-function fallbackClip(name, anims) {
-  if (name === 'getup') return 'ready';
-  if (name === 'roll') return anims.includes('jump') ? 'jump' : 'idle';   // the dodge roll (Tabard bodies have their own Roll)
-  if (/cast|channel|pray/.test(name) && anims.includes('cast')) return 'cast';
-  return anims.includes('attack') ? 'attack' : 'idle';
-}
-
-const CREATURE_LOOPS = new Set(['idle', 'walk', 'run', 'fly', 'talk']);
-async function buildCreature(spec, { low, outline = true, render = null } = {}) {
-  const c = await createCreature(spec, { detail: low ? 0.5 : 0.85 });
-  compactCreature(c);      // one skinned mesh per material kind instead of one mesh per bead (avatar-3d/js/mesh-merge.js)
-  const mats = [];
-  const meshes = []; c.group.traverse(n => { if (n.isMesh) meshes.push(n); });
-  c.group.updateMatrixWorld(true);
-  const sizeOf = n => { if (!n.geometry.boundingSphere) n.geometry.computeBoundingSphere(); const v = new THREE.Vector3(); n.getWorldScale(v); return n.geometry.boundingSphere.radius * Math.max(v.x, v.y, v.z); };
-  // the folded body (skinned) gets the hull; of the pieces that move on their own only the two biggest do
-  const ranked = meshes.map(n => [n, sizeOf(n)]).sort((x, y) => (y[0].isSkinnedMesh - x[0].isSkinnedMesh) || (y[1] - x[1]));
-  let rigidHulls = 0;
-  for (const [n] of ranked) {
-    const m = n.material.clone(); if (n.material.onBeforeCompile) m.onBeforeCompile = n.material.onBeforeCompile;
-    m.alphaHash = true; m.userData.baseEmissive = m.emissive?.clone(); m.userData.baseEI = m.emissiveIntensity ?? 1;
-    n.material.dispose(); n.material = m; mats.push(m);    // the original was never drawn: no shader is released
-    if (!outline) continue;
-    if (n.isSkinnedMesh) {
-      const om = outlineBase(true).clone(); om.onBeforeCompile = outlineBase(true).onBeforeCompile; om.customProgramCacheKey = outlineBase(true).customProgramCacheKey;
-      const hull = new THREE.SkinnedMesh(n.geometry, om); hull.castShadow = false; hull.frustumCulled = false; hull.bind(n.skeleton, n.bindMatrix); n.parent.add(hull); mats.push(om);
-    } else if (rigidHulls < 2 && sizeOf(n) > 0.1) {
-      const om = outlineBase(false).clone(); om.onBeforeCompile = outlineBase(false).onBeforeCompile; om.customProgramCacheKey = outlineBase(false).customProgramCacheKey;
-      const hull = new THREE.Mesh(n.geometry, om); hull.castShadow = false; n.add(hull); mats.push(om); rigidHulls++;
-    }
-  }
-  const box = new THREE.Box3().setFromObject(c.group);
-  const h = Math.max(0.2, box.max.y - Math.min(0, box.min.y));
-  // a giant green-flame ghost (Aldric Eternal, the Lantern Wraith): tongues of flame licking up round its body
-  const aura = render?.big === 'flame_ghost' ? flameAura(c.group, box, render.tint || '#7affa0') : null;
-  let cur = 'idle', oneT = 0;
-  return {
-    obj: c.group, kind: 'creature', h, mats, creature: c,
-    /** How far the body reaches in front of its feet when facing the camera (a giant's head and claws). */
-    front: Math.max(box.max.z, 0.5),
-    get anim() { return cur; },
-    play(name, { dur = 0 } = {}) {
-      const n = name === 'dead' ? 'dead' : (name === 'talk' ? 'talk' : (name === 'hit' ? 'talk' : 'attack'));
-      c.setAnim('idle'); c.setAnim(n); cur = n; oneT = dur || 0.6;
-      c.setRate(n === 'attack' && dur > 0 ? Math.max(0.4, Math.min(2.5, 0.7 / dur)) : 1);
-    },
-    loop(name, rate = 1) {
-      const n = name === 'ready' ? 'idle' : (CREATURE_LOOPS.has(name) ? name : (name === 'dead' ? 'dead' : 'idle'));
-      if (cur !== n) { c.setAnim(n); cur = n; }
-      c.setRate(rate);
-    },
-    update(dt) { c.update(dt); if (oneT > 0) oneT -= dt; aura?.update(dt); },
-    dispose() { for (const m of mats) m.dispose(); aura?.dispose(); c.dispose(); },
-  };
-}
-/**
- * THE UNDERMAW'S HAND (owner brief: "a giant root hand out of the water"): a forearm of twisted root rising out of the
- * lake, a palm, four fingers and a thumb of three knuckles each, rootlets hanging, and pale-blue knots at the fingertips
- * (its weak points glow when it is down to be hit). Made of a few cylinders and spheres with its own little rig: it
- * sways at rest, curls its fingers when it talks, and slams forward (the whole arm pitches down toward the street).
- */
-function buildRootHand() {
-  const bark = new THREE.MeshToonMaterial({ color: '#4a3a2e' }), dark = new THREE.MeshToonMaterial({ color: '#2e241c' }), tip = new THREE.MeshToonMaterial({ color: '#9ad8ff', emissive: '#5ab8ff', emissiveIntensity: 0.6 });
-  const mats = [bark, dark, tip];
-  const root = new THREE.Group(), arm = new THREE.Group(); root.add(arm);
-  const seg = (parent, r0, r1, len, m = bark) => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 7), m); c.position.y = len / 2; c.castShadow = true; g.add(c); parent.add(g); return { g, len }; };
-  const fore = seg(arm, 0.75, 0.55, 5.2); fore.g.position.y = -1.6;
-  for (let i = 0; i < 9; i++) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.22 + Math.random() * 0.15, 6, 4), dark); const a = i * 1.7; k.position.set(Math.cos(a) * 0.6, 0.4 + i * 0.55, Math.sin(a) * 0.6); fore.g.add(k); }
-  const palm = new THREE.Group(); palm.position.y = fore.len; fore.g.add(palm);
-  const pm = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), bark); pm.scale.set(1.15, 0.9, 0.5); pm.position.y = 0.6; pm.castShadow = true; palm.add(pm);
-  const fingers = [];
-  for (let f = 0; f < 5; f++) {
-    const thumb = f === 4, base = new THREE.Group();
-    base.position.set(thumb ? -1.05 : -0.75 + f * 0.5, thumb ? 0.4 : 1.35, 0.05); base.rotation.z = thumb ? 0.9 : (f - 1.5) * -0.12; palm.add(base);
-    let parent = base; const knuckles = [];
-    for (let k = 0; k < 3; k++) { const L = (thumb ? 0.55 : 0.75) * (1 - k * 0.15); const s = seg(parent, 0.22 - k * 0.04, 0.18 - k * 0.04, L); s.g.position.y = k ? parent.userData.len : 0; s.g.userData.len = L; knuckles.push(s.g); parent = s.g; }
-    const t = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), tip); t.position.y = parent.userData.len; parent.add(t);
-    fingers.push(knuckles);
-  }
-  for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 1 + Math.random(), 4), dark); r.position.set((Math.random() - 0.5) * 1.6, 0.2, (Math.random() - 0.5) * 0.4); r.rotation.z = (Math.random() - 0.5) * 0.5; palm.add(r); }
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
-  let cur = 'idle', t = 0, slam = 0, slamDur = 0.8;
-  return {
-    obj: root, kind: 'creature', h: box.max.y, mats, front: Math.max(box.max.z, 1.5),
-    get anim() { return cur; },
-    play(name, { dur = 0 } = {}) { cur = name === 'dead' ? 'dead' : name === 'talk' || name === 'hit' ? 'talk' : 'attack'; if (cur === 'attack') { slam = 0.0001; slamDur = dur || 0.8; } },
-    loop(name) { if (cur !== 'attack' || slam <= 0) cur = name === 'dead' ? 'dead' : 'idle'; },
-    update(dt) {
-      t += dt;
-      let pitch = Math.sin(t * 0.7) * 0.06, curl = 0.25 + Math.sin(t * 1.1) * 0.08;
-      if (slam > 0) { slam += dt; const k = Math.min(1, slam / slamDur), u = k < 0.45 ? -0.3 * (k / 0.45) : k < 0.6 ? -0.3 + 1.3 * ((k - 0.45) / 0.15) : 1 - (k - 0.6) / 0.4; pitch = u; curl = k < 0.5 ? 0.1 : 0.7; if (k >= 1) slam = 0; }
-      if (cur === 'talk') curl = 0.3 + Math.abs(Math.sin(t * 5)) * 0.5;
-      if (cur === 'dead') { pitch = Math.min(1.3, (arm.rotation.x || 0) + dt * 0.8); curl = 0.9; }
-      arm.rotation.x = pitch; arm.rotation.z = Math.sin(t * 0.5) * 0.05;
-      fingers.forEach((kn, f) => kn.forEach((g, k) => { g.rotation.x = curl * (k ? 0.9 : 0.5) + Math.sin(t * 1.3 + f) * 0.04; }));
-    },
-    dispose() { for (const m of mats) m.dispose(); root.traverse(o => o.geometry?.dispose()); },
-  };
-}
-/**
- * THE UNDERMAW (brief: "ring of roots + eye + heart stages"): a ring of huge roots arching up out of the pit behind the
- * street, an eye in the middle of the ring, a heart under it. Its parts come down to be hit in turn (sim `part`: root →
- * eye → heart, one per phase): a root slams onto the street (the nearest root lashes forward), the eye drops low and
- * stares, the heart swells and beats bright. The part being hit is lit (actors.js tint) and its own glow brightens.
- */
-function buildUndermaw() {
-  const flesh = new THREE.MeshToonMaterial({ color: '#4a2a2e' }), dark = new THREE.MeshToonMaterial({ color: '#2a161a' }), tooth = new THREE.MeshToonMaterial({ color: '#e8dcc0' });
-  const eyeW = new THREE.MeshToonMaterial({ color: '#f0e0c0', emissive: '#ff6a5a', emissiveIntensity: 0.25 }), pupil = new THREE.MeshBasicMaterial({ color: '#1a0406' });
-  const heartM = new THREE.MeshToonMaterial({ color: '#c8303a', emissive: '#ff3a4a', emissiveIntensity: 0.5 });
-  const mats = [flesh, dark, tooth, eyeW, pupil, heartM];
-  const root = new THREE.Group(), roots = [];
-  const tube = (pts, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 16, r, 7, false);
-  for (let i = 0; i < 9; i++) {
-    const a = -1.25 + i * (2.5 / 8), x = Math.sin(a) * 6.5, z = -Math.cos(a) * 2.2, h = 6 + (i % 3) * 1.4;
-    const g = new THREE.Group(); g.position.set(x, 0, z); root.add(g);
-    const m = new THREE.Mesh(tube([[0, -1, 0], [0.4 * Math.sign(-x || 1), h * 0.45, 0.6], [-0.2 * Math.sign(x || 1), h * 0.85, 1.6], [-0.9 * Math.sign(x || 1), h, 2.6]], 0.55 - (i % 2) * 0.12), i % 2 ? dark : flesh);
-    m.castShadow = true; g.add(m);
-    for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 5), tooth); t.position.set(0, h * (0.3 + k * 0.17), 0.55); t.rotation.x = Math.PI / 2; g.add(t); }
-    roots.push({ g, base: x, i });
-  }
-  const eye = new THREE.Group(); eye.position.set(0, 5.2, 0.2); root.add(eye);
-  const eb = new THREE.Mesh(new THREE.SphereGeometry(1.5, 18, 14), eyeW); eye.add(eb);
-  const pu = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), pupil); pu.scale.set(0.45, 1, 0.4); pu.position.z = 1.3; eye.add(pu);
-  const lid = new THREE.Mesh(new THREE.SphereGeometry(1.62, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), flesh); eye.add(lid);
-  const heart = new THREE.Mesh(new THREE.SphereGeometry(1.3, 16, 12), heartM); heart.position.set(0, 1.6, 0.4); heart.scale.set(1, 1.2, 0.9); root.add(heart);
-  for (let k = 0; k < 6; k++) { const v = new THREE.Mesh(tube([[0, 0, 0], [Math.cos(k) * 1.6, 0.8, Math.sin(k)], [Math.cos(k) * 3, -0.6, Math.sin(k) * 1.5]], 0.14), dark); v.position.copy(heart.position); root.add(v); }
-  root.updateMatrixWorld(true);
-  let cur = 'idle', t = 0, strike = 0, part = null;
-  return {
-    obj: root, kind: 'creature', h: 9, mats, front: 3.5,
-    get anim() { return cur; },
-    /** The part the sim has down (root | eye | heart): it drives which piece comes forward. */
-    setPart(p) { part = p; },
-    play(name, { dur = 0 } = {}) { cur = name === 'dead' ? 'dead' : name === 'talk' || name === 'hit' ? 'talk' : 'attack'; if (cur === 'attack') strike = 0.0001; },
-    loop(name) { if (cur !== 'attack' || strike <= 0) cur = name === 'dead' ? 'dead' : 'idle'; },
-    update(dt) {
-      t += dt;
-      if (strike > 0) { strike += dt; if (strike > 0.9) strike = 0; }
-      const lash = strike > 0 ? Math.sin(Math.min(1, strike / 0.9) * Math.PI) : 0;
-      for (const r of roots) {
-        const near = Math.abs(r.base) < 2.5;
-        r.g.rotation.x = Math.sin(t * 0.8 + r.i) * 0.06 + (near ? lash * 0.9 : lash * 0.15) + (part === 'root' && near ? 0.75 : 0);
-        r.g.rotation.z = Math.sin(t * 0.6 + r.i * 1.3) * 0.05;
-      }
-      const look = cur === 'talk' || part === 'eye';
-      eye.position.y += ((part === 'eye' ? 2.4 : 5.2) - eye.position.y) * Math.min(1, dt * 4);
-      eye.position.z += ((part === 'eye' ? 2.2 : 0.2) - eye.position.z) * Math.min(1, dt * 4);
-      lid.rotation.x = look ? -0.9 : -0.35 + Math.max(0, Math.sin(t * 0.4)) ** 20 * 1.2;
-      pu.position.x = Math.sin(t * 0.7) * 0.35; eyeW.emissiveIntensity = part === 'eye' ? 0.8 : 0.25;
-      const beat = Math.pow(Math.max(0, Math.sin(t * (part === 'heart' ? 5 : 2.6))), 8);
-      const hs = (part === 'heart' ? 1.45 : 1) * (1 + beat * 0.12);
-      heart.scale.set(hs, hs * 1.2, hs * 0.9); heart.position.z += ((part === 'heart' ? 2.4 : 0.4) - heart.position.z) * Math.min(1, dt * 3);
-      heartM.emissiveIntensity = (part === 'heart' ? 1.1 : 0.45) + beat * 0.6;
-      if (cur === 'dead') { root.position.y = Math.max(-9, root.position.y - dt * 1.5); }
-    },
-    dispose() { for (const m of mats) m.dispose(); root.traverse(o => o.geometry?.dispose()); },
-  };
-}
-function flameAura(group, box, color) {
-  const m = new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 });
-  const n = 24, list = [], H = box.max.y - box.min.y, Wd = Math.max(box.max.x - box.min.x, 0.5);
-  for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(m); sp.userData = { x: (Math.random() - 0.5) * Wd * 0.7, z: (Math.random() - 0.5) * Wd * 0.4, y0: box.min.y + Math.random() * H * 0.6, p: Math.random() }; group.add(sp); list.push(sp); }
-  let t = 0;
-  return {
-    update(dt) { t += dt; for (const sp of list) { const u = sp.userData, k = (t * 0.6 + u.p) % 1; sp.position.set(u.x * (1 - k * 0.5), u.y0 + k * H * 0.7, u.z); sp.scale.setScalar(H * 0.42 * (1 - k) + 0.05); } },
-    dispose() { m.dispose(); },
-  };
-}
-
-/** A capsule in the actor's colour, shown until the first real body is ready (never an empty spot). */
+/** A capsule in the actor's colour, shown only until the first real body is ready (never an empty spot). */
 function standIn(color, h) {
   const g = new THREE.Group();
   const m = new THREE.MeshToonMaterial({ color: new THREE.Color(color).multiplyScalar(0.7) });
@@ -367,23 +90,22 @@ function applyHints(body, r) {
     if (m.side === THREE.BackSide) continue;
     if (r.pale) m.color.lerp(new THREE.Color('#dcdcd2'), 0.42);
     if (r.wet) { m.color.multiplyScalar(0.78); if (m.roughness != null) m.roughness = Math.min(m.roughness, 0.38); }
-    const flame = r.big === 'flame_ghost';
-    if (tint) { m.color.lerp(tint, r.ghost || flame ? 0.6 : 0.3); if (m.emissive) { m.emissive.copy(tint); m.emissiveIntensity = flame ? 0.65 : r.ghost ? 0.45 : 0.18; } }
+    if (tint && !r.big) { m.color.lerp(tint, r.ghost ? 0.6 : 0.3); if (m.emissive) { m.emissive.copy(tint); m.emissiveIntensity = r.ghost ? 0.45 : 0.18; } }   // (a giant ghost's colour is its recolour: hd-models.json)
     if (r.veins && m.emissive && !tint) { m.emissive.set(r.veins); m.emissiveIntensity = 0.22; }
     if (glass && m.emissive) { m.color.lerp(glass, 0.25); m.emissive.copy(glass); m.emissiveIntensity = 0.3; }
     if (m.emissive) { m.userData.baseEmissive = m.emissive.clone(); m.userData.baseEI = m.emissiveIntensity; }
     m.userData.baseColor = m.color.clone();
   }
-  body.alpha = r.ghost ? 0.6 : r.big === 'flame_ghost' ? 0.82 : r.glass ? 0.88 : 1;
+  body.alpha = Math.min(body.alpha ?? 1, r.ghost ? 0.6 : r.glass ? 0.88 : 1);
 }
 
 // ------------------------------------------------------------------------------------------------ the cast
 /**
- * createActors({ scene, data, quality, models }) → { sync(G, alpha, dt), handle(events, G), get(id), clear(), preload(ch, heroes), setVisible(on), setModels(m) }
- * models: 'legacy' (the Chibi 2.6 and creature bodies below) or 'hd' (high-detail models, js/render/hd.js: fal enemies and
- * Tabard heroes; whatever has no high-detail model keeps its old body). setModels switches live: every actor rebuilds.
+ * createActors({ scene, data, quality }) → { sync(G, alpha, dt), handle(events, G), get(id), clear(), preload(ch, heroes), setVisible(on), ready() }
+ * Every body comes from js/render/hd.js (Tabard people, fal monsters, kit-built giants); a hero entity carries cls, gear,
+ * preset (and a road weapon's pickup); a story person `side: 'npc'` + its speaker id; a foe its kind.
  */
-export function createActors({ scene, data, quality = 'high', models = 'legacy' }) {
+export function createActors({ scene, data, quality = 'high', camera = null }) {
   const low = quality === 'low';
   const root = new THREE.Group(); root.name = 'actors'; scene.add(root);
   const actors = new Map();           // entity id → actor
@@ -396,16 +118,15 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
   const clockGeo = new THREE.RingGeometry(0.86, 0.94, 48).rotateX(-Math.PI / 2);
   // ring UVs are planar, so the angle mask works; one material per hero (its own fill level)
 
-  const lookKey = o => JSON.stringify(o);
-  // ---- high-detail models (hd.js, loaded only when chosen): the spec wins when there is one, else the old body below
+  // ---- the models (hd.js): Tabard people, fal monsters, kit-built giants — loaded once, then every actor gets its body
   let hd = null, hdLoad = null;
   function loadHd() {
-    if (!hdLoad) hdLoad = import('./hd.js').then(async m => { const kit = await m.loadHdKit(); hd = kit ? { kit, build: m.buildHd } : null; if (hd) refresh(); })
-      .catch(err => { console.warn('[wyrmroad] high-detail models are not available', err?.message); hd = null; });
+    if (!hdLoad) hdLoad = import('./hd.js').then(async m => { const kit = await m.loadHdKit(); hd = kit ? { kit, build: m.buildHd } : null; if (hd) refresh(); else console.warn('[wyrmroad] the character models could not load'); })
+      .catch(err => { console.warn('[wyrmroad] the character models are not available', err?.message); hd = null; });
     return hdLoad;
   }
-  if (models === 'hd') loadHd();
-  /** The ink outline of a high-detail body (the same program as the old bodies'). */
+  loadHd();
+  /** The ink outline of a body (one shared program; per-body clones carry only the fade). */
   function hull(mesh) {
     if (low) return null;
     const base = outlineBase(true), om = base.clone(); om.onBeforeCompile = base.onBeforeCompile; om.customProgramCacheKey = base.customProgramCacheKey;
@@ -413,43 +134,23 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     h.bind(mesh.skeleton, mesh.bindMatrix); mesh.parent.add(h);
     return om;
   }
+  /** How many bodies are building now: a chapter that loads behind its cover builds them one frame step at a time. */
+  let paced = false;
   function bodyKeyFor(e) {
-    const old = legacyKeyFor(e);
-    if (models !== 'hd' || !hd) return old;
-    const spec = hd.kit.specFor(data, e, e.side === 'hero' ? heroLook(e) : null);
-    if (!spec) return old;
+    if (!hd) return null;
+    const spec = hd.kit.specFor(data, e);
+    if (!spec) return null;
     return {
-      key: spec.key, height: old?.height, hd: true,
+      key: spec.key, hd: true, giant: spec.type === 'giant',
       make: async () => {
-        try { return await hd.build(spec, { hull, clothDetail: e.side === 'hero' ? 'high' : 'low' }); }   // heroes' capes on Tabard's fine cloth grid (at most 4)
-        catch (err) { console.warn('[wyrmroad] high-detail model failed, drawing the old one:', spec.body, err?.message); return old ? old.make() : standIn('#6a7050', 1.7); }
+        // heroes' capes on Tabard's fine cloth grid (at most 4); a body built while the chapter loads waits a frame
+        // between its heavy steps (Tabard `pace`), so the loading cover keeps moving
+        // on Low, story people and Tabard foes past 13 m from the camera are drawn as Tabard's two-mesh far model (P2)
+        const lod = low && e.side !== 'hero' && camera ? { far: 13, band: 2, camera } : null;
+        try { return await hd.build(spec, { hull, low, lod, clothDetail: e.side === 'hero' && !low ? 'high' : 'low', pace: paced ? nextFrame : null }); }
+        catch (err) { console.error('[wyrmroad] a model failed to build:', spec.body || spec.giant, err?.message); return standIn('#6a7050', 1.7); }
       },
     };
-  }
-  function legacyKeyFor(e) {
-    if (e.side === 'hero') {
-      const look = heroLook(e);
-      return { key: 'h' + lookKey(look), make: () => buildChibi(look, { low, outline: !low }) };
-    }
-    // a story-stage person with a look of their own (story.json speakers: Brother Aldric, Tamsin…)
-    if (e.lookDirect) return { key: 'n' + lookKey(e.lookDirect), make: () => buildChibi(e.lookDirect, { low, outline: !low }) };
-    const def = data.enemies.foes[e.kind] || data.enemies.bosses[e.kind];
-    if (!def) return null;
-    if (def.render?.big === 'maw_hand') return { key: 'roothand', make: async () => buildRootHand(), height: def.height };
-    if (def.render?.big === 'undermaw') return { key: 'undermaw', make: async () => buildUndermaw(), height: def.height };
-    if (def.body === 'creature') return { key: 'c' + lookKey(def.look) + (def.render?.big || ''), make: () => buildCreature(def.look, { low, outline: !low, render: def.render }), height: def.height };
-    return { key: 'f' + lookKey(def.look), make: () => buildChibi(def.look, { low, outline: !low }), height: def.height };
-  }
-  function heroLook(e) {
-    const look = dressedLook(data.classes, data.items, { cls: e.cls, look: e.look || {}, gear: e.gear || {} });
-    if (e.pickup) {
-      const P = data.chapters.pickups[e.pickup.id];
-      if (P) {
-        if (/targe|shield|scutcheon/.test(P.held)) look.offhand = { id: P.held, color: P.color };
-        else { look.held = { id: P.held, color: P.color }; if (!/morningstar|scepter|club/.test(P.held)) look.offhand = { id: 'none' }; }
-      }
-    }
-    return look;
   }
   function getBody(spec) {
     const list = pool.get(spec.key);
@@ -465,7 +166,7 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
 
   function makeActor(e, G) {
     const hero = e.side === 'hero';
-    const def = hero || e.lookDirect ? null : (data.enemies.foes[e.kind] || data.enemies.bosses[e.kind]);
+    const def = hero || e.side === 'npc' ? null : (data.enemies.foes[e.kind] || data.enemies.bosses[e.kind]);
     const height = hero ? HERO_HEIGHT : (e.height || def?.height || 1.7);
     const color = hero ? HERO_COLORS[(G.heroes.indexOf(e)) % 4] : (e.side === 'ally' ? '#c8a060' : '#6a7050');
     const group = new THREE.Group(); group.name = 'actor:' + e.id; root.add(group);
@@ -508,8 +209,11 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     if (a.body) { a.holder.remove(a.body.obj); release(a.spec, a.body); }
     a.body = body; a.spec = spec; a.holder.add(body.obj);
     a.scale = a.height / body.h; body.obj.scale.setScalar(a.scale);
-    if (body.kind === 'creature') body.obj.position.y = 0;   // creature feet are at y=0
     if (a.def?.render && !body.hinted) { applyHints(body, a.def.render); body.hinted = true; }
+    lazyBones(body); body.bonesDirty?.();
+    // Tabard hair and capes swing fully only near the camera (Tabard O16b): the side camera is ~15 m away, so everyone but
+    // the heroes on High is drawn calm — no swing simulation for crowds and foes (R2.7)
+    if (!body.tabard?.lod) body.tabard?.setLodDistance?.(a.hero && !low ? 0 : 15);
     a.lastTint = '';
     // keep the clip the old body was playing
     if (a.shotAnim && a.shotT > 0) body.play(a.shotAnim, { dur: a.shotT });
@@ -526,7 +230,7 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     }).catch(err => console.error('wyrmroad: body build failed', e.kind, err));
   }
 
-  /** Ask every actor for its body again (the model choice changed, or the high-detail models finished loading). */
+  /** Ask every actor for its body again (the models finished loading). */
   function refresh() { for (const a of actors.values()) if (a.e) requestBody(a, a.e); }
 
   function removeActor(a) {
@@ -547,14 +251,14 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
       case 'block': return [e.cls === 'warden' || a.def?.shield ? 'block' : 'guard', 1];
       case 'enter': return ['walk', Math.max(0.7, Math.min(1.8, speed / 2.2))];
       case 'held': return ['hit', 0.6];
-      case 'rise': return [a.body?.kind === 'creature' ? 'idle' : 'jump', 0.5];
+      case 'rise': return [a.body?.kind === 'giant' ? 'idle' : 'jump', 0.5];
       case 'calm': return ['idle', 0.6];
       default: break;
     }
     const an = e.anim || 'idle';
     if (an === 'walk' || speed > 0.6) return speed > 5.5 ? ['run', Math.max(0.8, Math.min(1.6, speed / 6))] : ['walk', Math.max(0.6, Math.min(2, speed / (a.height * 1.25)))];
     if (an === 'run') return ['run', 1];
-    if (an === 'jump' || e.y > 0.05) return [a.body?.kind === 'creature' ? 'idle' : 'jump', 1];
+    if (an === 'jump' || e.y > 0.05) return [a.body?.kind === 'giant' ? 'idle' : 'jump', 1];
     if (G.cinematic) return [e.loop || 'idle', 1];           // a story stage: standing at ease, or a held pose it asked for
     return [G.phase === 'fight' || !a.hero ? 'ready' : 'idle', 1];
   }
@@ -577,8 +281,8 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     a.e = e;
     if (a.hero) requestBody(a, e);
 
-    // facing: heroes partly toward the camera; foes a little; creatures side-on
-    const turn = a.back ? Math.PI / 2 : e.turn ?? (a.hero ? TURN : (a.body?.kind === 'creature' ? 0.12 : 0.28));   // giants face the street; a story stage sets its own
+    // facing: heroes partly toward the camera; foes a little; giants side-on
+    const turn = a.back ? Math.PI / 2 : e.turn ?? (a.hero ? TURN : (a.body?.kind === 'giant' ? 0.12 : 0.28));   // giants face the street; a story stage sets its own
     const want = (e.dir || 1) > 0 ? Math.PI / 2 - turn : -Math.PI / 2 + turn;
     let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     a.yaw += d * Math.min(1, dt * 18);
@@ -615,14 +319,14 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     a.pivot.rotation.x = spin + (a.giantLean || 0);
     a.pivot.rotation.z = 0;
     a.holder.rotation.x = a.lean;
-    // crowd throttle: with many Chibis on screen, foes that are only idling or walking animate on alternate frames
+    // crowd throttle: with many bodies on screen, foes that are only idling or walking animate on alternate frames
     // (twice the step) — heroes, and anyone striking, hurt or falling, every frame
     a.animAcc = (a.animAcc || 0) + (e.freezeT > 0 ? 0 : dt);
     const busy = a.hero || a.shotT > 0 || lying || st === 'hurt' || st === 'held' || a.flash > 0;
-    if (body && (busy || !crowd || ((a.id + frameNo) & 1) === 0)) { body.update(a.animAcc); a.animAcc = 0; }
+    if (body && (busy || !crowd || ((a.id + frameNo) & 1) === 0)) { body.update(a.animAcc); a.animAcc = 0; body.bonesDirty?.(); }
 
     // blob shadow shrinks with height; hero ring
-    const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'creature' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
+    const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'giant' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
     a.blob.position.y = 0.025 - y; a.blob.scale.set(bw * hs, 1, bw * 0.6 * hs);
     if (a.ring) { a.ring.position.y = 0.03 - y; a.ring.visible = st !== 'gone' && st !== 'dead' && !G.cinematic; }
 
@@ -675,6 +379,7 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     else if (e.burnT > 0) { em = tmpC.setRGB(1, 0.45, 0.1); ek = 0.25 + 0.25 * Math.abs(Math.sin(G.t * 23)); }
     else if (a.back && e.part && !e.hidden && e.state !== 'dead') { em = HITME; ek = 0.1 + 0.1 * (0.5 + 0.5 * Math.sin(G.t * 9)); }   // a warm pulse that keeps the body readable (the gold ring marks the spot)   // its part is down: hit it now
     else if (e.state === 'calm') { em = CALM; ek = 0.18; }
+    if (em && body.kind === 'giant') ek *= 0.22;   // the kit's rock shader takes an emissive far more strongly than a painted body
     const ice = e.freezeT > 0;
     const key = (em ? em.getHexString() + ek.toFixed(2) : '-') + (ice ? 'i' : '') + a.fade.toFixed(2);
     if (key === a.lastTint) return;
@@ -695,8 +400,8 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     root, actors,
     sync(G, alpha, dt) {
       frameNo++;
-      let chibis = 0; for (const x of actors.values()) if (x.body?.kind === 'chibi' || x.body?.kind === 'fal' || x.body?.kind === 'tabard') chibis++;
-      crowd = chibis > 8;
+      let bodies = 0; for (const x of actors.values()) if (x.body && x.body.kind !== 'stand') bodies++;
+      crowd = bodies > (low ? 6 : 8);
       const seen = new Set();
       for (const e of G.heroes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
       for (const e of G.foes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
@@ -731,41 +436,28 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     get(id) { return actors.get(id) || null; },
     /** Build every body a chapter needs before its fights (so a spawn never waits on a build). */
     async preload(ch, heroes = []) {
-      if (models === 'hd') await loadHd();
+      await loadHd();
       const kinds = new Set();
       for (const s of ch.sections) { for (const w of s.waves) for (const f of w) kinds.add(f.split('@')[0]); if (s.boss) kinds.add(s.boss); }
       if (ch.ally) kinds.add(data.chapters.allies[ch.ally]?.foe);
       for (const b of Object.values(data.enemies.bosses)) for (const mv of b.moves || []) for (const s of mv.summon || []) if (kinds.has(Object.keys(data.enemies.bosses).find(k => data.enemies.bosses[k] === b))) kinds.add(s);
-      const jobs = [];
-      for (const k of kinds) {
-        const def = data.enemies.foes[k] || data.enemies.bosses[k]; if (!def) continue;
-        if (bodyKeyFor({ side: 'foe', kind: k })?.hd) continue;          // a high-detail model: nothing of the old body to prepare
-        if (def.body !== 'creature') jobs.push(prepareChibi2(def.look, { v25: true, v26: true, anims: CHIBI_ANIMS, ...(low ? { graphics: 'low' } : {}), slice: breathe, budget: 8 }).catch(() => {}));
-      }
-      for (const h of heroes) if (!bodyKeyFor({ ...h, side: 'hero' })?.hd) jobs.push(prepareChibi2(heroLook(h), { v25: true, v26: true, anims: CHIBI_ANIMS, ...(low ? { graphics: 'low' } : {}), slice: breathe, budget: 8 }).catch(() => {}));
-      await Promise.all(jobs);
-      // one ready body per foe kind waits in the pool, so the first spawn of a kind never builds (or compiles) mid-fight
-      const warm = [];
-      for (const k of kinds) {
-        const spec = bodyKeyFor({ side: 'foe', kind: k }); if (!spec) continue;
-        if ((pool.get(spec.key) || []).length) continue;
-        try { const b = await spec.make(); b.obj.position.set(0, -60, 0); root.add(b.obj); warm.push([spec, b]); } catch (err) { console.error('wyrmroad: preload failed', k, err); }
-      }
+      // one ready body per foe kind (and each hero) waits in the pool, so the first spawn never builds (or compiles)
+      // mid-fight; built behind the chapter's loading cover, a frame between each Tabard body's heavy steps (R2.7)
+      const warm = [], specs = [];
+      for (const h of heroes) { const s = bodyKeyFor({ ...h, side: 'hero' }); if (s) specs.push(['hero ' + (h.name || h.cls), s]); }
+      for (const k of kinds) { const s = bodyKeyFor({ side: 'foe', kind: k }); if (s) specs.push([k, s]); }
+      paced = true;
+      try {
+        for (const [what, spec] of specs) {
+          if ((pool.get(spec.key) || []).length || warm.some(([s]) => s.key === spec.key)) continue;
+          try { const b = await spec.make(); b.obj.position.set(0, -60, 0); root.add(b.obj); b.tabard?.lod?.warm(); warm.push([spec, b]); } catch (err) { console.error('wyrmroad: preload failed', what, err); }   // (the far model's shaders warmed too)
+        }
+      } finally { paced = false; }
       return { warm, done: () => { for (const [spec, b] of warm) { b.obj.position.set(0, 0, 0); release(spec, b); } } };
     },
     clear() { for (const a of [...actors.values()]) removeActor(a); },
-    /** 'legacy' | 'hd': every actor on screen rebuilds in the chosen models (the old body stays until the new one is ready). */
-    setModels(m) {
-      m = m === 'hd' ? 'hd' : 'legacy';
-      if (m === models) return;
-      models = m;
-      if (m === 'hd' && !hd) loadHd();          // the first load rebuilds everyone when it lands
-      else refresh();
-    },
-    get models() { return models; },
+    /** The models are loaded (the first chapter waits for this). */
+    ready: () => loadHd(),
     setVisible(on) { root.visible = on; },
-    heroLook,
   };
 }
-
-export { buildChibi, buildCreature };

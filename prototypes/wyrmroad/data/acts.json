@@ -1,9 +1,9 @@
 {
-  "_doc": "Acts and routes (docs/STORY.md). Act I's chapters live in chapters.json; Acts II and III here, same chapter shape (sections, waves, crates, banter, tier, level, theme) plus: act (2|3), path (the route key), bossScene (story scene played when the boss section's fight starts, before the boss walks in), sky (Ossmara breathes fire on foes: { who, fire: 'gold'|'green', every: seconds }), ending (the finale's ending id, for the last chapter of each Act III road). routes: act1 = chapter ids; act2[act1 choice] = ids; act3['<act1>.<act2>'] = ids. choices: the scene whose `choice` decides each act's road. endings: id → name + line shown on the map and hero card.",
+  "_doc": "Acts and routes (docs/STORY.md). Act I's chapters live in chapters.json; Acts II and III here, same chapter shape (sections, waves, crates, banter, tier, level, theme) plus: act (2|3), path (the route key), bossScene (story scene played when the boss section's fight starts, before the boss walks in), sky (Ossmara sends fire up through cracks in the road onto foes — she is a stone serpent in the earth, never in the sky: { who, fire: 'gold'|'green', every: seconds }), ending (the finale's ending id, for the last chapter of each Act III road). routes: act1 = chapter ids; act2[act1 choice] = ids; act3['<act1>.<act2>'] = ids. choices: the scene whose `choice` decides each act's road. endings: id → name + line shown on the map and hero card.",
   "acts": [
     { "n": 1, "name": "Act I", "title": "The Wyrmroad" },
     { "n": 2, "name": "Act II", "title": { "free": "The Undermaw", "hold": "The Lantern Crown" } },
-    { "n": 3, "name": "Act III", "title": { "free.bond": "Wings over Halvenmark", "free.seal": "The Wyrm's Wrath", "hold.crown": "Crown of Lanterns", "hold.break": "Unbound Fire" } }
+    { "n": 3, "name": "Act III", "title": { "free.bond": "The Land Awake", "free.seal": "The Wyrm's Wrath", "hold.crown": "Crown of Lanterns", "hold.break": "Unbound Fire" } }
   ],
   "routes": {
     "act1": ["millbrook", "thornwood", "saltmere", "greyspire", "spine", "crownhollow"],
@@ -20,7 +20,7 @@
   },
   "choices": { "act1": "ch6_outro", "act2.free": "bw_outro", "act2.hold": "kiln_outro" },
   "endings": {
-    "friend": { "name": "The Wyrm's Friend", "line": "The Undermaw burned, and Ossmara flies beside you." },
+    "friend": { "name": "The Wyrm's Friend", "line": "The Undermaw burned, and Ossmara moves through the land beside you." },
     "song": { "name": "The Last Song", "line": "You rang the Great Bell. Ossmara sleeps for good." },
     "crown": { "name": "The Lantern Crown", "line": "The road is yours. The wyrm waits." },
     "unbound": { "name": "Unbound", "line": "The lantern is ash, and the sky is open." }
@@ -98,7 +98,7 @@
         { "at": 146, "waves": [["wingspawn", "wingspawn", "wingspawn", "rootcaster@l"], ["golem", "golem", "knight", "hollowborn"]], "crates": [{ "x": 140, "z": 1.4, "holds": "food" }] },
         { "at": 172, "boss": "isolde_hollow", "waves": [["hollowborn", "knight"]], "crates": [{ "x": 164, "z": -1.5, "holds": "food" }, { "x": 166, "z": 1.7, "holds": "food" }] }
       ] },
-    { "id": "wyrmback", "act": 3, "path": "free.bond", "name": "On the Wyrm's Back", "sub": "Above the clouds", "theme": "sky", "tier": 10, "length": 170, "level": 16, "quake": true,
+    { "id": "wyrmback", "act": 3, "path": "free.bond", "name": "On the Wyrm's Back", "sub": "Through the mountain", "theme": "sky", "tier": 10, "length": 170, "level": 16, "quake": true,
       "intro": "wb_intro", "bossScene": "wb_boss", "outro": "wb_outro", "sky": { "who": "ossmara", "fire": "gold", "every": 20 },
       "sections": [
         { "at": 16, "banter": "wb_b1", "waves": [["wingspawn", "wingspawn", "wingspawn"], ["hollowborn", "hollowborn", "wingspawn@l", "wingspawn"]], "crates": [{ "x": 12, "z": -1.2, "holds": "food" }] },
@@ -120,12 +120,12 @@
     { "id": "ashfall", "act": 3, "path": "free.seal", "name": "Ashfall", "sub": "Her brood burns the fields", "theme": "ashfall", "tier": 9, "length": 190, "level": 15,
       "intro": "af_intro", "bossScene": "af_boss", "outro": "af_outro", "ally": "grell_ally",
       "sections": [
-        { "at": 16, "banter": "af_b1", "waves": [["wyrmling", "wyrmling", "wyrmling"], ["drake", "wyrmling@l"]], "crates": [{ "x": 12, "z": 1.2, "holds": "food" }] },
-        { "at": 48, "waves": [["wyrmling", "wyrmling", "thug", "knifer@l"], ["drake", "drake"]], "crates": [{ "x": 42, "z": -1.6, "holds": "weapon:pitchfork" }, { "x": 44, "z": 1.8, "holds": "random" }] },
-        { "at": 82, "banter": "af_b2", "waves": [["wyrmling", "wyrmling", "wyrmling", "wyrmling@l"], ["drake", "zealot", "zealot"]], "crates": [{ "x": 76, "z": 0.4, "holds": "food" }] },
-        { "at": 116, "waves": [["drake", "drake", "wyrmling@l"], ["zealot", "zealot", "wyrmling", "wyrmling", "crossbow"]], "crates": [{ "x": 110, "z": -2, "holds": "gold" }, { "x": 111, "z": 1.9, "holds": "random" }] },
-        { "at": 146, "waves": [["drake", "drake", "drake"], ["wyrmling", "wyrmling", "wyrmling", "wyrmling", "wyrmling@l"]], "crates": [{ "x": 140, "z": 1.4, "holds": "food" }] },
-        { "at": 172, "boss": "brood_mother", "waves": [["wyrmling", "wyrmling"]], "crates": [{ "x": 164, "z": -1.5, "holds": "food" }, { "x": 166, "z": 1.7, "holds": "food" }] }
+        { "at": 16, "banter": "af_b1", "waves": [["ash_imp", "ash_imp", "ash_imp"], ["drake", "ash_imp@l"]], "crates": [{ "x": 12, "z": 1.2, "holds": "food" }] },
+        { "at": 48, "waves": [["ash_imp", "ash_imp", "thug", "knifer@l"], ["drake", "drake"]], "crates": [{ "x": 42, "z": -1.6, "holds": "weapon:pitchfork" }, { "x": 44, "z": 1.8, "holds": "random" }] },
+        { "at": 82, "banter": "af_b2", "waves": [["ash_imp", "ash_imp", "ash_imp", "ash_imp@l"], ["drake", "zealot", "zealot"]], "crates": [{ "x": 76, "z": 0.4, "holds": "food" }] },
+        { "at": 116, "waves": [["drake", "drake", "ash_imp@l"], ["zealot", "zealot", "ash_imp", "ash_imp", "crossbow"]], "crates": [{ "x": 110, "z": -2, "holds": "gold" }, { "x": 111, "z": 1.9, "holds": "random" }] },
+        { "at": 146, "waves": [["drake", "drake", "drake"], ["ash_imp", "ash_imp", "ash_imp", "ash_imp", "ash_imp@l"]], "crates": [{ "x": 140, "z": 1.4, "holds": "food" }] },
+        { "at": 172, "boss": "brood_mother", "waves": [["ash_imp", "ash_imp"]], "crates": [{ "x": 164, "z": -1.5, "holds": "food" }, { "x": 166, "z": 1.7, "holds": "food" }] }
       ] },
     { "id": "foundry", "act": 3, "path": "free.seal", "name": "The Bell Foundry", "sub": "Casting the Great Bell", "theme": "foundry", "tier": 10, "length": 185, "level": 16,
       "intro": "fd_intro", "bossScene": "fd_boss", "outro": "fd_outro", "ally": "grell_ally",
@@ -140,10 +140,10 @@
     { "id": "belltower", "act": 3, "path": "free.seal", "name": "The Great Bell Tower", "sub": "She comes for you", "theme": "belltower", "tier": 11, "length": 160, "level": 17, "quake": true, "ending": "song",
       "intro": "bt_intro", "bossScene": "bt_boss", "outro": "bt_outro",
       "sections": [
-        { "at": 16, "banter": "bt_b1", "waves": [["wyrmling", "wyrmling", "drake"], ["drake", "drake", "wyrmling@l", "wyrmling"]], "crates": [{ "x": 12, "z": 1.2, "holds": "food" }] },
-        { "at": 50, "waves": [["drake", "wyrmling", "wyrmling", "wyrmling@l"], ["drake", "drake", "drake"]], "crates": [{ "x": 44, "z": -1.6, "holds": "weapon:scale" }, { "x": 46, "z": 1.8, "holds": "food" }] },
-        { "at": 84, "banter": "bt_b2", "waves": [["wyrmling", "wyrmling", "wyrmling", "wyrmling", "wyrmling@l"], ["drake", "drake", "golem"]], "crates": [{ "x": 78, "z": 0.4, "holds": "random" }] },
-        { "at": 114, "waves": [["drake", "drake", "drake", "wyrmling@l"], ["golem", "golem", "wyrmling", "wyrmling"]], "crates": [{ "x": 108, "z": -2, "holds": "food" }, { "x": 110, "z": 2, "holds": "gold" }] },
+        { "at": 16, "banter": "bt_b1", "waves": [["ash_imp", "ash_imp", "drake"], ["drake", "drake", "ash_imp@l", "ash_imp"]], "crates": [{ "x": 12, "z": 1.2, "holds": "food" }] },
+        { "at": 50, "waves": [["drake", "ash_imp", "ash_imp", "ash_imp@l"], ["drake", "drake", "drake"]], "crates": [{ "x": 44, "z": -1.6, "holds": "weapon:scale" }, { "x": 46, "z": 1.8, "holds": "food" }] },
+        { "at": 84, "banter": "bt_b2", "waves": [["ash_imp", "ash_imp", "ash_imp", "ash_imp", "ash_imp@l"], ["drake", "drake", "golem"]], "crates": [{ "x": 78, "z": 0.4, "holds": "random" }] },
+        { "at": 114, "waves": [["drake", "drake", "drake", "ash_imp@l"], ["golem", "golem", "ash_imp", "ash_imp"]], "crates": [{ "x": 108, "z": -2, "holds": "food" }, { "x": 110, "z": 2, "holds": "gold" }] },
         { "at": 142, "boss": "ossmara_wrath", "waves": [], "crates": [{ "x": 134, "z": 1.5, "holds": "food" }, { "x": 136, "z": -1.8, "holds": "food" }] }
       ] },
 

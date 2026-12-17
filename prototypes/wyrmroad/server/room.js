@@ -8,8 +8,9 @@
 // → lobby. Drop out: a lost connection keeps its seat 90 s while a bot plays the hero; back with the same token, the
 // same hero and seat. Leaving, being removed or staying away too long takes the hero out. Join mid-chapter: you watch
 // and your hero walks in at the start of the next fight. Host leaves → the next person is host.
-import { cleanHero, cleanName, unpackInput, mergePresses, clearPresses, MAX_SEATS, AWAY_MS, READY_MS, SCENE_MS, RESULTS_MS, SNAP_EVERY } from '../js/net/protocol.js';
+import { cleanPreset, cleanHero, cleanName, unpackInput, mergePresses, clearPresses, MAX_SEATS, AWAY_MS, READY_MS, SCENE_MS, RESULTS_MS, SNAP_EVERY } from '../js/net/protocol.js';
 import { createPacker, packEvents } from '../js/net/snap.js';
+import { normalizePreset } from '../../../avatar-3d/tabard/js/preset.js';
 import { createBrawl, step as stepBrawl, addHero, releaseHold } from '../js/sim/brawl.js';
 import { routeFor, choiceAt } from '../js/sim/route.js';
 
@@ -45,7 +46,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   function seatView(s) {
     const h = s.hero;
     return { pid: s.pid, name: s.name, ready: s.ready, host: s.host, away: s.away, votes: s.votes.size, skip: s.skip, inGame: !!heroOf(s), waiting: !!s.dropIn,
-      hero: h ? { cls: h.cls, level: heroOf(s)?.level ?? h.level, look: h.look, gear: h.gear } : null };
+      hero: h ? { cls: h.cls, level: heroOf(s)?.level ?? h.level, preset: h.preset, gear: h.gear } : null };
   }
   function roomMsg(seat) {
     return { t: 'room', code, phase, you: seat.pid, host: hostSeat()?.pid || null, public: opts.public, pick,
@@ -121,12 +122,11 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
         if (phase === 'play' && !heroOf(seat)) { seat.dropIn = true; sendStart(seat); }
         return announce();
       }
-      case 'display': {   // F12: helmet / cape shown, face cover open — in the hero's look, which every snapshot carries
+      case 'display': {   // F12: helmet / cape shown, face cover open — in the hero's preset, which every snapshot carries
         if (!seat.hero) return;
-        const DEF = { showHelm: true, showCape: true, faceOpen: false };
-        const put = L => { if (!L || typeof L !== 'object') return; for (const [k, f] of [['showHelm', 'helm'], ['showCape', 'cape'], ['faceOpen', 'face']]) if (typeof msg[f] === 'boolean') { if (msg[f] === DEF[k]) delete L[k]; else L[k] = msg[f]; } };
-        seat.hero.look = seat.hero.look || {}; put(seat.hero.look);
-        const h = heroOf(seat); if (h && h.look !== seat.hero.look) put(h.look = h.look || {});
+        const put = P => { if (!P || typeof P !== 'object') return null; const o = { ...P }; for (const [k, f] of [['showHelm', 'helm'], ['showCape', 'cape'], ['faceOpen', 'face']]) if (typeof msg[f] === 'boolean') o[k] = msg[f]; return cleanPreset(o); };
+        seat.hero.preset = put(seat.hero.preset || normalizePreset({})) || seat.hero.preset;
+        const h = heroOf(seat); if (h) h.preset = put(h.preset || seat.hero.preset) || h.preset;   // a new object: the snapshot sends it
         return announce();
       }
       case 'opt': if (isHost && msg.key === 'public') { opts.public = msg.value; announce(); } return;
@@ -233,7 +233,7 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
   // ---- a chapter ---------------------------------------------------------------------------------------------
   function heroSpec(s, carry) {
     const h = s.hero, was = carry?.find(x => x.pid === s.pid);
-    return { pid: s.pid, name: s.name, cls: h.cls, level: was?.level ?? h.level, xp: was?.xp ?? h.xp, gear: h.gear, look: h.look, ctrl: s.away ? 'bot' : 'player' };
+    return { pid: s.pid, name: s.name, cls: h.cls, level: was?.level ?? h.level, xp: was?.xp ?? h.xp, gear: h.gear, preset: h.preset, ctrl: s.away ? 'bot' : 'player' };
   }
   function sendStart(seat) {
     if (!G) return;

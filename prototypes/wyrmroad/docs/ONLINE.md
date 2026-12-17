@@ -99,7 +99,7 @@ Also: `s.online = true`, `s.chapter`, `s.section`, `s.closed` (the server ended 
 - **Room flow**: lobby → ready (≤ 25 s) → intro scene (≤ 60 s) → play (waits ≤ 30 s for every device's `loaded`) →
   won: closing scene → results; lost: the host picks retry (same heroes, kept levels, `section` = the lost fight) or
   results → lobby. The host's `end` takes everyone back at any time.
-- **Heroes**: each player sends `{ name, cls, level, xp, gear, spells, look, story: { reached } }`; `cleanHero` refuses
+- **Heroes**: each player sends `{ name, cls, level, xp, gear, preset, story: { reached, choices } }` (protocol 3, R2: `preset` = the hero's Tabard look preset, cleaned by `cleanPreset` — Tabard's normalizePreset, no slots, at most 4,000 characters, anything else drawn as a default traveller; the snapshot field `o` carries it when it changes); `cleanHero` refuses
   junk with a reason (unknown class, level outside 1–12, an item whose base, slot, class or rarity is wrong, bonus lines
   that are too many, repeated or out of the roller's range, spells of another class or not yet learned). The host may
   pick chapters 1 … their own `reached + 1`.

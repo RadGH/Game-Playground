@@ -133,7 +133,7 @@ choice, no Settings → Characters, no Chibi 2.6 anywhere (old saves are convert
 | `server/`, `js/net/`, `js/ui/online.js`, `ops/` | online rooms — see `docs/ONLINE.md` |
 
 ## Tests
-- `node --test prototypes/wyrmroad/tests/sim/` (in `npm run test:unit`) — rule tests: every one of the 24 chapters
+- `node --test prototypes/wyrmroad/tests/sim/` (in `npm run test:unit`) — rule tests: every one of the 26 chapters
   finished by one bot and by four, every road's route and choices (`route.test.js`, `acts.test.mjs`), round 2 rules
   (`round2.test.mjs`: co-op scaling, Defend upgrades, knockdown kinds, the 1-HP bug), the knock-down budget and its rules
   (`knockdowns.test.mjs`), same seed = same chapter, W = up the screen, combos, lane-align, blocks/perfect blocks, shields,
@@ -141,7 +141,9 @@ choice, no Settings → Characters, no Chibi 2.6 anywhere (old saves are convert
   (rarer = stronger, legendary > rare, stats add up once), every clip and story id exists. Squads (`squads.test.mjs`, R4):
   ranks + patterns, fodder falls to one string or one Heavy, each kind's moves in its pattern's order, one wind-up per
   hero per beat and the ring holding still, volleys together, nobody stands in anybody, a squad marching in its shape and
-  breaking when its officer falls, same seed = same fight, co-op squads, per-class chapters in 2–6 minutes with 8–12 at once.
+  breaking when its officer falls, same seed = same fight, co-op squads, per-class chapters in 2–6 minutes with 8–12 at once. Choices with a price (`choices.test.mjs`, R7): the table is whole and asked where it says, gains and costs applied
+  once, boons only in their act, the world's choices reshaping their chapters, helpers, spots holding the fight (the toll,
+  the crew, the chase, the Blood Bell per hero), old saves keeping their place, bots winning both new chapters.
 
 - `node --test prototypes/wyrmroad/tests/net/` — online tests (rooms, snapshots, rejoin, drop-in, host tools, live server,
   the host's road, pre-boss scene hold + release over real sockets).

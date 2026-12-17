@@ -67,7 +67,16 @@ export default {
       input: async (page, ctx) => { await click(page, '[data-vote="down"]', ctx); await page.waitForTimeout(300); } },
     { name: 'outro', open: async (page, ctx) => { await click(page, '.wr-results-foot [data-act="next"]', ctx); await screen(page, 'story'); await page.waitForTimeout(2500); },
       input: ['Space', 'Space', 'wait:600'], inputPhone: async page => { await page.locator('.wr-story-box').tap(); await page.locator('.wr-story-box').tap(); await page.waitForTimeout(600); } },
-    { name: 'map-cleared', open: async (page, ctx) => { await click(page, '[data-act="skip"]', ctx); await screen(page, 'map'); await page.waitForTimeout(1200); } },
+    // R7: Millbrook's closing scene asks two choices with a price — Skip goes to the card; the walk looks at it, then answers
+    { name: 'choice-card', open: async (page, ctx) => { await click(page, '[data-act="skip"]', ctx); await page.waitForSelector('.wr-cx .wr-cx-opt', { timeout: 20000 }); await page.waitForTimeout(800); },
+      input: ['ArrowRight', 'ArrowLeft', 'wait:300'] },
+    { name: 'map-cleared', open: async (page, ctx) => {
+      for (let k = 0; k < 8 && (await page.evaluate(() => window.gameEye.state().screen)) !== 'map'; k++) {
+        if (await page.locator('.wr-cx .wr-cx-opt').count()) await page.locator('.wr-cx .wr-cx-opt').first().click();
+        else if (await page.locator('[data-act="skip"]').count()) await click(page, '[data-act="skip"]', ctx);
+        await page.waitForTimeout(700);
+      }
+      await screen(page, 'map'); await page.waitForTimeout(1200); } },
     { name: 'lost', open: async page => { await page.evaluate(id => window.app.go('play', { chapter: 'thornwood', party: [{ pid: 'p1', device: 'solo', heroId: id, color: '#f0b04a' }], leadId: id }), await page.evaluate(hero)); await screen(page, 'play'); await page.waitForTimeout(2500); await page.evaluate(() => window.gameEye.test.lose()); await page.waitForSelector('.wr-lost', { timeout: 20000 }); await page.waitForTimeout(500); },
       close: async (page, ctx) => { await click(page, '.wr-lost [data-act="map"]', ctx); await screen(page, 'map'); } },
     // ---- Acts II/III (batch 2): a pre-boss scene on the street, the boss pair's two bars, the ending card, the act map

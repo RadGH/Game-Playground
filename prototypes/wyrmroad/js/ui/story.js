@@ -166,8 +166,8 @@ export function storyScreen(app, opts = {}) {
     const who = C ? party.filter(h => cond(h.story?.flags || {}, C.if)) : [];
     const next = () => {
       const h = who.shift();
-      if (!h) { asking = null; app.padBusy = true; root.querySelector('.wr-story-box').hidden = false; return advance(i + 1); }
-      root.querySelector('.wr-story-box').hidden = true; app.padBusy = false; stage?.wide();
+      if (!h) { asking = null; app.padBusy = true; root.querySelector('.wr-story-box').hidden = false; root.querySelector('.wr-story-top').style.visibility = ''; return advance(i + 1); }
+      root.querySelector('.wr-story-box').hidden = true; root.querySelector('.wr-story-top').style.visibility = 'hidden'; app.padBusy = false; stage?.wide();   // (the card is the screen: the place line and Skip step aside)
       asking = openChoice(app, { choiceId, hero: h, host: root, scheme: hintScheme({ device: 'solo' }, app.input.last),
         onPick: pick => { applyPick(h, choiceId, pick); next(); } });
     };

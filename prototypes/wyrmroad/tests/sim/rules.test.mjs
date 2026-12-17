@@ -99,7 +99,9 @@ test('Defend blocks with a shield in the off hand and dodge-rolls without one', 
   for (const cls of ['vanguard', 'duelist', 'arcanist']) { const { G, h } = arena(cls); assert.equal(defendKind(G, h), 'dodge', cls); }
   // a Warden without a shield rolls too; a Duelist given a shield blocks
   const w = arena('warden'); delete w.h.gear.offhand; assert.equal(defendKind(w.G, w.h), 'dodge');
-  const d = arena('duelist'); d.h.gear.offhand = starterGear(data.items, 'warden').offhand; assert.equal(defendKind(d.G, d.h), 'block');
+  const d = arena('duelist'); d.h.gear.offhand = { uid: 'b', base: 'tidewrack_duelist_buckler', rarity: 'common', bonus: [] }; assert.equal(defendKind(d.G, d.h), 'block');
+  // (R3) another class's shield does nothing for you: still a dodge
+  const d2 = arena('duelist'); d2.h.gear.offhand = starterGear(data.items, 'warden').offhand; assert.equal(defendKind(d2.G, d2.h), 'dodge');
   // holding Defend: the shield hero stands blocking; the dodge hero rolls once (one press = one roll)
   const b = arena('warden'); run(b.G, 0.3, { p: { defend: true } }); assert.equal(b.h.state, 'block');
   const r = arena('duelist'); const x0 = r.h.x; const ev = run(r.G, 1.2, { p: { defend: true } });
@@ -265,7 +267,7 @@ test('crates break and food heals; a ground weapon can be picked up and used, an
 
 test('gear: every class has a full set in every chapter, rarer is stronger, legendaries beat rares, and numbers add up once', () => {
   const classes = Object.keys(data.classes.classes);
-  for (let ch = 0; ch < 6; ch++) for (const cls of classes) for (const slot of ['weapon', 'head', 'chest', 'legs', 'feet']) {
+  for (let ch = 0; ch < 6; ch++) for (const cls of classes) for (const slot of ['weapon', 'armour', 'offhand', 'trinket']) {
     assert.ok(data.items.items.some(b => b.chapter === ch && b.slot === slot && b.cls.includes(cls) && !b.legendary), `chapter ${ch} ${cls} ${slot}`);
   }
   const rand = () => 0.5;
@@ -282,9 +284,9 @@ test('gear: every class has a full set in every chapter, rarer is stronger, lege
   const s = heroStats(data.classes, data.items, { cls: 'warden', level: 3, gear });
   const sumGear = Object.values(gear).reduce((a, it) => a + (itemStats(data.items, it).def || 0), 0);
   assert.equal(s.def, s.base.def + sumGear);
-  // a two-hander keeps the off hand empty on the body
+  // (R3) a two-hander and an off hand together: the Vanguard's bracers are worn on the forearms, its hands stay on the blade
   const look = wornOf(data, { cls: 'vanguard', gear: starterGear(data.items, 'vanguard') });
-  assert.equal(look.offhand.id, 'none');
+  assert.equal(look.offhand, undefined); assert.ok(look.bracers?.id, 'bracers worn');
   // no long decimals anywhere an item card prints
   for (let i = 0; i < 200; i++) { const it = rollItem(data.items, { chapter: i % 6, cls: classes[i % 4], rand: Math.random, minRarity: 'rare' }); for (const v of Object.values(itemStats(data.items, it))) assert.ok(!hasLongDecimal(String(v)), String(v)); }
   assert.equal(levelFor(data.classes, 0), 1); assert.equal(levelFor(data.classes, 999999), data.classes.levels.length);

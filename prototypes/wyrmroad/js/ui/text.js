@@ -1,15 +1,20 @@
 // Every sentence the screens print about stats, items and spells — generated from the real numbers (lessons rules 3,
 // 4: one printer per sentence) and every number through shared/format.js (rule 1). No ids reach the screen (rule 2).
 import { fmt, hp as whole, pct } from '../../../../shared/format.js';
-import { itemStats, bonusOf, baseOf, rarityOf, heroStats } from '../sim/items.js';
+import { itemStats, bonusOf, baseOf, rarityOf, heroStats, BLOCK_KINDS } from '../sim/items.js';
+import { modShort, modText } from '../sim/spells.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export const STAT_NAMES = { power: 'Power', spell: 'Spell power', def: 'Defence', hp: 'Health', mp: 'Mana', crit: 'Crit chance',
-  block: 'Block', regen: 'Health regen between fights', mpRegen: 'Mana regen' };
-// mana lines on old items are hidden (round 3: no mana; the gear round rebuilds the items)
+export const STAT_NAMES = { power: 'Power', spell: 'Spell power', def: 'Defence', hp: 'Health', crit: 'Crit chance',
+  block: 'Block', regen: 'Health regen between fights' };
 export const STAT_ORDER = ['power', 'spell', 'def', 'hp', 'crit', 'block', 'regen'];
-export const SLOT_NAMES = { weapon: 'Weapon', offhand: 'Off hand', head: 'Head', chest: 'Chest', legs: 'Legs', feet: 'Feet', trinket: 'Trinket' };
+// the four slots (R3) and what each one drives
+export const SLOT_NAMES = { armour: 'Armour', weapon: 'Weapon', offhand: 'Off hand', trinket: 'Trinket' };
+export const SLOT_JOB = { armour: 'Health, defence and your look', weapon: 'Light and Heavy', offhand: 'Defend: block or dodge', trinket: 'Your spell' };
+/** What an off-hand kind is called on a card ("Defend: Block · shield"). */
+export const OFF_KIND_NAMES = { shield: 'shield', buckler: 'buckler', strap: 'strapped arm-shield', ward: 'ward focus, worn at the hip',
+  blade: 'second blade', bracers: 'bracers', focus: 'focus, worn at the hip', censer: 'censer, worn at the hip' };
 export const CLASS_NAMES = { vanguard: 'Vanguard', duelist: 'Duelist', arcanist: 'Arcanist', warden: 'Warden' };
 export const HAND_TEXT = { one: 'One-handed', two: 'Two-handed', main: 'Main hand only', off: 'Off hand only' };
 
@@ -30,7 +35,8 @@ export function effectText(f) {
   switch (f.id) {
     case 'shockwave': return `Knock-down hits send out a shockwave: ${pct(f.dmg)} of your power to every enemy within ${fmt(f.r)} m`;
     case 'echo': return `${pct(f.chance)} chance that a hit strikes a second time`;
-    case 'splitbolt': return `Fire Bolt splits into ${fmt(f.n)} bolts`;
+    case 'splitbolt': return `Fireball splits into ${fmt(f.n)} fireballs`;
+    case 'healbonus': return `Your healing is ${pct(f.amount)} stronger`;
     case 'blockheal': return `Every hit you block heals you ${pct(f.amount)} of your health`;
     case 'leech': return `Heals you ${pct(f.amount)} of the damage you deal`;
     case 'extralife': return 'One extra life in every chapter';
@@ -42,12 +48,25 @@ export const itemName = (ITEMS, it) => baseOf(ITEMS, it)?.name || 'Unknown item'
 export const rarityName = (ITEMS, it) => rarityOf(ITEMS, it).name;
 export const rarityColor = (ITEMS, it) => rarityOf(ITEMS, it).color;
 
-/** The first line under an item's name: how it is held, or which slot it fills (game-standards §5b). */
-export function holdLine(ITEMS, it) {
+/** The first line under an item's name: its job (R3, lessons rules 3 + 5) — what it does to your four buttons — and how
+ *  it is held (game-standards §5b): "Defend: Block · shield", "Spell becomes: Iron Gale", "Spell: +35% size, −15%
+ *  damage", "Light and Heavy · Two-handed", "Armour · a whole set". spells = classes.json spells (for a spell's name). */
+export function holdLine(ITEMS, it, spells = null) {
   const b = baseOf(ITEMS, it); if (!b) return '';
-  if (b.slot === 'offhand') return `${HAND_TEXT.off}${b.offKind === 'blade' ? ' · second blade' : b.offKind === 'shield' ? ' · shield' : ''}`;
-  if (b.hand) return HAND_TEXT[b.hand] || '';
-  return SLOT_NAMES[b.slot];
+  if (b.slot === 'offhand') return `Defend: ${BLOCK_KINDS.has(b.offKind) ? 'Block' : 'Dodge'} · ${OFF_KIND_NAMES[b.offKind] || 'off hand'}`;
+  if (b.slot === 'weapon') return `Light and Heavy · ${HAND_TEXT[b.hand] || 'One-handed'}`;
+  if (b.slot === 'armour') return 'Armour · a whole set, helm to boots';
+  if (b.slot === 'trinket') return b.spell ? `Spell becomes: ${b.spellName || spells?.[b.spell]?.name || 'another spell'}` : b.mod ? modShort(b.mod) : 'Trinket · numbers only';
+  return SLOT_NAMES[b.slot] || '';
+}
+/** What a worn piece gives the hero, for the bag's slot (R3): "Defend: Dodge", "Spell: Ground Slam (+35% size)". */
+export function slotGives(data, hero, slot) {
+  const st = heroStats(data.classes, data.items, { cls: hero.cls, level: hero.level, gear: hero.gear });
+  const it = hero.gear?.[slot], b = it && baseOf(data.items, it);
+  if (slot === 'offhand') return `Defend: ${b && BLOCK_KINDS.has(b.offKind) && b.cls.includes(hero.cls) ? 'Block' : 'Dodge'}`;
+  if (slot === 'trinket') return `Spell: ${data.classes.spells[st.spellId]?.name || 'none'}${st.spellMod ? ` · ${modShort(st.spellMod).replace(/^Spell: /, '')}` : ''}`;
+  if (slot === 'weapon') return b ? `Light and Heavy · ${HAND_TEXT[b.hand] || 'One-handed'}` : 'Bare hands';
+  return `${whole(st.hp)} health · ${pct(st.cut)} less damage`;
 }
 export function classLine(ITEMS, it) {
   const b = baseOf(ITEMS, it); if (!b) return '';
@@ -58,7 +77,7 @@ export function classLine(ITEMS, it) {
  * An item card (html). opts.cls = the hero looking (other classes' gear greys out), opts.vs = the equipped item to
  * compare with (green/red differences on every line), opts.expand = show the bonus split "(20 +4)".
  */
-export function itemCardHtml(ITEMS, it, { cls = null, vs = null, expand = false, price = null, priceLabel = 'Price', note = '' } = {}) {
+export function itemCardHtml(ITEMS, it, { cls = null, vs = null, expand = false, price = null, priceLabel = 'Price', note = '', spells = null } = {}) {
   if (!it) return '<div class="wr-card wr-card-empty">Nothing here</div>';
   const b = baseOf(ITEMS, it), R = rarityOf(ITEMS, it);
   const usable = !cls || b.cls.includes(cls);
@@ -71,12 +90,15 @@ export function itemCardHtml(ITEMS, it, { cls = null, vs = null, expand = false,
     return `<li class="${v ? '' : 'wr-gone'}">${v ? statLine(k, v) : `${STAT_NAMES[k]}`}${split}${diff}</li>`;
   }).join('');
   const eff = b.effect ? `<p class="wr-effect">${esc(effectText(b.effect))}</p>` : '';
+  // a spell charm (R3): what it does to your spell, in full
+  const spellLine = b.spell ? `<p class="wr-effect wr-effect-spell">${esc(`Your spell becomes ${b.spellName || 'another spell'}: ${b.about || ''}`)}</p>`
+    : b.mod ? `<p class="wr-effect wr-effect-spell">${esc(modText(b.mod))}</p>` : '';
   const effLost = vs && baseOf(ITEMS, vs)?.effect && !b.effect ? `<p class="wr-effect wr-down">Loses: ${esc(effectText(baseOf(ITEMS, vs).effect))}</p>` : '';
   return `<div class="wr-card${usable ? '' : ' wr-card-off'}" style="--rar:${R.color}">
     <div class="wr-card-head"><b class="wr-card-name">${esc(b.name)}</b><span class="wr-card-rar">${esc(R.name)}</span></div>
-    <p class="wr-card-hold">${esc(holdLine(ITEMS, it))}</p>
-    <ul class="wr-card-stats">${lines || '<li>No stats</li>'}</ul>${eff}${effLost}
-    <p class="wr-card-foot"><span class="${usable ? '' : 'wr-down'}">${esc(classLine(ITEMS, it))}</span><span>${esc(b.set)} set${b.chapter != null ? `, chapter ${fmt(b.chapter + 1)}` : ''}</span></p>
+    <p class="wr-card-hold">${esc(holdLine(ITEMS, it, spells))}</p>
+    <ul class="wr-card-stats">${lines || (b.spell || b.mod ? '' : '<li>No stats</li>')}</ul>${spellLine}${eff}${effLost}
+    <p class="wr-card-foot"><span class="${usable ? '' : 'wr-down'}">${esc(classLine(ITEMS, it))}</span><span>${b.anyTier ? `Spell charm, found from chapter ${fmt(b.chapter + 1)} on` : `${esc(b.set)}${b.set === 'Trinket' || b.set === 'Legendary' ? '' : ' set'}${b.chapter != null ? `, chapter ${fmt(b.chapter + 1)}` : ''}`}</span></p>
     ${price != null ? `<p class="wr-card-price">${esc(priceLabel)} <b>${whole(price)} gold</b></p>` : ''}${note ? `<p class="wr-card-note">${esc(note)}</p>` : ''}
   </div>`;
 }

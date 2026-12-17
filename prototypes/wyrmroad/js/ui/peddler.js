@@ -3,24 +3,16 @@
 // The stock is this chapter's gear for your class, rolled once per chapter you clear (the same visit shows the same
 // wares). Prices: priceOf() — the one place a price comes from (the sell-back price is a share of it).
 import { progressOf } from '../sim/route.js';
-import { rollItem, rollRarity, baseOf, canUse, SLOTS } from '../sim/items.js';
+import { rollItem, rollRarity, baseOf, canUse, SLOTS, priceOf, sellPrice, PRICE } from '../sim/items.js';
 import { rng } from '../sim/rng.js';
 import { icon } from './icons.js';
-import { esc, itemCardHtml, itemName, rarityColor, SLOT_NAMES } from './text.js';
+import { esc, itemCardHtml, itemName, rarityColor, slotGives, SLOT_NAMES } from './text.js';
 import { openSheet } from './kit.js';
 import { BAG_SIZE } from '../save.js';
 import { hp as n } from '../../../../shared/format.js';
 
-const RARITY_PRICE = { common: 1, fine: 1.9, rare: 3.6, storied: 6.5, legendary: 12 };
-export const PRICE = { base: 36, perChapter: 0.55, sellShare: 0.25, stock: 7 };
-/** What the peddler asks for an item. */
-export function priceOf(ITEMS, it) {
-  const b = baseOf(ITEMS, it); if (!b) return 0;
-  const slotMul = b.slot === 'weapon' ? 1.3 : b.slot === 'trinket' ? 1.2 : 1;
-  return Math.max(5, Math.round(PRICE.base * (1 + (b.chapter || 0) * PRICE.perChapter) * (RARITY_PRICE[it.rarity] || 1) * slotMul / 5) * 5);
-}
-/** What the peddler pays for it (salvage). */
-export const sellPrice = (ITEMS, it) => Math.max(2, Math.round(priceOf(ITEMS, it) * PRICE.sellShare));
+// (prices live in js/sim/items.js — pure, so the save's gear step can price old pieces too)
+export { priceOf, sellPrice, PRICE } from '../sim/items.js';
 
 /** The peddler's wares for this hero now (rolled again after every chapter cleared). */
 export function stockFor(data, h) {
@@ -53,6 +45,13 @@ export function openPeddler(app, h, { onChange = null } = {}) {
     const b = baseOf(data.items, it), ok = canUse(data.items, h.cls, it);
     return `<button type="button" class="wr-cell${sel?.uid === it.uid ? ' on' : ''}${ok ? '' : ' wr-cell-off'}" data-from="${from}" data-uid="${esc(it.uid)}" style="--rar:${rarityColor(data.items, it)};--tint:${b?.look ? Object.values(b.look)[0]?.color || '#999' : '#999'}" ${b ? `data-icon-base="${esc(b.id)}"` : ''} aria-label="${esc(itemName(data.items, it))}">${icon(b?.slot || 'bag')}${from === 'shop' ? `<small>${n(priceOf(data.items, it))}</small>` : ''}</button>`;
   };
+  /** What wearing it would change on your buttons (an off hand: Block or Dodge; a trinket: the spell). */
+  const gives = (it, b) => {
+    if (!b || !canUse(data.items, h.cls, it) || (b.slot !== 'offhand' && b.slot !== 'trinket')) return '';
+    const was = slotGives(data, h, b.slot), now = slotGives(data, { ...h, gear: { ...h.gear, [b.slot]: it } }, b.slot);
+    return was === now ? `<p class="wr-gives wr-gives-same">${icon(b.slot === 'offhand' ? 'block' : 'spell')}<span>${esc(now)} — the same as now</span></p>`
+      : `<p class="wr-gives">${icon(b.slot === 'offhand' ? 'block' : 'spell')}<span>${esc(was)} <b>→</b> <strong>${esc(now.replace(/^[^:]+: /, ''))}</strong></span></p>`;
+  };
   function draw() {
     const stock = h.shop.stock, it = sel && (sel.from === 'shop' ? stock : h.bag).find(x => x.uid === sel.uid);
     const b = it && baseOf(data.items, it), worn = b ? h.gear[b.slot] : null;
@@ -63,7 +62,7 @@ export function openPeddler(app, h, { onChange = null } = {}) {
         <section class="wr-shop-side"><h3>${icon('shop')}Wares <small>new stock after each chapter</small></h3>${stock.length ? `<div class="wr-grid">${stock.map(x => cell(x, 'shop')).join('')}</div>` : '<p class="wr-dim">Sold out until you clear a chapter.</p>'}</section>
         <section class="wr-shop-side"><h3>${icon('bag')}Your bag <small>${n(h.bag.length)} of ${n(BAG_SIZE)}</small></h3>${h.bag.length ? `<div class="wr-grid">${h.bag.map(x => cell(x, 'bag')).join('')}</div>` : '<p class="wr-dim">Empty. Things you find on the road go here.</p>'}</section>
       </div>
-      <div class="wr-shop-detail">${it ? `
+      <div class="wr-shop-detail">${it ? `${gives(it, b)}
         <div class="wr-compare">
           <div><h4>${sel.from === 'shop' ? 'For sale' : 'In your bag'}</h4>${itemCardHtml(data.items, it, { cls: h.cls, vs: worn && worn.uid !== it.uid ? worn : null, price, priceLabel: sel.from === 'shop' ? 'Price' : 'Sells for' })}</div>
           <div><h4>You wear (${esc(SLOT_NAMES[b.slot])})</h4>${itemCardHtml(data.items, worn, { cls: h.cls })}</div>

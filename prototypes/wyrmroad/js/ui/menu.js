@@ -55,6 +55,7 @@ export function openMenu(app, { onClose = null } = {}) {
   return sh;
 }
 
+export { displayOfHero };
 /** The hero the menu's Bag opens: the first local player's (in a chapter) or the map's hero. */
 function currentHero(app) {
   const s = app.session;
@@ -75,15 +76,13 @@ export function openSettings(app) {
     ${layoutRow(S)}
     ${sw('shake', 'Screen shake', 'Big hits and the waking road shake the view')}
     ${sw('damageNumbers', 'Damage numbers', 'Numbers float up from every hit')}
-    <div data-hero-look>${heroLookRows(app)}</div>
+    <p class="wr-set-note">${icon('bag')}<span>Helmet, cape and face cover: each hero's own, in their Bag.</span></p>
     <button type="button" class="wr-btn" data-act="controls">${icon('keyboard')}<span>Controls</span></button>
     ${backupRow(app)}` });
   const range = sh.body.querySelector('input[type=range]'), out = sh.body.querySelector('output');
   range.addEventListener('input', () => { app.setSetting('volume', +range.value); out.textContent = `${fmt(Math.round(+range.value * 100))}%`; });
   range.addEventListener('change', () => app.audio.play('ui.click'));
   sh.body.addEventListener('click', e => {
-    const hl = e.target.closest('[data-hero-flag]');
-    if (hl) { heroLookFlip(app, hl.dataset.heroFlag); sh.body.querySelector('[data-hero-look]').innerHTML = heroLookRows(app); app.audio.play('ui.click'); return; }
     const f = e.target.closest('[data-flag]');
     if (f) { const k = f.dataset.flag; app.setSetting(k, !S[k]); f.classList.toggle('on', S[k]); f.setAttribute('aria-pressed', S[k]); f.querySelector('span').textContent = S[k] ? 'On' : 'Off'; app.audio.play('ui.click'); return; }
     const L = e.target.closest('[data-layout]');
@@ -99,21 +98,14 @@ export function openSettings(app) {
 }
 
 /**
- * Your hero's look (owner F12 2026-12-03): show the helmet, show the cape and — while the helmet shows — open the face
+ * A hero's look (owner F12 2026-12-03): show the helmet, show the cape and — while the helmet shows — open the face
  * cover (a visor tips up, a mask is pulled down; a closed great helm stays shut). Kept in the hero's Tabard preset (so
- * the account copy carries it); in a chapter the hero changes at once, online everyone sees it.
+ * the account copy carries it); in a chapter the hero changes at once, online everyone sees it. R3: the switches live
+ * in each hero's Bag (js/ui/inventory.js), next to the armour they show.
  */
-const HERO_FLAGS = { helm: 'showHelm', cape: 'showCape', face: 'faceOpen' };
-function heroLookRows(app) {
-  const h = currentHero(app); if (!h) return '';
-  const d = displayOfHero(h);
-  const row = (k, label, sub, on) => `<div class="wr-set-row"><div><b>${esc(label)}</b><small>${esc(sub)}</small></div><button type="button" class="wr-btn wr-toggle-btn${on ? ' on' : ''}" data-hero-flag="${k}" aria-pressed="${on}"><span>${on ? 'On' : 'Off'}</span><i class="wr-switch"></i></button></div>`;
-  return row('helm', `${h.name}: show helmet`, 'Off: the helmet still counts, only the hair shows', d.showHelm)
-    + row('cape', `${h.name}: show cape`, 'Off: the cape still counts, it is just not drawn', d.showCape)
-    + (d.showHelm ? row('face', `${h.name}: face cover open`, 'A visor tips up and a mask comes down to the neck. Closed great helms stay shut', d.faceOpen) : '');
-}
-function heroLookFlip(app, k) {
-  const h = currentHero(app), key = HERO_FLAGS[k]; if (!h || !key) return;
+export const HERO_FLAGS = { helm: 'showHelm', cape: 'showCape', face: 'faceOpen' };
+export function heroLookFlip(app, k, h = currentHero(app)) {
+  const key = HERO_FLAGS[k]; if (!h || !key) return;
   const on = !displayOfHero(h)[key];
   setDisplay(h, key, on);
   app.saveNow?.();

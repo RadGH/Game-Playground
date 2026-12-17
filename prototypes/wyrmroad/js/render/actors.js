@@ -105,7 +105,16 @@ function applyHints(body, r) {
  * Every body comes from js/render/hd.js (Tabard people, fal monsters, kit-built giants); a hero entity carries cls, gear,
  * preset (and a road weapon's pickup); a story person `side: 'npc'` + its speaker id; a foe its kind.
  */
+/** Is this hero's off hand a ward focus? (cached per gear object) */
+const wardCache = new WeakMap();
+let wardData = null;
+function wardOf(e) {
+  const g = e.gear; if (!g || !wardData) return false;
+  if (!wardCache.has(g)) { const b = g.offhand && wardData.items.items.find(x => x.id === g.offhand.base); wardCache.set(g, b?.offKind === 'ward'); }
+  return wardCache.get(g);
+}
 export function createActors({ scene, data, quality = 'high', camera = null }) {
+  wardData = data;
   const low = quality === 'low';
   const root = new THREE.Group(); root.name = 'actors'; scene.add(root);
   const actors = new Map();           // entity id → actor
@@ -240,6 +249,7 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     a.tell.material.map.dispose(); a.tell.material.dispose();
     if (a.hitRing) { root.remove(a.hitRing); a.hitRing.material.dispose(); }
     for (const m of [a.ring, a.revive, a.clock, a.revive?.userData.back]) if (m) m.material.dispose();
+    if (a.ward) { a.ward.geometry.dispose(); a.ward.material.dispose(); }
   }
 
   // ---------------------------------------------------------------------------------------------- per-frame
@@ -329,6 +339,18 @@ export function createActors({ scene, data, quality = 'high', camera = null }) {
     const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'giant' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
     a.blob.position.y = 0.025 - y; a.blob.scale.set(bw * hs, 1, bw * 0.6 * hs);
     if (a.ring) { a.ring.position.y = 0.03 - y; a.ring.visible = st !== 'gone' && st !== 'dead' && !G.cinematic; }
+    // R3: blocking with a ward focus (the Arcanist's Mana Ward) shows a shell of light in front — there is no shield to raise
+    if (a.hero) {
+      const ward = st === 'block' && wardOf(e);
+      if (ward && !a.ward) {
+        a.ward = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 14, -Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ color: '#6ab4ff', transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        a.ward.scale.set(0.55, 1.45, 1.1); a.group.add(a.ward);
+      }
+      if (a.ward) {
+        a.ward.visible = !!ward;
+        if (ward) { a.ward.position.set((e.dir || 1) * 0.32, 1.0, 0.05); a.ward.rotation.y = (e.dir || 1) > 0 ? Math.PI : 0; a.ward.material.opacity = 0.36 + 0.1 * Math.sin((a.wardT = (a.wardT || 0) + dt) * 7); }
+      }
+    }
 
     // revive ring + down clock for a hero who is out
     if (a.revive) {

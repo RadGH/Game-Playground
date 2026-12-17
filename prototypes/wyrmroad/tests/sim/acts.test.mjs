@@ -209,8 +209,8 @@ test('loot follows the chapter tier, new sets keep rarer = stronger, the level c
   const f = spawnFoe(G, 'drake', 12, 0); f.state = 'idle';
   G.phase = 'fight'; G.ch = { ...G.ch, sections: [{ at: G.camX, waves: [], crates: [] }, { at: 999, waves: [], crates: [] }] };
   const loot = []; for (let k = 0; k < 40; k++) { const g = spawnFoe(G, 'drake', G.camX + 2, 0); g.state = 'idle'; deal(G, G.heroes[0], g, { dmg: 99999 }, { pw: 99 }); loot.push(...run(G, 1.5).filter(e => e.type === 'loot')); }
-  assert.ok(loot.length > 0 && loot.every(e => data.items.items.find(b => b.id === e.item.base).chapter === G.tier), 'drops are this tier\'s pieces');
-  for (let tier = 6; tier < 12; tier++) for (const cls of ['vanguard', 'duelist', 'arcanist', 'warden']) for (const slot of ['weapon', 'head', 'chest', 'legs', 'feet']) {
+  assert.ok(loot.length > 0 && loot.every(e => { const b = data.items.items.find(x => x.id === e.item.base); return b.chapter === G.tier || (b.anyTier && b.chapter <= G.tier); }), 'drops are this tier\'s pieces');
+  for (let tier = 6; tier < 12; tier++) for (const cls of ['vanguard', 'duelist', 'arcanist', 'warden']) for (const slot of ['weapon', 'armour', 'offhand']) {
     const b = data.items.items.find(x => x.chapter === tier && x.slot === slot && x.cls.includes(cls) && !x.legendary);
     assert.ok(b, `tier ${tier} ${cls} ${slot}`);
     if (slot === 'weapon') { const p = data.items.rarity.map(r => itemStats(data.items, { base: b.id, rarity: r.id, bonus: [] }).power); for (let i = 1; i < p.length; i++) assert.ok(p[i] > p[i - 1], b.id); }

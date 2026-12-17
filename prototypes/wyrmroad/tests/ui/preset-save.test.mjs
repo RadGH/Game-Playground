@@ -42,7 +42,7 @@ test('the traveller → the creator → the save → load: same body, face, hair
   const t = P.readTraveller();
   const preset = P.normalizePreset({ ...t, slots: {} });                      // creator "My saved look"
   const save = S.freshSave();
-  assert.equal(save.v, 2);
+  assert.equal(save.v, S.SAVE_VERSION);
   const h = S.newHero(data, { name: 'Wren', cls: 'warden', preset });
   assert.ok(!('look' in h), 'a new hero has no old-style look');
   save.heroes.push(h);
@@ -92,7 +92,7 @@ test('save version 1 → 2: an old Chibi look becomes the preset once and is dro
       brows: { id: 'thin' }, extras: { id: 'freckles', list: ['freckles', 'scar'] }, facialHair: { id: 'full' }, top: { id: 'hauberk' },
       banner: encodeBanner(BANNER), bannerOn: 'offhand back', showHelm: false } }] };
   const s = S.upgradeSave(data, old);
-  assert.equal(s.v, 2);
+  assert.equal(s.v, S.SAVE_VERSION);
   const h = s.heroes[0];
   assert.ok(!('look' in h), 'the old look is dropped');
   assert.equal(h.preset.format, 'tabard-look'); assert.equal(h.preset.body, 'male'); assert.equal(h.preset.face.beard, 'full');

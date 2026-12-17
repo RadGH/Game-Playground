@@ -1,5 +1,5 @@
 // Helmet / cape / face cover switches in a real browser (owner F12 2026-12-03), high-detail models, desktop + phone:
-// a new Vanguard, chapter one; ☰ → Settings → "<hero>: show helmet" off and "show cape" off: the hero in the fight is
+// a new Vanguard, chapter one; ☰ → Bag → "Show: Helmet" off and "Cape" off (R3: the switches moved from Settings to the Bag): the hero in the fight is
 // redrawn without them (its Tabard body's display), the save keeps them; helmet back on, "face cover open" on. The hero
 // wears the Highmoor sallet and a cape on this page (Wyrmroad's own gear may have neither) so the change shows.
 // Screenshots tests/shots/display/. Zero errors.
@@ -33,7 +33,7 @@ for (const phone of [false, true]) {
     t.root.traverse(o => { if (/@Head$/.test(o.name)) head++; if (/^cape_/.test(o.name)) cape++; if (o.name === 'face_cover') cover = Math.round(o.rotation.x * 180 / Math.PI); });
     return { display: t.display, head, cape, cover, worn: t.worn.head, look: G.heroes[0].look };
   });
-  const flip = async k => { await tap(`[data-hero-flag="${k}"]`); await page.waitForTimeout(250); };
+  const flip = async k => { await tap(`[data-look="${k}"]`); await page.waitForTimeout(250); };
   try {
     await page.goto(`${base}/prototypes/wyrmroad/`);
     await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 90000 });
@@ -51,8 +51,8 @@ for (const phone of [false, true]) {
     const before = await body();
     await page.screenshot({ path: join(OUT, `${tag}-1-before.png`) });
     await page.evaluate(() => window.app.openMenu());
-    await tap('[data-act="settings"]');
-    await page.waitForSelector('[data-hero-flag="helm"]');
+    await tap('.wr-menu [data-act="bag"]');
+    await page.waitForSelector('[data-look="helm"]');
     await page.screenshot({ path: join(OUT, `${tag}-2-settings.png`) });
     await flip('helm'); await flip('cape');
     const saved = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('wyrmroad.save.v1')); const h = s.heroes.at(-1); return { look: h.look, preset: { showHelm: h.preset.showHelm, showCape: h.preset.showCape } }; });
@@ -62,9 +62,9 @@ for (const phone of [false, true]) {
     await page.waitForTimeout(600);
     await page.screenshot({ path: join(OUT, `${tag}-3-hidden.png`) });
     // back on, face cover open
-    await page.evaluate(() => window.app.openMenu()); await tap('[data-act="settings"]'); await page.waitForSelector('[data-hero-flag="helm"]');
+    await page.evaluate(() => window.app.openMenu()); await tap('.wr-menu [data-act="bag"]'); await page.waitForSelector('[data-look="helm"]');
     await flip('helm'); await flip('cape');
-    await page.waitForSelector('[data-hero-flag="face"]');
+    await page.waitForSelector('[data-look="face"]');
     await flip('face');
     await page.waitForFunction(() => { const G = window.app.session.G, t = window.app.view.actors.get(G.heroes[0].id)?.body?.tabard; return t && t.display.showHelm && t.display.faceOpen; }, null, { timeout: 30000 });
     await dress(); await page.waitForTimeout(800);   // the rebuilt body wears the class gear again: the sallet back on, visor up
@@ -72,8 +72,8 @@ for (const phone of [false, true]) {
     await page.evaluate(() => window.app.closeAllSheets?.());
     await page.waitForTimeout(500);
     await page.screenshot({ path: join(OUT, `${tag}-4-visor-up.png`) });
-    const ok = before.head === 1 && hidden.head === 0 && hidden.cape === 0 && saved.look.showHelm === false && saved.preset.showCape === false && open.cover < -30;
-    lines.push(`${tag}: before head ${before.head} cape ${before.cape}; hidden head ${hidden.head} cape ${hidden.cape} (saved look ${JSON.stringify({ showHelm: saved.look.showHelm, showCape: saved.look.showCape })}); visor ${open.cover}° → ${ok ? 'OK' : 'WRONG'}`);
+    const ok = before.head === 1 && hidden.head === 0 && hidden.cape === 0 && saved.preset.showHelm === false && saved.preset.showCape === false && open.cover < -30;
+    lines.push(`${tag}: before head ${before.head} cape ${before.cape}; hidden head ${hidden.head} cape ${hidden.cape} (saved ${JSON.stringify(saved.preset)}); visor ${open.cover}° → ${ok ? 'OK' : 'WRONG'}`);
     if (!ok) errors.push('switches did not show as expected');
   } catch (e) { errors.push('FAILED ' + e.message); await page.screenshot({ path: join(OUT, `${tag}-fail.png`) }).catch(() => {}); }
   lines.push(`${tag}: ${errors.length} console errors / failures`); for (const e of errors.slice(0, 8)) lines.push('   ' + e.slice(0, 300));

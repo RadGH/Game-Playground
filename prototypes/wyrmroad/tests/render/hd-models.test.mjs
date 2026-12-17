@@ -5,7 +5,7 @@
 //   node --test prototypes/wyrmroad/tests/render/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { register } from 'node:module';
 register('../../../../avatar-3d/tests/three-loader.mjs', import.meta.url);
 // the runtimes fetch their data next to themselves: serve file: URLs from disk
@@ -91,10 +91,18 @@ test('heroes: gear reaches the Tabard body (later gear changes what is worn), on
   }
   assert.equal(tabardFromLook(H, { body: { form: 'fem' } }).body, MAP.heroes.body.fem);
   assert.equal(tabardFromLook(H, { body: { form: 'masc' } }).body, MAP.heroes.body.masc);
-  // the warden's shield is worn; a two-hander leaves the off hand empty
+  // the warden's shield is worn
   const w = heroTabard(H, data, { cls: 'warden', gear: chapterGear(data.items, 'warden', 0) });
-  // a two-hander keeps the off hand empty on the body
-  assert.equal(wornOf(data, { cls: 'vanguard', gear: chapterGear(data.items, 'vanguard', 0) }).offhand?.id, 'none');
+  // (R3) a two-hander and an off hand: the Vanguard's bracers on its forearms, the Arcanist's focus at the hip, a
+  // strapped arm-shield on the forearm — every off hand of every class reaches the body
+  assert.ok(heroTabard(H, data, { cls: 'vanguard', gear: chapterGear(data.items, 'vanguard', 0) }).items.some(id => items[id].slot === 'bracers'), 'vanguard bracers worn');
+  assert.ok(heroTabard(H, data, { cls: 'arcanist', gear: chapterGear(data.items, 'arcanist', 0) }).hip, 'arcanist focus at the hip');
+  for (const b of data.items.items.filter(x => x.slot === 'offhand')) {
+    const x = heroTabard(H, data, { cls: b.cls[0], gear: { offhand: { uid: 'o', base: b.id, rarity: 'common', bonus: [] } } });
+    const shown = x.hip || x.dual || x.items.some(id => ['offhand', 'bracers'].includes(items[id].slot));
+    assert.ok(shown, `${b.id}: the off hand is not drawn`);
+    if (x.hip) assert.ok(existsSync(new URL(`../../../../avatar-3d/tabard/models/props/${x.hip}.glb`, import.meta.url)), `${b.id}: no prop ${x.hip}.glb`);
+  }
   assert.deepEqual(tabardWear(H, { offhand: { id: 'none' } }).items, []);
   assert.ok(w.items.some(id => items[id].slot === 'offhand'), 'the warden carries no shield');
 });

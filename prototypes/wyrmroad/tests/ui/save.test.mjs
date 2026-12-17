@@ -28,8 +28,8 @@ function sample() {
   // Acts II/III: both choices, an ending found on another road earlier (rule 36: every new field round-trips)
   a.story = { reached: 9, done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'brokenreach', 'underway', 'bellwater', 'ashfall'],
     ending: 'free', choices: { act1: 'free', act2: 'bond' }, finale: 'song', endings: ['song'] };
-  b.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null, choices: {}, finale: null, endings: [] }; a.playTime = 1234.5; a.best = { millbrook: 301 }; a.spells = ['ground_slam', 'iron_gale'];
-  a.shop = { turn: 3, stock: [{ uid: 's1', base: 'homespun_vanguard_head', rarity: 'fine', bonus: [{ stat: 'def', v: 1 }] }] };
+  b.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null, choices: {}, finale: null, endings: [] }; a.playTime = 1234.5; a.best = { millbrook: 301 };
+  a.shop = { turn: 3, stock: [{ uid: 's1', base: 'homespun_vanguard_armour', rarity: 'fine', bonus: [{ stat: 'def', v: 1 }] }] };
   save.heroes.push(a, b); save.lastHero = a.id;
   return save;
 }
@@ -136,7 +136,7 @@ test('Acts II/III: old saves, choices, the road, the finale and every ending fou
   assert.deepEqual(j.done, ['millbrook']); assert.deepEqual(j.choices, {}); assert.deepEqual(j.endings, ['song']); assert.equal(j.finale, null); assert.equal(j.reached, 1);
 });
 
-test('equip: a two-handed weapon empties the off hand; other classes cannot wear it', () => {
+test('equip: other classes cannot wear it; a two-handed weapon keeps the off hand (R3: bracers, a hip focus, an arm-shield)', () => {
   const h = S.newHero(data, { name: 'W', cls: 'warden' });
   assert.ok(h.gear.offhand, 'the Warden starts with a shield');
   h.bag.push({ uid: 'v', base: 'briarwood_vanguard_weapon', rarity: 'common', bonus: [] });
@@ -146,8 +146,7 @@ test('equip: a two-handed weapon empties the off hand; other classes cannot wear
   v.gear.offhand = { uid: 'o', base: 'homespun_warden_offhand', rarity: 'common', bonus: [] };
   v.bag.push({ uid: 't', base: two.id, rarity: 'fine', bonus: [] });
   assert.ok(S.equip(data, v, 't'));
-  assert.equal(v.gear.weapon.uid, 't'); assert.equal(v.gear.offhand, undefined);
-  assert.ok(v.bag.some(x => x.uid === 'o'), 'the off hand went back in the bag');
+  assert.equal(v.gear.weapon.uid, 't'); assert.equal(v.gear.offhand.uid, 'o', 'the off hand stays on');
 });
 
 test('the local session never drops a press that lands between steps', () => {

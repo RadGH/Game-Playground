@@ -1,7 +1,7 @@
 // Icon coverage adapter: Wyrmroad (read-only).
 // Wyrmroad does not use the Icon Kit: it has one hand-drawn line icon set (js/ui/icons.js, lessons rule 17) and draws
 // gear pictures from the worn 3D model (js/render/item-icons.js, rule 20). Reads: data/classes.json (each class's one
-// spell, its Defend upgrades, the trinket spells kept for the gear round), data/items.json (gear), js/ui/icons.js
+// spell, its Defend upgrades, the spells the spell charms give), data/items.json (gear: four slots since R3), js/ui/icons.js
 // (which line glyphs exist), js/input/touch.js `BTNS` (the four buttons — Light, Heavy, Spell / Action, Defend; the
 // same four are the keyboard / pad bar).
 //
@@ -50,9 +50,9 @@ export async function collect({ root, readJson, readText, importModule }) {
       entries.push(glyphEntry({ id: `${cls}.${k.id}`, name: k.name, group: 'move', bars: [], sub: `${c.name} · ${on} upgrade, level ${k.level}` }, k.name, k.kind, on));
     }
   }
-  // the other spells wait for the gear round's trinkets (on no bar yet)
+  // the other spells come from spell charms (R3: a trinket that makes the spell another one; on the Spell / Action button then)
   const classSpells = new Set(Object.values(classes.classes).map(c => c.spell));
-  for (const [id, S] of Object.entries(classes.spells || {})) if (!classSpells.has(id)) entries.push(glyphEntry({ id, name: S.name || id, group: 'spell', bars: [], sub: 'a trinket spell (gear round)' }, S.name, id, 'info'));
+  for (const [id, S] of Object.entries(classes.spells || {})) if (!classSpells.has(id)) entries.push(glyphEntry({ id, name: S.name || id, group: 'spell', bars: [], sub: 'from a spell charm (trinket)' }, S.name, id, 'info'));
 
   // gear: drawn from the worn model when the base has a look part
   for (const b of items.items || []) {

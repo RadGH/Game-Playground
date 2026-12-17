@@ -13,16 +13,17 @@
 // A hero's story (Acts I–III, js/sim/route.js): { reached, done: [ids], ending (= the Act I choice, kept for old
 // readers), choices: { act1, act2 }, finale (the ending of the road walked last), endings: [every ending found] }.
 // `reached` is the index on THE HERO'S OWN ROAD (routeFor), always worked out again from done + choices.
-import { starterGear, levelFor, SLOTS } from './sim/items.js';
+import { starterGear, levelFor, SLOTS, baseOf, bonusCap, priceFor } from './sim/items.js';
 import { normStory, progressOf } from './sim/route.js';
 import { normalizePreset, PRESET_FORMAT } from '../../../avatar-3d/tabard/js/preset.js';
 import { presetFromLook } from './render/tabard-look.js';
 
 export const SAVE_KEY = 'wyrmroad.save.v1';
 export const SETTINGS_KEY = 'wyrmroad.settings.v1';
-/** 2 (R2, 2026-12-16): hero.preset is the only look; an old hero's Chibi-shaped `look` is turned into a preset once
- *  (tabard-look.js presetFromLook) and dropped. R3 adds its gear step to the same version. Version 1 saves load. */
-export const SAVE_VERSION = 2;
+/** 3 (R3, 2026-12-16): four gear slots (armour, weapon, off hand, trinket) — an older hero's gear goes through
+ *  gearStep once. 2 (R2): hero.preset is the only look; a version-1 hero's Chibi-shaped `look` is turned into a preset
+ *  once (tabard-look.js presetFromLook) and dropped. Versions 1 → 2 → 3 are chained: 1 and 2 saves load. */
+export const SAVE_VERSION = 3;
 export const BAG_SIZE = 36;
 
 // (a `models` value from before R2 — high detail or the old models — is ignored: Tabard and fal are the only models)
@@ -61,9 +62,6 @@ export function fixHero(data, h) {
   // the look (R2): the saved Tabard preset; a hero from before 2026-12-03 has only its old Chibi-shaped `look`, turned
   // into a preset here once (face, hair, skin, body form, banner, display toggles); the old look is not kept
   out.preset = heroPreset({ name: out.name, look: oldLook(h.look), preset: h.preset });
-  // the two spell slots before round 3 (one spell per class now): kept as saved for the gear round, which gives a hero
-  // the trinket of a spell they had slotted
-  if (Array.isArray(h.spells)) out.spells = h.spells.filter(s => typeof s === 'string' && data.classes.spells[data.classes.renamed?.[s] || s]).map(s => data.classes.renamed?.[s] || s).slice(0, 2);
   return out;
 }
 /** A hero's Tabard look preset (avatar-3d/tabard/js/preset.js): the saved one, else one made from an old save's look
@@ -82,10 +80,82 @@ function oldLook(L) {
 }
 const okItem = it => !!it && typeof it === 'object' && typeof it.base === 'string' && typeof it.uid === 'string';
 
+// ------------------------------------------------------------------------------------------------ the gear step (v2 → v3)
+const OLD_PIECE = /^(.+)_(vanguard|duelist|arcanist|warden)_(head|chest|legs|feet)$/;
+const RARITY_ORDER = ['common', 'fine', 'rare', 'storied', 'legendary'];
+/** An old bonus line in today's stats: mana lines become spell power (mana went in round 3). */
+function newLine(l) {
+  if (!l || !Number.isFinite(l.v)) return null;
+  if (l.stat === 'mp') return { stat: 'spell', v: Math.max(1, Math.round(l.v / 3)) };
+  if (l.stat === 'mpRegen') return { stat: 'spell', v: Math.max(1, Math.round(l.v * 5)) };
+  return { stat: l.stat, v: l.v };
+}
+/** Bonus lines merged (one per stat, added up), the biggest `most` kept (by share of what a line can be), each held
+ *  to what the roller could make for this base (the online check refuses anything over). */
+function mergeLines(ITEMS, b, lines, most) {
+  const sum = new Map();
+  for (const l of lines.map(newLine).filter(Boolean)) if (ITEMS.bonus.some(o => o.stat === l.stat)) sum.set(l.stat, (sum.get(l.stat) || 0) + l.v);
+  const cap = bonusCap(ITEMS, b), maxOf = st => ITEMS.bonus.find(o => o.stat === st).max * cap;
+  return [...sum].map(([stat, v]) => ({ stat, v: stat === 'regen' ? Math.round(Math.min(v, maxOf(stat)) * 10) / 10 : Math.max(1, Math.min(Math.round(v), Math.floor(maxOf(stat)))) }))
+    .sort((p, q) => q.v / maxOf(q.stat) - p.v / maxOf(p.stat)).slice(0, most);
+}
+/** An old item kept as it is, its mana lines turned into spell power; null when its base is gone. */
+function keepItem(ITEMS, it) {
+  const b = okItem(it) && baseOf(ITEMS, it.base); if (!b) return null;
+  const R = ITEMS.rarity.find(r => r.id === it.rarity) || ITEMS.rarity[0];
+  return { ...it, rarity: R.id, bonus: mergeLines(ITEMS, b, it.bonus || [], b.legendary ? 1 : R.lines) };
+}
+/** The armour set an old piece belonged to (or null). */
+const setOf = (ITEMS, id) => { const m = OLD_PIECE.exec(id || ''); return m ? baseOf(ITEMS, `${m[1]}_${m[2]}_armour`) : null; };
+/** Four slots (R3): a hero saved with seven (head, chest, legs, feet as single pieces) and two spell slots is put into
+ *  armour, weapon, off hand and trinket — armour = the set of the chest piece worn (else the newest worn piece's set),
+ *  its rarity the best of the four, their bonus lines merged (the best ones the rarity holds); a chest piece in the bag
+ *  becomes that set, any other old armour piece is sold at the Peddler's price; a spell the hero had slotted that is
+ *  not their class's own comes back as its charm (Fine) in the bag; a Vanguard or Arcanist with an empty off hand gets
+ *  the starting bracers / focus. Works on the raw saved hero (before fixHero). */
+export function gearStep(data, h) {
+  if (!h || typeof h !== 'object' || !data.classes.classes[h.cls]) return h;
+  const I = data.items, out = { ...h, gear: {}, bag: [], shop: h.shop ? { ...h.shop } : h.shop };
+  let gold = Math.max(0, Math.round(+h.gold || 0));
+  const old = h.gear && typeof h.gear === 'object' ? h.gear : {};
+  // the four worn armour pieces → one set
+  const worn = ['chest', 'head', 'legs', 'feet'].map(s => old[s]).filter(it => okItem(it) && setOf(I, it.base));
+  if (worn.length) {
+    const set = (okItem(old.chest) && setOf(I, old.chest.base)) || worn.map(it => setOf(I, it.base)).sort((p, q) => q.chapter - p.chapter)[0];
+    const rarity = worn.map(it => it.rarity).filter(r => RARITY_ORDER.includes(r) && r !== 'legendary').sort((p, q) => RARITY_ORDER.indexOf(q) - RARITY_ORDER.indexOf(p))[0] || 'common';
+    const R = I.rarity.find(r => r.id === rarity);
+    out.gear.armour = { uid: (old.chest || worn[0]).uid, base: set.id, rarity, bonus: mergeLines(I, set, worn.flatMap(it => it.bonus || []), R.lines) };
+  } else if (okItem(old.armour)) out.gear.armour = keepItem(I, old.armour);
+  for (const s of ['weapon', 'offhand', 'trinket']) { const k = keepItem(I, old[s]); if (k) out.gear[s] = k; }
+  if (!out.gear.offhand && (h.cls === 'vanguard' || h.cls === 'arcanist')) { const st = starterGear(I, h.cls).offhand; if (st) out.gear.offhand = st; }
+  // the bag: chest pieces → their set, other old pieces → gold, the rest kept (mana lines turned)
+  const fold = it => {
+    if (!okItem(it)) return null;
+    const m = OLD_PIECE.exec(it.base), set = m && setOf(I, it.base);
+    if (m && set && m[3] === 'chest') { const R = I.rarity.find(r => r.id === it.rarity) || I.rarity[0]; return { ...it, base: set.id, rarity: R.id, bonus: mergeLines(I, set, it.bonus || [], R.lines) }; }
+    if (m) { gold += priceFor(set?.chapter ?? 0, it.rarity, 'head'); return null; }
+    return keepItem(I, it) || it;          // an unknown base stays as it was (fixHero keeps it, the bag shows it)
+  };
+  out.bag = (Array.isArray(h.bag) ? h.bag : []).map(fold).filter(Boolean);
+  if (out.shop && Array.isArray(h.shop.stock)) out.shop.stock = h.shop.stock.map(it => { const m = OLD_PIECE.exec(it?.base || ''); return m && m[3] !== 'chest' ? null : fold(it); }).filter(Boolean);
+  // the two spell slots before round 3 → the charm of a spell that was not the class's own
+  const own = data.classes.classes[h.cls].spell;
+  for (const sp of Array.isArray(h.spells) ? h.spells : []) {
+    const id = data.classes.renamed?.[sp] || sp;
+    const charm = id !== own && I.items.find(b => b.slot === 'trinket' && b.spell === id && b.cls.includes(h.cls));
+    if (charm && ![...out.bag, out.gear.trinket].some(x => x?.base === charm.id)) out.bag.push({ uid: `mig_${charm.id}_${String(h.id || '').slice(-6)}`, base: charm.id, rarity: 'fine', bonus: [] });
+  }
+  delete out.spells;
+  out.gold = gold;
+  return out;
+}
+
 export function upgradeSave(data, raw) {
-  if (!raw || typeof raw !== 'object' || !(raw.v === 1 || raw.v === SAVE_VERSION)) return freshSave();
+  if (!raw || typeof raw !== 'object' || !(raw.v === 1 || raw.v === 2 || raw.v === SAVE_VERSION)) return freshSave();
   const s = { ...freshSave(), ...raw, v: SAVE_VERSION };
-  s.heroes = (Array.isArray(raw.heroes) ? raw.heroes : []).map(h => fixHero(data, h)).filter(Boolean);
+  // 1 → 2: the look (fixHero, below); 2 → 3: the gear (gearStep) — a version-1 save takes both
+  const heroes = (Array.isArray(raw.heroes) ? raw.heroes : []).map(h => (raw.v < 3 ? gearStep(data, h) : h));
+  s.heroes = heroes.map(h => fixHero(data, h)).filter(Boolean);
   s.playedAt = Number.isFinite(raw.playedAt) ? raw.playedAt : 0;
   if (!s.heroes.some(h => h.id === s.lastHero)) s.lastHero = s.heroes[0]?.id || null;
   return s;
@@ -169,12 +239,8 @@ export function equip(data, h, uidOf, slot = null) {
   h.bag.splice(i, 1);
   if (h.gear[to]) h.bag.push(h.gear[to]);
   h.gear[to] = it;
-  // a two-handed weapon empties the off hand
-  if (to === 'weapon' && b.hand === 'two' && h.gear.offhand) { h.bag.push(h.gear.offhand); delete h.gear.offhand; }
-  if (to === 'offhand' && h.gear.weapon) {
-    const wb = data.items.items.find(x => x.id === h.gear.weapon.base);
-    if (wb?.hand === 'two') { h.bag.push(h.gear.weapon); delete h.gear.weapon; }
-  }
+  // (R3: every class has an off hand of its own — bracers, a focus at the hip, a strapped arm-shield — so a two-handed
+  // weapon no longer empties it)
   return true;
 }
 export function unequip(h, slot) {

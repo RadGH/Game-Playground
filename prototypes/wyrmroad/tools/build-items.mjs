@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 // Builds data/items.json from the design tables below (the one place gear is designed). Run after changing a set:
 //   node prototypes/wyrmroad/tools/build-items.mjs
+// Four slots (R3, owner 2026-12-16: "Simplify the gear to just (complete set of) armor, weapon, off hand,
+// equipment/trinket"): each drives one thing — Weapon → Light and Heavy, Off hand → Defend (block or dodge: offKind),
+// Trinket → the spell (stats, or `spell` = the spell becomes another, or `mod` = the spell changes), Armour (one whole
+// set: head, body, legs, feet) → health, defence and the look.
 // Every base item carries: id, name, slot, cls (who can use it), hand (weapons/off hand: how it is held — game-standards
-// §5b), chapter, set, look ({ <avatar slot>: { id, color, color2, emblem } } merged onto the Chibi body), stats (the
-// Common numbers; rarity scales them in js/sim/items.js — the ONE stat function). Legendary pieces add `effect`.
-import { writeFileSync } from 'node:fs';
+// §5b), chapter, set, look ({ <part>: { id, color, color2, emblem } } — js/render/hd-map.js wornOf → Tabard; `bracers`
+// = a Tabard bracers piece, `hip` = a Tabard prop worn at the hip), stats (the Common numbers; rarity scales them in
+// js/sim/items.js — the ONE stat function). Legendary pieces and censers add `effect`.
+import { writeFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -96,52 +101,126 @@ const SETS = [
   } },
 ];
 
-// How each class holds its weapon / off hand (§5b: one field drives the card's first line).
+// How each class holds its weapon (§5b: one field drives the card's first line).
 const HAND = { vanguard: 'two', arcanist: 'two', duelist: 'one', warden: 'one' };
-const OFF_KIND = { duelist: 'blade', warden: 'shield' };
-// Where each slot goes on the Chibi avatar.
+// Where each part of a set goes on the body (items.json `look`, drawn by hd-map.js wornOf → Tabard).
 const AV = { weapon: 'held', offhand: 'offhand', head: 'hat', chest: 'top', legs: 'bottom', feet: 'shoes' };
+// One word for a class's whole armour set (R3: "Homespun Leathers", "Crownfire Wargear").
+const SUIT = { vanguard: 'Wargear', duelist: 'Leathers', arcanist: 'Robes', warden: 'Mail' };
 
 const items = [];
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+// Off hands (R3): the off hand sets Defend. `offKind` — block: shield, buckler, ward (a ward focus: Mana Ward from level 7);
+// dodge: blade, bracers, focus, censer. Every class has both kinds by tier 5.
+const OFF = {
+  shield: ch => ({ def: DEF(ch, 1.2), block: 4 + ch }),                                   // Warden: block
+  blade: ch => ({ power: Math.round(PW(ch) * 0.45), crit: 2 + ch }),                       // Duelist: dodge
+  censer: ch => ({ def: DEF(ch, 0.6), spell: Math.round(PW(ch) * 0.35) }),                 // Warden: dodge, +10% healing
+  buckler: ch => ({ def: DEF(ch, 0.9), block: 3 + ch }),                                   // Duelist: block
+  bracers: ch => ({ def: DEF(ch, 0.7), crit: 1 + Math.floor(ch / 2) }),                   // Vanguard: dodge
+  strap: ch => ({ def: DEF(ch, 1.0), block: 3 + ch }),                                     // Vanguard: block (the two-hander still held)
+  focus: ch => ({ spell: Math.round(PW(ch) * 0.2), hp: HP(ch, 0.3) }),                     // Arcanist: dodge (the blink)
+  ward: ch => ({ spell: Math.round(PW(ch) * 0.15), def: DEF(ch, 0.5), block: 3 + ch }),    // Arcanist: block (Mana Ward)
+};
+// Vanguard bracers (Tabard `bracers_*`, worn on the forearms) and Arcanist foci (Tabard props worn at the hip: the
+// staff keeps both hands), one per tier: [name, Tabard id]
+const BRACERS = [['Rope-bound Bracers', 'bracers_pilgrim'], ['Thornbloom Bindings', 'bracers_thornbloom'], ['Saltwind Bracers', 'bracers_saltwind'],
+  ['Penitent Vambraces', 'bracers_ironlink'], ['Scaleback Bracers', 'bracers_drakehide'], ['Goldmane Vambraces', 'bracers_goldmane'],
+  ['Lamp-watch Bracers', 'bracers_northwatch'], ['Stripped Vambraces', 'bracers_stormvane'], ['Slagguard Vambraces', 'bracers_ironjaw'],
+  ['Talon Bracers', 'bracers_gryphonmark'], ['Bronze Wristguards', 'bracers_copperwick'], ['Unbound Vambraces', 'bracers_bulwark']];
+const FOCI = [['Hedge Almanac', 'wpn_tome_folio'], ['Briar Lamp', 'wpn_lantern_tinwork'], ['Tidewrack Codex', 'wpn_tome_codex'],
+  ['Vigil Cresset', 'wpn_lantern_cresset'], ['Scale-bound Tome', 'held_ow-tome'], ['Crownfire Lantern', 'wpn_lantern_storm'],
+  ['Grave-lamp Grimoire', 'wpn_tome_chained'], ['Exile Lamp', 'wpn_lantern_tinwork'], ['Glassblower’s Folio', 'wpn_tome_folio'],
+  ['Sunhorn Cresset', 'wpn_lantern_cresset'], ['Ringer’s Codex', 'wpn_tome_codex'], ['Open Sky Lantern', 'wpn_lantern_storm']];
+// The second kind of off hand, at tiers 2 / 5 / 8 / 11: [tier, class, kind, name, look]
+const SECOND = [
+  [2, 'warden', 'censer', 'Harbour Censer', { hip: { id: 'held_censer' } }], [5, 'warden', 'censer', 'Crownfire Censer', { hip: { id: 'held_censer' } }],
+  [8, 'warden', 'censer', 'Kiln Censer', { hip: { id: 'held_censer' } }], [11, 'warden', 'censer', 'Dawn Censer', { hip: { id: 'held_censer' } }],
+  [2, 'duelist', 'buckler', 'Parrying Buckler', { offhand: { id: 'small_targe', color: '#8a96a2' } }], [5, 'duelist', 'buckler', 'Gilded Buckler', { offhand: { id: 'small_targe', color: '#d8a020' } }],
+  [8, 'duelist', 'buckler', 'Kiln-glass Buckler', { offhand: { id: 'oak_buckler', color: '#2e4a32' } }], [11, 'duelist', 'buckler', 'Unbound Buckler', { offhand: { id: 'small_targe', color: '#2a1a3a' } }],
+  [2, 'vanguard', 'strap', 'Strapped Targe', { offhand: { id: 'small_targe', color: '#2e5a78' } }], [5, 'vanguard', 'strap', 'Crownfire Arm-shield', { offhand: { id: 'oak_buckler', color: '#d8a020' } }],
+  [8, 'vanguard', 'strap', 'Slag Arm-shield', { offhand: { id: 'strap_scutcheon', color: '#2e4a32' } }], [11, 'vanguard', 'strap', 'Unbound Arm-shield', { offhand: { id: 'strap_scutcheon', color: '#2a1a3a' } }],
+  [2, 'arcanist', 'ward', 'Tidepearl Ward', { hip: { id: 'wpn_orb_tidepearl' } }], [5, 'arcanist', 'ward', 'Armillary Ward', { hip: { id: 'wpn_orb_armillary' } }],
+  [8, 'arcanist', 'ward', 'Starglass Ward', { hip: { id: 'wpn_orb_starglass' } }], [11, 'arcanist', 'ward', 'Seer’s Ward', { hip: { id: 'held_ow-orb' } }],
+];
+const SECOND_ID = { censer: 'censer', buckler: 'buckler', strap: 'shield', ward: 'ward' };
+
 for (const S of SETS) {
   for (const [cls, parts] of Object.entries(S.cls)) {
-    for (const [slot, row] of Object.entries(parts)) {
-      const [name, part, color, extra] = row;
-      const look = { [AV[slot]]: { id: part, color: color || (slot === 'chest' || slot === 'head' ? S.pal[0] : shade(S.pal[0], slot === 'feet' ? -0.25 : -0.1)), color2: S.pal[1] } };
-      if (extra && slot === 'offhand') look.offhand.emblem = extra;
-      const stats = {};
-      if (slot === 'weapon') { stats.power = PW(S.ch); if (cls === 'arcanist') stats.spell = Math.round(PW(S.ch) * 0.5); }
-      else if (slot === 'offhand') {
-        if (OFF_KIND[cls] === 'shield') { stats.def = DEF(S.ch, 1.2); stats.block = 4 + S.ch; }
-        else { stats.power = Math.round(PW(S.ch) * 0.45); stats.crit = 2 + S.ch; }
-      } else { stats.def = DEF(S.ch, PIECE[slot]); stats.hp = HP(S.ch, PIECE[slot]); if (cls === 'arcanist' || cls === 'warden') stats.mp = Math.round(HP(S.ch, PIECE[slot]) * 0.4); }
-      items.push({
-        id: `${slug(S.set)}_${cls}_${slot}`, name, slot, cls: [cls], chapter: S.ch, set: S.set,
-        ...(slot === 'weapon' ? { hand: HAND[cls] === 'two' ? 'two' : (cls === 'duelist' ? 'one' : 'main') } : {}),
-        ...(slot === 'offhand' ? { hand: 'off', offKind: OFF_KIND[cls] } : {}),
-        look, stats,
-      });
-    }
+    const colorOf = (slot, color) => color || (slot === 'chest' || slot === 'head' ? S.pal[0] : shade(S.pal[0], slot === 'feet' ? -0.25 : -0.1));
+    // the weapon
+    { const [name, part, color] = parts.weapon;
+      const stats = { power: PW(S.ch) }; if (cls === 'arcanist') stats.spell = Math.round(PW(S.ch) * 0.5);
+      items.push({ id: `${slug(S.set)}_${cls}_weapon`, name, slot: 'weapon', cls: [cls], chapter: S.ch, set: S.set,
+        hand: HAND[cls] === 'two' ? 'two' : (cls === 'duelist' ? 'one' : 'main'), look: { held: { id: part, color: colorOf('weapon', color), color2: S.pal[1] } }, stats }); }
+    // the armour: one whole set — head, body, legs and feet together; its numbers are the four old pieces added up
+    { const look = {}, stats = { def: 0, hp: 0 };
+      for (const slot of ['head', 'chest', 'legs', 'feet']) {
+        const [, part, color] = parts[slot];
+        look[AV[slot]] = { id: part, color: colorOf(slot, color), color2: S.pal[1] };
+        stats.def += DEF(S.ch, PIECE[slot]); stats.hp += HP(S.ch, PIECE[slot]);
+      }
+      items.push({ id: `${slug(S.set)}_${cls}_armour`, name: `${S.set} ${SUIT[cls]}`, slot: 'armour', cls: [cls], chapter: S.ch, set: S.set,
+        parts: ['head', 'chest', 'legs', 'feet'].map(s => parts[s][0]), look, stats }); }
+    // the off hand of the first kind, every tier
+    const kind = { warden: 'shield', duelist: 'blade', vanguard: 'bracers', arcanist: 'focus' }[cls];
+    let name, look;
+    if (kind === 'bracers') { [name] = BRACERS[S.ch]; look = { bracers: { id: BRACERS[S.ch][1] } }; }
+    else if (kind === 'focus') { [name] = FOCI[S.ch]; look = { hip: { id: FOCI[S.ch][1] } }; }
+    else { const [nm, part, color, extra] = parts.offhand; name = nm; look = { offhand: { id: part, color: colorOf('offhand', color), color2: S.pal[1], ...(extra ? { emblem: extra } : {}) } }; }
+    items.push({ id: `${slug(S.set)}_${cls}_offhand`, name, slot: 'offhand', cls: [cls], chapter: S.ch, set: S.set, hand: 'off', offKind: kind, look, stats: OFF[kind](S.ch),
+      ...(kind === 'censer' ? { effect: { id: 'healbonus', amount: 0.1 } } : {}) });
+  }
+  for (const [ch, cls, kind, name, look] of SECOND) if (ch === S.ch) {
+    items.push({ id: `${slug(S.set)}_${cls}_${SECOND_ID[kind]}`, name, slot: 'offhand', cls: [cls], chapter: ch, set: S.set, hand: 'off', offKind: kind, look, stats: OFF[kind](ch),
+      ...(kind === 'censer' ? { effect: { id: 'healbonus', amount: 0.1 } } : {}) });
   }
 }
 
-// Trinkets (any hero): a necklace drawn on the body.
+// Trinkets (any hero): stat charms (mana lines became spell power in R3), the spell trinkets — `spell` = the spell
+// becomes this one (class trinkets), `mod` = the hero's spell changes (any class; js/sim/spells.js applyMod) — and the
+// legendaries below. Spell trinkets drop from their tier on (`anyTier`); their bonus lines grow with the place found.
 const TRINKETS = [
   [0, 'Bell-copper Pendant', 'pendant', '#c87a3a', { hp: 12, regen: 1 }],
   [1, 'Briar Torc', 'g5_torc', '#6a9040', { crit: 4, power: 2 }],
-  [2, 'Pearl Crescent', 'crescent', '#e8e0cc', { mp: 20, mpRegen: 1 }],
+  [2, 'Pearl Crescent', 'crescent', '#e8e0cc', { spell: 4, hp: 14 }],
   [3, 'Penitent Beads', 'prayer_beads', '#c6e05a', { def: 6, hp: 30 }],
   [4, 'Wyrm-tooth Charm', 'pendant', '#e0d0a0', { power: 6, crit: 5 }],
-  [5, 'Crownfire Torc', 'g5_torc', '#ffe080', { power: 8, hp: 50, mp: 30 }],
+  [5, 'Crownfire Torc', 'g5_torc', '#ffe080', { power: 8, hp: 50, spell: 4 }],
   [6, 'Grave-lamp Charm', 'pendant', '#9ad8ff', { def: 10, hp: 70 }],
   [7, 'Outlaw Signet', 'g5_torc', '#d0d8e0', { crit: 8, power: 10 }],
-  [8, 'Kiln Bead', 'prayer_beads', '#7affa0', { mp: 60, mpRegen: 2 }],
+  [8, 'Kiln Bead', 'prayer_beads', '#7affa0', { spell: 10, regen: 2 }],
   [9, 'Scale of the Old Wyrm', 'pendant', '#ffc860', { power: 13, hp: 90 }],
   [10, 'Little Bell', 'crescent', '#f0d090', { def: 16, hp: 120 }],
   [11, 'Open Sky Torc', 'g5_torc', '#ff8a3a', { power: 16, crit: 8, hp: 110 }],
 ];
-for (const [ch, name, part, color, stats] of TRINKETS) items.push({ id: `trinket_${slug(name)}`, name, slot: 'trinket', cls: ['vanguard', 'duelist', 'arcanist', 'warden'], chapter: ch, set: 'Trinket', look: { accessory: { id: part, color } }, stats });
+const ALL = ['vanguard', 'duelist', 'arcanist', 'warden'];
+for (const [ch, name, part, color, stats] of TRINKETS) items.push({ id: `trinket_${slug(name)}`, name, slot: 'trinket', cls: ALL, chapter: ch, set: 'Trinket', look: { accessory: { id: part, color } }, stats });
+// Spell trinkets (R3, owner 2026-12-16: "Items could replace the spell or modify it")
+const SPELL_TRINKETS = [
+  // replace: the class's spell becomes another one (the spells of the old three-a-class system)
+  [1, 'Whirlwind Charm', ['vanguard'], { spell: 'iron_gale', about: 'Hold Spell to spin with your blade, hitting everyone around you again and again. You can walk slowly while you spin.' }, 'g5_torc', '#b9c2cc'],
+  [3, 'Ironbark Charm', ['vanguard'], { spell: 'iron_skin', about: 'Your skin turns to bark for 9 s: you take much less damage, nothing makes you flinch, and anyone who hits you up close is hurt back.' }, 'pendant', '#6b4a2a'],
+  [1, 'Fan of Knives', ['duelist'], { spell: 'blade_fan', about: 'Throw seven knives in a fan ahead of you. Each one flies through everyone in its way.' }, 'crescent', '#c9ccd2'],
+  [3, 'Hundredfold Sash', ['duelist'], { spell: 'hundred_cuts', about: 'A storm of quick cuts on everyone in front of you, ending in a burst that throws them off their feet.' }, 'g5_torc', '#a83a2a'],
+  [1, 'Frost Lens', ['arcanist'], { spell: 'frost_ring', about: 'A ring of frost bursts out around you and freezes everyone it touches. Frozen enemies take more damage from you.' }, 'pendant', '#9ad8ff'],
+  [3, 'Star Lens', ['arcanist'], { spell: 'meteor', about: 'Call a falling star down a few steps ahead of you. It lands a moment later with a huge blast and leaves enemies burning.' }, 'pendant', '#ffb040'],
+  [1, 'Judgement Censer', ['warden'], { spell: 'smite', about: 'Light strikes the nearest enemy and throws them in the air; a wider ring follows and stuns everyone near them, and the light mends you a little.' }, 'prayer_beads', '#ffe080'],
+  [3, 'Sanctuary Bell', ['warden'], { spell: 'sanctuary', about: 'Ring a circle of light for 8 s: partners inside heal, enemies inside are slowed and burned.' }, 'crescent', '#f0d090'],
+  // change: any hero's spell, whatever it is
+  [1, 'Cinder Bead', ALL, { mod: { id: 'ember', burn: 3, burnK: 0.2 } }, 'prayer_beads', '#ff7a2a'],
+  [2, 'Frostbite Charm', ALL, { mod: { id: 'frostbite', slow: 0.4, slowTime: 2 } }, 'pendant', '#a8d8ff'],
+  [2, 'Quickwick', ALL, { mod: { id: 'quick', charge: 1 / 1.3, power: 0.8, heal: 0.8 } }, 'g5_torc', '#ffd060'],
+  [3, 'Wide Bell', ALL, { mod: { id: 'wide', size: 1.35, power: 0.85 } }, 'crescent', '#c87a3a'],
+  [4, 'Echo Stone', ALL, { mod: { id: 'echo', echo: 0.5, delay: 0.5 } }, 'pendant', '#c07af0'],
+  [4, 'Mender’s Ring', ALL, { mod: { id: 'mend', mend: 0.06, most: 3 } }, 'g5_torc', '#7ad070'],
+];
+const SPELLS = JSON.parse(readFileSync(resolve(dirname(OUT), 'classes.json'), 'utf8')).spells;
+for (const [ch, name, cls, what, part, color] of SPELL_TRINKETS) {
+  if (what.spell && !SPELLS[what.spell]) throw new Error(`${name}: no spell ${what.spell} in classes.json`);
+  items.push({ id: `trinket_${slug(name)}`, name, slot: 'trinket', cls, chapter: ch, set: 'Spell charm', anyTier: true, look: { accessory: { id: part, color } }, stats: {},
+    ...what, ...(what.spell ? { spellName: SPELLS[what.spell].name } : {}) });
+}
 
 // Legendaries: one per class + two trinkets; always drop as Legendary and carry a rule (js/sim/brawl.js `effect`).
 const LEGEND = [
@@ -170,9 +249,10 @@ const doc = {
   // Bonus lines a Fine+ item rolls (per tier scale = 1 + tier * 0.6).
   bonus: [
     { stat: 'power', min: 1, max: 3 }, { stat: 'def', min: 1, max: 3 }, { stat: 'hp', min: 6, max: 14 },
-    { stat: 'mp', min: 5, max: 12 }, { stat: 'crit', min: 1, max: 3 }, { stat: 'regen', min: 0.5, max: 1.2 },
-    { stat: 'mpRegen', min: 0.3, max: 0.8 }, { stat: 'spell', min: 1, max: 4 },
+    { stat: 'crit', min: 1, max: 3 }, { stat: 'regen', min: 0.5, max: 1.2 }, { stat: 'spell', min: 1, max: 4 },
   ],
+  // an armour set is four pieces in one: its bonus lines are this many times bigger (R3)
+  armourBonus: 2,
   // Rarity odds by chapter (weights for common..legendary-sized storied; true legendaries are their own drops).
   odds: [[70, 25, 5, 0], [55, 32, 11, 2], [45, 35, 16, 4], [35, 38, 20, 7], [28, 38, 24, 10], [20, 38, 28, 14],
     [18, 37, 30, 15], [16, 36, 31, 17], [14, 35, 32, 19], [12, 34, 33, 21], [10, 33, 34, 23], [8, 32, 35, 25]],

@@ -54,11 +54,6 @@
    "max": 14
   },
   {
-   "stat": "mp",
-   "min": 5,
-   "max": 12
-  },
-  {
    "stat": "crit",
    "min": 1,
    "max": 3
@@ -69,16 +64,12 @@
    "max": 1.2
   },
   {
-   "stat": "mpRegen",
-   "min": 0.3,
-   "max": 0.8
-  },
-  {
    "stat": "spell",
    "min": 1,
    "max": 4
   }
  ],
+ "armourBonus": 2,
  "odds": [
   [
    70,
@@ -176,78 +167,36 @@
    }
   },
   {
-   "id": "homespun_vanguard_head",
-   "name": "Padded Cap",
-   "slot": "head",
+   "id": "homespun_vanguard_armour",
+   "name": "Homespun Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 0,
    "set": "Homespun",
+   "parts": [
+    "Padded Cap",
+    "Quilted Jack",
+    "Work Breeches",
+    "Hobnail Boots"
+   ],
    "look": {
     "hat": {
      "id": "leather_cap",
      "color": "#8a6a4a",
      "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 6
-   }
-  },
-  {
-   "id": "homespun_vanguard_chest",
-   "name": "Quilted Jack",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
+    },
     "top": {
      "id": "gambeson",
      "color": "#8a6a4a",
      "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 3,
-    "hp": 10
-   }
-  },
-  {
-   "id": "homespun_vanguard_legs",
-   "name": "Work Breeches",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
+    },
     "bottom": {
      "id": "breeches",
      "color": "#7c5f43",
      "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 7
-   }
-  },
-  {
-   "id": "homespun_vanguard_feet",
-   "name": "Hobnail Boots",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
+    },
     "shoes": {
      "id": "boots",
      "color": "#685038",
@@ -255,8 +204,29 @@
     }
    },
    "stats": {
-    "def": 1,
-    "hp": 4
+    "def": 8,
+    "hp": 27
+   }
+  },
+  {
+   "id": "homespun_vanguard_offhand",
+   "name": "Rope-bound Bracers",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 0,
+   "set": "Homespun",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_pilgrim"
+    }
+   },
+   "stats": {
+    "def": 2,
+    "crit": 1
    }
   },
   {
@@ -278,6 +248,48 @@
    },
    "stats": {
     "power": 5
+   }
+  },
+  {
+   "id": "homespun_duelist_armour",
+   "name": "Homespun Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 0,
+   "set": "Homespun",
+   "parts": [
+    "Red Bandana",
+    "Patched Tunic",
+    "Field Leggings",
+    "Soft Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "bandana",
+     "color": "#a83a2a",
+     "color2": "#d8c8a0"
+    },
+    "top": {
+     "id": "tunic",
+     "color": "#8a6a4a",
+     "color2": "#d8c8a0"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#7c5f43",
+     "color2": "#d8c8a0"
+    },
+    "shoes": {
+     "id": "soft_boots",
+     "color": "#685038",
+     "color2": "#d8c8a0"
+    }
+   },
+   "stats": {
+    "def": 8,
+    "hp": 27
    }
   },
   {
@@ -304,90 +316,6 @@
    }
   },
   {
-   "id": "homespun_duelist_head",
-   "name": "Red Bandana",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "hat": {
-     "id": "bandana",
-     "color": "#a83a2a",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 6
-   }
-  },
-  {
-   "id": "homespun_duelist_chest",
-   "name": "Patched Tunic",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "top": {
-     "id": "tunic",
-     "color": "#8a6a4a",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 3,
-    "hp": 10
-   }
-  },
-  {
-   "id": "homespun_duelist_legs",
-   "name": "Field Leggings",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "bottom": {
-     "id": "leggings",
-     "color": "#7c5f43",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 7
-   }
-  },
-  {
-   "id": "homespun_duelist_feet",
-   "name": "Soft Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "shoes": {
-     "id": "soft_boots",
-     "color": "#685038",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 1,
-    "hp": 4
-   }
-  },
-  {
    "id": "homespun_arcanist_weapon",
    "name": "Willow Crook",
    "slot": "weapon",
@@ -410,81 +338,36 @@
    }
   },
   {
-   "id": "homespun_arcanist_head",
-   "name": "Wide Straw Hat",
-   "slot": "head",
+   "id": "homespun_arcanist_armour",
+   "name": "Homespun Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 0,
    "set": "Homespun",
+   "parts": [
+    "Wide Straw Hat",
+    "Hedge Robe",
+    "Wool Trousers",
+    "Rope Sandals"
+   ],
    "look": {
     "hat": {
      "id": "straw",
      "color": "#d8c070",
      "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 6,
-    "mp": 2
-   }
-  },
-  {
-   "id": "homespun_arcanist_chest",
-   "name": "Hedge Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
+    },
     "top": {
      "id": "robe",
      "color": "#8a6a4a",
      "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 3,
-    "hp": 10,
-    "mp": 4
-   }
-  },
-  {
-   "id": "homespun_arcanist_legs",
-   "name": "Wool Trousers",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
+    },
     "bottom": {
      "id": "pants",
      "color": "#7c5f43",
      "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 7,
-    "mp": 3
-   }
-  },
-  {
-   "id": "homespun_arcanist_feet",
-   "name": "Rope Sandals",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
+    },
     "shoes": {
      "id": "sandals",
      "color": "#685038",
@@ -492,9 +375,29 @@
     }
    },
    "stats": {
-    "def": 1,
-    "hp": 4,
-    "mp": 2
+    "def": 8,
+    "hp": 27
+   }
+  },
+  {
+   "id": "homespun_arcanist_offhand",
+   "name": "Hedge Almanac",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 0,
+   "set": "Homespun",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_tome_folio"
+    }
+   },
+   "stats": {
+    "spell": 1,
+    "hp": 2
    }
   },
   {
@@ -516,6 +419,48 @@
    },
    "stats": {
     "power": 5
+   }
+  },
+  {
+   "id": "homespun_warden_armour",
+   "name": "Homespun Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 0,
+   "set": "Homespun",
+   "parts": [
+    "Chain Coif",
+    "Padded Hauberk",
+    "Thick Breeches",
+    "Field Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "chain_coif",
+     "color": "#8a8f98",
+     "color2": "#d8c8a0"
+    },
+    "top": {
+     "id": "gambeson",
+     "color": "#8a6a4a",
+     "color2": "#d8c8a0"
+    },
+    "bottom": {
+     "id": "breeches",
+     "color": "#7c5f43",
+     "color2": "#d8c8a0"
+    },
+    "shoes": {
+     "id": "boots",
+     "color": "#685038",
+     "color2": "#d8c8a0"
+    }
+   },
+   "stats": {
+    "def": 8,
+    "hp": 27
    }
   },
   {
@@ -542,94 +487,6 @@
    }
   },
   {
-   "id": "homespun_warden_head",
-   "name": "Chain Coif",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "hat": {
-     "id": "chain_coif",
-     "color": "#8a8f98",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 6,
-    "mp": 2
-   }
-  },
-  {
-   "id": "homespun_warden_chest",
-   "name": "Padded Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "top": {
-     "id": "gambeson",
-     "color": "#8a6a4a",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 3,
-    "hp": 10,
-    "mp": 4
-   }
-  },
-  {
-   "id": "homespun_warden_legs",
-   "name": "Thick Breeches",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "bottom": {
-     "id": "breeches",
-     "color": "#7c5f43",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 2,
-    "hp": 7,
-    "mp": 3
-   }
-  },
-  {
-   "id": "homespun_warden_feet",
-   "name": "Field Boots",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 0,
-   "set": "Homespun",
-   "look": {
-    "shoes": {
-     "id": "boots",
-     "color": "#685038",
-     "color2": "#d8c8a0"
-    }
-   },
-   "stats": {
-    "def": 1,
-    "hp": 4,
-    "mp": 2
-   }
-  },
-  {
    "id": "briarwood_vanguard_weapon",
    "name": "Woodcutter's Greataxe",
    "slot": "weapon",
@@ -651,78 +508,36 @@
    }
   },
   {
-   "id": "briarwood_vanguard_head",
-   "name": "Wolfskin Helm",
-   "slot": "head",
+   "id": "briarwood_vanguard_armour",
+   "name": "Briarwood Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 1,
    "set": "Briarwood",
+   "parts": [
+    "Wolfskin Helm",
+    "Furred Tunic",
+    "Bark Greaves",
+    "Root Boots"
+   ],
    "look": {
     "hat": {
      "id": "wolf_helm",
      "color": "#6a6258",
      "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 10
-   }
-  },
-  {
-   "id": "briarwood_vanguard_chest",
-   "name": "Furred Tunic",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
+    },
     "top": {
      "id": "fur_tunic",
      "color": "#6a5a44",
      "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 6,
-    "hp": 18
-   }
-  },
-  {
-   "id": "briarwood_vanguard_legs",
-   "name": "Bark Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
+    },
     "bottom": {
      "id": "greaves",
      "color": "#5a4a32",
      "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 13
-   }
-  },
-  {
-   "id": "briarwood_vanguard_feet",
-   "name": "Root Boots",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
+    },
     "shoes": {
      "id": "heavy",
      "color": "#4a3a28",
@@ -730,8 +545,29 @@
     }
    },
    "stats": {
+    "def": 17,
+    "hp": 49
+   }
+  },
+  {
+   "id": "briarwood_vanguard_offhand",
+   "name": "Thornbloom Bindings",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 1,
+   "set": "Briarwood",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_thornbloom"
+    }
+   },
+   "stats": {
     "def": 3,
-    "hp": 8
+    "crit": 1
    }
   },
   {
@@ -753,6 +589,48 @@
    },
    "stats": {
     "power": 10
+   }
+  },
+  {
+   "id": "briarwood_duelist_armour",
+   "name": "Briarwood Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 1,
+   "set": "Briarwood",
+   "parts": [
+    "Leaf Slouch Hat",
+    "Briar Brigandine",
+    "Briar Chaps",
+    "Moss-soft Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "g5_leather_slouch",
+     "color": "#3e5a2e",
+     "color2": "#8a5a2a"
+    },
+    "top": {
+     "id": "g5_leather_brigandine",
+     "color": "#3e5a2e",
+     "color2": "#8a5a2a"
+    },
+    "bottom": {
+     "id": "g5_leather_chaps",
+     "color": "#385129",
+     "color2": "#8a5a2a"
+    },
+    "shoes": {
+     "id": "g5_leather_cuffboots",
+     "color": "#2f4423",
+     "color2": "#8a5a2a"
+    }
+   },
+   "stats": {
+    "def": 17,
+    "hp": 49
    }
   },
   {
@@ -779,90 +657,6 @@
    }
   },
   {
-   "id": "briarwood_duelist_head",
-   "name": "Leaf Slouch Hat",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "hat": {
-     "id": "g5_leather_slouch",
-     "color": "#3e5a2e",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 10
-   }
-  },
-  {
-   "id": "briarwood_duelist_chest",
-   "name": "Briar Brigandine",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "top": {
-     "id": "g5_leather_brigandine",
-     "color": "#3e5a2e",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 6,
-    "hp": 18
-   }
-  },
-  {
-   "id": "briarwood_duelist_legs",
-   "name": "Briar Chaps",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "bottom": {
-     "id": "g5_leather_chaps",
-     "color": "#385129",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 13
-   }
-  },
-  {
-   "id": "briarwood_duelist_feet",
-   "name": "Moss-soft Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "shoes": {
-     "id": "g5_leather_cuffboots",
-     "color": "#2f4423",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 3,
-    "hp": 8
-   }
-  },
-  {
    "id": "briarwood_arcanist_weapon",
    "name": "Briarheart Staff",
    "slot": "weapon",
@@ -885,81 +679,36 @@
    }
   },
   {
-   "id": "briarwood_arcanist_head",
-   "name": "Witchwood Hood",
-   "slot": "head",
+   "id": "briarwood_arcanist_armour",
+   "name": "Briarwood Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 1,
    "set": "Briarwood",
+   "parts": [
+    "Witchwood Hood",
+    "Thorn-trim Robe",
+    "Moss Pleats",
+    "Curled Slippers"
+   ],
    "look": {
     "hat": {
      "id": "hood",
      "color": "#3e5a2e",
      "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 10,
-    "mp": 4
-   }
-  },
-  {
-   "id": "briarwood_arcanist_chest",
-   "name": "Thorn-trim Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
+    },
     "top": {
      "id": "trim_robe",
      "color": "#3e5a2e",
      "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 6,
-    "hp": 18,
-    "mp": 7
-   }
-  },
-  {
-   "id": "briarwood_arcanist_legs",
-   "name": "Moss Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#385129",
      "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 13,
-    "mp": 5
-   }
-  },
-  {
-   "id": "briarwood_arcanist_feet",
-   "name": "Curled Slippers",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#2f4423",
@@ -967,9 +716,29 @@
     }
    },
    "stats": {
-    "def": 3,
-    "hp": 8,
-    "mp": 3
+    "def": 17,
+    "hp": 49
+   }
+  },
+  {
+   "id": "briarwood_arcanist_offhand",
+   "name": "Briar Lamp",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 1,
+   "set": "Briarwood",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_lantern_tinwork"
+    }
+   },
+   "stats": {
+    "spell": 2,
+    "hp": 4
    }
   },
   {
@@ -991,6 +760,48 @@
    },
    "stats": {
     "power": 10
+   }
+  },
+  {
+   "id": "briarwood_warden_armour",
+   "name": "Briarwood Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 1,
+   "set": "Briarwood",
+   "parts": [
+    "Mossy Mail Cap",
+    "Ivy Hauberk",
+    "Ivy Chausses",
+    "Splinted Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "g5_mail_cap",
+     "color": "#3e5a2e",
+     "color2": "#8a5a2a"
+    },
+    "top": {
+     "id": "g5_mail_hauberk",
+     "color": "#3e5a2e",
+     "color2": "#8a5a2a"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#385129",
+     "color2": "#8a5a2a"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#2f4423",
+     "color2": "#8a5a2a"
+    }
+   },
+   "stats": {
+    "def": 17,
+    "hp": 49
    }
   },
   {
@@ -1017,94 +828,6 @@
    }
   },
   {
-   "id": "briarwood_warden_head",
-   "name": "Mossy Mail Cap",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "hat": {
-     "id": "g5_mail_cap",
-     "color": "#3e5a2e",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 10,
-    "mp": 4
-   }
-  },
-  {
-   "id": "briarwood_warden_chest",
-   "name": "Ivy Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "top": {
-     "id": "g5_mail_hauberk",
-     "color": "#3e5a2e",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 6,
-    "hp": 18,
-    "mp": 7
-   }
-  },
-  {
-   "id": "briarwood_warden_legs",
-   "name": "Ivy Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#385129",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 13,
-    "mp": 5
-   }
-  },
-  {
-   "id": "briarwood_warden_feet",
-   "name": "Splinted Boots",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 1,
-   "set": "Briarwood",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#2f4423",
-     "color2": "#8a5a2a"
-    }
-   },
-   "stats": {
-    "def": 3,
-    "hp": 8,
-    "mp": 3
-   }
-  },
-  {
    "id": "tidewrack_vanguard_weapon",
    "name": "Dockmaster's Headsman",
    "slot": "weapon",
@@ -1126,78 +849,36 @@
    }
   },
   {
-   "id": "tidewrack_vanguard_head",
-   "name": "Barnacle Helm",
-   "slot": "head",
+   "id": "tidewrack_vanguard_armour",
+   "name": "Tidewrack Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 2,
    "set": "Tidewrack",
+   "parts": [
+    "Barnacle Helm",
+    "Saltplate Cuirass",
+    "Salt Greaves",
+    "Wading Boots"
+   ],
    "look": {
     "hat": {
      "id": "war_helm",
      "color": "#2e5a78",
      "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 5,
-    "hp": 15
-   }
-  },
-  {
-   "id": "tidewrack_vanguard_chest",
-   "name": "Saltplate Cuirass",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
+    },
     "top": {
      "id": "scale_plate",
      "color": "#2e5a78",
      "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 27
-   }
-  },
-  {
-   "id": "tidewrack_vanguard_legs",
-   "name": "Salt Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
+    },
     "bottom": {
      "id": "greaves",
      "color": "#29516c",
      "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 19
-   }
-  },
-  {
-   "id": "tidewrack_vanguard_feet",
-   "name": "Wading Boots",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
+    },
     "shoes": {
      "id": "heavy",
      "color": "#23445a",
@@ -1205,8 +886,29 @@
     }
    },
    "stats": {
-    "def": 4,
-    "hp": 11
+    "def": 25,
+    "hp": 72
+   }
+  },
+  {
+   "id": "tidewrack_vanguard_offhand",
+   "name": "Saltwind Bracers",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 2,
+   "set": "Tidewrack",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_saltwind"
+    }
+   },
+   "stats": {
+    "def": 5,
+    "crit": 2
    }
   },
   {
@@ -1228,6 +930,48 @@
    },
    "stats": {
     "power": 15
+   }
+  },
+  {
+   "id": "tidewrack_duelist_armour",
+   "name": "Tidewrack Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 2,
+   "set": "Tidewrack",
+   "parts": [
+    "Sailor Tricorn",
+    "Smuggler's Coat",
+    "Deck Breeches",
+    "Knee Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "tricorn",
+     "color": "#2e5a78",
+     "color2": "#e8e0cc"
+    },
+    "top": {
+     "id": "open_coat",
+     "color": "#2e5a78",
+     "color2": "#e8e0cc"
+    },
+    "bottom": {
+     "id": "breeches",
+     "color": "#29516c",
+     "color2": "#e8e0cc"
+    },
+    "shoes": {
+     "id": "knee_boots",
+     "color": "#23445a",
+     "color2": "#e8e0cc"
+    }
+   },
+   "stats": {
+    "def": 25,
+    "hp": 72
    }
   },
   {
@@ -1254,90 +998,6 @@
    }
   },
   {
-   "id": "tidewrack_duelist_head",
-   "name": "Sailor Tricorn",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
-    "hat": {
-     "id": "tricorn",
-     "color": "#2e5a78",
-     "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 5,
-    "hp": 15
-   }
-  },
-  {
-   "id": "tidewrack_duelist_chest",
-   "name": "Smuggler's Coat",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
-    "top": {
-     "id": "open_coat",
-     "color": "#2e5a78",
-     "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 27
-   }
-  },
-  {
-   "id": "tidewrack_duelist_legs",
-   "name": "Deck Breeches",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
-    "bottom": {
-     "id": "breeches",
-     "color": "#29516c",
-     "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 19
-   }
-  },
-  {
-   "id": "tidewrack_duelist_feet",
-   "name": "Knee Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
-    "shoes": {
-     "id": "knee_boots",
-     "color": "#23445a",
-     "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 4,
-    "hp": 11
-   }
-  },
-  {
    "id": "tidewrack_arcanist_weapon",
    "name": "Tidewater Lens",
    "slot": "weapon",
@@ -1360,81 +1020,36 @@
    }
   },
   {
-   "id": "tidewrack_arcanist_head",
-   "name": "Spray Hood",
-   "slot": "head",
+   "id": "tidewrack_arcanist_armour",
+   "name": "Tidewrack Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 2,
    "set": "Tidewrack",
+   "parts": [
+    "Spray Hood",
+    "Saltmere Sash Robe",
+    "Sailcloth Skirt",
+    "Reef Sandals"
+   ],
    "look": {
     "hat": {
      "id": "hood",
      "color": "#2e5a78",
      "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 5,
-    "hp": 15,
-    "mp": 6
-   }
-  },
-  {
-   "id": "tidewrack_arcanist_chest",
-   "name": "Saltmere Sash Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
+    },
     "top": {
      "id": "sash_robe",
      "color": "#2e5a78",
      "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 27,
-    "mp": 11
-   }
-  },
-  {
-   "id": "tidewrack_arcanist_legs",
-   "name": "Sailcloth Skirt",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
+    },
     "bottom": {
      "id": "long_skirt",
      "color": "#29516c",
      "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 19,
-    "mp": 8
-   }
-  },
-  {
-   "id": "tidewrack_arcanist_feet",
-   "name": "Reef Sandals",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
+    },
     "shoes": {
      "id": "sandals",
      "color": "#23445a",
@@ -1442,9 +1057,29 @@
     }
    },
    "stats": {
-    "def": 4,
-    "hp": 11,
-    "mp": 4
+    "def": 25,
+    "hp": 72
+   }
+  },
+  {
+   "id": "tidewrack_arcanist_offhand",
+   "name": "Tidewrack Codex",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 2,
+   "set": "Tidewrack",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_tome_codex"
+    }
+   },
+   "stats": {
+    "spell": 3,
+    "hp": 6
    }
   },
   {
@@ -1466,6 +1101,48 @@
    },
    "stats": {
     "power": 15
+   }
+  },
+  {
+   "id": "tidewrack_warden_armour",
+   "name": "Tidewrack Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 2,
+   "set": "Tidewrack",
+   "parts": [
+    "Pier Helm",
+    "Netted Hauberk",
+    "Salt Chausses",
+    "Tarred Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "helmet",
+     "color": "#2e5a78",
+     "color2": "#e8e0cc"
+    },
+    "top": {
+     "id": "hauberk",
+     "color": "#2e5a78",
+     "color2": "#e8e0cc"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#29516c",
+     "color2": "#e8e0cc"
+    },
+    "shoes": {
+     "id": "work_boots",
+     "color": "#23445a",
+     "color2": "#e8e0cc"
+    }
+   },
+   "stats": {
+    "def": 25,
+    "hp": 72
    }
   },
   {
@@ -1492,91 +1169,94 @@
    }
   },
   {
-   "id": "tidewrack_warden_head",
-   "name": "Pier Helm",
-   "slot": "head",
+   "id": "tidewrack_warden_censer",
+   "name": "Harbour Censer",
+   "slot": "offhand",
    "cls": [
     "warden"
    ],
    "chapter": 2,
    "set": "Tidewrack",
+   "hand": "off",
+   "offKind": "censer",
    "look": {
-    "hat": {
-     "id": "helmet",
-     "color": "#2e5a78",
-     "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 5,
-    "hp": 15,
-    "mp": 6
-   }
-  },
-  {
-   "id": "tidewrack_warden_chest",
-   "name": "Netted Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
-    "top": {
-     "id": "hauberk",
-     "color": "#2e5a78",
-     "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 27,
-    "mp": 11
-   }
-  },
-  {
-   "id": "tidewrack_warden_legs",
-   "name": "Salt Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#29516c",
-     "color2": "#e8e0cc"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 19,
-    "mp": 8
-   }
-  },
-  {
-   "id": "tidewrack_warden_feet",
-   "name": "Tarred Boots",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 2,
-   "set": "Tidewrack",
-   "look": {
-    "shoes": {
-     "id": "work_boots",
-     "color": "#23445a",
-     "color2": "#e8e0cc"
+    "hip": {
+     "id": "held_censer"
     }
    },
    "stats": {
     "def": 4,
-    "hp": 11,
-    "mp": 4
+    "spell": 5
+   },
+   "effect": {
+    "id": "healbonus",
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "tidewrack_duelist_buckler",
+   "name": "Parrying Buckler",
+   "slot": "offhand",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 2,
+   "set": "Tidewrack",
+   "hand": "off",
+   "offKind": "buckler",
+   "look": {
+    "offhand": {
+     "id": "small_targe",
+     "color": "#8a96a2"
+    }
+   },
+   "stats": {
+    "def": 6,
+    "block": 5
+   }
+  },
+  {
+   "id": "tidewrack_vanguard_shield",
+   "name": "Strapped Targe",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 2,
+   "set": "Tidewrack",
+   "hand": "off",
+   "offKind": "strap",
+   "look": {
+    "offhand": {
+     "id": "small_targe",
+     "color": "#2e5a78"
+    }
+   },
+   "stats": {
+    "def": 7,
+    "block": 5
+   }
+  },
+  {
+   "id": "tidewrack_arcanist_ward",
+   "name": "Tidepearl Ward",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 2,
+   "set": "Tidewrack",
+   "hand": "off",
+   "offKind": "ward",
+   "look": {
+    "hip": {
+     "id": "wpn_orb_tidepearl"
+    }
+   },
+   "stats": {
+    "spell": 2,
+    "def": 3,
+    "block": 5
    }
   },
   {
@@ -1601,78 +1281,36 @@
    }
   },
   {
-   "id": "lantern_iron_vanguard_head",
-   "name": "Order Armet",
-   "slot": "head",
+   "id": "lantern_iron_vanguard_armour",
+   "name": "Lantern-iron Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 3,
    "set": "Lantern-iron",
+   "parts": [
+    "Order Armet",
+    "Lantern Cuirass",
+    "Lantern Cuisses",
+    "Lantern Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "g5_plate_armet",
      "color": "#2c3122",
      "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 20
-   }
-  },
-  {
-   "id": "lantern_iron_vanguard_chest",
-   "name": "Lantern Cuirass",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
+    },
     "top": {
      "id": "g5_plate_cuirass",
      "color": "#2c3122",
      "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 35
-   }
-  },
-  {
-   "id": "lantern_iron_vanguard_legs",
-   "name": "Lantern Cuisses",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
+    },
     "bottom": {
      "id": "g5_plate_cuisses",
      "color": "#282c1f",
      "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25
-   }
-  },
-  {
-   "id": "lantern_iron_vanguard_feet",
-   "name": "Lantern Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#21251a",
@@ -1680,8 +1318,29 @@
     }
    },
    "stats": {
-    "def": 5,
-    "hp": 15
+    "def": 34,
+    "hp": 95
+   }
+  },
+  {
+   "id": "lantern_iron_vanguard_offhand",
+   "name": "Penitent Vambraces",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 3,
+   "set": "Lantern-iron",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_ironlink"
+    }
+   },
+   "stats": {
+    "def": 6,
+    "crit": 2
    }
   },
   {
@@ -1703,6 +1362,48 @@
    },
    "stats": {
     "power": 20
+   }
+  },
+  {
+   "id": "lantern_iron_duelist_armour",
+   "name": "Lantern-iron Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 3,
+   "set": "Lantern-iron",
+   "parts": [
+    "Vigil Hood",
+    "Penitent Harness",
+    "Vigil Leggings",
+    "Cloister Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "hood_down",
+     "color": "#2c3122",
+     "color2": "#c6e05a"
+    },
+    "top": {
+     "id": "strapped_leather",
+     "color": "#2c3122",
+     "color2": "#c6e05a"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#282c1f",
+     "color2": "#c6e05a"
+    },
+    "shoes": {
+     "id": "ankle_boots",
+     "color": "#21251a",
+     "color2": "#c6e05a"
+    }
+   },
+   "stats": {
+    "def": 34,
+    "hp": 95
    }
   },
   {
@@ -1729,90 +1430,6 @@
    }
   },
   {
-   "id": "lantern_iron_duelist_head",
-   "name": "Vigil Hood",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "hat": {
-     "id": "hood_down",
-     "color": "#2c3122",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 20
-   }
-  },
-  {
-   "id": "lantern_iron_duelist_chest",
-   "name": "Penitent Harness",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "top": {
-     "id": "strapped_leather",
-     "color": "#2c3122",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 35
-   }
-  },
-  {
-   "id": "lantern_iron_duelist_legs",
-   "name": "Vigil Leggings",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "bottom": {
-     "id": "leggings",
-     "color": "#282c1f",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25
-   }
-  },
-  {
-   "id": "lantern_iron_duelist_feet",
-   "name": "Cloister Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "shoes": {
-     "id": "ankle_boots",
-     "color": "#21251a",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 5,
-    "hp": 15
-   }
-  },
-  {
    "id": "lantern_iron_arcanist_weapon",
    "name": "Halo Staff",
    "slot": "weapon",
@@ -1835,81 +1452,36 @@
    }
   },
   {
-   "id": "lantern_iron_arcanist_head",
-   "name": "Rune Helm",
-   "slot": "head",
+   "id": "lantern_iron_arcanist_armour",
+   "name": "Lantern-iron Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 3,
    "set": "Lantern-iron",
+   "parts": [
+    "Rune Helm",
+    "High-collar Robe",
+    "Cloister Pleats",
+    "Cloister Slippers"
+   ],
    "look": {
     "hat": {
      "id": "rune_helm",
      "color": "#2c3122",
      "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 20,
-    "mp": 8
-   }
-  },
-  {
-   "id": "lantern_iron_arcanist_chest",
-   "name": "High-collar Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
+    },
     "top": {
      "id": "high_collar_robe",
      "color": "#2c3122",
      "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 35,
-    "mp": 14
-   }
-  },
-  {
-   "id": "lantern_iron_arcanist_legs",
-   "name": "Cloister Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#282c1f",
      "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25,
-    "mp": 10
-   }
-  },
-  {
-   "id": "lantern_iron_arcanist_feet",
-   "name": "Cloister Slippers",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#21251a",
@@ -1917,9 +1489,29 @@
     }
    },
    "stats": {
-    "def": 5,
-    "hp": 15,
-    "mp": 6
+    "def": 34,
+    "hp": 95
+   }
+  },
+  {
+   "id": "lantern_iron_arcanist_offhand",
+   "name": "Vigil Cresset",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 3,
+   "set": "Lantern-iron",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_lantern_cresset"
+    }
+   },
+   "stats": {
+    "spell": 4,
+    "hp": 8
    }
   },
   {
@@ -1941,6 +1533,48 @@
    },
    "stats": {
     "power": 20
+   }
+  },
+  {
+   "id": "lantern_iron_warden_armour",
+   "name": "Lantern-iron Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 3,
+   "set": "Lantern-iron",
+   "parts": [
+    "Plate Helm",
+    "Order Surcoat",
+    "Order Chausses",
+    "Order Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "plate_helm",
+     "color": "#2c3122",
+     "color2": "#c6e05a"
+    },
+    "top": {
+     "id": "surcoat",
+     "color": "#2c3122",
+     "color2": "#c6e05a"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#282c1f",
+     "color2": "#c6e05a"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#21251a",
+     "color2": "#c6e05a"
+    }
+   },
+   "stats": {
+    "def": 34,
+    "hp": 95
    }
   },
   {
@@ -1968,94 +1602,6 @@
    }
   },
   {
-   "id": "lantern_iron_warden_head",
-   "name": "Plate Helm",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "hat": {
-     "id": "plate_helm",
-     "color": "#2c3122",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 20,
-    "mp": 8
-   }
-  },
-  {
-   "id": "lantern_iron_warden_chest",
-   "name": "Order Surcoat",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "top": {
-     "id": "surcoat",
-     "color": "#2c3122",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 35,
-    "mp": 14
-   }
-  },
-  {
-   "id": "lantern_iron_warden_legs",
-   "name": "Order Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#282c1f",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25,
-    "mp": 10
-   }
-  },
-  {
-   "id": "lantern_iron_warden_feet",
-   "name": "Order Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 3,
-   "set": "Lantern-iron",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#21251a",
-     "color2": "#c6e05a"
-    }
-   },
-   "stats": {
-    "def": 5,
-    "hp": 15,
-    "mp": 6
-   }
-  },
-  {
    "id": "wyrmscale_vanguard_weapon",
    "name": "Spinebreaker Hammer",
    "slot": "weapon",
@@ -2077,78 +1623,36 @@
    }
   },
   {
-   "id": "wyrmscale_vanguard_head",
-   "name": "Wyrm Helm",
-   "slot": "head",
+   "id": "wyrmscale_vanguard_armour",
+   "name": "Wyrmscale Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 4,
    "set": "Wyrmscale",
+   "parts": [
+    "Wyrm Helm",
+    "Scale Plate",
+    "Scale Greaves",
+    "Clawed Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "dragon_helm",
      "color": "#4a5a68",
      "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25
-   }
-  },
-  {
-   "id": "wyrmscale_vanguard_chest",
-   "name": "Scale Plate",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
+    },
     "top": {
      "id": "scale_plate",
      "color": "#4a5a68",
      "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43
-   }
-  },
-  {
-   "id": "wyrmscale_vanguard_legs",
-   "name": "Scale Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
+    },
     "bottom": {
      "id": "greaves",
      "color": "#43515e",
      "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 31
-   }
-  },
-  {
-   "id": "wyrmscale_vanguard_feet",
-   "name": "Clawed Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#38444e",
@@ -2156,8 +1660,29 @@
     }
    },
    "stats": {
-    "def": 7,
-    "hp": 19
+    "def": 43,
+    "hp": 118
+   }
+  },
+  {
+   "id": "wyrmscale_vanguard_offhand",
+   "name": "Scaleback Bracers",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 4,
+   "set": "Wyrmscale",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_drakehide"
+    }
+   },
+   "stats": {
+    "def": 8,
+    "crit": 3
    }
   },
   {
@@ -2179,6 +1704,48 @@
    },
    "stats": {
     "power": 25
+   }
+  },
+  {
+   "id": "wyrmscale_duelist_armour",
+   "name": "Wyrmscale Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 4,
+   "set": "Wyrmscale",
+   "parts": [
+    "Scale Mask",
+    "Scaled Doublet",
+    "Scaled Chaps",
+    "Ridge Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "war_helm",
+     "color": "#4a5a68",
+     "color2": "#e0b040"
+    },
+    "top": {
+     "id": "doublet",
+     "color": "#4a5a68",
+     "color2": "#e0b040"
+    },
+    "bottom": {
+     "id": "g5_leather_chaps",
+     "color": "#43515e",
+     "color2": "#e0b040"
+    },
+    "shoes": {
+     "id": "g5_leather_cuffboots",
+     "color": "#38444e",
+     "color2": "#e0b040"
+    }
+   },
+   "stats": {
+    "def": 43,
+    "hp": 118
    }
   },
   {
@@ -2205,90 +1772,6 @@
    }
   },
   {
-   "id": "wyrmscale_duelist_head",
-   "name": "Scale Mask",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "hat": {
-     "id": "war_helm",
-     "color": "#4a5a68",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25
-   }
-  },
-  {
-   "id": "wyrmscale_duelist_chest",
-   "name": "Scaled Doublet",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "top": {
-     "id": "doublet",
-     "color": "#4a5a68",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43
-   }
-  },
-  {
-   "id": "wyrmscale_duelist_legs",
-   "name": "Scaled Chaps",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "bottom": {
-     "id": "g5_leather_chaps",
-     "color": "#43515e",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 31
-   }
-  },
-  {
-   "id": "wyrmscale_duelist_feet",
-   "name": "Ridge Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "shoes": {
-     "id": "g5_leather_cuffboots",
-     "color": "#38444e",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 19
-   }
-  },
-  {
    "id": "wyrmscale_arcanist_weapon",
    "name": "Horn Staff",
    "slot": "weapon",
@@ -2311,81 +1794,36 @@
    }
   },
   {
-   "id": "wyrmscale_arcanist_head",
-   "name": "Horned Circlet",
-   "slot": "head",
+   "id": "wyrmscale_arcanist_armour",
+   "name": "Wyrmscale Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 4,
    "set": "Wyrmscale",
+   "parts": [
+    "Horned Circlet",
+    "Smoke Vestment",
+    "Ash Pleats",
+    "Ash Curltoes"
+   ],
    "look": {
     "hat": {
      "id": "circlet",
      "color": "#4a5a68",
      "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25,
-    "mp": 10
-   }
-  },
-  {
-   "id": "wyrmscale_arcanist_chest",
-   "name": "Smoke Vestment",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
+    },
     "top": {
      "id": "g5_cloth_vestment",
      "color": "#4a5a68",
      "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43,
-    "mp": 17
-   }
-  },
-  {
-   "id": "wyrmscale_arcanist_legs",
-   "name": "Ash Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#43515e",
      "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 31,
-    "mp": 12
-   }
-  },
-  {
-   "id": "wyrmscale_arcanist_feet",
-   "name": "Ash Curltoes",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#38444e",
@@ -2393,9 +1831,29 @@
     }
    },
    "stats": {
-    "def": 7,
-    "hp": 19,
-    "mp": 8
+    "def": 43,
+    "hp": 118
+   }
+  },
+  {
+   "id": "wyrmscale_arcanist_offhand",
+   "name": "Scale-bound Tome",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 4,
+   "set": "Wyrmscale",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "held_ow-tome"
+    }
+   },
+   "stats": {
+    "spell": 5,
+    "hp": 9
    }
   },
   {
@@ -2417,6 +1875,48 @@
    },
    "stats": {
     "power": 25
+   }
+  },
+  {
+   "id": "wyrmscale_warden_armour",
+   "name": "Wyrmscale Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 4,
+   "set": "Wyrmscale",
+   "parts": [
+    "Crested Helm",
+    "Scale Hauberk",
+    "Scale Chausses",
+    "Scale Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "horned_helm",
+     "color": "#4a5a68",
+     "color2": "#e0b040"
+    },
+    "top": {
+     "id": "g5_mail_hauberk",
+     "color": "#4a5a68",
+     "color2": "#e0b040"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#43515e",
+     "color2": "#e0b040"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#38444e",
+     "color2": "#e0b040"
+    }
+   },
+   "stats": {
+    "def": 43,
+    "hp": 118
    }
   },
   {
@@ -2443,94 +1943,6 @@
    }
   },
   {
-   "id": "wyrmscale_warden_head",
-   "name": "Crested Helm",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "hat": {
-     "id": "horned_helm",
-     "color": "#4a5a68",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 25,
-    "mp": 10
-   }
-  },
-  {
-   "id": "wyrmscale_warden_chest",
-   "name": "Scale Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "top": {
-     "id": "g5_mail_hauberk",
-     "color": "#4a5a68",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43,
-    "mp": 17
-   }
-  },
-  {
-   "id": "wyrmscale_warden_legs",
-   "name": "Scale Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#43515e",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 31,
-    "mp": 12
-   }
-  },
-  {
-   "id": "wyrmscale_warden_feet",
-   "name": "Scale Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 4,
-   "set": "Wyrmscale",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#38444e",
-     "color2": "#e0b040"
-    }
-   },
-   "stats": {
-    "def": 7,
-    "hp": 19,
-    "mp": 8
-   }
-  },
-  {
    "id": "crownfire_vanguard_weapon",
    "name": "Crownfire Greatsword",
    "slot": "weapon",
@@ -2552,78 +1964,36 @@
    }
   },
   {
-   "id": "crownfire_vanguard_head",
-   "name": "Crowned Helm",
-   "slot": "head",
+   "id": "crownfire_vanguard_armour",
+   "name": "Crownfire Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 5,
    "set": "Crownfire",
+   "parts": [
+    "Crowned Helm",
+    "Crownfire Plate",
+    "Crownfire Greaves",
+    "Gilded Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "great_helm",
      "color": "#e8dcc0",
      "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 30
-   }
-  },
-  {
-   "id": "crownfire_vanguard_chest",
-   "name": "Crownfire Plate",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
+    },
     "top": {
      "id": "plate",
      "color": "#e8dcc0",
      "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52
-   }
-  },
-  {
-   "id": "crownfire_vanguard_legs",
-   "name": "Crownfire Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
+    },
     "bottom": {
      "id": "g5_plate_cuisses",
      "color": "#d1c6ad",
      "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37
-   }
-  },
-  {
-   "id": "crownfire_vanguard_feet",
-   "name": "Gilded Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#aea590",
@@ -2631,8 +2001,29 @@
     }
    },
    "stats": {
-    "def": 8,
-    "hp": 22
+    "def": 52,
+    "hp": 141
+   }
+  },
+  {
+   "id": "crownfire_vanguard_offhand",
+   "name": "Goldmane Vambraces",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 5,
+   "set": "Crownfire",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_goldmane"
+    }
+   },
+   "stats": {
+    "def": 10,
+    "crit": 3
    }
   },
   {
@@ -2654,6 +2045,48 @@
    },
    "stats": {
     "power": 29
+   }
+  },
+  {
+   "id": "crownfire_duelist_armour",
+   "name": "Crownfire Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 5,
+   "set": "Crownfire",
+   "parts": [
+    "Gold Circlet",
+    "Silk Duster",
+    "Gilded Leggings",
+    "Gilded Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "circlet",
+     "color": "#e8dcc0",
+     "color2": "#d8a020"
+    },
+    "top": {
+     "id": "silks",
+     "color": "#e8dcc0",
+     "color2": "#d8a020"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#d1c6ad",
+     "color2": "#d8a020"
+    },
+    "shoes": {
+     "id": "knee_boots",
+     "color": "#aea590",
+     "color2": "#d8a020"
+    }
+   },
+   "stats": {
+    "def": 52,
+    "hp": 141
    }
   },
   {
@@ -2680,90 +2113,6 @@
    }
   },
   {
-   "id": "crownfire_duelist_head",
-   "name": "Gold Circlet",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
-    "hat": {
-     "id": "circlet",
-     "color": "#e8dcc0",
-     "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 30
-   }
-  },
-  {
-   "id": "crownfire_duelist_chest",
-   "name": "Silk Duster",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
-    "top": {
-     "id": "silks",
-     "color": "#e8dcc0",
-     "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52
-   }
-  },
-  {
-   "id": "crownfire_duelist_legs",
-   "name": "Gilded Leggings",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
-    "bottom": {
-     "id": "leggings",
-     "color": "#d1c6ad",
-     "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37
-   }
-  },
-  {
-   "id": "crownfire_duelist_feet",
-   "name": "Gilded Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
-    "shoes": {
-     "id": "knee_boots",
-     "color": "#aea590",
-     "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 8,
-    "hp": 22
-   }
-  },
-  {
    "id": "crownfire_arcanist_weapon",
    "name": "Spire of Crownhollow",
    "slot": "weapon",
@@ -2786,81 +2135,36 @@
    }
   },
   {
-   "id": "crownfire_arcanist_head",
-   "name": "Starlit Hat",
-   "slot": "head",
+   "id": "crownfire_arcanist_armour",
+   "name": "Crownfire Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 5,
    "set": "Crownfire",
+   "parts": [
+    "Starlit Hat",
+    "Crownfire Robe",
+    "Gilded Pleats",
+    "Gilded Curltoes"
+   ],
    "look": {
     "hat": {
      "id": "wizard",
      "color": "#e8dcc0",
      "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 30,
-    "mp": 12
-   }
-  },
-  {
-   "id": "crownfire_arcanist_chest",
-   "name": "Crownfire Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
+    },
     "top": {
      "id": "trim_robe",
      "color": "#e8dcc0",
      "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52,
-    "mp": 21
-   }
-  },
-  {
-   "id": "crownfire_arcanist_legs",
-   "name": "Gilded Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#d1c6ad",
      "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37,
-    "mp": 15
-   }
-  },
-  {
-   "id": "crownfire_arcanist_feet",
-   "name": "Gilded Curltoes",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#aea590",
@@ -2868,9 +2172,29 @@
     }
    },
    "stats": {
-    "def": 8,
-    "hp": 22,
-    "mp": 9
+    "def": 52,
+    "hp": 141
+   }
+  },
+  {
+   "id": "crownfire_arcanist_offhand",
+   "name": "Crownfire Lantern",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 5,
+   "set": "Crownfire",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_lantern_storm"
+    }
+   },
+   "stats": {
+    "spell": 6,
+    "hp": 11
    }
   },
   {
@@ -2892,6 +2216,48 @@
    },
    "stats": {
     "power": 29
+   }
+  },
+  {
+   "id": "crownfire_warden_armour",
+   "name": "Crownfire Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 5,
+   "set": "Crownfire",
+   "parts": [
+    "Bell Helm",
+    "Crownfire Surcoat",
+    "Gilded Chausses",
+    "Gilded Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "plate_helm",
+     "color": "#e8dcc0",
+     "color2": "#d8a020"
+    },
+    "top": {
+     "id": "surcoat",
+     "color": "#e8dcc0",
+     "color2": "#d8a020"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#d1c6ad",
+     "color2": "#d8a020"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#aea590",
+     "color2": "#d8a020"
+    }
+   },
+   "stats": {
+    "def": 52,
+    "hp": 141
    }
   },
   {
@@ -2919,91 +2285,94 @@
    }
   },
   {
-   "id": "crownfire_warden_head",
-   "name": "Bell Helm",
-   "slot": "head",
+   "id": "crownfire_warden_censer",
+   "name": "Crownfire Censer",
+   "slot": "offhand",
    "cls": [
     "warden"
    ],
    "chapter": 5,
    "set": "Crownfire",
+   "hand": "off",
+   "offKind": "censer",
    "look": {
-    "hat": {
-     "id": "plate_helm",
-     "color": "#e8dcc0",
-     "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 30,
-    "mp": 12
-   }
-  },
-  {
-   "id": "crownfire_warden_chest",
-   "name": "Crownfire Surcoat",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
-    "top": {
-     "id": "surcoat",
-     "color": "#e8dcc0",
-     "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52,
-    "mp": 21
-   }
-  },
-  {
-   "id": "crownfire_warden_legs",
-   "name": "Gilded Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#d1c6ad",
-     "color2": "#d8a020"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37,
-    "mp": 15
-   }
-  },
-  {
-   "id": "crownfire_warden_feet",
-   "name": "Gilded Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 5,
-   "set": "Crownfire",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#aea590",
-     "color2": "#d8a020"
+    "hip": {
+     "id": "held_censer"
     }
    },
    "stats": {
     "def": 8,
-    "hp": 22,
-    "mp": 9
+    "spell": 10
+   },
+   "effect": {
+    "id": "healbonus",
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "crownfire_duelist_buckler",
+   "name": "Gilded Buckler",
+   "slot": "offhand",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 5,
+   "set": "Crownfire",
+   "hand": "off",
+   "offKind": "buckler",
+   "look": {
+    "offhand": {
+     "id": "small_targe",
+     "color": "#d8a020"
+    }
+   },
+   "stats": {
+    "def": 12,
+    "block": 8
+   }
+  },
+  {
+   "id": "crownfire_vanguard_shield",
+   "name": "Crownfire Arm-shield",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 5,
+   "set": "Crownfire",
+   "hand": "off",
+   "offKind": "strap",
+   "look": {
+    "offhand": {
+     "id": "oak_buckler",
+     "color": "#d8a020"
+    }
+   },
+   "stats": {
+    "def": 14,
+    "block": 8
+   }
+  },
+  {
+   "id": "crownfire_arcanist_ward",
+   "name": "Armillary Ward",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 5,
+   "set": "Crownfire",
+   "hand": "off",
+   "offKind": "ward",
+   "look": {
+    "hip": {
+     "id": "wpn_orb_armillary"
+    }
+   },
+   "stats": {
+    "spell": 4,
+    "def": 7,
+    "block": 8
    }
   },
   {
@@ -3028,78 +2397,36 @@
    }
   },
   {
-   "id": "hollow_hunter_vanguard_head",
-   "name": "Lamp-hood Helm",
-   "slot": "head",
+   "id": "hollow_hunter_vanguard_armour",
+   "name": "Hollow-hunter Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 6,
    "set": "Hollow-hunter",
+   "parts": [
+    "Lamp-hood Helm",
+    "Rootproof Coat",
+    "Trench Greaves",
+    "Mire Boots"
+   ],
    "look": {
     "hat": {
      "id": "great_helm",
      "color": "#3a4a5a",
      "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 12,
-    "hp": 32
-   }
-  },
-  {
-   "id": "hollow_hunter_vanguard_chest",
-   "name": "Rootproof Coat",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
+    },
     "top": {
      "id": "scale_plate",
      "color": "#3a4a5a",
      "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 56
-   }
-  },
-  {
-   "id": "hollow_hunter_vanguard_legs",
-   "name": "Trench Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
+    },
     "bottom": {
      "id": "greaves",
      "color": "#344351",
      "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 40
-   }
-  },
-  {
-   "id": "hollow_hunter_vanguard_feet",
-   "name": "Mire Boots",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
+    },
     "shoes": {
      "id": "heavy",
      "color": "#2c3844",
@@ -3107,8 +2434,29 @@
     }
    },
    "stats": {
-    "def": 9,
-    "hp": 24
+    "def": 57,
+    "hp": 152
+   }
+  },
+  {
+   "id": "hollow_hunter_vanguard_offhand",
+   "name": "Lamp-watch Bracers",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 6,
+   "set": "Hollow-hunter",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_northwatch"
+    }
+   },
+   "stats": {
+    "def": 10,
+    "crit": 4
    }
   },
   {
@@ -3130,6 +2478,48 @@
    },
    "stats": {
     "power": 32
+   }
+  },
+  {
+   "id": "hollow_hunter_duelist_armour",
+   "name": "Hollow-hunter Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 6,
+   "set": "Hollow-hunter",
+   "parts": [
+    "Watch Hood",
+    "Hunter's Jerkin",
+    "Trench Chaps",
+    "Quiet Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "hood_down",
+     "color": "#3a4a5a",
+     "color2": "#a8c8e0"
+    },
+    "top": {
+     "id": "g5_leather_brigandine",
+     "color": "#3a4a5a",
+     "color2": "#a8c8e0"
+    },
+    "bottom": {
+     "id": "g5_leather_chaps",
+     "color": "#344351",
+     "color2": "#a8c8e0"
+    },
+    "shoes": {
+     "id": "g5_leather_cuffboots",
+     "color": "#2c3844",
+     "color2": "#a8c8e0"
+    }
+   },
+   "stats": {
+    "def": 57,
+    "hp": 152
    }
   },
   {
@@ -3156,90 +2546,6 @@
    }
   },
   {
-   "id": "hollow_hunter_duelist_head",
-   "name": "Watch Hood",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "hat": {
-     "id": "hood_down",
-     "color": "#3a4a5a",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 12,
-    "hp": 32
-   }
-  },
-  {
-   "id": "hollow_hunter_duelist_chest",
-   "name": "Hunter's Jerkin",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "top": {
-     "id": "g5_leather_brigandine",
-     "color": "#3a4a5a",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 56
-   }
-  },
-  {
-   "id": "hollow_hunter_duelist_legs",
-   "name": "Trench Chaps",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "bottom": {
-     "id": "g5_leather_chaps",
-     "color": "#344351",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 40
-   }
-  },
-  {
-   "id": "hollow_hunter_duelist_feet",
-   "name": "Quiet Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "shoes": {
-     "id": "g5_leather_cuffboots",
-     "color": "#2c3844",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 24
-   }
-  },
-  {
    "id": "hollow_hunter_arcanist_weapon",
    "name": "Bluelamp Staff",
    "slot": "weapon",
@@ -3262,81 +2568,36 @@
    }
   },
   {
-   "id": "hollow_hunter_arcanist_head",
-   "name": "Mist Hood",
-   "slot": "head",
+   "id": "hollow_hunter_arcanist_armour",
+   "name": "Hollow-hunter Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 6,
    "set": "Hollow-hunter",
+   "parts": [
+    "Mist Hood",
+    "Gravewarden Robe",
+    "Mist Pleats",
+    "Damp Slippers"
+   ],
    "look": {
     "hat": {
      "id": "hood",
      "color": "#3a4a5a",
      "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 12,
-    "hp": 32,
-    "mp": 13
-   }
-  },
-  {
-   "id": "hollow_hunter_arcanist_chest",
-   "name": "Gravewarden Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
+    },
     "top": {
      "id": "high_collar_robe",
      "color": "#3a4a5a",
      "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 56,
-    "mp": 22
-   }
-  },
-  {
-   "id": "hollow_hunter_arcanist_legs",
-   "name": "Mist Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#344351",
      "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 40,
-    "mp": 16
-   }
-  },
-  {
-   "id": "hollow_hunter_arcanist_feet",
-   "name": "Damp Slippers",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#2c3844",
@@ -3344,9 +2605,29 @@
     }
    },
    "stats": {
-    "def": 9,
-    "hp": 24,
-    "mp": 10
+    "def": 57,
+    "hp": 152
+   }
+  },
+  {
+   "id": "hollow_hunter_arcanist_offhand",
+   "name": "Grave-lamp Grimoire",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 6,
+   "set": "Hollow-hunter",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_tome_chained"
+    }
+   },
+   "stats": {
+    "spell": 6,
+    "hp": 12
    }
   },
   {
@@ -3368,6 +2649,48 @@
    },
    "stats": {
     "power": 32
+   }
+  },
+  {
+   "id": "hollow_hunter_warden_armour",
+   "name": "Hollow-hunter Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 6,
+   "set": "Hollow-hunter",
+   "parts": [
+    "Vigil Coif",
+    "Watchman Hauberk",
+    "Watch Chausses",
+    "Watch Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "g5_mail_cap",
+     "color": "#3a4a5a",
+     "color2": "#a8c8e0"
+    },
+    "top": {
+     "id": "g5_mail_hauberk",
+     "color": "#3a4a5a",
+     "color2": "#a8c8e0"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#344351",
+     "color2": "#a8c8e0"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#2c3844",
+     "color2": "#a8c8e0"
+    }
+   },
+   "stats": {
+    "def": 57,
+    "hp": 152
    }
   },
   {
@@ -3394,94 +2717,6 @@
    }
   },
   {
-   "id": "hollow_hunter_warden_head",
-   "name": "Vigil Coif",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "hat": {
-     "id": "g5_mail_cap",
-     "color": "#3a4a5a",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 12,
-    "hp": 32,
-    "mp": 13
-   }
-  },
-  {
-   "id": "hollow_hunter_warden_chest",
-   "name": "Watchman Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "top": {
-     "id": "g5_mail_hauberk",
-     "color": "#3a4a5a",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 56,
-    "mp": 22
-   }
-  },
-  {
-   "id": "hollow_hunter_warden_legs",
-   "name": "Watch Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#344351",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 40,
-    "mp": 16
-   }
-  },
-  {
-   "id": "hollow_hunter_warden_feet",
-   "name": "Watch Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 6,
-   "set": "Hollow-hunter",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#2c3844",
-     "color2": "#a8c8e0"
-    }
-   },
-   "stats": {
-    "def": 9,
-    "hp": 24,
-    "mp": 10
-   }
-  },
-  {
    "id": "silver_outlaw_vanguard_weapon",
    "name": "Outlaw Headsman",
    "slot": "weapon",
@@ -3503,78 +2738,36 @@
    }
   },
   {
-   "id": "silver_outlaw_vanguard_head",
-   "name": "Stripped Armet",
-   "slot": "head",
+   "id": "silver_outlaw_vanguard_armour",
+   "name": "Silver Outlaw Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 7,
    "set": "Silver Outlaw",
+   "parts": [
+    "Stripped Armet",
+    "Defaced Cuirass",
+    "Silver Cuisses",
+    "Silver Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "g5_plate_armet",
      "color": "#b8c0cc",
      "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 34
-   }
-  },
-  {
-   "id": "silver_outlaw_vanguard_chest",
-   "name": "Defaced Cuirass",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
+    },
     "top": {
      "id": "g5_plate_cuirass",
      "color": "#b8c0cc",
      "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 22,
-    "hp": 60
-   }
-  },
-  {
-   "id": "silver_outlaw_vanguard_legs",
-   "name": "Silver Cuisses",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
+    },
     "bottom": {
      "id": "g5_plate_cuisses",
      "color": "#a6adb8",
      "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43
-   }
-  },
-  {
-   "id": "silver_outlaw_vanguard_feet",
-   "name": "Silver Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#8a9099",
@@ -3582,8 +2775,29 @@
     }
    },
    "stats": {
-    "def": 10,
-    "hp": 26
+    "def": 61,
+    "hp": 163
+   }
+  },
+  {
+   "id": "silver_outlaw_vanguard_offhand",
+   "name": "Stripped Vambraces",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 7,
+   "set": "Silver Outlaw",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_stormvane"
+    }
+   },
+   "stats": {
+    "def": 11,
+    "crit": 4
    }
   },
   {
@@ -3605,6 +2819,48 @@
    },
    "stats": {
     "power": 34
+   }
+  },
+  {
+   "id": "silver_outlaw_duelist_armour",
+   "name": "Silver Outlaw Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 7,
+   "set": "Silver Outlaw",
+   "parts": [
+    "Outlaw Tricorn",
+    "Stolen Silks",
+    "Road Leggings",
+    "Highway Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "tricorn",
+     "color": "#b8c0cc",
+     "color2": "#2a3a6a"
+    },
+    "top": {
+     "id": "silks",
+     "color": "#b8c0cc",
+     "color2": "#2a3a6a"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#a6adb8",
+     "color2": "#2a3a6a"
+    },
+    "shoes": {
+     "id": "knee_boots",
+     "color": "#8a9099",
+     "color2": "#2a3a6a"
+    }
+   },
+   "stats": {
+    "def": 61,
+    "hp": 163
    }
   },
   {
@@ -3631,90 +2887,6 @@
    }
   },
   {
-   "id": "silver_outlaw_duelist_head",
-   "name": "Outlaw Tricorn",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "hat": {
-     "id": "tricorn",
-     "color": "#b8c0cc",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 34
-   }
-  },
-  {
-   "id": "silver_outlaw_duelist_chest",
-   "name": "Stolen Silks",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "top": {
-     "id": "silks",
-     "color": "#b8c0cc",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 22,
-    "hp": 60
-   }
-  },
-  {
-   "id": "silver_outlaw_duelist_legs",
-   "name": "Road Leggings",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "bottom": {
-     "id": "leggings",
-     "color": "#a6adb8",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43
-   }
-  },
-  {
-   "id": "silver_outlaw_duelist_feet",
-   "name": "Highway Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "shoes": {
-     "id": "knee_boots",
-     "color": "#8a9099",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 10,
-    "hp": 26
-   }
-  },
-  {
    "id": "silver_outlaw_arcanist_weapon",
    "name": "Moonsilver Rod",
    "slot": "weapon",
@@ -3737,81 +2909,36 @@
    }
   },
   {
-   "id": "silver_outlaw_arcanist_head",
-   "name": "Silver Circlet",
-   "slot": "head",
+   "id": "silver_outlaw_arcanist_armour",
+   "name": "Silver Outlaw Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 7,
    "set": "Silver Outlaw",
+   "parts": [
+    "Silver Circlet",
+    "Exile Vestment",
+    "Exile Pleats",
+    "Exile Curltoes"
+   ],
    "look": {
     "hat": {
      "id": "circlet",
      "color": "#b8c0cc",
      "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 34,
-    "mp": 14
-   }
-  },
-  {
-   "id": "silver_outlaw_arcanist_chest",
-   "name": "Exile Vestment",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
+    },
     "top": {
      "id": "g5_cloth_vestment",
      "color": "#b8c0cc",
      "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 22,
-    "hp": 60,
-    "mp": 24
-   }
-  },
-  {
-   "id": "silver_outlaw_arcanist_legs",
-   "name": "Exile Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#a6adb8",
      "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43,
-    "mp": 17
-   }
-  },
-  {
-   "id": "silver_outlaw_arcanist_feet",
-   "name": "Exile Curltoes",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#8a9099",
@@ -3819,9 +2946,29 @@
     }
    },
    "stats": {
-    "def": 10,
-    "hp": 26,
-    "mp": 10
+    "def": 61,
+    "hp": 163
+   }
+  },
+  {
+   "id": "silver_outlaw_arcanist_offhand",
+   "name": "Exile Lamp",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 7,
+   "set": "Silver Outlaw",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_lantern_tinwork"
+    }
+   },
+   "stats": {
+    "spell": 7,
+    "hp": 13
    }
   },
   {
@@ -3843,6 +2990,48 @@
    },
    "stats": {
     "power": 34
+   }
+  },
+  {
+   "id": "silver_outlaw_warden_armour",
+   "name": "Silver Outlaw Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 7,
+   "set": "Silver Outlaw",
+   "parts": [
+    "Silver Plate Helm",
+    "Outlaw Surcoat",
+    "Silver Chausses",
+    "Silver Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "plate_helm",
+     "color": "#b8c0cc",
+     "color2": "#2a3a6a"
+    },
+    "top": {
+     "id": "surcoat",
+     "color": "#b8c0cc",
+     "color2": "#2a3a6a"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#a6adb8",
+     "color2": "#2a3a6a"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#8a9099",
+     "color2": "#2a3a6a"
+    }
+   },
+   "stats": {
+    "def": 61,
+    "hp": 163
    }
   },
   {
@@ -3870,94 +3059,6 @@
    }
   },
   {
-   "id": "silver_outlaw_warden_head",
-   "name": "Silver Plate Helm",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "hat": {
-     "id": "plate_helm",
-     "color": "#b8c0cc",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 13,
-    "hp": 34,
-    "mp": 14
-   }
-  },
-  {
-   "id": "silver_outlaw_warden_chest",
-   "name": "Outlaw Surcoat",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "top": {
-     "id": "surcoat",
-     "color": "#b8c0cc",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 22,
-    "hp": 60,
-    "mp": 24
-   }
-  },
-  {
-   "id": "silver_outlaw_warden_legs",
-   "name": "Silver Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#a6adb8",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 43,
-    "mp": 17
-   }
-  },
-  {
-   "id": "silver_outlaw_warden_feet",
-   "name": "Silver Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 7,
-   "set": "Silver Outlaw",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#8a9099",
-     "color2": "#2a3a6a"
-    }
-   },
-   "stats": {
-    "def": 10,
-    "hp": 26,
-    "mp": 10
-   }
-  },
-  {
    "id": "kiln_glass_vanguard_weapon",
    "name": "Glassfire Flamberge",
    "slot": "weapon",
@@ -3979,78 +3080,36 @@
    }
   },
   {
-   "id": "kiln_glass_vanguard_head",
-   "name": "Kiln Helm",
-   "slot": "head",
+   "id": "kiln_glass_vanguard_armour",
+   "name": "Kiln-glass Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 8,
    "set": "Kiln-glass",
+   "parts": [
+    "Kiln Helm",
+    "Slag Plate",
+    "Slag Greaves",
+    "Ashwalk Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "war_helm",
      "color": "#2e4a32",
      "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37
-   }
-  },
-  {
-   "id": "kiln_glass_vanguard_chest",
-   "name": "Slag Plate",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
+    },
     "top": {
      "id": "plate",
      "color": "#2e4a32",
      "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 24,
-    "hp": 64
-   }
-  },
-  {
-   "id": "kiln_glass_vanguard_legs",
-   "name": "Slag Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
+    },
     "bottom": {
      "id": "greaves",
      "color": "#29432d",
      "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 17,
-    "hp": 46
-   }
-  },
-  {
-   "id": "kiln_glass_vanguard_feet",
-   "name": "Ashwalk Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#233826",
@@ -4058,8 +3117,29 @@
     }
    },
    "stats": {
-    "def": 10,
-    "hp": 28
+    "def": 65,
+    "hp": 175
+   }
+  },
+  {
+   "id": "kiln_glass_vanguard_offhand",
+   "name": "Slagguard Vambraces",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 8,
+   "set": "Kiln-glass",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_ironjaw"
+    }
+   },
+   "stats": {
+    "def": 12,
+    "crit": 5
    }
   },
   {
@@ -4081,6 +3161,48 @@
    },
    "stats": {
     "power": 37
+   }
+  },
+  {
+   "id": "kiln_glass_duelist_armour",
+   "name": "Kiln-glass Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 8,
+   "set": "Kiln-glass",
+   "parts": [
+    "Glassblower Hood",
+    "Furnace Harness",
+    "Furnace Leggings",
+    "Ash Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "hood_down",
+     "color": "#2e4a32",
+     "color2": "#7affa0"
+    },
+    "top": {
+     "id": "strapped_leather",
+     "color": "#2e4a32",
+     "color2": "#7affa0"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#29432d",
+     "color2": "#7affa0"
+    },
+    "shoes": {
+     "id": "ankle_boots",
+     "color": "#233826",
+     "color2": "#7affa0"
+    }
+   },
+   "stats": {
+    "def": 65,
+    "hp": 175
    }
   },
   {
@@ -4107,90 +3229,6 @@
    }
   },
   {
-   "id": "kiln_glass_duelist_head",
-   "name": "Glassblower Hood",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
-    "hat": {
-     "id": "hood_down",
-     "color": "#2e4a32",
-     "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37
-   }
-  },
-  {
-   "id": "kiln_glass_duelist_chest",
-   "name": "Furnace Harness",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
-    "top": {
-     "id": "strapped_leather",
-     "color": "#2e4a32",
-     "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 24,
-    "hp": 64
-   }
-  },
-  {
-   "id": "kiln_glass_duelist_legs",
-   "name": "Furnace Leggings",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
-    "bottom": {
-     "id": "leggings",
-     "color": "#29432d",
-     "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 17,
-    "hp": 46
-   }
-  },
-  {
-   "id": "kiln_glass_duelist_feet",
-   "name": "Ash Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
-    "shoes": {
-     "id": "ankle_boots",
-     "color": "#233826",
-     "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 10,
-    "hp": 28
-   }
-  },
-  {
    "id": "kiln_glass_arcanist_weapon",
    "name": "Kilnheart Staff",
    "slot": "weapon",
@@ -4213,81 +3251,36 @@
    }
   },
   {
-   "id": "kiln_glass_arcanist_head",
-   "name": "Glass Crown",
-   "slot": "head",
+   "id": "kiln_glass_arcanist_armour",
+   "name": "Kiln-glass Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 8,
    "set": "Kiln-glass",
+   "parts": [
+    "Glass Crown",
+    "Kilnkeeper Robe",
+    "Glass Pleats",
+    "Cinder Slippers"
+   ],
    "look": {
     "hat": {
      "id": "rune_helm",
      "color": "#2e4a32",
      "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37,
-    "mp": 15
-   }
-  },
-  {
-   "id": "kiln_glass_arcanist_chest",
-   "name": "Kilnkeeper Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
+    },
     "top": {
      "id": "trim_robe",
      "color": "#2e4a32",
      "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 24,
-    "hp": 64,
-    "mp": 26
-   }
-  },
-  {
-   "id": "kiln_glass_arcanist_legs",
-   "name": "Glass Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#29432d",
      "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 17,
-    "hp": 46,
-    "mp": 18
-   }
-  },
-  {
-   "id": "kiln_glass_arcanist_feet",
-   "name": "Cinder Slippers",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#233826",
@@ -4295,9 +3288,29 @@
     }
    },
    "stats": {
-    "def": 10,
-    "hp": 28,
-    "mp": 11
+    "def": 65,
+    "hp": 175
+   }
+  },
+  {
+   "id": "kiln_glass_arcanist_offhand",
+   "name": "Glassblower’s Folio",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 8,
+   "set": "Kiln-glass",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_tome_folio"
+    }
+   },
+   "stats": {
+    "spell": 7,
+    "hp": 14
    }
   },
   {
@@ -4319,6 +3332,48 @@
    },
    "stats": {
     "power": 37
+   }
+  },
+  {
+   "id": "kiln_glass_warden_armour",
+   "name": "Kiln-glass Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 8,
+   "set": "Kiln-glass",
+   "parts": [
+    "Kiln Plate Helm",
+    "Kiln Hauberk",
+    "Kiln Chausses",
+    "Kiln Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "plate_helm",
+     "color": "#2e4a32",
+     "color2": "#7affa0"
+    },
+    "top": {
+     "id": "hauberk",
+     "color": "#2e4a32",
+     "color2": "#7affa0"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#29432d",
+     "color2": "#7affa0"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#233826",
+     "color2": "#7affa0"
+    }
+   },
+   "stats": {
+    "def": 65,
+    "hp": 175
    }
   },
   {
@@ -4345,91 +3400,94 @@
    }
   },
   {
-   "id": "kiln_glass_warden_head",
-   "name": "Kiln Plate Helm",
-   "slot": "head",
+   "id": "kiln_glass_warden_censer",
+   "name": "Kiln Censer",
+   "slot": "offhand",
    "cls": [
     "warden"
    ],
    "chapter": 8,
    "set": "Kiln-glass",
+   "hand": "off",
+   "offKind": "censer",
    "look": {
-    "hat": {
-     "id": "plate_helm",
-     "color": "#2e4a32",
-     "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 14,
-    "hp": 37,
-    "mp": 15
-   }
-  },
-  {
-   "id": "kiln_glass_warden_chest",
-   "name": "Kiln Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
-    "top": {
-     "id": "hauberk",
-     "color": "#2e4a32",
-     "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 24,
-    "hp": 64,
-    "mp": 26
-   }
-  },
-  {
-   "id": "kiln_glass_warden_legs",
-   "name": "Kiln Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#29432d",
-     "color2": "#7affa0"
-    }
-   },
-   "stats": {
-    "def": 17,
-    "hp": 46,
-    "mp": 18
-   }
-  },
-  {
-   "id": "kiln_glass_warden_feet",
-   "name": "Kiln Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 8,
-   "set": "Kiln-glass",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#233826",
-     "color2": "#7affa0"
+    "hip": {
+     "id": "held_censer"
     }
    },
    "stats": {
     "def": 10,
-    "hp": 28,
-    "mp": 11
+    "spell": 13
+   },
+   "effect": {
+    "id": "healbonus",
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "kiln_glass_duelist_buckler",
+   "name": "Kiln-glass Buckler",
+   "slot": "offhand",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 8,
+   "set": "Kiln-glass",
+   "hand": "off",
+   "offKind": "buckler",
+   "look": {
+    "offhand": {
+     "id": "oak_buckler",
+     "color": "#2e4a32"
+    }
+   },
+   "stats": {
+    "def": 15,
+    "block": 11
+   }
+  },
+  {
+   "id": "kiln_glass_vanguard_shield",
+   "name": "Slag Arm-shield",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 8,
+   "set": "Kiln-glass",
+   "hand": "off",
+   "offKind": "strap",
+   "look": {
+    "offhand": {
+     "id": "strap_scutcheon",
+     "color": "#2e4a32"
+    }
+   },
+   "stats": {
+    "def": 17,
+    "block": 11
+   }
+  },
+  {
+   "id": "kiln_glass_arcanist_ward",
+   "name": "Starglass Ward",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 8,
+   "set": "Kiln-glass",
+   "hand": "off",
+   "offKind": "ward",
+   "look": {
+    "hip": {
+     "id": "wpn_orb_starglass"
+    }
+   },
+   "stats": {
+    "spell": 6,
+    "def": 9,
+    "block": 11
    }
   },
   {
@@ -4454,78 +3512,36 @@
    }
   },
   {
-   "id": "wyrmfriend_vanguard_head",
-   "name": "Wyrmfriend Helm",
-   "slot": "head",
+   "id": "wyrmfriend_vanguard_armour",
+   "name": "Wyrmfriend Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 9,
    "set": "Wyrmfriend",
+   "parts": [
+    "Wyrmfriend Helm",
+    "Gold-scale Plate",
+    "Gold-scale Greaves",
+    "Talon Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "dragon_helm",
      "color": "#6a4a2a",
      "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 39
-   }
-  },
-  {
-   "id": "wyrmfriend_vanguard_chest",
-   "name": "Gold-scale Plate",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
+    },
     "top": {
      "id": "scale_plate",
      "color": "#6a4a2a",
      "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 26,
-    "hp": 69
-   }
-  },
-  {
-   "id": "wyrmfriend_vanguard_legs",
-   "name": "Gold-scale Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
+    },
     "bottom": {
      "id": "greaves",
      "color": "#5f4326",
      "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 18,
-    "hp": 49
-   }
-  },
-  {
-   "id": "wyrmfriend_vanguard_feet",
-   "name": "Talon Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#503820",
@@ -4533,8 +3549,29 @@
     }
    },
    "stats": {
-    "def": 11,
-    "hp": 29
+    "def": 70,
+    "hp": 186
+   }
+  },
+  {
+   "id": "wyrmfriend_vanguard_offhand",
+   "name": "Talon Bracers",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 9,
+   "set": "Wyrmfriend",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_gryphonmark"
+    }
+   },
+   "stats": {
+    "def": 13,
+    "crit": 5
    }
   },
   {
@@ -4556,6 +3593,48 @@
    },
    "stats": {
     "power": 39
+   }
+  },
+  {
+   "id": "wyrmfriend_duelist_armour",
+   "name": "Wyrmfriend Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 9,
+   "set": "Wyrmfriend",
+   "parts": [
+    "Wind Mask",
+    "Scale Duster",
+    "Scale Leggings",
+    "Rider Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "war_helm",
+     "color": "#6a4a2a",
+     "color2": "#ffc860"
+    },
+    "top": {
+     "id": "open_coat",
+     "color": "#6a4a2a",
+     "color2": "#ffc860"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#5f4326",
+     "color2": "#ffc860"
+    },
+    "shoes": {
+     "id": "knee_boots",
+     "color": "#503820",
+     "color2": "#ffc860"
+    }
+   },
+   "stats": {
+    "def": 70,
+    "hp": 186
    }
   },
   {
@@ -4582,90 +3661,6 @@
    }
   },
   {
-   "id": "wyrmfriend_duelist_head",
-   "name": "Wind Mask",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "hat": {
-     "id": "war_helm",
-     "color": "#6a4a2a",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 39
-   }
-  },
-  {
-   "id": "wyrmfriend_duelist_chest",
-   "name": "Scale Duster",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "top": {
-     "id": "open_coat",
-     "color": "#6a4a2a",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 26,
-    "hp": 69
-   }
-  },
-  {
-   "id": "wyrmfriend_duelist_legs",
-   "name": "Scale Leggings",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "bottom": {
-     "id": "leggings",
-     "color": "#5f4326",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 18,
-    "hp": 49
-   }
-  },
-  {
-   "id": "wyrmfriend_duelist_feet",
-   "name": "Rider Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "shoes": {
-     "id": "knee_boots",
-     "color": "#503820",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 29
-   }
-  },
-  {
    "id": "wyrmfriend_arcanist_weapon",
    "name": "Horn of the Old Wyrm",
    "slot": "weapon",
@@ -4688,81 +3683,36 @@
    }
   },
   {
-   "id": "wyrmfriend_arcanist_head",
-   "name": "Sunhorn Circlet",
-   "slot": "head",
+   "id": "wyrmfriend_arcanist_armour",
+   "name": "Wyrmfriend Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 9,
    "set": "Wyrmfriend",
+   "parts": [
+    "Sunhorn Circlet",
+    "Flight Robe",
+    "Flight Pleats",
+    "Flight Curltoes"
+   ],
    "look": {
     "hat": {
      "id": "circlet",
      "color": "#6a4a2a",
      "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 39,
-    "mp": 16
-   }
-  },
-  {
-   "id": "wyrmfriend_arcanist_chest",
-   "name": "Flight Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
+    },
     "top": {
      "id": "sash_robe",
      "color": "#6a4a2a",
      "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 26,
-    "hp": 69,
-    "mp": 28
-   }
-  },
-  {
-   "id": "wyrmfriend_arcanist_legs",
-   "name": "Flight Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#5f4326",
      "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 18,
-    "hp": 49,
-    "mp": 20
-   }
-  },
-  {
-   "id": "wyrmfriend_arcanist_feet",
-   "name": "Flight Curltoes",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#503820",
@@ -4770,9 +3720,29 @@
     }
    },
    "stats": {
-    "def": 11,
-    "hp": 29,
-    "mp": 12
+    "def": 70,
+    "hp": 186
+   }
+  },
+  {
+   "id": "wyrmfriend_arcanist_offhand",
+   "name": "Sunhorn Cresset",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 9,
+   "set": "Wyrmfriend",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_lantern_cresset"
+    }
+   },
+   "stats": {
+    "spell": 8,
+    "hp": 15
    }
   },
   {
@@ -4794,6 +3764,48 @@
    },
    "stats": {
     "power": 39
+   }
+  },
+  {
+   "id": "wyrmfriend_warden_armour",
+   "name": "Wyrmfriend Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 9,
+   "set": "Wyrmfriend",
+   "parts": [
+    "Crested Wyrm Helm",
+    "Wyrmfriend Hauberk",
+    "Wyrmfriend Chausses",
+    "Wyrmfriend Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "horned_helm",
+     "color": "#6a4a2a",
+     "color2": "#ffc860"
+    },
+    "top": {
+     "id": "g5_mail_hauberk",
+     "color": "#6a4a2a",
+     "color2": "#ffc860"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#5f4326",
+     "color2": "#ffc860"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#503820",
+     "color2": "#ffc860"
+    }
+   },
+   "stats": {
+    "def": 70,
+    "hp": 186
    }
   },
   {
@@ -4821,94 +3833,6 @@
    }
   },
   {
-   "id": "wyrmfriend_warden_head",
-   "name": "Crested Wyrm Helm",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "hat": {
-     "id": "horned_helm",
-     "color": "#6a4a2a",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 15,
-    "hp": 39,
-    "mp": 16
-   }
-  },
-  {
-   "id": "wyrmfriend_warden_chest",
-   "name": "Wyrmfriend Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "top": {
-     "id": "g5_mail_hauberk",
-     "color": "#6a4a2a",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 26,
-    "hp": 69,
-    "mp": 28
-   }
-  },
-  {
-   "id": "wyrmfriend_warden_legs",
-   "name": "Wyrmfriend Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#5f4326",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 18,
-    "hp": 49,
-    "mp": 20
-   }
-  },
-  {
-   "id": "wyrmfriend_warden_feet",
-   "name": "Wyrmfriend Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 9,
-   "set": "Wyrmfriend",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#503820",
-     "color2": "#ffc860"
-    }
-   },
-   "stats": {
-    "def": 11,
-    "hp": 29,
-    "mp": 12
-   }
-  },
-  {
    "id": "bellwright_vanguard_weapon",
    "name": "Clapper Hammer",
    "slot": "weapon",
@@ -4930,78 +3854,36 @@
    }
   },
   {
-   "id": "bellwright_vanguard_head",
-   "name": "Bell Helm",
-   "slot": "head",
+   "id": "bellwright_vanguard_armour",
+   "name": "Bellwright Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 10,
    "set": "Bellwright",
+   "parts": [
+    "Bell Helm",
+    "Bronze Plate",
+    "Bronze Cuisses",
+    "Bronze Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "great_helm",
      "color": "#8a5a2a",
      "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 42
-   }
-  },
-  {
-   "id": "bellwright_vanguard_chest",
-   "name": "Bronze Plate",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
+    },
     "top": {
      "id": "g5_plate_cuirass",
      "color": "#8a5a2a",
      "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 27,
-    "hp": 73
-   }
-  },
-  {
-   "id": "bellwright_vanguard_legs",
-   "name": "Bronze Cuisses",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
+    },
     "bottom": {
      "id": "g5_plate_cuisses",
      "color": "#7c5126",
      "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52
-   }
-  },
-  {
-   "id": "bellwright_vanguard_feet",
-   "name": "Bronze Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#684420",
@@ -5009,8 +3891,29 @@
     }
    },
    "stats": {
-    "def": 12,
-    "hp": 31
+    "def": 74,
+    "hp": 198
+   }
+  },
+  {
+   "id": "bellwright_vanguard_offhand",
+   "name": "Bronze Wristguards",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 10,
+   "set": "Bellwright",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_copperwick"
+    }
+   },
+   "stats": {
+    "def": 14,
+    "crit": 6
    }
   },
   {
@@ -5032,6 +3935,48 @@
    },
    "stats": {
     "power": 41
+   }
+  },
+  {
+   "id": "bellwright_duelist_armour",
+   "name": "Bellwright Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 10,
+   "set": "Bellwright",
+   "parts": [
+    "Founder Cap",
+    "Foundry Apron",
+    "Founder Chaps",
+    "Founder Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "leather_cap",
+     "color": "#8a5a2a",
+     "color2": "#f0d090"
+    },
+    "top": {
+     "id": "g5_leather_brigandine",
+     "color": "#8a5a2a",
+     "color2": "#f0d090"
+    },
+    "bottom": {
+     "id": "g5_leather_chaps",
+     "color": "#7c5126",
+     "color2": "#f0d090"
+    },
+    "shoes": {
+     "id": "g5_leather_cuffboots",
+     "color": "#684420",
+     "color2": "#f0d090"
+    }
+   },
+   "stats": {
+    "def": 74,
+    "hp": 198
    }
   },
   {
@@ -5058,90 +4003,6 @@
    }
   },
   {
-   "id": "bellwright_duelist_head",
-   "name": "Founder Cap",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "hat": {
-     "id": "leather_cap",
-     "color": "#8a5a2a",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 42
-   }
-  },
-  {
-   "id": "bellwright_duelist_chest",
-   "name": "Foundry Apron",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "top": {
-     "id": "g5_leather_brigandine",
-     "color": "#8a5a2a",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 27,
-    "hp": 73
-   }
-  },
-  {
-   "id": "bellwright_duelist_legs",
-   "name": "Founder Chaps",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "bottom": {
-     "id": "g5_leather_chaps",
-     "color": "#7c5126",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52
-   }
-  },
-  {
-   "id": "bellwright_duelist_feet",
-   "name": "Founder Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "shoes": {
-     "id": "g5_leather_cuffboots",
-     "color": "#684420",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 12,
-    "hp": 31
-   }
-  },
-  {
    "id": "bellwright_arcanist_weapon",
    "name": "Chime Staff",
    "slot": "weapon",
@@ -5164,81 +4025,36 @@
    }
   },
   {
-   "id": "bellwright_arcanist_head",
-   "name": "Chime Hood",
-   "slot": "head",
+   "id": "bellwright_arcanist_armour",
+   "name": "Bellwright Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 10,
    "set": "Bellwright",
+   "parts": [
+    "Chime Hood",
+    "Ringer Robe",
+    "Ringer Skirt",
+    "Ringer Sandals"
+   ],
    "look": {
     "hat": {
      "id": "hood",
      "color": "#8a5a2a",
      "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 42,
-    "mp": 17
-   }
-  },
-  {
-   "id": "bellwright_arcanist_chest",
-   "name": "Ringer Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
+    },
     "top": {
      "id": "trim_robe",
      "color": "#8a5a2a",
      "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 27,
-    "hp": 73,
-    "mp": 29
-   }
-  },
-  {
-   "id": "bellwright_arcanist_legs",
-   "name": "Ringer Skirt",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
+    },
     "bottom": {
      "id": "long_skirt",
      "color": "#7c5126",
      "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52,
-    "mp": 21
-   }
-  },
-  {
-   "id": "bellwright_arcanist_feet",
-   "name": "Ringer Sandals",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
+    },
     "shoes": {
      "id": "sandals",
      "color": "#684420",
@@ -5246,9 +4062,29 @@
     }
    },
    "stats": {
-    "def": 12,
-    "hp": 31,
-    "mp": 12
+    "def": 74,
+    "hp": 198
+   }
+  },
+  {
+   "id": "bellwright_arcanist_offhand",
+   "name": "Ringer’s Codex",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 10,
+   "set": "Bellwright",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_tome_codex"
+    }
+   },
+   "stats": {
+    "spell": 8,
+    "hp": 16
    }
   },
   {
@@ -5270,6 +4106,48 @@
    },
    "stats": {
     "power": 41
+   }
+  },
+  {
+   "id": "bellwright_warden_armour",
+   "name": "Bellwright Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 10,
+   "set": "Bellwright",
+   "parts": [
+    "Founder Helm",
+    "Bronze Hauberk",
+    "Bronze Chausses",
+    "Bronze Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "helmet",
+     "color": "#8a5a2a",
+     "color2": "#f0d090"
+    },
+    "top": {
+     "id": "hauberk",
+     "color": "#8a5a2a",
+     "color2": "#f0d090"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#7c5126",
+     "color2": "#f0d090"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#684420",
+     "color2": "#f0d090"
+    }
+   },
+   "stats": {
+    "def": 74,
+    "hp": 198
    }
   },
   {
@@ -5296,94 +4174,6 @@
    }
   },
   {
-   "id": "bellwright_warden_head",
-   "name": "Founder Helm",
-   "slot": "head",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "hat": {
-     "id": "helmet",
-     "color": "#8a5a2a",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 42,
-    "mp": 17
-   }
-  },
-  {
-   "id": "bellwright_warden_chest",
-   "name": "Bronze Hauberk",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "top": {
-     "id": "hauberk",
-     "color": "#8a5a2a",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 27,
-    "hp": 73,
-    "mp": 29
-   }
-  },
-  {
-   "id": "bellwright_warden_legs",
-   "name": "Bronze Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#7c5126",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 19,
-    "hp": 52,
-    "mp": 21
-   }
-  },
-  {
-   "id": "bellwright_warden_feet",
-   "name": "Bronze Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 10,
-   "set": "Bellwright",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#684420",
-     "color2": "#f0d090"
-    }
-   },
-   "stats": {
-    "def": 12,
-    "hp": 31,
-    "mp": 12
-   }
-  },
-  {
    "id": "unbound_vanguard_weapon",
    "name": "Chainbreaker",
    "slot": "weapon",
@@ -5405,78 +4195,36 @@
    }
   },
   {
-   "id": "unbound_vanguard_head",
-   "name": "Unbound Helm",
-   "slot": "head",
+   "id": "unbound_vanguard_armour",
+   "name": "Unbound Wargear",
+   "slot": "armour",
    "cls": [
     "vanguard"
    ],
    "chapter": 11,
    "set": "Unbound",
+   "parts": [
+    "Unbound Helm",
+    "Unbound Plate",
+    "Unbound Greaves",
+    "Unbound Sabatons"
+   ],
    "look": {
     "hat": {
      "id": "dragon_helm",
      "color": "#2a1a3a",
      "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 44
-   }
-  },
-  {
-   "id": "unbound_vanguard_chest",
-   "name": "Unbound Plate",
-   "slot": "chest",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
+    },
     "top": {
      "id": "plate",
      "color": "#2a1a3a",
      "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 29,
-    "hp": 77
-   }
-  },
-  {
-   "id": "unbound_vanguard_legs",
-   "name": "Unbound Greaves",
-   "slot": "legs",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
+    },
     "bottom": {
      "id": "greaves",
      "color": "#261734",
      "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 55
-   }
-  },
-  {
-   "id": "unbound_vanguard_feet",
-   "name": "Unbound Sabatons",
-   "slot": "feet",
-   "cls": [
-    "vanguard"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
+    },
     "shoes": {
      "id": "g5_plate_sabatons",
      "color": "#20142c",
@@ -5484,8 +4232,29 @@
     }
    },
    "stats": {
-    "def": 12,
-    "hp": 33
+    "def": 78,
+    "hp": 209
+   }
+  },
+  {
+   "id": "unbound_vanguard_offhand",
+   "name": "Unbound Vambraces",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 11,
+   "set": "Unbound",
+   "hand": "off",
+   "offKind": "bracers",
+   "look": {
+    "bracers": {
+     "id": "bracers_bulwark"
+    }
+   },
+   "stats": {
+    "def": 14,
+    "crit": 6
    }
   },
   {
@@ -5507,6 +4276,48 @@
    },
    "stats": {
     "power": 44
+   }
+  },
+  {
+   "id": "unbound_duelist_armour",
+   "name": "Unbound Leathers",
+   "slot": "armour",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 11,
+   "set": "Unbound",
+   "parts": [
+    "Unbound Circlet",
+    "Unbound Duster",
+    "Unbound Leggings",
+    "Unbound Boots"
+   ],
+   "look": {
+    "hat": {
+     "id": "circlet",
+     "color": "#2a1a3a",
+     "color2": "#ff8a3a"
+    },
+    "top": {
+     "id": "silks",
+     "color": "#2a1a3a",
+     "color2": "#ff8a3a"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#261734",
+     "color2": "#ff8a3a"
+    },
+    "shoes": {
+     "id": "knee_boots",
+     "color": "#20142c",
+     "color2": "#ff8a3a"
+    }
+   },
+   "stats": {
+    "def": 78,
+    "hp": 209
    }
   },
   {
@@ -5533,90 +4344,6 @@
    }
   },
   {
-   "id": "unbound_duelist_head",
-   "name": "Unbound Circlet",
-   "slot": "head",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
-    "hat": {
-     "id": "circlet",
-     "color": "#2a1a3a",
-     "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 44
-   }
-  },
-  {
-   "id": "unbound_duelist_chest",
-   "name": "Unbound Duster",
-   "slot": "chest",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
-    "top": {
-     "id": "silks",
-     "color": "#2a1a3a",
-     "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 29,
-    "hp": 77
-   }
-  },
-  {
-   "id": "unbound_duelist_legs",
-   "name": "Unbound Leggings",
-   "slot": "legs",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
-    "bottom": {
-     "id": "leggings",
-     "color": "#261734",
-     "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 55
-   }
-  },
-  {
-   "id": "unbound_duelist_feet",
-   "name": "Unbound Boots",
-   "slot": "feet",
-   "cls": [
-    "duelist"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
-    "shoes": {
-     "id": "knee_boots",
-     "color": "#20142c",
-     "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 12,
-    "hp": 33
-   }
-  },
-  {
    "id": "unbound_arcanist_weapon",
    "name": "Open Sky Staff",
    "slot": "weapon",
@@ -5639,81 +4366,36 @@
    }
   },
   {
-   "id": "unbound_arcanist_head",
-   "name": "Starlit Crown",
-   "slot": "head",
+   "id": "unbound_arcanist_armour",
+   "name": "Unbound Robes",
+   "slot": "armour",
    "cls": [
     "arcanist"
    ],
    "chapter": 11,
    "set": "Unbound",
+   "parts": [
+    "Starlit Crown",
+    "Unbound Robe",
+    "Unbound Pleats",
+    "Unbound Curltoes"
+   ],
    "look": {
     "hat": {
      "id": "wizard",
      "color": "#2a1a3a",
      "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 44,
-    "mp": 18
-   }
-  },
-  {
-   "id": "unbound_arcanist_chest",
-   "name": "Unbound Robe",
-   "slot": "chest",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
+    },
     "top": {
      "id": "high_collar_robe",
      "color": "#2a1a3a",
      "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 29,
-    "hp": 77,
-    "mp": 31
-   }
-  },
-  {
-   "id": "unbound_arcanist_legs",
-   "name": "Unbound Pleats",
-   "slot": "legs",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
+    },
     "bottom": {
      "id": "g5_cloth_pleats",
      "color": "#261734",
      "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 55,
-    "mp": 22
-   }
-  },
-  {
-   "id": "unbound_arcanist_feet",
-   "name": "Unbound Curltoes",
-   "slot": "feet",
-   "cls": [
-    "arcanist"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
+    },
     "shoes": {
      "id": "g5_cloth_curltoes",
      "color": "#20142c",
@@ -5721,9 +4403,29 @@
     }
    },
    "stats": {
-    "def": 12,
-    "hp": 33,
-    "mp": 13
+    "def": 78,
+    "hp": 209
+   }
+  },
+  {
+   "id": "unbound_arcanist_offhand",
+   "name": "Open Sky Lantern",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 11,
+   "set": "Unbound",
+   "hand": "off",
+   "offKind": "focus",
+   "look": {
+    "hip": {
+     "id": "wpn_lantern_storm"
+    }
+   },
+   "stats": {
+    "spell": 9,
+    "hp": 17
    }
   },
   {
@@ -5745,6 +4447,48 @@
    },
    "stats": {
     "power": 44
+   }
+  },
+  {
+   "id": "unbound_warden_armour",
+   "name": "Unbound Mail",
+   "slot": "armour",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 11,
+   "set": "Unbound",
+   "parts": [
+    "Unbound Plate Helm",
+    "Unbound Surcoat",
+    "Unbound Chausses",
+    "Unbound Splints"
+   ],
+   "look": {
+    "hat": {
+     "id": "plate_helm",
+     "color": "#2a1a3a",
+     "color2": "#ff8a3a"
+    },
+    "top": {
+     "id": "surcoat",
+     "color": "#2a1a3a",
+     "color2": "#ff8a3a"
+    },
+    "bottom": {
+     "id": "g5_mail_chausses",
+     "color": "#261734",
+     "color2": "#ff8a3a"
+    },
+    "shoes": {
+     "id": "g5_mail_splints",
+     "color": "#20142c",
+     "color2": "#ff8a3a"
+    }
+   },
+   "stats": {
+    "def": 78,
+    "hp": 209
    }
   },
   {
@@ -5772,91 +4516,94 @@
    }
   },
   {
-   "id": "unbound_warden_head",
-   "name": "Unbound Plate Helm",
-   "slot": "head",
+   "id": "unbound_warden_censer",
+   "name": "Dawn Censer",
+   "slot": "offhand",
    "cls": [
     "warden"
    ],
    "chapter": 11,
    "set": "Unbound",
+   "hand": "off",
+   "offKind": "censer",
    "look": {
-    "hat": {
-     "id": "plate_helm",
-     "color": "#2a1a3a",
-     "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 16,
-    "hp": 44,
-    "mp": 18
-   }
-  },
-  {
-   "id": "unbound_warden_chest",
-   "name": "Unbound Surcoat",
-   "slot": "chest",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
-    "top": {
-     "id": "surcoat",
-     "color": "#2a1a3a",
-     "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 29,
-    "hp": 77,
-    "mp": 31
-   }
-  },
-  {
-   "id": "unbound_warden_legs",
-   "name": "Unbound Chausses",
-   "slot": "legs",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
-    "bottom": {
-     "id": "g5_mail_chausses",
-     "color": "#261734",
-     "color2": "#ff8a3a"
-    }
-   },
-   "stats": {
-    "def": 21,
-    "hp": 55,
-    "mp": 22
-   }
-  },
-  {
-   "id": "unbound_warden_feet",
-   "name": "Unbound Splints",
-   "slot": "feet",
-   "cls": [
-    "warden"
-   ],
-   "chapter": 11,
-   "set": "Unbound",
-   "look": {
-    "shoes": {
-     "id": "g5_mail_splints",
-     "color": "#20142c",
-     "color2": "#ff8a3a"
+    "hip": {
+     "id": "held_censer"
     }
    },
    "stats": {
     "def": 12,
-    "hp": 33,
-    "mp": 13
+    "spell": 15
+   },
+   "effect": {
+    "id": "healbonus",
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "unbound_duelist_buckler",
+   "name": "Unbound Buckler",
+   "slot": "offhand",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 11,
+   "set": "Unbound",
+   "hand": "off",
+   "offKind": "buckler",
+   "look": {
+    "offhand": {
+     "id": "small_targe",
+     "color": "#2a1a3a"
+    }
+   },
+   "stats": {
+    "def": 18,
+    "block": 14
+   }
+  },
+  {
+   "id": "unbound_vanguard_shield",
+   "name": "Unbound Arm-shield",
+   "slot": "offhand",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 11,
+   "set": "Unbound",
+   "hand": "off",
+   "offKind": "strap",
+   "look": {
+    "offhand": {
+     "id": "strap_scutcheon",
+     "color": "#2a1a3a"
+    }
+   },
+   "stats": {
+    "def": 21,
+    "block": 14
+   }
+  },
+  {
+   "id": "unbound_arcanist_ward",
+   "name": "Seer’s Ward",
+   "slot": "offhand",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 11,
+   "set": "Unbound",
+   "hand": "off",
+   "offKind": "ward",
+   "look": {
+    "hip": {
+     "id": "held_ow-orb"
+    }
+   },
+   "stats": {
+    "spell": 7,
+    "def": 10,
+    "block": 14
    }
   },
   {
@@ -5924,8 +4671,8 @@
     }
    },
    "stats": {
-    "mp": 20,
-    "mpRegen": 1
+    "spell": 4,
+    "hp": 14
    }
   },
   {
@@ -5995,7 +4742,7 @@
    "stats": {
     "power": 8,
     "hp": 50,
-    "mp": 30
+    "spell": 4
    }
   },
   {
@@ -6063,8 +4810,8 @@
     }
    },
    "stats": {
-    "mp": 60,
-    "mpRegen": 2
+    "spell": 10,
+    "regen": 2
    }
   },
   {
@@ -6135,6 +4882,331 @@
     "power": 16,
     "crit": 8,
     "hp": 110
+   }
+  },
+  {
+   "id": "trinket_whirlwind_charm",
+   "name": "Whirlwind Charm",
+   "slot": "trinket",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 1,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "g5_torc",
+     "color": "#b9c2cc"
+    }
+   },
+   "stats": {},
+   "spell": "iron_gale",
+   "about": "Hold Spell to spin with your blade, hitting everyone around you again and again. You can walk slowly while you spin.",
+   "spellName": "Iron Gale"
+  },
+  {
+   "id": "trinket_ironbark_charm",
+   "name": "Ironbark Charm",
+   "slot": "trinket",
+   "cls": [
+    "vanguard"
+   ],
+   "chapter": 3,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "pendant",
+     "color": "#6b4a2a"
+    }
+   },
+   "stats": {},
+   "spell": "iron_skin",
+   "about": "Your skin turns to bark for 9 s: you take much less damage, nothing makes you flinch, and anyone who hits you up close is hurt back.",
+   "spellName": "Iron Skin"
+  },
+  {
+   "id": "trinket_fan_of_knives",
+   "name": "Fan of Knives",
+   "slot": "trinket",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 1,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "crescent",
+     "color": "#c9ccd2"
+    }
+   },
+   "stats": {},
+   "spell": "blade_fan",
+   "about": "Throw seven knives in a fan ahead of you. Each one flies through everyone in its way.",
+   "spellName": "Blade Fan"
+  },
+  {
+   "id": "trinket_hundredfold_sash",
+   "name": "Hundredfold Sash",
+   "slot": "trinket",
+   "cls": [
+    "duelist"
+   ],
+   "chapter": 3,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "g5_torc",
+     "color": "#a83a2a"
+    }
+   },
+   "stats": {},
+   "spell": "hundred_cuts",
+   "about": "A storm of quick cuts on everyone in front of you, ending in a burst that throws them off their feet.",
+   "spellName": "Hundred Cuts"
+  },
+  {
+   "id": "trinket_frost_lens",
+   "name": "Frost Lens",
+   "slot": "trinket",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 1,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "pendant",
+     "color": "#9ad8ff"
+    }
+   },
+   "stats": {},
+   "spell": "frost_ring",
+   "about": "A ring of frost bursts out around you and freezes everyone it touches. Frozen enemies take more damage from you.",
+   "spellName": "Frost Ring"
+  },
+  {
+   "id": "trinket_star_lens",
+   "name": "Star Lens",
+   "slot": "trinket",
+   "cls": [
+    "arcanist"
+   ],
+   "chapter": 3,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "pendant",
+     "color": "#ffb040"
+    }
+   },
+   "stats": {},
+   "spell": "meteor",
+   "about": "Call a falling star down a few steps ahead of you. It lands a moment later with a huge blast and leaves enemies burning.",
+   "spellName": "Meteor"
+  },
+  {
+   "id": "trinket_judgement_censer",
+   "name": "Judgement Censer",
+   "slot": "trinket",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 1,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "prayer_beads",
+     "color": "#ffe080"
+    }
+   },
+   "stats": {},
+   "spell": "smite",
+   "about": "Light strikes the nearest enemy and throws them in the air; a wider ring follows and stuns everyone near them, and the light mends you a little.",
+   "spellName": "Smite"
+  },
+  {
+   "id": "trinket_sanctuary_bell",
+   "name": "Sanctuary Bell",
+   "slot": "trinket",
+   "cls": [
+    "warden"
+   ],
+   "chapter": 3,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "crescent",
+     "color": "#f0d090"
+    }
+   },
+   "stats": {},
+   "spell": "sanctuary",
+   "about": "Ring a circle of light for 8 s: partners inside heal, enemies inside are slowed and burned.",
+   "spellName": "Sanctuary"
+  },
+  {
+   "id": "trinket_cinder_bead",
+   "name": "Cinder Bead",
+   "slot": "trinket",
+   "cls": [
+    "vanguard",
+    "duelist",
+    "arcanist",
+    "warden"
+   ],
+   "chapter": 1,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "prayer_beads",
+     "color": "#ff7a2a"
+    }
+   },
+   "stats": {},
+   "mod": {
+    "id": "ember",
+    "burn": 3,
+    "burnK": 0.2
+   }
+  },
+  {
+   "id": "trinket_frostbite_charm",
+   "name": "Frostbite Charm",
+   "slot": "trinket",
+   "cls": [
+    "vanguard",
+    "duelist",
+    "arcanist",
+    "warden"
+   ],
+   "chapter": 2,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "pendant",
+     "color": "#a8d8ff"
+    }
+   },
+   "stats": {},
+   "mod": {
+    "id": "frostbite",
+    "slow": 0.4,
+    "slowTime": 2
+   }
+  },
+  {
+   "id": "trinket_quickwick",
+   "name": "Quickwick",
+   "slot": "trinket",
+   "cls": [
+    "vanguard",
+    "duelist",
+    "arcanist",
+    "warden"
+   ],
+   "chapter": 2,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "g5_torc",
+     "color": "#ffd060"
+    }
+   },
+   "stats": {},
+   "mod": {
+    "id": "quick",
+    "charge": 0.7692307692307692,
+    "power": 0.8,
+    "heal": 0.8
+   }
+  },
+  {
+   "id": "trinket_wide_bell",
+   "name": "Wide Bell",
+   "slot": "trinket",
+   "cls": [
+    "vanguard",
+    "duelist",
+    "arcanist",
+    "warden"
+   ],
+   "chapter": 3,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "crescent",
+     "color": "#c87a3a"
+    }
+   },
+   "stats": {},
+   "mod": {
+    "id": "wide",
+    "size": 1.35,
+    "power": 0.85
+   }
+  },
+  {
+   "id": "trinket_echo_stone",
+   "name": "Echo Stone",
+   "slot": "trinket",
+   "cls": [
+    "vanguard",
+    "duelist",
+    "arcanist",
+    "warden"
+   ],
+   "chapter": 4,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "pendant",
+     "color": "#c07af0"
+    }
+   },
+   "stats": {},
+   "mod": {
+    "id": "echo",
+    "echo": 0.5,
+    "delay": 0.5
+   }
+  },
+  {
+   "id": "trinket_mender_s_ring",
+   "name": "Mender’s Ring",
+   "slot": "trinket",
+   "cls": [
+    "vanguard",
+    "duelist",
+    "arcanist",
+    "warden"
+   ],
+   "chapter": 4,
+   "set": "Spell charm",
+   "anyTier": true,
+   "look": {
+    "accessory": {
+     "id": "g5_torc",
+     "color": "#7ad070"
+    }
+   },
+   "stats": {},
+   "mod": {
+    "id": "mend",
+    "mend": 0.06,
+    "most": 3
    }
   },
   {

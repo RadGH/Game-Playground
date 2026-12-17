@@ -17,7 +17,7 @@ const TD = { items: JSON.parse(readFileSync(new URL('../../../../avatar-3d/tabar
 const H = hdIndex(JSON.parse(readFileSync(new URL('../../data/hd-models.json', import.meta.url), 'utf8')), null, TD);
 
 test('a saved hero: the toggles live in its preset; the body spec draws them', () => {
-  assert.equal(PROTOCOL, 3, 'R2 moved the look to the preset: protocol 3');
+  assert.ok(PROTOCOL >= 3, 'R2 moved the look to the preset: protocol 3 (R3: 4, four gear slots)');
   assert.deepEqual(DISPLAY_DEFAULT, TABARD_DEFAULT);
   const hero = { name: 'Wren', cls: 'vanguard', gear: {}, preset: heroPreset({ name: 'Wren' }) };
   assert.ok(hero.preset.v >= 3);

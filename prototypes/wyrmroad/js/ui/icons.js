@@ -28,6 +28,8 @@ const P = {
   head: '<path d="M5 15v-3a7 7 0 0 1 14 0v3M5 15h14M9 15v4h6v-4M12 5v4"/>',
   chest: '<path d="M8 4 4 7v4l3 1v8h10v-8l3-1V7l-4-3c-.8 1.6-2.2 2.5-4 2.5S8.8 5.6 8 4z"/>',
   legs: '<path d="M7 3.5h10L18 20h-4.5L12 10l-1.5 10H6z"/>',
+  // R3: an armour set (helm over a cuirass with shoulder plates)
+  armour: '<path d="M9 6.5V5a3 3 0 0 1 6 0v1.5"/><path d="M7.5 8 4 9.5V13l3 .8V20h10v-6.2l3-.8V9.5L16.5 8c-.9 1.3-2.6 2-4.5 2s-3.6-.7-4.5-2z"/><path d="M12 10v10M8.5 15.5h7"/>',
   feet: '<path d="M8 3.5h5v9.5l5.6 2.2c1 .4 1.4 1.3 1.4 2.3v1.5H6.5V13z"/>',
   trinket: '<path d="M8 3.5c0 3 1.8 5 4 5s4-2 4-5"/><circle cx="12" cy="14.5" r="5"/><path d="M12 11.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"/>',
   bag: '<path d="M6 8.5h12l1 11.5H5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',

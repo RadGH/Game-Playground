@@ -27,11 +27,13 @@ export function hdIndex(map, fal, tabard) {
 }
 
 const first = (list, ok) => (list || []).find(ok) ?? null;
-const SLOTS = ['weapon', 'offhand', 'head', 'chest', 'legs', 'feet', 'trinket'];
+const SLOTS = ['armour', 'weapon', 'offhand', 'trinket'];
 
 /**
  * The parts a hero's gear shows, by Wyrmroad's own part ids (items.json `look`; a road weapon picked up replaces the
- * hands). A two-handed weapon keeps the off hand empty. Nothing about the face or hair: that is the hero's preset.
+ * hands). An armour set brings all four parts (hat, top, bottom, shoes); an off hand may be a Tabard bracers piece
+ * (`bracers`) or a prop worn at the hip (`hip`: the staff keeps both hands). Nothing about the face or hair: that is
+ * the hero's preset.
  */
 export function wornOf(data, { cls, gear = {}, pickup = null } = {}) {
   const out = {};
@@ -41,7 +43,6 @@ export function wornOf(data, { cls, gear = {}, pickup = null } = {}) {
     if (!b || (cls && !b.cls.includes(cls))) continue;
     for (const [k, v] of Object.entries(b.look || {})) out[k] = { ...(out[k] || {}), ...v };
   }
-  if (base(gear.weapon)?.hand === 'two') out.offhand = { id: 'none' };
   const P = pickup && data.chapters?.pickups?.[pickup.id];
   if (P) {
     if (/targe|shield|scutcheon/.test(P.held)) out.offhand = { id: P.held, color: P.color };
@@ -89,8 +90,13 @@ export function tabardWear(H, look = {}) {
   if (off) out.push(off);
   const cape = look.cape?.id ? first(T.cape?.[look.cape.id], has) : null;
   if (cape) out.push(cape);
+  // R3 off hands: bracers on the forearms (a Tabard piece by its own id), worn over the outfit's own
+  const br = look.bracers?.id && has(look.bracers.id) && items[look.bracers.id].slot === 'bracers' ? look.bracers.id : null;
+  if (br) out.push(br);
   const bySlot = new Map(); for (const id of out) bySlot.set(items[id].slot, id);
   const res = { items: [...bySlot.values()] };
+  // ...or a focus / censer at the hip: a Tabard prop file (models/props/<id>.glb) hung from the hip bone (hd.js)
+  if (look.hip?.id && /^[a-z0-9_-]+$/i.test(look.hip.id)) res.hip = look.hip.id;
   // a second blade in the off hand (the Duelist's knife) is its own Tabard off-hand item ('off:<id>', heroes.offhand);
   // only when none of those exists does hd.js mirror the main weapon into the left hand; the moves become two-blade ones
   if (!off && look.offhand?.id && (T.offhandBlades || []).includes(look.offhand.id)) res.dual = true;
@@ -103,6 +109,7 @@ export function heroTabard(H, data, { cls, gear = {}, preset = null, pickup = nu
   const w = tabardWear(H, wornOf(data, { cls, gear, pickup }));
   const res = { body: p.body, items: w.items, look: tabardLook(p) };
   if (w.dual) res.dual = true;
+  if (w.hip) res.hip = w.hip;
   if (p.banner) { res.banner = encodeBanner(p.banner); res.bannerOn = p.bannerOn.slice(); }
   const disp = displayDiff(p);
   if (Object.keys(disp).length) res.display = disp;

@@ -35,8 +35,15 @@ step(G, { [pid]: { mx, mz, attack, heavy, spell, defend, spellHeld } });   // 1/
 - `G.camX`, `G.phase` ('walk' | 'fight'), `G.secI`, `G.ch` (chapter def), `G.quakeT`, `G.t`, `G.over`, `G.outcome`.
 - `G.heroes[]`: `id pid name cls level xp gear preset x y z px py pz dir state anim hp max charge chargeMax lives pickup
   invT buffs spell counterT reviveT downClock gold` (state `roll` = a dodge roll; `charge` = seconds until the spell is ready).
-- `G.foes[]`: `id kind side team name boss x y z px py pz dir state anim hp max invT freezeT burnT` (side 'ally' = Grell
-  fighting beside you).
+- `G.foes[]`: `id kind side team name boss x y z px py pz dir state anim hp max invT freezeT burnT officer` (side 'ally' =
+  Grell fighting beside you; `officer` = an officer's title, his name is `name` — R4; states `march` = a squad walking in
+  in its shape, `flee` = fodder running off when their officer fell, `gone` = off the screen).
+- Squads (R4, `js/sim/squads.js`): `G.squads[]` (plain data + a Crowd Kit formation while marching); events `squad`,
+  `officer { id name title }`, `engage`, `squadBreak { name title fled }`, `fled`, `volley { ids n }`, and `kill` carries
+  `officer` + `name` for an officer. The brain (`js/sim/foes.js`): each kind's `pattern` loop, the hero's turn
+  (`T.turnHolders`), one wind-up per hero per `T.beat` (`G.beatAt`), the ring (formationOffsets 'circle'), volleys
+  (`G.volleyAt`, every `T.volleyBeats` beats). `crowdSeparate` (Crowd Kit `steerMoves`, heroes fixed) keeps every body
+  apart after the step's moves.
 - `G.props[]`: `id type ('crate'|'food'|'gold'|'weapon'|'spot') x z kind pickup label` (a `spot` is what Spell / Action
   talks to or uses — the choices round).
 - `G.shots[]`: `id x y z dir look team`. `G.zones[]`: `id kind x z r t delay team` (a zone with `delay` is a warning
@@ -152,7 +159,9 @@ settings }`. Items are `{ uid, base, rarity, bonus }` (js/sim/items.js).
 ## Online (net helper)
 
 Room server `server/main.mjs` on 8640 (stable) / 8641 (dev), wss 8642 / 8643 with the playground's self-signed cert;
-live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 4 (R3):** gear is the four
+live behind Caddy at `wss://games.radgh.com/ws/wyrmroad`. One player per device. **Protocol 5 (R4):** a foe's snapshot
+row carries `O` = its officer title (the HUD's officer bars; an older tab is told to reload). The room server imports
+nothing new (the Crowd Kit was already in `shared/`; the squads' names are baked into the chapter data). **Protocol 4 (R3):** gear is the four
 slots; `cleanItem` checks bonus lines against `items.js bonusCap` (an armour set's bigger lines, a charm found up to the
 last tier); the hero's spell (a charm may replace it) travels in the snapshot field `S` as before. The server runs `js/sim` at 60
 steps/s; clients send inputs, get snapshots (changes only) + events. Copy the shape of Overdrive Frame round 4

@@ -118,6 +118,17 @@ own spell — they trade damage for control. Old saves: save version 3 (`js/save
 
 ## Enemies (genre floor ≥ 3 truly different kinds; we have 12 + 6 bosses)
 
+**R4 (2026-12-16, owner: "Dynasty Wars had fights with 12 enemies and they had specific attack patterns and behaviors …
+less of generic ai movement … predictable"):** fights are squads (an officer + soldiers + fodder, 5–9 each, two or three a
+fight, about four fights + the boss a chapter), 8–12 on screen alone, 12–16 in co-op (one more squad per extra hero).
+Ranks: **fodder** (Rook Footpad, Lantern Acolyte, Hollow Shade, Silver Levy, Kiln Novice, Brood Whelp, Order Shade —
+one move, one Light string or one Heavy; Model Library troops, owner D3), **soldiers** (the kinds below), **elites**
+(bruiser, stoneskin, drowned ringer, ashback boar, Silver knight), **officers** (a named, 3× tougher copy of his kind:
+bar, gold ring, +15 % squad damage while he stands, the fodder run when he falls). Every kind runs a fixed pattern
+(`enemies.json pattern`, `js/sim/foes.js`); one enemy wind-up per hero per beat (0.9 s), the rest hold a ring place;
+ranged strings fire together on every third beat (a volley, lanes lit on the ground); bosses one loop per phase.
+Game-standards §13.4 ("never packs of five") is overridden here — beat 'em ups excepted (owner D9).
+
 Rook thug (fists), Rook knifer (fast, low health), Rook bruiser (big, grabs you), wolf (low, lunges), Briar elemental
 (caster, floats), Order guard (shield: hit from behind or break with Heavy), Order crossbow (keeps distance), lantern
 priest (heals others — kill first), zealot (charges, explodes into fire on death), lantern hound, stone-skin golem

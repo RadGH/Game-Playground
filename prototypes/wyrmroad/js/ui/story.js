@@ -179,7 +179,8 @@ export function storyScreen(app, opts = {}) {
     for (const it of res.items) { if (h.bag.length >= BAG_SIZE) h.gold += sellPrice(data.items, it); else h.bag.push(it); }
     app.saveNow();
     const o = optionOf(data, choiceId, pick);
-    app.note?.(`${h.name}: ${o?.label || pick}${res.items.length ? ` — ${res.items.length} new piece${res.items.length > 1 ? 's' : ''} in the bag` : ''}${res.gold ? ` · ${res.gold > 0 ? '+' : ''}${res.gold} gold` : ''}`);
+    // (a note only when something came into the bag or the purse: the lines after the card show the rest)
+    if (res.items.length || res.gold) app.note?.(`${h.name}: ${o?.label || pick}${res.items.length ? ` — ${res.items.length} new piece${res.items.length > 1 ? 's' : ''} in the bag` : ''}${res.gold ? ` · ${res.gold > 0 ? '+' : ''}${res.gold} gold` : ''}`);
   }
   function finish() {
     if (scene.choice) return choose();

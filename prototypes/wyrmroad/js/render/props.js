@@ -154,7 +154,7 @@ export function createProps({ scene, data, quality = 'high', fx }) {
     sync(G, dt) {
       const seen = new Set(), t = G.t;
       for (const p of G.props) {
-        if (p.broken || p.taken || (p.type === 'spot' && p.used)) continue;
+        if (p.broken || p.taken || (p.type === 'spot' && p.used && !p.look)) continue;   // (an answered shrine stays; its marker goes)
         seen.add(p.id);
         let v = live.get(p.id);
         if (!v) {
@@ -166,7 +166,8 @@ export function createProps({ scene, data, quality = 'high', fx }) {
         v.o.position.set(p.x, 0, p.z);
         const inner = v.o.userData.inner;
         if (p.type === 'spot') {
-          const m = inner.children[0]?.userData; if (m?.gem) { m.gem.position.y += (((p.who ? 2.4 : p.look === 'bell' ? 3.05 : 1.6) + Math.sin(t * 2.2) * 0.1) - m.gem.position.y); m.gem.rotation.y = t * 1.6; m.ring.material.opacity = 0.5 + Math.sin(t * 3) * 0.2; }
+          const m = inner.children[0]?.userData; if (m?.gem) { m.gem.visible = m.ring.visible = !p.used; }
+          if (m?.gem && !p.used) { m.gem.position.y += (((p.who ? 2.4 : p.look === 'bell' ? 3.05 : 1.6) + Math.sin(t * 2.2) * 0.1) - m.gem.position.y); m.gem.rotation.y = t * 1.6; m.ring.material.opacity = 0.5 + Math.sin(t * 3) * 0.2; }
         } else if (p.type !== 'crate') {
           const age = t - v.born, pop = Math.min(1, age * 4);
           inner.position.y = 0.05 + Math.abs(Math.sin(t * 2.4 + p.id)) * 0.08 + (1 - pop) * 0.6;

@@ -122,9 +122,9 @@ export function openInventory(app, h0, { live = false, onChange = null } = {}) {
       const d = after ? Math.round(((after[r.k] || 0) - r.total) * 10) / 10 : 0;
       // R7: what a choice adds or takes is its own part of the sum (the thorn-mark's −10% health…)
       const bo = Math.round((r.total - r.base - r.gear) * 10) / 10;
-      const parts = r.gear || bo ? `${statAmount(r.k, r.base, { sign: false })}${r.gear ? ` <i class="${r.gear > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, r.gear)}</i>` : ''}${bo ? ` <i class="${bo > 0 ? 'wr-up' : 'wr-down'}" title="from your choices">${statAmount(r.k, bo)}</i>` : ''}` : '';
+      const parts = r.gear || bo ? `${statAmount(r.k, r.base, { sign: false })}${r.gear ? ` <i class="${r.gear > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, r.gear)}</i>` : ''}${bo ? ` <i class="${bo > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, bo)}</i>` : ''}` : '';
       const text = r.k === 'hp' && regen?.total ? `${r.text ? r.text + '. ' : ''}${regen.text}` : r.text;
-      const tip = `<b>${esc(r.name)} ${statAmount(r.k, r.total, { sign: false })}</b>${r.gear ? `<br>${statAmount(r.k, r.base, { sign: false })} from your level, ${statAmount(r.k, r.gear)} from gear` : ''}${text ? `<br>${esc(text)}` : ''}${d ? `<br>Wearing the picked item: ${statAmount(r.k, d)}` : ''}`;
+      const tip = `<b>${esc(r.name)} ${statAmount(r.k, r.total, { sign: false })}</b>${r.gear ? `<br>${statAmount(r.k, r.base, { sign: false })} from your level, ${statAmount(r.k, r.gear)} from gear` : ''}${bo ? `<br>${statAmount(r.k, bo)} from your choices` : ''}${text ? `<br>${esc(text)}` : ''}${d ? `<br>Wearing the picked item: ${statAmount(r.k, d)}` : ''}`;
       const open = openStat === r.k;
       return `<button type="button" class="wr-stat${r.gear > 0 ? ' wr-stat-up' : r.gear < 0 ? ' wr-stat-down' : ''}${open ? ' open' : ''}" data-stat="${r.k}" aria-expanded="${open}" data-tip-html="${esc(tip)}"><span class="wr-stat-name">${esc(r.name)}</span><span class="wr-stat-val"><b>${statAmount(r.k, r.total, { sign: false })}</b>${parts ? ` <span class="wr-parts">(${parts})</span>` : ''}${d ? ` <em class="${d > 0 ? 'wr-up' : 'wr-down'}">${statAmount(r.k, d)}</em>` : ''}</span><span class="wr-stat-more">${esc(text || (r.gear ? `${statAmount(r.k, r.gear)} from gear` : 'From your level'))}</span></button>`;
     }).join('')}</div>${boonsNow(data, h)}`;

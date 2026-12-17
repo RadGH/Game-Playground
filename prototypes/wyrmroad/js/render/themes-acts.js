@@ -706,7 +706,7 @@ function fen(C) {
   // reed-cutters' huts on the island (fishing hamlet), their racks, nets and boats
   let x = C.x0 + 8, i = 0;
   while (x < C.x1) { const w = 4 + rand() * 2.5; if (i % 2 === 0) K.house(C, x + w / 2, -19.5 - rand() * 2, { w, h: 2.7, d: 3.6 }); else C.kit.hkProps.push({ kind: rand() < 0.5 ? 'fishrack' : 'netrack', at: [x + w / 2, -17.2], facing: Math.PI }); x += w + 5 + rand() * 7; i++; }
-  for (let k = 0, xx = C.x0 + 30; xx < C.x1; xx += 44 + rand() * 18, k++) C.kit.hkProps.push({ kind: 'boat', at: [xx, -8.5 - rand() * 3], facing: rand() * 6.28 });
+  for (let k = 0, xx = C.x0 + 30; xx < C.x1; xx += 44 + rand() * 18, k++) C.kit.hkProps.push({ kind: 'boat', at: [xx, -15.9], facing: Math.PI / 2 + (rand() - 0.5) * 0.3 });   // (the kit's boat stands on trestles: drawn up on the island's shore, not in the water)
   C.kit.hkProps.push({ kind: 'ferry-moored', at: [86.5, -8.8], facing: Math.PI / 2 });                          // Hobb's ferry, at the third fight
   C.kit.hkProps.push({ kind: 'signpost', at: [80.5, -3.6], facing: Math.PI });
   K.scatter(C, C.x0 + 6, C.x1, 16, xx => K.lampPost(C, xx, -3.4, '#ffb860'));
@@ -725,16 +725,22 @@ function fen(C) {
 }
 
 /** THE HIGH PASS (between Greyspire and the Spine): a cart track through snow up to the Spine, the Order's caravan carts
- *  and crates along it, pines and krummholz in the snow behind (Tree Kit), snow drifts and ice (Biome Kit), a stone
- *  lookout over the drop, hawks over the peaks, falling snow and wind; the wyrm's spine near now, its plates over the
+ *  and crates along it, pines and krummholz in the snow behind (Tree Kit), snow drifts and ice (Biome Kit),
+ *  hawks over the peaks, falling snow and wind; the wyrm's spine near now, its plates over the
  *  ridge. */
 function highpass(C) {
   const { near, far, rand } = C;
-  K.streetBase(C, { road: 'snow', curb: '#7a7e86', backGround: '#dfe5ec', frontGround: '#d8dee6', ground: 'snow' });
+  K.streetBase(C, { road: 'snow', curb: '#7a7e86' });
+  // the snowfields: their own speckled snow texture, without the painted stone grain (it reads as cracked paving on snow)
+  for (const [z0, z1, col] of [[-400, -RH, '#e4e9f0'], [RH, 60, '#dde3eb']]) {
+    const tex = K.groundTex('snow', col); tex.repeat.set((C.x1 - C.x0 + 600) / 6, (z1 - z0) / 6); tex.needsUpdate = true;
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 600, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+    g.position.set((C.x0 + C.x1) / 2, -0.02, (z0 + z1) / 2); g.receiveShadow = true; C.group.add(g); C.disposables.push(g.geometry, g.material, tex);
+    K.surface(C, C.x0 - 300, C.x1 + 300, z0, z1, -0.02, 'snow');
+  }
   // the caravan: carts, hay carts, crates and sacks along the back of the track (House Kit)
   K.scatter(C, C.x0 + 8, C.x1, 13, xx => { const k = rand(); C.kit.hkProps.push({ kind: k < 0.4 ? 'cart' : k < 0.6 ? 'haycart' : k < 0.8 ? 'crate' : 'sacks', at: [xx, -4.6 - rand() * 1.2], facing: Math.PI / 2 + (rand() - 0.5) * 0.4 }); });
-  K.scatter(C, C.x0 + 14, C.x1, 40, xx => C.kit.hkProps.push({ kind: 'waystone', at: [xx, -3.5], facing: Math.PI }));
-  C.kit.hkProps.push({ kind: 'lookout-tower', at: [C.L * 0.55, -15], facing: Math.PI });
+  K.scatter(C, C.x0 + 14, C.x1, 40, xx => C.kit.hkProps.push({ kind: 'waystone', at: [xx, -5.6], facing: Math.PI }));
   // snow drifts and ice on the verges, boulders and spires behind (Biome Kit)
   K.scatter(C, C.x0, C.x1, 3.2, xx => C.kit.props.push({ kind: 'snow_drift', x: xx, z: -6.5 - rand() * 4, size: 0.6 + rand() * 0.4 }));   // (behind the road only: nothing tall in front of the fight)
   K.scatter(C, C.x0, C.x1, 5, xx => K.rock(C, near, xx, 0, -7 - rand() * 4, 0.6 + rand() * 0.5));
@@ -751,7 +757,7 @@ function highpass(C) {
   const pts = new THREE.Points(geo, m); pts.frustumCulled = false; C.group.add(pts); C.disposables.push(geo, m);
   C.updates.push((dt, t, camX) => { for (let i = 0; i < sn; i++) { const q = seeds[i]; q.y -= q.s * dt; q.x -= 2.2 * dt; if (q.y < 0) { q.y = 12; q.x = (rand() - 0.5) * 40; } pos[i * 3] = camX + q.x + Math.sin(t + q.j) * 0.3; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z; } geo.attributes.position.needsUpdate = true; });
   windStreaks(C, 18, '#ffffff', 0.22, 16);
-  C.ridge = { z: -55, elev: 6, color: '#5a6064', plate: '#7a8288', fade: 0.25, moving: 0.2, plateK: 1 };
+  C.ridge = { z: -95, elev: 5.5, color: '#5a6064', plate: '#7a8288', fade: 0.3, moving: 0.2, plateK: 1 };
   env(C, [[0, '#3a4a6a'], [0.45, '#7a8aa6'], [0.8, '#c8ccd8'], [1, '#e4ded6']], { fog: ['#b4bccb', 40, 240], hemi: ['#d4dcf0', '#5a5a64', 1.0], sun: ['#ffe8d0', 1.8], sunDir: [-0.45, 0.7, 0.55], lamp: ['#ffb060', 0], exposure: 0.94 });
 }
 

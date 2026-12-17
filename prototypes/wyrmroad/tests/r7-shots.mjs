@@ -114,6 +114,7 @@ for (const view of views) {
     for (let i = 0; i < 3; i++) { await page.click('.wr-bscene [data-bs="next"]').catch(() => {}); await page.waitForTimeout(250); await page.click('.wr-bscene [data-bs="next"]').catch(() => {}); await page.waitForTimeout(400); }
     await shot('fenmere-boss-scene-maud-arrives', 900);
     await ev(() => window.gameEye.app.bossScene?.skip());
+    await shot('fenmere-boss-hobb-walks-in', 2600);
     await fight(8); await shot('fenmere-boss-hobb-and-wolves', 200);
     // The High Pass: the street, a fight, Brother Halloran
     await inPlay('highpass', 0, 2);
@@ -124,6 +125,7 @@ for (const view of views) {
     await page.waitForSelector('.wr-bscene', { timeout: 30000 }).catch(() => {});
     await shot('highpass-boss-scene', 1200);
     await ev(() => window.gameEye.app.bossScene?.skip());
+    await shot('highpass-boss-halloran-walks-in', 2600);
     await fight(8); await shot('highpass-boss-halloran', 200);
     // the Blood Bell on the Kingsway (a hero's own choice, "Not now" allowed) and Grell at his boat in Rookhaven
     await ev(() => { const h = window.gameEye.app.save.heroes[0]; h.level = 12; h.xp = 0; });

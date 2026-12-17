@@ -60,7 +60,7 @@ data/acts.json) that lies behind a chapter already cleared is open to play but n
   of her wolves. Outro: Hobb names who pays for the stones — Captain Vessa of the Lantern Guard, at Saltmere.
 - **The High Pass** — "The stones go up the mountain". After Greyspire, Grell finds deep cart tracks: Brother
   Halloran's caravan is taking the stones up to the Spine. A cart track through snow (House Kit carts, hay carts, crates,
-  sacks, waystones, a lookout tower; Tree Kit pines behind; Biome Kit snow drifts, ice and rock spires; falling snow and
+  sacks, waystones; Tree Kit pines behind; Biome Kit snow drifts, ice and rock spires; falling snow and
   wind; hawks over the peaks; the wyrm's spine close now). Caravan guards in shield walls (a pale Lantern Guard), zealots,
   acolytes, hounds, crossbows. Boss **Brother Halloran** (Tabard, tower shield): mace, shield rush, a lantern beam, a
   shield wall of guards. Outro: the last carts on the edge — **cut the ropes** (fewer zealots on the Spine) or **take the

@@ -6,11 +6,14 @@
 // down) clears any pointer iOS forgot to end (lessons rule 30). The stick, the buttons and that clearing are the
 // playground UI Kit's (uikit/js/touch.js).
 import { icon } from '../ui/icons.js';
+import { pic, defendPic } from '../ui/pictures.js';
 import { esc } from '../ui/text.js';
 import { createStick, bindButtons, freshTouchReset } from '../../../../uikit/js/touch.js';
 import { actionOf, defendKind } from '../sim/brawl.js';
 
-/** The four buttons: [action, label, icon, class] (the Icon Kit's coverage page reads this list). */
+/** The four buttons: [action, label, icon, class] (the Icon Kit's coverage page reads this list). Since R5 each shows its
+ * painted picture (js/ui/pictures.js: btn.attack, btn.heavy, the Defend kind, the spell); `icon` is the line fallback. */
+const BTN_PIC = { attack: 'btn.attack', heavy: 'btn.heavy', defend: 'defend.dodge' };
 export const BTNS = [
   ['spell', 'Spell', 'spell', 'wr-tb-spell'], ['heavy', 'Heavy', 'heavy', 'wr-tb-heavy'],
   ['defend', 'Dodge', 'dodge', 'wr-tb-def'], ['attack', 'Light', 'attack', 'wr-tb-big'],
@@ -20,7 +23,7 @@ export function createTouchControls(host, reader) {
   const el = document.createElement('div');
   el.className = 'wr-touch';
   el.innerHTML = `<div class="wr-stick" aria-label="Move"><i class="wr-stick-ring"></i><i class="wr-stick-knob"></i></div>
-    <div class="wr-tbtns">${BTNS.map(([a, label, ic, cls]) => `<button type="button" class="wr-tb wr-tb-${a} ${cls}" data-a="${a}" aria-label="${label}"><i class="wr-tb-ring"></i>${icon(ic)}<span>${label}</span></button>`).join('')}</div>`;
+    <div class="wr-tbtns">${BTNS.map(([a, label, ic, cls]) => `<button type="button" class="wr-tb wr-tb-${a} ${cls}" data-a="${a}" aria-label="${label}"><i class="wr-tb-ring"></i>${BTN_PIC[a] ? pic(BTN_PIC[a], { fallback: ic }) : icon(ic)}<span>${label}</span></button>`).join('')}</div>`;
   host.append(el);
   const st = reader.state;
   // up the screen = up the street (mz −); a small dead zone so a resting thumb does not walk
@@ -47,7 +50,7 @@ export function createTouchControls(host, reader) {
       const key = `${A.kind}|${A.label}|${A.kind === 'spell' ? hero.spell : ''}`;
       if (spellB.dataset.k !== key && spellB.clientWidth > 0) {   // measured once laid out (a hidden band measures 0)
         spellB.dataset.k = key;
-        spellB.innerHTML = `<i class="wr-tb-ring"></i>${icon(A.kind === 'spell' ? hero.spell : A.kind === 'pickup' ? 'weapon' : 'next')}<span>${esc(A.label)}</span>`;
+        spellB.innerHTML = `<i class="wr-tb-ring"></i>${A.kind === 'spell' ? pic(hero.spell) : icon(A.kind === 'pickup' ? 'weapon' : 'next')}<span>${esc(A.label)}</span>`;
         const sp = spellB.querySelector('span');
         if (sp.scrollWidth > sp.clientWidth + 1) sp.textContent = A.kind === 'spell' ? 'Spell' : A.label;   // never cut short (owner review 2026-11-20)
         spellB.setAttribute('aria-label', A.label);
@@ -60,7 +63,7 @@ export function createTouchControls(host, reader) {
       if (defB.dataset.k !== dk) {
         defB.dataset.k = dk;
         const label = dk === 'block' ? 'Block' : 'Dodge';
-        defB.innerHTML = `<i class="wr-tb-ring"></i>${icon(dk === 'block' ? 'block' : 'dodge')}<span>${label}</span>`;
+        defB.innerHTML = `<i class="wr-tb-ring"></i>${pic(defendPic(dk), { fallback: dk === 'block' ? 'block' : 'dodge' })}<span>${label}</span>`;
         defB.setAttribute('aria-label', label);
       }
     },

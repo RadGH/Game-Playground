@@ -1,7 +1,7 @@
 // Sound: fight events → the shared sound library (sfx/js/sfx.js, real CC0 recordings). Built on the first tap or key
 // press (phones allow sound only after one, and iPhone needs a nudge on later taps — lessons rule 30). One-shots only,
 // except one ambience bed per chapter (game-standards §4: only ambience loops).
-let sfx = null, starting = null, volume = 0.8, bed = null, wantBed = null;
+let sfx = null, starting = null, volume = 0.8, bed = null, wantBed = null;   // (music: below)
 const AMBIENCE = { millbrook: 'ambience.town', thornwood: 'ambience.forest', saltmere: 'ambience.wind', greyspire: 'ambience.cave', spine: 'ambience.mountain', crownhollow: 'ambience.storm' };
 const LOOT = { common: 'loot.common', fine: 'loot.uncommon', rare: 'loot.rare', storied: 'loot.epic', legendary: 'loot.legendary' };
 // every spell's own sound (owner #108: no crowd sounds; #113: spells never sound like a bow). A spell fx missing here
@@ -25,8 +25,37 @@ export function initAudio() {
     .then(({ Sfx }) => Sfx.create({ method: 'hybrid', volume }))
     .then(s => { sfx = s; if (wantBed) ambience(wantBed); })
     .catch(e => console.info('[wyrmroad] no sound', e?.message));
+  startMusic();
 }
-export function setVolume(v) { volume = v; try { sfx?.setVolume?.(v); } catch { /* fine */ } }
+export function setVolume(v) { volume = v; try { sfx?.setVolume?.(v); } catch { /* fine */ } try { music?.setVolume(v * MUSIC_K); } catch { /* fine */ } }
+
+// ------------------------------------------------------------------ music (R5, 2026-12-16)
+// Sound Lab's music engine (sfx/js/music.js — the medieval set, CC0 tracks that loop and cross-fade on the beat; no
+// jingles or fanfares, lessons rule 88): a quiet bed for where you are — the title and menus, the road map, the street
+// you walk — and the fight music while a fight holds the screen, the boss music while a boss stands. Started on the
+// same first tap as the sound; it follows the one Sound slider (a little under the effects) until Settings get their
+// own Music slider (R9). Nothing here throws at the game: no music is just silence.
+const MUSIC_K = 0.55;
+let music = null, musicStart = null, place = 'menu', fight = null, musicOn = true;
+function startMusic() {
+  if (musicStart) return;
+  musicStart = import('../../../sfx/js/music.js')
+    .then(({ Music }) => Music.create({ set: 'medieval', volume: volume * MUSIC_K, muted: !musicOn }))
+    .then(m => { music = m; music.request('place', place); if (fight) music.request('fight', fight); })
+    .catch(e => console.info('[wyrmroad] no music', e?.message));
+}
+/** Where the player is: 'menu' (title, heroes, creator), 'explore' (the road map, a street between fights), 'night'. */
+export function musicPlace(mood) { place = mood; try { music?.request('place', mood); } catch { /* fine */ } }
+/** A fight holds the screen ('combat'), a boss stands ('boss'), or the fight is over (null: the place's bed comes back). */
+export function musicFight(mood) {
+  if (mood === fight) return;
+  fight = mood;
+  try { if (mood) music?.request('fight', mood); else music?.release('fight'); } catch { /* fine */ }
+}
+/** Music on / off (the settings' old `music` switch, true by default). */
+export function setMusicOn(on) { musicOn = on !== false; try { music?.setMuted(!musicOn); } catch { /* fine */ } }
+/** For tests and the game eye: what the music is asked for now. */
+export const musicState = () => ({ ready: !!music, place, fight, on: musicOn });
 export function play(id, opts) { try { sfx?.cue(ALIAS[id] || id, opts); } catch { /* a missing clip is not worth a crash */ } }
 
 /** The chapter's ambience bed (null stops it). */

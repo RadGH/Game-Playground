@@ -8,6 +8,7 @@
 // Works by mouse, thumb, keyboard and controller (the pad walks the buttons).
 import { heroStats, starterGear, baseOf, BLOCK_KINDS } from '../sim/items.js';
 import { icon } from './icons.js';
+import { pic, defendPic } from './pictures.js';
 import { esc, CLASS_NAMES, spellText, spellCharge, kitText, itemName, slotGives, SLOT_NAMES } from './text.js';
 import { rankedSpell } from '../sim/spells.js';
 import { HAIR, HAIR_COLOURS, randomPreset, randomName } from './looks.js';
@@ -121,15 +122,15 @@ export function creatorScreen(app, opts = {}) {
   /** The class's one spell: what it does at level 1, how it charges, what it gains with level (round 3). */
   function spellRow(C, s) {
     const S = rankedSpell(data.classes, C.spell, 1), ranks = data.classes.spellRanks?.[C.spell] || [];
-    return `<li>${icon(C.spell)}<div><b>${esc(S.name)}</b><small>${esc(spellCharge(S, app.T))}</small><p>${esc(spellText(S, s.spell, s.spell))}</p>${ranks.length ? `<p class="wr-dim">${ranks.map(r => `Level ${n(r.level)}: ${esc(r.grow.replace(/^[^:]+: /, ''))}`).join(' · ')}</p>` : ''}</div></li>`;
+    return `<li>${pic(C.spell)}<div><b>${esc(S.name)}</b><small>${esc(spellCharge(S, app.T))}</small><p>${esc(spellText(S, s.spell, s.spell))}</p>${ranks.length ? `<p class="wr-dim">${ranks.map(r => `Level ${n(r.level)}: ${esc(r.grow.replace(/^[^:]+: /, ''))}`).join(' · ')}</p>` : ''}</div></li>`;
   }
   /** Defend: block with a shield, else a dodge roll; then the upgrades this Defend gets by level. */
   function defendRows(C, s, block) {
     const first = block ? 'Hold to block: frontal blows are cut by most of their damage; block just as one lands to stagger the attacker.'
       : 'Tap to roll out of the way: nothing can hit you for a moment. Roll just as a blow lands and your next Light is a counter strike.';
     const ups = (C.kit?.defend || []).filter(k => k.on === (block ? 'block' : 'dodge') && !k.needs);
-    return `<li>${icon(block ? 'block' : 'dodge')}<div><b>${block ? 'Block' : 'Dodge'}</b><small>From the start</small><p>${esc(first)}</p></div></li>`
-      + ups.map(k => `<li>${icon(k.kind)}<div><b>${esc(k.name)}</b><small>Level ${n(k.level)}</small><p>${esc(kitText(k, s.power))}</p></div></li>`).join('');
+    return `<li>${pic(defendPic(block ? 'block' : 'dodge'), { fallback: block ? 'block' : 'dodge' })}<div><b>${block ? 'Block' : 'Dodge'}</b><small>From the start</small><p>${esc(first)}</p></div></li>`
+      + ups.map(k => `<li>${pic(k.id, { fallback: k.kind })}<div><b>${esc(k.name)}</b><small>Level ${n(k.level)}</small><p>${esc(kitText(k, s.power))}</p></div></li>`).join('');
   }
   function classTab() {
     const C = data.classes.classes[st.cls], s = heroStats(data.classes, data.items, { cls: st.cls, level: 1, gear: gearOf(st.cls) });
@@ -145,7 +146,7 @@ export function creatorScreen(app, opts = {}) {
           <div><span>${icon('block')}Defence</span><b>${n(s.def)}</b></div>
         </div>
         <h4>Starting gear</h4>
-        <ul class="wr-class-kit">${['armour', 'weapon', 'offhand', 'trinket'].map(s => `<li>${icon(s)}<div><small>${esc(SLOT_NAMES[s])}</small><b>${g[s] ? esc(itemName(data.items, g[s])) : 'Found on the road'}</b><span>${esc(slotGives(data, kit, s))}</span></div></li>`).join('')}</ul>
+        <ul class="wr-class-kit">${['armour', 'weapon', 'offhand', 'trinket'].map(s => `<li${g[s] ? ` data-icon-base="${esc(g[s].base)}" data-icon-px="40"` : ''}>${icon(s)}<div><small>${esc(SLOT_NAMES[s])}</small><b>${g[s] ? esc(itemName(data.items, g[s])) : 'Found on the road'}</b><span>${esc(slotGives(data, kit, s))}</span></div></li>`).join('')}</ul>
         <p class="wr-class-note">${icon('info')}<span>Gear changes your buttons: an off hand decides Block or Dodge (shields, bucklers and ward foci block), and a trinket can change your spell or swap it for another.</span></p>
         <h4>Spell</h4>
         <ul class="wr-spell-list">${spellRow(C, s)}</ul>
@@ -170,7 +171,7 @@ export function creatorScreen(app, opts = {}) {
   function draw() {
     root.querySelectorAll('.wr-tab').forEach(t => { const on = t.dataset.tab === st.tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     const fp = face();
-    if (st.tab === 'class') body.innerHTML = classTab();
+    if (st.tab === 'class') { body.innerHTML = classTab(); app.render?.paintItemIcons(body, data); }   // (R5: the starting gear's own pictures)
     else if (st.tab === 'body') body.innerHTML = toggle('body', 'Body', BODY, st.p.body) + swatches('skin', 'Skin', F.skin, st.p.skin) + bannerRows();
     else if (st.tab === 'face') body.innerHTML = optRow('eyes', 'Eyes', F.eyes, fp.eyes) + swatches('eyeColor', 'Eye colour', F.eyeColor, fp.eyeColor) + optRow('brows', 'Brows', F.brows, fp.brows)
       + [0, 1, 2].filter(i => i <= marksNow().length).map(i => optRow('mark' + i, FIELDS['mark' + i].label, FIELDS['mark' + i].list, FIELDS['mark' + i].get())).join('')

@@ -40,7 +40,7 @@ test('every fal body and weapon the table names is in the fal catalog', () => {
       if (list.length) assert.ok(bodies.has(list.at(-1)), `${group}.${id}: fal body "${list.at(-1)}" is not in avatar-3d/fal/data/catalog.json`);
       for (const b of list) if (!bodies.has(b)) waiting.add(b);
       if (!e.library) for (const k of ['weapon', 'offhand']) if (e[k]) assert.ok(weapons.has(e[k]), `${group}.${id}: fal ${k} "${e[k]}" is not in the catalog`);
-      assert.ok(e.body || e.giant || e.tabard || e.library, `${group}.${id} says nothing (body, giant, tabard or library)`);
+      assert.ok(e.body || e.giant || e.tabard || e.library || e.kit, `${group}.${id} says nothing (body, giant, tabard or library)`);
       assert.ok(!e.legacy, `${group}.${id}: no old models any more (R2)`);
     }
   }
@@ -111,7 +111,7 @@ test('R2: every enemy, boss and story person has a Tabard, fal or kit-built body
   for (const [kind, def] of [...Object.entries(data.enemies.foes), ...Object.entries(data.enemies.bosses)]) {
     const s = hdSpecFor(H, data, { side: 'foe', kind });
     assert.ok(s, `${kind} has no model`);
-    assert.ok(['fal', 'tabard', 'giant', 'library'].includes(s.type), `${kind}: ${s.type}`);
+    assert.ok(['fal', 'tabard', 'giant', 'library', 'bat'].includes(s.type), `${kind}: ${s.type}`);
     if (s.type === 'library') assert.equal(def.rank, 'fodder', `${kind}: Model Library troops are the squads' fodder (R4)`);
     if (def.backEdge) assert.equal(s.type, 'giant', `${kind} stands at the back edge: a kit-built giant`);
     assert.notEqual(s.body, 'drake', `${kind} is drawn as a dragon (owner D4: no dragons)`);
@@ -179,4 +179,30 @@ test('the creator offers Tabard own options: every hair style Tabard builds, the
   const look = { body: { form: 'fem' }, skin: { color: '#8d5a3c' }, hair: { id: 'locs', color: '#1d1a22' }, eyes: { id: 'cat', color: '#4a7a4a' }, brows: { id: 'thin' }, extras: { id: 'freckles' }, facialHair: { id: 'none' } };
   const t = tabardFromLook(H, look);
   assert.deepEqual(t.look.hair, look.hair); assert.deepEqual(t.look.eyes, look.eyes); assert.equal(t.look.skin.color, '#8d5a3c');
+});
+
+test('R5.1: no named boss or foe on a tinted stand-in — their own fal body, a recolour, Tabard from their look, the Fauna Kit bat', () => {
+  for (const group of ['foes', 'bosses']) for (const [id, e] of lists(MAP[group])) {
+    assert.ok(!e.tint, `${group}.${id}: a multiply tint muddies the painting — use a recolour (R5.1)`);
+    for (const v of e.variants || []) assert.ok(!v.tint && !v.variants, `${group}.${id}: a variant is a plain partial entry with no tint`);
+  }
+  const spec = k => hdSpecFor(H, data, { side: 'foe', kind: k });
+  assert.equal(spec('maud').body, 'marsh-hag');
+  assert.equal(spec('corwen').body, 'shrine-cultist');
+  assert.equal(spec('marrow').body, 'barrow-ghoul');
+  for (const k of ['orsolya', 'sabel']) { const s = spec(k); assert.equal(s.type, 'tabard', `${k} is drawn from her own look`); assert.ok(s.items.length >= 3, `${k} wears her outfit`); }
+  for (const k of ['wingspawn', 'gloomwing']) { const s = spec(k); assert.equal(s.type, 'bat'); assert.ok(s.span > data.enemies[k === 'gloomwing' ? 'bosses' : 'foes'][k].height, `${k}: wings wider than it is tall`); }
+  for (const k of ['hound', 'wisp', 'wyrmling', 'golem_boss', 'bronze_warden']) assert.ok(spec(k).recolour, `${k}: a proper recolour`);
+});
+
+test('R5.2: variants — a squad of one kind is several bodies, picked by id the same way every time; a portrait is the base', async () => {
+  const { variantOf } = await import('../../js/render/hd-map.js');
+  for (const [id, e] of lists(MAP.foes)) {
+    if (!e.variants) continue;
+    const keys = new Set();
+    for (let i = 0; i < 12; i++) keys.add(hdSpecFor(H, data, { side: 'foe', kind: id, id: i }).key);
+    assert.equal(keys.size, e.variants.length + 1, `${id}: every variant is drawn somewhere in a squad`);
+    assert.equal(hdSpecFor(H, data, { side: 'foe', kind: id, id: 5 }).key, hdSpecFor(H, data, { side: 'foe', kind: id, id: 5 }).key, 'same id, same body');
+    assert.equal(variantOf(e, { kind: id }), e, 'no id (portrait, preload): the base');
+  }
 });

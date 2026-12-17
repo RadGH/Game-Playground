@@ -6,6 +6,7 @@
 // stacked under it. Elsewhere on the street only small things at its edges: GO →, arrows to heroes and enemies off
 // screen, at most three loot toasts. Updated in place every frame (no redraws — lessons H3).
 import { icon } from './icons.js';
+import { pic } from './pictures.js';
 import { esc, itemName, rarityName, rarityColor } from './text.js';
 import { hp as n } from '../../../../shared/format.js';
 import { keyLabel } from '../input/bindings.js';
@@ -73,7 +74,7 @@ export function createHud(app, session, partyIn, root) {
       // choices round a spot to talk to) takes the button: the slot says what it does now ("Pick up")
       const S = data.classes.spells[h.spell], E = P.sp, left = Math.max(0, h.charge || 0), frac = S ? 1 - left / (h.chargeMax || S.charge || 1) : 0;
       const A = h.state === 'out' || h.state === 'gone' ? null : actionOf(G(), h), act = A && A.kind !== 'spell' ? A : null;
-      set(P, 'sp', act ? 'act:' + act.kind : h.spell, () => { E.ic.innerHTML = icon(act ? (act.kind === 'pickup' ? 'weapon' : 'next') : S ? h.spell : 'spell'); E.el.dataset.name = act ? act.label : S?.name || ''; });
+      set(P, 'sp', act ? 'act:' + act.kind : h.spell, () => { E.ic.innerHTML = act ? icon(act.kind === 'pickup' ? 'weapon' : 'next') : S ? pic(h.spell) : icon('spell'); E.el.dataset.name = act ? act.label : S?.name || ''; });
       set(P, 'spt', act ? act.label : left > 0 ? Math.ceil(left) : 0, v => { E.mp.textContent = typeof v === 'string' ? v : v ? `${n(v)} s` : 'Ready'; });
       E.el.classList.toggle('wr-sp-ready', !!act || left <= 0);
       set(P, 'spf', act ? 40 : Math.round(frac * 40), v => { E.ring.style.setProperty('--fill', v / 40); });

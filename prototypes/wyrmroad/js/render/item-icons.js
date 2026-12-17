@@ -6,7 +6,10 @@
 //   3. else worn pieces (head / chest / legs / feet): a plain Tabard body wearing that piece over plain clothes, framed on
 //      it (the helm close-up, the torso, the legs, the boots).
 // Which Tabard piece an item is: hd-map.js tabardWear on the item's `look` (the same table the hero is dressed by, so the
-// icon is the thing you see worn). A trinket has no Tabard piece yet: its glyph stays (R5 paints the icons).
+// icon is the thing you see worn). R5 (2026-12-16): every piece is drawn ONCE ahead (tools/item-icons.mjs → img/items/
+// <base>.webp, listed in data/item-icons.json) so a bag shows real pictures the moment it opens; this code draws only a
+// piece nothing has baked (or the bake tool itself). A trinket is the Icon Kit's painted picture of what it does (its
+// spell, its change, its legendary effect) or of its jewellery (js/ui/pictures.js trinketPicture).
 // One small renderer of our own, one icon at a time with a breath between them (the bag never stalls), cached by base id.
 //
 //   renderItemIcon(data, item, { size }) → Promise<url | null>
@@ -17,6 +20,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { baseOf } from '../sim/items.js';
 import { tabardWear } from './hd-map.js';
+import { trinketPicture } from '../ui/pictures.js';
+
+// the baked pictures (tools/item-icons.mjs): base id → url, fetched once
+const BAKED = fetch(new URL('../../data/item-icons.json', import.meta.url)).then(r => (r.ok ? r.json() : { icons: {} })).catch(() => ({ icons: {} }))
+  .then(j => new Map(Object.entries(j.icons || {}).map(([id, v]) => [id, new URL('../../' + v.file, import.meta.url).href])));
+let baked = null; BAKED.then(m => { baked = m; });
+/** The ready picture of a base without drawing anything: a trinket's painting, a baked picture — or null. */
+function readyUrl(b) { return trinketPicture(b) || baked?.get(b.id) || null; }
 
 const PX = 128;
 const cache = new Map();           // base id → Promise<url>
@@ -104,11 +115,16 @@ async function propModel(D, id) {
 async function draw(b) {
   const { H, D, T, pics } = await kit();
   if (!H) return null;
-  let slot = SLOT_OF[b.slot]; if (!slot) return null;                   // a trinket: no Tabard piece (its glyph stays)
+  let slot = SLOT_OF[b.slot]; if (!slot) return null;                   // a trinket: no Tabard piece (its painting: pictures.js)
   const worn = tabardWear(H, b.look || {}), ids = worn.items;
   // R3 off hands: a focus / censer at the hip is the Tabard prop itself; bracers are a worn piece
   if (slot === 'offhand' && worn.hip) return drawProp(await loader.loadAsync(PROPS(worn.hip)).then(g => g.scene).catch(() => null), { upright: true });
-  if (slot === 'offhand' && b.look?.bracers) slot = 'bracers';
+  if (slot === 'offhand' && b.look?.bracers) {
+    // R5: bracers are their own painted piece (Tabard props/<attach>.glb), drawn alone — not a sleeve with a cuff on it
+    const att = [].concat(H.items[b.look.bracers.id]?.attach || [])[0];
+    if (att) { const m = await loader.loadAsync(PROPS(att)).then(g => g.scene).catch(() => null); if (m) return drawProp(m, { upright: true }); }
+    slot = 'bracers';
+  }
   const id = slot === 'armour' ? ids.find(x => H.items[x]?.slot === 'chest') : ids.find(x => H.items[x]?.slot === slot);
   if (!id) return null;
   if (pics.has(id) && slot !== 'armour') return pics.get(id);            // the Icon Kit's painted Tabard picture
@@ -119,7 +135,12 @@ async function draw(b) {
     const group = new THREE.Group(); group.add(m);
     // weapons lie on the diagonal pointing up-right (a prop file runs its length along +y); a shield shows its face
     const shield = slot === 'offhand' && !D.items.items[id]?.offOf;
-    if (shield) group.rotation.set(0, Math.PI / 2, 0); else group.rotation.set(0, 0, -Math.PI * 0.25);
+    if (shield) {
+      // R5: face-on whatever the file's axes — its thinnest side toward the camera (a kite shield showed its rim)
+      _box.setFromObject(m); const sz = _box.getSize(new THREE.Vector3());
+      const thin = sz.x <= sz.y && sz.x <= sz.z ? 'x' : sz.y <= sz.z ? 'y' : 'z';
+      group.rotation.set(thin === 'y' ? Math.PI / 2 : 0, thin === 'x' ? -Math.PI / 2 : 0, 0);
+    } else group.rotation.set(0, 0, -Math.PI * 0.25);
     scene.add(group); group.updateMatrixWorld(true);
     _box.setFromObject(group);
     const c = _box.getCenter(new THREE.Vector3()), s = _box.getSize(new THREE.Vector3());
@@ -168,16 +189,20 @@ async function pump() {
   } finally { busy = false; }
 }
 
-/** The icon of an item's base, drawn from the Tabard piece it puts on a body. Cached by base id. */
-export function renderItemIcon(data, item, { size = PX } = {}) {
+/** The icon of an item's base, drawn from the Tabard piece it puts on a body. Cached by base id. fresh: draw it even
+ * when a baked picture exists (the bake tool). */
+export function renderItemIcon(data, item, { size = PX, fresh = false } = {}) {
   const b = baseOf(data.items, item);
   if (!b) return Promise.resolve(null);
+  if (!fresh) { const now = readyUrl(b); if (now) return Promise.resolve(now); if (!baked) return BAKED.then(() => renderItemIcon(data, item, { size })); }
+  else if (b.slot === 'trinket') return Promise.resolve(trinketPicture(b));
   if (!cache.has(b.id)) cache.set(b.id, new Promise(res => { queue.push({ b, res, size }); pump(); }));
   return cache.get(b.id);
 }
 /** Cached URL now, or null (and the drawing starts). */
 export function itemIconUrl(data, item) {
   const b = baseOf(data.items, item); if (!b) return null;
+  const now = readyUrl(b); if (now) return now;
   if (ready.has(b.id)) return ready.get(b.id);
   renderItemIcon(data, item);
   return null;

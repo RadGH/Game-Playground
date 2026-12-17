@@ -30,6 +30,7 @@ import { joinScreen } from './ui/join.js';
 import { playScreen } from './ui/play.js';
 import { resultsScreen } from './ui/results.js';
 import { openMenu } from './ui/menu.js';
+import { loadPictures } from './ui/pictures.js';
 import { createLagMeter } from '../../../shared/lagmeter.js';
 
 const BUILD = '2026-11-20';
@@ -54,7 +55,9 @@ async function boot() {
   installTooltips();
   say('Loading the road…');
   const json = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(`data/${n}.json ${r.status}`); return r.json(); });
+  const pictures = loadPictures();   // R5: the Icon Kit's painted pictures for spells, buttons and charms (never blocks: line icons stay)
   const [classes, enemies, chapters, items, story, acts, storyActs] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'story-acts'].map(json));
+  await pictures;
   app.data = mergeActs({ classes, enemies, chapters, items, story, acts, storyActs });   // Acts II/III join the chapter list + story (js/sim/route.js)
   app.T = await loadTuning('data/tuning.json', { game: 'wyrmroad' });
   tunePanel({ game: 'wyrmroad', tuning: app.T });
@@ -68,7 +71,7 @@ async function boot() {
   app.whatsNew.ensure();
   app.credits = createCredits({ game: 'wyrmroad', made: 'Wyrmroad is made by Radley Sustaire with Claude.' });
   app.pad = installPadNav({ busy: () => app.screen === 'play' || app.screen === 'join' || app.padBusy });
-  audio.setVolume(app.settings.volume);
+  audio.setVolume(app.settings.volume); audio.setMusicOn(app.settings.music);
   setKeyboardLayout(app.settings.keys);
   app.cursor = installCursor(app);
   const wake = () => audio.initAudio();
@@ -126,7 +129,10 @@ function go(name, opts = {}) {
   ui.replaceChildren(); ui.scrollTop = 0;
   viewBox(null);
   app.cleanup = fn(app, opts) || null;
+  // R5 music: a quiet bed for where you are (the fight and boss music come from the play screen)
+  audio.musicPlace(MUSIC_PLACE[name] || 'menu');
 }
+const MUSIC_PLACE = { map: 'town', play: 'explore', story: 'explore' };
 
 /** Put the 3D view in this element's box (the play stage), or full screen (null). */
 function viewBox(el) {

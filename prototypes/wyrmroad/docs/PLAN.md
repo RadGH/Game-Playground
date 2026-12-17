@@ -96,11 +96,25 @@ swings, the bruiser's club, golem pounds and boss slams still floor. Measured by
 
 ## Gear (the new weapons and armour)
 
-Slots: **weapon**, **off hand** (shield/focus, or a second blade for the Duelist), **head**, **chest**, **legs**,
-**feet**, **trinket**. Rarity: Common, Fine, Rare, Storied, Legendary (each a real power step). Every
-chapter has its own designed sets (looks + names) dropped by its boss and found in chests; each set is drawn on the
-Chibi body with its own colours and parts. Item cards follow game-standards §5b: how it is held on line 1, stats
-summed, compare always available.
+**R3 (owner 2026-12-16: "Simplify the gear to just (complete set of) armor, weapon, off hand, equipment/trinket. Remove the
+spell system and change it so each class gets one spell. Items could replace the spell or modify it").** Four slots,
+each driving one thing (`tools/build-items.mjs` → `data/items.json`, 196 pieces; `js/sim/items.js` heroStats is the one
+stat function):
+
+| Slot | Drives | Pieces |
+|---|---|---|
+| **Armour** | health, defence and the whole look (helm, body, legs, boots) | one set per chapter tier per class (12 × 4); its numbers are the four old pieces added up; its bonus lines are twice the size (four pieces in one); a boss drops its chapter's set |
+| **Weapon** | Light and Heavy | 54 (unchanged) + the legendaries |
+| **Off hand** | Defend: **Block** (shield, buckler, strapped arm-shield, ward focus) or **Dodge** (second blade, bracers, focus, censer) | Warden shields 12 + censers (dodge, +10 % healing) at tiers 2 / 5 / 8 / 11; Duelist off blades 12 + parrying bucklers; Vanguard bracers 12 (Tabard `bracers_*`) + strapped arm-shields (the two-hander still held); Arcanist foci worn at the hip 12 (Tabard tomes / lanterns, Rift Step blink) + ward foci (orbs; block = Mana Ward from level 7, a shell of light) |
+| **Trinket** | the spell | 12 stat charms (mana lines became spell power); 8 that **replace** the class spell (Vanguard Whirlwind Charm → Iron Gale, Ironbark Charm → Iron Skin; Duelist Fan of Knives → Blade Fan, Hundredfold Sash → Hundred Cuts; Arcanist Frost Lens → Frost Ring, Star Lens → Meteor; Warden Judgement Censer → Smite (it mends the Warden 10 %), Sanctuary Bell → Sanctuary); 6 that **change** any spell (Wide Bell +35 % size −15 % damage, Quickwick charges 30 % faster −20 % damage and healing, Cinder Bead burns 3 s, Frostbite Charm slows 40 % for 2 s, Echo Stone casts again 0.5 s later at 50 % without knock-downs, Mender's Ring heals 6 % per enemy hit up to 3); 2 legendaries. A charm drops from its tier on; its bonus lines grow with the place found |
+
+Stats left: power, spell power, defence, health, crit, block, health back between fights (no mana). Rarity: Common,
+Fine, Rare, Storied, Legendary (each a real power step; each rarity one more bonus line). Item cards: line 2 is the
+job ("Defend: Block · buckler", "Spell becomes: Iron Gale", "Spell: +35% size, −15% damage", "Light and Heavy ·
+Two-handed"). Drops pick the slot first (armour 3 : weapon 3 : off hand 2 : trinket 2). The spell charms were tuned with
+`tools/spellsim.mjs` (every class with each charm it can wear, bots, every chapter; lessons rule 81): every chapter won
+with every charm; the crowd-control picks (Frost Lens, Hundredfold Sash) are 15-20 % slower for a bot than the class's
+own spell — they trade damage for control. Old saves: save version 3 (`js/save.js gearStep`, docs/ARCH.md "Save").
 
 ## Enemies (genre floor ≥ 3 truly different kinds; we have 12 + 6 bosses)
 

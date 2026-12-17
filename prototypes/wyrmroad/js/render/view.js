@@ -264,6 +264,8 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   const view = {
     renderer, scene, camera,
     get actors() { return actors; }, get fx() { return fx; }, get props() { return props; },
+    /** the Spell Kit look (spell-look.js) once loaded — tests and shot scripts read it */
+    get look() { return look; },
     /** Set by the UI: { shake, damageNumbers, quality }. Read every frame. */
     options: { shake: true, damageNumbers: true, quality },
     get chapter() { return chapterId; },

@@ -362,6 +362,8 @@ the same slowed phone is still 33–50 ms — it is the desktop tier; phones sta
 
 **The Spell / Action button's pictures (R10.5):** "Pick up" shows the road weapon at your feet (`img/items/road-<id>.webp`, baked from its Tabard prop by `tools/item-icons.mjs` through `item-icons.js renderPropIcon`), "Talk" the person's portrait (`js/ui/pictures.js actionPic` + `fillActionFace`, the portrait source set in `main.js` at the choice card's 160 px so it is one cached picture; `play.js` draws the chapter's spot faces behind the loading cover); touch button and HUD spell slot. Test `tests/ui/action-pictures.test.mjs`. New public files: the six `img/items/road-*.webp`.
 
+**Effects along the street (R10):** every Spell Kit call in `spell-look.js` passes a direction (`ALONG` = the street's axis, or the caster's facing) — the kit's default is +z, toward the camera, so a line-shaped look on a round zone (`fire_wall`: the Lantern priest's green fire, embers, glass fire) stood as a wall of flame from the road to the bottom of the screen in every street shot since R6 (lessons rule 111). `view.look` is exposed for tests.
+
 **Grell's boat (R10):** Rookhaven's grell_chase spot (section at 182 + 4.2) has the Vehicle Kit rowboat moored behind the road on the marsh water line (`themes-acts.js marsh` → `themes.js boat(…, y)`; the theme loads the Vehicle Kit for `marsh` as for `docks`).
 
 **Online fix:** the browser mirror's heroes carry `side: 'hero'` (`js/net/mirror.js`) — the snapshot never had it, and
